@@ -643,6 +643,41 @@ class DeliveryBudgetTests(unittest.TestCase):
         self.assertEqual(second["gateway"], "skipped_no_items")
         self.assertEqual(second["report"], first["report"])
 
+    def test_source_quality_retry_may_name_this_runs_stored_report(self):
+        # 2026-11-29 devops run: the retry passed report.report_path back.
+        import json
+        import tempfile
+        from unittest import mock
+
+        failures = [{"item_id": "kubernetes-1-33-release", "codes": ["name_not_found"]}]
+        with (
+            tempfile.TemporaryDirectory() as outbox,
+            mock.patch.object(tools, "_CTX", CronRun(execution_id="quality-retry-3")),
+            mock.patch.object(tools, "OUTBOX_DIR", Path(outbox)),
+            mock.patch.object(tools.webhook_transport, "post"),
+            mock.patch.object(
+                source_collection,
+                "resolve",
+                side_effect=source_collection.SourceQuality(failures),
+            ),
+        ):
+            args = submission_args()
+            first = json.loads(tools.handle_submit_report(args))
+            stored = first["report"]["report_path"]
+            self.assertNotEqual(stored, args["report_path"])
+            again = copy.deepcopy(args)
+            again["payload"]["items"], again["source_receipts"] = [], []
+            again["report_path"] = stored
+            second = json.loads(tools.handle_submit_report(again))
+            # Another run's store stays behind the path guard.
+            other = copy.deepcopy(again)
+            other["report_path"] = stored.replace("quality-retry-3", "quality-retry-x")
+            third = json.loads(tools.handle_submit_report(other))
+        self.assertEqual(first["error"], "source_quality")
+        self.assertTrue(second["ok"], second)
+        self.assertEqual(second["report"], first["report"])
+        self.assertEqual(third["error"], "report_path_not_allowed", third)
+
     def test_resubmission_with_surviving_items_sends_them_once(self):
         payload = make_payload()
         kept = payload["items"][0]
