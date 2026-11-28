@@ -1,13 +1,13 @@
 ---
 title: "AI Infrastructure Architecture Description"
-version: "2.0.0"
+version: "2.1.0"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-29"
 layer: "architecture"
 artifact_id: "AD-0008"
 parent_ids:
@@ -41,11 +41,10 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### System Boundary
 
-- **Owns:** HOME Ollama inference and its model store;
-  ComfyUI and its declared workflow mounts; Open Notebook with its nested
+- **Owns:** Open Notebook with its nested
   SurrealDB; MLflow tracking and its feature-owned PostgreSQL provisioning;
   Crawl4AI with its separate egress gateway.
-- **Consumes:** GPUs through the NVIDIA Container Toolkit; `mng-pg` and
+- **Consumes:** Ollama on server B (192.168.0.22, ADR-0064); `mng-pg` and
   SeaweedFS for MLflow metadata and artifacts; Keycloak for SSO; shared Qdrant
   only for consumers explicitly configured for it.
 - **Does not own:** the independent Open WebUI LAB, the Qdrant instance
@@ -65,33 +64,36 @@ separate authorization.
 ###### Context
 <!-- core-payload-level:4 -->
 
-The root Compose declares gateway routes for ComfyUI, Open Notebook and MLflow when their optional profiles are selected. The tier consumes GPUs through the NVIDIA Container Toolkit, `mng-pg` and SeaweedFS for MLflow, Keycloak for SSO, and Qdrant only for explicitly configured consumers. Crawl4AI reaches the internet only through `crawl4ai-egress`. The independent Open WebUI LAB requires a separately approved and reachable Ollama endpoint.
+The root Compose declares gateway routes for Open Notebook and MLflow when their optional profiles are selected. The tier consumes Ollama on server B over the LAN, `mng-pg` and SeaweedFS for MLflow, Keycloak for SSO, and Qdrant only for explicitly configured consumers. Crawl4AI reaches the internet only through `crawl4ai-egress`. The independent Open WebUI LAB requires a separately approved and reachable Ollama endpoint.
 
 ##### Constraints
 
-Local inference uses NVIDIA GPUs, and provider or API egress needs separate authorization. Multi-node GPU clusters and model training environments are non-goals; Compose resource declarations are source limits, not measured shared-GPU headroom.
+Inference uses server B's NVIDIA GPU, which only server A may reach, and provider or API egress needs separate authorization. Multi-node GPU clusters and model training environments are non-goals; Compose resource declarations are source limits, not measured shared-GPU headroom.
 
 #### Structure
 
 ##### Building Blocks
 
-1. **Inference:** `ollama` controls the model store and the GPU (NVIDIA device
-   reservation) and serves an OpenAI-compatible API; `ollama-exporter` exports
-   its metrics.
+1. **Inference (external):** Ollama on server B holds the model store and the
+   GPU and serves its native and OpenAI-compatible API at
+   `http://192.168.0.22:11434`. HOME keeps no inference container; its setup
+   is documented in Stage 05. Until SPEC-0271 W6 ends, the old `ollama`
+   container stays only as a rollback path.
 2. **LAB neighbor:** [Open WebUI](0013-open-webui-architecture.md) evaluates
    chat and RAG with its own local vector store and isolated data root.
-3. **Image:** `comfyui` uses `gpus: all`.
+3. **Image:** none; ComfyUI is retired (ADR-0064) and its setup is kept in
+   Stage 05.
 4. **Knowledge and experiments:** `open_notebook` with `surrealdb`; `mlflow`
    with `mlflow-db-provision`.
 5. **Extraction:** `crawl4ai` reaches the internet only through
    `crawl4ai-egress`.
 
-Local Ollama is the current source-default model path. An Ollama-mediated
+Ollama on server B is the current source-default model path. An Ollama-mediated
 cloud path and a direct cloud path are separate future contracts, not a
 fallback or an authorized egress path. Stored product-provider state was not
 read and is `UNKNOWN`. Consumers use the Ollama API and never touch model
 weights or the GPU driver. The proposed Notebook registration names
-`gemma4:e2b` for chat and `embeddinggemma-2:740m` for 768-dimensional
+`gemma4:e2b` for chat and `embeddinggemma-2:740m-q8_0` for 768-dimensional
 embeddings; the declaration does not prove either model is downloaded,
 registered or working.
 
@@ -99,13 +101,10 @@ registered or working.
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| Ollama OpenAI-compatible API | `ollama` | Authorized callers and configured consumers | OpenAI-compatible API behind ForwardAuth | The description records no failure handling for this interface. |
-| Ollama metrics | `ollama-exporter` | The description names no consumer for this interface. | The description links no contract for this interface. | The description records no failure handling for this interface. |
-| ComfyUI gateway route | `comfyui` | The description names no consumer for this interface. | ForwardAuth | The description records no failure handling for this interface. |
+| Ollama API | Ollama on server B | `n8n-worker`, Open Notebook, the docs eval and server A host programs | Native and OpenAI-compatible HTTP at `http://192.168.0.22:11434`, no authentication, Windows firewall admits only server A | Callers fail while server B is down; HOME keeps no fallback engine. |
 | Open Notebook gateway route | `open_notebook` | The description names no consumer for this interface. | Password-file authentication with an admin IP allow list | The description records service-level recovery only: Open Notebook recovery coordinates app data, SurrealDB and its encryption key. |
 | MLflow browser route and SDK path | `mlflow` | The description names no consumer for this interface. | ForwardAuth for the browser route only | The description records service-level recovery only: MLflow coordinates `mng-pg` metadata with SeaweedFS artifacts. |
 | Crawl4AI internet egress | `crawl4ai-egress` | `crawl4ai` | The description links no contract for this interface. | The description records no failure handling for this interface. |
-| GPU access | NVIDIA Container Toolkit | `ollama` and `comfyui` | NVIDIA device reservation and `gpus: all` | The description records no failure handling for this interface. |
 | Keycloak SSO | Keycloak (`02-auth`) | The description names no consumer for this interface. | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Qdrant vector store | Qdrant (`04-data`) | Consumers explicitly configured for it | The description links no contract for this interface. | The description records no failure handling for this interface. |
 

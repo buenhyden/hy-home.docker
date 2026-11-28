@@ -19,7 +19,7 @@ services:
   open_notebook:
     environment:
       SURREAL_URL: ws://surrealdb:8000/rpc
-      OLLAMA_API_BASE: http://ollama:${OLLAMA_PORT:-11434}
+      OLLAMA_API_BASE: http://192.168.0.22:11434
       SURREAL_USER: PRIVATE_USER
     secrets:
       - surreal_db_password
@@ -41,7 +41,7 @@ services:
         self.assertEqual(
             {(row["caller_roles"][0], row["provider"]) for row in p03},
             {
-                ("open_notebook", "ollama"),
+                ("open_notebook", "192.168.0.22"),
                 ("open_notebook", "surrealdb"),
             },
         )
@@ -129,13 +129,13 @@ services:
                     "provider": {
                         "name": "ollama",
                         "credential_name": "P03 Local Ollama",
-                        "base_url": "http://ollama:11434",
+                        "base_url": "http://192.168.0.22:11434",
                         "modalities": ["language", "embedding"],
                     },
                     "models": [
                         {"name": "gemma4:e2b", "type": "language", "default": "chat"},
                         {
-                            "name": "embeddinggemma-2:740m",
+                            "name": "embeddinggemma-2:740m-q8_0",
                             "type": "embedding",
                             "dimensions": 768,
                             "default": "embedding",
@@ -162,7 +162,7 @@ services:
                 row["registration"], {"level": "fixture", "actual_state": "UNKNOWN"}
             )
             self.assertEqual(row["disposition"], "deferred")
-            self.assertEqual(row["provider"], "ollama")
+            self.assertEqual(row["provider"], "192.168.0.22")
             self.assertEqual(row["auth_kind"], "credential-reference")
             self.assertEqual(row["secret_refs"], [])
             self.assertEqual(
@@ -183,7 +183,7 @@ services:
             "models": [
                 {"name": "gemma4:e2b", "type": "language", "default": "chat"},
                 {
-                    "name": "embeddinggemma-2:740m",
+                    "name": "embeddinggemma-2:740m-q8_0",
                     "type": "embedding",
                     "dimensions": 768,
                     "default": "embedding",
@@ -219,7 +219,7 @@ services:
         for invalid_url in (
             "file://ollama:11434",
             "https://ollama:11434",
-            "http://ollama:11434/path",
+            "http://192.168.0.22:11434/path",
             "ollama:11434",
         ):
             with self.subTest(invalid_url=invalid_url):
@@ -239,13 +239,13 @@ services:
             "provider": {
                 "name": "ollama",
                 "credential_name": "P03 Local Ollama",
-                "base_url": "http://ollama:11434",
+                "base_url": "http://192.168.0.22:11434",
                 "modalities": ["language", "embedding"],
             },
             "models": [
                 {"name": "gemma4:e2b", "type": "language", "default": "chat"},
                 {
-                    "name": "embeddinggemma-2:740m",
+                    "name": "embeddinggemma-2:740m-q8_0",
                     "type": "embedding",
                     "dimensions": 768,
                     "default": "embedding",
@@ -313,13 +313,13 @@ services:
             "provider": {
                 "name": "ollama",
                 "credential_name": "P03 Local Ollama",
-                "base_url": "http://ollama:11434",
+                "base_url": "http://192.168.0.22:11434",
                 "modalities": ["language", "embedding"],
             },
             "models": [
                 {"name": "gemma4:e2b", "type": "language", "default": "chat"},
                 {
-                    "name": "embeddinggemma-2:740m",
+                    "name": "embeddinggemma-2:740m-q8_0",
                     "type": "embedding",
                     "dimensions": 768.0,
                     "default": "embedding",

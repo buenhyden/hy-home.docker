@@ -337,9 +337,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     r.add_argument("--commit", required=True)
     r.add_argument("--qdrant-key-file", required=True)
     r.add_argument("--qdrant", default="http://qdrant:6333")
-    r.add_argument("--ollama", default="http://ollama:11434")
+    r.add_argument("--ollama", default="http://192.168.0.22:11434")
     r.add_argument("--mlflow", default="http://mlflow:5000")
-    r.add_argument("--model", default="embeddinggemma-2:740m")
+    r.add_argument("--model", default="embeddinggemma-2:740m-q8_0")
     r.add_argument("--keep-collection", action="store_true")
     args = parser.parse_args(argv)
     if args.cmd == "build":

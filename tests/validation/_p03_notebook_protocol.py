@@ -7,7 +7,7 @@ from pathlib import Path
 EVENTS = Path("/events/events.jsonl")
 MODELS = {
     "gemma4:e2b": {"family": "gemma4", "size": 1},
-    "embeddinggemma-2:740m": {"family": "embeddinggemma", "size": 1},
+    "embeddinggemma-2:740m-q8_0": {"family": "embeddinggemma", "size": 1},
 }
 
 class Handler(BaseHTTPRequestHandler):

@@ -13,6 +13,9 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+# ADR-0064: Ollama runs on server B, reached from HOME over the LAN.
+OLLAMA_HOST = "192.168.0.22"
+
 
 class PolicyError(ValueError):
     """A value-free policy or runtime contract failure."""
@@ -65,10 +68,10 @@ class ProviderPolicy:
             raise PolicyError("invalid_model_policy") from error
         _require(
             parsed.scheme == "http"
-            and parsed.hostname == "ollama"
+            and parsed.hostname == OLLAMA_HOST
             and port is not None
             and 1 <= port <= 65535
-            and document["base_url"] == f"http://ollama:{port}"
+            and document["base_url"] == f"http://{OLLAMA_HOST}:{port}"
             and not parsed.username
             and not parsed.password
             and parsed.path in {"", "/"}
@@ -110,7 +113,7 @@ class DesiredModel:
         dimensions = document.get("dimensions")
         if model_type == "embedding":
             _require(
-                document["name"] == "embeddinggemma-2:740m"
+                document["name"] == "embeddinggemma-2:740m-q8_0"
                 and type(dimensions) is int
                 and dimensions == 768
             )

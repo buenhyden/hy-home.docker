@@ -4,7 +4,7 @@
   "provider": {
     "name": "ollama",
     "credential_name": "P03 Local Ollama",
-    "base_url": "http://ollama:11434",
+    "base_url": "http://192.168.0.22:11434",
     "modalities": [
       "language",
       "embedding"
@@ -17,7 +17,7 @@
       "default": "chat"
     },
     {
-      "name": "embeddinggemma-2:740m",
+      "name": "embeddinggemma-2:740m-q8_0",
       "type": "embedding",
       "dimensions": 768,
       "default": "embedding"

@@ -69,7 +69,7 @@ def validate_embedding_events(lines: Sequence[str], offset: int = 0) -> int:
     ]
     if not embeddings or any(
         set(row) != {"kind", "model", "dimension"}
-        or row.get("model") != "embeddinggemma-2:740m"
+        or row.get("model") != "embeddinggemma-2:740m-q8_0"
         or row.get("dimension") != 768
         for row in embeddings
     ):
