@@ -1,6 +1,6 @@
 ---
 title: 'Ollama Server B Migration Task'
-version: 0.6.0
+version: 0.6.1
 type: sdlc/task
 status: in-progress
 owner: '@buenhyden'
@@ -106,6 +106,7 @@ On 2026-11-28 the user asked in this chat to remove the HOME Ollama, use the Oll
 | E23 | AC-0004 | W7 | automated | Branch with `infra/08-ai/comfyui/` and its networks, overlay, backup trees, exceptions, tech-stack row and ledger row removed | Python 3 venv, Docker Compose | `validate-docker-compose.sh`; `python -m unittest tests.validation.test_p02_service_contracts tests.validation.test_compose_baseline_gates tests.lib.supply_chain.test_update_gates tests.lib.ops.test_compose_start; check-operations-catalog.py` | 0 | PASS | Compose valid (282 services); a replacement test fails if a `comfyui` service, network, overlay or folder returns | true | - |
 | E24 | AC-0005 | W7 | automated | Stage 05 after the ComfyUI and Ollama rewrites | Python 3 | `check-operations-catalog.py`; `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment` | 0 | PASS | GDE-0081 keeps the removed Dockerfile, Compose file and egress overlay verbatim without a Compose binding; RUN-0081 is the reinstall runbook; POL-0081 the retired-state rules; GDE/POL/RUN-0056 describe server B | true | - |
 | E25 | AC-0004 | W7 | observation | HOME after merge | docker, Traefik | Remove the stopped `comfyui` container and its 7 volume definitions; recreate `traefik`; remove `comfyui_ingress_net` and `comfyui_egress_net`; owner deletes `~/storage/volumes/ai/comfyui` | - | NOT_RUN | Live steps after merge | true | - |
+| E26 | AC-0004 | W7 | observation | HOME after PR #1325; the owner ran the commands (the agent's `docker volume rm` was refused by the native deny rule), 2026-11-29 | docker, Traefik | Remove the stopped `comfyui` container and its 7 volume definitions; recreate `traefik`; remove `comfyui_ingress_net` and `comfyui_egress_net`; owner deletes `~/storage/volumes/ai/comfyui` | 0 | PASS | No `comfyui` container, volume or network remains; `~/storage/volumes/ai/comfyui` is gone; Traefik healthy; `https://comfyui.hy.home.arpa/` 404 while Grafana answers 302. The one firing alert, `HermesResearchBlocked` (devops job, report validation), is unrelated: that job uses Hermes's default model, not Ollama | true | E25 |
 
 ##### Resolution Links
 
@@ -120,7 +121,7 @@ E03 resolves E01. E07 resolves E06. E11 resolves E10. E13 resolves E12.
 | AC-0001 | accept | pending | E01,E03,E04,E05 | - | - | @buenhyden | - |
 | AC-0002 | accept | pending | E02,E06,E07,E08,E09,E10,E11,E12,E13,E14 | - | - | @buenhyden | - |
 | AC-0003 | accept | pending | E15,E16,E21 | - | - | @buenhyden | - |
-| AC-0004 | accept | pending | E17,E18,E19,E20,E22,E23,E25 | - | - | @buenhyden | - |
+| AC-0004 | accept | pending | E17,E18,E19,E20,E22,E23,E25,E26 | - | - | @buenhyden | - |
 | AC-0005 | accept | pending | E24 | - | - | @buenhyden | - |
 
 ##### Remaining Conditions
