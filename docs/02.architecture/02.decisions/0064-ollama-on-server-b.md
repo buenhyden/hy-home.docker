@@ -1,13 +1,13 @@
 ---
 title: "Ollama on Server B"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/architecture-decision"
-status: "proposed"
+status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-28"
+updated: "2026-11-29"
 layer: "architecture"
 artifact_id: "ADR-0064"
 parent_ids:
@@ -110,9 +110,9 @@ cover models' licences or a future second inference engine.
 
 ##### Authority and Effect
 
-Proposed by the owner, @buenhyden, on 2026-11-28 with the SPEC-0271 plan; status
-`proposed`. It takes effect when the owner accepts it together with that Spec
-and Plan.
+Decided by the owner, @buenhyden; status `accepted`. The owner approved this
+decision with the SPEC-0271 plan in chat on 2026-11-28; it was recorded as
+accepted on 2026-11-29. Effective from 2026-11-29.
 
 #### Consequences
 
