@@ -11,6 +11,9 @@ from collections.abc import Callable, Mapping
 from typing import Any
 from urllib.parse import urlsplit
 
+# ADR-0064: Ollama runs on server B, reached from HOME over the LAN.
+OLLAMA_HOST = "192.168.0.22"
+
 MODEL_POLICY_PATH = "infra/08-ai/open-notebook/config/notebook-model-policy.json"
 
 
@@ -255,12 +258,13 @@ def policy_rows(
     except ValueError as error:
         raise ValueError("invalid model policy") from error
     if (
-        provider != provider_doc["name"]
+        provider_doc["name"] != "ollama"
+        or provider != OLLAMA_HOST
         or parsed.scheme != "http"
-        or parsed.hostname != "ollama"
+        or parsed.hostname != OLLAMA_HOST
         or parsed_port is None
         or not 1 <= parsed_port <= 65535
-        or base_url != f"http://ollama:{parsed_port}"
+        or base_url != f"http://{OLLAMA_HOST}:{parsed_port}"
         or parsed.username is not None
         or parsed.password is not None
         or parsed.path != ""
@@ -274,7 +278,7 @@ def policy_rows(
         raise ValueError("invalid model policy")
     expected = {
         ("gemma4:e2b", "language", "chat", None),
-        ("embeddinggemma-2:740m", "embedding", "embedding", 768),
+        ("embeddinggemma-2:740m-q8_0", "embedding", "embedding", 768),
     }
     actual: set[tuple[object, object, object, object]] = set()
     for model in models:

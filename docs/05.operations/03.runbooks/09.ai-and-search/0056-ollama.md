@@ -1,13 +1,13 @@
 ---
 title: "Ollama Runbook"
-version: "2.2.0"
+version: "2.3.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-11-29"
 layer: "operations"
 artifact_id: "RUN-0056"
 parent_ids:
@@ -164,6 +164,53 @@ docker compose exec open_notebook curl -f http://ollama:${OLLAMA_PORT:-11434}/ap
 ```
 
 Open WebUI는 2026-11-10부터 HOME network 밖의 독립 LAB이며 승인된 endpoint로만 Ollama에 닿는다.
+
+###### Server B Ollama
+<!-- core-payload-level:4 -->
+
+ADR-0064에 따라 Ollama는 서버 B(192.168.0.22, Windows, RTX 4060 8 GB)의 native 설치로 운영한다.
+이 저장소는 서버 B의 Ollama를 배포·관리하지 않고 이 절차만 기록한다. HOME 서비스와 서버 A의
+host 프로그램은 `http://192.168.0.22:11434`, 서버 B의 프로그램은 `http://127.0.0.1:11434`를 쓴다.
+SPEC-0271 W6까지 HOME `ollama` container는 rollback 경로로만 남는다.
+
+1. 설치와 설정(서버 B, owner). [Ollama for Windows](https://ollama.com/download/windows)를 설치하고
+   사용자 환경 변수 `OLLAMA_HOST=0.0.0.0:11434`, `OLLAMA_NO_CLOUD=1`을 둔다. 8 GB GPU에서는
+   `OLLAMA_MAX_LOADED_MODELS=2`(chat과 embedding을 함께 싣는다), `OLLAMA_NUM_PARALLEL=2`를 쓴다.
+   트레이 앱 `ollama app.exe`가 로그인 때 server를 시작한다. 바꾼 뒤 트레이에서 Quit하고 다시 연다.
+2. 방화벽(서버 B, 관리자 PowerShell). 서버 A의 두 주소만 허용하고, 11434를 여는 다른 허용 규칙이
+   없는지 확인한다. 2026-11-29에 `WSL Mirrored Mode Allow`가 Any로 11434를 열고 있어 11434를 뺐다.
+
+   ```powershell
+   New-NetFirewallRule -DisplayName "Ollama from server A" -Direction Inbound -Protocol TCP -LocalPort 11434 -RemoteAddress 192.168.0.13,192.168.0.14 -Action Allow
+   Get-NetFirewallPortFilter | Where-Object LocalPort -eq 11434 | Get-NetFirewallRule | ForEach-Object { $a = $_ | Get-NetFirewallAddressFilter; [pscustomobject]@{Rule=$_.DisplayName; Enabled=$_.Enabled; Remote=($a.RemoteAddress -join ',')} } | Format-Table -AutoSize
+   ```
+
+   결과는 `Ollama from server A`와 두 주소 한 줄이어야 한다. 서버 B 자신이 `192.168.0.22`로 부르면 이
+   규칙에 막히므로 서버 B의 프로그램은 `127.0.0.1`을 쓴다. 다른 기기를 허용할 때는 `-RemoteAddress`에
+   주소를 더한다.
+3. 모델(서버 B). 사용하는 모델은 `embeddinggemma-2:740m-q8_0`(embedding, 768차원), `gemma4:e2b`(chat),
+   `tev1:0.8b-q8_0`(결정 API `/v1/systemone`)이다. `ollama pull <name>`으로 받는다.
+   `embeddinggemma-2:740m-q8_0`의 digest `f4981a15b998`은 HOME이 쓰던 것과 같아 Qdrant에 저장된 vector를
+   다시 만들 필요가 없다. digest가 바뀌는 모델 교체는 blog-data와 docs eval collection의 재색인을 뜻하므로
+   먼저 알린다.
+4. 서버 A에서 확인한다. 응답이 없으면 서버 B의 트레이 앱, 환경 변수, 방화벽 순으로 본다.
+
+   ```bash
+   B=http://192.168.0.22:11434
+   curl -fsS $B/api/version
+   curl -fsS $B/api/tags | python3 -c 'import json,sys; [print(m["name"], m["digest"][:12]) for m in json.load(sys.stdin)["models"]]'
+   curl -fsS $B/api/embed -d '{"model":"embeddinggemma-2:740m-q8_0","input":"probe"}' | head -c 80; echo
+   curl -fsS $B/api/chat -d '{"model":"gemma4:e2b","stream":false,"messages":[{"role":"user","content":"Reply with one word: ok"}],"options":{"num_predict":8}}' | head -c 200; echo
+   curl -fsS $B/api/ps
+   ```
+
+   `/api/ps`의 `size_vram`이 `size`와 같으면 모델이 GPU에 다 실린 것이다.
+5. 소비자. `n8n-worker`는 `n8n_net`으로 LAN에 닿으며, n8n UI의 Ollama Credential Base URL을
+   `http://192.168.0.22:11434`로 바꾼다. Open Notebook은 Compose의 `OLLAMA_API_BASE`와 모델 정책 파일을,
+   docs retrieval eval은 기본 `--ollama`를 서버 B로 쓴다. 서버 A의 Hermes와 OpenClaw, 서버 B의
+   OpenClaw와 blog-data 전환은 SPEC-0271 W4·W5가 기록한다.
+6. 되돌리기. W6 전에는 각 소비자를 `http://ollama:11434`로 되돌리고 HOME `ollama`를 쓴다. W6 뒤에는
+   Git에서 `infra/08-ai/ollama/`를 복원해야 하므로 서버 B를 먼저 복구한다.
 
 ###### Remote Program Access
 

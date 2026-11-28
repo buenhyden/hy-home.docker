@@ -1,6 +1,6 @@
 ---
 title: 'Ollama Server B Migration Task'
-version: 0.2.0
+version: 0.3.0
 type: sdlc/task
 status: in-progress
 owner: '@buenhyden'
@@ -54,6 +54,9 @@ On 2026-11-28 the user asked in this chat to remove the HOME Ollama, use the Oll
 
 - Discovery on server A: HOME `ollama` 0.40.18 with eight models (25.1 GB); consumers `n8n-worker` (internal `n8n_ollama_net`), Open Notebook, docs eval, LAB Open WebUI, Hermes `lfm` alias on `127.0.0.1:11434`; OpenClaw on server A has no Ollama provider. Server B already runs Ollama 0.40.19 reachable from server A.
 - W1 drafted: ADR-0064, this package and the registry allocation.
+- W1: REQ-0009 (FR-0001 on server B's GPU, FR-0002 reachability check instead of an exporter) and AD-0008 (external inference, ComfyUI retired, one Ollama API interface row) updated.
+- W2: RUN-0056 section Server B Ollama (settings, firewall, models, checks from server A, consumers, rollback).
+- W3: `notebook_models.py` and `_workspace_model_connections.py` accept only `http://192.168.0.22:<port>` and `embeddinggemma-2:740m-q8_0`; the Open Notebook policy file and Compose `OLLAMA_API_BASE`, and the docs eval defaults, point at server B; GDE-0073 names the new tag. The LAB Open WebUI endpoint stays in `labs/.env`, outside this repository change.
 
 ###### Lifecycle Events
 <!-- core-payload-level:4 -->
@@ -82,10 +85,15 @@ On 2026-11-28 the user asked in this chat to remove the HOME Ollama, use the Oll
 | E03 | AC-0001 | W2 | observation | Server B from server A, 2026-11-29 after the owner's pulls | curl | `GET http://192.168.0.22:11434/api/version` and `/api/tags` | 0 | PASS | Ollama 0.40.19; `gemma4:e2b` digest `b37049369adf` and `tev1:0.8b-q8_0` digest `abc31fdb0bf5`, both equal to server A's; `embeddinggemma-2:740m-q8_0` `f4981a15b998` | true | E01 |
 | E04 | AC-0001 | W2 | observation | Server B from server A, 2026-11-29 | curl | `POST /api/generate` `gemma4:e2b`; `POST /v1/systemone` `tev1:0.8b-q8_0` with the Guide's sample ticket; `GET /api/ps` | 0 | PASS | `gemma4:e2b` answered `ok` (first load 18 s) and `/api/ps` shows it fully in GPU memory; `tev1:0.8b-q8_0` chose `bug` at probability 0.997 | true | - |
 | E05 | AC-0001 | W2 | observation | Owner readback on server B, 2026-11-29 00:29 | Windows Defender Firewall | `Get-NetFirewallPortFilter` rules on port 11434 with their address filters; `Get-Process ollama*`; `Get-NetFirewallHyperVRule` | 0 | PASS | Ollama runs natively (`ollama.exe`); `WSL Mirrored Mode Allow` opened 11434 from Any and the owner removed 11434 from it (1234 kept); only `Ollama from server A` (192.168.0.13, 192.168.0.14) allows 11434; Hyper-V rules allow only WSL ICMP and mDNS. Server A host and a Docker bridge container still reach `/api/version`. No blocked host was available to test from, so this rests on the readback | true | - |
+| E06 | AC-0002 | W3 | automated | Tests switched to `http://192.168.0.22:11434` and `embeddinggemma-2:740m-q8_0` before the code change | Python 3 venv | `python -m unittest tests.lib.ops.test_notebook_models tests.lib.ops.test_workspace_model_connections tests.lib.ops.test_docs_retrieval_eval tests.validation.test_p03_notebook_effects` | 1 | FAIL | 3 failures and 16 errors: the policy readers accepted only `http://ollama:<port>` | true | - |
+| E07 | AC-0002 | W3 | automated | After the code and config change | Python 3 venv | `python -m unittest tests.lib.ops.test_notebook_models tests.lib.ops.test_workspace_model_connections tests.lib.ops.test_docs_retrieval_eval tests.validation.test_p03_notebook_effects` | 0 | PASS | 51 tests OK; the readers check the provider name and the server B host separately | true | E06 |
+| E08 | AC-0002 | W3 | observation | `n8n-worker` on HOME, 2026-11-29 | node fetch inside the container | `GET /api/tags`; `POST /api/embed` `embeddinggemma-2:740m-q8_0`; `POST /api/chat` `gemma4:e2b` at `http://192.168.0.22:11434` | 0 | PASS | 8 models, 768-dimension embedding, chat answered `ok` over `n8n_net` | true | - |
+| E09 | AC-0002 | W3 | observation | Throwaway container on `ai_net`, Open Notebook's network, 2026-11-29 | BusyBox wget | `POST http://192.168.0.22:11434/api/embed` `embeddinggemma-2:740m-q8_0` | 0 | PASS | Embedding returned; Open Notebook itself is not running, so its own call stays for its next start | true | - |
+| E10 | AC-0002 | W3 | observation | n8n stored Ollama credential | n8n UI | Base URL `http://192.168.0.22:11434` and one Ollama node run | - | NOT_RUN | Owner change in the n8n UI pending | true | - |
 
 ##### Resolution Links
 
-E03 resolves E01.
+E03 resolves E01. E07 resolves E06.
 
 #### Acceptance Decision
 
@@ -94,7 +102,7 @@ E03 resolves E01.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0001 | accept | pending | E01,E03,E04,E05 | - | - | @buenhyden | - |
-| AC-0002 | accept | pending | E02 | - | - | @buenhyden | - |
+| AC-0002 | accept | pending | E02,E06,E07,E08,E09,E10 | - | - | @buenhyden | - |
 | AC-0003 | accept | pending | - | - | - | @buenhyden | - |
 | AC-0004 | accept | pending | - | - | - | @buenhyden | - |
 | AC-0005 | accept | pending | - | - | - | @buenhyden | - |

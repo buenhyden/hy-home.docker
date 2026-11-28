@@ -52,14 +52,14 @@ class NotebookEffectTests(unittest.TestCase):
         valid = json.dumps(
             {
                 "kind": "embedding",
-                "model": "embeddinggemma-2:740m",
+                "model": "embeddinggemma-2:740m-q8_0",
                 "dimension": 768,
             }
         )
         self.assertEqual(validate_embedding_events([valid]), 768)
         for changed in (
             valid.replace("768", "1024"),
-            valid.replace("embeddinggemma-2:740m", "other"),
+            valid.replace("embeddinggemma-2:740m-q8_0", "other"),
             valid[:-1] + ', "unexpected": true}',
         ):
             with self.subTest(changed=changed), self.assertRaises(NativeFixtureError):
@@ -105,7 +105,7 @@ class NotebookEffectTests(unittest.TestCase):
             def embedding_event(self):
                 row = {
                     "kind": "embedding",
-                    "model": "embeddinggemma-2:740m",
+                    "model": "embeddinggemma-2:740m-q8_0",
                     "dimension": 768,
                 }
                 with self.events.open("a", encoding="utf-8") as stream:

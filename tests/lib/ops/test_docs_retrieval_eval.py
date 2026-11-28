@@ -14,7 +14,7 @@ def raw(title: str, body: str) -> str:
 class DocsRetrievalEvalTests(unittest.TestCase):
     def test_embedding_inputs_carry_the_model_task_prompts(self):
         # Ollama sends text as is, so the client adds each model's prompts.
-        model = "embeddinggemma-2:740m"
+        model = "embeddinggemma-2:740m-q8_0"
         self.assertEqual(
             ["task: search result | query: valkey"],
             ev.prompted(model, ["valkey"], True),

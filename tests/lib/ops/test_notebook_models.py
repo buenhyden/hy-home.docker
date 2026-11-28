@@ -25,13 +25,13 @@ POLICY = {
     "provider": {
         "name": "ollama",
         "credential_name": "P03 Local Ollama",
-        "base_url": "http://ollama:11434",
+        "base_url": "http://192.168.0.22:11434",
         "modalities": ["language", "embedding"],
     },
     "models": [
         {"name": "gemma4:e2b", "type": "language", "default": "chat"},
         {
-            "name": "embeddinggemma-2:740m",
+            "name": "embeddinggemma-2:740m-q8_0",
             "type": "embedding",
             "dimensions": 768,
             "default": "embedding",
@@ -120,7 +120,7 @@ def exact_credential(credential_id="credential:1"):
         "name": "P03 Local Ollama",
         "provider": "ollama",
         "modalities": ["language", "embedding"],
-        "base_url": "http://ollama:11434",
+        "base_url": "http://192.168.0.22:11434",
         "has_api_key": False,
         "model_count": 2,
         "created": "synthetic",
@@ -141,7 +141,7 @@ def exact_models(credential_id="credential:1"):
         },
         {
             "id": "model:embedding",
-            "name": "embeddinggemma-2:740m",
+            "name": "embeddinggemma-2:740m-q8_0",
             "provider": "ollama",
             "type": "embedding",
             "credential": credential_id,
@@ -164,9 +164,9 @@ class ModelPolicyTests(unittest.TestCase):
         policy = ModelPolicy.from_document(POLICY)
 
         self.assertEqual(policy.chat.name, "gemma4:e2b")
-        self.assertEqual(policy.embedding.name, "embeddinggemma-2:740m")
+        self.assertEqual(policy.embedding.name, "embeddinggemma-2:740m-q8_0")
         self.assertEqual(policy.embedding.dimensions, 768)
-        self.assertEqual(policy.provider.base_url, "http://ollama:11434")
+        self.assertEqual(policy.provider.base_url, "http://192.168.0.22:11434")
 
     def test_cloud_fallback_extra_models_and_wrong_dimensions_are_rejected(self):
         candidates = []
@@ -203,11 +203,11 @@ class ModelPolicyTests(unittest.TestCase):
 
     def test_nondefault_local_ollama_listener_is_retained(self):
         candidate = json.loads(json.dumps(POLICY))
-        candidate["provider"]["base_url"] = "http://ollama:22434"
+        candidate["provider"]["base_url"] = "http://192.168.0.22:22434"
 
         policy = ModelPolicy.from_document(candidate)
 
-        self.assertEqual(policy.provider.base_url, "http://ollama:22434")
+        self.assertEqual(policy.provider.base_url, "http://192.168.0.22:22434")
 
     def test_provider_credential_name_rejects_control_characters(self):
         for value in ("P03\x00Local", "P03\nLocal", "P03\x7fLocal"):
@@ -233,8 +233,8 @@ class ModelPolicyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             policy_file = Path(directory) / "policy.json"
             body = json.dumps(POLICY)
-            unique = '"base_url": "http://ollama:11434"'
-            duplicate = unique + ', "base_url": "http://ollama:22434"'
+            unique = '"base_url": "http://192.168.0.22:11434"'
+            duplicate = unique + ', "base_url": "http://192.168.0.22:22434"'
             self.assertIn(unique, body)
             policy_file.write_text(body.replace(unique, duplicate))
 
