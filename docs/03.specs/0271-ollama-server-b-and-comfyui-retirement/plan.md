@@ -1,13 +1,13 @@
 ---
 title: 'Ollama on Server B and ComfyUI Retirement Plan'
-version: 0.1.0
+version: 0.2.0
 type: sdlc/plan
-status: draft
+status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-11-28'
+updated: '2026-11-29'
 layer: specs
 artifact_id: 'SPEC-0271-PLAN-0001'
 parent_ids:
