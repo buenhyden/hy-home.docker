@@ -1,13 +1,13 @@
 ---
 title: "Qdrant Health and Recovery Triage Runbook"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-28"
+updated: "2026-11-29"
 layer: "operations"
 artifact_id: "RUN-0034"
 parent_ids:
@@ -145,7 +145,7 @@ Qdrant single unprivileged service의 상태, `/readyz` healthcheck, SSO 뒤의 
 ###### Remote Program Access (blog-data `vault-notes`)
 <!-- core-payload-level:4 -->
 
-서버 B의 blog-data는 `qdrant-api` router로만 들어온다. Ollama는 기존 `ollama-api` 계정(`AI-012`·`AI-013`, [RUN-0056](0056-ollama.md))을 그대로 쓴다.
+서버 B의 blog-data는 `qdrant-api` router로만 들어온다. blog-data의 Ollama는 서버 B 로컬 `http://127.0.0.1:11434`이며 Basic 계정이 없다([RUN-0056](0056-ollama.md)).
 모든 명령은 서버 A의 저장소 root(`~/data/hy-home.docker`)에서 owner가 실행한다. 값은 화면·인자·로그에 내지 않는다.
 아래 code block은 들여쓰기 없이 그대로 붙여 넣는다. heredoc 끝 표시(`PY`)와 Python 줄 앞에 공백이 붙으면 shell이
 `heredoc>`에서 멈추므로 Ctrl+C로 취소하고 다시 붙여 넣는다. 아무 파일도 쓰이지 않는다.
@@ -210,7 +210,6 @@ echo "$t"; ls -l "$t"
 
 | blog-data 변수 | 값 |
 | --- | --- |
-| `VAULT_SEARCH_OLLAMA_BASIC_AUTH` | `ollama-api:` + `secrets/tools/ollama/ollama_api_password.txt`(`AI-012`:`AI-013`) |
 | `VAULT_SEARCH_QDRANT_BASIC_AUTH` | `qdrant-api:` + `secrets/tools/qdrant/qdrant_api_password.txt`(`AI-014`:`AI-015`) |
 | `VAULT_SEARCH_QDRANT_API_KEY` | 3단계 디렉터리의 `vault-notes-write.jwt`(`vault-notes` 읽기·쓰기) |
 | `VAULT_RELATED_QDRANT_API_KEY` | 3단계 디렉터리의 `vault-notes-read.jwt`(`vault-notes` 읽기 전용) |

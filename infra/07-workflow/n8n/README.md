@@ -1,13 +1,13 @@
 ---
 title: "n8n 워크플로 자동화"
-version: "2.1.0"
+version: "2.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-11-29"
 created: "2025-11-12"
 ---
 
@@ -104,10 +104,7 @@ n8n 환경은 고성능과 확장성을 위해 분산 모드로 구성된다:
 거부합니다. 앱별 전용 Valkey pair는 ADR-0062 결정 10으로 제거되어 지원하지 않습니다. 설정이 준비됐다는
 사실은 실제 Bull queue의 인증·Retry·복원 인수가 아닙니다.
 
-`docker-compose.yml`은 실제 실행자인
-`n8n-worker`와 `ollama`만 `n8n_ollama_net`(`internal:true`, 루트 Compose 선언)에 붙입니다. Main/Code Runner에는
-추가 망을 주지 않습니다. 기존 Ollama `edge_net`/`ai_net` peer 접근은 유지되므로
-이 망을 전체 API 격리라고 표현하지 않습니다.
+Ollama는 서버 B(`http://192.168.0.22:11434`)에서 실행되며 `n8n-worker`는 `n8n_net`으로 LAN에 닿습니다. 전용 `n8n_ollama_net`은 없고 Main/Code Runner에는 추가 망을 주지 않습니다.
 `n8n-worker`는 manifest-outbox notifier용으로 내부 `opsflow_notifier_db_net`(dev-pg와만 공유)과
 `opsflow_capture_net`(Mailpit과만 공유, 둘 다 루트 Compose 선언)에도 붙습니다. `dev_data_net`에는 붙지 않습니다. 별도 overlay 없이 base 파일에 있습니다. 저장된 Ollama Credential·Node
 실행과 거부·복구는 별도이며 Cloud 호출·fallback은 추가하지 않습니다.
@@ -129,7 +126,7 @@ n8n Runbook 「선택형 공유 Valkey 계정과 Local Ollama」 절이 소유�
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-호스트로 게시하는 포트 선언이 없다. 연결 네트워크는 `blog_export_net`, `edge_net`, `mng_data_net`, `n8n_blog_ingest_net`, `n8n_net`, `n8n_ollama_net`, `n8n_sandbox_net`, `n8n_sandbox_outbound_net`, `n8n_sandbox_runner_net`, `n8n_worker_runner_net`, `search_net`, `obs_net`, `opsflow_capture_net`, `opsflow_notifier_db_net`이다. (출처: `infra/07-workflow/n8n/docker-compose.yml`의 `n8n`, `n8n-worker`, `n8n-task-runner-worker`, `n8n-sandbox-certs`, `n8n-sandbox-api`, `n8n-sandbox-runner-1`, `blog-ingestion` 서비스)
+호스트로 게시하는 포트 선언이 없다. 연결 네트워크는 `blog_export_net`, `edge_net`, `mng_data_net`, `n8n_blog_ingest_net`, `n8n_net`, `n8n_sandbox_net`, `n8n_sandbox_outbound_net`, `n8n_sandbox_runner_net`, `n8n_worker_runner_net`, `search_net`, `obs_net`, `opsflow_capture_net`, `opsflow_notifier_db_net`이다. (출처: `infra/07-workflow/n8n/docker-compose.yml`의 `n8n`, `n8n-worker`, `n8n-task-runner-worker`, `n8n-sandbox-certs`, `n8n-sandbox-api`, `n8n-sandbox-runner-1`, `blog-ingestion` 서비스)
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->

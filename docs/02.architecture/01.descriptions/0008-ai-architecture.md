@@ -1,6 +1,6 @@
 ---
 title: "AI Infrastructure Architecture Description"
-version: "2.1.0"
+version: "2.2.0"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -77,8 +77,7 @@ Inference uses server B's NVIDIA GPU, which only server A may reach, and provide
 1. **Inference (external):** Ollama on server B holds the model store and the
    GPU and serves its native and OpenAI-compatible API at
    `http://192.168.0.22:11434`. HOME keeps no inference container; its setup
-   is documented in Stage 05. Until SPEC-0271 W6 ends, the old `ollama`
-   container stays only as a rollback path.
+   is documented in Stage 05. It has no HOME fallback engine.
 2. **LAB neighbor:** [Open WebUI](0013-open-webui-architecture.md) evaluates
    chat and RAG with its own local vector store and isolated data root.
 3. **Image:** none; ComfyUI is retired (ADR-0064) and its setup is kept in
@@ -102,13 +101,14 @@ registered or working.
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | Ollama API | Ollama on server B | `n8n-worker`, Open Notebook, the docs eval and server A host programs | Native and OpenAI-compatible HTTP at `http://192.168.0.22:11434`, no authentication, Windows firewall admits only server A | Callers fail while server B is down; HOME keeps no fallback engine. |
+| `ollama-exporter` metrics | `ollama-exporter` | Prometheus and Grafana | Reads server B's API at `http://192.168.0.22:11434` and exposes metrics on `obs_net`; Gatus checks `Ollama (server B)` | Metrics stop while server B is down. |
 | Open Notebook gateway route | `open_notebook` | The description names no consumer for this interface. | Password-file authentication with an admin IP allow list | The description records service-level recovery only: Open Notebook recovery coordinates app data, SurrealDB and its encryption key. |
 | MLflow browser route and SDK path | `mlflow` | The description names no consumer for this interface. | ForwardAuth for the browser route only | The description records service-level recovery only: MLflow coordinates `mng-pg` metadata with SeaweedFS artifacts. |
 | Crawl4AI internet egress | `crawl4ai-egress` | `crawl4ai` | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Keycloak SSO | Keycloak (`02-auth`) | The description names no consumer for this interface. | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Qdrant vector store | Qdrant (`04-data`) | Consumers explicitly configured for it | The description links no contract for this interface. | The description records no failure handling for this interface. |
 
-Ollama serves an OpenAI-compatible API that consumers use instead of touching model weights or the GPU driver. The Open WebUI LAB declares native OIDC. Ollama, ComfyUI and the MLflow browser route use ForwardAuth. Open Notebook uses password-file authentication with an admin IP allow list.
+Ollama serves an OpenAI-compatible API that consumers use instead of touching model weights or the GPU driver. The Open WebUI LAB declares native OIDC. ComfyUI and the MLflow browser route use ForwardAuth; Ollama has no authentication and relies on the server B firewall. Open Notebook uses password-file authentication with an admin IP allow list.
 
 #### Runtime Behavior
 
@@ -121,9 +121,7 @@ Ollama serves an OpenAI-compatible API that consumers use instead of touching mo
 Authorized caller -> approved Ollama endpoint (inference or embedding) -> response
 ```
 
-- The Compose declaration owns the Ollama model-store mount at
-  `${DEFAULT_AI_MODEL_DIR}/ollama`; no successful model-store recovery is
-  asserted.
+- The Ollama model store lives on server B; HOME declares no model-store mount and does not back it up.
 - The isolated LAB owns Open WebUI state and its access and deployment conditions.
 - ComfyUI mounts its `models`, `custom_nodes`, `input`, `output` and `user`
   volumes at `/root/ComfyUI/<dir>`, where the image runs; the data moved there
@@ -135,8 +133,8 @@ Authorized caller -> approved Ollama endpoint (inference or embedding) -> respon
 ###### Deployment View
 <!-- core-payload-level:4 -->
 
-`ai` and `ai-llm` select the HOME Ollama, its exporter and Qdrant. `ollama` selects
-Ollama and its exporter. `ai-image` explicitly selects the optional root ComfyUI.
+`ai` and `ai-llm` select the `ollama-exporter` and Qdrant. `ollama` selects
+only the `ollama-exporter`. `ai-image` explicitly selects the optional root ComfyUI.
 Its standalone LAB placement remains planned. `notebook` (Open
 Notebook and SurrealDB, SurrealDB also by `surrealdb`), `mlops` and
 `data-science` (MLflow) and `crawl4ai` are optional capability profiles; `ai`
@@ -156,8 +154,8 @@ MLflow's SDK path is not authenticated like its browser route (see Risks below).
 
 - **Performance:** CUDA acceleration and quantization are workload choices; no
   measured latency or shared-GPU capacity is established.
-- **Security:** The Open WebUI LAB declares native OIDC. Ollama, ComfyUI and the MLflow
-  browser route use ForwardAuth; Open Notebook uses password-file
+- **Security:** The Open WebUI LAB declares native OIDC. ComfyUI and the MLflow
+  browser route use ForwardAuth; Ollama relies on the server B firewall; Open Notebook uses password-file
   authentication with an admin IP allow list. Crawl4AI egress and loopback
   publications keep their explicit boundaries.
 - **Reliability:** health checks are process and application signals; an
@@ -177,7 +175,7 @@ MLflow's SDK path is not authenticated like its browser route (see Risks below).
 
 ##### Trade-offs
 
-- Local Ollama inference on NVIDIA GPUs is the source-default model path for
+- Ollama inference on server B's NVIDIA GPU is the source-default model path for
   privacy-preserving inference; provider or API egress needs separate
   authorization, and cloud paths are separate future contracts, not a
   fallback (Purpose and Readers, Building Blocks, Evolution).

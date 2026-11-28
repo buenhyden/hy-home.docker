@@ -1,13 +1,13 @@
 ---
 title: "Host Storage Placement Policy"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-29"
 layer: "operations"
 artifact_id: "POL-0102"
 created: "2026-10-27"
@@ -57,7 +57,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ##### Applies To
 
 - 호스트의 containerd `root`, Docker `data-root`, BuildKit build cache, 서비스 named volume과 bind 경로
-- Ollama 모델 경로, 로컬 registry blob, 쓰기가 많은 관측 저장소(Prometheus, Loki, Tempo, Pyroscope, Alloy)
+- 로컬 registry blob, 쓰기가 많은 관측 저장소(Prometheus, Loki, Tempo, Pyroscope, Alloy)
 - 루트 파일시스템 여유 공간과 SSD 내구성 예산
 
 ###### Exclusions
@@ -71,7 +71,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
-| POL-0102-R1 | 항상 | 필수: 표의 계층별 배치(containerd·Docker root·named volume·Registry·Loki·Pyroscope·Alloy는 HDD, Ollama·Prometheus·Tempo·루트 FS 여유는 SSD)를 따른다 | `docker info` Docker Root Dir/containerd `root` / `docker volume inspect` device / `df -h /`와 `HostSystemDiskLow` | none |
+| POL-0102-R1 | 항상 | 필수: 표의 계층별 배치(containerd·Docker root·named volume·Registry·Loki·Pyroscope·Alloy는 HDD, Prometheus·Tempo·루트 FS 여유는 SSD; Ollama 모델은 서버 B가 소유한다(ADR-0064))를 따른다 | `docker info` Docker Root Dir/containerd `root` / `docker volume inspect` device / `df -h /`와 `HostSystemDiskLow` | none |
 | POL-0102-R2 | 항상 | 필수: 저장소별 증가 통제(이미지는 registry 보관 후 로컬 삭제, 로그 `max-size` 10m × `max-file` 3, 서비스·저장소별 보존 설정, push 이미지별 ledger 행)를 적용한다 | none | none |
 | POL-0102-R3 | 서비스를 SSD로 옮길 때 | 필수: 측정된 지연 문제가 그 서비스를 지목하고 이전 후에도 SSD 여유가 기존 경보 임계값보다 클 때만 옮긴다 | 수동 | Task 기록(측정값과 소유자 결정) |
 | POL-0102-R4 | 쓰기가 많은 저장소를 SSD로 옮길 때 | 필수: 24시간 쓰기율과 SMART 사용률 추이로 예측한 SSD 잔여 수명이 5년 이상일 때만 옮긴다 | `scripts/operations/storage-write-rate.py` collect/compare | Task 기록(측정값과 소유자 결정) |
@@ -99,7 +99,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | Build cache | HDD(containerd root 안) | BuildKit | `builder.gc`의 `defaultKeepStorage` 10 GB는 상한이 아니라 10 GiB 예약 하한으로 동작한다 |
 | 컨테이너 metadata와 json-file 로그 | HDD | Docker `data-root` = `/home/hyunyoun/storage/docker-root/docker` | 공통 logging 기본값 `max-size` 10m × `max-file` 3 |
 | 서비스 named volume | HDD | `${DEFAULT_MOUNT_VOLUME_PATH}` 하위 경로 | 각 서비스 소유 |
-| Ollama 모델 | SSD | `${OLLAMA_MODEL_DIR}`(로컬 `.env`) | AI 계층이 모델 집합을 소유 |
+| Ollama 모델 | 서버 B | 서버 B 로컬 저장소 | HOME 배치 대상이 아니며 서버 B가 모델 집합을 소유(ADR-0064) |
 | Registry blob | HDD | `${DEFAULT_REGISTRY_DIR}` | push한 이미지마다 보관 ledger 행 |
 | Prometheus, Tempo | SSD | `${PROMETHEUS_DATA_DIR}`, `${TEMPO_DATA_DIR}`(로컬 `.env`) | 각 저장소 보존 설정 |
 | Loki, Pyroscope, Alloy | HDD | `${DEFAULT_OBSERVABILITY_DIR}` 하위 경로 | 각 저장소 보존 설정 |

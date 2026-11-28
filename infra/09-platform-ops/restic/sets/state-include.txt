@@ -6,11 +6,6 @@ ai/comfyui/custom_nodes
 ai/comfyui/input
 ai/comfyui/output
 ai/comfyui/user
-# Ollama model catalog (name -> digest manifests, POL-0021); the blobs are
-# re-pulled by digest and stay out. backup.sh reads these two from the
-# OLLAMA_MODEL_DIR mount at /src/state/ollama-models, not DEFAULT_MOUNT_VOLUME_PATH.
-ai/ollama/models/manifests
-ai/ollama/models/manifests-v2
 auth/keycloak
 management/jupyterlab
 # Airflow logs follow their own retention.

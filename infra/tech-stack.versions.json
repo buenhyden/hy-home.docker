@@ -403,28 +403,6 @@
       ]
     },
     {
-      "component": "Ollama",
-      "tier": "08-ai",
-      "classification": "external",
-      "repository_classifications": {
-        "ollama/ollama": "external"
-      },
-      "images": [
-        "ollama/ollama:0.40.18@sha256:1cabd20e1762a7a8444bf4a7110b346d923cd77ab6c97c984434140638c913ec"
-      ],
-      "compose_files": [
-        "infra/08-ai/ollama/docker-compose.yml"
-      ],
-      "sources": [
-        {
-          "compose_file": "infra/08-ai/ollama/docker-compose.yml",
-          "images": [
-            "ollama/ollama:0.40.18@sha256:1cabd20e1762a7a8444bf4a7110b346d923cd77ab6c97c984434140638c913ec"
-          ]
-        }
-      ]
-    },
-    {
       "component": "Open WebUI",
       "tier": "08-ai",
       "classification": "external",

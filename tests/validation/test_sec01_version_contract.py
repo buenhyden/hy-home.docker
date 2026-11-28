@@ -17,7 +17,6 @@ OPENBAO = "hy-home/openbao:2.7.3-go1.27.4-net0.62.0-r1@sha256:240e4a8870b2732eb2
 RENOVATED_PATCH_IMAGES = {
     ("infra/06-observability/dozzle/docker-compose.yml", "dozzle"): "amir20/dozzle",
     ("infra/11-quality/mailpit/docker-compose.yml", "mailpit"): "axllent/mailpit",
-    ("infra/08-ai/ollama/docker-compose.yml", "ollama"): "ollama/ollama",
     ("infra/06-observability/docker-compose.yml", "grafana"): "grafana/grafana",
     (
         "infra/09-platform-ops/renovate/docker-compose.yml",
@@ -424,22 +423,14 @@ class CandidateContract(unittest.TestCase):
         self.assertFalse(config["listener"][0]["tcp"]["tls_disable"])
         self.assertEqual(config["audit"][0]["options"]["log_raw"], "false")
 
-    def test_grafana_and_ollama_candidates_keep_runtime_controls(self):
+    def test_grafana_candidate_keeps_its_ledger_pin(self):
         compose = yaml.safe_load(
             (ROOT / "infra/06-observability/docker-compose.yml").read_text()
         )
-        # The grafana and ollama pins themselves are checked by the Renovate-owned
-        # pin test above; here they must still be the ledger's declared images.
+        # The grafana pin itself is checked by the Renovate-owned pin test above;
+        # here it must still be the ledger's declared image. Ollama runs on
+        # server B (ADR-0064), outside this ledger.
         self.assertEqual(compose["services"]["grafana"]["image"], ledger_pin("grafana"))
-        compose = yaml.safe_load(
-            (ROOT / "infra/08-ai/ollama/docker-compose.yml").read_text()
-        )
-        ollama = compose["services"]["ollama"]
-        self.assertEqual(ollama["image"], ledger_pin("ollama"))
-        self.assertIn("OLLAMA_NO_CLOUD=1", ollama["environment"])
-        self.assertEqual(
-            ollama["deploy"]["resources"]["reservations"]["devices"][0]["count"], 1
-        )
 
     def test_home_image_managers_exclude_lab(self):
         config = json.loads((ROOT / "renovate.json5").read_text())

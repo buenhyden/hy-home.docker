@@ -1,13 +1,13 @@
 ---
 title: "Compose Profile Vocabulary Policy"
-version: "2.2.0"
+version: "2.2.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-11-29"
 layer: "operations"
 artifact_id: "POL-0078"
 created: "2026-09-04"
@@ -75,10 +75,10 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | `admin` | domain | 데이터·로그·노트북 관리 UI | `dozzle`, `redisinsight` | No | normal service startup | current |
 | `admin-data` | role | Valkey 데이터 탐색 UI | `redisinsight` | No | normal service startup | current |
 | `admin-logs` | role | 컨테이너 로그 UI | `dozzle` | No | normal service startup | current |
-| `ai` | domain | HOME 언어 AI와 vector 저장소; Open WebUI는 LAB `lab-open-webui`(ADR-0062 개정) | `qdrant`, `ollama`, `ollama-exporter` | No | normal service startup | current |
+| `ai` | domain | HOME 언어 AI와 vector 저장소; Open WebUI는 LAB `lab-open-webui`(ADR-0062 개정) | `qdrant`, `ollama-exporter` | No | normal service startup | current |
 | `airflow-flower` | capability | Airflow Celery 모니터링 UI Flower; 2026-11-10 owner 결정(ADR-0062 개정)으로 HOME 선택에서 제외한 opt-in. Airflow 코어와 broker가 먼저 필요 | `airflow-apiserver`, `airflow-init`, `flower` | No | initialization: airflow-init(Flower가 의존); Prometheus job `flower`의 `expected_state`를 `on`으로 바꿔야 경보 대상이 됨 | current |
 | `ai-image` | capability | GPU 이미지 생성 | `comfyui` | No | normal service startup | current |
-| `ai-llm` | capability | 언어 모델 추론·검색 저장소 | `qdrant`, `ollama`, `ollama-exporter` | No | normal service startup | current |
+| `ai-llm` | capability | 언어 모델 추론 지표·검색 저장소 | `qdrant`, `ollama-exporter` | No | normal service startup | current |
 | `alerting` | capability | 메트릭 경보 전달 | `prometheus`, `grafana`, `alertmanager` | No | normal service startup | current |
 | `analytics-engineering` | capability | dbt 업무 원천 dev-pg 기반; dbt 작업은 LAB `lab-dbt`(SPEC-0262) | `dev-pg`, `dev-platform-provision`, `dev-pg-monitor-provision`, `dev-pg-exporter` | No | monitoring initialization: dev-pg-monitor-provision | current |
 | `api-mock` | capability | 개발·기능 테스트용 HTTP stub 서버; bounded journal과 tracked mapping 제공 | `wiremock` | No | normal service startup; host 게시만 loopback 전용이며 project default network peer는 인증 없는 admin API에 접근 가능 | current |
@@ -125,7 +125,7 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | `obs-core` | capability | 메트릭 수집·대시보드 | `prometheus`, `grafana`, `grafana-db-provision` | No | initialization: grafana-db-provision | current |
 | `obs-gpu` | capability | NVIDIA GPU 메트릭 exporter; GPU·driver·Container Toolkit 필요 | `dcgm-exporter` | No | normal service startup; 모든 GPU 예약 | current |
 | `obs-host` | capability | 호스트·컨테이너 자원 측정 | `node-exporter`, `cadvisor` | No | normal service startup | current |
-| `ollama` | capability | 로컬 모델 추론과 exporter | `ollama`, `ollama-exporter` | No | normal service startup | current |
+| `ollama` | capability | 서버 B Ollama의 exporter(engine은 서버 B) | `ollama-exporter` | No | normal service startup | current |
 | `opensearch` | topology | 단일 OpenSearch와 dashboards | `opensearch`, `opensearch-dashboards` | No | normal service startup | current |
 | `opensearch-cluster` | topology | 독립 LAB OpenSearch 다중 노드 대안 | `lab-opensearch-dashboards`, `opensearch-node1`, `opensearch-node2`, `opensearch-node3` | No | normal service startup | current |
 | `postgres-ha` | topology | 독립 LAB Patroni·etcd PostgreSQL 실험 구성 | `etcd-1`, `etcd-2`, `etcd-3`, `pg-router`, `pg-cluster-init`, `pg-0`, `pg-1`, `pg-2`, `pg-0-exporter`, `pg-1-exporter`, `pg-2-exporter` | No | initialization: pg-cluster-init | current |
@@ -401,8 +401,7 @@ DB 초기화, 실제 자원 측정 및 backup/restore는 별도 준비 조건이
   실패로 보고한다.
 - 필수 입력은 이름만 쓰며 값은 문서·로그·`.env.example`에 쓰지 않는다. 입력은 overlay를
   적용하기 전에 준비한다.
-- HOME 상시 변경이던 n8n Valkey ACL(`mng-valkey`), n8n Worker와 Ollama 사이
-  `n8n_ollama_net`, Opsflow manifest-pipeline의 Airflow 코드 mount·Worker 망과
+- HOME 상시 변경이던 n8n Valkey ACL(`mng-valkey`), Opsflow manifest-pipeline의 Airflow 코드 mount·Worker 망과
   `OPSFLOW_SECRET_DIR` mount, Opsflow manifest-outbox notifier의 n8n Worker(`opsflow_notifier_db_net`,
   `opsflow_capture_net`)·dev-pg(`opsflow_notifier_db_net`)·Mailpit(`opsflow_capture_net`) 망과 내부
   `opsflow_notifier_db_net`·`opsflow_capture_net` 선언은 base 파일로 합쳤고 overlay 파일은 없다.
@@ -436,7 +435,7 @@ Exporter로 역방향 `depends_on`을 추가하지 않는다. 이 조건은 `dep
 | `dev-pg` | `dev-pg dev-pg-monitor-provision dev-pg-exporter` |
 | `dev-valkey` | `dev-valkey dev-valkey-exporter` |
 | `kafka-1` | `kafka-1 kafka-exporter` |
-| `ollama` | `ollama ollama-exporter` |
+| `ollama` | `ollama-exporter` |
 | `airflow-apiserver` | `airflow-apiserver airflow-scheduler airflow-dag-processor airflow-triggerer airflow-worker airflow-statsd-exporter` |
 | `airflow-scheduler` | `airflow-scheduler airflow-statsd-exporter` |
 | `airflow-triggerer` | `airflow-triggerer airflow-statsd-exporter` |

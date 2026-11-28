@@ -1,13 +1,13 @@
 ---
 title: "Ollama Operations Policy"
-version: "3.1.0"
+version: "4.0.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-11-29"
 layer: "operations"
 artifact_id: "POL-0056"
 parent_ids:
@@ -42,7 +42,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Objective
 
-이 문서는 Ollama 운영 정책을 정의한다. 제한된 GPU 자원에서 안정적으로 추론 서비스를 제공하기 위해 모델 도입 기준, 리소스 사용 한계, 장애 대응 기준을 규정한다.
+이 문서는 서버 B(192.168.0.22)의 native Ollama 운영 정책(ADR-0064)을 정의한다. 제한된 GPU 자원(RTX 4060 8 GB)에서 안정적으로 추론 서비스를 제공하기 위해 모델 도입 기준, 리소스 사용 한계, 장애 대응 기준을 규정한다.
 
 ###### Authority
 <!-- core-payload-level:4 -->
@@ -59,7 +59,7 @@ Ollama 추론 엔진 운영 전반:
 - GPU/VRAM 자원 통제
 - 추론 계층 변경 승인 및 검증
 
-- **Systems**: `ollama`, `ollama-exporter`. Open WebUI LAB은 승인된 endpoint로만 접근한다.
+- **Systems**: 서버 B의 Ollama, HOME의 `ollama-exporter`와 Gatus `Ollama (server B)` 점검. HOME에는 Ollama engine이 없다. Open WebUI LAB은 승인된 endpoint(서버 B)로만 접근한다.
 - **Environments**: 로컬·개발·홈랩과 운영 환경에 준하는 rehearsal
 
 ###### Exclusions
@@ -73,42 +73,42 @@ Ollama 추론 엔진 운영 전반:
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
-| POL-0056-R1 | 항상 | 필수: 호스트 직접 API 포트는 loopback에만 바인딩한다 | 수동 | none |
-| POL-0056-R2 | 컨테이너 소비자 | 필수: 컨테이너 소비자는 서비스 DNS를 사용한다 | none | none |
-| POL-0056-R3 | 원격 소비자 | 필수: 원격 소비자는 인증된 gateway 경로를 사용한다 | none | none |
+| POL-0056-R1 | 항상 | 필수: 서버 B의 11434 접근은 방화벽 규칙(`Ollama from server A`)이 서버 A의 192.168.0.13·`192.168.0.14`만 허용하도록 한다 | 수동 | none |
+| POL-0056-R2 | HOME·서버 A 소비자 | 필수: 소비자는 `http://192.168.0.22:11434`를 쓰고 서버 B의 프로그램은 `http://127.0.0.1:11434`를 쓴다 | none | none |
+| POL-0056-R3 | 다른 기기 소비자 | 필수: 다른 기기가 필요하면 방화벽 `-RemoteAddress`에 주소를 더하는 승인을 받는다 | none | none |
 | POL-0056-R4 | 모델 변경 전 | 필수: 승인된 local/dev rehearsal에서 성능 및 안정성 검증을 수행한다 | 수동 | none |
 | POL-0056-R5 | 운영 모델 | 필수: 검증된 태그/소스만 사용한다 | 수동 | none |
 | POL-0056-R6 | 항상 | 필수: VRAM/메모리 사용량을 exporter 및 대시보드로 상시 관측한다 | 운영 중 VRAM 과점유/응답 지연/모델 로드 실패율 모니터링 | none |
-| POL-0056-R7 | `ai` profile로 AI 서비스 기동 | 필수: runtime 승인 후 기동한다 | 수동 | none |
+| POL-0056-R7 | `ai` profile로 AI 서비스 기동 | 필수: runtime 승인 후 `ollama-exporter`를 기동한다 | 수동 | none |
 | POL-0056-R8 | 항상 | 허용: 승인된 경량/양자화 모델 배포 | 수동 | none |
 | POL-0056-R9 | 항상 | 허용: `keep_alive` 정책 기반 모델 언로드 최적화 | none | none |
-| POL-0056-R10 | 항상 | 금지: 인증 없는 Ollama API를 LAN/공용 인터페이스에 직접 게시하는 구성 | none | none |
+| POL-0056-R10 | 항상 | 금지: 방화벽 허용 주소 밖(서버 A 두 주소 외)에 Ollama API를 열거나 Ollama에 인증 대신 다른 개방 규칙(예: Any 허용)을 두는 구성 | none | none |
 | POL-0056-R11 | 항상 | 금지: 승인 없는 대형 모델 상시 로드 | 수동 | none |
 | POL-0056-R12 | 항상 | 금지: 출처 불명/무검증 모델 운영 반영 | 수동 | none |
 | POL-0056-R13 | 운영 시간대 | 금지: 무단 리소스 상향 | 수동 | none |
-| POL-0056-R14 | 항상 | 필수: Ollama와 exporter를 HOME으로 유지한다 | none | none |
+| POL-0056-R14 | 항상 | 필수: HOME에는 `ollama-exporter`와 Gatus 점검만 두고 Ollama engine·route·Basic 계정·GPU 예약을 두지 않는다 | none | none |
 | POL-0056-R15 | 모델 추가·교체 | 필수: source/digest/model-card·license, 자원 적합성과 대표 품질·안전 근거를 갖춘다 | 수동 | none |
-| POL-0056-R16 | blob 재구축 가능 여부 | 필수: 정확한 artifact를 재현할 수 있을 때만 blob을 재구축 가능 자산으로 보고 그렇지 않으면 model volume을 보존한다 | none | none |
-| POL-0056-R17 | Upgrade 전 | 필수: image/model digest와 GPU/driver 호환성을 기록하고 복구 가능한 모델 집합을 보존한다 | none | none |
-| POL-0056-R18 | Upgrade 수용 | 필수: API/exporter/대표 추론/WebUI 연동을 검증한 뒤 수용한다 | none | none |
+| POL-0056-R16 | blob 재구축 가능 여부 | 필수: 정확한 artifact를 재현할 수 있을 때만 blob을 재구축 가능 자산으로 보고 그렇지 않으면 서버 B 모델 저장소를 보존한다. HOME은 모델을 백업하지 않는다 | none | none |
+| POL-0056-R17 | Upgrade 전 | 필수: Ollama 버전, 모델 digest와 GPU/driver 호환성을 기록하고 복구 가능한 모델 집합을 보존한다. embedding 모델 digest가 바뀌면 blog-data에 미리 알리고 재색인 계획을 갖춘다 | none | none |
+| POL-0056-R18 | Upgrade 수용 | 필수: API/exporter/대표 추론/소비자 연동을 검증한 뒤 수용한다 | none | none |
 | POL-0056-R19 | 항상 | 금지: 한도·예약을 여유 증거로 해석 | none | none |
 | POL-0056-R20 | 동시성 확대 | 필수: 공유 GPU에서 CPU/RAM/VRAM·latency·실패를 측정한 근거를 갖춘다 | none | none |
-| POL-0056-R21 | 제거 시 | 필수: 모델 보존 결정, 출처 export, client 중지, route 제거와 model volume 삭제 승인을 갖춘다 | 수동 | none |
+| POL-0056-R21 | 제거 시 | 필수: 모델 보존 결정, 출처 export, client 중지와 서버 B 모델 삭제 승인을 갖춘다 | 수동 | none |
 | POL-0056-R22 | 항상 | 필수: 병렬·loaded-model·queue 설정을 context 크기와 공유 GPU 메모리와 함께 평가한다 | none | none |
 | POL-0056-R23 | 모델 삭제·download·driver 변경 | 필수: 기존 승인·출처 및 GPU 복구 경계를 따른다 | 수동 | none |
-| POL-0056-R24 | 다른 host의 프로그램 접근 | 필수: 브라우저는 `ollama` router의 SSO로, 프로그램은 Basic `Authorization` header가 있는 추론·조회 경로(`/api/chat`·`generate`·`embed`·`embeddings`·`tags`·`show`·`version`·`ps`, `/v1/`) 요청만 `ollama-api` router(`INFRA-009`)로 받고, 모델 관리 경로(`pull`·`push`·`delete`·`create`·`copy`)는 SSO에 둔다 | 자동 | `tests.validation.test_compose_baseline_gates.OllamaPortContractTests` |
+| POL-0056-R24 | 다른 host의 프로그램 접근 | 필수: 서버 A 프로그램은 방화벽이 허용한 주소에서 서버 B로 직접 호출하고, 서버 B의 프로그램은 `127.0.0.1`을 쓴다. Ollama에는 인증이 없어 방화벽이 유일한 경계이며 Traefik 경로·Basic 계정은 없다 | 수동 | none |
 
 - **Required**:
-  - 호스트 직접 API 포트는 loopback에만 바인딩한다. 컨테이너 소비자는 서비스 DNS를, 원격 소비자는 인증된 gateway 경로를 사용한다.
+  - 서버 B의 API는 방화벽이 서버 A 두 주소만 허용한다. 소비자는 서버 B 주소를, 서버 B의 프로그램은 `127.0.0.1`을 쓴다.
   - 모델 변경 전 승인된 local/dev rehearsal에서 성능 및 안정성 검증을 수행해야 한다.
   - 운영 모델은 검증된 태그/소스만 사용해야 한다.
   - VRAM/메모리 사용량을 exporter 및 대시보드로 상시 관측해야 한다.
-  - `ai` profile 선택으로 AI 서비스를 기동하는 것은 runtime 승인 후 수행해야 한다.
+  - `ai` profile 선택으로 `ollama-exporter`를 기동하는 것은 runtime 승인 후 수행해야 한다.
 - **Allowed**:
   - 승인된 경량/양자화 모델 배포.
   - `keep_alive` 정책 기반 모델 언로드 최적화.
 - **Disallowed**:
-  - 인증 없는 Ollama API를 LAN/공용 인터페이스에 직접 게시하는 구성.
+  - 방화벽 허용 주소 밖에 Ollama API를 여는 구성.
   - 승인 없는 대형 모델 상시 로드.
   - 출처 불명/무검증 모델 운영 반영.
   - 운영 시간대 무단 리소스 상향.
@@ -116,16 +116,16 @@ Ollama 추론 엔진 운영 전반:
 ###### Lifecycle and data controls
 <!-- core-payload-level:4 -->
 
-- Ollama와 exporter를 HOME으로 유지한다. 모델 추가·교체에는 source/digest/model-card·license, 자원 적합성과 대표 품질·안전 근거가 필요하다.
-- 정확한 artifact를 재현할 수 있을 때만 blob을 재구축 가능 자산으로 본다. 그렇지 않으면 model volume을 보존한다. Prompt·생성 결과는 사용하는 애플리케이션이 소유한다.
-- Upgrade 전에 image/model digest와 GPU/driver 호환성을 기록하고 복구 가능한 모델 집합을 보존한다. API/exporter/대표 추론/WebUI 연동을 검증한 뒤 수용한다.
+- HOME에는 exporter와 Gatus 점검만 둔다. 모델 추가·교체에는 source/digest/model-card·license, 자원 적합성과 대표 품질·안전 근거가 필요하다.
+- 정확한 artifact를 재현할 수 있을 때만 blob을 재구축 가능 자산으로 본다. 그렇지 않으면 서버 B 모델 저장소를 보존한다. Prompt·생성 결과는 사용하는 애플리케이션이 소유한다.
+- Upgrade 전에 Ollama 버전, 모델 digest와 GPU/driver 호환성을 기록하고 복구 가능한 모델 집합을 보존한다. embedding 모델 digest 변경은 blog-data에 미리 알리고 재색인 계획을 갖춘다. API/exporter/대표 추론/소비자 연동을 검증한 뒤 수용한다.
 - 한도·예약은 여유 증거가 아니다. 동시성 확대에는 공유 GPU에서 CPU/RAM/VRAM·latency·실패를 측정한 근거가 필요하다.
-- 제거에는 모델 보존 결정, 출처 export, client 중지, route 제거와 model volume 삭제 승인이 필요하다.
+- 제거에는 모델 보존 결정, 출처 export, client 중지와 서버 B 모델 삭제 승인이 필요하다.
 
 ###### Model and exporter capacity boundary
 <!-- core-payload-level:4 -->
 
-용량과 exporter 경계의 설명은 [가이드](../../01.guides/09.ai-and-search/0056-ollama.md#model-and-exporter-capacity-boundary)가 소유한다. 이 정책은 병렬·loaded-model·queue 설정을 context 크기와 공유 GPU 메모리와 함께 평가하고, 한도를 실측 여유로 해석하지 않을 것을 요구한다. 모델 삭제·download·driver 변경은 기존 승인·출처 및 [GPU 복구](../../03.runbooks/09.ai-and-search/0055-gpu-recovery.md) 경계를 따른다.
+용량과 exporter 경계의 설명은 [가이드](../../01.guides/09.ai-and-search/0056-ollama.md#model-and-exporter-capacity-boundary)가 소유한다. 이 정책은 병렬·loaded-model·queue 설정을 context 크기와 공유 GPU 메모리와 함께 평가하고, 한도를 실측 여유로 해석하지 않을 것을 요구한다. 모델 삭제·download·driver 변경은 서버 B에서 owner가 기존 승인·출처 경계에 따라 수행한다.
 
 ##### Exceptions
 
@@ -150,11 +150,10 @@ Ollama 추론 엔진 운영 전반:
 - 배포 전:
   - `bash scripts/hardening/check-all-hardening.sh 08-ai`
   - `HYHOME_COMPOSE_PROFILES="core ai" bash scripts/validation/validate-docker-compose.sh`
-  - `nvidia-smi` 정상
-  - `/api/tags` 응답 정상
+  - 서버 A에서 `/api/tags` 응답 정상, `/api/ps`의 `size_vram`이 `size`와 같음
   - 대상 모델 추론 smoke test 성공
 - 운영 중:
-  - VRAM 과점유, 응답 지연, 모델 로드 실패율 모니터링
+  - Gatus `Ollama (server B)`, exporter 지표, VRAM 과점유, 응답 지연, 모델 로드 실패율 모니터링
 - 증적:
   - 배포 로그, 모델 태그 기록, hardening/compose 검증 결과, 롤백 결과
 
@@ -164,14 +163,14 @@ Ollama 추론 엔진 운영 전반:
 
 이 정책은 배포 전 검사 명령을 명시하지만 어느 규칙을 검증하는지 지정하지 않아 아래 항목은 기계적으로 강제되지 않는다.
 
-- 노출과 접근(POL-0056): R1은 수동 검토나 승인에 의존한다; R2-R3에는 정책이 지정한 검사가 없다.
+- 노출과 접근(POL-0056): R1, R24는 수동 검토나 승인에 의존한다; R2-R3에는 정책이 지정한 검사가 없다.
 - 모델 변경 검증(POL-0056): R4-R5은 수동 검토나 승인에 의존한다.
 - 승인(POL-0056): R7은 수동 검토나 승인에 의존한다.
 - 허용 사항(POL-0056): R8은 수동 검토나 승인에 의존한다; R9에는 정책이 지정한 검사가 없다.
 - 금지 사항(POL-0056): R11-R13은 수동 검토나 승인에 의존한다; R10에는 정책이 지정한 검사가 없다.
 - 모델 lifecycle(POL-0056): R15, R21은 수동 검토나 승인에 의존한다; R14, R16-R20에는 정책이 지정한 검사가 없다.
 - 용량 경계(POL-0056): R23은 수동 검토나 승인에 의존한다; R22에는 정책이 지정한 검사가 없다.
-- 배포 전 `check-all-hardening.sh 08-ai`, `validate-docker-compose.sh`, `nvidia-smi`, `/api/tags`, 추론 smoke test는 Mechanisms에 나열될 뿐 규칙별로 지정되지 않는다.
+- 배포 전 `check-all-hardening.sh 08-ai`, `validate-docker-compose.sh`, `/api/tags`, 추론 smoke test는 Mechanisms에 나열될 뿐 규칙별로 지정되지 않는다.
 - VRAM/응답 지연/모델 로드 실패율 모니터링은 운영 중 관측이며 통과 기준이 되는 검사 이름이 없다.
 - 동시성 확대와 한도 적정성은 측정 근거를 요구하나 이를 검사하는 자동 점검은 지정되어 있지 않다.
 - 분기·모델 변경별 검토는 정기 수동 검토이며 자동 점검이 없다.

@@ -989,95 +989,39 @@ class OpenWebuiLocalModelContractTests(unittest.TestCase):
 
 
 class OllamaPortContractTests(unittest.TestCase):
-    def test_public_render_keeps_direct_api_local_with_distinct_ports(self):
+    def test_ollama_runs_on_server_b_and_home_keeps_only_its_exporter(self):
+        # ADR-0064 / SPEC-0271 W6: HOME has no Ollama container, route, network
+        # or credential; the exporter reads server B for Prometheus.
         with tempfile.TemporaryDirectory() as home:
             result = subprocess.run(
-                [
-                    "docker",
-                    "compose",
-                    "--env-file",
-                    str(ROOT / ".env.example"),
-                    "--profile",
-                    "ollama",
-                    "config",
-                    "--format",
-                    "json",
-                ],
+                ["docker", "compose", "--env-file", str(ROOT / ".env.example"),
+                 "--profile", "ollama", "--profile", "core", "config", "--format", "json"],
                 cwd=ROOT,
-                env={
-                    "PATH": os.environ["PATH"],
-                    "HOME": home,
-                    "OLLAMA_HOST_PORT": "21434",
-                    "OLLAMA_PORT": "12434",
-                },
+                env={"PATH": os.environ["PATH"], "HOME": home},
                 capture_output=True,
                 text=True,
                 check=False,
-                timeout=30,
-            )
+                timeout=60,
+            )  # fmt: skip
         self.assertEqual(0, result.returncode, "public Compose render failed")
-        services = json.loads(result.stdout)["services"]
+        rendered = json.loads(result.stdout)
+        services = rendered["services"]
+        self.assertNotIn("ollama", services)
         self.assertEqual(
-            "0.0.0.0:12434", services["ollama"]["environment"]["OLLAMA_HOST"]
+            "192.168.0.22:11434",
+            services["ollama-exporter"]["environment"]["OLLAMA_HOST"],
         )
-        published = services["ollama"]["ports"]
-        self.assertEqual(1, len(published))
-        self.assertEqual("127.0.0.1", published[0].get("host_ip", "0.0.0.0"))
-        self.assertEqual("21434", published[0]["published"])
-        self.assertEqual(12434, published[0]["target"])
-        self.assertEqual(
-            "12434",
-            services["ollama"]["labels"][
-                "traefik.http.services.ollama.loadbalancer.server.port"
-            ],
-        )
-        self.assertEqual(
-            "ollama:12434", services["ollama-exporter"]["environment"]["OLLAMA_HOST"]
-        )
-
-    def test_programs_reach_inference_paths_with_basic_and_browsers_keep_sso(self):
-        # SPEC-0212 TSK-0118 E11: unattended clients (OpenClaw on B) got a 302 to
-        # Keycloak. They send Basic credentials to inference and lookup paths
-        # only; model management stays behind SSO (owner, 2026-11-26).
-        import yaml
-
-        labels = yaml.safe_load(
-            (ROOT / "infra/08-ai/ollama/docker-compose.yml").read_text()
-        )["services"]["ollama"]["labels"]
-        self.assertEqual(
-            "gateway-standard-chain@file,sso-errors@file,sso-auth@file",
-            labels["traefik.http.routers.ollama.middlewares"],
-        )
-        rule = labels["traefik.http.routers.ollama-api.rule"]
-        self.assertIn("HeaderRegexp(`Authorization`, `^Basic `)", rule)
-        for path in ("chat", "generate", "embed", "embeddings", "tags", "show"):
-            self.assertIn(f"Path(`/api/{path}`)", rule)
-        self.assertIn("PathPrefix(`/v1/`)", rule)
-        for path in ("pull", "push", "delete", "create", "copy", "blobs"):
-            self.assertNotIn(f"/api/{path}", rule)
-        self.assertNotIn("PathPrefix(`/api", rule)
-        self.assertEqual(
-            "gateway-standard-chain@file,ollama-api-auth@file",
-            labels["traefik.http.routers.ollama-api.middlewares"],
-        )
-        self.assertEqual("ollama", labels["traefik.http.routers.ollama-api.service"])
-        middleware = yaml.safe_load(
-            (ROOT / "infra/01-gateway/traefik/dynamic/middleware.yml").read_text()
-        )["http"]["middlewares"]["ollama-api-auth"]
-        self.assertEqual(
-            "/run/secrets/traefik_ollama_api_htpasswd",
-            middleware["basicAuth"]["usersFile"],
-        )
-        traefik = yaml.safe_load(
-            (ROOT / "infra/01-gateway/traefik/docker-compose.yml").read_text()
-        )["services"]["traefik"]
-        self.assertIn("traefik_ollama_api_htpasswd", traefik["secrets"])
-        self.assertEqual(
-            "./secrets/auth/traefik/traefik_ollama_api_htpasswd.txt",
-            yaml.safe_load((ROOT / "docker-compose.yml").read_text())["secrets"][
-                "traefik_ollama_api_htpasswd"
-            ]["file"],
-        )
+        self.assertNotIn("ports", services["ollama-exporter"])
+        for name, service in services.items():
+            for key in service.get("labels") or {}:
+                self.assertNotIn("routers.ollama", key, name)
+        for network in ("ollama_ingress_net", "n8n_ollama_net"):
+            self.assertNotIn(network, rendered.get("networks", {}))
+        self.assertNotIn("traefik_ollama_api_htpasswd", rendered.get("secrets", {}))
+        middleware = (
+            ROOT / "infra/01-gateway/traefik/dynamic/middleware.yml"
+        ).read_text()
+        self.assertNotIn("ollama", middleware)
 
     def test_blog_data_reaches_only_vault_notes_with_basic_from_server_b(self):
         # SPEC-0212 TSK-0129: blog-data on server B reaches one Qdrant
@@ -2120,10 +2064,7 @@ class BackupContractTests(unittest.TestCase):
         # The live filer store is never copied.
         seaweedfs = {"data/seaweedfs/volume", "data/seaweedfs/master"}
         self.assertLessEqual(seaweedfs, set(allowed))
-        # Only Ollama's manifest catalog is copied; model blobs are re-pulled.
-        ollama_catalog = {"ai/ollama/models/manifests", "ai/ollama/models/manifests-v2"}
-        self.assertLessEqual(ollama_catalog, set(allowed))
-        for rel in set(allowed) - seaweedfs - ollama_catalog:
+        for rel in set(allowed) - seaweedfs:
             self.assertFalse(
                 any(rel == x.rstrip("/") or rel.startswith(x) for x in live), rel
             )
@@ -2131,24 +2072,14 @@ class BackupContractTests(unittest.TestCase):
         script = (ROOT / RESTIC_DIR / "backup.sh").read_text(encoding="utf-8")
         self.assertIn("--files-from-verbatim", script)
 
-    def test_restic_reads_the_ollama_catalog_from_the_model_dir(self) -> None:
-        # The Ollama store binds OLLAMA_MODEL_DIR (an SSD path since SPEC-0246),
-        # not DEFAULT_MOUNT_VOLUME_PATH, so the catalog includes need their own
-        # read-only mount or they are skipped as not present.
+    def test_restic_no_longer_backs_up_an_ollama_store(self) -> None:
+        # SPEC-0271 W6: the model store lives on server B, outside HOME backup.
         service = _compose_service(RESTIC_COMPOSE, "restic")
-        mounts = {
-            volume["target"]: volume
-            for volume in service["volumes"]
-            if isinstance(volume, dict)
-        }
-        models = mounts["/src/state/ollama-models"]
-        self.assertEqual(
-            "${OLLAMA_MODEL_DIR:-${DEFAULT_AI_MODEL_DIR}/ollama}/models",
-            models["source"],
-        )
-        self.assertIs(True, models["read_only"])
-        script = (ROOT / RESTIC_DIR / "backup.sh").read_text(encoding="utf-8")
-        self.assertIn("ai/ollama/models/*) src=/src/state/ollama-models/", script)
+        targets = {v["target"] for v in service["volumes"] if isinstance(v, dict)}
+        self.assertNotIn("/src/state/ollama-models", targets)
+        for name in ("backup.sh", "sets/state-include.txt"):
+            text = (ROOT / RESTIC_DIR / name).read_text(encoding="utf-8")
+            self.assertNotIn("ollama", text, name)
 
     def test_restic_skips_telemetry_and_budgets_eight_gib(self) -> None:
         # SPEC-0228: Loki and Tempo collections are short-lived telemetry; copying
@@ -6151,7 +6082,6 @@ ROUTES_WITHOUT_SSO = {
     "opensearch-dashboards": "security-plugin",
     "prometheus-api": "gateway-basic-auth",
     "searxng-api": "gateway-basic-auth",
-    "ollama-api": "gateway-basic-auth",
     "qdrant-api": "gateway-basic-auth",
     # Signed machine API
     "s3": "sigv4",

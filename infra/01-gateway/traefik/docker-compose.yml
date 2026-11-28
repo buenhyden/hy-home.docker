@@ -86,7 +86,6 @@ services:
       loki_ingress_net: {}
       mailpit_ingress_net: {}
       mlflow_ingress_net: {}
-      ollama_ingress_net: {}
       prometheus_ingress_net: {}
       searxng_ingress_net: {}
       pushgateway_ingress_net: {}
@@ -104,5 +103,4 @@ services:
       - traefik_opensearch_basicauth_password
       - traefik_prometheus_api_htpasswd
       - traefik_searxng_api_htpasswd
-      - traefik_ollama_api_htpasswd
       - traefik_qdrant_api_htpasswd

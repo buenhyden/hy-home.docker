@@ -49,7 +49,6 @@ DRIFT_COMPONENTS = (
     "PostgreSQL",
     "Prometheus",
     "Alloy",
-    "Ollama",
 )
 SANDBOX_IMAGE_MANAGER = {
     "managerFilePatterns": [r"/^infra\/07-workflow\/n8n\/docker-compose\.yml$/"],

@@ -142,7 +142,7 @@ class HostPublicationContractTests(unittest.TestCase):
         services = _render_root({"HOST_LAN_BIND_IP": LAN_SENTINEL}, ("*",))
         self.assertEqual([], _publication_violations(services))
         # The loopback consumers named by D02 stay published for host callers.
-        for name in ("ollama", "open_notebook", "pact-broker", "wiremock"):
+        for name in ("open_notebook", "pact-broker", "wiremock"):
             hosts = {p.get("host_ip") for p in services[name].get("ports") or []}
             self.assertEqual({"127.0.0.1"}, hosts, name)
 
@@ -176,7 +176,6 @@ SSO_ONLY_BACKENDS = (
     "loki",
     "mailpit",
     "mlflow",
-    "ollama",
     "prometheus",
     "pushgateway",
     "pyroscope",

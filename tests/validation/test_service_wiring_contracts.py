@@ -38,7 +38,6 @@ class OptionalIntegrationContractTests(unittest.TestCase):
             "dev-pg": {"dev-pg-monitor-provision", "dev-pg-exporter"},
             "dev-valkey": {"dev-valkey-exporter"},
             "kafka-1": {"kafka-exporter"},
-            "ollama": {"ollama-exporter"},
         }
 
         def missing_companions(targets):
@@ -107,7 +106,6 @@ class OptionalIntegrationContractTests(unittest.TestCase):
                 "kafka-1",
                 ("kafka-exporter",),
             ),
-            ("infra/08-ai/ollama/docker-compose.yml", "ollama", ("ollama-exporter",)),
         ):
             producer_profiles = set(_service(path, producer)["profiles"])
             for companion in companions:
@@ -119,7 +117,7 @@ class OptionalIntegrationContractTests(unittest.TestCase):
                         companion, _service(path, producer).get("depends_on", {})
                     )
 
-    def test_named_account_mount_and_ollama_net_live_in_the_base_files(self):
+    def test_named_account_mount_lives_in_the_base_files_and_ollama_net_is_gone(self):
         root = yaml.safe_load((ROOT / "docker-compose.yml").read_text())
         self.assertEqual(
             "./secrets/db/mng-valkey/n8n_password.txt",
@@ -136,23 +134,11 @@ class OptionalIntegrationContractTests(unittest.TestCase):
                 f"./secrets/db/mng-valkey/{file}", root["secrets"][secret]["file"]
             )
         self.assertEqual("1", str(valkey["environment"]["MNG_VALKEY_N8N_ENABLED"]))
-        self.assertEqual(
-            {"internal": True, "ipam": {"config": [{"subnet": "10.250.47.0/24"}]}},
-            root["networks"]["n8n_ollama_net"],
-        )
-        for path, name in (
-            ("infra/07-workflow/n8n/docker-compose.yml", "n8n-worker"),
-            ("infra/08-ai/ollama/docker-compose.yml", "ollama"),
-        ):
-            self.assertIn("n8n_ollama_net", _service(path, name)["networks"])
-        for name in ("n8n", "n8n-sandbox-runner-1"):
-            with self.subTest(name=name):
-                service = (
-                    _service("infra/07-workflow/n8n/docker-compose.yml", name)
-                    if name == "n8n"
-                    else {"networks": {}}
-                )
-                self.assertNotIn("n8n_ollama_net", service["networks"])
+        # SPEC-0271 W6: n8n-worker reaches Ollama on server B over n8n_net.
+        self.assertNotIn("n8n_ollama_net", root["networks"])
+        for name in ("n8n", "n8n-worker"):
+            service = _service("infra/07-workflow/n8n/docker-compose.yml", name)
+            self.assertNotIn("n8n_ollama_net", service["networks"])
 
     @unittest.skipUnless(shutil.which("docker"), "docker CLI not available")
     def test_public_render_defaults_to_the_named_account_and_keeps_rollback(self):
@@ -213,9 +199,8 @@ class OptionalIntegrationContractTests(unittest.TestCase):
                 fallback["QUEUE_BULL_REDIS_PASSWORD_FILE"],
             )
         for name, service in base["services"].items():
-            has = "n8n_ollama_net" in service.get("networks", {})
-            self.assertEqual(name in ("n8n-worker", "ollama"), has, name)
-        self.assertTrue(base["networks"]["n8n_ollama_net"]["internal"])
+            self.assertNotIn("n8n_ollama_net", service.get("networks", {}), name)
+        self.assertNotIn("ollama", base["services"])
 
 
 class OpenWebUiVectorStoreTests(unittest.TestCase):
@@ -228,44 +213,20 @@ class OpenWebUiVectorStoreTests(unittest.TestCase):
 
 
 class AiRuntimeContractTests(unittest.TestCase):
-    """SPEC-0226: exact AI image pins and the load, queue and egress limits."""
+    """SPEC-0226 Open WebUI LAB limits; Ollama itself runs on server B (ADR-0064)."""
 
     def setUp(self) -> None:
-        self.ollama = _service("infra/08-ai/ollama/docker-compose.yml", "ollama")
         self.webui = _service("labs/open-webui/docker-compose.yml", "open-webui")
-        self.ollama_env = dict(e.split("=", 1) for e in self.ollama["environment"])
 
-    def test_images_are_the_requested_tags_pinned_by_digest(self) -> None:
-        pattern = r"^{}@sha256:[0-9a-f]{{64}}$"
-        # Renovate owns the version; the repository, the CUDA variant and the
-        # digest pin are the contract.
-        self.assertRegex(
-            self.ollama["image"], pattern.format(r"ollama/ollama:\d+\.\d+\.\d+")
-        )
+    def test_webui_image_is_the_requested_tag_pinned_by_digest(self) -> None:
         self.assertRegex(
             self.webui["image"],
-            pattern.format(r"ghcr\.io/open-webui/open-webui:v\d+\.\d+\.\d+-cuda"),
+            r"^ghcr\.io/open-webui/open-webui:v\d+\.\d+\.\d+-cuda@sha256:[0-9a-f]{64}$",
         )
 
-    def test_cuda_libraries_are_warmed_before_gpu_discovery(self) -> None:
-        # SPEC-0246: a cold read from the HDD outlasted the 30 s discovery watchdog.
-        script = self.ollama["entrypoint"][-1]
-        self.assertTrue(
-            script.startswith("cat /usr/lib/ollama/cuda_v12/* > /dev/null;")
-        )
-        self.assertTrue(script.endswith("exec /bin/ollama serve"))
-        # Discovery must not wait on the unwarmed cuda_v13 or vulkan libraries.
-        self.assertEqual("cuda_v12", self.ollama_env["OLLAMA_LLM_LIBRARY"])
-
-    def test_slow_loads_are_not_cut_off(self) -> None:
-        # Ollama's limit is for a stalled load; Open WebUI keeps its default of
-        # no total request timeout, so a long streamed answer is not cut off.
-        self.assertEqual("15m", self.ollama_env["OLLAMA_LOAD_TIMEOUT"])
+    def test_webui_keeps_no_total_request_timeout(self) -> None:
+        # A long streamed answer is not cut off.
         self.assertNotIn("AIOHTTP_CLIENT_TIMEOUT", self.webui["environment"])
-
-    def test_queue_is_bounded_and_cloud_is_off(self) -> None:
-        self.assertEqual("${OLLAMA_MAX_QUEUE:-16}", self.ollama_env["OLLAMA_MAX_QUEUE"])
-        self.assertEqual("1", self.ollama_env["OLLAMA_NO_CLOUD"])
 
     def test_webui_has_no_gpu_docker_socket_or_host_shell(self) -> None:
         for key in ("gpus", "runtime", "devices", "privileged"):

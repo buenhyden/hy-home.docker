@@ -17,6 +17,15 @@ endpoints:
       - '[STATUS] == 200'
       - '[RESPONSE_TIME] < 1000'
 
+  # Ollama runs on server B (ADR-0064); this is HOME's only check of it.
+  - name: Ollama (server B)
+    group: ai
+    url: http://192.168.0.22:11434/api/version
+    interval: 60s
+    conditions:
+      - '[STATUS] == 200'
+      - '[RESPONSE_TIME] < 2000'
+
   - name: Grafana
     group: observability
     url: http://grafana:3000/api/health
