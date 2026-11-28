@@ -1,6 +1,6 @@
 ---
 title: "AI Infrastructure Architecture Description"
-version: "2.2.0"
+version: "2.2.1"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -108,7 +108,7 @@ registered or working.
 | Keycloak SSO | Keycloak (`02-auth`) | The description names no consumer for this interface. | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Qdrant vector store | Qdrant (`04-data`) | Consumers explicitly configured for it | The description links no contract for this interface. | The description records no failure handling for this interface. |
 
-Ollama serves an OpenAI-compatible API that consumers use instead of touching model weights or the GPU driver. The Open WebUI LAB declares native OIDC. ComfyUI and the MLflow browser route use ForwardAuth; Ollama has no authentication and relies on the server B firewall. Open Notebook uses password-file authentication with an admin IP allow list.
+Ollama serves an OpenAI-compatible API that consumers use instead of touching model weights or the GPU driver. The Open WebUI LAB declares native OIDC. The MLflow browser route uses ForwardAuth; Ollama has no authentication and relies on the server B firewall. Open Notebook uses password-file authentication with an admin IP allow list.
 
 #### Runtime Behavior
 
@@ -123,10 +123,6 @@ Authorized caller -> approved Ollama endpoint (inference or embedding) -> respon
 
 - The Ollama model store lives on server B; HOME declares no model-store mount and does not back it up.
 - The isolated LAB owns Open WebUI state and its access and deployment conditions.
-- ComfyUI mounts its `models`, `custom_nodes`, `input`, `output` and `user`
-  volumes at `/root/ComfyUI/<dir>`, where the image runs; the data moved there
-  on 2026-11-08. Its Hugging Face and Torch caches mount separately under
-  `/home/comfyui/.cache`.
 - Open Notebook recovery coordinates app data, SurrealDB and its encryption
   key. MLflow coordinates `mng-pg` metadata with SeaweedFS artifacts.
 
@@ -134,8 +130,8 @@ Authorized caller -> approved Ollama endpoint (inference or embedding) -> respon
 <!-- core-payload-level:4 -->
 
 `ai` and `ai-llm` select the `ollama-exporter` and Qdrant. `ollama` selects
-only the `ollama-exporter`. `ai-image` explicitly selects the optional root ComfyUI.
-Its standalone LAB placement remains planned. `notebook` (Open
+only the `ollama-exporter`. The `ai-image` profile has no service because ComfyUI is retired.
+`notebook` (Open
 Notebook and SurrealDB, SurrealDB also by `surrealdb`), `mlops` and
 `data-science` (MLflow) and `crawl4ai` are optional capability profiles; `ai`
 does not select them. Compose resource declarations are source limits, not
@@ -154,8 +150,8 @@ MLflow's SDK path is not authenticated like its browser route (see Risks below).
 
 - **Performance:** CUDA acceleration and quantization are workload choices; no
   measured latency or shared-GPU capacity is established.
-- **Security:** The Open WebUI LAB declares native OIDC. ComfyUI and the MLflow
-  browser route use ForwardAuth; Ollama relies on the server B firewall; Open Notebook uses password-file
+- **Security:** The Open WebUI LAB declares native OIDC. The MLflow
+  browser route uses ForwardAuth; Ollama relies on the server B firewall; Open Notebook uses password-file
   authentication with an admin IP allow list. Crawl4AI egress and loopback
   publications keep their explicit boundaries.
 - **Reliability:** health checks are process and application signals; an

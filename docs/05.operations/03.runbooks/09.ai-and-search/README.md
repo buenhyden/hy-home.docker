@@ -1,13 +1,13 @@
 ---
 title: "AI와 검색 런북"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-29"
 layer: "operations"
 ---
 
@@ -62,7 +62,7 @@ AI와 검색의 상황별 전제, 명령, 기대 결과, 중단 조건, 검증�
 | `0056-ollama.md` | 이 런북은 Ollama 추론 계층 장애에 대한 즉시 실행 절차를 제공한다. GPU 미인식, VRAM OOM, API 장애를 신속히 진단·복구하고 상위 서비스 영향도를 최소화한다. > 범위: Ollama 추론 서비스 - Ollama |
 | `0058-ai-optimization-hardening.md` | 이 런북은 `08-ai` 하드닝 항목에서 발생하는 회귀를 즉시 복구하기 위한 실행 절차를 제공한다. gateway/SSO 체인 누락, Ollama concurrency 설정 누락, Open WebUI stateful 드리프트, exporter heal |
 | `0073-open-notebook.md` | 이 런북은 OPTIONAL Open Notebook(`open_notebook`, `surrealdb`, profile `notebook`)의 장애 진단, 백업·격리 복원, 업그레이드 절차를 다룬다. 데이터베이스와 앱 데이터, 암호화 키가 하나의 복구 |
-| `0081-comfyui.md` | 이 런북은 ComfyUI(`comfyui`, profile `ai`/`ai-image`)의 승인 게이트된 진단과 복구, custom-node·이미지 변경 실패 대응, 격리 복원 계획을 다룬다. |
+| `0081-comfyui.md` | 퇴역한 ComfyUI의 재도입·복원 순서를 다룬다. 실행 중인 서비스의 런북이 아니다. |
 | `0091-crawl4ai.md` | 이 런북은 OPTIONAL `crawl4ai`(`crawl4ai`, `crawl4ai-egress`, profile `crawl4ai`)의 시작 실패, 토큰 노출, 메모리 압박 대응과 consumer 연결·해제, 제거 절차를 다룬다. |
 | `0110-searxng.md` | 이 런북은 공유 `searxng`(profile `searxng`)의 기동 실패, 소비자의 연결 거부, 빈 검색 결과, 소비자 연결·해제와 제거를 다룬다. |
 
@@ -76,7 +76,7 @@ AI와 검색의 상황별 전제, 명령, 기대 결과, 중단 조건, 검증�
 | [Ollama Runbook](0056-ollama.md) | `RUN-0056` | 이 런북은 Ollama 추론 계층 장애에 대한 즉시 실행 절차를 제공한다. GPU 미인식, VRAM OOM, API 장애를 신속히 진단·복구하고 상위 서비스 영향도를 최소화한다. > 범위: Ollama 추론 서비스 - Ollama |
 | [08-AI Optimization Hardening Runbook](0058-ai-optimization-hardening.md) | `RUN-0058` | 이 런북은 `08-ai` 하드닝 항목에서 발생하는 회귀를 즉시 복구하기 위한 실행 절차를 제공한다. gateway/SSO 체인 누락, Ollama concurrency 설정 누락, Open WebUI stateful 드리프트, exporter heal |
 | [Open Notebook Recovery Runbook](0073-open-notebook.md) | `RUN-0073` | 이 런북은 OPTIONAL Open Notebook(`open_notebook`, `surrealdb`, profile `notebook`)의 장애 진단, 백업·격리 복원, 업그레이드 절차를 다룬다. 데이터베이스와 앱 데이터, 암호화 키가 하나의 복구 |
-| [ComfyUI Runbook](0081-comfyui.md) | `RUN-0081` | 이 런북은 ComfyUI(`comfyui`, profile `ai`/`ai-image`)의 승인 게이트된 진단과 복구, custom-node·이미지 변경 실패 대응, 격리 복원 계획을 다룬다. |
+| [ComfyUI Runbook](0081-comfyui.md) | `RUN-0081` | 퇴역한 ComfyUI의 재도입·복원 순서를 다룬다. 실행 중인 서비스의 런북이 아니다. |
 | [Crawl4AI Recovery Runbook](0091-crawl4ai.md) | `RUN-0091` | 이 런북은 OPTIONAL `crawl4ai`(`crawl4ai`, `crawl4ai-egress`, profile `crawl4ai`)의 시작 실패, 토큰 노출, 메모리 압박 대응과 consumer 연결·해제, 제거 절차를 다룬다. |
 | [SearXNG Recovery Runbook](0110-searxng.md) | `RUN-0110` | 이 런북은 공유 `searxng`(profile `searxng`)의 기동 실패, 소비자의 연결 거부, 빈 검색 결과, 소비자 연결·해제와 제거를 다룬다. |
 

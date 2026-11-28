@@ -2,10 +2,6 @@
 # Paths are relative to DEFAULT_MOUNT_VOLUME_PATH. Everything else under it is a
 # live engine store with its own method (pgBackRest, an export, a snapshot) or a
 # recorded rebuild exception, and is never file-copied.
-ai/comfyui/custom_nodes
-ai/comfyui/input
-ai/comfyui/output
-ai/comfyui/user
 auth/keycloak
 management/jupyterlab
 # Airflow logs follow their own retention.

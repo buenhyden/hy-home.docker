@@ -465,7 +465,7 @@ class UpdateEvidencePackageTests(unittest.TestCase):
             # The supabase LAB rows lost their current file on 2026-11-06
             # (SPEC-0263 W8); the original root row stays as history.
             if row["current_scope"] == "removed":
-                # Only the retired supabase, nginx and ollama root rows may lose their file.
+                # Only the retired supabase, nginx, ollama and comfyui root rows may lose their file.
                 self.assertIn(
                     row["original_root_row"]["compose_file"],
                     {
@@ -473,6 +473,8 @@ class UpdateEvidencePackageTests(unittest.TestCase):
                         "infra/01-gateway/nginx/docker-compose.yml",
                         # SPEC-0271 W6: Ollama moved to server B (ADR-0064).
                         "infra/08-ai/ollama/docker-compose.yml",
+                        # SPEC-0271 W7: ComfyUI retired (ADR-0064).
+                        "infra/08-ai/comfyui/docker-compose.yml",
                     },
                 )
                 self.assertIsNone(row["current_compose_file"])

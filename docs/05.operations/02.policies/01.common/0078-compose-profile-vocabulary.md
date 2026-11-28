@@ -1,6 +1,6 @@
 ---
 title: "Compose Profile Vocabulary Policy"
-version: "2.2.1"
+version: "2.2.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -77,7 +77,6 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | `admin-logs` | role | 컨테이너 로그 UI | `dozzle` | No | normal service startup | current |
 | `ai` | domain | HOME 언어 AI와 vector 저장소; Open WebUI는 LAB `lab-open-webui`(ADR-0062 개정) | `qdrant`, `ollama-exporter` | No | normal service startup | current |
 | `airflow-flower` | capability | Airflow Celery 모니터링 UI Flower; 2026-11-10 owner 결정(ADR-0062 개정)으로 HOME 선택에서 제외한 opt-in. Airflow 코어와 broker가 먼저 필요 | `airflow-apiserver`, `airflow-init`, `flower` | No | initialization: airflow-init(Flower가 의존); Prometheus job `flower`의 `expected_state`를 `on`으로 바꿔야 경보 대상이 됨 | current |
-| `ai-image` | capability | GPU 이미지 생성 | `comfyui` | No | normal service startup | current |
 | `ai-llm` | capability | 언어 모델 추론 지표·검색 저장소 | `qdrant`, `ollama-exporter` | No | normal service startup | current |
 | `alerting` | capability | 메트릭 경보 전달 | `prometheus`, `grafana`, `alertmanager` | No | normal service startup | current |
 | `analytics-engineering` | capability | dbt 업무 원천 dev-pg 기반; dbt 작업은 LAB `lab-dbt`(SPEC-0262) | `dev-pg`, `dev-platform-provision`, `dev-pg-monitor-provision`, `dev-pg-exporter` | No | monitoring initialization: dev-pg-monitor-provision | current |
@@ -281,7 +280,7 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | POL-0078-R118 | 예산 값이 비어 있거나 숫자가 아닐 때 | 필수: 예산 값이 비어 있거나 숫자가 아니면 거부한다 | `python3 scripts/operations/lab.py` | none |
 | POL-0078-R119 | render가 없는 실행 중 Compose project 또는 reservation/limit이 없는 서비스 | 필수: render가 없는 실행 중 Compose project, reservation 또는 limit이 없는 서비스는 합할 수 없으므로 거부 사유로 보고한다 | `python3 scripts/operations/lab.py` | 거부 사유 보고 |
 | POL-0078-R120 | HOME 선언 한도가 host를 초과할 때 | 필수: 운영자가 overcommit을 명시한 예산을 정한다 | 수동 | none |
-| POL-0078-R121 | ComfyUI/Ollama GPU 동시 사용 | 필수: DCGM의 VRAM 여유를 확인한 뒤 결정한다 | 수동 | none |
+| POL-0078-R121 | GPU 워크로드 동시 사용(ComfyUI와 HOME Ollama는 퇴역; 재도입 시) | 필수: DCGM의 VRAM 여유를 확인한 뒤 결정한다 | 수동 | none |
 | POL-0078-R122 | 절감량 발표 | 금지: 실측 없이 발표한다 | none | none |
 | POL-0078-R123 | LAB `down` | 필수: 그 LAB project만 `-v` 없이 정지한다 | none | none |
 | POL-0078-R124 | LAB data/volume 삭제 | 필수: ledger(`${LAB_DATA_DIR}/.ledger/<lab>.json`)에 기록된 경로만 대상으로 한다 | none | none |
@@ -410,7 +409,6 @@ DB 초기화, 실제 자원 측정 및 backup/restore는 별도 준비 조건이
 
 | Overlay | Base | 목적 | 필수 입력(이름만) | 적용 방식 | 소유 문서 |
 | --- | --- | --- | --- | --- | --- |
-| `infra/08-ai/comfyui/docker-compose.egress.yml` | `infra/08-ai/comfyui/docker-compose.yml` | ComfyUI 외부 망(유지보수 한정) | 없음 | 명시적 `-f`, HOME 미적용 | [RUN-0081](../../03.runbooks/09.ai-and-search/0081-comfyui.md) |
 | `infra/01-gateway/traefik/compose.window-ca.override.yml` | `infra/01-gateway/traefik/docker-compose.yml` | Traefik owner-window CA mount | 없음 | 명시적 `-f`, owner window 한정 | [RUN-0105](../../03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md) |
 
 ###### Companion, exclusion and side effects
@@ -483,8 +481,8 @@ Grafana query와 선택 profile의 예상 상태는 별도로 확인한다.
   render가 없는 실행 중 Compose project, reservation 또는 limit이 없는 서비스는 합할 수 없어
   거부 사유로 보고한다. reservation은 측정 전에는 limit과 같으며 실측이 아니다. 2026-10-08 HOME은
   선언 한도만으로 host(12 CPU, 31 GiB)를 초과했으므로 운영자는 overcommit을 명시한 예산을
-  정한다. GPU는 선언 한도에 없으므로 ComfyUI·Ollama 동시 사용은 DCGM의 VRAM 여유를 확인한 뒤
-  결정한다. 실측 없이 절감량을 발표하지 않는다.
+  정한다. GPU는 선언 한도에 없으므로 GPU 워크로드 동시 사용(ComfyUI와 HOME Ollama는 퇴역했고 재도입 시에만 해당)은
+  DCGM의 VRAM 여유를 확인한 뒤 결정한다. 실측 없이 절감량을 발표하지 않는다.
 - `down`은 그 LAB project만 `-v` 없이 정지한다. LAB data와 volume 삭제는 ledger
   (`${LAB_DATA_DIR}/.ledger/<lab>.json`)에 기록된 경로만 대상으로 별도 승인 후 수행하며
   `docker volume prune`·`system prune`은 사용하지 않는다. 만료 lease는 `lab.py reap`이
@@ -511,7 +509,7 @@ MinIO 및 ADR-0010의 MailHog 표기는 당시 결정 문맥이며, 현행 sourc
 named volume 또는 bind 경로이고, 퇴역 시 함께 다룰 상태다.
 
 [ADR-0062](../../../02.architecture/02.decisions/0062-home-lab-membership.md#follow-up)가 결정한
-독립 LAB 이동과 단일 OpenSearch 퇴역은 후속 변경이다. ComfyUI, Neo4j, Open Notebook과
+독립 LAB 이동과 단일 OpenSearch 퇴역은 후속 변경이다. ComfyUI는 ADR-0064로 HOME에서 퇴역했다. Neo4j, Open Notebook과
 SurrealDB, Pact Broker, WireMock은 이동 전까지 각 루트 profile에 남는다. Terrakube는 2026-11-26에
 LAB `lab-terrakube`로 이전했다.
 현재 선언과 목표를 읽을 때 2026-10-08 관찰과 구분한다.
@@ -536,7 +534,6 @@ LAB `lab-terrakube`로 이전했다.
 | JupyterLab, MLflow | data science·실험 추적 | MLflow는 JupyterLab | 3.5 / 3328 | MNG PostgreSQL DB, object store artifact | MLflow OPTIONAL; JupyterLab은 2026-11-04 LAB `labs/jupyterlab/docker-compose.yml`로 이전 | 실험 추적 수요가 없을 때 | 미실행 |
 | Open Notebook, SurrealDB | notebook | 이름 있는 소비자 없음 | 1.5 / 768 | `open-notebook-data`, `surrealdb-data` | 현재 루트의 선택형 `notebook`; 독립 LAB 이동 예정 | 별도 이동 작업에서 상태와 소비자를 확인 | 미실행 |
 | Crawl4AI | crawling API | 없음 | 2 / 4096 | 없음 | OPTIONAL; 소비자가 생기지 않으면 퇴역 검토 | 다음 검토까지 소비자가 없을 때 | 미실행 |
-| ComfyUI | GPU 이미지 생성 | 명시 선택 `ai-image` | 2 / 4096 | `comfyui-models` 등 7개 volume | 현재 루트의 선택형 `ai-image`; 독립 LAB 이동 예정; GPU를 Ollama와 공유 | 별도 이동 작업에서 상태와 소비자를 확인 | 중지 |
 | Pact Broker, SonarQube | contract·SAST | 이름 있는 소비자 없음 | 3.5 / 2816 | `sonarqube-*` volume, MNG PostgreSQL DB | Pact Broker는 현재 루트의 선택형 `contract-testing`으로 독립 LAB 이동 예정; SonarQube는 2026-11-04 LAB `labs/sonarqube/docker-compose.yml`로 이전 | Pact Broker 이동 작업에서 상태와 소비자를 확인; SAST 소비자가 없으면 SonarQube LAB 미선택 | 미실행 |
 | 독립 `labs/*/docker-compose.yml` | HA·replica·backend·부하 실습 | 실습 목적별 | LAB별 렌더 | `LAB_DATA_DIR` 아래 LAB별 경로 | LAB; `lab.py`로만 실행 | 실습 목적이 없어지면 해당 LAB 퇴역 | `hy-home-lab-*` project 없음 |
 

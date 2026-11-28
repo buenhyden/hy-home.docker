@@ -1,6 +1,6 @@
 ---
 title: "08-AI Optimization Hardening Architecture Description"
-version: "2.1.0"
+version: "2.1.1"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -46,8 +46,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 - **Consumes**: the `01-gateway` standard middleware chain, the `02-auth`
   ForwardAuth middleware and Keycloak OIDC.
 - **Does not own**: model training or fine-tuning, Qdrant schema and index
-  operation, and the other `08-ai` packages (ComfyUI, Crawl4AI, MLflow, Open
-  Notebook), whose boundaries are recorded by their own owners; Open Notebook
+  operation, and the other `08-ai` packages (Crawl4AI, MLflow, Open Notebook; ComfyUI
+  is retired by ADR-0064), whose boundaries are recorded by their own owners; Open Notebook
   and MLflow are in [AD-0025](0025-laboratory-optimization-hardening-architecture.md).
 - **Non-goals**: a distributed GPU scheduler and parallel external LLM
   providers.

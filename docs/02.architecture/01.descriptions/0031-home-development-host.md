@@ -1,13 +1,13 @@
 ---
 title: "Home and Development Host Architecture"
-version: "1.0.0"
+version: "1.0.1"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-29"
 layer: "architecture"
 artifact_id: "AD-0031"
 parent_ids:
@@ -80,7 +80,6 @@ Profiles are not a security isolation boundary and share the same Docker daemon 
 | HOME | Traefik, Keycloak, OAuth2 Proxy, OpenBao | `core`; OpenBao bootstrap readiness required |
 | HOME | Management PostgreSQL/Valkey and exporters | `mng`; service metadata, sessions and management queues |
 | HOME | Ollama and Qdrant | `ai`, `ai-llm`; shared GPU concurrency is bounded |
-| Optional root | ComfyUI | `ai-image`; shared GPU concurrency is bounded, and standalone LAB placement remains planned |
 | HOME | Airflow and n8n, workers and runners | `workflow`; initialization and daemon readiness differ |
 | HOME | Single-node object storage | `storage`; no single-host HA claim |
 | HOME | Metrics, host/GPU signals, availability, logs, alerts, tracing and profiling | narrow observability profiles from POL-0078 |

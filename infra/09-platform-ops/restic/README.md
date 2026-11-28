@@ -1,13 +1,13 @@
 ---
 title: "Restic Backup Jobs"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-25"
+updated: "2026-11-29"
 ---
 
 # Restic Backup Jobs
@@ -95,7 +95,7 @@ restic/
   `forget-prune`과 확인 절차를 통해서만 실행됩니다.
 - 환경 변수 키: `BACKUP_STATE_REPO_DIR`, `BACKUP_HOST_REPO_DIR`,
   `BACKUP_STATE_MAX_GIB`,
-  `DEFAULT_MOUNT_VOLUME_PATH`, `DEFAULT_OBSERVABILITY_DIR`, `DEFAULT_AI_MODEL_DIR`,
+  `DEFAULT_MOUNT_VOLUME_PATH`, `DEFAULT_OBSERVABILITY_DIR`,
   `SECRETS_GID`. Secret: `restic_password` (BKP-002).
 - 오케스트레이터는 경로를 `docker compose config`에서 읽고 `.env`를 직접
   소싱하지 않으며 `flock` 잠금을 사용합니다(사용 중이면 종료 코드 75).

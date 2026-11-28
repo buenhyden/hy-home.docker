@@ -143,23 +143,6 @@ networks:
       config:
         - subnet: 10.250.26.0/24
           ip_range: 10.250.26.128/25
-  comfyui_ingress_net:
-    name: comfyui_ingress_net
-    internal: true
-    driver_opts:
-      com.docker.network.bridge.gateway_mode_ipv4: isolated
-    ipam:
-      config:
-        - subnet: 10.250.27.0/24
-          ip_range: 10.250.27.128/25
-  # ComfyUI's only outbound path (model downloads, Manager updates) and the
-  # network its host port publishes on; no other container joins it.
-  comfyui_egress_net:
-    name: comfyui_egress_net
-    ipam:
-      config:
-        - subnet: 10.250.42.0/24
-          ip_range: 10.250.42.128/25
   flower_ingress_net:
     name: flower_ingress_net
     internal: true
@@ -589,7 +572,6 @@ include:
   - infra/07-workflow/airflow/docker-compose.yml
   - infra/07-workflow/n8n/docker-compose.yml
   # 08-ai
-  - infra/08-ai/comfyui/docker-compose.yml
   - infra/08-ai/crawl4ai/docker-compose.yml
   - infra/08-ai/mlflow/docker-compose.yml
   - infra/08-ai/ollama/docker-compose.yml

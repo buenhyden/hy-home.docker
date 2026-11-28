@@ -1,13 +1,13 @@
 ---
 title: "System Operations Guide"
-version: "1.2.0"
+version: "1.2.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-11-29"
 layer: "operations"
 artifact_id: "GDE-0099"
 parent_ids:
@@ -136,7 +136,7 @@ workflow의 실제 관리 DB·broker 연결도 각 선언에서 확인한다. �
 loopback, 관리 Valkey는 설정된 LAN 주소에 게시된다. 직접 접속도 서비스 Policy의
 접근 경계를 확인한다.
 
-- **Proxy 인증 경로**: ComfyUI·Flower처럼 SSO middleware를 붙인 요청은
+- **Proxy 인증 경로**: Flower처럼 SSO middleware를 붙인 요청은
   Traefik → OAuth2 Proxy의 인증 확인 → 앱으로 흐른다. 로그인은 Keycloak으로
   이동하고 OAuth2 Proxy callback으로 돌아온다. [OAuth2 Proxy 선언](../../../../infra/02-auth/oauth2-proxy/docker-compose.yml)은
   기본 session 저장소를 관리 Valkey로 지정한다. 공통 middleware는 사용자 식별
@@ -174,10 +174,9 @@ Airflow, n8n, OAuth2 Proxy는 공유 `mng-valkey`를 쓰며 앱별 전용 Valkey
 
 Open WebUI는 HOME network에 합류하지 않는 독립 LAB이며 승인된 Ollama endpoint만 LAB 입력으로 받는다.
 Qdrant는 별도 vector 저장소이며 `ai` 선택에 포함된다는 사실만으로 모든 앱의
-검색 요청이 Qdrant를 거친다고 해석하지 않는다. [Ollama](../../../../infra/08-ai/ollama/docker-compose.yml)와
-[ComfyUI](../../../../infra/08-ai/comfyui/docker-compose.yml)는 같은 호스트 GPU를
-사용한다. Ollama의 병렬·적재·queue 설정과 ComfyUI 자원 선언은 동시 처리의
-안전성을 증명하지 않는다. model·cache와 재생성 불가능한 입력·출력도 구분한다.
+검색 요청이 Qdrant를 거친다고 해석하지 않는다. [Ollama](../../../../infra/08-ai/ollama/docker-compose.yml) 엔진은 서버 B에서 실행되고
+ComfyUI는 HOME에서 퇴역했다(ADR-0064). HOME에는 GPU 워크로드가 없고 Ollama의 병렬·적재·queue
+설정은 서버 B의 동시 처리 안전성을 증명하지 않는다. model·cache와 재생성 불가능한 입력·출력도 구분한다.
 
 [SeaweedFS](../../../../infra/04-data/seaweedfs/docker-compose.yml)의 master → volume·filer →
 S3와 bucket 준비는 [Loki·Tempo](../../../../infra/06-observability/docker-compose.yml)의
@@ -208,7 +207,7 @@ object 저장 경로와 [lakehouse LAB](../15.labs/0094-lakehouse.md)의 기반�
 | 05 Messaging | [Kafka](../06.messaging-and-cdc/0036-kafka.md): 메시지·schema·connector | broker와 초기화; CDC 선택은 관리 DB 준비도 필요, 재처리 여부는 서비스 판단 |
 | 06 Observability | [LGTM](../07.observability/0042-lgtm-stack.md), [Dozzle](../07.observability/0072-dozzle.md) | 공유 객체 저장소·host/GPU 가시성; Dozzle leaf는 기존 admin 선택 유지 |
 | 07 Workflow | [Airflow](../08.workflows-and-automation/0050-airflow.md), [n8n](../08.workflows-and-automation/0053-n8n.md): 스케줄·작업 실행 | 관리 DB·broker·초기화·worker·runner; 화면 성공은 작업 성공이 아님 |
-| 08 AI | [Ollama](../09.ai-and-search/0056-ollama.md), [ComfyUI](../09.ai-and-search/0081-comfyui.md), [Open Notebook](../09.ai-and-search/0073-open-notebook.md), [Crawl4AI](../09.ai-and-search/0091-crawl4ai.md), [MLflow](../13.analytics-and-data-quality/0088-mlflow.md) | 추론·이미지·지식 앱·실험 상태; SurrealDB·관리 DB·객체 저장소·GPU 경계 |
+| 08 AI | [Ollama](../09.ai-and-search/0056-ollama.md), [ComfyUI 퇴역 기록](../09.ai-and-search/0081-comfyui.md), [Open Notebook](../09.ai-and-search/0073-open-notebook.md), [Crawl4AI](../09.ai-and-search/0091-crawl4ai.md), [MLflow](../13.analytics-and-data-quality/0088-mlflow.md) | 추론·지식 앱·실험 상태; SurrealDB·관리 DB·객체 저장소·GPU 경계 |
 | 09 Platform Operations | [Terrakube LAB](../15.labs/0069-terrakube.md), [OpenTofu](../10.platform-and-backup/0082-opentofu.md), [Registry](../10.platform-and-backup/0065-registry.md), [Renovate](../10.platform-and-backup/0083-renovate.md), [백업](../10.platform-and-backup/0021-backup-and-restore.md) | IaC·아티팩트·의존성·공통 복구 작업; 공유 데이터 의존성 |
 | 10 Communication | `infra/10-communication`에는 Compose 서비스가 없다. [Stalwart LAB](../15.labs/0070-mail.md)은 `labs/stalwart` | 독립 LAB 메일 서버와 설정 helper; HOME network 밖이며 외부 배달은 별도 범위 |
 | 11 Quality | [k6](../12.testing-and-quality/0061-k6.md), [성능 검사](../12.testing-and-quality/0064-performance-testing.md), [SonarQube LAB](../15.labs/0066-sonarqube.md), [WireMock](../12.testing-and-quality/0092-wiremock.md), [Pact](../12.testing-and-quality/0093-pact-broker.md), [Conftest](../12.testing-and-quality/0095-conftest.md), [Mailpit](../11.mail-and-notifications/0084-mailpit.md) | 승인된 대상·합성 데이터·계약·정책 검사; 개발 캡처와 운영 메일 구분 |
