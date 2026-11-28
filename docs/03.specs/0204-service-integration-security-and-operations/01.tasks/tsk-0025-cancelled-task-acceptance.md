@@ -1,14 +1,14 @@
 ---
 title: "Cancelled Task Acceptance Rule Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-11-28"
+updated: "2026-11-29"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0025"
 parent_ids:
@@ -66,6 +66,14 @@ authorization is authority; this record is not.
 | Fix | `_v6_evidence_contract` reads cancelled Tasks after live ones, skips a cancelled Task's decision row once a live Task holds that criterion, and keeps a cancelled Task's open rows out of the unresolved set. A cancelled row with no live row still stands as history, so existing records such as criterion 12 keep validating |
 | Test | `test_a_cancelled_task_neither_decides_nor_blocks_a_criterion`: a live accepted criterion next to a cancelled Task holding a FAIL row and a pending row for it |
 
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0204-TSK-0025 | draft | ready | #inputs-and-authority |
+| SPEC-0204-TSK-0025 | ready | in-progress | #work-performed |
+| SPEC-0204-TSK-0025 | in-progress | completed | #criterion-decisions |
+
 ##### Blockers and Decisions
 
 The criterion 11 hand-over this fix was for is parked. Cancelling TSK-0006
@@ -96,11 +104,11 @@ E02 resolves E01.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 26 | pending | E01,E02,E03,E04 | Awaiting owner acceptance | @buenhyden |
+| 26 | accepted | E01,E02,E03,E04 | Owner @buenhyden accepted on 2026-11-29 in this chat after the validator fix merged in PR #1318 | @buenhyden |
 
 ##### Remaining Conditions
 
-None for criterion 26 beyond owner acceptance.
+None for criterion 26. The parked criterion 11 hand-over stays with TSK-0006's owner.
 
 #### Handoff
 
@@ -110,7 +118,7 @@ None needed: the SDLC already states the rule; only the validator changes.
 
 ##### Next Owner
 
-@buenhyden decides acceptance of criterion 26.
+None; criterion 26 is accepted and this Task is completed.
 
 ## 적용과 확인
 

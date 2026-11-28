@@ -1,8 +1,8 @@
 ---
 title: 'Ollama Server B Migration Task'
-version: 0.6.1
+version: 0.7.0
 type: sdlc/task
-status: in-progress
+status: completed
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
@@ -68,6 +68,7 @@ On 2026-11-28 the user asked in this chat to remove the HOME Ollama, use the Oll
 | SPEC-0271-PLAN-0001 | draft | approved | #inputs-and-authority |
 | SPEC-0271-TSK-0001 | draft | ready | #inputs-and-authority |
 | SPEC-0271-TSK-0001 | ready | in-progress | #work-performed |
+| SPEC-0271-TSK-0001 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -91,7 +92,7 @@ On 2026-11-28 the user asked in this chat to remove the HOME Ollama, use the Oll
 | E08 | AC-0002 | W3 | observation | `n8n-worker` on HOME, 2026-11-29 | node fetch inside the container | `GET /api/tags`; `POST /api/embed` `embeddinggemma-2:740m-q8_0`; `POST /api/chat` `gemma4:e2b` at `http://192.168.0.22:11434` | 0 | PASS | 8 models, 768-dimension embedding, chat answered `ok` over `n8n_net` | true | - |
 | E09 | AC-0002 | W3 | observation | Throwaway container on `ai_net`, Open Notebook's network, 2026-11-29 | BusyBox wget | `POST http://192.168.0.22:11434/api/embed` `embeddinggemma-2:740m-q8_0` | 0 | PASS | Embedding returned; Open Notebook itself is not running, so its own call stays for its next start | true | - |
 | E10 | AC-0002 | W3 | observation | n8n stored Ollama credential | n8n UI | Base URL `http://192.168.0.22:11434` and one Ollama node run | - | NOT_RUN | Owner change in the n8n UI pending | true | - |
-| E11 | AC-0002 | W3 | observation | Owner report in chat, 2026-11-29 | n8n UI | Base URL `http://192.168.0.22:11434` and one Ollama node run | - | PASS | The owner changed the stored Ollama credential's Base URL to `http://192.168.0.22:11434`; owner-reported, no agent-run node | true | - |
+| E11 | AC-0002 | W3 | observation | Owner report in chat, 2026-11-29 | n8n UI | Base URL `http://192.168.0.22:11434` and one Ollama node run | - | PASS | The owner changed the stored Ollama credential's Base URL to `http://192.168.0.22:11434`; owner-reported, no agent-run node | true | E10 |
 | E12 | AC-0002 | W4 | observation | Hermes on server A, `lfm` alias already set by the owner to `bonsai-2:9b-q2_0` at `http://192.168.0.22:11434/v1` | Hermes CLI | `timeout 600 hermes chat -Q -m lfm -q "Reply with exactly: PONG"` | 0 | FAIL | Server B refused the request as too large: its default context was 4,096 tokens and Hermes sends about 23k | true | - |
 | E13 | AC-0002 | W4 | observation | After the owner set `OLLAMA_CONTEXT_LENGTH=32768`, `OLLAMA_FLASH_ATTENTION=1` and `OLLAMA_KV_CACHE_TYPE=q8_0` on server B and restarted Ollama, 2026-11-29 | Hermes CLI | `timeout 600 hermes chat -Q -m lfm -q "Reply with exactly: PONG"` | 0 | PASS | `PONG` in 17 s; `/api/ps` shows `bonsai-2:9b-q2_0` at context 32768 with 3.15 GiB all in GPU memory | true | E12 |
 | E14 | AC-0002 | W4 | observation | OpenClaw 2026.11.5 on server A after adding `models.providers.ollama` (`api: ollama`, `http://192.168.0.22:11434`, `gemma4:e2b` and `bonsai-2:9b-q2_0`, contextWindow 32768) with `openclaw config patch` (dry run first) | OpenClaw CLI | `openclaw agent --local --model ollama/gemma4:e2b -m "Reply with exactly: PONG"` | 0 | PASS | `PONG`, stopReason stop; server B loaded `gemma4:e2b` at context 32768; the default model stays `anthropic/claude-opus-5-5` | true | - |
@@ -107,6 +108,8 @@ On 2026-11-28 the user asked in this chat to remove the HOME Ollama, use the Oll
 | E24 | AC-0005 | W7 | automated | Stage 05 after the ComfyUI and Ollama rewrites | Python 3 | `check-operations-catalog.py`; `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment` | 0 | PASS | GDE-0081 keeps the removed Dockerfile, Compose file and egress overlay verbatim without a Compose binding; RUN-0081 is the reinstall runbook; POL-0081 the retired-state rules; GDE/POL/RUN-0056 describe server B | true | - |
 | E25 | AC-0004 | W7 | observation | HOME after merge | docker, Traefik | Remove the stopped `comfyui` container and its 7 volume definitions; recreate `traefik`; remove `comfyui_ingress_net` and `comfyui_egress_net`; owner deletes `~/storage/volumes/ai/comfyui` | - | NOT_RUN | Live steps after merge | true | - |
 | E26 | AC-0004 | W7 | observation | HOME after PR #1325; the owner ran the commands (the agent's `docker volume rm` was refused by the native deny rule), 2026-11-29 | docker, Traefik | Remove the stopped `comfyui` container and its 7 volume definitions; recreate `traefik`; remove `comfyui_ingress_net` and `comfyui_egress_net`; owner deletes `~/storage/volumes/ai/comfyui` | 0 | PASS | No `comfyui` container, volume or network remains; `~/storage/volumes/ai/comfyui` is gone; Traefik healthy; `https://comfyui.hy.home.arpa/` 404 while Grafana answers 302. The one firing alert, `HermesResearchBlocked` (devops job, report validation), is unrelated: that job uses Hermes's default model, not Ollama | true | E25 |
+| E27 | AC-0005 | W1 | automated | ADR-0064, REQ-0009, AD-0008 and this package on `main` `6e5710e5b`, 2026-11-29 | Python 3 | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment` | 0 | PASS | Decision record accepted and linked; requirement and architecture describe inference on server B and ComfyUI retired; links aligned | true | - |
+| E28 | AC-0005 | W2 | automated | GDE/POL/RUN-0056 on `main` `6e5710e5b`, 2026-11-29 | Python 3 | `check-operations-catalog.py`; `check-document-links.py --mode alignment` | 0 | PASS | Operations catalog PASS: GDE-0056 binds only `ollama-exporter`; RUN-0056 holds the server B settings, firewall, models, checks and callers | true | - |
 
 ##### Resolution Links
 
@@ -116,27 +119,36 @@ E03 resolves E01. E07 resolves E06. E11 resolves E10. E13 resolves E12.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted AC-0001 to AC-0005 in chat on 2026-11-29 after the server B checks, the consumer moves, the live HOME Ollama and ComfyUI removals and the Stage 05 records.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | accept | pending | E01,E03,E04,E05 | - | - | @buenhyden | - |
-| AC-0002 | accept | pending | E02,E06,E07,E08,E09,E10,E11,E12,E13,E14 | - | - | @buenhyden | - |
-| AC-0003 | accept | pending | E15,E16,E21 | - | - | @buenhyden | - |
-| AC-0004 | accept | pending | E17,E18,E19,E20,E22,E23,E25,E26 | - | - | @buenhyden | - |
-| AC-0005 | accept | pending | E24 | - | - | @buenhyden | - |
+| AC-0001 | accept | accepted | E01,E03,E04,E05 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0002 | accept | accepted | E02,E06,E07,E08,E09,E10,E11,E12,E13,E14 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0003 | accept | accepted | E15,E16,E21 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0004 | accept | accepted | E17,E18,E19,E20,E22,E23,E25,E26 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0005 | accept | accepted | E24,E27,E28 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-W1 to W7 as planned.
+None for SPEC-0271. Server A's unused Ollama model data (`~/fast-volumes/ai/ollama`,
+26 GB) and its `hy-home-infra_ollama-data` volume entry are the owner's to delete.
 
 #### Handoff
 
 ##### Promotion Receipt
 
-None yet.
+- AC-0001, AC-0002, AC-0003 (W2-W5): RUN-0056, GDE-0056 and POL-0056 describe
+  server B's Ollama, its firewall, models and callers (PRs #1321, #1322, #1323).
+- AC-0004 (W6, W7): ADR-0064, AD-0008, REQ-0009 and the infra READMEs record
+  that HOME runs no Ollama or ComfyUI (PRs #1319, #1321, #1323, #1325).
+- AC-0005 (W7): GDE-0081 keeps ComfyUI's removed files, RUN-0081 the reinstall
+  and POL-0081 the retired-state rules (PR #1325).
 
 ##### Next Owner
 
-The agent continues W1 to W3; each live step waits for @buenhyden.
+None; SPEC-0271 is accepted and this Task is completed. Embedding model,
+firewall or Qdrant key changes are announced to blog-data first (RUN-0056).
 
 ## 적용과 확인
 
