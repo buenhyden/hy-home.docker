@@ -1,6 +1,6 @@
 ---
 title: 'Ollama Server B Migration Task'
-version: 0.3.0
+version: 0.4.0
 type: sdlc/task
 status: in-progress
 owner: '@buenhyden'
@@ -72,7 +72,7 @@ On 2026-11-28 the user asked in this chat to remove the HOME Ollama, use the Oll
 
 - The owner approved the Spec, Plan and ADR-0064 in chat on 2026-11-28; they were recorded as approved and accepted on 2026-11-29.
 - The owner pulled `gemma4:e2b` and `tev1:0.8b-q8_0` and limited port 11434 to server A on 2026-11-29 (E03 to E05).
-- Hermes's `lfm` alias points at `lfm2.5:8b`, which leaves service; it moves to `gemma4:e2b` in W4 unless the owner decides otherwise.
+- The owner chose `bonsai-2:9b-q2_0` for Hermes's `lfm` alias and set it; server B's default context was raised to 32768 for it (E12, E13).
 
 #### Verification Evidence
 
@@ -90,10 +90,14 @@ On 2026-11-28 the user asked in this chat to remove the HOME Ollama, use the Oll
 | E08 | AC-0002 | W3 | observation | `n8n-worker` on HOME, 2026-11-29 | node fetch inside the container | `GET /api/tags`; `POST /api/embed` `embeddinggemma-2:740m-q8_0`; `POST /api/chat` `gemma4:e2b` at `http://192.168.0.22:11434` | 0 | PASS | 8 models, 768-dimension embedding, chat answered `ok` over `n8n_net` | true | - |
 | E09 | AC-0002 | W3 | observation | Throwaway container on `ai_net`, Open Notebook's network, 2026-11-29 | BusyBox wget | `POST http://192.168.0.22:11434/api/embed` `embeddinggemma-2:740m-q8_0` | 0 | PASS | Embedding returned; Open Notebook itself is not running, so its own call stays for its next start | true | - |
 | E10 | AC-0002 | W3 | observation | n8n stored Ollama credential | n8n UI | Base URL `http://192.168.0.22:11434` and one Ollama node run | - | NOT_RUN | Owner change in the n8n UI pending | true | - |
+| E11 | AC-0002 | W3 | observation | Owner report in chat, 2026-11-29 | n8n UI | Base URL `http://192.168.0.22:11434` and one Ollama node run | - | PASS | The owner changed the stored Ollama credential's Base URL to `http://192.168.0.22:11434`; owner-reported, no agent-run node | true | - |
+| E12 | AC-0002 | W4 | observation | Hermes on server A, `lfm` alias already set by the owner to `bonsai-2:9b-q2_0` at `http://192.168.0.22:11434/v1` | Hermes CLI | `timeout 600 hermes chat -Q -m lfm -q "Reply with exactly: PONG"` | 0 | FAIL | Server B refused the request as too large: its default context was 4,096 tokens and Hermes sends about 23k | true | - |
+| E13 | AC-0002 | W4 | observation | After the owner set `OLLAMA_CONTEXT_LENGTH=32768`, `OLLAMA_FLASH_ATTENTION=1` and `OLLAMA_KV_CACHE_TYPE=q8_0` on server B and restarted Ollama, 2026-11-29 | Hermes CLI | `timeout 600 hermes chat -Q -m lfm -q "Reply with exactly: PONG"` | 0 | PASS | `PONG` in 17 s; `/api/ps` shows `bonsai-2:9b-q2_0` at context 32768 with 3.15 GiB all in GPU memory | true | E12 |
+| E14 | AC-0002 | W4 | observation | OpenClaw 2026.11.5 on server A after adding `models.providers.ollama` (`api: ollama`, `http://192.168.0.22:11434`, `gemma4:e2b` and `bonsai-2:9b-q2_0`, contextWindow 32768) with `openclaw config patch` (dry run first) | OpenClaw CLI | `openclaw agent --local --model ollama/gemma4:e2b -m "Reply with exactly: PONG"` | 0 | PASS | `PONG`, stopReason stop; server B loaded `gemma4:e2b` at context 32768; the default model stays `anthropic/claude-opus-5-5` | true | - |
 
 ##### Resolution Links
 
-E03 resolves E01. E07 resolves E06.
+E03 resolves E01. E07 resolves E06. E11 resolves E10. E13 resolves E12.
 
 #### Acceptance Decision
 
@@ -102,7 +106,7 @@ E03 resolves E01. E07 resolves E06.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0001 | accept | pending | E01,E03,E04,E05 | - | - | @buenhyden | - |
-| AC-0002 | accept | pending | E02,E06,E07,E08,E09,E10 | - | - | @buenhyden | - |
+| AC-0002 | accept | pending | E02,E06,E07,E08,E09,E10,E11,E12,E13,E14 | - | - | @buenhyden | - |
 | AC-0003 | accept | pending | - | - | - | @buenhyden | - |
 | AC-0004 | accept | pending | - | - | - | @buenhyden | - |
 | AC-0005 | accept | pending | - | - | - | @buenhyden | - |
