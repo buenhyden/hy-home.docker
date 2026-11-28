@@ -518,22 +518,6 @@
     },
     {
       "scope": "root",
-      "compose_file": "infra/08-ai/comfyui/docker-compose.yml",
-      "service": "comfyui",
-      "control": "gpu",
-      "allowed_value": "reserved",
-      "kind": "compatibility",
-      "owner": "@buenhyden",
-      "reason": "Image generation runs on the single host GPU",
-      "impact": "The container reaches the GPU device; concurrent GPU users share 6 GiB of VRAM",
-      "mitigation": "One GPU consumer at a time is budgeted by DCGM VRAM headroom (POL-0078); cap_drop ALL and no-new-privileges already apply",
-      "verification": "HOME comfyui runs with gpus: all under the security base",
-      "reviewed": "2026-10-09",
-      "review_by": "2027-04-07",
-      "release_condition": "Remove if the service no longer needs the GPU"
-    },
-    {
-      "scope": "root",
       "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
       "kind": "compatibility",
       "owner": "@buenhyden",

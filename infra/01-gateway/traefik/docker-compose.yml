@@ -81,7 +81,6 @@ services:
       alertmanager_ingress_net: {}
       alloy_ingress_net: {}
       cadvisor_ingress_net: {}
-      comfyui_ingress_net: {}
       flower_ingress_net: {}
       loki_ingress_net: {}
       mailpit_ingress_net: {}

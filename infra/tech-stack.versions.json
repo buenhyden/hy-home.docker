@@ -513,28 +513,6 @@
       ]
     },
     {
-      "component": "ComfyUI",
-      "tier": "08-ai",
-      "classification": "external",
-      "repository_classifications": {
-        "yanwk/comfyui-boot": "external"
-      },
-      "images": [
-        "yanwk/comfyui-boot:cu126-slim@sha256:f64b9ed83e84820748f442a2701b871e80504e3251abfdb72eda2b493e392669"
-      ],
-      "compose_files": [
-        "infra/08-ai/comfyui/docker-compose.yml"
-      ],
-      "sources": [
-        {
-          "compose_file": "infra/08-ai/comfyui/docker-compose.yml",
-          "images": [
-            "yanwk/comfyui-boot:cu126-slim@sha256:f64b9ed83e84820748f442a2701b871e80504e3251abfdb72eda2b493e392669"
-          ]
-        }
-      ]
-    },
-    {
       "component": "Renovate",
       "tier": "09-platform-ops",
       "classification": "external",

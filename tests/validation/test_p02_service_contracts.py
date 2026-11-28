@@ -171,7 +171,6 @@ SSO_ONLY_BACKENDS = (
     "alertmanager",
     "alloy",
     "cadvisor",
-    "comfyui",
     "flower",
     "loki",
     "mailpit",
@@ -187,9 +186,6 @@ RETIRED_SUBNETS = {"10.250.9.0/24", "10.250.12.0/24"}
 
 def _ingress_network(service: str) -> str:
     return service.replace("-", "_") + "_ingress_net"
-
-
-COMFYUI_EGRESS_OVERLAY = "infra/08-ai/comfyui/docker-compose.egress.yml"
 
 
 def _render_all_profiles(*overlays: str) -> dict:
@@ -274,39 +270,15 @@ class SsoOnlyIngressContractTests(unittest.TestCase):
         self.assertTrue(self.config["networks"]["seaweedfs_s3_metrics_net"]["internal"])
         self.assertNotIn("alloy", self.members["seaweedfs_metrics_net"])
 
-    def test_comfyui_has_no_outbound_access_or_host_port_by_default(self) -> None:
-        # SPEC-0268: outbound access and the loopback port come only from the
-        # maintenance overlay; the default render reaches ComfyUI through
-        # Traefik alone.
-        self.assertEqual(
-            {"comfyui_ingress_net"}, set(self.services["comfyui"]["networks"])
-        )
-        self.assertNotIn("ports", self.services["comfyui"])
-        self.assertNotIn("comfyui_egress_net", self.members)
-
-    def test_comfyui_egress_overlay_adds_only_egress_and_loopback_port(self) -> None:
-        optional = _render_all_profiles(COMFYUI_EGRESS_OVERLAY)
-        comfyui = optional["services"]["comfyui"]
-        self.assertEqual(
-            {"comfyui_ingress_net", "comfyui_egress_net"}, set(comfyui["networks"])
-        )
-        self.assertFalse(optional["networks"]["comfyui_egress_net"].get("internal"))
-        self.assertEqual(
-            [("127.0.0.1", "8188", 8188)],
-            [
-                (port.get("host_ip"), str(port.get("published")), port.get("target"))
-                for port in comfyui.get("ports") or []
-            ],
-        )
-        for name, service in optional["services"].items():
-            if name == "comfyui":
-                continue
-            with self.subTest(service=name):
-                base = self.services[name]
-                self.assertEqual(
-                    set(base.get("networks") or {}), set(service.get("networks") or {})
-                )
-                self.assertEqual(base.get("ports"), service.get("ports"))
+    def test_comfyui_is_retired_from_home(self) -> None:
+        # ADR-0064 / SPEC-0271 W7: no ComfyUI service, network or overlay;
+        # GDE-0081 keeps its setup.
+        self.assertNotIn("comfyui", self.services)
+        for network in ("comfyui_ingress_net", "comfyui_egress_net"):
+            self.assertNotIn(network, self.members)
+        overlays = (ROOT / "infra/compose-overlays.json").read_text()
+        self.assertNotIn("comfyui", overlays)
+        self.assertFalse((ROOT / "infra/08-ai/comfyui").exists())
 
     def test_subnets_are_distinct_and_avoid_retired_ranges(self) -> None:
         import ipaddress
@@ -555,13 +527,6 @@ class SecondaryListenerContractTests(unittest.TestCase):
         pyroscope = named_targets("pyroscope")
         self.assertIn("/data", pyroscope)
         self.assertIn(pyroscope["/data"], declared)
-        comfyui = named_targets("comfyui")
-        for directory in ("models", "custom_nodes", "input", "output", "user"):
-            with self.subTest(comfyui=directory):
-                target = f"/root/ComfyUI/{directory}"
-                self.assertIn(target, comfyui)
-                self.assertIn(comfyui[target], declared)
-        self.assertFalse([t for t in comfyui if t.startswith("/opt/comfyui")])
 
 
 class ListenerPortContractTests(unittest.TestCase):

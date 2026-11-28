@@ -2,13 +2,6 @@
   "version": 1,
   "overlays": [
     {
-      "file": "infra/08-ai/comfyui/docker-compose.egress.yml",
-      "base": "infra/08-ai/comfyui/docker-compose.yml",
-      "purpose": "ComfyUI outbound network, maintenance only",
-      "required_inputs": [],
-      "owner_doc": "docs/05.operations/03.runbooks/09.ai-and-search/0081-comfyui.md"
-    },
-    {
       "file": "infra/01-gateway/traefik/compose.window-ca.override.yml",
       "base": "infra/01-gateway/traefik/docker-compose.yml",
       "purpose": "Traefik owner-window CA mount",
