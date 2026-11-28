@@ -1,13 +1,13 @@
 ---
 title: "02-Auth Architecture Description"
-version: "2.1.0"
+version: "2.1.1"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-11-29"
 layer: "architecture"
 artifact_id: "AD-0002"
 parent_ids:
@@ -106,7 +106,7 @@ graph TD
 
 - **ForwardAuth** (`gateway-standard-chain@file,sso-errors@file,sso-auth@file`):
   Flower, Prometheus, Loki, Tempo, Alloy, Alertmanager, Pushgateway,
-  Pyroscope, cAdvisor, Qdrant, RedisInsight, ComfyUI, Ollama, MLflow,
+  Pyroscope, cAdvisor, Qdrant, RedisInsight, MLflow,
   and the Mailpit UI. Some routes add an allowlist.
 - **HOME native OIDC** (`gateway-standard-chain@file` only, application performs
   OIDC with Keycloak): Airflow (`KeycloakAuthManager` with Authorization

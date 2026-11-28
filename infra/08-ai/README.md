@@ -1,6 +1,6 @@
 ---
 title: "AI Infrastructure Tier (08-ai)"
-version: "2.1.0"
+version: "2.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -74,7 +74,6 @@ created: "2025-11-12"
 ├── open-notebook/      # 선택적 지식 앱과 SurrealDB
 ├── mlflow/             # 선택적 실험 추적과 DB provisioner
 ├── ollama/             # Inference engine (Go-based)
-├── comfyui/            # Image workflow UI
 ├── crawl4ai/           # Opt-in isolated crawler (profile crawl4ai)
 ├── searxng/            # 공유 HOME 메타검색 (profile searxng)
 └── README.md           # This file
@@ -87,7 +86,6 @@ created: "2025-11-12"
 | :--- | :--- | :--- | :--- |
 | `ollama-exporter` | HTTP metrics | `ai`, `dev` | `obs_net` 내부에서 `${OLLAMA_EXPORTER_PORT}`로 노출됨 |
 | `searxng` | HTTP JSON | `searxng` | `127.0.0.1:8890`(호스트), `search_net`의 `searxng:8080`(컨테이너) |
-| `comfyui` | HTTP | `ai`, `ai-image` | `comfyui.${DEFAULT_URL}`와 선언된 루프백 포트 |
 
 ##### Interfaces
 
@@ -95,7 +93,6 @@ created: "2025-11-12"
 | --- | --- | --- | --- | --- |
 | Ollama HTTP API(`http://192.168.0.22:11434`, 서버 B) | 서버 B의 Ollama | HOME 소비자와 서버 A 프로그램 | 방화벽이 서버 A 두 주소만 허용하며 Traefik 라우트는 없다. | Gatus `Ollama (server B)`와 Ollama 런북 RUN-0056을 따른다. |
 | `ollama-exporter` HTTP metrics(`${OLLAMA_EXPORTER_PORT}`) | `ollama-exporter` | 이 README는 소비자를 기록하지 않는다. | `obs_net`에 노출되고 서버 B API를 읽어 VRAM 등 지표를 내보낸다. | Compose 헬스체크가 선언되어 있다. |
-| `comfyui` HTTP(`comfyui.${DEFAULT_URL}`와 루프백 포트) | `comfyui` | 이 README는 소비자를 기록하지 않는다. | 이 README는 계약을 따로 기록하지 않는다. | ComfyUI 복구 런북 RUN-0081을 따른다. |
 
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
@@ -113,7 +110,7 @@ created: "2025-11-12"
 
 ##### Prerequisites
 
-ComfyUI는 소유자가 확인한 상시 HOME 역량이고 Ollama engine은 서버 B에 있습니다. 런타임 이미지 고정 값은 각 서비스([Ollama](ollama/README.md), [ComfyUI](comfyui/README.md))의 Compose 파일에 선언되어 있습니다. [파생된 Compose 이미지 프로젝션](../tech-stack.versions.json)은 드리프트 확인용 뷰입니다.
+ComfyUI는 HOME에서 퇴역했고(ADR-0064) 설정은 GDE-0081에 기록만 남았으며, Ollama engine은 서버 B에 있습니다. 런타임 이미지 고정 값은 각 서비스([Ollama](ollama/README.md))의 Compose 파일에 선언되어 있습니다. [파생된 Compose 이미지 프로젝션](../tech-stack.versions.json)은 드리프트 확인용 뷰입니다.
 
 | Category | Technology | Notes |
 | :--- | :--- | :--- |
@@ -157,9 +154,8 @@ curl -fsS http://192.168.0.22:11434/api/ps
 | Services | Class | Exact profiles |
 | --- | --- | --- |
 | `ollama-exporter` | HOME | `ai`, `ai-llm`, `ollama` |
-| `comfyui` | HOME | `ai`, `ai-image` |
 
-안정적인 문서 진입점은 [docs/README.md](../../docs/README.md)입니다. 정확한 Stage 05 대상은 `docs/05.operations/01.guides/09.ai-and-search/0056-ollama.md`의 `GDE/POL/RUN-0056`, `.../0081-comfyui/`의 `GDE/POL/RUN-0081`입니다.
+안정적인 문서 진입점은 [docs/README.md](../../docs/README.md)입니다. 정확한 Stage 05 대상은 `docs/05.operations/01.guides/09.ai-and-search/0056-ollama.md`의 `GDE/POL/RUN-0056`, `.../0081-comfyui.md`의 `GDE/POL/RUN-0081`(퇴역한 ComfyUI의 기록)입니다.
 
 ###### 선택적 지식·실험 관리
 <!-- core-payload-level:4 -->
@@ -197,7 +193,7 @@ provider 자격 증명을 읽지 못할 수 있습니다. provider egress는 별
 ###### Observability and Recovery
 <!-- core-payload-level:4 -->
 
-`ollama-exporter`에는 Compose 헬스체크가 있고 exporter가 `obs_net`으로 지표를 내보냅니다. GPU 장애, Ollama, ComfyUI 복구는 Runbook Links의 런북을 따릅니다.
+`ollama-exporter`에는 Compose 헬스체크가 있고 exporter가 `obs_net`으로 지표를 내보냅니다. GPU 장애와 Ollama 복구는 Runbook Links의 런북을 따릅니다.
 
 ## 적용과 확인
 

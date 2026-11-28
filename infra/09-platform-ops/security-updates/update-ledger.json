@@ -16,7 +16,6 @@
     "backup-sqlite-export",
     "blog-ingestion",
     "cadvisor",
-    "comfyui",
     "conftest",
     "crawl4ai",
     "crawl4ai-egress",
@@ -93,11 +92,11 @@
   "include_inputs": [
     {
       "path": "docker-compose.yml",
-      "sha256": "820ac4de5ec610c7a8ed33a3609aca353219d363dac6858171eaa6e48d1213c9"
+      "sha256": "25f5239870fa01f485d1ac8ba909f8eee81898f359ec386b8ef125a9d84c5d7f"
     },
     {
       "path": "infra/01-gateway/traefik/docker-compose.yml",
-      "sha256": "ad865341e12fbedd4633f9ceed00d5cfd00155a37d1e6507ee1c798daf19da6a"
+      "sha256": "2b1a25535aba0b1a998d0f88247a7000a2f560f5c2dd1abaf8bd8d30460e786e"
     },
     {
       "path": "infra/02-auth/keycloak/docker-compose.yml",
@@ -158,10 +157,6 @@
     {
       "path": "infra/07-workflow/n8n/docker-compose.yml",
       "sha256": "6debc191409804e39cd2dff419650c514356e4a6b03cb8f633f27dfe2d6e98a5"
-    },
-    {
-      "path": "infra/08-ai/comfyui/docker-compose.yml",
-      "sha256": "61dc48d96d0ad33b6ef213a17bbb7f3fc5fc4616121b76cb25678c73725f69f9"
     },
     {
       "path": "infra/08-ai/crawl4ai/docker-compose.yml",
@@ -3451,307 +3446,6 @@
       },
       "sec01_fresh_review_20261127": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261127/services/cadvisor"
-      }
-    },
-    {
-      "service": "comfyui",
-      "scope": "root",
-      "compose_file": "infra/08-ai/comfyui/docker-compose.yml",
-      "current_declared": "yanwk/comfyui-boot:cu126-slim@sha256:f64b9ed83e84820748f442a2701b871e80504e3251abfdb72eda2b493e392669",
-      "profiles_declared": [
-        "ai",
-        "ai-image"
-      ],
-      "build_source": null,
-      "current_running": [
-        {
-          "project": "hy-home-infra",
-          "service": "comfyui",
-          "image_reference": "yanwk/comfyui-boot:cu126-slim",
-          "image_id": "sha256:263d2010b5ec15a6a381209bfb09e4089101ee446e9dccb6bfd9249ade1bddc9",
-          "state": "running",
-          "platform": "linux",
-          "repo_digests": [
-            "yanwk/comfyui-boot@sha256:263d2010b5ec15a6a381209bfb09e4089101ee446e9dccb6bfd9249ade1bddc9"
-          ],
-          "os": "linux",
-          "architecture": "amd64"
-        }
-      ],
-      "runtime_presence": "OBSERVED",
-      "latest_version": "cu126-slim-20261123",
-      "target_version": "UNKNOWN",
-      "channel": "stable",
-      "checked_at": "2026-11-27T16:55:00+00:00",
-      "release_url": "https://hub.docker.com/r/yanwk/comfyui-boot/tags",
-      "target_index_digest": "UNKNOWN",
-      "target_manifest_digest": "UNKNOWN",
-      "target_config_digest": "UNKNOWN",
-      "platform": "UNKNOWN",
-      "source_release_date": "UNKNOWN",
-      "advisory_urls": [
-        "https://api.github.com/repos/Comfy-Org/ComfyUI/security-advisories?per_page=100&page=1",
-        "https://api.github.com/repos/YanWenKun/ComfyUI-Docker/security-advisories?per_page=100&page=1",
-        "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-53g8-45wq-pcv8",
-        "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-pj59-g5vv-74q4",
-        "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-rj8c-c4p8-3c5h",
-        "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-rvxv-29p8-pxgq",
-        "https://api.github.com/repos/comfyanonymous/ComfyUI/security-advisories?per_page=100&state=published"
-      ],
-      "applicability": "UNKNOWN",
-      "support_end": "UNKNOWN",
-      "compatibility": "NOT_RUN",
-      "backup": "NOT_RUN",
-      "rollback": "NOT_RUN",
-      "native_test": "NOT_RUN",
-      "deployment": "NOT_RUN",
-      "signature": "NOT_RUN",
-      "sbom_scan": "NOT_RUN",
-      "disposition": "BLOCKED",
-      "blocker": {
-        "owner": "SEC01",
-        "discovered_at": "2026-11-24T16:42:44+09:00",
-        "next_validation_due": "2026-12-01T16:42:44+09:00",
-        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-        "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
-        "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
-        "service_owner_role": "Existing service owner named by current_public_assessment"
-      },
-      "source_owner_repository": "UNKNOWN",
-      "current_repo_digests": [
-        "yanwk/comfyui-boot@sha256:263d2010b5ec15a6a381209bfb09e4089101ee446e9dccb6bfd9249ade1bddc9"
-      ],
-      "current_image_ids": [
-        "sha256:263d2010b5ec15a6a381209bfb09e4089101ee446e9dccb6bfd9249ade1bddc9"
-      ],
-      "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
-      "next_fact_command": [
-        "docker",
-        "buildx",
-        "imagetools",
-        "inspect",
-        "yanwk/comfyui-boot:cu126-slim",
-        "--format",
-        "{{json (index .Image \"linux/amd64\").Config.Labels}}"
-      ],
-      "source_refreshed_at": "2026-11-24T16:42:44+09:00",
-      "source_input_sha256": "61dc48d96d0ad33b6ef213a17bbb7f3fc5fc4616121b76cb25678c73725f69f9",
-      "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
-      "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
-      "official_supplier_lookup_refs": [
-        "YanWenKun/ComfyUI-Docker",
-        "Comfy-Org/ComfyUI"
-      ],
-      "supplier_lookup_blocker": "cu126-slim image-to-source release/CUDA provenance unresolved; upstream application latest differs from image channel.",
-      "official_supplier_observation_scope": "release-lookups.json#/root_official_refresh; candidate observations only. Stable/target/security/runtime fields retain their separate dated evidence.",
-      "official_release_assessment": {
-        "assessed_at": "2026-10-15T19:11:19.381778+00:00",
-        "release_status": "COMPONENT_RELEASES_VERIFIED_IMAGE_MAPPING_REQUIRED",
-        "release_fact_refs": [
-          "release-lookups.json#/root_official_refresh/release_metadata_refresh/supplier_release_interpretations/YanWenKun~1ComfyUI-Docker",
-          "release-lookups.json#/root_official_refresh/release_metadata_refresh/supplier_release_interpretations/Comfy-Org~1ComfyUI"
-        ],
-        "remaining_barrier": "cu126-slim image-to-source release/CUDA provenance unresolved; upstream application latest differs from image channel.",
-        "next_owner": "SEC01 release/artifact evidence owner and comfyui service build/migration/recovery owner",
-        "source_target_security_native_deployment": "UNCHANGED",
-        "legacy_supplier_lookup_blocker": "Historical source-only interpretation preserved verbatim; current dated remaining_barrier supersedes its release-channel assessment only."
-      },
-      "current_public_assessment": {
-        "supplier_group": "YanWenKun/ComfyUI-Docker,Comfy-Org/ComfyUI",
-        "owner": "SEC01 and existing service owner",
-        "review_at": "2026-10-27",
-        "source_implementation": "CURRENT_SOURCE_RETAINED; see specific disposition",
-        "runtime_security_delivery": "NOT_RUN; no acceptance promotion",
-        "rollback": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
-        "candidate": "v6.0",
-        "decision": "DEFER_SELECTED_BUNDLE_PERSISTENCE_AND_GPU",
-        "reason": "Wrapperv6.0, embeddedappv0.42.1 and existing runtime checkout are distinct. Actual bounded metadata observes an rw/root volume plus current/opt/home mounts, so do not claim all state is unpersisted. Publisher first-boot copies bundle only when/root/ComfyUI/main.py is absent and Manager may update it. Exact root-volume custody/backup and app checkout provenance are missing; pin alone does not freeze installed app.",
-        "exit_condition": "Wrapperv6.0, appv0.42.1 and runtime checkout are distinct. Selectedcu126-slim image uses /root/ComfyUI and /root volume while current source binds /opt/comfyui; installed existing tree overrides embedded bundle. Need exact app revision/dependency/CUDA/model/extension and approved persistence migration/backup contract; no recreate or model cleanup.",
-        "evidence_refs": [
-          "/tmp/hyhome-v30-r27-public/github-observations-retry.json",
-          "current selected source files",
-          "https://github.com/YanWenKun/ComfyUI-Docker/releases/tag/v6.0",
-          "https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.42.1"
-        ],
-        "fact_checked_at": "2026-10-26T09:43:10.358964+00:00",
-        "service": "comfyui",
-        "compose_file": "infra/08-ai/comfyui/docker-compose.yml",
-        "current_declared": "yanwk/comfyui-boot:cu126-slim",
-        "resolved_source": {
-          "image": "yanwk/comfyui-boot:cu126-slim",
-          "build": null,
-          "chain": [
-            "infra/08-ai/comfyui/docker-compose.yml#comfyui",
-            "infra/common-optimizations.yml#template-stateful-med"
-          ]
-        },
-        "existing_target_version": "UNKNOWN",
-        "assessed_at": "2026-10-26T10:32:14.784990+00:00",
-        "bounded_runtime_metadata_receipt": {
-          "path": "/tmp/hyhome-v30-comfy-exact-project-metadata.json",
-          "sha256": "1ca90dee00b2c09a3a04db926be7294f35217d5036cdc4725026c7ca5cdcb64a",
-          "reported_by": "openbao_cleanup under exact parent-approved read-only metadata scope",
-          "observation": "One matching service/project container has a read-write/root volume plus seven/opt/home mounts; existing root persistence is observed. Application checkout/version, volume identity/custody and backup are not verified.",
-          "runtime_acceptance": "NOT_RUN; no recreate/migration/deletion; prior current_running historical fields unchanged"
-        }
-      },
-      "target_declared_digest": "UNKNOWN",
-      "upstream_reported_tag": "UNKNOWN",
-      "target_source_image": "yanwk/comfyui-boot:cu126-slim@sha256:f64b9ed83e84820748f442a2701b871e80504e3251abfdb72eda2b493e392669",
-      "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-      "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-      "current_target_artifact_binding": {
-        "source_version": "UNKNOWN",
-        "source_image": "yanwk/comfyui-boot:cu126-slim@sha256:f64b9ed83e84820748f442a2701b871e80504e3251abfdb72eda2b493e392669",
-        "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
-      },
-      "master_20261110_public_refresh": {
-        "task": "SPEC-0212-TSK-0052",
-        "retrieved_at": "2026-11-10T13:47:09.345Z",
-        "declared_source_retained": true,
-        "result": "PUBLISHED_FINAL_RELEASE",
-        "lookup_ref": "release-lookups.json#/master_20261110_public_refresh/github/YanWenKun~1ComfyUI-Docker",
-        "published_final_tag": "v6.0",
-        "vendor_stable_channel": "NOT_INFERRED",
-        "top_level_stable_lookup": "UNCHANGED; separate vendor channel interpretation required",
-        "artifact_boundary": {
-          "declared_subject": "yanwk/comfyui-boot:cu126-slim@sha256:2860c103583fbbd03f2e324116395a47e68ad0ef84fc3689f03b42a63fba41a6",
-          "declared_digest": "sha256:2860c103583fbbd03f2e324116395a47e68ad0ef84fc3689f03b42a63fba41a6",
-          "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
-          "signature": "NOT_RUN",
-          "provenance": "NOT_RUN",
-          "sbom": "NOT_RUN",
-          "upstream_metadata_proves_custom_image": false,
-          "next_owner": "SPEC-0212-TSK-0052 criterion105"
-        }
-      },
-      "master_20261111_public_refresh": {
-        "task": "SPEC-0212-TSK-0052",
-        "assessed_at": "2026-11-10T21:08:37.550397+00:00",
-        "previously_missing_fresh_lookup": true,
-        "lookup_ref": "release-lookups.json#/master_20261111_public_refresh/github/YanWenKun~1ComfyUI-Docker",
-        "previous_lookup_fields": {
-          "latest_version": "6.0",
-          "channel": "UNKNOWN",
-          "checked_at": "2026-10-26T09:43:10.358964+00:00",
-          "release_url": "https://github.com/YanWenKun/ComfyUI-Docker/releases/tag/v6.0"
-        },
-        "channel_rationale": "Packaging release 6.0 does not bind the rolling cu126-slim container to an exact core release or stable channel.",
-        "target_version_retained": "UNKNOWN",
-        "declared_source_retained": true,
-        "security_applicability_review": "NOT_RUN; release/channel research does not renew reviewed_at or supply an applicability decision.",
-        "artifact_boundary": {
-          "declared_subject": "yanwk/comfyui-boot:cu126-slim@sha256:2860c103583fbbd03f2e324116395a47e68ad0ef84fc3689f03b42a63fba41a6",
-          "declared_digest": "sha256:2860c103583fbbd03f2e324116395a47e68ad0ef84fc3689f03b42a63fba41a6",
-          "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
-          "signature": "NOT_RUN",
-          "provenance": "NOT_RUN",
-          "sbom": "NOT_RUN",
-          "upstream_metadata_proves_custom_image": false,
-          "next_owner": "SPEC-0212-TSK-0052 criterion105"
-        },
-        "latest_gate_missing": [
-          "latest_unresolved",
-          "stable_channel"
-        ],
-        "security_gate_missing": [
-          "fresh_review",
-          "primary_advisory",
-          "reviewed_decision"
-        ],
-        "remaining_latest_actions": [
-          "W109: resolve the supplier channel/binding limitation recorded above; published-final alone is insufficient.",
-          "W109: obtain an exact selected-subject version/build receipt from its local or external producer; no upstream substitution."
-        ],
-        "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
-      },
-      "reviewed_at": "2026-11-27T16:55:00+00:00",
-      "decision": "defer",
-      "affected_confirmed": null,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261127; full-image, base and transitive status remains unverified. The rolling image tag cu126-slim does not name the bundled ComfyUI release, so the four ComfyUI repository advisories cannot be compared; the newest dated tag is cu126-slim-20261123.",
-      "master_20261111_advisory_review": {
-        "task": "SPEC-0212-TSK-0052",
-        "reviewed_at": "2026-11-10T21:47:20.284064+00:00",
-        "reviewed_subject": {
-          "declaration": "yanwk/comfyui-boot:cu126-slim@sha256:f64b9ed83e84820748f442a2701b871e80504e3251abfdb72eda2b493e392669",
-          "source_input_sha256": "61dc48d96d0ad33b6ef213a17bbb7f3fc5fc4616121b76cb25678c73725f69f9",
-          "assessment_version": "UNKNOWN",
-          "version_binding_note": "Same-tag registry digest refresh on 2026-11-24; the version-based assessment carries over and runtime contents were not newly inspected."
-        },
-        "security_applicability": "UNKNOWN",
-        "bounded_research_applicability": "UNKNOWN",
-        "source_action": "blocked",
-        "security_decision": "defer",
-        "advisory_refs": [
-          "https://api.github.com/repos/Comfy-Org/ComfyUI/security-advisories?per_page=100&page=1",
-          "https://api.github.com/repos/YanWenKun/ComfyUI-Docker/security-advisories?per_page=100&page=1",
-          "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-53g8-45wq-pcv8",
-          "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-pj59-g5vv-74q4",
-          "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-rj8c-c4p8-3c5h",
-          "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-rvxv-29p8-pxgq"
-        ],
-        "concrete_advisory_refs": [
-          "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-53g8-45wq-pcv8",
-          "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-pj59-g5vv-74q4",
-          "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-rj8c-c4p8-3c5h",
-          "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-rvxv-29p8-pxgq"
-        ],
-        "advisory_discovery": [
-          {
-            "supplier": "YanWenKun/ComfyUI-Docker",
-            "url": "https://api.github.com/repos/YanWenKun/ComfyUI-Docker/security-advisories?per_page=100&page=1",
-            "unique_advisories": 0,
-            "endpoint_listing_complete": true,
-            "result": "NO_PUBLISHED_REPOSITORY_ADVISORIES_OBSERVED",
-            "meaning": "A checked source, not an absence proof or a product/package applicability transfer."
-          },
-          {
-            "supplier": "Comfy-Org/ComfyUI",
-            "url": "https://api.github.com/repos/Comfy-Org/ComfyUI/security-advisories?per_page=100&page=1",
-            "unique_advisories": 4,
-            "endpoint_listing_complete": true,
-            "result": "PUBLISHED_ADVISORIES_OBSERVED",
-            "meaning": "A checked source, not an absence proof or a product/package applicability transfer."
-          }
-        ],
-        "coverage_limits": [
-          "Scope: explicitly reviewed official advisories and bound direct/named components only; this is not full-image or transitive/OS vulnerability clearance.",
-          "No new image pull/build/scan, signature/provenance/SBOM execution, compatibility/recovery trial, deployment, credential or runtime operation occurred.",
-          "Primary references include queried official discovery endpoints; empty/failed listings are explicitly not vulnerability-absence proof. Concrete notices are separately recorded."
-        ],
-        "reason": "The selected image is a digest-pinned build of the moving cu126-slim tag, but no embedded ComfyUI revision was established. The image copies a bundled tree only on first start and skips it when an existing persisted ComfyUI tree is present, so the image digest alone does not bind the running core revision.",
-        "next_action": "Bind bundled and persisted ComfyUI revisions before selecting an update.",
-        "lookup_ref": "release-lookups.json#/master_20261111_advisory_review/research_packets/applications/supplier_assessments/comfyui",
-        "latest_disposition": {
-          "action": "resolve-producer-binding",
-          "target_retained": "UNKNOWN",
-          "observed_latest": "6.0",
-          "previous_gate_missing": [
-            "latest_unresolved",
-            "stable_channel"
-          ],
-          "reason": "An external/rolling producer does not bind the selected contents to an exact current package set.",
-          "next_action": "Bind bundled and persisted ComfyUI revisions before selecting an update."
-        },
-        "operational_execution": "NOT_RUN",
-        "owner": "SPEC-0212-TSK-0052 W109; W110 exact artifacts, n8n full-image criterion60 remains TSK-0041",
-        "previous_security_fields": {
-          "reviewed_at": null,
-          "decision": null,
-          "affected_confirmed": null,
-          "reason": null,
-          "advisory_urls": [],
-          "current_version": null,
-          "candidate_version": null
-        }
-      },
-      "master_20261111_artifact_review": {
-        "latest_ref": "release-lookups.json#/master_20261111_artifact_review/latest/comfyui",
-        "security_ref": "release-lookups.json#/master_20261111_artifact_review/defer/comfyui"
-      },
-      "sec01_fresh_review_20261127": {
-        "review_ref": "release-lookups.json#/sec01_fresh_review_20261127/services/comfyui"
       }
     },
     {
@@ -26728,7 +26422,7 @@
         "--raw"
       ],
       "source_refreshed_at": "2026-11-26T18:16:52+09:00",
-      "source_input_sha256": "ad865341e12fbedd4633f9ceed00d5cfd00155a37d1e6507ee1c798daf19da6a",
+      "source_input_sha256": "2b1a25535aba0b1a998d0f88247a7000a2f560f5c2dd1abaf8bd8d30460e786e",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "vendor_channel_evidence": {
@@ -62541,6 +62235,166 @@
         }
       ],
       "meaning": "5 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 12 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance."
+    },
+    {
+      "source_revision": "940be9584f51a025fb2b26ab4066a25075f4ab98",
+      "refreshed_at": "2026-11-28T18:53:21.420122+00:00",
+      "revision_scope": "SPEC-0271 W7 ComfyUI retirement; source files have reviewed uncommitted edits",
+      "removed_inputs": [
+        "infra/08-ai/comfyui/docker-compose.yml"
+      ],
+      "removed_services": [
+        "comfyui"
+      ],
+      "meaning": "ADR-0064 retires ComfyUI from HOME, so SPEC-0271 W7 removes infra/08-ai/comfyui (its locally built image, Compose file and egress overlay), its comfyui_ingress_net and comfyui_egress_net networks and its restic data trees. Stage 05 GDE-0081 keeps the setup. The original ROOT row is preserved in historical_lab_entries with current_scope removed. Only ROOT membership and include hashes changed. No new vendor lookup, signature, SBOM, scan or runtime acceptance is claimed."
+    },
+    {
+      "source_revision": "940be9584f51a025fb2b26ab4066a25075f4ab98",
+      "refreshed_at": "2026-11-28T18:53:21.597751+00:00",
+      "revision_scope": "Compose file hash re-binding only",
+      "input_manifest_sha256": "d291203fdc28275c89fcaa13af700ed0846de0456436fc0b08f47750584cbb44",
+      "previous_include_inputs": [
+        {
+          "path": "docker-compose.yml",
+          "sha256": "820ac4de5ec610c7a8ed33a3609aca353219d363dac6858171eaa6e48d1213c9"
+        },
+        {
+          "path": "infra/01-gateway/traefik/docker-compose.yml",
+          "sha256": "ad865341e12fbedd4633f9ceed00d5cfd00155a37d1e6507ee1c798daf19da6a"
+        },
+        {
+          "path": "infra/02-auth/keycloak/docker-compose.yml",
+          "sha256": "73d5754c0a0d6419bb8399a35104a2e06b59965a18256e1dcbf0ec2b6d00654a"
+        },
+        {
+          "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "sha256": "cf8d6630cc62434cdf75bae74eba8523bc4dc294f5083c107918a825fa408b11"
+        },
+        {
+          "path": "infra/03-security/openbao/docker-compose.yml",
+          "sha256": "38315da1ec4221642f71fa715ffd4babfb9b1cabbd5876b8c49cddbe59af9344"
+        },
+        {
+          "path": "infra/04-data/dev-db/docker-compose.yml",
+          "sha256": "b494ff5970dd0a293709ed4ac07f5a1a538e146095bc4f0b66b40245a3679041"
+        },
+        {
+          "path": "infra/04-data/mng-db/docker-compose.yml",
+          "sha256": "c95dc25d4977e28ef281fce2651e17ea15bf96db14494a27eeaa1b987e865e07"
+        },
+        {
+          "path": "infra/04-data/neo4j/docker-compose.yml",
+          "sha256": "f7cf17b4fa054c88a792d2a07e1315a5dd62b0e3b7046cfb71a8acd955ba71ec"
+        },
+        {
+          "path": "infra/04-data/opensearch/docker-compose.yml",
+          "sha256": "b76aa5186f7da2f10e1ca72a65e87865057d72c246fc111bc74687cd47c5fd8a"
+        },
+        {
+          "path": "infra/04-data/qdrant/docker-compose.yml",
+          "sha256": "a508f4846c49845afa3eb1e438a9c0dfb0d402b06df6a519bb5689f82b5f7163"
+        },
+        {
+          "path": "infra/04-data/redisinsight/docker-compose.yml",
+          "sha256": "51a5398438dfc67f14f92c9ce69d960ac3fbbac1c981f1f66cea83dbcdc2f11c"
+        },
+        {
+          "path": "infra/04-data/seaweedfs/docker-compose.yml",
+          "sha256": "a158461e8ea34cb2dd966b62ab3392e608db0439d0e483687b54f74295c9b69c"
+        },
+        {
+          "path": "infra/05-messaging/kafka/docker-compose.yml",
+          "sha256": "4e28ed5fc0e39a71ce8d78220b52b2618aa9abc330edd19cddea1d0f09d649e2"
+        },
+        {
+          "path": "infra/06-observability/docker-compose.yml",
+          "sha256": "9c0e2e2a44b5c56d3be7ea3e73f3da34d10cd163e47571245848c9f6899f7eba"
+        },
+        {
+          "path": "infra/06-observability/dozzle/docker-compose.yml",
+          "sha256": "96a21f2c29f548bd66d460908d7ae4af1af7404b6d71ef6437407b8421047e21"
+        },
+        {
+          "path": "infra/07-workflow/airflow/docker-compose.yml",
+          "sha256": "7cdccd373a8e6abf6dc689157ad895cdd524bfbdb3ad8187b1cd1795d82782e2"
+        },
+        {
+          "path": "infra/07-workflow/n8n/docker-compose.yml",
+          "sha256": "6debc191409804e39cd2dff419650c514356e4a6b03cb8f633f27dfe2d6e98a5"
+        },
+        {
+          "path": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "sha256": "8d9a03443e5e02cdb00a9644de4d97d7d7635c789e3b092b74bc01d538784f02"
+        },
+        {
+          "path": "infra/08-ai/mlflow/docker-compose.yml",
+          "sha256": "caed97453a7510cb474b3aaaac60ab9bf53ffc52eaace0acd43e178bcb39d47f"
+        },
+        {
+          "path": "infra/08-ai/ollama/docker-compose.yml",
+          "sha256": "9a4e7ecac13680d6b37db4617ea29919374e32559b5403ffa2ea56be2f12d51f"
+        },
+        {
+          "path": "infra/08-ai/open-notebook/docker-compose.yml",
+          "sha256": "ed89ce99794e79d8167625152efcc61ec5e812f4072f0b31e61e08b6ae495744"
+        },
+        {
+          "path": "infra/08-ai/searxng/docker-compose.yml",
+          "sha256": "0e4bdfc5a9fc54101ee3883146997e35cbafda6ee5612b546379f32cc69e6e64"
+        },
+        {
+          "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "sha256": "1fad76afccf561d2092a7b88c5ac6465f2eb01a61d626fd3397e0de350d7b8a5"
+        },
+        {
+          "path": "infra/09-platform-ops/registry/docker-compose.yml",
+          "sha256": "98e681a4eb880c91c53d6bf12aed954f43ae7b581e990a146b11fb9696183f3c"
+        },
+        {
+          "path": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "sha256": "41ceded697e46a0f3ad69cfdf820f31b2ba0d92f65d221abc858e7f0150fa24d"
+        },
+        {
+          "path": "infra/09-platform-ops/restic/docker-compose.yml",
+          "sha256": "d0952688865932aac166ce475beb4ebbe4dfa2d77f56468e6e31a0c91a8cd0f6"
+        },
+        {
+          "path": "infra/11-quality/conftest/docker-compose.yml",
+          "sha256": "e4f83ff4965bd09fe580bf0651b7e81ced7924e31336e59d19e4e65d2e0c7da7"
+        },
+        {
+          "path": "infra/11-quality/k6/docker-compose.yml",
+          "sha256": "ed78b305f3b3a20a02817c57938aa4b976618175006313ba70d5a3f80e21e455"
+        },
+        {
+          "path": "infra/11-quality/mailpit/docker-compose.yml",
+          "sha256": "96e2771d3cf9346ffb43520f3592e6cb81b7e2310c536168d18d3f4579fc70da"
+        },
+        {
+          "path": "infra/11-quality/pact-broker/docker-compose.yml",
+          "sha256": "4b8cbc3dd32d0ec322fff6b08367ce9bed54465e60d9fa02707ec8f01f33023d"
+        },
+        {
+          "path": "infra/11-quality/wiremock/docker-compose.yml",
+          "sha256": "2db0e30ac05c10278f8d949a45cc5fdc208c54cc901cb4f6154b6775e2999445"
+        },
+        {
+          "path": "infra/13-experience/storybook/docker-compose.yml",
+          "sha256": "6527114dd8f9ef2dac5436f2a5828d5ddfb12c88df665ad6d17135c6fedd258f"
+        }
+      ],
+      "changed_inputs": [
+        "docker-compose.yml",
+        "infra/01-gateway/traefik/docker-compose.yml"
+      ],
+      "previous_service_source_bindings": [
+        {
+          "service": "traefik",
+          "source_input_sha256": "ad865341e12fbedd4633f9ceed00d5cfd00155a37d1e6507ee1c798daf19da6a",
+          "source_refreshed_at": "2026-11-26T18:16:52+09:00"
+        }
+      ],
+      "meaning": "2 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 1 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance."
     }
   ],
   "delivery_preconditions": {
@@ -68384,6 +68238,313 @@
         },
         "sec01_fresh_review_20261127": {
           "review_ref": "release-lookups.json#/sec01_fresh_review_20261127/services/ollama"
+        }
+      }
+    },
+    {
+      "service": "comfyui",
+      "current_scope": "removed",
+      "current_compose_file": null,
+      "disposition": "RETIRED",
+      "original_root_row": {
+        "service": "comfyui",
+        "scope": "root",
+        "compose_file": "infra/08-ai/comfyui/docker-compose.yml",
+        "current_declared": "yanwk/comfyui-boot:cu126-slim@sha256:f64b9ed83e84820748f442a2701b871e80504e3251abfdb72eda2b493e392669",
+        "profiles_declared": [
+          "ai",
+          "ai-image"
+        ],
+        "build_source": null,
+        "current_running": [
+          {
+            "project": "hy-home-infra",
+            "service": "comfyui",
+            "image_reference": "yanwk/comfyui-boot:cu126-slim",
+            "image_id": "sha256:263d2010b5ec15a6a381209bfb09e4089101ee446e9dccb6bfd9249ade1bddc9",
+            "state": "running",
+            "platform": "linux",
+            "repo_digests": [
+              "yanwk/comfyui-boot@sha256:263d2010b5ec15a6a381209bfb09e4089101ee446e9dccb6bfd9249ade1bddc9"
+            ],
+            "os": "linux",
+            "architecture": "amd64"
+          }
+        ],
+        "runtime_presence": "OBSERVED",
+        "latest_version": "cu126-slim-20261123",
+        "target_version": "UNKNOWN",
+        "channel": "stable",
+        "checked_at": "2026-11-27T16:55:00+00:00",
+        "release_url": "https://hub.docker.com/r/yanwk/comfyui-boot/tags",
+        "target_index_digest": "UNKNOWN",
+        "target_manifest_digest": "UNKNOWN",
+        "target_config_digest": "UNKNOWN",
+        "platform": "UNKNOWN",
+        "source_release_date": "UNKNOWN",
+        "advisory_urls": [
+          "https://api.github.com/repos/Comfy-Org/ComfyUI/security-advisories?per_page=100&page=1",
+          "https://api.github.com/repos/YanWenKun/ComfyUI-Docker/security-advisories?per_page=100&page=1",
+          "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-53g8-45wq-pcv8",
+          "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-pj59-g5vv-74q4",
+          "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-rj8c-c4p8-3c5h",
+          "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-rvxv-29p8-pxgq",
+          "https://api.github.com/repos/comfyanonymous/ComfyUI/security-advisories?per_page=100&state=published"
+        ],
+        "applicability": "UNKNOWN",
+        "support_end": "UNKNOWN",
+        "compatibility": "NOT_RUN",
+        "backup": "NOT_RUN",
+        "rollback": "NOT_RUN",
+        "native_test": "NOT_RUN",
+        "deployment": "NOT_RUN",
+        "signature": "NOT_RUN",
+        "sbom_scan": "NOT_RUN",
+        "disposition": "BLOCKED",
+        "blocker": {
+          "owner": "SEC01",
+          "discovered_at": "2026-11-24T16:42:44+09:00",
+          "next_validation_due": "2026-12-01T16:42:44+09:00",
+          "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+          "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+          "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+          "service_owner_role": "Existing service owner named by current_public_assessment"
+        },
+        "source_owner_repository": "UNKNOWN",
+        "current_repo_digests": [
+          "yanwk/comfyui-boot@sha256:263d2010b5ec15a6a381209bfb09e4089101ee446e9dccb6bfd9249ade1bddc9"
+        ],
+        "current_image_ids": [
+          "sha256:263d2010b5ec15a6a381209bfb09e4089101ee446e9dccb6bfd9249ade1bddc9"
+        ],
+        "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
+        "next_fact_command": [
+          "docker",
+          "buildx",
+          "imagetools",
+          "inspect",
+          "yanwk/comfyui-boot:cu126-slim",
+          "--format",
+          "{{json (index .Image \"linux/amd64\").Config.Labels}}"
+        ],
+        "source_refreshed_at": "2026-11-24T16:42:44+09:00",
+        "source_input_sha256": "61dc48d96d0ad33b6ef213a17bbb7f3fc5fc4616121b76cb25678c73725f69f9",
+        "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
+        "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
+        "official_supplier_lookup_refs": [
+          "YanWenKun/ComfyUI-Docker",
+          "Comfy-Org/ComfyUI"
+        ],
+        "supplier_lookup_blocker": "cu126-slim image-to-source release/CUDA provenance unresolved; upstream application latest differs from image channel.",
+        "official_supplier_observation_scope": "release-lookups.json#/root_official_refresh; candidate observations only. Stable/target/security/runtime fields retain their separate dated evidence.",
+        "official_release_assessment": {
+          "assessed_at": "2026-10-15T19:11:19.381778+00:00",
+          "release_status": "COMPONENT_RELEASES_VERIFIED_IMAGE_MAPPING_REQUIRED",
+          "release_fact_refs": [
+            "release-lookups.json#/root_official_refresh/release_metadata_refresh/supplier_release_interpretations/YanWenKun~1ComfyUI-Docker",
+            "release-lookups.json#/root_official_refresh/release_metadata_refresh/supplier_release_interpretations/Comfy-Org~1ComfyUI"
+          ],
+          "remaining_barrier": "cu126-slim image-to-source release/CUDA provenance unresolved; upstream application latest differs from image channel.",
+          "next_owner": "SEC01 release/artifact evidence owner and comfyui service build/migration/recovery owner",
+          "source_target_security_native_deployment": "UNCHANGED",
+          "legacy_supplier_lookup_blocker": "Historical source-only interpretation preserved verbatim; current dated remaining_barrier supersedes its release-channel assessment only."
+        },
+        "current_public_assessment": {
+          "supplier_group": "YanWenKun/ComfyUI-Docker,Comfy-Org/ComfyUI",
+          "owner": "SEC01 and existing service owner",
+          "review_at": "2026-10-27",
+          "source_implementation": "CURRENT_SOURCE_RETAINED; see specific disposition",
+          "runtime_security_delivery": "NOT_RUN; no acceptance promotion",
+          "rollback": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+          "candidate": "v6.0",
+          "decision": "DEFER_SELECTED_BUNDLE_PERSISTENCE_AND_GPU",
+          "reason": "Wrapperv6.0, embeddedappv0.42.1 and existing runtime checkout are distinct. Actual bounded metadata observes an rw/root volume plus current/opt/home mounts, so do not claim all state is unpersisted. Publisher first-boot copies bundle only when/root/ComfyUI/main.py is absent and Manager may update it. Exact root-volume custody/backup and app checkout provenance are missing; pin alone does not freeze installed app.",
+          "exit_condition": "Wrapperv6.0, appv0.42.1 and runtime checkout are distinct. Selectedcu126-slim image uses /root/ComfyUI and /root volume while current source binds /opt/comfyui; installed existing tree overrides embedded bundle. Need exact app revision/dependency/CUDA/model/extension and approved persistence migration/backup contract; no recreate or model cleanup.",
+          "evidence_refs": [
+            "/tmp/hyhome-v30-r27-public/github-observations-retry.json",
+            "current selected source files",
+            "https://github.com/YanWenKun/ComfyUI-Docker/releases/tag/v6.0",
+            "https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.42.1"
+          ],
+          "fact_checked_at": "2026-10-26T09:43:10.358964+00:00",
+          "service": "comfyui",
+          "compose_file": "infra/08-ai/comfyui/docker-compose.yml",
+          "current_declared": "yanwk/comfyui-boot:cu126-slim",
+          "resolved_source": {
+            "image": "yanwk/comfyui-boot:cu126-slim",
+            "build": null,
+            "chain": [
+              "infra/08-ai/comfyui/docker-compose.yml#comfyui",
+              "infra/common-optimizations.yml#template-stateful-med"
+            ]
+          },
+          "existing_target_version": "UNKNOWN",
+          "assessed_at": "2026-10-26T10:32:14.784990+00:00",
+          "bounded_runtime_metadata_receipt": {
+            "path": "/tmp/hyhome-v30-comfy-exact-project-metadata.json",
+            "sha256": "1ca90dee00b2c09a3a04db926be7294f35217d5036cdc4725026c7ca5cdcb64a",
+            "reported_by": "openbao_cleanup under exact parent-approved read-only metadata scope",
+            "observation": "One matching service/project container has a read-write/root volume plus seven/opt/home mounts; existing root persistence is observed. Application checkout/version, volume identity/custody and backup are not verified.",
+            "runtime_acceptance": "NOT_RUN; no recreate/migration/deletion; prior current_running historical fields unchanged"
+          }
+        },
+        "target_declared_digest": "UNKNOWN",
+        "upstream_reported_tag": "UNKNOWN",
+        "target_source_image": "yanwk/comfyui-boot:cu126-slim@sha256:f64b9ed83e84820748f442a2701b871e80504e3251abfdb72eda2b493e392669",
+        "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "current_target_artifact_binding": {
+          "source_version": "UNKNOWN",
+          "source_image": "yanwk/comfyui-boot:cu126-slim@sha256:f64b9ed83e84820748f442a2701b871e80504e3251abfdb72eda2b493e392669",
+          "status": "UNBOUND_CURRENT_TARGET",
+          "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
+        },
+        "master_20261110_public_refresh": {
+          "task": "SPEC-0212-TSK-0052",
+          "retrieved_at": "2026-11-10T13:47:09.345Z",
+          "declared_source_retained": true,
+          "result": "PUBLISHED_FINAL_RELEASE",
+          "lookup_ref": "release-lookups.json#/master_20261110_public_refresh/github/YanWenKun~1ComfyUI-Docker",
+          "published_final_tag": "v6.0",
+          "vendor_stable_channel": "NOT_INFERRED",
+          "top_level_stable_lookup": "UNCHANGED; separate vendor channel interpretation required",
+          "artifact_boundary": {
+            "declared_subject": "yanwk/comfyui-boot:cu126-slim@sha256:2860c103583fbbd03f2e324116395a47e68ad0ef84fc3689f03b42a63fba41a6",
+            "declared_digest": "sha256:2860c103583fbbd03f2e324116395a47e68ad0ef84fc3689f03b42a63fba41a6",
+            "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
+            "signature": "NOT_RUN",
+            "provenance": "NOT_RUN",
+            "sbom": "NOT_RUN",
+            "upstream_metadata_proves_custom_image": false,
+            "next_owner": "SPEC-0212-TSK-0052 criterion105"
+          }
+        },
+        "master_20261111_public_refresh": {
+          "task": "SPEC-0212-TSK-0052",
+          "assessed_at": "2026-11-10T21:08:37.550397+00:00",
+          "previously_missing_fresh_lookup": true,
+          "lookup_ref": "release-lookups.json#/master_20261111_public_refresh/github/YanWenKun~1ComfyUI-Docker",
+          "previous_lookup_fields": {
+            "latest_version": "6.0",
+            "channel": "UNKNOWN",
+            "checked_at": "2026-10-26T09:43:10.358964+00:00",
+            "release_url": "https://github.com/YanWenKun/ComfyUI-Docker/releases/tag/v6.0"
+          },
+          "channel_rationale": "Packaging release 6.0 does not bind the rolling cu126-slim container to an exact core release or stable channel.",
+          "target_version_retained": "UNKNOWN",
+          "declared_source_retained": true,
+          "security_applicability_review": "NOT_RUN; release/channel research does not renew reviewed_at or supply an applicability decision.",
+          "artifact_boundary": {
+            "declared_subject": "yanwk/comfyui-boot:cu126-slim@sha256:2860c103583fbbd03f2e324116395a47e68ad0ef84fc3689f03b42a63fba41a6",
+            "declared_digest": "sha256:2860c103583fbbd03f2e324116395a47e68ad0ef84fc3689f03b42a63fba41a6",
+            "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
+            "signature": "NOT_RUN",
+            "provenance": "NOT_RUN",
+            "sbom": "NOT_RUN",
+            "upstream_metadata_proves_custom_image": false,
+            "next_owner": "SPEC-0212-TSK-0052 criterion105"
+          },
+          "latest_gate_missing": [
+            "latest_unresolved",
+            "stable_channel"
+          ],
+          "security_gate_missing": [
+            "fresh_review",
+            "primary_advisory",
+            "reviewed_decision"
+          ],
+          "remaining_latest_actions": [
+            "W109: resolve the supplier channel/binding limitation recorded above; published-final alone is insufficient.",
+            "W109: obtain an exact selected-subject version/build receipt from its local or external producer; no upstream substitution."
+          ],
+          "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
+        },
+        "reviewed_at": "2026-11-27T16:55:00+00:00",
+        "decision": "defer",
+        "affected_confirmed": null,
+        "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261127; full-image, base and transitive status remains unverified. The rolling image tag cu126-slim does not name the bundled ComfyUI release, so the four ComfyUI repository advisories cannot be compared; the newest dated tag is cu126-slim-20261123.",
+        "master_20261111_advisory_review": {
+          "task": "SPEC-0212-TSK-0052",
+          "reviewed_at": "2026-11-10T21:47:20.284064+00:00",
+          "reviewed_subject": {
+            "declaration": "yanwk/comfyui-boot:cu126-slim@sha256:f64b9ed83e84820748f442a2701b871e80504e3251abfdb72eda2b493e392669",
+            "source_input_sha256": "61dc48d96d0ad33b6ef213a17bbb7f3fc5fc4616121b76cb25678c73725f69f9",
+            "assessment_version": "UNKNOWN",
+            "version_binding_note": "Same-tag registry digest refresh on 2026-11-24; the version-based assessment carries over and runtime contents were not newly inspected."
+          },
+          "security_applicability": "UNKNOWN",
+          "bounded_research_applicability": "UNKNOWN",
+          "source_action": "blocked",
+          "security_decision": "defer",
+          "advisory_refs": [
+            "https://api.github.com/repos/Comfy-Org/ComfyUI/security-advisories?per_page=100&page=1",
+            "https://api.github.com/repos/YanWenKun/ComfyUI-Docker/security-advisories?per_page=100&page=1",
+            "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-53g8-45wq-pcv8",
+            "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-pj59-g5vv-74q4",
+            "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-rj8c-c4p8-3c5h",
+            "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-rvxv-29p8-pxgq"
+          ],
+          "concrete_advisory_refs": [
+            "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-53g8-45wq-pcv8",
+            "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-pj59-g5vv-74q4",
+            "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-rj8c-c4p8-3c5h",
+            "https://github.com/Comfy-Org/ComfyUI/security/advisories/GHSA-rvxv-29p8-pxgq"
+          ],
+          "advisory_discovery": [
+            {
+              "supplier": "YanWenKun/ComfyUI-Docker",
+              "url": "https://api.github.com/repos/YanWenKun/ComfyUI-Docker/security-advisories?per_page=100&page=1",
+              "unique_advisories": 0,
+              "endpoint_listing_complete": true,
+              "result": "NO_PUBLISHED_REPOSITORY_ADVISORIES_OBSERVED",
+              "meaning": "A checked source, not an absence proof or a product/package applicability transfer."
+            },
+            {
+              "supplier": "Comfy-Org/ComfyUI",
+              "url": "https://api.github.com/repos/Comfy-Org/ComfyUI/security-advisories?per_page=100&page=1",
+              "unique_advisories": 4,
+              "endpoint_listing_complete": true,
+              "result": "PUBLISHED_ADVISORIES_OBSERVED",
+              "meaning": "A checked source, not an absence proof or a product/package applicability transfer."
+            }
+          ],
+          "coverage_limits": [
+            "Scope: explicitly reviewed official advisories and bound direct/named components only; this is not full-image or transitive/OS vulnerability clearance.",
+            "No new image pull/build/scan, signature/provenance/SBOM execution, compatibility/recovery trial, deployment, credential or runtime operation occurred.",
+            "Primary references include queried official discovery endpoints; empty/failed listings are explicitly not vulnerability-absence proof. Concrete notices are separately recorded."
+          ],
+          "reason": "The selected image is a digest-pinned build of the moving cu126-slim tag, but no embedded ComfyUI revision was established. The image copies a bundled tree only on first start and skips it when an existing persisted ComfyUI tree is present, so the image digest alone does not bind the running core revision.",
+          "next_action": "Bind bundled and persisted ComfyUI revisions before selecting an update.",
+          "lookup_ref": "release-lookups.json#/master_20261111_advisory_review/research_packets/applications/supplier_assessments/comfyui",
+          "latest_disposition": {
+            "action": "resolve-producer-binding",
+            "target_retained": "UNKNOWN",
+            "observed_latest": "6.0",
+            "previous_gate_missing": [
+              "latest_unresolved",
+              "stable_channel"
+            ],
+            "reason": "An external/rolling producer does not bind the selected contents to an exact current package set.",
+            "next_action": "Bind bundled and persisted ComfyUI revisions before selecting an update."
+          },
+          "operational_execution": "NOT_RUN",
+          "owner": "SPEC-0212-TSK-0052 W109; W110 exact artifacts, n8n full-image criterion60 remains TSK-0041",
+          "previous_security_fields": {
+            "reviewed_at": null,
+            "decision": null,
+            "affected_confirmed": null,
+            "reason": null,
+            "advisory_urls": [],
+            "current_version": null,
+            "candidate_version": null
+          }
+        },
+        "master_20261111_artifact_review": {
+          "latest_ref": "release-lookups.json#/master_20261111_artifact_review/latest/comfyui",
+          "security_ref": "release-lookups.json#/master_20261111_artifact_review/defer/comfyui"
+        },
+        "sec01_fresh_review_20261127": {
+          "review_ref": "release-lookups.json#/sec01_fresh_review_20261127/services/comfyui"
         }
       }
     }

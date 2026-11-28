@@ -1,6 +1,6 @@
 ---
 title: "Ollama Usage Guide"
-version: "4.0.0"
+version: "4.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -201,7 +201,7 @@ docker compose exec ollama-exporter sh -lc 'wget -q -O- "http://localhost:${OLLA
 
 적재 상태는 `/api/ps`의 `size_vram`(GPU에 실린 byte)과 `size`(전체)를 비교한다. 같으면 모두 GPU에 있고 작으면 일부가 CPU에서 돈다. 서비스 모델은 `embeddinggemma-2:740m-q8_0`(embedding, 768차원), `gemma4:e2b`(chat), `tev1:0.8b-q8_0`(`/v1/systemone`), `bonsai-2:9b-q2_0`(Hermes `lfm` alias)이다. `lfm2.5:8b`, `d1:3b`, `tev1:0.8b`, `minicpm-v4.6:1b`는 서비스에서 빠졌다.
 
-모델 blob은 서버 B에만 있고 HOME에서 백업하지 않는다. 잃어버린 뒤에는 서버 B에서 모델을 이름으로 다시 받고 digest를 비교한다. embedding digest `f4981a15b998`은 HOME이 쓰던 것과 같아 Qdrant에 저장된 vector가 유효하다. 같은 GPU를 쓰는 ComfyUI와 VRAM을 나누어 쓰는 것은 보장되지 않는다.
+모델 blob은 서버 B에만 있고 HOME에서 백업하지 않는다. 잃어버린 뒤에는 서버 B에서 모델을 이름으로 다시 받고 digest를 비교한다. embedding digest `f4981a15b998`은 HOME이 쓰던 것과 같아 Qdrant에 저장된 vector가 유효하다.
 
 ###### Exceptions
 <!-- core-payload-level:4 -->

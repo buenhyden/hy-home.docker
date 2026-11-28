@@ -1,6 +1,6 @@
 ---
 title: "AI GPU Recovery Runbook"
-version: "2.1.0"
+version: "2.2.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -40,9 +40,9 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Trigger
 
-> Scope: 서버 A HOME의 NVIDIA GPU 컨테이너(예: `comfyui`) 가속 복구. Ollama는 서버 B에서 실행되므로 서버 B GPU는 [Ollama 런북](0056-ollama.md)이 다룬다.
+> Scope: 서버 A HOME의 NVIDIA GPU 컨테이너 가속 복구. ComfyUI(ADR-0064)와 Ollama가 HOME에서 빠져 GPU 워크로드 컨테이너는 없고, 선언된 GPU 요청은 `dcgm-exporter`(06-observability)뿐이다. Ollama는 서버 B에서 실행되므로 서버 B GPU는 [Ollama 런북](0056-ollama.md)이 다룬다.
 
-이 런북은 HOME의 GPU 컨테이너(`comfyui` 등)가 NVIDIA GPU를 인식하지 못하거나 CPU fallback으로 동작할 때 실행한다. 호스트 드라이버, NVIDIA Container Toolkit, compose device reservation을 순서대로 확인하고 복구한다.
+이 런북은 HOME의 GPU 컨테이너(현재 `dcgm-exporter`, 또는 나중에 재도입한 GPU 워크로드)가 NVIDIA GPU를 인식하지 못하거나 CPU fallback으로 동작할 때 실행한다. 호스트 드라이버, NVIDIA Container Toolkit, compose device reservation을 순서대로 확인하고 복구한다.
 
 - GPU 가속 경로를 빠르게 복구한다.
 - Docker daemon 또는 GPU-dependent container 재시작 전에 증적과 승인 기준을 남긴다.
@@ -50,7 +50,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 - GPU 컨테이너 로그에 GPU driver load failure 또는 CPU-only fallback이 나타난다.
 
-- `docker compose exec comfyui nvidia-smi`가 실패한다.
+- `dcgm-exporter` 로그에 GPU 장치 초기화 실패가 나타나거나 `/metrics`에 GPU 지표가 없다.
 - 모델 로딩이 GPU 미할당 또는 VRAM 접근 오류로 실패한다.
 - 소비자에서 모델 응답이 급격히 느려지고 GPU 사용률이 0에 머문다.
 
@@ -88,7 +88,7 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 
 - [ ] 최근 GPU driver, Docker, NVIDIA Container Toolkit 변경 이력을 확인한다.
 - [ ] Docker daemon 재시작이 다른 서비스에 미치는 영향을 확인하고 운영 승인을 받는다.
-- [ ] GPU 컨테이너(`comfyui`) 상태와 로그를 캡처한다.
+- [ ] GPU 컨테이너(`dcgm-exporter`) 상태와 로그를 캡처한다.
 
 #### Procedure
 
@@ -98,11 +98,11 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 | --- | --- | --- | --- |
 | 1 | 복구 단계: 호스트 GPU 상태를 `nvidia-smi`로 확인한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 2 | 복구 단계: 승인된 `GPU_DIAGNOSTIC_IMAGE`로 NVIDIA Container Toolkit 경로를 검증한다 | 문서에 기록 없음 | toolkit 검사 실패면 중단하고 @buenhyden에게 escalation |
-| 3 | 복구 단계: GPU 컨테이너 내부 GPU 인식을 확인한다 | `docker compose exec comfyui nvidia-smi`가 성공한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 3 | 복구 단계: GPU 컨테이너 내부 GPU 인식을 확인한다 | `docker logs --tail 50 dcgm-exporter`에 장치 초기화 오류가 없다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 4 | 복구 단계: compose device reservation 유지 여부를 `docker inspect`로 확인한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 5 | 복구 단계: toolkit은 정상이고 컨테이너만 드리프트되면 GPU 컨테이너를 재시작한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 6 | 복구 단계: Docker runtime이 GPU를 전달하지 못하면 승인 후 Docker daemon을 재시작한다 | 문서에 기록 없음 | daemon 재시작 승인이 없으면 중단하고 @buenhyden에게 escalation |
-| 7 | 복구 단계: daemon 재시작 후 GPU 컨테이너를 다시 기동하고 GPU를 재검증한다 | `docker compose exec comfyui nvidia-smi`가 성공한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 7 | 복구 단계: daemon 재시작 후 GPU 컨테이너를 다시 기동하고 GPU를 재검증한다 | `docker logs --tail 50 dcgm-exporter`에 장치 초기화 오류가 없다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 8 | Agent Operations: 승인 후 낮은 VRAM 모델로 전환하고 자동 고동시성 추론을 중단하며 복구 후 목록/API와 승인된 추론 검증을 수행한다 | GPU 컨테이너의 승인된 검증이 성공한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 
 절차는 아래 항목에 따른다.
@@ -126,19 +126,19 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 3. GPU 컨테이너 내부 GPU 인식을 확인한다.
 
    ```bash
-   docker compose exec comfyui nvidia-smi
+   docker logs --tail 50 dcgm-exporter
    ```
 
 4. compose device reservation이 유지되는지 확인한다.
 
    ```bash
-   docker inspect comfyui --format '{{json .HostConfig.DeviceRequests}}'
+   docker inspect dcgm-exporter --format '{{json .HostConfig.DeviceRequests}}'
    ```
 
 5. toolkit은 정상이고 컨테이너만 드리프트된 경우 GPU 컨테이너를 재시작한다.
 
    ```bash
-   docker compose restart comfyui
+   docker compose restart dcgm-exporter
    ```
 
 6. Docker runtime 자체가 GPU를 전달하지 못하면 승인 후 Docker daemon을 재시작한다.
@@ -150,8 +150,8 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 7. daemon 재시작 후 root compose project에서 GPU 컨테이너를 다시 기동하고 GPU를 재검증한다.
 
    ```bash
-   docker compose up -d comfyui
-   docker compose exec comfyui nvidia-smi
+   docker compose up -d dcgm-exporter
+   docker logs --tail 50 dcgm-exporter
    ```
 
 ###### Agent Operations
@@ -174,7 +174,7 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 ###### Service Checks
 <!-- core-payload-level:4 -->
 
-- `docker compose exec comfyui nvidia-smi`가 성공한다.
+- `docker logs --tail 50 dcgm-exporter`에 장치 초기화 오류가 없고 GPU 지표가 나온다.
 
 ###### Evidence
 <!-- core-payload-level:4 -->
@@ -184,7 +184,7 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 ###### Observability and Evidence Sources
 <!-- core-payload-level:4 -->
 
-- **Logs**: `docker logs --tail 200 comfyui`
+- **Logs**: `docker logs --tail 200 dcgm-exporter`
 - **Metrics**: `nvidia-smi`의 GPU 사용률·VRAM과 제공되는 GPU exporter 지표
 - **Host Evidence**: Docker daemon 재시작 시각, NVIDIA driver·toolkit 버전, `docker inspect`의 device 요청
 
@@ -199,7 +199,7 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 이 런북이 아직 관찰하지 못한 항목은 다음과 같다. 문서에는 아래 단계의 실행 결과가 기록되어 있지 않다.
 
 - GPU 컨테이너 재시작과 Docker daemon 재시작(승인 필요): 재시작 시각, 승인 기록, GPU 전후 상태를 Task/Incident에 남겨야 한다.
-- 복구 후 `docker compose exec comfyui nvidia-smi` 성공: 명령 실행 결과가 필요하다.
+- 복구 후 `dcgm-exporter` 로그 확인: 명령 실행 결과가 필요하다.
 - 낮은 VRAM 모델 전환과 승인된 추론 검증(승인 필요): 승인 기록과 검증 결과가 필요하다.
 
 #### Escalation

@@ -1,6 +1,6 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.1.1"
+version: "2.1.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -204,7 +204,6 @@ grafana/
 | 07-workflow | `n8n-sandbox-api` | none | `Infrastructure/containers` | container metrics and logs only; the service's own metrics are off |
 | 07-workflow | `n8n-sandbox-certs` | none | `Infrastructure/containers` | one-shot job; logs only |
 | 07-workflow | `n8n-sandbox-runner-1` | none | `Infrastructure/containers` | container metrics and logs only; inner sandbox containers are not scraped |
-| 08-ai | `comfyui` | none | `Infrastructure/containers` | container metrics and logs only |
 | 08-ai | `crawl4ai` | none | `Infrastructure/containers` | container metrics and logs only |
 | 08-ai | `crawl4ai-egress` | none | `Infrastructure/containers` | container metrics and logs only; egress decisions in its log |
 | 08-ai | `crawl4ai-loopback` | none | `Infrastructure/containers` | container metrics and logs only |

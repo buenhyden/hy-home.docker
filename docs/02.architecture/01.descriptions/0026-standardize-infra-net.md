@@ -1,6 +1,6 @@
 ---
 title: "Compose Network Segmentation Architecture Description"
-version: "2.1.1"
+version: "2.1.2"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -115,7 +115,6 @@ networks beside it, then it left the services and the root.
 | `crawl4ai_net` | leaf-owned, internal | Crawl4AI and admitted consumers (POL-0091) | consumer → Crawl4AI API; no egress |
 | `crawl4ai_egress_net` | 10.250.200.0/29, leaf-owned, internal (named egress-isolation exception in REQ-0023-FR-0002) | Crawl4AI (fixed .3) and `crawl4ai-egress` (fixed .2) | crawler → egress gateway |
 | `crawl4ai_outbound_net` | leaf-owned | `crawl4ai-egress` | gateway → public addresses on ports 80/443 only; non-global and IPv6 addresses refused |
-| `comfyui_egress_net` | 10.250.42.0/24, non-internal, dynamic from .128/25 | ComfyUI, only while the maintenance overlay `docker-compose.egress.yml` is attached | model and custom-node downloads; no other container joins it (SPEC-0268) |
 | `restic_offsite_net` | leaf-owned | `restic-offsite` | backup egress to Cloudflare R2 only (ADR-0056) |
 | `opsflow_notifier_db_net` | 10.250.49.0/24, internal | `n8n-worker` and `dev-pg` | notifier → its development database only |
 | `opsflow_capture_net` | 10.250.48.0/24, internal | `n8n-worker` and `mailpit` | notifier SMTP → Mailpit capture only |
@@ -147,7 +146,6 @@ that network is then its trust boundary, and the consumer gets a scoped network.
 | SearXNG route `searxng.${DEFAULT_URL}` on `searxng_ingress_net` | `searxng` through Traefik | Browsers (SSO) and programs on other hosts, such as Hermes on 192.168.0.22 (Basic `/search` API) | [POL-0110](../../05.operations/02.policies/09.ai-and-search/0110-searxng.md); `sso-auth` for browsers, `searxng-api-auth` htpasswd for `/search` | Traefik denies a request without SSO or valid Basic credentials |
 | SearXNG host loopback `127.0.0.1:8890` | `searxng` | Host processes, such as host Hermes (`SEARXNG_URL`) | [POL-0110](../../05.operations/02.policies/09.ai-and-search/0110-searxng.md); JSON search API with the limiter off | A refused connection leaves each host consumer on its own fallback |
 | n8n sandbox internet egress on `n8n_sandbox_outbound_net` | `n8n-sandbox-runner-1` and its sandboxes | Internet | The description links no contract for this interface. | The description records no failure handling for this interface. |
-| ComfyUI download egress on `comfyui_egress_net` | ComfyUI with `docker-compose.egress.yml` attached | The description names no consumer for this interface. | SPEC-0268 | The description records no failure handling for this interface. |
 | Crawl4AI loopback forwarder `127.0.0.1:11235` | `crawl4ai-loopback` | The description names no consumer for this interface. | The description links no contract for this interface. | The description records no failure handling for this interface. |
 
 - Each network in the Networks table names its subnet, members and flow.
@@ -261,6 +259,7 @@ Internal and isolated networks keep a flow from reaching any other member, and a
 - [IP address management guide](../../05.operations/01.guides/02.gateway-and-networking/0077-ip-address-management.md)
 - [IP address management policy](../../05.operations/02.policies/02.gateway-and-networking/0077-ip-address-management.md)
 - [IP address management runbook](../../05.operations/03.runbooks/02.gateway-and-networking/0077-ip-address-management.md)
+- ComfyUI is retired (ADR-0064, SPEC-0271 W7): `comfyui_ingress_net` (10.250.27.0/24) and `comfyui_egress_net` (10.250.42.0/24) are released and may be reused.
 - This document carries the SPEC-0267 secondary-listener hardening outcome; that package is retired and its body is in version history.
 
 ###### Evolution
