@@ -435,7 +435,6 @@ Exporter로 역방향 `depends_on`을 추가하지 않는다. 이 조건은 `dep
 | `dev-pg` | `dev-pg dev-pg-monitor-provision dev-pg-exporter` |
 | `dev-valkey` | `dev-valkey dev-valkey-exporter` |
 | `kafka-1` | `kafka-1 kafka-exporter` |
-| `ollama` | `ollama-exporter` |
 | `airflow-apiserver` | `airflow-apiserver airflow-scheduler airflow-dag-processor airflow-triggerer airflow-worker airflow-statsd-exporter` |
 | `airflow-scheduler` | `airflow-scheduler airflow-statsd-exporter` |
 | `airflow-triggerer` | `airflow-triggerer airflow-statsd-exporter` |
