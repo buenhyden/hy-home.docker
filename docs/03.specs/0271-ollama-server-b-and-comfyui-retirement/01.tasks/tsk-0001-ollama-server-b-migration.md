@@ -1,6 +1,6 @@
 ---
 title: 'Ollama Server B Migration Task'
-version: 0.5.0
+version: 0.5.1
 type: sdlc/task
 status: in-progress
 owner: '@buenhyden'
@@ -102,6 +102,7 @@ On 2026-11-28 the user asked in this chat to remove the HOME Ollama, use the Oll
 | E18 | AC-0004 | W6 | automated | Branch | Python 3 venv | `python -m unittest tests.validation.test_secret_metadata_sync.PublicSecretSchemaTests` | 1 | FAIL | `test_literal_secret_references_are_declared_granted_and_registered` and `test_public_ids_paths_and_env_keys_have_unique_owners`: `secrets/SENSITIVE_ENV_VARS.md.example` still lists `INFRA-009`, `AI-012`, `AI-013`, which only the owner edits. Other tests in the module need the `referencing` module absent here and run in hosted CI | true | - |
 | E20 | AC-0004 | W6 | automated | After the owner removed the four `INFRA-009`, `AI-012`, `AI-013` lines from `secrets/SENSITIVE_ENV_VARS.md.example` (numstat 0 added, 4 deleted; content not read) | Python 3 venv | `python -m unittest tests.validation.test_secret_metadata_sync.PublicSecretSchemaTests` | 0 | PASS | OK | true | E18 |
 | E19 | AC-0004 | W6 | observation | HOME after merge | docker, Traefik, Prometheus, Gatus | Remove the `ollama` container; recreate `ollama-exporter`, `traefik` and `gatus`; reload Prometheus; check the exporter target, the Gatus endpoint and that no `ollama` router remains | - | NOT_RUN | Live steps wait for the owner's approval | true | - |
+| E22 | AC-0004 | W6 | observation | HOME after PR #1323, owner-approved, 2026-11-29 | docker, Traefik, Prometheus, Gatus | Remove the `ollama` container; recreate `ollama-exporter`, `traefik` and `gatus`; reload Prometheus; check the exporter target, the Gatus endpoint and that no `ollama` router remains | 0 | PASS | `ollama-exporter` and `n8n-worker` recreated (n8n-worker no longer on `n8n_ollama_net`, reaches server B 0.40.19); `ollama` container stopped and removed (model store kept on disk); `traefik` and `gatus` recreated; Prometheus reloaded; `ollama_ingress_net` and `n8n_ollama_net` removed. `up{job="ollama-exporter"}` 1 with 9 server B models; Gatus `Ollama (server B)` success every minute; `https://ollama.hy.home.arpa/api/tags` 404 while Grafana still answers 302; all services healthy and no alert firing | true | E19 |
 
 ##### Resolution Links
 
@@ -116,7 +117,7 @@ E03 resolves E01. E07 resolves E06. E11 resolves E10. E13 resolves E12.
 | AC-0001 | accept | pending | E01,E03,E04,E05 | - | - | @buenhyden | - |
 | AC-0002 | accept | pending | E02,E06,E07,E08,E09,E10,E11,E12,E13,E14 | - | - | @buenhyden | - |
 | AC-0003 | accept | pending | E15,E16,E21 | - | - | @buenhyden | - |
-| AC-0004 | accept | pending | E17,E18,E19,E20 | - | - | @buenhyden | - |
+| AC-0004 | accept | pending | E17,E18,E19,E20,E22 | - | - | @buenhyden | - |
 | AC-0005 | accept | pending | - | - | - | @buenhyden | - |
 
 ##### Remaining Conditions
