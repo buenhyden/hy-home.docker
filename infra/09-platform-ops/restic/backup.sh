@@ -85,7 +85,6 @@ case "$action" in
         grep -v -e '^#' -e '^$' "$SETS_DIR/state-include.txt" | while read -r rel; do
             case "$rel" in /* | *..*) echo "invalid include: $rel" >&2; exit 64 ;; esac
             case "$rel" in
-            ai/ollama/models/*) src=/src/state/ollama-models/${rel#ai/ollama/models/} ;;
             *) src=/src/state/volumes/$rel ;;
             esac
             if [ -e "$src" ]; then

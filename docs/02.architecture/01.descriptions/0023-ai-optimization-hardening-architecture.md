@@ -1,13 +1,13 @@
 ---
 title: "08-AI Optimization Hardening Architecture Description"
-version: "2.0.0"
+version: "2.1.0"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-29"
 layer: "architecture"
 artifact_id: "AD-0023"
 parent_ids:
@@ -41,9 +41,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### System Boundary
 
-- **Owns**: Ollama gateway ingress and identity, the Open WebUI LAB access
-  and stateful storage boundaries, the Ollama concurrency and queue ceiling,
-  and the `08-ai` checks of the hardening gate.
+- **Owns**: the Open WebUI LAB access and stateful storage boundaries, the
+  `ollama-exporter` metrics view of Ollama on server B (ADR-0064), and the `08-ai` checks of the hardening gate.
 - **Consumes**: the `01-gateway` standard middleware chain, the `02-auth`
   ForwardAuth middleware and Keycloak OIDC.
 - **Does not own**: model training or fine-tuning, Qdrant schema and index
@@ -56,8 +55,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Purpose and Readers
 <!-- core-payload-level:4 -->
 
-This Description records the hardening scope for HOME Ollama, the local LLM
-inference and embedding engine, and the independent Open WebUI LAB. It covers
+This Description records the hardening scope for the HOME `ollama-exporter` (Ollama itself runs on server B, ADR-0064) and the independent Open WebUI LAB. It covers
 their distinct access and identity boundaries, GPU concurrency limits,
 stateful storage and the shared hardening gate.
 Requirement owners, implementers and operators share these concerns; the tier
@@ -66,16 +64,15 @@ structure itself is in [AD-0008](0008-ai-architecture.md).
 ###### Context
 <!-- core-payload-level:4 -->
 
-The HOME Ollama route uses Traefik `websecure`. Open WebUI uses a separate
+HOME has no Ollama route; the engine runs on server B behind a Windows firewall that admits only server A. Open WebUI uses a separate
 LAB bind, native Keycloak OIDC, and an approved, reachable Ollama endpoint
 for generation and embedding. The LAB has no gateway route or HOME network
 attachment.
 
 ##### Constraints
 
-The HOME Ollama route passes the standard gateway chain and ForwardAuth.
 LAB login requires a separately approved HTTPS origin and matching identity
-redirect. The Ollama concurrency and queue defaults below bound GPU load.
+redirect.
 Static hardening evidence covers configuration, while service health and
 login require an actual runtime check.
 
@@ -83,9 +80,7 @@ login require an actual runtime check.
 
 ##### Building Blocks
 
-- **Ingress**: Traefik `websecure` routes `ollama.${DEFAULT_URL}` through
-  `gateway-standard-chain`, `sso-errors` and `sso-auth`
-  (`infra/08-ai/ollama/docker-compose.yml`). Open WebUI uses the bind in
+- **Ingress**: no Ollama route exists in HOME. Open WebUI uses the bind in
   [`labs/open-webui/docker-compose.yml`](../../../labs/open-webui/docker-compose.yml)
   and native Keycloak OIDC with the login form and OAuth sign-up disabled.
 - **Inference and RAG**: Open WebUI calls Ollama for generation and embedding
@@ -98,16 +93,14 @@ login require an actual runtime check.
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| `ollama.${DEFAULT_URL}` route (Traefik `websecure`) | HOME Ollama | The description names no consumer for this interface. | `gateway-standard-chain`, `sso-errors` and `sso-auth` in `infra/08-ai/ollama/docker-compose.yml` | The description records no failure handling for this interface. |
 | Open WebUI LAB bind | Open WebUI | The description names no consumer for this interface. | [`labs/open-webui/docker-compose.yml`](../../../labs/open-webui/docker-compose.yml) with native Keycloak OIDC | The description records no failure handling for this interface. |
 | `LAB_OPEN_WEBUI_OLLAMA_BASE_URL` generation and embedding endpoint | Approved, reachable Ollama endpoint | Open WebUI | The description links no contract for this interface. | LAB health checks do not order startup across projects; verify access to the approved Ollama endpoint before accepting chat or embedding. |
-| SSO and identity | `02-auth` ForwardAuth middleware and Keycloak OIDC | HOME Ollama route and Open WebUI | `sso-errors` and `sso-auth` in `infra/08-ai/ollama/docker-compose.yml` for HOME Ollama; [ADR-0059](../02.decisions/0059-native-oidc-open-webui-and-airflow.md) for Open WebUI native Keycloak OIDC | The description records no failure handling for this interface. |
+| SSO and identity | `02-auth` ForwardAuth middleware and Keycloak OIDC | Open WebUI | [ADR-0059](../02.decisions/0059-native-oidc-open-webui-and-airflow.md) for Open WebUI native Keycloak OIDC | The description records no failure handling for this interface. |
 | Metrics | `ollama-exporter` | The description names no consumer for this interface. | The description links no contract for this interface. | The description records no failure handling for this interface. |
 
-- Traefik `websecure` routes `ollama.${DEFAULT_URL}` per the Ingress item in
-  Building Blocks. Open WebUI uses its independent LAB bind.
+- Open WebUI uses its independent LAB bind.
 - Open WebUI uses `LAB_OPEN_WEBUI_OLLAMA_BASE_URL` for generation and embedding.
-- Ollama concurrency and queue limits are set in `infra/08-ai/ollama/docker-compose.yml:42-44`.
+- Ollama concurrency and context limits are set on server B (RUN-0056).
 
 #### Runtime Behavior
 
@@ -118,19 +111,16 @@ login require an actual runtime check.
 
 - **Entities**: model artifacts, conversation and session metadata, and
   embedding vectors.
-- **Storage**: the Ollama model cache is bound from
-  `${OLLAMA_MODEL_DIR:-${DEFAULT_AI_MODEL_DIR}/ollama}`; Open WebUI state,
+- **Storage**: the Ollama model store lives on server B; Open WebUI state,
   including its embedded vector store, is bound from
   `${LAB_DATA_DIR}/open-webui/data`.
-- **Concurrency**: Ollama defaults to `OLLAMA_NUM_PARALLEL=2`,
-  `OLLAMA_MAX_LOADED_MODELS=1` and `OLLAMA_MAX_QUEUE=16`
-  (`infra/08-ai/ollama/docker-compose.yml:42-44`).
+- **Concurrency**: Ollama on server B runs `OLLAMA_NUM_PARALLEL=2` and
+  `OLLAMA_MAX_LOADED_MODELS=2` (RUN-0056).
 
 ###### Deployment View
 <!-- core-payload-level:4 -->
 
-- **Platform**: root Compose includes `infra/08-ai/ollama` (Ollama and
-  `ollama-exporter`). Open WebUI lives in a separate Compose project and
+- **Platform**: root Compose includes `infra/08-ai/ollama` (`ollama-exporter` only). Open WebUI lives in a separate Compose project and
   `lab-open-webui` profile with its own network and data root.
 - **Evidence**: `scripts/validation/validate-docker-compose.sh`,
   `scripts/hardening/check-all-hardening.sh 08-ai` and the CI
@@ -140,8 +130,7 @@ login require an actual runtime check.
 ##### Failure and Recovery
 
 LAB health checks do not order startup across projects. Verify access to the
-approved Ollama endpoint before accepting chat or embedding. The Ollama
-concurrency and queue ceiling bounds GPU load. Losing the Open WebUI data bind
+approved Ollama endpoint before accepting chat or embedding. Losing the Open WebUI data bind
 loses the embedded RAG index and application state. The operations owners
 linked under Currentness and Lineage govern change and recovery.
 
@@ -152,8 +141,8 @@ linked under Currentness and Lineage govern change and recovery.
 ###### Quality Attributes
 <!-- core-payload-level:4 -->
 
-- **Performance**: the Ollama concurrency and queue ceiling bounds GPU load.
-- **Security**: HOME Ollama uses the gateway standard chain and ForwardAuth.
+- **Performance**: the Ollama concurrency ceiling on server B bounds GPU load.
+- **Security**: Ollama has no authentication and relies on the server B firewall.
   Open WebUI uses its LAB bind and native OIDC.
 - **Reliability**: each project has its own health checks and requires a
   reachable dependency where applicable.
@@ -170,8 +159,8 @@ linked under Currentness and Lineage govern change and recovery.
 
 ##### Trade-offs
 
-- The Ollama concurrency and queue ceiling (`OLLAMA_NUM_PARALLEL=2`,
-  `OLLAMA_MAX_LOADED_MODELS=1`, `OLLAMA_MAX_QUEUE=16`) bounds GPU load; a
+- The Ollama concurrency ceiling on server B (`OLLAMA_NUM_PARALLEL=2`,
+  `OLLAMA_MAX_LOADED_MODELS=2`) bounds GPU load; a
   distributed GPU scheduler is a non-goal (Runtime View, System Boundary).
 - Open WebUI relies on its own OIDC configuration rather than gateway
   ForwardAuth, so a change to that configuration changes its access boundary

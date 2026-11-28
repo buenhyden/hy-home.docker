@@ -1,13 +1,13 @@
 ---
 title: "Compose Network Segmentation Architecture Description"
-version: "2.1.0"
+version: "2.1.1"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-11-29"
 layer: "architecture"
 artifact_id: "AD-0026"
 parent_ids:
@@ -90,7 +90,7 @@ networks beside it, then it left the services and the root.
 | `obs_net` | 10.250.5.0/24 | Prometheus, Alloy, Loki, Tempo, Pyroscope, Grafana, Alertmanager, Pushgateway, exporters, every scrape target, k6 | scrape, push, datasource queries |
 | `kafka_net` | 10.250.6.0/24 | `kafka-1`, `kafka-init`, `kafka-exporter`, `kafbat-ui` | broker clients |
 | `secrets_net` | 10.250.7.0/24 | OpenBao and its agent | agent → secret store |
-| `ai_net` | 10.250.8.0/24 | Ollama, its exporter, Qdrant, Open Notebook, SurrealDB, MLflow | AI clients → model, vector and tracking backends |
+| `ai_net` | 10.250.8.0/24 | Qdrant, Open Notebook, SurrealDB, MLflow | AI clients → model, vector and tracking backends |
 | `airflow_net`, `n8n_net` | 10.250.10.0/24, 10.250.11.0/24 | the application's own services and private stores | application-internal |
 | `mail_net` | 10.250.14.0/24 | Mailpit; no other root service joins it | SMTP capture on Mailpit 1025 |
 | `quality_otlp_net` | 10.250.17.0/24, internal | Alloy and the per-run k6 metrics relays that `metrics_relay.py` attaches | relay → authenticated Alloy OTLP receiver 4319 (SPEC-0214) |
@@ -117,7 +117,6 @@ networks beside it, then it left the services and the root.
 | `crawl4ai_outbound_net` | leaf-owned | `crawl4ai-egress` | gateway → public addresses on ports 80/443 only; non-global and IPv6 addresses refused |
 | `comfyui_egress_net` | 10.250.42.0/24, non-internal, dynamic from .128/25 | ComfyUI, only while the maintenance overlay `docker-compose.egress.yml` is attached | model and custom-node downloads; no other container joins it (SPEC-0268) |
 | `restic_offsite_net` | leaf-owned | `restic-offsite` | backup egress to Cloudflare R2 only (ADR-0056) |
-| `n8n_ollama_net` | 10.250.47.0/24, internal | `n8n-worker` and `ollama` | worker → Ollama model API only |
 | `opsflow_notifier_db_net` | 10.250.49.0/24, internal | `n8n-worker` and `dev-pg` | notifier → its development database only |
 | `opsflow_capture_net` | 10.250.48.0/24, internal | `n8n-worker` and `mailpit` | notifier SMTP → Mailpit capture only |
 | `crawl4ai_host_net` | leaf-owned bridge | `crawl4ai-loopback` | loopback forwarder publishing `127.0.0.1:11235` to Crawl4AI over `crawl4ai_net` |

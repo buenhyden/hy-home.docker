@@ -1,6 +1,6 @@
 ---
 title: 'Ollama Server B Migration Task'
-version: 0.4.0
+version: 0.5.0
 type: sdlc/task
 status: in-progress
 owner: '@buenhyden'
@@ -57,6 +57,7 @@ On 2026-11-28 the user asked in this chat to remove the HOME Ollama, use the Oll
 - W1: REQ-0009 (FR-0001 on server B's GPU, FR-0002 reachability check instead of an exporter) and AD-0008 (external inference, ComfyUI retired, one Ollama API interface row) updated.
 - W2: RUN-0056 section Server B Ollama (settings, firewall, models, checks from server A, consumers, rollback).
 - W3: `notebook_models.py` and `_workspace_model_connections.py` accept only `http://192.168.0.22:<port>` and `embeddinggemma-2:740m-q8_0`; the Open Notebook policy file and Compose `OLLAMA_API_BASE`, and the docs eval defaults, point at server B; GDE-0073 names the new tag. The LAB Open WebUI endpoint stays in `labs/.env`, outside this repository change.
+- W5 and W6 as one change (owner, 2026-11-29): server B's OpenClaw and blog-data call `127.0.0.1:11434`, the loopback proxy is gone, and the source removes the `ollama` service, its `ollama` and `ollama-api` routes, `ollama-api-auth`, `traefik_ollama_api_htpasswd`, catalog entries `INFRA-009`, `AI-012`, `AI-013`, `ollama_ingress_net`, `n8n_ollama_net`, the restic model-catalog backup and the Ollama hardening exception. The owner chose to keep metrics: `ollama-exporter` stays in `infra/08-ai/ollama/docker-compose.yml` reading `192.168.0.22:11434`, with its Prometheus job and Grafana dashboard, and Gatus checks `/api/version`. The SEC01 ledger archives the `ollama` row in `historical_lab_entries`; the tech-stack registry and the m0021 inventory are regenerated; the Ollama Guide, Policy, Runbook, README and related documents describe server B.
 
 ###### Lifecycle Events
 <!-- core-payload-level:4 -->
@@ -94,6 +95,13 @@ On 2026-11-28 the user asked in this chat to remove the HOME Ollama, use the Oll
 | E12 | AC-0002 | W4 | observation | Hermes on server A, `lfm` alias already set by the owner to `bonsai-2:9b-q2_0` at `http://192.168.0.22:11434/v1` | Hermes CLI | `timeout 600 hermes chat -Q -m lfm -q "Reply with exactly: PONG"` | 0 | FAIL | Server B refused the request as too large: its default context was 4,096 tokens and Hermes sends about 23k | true | - |
 | E13 | AC-0002 | W4 | observation | After the owner set `OLLAMA_CONTEXT_LENGTH=32768`, `OLLAMA_FLASH_ATTENTION=1` and `OLLAMA_KV_CACHE_TYPE=q8_0` on server B and restarted Ollama, 2026-11-29 | Hermes CLI | `timeout 600 hermes chat -Q -m lfm -q "Reply with exactly: PONG"` | 0 | PASS | `PONG` in 17 s; `/api/ps` shows `bonsai-2:9b-q2_0` at context 32768 with 3.15 GiB all in GPU memory | true | E12 |
 | E14 | AC-0002 | W4 | observation | OpenClaw 2026.11.5 on server A after adding `models.providers.ollama` (`api: ollama`, `http://192.168.0.22:11434`, `gemma4:e2b` and `bonsai-2:9b-q2_0`, contextWindow 32768) with `openclaw config patch` (dry run first) | OpenClaw CLI | `openclaw agent --local --model ollama/gemma4:e2b -m "Reply with exactly: PONG"` | 0 | PASS | `PONG`, stopReason stop; server B loaded `gemma4:e2b` at context 32768; the default model stays `anthropic/claude-opus-5-5` | true | - |
+| E15 | AC-0003 | W5 | observation | Server B callers after the owner's changes, 2026-11-29 | OpenClaw CLI on server B, Traefik access log on server A | `openclaw agent --model ollama/gemma4:e2b` on server B; `ollama-api@docker` lines in the Traefik log | 0 | PASS | Server B OpenClaw answered `PONG` (owner-reported) with `gemma4:e2b` loaded on server B; blog-data set to `http://127.0.0.1:11434`; no `ollama-api` request since 2026-11-28 22:46 KST | true | - |
+| E16 | AC-0003 | W5 | observation | Owner readback on server B, 2026-11-29 01:52 | PowerShell | Stop the `ollama-basic-proxy.cjs` node process; remove `%USERPROFILE%\.ollama-api`; `Get-ScheduledTask "Ollama loopback proxy"`; `Get-NetTCPConnection -LocalPort 11435 -State Listen` | 0 | PASS | Process stopped, folder removed, no task, nothing listening on 11435 | true | - |
+| E21 | AC-0003 | W5 | observation | blog-data report on the shared page, 2026-11-29, and the Traefik log on server A | blog-data CLI and plugin on server B; Traefik access log | blog-data `status`, index update and semantic search at `http://127.0.0.1:11434`; `ollama@docker` and `ollama-api@docker` lines from 192.168.0.22 | 0 | PASS | blog-data PR #1151: model `embeddinggemma-2:740m-q8_0`, no Basic header, plugin 0.3.3 removed the Ollama Basic setting and its stored value, `VAULT_SEARCH_OLLAMA_BASIC_AUTH` removed from server B `.env`; index update 853 notes, 0 changed, 7,178 points kept; search returned 5 related notes (0.72-0.73). Server A saw its three pre-switch `GET /api/version` calls answered 401 by the SSO router (02:08-02:27 KST) and nothing since | true | - |
+| E17 | AC-0004 | W6 | automated | Branch with the `ollama` service, routes, credentials, networks and model backup removed and the exporter kept | Python 3 venv, Docker Compose | `validate-docker-compose.sh`; `python -m unittest tests.validation.test_compose_baseline_gates tests.validation.test_service_wiring_contracts tests.validation.test_p02_service_contracts tests.validation.test_sec01_version_contract tests.lib.supply_chain.test_update_gates tests.validation.test_tech_stack_version_contract` | 0 | PASS | Compose valid (283 services); the suites pass with a replacement test that fails if an `ollama` service, route, network or Basic secret returns or the exporter stops reading server B | true | - |
+| E18 | AC-0004 | W6 | automated | Branch | Python 3 venv | `python -m unittest tests.validation.test_secret_metadata_sync.PublicSecretSchemaTests` | 1 | FAIL | `test_literal_secret_references_are_declared_granted_and_registered` and `test_public_ids_paths_and_env_keys_have_unique_owners`: `secrets/SENSITIVE_ENV_VARS.md.example` still lists `INFRA-009`, `AI-012`, `AI-013`, which only the owner edits. Other tests in the module need the `referencing` module absent here and run in hosted CI | true | - |
+| E20 | AC-0004 | W6 | automated | After the owner removed the four `INFRA-009`, `AI-012`, `AI-013` lines from `secrets/SENSITIVE_ENV_VARS.md.example` (numstat 0 added, 4 deleted; content not read) | Python 3 venv | `python -m unittest tests.validation.test_secret_metadata_sync.PublicSecretSchemaTests` | 0 | PASS | OK | true | E18 |
+| E19 | AC-0004 | W6 | observation | HOME after merge | docker, Traefik, Prometheus, Gatus | Remove the `ollama` container; recreate `ollama-exporter`, `traefik` and `gatus`; reload Prometheus; check the exporter target, the Gatus endpoint and that no `ollama` router remains | - | NOT_RUN | Live steps wait for the owner's approval | true | - |
 
 ##### Resolution Links
 
@@ -107,8 +115,8 @@ E03 resolves E01. E07 resolves E06. E11 resolves E10. E13 resolves E12.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0001 | accept | pending | E01,E03,E04,E05 | - | - | @buenhyden | - |
 | AC-0002 | accept | pending | E02,E06,E07,E08,E09,E10,E11,E12,E13,E14 | - | - | @buenhyden | - |
-| AC-0003 | accept | pending | - | - | - | @buenhyden | - |
-| AC-0004 | accept | pending | - | - | - | @buenhyden | - |
+| AC-0003 | accept | pending | E15,E16,E21 | - | - | @buenhyden | - |
+| AC-0004 | accept | pending | E17,E18,E19,E20 | - | - | @buenhyden | - |
 | AC-0005 | accept | pending | - | - | - | @buenhyden | - |
 
 ##### Remaining Conditions

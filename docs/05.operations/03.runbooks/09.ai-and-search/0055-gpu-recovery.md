@@ -1,13 +1,13 @@
 ---
 title: "AI GPU Recovery Runbook"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-29"
 layer: "operations"
 artifact_id: "RUN-0055"
 created: "2026-03-25"
@@ -40,17 +40,17 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Trigger
 
-> Scope: `infra/08-ai`의 `ollama` NVIDIA GPU 가속 복구.
+> Scope: 서버 A HOME의 NVIDIA GPU 컨테이너(예: `comfyui`) 가속 복구. Ollama는 서버 B에서 실행되므로 서버 B GPU는 [Ollama 런북](0056-ollama.md)이 다룬다.
 
-이 런북은 Ollama 컨테이너가 NVIDIA GPU를 인식하지 못하거나 CPU fallback으로 동작할 때 실행한다. 호스트 드라이버, NVIDIA Container Toolkit, compose device reservation을 순서대로 확인하고 복구한다.
+이 런북은 HOME의 GPU 컨테이너(`comfyui` 등)가 NVIDIA GPU를 인식하지 못하거나 CPU fallback으로 동작할 때 실행한다. 호스트 드라이버, NVIDIA Container Toolkit, compose device reservation을 순서대로 확인하고 복구한다.
 
-- Ollama GPU 가속 경로를 빠르게 복구한다.
+- GPU 가속 경로를 빠르게 복구한다.
 - Docker daemon 또는 GPU-dependent container 재시작 전에 증적과 승인 기준을 남긴다.
-- 복구 후 Ollama와 HOME 소비자 연동 상태를 확인한다.
+- 복구 후 GPU 컨테이너와 HOME 소비자 연동 상태를 확인한다.
 
-- Ollama 로그에 GPU driver load failure 또는 CPU-only fallback이 나타난다.
+- GPU 컨테이너 로그에 GPU driver load failure 또는 CPU-only fallback이 나타난다.
 
-- `docker compose exec ollama nvidia-smi`가 실패한다.
+- `docker compose exec comfyui nvidia-smi`가 실패한다.
 - 모델 로딩이 GPU 미할당 또는 VRAM 접근 오류로 실패한다.
 - 소비자에서 모델 응답이 급격히 느려지고 GPU 사용률이 0에 머문다.
 
@@ -88,7 +88,7 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 
 - [ ] 최근 GPU driver, Docker, NVIDIA Container Toolkit 변경 이력을 확인한다.
 - [ ] Docker daemon 재시작이 다른 서비스에 미치는 영향을 확인하고 운영 승인을 받는다.
-- [ ] `ollama` 컨테이너 상태와 로그를 캡처한다.
+- [ ] GPU 컨테이너(`comfyui`) 상태와 로그를 캡처한다.
 
 #### Procedure
 
@@ -98,12 +98,12 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 | --- | --- | --- | --- |
 | 1 | 복구 단계: 호스트 GPU 상태를 `nvidia-smi`로 확인한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 2 | 복구 단계: 승인된 `GPU_DIAGNOSTIC_IMAGE`로 NVIDIA Container Toolkit 경로를 검증한다 | 문서에 기록 없음 | toolkit 검사 실패면 중단하고 @buenhyden에게 escalation |
-| 3 | 복구 단계: Ollama 컨테이너 내부 GPU 인식을 확인한다 | `docker compose exec ollama nvidia-smi`가 성공한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 3 | 복구 단계: GPU 컨테이너 내부 GPU 인식을 확인한다 | `docker compose exec comfyui nvidia-smi`가 성공한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 4 | 복구 단계: compose device reservation 유지 여부를 `docker inspect`로 확인한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 5 | 복구 단계: toolkit은 정상이고 컨테이너만 드리프트되면 Ollama를 재시작한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 5 | 복구 단계: toolkit은 정상이고 컨테이너만 드리프트되면 GPU 컨테이너를 재시작한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 6 | 복구 단계: Docker runtime이 GPU를 전달하지 못하면 승인 후 Docker daemon을 재시작한다 | 문서에 기록 없음 | daemon 재시작 승인이 없으면 중단하고 @buenhyden에게 escalation |
-| 7 | 복구 단계: daemon 재시작 후 Ollama를 다시 기동하고 GPU를 재검증한다 | `docker compose exec ollama nvidia-smi`가 성공한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 8 | Agent Operations: 승인 후 낮은 VRAM 모델로 전환하고 자동 고동시성 추론을 중단하며 복구 후 목록/API와 승인된 추론 검증을 수행한다 | `curl -f http://localhost:${OLLAMA_HOST_PORT:-11434}/api/tags`가 성공한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 7 | 복구 단계: daemon 재시작 후 GPU 컨테이너를 다시 기동하고 GPU를 재검증한다 | `docker compose exec comfyui nvidia-smi`가 성공한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 8 | Agent Operations: 승인 후 낮은 VRAM 모델로 전환하고 자동 고동시성 추론을 중단하며 복구 후 목록/API와 승인된 추론 검증을 수행한다 | GPU 컨테이너의 승인된 검증이 성공한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 
 절차는 아래 항목에 따른다.
 
@@ -123,22 +123,22 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
    docker run --rm --runtime=nvidia --gpus all "$GPU_DIAGNOSTIC_IMAGE" nvidia-smi
    ```
 
-3. Ollama 컨테이너 내부 GPU 인식을 확인한다.
+3. GPU 컨테이너 내부 GPU 인식을 확인한다.
 
    ```bash
-   docker compose exec ollama nvidia-smi
+   docker compose exec comfyui nvidia-smi
    ```
 
 4. compose device reservation이 유지되는지 확인한다.
 
    ```bash
-   docker inspect ollama --format '{{json .HostConfig.DeviceRequests}}'
+   docker inspect comfyui --format '{{json .HostConfig.DeviceRequests}}'
    ```
 
-5. toolkit은 정상이고 컨테이너만 드리프트된 경우 Ollama를 재시작한다.
+5. toolkit은 정상이고 컨테이너만 드리프트된 경우 GPU 컨테이너를 재시작한다.
 
    ```bash
-   docker compose restart ollama
+   docker compose restart comfyui
    ```
 
 6. Docker runtime 자체가 GPU를 전달하지 못하면 승인 후 Docker daemon을 재시작한다.
@@ -147,11 +147,11 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
    sudo systemctl restart docker
    ```
 
-7. daemon 재시작 후 root compose project에서 Ollama를 다시 기동하고 GPU를 재검증한다.
+7. daemon 재시작 후 root compose project에서 GPU 컨테이너를 다시 기동하고 GPU를 재검증한다.
 
    ```bash
-   docker compose up -d ollama
-   docker compose exec ollama nvidia-smi
+   docker compose up -d comfyui
+   docker compose exec comfyui nvidia-smi
    ```
 
 ###### Agent Operations
@@ -174,8 +174,7 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 ###### Service Checks
 <!-- core-payload-level:4 -->
 
-- `docker compose exec ollama nvidia-smi`가 성공한다.
-- `curl -f http://localhost:${OLLAMA_HOST_PORT:-11434}/api/tags`가 성공한다.
+- `docker compose exec comfyui nvidia-smi`가 성공한다.
 
 ###### Evidence
 <!-- core-payload-level:4 -->
@@ -185,8 +184,8 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 ###### Observability and Evidence Sources
 <!-- core-payload-level:4 -->
 
-- **Logs**: `docker logs --tail 200 ollama`
-- **Metrics**: `nvidia-smi`의 GPU 사용률·VRAM과 제공되는 Ollama exporter 지표
+- **Logs**: `docker logs --tail 200 comfyui`
+- **Metrics**: `nvidia-smi`의 GPU 사용률·VRAM과 제공되는 GPU exporter 지표
 - **Host Evidence**: Docker daemon 재시작 시각, NVIDIA driver·toolkit 버전, `docker inspect`의 device 요청
 
 ###### 증거 기록
@@ -199,8 +198,8 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 
 이 런북이 아직 관찰하지 못한 항목은 다음과 같다. 문서에는 아래 단계의 실행 결과가 기록되어 있지 않다.
 
-- Ollama 컨테이너 재시작과 Docker daemon 재시작(승인 필요): 재시작 시각, 승인 기록, GPU 전후 상태를 Task/Incident에 남겨야 한다.
-- 복구 후 `docker compose exec ollama nvidia-smi`와 `/api/tags` 성공: 명령 실행 결과가 필요하다.
+- GPU 컨테이너 재시작과 Docker daemon 재시작(승인 필요): 재시작 시각, 승인 기록, GPU 전후 상태를 Task/Incident에 남겨야 한다.
+- 복구 후 `docker compose exec comfyui nvidia-smi` 성공: 명령 실행 결과가 필요하다.
 - 낮은 VRAM 모델 전환과 승인된 추론 검증(승인 필요): 승인 기록과 검증 결과가 필요하다.
 
 #### Escalation
@@ -217,7 +216,7 @@ Host `nvidia-smi`, NVIDIA Container Toolkit 검사 실패, daemon 재시작 승�
 <!-- core-payload-level:4 -->
 
 1. Docker daemon 재시작이 더 넓은 서비스에 영향을 주면 추가 변경을 멈추고 정제된 로그로 에스컬레이션한다.
-2. 최근 모델 변경이 VRAM 고갈을 일으켰다면 [Ollama Runbook](0056-ollama.md)의 승인 경계에서 unload 또는 제거한다.
+2. 최근 모델 변경이 VRAM 고갈을 일으켰다면 GPU 컨테이너의 모델을 승인 경계에서 unload 또는 제거한다. 서버 B의 Ollama VRAM은 [Ollama Runbook](0056-ollama.md)이 다룬다.
 3. 승인된 daemon 재시작 뒤에도 GPU를 사용할 수 없으면 명시적 owner 승인 아래에서만 degraded 상태를 유지하고 사용자를 Incident 소유자에게 안내한다.
 
 ## 적용과 확인

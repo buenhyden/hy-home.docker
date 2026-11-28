@@ -1,13 +1,13 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.1.0"
+version: "2.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-11-29"
 created: "2026-01-12"
 ---
 
@@ -208,8 +208,7 @@ grafana/
 | 08-ai | `crawl4ai` | none | `Infrastructure/containers` | container metrics and logs only |
 | 08-ai | `crawl4ai-egress` | none | `Infrastructure/containers` | container metrics and logs only; egress decisions in its log |
 | 08-ai | `crawl4ai-loopback` | none | `Infrastructure/containers` | container metrics and logs only |
-| 08-ai | `ollama` | `ollama-exporter` | `Applications/ollama`, `Infrastructure/containers` |  |
-| 08-ai | `ollama-exporter` | `ollama-exporter` | `Applications/ollama`, `Infrastructure/containers` |  |
+| 08-ai | `ollama-exporter` | `ollama-exporter` | `Applications/ollama`, `Infrastructure/containers` | 서버 B의 Ollama(`192.168.0.22:11434`)를 읽는다(ADR-0064) |
 | 09-platform-ops | `backup-sqlite-export` | none | `Infrastructure/containers` | container metrics and logs only |
 | 11-quality | `conftest` | none | `Infrastructure/containers` | container metrics and logs only |
 | 11-quality | `k6` | k6 remote write | `Infrastructure/k6`, `Infrastructure/containers` |  |

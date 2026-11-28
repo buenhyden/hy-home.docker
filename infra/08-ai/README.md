@@ -1,13 +1,13 @@
 ---
 title: "AI Infrastructure Tier (08-ai)"
-version: "2.0.1"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-28"
+updated: "2026-11-29"
 created: "2025-11-12"
 ---
 
@@ -39,7 +39,7 @@ created: "2025-11-12"
 
 ##### Purpose
 
-`08-ai` 티어는 플랫폼의 인공지능 역량을 제공하며 프라이버시를 보존하는 로컬 추론과 RAG(Retrieval-Augmented Generation)에 초점을 맞춥니다. NVIDIA GPU 가속을 활용해 Ollama로 대형 언어 모델(LLM)을 서비스합니다. Open WebUI는 2026-11-10 ADR-0062 개정으로 독립 LAB [`labs/open-webui/`](../../labs/open-webui/README.md)로 옮겼습니다.
+`08-ai` 티어는 플랫폼의 인공지능 역량을 제공하며 프라이버시를 보존하는 로컬 추론과 RAG(Retrieval-Augmented Generation)에 초점을 맞춥니다. LLM 추론은 서버 B(192.168.0.22)의 native Ollama(ADR-0064)가 맡고 HOME에는 그 지표를 읽는 `ollama-exporter`만 있습니다. Open WebUI는 2026-11-10 ADR-0062 개정으로 독립 LAB [`labs/open-webui/`](../../labs/open-webui/README.md)로 옮겼습니다.
 
 ###### Audience
 <!-- core-payload-level:4 -->
@@ -85,8 +85,7 @@ created: "2025-11-12"
 
 | Service | Protocol | Profile | Port |
 | :--- | :--- | :--- | :--- |
-| `ollama` | HTTP | `ai`, `dev` | `${OLLAMA_HOST_PORT}:${OLLAMA_PORT}`와 `ollama.${DEFAULT_URL}` |
-| `ollama-exporter` | HTTP metrics | `ai`, `dev` | `ai_net` 내부에서 `${OLLAMA_EXPORTER_PORT}`로 노출됨 |
+| `ollama-exporter` | HTTP metrics | `ai`, `dev` | `obs_net` 내부에서 `${OLLAMA_EXPORTER_PORT}`로 노출됨 |
 | `searxng` | HTTP JSON | `searxng` | `127.0.0.1:8890`(호스트), `search_net`의 `searxng:8080`(컨테이너) |
 | `comfyui` | HTTP | `ai`, `ai-image` | `comfyui.${DEFAULT_URL}`와 선언된 루프백 포트 |
 
@@ -94,27 +93,27 @@ created: "2025-11-12"
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| `ollama` HTTP API(`127.0.0.1:${OLLAMA_HOST_PORT}`, `ollama.${DEFAULT_URL}`) | `ollama` | 이 README는 소비자를 기록하지 않는다. | Traefik 라우트는 `gateway-standard-chain`·`sso-errors`·`sso-auth`(Keycloak SSO)를 거치고 `OLLAMA_NO_CLOUD=1`이다. | Compose 헬스체크가 있고 Ollama 복구 런북 RUN-0056을 따른다. |
-| `ollama-exporter` HTTP metrics(`${OLLAMA_EXPORTER_PORT}`) | `ollama-exporter` | 이 README는 소비자를 기록하지 않는다. | `ai_net` 내부에 노출되고 `obs_net`으로 VRAM 등 지표를 내보낸다. | Compose 헬스체크가 선언되어 있다. |
+| Ollama HTTP API(`http://192.168.0.22:11434`, 서버 B) | 서버 B의 Ollama | HOME 소비자와 서버 A 프로그램 | 방화벽이 서버 A 두 주소만 허용하며 Traefik 라우트는 없다. | Gatus `Ollama (server B)`와 Ollama 런북 RUN-0056을 따른다. |
+| `ollama-exporter` HTTP metrics(`${OLLAMA_EXPORTER_PORT}`) | `ollama-exporter` | 이 README는 소비자를 기록하지 않는다. | `obs_net`에 노출되고 서버 B API를 읽어 VRAM 등 지표를 내보낸다. | Compose 헬스체크가 선언되어 있다. |
 | `comfyui` HTTP(`comfyui.${DEFAULT_URL}`와 루프백 포트) | `comfyui` | 이 README는 소비자를 기록하지 않는다. | 이 README는 계약을 따로 기록하지 않는다. | ComfyUI 복구 런북 RUN-0081을 따른다. |
 
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-- **GPU Access**: 서비스는 NVIDIA GPU에 접근하도록 `reservations.devices`로 설정되어 있습니다.
-- **SSO**: `ollama.${DEFAULT_URL}`으로 접근하며 Keycloak 인증 미들웨어로 보호됩니다.
-- **Persistence**: 수 GB 다운로드가 반복되지 않도록 모델은 `${DEFAULT_AI_MODEL_DIR}/ollama`에 저장됩니다.
+- **GPU Access**: Ollama의 GPU(RTX 4060 8 GB)는 서버 B에 있으며 HOME의 `ollama-exporter`는 GPU를 쓰지 않습니다.
+- **Route**: `ollama.${DEFAULT_URL}` 경로는 없습니다.
+- **Persistence**: 모델은 서버 B에 저장되며 HOME은 백업하지 않습니다.
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->
 
-`ollama`는 API를 `127.0.0.1:${OLLAMA_HOST_PORT}`로만 게시하고 Traefik 라우트는 `gateway-standard-chain`·`sso-errors`·`sso-auth` 미들웨어(Keycloak SSO)를 거칩니다. Ollama는 Docker Secret을 쓰지 않으며 `OLLAMA_NO_CLOUD=1`로 클라우드 모델과 로그인을 끕니다. Open Notebook·MLflow·Crawl4AI의 인증·비밀 경계는 각 서비스 README에 있습니다.
+서버 B의 Ollama API는 Windows 방화벽이 서버 A 두 주소만 허용하며 인증이 없습니다. `OLLAMA_NO_CLOUD=1`로 클라우드 모델과 로그인을 끕니다. Open Notebook·MLflow·Crawl4AI의 인증·비밀 경계는 각 서비스 README에 있습니다.
 
 #### Usage
 
 ##### Prerequisites
 
-Ollama와 ComfyUI는 소유자가 확인한 상시 HOME 역량입니다. 런타임 이미지 고정 값은 각 서비스([Ollama](ollama/README.md), [ComfyUI](comfyui/README.md))의 Compose 파일에 선언되어 있습니다. [파생된 Compose 이미지 프로젝션](../tech-stack.versions.json)은 드리프트 확인용 뷰입니다.
+ComfyUI는 소유자가 확인한 상시 HOME 역량이고 Ollama engine은 서버 B에 있습니다. 런타임 이미지 고정 값은 각 서비스([Ollama](ollama/README.md), [ComfyUI](comfyui/README.md))의 Compose 파일에 선언되어 있습니다. [파생된 Compose 이미지 프로젝션](../tech-stack.versions.json)은 드리프트 확인용 뷰입니다.
 
 | Category | Technology | Notes |
 | :--- | :--- | :--- |
@@ -139,17 +138,15 @@ Ollama와 ComfyUI는 소유자가 확인한 상시 HOME 역량입니다. 런타�
 
 ##### Readiness
 
-저장소 루트에서 `docker compose --profile ai config --quiet`로 정적 사전 점검을 하고, 아래 명령으로 GPU와 모델 상태를 확인합니다.
+저장소 루트에서 `docker compose --profile ai config --quiet`로 정적 사전 점검을 하고, 아래 명령으로 서버 B의 모델 상태를 확인합니다.
 
 ###### Testing
 <!-- core-payload-level:4 -->
 
 ```bash
-# Verify GPU availability inside Ollama
-docker compose exec ollama nvidia-smi
-
-# List loaded models
-docker compose exec ollama ollama list
+# Verify Ollama on server B and its loaded models
+curl -fsS http://192.168.0.22:11434/api/version
+curl -fsS http://192.168.0.22:11434/api/ps
 ```
 
 ###### Convergence service and command map
@@ -159,7 +156,7 @@ docker compose exec ollama ollama list
 
 | Services | Class | Exact profiles |
 | --- | --- | --- |
-| `ollama`, `ollama-exporter` | HOME | `ai`, `ai-llm`, `ollama` |
+| `ollama-exporter` | HOME | `ai`, `ai-llm`, `ollama` |
 | `comfyui` | HOME | `ai`, `ai-image` |
 
 안정적인 문서 진입점은 [docs/README.md](../../docs/README.md)입니다. 정확한 Stage 05 대상은 `docs/05.operations/01.guides/09.ai-and-search/0056-ollama.md`의 `GDE/POL/RUN-0056`, `.../0081-comfyui/`의 `GDE/POL/RUN-0081`입니다.
@@ -200,7 +197,7 @@ provider 자격 증명을 읽지 못할 수 있습니다. provider egress는 별
 ###### Observability and Recovery
 <!-- core-payload-level:4 -->
 
-`ollama`와 `ollama-exporter`에는 Compose 헬스체크가 있고 exporter가 `obs_net`으로 지표를 내보냅니다. GPU 장애, Ollama, ComfyUI 복구는 Runbook Links의 런북을 따릅니다.
+`ollama-exporter`에는 Compose 헬스체크가 있고 exporter가 `obs_net`으로 지표를 내보냅니다. GPU 장애, Ollama, ComfyUI 복구는 Runbook Links의 런북을 따릅니다.
 
 ## 적용과 확인
 

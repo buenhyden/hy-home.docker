@@ -226,8 +226,6 @@ services:
       n8n_worker_runner_net:
         ipv4_address: 10.250.23.2
       mng_data_net: {}
-      # Internal path to Ollama for the Local Node; Main and runners stay off it.
-      n8n_ollama_net: {}
       # Manifest-outbox notifier: dev-pg outbox functions only (not dev_data_net)
       # and mailpit capture.
       opsflow_notifier_db_net: {}

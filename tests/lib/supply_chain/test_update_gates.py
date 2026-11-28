@@ -465,12 +465,14 @@ class UpdateEvidencePackageTests(unittest.TestCase):
             # The supabase LAB rows lost their current file on 2026-11-06
             # (SPEC-0263 W8); the original root row stays as history.
             if row["current_scope"] == "removed":
-                # Only the retired supabase and nginx root rows may lose their file.
+                # Only the retired supabase, nginx and ollama root rows may lose their file.
                 self.assertIn(
                     row["original_root_row"]["compose_file"],
                     {
                         "infra/04-data/supabase/docker-compose.yml",
                         "infra/01-gateway/nginx/docker-compose.yml",
+                        # SPEC-0271 W6: Ollama moved to server B (ADR-0064).
+                        "infra/08-ai/ollama/docker-compose.yml",
                     },
                 )
                 self.assertIsNone(row["current_compose_file"])
@@ -501,12 +503,13 @@ class UpdateEvidencePackageTests(unittest.TestCase):
         report = ledger["p08_public_release_observations"]
         rows = report["observations"]
         names = {row["service"] for row in ledger["entries"]}
-        # A service moved to a LAB after the snapshot keeps its observation as
-        # history, so the snapshot is checked against the names it was taken on.
+        # A service moved to a LAB or retired after the snapshot keeps its
+        # observation as history, so the snapshot is checked against the names
+        # it was taken on.
         names |= {
             row["service"]
             for row in ledger["historical_lab_entries"]
-            if row["current_scope"] == "lab"
+            if row["current_scope"] in ("lab", "removed")
             and (
                 row["service"] in report["services_without_related_source"]
                 or any(row["service"] in o["related_root_services"] for o in rows)
@@ -680,7 +683,14 @@ class UpdateEvidencePackageTests(unittest.TestCase):
         expected = set(expected)
         self.assertEqual(expected, {row["service"] for row in ledger["entries"]})
         self.assertEqual(expected, set(ledger["expected_services"]))
-        self.assertEqual(expected, set(lookup_review["reviews"]))
+        # A service retired after this review (SPEC-0271 W6: ollama) keeps its
+        # review as history.
+        retired = {
+            row["service"]
+            for row in ledger["historical_lab_entries"]
+            if row["current_scope"] == "removed"
+        }
+        self.assertEqual(expected, set(lookup_review["reviews"]) - retired)
         catalog = lookup_review["github_advisory_catalog"]
         repositories = catalog["repositories"]
         self.assertEqual(54, len(repositories))

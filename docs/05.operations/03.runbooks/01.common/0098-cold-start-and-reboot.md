@@ -1,13 +1,13 @@
 ---
 title: "Cold Start and Reboot Runbook"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-29"
 layer: "operations"
 artifact_id: "RUN-0098"
 created: "2026-09-25"
@@ -177,14 +177,13 @@ docker compose ps -a --format json
 docker compose --profile workflow config --format json | python3 -c '
 import json, sys
 for n, s in json.load(sys.stdin)["services"].items():
-    if n in ("airflow-worker", "airflow-scheduler", "n8n-worker", "ollama", "mng-valkey"):
+    if n in ("airflow-worker", "airflow-scheduler", "n8n-worker", "mng-valkey"):
         print(n, s.get("image"), sorted(s.get("networks") or []),
               sorted(v.get("target", "") for v in s.get("volumes", [])),
               sorted(x["source"] for x in s.get("secrets", [])))'
 ```
 
-   기대: `airflow-worker`에 `dev_data_net`·`object_net`·`/run/opsflow`, `n8n-worker`와 `ollama`에
-   `n8n_ollama_net`, `mng-valkey`에 `mng_valkey_n8n_password`.
+   기대: `airflow-worker`에 `dev_data_net`·`object_net`·`/run/opsflow`, `n8n-worker`는 `n8n_ollama_net` 없이 `n8n_net`, `mng-valkey`에 `mng_valkey_n8n_password`.
 4. 유지보수 overlay는 소유 Runbook이 정한 창 안에서만 `docker compose -f docker-compose.yml -f <overlay> ...`로
    적용하고, 끝나면 base만으로 해당 서비스를 승인된 창에서 다시 만든다.
 5. 서비스 재생성은 별도 승인 작업이다. `.env` 편집만으로 실행 중 컨테이너는 바뀌지 않는다.

@@ -1,13 +1,13 @@
 ---
 title: "Application Authentication Integration Guide"
-version: "1.1.1"
+version: "1.1.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-28"
+updated: "2026-11-29"
 layer: "operations"
 artifact_id: "GDE-0079"
 parent_ids:
@@ -435,7 +435,7 @@ TCP router는 두지 않는다.
 | `storybook-mcp` | 자체 URL용 Keycloak bearer token(MCP resource server, SPEC-0219) |
 | `open-notebook` | application password와 IP allowlist |
 | `opensearch`(두 variant), `opensearch-dashboards` | OpenSearch security plugin |
-| `dashboard`(Traefik), `prometheus-api`, `searxng-api`, `ollama-api`, `qdrant-api` | Traefik basic auth(`prometheus-api`, `searxng-api`, `ollama-api`, `qdrant-api`는 `Authorization: Basic` 헤더가 있는 요청만 받고, 헤더 없는 요청은 SSO router로 간다. `qdrant-api`는 서버 B만 받고 Qdrant `api-key`도 필요하다) |
+| `dashboard`(Traefik), `prometheus-api`, `searxng-api`, `qdrant-api` | Traefik basic auth(`prometheus-api`, `searxng-api`, `qdrant-api`는 `Authorization: Basic` 헤더가 있는 요청만 받고, 헤더 없는 요청은 SSO router로 간다. `qdrant-api`는 서버 B만 받고 Qdrant `api-key`도 필요하다) |
 | `s3` | S3 SigV4 identity |
 | `hermes-blog-ingestion-webhook` | n8n 헤더 인증; `POST /webhook/hermes-blog-ingestion` 정확한 경로만, 출발지 `192.168.0.13/32` |
 | `blog-export-read`, `blog-export-ack`, `blog-attestation` | Blog-data Gateway 단일 범위 Bearer(`export_read`, `export_ack`, `attest`); 정확한 경로·메서드만, 출발지 `192.168.0.22/32`(Export)와 `192.168.0.13/32`(Attestation) |
@@ -460,7 +460,7 @@ TLS 검사를 끄지 않는다). owner 행에는 로그인된 browser나 Keycloa
 
 | Behaviour | Routers covered | Method | Expected | Performer |
 | --- | --- | --- | --- | --- |
-| Cookie 없음, SSO route | 이 matrix에 기록된 `sso-auth` router 14개: `alertmanager`, `alloy`, `cadvisor`, `comfyui`, `flower`, `loki`, `mlflow`, `ollama`, `prometheus`, `pyroscope`, `qdrant`, `redisinsight`, `redisinsight-static`, `tempo` | GET `/`(`/favicon.ico`는 `redisinsight-static`용) | upstream content가 노출되지 않고 응답이 Keycloak authorization endpoint를 가리킴 | agent |
+| Cookie 없음, SSO route | 이 matrix에 기록된 `sso-auth` router 13개: `alertmanager`, `alloy`, `cadvisor`, `comfyui`, `flower`, `loki`, `mlflow`, `prometheus`, `pyroscope`, `qdrant`, `redisinsight`, `redisinsight-static`, `tempo` | GET `/`(`/favicon.ico`는 `redisinsight-static`용) | upstream content가 노출되지 않고 응답이 Keycloak authorization endpoint를 가리킴 | agent |
 | Cookie 없음, API client | `alloy`(`Accept: application/json`), `prometheus`(`/api/v1/status/buildinfo`) | credential 없이 GET | 401을 유지하고 upstream content를 노출하지 않음 | agent |
 | Session 없음, native OIDC | `grafana`, `airflow`, `gatus`, `kafka-ui`, `dozzle`, `openbao` | `/`, app login 경로, API 경로 하나에 GET | Keycloak이나 app login 페이지에서 로그인이 시작되고 API는 거부함 | agent |
 | `/admins` 밖의 사용자 | 모든 SSO route | `/admins` 밖의 realm 사용자로 로그인하고 SSO route에 접속 | 거부됨: OAuth2 Proxy callback group 거부가 log와 Proxy 오류 화면으로 끝남. 이는 gateway `sso-errors`가 ForwardAuth 403을 가로채는 경우와 별도임 | owner |

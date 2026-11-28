@@ -591,15 +591,12 @@ check_08_ai() {
   local tier="08-ai"
   start_tier "$tier"
 
-  local ollama_compose="infra/08-ai/ollama/docker-compose.yml"
   # Open WebUI is a standalone LAB (ADR-0062 amendment 2026-11-10), checked
   # here from its labs/ folder.
   local webui_compose="labs/open-webui/docker-compose.yml"
 
-  check_file "$ollama_compose"
   check_file "$webui_compose"
 
-  check_contains "$ollama_compose" "sso-auth@file" "ollama sso missing"
   check_not_contains "$webui_compose" "traefik.http" "open-webui LAB must not have a gateway route"
   check_contains "$webui_compose" '${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_OPEN_WEBUI_HOST_PORT:-18095}:8080' "open-webui LAB port must use the LAB bind address"
   check_not_contains "$webui_compose" "sso-auth" "open-webui double-auth middleware must not be enabled"
