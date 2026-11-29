@@ -1,13 +1,13 @@
 ---
 title: "Research Packages"
-version: "2.0.0"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-29"
 layer: "references"
 created: "2026-07-02"
 ---
@@ -67,6 +67,7 @@ research claim, 관찰 날짜, 인용과 provenance는 이 README가 아니라 �
 | [0084-github-actions-platform/README.md](0084-github-actions-platform/README.md) | Reference: GitHub Actions Platform Mechanics; RES-0002 routing 아래 전문 증거 |
 | [0085-workspace-engineering-main-baseline-assessment/README.md](0085-workspace-engineering-main-baseline-assessment/README.md) | Workspace Engineering Main Baseline Assessment; RES-0002를 위한 보존된 날짜 증거 |
 | [0096-archive-disposition-consistency/README.md](0096-archive-disposition-consistency/README.md) | Archive Disposition Consistency Assessment; RES-0002에서 링크되는 별도 archive-domain 증거 |
+| [0097-exam-public-data-app-planning/README.md](0097-exam-public-data-app-planning/README.md) | Exam and Public Data App Planning; 외부 시험·공공데이터 앱 기획 입력(v10 D13) |
 
 ###### Current Items
 <!-- core-payload-level:4 -->
@@ -77,6 +78,7 @@ research claim, 관찰 날짜, 인용과 provenance는 이 README가 아니라 �
 | [RES-0084](0084-github-actions-platform/README.md) | Reference: GitHub Actions Platform Mechanics; RES-0002 routing 아래 전문 증거 |
 | [RES-0085](0085-workspace-engineering-main-baseline-assessment/README.md) | Workspace Engineering Main Baseline Assessment; RES-0002를 위한 보존된 날짜 증거 |
 | [RES-0096](0096-archive-disposition-consistency/README.md) | Archive Disposition Consistency Assessment; RES-0002에서 링크되는 별도 archive-domain 증거 |
+| [RES-0097](0097-exam-public-data-app-planning/README.md) | Exam and Public Data App Planning; 외부 시험·공공데이터 앱 기획 입력(v10 D13) |
 
 RES-0001, RES-0080, RES-0081을 포함해 은퇴한 `RES-` 번호는 Registry
 `reserved_history`가 보관하며 다시 발급하지 않습니다. 본문은 Git 이력에
@@ -94,6 +96,7 @@ RES-0001, RES-0080, RES-0081을 포함해 은퇴한 `RES-` 번호는 Registry
 | RES-0084 | GitHub Actions platform mechanics와 날짜가 있는 Hosted/remote 증거 | RES-0002에서 링크한다; claim 단위의 workflow 증거를 복사하지 않는다. |
 | RES-0085 | 날짜가 있는 baseline 범위와 identity-recovery carrier | 역사적 증거로 보존한다; 날짜가 있는 baseline 해석은 RES-0002-m0020으로 route하며 이번 갱신에서 새로 평가하지 않는다. |
 | RES-0096 | archive disposition consistency 평가 | infrastructure/provider 연구와 분리해 유지한다; lifecycle 증거가 관련 있을 때만 링크한다. |
+| RES-0097 | 외부 시험·공공데이터 앱의 범위·공식 자료·흐름·설계·후속 작업 기획 | 후속 제품 워크스페이스의 입력으로 유지한다; 앱의 규범 요구는 그 워크스페이스가 소유한다. |
 
 이는 논리적 통합이며 삭제나 내용 병합이 아닙니다. package identity, 관찰
 날짜, lifecycle, 복구 provenance는 그대로 유지됩니다. 이전 RES-0080/RES-0081
@@ -240,6 +243,7 @@ infrastructure 변경을 승인하지 않습니다.
 - [GitHub Actions platform mechanics](0084-github-actions-platform/README.md)
 - [Dated workspace-baseline evidence](0085-workspace-engineering-main-baseline-assessment/README.md)
 - [Archive disposition consistency assessment](0096-archive-disposition-consistency/README.md)
+- [Exam and public data app planning](0097-exam-public-data-app-planning/README.md)
 - [공통 Agent 거버넌스](../../../.agents/README.md)
 
 ###### Policy and Templates
