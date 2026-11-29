@@ -1,8 +1,8 @@
 ---
 title: "D13 Exam and Public Data App Planning Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -55,8 +55,10 @@ without rerunning the completed D01 to D12 prompts. Work ran in the primary
 checkout on branch `docs/d13-exam-public-data-planning` from `main`
 `d83df8fe0`; brief `d13-exam-planning` bound the changed files. No prior D13
 plan existed (SPEC-0212 TSK-0115 recorded D13 as held). SPEC-0212 holds the
-128-Task maximum, so the owner chose this separate package on 2026-11-29. Direct user authorization is
-the authority; this record is not.
+128-Task maximum, so the owner chose this separate package on 2026-11-29.
+After PR #1338 merged that day, the owner approved SPEC-0272 and its Plan in
+this chat. Direct user authorization is the authority; this record
+is not.
 
 #### Execution Log
 
@@ -74,6 +76,16 @@ the authority; this record is not.
 | D13-T05 | [m0005](../../../90.references/01.research/0097-exam-public-data-app-planning/m0005-crosscheck-and-acceptance.md): requirement, source, work and acceptance cross-check and document lifecycle decisions |
 | Registry and index | Research `high_water` 97 and `next_number` 98; RES-0097 in the research README |
 | Spec and Plan | SPEC-0272 Spec, Plan and this Task, all `draft`; Registry `spec` space and the Stage 03 index |
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0272 | draft | approved | #inputs-and-authority |
+| SPEC-0272-PLAN-0001 | draft | approved | #inputs-and-authority |
+| SPEC-0272-TSK-0001 | draft | ready | #inputs-and-authority |
+| SPEC-0272-TSK-0001 | ready | in-progress | #work-performed |
+| SPEC-0272-TSK-0001 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -95,6 +107,8 @@ product repository, resource, secret, route or data download was created.
 | E05 | AC-0001 | W5 | automated | Branch with SPEC-0272 | Python 3 | `check-document-links.py --mode language` | 0 | PASS | No violation | true | E03 |
 | E06 | AC-0001 | W5 | automated | Branch with SPEC-0272 | Python 3 | `check-document-metadata.py --mode check-changed --base-ref origin/main` | 0 | PASS | No violation | true | E04 |
 | E07 | AC-0001,AC-0003 | W5 | automated | Branch with SPEC-0272 | Python 3 | `check-document-links.py --mode alignment`, `--mode commands`; `check-document-corpus-lifecycle.py` | 0 | PASS | No violation | true | - |
+| E08 | AC-0001 | W3 | automated | `main` a6d79961a, RES-0097-m0003 | Python 3 | `check-document-metadata.py --mode check-active`; `check-document-links.py --mode language` | 0 | PASS | m0003 meets its profile, links and English prose | true | - |
+| E09 | AC-0001 | W4 | automated | `main` a6d79961a, RES-0097-m0004 | Python 3 | `check-document-metadata.py --mode check-active`; `check-document-links.py --mode alignment` | 0 | PASS | m0004 meets its profile and links | true | - |
 
 ##### Resolution Links
 
@@ -104,16 +118,20 @@ E05 resolves E03; E06 resolves E04.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, approved SPEC-0272 and its Plan and accepted AC-0001 to
+AC-0003 in chat on 2026-11-29 after PR #1338 merged (`a6d79961a`).
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | accept | pending | E01,E02,E05,E06,E07 | #remaining-conditions | - | @buenhyden | - |
-| AC-0002 | accept | pending | E01 | #remaining-conditions | - | @buenhyden | - |
-| AC-0003 | accept | pending | E07 | #remaining-conditions | - | @buenhyden | - |
+| AC-0001 | accept | accepted | E01,E02,E05,E06,E07,E08,E09 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0002 | accept | accepted | E01 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0003 | accept | accepted | E07 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-The owner accepts or changes the RES-0097 scope and the OPEN-01 to OPEN-10
-owners. The product workspace (D13-W01) and its work follow separately.
+None for this package. The open decisions OPEN-01 to OPEN-10 in RES-0097-m0001
+belong to the future product workspace and do not block this planning
+delivery.
 
 #### Handoff
 
@@ -124,9 +142,10 @@ nothing is promoted to a current owner in this repository.
 
 ##### Next Owner
 
-@buenhyden to approve SPEC-0272, move this Task forward and accept AC-0001 to AC-0003; the product owner for D13-W01 to
-D13-W08 in the future product workspace; this repository's infrastructure
-owner for D13-W03 once a project ID is approved.
+None; AC-0001 to AC-0003 are accepted and this Task is completed. The product
+owner takes D13-W01 to D13-W08 in the future product workspace; this
+repository's infrastructure owner takes D13-W03 once a project ID is
+approved.
 
 ## 적용과 확인
 
