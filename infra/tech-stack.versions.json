@@ -292,7 +292,7 @@
         "hy/loki": "local-custom"
       },
       "images": [
-        "hy/loki:3.7.10-seaweedfs"
+        "hy/loki:3.7.11-seaweedfs"
       ],
       "compose_files": [
         "infra/06-observability/docker-compose.yml"
@@ -301,7 +301,7 @@
         {
           "compose_file": "infra/06-observability/docker-compose.yml",
           "images": [
-            "hy/loki:3.7.10-seaweedfs"
+            "hy/loki:3.7.11-seaweedfs"
           ]
         }
       ]
