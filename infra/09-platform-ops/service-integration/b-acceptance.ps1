@@ -86,6 +86,7 @@ foreach ($p in 80, 443, 3100, 3200, 4317, 4318, 26379, 5432, 25432, 25433, 6379,
   $Rows += [pscustomobject]@{ Id = "port/$p"; Url = "tcp $A`:$p"; DnsA = ''; Status = $t; Location = ''; Expect = $want; Verdict = $(if ($t -eq $want) { 'PASS' } else { 'FAIL' }) }
 }
 
-$Rows | Format-Table -AutoSize
-$Rows | Export-Csv -NoTypeInformation -Encoding utf8 hy-home-b-acceptance.csv
+$Rows | Format-Table Verdict, Id, DnsA, Status, Expect, Location -AutoSize -Wrap
+$Rows | Export-Csv -Encoding utf8 hy-home-b-acceptance.csv
+$Rows | Where-Object Verdict -eq 'FAIL' | Format-List Id, Url, DnsA, Status, Expect, Location
 "{0} PASS, {1} FAIL" -f @($Rows | Where-Object Verdict -eq 'PASS').Count, @($Rows | Where-Object Verdict -eq 'FAIL').Count
