@@ -2140,7 +2140,7 @@
    "id": "NET-W02-H02",
    "owner": "NET-W02",
    "item": "Restrict the LAN host ports 3100, 3200, 4317, 4318 and 26379 to A's own addresses and the k3d networks with a DOCKER-USER rule (iptables backend observed), keeping 80 and 443 open to B; record the deny from B",
-   "status": "applied on server A (TSK-0002 E09); server B deny observed (E10); hy-home.k8s consumer check NOT_RUN (E12)"
+   "status": "done (TSK-0002 E09, E10, E13): applied on server A; server B deny observed; the hy-home.k8s Docker-bridge path stays open (no live k8s consumer runs today)"
   },
   {
    "id": "NET-W02-H03",
@@ -2152,7 +2152,7 @@
    "id": "NET-W02-H04",
    "owner": "NET-W02",
    "item": "Decide which non-internal data networks (obs_net, mng_data_net, object_net, ai_net, kafka_net, airflow_net, n8n_net, dev_data_net, mail_net, secrets_net) should be internal so members of internal networks do not gain egress",
-   "status": "analysis done, owner decision pending (TSK-0002): keep egress on obs_net, ai_net, n8n_net and the outbound networks; candidates for internal are mng_data_net, kafka_net, object_net, dev_data_net, secrets_net, mail_net and airflow_net after each member egress is checked"
+   "status": "closed NO_CHANGE (TSK-0002 E14, owner decision 2026-11-30): kafka_net, secrets_net and object_net members keep egress through obs_net or edge_net, so internal removes nothing; the other candidates would break host publications (moby#36174) or Airflow egress"
   },
   {
    "id": "NET-W02-H05",
@@ -2170,7 +2170,7 @@
    "id": "NET-W03-H02",
    "owner": "NET-W03",
    "item": "Programs on B: OpenClaw OTLP and any search API use, blog-data export, ACK and qdrant-api; Windows CA trust and credential storage",
-   "status": "BLOCKED (TSK-0003): server B not reachable from this session; server-side logs show OpenClaw OTLP, searxng-api, blog-export read, qdrant-api and storybook-mcp in use from 192.168.0.22"
+   "status": "done (TSK-0003 E07 and E08, TSK-0004 E04, E06 and E11): OpenClaw OTLP and search, blog-data export and qdrant-api, and the MCP client work from server B with the HOME root CA and the LAN DNS"
   },
   {
    "id": "NET-W04-H01",
@@ -2194,7 +2194,7 @@
    "id": "NET-W03-H04",
    "owner": "NET-W03",
    "item": "OpenClaw on server B: web search did not reach searxng-api on 2026-11-30 after the owner set the provider; confirm the search provider and the RUN-0110 step 7 loopback proxy on B, then record one searxng-api 200 from 192.168.0.22",
-   "status": "open"
+   "status": "done (TSK-0004 E11): two OpenClaw searches from 192.168.0.22 got 200 from searxng-api at 02:27 KST on 2026-11-30"
   }
  ],
  "outside_owner": [
@@ -2303,12 +2303,12 @@
     {
      "interface": "searxng/router/searxng-api",
      "function": "search API with preemptive Basic (RUN-0110 step 7)",
-     "status": "IMPLEMENTED_UNVERIFIED",
-     "evidence": "11 x 2xx from 192.168.0.22 on 2026-11-26 to 2026-11-29 (TSK-0002 E03); none after an owner search on 2026-11-30 (TSK-0004 E06); NET-W03-H04"
+     "status": "VERIFIED",
+     "evidence": "11 x 2xx from 192.168.0.22 on 2026-11-26 to 2026-11-29 (TSK-0002 E03); 2 x 200 for OpenClaw news searches at 02:27 KST on 2026-11-30 (TSK-0004 E11)"
     }
    ],
    "external": "Local Ollama on B at http://127.0.0.1:11434 (SPEC-0271); not observable from A",
-   "owner": "@buenhyden; client steps NET-W03-H02 and H03 BLOCKED without server B access"
+   "owner": "@buenhyden; client steps NET-W03-H02 to H04 done (TSK-0003, TSK-0004)"
   },
   {
    "id": "CL-BLOGDATA-B",
