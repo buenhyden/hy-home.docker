@@ -51,10 +51,10 @@ services:
           ''|*"'"*|*'|'*|*'&'*|*'\'*) echo 'searxng_metrics_password is empty or has a quote, pipe, ampersand or backslash' >&2; exit 64 ;;
         esac
         umask 077
-        sed "s|^  open_metrics: ''$$|  open_metrics: '$$metrics_password'|" /etc/searxng/settings.yml > /run/searxng-settings.yml
-        grep -q "^  open_metrics: '..*'$$" /run/searxng-settings.yml || { echo 'open_metrics placeholder missing' >&2; exit 64; }
+        sed "s|^  open_metrics: ''$$|  open_metrics: '$$metrics_password'|" /etc/searxng/settings.yml > /tmp/searxng-settings.yml
+        grep -q "^  open_metrics: '..*'$$" /tmp/searxng-settings.yml || { echo 'open_metrics placeholder missing' >&2; exit 64; }
         unset metrics_password
-        export SEARXNG_SETTINGS_PATH=/run/searxng-settings.yml
+        export SEARXNG_SETTINGS_PATH=/tmp/searxng-settings.yml
         exec /usr/local/searxng/entrypoint.sh
     environment:
       GRANIAN_HOST: 0.0.0.0

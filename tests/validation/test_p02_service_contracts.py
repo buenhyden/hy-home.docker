@@ -1077,8 +1077,11 @@ class SharedSearchContractTests(unittest.TestCase):
         entrypoint = service["entrypoint"][-1]
         self.assertIn("/run/secrets/searxng_metrics_password", entrypoint)
         self.assertIn(
-            "export SEARXNG_SETTINGS_PATH=/run/searxng-settings.yml", entrypoint
+            "export SEARXNG_SETTINGS_PATH=/tmp/searxng-settings.yml", entrypoint
         )
+        # /tmp, not /run: Docker remounts a bare /run tmpfs as root 0755 when the
+        # container starts again (every reboot), so user 977 could not write it.
+        self.assertNotIn("> /run/", entrypoint)
         root_secrets = _compose("docker-compose.yml")["secrets"]
         self.assertEqual(
             "./secrets/observability/searxng/searxng_metrics_password.txt",

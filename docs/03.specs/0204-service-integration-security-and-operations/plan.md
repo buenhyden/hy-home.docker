@@ -1,13 +1,13 @@
 ---
 title: "Service Integration, Security, and Operations Plan"
-version: "2.4.0"
+version: "2.5.0"
 type: "sdlc/plan"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-28"
+updated: "2026-11-29"
 layer: "specs"
 artifact_id: "SPEC-0204-PLAN-0001"
 parent_ids:
@@ -217,6 +217,7 @@ The order between work units is the Dependencies column of the Work Breakdown ta
 | W85 | 25 | Measure audit growth and rotation on HOME, raise the rule's maxsize for 14-day retention, make the audit filesystem visible to node-exporter, and document the reinstall in RUN-0105 | W84 | TSK-0024 | RED/GREEN rule test, HOME file metadata and Prometheus readback; owner reinstall and the next natural rotations |
 | W86 | 26 | Read cancelled Tasks after live ones in the acceptance check, skip a cancelled row once a live row holds the criterion, and keep cancelled open rows out of the unresolved set; RED/GREEN test | W85 | TSK-0025 | RED/GREEN unit test, full `test_spec_packages`, repository metadata check |
 | W87 | 27 | Let `_submit` read this execution's stored `report.md` when a refused `report_path` names exactly it; plugin 0.4.6; RED/GREEN test | W86 | TSK-0026 | RED/GREEN unit test, full workload `unittest` suite, repository metadata check |
+| W88 | 28 | Move SearXNG's rendered settings from `/run` to `/tmp`; RED/GREEN contract test; restart probe of the same image | W87 | TSK-0027 | RED/GREEN contract test, contract suite, Compose validation, throwaway-container restart probe, live start after recreate |
 
 ###### P10 staged admission and acceptance ownership
 <!-- core-payload-level:4 -->

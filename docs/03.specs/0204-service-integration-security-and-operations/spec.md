@@ -1,13 +1,13 @@
 ---
 title: "Service Integration, Security, and Operations Specification"
-version: "2.5.0"
+version: "2.6.0"
 type: "sdlc/spec"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-28"
+updated: "2026-11-29"
 layer: "specs"
 artifact_id: "SPEC-0204"
 parent_ids:
@@ -686,6 +686,10 @@ Missing permission or target defers only the dependent operation.
     names this run's stored `report.report_path` instead of its own `mktemp -d`
     file: the plugin reads that exact stored copy, and every other path keeps
     the `report_path_not_allowed` refusal. TSK-0026 owns W87.
+28. SearXNG starts again after a host reboot: its entrypoint writes the
+    settings copy to `/tmp`, which keeps mode 1777 when Docker starts the
+    container again, instead of `/run`, which Docker then remounts as root
+    0755. TSK-0027 owns W88.
 <!-- markdownlint-enable MD029 -->
 
 ##### Evidence Requirements
