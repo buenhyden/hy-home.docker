@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Restart Settings Path Task"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -75,8 +75,7 @@ runs. Direct user authorization is authority; this record is not.
 
 ##### Blockers and Decisions
 
-None. The live container keeps failing until it is recreated from the merged
-Compose file (E06).
+None. The owner recreated the container on 2026-11-29 (E07).
 
 #### Verification Evidence
 
@@ -90,10 +89,12 @@ Compose file (E06).
 | E04 | 28 | W88 | method=automated; tool=Python3; command=python3 -m unittest tests.validation.test_p02_service_contracts | With the fix | PASS | 44 tests OK | required | - |
 | E05 | 28 | W88 | method=automated; tool=bash, docker compose; command=bash scripts/validation/validate-docker-compose.sh | With the fix | PASS | selections=61 services_total=282 | required | - |
 | E06 | 28 | W88 | method=observation; tool=docker; command=docker compose up -d searxng, then docker inspect searxng health and restart count, then docker restart searxng | Merged Compose on HOME | NOT_RUN | Owner recreates the container; a restart then shows the fix holds | required | - |
+| E07 | 28 | W88 | method=observation; tool=docker; command=docker compose up -d searxng, then docker inspect searxng health and restart count, then docker restart searxng | HOME after PR #1330; the owner recreated `searxng` at 11:51 KST, then one `docker restart`, 2026-11-29 | PASS | Recreated container uses `/tmp/searxng-settings.yml`, healthy, 0 restarts; after `docker restart` healthy again with no `Permission denied` and loopback `/healthz` 200 | required | E06 |
+| E08 | 28 | W88 | method=observation; tool=docker; command=docker create a throwaway container of the pinned image (read-only, cap-drop ALL, user 977, --tmpfs /tmp --tmpfs /run, dummy bind under /run/secrets), then docker start -a twice | Same probe writing the fixed path `/tmp/searxng-settings.yml` with `umask 077`, 2026-11-29 | PASS | Both starts wrote the file, mode 600 owned by user 977 | required | E01 |
 
 ##### Resolution Links
 
-E03 resolves E02. E06, once it passes, resolves E01.
+E03 resolves E02; E07 resolves E06; E08 resolves E01.
 
 #### Acceptance Decision
 
@@ -101,11 +102,11 @@ E03 resolves E02. E06, once it passes, resolves E01.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 28 | pending | E01,E02,E03,E04,E05,E06 | Awaiting the live recreate and owner acceptance | @buenhyden |
+| 28 | pending | E01,E02,E03,E04,E05,E06,E07,E08 | Live recreate and restart passed; awaiting owner acceptance | @buenhyden |
 
 ##### Remaining Conditions
 
-E06: recreate `searxng` from the merged Compose file and restart it once.
+None beyond owner acceptance.
 
 #### Handoff
 
@@ -115,7 +116,7 @@ The SearXNG README records why the copy lives in `/tmp`.
 
 ##### Next Owner
 
-@buenhyden recreates `searxng` after merge and decides criterion 28.
+@buenhyden decides criterion 28.
 
 ## 적용과 확인
 

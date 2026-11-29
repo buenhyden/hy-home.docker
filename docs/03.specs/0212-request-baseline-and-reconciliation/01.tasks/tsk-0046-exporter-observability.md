@@ -1,10 +1,10 @@
 ---
 title: "Exporter and Observability Contracts Task"
-version: "0.2.5"
+version: "0.2.6"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
-updated: "2026-11-27"
+updated: "2026-11-29"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0046"
 parent_ids:
@@ -697,6 +697,8 @@ plan file under `_workspace/repo-support/analysis/p07/plans/`.
 | D08 v9 HOME selector start | 85 | W90 | `compose-start.py up --plan` of `--selection HOME` after a matching dry run | Plan `2b24dde297da8d27` after the dry run that listed the recreations, 2026-11-27 | PASS | `STARTED`, no recovery pending | required | HOME selector start |
 | D08 v9 Hermes alert review | 83 | W88 | Hermes log, n8n log, Traefik log and Prometheus alert readback | Server A and HOME, 24 h to 2026-11-27 19:40 KST | PASS | No Hermes alert firing; research last success about 12.7 h ago on all three series (rule threshold 26 h); 0 overdue cron jobs, scheduler heartbeat 12.6 s; 0 Hermes API errors. The 16 gateway lines are handled agent tool warnings (re-emitted calls, an unconfigured kubectl, refused dangerous heredoc commands, `submit_research_report` refused by its source-quality gate). Traefik by status field: 728 2xx, 56 3xx, 39 4xx, 0 5xx | required | Hermes scheduled run alert |
 | D08 v9 backup recovered | 83 | W88 | `systemctl show` and journal of `hyhome-backup.service`; backup timestamp metric | HOME, 2026-11-27 19:51 KST, after the SPEC-0212 TSK-0052 `template1` update | PASS | `hyhome-backup.service` Result=success, deactivated successfully; backup timestamp 0.03 h old; `HyhomeBackupStale` cleared. `seaweedfs-filer` memory alerts went pending at 19:49 KST during the backup write (308 of 512 MiB afterwards) | required | D08 v9 backup failure |
+| Reboot: Prometheus overlay 2026-11-29 | 85 | W90 | Container log and mounts after the 2026-11-09 reboot | HOME after the 2026-11-29 10:31 KST reboot; plan `2b24dde297da8d27` overlay under `~/.local/share/hy-home/p07` | PASS | `prometheus.yml` and `selection.yml` bound from the persistent overlay; healthy, 0 restarts, 0 error lines since boot; config reload success; 24 groups, 212 rules | required | Reboot: Prometheus overlay |
+| Selection and recovery handoff 2026-11-29 | 85 | W90 | Expected on/off, absent and recovery evidence | HOME after the 2026-11-29 reboot, 11:53 KST, after the owner's unseal and RUN-0103 `agent-restart` | PASS | Expected jobs 33; 32 of 33 targets up, `flower` down with `expected_state=off`. 56 running, 8 stopped init/one-shot jobs exited 0. Recovery: OpenBao sealed at boot, owner unsealed; Agent restart with issuer `3544cccd` (a first run with the stale `4f2e7f9b` refused on the image pin and issued nothing); SearXNG fixed and recreated (SPEC-0204 TSK-0027); `gatus` and `oauth2-proxy` recovered once Keycloak was healthy. Firing: `HermesResearchBlocked`/`HermesResearchNoSuccess` (devops, SPEC-0204 TSK-0026) and `OpenBaoAgentAuthFailure` from the sealed period, cleared by 11:58 KST | required | Selection and recovery handoff |
 
 ### Resolution Links
 
@@ -717,7 +719,7 @@ Actual Grafana, trace and log delivery and durable restore remain NOT_RUN.
 | 82 | accepted | Companion selection, Launcher candidate, Corrected launcher review, Companion selection rerun, Launcher candidate rerun, Launcher re-review 2026-11-10 | Accepted by owner @buenhyden on 2026-11-10: current target plans and the 25-test suite pass and the independent re-review approves the current source. Four minor follow-ups stay open as recorded in the re-review row. | SPEC-0212 TSK-0046 |
 | 83 | accepted | D08 v9 census after apply, D08 v9 expected-target proofs, D08 v9 selection readback, D08 v9 selection rule tests, D08 v9 Hermes alert review | Accepted by owner @buenhyden on 2026-11-27 in this chat after the HOME selection apply, the live readback, the 13 promtool cases and the Hermes and Traefik log review. | SPEC-0212 TSK-0046 |
 | 84 | accepted | Authenticated OTLP delivery, Authenticated OTLP delivery rerun | Accepted by owner @buenhyden on 2026-11-10 on the pinned isolated fixture: authenticated OTLP delivery passes and an unauthenticated producer is rejected. Live Grafana datasource and prior-state recovery stay NOT_RUN. | SPEC-0212 TSK-0046 |
-| 85 | pending | D08 v9 HOME selector start, D08 v9 HOME selection apply after the fix, D08 v9 selection readback | The owner accepted on 2026-11-27 in this chat; recording waits on the required rows Selection and recovery handoff and Reboot: Prometheus overlay, which need the overlay observed after a host reboot. | SPEC-0212 TSK-0046 |
+| 85 | accepted | D08 v9 HOME selector start, D08 v9 HOME selection apply after the fix, D08 v9 selection readback, Reboot: Prometheus overlay 2026-11-29, Selection and recovery handoff 2026-11-29 | The owner accepted on 2026-11-27 in this chat; the two reboot rows were recorded after the 2026-11-29 reboot. | SPEC-0212 TSK-0046 |
 
 ### Remaining Conditions
 

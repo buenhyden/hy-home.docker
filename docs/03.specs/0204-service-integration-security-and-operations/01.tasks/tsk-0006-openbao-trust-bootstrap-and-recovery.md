@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Trust Bootstrap and Recovery Task"
-version: "0.2.48"
+version: "0.2.49"
 type: "sdlc/task"
 status: "blocked"
 owner: "@buenhyden"
@@ -4096,6 +4096,21 @@ residuals until 2027-01-15 with the same scope, controls and closing
 conditions. The renderer token acceptance still covers the Keycloak and
 Grafana paths only; its widening to nine paths stays undecided. No token,
 root or lock changed.
+
+#### Cold boot 2026-11-29
+
+The host rebooted at 10:31 KST (kernel 6.8.0-151). OpenBao came up sealed and
+`unhealthy` (RUN-0098 step 8); the owner unsealed it with two shares and logged
+in through OIDC (steps 9-10). The first RUN-0103 `agent-restart` passed
+`issuer_commit=4f2e7f9b…`, the 10/28 helper this Task names above: it pins the
+2.7.1 manifest `a58fb110…`, so it refused against the 2.7.3 server
+(`issue rc=1`), stopped the Agent and issued nothing; the journal stayed
+`complete`. The current issuer is the 2026-11-25 window commit
+`3544cccd54c16cac23ba578457a8b19853b281ef` (manifest `240e4a88…`). The rerun
+with it returned `issue rc=0`; the Agent was healthy at 11:50:51 KST and
+`health-agent.sh` inside it exited 0. `OpenBaoAgentAuthFailure` fired from
+10:42 KST while the server was sealed and had cleared by 11:58 KST. This observes a cold boot only; it is
+not the criterion 11 hand-over, which stays parked.
 
 #### Handoff from SPEC-0204 TSK-0013 2026-10-30
 
