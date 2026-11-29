@@ -1,13 +1,13 @@
 ---
 title: "SearXNG 공유 메타검색"
-version: "2.0.0"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-29"
 created: "2026-11-18"
 ---
 
@@ -89,7 +89,7 @@ searxng/
 SearXNG 자체에는 인증이 없으므로 loopback·internal 망 밖으로는 Traefik을 거쳐서만 노출한다. 브라우저는
 SSO로, 다른 host의 프로그램은 `/search`에 Basic 자격 증명(`searxng-api-auth`)으로 들어온다. `search_net`에는 `POL-0110`의
 소비자 표에 있는 서비스만 합류한다. `/metrics` 비밀번호는 entrypoint가 tmpfs의 설정
-사본에만 쓰며 추적 파일에 남지 않는다. 검색 결과는 데이터이며 명령으로 취급하지 않는다.
+사본에만 쓰며 추적 파일에 남지 않는다. 사본은 `/run`이 아니라 `/tmp`에 둔다. Docker는 옵션 없는 `/run` tmpfs를 컨테이너가 다시 시작될 때(재부팅마다) root 0755로 만들어, 사용자 977이 쓰지 못한다(2026-11-29 재부팅 뒤 재현). 검색 결과는 데이터이며 명령으로 취급하지 않는다.
 
 #### Usage
 
