@@ -1,13 +1,13 @@
 ---
 title: "게이트웨이와 네트워크 정책"
-version: "1.0.0"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-29"
 layer: "operations"
 ---
 
@@ -59,6 +59,7 @@ layer: "operations"
 | --- | --- |
 | `0013-traefik.md` | 이 문서는 `01-gateway`의 Traefik 운영 정책을 정의한다. 런타임 모델은 `Traefik Primary`이며, 표준 하드닝 강도는 `Balanced`다. |
 | `0077-ip-address-management.md` | 이 문서는 `hy-home.docker` 시스템의 Docker network 소속과 주소 할당 정책을 정의한다. IP 충돌 방지 및 일관성 유지를 위한 통제 기준을 제공한다. |
+| `0111-service-interface-network.md` | 서비스·router·host publication별 네트워크 분류, 서버 B 사용 기능, 직접 접근 예외, 최소 연결과 후속 담당을 정한다. |
 
 ###### Current Items
 <!-- core-payload-level:4 -->
@@ -67,6 +68,7 @@ layer: "operations"
 | --- | --- | --- |
 | [01-Gateway Traefik Operations Policy](0013-traefik.md) | `POL-0013` | 이 문서는 `01-gateway`의 Traefik 운영 정책을 정의한다. 런타임 모델은 `Traefik Primary`이며, 표준 하드닝 강도는 `Balanced`다. |
 | [Compose Network Membership Operations Policy](0077-ip-address-management.md) | `POL-0077` | 이 문서는 `hy-home.docker` 시스템의 Docker network 소속과 주소 할당 정책을 정의한다. IP 충돌 방지 및 일관성 유지를 위한 통제 기준을 제공한다. |
+| [Service Interface Network Policy](0111-service-interface-network.md) | `POL-0111` | 서비스·router·host publication별 네트워크 분류, 서버 B 사용 기능, 직접 접근 예외, 최소 연결과 후속 담당을 정한다. |
 
 ###### Classification
 <!-- core-payload-level:4 -->

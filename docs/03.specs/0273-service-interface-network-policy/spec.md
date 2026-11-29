@@ -1,0 +1,114 @@
+---
+title: 'Service Interface Network Policy'
+version: 0.1.0
+type: sdlc/spec
+status: draft
+owner: '@buenhyden'
+document_scope:
+  subject: 'hy-home.docker'
+  layer: workspace
+updated: '2026-11-29'
+layer: specs
+artifact_id: 'SPEC-0273'
+parent_ids:
+- 'AD-0026'
+created: '2026-11-29'
+---
+
+# Service Interface Network Policy
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the spec payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Overview
+
+##### Goal
+
+Give every root Compose service, Traefik router, host publication and file-provider router one classified interface row with its consumers, authentication, server B use, direct-access exception and handoff, as prompt NET-W01 of the v10 task package asks. It makes the network membership rules of [AD-0026](../../02.architecture/01.descriptions/0026-standardize-infra-net.md) concrete per interface, keeps [ADR-0061](../../02.architecture/02.decisions/0061-dedicated-ingress-for-sso-only-backends.md), and lets NET-W02, NET-W03 and NET-W04 take single, owned items.
+
+##### Consumers
+
+The repository owner; the NET-W02 (server, Traefik, DNS, firewall), NET-W03 (host clients) and NET-W04 (integrated acceptance) work; [POL-0111](../../05.operations/02.policies/02.gateway-and-networking/0111-service-interface-network.md); `scripts/validation/check-interface-policy.py`.
+
+#### Scope
+
+##### In Scope
+
+- The interface policy ledger `infra/09-platform-ops/service-integration/interface-policy.json`, its checker and test, and POL-0111.
+- The minimum connection graph and the NET-W02, NET-W03 and NET-W04 handoffs in the ledger.
+- The SPEC-0271 and ADR-0064 wording that still says `ollama-exporter` is removed, aligned with the owner's decision to keep it.
+- External network sources in RES-0002-m0005.
+
+##### Out of Scope
+
+- Any runtime, Traefik route, DNS, CA, firewall or client change; NET-W02 and NET-W03 own them.
+- Reading `.env`, secret files or interpolated Compose output.
+- LAB runtimes, which stay `excluded-docs-only`.
+
+#### Behavior Contract
+
+##### Inputs and Outputs
+
+- Input: the root include closure and `infra/01-gateway/traefik/dynamic/*.yml` as tracked source; a value-free runtime observation of running containers, published ports and host listeners on 2026-11-29.
+- Output: a ledger row per derived interface and a checker that exits 0 only when rows and source match.
+- Invariant: no row widens an A-only or B-only route; no host publication lacks an exception.
+
+##### Failure Behavior
+
+- A new service, router, port or file router without a row, a stale row, a duplicate ID, an unknown class or handoff, a router without auth or server B use, or a host publication without a complete exception: the checker exits 1 and names each violation.
+- A fact that needs a live read (DNS, firewall, peer address, B use): the row stays `NOT_RUN` or `HANDOFF` with its owner.
+
+#### Acceptance Criteria
+
+##### Criteria
+
+- **AC-0001**: Every root service, router, host publication and file router has exactly one classified ledger row and the checker reports no violation (C-01).
+- **AC-0002**: Every router row states its authentication and the function server B may use, and the A-only and B-only routes keep their source, method and path limits (C-01, C-02).
+- **AC-0003**: Every host publication has a direct-access exception, and the LAN-bound ones are handed to NET-W02 and NET-W04 (C-01).
+- **AC-0004**: The ledger holds the minimum connection graph and single-owner NET-W02, NET-W03 and NET-W04 handoffs (C-01).
+- **AC-0005**: SPEC-0271 and ADR-0064 state that `ollama-exporter` stays and reads server B (C-03).
+
+##### Verification Strategy
+
+| Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| C-01 | Ledger and tracked source match and every rule holds | `check-interface-policy.py`, `test_interface_policy` | Static source; not listener, firewall or B use | After each ledger or source change | Automated |
+| C-02 | Router auth and server B use match the middlewares in source | Review of labels and dynamic files against the rows | Reviewer reading; not a live login | Before delivery | Observation |
+| C-03 | Documents meet their profiles and links | Metadata, link and lifecycle checks | Static structure | After document changes | Automated |
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.

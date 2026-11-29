@@ -1074,6 +1074,7 @@
         "tests.validation.test_p02_valkey_mount_scope",
         "tests.lib.ops.test_port_inventory",
         "tests.validation.test_port_contract",
+        "tests.validation.test_interface_policy",
         "tests.lib.ops.test_openbao_consumer_migration",
         "tests.lib.ops.test_openbao_copy_runtime",
         "tests.validation.test_openbao_consumer_migration_contract",
@@ -2305,6 +2306,8 @@
           "infra/09-platform-ops/service-integration/",
           "tests/lib/ops/test_port_inventory.py",
           "tests/validation/test_port_contract.py",
+          "scripts/validation/check-interface-policy.py",
+          "tests/validation/test_interface_policy.py",
           "tests/fixtures/port-contract/"
         ],
         "suites": [
@@ -2978,6 +2981,8 @@
           "infra/09-platform-ops/service-integration/",
           "tests/lib/ops/test_port_inventory.py",
           "tests/validation/test_port_contract.py",
+          "scripts/validation/check-interface-policy.py",
+          "tests/validation/test_interface_policy.py",
           "tests/fixtures/port-contract/"
         ],
         "root_gate_ids": [
