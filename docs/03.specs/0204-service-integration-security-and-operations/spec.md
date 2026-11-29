@@ -1,6 +1,6 @@
 ---
 title: "Service Integration, Security, and Operations Specification"
-version: "2.4.0"
+version: "2.5.0"
 type: "sdlc/spec"
 status: "approved"
 owner: "@buenhyden"
@@ -682,6 +682,10 @@ Missing permission or target defers only the dependent operation.
     current, non-cancelled Task holds a criterion's one decision, and a
     cancelled Task's leftover decision row and open rows stay as history
     without counting against that live decision. TSK-0025 owns W86.
+27. A research run's single `source_quality` retry reaches the Gateway when it
+    names this run's stored `report.report_path` instead of its own `mktemp -d`
+    file: the plugin reads that exact stored copy, and every other path keeps
+    the `report_path_not_allowed` refusal. TSK-0026 owns W87.
 <!-- markdownlint-enable MD029 -->
 
 ##### Evidence Requirements

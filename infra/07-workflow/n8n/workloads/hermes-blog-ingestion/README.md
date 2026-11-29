@@ -1,13 +1,13 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.0.0"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-29"
 ---
 
 # Hermes 수집 전송 소스
@@ -131,7 +131,7 @@ Blog-data `main`은 이미지·배포 기준으로 쓰지 않습니다. 영속 �
 짝짓기·순서에 쓰지 않습니다(빠지거나 순서가 달라도 결과가 같음). 수집 기록이 없는 항목은
 `source_missing`, 항목 `source_url`이 수집한 최종 URL과 다르면 `source_url_mismatch`로
 기존 제목/인용/숫자/고유명 검사 실패와 함께 `source_quality`의 `failed_items`에 들어가며,
-그 항목만 빼고 한 번 더 호출합니다. 다른 job이나 실행에서 수집한 항목은 이번 실행의 기록을 찾지
+그 항목만 빼고 한 번 더 호출합니다. 0.4.6부터 이 재호출의 `report_path`가 앞 결과의 `report.report_path`(이번 실행에 저장된 사본)여도 도구가 그 저장본을 그대로 읽으며, 다른 실행의 저장 경로는 계속 `report_path_not_allowed`입니다. 다른 job이나 실행에서 수집한 항목은 이번 실행의 기록을 찾지
 못하므로 `source_missing`으로 이 목록에 들어갑니다. 중복 `item_id`(`source_identity`), 무결성이 깨진 기록,
 크기·시간 위반은 계속 전체 거부입니다. 멱등 비교용 `input_sha256`은
 항목과 플러그인이 찾은 receipt 식별자(항목 순서)로 계산하므로 같은 항목의 재호출은 같은

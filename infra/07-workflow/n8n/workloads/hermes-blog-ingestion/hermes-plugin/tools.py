@@ -854,6 +854,23 @@ def _stored_report_files(records, run) -> dict[str, str] | None:
     return _report_files(run, hashlib.sha256(stored).hexdigest())
 
 
+def _own_stored_report(report_path: Any) -> bytes | None:
+    """This execution's stored report.md when report_path names exactly it, else None."""
+    try:
+        run, _ = _cron()
+        if report_path != str(_report_directory(run) / "report.md"):
+            return None
+        _, _, records = _modules()
+        store = records.PrivateRecords(_report_directory(run))
+        try:
+            with store.lock("report"):
+                return store.read("report.md")
+        finally:
+            store.close()
+    except Exception:
+        return None
+
+
 def _store_source_set(records, run, source_set_raw: bytes) -> None:
     store = records.PrivateRecords(_report_directory(run))
     try:
@@ -871,7 +888,11 @@ def _submit(args: dict[str, Any], seen: dict[str, int] | None = None) -> dict[st
     try:
         report_raw = _read_report(args.get("report_path"))
     except _ReportRefused as error:
-        return _blocked(str(error))
+        # A source_quality retry may pass back report.report_path: this run's own
+        # stored copy, which the store then compares byte for byte as usual.
+        report_raw = _own_stored_report(args.get("report_path"))
+        if report_raw is None:
+            return _blocked(str(error))
     if seen is not None:
         seen["bytes"] = len(report_raw)
     try:
