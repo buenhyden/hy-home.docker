@@ -1,6 +1,6 @@
 ---
 title: 'Service Interface Network Runbook'
-version: 0.2.0
+version: 0.3.0
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
@@ -128,13 +128,13 @@ sudo /usr/local/sbin/lan-port-guard.sh plan
 sudo /usr/local/sbin/lan-port-guard.sh apply
 sudo install -m 0644 infra/01-gateway/lan-access/hyhome-lan-port-guard.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable hyhome-lan-port-guard
+sudo systemctl enable --now hyhome-lan-port-guard
 sudo iptables -S DOCKER-USER
 ```
 
 8단계 B(PowerShell): `3100,3200,4317,4318,26379,443 | % { Test-NetConnection 192.168.0.13 -Port $_ -InformationLevel Quiet }`는 앞 다섯 개 `False`, 443 `True`여야 한다. A 쪽은 `hy-home.k8s`의 Loki·Tempo·OTLP·Valkey 소비자가 오류 없이 보내는지 그 저장소의 확인 절차로 본다. k3s pod 트래픽은 `cni0`로 들어오므로 `enp4s0` 규칙에 걸리지 않는다.
 
-9~12단계는 서버 B에서 그 프로그램을 실행하는 계정으로 한다(Windows native와 WSL은 신뢰 저장소가 다르다). 9단계(관리자 PowerShell, 3단계 뒤):
+9~12단계는 서버 B에서 그 프로그램을 실행하는 계정으로 한다(Windows native와 WSL은 신뢰 저장소가 다르다). 9단계는 "관리자 권한으로 실행"한 PowerShell에서만 된다. 일반 창에서는 `NRPT 정보를 로드하지 못했습니다`로 거부된다(2026-11-30 관찰). 3단계 뒤에 실행한다:
 
 ```powershell
 Add-DnsClientNrptRule -Namespace ".hy.home.arpa" -NameServers "192.168.0.13"
@@ -142,9 +142,11 @@ Get-DnsClientNrptRule | Where-Object Namespace -Contains ".hy.home.arpa"
 Resolve-DnsName grafana.hy.home.arpa
 ```
 
-10단계: 서버 A의 `$(mkcert -CAROOT)/rootCA.pem`만 B로 옮긴다(`rootCA-key.pem`은 옮기지 않는다). `Import-Certificate`는 `.cer`를 받으므로 PEM을 바꿔 넣는다.
+10단계: 서버 A의 `$(mkcert -CAROOT)/rootCA.pem`만 B로 옮긴다(`rootCA-key.pem`은 옮기지 않는다). `Import-Certificate`는 `.cer`를 받으므로 PEM을 바꿔 넣는다. 먼저 이미 신뢰하고 있는지 본다. Windows 저장소의 Thumbprint는 SHA-1이며 HOME root CA는 `D52C07158497B798CF8A84CF7826E47EA72B6D62`다.
 
 ```powershell
+Get-ChildItem Cert:\CurrentUser\Root, Cert:\LocalMachine\Root | Where-Object Thumbprint -eq 'D52C07158497B798CF8A84CF7826E47EA72B6D62'
+scp hyunyoun@192.168.0.13:.local/share/mkcert/rootCA.pem .
 certutil -decode rootCA.pem hy-home-root.cer
 (Get-PfxCertificate hy-home-root.cer).GetCertHashString('SHA256')   # 원장 지문과 대조
 Import-Certificate -FilePath hy-home-root.cer -CertStoreLocation Cert:\CurrentUser\Root
@@ -152,7 +154,7 @@ Import-Certificate -FilePath hy-home-root.cer -CertStoreLocation Cert:\CurrentUs
 
 Node 프로그램(OpenClaw, MCP client)은 시작 환경에 `NODE_EXTRA_CA_CERTS=<rootCA.pem 경로>`를 두거나 `NODE_USE_SYSTEM_CA=1`로 Windows 저장소를 쓴다. 두 값은 프로세스 시작 때만 읽히므로 설정 뒤 프로그램을 다시 시작한다. WSL은 `/usr/local/share/ca-certificates/hy-home-root.crt`와 `sudo update-ca-certificates`를 쓴다. TLS 검증을 끄지 않는다.
 
-11단계: OpenClaw OTLP는 Alloy `otlp.openclaw` 수신 지표, blog-data는 export 조회 200과 qdrant-api 결과, MCP client는 `/mcp` 초기화로 본다. 서버 A의 Traefik 접근 로그에서 출발지 `192.168.0.22`의 해당 router 응답 코드로 함께 확인한다.
+12단계 전에는 hosts 파일이 NRPT보다 먼저 답한다. `Resolve-DnsName`이 한 hosts 줄의 이름들을 CNAME으로 보여 주면 아직 hosts에서 온 답이다. 11단계: OpenClaw OTLP는 Alloy `otlp.openclaw` 수신 지표, blog-data는 export 조회 200과 qdrant-api 결과, MCP client는 `/mcp` 초기화로 본다. 서버 A의 Traefik 접근 로그에서 출발지 `192.168.0.22`의 해당 router 응답 코드로 함께 확인한다.
 
 ##### Stop Conditions
 

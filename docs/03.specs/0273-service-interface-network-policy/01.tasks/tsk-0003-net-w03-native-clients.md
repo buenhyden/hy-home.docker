@@ -1,6 +1,6 @@
 ---
 title: "NET-W03 Native Clients Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -77,7 +77,7 @@ On 2026-11-30 the user asked to run `prompts/active/NET-W03_native_clients.md`, 
 | E03 | AC-0011 | W11 | observation | Server A as hyunyoun, 2026-11-30 | curl, Python | SearXNG loopback JSON search; crawl4ai `/health`; B Ollama `/api/tags` and a gemma4:e2b chat; Hermes dashboard | 0 | PASS | 59 results; 200; models listed and the chat answered; dashboard 302 to its login | true | - |
 | E04 | AC-0011 | W11 | observation | Prometheus inside its container, 2026-11-30 | wget | `increase(otelcol_receiver_accepted_spans_total[24h])` by receiver | 0 | PASS | otlp.hermes about 18,165 spans; otlp.openclaw about 4,268 | true | - |
 | E05 | AC-0011 | W11 | observation | Server A, 2026-11-30 | curl, openssl | searxng-api without and with a wrong credential; qdrant-api, blog-export-read and openclaw-otlp from A; prometheus-api wrong credential; Alloy 4320 without the bearer; an unrelated CA and a wrong hostname | 0 | PASS | 302, 401, 403, 403, 403, 401, 401; verify codes 21 and 62 | true | - |
-| E06 | AC-0012 | W12 | observation | Server B after the owner runs RUN-0111 steps 9 to 12 | PowerShell | `Get-DnsClientNrptRule`; `Resolve-DnsName`; the certificate hash; the program checks of step 11 | - | NOT_RUN | Needs server B | true | - |
+| E06 | AC-0012 | W12 | observation | Server B (pwsh, non-elevated), 2026-11-30 01:12 to 01:13 KST, output pasted in chat | PowerShell | RUN-0111 steps 9 and 10 | 1 | FAIL | `Add-DnsClientNrptRule` refused: NRPT needs an elevated session; `certutil -decode rootCA.pem` found no file because the root CA was not yet copied to B, so `Get-PfxCertificate` and `Import-Certificate` had no input. Default resolution still comes from the hosts file: `Resolve-DnsName grafana.hy.home.arpa` shows the hosts aliases as a CNAME to qdrant.hy.home.arpa with A 192.168.0.13 | true | - |
 
 ##### Resolution Links
 
@@ -95,7 +95,7 @@ None.
 
 ##### Remaining Conditions
 
-The owner runs RUN-0111 steps 9 to 12 on server B after step 3 on server A (E06). NET-W04 records restart persistence and the full B acceptance.
+Rerun RUN-0111 steps 9 and 10 on server B as corrected (elevated PowerShell for NRPT; copy rootCA.pem first), then steps 11 and 12 (E06 FAIL until then). NET-W04 records restart persistence and the full B acceptance.
 
 #### Handoff
 
