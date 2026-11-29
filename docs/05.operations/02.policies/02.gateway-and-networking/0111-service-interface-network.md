@@ -1,0 +1,146 @@
+---
+title: 'Service Interface Network Policy'
+version: 0.1.0
+type: operation/policy
+status: draft
+owner: '@buenhyden'
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+updated: '2026-11-29'
+layer: operations
+artifact_id: POL-0111
+parent_ids:
+- AD-0026
+created: '2026-11-29'
+next_review_at: '2027-05-27'
+---
+
+# Service Interface Network Policy
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+독자는 아래 역할 본문에서 이 문서가 제공하는 정보와 판단을 확인합니다.
+
+### 책임과 적용 범위
+
+적용 대상과 유지 책임은 frontmatter와 역할 본문의 범위 선언이 소유합니다.
+
+## 내용 계약
+
+### 입력과 전제
+
+실제 입력과 전제는 아래 역할 본문의 해당 항목을 따릅니다.
+
+### 본문과 규칙
+
+#### Purpose and Scope
+
+##### Objective
+
+이 정책은 root Compose의 모든 서비스와 Traefik 경로를 interface 단위로 분류하고, 서버 B가 쓸 수 있는 기능, 직접 접근 예외, 최소 연결, 후속 담당을 한곳에서 정한다. 분류 결정의 기계 정본은 [interface 정책 원장](../../../../infra/09-platform-ops/service-integration/interface-policy.json)이고, 이 문서는 그 규칙과 어휘를 소유한다.
+
+- 상위 문서: [Compose network segmentation](../../../02.architecture/01.descriptions/0026-standardize-infra-net.md) (`AD-0026`).
+- 함께 지키는 결정: [ADR-0055](../../../02.architecture/02.decisions/0055-segmented-per-flow-networks.md)의 흐름별 network, [ADR-0061](../../../02.architecture/02.decisions/0061-dedicated-ingress-for-sso-only-backends.md)의 SSO 전용 backend ingress, [POL-0077](0077-ip-address-management.md)의 membership·주소, [POL-0013](0013-traefik.md)의 Traefik 운영.
+- 기준 관찰: 2026-11-29, `main` `e369b945f`. 실행 기록은 SPEC-0273 TSK-0001이 소유한다.
+
+##### Applies To
+
+- 대상: root include closure의 서비스 84개, Docker label router 37개, file provider router 7개, host publication 21개. 서버 A(Linux, `enp4s0` `192.168.0.13/24`·`192.168.0.14/24`)와 서버 B(Windows `192.168.0.22`)의 LAN 사용이다.
+- 제외: 독립 LAB, `extends` 전용 템플릿, 예제와 합성 fixture는 원장 `scopes`에서 `excluded-docs-only`로만 기록한다. 인터넷 공개, WAN 인바운드, 포트 포워딩, 공용 DNS는 이 정책의 범위가 아니다.
+- `hy-home.k8s`가 소유한 A의 `*:6443`, `*:10250`, UDP `8472`와 호스트 SSH는 원장 `outside_owner`에 소유자와 함께 적는다.
+
+#### Rules
+
+##### Requirements
+
+| Rule ID | Condition | Requirement | Enforcement | Evidence |
+| --- | --- | --- | --- | --- |
+| POL-0111-R1 | 서비스·router·host publication·file router가 있을 때 | Required: 원장에 정확히 한 interface 행을 두고 현재·목표 분류를 기록한다 | `check-interface-policy.py` | SPEC-0273 TSK-0001 |
+| POL-0111-R2 | 분류를 정할 때 | Required: 아래 여섯 분류 중 하나를 쓴다 | `check-interface-policy.py` | none |
+| POL-0111-R3 | Traefik router일 때 | Required: 인증 방식과 서버 B가 쓸 수 있는 기능을 구체적으로 적는다 | `check-interface-policy.py` | none |
+| POL-0111-R4 | 서버 B 접근을 정할 때 | Forbidden: A 전용 attestation·webhook 같은 경로별 source·method·path·scope를 B에게 넓히는 것 | manual | none |
+| POL-0111-R5 | host publication일 때 | Required: `restricted-direct`로 두고 이유·범위·수명·대체 경로를 적는다 | `check-interface-policy.py` | none |
+| POL-0111-R6 | 실제 소비자와 프로토콜 근거가 없을 때 | Forbidden: 새 router나 host publication을 추가하는 것 | manual | none |
+| POL-0111-R7 | SSO에만 의존하는 backend일 때 | Required: ADR-0061의 전용 ingress network를 쓰고 공통 `edge_net`으로 합치지 않는다 | manual | none |
+| POL-0111-R8 | 통신 흐름을 기록할 때 | Required: source→destination→protocol→purpose와 관련 interface ID를 원장 `flows`에 둔다 | `check-interface-policy.py` | none |
+| POL-0111-R9 | 결손이 다른 업무에 속할 때 | Required: NET-W02·NET-W03·NET-W04 중 하나의 단일 handoff ID로 넘긴다 | `check-interface-policy.py` | none |
+| POL-0111-R10 | 판정할 때 | Forbidden: `external: true`를 인터넷 공개로, `expose`를 방화벽으로 해석하는 것 | manual | none |
+
+###### 분류 어휘
+<!-- core-payload-level:4 -->
+
+| 분류 | 뜻 |
+| --- | --- |
+| `internal-only` | Compose network 안의 peer만 쓴다. host publication과 router가 없다 |
+| `lan-traefik-http` | `websecure` HTTPS router로 LAN에서 쓴다. 인증은 router 행에 적는다 |
+| `lan-traefik-tcp-udp` | Traefik TCP·UDP router로 LAN에서 쓴다. 현재 해당 행은 없다 |
+| `restricted-direct` | host 포트로 직접 받는다. 예외 이유·범위·수명·대체 경로가 필수다 |
+| `inactive-optional` | router가 있지만 서비스가 관찰 시점 HOME에서 돌지 않는 선택 프로필이다. 목표 분류를 함께 적는다 |
+| `excluded-docs-only` | LAB·템플릿·예제처럼 HOME interface가 아니며 문서로만 추적한다 |
+
+###### 서버 B 접근
+<!-- core-payload-level:4 -->
+
+서버 B의 "사용 가능"은 각 router 행의 `b_access`에 적은 기능만을 뜻한다. SSO 경로는 브라우저 로그인 뒤 UI를, 자체 인증 경로는 그 서비스의 로그인이나 자격 증명으로 쓰는 기능을 쓴다. blog-export 조회·ACK, OpenClaw OTLP, qdrant vault-notes API는 B 전용 source allowlist를 유지하고, attestation·Hermes webhook은 A 전용으로 남는다. `ADMIN_UI_ALLOWED_CIDRS`를 쓰는 dozzle·open-notebook·redisinsight는 실제 값이 B를 포함하는지 NET-W02-H01이 확인한다.
+
+###### 최소 연결과 egress
+<!-- core-payload-level:4 -->
+
+필요한 흐름은 원장 `flows`의 FL-01부터 FL-12다. 외부로 나가는 흐름은 서버 B Ollama(FL-07, SPEC-0271)와 선언된 egress network(FL-10)뿐이다. 관찰 시점에 내부 network와 non-internal data network(`obs_net`, `mng_data_net`, `object_net` 등)에 함께 가입한 서비스가 25개다. Docker 문서상 non-internal network로 외부 통신이 가능하므로, 어느 data network를 `internal`로 바꿀지는 NET-W02-H04가 정한다.
+
+##### Exceptions
+
+| 예외 | 담당 | 위험 | 종료 조건 |
+| --- | --- | --- | --- |
+| Loki 3100, Tempo 3200, Alloy 4317·4318, mng-valkey 26379의 A LAN 주소 publication | @buenhyden | 현재 LAN의 다른 호스트도 닿는다 | `hy-home.k8s`가 host 주소 방식(그쪽 ADR-0046)을 그만두거나, NET-W02-H02가 출발지를 A·k3d로 제한한 뒤 NET-W04-H02가 B 거부를 확인 |
+| loopback host publication 14개(dev-pg, mng-pg, searxng 등) | @buenhyden | 같은 호스트 프로세스만 닿는다 | 해당 호스트 소비자가 없어질 때 |
+
+#### Enforcement
+
+##### Mechanisms
+
+- `python3 scripts/validation/check-interface-policy.py`: 원장과 tracked source를 조인해 미분류·고아·중복·분류 어휘·router 인증과 B 기능·직접 접근 예외·flow와 handoff 참조를 검사한다. `--report`는 결합 정책표를 출력한다. dotenv, 변수 치환, Docker를 쓰지 않는다.
+- `python3 -m unittest tests.validation.test_interface_policy`: 위 규칙의 거부 사례와 저장소 원장의 정합을 검사한다.
+
+##### Limits
+
+- R4, R6, R7, R10은 검토에 의존한다.
+- 실제 listener, 방화벽, DNS, CA, 인증 성공과 B의 실제 사용은 정적 검사가 증명하지 않는다. router 행의 `NOT_RUN`은 NET-W04-H01이 해소한다.
+- 각 내부 행은 서비스 단위다. 포트별 listener 분리는 [포트 계약](../../../../infra/09-platform-ops/service-integration/README.md)의 listener 관측이 생길 때 나눈다.
+
+#### Ownership
+
+##### Owner
+
+책임 소유자는 @buenhyden이다. 원장 행과 이 정책의 변경은 NET-W01이 쓰고, 서버·Traefik·DNS·방화벽 변경은 NET-W02, 호스트 클라이언트는 NET-W03, 통합 수용은 NET-W04가 원장 handoff ID로 받는다.
+
+##### Review Triggers
+
+- 서비스·router·host publication·file router를 추가하거나 지울 때 같은 변경에서 원장을 갱신한다.
+- `hy-home.k8s`의 외부 서비스 방식이나 서버 B 소비자가 바뀔 때.
+- 관련 문서: [Operations index](../../README.md), [포트 계약](../../../../infra/09-platform-ops/service-integration/README.md), [POL-0077](0077-ip-address-management.md), [POL-0013](0013-traefik.md).
+
+## 적용과 확인
+
+### 적용 방법
+
+아래 역할 본문의 절차나 탐색 순서에 따라 사용합니다.
+
+### 확인 기준
+
+해당 문서에 선언된 확인 기준과 한계만 적용하며 실행·검증·인수를 구분합니다.
+
+## 관계와 출처
+
+### 관련 문서
+
+현재 소유자와 의존 문서의 연결은 아래 역할 본문의 링크가 소유합니다.
+
+### 외부 근거
+
+외부 출처와 적용 한계는 아래 역할 본문에 선언된 범위이며 권한을 부여하지 않습니다.

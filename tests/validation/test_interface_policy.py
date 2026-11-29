@@ -1,0 +1,104 @@
+"""Behavior tests for scripts/validation/check-interface-policy.py."""
+
+import importlib.util
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+_SPEC = importlib.util.spec_from_file_location(
+    "check_interface_policy", ROOT / "scripts/validation/check-interface-policy.py"
+)
+checker = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(checker)
+
+SERVICES = {
+    "web": {
+        "networks": {"edge_net": {}},
+        "labels": ["traefik.enable=true", "traefik.http.routers.web.rule=Host(`web`)"],
+    },
+    "db": {"ports": ["127.0.0.1:5432:5432"]},
+}
+ROUTERS = {"file/x.yml/api": ["http://host:1"]}
+
+
+def _row(ident, current="internal-only", **extra):
+    row = {"id": ident, "current": current, "target": current, "status": "NO_CHANGE"}
+    row.update(extra)
+    return row
+
+
+def _ledger():
+    exception = {
+        "reason": "r",
+        "scope": "loopback",
+        "lifetime": "l",
+        "alternative": "a",
+    }
+    return {
+        "interfaces": [
+            _row("web/internal"),
+            _row("db/internal"),
+            _row("web/router/web", "lan-traefik-http", auth="sso", b_access="UI"),
+            _row("file/x.yml/api", "lan-traefik-http", auth="bearer", b_access="API"),
+            _row(
+                "db/port/127.0.0.1:5432:5432", "restricted-direct", exception=exception
+            ),
+        ],
+        "handoffs": [{"id": "NET-W02-H01", "owner": "NET-W02"}],
+        "flows": [{"id": "FL-01", "interfaces": ["web/router/web"]}],
+    }
+
+
+class InterfacePolicyTests(unittest.TestCase):
+    def setUp(self):
+        self.found = checker.derive(SERVICES, ROUTERS)
+
+    def test_complete_ledger_passes(self):
+        self.assertEqual(checker.check(_ledger(), self.found), [])
+
+    def test_unclassified_and_stale_interfaces_fail(self):
+        ledger = _ledger()
+        ledger["interfaces"] = [*ledger["interfaces"][1:], _row("gone/internal")]
+        errors = checker.check(ledger, self.found)
+        self.assertIn("unclassified interface: web/internal", errors)
+        self.assertIn("stale interface (not in source): gone/internal", errors)
+
+    def test_duplicate_id_fails(self):
+        ledger = _ledger()
+        ledger["interfaces"].append(_row("web/internal"))
+        self.assertIn(
+            "duplicate interface id: web/internal", checker.check(ledger, self.found)
+        )
+
+    def test_router_needs_routed_class_auth_and_b_access(self):
+        ledger = _ledger()
+        ledger["interfaces"][2] = _row("web/router/web")
+        errors = checker.check(ledger, self.found)
+        self.assertIn(
+            "web/router/web: a router needs a routed or inactive class", errors
+        )
+        self.assertIn("web/router/web: a router needs auth", errors)
+
+    def test_host_port_needs_a_complete_exception(self):
+        ledger = _ledger()
+        ledger["interfaces"][4]["exception"] = {"reason": "r"}
+        errors = checker.check(ledger, self.found)
+        self.assertTrue(any("exception lacks" in e for e in errors), errors)
+
+    def test_unknown_class_handoff_and_flow_fail(self):
+        ledger = _ledger()
+        ledger["interfaces"][0].update(
+            current="public", status="HANDOFF", handoff=["NET-W09-H01"]
+        )
+        ledger["flows"][0]["interfaces"].append("nowhere/internal")
+        errors = checker.check(ledger, self.found)
+        self.assertIn("web/internal: current class is not in the vocabulary", errors)
+        self.assertIn("web/internal: unknown handoff NET-W09-H01", errors)
+        self.assertIn("flow FL-01: unknown interface nowhere/internal", errors)
+
+    def test_repository_ledger_matches_source(self):
+        self.assertEqual(checker.main([]), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

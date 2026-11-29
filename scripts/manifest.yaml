@@ -1622,6 +1622,17 @@ files:
   successor: null
   tests:
   - tests/validation/test_hermes_candidate_validator.py
+- path: scripts/validation/check-interface-policy.py
+  kind: validator
+  authority: docs/05.operations/02.policies/02.gateway-and-networking/0111-service-interface-network.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - infra/09-platform-ops/service-integration/README.md
+  disposition: retain
+  successor: null
+  tests:
+  - tests/validation/test_interface_policy.py
 - path: scripts/validation/check-operations-catalog.py
   kind: validator
   authority: docs/99.templates/registry.json

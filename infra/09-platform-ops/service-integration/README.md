@@ -1,13 +1,13 @@
 ---
 title: "서비스 연결 포트 계약"
-version: "1.0.0"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-29"
 created: "2026-10-11"
 ---
 
@@ -61,12 +61,15 @@ schema에서 모두 unknown이며, 차후 정확한 대상과 별도 관측 계�
 - [port_inventory.py](../../../scripts/lib/ops/port_inventory.py): 순수 선언 projector와 bounded 공개 source 및 합성 렌더 경계.
 - [port-inventory.py](../../../scripts/operations/port-inventory.py): 값이 제거된 JSON만 출력하는 CLI.
 - [합성 fixture](../../../tests/fixtures/port-contract/README.md): handwritten 허용/거부 예와 DEV/MNG 입력.
+- [interface-policy.json](interface-policy.json): 서비스·router·host publication·file router별 네트워크 분류, 소비자, 인증, 서버 B 사용 기능, 직접 접근 예외, 최소 연결과 NET-W02·03·04 handoff를 담는 결정 원장. 규칙과 어휘는 `POL-0111` Service Interface Network Policy가 소유하며 [문서 진입점](../../../docs/README.md)에서 찾습니다.
+- [check-interface-policy.py](../../../scripts/validation/check-interface-policy.py): 원장과 tracked source를 조인하는 검증기.
 
 ##### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | 포트 계약 JSON 출력(`port-contract.schema.json`) | CLI `scripts/operations/port-inventory.py` | 서비스 소비자, ingress·네트워크 연결 검토 담당자 | listener·내부 DNS·호스트 publication·Traefik backend를 분리한 값 없는 JSON이며 알 수 없는 필드를 거부한다 | `protocol`·`mode`·`scheme`의 미해결 표현식은 거부하고 DNS 조합 4,096개, endpoint 합 16,384개 한도를 생성 전에 적용한다 |
+| interface 정책 원장(`interface-policy.json`) | NET-W01 작성자 | `check-interface-policy.py`, NET-W02·03·04 작업자 | 모든 root 서비스·router·host publication·file router에 행이 정확히 하나 있고 분류·인증·서버 B 기능·예외·handoff가 채워진다 | 미분류·고아·중복 행이나 빠진 예외 필드가 있으면 검증기가 0이 아닌 코드로 끝나고 위반을 stderr에 출력한다 |
 
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
@@ -138,6 +141,13 @@ raw 렌더는 반환하거나 저장하지 않습니다. override의 실제 Comp
 
 ```sh
 python3 -m unittest tests.lib.ops.test_port_inventory tests.validation.test_port_contract
+```
+
+interface 정책 원장은 다음으로 검사합니다. `--report`는 결합 정책표를 출력합니다.
+
+```sh
+python3 scripts/validation/check-interface-policy.py
+python3 -m unittest tests.validation.test_interface_policy
 ```
 
 스키마 통과는 endpoint 도달·listener·TLS·OIDC·machine auth·ACL·HOME·복구의

@@ -1,6 +1,6 @@
 ---
 title: "Ollama on Server B"
-version: "1.1.0"
+version: "1.2.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -64,7 +64,8 @@ GPU user on server A, is no longer used.
 ##### Decision Scope
 
 This decision covers where Ollama runs and how HOME reaches it. It retires
-the HOME `ollama`, `ollama-exporter` and `comfyui` services. It does not
+the HOME `ollama` and `comfyui` services; `ollama-exporter` stays and
+reads server B. It does not
 cover models' licences or a future second inference engine.
 
 #### Options
@@ -104,8 +105,10 @@ cover models' licences or a future second inference engine.
 3. The models are `embeddinggemma-2:740m-q8_0` (embedding),
    `gemma4:e2b` (chat) and `tev1:0.8b-q8_0` (decision). The embedding model
    has the digest HOME used, so stored vectors stay valid.
-4. The HOME `ollama` and `ollama-exporter` services, their gateway routes and
-   the `ollama-api` credentials are removed, and so is `comfyui`. Their
+4. The HOME `ollama` service, its gateway routes and the `ollama-api`
+   credentials are removed, and so is `comfyui`. The owner kept
+   `ollama-exporter` on 2026-11-29 (SPEC-0271 TSK-0001); it reads server B's
+   `192.168.0.22:11434` for metrics. Their
    setup is kept only as Stage 05 documents.
 
 ##### Authority and Effect

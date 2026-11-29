@@ -1,6 +1,6 @@
 ---
 title: 'Ollama on Server B and ComfyUI Retirement'
-version: 0.3.0
+version: 0.4.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
@@ -43,7 +43,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Goal
 
-Move LAN model inference from the HOME `ollama` container on server A (GTX 1060 6 GB) to the native Ollama on server B (192.168.0.22, RTX 4060 8 GB), point every consumer at it, and retire the HOME `ollama`, `ollama-exporter` and `comfyui` services, as [ADR-0064](../../02.architecture/02.decisions/0064-ollama-on-server-b.md) decides. It makes REQ-0009-FR-0001 and FR-0002 concrete on the new host within [AD-0008](../../02.architecture/01.descriptions/0008-ai-architecture.md).
+Move LAN model inference from the HOME `ollama` container on server A (GTX 1060 6 GB) to the native Ollama on server B (192.168.0.22, RTX 4060 8 GB), point every consumer at it, and retire the HOME `ollama` and `comfyui` services while `ollama-exporter` stays and reads server B, as [ADR-0064](../../02.architecture/02.decisions/0064-ollama-on-server-b.md) decides. It makes REQ-0009-FR-0001 and FR-0002 concrete on the new host within [AD-0008](../../02.architecture/01.descriptions/0008-ai-architecture.md).
 
 ##### Consumers
 
@@ -56,7 +56,7 @@ HOME services `n8n-worker` and Open Notebook, the docs retrieval eval, the LAB O
 - Server B Ollama settings, firewall rule and models, documented in Stage 05 and applied by the owner.
 - Every HOME and server A consumer's endpoint and model names.
 - Server B callers' endpoint and the retirement of the `ollama-api` route, its credentials and the server B loopback proxy.
-- Removal of the HOME `ollama`, `ollama-exporter` and `comfyui` sources, networks, routes, metrics, backup entries and tests.
+- Removal of the HOME `ollama` and `comfyui` sources, networks, routes, backup entries and tests; `ollama-exporter` stays and reads server B (owner decision, 2026-11-29, TSK-0001).
 - Stage 05 documents that keep the Ollama and ComfyUI setup.
 
 ##### Out of Scope
@@ -91,7 +91,7 @@ HOME services `n8n-worker` and Open Notebook, the docs retrieval eval, the LAB O
 - **AC-0001**: Server B serves the three selected models on its GPU and answers server A, and its firewall admits only server A (C-01, C-02).
 - **AC-0002**: Every HOME service and server A host program that used Ollama calls server B and gets a model answer, with the embedding still compatible with stored vectors (C-03, C-04).
 - **AC-0003**: Server B's OpenClaw and blog-data call the local Ollama, and the `ollama-api` route, its credentials and the loopback proxy are retired (C-03, C-05).
-- **AC-0004**: No HOME `ollama`, `ollama-exporter` or `comfyui` source, network, route, metric, backup entry or test remains, and Compose is valid (C-05).
+- **AC-0004**: No HOME `ollama` or `comfyui` source, network, route, metric, backup entry or test remains, and Compose is valid (C-05).
 - **AC-0005**: Stage 05 documents keep the server B Ollama setup and the retired ComfyUI setup (C-06).
 - **AC-0006**: The Stage 05 Ollama documents list every model installed on server B, separating the four service models from the owner's additional models (C-06).
 
@@ -103,7 +103,7 @@ HOME services `n8n-worker` and Open Notebook, the docs retrieval eval, the LAB O
 | C-02 | The firewall admits only server A | Owner readback of the Windows rule and a refused call from another host | Owner-reported | Before the HOME Ollama is removed | Observation |
 | C-03 | Each consumer calls server B and gets a model answer | Consumer config and one request per consumer, matched in time | One request per consumer | After each consumer change | Observation |
 | C-04 | The embedding stays compatible with stored vectors | Embeddings for the same inputs from both hosts | Sample inputs only | Before the HOME Ollama is removed | Automated |
-| C-05 | No `ollama`, `ollama-exporter` or `comfyui` service, route, network or secret remains and Compose is valid | Compose render, contract tests, secret catalog checks | Static source | After each removal | Automated |
+| C-05 | No `ollama` or `comfyui` service, route, network or secret remains, `ollama-exporter` reads server B, and Compose is valid | Compose render, contract tests, secret catalog checks | Static source | After each removal | Automated |
 | C-06 | Stage 05 keeps the Ollama and ComfyUI setup | Operations catalog and metadata checks | Document structure | After the documents change | Automated |
 
 Live checks are observations recorded in the Task; static checks run at commit and in hosted CI.
