@@ -1,6 +1,6 @@
 ---
 title: 'Ollama on Server B and ComfyUI Retirement Plan'
-version: 0.3.0
+version: 0.4.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -41,7 +41,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Outcome
 
-Delivers [SPEC-0271](spec.md): every Ollama caller on server B's native Ollama and the HOME `ollama`, `ollama-exporter` and `comfyui` services retired.
+Delivers [SPEC-0271](spec.md): every Ollama caller on server B's native Ollama and the HOME `ollama` and `comfyui` services retired; `ollama-exporter` stays and reads server B.
 
 ##### Constraints
 
@@ -71,7 +71,7 @@ ADR-0064; the n8n Local Ollama credential stored in n8n; blog-data's consumer co
 | W3 | HOME consumers call server B: `n8n-worker` network and credential, Open Notebook, model policy and its checks, docs eval default, LAB Open WebUI endpoint, embedding tag | W2 | TSK-0001 | `infra/07-workflow/n8n/`, `infra/08-ai/open-notebook/`, `labs/`, `scripts/lib/ops/`, `docker-compose.yml`, tests | AC-0002 | C-03, C-04, C-05 |
 | W4 | Server A host programs: Hermes model alias and OpenClaw provider point at server B | W2 | TSK-0001 | `~/.hermes/config.yaml`, `~/.openclaw/openclaw.json` (owner-approved, outside the repository) | AC-0002 | C-03 |
 | W5 | Server B callers use the local Ollama; the `ollama-api` route, `INFRA-009`, `AI-012`, `AI-013` and the loopback proxy are retired; blog-data is notified | W3, W4 | TSK-0001 | Traefik, secret catalog, Stage 05 documents | AC-0003 | C-03, C-05 |
-| W6 | Remove the HOME `ollama` and `ollama-exporter` sources, routes, networks, metrics, dashboard, alerts, backup entries, ledger entries and tests | W5 | TSK-0001 | `infra/08-ai/ollama/` and its consumers, tests | AC-0004 | C-05 |
+| W6 | Remove the HOME `ollama` source, routes, networks, backup entries, ledger entries and tests; keep `ollama-exporter`, its Prometheus job and Grafana dashboard pointed at server B (owner decision, 2026-11-29) | W5 | TSK-0001 | `infra/08-ai/ollama/` and its consumers, tests | AC-0004 | C-05 |
 | W7 | Remove ComfyUI sources, networks, ledger entries and tests; Stage 05 keeps its setup; the owner deletes its host data | W1 | TSK-0001 | `infra/08-ai/comfyui/` and its consumers, `docs/05.operations/`, tests | AC-0004, AC-0005 | C-05, C-06 |
 | W8 | RUN-0056 and GDE-0056 list server B's additional models with size, family and quantization | W2 | TSK-0002 | `docs/05.operations/` Ollama documents | AC-0006 | - |
 
@@ -89,7 +89,7 @@ W1, then W2. W3 and W4 move consumers once C-01 passes; W5 retires the cross-hos
 | C-02 | The firewall admits only server A | Owner readback of the Windows rule and a refused call from another host | Owner-reported | Before the HOME Ollama is removed | Observation |
 | C-03 | Each consumer calls server B and gets a model answer | Consumer config and one request per consumer, matched in time | One request per consumer | After each consumer change | Observation |
 | C-04 | The embedding stays compatible with stored vectors | Embeddings for the same inputs from both hosts | Sample inputs only | Before the HOME Ollama is removed | Automated |
-| C-05 | No `ollama`, `ollama-exporter` or `comfyui` service, route, network or secret remains and Compose is valid | Compose render, contract tests, secret catalog checks | Static source | After each removal | Automated |
+| C-05 | No `ollama` or `comfyui` service, route, network or secret remains, `ollama-exporter` reads server B, and Compose is valid | Compose render, contract tests, secret catalog checks | Static source | After each removal | Automated |
 | C-06 | Stage 05 keeps the Ollama and ComfyUI setup | Operations catalog and metadata checks | Document structure | After the documents change | Automated |
 
 ##### Evidence Plan
