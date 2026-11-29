@@ -1,0 +1,601 @@
+{
+  "uid": "hyhome-openclaw-gateway",
+  "title": "OpenClaw Gateway",
+  "description": "Local dashboard for the OpenClaw gateway on server B (192.168.0.22): OTLP/HTTP via Traefik openclaw-otlp to Alloy, service_name openclaw-gateway (SPEC-0204 criterion 29).",
+  "tags": [
+    "hy-home",
+    "local",
+    "openclaw"
+  ],
+  "schemaVersion": 41,
+  "refresh": "1m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timezone": "",
+  "editable": true,
+  "graphTooltip": 1,
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Runs",
+      "description": "Agent runs completed in the selected range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "sum(increase(openclaw_run_duration_ms_milliseconds_count{service_name=\"openclaw-gateway\"}[$__range])) or vector(0)",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Tokens",
+      "description": "Total tokens across runs in the selected range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "sum(increase(openclaw_tokens_total{service_name=\"openclaw-gateway\",openclaw_token=\"total\"}[$__range])) or vector(0)",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Messages processed",
+      "description": "Inbound messages the gateway finished processing.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "sum(increase(openclaw_message_processed_total{service_name=\"openclaw-gateway\"}[$__range])) or vector(0)",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Model call p95",
+      "description": "95th percentile model call duration over the range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (increase(openclaw_model_call_duration_ms_milliseconds_bucket{service_name=\"openclaw-gateway\"}[$__range])))",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Token throughput by type",
+      "description": "Input, output and prompt tokens per second.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "sum by (openclaw_token) (rate(openclaw_tokens_total{service_name=\"openclaw-gateway\",openclaw_token!=\"total\"}[$__rate_interval]))",
+          "refId": "A",
+          "legendFormat": "{{openclaw_token}}"
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Model call latency (p95)",
+      "description": "Total model call duration and time to first byte, by model.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, openclaw_model) (rate(openclaw_model_call_duration_ms_milliseconds_bucket{service_name=\"openclaw-gateway\"}[$__rate_interval])))",
+          "refId": "A",
+          "legendFormat": "{{openclaw_model}} total"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, openclaw_model) (rate(openclaw_model_call_time_to_first_byte_ms_milliseconds_bucket{service_name=\"openclaw-gateway\"}[$__rate_interval])))",
+          "refId": "B",
+          "legendFormat": "{{openclaw_model}} first byte"
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Run duration (p95) by outcome",
+      "description": "Agent run duration, split by completed and failed outcomes.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 13
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, openclaw_outcome) (rate(openclaw_run_duration_ms_milliseconds_bucket{service_name=\"openclaw-gateway\"}[$__rate_interval])))",
+          "refId": "A",
+          "legendFormat": "{{openclaw_outcome}}"
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Message flow",
+      "description": "Inbound messages received, queued and processed per second.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 13
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "sum(rate(openclaw_message_received_total{service_name=\"openclaw-gateway\"}[$__rate_interval]))",
+          "refId": "A",
+          "legendFormat": "received"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "sum(rate(openclaw_message_processed_total{service_name=\"openclaw-gateway\"}[$__rate_interval]))",
+          "refId": "B",
+          "legendFormat": "processed"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "sum(rate(openclaw_message_queued_total{service_name=\"openclaw-gateway\"}[$__rate_interval]))",
+          "refId": "C",
+          "legendFormat": "queued"
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Gateway RPC requests by method",
+      "description": "Ten busiest Gateway RPC methods.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 21
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "topk(10, sum by (openclaw_gateway_rpc_method) (rate(openclaw_gateway_rpc_requests_total{service_name=\"openclaw-gateway\"}[$__rate_interval])))",
+          "refId": "A",
+          "legendFormat": "{{openclaw_gateway_rpc_method}}"
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Gateway RPC handler (p95)",
+      "description": "RPC handler time by method.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 21
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, openclaw_gateway_rpc_method) (rate(openclaw_gateway_rpc_handler_ms_milliseconds_bucket{service_name=\"openclaw-gateway\"}[$__rate_interval])))",
+          "refId": "A",
+          "legendFormat": "{{openclaw_gateway_rpc_method}}"
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Process memory",
+      "description": "Average sampled RSS and heap use of the gateway process.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 29
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "sum(rate(openclaw_memory_rss_bytes_sum{service_name=\"openclaw-gateway\"}[$__rate_interval])) / sum(rate(openclaw_memory_rss_bytes_count{service_name=\"openclaw-gateway\"}[$__rate_interval]))",
+          "refId": "A",
+          "legendFormat": "rss"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "sum(rate(openclaw_memory_heap_used_bytes_sum{service_name=\"openclaw-gateway\"}[$__rate_interval])) / sum(rate(openclaw_memory_heap_used_bytes_count{service_name=\"openclaw-gateway\"}[$__rate_interval]))",
+          "refId": "B",
+          "legendFormat": "heap used"
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Event loop delay and GC (p95)",
+      "description": "Event loop stalls and garbage collection pauses.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 29
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, service_name) (rate(openclaw_gateway_event_loop_delay_max_ms_milliseconds_bucket{service_name=\"openclaw-gateway\"}[$__rate_interval])))",
+          "refId": "A",
+          "legendFormat": "event loop delay max"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, service_name) (rate(openclaw_gc_duration_ms_milliseconds_bucket{service_name=\"openclaw-gateway\"}[$__rate_interval])))",
+          "refId": "B",
+          "legendFormat": "GC pause"
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Exporter events",
+      "description": "diagnostics-otel exporter lifecycle and failures per signal; a failure here means data is being lost.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 37
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "sum by (openclaw_signal, openclaw_status) (increase(openclaw_telemetry_exporter_events_total{service_name=\"openclaw-gateway\"}[$__rate_interval]))",
+          "refId": "A",
+          "legendFormat": "{{openclaw_signal}} {{openclaw_status}}"
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 14,
+      "type": "logs",
+      "title": "OpenClaw logs (OTLP)",
+      "description": "Gateway log records exported over OTLP; bodies stay on server B (captureContent false).",
+      "datasource": {
+        "type": "loki",
+        "uid": "Loki"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 43
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "Loki"
+          },
+          "expr": "{service_name=\"openclaw-gateway\"}",
+          "queryType": "range"
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 15,
+      "type": "table",
+      "title": "OpenClaw traces (OTLP)",
+      "description": "Recent sampled traces (sampleRate 0.2).",
+      "datasource": {
+        "type": "tempo",
+        "uid": "Tempo"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 43
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "Tempo"
+          },
+          "queryType": "traceql",
+          "query": "{ resource.service.name = \"openclaw-gateway\" }",
+          "limit": 20,
+          "tableType": "traces"
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    }
+  ],
+  "version": 1
+}

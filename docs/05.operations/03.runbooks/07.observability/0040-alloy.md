@@ -1,6 +1,6 @@
 ---
 title: "Alloy Readiness and Pipeline Recovery Runbook"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -182,14 +182,26 @@ log를 보존하기 전에 payload, credential, header/cookie, private path를 �
    secret `openclaw_otlp_token`)로 trace·metric·log를 보낸다. 서버 B에서 설정할 항목은
    다음과 같다. 값이 없는 수신이 보이면 아래 순서로 확인한다.
 
-   1. 이름 해석: `otlp.<DEFAULT_URL>`이 `192.168.0.13`으로 해석되어야 한다(`blog-export`와 같은 방식).
-   2. CA 신뢰: gateway 프로세스 환경에 `NODE_EXTRA_CA_CERTS`로 hy-home root CA PEM 경로를 준다.
-   3. plugin: `openclaw plugins install @openclaw/diagnostics-otel` 뒤
+   1. 이름 해석: `otlp.<DEFAULT_URL>`이 `192.168.0.13`으로 해석되어야 한다. 서버 B DNS는
+      `blog-export`로 CNAME 처리한다.
+   2. 실행 계정: gateway는 OpenClaw Gateway 앱(MSIX, `OPENCLAW_SUPERVISOR_MODE=external`)이
+      Windows 계정 `M6-C9`로 실행한다. 아래 변수와 파일은 모두 그 계정 기준이다. 작업 셸
+      계정(`hy`)의 사용자 변수나 `C:\Users\hy\.openclaw\.env`는 gateway에 닿지 않는다.
+      `openclaw gateway install/stop`은 외부 supervisor 때문에 거부되므로 재시작은 앱 종료·재실행
+      또는 `M6-C9` 로그아웃·로그인으로 한다.
+   3. CA 신뢰: hy-home root CA(`DEFAULT_CERT_DIR`의 `rootCA.pem`)를 모든 계정이 읽는
+      `C:\ProgramData\hy-home\rootCA.pem`에 두고 `M6-C9`의 사용자 변수 `NODE_EXTRA_CA_CERTS`로
+      지정한다(관리자 셸에서 `reg add "HKU\<SID>\Environment" /v NODE_EXTRA_CA_CERTS …`). Node는
+      Windows 인증서 저장소를 쓰지 않으며, 변수는 로그인 때 읽히므로 설정 뒤 `M6-C9`을 로그아웃·
+      로그인한다. 다른 사용자 profile 아래 경로는 `M6-C9`이 읽지 못한다.
+   4. plugin: `openclaw plugins install @openclaw/diagnostics-otel` 뒤
       `openclaw plugins enable diagnostics-otel`. `plugins.allow` 목록이 이미 있으면 기존 항목에
       `diagnostics-otel`을 더한다(목록을 새로 만들면 다른 plugin이 꺼진다).
-   4. token: HOME의 `secrets/observability/alloy/openclaw_otlp_token.txt` 값을 서버 B gateway
-      환경 변수 `OPENCLAW_OTLP_TOKEN`으로만 둔다. 설정 파일·채팅·로그에 값을 쓰지 않는다.
-   5. `openclaw.json`의 `diagnostics`:
+   5. token: 앱이 띄운 gateway는 `.env`의 `${...}` 치환을 `headers`에 적용하지 않았다
+      (`OPENCLAW_OTLP_TOKEN`, `HYHOME_OTLP_TOKEN`, 값 전체 치환 모두 401). 그래서 `openclaw.json`의
+      header에 token을 직접 둔다. 파일은 `M6-C9`만 읽게 두고 값은 채팅·로그에 쓰지 않는다.
+      HOME token 파일은 mode 0640이어야 Alloy(uid 473, group 1000)가 읽는다.
+   6. `openclaw.json`의 `diagnostics`(`enabled: true`는 `diagnostics` 바로 아래):
 
       ```json5
       diagnostics: {
@@ -199,7 +211,7 @@ log를 보존하기 전에 payload, credential, header/cookie, private path를 �
           endpoint: "https://otlp.hy.home.arpa",
           protocol: "http/protobuf",
           serviceName: "openclaw-gateway",
-          headers: { Authorization: "Bearer ${OPENCLAW_OTLP_TOKEN}" },
+          headers: { Authorization: "Bearer <token>" },
           traces: true,
           metrics: true,
           logs: true,
@@ -211,12 +223,16 @@ log를 보존하기 전에 payload, credential, header/cookie, private path를 �
       },
       ```
 
-      `serviceName`은 정확히 `openclaw-gateway`여야 한다. Alloy는 그 이름의 metric만 남긴다.
-      `captureContent: false`이면 prompt·메시지 본문은 나가지 않는다.
-   6. 확인: 서버 B에서 `openclaw doctor` 또는 `openclaw status --all`의 exporter 상태,
-      HOME에서 Prometheus `{service_name="openclaw-gateway"}`, Loki
-      `{service_name="openclaw-gateway"}`, Tempo의 `service.name=openclaw-gateway` trace.
-      token 없이 보낸 요청은 401, 다른 출발지는 403, 다른 path·method는 404다.
+      `tracesEndpoint`·`metricsEndpoint`·`logsEndpoint`는 정확한 URL로 쓰이므로 넣지 않는다
+      (base만 주면 `/`로 보내 404). `serviceName`은 정확히 `openclaw-gateway`여야 Alloy가 metric을
+      남긴다. `captureContent: false`이면 prompt·메시지 본문은 나가지 않는다.
+   7. 확인: 서버 B `openclaw status --all`의 Telemetry exporters가 세 신호 모두 `started`(오류는
+      `failed · export failed`, 이유는 gateway log의 `diagnostics-otel` 경고), HOME에서 Traefik
+      `traefik_router_requests_total{router=~"openclaw-otlp.*"}`의 code, Prometheus
+      `{service_name="openclaw-gateway"}`, Loki `{service_name="openclaw-gateway"}`, Tempo
+      `service.name=openclaw-gateway`. Grafana dashboard는 `OpenClaw Gateway`
+      (`hyhome-openclaw-gateway`)다. token 없는 요청은 401, 다른 출발지는 403, 다른 path·method는
+      404다. gateway가 유휴면 metric export를 건너뛰므로 agent 메시지 하나로 확인한다.
 
    ```bash
    rg -n 'openclaw_otlp_token|4321|otelcol.auth.bearer "openclaw"' infra/06-observability/docker-compose.yml infra/06-observability/alloy/config/config.home.alloy
