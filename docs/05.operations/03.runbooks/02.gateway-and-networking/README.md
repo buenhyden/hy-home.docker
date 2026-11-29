@@ -1,13 +1,13 @@
 ---
 title: "게이트웨이와 네트워크 런북"
-version: "1.0.0"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-29"
 layer: "operations"
 ---
 
@@ -59,6 +59,7 @@ layer: "operations"
 | --- | --- |
 | `0013-traefik.md` | 이 런북은 Traefik 미들웨어 회귀, dashboard 접근 장애, 라우팅 이상 상황에서 복구 절차를 정의한다. |
 | `0077-ip-address-management.md` | Compose 서비스의 network membership과 고정 주소를 변경하거나 DNS/IP 충돌을 진단하는 절차다. |
+| `0111-service-interface-network.md` | 서버 B용 LAN DNS(`hy.home.arpa`)와 LAN `restricted-direct` 포트 guard를 서버 A에 설치·확인·롤백하는 절차다. |
 
 ###### Current Items
 <!-- core-payload-level:4 -->
@@ -67,6 +68,7 @@ layer: "operations"
 | --- | --- | --- |
 | [01-Gateway Traefik Runbook](0013-traefik.md) | `RUN-0013` | 이 런북은 Traefik 미들웨어 회귀, dashboard 접근 장애, 라우팅 이상 상황에서 복구 절차를 정의한다. |
 | [Compose Network Membership Runbook](0077-ip-address-management.md) | `RUN-0077` | Compose 서비스의 network membership과 고정 주소를 변경하거나 DNS/IP 충돌을 진단하는 절차다. |
+| [Service Interface Network Runbook](0111-service-interface-network.md) | `RUN-0111` | 서버 B용 LAN DNS(`hy.home.arpa`)와 LAN `restricted-direct` 포트 guard를 서버 A에 설치·확인·롤백하는 절차다. |
 
 ###### Classification
 <!-- core-payload-level:4 -->

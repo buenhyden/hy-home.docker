@@ -1,13 +1,13 @@
 ---
 title: "Gateway Tier (01-gateway)"
-version: "2.0.0"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-29"
 created: "2025-11-12"
 ---
 
@@ -75,6 +75,7 @@ created: "2025-11-12"
 
 ```text
 01-gateway/
+├── lan-access/      # 서버 A host의 LAN DNS와 LAN 직접 포트 guard 설정 원본
 ├── traefik/         # 동적 서비스 탐색을 갖춘 주 에지 라우터
 └── README.md        # 이 파일
 ```
