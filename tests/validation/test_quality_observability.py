@@ -506,6 +506,32 @@ class OpenClawObservabilityContractTest(unittest.TestCase):
         )
         self.assertIn("      alloy_ingress_net: {}", traefik)
 
+    def test_dashboard_reads_only_the_openclaw_gateway_signals(self) -> None:
+        dashboard = json.loads(
+            (
+                ROOT
+                / "infra/06-observability/grafana/dashboards/Applications/openclaw-gateway.json"
+            ).read_text(encoding="utf-8")
+        )
+        self.assertEqual("hyhome-openclaw-gateway", dashboard["uid"])
+        self.assertTrue(dashboard["description"].startswith("Local dashboard"))
+        kinds = set()
+        for panel in dashboard["panels"]:
+            for target in panel["targets"]:
+                kind = target["datasource"]["type"]
+                kinds.add(kind)
+                if kind == "prometheus":
+                    self.assertIn('service_name="openclaw-gateway"', target["expr"])
+                elif kind == "loki":
+                    self.assertEqual(
+                        '{service_name="openclaw-gateway"}', target["expr"]
+                    )
+                else:
+                    self.assertIn(
+                        'resource.service.name = "openclaw-gateway"', target["query"]
+                    )
+        self.assertEqual({"prometheus", "loki", "tempo"}, kinds)
+
 
 if __name__ == "__main__":
     unittest.main()
