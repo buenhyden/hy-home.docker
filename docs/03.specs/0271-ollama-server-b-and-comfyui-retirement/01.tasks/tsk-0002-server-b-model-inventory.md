@@ -1,8 +1,8 @@
 ---
 title: 'Server B Model Inventory Task'
-version: 0.1.0
+version: 0.2.0
 type: sdlc/task
-status: draft
+status: completed
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
@@ -62,6 +62,14 @@ authority; this record is not.
 | RUN-0056 step 3 | Table of the four additional models (size, family, parameters, quantization), the two alias tags that share a digest, the VRAM caution and who adds or removes models |
 | GDE-0056 | Names the additional models next to the service models and points to RUN-0056 |
 
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0271-TSK-0002 | draft | ready | #inputs-and-authority |
+| SPEC-0271-TSK-0002 | ready | in-progress | #work-performed |
+| SPEC-0271-TSK-0002 | in-progress | completed | #criterion-decisions |
+
 ##### Blockers and Decisions
 
 None. The four service models and their callers are unchanged.
@@ -83,13 +91,15 @@ None.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted AC-0006 in chat on 2026-11-29 after PR #1335 merged.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0006 | accept | pending | E01,E02 | #criterion-decisions | - | @buenhyden | - |
+| AC-0006 | accept | accepted | E01,E02 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-Owner acceptance of AC-0006.
+None.
 
 #### Handoff
 
@@ -99,7 +109,7 @@ RUN-0056 step 3 and GDE-0056 hold the inventory.
 
 ##### Next Owner
 
-@buenhyden decides AC-0006 and updates the table when models change.
+None; AC-0006 is accepted. The owner updates the RUN-0056 table when server B's models change.
 
 ## 적용과 확인
 

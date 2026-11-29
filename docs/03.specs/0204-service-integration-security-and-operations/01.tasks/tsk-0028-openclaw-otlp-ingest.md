@@ -1,8 +1,8 @@
 ---
 title: "OpenClaw OTLP Ingest Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -78,6 +78,7 @@ this record is not.
 | --- | --- | --- | --- |
 | SPEC-0204-TSK-0028 | draft | ready | #inputs-and-authority |
 | SPEC-0204-TSK-0028 | ready | in-progress | #work-performed |
+| SPEC-0204-TSK-0028 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -125,11 +126,11 @@ E07 resolves E05; E09 resolves E08; E10 resolves E06.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 29 | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12 | Live data and the dashboard verified; awaiting owner acceptance | @buenhyden |
+| 29 | accepted | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12 | Owner @buenhyden accepted on 2026-11-29 in this chat after the live readback and the dashboard merged (PRs #1333, #1334) | @buenhyden |
 
 ##### Remaining Conditions
 
-None beyond owner acceptance.
+None for criterion 29. Moving the literal header token on server B into OpenClaw's secret store is optional owner follow-up.
 
 #### Handoff
 
@@ -139,7 +140,7 @@ RUN-0040 step 5 and GDE-0040 record the path and the server B settings.
 
 ##### Next Owner
 
-@buenhyden decides criterion 29.
+None; criterion 29 is accepted and this Task is completed.
 
 ## 적용과 확인
 
