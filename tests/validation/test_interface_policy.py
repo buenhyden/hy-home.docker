@@ -112,6 +112,28 @@ class InterfacePolicyTests(unittest.TestCase):
         self.assertIn("client CL-1: unknown interface nowhere/internal", errors)
         self.assertIn("client CL-1: status is not in the vocabulary", errors)
 
+    def test_b_acceptance_covers_machine_and_file_routes(self):
+        import json
+
+        script = (
+            ROOT / "infra/09-platform-ops/service-integration/b-acceptance.ps1"
+        ).read_text(encoding="utf-8")
+        ledger = json.loads(
+            (
+                ROOT / "infra/09-platform-ops/service-integration/interface-policy.json"
+            ).read_text(encoding="utf-8")
+        )
+        required = {
+            row["id"]
+            for row in ledger["interfaces"]
+            if row["id"].startswith("file/")
+            or row["id"].endswith(
+                ("-api", "/storybook-mcp", "/dashboard", "/oauth2-proxy", "/keycloak")
+            )
+        }
+        missing = sorted(i for i in required if f"'{i}'" not in script)
+        self.assertEqual(missing, [])
+
     def test_repository_ledger_matches_source(self):
         self.assertEqual(checker.main([]), 0)
 

@@ -1,6 +1,6 @@
 ---
 title: 'Service Interface Network Runbook'
-version: 0.3.0
+version: 0.4.0
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
@@ -155,6 +155,8 @@ Import-Certificate -FilePath hy-home-root.cer -CertStoreLocation Cert:\CurrentUs
 Node 프로그램(OpenClaw, MCP client)은 시작 환경에 `NODE_EXTRA_CA_CERTS=<rootCA.pem 경로>`를 두거나 `NODE_USE_SYSTEM_CA=1`로 Windows 저장소를 쓴다. 두 값은 프로세스 시작 때만 읽히므로 설정 뒤 프로그램을 다시 시작한다. WSL은 `/usr/local/share/ca-certificates/hy-home-root.crt`와 `sudo update-ca-certificates`를 쓴다. TLS 검증을 끄지 않는다.
 
 12단계 전에는 hosts 파일이 NRPT보다 먼저 답한다. `Resolve-DnsName`이 한 hosts 줄의 이름들을 CNAME으로 보여 주면 아직 hosts에서 온 답이다. 11단계: OpenClaw OTLP는 Alloy `otlp.openclaw` 수신 지표, blog-data는 export 조회 200과 qdrant-api 결과, MCP client는 `/mcp` 초기화로 본다. 서버 A의 Traefik 접근 로그에서 출발지 `192.168.0.22`의 해당 router 응답 코드로 함께 확인한다.
+
+13단계(수용 확인): 서버 B의 PowerShell 7에서 `infra/09-platform-ops/service-integration/b-acceptance.ps1`을 실행한다. 실제 자격 없이 routed FQDN마다 LAN DNS 응답·TLS 검증·기대 상태를, 그리고 틀린 자격·A 전용 경로·위조 전달 헤더·AAAA·재귀·직접 포트 16개를 확인하고 `N PASS, M FAIL`과 `hy-home-b-acceptance.csv`를 남긴다. 서버 A의 Traefik 접근 로그에서 같은 시각의 출발지 `192.168.0.22` 응답 코드로 대조한다.
 
 ##### Stop Conditions
 
