@@ -520,7 +520,7 @@
         "renovate/renovate": "external"
       },
       "images": [
-        "renovate/renovate:44.255.1-full@sha256:509eb765d8bb82b991f094257e00b1457a97ad1c59261e56b39e5667fa89ba59"
+        "renovate/renovate:44.264.1-full@sha256:65aafc5b9bd6e6c5671fe1c90bc51bf5abd9d81ee438b69e36e41119bf2e5671"
       ],
       "compose_files": [
         "infra/09-platform-ops/renovate/docker-compose.yml"
@@ -529,7 +529,7 @@
         {
           "compose_file": "infra/09-platform-ops/renovate/docker-compose.yml",
           "images": [
-            "renovate/renovate:44.255.1-full@sha256:509eb765d8bb82b991f094257e00b1457a97ad1c59261e56b39e5667fa89ba59"
+            "renovate/renovate:44.264.1-full@sha256:65aafc5b9bd6e6c5671fe1c90bc51bf5abd9d81ee438b69e36e41119bf2e5671"
           ]
         }
       ]
