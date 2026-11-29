@@ -2176,19 +2176,25 @@
    "id": "NET-W04-H01",
    "owner": "NET-W04",
    "item": "From B, open each routed interface and record the expected UI or API answer, the SSO redirect where sso-auth applies, and the refusal of A-only routes",
-   "status": "open"
+   "status": "done (TSK-0004 E05): b-acceptance.ps1 on server B, 63 PASS and 0 FAIL on 2026-11-30, matching the Traefik log"
   },
   {
    "id": "NET-W04-H02",
    "owner": "NET-W04",
    "item": "After NET-W02-H02, record that B cannot reach the restricted direct ports and A-local consumers still can",
-   "status": "deny from server B observed in TSK-0002 E10; integrated acceptance remains NET-W04"
+   "status": "done (TSK-0004 E05): from server B only 80 and 443 answer among 16 probed ports"
   },
   {
    "id": "NET-W03-H03",
    "owner": "NET-W03",
    "item": "Server B: add an NRPT rule sending .hy.home.arpa to 192.168.0.13 after RUN-0111 step 3, retire the per-name hosts lines, and trust the HOME mkcert root CA (SHA-256 25:32:26:DD:37:10:C0:FD:C5:07:E6:F5:28:AF:5A:40:8C:CA:E2:A8:98:89:A8:03:F3:0F:9A:D6:C1:F7:BF:FA, valid to 2036-09-16) per runtime; never copy rootCA-key.pem",
    "status": "done (TSK-0003 E07): NRPT .hy.home.arpa to 192.168.0.13 on server B, root CA trusted in both Root stores with the recorded fingerprint, hosts lines removed; B resolves through the LAN DNS"
+  },
+  {
+   "id": "NET-W03-H04",
+   "owner": "NET-W03",
+   "item": "OpenClaw on server B: web search did not reach searxng-api on 2026-11-30 after the owner set the provider; confirm the search provider and the RUN-0110 step 7 loopback proxy on B, then record one searxng-api 200 from 192.168.0.22",
+   "status": "open"
   }
  ],
  "outside_owner": [
@@ -2297,8 +2303,8 @@
     {
      "interface": "searxng/router/searxng-api",
      "function": "search API with preemptive Basic (RUN-0110 step 7)",
-     "status": "VERIFIED",
-     "evidence": "11 x 2xx from 192.168.0.22; Traefik access log 2026-11-26 to 2026-11-29 (TSK-0002 E03)"
+     "status": "IMPLEMENTED_UNVERIFIED",
+     "evidence": "11 x 2xx from 192.168.0.22 on 2026-11-26 to 2026-11-29 (TSK-0002 E03); none after an owner search on 2026-11-30 (TSK-0004 E06); NET-W03-H04"
     }
    ],
    "external": "Local Ollama on B at http://127.0.0.1:11434 (SPEC-0271); not observable from A",
@@ -2324,13 +2330,13 @@
      "interface": "file/blog-export.yml/blog-export-ack",
      "function": "export ACK",
      "status": "NOT_RUN",
-     "evidence": "no ACK in the log window; TSK-0129 E17 recorded acknowledged exports on 2026-11-28"
+     "evidence": "no ACK on 2026-11-30 either; export read 200 (TSK-0004 E06)"
     },
     {
      "interface": "qdrant/router/qdrant-api",
      "function": "vault-notes index and query",
      "status": "VERIFIED",
-     "evidence": "TSK-0129 E16 (wrong Basic 401, r token PUT 403, rw token PUT 200) on 2026-11-28; A refused 403 on 2026-11-30"
+     "evidence": "TSK-0129 E16 (wrong Basic 401, r token PUT 403, rw token PUT 200) on 2026-11-28; A refused 403 on 2026-11-30; index update from 192.168.0.22 on 2026-11-30: GET 200, POST 200 x15, PUT 200 x25 (TSK-0004 E06)"
     }
    ],
    "external": "Local Ollama on B for embeddings (SPEC-0271)",
@@ -2350,7 +2356,7 @@
      "interface": "storybook-mcp/router/storybook-mcp",
      "function": "remote MCP over HTTP at /mcp",
      "status": "VERIFIED",
-     "evidence": "15 x 2xx and 19 x 4xx (OAuth challenges) from 192.168.0.22; Traefik access log 2026-11-26 to 2026-11-29 (TSK-0002 E03)"
+     "evidence": "15 x 2xx and 19 x 4xx (OAuth challenges) from 192.168.0.22; Traefik access log 2026-11-26 to 2026-11-29 (TSK-0002 E03); 2026-11-30 session: POST 200 x11, 202 x4, GET 200 x7, DELETE 200 x2 after OAuth 401 challenges (TSK-0004 E06)"
     }
    ],
    "external": "none",

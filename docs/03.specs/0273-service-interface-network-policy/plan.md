@@ -1,6 +1,6 @@
 ---
 title: 'Service Interface Network Policy Plan'
-version: 0.3.0
+version: 0.4.0
 type: sdlc/plan
 status: draft
 owner: '@buenhyden'
@@ -78,10 +78,14 @@ Delivers [SPEC-0273](spec.md): the interface policy ledger, its checker, POL-011
 | W10 | Client inventory and ledger `clients` (NET-W03-T01, T02) | W6 | TSK-0003 | Ledger, checker and test | AC-0010 | C-01, C-07 |
 | W11 | Hermes on A function and refusal checks (NET-W03-T03 to T05) | W10 | TSK-0003 | None on the host | AC-0011 | C-07 |
 | W12 | Server B client steps and their run (NET-W03-T03, T04) | W10, W9 | TSK-0003 | RUN-0111 steps 9 to 12 (owner runs on server B) | AC-0012 | C-06 |
+| W13 | Acceptance baseline and completeness (NET-W04-T01) | W12 | TSK-0004 | None | AC-0013 | C-01, C-08 |
+| W14 | Normal paths from server B and clients (NET-W04-T02) | W13 | TSK-0004 | `b-acceptance.ps1`, RUN-0111 step 13 | AC-0014 | C-08 |
+| W15 | Refusals (NET-W04-T03) | W13 | TSK-0004 | `b-acceptance.ps1` | AC-0015 | C-08 |
+| W16 | Failure, regression and recovery (NET-W04-T04, T05) | W13 | TSK-0004 | None (owner-approved live tests) | AC-0016 | C-08 |
 
 ##### Dependency Edges
 
-W1 first; W2 and W3 in either order; W4 after W3; W5 after W4; W6 after W5; W7 and W8 in either order; W9 run by the owner; W10 after W6; W11 after W10; W12 after W9 and W10. Rollback is reverting the delivery commit; no runtime changes.
+W1 first; W2 and W3 in either order; W4 after W3; W5 after W4; W6 after W5; W7 and W8 in either order; W9 run by the owner; W10 after W6; W11 after W10; W12 after W9 and W10; W13 after W12; W14, W15 and W16 after W13. Rollback is reverting the delivery commit; no runtime changes.
 
 #### Verification Plan
 
@@ -95,6 +99,7 @@ W1 first; W2 and W3 in either order; W4 after W3; W5 after W4; W6 after W5; W7 a
 | C-04 | Gateway behaviour matches the decision | Certificate, label and access-log reads on server A; official Traefik docs | Server A view; not server B | Before delivery | Observation |
 | C-05 | The DNS configuration and the guard behave as designed | `test_lan_access`, `dnsmasq --test`, a loopback DNS probe, `lan-port-guard.sh plan` | Not applied on the host | After each change | Automated |
 | C-06 | The host change works on server A and server B | RUN-0111 step results | Owner-run | After the owner applies RUN-0111 | Observation |
+| C-08 | Integrated acceptance from server B and failure and recovery on server A | `b-acceptance.ps1` on server B; owner-approved stop, recreate and restart on server A; Traefik log and Prometheus | One B host and one A host; no third LAN host | Before NET-W04 acceptance | Observation |
 | C-07 | Clients reach their interfaces with verified TLS and the refusals hold | Calls from server A as the client account; Traefik log and Alloy receiver metrics | Server A view; server B only through server-side records | Before delivery | Observation |
 
 ##### Evidence Plan

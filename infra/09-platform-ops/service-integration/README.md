@@ -1,13 +1,13 @@
 ---
 title: "서비스 연결 포트 계약"
-version: "1.1.0"
+version: "1.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-11-30"
 created: "2026-10-11"
 ---
 
@@ -63,6 +63,7 @@ schema에서 모두 unknown이며, 차후 정확한 대상과 별도 관측 계�
 - [합성 fixture](../../../tests/fixtures/port-contract/README.md): handwritten 허용/거부 예와 DEV/MNG 입력.
 - [interface-policy.json](interface-policy.json): 서비스·router·host publication·file router별 네트워크 분류, 소비자, 인증, 서버 B 사용 기능, 직접 접근 예외, 최소 연결과 NET-W02·03·04 handoff를 담는 결정 원장. 규칙과 어휘는 `POL-0111` Service Interface Network Policy가 소유하며 [문서 진입점](../../../docs/README.md)에서 찾습니다.
 - [check-interface-policy.py](../../../scripts/validation/check-interface-policy.py): 원장과 tracked source를 조인하는 검증기.
+- [b-acceptance.ps1](b-acceptance.ps1): 서버 B에서 실행하는 네트워크 수용 시험. routed FQDN·거부 경로·DNS·직접 포트를 실제 자격 없이 확인한다.
 
 ##### Interfaces
 
