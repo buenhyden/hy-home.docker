@@ -1,6 +1,6 @@
 ---
 title: "OpenClaw OTLP Ingest Task"
-version: "0.1.1"
+version: "0.1.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -99,10 +99,12 @@ Prometheus actually stores.
 | E05 | 29 | W89 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_secret_metadata_sync.PublicSecretSchemaTests | Branch before the owner's `OBS-018` row | FAIL | `openclaw_otlp_token.txt` is declared but has no `SENSITIVE_ENV_VARS.md.example` row | required | - |
 | E06 | 29 | W89 | method=observation; tool=Prometheus, Loki, Tempo APIs, Traefik; command=after the owner's token, Alloy and Traefik recreate and server B config: query service_name=openclaw-gateway in each backend and probe the route without a token and from another source | HOME and server B after the owner's steps | NOT_RUN | Owner steps pending | required | - |
 | E07 | 29 | W89 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_secret_metadata_sync.PublicSecretSchemaTests | Branch after the owner added the `OBS-018` row, 2026-11-29 | PASS | 20 tests OK | required | E05 |
+| E08 | 29 | W89 | method=automated; tool=Python3; command=python3 -m unittest tests.validation.test_compose_baseline_gates | PR #1333 `candidate-core` | FAIL | `RouteAuthContractTests`: router `openclaw-otlp` is neither behind SSO nor named in `ROUTES_WITHOUT_SSO` | required | - |
+| E09 | 29 | W89 | method=automated; tool=Python3; command=python3 -m unittest tests.validation.test_compose_baseline_gates | Branch after registering `openclaw-otlp` as collector bearer plus IP allowlist and adding its GDE-0079 row | PASS | 147 tests OK, 29 skipped | required | E08 |
 
 ##### Resolution Links
 
-E07 resolves E05. E06 needs a later row.
+E07 resolves E05; E09 resolves E08. E06 needs a later row.
 
 #### Acceptance Decision
 
@@ -110,7 +112,7 @@ E07 resolves E05. E06 needs a later row.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 29 | pending | E01,E02,E03,E04,E05,E06,E07 | Awaiting live data and the dashboard | @buenhyden |
+| 29 | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09 | Awaiting live data and the dashboard | @buenhyden |
 
 ##### Remaining Conditions
 
