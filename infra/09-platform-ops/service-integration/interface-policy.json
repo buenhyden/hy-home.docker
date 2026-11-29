@@ -2134,7 +2134,7 @@
    "id": "NET-W02-H01",
    "owner": "NET-W02",
    "item": "B resolves every routed name under hy.home.arpa to A 192.168.0.13 and trusts the gateway CA; confirm the resolver location and that ADMIN_UI_ALLOWED_CIDRS admits B for dozzle, open-notebook and redisinsight",
-   "status": "done on server A (TSK-0002 E09): LAN DNS answers hy.home.arpa on 192.168.0.13:53; server B resolves through it with -Server (E10); default B resolution moves with NET-W03-H03"
+   "status": "done (TSK-0002 E09, TSK-0003 E07): LAN DNS on server A; server B default resolution goes through it"
   },
   {
    "id": "NET-W02-H02",
@@ -2188,7 +2188,7 @@
    "id": "NET-W03-H03",
    "owner": "NET-W03",
    "item": "Server B: add an NRPT rule sending .hy.home.arpa to 192.168.0.13 after RUN-0111 step 3, retire the per-name hosts lines, and trust the HOME mkcert root CA (SHA-256 25:32:26:DD:37:10:C0:FD:C5:07:E6:F5:28:AF:5A:40:8C:CA:E2:A8:98:89:A8:03:F3:0F:9A:D6:C1:F7:BF:FA, valid to 2036-09-16) per runtime; never copy rootCA-key.pem",
-   "status": "in progress (TSK-0003 E06 FAIL): NRPT needs an elevated session and the root CA must be copied to B first; rerun RUN-0111 steps 9 to 12"
+   "status": "done (TSK-0003 E07): NRPT .hy.home.arpa to 192.168.0.13 on server B, root CA trusted in both Root stores with the recorded fingerprint, hosts lines removed; B resolves through the LAN DNS"
   }
  ],
  "outside_owner": [
@@ -2284,8 +2284,8 @@
    "host": "B",
    "account": "not observed",
    "runtime": "not observed (Windows native or WSL unknown)",
-   "trust": "works today through the per-name hosts lines and the HOME root CA (RUN-0110 pattern); NET-W03-H03 moves it to NRPT and records the store per runtime",
-   "dns": "per-name hosts lines today",
+   "trust": "HOME root CA in CurrentUser and LocalMachine Root (SHA-1 D52C07158497B798CF8A84CF7826E47EA72B6D62)",
+   "dns": "NRPT .hy.home.arpa to the LAN DNS 192.168.0.13 (2026-11-30); hosts lines removed",
    "credentials": "OTLP bearer on B (not read)",
    "uses": [
     {
@@ -2310,8 +2310,8 @@
    "host": "B",
    "account": "not observed",
    "runtime": "not observed",
-   "trust": "HOME root CA on B (TSK-0129)",
-   "dns": "per-name hosts lines today",
+   "trust": "HOME root CA in CurrentUser and LocalMachine Root (SHA-1 D52C07158497B798CF8A84CF7826E47EA72B6D62)",
+   "dns": "NRPT .hy.home.arpa to the LAN DNS 192.168.0.13 (2026-11-30); hosts lines removed",
    "credentials": "blog-export bearer, qdrant-api Basic and vault-notes r and rw tokens on B (not read)",
    "uses": [
     {
@@ -2342,8 +2342,8 @@
    "host": "B",
    "account": "not observed",
    "runtime": "not observed",
-   "trust": "HOME root CA via NODE_EXTRA_CA_CERTS (Storybook guide)",
-   "dns": "per-name hosts lines today",
+   "trust": "HOME root CA in CurrentUser and LocalMachine Root (SHA-1 D52C07158497B798CF8A84CF7826E47EA72B6D62)",
+   "dns": "NRPT .hy.home.arpa to the LAN DNS 192.168.0.13 (2026-11-30); hosts lines removed",
    "credentials": "Keycloak OAuth for the MCP resource",
    "uses": [
     {
