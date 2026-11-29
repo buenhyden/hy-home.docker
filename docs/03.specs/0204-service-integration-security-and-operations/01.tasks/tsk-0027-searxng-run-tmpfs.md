@@ -1,8 +1,8 @@
 ---
 title: "SearXNG Restart Settings Path Task"
-version: "0.1.1"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -72,6 +72,7 @@ runs. Direct user authorization is authority; this record is not.
 | --- | --- | --- | --- |
 | SPEC-0204-TSK-0027 | draft | ready | #inputs-and-authority |
 | SPEC-0204-TSK-0027 | ready | in-progress | #work-performed |
+| SPEC-0204-TSK-0027 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -102,11 +103,11 @@ E03 resolves E02; E07 resolves E06; E08 resolves E01.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 28 | pending | E01,E02,E03,E04,E05,E06,E07,E08 | Live recreate and restart passed; awaiting owner acceptance | @buenhyden |
+| 28 | accepted | E01,E02,E03,E04,E05,E06,E07,E08 | Owner @buenhyden accepted on 2026-11-29 in this chat after the live recreate and restart (PRs #1330, #1331) | @buenhyden |
 
 ##### Remaining Conditions
 
-None beyond owner acceptance.
+None for criterion 28.
 
 #### Handoff
 
@@ -116,7 +117,7 @@ The SearXNG README records why the copy lives in `/tmp`.
 
 ##### Next Owner
 
-@buenhyden decides criterion 28.
+None; criterion 28 is accepted and this Task is completed.
 
 ## 적용과 확인
 
