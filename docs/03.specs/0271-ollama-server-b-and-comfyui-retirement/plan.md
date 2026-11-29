@@ -1,6 +1,6 @@
 ---
 title: 'Ollama on Server B and ComfyUI Retirement Plan'
-version: 0.2.0
+version: 0.3.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -73,6 +73,7 @@ ADR-0064; the n8n Local Ollama credential stored in n8n; blog-data's consumer co
 | W5 | Server B callers use the local Ollama; the `ollama-api` route, `INFRA-009`, `AI-012`, `AI-013` and the loopback proxy are retired; blog-data is notified | W3, W4 | TSK-0001 | Traefik, secret catalog, Stage 05 documents | AC-0003 | C-03, C-05 |
 | W6 | Remove the HOME `ollama` and `ollama-exporter` sources, routes, networks, metrics, dashboard, alerts, backup entries, ledger entries and tests | W5 | TSK-0001 | `infra/08-ai/ollama/` and its consumers, tests | AC-0004 | C-05 |
 | W7 | Remove ComfyUI sources, networks, ledger entries and tests; Stage 05 keeps its setup; the owner deletes its host data | W1 | TSK-0001 | `infra/08-ai/comfyui/` and its consumers, `docs/05.operations/`, tests | AC-0004, AC-0005 | C-05, C-06 |
+| W8 | RUN-0056 and GDE-0056 list server B's additional models with size, family and quantization | W2 | TSK-0002 | `docs/05.operations/` Ollama documents | AC-0006 | - |
 
 ##### Dependency Edges
 

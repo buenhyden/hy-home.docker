@@ -1,6 +1,6 @@
 ---
 title: 'Ollama on Server B and ComfyUI Retirement'
-version: 0.2.0
+version: 0.3.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
@@ -93,6 +93,7 @@ HOME services `n8n-worker` and Open Notebook, the docs retrieval eval, the LAB O
 - **AC-0003**: Server B's OpenClaw and blog-data call the local Ollama, and the `ollama-api` route, its credentials and the loopback proxy are retired (C-03, C-05).
 - **AC-0004**: No HOME `ollama`, `ollama-exporter` or `comfyui` source, network, route, metric, backup entry or test remains, and Compose is valid (C-05).
 - **AC-0005**: Stage 05 documents keep the server B Ollama setup and the retired ComfyUI setup (C-06).
+- **AC-0006**: The Stage 05 Ollama documents list every model installed on server B, separating the four service models from the owner's additional models (C-06).
 
 ##### Verification Strategy
 
