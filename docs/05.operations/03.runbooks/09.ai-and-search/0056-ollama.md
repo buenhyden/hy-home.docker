@@ -1,6 +1,6 @@
 ---
 title: "Ollama Runbook"
-version: "2.4.0"
+version: "2.4.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -150,7 +150,7 @@ curl -fsS $B/api/generate -d '{"model":"gemma4:e2b","prompt":"","keep_alive":0}'
 curl -fsS $B/api/tags | python3 -c 'import json,sys; [print(m["name"], m["digest"][:12]) for m in json.load(sys.stdin)["models"]]'
 ```
 
-- 사용 모델 `embeddinggemma-2:740m-q8_0`, `gemma4:e2b`, `tev1:0.8b-q8_0`, `bonsai-2:9b-q2_0`이 있는지 확인한다.
+- 사용 모델 `embeddinggemma-2:740m-q8_0`, `gemma4:e2b`, `tev1:0.8b-q8_0`, `bonsai-2:9b-q2_0`이 있는지 확인한다. 그 밖의 설치 모델은 3단계 표를 따른다.
 
 ###### Consumer Dependency Recheck
 <!-- core-payload-level:4 -->
@@ -194,6 +194,21 @@ HOME에는 fallback engine이 없으므로 서버 B가 내려가면 모든 소�
    `embeddinggemma-2:740m-q8_0`의 digest `f4981a15b998`은 HOME이 쓰던 것과 같아 Qdrant에 저장된 vector를
    다시 만들 필요가 없다. digest가 바뀌는 모델 교체는 blog-data와 docs eval collection의 재색인을 뜻하므로
    먼저 알린다.
+
+   서버 B에는 owner가 받아 둔 추가 모델도 있다(2026-11-29 `/api/tags`). 서비스 계약에는 들지 않지만
+   OpenClaw 같은 서버 B 프로그램이 고를 수 있다(같은 날 OpenClaw가 `mimo-v2.6:9b`를 호출).
+
+   | 모델 | 크기 | family·parameter·quantization | 비고 |
+   | --- | --- | --- | --- |
+   | `gemma4:e4b` | 6.13 GiB | gemma4·7.5B·Q4_K_M | `gemma4:e2b`보다 큰 chat 모델 |
+   | `mimo-v2.6:9b` | 6.10 GiB | qwen35·9.0B·Q4_K_M | OpenClaw가 사용 |
+   | `tev1:4b-q4_K_M` | 2.59 GiB | qwen35·4.3B·Q4_K_M | `tev1:0.8b-q8_0`보다 큰 결정 모델 |
+   | `huihui_ai/qwen3.5-abliterated:4B-q4_K` | 3.09 GiB | qwen35·4.5B·Q4_K_M | 안전 정렬을 뺀 변형 |
+
+   `bonsai-2:9b`와 `embeddinggemma-2:740m`은 각각 `bonsai-2:9b-q2_0`(digest `c8b5462f8688`),
+   `embeddinggemma-2:740m-q8_0`(digest `f4981a15b998`)과 같은 모델의 다른 tag라 디스크를 더 쓰지 않는다.
+   6 GiB대 모델은 embedding과 함께 실으면 8 GB VRAM을 넘어 일부가 CPU에서 돌 수 있다. 추가·삭제는
+   owner가 `ollama pull`·`ollama rm`으로 하고 이 표를 고친다.
 4. 서버 A에서 확인한다. 응답이 없으면 서버 B의 트레이 앱, 환경 변수, 방화벽 순으로 본다.
 
    ```bash
