@@ -1,0 +1,40 @@
+# OpenClaw on server B exports OTLP/HTTP protobuf (traces, metrics, logs) to
+# HOME's Alloy. Only POSTs to the three OTLP signal paths from
+# OPENCLAW_OTLP_SOURCE_IP match; Alloy's openclaw receiver checks the bearer
+# token (openclaw_otlp_token). Deleting this file is the rollback.
+http:
+  routers:
+    openclaw-otlp:
+      rule: Host(`otlp.{{ env "DEFAULT_URL" }}`) && Method(`POST`) && (Path(`/v1/traces`) || Path(`/v1/metrics`) || Path(`/v1/logs`))
+      entryPoints:
+        - websecure
+      tls: {}
+      middlewares:
+        - openclaw-otlp-source
+        - gateway-standard-chain@file
+        - openclaw-otlp-rate
+        - openclaw-otlp-body
+      service: openclaw-otlp
+
+  middlewares:
+    openclaw-otlp-source:
+      ipAllowList:
+        sourceRange:
+          - '{{ env "OPENCLAW_OTLP_SOURCE_IP" }}/32'
+        ipStrategy:
+          depth: 0
+    # One gateway flushes metrics every 60 s and batches spans and logs.
+    openclaw-otlp-rate:
+      rateLimit:
+        average: 600
+        period: 1m
+        burst: 120
+    openclaw-otlp-body:
+      buffering:
+        maxRequestBodyBytes: 4194304
+
+  services:
+    openclaw-otlp:
+      loadBalancer:
+        servers:
+          - url: http://alloy:4321

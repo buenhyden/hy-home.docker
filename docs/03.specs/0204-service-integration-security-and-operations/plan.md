@@ -1,6 +1,6 @@
 ---
 title: "Service Integration, Security, and Operations Plan"
-version: "2.5.0"
+version: "2.6.0"
 type: "sdlc/plan"
 status: "approved"
 owner: "@buenhyden"
@@ -218,6 +218,7 @@ The order between work units is the Dependencies column of the Work Breakdown ta
 | W86 | 26 | Read cancelled Tasks after live ones in the acceptance check, skip a cancelled row once a live row holds the criterion, and keep cancelled open rows out of the unresolved set; RED/GREEN test | W85 | TSK-0025 | RED/GREEN unit test, full `test_spec_packages`, repository metadata check |
 | W87 | 27 | Let `_submit` read this execution's stored `report.md` when a refused `report_path` names exactly it; plugin 0.4.6; RED/GREEN test | W86 | TSK-0026 | RED/GREEN unit test, full workload `unittest` suite, repository metadata check |
 | W88 | 28 | Move SearXNG's rendered settings from `/run` to `/tmp`; RED/GREEN contract test; restart probe of the same image | W87 | TSK-0027 | RED/GREEN contract test, contract suite, Compose validation, throwaway-container restart probe, live start after recreate |
+| W89 | 29 | Add the authenticated OpenClaw OTLP/HTTP receiver, its Traefik route, secret and docs; after live data, a Grafana dashboard | W88 | TSK-0028 | Contract tests, Alloy syntax, Compose validation, operations catalog, secret schema, live signal readback in Prometheus, Loki and Tempo |
 
 ###### P10 staged admission and acceptance ownership
 <!-- core-payload-level:4 -->

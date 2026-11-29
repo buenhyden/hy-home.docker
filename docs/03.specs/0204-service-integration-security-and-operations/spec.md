@@ -1,6 +1,6 @@
 ---
 title: "Service Integration, Security, and Operations Specification"
-version: "2.6.0"
+version: "2.7.0"
 type: "sdlc/spec"
 status: "approved"
 owner: "@buenhyden"
@@ -690,6 +690,12 @@ Missing permission or target defers only the dependent operation.
     settings copy to `/tmp`, which keeps mode 1777 when Docker starts the
     container again, instead of `/run`, which Docker then remounts as root
     0755. TSK-0027 owns W88.
+29. OpenClaw on server B sends traces, metrics and logs to HOME over OTLP/HTTP
+    protobuf only: Traefik route `openclaw-otlp` admits `POST` to the three
+    OTLP paths from `192.168.0.22`/32 over TLS, Alloy's `openclaw` receiver
+    (unpublished port 4321) checks its own bearer token, and the signals reach
+    Tempo, Prometheus (`service_name="openclaw-gateway"`) and Loki, shown on a
+    Grafana dashboard. TSK-0028 owns W89.
 <!-- markdownlint-enable MD029 -->
 
 ##### Evidence Requirements

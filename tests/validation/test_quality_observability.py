@@ -441,5 +441,71 @@ class HermesObservabilityContractTest(unittest.TestCase):
         )
 
 
+OPENCLAW_ROUTE = ROOT / "infra/01-gateway/traefik/dynamic/openclaw-otlp.yml"
+
+
+class OpenClawObservabilityContractTest(unittest.TestCase):
+    """OpenClaw on server B exports OTLP through Traefik to an authenticated receiver."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.config = ALLOY.read_text(encoding="utf-8")
+        cls.compose = (ROOT / "infra/06-observability/docker-compose.yml").read_text(
+            encoding="utf-8"
+        )
+        cls.route = OPENCLAW_ROUTE.read_text(encoding="utf-8")
+
+    def block(self, header: str) -> str:
+        start = self.config.index(header)
+        return self.config[start : self.config.index("\n}\n", start)]
+
+    def test_receiver_requires_its_own_token_and_fans_out_by_signal(self) -> None:
+        self.assertIn('filename  = "/run/secrets/openclaw_otlp_token"', self.config)
+        self.assertIn(
+            "token = local.file.openclaw_otlp_token.content",
+            self.block('otelcol.auth.bearer "openclaw" {'),
+        )
+        receiver = self.block('otelcol.receiver.otlp "openclaw" {')
+        self.assertIn("auth     = otelcol.auth.bearer.openclaw.handler", receiver)
+        self.assertIn('endpoint = "0.0.0.0:4321"', receiver)
+        self.assertNotIn("grpc", receiver)
+        self.assertIn("traces  = [otelcol.processor.batch.default.input]", receiver)
+        self.assertIn("otelcol.processor.transform.openclaw_logs.input", receiver)
+        self.assertIn("otelcol.processor.transform.openclaw_metrics.input", receiver)
+        self.assertIn(
+            "forward_to = [loki.write.local_loki.receiver]",
+            self.block('otelcol.exporter.loki "openclaw" {'),
+        )
+        relabel = self.block('prometheus.relabel "openclaw_metrics" {')
+        self.assertIn('regex         = "openclaw-gateway"', relabel)
+        self.assertIn("prometheus.remote_write.local_prometheus.receiver", relabel)
+
+    def test_receiver_is_reached_only_through_the_server_b_route(self) -> None:
+        # Not published on the host: Traefik reaches it on alloy_ingress_net.
+        self.assertNotIn(
+            ":4321", self.compose.split("ports:")[1].split("depends_on:")[0]
+        )
+        self.assertIn("      - openclaw_otlp_token\n", self.compose)
+        root = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+        self.assertIn(
+            "  openclaw_otlp_token:\n    file: ./secrets/observability/alloy/openclaw_otlp_token.txt\n",
+            root,
+        )
+        self.assertIn(
+            'Host(`otlp.{{ env "DEFAULT_URL" }}`) && Method(`POST`) && (Path(`/v1/traces`) || Path(`/v1/metrics`) || Path(`/v1/logs`))',
+            self.route,
+        )
+        self.assertIn("'{{ env \"OPENCLAW_OTLP_SOURCE_IP\" }}/32'", self.route)
+        self.assertIn("- openclaw-otlp-source\n", self.route)
+        self.assertIn("url: http://alloy:4321", self.route)
+        traefik = (ROOT / "infra/01-gateway/traefik/docker-compose.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(
+            "OPENCLAW_OTLP_SOURCE_IP: ${OPENCLAW_OTLP_SOURCE_IP:-192.168.0.22}", traefik
+        )
+        self.assertIn("      alloy_ingress_net: {}", traefik)
+
+
 if __name__ == "__main__":
     unittest.main()
