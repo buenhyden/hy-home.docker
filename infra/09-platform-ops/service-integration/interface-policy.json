@@ -2134,13 +2134,13 @@
    "id": "NET-W02-H01",
    "owner": "NET-W02",
    "item": "B resolves every routed name under hy.home.arpa to A 192.168.0.13 and trusts the gateway CA; confirm the resolver location and that ADMIN_UI_ALLOWED_CIDRS admits B for dozzle, open-notebook and redisinsight",
-   "status": "in progress (TSK-0002): A resolves every routed name to 192.168.0.13 and the gateway certificate (SAN hy.home.arpa, *.hy.home.arpa, 192.168.0.13; to 2028-12-17) verifies; ADMIN_UI_ALLOWED_CIDRS resolves to the default that includes 192.168.0.0/16; the LAN DNS instance waits for the owner (RUN-0111); B resolver is NET-W03-H03"
+   "status": "done on server A (TSK-0002 E09): LAN DNS answers hy.home.arpa on 192.168.0.13:53; server B resolves through it with -Server (E10); default B resolution moves with NET-W03-H03"
   },
   {
    "id": "NET-W02-H02",
    "owner": "NET-W02",
    "item": "Restrict the LAN host ports 3100, 3200, 4317, 4318 and 26379 to A's own addresses and the k3d networks with a DOCKER-USER rule (iptables backend observed), keeping 80 and 443 open to B; record the deny from B",
-   "status": "ready (TSK-0002): lan-port-guard.sh and its unit wait for the owner to run RUN-0111; deny check is NET-W04-H02"
+   "status": "applied on server A (TSK-0002 E09); server B deny observed (E10); hy-home.k8s consumer check NOT_RUN (E12)"
   },
   {
    "id": "NET-W02-H03",
@@ -2182,13 +2182,13 @@
    "id": "NET-W04-H02",
    "owner": "NET-W04",
    "item": "After NET-W02-H02, record that B cannot reach the restricted direct ports and A-local consumers still can",
-   "status": "open"
+   "status": "deny from server B observed in TSK-0002 E10; integrated acceptance remains NET-W04"
   },
   {
    "id": "NET-W03-H03",
    "owner": "NET-W03",
    "item": "Server B: add an NRPT rule sending .hy.home.arpa to 192.168.0.13 after RUN-0111 step 3, retire the per-name hosts lines, and trust the HOME mkcert root CA (SHA-256 25:32:26:DD:37:10:C0:FD:C5:07:E6:F5:28:AF:5A:40:8C:CA:E2:A8:98:89:A8:03:F3:0F:9A:D6:C1:F7:BF:FA, valid to 2036-09-16) per runtime; never copy rootCA-key.pem",
-   "status": "ready (TSK-0003): RUN-0111 server B steps written; BLOCKED until the owner runs them on server B after RUN-0111 step 3"
+   "status": "in progress (TSK-0003 E06 FAIL): NRPT needs an elevated session and the root CA must be copied to B first; rerun RUN-0111 steps 9 to 12"
   }
  ],
  "outside_owner": [
