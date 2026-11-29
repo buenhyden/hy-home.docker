@@ -309,6 +309,103 @@ prometheus.relabel "hermes_metrics" {
   }
 }
 
+// OpenClaw on server B (192.168.0.22) exports traces, logs and metrics over
+// OTLP/HTTP protobuf to this authenticated receiver. It is not published on
+// the host: Traefik's openclaw-otlp route (TLS, source 192.168.0.22/32) reaches
+// it on alloy_ingress_net, and the bearer token is checked here. Traces join
+// the Tempo path below, logs go to Loki and metrics keep the attributes
+// OpenClaw bounds by design, under service_name openclaw-gateway.
+local.file "openclaw_otlp_token" {
+  filename  = "/run/secrets/openclaw_otlp_token"
+  is_secret = true
+}
+
+otelcol.auth.bearer "openclaw" {
+  token = local.file.openclaw_otlp_token.content
+}
+
+otelcol.receiver.otlp "openclaw" {
+  http {
+    endpoint = "0.0.0.0:4321"
+    auth     = otelcol.auth.bearer.openclaw.handler
+  }
+
+  output {
+    traces  = [otelcol.processor.batch.default.input]
+    logs    = [otelcol.processor.transform.openclaw_logs.input]
+    metrics = [otelcol.processor.transform.openclaw_metrics.input]
+  }
+}
+
+otelcol.processor.transform "openclaw_logs" {
+  error_mode = "ignore"
+
+  log_statements {
+    context    = "resource"
+    statements = [
+      `set(attributes["loki.resource.labels"], "service.name")`,
+    ]
+  }
+
+  output {
+    logs = [otelcol.exporter.loki.openclaw.input]
+  }
+}
+
+otelcol.exporter.loki "openclaw" {
+  forward_to = [loki.write.local_loki.receiver]
+}
+
+otelcol.processor.transform "openclaw_metrics" {
+  error_mode = "ignore"
+
+  metric_statements {
+    context = "resource"
+    statements = [
+      `keep_keys(attributes, ["service.name", "service.instance.id"])`,
+    ]
+  }
+
+  metric_statements {
+    context = "datapoint"
+    statements = [
+      `set(attributes["service_name"], resource.attributes["service.name"])`,
+    ]
+  }
+
+  output {
+    metrics = [otelcol.processor.batch.openclaw_metrics.input]
+  }
+}
+
+otelcol.processor.batch "openclaw_metrics" {
+  timeout             = "1s"
+  send_batch_size     = 512
+  send_batch_max_size = 1024
+
+  output {
+    metrics = [otelcol.exporter.prometheus.openclaw_metrics.input]
+  }
+}
+
+otelcol.exporter.prometheus "openclaw_metrics" {
+  include_scope_info   = false
+  include_scope_labels = false
+  include_target_info  = false
+  forward_to           = [prometheus.relabel.openclaw_metrics.receiver]
+}
+
+prometheus.relabel "openclaw_metrics" {
+  max_cache_size = 4096
+  forward_to     = [prometheus.remote_write.local_prometheus.receiver]
+
+  rule {
+    action        = "keep"
+    source_labels = ["service_name"]
+    regex         = "openclaw-gateway"
+  }
+}
+
 /*****************************************************************
  * 3. TRACING PIPELINE (Tempo)
  *****************************************************************/

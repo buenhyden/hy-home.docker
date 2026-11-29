@@ -1,13 +1,13 @@
 ---
 title: "Alloy Readiness and Pipeline Recovery Runbook"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-29"
 layer: "operations"
 artifact_id: "RUN-0040"
 parent_ids:
@@ -174,6 +174,53 @@ log를 보존하기 전에 payload, credential, header/cookie, private path를 �
    ```bash
    rg -n 'hermes_otlp_token|4320|otelcol.auth.bearer "hermes"' infra/06-observability/docker-compose.yml infra/06-observability/alloy/config/config.home.alloy
    test -s secrets/observability/alloy/hermes_otlp_token.txt && echo non-empty
+   ```
+
+   서버 B(`192.168.0.22`)의 OpenClaw gateway는 Traefik route `openclaw-otlp`
+   (`https://otlp.${DEFAULT_URL}`, `POST /v1/traces|metrics|logs`만, 출발지
+   `OPENCLAW_OTLP_SOURCE_IP`/32)를 거쳐 Alloy 수신기 `openclaw`(4321, host 비공개,
+   secret `openclaw_otlp_token`)로 trace·metric·log를 보낸다. 서버 B에서 설정할 항목은
+   다음과 같다. 값이 없는 수신이 보이면 아래 순서로 확인한다.
+
+   1. 이름 해석: `otlp.<DEFAULT_URL>`이 `192.168.0.13`으로 해석되어야 한다(`blog-export`와 같은 방식).
+   2. CA 신뢰: gateway 프로세스 환경에 `NODE_EXTRA_CA_CERTS`로 hy-home root CA PEM 경로를 준다.
+   3. plugin: `openclaw plugins install @openclaw/diagnostics-otel` 뒤
+      `openclaw plugins enable diagnostics-otel`. `plugins.allow` 목록이 이미 있으면 기존 항목에
+      `diagnostics-otel`을 더한다(목록을 새로 만들면 다른 plugin이 꺼진다).
+   4. token: HOME의 `secrets/observability/alloy/openclaw_otlp_token.txt` 값을 서버 B gateway
+      환경 변수 `OPENCLAW_OTLP_TOKEN`으로만 둔다. 설정 파일·채팅·로그에 값을 쓰지 않는다.
+   5. `openclaw.json`의 `diagnostics`:
+
+      ```json5
+      diagnostics: {
+        enabled: true,
+        otel: {
+          enabled: true,
+          endpoint: "https://otlp.hy.home.arpa",
+          protocol: "http/protobuf",
+          serviceName: "openclaw-gateway",
+          headers: { Authorization: "Bearer ${OPENCLAW_OTLP_TOKEN}" },
+          traces: true,
+          metrics: true,
+          logs: true,
+          logsExporter: "otlp",
+          sampleRate: 0.2,
+          flushIntervalMs: 60000,
+          captureContent: false,
+        },
+      },
+      ```
+
+      `serviceName`은 정확히 `openclaw-gateway`여야 한다. Alloy는 그 이름의 metric만 남긴다.
+      `captureContent: false`이면 prompt·메시지 본문은 나가지 않는다.
+   6. 확인: 서버 B에서 `openclaw doctor` 또는 `openclaw status --all`의 exporter 상태,
+      HOME에서 Prometheus `{service_name="openclaw-gateway"}`, Loki
+      `{service_name="openclaw-gateway"}`, Tempo의 `service.name=openclaw-gateway` trace.
+      token 없이 보낸 요청은 401, 다른 출발지는 403, 다른 path·method는 404다.
+
+   ```bash
+   rg -n 'openclaw_otlp_token|4321|otelcol.auth.bearer "openclaw"' infra/06-observability/docker-compose.yml infra/06-observability/alloy/config/config.home.alloy
+   test -s secrets/observability/alloy/openclaw_otlp_token.txt && echo non-empty
    ```
 
 6. Label drift or discovery gap이 의심되면 relabel rules와 Compose project filter를 확인한다.
