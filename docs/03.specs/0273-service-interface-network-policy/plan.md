@@ -1,6 +1,6 @@
 ---
 title: 'Service Interface Network Policy Plan'
-version: 0.1.0
+version: 0.2.0
 type: sdlc/plan
 status: draft
 owner: '@buenhyden'
@@ -71,10 +71,14 @@ Delivers [SPEC-0273](spec.md): the interface policy ledger, its checker, POL-011
 | W3 | Interface ledger, checker and test (NET-W01-T03) | W1 | TSK-0001 | `infra/09-platform-ops/service-integration/`, `scripts/validation/check-interface-policy.py`, `tests/validation/test_interface_policy.py`, manifest, workflow contract | AC-0001, AC-0003 | C-01 |
 | W4 | Server B use and route limits per router (NET-W01-T04) | W3 | TSK-0001 | Ledger router rows | AC-0002 | C-01, C-02 |
 | W5 | Minimum flows, handoffs and POL-0111 (NET-W01-T05) | W4 | TSK-0001 | Ledger flows and handoffs, POL-0111, operations README | AC-0004 | C-01, C-03 |
+| W6 | Gateway, TLS, retry, forwarded-header and peer review (NET-W02-T01 to T03) | W5 | TSK-0002 | Ledger handoff status, RES-0002-m0005 | AC-0006 | C-04 |
+| W7 | LAN DNS configuration and RUN-0111 (NET-W02-T02) | W6 | TSK-0002 | `infra/01-gateway/lan-access/`, RUN-0111, POL-0111 | AC-0007 | C-03, C-05 |
+| W8 | LAN direct-port guard and egress analysis (NET-W02-T04) | W6 | TSK-0002 | `infra/01-gateway/lan-access/lan-port-guard.sh`, `infra/01-gateway/lan-access/`, test, manifest, workflow contract | AC-0008 | C-05 |
+| W9 | Owner-run host application and server B checks | W7, W8 | TSK-0002 | Server A host files (owner) | AC-0009 | C-06 |
 
 ##### Dependency Edges
 
-W1 first; W2 and W3 in either order; W4 after W3; W5 last. Rollback is reverting the delivery commit; no runtime changes.
+W1 first; W2 and W3 in either order; W4 after W3; W5 after W4; W6 after W5; W7 and W8 in either order; W9 last, run by the owner. Rollback is reverting the delivery commit; no runtime changes.
 
 #### Verification Plan
 
@@ -85,6 +89,9 @@ W1 first; W2 and W3 in either order; W4 after W3; W5 last. Rollback is reverting
 | C-01 | Ledger and tracked source match and every rule holds | `check-interface-policy.py`, `test_interface_policy` | Static source; not listener, firewall or B use | After each ledger or source change | Automated |
 | C-02 | Router auth and server B use match the middlewares in source | Review of labels and dynamic files against the rows | Reviewer reading; not a live login | Before delivery | Observation |
 | C-03 | Documents meet their profiles and links | Metadata, link and lifecycle checks | Static structure | After document changes | Automated |
+| C-04 | Gateway behaviour matches the decision | Certificate, label and access-log reads on server A; official Traefik docs | Server A view; not server B | Before delivery | Observation |
+| C-05 | The DNS configuration and the guard behave as designed | `test_lan_access`, `dnsmasq --test`, a loopback DNS probe, `lan-port-guard.sh plan` | Not applied on the host | After each change | Automated |
+| C-06 | The host change works on server A and server B | RUN-0111 step results | Owner-run | After the owner applies RUN-0111 | Observation |
 
 ##### Evidence Plan
 

@@ -1,6 +1,6 @@
 ---
 title: "Reference: Docker Compose and Infrastructure"
-version: "1.5.0"
+version: "1.6.0"
 type: "reference/research"
 status: "published"
 owner: "@buenhyden"
@@ -278,6 +278,8 @@ keep their own earlier access dates.
 | S-traefik-file-provider | [Traefik file provider](https://doc.traefik.io/traefik/reference/install-configuration/providers/others/file/) | Mutable reference | 2026-11-29 (v10 package (2026-11-29); not reopened in this run) | Directory-based dynamic configuration with watch | 7 file routers enumerated, including the host Hermes upstream — POL-0111 ledger (SPEC-0273 TSK-0001) | Reload not observed |
 | S-traefik-http-services | [Traefik HTTP services](https://doc.traefik.io/traefik/reference/routing-configuration/http/load-balancing/service/) | Mutable reference | 2026-11-29 (v10 package (2026-11-29); not reopened in this run) | servers[].url sets the backend | File upstreams recorded per router (blog-ingestion, alloy, 10.250.1.128:9119) — POL-0111 ledger (SPEC-0273 TSK-0001) | Upstream reachability not tested |
 | S-traefik-servers-transport | [Traefik ServersTransport](https://doc.traefik.io/traefik/reference/routing-configuration/http/load-balancing/serverstransport/) | Mutable reference | 2026-11-29 (v10 package (2026-11-29); not reopened in this run) | Backend SNI, root CA and timeouts are separate from client TLS | OpenBao backend keeps serverName openbao and its own root CA — POL-0111 ledger (SPEC-0273 TSK-0001) | Certificate validity not read |
+| S-traefik-retry | [Traefik Retry middleware](https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/retry/) | v3.8 docs (edit link on the v3.8 branch); installed 3.8.0 | 2026-11-29 | Retries only when the server does not reply; status retries off by default; POST, LOCK and PATCH retried only with retryNonIdempotentMethod (default false) | gateway-standard-chain keeps req-retry; NET-W02-H03 closed NO_CHANGE — POL-0111 and RUN-0111 (SPEC-0273 TSK-0002) | Streaming and WebSocket behaviour not stated on the page |
+| S-dnsmasq-man | [dnsmasq 2.91 local behaviour](https://thekelleys.org.uk/dnsmasq/docs/dnsmasq-man.html) | Installed dnsmasq 2.91 | 2026-11-29 | address= answers a domain locally; local= keeps the zone off upstreams; no-resolv removes upstream servers | LAN DNS answers only hy.home.arpa; a loopback probe returned A 192.168.0.13, empty AAAA and REFUSED for other names — POL-0111 and RUN-0111 (SPEC-0273 TSK-0002) | Man page not reopened; behaviour taken from the probe |
 
 ## Analysis
 

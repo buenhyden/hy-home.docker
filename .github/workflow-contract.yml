@@ -1075,6 +1075,7 @@
         "tests.lib.ops.test_port_inventory",
         "tests.validation.test_port_contract",
         "tests.validation.test_interface_policy",
+        "tests.validation.test_lan_access",
         "tests.lib.ops.test_openbao_consumer_migration",
         "tests.lib.ops.test_openbao_copy_runtime",
         "tests.validation.test_openbao_consumer_migration_contract",
@@ -2308,6 +2309,8 @@
           "tests/validation/test_port_contract.py",
           "scripts/validation/check-interface-policy.py",
           "tests/validation/test_interface_policy.py",
+          "tests/validation/test_lan_access.py",
+          "infra/01-gateway/lan-access/",
           "tests/fixtures/port-contract/"
         ],
         "suites": [
@@ -2983,6 +2986,8 @@
           "tests/validation/test_port_contract.py",
           "scripts/validation/check-interface-policy.py",
           "tests/validation/test_interface_policy.py",
+          "tests/validation/test_lan_access.py",
+          "infra/01-gateway/lan-access/",
           "tests/fixtures/port-contract/"
         ],
         "root_gate_ids": [

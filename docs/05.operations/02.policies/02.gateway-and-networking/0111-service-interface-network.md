@@ -1,6 +1,6 @@
 ---
 title: 'Service Interface Network Policy'
-version: 0.1.0
+version: 0.2.0
 type: operation/policy
 status: draft
 owner: '@buenhyden'
@@ -70,6 +70,9 @@ next_review_at: '2027-05-27'
 | POL-0111-R8 | 통신 흐름을 기록할 때 | Required: source→destination→protocol→purpose와 관련 interface ID를 원장 `flows`에 둔다 | `check-interface-policy.py` | none |
 | POL-0111-R9 | 결손이 다른 업무에 속할 때 | Required: NET-W02·NET-W03·NET-W04 중 하나의 단일 handoff ID로 넘긴다 | `check-interface-policy.py` | none |
 | POL-0111-R10 | 판정할 때 | Forbidden: `external: true`를 인터넷 공개로, `expose`를 방화벽으로 해석하는 것 | manual | none |
+| POL-0111-R11 | 서버 B가 이름을 풀 때 | Required: 서버 A의 LAN DNS는 `hy.home.arpa`에 A 주소만 답하고 재귀·AAAA·다른 이름 응답을 하지 않는다 | `test_lan_access` | SPEC-0273 TSK-0002 |
+| POL-0111-R12 | LAN `restricted-direct` 포트일 때 | Required: LAN 인터페이스로 들어오는 새 연결을 `HYHOME-LAN-GUARD`로 막고 서버 A 안의 소비자는 그대로 둔다 | `test_lan_access` | SPEC-0273 TSK-0002 |
+| POL-0111-R13 | 클라이언트가 보낸 `X-Forwarded-*`가 있을 때 | Forbidden: 그 값을 source allowlist나 사용자 판단에 쓰는 것; allowlist는 TCP peer(depth 0)를 쓴다 | manual | SPEC-0273 TSK-0002 |
 
 ###### 분류 어휘
 <!-- core-payload-level:4 -->
@@ -97,7 +100,7 @@ next_review_at: '2027-05-27'
 
 | 예외 | 담당 | 위험 | 종료 조건 |
 | --- | --- | --- | --- |
-| Loki 3100, Tempo 3200, Alloy 4317·4318, mng-valkey 26379의 A LAN 주소 publication | @buenhyden | 현재 LAN의 다른 호스트도 닿는다 | `hy-home.k8s`가 host 주소 방식(그쪽 ADR-0046)을 그만두거나, NET-W02-H02가 출발지를 A·k3d로 제한한 뒤 NET-W04-H02가 B 거부를 확인 |
+| Loki 3100, Tempo 3200, Alloy 4317·4318, mng-valkey 26379의 A LAN 주소 publication | @buenhyden | RUN-0111 적용 전에는 LAN의 다른 호스트도 닿는다 | `hy-home.k8s`가 host 주소 방식(그쪽 ADR-0046)을 그만두거나, NET-W02-H02가 출발지를 A·k3d로 제한한 뒤 NET-W04-H02가 B 거부를 확인 |
 | loopback host publication 14개(dev-pg, mng-pg, searxng 등) | @buenhyden | 같은 호스트 프로세스만 닿는다 | 해당 호스트 소비자가 없어질 때 |
 
 #### Enforcement
@@ -106,6 +109,7 @@ next_review_at: '2027-05-27'
 
 - `python3 scripts/validation/check-interface-policy.py`: 원장과 tracked source를 조인해 미분류·고아·중복·분류 어휘·router 인증과 B 기능·직접 접근 예외·flow와 handoff 참조를 검사한다. `--report`는 결합 정책표를 출력한다. dotenv, 변수 치환, Docker를 쓰지 않는다.
 - `python3 -m unittest tests.validation.test_interface_policy`: 위 규칙의 거부 사례와 저장소 원장의 정합을 검사한다.
+- `python3 -m unittest tests.validation.test_lan_access`: R11의 DNS 설정과 R12의 guard 규칙이 원장의 LAN 포트와 맞는지 검사한다. 서버 적용은 RUN-0111이 하고 그 결과는 TSK-0002가 기록한다.
 
 ##### Limits
 
