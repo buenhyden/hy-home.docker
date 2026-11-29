@@ -57,16 +57,23 @@ $Cases = @(
   Case 'file/hermes-webhook.yml/hermes-blog-ingestion-webhook' 'n8n' '/webhook/hermes-blog-ingestion' @(403) 'POST'
 )
 
+# HttpClient with redirects off returns 3xx as a response; Invoke-WebRequest
+# -MaximumRedirection 0 throws on them. Default certificate validation stays on.
+$Handler = [System.Net.Http.HttpClientHandler]::new()
+$Handler.AllowAutoRedirect = $false
+$Client = [System.Net.Http.HttpClient]::new($Handler)
+$Client.Timeout = [TimeSpan]::FromSeconds(20)
+
 $Rows = foreach ($c in $Cases) {
   $ip = (Resolve-DnsName $c.Host -Type A -ErrorAction SilentlyContinue | Where-Object Type -eq 'A').IPAddress -join ','
   $code = ''; $loc = ''
   try {
-    $req = @{ Uri = "https://$($c.Host)$($c.Path)"; Method = $c.Method; MaximumRedirection = 0
-      SkipHttpErrorCheck = $true; TimeoutSec = 20; Headers = $c.Headers }
-    if ($c.Method -eq 'POST') { $req.Body = '{}'; $req.ContentType = 'application/json' }
-    $r = Invoke-WebRequest @req
-    $code = [int]$r.StatusCode; $loc = [string]$r.Headers.Location
-  } catch { $code = 'ERR:' + $_.Exception.GetType().Name }
+    $msg = [System.Net.Http.HttpRequestMessage]::new([System.Net.Http.HttpMethod]::new($c.Method), "https://$($c.Host)$($c.Path)")
+    foreach ($k in $c.Headers.Keys) { [void]$msg.Headers.TryAddWithoutValidation($k, [string]$c.Headers[$k]) }
+    if ($c.Method -eq 'POST') { $msg.Content = [System.Net.Http.StringContent]::new('{}', [Text.Encoding]::UTF8, 'application/json') }
+    $resp = $Client.SendAsync($msg).GetAwaiter().GetResult()
+    $code = [int]$resp.StatusCode; $loc = [string]$resp.Headers.Location
+  } catch { $code = 'ERR:' + $_.Exception.GetBaseException().GetType().Name }
   $ok = ($ip -eq $A) -and ($c.Expect -contains $code) -and (-not $c.Location -or $loc -like "*$($c.Location)*")
   [pscustomobject]@{ Id = $c.Id; Url = "$($c.Method) https://$($c.Host)$($c.Path)"; DnsA = $ip
     Status = $code; Location = ($loc -split '\?')[0]; Expect = ($c.Expect -join '/'); Verdict = $(if ($ok) { 'PASS' } else { 'FAIL' }) }
