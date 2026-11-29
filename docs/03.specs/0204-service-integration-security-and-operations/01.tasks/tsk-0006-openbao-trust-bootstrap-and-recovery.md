@@ -1,10 +1,10 @@
 ---
 title: "OpenBao Trust Bootstrap and Recovery Task"
-version: "0.2.47"
+version: "0.2.48"
 type: "sdlc/task"
 status: "blocked"
 owner: "@buenhyden"
-updated: "2026-11-25"
+updated: "2026-11-29"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0006"
 parent_ids:
@@ -4088,6 +4088,14 @@ items, A1 and B1 are closed (SPEC-0212 TSK-0008), and A3 is done (both restore
 targets removed). B4 v3 is installed, but no W5 has run with it. The first W5
 with v3 starts with `owner-window.sh preflight`. The Evidence rows above are
 unchanged. Their reconciliation stays with the next approved window.
+
+#### Deadline reconciliation 2026-11-29
+
+Asked in chat on 2026-11-29, the owner re-accepted all five POL-0085 window
+residuals until 2027-01-15 with the same scope, controls and closing
+conditions. The renderer token acceptance still covers the Keycloak and
+Grafana paths only; its widening to nine paths stays undecided. No token,
+root or lock changed.
 
 #### Handoff from SPEC-0204 TSK-0013 2026-10-30
 
