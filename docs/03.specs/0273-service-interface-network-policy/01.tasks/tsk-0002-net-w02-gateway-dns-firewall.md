@@ -1,8 +1,8 @@
 ---
 title: "NET-W02 Gateway, DNS and Firewall Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -61,11 +61,19 @@ On 2026-11-29 the user asked to run `prompts/active/NET-W02_traefik_dns_tls_fire
 | Egress (T04) | Members per non-internal network recorded; obs_net, ai_net and n8n_net keep egress for server B Ollama and external calls; mng_data_net, kafka_net, object_net, dev_data_net, secrets_net, mail_net and airflow_net are candidates for `internal: true` after a per-member check (H04, owner decision) |
 | Documents | POL-0111 R11 to R13; RUN-0111 written in draft; ledger handoff status and NET-W03-H03; RES-0002-m0005 retry and dnsmasq rows; SPEC-0273 AC-0006 to AC-0009 |
 
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0273-TSK-0002 | draft | ready | #inputs-and-authority |
+| SPEC-0273-TSK-0002 | ready | in-progress | #work-performed |
+| SPEC-0273-TSK-0002 | in-progress | completed | #criterion-decisions |
+
 ##### Blockers and Decisions
 
 - BLOCKED until the owner runs RUN-0111: the root steps on server A (W9).
 - NET-W03-H03: server B NRPT rule and CA trust.
-- Owner decision: which data networks become internal (H04).
+- H04 closed NO_CHANGE by the owner in chat on 2026-11-30 after a per-member check (E14): every member of kafka_net, secrets_net and object_net keeps egress through obs_net or edge_net, so making them internal removes no egress. In mng_data_net, dev_data_net, mail_net and airflow_net the change would remove the only egress of mng-valkey, mng-pg, dev-pg, dev-valkey, mailpit and the Airflow services. Docker does not publish ports for a container attached only to internal networks (moby#36174), which would break 192.168.0.13:26379 (the hy-home.k8s Argo CD cache) and the loopback 25432, 25433, 1025 and 8025, and airflow-worker would lose all egress.
 - Not changed: `/etc/hosts` on server A, outside this repository; the stale `kafka-connect` line is reported to the owner.
 
 #### Verification Evidence
@@ -86,25 +94,29 @@ On 2026-11-29 the user asked to run `prompts/active/NET-W02_traefik_dns_tls_fire
 | E09 | AC-0009 | W9 | observation | Server A, owner-run 2026-11-30 about 01:05 KST, output pasted in chat | sudo, dnsmasq, ufw, iptables, systemctl | RUN-0111 steps 1 to 7 | 0 | PASS | `dnsmasq --test` OK; `dnsmasq-hy-home-lan` enabled and listening on 192.168.0.13:53 UDP and TCP; UFW allow 53 from 192.168.0.0/24 added; step 4 A rcode 0 with 1 answer, AAAA rcode 0 with none, example.com rcode 5; `lan-port-guard.sh apply` and verify printed the chain; `DOCKER-USER` now holds only the jump `-i enp4s0 -j HYHOME-LAN-GUARD`; unit enabled for multi-user and docker targets. The pre-apply `DOCKER-USER` listing was not captured; the unit was enabled without `--now`; the owner started it later and `systemctl is-active hyhome-lan-port-guard` read active at about 01:40 KST | true | - |
 | E10 | AC-0009 | W9 | observation | Server B (pwsh, blog-data account), 2026-11-30 01:09 to 01:12 KST, output pasted in chat | PowerShell | `Resolve-DnsName grafana.hy.home.arpa -Server 192.168.0.13`; `Test-NetConnection 192.168.0.13` for 3100, 3200, 4317, 4318, 26379 and 443 | 0 | PASS | A record answered by the LAN DNS; the five guarded ports False, 443 True | true | - |
 | E12 | AC-0009 | W9 | observation | Server A, 2026-11-30 | kubectl | hy-home.k8s consumers of the guarded ports after apply | - | NOT_RUN | No kube context for the agent account; the owner checks through hy-home.k8s | true | - |
+| E14 | AC-0009 | W9 | observation | Running containers, 2026-11-30 about 07:10 KST | docker inspect | Members of each non-internal network, their other non-internal networks and host publications | 0 | PASS | As recorded under Blockers and Decisions; H04 closed NO_CHANGE | true | - |
+| E13 | AC-0009 | W9 | observation | Server A about 07:05 KST 2026-11-30, guard active since 01:24 KST; hy-home.k8s `main` cbde9cd1 | systemctl, ps, docker, Loki API, nc | hy-home.k8s consumers of the guarded ports after apply | 0 | PASS | No hy-home.k8s consumer runs today: no k3d node container exists, and the native k3s runs only its default addons (coredns, metrics-server, local-path-provisioner, traefik), without Argo CD, Alloy or Kiali; Loki holds no k8s stream in 24 h. The consumer path hy-home.k8s declares (k3d node containers on a Docker bridge to 192.168.0.13) was tested from a container on a Docker bridge: 3100, 3200, 4317, 4318 and 26379 all open with the guard active. The guard matches only `-i enp4s0`; the five ports are published on 192.168.0.13 only, so 192.168.0.14 does not bypass it. A live k8s consumer is checked again when the cluster is brought up | true | E12 |
 
 ##### Resolution Links
 
-None.
+E13 resolves E12.
 
 #### Acceptance Decision
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, approved SPEC-0273 and its Plan and accepted AC-0001 to AC-0016 in chat on 2026-11-30 after PR #1347 merged (`79d3359ab`).
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0006 | accept | pending | E01,E02,E03,E04 | #remaining-conditions | - | @buenhyden | - |
-| AC-0007 | accept | pending | E05,E06,E08 | #remaining-conditions | - | @buenhyden | - |
-| AC-0008 | accept | pending | E07,E11 | #remaining-conditions | - | @buenhyden | - |
-| AC-0009 | accept | pending | E09,E10,E12 | #remaining-conditions | - | @buenhyden | - |
+| AC-0006 | accept | accepted | E01,E02,E03,E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0007 | accept | accepted | E05,E06,E08 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0008 | accept | accepted | E07,E11 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0009 | accept | accepted | E09,E10,E12,E13,E14 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-Server A steps and the deny from server B passed (E09, E10). Open: the hy-home.k8s consumer check after the guard (E12), server B's NRPT rule and CA trust (TSK-0003), and the owner's H04 decision.
+None. Server A steps and the deny from server B passed (E09, E10); the hy-home.k8s path passed (E13); server B's NRPT and CA trust passed (TSK-0003 E07); H04 closed NO_CHANGE (E14).
 
 #### Handoff
 
@@ -114,7 +126,7 @@ POL-0111 R11 to R13, RUN-0111, `infra/01-gateway/lan-access/` and `infra/01-gate
 
 ##### Next Owner
 
-@buenhyden for RUN-0111 and H04; NET-W03 for NET-W03-H01 to H03; NET-W04 for NET-W04-H01 and H02.
+None; AC-0006 to AC-0009 are accepted and this Task is completed. When the hy-home.k8s cluster is brought up, its owner confirms its Loki, Tempo, OTLP and Valkey consumers again.
 
 ## 적용과 확인
 

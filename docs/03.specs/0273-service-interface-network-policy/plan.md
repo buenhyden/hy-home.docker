@@ -1,8 +1,8 @@
 ---
 title: 'Service Interface Network Policy Plan'
-version: 0.4.0
+version: 0.5.0
 type: sdlc/plan
-status: draft
+status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'

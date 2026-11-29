@@ -1,8 +1,8 @@
 ---
 title: "NET-W01 Inventory and Interface Policy Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -62,6 +62,14 @@ On 2026-11-29 the user asked to run `prompts/active/NET-W01_inventory_policy.md`
 | Server B use (T04) | Each router row names its auth and B function. Blog-export read and ACK and the OpenClaw OTLP route stay B-only; attestation and the Hermes webhook stay A-only; qdrant-api stays vault-notes only. ADR-0061 holds: every SSO-only backend is on its own ingress network; qdrant stays on `edge_net` because it has its own API key |
 | Flows and handoffs (T05) | FL-01 to FL-12 and NET-W02-H01 to H05, NET-W03-H01 and H02, NET-W04-H01 and H02; POL-0111 owns the rules |
 
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0273-TSK-0001 | draft | ready | #inputs-and-authority |
+| SPEC-0273-TSK-0001 | ready | in-progress | #work-performed |
+| SPEC-0273-TSK-0001 | in-progress | completed | #criterion-decisions |
+
 ##### Blockers and Decisions
 
 - The LAN-bound Loki, Tempo, Alloy OTLP and mng-valkey ports have a real consumer, `hy-home.k8s` by host address (its ADR-0046), so they stay `restricted-direct`; restricting their sources is NET-W02-H02.
@@ -95,17 +103,19 @@ None.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, approved SPEC-0273 and its Plan and accepted AC-0001 to AC-0016 in chat on 2026-11-30 after PR #1347 merged (`79d3359ab`).
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | accept | pending | E01,E04,E05,E07,E08 | #remaining-conditions | - | @buenhyden | - |
-| AC-0002 | accept | pending | E06,E10 | #remaining-conditions | - | @buenhyden | - |
-| AC-0003 | accept | pending | E02,E03,E04,E05 | #remaining-conditions | - | @buenhyden | - |
-| AC-0004 | accept | pending | E09 | #remaining-conditions | - | @buenhyden | - |
-| AC-0005 | accept | pending | E08 | #remaining-conditions | - | @buenhyden | - |
+| AC-0001 | accept | accepted | E01,E04,E05,E07,E08 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0002 | accept | accepted | E06,E10 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0003 | accept | accepted | E02,E03,E04,E05 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0004 | accept | accepted | E09 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0005 | accept | accepted | E08 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-The owner approves SPEC-0273 and accepts AC-0001 to AC-0005. Live checks belong to the handoffs: NET-W02-H01 to H05, NET-W03-H01 and H02, NET-W04-H01 and H02.
+None. The handoffs NET-W02-H01 to H05, NET-W03-H01 to H04 and NET-W04-H01 and H02 are closed in TSK-0002 to TSK-0004.
 
 #### Handoff
 
@@ -115,7 +125,7 @@ POL-0111 and `infra/09-platform-ops/service-integration/interface-policy.json` h
 
 ##### Next Owner
 
-@buenhyden for approval and acceptance; NET-W02, NET-W03 and NET-W04 for the handoffs named in the ledger.
+None; AC-0001 to AC-0005 are accepted and this Task is completed.
 
 ## 적용과 확인
 

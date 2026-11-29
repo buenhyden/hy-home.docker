@@ -1,8 +1,8 @@
 ---
 title: "NET-W04 Integrated Acceptance Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -59,11 +59,21 @@ On 2026-11-30 the user asked to run `prompts/active/NET-W04_acceptance_delivery.
 | Refusals (T03) | From B: wrong credentials on searxng-api, prometheus-api and qdrant-api 401; B-only routes stop at authentication (401); A-only attestation, attestation-read and the Hermes webhook 403, also with a forged `X-Forwarded-For`; no AAAA; no recursion; of 16 ports only 80 and 443 answer. From A: a forged `X-Forwarded-For` of B on blog-export-read stays 403 |
 | Failure and recovery (T04) | oauth2-proxy stopped: SSO routes 500, never open; started: 302 again. Traefik recreated: routes, allowlists and the dashboard auth unchanged. Hermes and OpenClaw node restarted: both active with the same endpoints, Alloy receivers `hermes` and `openclaw` keep accepting spans. LAN dnsmasq stopped: B times out on lookup instead of falling back to public DNS; started: B resolves again. Reboot of server A was not run |
 | Defects fixed (T05) | The B script reported 22 false FAILs because `Invoke-WebRequest -MaximumRedirection 0` throws on a redirect; it now uses `HttpClient` with redirects off, and the coverage test keeps every file and machine-API router in it |
-| Open | OpenClaw web search on B did not reach searxng-api after the owner set the provider (NET-W03-H04). The hy-home.k8s consumer check after the port guard stays with its owner (TSK-0002 E12). H04 network decision stays with the owner |
+| Closure | OpenClaw web search on B reached searxng-api with 200 at 02:27 KST, after the 02:12 to 02:16 window of E06 (E11, NET-W03-H04 closed). The hy-home.k8s path passed with no live consumer running (TSK-0002 E13). H04 closed NO_CHANGE (TSK-0002 E14). The refusal for other LAN hosts follows from the guard rule (E12) |
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0273 | draft | approved | #criterion-decisions |
+| SPEC-0273-PLAN-0001 | draft | approved | #criterion-decisions |
+| SPEC-0273-TSK-0004 | draft | ready | #inputs-and-authority |
+| SPEC-0273-TSK-0004 | ready | in-progress | #work-performed |
+| SPEC-0273-TSK-0004 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
-- No third LAN host exists, so "any other LAN host is refused" is shown only from server B.
+- No third LAN host exists; the refusal for other LAN hosts is shown from server B and from the rule (E12).
 - Restart of the clients on server B and a reboot of server A were not run.
 
 #### Verification Evidence
@@ -82,6 +92,8 @@ On 2026-11-30 the user asked to run `prompts/active/NET-W04_acceptance_delivery.
 | E08 | AC-0016 | W16 | observation | Server A 02:02 KST, owner-approved | docker compose, curl | `docker compose --profile core up -d --no-deps --force-recreate traefik`; five routes before and after | 0 | PASS | Same answers before and after; Traefik healthy | true | - |
 | E09 | AC-0016 | W16 | observation | Server A 02:02 KST, owner-approved | systemctl, Prometheus | `systemctl --user restart hermes-gateway openclaw-node`; configs; accepted spans by receiver in 5 minutes | 0 | PASS | Both active; same endpoints; hermes about 62 and openclaw about 12 spans after the restart | true | - |
 | E10 | AC-0016 | W16 | observation | Server A and server B, 2026-11-30 02:10 to 02:11 KST, owner-run | systemctl, PowerShell | Stop `dnsmasq-hy-home-lan`; `Resolve-DnsName` on B; start; `Resolve-DnsName` | 0 | PASS | Timeout while stopped, no public fallback; A 192.168.0.13 after the start | true | - |
+| E11 | AC-0014 | W14 | observation | Traefik log 2026-11-30 02:27 KST, source 192.168.0.22, after the owner set the OpenClaw search provider | docker logs | Requests by router and status | 0 | PASS | searxng-api `GET /search?q=korea+news+today+2026-11-30&format=json` 200 and a second news query 200 over HTTP/1.1 with the API credential; the browser searches go over HTTP/2 to the SSO searxng router instead. The access log carries no user agent; the program is OpenClaw because it is the only B consumer with the searxng-api credential in the ledger. NET-W03-H04 closed | true | - |
+| E12 | AC-0015 | W15 | automated | Branch and server A, 2026-11-30 | bash, docker | `infra/01-gateway/lan-access/lan-port-guard.sh plan`; published host address of loki, tempo, alloy and mng-valkey | 0 | PASS | Each DROP rule matches any source entering on `enp4s0` (no source qualifier) with original destination 192.168.0.13, and the five ports are published on 192.168.0.13 only, so every other LAN host gets the refusal measured from server B. No third LAN host exists to observe it directly | true | - |
 
 ##### Resolution Links
 
@@ -91,16 +103,18 @@ E04 resolves E03.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, approved SPEC-0273 and its Plan and accepted AC-0001 to AC-0016 in chat on 2026-11-30 after PR #1347 merged (`79d3359ab`).
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0013 | accept | pending | E01,E02 | #remaining-conditions | - | @buenhyden | - |
-| AC-0014 | accept | pending | E03,E04,E06 | #remaining-conditions | - | @buenhyden | - |
-| AC-0015 | accept | pending | E05 | #remaining-conditions | - | @buenhyden | - |
-| AC-0016 | accept | pending | E07,E08,E09,E10 | #remaining-conditions | - | @buenhyden | - |
+| AC-0013 | accept | accepted | E01,E02 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0014 | accept | accepted | E03,E04,E06,E11 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0015 | accept | accepted | E05,E12 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0016 | accept | accepted | E07,E08,E09,E10 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-Open before full operational acceptance: NET-W03-H04 (OpenClaw search on B through searxng-api), TSK-0002 E12 (hy-home.k8s consumers after the port guard), and the owner decisions on H04 and on accepting SPEC-0273.
+None for this package. Operational follow-ups outside acceptance: a reboot of server A to confirm that the LAN DNS and the guard come back, restart of the clients on server B, and a hy-home.k8s consumer check once that cluster runs.
 
 #### Handoff
 
@@ -110,7 +124,7 @@ Open before full operational acceptance: NET-W03-H04 (OpenClaw search on B throu
 
 ##### Next Owner
 
-@buenhyden for NET-W03-H04 on server B, the hy-home.k8s check, H04 and SPEC-0273 acceptance.
+None; AC-0013 to AC-0016 are accepted and this Task is completed. @buenhyden runs the operational follow-ups when convenient.
 
 ## 적용과 확인
 

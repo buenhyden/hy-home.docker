@@ -1,8 +1,8 @@
 ---
 title: "NET-W03 Native Clients Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -60,6 +60,14 @@ On 2026-11-30 the user asked to run `prompts/active/NET-W03_native_clients.md`, 
 | Implementation (T04) | No client setting changed: every A contract already met its interface. Server B steps wait for the owner |
 | Ledger | `clients` with five consumers and their uses; checker validates interface references, status vocabulary and evidence for VERIFIED; POL-0111 R14 to R16 |
 
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0273-TSK-0003 | draft | ready | #inputs-and-authority |
+| SPEC-0273-TSK-0003 | ready | in-progress | #work-performed |
+| SPEC-0273-TSK-0003 | in-progress | completed | #criterion-decisions |
+
 ##### Blockers and Decisions
 
 - Server B steps 9 to 12 were run by the owner on 2026-11-30 (E06 failed before elevation; E07 and E08 passed).
@@ -89,15 +97,17 @@ E07 resolves E06.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, approved SPEC-0273 and its Plan and accepted AC-0001 to AC-0016 in chat on 2026-11-30 after PR #1347 merged (`79d3359ab`).
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0010 | accept | pending | E01,E02 | #remaining-conditions | - | @buenhyden | - |
-| AC-0011 | accept | pending | E03,E04,E05 | #remaining-conditions | - | @buenhyden | - |
-| AC-0012 | accept | pending | E06,E07,E08 | #remaining-conditions | - | @buenhyden | - |
+| AC-0010 | accept | accepted | E01,E02 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0011 | accept | accepted | E03,E04,E05 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0012 | accept | accepted | E06,E07,E08 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-Server B steps 9 to 12 passed (E07, E08). Open: the next qdrant-api, searxng-api and storybook-mcp calls from server B without the hosts lines (NET-W04-H01), restart persistence of the clients, and owner acceptance.
+None. Server B steps 9 to 12 passed (E07, E08). qdrant-api and storybook-mcp from server B passed in TSK-0004 E06, searxng-api in TSK-0004 E11 (NET-W03-H04), and A client restart in TSK-0004 E09.
 
 #### Handoff
 
@@ -107,7 +117,7 @@ The ledger `clients`, POL-0111 R14 to R16 and RUN-0111 steps 9 to 12 hold the re
 
 ##### Next Owner
 
-@buenhyden for RUN-0111 on servers A and B; NET-W04 for NET-W04-H01 and H02 and the restart checks.
+None; AC-0010 to AC-0012 are accepted and this Task is completed.
 
 ## 적용과 확인
 
