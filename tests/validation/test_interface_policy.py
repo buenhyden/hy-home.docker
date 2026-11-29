@@ -96,6 +96,22 @@ class InterfacePolicyTests(unittest.TestCase):
         self.assertIn("web/internal: unknown handoff NET-W09-H01", errors)
         self.assertIn("flow FL-01: unknown interface nowhere/internal", errors)
 
+    def test_client_uses_need_known_interfaces_and_evidence(self):
+        ledger = _ledger()
+        ledger["clients"] = [
+            {
+                "id": "CL-1",
+                "uses": [
+                    {"interface": "web/router/web", "status": "VERIFIED"},
+                    {"interface": "nowhere/internal", "status": "MAYBE"},
+                ],
+            }
+        ]
+        errors = checker.check(ledger, self.found)
+        self.assertIn("client CL-1: VERIFIED needs evidence", errors)
+        self.assertIn("client CL-1: unknown interface nowhere/internal", errors)
+        self.assertIn("client CL-1: status is not in the vocabulary", errors)
+
     def test_repository_ledger_matches_source(self):
         self.assertEqual(checker.main([]), 0)
 

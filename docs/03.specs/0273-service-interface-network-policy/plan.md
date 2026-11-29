@@ -1,6 +1,6 @@
 ---
 title: 'Service Interface Network Policy Plan'
-version: 0.2.0
+version: 0.3.0
 type: sdlc/plan
 status: draft
 owner: '@buenhyden'
@@ -75,10 +75,13 @@ Delivers [SPEC-0273](spec.md): the interface policy ledger, its checker, POL-011
 | W7 | LAN DNS configuration and RUN-0111 (NET-W02-T02) | W6 | TSK-0002 | `infra/01-gateway/lan-access/`, RUN-0111, POL-0111 | AC-0007 | C-03, C-05 |
 | W8 | LAN direct-port guard and egress analysis (NET-W02-T04) | W6 | TSK-0002 | `infra/01-gateway/lan-access/lan-port-guard.sh`, `infra/01-gateway/lan-access/`, test, manifest, workflow contract | AC-0008 | C-05 |
 | W9 | Owner-run host application and server B checks | W7, W8 | TSK-0002 | Server A host files (owner) | AC-0009 | C-06 |
+| W10 | Client inventory and ledger `clients` (NET-W03-T01, T02) | W6 | TSK-0003 | Ledger, checker and test | AC-0010 | C-01, C-07 |
+| W11 | Hermes on A function and refusal checks (NET-W03-T03 to T05) | W10 | TSK-0003 | None on the host | AC-0011 | C-07 |
+| W12 | Server B client steps and their run (NET-W03-T03, T04) | W10, W9 | TSK-0003 | RUN-0111 steps 9 to 12 (owner runs on server B) | AC-0012 | C-06 |
 
 ##### Dependency Edges
 
-W1 first; W2 and W3 in either order; W4 after W3; W5 after W4; W6 after W5; W7 and W8 in either order; W9 last, run by the owner. Rollback is reverting the delivery commit; no runtime changes.
+W1 first; W2 and W3 in either order; W4 after W3; W5 after W4; W6 after W5; W7 and W8 in either order; W9 run by the owner; W10 after W6; W11 after W10; W12 after W9 and W10. Rollback is reverting the delivery commit; no runtime changes.
 
 #### Verification Plan
 
@@ -92,6 +95,7 @@ W1 first; W2 and W3 in either order; W4 after W3; W5 after W4; W6 after W5; W7 a
 | C-04 | Gateway behaviour matches the decision | Certificate, label and access-log reads on server A; official Traefik docs | Server A view; not server B | Before delivery | Observation |
 | C-05 | The DNS configuration and the guard behave as designed | `test_lan_access`, `dnsmasq --test`, a loopback DNS probe, `lan-port-guard.sh plan` | Not applied on the host | After each change | Automated |
 | C-06 | The host change works on server A and server B | RUN-0111 step results | Owner-run | After the owner applies RUN-0111 | Observation |
+| C-07 | Clients reach their interfaces with verified TLS and the refusals hold | Calls from server A as the client account; Traefik log and Alloy receiver metrics | Server A view; server B only through server-side records | Before delivery | Observation |
 
 ##### Evidence Plan
 

@@ -1,13 +1,13 @@
 ---
 title: 'Service Interface Network Policy'
-version: 0.2.0
+version: 0.3.0
 type: operation/policy
 status: draft
 owner: '@buenhyden'
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: '2026-11-29'
+updated: '2026-11-30'
 layer: operations
 artifact_id: POL-0111
 parent_ids:
@@ -73,6 +73,9 @@ next_review_at: '2027-05-27'
 | POL-0111-R11 | 서버 B가 이름을 풀 때 | Required: 서버 A의 LAN DNS는 `hy.home.arpa`에 A 주소만 답하고 재귀·AAAA·다른 이름 응답을 하지 않는다 | `test_lan_access` | SPEC-0273 TSK-0002 |
 | POL-0111-R12 | LAN `restricted-direct` 포트일 때 | Required: LAN 인터페이스로 들어오는 새 연결을 `HYHOME-LAN-GUARD`로 막고 서버 A 안의 소비자는 그대로 둔다 | `test_lan_access` | SPEC-0273 TSK-0002 |
 | POL-0111-R13 | 클라이언트가 보낸 `X-Forwarded-*`가 있을 때 | Forbidden: 그 값을 source allowlist나 사용자 판단에 쓰는 것; allowlist는 TCP peer(depth 0)를 쓴다 | manual | SPEC-0273 TSK-0002 |
+| POL-0111-R14 | Docker 밖 프로그램을 연결할 때 | Required: 등록된 `<서비스>.hy.home.arpa`나 원장에 적힌 loopback·LAN 주소를 쓰고 컨테이너 이름·동적 IP·다른 호스트의 localhost를 쓰지 않는다 | manual | SPEC-0273 TSK-0003 |
+| POL-0111-R15 | 클라이언트 TLS를 맞출 때 | Forbidden: `NODE_TLS_REJECT_UNAUTHORIZED=0`, `verify=False`, `curl -k`처럼 검증을 끄는 것; 공개 root CA만 배포하고 개인키는 옮기지 않는다 | manual | SPEC-0273 TSK-0003 |
+| POL-0111-R16 | 소비자를 기록할 때 | Required: 원장 `clients`에 프로그램·실행 환경·사용 interface·상태(VERIFIED, UNSUPPORTED, IMPLEMENTED_UNVERIFIED, NOT_RUN, BLOCKED)·증거를 둔다 | `check-interface-policy.py` | SPEC-0273 TSK-0003 |
 
 ###### 분류 어휘
 <!-- core-payload-level:4 -->
