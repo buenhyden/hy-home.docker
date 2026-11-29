@@ -1,6 +1,6 @@
 ---
 title: "OpenClaw OTLP Ingest Task"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -98,10 +98,11 @@ Prometheus actually stores.
 | E04 | 29 | W89 | method=automated; tool=Python3; command=python3 scripts/validation/check-operations-catalog.py | Branch after the m0021 re-render | PASS | operations-catalog: PASS | required | - |
 | E05 | 29 | W89 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_secret_metadata_sync.PublicSecretSchemaTests | Branch before the owner's `OBS-018` row | FAIL | `openclaw_otlp_token.txt` is declared but has no `SENSITIVE_ENV_VARS.md.example` row | required | - |
 | E06 | 29 | W89 | method=observation; tool=Prometheus, Loki, Tempo APIs, Traefik; command=after the owner's token, Alloy and Traefik recreate and server B config: query service_name=openclaw-gateway in each backend and probe the route without a token and from another source | HOME and server B after the owner's steps | NOT_RUN | Owner steps pending | required | - |
+| E07 | 29 | W89 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_secret_metadata_sync.PublicSecretSchemaTests | Branch after the owner added the `OBS-018` row, 2026-11-29 | PASS | 20 tests OK | required | E05 |
 
 ##### Resolution Links
 
-None yet: E05 and E06 need later rows.
+E07 resolves E05. E06 needs a later row.
 
 #### Acceptance Decision
 
@@ -109,11 +110,11 @@ None yet: E05 and E06 need later rows.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 29 | pending | E01,E02,E03,E04,E05,E06 | Awaiting the secret row, live data and the dashboard | @buenhyden |
+| 29 | pending | E01,E02,E03,E04,E05,E06,E07 | Awaiting live data and the dashboard | @buenhyden |
 
 ##### Remaining Conditions
 
-E05 after the owner's row; E06 after the live steps; then the dashboard.
+E06 after the live steps; then the dashboard.
 
 #### Handoff
 
@@ -123,8 +124,8 @@ RUN-0040 step 5 and GDE-0040 record the path and the server B settings.
 
 ##### Next Owner
 
-@buenhyden adds the `OBS-018` row, creates the token file, recreates Alloy and
-Traefik and configures server B.
+@buenhyden creates the token file, recreates Alloy and Traefik and configures
+server B.
 
 ## 적용과 확인
 
