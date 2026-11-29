@@ -1,13 +1,13 @@
 ---
 title: "SearXNG Recovery Runbook"
-version: "2.4.0"
+version: "2.4.1"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-11-29"
 layer: "operations"
 artifact_id: "RUN-0110"
 parent_ids:
@@ -174,6 +174,12 @@ n8n 재생성이 함께 필요하다.
       `GET /search`만 HOME으로 전달하고, 다른 경로는 404로 거부한다. 프록시는 요청마다 파일을
       읽어 회전 뒤 재시작이 필요 없고, 응답 코드만 기록한다. client의 base URL은
       `http://127.0.0.1:<port>`이다. HOME·Traefik route는 바꾸지 않는다.
+      서버 B의 프록시 port는 `8889`다(`%USERPROFILE%\.searxng\searxng-basic-proxy.cjs`, log의
+      `searxng proxy on 127.0.0.1:8889`). OpenClaw SearXNG plugin의 `baseUrl`은
+      `http://127.0.0.1:8889`이다. `8890`은 HOME이 자기 loopback에 게시한 SearXNG port라 서버 B에서는
+      아무것도 듣지 않는다(2026-11-29 OpenClaw `provider_error`의 원인). 확인은 서버 B에서
+      `curl.exe -s -o NUL -w "%{http_code}" "http://127.0.0.1:8889/search?q=test&format=json"`이
+      200이고, 같은 시각 HOME Traefik log에 `192.168.0.22`의 `searxng-api` 200이 남는 것이다.
    8. Windows에서 loopback 프록시를 배경으로 운영한다. 작업 스케줄러 작업은 부팅 시 시작(`BootTrigger`),
       로그인 없이 창 없이 실행(`S4U`), `cmd` 반복문으로 node가 끝나면 5초 뒤 다시 띄우고, 출력은 프록시 폴더의
       `proxy.log`에 남긴다. 작업 스케줄러의 실패 재시작은 0이 아닌 종료 코드에서 동작하지 않을 수 있어 반복문에
