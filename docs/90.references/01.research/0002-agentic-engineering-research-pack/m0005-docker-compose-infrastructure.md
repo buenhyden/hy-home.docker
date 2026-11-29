@@ -1,10 +1,10 @@
 ---
 title: "Reference: Docker Compose and Infrastructure"
-version: "1.6.0"
+version: "1.7.0"
 type: "reference/research"
 status: "published"
 owner: "@buenhyden"
-updated: "2026-11-29"
+updated: "2026-11-30"
 layer: "references"
 artifact_id: "RES-0002-m0005"
 parent_ids:
@@ -280,6 +280,10 @@ keep their own earlier access dates.
 | S-traefik-servers-transport | [Traefik ServersTransport](https://doc.traefik.io/traefik/reference/routing-configuration/http/load-balancing/serverstransport/) | Mutable reference | 2026-11-29 (v10 package (2026-11-29); not reopened in this run) | Backend SNI, root CA and timeouts are separate from client TLS | OpenBao backend keeps serverName openbao and its own root CA — POL-0111 ledger (SPEC-0273 TSK-0001) | Certificate validity not read |
 | S-traefik-retry | [Traefik Retry middleware](https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/retry/) | v3.8 docs (edit link on the v3.8 branch); installed 3.8.0 | 2026-11-29 | Retries only when the server does not reply; status retries off by default; POST, LOCK and PATCH retried only with retryNonIdempotentMethod (default false) | gateway-standard-chain keeps req-retry; NET-W02-H03 closed NO_CHANGE — POL-0111 and RUN-0111 (SPEC-0273 TSK-0002) | Streaming and WebSocket behaviour not stated on the page |
 | S-dnsmasq-man | [dnsmasq 2.91 local behaviour](https://thekelleys.org.uk/dnsmasq/docs/dnsmasq-man.html) | Installed dnsmasq 2.91 | 2026-11-29 | address= answers a domain locally; local= keeps the zone off upstreams; no-resolv removes upstream servers | LAN DNS answers only hy.home.arpa; a loopback probe returned A 192.168.0.13, empty AAAA and REFUSED for other names — POL-0111 and RUN-0111 (SPEC-0273 TSK-0002) | Man page not reopened; behaviour taken from the probe |
+| S-ms-nrpt | [Add-DnsClientNrptRule](https://learn.microsoft.com/en-us/powershell/module/dnsclient/add-dnsclientnrptrule) | Mutable Microsoft Learn reference | 2026-11-30 | -Namespace with -NameServers sends that namespace to the given DNS server | Server B sends .hy.home.arpa to 192.168.0.13 only; other names keep the B resolver — RUN-0111 steps 9 to 12 and the ledger clients (SPEC-0273 TSK-0003) | Admin requirement and the leading-dot form not stated on the page |
+| S-ms-import-certificate | [Import-Certificate](https://learn.microsoft.com/en-us/powershell/module/pki/import-certificate) | Mutable Microsoft Learn reference | 2026-11-30 | Imports into Cert:\CurrentUser\Root or LocalMachine\Root; documented formats are .sst, .p7b and .cert | The PEM root is converted to .cer before import — RUN-0111 steps 9 to 12 and the ledger clients (SPEC-0273 TSK-0003) | PEM input not documented |
+| S-node-extra-ca | [Node.js NODE_EXTRA_CA_CERTS and --use-system-ca](https://nodejs.org/api/cli.html) | v26.13.1 docs; OpenClaw node on A runs Node 26.10 | 2026-11-30 | NODE_EXTRA_CA_CERTS adds PEM roots and is read only at process start; NODE_USE_SYSTEM_CA or --use-system-ca opts into the OS store | Node clients set one of them in their start environment and restart — RUN-0111 steps 9 to 12 and the ledger clients (SPEC-0273 TSK-0003) | Default Windows store use not stated |
+| S-openclaw-ollama | [OpenClaw Ollama provider](https://docs.openclaw.ai/providers/ollama/configuration) | Current docs; installed OpenClaw 2026.11.5 | 2026-11-30 | OpenClaw uses the native /api/chat with api ollama and a baseUrl without /v1 | The A node config already uses `http://192.168.0.22:11434` with api ollama; NO_CHANGE — RUN-0111 steps 9 to 12 and the ledger clients (SPEC-0273 TSK-0003) | Legacy OpenAI-compatible mode page not read |
 
 ## Analysis
 

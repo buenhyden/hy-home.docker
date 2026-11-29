@@ -1,13 +1,13 @@
 ---
 title: 'Service Interface Network Runbook'
-version: 0.1.0
+version: 0.2.0
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: '2026-11-29'
+updated: '2026-11-30'
 layer: operations
 artifact_id: RUN-0111
 created: '2026-11-29'
@@ -46,7 +46,7 @@ next_review_at: '2027-05-27'
 
 - 서버 A(`enp4s0` `192.168.0.13`)의 host 설정만 다룬다: `/etc/dnsmasq-hy-home-lan.conf`, `dnsmasq-hy-home-lan.service`, `/usr/local/sbin/lan-port-guard.sh`, `hyhome-lan-port-guard.service`. 원본은 `infra/01-gateway/lan-access/`와 `infra/01-gateway/lan-access/lan-port-guard.sh`다.
 - 기존 loopback dnsmasq(`/etc/dnsmasq-hy-home.conf`, `127.0.0.1:5353`)와 systemd-resolved 설정은 바꾸지 않는다.
-- 서버 B의 NRPT 규칙·CA 신뢰·hosts 정리는 NET-W03이 소유한다.
+- 서버 B(Windows `192.168.0.22`)의 클라이언트 설정: 9~12단계의 NRPT 규칙, HOME root CA 신뢰, 이름별 hosts 줄 정리. 소비자별 계약은 원장의 `clients`가 소유한다.
 - 정책 정본: [POL-0111](../../02.policies/02.gateway-and-networking/0111-service-interface-network.md). 분류 원장은 `infra/09-platform-ops/service-integration/interface-policy.json`이다.
 
 #### Preflight
@@ -83,6 +83,10 @@ nftables backend이면 이 runbook을 멈춘다. iptables 규칙을 그대로 �
 | 6 | port guard 설치와 `plan` 확인 | 포트 다섯 개의 DROP 규칙과 `DOCKER-USER` jump | 멈춘다 |
 | 7 | `apply`, 지속 unit 설치 | `verify`가 chain과 jump를 출력 | `rollback` |
 | 8 | B에서 거부, A 안의 소비자 정상 확인 | B: 3100·3200·4317·4318·26379 실패, 443 성공. `hy-home.k8s` 수집 정상 | `rollback` 후 소유자에게 알림 |
+| 9 | B 관리자 PowerShell에서 NRPT 규칙 추가 | `Get-DnsClientNrptRule`에 `.hy.home.arpa` → `192.168.0.13` | `Remove-DnsClientNrptRule`로 되돌린다 |
+| 10 | B에서 HOME root CA 신뢰(지문 대조) | 지문이 원장 NET-W03-H03 값과 같고 브라우저·Node가 검증 | 인증서를 저장소에서 지운다 |
+| 11 | B 프로그램별 이름·TLS·기능 확인 | OpenClaw OTLP·blog-data·MCP가 기존처럼 동작 | 이름별 hosts 줄을 되살린다 |
+| 12 | B의 `hy.home.arpa` 이름별 hosts 줄 정리 | hosts 없이 11단계가 그대로 통과 | 지운 줄을 되살린다 |
 
 1·3단계 명령:
 
@@ -130,6 +134,26 @@ sudo iptables -S DOCKER-USER
 
 8단계 B(PowerShell): `3100,3200,4317,4318,26379,443 | % { Test-NetConnection 192.168.0.13 -Port $_ -InformationLevel Quiet }`는 앞 다섯 개 `False`, 443 `True`여야 한다. A 쪽은 `hy-home.k8s`의 Loki·Tempo·OTLP·Valkey 소비자가 오류 없이 보내는지 그 저장소의 확인 절차로 본다. k3s pod 트래픽은 `cni0`로 들어오므로 `enp4s0` 규칙에 걸리지 않는다.
 
+9~12단계는 서버 B에서 그 프로그램을 실행하는 계정으로 한다(Windows native와 WSL은 신뢰 저장소가 다르다). 9단계(관리자 PowerShell, 3단계 뒤):
+
+```powershell
+Add-DnsClientNrptRule -Namespace ".hy.home.arpa" -NameServers "192.168.0.13"
+Get-DnsClientNrptRule | Where-Object Namespace -Contains ".hy.home.arpa"
+Resolve-DnsName grafana.hy.home.arpa
+```
+
+10단계: 서버 A의 `$(mkcert -CAROOT)/rootCA.pem`만 B로 옮긴다(`rootCA-key.pem`은 옮기지 않는다). `Import-Certificate`는 `.cer`를 받으므로 PEM을 바꿔 넣는다.
+
+```powershell
+certutil -decode rootCA.pem hy-home-root.cer
+(Get-PfxCertificate hy-home-root.cer).GetCertHashString('SHA256')   # 원장 지문과 대조
+Import-Certificate -FilePath hy-home-root.cer -CertStoreLocation Cert:\CurrentUser\Root
+```
+
+Node 프로그램(OpenClaw, MCP client)은 시작 환경에 `NODE_EXTRA_CA_CERTS=<rootCA.pem 경로>`를 두거나 `NODE_USE_SYSTEM_CA=1`로 Windows 저장소를 쓴다. 두 값은 프로세스 시작 때만 읽히므로 설정 뒤 프로그램을 다시 시작한다. WSL은 `/usr/local/share/ca-certificates/hy-home-root.crt`와 `sudo update-ca-certificates`를 쓴다. TLS 검증을 끄지 않는다.
+
+11단계: OpenClaw OTLP는 Alloy `otlp.openclaw` 수신 지표, blog-data는 export 조회 200과 qdrant-api 결과, MCP client는 `/mcp` 초기화로 본다. 서버 A의 Traefik 접근 로그에서 출발지 `192.168.0.22`의 해당 router 응답 코드로 함께 확인한다.
+
 ##### Stop Conditions
 
 - `DOCKER-USER` chain이 없거나 firewall backend가 iptables가 아니다.
@@ -163,6 +187,8 @@ sudo systemctl disable --now hyhome-lan-port-guard dnsmasq-hy-home-lan
 sudo rm /etc/systemd/system/hyhome-lan-port-guard.service /etc/systemd/system/dnsmasq-hy-home-lan.service /etc/dnsmasq-hy-home-lan.conf
 sudo systemctl daemon-reload
 ```
+
+서버 B 쪽 되돌리기(관리자 PowerShell): `Get-DnsClientNrptRule | Where-Object Namespace -Contains ".hy.home.arpa" | Remove-DnsClientNrptRule -Force`, 이름별 hosts 줄 복원. CA 신뢰를 거두려면 `Cert:\CurrentUser\Root`에서 같은 지문의 인증서를 지운다.
 
 롤백은 데이터를 바꾸지 않는다. loopback DNS와 Docker가 만든 규칙은 그대로 남는다.
 

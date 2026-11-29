@@ -1,6 +1,6 @@
 ---
 title: 'Service Interface Network Policy'
-version: 0.2.0
+version: 0.3.0
 type: sdlc/spec
 status: draft
 owner: '@buenhyden'
@@ -55,6 +55,7 @@ The repository owner; the NET-W02 (server, Traefik, DNS, firewall), NET-W03 (hos
 - The minimum connection graph and the NET-W02, NET-W03 and NET-W04 handoffs in the ledger.
 - The SPEC-0271 and ADR-0064 wording that still says `ollama-exporter` is removed, aligned with the owner's decision to keep it.
 - External network sources in RES-0002-m0005.
+- NET-W03: the Docker-external client contracts in the ledger `clients`, their evidence, and the server B client steps in RUN-0111.
 - NET-W02: the gateway, TLS, retry, forwarded-header and peer findings; the LAN DNS instance and the LAN direct-port guard as tracked host configuration, a script and RUN-0111; the egress-network analysis.
 
 ##### Out of Scope
@@ -91,6 +92,9 @@ The repository owner; the NET-W02 (server, Traefik, DNS, firewall), NET-W03 (hos
 - **AC-0007**: A LAN DNS configuration answers only `hy.home.arpa` with server A's address, no AAAA and no other name, and its install and rollback are documented (C-05).
 - **AC-0008**: A guard script and unit restrict the LAN direct ports to traffic that does not enter on the LAN interface, with plan, apply, verify and rollback, and a test that ties its ports to the ledger (C-05).
 - **AC-0009**: The root steps on server A and the deny from server B are recorded after the owner runs RUN-0111 (C-06).
+- **AC-0010**: Each Docker-external consumer found (Hermes and the OpenClaw node on A; OpenClaw, blog-data and MCP clients on B) has a ledger `clients` entry naming its runtime, trust, interfaces, status and evidence, and the checker validates the references (C-01, C-07).
+- **AC-0011**: Hermes on A completes its search, telemetry, crawl, attestation-read and dashboard functions over the recorded endpoints with TLS verified, and the A-side refusals hold (C-07).
+- **AC-0012**: Server B's NRPT, CA and per-runtime trust steps are documented with rollback, and their result on server B is recorded once run (C-06).
 
 ##### Verification Strategy
 
@@ -102,6 +106,7 @@ The repository owner; the NET-W02 (server, Traefik, DNS, firewall), NET-W03 (hos
 | C-04 | Gateway behaviour matches the decision | Certificate, label and access-log reads on server A; official Traefik docs | Server A view; not server B | Before delivery | Observation |
 | C-05 | The DNS configuration and the guard behave as designed | `test_lan_access`, `dnsmasq --test`, a loopback DNS probe, `lan-port-guard.sh plan` | Not applied on the host | After each change | Automated |
 | C-06 | The host change works on server A and server B | RUN-0111 step results | Owner-run | After the owner applies RUN-0111 | Observation |
+| C-07 | Clients reach their interfaces with verified TLS and the refusals hold | Calls from server A as the client account; Traefik log and Alloy receiver metrics | Server A view; server B only through server-side records | Before delivery | Observation |
 
 ## 적용과 확인
 
