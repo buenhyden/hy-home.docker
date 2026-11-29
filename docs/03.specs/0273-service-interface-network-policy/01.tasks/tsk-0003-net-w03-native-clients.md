@@ -1,6 +1,6 @@
 ---
 title: "NET-W03 Native Clients Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -62,7 +62,7 @@ On 2026-11-30 the user asked to run `prompts/active/NET-W03_native_clients.md`, 
 
 ##### Blockers and Decisions
 
-- BLOCKED: server B client checks and steps 9 to 12 (no access); they follow RUN-0111 step 3 on server A.
+- Server B steps 9 to 12 were run by the owner on 2026-11-30 (E06 failed before elevation; E07 and E08 passed).
 - IMPLEMENTED_UNVERIFIED: the Hermes attestation POST and ingestion webhook (no call in the log window).
 - No restart test of Hermes or OpenClaw was run, to avoid interrupting the running agents; NET-W04 records restart persistence.
 
@@ -78,10 +78,12 @@ On 2026-11-30 the user asked to run `prompts/active/NET-W03_native_clients.md`, 
 | E04 | AC-0011 | W11 | observation | Prometheus inside its container, 2026-11-30 | wget | `increase(otelcol_receiver_accepted_spans_total[24h])` by receiver | 0 | PASS | otlp.hermes about 18,165 spans; otlp.openclaw about 4,268 | true | - |
 | E05 | AC-0011 | W11 | observation | Server A, 2026-11-30 | curl, openssl | searxng-api without and with a wrong credential; qdrant-api, blog-export-read and openclaw-otlp from A; prometheus-api wrong credential; Alloy 4320 without the bearer; an unrelated CA and a wrong hostname | 0 | PASS | 302, 401, 403, 403, 403, 401, 401; verify codes 21 and 62 | true | - |
 | E06 | AC-0012 | W12 | observation | Server B (pwsh, non-elevated), 2026-11-30 01:12 to 01:13 KST, output pasted in chat | PowerShell | RUN-0111 steps 9 and 10 | 1 | FAIL | `Add-DnsClientNrptRule` refused: NRPT needs an elevated session; `certutil -decode rootCA.pem` found no file because the root CA was not yet copied to B, so `Get-PfxCertificate` and `Import-Certificate` had no input. Default resolution still comes from the hosts file: `Resolve-DnsName grafana.hy.home.arpa` shows the hosts aliases as a CNAME to qdrant.hy.home.arpa with A 192.168.0.13 | true | - |
+| E07 | AC-0012 | W12 | observation | Server B, elevated pwsh, 2026-11-30 01:23 to 01:25 KST, output pasted in chat | PowerShell | RUN-0111 steps 9 and 10 | 0 | PASS | NRPT `.hy.home.arpa` → 192.168.0.13 listed. The HOME root CA was already trusted in CurrentUser and LocalMachine Root (SHA-1 D52C0715…6D62); the copied `rootCA.pem` hashes to SHA-256 2532 26DD…F7BF FA, matching the ledger, and its re-import changed nothing | true | E06 |
+| E08 | AC-0012 | W12 | observation | Server B 2026-11-30 01:30 KST (pasted); server A Traefik log and Prometheus for the following 15 minutes | PowerShell, docker logs, Prometheus | RUN-0111 steps 11 and 12: hosts lines removed with a backup; `Clear-DnsClientCache`; `Resolve-DnsName`; `Invoke-WebRequest`; requests from 192.168.0.22 by router | 0 | PASS | `grafana.hy.home.arpa` resolves to A 192.168.0.13 with TTL 0 from the LAN DNS; `/api/health` 200 with default TLS verification. From 192.168.0.22: openclaw-otlp 30 × 200, blog-export-read 200, grafana 200; Alloy `otlp.openclaw` accepted about 47 spans in 10 minutes. qdrant-api, searxng-api and storybook-mcp had no call in the window | true | - |
 
 ##### Resolution Links
 
-None.
+E07 resolves E06.
 
 #### Acceptance Decision
 
@@ -91,11 +93,11 @@ None.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0010 | accept | pending | E01,E02 | #remaining-conditions | - | @buenhyden | - |
 | AC-0011 | accept | pending | E03,E04,E05 | #remaining-conditions | - | @buenhyden | - |
-| AC-0012 | accept | pending | E06 | #remaining-conditions | - | @buenhyden | - |
+| AC-0012 | accept | pending | E06,E07,E08 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-Rerun RUN-0111 steps 9 and 10 on server B as corrected (elevated PowerShell for NRPT; copy rootCA.pem first), then steps 11 and 12 (E06 FAIL until then). NET-W04 records restart persistence and the full B acceptance.
+Server B steps 9 to 12 passed (E07, E08). Open: the next qdrant-api, searxng-api and storybook-mcp calls from server B without the hosts lines (NET-W04-H01), restart persistence of the clients, and owner acceptance.
 
 #### Handoff
 

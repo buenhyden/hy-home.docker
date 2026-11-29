@@ -1,6 +1,6 @@
 ---
 title: "NET-W02 Gateway, DNS and Firewall Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -83,7 +83,7 @@ On 2026-11-29 the user asked to run `prompts/active/NET-W02_traefik_dns_tls_fire
 | E07 | AC-0008 | W8 | automated | Branch | bash, shellcheck, Python 3 | `infra/01-gateway/lan-access/lan-port-guard.sh plan`; `shellcheck`; `python3 -m unittest tests.validation.test_lan_access` | 0 | PASS | Five DROP rules and one DOCKER-USER jump; 5 tests OK | true | - |
 | E08 | AC-0007 | W7 | automated | Branch | Python 3 | `check-interface-policy.py`; `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-operations-catalog.py` | 0 | PASS | No violation | true | - |
 | E11 | AC-0008 | W8 | automated | Branch | Python 3 | `check-script-manifest.py`; `python3 -m unittest tests.lib.test_surface_ownership` | 0 | PASS | No violation | true | - |
-| E09 | AC-0009 | W9 | observation | Server A, owner-run 2026-11-30 about 01:05 KST, output pasted in chat | sudo, dnsmasq, ufw, iptables, systemctl | RUN-0111 steps 1 to 7 | 0 | PASS | `dnsmasq --test` OK; `dnsmasq-hy-home-lan` enabled and listening on 192.168.0.13:53 UDP and TCP; UFW allow 53 from 192.168.0.0/24 added; step 4 A rcode 0 with 1 answer, AAAA rcode 0 with none, example.com rcode 5; `lan-port-guard.sh apply` and verify printed the chain; `DOCKER-USER` now holds only the jump `-i enp4s0 -j HYHOME-LAN-GUARD`; unit enabled for multi-user and docker targets. The pre-apply `DOCKER-USER` listing was not captured; the unit was enabled without `--now`, so it reads inactive until the next boot or `systemctl start` | true | - |
+| E09 | AC-0009 | W9 | observation | Server A, owner-run 2026-11-30 about 01:05 KST, output pasted in chat | sudo, dnsmasq, ufw, iptables, systemctl | RUN-0111 steps 1 to 7 | 0 | PASS | `dnsmasq --test` OK; `dnsmasq-hy-home-lan` enabled and listening on 192.168.0.13:53 UDP and TCP; UFW allow 53 from 192.168.0.0/24 added; step 4 A rcode 0 with 1 answer, AAAA rcode 0 with none, example.com rcode 5; `lan-port-guard.sh apply` and verify printed the chain; `DOCKER-USER` now holds only the jump `-i enp4s0 -j HYHOME-LAN-GUARD`; unit enabled for multi-user and docker targets. The pre-apply `DOCKER-USER` listing was not captured; the unit was enabled without `--now`; the owner started it later and `systemctl is-active hyhome-lan-port-guard` read active at about 01:40 KST | true | - |
 | E10 | AC-0009 | W9 | observation | Server B (pwsh, blog-data account), 2026-11-30 01:09 to 01:12 KST, output pasted in chat | PowerShell | `Resolve-DnsName grafana.hy.home.arpa -Server 192.168.0.13`; `Test-NetConnection 192.168.0.13` for 3100, 3200, 4317, 4318, 26379 and 443 | 0 | PASS | A record answered by the LAN DNS; the five guarded ports False, 443 True | true | - |
 | E12 | AC-0009 | W9 | observation | Server A, 2026-11-30 | kubectl | hy-home.k8s consumers of the guarded ports after apply | - | NOT_RUN | No kube context for the agent account; the owner checks through hy-home.k8s | true | - |
 
@@ -104,7 +104,7 @@ None.
 
 ##### Remaining Conditions
 
-Server A steps and the deny from server B passed (E09, E10). Open: the hy-home.k8s consumer check after the guard (E12), `systemctl start hyhome-lan-port-guard` so the unit state matches the live rules, server B's NRPT rule and CA trust (TSK-0003), and the owner's H04 decision.
+Server A steps and the deny from server B passed (E09, E10). Open: the hy-home.k8s consumer check after the guard (E12), server B's NRPT rule and CA trust (TSK-0003), and the owner's H04 decision.
 
 #### Handoff
 
