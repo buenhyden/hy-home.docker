@@ -10095,8 +10095,8 @@
     "operations-subject": {
       "prefix": "OPS-",
       "width": 4,
-      "high_water": 111,
-      "next_number": 112,
+      "high_water": 112,
+      "next_number": 113,
       "reserved_history": [
         5,
         7,

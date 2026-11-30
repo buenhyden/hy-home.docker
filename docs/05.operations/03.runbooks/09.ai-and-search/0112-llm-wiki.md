@@ -1,0 +1,134 @@
+---
+title: 'LLM Wiki Operations Runbook'
+version: 0.1.0
+type: operation/runbook
+status: draft
+owner: '@buenhyden'
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+updated: '2026-11-30'
+layer: operations
+artifact_id: RUN-0112
+created: '2026-11-30'
+next_review_at: '2027-05-28'
+---
+
+# LLM Wiki Operations Runbook
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+독자는 아래 역할 본문에서 이 문서가 제공하는 정보와 판단을 확인합니다.
+
+### 책임과 적용 범위
+
+적용 대상과 유지 책임은 frontmatter와 역할 본문의 범위 선언이 소유합니다.
+
+## 내용 계약
+
+### 입력과 전제
+
+실제 입력과 전제는 아래 역할 본문의 해당 항목을 따릅니다.
+
+### 본문과 규칙
+
+#### Trigger and Scope
+
+##### Trigger
+
+`alert_rules.local.wiki.yml`의 경보가 울리거나, 독립 LLM Wiki(project `hy-home-llm-wiki`)의 데이터를 복원해야 할 때 씁니다. 목표는 원인을 좁혀 회복시키고, 회복하지 못하면 공개 세대를 그대로 두고 다음 소유자에게 넘기는 것입니다.
+
+##### Targets
+
+서버 B Ollama와 임베딩 모델, Wiki 앱이 보내는 지표, dev-pg의 Wiki DB, Qdrant의 Wiki 세대와 alias가 대상입니다. Wiki 앱 코드와 container는 Wiki workspace가 소유하므로 여기서는 상태 확인과 Docker 쪽 자원만 다룹니다. 계약은 `infra/09-platform-ops/project-registration/wiki-consumer/operations-contract.json`, 경보 규칙은 `infra/06-observability/prometheus/config/alert_rules/alert_rules.local.wiki.yml`, 서버 B 모델 자체의 복구는 [Ollama 런북](0056-ollama.md)이 소유합니다.
+
+#### Preflight
+
+##### Authority
+
+읽기 확인은 운영자가 바로 할 수 있습니다. 서비스 재시작, alias 전환, DB 복원, dead letter 재처리는 각각 소유자 승인이 필요합니다. 필요한 비밀은 이름으로만 다룹니다: `qdrant_api_key`(관리 키, 서버 A 전용), `dev_pg_admin_password`, Wiki AppRole의 secret ID. 값은 출력하지 않습니다.
+
+##### Environment
+
+경보 이름, 시작 시각, 마지막 검증 세대와 현재 alias가 가리키는 collection을 먼저 적습니다. 복원 전에는 원본을 덮지 않을 독립 대상을 준비합니다.
+
+#### Procedure
+
+##### Steps
+
+| Step | Action | Expected Result | On Failure |
+| --- | --- | --- | --- |
+| 1 | 경보별 첫 확인(아래 표) | 원인이 의존 서비스인지 Wiki 앱인지 나뉨 | 둘 다 아니면 Wiki 앱 소유자에게 넘김 |
+| 2 | 서버 B 장애면 B를 복구 | `ollama_up`이 1로 돌아오고 경보 해제 | [Ollama 런북](0056-ollama.md)으로 넘김. A에 대체 모델을 띄우지 않음 |
+| 3 | 모델 누락이면 같은 digest로 다시 받음 | `ollama_model_info{model_name="embeddinggemma-2:740m"}` 복귀 | digest가 다르면 새 세대 재색인으로 전환 |
+| 4 | 색인 지연·오류면 마지막 수집의 PARTIAL 사유 확인 | 원인 제거 뒤 새 세대가 검증되고 alias 전환 | 공개 세대를 유지하고 Wiki 앱 소유자에게 넘김 |
+| 5 | dead letter는 사유를 확인하고 승인 뒤 같은 멱등키로 재처리 | 작업이 succeeded와 검증된 receipt로 끝남 | 재처리하지 않고 사유를 기록 |
+| 6 | 데이터 복원이 필요하면 아래 복원 순서를 따름 | 독립 대상에서 digest와 조회가 맞음 | 원본을 건드리지 않고 중단 |
+
+| 경보 | 먼저 확인할 것 |
+| --- | --- |
+| `ServerBOllamaDown` | 서버 B 전원과 Ollama 서비스, A에서 `curl -s http://192.168.0.22:11434/api/version` |
+| `WikiEmbeddingModelMissing` | `curl -s http://192.168.0.22:11434/api/tags`에 `embeddinggemma-2:740m`과 기록된 digest가 있는지 |
+| `WikiTelemetryLost` | Wiki 앱 container 상태와 Alloy의 Wiki OTLP 수신기 |
+| `WikiJobBacklogStale` | n8n dispatch 실행 기록, 앱 worker, 서버 B 경보 |
+| `WikiDeadLetterJobs` | dead letter 사유. 자동 재처리하지 않습니다 |
+| `WikiIndexStale` | 마지막 검증 세대와 수집 PARTIAL 사유 |
+| `WikiRetrievalErrorRate` | Qdrant·dev-pg 경보와 앱 로그의 SEARCH_ERROR 원인 |
+| `WikiAuthUnavailable` | Keycloak·OpenBao 상태와 앱의 token hash 조회. 이전 허용 cache로 응답하지 않습니다 |
+
+복원 순서는 다음과 같습니다.
+
+1. Wiki DB를 독립 대상에 복원합니다. pgBackRest는 cluster 전체를, 논리 백업은 관리자 `pg_dump --clean --if-exists`를 씁니다. reader 역할의 dump는 RLS 때문에 실패하므로 쓰지 않습니다.
+2. 행 수와 digest를 원본 시점 기록과 비교합니다.
+3. tombstone을 먼저 적용합니다.
+4. 살아 있는 chunk만 새 세대 collection으로 재생성합니다(`collection.py --generation-only`).
+5. 검증한 세대로 alias를 전환합니다(`collection.py --switch-from <이전> --switch-to <새>`). snapshot에는 alias가 없으므로 복원 뒤 반드시 다시 만듭니다.
+6. 허용 조회와 거부 조회를 함께 실행하고, 같은 멱등키 작업이 다시 적용되지 않는지 확인한 뒤 소비자를 전환합니다.
+
+##### Stop Conditions
+
+digest가 다르거나, 삭제된 본문이 조회되거나, 독립 대상이 아닌 원본에 쓰기가 필요하면 멈춥니다. 서버 B가 회복되지 않은 상태에서 새 세대를 공개하지 않습니다.
+
+#### Verification
+
+##### Expected Results
+
+경보 해제 시각, 공개 세대와 alias, 복원 digest와 조회 결과를 Task에 기록합니다. 비밀값과 렌더링된 설정 전체는 기록하지 않습니다.
+
+##### Unverified Conditions
+
+Wiki 앱이 아직 없어서 앱 지표 경보, 실제 Wiki 데이터 복원, 실제 장애에서 알림이 가는 경로는 관찰하지 않았습니다. 규칙은 promtool, 복원 순서는 합성 자료의 격리 drill(SPEC-0274 TSK-0005)로만 확인했습니다. 앱 배포 뒤 실제 경보 한 번과 독립 복원 한 번이 관찰되면 확인됩니다.
+
+#### Escalation
+
+##### Next Owner
+
+Wiki 앱 문제는 Wiki workspace 소유자, 서버 B 모델은 [Ollama 런북](0056-ollama.md), 공유 dev-pg·Qdrant 장애는 각 서비스 런북으로 넘깁니다.
+
+##### Recovery or Forward Repair
+
+복원은 독립 대상에서만 하며 원본을 덮지 않습니다. alias 전환은 `--rollback`으로 이전 세대로 되돌릴 수 있고, 이전 세대는 확인이 끝날 때까지 지우지 않습니다.
+
+## 적용과 확인
+
+### 적용 방법
+
+역할 본문이 제시한 절차나 읽기 순서를 따릅니다.
+
+### 확인 기준
+
+이 문서가 명시한 확인 기준과 한계만 적용하며 실행·검증·수용은 서로 구분합니다.
+
+## 관계와 출처
+
+### 관련 문서
+
+역할 본문은 현재 소유자와 의존 문서 참조를 유지합니다.
+
+### 외부 근거
+
+외부 근거와 그 한계는 역할 본문의 기술을 따르며, 인용은 권한을 부여하지 않습니다.

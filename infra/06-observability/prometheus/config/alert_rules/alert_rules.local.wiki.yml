@@ -1,0 +1,101 @@
+# LLM Wiki (project hy-home-llm-wiki, SPEC-0274 TSK-0005).
+# Dependency rules read the existing ollama-exporter series for server B.
+# App rules read the metrics named in the Wiki operations contract; they stay
+# silent until the Wiki app exports them, and WikiTelemetryLost fires only
+# after the app has reported once, so "not deployed" and "collection lost"
+# stay apart. Labels carry no query, user, token or document path.
+groups:
+  - name: Wiki_dependencies
+    rules:
+      - alert: ServerBOllamaDown
+        expr: ollama_up{job="ollama-exporter",expected_state!="off"} == 0
+        for: 10m
+        labels:
+          severity: warning
+          domain: ai
+        annotations:
+          summary: '서버 B Ollama 응답 없음'
+          description: 'ollama-exporter가 10분 넘게 서버 B Ollama에 닿지 못했습니다. Wiki 임베딩과 Hermes·OpenClaw의 B 모델 호출이 실패합니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md'
+
+      - alert: WikiEmbeddingModelMissing
+        expr: |
+          ollama_up{job="ollama-exporter",expected_state!="off"} == 1
+          unless on (instance) ollama_model_info{model_name="embeddinggemma-2:740m"}
+        for: 10m
+        labels:
+          severity: warning
+          domain: ai
+        annotations:
+          summary: 'Wiki 임베딩 모델 없음'
+          description: '서버 B Ollama는 응답하지만 embeddinggemma-2:740m이 목록에 없습니다. 새 세대를 만들 수 없습니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md'
+
+  - name: Wiki_app
+    rules:
+      - alert: WikiTelemetryLost
+        expr: max_over_time(wiki_build_info[1d]) unless wiki_build_info
+        for: 10m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: 'Wiki telemetry 끊김'
+          description: '지난 하루 안에 보고하던 Wiki 앱 지표가 10분 넘게 들어오지 않습니다. 앱 중단이나 OTLP 수집 장애입니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md'
+
+      - alert: WikiJobBacklogStale
+        expr: max by (job_type) (wiki_job_oldest_pending_age_seconds) > 3600
+        for: 15m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: 'Wiki 작업 지연'
+          description: '{{ $labels.job_type }} 작업이 1시간 넘게 처리되지 않았습니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md'
+
+      - alert: WikiDeadLetterJobs
+        expr: sum by (job_type) (increase(wiki_jobs_dead_letter_total[1h])) > 0
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: 'Wiki dead letter 발생'
+          description: '{{ $labels.job_type }} 작업이 지난 1시간 동안 dead letter로 갔습니다. 자동 재처리하지 않습니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md'
+
+      - alert: WikiIndexStale
+        expr: time() - max(wiki_index_verified_generation_timestamp_seconds) > 172800
+        for: 30m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: 'Wiki 색인 오래됨'
+          description: '검증된 세대가 이틀 넘게 갱신되지 않았습니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md'
+
+      - alert: WikiRetrievalErrorRate
+        expr: |
+          sum(rate(wiki_retrieval_responses_total{status="SEARCH_ERROR"}[10m]))
+            / sum(rate(wiki_retrieval_responses_total[10m])) > 0.1
+        for: 10m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: 'Wiki 검색 오류 증가'
+          description: 'Wiki 조회의 10% 넘게 SEARCH_ERROR로 끝납니다. 현재 비율: {{ $value | humanizePercentage }}'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md'
+
+      - alert: WikiAuthUnavailable
+        expr: sum(rate(wiki_retrieval_responses_total{status="AUTH_UNAVAILABLE"}[5m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: 'Wiki 권한 판단 불가'
+          description: 'Wiki가 5분 넘게 권한을 판단하지 못해 조회를 거부하고 있습니다. 이전 허용 cache로 응답하지 않습니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md'
