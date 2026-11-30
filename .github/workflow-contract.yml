@@ -1042,6 +1042,7 @@
         "tests.lib.ops.test_wiki_preparation",
         "tests.lib.ops.test_docs_retrieval_eval",
         "tests.validation.test_wiki_preparation_contracts",
+        "tests.validation.test_wiki_consumer_contract",
         "tests.validation.test_sec01_ci_routing",
         "tests.lib.ops.test_smtp_proof",
         "tests.validation.test_supabase_smtp_fixture_storage",
@@ -1877,7 +1878,10 @@
           "scripts/lib/ops/docs_retrieval_eval.py",
           "tests/lib/ops/test_docs_retrieval_eval.py",
           "tests/lib/ops/test_wiki_preparation.py",
-          "tests/validation/test_wiki_preparation_contracts.py"
+          "tests/validation/test_wiki_preparation_contracts.py",
+          "scripts/validation/check-wiki-consumer.py",
+          "tests/validation/test_wiki_consumer_contract.py",
+          "infra/09-platform-ops/project-registration/wiki-consumer/"
         ],
         "suites": [
           "repository-integrity"
@@ -2747,7 +2751,10 @@
           "scripts/lib/ops/docs_retrieval_eval.py",
           "tests/lib/ops/test_docs_retrieval_eval.py",
           "tests/lib/ops/test_wiki_preparation.py",
-          "tests/validation/test_wiki_preparation_contracts.py"
+          "tests/validation/test_wiki_preparation_contracts.py",
+          "scripts/validation/check-wiki-consumer.py",
+          "tests/validation/test_wiki_consumer_contract.py",
+          "infra/09-platform-ops/project-registration/wiki-consumer/"
         ],
         "root_gate_ids": [
           "leaf.repository-integrity-regressions"

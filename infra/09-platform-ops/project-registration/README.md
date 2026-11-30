@@ -1,13 +1,13 @@
 ---
 title: "외부 프로젝트 인프라 등록 계약"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-30"
 ---
 
 # 외부 프로젝트 인프라 등록 계약
@@ -64,6 +64,8 @@ include하지 않습니다. 실제 프로젝트 ID와 자원 범위가 승인되
   비밀값 없는 합성 입력의 허용·거절 검사.
 - [`wiki-preparation/`](wiki-preparation/README.md): 실제 앱·자원 생성 없이
   미래 LLM Wiki의 합성 계약, fixture와 수용 기준을 준비하는 패키지.
+- [`wiki-consumer/`](wiki-consumer/README.md): 독립 LLM Wiki가 소비할 원천·자원·소비자·
+  소유권과 미정 값을 기록하는 실제 계약과 검사기.
 
 ##### Interfaces
 
