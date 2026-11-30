@@ -1,6 +1,6 @@
 ---
 title: "명세 패키지"
-version: "2.0.6"
+version: "2.0.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -84,6 +84,7 @@ Task와 그 상태는 각 package가 소유하므로 여기에 옮겨 적지 않
 | [0272-exam-public-data-app-planning/](./0272-exam-public-data-app-planning/) | 공무원 시험·공공데이터 앱(v10 D13) 기획 연구 RES-0097의 작성 계획과 기록 |
 | [0273-service-interface-network-policy/](./0273-service-interface-network-policy/) | root 서비스·router·host publication별 네트워크 분류 원장, 검증기, POL-0111과 NET-W02·03·04 인계(v10 NET-W01) |
 | [0274-wiki-consumption-contract/](./0274-wiki-consumption-contract/) | 독립 LLM Wiki의 소비 계약, 공유 자원, 작업 dispatch, 접근·자격, 관측·백업·복원과 문서 정합화(v10 WIKI-01~07; 통합 인수는 Wiki 앱 대기) |
+| [0275-vault-readiness-retirement/](./0275-vault-readiness-retirement/) | 격리 readiness 시험 도구와 샘플 배포 리허설에 남은 HashiCorp Vault 퇴역(OpenBao로 대체됨) |
 
 ###### Current Items
 <!-- core-payload-level:4 -->
@@ -110,6 +111,7 @@ package 하나가 직접 하위 디렉터리 하나입니다. 디렉터리 이�
 | SPEC-0272 | [시험·공공데이터 앱 기획](./0272-exam-public-data-app-planning/) | 공무원 시험·공공데이터 앱(v10 D13) 기획 연구 RES-0097의 작성 계획과 기록 |
 | SPEC-0273 | [서비스 interface 네트워크 정책](./0273-service-interface-network-policy/) | root 서비스·router·host publication별 네트워크 분류 원장, 검증기, POL-0111과 NET-W02·03·04 인계(v10 NET-W01) |
 | SPEC-0274 | [LLM Wiki 소비 계약](./0274-wiki-consumption-contract/) | 독립 LLM Wiki의 소비 계약, 공유 자원, 작업 dispatch, 접근·자격, 관측·백업·복원과 문서 정합화(v10 WIKI-01~07; 통합 인수는 Wiki 앱 대기) |
+| SPEC-0275 | [Vault readiness 퇴역](./0275-vault-readiness-retirement/) | 격리 readiness 시험 도구와 샘플 배포 리허설에 남은 HashiCorp Vault 퇴역(OpenBao로 대체됨) |
 
 처분된 package의 본문은 Git 이력에서 찾습니다.
 package가 removal review 준비 상태인지는 [SDLC](../00.workspace/03.process/sdlc.md#sequence)

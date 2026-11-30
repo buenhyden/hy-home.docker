@@ -1,13 +1,13 @@
 ---
 title: "Security Tier Architecture Description"
-version: "3.0.0"
+version: "3.0.1"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-30"
 layer: "architecture"
 artifact_id: "AD-0003"
 parent_ids:
@@ -135,8 +135,9 @@ valid Raft snapshot is not an isolated semantic restore.
 are selected by `core`, `dev`, `local`, `security` or `secrets` and join
 `secrets_net` and `obs_net`; `openbao` also joins `edge_net`. The root Compose
 project owns shared networks, secrets and selection, so leaf-only Compose
-execution is not root-stack readiness evidence. The preserved Vault data path
-stays out of service and never shares storage with OpenBao. Prometheus declares
+execution is not root-stack readiness evidence. The former Vault data tree
+was disposed of on 2026-09-25 (POL-0021), and the isolated readiness rig no
+longer runs Vault (SPEC-0275), so no Vault component remains. Prometheus declares
 an `openbao` scrape job (`infra/06-observability/prometheus/config/prometheus.dev.yml`);
 scrape success is not asserted here.
 
