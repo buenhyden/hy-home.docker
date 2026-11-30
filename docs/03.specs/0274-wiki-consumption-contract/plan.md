@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Consumption Contract Plan'
-version: 0.4.0
+version: 0.5.0
 type: sdlc/plan
 status: draft
 owner: '@buenhyden'
@@ -82,10 +82,15 @@ The interface ledger of SPEC-0273 for service and client identifiers; the prepar
 | W14 | Decision policy (WIKI-03-T03) | W12 | TSK-0003 | `wiki-dispatch/dispatch_policy.py` | AC-0014 | C-07 |
 | W15 | Node, credential and runner boundaries (WIKI-03-T04) | W13 | TSK-0003 | Validator rules, wiki-dispatch README | AC-0015 | C-05, C-07 |
 | W16 | Isolated import, records and delivery (WIKI-03-T05) | W13, W14, W15 | TSK-0003 | `tests/validation/test_wiki_dispatch.py`, workflow contract and its pinned test | AC-0016 | C-08 |
+| W17 | Principal, route and action contract (WIKI-04-T01) | W16 | TSK-0004 | `infra/09-platform-ops/project-registration/wiki-consumer/access-policy.json`, `scripts/validation/check-wiki-access.py`, manifest | AC-0017 | C-09 |
+| W18 | OpenBao policies, issue, rotation and revocation (WIKI-04-T02) | W17 | TSK-0004 | `infra/03-security/openbao/config/policies/wiki-api.hcl`, `wiki-worker.hcl`, OpenBao README | AC-0018 | C-09, C-10 |
+| W19 | Qdrant and PostgreSQL grant rules (WIKI-04-T03) | W17 | TSK-0004 | Access contract `token_rules` and `stores` | AC-0019 | C-06, C-09 |
+| W20 | Retrieval response states (WIKI-04-T04) | W17 | TSK-0004 | `retrieval-response.schema.json`, `fixtures/retrieval-cases.json` | AC-0020 | C-09 |
+| W21 | Client handoff and delivery (WIKI-04-T05) | W18, W19, W20 | TSK-0004 | Access contract `handoffs`, `tests/validation/test_wiki_access.py`, workflow contract and its pinned test | AC-0021 | C-02 |
 
 ##### Dependency Edges
 
-W1 to W5 in order; W6 after W5; W7 to W10 after W6 in any order; W11 after them; W12 to W16 for WIKI-03 after W11. Rollback is reverting the delivery commit; no live resource is created.
+W1 to W5 in order; W6 after W5; W7 to W10 after W6 in any order; W11 after them; W12 to W16 for WIKI-03 after W11; W17 to W21 for WIKI-04 after W16. Rollback is reverting the delivery commit; no live resource is created.
 
 #### Verification Plan
 
@@ -100,6 +105,8 @@ W1 to W5 in order; W6 after W5; W7 to W10 after W6 in any order; W11 after them;
 | C-05 | Engines and the server B model are as recorded | Read-only reads on server A and calls to server B Ollama | One host view at one time; no write to a live service | Before delivery | Observation |
 | C-07 | The dispatch binding, definition and policy hold | `check-wiki-dispatch.py`, `test_wiki_dispatch` | Static definition and pure policy; not a live engine | After each dispatch change | Automated |
 | C-08 | The definition imports into the running n8n version | `HYHOME_INTEGRATION=1` run of `test_wiki_dispatch.IsolatedN8nImportTests` | Throwaway container without network; not the live n8n | After each definition change | Automated |
+| C-09 | The access contract and retrieval states hold | `check-wiki-access.py`, `test_wiki_access` | Static contract, policy files and synthetic cases; not a live API | After each access change | Automated |
+| C-10 | The OpenBao policies behave as designed | `HYHOME_INTEGRATION=1` run of `test_wiki_access.IsolatedOpenBaoTests` | Throwaway dev server without network; not the live OpenBao | After each policy change | Automated |
 | C-06 | The definitions behave as designed in isolation | `HYHOME_INTEGRATION=1` run of `test_wiki_shared_resources` on throwaway containers from the running images | Synthetic data and dummy keys; not the live services | After each definition change | Automated |
 
 ##### Evidence Plan
