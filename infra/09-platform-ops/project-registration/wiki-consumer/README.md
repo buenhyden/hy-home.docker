@@ -1,6 +1,6 @@
 ---
 title: "LLM Wiki 소비 계약"
-version: "1.0.0"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -68,6 +68,9 @@ Git 원천 4개의 ref·불변 revision·권리·수집 경로, Git 수집 완�
 - [`wiki-consumer.json`](wiki-consumer.json): 2026-11-30 기준 실제 계약.
 - [`check-wiki-consumer.py`](../../../../scripts/validation/check-wiki-consumer.py): schema와 의미 규칙 검사기.
 - [`test_wiki_consumer_contract.py`](../../../../tests/validation/test_wiki_consumer_contract.py): 정상 1건과 거부 사례 시험.
+- [`access-policy.json`](access-policy.json): 주체·route·method·scope·host별 접근 계약, 자격 수명·회전·철회, Qdrant 토큰 발급 규칙, NET-W02·NET-W03 인계.
+- [`retrieval-response.schema.json`](retrieval-response.schema.json)과 [`fixtures/retrieval-cases.json`](fixtures/retrieval-cases.json): 검색 응답 상태 계약과 합성 사례. 유효 근거가 없으면 답변 생성을 호출하지 않고, 권한 판단에 실패하면 cache를 쓰지 않으며, 삭제된 근거는 반환하지 않습니다.
+- [`check-wiki-access.py`](../../../../scripts/validation/check-wiki-access.py)와 [`test_wiki_access.py`](../../../../tests/validation/test_wiki_access.py): 접근 계약·응답 상태 검사기와 격리 OpenBao 시험.
 - 작업 기록: SPEC-0274 TSK-0001 ([문서 색인](../../../../docs/README.md)).
 
 ##### Interfaces
