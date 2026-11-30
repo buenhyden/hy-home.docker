@@ -125,7 +125,10 @@ class WikiConsumerContractTests(unittest.TestCase):
             "PRODUCER_READY with open blockers",
         )
         self.assertRefused(
-            lambda d: d["handoffs"][0].update(blocked_by=[]), "BLOCKED needs blocked_by"
+            lambda d: next(h for h in d["handoffs"] if h["state"] == "BLOCKED").update(
+                blocked_by=[]
+            ),
+            "BLOCKED needs blocked_by",
         )
         self.assertRefused(
             lambda d: d["backlog"][0]["takes"].append("wiki-graph"),
