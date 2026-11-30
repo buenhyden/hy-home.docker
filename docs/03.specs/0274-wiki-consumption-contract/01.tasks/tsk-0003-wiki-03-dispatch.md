@@ -1,8 +1,8 @@
 ---
 title: "WIKI-03 Wiki Job Dispatch Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -71,6 +71,14 @@ On 2026-11-30 the user asked to run `prompts/active/WIKI-03_workflow_jobs_handof
 | W-08 | [OpenBao AppRole](https://openbao.org/docs/auth/approle/) | 2026-11-30 | OpenBao on server A | The dispatch credential is an n8n header credential bound in the private import copy; its issue and rotation belong to WIKI-04 |
 | N-02 | [Docker Compose networking](https://docs.docker.com/compose/how-tos/networking) | 2026-11-30 | Docker Compose 5.6.1 | The Wiki API will be reached by its Compose service name from the n8n worker; no host client gets a container address |
 
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0274-TSK-0003 | draft | ready | #inputs-and-authority |
+| SPEC-0274-TSK-0003 | ready | in-progress | #work-performed |
+| SPEC-0274-TSK-0003 | in-progress | completed | #criterion-decisions |
+
 ##### Blockers and Decisions
 
 - BLOCKED_DEPENDENCY: the Wiki job API endpoint, its schema and the `wiki-dispatch-api` credential (wiki-app, WIKI-04); registration and activation wait for them.
@@ -100,15 +108,19 @@ None.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, approved SPEC-0274 and its Plan and accepted the criteria below in chat on 2026-11-30 as producer acceptance after the WIKI-07 rerun on `main` `bae840a57`; integration stays with TSK-0007.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0012 | accept | pending | E01 | #remaining-conditions | - | @buenhyden | - |
-| AC-0013 | accept | pending | E02,E03 | #remaining-conditions | - | @buenhyden | - |
-| AC-0014 | accept | pending | E04 | #remaining-conditions | - | @buenhyden | - |
-| AC-0015 | accept | pending | E05 | #remaining-conditions | - | @buenhyden | - |
-| AC-0016 | accept | pending | E06,E07,E08 | #remaining-conditions | - | @buenhyden | - |
+| AC-0012 | accept | accepted | E01 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0013 | accept | accepted | E02,E03 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0014 | accept | accepted | E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0015 | accept | accepted | E05 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0016 | accept | accepted | E06,E07,E08 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
+
+The criteria are accepted. The items below stay open as owner or integration steps; TSK-0007 tracks them:
 
 The owner approves and accepts AC-0012 to AC-0016. Registration and activation wait for the Wiki job API and the credential; the product run stays NOT_RUN until then.
 

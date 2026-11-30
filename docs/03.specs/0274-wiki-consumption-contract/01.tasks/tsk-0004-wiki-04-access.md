@@ -1,8 +1,8 @@
 ---
 title: "WIKI-04 Wiki Access, Credentials and Retrieval States Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -74,6 +74,14 @@ On 2026-11-30 the user asked to run `prompts/active/WIKI-04_auth_clients_provena
 | N-19 | [Node.js CLI](https://nodejs.org/api/cli.html) | 2026-11-30 | OpenClaw on Node | The handoff forbids `--ssl-verify false`; OpenClaw keeps the NET-W03 CA settings |
 | N-20 | [HTTPX SSL](https://www.python-httpx.org/advanced/ssl/) | 2026-11-30 | Hermes on Python | Hermes verifies through the OS store, as measured in NET-W03 |
 
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0274-TSK-0004 | draft | ready | #inputs-and-authority |
+| SPEC-0274-TSK-0004 | ready | in-progress | #work-performed |
+| SPEC-0274-TSK-0004 | in-progress | completed | #criterion-decisions |
+
 ##### Blockers and Decisions
 
 - BLOCKED: applying the policies, creating the AppRoles and issuing credentials wait for the owner's approval of live creation (WIKI-02) and the Wiki app.
@@ -105,15 +113,19 @@ None.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, approved SPEC-0274 and its Plan and accepted the criteria below in chat on 2026-11-30 as producer acceptance after the WIKI-07 rerun on `main` `bae840a57`; integration stays with TSK-0007.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0017 | accept | pending | E01 | #remaining-conditions | - | @buenhyden | - |
-| AC-0018 | accept | pending | E02,E03,E09 | #remaining-conditions | - | @buenhyden | - |
-| AC-0019 | accept | pending | E04 | #remaining-conditions | - | @buenhyden | - |
-| AC-0020 | accept | pending | E05 | #remaining-conditions | - | @buenhyden | - |
-| AC-0021 | accept | pending | E06,E07,E08 | #remaining-conditions | - | @buenhyden | - |
+| AC-0017 | accept | accepted | E01 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0018 | accept | accepted | E02,E03,E09 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0019 | accept | accepted | E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0020 | accept | accepted | E05 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0021 | accept | accepted | E06,E07,E08 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
+
+The criteria are accepted. The items below stay open as owner or integration steps; TSK-0007 tracks them:
 
 The owner approves and accepts AC-0017 to AC-0021. Live policy, AppRole and credential issue follow the WIKI-02 creation approval; the client entries and the live retrieval, refusal and revocation runs follow the Wiki endpoint.
 

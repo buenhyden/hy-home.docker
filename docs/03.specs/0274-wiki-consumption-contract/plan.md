@@ -1,8 +1,8 @@
 ---
 title: 'LLM Wiki Consumption Contract Plan'
-version: 0.7.0
+version: 0.8.0
 type: sdlc/plan
-status: draft
+status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
@@ -96,10 +96,15 @@ The interface ledger of SPEC-0273 for service and client identifiers; the prepar
 | W28 | Status reconciliation (WIKI-06-T02) | W27 | TSK-0006 | SPEC-0212 Plan, SPEC-0212 TSK-0122, TSK-0123 and TSK-0125 | AC-0028 | C-03 |
 | W29 | Agent and hook boundary (WIKI-06-T03) | W27 | TSK-0006 | `.agents/skills/knowledge-map-agent/SKILL.md` | AC-0029 | C-14 |
 | W30 | References, D14 disposition and delivery (WIKI-06-T04) | W28, W29 | TSK-0006 | Stage 03 index | AC-0030 | C-02, C-03 |
+| W31 | Version binding and test selection (WIKI-07-T01) | W30 | TSK-0007 | TSK-0007 | AC-0031 | C-15 |
+| W32 | Representative knowledge, source and permission flows (WIKI-07-T02) | W31 | TSK-0007 | None in this workspace | AC-0032 | C-16 |
+| W33 | Hermes A and OpenClaw B use (WIKI-07-T03) | W31 | TSK-0007 | None in this workspace; NET-W03 owns the client files | AC-0033 | C-16 |
+| W34 | Failure, independent restore and regression (WIKI-07-T04) | W31 | TSK-0007 | None in this workspace | AC-0034 | C-16 |
+| W35 | Documents, Git and cleanup (WIKI-07-T05) | W32, W33, W34 | TSK-0007 | SPEC-0274, Stage 03 index | AC-0035 | C-03 |
 
 ##### Dependency Edges
 
-W1 to W5 in order; W6 after W5; W7 to W10 after W6 in any order; W11 after them; W12 to W16 for WIKI-03 after W11; W17 to W21 for WIKI-04 after W16; W22 to W26 for WIKI-05 after W21; W27 to W30 for WIKI-06 after W26. Rollback is reverting the delivery commit; no live resource is created.
+W1 to W5 in order; W6 after W5; W7 to W10 after W6 in any order; W11 after them; W12 to W16 for WIKI-03 after W11; W17 to W21 for WIKI-04 after W16; W22 to W26 for WIKI-05 after W21; W27 to W30 for WIKI-06 after W26; W31 to W35 for WIKI-07 after W30. Rollback is reverting the delivery commit; no live resource is created.
 
 #### Verification Plan
 
@@ -120,6 +125,8 @@ W1 to W5 in order; W6 after W5; W7 to W10 after W6 in any order; W11 after them;
 | C-12 | The rules behave as designed | `test_wiki_operations.WikiAlertRuleNativeTests` with the running Prometheus image | Synthetic series in promtool; not live alerts | After each rule change | Automated |
 | C-13 | Restore reproduces the data without deleted bodies | `HYHOME_INTEGRATION=1` run of `test_wiki_operations.IsolatedRestoreDrillTests` | Throwaway containers with synthetic rows; not the live services | After each restore-path change | Automated |
 | C-14 | Agent and provider surfaces stay consistent | `provider_surface_renderer.py --check`, `check-agent-governance-contract.py` | Static repository surfaces | After an agent document change | Automated |
+| C-15 | Producer handoffs hold at the current version | All Wiki checkers and tests, including the opt-in isolated classes, on the current `main`; read-only live regression reads | Current source and isolated containers; not the Wiki application | At each integration attempt | Automated |
+| C-16 | The product flow works end to end | Real requests through the Wiki application from Hermes A and OpenClaw B, failure injection and an independent restore | The Wiki application and both hosts | When the Wiki application exists | Observation |
 | C-06 | The definitions behave as designed in isolation | `HYHOME_INTEGRATION=1` run of `test_wiki_shared_resources` on throwaway containers from the running images | Synthetic data and dummy keys; not the live services | After each definition change | Automated |
 
 ##### Evidence Plan

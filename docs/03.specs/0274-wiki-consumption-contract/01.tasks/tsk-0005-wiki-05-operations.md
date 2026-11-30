@@ -1,8 +1,8 @@
 ---
 title: "WIKI-05 Wiki Observability, Backup and Restore Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -71,6 +71,14 @@ On 2026-11-30 the user asked to run `prompts/active/WIKI-05_observability_backup
 | W-01 | [PostgreSQL 18 Row Security](https://www.postgresql.org/docs/18/ddl-rowsecurity.html) | 2026-11-30 | 18.7 | Restores and dumps use the administrator; a reader dump fails under RLS (TSK-0002) |
 | W-04 | [Qdrant Ollama Embeddings](https://qdrant.tech/documentation/embeddings/ollama/) | 2026-11-30 | Ollama 0.40.19 | A changed model digest means a new generation and a full re-embed |
 
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0274-TSK-0005 | draft | ready | #inputs-and-authority |
+| SPEC-0274-TSK-0005 | ready | in-progress | #work-performed |
+| SPEC-0274-TSK-0005 | in-progress | completed | #criterion-decisions |
+
 ##### Blockers and Decisions
 
 - PLANNED_OUTPUT: the Wiki OTLP receiver and its secret, and the app's metrics and health endpoints (Wiki app).
@@ -104,15 +112,19 @@ E06 resolves E05; E11 resolves E10.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, approved SPEC-0274 and its Plan and accepted the criteria below in chat on 2026-11-30 as producer acceptance after the WIKI-07 rerun on `main` `bae840a57`; integration stays with TSK-0007.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0022 | accept | pending | E01,E02 | #remaining-conditions | - | @buenhyden | - |
-| AC-0023 | accept | pending | E03,E10,E11 | #remaining-conditions | - | @buenhyden | - |
-| AC-0024 | accept | pending | E04 | #remaining-conditions | - | @buenhyden | - |
-| AC-0025 | accept | pending | E05,E06 | #remaining-conditions | - | @buenhyden | - |
-| AC-0026 | accept | pending | E07,E08,E09,E12 | #remaining-conditions | - | @buenhyden | - |
+| AC-0022 | accept | accepted | E01,E02 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0023 | accept | accepted | E03,E10,E11 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0024 | accept | accepted | E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0025 | accept | accepted | E05,E06 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0026 | accept | accepted | E07,E08,E09,E12 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
+
+The criteria are accepted. The items below stay open as owner or integration steps; TSK-0007 tracks them:
 
 The approved Prometheus reload ran after the merge (E12). The owner approves and accepts AC-0022 to AC-0026 and sets the RPO and RTO targets.
 

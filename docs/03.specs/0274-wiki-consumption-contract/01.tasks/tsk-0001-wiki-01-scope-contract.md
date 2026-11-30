@@ -1,8 +1,8 @@
 ---
 title: "WIKI-01 Scope and Consumption Contract Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -113,6 +113,14 @@ No new engine is proposed: every resource is an allocation on a shared service a
 | Git delivery | Recorded at merge |
 | Document lifecycle | SPEC-0274 Spec, Plan and this Task `draft` |
 
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0274-TSK-0001 | draft | ready | #inputs-and-authority |
+| SPEC-0274-TSK-0001 | ready | in-progress | #work-performed |
+| SPEC-0274-TSK-0001 | in-progress | completed | #criterion-decisions |
+
 ##### Blockers and Decisions
 
 - BLOCKED: the Wiki repository name, visibility and location (owner); the generation (WIKI-01-H01) waits for them.
@@ -146,15 +154,19 @@ None.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, approved SPEC-0274 and its Plan and accepted the criteria below in chat on 2026-11-30 as producer acceptance after the WIKI-07 rerun on `main` `bae840a57`; integration stays with TSK-0007.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | accept | pending | E02 | #remaining-conditions | - | @buenhyden | - |
-| AC-0002 | accept | pending | E08 | #remaining-conditions | - | @buenhyden | - |
-| AC-0003 | accept | pending | E03,E04,E05,E06 | #remaining-conditions | - | @buenhyden | - |
-| AC-0004 | accept | pending | E01,E10 | #remaining-conditions | - | @buenhyden | - |
-| AC-0005 | accept | pending | E07,E09 | #remaining-conditions | - | @buenhyden | - |
+| AC-0001 | accept | accepted | E02 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0002 | accept | accepted | E08 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0003 | accept | accepted | E03,E04,E05,E06 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0004 | accept | accepted | E01,E10 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0005 | accept | accepted | E07,E09 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
+
+The criteria are accepted. The items below stay open as owner or integration steps; TSK-0007 tracks them:
 
 The owner approves SPEC-0274 and accepts AC-0001 to AC-0005. The repository name and visibility stay open; they block only the generation step.
 

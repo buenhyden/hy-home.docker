@@ -1,8 +1,8 @@
 ---
 title: "WIKI-02 Shared Wiki Resources Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -98,6 +98,14 @@ On 2026-11-30 the user asked to set the project ID and run WIKI-02. Asked in thi
 | W-04 | [Qdrant Ollama Embeddings](https://qdrant.tech/documentation/embeddings/ollama/) | 2026-11-30 | Ollama 0.40.19 | The client embeds and writes the vector; Qdrant never calls Ollama |
 | N-01, N-02 | Network sources in the v10 package | 2026-11-30 | Traefik v3.8.0 | No new route: the app reaches dev-pg and Qdrant inside Docker; a LAN route, if needed, goes to NET-W02 |
 
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0274-TSK-0002 | draft | ready | #inputs-and-authority |
+| SPEC-0274-TSK-0002 | ready | in-progress | #work-performed |
+| SPEC-0274-TSK-0002 | in-progress | completed | #criterion-decisions |
+
 ##### Blockers and Decisions
 
 - BLOCKED (owner): live creation of the database, roles and collection; then `project.py` with the manifest and `collection.py` with the management key run once.
@@ -136,16 +144,20 @@ E12 resolves E10 and E11.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, approved SPEC-0274 and its Plan and accepted the criteria below in chat on 2026-11-30 as producer acceptance after the WIKI-07 rerun on `main` `bae840a57`; integration stays with TSK-0007.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0006 | accept | pending | E01,E13 | #remaining-conditions | - | @buenhyden | - |
-| AC-0007 | accept | pending | E02,E03,E14 | #remaining-conditions | - | @buenhyden | - |
-| AC-0008 | accept | pending | E04,E15 | #remaining-conditions | - | @buenhyden | - |
-| AC-0009 | accept | pending | E05 | #remaining-conditions | - | @buenhyden | - |
-| AC-0010 | accept | pending | E06,E16 | #remaining-conditions | - | @buenhyden | - |
-| AC-0011 | accept | pending | E07,E08,E09,E10,E11,E12 | #remaining-conditions | - | @buenhyden | - |
+| AC-0006 | accept | accepted | E01,E13 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0007 | accept | accepted | E02,E03,E14 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0008 | accept | accepted | E04,E15 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0009 | accept | accepted | E05 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0010 | accept | accepted | E06,E16 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0011 | accept | accepted | E07,E08,E09,E10,E11,E12 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
+
+The criteria are accepted. The items below stay open as owner or integration steps; TSK-0007 tracks them:
 
 The owner approves and accepts AC-0006 to AC-0011. Live creation is held; once approved, the two provisioners run once on server A and the isolated results are confirmed against the live services. Product integration stays NOT_RUN until the Wiki app exists (WIKI-07).
 

@@ -1,8 +1,8 @@
 ---
 title: "WIKI-06 Wiki Document, Spec and Agent Hygiene Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -118,6 +118,16 @@ On 2026-11-30 the user asked to run `prompts/active/WIKI-06_docs_specs_agent_hyg
 | W-13 | [OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) | 2026-11-30 | Not applicable | No document change widens an access rule; the WIKI-04 contract stays the owner |
 | W-14 | [GitHub Merging a pull request](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request) | 2026-11-30 | Repository rules | Delivery waits for the required checks; no rule is bypassed |
 
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0274 | draft | approved | #criterion-decisions |
+| SPEC-0274-PLAN-0001 | draft | approved | #criterion-decisions |
+| SPEC-0274-TSK-0006 | draft | ready | #inputs-and-authority |
+| SPEC-0274-TSK-0006 | ready | in-progress | #work-performed |
+| SPEC-0274-TSK-0006 | in-progress | completed | #criterion-decisions |
+
 ##### Blockers and Decisions
 
 - Not re-verified: the shared conversation's v6 archive (103 requirements, 605 acceptance cases, 16 audit items) is not in the package.
@@ -143,14 +153,18 @@ None.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, approved SPEC-0274 and its Plan and accepted the criteria below in chat on 2026-11-30 as producer acceptance after the WIKI-07 rerun on `main` `bae840a57`; integration stays with TSK-0007.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0027 | accept | pending | E01 | #remaining-conditions | - | @buenhyden | - |
-| AC-0028 | accept | pending | E02 | #remaining-conditions | - | @buenhyden | - |
-| AC-0029 | accept | pending | E03 | #remaining-conditions | - | @buenhyden | - |
-| AC-0030 | accept | pending | E04 | #remaining-conditions | - | @buenhyden | - |
+| AC-0027 | accept | accepted | E01 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0028 | accept | accepted | E02 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0029 | accept | accepted | E03 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0030 | accept | accepted | E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
+
+The criteria are accepted. The items below stay open as owner or integration steps; TSK-0007 tracks them:
 
 The owner approves and accepts AC-0027 to AC-0030, and decides SPEC-0274 as a whole after WIKI-07.
 
