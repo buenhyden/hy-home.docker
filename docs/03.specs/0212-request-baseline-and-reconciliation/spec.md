@@ -1,13 +1,13 @@
 ---
 title: "Request Baseline and Reconciliation"
-version: "2.28.0"
+version: "2.29.0"
 type: "sdlc/spec"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-28"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212"
 parent_ids:
@@ -425,8 +425,11 @@ Qdrant route follows; criterion186/W202 in TSK-0129 owns it.
 
 ##### In Scope
 
-LLM Wiki work is preparation only: documentation, schema, connection contract,
-synthetic fixtures and future acceptance criteria are allowed. Wiki Core/API/UI,
+Within this package, LLM Wiki work is preparation only: documentation, schema,
+connection contract, synthetic fixtures and future acceptance criteria are
+allowed. The Wiki build from this workspace's provider role belongs to
+[SPEC-0274](../0274-wiki-consumption-contract/spec.md); the preparation
+acceptance here keeps its scope. Wiki Core/API/UI,
 search, embeddings, collectors, application databases, production clients,
 n8n Wiki reservations, blog-data writes and external workspace creation are
 excluded. Requirements 16 and 17 are independent `opsflow_dev` manifest
@@ -469,7 +472,8 @@ numerators. Discovery is not a semantic review receipt or a deployment test.
 All 13 tiers and eight learning domains have an explicit source/consumer and
 adopt/defer/exclude disposition, including subsequently discovered services.
 New learning applications, external projects and LAB runtime implementation
-remain excluded; Wiki remains preparation only.
+remain excluded; Wiki remains preparation only in this package (SPEC-0274 owns
+the build).
 
 Only one current writer integrates each changed path or explicit segment. The
 requirement acceptance owner, writer, independent reviewer, data owner and
