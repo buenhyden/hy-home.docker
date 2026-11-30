@@ -1,8 +1,8 @@
 ---
 title: 'LLM Wiki Consumption Contract'
-version: 0.7.0
+version: 0.8.0
 type: sdlc/spec
-status: draft
+status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
@@ -59,6 +59,7 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 - WIKI-04: the access contract by principal, route, method, scope and host, the Wiki OpenBao policies with isolated issue, rotation and revocation, the Qdrant token rules, the retrieval response states and the client handoff to NET-W03 (TSK-0004).
 - WIKI-05: the observability and alert contract, the server B and Wiki alert rules with promtool cases, the per-data backup and deletion contract, an isolated independent restore drill and the resource budget (TSK-0005).
 - WIKI-06: the Wiki relevance inventory of every Stage 03 document, the status reconciliation, the agent and hook boundary check, the old D14 disposition and the reference cleanup (TSK-0006).
+- WIKI-07: the version binding of the producer handoffs, the regression rerun, and the integrated product, client and recovery acceptance, which waits for the Wiki application (TSK-0007).
 
 ##### Out of Scope
 
@@ -115,6 +116,11 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 - **AC-0028**: Active clauses that limited the Wiki to preparation point to SPEC-0274, the SPEC-0271 exporter wording follows NET-W01, the user-completed D05, D06 and D10 Tasks close by owner acceptance while D07 keeps its recorded reason, and no historical FAIL or NOT_RUN is removed (C-03).
 - **AC-0029**: Provider projections and the agent governance contract hold; only a reproduced wording ambiguity between the retired index generator and the Wiki application changes, and no hook, runner or generator is recreated (C-14).
 - **AC-0030**: The old v9 D14 language application is identified by its package task IDs, has no active document or prompt here, and is not removed by a global string change; links and the Stage 03 index are current (C-02, C-03).
+- **AC-0031**: Each producer handoff is bound to the current `main` with a test selection of reused, rerun, unverified and blocked items, and no old SHA, mock or other-host result counts as a product result (C-15).
+- **AC-0032**: With the owner's sample topics and the allowed sources, a request runs through collection, indexing, retrieval and evidence with its job, receipt, revision, span, permission and visibility, and injected truncation, missing pages and read errors end PARTIAL or BLOCKED without advancing the checkpoint (C-16).
+- **AC-0033**: Hermes on A and OpenClaw on B each search, read evidence, meet authentication and permission refusals and a revoked token, with verified TLS and recorded protocol versions (C-16).
+- **AC-0034**: A server B model stop, a worker restart, a duplicate delivery, a credential rotation, a source revocation and a restore to an independent target leave no deleted body, stale cache, duplicate Vault write or exposed management key, and the RPO and RTO are measured (C-16).
+- **AC-0035**: Related documents end completed or with a recorded reason, the Git delivery is confirmed, and no blocked step is reported as done (C-03).
 - **AC-0011**: The contract records the confirmed project ID and repository name, the open visibility and the held creation with their owners, and the isolated containers are removed (C-01, C-03).
 
 ##### Verification Strategy
@@ -134,6 +140,8 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 | C-12 | The rules behave as designed | `test_wiki_operations.WikiAlertRuleNativeTests` with the running Prometheus image | Synthetic series in promtool; not live alerts | After each rule change | Automated |
 | C-13 | Restore reproduces the data without deleted bodies | `HYHOME_INTEGRATION=1` run of `test_wiki_operations.IsolatedRestoreDrillTests` | Throwaway containers with synthetic rows; not the live services | After each restore-path change | Automated |
 | C-14 | Agent and provider surfaces stay consistent | `provider_surface_renderer.py --check`, `check-agent-governance-contract.py` | Static repository surfaces | After an agent document change | Automated |
+| C-15 | Producer handoffs hold at the current version | All Wiki checkers and tests, including the opt-in isolated classes, on the current `main`; read-only live regression reads | Current source and isolated containers; not the Wiki application | At each integration attempt | Automated |
+| C-16 | The product flow works end to end | Real requests through the Wiki application from Hermes A and OpenClaw B, failure injection and an independent restore | The Wiki application and both hosts | When the Wiki application exists | Observation |
 | C-06 | The definitions behave as designed in isolation | `HYHOME_INTEGRATION=1` run of `test_wiki_shared_resources` on throwaway containers from the running images | Synthetic data and dummy keys; not the live services | After each definition change | Automated |
 
 ## 적용과 확인
