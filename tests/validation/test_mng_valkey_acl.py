@@ -353,7 +353,7 @@ require(process.argv[1]).selfCheckWrongPassword().catch(error=>{console.error(er
     "opt-in isolated synthetic Valkey ACL rehearsal",
 )
 class MngValkeyAclNativeTests(unittest.TestCase):
-    IMAGE = "sha256:56729e68bdda139cbd3f6a2538683dc3523325fc5711ea1a379938f1b37893f0"
+    IMAGE = "sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742"
     CLIENT_IMAGE = (
         "sha256:222a7fd94f471b0b464f873e001a2ec00fc589158066209f0ee8028e43e11131"
     )
