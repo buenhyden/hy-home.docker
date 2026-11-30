@@ -1,13 +1,13 @@
 ---
 title: "n8n 독립 워크로드"
-version: "1.0.0"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-30"
 ---
 
 # n8n 독립 워크로드
@@ -56,13 +56,15 @@ Airflow의 P04가 소유하며, 실제 import·예약·자격 증명 작업은 T
   서버 A의 Blog-data Gateway로 전달하는 비활성 흐름과 복구용 로컬 영속 대기함입니다.
 - [Task Runner 예열](task-runner-warmup/README.md): Hermes 정기 실행 전에 JS runner를
   미리 띄우는 비활성 흐름입니다.
+- [LLM Wiki 작업 dispatch](wiki-dispatch/README.md): Wiki 원천 갱신 작업을 Wiki 작업 API에
+  맡기는 비활성 흐름, binding, 응답별 판정 정책입니다.
 
 ##### Interfaces
 
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-없음: 이 디렉터리 자체는 포트나 API를 노출하지 않으며, 워크로드별 입출력은 `hermes-blog-ingestion/`, `manifest-outbox-notifier/`, `task-runner-warmup/` 각 README를 따른다.
+없음: 이 디렉터리 자체는 포트나 API를 노출하지 않으며, 워크로드별 입출력은 `hermes-blog-ingestion/`, `manifest-outbox-notifier/`, `task-runner-warmup/`, `wiki-dispatch/` 각 README를 따른다.
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->
