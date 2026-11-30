@@ -1,6 +1,6 @@
 ---
 title: "P08 Native Brief Task"
-version: "0.1.5"
+version: "0.1.6"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -141,8 +141,7 @@ is neither a pass nor an implementation failure. E16 is the same probe after the
 ##### Remaining Conditions
 
 2026-11-30: the Codex probe failed at bind (E16) and passed after the edit-hook bind of SPEC-0276 TSK-0002 (E17).
-Owner acceptance remains pending and may move to P16 once that observation is
-recorded. Sessions with no observed request and writes the hook does not
+2026-12-01: the owner chose to accept criterion 162, but it stays pending: E10 (NOT_RUN, Codex CLI 0.171.0) is a required observation that only an identical check can resolve, and the installed CLI is 0.172.0, so E17 resolves E16 but not E10. Sessions with no observed request and writes the hook does not
 recognize as edits remain the reported coverage gap.
 
 #### Handoff

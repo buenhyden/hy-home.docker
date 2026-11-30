@@ -1,6 +1,6 @@
 ---
 title: "Supply-Chain Review and Artifact Evidence Task"
-version: "0.2.0"
+version: "0.2.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -314,6 +314,10 @@ On 2026-11-30 the owner chose a re-lookup with source updates for criteria
   document for alertmanager and Renovate; nothing published for Valkey,
   RedisInsight, aws-cli and SearXNG. Signatures are NOT_RUN: `imagetools` reports
   a missing `.sig` tag yet exits 0 and the registry tag API was unreachable.
+  2026-12-01: signatures were then checked with the pinned Cosign: SeaweedFS and
+  Renovate verify against their publishers' GitHub Actions identities; the other
+  seven publish no Cosign signature. Criterion 105 stays pending on the
+  unpublished evidence and the open artifact rows.
 
 Residuals after the round:
 
@@ -602,6 +606,7 @@ artifact verification and the current gate results.
 | D09 v10 gate state | 104 | W109 | `python3 -m scripts.lib.supply_chain.latest_version_gate` and `security_update_gate --input infra/09-platform-ops/security-updates/update-ledger.json` | Branch, 2026-11-30 | FAIL | Latest 75 of 84 and security 75 of 84 complete; the 9 and 9 others are the residuals listed in the D09 v10 round | required | - |
 | D09 v10 source updates | 104 | W109 | `sync-update-ledger.sh --write`; `sync-tech-stack-versions.sh --check`; `check-supply-chain-policy.py --check`; supply-chain and contract test modules | Branch, 2026-11-30 | PASS | 15 rows bound; projection in sync; policy pass; 265 tests OK, 5 opt-in skipped (NOT_RUN) | required | - |
 | D09 v10 artifact census | 105 | W110 | `docker buildx imagetools inspect` attestation, SPDX and SLSA reads per new index | Nine new artifacts, 2026-11-30 | PASS | Provenance 3 of 9, SBOM 1 of 9, signatures NOT_RUN; recorded per artifact in the round | required | - |
+| D09 v10 signature check | 105 | W110 | Pinned Cosign v3.1.3 (`supply-chain.tool-images.json` digest) `tree`, then keyless `verify` with the publisher's GitHub Actions identity | Nine new artifacts by digest, 2026-12-01 | PASS | Signed and verified: SeaweedFS 4.56 (`seaweedfs/seaweedfs` `container_release_unified.yml` at `refs/tags/4.56`) and Renovate 44.264.1 (`renovatebot/` identity; bundle and SLSA provenance via OCI referrer). The other seven (alertmanager, Valkey, redis_exporter, Open Notebook, RedisInsight, aws-cli, SearXNG) publish no Cosign signature, attestation or SBOM | required | - |
 
 ### Resolution Links
 
