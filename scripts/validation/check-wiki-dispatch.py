@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Check the Wiki dispatch binding and its inactive n8n workflow before any registration.
+
+It refuses a wrong endpoint, an undeclared secret, a job schema that is not the
+reused job contract, a source the consumer contract does not allow, a node that
+can run code, commands or touch files, a credential bound in the public JSON, a
+blind resend, an active definition, and a second scheduler for the same job.
+It reads tracked files only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+BASE = ROOT / "infra/07-workflow/n8n/workloads/wiki-dispatch"
+CONSUMER = (
+    ROOT / "infra/09-platform-ops/project-registration/wiki-consumer/wiki-consumer.json"
+)
+JOB_SCHEMA = (
+    ROOT
+    / "infra/09-platform-ops/project-registration/wiki-preparation/schemas/job-outbox-handoff.schema.json"
+)
+AIRFLOW_DAGS = ROOT / "infra/07-workflow/airflow/workloads"
+ALLOWED_NODES = {
+    "n8n-nodes-base.scheduleTrigger",
+    "n8n-nodes-base.manualTrigger",
+    "n8n-nodes-base.httpRequest",
+    "n8n-nodes-base.if",
+    "n8n-nodes-base.noOp",
+    "n8n-nodes-base.wait",
+    "n8n-nodes-base.stopAndError",
+}
+QUIET = {
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": False,
+}
+
+
+def _allowed_sources(consumer: dict) -> set[str]:
+    return {
+        f"{s['repository']}@{s['ref']}"
+        for s in consumer["sources"]
+        if s["collect"] == "allowed"
+    }
+
+
+def check(
+    binding: dict,
+    workflow: dict,
+    consumer: dict,
+    job_schema_id: str,
+    dag_texts: list[str],
+) -> list[str]:
+    errors = []
+    endpoint = binding["endpoint"]
+    base = (
+        endpoint["value"]
+        if endpoint["status"] == "CONFIRMED"
+        else endpoint["placeholder"]
+    )
+    if endpoint["status"] != "CONFIRMED" and not base.split("//", 1)[-1].split(":")[
+        0
+    ].endswith(".invalid"):
+        errors.append(
+            "endpoint: an unconfirmed endpoint must use a .invalid placeholder"
+        )
+    secrets = {s["name"] for s in binding["secret_refs"]}
+    allowed = _allowed_sources(consumer)
+    jobs = {j["id"]: j for j in binding["jobs"]}
+    if len(jobs) != len(binding["jobs"]):
+        errors.append("jobs: duplicate job id")
+    if binding["engines"]["scheduler"] != "n8n":
+        errors.append("engines: the scheduler must be n8n alone")
+    for job in binding["jobs"]:
+        name = f"job {job['id']}"
+        if job["credential_ref"] not in secrets:
+            errors.append(
+                f"{name}: credential {job['credential_ref']} is not a declared secret"
+            )
+        if job["input_schema"] != job_schema_id:
+            errors.append(
+                f"{name}: input schema {job['input_schema']} conflicts with {job_schema_id}"
+            )
+        for source in job["sources"]:
+            if source not in allowed:
+                errors.append(
+                    f"{name}: source {source} is not allowed by the consumer contract"
+                )
+        if any(
+            binding["project_id"] in text or job["id"] in text for text in dag_texts
+        ):
+            errors.append(f"{name}: an Airflow DAG also schedules it")
+    for deployment in binding["deployments"]:
+        job = jobs.get(deployment["job"])
+        if job is None or job["definition_version"] != deployment["definition_version"]:
+            errors.append(
+                f"deployment {deployment['job']}: no matching job definition version"
+            )
+        if deployment["active"] and (
+            deployment["registration_id"] is None or endpoint["status"] != "CONFIRMED"
+        ):
+            errors.append(
+                f"deployment {deployment['job']}: active before registration and a confirmed endpoint"
+            )
+
+    if workflow.get("active") is not False:
+        errors.append("workflow: the public definition must stay inactive")
+    for key, value in QUIET.items():
+        if workflow.get("settings", {}).get(key) != value:
+            errors.append(f"workflow: setting {key} must be {value!r}")
+    for node in workflow["nodes"]:
+        label = f"node {node['name']}"
+        if node["type"] not in ALLOWED_NODES:
+            errors.append(
+                f"{label}: type {node['type']} is not allowed (code, commands and files are refused)"
+            )
+        if node.get("credentials"):
+            errors.append(
+                f"{label}: credentials are bound only in the private import copy"
+            )
+        if node["type"] != "n8n-nodes-base.httpRequest":
+            continue
+        params = node["parameters"]
+        if not str(params.get("url", "")).startswith(base + "/"):
+            errors.append(f"{label}: url is not under the bound endpoint")
+        if node.get("retryOnFail") is not False:
+            errors.append(
+                f"{label}: retryOnFail must be false; resends go through reconcile"
+            )
+        if params.get("method") == "POST":
+            headers = {
+                h["name"].lower()
+                for h in params.get("headerParameters", {}).get("parameters", [])
+            }
+            if "idempotency-key" not in headers:
+                errors.append(f"{label}: a submit needs an Idempotency-Key header")
+            body = str(params.get("jsonBody", ""))
+            sent = set(re.findall(r"'(buenhyden/[^']+)'", body))
+            for job in binding["jobs"]:
+                if f"'{job['id']}'" in body and sent != set(job["sources"]):
+                    errors.append(f"{label}: body sources differ from job {job['id']}")
+    return errors
+
+
+def load(base: Path = BASE):
+    binding = json.loads((base / "binding.json").read_text(encoding="utf-8"))
+    workflow = json.loads(
+        (base / binding["jobs"][0]["workflow"]).read_text(encoding="utf-8")
+    )
+    consumer = json.loads(CONSUMER.read_text(encoding="utf-8"))
+    job_schema_id = json.loads(JOB_SCHEMA.read_text(encoding="utf-8"))["$id"]
+    dag_texts = [
+        p.read_text(encoding="utf-8") for p in AIRFLOW_DAGS.glob("*/dags/*.py")
+    ]
+    return binding, workflow, consumer, job_schema_id, dag_texts
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.parse_args(argv)
+    args = load()
+    errors = check(*args)
+    for error in errors:
+        print(error, file=sys.stderr)
+    binding, workflow = args[0], args[1]
+    print(
+        f"wiki dispatch: jobs={len(binding['jobs'])} nodes={len(workflow['nodes'])} "
+        f"active={workflow.get('active')} violations={len(errors)}"
+    )
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
