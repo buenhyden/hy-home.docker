@@ -3,19 +3,21 @@
 # HashiCorp Vault and its restart-recovery scenario were retired from this rig
 # by owner decision on 2026-11-30 (SPEC-0275); production secrets use OpenBao
 # (RUN-0085).
-networks: !override
+# Merged, not replaced: unused root networks drop out of the three-service
+# render, while replacing them would leave other root services undefined.
+networks:
   crr_net:
     driver: bridge
     internal: false
     labels:
       org.hyhome.readiness-owner: task-2026-07-19-compose-runtime-readiness-remediation
 
-volumes: !override
+volumes:
   crr-keycloak-data:
     labels:
       org.hyhome.readiness-owner: task-2026-07-19-compose-runtime-readiness-remediation
 
-secrets: !override
+secrets:
   crr-keycloak-admin-password:
     file: ${CRR_SECRET_DIR:?CRR_SECRET_DIR is required}/keycloak_admin_password
   crr-oauth2-client-secret:
@@ -26,6 +28,8 @@ secrets: !override
 services:
   keycloak:
     profiles: !override [core]
+    # The rig's own cpus and mem_limit bound it; root reservations do not apply.
+    deploy: !reset {}
     image: quay.io/keycloak/keycloak@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
     container_name: !reset null
     hostname: !reset null
@@ -75,6 +79,8 @@ services:
 
   oauth2-proxy:
     profiles: !override [core]
+    # The rig's own cpus and mem_limit bound it; root reservations do not apply.
+    deploy: !reset {}
     build: !reset null
     image: quay.io/oauth2-proxy/oauth2-proxy@sha256:10a1165743a192e1940b4708fb9647027185ce11a681a1c5519b442ff7f1f561
     container_name: !reset null
@@ -123,6 +129,8 @@ services:
 
   traefik:
     profiles: !override [core]
+    # The rig's own cpus and mem_limit bound it; root reservations do not apply.
+    deploy: !reset {}
     image: traefik@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17
     container_name: !reset null
     hostname: !reset null

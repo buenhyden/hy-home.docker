@@ -432,8 +432,8 @@ on_exit
 
     def test_task_bridge_is_dedicated_and_publish_capable(self) -> None:
         text = OVERRIDE.read_text(encoding="utf-8")
-        network_section = text.split("networks: !override\n", maxsplit=1)[1].split(
-            "\nvolumes: !override", maxsplit=1
+        network_section = text.split("\nnetworks:\n", maxsplit=1)[1].split(
+            "\nvolumes:\n", maxsplit=1
         )[0]
         self.assertIn("  crr_net:", network_section)
         self.assertIn("    driver: bridge", network_section)
