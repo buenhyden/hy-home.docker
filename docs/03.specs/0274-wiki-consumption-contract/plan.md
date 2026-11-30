@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Consumption Contract Plan'
-version: 0.6.0
+version: 0.7.0
 type: sdlc/plan
 status: draft
 owner: '@buenhyden'
@@ -92,10 +92,14 @@ The interface ledger of SPEC-0273 for service and client identifiers; the prepar
 | W24 | Backup and deletion contract (WIKI-05-T03) | W22 | TSK-0005 | Operations contract `backup`, `deletion`, `restore_order` | AC-0024 | C-11 |
 | W25 | Independent restore drill (WIKI-05-T04) | W24 | TSK-0005 | `tests/validation/test_wiki_operations.py` | AC-0025 | C-13 |
 | W26 | Load, reload and delivery (WIKI-05-T05) | W23, W25 | TSK-0005 | Workflow contract and its pinned test; Prometheus reload after merge | AC-0026 | C-05, C-12 |
+| W27 | Relevance inventory (WIKI-06-T01) | W26 | TSK-0006 | TSK-0006 | AC-0027 | C-02 |
+| W28 | Status reconciliation (WIKI-06-T02) | W27 | TSK-0006 | SPEC-0212 Plan, SPEC-0212 TSK-0122, TSK-0123 and TSK-0125 | AC-0028 | C-03 |
+| W29 | Agent and hook boundary (WIKI-06-T03) | W27 | TSK-0006 | `.agents/skills/knowledge-map-agent/SKILL.md` | AC-0029 | C-14 |
+| W30 | References, D14 disposition and delivery (WIKI-06-T04) | W28, W29 | TSK-0006 | Stage 03 index | AC-0030 | C-02, C-03 |
 
 ##### Dependency Edges
 
-W1 to W5 in order; W6 after W5; W7 to W10 after W6 in any order; W11 after them; W12 to W16 for WIKI-03 after W11; W17 to W21 for WIKI-04 after W16; W22 to W26 for WIKI-05 after W21. Rollback is reverting the delivery commit; no live resource is created.
+W1 to W5 in order; W6 after W5; W7 to W10 after W6 in any order; W11 after them; W12 to W16 for WIKI-03 after W11; W17 to W21 for WIKI-04 after W16; W22 to W26 for WIKI-05 after W21; W27 to W30 for WIKI-06 after W26. Rollback is reverting the delivery commit; no live resource is created.
 
 #### Verification Plan
 
@@ -115,6 +119,7 @@ W1 to W5 in order; W6 after W5; W7 to W10 after W6 in any order; W11 after them;
 | C-11 | The operations contract and rules agree | `test_wiki_operations` static tests | Static contract and rule text | After each operations change | Automated |
 | C-12 | The rules behave as designed | `test_wiki_operations.WikiAlertRuleNativeTests` with the running Prometheus image | Synthetic series in promtool; not live alerts | After each rule change | Automated |
 | C-13 | Restore reproduces the data without deleted bodies | `HYHOME_INTEGRATION=1` run of `test_wiki_operations.IsolatedRestoreDrillTests` | Throwaway containers with synthetic rows; not the live services | After each restore-path change | Automated |
+| C-14 | Agent and provider surfaces stay consistent | `provider_surface_renderer.py --check`, `check-agent-governance-contract.py` | Static repository surfaces | After an agent document change | Automated |
 | C-06 | The definitions behave as designed in isolation | `HYHOME_INTEGRATION=1` run of `test_wiki_shared_resources` on throwaway containers from the running images | Synthetic data and dummy keys; not the live services | After each definition change | Automated |
 
 ##### Evidence Plan
