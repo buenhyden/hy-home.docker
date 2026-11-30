@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.2.0
+version: 0.3.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -66,10 +66,11 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | --- | --- | --- | --- | --- | --- | --- |
 | W1 | Close or cancel the finished and superseded SPEC-0212 Tasks and record the observations that resolve open rows | None | TSK-0001 | SPEC-0212 Task files named in TSK-0001, this package, the Stage 03 index, the Registry | AC-0001, AC-0002 | C-01, C-02 |
 | W2 | Let the edit hook bind a sandboxed session's draft, name the route in AGENTIC-R51 and the Codex adapter, and rerun the Codex probe | None | TSK-0002 | `scripts/lib/hooks/request_brief.py`, its test, `.agents/governance/agentic.md`, `.codex/provider.md`, TSK-0106, this package | AC-0003 | C-03 |
+| W3 | Name the first call's report_path in the research retry instruction and test it | None | TSK-0003 | The research submission prompt and its deploy tests, this package | AC-0004 | C-04 |
 
 ##### Dependency Edges
 
-W1 and W2 are independent. Rollback is reverting each merge commit.
+W1, W2 and W3 are independent. Rollback is reverting each merge commit.
 
 #### Verification Plan
 
@@ -80,6 +81,7 @@ W1 and W2 are independent. Rollback is reverting each merge commit.
 | C-01 | Task states and criterion dispositions are valid and traceable | Document metadata, corpus lifecycle and link checks | Document structure | After each change | Automated |
 | C-02 | New observations are real | Prometheus, systemd and journal readbacks named in each row | Read-only observation at the stated time | When an observation is recorded | Observation |
 | C-03 | The sandbox bind route works | `request_brief` unit tests, hook routing suites, governance contract, and the TSK-0106 Codex probe | Unit fixtures and one native Codex run on this host | After the change | Automated and observation |
+| C-04 | The retry instruction is unambiguous | `hermes-blog-ingestion` deploy tests | Prompt text; not a live Hermes run | After the change | Automated |
 
 ##### Evidence Plan
 
