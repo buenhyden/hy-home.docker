@@ -1,8 +1,8 @@
 ---
 title: "Codex Request Brief Bind Task"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -61,6 +61,7 @@ The owner-approved Codex probe of 2026-11-30 failed at bind (SPEC-0212 TSK-0106 
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0002 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0002 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0002 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -87,13 +88,15 @@ E02 resolves the witnessed failure E01. SPEC-0212 TSK-0106 E17 records E05 again
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted this criterion in chat on 2026-12-01.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0003 | accept | pending | E02,E03,E04,E05 | #remaining-conditions | - | @buenhyden | - |
+| AC-0003 | accept | accepted | E02,E03,E04,E05 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-The owner accepts AC-0003.
+None for AC-0003.
 
 #### Handoff
 
@@ -103,7 +106,7 @@ The owner accepts AC-0003.
 
 ##### Next Owner
 
-@buenhyden for acceptance.
+None; AC-0003 is accepted and this Task is completed.
 
 ## 적용과 확인
 
