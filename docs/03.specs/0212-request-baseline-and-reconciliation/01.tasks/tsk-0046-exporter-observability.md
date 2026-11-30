@@ -1,10 +1,10 @@
 ---
 title: "Exporter and Observability Contracts Task"
-version: "0.2.6"
+version: "0.3.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-11-29"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0046"
 parent_ids:
@@ -572,12 +572,24 @@ status follows the work it records: it left `draft` when work started and is
 `in-progress`. The rows below record those observed transitions; they do not
 change any evidence row or acceptance decision.
 
+#### D08 v10 closure (2026-11-30)
+
+On 2026-11-30 the user requested D08 of the v10 prompts. Read-only on HOME:
+33 expected jobs, 32 targets up, `flower` down with `expected_state="off"`
+and silent; the only firing alert is `HermesResearchNoSuccess` (D05, a Hermes
+host budget cause outside this repository); Grafana, Loki, Tempo and Alloy
+healthy and the Alertmanager cluster ready. The routed items are done: the
+dev-pg TimescaleDB update (D09) and the nightly backup succeeds again, and
+`agitated_dijkstra` is gone. Criteria 82 to 85 are accepted, so the owner
+closed this Task on 2026-11-30 with the limits below kept open.
+
 #### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0046 | draft | ready | #state-currency-2026-11-13 |
 | SPEC-0212-TSK-0046 | ready | in-progress | #state-currency-2026-11-13 |
+| SPEC-0212-TSK-0046 | in-progress | completed | #d08-v10-closure-2026-11-30 |
 
 ### Blockers and Decisions
 
@@ -699,6 +711,7 @@ plan file under `_workspace/repo-support/analysis/p07/plans/`.
 | D08 v9 backup recovered | 83 | W88 | `systemctl show` and journal of `hyhome-backup.service`; backup timestamp metric | HOME, 2026-11-27 19:51 KST, after the SPEC-0212 TSK-0052 `template1` update | PASS | `hyhome-backup.service` Result=success, deactivated successfully; backup timestamp 0.03 h old; `HyhomeBackupStale` cleared. `seaweedfs-filer` memory alerts went pending at 19:49 KST during the backup write (308 of 512 MiB afterwards) | required | D08 v9 backup failure |
 | Reboot: Prometheus overlay 2026-11-29 | 85 | W90 | Container log and mounts after the 2026-11-09 reboot | HOME after the 2026-11-29 10:31 KST reboot; plan `2b24dde297da8d27` overlay under `~/.local/share/hy-home/p07` | PASS | `prometheus.yml` and `selection.yml` bound from the persistent overlay; healthy, 0 restarts, 0 error lines since boot; config reload success; 24 groups, 212 rules | required | Reboot: Prometheus overlay |
 | Selection and recovery handoff 2026-11-29 | 85 | W90 | Expected on/off, absent and recovery evidence | HOME after the 2026-11-29 reboot, 11:53 KST, after the owner's unseal and RUN-0103 `agent-restart` | PASS | Expected jobs 33; 32 of 33 targets up, `flower` down with `expected_state=off`. 56 running, 8 stopped init/one-shot jobs exited 0. Recovery: OpenBao sealed at boot, owner unsealed; Agent restart with issuer `3544cccd` (a first run with the stale `4f2e7f9b` refused on the image pin and issued nothing); SearXNG fixed and recreated (SPEC-0204 TSK-0027); `gatus` and `oauth2-proxy` recovered once Keycloak was healthy. Firing: `HermesResearchBlocked`/`HermesResearchNoSuccess` (devops, SPEC-0204 TSK-0026) and `OpenBaoAgentAuthFailure` from the sealed period, cleared by 11:58 KST | required | Selection and recovery handoff |
+| D08 v10 re-check | 83 | W88 | Read-only Prometheus targets, `hyhome_expected_jobs_total`, alerts API, Alertmanager status, container health | HOME, 2026-11-30 | PASS | 32 of 33 up; `flower` off and silent; only `HermesResearchNoSuccess` firing (D05); observability services healthy | optional | - |
 
 ### Resolution Links
 
@@ -723,36 +736,13 @@ Actual Grafana, trace and log delivery and durable restore remain NOT_RUN.
 
 ### Remaining Conditions
 
-Some final local gates remain pending. Actual HOME
-operation, alert delivery, operational restore, remote CI and final acceptance
-remain NOT_RUN until separately evidenced and authorized.
-
-The observability writer reproduced a workspace-boundary issue: the existing
-workspace and `_workspace` directories are group writable. Actual public
-`obs-core`/DEV-off plan materialization rejects that path with
-`unsafe_output_directory`; a synthetic group-writable directory is also
-rejected with permissions unchanged (9 unit tests pass). Independent review
-opposed weakening this check because an ancestor can be rebound. The operating
-command was not run. Synthetic selection or rule passes do not resolve it.
-The candidate now offers a separate protected temporary output under a
-root-owned sticky `/tmp`, with UID-owned mode-0700 directories and rejection
-of symlinks, preemption or mismatched existing output. An owned host temporary
-fixture passed for a synthetic 0775 source root; the sandbox's `/tmp` has a
-different owner and was rejected. This does not prove application on the
-actual workspace. Temporary cleanup or reboot requires regeneration from a
-verified plan before container restart; Compose source group-writer trust and
-the path-to-daemon race remain separate limitations.
-
-D08 v9 (2026-11-27): criteria 83 and 85 stay pending until the selection
-overlay is applied on HOME and the expected-target, missing and recovery
-alerts are read back. The launcher admission double count is fixed and the HOME
-selection is applied. The owner accepted criteria 83 and 85 on 2026-11-27;
-criterion 83 is recorded after the Hermes and Traefik log review; criterion
-85 waits on a reboot observation of the overlay. The earlier "100 Traefik
-5xx" figure counted the request-counter field; by the status field there
-were none. The dev-pg TimescaleDB
-extension update (D03, D09) and the stray `agitated_dijkstra` container
-(D11) are routed to their owners.
+None for criteria 82 to 85. These limits stay open and are not acceptance:
+real alert delivery to a receiver, a live Grafana datasource read, trace and
+log delivery through Grafana, and an operational restore remain NOT_RUN. The
+group-writable workspace still makes the public plan materialization refuse
+the workspace path (`unsafe_output_directory`); the protected `/tmp` output is
+the route, and the check is not weakened. Four minor launcher follow-ups stay
+as recorded in the re-review row.
 
 ## Handoff
 
@@ -762,9 +752,6 @@ None: nothing was recorded here before this Task moved to the common form.
 
 ### Next Owner
 
-The launcher admission fix is merged and the HOME selection is applied. The
-owner accepted criteria 83 and 85 on 2026-11-27; criterion 83 is recorded;
-D08 records criterion 85 once the overlay is observed after the next host
-reboot. The dev-pg
-TimescaleDB extension update goes to D03 and D09 and is urgent, because the
-nightly backup fails until it is done. D11 removes `agitated_dijkstra`.
+None; criteria 82 to 85 are accepted and this Task is completed. A future
+change to the selection, the rules or the launcher reopens D08 work in a new
+Task.
