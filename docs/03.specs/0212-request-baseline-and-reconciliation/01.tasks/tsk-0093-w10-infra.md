@@ -1,10 +1,10 @@
 ---
 title: "W10 Infrastructure Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-11-19"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0093"
 parent_ids:
@@ -98,6 +98,7 @@ Queue wait and context loading were not observed.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0093 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0093 | ready | in-progress | #gap-and-design |
+| SPEC-0212-TSK-0093 | in-progress | completed | #criterion-decisions |
 
 ### Blockers and Decisions
 
@@ -142,6 +143,11 @@ Select GREEN resolves Select RED, and Follow-up GREEN resolves Follow-up RED.
 The owner accepted criterion 149 on 2026-11-19.
 
 The live LAB run stays runtime-only by the owner's choice.
+
+On 2026-11-30 (D10 of the v10 prompts) the owner closed this Task: its
+criterion was already accepted. Any item above that lies outside the
+criterion stays an open limit with its named owner, not a condition of
+this Task.
 
 ## Handoff
 
