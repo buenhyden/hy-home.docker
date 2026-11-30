@@ -519,7 +519,9 @@ PY
 }
 
 render_core_model() {
-  crr_compose config --format json >"$CRR_RAW_MODEL" ||
+  # Render only the rig's services: the root core profile also selects
+  # services the rig never starts, and grows as HOME grows.
+  crr_compose config --format json "${CRR_EXPECTED_SERVICES[@]}" >"$CRR_RAW_MODEL" ||
     crr_fail "$CRR_EXIT_PREFLIGHT" "Compose model rendering failed"
   assert_exact_service_set "$CRR_RAW_MODEL" || return "$CRR_EXIT_PREFLIGHT"
 
