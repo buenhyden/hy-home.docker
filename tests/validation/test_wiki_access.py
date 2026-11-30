@@ -1,0 +1,271 @@
+"""Wiki access policy, retrieval states and isolated OpenBao issuance (SPEC-0274 TSK-0004).
+
+Static tests always run. The isolated test starts a throwaway OpenBao dev
+server from the running image with no network, loads the Wiki policies and a
+second consumer, and checks allow, deny, rotation and revocation; it runs only
+with HYHOME_INTEGRATION=1, and a skip is NOT_RUN.
+"""
+
+from __future__ import annotations
+
+import copy
+import importlib.util
+import os
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+_SPEC = importlib.util.spec_from_file_location(
+    "check_wiki_access", ROOT / "scripts/validation/check-wiki-access.py"
+)
+checker = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(checker)
+DATA = checker.load()
+OPENBAO_IMAGE = (
+    "sha256:240e4a8870b2732eb24c3851611f3c5bda296e25ae4521691023f169afbdf8fa"
+)
+INTEGRATION = os.environ.get("HYHOME_INTEGRATION") == "1"
+
+
+def _principal(policy, ident):
+    return next(p for p in policy["principals"] if p["id"] == ident)
+
+
+class AccessPolicyTests(unittest.TestCase):
+    def errors(self, mutate):
+        policy = copy.deepcopy(DATA["policy"])
+        mutate(policy)
+        return checker.check_access(policy, DATA["pg"], DATA["qdrant"], DATA["ledger"])
+
+    def assertRefused(self, mutate, fragment):
+        errors = self.errors(mutate)
+        self.assertTrue(any(fragment in e for e in errors), errors)
+
+    def test_repository_contract_passes(self):
+        self.assertEqual(checker.main([]), 0)
+
+    def test_sso_session_is_not_a_machine_credential(self):
+        def sso(policy):
+            next(r for r in policy["routes"] if r["id"] == "retrieval")["auth"] = (
+                "keycloak-sso"
+            )
+
+        self.assertRefused(sso, "needs a bearer, not a browser session")
+
+    def test_server_b_stays_read_only_and_off_a_routes(self):
+        self.assertRefused(
+            lambda p: _principal(p, "client-openclaw-b")["routes"].append("jobs"),
+            "route jobs is not open to ['B']",
+        )
+        self.assertRefused(
+            lambda p: _principal(p, "client-openclaw-b")["grants"].update(
+                documents=["read", "write"]
+            ),
+            "a server B principal may only read",
+        )
+
+        def open_jobs(policy):
+            next(r for r in policy["routes"] if r["id"] == "jobs")["from"].append("B")
+
+        self.assertRefused(open_jobs, "jobs and admin stay A-only")
+
+    def test_scope_and_manage_widening(self):
+        self.assertRefused(
+            lambda p: _principal(p, "client-hermes-a")["scopes"].append("wiki:admin"),
+            "exceed its routes",
+        )
+        self.assertRefused(
+            lambda p: _principal(p, "wiki-worker")["grants"].update(
+                collection=["manage"]
+            ),
+            "only the provisioner on server A may manage",
+        )
+
+    def test_credentials_need_lifetime_rotation_and_revocation(self):
+        self.assertRefused(
+            lambda p: _principal(p, "client-hermes-a")["credential"].update(
+                ttl_days=365
+            ),
+            "credential lifetime must be 1 to 90 days",
+        )
+        self.assertRefused(
+            lambda p: _principal(p, "wiki-dispatch")["credential"].pop("revocation"),
+            "credential lacks revocation",
+        )
+        self.assertRefused(
+            lambda p: _principal(p, "client-hermes-a").update(client="CL-NOWHERE"),
+            "is not in the ledger",
+        )
+
+    def test_store_grants(self):
+        self.assertRefused(
+            lambda p: _principal(p, "wiki-api")["stores"].update(pg_role="owner"),
+            "database role owner is not allowed for a service",
+        )
+        self.assertRefused(
+            lambda p: _principal(p, "wiki-api")["stores"]["qdrant"].update(access="rw"),
+            "readers get r on the alias",
+        )
+        self.assertRefused(
+            lambda p: _principal(p, "wiki-worker")["stores"]["qdrant"].update(
+                max_ttl_hours=0
+            ),
+            "Qdrant token lifetime",
+        )
+        self.assertRefused(
+            lambda p: _principal(p, "wiki-api").update(policy="wiki-admin"),
+            "OpenBao policy wiki-admin does not exist",
+        )
+        self.assertRefused(
+            lambda p: p["token_rules"]["qdrant"].update(exp_required=False),
+            "Qdrant tokens must carry exp",
+        )
+
+    def test_openbao_policy_must_stay_read_only(self):
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            for name in ("wiki-api", "wiki-worker", "wiki-migrator"):
+                text = (checker.POLICIES / f"{name}.hcl").read_text()
+                (folder / f"{name}.hcl").write_text(text)
+            hcl = folder / "wiki-api.hcl"
+            hcl.write_text(hcl.read_text().replace('["read"]', '["read", "update"]', 1))
+            errors = checker.check_access(
+                DATA["policy"], DATA["pg"], DATA["qdrant"], DATA["ledger"], folder
+            )
+            self.assertTrue(any("grants ['update']" in e for e in errors), errors)
+            wildcard = (
+                '\npath "secret/data/projects/*" {\n  capabilities = ["read"]\n}\n'
+            )
+            hcl.write_text(hcl.read_text() + wildcard)
+            errors = checker.check_access(
+                DATA["policy"], DATA["pg"], DATA["qdrant"], DATA["ledger"], folder
+            )
+            self.assertTrue(any("uses a wildcard" in e for e in errors), errors)
+
+    def test_policy_paths_match_the_declared_stores(self):
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            for name in ("wiki-api", "wiki-worker", "wiki-migrator"):
+                text = (checker.POLICIES / f"{name}.hcl").read_text()
+                (folder / f"{name}.hcl").write_text(text)
+            worker = folder / "wiki-worker.hcl"
+            extra = "".join(
+                f'\npath "secret/{kind}/projects/hy-home-llm-wiki/db-migrator" {{\n'
+                '  capabilities = ["read"]\n}\n'
+                for kind in ("data", "metadata")
+            )
+            worker.write_text(worker.read_text() + extra)
+            errors = checker.check_access(
+                DATA["policy"], DATA["pg"], DATA["qdrant"], DATA["ledger"], folder
+            )
+            self.assertTrue(
+                any("wiki-worker reads ['db-migrator'" in e for e in errors), errors
+            )
+        self.assertRefused(
+            lambda p: _principal(p, "wiki-worker")["stores"].update(pg_role="migrator"),
+            "database role migrator is not allowed for a service",
+        )
+        self.assertRefused(
+            lambda p: _principal(p, "wiki-migrator")["stores"].update(
+                qdrant={"name": "collection", "access": "rw", "max_ttl_hours": 2}
+            ),
+            "a migration job gets no Qdrant token",
+        )
+
+
+class RetrievalContractTests(unittest.TestCase):
+    def test_each_case_behaves_as_declared(self):
+        for case in DATA["cases"]:
+            with self.subTest(case["name"]):
+                found = checker.check_retrieval(case["response"], DATA["schema"])
+                if case["expect"] == "valid":
+                    self.assertEqual(found, [])
+                else:
+                    self.assertTrue(any(case["reason"] in f for f in found), found)
+
+    def test_cases_cover_every_status(self):
+        statuses = {
+            c["response"]["status"] for c in DATA["cases"] if c["expect"] == "valid"
+        }
+        self.assertEqual(statuses, set(DATA["schema"]["properties"]["status"]["enum"]))
+
+
+SCRIPT = r"""
+set -u
+export BAO_ADDR=http://127.0.0.1:8200 BAO_TOKEN=dev-root
+bao server -dev -dev-root-token-id=dev-root -dev-listen-address=127.0.0.1:8200 >/tmp/server.log 2>&1 &
+for i in $(seq 1 60); do bao status >/dev/null 2>&1 && break; sleep 0.5; done
+bao auth enable approle >/dev/null
+for p in wiki-api wiki-worker renderer; do bao policy write $p /policies/$p.hcl >/dev/null; done
+P=secret/projects/hy-home-llm-wiki
+for k in db-runtime qdrant-reader client-token-hashes db-migrator qdrant-collector; do
+  bao kv put $P/$k value=synthetic >/dev/null
+done
+bao kv put secret/hy-home/02-auth/keycloak value=synthetic >/dev/null
+bao write auth/approle/role/wiki-api token_policies=wiki-api token_ttl=1h token_max_ttl=4h \
+  secret_id_ttl=720h bind_secret_id=true >/dev/null
+bao write auth/approle/role/renderer token_policies=renderer token_ttl=1h >/dev/null
+RID=$(bao read -field=role_id auth/approle/role/wiki-api/role-id)
+OLD=$(bao write -f -field=secret_id auth/approle/role/wiki-api/secret-id)
+login() { bao write -field=token auth/approle/login role_id="$1" secret_id="$2" 2>/dev/null; }
+probe() { name=$1; shift; if "$@" >/dev/null 2>&1; then echo "$name=allowed"; else echo "$name=denied"; fi; }
+TOKEN=$(login "$RID" "$OLD")
+probe read-own env BAO_TOKEN="$TOKEN" bao kv get $P/db-runtime
+probe read-worker-secret env BAO_TOKEN="$TOKEN" bao kv get $P/db-migrator
+probe read-other-consumer env BAO_TOKEN="$TOKEN" bao kv get secret/hy-home/02-auth/keycloak
+probe write-own env BAO_TOKEN="$TOKEN" bao kv put $P/db-runtime value=x
+probe list-project env BAO_TOKEN="$TOKEN" bao kv list $P
+NEW=$(bao write -f -field=secret_id auth/approle/role/wiki-api/secret-id)
+probe login-new env BAO_TOKEN= bao write auth/approle/login role_id="$RID" secret_id="$NEW"
+bao write auth/approle/role/wiki-api/secret-id/destroy secret_id="$OLD" >/dev/null
+probe login-old-after-destroy env BAO_TOKEN= bao write auth/approle/login role_id="$RID" secret_id="$OLD"
+RR=$(bao read -field=role_id auth/approle/role/renderer/role-id)
+RS=$(bao write -f -field=secret_id auth/approle/role/renderer/secret-id)
+RT=$(login "$RR" "$RS")
+probe other-consumer-unaffected env BAO_TOKEN="$RT" bao kv get secret/hy-home/02-auth/keycloak
+bao token revoke "$TOKEN" >/dev/null
+probe read-after-revoke env BAO_TOKEN="$TOKEN" bao kv get $P/db-runtime
+NT=$(login "$RID" "$NEW")
+echo "token-ttl=$(env BAO_TOKEN="$NT" bao token lookup -field=ttl)"
+"""
+
+
+@unittest.skipUnless(
+    INTEGRATION, "NOT_RUN: set HYHOME_INTEGRATION=1 for the isolated OpenBao container"
+)
+class IsolatedOpenBaoTests(unittest.TestCase):
+    def test_issue_rotate_revoke_and_isolation(self):
+        result = subprocess.run(
+            (
+                "docker", "run", "--rm", "--network", "none",
+                "--label", "hyhome.test=wiki-access",
+                "-v", f"{checker.POLICIES}:/policies:ro",
+                "--entrypoint", "sh", OPENBAO_IMAGE, "-c", SCRIPT,
+            ),
+            capture_output=True, text=True, timeout=240, check=False,
+        )  # fmt: skip
+        seen = dict(
+            line.split("=", 1) for line in result.stdout.splitlines() if "=" in line
+        )
+        expected = {
+            "read-own": "allowed",
+            "read-worker-secret": "denied",
+            "read-other-consumer": "denied",
+            "write-own": "denied",
+            "list-project": "denied",
+            "login-new": "allowed",
+            "login-old-after-destroy": "denied",
+            "other-consumer-unaffected": "allowed",
+            "read-after-revoke": "denied",
+        }
+        for key, value in expected.items():
+            with self.subTest(key):
+                self.assertEqual(seen.get(key), value, result.stderr[-300:])
+        ttl = seen.get("token-ttl", "0s").rstrip("s")
+        self.assertTrue(ttl.isdigit() and 0 < int(ttl) <= 3600, seen.get("token-ttl"))
+
+
+if __name__ == "__main__":
+    unittest.main()

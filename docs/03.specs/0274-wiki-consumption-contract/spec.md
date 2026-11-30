@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Consumption Contract'
-version: 0.4.0
+version: 0.5.0
 type: sdlc/spec
 status: draft
 owner: '@buenhyden'
@@ -56,6 +56,7 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 - The SPEC-0212 clause that limited Wiki work to preparation, revised to point to this package while its historical acceptance keeps its scope.
 - WIKI-02: the dev-pg project manifest, the Qdrant collection spec and its idempotent provisioner, isolated tests of both, the object, cache and model dispositions and the resource budget (TSK-0002).
 - WIKI-03: engine roles, the inactive n8n dispatch definition and its binding, a pre-registration validator, the dispatch decision policy, the runner isolation check and an isolated n8n import (TSK-0003).
+- WIKI-04: the access contract by principal, route, method, scope and host, the Wiki OpenBao policies with isolated issue, rotation and revocation, the Qdrant token rules, the retrieval response states and the client handoff to NET-W03 (TSK-0004).
 
 ##### Out of Scope
 
@@ -98,6 +99,11 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 - **AC-0014**: The decision policy records 202 as acceptance only, adopts a duplicate, reconciles an unknown outcome before any resend, bounds 429 and 503 retries, stops on a source change or a rejection, sends exhausted cases to dead letter, and needs a verified receipt for success (C-07).
 - **AC-0015**: The definition runs no code, command or file node, binds no credential in the public JSON, never retries a submit blindly, and the runner stays on its internal network with environment access blocked; a failed notice is kept apart from the job result (C-05, C-07).
 - **AC-0016**: The inactive definition imports into the running n8n version in an isolated container and stays inactive and unbound; product registration, execution, indexing, Vault apply and notice stay NOT_RUN until the Wiki app exists (C-08).
+- **AC-0017**: Users, operators, collectors, retrieval clients, the dispatch and the provisioner are separate principals with their own routes, methods, scopes, hosts and grants; server B principals only read and cannot reach A-only routes; a browser session is never a machine credential; only the provisioner on server A manages stores (C-09).
+- **AC-0018**: Wiki service credentials come from exact-path read-only OpenBao policies through AppRoles whose paths match each principal's declared stores, with the migrator credential readable only by the migration job, and on an isolated dev server a new credential reads only its own entries, an old secret ID and a revoked token are refused, and another consumer keeps working; client tokens have a lifetime, rotation and revocation, and no management key goes to the app, Obsidian or OpenClaw (C-09, C-10).
+- **AC-0019**: Qdrant readers get r on the alias and collectors rw on the generation collection with an exp of at most 24 hours; the vault-notes tokens stay a historical acceptance; database grants name runtime or reader roles only, and the RLS and token refusals of TSK-0002 are reused (C-06, C-09).
+- **AC-0020**: The retrieval contract returns NO_EVIDENCE, TIME_SCOPE_UNRESOLVED, AUTH_DENIED, AUTH_UNAVAILABLE and SEARCH_ERROR as separate states with no generation call, no answer, no evidence and no cache outside ANSWERED, and never returns tombstoned evidence or evidence checked before it was indexed (C-09).
+- **AC-0021**: Hermes on A and OpenClaw on B get an MCP handoff with URL, CA, auth reference, scopes, tools, timeout, errors and a revocation test, recorded against the installed client capabilities; the live retrieval, evidence, refusal and revocation runs stay with NET-W03 and WIKI-07 (C-02).
 - **AC-0011**: The contract records the confirmed project ID and repository name, the open visibility and the held creation with their owners, and the isolated containers are removed (C-01, C-03).
 
 ##### Verification Strategy
@@ -111,6 +117,8 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 | C-05 | Engines and the server B model are as recorded | Read-only reads on server A and calls to server B Ollama | One host view at one time; no write to a live service | Before delivery | Observation |
 | C-07 | The dispatch binding, definition and policy hold | `check-wiki-dispatch.py`, `test_wiki_dispatch` | Static definition and pure policy; not a live engine | After each dispatch change | Automated |
 | C-08 | The definition imports into the running n8n version | `HYHOME_INTEGRATION=1` run of `test_wiki_dispatch.IsolatedN8nImportTests` | Throwaway container without network; not the live n8n | After each definition change | Automated |
+| C-09 | The access contract and retrieval states hold | `check-wiki-access.py`, `test_wiki_access` | Static contract, policy files and synthetic cases; not a live API | After each access change | Automated |
+| C-10 | The OpenBao policies behave as designed | `HYHOME_INTEGRATION=1` run of `test_wiki_access.IsolatedOpenBaoTests` | Throwaway dev server without network; not the live OpenBao | After each policy change | Automated |
 | C-06 | The definitions behave as designed in isolation | `HYHOME_INTEGRATION=1` run of `test_wiki_shared_resources` on throwaway containers from the running images | Synthetic data and dummy keys; not the live services | After each definition change | Automated |
 
 ## 적용과 확인
