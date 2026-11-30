@@ -1,13 +1,13 @@
 ---
 title: 'LLM Wiki Consumption Contract'
-version: 0.8.0
+version: 0.9.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-11-30'
+updated: '2026-12-01'
 layer: specs
 artifact_id: 'SPEC-0274'
 parent_ids:
@@ -121,6 +121,7 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 - **AC-0033**: Hermes on A and OpenClaw on B each search, read evidence, meet authentication and permission refusals and a revoked token, with verified TLS and recorded protocol versions (C-16).
 - **AC-0034**: A server B model stop, a worker restart, a duplicate delivery, a credential rotation, a source revocation and a restore to an independent target leave no deleted body, stale cache, duplicate Vault write or exposed management key, and the RPO and RTO are measured (C-16).
 - **AC-0035**: Related documents end completed or with a recorded reason, the Git delivery is confirmed, and no blocked step is reported as done (C-03).
+- **AC-0036**: Each accepted Docker feature the Wiki consumes (engines, runner, resource manifests, secret references, backup, observability, the agent-memory boundary, folder-guide delivery and the Attester) has a reuse, no-change, adapt or not-verified disposition bound to current evidence; a reproduced gap names its owner instead of being fixed here, and no backup success stands for memory or Wiki data protection (C-02, C-15).
 - **AC-0011**: The contract records the confirmed project ID and repository name, the open visibility and the held creation with their owners, and the isolated containers are removed (C-01, C-03).
 
 ##### Verification Strategy
