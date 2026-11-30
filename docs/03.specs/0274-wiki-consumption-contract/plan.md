@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Consumption Contract Plan'
-version: 0.8.0
+version: 0.8.1
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -46,7 +46,7 @@ Delivers [SPEC-0274](spec.md): the Wiki consumer contract, its checker and test,
 ##### Constraints
 
 - Fact: on 2026-11-30 no Wiki repository exists under the `buenhyden` account; the only repository generated from Project-Template is `video-analysis`.
-- Fact: the four sources have no LICENSE file; blog-data and Project-Template are private; every recursive tree reads `truncated=false`; blog-data has the submodule `site/pages`.
+- Fact: the four sources have no LICENSE file; blog-data and Project-Template are private; every recursive tree reads `truncated=false`; blog-data's own structure stays in the private config.
 - Decision: the owner allowed all four sources as Wiki sources with third-party material excluded, left the repository name and visibility open, and chose a new contract with its own checker (2026-11-30, in chat).
 - Authority: the user's 2026-11-30 request to run WIKI-01 through merge.
 
