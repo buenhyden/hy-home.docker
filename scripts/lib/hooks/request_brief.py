@@ -30,7 +30,9 @@ BRIEF_DRAFTS = ".request-brief/"
 NEEDS_BRIEF = (
     "Show the request brief to the user and bind it before the first edit: "
     "python3 -m scripts.lib.hooks.request_brief status SESSION, write the "
-    f"BriefRecord under {BRIEF_DRAFTS}, then bind SESSION < that file."
+    f"BriefRecord under {BRIEF_DRAFTS}, then bind SESSION < that file. A "
+    f"sandbox that cannot bind writes it as {BRIEF_DRAFTS}SESSION.json and "
+    "retries the edit, which binds it."
 )
 USAGE = "Use status SESSION, bind SESSION, or check SESSION dispatch REQUEST_REVISION BRIEF_REVISION PATH..."
 BINDING_FIELDS = {
@@ -351,7 +353,9 @@ def observe_request(root: Path, data: dict) -> str:
         "discovery, show the user the goal, scope, changes, questions and checks, "
         "then use `python3 -m scripts.lib.hooks.request_brief status "
         f"{session}` from the repository root, write the BriefRecord under "
-        f"`{BRIEF_DRAFTS}` and bind it with `bind {session} < FILE`. The first "
+        f"`{BRIEF_DRAFTS}` and bind it with `bind {session} < FILE`, or, in a "
+        f"sandbox that cannot bind, save it as `{BRIEF_DRAFTS}{session}.json` "
+        "and retry the edit, which binds it. The first "
         "recognized edit or mutating worker handoff is refused until it is bound. "
         "Native authorization remains required."
     )
@@ -629,6 +633,74 @@ def _check_scope(
     _require_revision(directory, name, current["request_revision"])
 
 
+def _bind(root: Path, record: dict, state: dict, lock: int, directory: int, name: str):
+    current = _current(root, state, directory, name)
+    prior = _retained_authority(state, current)
+    brief = _validate_brief(root, record, current, prior)
+    previous = state.get("brief")
+    if previous is not None and (
+        not isinstance(previous, dict)
+        or previous.get("state") == "withdrawn"
+        or type(previous.get("revision")) is not int
+        or brief["revision"] <= previous["revision"]
+    ):
+        raise BriefError("Brief was withdrawn or its revision did not advance.")
+    revision = current["request_revision"]
+    _require_revision(directory, name, revision)
+    os.pwrite(lock, b"1", 0)
+    retained = (
+        _bound_authority(brief)
+        if prior and brief["native_reference"] == prior["reference"]
+        else None
+    )
+    _save(
+        directory,
+        f"{name}.json",
+        {"request": current, "brief": brief, "prior_authority": retained},
+    )
+    _require_revision(directory, name, revision)
+
+
+def _bind_draft(root: Path, session: object) -> None:
+    """Bind SESSION's own draft for a sandbox that cannot write the store.
+
+    The hook runs outside the provider sandbox; the draft gets the same
+    validation as `bind`, and a draft no newer than the bound brief is left.
+    """
+    if not isinstance(session, str) or not SESSION.fullmatch(session):
+        return
+    path = root / BRIEF_DRAFTS / f"{session}.json"
+    try:
+        descriptor = os.open(path, os.O_RDONLY | FILE_FLAGS)
+    except FileNotFoundError:
+        return
+    except OSError as error:
+        raise BriefError("Brief draft is not a workspace regular file.") from error
+    with os.fdopen(descriptor, "rb") as handle:
+        if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode) or not Path(
+            os.path.realpath(path)
+        ).is_relative_to(root):
+            raise BriefError("Brief draft is not a workspace regular file.")
+        record = _decode(handle.read(MAX_BYTES + 1))
+    try:
+        with (
+            _session_location(root, session) as (directory, name),
+            _locked(directory, name, write=True) as (lock, _),
+        ):
+            state = _load(directory, f"{name}.json")
+            bound = state.get("brief")
+            if (
+                isinstance(bound, dict)
+                and type(bound.get("revision")) is int
+                and type(record.get("revision")) is int
+                and record["revision"] <= bound["revision"]
+            ):
+                return
+            _bind(root, record, state, lock, directory, name)
+    except FileNotFoundError:
+        return
+
+
 def guard_edits(root: Path, data: dict, edits: tuple[str, ...]) -> str | None:
     """Deny known edit targets for an enrolled session if consistency fails."""
     root = root.resolve()
@@ -640,6 +712,13 @@ def guard_edits(root: Path, data: dict, edits: tuple[str, ...]) -> str | None:
     )
     if not edits:
         return None
+    if _event_in_workspace(root, data):
+        try:
+            _bind_draft(root, data.get("session_id"))
+        except BriefError as error:
+            return f"{BRIEF_DRAFTS}SESSION.json was not bound: {error}"
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+            return MISSING_BRIEF
     enrolled = False
     try:
         with (
@@ -757,33 +836,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(fields, sort_keys=True))
                 return 0
             if command == "bind":
-                current = _current(root, state, directory, name)
-                prior = _retained_authority(state, current)
-                brief = _validate_brief(root, record, current, prior)
-                previous = state.get("brief")
-                if previous is not None and (
-                    not isinstance(previous, dict)
-                    or previous.get("state") == "withdrawn"
-                    or type(previous.get("revision")) is not int
-                    or brief["revision"] <= previous["revision"]
-                ):
-                    raise BriefError(
-                        "Brief was withdrawn or its revision did not advance."
-                    )
-                revision = current["request_revision"]
-                _require_revision(directory, name, revision)
-                os.pwrite(lock, b"1", 0)
-                retained = (
-                    _bound_authority(brief)
-                    if prior and brief["native_reference"] == prior["reference"]
-                    else None
-                )
-                _save(
-                    directory,
-                    f"{name}.json",
-                    {"request": current, "brief": brief, "prior_authority": retained},
-                )
-                _require_revision(directory, name, revision)
+                _bind(root, record, state, lock, directory, name)
                 print(
                     "Brief consistency recorded. Native permission is still required."
                 )

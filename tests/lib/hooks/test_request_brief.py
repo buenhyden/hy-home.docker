@@ -163,6 +163,38 @@ class RequestBriefTests(unittest.TestCase):
         self.enroll()
         self.assertIsNone(self.guard(draft))
 
+    def test_the_edit_hook_binds_a_session_draft_a_sandbox_cannot_bind(
+        self,
+    ) -> None:
+        # A sandboxed session (Codex workspace-write) cannot write the private
+        # store, so the edit hook binds `.request-brief/SESSION.json` for it.
+        request_brief.observe_request(self.root, self.event)
+        drafts = self.root / request_brief.BRIEF_DRAFTS
+        drafts.mkdir()
+        draft = drafts / "session-a.json"
+        draft.write_text(json.dumps(self.record(goal="")), encoding="utf-8")
+        refused = self.guard("example.txt")
+        self.assertIn("was not bound", refused)
+        self.assertIn("metadata is invalid", refused)
+        draft.write_text(json.dumps(self.record()), encoding="utf-8")
+        self.assertIsNone(self.guard("example.txt"))
+        self.assertIsNone(self.guard("second.txt"), "a bound draft is not rebound")
+        self.assertIn(
+            "revision 1", request_brief.first_edit_notice(self.root, self.event)
+        )
+        self.assertIn("exceeds", self.guard("other.txt"))
+        draft.write_text(
+            json.dumps(self.record(revision=2, in_scope=["other.txt"],
+                                   allowed_mutations=["edit:other.txt"])),
+            encoding="utf-8",
+        )  # fmt: skip
+        self.assertIsNone(self.guard("other.txt"))
+        self.assertIn("exceeds", self.guard("example.txt"))
+        draft.unlink()
+        (self.root / "elsewhere.json").write_text(json.dumps(self.record(revision=3)))
+        draft.symlink_to(self.root / "elsewhere.json")
+        self.assertIn("was not bound", self.guard("example.txt"))
+
     def test_an_unobserved_session_remains_a_reported_coverage_gap(self) -> None:
         self.assertIsNone(self.guard("example.txt"))
 

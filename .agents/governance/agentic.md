@@ -1,13 +1,13 @@
 ---
 title: "Agentic Engineering Policy"
-version: "4.1.0"
+version: "4.2.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Agentic Engineering Policy
   layer: agent
-updated: "2026-11-24"
+updated: "2026-11-30"
 ---
 
 # Agentic Engineering Policy
@@ -110,7 +110,7 @@ None: this document states no exclusion.
 | AGENTIC-R48 | Matching an authority reference | Allowed: the local adapter matches the current native source or the preceding correlated reference within its previous action scope and unchanged inputs | none | none |
 | AGENTIC-R49 | Status includes `prior_authority_ref` | Required: first confirm that the underlying approval still applies | none | none |
 | AGENTIC-R50 | Another authority reference | Allowed: record it for planning; it leaves the adapter's mutation check unsatisfied | none | none |
-| AGENTIC-R51 | Registering a brief | Required: send the record on stdin to `python3 -m scripts.lib.hooks.request_brief bind SESSION` | none | none |
+| AGENTIC-R51 | Registering a brief | Required: send the record on stdin to `python3 -m scripts.lib.hooks.request_brief bind SESSION`, or, in a sandbox that cannot write the private binding, save it as `.request-brief/SESSION.json` for the edit hook to bind with the same validation | none | none |
 | AGENTIC-R52 | Always | Required: keep progress in the Task | none | Task record |
 | AGENTIC-R53 | Always | Required: treat the private hook binding as transient consistency state | none | none |
 | AGENTIC-R54 | Always | Forbidden: treating the binding as granting permission | none | none |
@@ -248,7 +248,11 @@ the underlying approval still applies. Other references can be recorded for
 planning. They leave the adapter's mutation check unsatisfied. Send the
 record on stdin to `python3 -m scripts.lib.hooks.request_brief bind SESSION`;
 a permission-restricted session writes it under the ignored `.request-brief/`
-folder, which the first-edit check skips, and redirects that file.
+folder, which the first-edit check skips, and redirects that file. A
+sandbox that cannot write the private binding saves the record as
+`.request-brief/SESSION.json` and retries the edit; the edit hook, outside the
+sandbox, binds it with the same validation, and a draft no newer than the bound
+revision is left as is.
 The native event supplies the session identifier. Keep progress in the Task
 and treat the private hook binding as transient consistency state.
 

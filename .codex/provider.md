@@ -1,13 +1,13 @@
 ---
 title: "Codex Provider Adapter"
-version: "2.1.0"
+version: "2.2.0"
 type: "governance/provider"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: codex provider adapter
   layer: provider
-updated: "2026-11-20"
+updated: "2026-11-30"
 runtime: "codex"
 ---
 
@@ -163,6 +163,11 @@ edit proceeded in the same session. This was a desktop observation. The
 installed CLI version is recorded separately from the desktop runtime.
 Direct `apply_patch`, other trust or enablement states, and the native
 resume or compact path remain unobserved for this brief guard.
+On 2026-11-30, `codex exec -s workspace-write` (CLI 0.172.0) could not run
+`request_brief bind`: the private binding lies outside the sandbox's writable
+roots. The model saves the BriefRecord as `.request-brief/SESSION.json`
+instead, and the PreToolUse hook, outside the sandbox, binds it on the next
+edit (AGENTIC-R51); the same probe then passed (SPEC-0276 TSK-0002).
 The project role projects `sandbox_mode = "read-only"`. In the managed
 desktop collaboration route, a session invoked as `code-reviewer` could
 open a disposable `/tmp` file for writing through its normal shell tool.

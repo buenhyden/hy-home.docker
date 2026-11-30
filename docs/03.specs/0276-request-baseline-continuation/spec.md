@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation'
-version: 0.1.0
+version: 0.2.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
@@ -58,7 +58,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 ##### In Scope
 
 - The SPEC-0212 closeout of 2026-11-30 (TSK-0001): finished, superseded and re-observed Tasks.
-- Later request-baseline work that would otherwise need a new SPEC-0212 Task.
+- Later request-baseline work that would otherwise need a new SPEC-0212 Task, including the Codex request-brief binding defect found by the TSK-0106 probe on 2026-11-30 (TSK-0002).
 
 ##### Out of Scope
 
@@ -82,6 +82,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 
 - **AC-0001**: Each SPEC-0212 Task the closeout touches has a state and criterion disposition that match its evidence and the owner's decision, with the reason recorded (C-01).
 - **AC-0002**: Each new observation names its source, time and result (C-02).
+- **AC-0003**: A session whose sandbox cannot write the private brief binding can bind its brief through the edit hook with the same validation, an invalid or non-regular draft is refused with its reason, and the same Codex probe that failed in TSK-0106 E16 passes the first-edit gate (C-03).
 
 ##### Verification Strategy
 
@@ -89,6 +90,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 | --- | --- | --- | --- | --- | --- |
 | C-01 | Task states and criterion dispositions are valid and traceable | Document metadata, corpus lifecycle and link checks | Document structure | After each change | Automated |
 | C-02 | New observations are real | Prometheus, systemd and journal readbacks named in each row | Read-only observation at the stated time | When an observation is recorded | Observation |
+| C-03 | The sandbox bind route works | `request_brief` unit tests, hook routing suites, governance contract, and the TSK-0106 Codex probe | Unit fixtures and one native Codex run on this host | After the change | Automated and observation |
 
 ## 적용과 확인
 
