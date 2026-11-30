@@ -1,10 +1,10 @@
 ---
 title: "W07 Native Provider Adapter Task"
-version: "0.9.0"
+version: "0.10.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-11-19"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0079"
 parent_ids:
@@ -389,6 +389,7 @@ disposable hook in an interactive Codex session.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0079 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0079 | ready | in-progress | #design-before-implementation |
+| SPEC-0212-TSK-0079 | in-progress | completed | #remaining-conditions |
 
 #### RUNTIME-CLOSE checks on 2026-11-18
 
@@ -513,6 +514,8 @@ Edit resolves the missing project PostToolUse exit-status witness.
 | 135 | not-required | Trusted Claude SessionStart, Trusted Claude UserPromptSubmit, Trusted Claude in-scope allow, Trusted Claude out-of-scope deny, Trusted Claude Stop continuation, Trusted Claude manual PreCompact completion, Trusted Claude project Stop retry completion, Trusted Claude project PostToolUse exit, Codex reviewer from a read-only parent, Native reviewer boundaries observed, Secret read rule GREEN, RUNTIME-CLOSE Codex sandbox observed | Not required: owner @buenhyden withdrew this criterion on 2026-11-19 in this chat, because a spawned Codex subagent keeps its parent's sandbox in Codex 0.169.0 and the Codex malformed control needs an interactive hook approval; the read-only parent and the secret read rule are the recorded controls, and spawned-reviewer self-isolation and Codex invalid-output handling are not claimed | @buenhyden |
 
 ### Remaining Conditions
+
+On 2026-11-30 the owner closed this Task: criterion 135 was withdrawn as not-required on 2026-11-19, and the open observation rows stay recorded as history.
 
 On 2026-11-19 the owner withdrew criterion 135 as not-required after the
 root-cause analysis above; the open rows stay recorded as observations.

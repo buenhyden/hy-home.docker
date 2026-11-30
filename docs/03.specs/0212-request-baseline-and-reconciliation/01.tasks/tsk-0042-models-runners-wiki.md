@@ -1,10 +1,10 @@
 ---
 title: "Models, Runners and Wiki Preparation Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
-updated: "2026-11-15"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0042"
 parent_ids:
@@ -341,6 +341,12 @@ status follows the work it records: it left `draft` when work started and is
 `in-progress`. The rows below record those observed transitions; they do not
 change any evidence row or acceptance decision.
 
+#### Owner decision 2026-11-30
+
+Source: user
+
+In this chat the owner marked this Task's pending criteria superseded: its 2026-11-15 source packet was carried forward by the later accepted Tasks named in each criterion row, so those criteria are not-required here. The Task stays in progress because its accepted criteria keep residual rows that no later row resolves; accepted criteria and all evidence stay as recorded.
+
 #### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -432,13 +438,15 @@ None: nothing was recorded here before this Task moved to the common form.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 61 | pending | Current final model source review | SOURCE_READY: final local-only source and isolated proof are independently reviewed. Current model inference and operation remain NOT_RUN. | SPEC-0212 TSK-0042 |
+| 61 | not-required | Current final model source review | Superseded by SPEC-0271 and D06 TSK-0123 (criterion 180); owner decision 2026-11-30 | SPEC-0212 TSK-0042 |
 | 62 | accepted | Current final Notebook registration source review, Worker-model native queue rehearsal, Notebook native census | Accepted with a recorded residual: synthetic registration proof and the controlled Worker queue path are evidenced. The Notebook native census needs the absent SurrealDB 2.7.0 digest, and the owner accepted that gap as a residual instead of allowing a pull on 2026-11-10, so the census row is optional and stays NOT_RUN. Real model inference, retrieval, restore and operating acceptance are not claimed. | SPEC-0212 TSK-0042 |
-| 63 | pending | P03 Runner full application rehearsal, Runner outcome-module style split, Final CI Runner adapter, P03 Runner post-fix native rehearsal, Runner denial attribution diagnosis, Runner denial classifier source fix, Runner earlier-layer file denial source change, P03 Runner native rehearsal after the denial fixes, Runner environment denial attribution fix, P03 Runner native rehearsal setup under host load, P03 Runner native rehearsal after the attribution fixes, P03 Runner HOME apply, P03 Runner HOME Code node execution, P03 Runner fixture parity and wrong-token bound, P03 Runner native rerun after the probe target fix | TEST_RESIDUAL: the synthetic fixture rehearsal passed on 2026-11-08 (`native=PARTIAL`) with every denial, timeout, cancel and restart scenario attributed; after the 2026-11-08 fixture parity rerun `peer_nonbroker_port` and `wrong_token_registration` also PASS; the fixture is non-equivalent only by the shared `ctl` network, tmpfs and caps, and candidate Compose, paired network, manual Worker and private workflows are NOT_RUN. File denials are proved at the builtin and module layer only (owner decision). The fixture cleanup gap for unadopted containers is open. Runner isolation is applied in HOME (2026-11-08); a HOME Code node execution through the worker runner passed (executions 122–125). Remaining residuals move to SPEC-0269. | SPEC-0212 TSK-0042 |
-| 64 | pending | Hermes cancellation safety review, Current Hermes corrective packet, Hermes corrective re-review | SOURCE_READY: the corrective local source packet and independent re-review pass. Installation, live policy/DNS/certificate, rotation, restore and final acceptance remain P11/P12 NOT_RUN. | SPEC-0212 TSK-0042 |
+| 63 | not-required | P03 Runner full application rehearsal, Runner outcome-module style split, Final CI Runner adapter, P03 Runner post-fix native rehearsal, Runner denial attribution diagnosis, Runner denial classifier source fix, Runner earlier-layer file denial source change, P03 Runner native rehearsal after the denial fixes, Runner environment denial attribution fix, P03 Runner native rehearsal setup under host load, P03 Runner native rehearsal after the attribution fixes, P03 Runner HOME apply, P03 Runner HOME Code node execution, P03 Runner fixture parity and wrong-token bound, P03 Runner native rerun after the probe target fix | Superseded by D06 TSK-0118 (criteria 174 and 175); owner decision 2026-11-30 | SPEC-0212 TSK-0042 |
+| 64 | not-required | Hermes cancellation safety review, Current Hermes corrective packet, Hermes corrective re-review | Superseded by D05 TSK-0122 (criterion 179); owner decision 2026-11-30 | SPEC-0212 TSK-0042 |
 | 65 | accepted | Wiki preparation mapping/evaluation, Open WebUI Qdrant CI final | REUSE_ACCEPTED for completed offline preparation plus current source mapping; the Qdrant change merged with CI PASS. The owner set the T06 data census to not required on 2026-11-10 because no dataset or owner exists. No required observation is unresolved; owner @buenhyden accepted on 2026-11-10. | SPEC-0212 TSK-0042 |
 
 ### Remaining Conditions
+
+On 2026-11-30 the owner marked the pending criteria superseded (Owner decision 2026-11-30). The Task stays in progress only for the residual rows behind its accepted criteria; no further work is planned under it.
 
 Independent code, security, IaC, CI and document review must cover the exact
 changed fingerprints. The final model exact-integer-dimension and extractor

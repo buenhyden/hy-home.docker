@@ -1,10 +1,10 @@
 ---
 title: "Role, Resource and Retirement Input Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
-updated: "2026-11-15"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0048"
 parent_ids:
@@ -242,6 +242,12 @@ status follows the work it records: it left `draft` when work started and is
 `in-progress`. The rows below record those observed transitions; they do not
 change any evidence row or acceptance decision.
 
+#### Owner decision 2026-11-30
+
+Source: user
+
+In this chat the owner marked this Task's pending criteria superseded: its 2026-11-15 source packet was carried forward by the later accepted Tasks named in each criterion row, so those criteria are not-required here. The Task stays in progress because its accepted criteria keep residual rows that no later row resolves; accepted criteria and all evidence stay as recorded.
+
 #### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -284,12 +290,14 @@ None: nothing was recorded here before this Task moved to the common form.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 90 | pending | Current public role mapping, P09 DATA review refresh | Source declaration scope is current; actual use and ownership remain unverified. | SPEC-0212 TSK-0048 |
-| 91 | pending | Resource assessment binding, Common-control overlay helper | Source tests pass; runtime/mutation remains blocked because effective controls and receipt are unverified. | SPEC-0212 TSK-0048 |
+| 90 | not-required | Current public role mapping, P09 DATA review refresh | Superseded by D01 TSK-0115 and D09 TSK-0052; owner decision 2026-11-30 | SPEC-0212 TSK-0048 |
+| 91 | not-required | Resource assessment binding, Common-control overlay helper | Superseded by SPEC-0218 TSK-0002, which keeps the resource work open; owner decision 2026-11-30 | SPEC-0212 TSK-0048 |
 | 92 | accepted | C1–C6 historical placement, C1–C6 acceptance readback | Existing SPEC-0246 acceptance, summarized in POL-0102, is reused at its recorded scope; measured drift plus an approved recovery plan is required to reopen. The operation boundary row is out of scope by the criterion wording, and the owner set it to not required and accepted 92 on 2026-11-10. | @buenhyden |
-| 93 | pending | Retirement parser | Parser rejection tests pass; apply remains blocked pending exact owner, writer stop and target approval. | SPEC-0212 TSK-0048 |
+| 93 | not-required | Retirement parser | Superseded by D11 TSK-0126 (criterion 183); owner decision 2026-11-30 | SPEC-0212 TSK-0048 |
 
 ### Remaining Conditions
+
+On 2026-11-30 the owner marked the pending criteria superseded (Owner decision 2026-11-30). The Task stays in progress only for the residual rows behind its accepted criteria; no further work is planned under it.
 
 Run documentation, DATA, focused QA and CI-selector checks after source freeze;
 record any timeout or unavailable tool as `NOT_RUN`. Run `graphify update .`

@@ -1,15 +1,29 @@
 ---
 title: "Service Connection Contracts Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "cancelled"
 owner: "@buenhyden"
-updated: "2026-11-15"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0041"
 parent_ids:
 - "SPEC-0212-PLAN-0001"
 created: "2026-11-02"
+cancellation:
+  reason: "Superseded on 2026-11-30: the 2026-11-15 source packet was carried forward by later accepted Tasks"
+  authorization_ref: "#owner-decision-2026-11-30"
+  criteria_disposition:
+  - criterion: 56
+    withdrawal_ref: "#owner-decision-2026-11-30"
+  - criterion: 57
+    withdrawal_ref: "#owner-decision-2026-11-30"
+  - criterion: 58
+    withdrawal_ref: "#owner-decision-2026-11-30"
+  - criterion: 59
+    withdrawal_ref: "#owner-decision-2026-11-30"
+  - criterion: 60
+    withdrawal_ref: "#owner-decision-2026-11-30"
 ---
 
 # Service Connection Contracts Task
@@ -413,12 +427,19 @@ status follows the work it records: it left `draft` when work started and is
 `in-progress`. The rows below record those observed transitions; they do not
 change any evidence row or acceptance decision.
 
+#### Owner decision 2026-11-30
+
+Source: user
+
+In this chat the owner cancelled this Task as superseded: its 2026-11-15 source packet was carried forward by the later accepted Tasks named in each criterion row, so its pending criteria are not-required here. Accepted criteria and all evidence stay as recorded.
+
 #### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0041 | draft | ready | #state-currency-2026-11-13 |
 | SPEC-0212-TSK-0041 | ready | in-progress | #state-currency-2026-11-13 |
+| SPEC-0212-TSK-0041 | in-progress | cancelled | #owner-decision-2026-11-30 |
 
 ### Blockers and Decisions
 
@@ -519,13 +540,15 @@ None: nothing was recorded here before this Task moved to the common form.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 56 | pending | Port contract regression | SOURCE_READY: corrected source passes selected contract/render suites; direct operation, restore and remote CI remain separate | SPEC-0212 TSK-0041 |
-| 57 | pending | Authentication boundary regression, Full SSO exact-class rehearsal | SOURCE_READY: current OAuth2 Proxy verifier rejects wrong issuer, audience and expiry without a session cookie, an isolated Traefik method check passes, and the synthetic `SsoRehearsalTests` realm covers browser 302, JSON 401, permitted-user login/logout and nonmember 403. The shared `SsoStack` Storybook/TLS issuer native variants were not run in this follow-up; existing Storybook operating acceptance remains reused only within its recorded scope. This is not a stored Keycloak client, real API access-token, HOME operation, rotation, restore or remote-CI result. | SPEC-0212 TSK-0041 |
-| 58 | pending | Environment and readiness regression | SOURCE_READY: corrected source passes isolated checks; liveness, dependency initialization and product readiness remain separate | SPEC-0212 TSK-0041 |
-| 59 | pending | Valkey contract regression | SOURCE_READY: selected shared-MNG/default and opt-in topology source checks pass; credential issue, rotation, queue drain and restore remain unexecuted | SPEC-0212 TSK-0041 |
-| 60 | pending | Connection ledger and handoff validation | SOURCE_READY: 67-source census yields 22 connection rows, one explicit unknown gap, 10 extracted sources and one unhandled source; generated DATA-0096 is validated, while broader metadata/QA and final acceptance remain separate | SPEC-0212 TSK-0041 |
+| 56 | not-required | Port contract regression | Superseded by D02 TSK-0117 (criterion 173) and NET-W SPEC-0273; owner decision 2026-11-30 | SPEC-0212 TSK-0041 |
+| 57 | not-required | Authentication boundary regression, Full SSO exact-class rehearsal | Superseded by D02 TSK-0117 (criterion 173) and NET-W02 SPEC-0273 TSK-0002; owner decision 2026-11-30 | SPEC-0212 TSK-0041 |
+| 58 | not-required | Environment and readiness regression | Superseded by D07 TSK-0124 (criterion 181) and D08 TSK-0046; owner decision 2026-11-30 | SPEC-0212 TSK-0041 |
+| 59 | not-required | Valkey contract regression | Superseded by D03 TSK-0120 (criterion 177); owner decision 2026-11-30 | SPEC-0212 TSK-0041 |
+| 60 | not-required | Connection ledger and handoff validation | Superseded by the owner's retirement of DATA-0096 (TSK-0115) and NET-W01 SPEC-0273 TSK-0001; owner decision 2026-11-30 | SPEC-0212 TSK-0041 |
 
 ### Remaining Conditions
+
+On 2026-11-30 the owner cancelled this Task as superseded: its source packet of 2026-11-15 was carried forward by later accepted Tasks named in each criterion row, so its pending criteria are not-required here. Accepted criteria and all evidence stay as recorded.
 
 Independent code, security, IaC and document review must cover the exact changed
 fingerprints. Required local tests, metadata, link and changed-file checks must

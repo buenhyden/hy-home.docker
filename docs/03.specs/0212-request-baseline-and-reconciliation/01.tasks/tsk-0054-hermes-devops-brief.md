@@ -1,10 +1,10 @@
 ---
 title: "Hermes DevOps Daily Brief Recovery Task"
-version: "0.3.1"
+version: "0.4.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-11-18"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0054"
 parent_ids:
@@ -120,6 +120,7 @@ change any evidence row or acceptance decision.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0054 | draft | ready | #state-currency-2026-11-13 |
 | SPEC-0212-TSK-0054 | ready | in-progress | #state-currency-2026-11-13 |
+| SPEC-0212-TSK-0054 | in-progress | completed | #remaining-conditions |
 
 ### Blockers and Decisions
 
@@ -134,6 +135,8 @@ None: nothing was recorded here before this Task moved to the common form.
 | DevOps brief failure observation | 107 | W112 | Prometheus Hermes metrics, scheduler and agent logs | HOME, 2026-11-11 08:31 KST | FAIL | No `devops` outcome on 2026-11-11; last success 2026-11-08; both alerts still firing. | required | - |
 | DevOps brief diagnosis | 107 | W112 | Read-only Hermes cron, agent log, outbox and Prometheus readback | HOME, 2026-11-11 12:40 KST | PASS | H1–H4 answered in Diagnosis (2026-11-11). | optional | - |
 | DevOps brief scheduled success | 107 | W112 | One scheduled `devops` run submitted and both alerts resolved | Next scheduled run after the fix | NOT_RUN | Waits for the diagnosis. | required | - |
+| DevOps brief observation 2026-11-30 | 107 | W112 | Prometheus Hermes metrics, scheduler and agent logs | HOME, 2026-11-30 17:00 KST | PASS | `devops` last outcome `submitted` at 07:07 KST; no `devops` Hermes alert firing | required | DevOps brief failure observation |
+| DevOps brief scheduled success 2026-11-30 | 107 | W112 | One scheduled `devops` run submitted and both alerts resolved | Scheduled run 2026-11-30 07:00 KST (`devops-daily-brief` ok) | PASS | Submitted report; neither alert fires for `devops` | required | DevOps brief scheduled success |
 
 ### Resolution Links
 
@@ -145,9 +148,13 @@ None: nothing was recorded here before this Task moved to the common form.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 107 | pending | DevOps brief failure observation, DevOps brief diagnosis, DevOps brief scheduled success | Diagnosis done; the timeout fix waits for the owner's plugin install and the next scheduled run. | SPEC-0212 TSK-0054 |
+| 107 | accepted | DevOps brief failure observation, DevOps brief diagnosis, DevOps brief scheduled success | Owner @buenhyden accepted on 2026-11-30 in this chat (SPEC-0276 closeout) | SPEC-0212 TSK-0054 |
 
 ### Remaining Conditions
+
+None for criterion 107: the owner accepted it on 2026-11-30 and this Task is completed.
+
+2026-11-30: the scheduled `devops` run submitted its report and no `devops` alert fires, so the open rows are resolved; the owner decides criterion 107.
 
 Completion needs one scheduled `devops` run that submits a final report and
 both alerts resolving for it, or the external cause recorded as a residual

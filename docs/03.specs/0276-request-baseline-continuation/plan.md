@@ -1,0 +1,114 @@
+---
+title: 'Request Baseline Continuation Plan'
+version: 0.1.0
+type: sdlc/plan
+status: approved
+owner: '@buenhyden'
+document_scope:
+  subject: 'hy-home.docker'
+  layer: workspace
+updated: '2026-11-30'
+layer: specs
+artifact_id: 'SPEC-0276-PLAN-0001'
+parent_ids:
+- 'SPEC-0276'
+created: '2026-11-30'
+---
+
+# Request Baseline Continuation Plan
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the plan payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Overview
+
+##### Outcome
+
+Delivers [SPEC-0276](spec.md): the SPEC-0212 closeout and a home for later request-baseline work.
+
+##### Constraints
+
+- Fact: SPEC-0212 holds 128 Task records, the Stage 03 limit.
+- Authority: the owner chose on 2026-11-30 to close what is done, re-check what can be observed, dispose of the 2026-11-15 P-series and open this package.
+
+#### Dependencies
+
+##### Prerequisites
+
+SPEC-0212 and its Plan.
+
+##### Shared Resources
+
+SPEC-0212 Task files touched by W1; no runtime state.
+
+#### Work Breakdown
+
+##### Work Units
+
+| Work Unit | Outcome | Depends On | Owner | Write Scope | Acceptance | Checks |
+| --- | --- | --- | --- | --- | --- | --- |
+| W1 | Close or cancel the finished and superseded SPEC-0212 Tasks and record the observations that resolve open rows | None | TSK-0001 | SPEC-0212 Task files named in TSK-0001, this package, the Stage 03 index, the Registry | AC-0001, AC-0002 | C-01, C-02 |
+
+##### Dependency Edges
+
+W1 only. Rollback is reverting the merge commit.
+
+#### Verification Plan
+
+##### Selected Checks
+
+| Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| C-01 | Task states and criterion dispositions are valid and traceable | Document metadata, corpus lifecycle and link checks | Document structure | After each change | Automated |
+| C-02 | New observations are real | Prometheus, systemd and journal readbacks named in each row | Read-only observation at the stated time | When an observation is recorded | Observation |
+
+##### Evidence Plan
+
+Static checks run at commit and in hosted CI; observations are recorded in TSK-0001 and the SPEC-0212 Task they resolve.
+
+#### Promotion Map
+
+##### Durable Owners
+
+SPEC-0212 Tasks keep their own records; this package records the closeout.
+
+##### Consumer Updates
+
+The Stage 03 index lists this package.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.
