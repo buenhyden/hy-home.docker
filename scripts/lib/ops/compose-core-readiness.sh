@@ -9,7 +9,6 @@ CRR_EXIT_USAGE=2
 CRR_EXIT_PREFLIGHT=10
 CRR_EXIT_STARTUP=20
 CRR_EXIT_READINESS=30
-CRR_EXIT_RECOVERY=40
 CRR_EXIT_CLEANUP=50
 
 CRR_PROJECT_PREFIX="hyhome-crr-20260719-"
@@ -18,13 +17,12 @@ CRR_PRODUCER_SPEC="spec:124-compose-runtime-readiness-remediation"
 CRR_PRODUCER_TASK="task:2026-07-19-compose-runtime-readiness-remediation"
 CRR_APPROVAL_REF="task:2026-07-19-compose-runtime-readiness-remediation#approval-2026-07-19"
 CRR_TARGET_CLASS="local-linked-worktree-docker-engine"
-CRR_EXPECTED_SERVICES=(keycloak oauth2-proxy traefik vault vault-agent)
-CRR_EXPECTED_PORTS=(18000 18443 18082 18083 18200)
+CRR_EXPECTED_SERVICES=(keycloak oauth2-proxy traefik)
+CRR_EXPECTED_PORTS=(18000 18443 18082 18083)
 CRR_EXPECTED_IMAGE_IDENTITIES=(
   "quay.io/keycloak/keycloak@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3|quay.io/keycloak/keycloak@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3|sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3|sha256:4938c322f47d3736c580fc57bb335d35c784489bc7e6d8fbbd52dbdd1b27e72e"
   "quay.io/oauth2-proxy/oauth2-proxy@sha256:10a1165743a192e1940b4708fb9647027185ce11a681a1c5519b442ff7f1f561|quay.io/oauth2-proxy/oauth2-proxy@sha256:10a1165743a192e1940b4708fb9647027185ce11a681a1c5519b442ff7f1f561|sha256:10a1165743a192e1940b4708fb9647027185ce11a681a1c5519b442ff7f1f561|sha256:cf3a5d50849b1799260d6aca62367c333b33472f208cbbdaab243a831b1a622f"
-  "traefik@sha256:63f61f603052fbcc77597da1dc71ed8c39cf3f3e5a7c92c73bc94d84973997c3|traefik@sha256:63f61f603052fbcc77597da1dc71ed8c39cf3f3e5a7c92c73bc94d84973997c3|sha256:63f61f603052fbcc77597da1dc71ed8c39cf3f3e5a7c92c73bc94d84973997c3|sha256:01cfccdef2fd9144a75922dcc0dc71f6c76bb25244c709a709a4b5fa1a5c9c13"
-  "hashicorp/vault@sha256:47f14a6acb98f48d798a07df7c83f23a6e636e1cf724c5f8ff165cb32667a1e2|hashicorp/vault@sha256:47f14a6acb98f48d798a07df7c83f23a6e636e1cf724c5f8ff165cb32667a1e2|sha256:47f14a6acb98f48d798a07df7c83f23a6e636e1cf724c5f8ff165cb32667a1e2|sha256:7a32cec814d1d2781ed5a2d3631254649039717be8084328e2b4374e147b6a3c"
+  "traefik@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17|traefik@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17|sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17|sha256:01cfccdef2fd9144a75922dcc0dc71f6c76bb25244c709a709a4b5fa1a5c9c13"
 )
 
 crr_error() {
@@ -84,7 +82,7 @@ parse_args() {
   --scenario)
     [ "$#" -eq 2 ] || return "$CRR_EXIT_USAGE"
     case "$2" in
-    startup-readiness | vault-restart-recovery | negative-timeout)
+    startup-readiness | negative-timeout)
       CRR_MODE="$2"
       ;;
     *)
@@ -358,33 +356,11 @@ prepare_synthetic_secrets() {
   rm -f -- \
     "${CRR_SECRET_DIR}/keycloak_admin_password" \
     "${CRR_SECRET_DIR}/oauth2_proxy_client_secret" \
-    "${CRR_SECRET_DIR}/oauth2_proxy_cookie_secret" \
-    "${CRR_SECRET_DIR}/vault_agent_role_id" \
-    "${CRR_SECRET_DIR}/vault_agent_secret_id" \
-    "${CRR_SECRET_DIR}/vault_unseal_key" \
-    "${CRR_SECRET_DIR}/vault_root_token"
-  rm -f -- \
-    "${CRR_CONFIG_DIR}/vault-readiness.hcl" \
-    "${CRR_CONFIG_DIR}/vault-agent-readiness.hcl" \
-    "${CRR_CONFIG_DIR}/traefik-readiness.yml"
+    "${CRR_SECRET_DIR}/oauth2_proxy_cookie_secret"
+  rm -f -- "${CRR_CONFIG_DIR}/traefik-readiness.yml"
   openssl rand -hex 24 >"${CRR_SECRET_DIR}/keycloak_admin_password"
   openssl rand -hex 24 >"${CRR_SECRET_DIR}/oauth2_proxy_client_secret"
   openssl rand -hex 16 | tr -d '\n' >"${CRR_SECRET_DIR}/oauth2_proxy_cookie_secret"
-
-  cat >"${CRR_CONFIG_DIR}/vault-readiness.hcl" <<'EOF'
-disable_mlock = true
-ui = false
-api_addr = "http://vault:8200"
-
-storage "file" {
-  path = "/vault/file"
-}
-
-listener "tcp" {
-  address = "0.0.0.0:8200"
-  tls_disable = true
-}
-EOF
 
   cat >"${CRR_CONFIG_DIR}/traefik-readiness.yml" <<'EOF'
 http:
@@ -401,35 +377,6 @@ http:
           - url: http://oauth2-proxy:4180
 EOF
 
-  cat >"${CRR_CONFIG_DIR}/vault-agent-readiness.hcl" <<'EOF'
-pid_file = "/tmp/vault-agent.pid"
-
-vault {
-  address = "http://vault:8200"
-}
-
-auto_auth {
-  method "approle" {
-    mount_path = "auth/approle"
-    config = {
-      role_id_file_path = "/run/secrets/vault_agent_role_id"
-      secret_id_file_path = "/run/secrets/vault_agent_secret_id"
-      remove_secret_id_file_after_reading = false
-    }
-  }
-}
-
-template {
-  contents = "{{ with secret \"secret/data/readiness\" }}{{ .Data.data.sentinel }}{{ end }}\n"
-  destination = "/vault/out/readiness.sentinel"
-  perms = "0644"
-}
-EOF
-
-  : >"${CRR_SECRET_DIR}/vault_agent_role_id"
-  : >"${CRR_SECRET_DIR}/vault_agent_secret_id"
-  : >"${CRR_SECRET_DIR}/vault_unseal_key"
-  : >"${CRR_SECRET_DIR}/vault_root_token"
   set_container_material_permissions
 }
 
@@ -437,34 +384,8 @@ set_container_material_permissions() {
   chmod 0444 \
     "${CRR_SECRET_DIR}/keycloak_admin_password" \
     "${CRR_SECRET_DIR}/oauth2_proxy_client_secret" \
-    "${CRR_SECRET_DIR}/oauth2_proxy_cookie_secret" \
-    "${CRR_SECRET_DIR}/vault_agent_role_id" \
-    "${CRR_SECRET_DIR}/vault_agent_secret_id" \
-    "${CRR_SECRET_DIR}/vault_unseal_key" \
-    "${CRR_SECRET_DIR}/vault_root_token"
-  chmod 0644 \
-    "${CRR_CONFIG_DIR}/vault-readiness.hcl" \
-    "${CRR_CONFIG_DIR}/vault-agent-readiness.hcl" \
-    "${CRR_CONFIG_DIR}/traefik-readiness.yml"
-}
-
-unseal_vault_from_mounted_secret() {
-  # shellcheck disable=SC2016 # Expansion is intentionally in-container only.
-  crr_compose exec -T vault sh -ec '
-    unseal_key="$(cat /run/secrets/crr-vault-unseal-key)"
-    [ -n "$unseal_key" ]
-    exec vault operator unseal "$unseal_key"
-  ' >/dev/null 2>&1
-}
-
-vault_exec_with_mounted_root_token() {
-  # shellcheck disable=SC2016 # Expansion is intentionally in-container only.
-  crr_compose exec -T vault sh -ec '
-    VAULT_TOKEN="$(cat /run/secrets/crr-vault-root-token)"
-    [ -n "$VAULT_TOKEN" ]
-    export VAULT_TOKEN
-    exec vault "$@"
-  ' sh "$@"
+    "${CRR_SECRET_DIR}/oauth2_proxy_cookie_secret"
+  chmod 0644 "${CRR_CONFIG_DIR}/traefik-readiness.yml"
 }
 
 crr_compose() {
@@ -486,7 +407,7 @@ import json
 import sys
 from pathlib import Path
 
-expected = {"keycloak", "oauth2-proxy", "traefik", "vault", "vault-agent"}
+expected = {"keycloak", "oauth2-proxy", "traefik"}
 try:
     document = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 except (OSError, json.JSONDecodeError):
@@ -509,21 +430,17 @@ import os
 import sys
 from pathlib import Path
 
-expected_services = {"keycloak", "oauth2-proxy", "traefik", "vault", "vault-agent"}
-expected_ports = {"18000", "18443", "18082", "18083", "18200"}
+expected_services = {"keycloak", "oauth2-proxy", "traefik"}
+expected_ports = {"18000", "18443", "18082", "18083"}
 expected_limits = {
     "keycloak": (1.0, 805306368),
     "oauth2-proxy": (0.5, 268435456),
     "traefik": (0.5, 268435456),
-    "vault": (0.5, 268435456),
-    "vault-agent": (0.25, 134217728),
 }
 expected_images = {
     "keycloak": "quay.io/keycloak/keycloak@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3",
     "oauth2-proxy": "quay.io/oauth2-proxy/oauth2-proxy@sha256:10a1165743a192e1940b4708fb9647027185ce11a681a1c5519b442ff7f1f561",
-    "traefik": "traefik@sha256:63f61f603052fbcc77597da1dc71ed8c39cf3f3e5a7c92c73bc94d84973997c3",
-    "vault": "hashicorp/vault@sha256:47f14a6acb98f48d798a07df7c83f23a6e636e1cf724c5f8ff165cb32667a1e2",
-    "vault-agent": "hashicorp/vault@sha256:47f14a6acb98f48d798a07df7c83f23a6e636e1cf724c5f8ff165cb32667a1e2",
+    "traefik": "traefik@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17",
 }
 root = sys.argv[2]
 runtime_dir = sys.argv[3]
@@ -649,7 +566,7 @@ write_readiness_verdict() {
   is_owned_project_name "$project_name" ||
     crr_fail "$CRR_EXIT_PREFLIGHT" "verdict project name is not owned"
   case "$scenario" in
-  startup-readiness | vault-restart-recovery | negative-timeout) ;;
+  startup-readiness | negative-timeout) ;;
   *) return 1 ;;
   esac
   case "$overall_status" in ready | timed_out | failed | degraded) ;; *) return 1 ;; esac
@@ -659,11 +576,8 @@ write_readiness_verdict() {
   [[ "$started_at" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] || return 1
   [[ "$completed_at" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] || return 1
 
+  # No scenario restarts a secret store since SPEC-0275 retired Vault.
   recovery_status="not_applicable"
-  if [ "$scenario" = "vault-restart-recovery" ]; then
-    recovery_status="failed"
-    [ "$overall_status" = "ready" ] && recovery_status="passed"
-  fi
 
   output_dir="$(dirname "$output")"
   mkdir -p "$output_dir"
@@ -721,8 +635,7 @@ publish_canonical_readiness_handoff() {
   local canonical_verdict="$2"
   local temporary
   case "$scenario_verdict" in
-  "${CRR_EVIDENCE_DIR}"/readiness-verdict.startup-readiness.json | \
-    "${CRR_EVIDENCE_DIR}"/readiness-verdict.vault-restart-recovery.json) ;;
+  "${CRR_EVIDENCE_DIR}"/readiness-verdict.startup-readiness.json) ;;
   *)
     crr_fail "$CRR_EXIT_READINESS" "scenario verdict is not eligible for readiness handoff"
     return
@@ -817,81 +730,11 @@ cleanup_owned_project() {
   CRR_CLEANUP_DONE="true"
 }
 
-start_vault() {
-  crr_compose up -d --pull never --no-build vault >/dev/null ||
-    crr_fail "$CRR_EXIT_STARTUP" "Vault startup failed"
-  wait_container_health vault "${CRR_STARTUP_TIMEOUT_SECONDS:-180}" ||
-    crr_fail "$CRR_EXIT_STARTUP" "Vault initialization health timed out"
-}
-
-initialize_unseal_and_configure_synthetic_vault() {
-  local init_json
-  init_json="${CRR_SECRET_DIR}/vault-init.json"
-  crr_compose exec -T vault vault operator init \
-    -key-shares=1 -key-threshold=1 -format=json >"$init_json" 2>/dev/null ||
-    crr_fail "$CRR_EXIT_STARTUP" "synthetic Vault initialization failed"
-  chmod 600 "$init_json"
-
-  chmod 0600 \
-    "${CRR_SECRET_DIR}/vault_unseal_key" \
-    "${CRR_SECRET_DIR}/vault_root_token"
-  jq -er '.unseal_keys_b64[0]' "$init_json" \
-    >"${CRR_SECRET_DIR}/vault_unseal_key" ||
-    crr_fail "$CRR_EXIT_STARTUP" "synthetic Vault unseal material is incomplete"
-  jq -er '.root_token' "$init_json" \
-    >"${CRR_SECRET_DIR}/vault_root_token" ||
-    crr_fail "$CRR_EXIT_STARTUP" "synthetic Vault root-token material is incomplete"
-  set_container_material_permissions
-  rm -f "$init_json"
-
-  unseal_vault_from_mounted_secret ||
-    crr_fail "$CRR_EXIT_STARTUP" "synthetic Vault unseal failed"
-
-  vault_exec_with_mounted_root_token auth enable approle >/dev/null 2>&1 ||
-    crr_fail "$CRR_EXIT_STARTUP" "synthetic AppRole enable failed"
-  vault_exec_with_mounted_root_token \
-    secrets enable -path=secret kv-v2 >/dev/null 2>&1 ||
-    crr_fail "$CRR_EXIT_STARTUP" "synthetic KV enable failed"
-  printf '%s\n' \
-    'path "secret/data/readiness" { capabilities = ["read"] }' |
-    vault_exec_with_mounted_root_token \
-      policy write readiness - >/dev/null 2>&1 ||
-    crr_fail "$CRR_EXIT_STARTUP" "synthetic Vault policy failed"
-  vault_exec_with_mounted_root_token \
-    write auth/approle/role/readiness \
-    token_policies=readiness token_ttl=10m token_max_ttl=30m >/dev/null 2>&1 ||
-    crr_fail "$CRR_EXIT_STARTUP" "synthetic AppRole configuration failed"
-  vault_exec_with_mounted_root_token \
-    kv put secret/readiness sentinel=ready >/dev/null 2>&1 ||
-    crr_fail "$CRR_EXIT_STARTUP" "synthetic readiness sentinel failed"
-  chmod 0600 \
-    "${CRR_SECRET_DIR}/vault_agent_role_id" \
-    "${CRR_SECRET_DIR}/vault_agent_secret_id"
-  vault_exec_with_mounted_root_token \
-    read -field=role_id auth/approle/role/readiness/role-id \
-    >"${CRR_SECRET_DIR}/vault_agent_role_id" 2>/dev/null ||
-    crr_fail "$CRR_EXIT_STARTUP" "synthetic AppRole role ID failed"
-  vault_exec_with_mounted_root_token \
-    write -field=secret_id -f auth/approle/role/readiness/secret-id \
-    >"${CRR_SECRET_DIR}/vault_agent_secret_id" 2>/dev/null ||
-    crr_fail "$CRR_EXIT_STARTUP" "synthetic AppRole secret ID failed"
-  set_container_material_permissions
-}
-
-prepare_vault_agent_output_volume() {
-  crr_compose run --rm --no-deps --pull never --user 0:0 --cap-add CHOWN \
-    --entrypoint sh vault-agent -ec \
-    'chmod 0750 /vault/out && chown vault:vault /vault/out' \
-    >/dev/null 2>&1 ||
-    crr_fail "$CRR_EXIT_STARTUP" \
-      "Vault Agent output volume preparation failed"
-}
-
-start_remaining_services() {
+start_readiness_services() {
   crr_compose up -d --pull never --no-build --wait \
     --wait-timeout "${CRR_STARTUP_TIMEOUT_SECONDS:-180}" \
-    keycloak oauth2-proxy traefik vault-agent >/dev/null ||
-    crr_fail "$CRR_EXIT_STARTUP" "remaining service startup failed"
+    keycloak oauth2-proxy traefik >/dev/null ||
+    crr_fail "$CRR_EXIT_STARTUP" "readiness service startup failed"
 }
 
 wait_container_health() {
@@ -946,8 +789,6 @@ probe_all_service_endpoints() {
   local keycloak_status="passed"
   local oauth_status="passed"
   local traefik_status="passed"
-  local vault_status="passed"
-  local agent_status="passed"
 
   probe_service_endpoint "http://127.0.0.1:18083/health/ready" || {
     keycloak_status="failed"
@@ -961,28 +802,14 @@ probe_all_service_endpoints() {
     traefik_status="failed"
     failed=1
   }
-  probe_service_endpoint \
-    "http://127.0.0.1:18200/v1/sys/health?standbyok=true" || {
-    vault_status="failed"
-    failed=1
-  }
-  crr_compose exec -T vault-agent \
-    test -s /vault/out/readiness.sentinel >/dev/null 2>&1 || {
-    agent_status="failed"
-    failed=1
-  }
   jq -S -n \
     --arg keycloak "$keycloak_status" \
     --arg oauth "$oauth_status" \
     --arg traefik "$traefik_status" \
-    --arg vault "$vault_status" \
-    --arg agent "$agent_status" \
     '{
       "keycloak-ready": $keycloak,
       "oauth2-proxy-ping": $oauth,
-      "traefik-ping": $traefik,
-      "vault-health": $vault,
-      "vault-agent-sentinel": $agent
+      "traefik-ping": $traefik
     }' >"$CRR_ENDPOINTS_JSON"
   [ "$failed" -eq 0 ]
 }
@@ -1001,28 +828,6 @@ classify_readiness_status() {
   else
     printf 'degraded\n'
   fi
-}
-
-recover_vault_after_restart() {
-  crr_compose stop vault-agent >/dev/null 2>&1 ||
-    crr_fail "$CRR_EXIT_RECOVERY" "Vault Agent stop for recovery failed"
-  crr_compose run --rm --no-deps --entrypoint sh vault-agent -ec \
-    'rm -f /vault/out/readiness.sentinel' >/dev/null 2>&1 ||
-    crr_fail "$CRR_EXIT_RECOVERY" \
-      "fresh Vault Agent sentinel removal failed"
-  crr_compose stop vault >/dev/null 2>&1 ||
-    crr_fail "$CRR_EXIT_RECOVERY" "Vault stop for recovery failed"
-  crr_compose start vault >/dev/null 2>&1 ||
-    crr_fail "$CRR_EXIT_RECOVERY" "Vault restart failed"
-  wait_container_health vault "${CRR_RECOVERY_TIMEOUT_SECONDS:-120}" ||
-    crr_fail "$CRR_EXIT_RECOVERY" "Vault sealed health timed out"
-  unseal_vault_from_mounted_secret ||
-    crr_fail "$CRR_EXIT_RECOVERY" "Vault recovery unseal failed"
-  crr_compose start vault-agent >/dev/null 2>&1 ||
-    crr_fail "$CRR_EXIT_RECOVERY" "Vault Agent restart failed"
-  wait_container_health vault-agent "${CRR_RECOVERY_TIMEOUT_SECONDS:-120}" ||
-    crr_fail "$CRR_EXIT_RECOVERY" \
-      "fresh Vault Agent sentinel recovery timed out"
 }
 
 finish_scenario() {

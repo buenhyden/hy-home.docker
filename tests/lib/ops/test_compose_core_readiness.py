@@ -50,14 +50,11 @@ class ComposeCoreReadinessLibraryTests(ComposeCoreReadinessHarness, unittest.Tes
         published = {
             "traefik": ["18000", "18443", "18082"],
             "keycloak": ["18083"],
-            "vault": ["18200"],
         }
         limits = {
             "keycloak": (1.0, 805306368),
             "oauth2-proxy": (0.5, 268435456),
             "traefik": (0.5, 268435456),
-            "vault": (0.5, 268435456),
-            "vault-agent": (0.25, 134217728),
         }
         return {
             "name": "hyhome-crr-20260719-12345-abcd1234",
@@ -97,7 +94,7 @@ class ComposeCoreReadinessLibraryTests(ComposeCoreReadinessHarness, unittest.Tes
         path.write_text(json.dumps(model), encoding="utf-8")
         return path
 
-    def test_exact_five_service_allowlist(self) -> None:
+    def test_exact_service_allowlist(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             directory = Path(raw)
             valid = self.write_model(directory, self.isolated_model())
@@ -121,19 +118,19 @@ class ComposeCoreReadinessLibraryTests(ComposeCoreReadinessHarness, unittest.Tes
             "external network": lambda model: model["networks"].update(
                 {"mng-pg": {"external": True}}
             ),
-            "repository bind": lambda model: model["services"]["vault"][
+            "repository bind": lambda model: model["services"]["keycloak"][
                 "volumes"
             ].append(
                 {
                     "type": "bind",
-                    "source": str(ROOT / "volumes/security/vault"),
-                    "target": "/vault/file",
+                    "source": str(ROOT / "volumes/auth/keycloak"),
+                    "target": "/opt/keycloak/data",
                 }
             ),
             "fixed container name": lambda model: model["services"]["keycloak"].update(
                 {"container_name": "keycloak"}
             ),
-            "resource limit drift": lambda model: model["services"]["vault"].update(
+            "resource limit drift": lambda model: model["services"]["keycloak"].update(
                 {"cpus": 2.0}
             ),
         }
@@ -160,7 +157,7 @@ class ComposeCoreReadinessLibraryTests(ComposeCoreReadinessHarness, unittest.Tes
             output = directory / "readiness-verdict.json"
             services = directory / "services.json"
             endpoints = directory / "endpoints.json"
-            services.write_text(json.dumps({"vault": marker}), encoding="utf-8")
+            services.write_text(json.dumps({"keycloak": marker}), encoding="utf-8")
             endpoints.write_text("{}", encoding="utf-8")
 
             result = self.run_library(
@@ -175,7 +172,7 @@ class ComposeCoreReadinessLibraryTests(ComposeCoreReadinessHarness, unittest.Tes
             self.assertFalse(output.exists())
 
             services.write_text(
-                json.dumps({"vault": {"container": "healthy"}}), encoding="utf-8"
+                json.dumps({"keycloak": {"container": "healthy"}}), encoding="utf-8"
             )
             result = self.run_library(
                 "write_readiness_verdict "
@@ -248,11 +245,11 @@ class ComposeCoreReadinessLibraryTests(ComposeCoreReadinessHarness, unittest.Tes
             directory = Path(raw)
             runtime = Path("/tmp/hyhome-crr-20260719-12345-abcd1234")
             valid = self.isolated_model()
-            valid["services"]["vault"]["volumes"].append(
+            valid["services"]["traefik"]["volumes"].append(
                 {
                     "type": "bind",
-                    "source": str(runtime / "config/vault.hcl"),
-                    "target": "/vault/config/vault.hcl",
+                    "source": str(runtime / "config/traefik-readiness.yml"),
+                    "target": "/etc/traefik/dynamic/traefik-readiness.yml",
                     "read_only": True,
                 }
             )
@@ -274,23 +271,23 @@ class ComposeCoreReadinessLibraryTests(ComposeCoreReadinessHarness, unittest.Tes
                         "read_only": True,
                     }
                 ),
-                "sibling runtime": lambda model: model["services"]["vault"][
+                "sibling runtime": lambda model: model["services"]["traefik"][
                     "volumes"
                 ].append(
                     {
                         "type": "bind",
                         "source": "/tmp/hyhome-crr-20260719-99999-Evil1234/config",
-                        "target": "/vault/config",
+                        "target": "/etc/traefik/dynamic",
                         "read_only": True,
                     }
                 ),
-                "writable bind": lambda model: model["services"]["vault"][
+                "writable bind": lambda model: model["services"]["traefik"][
                     "volumes"
                 ].append(
                     {
                         "type": "bind",
-                        "source": str(runtime / "config/vault.hcl"),
-                        "target": "/vault/config/vault.hcl",
+                        "source": str(runtime / "config/traefik-readiness.yml"),
+                        "target": "/etc/traefik/dynamic/traefik-readiness.yml",
                         "read_only": False,
                     }
                 ),
@@ -344,7 +341,7 @@ class ComposeCoreReadinessLibraryTests(ComposeCoreReadinessHarness, unittest.Tes
         )
         self.assertEqual(0, result.returncode, result.stderr)
         rows = [row.split("|") for row in result.stdout.splitlines()]
-        self.assertEqual(4, len(rows))
+        self.assertEqual(len(EXPECTED_CONFIG_DIGESTS), len(rows))
         for image_ref, repo_digest, target_digest, config_digest in rows:
             image_name = image_ref.split("@", maxsplit=1)[0]
             self.assertEqual(repo_digest.split("@", maxsplit=1)[1], target_digest)
@@ -457,19 +454,17 @@ class ComposeCoreReadinessLibraryTests(ComposeCoreReadinessHarness, unittest.Tes
                 "crr_compose() { printf '%s\\n' \"$*\" >>"
                 f"{capture!s}; }}; "
                 "wait_container_health() { :; }; "
-                "start_vault; start_remaining_services"
+                "start_readiness_services"
             )
             self.assertEqual(0, result.returncode, result.stderr)
             commands = capture.read_text(encoding="utf-8").splitlines()
-            self.assertIn("up -d --pull never --no-build vault", commands)
+            self.assertEqual(1, len(commands), commands)
             self.assertTrue(
-                any(
-                    command.startswith(
-                        "up -d --pull never --no-build --wait --wait-timeout "
-                    )
-                    for command in commands
+                commands[0].startswith(
+                    "up -d --pull never --no-build --wait --wait-timeout "
                 )
             )
+            self.assertTrue(commands[0].endswith(" keycloak oauth2-proxy traefik"))
 
     def test_preflight_dependency_check_does_not_require_daemon(self) -> None:
         docker_stub = (
@@ -519,8 +514,6 @@ class ComposeCoreReadinessLibraryTests(ComposeCoreReadinessHarness, unittest.Tes
                     "keycloak-ready": "passed",
                     "oauth2-proxy-ping": "failed",
                     "traefik-ping": "passed",
-                    "vault-health": "passed",
-                    "vault-agent-sentinel": "passed",
                 },
                 json.loads(endpoint_path.read_text(encoding="utf-8")),
             )
@@ -541,7 +534,7 @@ class ComposeCoreReadinessLibraryTests(ComposeCoreReadinessHarness, unittest.Tes
             self.assertEqual("degraded", degraded.stdout.strip())
 
             payload = json.loads(services.read_text(encoding="utf-8"))
-            payload["vault"]["container"] = "exited"
+            payload["traefik"]["container"] = "exited"
             services.write_text(json.dumps(payload), encoding="utf-8")
             failed = self.run_library(f"classify_readiness_status {services!s} false")
             self.assertEqual(0, failed.returncode, failed.stderr)
@@ -574,10 +567,6 @@ class ComposeCoreReadinessLibraryTests(ComposeCoreReadinessHarness, unittest.Tes
                     "keycloak_admin_password",
                     "oauth2_proxy_client_secret",
                     "oauth2_proxy_cookie_secret",
-                    "vault_agent_role_id",
-                    "vault_agent_secret_id",
-                    "vault_root_token",
-                    "vault_unseal_key",
                 },
                 {path.name for path in secret_dir.iterdir()},
             )
@@ -588,11 +577,7 @@ class ComposeCoreReadinessLibraryTests(ComposeCoreReadinessHarness, unittest.Tes
                 )
             )
             self.assertEqual(
-                {
-                    "vault-readiness.hcl",
-                    "vault-agent-readiness.hcl",
-                    "traefik-readiness.yml",
-                },
+                {"traefik-readiness.yml"},
                 {path.name for path in config_dir.iterdir()},
             )
             self.assertTrue(
@@ -651,10 +636,6 @@ class ComposeCoreReadinessLibraryTests(ComposeCoreReadinessHarness, unittest.Tes
                     "keycloak_admin_password",
                     "oauth2_proxy_client_secret",
                     "oauth2_proxy_cookie_secret",
-                    "vault_agent_role_id",
-                    "vault_agent_secret_id",
-                    "vault_root_token",
-                    "vault_unseal_key",
                     "unrelated-sentinel",
                 },
                 {path.name for path in secret_dir.iterdir()},
@@ -758,84 +739,6 @@ class ComposeCoreReadinessLibraryTests(ComposeCoreReadinessHarness, unittest.Tes
             self.assertEqual("not_applicable", payload["recovery_status"])
             self.assertEqual("passed", payload["teardown_status"])
             self.assertEqual(EXPECTED_SERVICES, set(payload["services"]))
-
-    def test_vault_agent_output_volume_preparation_is_scoped(self) -> None:
-        with tempfile.TemporaryDirectory() as raw:
-            capture = Path(raw) / "argv"
-            result = self.run_library(
-                "crr_compose() { printf '%s\\n' \"$*\" >"
-                f"{capture!s}; }}; prepare_vault_agent_output_volume"
-            )
-            self.assertEqual(0, result.returncode, result.stderr)
-            self.assertEqual(
-                "run --rm --no-deps --pull never --user 0:0 --cap-add CHOWN "
-                "--entrypoint sh vault-agent -ec "
-                "chmod 0750 /vault/out && chown vault:vault /vault/out",
-                capture.read_text(encoding="utf-8").strip(),
-            )
-
-        failed = self.run_library(
-            "crr_compose() { return 1; }; prepare_vault_agent_output_volume"
-        )
-        self.assertEqual(20, failed.returncode)
-        self.assertIn("Vault Agent output volume preparation failed", failed.stderr)
-
-    def test_vault_agent_output_mode_is_set_before_chown(self) -> None:
-        library = LIBRARY.read_text(encoding="utf-8")
-        self.assertIn(
-            "chmod 0750 /vault/out && chown vault:vault /vault/out",
-            library,
-        )
-        self.assertNotIn(
-            "chown vault:vault /vault/out && chmod 0750 /vault/out",
-            library,
-        )
-
-    def test_vault_recovery_requires_fresh_agent_sentinel_sequence(self) -> None:
-        with tempfile.TemporaryDirectory() as raw:
-            capture = Path(raw) / "sequence"
-            result = self.run_library(
-                "crr_compose() { printf 'compose:%s\\n' \"$*\" >>"
-                f"{capture!s}; }}; "
-                "wait_container_health() { printf 'wait:%s\\n' \"$1\" >>"
-                f"{capture!s}; }}; "
-                "unseal_vault_from_mounted_secret() { printf 'unseal\\n' >>"
-                f"{capture!s}; }}; recover_vault_after_restart"
-            )
-            self.assertEqual(0, result.returncode, result.stderr)
-            self.assertEqual(
-                [
-                    "compose:stop vault-agent",
-                    "compose:run --rm --no-deps --entrypoint sh vault-agent "
-                    "-ec rm -f /vault/out/readiness.sentinel",
-                    "compose:stop vault",
-                    "compose:start vault",
-                    "wait:vault",
-                    "unseal",
-                    "compose:start vault-agent",
-                    "wait:vault-agent",
-                ],
-                capture.read_text(encoding="utf-8").splitlines(),
-            )
-
-    def test_vault_recovery_steps_fail_closed_as_class_40(self) -> None:
-        body = (
-            "CRR_STEP=0; "
-            "crr_step() { CRR_STEP=$((CRR_STEP + 1)); "
-            '[ "$CRR_STEP" -ne "$CRR_FAIL_AT" ]; }; '
-            "crr_compose() { crr_step; }; "
-            "wait_container_health() { crr_step; }; "
-            "unseal_vault_from_mounted_secret() { crr_step; }; "
-            "recover_vault_after_restart"
-        )
-        for failure_step in range(1, 9):
-            with self.subTest(failure_step=failure_step):
-                result = self.run_library(
-                    body,
-                    env={"CRR_FAIL_AT": str(failure_step)},
-                )
-                self.assertEqual(40, result.returncode)
-                self.assertIn("compose-core-readiness:", result.stderr)
 
 
 if __name__ == "__main__":

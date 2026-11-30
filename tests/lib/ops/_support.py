@@ -15,10 +15,8 @@ EXPECTED_SERVICES = {
     "keycloak",
     "oauth2-proxy",
     "traefik",
-    "vault",
-    "vault-agent",
 }
-EXPECTED_PORTS = {"18000", "18443", "18082", "18083", "18200"}
+EXPECTED_PORTS = {"18000", "18443", "18082", "18083"}
 EXPECTED_IMAGES = {
     "keycloak": (
         "quay.io/keycloak/keycloak@"
@@ -30,15 +28,7 @@ EXPECTED_IMAGES = {
     ),
     "traefik": (
         "traefik@"
-        "sha256:63f61f603052fbcc77597da1dc71ed8c39cf3f3e5a7c92c73bc94d84973997c3"
-    ),
-    "vault": (
-        "hashicorp/vault@"
-        "sha256:47f14a6acb98f48d798a07df7c83f23a6e636e1cf724c5f8ff165cb32667a1e2"
-    ),
-    "vault-agent": (
-        "hashicorp/vault@"
-        "sha256:47f14a6acb98f48d798a07df7c83f23a6e636e1cf724c5f8ff165cb32667a1e2"
+        "sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17"
     ),
 }
 EXPECTED_CONFIG_DIGESTS = {
@@ -50,8 +40,5 @@ EXPECTED_CONFIG_DIGESTS = {
     ),
     "traefik": (
         "sha256:01cfccdef2fd9144a75922dcc0dc71f6c76bb25244c709a709a4b5fa1a5c9c13"
-    ),
-    "hashicorp/vault": (
-        "sha256:7a32cec814d1d2781ed5a2d3631254649039717be8084328e2b4374e147b6a3c"
     ),
 }

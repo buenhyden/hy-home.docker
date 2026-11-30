@@ -9824,8 +9824,8 @@
     "spec": {
       "prefix": "SPEC-",
       "width": 4,
-      "high_water": 274,
-      "next_number": 275,
+      "high_water": 275,
+      "next_number": 276,
       "reserved_history": [
         1,
         2,

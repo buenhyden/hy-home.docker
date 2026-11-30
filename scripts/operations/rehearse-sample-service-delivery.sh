@@ -800,8 +800,8 @@ def unique_object(pairs):
             raise ValueError("duplicate key")
         result[key] = item
     return result
-endpoints = {"keycloak-ready", "oauth2-proxy-ping", "traefik-ping", "vault-agent-sentinel", "vault-health"}
-services = {"keycloak", "oauth2-proxy", "traefik", "vault", "vault-agent"}
+endpoints = {"keycloak-ready", "oauth2-proxy-ping", "traefik-ping"}
+services = {"keycloak", "oauth2-proxy", "traefik"}
 try:
     value = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"), object_pairs_hook=unique_object)
 except (OSError, UnicodeError, ValueError):
@@ -813,10 +813,10 @@ if type(value["schema_version"]) is not int or value["schema_version"] != 2:
 exact = {
     "producer_spec": "spec:124-compose-runtime-readiness-remediation",
     "producer_task": "task:2026-07-19-compose-runtime-readiness-remediation",
-    "scenario": "vault-restart-recovery",
+    "scenario": "startup-readiness",
     "target_class": "local-linked-worktree-docker-engine",
     "observed_state": "ready", "overall_status": "ready",
-    "recovery_status": "passed", "teardown_status": "passed",
+    "recovery_status": "not_applicable", "teardown_status": "passed",
     "cleanup_status": "passed", "redaction_status": "passed",
 }
 if any(value.get(key) != expected for key, expected in exact.items()):

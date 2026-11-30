@@ -1,13 +1,13 @@
 ---
 title: "Security Tier (03-security)"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-30"
 created: "2025-11-12"
 ---
 
@@ -40,7 +40,7 @@ created: "2025-11-12"
 ###### Overview
 <!-- core-payload-level:4 -->
 
-HOME의 canonical 비밀 관리 서비스는 OpenBao와 `openbao-agent`다. Vault와 `vault-agent`는 SPEC-0180 S08에서 제거했고 보존된 데이터 경로만 비가동 상태로 남는다. 이 구성은 기존 비밀 데이터의 이전 또는 실제 unseal 완료를 주장하지 않는다.
+HOME의 canonical 비밀 관리 서비스는 OpenBao와 `openbao-agent`다. Vault와 `vault-agent`는 SPEC-0180 S08에서 제거했고, 보존하던 데이터는 2026-09-25에 폐기했으며(POL-0021), 격리 readiness 시험 도구의 Vault도 SPEC-0275에서 퇴역했다. 이 구성은 기존 비밀 데이터의 이전 또는 실제 unseal 완료를 주장하지 않는다.
 
 ###### Audience
 <!-- core-payload-level:4 -->
