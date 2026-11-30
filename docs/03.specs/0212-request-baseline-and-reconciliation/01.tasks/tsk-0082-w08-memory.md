@@ -1,10 +1,10 @@
 ---
 title: "W08 Shared Memory Task"
-version: "0.8.1"
+version: "0.8.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
-updated: "2026-11-19"
+updated: "2026-12-01"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0082"
 parent_ids:
@@ -232,12 +232,14 @@ and the hosted candidate checks.
 | Backup code removal | 138 | W149 | memory, offsite, backup contract and routing suites; manifest, workflow contract, ruff, shellcheck | Working tree without memory backup code, on `b3f589aff` | PASS | 163 tests in 59 s, seven opt-in Docker rehearsals skipped; manifest and workflow contract PASS | required | - |
 | First run without memory | 138 | W149 | `journalctl -u hyhome-backup.service`, memory lines per run | Daily runs of 2026-11-16 to 19 | PASS | 2 memory lines on each of 16, 17 and 18, none on 19; Restic skipped over budget on 19, so snapshot content stays unobserved | required | - |
 | R2 memory removal attempt | 138 | W149 | rewrite and prune of the 30 R2 copies | Snapshot `eec729a7` (2026-10-13), owner request 2026-11-19 | FAIL | R2 refused removing the old snapshot file: "The object is locked by the bucket policy"; the R2 copies were uploaded from the 2026-10-20 re-initialization on, so the lock counts from upload. The rewrite left a new snapshot `d0f50bdd` without the export and no lock file; nothing was deleted | required | - |
+| Daily run without memory 2026-12-01 | 138 | W149 | `hyhome-backup.timer` run after the W149 merge | Host systemd runs of 2026-11-28 to 2026-12-01; read-only `restic cmd state ls --no-lock` of state snapshot `ed6738fd` (2026-12-01 03:39 KST), recorded under SPEC-0274 TSK-0008 E04 | PASS | Each run finished with Restic backup, check and copy and logged no memory line; `ed6738fd` holds 20,243 entries and no `exports/agent-memory.sqlite3` | required | Daily run without memory |
 
 ### Resolution Links
 
 Size charge GREEN resolves Size charge RED, Daily export GREEN resolves
 Daily export RED, Exclusion GREEN resolves Exclusion RED and D06 records
-GREEN resolves D06 records RED.
+GREEN resolves D06 records RED. Daily run without memory 2026-12-01
+resolves Daily run without memory.
 
 ## Acceptance Decision
 
@@ -264,7 +266,7 @@ snapshots, prune, then check, with the exact targets listed before it runs.
 A read-only `restic-offsite snapshots` on 2026-11-24 listed 107 snapshots;
 it does not show upload times, so no partial removal was attempted; the local snapshots and the ledger are clean. The first daily run after W149, on 2026-11-19, ran without the memory step
 (First run without memory), but Restic was skipped over the state budget,
-so a snapshot without memory is observed only by the next successful run.
+and the runs of 2026-11-28 to 2026-12-01 completed; state snapshot `ed6738fd` of 2026-12-01 holds no memory export (Daily run without memory 2026-12-01).
 W150 and W151 are observed.
 
 ## Handoff
