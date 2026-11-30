@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Consumption Contract Plan'
-version: 0.2.0
+version: 0.3.0
 type: sdlc/plan
 status: draft
 owner: '@buenhyden'
