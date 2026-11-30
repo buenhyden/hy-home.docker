@@ -1,10 +1,10 @@
 ---
 title: "W10 Observe Task"
-version: "0.9.0"
+version: "0.10.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
-updated: "2026-11-24"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0092"
 parent_ids:
@@ -173,6 +173,9 @@ times, are not recorded by any store and stay unmeasured.
 | OpenBao keep GREEN | 148 | W164 | `test_offsite_script_copies_without_deleting_and_samples_remote_data` | `offsite.sh` with `--keep-tag hy-home-openbao-w3`, PR 1162 | PASS | Test passes; shellcheck clean; RUN-0021 2.2.0 states the exception | required | OpenBao keep RED |
 | Remote forget-prune | 148 | W164 | RUN-0021 8.5 `restic-offsite forget-prune` | Owner approval of 2026-11-24, merged `c6aec1ab6`, 11:16 to 11:30 KST | FAIL | Exit 3: 30 of 31 selected snapshots removed (107 to 77; both OpenBao snapshots kept); snapshot d0f50bdd of 2026-10-13 refused, "The object is locked by the bucket policy", so restic stopped before prune and no pack was deleted; R2 stored 7,745,258,882 bytes, unchanged | required | - |
 | Remote check after | 148 | W164 | `restic-offsite cmd check` | R2 repository after the refused run | PASS | No errors; 77 snapshots | required | - |
+| Daily backup 2026-11-30 | 148 | W164 | `journalctl -u hyhome-backup.service` | HOME, 2026-11-27 to 2026-11-30 | PASS | 4 of 4 runs finished successfully with Restic, checks and the offsite copy | required | Daily backup |
+| Backup under budget 2026-11-30 | 148 | W164 | Daily `hyhome-backup.service` | Run of 2026-11-30 03:52 KST | PASS | Exit 0; Restic check found no errors in 15 snapshots and the R2 copy saved | required | Backup under budget |
+| Daily backups after 2026-11-30 | 148 | W164 | `journalctl -u hyhome-backup.service`, lifecycle and size lines only | HOME, 2026-11-27 to 2026-11-30 | PASS | 4 of 4 succeeded; no budget or cap refusal | required | Daily backups after |
 
 ### Resolution Links
 
@@ -190,6 +193,8 @@ Observe review, and Follow-up GREEN resolves Follow-up RED.
 | 148 | pending | Scheduled analysis, Grouping GREEN, Prune after fix, Observe GREEN, Real observe report | On 2026-11-19 the owner chose to accept once the open required rows are resolved; they stay required and open | @buenhyden |
 
 ### Remaining Conditions
+
+2026-11-30: four consecutive daily backups succeeded with the offsite copy, which resolves the backup rows; the remote forget-prune row stays open until the locked R2 copies unlock around 2026-12-10.
 
 On 2026-11-19 the owner kept criterion 148 pending: the SDLC accepts it only
 after its open required rows are resolved; TSK-0095 lists them with their

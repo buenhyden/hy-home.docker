@@ -1,6 +1,6 @@
 ---
 title: "P10 Session Capture and Analysis Task"
-version: "0.1.6"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-11-28"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0108"
 parent_ids:
@@ -189,6 +189,7 @@ needs the masked marker to end the value.
 | E19 | 164 | W180 | method=automated; tool=GitHub Actions CI Quality Gates; command=candidate-core changed candidate validation | PR1152 head 026d8e32, run45289346245 | PASS | candidate-core, candidate-quality and candidate-routing passed; CodeQL and GitGuardian passed | required | - |
 | E20 | 164 | W180 | method=observation; tool=Python3.12.3 CLI; command=session_capture reconcile; read-only SQL; session_analysis.py run and candidates --all; ID formula check | Real stores after merge 1fc58dcb | PASS | Schema 4, watermark 1,027, no row without a sequence; the run applied the 209-entry map and cleared it; 14 candidates with 0 expired sources; 209 hook prompt rows, 0 with a text-derived ID | required | - |
 | E21 | 164 | W180 | method=observation; tool=Python3.12.3 CLI; command=session_analysis.py promote --include-earlier, then promote; agent_memory.py list --all and list | Real stores after merge 1fc58dcb, owner decision 2026-11-24 | PASS | The 3 earlier accepted candidates became 3 unreviewed candidate records at revision 1; default reads 0; the second promote wrote nothing | required | - |
+| E22 | 164 | W180 | method=observation; tool=systemd; command=systemctl --user show on the session-analysis units | HOME, 2026-11-30 | PASS | The scheduled 03:00 runs of `hy-home-session-analysis` and `workspace-session-analysis` finished with result success | required | - |
 
 ##### Resolution Links
 
@@ -203,6 +204,8 @@ E03 resolves the witnessed failures in E02.
 | 164 | pending | E01,E03,E04,E05,E06,E07,E08,E10,E12,E13,E14,E15,E17,E18,E19,E20,E21 | Implementation, focused regressions, a synthetic CLI run, the real migration and row adoption, native Claude response capture and the timer move are recorded; a scheduled run of the new unit, a Codex response capture and owner acceptance remain | @buenhyden |
 
 ##### Remaining Conditions
+
+2026-11-30: the scheduled 03:00 run of the new unit is observed (E22). The native Codex capture still waits for an owner-approved Codex probe.
 
 E14 records the adoption of the real store's 4 rows and resolves E09. A
 scheduled run of the new unit is observed at its next 03:00 run. A native Codex capture of the final response waits for the Codex
