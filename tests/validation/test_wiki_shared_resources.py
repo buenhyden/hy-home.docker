@@ -240,6 +240,23 @@ class IsolatedPostgresTests(unittest.TestCase):
         )
         self.assertEqual(flags.stdout.strip(), "0")
 
+        # A logical backup by a role under RLS must fail, never drop rows.
+        reader_dump = _docker(
+            "exec", self.pg.id, "pg_dump", "-U", r["reader"], "-d", db,
+            "--data-only", "-t", "llm_wiki.notes", check=False,
+        )  # fmt: skip
+        self.assertNotEqual(reader_dump.returncode, 0, "reader dump hid RLS rows")
+        self.assertIn("row-level security", reader_dump.stderr)
+        full = _docker("exec", self.pg.id, "pg_dump", "-U", "postgres", "-d", db)
+        restore = (
+            "CREATE DATABASE wiki_restore_check;\n\\connect wiki_restore_check\n"
+            + full.stdout
+            + "\nSELECT count(*) FROM llm_wiki.notes;\n"
+        )
+        restored = self.sql("postgres", "postgres", restore)
+        self.assertEqual(restored.returncode, 0, restored.stderr[-300:])
+        self.assertEqual(restored.stdout.strip().splitlines()[-1], "2")
+
 
 def _jwt(key, claims):
     def part(value):
@@ -351,6 +368,37 @@ class IsolatedQdrantTests(unittest.TestCase):
         for label, (client, method, path, body, status) in expected.items():
             with self.subTest(label):
                 self.assertEqual(client.call(method, path, body)[0], status)
+
+    def test_generation_switch_rollback_and_stale_refusal(self):
+        spec = copy.deepcopy(Q_SPEC)
+        project_id = "hy-home-llm-wiki-switch"
+        spec.update(project_id=project_id, alias=project_id)
+        g1, g2 = f"{project_id}-g0001", f"{project_id}-g0002"
+        spec["collection"] = g1
+        self.assertIn("alias", collection.provision(copy.deepcopy(spec), self.admin))
+        spec["collection"] = g2
+        made = collection.provision(copy.deepcopy(spec), self.admin, link_alias=False)
+        self.assertIn("collection", made)
+        self.assertNotIn("alias", made)
+        reader = self.as_token({"access": [{"collection": project_id, "access": "r"}]})
+        query = {"vector": [0.01] * 768, "limit": 1}
+        search = f"/collections/{project_id}/points/search"
+        with self.assertRaises(RuntimeError):
+            collection.switch(copy.deepcopy(spec), self.admin, g2, g1)
+        with self.assertRaises(RuntimeError):
+            collection.switch(
+                copy.deepcopy(spec), self.admin, g1, f"{project_id}-g0003"
+            )
+        collection.switch(copy.deepcopy(spec), self.admin, g1, g2)
+        aliases = self.admin.call("GET", "/aliases")[1]["result"]["aliases"]
+        self.assertIn({"alias_name": project_id, "collection_name": g2}, aliases)
+        self.assertEqual(reader.call("POST", search, query)[0], 200)
+        with self.assertRaises(RuntimeError):
+            collection.switch(copy.deepcopy(spec), self.admin, g2, g1)
+        collection.switch(copy.deepcopy(spec), self.admin, g2, g1, rollback=True)
+        aliases = self.admin.call("GET", "/aliases")[1]["result"]["aliases"]
+        self.assertIn({"alias_name": project_id, "collection_name": g1}, aliases)
+        self.assertEqual(reader.call("POST", search, query)[0], 200)
 
 
 if __name__ == "__main__":

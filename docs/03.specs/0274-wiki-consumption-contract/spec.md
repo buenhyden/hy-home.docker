@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Consumption Contract'
-version: 0.2.0
+version: 0.3.0
 type: sdlc/spec
 status: draft
 owner: '@buenhyden'
@@ -88,10 +88,10 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 - **AC-0004**: Each of the four Git sources carries its ref, immutable revision, rights basis, include and exclude paths and tree completeness, and every handoff names producer, consumer, inputs, direct and integrated acceptance, state and recovery without a circular wait (C-01, C-04).
 - **AC-0005**: The SPEC-0212 preparation-only clause points to this package, the historical acceptance keeps its scope, and the WIKI-02 to WIKI-07 and NET backlog has one owner per item and no old D14 item (C-02, C-03).
 - **AC-0006**: The data, vector, object, cache and model engines are inventoried with version, consumers, backup scope and a reuse, verify, required or not-applied disposition, and a resource budget is recorded without a new graph or search store (C-02, C-05).
-- **AC-0007**: The dev-pg project manifest validates, and an isolated run shows that a rerun keeps data, RLS filters the runtime role, cross-project connections, runtime DDL and reader writes are refused, and no Wiki role has BYPASSRLS or another elevated attribute (C-06).
-- **AC-0008**: The Qdrant collection spec matches the embedding contract, and an isolated run shows idempotent provisioning, refusal of a dimension or alias conflict, collector rw and reader r separation, refusal of collection management by either token, of a wrong-dimension vector and of an expired token (C-06).
+- **AC-0007**: The dev-pg project manifest validates, and an isolated run shows that a rerun keeps data, RLS filters the runtime role, cross-project connections, runtime DDL and reader writes are refused, no Wiki role has BYPASSRLS or another elevated attribute, a reader-role logical backup fails instead of dropping RLS rows, and an administrator dump restores every row (C-06).
+- **AC-0008**: The Qdrant collection spec matches the embedding contract, and an isolated run shows idempotent provisioning, refusal of a dimension or alias conflict, collector rw and reader r separation, refusal of collection management by either token, of a wrong-dimension vector and of an expired token; a new generation is created beside the served one, the alias moves in one request only from the expected generation to a newer existing one with the same vector parameters, and a rollback needs an explicit flag (C-06).
 - **AC-0009**: Object and cache resources record why they are not applied and what would apply them (C-02).
-- **AC-0010**: On server B the embedding call succeeds with the recorded model, digest and dimension, and a missing model, an over-limit input and a client timeout end with bounded errors (C-05).
+- **AC-0010**: On server B the embedding call succeeds with the recorded model, digest and dimension, with the recorded placement, throughput, concurrency and timeouts, and a missing model, an over-limit input, a client timeout and an unreachable server B end with bounded errors (C-05).
 - **AC-0011**: The contract records the confirmed project ID and repository name, the open visibility and the held creation with their owners, and the isolated containers are removed (C-01, C-03).
 
 ##### Verification Strategy

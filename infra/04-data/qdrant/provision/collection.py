@@ -81,8 +81,12 @@ class Qdrant:
             return error.code, {}
 
 
-def provision(spec: dict, client: Qdrant) -> list[str]:
-    """Apply the spec and return what changed; raise RuntimeError on a conflict."""
+def provision(spec: dict, client: Qdrant, link_alias: bool = True) -> list[str]:
+    """Apply the spec and return what changed; raise RuntimeError on a conflict.
+
+    With link_alias False only the generation collection and its indexes are
+    made, so a new generation can be filled while the alias serves the old one.
+    """
     spec = validate(spec)
     name, changes = spec["collection"], []
     status, body = client.call("GET", f"/collections/{name}")
@@ -117,12 +121,9 @@ def provision(spec: dict, client: Qdrant) -> list[str]:
         if status != 200:
             raise RuntimeError(f"payload index {field} failed ({status})")
         changes.append(f"index:{field}")
-    status, body = client.call("GET", "/aliases")
-    if status != 200:
-        raise RuntimeError(f"alias read failed ({status})")
-    target = {
-        a["alias_name"]: a["collection_name"] for a in body["result"]["aliases"]
-    }.get(spec["alias"])
+    if not link_alias:
+        return changes
+    target = _alias_target(client, spec["alias"])
     if target is None:
         action = {
             "create_alias": {"collection_name": name, "alias_name": spec["alias"]}
@@ -136,6 +137,53 @@ def provision(spec: dict, client: Qdrant) -> list[str]:
     return changes
 
 
+def _alias_target(client: Qdrant, alias: str):
+    status, body = client.call("GET", "/aliases")
+    if status != 200:
+        raise RuntimeError(f"alias read failed ({status})")
+    aliases = {a["alias_name"]: a["collection_name"] for a in body["result"]["aliases"]}
+    return aliases.get(alias)
+
+
+def _generation(spec: dict, name: str) -> int:
+    match = re.fullmatch(re.escape(spec["project_id"]) + r"-g(\d{4})", name)
+    if match is None:
+        raise ValueError(f"{name} is not a generation of {spec['project_id']}")
+    return int(match[1])
+
+
+def switch(
+    spec: dict, client: Qdrant, expected: str, target: str, rollback=False
+) -> None:
+    """Move the alias from the expected generation to the target in one request.
+
+    The move is refused when the alias no longer points at the expected
+    generation, when the target is missing or has other vector parameters, and
+    when the target is older than the current one unless it is a rollback.
+    """
+    spec = validate(spec)
+    if _generation(spec, target) <= _generation(spec, expected) and not rollback:
+        raise RuntimeError("target generation is not newer; use --rollback")
+    if _alias_target(client, spec["alias"]) != expected:
+        raise RuntimeError("alias does not point at the expected generation")
+    status, body = client.call("GET", f"/collections/{target}")
+    if status != 200:
+        raise RuntimeError(f"target generation unavailable ({status})")
+    vectors = body["result"]["config"]["params"]["vectors"]
+    if (vectors.get("size"), vectors.get("distance")) != (
+        spec["vectors"]["size"],
+        spec["vectors"]["distance"],
+    ):
+        raise RuntimeError("target generation has other vector parameters")
+    actions = [
+        {"delete_alias": {"alias_name": spec["alias"]}},
+        {"create_alias": {"collection_name": target, "alias_name": spec["alias"]}},
+    ]
+    status, _ = client.call("POST", "/collections/aliases", {"actions": actions})
+    if status != 200:
+        raise RuntimeError(f"alias switch failed ({status})")
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("spec", type=Path)
@@ -144,14 +192,31 @@ def main(argv=None) -> int:
         "--key-file", type=Path, default=Path("/run/secrets/qdrant_api_key")
     )
     parser.add_argument("--validate-only", action="store_true")
+    parser.add_argument(
+        "--generation-only",
+        action="store_true",
+        help="create the spec collection and indexes without touching the alias",
+    )
+    parser.add_argument("--switch-from", help="generation the alias points at now")
+    parser.add_argument("--switch-to", help="generation the alias moves to")
+    parser.add_argument(
+        "--rollback", action="store_true", help="allow moving to an older generation"
+    )
     args = parser.parse_args(argv)
+    if bool(args.switch_from) != bool(args.switch_to):
+        parser.error("--switch-from and --switch-to go together")
     try:
         spec = validate(json.loads(args.spec.read_text(encoding="utf-8")))
         if args.validate_only:
             print("collection spec valid")
             return 0
         key = args.key_file.read_text(encoding="utf-8").strip()
-        changes = provision(spec, Qdrant(args.url, key))
+        client = Qdrant(args.url, key)
+        if args.switch_to:
+            switch(spec, client, args.switch_from, args.switch_to, args.rollback)
+            print(f"alias {spec['alias']} -> {args.switch_to}")
+            return 0
+        changes = provision(spec, client, link_alias=not args.generation_only)
     except (ValueError, OSError, json.JSONDecodeError) as error:
         print(f"invalid spec or key file: {error}", file=sys.stderr)
         return 64
