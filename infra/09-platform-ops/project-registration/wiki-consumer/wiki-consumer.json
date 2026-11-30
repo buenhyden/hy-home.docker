@@ -28,36 +28,13 @@
   },
   "sources": [
     {
-      "repository": "buenhyden/blog-data", "ref": "dev", "revision": "c4248a652c16e641a4616d9bcc203a377874f102", "visibility": "private",
+      "repository": "buenhyden/blog-data", "ref": "dev", "visibility": "private",
       "rights": {"license": "none (no LICENSE file)", "basis": "owner-grant", "granted_by": "@buenhyden", "granted_on": "2026-11-30"},
       "collect": "allowed",
-      "include": ["10_Inbox/", "20_ZK/", "30_PARA/", "content/"],
-      "exclude": [
-        {"path": "docs/", "reason": "development documents; not provided under blog-data REQ-0009"},
-        {"path": "README.md", "reason": "entry file; not provided under blog-data REQ-0009"},
-        {"path": "40_Journal/", "reason": "personal journal; not granted for the Wiki"},
-        {"path": "50_Calendar/", "reason": "personal calendar; not granted for the Wiki"},
-        {"path": "60_Assets/", "reason": "binary and third-party assets"},
-        {"path": "site/", "reason": "built site and the site/pages submodule of buenhyden.github.io, outside the four sources"},
-        {"path": ".claude/", "reason": "symlinked agent skills, not knowledge content"}
-      ],
       "provision": {
-        "authority": "blog-data REQ-0009 (Wiki Source Provision), operator decisions of 2026-11-30; #1368",
-        "command": "node scripts/validation/wiki-source-manifest.mjs full dev",
-        "commit": "c4248a652c16e641a4616d9bcc203a377874f102",
         "listing": {"channel": "private", "digest_method": "sha256 of the provided items sorted by path, JSON with sorted keys and no spaces", "digest": "2fc5c02deba3267715b249404da9a0a6816e0126747ba6c1e9f4f2f54fd22321"},
-        "rules": [
-          "collect exactly the provided items of the manifest for this commit; include and exclude only bound them",
-          "items marked unprocessed (10_Inbox/) may be left uncollected",
-          "content/ provides only documents with draft: false",
-          "entry files (README, AGENTS, CLAUDE, folder dashboards, kanban.md, bases.board.md) and symlinks are never provided",
-          "after a rule change, reconcile against a full manifest and remove anything no longer listed; a delta does not show rule changes"
-        ],
-        "observed": {"on": "2026-11-30", "provided": 383, "unprocessed": 8, "excluded": {"excluded-root": 2868, "symlink": 34, "entry-file": 140, "non-markdown": 7, "unpublished-content": 50}}
-      },
-      "tree": {"truncated": false, "entries": 4241, "submodules": ["site/pages"], "symlinks": 34, "lfs": false},
-      "topics": ["personal knowledge notes", "non-development topics", "development notes"],
-      "source_types": ["markdown-note", "markdown-doc"]
+        "private_config": "infra/09-platform-ops/project-registration/wiki-consumer/blog-data.private.json (untracked; revision, scope and rules)"
+      }
     },
     {
       "repository": "buenhyden/Project-Template", "ref": "dev", "revision": "3ead646833f8237474ab3174fe6b6f164fad5a0f", "visibility": "private",

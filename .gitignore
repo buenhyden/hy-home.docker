@@ -167,3 +167,6 @@ graphify-out/
 
 # Request brief drafts (scripts/lib/hooks/request_brief.py); never tracked.
 /.request-brief/
+
+# Private source details a public contract binds only by digest (blog-data, 2026-12-01).
+infra/09-platform-ops/project-registration/wiki-consumer/*.private.json

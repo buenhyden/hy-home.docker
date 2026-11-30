@@ -111,6 +111,26 @@ def _check_slots(doc):
     return errors
 
 
+PRIVATE_FIELDS = {"revision", "include", "exclude", "tree", "topics", "source_types"}
+PRIVATE = (
+    ROOT
+    / "infra/09-platform-ops/project-registration/wiki-consumer/blog-data.private.json"
+)
+
+
+def _check_private(name, provision):
+    """Check the untracked private config only where it exists (server A)."""
+    if not PRIVATE.is_file():
+        return []
+    record = json.loads(PRIVATE.read_text(encoding="utf-8"))
+    errors = []
+    if record.get("commit") != record.get("revision"):
+        errors.append(f"{name}: private config commit differs from its revision")
+    if record.get("digest") != provision["listing"]["digest"]:
+        errors.append(f"{name}: private config digest differs from the public digest")
+    return errors
+
+
 def _check_sources(doc):
     errors = []
     pairs = [(s["repository"], s["ref"]) for s in doc["sources"]]
@@ -128,8 +148,19 @@ def _check_sources(doc):
             granted = rights["granted_by"] and rights["granted_on"]
             if rights["basis"] != "owner-grant" or not granted:
                 errors.append(f"{name}: allowed without a recorded rights grant")
-            if src["tree"]["truncated"]:
+            if src.get("tree", {}).get("truncated"):
                 errors.append(f"{name}: allowed on a truncated tree")
+        provision = src.get("provision")
+        if provision:
+            # A private source binds its list by digest; its revision, scope and
+            # rules stay in the untracked private config.
+            for field in PRIVATE_FIELDS & set(src):
+                errors.append(f"{name}: {field} belongs in the private config")
+            errors += _check_private(name, provision)
+            continue
+        if src["repository"] == "buenhyden/blog-data":
+            # #1368: blog-data's own manifest, not a hand-written list, decides.
+            errors.append(f"{name}: needs its manifest provision")
         excluded = [e["path"] for e in src["exclude"]]
         for sub in src["tree"]["submodules"]:
             if not any(_under(sub, p) for p in excluded):
@@ -137,12 +168,6 @@ def _check_sources(doc):
         for inc in src["include"]:
             if any(_under(inc, p) for p in excluded):
                 errors.append(f"{name}: include {inc} is excluded")
-        provision = src.get("provision")
-        if src["repository"] == "buenhyden/blog-data" and provision is None:
-            # #1368: blog-data's own manifest, not a hand-written list, decides.
-            errors.append(f"{name}: needs its manifest provision")
-        if provision and provision["commit"] != src["revision"]:
-            errors.append(f"{name}: provision commit differs from the revision")
     return errors
 
 

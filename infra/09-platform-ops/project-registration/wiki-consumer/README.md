@@ -1,6 +1,6 @@
 ---
 title: "LLM Wiki 소비 계약"
-version: "1.3.0"
+version: "1.4.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -113,9 +113,10 @@ Python과 저장소의 기존 `jsonschema` 의존성만 사용합니다.
 
 값이 정해지면 같은 변경에서 상태를 `CONFIRMED`로 바꾸고 값을 채운 뒤 검사기를 실행합니다.
 원천 revision을 갱신할 때는 tree의 잘림 여부, 항목 수, submodule·symlink·LFS를 다시 확인해 함께 기록합니다.
-blog-data 원천은 손으로 적은 목록이 아니라 blog-data가 내는 manifest(`node scripts/validation/wiki-source-manifest.mjs full dev`)가 정합니다(#1368).
-blog-data는 비공개 저장소이고 이 저장소는 공개이므로, 항목 목록은 비공개 경로로만 주고받고 여기에는 `provision`에 commit, 규칙, 관측 건수, 목록의 SHA-256만 남깁니다.
-`provision.commit`은 `revision`과 같아야 하며 검사기가 이를 확인합니다. 규칙이 바뀌면 전체 manifest로 다시 맞추고 목록에서 빠진 항목을 지웁니다.
+blog-data 원천은 손으로 적은 목록이 아니라 blog-data가 비공개로 제공하는 manifest가 정합니다(#1368).
+blog-data는 비공개 저장소이고 이 저장소는 공개이므로 여기에는 저장소 이름, 권리, 수집 여부와 목록의 SHA-256(`provision.listing`)만 둡니다.
+판본, 범위, 규칙은 커밋하지 않는 `blog-data.private.json`에 두고, 그 파일이 있는 곳에서만 검사기가 판본과 digest 일치를 확인합니다.
+공개 항목에 판본·범위·tree·주제를 다시 적으면 검사기가 거부합니다.
 
 #### Checks
 

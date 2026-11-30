@@ -3,8 +3,10 @@
 import copy
 import importlib.util
 import json
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 _SPEC = importlib.util.spec_from_file_location(
@@ -105,34 +107,56 @@ class WikiConsumerContractTests(unittest.TestCase):
 
     def test_source_rights_and_completeness(self):
         self.assertRefused(
-            lambda d: d["sources"][0]["tree"].update(truncated=True),
+            lambda d: d["sources"][3]["tree"].update(truncated=True),
             "allowed on a truncated tree",
         )
         self.assertRefused(
-            lambda d: d["sources"][0]["rights"].update(
+            lambda d: d["sources"][3]["rights"].update(
                 basis="unverified", granted_by=None, granted_on=None
             ),
             "allowed without a recorded rights grant",
         )
         self.assertRefused(
-            lambda d: d["sources"][0].update(exclude=[]),
-            "submodule site/pages is not excluded",
+            lambda d: d["sources"][3]["tree"]["submodules"].append("vendor/sub"),
+            "submodule vendor/sub is not excluded",
         )
 
     def test_blog_data_follows_its_own_manifest(self):
-        # #1368: the private list is bound by revision and digest, never copied.
+        # #1368 and blog-data's 2026-12-01 request: this repository is public, so
+        # the blog-data entry carries only identity, rights and the list digest.
         self.assertRefused(
             lambda d: d["sources"][0].pop("provision"),
-            "buenhyden/blog-data: needs its manifest provision",
+            "schema: sources/0: 'revision' is a required property",
         )
-        self.assertRefused(
-            lambda d: d["sources"][0]["provision"].update(commit="0" * 40),
-            "provision commit differs from the revision",
-        )
+        for field, value in (
+            ("revision", "a" * 40),
+            ("include", ["notes/"]),
+            ("topics", ["notes"]),
+        ):
+            with self.subTest(field=field):
+                self.assertRefused(
+                    lambda d, f=field, v=value: d["sources"][0].update({f: v}),
+                    f"buenhyden/blog-data: {field} belongs in the private config",
+                )
         self.assertRefused(
             lambda d: d["sources"][0]["provision"]["listing"].update(digest="abc"),
             "schema",
         )
+
+    def test_private_config_must_match_the_public_digest(self):
+        public = CONTRACT["sources"][0]["provision"]["listing"]["digest"]
+        with tempfile.TemporaryDirectory() as folder:
+            private = Path(folder) / "blog-data.private.json"
+            record = {"revision": "a" * 40, "commit": "a" * 40, "digest": public}
+            private.write_text(json.dumps(record))
+            with mock.patch.object(checker, "PRIVATE", private):
+                self.assertEqual(checker.check(CONTRACT, SCHEMA, LEDGER), [])
+                private.write_text(json.dumps({**record, "commit": "b" * 40}))
+                errors = checker.check(CONTRACT, SCHEMA, LEDGER)
+                self.assertTrue(any("commit differs" in e for e in errors), errors)
+                private.write_text(json.dumps({**record, "digest": "0" * 64}))
+                errors = checker.check(CONTRACT, SCHEMA, LEDGER)
+                self.assertTrue(any("digest differs" in e for e in errors), errors)
 
     def test_handoff_states_follow_their_blockers(self):
         self.assertRefused(
