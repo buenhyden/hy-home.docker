@@ -190,6 +190,7 @@ needs the masked marker to end the value.
 | E20 | 164 | W180 | method=observation; tool=Python3.12.3 CLI; command=session_capture reconcile; read-only SQL; session_analysis.py run and candidates --all; ID formula check | Real stores after merge 1fc58dcb | PASS | Schema 4, watermark 1,027, no row without a sequence; the run applied the 209-entry map and cleared it; 14 candidates with 0 expired sources; 209 hook prompt rows, 0 with a text-derived ID | required | - |
 | E21 | 164 | W180 | method=observation; tool=Python3.12.3 CLI; command=session_analysis.py promote --include-earlier, then promote; agent_memory.py list --all and list | Real stores after merge 1fc58dcb, owner decision 2026-11-24 | PASS | The 3 earlier accepted candidates became 3 unreviewed candidate records at revision 1; default reads 0; the second promote wrote nothing | required | - |
 | E22 | 164 | W180 | method=observation; tool=systemd; command=systemctl --user show on the session-analysis units | HOME, 2026-11-30 | PASS | The scheduled 03:00 runs of `hy-home-session-analysis` and `workspace-session-analysis` finished with result success | required | - |
+| E23 | 164 | W180 | method=observation; tool=Codex CLI0.172.0 hooks; command=read-only SQL on the real capture store | Codex session 01a22c8f of the TSK-0106 E16 probe, 2026-11-30 | PASS | SessionStart, UserPromptSubmit and Stop stored for provider codex; the Stop row stored the visible final response, 80 characters, content_state stored | required | - |
 
 ##### Resolution Links
 
@@ -201,11 +202,11 @@ E03 resolves the witnessed failures in E02.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 164 | pending | E01,E03,E04,E05,E06,E07,E08,E10,E12,E13,E14,E15,E17,E18,E19,E20,E21 | Implementation, focused regressions, a synthetic CLI run, the real migration and row adoption, native Claude response capture and the timer move are recorded; a scheduled run of the new unit, a Codex response capture and owner acceptance remain | @buenhyden |
+| 164 | pending | E01,E03,E04,E05,E06,E07,E08,E10,E12,E13,E14,E15,E17,E18,E19,E20,E21,E23 | Implementation, focused regressions, a synthetic CLI run, the real migration and row adoption, native Claude response capture and the timer move are recorded; a scheduled run of the new unit, a Codex response capture and owner acceptance remain | @buenhyden |
 
 ##### Remaining Conditions
 
-2026-11-30: the scheduled 03:00 run of the new unit is observed (E22). The native Codex capture still waits for an owner-approved Codex probe.
+2026-11-30: the scheduled 03:00 run of the new unit is observed (E22). A native Codex final-response capture is observed (E23).
 
 E14 records the adoption of the real store's 4 rows and resolves E09. A
 scheduled run of the new unit is observed at its next 03:00 run. A native Codex capture of the final response waits for the Codex
