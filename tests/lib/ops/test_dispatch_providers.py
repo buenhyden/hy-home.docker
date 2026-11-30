@@ -80,6 +80,15 @@ class AdapterTests(unittest.TestCase):
         targets = [target for _, target in profile["binds"]]
         self.assertNotIn("/etc/resolv.conf", targets)
 
+    def test_codex_sees_its_helper_binaries(self):
+        # Codex 0.172 runs its tools through sibling executables in its own
+        # bin directory (codex-code-mode-host, codex-exec-server); binding only
+        # the codex file left the worker with no tool at all.
+        with self.resolvers("8.8.8.8"):
+            argv, profile = dispatch_providers.launch({**SPEC, "name": "codex"})
+        folder = str(Path(argv[0]).parent)
+        self.assertIn((folder, folder), profile["binds"])
+
     def test_codex_without_a_public_resolver_is_refused(self):
         with self.resolvers("127.0.0.53", "192.168.0.1"):
             with self.assertRaisesRegex(dispatch_providers.ProviderError, "resolver"):

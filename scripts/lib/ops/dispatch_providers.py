@@ -162,9 +162,13 @@ def _codex(spec: dict) -> tuple[list[str], dict]:
     credential = Path.home() / ".codex" / "auth.json"
     # Its shell never shares the host network: it runs in its own namespace
     # where every private range is unreachable (dispatch_process).
+    # Codex runs its tools through sibling executables in its release bin
+    # directory (codex-code-mode-host, codex-exec-server), so the whole
+    # directory is bound read-only, not only the codex file.
+    tools = str(binary.parent)
     return argv, {
         "binds": [
-            (str(binary), str(binary)),
+            (tools, tools),
             (str(credential), f"{WORKER_HOME}/.codex/auth.json"),
         ],
         "env": {"HOME": WORKER_HOME, "CODEX_HOME": f"{WORKER_HOME}/.codex"},
