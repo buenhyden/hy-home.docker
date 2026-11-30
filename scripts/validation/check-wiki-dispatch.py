@@ -15,6 +15,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = ROOT / "infra/07-workflow/n8n/workloads/wiki-dispatch"
@@ -42,6 +43,16 @@ QUIET = {
 }
 
 
+def _under(url: str, base: str) -> bool:
+    """True when url has the base scheme, host and port and a path below it."""
+    got, want = urlsplit(url), urlsplit(base)
+    return (
+        (got.scheme, got.hostname, got.port) == (want.scheme, want.hostname, want.port)
+        and got.username is None
+        and got.path.startswith(want.path.rstrip("/") + "/")
+    )
+
+
 def _allowed_sources(consumer: dict) -> set[str]:
     return {
         f"{s['repository']}@{s['ref']}"
@@ -64,9 +75,8 @@ def check(
         if endpoint["status"] == "CONFIRMED"
         else endpoint["placeholder"]
     )
-    if endpoint["status"] != "CONFIRMED" and not base.split("//", 1)[-1].split(":")[
-        0
-    ].endswith(".invalid"):
+    host = urlsplit(base).hostname or ""
+    if endpoint["status"] != "CONFIRMED" and not host.endswith(".invalid"):
         errors.append(
             "endpoint: an unconfirmed endpoint must use a .invalid placeholder"
         )
@@ -127,7 +137,7 @@ def check(
         if node["type"] != "n8n-nodes-base.httpRequest":
             continue
         params = node["parameters"]
-        if not str(params.get("url", "")).startswith(base + "/"):
+        if not _under(str(params.get("url", "")), base):
             errors.append(f"{label}: url is not under the bound endpoint")
         if node.get("retryOnFail") is not False:
             errors.append(

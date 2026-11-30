@@ -66,6 +66,13 @@ class DispatchValidatorTests(unittest.TestCase):
             )
 
         self.assertRefused(mutate, "url is not under the bound endpoint")
+
+        def userinfo(b, w, d):
+            _node(w, "Submit Job")["parameters"]["url"] = (
+                "http://wiki-api.invalid:8080@evil.example/v1/jobs"
+            )
+
+        self.assertRefused(userinfo, "url is not under the bound endpoint")
         self.assertRefused(
             lambda b, w, d: b["endpoint"].update(placeholder="http://wiki-api:8080"),
             "must use a .invalid placeholder",
@@ -273,7 +280,7 @@ class IsolatedN8nImportTests(unittest.TestCase):
         submit = next(n for n in workflow["nodes"] if n["name"] == "Submit Job")
         self.assertFalse(submit.get("retryOnFail", False))
         self.assertTrue(
-            submit["parameters"]["url"].startswith("http://wiki-api.invalid:8080/")
+            checker._under(submit["parameters"]["url"], "http://wiki-api.invalid:8080")
         )
 
 
