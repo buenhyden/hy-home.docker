@@ -1,14 +1,14 @@
 ---
 title: "D07 v9 Secret Structure and OpenBao Recheck Task"
-version: "0.1.1"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-11-28"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0124"
 parent_ids:
@@ -92,12 +92,28 @@ After the sync the structure check still returns DRIFT: env public line 146
 entries that public sources dropped; only prune removes them, and prune also
 rewrites `labs/.env`.
 
+###### v10 closure (2026-11-30)
+
+On 2026-11-30 the user requested D07 of the v10 prompts. The public files had
+moved since `cbe162720` (TSK-0129, SPEC-0271, NET-W), so the private copies
+drifted further. The owner ran every private read; the agent read no private
+content and no value was printed.
+
+| Step | Result |
+| --- | --- |
+| Structure check | `BLOCKED`: line 411 of the private `.env`, `AIRFLOW_VALKEY_SECRET` (a Docker secret name, not a value), failed the quoting rule; found with a content-free diagnostic that prints only file, rule and line number |
+| Quoting fix | The owner set the line to the public form `AIRFLOW_VALKEY_SECRET="mng_valkey_airflow_password"`; the check then reported DRIFT |
+| Prune | `gen-secrets.sh --sync-metadata-prune` with the repository venv on PATH: `files_changed=2`, values preserved, secret files untouched; it removed the private-only entries named above and the retired Ollama and ComfyUI entries. `labs/.env` unchanged. Registry MATCH; the follow-up prune check reports `files_changed=0` |
+| Layout | The sync keeps private lines in place, so the env still differed in order and comments. A one-shot relayout run by the owner rebuilt the private `.env` in the public layout, refusing on a different key set, a duplicate or a changed value: 191 keys, values preserved, mode 0600, one link; its backup `.env.bak-relayout` (0600, Git-ignored) is the owner's to delete |
+| Check | `MATCH` for env and registry; `docker compose config -q` exit 0 with 84 definitions |
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0124 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0124 | ready | in-progress | #work-performed |
+| SPEC-0212-TSK-0124 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -124,12 +140,14 @@ refused. Owner step: remove exactly those entries from the private `.env` and
 | E06 | 181 | W197 | method=automated; tool=Python3 venv; command=secret-structure.py --root "$PWD" smtp-equality --read-private | `main` cbe162720 | PASS | `OLD_ABSENT`, no comparison performed | required | - |
 | E07 | 181 | W197 | method=automated; tool=Python3 venv on PATH; command=python -m unittest tests.validation.test_secret_metadata_sync tests.validation.test_secret_catalog_contract tests.lib.ops.test_secret_catalog | `main` cbe162720 | PASS | 106 tests OK | required | - |
 | E08 | 181 | W197 | method=observation; tool=docker, bao; command=container image and health; bao status -format=json, selected fields | HOME, 2026-11-27 | PASS | 2.7.3, initialized, unsealed, raft, HA; Agent healthy | required | - |
-| E09 | 181 | W197 | method=automated; tool=Python3 venv; command=secret-structure.py --root "$PWD" check --read-private | After the owner removes the private-only entries | NOT_RUN | Owner step above | required | - |
+| E09 | 181 | W197 | method=automated; tool=Python3 venv; command=secret-structure.py --root "$PWD" check --read-private | Private files after the owner's cleanup, 2026-11-30 | PASS | `MATCH` for env and registry | required | E01,E05 |
+| E10 | 181 | W197 | method=automated; tool=bash, Python3 venv on PATH; command=gen-secrets.sh --sync-metadata-prune; gen-secrets.sh --sync-metadata-prune-check | Private files, 2026-11-30 | PASS | files_changed=2 then 0; values preserved; secret files untouched | required | - |
+| E11 | 181 | W197 | method=automated; tool=docker compose 5.6.1; command=docker compose config -q; --profile '*' config --services | `main` 1cdc24e05 with the rebuilt private `.env` | PASS | exit 0; 84 definitions | required | - |
 
 ##### Resolution Links
 
-E04 resolves E02. E09, once it returns MATCH, is the check that clears E01
-and E05.
+E04 resolves E02. E09 resolves E01 and E05 with the same check returning
+MATCH.
 
 #### Acceptance Decision
 
@@ -137,12 +155,12 @@ and E05.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 181 | pending | E01,E02,E03,E04,E05,E06,E07,E08 | Awaiting the owner step and E09 | @buenhyden |
+| 181 | accepted | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11 | Owner @buenhyden accepted on 2026-11-30 in this chat after E09 returned MATCH | @buenhyden |
 
 ##### Remaining Conditions
 
-- Owner removes the private-only entries named above; the agent then records
-  E09 with MATCH.
+None for criterion181. The owner deletes `.env.bak-relayout` once the
+services are confirmed.
 
 #### Handoff
 
@@ -152,8 +170,8 @@ None: this Task records verification and routing only.
 
 ##### Next Owner
 
-The owner runs the private cleanup and decides criterion 181. No other prompt
-is started automatically.
+None; criterion181 is accepted and this Task is completed. No other prompt is
+started automatically.
 
 ## 적용과 확인
 
