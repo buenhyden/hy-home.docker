@@ -145,6 +145,9 @@ def _claude(spec: dict) -> tuple[list[str], dict]:
     }
 
 
+CODEX_HELPERS = ("codex-code-mode-host", "codex-exec-server")
+
+
 def _codex(spec: dict) -> tuple[list[str], dict]:
     binary = _binary("codex")
     # The dispatcher's bubblewrap and cgroup scope are the external sandbox;
@@ -162,13 +165,17 @@ def _codex(spec: dict) -> tuple[list[str], dict]:
     credential = Path.home() / ".codex" / "auth.json"
     # Its shell never shares the host network: it runs in its own namespace
     # where every private range is unreachable (dispatch_process).
-    # Codex runs its tools through sibling executables in its release bin
-    # directory (codex-code-mode-host, codex-exec-server), so the whole
-    # directory is bound read-only, not only the codex file.
-    tools = str(binary.parent)
+    # Codex runs its tools through sibling executables next to it; each one
+    # present is bound by itself, never the directory, which may be a shared
+    # prefix such as /usr/bin.
+    tools = [binary] + [
+        helper
+        for helper in (binary.with_name(name) for name in CODEX_HELPERS)
+        if helper.is_file()
+    ]
     return argv, {
         "binds": [
-            (tools, tools),
+            *((str(tool), str(tool)) for tool in tools),
             (str(credential), f"{WORKER_HOME}/.codex/auth.json"),
         ],
         "env": {"HOME": WORKER_HOME, "CODEX_HOME": f"{WORKER_HOME}/.codex"},
