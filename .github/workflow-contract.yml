@@ -883,6 +883,7 @@
         "tests.validation.test_mng_valkey_acl",
         "tests.validation.test_redisinsight_rehearsal",
         "tests.validation.test_datastore_observation_rehearsal",
+        "tests.validation.test_wiki_shared_resources",
         "tests.validation.test_datastore_rehearsal_boundary",
         "tests.lib.ops.test_openbao_issuance",
         "tests.lib.ops.test_openbao_issuance_trust",
@@ -967,6 +968,8 @@
         "tests.validation.test_p02_native_contracts.GrafanaStaticRouteNativeTests",
         "tests.validation.test_p02_oauth_native.OAuth2ProxyOidcNativeTests",
         "tests.validation.test_p03_runner_isolation.P03RunnerNativeRehearsal",
+        "tests.validation.test_wiki_shared_resources.IsolatedPostgresTests",
+        "tests.validation.test_wiki_shared_resources.IsolatedQdrantTests",
         "-v"
       ],
       "cwd": ".",
@@ -1043,7 +1046,6 @@
         "tests.lib.ops.test_docs_retrieval_eval",
         "tests.validation.test_wiki_preparation_contracts",
         "tests.validation.test_wiki_consumer_contract",
-        "tests.validation.test_wiki_shared_resources",
         "tests.validation.test_sec01_ci_routing",
         "tests.lib.ops.test_smtp_proof",
         "tests.validation.test_supabase_smtp_fixture_storage",
@@ -1091,8 +1093,6 @@
         "--optional-runtime-skips",
         "tests.validation.test_p03_models_native.NotebookModelsNativeExecutionTests",
         "tests.validation.test_p03_models_native.WorkerModelQueueNativeTests",
-        "tests.validation.test_wiki_shared_resources.IsolatedPostgresTests",
-        "tests.validation.test_wiki_shared_resources.IsolatedQdrantTests",
         "-v"
       ],
       "cwd": ".",
@@ -1884,9 +1884,7 @@
           "tests/validation/test_wiki_preparation_contracts.py",
           "scripts/validation/check-wiki-consumer.py",
           "tests/validation/test_wiki_consumer_contract.py",
-          "infra/09-platform-ops/project-registration/wiki-consumer/",
-          "tests/validation/test_wiki_shared_resources.py",
-          "infra/04-data/qdrant/provision/"
+          "infra/09-platform-ops/project-registration/wiki-consumer/"
         ],
         "suites": [
           "repository-integrity"
@@ -2057,6 +2055,7 @@
           "tests/validation/test_mng_valkey_acl.py",
           "tests/validation/test_redisinsight_rehearsal.py",
           "tests/validation/test_datastore_observation_rehearsal.py",
+          "tests/validation/test_wiki_shared_resources.py",
           "tests/validation/test_datastore_rehearsal_boundary.py",
           "tests/validation/test_lab_credential_argv.py",
           "tests/validation/test_infra_tier_layout.py",
@@ -2759,9 +2758,7 @@
           "tests/validation/test_wiki_preparation_contracts.py",
           "scripts/validation/check-wiki-consumer.py",
           "tests/validation/test_wiki_consumer_contract.py",
-          "infra/09-platform-ops/project-registration/wiki-consumer/",
-          "tests/validation/test_wiki_shared_resources.py",
-          "infra/04-data/qdrant/provision/"
+          "infra/09-platform-ops/project-registration/wiki-consumer/"
         ],
         "root_gate_ids": [
           "leaf.repository-integrity-regressions"
