@@ -17,9 +17,7 @@ from scripts.lib.ops.wiki_preparation_semantics import (
     validate_semantics,
 )
 
-KINDS = frozenset(
-    {"consumer-manifest", "source-artifact", "job-outbox-handoff", "blog-data-handoff"}
-)
+KINDS = frozenset({"consumer-manifest", "source-artifact", "job-outbox-handoff"})
 
 
 def _deny_external(uri: str):
@@ -252,9 +250,7 @@ def _validate_inputs(kind, doc, schemas, policy, prior_receipts, prior_states) -
 
 def _receipt_identity(kind, doc, request_hash):
     raw_key = (
-        doc["receipt"]["idempotency_key"]
-        if kind == "blog-data-handoff"
-        else doc["idempotency_key"]
+        doc["idempotency_key"]
         if kind == "source-artifact"
         else doc["dedup_key"]
         if kind == "job-outbox-handoff"

@@ -21,7 +21,6 @@ KINDS = (
     "consumer-manifest",
     "source-artifact",
     "job-outbox-handoff",
-    "blog-data-handoff",
 )
 
 
@@ -145,22 +144,6 @@ def trusted_policy():
             "telemetry_service": "example-project",
             "network_prefix": "example-project-",
         },
-        "blog": {
-            "repository": "buenhyden/blog-data",
-            "base_sha": "a" * 40,
-            "candidate_ids": ["example-candidate"],
-            "allowed_paths": ["Literature/synthetic.md"],
-            "write_set": [
-                {
-                    "candidate_id": "example-candidate",
-                    "path": "Literature/synthetic.md",
-                    "sha256": (
-                        "ec32b2d2486e1016b4ffca72a25f7c1e"
-                        "5540894ed5f1d3fadaa0b46ec04cc26a"
-                    ),
-                }
-            ],
-        },
         "job": {
             "job_id": "example-job",
             "dedup_key": (
@@ -214,9 +197,7 @@ class WikiPreparationContracts(unittest.TestCase):
 
     def validate(self, kind, document, **options):
         arguments = {
-            "synthetic_bytes": {"example-candidate": self.payload}
-            if kind == "blog-data-handoff"
-            else self.payload,
+            "synthetic_bytes": self.payload,
             "policy": self.policy,
             "prior_receipts": {},
             "prior_states": {},
@@ -235,7 +216,7 @@ class WikiPreparationContracts(unittest.TestCase):
 
     def test_fixture_expectations_separate_schema_from_semantics(self):
         expectations = json.loads((PACKAGE / "fixtures/expectations.json").read_text())
-        self.assertEqual(8, len(expectations["cases"]))
+        self.assertEqual(6, len(expectations["cases"]))
         for case in expectations["cases"]:
             with self.subTest(fixture=case["fixture"]):
                 kind = case["fixture"].split(".", 1)[0]
