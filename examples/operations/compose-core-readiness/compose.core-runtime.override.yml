@@ -28,6 +28,8 @@ secrets:
 services:
   keycloak:
     profiles: !override [core]
+    # The rig's own cpus and mem_limit bound it; root reservations do not apply.
+    deploy: !reset {}
     image: quay.io/keycloak/keycloak@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
     container_name: !reset null
     hostname: !reset null
@@ -77,6 +79,8 @@ services:
 
   oauth2-proxy:
     profiles: !override [core]
+    # The rig's own cpus and mem_limit bound it; root reservations do not apply.
+    deploy: !reset {}
     build: !reset null
     image: quay.io/oauth2-proxy/oauth2-proxy@sha256:10a1165743a192e1940b4708fb9647027185ce11a681a1c5519b442ff7f1f561
     container_name: !reset null
@@ -125,6 +129,8 @@ services:
 
   traefik:
     profiles: !override [core]
+    # The rig's own cpus and mem_limit bound it; root reservations do not apply.
+    deploy: !reset {}
     image: traefik@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17
     container_name: !reset null
     hostname: !reset null
