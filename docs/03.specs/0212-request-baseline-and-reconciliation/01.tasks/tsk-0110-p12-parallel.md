@@ -1,6 +1,6 @@
 ---
 title: "P12 Parallel Provider Task"
-version: "0.1.5"
+version: "0.1.6"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -156,6 +156,10 @@ wiring has one.
 | E24 | 166 | W182 | method=automated; tool=Python3.12.3 unittest; command=python3 -m unittest tests.lib.ops.test_dispatch_process.EgressBoundaryTests | Automated security review of PR 1168: only the RFC 1918, CGNAT and link-local ranges were cut, not the other non-global ranges or a host's own public address | FAIL | Witnessed RED: 2 failures, the special, documentation, benchmark, multicast and reserved ranges and a host public address missing, and an unreadable host address list accepted | required | - |
 | E25 | 166 | W182 | method=automated; tool=Python3.12.3 unittest; command=python3 -m unittest tests.lib.ops.test_dispatch_process.EgressBoundaryTests | Every non-global IPv4 range plus the host's own global addresses from `ip -j -4 addr`, refused when that list cannot be read | PASS | Exit0; 4 tests; with the adapter tests 12 | required | E24 |
 | E26 | 166 | W182 | method=observation; tool=passt pasta, bubblewrap; command=TCP connect probes from a pasta network namespace | The same real run after E25, adding 192.0.2.1, 198.19.0.1, 224.0.0.1, 240.0.0.1 and 0.0.0.1 | PASS | Every private, special, multicast and reserved target unreachable; 1.1.1.1:443 open; DNS through 8.8.8.8 resolved; the worker's route change refused | required | - |
+| E27 | 166 | W182 | method=observation; tool=Python3.12.3 CLI, Codex CLI 0.172.0; command=work_dispatch.py run PLAN with one Codex unit | Main 7c4d8ef6, owner-approved 2026-12-01; gpt-6.1-sol, 0.3 CPU, 1 GiB, 300 s, 0.30 USD cap; run 20261201T001624-9027de | FAIL | The unit reported success but changed nothing: inside the sandbox Codex could not spawn its sibling `codex-code-mode-host`, because only the `codex` file was bound, so it had no tool and gave up. The dispatcher records a provider without `is_error` as succeeded | required | - |
+| E28 | 166 | W182 | method=automated; tool=Python3.12.3 unittest; command=python3 -m unittest tests.lib.ops.test_dispatch_providers | New helper-binary regression on 7c4d8ef6 | FAIL | Witnessed RED: the Codex profile bound only the codex file | required | - |
+| E29 | 166 | W182 | method=automated; tool=Python3.12.3 unittest; command=python3 -m unittest tests.lib.ops.test_dispatch_providers | Commit 0a4e8f69: codex and each present helper (`codex-code-mode-host`, `codex-exec-server`) bound file by file, never their directory, after an automated security review of the first fix that bound the directory | PASS | Exit0; with `tests.lib.ops.test_dispatch_process` 45 tests, 1 opt-in skipped and NOT_RUN. `tests.validation.test_work_dispatch` has one timing failure (two overlapping units 1.97-2.05 s against 1.9 s at host load 3.8), also failing on main 7c4d8ef6, so pre-existing | required | E28 |
+| E30 | 166 | W182 | method=observation; tool=Python3.12.3 CLI, Codex CLI 0.172.0; command=work_dispatch.py run PLAN with one Codex unit | Commit 0a4e8f69, same plan; run 20261201T002032-b7b038 | PASS | Succeeded in 28.7 s in the egress-limited namespace: the unit changed `codex-worker-probe.txt`, integration passed; 57659 input tokens (48512 cached), 136 output. The patch stayed in the run directory and was not applied | required | E27 |
 
 ##### Resolution Links
 
@@ -168,13 +172,13 @@ linked worktree.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 166 | pending | E01,E03,E04,E05,E06,E09,E10,E11,E14,E15,E18 | Implementation, focused regressions, a real overlapping two-worker Claude run with integration and a real cancellation are recorded; a Codex worker and owner acceptance in P16 remain | @buenhyden |
+| 166 | pending | E01,E03,E04,E05,E06,E09,E10,E11,E14,E15,E18,E29,E30 | Implementation, focused regressions, a real overlapping two-worker Claude run with integration, a real cancellation and a real Codex worker run (E30) are recorded; owner acceptance remains | @buenhyden |
 
 ##### Remaining Conditions
 
 The Codex worker runs in the egress-limited namespace (E23, E26, ENVIRONMENT-
-CONSTRAINTS R173); a real Codex run waits for its account limit to lift
-after 2026-11-27 12:53. Hosts on public addresses stay reachable by design,
+CONSTRAINTS R173); a real Codex worker run succeeded on 2026-12-01 (E30) after its helper
+binaries were bound (E27 to E29). Hosts on public addresses stay reachable by design,
 so its credential is still exposed to the shell it runs; a brokered
 short-lived token would remove that and needs a token the owner issues. A
 provider worker needs a CPU budget that fits beside the live services, about
