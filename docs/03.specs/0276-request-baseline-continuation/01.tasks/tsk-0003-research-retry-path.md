@@ -1,6 +1,6 @@
 ---
 title: "Research Retry Report Path Task"
-version: "0.1.1"
+version: "0.1.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -66,7 +66,7 @@ Server B reported on 2026-12-01 that the 2026-11-29 DevOps report never arrived 
 
 ##### Blockers and Decisions
 
-- Applying the prompt to the live jobs waits for the owner's approval.
+- The owner approved the live update on 2026-12-01 and it was applied (E04).
 
 #### Verification Evidence
 
@@ -77,6 +77,7 @@ Server B reported on 2026-12-01 that the 2026-11-29 DevOps report never arrived 
 | E01 | AC-0004 | W3 | automated | New prompt assertion before the change | Python 3.12 (.venv) unittest | `python -m unittest tests.test_deploy_scripts` in the workload | 1 | FAIL | Witnessed RED: the prompt still said "the same report_path" | true | - |
 | E02 | AC-0004 | W3 | automated | Changed prompt and expectations | Python 3.12 (.venv) unittest | `python -m unittest tests.test_deploy_scripts` in the workload | 0 | PASS | 16 tests OK | true | E01 |
 | E03 | AC-0004 | W3 | automated | Sample environment with the OTLP variable | Python 3.12 (.venv) unittest | `python -m unittest test_export_route test_deploy_scripts` in the workload tests | 0 | PASS | 21 tests OK; the export-route failure of hosted run 46455197769 no longer occurs locally | true | - |
+| E04 | AC-0004 | W3 | observation | Merged `main` 570003927, owner-approved 2026-12-01 | bash, Hermes CLI | `bash deploy/update-cron-prompts.sh` | 0 | PASS | The three research jobs updated with a `jobs.json` backup taken first; each prompt now names the first call's report_path | true | - |
 
 ##### Resolution Links
 
@@ -92,7 +93,7 @@ E02 resolves E01.
 
 ##### Remaining Conditions
 
-The owner approves applying the prompt to the live jobs and accepts AC-0004.
+The owner accepts AC-0004; the next source_quality retry in a scheduled run is the first native observation.
 
 #### Handoff
 
@@ -102,7 +103,7 @@ The owner approves applying the prompt to the live jobs and accepts AC-0004.
 
 ##### Next Owner
 
-@buenhyden for the live prompt update and acceptance.
+@buenhyden for acceptance.
 
 ## 적용과 확인
 
