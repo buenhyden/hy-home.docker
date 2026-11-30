@@ -1,13 +1,13 @@
 ---
 title: "Request Baseline and Reconciliation Plan"
-version: "2.28.0"
+version: "2.29.0"
 type: "sdlc/plan"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-28"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-PLAN-0001"
 parent_ids:
@@ -1010,7 +1010,8 @@ preceding source identity and review are fixed.
    observed demand and consumer prerequisites, with no invented optimal limits.
 3. P04 and P05 native runs require actual connection/secret/recovery targets.
    Wiki preparation has no external workspace, native/app or production-consumer
-   assignment. A future canonical SMTP interface may later name a consumer; P10
+   assignment in this package; the Wiki build and its consumer contract belong to
+   [SPEC-0274](../0274-wiki-consumption-contract/spec.md). A future canonical SMTP interface may later name a consumer; P10
    consumes only verified interfaces and its named recovery fixture.
 4. P08 selects exact current common/domain document destinations through the
    Registry. Finish a feature writer's edits and evidence before moving those

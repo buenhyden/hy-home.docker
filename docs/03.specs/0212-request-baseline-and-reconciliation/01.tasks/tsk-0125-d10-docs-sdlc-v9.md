@@ -1,14 +1,14 @@
 ---
 title: "D10 v9 Task Lifecycle and Document Contract Task"
-version: "0.1.1"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-11-28"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0125"
 parent_ids:
@@ -96,6 +96,14 @@ rows. Direct user authorization is authority; this record is not.
   rows do not show; stdout rows are unchanged. The TSK-0044 residual rows stay
   as recorded (terminal Task); E06 to E08 here resolve them.
 
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0212-TSK-0125 | draft | ready | #inputs-and-authority |
+| SPEC-0212-TSK-0125 | ready | in-progress | #work-performed |
+| SPEC-0212-TSK-0125 | in-progress | completed | #criterion-decisions |
+
 ##### Blockers and Decisions
 
 None that need an owner choice. Terminal Task bodies were not rewritten; the
@@ -128,11 +136,11 @@ TSK-0044 P03 global CI admission that row recorded as FAIL and NOT_RUN.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 182 | pending | E01,E02,E03,E04,E05,E06,E07,E08 | Awaiting owner acceptance after the hosted checks | @buenhyden |
+| 182 | accepted | E01,E02,E03,E04,E05,E06,E07,E08 | Owner @buenhyden accepted on 2026-11-30 in this chat (SPEC-0274 TSK-0006 status reconciliation) | @buenhyden |
 
 ##### Remaining Conditions
 
-- The owner accepts criterion182 once the hosted checks pass.
+- Criterion182 was accepted by the owner on 2026-11-30 after the hosted checks passed.
 - TSK-0106, TSK-0108, TSK-0110, TSK-0114 and TSK-0121 to TSK-0124 stay
   `in-progress` until the owner decides their criteria; each then records its
   `in-progress` to `completed` row.
@@ -146,7 +154,7 @@ branch and Task status records; no document is promoted.
 
 ##### Next Owner
 
-The owner decides criterion182 and the pending criteria named above. No other
+Criterion182 is accepted (2026-11-30); the owner decides the pending criteria named above. No other
 prompt is started automatically; D11 and D12 run on the shared Spec files
 after this change.
 

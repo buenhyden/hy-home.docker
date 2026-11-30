@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Consumption Contract'
-version: 0.6.0
+version: 0.7.0
 type: sdlc/spec
 status: draft
 owner: '@buenhyden'
@@ -58,6 +58,7 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 - WIKI-03: engine roles, the inactive n8n dispatch definition and its binding, a pre-registration validator, the dispatch decision policy, the runner isolation check and an isolated n8n import (TSK-0003).
 - WIKI-04: the access contract by principal, route, method, scope and host, the Wiki OpenBao policies with isolated issue, rotation and revocation, the Qdrant token rules, the retrieval response states and the client handoff to NET-W03 (TSK-0004).
 - WIKI-05: the observability and alert contract, the server B and Wiki alert rules with promtool cases, the per-data backup and deletion contract, an isolated independent restore drill and the resource budget (TSK-0005).
+- WIKI-06: the Wiki relevance inventory of every Stage 03 document, the status reconciliation, the agent and hook boundary check, the old D14 disposition and the reference cleanup (TSK-0006).
 
 ##### Out of Scope
 
@@ -110,6 +111,10 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 - **AC-0024**: Each Wiki data class has a backup mechanism, consistency point, retention, encryption and restore role; derived vectors are regenerated rather than backed up, the vault-notes contract is unchanged, and tombstones apply before any regeneration (C-11).
 - **AC-0025**: An isolated drill restores the database to an independent target with an identical digest, refuses a repeated idempotency key, regenerates only live chunks into a new generation behind a recreated alias, and keeps the alias-only reader boundary; the measured time is recorded as synthetic, not as an RTO target (C-13).
 - **AC-0026**: The server A and server B budgets are measured, no automatic model fallback is added, the rules load into the running Prometheus after the approved reload, and other HOME rules keep loading (C-05, C-12).
+- **AC-0027**: Every Stage 03 document is in the inventory with its Wiki verdict; documents that mention the Wiki carry a path, state, verdict, disposition and handler, the rest are recorded as keyword-negative without a semantic review, and the totals match (C-02).
+- **AC-0028**: Active clauses that limited the Wiki to preparation point to SPEC-0274, the SPEC-0271 exporter wording follows NET-W01, the user-completed D05, D06 and D10 Tasks close by owner acceptance while D07 keeps its recorded reason, and no historical FAIL or NOT_RUN is removed (C-03).
+- **AC-0029**: Provider projections and the agent governance contract hold; only a reproduced wording ambiguity between the retired index generator and the Wiki application changes, and no hook, runner or generator is recreated (C-14).
+- **AC-0030**: The old v9 D14 language application is identified by its package task IDs, has no active document or prompt here, and is not removed by a global string change; links and the Stage 03 index are current (C-02, C-03).
 - **AC-0011**: The contract records the confirmed project ID and repository name, the open visibility and the held creation with their owners, and the isolated containers are removed (C-01, C-03).
 
 ##### Verification Strategy
@@ -128,6 +133,7 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 | C-11 | The operations contract and rules agree | `test_wiki_operations` static tests | Static contract and rule text | After each operations change | Automated |
 | C-12 | The rules behave as designed | `test_wiki_operations.WikiAlertRuleNativeTests` with the running Prometheus image | Synthetic series in promtool; not live alerts | After each rule change | Automated |
 | C-13 | Restore reproduces the data without deleted bodies | `HYHOME_INTEGRATION=1` run of `test_wiki_operations.IsolatedRestoreDrillTests` | Throwaway containers with synthetic rows; not the live services | After each restore-path change | Automated |
+| C-14 | Agent and provider surfaces stay consistent | `provider_surface_renderer.py --check`, `check-agent-governance-contract.py` | Static repository surfaces | After an agent document change | Automated |
 | C-06 | The definitions behave as designed in isolation | `HYHOME_INTEGRATION=1` run of `test_wiki_shared_resources` on throwaway containers from the running images | Synthetic data and dummy keys; not the live services | After each definition change | Automated |
 
 ## 적용과 확인
