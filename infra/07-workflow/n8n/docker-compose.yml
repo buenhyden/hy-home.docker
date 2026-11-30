@@ -53,20 +53,6 @@ volumes:
       o: bind
       type: none
       device: ${DEFAULT_WORKFLOW_DIR}/n8n
-  # Detached rollback/data identities. The read-only runners no longer mount
-  # these paths; keeping the declarations does not delete existing host data.
-  n8n-task-runner-data:
-    driver: local
-    driver_opts:
-      o: bind
-      type: none
-      device: ${DEFAULT_WORKFLOW_DIR}/n8n-task-runner
-  n8n-task-runner-worker-data:
-    driver: local
-    driver_opts:
-      o: bind
-      type: none
-      device: ${DEFAULT_WORKFLOW_DIR}/n8n-task-runner-worker
   # mTLS material between the sandbox API and its runner, written once by
   # n8n-sandbox-certs. The CA key is deleted after signing.
   n8n-sandbox-tls:
@@ -147,7 +133,7 @@ services:
       N8N_PROTOCOL: https
       N8N_HOST: n8n.${DEFAULT_URL}
       N8N_PORT: ${N8N_PORT:-5678}
-      WEBHOOK_URL: https://n8n.${DEFAULT_URL}/
+      N8N_WEBHOOK_URL: https://n8n.${DEFAULT_URL}/
       N8N_PUSH_BACKEND: websocket
       N8N_PUBLIC_API_DISABLED: false
       N8N_API_KEY_GENERATED_ENABLED: true

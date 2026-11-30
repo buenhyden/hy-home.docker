@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Consumption Contract Plan'
-version: 0.9.0
+version: 0.10.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -102,10 +102,11 @@ The interface ledger of SPEC-0273 for service and client identifiers; the prepar
 | W34 | Failure, independent restore and regression (WIKI-07-T04) | W31 | TSK-0007 | None in this workspace | AC-0034 | C-16 |
 | W35 | Documents, Git and cleanup (WIKI-07-T05) | W32, W33, W34 | TSK-0007 | SPEC-0274, Stage 03 index | AC-0035 | C-03 |
 | W36 | Accepted feature review (v6.1 P12-I01) | W30 | TSK-0008 | TSK-0008; SPEC-0212 TSK-0082 evidence | AC-0036 | C-02, C-15 |
+| W37 | Legacy and deprecated disposition (v6.1 P12-L01) | W30 | TSK-0009 | TSK-0009; `infra/07-workflow/n8n/docker-compose.yml`, the n8n ingress E2E script, the n8n Guide | AC-0037 | C-02, C-15 |
 
 ##### Dependency Edges
 
-W1 to W5 in order; W6 after W5; W7 to W10 after W6 in any order; W11 after them; W12 to W16 for WIKI-03 after W11; W17 to W21 for WIKI-04 after W16; W22 to W26 for WIKI-05 after W21; W27 to W30 for WIKI-06 after W26; W31 to W35 for WIKI-07 after W30. W36 after W30, independent of W31 to W35. Rollback is reverting the delivery commit; no live resource is created.
+W1 to W5 in order; W6 after W5; W7 to W10 after W6 in any order; W11 after them; W12 to W16 for WIKI-03 after W11; W17 to W21 for WIKI-04 after W16; W22 to W26 for WIKI-05 after W21; W27 to W30 for WIKI-06 after W26; W31 to W35 for WIKI-07 after W30. W36 and W37 after W30, independent of W31 to W35. Rollback is reverting the delivery commit; no live resource is created.
 
 #### Verification Plan
 
