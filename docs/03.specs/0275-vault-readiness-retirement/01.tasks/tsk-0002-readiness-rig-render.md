@@ -2,7 +2,7 @@
 title: "Readiness Rig Render Repair Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -62,6 +62,14 @@ On 2026-11-30 the user asked for options for the readiness rig and chose, in thi
 
 The two pinned images not already local (Keycloak and OAuth2 Proxy) were pulled by digest; the rig verifies their identities and never pulls.
 
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0275-TSK-0002 | draft | ready | #inputs-and-authority |
+| SPEC-0275-TSK-0002 | ready | in-progress | #work-performed |
+| SPEC-0275-TSK-0002 | in-progress | completed | #criterion-decisions |
+
 ##### Blockers and Decisions
 
 - The unprefixed `x-` interpolation warnings for unrelated roots (`DEFAULT_OBSERVABILITY_DIR` and others) are warnings only and do not affect the three-service model.
@@ -86,13 +94,15 @@ E04 resolves E03 with the same command after the reservation fix.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted the criterion below in chat on 2026-11-30.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0004 | accept | pending | E01,E02,E04,E05 | #remaining-conditions | - | @buenhyden | - |
+| AC-0004 | accept | accepted | E01,E02,E04,E05 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-The owner accepts AC-0004.
+None for AC-0004.
 
 #### Handoff
 
@@ -102,7 +112,7 @@ The rig's override, environment example and library hold the repair; RUN-0009's 
 
 ##### Next Owner
 
-@buenhyden for acceptance.
+None; AC-0004 is accepted and this Task is completed.
 
 ## 적용과 확인
 
