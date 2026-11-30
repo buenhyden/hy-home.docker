@@ -22,7 +22,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-stateful-low
-    image: lfnovo/open_notebook:1.15.1-single@sha256:0763d151f90ca5ddf5ac12a729b5f9ea472ff9e79dbba600840ed8f4349e9b5c
+    image: lfnovo/open_notebook:1.16.0-single@sha256:591401c6ac9c78cef607baddab4bf7e13dfeb25bede7538bb69b501989524667
     container_name: open_notebook
     hostname: open_notebook
     group_add:

@@ -71,6 +71,19 @@ def assert_public_observation_consistency(testcase, report, names):
             testcase.assertIsNone(row["observed_release_tag"])
 
 
+def _fresh_rounds(releases):
+    """Official-source review rounds, oldest first; a later round owns the rows it re-reviewed."""
+    keys = sorted(k for k in releases if k.startswith("sec01_fresh_review_"))
+    return [(k, releases[k]) for k in keys]
+
+
+def _latest_round_for(releases, service):
+    for key, round_ in reversed(_fresh_rounds(releases)):
+        if service in round_.get("services", {}):
+            return key, round_
+    return None, None
+
+
 class StableScannerContractTests(unittest.TestCase):
     def test_current_readiness_binds_exact_registry_and_tool_identities(self):
         root = Path(__file__).resolve().parents[3]
@@ -610,11 +623,12 @@ class UpdateEvidencePackageTests(unittest.TestCase):
         )
         by_name = {row["service"]: row for row in ledger["entries"]}
         groups = (
-            # Valkey moved to 9.1.4 on 2026-11-26 for GHSA-3885-pq5f-788j; the
-            # 2026-11-11 refresh keeps the 9.1.3 it retained then.
+            # Valkey moved to 9.1.4 on 2026-11-26 for GHSA-3885-pq5f-788j and to
+            # 9.2.1 on the same line by the 2026-11-30 round; the 2026-11-11
+            # refresh keeps the 9.1.3 it retained then.
             (
                 ["dev-valkey", "mng-valkey"],
-                "9.1.4",
+                "9.2.1",
                 "9.1.3",
                 "GHSA-f4q9-j22m-xqq9",
             ),
@@ -652,12 +666,13 @@ class UpdateEvidencePackageTests(unittest.TestCase):
                     # A later lookup can observe a newer release than the
                     # 2026-11-11 gate record knew; only an unrefreshed row
                     # must still match that record.
-                    if "sec01_fresh_review_20261127" not in row:
+                    refreshed = any(k.startswith("sec01_fresh_review_") for k in row)
+                    if not refreshed:
                         self.assertEqual(
                             mismatch,
                             "latest_mismatch" in refresh["latest_gate_missing"],
                         )
-                    if mismatch and "sec01_fresh_review_20261127" not in row:
+                    if mismatch and not refreshed:
                         self.assertTrue(refresh["remaining_latest_actions"])
 
     def test_current_advisory_review_covers_every_bound_root_subject(self):
@@ -740,13 +755,12 @@ class UpdateEvidencePackageTests(unittest.TestCase):
         self.assertEqual(404, ollama_exporter["pages"][0]["http_status"])
         # A newer official-source round owns the row fields it rewrote; the
         # 2026-11-11 review stays as its own history and is checked as such.
-        fresh_key = "sec01_fresh_review_20261127"
-        fresh_round = releases.get(fresh_key, {})
         for row in ledger["entries"]:
             with self.subTest(service=row["service"]):
                 review = row[review_key]
                 self.assertEqual(review, lookup_review["reviews"][row["service"]])
-                fresh = fresh_round.get("services", {}).get(row["service"])
+                fresh_key, fresh_round = _latest_round_for(releases, row["service"])
+                fresh = (fresh_round or {}).get("services", {}).get(row["service"])
                 self.assertLessEqual(
                     {
                         "reviewed_subject",
@@ -935,30 +949,33 @@ class UpdateEvidencePackageTests(unittest.TestCase):
         # Rows the 2026-11-27 official-source round re-reviewed keep the same
         # boundaries against that round, evaluated at its own time: a decision
         # is promoted only with a stated reason, never inferred from silence.
-        fresh_key = "sec01_fresh_review_20261127"
         releases = json.loads(
             (
                 root / "infra/09-platform-ops/security-updates/release-lookups.json"
             ).read_text()
         )
-        fresh_round = releases.get(fresh_key, {"services": {}})
-        if fresh_round["services"]:
-            fresh_gate = {
+        # Each row is checked against the newest round that re-reviewed it,
+        # evaluated at that round's own time.
+        round_gates = {
+            key: {
                 row["service"]: row
                 for row in assess(
                     ledger["entries"],
-                    datetime.fromisoformat(fresh_round["reviewed_at"]),
+                    datetime.fromisoformat(round_["reviewed_at"]),
                     expected_services=expected,
                 )["entries"]
             }
+            for key, round_ in _fresh_rounds(releases)
+        }
         for row in ledger["entries"]:
             review = row[review_key]
             gate = gate_by_service[row["service"]]
             applicability = review["security_applicability"]
-            fresh = fresh_round["services"].get(row["service"])
+            fresh_key, fresh_round = _latest_round_for(releases, row["service"])
+            fresh = (fresh_round or {}).get("services", {}).get(row["service"])
             with self.subTest(service=row["service"], fresh=bool(fresh)):
                 if fresh:
-                    gate = fresh_gate[row["service"]]
+                    gate = round_gates[fresh_key][row["service"]]
                     self.assertNotIn("fresh_review", gate["missing"])
                     self.assertTrue(fresh["reason"].strip())
                     if fresh["decision"] == "defer":
@@ -1077,8 +1094,9 @@ class UpdateEvidencePackageTests(unittest.TestCase):
             ("no-fix", "no_fix", 6),
             # Traefik's deferred row was resolved on 2026-11-26, Loki's,
             # MLflow's and Gatus's on 2026-11-27, and 29 more by the
-            # 2026-11-27 official-source round (defer_resolved).
-            ("defer", "defer", 9),
+            # 2026-11-27 official-source round, and the three n8n sandbox rows by
+            # the 2026-11-30 round once their source was public (defer_resolved).
+            ("defer", "defer", 6),
         ):
             expected = {
                 name for name, row in rows.items() if row["decision"] == decision

@@ -66265,54 +66265,6 @@
         "prior_official_source_refs": "release-lookups.json#/master_20261111_advisory_review/reviews/blog-ingestion/advisory_refs",
         "next_action": "Request the external producer SBOM/lock and declared-commit build identity, then review official advisories against that exact package set. Keep existing image and historical acceptance untouched; activation remains separate.",
         "artifact_gap": "Producer-owned external source, manifest and lock unavailable in this repository."
-      },
-      "n8n-sandbox-certs": {
-        "decision": "defer",
-        "previous_review": "release-lookups.json#/master_20261111_advisory_review/reviews/n8n-sandbox-certs",
-        "declared_subject": "n8nio/n8n-sandbox-service-api:1.8.1@sha256:3ac19681cae36f3d1fb879cc572d3488088d03c45c4c96b6ff4f0bbdd2d00e7e",
-        "source_input_sha256": "41c9475af0264044a9e1a64bf82ae1479e5a4b3aa477293478ed8c685046200f",
-        "operational_execution": "NOT_RUN",
-        "applicability": "UNKNOWN",
-        "official_advisory_queries": [
-          "n8n-io/n8n-sandbox-service"
-        ],
-        "prior_official_source_refs": "release-lookups.json#/master_20261111_advisory_review/reviews/n8n-sandbox-certs/advisory_refs",
-        "next_action": "Triage Critical/High matches against official package advisories and the service configuration. Review exact image SBOM and certificate-bootstrap behavior before version-set upgrade planning.",
-        "declared_registry_observation": "n8nio/n8n-sandbox-service-api:1.8.1@sha256:3ac19681cae36f3d1fb879cc572d3488088d03c45c4c96b6ff4f0bbdd2d00e7e",
-        "declared_scan_ref": "n8n-sandbox-api",
-        "artifact_gap": "Digest-bound inventory and scan succeeded. Assess package, configuration and reachability for the reported Critical/High matches; publisher evidence and full applicability remain pending."
-      },
-      "n8n-sandbox-api": {
-        "decision": "defer",
-        "previous_review": "release-lookups.json#/master_20261111_advisory_review/reviews/n8n-sandbox-api",
-        "declared_subject": "n8nio/n8n-sandbox-service-api:1.8.1@sha256:3ac19681cae36f3d1fb879cc572d3488088d03c45c4c96b6ff4f0bbdd2d00e7e",
-        "source_input_sha256": "41c9475af0264044a9e1a64bf82ae1479e5a4b3aa477293478ed8c685046200f",
-        "operational_execution": "NOT_RUN",
-        "applicability": "UNKNOWN",
-        "official_advisory_queries": [
-          "n8n-io/n8n-sandbox-service"
-        ],
-        "prior_official_source_refs": "release-lookups.json#/master_20261111_advisory_review/reviews/n8n-sandbox-api/advisory_refs",
-        "next_action": "Triage Critical/High matches against official package advisories and the service configuration. Review release delta/SBOM and validate the official security-model controls before preparing 1.14.0.",
-        "declared_registry_observation": "n8nio/n8n-sandbox-service-api:1.8.1@sha256:3ac19681cae36f3d1fb879cc572d3488088d03c45c4c96b6ff4f0bbdd2d00e7e",
-        "declared_scan_ref": "n8n-sandbox-api",
-        "artifact_gap": "Digest-bound inventory and scan succeeded. Assess package, configuration and reachability for the reported Critical/High matches; publisher evidence and full applicability remain pending."
-      },
-      "n8n-sandbox-runner-1": {
-        "decision": "defer",
-        "previous_review": "release-lookups.json#/master_20261111_advisory_review/reviews/n8n-sandbox-runner-1",
-        "declared_subject": "n8nio/n8n-sandbox-service-runner-dind:1.8.1@sha256:b744471997bbaf1bf75b5ca667d0931352bdb4d59ecc7935ceab7e742829a117",
-        "source_input_sha256": "41c9475af0264044a9e1a64bf82ae1479e5a4b3aa477293478ed8c685046200f",
-        "operational_execution": "NOT_RUN",
-        "applicability": "UNKNOWN",
-        "official_advisory_queries": [
-          "n8n-io/n8n-sandbox-service"
-        ],
-        "prior_official_source_refs": "release-lookups.json#/master_20261111_advisory_review/reviews/n8n-sandbox-runner-1/advisory_refs",
-        "next_action": "Triage Critical/High matches against official package advisories and the service configuration. Review runner/SBOM, network policy, shared credentials and supported same-version image set; plan but do not perform the upgrade.",
-        "declared_registry_observation": "n8nio/n8n-sandbox-service-runner-dind:1.8.1@sha256:b744471997bbaf1bf75b5ca667d0931352bdb4d59ecc7935ceab7e742829a117",
-        "declared_scan_ref": "n8n-sandbox-runner-1",
-        "artifact_gap": "Digest-bound inventory and scan succeeded. Assess package, configuration and reachability for the reported Critical/High matches; publisher evidence and full applicability remain pending."
       }
     },
     "official_latest_queries": {
@@ -73439,6 +73391,57 @@
         "declared_scan_ref": "searxng",
         "artifact_gap": "Digest-bound inventory and scan succeeded. Assess package, configuration and reachability for the reported Critical/High matches; publisher evidence and full applicability remain pending.",
         "resolution": "2026-11-27 official-source round (sec01_fresh_review_20261127): searxng/searxng publishes no repository advisory; the newest dated image is 2026.11.26-b5605b8f2 (rolling releases)."
+      },
+      "n8n-sandbox-api": {
+        "decision": "defer",
+        "previous_review": "release-lookups.json#/master_20261111_advisory_review/reviews/n8n-sandbox-api",
+        "declared_subject": "n8nio/n8n-sandbox-service-api:1.8.1@sha256:3ac19681cae36f3d1fb879cc572d3488088d03c45c4c96b6ff4f0bbdd2d00e7e",
+        "source_input_sha256": "41c9475af0264044a9e1a64bf82ae1479e5a4b3aa477293478ed8c685046200f",
+        "operational_execution": "NOT_RUN",
+        "applicability": "UNKNOWN",
+        "official_advisory_queries": [
+          "n8n-io/n8n-sandbox-service"
+        ],
+        "prior_official_source_refs": "release-lookups.json#/master_20261111_advisory_review/reviews/n8n-sandbox-api/advisory_refs",
+        "next_action": "Triage Critical/High matches against official package advisories and the service configuration. Review release delta/SBOM and validate the official security-model controls before preparing 1.14.0.",
+        "declared_registry_observation": "n8nio/n8n-sandbox-service-api:1.8.1@sha256:3ac19681cae36f3d1fb879cc572d3488088d03c45c4c96b6ff4f0bbdd2d00e7e",
+        "declared_scan_ref": "n8n-sandbox-api",
+        "artifact_gap": "Digest-bound inventory and scan succeeded. Assess package, configuration and reachability for the reported Critical/High matches; publisher evidence and full applicability remain pending.",
+        "resolution": "Resolved by the 2026-11-30 official-source round (sec01_fresh_review_20261130): n8n-io/n8n-sandbox-service is now public with no published security advisory, and the pinned service/v1.16.0 is its latest stable release, so the decision is not-affected for those sources."
+      },
+      "n8n-sandbox-certs": {
+        "decision": "defer",
+        "previous_review": "release-lookups.json#/master_20261111_advisory_review/reviews/n8n-sandbox-certs",
+        "declared_subject": "n8nio/n8n-sandbox-service-api:1.8.1@sha256:3ac19681cae36f3d1fb879cc572d3488088d03c45c4c96b6ff4f0bbdd2d00e7e",
+        "source_input_sha256": "41c9475af0264044a9e1a64bf82ae1479e5a4b3aa477293478ed8c685046200f",
+        "operational_execution": "NOT_RUN",
+        "applicability": "UNKNOWN",
+        "official_advisory_queries": [
+          "n8n-io/n8n-sandbox-service"
+        ],
+        "prior_official_source_refs": "release-lookups.json#/master_20261111_advisory_review/reviews/n8n-sandbox-certs/advisory_refs",
+        "next_action": "Triage Critical/High matches against official package advisories and the service configuration. Review exact image SBOM and certificate-bootstrap behavior before version-set upgrade planning.",
+        "declared_registry_observation": "n8nio/n8n-sandbox-service-api:1.8.1@sha256:3ac19681cae36f3d1fb879cc572d3488088d03c45c4c96b6ff4f0bbdd2d00e7e",
+        "declared_scan_ref": "n8n-sandbox-api",
+        "artifact_gap": "Digest-bound inventory and scan succeeded. Assess package, configuration and reachability for the reported Critical/High matches; publisher evidence and full applicability remain pending.",
+        "resolution": "Resolved by the 2026-11-30 official-source round (sec01_fresh_review_20261130): n8n-io/n8n-sandbox-service is now public with no published security advisory, and the pinned service/v1.16.0 is its latest stable release, so the decision is not-affected for those sources."
+      },
+      "n8n-sandbox-runner-1": {
+        "decision": "defer",
+        "previous_review": "release-lookups.json#/master_20261111_advisory_review/reviews/n8n-sandbox-runner-1",
+        "declared_subject": "n8nio/n8n-sandbox-service-runner-dind:1.8.1@sha256:b744471997bbaf1bf75b5ca667d0931352bdb4d59ecc7935ceab7e742829a117",
+        "source_input_sha256": "41c9475af0264044a9e1a64bf82ae1479e5a4b3aa477293478ed8c685046200f",
+        "operational_execution": "NOT_RUN",
+        "applicability": "UNKNOWN",
+        "official_advisory_queries": [
+          "n8n-io/n8n-sandbox-service"
+        ],
+        "prior_official_source_refs": "release-lookups.json#/master_20261111_advisory_review/reviews/n8n-sandbox-runner-1/advisory_refs",
+        "next_action": "Triage Critical/High matches against official package advisories and the service configuration. Review runner/SBOM, network policy, shared credentials and supported same-version image set; plan but do not perform the upgrade.",
+        "declared_registry_observation": "n8nio/n8n-sandbox-service-runner-dind:1.8.1@sha256:b744471997bbaf1bf75b5ca667d0931352bdb4d59ecc7935ceab7e742829a117",
+        "declared_scan_ref": "n8n-sandbox-runner-1",
+        "artifact_gap": "Digest-bound inventory and scan succeeded. Assess package, configuration and reachability for the reported Critical/High matches; publisher evidence and full applicability remain pending.",
+        "resolution": "Resolved by the 2026-11-30 official-source round (sec01_fresh_review_20261130): n8n-io/n8n-sandbox-service is now public with no published security advisory, and the pinned service/v1.16.0 is its latest stable release, so the decision is not-affected for those sources."
       }
     }
   },
@@ -77310,6 +77313,2046 @@
           "channel": "UNKNOWN"
         }
       }
+    }
+  },
+  "sec01_fresh_review_20261130": {
+    "task": "SPEC-0212-TSK-0052",
+    "reviewed_at": "2026-11-30T11:35:33+00:00",
+    "collected_at": "2026-11-30T11:55:34.304601+00:00",
+    "meaning": "Owner-requested official-source round on 2026-11-30 (criterion 104): the latest release of every root entry was looked up again, and every advisory source of the 2026-11-27 round was re-queried for advisories published after it (none in the 90 GitHub sources; the vendor PostgreSQL, Kafka, Python and Node.js pages listed nothing new that applies). Rows whose pins moved on the same line, or whose source became public, were reviewed against their new version. Each decision covers the named sources only, not a full-image, base or transitive scan, and no signature, SBOM or provenance check (criterion 105).",
+    "services": {
+      "alertmanager": {
+        "component": "alertmanager",
+        "current_version": "0.35.1",
+        "latest_version": "0.35.1",
+        "latest_published_at": "2026-11-24",
+        "release_url": "https://github.com/prometheus/alertmanager/releases/tag/v0.35.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/prometheus/alertmanager/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "GHSA-w5g2-x24w-p3fq is fixed in 0.34.2; 0.35.1 is above every fixed version in the repository advisories.",
+        "previous_row_fields": {
+          "target_version": "0.35.0",
+          "latest_version": "0.35.1",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/prometheus/alertmanager/releases/tag/v0.35.1",
+          "current_declared": "prom/alertmanager:v0.35.0@sha256:e638797febd034838eca8b98cdbd46f951e9bf7f178777aa8669167406a9946c",
+          "decision": "not-affected"
+        },
+        "observed_registry_artifact": {
+          "index": "sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36",
+          "linux_amd64_manifest": "sha256:9c6c44a21180ab1aad3e3dd94a868ff0ac1870304414593d14bca5066eecf77d",
+          "linux_amd64_config": "sha256:c14aca9b65c86309c47748a2f3645ec1379a50c91878963c90f62125376cb256",
+          "observed_at": "2026-11-30T11:35:33+00:00",
+          "binding": "observation only; the row stays UNBOUND until a lookup receipt binds it"
+        }
+      },
+      "dev-valkey": {
+        "component": "valkey",
+        "current_version": "9.2.1",
+        "latest_version": "9.2.1",
+        "latest_published_at": "2026-11-26",
+        "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/valkey-io/valkey/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "GHSA-3885-pq5f-788j and GHSA-f4q9-j22m-xqq9 are fixed in 9.2.0; 9.2.1 is above every fixed version in the repository advisories.",
+        "previous_row_fields": {
+          "target_version": "9.1.4",
+          "latest_version": "9.2.1",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.1",
+          "current_declared": "valkey/valkey:9.1.4-alpine@sha256:56729e68bdda139cbd3f6a2538683dc3523325fc5711ea1a379938f1b37893f0",
+          "decision": "not-affected"
+        },
+        "observed_registry_artifact": {
+          "index": "sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742",
+          "linux_amd64_manifest": "sha256:ca8d8948b0cba1138480c813db24b6bdcad15d6e72a506c09905028d200a1ad0",
+          "linux_amd64_config": "sha256:27dc577c8425bf24f1b7815f3233ab765a087e3d0cdc25f9629307b9c242b9c2",
+          "observed_at": "2026-11-30T11:35:33+00:00",
+          "binding": "observation only; the row stays UNBOUND until a lookup receipt binds it"
+        }
+      },
+      "mng-valkey": {
+        "component": "valkey",
+        "current_version": "9.2.1",
+        "latest_version": "9.2.1",
+        "latest_published_at": "2026-11-26",
+        "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/valkey-io/valkey/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "GHSA-3885-pq5f-788j and GHSA-f4q9-j22m-xqq9 are fixed in 9.2.0; 9.2.1 is above every fixed version in the repository advisories.",
+        "previous_row_fields": {
+          "target_version": "9.1.4",
+          "latest_version": "9.2.1",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.1",
+          "current_declared": "valkey/valkey:9.1.4-alpine@sha256:56729e68bdda139cbd3f6a2538683dc3523325fc5711ea1a379938f1b37893f0",
+          "decision": "not-affected"
+        },
+        "observed_registry_artifact": {
+          "index": "sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742",
+          "linux_amd64_manifest": "sha256:ca8d8948b0cba1138480c813db24b6bdcad15d6e72a506c09905028d200a1ad0",
+          "linux_amd64_config": "sha256:27dc577c8425bf24f1b7815f3233ab765a087e3d0cdc25f9629307b9c242b9c2",
+          "observed_at": "2026-11-30T11:35:33+00:00",
+          "binding": "observation only; the row stays UNBOUND until a lookup receipt binds it"
+        }
+      },
+      "dev-valkey-exporter": {
+        "component": "redis_exporter",
+        "current_version": "1.99.0",
+        "latest_version": "1.99.0",
+        "latest_published_at": "2026-11-24",
+        "release_url": "https://github.com/oliver006/redis_exporter/releases/tag/v1.99.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/oliver006/redis_exporter/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "The repository has no published security advisory.",
+        "previous_row_fields": {
+          "target_version": "1.97.0",
+          "latest_version": "1.99.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/oliver006/redis_exporter/releases/tag/v1.99.0",
+          "current_declared": "oliver006/redis_exporter:v1.97.0-alpine@sha256:ae30be386ab25600a8b222538a868d1b156b7e411073f7d2d5208fe79cc98d81",
+          "decision": "not-affected"
+        },
+        "observed_registry_artifact": {
+          "index": "sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e",
+          "linux_amd64_manifest": "sha256:9f249106643b943aba624aec391ed7ef6da27be2d8233562c85cd328d74ee08c",
+          "linux_amd64_config": "sha256:48c11ba3bbffa937921f106703d0838686d52bfaf45dc0323f62dfccee7f4736",
+          "observed_at": "2026-11-30T11:35:33+00:00",
+          "binding": "observation only; the row stays UNBOUND until a lookup receipt binds it"
+        }
+      },
+      "mng-valkey-exporter": {
+        "component": "redis_exporter",
+        "current_version": "1.99.0",
+        "latest_version": "1.99.0",
+        "latest_published_at": "2026-11-24",
+        "release_url": "https://github.com/oliver006/redis_exporter/releases/tag/v1.99.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/oliver006/redis_exporter/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "The repository has no published security advisory.",
+        "previous_row_fields": {
+          "target_version": "1.97.0",
+          "latest_version": "1.99.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/oliver006/redis_exporter/releases/tag/v1.99.0",
+          "current_declared": "oliver006/redis_exporter:v1.97.0-alpine@sha256:ae30be386ab25600a8b222538a868d1b156b7e411073f7d2d5208fe79cc98d81",
+          "decision": "not-affected"
+        },
+        "observed_registry_artifact": {
+          "index": "sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e",
+          "linux_amd64_manifest": "sha256:9f249106643b943aba624aec391ed7ef6da27be2d8233562c85cd328d74ee08c",
+          "linux_amd64_config": "sha256:48c11ba3bbffa937921f106703d0838686d52bfaf45dc0323f62dfccee7f4736",
+          "observed_at": "2026-11-30T11:35:33+00:00",
+          "binding": "observation only; the row stays UNBOUND until a lookup receipt binds it"
+        }
+      },
+      "open_notebook": {
+        "component": "open-notebook",
+        "current_version": "1.16.0",
+        "latest_version": "1.16.0",
+        "latest_published_at": "2026-11-29",
+        "release_url": "https://github.com/lfnovo/open-notebook/releases/tag/v1.16.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/lfnovo/open-notebook/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "All 11 repository advisories are fixed at or below 1.15.1; 1.16.0 is above them.",
+        "previous_row_fields": {
+          "target_version": "1.15.1",
+          "latest_version": "1.15.1",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/lfnovo/open-notebook/releases/tag/v1.15.1",
+          "current_declared": "lfnovo/open_notebook:1.15.1-single@sha256:0763d151f90ca5ddf5ac12a729b5f9ea472ff9e79dbba600840ed8f4349e9b5c",
+          "decision": "not-affected"
+        },
+        "observed_registry_artifact": {
+          "index": "sha256:591401c6ac9c78cef607baddab4bf7e13dfeb25bede7538bb69b501989524667",
+          "linux_amd64_manifest": "sha256:d84395a0175f8fc5785d2e32cad97ef96ba64c8c74c39ceda8fc9cba8e79698c",
+          "linux_amd64_config": "sha256:b2efcaa3fd7c5e1fb0c5aaa805c68fd064f8f2963c2765e78d483762c9d6b096",
+          "observed_at": "2026-11-30T11:35:33+00:00",
+          "binding": "observation only; the row stays UNBOUND until a lookup receipt binds it"
+        }
+      },
+      "redisinsight": {
+        "component": "redisinsight",
+        "current_version": "3.10.2",
+        "latest_version": "3.10.2",
+        "latest_published_at": "2026-11-24",
+        "release_url": "https://github.com/redis/RedisInsight/releases/tag/3.10.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/redis/RedisInsight/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "The repository has no published security advisory.",
+        "previous_row_fields": {
+          "target_version": "3.10.1",
+          "latest_version": "3.10.2",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/redis/RedisInsight/releases/tag/3.10.2",
+          "current_declared": "redis/redisinsight:3.10.1@sha256:7aea9c96ee8e34518d7d692c02a081f6e46ff9230e7779212aa10a65c423c18a",
+          "decision": "not-affected"
+        },
+        "observed_registry_artifact": {
+          "index": "sha256:2c4684628233e6f3aee1d8279b54cd19f420afb64b8ce6d9cc477919c234373d",
+          "linux_amd64_manifest": "sha256:1d4ee8722307e6d052d7ff04c9cadd59ca5efedfdca817f39e29cea1b8b95607",
+          "linux_amd64_config": "sha256:77706194b762fab8064194b8df3b7d26dd1b31130b3ec6bd68ac32fc05f482cd",
+          "observed_at": "2026-11-30T11:35:33+00:00",
+          "binding": "observation only; the row stays UNBOUND until a lookup receipt binds it"
+        }
+      },
+      "renovate": {
+        "component": "renovate",
+        "current_version": "44.264.1",
+        "latest_version": "44.264.1",
+        "latest_published_at": "2026-11-30",
+        "release_url": "https://github.com/renovatebot/renovate/releases/tag/44.264.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/renovatebot/renovate/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No repository advisory was published since the 2026-11-27 review and 44.264.1 stays on the reviewed major line; major 45 is a separate change.",
+        "previous_row_fields": {
+          "target_version": "44.255.1",
+          "latest_version": "45.3.2",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/renovatebot/renovate/releases/tag/45.3.2",
+          "current_declared": "renovate/renovate:44.255.1-full@sha256:509eb765d8bb82b991f094257e00b1457a97ad1c59261e56b39e5667fa89ba59",
+          "decision": "not-affected"
+        },
+        "observed_registry_artifact": {
+          "index": "sha256:65aafc5b9bd6e6c5671fe1c90bc51bf5abd9d81ee438b69e36e41119bf2e5671",
+          "linux_amd64_manifest": "sha256:50d25091745a04566cf05c0fe141b93e6f9b66958d736f43df42839072e0836f",
+          "linux_amd64_config": "sha256:03da4106e5395d73447be111cbf904c72661cce850aa84187a37ee5362a7003c",
+          "observed_at": "2026-11-30T11:35:33+00:00",
+          "binding": "observation only; the row stays UNBOUND until a lookup receipt binds it"
+        }
+      },
+      "seaweedfs-buckets": {
+        "component": "aws-cli",
+        "current_version": "2.42.7",
+        "latest_version": "2.42.7",
+        "latest_published_at": "2026-11-30",
+        "release_url": "https://hub.docker.com/v2/repositories/amazon/aws-cli/tags?page_size=100&ordering=last_updated",
+        "advisory_sources": [
+          "https://api.github.com/repos/aws/aws-cli/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No repository advisory was published since the 2026-11-27 review; 2.42.7 is above the fixed versions of the three published advisories.",
+        "previous_row_fields": {
+          "target_version": "2.41.2",
+          "latest_version": "2.42.5",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://hub.docker.com/r/amazon/aws-cli/tags",
+          "current_declared": "amazon/aws-cli:2.41.2@sha256:7a77ccb39e3272191adbf905c50db8c127db88fd79454911a41a6b1c0e419e9b",
+          "decision": "not-affected"
+        },
+        "observed_registry_artifact": {
+          "index": "sha256:ada60c30ec4b9883051944b5bdc75a4cf3f7efd848b5e106a70bb4bdef373aa0",
+          "linux_amd64_manifest": "sha256:9068c53c404ef64f08c802e3964047af820e2a7fefb11e85a023d57ebc4a8b5e",
+          "linux_amd64_config": "sha256:c1cb8614e62b8d1e8be94593debd13dba1c6f88e9287055d7cd51e021d27d94a",
+          "observed_at": "2026-11-30T11:35:33+00:00",
+          "binding": "observation only; the row stays UNBOUND until a lookup receipt binds it"
+        }
+      },
+      "searxng": {
+        "component": "searxng",
+        "current_version": "2026.11.30-ac80ddb03",
+        "latest_version": "2026.11.30-ac80ddb03",
+        "latest_published_at": "2026-11-30",
+        "release_url": "https://hub.docker.com/v2/repositories/searxng/searxng/tags?page_size=100&ordering=last_updated",
+        "advisory_sources": [
+          "https://api.github.com/repos/searxng/searxng/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "The repository has no published security advisory.",
+        "previous_row_fields": {
+          "target_version": "2026.11.9-57ff753ad",
+          "latest_version": "2026.11.26-b5605b8f2",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://hub.docker.com/r/searxng/searxng/tags",
+          "current_declared": "searxng/searxng:2026.11.9-57ff753ad@sha256:287af61f1a13e86d02974fcde91a3413a9945788de38b61ffbc491d81a19bcc2",
+          "decision": "not-affected"
+        },
+        "observed_registry_artifact": {
+          "index": "sha256:7d1e975e820c560e7779ed6b6e60d813027211b43114f2cc2b41ce4b065f5f23",
+          "linux_amd64_manifest": "sha256:01928ad08cc4ffd0e3732b652b6e3813bc1bdcd60b751846170783fa18fe2779",
+          "linux_amd64_config": "sha256:9bd050f8ac3c728c698c3fab2230cfea813e1f811ea8bf90a3c15db3143d3c05",
+          "observed_at": "2026-11-30T11:35:33+00:00",
+          "binding": "observation only; the row stays UNBOUND until a lookup receipt binds it"
+        }
+      },
+      "n8n-sandbox-certs": {
+        "component": "n8n-sandbox-service",
+        "current_version": "1.16.0",
+        "latest_version": "1.16.0",
+        "latest_published_at": "2026-11-19",
+        "release_url": "https://github.com/n8n-io/n8n-sandbox-service/releases/tag/service/v1.16.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/n8n-io/n8n-sandbox-service/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "The repository is public and has no published security advisory; service/v1.16.0 is its latest stable release and is pinned.",
+        "previous_row_fields": {
+          "target_version": "1.16.0",
+          "latest_version": "1.16.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://hub.docker.com/r/n8nio/n8n-sandbox-service-api/tags",
+          "current_declared": "n8nio/n8n-sandbox-service-api:1.16.0@sha256:334724118cbc5235a73a69efa71cde50f85d1ac3b72c16785dd930d500d00a32",
+          "decision": "defer"
+        }
+      },
+      "n8n-sandbox-api": {
+        "component": "n8n-sandbox-service",
+        "current_version": "1.16.0",
+        "latest_version": "1.16.0",
+        "latest_published_at": "2026-11-19",
+        "release_url": "https://github.com/n8n-io/n8n-sandbox-service/releases/tag/service/v1.16.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/n8n-io/n8n-sandbox-service/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "The repository is public and has no published security advisory; service/v1.16.0 is its latest stable release and is pinned.",
+        "previous_row_fields": {
+          "target_version": "1.16.0",
+          "latest_version": "1.16.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://hub.docker.com/r/n8nio/n8n-sandbox-service-api/tags",
+          "current_declared": "n8nio/n8n-sandbox-service-api:1.16.0@sha256:334724118cbc5235a73a69efa71cde50f85d1ac3b72c16785dd930d500d00a32",
+          "decision": "defer"
+        }
+      },
+      "n8n-sandbox-runner-1": {
+        "component": "n8n-sandbox-service",
+        "current_version": "1.16.0",
+        "latest_version": "1.16.0",
+        "latest_published_at": "2026-11-19",
+        "release_url": "https://github.com/n8n-io/n8n-sandbox-service/releases/tag/service/v1.16.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/n8n-io/n8n-sandbox-service/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "The repository is public and has no published security advisory; service/v1.16.0 is its latest stable release and is pinned.",
+        "previous_row_fields": {
+          "target_version": "1.16.0",
+          "latest_version": "1.16.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://hub.docker.com/r/n8nio/n8n-sandbox-service-api/tags",
+          "current_declared": "n8nio/n8n-sandbox-service-runner-dind:1.16.0@sha256:e03ae162f9503d8c68180a1dc0539f82ba425a5d79d033e45d90f350cd6ca732",
+          "decision": "defer"
+        }
+      },
+      "seaweedfs-filer": {
+        "component": "seaweedfs",
+        "current_version": "4.56",
+        "latest_version": "4.56",
+        "latest_published_at": "2026-11-30",
+        "release_url": "https://github.com/seaweedfs/seaweedfs/releases/tag/4.56",
+        "advisory_sources": [
+          "https://api.github.com/repos/seaweedfs/seaweedfs/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "no-fix",
+        "affected_confirmed": true,
+        "reason": "Several 2026-11-09 repository advisories list no patched release (for example GHSA-m3m8-mrgq-hf9h, GHSA-gj67-56w2-rfr3 and GHSA-25hp-4mw7-9c75), so 4.56 keeps the no-fix decision; the deployed mitigations stay as recorded.",
+        "previous_row_fields": {
+          "target_version": "4.54",
+          "latest_version": "4.55",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/seaweedfs/seaweedfs/releases/tag/4.55",
+          "current_declared": "chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15",
+          "decision": "no-fix"
+        },
+        "observed_registry_artifact": {
+          "index": "sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d",
+          "linux_amd64_manifest": "sha256:0d48da8af95e2ce80422102a17c7dada7b4b8afdec7458ed0a792846c3bb460d",
+          "linux_amd64_config": "sha256:582faf4c14c7fa4e8a04b3f69e587f55fb6994b245fac9be47d669f126d587ef",
+          "observed_at": "2026-11-30T11:35:33+00:00",
+          "binding": "observation only; the row stays UNBOUND until a lookup receipt binds it"
+        }
+      },
+      "seaweedfs-master": {
+        "component": "seaweedfs",
+        "current_version": "4.56",
+        "latest_version": "4.56",
+        "latest_published_at": "2026-11-30",
+        "release_url": "https://github.com/seaweedfs/seaweedfs/releases/tag/4.56",
+        "advisory_sources": [
+          "https://api.github.com/repos/seaweedfs/seaweedfs/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "no-fix",
+        "affected_confirmed": true,
+        "reason": "Several 2026-11-09 repository advisories list no patched release (for example GHSA-m3m8-mrgq-hf9h, GHSA-gj67-56w2-rfr3 and GHSA-25hp-4mw7-9c75), so 4.56 keeps the no-fix decision; the deployed mitigations stay as recorded.",
+        "previous_row_fields": {
+          "target_version": "4.54",
+          "latest_version": "4.55",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/seaweedfs/seaweedfs/releases/tag/4.55",
+          "current_declared": "chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15",
+          "decision": "no-fix"
+        },
+        "observed_registry_artifact": {
+          "index": "sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d",
+          "linux_amd64_manifest": "sha256:0d48da8af95e2ce80422102a17c7dada7b4b8afdec7458ed0a792846c3bb460d",
+          "linux_amd64_config": "sha256:582faf4c14c7fa4e8a04b3f69e587f55fb6994b245fac9be47d669f126d587ef",
+          "observed_at": "2026-11-30T11:35:33+00:00",
+          "binding": "observation only; the row stays UNBOUND until a lookup receipt binds it"
+        }
+      },
+      "seaweedfs-s3": {
+        "component": "seaweedfs",
+        "current_version": "4.56",
+        "latest_version": "4.56",
+        "latest_published_at": "2026-11-30",
+        "release_url": "https://github.com/seaweedfs/seaweedfs/releases/tag/4.56",
+        "advisory_sources": [
+          "https://api.github.com/repos/seaweedfs/seaweedfs/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "no-fix",
+        "affected_confirmed": true,
+        "reason": "Several 2026-11-09 repository advisories list no patched release (for example GHSA-m3m8-mrgq-hf9h, GHSA-gj67-56w2-rfr3 and GHSA-25hp-4mw7-9c75), so 4.56 keeps the no-fix decision; the deployed mitigations stay as recorded.",
+        "previous_row_fields": {
+          "target_version": "4.54",
+          "latest_version": "4.55",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/seaweedfs/seaweedfs/releases/tag/4.55",
+          "current_declared": "chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15",
+          "decision": "no-fix"
+        },
+        "observed_registry_artifact": {
+          "index": "sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d",
+          "linux_amd64_manifest": "sha256:0d48da8af95e2ce80422102a17c7dada7b4b8afdec7458ed0a792846c3bb460d",
+          "linux_amd64_config": "sha256:582faf4c14c7fa4e8a04b3f69e587f55fb6994b245fac9be47d669f126d587ef",
+          "observed_at": "2026-11-30T11:35:33+00:00",
+          "binding": "observation only; the row stays UNBOUND until a lookup receipt binds it"
+        }
+      },
+      "seaweedfs-volume": {
+        "component": "seaweedfs",
+        "current_version": "4.56",
+        "latest_version": "4.56",
+        "latest_published_at": "2026-11-30",
+        "release_url": "https://github.com/seaweedfs/seaweedfs/releases/tag/4.56",
+        "advisory_sources": [
+          "https://api.github.com/repos/seaweedfs/seaweedfs/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "no-fix",
+        "affected_confirmed": true,
+        "reason": "Several 2026-11-09 repository advisories list no patched release (for example GHSA-m3m8-mrgq-hf9h, GHSA-gj67-56w2-rfr3 and GHSA-25hp-4mw7-9c75), so 4.56 keeps the no-fix decision; the deployed mitigations stay as recorded.",
+        "previous_row_fields": {
+          "target_version": "4.54",
+          "latest_version": "4.55",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/seaweedfs/seaweedfs/releases/tag/4.55",
+          "current_declared": "chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15",
+          "decision": "no-fix"
+        },
+        "observed_registry_artifact": {
+          "index": "sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d",
+          "linux_amd64_manifest": "sha256:0d48da8af95e2ce80422102a17c7dada7b4b8afdec7458ed0a792846c3bb460d",
+          "linux_amd64_config": "sha256:582faf4c14c7fa4e8a04b3f69e587f55fb6994b245fac9be47d669f126d587ef",
+          "observed_at": "2026-11-30T11:35:33+00:00",
+          "binding": "observation only; the row stays UNBOUND until a lookup receipt binds it"
+        }
+      },
+      "airflow-apiserver": {
+        "component": "airflow",
+        "current_version": "3.4.0",
+        "latest_version": "3.4.0",
+        "latest_published_at": "2026-11-06T13:08:22Z",
+        "release_url": "https://github.com/apache/airflow/releases/tag/3.4.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/apache/airflow/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=pip&affects=apache-airflow&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 3.4.0 is the latest stable Airflow release and is above the fixed version of every apache-airflow advisory in the GitHub database (146 checked); provider packages are pinned by the reviewed constraints file.",
+        "previous_row_fields": {
+          "target_version": "3.4.0",
+          "latest_version": "3.4.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/apache/airflow/releases/tag/3.4.0",
+          "current_declared": "hy-home/airflow:3.4.0-keycloak",
+          "decision": "not-affected"
+        }
+      },
+      "airflow-dag-processor": {
+        "component": "airflow",
+        "current_version": "3.4.0",
+        "latest_version": "3.4.0",
+        "latest_published_at": "2026-11-06T13:08:22Z",
+        "release_url": "https://github.com/apache/airflow/releases/tag/3.4.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/apache/airflow/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=pip&affects=apache-airflow&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 3.4.0 is the latest stable Airflow release and is above the fixed version of every apache-airflow advisory in the GitHub database (146 checked); provider packages are pinned by the reviewed constraints file.",
+        "previous_row_fields": {
+          "target_version": "3.4.0",
+          "latest_version": "3.4.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/apache/airflow/releases/tag/3.4.0",
+          "current_declared": "hy-home/airflow:3.4.0-keycloak",
+          "decision": "not-affected"
+        }
+      },
+      "airflow-init": {
+        "component": "airflow",
+        "current_version": "3.4.0",
+        "latest_version": "3.4.0",
+        "latest_published_at": "2026-11-06T13:08:22Z",
+        "release_url": "https://github.com/apache/airflow/releases/tag/3.4.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/apache/airflow/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=pip&affects=apache-airflow&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 3.4.0 is the latest stable Airflow release and is above the fixed version of every apache-airflow advisory in the GitHub database (146 checked); provider packages are pinned by the reviewed constraints file.",
+        "previous_row_fields": {
+          "target_version": "3.4.0",
+          "latest_version": "3.4.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/apache/airflow/releases/tag/3.4.0",
+          "current_declared": "hy-home/airflow:3.4.0-keycloak",
+          "decision": "not-affected"
+        }
+      },
+      "airflow-scheduler": {
+        "component": "airflow",
+        "current_version": "3.4.0",
+        "latest_version": "3.4.0",
+        "latest_published_at": "2026-11-06T13:08:22Z",
+        "release_url": "https://github.com/apache/airflow/releases/tag/3.4.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/apache/airflow/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=pip&affects=apache-airflow&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 3.4.0 is the latest stable Airflow release and is above the fixed version of every apache-airflow advisory in the GitHub database (146 checked); provider packages are pinned by the reviewed constraints file.",
+        "previous_row_fields": {
+          "target_version": "3.4.0",
+          "latest_version": "3.4.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/apache/airflow/releases/tag/3.4.0",
+          "current_declared": "hy-home/airflow:3.4.0-keycloak",
+          "decision": "not-affected"
+        }
+      },
+      "airflow-statsd-exporter": {
+        "component": "statsd_exporter",
+        "current_version": "0.31.0",
+        "latest_version": "0.31.0",
+        "latest_published_at": "2026-09-02T13:29:16Z",
+        "release_url": "https://github.com/prometheus/statsd_exporter/releases/tag/v0.31.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/prometheus/statsd_exporter/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/prometheus/statsd_exporter&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 0.31.0 is the latest release; no repository or Go-module advisory is published.",
+        "previous_row_fields": {
+          "target_version": "0.31.0",
+          "latest_version": "0.31.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/prometheus/statsd_exporter/releases/tag/v0.31.0",
+          "current_declared": "prom/statsd-exporter:v0.31.0@sha256:1d5d341c4eb7abdd3445a3f85c3d498402b676ad29b4cf0421f5d280943871ab",
+          "decision": "not-affected"
+        }
+      },
+      "airflow-triggerer": {
+        "component": "airflow",
+        "current_version": "3.4.0",
+        "latest_version": "3.4.0",
+        "latest_published_at": "2026-11-06T13:08:22Z",
+        "release_url": "https://github.com/apache/airflow/releases/tag/3.4.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/apache/airflow/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=pip&affects=apache-airflow&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 3.4.0 is the latest stable Airflow release and is above the fixed version of every apache-airflow advisory in the GitHub database (146 checked); provider packages are pinned by the reviewed constraints file.",
+        "previous_row_fields": {
+          "target_version": "3.4.0",
+          "latest_version": "3.4.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/apache/airflow/releases/tag/3.4.0",
+          "current_declared": "hy-home/airflow:3.4.0-keycloak",
+          "decision": "not-affected"
+        }
+      },
+      "airflow-worker": {
+        "component": "airflow",
+        "current_version": "3.4.0",
+        "latest_version": "3.4.0",
+        "latest_published_at": "2026-11-06T13:08:22Z",
+        "release_url": "https://github.com/apache/airflow/releases/tag/3.4.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/apache/airflow/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=pip&affects=apache-airflow&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 3.4.0 is the latest stable Airflow release and is above the fixed version of every apache-airflow advisory in the GitHub database (146 checked); provider packages are pinned by the reviewed constraints file.",
+        "previous_row_fields": {
+          "target_version": "3.4.0",
+          "latest_version": "3.4.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/apache/airflow/releases/tag/3.4.0",
+          "current_declared": "hy-home/airflow:3.4.0-keycloak",
+          "decision": "not-affected"
+        }
+      },
+      "alloy": {
+        "component": "alloy",
+        "current_version": "1.22.0",
+        "latest_version": "1.22.0",
+        "latest_published_at": "2026-11-13T15:09:01Z",
+        "release_url": "https://github.com/grafana/alloy/releases/tag/v1.22.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/grafana/alloy/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/grafana/alloy&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 1.22.0 is the latest release; the one Go-module advisory is fixed below it.",
+        "previous_row_fields": {
+          "target_version": "1.22.0",
+          "latest_version": "1.22.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/grafana/alloy/releases/tag/v1.22.0",
+          "current_declared": "grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
+          "decision": "not-affected"
+        }
+      },
+      "backup-sqlite-export": {
+        "component": "cpython",
+        "current_version": "3.15.2",
+        "latest_version": "3.15.2",
+        "latest_published_at": "2026-10-25",
+        "release_url": "https://www.python.org/api/v2/downloads/release/?is_published=true",
+        "advisory_sources": [
+          "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
+          "https://www.python.org/api/v2/downloads/release/?is_published=true"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: python:3.15.2-alpine runs the latest CPython 3.15 release; python/cpython publishes no repository advisory affecting it. Alpine OS packages are not covered by this review.",
+        "previous_row_fields": {
+          "target_version": "3.15.2",
+          "latest_version": "3.15.2",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://www.python.org/downloads/release/python-3152/",
+          "current_declared": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
+          "decision": "not-affected"
+        }
+      },
+      "cadvisor": {
+        "component": "cadvisor",
+        "current_version": "0.61.1",
+        "latest_version": "0.61.1",
+        "latest_published_at": "2026-11-18T20:46:56Z",
+        "release_url": "https://github.com/google/cadvisor/releases/tag/v0.61.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/google/cadvisor/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/google/cadvisor&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 0.61.1 is the latest release; no repository or Go-module advisory is published.",
+        "previous_row_fields": {
+          "target_version": "0.61.1",
+          "latest_version": "0.61.1",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/google/cadvisor/releases/tag/v0.61.1",
+          "current_declared": "ghcr.io/google/cadvisor:v0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916",
+          "decision": "not-affected"
+        }
+      },
+      "conftest": {
+        "component": "conftest",
+        "current_version": "0.71.1",
+        "latest_version": "0.71.1",
+        "latest_published_at": "2026-10-06T04:53:53Z",
+        "release_url": "https://github.com/open-policy-agent/conftest/releases/tag/v0.71.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/open-policy-agent/conftest/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/open-policy-agent/conftest&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 0.71.1 is the latest release; no advisory is published.",
+        "previous_row_fields": {
+          "target_version": "0.71.1",
+          "latest_version": "0.71.1",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/open-policy-agent/conftest/releases/tag/v0.71.1",
+          "current_declared": "openpolicyagent/conftest:v0.71.1@sha256:0e77cdf7c1fcde035f3c579e4aaa6664ee2a8be5777eaa9af9f520cdd02280c0",
+          "decision": "not-affected"
+        }
+      },
+      "crawl4ai": {
+        "component": "crawl4ai",
+        "current_version": "0.9.6",
+        "latest_version": "0.9.6",
+        "latest_published_at": "2026-11-20T09:46:52Z",
+        "release_url": "https://github.com/unclecode/crawl4ai/releases/tag/v0.9.6",
+        "advisory_sources": [
+          "https://api.github.com/repos/unclecode/crawl4ai/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=pip&affects=crawl4ai&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 0.9.6 (2026-11-20, a security release) fixes the eleven advisories that affected 0.9.5 (GHSA-phmg-6873-j3gj high and ten medium); HOME runs 0.9.6 since 2026-11-28.",
+        "previous_row_fields": {
+          "target_version": "0.9.6",
+          "latest_version": "0.9.6",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/unclecode/crawl4ai/releases/tag/v0.9.6",
+          "current_declared": "unclecode/crawl4ai:0.9.6@sha256:4603d7c4d69769673dfa1214fa9abbcac2a874d4d9af07d784782af528b65c68",
+          "decision": "not-affected"
+        }
+      },
+      "crawl4ai-egress": {
+        "component": "cpython",
+        "current_version": "3.15.2",
+        "latest_version": "3.15.2",
+        "latest_published_at": "2026-10-25",
+        "release_url": "https://www.python.org/api/v2/downloads/release/?is_published=true",
+        "advisory_sources": [
+          "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
+          "https://www.python.org/api/v2/downloads/release/?is_published=true"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: python:3.15.2-alpine runs the latest CPython 3.15 release; python/cpython publishes no repository advisory affecting it. Alpine OS packages are not covered by this review.",
+        "previous_row_fields": {
+          "target_version": "3.15.2",
+          "latest_version": "3.15.2",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://www.python.org/downloads/release/python-3152/",
+          "current_declared": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
+          "decision": "not-affected"
+        }
+      },
+      "crawl4ai-loopback": {
+        "component": "cpython",
+        "current_version": "3.15.2",
+        "latest_version": "3.15.2",
+        "latest_published_at": "2026-10-25",
+        "release_url": "https://www.python.org/api/v2/downloads/release/?is_published=true",
+        "advisory_sources": [
+          "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
+          "https://www.python.org/api/v2/downloads/release/?is_published=true"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: python:3.15.2-alpine runs the latest CPython 3.15 release; python/cpython publishes no repository advisory affecting it. Alpine OS packages are not covered by this review.",
+        "previous_row_fields": {
+          "target_version": "3.15.2",
+          "latest_version": "3.15.2",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://www.python.org/downloads/release/python-3152/",
+          "current_declared": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
+          "decision": "not-affected"
+        }
+      },
+      "dcgm-exporter": {
+        "component": "dcgm_exporter",
+        "current_version": "4.9.0",
+        "latest_version": "4.9.0",
+        "latest_published_at": "2026-07-15T17:31:48Z",
+        "release_url": "https://github.com/NVIDIA/dcgm-exporter/releases/tag/4.9.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/NVIDIA/dcgm-exporter/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/NVIDIA/dcgm-exporter&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 4.9.0 is newer than the latest GitHub release tag (4.6.0, the NGC image line moves ahead of it); no advisory is published.",
+        "previous_row_fields": {
+          "target_version": "4.9.0",
+          "latest_version": "4.6.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/NVIDIA/dcgm-exporter/releases/tag/4.6.0-4.8.3",
+          "current_declared": "nvcr.io/nvidia/k8s/dcgm-exporter:4.9.0@sha256:2490e1dfb5baaee6765ef2841813af7d978bb459a566c22c326a8fc27c64eea9",
+          "decision": "not-affected"
+        }
+      },
+      "dev-perf-provision": {
+        "component": "postgres",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-11-12",
+        "release_url": "https://www.postgresql.org/versions.json",
+        "advisory_sources": [
+          "https://www.postgresql.org/versions.json",
+          "https://www.postgresql.org/support/security/"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: PostgreSQL 18.7 (2026-11-12) is the latest 18.x minor; PostgreSQL publishes advisories only with the fixing minor, so none is open for 18.7. TimescaleDB 2.32.1 and pgBackRest 2.60.1 are their latest releases with no repository advisory. 19.0 is held by the owner's major-version decision.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://www.postgresql.org/versions.json",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+          "decision": "not-affected"
+        }
+      },
+      "dev-pg": {
+        "component": "postgres",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-11-12",
+        "release_url": "https://www.postgresql.org/versions.json",
+        "advisory_sources": [
+          "https://www.postgresql.org/versions.json",
+          "https://www.postgresql.org/support/security/"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: PostgreSQL 18.7 (2026-11-12) is the latest 18.x minor; PostgreSQL publishes advisories only with the fixing minor, so none is open for 18.7. TimescaleDB 2.32.1 and pgBackRest 2.60.1 are their latest releases with no repository advisory. 19.0 is held by the owner's major-version decision.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://www.postgresql.org/versions.json",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+          "decision": "not-affected"
+        }
+      },
+      "dev-pg-exporter": {
+        "component": "postgres_exporter",
+        "current_version": "0.21.1",
+        "latest_version": "0.21.1",
+        "latest_published_at": "2026-11-18T17:57:56Z",
+        "release_url": "https://github.com/prometheus-community/postgres_exporter/releases/tag/v0.21.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/prometheus-community/postgres_exporter/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/prometheus-community/postgres_exporter&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 0.21.1 is the latest release; no advisory is published.",
+        "previous_row_fields": {
+          "target_version": "0.21.1",
+          "latest_version": "0.21.1",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/prometheus-community/postgres_exporter/releases/tag/v0.21.1",
+          "current_declared": "prometheuscommunity/postgres-exporter:v0.21.1@sha256:3b8e05a84282cd1199ad2fb6c66f362738bf4c68c1547d8f4226a34a7dd6d8d7",
+          "decision": "not-affected"
+        }
+      },
+      "dev-pg-monitor-provision": {
+        "component": "postgres",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-11-12",
+        "release_url": "https://www.postgresql.org/versions.json",
+        "advisory_sources": [
+          "https://www.postgresql.org/versions.json",
+          "https://www.postgresql.org/support/security/"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: PostgreSQL 18.7 (2026-11-12) is the latest 18.x minor; PostgreSQL publishes advisories only with the fixing minor, so none is open for 18.7. TimescaleDB 2.32.1 and pgBackRest 2.60.1 are their latest releases with no repository advisory. 19.0 is held by the owner's major-version decision.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://www.postgresql.org/versions.json",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+          "decision": "not-affected"
+        }
+      },
+      "dev-platform-provision": {
+        "component": "postgres",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-11-12",
+        "release_url": "https://www.postgresql.org/versions.json",
+        "advisory_sources": [
+          "https://www.postgresql.org/versions.json",
+          "https://www.postgresql.org/support/security/"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: PostgreSQL 18.7 (2026-11-12) is the latest 18.x minor; PostgreSQL publishes advisories only with the fixing minor, so none is open for 18.7. TimescaleDB 2.32.1 and pgBackRest 2.60.1 are their latest releases with no repository advisory. 19.0 is held by the owner's major-version decision.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://www.postgresql.org/versions.json",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+          "decision": "not-affected"
+        }
+      },
+      "dozzle": {
+        "component": "dozzle",
+        "current_version": "11.5.0",
+        "latest_version": "11.5.0",
+        "latest_published_at": "2026-11-19T17:03:13Z",
+        "release_url": "https://github.com/amir20/dozzle/releases/tag/v11.5.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/amir20/dozzle/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/amir20/dozzle&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 11.5.0 is the latest release and above every fixed version of the dozzle advisories.",
+        "previous_row_fields": {
+          "target_version": "11.5.0",
+          "latest_version": "11.5.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/amir20/dozzle/releases/tag/v11.5.0",
+          "current_declared": "amir20/dozzle:v11.5.0@sha256:74600d62dd73a72a5d36fbd0c98af649203df921d74310b7ed383ef63392358e",
+          "decision": "not-affected"
+        }
+      },
+      "flower": {
+        "component": "airflow",
+        "current_version": "3.4.0",
+        "latest_version": "3.4.0",
+        "latest_published_at": "2026-11-06T13:08:22Z",
+        "release_url": "https://github.com/apache/airflow/releases/tag/3.4.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/apache/airflow/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=pip&affects=apache-airflow&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 3.4.0 is the latest stable Airflow release and is above the fixed version of every apache-airflow advisory in the GitHub database (146 checked); provider packages are pinned by the reviewed constraints file.",
+        "previous_row_fields": {
+          "target_version": "3.4.0",
+          "latest_version": "3.4.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/apache/airflow/releases/tag/3.4.0",
+          "current_declared": "hy-home/airflow:3.4.0-keycloak",
+          "decision": "not-affected"
+        }
+      },
+      "gatus": {
+        "component": "gatus",
+        "current_version": "5.38.0",
+        "latest_version": "5.38.0",
+        "latest_published_at": "2026-10-28T20:44:28Z",
+        "release_url": "https://github.com/TwiN/gatus/releases/tag/v5.38.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/TwiN/gatus/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/TwiN/gatus/v5&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 5.38.0 is the latest release; no advisory is published. The local OIDC hardening patch was reviewed on 2026-11-27.",
+        "previous_row_fields": {
+          "target_version": "5.38.0",
+          "latest_version": "5.38.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/TwiN/gatus/releases/tag/v5.38.0",
+          "current_declared": "hy/gatus:5.38.0-local",
+          "decision": "not-affected"
+        }
+      },
+      "grafana": {
+        "component": "grafana",
+        "current_version": "13.3.2",
+        "latest_version": "13.3.2",
+        "latest_published_at": "2026-11-24T17:58:42Z",
+        "release_url": "https://github.com/grafana/grafana/releases/tag/v13.3.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/grafana/grafana/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/grafana/grafana&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 13.3.2 is the latest release and above every 13.x fixed threshold; the two open-ended repository advisories (GHSA-8xmm-x63g-f6xv, GHSA-8wjh-59cw-9xh4) were fixed in 2022 releases (9.3.4 and 8.3.4).",
+        "previous_row_fields": {
+          "target_version": "13.3.2",
+          "latest_version": "13.3.2",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/grafana/grafana/releases/tag/v13.3.2",
+          "current_declared": "grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101",
+          "decision": "not-affected"
+        }
+      },
+      "grafana-db-provision": {
+        "component": "postgres",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-11-12",
+        "release_url": "https://www.postgresql.org/versions.json",
+        "advisory_sources": [
+          "https://www.postgresql.org/versions.json",
+          "https://www.postgresql.org/support/security/"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: postgres:18.7-alpine is the latest 18.x minor (2026-11-12); no PostgreSQL advisory is open for 18.7. 19.0 is held by the owner's major-version decision.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://www.postgresql.org/versions.json",
+          "current_declared": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+          "decision": "not-affected"
+        }
+      },
+      "k6": {
+        "component": "k6",
+        "current_version": "2.4.0",
+        "latest_version": "2.4.0",
+        "latest_published_at": "2026-11-12T13:27:33Z",
+        "release_url": "https://github.com/grafana/k6/releases/tag/v2.4.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/grafana/k6/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=go.k6.io/k6&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 2.4.0 is the latest release; no advisory is published.",
+        "previous_row_fields": {
+          "target_version": "2.4.0",
+          "latest_version": "2.4.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/grafana/k6/releases/tag/v2.4.0",
+          "current_declared": "UNKNOWN",
+          "decision": "not-affected"
+        }
+      },
+      "kafbat-ui": {
+        "component": "kafbat",
+        "current_version": "1.5.1",
+        "latest_version": "1.5.1",
+        "latest_published_at": "2026-11-20T14:01:44Z",
+        "release_url": "https://github.com/kafbat/kafka-ui/releases/tag/v1.5.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/kafbat/kafka-ui/security-advisories?per_page=100&state=published"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 1.5.1 is the latest release and above every fixed version of the five repository advisories.",
+        "previous_row_fields": {
+          "target_version": "1.5.1",
+          "latest_version": "1.5.1",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/kafbat/kafka-ui/releases/tag/v1.5.1",
+          "current_declared": "kafbat/kafka-ui:v1.5.1@sha256:c0585fdfed6a9b8adedc3b0965113d4a84f292d61e58a2c7dcc603394defb7d1",
+          "decision": "not-affected"
+        }
+      },
+      "kafka-1": {
+        "component": "cp_kafka",
+        "current_version": "8.4.1",
+        "latest_version": "8.4.1",
+        "latest_published_at": "2026-11-24",
+        "release_url": "https://hub.docker.com/v2/repositories/confluentinc/cp-kafka/tags?page_size=100&ordering=last_updated",
+        "advisory_sources": [
+          "https://api.github.com/advisories?ecosystem=maven&affects=org.apache.kafka:kafka-clients&per_page=100",
+          "https://api.github.com/advisories?ecosystem=maven&affects=org.apache.kafka:kafka_2.13&per_page=100",
+          "https://kafka.apache.org/community/cve-list/"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: cp-kafka 8.4.1 is the latest Confluent Platform 8.x tag and bundles the 8.4.1-ccs build of Apache Kafka 4.4; every Apache Kafka advisory in the GitHub database is fixed in 4.1.2 or earlier. The Apache Kafka CVE list also names CVE-2026-83525 (2026-10-28), which affects Kafka before 4.2.2 and 4.3.x before 4.3.2; the bundled Kafka 4.4 is outside that range.",
+        "previous_row_fields": {
+          "target_version": "8.4.1",
+          "latest_version": "8.4.1",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://hub.docker.com/r/confluentinc/cp-kafka/tags",
+          "current_declared": "confluentinc/cp-kafka:8.4.1@sha256:aacc720b6b59b90ca1e27676dc4524e45e1cf60ae23fe6a149c7958eac2af3f5",
+          "decision": "not-affected"
+        }
+      },
+      "kafka-exporter": {
+        "component": "kafka_exporter",
+        "current_version": "1.11.0",
+        "latest_version": "1.11.0",
+        "latest_published_at": "2026-10-23T03:15:05Z",
+        "release_url": "https://github.com/danielqsj/kafka_exporter/releases/tag/v1.11.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/danielqsj/kafka_exporter/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/danielqsj/kafka_exporter&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 1.11.0 is the latest release; no advisory is published.",
+        "previous_row_fields": {
+          "target_version": "1.11.0",
+          "latest_version": "1.11.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/danielqsj/kafka_exporter/releases/tag/v1.11.0",
+          "current_declared": "danielqsj/kafka-exporter:v1.11.0@sha256:54d4296c5b8ce01232f6762e06cbc3eec25887c0b5c5940ccb9e891ac7fc51d8",
+          "decision": "not-affected"
+        }
+      },
+      "kafka-init": {
+        "component": "cp_kafka",
+        "current_version": "8.4.1",
+        "latest_version": "8.4.1",
+        "latest_published_at": "2026-11-24",
+        "release_url": "https://hub.docker.com/v2/repositories/confluentinc/cp-kafka/tags?page_size=100&ordering=last_updated",
+        "advisory_sources": [
+          "https://api.github.com/advisories?ecosystem=maven&affects=org.apache.kafka:kafka-clients&per_page=100",
+          "https://api.github.com/advisories?ecosystem=maven&affects=org.apache.kafka:kafka_2.13&per_page=100",
+          "https://kafka.apache.org/community/cve-list/"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: cp-kafka 8.4.1 is the latest Confluent Platform 8.x tag and bundles the 8.4.1-ccs build of Apache Kafka 4.4; every Apache Kafka advisory in the GitHub database is fixed in 4.1.2 or earlier. The Apache Kafka CVE list also names CVE-2026-83525 (2026-10-28), which affects Kafka before 4.2.2 and 4.3.x before 4.3.2; the bundled Kafka 4.4 is outside that range.",
+        "previous_row_fields": {
+          "target_version": "8.4.1",
+          "latest_version": "8.4.1",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://hub.docker.com/r/confluentinc/cp-kafka/tags",
+          "current_declared": "confluentinc/cp-kafka:8.4.1@sha256:aacc720b6b59b90ca1e27676dc4524e45e1cf60ae23fe6a149c7958eac2af3f5",
+          "decision": "not-affected"
+        }
+      },
+      "keycloak": {
+        "component": "keycloak",
+        "current_version": "26.8.2",
+        "latest_version": "26.8.2",
+        "latest_published_at": "2026-11-05T16:00:19Z",
+        "release_url": "https://github.com/keycloak/keycloak/releases/tag/26.8.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/keycloak/keycloak/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=maven&affects=org.keycloak:keycloak-services&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 26.8.2 is the latest 26.x release and above every fixed version of the Keycloak advisories (GHSA-f8m4-v488-rmrm fixed in 26.7.1).",
+        "previous_row_fields": {
+          "target_version": "26.8.2",
+          "latest_version": "26.8.2",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/keycloak/keycloak/releases/tag/26.8.2",
+          "current_declared": "quay.io/keycloak/keycloak:26.8.2-0@sha256:3879c623248408de29a5303178b5816c77e8dfef3890c361f8c0bbeaa979ba3b",
+          "decision": "not-affected"
+        }
+      },
+      "loki": {
+        "component": "loki",
+        "current_version": "3.7.10",
+        "latest_version": "3.7.11",
+        "latest_published_at": "2026-11-27T15:03:37Z",
+        "release_url": "https://github.com/grafana/loki/releases/tag/v3.7.11",
+        "advisory_sources": [
+          "https://api.github.com/repos/grafana/loki/security-advisories?per_page=100&state=published"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: No advisory is published; 3.7.11 (2026-11-27) is newer than the 7-day age.",
+        "previous_row_fields": {
+          "target_version": "3.7.10",
+          "latest_version": "3.7.11",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/grafana/loki/releases/tag/v3.7.11",
+          "current_declared": "hy/loki:3.7.10-seaweedfs",
+          "decision": "not-affected"
+        }
+      },
+      "mailpit": {
+        "component": "mailpit",
+        "current_version": "1.34.0",
+        "latest_version": "1.34.0",
+        "latest_published_at": "2026-11-17T06:57:50Z",
+        "release_url": "https://github.com/axllent/mailpit/releases/tag/v1.34.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/axllent/mailpit/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/axllent/mailpit&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 1.34.0 is the latest release and above every fixed version (GHSA-r553-m4fv-5v97 in 1.30.5, GHSA-j3fj-qppj-fmmc in 1.30.0).",
+        "previous_row_fields": {
+          "target_version": "1.34.0",
+          "latest_version": "1.34.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/axllent/mailpit/releases/tag/v1.34.0",
+          "current_declared": "axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e",
+          "decision": "not-affected"
+        }
+      },
+      "mlflow": {
+        "component": "mlflow",
+        "current_version": "3.18.0",
+        "latest_version": "3.18.0",
+        "latest_published_at": "2026-11-04T06:51:02Z",
+        "release_url": "https://github.com/mlflow/mlflow/releases/tag/v3.18.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/mlflow/mlflow/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=pip&affects=mlflow&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 3.18.0 is the latest release and at or above the fixed version of every mlflow advisory, including GHSA-mr9f-g8qf-4w4j (< 3.18.0).",
+        "previous_row_fields": {
+          "target_version": "3.18.0",
+          "latest_version": "3.18.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/mlflow/mlflow/releases/tag/v3.18.0",
+          "current_declared": "hy-home/mlflow:3.18.0-local",
+          "decision": "not-affected"
+        }
+      },
+      "mlflow-db-provision": {
+        "component": "postgres",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-11-12",
+        "release_url": "https://www.postgresql.org/versions.json",
+        "advisory_sources": [
+          "https://www.postgresql.org/versions.json",
+          "https://www.postgresql.org/support/security/"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: postgres:18.7-alpine is the latest 18.x minor (2026-11-12); no PostgreSQL advisory is open for 18.7. 19.0 is held by the owner's major-version decision.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://www.postgresql.org/versions.json",
+          "current_declared": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+          "decision": "not-affected"
+        }
+      },
+      "mng-pg": {
+        "component": "postgres",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-11-12",
+        "release_url": "https://www.postgresql.org/versions.json",
+        "advisory_sources": [
+          "https://www.postgresql.org/versions.json",
+          "https://www.postgresql.org/support/security/"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: PostgreSQL 18.7 is the latest 18.x minor and pgBackRest 2.60.1 the latest release; no advisory is open for either. 19.0 is held by the owner's major-version decision.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://www.postgresql.org/versions.json",
+          "current_declared": "hy-home/mng-pg:18.7-pgbackrest2.60.1",
+          "decision": "not-affected"
+        }
+      },
+      "mng-pg-exporter": {
+        "component": "postgres_exporter",
+        "current_version": "0.21.1",
+        "latest_version": "0.21.1",
+        "latest_published_at": "2026-11-18T17:57:56Z",
+        "release_url": "https://github.com/prometheus-community/postgres_exporter/releases/tag/v0.21.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/prometheus-community/postgres_exporter/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/prometheus-community/postgres_exporter&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 0.21.1 is the latest release; no advisory is published.",
+        "previous_row_fields": {
+          "target_version": "0.21.1",
+          "latest_version": "0.21.1",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/prometheus-community/postgres_exporter/releases/tag/v0.21.1",
+          "current_declared": "prometheuscommunity/postgres-exporter:v0.21.1@sha256:3b8e05a84282cd1199ad2fb6c66f362738bf4c68c1547d8f4226a34a7dd6d8d7",
+          "decision": "not-affected"
+        }
+      },
+      "mng-pg-init": {
+        "component": "postgres",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-11-12",
+        "release_url": "https://www.postgresql.org/versions.json",
+        "advisory_sources": [
+          "https://www.postgresql.org/versions.json",
+          "https://www.postgresql.org/support/security/"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: postgres:18.7-alpine is the latest 18.x minor (2026-11-12); no PostgreSQL advisory is open for 18.7. 19.0 is held by the owner's major-version decision.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://www.postgresql.org/versions.json",
+          "current_declared": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+          "decision": "not-affected"
+        }
+      },
+      "mng-pg-monitor-provision": {
+        "component": "postgres",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-11-12",
+        "release_url": "https://www.postgresql.org/versions.json",
+        "advisory_sources": [
+          "https://www.postgresql.org/versions.json",
+          "https://www.postgresql.org/support/security/"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: postgres:18.7-alpine is the latest 18.x minor (2026-11-12); no PostgreSQL advisory is open for 18.7. 19.0 is held by the owner's major-version decision.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://www.postgresql.org/versions.json",
+          "current_declared": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+          "decision": "not-affected"
+        }
+      },
+      "n8n": {
+        "component": "n8n",
+        "current_version": "2.49.7",
+        "latest_version": "2.49.9",
+        "latest_published_at": "2026-11-27T08:18:25Z",
+        "release_url": "https://github.com/n8n-io/n8n/releases/tag/n8n@2.49.9",
+        "advisory_sources": [
+          "https://api.github.com/repos/n8n-io/n8n/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=npm&affects=n8n&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 2.49.7 is at or above the 2.x fix of every n8n advisory published through 2026-11-27 (268 checked; GHSA-365g-vjw2-grx8 affects 1.x only). 2.49.8 (2026-11-27) is newer than the 7-day age.",
+        "previous_row_fields": {
+          "target_version": "2.49.7",
+          "latest_version": "2.49.8",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/n8n-io/n8n/releases/tag/n8n%402.49.8",
+          "current_declared": "hyhome/n8n:2.49.7-local",
+          "decision": "not-affected"
+        }
+      },
+      "n8n-task-runner-worker": {
+        "component": "n8n",
+        "current_version": "2.49.7",
+        "latest_version": "2.49.9",
+        "latest_published_at": "2026-11-27T08:18:25Z",
+        "release_url": "https://github.com/n8n-io/n8n/releases/tag/n8n@2.49.9",
+        "advisory_sources": [
+          "https://api.github.com/repos/n8n-io/n8n/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=npm&affects=n8n&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 2.49.7 is at or above the 2.x fix of every n8n advisory published through 2026-11-27 (268 checked; GHSA-365g-vjw2-grx8 affects 1.x only). 2.49.8 (2026-11-27) is newer than the 7-day age.",
+        "previous_row_fields": {
+          "target_version": "2.49.7",
+          "latest_version": "2.49.8",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/n8n-io/n8n/releases/tag/n8n%402.49.8",
+          "current_declared": "n8nio/runners:2.49.7@sha256:be8031ab2badedb7af0ceb68ea46ac5317bb941c06f97b3f0e9bc3bc2b67050e",
+          "decision": "not-affected"
+        }
+      },
+      "n8n-worker": {
+        "component": "n8n",
+        "current_version": "2.49.7",
+        "latest_version": "2.49.9",
+        "latest_published_at": "2026-11-27T08:18:25Z",
+        "release_url": "https://github.com/n8n-io/n8n/releases/tag/n8n@2.49.9",
+        "advisory_sources": [
+          "https://api.github.com/repos/n8n-io/n8n/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=npm&affects=n8n&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 2.49.7 is at or above the 2.x fix of every n8n advisory published through 2026-11-27 (268 checked; GHSA-365g-vjw2-grx8 affects 1.x only). 2.49.8 (2026-11-27) is newer than the 7-day age.",
+        "previous_row_fields": {
+          "target_version": "2.49.7",
+          "latest_version": "2.49.8",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/n8n-io/n8n/releases/tag/n8n%402.49.8",
+          "current_declared": "hyhome/n8n:2.49.7-local",
+          "decision": "not-affected"
+        }
+      },
+      "neo4j": {
+        "component": "neo4j",
+        "current_version": "5.26.34",
+        "latest_version": "5.26.34",
+        "latest_published_at": "2026-11-24",
+        "release_url": "https://hub.docker.com/v2/repositories/library/neo4j/tags?page_size=100&ordering=last_updated",
+        "advisory_sources": [
+          "https://api.github.com/advisories?ecosystem=maven&affects=org.neo4j:neo4j&per_page=50"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 5.26.34 is the latest 5.26 LTS tag. GHSA-4j3g-rwwq-4p54 is fixed in 5.26.21; GHSA-xr72-g735-4vwp (low) needs the query log opened as HTML and the vendor states no security impact, and HOME reads logs as plain text.",
+        "previous_row_fields": {
+          "target_version": "5.26.34",
+          "latest_version": "5.26.34",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://hub.docker.com/_/neo4j/tags",
+          "current_declared": "neo4j:5.26.34-community@sha256:2c48628bc28c68d7e2787f76262dfc9d7c21a8f7f290e30da901c489aa7fe50d",
+          "decision": "not-affected"
+        }
+      },
+      "node-exporter": {
+        "component": "node_exporter",
+        "current_version": "1.13.1",
+        "latest_version": "1.13.1",
+        "latest_published_at": "2026-11-19T20:29:54Z",
+        "release_url": "https://github.com/prometheus/node_exporter/releases/tag/v1.13.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/prometheus/node_exporter/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/prometheus/node_exporter&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 1.13.1 is the latest release; no advisory is published.",
+        "previous_row_fields": {
+          "target_version": "1.13.1",
+          "latest_version": "1.13.1",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/prometheus/node_exporter/releases/tag/v1.13.1",
+          "current_declared": "quay.io/prometheus/node-exporter:v1.13.1@sha256:011e2d12c5bff759b90804bda642664775d7b4b127bf5148539bb82d3f590bb7",
+          "decision": "not-affected"
+        }
+      },
+      "oauth2-proxy": {
+        "component": "oauth2_proxy",
+        "current_version": "7.15.6",
+        "latest_version": "7.15.6",
+        "latest_published_at": "2026-11-05T15:16:01Z",
+        "release_url": "https://github.com/oauth2-proxy/oauth2-proxy/releases/tag/v7.15.6",
+        "advisory_sources": [
+          "https://api.github.com/repos/oauth2-proxy/oauth2-proxy/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/oauth2-proxy/oauth2-proxy/v7&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 7.15.6 is the latest release and above every fixed version; GHSA-qqxw-m5fj-f7gv (2020) was fixed in 4.1.0.",
+        "previous_row_fields": {
+          "target_version": "7.15.6",
+          "latest_version": "7.15.6",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/oauth2-proxy/oauth2-proxy/releases/tag/v7.15.6",
+          "current_declared": "UNKNOWN",
+          "decision": "not-affected"
+        }
+      },
+      "ollama-exporter": {
+        "component": "ollama_exporter",
+        "current_version": "1.0.3",
+        "latest_version": "1.0.3",
+        "latest_published_at": "2026-07-14",
+        "release_url": "https://hub.docker.com/v2/repositories/lucabecker42/ollama-exporter/tags?page_size=100&ordering=last_updated",
+        "advisory_sources": [
+          "https://nodejs.org/en/blog/vulnerability/october-2026-security-releases",
+          "https://www.openssl-library.org/news/vulnerabilities-3.5/index.html"
+        ],
+        "decision": "defer",
+        "affected_confirmed": null,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 1.0.3 is the newest Docker Hub tag (2026-07-14), but the image names no source repository (lucabecker42/ollama-exporter returns 404), so no advisory source can be checked.",
+        "previous_row_fields": {
+          "target_version": "1.0.3",
+          "latest_version": "1.0.3",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://hub.docker.com/r/lucabecker42/ollama-exporter/tags",
+          "current_declared": "lucabecker42/ollama-exporter:1.0.3@sha256:9fb1f4c5bc4ff819eb13e148debeb7fd474a4c8956d83d39928ea22d95d3de5c",
+          "decision": "defer"
+        }
+      },
+      "openbao": {
+        "component": "openbao",
+        "current_version": "2.7.3",
+        "latest_version": "2.7.3",
+        "latest_published_at": "2026-11-19T19:25:54Z",
+        "release_url": "https://github.com/openbao/openbao/releases/tag/v2.7.3",
+        "advisory_sources": [
+          "https://api.github.com/repos/openbao/openbao/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/openbao/openbao&per_page=100"
+        ],
+        "decision": "no-fix",
+        "affected_confirmed": true,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: OpenBao 2.7.3 is the latest release and above every fixed version of the OpenBao repository and Go-module advisories. The image still carries go-jose/v3 3.0.5, for which GHSA-mgcc-cww5-fp2q (high, JWK parsing DoS) has no v3 fix on 2026-11-27, and the OpenSSL High CVEs Alpine had not fixed at the 2026-11-24 Grype scan; owner acceptance of these residuals stays required.",
+        "previous_row_fields": {
+          "target_version": "2.7.3",
+          "latest_version": "2.7.3",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/openbao/openbao/releases/tag/v2.7.3",
+          "current_declared": "hy-home/openbao:2.7.3-go1.27.4-net0.62.0-r1@sha256:240e4a8870b2732eb24c3851611f3c5bda296e25ae4521691023f169afbdf8fa",
+          "decision": "no-fix"
+        }
+      },
+      "openbao-agent": {
+        "component": "openbao",
+        "current_version": "2.7.3",
+        "latest_version": "2.7.3",
+        "latest_published_at": "2026-11-19T19:25:54Z",
+        "release_url": "https://github.com/openbao/openbao/releases/tag/v2.7.3",
+        "advisory_sources": [
+          "https://api.github.com/repos/openbao/openbao/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/openbao/openbao&per_page=100"
+        ],
+        "decision": "no-fix",
+        "affected_confirmed": true,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: OpenBao 2.7.3 is the latest release and above every fixed version of the OpenBao repository and Go-module advisories. The image still carries go-jose/v3 3.0.5, for which GHSA-mgcc-cww5-fp2q (high, JWK parsing DoS) has no v3 fix on 2026-11-27, and the OpenSSL High CVEs Alpine had not fixed at the 2026-11-24 Grype scan; owner acceptance of these residuals stays required.",
+        "previous_row_fields": {
+          "target_version": "2.7.3",
+          "latest_version": "2.7.3",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/openbao/openbao/releases/tag/v2.7.3",
+          "current_declared": "hy-home/openbao:2.7.3-go1.27.4-net0.62.0-r1@sha256:240e4a8870b2732eb24c3851611f3c5bda296e25ae4521691023f169afbdf8fa",
+          "decision": "no-fix"
+        }
+      },
+      "opensearch": {
+        "component": "opensearch",
+        "current_version": "3.10.0",
+        "latest_version": "3.10.1",
+        "latest_published_at": "2026-11-24T22:48:46Z",
+        "release_url": "https://github.com/opensearch-project/OpenSearch/releases/tag/3.10.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/opensearch-project/OpenSearch/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=maven&affects=org.opensearch:opensearch&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: No advisory affects 3.10.0; 3.10.1 (2026-11-24) is newer than the 7-day age.",
+        "previous_row_fields": {
+          "target_version": "3.10.0",
+          "latest_version": "3.10.1",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/opensearch-project/OpenSearch/releases/tag/3.10.1",
+          "current_declared": "UNKNOWN",
+          "decision": "not-affected"
+        }
+      },
+      "opensearch-dashboards": {
+        "component": "opensearch_dashboards",
+        "current_version": "3.10.0",
+        "latest_version": "3.10.0",
+        "latest_published_at": "2026-11-27T12:15:00Z",
+        "release_url": "https://github.com/opensearch-project/OpenSearch-Dashboards/releases/tag/3.10.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/opensearch-project/OpenSearch-Dashboards/security-advisories?per_page=100&state=published"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 3.10.0 is the latest release; no advisory affects it.",
+        "previous_row_fields": {
+          "target_version": "3.10.0",
+          "latest_version": "3.10.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/opensearch-project/OpenSearch-Dashboards/releases/tag/3.10.0",
+          "current_declared": "opensearchproject/opensearch-dashboards:3.10.0@sha256:90e839fc7fb3ac80fbe87b0a08fe378ed9b7cb52fcbafa08840915f2b152bcf1",
+          "decision": "not-affected"
+        }
+      },
+      "opentofu": {
+        "component": "opentofu",
+        "current_version": "1.13.9",
+        "latest_version": "1.13.10",
+        "latest_published_at": "2026-11-23",
+        "release_url": "https://github.com/opentofu/opentofu/releases/tag/v1.13.10",
+        "advisory_sources": [
+          "https://api.github.com/repos/opentofu/opentofu/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/opentofu/opentofu&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 1.13.9 (2026-11-05, the newest release past the 7-day age) includes the 1.13.2 security release that fixed the HTTP/2 dependency-install CPU exhaustion affecting 1.13.1; no OpenTofu advisory affects 1.13.9. 1.13.10 (2026-11-23) is newer than the 7-day age.",
+        "previous_row_fields": {
+          "target_version": "1.13.9",
+          "latest_version": "1.13.10",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/opentofu/opentofu/releases/tag/v1.13.10",
+          "current_declared": "hy-home/opentofu:1.13.9-local",
+          "decision": "not-affected"
+        }
+      },
+      "pact-broker": {
+        "component": "pact_broker",
+        "current_version": "3.2.0",
+        "latest_version": "3.2.0",
+        "latest_published_at": "2026-11-19T11:41:51Z",
+        "release_url": "https://github.com/pact-foundation/pact-broker-docker/releases/tag/v3.2.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/pact-foundation/pact-broker-docker/security-advisories?per_page=100&state=published",
+          "https://api.github.com/repos/pact-foundation/pact_broker/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=rubygems&affects=pact_broker&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 3.2.0 is the latest pact-broker-docker release; the one pact_broker gem advisory is fixed below it.",
+        "previous_row_fields": {
+          "target_version": "3.2.0",
+          "latest_version": "3.2.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/pact-foundation/pact-broker-docker/releases/tag/v3.2.0",
+          "current_declared": "pactfoundation/pact-broker:3.2.0-pactbroker2.124.0@sha256:b5b9af2e571e2f6a2f9e2ebe85f0e09158ae5e707349d5afce66bfc7cb7437a5",
+          "decision": "not-affected"
+        }
+      },
+      "pact-broker-db-provision": {
+        "component": "postgres",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-11-12",
+        "release_url": "https://www.postgresql.org/versions.json",
+        "advisory_sources": [
+          "https://www.postgresql.org/versions.json",
+          "https://www.postgresql.org/support/security/"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: postgres:18.7-alpine is the latest 18.x minor (2026-11-12); no PostgreSQL advisory is open for 18.7. 19.0 is held by the owner's major-version decision.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://www.postgresql.org/versions.json",
+          "current_declared": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+          "decision": "not-affected"
+        }
+      },
+      "prometheus": {
+        "component": "prometheus",
+        "current_version": "3.16.0",
+        "latest_version": "3.16.0",
+        "latest_published_at": "2026-11-05T16:06:52Z",
+        "release_url": "https://github.com/prometheus/prometheus/releases/tag/v3.16.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/prometheus/prometheus/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/prometheus/prometheus&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 3.16.0 is the latest release and above every fixed version (GHSA-wg65-39gg-5wfj in 3.5.3 and 3.11.3).",
+        "previous_row_fields": {
+          "target_version": "3.16.0",
+          "latest_version": "3.16.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/prometheus/prometheus/releases/tag/v3.16.0",
+          "current_declared": "prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+          "decision": "not-affected"
+        }
+      },
+      "pushgateway": {
+        "component": "pushgateway",
+        "current_version": "1.11.5",
+        "latest_version": "1.11.5",
+        "latest_published_at": "2026-10-08T11:14:45Z",
+        "release_url": "https://github.com/prometheus/pushgateway/tree/v1.11.5",
+        "advisory_sources": [
+          "https://api.github.com/repos/prometheus/pushgateway/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/prometheus/pushgateway&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: No advisory is published; the declared 1.11.5 image is newer than the latest GitHub release object (1.11.4).",
+        "previous_row_fields": {
+          "target_version": "1.11.5",
+          "latest_version": "1.11.4",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/prometheus/pushgateway/releases/tag/v1.11.4",
+          "current_declared": "prom/pushgateway:v1.11.5@sha256:bf6442633f6129d3e3f9861fa14c77bc012d74b33a1dd213d7b458b89ce3cc5d",
+          "decision": "not-affected"
+        }
+      },
+      "pyroscope": {
+        "component": "pyroscope",
+        "current_version": "2.4.4",
+        "latest_version": "2.4.4",
+        "latest_published_at": "2026-11-20T21:29:21Z",
+        "release_url": "https://github.com/grafana/pyroscope/releases/tag/v2.4.4",
+        "advisory_sources": [
+          "https://api.github.com/repos/grafana/pyroscope/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/grafana/pyroscope&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 2.4.4 is the latest release; the one Go-module advisory is fixed below it.",
+        "previous_row_fields": {
+          "target_version": "2.4.4",
+          "latest_version": "2.4.4",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/grafana/pyroscope/releases/tag/v2.4.4",
+          "current_declared": "grafana/pyroscope:2.4.4@sha256:288da0b9b73193b5aee0843b6f1f5d033ee697d4afa280efb95de338d1409870",
+          "decision": "not-affected"
+        }
+      },
+      "qdrant": {
+        "component": "qdrant",
+        "current_version": "1.20.2",
+        "latest_version": "1.20.2",
+        "latest_published_at": "2026-11-16T13:00:46Z",
+        "release_url": "https://github.com/qdrant/qdrant/releases/tag/v1.20.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/qdrant/qdrant/security-advisories?per_page=100&state=published"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 1.20.2 is the latest release and above every fixed version of the three repository advisories.",
+        "previous_row_fields": {
+          "target_version": "1.20.2",
+          "latest_version": "1.20.2",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/qdrant/qdrant/releases/tag/v1.20.2",
+          "current_declared": "qdrant/qdrant:v1.20.2-unprivileged@sha256:f60765106f26981dabc593d88fe4d0c8138893442c7c59d62257390891b65277",
+          "decision": "not-affected"
+        }
+      },
+      "registry": {
+        "component": "registry",
+        "current_version": "3.1.2",
+        "latest_version": "3.1.2",
+        "latest_published_at": "2026-09-24T12:21:27Z",
+        "release_url": "https://github.com/distribution/distribution/releases/tag/v3.1.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/distribution/distribution/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/distribution/distribution/v3&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 3.1.2 is the latest 3.x release; the distribution advisories affect 2.x and 3.0 pre-releases only.",
+        "previous_row_fields": {
+          "target_version": "3.1.2",
+          "latest_version": "3.1.2",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/distribution/distribution/releases/tag/v3.1.2",
+          "current_declared": "registry:3.1.2@sha256:82f6ff4a7f982960c8aa51617fea3aabc485df6e55cce80d22deb1de36f1bc3c",
+          "decision": "not-affected"
+        }
+      },
+      "restic": {
+        "component": "restic",
+        "current_version": "0.20.0",
+        "latest_version": "0.20.0",
+        "latest_published_at": "2026-11-19T12:11:52Z",
+        "release_url": "https://github.com/restic/restic/releases/tag/v0.20.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/restic/restic/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/restic/restic&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 0.20.0 is the latest release; no advisory is published.",
+        "previous_row_fields": {
+          "target_version": "0.20.0",
+          "latest_version": "0.20.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/restic/restic/releases/tag/v0.20.0",
+          "current_declared": "restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a",
+          "decision": "not-affected"
+        }
+      },
+      "restic-offsite": {
+        "component": "restic",
+        "current_version": "0.20.0",
+        "latest_version": "0.20.0",
+        "latest_published_at": "2026-11-19T12:11:52Z",
+        "release_url": "https://github.com/restic/restic/releases/tag/v0.20.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/restic/restic/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/restic/restic&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 0.20.0 is the latest release; no advisory is published.",
+        "previous_row_fields": {
+          "target_version": "0.20.0",
+          "latest_version": "0.20.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/restic/restic/releases/tag/v0.20.0",
+          "current_declared": "restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a",
+          "decision": "not-affected"
+        }
+      },
+      "storybook": {
+        "component": "storybook",
+        "current_version": "UNKNOWN",
+        "latest_version": "10.6.9",
+        "latest_published_at": "2026-11-25T07:43:30Z",
+        "release_url": "https://github.com/storybookjs/storybook/releases/tag/v10.6.9",
+        "advisory_sources": [
+          "https://api.github.com/repos/storybookjs/storybook/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=npm&affects=storybook&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: Local build from commit 6c634907: Storybook 10.6.7 and next 16.4.6 are above every fixed version of their advisories (storybook GHSA-mjf5-7g4m-gx5w fixed in 10.2.10; next fixes at 16.4.1 and earlier), Node 26.13.1 is the latest security release, and npm audit of the lock reports 0 vulnerabilities.",
+        "previous_row_fields": {
+          "target_version": "UNKNOWN",
+          "latest_version": "10.6.9",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/storybookjs/storybook/releases/tag/v10.6.9",
+          "current_declared": "hy-home/storybook:6c63490790d65337847fb0e47eb9a806070783f0",
+          "decision": "not-affected"
+        },
+        "observed_registry_artifact": {
+          "index": "sha256:6711304bea7d19e6b87da5c710a90121c8b7fb86a3a7df12b2a474399fabb20e",
+          "linux_amd64_manifest": "UNKNOWN",
+          "linux_amd64_config": "UNKNOWN",
+          "observed_at": "2026-11-30T11:35:33+00:00",
+          "binding": "observation only; the row stays UNBOUND until a lookup receipt binds it"
+        }
+      },
+      "storybook-mcp": {
+        "component": "node",
+        "current_version": "UNKNOWN",
+        "latest_version": "26.13.1",
+        "latest_published_at": "2026-11-10",
+        "release_url": "https://nodejs.org/dist/index.json",
+        "advisory_sources": [
+          "https://nodejs.org/dist/index.json"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: Local build from commit 6c634907 on Node 26.13.1, the latest Node 26 security release; npm audit of the lock reports 0 vulnerabilities.",
+        "previous_row_fields": {
+          "target_version": "UNKNOWN",
+          "latest_version": "26.13.1",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://nodejs.org/dist/index.json",
+          "current_declared": "hy-home/storybook-mcp:6c63490790d65337847fb0e47eb9a806070783f0",
+          "decision": "not-affected"
+        },
+        "observed_registry_artifact": {
+          "index": "sha256:03df741acde2fc6bc680a5e8160fd43c82ea6145ca5303c6ae7f444ba658f375",
+          "linux_amd64_manifest": "UNKNOWN",
+          "linux_amd64_config": "UNKNOWN",
+          "observed_at": "2026-11-30T11:35:33+00:00",
+          "binding": "observation only; the row stays UNBOUND until a lookup receipt binds it"
+        }
+      },
+      "surrealdb": {
+        "component": "surrealdb",
+        "current_version": "2.7.0",
+        "latest_version": "2.7.0",
+        "latest_published_at": "2026-09-28T11:39:08Z",
+        "release_url": "https://github.com/surrealdb/surrealdb/releases/tag/v2.7.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/surrealdb/surrealdb/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=rust&affects=surrealdb&per_page=100"
+        ],
+        "decision": "patch",
+        "affected_confirmed": true,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: Affected: 2.7.0 is in the range of 76 SurrealDB advisories fixed only in 3.x or 4.0.0 (critical GHSA-w5v9-jc5f-5rmc, GHSA-vx2p-7hhm-wv62 and GHSA-2v9j-645m-pcrq among them). open-notebook supports SurrealDB 2.x only (renovate.json5 hold), so the fix needs an open-notebook release on 3.x or later or an export migration.",
+        "previous_row_fields": {
+          "target_version": "2.7.0",
+          "latest_version": "2.7.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/surrealdb/surrealdb/releases/tag/v2.7.0",
+          "current_declared": "UNKNOWN",
+          "decision": "patch"
+        }
+      },
+      "tempo": {
+        "component": "tempo",
+        "current_version": "3.1.1",
+        "latest_version": "3.1.1",
+        "latest_published_at": "2026-10-21T17:02:10Z",
+        "release_url": "https://github.com/grafana/tempo/releases/tag/v3.1.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/grafana/tempo/security-advisories?per_page=100&state=published"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 3.1.1 is the latest release; the one repository advisory affects 2.10.x.",
+        "previous_row_fields": {
+          "target_version": "3.1.1",
+          "latest_version": "3.1.1",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/grafana/tempo/releases/tag/v3.1.1",
+          "current_declared": "hy/tempo:3.1.1-seaweedfs",
+          "decision": "not-affected"
+        }
+      },
+      "traefik": {
+        "component": "traefik",
+        "current_version": "3.8.0",
+        "latest_version": "3.8.0",
+        "latest_published_at": "2026-11-23T14:41:37Z",
+        "release_url": "https://github.com/traefik/traefik/releases/tag/v3.8.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/traefik/traefik/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/traefik/traefik/v3&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 3.8.0 is the latest release and at or above every v3 fixed version; the github.com/traefik/traefik (v1/v2 module) entry of GHSA-8fcf-v89g-xpg6 is not the v3 module.",
+        "previous_row_fields": {
+          "target_version": "3.8.0",
+          "latest_version": "3.8.0",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/traefik/traefik/releases/tag/v3.8.0",
+          "current_declared": "traefik:v3.8.0@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17",
+          "decision": "not-affected"
+        }
+      },
+      "wiremock": {
+        "component": "wiremock",
+        "current_version": "3.13.2",
+        "latest_version": "3.13.2",
+        "latest_published_at": "2025-11-14T14:39:57Z",
+        "release_url": "https://github.com/wiremock/wiremock/releases/tag/3.13.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/wiremock/wiremock/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=maven&affects=org.wiremock:wiremock&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 3.13.2 is the latest release and above every fixed version of the WireMock advisories.",
+        "previous_row_fields": {
+          "target_version": "3.13.2",
+          "latest_version": "3.13.2",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/wiremock/wiremock/releases/tag/3.13.2",
+          "current_declared": "wiremock/wiremock:3.13.2-alpine@sha256:f8c42a38dca3f4a1d7219af11c80438740f39eebb1505b0f029aed743c20e147",
+          "decision": "not-affected"
+        }
+      },
+      "blog-ingestion": {
+        "component": "searxng",
+        "current_version": "UNKNOWN",
+        "latest_version": "UNKNOWN",
+        "latest_published_at": null,
+        "release_url": null,
+        "advisory_sources": [],
+        "decision": "defer",
+        "affected_confirmed": null,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: External image hy-home/blog-ingestion (bcefdc0c) built outside this repository; its contents were not inspected, so no advisory source applies.",
+        "previous_row_fields": {
+          "target_version": "UNKNOWN",
+          "latest_version": "UNKNOWN",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": null,
+          "current_declared": "hy-home/blog-ingestion:bcefdc0c0bc4fced9c47d0624d6ca815ddbcaf48",
+          "decision": "defer"
+        }
+      }
+    },
+    "artifact_evidence": {
+      "criterion": 105,
+      "method": "docker buildx imagetools inspect of each new index: attestation manifests, the linux/amd64 SPDX SBOM and SLSA provenance; a receipt for one artifact proves no other",
+      "artifacts": [
+        {
+          "ref": "prom/alertmanager:v0.35.1",
+          "index": "sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36",
+          "attestation_manifests": 5,
+          "sbom_packages": 0,
+          "provenance_builder": "",
+          "cosign_signature": "NOT_RUN: imagetools reports a missing .sig tag yet exits 0, and the registry tag API was unreachable, so no signature result is claimed",
+          "provenance": "attestation without a readable SLSA builder",
+          "sbom": "attestation without a readable SPDX document"
+        },
+        {
+          "ref": "valkey/valkey:9.2.1-alpine",
+          "index": "sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742",
+          "attestation_manifests": 0,
+          "sbom_packages": 0,
+          "provenance_builder": "",
+          "cosign_signature": "NOT_RUN: imagetools reports a missing .sig tag yet exits 0, and the registry tag API was unreachable, so no signature result is claimed",
+          "provenance": "none published",
+          "sbom": "none published"
+        },
+        {
+          "ref": "oliver006/redis_exporter:v1.99.0-alpine",
+          "index": "sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e",
+          "attestation_manifests": 3,
+          "sbom_packages": 0,
+          "provenance_builder": "https://github.com/oliver006/redis_exporter/actions/runs/45329490243/attempts/1",
+          "cosign_signature": "NOT_RUN: imagetools reports a missing .sig tag yet exits 0, and the registry tag API was unreachable, so no signature result is claimed",
+          "provenance": "present: https://github.com/oliver006/redis_exporter/actions/runs/45329490243/attempts/1",
+          "sbom": "attestation without a readable SPDX document"
+        },
+        {
+          "ref": "lfnovo/open_notebook:1.16.0-single",
+          "index": "sha256:591401c6ac9c78cef607baddab4bf7e13dfeb25bede7538bb69b501989524667",
+          "attestation_manifests": 2,
+          "sbom_packages": 0,
+          "provenance_builder": "https://github.com/lfnovo/open-notebook/actions/runs/46311091351/attempts/1",
+          "cosign_signature": "NOT_RUN: imagetools reports a missing .sig tag yet exits 0, and the registry tag API was unreachable, so no signature result is claimed",
+          "provenance": "present: https://github.com/lfnovo/open-notebook/actions/runs/46311091351/attempts/1",
+          "sbom": "attestation without a readable SPDX document"
+        },
+        {
+          "ref": "redis/redisinsight:3.10.2",
+          "index": "sha256:2c4684628233e6f3aee1d8279b54cd19f420afb64b8ce6d9cc477919c234373d",
+          "attestation_manifests": 0,
+          "sbom_packages": 0,
+          "provenance_builder": "",
+          "cosign_signature": "NOT_RUN: imagetools reports a missing .sig tag yet exits 0, and the registry tag API was unreachable, so no signature result is claimed",
+          "provenance": "none published",
+          "sbom": "none published"
+        },
+        {
+          "ref": "renovate/renovate:44.264.1-full",
+          "index": "sha256:65aafc5b9bd6e6c5671fe1c90bc51bf5abd9d81ee438b69e36e41119bf2e5671",
+          "attestation_manifests": 2,
+          "sbom_packages": 0,
+          "provenance_builder": "",
+          "cosign_signature": "NOT_RUN: imagetools reports a missing .sig tag yet exits 0, and the registry tag API was unreachable, so no signature result is claimed",
+          "provenance": "attestation without a readable SLSA builder",
+          "sbom": "attestation without a readable SPDX document"
+        },
+        {
+          "ref": "amazon/aws-cli:2.42.7",
+          "index": "sha256:ada60c30ec4b9883051944b5bdc75a4cf3f7efd848b5e106a70bb4bdef373aa0",
+          "attestation_manifests": 0,
+          "sbom_packages": 0,
+          "provenance_builder": "",
+          "cosign_signature": "NOT_RUN: imagetools reports a missing .sig tag yet exits 0, and the registry tag API was unreachable, so no signature result is claimed",
+          "provenance": "none published",
+          "sbom": "none published"
+        },
+        {
+          "ref": "chrislusf/seaweedfs:4.56",
+          "index": "sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d",
+          "attestation_manifests": 6,
+          "sbom_packages": 292,
+          "provenance_builder": "https://github.com/seaweedfs/seaweedfs/actions/runs/46343293993/attempts/1",
+          "cosign_signature": "NOT_RUN: imagetools reports a missing .sig tag yet exits 0, and the registry tag API was unreachable, so no signature result is claimed",
+          "provenance": "present: https://github.com/seaweedfs/seaweedfs/actions/runs/46343293993/attempts/1",
+          "sbom": "present: 292 SPDX packages for linux/amd64"
+        },
+        {
+          "ref": "searxng/searxng:2026.11.30-ac80ddb03",
+          "index": "sha256:7d1e975e820c560e7779ed6b6e60d813027211b43114f2cc2b41ce4b065f5f23",
+          "attestation_manifests": 0,
+          "sbom_packages": 0,
+          "provenance_builder": "",
+          "cosign_signature": "NOT_RUN: imagetools reports a missing .sig tag yet exits 0, and the registry tag API was unreachable, so no signature result is claimed",
+          "provenance": "none published",
+          "sbom": "none published"
+        }
+      ]
     }
   }
 }
