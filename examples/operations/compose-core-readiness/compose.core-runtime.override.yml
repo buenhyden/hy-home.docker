@@ -3,19 +3,21 @@
 # HashiCorp Vault and its restart-recovery scenario were retired from this rig
 # by owner decision on 2026-11-30 (SPEC-0275); production secrets use OpenBao
 # (RUN-0085).
-networks: !override
+# Merged, not replaced: unused root networks drop out of the three-service
+# render, while replacing them would leave other root services undefined.
+networks:
   crr_net:
     driver: bridge
     internal: false
     labels:
       org.hyhome.readiness-owner: task-2026-07-19-compose-runtime-readiness-remediation
 
-volumes: !override
+volumes:
   crr-keycloak-data:
     labels:
       org.hyhome.readiness-owner: task-2026-07-19-compose-runtime-readiness-remediation
 
-secrets: !override
+secrets:
   crr-keycloak-admin-password:
     file: ${CRR_SECRET_DIR:?CRR_SECRET_DIR is required}/keycloak_admin_password
   crr-oauth2-client-secret:
