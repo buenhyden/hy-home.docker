@@ -1,10 +1,10 @@
 ---
 title: "Supply-Chain Review and Artifact Evidence Task"
-version: "0.1.21"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
-updated: "2026-11-28"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0052"
 parent_ids:
@@ -281,6 +281,51 @@ registry access failures are recorded alongside their bounded fallbacks.
 
 ### Blockers and Decisions
 
+#### D09 v10 round (2026-11-30)
+
+On 2026-11-30 the owner chose a re-lookup with source updates for criteria
+104 and 105. Work ran on branch `chore/d09-supply-chain-round` from `main`
+`6e8808a44`; nothing was applied to the running services.
+
+- Lookups: the latest stable release of all 84 root entries was looked up again
+  from official sources (GitHub releases, Docker Hub tags, postgresql.org,
+  python.org, nodejs.org), keeping each entry on its declared line; newer majors
+  (PostgreSQL 19, Neo4j calendar versions, SurrealDB 3 and 4, Renovate 45) are
+  noted, not adopted.
+- Source updates on the same line, pinned by index digest and bound by
+  `sync-update-ledger.sh` with the tech-stack projection: alertmanager 0.35.1,
+  Valkey 9.2.1 (dev and mng), redis_exporter 1.99.0 (dev and mng), Open Notebook
+  1.16.0, RedisInsight 3.10.2, Renovate 44.264.1, aws-cli 2.42.7 (seaweedfs-buckets),
+  SeaweedFS 4.56 (four services) and SearXNG 2026.11.30-ac80ddb03; the Valkey and
+  SeaweedFS rehearsal pins follow, as on 2026-11-27.
+- Advisory round `sec01_fresh_review_20261130` in `release-lookups.json`: every
+  advisory source of the 2026-11-27 round was re-queried (90 GitHub sources, none
+  with an advisory published after that round; the PostgreSQL, Kafka, Python and
+  Node.js pages listed nothing new that applies, CVE-2026-83525 of 2026-10-28
+  being outside the bundled Kafka 4.4); the moved rows were reviewed against
+  their new versions, and the three n8n sandbox rows moved from defer to
+  not-affected because their source repository is now public with no advisory.
+- Rows bound only by the sync keep `UNKNOWN` target digests until a lookup
+  receipt binds them; the observed registry digests are kept in the round as
+  observations.
+- Criterion 105 census of the nine new artifacts (round `artifact_evidence`):
+  readable provenance for redis_exporter, Open Notebook and SeaweedFS; a readable
+  SBOM only for SeaweedFS (292 packages); attestations without a readable
+  document for alertmanager and Renovate; nothing published for Valkey,
+  RedisInsight, aws-cli and SearXNG. Signatures are NOT_RUN: `imagetools` reports
+  a missing `.sig` tag yet exits 0 and the registry tag API was unreachable.
+
+Residuals after the round:
+
+| Gate | Entries | Reason |
+| --- | --- | --- |
+| Latest version | loki, n8n, n8n-worker, n8n-task-runner-worker, opensearch, opentofu | Built locally; a newer upstream release needs a reviewed rebuild, and the runner must match the n8n base |
+| Latest version | storybook, storybook-mcp, blog-ingestion | Built from a commit; no upstream release line |
+| Security | openbao, openbao-agent, seaweedfs-filer, seaweedfs-master, seaweedfs-s3, seaweedfs-volume | `no-fix`: advisories without an upstream fix |
+| Security | ollama-exporter | `defer`: the publisher has no public source repository |
+| Security | surrealdb | `patch` needs a candidate scan, compatibility and recovery run |
+| Security | blog-ingestion | External image; no advisory source |
+
 #### D09 v9 pass (2026-11-27)
 
 On 2026-11-27 the user requested D09 of the v9 prompts
@@ -553,6 +598,10 @@ artifact verification and the current gate results.
 | HOME apply of crawl4ai 0.9.6 | 104 | W109 | `up -d --no-deps --no-build --pull never crawl4ai` after a dry run | 0.9.6 security release (2026-11-20, past the 7-day age), `sha256:4603d7c4…` | PASS | Healthy; `/health` reports 0.9.6; no error log; the new default LLM provider has no effect because no provider key is configured and egress goes only through the gateway | required | - |
 | OpenTofu 1.13.9 build | 104 | W109 | `docker compose --profile iac build opentofu`; `tofu version` | Inline build on `ghcr.io/opentofu/opentofu:1.13.9-minimal@sha256:84af0049…` | PASS | `hy-home/opentofu:1.13.9-local` reports OpenTofu v1.13.9; a one-off job, nothing running to recreate | required | - |
 | HOME apply of the Storybook audit fix | 104 | W109 | `npm audit --package-lock-only`; `storybook_image.py build --revision 6c634907 --push` and `verify --registry`; `up -d --no-deps --no-build --pull never` of storybook and storybook-mcp after dry runs | Owner choice 2026-11-28 (apply and redeploy); overrides minimatch ^11.0.9 and glob ^14.0.6 | PASS | Audit 0 vulnerabilities (was 7 moderate build-only findings, GHSA-g3hv-75wg-m249 and GHSA-3g3m-2fjr-6pw4); install, lint, typecheck and `build-storybook` with its artifact tests pass; registry digests `sha256:6711304b…` (storybook, 72 SBOM packages) and `sha256:03df741a…` (storybook-mcp, 165), one attestation each; both healthy on `6c634907`; routes 302 to SSO, MCP 401, metadata 200 as before; in-image `revision.json` names `6c634907`. The static origin keeps no data, so no backup applied; rollback is the `494d16fe` images, kept locally and in the registry | required | - |
+| D09 v10 lookups and advisory round | 104 | W109 | Official-source latest lookups for all 84 entries; every 2026-11-27 advisory source re-queried | `release-lookups.json#/sec01_fresh_review_20261130`, 2026-11-30 | PASS | 84 entries looked up and reviewed; no advisory published after 2026-11-27 applies | required | - |
+| D09 v10 gate state | 104 | W109 | `python3 -m scripts.lib.supply_chain.latest_version_gate` and `security_update_gate --input infra/09-platform-ops/security-updates/update-ledger.json` | Branch, 2026-11-30 | FAIL | Latest 75 of 84 and security 75 of 84 complete; the 9 and 9 others are the residuals listed in the D09 v10 round | required | - |
+| D09 v10 source updates | 104 | W109 | `sync-update-ledger.sh --write`; `sync-tech-stack-versions.sh --check`; `check-supply-chain-policy.py --check`; supply-chain and contract test modules | Branch, 2026-11-30 | PASS | 15 rows bound; projection in sync; policy pass; 265 tests OK, 5 opt-in skipped (NOT_RUN) | required | - |
+| D09 v10 artifact census | 105 | W110 | `docker buildx imagetools inspect` attestation, SPDX and SLSA reads per new index | Nine new artifacts, 2026-11-30 | PASS | Provenance 3 of 9, SBOM 1 of 9, signatures NOT_RUN; recorded per artifact in the round | required | - |
 
 ### Resolution Links
 
@@ -574,6 +623,8 @@ permission broke archiving. The OpenBao r4 window stays open for the owner. The 
 | 105 | pending | Artifact verification | Three public final candidates scanned. Qdrant index signature verified; other publisher proofs, final custom artifacts and residual decisions remain pending. | SPEC-0212 TSK-0052 |
 
 ### Remaining Conditions
+
+2026-11-30 (D09 v10): the round recorded every entry's lookup and review and bounds the open gate entries to the residuals listed in the D09 v10 round; criterion 104 can be accepted on those residuals by the owner. Criterion 105 has the census of the nine new artifacts with signatures NOT_RUN.
 
 Current source research and isolated artifact checks have run as recorded
 above. Both ledger gates still fail. Criteria 104 and 105 remain pending.
