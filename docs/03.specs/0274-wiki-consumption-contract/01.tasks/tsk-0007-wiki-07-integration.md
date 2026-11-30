@@ -1,6 +1,6 @@
 ---
 title: "WIKI-07 Wiki Integration Acceptance Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -57,6 +57,7 @@ On 2026-11-30 the user asked to run `prompts/active/WIKI-07_integration_acceptan
 | Binding (T01) | `buenhyden/hy-home.llm-wiki` does not exist and no repository was created under `buenhyden` since 2026-11-29, so there is no Wiki application, endpoint, image or credential to bind. Source heads against the WIKI-01 pins: Project-Template@dev and hy-home.k8s@main unchanged; blog-data@dev moved from `7fd49727b` to `512468a26` and hy-home.docker@main from `c4f880855` to `bae840a57`; the collector pins its own revision per run, so the contract pins stay as observed records |
 | Producers (T01) | On `main` `bae840a57` the three Wiki checkers report no violation and 80 Wiki tests pass with every opt-in isolated class running: PostgreSQL provisioning and RLS, Qdrant provisioning, tokens, switch and rollback, n8n import, OpenBao issue, rotation and revocation, promtool rules and the independent restore drill (13.1 s synthetic); no test container remains |
 | Regression (T04) | Read-only on server A: server B blog-data used `qdrant-api` (vault-notes) with 4914 × 200, 3 × 401 and 1 × 403 in 24 h; Alloy accepted 727 Hermes and 259 OpenClaw spans in the last hour; all 220 alert rules evaluate without error and no Wiki alert fires; Hermes and the OpenClaw node on A have no MCP server configured, so nothing points at a Docker-internal name or another host's loopback |
+| Repository (T01, 2026-11-30) | Asked in this chat, the owner chose a private repository. `buenhyden/hy-home.llm-wiki` was generated private from Project-Template `main`, which was still at the recorded `ee4f409cc`; its first commit `e549e706d` has the same root tree `f99aba75bf4f` as the template revision, so WIKI-01-H01 is READY and the contract records the visibility as confirmed. H03 and H04 now name the unallocated Wiki database as their blocker |
 | Product (T02 to T04) | BLOCKED_DEPENDENCY: representative topics, the four-source collection with failure injection, Hermes and OpenClaw use, model stop, worker restart, duplicate delivery, rotation, revocation and a real restore all need the Wiki application, which needs the repository visibility decision first (WIKI-01-H01) |
 | Documents (T05) | SPEC-0274 Spec and Plan approved; TSK-0001 to TSK-0006 completed with AC-0001 to AC-0030 accepted; this Task stays open for AC-0031 to AC-0035 |
 
@@ -86,7 +87,7 @@ On 2026-11-30 the user asked to run `prompts/active/WIKI-07_integration_acceptan
 
 ##### Blockers and Decisions
 
-- BLOCKED_DEPENDENCY: the Wiki application, after the owner's repository visibility decision (WIKI-01-H01), live resource creation (WIKI-02), credential issue (WIKI-04), the route (NET-W02) and the client entries (NET-W03).
+- BLOCKED_DEPENDENCY: the Wiki application in `buenhyden/hy-home.llm-wiki` (repository created 2026-11-30, WIKI-01-H01 READY), live resource creation (WIKI-02), credential issue (WIKI-04), the route (NET-W02) and the client entries (NET-W03).
 - Owner values: RPO and RTO targets (WIKI-05) and the sample topics, one development and two non-development, from the Wiki app owner.
 - Not re-verified: the shared v6 archive.
 
@@ -103,6 +104,7 @@ On 2026-11-30 the user asked to run `prompts/active/WIKI-07_integration_acceptan
 | E05 | AC-0033 | W33 | observation | Hermes on A, OpenClaw on B | - | Wiki search, evidence, refusal and revocation from each client | - | NOT_RUN | No Wiki endpoint; no MCP entry on either client | true | - |
 | E06 | AC-0034 | W34 | observation | Wiki application and both hosts | - | Model stop, worker restart, duplicate delivery, rotation, revocation and an independent restore with measured RPO and RTO | - | NOT_RUN | No Wiki application; the synthetic drill in E02 is not a product restore | true | - |
 | E07 | AC-0035 | W35 | automated | Branch | Python 3 | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment`; `check-document-corpus-lifecycle.py` | 0 | PASS | No violation after the producer acceptance | true | - |
+| E08 | AC-0031 | W31 | observation | GitHub API, 2026-11-30 | gh 2 | `gh repo create buenhyden/hy-home.llm-wiki --private --template buenhyden/Project-Template`; compare the root tree of `main` with the template revision `ee4f409cc` | 0 | PASS | Private repository; tree `f99aba75bf4f` identical | true | - |
 
 ##### Resolution Links
 
@@ -114,7 +116,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0031 | accept | pending | E01,E02,E03 | #remaining-conditions | - | @buenhyden | - |
+| AC-0031 | accept | pending | E01,E02,E03,E08 | #remaining-conditions | - | @buenhyden | - |
 | AC-0032 | accept | pending | E04 | #remaining-conditions | - | @buenhyden | - |
 | AC-0033 | accept | pending | E05 | #remaining-conditions | - | @buenhyden | - |
 | AC-0034 | accept | pending | E06 | #remaining-conditions | - | @buenhyden | - |
@@ -122,7 +124,7 @@ None.
 
 ##### Remaining Conditions
 
-The integration criteria wait for the Wiki application. In order: the owner sets the repository visibility, the repository is generated from Project-Template `main`, the owner approves live resource creation, WIKI-04 issues credentials, NET-W02 adds the route, the app deploys with its OTLP receiver, NET-W03 registers the MCP entries on A and B, then E04 to E06 run and replace their NOT_RUN rows. AC-0031 and AC-0035 can be accepted with the others at that point or earlier by the owner.
+The integration criteria wait for the Wiki application. The repository visibility is set and the repository is generated (2026-11-30). In order: the Wiki application is built in that repository, the owner approves live resource creation, WIKI-04 issues credentials, NET-W02 adds the route, the app deploys with its OTLP receiver, NET-W03 registers the MCP entries on A and B, then E04 to E06 run and replace their NOT_RUN rows. AC-0031 and AC-0035 can be accepted with the others at that point or earlier by the owner.
 
 #### Handoff
 
@@ -132,7 +134,7 @@ None yet: this Task records the binding, the reruns and the blocked integration.
 
 ##### Next Owner
 
-@buenhyden for the repository visibility, live creation and the RPO and RTO targets; the Wiki application owner for the app and the sample topics; WIKI-02, WIKI-04, NET-W02 and NET-W03 for their live steps.
+@buenhyden for live creation and the RPO and RTO targets; the Wiki application owner for the app and the sample topics; WIKI-02, WIKI-04, NET-W02 and NET-W03 for their live steps.
 
 ## 적용과 확인
 
