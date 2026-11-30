@@ -20,9 +20,7 @@ class PreparationTests(unittest.TestCase):
 
     def validate(self, kind, doc, **options):
         arguments = {
-            "synthetic_bytes": {"example-candidate": self.payload}
-            if kind == "blog-data-handoff"
-            else self.payload,
+            "synthetic_bytes": self.payload,
             "policy": copy.deepcopy(self.policy),
             "prior_receipts": {},
             "prior_states": {},
@@ -51,6 +49,21 @@ class PreparationTests(unittest.TestCase):
                     prior_receipts={},
                     prior_states={},
                 )
+
+    def test_retired_blog_data_handoff_is_an_unknown_contract(self):
+        # WIKI-01-H04 uses blog-data's own wiki-proposal/1; the preparation-only
+        # blog-data-handoff contract no longer exists, even for a well-formed doc.
+        doc = {"project_id": "example-project", "kind": "blog-data-handoff"}
+        schemas = {**self.schemas, "blog-data-handoff": {"type": "object"}}
+        with self.assertRaisesRegex(PreparationError, "unknown preparation contract"):
+            validate_preparation(
+                "blog-data-handoff",
+                doc,
+                schemas,
+                policy=copy.deepcopy(self.policy),
+                prior_receipts={},
+                prior_states={},
+            )
 
     def test_consumer_boundaries(self):
         cases = [
@@ -199,10 +212,6 @@ class PreparationTests(unittest.TestCase):
                 **copy.deepcopy(self.fixtures["job-outbox-handoff"]),
                 "project_id": "other-project",
             },
-            "blog-data-handoff": {
-                **copy.deepcopy(self.fixtures["blog-data-handoff"]),
-                "project_id": "other-project",
-            },
         }
         for kind, document in renamed.items():
             with self.subTest(kind=kind):
@@ -258,10 +267,6 @@ class PreparationTests(unittest.TestCase):
             (
                 "consumer-manifest",
                 lambda p: p["qdrant_rbac"].update(roles=["admin"]),
-            ),
-            (
-                "blog-data-handoff",
-                lambda p: p["blog"].update(candidate_ids=["other-candidate"]),
             ),
             ("consumer-manifest", lambda p: p.update(classification="")),
         ]
@@ -453,58 +458,6 @@ class PreparationTests(unittest.TestCase):
         with self.assertRaises(PreparationError):
             self.validate("job-outbox-handoff", job)
 
-    def test_blog_exact_selected_writes_hashes_and_receipts(self):
-        cases = [
-            lambda d: d.update(selected=["other-candidate"]),
-            lambda d: d["candidates"].append(
-                {**d["candidates"][0], "sha256": "b" * 64}
-            ),
-            lambda d: d["approval"].update(selected=["other-candidate"]),
-            lambda d: d["receipt"].update(base_sha="b" * 40),
-            lambda d: d["write_set"].append({**d["write_set"][0], "sha256": "b" * 64}),
-            lambda d: d.update(
-                selected=["example-candidate", "other-candidate"],
-                candidates=[
-                    *d["candidates"],
-                    {**d["candidates"][0], "id": "other-candidate"},
-                ],
-            ),
-            lambda d: d["write_set"][0].update(path="Permanent/synthetic.md"),
-            lambda d: d["write_set"][0].update(sha256="b" * 64),
-            lambda d: d["receipt"].update(write_set_sha256="b" * 64),
-            lambda d: d["receipt"].update(idempotency_key="b" * 64),
-        ]
-        for case in cases:
-            self.assert_reject("blog-data-handoff", case)
-        self.assert_reject("blog-data-handoff", lambda d: None, synthetic_bytes=None)
-        self.assert_reject("blog-data-handoff", lambda d: None, synthetic_bytes={})
-        self.assert_reject(
-            "blog-data-handoff",
-            lambda d: None,
-            synthetic_bytes={"example-candidate": b"changed"},
-        )
-
-    def test_all_blog_candidates_stay_in_safe_literature_paths(self):
-        for candidate_id, path in (
-            ("permanent-candidate", "Permanent/synthetic.md"),
-            ("maps-candidate", "Maps/synthetic.md"),
-            ("encoded-candidate", "Literature/%2e%2e/synthetic.md"),
-        ):
-            with self.subTest(path=path):
-                self.assert_reject(
-                    "blog-data-handoff",
-                    lambda d, candidate_id=candidate_id, path=path: d[
-                        "candidates"
-                    ].append(
-                        {
-                            "id": candidate_id,
-                            "path": path,
-                            "sha256": "b" * 64,
-                            "kind": "literature-candidate",
-                        }
-                    ),
-                )
-
     def test_canonical_paths_surface_watermarks_and_retry_history(self):
         for path in (
             "Literature//synthetic.md",
@@ -519,10 +472,6 @@ class PreparationTests(unittest.TestCase):
             )
             self.assert_reject(
                 "source-artifact", lambda d, path=path: d.update(path=path)
-            )
-            self.assert_reject(
-                "blog-data-handoff",
-                lambda d, path=path: d["write_set"][0].update(path=path),
             )
         artifact = copy.deepcopy(self.fixtures["source-artifact"])
         artifact.update(
@@ -570,96 +519,6 @@ class PreparationTests(unittest.TestCase):
         self.assertTrue(
             self.validate("job-outbox-handoff", job)["synthetic_contract_valid"]
         )
-
-    def test_reordered_two_write_set_has_same_receipt(self):
-        import hashlib
-
-        document = copy.deepcopy(self.fixtures["blog-data-handoff"])
-        candidate = {
-            **document["candidates"][0],
-            "id": "second-candidate",
-            "path": "Literature/second.md",
-        }
-        document["candidates"].append(candidate)
-        document["selected"].append(candidate["id"])
-        document["approval"]["selected"].append(candidate["id"])
-        document["allowed_paths"].append(candidate["path"])
-        document["write_set"].append(
-            {
-                "candidate_id": candidate["id"],
-                "path": candidate["path"],
-                "sha256": candidate["sha256"],
-            }
-        )
-        canonical = sorted(
-            document["write_set"],
-            key=lambda write: (write["path"], write["candidate_id"], write["sha256"]),
-        )
-
-        def digest(value):
-            return hashlib.sha256(
-                json.dumps(
-                    value, sort_keys=True, separators=(",", ":"), ensure_ascii=True
-                ).encode()
-            ).hexdigest()
-
-        document["receipt"]["write_set_sha256"] = digest(canonical)
-        document["receipt"]["idempotency_key"] = digest(
-            {
-                "project_id": "example-project",
-                "repository": "buenhyden/blog-data",
-                "base_sha": "a" * 40,
-                "write_set": canonical,
-            }
-        )
-        policy = copy.deepcopy(self.policy)
-        policy["blog"].update(
-            candidate_ids=["example-candidate", "second-candidate"],
-            allowed_paths=["Literature/synthetic.md", "Literature/second.md"],
-            write_set=[
-                {
-                    "candidate_id": "example-candidate",
-                    "path": "Literature/synthetic.md",
-                    "sha256": (
-                        "ec32b2d2486e1016b4ffca72a25f7c1e"
-                        "5540894ed5f1d3fadaa0b46ec04cc26a"
-                    ),
-                },
-                {
-                    "candidate_id": "second-candidate",
-                    "path": "Literature/second.md",
-                    "sha256": (
-                        "ec32b2d2486e1016b4ffca72a25f7c1e"
-                        "5540894ed5f1d3fadaa0b46ec04cc26a"
-                    ),
-                },
-            ],
-        )
-        payloads = {"example-candidate": self.payload, "second-candidate": self.payload}
-        receipt = self.validate(
-            "blog-data-handoff",
-            document,
-            synthetic_bytes=payloads,
-            policy=policy,
-        )
-        document["write_set"].reverse()
-        self.assertEqual(
-            receipt,
-            self.validate(
-                "blog-data-handoff",
-                document,
-                synthetic_bytes=payloads,
-                policy=policy,
-            ),
-        )
-        document["write_set"][1]["path"] = document["write_set"][0]["path"]
-        with self.assertRaises(PreparationError):
-            self.validate(
-                "blog-data-handoff",
-                document,
-                synthetic_bytes=payloads,
-                policy=policy,
-            )
 
     def test_idempotency_replay_and_prior_key_conflict(self):
         for kind, document in self.fixtures.items():

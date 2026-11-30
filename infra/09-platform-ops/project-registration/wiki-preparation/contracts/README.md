@@ -1,13 +1,13 @@
 ---
 title: "Wiki 준비 계약 목록"
-version: "1.0.0"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 ---
 
 # Wiki 준비 계약 목록
@@ -36,7 +36,7 @@ updated: "2026-11-20"
 
 ##### Purpose
 
-이 폴더는 P09의 일곱 준비 산출물로 연결되는 단일 계약 진입점입니다. 실제 앱, resource, credential, schedule 또는 blog-data write를 만들지 않습니다. 형식 schema와 pure helper의 semantic 결과는 분리되며, 어느 PASS도 원천 진위·권리·운영 readiness를 증명하지 않습니다.
+이 폴더는 P09의 여섯 준비 산출물로 연결되는 단일 계약 진입점입니다. 실제 앱, resource, credential, schedule 또는 blog-data write를 만들지 않습니다. 형식 schema와 pure helper의 semantic 결과는 분리되며, 어느 PASS도 원천 진위·권리·운영 readiness를 증명하지 않습니다.
 
 ###### Audience
 <!-- core-payload-level:4 -->
@@ -55,9 +55,10 @@ updated: "2026-11-20"
 2. [미래 consumer manifest](../consumer-contract/README.md)
 3. [source/artifact 계약](../source-artifact-contract/README.md)
 4. [job/outbox/generation 모델](../job-outbox-generation/README.md)
-5. [선택 후보 blog-data handoff](../blog-data-handoff/README.md)
-6. [미래 사용자 흐름·E2E 수용](../future-flows/README.md)
-7. [readiness matrix](../readiness/README.md)
+5. [미래 사용자 흐름·E2E 수용](../future-flows/README.md)
+6. [readiness matrix](../readiness/README.md)
+
+blog-data 후보 인계는 이 패키지에서 은퇴했습니다(2026-12-01). WIKI-01-H04는 blog-data의 `wiki-proposal/1`을 씁니다.
 
 ##### Interfaces
 

@@ -1,13 +1,13 @@
 ---
 title: "Wiki 준비 패키지"
-version: "1.0.0"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 ---
 
 # Wiki 준비 패키지
@@ -51,7 +51,7 @@ updated: "2026-11-20"
 ###### Structure
 <!-- core-payload-level:4 -->
 
-[제품 intake](product-intake/README.md), [consumer](consumer-contract/README.md), [원천·artifact](source-artifact-contract/README.md), [job·복구](job-outbox-generation/README.md), [blog 인계](blog-data-handoff/README.md), [미래 흐름](future-flows/README.md), [readiness](readiness/README.md), [준비 계약](contracts/README.md), [schema](schemas/README.md), [fixture](fixtures/README.md), [통합 제안](integration-proposal/README.md)
+[제품 intake](product-intake/README.md), [consumer](consumer-contract/README.md), [원천·artifact](source-artifact-contract/README.md), [job·복구](job-outbox-generation/README.md), [미래 흐름](future-flows/README.md), [readiness](readiness/README.md), [준비 계약](contracts/README.md), [schema](schemas/README.md), [fixture](fixtures/README.md), [통합 제안](integration-proposal/README.md)
 
 ##### Interfaces
 
