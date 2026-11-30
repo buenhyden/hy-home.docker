@@ -1,8 +1,8 @@
 ---
 title: "Workspace Maintenance Follow-up Task"
-version: "0.2.1"
+version: "0.2.2"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 updated: "2026-11-24"
 layer: "specs"
@@ -83,6 +83,7 @@ and names each script until the guide is active.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0097 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0097 | ready | in-progress | #codeql |
+| SPEC-0212-TSK-0097 | in-progress | completed | #remaining-conditions |
 
 ### Blockers and Decisions
 
@@ -115,9 +116,11 @@ None.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 153 | pending | ReDoS measurement, Venv test modules, Document checks, Fenced heading fix | The owner decides; the alert dismissal is still open | @buenhyden |
+| 153 | accepted | ReDoS measurement, Venv test modules, Document checks, Fenced heading fix | Owner @buenhyden accepted on 2026-11-30 in this chat (SPEC-0276 closeout) | @buenhyden |
 
 ### Remaining Conditions
+
+None for criterion 153: the owner accepted it on 2026-11-30 and this Task is completed.
 
 The owner dismissed the ten CodeQL alerts on 2026-11-24 (Owner dismissal);
 no alert is open. Criterion 153 has no open required row; the owner decides

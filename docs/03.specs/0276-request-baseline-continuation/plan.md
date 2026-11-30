@@ -2,7 +2,7 @@
 title: 'Request Baseline Continuation Plan'
 version: 0.1.0
 type: sdlc/plan
-status: draft
+status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'

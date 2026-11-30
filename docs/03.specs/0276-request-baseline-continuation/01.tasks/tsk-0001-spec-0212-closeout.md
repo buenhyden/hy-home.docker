@@ -2,7 +2,7 @@
 title: "SPEC-0212 Closeout Task"
 version: "0.1.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -60,16 +60,26 @@ On 2026-11-30 the user asked to review and clean up SPEC-0212 and chose, in this
 | TSK-0041 | in-progress, criteria 56 to 60 pending | cancelled | Superseded: D02 TSK-0117, D03 TSK-0120, D07 TSK-0124, D08 TSK-0046, NET-W01 and the owner's DATA-0096 retirement carry its scope; each criterion row names its successor |
 | TSK-0042 | in-progress, 61, 63, 64 pending; 62, 65 accepted | in-progress; 61, 63, 64 not-required | Superseded by SPEC-0271, D06 TSK-0118 and TSK-0123, D05 TSK-0122. It cannot be cancelled: accepted criterion 62 cites a residual row that no later row resolves, and a terminal Task needs fully supported acceptances; the earlier acceptance is not rewritten |
 | TSK-0048 | in-progress, 90, 91, 93 pending; 92 accepted | in-progress; 90, 91, 93 not-required | Superseded by D01 TSK-0115, D09 TSK-0052, SPEC-0218 TSK-0002 (resource work stays open there) and D11 TSK-0126; kept open for the same reason as TSK-0042 (criterion 92) |
-| TSK-0054 | in-progress, criterion 107 pending | in-progress, both open rows resolved | The scheduled `devops` run submitted at 07:07 KST and no `devops` alert fires; the owner decides criterion 107 |
+| TSK-0054 | in-progress, criterion 107 pending | completed, criterion 107 accepted | The scheduled `devops` run submitted at 07:07 KST and no `devops` alert fires; the owner accepted criterion 107 |
 | TSK-0092 | in-progress, criterion 148 pending | in-progress, three backup rows resolved | Four daily backups succeeded 2026-11-27 to 30 with the offsite copy; the remote forget-prune row waits for the R2 lock to end about 2026-12-10 |
 | TSK-0108 | in-progress, criterion 164 pending | in-progress, E22 added | The scheduled 03:00 analysis run succeeded; the native Codex capture waits for an owner-approved Codex probe |
 
-Not changed: TSK-0052 (D09, criteria 104 and 105, handled by the supply-chain round), TSK-0082 and TSK-0114 (wait for the R2 lock to end about 2026-12-10), TSK-0097 (criterion 153 waits for the owner), TSK-0106 and TSK-0110 (wait for a Codex probe).
+TSK-0097: criterion 153 had no open required row; the owner accepted it and the Task is completed. Not changed: TSK-0052 (D09, criteria 104 and 105, handled by the supply-chain round), TSK-0082 and TSK-0114 (wait for the R2 lock to end about 2026-12-10), TSK-0106 and TSK-0110 (wait for a Codex probe).
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276 | draft | approved | #criterion-decisions |
+| SPEC-0276-PLAN-0001 | draft | approved | #criterion-decisions |
+| SPEC-0276-TSK-0001 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0001 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0001 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
 - A Codex probe for TSK-0106, TSK-0108 and TSK-0110 runs `codex exec` on the owner's account and needs the owner's approval.
-- Criteria 107 (TSK-0054) and 153 (TSK-0097) wait for the owner's decision.
+- The owner accepted criteria 107 (TSK-0054) and 153 (TSK-0097) on 2026-11-30.
 
 #### Verification Evidence
 
@@ -88,14 +98,16 @@ None.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, approved SPEC-0276 and its Plan and accepted the criteria below in chat on 2026-11-30.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | accept | pending | E01 | #remaining-conditions | - | @buenhyden | - |
-| AC-0002 | accept | pending | E02 | #remaining-conditions | - | @buenhyden | - |
+| AC-0001 | accept | accepted | E01 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0002 | accept | accepted | E02 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-The owner approves the package and accepts AC-0001 and AC-0002.
+None for AC-0001 and AC-0002.
 
 #### Handoff
 
@@ -105,7 +117,7 @@ The SPEC-0212 Task files hold the changes; this Task records why.
 
 ##### Next Owner
 
-@buenhyden for acceptance, criteria 107 and 153, and the Codex probe.
+None; the criteria are accepted and this Task is completed. The Codex probe for TSK-0106, TSK-0108 and TSK-0110 is recorded in those Tasks.
 
 ## 적용과 확인
 
