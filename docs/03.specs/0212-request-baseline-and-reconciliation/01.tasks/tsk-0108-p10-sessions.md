@@ -1,8 +1,8 @@
 ---
 title: "P10 Session Capture and Analysis Task"
-version: "0.2.0"
+version: "0.2.1"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -121,6 +121,7 @@ harness maintenance guide is 2.4.0.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0108 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0108 | ready | in-progress | #work-performed |
+| SPEC-0212-TSK-0108 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -202,15 +203,13 @@ E03 resolves the witnessed failures in E02.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 164 | pending | E01,E03,E04,E05,E06,E07,E08,E10,E12,E13,E14,E15,E17,E18,E19,E20,E21,E23 | Implementation, focused regressions, a synthetic CLI run, the real migration and row adoption, native Claude response capture and the timer move are recorded; a scheduled run of the new unit, a Codex response capture and owner acceptance remain | @buenhyden |
+| 164 | accepted | E01,E03,E04,E05,E06,E07,E08,E10,E12,E13,E14,E15,E17,E18,E19,E20,E21,E22,E23 | The owner, @buenhyden, accepted this criterion in chat on 2026-12-01. Implementation, regressions, the real migration, the scheduled unit run (E22) and native Claude (E15) and Codex (E23) response capture are recorded | @buenhyden |
 
 ##### Remaining Conditions
 
 2026-11-30: the scheduled 03:00 run of the new unit is observed (E22). A native Codex final-response capture is observed (E23).
 
-E14 records the adoption of the real store's 4 rows and resolves E09. A
-scheduled run of the new unit is observed at its next 03:00 run. A native Codex capture of the final response waits for the Codex
-usage limit to lift on 2026-11-27 12:53.
+E14 records the adoption of the real store's 4 rows and resolves E09. Criterion 164 is accepted (2026-12-01).
 
 #### Handoff
 
@@ -223,8 +222,7 @@ evidence only.
 
 ##### Next Owner
 
-The owner decides criterion164 in P16 (decision of 2026-11-24). The next input for this workspace is
-P11-FORECAST; it is not executed automatically. Keep the package through P17.
+None; criterion 164 is accepted and this Task is completed.
 
 ## 적용과 확인
 
