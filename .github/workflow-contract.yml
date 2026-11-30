@@ -883,6 +883,10 @@
         "tests.validation.test_mng_valkey_acl",
         "tests.validation.test_redisinsight_rehearsal",
         "tests.validation.test_datastore_observation_rehearsal",
+        "tests.validation.test_wiki_shared_resources",
+        "tests.validation.test_wiki_dispatch",
+        "tests.validation.test_wiki_access",
+        "tests.validation.test_wiki_operations",
         "tests.validation.test_datastore_rehearsal_boundary",
         "tests.lib.ops.test_openbao_issuance",
         "tests.lib.ops.test_openbao_issuance_trust",
@@ -967,6 +971,12 @@
         "tests.validation.test_p02_native_contracts.GrafanaStaticRouteNativeTests",
         "tests.validation.test_p02_oauth_native.OAuth2ProxyOidcNativeTests",
         "tests.validation.test_p03_runner_isolation.P03RunnerNativeRehearsal",
+        "tests.validation.test_wiki_shared_resources.IsolatedPostgresTests",
+        "tests.validation.test_wiki_shared_resources.IsolatedQdrantTests",
+        "tests.validation.test_wiki_dispatch.IsolatedN8nImportTests",
+        "tests.validation.test_wiki_access.IsolatedOpenBaoTests",
+        "tests.validation.test_wiki_operations.WikiAlertRuleNativeTests",
+        "tests.validation.test_wiki_operations.IsolatedRestoreDrillTests",
         "-v"
       ],
       "cwd": ".",
@@ -1042,6 +1052,7 @@
         "tests.lib.ops.test_wiki_preparation",
         "tests.lib.ops.test_docs_retrieval_eval",
         "tests.validation.test_wiki_preparation_contracts",
+        "tests.validation.test_wiki_consumer_contract",
         "tests.validation.test_sec01_ci_routing",
         "tests.lib.ops.test_smtp_proof",
         "tests.validation.test_supabase_smtp_fixture_storage",
@@ -1075,6 +1086,7 @@
         "tests.lib.ops.test_port_inventory",
         "tests.validation.test_port_contract",
         "tests.validation.test_interface_policy",
+        "tests.validation.test_lan_access",
         "tests.lib.ops.test_openbao_consumer_migration",
         "tests.lib.ops.test_openbao_copy_runtime",
         "tests.validation.test_openbao_consumer_migration_contract",
@@ -1876,7 +1888,10 @@
           "scripts/lib/ops/docs_retrieval_eval.py",
           "tests/lib/ops/test_docs_retrieval_eval.py",
           "tests/lib/ops/test_wiki_preparation.py",
-          "tests/validation/test_wiki_preparation_contracts.py"
+          "tests/validation/test_wiki_preparation_contracts.py",
+          "scripts/validation/check-wiki-consumer.py",
+          "tests/validation/test_wiki_consumer_contract.py",
+          "infra/09-platform-ops/project-registration/wiki-consumer/"
         ],
         "suites": [
           "repository-integrity"
@@ -2047,6 +2062,14 @@
           "tests/validation/test_mng_valkey_acl.py",
           "tests/validation/test_redisinsight_rehearsal.py",
           "tests/validation/test_datastore_observation_rehearsal.py",
+          "tests/validation/test_wiki_shared_resources.py",
+          "tests/validation/test_wiki_dispatch.py",
+          "scripts/validation/check-wiki-dispatch.py",
+          "infra/07-workflow/n8n/workloads/wiki-dispatch/",
+          "tests/validation/test_wiki_access.py",
+          "scripts/validation/check-wiki-access.py",
+          "tests/validation/test_wiki_operations.py",
+          "tests/validation/fixtures/wiki-alerts.test.yml",
           "tests/validation/test_datastore_rehearsal_boundary.py",
           "tests/validation/test_lab_credential_argv.py",
           "tests/validation/test_infra_tier_layout.py",
@@ -2308,6 +2331,8 @@
           "tests/validation/test_port_contract.py",
           "scripts/validation/check-interface-policy.py",
           "tests/validation/test_interface_policy.py",
+          "tests/validation/test_lan_access.py",
+          "infra/01-gateway/lan-access/",
           "tests/fixtures/port-contract/"
         ],
         "suites": [
@@ -2744,7 +2769,10 @@
           "scripts/lib/ops/docs_retrieval_eval.py",
           "tests/lib/ops/test_docs_retrieval_eval.py",
           "tests/lib/ops/test_wiki_preparation.py",
-          "tests/validation/test_wiki_preparation_contracts.py"
+          "tests/validation/test_wiki_preparation_contracts.py",
+          "scripts/validation/check-wiki-consumer.py",
+          "tests/validation/test_wiki_consumer_contract.py",
+          "infra/09-platform-ops/project-registration/wiki-consumer/"
         ],
         "root_gate_ids": [
           "leaf.repository-integrity-regressions"
@@ -2983,6 +3011,8 @@
           "tests/validation/test_port_contract.py",
           "scripts/validation/check-interface-policy.py",
           "tests/validation/test_interface_policy.py",
+          "tests/validation/test_lan_access.py",
+          "infra/01-gateway/lan-access/",
           "tests/fixtures/port-contract/"
         ],
         "root_gate_ids": [

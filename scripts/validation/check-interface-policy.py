@@ -36,6 +36,13 @@ CLASSES = {
 STATUSES = {"NO_CHANGE", "NOT_RUN", "HANDOFF", "BLOCKED"}
 ROUTED = {"lan-traefik-http", "lan-traefik-tcp-udp", "inactive-optional"}
 OWNERS = {"NET-W02", "NET-W03", "NET-W04"}
+CLIENT_STATUSES = {
+    "VERIFIED",
+    "UNSUPPORTED",
+    "IMPLEMENTED_UNVERIFIED",
+    "NOT_RUN",
+    "BLOCKED",
+}
 ROUTER_LABEL = re.compile(r"traefik\.(http|tcp|udp)\.routers\.([^.]+)\.rule$")
 EXCEPTION_KEYS = {"reason", "scope", "lifetime", "alternative"}
 
@@ -157,6 +164,15 @@ def check(ledger: dict, found: dict) -> list[str]:
         for ref in flow.get("interfaces", []):
             if ref not in declared:
                 errors.append(f"flow {flow.get('id')}: unknown interface {ref}")
+    for client in ledger.get("clients", []):
+        cid = client.get("id")
+        for use in client.get("uses", []):
+            if use.get("interface") not in declared:
+                errors.append(f"client {cid}: unknown interface {use.get('interface')}")
+            if use.get("status") not in CLIENT_STATUSES:
+                errors.append(f"client {cid}: status is not in the vocabulary")
+            if use.get("status") == "VERIFIED" and not use.get("evidence"):
+                errors.append(f"client {cid}: VERIFIED needs evidence")
     for handoff in ledger.get("handoffs", []):
         if handoff.get("owner") not in OWNERS:
             errors.append(

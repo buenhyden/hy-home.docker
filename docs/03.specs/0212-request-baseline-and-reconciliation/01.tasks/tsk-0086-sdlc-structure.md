@@ -1,10 +1,10 @@
 ---
 title: "SDLC Structure Task"
-version: "0.6.0"
+version: "0.7.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-11-19"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0086"
 parent_ids:
@@ -130,6 +130,7 @@ are structure checks, not semantic review or owner acceptance.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0086 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0086 | ready | in-progress | #w158-design |
+| SPEC-0212-TSK-0086 | in-progress | completed | #criterion-decisions |
 
 ### Blockers and Decisions
 
@@ -195,6 +196,11 @@ The owner accepted criterion 142 on 2026-11-19.
 
 Five outside-docs links in the n8n and SearXNG READMEs fail on `main` too and
 are not this Task's change.
+
+On 2026-11-30 (D10 of the v10 prompts) the owner closed this Task: its
+criterion was already accepted. Any item above that lies outside the
+criterion stays an open limit with its named owner, not a condition of
+this Task.
 
 ## Handoff
 

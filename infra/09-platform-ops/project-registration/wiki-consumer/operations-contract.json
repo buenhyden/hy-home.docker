@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "project_id": "hy-home-llm-wiki",
+  "observability": {
+    "correlation": {
+      "trace": "W3C traceparent from the client request through the job, the index run, the retrieval and the blog-data handoff",
+      "ids": ["request_id", "job_id", "idempotency_key", "generation"],
+      "where": "span attributes and log fields only; never metric labels"
+    },
+    "transport": "OTLP to Alloy with service.name hy-home-llm-wiki through a dedicated authenticated receiver, as for the quality and Hermes receivers; Alloy keeps only hy-home-infra container logs, so the app must not rely on Docker log discovery",
+    "receiver": {"status": "PLANNED_OUTPUT", "owner": "WIKI-05", "need": "an otelcol.receiver.otlp with its own bearer secret and a bounded label filter, added only together with that secret so Alloy never loads a missing file"},
+    "metrics": {
+      "wiki_build_info": {"type": "gauge", "labels": ["version"]},
+      "wiki_job_oldest_pending_age_seconds": {"type": "gauge", "labels": ["job_type"]},
+      "wiki_jobs_total": {"type": "counter", "labels": ["job_type", "outcome"]},
+      "wiki_jobs_dead_letter_total": {"type": "counter", "labels": ["job_type"]},
+      "wiki_index_verified_generation_timestamp_seconds": {"type": "gauge", "labels": []},
+      "wiki_index_chunks": {"type": "gauge", "labels": ["state"]},
+      "wiki_retrieval_responses_total": {"type": "counter", "labels": ["status"]},
+      "wiki_retrieval_duration_seconds": {"type": "histogram", "labels": ["status"]},
+      "wiki_embedding_requests_total": {"type": "counter", "labels": ["outcome"]}
+    },
+    "label_values": {
+      "job_type": ["source-refresh", "source-reprocess", "blog-candidate"],
+      "outcome": ["succeeded", "failed", "cancelled", "partial"],
+      "status": ["ANSWERED", "NO_EVIDENCE", "TIME_SCOPE_UNRESOLVED", "AUTH_DENIED", "AUTH_UNAVAILABLE", "SEARCH_ERROR"],
+      "state": ["live", "tombstoned"],
+      "version": ["<app release>"]
+    },
+    "forbidden_fields": ["query", "answer", "document_body", "path", "user", "client_token", "authorization", "api_key", "secret_id", "email"],
+    "health": {"liveness": "/healthz without dependencies", "readiness": "/readyz with PostgreSQL, Qdrant alias and server B embedding checks", "rule": "a running container or a 202 is not health"}
+  },
+  "alerts": {
+    "rules": "infra/06-observability/prometheus/config/alert_rules/alert_rules.local.wiki.yml",
+    "routing": "existing Alertmanager routes only: warning to the team channel, critical to the critical channel",
+    "server_b": "warning after 10 minutes of ollama_up == 0 (owner choice 2026-11-30); expected_state=off silences it"
+  },
+  "backup": [
+    {"data": "Wiki database (sources, chunks, tombstones, generations, jobs, outbox, receipts)", "class": "canonical", "mechanism": "dev-pg pgBackRest stanza dev with continuous WAL archive, daily full or differential backup, then the nightly Restic set to the offsite repository", "consistency": "point in time of the whole cluster", "retention": "full 2, differential 6", "encryption": "pgBackRest aes-256-cbc repository cipher", "restore_role": "administrator; a reader-role dump fails under RLS"},
+    {"data": "Qdrant Wiki generations and alias", "class": "derived", "mechanism": "not backed up: regenerated from the restored database at the pinned source revisions, then the alias is recreated by collection.py; vault-notes keeps its own contract", "consistency": "the restored database generation", "retention": "previous generation kept until the switch is verified", "encryption": "not applicable", "restore_role": "management key on server A"},
+    {"data": "Source files", "class": "original", "mechanism": "the four Git repositories own them; nothing is copied here", "consistency": "pinned revision per generation", "retention": "Git history", "encryption": "not applicable", "restore_role": "repository owner"},
+    {"data": "Credentials and policies", "class": "custody", "mechanism": "OpenBao Raft snapshots under the existing backup-snapshot policy; policies in Git", "consistency": "snapshot time", "retention": "as RUN-0105", "encryption": "OpenBao barrier", "restore_role": "OpenBao operator"},
+    {"data": "Dispatch definition and binding", "class": "configuration", "mechanism": "Git; the n8n registered copy is re-imported from Git", "consistency": "commit", "retention": "Git history", "encryption": "not applicable", "restore_role": "operator"}
+  ],
+  "deletion": "tombstones restore with the database and are applied before any vector is regenerated; a restored generation is not published until counts, hashes and tombstones match; a deleted body never returns through a restore",
+  "restore_order": ["restore the database to an independent target", "compare counts and hashes", "apply tombstones", "regenerate vectors for live chunks only", "recreate the alias on the verified generation", "run allowed and refused queries", "switch consumers"],
+  "rpo_rto": {"status": "PLANNED_OUTPUT", "owner": "@buenhyden", "need": "owner tolerance; measured synthetic restore and the WAL archive timing are inputs, not the target"},
+  "budget": {
+    "server_a": "12 CPU, 31 GiB RAM (18 GiB available), GTX 1060 6 GB unused by the Wiki, 128 GiB free disk on 2026-11-30",
+    "server_b_model": "about 50 chunks/s saturated from batch 8; concurrency 2, batch 32",
+    "rule": "no automatic model fallback on server A; a server B outage leaves the run PARTIAL"
+  }
+}

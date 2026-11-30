@@ -1,10 +1,10 @@
 ---
 title: "W00 to W07 Follow-up Task"
-version: "0.7.1"
+version: "0.8.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-11-18"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0080"
 parent_ids:
@@ -322,6 +322,7 @@ requirement of criterion 133 and stays optional future work.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0080 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0080 | ready | in-progress | #design-before-implementation |
+| SPEC-0212-TSK-0080 | in-progress | completed | #criterion-decisions |
 
 ### Blockers and Decisions
 
@@ -394,6 +395,11 @@ pre-W05 implementation has no hosted comparison for the stated reason.
 Independent remote verification remains with W06. Provider-native milestones remain with W07, and protected
 capture and memory integration remain with their W08 work. This record
 grants no owner acceptance or operational authority.
+
+On 2026-11-30 (D10 of the v10 prompts) the owner closed this Task: its
+criterion was already accepted. Any item above that lies outside the
+criterion stays an open limit with its named owner, not a condition of
+this Task.
 
 ## Handoff
 

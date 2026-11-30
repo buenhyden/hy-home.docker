@@ -1,14 +1,14 @@
 ---
 title: "D06 v9 Ollama and Sandbox Version Recheck Task"
-version: "0.1.1"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-11-28"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0123"
 parent_ids:
@@ -96,6 +96,7 @@ were healthy.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0123 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0123 | ready | in-progress | #work-performed |
+| SPEC-0212-TSK-0123 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -125,7 +126,7 @@ None: no row resolves another.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 180 | pending | E01,E02,E03,E04 | Awaiting owner acceptance | @buenhyden |
+| 180 | accepted | E01,E02,E03,E04 | Owner @buenhyden accepted on 2026-11-30 in this chat (SPEC-0274 TSK-0006 status reconciliation) | @buenhyden |
 
 ##### Remaining Conditions
 
@@ -142,7 +143,7 @@ None: this Task records verification and routing only.
 
 ##### Next Owner
 
-The owner decides criterion 180. D11 owns the inner image cleanup and D09 the
+Criterion 180 is accepted (2026-11-30). D11 owns the inner image cleanup and D09 the
 runner rehearsal pin. No other prompt is started automatically.
 
 ## 적용과 확인

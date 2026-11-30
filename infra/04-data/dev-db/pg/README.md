@@ -1,13 +1,13 @@
 ---
 title: "개발 PostgreSQL"
-version: "1.0.1"
+version: "1.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-30"
 created: "2026-10-02"
 ---
 
@@ -61,6 +61,8 @@ created: "2026-10-02"
 [`Dockerfile`](Dockerfile)은 TimescaleDB 이미지에 pgBackRest를 추가하고, [`backup/`](backup/)은 비활성 백업 설정을 소유합니다. [`provision/`](provision/)은 승인된 프로젝트의 role/DB 경계를 소유합니다. 루트 [`docker-compose.yml`](../docker-compose.yml)이 서비스를 선언합니다.
 
 `provision/project.py`는 명시적 JSON schema v1과 `environment=development`만 받습니다. 이름·secret 참조를 검증한 뒤 실행 시에만 `/run/secrets/`의 값을 읽습니다. 프로젝트별 이름을 shell에서 조합하지 않습니다. 이미 존재하는 DB/role은 project comment가 일치해야 재사용되며, 기존 LOGIN 역할의 비밀번호는 반복 실행 때 바뀌지 않습니다. 최초 DB 생성과 comment 사이에 중단되어도 표식이 있는 프로젝트 owner가 소유하고 ACL이 기본값이며 사용자 schema·객체가 없는 새 DB일 때만 표식을 복구합니다. 이 조건에 맞지 않는 기존 DB는 소유자 검토가 필요하며 자동 인수하지 않습니다.
+
+`provision/hy-home-llm-wiki.json`은 독립 LLM Wiki(project ID `hy-home-llm-wiki`)의 v1 manifest입니다. DB `hy_home_llm_wiki_db`, schema `llm_wiki`, owner·migrator·runtime·reader 네 역할을 선언합니다. 이 파일을 실행하는 Compose job은 없으며, 비밀번호 secret 세 개는 자격 발급 업무(WIKI-04)가 만듭니다. 격리 시험은 `tests/validation/test_wiki_shared_resources.py`가 맡습니다. 재실행해도 자료가 보존되고, RLS가 runtime 역할에 적용되며, 다른 프로젝트 DB 접속이 거부되는지 확인합니다. RLS가 있는 표는 reader 역할로 논리 백업하면 `pg_dump`가 행을 빠뜨리지 않고 실패하므로, 백업은 cluster 전체를 담는 pgBackRest나 관리자 `pg_dump`로 합니다. 격리 시험에서 관리자 dump를 새 DB에 복원해 행 수가 같음을 확인했습니다. 이 project를 되돌리려면 표식(`dev-pg:development:hy-home-llm-wiki`)이 있는 DB를 지운 뒤 같은 표식이 있는 네 역할을 지웁니다. 다른 project의 DB와 역할은 표식이 달라 대상이 되지 않습니다.
 
 `provision/monitor.py`는 `dev-pg-exporter` 전용 `dev_pg_monitor` role을 만듭니다. 이 role은 표식(comment)이 있고 `pg_read_all_stats`·`pg_read_all_settings`와 `pg_ls_waldir()` 실행 권한만 가지며(`pg_monitor`는 회수), 다른 권한·DB 소유가 없고 세션은 읽기 전용, 연결 예산은 3입니다. 프로젝트 DB는 PUBLIC의 CONNECT를 회수하므로 이 role은 `postgres` DB에만 접속합니다. 관리자와 같은 비밀과 base64 문자 집합(16자 이상)이 아닌 비밀은 role을 바꾸기 전에 거부합니다. postgres_exporter가 잘못된 DSN을 비밀번호째 로그에 남기기 때문입니다. 허용한 두 역할 밖의 멤버십이 있거나 다른 역할을 거쳐 `pg_monitor`를 가지면 job이 실패합니다. 실행할 때마다 비밀번호를 비밀 파일에 맞추므로 비밀 파일을 바꾸고 job을 다시 실행한 뒤 exporter를 재생성하면 회전됩니다.
 

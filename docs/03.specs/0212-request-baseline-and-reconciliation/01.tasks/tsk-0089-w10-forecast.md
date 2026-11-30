@@ -1,10 +1,10 @@
 ---
 title: "W10 Forecast Task"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-11-19"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0089"
 parent_ids:
@@ -91,6 +91,7 @@ distributions stay with W10-PARALLEL.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0089 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0089 | ready | in-progress | #w161-design |
+| SPEC-0212-TSK-0089 | in-progress | completed | #criterion-decisions |
 
 ### Blockers and Decisions
 
@@ -128,6 +129,11 @@ outcome. Failed and bound GREEN resolves Failed and bound RED.
 The owner accepted criterion 145 on 2026-11-19.
 
 Calibration needs at least 20 completed tasks of one type.
+
+On 2026-11-30 (D10 of the v10 prompts) the owner closed this Task: its
+criterion was already accepted. Any item above that lies outside the
+criterion stays an open limit with its named owner, not a condition of
+this Task.
 
 ## Handoff
 

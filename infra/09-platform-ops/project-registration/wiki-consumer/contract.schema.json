@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hyhome:wiki-consumer:contract:v1",
+  "title": "wiki-consumer-contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "contract", "spec", "observed_at", "owners", "reuses", "product", "sources", "collection_completeness", "resources", "consumers", "data_ownership", "operations", "handoffs", "backlog"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "contract": {"const": "wiki-consumer"},
+    "spec": {"const": "SPEC-0274"},
+    "observed_at": {"type": "string", "format": "date"},
+    "owners": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"type": "string", "minLength": 1},
+      "propertyNames": {"pattern": "^[a-z][a-z0-9-]{1,40}$"}
+    },
+    "reuses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "id", "scope"],
+        "properties": {
+          "path": {"$ref": "#/$defs/repo_path"},
+          "id": {"type": "string", "pattern": "^urn:hyhome:"},
+          "scope": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "visibility", "template", "project_id", "components"],
+      "properties": {
+        "repository": {"$ref": "#/$defs/slot"},
+        "visibility": {"$ref": "#/$defs/slot"},
+        "project_id": {"$ref": "#/$defs/slot"},
+        "template": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["repository", "generation_ref", "generation_revision", "knowledge_ref", "owner"],
+          "properties": {
+            "repository": {"const": "buenhyden/Project-Template"},
+            "generation_ref": {"const": "main"},
+            "generation_revision": {"$ref": "#/$defs/sha"},
+            "knowledge_ref": {"const": "dev"},
+            "owner": {"$ref": "#/$defs/owner"}
+          }
+        },
+        "components": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "status", "owner"],
+            "properties": {
+              "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,40}$"},
+              "kind": {"enum": ["api", "worker", "ui"]},
+              "status": {"enum": ["PLANNED_OUTPUT", "BLOCKED"]},
+              "owner": {"$ref": "#/$defs/owner"}
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["repository", "ref", "revision", "visibility", "rights", "collect", "include", "exclude", "tree", "topics", "source_types"],
+        "properties": {
+          "repository": {"enum": ["buenhyden/blog-data", "buenhyden/Project-Template", "buenhyden/hy-home.docker", "buenhyden/hy-home.k8s"]},
+          "ref": {"enum": ["dev", "main"]},
+          "revision": {"$ref": "#/$defs/sha"},
+          "visibility": {"enum": ["public", "private"]},
+          "rights": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["license", "basis", "granted_by", "granted_on"],
+            "properties": {
+              "license": {"type": "string", "minLength": 1},
+              "basis": {"enum": ["owner-grant", "unverified"]},
+              "granted_by": {"type": ["string", "null"]},
+              "granted_on": {"type": ["string", "null"], "format": "date"}
+            }
+          },
+          "collect": {"enum": ["allowed", "candidate"]},
+          "include": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/repo_path"}},
+          "exclude": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["path", "reason"],
+              "properties": {"path": {"$ref": "#/$defs/repo_path"}, "reason": {"type": "string", "minLength": 1}}
+            }
+          },
+          "tree": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["truncated", "entries", "submodules", "symlinks", "lfs"],
+            "properties": {
+              "truncated": {"type": "boolean"},
+              "entries": {"type": "integer", "minimum": 1},
+              "submodules": {"type": "array", "items": {"$ref": "#/$defs/repo_path"}},
+              "symlinks": {"type": "integer", "minimum": 0},
+              "lfs": {"type": "boolean"}
+            }
+          },
+          "topics": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "source_types": {"type": "array", "minItems": 1, "items": {"enum": ["markdown-note", "markdown-doc", "config", "code", "template"]}}
+        }
+      }
+    },
+    "collection_completeness": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "resources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "service", "allocation", "access", "owner"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,40}$"},
+          "kind": {"enum": ["database", "vector", "object", "cache", "queue", "model", "identity", "secret", "telemetry", "workflow"]},
+          "service": {"type": "string", "minLength": 1},
+          "allocation": {"$ref": "#/$defs/slot"},
+          "access": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["read", "write", "embed", "generate", "migrate", "login", "secret-read", "emit", "enqueue", "consume"]}},
+          "owner": {"$ref": "#/$defs/owner"}
+        }
+      }
+    },
+    "consumers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["client", "host", "functions", "transport", "status", "owner"],
+        "properties": {
+          "client": {"type": "string", "pattern": "^CL-"},
+          "host": {"enum": ["A", "B"]},
+          "functions": {"type": "array", "minItems": 1, "items": {"enum": ["lookup", "evidence", "citation"]}},
+          "transport": {"enum": ["http", "http-or-mcp"]},
+          "status": {"enum": ["PLANNED_OUTPUT", "BLOCKED"]},
+          "owner": {"$ref": "#/$defs/owner"}
+        }
+      }
+    },
+    "data_ownership": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["data", "class", "owner", "deletion"],
+        "properties": {
+          "data": {"type": "string", "minLength": 1},
+          "class": {"enum": ["original", "derived"]},
+          "owner": {"$ref": "#/$defs/owner"},
+          "deletion": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "operations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capacity", "cost", "rpo_seconds", "rto_seconds", "backup", "revocation"],
+      "properties": {
+        "capacity": {"$ref": "#/$defs/slot"},
+        "cost": {"$ref": "#/$defs/slot"},
+        "rpo_seconds": {"$ref": "#/$defs/slot"},
+        "rto_seconds": {"$ref": "#/$defs/slot"},
+        "backup": {"$ref": "#/$defs/slot"},
+        "revocation": {"$ref": "#/$defs/slot"}
+      }
+    },
+    "handoffs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "producer", "consumer", "contract", "inputs", "direct_acceptance", "integrated_acceptance", "state", "blocked_by", "recovery"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^WIKI-01-H[0-9]{2}$"},
+          "producer": {"$ref": "#/$defs/owner"},
+          "consumer": {"$ref": "#/$defs/owner"},
+          "contract": {"type": "string", "minLength": 1},
+          "inputs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "direct_acceptance": {"type": "string", "minLength": 1},
+          "integrated_acceptance": {"type": "string", "minLength": 1},
+          "state": {"enum": ["READY", "PRODUCER_READY", "BLOCKED", "BLOCKED_DEPENDENCY"]},
+          "blocked_by": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "recovery": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "backlog": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["work", "owner", "takes", "precondition"],
+        "properties": {
+          "work": {"type": "string", "pattern": "^(WIKI-0[2-7]|NET-W0[1-4])$"},
+          "owner": {"$ref": "#/$defs/owner"},
+          "takes": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "precondition": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "repo_path": {"type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*/?$"},
+    "owner": {"type": "string", "pattern": "^([a-z][a-z0-9-]{1,40}|WIKI-0[1-7]|NET-W0[1-4]|@buenhyden)$"},
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "status", "owner", "need"],
+      "properties": {
+        "value": {"type": ["string", "integer", "null"]},
+        "status": {"enum": ["CONFIRMED", "PLANNED_OUTPUT", "BLOCKED"]},
+        "owner": {"$ref": "#/$defs/owner"},
+        "need": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

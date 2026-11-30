@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "project_id": "hy-home-llm-wiki",
+  "engines": {
+    "trigger": "n8n",
+    "scheduler": "n8n",
+    "dispatcher": "n8n",
+    "job_store": "wiki-app",
+    "worker": "wiki-app",
+    "retry_owner": "wiki-app owns job attempts; n8n only reconciles by idempotency key and resubmits on the next run with the same key",
+    "airflow": "not used: no batch need; a backfill is a Wiki job with a predecessor job ID"
+  },
+  "endpoint": {
+    "value": null,
+    "status": "PLANNED_OUTPUT",
+    "placeholder": "http://wiki-api.invalid:8080",
+    "owner": "wiki-app"
+  },
+  "secret_refs": [
+    {"name": "wiki-dispatch-api", "kind": "httpHeaderAuth", "status": "PLANNED_OUTPUT", "owner": "WIKI-04"}
+  ],
+  "jobs": [
+    {
+      "id": "source-refresh",
+      "definition_version": 1,
+      "owner": "wiki-app",
+      "trigger": "schedule",
+      "workflow": "workflow.json",
+      "credential_ref": "wiki-dispatch-api",
+      "input_schema": "urn:hyhome:wiki-preparation:job-outbox-handoff:v1",
+      "sources": [
+        "buenhyden/blog-data@dev",
+        "buenhyden/Project-Template@dev",
+        "buenhyden/hy-home.docker@main",
+        "buenhyden/hy-home.k8s@main"
+      ],
+      "idempotency_key": "source-refresh:<UTC date>",
+      "max_attempts": 3,
+      "deadline_minutes": 60
+    }
+  ],
+  "deployments": [
+    {
+      "job": "source-refresh",
+      "definition_version": 1,
+      "registration_id": null,
+      "state": "not-registered",
+      "active": false,
+      "rollback": "deactivate the registered copy, then delete it; this public JSON stays the source"
+    }
+  ]
+}

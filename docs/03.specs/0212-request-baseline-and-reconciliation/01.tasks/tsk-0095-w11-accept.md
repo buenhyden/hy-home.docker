@@ -1,10 +1,10 @@
 ---
 title: "W11 Acceptance Task"
-version: "0.5.0"
+version: "0.6.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-11-19"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0095"
 parent_ids:
@@ -96,6 +96,7 @@ whole-stack start ban stays.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0095 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0095 | ready | in-progress | #prerequisite-ledger |
+| SPEC-0212-TSK-0095 | in-progress | completed | #criterion-decisions |
 
 ### Blockers and Decisions
 
@@ -131,6 +132,11 @@ None.
 The owner accepted criterion 151 on 2026-11-19.
 
 The runtime remainders above stay open with their next checks.
+
+On 2026-11-30 (D10 of the v10 prompts) the owner closed this Task: its
+criterion was already accepted. Any item above that lies outside the
+criterion stays an open limit with its named owner, not a condition of
+this Task.
 
 ## Handoff
 

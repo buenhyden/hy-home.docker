@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "project_id": "hy-home-llm-wiki",
+  "alias": "hy-home-llm-wiki",
+  "collection": "hy-home-llm-wiki-g0001",
+  "vectors": {"size": 768, "distance": "Cosine"},
+  "payload_indexes": {
+    "source_repository": "keyword",
+    "source_revision": "keyword",
+    "path": "keyword",
+    "generation": "integer",
+    "acl": "keyword",
+    "language": "keyword",
+    "chunker_version": "keyword",
+    "tombstoned": "bool"
+  },
+  "embedding": {
+    "host": "server B native Ollama",
+    "model": "embeddinggemma-2:740m",
+    "digest": "f4981a15b99858ad1f2e0729416e526be7b4f428291b40082b9e4f7b27b5f62f",
+    "ollama_version": "0.40.19",
+    "endpoint": "/api/embed",
+    "dimension": 768,
+    "query_prefix": "task: search result | query: ",
+    "document_prefix": "title: none | text: ",
+    "truncate": false,
+    "max_input_tokens": 2048,
+    "placement": "GPU on server B, 531 MB in VRAM, llama.cpp runner, 5 minute keep-alive",
+    "client": {
+      "connect_timeout_seconds": 5,
+      "request_timeout_seconds": 60,
+      "max_concurrency": 2,
+      "batch_size": 32,
+      "measured_chunks_per_second": 50,
+      "on_unavailable": "fail the run as PARTIAL; never publish a generation with missing vectors"
+    }
+  },
+  "access": {
+    "reader": {"name": "alias", "access": "r"},
+    "collector": {"name": "collection", "access": "rw"},
+    "provision": "management key on server A only"
+  }
+}

@@ -1,10 +1,10 @@
 ---
 title: "W08 Session Analysis Task"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-11-19"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0085"
 parent_ids:
@@ -77,6 +77,7 @@ ran again.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0085 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0085 | ready | in-progress | #w156-design |
+| SPEC-0212-TSK-0085 | in-progress | completed | #criterion-decisions |
 
 ### Blockers and Decisions
 
@@ -129,6 +130,11 @@ observed (Missed-window catch-up observed).
 The first daily run at 2026-11-19 03:00 KST is observed (First 03:00 run);
 a catch-up after a missed firing was observed on 2026-11-19. The three accepted candidates need their own
 approved Task before anything changes.
+
+On 2026-11-30 (D10 of the v10 prompts) the owner closed this Task: its
+criterion was already accepted. Any item above that lies outside the
+criterion stays an open limit with its named owner, not a condition of
+this Task.
 
 ## Handoff
 

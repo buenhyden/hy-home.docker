@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "contract": "wiki-consumer",
+  "spec": "SPEC-0274",
+  "observed_at": "2026-11-30",
+  "owners": {
+    "docker": "buenhyden/hy-home.docker: shared services, ingress, identity, backup and observability as provider",
+    "wiki-app": "independent Wiki workspace: API, UI, collectors, normalization, search, evidence, authorization enforcement, app Compose, workers and migrations (not created on 2026-11-30)",
+    "blog-data": "buenhyden/blog-data: Vault content, renderer, vault-notes collection and ACK",
+    "project-template": "buenhyden/Project-Template: generation contract (main) and knowledge input (dev)",
+    "k8s": "buenhyden/hy-home.k8s: knowledge source only; no Wiki deployment is selected"
+  },
+  "reuses": [
+    {"path": "infra/09-platform-ops/project-registration/wiki-preparation/schemas/consumer-manifest.schema.json", "id": "urn:hyhome:wiki-preparation:consumer-manifest:v1", "scope": "synthetic preparation only (SPEC-0204 TSK-0008); the registration document is written once the project ID is approved"},
+    {"path": "infra/09-platform-ops/project-registration/wiki-preparation/schemas/source-artifact.schema.json", "id": "urn:hyhome:wiki-preparation:source-artifact:v1", "scope": "per-artifact provenance, ACL, tombstone and generation fields the collector emits"},
+    {"path": "infra/09-platform-ops/project-registration/wiki-preparation/schemas/job-outbox-handoff.schema.json", "id": "urn:hyhome:wiki-preparation:job-outbox-handoff:v1", "scope": "job, outbox and verified-generation publication; revocation and deletion replay first"},
+    {"path": "infra/09-platform-ops/project-registration/wiki-preparation/schemas/blog-data-handoff.schema.json", "id": "urn:hyhome:wiki-preparation:blog-data-handoff:v1", "scope": "bounded candidate handoff to blog-data; final publication stays with blog-data"}
+  ],
+  "product": {
+    "repository": {"value": "buenhyden/hy-home.llm-wiki", "status": "CONFIRMED", "owner": "@buenhyden", "need": "name chosen by the owner on 2026-11-30; not created yet"},
+    "visibility": {"value": null, "status": "BLOCKED", "owner": "@buenhyden", "need": "public or private before generation from Project-Template main"},
+    "project_id": {"value": "hy-home-llm-wiki", "status": "CONFIRMED", "owner": "@buenhyden", "need": "chosen by the owner on 2026-11-30; the repository name with the dot as a hyphen, because IDs allow no dot"},
+    "template": {"repository": "buenhyden/Project-Template", "generation_ref": "main", "generation_revision": "ee4f409cc03118627ded88b69ba304ef8b5f0aef", "knowledge_ref": "dev", "owner": "project-template"},
+    "components": [
+      {"id": "wiki-api", "kind": "api", "status": "PLANNED_OUTPUT", "owner": "wiki-app"},
+      {"id": "wiki-collector", "kind": "worker", "status": "PLANNED_OUTPUT", "owner": "wiki-app"},
+      {"id": "wiki-indexer", "kind": "worker", "status": "PLANNED_OUTPUT", "owner": "wiki-app"}
+    ]
+  },
+  "sources": [
+    {
+      "repository": "buenhyden/blog-data", "ref": "dev", "revision": "7fd49727b340c8397de8746798efe879b95e2832", "visibility": "private",
+      "rights": {"license": "none (no LICENSE file)", "basis": "owner-grant", "granted_by": "@buenhyden", "granted_on": "2026-11-30"},
+      "collect": "allowed",
+      "include": ["20_ZK/", "30_PARA/", "content/", "docs/", "README.md"],
+      "exclude": [
+        {"path": "10_Inbox/", "reason": "unreviewed captures that may hold third-party text"},
+        {"path": "40_Journal/", "reason": "personal journal; not granted for the Wiki"},
+        {"path": "50_Calendar/", "reason": "personal calendar; not granted for the Wiki"},
+        {"path": "60_Assets/", "reason": "binary and third-party assets"},
+        {"path": "site/", "reason": "built site and the site/pages submodule of buenhyden.github.io, outside the four sources"},
+        {"path": ".claude/", "reason": "symlinked agent skills, not knowledge content"}
+      ],
+      "tree": {"truncated": false, "entries": 4201, "submodules": ["site/pages"], "symlinks": 34, "lfs": false},
+      "topics": ["personal knowledge notes", "non-development topics", "development notes"],
+      "source_types": ["markdown-note", "markdown-doc"]
+    },
+    {
+      "repository": "buenhyden/Project-Template", "ref": "dev", "revision": "3ead646833f8237474ab3174fe6b6f164fad5a0f", "visibility": "private",
+      "rights": {"license": "none (no LICENSE file)", "basis": "owner-grant", "granted_by": "@buenhyden", "granted_on": "2026-11-30"},
+      "collect": "allowed",
+      "include": ["docs/", "README.md", "DESIGN.md", "CONTRIBUTING.md"],
+      "exclude": [
+        {"path": ".env.example", "reason": "environment names only; not knowledge content"},
+        {"path": ".secrets.baseline", "reason": "secret scanner baseline"}
+      ],
+      "tree": {"truncated": false, "entries": 1164, "submodules": [], "symlinks": 0, "lfs": false},
+      "topics": ["software engineering templates", "development workflow"],
+      "source_types": ["markdown-doc", "template"]
+    },
+    {
+      "repository": "buenhyden/hy-home.docker", "ref": "main", "revision": "c4f880855457ea8d7e19de7ba16fbed97bd699b3", "visibility": "public",
+      "rights": {"license": "none (no LICENSE file)", "basis": "owner-grant", "granted_by": "@buenhyden", "granted_on": "2026-11-30"},
+      "collect": "allowed",
+      "include": ["docs/", "infra/", "README.md"],
+      "exclude": [
+        {"path": "secrets/", "reason": "secret material layout"},
+        {"path": "_workspace/", "reason": "ignored scratch and packaged prompt inputs"}
+      ],
+      "tree": {"truncated": false, "entries": 2712, "submodules": [], "symlinks": 0, "lfs": false},
+      "topics": ["home infrastructure operations", "Docker Compose services"],
+      "source_types": ["markdown-doc", "config"]
+    },
+    {
+      "repository": "buenhyden/hy-home.k8s", "ref": "main", "revision": "cbde9cd161c4a4dbf93564a1ca9179b42f9bc941", "visibility": "public",
+      "rights": {"license": "none (no LICENSE file)", "basis": "owner-grant", "granted_by": "@buenhyden", "granted_on": "2026-11-30"},
+      "collect": "allowed",
+      "include": ["docs/", "gitops/", "README.md"],
+      "exclude": [
+        {"path": ".claude/", "reason": "symlinked agent skills, not knowledge content"}
+      ],
+      "tree": {"truncated": false, "entries": 1011, "submodules": [], "symlinks": 17, "lfs": false},
+      "topics": ["Kubernetes GitOps platform"],
+      "source_types": ["markdown-doc", "config"]
+    }
+  ],
+  "collection_completeness": [
+    "Pin each run to one immutable revision; the ref is only the selector.",
+    "A recursive tree with truncated=true is incomplete: walk the subtrees without recursion and record the walk; a run that cannot finish is PARTIAL.",
+    "Every paginated listing must reach its last page; a missing page makes the run PARTIAL.",
+    "A read error, a rate limit or a permission denial makes the run PARTIAL or BLOCKED and names the path.",
+    "Submodules are not followed; symlinks are recorded, never followed outside the source; LFS pointers are recorded, never treated as content.",
+    "A PARTIAL or BLOCKED run publishes nothing, never advances the verified checkpoint or generation, and never infers deletion from a missing entry.",
+    "Deletion and rights revocation replay before new content; only a verified generation is published."
+  ],
+  "resources": [
+    {"id": "wiki-db", "kind": "database", "service": "dev-pg/internal", "allocation": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-02", "need": "infra/04-data/dev-db/pg/provision/hy-home-llm-wiki.json: database hy_home_llm_wiki_db, schema llm_wiki, owner, migrator, runtime and reader roles without BYPASSRLS; isolated run passed (SPEC-0274 TSK-0002); creation on dev-pg held by the owner"}, "access": ["read", "write", "migrate"], "owner": "WIKI-02"},
+    {"id": "wiki-vector", "kind": "vector", "service": "qdrant/internal", "allocation": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-02", "need": "infra/04-data/qdrant/provision/hy-home-llm-wiki.json: collection hy-home-llm-wiki-g0001 behind alias hy-home-llm-wiki, 768 Cosine; reader r on the alias, collector rw on the generation collection, management key on server A only; isolated run passed; creation held by the owner"}, "access": ["read", "write"], "owner": "WIKI-02"},
+    {"id": "wiki-object", "kind": "object", "service": "seaweedfs-s3/internal", "allocation": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-02", "need": "not applied: originals stay in Git and the app has shown no object need; a bucket or prefix with a scoped identity follows a real need"}, "access": ["read", "write"], "owner": "WIKI-02"},
+    {"id": "wiki-cache", "kind": "cache", "service": "dev-valkey/internal", "allocation": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-02", "need": "not applied: no cache or queue need shown; a projects.tsv line would render an ACL user at the next dev-valkey start"}, "access": ["read", "write"], "owner": "WIKI-02"},
+    {"id": "wiki-embedding", "kind": "model", "service": "external:server-b-ollama", "allocation": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-02", "need": "embeddinggemma-2:740m (digest f4981a15b998) on server B Ollama 0.40.19 through /api/embed with task prompts and truncate:false; 768 dimensions; inputs over about 2,048 tokens get 413, so chunks stay under it; on GPU, about 50 chunks/s saturated from batch 8, so concurrency 2, batch 32, connect timeout 5 s and request timeout 60 s; an unreachable server B fails the run as PARTIAL; model digest is recorded per generation and a new digest means a new generation"}, "access": ["embed", "generate"], "owner": "WIKI-02"},
+    {"id": "wiki-identity", "kind": "identity", "service": "keycloak/router/keycloak", "allocation": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-04", "need": "access-policy.json: Keycloak SSO for the UI and operator only; per-client bearer tokens for Hermes A, OpenClaw B and the n8n dispatch with wiki:search, wiki:evidence or wiki:jobs, 90-day lifetime, hash verification in the app; no browser session as a machine credential"}, "access": ["login"], "owner": "WIKI-04"},
+    {"id": "wiki-secrets", "kind": "secret", "service": "openbao/internal", "allocation": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-04", "need": "infra/03-security/openbao/config/policies/wiki-api.hcl, wiki-worker.hcl and wiki-migrator.hcl: exact read-only KV paths that match each principal's declared stores, with the migrator credential only in the migration job's policy, under secret/projects/hy-home-llm-wiki/ for AppRoles with 1 h tokens; rotation and revocation passed on an isolated dev server (SPEC-0274 TSK-0004); not applied on the live OpenBao"}, "access": ["secret-read"], "owner": "WIKI-04"},
+    {"id": "wiki-jobs", "kind": "workflow", "service": "n8n/internal", "allocation": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-03", "need": "infra/07-workflow/n8n/workloads/wiki-dispatch/: inactive n8n source-refresh dispatch to the Wiki job API with an idempotency key, reconcile-before-resend and the decision policy; Airflow not used; registration and activation wait for the endpoint and the wiki-dispatch-api credential"}, "access": ["enqueue", "consume"], "owner": "WIKI-03"},
+    {"id": "wiki-telemetry", "kind": "telemetry", "service": "alloy/internal", "allocation": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-05", "need": "service.name, bounded metric labels, alerts and dashboards"}, "access": ["emit"], "owner": "WIKI-05"}
+  ],
+  "consumers": [
+    {"client": "CL-HERMES-A", "host": "A", "functions": ["lookup", "evidence", "citation"], "transport": "http-or-mcp", "status": "PLANNED_OUTPUT", "owner": "NET-W03"},
+    {"client": "CL-OPENCLAW-B", "host": "B", "functions": ["lookup", "evidence", "citation"], "transport": "http-or-mcp", "status": "PLANNED_OUTPUT", "owner": "NET-W03"}
+  ],
+  "data_ownership": [
+    {"data": "source files in the four repositories", "class": "original", "owner": "@buenhyden", "deletion": "deleted or revoked at the source; the Wiki tombstones it and stops search, citation and export"},
+    {"data": "Vault notes and the vault-notes collection", "class": "original", "owner": "blog-data", "deletion": "blog-data owns it; the Wiki neither reuses nor deletes vault-notes"},
+    {"data": "chunks, vectors, graph and indexes", "class": "derived", "owner": "wiki-app", "deletion": "rebuilt from a verified generation; a tombstone removes them before new content"},
+    {"data": "answers, citations and caches", "class": "derived", "owner": "wiki-app", "deletion": "never served from a cache after revocation or a failed permission check"}
+  ],
+  "operations": {
+    "capacity": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-02", "need": "estimate from the four sources on 2026-11-30: 2,420 files, 90.7 MiB, about 24,000 chunks and 70 MiB of vectors per generation; a full re-embed takes about 8 minutes at the measured rate; quota set from the first real load"},
+    "cost": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-02", "need": "model and storage cost per refresh on the shared hosts"},
+    "rpo_seconds": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-05", "need": "owner tolerance; the Wiki database inherits dev-pg pgBackRest with continuous WAL archive (370 archived, 0 failed on 2026-11-30) and daily full or differential backups, so the achievable point is the last archived WAL segment"},
+    "rto_seconds": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-05", "need": "owner target; an isolated synthetic drill restored to an independent target and served the alias in 12.9 s, which is not a production value"},
+    "backup": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-05", "need": "operations-contract.json: database through dev-pg pgBackRest and Restic offsite; Qdrant generations regenerated from the restored database instead of backed up; tombstones applied before regeneration; independent restore drill passed in isolation (SPEC-0274 TSK-0005)"},
+    "revocation": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-04", "need": "client token hash deletion, AppRole secret ID destroy and token revoke, Qdrant tokens with exp of at most 24 h; retrieval-response.schema.json fixes NO_EVIDENCE, TIME_SCOPE_UNRESOLVED, AUTH_DENIED, AUTH_UNAVAILABLE and SEARCH_ERROR; the app enforces them on every request"}
+  },
+  "handoffs": [
+    {"id": "WIKI-01-H01", "producer": "@buenhyden", "consumer": "project-template", "contract": "Generate the Wiki repository from Project-Template main at the recorded revision and verify its identity after generation", "inputs": ["repository name", "visibility", "location"], "direct_acceptance": "repository exists with the template identity and the recorded main revision", "integrated_acceptance": "WIKI-07", "state": "BLOCKED", "blocked_by": ["product.visibility"], "recovery": "delete the generated repository and regenerate; no Docker change depends on it"},
+    {"id": "WIKI-01-H02", "producer": "docker", "consumer": "wiki-app", "contract": "This contract: sources, rights, completeness rules, resources, consumers, data ownership and open values", "inputs": ["wiki-consumer.json", "contract.schema.json"], "direct_acceptance": "check-wiki-consumer.py exits 0 and its refusal tests pass", "integrated_acceptance": "WIKI-07", "state": "PRODUCER_READY", "blocked_by": [], "recovery": "revert the contract commit"},
+    {"id": "WIKI-01-H03", "producer": "wiki-app", "consumer": "docker", "contract": "Git collector completeness: truncated tree, pagination, read errors, submodule, LFS and symlink handling; PARTIAL never advances the checkpoint", "inputs": ["collection_completeness", "sources"], "direct_acceptance": "collector tests show PARTIAL on a truncated tree, a missing page and a read error", "integrated_acceptance": "WIKI-07", "state": "BLOCKED_DEPENDENCY", "blocked_by": ["product.visibility"], "recovery": "discard the partial run; the last verified generation stays published"},
+    {"id": "WIKI-01-H04", "producer": "wiki-app", "consumer": "blog-data", "contract": "Candidate notes to blog-data through the blog-data handoff schema; blog-data applies, renders and ACKs", "inputs": ["blog-data-handoff.schema.json"], "direct_acceptance": "blog-data accepts a candidate with the exact base revision and write-set", "integrated_acceptance": "WIKI-07", "state": "BLOCKED_DEPENDENCY", "blocked_by": ["product.visibility"], "recovery": "blog-data rejects the candidate; nothing is written"},
+    {"id": "WIKI-01-H05", "producer": "docker", "consumer": "wiki-app", "contract": "Shared resource allocations, credentials and backups named in resources and operations", "inputs": ["product.project_id", "resources"], "direct_acceptance": "WIKI-02, WIKI-04 and WIKI-05 direct tests", "integrated_acceptance": "WIKI-07", "state": "BLOCKED", "blocked_by": ["wiki-db.allocation", "wiki-vector.allocation"], "recovery": "drop the allocation; shared services keep running"}
+  ],
+  "backlog": [
+    {"work": "WIKI-02", "owner": "WIKI-02", "takes": ["wiki-db", "wiki-vector", "wiki-object", "wiki-cache", "wiki-embedding", "capacity", "cost"], "precondition": "designed and tested in isolation (SPEC-0274 TSK-0002); live creation waits for the owner"},
+    {"work": "WIKI-03", "owner": "WIKI-03", "takes": ["wiki-jobs", "WIKI-01-H03"], "precondition": "dispatch defined and tested in isolation (SPEC-0274 TSK-0003); registration waits for the Wiki job API"},
+    {"work": "WIKI-04", "owner": "WIKI-04", "takes": ["wiki-identity", "wiki-secrets", "revocation"], "precondition": "policies, access contract and retrieval states done (SPEC-0274 TSK-0004); issue only for allocated resources: the three dev-pg password secrets, Qdrant tokens with a short exp and the client tokens"},
+    {"work": "WIKI-05", "owner": "WIKI-05", "takes": ["wiki-telemetry", "rpo_seconds", "rto_seconds", "backup"], "precondition": "allocated resources from WIKI-02"},
+    {"work": "WIKI-06", "owner": "WIKI-06", "takes": ["common Wiki parent documents", "old D14 disposition"], "precondition": "none; runs with the related changes"},
+    {"work": "WIKI-07", "owner": "WIKI-07", "takes": ["WIKI-01-H01", "WIKI-01-H02", "WIKI-01-H04", "WIKI-01-H05", "one development and two non-development topics from the app"], "precondition": "the Wiki app runs"},
+    {"work": "NET-W03", "owner": "NET-W03", "takes": ["CL-HERMES-A", "CL-OPENCLAW-B"], "precondition": "Wiki endpoint and client credential exist"}
+  ]
+}

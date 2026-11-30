@@ -559,7 +559,8 @@
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "browser on server B (observed 2026-11-26 to 2026-11-29)",
+    "operator browser on A"
    ],
    "auth": "Hermes dashboard OIDC (own login); upstream host systemd 10.250.1.128:9119",
    "b_access": "Browser dashboard (NET-W03 confirms the OIDC client and B use)",
@@ -1926,6 +1927,7 @@
    "status": "NOT_RUN",
    "handoff": [
     "NET-W02-H01",
+    "NET-W03-H03",
     "NET-W04-H01"
    ]
   },
@@ -2132,55 +2134,67 @@
    "id": "NET-W02-H01",
    "owner": "NET-W02",
    "item": "B resolves every routed name under hy.home.arpa to A 192.168.0.13 and trusts the gateway CA; confirm the resolver location and that ADMIN_UI_ALLOWED_CIDRS admits B for dozzle, open-notebook and redisinsight",
-   "status": "open"
+   "status": "done (TSK-0002 E09, TSK-0003 E07): LAN DNS on server A; server B default resolution goes through it"
   },
   {
    "id": "NET-W02-H02",
    "owner": "NET-W02",
    "item": "Restrict the LAN host ports 3100, 3200, 4317, 4318 and 26379 to A's own addresses and the k3d networks with a DOCKER-USER rule (iptables backend observed), keeping 80 and 443 open to B; record the deny from B",
-   "status": "open"
+   "status": "done (TSK-0002 E09, E10, E13): applied on server A; server B deny observed; the hy-home.k8s Docker-bridge path stays open (no live k8s consumer runs today)"
   },
   {
    "id": "NET-W02-H03",
    "owner": "NET-W02",
    "item": "Review req-retry in gateway-standard-chain on non-idempotent and streaming routes (blog-export ACK, attestation, Hermes webhook, OTLP, qdrant-api writes, storybook-mcp, n8n) and narrow it where a retry can duplicate a write",
-   "status": "open"
+   "status": "closed NO_CHANGE (TSK-0002): Traefik retry re-sends only when the backend gives no reply, never on a status unless status is set, and not for POST, PATCH or LOCK unless retryNonIdempotentMethod is set; gateway-standard-chain sets none of these"
   },
   {
    "id": "NET-W02-H04",
    "owner": "NET-W02",
    "item": "Decide which non-internal data networks (obs_net, mng_data_net, object_net, ai_net, kafka_net, airflow_net, n8n_net, dev_data_net, mail_net, secrets_net) should be internal so members of internal networks do not gain egress",
-   "status": "open"
+   "status": "closed NO_CHANGE (TSK-0002 E14, owner decision 2026-11-30): kafka_net, secrets_net and object_net members keep egress through obs_net or edge_net, so internal removes nothing; the other candidates would break host publications (moby#36174) or Airflow egress"
   },
   {
    "id": "NET-W02-H05",
    "owner": "NET-W02",
    "item": "Measure the peer address Traefik sees on each source-allowlisted route (HOST_LAN_BIND_IP, BLOG_EXPORT_RECEIVER_IP, OPENCLAW_OTLP_SOURCE_IP) and confirm the allowlist and rate limit",
-   "status": "open"
+   "status": "closed NO_CHANGE (TSK-0002): access log 2026-11-26 to 2026-11-29 shows 192.168.0.22 on blog-export-read, openclaw-otlp, searxng-api, storybook-mcp and hermes-dashboard, 192.168.0.13 on blog-attestation-read, and the one A request to openclaw-otlp refused with 403; allowlists use the TCP peer (depth 0) and no forwarded headers are trusted"
   },
   {
    "id": "NET-W03-H01",
    "owner": "NET-W03",
    "item": "Hermes on A: searxng loopback or API, ingestion webhook, attestation, alloy 4320 and the Hermes dashboard OIDC client; persist the CA and credential references",
-   "status": "open"
+   "status": "closed NO_CHANGE (TSK-0003): Hermes on A uses loopback SearXNG, Alloy 4320 and crawl4ai, the blog-export attestation routes and its dashboard; TLS verifies through the OS store; no setting changed"
   },
   {
    "id": "NET-W03-H02",
    "owner": "NET-W03",
    "item": "Programs on B: OpenClaw OTLP and any search API use, blog-data export, ACK and qdrant-api; Windows CA trust and credential storage",
-   "status": "open"
+   "status": "done (TSK-0003 E07 and E08, TSK-0004 E04, E06 and E11): OpenClaw OTLP and search, blog-data export and qdrant-api, and the MCP client work from server B with the HOME root CA and the LAN DNS"
   },
   {
    "id": "NET-W04-H01",
    "owner": "NET-W04",
    "item": "From B, open each routed interface and record the expected UI or API answer, the SSO redirect where sso-auth applies, and the refusal of A-only routes",
-   "status": "open"
+   "status": "done (TSK-0004 E05): b-acceptance.ps1 on server B, 63 PASS and 0 FAIL on 2026-11-30, matching the Traefik log"
   },
   {
    "id": "NET-W04-H02",
    "owner": "NET-W04",
    "item": "After NET-W02-H02, record that B cannot reach the restricted direct ports and A-local consumers still can",
-   "status": "open"
+   "status": "done (TSK-0004 E05): from server B only 80 and 443 answer among 16 probed ports"
+  },
+  {
+   "id": "NET-W03-H03",
+   "owner": "NET-W03",
+   "item": "Server B: add an NRPT rule sending .hy.home.arpa to 192.168.0.13 after RUN-0111 step 3, retire the per-name hosts lines, and trust the HOME mkcert root CA (SHA-256 25:32:26:DD:37:10:C0:FD:C5:07:E6:F5:28:AF:5A:40:8C:CA:E2:A8:98:89:A8:03:F3:0F:9A:D6:C1:F7:BF:FA, valid to 2036-09-16) per runtime; never copy rootCA-key.pem",
+   "status": "done (TSK-0003 E07): NRPT .hy.home.arpa to 192.168.0.13 on server B, root CA trusted in both Root stores with the recorded fingerprint, hosts lines removed; B resolves through the LAN DNS"
+  },
+  {
+   "id": "NET-W03-H04",
+   "owner": "NET-W03",
+   "item": "OpenClaw on server B: web search did not reach searxng-api on 2026-11-30 after the owner set the provider; confirm the search provider and the RUN-0110 step 7 loopback proxy on B, then record one searxng-api 200 from 192.168.0.22",
+   "status": "done (TSK-0004 E11): two OpenClaw searches from 192.168.0.22 got 200 from searxng-api at 02:27 KST on 2026-11-30"
   }
  ],
  "outside_owner": [
@@ -2193,6 +2207,160 @@
    "listener": "0.0.0.0:22 and [::]:22 on A",
    "owner": "host operator (SSH)",
    "note": "Not a Compose interface"
+  },
+  {
+   "listener": "127.0.0.1:5353 (dnsmasq-hy-home, loopback) and 192.168.0.13:53 after RUN-0111 (dnsmasq-hy-home-lan)",
+   "owner": "server A host operator; configs in infra/01-gateway/lan-access",
+   "note": "Answers only hy.home.arpa"
+  }
+ ],
+ "clients": [
+  {
+   "id": "CL-HERMES-A",
+   "program": "Hermes Agent v0.23.5 (stable)",
+   "host": "A",
+   "account": "hyunyoun",
+   "runtime": "systemd user unit hermes-gateway (gateway run); system unit hyhome-hermes-dashboard on 10.250.1.128:9119 with EnvironmentFile ~/.hermes/.env",
+   "trust": "OS store /etc/ssl/certs (mkcert root installed); verified by curl and the bundled Python 3.14 ssl",
+   "dns": "/etc/hosts and the loopback dnsmasq on 127.0.0.1:5353",
+   "credentials": "names only, in ~/.hermes/.env (not read): SearXNG, Alloy OTLP bearer, blog-ingestion bearers, dashboard OIDC client",
+   "uses": [
+    {
+     "interface": "searxng/port/127.0.0.1:8890:8080",
+     "function": "web search_backend searxng, JSON results",
+     "status": "VERIFIED",
+     "evidence": "GET /search?format=json returned 59 results; observed 2026-11-30 from server A as hyunyoun"
+    },
+    {
+     "interface": "alloy/port/127.0.0.1:${ALLOY_HERMES_OTLP_HOST_PORT:-4320}:4320",
+     "function": "hermes-otel traces to http://127.0.0.1:4320/v1/traces",
+     "status": "VERIFIED",
+     "evidence": "Alloy receiver otlp.hermes accepted about 18,165 spans in 24 h (Prometheus otelcol_receiver_accepted_spans_total, 2026-11-30); a POST without the bearer returned 401"
+    },
+    {
+     "interface": "crawl4ai-loopback/port/127.0.0.1:11235:11235",
+     "function": "crawl4ai plugin /crawl",
+     "status": "VERIFIED",
+     "evidence": "/health 200; observed 2026-11-30 from server A as hyunyoun"
+    },
+    {
+     "interface": "file/blog-export.yml/blog-attestation-read",
+     "function": "research-report plugin reads the attestation queue",
+     "status": "VERIFIED",
+     "evidence": "119 x 2xx from 192.168.0.13; Traefik access log 2026-11-26 to 2026-11-29 (TSK-0002 E03)"
+    },
+    {
+     "interface": "file/blog-export.yml/blog-attestation",
+     "function": "research-report plugin posts attestations",
+     "status": "IMPLEMENTED_UNVERIFIED",
+     "evidence": "no attestation POST in the log window"
+    },
+    {
+     "interface": "file/hermes-webhook.yml/hermes-blog-ingestion-webhook",
+     "function": "research-report plugin ingestion webhook to n8n",
+     "status": "IMPLEMENTED_UNVERIFIED",
+     "evidence": "no webhook POST in the log window"
+    },
+    {
+     "interface": "file/hermes.yml/hermes-dashboard",
+     "function": "dashboard behind its own login",
+     "status": "VERIFIED",
+     "evidence": "302 to /login without a session; 575 x 2xx from a browser on 192.168.0.22; observed 2026-11-30 from server A as hyunyoun; Traefik access log 2026-11-26 to 2026-11-29 (TSK-0002 E03)"
+    }
+   ],
+   "external": "Model providers: default openai-api, fallbacks anthropic and nous (cloud, not changed); a custom provider at http://192.168.0.22:11434/v1 (native Ollama on B, OpenAI-compatible path, direct A to B per SPEC-0271): /api/tags and a gemma4:e2b chat answered; MCP servers: none configured",
+   "owner": "@buenhyden (host install); NET-W03-H01"
+  },
+  {
+   "id": "CL-OPENCLAW-NODE-A",
+   "program": "OpenClaw 2026.11.5 node host",
+   "host": "A",
+   "account": "hyunyoun",
+   "runtime": "systemd user unit openclaw-node: node run --host 127.0.0.1 --port 18789 --no-tls; gateway.mode remote",
+   "trust": "NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt in the unit",
+   "dns": "as server A",
+   "credentials": "gateway token in ~/.openclaw/openclaw.json (not printed)",
+   "uses": [],
+   "external": "Ollama provider baseUrl http://192.168.0.22:11434 with api ollama (native /api/chat, no /v1, as OpenClaw documents); models gemma4:e2b and bonsai-2:9b-q2_0 present on B",
+   "owner": "@buenhyden"
+  },
+  {
+   "id": "CL-OPENCLAW-B",
+   "program": "OpenClaw gateway on server B",
+   "host": "B",
+   "account": "not observed",
+   "runtime": "not observed (Windows native or WSL unknown)",
+   "trust": "HOME root CA in CurrentUser and LocalMachine Root (SHA-1 D52C07158497B798CF8A84CF7826E47EA72B6D62)",
+   "dns": "NRPT .hy.home.arpa to the LAN DNS 192.168.0.13 (2026-11-30); hosts lines removed",
+   "credentials": "OTLP bearer on B (not read)",
+   "uses": [
+    {
+     "interface": "file/openclaw-otlp.yml/openclaw-otlp",
+     "function": "OTLP traces, metrics and logs to Alloy",
+     "status": "VERIFIED",
+     "evidence": "980 x 200 and 101 x 401 from 192.168.0.22; one A request refused 403; Traefik access log 2026-11-26 to 2026-11-29 (TSK-0002 E03); Alloy receiver otlp.openclaw accepted about 4,268 spans in 24 h (2026-11-30)"
+    },
+    {
+     "interface": "searxng/router/searxng-api",
+     "function": "search API with preemptive Basic (RUN-0110 step 7)",
+     "status": "VERIFIED",
+     "evidence": "11 x 2xx from 192.168.0.22 on 2026-11-26 to 2026-11-29 (TSK-0002 E03); 2 x 200 for OpenClaw news searches at 02:27 KST on 2026-11-30 (TSK-0004 E11)"
+    }
+   ],
+   "external": "Local Ollama on B at http://127.0.0.1:11434 (SPEC-0271); not observable from A",
+   "owner": "@buenhyden; client steps NET-W03-H02 to H04 done (TSK-0003, TSK-0004)"
+  },
+  {
+   "id": "CL-BLOGDATA-B",
+   "program": "blog-data Gateway and Obsidian plugin on server B",
+   "host": "B",
+   "account": "not observed",
+   "runtime": "not observed",
+   "trust": "HOME root CA in CurrentUser and LocalMachine Root (SHA-1 D52C07158497B798CF8A84CF7826E47EA72B6D62)",
+   "dns": "NRPT .hy.home.arpa to the LAN DNS 192.168.0.13 (2026-11-30); hosts lines removed",
+   "credentials": "blog-export bearer, qdrant-api Basic and vault-notes r and rw tokens on B (not read)",
+   "uses": [
+    {
+     "interface": "file/blog-export.yml/blog-export-read",
+     "function": "export list and files",
+     "status": "VERIFIED",
+     "evidence": "33 x 2xx from 192.168.0.22; Traefik access log 2026-11-26 to 2026-11-29 (TSK-0002 E03)"
+    },
+    {
+     "interface": "file/blog-export.yml/blog-export-ack",
+     "function": "export ACK",
+     "status": "NOT_RUN",
+     "evidence": "no ACK on 2026-11-30 either; export read 200 (TSK-0004 E06)"
+    },
+    {
+     "interface": "qdrant/router/qdrant-api",
+     "function": "vault-notes index and query",
+     "status": "VERIFIED",
+     "evidence": "TSK-0129 E16 (wrong Basic 401, r token PUT 403, rw token PUT 200) on 2026-11-28; A refused 403 on 2026-11-30; index update from 192.168.0.22 on 2026-11-30: GET 200, POST 200 x15, PUT 200 x25 (TSK-0004 E06)"
+    }
+   ],
+   "external": "Local Ollama on B for embeddings (SPEC-0271)",
+   "owner": "@buenhyden"
+  },
+  {
+   "id": "CL-AGENTS-B",
+   "program": "Codex or Claude Code on server B (storybook-mcp)",
+   "host": "B",
+   "account": "not observed",
+   "runtime": "not observed",
+   "trust": "HOME root CA in CurrentUser and LocalMachine Root (SHA-1 D52C07158497B798CF8A84CF7826E47EA72B6D62)",
+   "dns": "NRPT .hy.home.arpa to the LAN DNS 192.168.0.13 (2026-11-30); hosts lines removed",
+   "credentials": "Keycloak OAuth for the MCP resource",
+   "uses": [
+    {
+     "interface": "storybook-mcp/router/storybook-mcp",
+     "function": "remote MCP over HTTP at /mcp",
+     "status": "VERIFIED",
+     "evidence": "15 x 2xx and 19 x 4xx (OAuth challenges) from 192.168.0.22; Traefik access log 2026-11-26 to 2026-11-29 (TSK-0002 E03); 2026-11-30 session: POST 200 x11, 202 x4, GET 200 x7, DELETE 200 x2 after OAuth 401 challenges (TSK-0004 E06)"
+    }
+   ],
+   "external": "none",
+   "owner": "@buenhyden"
   }
  ]
 }

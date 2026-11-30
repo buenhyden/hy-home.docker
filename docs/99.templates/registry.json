@@ -9824,8 +9824,8 @@
     "spec": {
       "prefix": "SPEC-",
       "width": 4,
-      "high_water": 273,
-      "next_number": 274,
+      "high_water": 274,
+      "next_number": 275,
       "reserved_history": [
         1,
         2,
@@ -10095,8 +10095,8 @@
     "operations-subject": {
       "prefix": "OPS-",
       "width": 4,
-      "high_water": 111,
-      "next_number": 112,
+      "high_water": 112,
+      "next_number": 113,
       "reserved_history": [
         5,
         7,

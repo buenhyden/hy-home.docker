@@ -120,6 +120,10 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_mng_valkey_acl",
                 "tests.validation.test_redisinsight_rehearsal",
                 "tests.validation.test_datastore_observation_rehearsal",
+                "tests.validation.test_wiki_shared_resources",
+                "tests.validation.test_wiki_dispatch",
+                "tests.validation.test_wiki_access",
+                "tests.validation.test_wiki_operations",
                 "tests.validation.test_datastore_rehearsal_boundary",
                 "tests.lib.ops.test_openbao_issuance",
                 "tests.lib.ops.test_openbao_issuance_trust",
@@ -176,7 +180,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
             arguments[1:boundary],
         )
         optional = arguments[boundary + 1 : -1]
-        self.assertEqual(31, len(optional))
+        self.assertEqual(37, len(optional))
         self.assertEqual(len(optional), len(set(optional)))
         self.assertTrue(
             all(scope.rsplit(".", 1)[0] in arguments[1:boundary] for scope in optional)
@@ -377,7 +381,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
         boundary = compose_arguments.index("--optional-runtime-skips")
         optional = compose_arguments[boundary + 1 : -1]
         self.assertNotIn(module, optional)
-        self.assertEqual(31, len(optional))
+        self.assertEqual(37, len(optional))
 
     def setUp(self) -> None:
         self.module = load_contract_module()

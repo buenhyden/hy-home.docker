@@ -1,10 +1,10 @@
 ---
 title: "W09 Cleanup Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-11-19"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0094"
 parent_ids:
@@ -83,6 +83,7 @@ held only `README.md`; nothing else was touched.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0094 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0094 | ready | in-progress | #survey-on-2026-11-19 |
+| SPEC-0212-TSK-0094 | in-progress | completed | #criterion-decisions |
 
 ### Blockers and Decisions
 
@@ -118,6 +119,11 @@ None.
 The owner accepted criterion 150 on 2026-11-19.
 
 The package is removed only in Q07-CUTOVER after acceptance.
+
+On 2026-11-30 (D10 of the v10 prompts) the owner closed this Task: its
+criterion was already accepted. Any item above that lies outside the
+criterion stays an open limit with its named owner, not a condition of
+this Task.
 
 ## Handoff
 

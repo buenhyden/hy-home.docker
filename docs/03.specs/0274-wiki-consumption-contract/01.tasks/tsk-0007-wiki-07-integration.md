@@ -1,0 +1,155 @@
+---
+title: "WIKI-07 Wiki Integration Acceptance Task"
+version: "0.1.0"
+type: "sdlc/task"
+status: "draft"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-11-30"
+layer: "specs"
+artifact_id: "SPEC-0274-TSK-0007"
+parent_ids:
+- "SPEC-0274-PLAN-0001"
+created: "2026-11-30"
+---
+
+# WIKI-07 Wiki Integration Acceptance Task
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Own AC-0031 to AC-0035 and W31 to W35 in the [Spec](../spec.md) and [Plan](../plan.md): prompt WIKI-07 of the v10 task package, work units WIKI-07-T01 to WIKI-07-T05.
+
+##### Inputs and Authority
+
+On 2026-11-30 the user asked to run `prompts/active/WIKI-07_integration_acceptance_delivery.md`, limited to its scope, through merge. Asked in this chat, the owner approved SPEC-0274 and its Plan and accepted AC-0001 to AC-0030 as producer acceptance, keeping the integration criteria of this Task open. Work ran in the primary checkout on branch `docs/wiki-07-acceptance` from `main` `bae840a57`; brief `wiki-07-acceptance` bound the changed files. No live resource, client setting or secret was changed or read. Direct user authorization is the authority; this record is not.
+
+#### Execution Log
+
+##### Work Performed
+
+| Area | Result |
+| --- | --- |
+| Binding (T01) | `buenhyden/hy-home.llm-wiki` does not exist and no repository was created under `buenhyden` since 2026-11-29, so there is no Wiki application, endpoint, image or credential to bind. Source heads against the WIKI-01 pins: Project-Template@dev and hy-home.k8s@main unchanged; blog-data@dev moved from `7fd49727b` to `512468a26` and hy-home.docker@main from `c4f880855` to `bae840a57`; the collector pins its own revision per run, so the contract pins stay as observed records |
+| Producers (T01) | On `main` `bae840a57` the three Wiki checkers report no violation and 80 Wiki tests pass with every opt-in isolated class running: PostgreSQL provisioning and RLS, Qdrant provisioning, tokens, switch and rollback, n8n import, OpenBao issue, rotation and revocation, promtool rules and the independent restore drill (13.1 s synthetic); no test container remains |
+| Regression (T04) | Read-only on server A: server B blog-data used `qdrant-api` (vault-notes) with 4914 × 200, 3 × 401 and 1 × 403 in 24 h; Alloy accepted 727 Hermes and 259 OpenClaw spans in the last hour; all 220 alert rules evaluate without error and no Wiki alert fires; Hermes and the OpenClaw node on A have no MCP server configured, so nothing points at a Docker-internal name or another host's loopback |
+| Product (T02 to T04) | BLOCKED_DEPENDENCY: representative topics, the four-source collection with failure injection, Hermes and OpenClaw use, model stop, worker restart, duplicate delivery, rotation, revocation and a real restore all need the Wiki application, which needs the repository visibility decision first (WIKI-01-H01) |
+| Documents (T05) | SPEC-0274 Spec and Plan approved; TSK-0001 to TSK-0006 completed with AC-0001 to AC-0030 accepted; this Task stays open for AC-0031 to AC-0035 |
+
+###### Test Selection
+
+| Area | Selection | Reason |
+| --- | --- | --- |
+| WIKI-01 to WIKI-06 checkers and tests | Rerun | `main` moved by 13 merges since the first runs |
+| Isolated container tests | Rerun | Images and provisioners must still match the running services |
+| NET-W04 network acceptance | Reuse | Same routes, LAN DNS and guard; no network change since SPEC-0273 TSK-0004 |
+| vault-notes, Hermes and OpenClaw OTLP, alert rules | Rerun read-only | Regression boundary of the shared services |
+| Product flow, client use, failure and restore | Blocked | No Wiki application |
+| v6 archive requirements and audit items | Unverified | Not in the package |
+
+###### External Sources
+
+| ID | Source | Checked | Applied |
+| --- | --- | --- | --- |
+| W-03 | [Qdrant Snapshots](https://qdrant.tech/documentation/snapshots/) | 2026-11-30 | The restore drill recreates the alias; reused |
+| W-04 | [Qdrant Ollama Embeddings](https://qdrant.tech/documentation/embeddings/ollama/) | 2026-11-30 | The embedding contract stays bound to the recorded digest |
+| W-07 | [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html) | 2026-11-30 | A 202 from the future Wiki API counts only as acceptance in the product test |
+| W-11 | [MCP Authorization 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) | 2026-11-30 | The client test records the protocol and SDK versions once MCP is configured |
+| W-13 | [OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) | 2026-11-30 | Refusal and revocation cases are required for both clients |
+| W-14 | [GitHub Merging a pull request](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request) | 2026-11-30 | Delivery waits for the required checks |
+| N-01 | [RFC 8375 home.arpa](https://www.rfc-editor.org/rfc/rfc8375.html) | 2026-11-30 | The Wiki route uses `wiki.hy.home.arpa` on the LAN DNS |
+| N-18 | [Import-Certificate](https://learn.microsoft.com/ko-kr/powershell/module/pki/import-certificate?view=windowsserver2025-ps) | 2026-11-30 | Server B already trusts the HOME root CA (NET-W03) |
+
+##### Blockers and Decisions
+
+- BLOCKED_DEPENDENCY: the Wiki application, after the owner's repository visibility decision (WIKI-01-H01), live resource creation (WIKI-02), credential issue (WIKI-04), the route (NET-W02) and the client entries (NET-W03).
+- Owner values: RPO and RTO targets (WIKI-05) and the sample topics, one development and two non-development, from the Wiki app owner.
+- Not re-verified: the shared v6 archive.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0031 | W31 | observation | GitHub API, 2026-11-30 | gh 2 | `gh repo view buenhyden/hy-home.llm-wiki`; `gh repo list buenhyden`; `gh api repos/<repo>/branches/<ref>` for the four sources | 0 | PASS | Repository absent; source heads as in Work Performed | true | - |
+| E02 | AC-0031 | W31 | automated | `main` `bae840a57` | Python 3 (.venv), docker | `HYHOME_INTEGRATION=1 .venv/bin/python -m unittest tests.validation.test_wiki_consumer_contract tests.validation.test_wiki_shared_resources tests.validation.test_wiki_dispatch tests.validation.test_wiki_access tests.validation.test_wiki_operations tests.lib.ops.test_wiki_preparation tests.validation.test_wiki_preparation_contracts`; the three Wiki checkers | 0 | PASS | 80 tests OK with no skip; violations=0 for consumer, dispatch and access | true | - |
+| E03 | AC-0031 | W31 | observation | Server A, 2026-11-30 | docker logs, Prometheus API, hermes, openclaw | Traefik `qdrant-api` statuses from 192.168.0.22 in 24 h; accepted spans by receiver in 1 h; rule health; `hermes mcp list`; `openclaw mcp list` | 0 | PASS | As in Work Performed | true | - |
+| E04 | AC-0032 | W32 | observation | Wiki application | - | Product knowledge, source and permission flow with failure injection | - | NOT_RUN | No Wiki application | true | - |
+| E05 | AC-0033 | W33 | observation | Hermes on A, OpenClaw on B | - | Wiki search, evidence, refusal and revocation from each client | - | NOT_RUN | No Wiki endpoint; no MCP entry on either client | true | - |
+| E06 | AC-0034 | W34 | observation | Wiki application and both hosts | - | Model stop, worker restart, duplicate delivery, rotation, revocation and an independent restore with measured RPO and RTO | - | NOT_RUN | No Wiki application; the synthetic drill in E02 is not a product restore | true | - |
+| E07 | AC-0035 | W35 | automated | Branch | Python 3 | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment`; `check-document-corpus-lifecycle.py` | 0 | PASS | No violation after the producer acceptance | true | - |
+
+##### Resolution Links
+
+None.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0031 | accept | pending | E01,E02,E03 | #remaining-conditions | - | @buenhyden | - |
+| AC-0032 | accept | pending | E04 | #remaining-conditions | - | @buenhyden | - |
+| AC-0033 | accept | pending | E05 | #remaining-conditions | - | @buenhyden | - |
+| AC-0034 | accept | pending | E06 | #remaining-conditions | - | @buenhyden | - |
+| AC-0035 | accept | pending | E07 | #remaining-conditions | - | @buenhyden | - |
+
+##### Remaining Conditions
+
+The integration criteria wait for the Wiki application. In order: the owner sets the repository visibility, the repository is generated from Project-Template `main`, the owner approves live resource creation, WIKI-04 issues credentials, NET-W02 adds the route, the app deploys with its OTLP receiver, NET-W03 registers the MCP entries on A and B, then E04 to E06 run and replace their NOT_RUN rows. AC-0031 and AC-0035 can be accepted with the others at that point or earlier by the owner.
+
+#### Handoff
+
+##### Promotion Receipt
+
+None yet: this Task records the binding, the reruns and the blocked integration.
+
+##### Next Owner
+
+@buenhyden for the repository visibility, live creation and the RPO and RTO targets; the Wiki application owner for the app and the sample topics; WIKI-02, WIKI-04, NET-W02 and NET-W03 for their live steps.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.

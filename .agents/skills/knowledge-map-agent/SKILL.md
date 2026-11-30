@@ -3,11 +3,11 @@ name: "knowledge-map-agent"
 description: "Use when tracked documentation navigation needs canonical ownership, safe source coverage, and corroboration of advisory graph output against tracked source."
 metadata:
   title: "knowledge-map-agent"
-  version: "2.2.2"
+  version: "2.2.3"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-11-19"
+  updated: "2026-11-30"
   function_id: "knowledge-map-agent"
   scope: "docs"
   owner_agent: "doc-writer"
@@ -27,11 +27,14 @@ confidential/generated surfaces must be known.
 
 ### When Not to Use
 
-No tracked generator writes a knowledge map any more. The LLM Wiki generator and
-its three generated indexes were retired on 2026-09-10 with the rest of the
+No tracked generator writes a knowledge map any more. The local index generator
+`scripts/knowledge/generate-llm-wiki.py` and its three generated indexes were
+retired on 2026-09-10 with the rest of the
 Stage 90 data category, so a request to "regenerate the index" has no subject.
 Navigation that survives is curated by hand, and `.agents/knowledge/` owns the
-routing from a repository surface to its canonical owner.
+routing from a repository surface to its canonical owner. The retired generator
+is not the independent LLM Wiki application that SPEC-0274 contracts; that work
+is not a knowledge-map request.
 
 ## Procedure
 

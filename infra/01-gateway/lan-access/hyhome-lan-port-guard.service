@@ -1,0 +1,14 @@
+[Unit]
+Description=Restrict LAN access to restricted-direct host ports (POL-0111)
+After=docker.service
+Requires=docker.service
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/lan-port-guard.sh apply
+ExecStop=/usr/local/sbin/lan-port-guard.sh rollback
+
+[Install]
+WantedBy=multi-user.target docker.service

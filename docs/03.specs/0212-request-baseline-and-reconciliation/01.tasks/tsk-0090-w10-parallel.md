@@ -1,10 +1,10 @@
 ---
 title: "W10 Parallel Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-11-19"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0090"
 parent_ids:
@@ -98,6 +98,7 @@ paths.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0090 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0090 | ready | in-progress | #w162-design |
+| SPEC-0212-TSK-0090 | in-progress | completed | #criterion-decisions |
 
 ### Blockers and Decisions
 
@@ -136,6 +137,11 @@ tamper RED.
 The owner accepted criterion 146 on 2026-11-19.
 
 A provider worker run and a larger sample of parallel gains remain open.
+
+On 2026-11-30 (D10 of the v10 prompts) the owner closed this Task: its
+criterion was already accepted. Any item above that lies outside the
+criterion stays an open limit with its named owner, not a condition of
+this Task.
 
 ## Handoff
 

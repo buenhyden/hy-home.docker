@@ -1,0 +1,383 @@
+{
+ "schema": "urn:hyhome:wiki-consumer:retrieval-response:v1",
+ "synthetic": true,
+ "cases": [
+  {
+   "name": "answered with evidence",
+   "expect": "valid",
+   "reason": "",
+   "response": {
+    "status": "ANSWERED",
+    "answer": "Synthetic answer.",
+    "generation_called": true,
+    "evidence": [
+     {
+      "source_repository": "buenhyden/hy-home.docker",
+      "source_revision": "c4f880855457ea8d7e19de7ba16fbed97bd699b3",
+      "path": "docs/README.md",
+      "span": {
+       "start": 0,
+       "end": 120
+      },
+      "effective_at": null,
+      "recorded_at": "2026-11-29T12:00:00Z",
+      "indexed_at": "2026-11-30T03:05:00Z",
+      "generation": 1,
+      "acl_checked_at": "2026-11-30T05:00:00Z",
+      "conflict": false,
+      "tombstoned": false
+     }
+    ],
+    "served_from_cache": false,
+    "time_scope": {
+     "requested": null,
+     "resolved": null
+    }
+   }
+  },
+  {
+   "name": "answered from a cache after a fresh ACL check",
+   "expect": "valid",
+   "reason": "",
+   "response": {
+    "status": "ANSWERED",
+    "answer": "Synthetic answer.",
+    "generation_called": true,
+    "evidence": [
+     {
+      "source_repository": "buenhyden/hy-home.docker",
+      "source_revision": "c4f880855457ea8d7e19de7ba16fbed97bd699b3",
+      "path": "docs/README.md",
+      "span": {
+       "start": 0,
+       "end": 120
+      },
+      "effective_at": null,
+      "recorded_at": "2026-11-29T12:00:00Z",
+      "indexed_at": "2026-11-30T03:05:00Z",
+      "generation": 1,
+      "acl_checked_at": "2026-11-30T05:00:00Z",
+      "conflict": false,
+      "tombstoned": false
+     }
+    ],
+    "served_from_cache": true,
+    "time_scope": {
+     "requested": null,
+     "resolved": null
+    }
+   }
+  },
+  {
+   "name": "no evidence calls no generation",
+   "expect": "valid",
+   "reason": "",
+   "response": {
+    "status": "NO_EVIDENCE",
+    "answer": null,
+    "generation_called": false,
+    "evidence": [],
+    "served_from_cache": false,
+    "time_scope": {
+     "requested": null,
+     "resolved": null
+    }
+   }
+  },
+  {
+   "name": "unresolved time scope is its own state",
+   "expect": "valid",
+   "reason": "",
+   "response": {
+    "status": "TIME_SCOPE_UNRESOLVED",
+    "answer": null,
+    "generation_called": false,
+    "evidence": [],
+    "served_from_cache": false,
+    "time_scope": {
+     "requested": "last spring",
+     "resolved": null
+    }
+   }
+  },
+  {
+   "name": "auth denied",
+   "expect": "valid",
+   "reason": "",
+   "response": {
+    "status": "AUTH_DENIED",
+    "answer": null,
+    "generation_called": false,
+    "evidence": [],
+    "served_from_cache": false,
+    "time_scope": {
+     "requested": null,
+     "resolved": null
+    }
+   }
+  },
+  {
+   "name": "auth unavailable",
+   "expect": "valid",
+   "reason": "",
+   "response": {
+    "status": "AUTH_UNAVAILABLE",
+    "answer": null,
+    "generation_called": false,
+    "evidence": [],
+    "served_from_cache": false,
+    "time_scope": {
+     "requested": null,
+     "resolved": null
+    }
+   }
+  },
+  {
+   "name": "search error",
+   "expect": "valid",
+   "reason": "",
+   "response": {
+    "status": "SEARCH_ERROR",
+    "answer": null,
+    "generation_called": false,
+    "evidence": [],
+    "served_from_cache": false,
+    "time_scope": {
+     "requested": null,
+     "resolved": null
+    }
+   }
+  },
+  {
+   "name": "answer without evidence",
+   "expect": "invalid",
+   "reason": "ANSWERED needs evidence",
+   "response": {
+    "status": "ANSWERED",
+    "answer": "Synthetic answer.",
+    "generation_called": true,
+    "evidence": [],
+    "served_from_cache": false,
+    "time_scope": {
+     "requested": null,
+     "resolved": null
+    }
+   }
+  },
+  {
+   "name": "no evidence but generation called",
+   "expect": "invalid",
+   "reason": "NO_EVIDENCE must not call generation",
+   "response": {
+    "status": "NO_EVIDENCE",
+    "answer": null,
+    "generation_called": true,
+    "evidence": [],
+    "served_from_cache": false,
+    "time_scope": {
+     "requested": null,
+     "resolved": null
+    }
+   }
+  },
+  {
+   "name": "no evidence with an answer",
+   "expect": "invalid",
+   "reason": "NO_EVIDENCE must not answer",
+   "response": {
+    "status": "NO_EVIDENCE",
+    "answer": "guess",
+    "generation_called": false,
+    "evidence": [],
+    "served_from_cache": false,
+    "time_scope": {
+     "requested": null,
+     "resolved": null
+    }
+   }
+  },
+  {
+   "name": "unresolved time scope searched anyway",
+   "expect": "invalid",
+   "reason": "TIME_SCOPE_UNRESOLVED must not return evidence",
+   "response": {
+    "status": "TIME_SCOPE_UNRESOLVED",
+    "answer": null,
+    "generation_called": false,
+    "evidence": [
+     {
+      "source_repository": "buenhyden/hy-home.docker",
+      "source_revision": "c4f880855457ea8d7e19de7ba16fbed97bd699b3",
+      "path": "docs/README.md",
+      "span": {
+       "start": 0,
+       "end": 120
+      },
+      "effective_at": null,
+      "recorded_at": "2026-11-29T12:00:00Z",
+      "indexed_at": "2026-11-30T03:05:00Z",
+      "generation": 1,
+      "acl_checked_at": "2026-11-30T05:00:00Z",
+      "conflict": false,
+      "tombstoned": false
+     }
+    ],
+    "served_from_cache": false,
+    "time_scope": {
+     "requested": "last spring",
+     "resolved": null
+    }
+   }
+  },
+  {
+   "name": "unresolved time scope with a resolution",
+   "expect": "invalid",
+   "reason": "TIME_SCOPE_UNRESOLVED has no resolved range",
+   "response": {
+    "status": "TIME_SCOPE_UNRESOLVED",
+    "answer": null,
+    "generation_called": false,
+    "evidence": [],
+    "served_from_cache": false,
+    "time_scope": {
+     "requested": "last spring",
+     "resolved": {
+      "from": "2026-03-01T00:00:00Z",
+      "to": "2026-05-31T23:59:59Z"
+     }
+    }
+   }
+  },
+  {
+   "name": "auth unavailable served a cached allow",
+   "expect": "invalid",
+   "reason": "AUTH_UNAVAILABLE must not serve a cache",
+   "response": {
+    "status": "AUTH_UNAVAILABLE",
+    "answer": null,
+    "generation_called": false,
+    "evidence": [],
+    "served_from_cache": true,
+    "time_scope": {
+     "requested": null,
+     "resolved": null
+    }
+   }
+  },
+  {
+   "name": "auth denied leaked evidence",
+   "expect": "invalid",
+   "reason": "AUTH_DENIED must not return evidence",
+   "response": {
+    "status": "AUTH_DENIED",
+    "answer": null,
+    "generation_called": false,
+    "evidence": [
+     {
+      "source_repository": "buenhyden/hy-home.docker",
+      "source_revision": "c4f880855457ea8d7e19de7ba16fbed97bd699b3",
+      "path": "docs/README.md",
+      "span": {
+       "start": 0,
+       "end": 120
+      },
+      "effective_at": null,
+      "recorded_at": "2026-11-29T12:00:00Z",
+      "indexed_at": "2026-11-30T03:05:00Z",
+      "generation": 1,
+      "acl_checked_at": "2026-11-30T05:00:00Z",
+      "conflict": false,
+      "tombstoned": false
+     }
+    ],
+    "served_from_cache": false,
+    "time_scope": {
+     "requested": null,
+     "resolved": null
+    }
+   }
+  },
+  {
+   "name": "tombstoned evidence cited",
+   "expect": "invalid",
+   "reason": "tombstoned evidence",
+   "response": {
+    "status": "ANSWERED",
+    "answer": "Synthetic answer.",
+    "generation_called": true,
+    "evidence": [
+     {
+      "source_repository": "buenhyden/hy-home.docker",
+      "source_revision": "c4f880855457ea8d7e19de7ba16fbed97bd699b3",
+      "path": "docs/README.md",
+      "span": {
+       "start": 0,
+       "end": 120
+      },
+      "effective_at": null,
+      "recorded_at": "2026-11-29T12:00:00Z",
+      "indexed_at": "2026-11-30T03:05:00Z",
+      "generation": 1,
+      "acl_checked_at": "2026-11-30T05:00:00Z",
+      "conflict": false,
+      "tombstoned": true
+     }
+    ],
+    "served_from_cache": false,
+    "time_scope": {
+     "requested": null,
+     "resolved": null
+    }
+   }
+  },
+  {
+   "name": "evidence checked before indexing",
+   "expect": "invalid",
+   "reason": "acl_checked_at before indexed_at",
+   "response": {
+    "status": "ANSWERED",
+    "answer": "Synthetic answer.",
+    "generation_called": true,
+    "evidence": [
+     {
+      "source_repository": "buenhyden/hy-home.docker",
+      "source_revision": "c4f880855457ea8d7e19de7ba16fbed97bd699b3",
+      "path": "docs/README.md",
+      "span": {
+       "start": 0,
+       "end": 120
+      },
+      "effective_at": null,
+      "recorded_at": "2026-11-29T12:00:00Z",
+      "indexed_at": "2026-11-30T03:05:00Z",
+      "generation": 1,
+      "acl_checked_at": "2026-11-30T01:00:00Z",
+      "conflict": false,
+      "tombstoned": false
+     }
+    ],
+    "served_from_cache": false,
+    "time_scope": {
+     "requested": null,
+     "resolved": null
+    }
+   }
+  },
+  {
+   "name": "search error with an answer",
+   "expect": "invalid",
+   "reason": "SEARCH_ERROR must not answer",
+   "response": {
+    "status": "SEARCH_ERROR",
+    "answer": "partial",
+    "generation_called": false,
+    "evidence": [],
+    "served_from_cache": false,
+    "time_scope": {
+     "requested": null,
+     "resolved": null
+    }
+   }
+  }
+ ]
+}

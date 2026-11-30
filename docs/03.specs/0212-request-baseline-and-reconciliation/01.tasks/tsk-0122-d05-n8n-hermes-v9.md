@@ -1,14 +1,14 @@
 ---
 title: "D05 v9 n8n Notifier and Hermes Delivery Task"
-version: "0.1.2"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-11-28"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0122"
 parent_ids:
@@ -105,6 +105,7 @@ touched.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0122 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0122 | ready | in-progress | #work-performed |
+| SPEC-0212-TSK-0122 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -133,7 +134,7 @@ None: no row resolves another. E05 stays open for D09.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 179 | pending | E01,E02,E03,E04 | Awaiting owner acceptance | @buenhyden |
+| 179 | accepted | E01,E02,E03,E04 | Owner @buenhyden accepted on 2026-11-30 in this chat (SPEC-0274 TSK-0006 status reconciliation) | @buenhyden |
 
 ##### Remaining Conditions
 
@@ -153,7 +154,7 @@ None: this Task records verification and routing only.
 
 ##### Next Owner
 
-The owner decides criterion 179. D09 owns E05. No other prompt is started
+Criterion 179 is accepted (2026-11-30). D09 owns E05, which stays an open optional FAIL. No other prompt is started
 automatically.
 
 ## 적용과 확인

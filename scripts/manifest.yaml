@@ -1738,6 +1738,39 @@ files:
   successor: null
   tests:
   - tests/validation/test_agent_governance_ci_routing.py
+- path: scripts/validation/check-wiki-access.py
+  kind: validator
+  authority: infra/09-platform-ops/project-registration/wiki-consumer/README.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - infra/09-platform-ops/project-registration/wiki-consumer/README.md
+  disposition: retain
+  successor: null
+  tests:
+  - tests/validation/test_wiki_access.py
+- path: scripts/validation/check-wiki-consumer.py
+  kind: validator
+  authority: infra/09-platform-ops/project-registration/wiki-consumer/README.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - infra/09-platform-ops/project-registration/wiki-consumer/README.md
+  disposition: retain
+  successor: null
+  tests:
+  - tests/validation/test_wiki_consumer_contract.py
+- path: scripts/validation/check-wiki-dispatch.py
+  kind: validator
+  authority: infra/07-workflow/n8n/workloads/wiki-dispatch/README.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - infra/07-workflow/n8n/workloads/wiki-dispatch/README.md
+  disposition: retain
+  successor: null
+  tests:
+  - tests/validation/test_wiki_dispatch.py
 - path: scripts/validation/ci_gate_runner.py
   kind: runner
   authority: .github/workflow-contract.yml
