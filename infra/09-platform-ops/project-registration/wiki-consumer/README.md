@@ -1,6 +1,6 @@
 ---
 title: "LLM Wiki 소비 계약"
-version: "1.1.0"
+version: "1.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -70,6 +70,7 @@ Git 원천 4개의 ref·불변 revision·권리·수집 경로, Git 수집 완�
 - [`test_wiki_consumer_contract.py`](../../../../tests/validation/test_wiki_consumer_contract.py): 정상 1건과 거부 사례 시험.
 - [`access-policy.json`](access-policy.json): 주체·route·method·scope·host별 접근 계약, 자격 수명·회전·철회, Qdrant 토큰 발급 규칙, NET-W02·NET-W03 인계.
 - [`retrieval-response.schema.json`](retrieval-response.schema.json)과 [`fixtures/retrieval-cases.json`](fixtures/retrieval-cases.json): 검색 응답 상태 계약과 합성 사례. 유효 근거가 없으면 답변 생성을 호출하지 않고, 권한 판단에 실패하면 cache를 쓰지 않으며, 삭제된 근거는 반환하지 않습니다.
+- [`operations-contract.json`](operations-contract.json): 상관 ID, 지표 이름과 허용 label, 금지 field, health 기준, 경보 경로, 데이터별 백업·삭제·복원 순서, 자원 예산.
 - [`check-wiki-access.py`](../../../../scripts/validation/check-wiki-access.py)와 [`test_wiki_access.py`](../../../../tests/validation/test_wiki_access.py): 접근 계약·응답 상태 검사기와 격리 OpenBao 시험.
 - 작업 기록: SPEC-0274 TSK-0001 ([문서 색인](../../../../docs/README.md)).
 
@@ -129,12 +130,17 @@ python3 -m unittest tests.validation.test_wiki_consumer_contract
 ###### Runbook Links
 <!-- core-payload-level:4 -->
 
-없음: 이 계약은 실행 서비스가 아니므로 runbook이 없습니다. 실패 시 검사기 출력의 위반 항목을 계약에서 고친 뒤 다시 실행합니다.
+계약 검사가 실패하면 검사기 출력의 위반 항목을 계약에서 고친 뒤 다시 실행합니다. Wiki 경보 대응은 RUN-0112를 따릅니다.
+
+###### Alert responses
+<!-- core-payload-level:4 -->
+
+Wiki 경보 대응과 복원 순서는 RUN-0112(LLM Wiki Operations Runbook)가 소유합니다([문서 색인](../../../../docs/README.md)).
 
 ###### Observability and Recovery
 <!-- core-payload-level:4 -->
 
-관측 대상이 없습니다. 잘못된 변경은 해당 commit을 되돌려 복구합니다.
+계약 자체는 관측 대상이 아닙니다. 잘못된 변경은 해당 commit을 되돌려 복구합니다. Wiki 데이터 복원은 `operations-contract.json`의 `restore_order`를 따릅니다.
 
 ## 적용과 확인
 

@@ -117,9 +117,9 @@
   "operations": {
     "capacity": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-02", "need": "estimate from the four sources on 2026-11-30: 2,420 files, 90.7 MiB, about 24,000 chunks and 70 MiB of vectors per generation; a full re-embed takes about 8 minutes at the measured rate; quota set from the first real load"},
     "cost": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-02", "need": "model and storage cost per refresh on the shared hosts"},
-    "rpo_seconds": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-05", "need": "recovery point from the owner's tolerance and the backup schedule"},
-    "rto_seconds": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-05", "need": "recovery time measured by an independent restore"},
-    "backup": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-05", "need": "PostgreSQL, Qdrant snapshot and object backup with an independent restore"},
+    "rpo_seconds": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-05", "need": "owner tolerance; the Wiki database inherits dev-pg pgBackRest with continuous WAL archive (370 archived, 0 failed on 2026-11-30) and daily full or differential backups, so the achievable point is the last archived WAL segment"},
+    "rto_seconds": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-05", "need": "owner target; an isolated synthetic drill restored to an independent target and served the alias in 12.9 s, which is not a production value"},
+    "backup": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-05", "need": "operations-contract.json: database through dev-pg pgBackRest and Restic offsite; Qdrant generations regenerated from the restored database instead of backed up; tombstones applied before regeneration; independent restore drill passed in isolation (SPEC-0274 TSK-0005)"},
     "revocation": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-04", "need": "client token hash deletion, AppRole secret ID destroy and token revoke, Qdrant tokens with exp of at most 24 h; retrieval-response.schema.json fixes NO_EVIDENCE, TIME_SCOPE_UNRESOLVED, AUTH_DENIED, AUTH_UNAVAILABLE and SEARCH_ERROR; the app enforces them on every request"}
   },
   "handoffs": [

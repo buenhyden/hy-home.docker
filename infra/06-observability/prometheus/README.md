@@ -1,13 +1,13 @@
 ---
 title: "Prometheus"
-version: "2.0.0"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-11-30"
 created: "2026-01-12"
 ---
 
@@ -127,7 +127,7 @@ Compose가 참조하는 secret은 `grafana_metrics_password`, `openbao_token`, `
 <!-- core-payload-level:5 -->
 
 - **Scrape Targets**: `prometheus.yml`의 `scrape_configs`를 업데이트합니다.
-- **Alerting Rules**: `config/alert_rules/`의 YAML 파일을 추가/수정합니다.
+- **Alerting Rules**: `config/alert_rules/`의 YAML 파일을 추가/수정합니다. `alert_rules.local.wiki.yml`은 서버 B Ollama 장애(10분 지속 시 warning)와 Wiki 임베딩 모델 누락, 그리고 Wiki 앱이 지표를 보낸 뒤에만 동작하는 작업·색인·조회 경보를 담습니다. 시험 사례는 `tests/validation/fixtures/wiki-alerts.test.yml`입니다.
 - **Validation**:
 
   ```bash

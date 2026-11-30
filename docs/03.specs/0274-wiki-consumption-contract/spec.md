@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Consumption Contract'
-version: 0.5.0
+version: 0.6.0
 type: sdlc/spec
 status: draft
 owner: '@buenhyden'
@@ -57,6 +57,7 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 - WIKI-02: the dev-pg project manifest, the Qdrant collection spec and its idempotent provisioner, isolated tests of both, the object, cache and model dispositions and the resource budget (TSK-0002).
 - WIKI-03: engine roles, the inactive n8n dispatch definition and its binding, a pre-registration validator, the dispatch decision policy, the runner isolation check and an isolated n8n import (TSK-0003).
 - WIKI-04: the access contract by principal, route, method, scope and host, the Wiki OpenBao policies with isolated issue, rotation and revocation, the Qdrant token rules, the retrieval response states and the client handoff to NET-W03 (TSK-0004).
+- WIKI-05: the observability and alert contract, the server B and Wiki alert rules with promtool cases, the per-data backup and deletion contract, an isolated independent restore drill and the resource budget (TSK-0005).
 
 ##### Out of Scope
 
@@ -104,6 +105,11 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 - **AC-0019**: Qdrant readers get r on the alias and collectors rw on the generation collection with an exp of at most 24 hours; the vault-notes tokens stay a historical acceptance; database grants name runtime or reader roles only, and the RLS and token refusals of TSK-0002 are reused (C-06, C-09).
 - **AC-0020**: The retrieval contract returns NO_EVIDENCE, TIME_SCOPE_UNRESOLVED, AUTH_DENIED, AUTH_UNAVAILABLE and SEARCH_ERROR as separate states with no generation call, no answer, no evidence and no cache outside ANSWERED, and never returns tombstoned evidence or evidence checked before it was indexed (C-09).
 - **AC-0021**: Hermes on A and OpenClaw on B get an MCP handoff with URL, CA, auth reference, scopes, tools, timeout, errors and a revocation test, recorded against the installed client capabilities; the live retrieval, evidence, refusal and revocation runs stay with NET-W03 and WIKI-07 (C-02).
+- **AC-0022**: The Wiki telemetry contract fixes correlation IDs, metric names, bounded label values and forbidden fields, uses OTLP because Alloy reads only this project's container logs, and its rules use only contract metrics and bounded labels (C-11).
+- **AC-0023**: Alert rules tell a server B or embedding model failure, lost telemetry, a stale backlog, dead letters, a stale index, retrieval errors and unavailable authorization apart; promtool cases show normal silence, failure, recovery, an intentional stop and an undeployed app; routing uses the existing receivers only (C-12).
+- **AC-0024**: Each Wiki data class has a backup mechanism, consistency point, retention, encryption and restore role; derived vectors are regenerated rather than backed up, the vault-notes contract is unchanged, and tombstones apply before any regeneration (C-11).
+- **AC-0025**: An isolated drill restores the database to an independent target with an identical digest, refuses a repeated idempotency key, regenerates only live chunks into a new generation behind a recreated alias, and keeps the alias-only reader boundary; the measured time is recorded as synthetic, not as an RTO target (C-13).
+- **AC-0026**: The server A and server B budgets are measured, no automatic model fallback is added, the rules load into the running Prometheus after the approved reload, and other HOME rules keep loading (C-05, C-12).
 - **AC-0011**: The contract records the confirmed project ID and repository name, the open visibility and the held creation with their owners, and the isolated containers are removed (C-01, C-03).
 
 ##### Verification Strategy
@@ -119,6 +125,9 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 | C-08 | The definition imports into the running n8n version | `HYHOME_INTEGRATION=1` run of `test_wiki_dispatch.IsolatedN8nImportTests` | Throwaway container without network; not the live n8n | After each definition change | Automated |
 | C-09 | The access contract and retrieval states hold | `check-wiki-access.py`, `test_wiki_access` | Static contract, policy files and synthetic cases; not a live API | After each access change | Automated |
 | C-10 | The OpenBao policies behave as designed | `HYHOME_INTEGRATION=1` run of `test_wiki_access.IsolatedOpenBaoTests` | Throwaway dev server without network; not the live OpenBao | After each policy change | Automated |
+| C-11 | The operations contract and rules agree | `test_wiki_operations` static tests | Static contract and rule text | After each operations change | Automated |
+| C-12 | The rules behave as designed | `test_wiki_operations.WikiAlertRuleNativeTests` with the running Prometheus image | Synthetic series in promtool; not live alerts | After each rule change | Automated |
+| C-13 | Restore reproduces the data without deleted bodies | `HYHOME_INTEGRATION=1` run of `test_wiki_operations.IsolatedRestoreDrillTests` | Throwaway containers with synthetic rows; not the live services | After each restore-path change | Automated |
 | C-06 | The definitions behave as designed in isolation | `HYHOME_INTEGRATION=1` run of `test_wiki_shared_resources` on throwaway containers from the running images | Synthetic data and dummy keys; not the live services | After each definition change | Automated |
 
 ## 적용과 확인
