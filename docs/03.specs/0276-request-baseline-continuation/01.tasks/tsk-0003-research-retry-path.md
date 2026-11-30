@@ -1,6 +1,6 @@
 ---
 title: "Research Retry Report Path Task"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -54,6 +54,7 @@ Server B reported on 2026-12-01 that the 2026-11-29 DevOps report never arrived 
 
 - Finding: the Gateway holds no 2026-11-29 DevOps report (job `25674fbc0bf3`; reports exist for 11-28 and 11-30). The run wrote its report in a `mktemp -d` directory and submitted it; the Gateway refused it with `source_quality` (`name_not_found` on one item). The retry then passed the stored `report.report_path` returned by that result instead of its own file, and the plugin refused it with `report_path_not_allowed`, as its path guard requires. No further submission was made; Telegram was delivered, and email failed on a token refresh (HTTP 400).
 - Cause: the instruction said to resubmit "with the same report_path", while the refused result also carries `report.report_path`.
+- Hosted CI on this change ran the workload's export-route test, which had been failing unnoticed since 2026-11-29: the OpenClaw OTLP route added `OPENCLAW_OTLP_SOURCE_IP`, but the test's sample environment did not list it. The sample now does.
 - Repair: the instruction now says to resubmit with the report_path passed in the first call, never `report.report_path` from the result. The live jobs take the text only through `deploy/update-cron-prompts.sh`, which changes the three research jobs and needs the owner's approval.
 
 ###### Lifecycle Events
@@ -75,6 +76,7 @@ Server B reported on 2026-12-01 that the 2026-11-29 DevOps report never arrived 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | E01 | AC-0004 | W3 | automated | New prompt assertion before the change | Python 3.12 (.venv) unittest | `python -m unittest tests.test_deploy_scripts` in the workload | 1 | FAIL | Witnessed RED: the prompt still said "the same report_path" | true | - |
 | E02 | AC-0004 | W3 | automated | Changed prompt and expectations | Python 3.12 (.venv) unittest | `python -m unittest tests.test_deploy_scripts` in the workload | 0 | PASS | 16 tests OK | true | E01 |
+| E03 | AC-0004 | W3 | automated | Sample environment with the OTLP variable | Python 3.12 (.venv) unittest | `python -m unittest test_export_route test_deploy_scripts` in the workload tests | 0 | PASS | 21 tests OK; the export-route failure of hosted run 46455197769 no longer occurs locally | true | - |
 
 ##### Resolution Links
 
