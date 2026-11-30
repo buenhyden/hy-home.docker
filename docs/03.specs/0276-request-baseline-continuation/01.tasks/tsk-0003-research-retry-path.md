@@ -1,8 +1,8 @@
 ---
 title: "Research Retry Report Path Task"
-version: "0.1.2"
+version: "0.1.3"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -63,6 +63,7 @@ Server B reported on 2026-12-01 that the 2026-11-29 DevOps report never arrived 
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0003 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0003 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0003 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -87,13 +88,15 @@ E02 resolves E01.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted the criterion below in chat on 2026-12-01.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0004 | accept | pending | E02 | #remaining-conditions | - | @buenhyden | - |
+| AC-0004 | accept | accepted | E02,E03,E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-The owner accepts AC-0004; the next source_quality retry in a scheduled run is the first native observation.
+None for AC-0004. The next source_quality retry in a scheduled run will be the first native observation of the instruction; it is outside this criterion.
 
 #### Handoff
 
@@ -103,7 +106,7 @@ The owner accepts AC-0004; the next source_quality retry in a scheduled run is t
 
 ##### Next Owner
 
-@buenhyden for acceptance.
+None; AC-0004 is accepted and this Task is completed.
 
 ## 적용과 확인
 
