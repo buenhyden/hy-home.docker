@@ -1,2 +1,2 @@
 psycopg2-binary==2.9.13
-boto3==1.44.6
+boto3==1.44.9
