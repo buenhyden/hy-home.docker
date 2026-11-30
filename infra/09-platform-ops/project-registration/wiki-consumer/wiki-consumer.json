@@ -29,19 +29,34 @@
   },
   "sources": [
     {
-      "repository": "buenhyden/blog-data", "ref": "dev", "revision": "7fd49727b340c8397de8746798efe879b95e2832", "visibility": "private",
+      "repository": "buenhyden/blog-data", "ref": "dev", "revision": "c4248a652c16e641a4616d9bcc203a377874f102", "visibility": "private",
       "rights": {"license": "none (no LICENSE file)", "basis": "owner-grant", "granted_by": "@buenhyden", "granted_on": "2026-11-30"},
       "collect": "allowed",
-      "include": ["20_ZK/", "30_PARA/", "content/", "docs/", "README.md"],
+      "include": ["10_Inbox/", "20_ZK/", "30_PARA/", "content/"],
       "exclude": [
-        {"path": "10_Inbox/", "reason": "unreviewed captures that may hold third-party text"},
+        {"path": "docs/", "reason": "development documents; not provided under blog-data REQ-0009"},
+        {"path": "README.md", "reason": "entry file; not provided under blog-data REQ-0009"},
         {"path": "40_Journal/", "reason": "personal journal; not granted for the Wiki"},
         {"path": "50_Calendar/", "reason": "personal calendar; not granted for the Wiki"},
         {"path": "60_Assets/", "reason": "binary and third-party assets"},
         {"path": "site/", "reason": "built site and the site/pages submodule of buenhyden.github.io, outside the four sources"},
         {"path": ".claude/", "reason": "symlinked agent skills, not knowledge content"}
       ],
-      "tree": {"truncated": false, "entries": 4201, "submodules": ["site/pages"], "symlinks": 34, "lfs": false},
+      "provision": {
+        "authority": "blog-data REQ-0009 (Wiki Source Provision), operator decisions of 2026-11-30; #1368",
+        "command": "node scripts/validation/wiki-source-manifest.mjs full dev",
+        "commit": "c4248a652c16e641a4616d9bcc203a377874f102",
+        "listing": {"channel": "private", "digest_method": "sha256 of the provided items sorted by path, JSON with sorted keys and no spaces", "digest": "2fc5c02deba3267715b249404da9a0a6816e0126747ba6c1e9f4f2f54fd22321"},
+        "rules": [
+          "collect exactly the provided items of the manifest for this commit; include and exclude only bound them",
+          "items marked unprocessed (10_Inbox/) may be left uncollected",
+          "content/ provides only documents with draft: false",
+          "entry files (README, AGENTS, CLAUDE, folder dashboards, kanban.md, bases.board.md) and symlinks are never provided",
+          "after a rule change, reconcile against a full manifest and remove anything no longer listed; a delta does not show rule changes"
+        ],
+        "observed": {"on": "2026-11-30", "provided": 383, "unprocessed": 8, "excluded": {"excluded-root": 2868, "symlink": 34, "entry-file": 140, "non-markdown": 7, "unpublished-content": 50}}
+      },
+      "tree": {"truncated": false, "entries": 4241, "submodules": ["site/pages"], "symlinks": 34, "lfs": false},
       "topics": ["personal knowledge notes", "non-development topics", "development notes"],
       "source_types": ["markdown-note", "markdown-doc"]
     },
@@ -126,7 +141,7 @@
     {"id": "WIKI-01-H01", "producer": "@buenhyden", "consumer": "project-template", "contract": "Generate the Wiki repository from Project-Template main at the recorded revision and verify its identity after generation", "inputs": ["repository name", "visibility", "location"], "direct_acceptance": "repository exists with the template identity and the recorded main revision", "integrated_acceptance": "WIKI-07", "state": "READY", "blocked_by": [], "recovery": "delete the generated repository and regenerate; no Docker change depends on it"},
     {"id": "WIKI-01-H02", "producer": "docker", "consumer": "wiki-app", "contract": "This contract: sources, rights, completeness rules, resources, consumers, data ownership and open values", "inputs": ["wiki-consumer.json", "contract.schema.json"], "direct_acceptance": "check-wiki-consumer.py exits 0 and its refusal tests pass", "integrated_acceptance": "WIKI-07", "state": "PRODUCER_READY", "blocked_by": [], "recovery": "revert the contract commit"},
     {"id": "WIKI-01-H03", "producer": "wiki-app", "consumer": "docker", "contract": "Git collector completeness: truncated tree, pagination, read errors, submodule, LFS and symlink handling; PARTIAL never advances the checkpoint", "inputs": ["collection_completeness", "sources"], "direct_acceptance": "collector tests show PARTIAL on a truncated tree, a missing page and a read error", "integrated_acceptance": "WIKI-07", "state": "BLOCKED_DEPENDENCY", "blocked_by": ["wiki-db.allocation"], "recovery": "discard the partial run; the last verified generation stays published"},
-    {"id": "WIKI-01-H04", "producer": "wiki-app", "consumer": "blog-data", "contract": "Candidate notes to blog-data through the blog-data handoff schema; blog-data applies, renders and ACKs", "inputs": ["blog-data-handoff.schema.json"], "direct_acceptance": "blog-data accepts a candidate with the exact base revision and write-set", "integrated_acceptance": "WIKI-07", "state": "BLOCKED_DEPENDENCY", "blocked_by": ["wiki-db.allocation"], "recovery": "blog-data rejects the candidate; nothing is written"},
+    {"id": "WIKI-01-H04", "producer": "wiki-app", "consumer": "blog-data", "contract": "One candidate per blog-data wiki-proposal/1 proposal (create a 20_ZK/21_Literature/ note or replace one existing note), approved by the blog-data operator by its digest; the preparation-only blog-data-handoff schema is not accepted", "inputs": ["blog-data scripts/ops/wiki-proposal.mjs (wiki-proposal/1)"], "direct_acceptance": "blog-data accepts one operator-approved proposal against its exact base revision", "integrated_acceptance": "WIKI-07", "state": "BLOCKED_DEPENDENCY", "blocked_by": ["wiki-db.allocation"], "recovery": "blog-data rejects the candidate; nothing is written"},
     {"id": "WIKI-01-H05", "producer": "docker", "consumer": "wiki-app", "contract": "Shared resource allocations, credentials and backups named in resources and operations", "inputs": ["product.project_id", "resources"], "direct_acceptance": "WIKI-02, WIKI-04 and WIKI-05 direct tests", "integrated_acceptance": "WIKI-07", "state": "BLOCKED", "blocked_by": ["wiki-db.allocation", "wiki-vector.allocation"], "recovery": "drop the allocation; shared services keep running"}
   ],
   "backlog": [

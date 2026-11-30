@@ -137,6 +137,12 @@ def _check_sources(doc):
         for inc in src["include"]:
             if any(_under(inc, p) for p in excluded):
                 errors.append(f"{name}: include {inc} is excluded")
+        provision = src.get("provision")
+        if src["repository"] == "buenhyden/blog-data" and provision is None:
+            # #1368: blog-data's own manifest, not a hand-written list, decides.
+            errors.append(f"{name}: needs its manifest provision")
+        if provision and provision["commit"] != src["revision"]:
+            errors.append(f"{name}: provision commit differs from the revision")
     return errors
 
 

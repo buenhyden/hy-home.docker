@@ -119,6 +119,21 @@ class WikiConsumerContractTests(unittest.TestCase):
             "submodule site/pages is not excluded",
         )
 
+    def test_blog_data_follows_its_own_manifest(self):
+        # #1368: the private list is bound by revision and digest, never copied.
+        self.assertRefused(
+            lambda d: d["sources"][0].pop("provision"),
+            "buenhyden/blog-data: needs its manifest provision",
+        )
+        self.assertRefused(
+            lambda d: d["sources"][0]["provision"].update(commit="0" * 40),
+            "provision commit differs from the revision",
+        )
+        self.assertRefused(
+            lambda d: d["sources"][0]["provision"]["listing"].update(digest="abc"),
+            "schema",
+        )
+
     def test_handoff_states_follow_their_blockers(self):
         self.assertRefused(
             lambda d: d["handoffs"][1]["blocked_by"].append("product.repository"),
