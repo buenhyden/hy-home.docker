@@ -117,10 +117,12 @@ On 2026-11-30 the user asked to set the project ID and run WIKI-02. Asked in thi
 | E07 | AC-0011 | W11 | automated | Branch | Python 3 | `python3 scripts/validation/check-wiki-consumer.py`; `.venv/bin/python -m unittest tests.validation.test_wiki_consumer_contract tests.validation.test_wiki_shared_resources tests.validation.test_dev_pg_provision tests.lib.test_surface_ownership` | 0 | PASS | violations=0 (confirmed=2, blocked=1); tests OK with the isolated classes skipped as NOT_RUN in this run | true | - |
 | E08 | AC-0011 | W11 | automated | Branch | Python 3 | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode language`, `--mode alignment`, `--mode commands`; `check-document-corpus-lifecycle.py`; `check-script-manifest.py` | 0 | PASS | No violation | true | - |
 | E09 | AC-0011 | W11 | observation | Server A after the runs | docker | `docker ps -aq --filter label=hyhome.test=wiki-shared-resources` and the probe label | 0 | PASS | No test or probe container left; live `dev-pg` and `qdrant` unchanged | true | - |
+| E10 | AC-0011 | W11 | automated | PR #1350 first CI run, commit `cf3a8cd33` | GitHub Actions candidate-core | `ci_gate_adapters.py run-unittest` gate `leaf.repository-integrity-regressions` with `--optional-runtime-skips` | 2 | FAIL | `ci-gate-adapter-tests-skipped`: the two isolated classes skipped without being declared optional runtime classes | true | - |
+| E11 | AC-0011 | W11 | automated | Commit `329608ff2`, server A with a clean environment | Python 3 (.venv) | `ci_gate_adapters.py run-unittest` gate `leaf.repository-integrity-regressions` with `--optional-runtime-skips` | 0 | PASS | The Wiki module reports OK (skipped=2) and the skip check passes; two n8n tests fail locally only because `node` is not on the clean PATH, and pass in hosted CI | true | E10 |
 
 ##### Resolution Links
 
-None.
+E11 resolves E10.
 
 #### Acceptance Decision
 
@@ -133,7 +135,7 @@ None.
 | AC-0008 | accept | pending | E04 | #remaining-conditions | - | @buenhyden | - |
 | AC-0009 | accept | pending | E05 | #remaining-conditions | - | @buenhyden | - |
 | AC-0010 | accept | pending | E06 | #remaining-conditions | - | @buenhyden | - |
-| AC-0011 | accept | pending | E07,E08,E09 | #remaining-conditions | - | @buenhyden | - |
+| AC-0011 | accept | pending | E07,E08,E09,E10,E11 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
