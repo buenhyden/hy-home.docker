@@ -1,10 +1,10 @@
 ---
 title: "W08 Session Capture Task"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-11-19"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0084"
 parent_ids:
@@ -104,6 +104,7 @@ failure.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0084 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0084 | ready | in-progress | #w154-design |
+| SPEC-0212-TSK-0084 | in-progress | completed | #criterion-decisions |
 
 ### Blockers and Decisions
 
@@ -159,6 +160,11 @@ The owner accepted criterion 140 on 2026-11-19.
 
 None in W154 or W155. W08-ANALYSIS owns scheduled analysis of the captured
 events.
+
+On 2026-11-30 (D10 of the v10 prompts) the owner closed this Task: its
+criterion was already accepted. Any item above that lies outside the
+criterion stays an open limit with its named owner, not a condition of
+this Task.
 
 ## Handoff
 

@@ -1,10 +1,10 @@
 ---
 title: "W09 Environment Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-11-19"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0087"
 parent_ids:
@@ -69,6 +69,7 @@ run time is outside it, which the limits list states.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0087 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0087 | ready | in-progress | #w159-design |
+| SPEC-0212-TSK-0087 | in-progress | completed | #criterion-decisions |
 
 ### Blockers and Decisions
 
@@ -108,6 +109,11 @@ The owner accepted criterion 143 on 2026-11-19.
 
 The 2026-11-19 observation (Environment file profiles observed) shows the
 operating `.env` sets no profile, so the key check is no longer needed.
+
+On 2026-11-30 (D10 of the v10 prompts) the owner closed this Task: its
+criterion was already accepted. Any item above that lies outside the
+criterion stays an open limit with its named owner, not a condition of
+this Task.
 
 ## Handoff
 
