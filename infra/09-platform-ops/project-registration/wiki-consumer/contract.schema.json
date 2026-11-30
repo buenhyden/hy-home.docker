@@ -33,9 +33,10 @@
     "product": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["repository", "template", "project_id", "components"],
+      "required": ["repository", "visibility", "template", "project_id", "components"],
       "properties": {
         "repository": {"$ref": "#/$defs/slot"},
+        "visibility": {"$ref": "#/$defs/slot"},
         "project_id": {"$ref": "#/$defs/slot"},
         "template": {
           "type": "object",

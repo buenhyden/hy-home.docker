@@ -52,6 +52,7 @@ def _slots(doc):
     """Yield (path, slot) for every status slot in the contract."""
     product = doc["product"]
     yield "product.repository", product["repository"]
+    yield "product.visibility", product["visibility"]
     yield "product.project_id", product["project_id"]
     yield from doc["operations"].items()
     for res in doc["resources"]:

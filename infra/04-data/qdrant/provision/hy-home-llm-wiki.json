@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "project_id": "hy-home-llm-wiki",
+  "alias": "hy-home-llm-wiki",
+  "collection": "hy-home-llm-wiki-g0001",
+  "vectors": {"size": 768, "distance": "Cosine"},
+  "payload_indexes": {
+    "source_repository": "keyword",
+    "source_revision": "keyword",
+    "path": "keyword",
+    "generation": "integer",
+    "acl": "keyword",
+    "language": "keyword",
+    "chunker_version": "keyword",
+    "tombstoned": "bool"
+  },
+  "embedding": {
+    "host": "server B native Ollama",
+    "model": "embeddinggemma-2:740m",
+    "digest": "f4981a15b99858ad1f2e0729416e526be7b4f428291b40082b9e4f7b27b5f62f",
+    "ollama_version": "0.40.19",
+    "endpoint": "/api/embed",
+    "dimension": 768,
+    "query_prefix": "task: search result | query: ",
+    "document_prefix": "title: none | text: ",
+    "truncate": false,
+    "max_input_tokens": 2048
+  },
+  "access": {
+    "reader": {"name": "alias", "access": "r"},
+    "collector": {"name": "collection", "access": "rw"},
+    "provision": "management key on server A only"
+  }
+}
