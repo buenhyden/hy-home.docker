@@ -69,7 +69,7 @@ This table carries the `P12-L01-retirement-disposition` fields; the evidence row
 | Preparation-only `blog-data-handoff` contract | Retired on 2026-12-01 (TSK-0007 Preparation row) | None | - | REUSE_ACCEPTED; not recreated | - |
 | Future-default notices `N8N_UNVERIFIED_PACKAGES_ENABLED`, `N8N_COMPRESSION_NODE_MAX_DECOMPRESSED_SIZE_BYTES`, `N8N_COMPRESSION_NODE_MAX_ZIP_ENTRIES` | Not deprecated: n8n says their defaults will change in a future release (E01) | Main and worker defaults | Keeping or adopting the new defaults is a policy choice for the next n8n bundle update | NO_CHANGE; handed to the n8n update owner | - |
 
-`exact_write_set`: `infra/07-workflow/n8n/docker-compose.yml` line 150 and its two detached volume declarations, `infra/09-platform-ops/restic/sets/state-include.txt`, `tests/validation/test_p03_runner_isolation.py`, `infra/07-workflow/n8n/README.md`, POL-0021, the m0021 inventory n8n row, `infra/07-workflow/n8n/workloads/hermes-blog-ingestion/tests/e2e-ingress.sh` line 186 and `docs/05.operations/01.guides/08.workflows-and-automation/0053-n8n.md` line 131. Search scope: tracked files at `b64850541` (INSPECTED), the running n8n containers and image (INSPECTED, read-only), `.env` and secrets (EXCLUDED), `docs/90.references` research rows other than the checked m0021 inventory (EXCLUDED as history).
+`exact_write_set`: the SEC01 `update-ledger.json` and `build-inputs.json` hashes (rebind tool only), `infra/07-workflow/n8n/docker-compose.yml` line 150 and its two detached volume declarations, `infra/09-platform-ops/restic/sets/state-include.txt`, `tests/validation/test_p03_runner_isolation.py`, `infra/07-workflow/n8n/README.md`, POL-0021, the m0021 inventory n8n row, `infra/07-workflow/n8n/workloads/hermes-blog-ingestion/tests/e2e-ingress.sh` line 186 and `docs/05.operations/01.guides/08.workflows-and-automation/0053-n8n.md` line 131. Search scope: tracked files at `b64850541` (INSPECTED), the running n8n containers and image (INSPECTED, read-only), `.env` and secrets (EXCLUDED), `docs/90.references` research rows other than the checked m0021 inventory (EXCLUDED as history).
 
 ###### External Sources
 
@@ -105,10 +105,12 @@ This table carries the `P12-L01-retirement-disposition` fields; the evidence row
 | E11 | AC-0037 | W37 | automated | Branch `fix/n8n-webhook-url-p12-l01` after the retirement | Python 3 (.venv) unittest, docker compose | `python -m unittest tests.validation.test_p03_runner_isolation tests.validation.test_compose_baseline_gates`; `docker compose config --volumes` | 0 | PASS | Tests OK; no rendered volume names either retired volume | true | - |
 | E12 | AC-0037 | W37 | observation | Server A after merge | docker volume, rmdir | Removal of the two volume objects and their empty host directories | - | NOT_RUN | Runs after merge | true | - |
 | E13 | AC-0037 | W37 | observation | The two detached runner volumes | `ls`, `find`, `du --apparent-size` on the host directories named by the declarations | `du -s` of each volume | 0 | PASS | `workflow/n8n-task-runner` and `workflow/n8n-task-runner-worker` under the workflow data root are empty (no entry, 0 bytes), unchanged since 2026-09-18 | false | E06 |
+| E14 | AC-0037 | W37 | automated | Commit `6ee365794` | Hosted CI candidate-core | `python -m unittest tests.lib.supply_chain.test_update_gates` | 1 | FAIL | Seven n8n ledger rows and the root census still bind the old n8n Compose SHA-256 | true | - |
+| E15 | AC-0037 | W37 | automated | Branch after `ledger_rebind --write --source-revision 6ee365794` (hash-only: seven rows, one include, the n8n source binding) | Python 3 (.venv) unittest | `python -m unittest tests.lib.supply_chain.test_update_gates` | 0 | PASS | All supply-chain tests OK; image, build, review and acceptance fields unchanged | true | E14 |
 
 ##### Resolution Links
 
-E10 resolves E09. E13 resolves E06.
+E10 resolves E09. E13 resolves E06. E15 resolves E14.
 
 #### Acceptance Decision
 
@@ -116,7 +118,7 @@ E10 resolves E09. E13 resolves E06.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0037 | accept | pending | E01,E02,E03,E04,E05,E08,E10,E11 | #remaining-conditions | - | @buenhyden | - |
+| AC-0037 | accept | pending | E01,E02,E03,E04,E05,E08,E10,E11,E13,E15 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
