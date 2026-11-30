@@ -24,7 +24,16 @@
     "query_prefix": "task: search result | query: ",
     "document_prefix": "title: none | text: ",
     "truncate": false,
-    "max_input_tokens": 2048
+    "max_input_tokens": 2048,
+    "placement": "GPU on server B, 531 MB in VRAM, llama.cpp runner, 5 minute keep-alive",
+    "client": {
+      "connect_timeout_seconds": 5,
+      "request_timeout_seconds": 60,
+      "max_concurrency": 2,
+      "batch_size": 32,
+      "measured_chunks_per_second": 50,
+      "on_unavailable": "fail the run as PARTIAL; never publish a generation with missing vectors"
+    }
   },
   "access": {
     "reader": {"name": "alias", "access": "r"},
