@@ -1091,6 +1091,8 @@
         "--optional-runtime-skips",
         "tests.validation.test_p03_models_native.NotebookModelsNativeExecutionTests",
         "tests.validation.test_p03_models_native.WorkerModelQueueNativeTests",
+        "tests.validation.test_wiki_shared_resources.IsolatedPostgresTests",
+        "tests.validation.test_wiki_shared_resources.IsolatedQdrantTests",
         "-v"
       ],
       "cwd": ".",
