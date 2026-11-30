@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Consumption Contract'
-version: 0.3.0
+version: 0.4.0
 type: sdlc/spec
 status: draft
 owner: '@buenhyden'
@@ -55,6 +55,7 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 - The requirement crosswalk, the design decision, the source rights and completeness record, the handoffs and the WIKI backlog in TSK-0001.
 - The SPEC-0212 clause that limited Wiki work to preparation, revised to point to this package while its historical acceptance keeps its scope.
 - WIKI-02: the dev-pg project manifest, the Qdrant collection spec and its idempotent provisioner, isolated tests of both, the object, cache and model dispositions and the resource budget (TSK-0002).
+- WIKI-03: engine roles, the inactive n8n dispatch definition and its binding, a pre-registration validator, the dispatch decision policy, the runner isolation check and an isolated n8n import (TSK-0003).
 
 ##### Out of Scope
 
@@ -92,6 +93,11 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 - **AC-0008**: The Qdrant collection spec matches the embedding contract, and an isolated run shows idempotent provisioning, refusal of a dimension or alias conflict, collector rw and reader r separation, refusal of collection management by either token, of a wrong-dimension vector and of an expired token; a new generation is created beside the served one, the alias moves in one request only from the expected generation to a newer existing one with the same vector parameters, and a rollback needs an explicit flag (C-06).
 - **AC-0009**: Object and cache resources record why they are not applied and what would apply them (C-02).
 - **AC-0010**: On server B the embedding call succeeds with the recorded model, digest and dimension, with the recorded placement, throughput, concurrency and timeouts, and a missing model, an over-limit input, a client timeout and an unreachable server B end with bounded errors (C-05).
+- **AC-0012**: One engine owns each Wiki job's trigger, schedule, dispatch, job store, worker and retry, no job is scheduled by two engines, and the running engines are reused without reinstalling (C-02, C-07).
+- **AC-0013**: The dispatch definition version maps to its registration ID, deployment, activation and rollback state, and the validator refuses a wrong endpoint, an undeclared secret, a schema conflict, a disallowed source and activation before registration (C-07).
+- **AC-0014**: The decision policy records 202 as acceptance only, adopts a duplicate, reconciles an unknown outcome before any resend, bounds 429 and 503 retries, stops on a source change or a rejection, sends exhausted cases to dead letter, and needs a verified receipt for success (C-07).
+- **AC-0015**: The definition runs no code, command or file node, binds no credential in the public JSON, never retries a submit blindly, and the runner stays on its internal network with environment access blocked; a failed notice is kept apart from the job result (C-05, C-07).
+- **AC-0016**: The inactive definition imports into the running n8n version in an isolated container and stays inactive and unbound; product registration, execution, indexing, Vault apply and notice stay NOT_RUN until the Wiki app exists (C-08).
 - **AC-0011**: The contract records the confirmed project ID and repository name, the open visibility and the held creation with their owners, and the isolated containers are removed (C-01, C-03).
 
 ##### Verification Strategy
@@ -103,6 +109,8 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 | C-03 | Documents meet their profiles and links | Metadata, link and lifecycle checks | Static structure | After document changes | Automated |
 | C-04 | Source refs, revisions, rights and trees are as recorded | GitHub API reads of branches, trees, `.gitmodules` and LICENSE | Read on 2026-11-30; later commits move the refs | When a source revision is recorded | Observation |
 | C-05 | Engines and the server B model are as recorded | Read-only reads on server A and calls to server B Ollama | One host view at one time; no write to a live service | Before delivery | Observation |
+| C-07 | The dispatch binding, definition and policy hold | `check-wiki-dispatch.py`, `test_wiki_dispatch` | Static definition and pure policy; not a live engine | After each dispatch change | Automated |
+| C-08 | The definition imports into the running n8n version | `HYHOME_INTEGRATION=1` run of `test_wiki_dispatch.IsolatedN8nImportTests` | Throwaway container without network; not the live n8n | After each definition change | Automated |
 | C-06 | The definitions behave as designed in isolation | `HYHOME_INTEGRATION=1` run of `test_wiki_shared_resources` on throwaway containers from the running images | Synthetic data and dummy keys; not the live services | After each definition change | Automated |
 
 ## 적용과 확인

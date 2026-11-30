@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Consumption Contract Plan'
-version: 0.3.0
+version: 0.4.0
 type: sdlc/plan
 status: draft
 owner: '@buenhyden'
@@ -77,10 +77,15 @@ The interface ledger of SPEC-0273 for service and client identifiers; the prepar
 | W9 | Object and cache dispositions (WIKI-02-T04) | W6 | TSK-0002 | Contract `resources` | AC-0009 | C-02 |
 | W10 | Server B model contract (WIKI-02-T05) | W6 | TSK-0002 | Contract `wiki-embedding`, Qdrant spec `embedding` | AC-0010 | C-05 |
 | W11 | Contract update, handoff and cleanup (WIKI-02-T06) | W7, W8, W9, W10 | TSK-0002 | Contract, schema, checker and its test, workflow contract | AC-0011 | C-01, C-03 |
+| W12 | Engine roles and single ownership (WIKI-03-T01) | W11 | TSK-0003 | `infra/07-workflow/n8n/workloads/wiki-dispatch/binding.json`, contract `wiki-jobs` | AC-0012 | C-02, C-07 |
+| W13 | Inactive definition, registration mapping and validator (WIKI-03-T02) | W12 | TSK-0003 | `wiki-dispatch/workflow.json`, `scripts/validation/check-wiki-dispatch.py`, manifest | AC-0013 | C-07 |
+| W14 | Decision policy (WIKI-03-T03) | W12 | TSK-0003 | `wiki-dispatch/dispatch_policy.py` | AC-0014 | C-07 |
+| W15 | Node, credential and runner boundaries (WIKI-03-T04) | W13 | TSK-0003 | Validator rules, wiki-dispatch README | AC-0015 | C-05, C-07 |
+| W16 | Isolated import, records and delivery (WIKI-03-T05) | W13, W14, W15 | TSK-0003 | `tests/validation/test_wiki_dispatch.py`, workflow contract and its pinned test | AC-0016 | C-08 |
 
 ##### Dependency Edges
 
-W1 to W5 in order; W6 after W5; W7 to W10 after W6 in any order; W11 last. Rollback is reverting the delivery commit; no live resource is created.
+W1 to W5 in order; W6 after W5; W7 to W10 after W6 in any order; W11 after them; W12 to W16 for WIKI-03 after W11. Rollback is reverting the delivery commit; no live resource is created.
 
 #### Verification Plan
 
@@ -93,6 +98,8 @@ W1 to W5 in order; W6 after W5; W7 to W10 after W6 in any order; W11 last. Rollb
 | C-03 | Documents meet their profiles and links | Metadata, link and lifecycle checks | Static structure | After document changes | Automated |
 | C-04 | Source refs, revisions, rights and trees are as recorded | GitHub API reads of branches, trees, `.gitmodules` and LICENSE | Read on 2026-11-30; later commits move the refs | When a source revision is recorded | Observation |
 | C-05 | Engines and the server B model are as recorded | Read-only reads on server A and calls to server B Ollama | One host view at one time; no write to a live service | Before delivery | Observation |
+| C-07 | The dispatch binding, definition and policy hold | `check-wiki-dispatch.py`, `test_wiki_dispatch` | Static definition and pure policy; not a live engine | After each dispatch change | Automated |
+| C-08 | The definition imports into the running n8n version | `HYHOME_INTEGRATION=1` run of `test_wiki_dispatch.IsolatedN8nImportTests` | Throwaway container without network; not the live n8n | After each definition change | Automated |
 | C-06 | The definitions behave as designed in isolation | `HYHOME_INTEGRATION=1` run of `test_wiki_shared_resources` on throwaway containers from the running images | Synthetic data and dummy keys; not the live services | After each definition change | Automated |
 
 ##### Evidence Plan
