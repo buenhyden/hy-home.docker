@@ -69,6 +69,13 @@ class CronPromptTests(unittest.TestCase):
             {"payload", "source_receipts", "report_path"},
         )
         self.assertNotIn("report_markdown", self.prompt)
+        # 2026-11-29 DevOps: the retry passed the stored report.report_path from
+        # the result and was refused; the retry must reuse the first call's path.
+        self.assertIn(
+            "with the report_path you passed in the first call, never "
+            "report.report_path from the result",
+            self.prompt,
+        )
         self.assertIn('payload has schema_version "1.0" and items', self.prompt)
         self.assertIn("exactly item_id and source_url", self.prompt)
         for trusted in (
@@ -122,8 +129,9 @@ class CronPromptTests(unittest.TestCase):
             "source_missing (no page was collected for that item_id in this run) and "
             "source_url_mismatch (its source_url is not the collected final URL); "
             "remove exactly those items, leave every other item unchanged, and call "
-            "submit_research_report once more with the same "
-            "report_path, leaving the file unchanged. Send the email and Telegram "
+            "submit_research_report once more with the report_path you passed in "
+            "the first call, never report.report_path from the result, leaving "
+            "the file unchanged. Send the email and Telegram "
             "only after that call, and "
             "never call submit_research_report again after it.",
             self.prompt,

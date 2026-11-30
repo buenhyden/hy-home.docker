@@ -10,6 +10,8 @@ SAMPLE = {
     "DEFAULT_URL": "example.test",
     "HOST_LAN_BIND_IP": "10.0.0.13",
     "BLOG_EXPORT_RECEIVER_IP": "10.0.0.22",
+    # openclaw-otlp.yml (2026-11-29) reads the OTLP sender address.
+    "OPENCLAW_OTLP_SOURCE_IP": "10.0.0.22",
 }
 
 
