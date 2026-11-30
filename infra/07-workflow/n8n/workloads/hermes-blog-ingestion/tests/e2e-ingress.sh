@@ -183,7 +183,7 @@ docker create "${pull_flag[@]}" --name "$id-n8n" --label "hyhome.hermes-e2e=$id"
   --entrypoint tini \
   -e N8N_ENCRYPTION_KEY="$(hex 24)" -e N8N_RUNNERS_MODE=internal \
   -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_PROXY_HOPS=1 -e EXECUTIONS_MODE=regular \
-  -e N8N_HOST=n8n.hy.home.arpa -e N8N_PROTOCOL=https -e WEBHOOK_URL=https://n8n.hy.home.arpa/ \
+  -e N8N_HOST=n8n.hy.home.arpa -e N8N_PROTOCOL=https -e N8N_WEBHOOK_URL=https://n8n.hy.home.arpa/ \
   -v "$work/workflow.json:/import/workflow.json:ro" -v "$work/credentials.json:/import/credentials.json:ro" \
   "$n8n_image" -- /docker-entrypoint.sh >/dev/null
 docker network connect "$id-ingest" "$id-n8n"
