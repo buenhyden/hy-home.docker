@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Policy"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0021"
 parent_ids:
@@ -84,7 +84,7 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 | Grafana database, plugin, mutable state | `grafana-data` → `${DEFAULT_OBSERVABILITY_DIR}/grafana`; 현재 Compose는 external PostgreSQL을 구성하지 않는다 | `grafana.db`의 `backup-sqlite-export` Online Backup API 복사, 이후 Restic; plugin은 provisioning과 plugin list로부터 rebuild 가능; provisioning 파일은 tracked source로 남는다 | BKP-002로 Restic encryption; daily 30 / weekly 13 / monthly 12 | RPO 24시간, RTO 4시간; planning target, 미검증 | Synthetic export rehearsal 2026-09-22; HOME-data restore 없음. Grafana operations subject가 validation을 소유한다. |
 | Keycloak theme, provider, runtime configuration | `keycloak-themes` → `${DEFAULT_AUTH_DIR}/keycloak/themes`; `keycloak-providers` → `${DEFAULT_AUTH_DIR}/keycloak/providers`; `keycloak-config` → `${DEFAULT_AUTH_DIR}/keycloak/conf`; 서비스가 read-only로 mount | 가능하면 versioned source/build artifact에 quiesced file snapshot과 hash manifest를 더함; `keycloak` PostgreSQL database, 별도 custody된 secret과 pair | at-rest encryption 미선언; 어떤 backup이든 암호화; weekly 90일, upgrade 전 | RPO 7일, RTO 8시간; planning target, 미검증 | No rehearsal. Auth operations는 provider/theme 호환성과 restore된 database state 대비 realm login을 검증해야 한다. |
 | Airflow schedule과 metadata | `airflow-config`, `airflow-dags`, `airflow-logs`, `airflow-plugins`, PostgreSQL database `airflow`, management Valkey | scheduler/worker 일시 중지 이후 조정된 PostgreSQL logical dump와 file snapshot; DAG/plugin/config 보존; log는 operational retention을 따른다 | Encrypted destination 필수; metadata/파일 daily 30일, log 14일 | RPO 24시간, RTO 8시간; planning target, 미검증 | No rehearsal. Airflow operations가 application validation과 Fernet/key custody를 소유한다. |
-| n8n workflow, credential, runner | `n8n-data`, `n8n-task-runner-data`, `n8n-task-runner-worker-data`, `infra/07-workflow/n8n/custom`, PostgreSQL database `n8n`, management Valkey | producer/worker 일시 중지; 조정된 PostgreSQL dump와 file snapshot; encryption key는 별도 보존; Valkey restore 전에 queue replay 여부 결정 | Encrypted destination 필수; daily 30일 | RPO 24시간, RTO 8시간; planning target, 미검증 | No rehearsal. n8n operations가 workflow, credential, runner validation을 소유한다. |
+| n8n workflow, credential, runner | `n8n-data`, `infra/07-workflow/n8n/custom`, PostgreSQL database `n8n`, management Valkey | producer/worker 일시 중지; 조정된 PostgreSQL dump와 file snapshot; encryption key는 별도 보존; Valkey restore 전에 queue replay 여부 결정 | Encrypted destination 필수; daily 30일 | RPO 24시간, RTO 8시간; planning target, 미검증 | No rehearsal. n8n operations가 workflow, credential, runner validation을 소유한다. |
 | Ollama local model store | 서버 B 로컬 저장소(HOME에 `ollama-data` 없음, ADR-0064) | HOME restic은 Ollama model catalog를 백업하지 않는다. 모델은 서버 B에서 이름으로 다시 받고 digest를 비교한다 | source-at-rest encryption 미검증; custom input weekly 90일 | Rebuild target 24시간; reproducibly sourced된 다운로드 blob은 data-loss RPO가 없다 | Catalog 격리 복원만 시험(SPEC-0226). Blob re-pull 미시험. Rebuild 예외는 source, version, license, hash evidence가 필요하다. |
 | Qdrant vector collection | `qdrant-data` → `${DEFAULT_DATA_DIR}/qdrant/data` | Qdrant collection/full-storage snapshot을 별도 target으로 복사; live directory 복사를 snapshot으로 취급하지 않는다 | source-at-rest encryption 미검증; encrypted destination 필수; daily 30일 | RPO 24시간, RTO 8시간; planning target, 미검증 | No rehearsal. Qdrant operations가 isolated snapshot restore를 소유한다. |
 | Prometheus metrics | `prometheus-data` → `${PROMETHEUS_DATA_DIR:-${DEFAULT_OBSERVABILITY_DIR}/prometheus}`(HOME은 SSD, [POL-0102](0102-host-storage-placement.md)) | 지원되면 engine snapshot, 아니면 stopped filesystem snapshot; tracked scrape/rule configuration은 source에서 restore | source-at-rest encryption 미검증; encrypted destination 필수; daily 7일 | RPO 24시간, RTO 8시간; planning target, 미검증 | No rehearsal. Prometheus operations가 TSDB validation을 소유한다. |

@@ -176,10 +176,10 @@ class RunnerComposeContractTests(unittest.TestCase):
                 self.assertNotIn("privileged", runner)
                 self.assertNotIn("cap_add", runner)
                 self.assertNotIn("devices", runner)
-        # The declarations and their existing data are retained for rollback;
-        # no service may mount either volume in the hardened candidate.
-        self.assertIn("n8n-task-runner-data", self.compose.get("volumes", {}))
-        self.assertIn("n8n-task-runner-worker-data", self.compose.get("volumes", {}))
+        # The detached runner data volumes were retired on 2026-12-01
+        # (SPEC-0274 TSK-0009); neither may come back as a declaration.
+        self.assertNotIn("n8n-task-runner-data", self.compose.get("volumes", {}))
+        self.assertNotIn("n8n-task-runner-worker-data", self.compose.get("volumes", {}))
 
     def test_main_and_worker_keep_external_mode_and_block_code_environment(self):
         for name in ("n8n", "n8n-worker"):

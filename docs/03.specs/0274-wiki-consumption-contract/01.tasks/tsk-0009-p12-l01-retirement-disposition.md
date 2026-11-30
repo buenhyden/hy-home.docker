@@ -1,6 +1,6 @@
 ---
 title: "P12-L01 Legacy and Deprecated Disposition Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -61,7 +61,7 @@ This table carries the `P12-L01-retirement-disposition` fields; the evidence row
 | `WEBHOOK_URL` on the n8n main service; n8n 2.49.7 | Deprecated: the running main prints "WEBHOOK_URL -> Use N8N_WEBHOOK_URL instead" (E01); the installed `url.service.js` reads `N8N_WEBHOOK_URL` first and `WEBHOOK_URL` only as a fallback (E02) | Main service (`infra/07-workflow/n8n/docker-compose.yml`); the isolated ingress E2E container (`e2e-ingress.sh`); the n8n Guide sentence. No registry, contract or test asserts the name (E03) | Replacement `N8N_WEBHOOK_URL` with the same value, which also sets the test-webhook base; compatibility window until the fallback is removed upstream | UPDATE: the three uses now name `N8N_WEBHOOK_URL`; the rendered main env carries the same URL and no `WEBHOOK_URL` (E04) | Revert the delivery commit. The live main keeps the old name until it is next recreated; both names resolve to the same URL |
 | `N8N_RUNNERS_MODE=internal` in the isolated ingress E2E container | Deprecated from n8n 3.0 (RS-N8N-RUNNER); the installed 2.49.7 reports no deprecation for it | The E2E harness only; the live main and worker use `external` with `n8nio/runners:2.49.7` (E05) | No version evidence on the installed release | NO_CHANGE; replace with an external runner in the E2E before the n8n 3.0 upgrade | - |
 | `N8N_RUNNERS_ENABLED` | Deprecated from 2.0 (RS-N8N-RUNNER) | None: not set anywhere (E03) | - | NO_CHANGE (already absent) | - |
-| `n8n-task-runner-data` and `n8n-task-runner-worker-data` volume declarations and their `state-include.txt` entries | Legacy: the main runner was removed on 2026-11-08 (`6792f6d30`) and neither runner mounts a data volume since `6853286db` | No service mounts either; `test_p03_runner_isolation` asserts both declarations stay for rollback; the daily backup includes both host directories; each volume holds 4 KiB (E06) | Retained for rollback by the recorded decision; no replacement needed | RETAIN; delete only on the owner's decision (Blockers and Decisions) | - |
+| `n8n-task-runner-data` and `n8n-task-runner-worker-data` volume declarations and their `state-include.txt` entries | Legacy: the main runner was removed on 2026-11-08 (`6792f6d30`) and neither runner mounts a data volume since `6853286db` | No service mounts either; `test_p03_runner_isolation` asserts both declarations stay for rollback; the daily backup includes both host directories; each volume holds 4 KiB (E06) | No replacement needed; the owner chose retirement in chat on 2026-12-01 | DELETE: both declarations, both `state-include.txt` entries and the retention assertion are removed; `test_p03_runner_isolation` now refuses either declaration; README and POL-0021 updated (E11). The two Docker volume objects and empty host directories are removed after merge (E12) | Revert the delivery commit; the directories held 4 KiB of empty structure, and earlier snapshots still hold them |
 | Nginx leaf gateway and its `nginx` profile | Retired by the owner on 2026-11-10 (ADR-0001 amendment) | None in `infra/`; Traefik is the only gateway | - | NO_CHANGE; not restored | - |
 | `COMPOSE_FILE` overlays | Retired by POL-0078-R54 to R61; the overlay registry lists only the Traefik owner-window CA override | `.env.example` sets the root file only | - | NO_CHANGE; not restored | - |
 | `opsflow_notifier_db_net` and `opsflow_capture_net` | Current, not legacy | `n8n-worker`, `dev-pg` and `mailpit`, declared and live alike (E05) | Kept; the Wiki dispatch endpoint is a placeholder and adds no network; `dev_data_net` and `mail_net` are not added | RETAIN | - |
@@ -69,7 +69,7 @@ This table carries the `P12-L01-retirement-disposition` fields; the evidence row
 | Preparation-only `blog-data-handoff` contract | Retired on 2026-12-01 (TSK-0007 Preparation row) | None | - | REUSE_ACCEPTED; not recreated | - |
 | Future-default notices `N8N_UNVERIFIED_PACKAGES_ENABLED`, `N8N_COMPRESSION_NODE_MAX_DECOMPRESSED_SIZE_BYTES`, `N8N_COMPRESSION_NODE_MAX_ZIP_ENTRIES` | Not deprecated: n8n says their defaults will change in a future release (E01) | Main and worker defaults | Keeping or adopting the new defaults is a policy choice for the next n8n bundle update | NO_CHANGE; handed to the n8n update owner | - |
 
-`exact_write_set`: `infra/07-workflow/n8n/docker-compose.yml` line 150, `infra/07-workflow/n8n/workloads/hermes-blog-ingestion/tests/e2e-ingress.sh` line 186 and `docs/05.operations/01.guides/08.workflows-and-automation/0053-n8n.md` line 131. Search scope: tracked files at `b64850541` (INSPECTED), the running n8n containers and image (INSPECTED, read-only), `.env` and secrets (EXCLUDED), `docs/90.references` research rows (EXCLUDED as history).
+`exact_write_set`: `infra/07-workflow/n8n/docker-compose.yml` line 150 and its two detached volume declarations, `infra/09-platform-ops/restic/sets/state-include.txt`, `tests/validation/test_p03_runner_isolation.py`, `infra/07-workflow/n8n/README.md`, POL-0021, the m0021 inventory n8n row, `infra/07-workflow/n8n/workloads/hermes-blog-ingestion/tests/e2e-ingress.sh` line 186 and `docs/05.operations/01.guides/08.workflows-and-automation/0053-n8n.md` line 131. Search scope: tracked files at `b64850541` (INSPECTED), the running n8n containers and image (INSPECTED, read-only), `.env` and secrets (EXCLUDED), `docs/90.references` research rows other than the checked m0021 inventory (EXCLUDED as history).
 
 ###### External Sources
 
@@ -81,7 +81,8 @@ This table carries the `P12-L01-retirement-disposition` fields; the evidence row
 
 ##### Blockers and Decisions
 
-- Owner question: whether to retire the two detached runner volume declarations, their `state-include.txt` entries and their empty host directories. A delete needs the owner's choice of exact targets and changes `test_p03_runner_isolation`; until then they stay (RETAIN).
+- Asked in this chat, the owner chose on 2026-12-01 to retire the two detached runner volumes: the declarations, their `state-include.txt` entries, the empty host directories and the retention assertion.
+- The first hosted run failed `service-inventory-drift`: the RES-0002 m0021 service inventory projects each service's environment keys, and its n8n row still named `WEBHOOK_URL` (E09). The research row was wrongly excluded as history; its Env cell now names `N8N_WEBHOOK_URL` (E10).
 - The live main still runs with `WEBHOOK_URL` until n8n is recreated, which needs its own runtime approval; the effective URL does not change.
 
 #### Verification Evidence
@@ -98,10 +99,14 @@ This table carries the `P12-L01-retirement-disposition` fields; the evidence row
 | E06 | AC-0037 | W37 | observation | The two detached runner volumes | docker run, busybox read-only mounts | `du -s` of each volume | 0 | PASS | 4 KiB each; both directories are in `state-include.txt` | false | - |
 | E07 | AC-0037 | W37 | observation | Live n8n after recreation | - | Webhook base URL with `N8N_WEBHOOK_URL` and no deprecation line | - | NOT_RUN | Recreating n8n needs its own runtime approval | false | - |
 | E08 | AC-0037 | W37 | automated | Branch `fix/n8n-webhook-url-p12-l01` | Python 3 | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment`; `check-document-corpus-lifecycle.py` | 0 | PASS | No violation | true | - |
+| E09 | AC-0037 | W37 | automated | Commit `dd019aedd` | Hosted CI candidate-core | `check-operations-catalog.py` | 1 | FAIL | `service-inventory-drift`: the m0021 n8n row has a stale Env | true | - |
+| E10 | AC-0037 | W37 | automated | Branch `fix/n8n-webhook-url-p12-l01` after the inventory fix | Python 3 (.venv) | `check-operations-catalog.py` | 0 | PASS | operations-catalog PASS | true | E09 |
+| E11 | AC-0037 | W37 | automated | Branch `fix/n8n-webhook-url-p12-l01` after the retirement | Python 3 (.venv) unittest, docker compose | `python -m unittest tests.validation.test_p03_runner_isolation tests.validation.test_compose_baseline_gates`; `docker compose config --volumes` | 0 | PASS | Tests OK; no rendered volume names either retired volume | true | - |
+| E12 | AC-0037 | W37 | observation | Server A after merge | docker volume, rmdir | Removal of the two volume objects and their empty host directories | - | NOT_RUN | Runs after merge | true | - |
 
 ##### Resolution Links
 
-None.
+E10 resolves E09.
 
 #### Acceptance Decision
 
@@ -109,21 +114,21 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0037 | accept | pending | E01,E02,E03,E04,E05,E08 | #remaining-conditions | - | @buenhyden | - |
+| AC-0037 | accept | pending | E01,E02,E03,E04,E05,E08,E10,E11 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-The owner accepts AC-0037 after reviewing the dispositions and answers the detached-volume question. The live main picks up `N8N_WEBHOOK_URL` at its next approved recreation (E07); the URL stays the same either way.
+The owner accepts AC-0037 after reviewing the dispositions; E12 replaces its NOT_RUN row once the volumes are removed. The live main picks up `N8N_WEBHOOK_URL` at its next approved recreation (E07); the URL stays the same either way.
 
 #### Handoff
 
 ##### Promotion Receipt
 
-The n8n Compose file and the n8n Guide hold the new setting name.
+The n8n Compose file and the n8n Guide hold the new setting name; the n8n README and POL-0021 no longer list the retired volumes.
 
 ##### Next Owner
 
-- @buenhyden for AC-0037 and the detached volumes.
+- @buenhyden for AC-0037.
 - The n8n update owner for the three future-default notices and the E2E internal runner mode before n8n 3.0.
 - P12-T03 for its runner capability output.
 
