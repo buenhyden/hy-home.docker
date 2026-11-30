@@ -1,6 +1,6 @@
 ---
 title: "WIKI-05 Wiki Observability, Backup and Restore Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -94,6 +94,7 @@ On 2026-11-30 the user asked to run `prompts/active/WIKI-05_observability_backup
 | E09 | AC-0026 | W26 | automated | Branch | Python 3 | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode language`, `--mode alignment`; `check-document-corpus-lifecycle.py`; `.venv/bin/python -m unittest tests.lib.gate.test_github_workflow_contract tests.lib.test_surface_ownership` | 0 | PASS | No violation; pinned optional count 37 | true | - |
 | E10 | AC-0023 | W23 | automated | Branch, clean environment | Python 3 (.venv) | `ci_gate_adapters.py run-unittest` gate `leaf.compose-baseline-regressions` | 1 | FAIL | `test_every_alert_rule_links_an_existing_runbook`: the rules linked a README section instead of a Stage 05 runbook | true | - |
 | E11 | AC-0023 | W23 | automated | Branch with RUN-0112 and repointed rules | Python 3 (.venv) | `ci_gate_adapters.py run-unittest` gate `leaf.compose-baseline-regressions` | 0 | PASS | Every Wiki rule links RUN-0112; promtool cases still pass; operations catalog PASS | true | E10 |
+| E12 | AC-0026 | W26 | observation | Running Prometheus after the owner-approved reload, `main` `83fa55cf6` | Prometheus API | `POST /-/reload`; `prometheus_config_last_reload_successful`; `/api/v1/rules?type=alert` after the first evaluation | 0 | PASS | Reload successful (1); 23 alert groups loaded, `Wiki_dependencies` with 2 rules and `Wiki_app` with 6, all health ok and inactive (server B up, model present, app not deployed); no rule error in any group; no restart | true | - |
 
 ##### Resolution Links
 
@@ -109,11 +110,11 @@ E06 resolves E05; E11 resolves E10.
 | AC-0023 | accept | pending | E03,E10,E11 | #remaining-conditions | - | @buenhyden | - |
 | AC-0024 | accept | pending | E04 | #remaining-conditions | - | @buenhyden | - |
 | AC-0025 | accept | pending | E05,E06 | #remaining-conditions | - | @buenhyden | - |
-| AC-0026 | accept | pending | E07,E08,E09 | #remaining-conditions | - | @buenhyden | - |
+| AC-0026 | accept | pending | E07,E08,E09,E12 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-The approved Prometheus reload follows the merge and is recorded then. The owner approves and accepts AC-0022 to AC-0026 and sets the RPO and RTO targets.
+The approved Prometheus reload ran after the merge (E12). The owner approves and accepts AC-0022 to AC-0026 and sets the RPO and RTO targets.
 
 #### Handoff
 
