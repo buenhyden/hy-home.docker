@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Consumption Contract'
-version: 0.1.0
+version: 0.2.0
 type: sdlc/spec
 status: draft
 owner: '@buenhyden'
@@ -54,11 +54,13 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 - The consumer contract `infra/09-platform-ops/project-registration/wiki-consumer/` (schema, contract and README), its checker and test.
 - The requirement crosswalk, the design decision, the source rights and completeness record, the handoffs and the WIKI backlog in TSK-0001.
 - The SPEC-0212 clause that limited Wiki work to preparation, revised to point to this package while its historical acceptance keeps its scope.
+- WIKI-02: the dev-pg project manifest, the Qdrant collection spec and its idempotent provisioner, isolated tests of both, the object, cache and model dispositions and the resource budget (TSK-0002).
 
 ##### Out of Scope
 
 - Creating the Wiki repository, its API, workers, Compose or migrations; the Wiki workspace owns them.
-- Allocating databases, collections, buckets, credentials or schedules; WIKI-02 to WIKI-05 own them.
+- Creating the Wiki database, roles or collection on the live services; the owner held it on 2026-11-30, so WIKI-02 stops at the tested definitions.
+- Issuing credentials or schedules; WIKI-03 to WIKI-05 own them.
 - Changing blog-data, Project-Template or hy-home.k8s, or deploying the Wiki on Kubernetes.
 - Changing the preparation schemas, helpers or fixtures of SPEC-0204 TSK-0008, or restoring the retired local Wiki generator.
 - The retired v9 D14 language application.
@@ -85,6 +87,12 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 - **AC-0003**: The consumer contract passes its checker, and each named defect (missing owner, widened scope, absent resource, version mismatch, planned value presented as existing) fails it (C-01).
 - **AC-0004**: Each of the four Git sources carries its ref, immutable revision, rights basis, include and exclude paths and tree completeness, and every handoff names producer, consumer, inputs, direct and integrated acceptance, state and recovery without a circular wait (C-01, C-04).
 - **AC-0005**: The SPEC-0212 preparation-only clause points to this package, the historical acceptance keeps its scope, and the WIKI-02 to WIKI-07 and NET backlog has one owner per item and no old D14 item (C-02, C-03).
+- **AC-0006**: The data, vector, object, cache and model engines are inventoried with version, consumers, backup scope and a reuse, verify, required or not-applied disposition, and a resource budget is recorded without a new graph or search store (C-02, C-05).
+- **AC-0007**: The dev-pg project manifest validates, and an isolated run shows that a rerun keeps data, RLS filters the runtime role, cross-project connections, runtime DDL and reader writes are refused, and no Wiki role has BYPASSRLS or another elevated attribute (C-06).
+- **AC-0008**: The Qdrant collection spec matches the embedding contract, and an isolated run shows idempotent provisioning, refusal of a dimension or alias conflict, collector rw and reader r separation, refusal of collection management by either token, of a wrong-dimension vector and of an expired token (C-06).
+- **AC-0009**: Object and cache resources record why they are not applied and what would apply them (C-02).
+- **AC-0010**: On server B the embedding call succeeds with the recorded model, digest and dimension, and a missing model, an over-limit input and a client timeout end with bounded errors (C-05).
+- **AC-0011**: The contract records the confirmed project ID and repository name, the open visibility and the held creation with their owners, and the isolated containers are removed (C-01, C-03).
 
 ##### Verification Strategy
 
@@ -94,6 +102,8 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 | C-02 | The crosswalk, decision and backlog match the sources | Review of the package references and repository documents | Reviewer reading | Before delivery | Observation |
 | C-03 | Documents meet their profiles and links | Metadata, link and lifecycle checks | Static structure | After document changes | Automated |
 | C-04 | Source refs, revisions, rights and trees are as recorded | GitHub API reads of branches, trees, `.gitmodules` and LICENSE | Read on 2026-11-30; later commits move the refs | When a source revision is recorded | Observation |
+| C-05 | Engines and the server B model are as recorded | Read-only reads on server A and calls to server B Ollama | One host view at one time; no write to a live service | Before delivery | Observation |
+| C-06 | The definitions behave as designed in isolation | `HYHOME_INTEGRATION=1` run of `test_wiki_shared_resources` on throwaway containers from the running images | Synthetic data and dummy keys; not the live services | After each definition change | Automated |
 
 ## 적용과 확인
 

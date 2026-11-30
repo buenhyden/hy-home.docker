@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Consumption Contract Plan'
-version: 0.1.0
+version: 0.2.0
 type: sdlc/plan
 status: draft
 owner: '@buenhyden'
@@ -71,10 +71,16 @@ The interface ledger of SPEC-0273 for service and client identifiers; the prepar
 | W3 | Consumer contract, schema, checker and test (WIKI-01-T03) | W2 | TSK-0001 | `infra/09-platform-ops/project-registration/wiki-consumer/`, `scripts/validation/check-wiki-consumer.py`, `tests/validation/test_wiki_consumer_contract.py`, manifest, workflow contract | AC-0003 | C-01 |
 | W4 | Sources, completeness and handoffs (WIKI-01-T04) | W3 | TSK-0001 | Contract `sources`, `collection_completeness` and `handoffs` | AC-0004 | C-01, C-04 |
 | W5 | Related documents and backlog (WIKI-01-T05) | W4 | TSK-0001 | SPEC-0212 Spec, contract `backlog`, registration README, Stage 03 index, Registry | AC-0005 | C-02, C-03 |
+| W6 | Engine and consumer inventory and budget (WIKI-02-T01) | W5 | TSK-0002 | TSK-0002 | AC-0006 | C-02, C-05 |
+| W7 | dev-pg project manifest and isolated test (WIKI-02-T02) | W6 | TSK-0002 | `infra/04-data/dev-db/pg/provision/hy-home-llm-wiki.json`, dev-pg README, `tests/validation/test_wiki_shared_resources.py` | AC-0007 | C-06 |
+| W8 | Qdrant collection spec, provisioner and isolated test (WIKI-02-T03) | W6 | TSK-0002 | `infra/04-data/qdrant/provision/`, Qdrant README, the same test | AC-0008 | C-06 |
+| W9 | Object and cache dispositions (WIKI-02-T04) | W6 | TSK-0002 | Contract `resources` | AC-0009 | C-02 |
+| W10 | Server B model contract (WIKI-02-T05) | W6 | TSK-0002 | Contract `wiki-embedding`, Qdrant spec `embedding` | AC-0010 | C-05 |
+| W11 | Contract update, handoff and cleanup (WIKI-02-T06) | W7, W8, W9, W10 | TSK-0002 | Contract, schema, checker and its test, workflow contract | AC-0011 | C-01, C-03 |
 
 ##### Dependency Edges
 
-W1 to W5 in order. Rollback is reverting the delivery commit; no runtime changes.
+W1 to W5 in order; W6 after W5; W7 to W10 after W6 in any order; W11 last. Rollback is reverting the delivery commit; no live resource is created.
 
 #### Verification Plan
 
@@ -86,6 +92,8 @@ W1 to W5 in order. Rollback is reverting the delivery commit; no runtime changes
 | C-02 | The crosswalk, decision and backlog match the sources | Review of the package references and repository documents | Reviewer reading | Before delivery | Observation |
 | C-03 | Documents meet their profiles and links | Metadata, link and lifecycle checks | Static structure | After document changes | Automated |
 | C-04 | Source refs, revisions, rights and trees are as recorded | GitHub API reads of branches, trees, `.gitmodules` and LICENSE | Read on 2026-11-30; later commits move the refs | When a source revision is recorded | Observation |
+| C-05 | Engines and the server B model are as recorded | Read-only reads on server A and calls to server B Ollama | One host view at one time; no write to a live service | Before delivery | Observation |
+| C-06 | The definitions behave as designed in isolation | `HYHOME_INTEGRATION=1` run of `test_wiki_shared_resources` on throwaway containers from the running images | Synthetic data and dummy keys; not the live services | After each definition change | Automated |
 
 ##### Evidence Plan
 
