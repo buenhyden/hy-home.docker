@@ -64,8 +64,8 @@ from tests.validation.test_datastore_rehearsal_boundary import DockerClientBound
 ROOT = Path(__file__).resolve().parents[2]
 WORKLOAD = ROOT / "infra/07-workflow/airflow/workloads/manifest-pipeline"
 PG_ID = "sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71"
-VALKEY_ID = "sha256:56729e68bdda139cbd3f6a2538683dc3523325fc5711ea1a379938f1b37893f0"
-S3_ID = "sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15"
+VALKEY_ID = "sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742"
+S3_ID = "sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d"
 IMAGES = frozenset((AIRFLOW_ID, PG_ID, VALKEY_ID, S3_ID))
 OWNER_LABEL = "hyhome.opsflow.native-owner"
 ATTEMPT_LABEL = "hyhome.opsflow.native-attempt"

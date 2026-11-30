@@ -32,7 +32,7 @@ import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-IMAGE = "chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15"
+IMAGE = "chrislusf/seaweedfs:4.56@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d"
 LABEL = "hy.rehearsal=seaweedfs-restore"
 VOLUME_SOURCE = Path("volumes/data/seaweedfs/volume")
 META_SOURCE = Path("exports/seaweedfs-filer.meta")

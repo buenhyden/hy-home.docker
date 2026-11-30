@@ -14,8 +14,8 @@ N8N_LABELS = {
 }
 PG_ID = "sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71"
 PG_REF = "postgres:18.7-alpine"
-VALKEY_ID = "sha256:56729e68bdda139cbd3f6a2538683dc3523325fc5711ea1a379938f1b37893f0"
-VALKEY_REF = "valkey/valkey:9.1.4-alpine"
+VALKEY_ID = "sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742"
+VALKEY_REF = "valkey/valkey:9.2.1-alpine"
 RUNNER_ID = "sha256:be8031ab2badedb7af0ceb68ea46ac5317bb941c06f97b3f0e9bc3bc2b67050e"
 RUNNER_REF = "n8nio/runners:2.49.7@" + RUNNER_ID
 RUNNER_RUNTIME_CONFIG = (
