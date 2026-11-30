@@ -1,6 +1,6 @@
 ---
 title: "명세 패키지"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -83,6 +83,7 @@ Task와 그 상태는 각 package가 소유하므로 여기에 옮겨 적지 않
 | [0271-ollama-server-b-and-comfyui-retirement/](./0271-ollama-server-b-and-comfyui-retirement/) | Ollama를 서버 B(192.168.0.22)로 옮기고 HOME의 `ollama`·`ollama-exporter`·`comfyui`를 걷어내는 계획과 기록 |
 | [0272-exam-public-data-app-planning/](./0272-exam-public-data-app-planning/) | 공무원 시험·공공데이터 앱(v10 D13) 기획 연구 RES-0097의 작성 계획과 기록 |
 | [0273-service-interface-network-policy/](./0273-service-interface-network-policy/) | root 서비스·router·host publication별 네트워크 분류 원장, 검증기, POL-0111과 NET-W02·03·04 인계(v10 NET-W01) |
+| [0274-wiki-consumption-contract/](./0274-wiki-consumption-contract/) | 독립 LLM Wiki의 소비 계약·검사기, Git 원천 권리·판본, 소유자 인계와 WIKI 후속 업무(v10 WIKI-01) |
 
 ###### Current Items
 <!-- core-payload-level:4 -->
@@ -108,6 +109,7 @@ package 하나가 직접 하위 디렉터리 하나입니다. 디렉터리 이�
 | SPEC-0271 | [Ollama 서버 B 이전·ComfyUI 정리](./0271-ollama-server-b-and-comfyui-retirement/) | Ollama를 서버 B(192.168.0.22)로 옮기고 HOME의 `ollama`·`ollama-exporter`·`comfyui`를 걷어내는 계획과 기록 |
 | SPEC-0272 | [시험·공공데이터 앱 기획](./0272-exam-public-data-app-planning/) | 공무원 시험·공공데이터 앱(v10 D13) 기획 연구 RES-0097의 작성 계획과 기록 |
 | SPEC-0273 | [서비스 interface 네트워크 정책](./0273-service-interface-network-policy/) | root 서비스·router·host publication별 네트워크 분류 원장, 검증기, POL-0111과 NET-W02·03·04 인계(v10 NET-W01) |
+| SPEC-0274 | [LLM Wiki 소비 계약](./0274-wiki-consumption-contract/) | 독립 LLM Wiki의 소비 계약·검사기, Git 원천 권리·판본, 소유자 인계와 WIKI 후속 업무(v10 WIKI-01) |
 
 처분된 package의 본문은 Git 이력에서 찾습니다.
 package가 removal review 준비 상태인지는 [SDLC](../00.workspace/03.process/sdlc.md#sequence)

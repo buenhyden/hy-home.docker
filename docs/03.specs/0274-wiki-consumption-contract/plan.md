@@ -1,0 +1,122 @@
+---
+title: 'LLM Wiki Consumption Contract Plan'
+version: 0.1.0
+type: sdlc/plan
+status: draft
+owner: '@buenhyden'
+document_scope:
+  subject: 'hy-home.docker'
+  layer: workspace
+updated: '2026-11-30'
+layer: specs
+artifact_id: 'SPEC-0274-PLAN-0001'
+parent_ids:
+- 'SPEC-0274'
+created: '2026-11-30'
+---
+
+# LLM Wiki Consumption Contract Plan
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the plan payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Overview
+
+##### Outcome
+
+Delivers [SPEC-0274](spec.md): the Wiki consumer contract, its checker and test, the crosswalk, decision, handoffs and backlog, and the SPEC-0212 clause revision.
+
+##### Constraints
+
+- Fact: on 2026-11-30 no Wiki repository exists under the `buenhyden` account; the only repository generated from Project-Template is `video-analysis`.
+- Fact: the four sources have no LICENSE file; blog-data and Project-Template are private; every recursive tree reads `truncated=false`; blog-data has the submodule `site/pages`.
+- Decision: the owner allowed all four sources as Wiki sources with third-party material excluded, left the repository name and visibility open, and chose a new contract with its own checker (2026-11-30, in chat).
+- Authority: the user's 2026-11-30 request to run WIKI-01 through merge.
+
+#### Dependencies
+
+##### Prerequisites
+
+The interface ledger of SPEC-0273 for service and client identifiers; the preparation schemas of SPEC-0204 TSK-0008 for the reused `$id` values.
+
+##### Shared Resources
+
+`.github/workflow-contract.yml`, `scripts/manifest.yaml`, `docs/99.templates/registry.json` and the SPEC-0212 Spec; no other change touches them in this delivery.
+
+#### Work Breakdown
+
+##### Work Units
+
+| Work Unit | Outcome | Depends On | Owner | Write Scope | Acceptance | Checks |
+| --- | --- | --- | --- | --- | --- | --- |
+| W1 | Requirement crosswalk and acceptance of the completed assets (WIKI-01-T01) | None | TSK-0001 | TSK-0001 | AC-0001 | C-02 |
+| W2 | Design alternatives and decision (WIKI-01-T02) | W1 | TSK-0001 | TSK-0001 | AC-0002 | C-02 |
+| W3 | Consumer contract, schema, checker and test (WIKI-01-T03) | W2 | TSK-0001 | `infra/09-platform-ops/project-registration/wiki-consumer/`, `scripts/validation/check-wiki-consumer.py`, `tests/validation/test_wiki_consumer_contract.py`, manifest, workflow contract | AC-0003 | C-01 |
+| W4 | Sources, completeness and handoffs (WIKI-01-T04) | W3 | TSK-0001 | Contract `sources`, `collection_completeness` and `handoffs` | AC-0004 | C-01, C-04 |
+| W5 | Related documents and backlog (WIKI-01-T05) | W4 | TSK-0001 | SPEC-0212 Spec, contract `backlog`, registration README, Stage 03 index, Registry | AC-0005 | C-02, C-03 |
+
+##### Dependency Edges
+
+W1 to W5 in order. Rollback is reverting the delivery commit; no runtime changes.
+
+#### Verification Plan
+
+##### Selected Checks
+
+| Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| C-01 | The contract holds and each defect is refused | `check-wiki-consumer.py`, `test_wiki_consumer_contract` | Static contract and ledger; not a resource or a search | After each contract change | Automated |
+| C-02 | The crosswalk, decision and backlog match the sources | Review of the package references and repository documents | Reviewer reading | Before delivery | Observation |
+| C-03 | Documents meet their profiles and links | Metadata, link and lifecycle checks | Static structure | After document changes | Automated |
+| C-04 | Source refs, revisions, rights and trees are as recorded | GitHub API reads of branches, trees, `.gitmodules` and LICENSE | Read on 2026-11-30; later commits move the refs | When a source revision is recorded | Observation |
+
+##### Evidence Plan
+
+C-01 and C-03 run locally and in hosted CI; C-02 and C-04 are recorded once in the Task.
+
+#### Promotion Map
+
+##### Durable Owners
+
+The contract owns the consumption values and their states; the checker enforces them; the wiki-consumer README describes them.
+
+##### Consumer Updates
+
+The project-registration README and the Stage 03 index list the new owners.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.
