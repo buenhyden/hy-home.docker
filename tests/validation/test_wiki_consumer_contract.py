@@ -92,11 +92,15 @@ class WikiConsumerContractTests(unittest.TestCase):
             lambda d: _resource(d, "wiki-db")["allocation"].update(value="wiki_db"),
             "PLANNED_OUTPUT value presented as existing",
         )
-        self.assertRefused(
-            lambda d: _resource(d, "wiki-db")["allocation"].update(
+
+        def confirm_before_project(doc):
+            doc["product"]["project_id"].update(value=None, status="PLANNED_OUTPUT")
+            _resource(doc, "wiki-db")["allocation"].update(
                 value="wiki_db", status="CONFIRMED"
-            ),
-            "allocation confirmed before the project ID",
+            )
+
+        self.assertRefused(
+            confirm_before_project, "allocation confirmed before the project ID"
         )
 
     def test_source_rights_and_completeness(self):

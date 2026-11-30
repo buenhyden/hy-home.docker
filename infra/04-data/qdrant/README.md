@@ -1,13 +1,13 @@
 ---
 title: "Qdrant"
-version: "2.1.1"
+version: "2.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-28"
+updated: "2026-11-30"
 created: "2025-11-12"
 ---
 
@@ -78,8 +78,13 @@ created: "2025-11-12"
 ```text
 qdrant/
 ├── docker-compose.yml    # 서비스 정의
+├── provision/
+│   ├── collection.py          # project collection·payload index·alias 멱등 생성
+│   └── hy-home-llm-wiki.json  # LLM Wiki collection 정의
 └── README.md            # 이 파일
 ```
+
+`provision/collection.py`는 관리 키 파일로 collection, payload index, alias를 만듭니다. 이미 있는 collection의 차원이나 거리가 다르면 다시 만들지 않고 거부하며, alias가 다른 collection을 가리키면 옮기지 않고 거부합니다. 세대 전환은 검토를 거친 alias 변경으로 처리하고, 이 스크립트를 다시 실행하는 방식으로 하지 않습니다. 읽기 토큰은 alias에, 수집 토큰은 세대 collection에 발급합니다. Qdrant JWT는 이름 그대로 대조되므로 alias에 준 읽기 권한으로는 실제 collection을 직접 조회할 수 없습니다. `vault-notes`는 blog-data 소유이며 이 정의의 대상이 아닙니다.
 
 ##### Interfaces
 
