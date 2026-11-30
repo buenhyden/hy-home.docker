@@ -624,7 +624,7 @@ permission broke archiving. The OpenBao r4 window stays open for the owner. The 
 
 ### Remaining Conditions
 
-2026-11-30 (D09 v10): the round recorded every entry's lookup and review and bounds the open gate entries to the residuals listed in the D09 v10 round; criterion 104 can be accepted on those residuals by the owner. Criterion 105 has the census of the nine new artifacts with signatures NOT_RUN.
+2026-11-30 (D09 v10): the owner chose to accept criterion 104 on the residuals listed in the D09 v10 round, but it stays pending: 15 required rows remain unresolved, among them every gate-state FAIL (a later PASS of the same gate is the only resolution, and the residual entries keep the gates failing), the OpenBao r4 HOME window (NOT_RUN, needs the owner's unseal shares) and the PostgreSQL 18.6 exposure row, which no 18.7 readback has resolved. Criterion 105 stays pending: signatures are NOT_RUN.
 
 Current source research and isolated artifact checks have run as recorded
 above. Both ledger gates still fail. Criteria 104 and 105 remain pending.
