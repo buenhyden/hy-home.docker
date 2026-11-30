@@ -1,8 +1,8 @@
 # Isolated readiness rig (crr_net) layered on the root Compose by
 # scripts/lib/ops/compose-core-readiness.sh with env.runtime.example.
-# Its Vault and Vault Agent are a self-contained secret-agent fixture for the
-# harness scenarios, independent of the production OpenBao; production uses
-# OpenBao (RUN-0085). Kept on Vault by owner decision (SPEC-0182).
+# HashiCorp Vault and its restart-recovery scenario were retired from this rig
+# by owner decision on 2026-11-30 (SPEC-0275); production secrets use OpenBao
+# (RUN-0085).
 networks: !override
   crr_net:
     driver: bridge
@@ -14,12 +14,6 @@ volumes: !override
   crr-keycloak-data:
     labels:
       org.hyhome.readiness-owner: task-2026-07-19-compose-runtime-readiness-remediation
-  crr-vault-data:
-    labels:
-      org.hyhome.readiness-owner: task-2026-07-19-compose-runtime-readiness-remediation
-  crr-vault-agent-out:
-    labels:
-      org.hyhome.readiness-owner: task-2026-07-19-compose-runtime-readiness-remediation
 
 secrets: !override
   crr-keycloak-admin-password:
@@ -28,14 +22,6 @@ secrets: !override
     file: ${CRR_SECRET_DIR:?CRR_SECRET_DIR is required}/oauth2_proxy_client_secret
   crr-oauth2-cookie-secret:
     file: ${CRR_SECRET_DIR:?CRR_SECRET_DIR is required}/oauth2_proxy_cookie_secret
-  crr-vault-agent-role-id:
-    file: ${CRR_SECRET_DIR:?CRR_SECRET_DIR is required}/vault_agent_role_id
-  crr-vault-agent-secret-id:
-    file: ${CRR_SECRET_DIR:?CRR_SECRET_DIR is required}/vault_agent_secret_id
-  crr-vault-unseal-key:
-    file: ${CRR_SECRET_DIR:?CRR_SECRET_DIR is required}/vault_unseal_key
-  crr-vault-root-token:
-    file: ${CRR_SECRET_DIR:?CRR_SECRET_DIR is required}/vault_root_token
 
 services:
   keycloak:
@@ -137,7 +123,7 @@ services:
 
   traefik:
     profiles: !override [core]
-    image: traefik@sha256:63f61f603052fbcc77597da1dc71ed8c39cf3f3e5a7c92c73bc94d84973997c3
+    image: traefik@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17
     container_name: !reset null
     hostname: !reset null
     restart: "no"
@@ -169,84 +155,4 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
-      start_period: 5s
-
-  vault:
-    profiles: !override [core]
-    image: hashicorp/vault@sha256:47f14a6acb98f48d798a07df7c83f23a6e636e1cf724c5f8ff165cb32667a1e2
-    container_name: !reset null
-    restart: "no"
-    cpus: "0.50"
-    mem_limit: 256m
-    cap_add: !reset []
-    command: !override
-      - server
-    environment: !override
-      SKIP_CHOWN: "true"
-      SKIP_SETCAP: "true"
-      VAULT_ADDR: http://127.0.0.1:8200
-      VAULT_API_ADDR: http://vault:8200
-    expose: !override ["8200"]
-    ports: !override
-      - "127.0.0.1:18200:8200"
-    volumes: !override
-      - crr-vault-data:/vault/file
-      - ${CRR_CONFIG_DIR:?CRR_CONFIG_DIR is required}/vault-readiness.hcl:/vault/config/vault-readiness.hcl:ro
-    secrets: !override
-      - source: crr-vault-unseal-key
-        target: crr-vault-unseal-key
-      - source: crr-vault-root-token
-        target: crr-vault-root-token
-    networks: !override
-      - crr_net
-    labels: !override
-      org.hyhome.readiness-owner: task-2026-07-19-compose-runtime-readiness-remediation
-      traefik.enable: "false"
-    healthcheck: !override
-      test:
-        - CMD-SHELL
-        - >-
-          wget -q -O- 'http://127.0.0.1:8200/v1/sys/health?standbyok=true&sealedcode=200&uninitcode=200'
-          >/dev/null 2>&1
-      interval: 5s
-      timeout: 5s
-      retries: 24
-      start_period: 5s
-
-  vault-agent:
-    profiles: !override [core]
-    image: hashicorp/vault@sha256:47f14a6acb98f48d798a07df7c83f23a6e636e1cf724c5f8ff165cb32667a1e2
-    container_name: !reset null
-    restart: "no"
-    cpus: "0.25"
-    mem_limit: 128m
-    cap_add: !reset []
-    depends_on: !override
-      vault:
-        condition: service_healthy
-    command: !override
-      - agent
-      - -config=/vault/config/vault-agent-readiness.hcl
-    environment: !override
-      SKIP_CHOWN: "true"
-      SKIP_SETCAP: "true"
-      VAULT_ADDR: http://vault:8200
-    volumes: !override
-      - ${CRR_CONFIG_DIR:?CRR_CONFIG_DIR is required}/vault-agent-readiness.hcl:/vault/config/vault-agent-readiness.hcl:ro
-      - crr-vault-agent-out:/vault/out
-    secrets: !override
-      - source: crr-vault-agent-role-id
-        target: vault_agent_role_id
-      - source: crr-vault-agent-secret-id
-        target: vault_agent_secret_id
-    networks: !override
-      - crr_net
-    labels: !override
-      org.hyhome.readiness-owner: task-2026-07-19-compose-runtime-readiness-remediation
-      traefik.enable: "false"
-    healthcheck: !override
-      test: [CMD-SHELL, test -s /vault/out/readiness.sentinel]
-      interval: 5s
-      timeout: 5s
-      retries: 24
       start_period: 5s

@@ -14,12 +14,11 @@ usage() {
 Usage:
   bash scripts/operations/check-compose-core-readiness.sh --preflight
   bash scripts/operations/check-compose-core-readiness.sh --scenario startup-readiness
-  bash scripts/operations/check-compose-core-readiness.sh --scenario vault-restart-recovery
   bash scripts/operations/check-compose-core-readiness.sh --scenario negative-timeout
   bash scripts/operations/check-compose-core-readiness.sh --cleanup-only --project-name hyhome-crr-20260719-12345-abcd1234
 
 Exit classes: 0=pass, 2=usage, 10=preflight/scope, 20=startup,
-30=readiness, 40=recovery, 50=cleanup ambiguity.
+30=readiness, 50=cleanup ambiguity.
 EOF
 }
 
@@ -88,23 +87,12 @@ execute_runtime_scenario() {
   assert_target_capacity
 
   : >"${CRR_RUNTIME_DIR}/cleanup-required"
-  start_vault
-  initialize_unseal_and_configure_synthetic_vault
-  prepare_vault_agent_output_volume
-  start_remaining_services
+  start_readiness_services
   collect_service_states
   probe_all_service_endpoints || return "$CRR_EXIT_READINESS"
 
   case "$CRR_MODE" in
   startup-readiness) ;;
-  vault-restart-recovery)
-    recover_vault_after_restart
-    collect_service_states
-    probe_all_service_endpoints || {
-      crr_error "endpoint recovery verification failed"
-      return "$CRR_EXIT_RECOVERY"
-    }
-    ;;
   negative-timeout)
     if probe_service_endpoint "http://127.0.0.1:1/readiness" 1; then
       crr_error "negative timeout target unexpectedly responded"
@@ -165,11 +153,10 @@ main() {
       "project_name=${CRR_PROJECT_NAME}" \
       "target_class=${CRR_TARGET_CLASS}" \
       "target_capacity_min=4cpu,4gib-memory,8gib-storage" \
-      "resource_limits=keycloak:1.00cpu/768m,oauth2-proxy:0.50cpu/256m,traefik:0.50cpu/256m,vault:0.50cpu/256m,vault-agent:0.25cpu/128m" \
-      "services=keycloak,oauth2-proxy,traefik,vault,vault-agent" \
-      "ports=18000,18443,18082,18083,18200" \
+      "resource_limits=keycloak:1.00cpu/768m,oauth2-proxy:0.50cpu/256m,traefik:0.50cpu/256m" \
+      "services=keycloak,oauth2-proxy,traefik" \
+      "ports=18000,18443,18082,18083" \
       "startup_timeout_seconds=${CRR_STARTUP_TIMEOUT_SECONDS:-180}" \
-      "recovery_timeout_seconds=${CRR_RECOVERY_TIMEOUT_SECONDS:-120}" \
       "readiness_handoff=${CRR_VERDICT_PATH}" \
       "scenario_evidence_pattern=${CRR_EVIDENCE_DIR}/readiness-verdict.<scenario>.json" \
       "cleanup_command=bash scripts/operations/check-compose-core-readiness.sh --cleanup-only --project-name ${CRR_PROJECT_NAME}"
@@ -211,10 +198,7 @@ main() {
         overall_status="failed"
       }
       if [ "$overall_status" != "ready" ]; then
-        case "$CRR_MODE" in
-        vault-restart-recovery) execution_status="$CRR_EXIT_RECOVERY" ;;
-        *) execution_status="$CRR_EXIT_READINESS" ;;
-        esac
+        execution_status="$CRR_EXIT_READINESS"
       fi
     fi
   fi

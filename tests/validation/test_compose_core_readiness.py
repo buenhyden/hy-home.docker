@@ -14,7 +14,6 @@ from tests.lib.ops._support import (
     EXPECTED_IMAGES,
     EXPECTED_PORTS,
     EXPECTED_SERVICES,
-    LIBRARY,
     OVERRIDE,
     ROOT,
     RUNNER,
@@ -74,24 +73,18 @@ assert_local_image_identities() {{
 assert_target_capacity() {{
   [ {fail_at!r} != capacity ] || fail_positive_precheck
 }}
-start_vault() {{ [ {fail_at!r} != startup ] || return 20; }}
-initialize_unseal_and_configure_synthetic_vault() {{ :; }}
-prepare_vault_agent_output_volume() {{ :; }}
-start_remaining_services() {{ :; }}
+start_readiness_services() {{ [ {fail_at!r} != startup ] || return 20; }}
 collect_service_states() {{
   printf '%s\n' '{{
     "keycloak": {{"container": "{service_state}"}},
     "oauth2-proxy": {{"container": "healthy"}},
-    "traefik": {{"container": "healthy"}},
-    "vault": {{"container": "healthy"}},
-    "vault-agent": {{"container": "healthy"}}
+    "traefik": {{"container": "healthy"}}
   }}' >"$CRR_SERVICES_JSON"
 }}
 probe_all_service_endpoints() {{
   printf '%s\n' '{{"all-endpoints": "passed"}}' >"$CRR_ENDPOINTS_JSON"
 }}
 probe_service_endpoint() {{ return 1; }}
-recover_vault_after_restart() {{ [ {fail_at!r} != recovery ] || return 40; }}
 cleanup_owned_project() {{ CRR_CLEANUP_DONE=true; return 0; }}
 cleanup_runtime_material() {{ :; }}
 main --scenario {scenario}
@@ -108,10 +101,7 @@ main --scenario {scenario}
     def test_successful_endpoints_cannot_publish_ready_with_unhealthy_service(
         self,
     ) -> None:
-        expected_exit = {
-            "startup-readiness": 30,
-            "vault-restart-recovery": 40,
-        }
+        expected_exit = {"startup-readiness": 30}
         for scenario, exit_code in expected_exit.items():
             with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as raw:
                 evidence = Path(raw) / "evidence"
@@ -190,16 +180,16 @@ main --scenario {scenario}
     ) -> None:
         with tempfile.TemporaryDirectory() as raw:
             evidence = Path(raw) / "evidence"
-            result = self.run_stubbed_scenario("vault-restart-recovery", evidence)
+            result = self.run_stubbed_scenario("startup-readiness", evidence)
 
             self.assertEqual(0, result.returncode, result.stderr)
-            scenario = evidence / "readiness-verdict.vault-restart-recovery.json"
+            scenario = evidence / "readiness-verdict.startup-readiness.json"
             canonical = evidence / "readiness-verdict.json"
             self.assertEqual(scenario.read_bytes(), canonical.read_bytes())
             payload = json.loads(canonical.read_text(encoding="utf-8"))
-            self.assertEqual("vault-restart-recovery", payload["scenario"])
+            self.assertEqual("startup-readiness", payload["scenario"])
             self.assertEqual("ready", payload["overall_status"])
-            self.assertEqual("passed", payload["recovery_status"])
+            self.assertEqual("not_applicable", payload["recovery_status"])
             self.assertEqual(EXPECTED_SERVICES, set(payload["services"]))
 
     def test_negative_writes_scenario_evidence_and_preserves_canonical_bytes(
@@ -237,11 +227,7 @@ main --scenario {scenario}
             )
 
     def test_every_scenario_writes_evidence_on_early_failure(self) -> None:
-        for scenario in (
-            "startup-readiness",
-            "vault-restart-recovery",
-            "negative-timeout",
-        ):
+        for scenario in ("startup-readiness", "negative-timeout"):
             with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as raw:
                 evidence = Path(raw) / "evidence"
                 result = self.run_stubbed_scenario(scenario, evidence, fail_at="daemon")
@@ -252,13 +238,8 @@ main --scenario {scenario}
                 self.assertEqual(scenario, payload["scenario"])
                 self.assertEqual("failed", payload["overall_status"])
 
-    def test_startup_and_recovery_failure_evidence_preserves_exit_classes(
-        self,
-    ) -> None:
-        cases = (
-            ("startup-readiness", "startup", 20),
-            ("vault-restart-recovery", "recovery", 40),
-        )
+    def test_startup_failure_evidence_preserves_exit_class(self) -> None:
+        cases = (("startup-readiness", "startup", 20),)
         for scenario, failure, exit_class in cases:
             with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as raw:
                 evidence = Path(raw) / "evidence"
@@ -272,12 +253,7 @@ main --scenario {scenario}
                 self.assertEqual("failed", payload["overall_status"])
                 self.assertEqual("passed", payload["cleanup_status"])
                 self.assertEqual("passed", payload["redaction_status"])
-                expected_recovery = (
-                    "failed"
-                    if scenario == "vault-restart-recovery"
-                    else "not_applicable"
-                )
-                self.assertEqual(expected_recovery, payload["recovery_status"])
+                self.assertEqual("not_applicable", payload["recovery_status"])
 
     def test_exit_cleanup_honors_runtime_marker_before_parent_flag(self) -> None:
         cases = (
@@ -350,9 +326,7 @@ on_exit
 
     def test_traefik_uses_task_owned_file_provider_without_engine_socket(self) -> None:
         text = OVERRIDE.read_text(encoding="utf-8")
-        traefik_section = text.split("\n  traefik:\n", maxsplit=1)[1].split(
-            "\n  vault:\n", maxsplit=1
-        )[0]
+        traefik_section = text.split("\n  traefik:\n", maxsplit=1)[1]
         self.assertIn("--providers.file.filename=", traefik_section)
         self.assertIn("--providers.file.watch=false", traefik_section)
         self.assertNotIn("--providers.docker", traefik_section)
@@ -379,7 +353,7 @@ on_exit
         )
         self.assertLess(
             runtime_body.index("assert_local_image_identities"),
-            runtime_body.index("start_vault"),
+            runtime_body.index("start_readiness_services"),
         )
         manifest_digest = "sha256:" + "1" * 64
         config_id = "sha256:" + "2" * 64
@@ -427,8 +401,6 @@ on_exit
             "keycloak": ('cpus: "1.00"', "mem_limit: 768m"),
             "oauth2-proxy": ('cpus: "0.50"', "mem_limit: 256m"),
             "traefik": ('cpus: "0.50"', "mem_limit: 256m"),
-            "vault": ('cpus: "0.50"', "mem_limit: 256m"),
-            "vault-agent": ('cpus: "0.25"', "mem_limit: 128m"),
         }
         service_order = list(expected)
         for index, service in enumerate(service_order):
@@ -470,60 +442,10 @@ on_exit
 
     def test_traefik_healthcheck_ping_matches_published_target(self) -> None:
         text = OVERRIDE.read_text(encoding="utf-8")
-        traefik_section = text.split("\n  traefik:\n", maxsplit=1)[1].split(
-            "\n  vault:\n", maxsplit=1
-        )[0]
+        traefik_section = text.split("\n  traefik:\n", maxsplit=1)[1]
         self.assertIn("--entryPoints.ping.address=:8080", traefik_section)
         self.assertIn('"127.0.0.1:18082:8080"', traefik_section)
         self.assertIn("test: [CMD, traefik, healthcheck, --ping]", traefik_section)
-
-    def test_vault_agent_output_preparation_order_and_identity(self) -> None:
-        wrapper = (
-            ROOT / "scripts/operations/check-compose-core-readiness.sh"
-        ).read_text(encoding="utf-8")
-        self.assertLess(
-            wrapper.index("initialize_unseal_and_configure_synthetic_vault"),
-            wrapper.index("prepare_vault_agent_output_volume"),
-        )
-        self.assertLess(
-            wrapper.index("prepare_vault_agent_output_volume"),
-            wrapper.index("start_remaining_services"),
-        )
-
-        override = OVERRIDE.read_text(encoding="utf-8")
-        vault_agent_section = override.split("\n  vault-agent:\n", maxsplit=1)[1]
-        self.assertNotIn("    user: 0:0", vault_agent_section)
-        self.assertNotIn("chmod 0777", LIBRARY.read_text(encoding="utf-8"))
-
-    def test_vault_commands_respect_image_entrypoint(self) -> None:
-        text = OVERRIDE.read_text(encoding="utf-8")
-        self.assertIn("    command: !override\n      - server\n", text)
-        self.assertIn(
-            "      - agent\n      - -config=/vault/config/vault-agent-readiness.hcl",
-            text,
-        )
-        self.assertNotIn("      - vault\n      - server", text)
-        self.assertNotIn("      - vault\n      - agent", text)
-
-    def test_vault_server_loads_entrypoint_config_directory_once(self) -> None:
-        text = OVERRIDE.read_text(encoding="utf-8")
-        vault_section = text.split("\n  vault:\n", maxsplit=1)[1].split(
-            "\n  vault-agent:\n", maxsplit=1
-        )[0]
-        self.assertIn("    command: !override\n      - server\n", vault_section)
-        self.assertNotIn("-config=/vault/config/", vault_section)
-
-    def test_vault_sensitive_commands_use_mounted_secret_flow(self) -> None:
-        library = LIBRARY.read_text(encoding="utf-8")
-        override = OVERRIDE.read_text(encoding="utf-8")
-        self.assertIn("crr-vault-unseal-key", override)
-        self.assertIn("crr-vault-root-token", override)
-        self.assertIn("vault_exec_with_mounted_root_token", library)
-        self.assertIn("unseal_vault_from_mounted_secret", library)
-        self.assertNotIn("-e VAULT_TOKEN", library)
-        self.assertNotIn(
-            'unseal_key="$(<"${CRR_SECRET_DIR}/vault_unseal_key")"', library
-        )
 
 
 if __name__ == "__main__":
