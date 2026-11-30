@@ -102,7 +102,7 @@ class AccessPolicyTests(unittest.TestCase):
     def test_store_grants(self):
         self.assertRefused(
             lambda p: _principal(p, "wiki-api")["stores"].update(pg_role="owner"),
-            "is not a runtime or reader role",
+            "database role owner is not allowed for a service",
         )
         self.assertRefused(
             lambda p: _principal(p, "wiki-api")["stores"]["qdrant"].update(access="rw"),
@@ -126,7 +126,7 @@ class AccessPolicyTests(unittest.TestCase):
     def test_openbao_policy_must_stay_read_only(self):
         with tempfile.TemporaryDirectory() as folder:
             folder = Path(folder)
-            for name in ("wiki-api", "wiki-worker"):
+            for name in ("wiki-api", "wiki-worker", "wiki-migrator"):
                 text = (checker.POLICIES / f"{name}.hcl").read_text()
                 (folder / f"{name}.hcl").write_text(text)
             hcl = folder / "wiki-api.hcl"
@@ -143,6 +143,36 @@ class AccessPolicyTests(unittest.TestCase):
                 DATA["policy"], DATA["pg"], DATA["qdrant"], DATA["ledger"], folder
             )
             self.assertTrue(any("uses a wildcard" in e for e in errors), errors)
+
+    def test_policy_paths_match_the_declared_stores(self):
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            for name in ("wiki-api", "wiki-worker", "wiki-migrator"):
+                text = (checker.POLICIES / f"{name}.hcl").read_text()
+                (folder / f"{name}.hcl").write_text(text)
+            worker = folder / "wiki-worker.hcl"
+            extra = "".join(
+                f'\npath "secret/{kind}/projects/hy-home-llm-wiki/db-migrator" {{\n'
+                '  capabilities = ["read"]\n}\n'
+                for kind in ("data", "metadata")
+            )
+            worker.write_text(worker.read_text() + extra)
+            errors = checker.check_access(
+                DATA["policy"], DATA["pg"], DATA["qdrant"], DATA["ledger"], folder
+            )
+            self.assertTrue(
+                any("wiki-worker reads ['db-migrator'" in e for e in errors), errors
+            )
+        self.assertRefused(
+            lambda p: _principal(p, "wiki-worker")["stores"].update(pg_role="migrator"),
+            "database role migrator is not allowed for a service",
+        )
+        self.assertRefused(
+            lambda p: _principal(p, "wiki-migrator")["stores"].update(
+                qdrant={"name": "collection", "access": "rw", "max_ttl_hours": 2}
+            ),
+            "a migration job gets no Qdrant token",
+        )
 
 
 class RetrievalContractTests(unittest.TestCase):

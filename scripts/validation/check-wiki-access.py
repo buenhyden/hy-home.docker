@@ -87,7 +87,7 @@ def check_access(
                 errors.append(
                     f"{name}: credential lifetime must be 1 to {MAX_CLIENT_DAYS} days"
                 )
-        if p["kind"] == "service":
+        if p["kind"] in ("service", "migration-job"):
             hcl = policies / f"{p['policy']}.hcl"
             if not hcl.is_file():
                 errors.append(f"{name}: OpenBao policy {p['policy']} does not exist")
@@ -107,12 +107,26 @@ def check_access(
                     errors.append(
                         f"{name}: OpenBao policy {p['policy']} uses a wildcard"
                     )
+                items = _policy_items(text, policy["project_id"])
+                expected = _expected_items(p)
+                if items != expected:
+                    errors.append(
+                        f"{name}: OpenBao policy {p['policy']} reads {sorted(items)}"
+                        f" but its declared stores need {sorted(expected)}"
+                    )
             stores = p.get("stores", {})
             role = stores.get("pg_role")
-            if role not in pg["roles"] or role in {"owner", "migrator"}:
+            allowed_roles = (
+                {"migrator"} if p["kind"] == "migration-job" else {"runtime", "reader"}
+            )
+            if role not in pg["roles"] or role not in allowed_roles:
                 errors.append(
-                    f"{name}: database role {role} is not a runtime or reader role of the manifest"
+                    f"{name}: database role {role} is not allowed for a {p['kind']}"
                 )
+            if p["kind"] == "migration-job":
+                if stores.get("qdrant"):
+                    errors.append(f"{name}: a migration job gets no Qdrant token")
+                continue
             q = stores.get("qdrant") or {}
             target = {"alias": qdrant["alias"], "collection": qdrant["collection"]}.get(
                 q.get("name")
@@ -138,6 +152,28 @@ def check_access(
     if not policy["token_rules"]["qdrant"]["exp_required"]:
         errors.append("token rules: Qdrant tokens must carry exp")
     return errors
+
+
+def _policy_items(text: str, project: str) -> set[str]:
+    """Return the project KV items a policy reads; data and metadata must pair."""
+    found = re.findall(
+        r'path "secret/(data|metadata)/projects/' + re.escape(project) + r'/([^"]+)"',
+        text,
+    )
+    data = {item for kind, item in found if kind == "data"}
+    meta = {item for kind, item in found if kind == "metadata"}
+    return data if data == meta else data | {f"{i} (unpaired)" for i in data ^ meta}
+
+
+def _expected_items(principal: dict) -> set[str]:
+    """Return the KV items a principal's declared stores require."""
+    stores = principal.get("stores", {})
+    items = {f"db-{stores['pg_role']}"} if stores.get("pg_role") else set()
+    access = (stores.get("qdrant") or {}).get("access")
+    items |= {"r": {"qdrant-reader"}, "rw": {"qdrant-collector"}}.get(access, set())
+    if principal.get("verifies_clients"):
+        items.add("client-token-hashes")
+    return items
 
 
 def _time(value):

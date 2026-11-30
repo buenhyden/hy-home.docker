@@ -55,11 +55,11 @@ On 2026-11-30 the user asked to run `prompts/active/WIKI-04_auth_clients_provena
 | Area | Result |
 | --- | --- |
 | Principals (T01) | `access-policy.json` separates the UI user, the operator, the two retrieval clients, the n8n dispatch, the API and worker services and the provisioner. Five proposed routes carry their methods, scopes and source hosts: UI and operator use Keycloak SSO; MCP, retrieval and jobs need a bearer; jobs and admin stay A-only; server B principals only read |
-| Credentials (T02) | OpenBao 2.7.3 already runs AppRole agents with exact-path read policies and Kubernetes auth for hy-home.k8s; the Wiki reuses AppRole. New `wiki-api.hcl` and `wiki-worker.hcl` read exact entries under `secret/projects/hy-home-llm-wiki/`; they are not in the bootstrap hash list, so nothing applies them. AppRole tokens last 1 h (4 h max) and secret IDs 30 days. Client tokens last at most 90 days, the app keeps only their hashes, and rotation issues a second token before the old hash is deleted. No OpenBao delivery path to server B exists: the owner places the OpenClaw header on B, as for the OTLP bearer |
+| Credentials (T02) | OpenBao 2.7.3 already runs AppRole agents with exact-path read policies and Kubernetes auth for hy-home.k8s; the Wiki reuses AppRole. New `wiki-api.hcl`, `wiki-worker.hcl` and `wiki-migrator.hcl` read exact entries under `secret/projects/hy-home-llm-wiki/`. An automated security review of the first push found that `wiki-worker.hcl` also read the migrator credential while the contract declared a runtime role; the migrator credential moved to `wiki-migrator.hcl` for a short-lived migration job, and the checker now requires each policy's paths to equal the items its principal's stores need; they are not in the bootstrap hash list, so nothing applies them. AppRole tokens last 1 h (4 h max) and secret IDs 30 days. Client tokens last at most 90 days, the app keeps only their hashes, and rotation issues a second token before the old hash is deleted. No OpenBao delivery path to server B exists: the owner places the OpenClaw header on B, as for the OTLP bearer |
 | Store grants (T03) | Readers get Qdrant r on the alias, collectors rw on the generation collection, each with an exp of at most 24 h; `vault-notes` is refused and its tokens without exp stay the SPEC-0212 TSK-0129 acceptance. Database grants name runtime or reader roles; owner and migrator are refused. The isolated r, rw, management, expiry and RLS refusals of TSK-0002 are reused |
 | Retrieval states (T04) | `retrieval-response.schema.json` and 17 synthetic cases: ANSWERED needs evidence and a generation call; NO_EVIDENCE, TIME_SCOPE_UNRESOLVED, AUTH_DENIED, AUTH_UNAVAILABLE and SEARCH_ERROR carry no answer, no evidence, no cache and no generation call; tombstoned evidence and evidence whose ACL check predates its indexing are refused. Each evidence item carries source revision, span, effective, recorded and indexed times, generation, ACL check time, conflict and tombstone |
 | Clients (T05) | Hermes Agent v0.23.5 supports `hermes mcp add --url --auth header` or `--auth oauth`; OpenClaw 2026.11.5 supports `openclaw mcp add --url --transport streamable-http --header` and OAuth. OAuth there is an interactive login, so machine access uses a per-client bearer header. The NET-W03 handoff names the URL, the HOME root CA fingerprint, the auth reference, scopes, tools, a 30 s timeout, the error states and a revocation test |
-| Checker | `check-wiki-access.py` refuses a browser session on a machine route, server B on A-only routes or with writes, manage outside the provisioner, a credential without lifetime, rotation or revocation, an over-long Qdrant lifetime, vault-notes, owner roles, a missing, writable or wildcard OpenBao policy, and each invalid retrieval case |
+| Checker | `check-wiki-access.py` refuses a policy whose paths differ from its principal's stores, the migrator role outside the migration job, a Qdrant token for the migration job, a browser session on a machine route, server B on A-only routes or with writes, manage outside the provisioner, a credential without lifetime, rotation or revocation, an over-long Qdrant lifetime, vault-notes, owner roles, a missing, writable or wildcard OpenBao policy, and each invalid retrieval case |
 
 ###### External Sources
 
@@ -95,6 +95,7 @@ On 2026-11-30 the user asked to run `prompts/active/WIKI-04_auth_clients_provena
 | E06 | AC-0021 | W21 | observation | Server A, 2026-11-30 | hermes, openclaw | `hermes mcp --help`, `hermes mcp add --help`, `openclaw mcp --help`, `openclaw mcp add --help` | 0 | PASS | Both clients support HTTP MCP with header auth; OAuth is interactive | true | - |
 | E07 | AC-0021 | W21 | automated | Branch | Python 3, bash | `python3 scripts/validation/check-wiki-access.py`; `check-script-manifest.py`; `bash scripts/hardening/check-all-hardening.sh`; `.venv/bin/python -m unittest tests.lib.gate.test_github_workflow_contract tests.lib.test_surface_ownership` | 0 | PASS | violations=0; manifest valid; hardening passed (no wildcard policy); pinned optional count 35 | true | - |
 | E08 | AC-0021 | W21 | automated | Branch | Python 3 | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode language`, `--mode alignment`, `--mode commands`; `check-document-corpus-lifecycle.py` | 0 | PASS | No violation | true | - |
+| E09 | AC-0018 | W18 | automated | Branch after the security review | Python 3 (.venv) | `.venv/bin/python -m unittest tests.validation.test_wiki_access` | 0 | PASS | The migrator credential added back to `wiki-worker.hcl` is refused as a path and store mismatch; the migrator role for the worker and a Qdrant token for the migration job are refused; with the store mapping emptied the repository contract fails (RED) | true | - |
 
 ##### Resolution Links
 
@@ -107,7 +108,7 @@ None.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0017 | accept | pending | E01 | #remaining-conditions | - | @buenhyden | - |
-| AC-0018 | accept | pending | E02,E03 | #remaining-conditions | - | @buenhyden | - |
+| AC-0018 | accept | pending | E02,E03,E09 | #remaining-conditions | - | @buenhyden | - |
 | AC-0019 | accept | pending | E04 | #remaining-conditions | - | @buenhyden | - |
 | AC-0020 | accept | pending | E05 | #remaining-conditions | - | @buenhyden | - |
 | AC-0021 | accept | pending | E06,E07,E08 | #remaining-conditions | - | @buenhyden | - |
@@ -120,7 +121,7 @@ The owner approves and accepts AC-0017 to AC-0021. Live policy, AppRole and cred
 
 ##### Promotion Receipt
 
-`access-policy.json`, `retrieval-response.schema.json`, `fixtures/retrieval-cases.json`, `wiki-api.hcl`, `wiki-worker.hcl`, `check-wiki-access.py` and `test_wiki_access.py` hold the result.
+`access-policy.json`, `retrieval-response.schema.json`, `fixtures/retrieval-cases.json`, `wiki-api.hcl`, `wiki-worker.hcl`, `wiki-migrator.hcl`, `check-wiki-access.py` and `test_wiki_access.py` hold the result.
 
 ##### Next Owner
 

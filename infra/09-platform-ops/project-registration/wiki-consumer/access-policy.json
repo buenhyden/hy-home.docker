@@ -29,7 +29,7 @@
       "credential": {"ref": "secret/data/projects/hy-home-llm-wiki/clients/wiki-dispatch", "ttl_days": 90, "rotation": "issue a second token, update the n8n wiki-dispatch-api credential, then delete the old hash", "revocation": "delete its hash from client-token-hashes"}
     },
     {
-      "id": "wiki-api", "kind": "service", "auth": "openbao-approle", "policy": "wiki-api", "hosts": ["A"], "routes": [], "scopes": [],
+      "id": "wiki-api", "kind": "service", "auth": "openbao-approle", "policy": "wiki-api", "hosts": ["A"], "routes": [], "scopes": [], "verifies_clients": true,
       "grants": {"documents": ["read"], "collection": ["read"]},
       "stores": {"pg_role": "runtime", "qdrant": {"name": "alias", "access": "r", "max_ttl_hours": 24}}
     },
@@ -37,6 +37,11 @@
       "id": "wiki-worker", "kind": "service", "auth": "openbao-approle", "policy": "wiki-worker", "hosts": ["A"], "routes": [], "scopes": [],
       "grants": {"documents": ["read", "write"], "collection": ["read", "write"], "jobs": ["read", "write"]},
       "stores": {"pg_role": "runtime", "qdrant": {"name": "collection", "access": "rw", "max_ttl_hours": 2}}
+    },
+    {
+      "id": "wiki-migrator", "kind": "migration-job", "auth": "openbao-approle", "policy": "wiki-migrator", "hosts": ["A"], "routes": [], "scopes": [],
+      "grants": {"database": ["migrate"]},
+      "stores": {"pg_role": "migrator"}
     },
     {"id": "provisioner", "kind": "operator-tool", "auth": "management-key", "hosts": ["A"], "routes": [], "scopes": [], "grants": {"collection": ["manage"], "database": ["manage"]}}
   ],

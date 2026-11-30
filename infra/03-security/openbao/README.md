@@ -64,7 +64,7 @@ Lifecycle: **HOME**. 루트 Compose가 이 정의를 include하며, 명시적 pr
   - [eso-read-platform](config/policies/eso-read-platform.hcl): hy-home.k8s External Secrets용이며 `secret/platform/{argocd,postgres-app,notifications,prometheus-api,grafana-api}`를 읽습니다.
   - [k8s-bootstrap](config/policies/k8s-bootstrap.hcl): 수명이 짧은 클러스터 bootstrap token입니다.
   - [backup-snapshot](config/policies/backup-snapshot.hcl): snapshot read와 자기 lookup·renew·revoke만 허용합니다.
-  - [wiki-api](config/policies/wiki-api.hcl)·[wiki-worker](config/policies/wiki-worker.hcl): 독립 LLM Wiki(project `hy-home-llm-wiki`)의 AppRole용 정책입니다. `secret/projects/hy-home-llm-wiki/` 아래 정확한 KV 경로만 읽습니다. 아직 적용하지 않았으며 bootstrap 목록에 없습니다. 격리 dev 서버 시험은 `tests/validation/test_wiki_access.py`가 맡습니다.
+  - [wiki-api](config/policies/wiki-api.hcl)·[wiki-worker](config/policies/wiki-worker.hcl)·[wiki-migrator](config/policies/wiki-migrator.hcl): 독립 LLM Wiki(project `hy-home-llm-wiki`)의 AppRole용 정책입니다. migrator 자격은 짧게 쓰는 migration job만 읽고, 상시 실행되는 API와 worker는 읽지 못합니다. `secret/projects/hy-home-llm-wiki/` 아래 정확한 KV 경로만 읽습니다. 아직 적용하지 않았으며 bootstrap 목록에 없습니다. 격리 dev 서버 시험은 `tests/validation/test_wiki_access.py`가 맡습니다.
 - [audit rotation](config/logrotate/openbao): 이 HOME의 UID/GID 매핑과 고정 container ID를 검증하는 host 규칙입니다. 실제 등록·schedule·재개방 결과는 Runbook에서 확인합니다.
 - [hourly logrotate](config/systemd/logrotate-hourly.conf): host `logrotate.timer` drop-in입니다. 일정만 시간 단위로 바꾸며 owner가 sudo로 설치합니다(RUN-0085 W0).
 - [logrotate result](config/systemd/logrotate-result.conf): host `logrotate.service` drop-in입니다. 실행마다 성공 여부를 node-exporter textfile에 써서 `HostLogrotateFailed`·`HostLogrotateNotRunning` 경보가 보게 하며 owner가 sudo로 설치합니다(RUN-0105).
