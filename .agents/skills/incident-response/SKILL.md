@@ -3,11 +3,11 @@ name: "incident-response"
 description: "Use when an authorized incident owner needs a sanitized response timeline, bounded recovery actions, escalation, and postmortem handoff."
 metadata:
   title: "incident-response"
-  version: "1.5.2"
+  version: "1.6.0"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-11-19"
+  updated: "2026-12-01"
   function_id: "incident-response"
   scope: "ops"
   owner_agent: "incident-responder"
@@ -51,10 +51,11 @@ None: this skill states no exclusion.
 
 - Bounded incident evidence and current runbook.
 - Affected services, timestamps, impact, authority, and escalation contacts.
-- Earlier evidence when reconstruction needs it, read from version history at
-  the revision that last carried it; Stage 98 holds no records. The
+- Earlier evidence the incident needs, copied into the incident record with its
+  source and time, so the record is complete without a reader following
+  version history; Stage 98 holds no records. The
   [documentation protocol](../../../docs/00.workspace/03.process/documentation-protocol.md#document-retention-and-retirement)
-  owns that rule.
+  owns retention.
 
 ### Failure Handling
 

@@ -3,11 +3,11 @@ name: "infra-validate"
 description: "Use when an approved infrastructure change needs scoped static checks and separately authorized runtime observations with exact evidence. Reach for it when someone asks whether a Compose or infrastructure change is valid, wants only the checks that need no running services, or asks what could not be verified without touching runtime. Do NOT use it to start, restart, or deploy services, or to read secret values; runtime action needs its own approval and this reports what it did not do."
 metadata:
   title: "infra-validate"
-  version: "1.6.2"
+  version: "1.7.0"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-11-19"
+  updated: "2026-12-01"
   function_id: "infra-validate"
   scope: "infra"
   owner_agent: "infra-implementer"
@@ -32,8 +32,12 @@ The skill description states: "Do NOT use it to start, restart, or deploy servic
 
 ### Steps
 
-1. Run [`scripts/static-checks.sh`](./scripts/static-checks.sh) with no
-   arguments. The only other accepted forms are `--help` and `-h`.
+1. Run [`scripts/static-checks.sh`](./scripts/static-checks.sh) with the
+   change's scope: `--paths PATH...` or `--base REF`. It lints only the
+   changed tracked infra shell and YAML files, and renders the root Compose
+   graph only when a changed path is a graph input, naming that input on the
+   `scope` line. `--full` is an explicit whole-tree audit; no scope is refused,
+   never widened to a full run. `--help` prints the forms.
    The helper snapshots reviewed tracked inputs with no-follow reads into an
    invocation-owned repository-local fixture, replaces public environment keys
    with synthetic values, and validates every Compose path edge before Docker.

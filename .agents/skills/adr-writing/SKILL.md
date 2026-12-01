@@ -3,11 +3,11 @@ name: "adr-writing"
 description: "Use when an approved material architecture choice needs one ADR with alternatives, consequences, and traceable decision status."
 metadata:
   title: "adr-writing"
-  version: "1.3.2"
+  version: "1.4.0"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-11-19"
+  updated: "2026-12-01"
   function_id: "adr-writing"
   scope: "architecture"
   owner_agent: "doc-writer"
@@ -34,11 +34,11 @@ None: this skill states no exclusion.
 
 1. Frame one decision, its status, scope, and traceable drivers without mixing implementation evidence into the record.
 2. Compare credible alternatives against the named quality attributes and document consequences, risks, and reversibility.
-3. Link the selected outcome to its parent ARD/PRD and the downstream Spec or superseded ADR.
+3. Link the selected outcome to its governing Requirement Package and record any ADR it replaces in the supersession metadata. Do not link down to a Spec, Plan or Task; those temporary documents cite the ADR.
 
 #### Gates
 
-- Architecture traceability resolves upstream and downstream links.
+- Architecture traceability resolves its upstream links and carries no link to a temporary Spec, Plan or Task.
 - Decision status and supersession semantics match the metadata contract.
 
 #### Inputs

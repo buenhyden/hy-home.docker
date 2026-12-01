@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -u
 usage() {
-  printf '%s\n' "Usage: bash .agents/skills/infra-validate/scripts/static-checks.sh [--help|-h]"
+  printf '%s\n' "Usage: bash .agents/skills/infra-validate/scripts/static-checks.sh (--paths PATH... | --base REF | --full | --help)" \
+    "A scope is required: --paths or --base checks the changed infra files and renders Compose only when a graph input changed; --full is an explicit whole-tree audit."
 }
 blocked_bootstrap() {
   local failed="$1"
@@ -25,14 +26,26 @@ blocked_bootstrap() {
     printf '%s\n' "summary PASS=3 FAIL=0 BLOCKED=12 SKIPPED=0 NOT_APPLICABLE=0 NOT_RUN=2"
   fi
 }
-case "$#" in
-0) ;;
-1)
-  case "$1" in
-  --help|-h) usage; exit 0 ;;
-  *) usage >&2; exit 2 ;;
-  esac
-  ;;
+# C03A: an empty scope is refused, never promoted to a whole-tree run.
+SCOPE_MODE=""
+case "${1-}" in
+--help|-h)
+  [ "$#" -eq 1 ] || { usage >&2; exit 2; }
+  usage; exit 0 ;;
+--full)
+  [ "$#" -eq 1 ] || { usage >&2; exit 2; }
+  SCOPE_MODE=full; shift ;;
+--paths)
+  shift
+  [ "$#" -ge 1 ] || { usage >&2; exit 2; }
+  SCOPE_MODE=paths ;;
+--base)
+  [ "$#" -eq 2 ] || { usage >&2; exit 2; }
+  case "$2" in -*|"") usage >&2; exit 2 ;; esac
+  SCOPE_MODE=base; shift ;;
+"")
+  printf '%s\n' "static-checks: a scope is required (--paths, --base or --full)" >&2
+  usage >&2; exit 2 ;;
 *) usage >&2; exit 2 ;;
 esac
 SCRIPT_DIR="$(CDPATH='' cd -- "${BASH_SOURCE[0]%/*}" && pwd -P)" || exit 2
@@ -45,7 +58,7 @@ if ! python3 -I -c 'import yaml' </dev/null >/dev/null 2>&1; then
   blocked_bootstrap yaml-parser
   exit 2
 fi
-exec python3 -I - "$REPO_ROOT" <<'PY'
+exec python3 -I - "$REPO_ROOT" "$SCOPE_MODE" "$@" <<'PY'
 import atexit
 import collections
 import os
@@ -69,6 +82,9 @@ MAX_SOURCE = 16 * 1024 * 1024
 TIMEOUT_SECONDS = 59
 KILL_GRACE_SECONDS = 1
 root = pathlib.Path(sys.argv[1])
+# C03A: "full" audits the tree; "paths" and "base" check a change.
+scope_mode, scope_args = sys.argv[2], sys.argv[3:]
+scope_line = ""
 results: dict[str, tuple[str, str, int | None]] = {}
 fixture: pathlib.Path | None = None
 fixture_identity: tuple[int, int, int, int] | None = None
@@ -442,8 +458,24 @@ def main() -> None:
         add("git-discovery", "BLOCKED", "invalid-output", code)
         block_unset()
         return
+    changed: set[str] | None = None
+    if scope_mode == "paths":
+        changed = {os.path.normpath(item) for item in scope_args}
+    elif scope_mode == "base":
+        found = []
+        for argv in (["diff", "--name-only", "-z", scope_args[0], "--"],
+                     ["ls-files", "--others", "--exclude-standard", "-z"]):
+            code, listing_out, problem = child([str(tools["git"]), *argv],
+                                               root, base_env, capture=True)
+            if code or problem:
+                add("git-discovery", "BLOCKED", problem or "invalid-scope", code)
+                block_unset()
+                return
+            found += [item for item in listing_out.decode("utf-8").split("\0") if item]
+        changed = set(found)
     add("git-discovery", "PASS", "tracked-index", 0)
     tracked_set = set(tracked)
+    graph_inputs: set[str] = set()
     root_stat = root.lstat()
     source_root_identity = (root_stat.st_uid, root_stat.st_dev,
                             root_stat.st_ino, root_stat.st_mode)
@@ -521,6 +553,7 @@ def main() -> None:
         item
         for item in tracked
         if item.startswith("infra/") and item.endswith((".sh", ".yaml", ".yml"))
+        and (changed is None or item in changed)
     ]
     for relative in lint_candidates:
         copy_one(relative)
@@ -537,12 +570,14 @@ def main() -> None:
                     raise ValueError("unsafe-sensitive-secret-path")
                 raise ValueError("unsafe-sensitive-input")
             copy_one(relative)
+            graph_inputs.add(relative)
             return True
         prefix = relative.rstrip("/") + "/"
         if not any(item.startswith(prefix) for item in tracked):
             return False
         safe_directory(relative)
         virtual.add(relative)
+        graph_inputs.add(prefix)
         return True
     variable = re.compile(
         r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?:(:-|-|:\?|\?)([^}]*))?\}"
@@ -882,6 +917,22 @@ def main() -> None:
         and results.get("support-tools", ("BLOCKED", "", None))[0] == "PASS"
         and results.get("fixture-git", ("BLOCKED", "", None))[0] == "PASS"
     )
+    # A change renders the whole root graph only when it touches a graph input.
+    global scope_line
+    inputs = graph_inputs | set(required_inputs)
+    reasons = sorted(
+        item for item in (changed or ())
+        if item in inputs or any(item.startswith(p) for p in inputs if p.endswith("/"))
+    )
+    scope_line = (
+        "scope mode=full graph=full" if changed is None else
+        f"scope mode={scope_mode} changed={len(changed)} lint={len(lint_candidates)}"
+        f" graph={','.join(reasons)[:2048] or 'none'}"
+    )  # fmt: skip
+    if changed is not None and not reasons:
+        for check in ("compose-plugin", "compose-config-render", "compose-structure"):
+            add(check, "NOT_APPLICABLE", "no-graph-input-changed")
+        return
     if not prerequisites or tools["docker"] is None:
         add("compose-plugin", "BLOCKED", "prerequisite-blocked")
         add("compose-config-render", "BLOCKED", "prerequisite-blocked")
@@ -946,6 +997,8 @@ counts = collections.Counter(state for state, _, _ in results.values())
 for check, (state, category, code) in results.items():
     child_exit = str(code) if code is not None else "NA"
     print(f"{check} {state} category={category} child_exit={child_exit}"[:4096])
+if scope_line:
+    print(scope_line)
 print("summary " + " ".join(f"{state}={counts[state]}" for state in STATES))
 raise SystemExit(1 if counts["FAIL"] else 2 if counts["BLOCKED"] else 0)
 PY

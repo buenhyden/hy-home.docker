@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.5.0
+version: 0.6.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -69,10 +69,11 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W3 | Name the first call's report_path in the research retry instruction and test it | None | TSK-0003 | The research submission prompt and its deploy tests, this package | AC-0004 | C-04 |
 | W4 | Shorten hook rule messages and bound one event's advisory, align the changed rules with their owners, bound dispatcher input and the capture failure log, report missing post-edit linters as NOT_RUN, and set the Stop timeout from its measured cost | None | TSK-0004 | `scripts/hooks/`, `scripts/lib/hooks/session_capture.py` and `folder_guides.py`, `scripts/operations/observe.py`, the changed hook rules, the Registry and both native hook files, their tests, `.github/workflow-contract.yml`, TSK-0106, this package | AC-0005 | C-05 |
 | W5 | Replace the external CLI worker with native subagent units brokered by claim, settle, release and integrate, retire the provider module and egress path, and run two real native children | None | TSK-0005 | `scripts/operations/work_dispatch.py`, `scripts/lib/ops/dispatch_process.py`, `scripts/lib/ops/dispatch_providers.py` (deleted), `scripts/operations/observe.py`, `scripts/manifest.yaml`, their tests, `.github/workflow-contract.yml`, `.agents/governance/environment-constraints.md`, `docs/00.workspace/06.maintenance/harness-maintenance.md`, TSK-0110, TSK-0114, this package | AC-0006 | C-06 |
+| W6 | Scope the infra-validate helper and align seven skill texts with the current contracts | None | TSK-0006 | `.agents/skills/infra-validate/`, the seven changed `SKILL.md` files, the routing tests, this package | AC-0007 | C-07 |
 
 ##### Dependency Edges
 
-W1 to W5 are independent. Rollback is reverting each merge commit.
+W1 to W6 are independent. Rollback is reverting each merge commit.
 
 #### Verification Plan
 
@@ -85,6 +86,7 @@ W1 to W5 are independent. Rollback is reverting each merge commit.
 | C-03 | The sandbox bind route works | `request_brief` unit tests, hook routing suites, governance contract, and the TSK-0106 Codex probe | Unit fixtures and one native Codex run on this host | After the change | Automated and observation |
 | C-04 | The retry instruction is unambiguous | `hermes-blog-ingestion` deploy tests | Prompt text; not a live Hermes run | After the change | Automated |
 | C-05 | Hook rules, dispatcher bounds and capture log behave as stated | Hook rule, capture, observe and routing suites, native parity test, governance contract and a local timing run | Unit fixtures, the real dispatcher on temporary state, and this host's timing | After the change | Automated and observation |
+| C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 
 ##### Evidence Plan
