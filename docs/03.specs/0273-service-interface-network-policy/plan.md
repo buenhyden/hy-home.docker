@@ -1,13 +1,13 @@
 ---
 title: 'Service Interface Network Policy Plan'
-version: 0.5.0
+version: 0.6.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-11-29'
+updated: '2026-12-01'
 layer: specs
 artifact_id: 'SPEC-0273-PLAN-0001'
 parent_ids:
@@ -82,10 +82,11 @@ Delivers [SPEC-0273](spec.md): the interface policy ledger, its checker, POL-011
 | W14 | Normal paths from server B and clients (NET-W04-T02) | W13 | TSK-0004 | `b-acceptance.ps1`, RUN-0111 step 13 | AC-0014 | C-08 |
 | W15 | Refusals (NET-W04-T03) | W13 | TSK-0004 | `b-acceptance.ps1` | AC-0015 | C-08 |
 | W16 | Failure, regression and recovery (NET-W04-T04, T05) | W13 | TSK-0004 | None (owner-approved live tests) | AC-0016 | C-08 |
+| W17 | Reserve `10.250.0.0/24` for hy-home.k8s `k3d-hyhome` and guard it | None | TSK-0005 | AD-0026, GDE-0077, `tests/validation/test_compose_baseline_gates.py` | AC-0017 | C-03, C-09 |
 
 ##### Dependency Edges
 
-W1 first; W2 and W3 in either order; W4 after W3; W5 after W4; W6 after W5; W7 and W8 in either order; W9 run by the owner; W10 after W6; W11 after W10; W12 after W9 and W10; W13 after W12; W14, W15 and W16 after W13. Rollback is reverting the delivery commit; no runtime changes.
+W1 first; W2 and W3 in either order; W4 after W3; W5 after W4; W6 after W5; W7 and W8 in either order; W9 run by the owner; W10 after W6; W11 after W10; W12 after W9 and W10; W13 after W12; W14, W15 and W16 after W13; W17 independent. Rollback is reverting the delivery commit; no runtime changes.
 
 #### Verification Plan
 
@@ -101,6 +102,7 @@ W1 first; W2 and W3 in either order; W4 after W3; W5 after W4; W6 after W5; W7 a
 | C-06 | The host change works on server A and server B | RUN-0111 step results | Owner-run | After the owner applies RUN-0111 | Observation |
 | C-08 | Integrated acceptance from server B and failure and recovery on server A | `b-acceptance.ps1` on server B; owner-approved stop, recreate and restart on server A; Traefik log and Prometheus | One B host and one A host; no third LAN host | Before NET-W04 acceptance | Observation |
 | C-07 | Clients reach their interfaces with verified TLS and the refusals hold | Calls from server A as the client account; Traefik log and Alloy receiver metrics | Server A view; server B only through server-side records | Before delivery | Observation |
+| C-09 | No Compose network takes the k3d-reserved subnet | `test_no_compose_network_takes_the_k3d_reserved_subnet` | Static root include closure; not live Docker networks | After a Compose network change | Automated |
 
 ##### Evidence Plan
 
