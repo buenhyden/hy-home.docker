@@ -1,8 +1,8 @@
 ---
 title: "P12-L01 Legacy and Deprecated Disposition Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -46,7 +46,7 @@ Own AC-0037 and W37 in the [Spec](../spec.md) and [Plan](../plan.md): prompt `pr
 
 ##### Inputs and Authority
 
-On 2026-12-01 the user asked to run P12-L01, limited to its scope, through merge, without re-running completed work. Work ran in the primary checkout on branch `fix/n8n-webhook-url-p12-l01` from `main` `b64850541`; brief `p12-l01-retirement` bound the changed files. The P12-T03 runner capability output the prompt names is not produced (PLANNED_CREATE); its absence does not block a disposition that the installed version already decides. The package keeps the wiki-dispatch files with P12-T03; this Task touches none of them. No live container was recreated, and no volume, host directory or secret was changed or read. Direct user authorization is the authority; this record is not.
+On 2026-12-01 the user asked to run P12-L01, limited to its scope, through merge, without re-running completed work. Work ran in the primary checkout on branch `fix/n8n-webhook-url-p12-l01` from `main` `b64850541`; brief `p12-l01-retirement` bound the changed files. The P12-T03 runner capability output the prompt names is not produced (PLANNED_CREATE); its absence does not block a disposition that the installed version already decides. The package keeps the wiki-dispatch files with P12-T03; this Task touches none of them. No live container was recreated on the branch, and no volume, host directory or secret was changed or read there. After the merge (`8a727f86f`) the owner approved in chat on 2026-12-01 the n8n main recreation (E16) and the removal of the two volume objects, which the owner ran (E17). Direct user authorization is the authority; this record is not.
 
 #### Execution Log
 
@@ -79,12 +79,20 @@ This table carries the `P12-L01-retirement-disposition` fields; the evidence row
 | RS-N8N-HARDEN | Package reference 65, n8n task runner hardening | Not re-read | The worker runner is already read-only, non-root and without a data mount (SPEC-0212 TSK-0042); no change |
 | RS-GIT-RESTORE | Package reference 65, git restore | Not needed | No path was deleted or restored |
 
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0274-TSK-0009 | draft | ready | #inputs-and-authority |
+| SPEC-0274-TSK-0009 | ready | in-progress | #work-performed |
+| SPEC-0274-TSK-0009 | in-progress | completed | #criterion-decisions |
+
 ##### Blockers and Decisions
 
 - Asked in this chat, the owner chose on 2026-12-01 to retire the two detached runner volumes: the declarations, their `state-include.txt` entries, the empty host directories and the retention assertion.
 - E06 measured volumes that `docker run` created on the spot; E13 measured the real host directories. The two stray empty volumes are removed with the retired objects (E12).
 - The first hosted run failed `service-inventory-drift`: the RES-0002 m0021 service inventory projects each service's environment keys, and its n8n row still named `WEBHOOK_URL` (E09). The research row was wrongly excluded as history; its Env cell now names `N8N_WEBHOOK_URL` (E10).
-- The live main still runs with `WEBHOOK_URL` until n8n is recreated, which needs its own runtime approval; the effective URL does not change.
+- The live main ran with `WEBHOOK_URL` until the approved recreation after merge; it now runs with `N8N_WEBHOOK_URL` and the same URL (E16).
 
 #### Verification Evidence
 
@@ -107,22 +115,26 @@ This table carries the `P12-L01-retirement-disposition` fields; the evidence row
 | E13 | AC-0037 | W37 | observation | The two detached runner volumes | `ls`, `find`, `du --apparent-size` on the host directories named by the declarations | `du -s` of each volume | 0 | PASS | `workflow/n8n-task-runner` and `workflow/n8n-task-runner-worker` under the workflow data root are empty (no entry, 0 bytes), unchanged since 2026-09-18 | false | E06 |
 | E14 | AC-0037 | W37 | automated | Commit `6ee365794` | Hosted CI candidate-core | `python -m unittest tests.lib.supply_chain.test_update_gates` | 1 | FAIL | Seven n8n ledger rows and the root census still bind the old n8n Compose SHA-256 | true | - |
 | E15 | AC-0037 | W37 | automated | Branch after `ledger_rebind --write --source-revision 6ee365794` (hash-only: seven rows, one include, the n8n source binding) | Python 3 (.venv) unittest | `python -m unittest tests.lib.supply_chain.test_update_gates` | 0 | PASS | All supply-chain tests OK; image, build, review and acceptance fields unchanged | true | E14 |
+| E16 | AC-0037 | W37 | observation | Live `n8n` recreated from `main` `8a727f86f` with `docker compose --profile workflow-n8n up -d --no-deps n8n` (owner-approved) | docker inspect, docker logs, read-only | Webhook base URL with `N8N_WEBHOOK_URL` and no deprecation line | 0 | PASS | Started 2026-11-30T23:07:46Z, healthy, readiness ok; env has `N8N_WEBHOOK_URL=https://n8n.hy.home.arpa/` and no `WEBHOOK_URL`; the deprecation block lists only the three future-default notices; active workflows unchanged | false | E07 |
+| E17 | AC-0037 | W37 | observation | Server A after merge; the owner ran `docker volume rm` on both names, and the host directories were removed earlier with `rmdir` | docker volume ls, ls | Removal of the two volume objects and their empty host directories | 0 | PASS | No volume named `*task-runner*`; neither host directory exists under the workflow data root | true | E12 |
 
 ##### Resolution Links
 
-E10 resolves E09. E13 resolves E06. E15 resolves E14.
+E10 resolves E09. E13 resolves E06. E15 resolves E14. E16 resolves E07. E17 resolves E12.
 
 #### Acceptance Decision
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted AC-0037 in chat on 2026-12-01 after the dispositions merged in `8a727f86f`.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0037 | accept | pending | E01,E02,E03,E04,E05,E08,E10,E11,E13,E15 | #remaining-conditions | - | @buenhyden | - |
+| AC-0037 | accept | accepted | E01,E02,E03,E04,E05,E08,E10,E11,E13,E15,E16,E17 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-The owner accepts AC-0037 after reviewing the dispositions; E12 replaces its NOT_RUN row once the volumes are removed. The live main picks up `N8N_WEBHOOK_URL` at its next approved recreation (E07); the URL stays the same either way.
+None for AC-0037. The three future-default notices and the E2E internal runner mode stay with the n8n update owner.
 
 #### Handoff
 
@@ -132,7 +144,6 @@ The n8n Compose file and the n8n Guide hold the new setting name; the n8n README
 
 ##### Next Owner
 
-- @buenhyden for AC-0037.
 - The n8n update owner for the three future-default notices and the E2E internal runner mode before n8n 3.0.
 - P12-T03 for its runner capability output.
 
