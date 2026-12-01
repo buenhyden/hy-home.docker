@@ -165,7 +165,9 @@ if not isinstance(tool_input, dict):
 
 paths = list(dict.fromkeys(path for path, _ in edits))
 
-if paths and data.get("session_id"):
+# C02: every recognized edit is checked; guard_edits refuses a workspace edit
+# whose session id is missing or whose request was never observed.
+if paths:
     try:
         from scripts.lib.hooks.request_brief import guard_edits
 
@@ -200,7 +202,9 @@ if (project / "graphify-out" / "graph.json").is_file() and (not tool_name or too
         ".agents/governance, and stage docs."
     )
 
-edit_tools = {"Write", "Edit", "MultiEdit", "apply_patch", "ApplyPatch", "exec"}
+edit_tools = {
+    "Write", "Edit", "MultiEdit", "NotebookEdit", "apply_patch", "ApplyPatch", "exec",
+}
 if not tool_name or tool_name in edit_tools:
     def service_marker_for(short_path: str) -> bool:
         target = (project / short_path).resolve()

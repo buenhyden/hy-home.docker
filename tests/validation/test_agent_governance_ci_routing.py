@@ -3021,10 +3021,13 @@ class HookOutputAndMainPushTests(unittest.TestCase):
         *,
         cwd: pathlib.Path = ROOT,
         provider: str = "claude",
+        state_home: pathlib.Path | None = None,
     ) -> subprocess.CompletedProcess[str]:
         environment = dict(os.environ)
         for key in ("CODEX_PROJECT_DIR", "CLAUDE_PROJECT_DIR", "HY_HOME_HOOK_PROVIDER"):
             environment.pop(key, None)
+        if state_home is not None:
+            environment["XDG_STATE_HOME"] = str(state_home)
         if provider == "codex":
             environment["CODEX_PROJECT_DIR"] = str(ROOT)
             environment["HY_HOME_HOOK_PROVIDER"] = "codex"
@@ -3201,6 +3204,23 @@ class HookOutputAndMainPushTests(unittest.TestCase):
                         "content": "x\n",
                     },
                 }
+                # C02: before any observed request, and without a session id,
+                # the recognized edit fails closed with a narrow reason.
+                for payload, reason in (
+                    (edit, "no request was observed"),
+                    (
+                        {k: v for k, v in edit.items() if k != "session_id"},
+                        "no valid session_id",
+                    ),
+                ):
+                    early = json.loads(hook("PreToolUse", payload))
+                    self.assertEqual(
+                        "deny", early["hookSpecificOutput"]["permissionDecision"]
+                    )
+                    self.assertIn(
+                        reason,
+                        early["hookSpecificOutput"]["permissionDecisionReason"],
+                    )
                 hook(
                     "UserPromptSubmit",
                     {
@@ -3245,15 +3265,82 @@ class HookOutputAndMainPushTests(unittest.TestCase):
                     "systemMessage", json.loads(hook("PreToolUse", edit) or "{}")
                 )
 
+    def _bound_session(
+        self, state_home: pathlib.Path, *relatives: str
+    ) -> dict[str, str]:
+        """Observe a request and bind a brief for RELATIVES in a private store.
+
+        C02: a recognized workspace edit needs an observed request and a bound
+        brief, so edit guidance is exercised inside one; the user's own
+        request-brief state is never touched.
+        """
+        session = {"session_id": "c02-fixture", "cwd": str(ROOT)}
+        prompt = {**session, "hook_event_name": "UserPromptSubmit", "prompt": "Probe"}
+        observed = self._event("UserPromptSubmit", prompt, state_home=state_home)
+        self.assertEqual(0, observed.returncode, observed.stderr)
+        environment = {
+            **os.environ,
+            "XDG_STATE_HOME": str(state_home),
+            "PYTHONPATH": str(ROOT),
+        }
+
+        def brief_cli(*args: str, payload: object = None) -> str:
+            result = subprocess.run(
+                [sys.executable, "-m", "scripts.lib.hooks.request_brief", *args],
+                cwd=ROOT,
+                env=environment,
+                input=json.dumps(payload) if payload is not None else "",
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(0, result.returncode, result.stderr)
+            return result.stdout
+
+        status = json.loads(brief_cli("status", session["session_id"]))
+        status.pop("prior_authority_ref", None)
+        brief_cli(
+            "bind",
+            session["session_id"],
+            payload={
+                **status,
+                "contract_version": "3.0.1",
+                "brief_id": "c02-fixture",
+                "revision": 1,
+                "goal": "Exercise edit guidance inside a bound brief",
+                "in_scope": list(relatives),
+                "out_of_scope": [],
+                "constraints": [],
+                "acceptance_criteria": ["Guidance is shown"],
+                "known_facts": [],
+                "assumptions": [],
+                "unresolved_questions": [],
+                "risk": "low",
+                "authority_ref": status["request_ref"],
+                "allowed_mutations": [f"edit:{path}" for path in relatives],
+                "expected_checks": ["This test"],
+                "material_inputs": {},
+                "state": "ready",
+            },
+        )
+        return session
+
     def test_pre_tool_guidance_reaches_the_model(self) -> None:
+        state_home = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
         payload = {
+            **self._bound_session(state_home, "docs/03.specs/zz-probe.md"),
             "tool_name": "Write",
             "tool_input": {
                 "file_path": str(ROOT / "docs/03.specs/zz-probe.md"),
                 "content": "x\n",
             },
         }
-        result = self._event("PreToolUse", payload)
+        # The first allowed edit shows the bound brief's one-time user notice.
+        first = self._event("PreToolUse", payload, state_home=state_home)
+        self.assertIn(
+            "Request brief revision 1", json.loads(first.stdout)["systemMessage"]
+        )
+        result = self._event("PreToolUse", payload, state_home=state_home)
         self.assertEqual(0, result.returncode, result.stderr)
         output = json.loads(result.stdout)
         self.assertNotIn("systemMessage", output)
@@ -3322,23 +3409,29 @@ class HookOutputAndMainPushTests(unittest.TestCase):
         tests, documents, governance edits, a logical commit and the branch
         push raise no second approval, while the refusal stays beside them."""
 
+        state_home = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
+
         def decision(payload: dict[str, object], cwd: pathlib.Path) -> str | None:
-            result = self._event("PreToolUse", payload, cwd=cwd)
+            result = self._event("PreToolUse", payload, cwd=cwd, state_home=state_home)
             self.assertEqual(0, result.returncode, result.stderr)
             if not result.stdout.strip():
                 return None
             output = json.loads(result.stdout).get("hookSpecificOutput", {})
             return output.get("permissionDecision")
 
+        edits = (
+            "scripts/lib/hooks/example.py",
+            "tests/lib/hooks/test_example.py",
+            "docs/05.operations/example.md",
+            ".agents/governance/example.md",
+        )
+        # C02: the request that names this work is observed and its brief bound.
+        session = self._bound_session(state_home, *edits)
         with tempfile.TemporaryDirectory() as directory:
             repo = self._feature_repo(directory)
-            for relative in (
-                "scripts/lib/hooks/example.py",
-                "tests/lib/hooks/test_example.py",
-                "docs/05.operations/example.md",
-                ".agents/governance/example.md",
-            ):
+            for relative in edits:
                 payload = {
+                    **session,
                     "tool_name": "Write",
                     "tool_input": {
                         "file_path": str(ROOT / relative),

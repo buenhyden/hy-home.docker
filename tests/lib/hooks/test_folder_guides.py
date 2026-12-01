@@ -311,6 +311,18 @@ class DispatcherDeliveryTests(IsolatedState):
             "state": "ready",
         }
 
+    def enroll(self, provider: str, session: str, *paths: str) -> None:
+        """C02: observe a request and bind a brief so PATHS can be edited."""
+        self.prompt(provider, session, "Edit the named guides.")
+        record = {
+            **self.brief_record(session),
+            "in_scope": list(paths),
+            "out_of_scope": [],
+            "allowed_mutations": [f"edit:{path}" for path in paths],
+        }
+        bound = self.brief_command("bind", session, record=record)
+        self.assertEqual(0, bound.returncode, bound.stderr)
+
     def assert_edit_denied(
         self, provider: str, payload: dict[str, object], denied: bool
     ) -> None:
@@ -447,6 +459,7 @@ class DispatcherDeliveryTests(IsolatedState):
 
     def test_codex_receives_the_guide_once_and_again_after_compaction(self) -> None:
         session = f"test-{uuid.uuid4().hex}"
+        self.enroll("codex", session, "tests/README.md")
         payload = self.codex_patch(session, "tests/README.md")
         first = self.run_hook("PreToolUse", payload, provider="codex")
         self.assertIn("Folder guide `tests/AGENTS.md` applies", first)
@@ -458,6 +471,8 @@ class DispatcherDeliveryTests(IsolatedState):
             {"session_id": session, "source": "compact"},
             provider="codex",
         )
+        # Compaction also requires a fresh brief bind before the next edit.
+        self.enroll("codex", session, "tests/README.md")
         third = self.run_hook("PreToolUse", payload, provider="codex")
         self.assertIn("Folder guide `tests/AGENTS.md` applies", third)
 
@@ -472,6 +487,7 @@ class DispatcherDeliveryTests(IsolatedState):
             ),
         )
         self.assertNotIn("Folder guide", read)
+        self.enroll("claude", session, "scripts/README.md")
         edit = self.payload(
             session,
             tool_name="Edit",
@@ -488,6 +504,7 @@ class DispatcherDeliveryTests(IsolatedState):
 
     def test_a_denied_call_does_not_consume_the_guide(self) -> None:
         session = f"test-{uuid.uuid4().hex}"
+        self.enroll("codex", session, "docs/03.specs/README.md")
         denied = json.loads(
             self.run_hook(
                 "PreToolUse",

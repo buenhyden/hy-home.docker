@@ -60,7 +60,7 @@
             "onFailure": "block"
           }
         ],
-        "matcher": "Bash|Read|Glob|Grep|LS|Edit|Write|MultiEdit|apply_patch|ApplyPatch"
+        "matcher": "Bash|Read|Glob|Grep|LS|Edit|Write|MultiEdit|NotebookEdit|apply_patch|ApplyPatch"
       }
     ],
     "PostToolUse": [

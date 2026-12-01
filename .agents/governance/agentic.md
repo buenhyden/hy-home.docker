@@ -1,13 +1,13 @@
 ---
 title: "Agentic Engineering Policy"
-version: "4.2.0"
+version: "4.3.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Agentic Engineering Policy
   layer: agent
-updated: "2026-11-30"
+updated: "2026-12-01"
 ---
 
 # Agentic Engineering Policy
@@ -122,7 +122,7 @@ None: this document states no exclusion.
 | AGENTIC-R60 | Before dispatch and before a delegated writer acts or resumes | Required: pass the same values and every owned path to `python3 -m scripts.lib.hooks.request_brief check SESSION dispatch REQUEST_REVISION BRIEF_REVISION PATH` | Shared pre-tool hook on recognized exact file edits in enrolled sessions (consistency only) | none |
 | AGENTIC-R61 | The delegation check fails | Required: stop the affected handoff or write until the supervisor reconciles the envelope with current authority | none | none |
 | AGENTIC-R62 | Always | Forbidden: refreshing the prepared revisions with a fresh status lookup alone | none | none |
-| AGENTIC-R63 | Sessions with no observed request, unrecognized writes, native dispatch or provider-internal task transitions | Required: report the coverage gap and use the actual controller and provider authorization boundary | none | none |
+| AGENTIC-R63 | Unrecognized writes, native dispatch or provider-internal task transitions | Required: report the coverage gap and use the actual controller and provider authorization boundary | none | none |
 | AGENTIC-R64 | Delegating | Required: delegate only to a role declared in `.agents/roles/` and mapped by the provider registry | none | none |
 | AGENTIC-R65 | Every envelope | Required: name the role and primary responsibility, exact owned files or read-only scope, governing Spec/Plan/Task, acceptance checks, mutation and external-action boundaries, shared-worktree non-reversion rule and required return evidence | none | none |
 | AGENTIC-R66 | Workers | Required: report `working`, `blocked` or `done` | none | none |
@@ -278,11 +278,13 @@ Supply every owned path after the two revisions. A failed check stops the
 affected handoff or write until the supervisor reconciles the envelope with
 current authority. A fresh status lookup alone cannot refresh the prepared
 revisions. The command checks consistency only. The shared pre-tool hook
-checks recognized exact file edits in sessions whose request was observed,
-including file-backed Task state changes. Sessions with no observed request,
-unrecognized writes, native dispatch and provider-internal task transitions
-have no such interception. Report that
-coverage gap and use the actual controller and provider authorization boundary.
+checks every recognized exact file edit inside the workspace, including
+file-backed Task state changes, and refuses it when the event has no valid
+session id or its session has no observed request. Unrecognized writes (shell
+commands and other runtime file APIs), native dispatch and provider-internal
+task transitions have no such interception and never count as a passed check.
+Report that coverage gap and use the actual controller and provider
+authorization boundary.
 
 Delegate only to a role declared in `.agents/roles/` and mapped by the provider
 registry. Each envelope names the role and primary responsibility, exact owned
@@ -399,7 +401,7 @@ Only the BriefRecord validator and the delegation consistency check are tied to 
 - Delegation contract rules (R59, R61-R80) name no check.
 - External capability intake rules (R81-R90) name no check.
 - Lifecycle rules (R91-R96) name no check.
-- The delegation check verifies consistency only; the shared pre-tool hook covers recognized exact file edits in sessions whose request was observed, and sessions with no observed request, unrecognized writes, native dispatch and provider-internal task transitions have no such interception.
+- The delegation check verifies consistency only; the shared pre-tool hook covers recognized exact file edits in the workspace and refuses them without a valid session id or an observed request, and unrecognized writes, native dispatch and provider-internal task transitions have no such interception.
 - Statements under Enforcement / Mechanisms are outside this table and are not restated here.
 
 #### Ownership

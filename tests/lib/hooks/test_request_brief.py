@@ -195,8 +195,43 @@ class RequestBriefTests(unittest.TestCase):
         draft.symlink_to(self.root / "elsewhere.json")
         self.assertIn("was not bound", self.guard("example.txt"))
 
-    def test_an_unobserved_session_remains_a_reported_coverage_gap(self) -> None:
-        self.assertIsNone(self.guard("example.txt"))
+    def test_missing_or_unobserved_request_state_refuses_workspace_edits(
+        self,
+    ) -> None:
+        # C02: a recognized workspace edit without a usable session identity
+        # or an observed request fails closed with a narrow reason.
+        unobserved = self.guard("example.txt")
+        self.assertEqual(request_brief.UNOBSERVED_REQUEST, unobserved)
+        for session in (None, "", "../escape", 7):
+            with self.subTest(session=session):
+                event = {**self.event, "hook_event_name": "PreToolUse"}
+                if session is None:
+                    event.pop("session_id")
+                else:
+                    event["session_id"] = session
+                self.assertEqual(
+                    request_brief.MISSING_SESSION,
+                    request_brief.guard_edits(self.root, event, ("example.txt",)),
+                )
+        # A changed working directory does not exempt a workspace edit.
+        for session, reason in (
+            ("session-a", request_brief.UNOBSERVED_REQUEST),
+            ("", request_brief.MISSING_SESSION),
+        ):
+            elsewhere = {
+                **self.event,
+                "hook_event_name": "PreToolUse",
+                "session_id": session,
+                "cwd": str(self.root.parent),
+            }
+            self.assertEqual(
+                reason,
+                request_brief.guard_edits(self.root, elsewhere, ("example.txt",)),
+            )
+        # Drafts and targets outside the workspace keep their earlier behaviour.
+        self.assertIsNone(self.guard(f"{request_brief.BRIEF_DRAFTS}x.json"))
+        self.assertIsNone(self.guard(str(self.root.parent / "outside.txt")))
+        self.assertIsNone(self.guard())
 
     def test_first_allowed_edit_shows_one_notice_per_brief_revision(self) -> None:
         brief = self.enroll()
@@ -221,7 +256,7 @@ class RequestBriefTests(unittest.TestCase):
         )
 
     def test_clear_brief_checks_exact_paths_and_dispatch_scope(self) -> None:
-        self.assertIsNone(self.guard("unrelated.txt"))
+        self.assertEqual(request_brief.UNOBSERVED_REQUEST, self.guard("unrelated.txt"))
         brief = self.enroll()
         self.assertEqual(
             {
@@ -377,7 +412,8 @@ class RequestBriefTests(unittest.TestCase):
         self.assertNotIn(self.event["prompt"], payload)
         self.assertNotIn(brief["goal"], payload)
         states[0].unlink()
-        self.assertIsNotNone(self.guard("example.txt"))
+        # An enrolled session whose state is gone is not reported unobserved.
+        self.assertEqual(request_brief.MISSING_BRIEF, self.guard("example.txt"))
         (lock,) = self.state_home.rglob("*.lock")
         lock.unlink()
         self.assertIsNotNone(self.guard("example.txt"))
