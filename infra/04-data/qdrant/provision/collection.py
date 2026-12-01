@@ -5,12 +5,22 @@ It reads the management key from a file and never prints it. An existing
 collection with another vector size or distance is refused, never recreated;
 an alias that points elsewhere is refused, never moved. A generation switch is
 a reviewed alias change, not a rerun of this script.
+
+An existing payload index whose data type differs from the spec is refused
+before any change. The spec records an embedding fingerprint per generation,
+so a changed model, digest, dimension, prefix or input limit needs a new
+generation. A switch runs under one publisher lock, re-reads the alias as the
+last step before the move and returns the alias it observes afterwards.
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
+import fcntl
+import hashlib
 import json
+import os
 import re
 import sys
 import urllib.error
@@ -20,6 +30,24 @@ from pathlib import Path
 NAME = re.compile(r"[a-z][a-z0-9-]{1,62}\Z")
 INDEX_TYPES = {"keyword", "integer", "bool", "float", "datetime"}
 RESERVED = {"vault-notes"}
+# The fields whose change makes stored vectors incomparable.
+FINGERPRINTED = (
+    "model",
+    "digest",
+    "dimension",
+    "query_prefix",
+    "document_prefix",
+    "truncate",
+    "max_input_tokens",
+)
+
+
+def fingerprint(spec: dict) -> str:
+    """Return the sha256 of the embedding fields and the payload indexes."""
+    embedding = {k: spec["embedding"].get(k) for k in FINGERPRINTED}
+    data = {"embedding": embedding, "payload_indexes": spec["payload_indexes"]}
+    raw = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
+    return "sha256:" + hashlib.sha256(raw).hexdigest()
 
 
 def validate(spec: dict) -> dict:
@@ -33,6 +61,7 @@ def validate(spec: dict) -> dict:
         "payload_indexes",
         "embedding",
         "access",
+        "generations",
     }
     if not isinstance(spec, dict) or set(spec) != keys or spec["schema_version"] != 1:
         raise ValueError("spec fields do not match schema version 1")
@@ -59,6 +88,13 @@ def validate(spec: dict) -> dict:
         raise ValueError("vector size must equal the embedding dimension")
     if not all(t in INDEX_TYPES for t in spec["payload_indexes"].values()):
         raise ValueError("unknown payload index type")
+    recorded = spec["generations"].get(collection.rsplit("-", 1)[1])
+    if recorded is None:
+        raise ValueError(f"{collection}: embedding fingerprint not recorded")
+    if recorded != fingerprint(spec):
+        raise ValueError(
+            f"{collection}: embedding or indexes changed; record a new generation"
+        )
     return spec
 
 
@@ -109,7 +145,8 @@ def provision(spec: dict, client: Qdrant, link_alias: bool = True) -> list[str]:
     else:
         raise RuntimeError(f"collection read failed ({status})")
     status, body = client.call("GET", f"/collections/{name}")
-    existing = set(body["result"].get("payload_schema", {})) if status == 200 else set()
+    existing = _index_types(body) if status == 200 else {}
+    _refuse_drift(spec, existing)
     for field, kind in sorted(spec["payload_indexes"].items()):
         if field in existing:
             continue
@@ -137,6 +174,49 @@ def provision(spec: dict, client: Qdrant, link_alias: bool = True) -> list[str]:
     return changes
 
 
+def _index_types(body: dict) -> dict:
+    schema = body["result"].get("payload_schema", {})
+    return {field: info.get("data_type") for field, info in schema.items()}
+
+
+def _refuse_drift(spec: dict, existing: dict) -> None:
+    """Raise before any change when an existing index has another data type."""
+    drift = sorted(
+        f
+        for f, kind in spec["payload_indexes"].items()
+        if f in existing and existing[f] != kind
+    )
+    if drift:
+        raise RuntimeError(
+            f"payload index type drift on {', '.join(drift)}; refused without change"
+        )
+
+
+@contextlib.contextmanager
+def publisher_lock(path: Path):
+    """Hold the single-publisher lock or raise at once.
+
+    ponytail: a host file lock serializes publishers that share this path on
+    the provisioning host only; a cross-host publisher needs the P05-T03
+    lease and fencing token.
+    """
+    # O_NOFOLLOW: a planted symlink is refused, never opened or created through.
+    fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    try:
+        if os.fstat(fd).st_uid != os.getuid():
+            raise RuntimeError("alias lock file is owned by another user")
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError("another publisher holds the alias lock") from None
+        try:
+            yield
+        finally:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+    finally:
+        os.close(fd)
+
+
 def _alias_target(client: Qdrant, alias: str):
     status, body = client.call("GET", "/aliases")
     if status != 200:
@@ -154,17 +234,23 @@ def _generation(spec: dict, name: str) -> int:
 
 def switch(
     spec: dict, client: Qdrant, expected: str, target: str, rollback=False
-) -> None:
+) -> dict:
     """Move the alias from the expected generation to the target in one request.
 
-    The move is refused when the alias no longer points at the expected
-    generation, when the target is missing or has other vector parameters, and
-    when the target is older than the current one unless it is a rollback.
+    The move is refused when there is no alias (a fresh restore target gets
+    it from provision), when the alias no longer points at the expected
+    generation, when the target is missing or has other vector parameters or
+    index types, and when the target is older than the current one unless it
+    is a rollback. The alias is read again as the last step before the move;
+    the returned receipt carries the alias observed after it.
     """
     spec = validate(spec)
     if _generation(spec, target) <= _generation(spec, expected) and not rollback:
         raise RuntimeError("target generation is not newer; use --rollback")
-    if _alias_target(client, spec["alias"]) != expected:
+    current = _alias_target(client, spec["alias"])
+    if current is None:
+        raise RuntimeError("no alias; create it with provision on the target")
+    if current != expected:
         raise RuntimeError("alias does not point at the expected generation")
     status, body = client.call("GET", f"/collections/{target}")
     if status != 200:
@@ -175,6 +261,9 @@ def switch(
         spec["vectors"]["distance"],
     ):
         raise RuntimeError("target generation has other vector parameters")
+    _refuse_drift(spec, _index_types(body))
+    if _alias_target(client, spec["alias"]) != expected:
+        raise RuntimeError("alias does not point at the expected generation")
     actions = [
         {"delete_alias": {"alias_name": spec["alias"]}},
         {"create_alias": {"collection_name": target, "alias_name": spec["alias"]}},
@@ -182,6 +271,15 @@ def switch(
     status, _ = client.call("POST", "/collections/aliases", {"actions": actions})
     if status != 200:
         raise RuntimeError(f"alias switch failed ({status})")
+    observed = _alias_target(client, spec["alias"])
+    if observed != target:
+        raise RuntimeError(f"alias moved to {observed} after the switch")
+    return {
+        "alias": spec["alias"],
+        "from": expected,
+        "to": target,
+        "observed": observed,
+    }
 
 
 def main(argv=None) -> int:
@@ -202,6 +300,12 @@ def main(argv=None) -> int:
     parser.add_argument(
         "--rollback", action="store_true", help="allow moving to an older generation"
     )
+    parser.add_argument(
+        "--lock-file",
+        type=Path,
+        default=Path.home() / ".hy-home-qdrant-alias.lock",
+        help="single-publisher lock held for provision and switch",
+    )
     args = parser.parse_args(argv)
     if bool(args.switch_from) != bool(args.switch_to):
         parser.error("--switch-from and --switch-to go together")
@@ -212,11 +316,14 @@ def main(argv=None) -> int:
             return 0
         key = args.key_file.read_text(encoding="utf-8").strip()
         client = Qdrant(args.url, key)
-        if args.switch_to:
-            switch(spec, client, args.switch_from, args.switch_to, args.rollback)
-            print(f"alias {spec['alias']} -> {args.switch_to}")
-            return 0
-        changes = provision(spec, client, link_alias=not args.generation_only)
+        with publisher_lock(args.lock_file):
+            if args.switch_to:
+                receipt = switch(
+                    spec, client, args.switch_from, args.switch_to, args.rollback
+                )
+                print(json.dumps(receipt, sort_keys=True))
+                return 0
+            changes = provision(spec, client, link_alias=not args.generation_only)
     except (ValueError, OSError, json.JSONDecodeError) as error:
         print(f"invalid spec or key file: {error}", file=sys.stderr)
         return 64
