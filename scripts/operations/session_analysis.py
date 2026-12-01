@@ -113,11 +113,15 @@ def digest(*parts: object) -> str:
     return hashlib.sha256("\0".join(map(str, parts)).encode()).hexdigest()
 
 
+ANALYSIS_TABLES = frozenset({"runs", "candidates", "promotions", "lease"})
+
+
 def connect(directory: Path) -> sqlite3.Connection:
     capture.connect(directory).close()  # the same private directory checks
     path = directory / STORE_NAME
     if path.is_symlink():
         raise OSError("analysis store is a symbolic link")
+    capture.refuse_foreign(path, ANALYSIS_TABLES)
     connection = sqlite3.connect(path, timeout=1.0, isolation_level=None)
     os.chmod(path, 0o600)
     connection.row_factory = sqlite3.Row

@@ -579,5 +579,43 @@ class AnalysisTests(unittest.TestCase):
             self.install(self.directory.parent / "other", primary=False)
 
 
+def _foreign_store(path: Path) -> str:
+    """A database another product owns (a Wiki table); returns its digest."""
+    import hashlib
+    import sqlite3
+
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    connection = sqlite3.connect(path)
+    connection.execute("CREATE TABLE wiki_docs (id INTEGER PRIMARY KEY, body TEXT)")
+    connection.execute("INSERT INTO wiki_docs VALUES (1, 'kept')")
+    connection.commit()
+    connection.close()
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _digest(path: Path) -> str:
+    import hashlib
+
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+class StorePurposeTests(unittest.TestCase):
+    # C04 (D04A): an existing database of another purpose is refused before
+    # any pragma, DDL or migration, and its bytes stay unchanged.
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.base = Path(temporary.name)
+
+    def test_analysis_refuses_a_foreign_database_unchanged(self):
+        directory = self.base / ".workspace-capture"
+        capture.connect(directory).close()
+        path = directory / analysis.STORE_NAME
+        before = _foreign_store(path)
+        with self.assertRaisesRegex(OSError, "STORE_PURPOSE_MISMATCH"):
+            analysis.connect(directory)
+        self.assertEqual(before, _digest(path))
+
+
 if __name__ == "__main__":
     unittest.main()

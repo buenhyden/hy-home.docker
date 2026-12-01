@@ -171,6 +171,35 @@ def capture_dir(cwd: Path | None = None) -> Path:
     return store_path(cwd).parent.parent / CAPTURE_DIRECTORY
 
 
+def refuse_foreign(path: Path, own: frozenset[str]) -> None:
+    """Refuse an existing database holding a table this store does not own.
+
+    Read-only and before any pragma, DDL or migration, so a database of
+    another purpose (a Wiki or product store) is left byte-for-byte intact.
+    """
+    if not path.exists() or path.stat().st_size == 0:
+        return  # a new store; explicit initialisation follows
+    source = sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True)
+    try:
+        tables = {
+            row[0]
+            for row in source.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+                " AND name NOT LIKE 'sqlite_%'"
+            )
+        }
+    finally:
+        source.close()
+    if tables - own:
+        raise OSError(
+            f"STORE_PURPOSE_MISMATCH: {path.name} holds tables of another"
+            f" store ({', '.join(sorted(tables - own))}); nothing was changed"
+        )
+
+
+CAPTURE_TABLES = frozenset({"events", "capture_meta", "rekeyed", "ingest", "sessions"})
+
+
 def connect(directory: Path) -> sqlite3.Connection:
     if directory.is_symlink():
         raise OSError("capture directory is a symbolic link")
@@ -184,6 +213,7 @@ def connect(directory: Path) -> sqlite3.Connection:
         os.close(os.open(path, flags, 0o600))
     except FileExistsError:
         pass
+    refuse_foreign(path, CAPTURE_TABLES)
     connection = sqlite3.connect(path, timeout=1.0, isolation_level=None)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA busy_timeout = 1000")
