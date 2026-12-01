@@ -31,6 +31,32 @@ class NativeEditPayloadTests(unittest.TestCase):
                     ),
                 )
 
+    def test_claude_notebook_edit_is_a_recognized_edit(self) -> None:
+        # C02: Claude's native NotebookEdit writes a file through notebook_path.
+        self.assertEqual(
+            (("analysis.ipynb", "print(1)"),),
+            edit_targets(
+                self.root,
+                {
+                    "tool_name": "NotebookEdit",
+                    "tool_input": {
+                        "notebook_path": str(self.root / "analysis.ipynb"),
+                        "cell_id": "a1",
+                        "new_source": "print(1)",
+                    },
+                },
+            ),
+        )
+        with self.assertRaises(PayloadError):
+            edit_targets(self.root, {"tool_name": "NotebookEdit", "tool_input": {}})
+        decoy = {
+            "file_path": "allowed.md",
+            "notebook_path": "other.ipynb",
+            "new_source": "x",
+        }
+        with self.assertRaises(PayloadError):
+            edit_targets(self.root, {"tool_name": "NotebookEdit", "tool_input": decoy})
+
     def test_decoded_multifile_patch_keeps_each_replacement_and_move(self) -> None:
         patch = (
             "*** Begin Patch\n*** Add File: first.txt\n+first\n"

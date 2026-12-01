@@ -34,6 +34,15 @@ NEEDS_BRIEF = (
     f"sandbox that cannot bind writes it as {BRIEF_DRAFTS}SESSION.json and "
     "retries the edit, which binds it."
 )
+# C02: a recognized workspace edit fails closed when no request state exists.
+MISSING_SESSION = (
+    "Edit refused: the event has no valid session_id, so its request brief "
+    "cannot be checked."
+)
+UNOBSERVED_REQUEST = (
+    "Edit refused: no request was observed for this session, so no brief can "
+    "be bound. Send the request again through the provider's prompt input."
+)
 USAGE = "Use status SESSION, bind SESSION, or check SESSION dispatch REQUEST_REVISION BRIEF_REVISION PATH..."
 BINDING_FIELDS = {
     "request_ref",
@@ -702,7 +711,7 @@ def _bind_draft(root: Path, session: object) -> None:
 
 
 def guard_edits(root: Path, data: dict, edits: tuple[str, ...]) -> str | None:
-    """Deny known edit targets for an enrolled session if consistency fails."""
+    """Deny known workspace edits unless the session's bound brief allows them."""
     root = root.resolve()
     drafts = root / BRIEF_DRAFTS
     edits = tuple(
@@ -712,6 +721,14 @@ def guard_edits(root: Path, data: dict, edits: tuple[str, ...]) -> str | None:
     )
     if not edits:
         return None
+    # An edit inside this workspace needs its brief wherever the event's cwd
+    # is, as an enrolled session's edit already does (MISSING_BRIEF below).
+    covered = any(
+        Path(os.path.realpath(root / path)).is_relative_to(root) for path in edits
+    )
+    session = data.get("session_id")
+    if not isinstance(session, str) or not SESSION.fullmatch(session):
+        return MISSING_SESSION if covered else None
     if _event_in_workspace(root, data):
         try:
             _bind_draft(root, data.get("session_id"))
@@ -728,13 +745,7 @@ def guard_edits(root: Path, data: dict, edits: tuple[str, ...]) -> str | None:
             if not enrolled:
                 # P08: an observed request makes binding available, so the
                 # first recognized edit in this workspace waits for the brief.
-                inside = any(
-                    Path(os.path.realpath(root / path)).is_relative_to(root)
-                    for path in edits
-                )
-                return (
-                    NEEDS_BRIEF if inside and _event_in_workspace(root, data) else None
-                )
+                return NEEDS_BRIEF if covered else None
             if not _event_in_workspace(root, data):
                 return MISSING_BRIEF
             paths = {_path(root, path) for path in edits}
@@ -744,7 +755,10 @@ def guard_edits(root: Path, data: dict, edits: tuple[str, ...]) -> str | None:
             state = _load(directory, f"{name}.json")
             _check_scope(root, state, actions, directory, name)
     except FileNotFoundError:
-        return MISSING_BRIEF if enrolled else None
+        if enrolled:
+            return MISSING_BRIEF
+        # No enrollment marker: the request hook never recorded this session.
+        return UNOBSERVED_REQUEST if covered else None
     except BriefError as error:
         return str(error)
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):

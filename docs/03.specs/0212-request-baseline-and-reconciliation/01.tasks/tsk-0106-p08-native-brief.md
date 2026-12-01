@@ -1,6 +1,6 @@
 ---
 title: "P08 Native Brief Task"
-version: "0.1.6"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-11-28"
+updated: "2026-12-01"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0106"
 parent_ids:
@@ -54,7 +54,11 @@ merge. Inputs are the matching package README/P08, D08, D21, confirmed Q03 and
 the Docker profile and findings; no other workspace is required. Start was
 clean `main` 504795bc on branch `codex/p08-native-brief-1-2-0`. Brief
 P08-NATIVE-BRIEF-docker-1.2.0 revisions 1 and 2 bound this scope before each
-first edit. Direct user authorization is authority; this record is not.
+first edit. On 2026-12-01 the direct C02-NATIVE request (package 3.2.0)
+resumed this Task for findings D-10 and D32-HOOK-05 on branch
+`fix/c02-native-brief-admission` from clean `main` 7e0d823a6, with brief
+c02-native revisions 1 to 3 bound before each first edit. Direct user
+authorization is authority; this record is not.
 
 #### Execution Log
 
@@ -82,6 +86,24 @@ the record inside the workspace was itself an edit. The ignored
 `.request-brief/` folder is now outside the first-edit check, so a session
 writes the BriefRecord there and binds with `bind SESSION < FILE`. AGENTIC
 4.1.0 records the gate, notice and draft route in R37, R63 and its prose.
+
+C02-NATIVE (2026-12-01) closed the remaining admission gaps (D-10). The
+dispatcher skipped the check for an event without `session_id`, and
+`guard_edits` allowed an invalid session id or a session whose request was
+never observed. A recognized edit inside the workspace now fails closed with
+a narrow reason, `MISSING_SESSION` or `UNOBSERVED_REQUEST`, wherever the
+event's `cwd` is; an enrolled session whose state is gone still reports
+`MISSING_BRIEF`. Read tools, drafts and targets outside the workspace are
+unchanged. Claude's native `NotebookEdit` was neither matched nor recognized
+(D32-HOOK-05): it is now in the Registry and `.claude/settings.json`
+PreToolUse matcher and `EDIT_TOOLS`, maps `notebook_path`/`new_source`, and an
+edit record naming two different target paths is refused. Hook-driving tests
+that sent edits without an observed request now bind a brief in a temporary
+state directory. AGENTIC R63 and its prose drop the unobserved-session gap;
+shell writes, other runtime file APIs, native dispatch and provider-internal
+transitions stay the reported gap and are not counted as checked. The
+supported Codex Bash/apply_patch/exec matcher, `.codex/agents/*.toml` and
+Claude `onFailure: block` are kept.
 
 ###### Lifecycle Events
 
@@ -121,6 +143,19 @@ here only by the dispatcher regression with the Codex output shape.
 | E15 | 162 | W178 | method=automated; tool=GitHub Actions CI Quality Gates; command=candidate-core changed candidate validation | PR1147 head 78f2683b, run45216605394 | PASS | candidate-core, candidate-quality and candidate-routing passed with the isolated dispatcher test | required | E13 |
 | E16 | 162 | W178 | method=observation; tool=Codex CLI0.172.0 exec, existing ChatGPT account, persisted hook trust; command=codex exec --json -s workspace-write probe creating p08-brief-probe.txt, stdin closed | Repository at 653ff132 on 2026-11-30, owner-approved | FAIL | The model read the status and wrote a draft under .request-brief/, but `request_brief bind` failed: the store under ~/.local/state/hy-home/request-brief is outside the workspace-write roots, so opening its lock gave `[Errno 30] Read-only file system`. No edit was attempted, so the gate refusal itself was not observed; the file was not created. 532176 input tokens (484096 cached), 1703 output; draft deleted | required | - |
 | E17 | 162 | W178 | method=observation; tool=Codex CLI0.172.0 exec, existing ChatGPT account, persisted hook trust; command=codex exec --json -s workspace-write probe creating p08-brief-probe.txt, stdin closed | Commit c3d199f5 with the SPEC-0276 TSK-0002 edit-hook bind, 2026-11-30 22:56 KST, owner-approved | PASS | The model saved `.request-brief/SESSION.json`; its sandboxed `bind` failed as before, and the edit hook bound revision 1 and allowed the edit, with the notice; the file was created. An unrequested commit of the probe file was removed with the file and draft (SPEC-0276 TSK-0002) | required | E16 |
+| E18 | 162 | W178 | method=review; tool=-; command=- | C02-NATIVE 3.2.0 package, D02, D-10, D32-HOOK-05; `main` 7e0d823a6 dispatcher, request_brief, tool_payload, Registry and native settings | PASS | Gaps: no-session events skipped, invalid or unobserved sessions allowed, NotebookEdit unmatched; Registry-to-settings matcher parity has no check (handed to C02A) | required | - |
+| E19 | 162 | W178 | method=automated; tool=Python3.12.3 unittest; command=python3 -m unittest tests.lib.hooks.test_request_brief | New missing-session and unobserved-request regression before the change | FAIL | Witnessed RED: `UNOBSERVED_REQUEST` absent and the unobserved edit returned None | required | - |
+| E20 | 162 | W178 | method=automated; tool=Python3.12.3 unittest; command=python3 -m unittest tests.validation.test_agent_governance_ci_routing -k first_edit_waits | Dispatcher with an edit without session_id, both provider shapes, before the change | FAIL | Witnessed RED: the hook printed nothing (edit allowed) for claude and codex | required | - |
+| E21 | 162 | W178 | method=automated; tool=Python3.12.3 unittest; command=python3 -m unittest tests.lib.hooks.test_tool_payload | New NotebookEdit regression before the change | FAIL | Witnessed RED: `edit_targets` returned () for NotebookEdit | required | - |
+| E22 | 162 | W178 | method=automated; tool=Python3.12.3 unittest; command=python3 -m unittest tests.lib.hooks.test_request_brief | Candidate after the independent review fixes | PASS | Exit0; 22 tests | required | E19 |
+| E23 | 162 | W178 | method=automated; tool=Python3.12.3 unittest; command=python3 -m unittest tests.lib.hooks.test_request_brief tests.lib.hooks.test_tool_payload tests.lib.hooks.test_folder_guides tests.lib.hooks.test_session_capture tests.validation.test_agent_governance_ci_routing tests.validation.test_validator_entrypoints tests.validation.test_ci_gate_plan tests.lib.gate.test_github_workflow_contract tests.lib.test_surface_ownership | Final candidate | PASS | See Resolution Links | required | - |
+| E30 | 162 | W178 | method=automated; tool=Python3.12.3 unittest; command=python3 -m unittest tests.validation.test_agent_governance_ci_routing -k first_edit_waits | Dispatcher with an edit without session_id and an unobserved session, both provider shapes, final candidate | PASS | Exit0; 1 test, both refusals with their narrow reasons for claude and codex | required | E20 |
+| E24 | 162 | W178 | method=automated; tool=Python3.12.3 unittest; command=python3 -m unittest tests.lib.hooks.test_tool_payload | NotebookEdit mapping, empty input and two-path decoy | PASS | Exit0; 18 tests | required | E21 |
+| E25 | 162 | W178 | method=automated; tool=Python3.12.3; command=python3 scripts/validation/check-agent-governance-contract.py --mode repository --section all; python3 scripts/operations/provider_surface_renderer.py --check; python3 scripts/validation/check-script-manifest.py | Final candidate | PASS | Governance contract failures0; renderer drift0; manifest valid | required | - |
+| E26 | 162 | W178 | method=review; tool=Claude Code code-reviewer subagent, Read/Grep/Glob only; command=- | Candidate diff before the fixes | PASS | No fail-open within scope; 1 medium (outside-cwd exemption against the AGENTIC text) and 3 low fixed here; 1 low pre-existing (Bash and PreCompact hook tests use the real state home) left to C02A | required | - |
+| E27 | 162 | W178 | method=observation; tool=Claude Code CLI2.1.333 native session, this request; command=Edit through the repository hooks | This session on 2026-12-01 | PASS | An Edit to a file outside the bound brief was refused with "This action exceeds the bound request brief scope"; after rebinding revision 2 it was allowed with the notice. A stale request revision refused an edit with `MISSING_BRIEF` (C01). Native Bash events received PreToolUse context | required | - |
+| E28 | 162 | W178 | method=observation; tool=-; command=- | Native event without session_id or without an observed request | NOT_RUN | Neither installed provider emits such an edit event in a normal session; only the synthetic dispatcher runs (E23) exercise the new refusals | optional | - |
+| E29 | 162 | W178 | method=observation; tool=Codex CLI0.172.0 exec; command=codex exec probe of an edit, a shell write and a subagent under this candidate | Not started | NOT_RUN | A Codex probe spends the account's usage and has needed the owner's approval (E16, E17); not requested in this run | required | - |
 
 ##### Resolution Links
 
@@ -129,6 +164,9 @@ resolves E06 through the same native probe after the draft route and with only
 repository settings loaded. E13 is the hosted failure of the first dispatcher test, which depended on the candidate
 checkout; E14 isolates it, and E15 resolves E13 on the same hosted check. E10 is NOT_RUN: a pre-execution account refusal
 is neither a pass nor an implementation failure. E16 is the same probe after the limit lifted: a real FAIL, which cannot resolve E10, showing that a Codex session in the workspace-write sandbox cannot bind a brief. E17 resolves E16 with the same probe after the edit-hook bind of SPEC-0276 TSK-0002.
+E22, E30 and E24 resolve the C02 witnessed failures E19, E20 and E21. E23 ran
+350 tests with exit 0 and no skip. E28 is not producible natively; E29 waits for the owner's approval
+of a Codex probe.
 
 #### Acceptance Decision
 
@@ -136,13 +174,15 @@ is neither a pass nor an implementation failure. E16 is the same probe after the
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 162 | pending | E01,E03,E05,E08,E09,E11,E12,E14,E15,E17 | Implementation, focused regressions and the Claude and Codex native observations are recorded; owner acceptance remains | @buenhyden |
+| 162 | pending | E01,E03,E05,E08,E09,E11,E12,E14,E15,E17,E18,E22,E23,E24,E25,E26,E27,E30 | Implementation, focused regressions and the Claude and Codex native observations are recorded; owner acceptance remains | @buenhyden |
 
 ##### Remaining Conditions
 
 2026-11-30: the Codex probe failed at bind (E16) and passed after the edit-hook bind of SPEC-0276 TSK-0002 (E17).
-2026-12-01: the owner chose to accept criterion 162, but it stays pending: E10 (NOT_RUN, Codex CLI 0.171.0) is a required observation that only an identical check can resolve, and the installed CLI is 0.172.0, so E17 resolves E16 but not E10. Sessions with no observed request and writes the hook does not
-recognize as edits remain the reported coverage gap.
+2026-12-01: the owner chose to accept criterion 162, but it stays pending: E10 (NOT_RUN, Codex CLI 0.171.0) is a required observation that only an identical check can resolve, and the installed CLI is 0.172.0, so E17 resolves E16 but not E10. 2026-12-01 (C02): sessions with no observed request and events without a
+session id are now refused; writes the hook does not recognize as edits
+remain the reported coverage gap. E29, a Codex native receipt for the changed
+boundary, needs the owner's approval to spend the account's usage.
 
 #### Handoff
 
@@ -153,8 +193,10 @@ notice; AGENTIC owns the rule. This Task owns execution evidence only.
 
 ##### Next Owner
 
-The Codex observation stays with this Task. The next input for this workspace
-is P09-MEMORY; it is not executed automatically. Keep the package through P17.
+The Codex observations (E10, E29) stay with this Task. Registry-to-native
+matcher parity and the state isolation of the remaining hook tests go to
+C02A-HOOKS, the next input for this workspace; it is not executed
+automatically. Keep the package through P17.
 
 ## 적용과 확인
 

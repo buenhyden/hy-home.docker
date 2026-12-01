@@ -7,7 +7,9 @@ import re
 import stat
 from pathlib import Path, PurePosixPath
 
-EDIT_TOOLS = frozenset({"Write", "Edit", "MultiEdit", "apply_patch", "ApplyPatch"})
+EDIT_TOOLS = frozenset(
+    {"Write", "Edit", "MultiEdit", "NotebookEdit", "apply_patch", "ApplyPatch"}
+)
 MAX_PAYLOAD_BYTES = 1024 * 1024
 MAX_TARGETS = 256
 MAX_EXEC_PATCH_CALLS = 64
@@ -270,21 +272,22 @@ def edit_targets(root: Path, data: dict[str, object]) -> tuple[tuple[str, str], 
         if isinstance(record, str):
             edits.append((record, ""))
         elif isinstance(record, dict):
-            for key in ("file_path", "path", "content", "new_string", "new_text"):
+            paths = ("file_path", "path", "notebook_path")
+            texts = ("content", "new_string", "new_text", "new_source")
+            for key in (*paths, *texts):
                 if key in record and not isinstance(record[key], str):
                     raise PayloadError(
                         "edit path and replacement fields must be strings"
                     )
-                if key in {"file_path", "path"} and key in record and not record[key]:
+                if key in paths and key in record and not record[key]:
                     raise PayloadError("explicit edit path must not be empty")
-            path = record.get("file_path") or record.get("path") or default_path
+            if len({record[k] for k in paths if record.get(k)}) > 1:
+                # The check must see the path the tool writes, not a decoy.
+                raise PayloadError("edit record names more than one target path")
+            path = next((record[k] for k in paths if record.get(k)), default_path)
             if isinstance(path, str):
                 text = next(
-                    (
-                        record[k]
-                        for k in ("content", "new_string", "new_text")
-                        if isinstance(record.get(k), str)
-                    ),
+                    (record[k] for k in texts if isinstance(record.get(k), str)),
                     "",
                 )
                 edits.append((path, text))
