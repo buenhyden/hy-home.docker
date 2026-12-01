@@ -84,10 +84,12 @@ On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C05-DOCUMENT-
 | E04 | AC-0009 | W8 | automated | PR 1 candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_github_workflow_contract tests.lib.gate.test_ci_gate_evidence tests.lib.gate.test_ci_gate_contract tests.lib.test_surface_ownership` | 0 | PASS | 156 tests OK | true | - |
 | E05 | AC-0009 | W8 | automated | PR 1 candidate | Local CI runner | `python scripts/validation/run-ci-gate.py --profile changed` | - | NOT_RUN | Refused before running: local Python 3.12.3 differs from hosted 3.14.8; hosted CI runs this profile | true | - |
 | E06 | AC-0009 | W8 | review | PR 1 staged diff | Read-only code-reviewer in a separate context | `review of moved rules, meaning, Git-history wording, repoints and duplicates` | 0 | FAIL | One high and four medium findings, all fixed in this change as recorded under Work Performed; low findings fixed or recorded under Blockers and Decisions | true | - |
+| E07 | AC-0009 | W8 | automated | PR #1397 head `040b3637d` | Hosted CI candidate-core | `python -m unittest tests.validation.test_script_manifest` | 1 | FAIL | `test_workspace_runtime_owner_rejects_a_third_profile_with_the_same_type`: its alias fixture copied the workspace-maintenance profile with the new `additional_paths`, so the registry reported a path overlap | true | - |
+| E08 | AC-0009 | W8 | automated | Candidate with the fixture copying the profile without `additional_paths` | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_script_manifest` | 0 | PASS | 60 tests OK | true | E07 |
 
 ##### Resolution Links
 
-None yet.
+E08 resolves E07.
 
 #### Acceptance Decision
 

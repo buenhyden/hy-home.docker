@@ -1060,7 +1060,11 @@ class ScriptManifestValidationTests(unittest.TestCase):
             **registry,
             "profiles": [
                 *profiles,
-                {**source, "id": alias_id, "path_pattern": authority},
+                {
+                    **{k: v for k, v in source.items() if k != "additional_paths"},
+                    "id": alias_id,
+                    "path_pattern": authority,
+                },
             ],
             "template_roles": {
                 **registry["template_roles"],
