@@ -1,13 +1,13 @@
 ---
 title: "Compose Network Segmentation Architecture Description"
-version: "2.1.2"
+version: "2.1.3"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "architecture"
 artifact_id: "AD-0026"
 parent_ids:
@@ -107,6 +107,7 @@ networks beside it, then it left the services and the root.
 | `n8n_blog_ingest_net` | 10.250.20.0/24, internal, isolated | `n8n-worker` and `blog-ingestion` | worker → Blog-data ingestion Gateway |
 | `blog_export_net` | 10.250.21.0/24, internal, isolated | Traefik and `blog-ingestion` | exact-path Traefik routes → Gateway; no published port |
 | `n8n_worker_runner_net` | 10.250.23.0/24, internal, isolated, dynamic from .128/25 | `n8n-worker` (task broker bound to fixed .2, `10.250.23.2`) with `n8n-task-runner-worker` | broker ↔ its external Code runner only; `10.250.22.0/24` (the removed main runner network, SPEC-0269) is not reused |
+| `k3d-hyhome` (external, reserved) | 10.250.0.0/24 | none in this repository; created by hy-home.k8s k3d (`infrastructure/k3d/k3d-cluster.yaml`): nodes dynamic .2–.6, MetalLB pool .240–.250, k8s Traefik LoadBalancer 10.250.0.240 | no Compose flow; no Compose network may take this /24 and no service joins it (REQ-0023-FR-0003) |
 | `search_net` | leaf-owned, internal | `searxng` and admitted consumers (`n8n`) | consumer containers → SearXNG JSON search only; no egress; POL-0110 admits each consumer |
 | `searxng_outbound_net` | leaf-owned | `searxng` | SearXNG → public search engines, no destination or port limit; carries the host loopback publication `127.0.0.1:8890` |
 | `n8n_sandbox_net` | 10.250.210.0/24, leaf-owned, internal | `n8n` and `n8n-sandbox-api` | n8n → sandbox API only |

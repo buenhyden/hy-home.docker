@@ -1,13 +1,13 @@
 ---
 title: 'Service Interface Network Policy'
-version: 0.5.0
+version: 0.6.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-11-29'
+updated: '2026-12-01'
 layer: specs
 artifact_id: 'SPEC-0273'
 parent_ids:
@@ -58,6 +58,7 @@ The repository owner; the NET-W02 (server, Traefik, DNS, firewall), NET-W03 (hos
 - NET-W04: the integrated acceptance from server B, failure and recovery tests on servers A and B, and the server B acceptance script.
 - NET-W03: the Docker-external client contracts in the ledger `clients`, their evidence, and the server B client steps in RUN-0111.
 - NET-W02: the gateway, TLS, retry, forwarded-header and peer findings; the LAN DNS instance and the LAN direct-port guard as tracked host configuration, a script and RUN-0111; the egress-network analysis.
+- The reservation of `10.250.0.0/24` for the external hy-home.k8s k3d network `k3d-hyhome` in AD-0026 and GDE-0077, and its Compose subnet guard (TSK-0005).
 
 ##### Out of Scope
 
@@ -100,6 +101,7 @@ The repository owner; the NET-W02 (server, Traefik, DNS, firewall), NET-W03 (hos
 - **AC-0014**: From server B, every routed FQDN gives its expected answer with LAN DNS and verified TLS, and the external clients complete their functions (C-08).
 - **AC-0015**: From server B, wrong credentials, A-only paths, a forged forwarded header, AAAA, recursion and direct ports are refused (C-08).
 - **AC-0016**: Authentication, gateway, DNS and client restarts or outages fail closed and recover with the same policy (C-08).
+- **AC-0017**: AD-0026 and GDE-0077 record `10.250.0.0/24` as reserved for hy-home.k8s `k3d-hyhome`, no Compose network in the root include closure overlaps it, and a guard test fails on an overlapping subnet (C-03, C-09).
 
 ##### Verification Strategy
 
@@ -113,6 +115,7 @@ The repository owner; the NET-W02 (server, Traefik, DNS, firewall), NET-W03 (hos
 | C-06 | The host change works on server A and server B | RUN-0111 step results | Owner-run | After the owner applies RUN-0111 | Observation |
 | C-08 | Integrated acceptance from server B and failure and recovery on server A | `b-acceptance.ps1` on server B; owner-approved stop, recreate and restart on server A; Traefik log and Prometheus | One B host and one A host; no third LAN host | Before NET-W04 acceptance | Observation |
 | C-07 | Clients reach their interfaces with verified TLS and the refusals hold | Calls from server A as the client account; Traefik log and Alloy receiver metrics | Server A view; server B only through server-side records | Before delivery | Observation |
+| C-09 | No Compose network takes the k3d-reserved subnet | `test_no_compose_network_takes_the_k3d_reserved_subnet` | Static root include closure; not live Docker networks | After a Compose network change | Automated |
 
 ## 적용과 확인
 
