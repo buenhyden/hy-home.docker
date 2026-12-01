@@ -3,11 +3,11 @@ name: "change-review-execution"
 description: "Use when an exact diff or commit range needs independent specification-compliance and quality verdicts backed by verification evidence."
 metadata:
   title: "change-review-execution"
-  version: "1.4.0"
+  version: "1.5.0"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-11-20"
+  updated: "2026-12-01"
   function_id: "change-review-execution"
   scope: "common"
   owner_agent: "code-reviewer"
@@ -67,8 +67,9 @@ Editing the implementation under review is outside this skill; the reviewer neve
 
 - Exact diff and commit list.
 - Verification evidence, task report, and governing constraints.
-- Actual execution surface, relevant version, parent/worker restrictions and
-  enforcement evidence, plus any same-condition evidence proposed for reuse.
+- Actual execution surface, relevant version, the tools the parent session
+  offered the reviewing native child and any observed write refusal, plus any
+  same-condition evidence proposed for reuse.
 - Requirements, design and known limitations without an expected verdict.
 
 ### Failure Handling

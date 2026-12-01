@@ -1025,6 +1025,8 @@ class InfraAndStyleSkillHelperTests(unittest.TestCase):
     ) -> subprocess.CompletedProcess[str]:
         env = {"PATH": str(tools), "LC_ALL": "C"}
         env.update(extra or {})
+        # C03A: a scope is required; the existing cases are full audits.
+        args = args or ("--full",)
         return subprocess.run(
             [
                 "/bin/bash",
@@ -1301,6 +1303,60 @@ class InfraAndStyleSkillHelperTests(unittest.TestCase):
             bad = self._run(repo, tools, "--bad")
             self.assertEqual(2, bad.returncode)
             self.assertFalse((tools / "docker.trace").read_text().startswith("--bad"))
+
+    def test_static_checks_need_a_scope_and_lint_only_changed_files(self) -> None:
+        # C03A: no argument never becomes a full run; a scoped run lints only
+        # the changed infra files and renders Compose only for a graph input.
+        with tempfile.TemporaryDirectory() as directory:
+            repo, tools = self._repo(pathlib.Path(directory))
+            self._track(repo, "infra/a.sh", "#!/bin/sh\necho a\n", executable=True)
+            self._track(repo, "infra/b.sh", "#!/bin/sh\necho b\n", executable=True)
+            self._track(repo, "infra/c.yml", "key: value\n")
+            self._track(repo, "docs/note.md", "note\n")
+            empty = subprocess.run(
+                ["/bin/bash", str(repo / ".agents/skills/infra-validate/scripts/static-checks.sh")],
+                cwd=repo, text=True, capture_output=True, check=False,
+                env={"PATH": str(tools), "LC_ALL": "C"},
+            )  # fmt: skip
+            self.assertEqual(2, empty.returncode)
+            self.assertIn("scope", empty.stderr)
+            self.assertFalse((tools / "docker.trace").exists())
+
+            shell = self._run(repo, tools, "--paths", "infra/a.sh", "docs/note.md")
+            self.assertEqual(0, shell.returncode, shell.stdout)
+            self.assertEqual(["--severity=warning", "infra/a.sh"],
+                             (tools / "shell.args").read_text().split())  # fmt: skip
+            self.assertIn("yaml-lint NOT_APPLICABLE", shell.stdout)
+            self.assertIn(
+                "compose-config-render NOT_APPLICABLE category=no-graph-input-changed",
+                shell.stdout,
+            )
+            self.assertIn("scope mode=paths changed=2 lint=1 graph=none", shell.stdout)
+            self._assert_report(shell)
+
+            docs = self._run(repo, tools, "--paths", "docs/note.md")
+            self.assertEqual(0, docs.returncode, docs.stdout)
+            self.assertIn("shell-lint NOT_APPLICABLE", docs.stdout)
+
+            root = self._run(repo, tools, "--paths", "docker-compose.yml")
+            self.assertEqual(0, root.returncode, root.stdout)
+            self.assertIn("compose-config-render PASS", root.stdout)
+            self.assertIn("graph=docker-compose.yml", root.stdout)
+
+            subprocess.run(
+                ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                 "commit", "-qm", "base"],
+                cwd=repo, check=True,
+            )  # fmt: skip
+            (repo / "infra/b.sh").write_text("#!/bin/sh\necho changed\n")
+            base = self._run(repo, tools, "--base", "HEAD")
+            self.assertEqual(0, base.returncode, base.stdout)
+            self.assertEqual(["--severity=warning", "infra/b.sh"],
+                             (tools / "shell.args").read_text().split())  # fmt: skip
+
+            for bad in (("--paths",), ("--base",), ("--base", "-x"), ("--full", "x")):
+                with self.subTest(arguments=bad):
+                    self.assertEqual(2, self._run(repo, tools, *bad).returncode)
 
     def test_static_checks_aggregate_fail_over_blocked(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

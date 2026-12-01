@@ -3,11 +3,11 @@ name: "provider-model-evaluation"
 description: "Use when a provider or model decision needs dated official-source comparison, native-schema review, and explicit observation boundaries. Reach for it when someone asks whether to switch the default model, whether a model is actually usable here, whether the provider registry is current, or what a model change would cost in evidence. Do NOT use it to call a provider, to benchmark quality or latency, or to grant an entitlement; it reports a sourced disposition and stops."
 metadata:
   title: "provider-model-evaluation"
-  version: "1.6.0"
+  version: "1.6.1"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-11-17"
+  updated: "2026-12-01"
   function_id: "provider-model-evaluation"
   scope: "qa"
   owner_agent: "eval-engineer"
@@ -84,7 +84,6 @@ Owning role, policies and related documents:
 - [Provider model contract](../../governance/providers/registry.yaml)
 - [Paired Skill evaluation evidence boundaries](../../evaluations/README.md)
 - [Current workspace governance](../../README.md)
-- Historical canonical-home decision: ADR-0032
 - [Documentation index](../../../docs/README.md)
 
 ## Verification
