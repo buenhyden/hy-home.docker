@@ -161,6 +161,7 @@ answers; a merge or a PASS was not taken as acceptance.
 | E09 | 170 | W186 | method=observation; tool=which; command=which pasta passt slirp4netns | This host, after the owner installed passt and the pasta AppArmor profile | PASS | `/usr/bin/pasta` present and able to create its namespace (TSK-0110 E23) | required | E05 |
 | E10 | 170 | W186 | method=automated; tool=Python3.12.3; command=document corpus lifecycle on the acceptances | 161 accepted after TSK-0105 E68 resolved E16 | PASS | 0 violations; 161 is no longer reported | required | - |
 | E11 | 170 | W186 | method=review; tool=git, GitHub CLI; command=git log 47645a441..HEAD; gh pr list --state open; Criterion Decisions and Remaining Conditions of TSK-0082, TSK-0092, TSK-0097, TSK-0106, TSK-0108, TSK-0110 and SPEC-0274 TSK-0007, TSK-0011 to TSK-0013 | `main` efe4621e9, 2026-12-01 | PASS | Ledger above; 0 open PRs, one linked worktree (primary) | required | - |
+| E12 | 170 | W186 | method=automated; tool=Python3.12.3; command=check-document-corpus-lifecycle.py; check-document-metadata.py --mode check-changed --base-ref origin/main; check-document-links.py --mode alignment and --mode commands | Branch `docs/c01-reconcile-baseline` from efe4621e9 | PASS | lifecycle and occupancy violations=0; metadata selected=1 violations=0; links failures=0 in both modes | required | - |
 
 ##### Resolution Links
 
