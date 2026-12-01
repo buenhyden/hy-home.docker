@@ -1,8 +1,8 @@
 ---
 title: "P12-T02 Wiki Resource, Model and Store Consumer Contract Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -98,7 +98,7 @@ This table carries the `P12-T02-wiki-resource-consumer-contract` fields; the evi
 | AC-P12-T02-03 | PASS | The schema allows only `fail-partial`; a cloud transport without a credential and an approval is refused (E06) |
 | AC-P12-T02-04, -07 | PASS | Reader and collector tokens stay scoped; the management key is not given to the API or worker; RLS roles without BYPASSRLS are reused (TSK-0002) |
 | AC-P12-T02-05 | PASS | Qdrant has no host port and requires JWT (E09) |
-| AC-P12-T02-06 | NOT_RUN | The isolated PostgreSQL and Qdrant opt-in classes were not run this time (E12); TSK-0002 holds the accepted isolated runs |
+| AC-P12-T02-06 | PASS | The isolated PostgreSQL and Qdrant classes ran after the owner's approval (E16) |
 | AC-P12-T02-11 | PASS | No custody record is re-requested |
 | AC-P12-T02-12 | PASS | E06, E07; the real private input reports NOT_READY (E08) |
 | AC-P12-T02-13 | PASS | E03, E05 |
@@ -112,6 +112,14 @@ This table carries the `P12-T02-wiki-resource-consumer-contract` fields; the evi
 | RS-QDRANT | Package reference 65, Qdrant security | Not re-read | JWT RBAC already on; reader and collector scopes kept |
 | RS-OLLAMA-EMBED | Package reference 65, Ollama embed | Not re-read | `truncate:false` kept; transport fails closed |
 | RS-PG-RLS | Package reference 65, PostgreSQL RLS | Not re-read | Roles without BYPASSRLS reused from TSK-0002 |
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0274-TSK-0011 | draft | ready | #inputs-and-authority |
+| SPEC-0274-TSK-0011 | ready | in-progress | #work-performed |
+| SPEC-0274-TSK-0011 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -139,23 +147,26 @@ This table carries the `P12-T02-wiki-resource-consumer-contract` fields; the evi
 | E12 | AC-0039 | W39 | automated | Branch | Python 3 unittest, `HYHOME_INTEGRATION=1` | Isolated PostgreSQL and Qdrant classes of `test_wiki_shared_resources` | - | NOT_RUN | Needs throwaway containers; not run without approval | false | - |
 | E14 | AC-0039 | W39 | automated | Branch with the symlink and mode assertions, before the lock change | Python 3 (.venv) unittest | `python -m unittest tests.validation.test_wiki_shared_resources` | 1 | FAIL | RED: the `/tmp` lock followed a planted symlink and was not mode 0600 | true | - |
 | E15 | AC-0039 | W39 | automated | Branch after the lock change | Python 3 (.venv) unittest | `python -m unittest tests.validation.test_wiki_shared_resources` | 0 | PASS | 14 tests OK, 3 opt-in skipped; a planted symlink raises and its target is not created | true | E14 |
+| E16 | AC-0039 | W39 | automated | Branch `docs/spec-0274-owner-acceptance` from `main` `fa9c0e23d`, 2026-12-01 | Python 3 (.venv) unittest, `HYHOME_INTEGRATION=1`, owner-approved throwaway containers from the local dev-pg and Qdrant images | Isolated PostgreSQL and Qdrant classes of `test_wiki_shared_resources` | 0 | PASS | Provision rerun, isolation and RLS; Qdrant idempotence, access separation, generation switch, rollback and stale refusal all OK; no labelled container or new volume left | false | E12 |
 | E13 | AC-0039 | W39 | automated | Branch | Python 3 | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment`; `check-document-corpus-lifecycle.py` | 0 | PASS | No violation | true | - |
 
 ##### Resolution Links
 
-E03 resolves E02. E06 resolves E04. E15 resolves E14.
+E03 resolves E02. E06 resolves E04. E15 resolves E14. E16 resolves E12.
 
 #### Acceptance Decision
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted AC-0039 in chat on 2026-12-01.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0039 | accept | pending | E01,E03,E05,E06,E07,E09,E13,E15 | #remaining-conditions | - | @buenhyden | - |
+| AC-0039 | accept | accepted | E01,E03,E05,E06,E07,E09,E13,E15,E16 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-The owner accepts AC-0039 after review. The isolated container runs (E12) need an approval to start throwaway containers; live allocation (E11) waits for the owner; the private source stays NOT_READY until the blog-data provider supplies a complete listing.
+The owner accepted AC-0039 on 2026-12-01. The isolated container runs passed after the owner's approval (E16); live allocation (E11) waits for the owner; the private source stays NOT_READY until the blog-data provider supplies a complete listing.
 
 #### Handoff
 
@@ -165,7 +176,6 @@ The consumer contract and schema, the checker, the Qdrant helper and spec, the t
 
 ##### Next Owner
 
-- @buenhyden for AC-0039 and the E12 approval.
 - P05-T01: produce the source registry; Docker binds its version and digest.
 - P05-T03: lease and fencing token for a cross-host publisher; P05-T10: the inference model selection.
 - The blog-data provider (P10): complete listing and the unprocessed entries for private readiness.

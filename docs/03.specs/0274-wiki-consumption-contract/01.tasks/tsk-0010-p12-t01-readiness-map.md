@@ -1,8 +1,8 @@
 ---
 title: "P12-T01 Docker Readiness, Live Service and Hermes Consumer Survey Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -132,6 +132,14 @@ Direct send contract: 45 s per request, 60 s overall and three automatic attempt
 | R6-COMPOSE-NETWORK | Package reference 65, Compose networks | Not re-read | No external network is added for the Wiki |
 | RS-GIT-TREE | Package reference 65, GitHub Git trees | Not needed | The denominator comes from the local `git ls-tree`, not the remote API (E01) |
 
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0274-TSK-0010 | draft | ready | #inputs-and-authority |
+| SPEC-0274-TSK-0010 | ready | in-progress | #work-performed |
+| SPEC-0274-TSK-0010 | in-progress | completed | #criterion-decisions |
+
 ##### Blockers and Decisions
 
 - No owner question: the only changes beyond the survey are a fact correction and the alias mapping the prompt names; client IDs and secret references are untouched.
@@ -166,13 +174,15 @@ E04 resolves E03.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted AC-0038 in chat on 2026-12-01.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0038 | accept | pending | E01,E02,E04,E05,E06,E07,E11,E13 | #remaining-conditions | - | @buenhyden | - |
+| AC-0038 | accept | accepted | E01,E02,E04,E05,E06,E07,E11,E13 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-The owner accepts AC-0038 once the map is reviewed. Wiki allocations (E10) and a new synthetic job (E12) stay NOT_RUN; the worker readiness gap (E08) goes to the n8n update owner and does not block this survey.
+The owner accepted AC-0038 on 2026-12-01. Wiki allocations (E10) and a new synthetic job (E12) stay NOT_RUN; the worker readiness gap (E08) goes to the n8n update owner and does not block this survey.
 
 #### Handoff
 
@@ -182,7 +192,6 @@ The readiness README and `interface-policy.json` hold the corrected schema count
 
 ##### Next Owner
 
-- @buenhyden for AC-0038.
 - The n8n update owner: worker readiness endpoint (E08).
 - P12-T02, P12-T03 and P12-T04: the reproduced gaps recorded in TSK-0008.
 - P10 and P06: the Hermes residuals in the stage map; no Windows receiver reinstall is part of this survey.

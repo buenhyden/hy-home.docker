@@ -1,8 +1,8 @@
 ---
 title: "P12-T03 Wiki Dispatch, Engine and Runner Consumption Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -82,7 +82,7 @@ On 2026-12-01 the user asked to run P12-T03, limited to its scope, through merge
 | AC-P12-T03-08 | PASS | No overlay, Nginx gateway or `opsflow_dev` change |
 | AC-P12-T03-09 | PASS | Validated without waiting for P06; the workflow stays inactive and unregistered (E05) |
 | AC-P12-T03-10, -11, -12, -13, -14 | PASS | Opsflow networks, role timeouts, installed notifier, `unknown` handling and the Hermes `scheduled_instant` refusal are untouched |
-| AC-P12-T03-15 | PASS (static) | The key is planned once and shared (E03); running the inactive workflow against an API stub is NOT_RUN (E08) |
+| AC-P12-T03-15 | PASS (static) | The key is planned once and shared (E03); the isolated n8n import accepts the planned workflow (E10); running it against an API stub is NOT_RUN (E08) |
 
 ###### External Sources
 
@@ -91,6 +91,14 @@ On 2026-12-01 the user asked to run P12-T03, limited to its scope, through merge
 | RS-HTTP | Package reference 65, RFC 9110 | Not re-read | Retry-After is a non-negative delay or an HTTP-date; both are parsed |
 | RS31-07 | Package reference 65, n8n rate limits | Not re-read | The HTTP node does not honour Retry-After; the workflow keeps `retryOnFail: false` and never resends on its own |
 | RS-N8N-RUNNER, RS-N8N-HARDEN | Package reference 65 | Not re-read; checked against the rendered 2.49.7 services | External runner and hardening reused |
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0274-TSK-0012 | draft | ready | #inputs-and-authority |
+| SPEC-0274-TSK-0012 | ready | in-progress | #work-performed |
+| SPEC-0274-TSK-0012 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -112,6 +120,7 @@ On 2026-12-01 the user asked to run P12-T03, limited to its scope, through merge
 | E07 | AC-0040 | W40 | observation | Wiki Job API and credential | - | Manual call with the minimum credential | - | NOT_RUN | No API or credential exists | false | - |
 | E08 | AC-0040 | W40 | automated | Branch | Python 3 unittest, `HYHOME_INTEGRATION=1` | Isolated n8n import and runner refusal runs; the inactive workflow against an API stub | - | NOT_RUN | Needs throwaway containers; not run without approval. The integration image pin equals the installed `hyhome/n8n:2.49.7-local` | false | - |
 | E09 | AC-0040 | W40 | automated | Branch | Python 3 | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment`; `check-document-corpus-lifecycle.py` | 0 | PASS | No violation | true | - |
+| E10 | AC-0040 | W40 | automated | Branch `docs/spec-0274-owner-acceptance` from `main` `fa9c0e23d`, 2026-12-01 | Python 3 (.venv) unittest, `HYHOME_INTEGRATION=1`, owner-approved throwaway container from the installed n8n 2.49.7 image, no network | Isolated n8n import of the inactive workflow (`IsolatedN8nImportTests`) | 0 | PASS | The workflow with the Plan Operation Set node imports and exports inactive and unbound, with `retryOnFail` false and the placeholder URL; no container left | false | - |
 
 ##### Resolution Links
 
@@ -121,13 +130,15 @@ E03 resolves E02.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted AC-0040 in chat on 2026-12-01.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0040 | accept | pending | E01,E03,E04,E05,E06,E09 | #remaining-conditions | - | @buenhyden | - |
+| AC-0040 | accept | accepted | E01,E03,E04,E05,E06,E09,E10 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-The owner accepts AC-0040 after review. The container runs (E08) need an approval; the API call (E07) waits for the Wiki API and its credential; registration and activation wait for a confirmed endpoint.
+The owner accepted AC-0040 on 2026-12-01. The isolated n8n import passed after the owner's approval (E10); the runner refusal and API-stub runs in E08 have no test yet and stay NOT_RUN; the API call (E07) waits for the Wiki API and its credential; registration and activation wait for a confirmed endpoint.
 
 #### Handoff
 
@@ -137,7 +148,6 @@ The wiki-dispatch policy, workflow, binding and README and the dispatch checker 
 
 ##### Next Owner
 
-- @buenhyden for AC-0040 and the E08 approval.
 - P05-T03: durable attempt count, `next_attempt_at` storage and source revisions at acceptance.
 - P06-T02: API consumption and compatibility fixture against this inactive workflow.
 

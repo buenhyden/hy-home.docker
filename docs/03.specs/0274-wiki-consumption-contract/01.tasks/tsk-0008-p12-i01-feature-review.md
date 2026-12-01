@@ -1,8 +1,8 @@
 ---
 title: "P12-I01 Accepted Docker Feature Review Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -92,6 +92,14 @@ Each `exact_write_set` and `rollback` stays with the owning task: none was writt
 | RS-QDRANT | Package reference 65, Qdrant self-hosted security | Not re-read; package date kept | Collection-scoped JWTs already separate reader and collector (AC-0019); no change |
 | RS-OLLAMA-GPU | Package reference 65, Ollama GPU support | Not re-read; package date kept | Model placement on server B is the user-confirmed decision; no Docker change |
 
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0274-TSK-0008 | draft | ready | #inputs-and-authority |
+| SPEC-0274-TSK-0008 | ready | in-progress | #work-performed |
+| SPEC-0274-TSK-0008 | in-progress | completed | #criterion-decisions |
+
 ##### Blockers and Decisions
 
 - No owner question: the reproduced gaps already have owners in the package boundary, and the user limited this run to P12-I01.
@@ -122,13 +130,15 @@ E02 resolves E01.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted AC-0036 in chat on 2026-12-01.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0036 | accept | pending | E02,E03,E04,E05,E06,E08,E10 | #remaining-conditions | - | @buenhyden | - |
+| AC-0036 | accept | accepted | E02,E03,E04,E05,E06,E08,E10 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-The owner accepts AC-0036 once the dispositions are reviewed. The eight reproduced gaps stay open in their owning tasks and do not block this criterion. Native folder-guide delivery on codex-cli 0.172.0 and the Wiki-data restore case (E09) stay NOT_RUN.
+The owner accepted AC-0036 on 2026-12-01. The eight reproduced gaps stay open in their owning tasks and do not block this criterion. Native folder-guide delivery on codex-cli 0.172.0 and the Wiki-data restore case (E09) stay NOT_RUN.
 
 #### Handoff
 
@@ -138,7 +148,6 @@ None: this Task records an evaluation and changes no durable owner.
 
 ##### Next Owner
 
-- @buenhyden for AC-0036.
 - P12-T02: LOCAL-D03, D05 and D07.
 - P12-T03: LOCAL-D02.
 - P12-T04: LOCAL-D01 and D06.
