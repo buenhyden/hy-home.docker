@@ -1,13 +1,13 @@
 ---
 title: "GitHub Governance Policy"
-version: "2.0.0"
+version: "2.1.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 ---
 
 # GitHub Governance Policy
@@ -125,29 +125,6 @@ None: this document states no exclusion.
 | GITHUB-GOVERNANCE-R63 | Secret-in-log pattern found | Required: raise a `blocker` finding | none | none |
 | GITHUB-GOVERNANCE-R64 | Untrusted input into `$GITHUB_ENV`, `$GITHUB_OUTPUT` or `run:` interpolation | Required: raise a `blocker` finding | none | none |
 | GITHUB-GOVERNANCE-R65 | Reusable workflow called from an external repository | Required: pin and review it before use | none | none |
-| GITHUB-GOVERNANCE-R66 | Local execution | Required: explicit formatting, focused RED/GREEN, message validation and read-only diagnostic checks, selected by the shared execution boundary | none | none |
-| GITHUB-GOVERNANCE-R67 | Local execution | Forbidden: direct Agent pre-commit/all-files bypass | none | none |
-| GITHUB-GOVERNANCE-R68 | Remote PR | Required: the public changed entrypoint owns aggregate candidate QA once | none | none |
-| GITHUB-GOVERNANCE-R69 | Feature push | Forbidden: repeating aggregate candidate QA | none | none |
-| GITHUB-GOVERNANCE-R70 | Remote PR required check | Required: keep required selection inside an always-present PR workflow rather than path-skipping the required check | none | none |
-| GITHUB-GOVERNANCE-R71 | Main | Required: treat merged-revision security/SARIF as a distinct observation, not a second candidate run | none | none |
-| GITHUB-GOVERNANCE-R72 | Manual release producer | Required: run it only once the user names its exact version and trusted main revision | none | none |
-| GITHUB-GOVERNANCE-R73 | User approves remote GitHub mutation | Required: bind the action to a concrete repository and remote surface before changing state | none | none |
-| GITHUB-GOVERNANCE-R74 | User approves remote GitHub mutation | Required: Task evidence includes approval source, target repository, target setting or object, command class, before- and after-state evidence and rollback or recovery path | none | Task evidence |
-| GITHUB-GOVERNANCE-R75 | Merging a pull request | Required: merge only a PR the current request asks to merge, after its required checks pass | none | none |
-| GITHUB-GOVERNANCE-R76 | Remote GitHub mutation | Forbidden: bypassing required checks, weakening protected-branch rules or exposing GitHub secrets unless the user names that concrete action and target | none | none |
-| GITHUB-GOVERNANCE-R77 | Read-only remote checks | Allowed: recording them as verification evidence | none | none |
-| GITHUB-GOVERNANCE-R78 | Remote state approved but not changed | Required: report it as verified-only, not as a mutation | none | none |
-| GITHUB-GOVERNANCE-R79 | Tracked workflow file | Forbidden: treating it as evidence that a remote schedule, manual dispatch, job or required check ran | none | none |
-| GITHUB-GOVERNANCE-R80 | Approved workflow definition | Allowed: authoring and validating it locally and pushing it with the request's branch and pull request | none | none |
-| GITHUB-GOVERNANCE-R81 | Until the user names the repository and remote surface | Forbidden: dispatching a workflow, enabling it remotely or changing GitHub checks, rulesets, branch protection, environments, deployments or releases | none | none |
-| GITHUB-GOVERNANCE-R82 | Local checks, selected public suites and skipped-check rationale | Required: use the shared change-type verification matrix | none | none |
-| GITHUB-GOVERNANCE-R83 | Always | Forbidden: this policy defining a second matrix or additional provider-specific gates | none | none |
-| GITHUB-GOVERNANCE-R84 | PR-related work | Required: record local command results separately from hosted run IDs, head commits, job conclusions, required reviews and observed protection settings | none | none |
-| GITHUB-GOVERNANCE-R85 | Missing tool, unexecuted check or unavailable remote observation | Required: keep it explicitly blocked, skipped with a reason, or unverified | none | none |
-| GITHUB-GOVERNANCE-R86 | Missing tool, unexecuted check or unavailable remote observation | Forbidden: treating it as passing evidence | none | none |
-| GITHUB-GOVERNANCE-R87 | Task completion | Forbidden: citing a CI-only gate alone when a cheap local check is available | none | none |
-| GITHUB-GOVERNANCE-R88 | Task completion | Forbidden: letting a local-only check replace required protected-branch gates | none | none |
 | GITHUB-GOVERNANCE-R89 | Change to a QA definition | Required: tie the current owner's actual acceptance to that diff and revision | none | none |
 | GITHUB-GOVERNANCE-R90 | Change to a QA definition | Required: record in the Task the source and revision of the trusted base definition it was compared with | none | Task record of the trusted base source and revision |
 | GITHUB-GOVERNANCE-R91 | Ordinary documentation change | Allowed: no added QA-definition approval step | none | none |
@@ -222,7 +199,7 @@ target and action.
 - This repository has one developer and no second reviewer. That risk is
   handled by five parts together. The change's risk class is the one
   [Review risk](../04.quality/quality-standards.md#11-review-risk) defines, read with the
-  [change-type verification matrix](../04.quality/quality-standards.md#5-change-type-verification-matrix)
+  [change-type verification matrix](../04.quality/validation-routing.md#change-type-verification-matrix)
   and the [protected surfaces](../04.quality/approval-boundaries.md#enforcement).
   The required `candidate-quality` check runs the static and contract checks.
   A high-risk final diff is reviewed in a fresh context separate from the one
@@ -294,62 +271,10 @@ rule of its own.
 - Untrusted input into `$GITHUB_ENV`, `$GITHUB_OUTPUT`, or `run:` interpolation is a security injection risk — raise a `blocker` finding.
 - Reusable workflows called from external repositories must be pinned and reviewed before use.
 
-###### 5. Execution Boundary (Local vs Remote)
+###### 5. Execution Boundary and Remote Mutation
 <!-- core-payload-level:4 -->
 
-- **Local**: explicit formatting, focused RED/GREEN, message validation and
-  read-only diagnostic checks. The shared
-  [execution boundary](../04.quality/quality-standards.md#4-execution-boundary) owns their
-  selection and prohibits direct Agent pre-commit/all-files bypass.
-- **Remote PR**: the public changed entrypoint owns aggregate candidate QA once.
-  Feature push does not repeat it; required selection is inside an always-present
-  PR workflow rather than path-skipping its required check.
-- **Main**: merged-revision security/SARIF is a distinct observation, not a
-  second candidate run. The sole manual release producer runs only once the user
-  names its exact version and trusted main revision.
-
-###### 5.0 Approved Remote Mutation Protocol
-<!-- core-payload-level:4 -->
-
-When the user approves remote GitHub mutation, agents must still bind the action
-to a concrete repository and remote surface before changing state. Task evidence
-must include the approval source, target repository, target setting or object,
-command class, before-state evidence, after-state evidence, and rollback or
-recovery path. Merge only a pull request the current request asks to merge,
-after its required checks pass. Do not bypass required checks, weaken
-protected-branch rules, or expose GitHub secrets unless the user names that
-concrete action and target.
-
-Read-only remote checks may be recorded as verification evidence. Remote state
-that was approved but not changed must be reported as verified-only, not as a
-mutation.
-
-###### 5.1 Tracked Workflow Definition Boundary
-<!-- core-payload-level:4 -->
-
-A tracked workflow file is a local repository definition, not evidence that a
-remote schedule, manual dispatch, job, or required check ran. Agents may author
-and validate an approved workflow definition locally and push it with the
-request's branch and pull request, but must not dispatch it, enable it
-remotely, or change GitHub checks, rulesets, branch protection, environments,
-deployments, or releases until the user names that repository and remote
-surface.
-
-###### 5.2 Evidence Boundary by Change Type
-<!-- core-payload-level:4 -->
-
-Use the [shared change-type verification matrix](../04.quality/quality-standards.md#5-change-type-verification-matrix)
-for local checks, selected public suites, and skipped-check rationale. This
-policy does not define a second matrix or additional provider-specific gates.
-
-For PR-related work, record local command results separately from hosted run
-IDs, head commits, job conclusions, required reviews, and observed protection
-settings. Missing tools, unexecuted checks, and unavailable remote observations
-must remain explicitly blocked, skipped with a reason, or unverified; they are
-not passing evidence.
-
-No task is complete by citing a CI-only gate alone when a cheap local check is
-available, and no local-only check replaces required protected-branch gates.
+The local, remote PR and main execution boundary and the evidence boundary by change type are owned by [Validation routing](../04.quality/validation-routing.md); the approved remote mutation protocol and tracked workflow definition boundary are owned by [Approval boundaries](../04.quality/approval-boundaries.md#approved-remote-mutation-protocol).
 
 ###### 5.3 QA Definition Trust and Amendment
 <!-- core-payload-level:4 -->
@@ -397,7 +322,7 @@ implicitly.
 ###### 8. CI/CD Job Taxonomy
 <!-- core-payload-level:4 -->
 
-The [canonical phase matrix](../04.quality/quality-standards.md#canonical-delivery-phase-matrix)
+The [canonical phase matrix](../04.quality/validation-routing.md#canonical-delivery-phase-matrix)
 owns stage responsibility. `.github/workflow-contract.yml` owns exact job
 identities, event/permission boundaries, selected prerequisites, gate DAG,
 change impact and immutable Action provenance. The generic focused checker
@@ -488,9 +413,7 @@ Four rules name a check the policy ties to them (R48, R60, R61, R104); every oth
 - Recovery, merge and branch discipline: R35-R44, R54-R56.
 - Renovate and dependency updates: R45-R47, R49-R53.
 - Actions security: R57-R59, R62-R65.
-- Execution boundary: R66-R72.
-- Remote mutation and tracked workflow definitions: R73-R81.
-- Evidence by change type: R82-R88.
+- Execution boundary, remote mutation, tracked workflow definitions and evidence by change type (R66-R88): moved to [Validation routing](../04.quality/validation-routing.md) and [Approval boundaries](../04.quality/approval-boundaries.md) and not reused here.
 - QA definition trust: R89-R98.
 - Local instruction authority: R99-R102.
 - CI/CD job taxonomy: R103, R105-R119.
@@ -516,6 +439,7 @@ Changes land in place with Task evidence; related documents:
 - [Platform and backup runbooks](../../05.operations/03.runbooks/10.platform-and-backup/README.md)
 - [Git workflow](git-workflow.md)
 - [Quality standards](../04.quality/quality-standards.md)
+- [Validation routing](../04.quality/validation-routing.md)
 - [AI agent standards](../../../.agents/governance/standards.md)
 - [Bootstrap policy](../../../.agents/governance/bootstrap.md)
 

@@ -1,13 +1,13 @@
 ---
 title: "Document Lifecycle Governance Architecture"
-version: "4.1.0"
+version: "4.2.0"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "architecture"
 artifact_id: "AD-0030"
 parent_ids:
@@ -51,8 +51,8 @@ access, and remote integration remain separately authorized actions.
 <!-- core-payload-level:4 -->
 
 The Registry defines document shape and retired numbers; current stage owners
-retain durable meaning, Tasks record actual execution, and version history is the
-record of removed bodies. Approval, criterion acceptance, and retirement are
+retain durable meaning, and Tasks record actual execution; a removed body's
+still-current meaning lives in its current owner. Approval, criterion acceptance, and retirement are
 separate facts.
 
 Governance owns when documents remain current, leave active stages, are
@@ -135,7 +135,9 @@ does not authorize a command, a service operation or criterion acceptance;
 the applicable trusted request still owns that permission. Product backup and
 restore stay in RUN-0021, including the shared-memory backup exclusion.
 
-Traceability uses declared directional relations and derived inbound impact.
+Traceability uses declared directional relations and derived inbound impact,
+with reference direction and relation writers owned by
+[Document Relations](../../03.process/document-relations.md).
 It does not require every artifact family or a reciprocal document link.
 Current stage readiness keeps unfinished duties and actual acceptance with
 their owners, without a stored completion census or a second progress ledger.
@@ -198,8 +200,8 @@ reports that limit.
   selected tree rather than fixed counts or invented digest ledgers.
 - Bounded: Git reads, directory enumeration, and file data have resource limits;
   exceeding one is a diagnostic, never an automatic retention action.
-- Immutable evidence: original Task Commit Ledgers remain unchanged, and version
-  history is the record of removed bodies.
+- Immutable evidence: original Task Commit Ledgers remain unchanged, and the
+  current owner holds the kept meaning of removed bodies.
 - Separable: governance explains the rule without loading a package; this
   Description explains enforcement without relying on a past execution Task.
 
@@ -213,7 +215,7 @@ reports that limit.
   distinct; a changed-only pass does not prove corpus-wide cleanup.
 - `TARGET_TEMPLATE_LITERALS` retains the residual `<!-- Target:` marker rule.
   Current templates and metadata reports no longer generate the marker.
-  SPEC-0173-TSK-0006 recorded the historical cleanup evidence (retired; version history); its observed count is
+  SPEC-0173-TSK-0006 recorded the historical cleanup evidence (retired); its observed count is
   not a permanent contract.
 - Eight domains have both a tier and an optimization-hardening Description.
   REQ-0026-FR-0005 requires clear ownership; the hardening Descriptions link
@@ -226,8 +228,8 @@ reports that limit.
 
 ##### Trade-offs
 
-- Retirement summarizes and deletes instead of keeping copies, so version
-  history is the only record of removed bodies; a missing source object or
+- Retirement summarizes and deletes instead of keeping copies, so the
+  current owner holds what is kept; a missing source object or
   insufficient history prevents recovery and remains an explicit limit, never
   a reason to keep a copy in Stage 98 (Runtime View, Risks).
 - Git reads, enumeration and file data are bounded; exceeding a limit is a
@@ -259,12 +261,13 @@ reports that limit.
 ###### Currentness and Lineage
 <!-- core-payload-level:4 -->
 
-- ADR-0030, ADR-0031, ADR-0033, ADR-0035 and ADR-0036 were retired; their numbers are reserved and version history holds their bodies.
-- SPEC-0257 and SPEC-0261 (retired; version history) delivered the second implementation-alignment corrections of paths, links, Registry exceptions and secret names, and the REQ-0027 approval with the promotion of its dependent documents.
-- SPEC-0259 (retired; version history) delivered the third implementation-alignment corrections: Stage 02 labels that named deleted Spec paths, the OpenBao audit wording, the ADR-0038 acceptance and the promotion of matching Stage 05 documents.
-- SPEC-0256 (retired; version history) removed the legacy statuses and lineage keys from the Stage 01 to 03 lifecycles and profiles, the archive profiles and templates, and ADR-0011.
-- SPEC-0248, SPEC-0249, SPEC-0250 and SPEC-0260 (retired; version history) delivered the Stage 98 check removal and deletion, the completed-package deletion rule and the generation 6 proof source.
+- ADR-0030, ADR-0031, ADR-0033, ADR-0035 and ADR-0036 were retired; their numbers are reserved and their current owners hold what is kept.
+- SPEC-0257 and SPEC-0261 (retired) delivered the second implementation-alignment corrections of paths, links, Registry exceptions and secret names, and the REQ-0027 approval with the promotion of its dependent documents.
+- SPEC-0259 (retired) delivered the third implementation-alignment corrections: Stage 02 labels that named deleted Spec paths, the OpenBao audit wording, the ADR-0038 acceptance and the promotion of matching Stage 05 documents.
+- SPEC-0256 (retired) removed the legacy statuses and lineage keys from the Stage 01 to 03 lifecycles and profiles, the archive profiles and templates, and ADR-0011.
+- SPEC-0248, SPEC-0249, SPEC-0250 and SPEC-0260 (retired) delivered the Stage 98 check removal and deletion, the completed-package deletion rule and the generation 6 proof source.
 - [Documentation protocol](../../03.process/documentation-protocol.md)
+- [Document relations](../../03.process/document-relations.md)
 
 ###### Evolution
 <!-- core-payload-level:4 -->

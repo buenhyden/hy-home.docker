@@ -1,13 +1,13 @@
 ---
 title: "Documentation Protocol"
-version: "8.2.0"
+version: "8.3.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-24"
+updated: "2026-12-01"
 ---
 
 # Documentation Protocol
@@ -64,45 +64,6 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R4 | Stage 98 | Forbidden: holding records in Stage 98; retired numbers live in the Registry | none | none |
 | DOCUMENTATION-PROTOCOL-R5 | Canonical package already owns the content | Forbidden: creating parallel PRD, SRS, interface-requirement, design, tests, release, progress or handoff authorities | none | none |
 | DOCUMENTATION-PROTOCOL-R6 | Always | Required: root `DESIGN.md` remains UI and design-system authority only | none | none |
-| DOCUMENTATION-PROTOCOL-R7 | Document inside `docs/` | Allowed: link to Stage 99 templates and Stage 05 operations documents for their shape or procedure | none | none |
-| DOCUMENTATION-PROTOCOL-R8 | Document inside `docs/` relies on anything else | Required: write it in the document itself rather than replace it with a link | none | none |
-| DOCUMENTATION-PROTOCOL-R9 | Document outside `docs/` | Allowed: README navigation and directory-purpose routes | none | none |
-| DOCUMENTATION-PROTOCOL-R10 | Document outside `docs/` | Forbidden: linking to individual numbered-stage documents | `leaf.docs-traceability` through the `entrypoint` mode of `check-document-links.py` | none |
-| DOCUMENTATION-PROTOCOL-R11 | Document outside `docs/` | Forbidden: depending on individual numbered-stage documents for current agent instructions | manual | none |
-| DOCUMENTATION-PROTOCOL-R12 | Document outside `docs/` | Required: state the current rule in its canonical governance or fact owner and route readers through an appropriate README | none | none |
-| DOCUMENTATION-PROTOCOL-R13 | Document outside `docs/` | Forbidden: using an artifact ID, plain path or former approval as a substitute for the current rule | none | none |
-| DOCUMENTATION-PROTOCOL-R14 | Literal output-path examples, negative test controls or dated historical provenance outside `docs/` | Allowed: remain when they do not direct current behavior | manual | none |
-| DOCUMENTATION-PROTOCOL-R15 | Clickable stage-document route inside a code fence outside `docs/` | Forbidden: treating the code fence alone as an exemption | `leaf.docs-traceability` through the `entrypoint` mode of `check-document-links.py` (fenced clickable forms) | none |
-| DOCUMENTATION-PROTOCOL-R16 | Stage 99 data or a machine input is read | Allowed: the listed validation data reads (document-governance validators, approved stage authoring, Compose validator and `compose_start.py` with `operations_catalog.py`, `check-all-hardening.sh`), which are not imports of agent instructions | none | none |
-| DOCUMENTATION-PROTOCOL-R17 | A machine access exception applies | Forbidden: treating it as a stage-wide link exemption or policy authority | none | none |
-| DOCUMENTATION-PROTOCOL-R18 | Adding a new machine input | Required: establish its kind, consumer, necessity and scope at its owning consumer | none | none |
-| DOCUMENTATION-PROTOCOL-R19 | Authorized execution | Required: read governing Requirements, Architecture, the approved Spec and current Task as bootstrap requires | none | none |
-| DOCUMENTATION-PROTOCOL-R20 | Scoped reads, investigation or docs-internal traceability | Allowed: they are not outside-docs instruction dependencies | none | none |
-| DOCUMENTATION-PROTOCOL-R21 | Any link in a governed document | Required: give each link one of four types (`normative`, `evidence`, `historical`, `navigation`) | none | none |
-| DOCUMENTATION-PROTOCOL-R22 | Any link in a governed document | Required: point each link forward from the document that writes it | none | none |
-| DOCUMENTATION-PROTOCOL-R23 | Any link in a governed document | Forbidden: a link asking its target to write a link back | none | none |
-| DOCUMENTATION-PROTOCOL-R24 | Assigning a link type | Required: the author assigns the type and the reviewer confirms it | manual | none |
-| DOCUMENTATION-PROTOCOL-R25 | Titled inline link | Required: the title carries the type and is one of `normative`, `evidence`, `historical` or `navigation`, with no other title used | `check-document-links.py --mode alignment` (title is one of the four types) | none |
-| DOCUMENTATION-PROTOCOL-R26 | Untitled link | Allowed: it is a Normative or Navigation link, so existing links keep their meaning without a title | manual | none |
-| DOCUMENTATION-PROTOCOL-R27 | A required link | Required: resolve | `check-document-links.py` (the link resolves) | none |
-| DOCUMENTATION-PROTOCOL-R28 | Evidence link whose target may later be deleted | Required: use a revision-addressed form, such as a commit-pinned repository URL or a commit and path in plain text | none | none |
-| DOCUMENTATION-PROTOCOL-R29 | Link titled `evidence` | Required: a commit-pinned `https://` URL whose path holds a 40-character commit | `check-document-links.py --mode alignment` | none |
-| DOCUMENTATION-PROTOCOL-R30 | Before a document is deleted or moved | Required: the author sorts its inbound consumers by link type and handles each as the type table says; the reviewer confirms the sorting | manual | none |
-| DOCUMENTATION-PROTOCOL-R31 | Vault wiki links | Allowed: a separate profile that is not typed this way; the Vault owner converts them outside this repository | none | none |
-| DOCUMENTATION-PROTOCOL-R32 | Governed document | Required: use relative Markdown links | none | none |
-| DOCUMENTATION-PROTOCOL-R33 | Recording document relations | Forbidden: one of the seven relations standing in for another | none | none |
-| DOCUMENTATION-PROTOCOL-R34 | Recording a relation through a link or `parent_ids` | Required: write the relation on the writer the relation table names | `check-document-links.py` for link writers; `check-document-metadata.py` for `parent_ids` and `supersedes`; `check-document-corpus-lifecycle.py` for Task Evidence rows | none |
-| DOCUMENTATION-PROTOCOL-R35 | Recording a relation through prose or a section (Spec `Owning Requirements`, ADR `Supersession`, Plan `Durable Meaning` and `Owner and Receipt`) | Required: write the relation on the writer the relation table names | manual | none |
-| DOCUMENTATION-PROTOCOL-R36 | Frontmatter `owner` | Required: name an accountable person, not a related document | none | none |
-| DOCUMENTATION-PROTOCOL-R37 | Historical or navigation link | Forbidden: treating it as carrying a relation; its link type still governs it | none | none |
-| DOCUMENTATION-PROTOCOL-R38 | Recording a relation | Required: record it only on the side the Writer column names | none | none |
-| DOCUMENTATION-PROTOCOL-R39 | Always | Forbidden: keeping a manual reverse-state table | none | none |
-| DOCUMENTATION-PROTOCOL-R40 | A document is removed or moved | Required: the reviewer decides which consumers the change affects | manual | none |
-| DOCUMENTATION-PROTOCOL-R41 | Retained reverse field | Required: keep `superseded_by` as the single reciprocal successor of `supersedes` | none | none |
-| DOCUMENTATION-PROTOCOL-R42 | Changing `superseded_by` to an array | Required: a coordinated graph and lineage contract change | none | none |
-| DOCUMENTATION-PROTOCOL-R43 | Registry `template_roles[*].consumer_paths` entry | Required: each entry is a tracked file that still reads the role | a `test_registry` test for the tracked file; review for still reading the role | none |
-| DOCUMENTATION-PROTOCOL-R44 | Registry `common` section | Required: bind `link_types`, `link_profiles` and `document_relations`, each relation `owner` naming its check or the policy that owns the rule | Profile schema pins relation IDs, directions, link types and link profiles; the Registry validator rejects a missing contract, an undeclared writer key, link type or relation, an unregistered profile H3, a self-derived relation, a nonexistent owner path and an invalid retained reverse field | none |
-| DOCUMENTATION-PROTOCOL-R45 | Existing links | Allowed: remain untyped; this rule does not retype them | none | none |
 | DOCUMENTATION-PROTOCOL-R46 | Creating or moving a document | Required: select the registry profile first | none | none |
 | DOCUMENTATION-PROTOCOL-R47 | Profile requires an identity | Required: use four-digit numbered slugs | none | none |
 | DOCUMENTATION-PROTOCOL-R48 | Always | Required: keep dates in frontmatter, with the incident year directory the only path exception | none | none |
@@ -117,11 +78,6 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R57 | Frontmatter keys and values | Required: the registry decides which keys a profile requires and permits, and `contracts/document-frontmatter.schema.json` their value shapes | none | none |
 | DOCUMENTATION-PROTOCOL-R58 | Frontmatter `type` | Required: carry the `family/kind` document role | none | none |
 | DOCUMENTATION-PROTOCOL-R59 | Frontmatter `title` | Forbidden: repeating the artifact identity | none | none |
-| DOCUMENTATION-PROTOCOL-R60 | New document | Required: start `version` at `0.1.0` | none | none |
-| DOCUMENTATION-PROTOCOL-R61 | Changed document compared with the same path at the merge base | Required: `version` has higher numeric precedence than at the merge base | `check-document-metadata.py --mode check-changed` (`version-unchanged`, `version-downgrade`) | none |
-| DOCUMENTATION-PROTOCOL-R62 | Choosing a version increment | Required: choose the increment under Version objects | manual | none |
-| DOCUMENTATION-PROTOCOL-R63 | Edit confined to `status`, `updated`, `reviewed_at`, `next_review_at` | Allowed: no new version | none | none |
-| DOCUMENTATION-PROTOCOL-R64 | Artifact number, numbering baseline or reset, Task completion or pull request merge | Forbidden: treating it as a version event that sets or resets a `version` | none | none |
 | DOCUMENTATION-PROTOCOL-R65 | Canonical path already states the authority | Required: omit `layer` | none | none |
 | DOCUMENTATION-PROTOCOL-R66 | Profile without an identity | Forbidden: declaring or inventing an `artifact_id` | none | none |
 | DOCUMENTATION-PROTOCOL-R67 | Provider-owned runtime projection | Allowed: exemption from the frontmatter envelope | none | none |
@@ -224,30 +180,6 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R160 | Change that binds the postmortem role to the core | Allowed: move published rows to the core columns | none | none |
 | DOCUMENTATION-PROTOCOL-R161 | Research, Audit, Data | Required: record source-backed claims and limitations; criteria and dated observations; schema, provenance, consumers and refresh ownership; with evidence limitations and freshness triggers where applicable | none | none |
 | DOCUMENTATION-PROTOCOL-R162 | Generated outputs | Required: registered generators own them, and their freshness is verified without turning evidence into current policy | none | none |
-| DOCUMENTATION-PROTOCOL-R163 | Versioned object | Required: author each version once; every other place reads it | none | none |
-| DOCUMENTATION-PROTOCOL-R164 | Product or release version | Required: keep a full SemVer 2.0.0 value (no `v` prefix, no leading zeros, optional prerelease and build metadata) | none | none |
-| DOCUMENTATION-PROTOCOL-R165 | Comparing SemVer precedence | Forbidden: comparing as text or a number | none | none |
-| DOCUMENTATION-PROTOCOL-R166 | Document or contract version | Required: exactly `MAJOR.MINOR.PATCH` with no prerelease or build metadata | the Stage 99 schemas reject anything else | none |
-| DOCUMENTATION-PROTOCOL-R167 | Parsing or comparing a version | Required: use the one parser and comparator `scripts/lib/document_governance/semver.py` | none | none |
-| DOCUMENTATION-PROTOCOL-R168 | `release.py` or the document `version` check | Forbidden: keeping a copy of the parser or comparator | none | none |
-| DOCUMENTATION-PROTOCOL-R169 | Changed versioned object | Required: higher precedence than its base (equal `version-unchanged`, lower `version-downgrade`, missing side `version-missing`) | `check-document-metadata.py --mode check-changed` for document content; `scripts/operations/release.py` for releases | none |
-| DOCUMENTATION-PROTOCOL-R170 | Release publication | Required: apply the change rule against the highest published release or tag and refuse equal precedence to a published release, tag or CHANGELOG entry | `scripts/operations/release.py` | none |
-| DOCUMENTATION-PROTOCOL-R171 | Release publication | Forbidden: a backport (a version below the highest published release or tag) | `scripts/operations/release.py` | none |
-| DOCUMENTATION-PROTOCOL-R172 | Changed product version row | Required: a valid SemVer value not lower than the merge base | `check-document-metadata.py --mode check-changed` (`version-malformed`, `version-downgrade`) | none |
-| DOCUMENTATION-PROTOCOL-R173 | Product version unchanged while the file has other edits | Allowed: leaving the product version unchanged | none | none |
-| DOCUMENTATION-PROTOCOL-R174 | Changed value in another version row | Required: stay compatible with its Compatibility surface | manual | none |
-| DOCUMENTATION-PROTOCOL-R175 | Choosing an increment | Required: decide it by the change to the Compatibility surface | none | none |
-| DOCUMENTATION-PROTOCOL-R176 | Product version | Required: rise only with its own product's change; a documentation change raises no other object's version | none | none |
-| DOCUMENTATION-PROTOCOL-R177 | Versioned document or contract change | Required: review against prior valid producers and consumers (keys, sections, table columns, relations, lifecycle states, meaning, diagnostics, output shape) | none | none |
-| DOCUMENTATION-PROTOCOL-R178 | Choosing an increment | Required: MAJOR when a prior valid producer or consumer breaks (even when all consumers move together), resetting MINOR and PATCH; MINOR for a compatible addition, resetting PATCH; PATCH for a consumer-preserving correction; the same for `0.x` | none | none |
-| DOCUMENTATION-PROTOCOL-R179 | Proposed revision | Required: apply the increment rules before submitting it for approval | none | none |
-| DOCUMENTATION-PROTOCOL-R180 | Owner approves a revision | Required: record the approval through the document's lifecycle | none | none |
-| DOCUMENTATION-PROTOCOL-R181 | Approval limited to lifecycle metadata | Required: keep the content version | none | none |
-| DOCUMENTATION-PROTOCOL-R182 | Versioned change | Required: record the affected consumer and compatibility evidence in the current Task | none | Task record |
-| DOCUMENTATION-PROTOCOL-R183 | Accepted contract change | Required: give it its own revision | none | none |
-| DOCUMENTATION-PROTOCOL-R184 | New observation or lifecycle-only edit | Required: a new observation follows the document content rule and a lifecycle-only edit the lifecycle exception | none | none |
-| DOCUMENTATION-PROTOCOL-R185 | Numeric version grammar | Required: author it in `semver.py`; the standalone Stage 99 schemas mirror it | the Registry regression checks the copies against the Python grammar | none |
-| DOCUMENTATION-PROTOCOL-R186 | Contract identifiers, `lifecycle_generation`, artifact numbers, identity-space baselines, input-package labels | Forbidden: treating them as versions; a Task completion, merge or Q-07 renumbering changes no version value | none | none |
 | DOCUMENTATION-PROTOCOL-R187 | Release readiness or execution | Required: the Release Runbook owns the repeatable readiness procedure and the current Task a particular execution's approval, checks, outcome and recovery evidence | none | none |
 | DOCUMENTATION-PROTOCOL-R188 | Recording a release execution | Required: link its Spec and affected Operations documents, exact version/commit, CHANGELOG entry and observed tag or CI result when they exist | none | none |
 | DOCUMENTATION-PROTOCOL-R189 | External release evidence unavailable | Required: record it explicitly | none | none |
@@ -344,137 +276,14 @@ Do not create parallel PRD, SRS, interface-requirement, design, tests, release,
 progress, or handoff authorities when the canonical package already owns the
 content. Root `DESIGN.md` remains UI and design-system authority only.
 
-###### Entry point for documents outside `docs/`
+###### Document relations and versions
 <!-- core-payload-level:4 -->
 
-Inside `docs/`, a document may link to Stage 99 templates and Stage 05
-operations documents for their shape or procedure; anything else it relies on
-is written in the document itself rather than replaced by a link.
-
-Outside `docs/`, README navigation and directory-purpose routes are allowed.
-Do not link to individual numbered-stage documents or depend on them for current
-agent instructions. State the current rule in its canonical governance or fact
-owner and route readers through an appropriate README. An artifact ID, plain
-path, or former approval is not a substitute for that current rule.
-
-`leaf.docs-traceability` enforces deterministic link findings through the
-`entrypoint` mode of `check-document-links.py`, reading tracked Markdown plus
-`llms.txt`. It normalizes relative and absolute paths, this repository's GitHub
-blob/raw URLs, percent encoding, case, separators and anchors, including
-reference Markdown, HTML, wiki and fenced clickable forms. It does not infer
-semantic authority from prose. Review current authority dependence separately:
-literal output-path examples, negative test controls and dated historical
-provenance may remain when they do not direct current behavior. A code fence
-alone does not exempt a clickable stage-document route.
-
-Machine access is narrowly scoped: document-governance validators consume the
-Stage 99 registry and schemas to validate profiles and lifecycle; approved
-stage authoring reads the selected registered template to create that document;
-the Compose validator and `scripts/lib/ops/compose_start.py` read the
-profile-vocabulary machine section of policy 0078 to validate selections (including `scripts/lib/document_governance/operations_catalog.py`, reached through `check-operations-catalog.py` and `scripts/operations/lab.py`); `scripts/hardening/check-all-hardening.sh` reads the exact
-security Requirement input to assert its architecture trace link. These are
-validation data reads, not imports of agent instructions.
-These exceptions identify kind, consumer, necessity and
-scope; they grant no stage-wide link exemption or policy authority. Any new
-machine input must establish the same four facts at its owning consumer.
-
-Reading governing Requirements, Architecture, the approved Spec and current
-Task during authorized execution remains required by bootstrap. Such scoped
-reads, investigation, and docs-internal traceability are not outside-docs
-instruction dependencies. Links inside `docs/` keep their existing rules;
-[Document Retention and Retirement](#document-retention-and-retirement) governs
-retired identities.
-
-###### Link types and document relations
-<!-- core-payload-level:4 -->
-
-Every link in a governed document has one of four types, and every link points
-forward from the document that writes it. A link never asks its target to
-write a link back. The author assigns the type and the reviewer confirms it.
-An inline link's title carries the type, such as
-`[Run](https://github.com/<owner>/<repo>/blob/<commit>/<path> "evidence")`; an
-untitled link is a Normative or Navigation link, so existing links keep their
-meaning without a title. The title is one of `normative`, `evidence`,
-`historical` or `navigation`, and no other title is used.
-
-| Type | Required | Authority | Pinned version | When the target is removed or moved |
-| --- | --- | --- | --- | --- |
-| Normative | Yes | The target governs the linked meaning | Current target | Update the consumer in the same change |
-| Evidence | Yes | None: it supports a claim | A revision or content hash | Keep the pinned reference |
-| Historical | No | None: it explains lineage | A revision | Turn the link into plain text |
-| Navigation | Yes | None: it routes a reader | Current target | Update the consumer in the same change |
-
-A required link must resolve. An evidence link whose target may later be
-deleted uses a revision-addressed form, such as a commit-pinned repository URL
-or a commit and path in plain text, because a relative link to a deleted file
-cannot stay resolved. A link titled `evidence` is a commit-pinned `https://`
-URL, whose path holds a 40-character commit. Before a document is deleted or moved, the author sorts
-its inbound consumers by link type and handles each as the last column says,
-and the reviewer confirms that sorting. Vault wiki links are a separate
-profile and are not typed this way. The Vault owner converts them outside this
-repository, which has no wiki converter. A governed document uses relative
-Markdown links.
-
-Seven relations connect documents, one per meaning of the shared contract;
-none stands in for another. Each one has a relation ID, one direction and its
-writers. A writer is a frontmatter key or link type, scoped to one profile as
-`profile:ref` where the same key means different things in different
-profiles, or a registered H3 named `profile:H2/H3`. The last column names the
-check for each kind of writer, not for the relation as a whole.
-
-| Relation | ID | Direction | Writer | Check that validates the writer |
-| --- | --- | --- | --- | --- |
-| Authority | `rel.authority` | Consumer to owner | Normative links | `check-document-links.py`: the link resolves |
-| Structural Ownership | `rel.structural-ownership` | Child to parent | `parent_ids` of a Plan, Task, data model contract, research or audit member, and postmortem | `check-document-metadata.py`: `parent_ids` are valid |
-| Constraint | `rel.constraint` | Change to constraint | `parent_ids` of a Requirements package, Architecture description, ADR and Spec; Spec `Owning Requirements`, or `Goal` from lifecycle generation 8, as prose | `check-document-metadata.py` for `parent_ids`; the prose is checked by review |
-| Traceability | `rel.traceability` | Record to source | Task `Results` rows and a Task's evidence links; `parent_ids` of research, audit, data, guide, runbook, operations policy, incident and generated documents | `check-document-corpus-lifecycle.py` for Evidence rows; `check-document-links.py` for links; `check-document-metadata.py` for `parent_ids` |
-| Promotion | `rel.promotion` | Plan to target owner | Plan `Durable Meaning` and `Owner and Receipt`, or `Durable Owners` and `Consumer Updates` from lifecycle generation 8 | None: the reviewer applies the [SDLC](sdlc.md#sequence) promotion rule |
-| Supersession | `rel.supersession` | Successor to predecessor | Frontmatter `supersedes`; ADR `Decision` / `Authority and Effect` under a `Supersession` heading | `check-document-metadata.py` for the key; the section is checked by review |
-| Change Impact | `rel.change-impact` | Owner to consumer | None: derived from Authority, Constraint and Structural Ownership | `check-document-links.py --impact` reports it; the reviewer decides which consumers change |
-
-The frontmatter `owner` names an accountable person, not a related document,
-and historical and navigation links carry no relation; their link types above
-still govern them. A Stage 01 or Stage 02 document holds its basis and
-supersession records in its lineage section: `Traceability` in a Requirement
-Package, `Decisions and Adoption` / `Adoption Boundaries` in an Architecture
-Description and `Decision` / `Authority and Effect` in an ADR. A
-`Traceability` heading is a section name, not the `rel.traceability` relation.
-
-Only the side the Writer column names records a relation, and no document
-keeps a manual reverse-state table. Reverse lookups, such as the children of a
-parent or the consumers of an owner, and Change Impact are derived from those records when a document is removed or
-moved: `check-document-links.py --impact <path>` reports the documents whose
-`parent_ids` or `supersedes` name it, the documents with an untitled or
-`normative` link to it (a folder link reaching its README), and the
-transitive closure over the first and third; it fails on nothing it finds,
-exits 2 when the path is not a current document and 1 on unreadable input. An untitled link may be navigation, so the
-reviewer still decides which consumers the change affects. The one retained reverse
-field is `superseded_by`, the single reciprocal successor of `supersedes`, as
-[Authoring Rules](#authoring-rules) item 9 keeps it. Making it an array
-requires a coordinated graph and lineage contract change. A Registry
-`template_roles[*].consumer_paths` list is not a document relation: it is the
-TemplateDefinition enumeration of the consumers found for that role, a
-`test_registry` test requires each entry to be a tracked file, and whether
-each still reads the role is checked by review.
-
-The Registry `common` section binds these definitions as `link_types`,
-`link_profiles` and `document_relations`, and each relation's `owner` names
-the check in the last column, or the policy that owns the rule where there is
-none. The schema
-pins every relation ID and direction and every link-type and link-profile
-value; writers, owners and retained reverse fields are checked by the
-validator below, not pinned. The Registry validator also rejects a
-missing contract, a writer that names an undeclared frontmatter key, link type
-or relation, a profile or key a scoped writer does not have, or an unregistered
-profile H3, a relation derived from itself,
-an owner path that does not exist, and a retained reverse field that is not a frontmatter key. The
-checkers enforce that links resolve, that metadata keys and `parent_ids` are
-valid, that this Registry binding is valid, and, in
-`check-document-links.py --mode alignment`, that a link title is one of the
-four types and that a link titled `evidence` is commit-pinned. Whether an
-untitled link is Normative or Navigation, and whether an author chose the
-right type, stay a review. The link checker runs in the local profile;
-its hosted CI route is not wired yet. Existing links are not retyped by this rule.
+Reference direction, link types, the entry route for documents outside `docs/`
+and the seven document relations are owned by
+[Document Relations](document-relations.md). The version grammar, increment
+classification and the relation of contract versions to document body versions
+are owned by [Document Versioning](document-versioning.md).
 
 ###### Authoring Rules
 <!-- core-payload-level:4 -->
@@ -502,22 +311,7 @@ its hosted CI route is not wired yet. Existing links are not retyped by this rul
    The reasons behind that envelope are the part this policy owns. `type`
    carries the `family/kind` document role, so a reader learns a document's
    family without resolving its path. `title` never repeats the artifact
-   identity, because the identity is already a field. A new document starts its
-   `version` at `0.1.0`. Choose the increment under
-   [Version objects](#version-objects). A changed document's
-   `version` has higher numeric precedence than the same path at the merge
-   base: `check-document-metadata.py --mode check-changed` reports
-   `version-unchanged` for equal precedence and `version-downgrade` for lower
-   precedence. A new document, a document without a valid `version` on either
-   side, a path Git does not show at the merge base (a rename is never
-   guessed) and a path whose content is the base content are not compared. An
-   edit confined to the lifecycle keys `status`, `updated`, `reviewed_at` and
-   `next_review_at` is no content change, so it needs no new version. Which
-   increment a change needs is left to review.
-   Lifecycle status is independent of this content version. An artifact
-   number, a numbering baseline or its reset, a Task completion and a pull
-   request merge are not version events; none of them sets or resets a
-   `version`. `layer` names the
+   identity, because the identity is already a field. Document version rules, including the `0.1.0` start, the merge-base comparison and the lifecycle-key exception, are owned by [Document Versioning](document-versioning.md#document-content-version). `layer` names the
    owning stage without its numeric prefix and is omitted wherever the canonical
    path already states the authority. A profile
    without an identity declares no `artifact_id` and never invents one. A
@@ -786,90 +580,6 @@ links or external HTTP checks at commit.
   applicable. Registered generators own generated outputs, whose freshness is
   verified without turning evidence into current policy.
 
-###### Version objects
-<!-- core-payload-level:4 -->
-
-Each version below has one authored value; every other place reads it. A
-SemVer value is a SemVer 2.0.0 string: `MAJOR.MINOR.PATCH`, with no `v`
-prefix and no leading zeros, optionally followed by a prerelease (`-rc.1`) and
-build metadata (`+build.7`). A numeric prerelease identifier has no leading
-zero. Precedence ignores build metadata and puts a prerelease below its
-release, and is never compared as text or a number. A document or contract
-version (the document content, new document start, common form and
-vocabulary contract rows) is a numeric value: exactly `MAJOR.MINOR.PATCH`
-with no prerelease or build metadata, as the shared vocabulary and decision
-Q03 set; the Stage 99 schemas reject anything else. Product and release
-versions keep full SemVer values. One parser and comparator
-serves every consumer: `scripts/lib/document_governance/semver.py`
-(`compare_semver`, `version_change_code`, `check_version_change`), imported by
-`scripts/operations/release.py` and by the document `version` check, neither
-of which keeps a copy. The one change rule is that a changed object's version
-has higher precedence than its base: equal precedence is `version-unchanged`,
-lower is `version-downgrade`, and a missing side is `version-missing`. Release
-publication applies it to the highest published release or tag, refuses a
-version of equal precedence to a published release, tag or CHANGELOG entry, and
-allows no backport: a version below the highest published release or tag is
-always refused. The document check applies it as the Document content row
-states. Document MAJOR changes reset MINOR/PATCH to zero; MINOR changes reset PATCH. Structure or meaning that breaks an existing valid consumer is MAJOR; compatible additions are MINOR and compatible corrections are PATCH. Product SemVer keeps its separate rules. A product version row is checked in the same `check-changed` run, by
-its `version` field only: a changed value must be a valid SemVer value not
-lower than the merge base (`version-malformed`, `version-downgrade`), and an
-unchanged value with other edits to the file is allowed, because the product
-releases on its own cadence. The other rows have no gate that compares a
-changed value; their change is reviewed against the Compatibility surface.
-
-The Canonical source column is the one authored place; the Producer writes it,
-and the Compatibility surface is what its consumers depend on, so a change
-there decides the increment. A product version rises only with its own
-product's change; a documentation change raises no other object's version.
-
-For a versioned document or contract, review the proposed change against the
-prior valid producers and consumers. Include required keys, sections, table
-columns, relations, lifecycle states, meaning, diagnostics and output shape
-when they are part of the contract.
-
-- **MAJOR** when a prior valid producer or consumer breaks. Reset MINOR and
-  PATCH to zero. Moving all consumers together still requires a MAJOR increase
-  if the old interface breaks.
-- **MINOR** for a compatible addition. Reset PATCH to zero.
-- **PATCH** for a correction that preserves the consumer contract.
-
-The same rules apply to `0.x` versions. Apply them to the proposed
-content before submitting that revision for approval. Record the owner's
-approval of that revision through the document's lifecycle. An
-approval limited to lifecycle metadata keeps the content version.
-
-Record the affected consumer and the compatibility evidence in the current
-Task. An accepted contract change receives its own revision. A new
-observation follows the document content rule, and a lifecycle-only edit
-follows the lifecycle exception.
-
-The numeric grammar is authored in `semver.py`. The standalone Stage 99
-schemas mirror it for schema consumers. The Registry regression checks
-the copies against the Python grammar, including rejection of a final newline.
-
-| Object ID | Version field | Current value | Rule | Canonical source | Producer | Consumers | Compatibility surface | Deploy unit |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `document-content` | frontmatter `version` | per document | Numeric value; the rule above, checked by `check-document-metadata.py --mode check-changed` | The document's own frontmatter | The document's writer | `contracts/document-frontmatter.schema.json`, metadata validator | The keys, sections, tables, states and link directions its profile's consumers read | The document |
-| `new-document-start` | Registry `common.template_initial_version` | `0.1.0` | Numeric value | `docs/99.templates/registry.json` | Stage 99 owner | Profile schema, template checks | The first version a new document carries | The Registry |
-| `common-form-contract` | Registry `common.common_form_contract.contract_version` | `1.0.0` | Numeric version; `contract_id` holds `COMMON-DOC-FORM-1` separately | `docs/99.templates/registry.json` | Stage 99 owner, adopting the shared contract | `template_definition.py` | The common H1, H2 and H3 form and the empty-section rule | The shared contract, adopted per workspace |
-| `role-design-contract` | Registry `common.role_design_contract.contract_version` | `4.0.0` | Numeric version; `contract_id` holds `workspace-document-role-design`, and `source_sha256` and `schema_sha256` pin the tracked core and its schema | `docs/99.templates/01.contracts/document-role-design.json` | Stage 99 owner, adopting the shared core on the owner's decision of 2026-11-17 | `template_definition.py`, `check-document-metadata.py --mode check-contracts` | The H2, H3, requiredness and table columns of each template role that declares `core_role` | The shared core, adopted per workspace |
-| `document-core-contract` | Registry `common.document_core.contract_version` | `1.1.0` | Numeric version; the shared core is adopted byte for byte and `source_sha256` pins it | `docs/99.templates/01.contracts/common-document-contract.json` | The four workspaces' shared contract, adopted by the Stage 99 owner | `common_document.py`, `metadata/reference.py`, `template_definition.py` | Common H2/H3 names, order, section rules and payload kinds | The Registry |
-| `payload-encoding-adapter` | Registry `common.document_core.payload_adapter.adapter_version` | `1.0.0` | Numeric version; the adapter lists the core versions it encodes, and its marker literal stays fixed | `docs/99.templates/01.contracts/document-payload-encoding.json` | Stage 99 owner | `common_document.py`, `metadata/reference.py`, `ci_gate_contract.py` | This workspace's Markdown marker, heading shift and deep-heading annotation | The Registry |
-| `legacy-form-contract` | Registry `common.contract_version` | `1.0.0` | Numeric version; `common.contract_id` holds the existing legacy identity | `docs/99.templates/registry.json` | Stage 99 owner | `template_definition.py` | The legacy form for roles without common subsections | The Registry |
-| `template-definition-projection` | Stage 99 projection schema | `2.0.0` | Major change for the split output fields | `docs/99.templates/01.contracts/template-definition.schema.json` | Stage 99 owner | `template_definition.py`, body validator | The projected role definition, including the identity and version fields | Stage 99 template definitions |
-| `vocabulary-contract` | Registry `common.vocabulary_contract.version` | `3.0.1` | Numeric value; the first adoption, from package label `v14.5`, is 1.0.0, by the owner's decision recorded in SPEC-0212 TSK-0064; the owner approved adopting the shared 3.0.1 on 2026-11-15 (SPEC-0212 TSK-0068), and `source_label` names the adopted source | `docs/99.templates/registry.json` | Glossary owner | Glossary `Contract Version` column, `vocabulary_contract_findings` | The common Term IDs, names, order and meanings | The shared contract, adopted per workspace |
-| `registry-serialization` | Registry `schema_version` | `2` | Integer format epoch; the profile schema pins the current epoch and Git revisions use their committed schema | `docs/99.templates/registry.json` | Stage 99 owner | Profile schema, `registry.py` | The JSON structure the profile schema and `registry.py` read | The Registry |
-| `product-release` | release version, tagged as `v` plus the version, and CHANGELOG | per release | SemVer, checked by `scripts/operations/release.py` against the published releases and tags; the `v` belongs to the tag, not the value; no backport | `CHANGELOG.md` dated heading, then the tag | The release workflow, through `release.py` | Release Runbook and the release workflow | The repository's published release | One tagged release |
-| `product-opsflow-smtp` | `version` in `package.json` | `0.1.0` | SemVer value, checked by `check-document-metadata.py --mode check-changed`; `package-lock.json` mirrors it | `infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/package.json` | The node package's maintainer | npm, `package-lock.json` | The n8n node's parameters, credentials and outputs | The n8n community node package |
-| `product-hermes-publisher` | `version` in `pyproject.toml` | `1.0.0` | SemVer value, checked by `check-document-metadata.py --mode check-changed` | `infra/07-workflow/n8n/workloads/hermes-blog-ingestion/pyproject.toml` | The workload's maintainer | The Python build backend; installation reads only `requirements.lock` | The publisher's command line and the payloads it reads and writes | The hermes-blog-ingestion workload |
-| `product-storybook-nextjs` | `version` in `package.json` | `0.1.0` | SemVer value, checked by `check-document-metadata.py --mode check-changed` | `projects/storybook/nextjs/package.json` | The Storybook app's maintainer | npm, `package-lock.json` | The Storybook app's build outputs and exported design artifacts | The Storybook Next.js app |
-| `product-storybook-ui` | `version` in `package.json` | `0.2.0` | SemVer value, checked by `check-document-metadata.py --mode check-changed` | `projects/storybook/nextjs/packages/ui/package.json` | The UI package's maintainer | The Storybook app's workspace dependency | The exported components, props and design tokens | The `@hy-home/storybook-ui` workspace package |
-
-Not versions: `common.contract_id` and other contract identifiers, the
-`lifecycle_generation` counter, artifact numbers and identity-space
-baselines, and input-package labels such as `v14.7`. A Task completion, a
-merge or a Q-07 renumbering changes none of the values above.
-
 ###### Release Evidence Boundary
 <!-- core-payload-level:4 -->
 
@@ -949,8 +659,7 @@ under this section.
 A retired document is summarized and deleted, not preserved. Its still-current
 meaning goes to its canonical agent governance, Stage 01, 02 or 05 owner, as
 the [retirement preconditions](#retirement-preconditions) require, and the
-original file is removed. Version
-history is the record of the removed body. Stage 98 (`docs/98.archive/`) holds
+original file is removed. The current owner holds what is kept. Stage 98 (`docs/98.archive/`) holds
 no records: only its README remains, describing the disposition scheme. Its
 checks are listed in the
 [quality standards](../04.quality/quality-standards.md#3-reliability-baseline).
@@ -980,7 +689,7 @@ A Stage 03 package is deleted when it is
 [ready for removal review](sdlc.md#sequence) and its removal is approved, once
 the meaning a current document still depends on sits in its owner; the
 [SDLC](sdlc.md#sequence) owns readiness and batch approval. Its Spec number joins the Registry `reserved_history`, current links to it become
-plain text, and version history keeps the body. A package with any
+plain text, and the current owner holds the kept meaning. A package with any
 non-terminal Task stays, with its completed Tasks. A terminal Task body stays
 immutable while its package exists, so a link it holds into a package deleted
 later is not repaired; link alignment excuses exactly that link, from a
@@ -1077,32 +786,25 @@ None: no exception exists to approve.
 - `python scripts/validation/check-document-links.py --mode all` (links, entry
   points, fenced command paths, navigation, language)
 - Stage checks selected by the
-  [change-type verification matrix](../04.quality/quality-standards.md#5-change-type-verification-matrix).
+  [change-type verification matrix](../04.quality/validation-routing.md#change-type-verification-matrix).
 
 ##### Limits
 
 Named checks cover the rules whose Enforcement names one; the other rules name no check, and the manual rules rest on the review or manual record the policy names for them.
 
 - Authority: no named check (R1-R6).
-- Entry points: no named check (R7-R9, R12-R13, R16-R20).
-- Links: no named check (R21-R23, R28, R31-R33, R36-R39, R41-R42, R45).
-- Authoring: no named check (R46-R60, R63-R83, R85-R86).
+- Authoring: no named check (R46-R59, R65-R83, R85-R86).
 - Language: no named check (R88-R94).
 - Folder guides: no named check (R100-R102, R104-R111, R113-R122).
 - Roles: no named check (R124-R162, R258-R260). R261 is consumed by the Registry,
   TemplateDefinition and Script Manifest checks; these checks establish document
   eligibility, not runtime execution or acceptance.
-- Versions: no named check (R163-R165, R167-R168, R173, R175-R184, R186).
 - Release: no named check (R187-R191, R194-R195).
 - Frameworks: no named check (R196-R203).
 - Routing: no named check (R204-R206).
 - Retention: no named check (R207-R213, R215-R237, R240-R242).
 - Retirement: no named check (R243-R247, R252-R257).
-- Rest on review or a manual record, as the policy states: R11, R14, R24, R26, R30, R35, R40, R62, R174, R193, R248-R251.
-- Authority dependence of outside-docs text on stage documents is not inferred by `check-document-links.py` and is reviewed separately.
-- Whether an untitled link is Normative or Navigation and whether an author chose the right type stay a review; the link checker runs in the local profile and its hosted CI route is not wired yet.
-- `check-document-links.py --impact` reports reverse lookups and Change Impact but fails on nothing it finds; the reviewer decides which consumers change.
-- Which version increment a change needs is left to review, and version rows other than the product version have no gate that compares a changed value.
+- Rest on review or a manual record, as the policy states: R193, R248-R251.
 - The policy states that a missing or over-interval `next_review_at` is rejected, and that a moved role's old form or placeholder-only section is rejected, but names no check for either.
 - The language check is a heuristic: it cannot judge meaning, does not judge text too short to measure, and counts an unrecognized structure token as Latin letters.
 - Retirement precondition 5 is a manual record, not a gate.
@@ -1119,6 +821,8 @@ Named checks cover the rules whose Enforcement names one; the other rules name n
 Changes land in place with Task evidence; related documents:
 
 - [SDLC](sdlc.md)
+- [Document relations](document-relations.md)
+- [Document versioning](document-versioning.md)
 - [Task checklists](../04.quality/task-checklists.md)
 - [Documentation index](../../README.md)
 - [Stage authoring matrix](../01.project/stage-authoring-matrix.md)

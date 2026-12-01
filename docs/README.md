@@ -1,13 +1,13 @@
 ---
 title: "Documentation Space"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 ---
 
 # docs
@@ -245,7 +245,7 @@ python3 scripts/validation/run-ci-gate.py --profile changed --explain
 python3 scripts/validation/check-document-links.py --mode traceability
 ```
 
-정확한 검사 선택과 실행 단계는 [quality policy](00.workspace/04.quality/quality-standards.md#canonical-delivery-phase-matrix)와
+정확한 검사 선택과 실행 단계는 [quality policy](00.workspace/04.quality/validation-routing.md#canonical-delivery-phase-matrix)와
 [workflow contract](../.github/workflow-contract.yml)가 소유합니다.
 `check-document-links.py --mode alignment`는 현재 문서의 링크와 anchor를 확인합니다.
 

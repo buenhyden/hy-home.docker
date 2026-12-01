@@ -1,13 +1,13 @@
 ---
 title: "README Navigation and Document Language"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "architecture"
 artifact_id: "ADR-0044"
 parent_ids:
@@ -116,29 +116,19 @@ Prose-only correction is cheap but nothing stops a regression; generated routers
 
 Adopt option 2.
 
-**Navigation.** A README whose substantive children (every tracked child
-except the README and `.gitkeep`) are all directories is a folder router.
-Inside its own subtree, a folder router may link only a direct child directory
-or that child's `README.md`. This applies to Markdown inline, reference-style,
-and HTML links, and to file names in fenced tree diagrams. Links outside its
-subtree remain ordinary citations. In any README, a link whose label names a
-folder must resolve to that folder or to its README. Collection READMEs, which
-hold direct files, index their own direct members; a deeper link from one is a
-citation that this decision does not limit.
+**Navigation.** A README routes readers: a folder router links only its direct
+child directories or their `README.md`, and a collection README indexes its own
+direct members. The current rule bodies and checks are owned by the
+[README navigation](../../03.process/documentation-protocol.md#readme-navigation)
+rule of the documentation protocol.
 
 **Language.** Every Registry profile that governs human prose declares
-`language` as `ko` or `en`:
-
-- README profiles and Stage 05 profiles are `ko`.
-- Other `docs/` profiles are `en`.
-- Profiles outside `docs/` declare `en` only when they are canonical
-  governance or provider sources.
-- Profiles without prose to judge omit the field: Stage 98 records, template
-  sources, and generated runtime adapters.
-
-Structure tokens keep their form in every language. These are required
-headings, paths, identifiers, commands, and metadata keys. The body validator
-judges prose outside those tokens.
+`language` as `ko` or `en`, and the body validator judges prose outside
+structure tokens. The profile-to-language mapping, structure tokens and
+exceptions are owned by the
+[document language](../../03.process/documentation-protocol.md#document-language)
+rule of the documentation protocol; profiles without prose to judge omit the
+field.
 
 **Ledger separation.** The Retention Catalog left the Stage 98 README, which
 became a router. SPEC-0249 later deleted the catalog with every Stage 98

@@ -4367,7 +4367,10 @@
         "docs/00.workspace/04.quality/quality-standards.md",
         "docs/00.workspace/01.project/stage-authoring-matrix.md",
         ".agents/governance/standards.md",
-        "docs/00.workspace/04.quality/task-checklists.md"
+        "docs/00.workspace/04.quality/task-checklists.md",
+        "docs/00.workspace/03.process/document-relations.md",
+        "docs/00.workspace/03.process/document-versioning.md",
+        "docs/00.workspace/04.quality/validation-routing.md"
       ],
       "required_frontmatter_by_status": {
         "superseded": [
@@ -4914,6 +4917,11 @@
       "language": "en",
       "frontmatter_policy": "required",
       "path_pattern": "docs/00.workspace/06.maintenance/harness-maintenance.md",
+      "additional_paths": [
+        "docs/00.workspace/06.maintenance/shared-memory.md",
+        "docs/00.workspace/06.maintenance/session-observability.md",
+        "docs/00.workspace/06.maintenance/task-execution.md"
+      ],
       "artifact_id_pattern": null,
       "identity_relation": "none",
       "template_id": "governance/workspace-guide",
@@ -5921,7 +5929,7 @@
       ],
       "policy_refs": [
         "docs/00.workspace/01.project/stage-authoring-matrix.md#document-type-families",
-        "docs/00.workspace/03.process/documentation-protocol.md#entry-point-for-documents-outside-docs",
+        "docs/00.workspace/03.process/document-relations.md#entry-point-for-documents-outside-docs",
         "docs/00.workspace/03.process/documentation-protocol.md#document-language"
       ],
       "vocabulary_refs": [
@@ -5991,7 +5999,7 @@
       ],
       "policy_refs": [
         "docs/00.workspace/01.project/stage-authoring-matrix.md#document-type-families",
-        "docs/00.workspace/03.process/documentation-protocol.md#entry-point-for-documents-outside-docs",
+        "docs/00.workspace/03.process/document-relations.md#entry-point-for-documents-outside-docs",
         "docs/00.workspace/03.process/documentation-protocol.md#document-language"
       ],
       "vocabulary_refs": [
@@ -6125,7 +6133,7 @@
       ],
       "policy_refs": [
         "docs/00.workspace/01.project/stage-authoring-matrix.md#document-type-families",
-        "docs/00.workspace/03.process/documentation-protocol.md#entry-point-for-documents-outside-docs",
+        "docs/00.workspace/03.process/document-relations.md#entry-point-for-documents-outside-docs",
         "docs/00.workspace/03.process/documentation-protocol.md#document-language"
       ],
       "vocabulary_refs": [
@@ -6196,7 +6204,7 @@
       ],
       "policy_refs": [
         "docs/00.workspace/01.project/stage-authoring-matrix.md#document-type-families",
-        "docs/00.workspace/03.process/documentation-protocol.md#entry-point-for-documents-outside-docs",
+        "docs/00.workspace/03.process/document-relations.md#entry-point-for-documents-outside-docs",
         "docs/00.workspace/03.process/documentation-protocol.md#document-language"
       ],
       "vocabulary_refs": [
@@ -6266,7 +6274,7 @@
       ],
       "policy_refs": [
         "docs/00.workspace/01.project/stage-authoring-matrix.md#document-type-families",
-        "docs/00.workspace/03.process/documentation-protocol.md#entry-point-for-documents-outside-docs",
+        "docs/00.workspace/03.process/document-relations.md#entry-point-for-documents-outside-docs",
         "docs/00.workspace/03.process/documentation-protocol.md#document-language"
       ],
       "vocabulary_refs": [
@@ -6402,7 +6410,7 @@
       ],
       "policy_refs": [
         "docs/00.workspace/01.project/stage-authoring-matrix.md#document-type-families",
-        "docs/00.workspace/03.process/documentation-protocol.md#entry-point-for-documents-outside-docs",
+        "docs/00.workspace/03.process/document-relations.md#entry-point-for-documents-outside-docs",
         "docs/00.workspace/03.process/documentation-protocol.md#document-language"
       ],
       "vocabulary_refs": [
@@ -6537,7 +6545,7 @@
       ],
       "policy_refs": [
         "docs/00.workspace/01.project/stage-authoring-matrix.md#document-type-families",
-        "docs/00.workspace/03.process/documentation-protocol.md#entry-point-for-documents-outside-docs",
+        "docs/00.workspace/03.process/document-relations.md#entry-point-for-documents-outside-docs",
         "docs/00.workspace/03.process/documentation-protocol.md#document-language"
       ],
       "vocabulary_refs": [
@@ -6676,7 +6684,7 @@
       ],
       "policy_refs": [
         "docs/00.workspace/01.project/stage-authoring-matrix.md#document-type-families",
-        "docs/00.workspace/03.process/documentation-protocol.md#entry-point-for-documents-outside-docs",
+        "docs/00.workspace/03.process/document-relations.md#entry-point-for-documents-outside-docs",
         "docs/00.workspace/03.process/documentation-protocol.md#document-language"
       ],
       "vocabulary_refs": [
@@ -8203,7 +8211,7 @@
         "TERM-GOVERNANCE",
         "TERM-CANONICAL"
       ],
-      "applicability": "Applies only to the registered onboarding and harness-maintenance paths. Only an active maintenance profile with the correct type, workspace scope and actual script use may own harness operation documentation; onboarding is not a mutating-script authority.",
+      "applicability": "Applies only to the registered onboarding, harness-maintenance, shared-memory, session-observability and task-execution paths. Only an active maintenance profile with the correct type, workspace scope and actual script use may own harness operation documentation; onboarding is not a mutating-script authority.",
       "relationships": [
         "Workspace environment guidance routes tooling upkeep to the maintenance guide; product backup and restore remain with RUN-0021.",
         "Document lifecycle and static checks do not grant execution permission or actual owner acceptance."

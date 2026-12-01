@@ -1,13 +1,13 @@
 ---
 title: "Postflight Routing"
-version: "2.0.0"
+version: "2.1.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Postflight Routing
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-01"
 ---
 
 # Postflight Routing
@@ -59,19 +59,23 @@ None: this document states no exclusion.
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
 | POSTFLIGHT-CHECKLIST-R1 | Completion of a change | Required: record completion evidence in the co-located Stage 03 Task | none | co-located Stage 03 Task |
-| POSTFLIGHT-CHECKLIST-R2 | Completion of a change | Required: treat Git history as the recovery boundary | none | none |
+| POSTFLIGHT-CHECKLIST-R2 | Completion of a change | Required: treat Git history as the recovery boundary for the change itself; take retired document content from the current owner that holds what is kept or from an explicit recovery artifact the Task names | none | none |
 | POSTFLIGHT-CHECKLIST-R3 | Always | Forbidden: creating a second handoff or progress authority | none | none |
-| POSTFLIGHT-CHECKLIST-R4 | Approved all-files gate | Required: leave direct pre-commit prohibition and every wrapper condition to `quality-standards.md#4-execution-boundary` | none | none |
+| POSTFLIGHT-CHECKLIST-R4 | Approved all-files gate | Required: leave direct pre-commit prohibition and every wrapper condition to [validation routing](../../docs/00.workspace/04.quality/validation-routing.md#execution-boundary) | none | none |
 | POSTFLIGHT-CHECKLIST-R5 | Approved all-files gate | Required: postflight records only the concise result and hook-managed fallout | none | none |
 
 Completion evidence belongs in the co-located Stage 03 Task. Git history is the
-recovery boundary. Do not create a second handoff or progress authority.
+recovery boundary for the change itself; retired document content comes from
+the current owner that holds what is kept or from an explicit recovery artifact
+the Task names. Do not create a second handoff or progress authority.
 
-For an approved all-files gate, the
-[execution boundary](../../docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary) owns direct
-pre-commit prohibition and every wrapper condition. Postflight records only
-the concise result and hook-managed fallout; the controlled wrapper reports
-exit 20 for unexpected paths.
+For an approved all-files gate, [validation routing](../../docs/00.workspace/04.quality/validation-routing.md#execution-boundary)
+owns direct pre-commit prohibition and every wrapper condition. Postflight
+records only the concise result and hook-managed fallout; the controlled wrapper
+reports exit 20 for unexpected paths. The completion checks follow
+[task checklists](../../docs/00.workspace/04.quality/task-checklists.md#before-completion),
+and removing a retired document follows the
+[retirement preconditions](../../docs/00.workspace/03.process/documentation-protocol.md#retirement-preconditions).
 
 ##### Exceptions
 
@@ -113,7 +117,7 @@ Postflight routes to other owners and ties no check to any rule in Requirements.
 Changes land in place with Task evidence; related documents:
 
 - [Task checklists](../../docs/00.workspace/04.quality/task-checklists.md)
-- [Quality standards](../../docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary)
+- [Validation routing](../../docs/00.workspace/04.quality/validation-routing.md#execution-boundary)
 - [Documentation protocol](../../docs/00.workspace/03.process/documentation-protocol.md)
 - [Provider registry](providers/registry.yaml)
 

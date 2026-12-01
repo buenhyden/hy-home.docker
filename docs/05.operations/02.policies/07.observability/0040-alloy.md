@@ -1,13 +1,13 @@
 ---
 title: "Alloy Operations Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0040"
 parent_ids:
@@ -158,7 +158,7 @@ pipeline, exporter, Docker discovery, route, mount 예외는 사용자 승인과
 ##### Mechanisms
 
 - Compose 경계, pipeline 경계, 품질 metric 수신기 확인 명령은 [GDE-0040 Common Checks](../../01.guides/07.observability/0040-alloy.md#common-checks)와 [RUN-0040 절차](../../03.runbooks/07.observability/0040-alloy.md#steps)가 소유한다.
-- Repository contracts: 원격 PR public `changed` 검사 ([quality policy](../../../00.workspace/04.quality/quality-standards.md#canonical-delivery-phase-matrix))
+- Repository contracts: 원격 PR public `changed` 검사 ([quality policy](../../../00.workspace/04.quality/validation-routing.md#canonical-delivery-phase-matrix))
 
 ##### Limits
 

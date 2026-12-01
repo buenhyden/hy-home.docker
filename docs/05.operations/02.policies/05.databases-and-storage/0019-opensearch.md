@@ -1,13 +1,13 @@
 ---
 title: "OpenSearch Operations Policy"
-version: "3.0.0"
+version: "3.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0019"
 parent_ids:
@@ -146,7 +146,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - `test -f labs/opensearch-cluster/docker-compose.yml`
 - `docker compose --profile opensearch config --quiet`
 - `docker compose --env-file labs/.env.example -f labs/opensearch-cluster/docker-compose.yml --profile opensearch-cluster config --quiet`
-- 원격 PR public `changed` 검사 ([quality policy](../../../00.workspace/04.quality/quality-standards.md#canonical-delivery-phase-matrix))
+- 원격 PR public `changed` 검사 ([quality policy](../../../00.workspace/04.quality/validation-routing.md#canonical-delivery-phase-matrix))
 
 custom Dockerfile의 OpenSearch 기본 이미지와 exporter plugin 선언 버전의 실제 빌드 호환성 및 LAB 인증서 검증은 아직 확인되지 않았으며 (미검증), runtime admission blocker로 남는다.
 

@@ -1,13 +1,13 @@
 ---
 title: "WARNING: manual pre-commit execution"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'WARNING: manual pre-commit execution'
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-01"
 action: "warn"
 enabled: true
 event: "bash"
@@ -45,7 +45,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Authority
 
-Owning policy: [Quality standards execution boundary](../../../docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary).
+Owning policy: [Quality standards execution boundary](../../../docs/00.workspace/04.quality/validation-routing.md#execution-boundary).
 
 #### Scope
 

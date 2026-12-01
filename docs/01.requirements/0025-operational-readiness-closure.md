@@ -1,13 +1,13 @@
 ---
 title: "Operational Readiness Closure Requirements"
-version: "2.0.0"
+version: "2.0.1"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "requirements"
 artifact_id: "REQ-0025"
 created: "2026-07-19"
@@ -198,7 +198,7 @@ document governs it.
 <!-- core-payload-level:4 -->
 
 Select registered checks that exercise the condition and follow the execution
-scope in [Quality Standards](../00.workspace/04.quality/quality-standards.md#4-execution-boundary).
+scope in [Quality Standards](../00.workspace/04.quality/validation-routing.md#execution-boundary).
 Run the full profile when the applicable verification scope calls for it.
 [SPEC-0212](../03.specs/0212-request-baseline-and-reconciliation/spec.md#acceptance-criteria)
 criterion 114 covers the mapping of requirements to acceptance conditions.

@@ -1,13 +1,13 @@
 ---
 title: "Performance Testing Incident Runbook"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0064"
 parent_ids:
@@ -129,7 +129,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 <!-- core-payload-level:4 -->
 
 `--explain`은 실행하지 않는 계획 조회다. 후보 aggregate QA는
-[quality policy](../../../00.workspace/04.quality/quality-standards.md#canonical-delivery-phase-matrix)의
+[quality policy](../../../00.workspace/04.quality/validation-routing.md#canonical-delivery-phase-matrix)의
 원격 PR 경로가 소유하며 조회 결과를 검증 PASS로 기록하지 않는다.
 
 - 실행 중이던 부하 생성 서비스가 중지되었다. UI의 idle 표시만으로 중단 완료를 판정하지 않는다.

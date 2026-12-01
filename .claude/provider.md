@@ -1,13 +1,13 @@
 ---
 title: "Claude Provider Adapter"
-version: "2.1.0"
+version: "2.1.1"
 type: "governance/provider"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: claude provider adapter
   layer: provider
-updated: "2026-11-20"
+updated: "2026-12-01"
 runtime: "claude"
 ---
 
@@ -173,7 +173,7 @@ controller's bounded time and worker limits and record unobservable usage.
 
 #### Limitations
 
-Select checks through the [shared verification matrix](../docs/00.workspace/04.quality/quality-standards.md#5-change-type-verification-matrix)
+Select checks through the [shared verification matrix](../docs/00.workspace/04.quality/validation-routing.md#change-type-verification-matrix)
 and [completion checklist](../docs/00.workspace/04.quality/task-checklists.md#before-completion).
 The shared policy and approved Task determine scope; this adapter adds no gate.
 Hook behavior remains subject to shared policy and workflow-contract-owned public suites.

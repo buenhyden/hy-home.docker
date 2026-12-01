@@ -1,13 +1,13 @@
 ---
 title: "Agent Governance Canonical Adapter Architecture"
-version: "2.0.0"
+version: "2.1.0"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "architecture"
 artifact_id: "AD-0027"
 parent_ids:
@@ -41,8 +41,9 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### System Boundary
 
-- `.agents/` owns policy, workflow, canonical roles/skills, and the provider
-  boundary.
+- `.agents/` owns agent behavior rules, canonical roles/skills, and the provider
+  boundary. `docs/00.workspace/` owns the workspace contract that people and
+  agents share; the two are not duplicated.
 - Stage 99 owns the typed contract for docs profile, path, identity,
   lifecycle, and template.
 - `.agents/governance/`, `.agents/roles/`, `.agents/skills/`,
@@ -53,13 +54,14 @@ Actual inputs and preconditions are those declared by the role payload below.
   `.agents/prompts/` owns the input/output contract for reusable prompts. Neither category duplicates mandatory rules or procedure
   bodies, and neither owns execution progress state.
 - `.claude/provider.md` and `.codex/provider.md` own each provider's loading
-  and syntax differences. Generated README, role, and Claude skill adapters,
+  and syntax differences, connecting `.claude/` and `.codex/` to the features
+  and settings each provider actually supports
+  ([capability matrix](../../../../.agents/governance/provider-capability-matrix.md)). Generated README, role, and Claude skill adapters,
   and existing runtime mechanics, neither define shared policy nor overwrite
   the canonical source.
 - The current Task owns the execution result. Its durable meaning moves to
   current owners. A completed package can wait until its removal is separately
   approved under the [SDLC retirement rules](../../03.process/sdlc.md#sequence).
-  Once removed, version history keeps its body.
 - User-global configuration, credentials, provider availability, and
   deployment state are outside this architecture. `.agents/evaluations/README.md`
   routes paired Skill task, raw output, scoring and aggregate evidence. Current

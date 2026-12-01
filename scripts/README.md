@@ -1,13 +1,13 @@
 ---
 title: "Utilities and Automation Scripts"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 created: "2026-02-21"
 ---
 
@@ -307,7 +307,7 @@ wrapper는 프로세스나 파일시스템 샌드박스가 아닙니다. Task ev
 
 provider 훅은 authoring/status 진단을 제공하며 후보 aggregate QA나 atomic
 validator 명령을 중복 실행하지 않습니다. 현재 품질 소유권은
-[단계 정책](../docs/00.workspace/04.quality/quality-standards.md#canonical-delivery-phase-matrix)을 따릅니다.
+[단계 정책](../docs/00.workspace/04.quality/validation-routing.md#canonical-delivery-phase-matrix)을 따릅니다.
 
 ---
 

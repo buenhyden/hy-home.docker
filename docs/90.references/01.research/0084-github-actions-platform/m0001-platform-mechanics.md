@@ -1,10 +1,10 @@
 ---
 title: "Reference: GitHub Actions Platform Mechanics"
-version: "0.3.1"
+version: "0.3.2"
 type: "reference/research"
 status: "draft"
 owner: "@buenhyden"
-updated: "2026-11-18"
+updated: "2026-12-01"
 layer: "references"
 artifact_id: "RES-0084-m0001"
 parent_ids:
@@ -577,7 +577,7 @@ for the two `public-validation-*` hooks to `3989da584` on 2026-09-03.
 These are dated workflow observations.
 
 The tracked [quality workflow](../../../../.github/workflows/ci-quality.yml)
-and [execution policy](../../../00.workspace/04.quality/quality-standards.md#4-execution-boundary)
+and [execution policy](../../../00.workspace/04.quality/validation-routing.md#execution-boundary)
 separate commit checks, PR candidates and main-push security. The actionlint
 hook is scoped to workflow YAML in `.pre-commit-config.yaml`. The style
 controller's `local-staged` mode examines the staged index. Its `pr-merge`

@@ -1,13 +1,13 @@
 ---
 title: "Canonical Knowledge and Prompt Surfaces"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "architecture"
 artifact_id: "ADR-0034"
 parent_ids:
@@ -211,8 +211,7 @@ or remote branch protection.
 - Transition this decision from `proposed` to `accepted` only after SPEC-0175
   records the contract, registry, and suite evidence for the implemented roots.
   Discharged. SPEC-0175 recorded that evidence and was completed; its number
-  is reserved in the Registry and its body is in version history, and this
-  decision has read `accepted` since. The instruction above is kept
+  is reserved in the Registry, and this decision has read `accepted` since. The instruction above is kept
   verbatim rather than rewritten, because what it required and the fact that it
   was met are two different records. Noted by SPEC-0176; the decision body is
   unchanged.

@@ -1,13 +1,13 @@
 ---
 title: "Harness / Agent-first Engineering Runbook"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0004"
 parent_ids:
@@ -127,7 +127,7 @@ Actual inputs and preconditions are those declared by the role payload below.
    ```
 
    원격 후보는 등록된 문서 content와 변경 style 검사를 수행한다. 링크, 문서 library와
-   모의 실행 회귀는 [검증 정책](../../../00.workspace/04.quality/quality-standards.md#4-execution-boundary)의
+   모의 실행 회귀는 [검증 정책](../../../00.workspace/04.quality/validation-routing.md#execution-boundary)의
    로컬 전용 범위를 따른다. 변경 폴더와 검증 목적에 맞는 검사만 실행하고 동일 입력의 링크 결과를 재사용한다.
 
 4. hook quoting/parsing 자체를 변경했고 해당 수동 관측이 Task에 선택·승인된 경우에만 아래 simulation을 수행한다. 일반 문서 변경에는 적용하지 않는다.
@@ -265,7 +265,7 @@ QA가 아니다. 현재 [품질 정책](../../../00.workspace/04.quality/quality
 <!-- core-payload-level:4 -->
 
 `--explain`은 실행하지 않는 계획 조회다. 후보 aggregate QA는
-[quality policy](../../../00.workspace/04.quality/quality-standards.md#canonical-delivery-phase-matrix)의
+[quality policy](../../../00.workspace/04.quality/validation-routing.md#canonical-delivery-phase-matrix)의
 원격 PR 경로가 소유하며 조회 결과를 검증 PASS로 기록하지 않는다.
 
 이 runbook의 수용은 실제 변경에 선택된 현재 보장 검사와 독립 리뷰의 결과로 판단한다. 무관한 hook simulation·Graphify 보고·전체 QA를 모든 변경에 요구하지 않는다. `report-graphify-health.sh`는 실패로 취급하지 않는 advisory evidence이다. `status=advisory`는 대조 검증이 필요하지만 repository gate를 실패시키지는 않는다.

@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation'
-version: 0.8.0
+version: 0.9.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
@@ -58,7 +58,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 ##### In Scope
 
 - The SPEC-0212 closeout of 2026-11-30 (TSK-0001): finished, superseded and re-observed Tasks.
-- Later request-baseline work that would otherwise need a new SPEC-0212 Task, including the Codex request-brief binding defect found by the TSK-0106 probe on 2026-11-30 (TSK-0002), and the research submission retry that refused the 2026-11-29 DevOps report (TSK-0003), and the C02A-HOOKS hook contract and cost repair of package 3.2.0 (TSK-0004), and the C03-PARALLEL replacement of the external CLI worker with native subagents (TSK-0005), and the C03A-SKILLS scope and content alignment of the canonical skills (TSK-0006), and the C04 analysis candidate expiry repair (TSK-0007).
+- Later request-baseline work that would otherwise need a new SPEC-0212 Task, including the Codex request-brief binding defect found by the TSK-0106 probe on 2026-11-30 (TSK-0002), and the research submission retry that refused the 2026-11-29 DevOps report (TSK-0003), and the C02A-HOOKS hook contract and cost repair of package 3.2.0 (TSK-0004), and the C03-PARALLEL replacement of the external CLI worker with native subagents (TSK-0005), and the C03A-SKILLS scope and content alignment of the canonical skills (TSK-0006), and the C04 analysis candidate expiry repair (TSK-0007), and the C05 document ownership split (TSK-0008).
 
 ##### Out of Scope
 
@@ -88,6 +88,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 - **AC-0006**: The dispatcher starts no model CLI and calls no model API: a provider unit is refused, a native unit is claimed only when the bound brief allows dispatch to every owned path and its leases are free, the parent hands the envelope to a native subagent of its own session, and settle records the provider-reported child id and refuses a change outside every unit's owned paths, a moved HEAD and a lost lease; release cancels, integrate runs the checks once every unit settled, and shell command units, leases, fencing, cancellation and integration keep working; two real native children of one parent run overlapping on disjoint owned paths and settle and integrate (C-06).
 - **AC-0007**: The infra-validate helper refuses a run without a scope, lints only the changed tracked infra shell and YAML files for `--paths` or `--base`, renders the root Compose graph only when a changed path is a graph input and names it, keeps `--full` as an explicit audit and keeps its safe snapshot, secret exclusion, timeouts and no-service-start; the skills whose text required superseded document links, version history as the reference, a retired generator narrative, a historical ADR or the retired CLI worker envelope follow the current contracts; every one of the 24 skills has a recorded disposition and the canonical, Claude and OpenAI surfaces still match (C-07).
 - **AC-0008**: An analysis candidate expires 90 days after creation or 30 days after its decision, whichever comes first, with no extension for a Task link or a pending promotion; its outbox row goes with it, and every review, promotion, retry, link and effect step applies that expiry first, so a 120-day pending promotion and a 38-day linked candidate leave without being promoted; the memory, capture and analysis stores keep their separate roles, and each refuses an existing database holding a table it does not own, read-only and before any pragma, DDL or migration, leaving that database byte-for-byte unchanged (C-08).
+- **AC-0009**: Each mixed workspace rule has one owner: reference direction in `document-relations.md`, version grammar in `document-versioning.md`, check routing in `validation-routing.md`, and shared memory, session observability and task execution in their own maintenance guides, each registered and created before any reference; the source documents keep only their own responsibility and point to the new owner instead of restating it; the two vocabularies define each term once; agent governance no longer names Git history as the record of removed content; durable documents and configuration that cited docs02 for current product behaviour cite the docs05 owner that now holds it; and no rule meaning changes in the move (C-09).
 
 ##### Verification Strategy
 
@@ -99,6 +100,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 | C-04 | The retry instruction is unambiguous | `hermes-blog-ingestion` deploy tests | Prompt text; not a live Hermes run | After the change | Automated |
 | C-05 | Hook rules, dispatcher bounds and capture log behave as stated | Hook rule, capture, observe and routing suites, native parity test, governance contract and a local timing run | Unit fixtures, the real dispatcher on temporary state, and this host's timing | After the change | Automated and observation |
 | C-08 | Candidate expiry cannot be extended and no store opens another's database | Session capture, analysis, observe and memory suites, and a read-only guard pass over this host's three stores | Synthetic temporary stores only | After the change | Automated |
+| C-09 | Each rule has one owner and durable documents stand on current owners | Document lifecycle, metadata, alignment and command link checks, governance contract, renderer `--check`, and a census of durable links to docs02 | Repository documents only | After each change | Automated |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 

@@ -1,13 +1,13 @@
 ---
 title: "New Service Onboarding Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0008"
 parent_ids:
@@ -128,7 +128,7 @@ bounded change를 유효한 Spec Package로 기록할 수 있게 한다.
 
 - [RUN-0086](../../03.runbooks/10.platform-and-backup/0086-dependency-version-management.md#static-configuration-validation)의 승인된 공개 입력으로 구성 검증을 수행한다. 전체 private 모델을 출력하지 않는다.
 - 승인된 기동 뒤에는 선택한 daemon의 health와 초기화 작업의 종료 결과, 인증된 기능을 구분해 확인한다. `start_period` 경과는 healthy 보장이 아니다.
-- 원격 PR public `changed` 검사 ([quality policy](../../../00.workspace/04.quality/quality-standards.md#canonical-delivery-phase-matrix)) — 서비스를 `infra/`에 편입할 때 contract가 동기화 상태를 유지한다.
+- 원격 PR public `changed` 검사 ([quality policy](../../../00.workspace/04.quality/validation-routing.md#canonical-delivery-phase-matrix)) — 서비스를 `infra/`에 편입할 때 contract가 동기화 상태를 유지한다.
 
 #### Troubleshooting
 

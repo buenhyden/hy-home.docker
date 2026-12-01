@@ -1,13 +1,13 @@
 ---
 title: "Template Catalog"
-version: "4.1.0"
+version: "4.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "templates"
 ---
 
@@ -124,7 +124,7 @@ layer: "templates"
 4. 선언된 `type`을 유지하고 profile이 식별자를 선언하면 저장된 high-water
    mark보다 큰 번호를 할당합니다.
 5. 적용할 검사는 공통 agent governance의
-   [verification matrix](../../00.workspace/04.quality/quality-standards.md#5-change-type-verification-matrix)로
+   [verification matrix](../../00.workspace/04.quality/validation-routing.md#change-type-verification-matrix)로
    고릅니다. 실행 전에 `--explain`으로 선택된 gate를 확인하고, 안전하지
    않거나 쓸 수 없는 leaf는 정확한 이유와 함께 DEFER로 기록합니다. full
    또는 all-files 실행도 Task 범위와 controlled-wrapper 승인 경계를

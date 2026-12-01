@@ -1,13 +1,13 @@
 ---
 title: "Software Development Lifecycle"
-version: "3.1.0"
+version: "3.2.0"
 type: "governance/workflow"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-24"
+updated: "2026-12-01"
 ---
 
 # Software Development Lifecycle
@@ -248,8 +248,11 @@ A ready package with an approved Spec may wait in Stage 03 until its removal is
 approved; a user instruction to delete completed packages approves that batch,
 and the deleting Task records the approval and each package's criterion state.
 A cancelled Spec keeps no member there. A package leaves Stage 03 only under
-the [retirement preconditions](documentation-protocol.md#retirement-preconditions);
-version history keeps its body.
+the [retirement preconditions](documentation-protocol.md#retirement-preconditions).
+A finished or cancelled package is removed at P17, after its obligations and
+current information have moved to their owners. A durable document does not cite
+a temporary artifact; the [document relations](document-relations.md) own that
+rule and the reference direction.
 
 Lifecycle generation 8 places each package by its number. A package numbered
 from the Registry `package_generations.first_package` on writes the Spec,
@@ -283,8 +286,7 @@ Task event records only an observed direct registered transition with
 same-Task evidence. Structural event validation does not authenticate
 approval; current authorization remains manual under the approval boundary.
 
-Stage 90 supplies evidence and version history supplies removed bodies; neither
-overrides current lifecycle authority. Stage 99 defines document shapes and
+Stage 90 supplies evidence; it does not override current lifecycle authority. Stage 99 defines document shapes and
 identities. Registered scripts implement gates. `FAIL`, `ERROR`, `NOT_RUN`, `CANCELLED`,
 and `NOT_APPLICABLE` remain valid non-completion observations; they do not
 satisfy acceptance. Stage 99 and its validator own the machine shapes, so

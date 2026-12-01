@@ -1,13 +1,13 @@
 ---
 title: "Verification Surface Map"
-version: "1.0.0"
+version: "1.0.1"
 type: "governance/control"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: Verification Surface Map
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-01"
 created: "2026-09-06"
 observed_at: "2026-10-07"
 review_cycle: "on-gate-change"
@@ -70,7 +70,7 @@ remote protection and runtime observations require their own receipts.
 - The machine [workflow contract](../../.github/workflow-contract.yml) owns suite,
   leaf, dependency, prefix and prerequisite selection. Inspect its actual plan;
   this map deliberately maintains no second transcribed inventory.
-- The [quality policy](../../docs/00.workspace/04.quality/quality-standards.md#canonical-delivery-phase-matrix)
+- The [quality policy](../../docs/00.workspace/04.quality/validation-routing.md#canonical-delivery-phase-matrix)
   owns authoring/commit/push/PR/main/release responsibility and check admissibility.
 - Ordinary authored documents select content/form checks. Their implementation
   suites are selected only for relevant validator/contract changes. Frontend QA

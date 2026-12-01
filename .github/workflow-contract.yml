@@ -306,7 +306,7 @@
       "opaque": true,
       "suite_key": "ci-gate-adapter-regressions",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#gate-and-fixture-ownership"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#gate-ownership"
     },
     {
       "gate_id": "leaf.ci-gate-contract-regressions",
@@ -324,7 +324,7 @@
       "opaque": true,
       "suite_key": "ci-gate-contract-regressions",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#gate-and-fixture-ownership"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#gate-ownership"
     },
     {
       "gate_id": "leaf.ci-gate-runner-regressions",
@@ -343,7 +343,7 @@
       "opaque": true,
       "suite_key": "ci-gate-runner-regressions",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#gate-and-fixture-ownership"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#gate-ownership"
     },
     {
       "gate_id": "leaf.ci-precommit-regressions",
@@ -356,7 +356,7 @@
       "opaque": true,
       "suite_key": "ci-precommit-regressions",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#gate-and-fixture-ownership"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#gate-ownership"
     },
     {
       "gate_id": "leaf.document-governance-structure-regressions",
@@ -468,7 +468,7 @@
       "opaque": true,
       "suite_key": "compose-validation",
       "guarantee": "deploy",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#execution-boundary"
     },
     {
       "gate_id": "leaf.dependency-vulnerability-audit",
@@ -517,7 +517,7 @@
       "opaque": true,
       "suite_key": "docs-traceability",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/03.process/documentation-protocol.md#link-types-and-document-relations"
+      "rule_owner": "docs/00.workspace/03.process/document-relations.md#link-types-and-document-relations"
     },
     {
       "gate_id": "leaf.frontend-build",
@@ -536,7 +536,7 @@
       "opaque": true,
       "suite_key": "frontend-build",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#execution-boundary"
     },
     {
       "gate_id": "leaf.frontend-lint",
@@ -574,7 +574,7 @@
       "opaque": true,
       "suite_key": "frontend-quality",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#execution-boundary"
     },
     {
       "gate_id": "leaf.frontend-typecheck",
@@ -624,7 +624,7 @@
       "opaque": true,
       "suite_key": "infrastructure-hardening",
       "guarantee": "deploy",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#execution-boundary"
     },
     {
       "gate_id": "leaf.local-agent-governance-contract",
@@ -695,7 +695,7 @@
       "opaque": true,
       "suite_key": "local-hook-rule-tests",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#gate-and-fixture-ownership"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#gate-ownership"
     },
     {
       "gate_id": "leaf.local-document-corpus-lifecycle",
@@ -765,7 +765,7 @@
       "opaque": true,
       "suite_key": "local-script-manifest",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#7-local-qaci-orchestration"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#local-qaci-orchestration"
     },
     {
       "gate_id": "leaf.local-provider-surface-drift",
@@ -823,7 +823,7 @@
       "opaque": true,
       "suite_key": "storybook-contract",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#execution-boundary"
     },
     {
       "gate_id": "leaf.changed-style",
@@ -985,7 +985,7 @@
       "opaque": true,
       "suite_key": "compose-baseline-regressions",
       "guarantee": "deploy",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#execution-boundary"
     },
     {
       "gate_id": "leaf.p03-hermes",
@@ -998,7 +998,7 @@
       "opaque": true,
       "suite_key": "p03-hermes",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#7-local-qaci-orchestration"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#local-qaci-orchestration"
     },
     {
       "gate_id": "leaf.p11-hermes",
@@ -1011,7 +1011,7 @@
       "opaque": true,
       "suite_key": "p11-hermes",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#7-local-qaci-orchestration"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#local-qaci-orchestration"
     },
     {
       "gate_id": "leaf.release-regressions",
@@ -1028,7 +1028,7 @@
       "opaque": true,
       "suite_key": "release-regressions",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#execution-boundary"
     },
     {
       "gate_id": "leaf.repository-integrity-regressions",
@@ -1108,7 +1108,7 @@
       "opaque": true,
       "suite_key": "repository-integrity-regressions",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#gate-and-fixture-ownership"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#gate-ownership"
     },
     {
       "gate_id": "leaf.execution-environment-regressions",
@@ -1132,7 +1132,7 @@
       "opaque": true,
       "suite_key": "execution-environment-regressions",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#gate-and-fixture-ownership"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#gate-ownership"
     },
     {
       "gate_id": "leaf.repo-contracts-control-plane-regressions",
@@ -1150,7 +1150,7 @@
       "opaque": true,
       "suite_key": "repo-contracts-control-plane-regressions",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#gate-and-fixture-ownership"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#gate-ownership"
     },
     {
       "gate_id": "leaf.repo-document-metadata",
@@ -1181,7 +1181,7 @@
       "opaque": true,
       "suite_key": "local-candidate-preflight",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/03.process/git-workflow.md#7-git-action-stages"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#git-action-stages"
     },
     {
       "gate_id": "leaf.repo-metadata-base",
@@ -1198,7 +1198,7 @@
       "opaque": true,
       "suite_key": "repo-metadata-base",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/03.process/git-workflow.md#7-git-action-stages"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#git-action-stages"
     },
     {
       "gate_id": "leaf.storybook-coverage",
@@ -1217,7 +1217,7 @@
       "opaque": true,
       "suite_key": "storybook-coverage",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#execution-boundary"
     },
     {
       "gate_id": "leaf.supply-chain-deterministic-policy",
@@ -1477,7 +1477,7 @@
       "opaque": true,
       "suite_key": "opsflow-smtp-node-coverage",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#execution-boundary"
     },
     {
       "gate_id": "leaf.opsflow-smtp-npm-production-audit",
@@ -1509,7 +1509,7 @@
       "opaque": true,
       "suite_key": "opsflow-smtp-package",
       "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary"
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#execution-boundary"
     }
   ],
   "public_gate": {
@@ -3296,7 +3296,7 @@
   },
   "execution_evidence": {
     "schema_version": 1,
-    "owner": "docs/00.workspace/04.quality/quality-standards.md#7-local-qaci-orchestration",
+    "owner": "docs/00.workspace/04.quality/validation-routing.md#local-qaci-orchestration",
     "directory_name": "ci-gate-evidence",
     "plan_file": "plan.json",
     "result_file": "result.json",

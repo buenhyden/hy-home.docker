@@ -1,13 +1,13 @@
 ---
 title: "Agent Bootstrap Policy"
-version: "2.0.0"
+version: "2.1.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Agent Bootstrap Policy
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-01"
 ---
 
 # Agent Bootstrap Policy
@@ -94,7 +94,7 @@ None: this document states no exclusion.
 | BOOTSTRAP-R34 | Always | Required: authored native provider documents own syntax and loading differences only | none | none |
 | BOOTSTRAP-R35 | Always | Forbidden: producing canonical `.agents/` content as a generated output | none | none |
 | BOOTSTRAP-R36 | Always | Required: keep execution progress and handoff state in the current Task | none | none |
-| BOOTSTRAP-R37 | A document leaves an active stage | Required: summarize it into its current owner and delete it; Git history is the record of what was removed | none | none |
+| BOOTSTRAP-R37 | A document leaves an active stage | Required: summarize it into its current owner and delete it; the current owner holds what is kept | none | none |
 | BOOTSTRAP-R38 | Always | Required: write governance, role, skill, knowledge and prompt documents and provider guidance in English | none | none |
 | BOOTSTRAP-R39 | Always | Required: write every `README.md` in Korean | none | none |
 | BOOTSTRAP-R40 | Always | Allowed: native syntax, quotations and preserved evidence keep their form | none | none |
@@ -139,7 +139,7 @@ Loading governing stage documents and the current Task is scoped execution
 context, not permission for outside-docs instructions to depend on an individual
 stage document. Current agent rules live in their canonical governance owner;
 README navigation, historical provenance and typed machine inputs follow the
-[documentation protocol](../../docs/00.workspace/03.process/documentation-protocol.md#entry-point-for-documents-outside-docs).
+[documentation protocol](../../docs/00.workspace/03.process/document-relations.md#entry-point-for-documents-outside-docs).
 
 ###### Authority and Precedence
 <!-- core-payload-level:4 -->
@@ -168,8 +168,10 @@ native role/skill projections and tracked runtime controls are consumers, never
 shared policy sources. Authored native provider documents own syntax and loading
 differences only. Canonical `.agents/` content is never a generated output.
 Execution progress and handoff state belong to the current Task. A document that
-leaves an active stage is summarized into its current owner and deleted; Git
-history is the record of what was removed.
+leaves an active stage is summarized into its current owner and deleted; the
+current owner holds what is kept. A temporary package path is never a
+permanent required input, and the direction a document may reference another
+follows the [document relations](../../docs/00.workspace/03.process/document-relations.md).
 
 ###### Hard Constraints
 <!-- core-payload-level:4 -->

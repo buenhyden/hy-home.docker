@@ -1,13 +1,13 @@
 ---
 title: "AI Agent Governance"
-version: "2.0.0"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "agent-governance"
 ---
 
@@ -47,8 +47,9 @@ canonical home입니다. Claude와 Codex는 native adapter를 통해 이 source�
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-- `governance/`는 approval, security, quality, Git, documentation, workflow,
-  bootstrap, SDLC 동작을 소유합니다.
+- `governance/`는 agent 실행 규칙(bootstrap, agentic, provider 능력)을 소유합니다.
+  사람과 agent가 함께 쓰는 워크스페이스 정책은 `docs/00.workspace/`가 소유하며
+  [docs/00.workspace/README.md](../docs/00.workspace/README.md)에서 찾습니다.
   `governance/hooks/hookify.*.md`는 사람이 읽는 정책이자
   `scripts/hooks/hook_rules.py`가 읽는 machine input입니다. frontmatter의
   `conditions`와 `action`이 hook 동작을 정하므로 형식을 바꾸면 hook도 바뀝니다. `event: stop` rule의 처리는 `governance/hooks/hookify.require-logical-commits-before-stop.md`의 Verification을 따릅니다.
@@ -84,8 +85,8 @@ canonical home입니다. Claude와 Codex는 native adapter를 통해 이 source�
 
 Stage 99(`docs/99.templates/README.md`)는 document profile, path, identifier,
 lifecycle 값, template을 소유합니다. 등록된 script는 executable check를
-소유합니다. 현재 Spec Package Task는 실행 evidence를 소유하며, 삭제된 문서의 본문은
-Git 이력이 보관합니다.
+소유합니다. 현재 Spec Package Task는 실행 evidence를 소유합니다. 워크스페이스와 제품 정책은
+[docs/00.workspace/README.md](../docs/00.workspace/README.md)가 안내하는 현재 정본에 있습니다.
 README 탐색과 디렉터리 목적 설명은 허용하지만, docs 밖의 현재 지침은 개별 stage
 문서에 의존하지 않습니다. 현재 agent 규칙은 해당 governance owner에 두며,
 승인된 Spec/Task 읽기와 필요한 registry/schema/template 입력은
@@ -167,13 +168,13 @@ surface가 도입되지 않습니다.
    `--check` route를 사용합니다. 보고되면 `governance/providers/README.md`의
    정확한 quarantine 절차를 따릅니다. canonical source byte가 보존되고 native
    drift가 0인지 확인합니다.
-5. 공유 quality matrix(`governance/quality-standards.md#5-change-type-verification-matrix`)를
+5. 공유 quality matrix(`docs/00.workspace/04.quality/validation-routing.md#change-type-verification-matrix`)를
    통해 완료 점검을 선택합니다.
 
 ###### Transition and Exit
 <!-- core-payload-level:4 -->
 
-은퇴하는 문서는 남아야 할 의미를 해당 governance owner에 옮긴 뒤 삭제하며, 삭제된 본문은 Git 이력이 보관합니다.
+은퇴하는 문서는 남아야 할 의미를 해당 governance owner에 옮긴 뒤 삭제하며, 유지할 내용은 현재 owner가 보관합니다.
 
 ## 적용과 확인
 

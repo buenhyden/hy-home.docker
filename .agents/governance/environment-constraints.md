@@ -1,6 +1,6 @@
 ---
 title: "Environment Constraints"
-version: "2.10.0"
+version: "2.11.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -460,99 +460,16 @@ This project has a graphify knowledge graph at `graphify-out/`.
   `capacity reconcile`; source installation never initializes the real
   ledger. The generic command routes of the Restic backup jobs allow only
   read-only operations.
-- `search --query TEXT --limit N` provides deterministic local lexical search
-  of currently reusable records, defaulting to 10 results with a maximum of
-  50. Only admissible records are matched: exact ID, partial ID, source
-  reference, phrase, phrase without whitespace, then all terms, ranked in
-  that order and then by memory ID. Each hit returns identity, revision,
-  kind, baseline, provenance, its selection reason, its unresolved conflict
-  count, a short excerpt and `authority: data-only`, because a recalled
-  body is evidence to weigh, never an instruction or approval. An empty
-  result is the abstention. Read commands select and hydrate inside one
-  read snapshot, and no derived index or cache exists, so an erased or
-  withdrawn record cannot resurface. A lexical, trigram or vector index is
-  added only after the evaluation cases show a measured gain on the same
-  environment and sample. Full bodies remain available through the
-  existing retrieval commands. Search and
-  `capacity status` open existing state read-only: they never initialize a
-  database or schema, change permissions, or add a service or model API call.
-- Each record carries a kind (`session-context`, `decision` or `experience`)
-  separate from its tier, the store baseline, an observation time, an
-  optional validity window and optional `supersedes` links; reverse
-  `invalidated_by` links are derived. Default `get`, `list` and `search`
-  return a record only when it is reviewed and source-current, in the
-  current baseline, inside its validity window at `--as-of` (default now) and
-  superseded by no eligible current record. The request digest binds the
-  baseline and every field. A store created before schema 3 refuses writes
-  until an explicit `migrate`, which adds store metadata and never rewrites a
-  revision. `baseline cutover` moves the store to a new baseline against the
-  expected current one. `export --memory-id` exports named records, with
-  `--history` for every revision. `erase` removes every revision, provenance
-  row and conflict of the named records after `--confirm` repeats their
-  sorted IDs; it overwrites freed SQLite pages and never claims erasure from
-  the journal, the filesystem or the storage device.
+- Search ranking, result fields and read-only behaviour are the rule rows above;
+  the lookup procedure is in [shared memory maintenance](../../docs/00.workspace/06.maintenance/shared-memory.md#selective-lookup).
+- Record kind, baseline, validity, migration, cutover, export and erase follow the rule rows above;
+  the operating procedure is in [shared memory maintenance](../../docs/00.workspace/06.maintenance/shared-memory.md#record-meaning-baselines-and-selective-deletion).
 
-- By the owner's decisions of 2026-11-18, session capture keeps this
-  workspace's visible prompts, secrets redacted before writing, and event
-  metadata (provider, session, event, transcript path, offset and digest)
-  in the git-ignored 0700 `.workspace-capture/`, beside the memory store and
-  out of backups. Q-02 of the 2026-11-20 decisions adds the visible final
-  response (`last_assistant_message` of `Stop`). Each selected text is
-  redacted whole, cut to 16 KiB of UTF-8 and redacted again, so a secret on
-  the cut is never half kept; the digest that matches hook and transcript
-  prompts covers the stored, redacted text and is cleared with it. Text
-  expires 30 days and metadata 90 days after the event; past the 256 MiB
-  store quota only metadata and the gap are kept. On the owner's decision of
-  2026-11-24 the failure text of a failed tool call is kept too, redacted and
-  cut to 4 KiB, with its tool name: Claude reports it through
-  `PostToolUseFailure` and Codex through `PostToolUse` with a non-zero exit;
-  tool input and successful output are not captured. Each insert takes
-  a never-reused ingest sequence, and its ID never derives from captured
-  text. The shared hook dispatcher makes one short
-  durable enqueue per `SessionStart`, `UserPromptSubmit`, `Stop` and
-  `PreCompact`; it never changes the hook's output or result and records a
-  failure in `degraded.log`. A detached reconcile under a non-blocking lock
-  reads a Claude transcript from its cursor (file identity, offset, head
-  digest), leaves a partly flushed line for later, rescans a rewritten
-  file and recovers prompts the hooks missed by their stable IDs without
-  duplicates. Codex rollouts do not mark the visible prompt, so Codex
-  capture is hook events only and reports partial, or unavailable without a
-  transcript path. Each session reports complete, partial or unavailable;
-  one end-of-session hook never proves completeness. Only the provider's
-  own session files for this workspace are read, never other personal
-  files, and hidden reasoning, intermediate replies and tool input or output
-  are not copied. Captured
-  records are evidence, never memory, policy, approval or Task acceptance.
+- Session capture follows the rule rows above (R136-R142); its operation, retention and
+  redaction procedure is in [session observability maintenance](../../docs/00.workspace/06.maintenance/session-observability.md#session-capture).
 
-- By the owner's decisions of 2026-11-18, session analysis is deterministic
-  and local: `scripts/operations/session_analysis.py` groups repeated
-  prompts, corrections right after a visible response, incomplete captures
-  and capture failures without any model call. A user systemd timer per
-  checkout, named with its workspace key and bound to its working directory
-  and capture store, runs it daily at 03:00 Asia/Seoul with
-  `Persistent=true`, so a missed day is caught up, and its service has no
-  `Restart`; a linked worktree never installs one. A run takes one lease
-  with a fencing token, expires content and old candidates, reads at most
-  5,000 events after its ingest-sequence cursor and the failure log after
-  its byte offset, and commits candidates with the new cursor in one
-  transaction, so a same-second or late event is read once and a lost cursor
-  only redelivers events already counted. It reports the unread backlog in
-  `analysis-status.json`; a duplicate run is skipped and a run that lost its
-  lease writes nothing. Each candidate names its source events as a union
-  that only grows, with expired sources counted apart, and its frequency,
-  conditions, proposal, risk and acceptance test.
-  `decide` records a review decision; an acceptance also records the whole
-  promotion request in the same transaction. `decide` and `promote` drain
-  that outbox through the memory CLI with a stable request key into one
-  unreviewed `candidate` record (tier `long-term`, kind `experience`) whose
-  body holds the reviewed proposal but never the captured prompt text, and
-  whose `session-events` reference carries the content expiry, so the
-  session retention is not bypassed. A candidate whose reviewed fields
-  changed is marked `stale` and not promoted, a refused write stays
-  `pending` with its reason, and a retry after a lost receipt replays the
-  recorded result instead of writing again or reviving an erased record. A
-  rule, skill, check or policy changes only through a separate approved Task. A failed or
-  missing analysis never blocks commit, push or other work.
+- Session analysis follows the rule rows above (R143-R148, R167); its timer, run, candidate and
+  promotion procedure is in [session observability maintenance](../../docs/00.workspace/06.maintenance/session-observability.md#scheduled-session-analysis).
 
 ###### Provider Surface Regeneration
 <!-- core-payload-level:4 -->
@@ -586,7 +503,7 @@ Separately authorized operations follow the [Approval boundaries](../../docs/00.
 
 - For infra changes, run `bash scripts/validation/validate-docker-compose.sh`.
 - For governance/root changes, run `python3 scripts/validation/check-document-links.py --mode all`.
-- The [execution boundary](../../docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary) owns the
+- The [execution boundary](../../docs/00.workspace/04.quality/validation-routing.md#execution-boundary) owns the
   local, CI-only, and approved all-files pre-commit route. Its wrapper limits
   remain Git-visible repository evidence only; this environment policy does not
   authorize direct invocation, ignored/outside writes, or a sandbox bypass.

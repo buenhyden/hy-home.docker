@@ -1,13 +1,13 @@
 ---
 title: "IaC Deployment Policy"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0060"
 parent_ids:
@@ -106,7 +106,7 @@ Terrakube는 독립 LAB이다([Terrakube LAB 정책](../15.labs/0069-terrakube.m
 ##### Mechanisms
 
 - `bash scripts/hardening/check-all-hardening.sh 09-platform-ops`
-- 원격 PR public `changed` 검사 ([quality policy](../../../00.workspace/04.quality/quality-standards.md#canonical-delivery-phase-matrix))
+- 원격 PR public `changed` 검사 ([quality policy](../../../00.workspace/04.quality/validation-routing.md#canonical-delivery-phase-matrix))
 - OpenTofu guide/runbook과 compose service names가 일치하는지 검토한다.
 
 ##### Limits

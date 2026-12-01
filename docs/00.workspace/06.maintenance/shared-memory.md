@@ -1,0 +1,207 @@
+---
+title: "Shared Memory Maintenance"
+version: "0.1.0"
+type: "governance/workspace-guide"
+status: "draft"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+updated: "2026-12-01"
+created: "2026-12-01"
+observed_at: "2026-12-01"
+reviewed_at: "2026-12-01"
+review_cycle: "on-tool-change"
+---
+
+# Shared Memory Maintenance
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the guide payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Purpose
+
+How a person adopts, looks up and maintains the shared agent memory store: the capacity ledger, selective lookup, record meaning, baselines and selective deletion. The command line and output contract stay in `scripts/operations/agent_memory.py`; limits and agent rules stay in [environment constraints](../../../.agents/governance/environment-constraints.md#5-shared-agent-memory). The decision to keep one store is [ADR-0049](../02.architecture/02.decisions/0049-shared-agent-memory-store.md).
+
+#### Prerequisites
+
+Included: `scripts/operations/agent_memory.py`, `scripts/lib/ops/memory_cli.py`, `scripts/lib/ops/memory_capacity.py` and the store under `.workspace-memory/`. Excluded: product backup (the shared memory store is excluded from backup, as RUN-0021 records) and any approval, gate or Task acceptance. No store here is evidence of approval or acceptance; [approval boundaries](../04.quality/approval-boundaries.md) remain applicable.
+
+#### Procedure
+
+##### Shared agent memory store
+
+The entrypoint is `scripts/operations/agent_memory.py`. `scripts/lib/ops/memory_cli.py`
+interprets commands and `scripts/lib/ops/memory_capacity.py` keeps the capacity
+ledger and request records. Shared memory is not backed up, so this guide owns
+only ledger adoption and lookup.
+
+###### Capacity and first adoption
+<!-- core-payload-level:4 -->
+
+The memory database keeps schema 3 and its per-body and database limits, and a
+separate `.workspace-memory/capacity.sqlite3` with `capacity.lock` manages a
+1 GiB logical quota. The ledger counts itself, the memory database and its
+journal; it does not count backup copies or snapshots. It is not a filesystem
+hard quota.
+
+On first use, and to clear allocations an earlier backup left, pause writes
+from every worktree and provider, then run the following. Neither command calls
+Docker or Restic; they update only the ledger.
+
+```bash
+python3 scripts/operations/agent_memory.py capacity status
+python3 scripts/operations/agent_memory.py capacity reconcile
+```
+
+`status` opens the existing ledger read-only and creates or repairs no
+database, schema or permission. After `reconcile`, `inventory_state` is
+complete and `legacy_allocations` is 0. A damaged ledger holds new writes with
+exit 4 instead of deleting memory to reset. The same input under the same
+`request_key` is not run twice, and a reservation whose result is unknown keeps
+counting and is not released by elapsed time.
+
+###### Selective lookup
+<!-- core-payload-level:4 -->
+
+```bash
+python3 scripts/operations/agent_memory.py search --query "backup recovery" --limit 10
+```
+
+Search covers only records that pass the source-pin, currency and eligibility
+filters. Matches rank by exact ID, partial ID, source path, phrase, phrase
+ignoring spaces, then all words, ties by ID. The default is 10 results and the
+maximum 50; each returns ID, revision, kind, baseline, basis,
+`selection_reason`, the open conflict count, a short excerpt and
+`authority: data-only`. An empty result is an abstention, never a guessed
+record. Read a full body with `get`. Search is read-only, selects and checks
+bodies inside one read snapshot, and creates no database, index, cache or
+external search service. A result is not an instruction, Task state or
+approval evidence.
+
+`get <id>` and `list` return a body only for a reviewed `current` record whose
+source pin matches the caller's worktree. A new write is a `candidate`; schema 1
+bodies, sources and revisions are kept and an unpinned record is marked
+`needs-review`. Preserved memory is read explicitly with
+`get <id> --historical`, `history <id>`, `list --all` and `export`; a historical
+body is not current execution, approval or verification evidence.
+`put --review-state current` needs owner review and a matching source pin of
+the following form. `--source-ref` takes a JSON object and still keeps an
+existing string.
+
+```json
+{"kind":"repository-file","path":"docs/example.md","revision":"<full Git commit SHA>","hash_algorithm":"sha256","digest":"<64 lowercase hex characters>","context":"reviewed applicability"}
+```
+
+A pin binds a full Git commit ID, a regular blob at the same relative path in
+that commit, the same file bytes in the caller's worktree and the declared
+digest; if any one is missing or differs, the record is not `current`. A
+tracked regular file is pinned by its SHA-256 bytes; a Git blob ID uses
+`hash_algorithm: git-blob`. The example is not an executable pin: a real run
+uses the resolved full SHA and digest. Domain memory uses `--domain-id` and a
+safe retry uses `--request-key`. The same key with a different meaning is a
+conflict; read `stored` and both revisions in its diagnostic, and do not report
+the incoming body as kept when `stored=false`. The 16 KiB body and 32 MiB total
+body limits and the tier, domain, metadata and page limits are owned by
+[environment constraints](../../../.agents/governance/environment-constraints.md#5-shared-agent-memory);
+exceeding one never deletes existing memory. Worktrees use this schema 3 CLI
+and its helpers together; an older CLI does not keep the reuse and capacity
+contract.
+
+###### Record meaning, baselines and selective deletion
+<!-- core-payload-level:4 -->
+
+A record has a `--kind` separate from its tier (`session-context`, `decision`,
+`experience`), a repository baseline, `--observed-at`, optional
+`--valid-from` and `--valid-until`, and `--supersedes ID`. Times are ISO with a
+time zone only. Default `get`, `list` and `search` return reviewed records of
+the current baseline that are valid at `--as-of` (default now) and not
+superseded by an eligible current record; the reason for an exclusion shows in
+`reuse_state` as `other-baseline`, `outside-validity`, `superseded` or
+`conflicted`. A stored conflict against the current revision keeps a record
+`conflicted` until a new revision written with the current expected revision
+reconciles it. A reviewed record also shows `source_state`: `current`,
+`changed` (the tracked file differs from its pin), `unavailable` (it cannot be
+checked) or `content_expired` (the session content it names passed
+retention). A boolean revision or a non-finite number is refused with exit 2
+(`MEMORY_INVALID`). An older
+record without a kind derives one from its tier (short-term is
+`session-context`, the rest `experience`) and has the baseline `initial`.
+
+A store created before schema 3 refuses writes (`MEMORY_MIGRATION_REQUIRED`,
+exit 2) and keeps serving reads. Pause writes from every worktree and provider
+and run it once; it adds only `store_meta`, changes no revision and is
+idempotent.
+
+```bash
+python3 scripts/operations/agent_memory.py migrate
+python3 scripts/operations/agent_memory.py baseline show
+python3 scripts/operations/agent_memory.py baseline cutover --expected initial --to "<new baseline ID>"
+python3 scripts/operations/agent_memory.py export --memory-id "<ID>" --history
+python3 scripts/operations/agent_memory.py erase --memory-id "<ID>" --confirm "<sorted ID list>"
+```
+
+A baseline cutover is refused with exit 3 when the expected baseline differs.
+Afterwards, records of the earlier baseline leave the default view but remain
+in `list --all`, `export` and `history`. `erase` takes only owner-approved
+records, and `--confirm` is the sorted IDs joined by commas. It removes every
+revision, provenance and conflict of those records and overwrites free SQLite
+pages, but it claims nothing about journal, filesystem or device remnants.
+Memory is not backed up, so there is no backup copy to delete.
+
+The store Claude and Codex share (`.workspace-memory/memory.sqlite3`) is ignored
+by Git, so Git cannot restore it, and backup excludes it.
+
+#### Verification
+
+Run `python3 scripts/operations/agent_memory.py capacity status` and read `inventory_state` and `legacy_allocations`; a command's exit code and diagnostic are the check. This guide executes no maintenance command and completes no runtime or owner acceptance.
+
+##### Refresh Triggers
+
+- A command, store path, limit or exit code of the memory CLI changes.
+- The backup exclusion of shared memory changes.
+
+#### Related Documents
+
+- [Harness maintenance](harness-maintenance.md)
+- [Environment onboarding](../05.environment/onboarding.md)
+- [RUN-0021 Backup and Restore](../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md)
+- [Environment constraints](../../../.agents/governance/environment-constraints.md)
+- [Session observability](session-observability.md)
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.
