@@ -96,6 +96,36 @@ class InterfacePolicyTests(unittest.TestCase):
         self.assertIn("web/internal: unknown handoff NET-W09-H01", errors)
         self.assertIn("flow FL-01: unknown interface nowhere/internal", errors)
 
+    def test_host_identity_maps_each_host_to_its_ip_os_and_package_alias(self):
+        ledger = _ledger()
+        ledger["hosts"] = {"A": "Linux 192.168.0.13", "B": "Windows 192.168.0.22"}
+        ledger["host_identity"] = {
+            "A": {
+                "host_id": "linux-192.168.0.13",
+                "ip": "192.168.0.13",
+                "os": "Linux",
+                "package_alias": "B",
+            },
+            "B": {
+                "host_id": "windows-192.168.0.22",
+                "ip": "192.168.0.22",
+                "os": "Windows",
+                "package_alias": "A",
+            },
+        }
+        self.assertEqual(checker.check(ledger, self.found), [])
+        ledger["host_identity"]["B"].update(ip="192.168.0.99", package_alias="B")
+        errors = checker.check(ledger, self.found)
+        self.assertIn("host_identity B: ip 192.168.0.99 is not in hosts.B", errors)
+        self.assertIn(
+            "host_identity: package aliases must be a permutation of the hosts", errors
+        )
+        del ledger["host_identity"]["B"]
+        self.assertIn(
+            "host_identity: keys must equal the hosts keys",
+            checker.check(ledger, self.found),
+        )
+
     def test_client_uses_need_known_interfaces_and_evidence(self):
         ledger = _ledger()
         ledger["clients"] = [

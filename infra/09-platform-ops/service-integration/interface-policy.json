@@ -1,10 +1,24 @@
 {
  "schema_version": 1,
- "observed_at": "2026-11-29",
+ "observed_at": "2026-12-01",
  "policy": "POL-0111",
  "hosts": {
   "A": "Linux Docker host, enp4s0 192.168.0.13/24 and 192.168.0.14/24 (the k8s router address, hy-home.k8s ADR-0043)",
   "B": "Windows host 192.168.0.22"
+ },
+ "host_identity": {
+  "A": {
+   "host_id": "linux-192.168.0.13",
+   "ip": "192.168.0.13",
+   "os": "Linux",
+   "package_alias": "B"
+  },
+  "B": {
+   "host_id": "windows-192.168.0.22",
+   "ip": "192.168.0.22",
+   "os": "Windows",
+   "package_alias": "A"
+  }
  },
  "scopes": [
   {

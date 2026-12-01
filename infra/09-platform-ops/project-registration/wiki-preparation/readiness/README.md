@@ -1,13 +1,13 @@
 ---
 title: "Readiness matrix와 인계 경계"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 ---
 
 # Readiness matrix와 인계 경계
@@ -39,7 +39,7 @@ updated: "2026-11-20"
 | 영역 | 현재 처분 | 후속 소유·전제 |
 |---|---|---|
 | 기존 엔진·Traefik·OIDC 계약 | VERIFY_RUNTIME | P03의 기존 서비스 endpoint·port 조건과 미래 Wiki exact Task |
-| 네 schema·합성 fixture·pure helper | NO_CHANGE | 준비 산출물 소스 수용; 현재 P09 35개와 기존 generic 등록 8개 시험 PASS. 실제 원천·권리·ACL 검증은 미래 구현의 조건 |
+| 세 schema(consumer-manifest·source-artifact·job-outbox-handoff)·합성 fixture·pure helper | NO_CHANGE | 준비 산출물 소스 수용; 2026-12-01 `main` `85b4ae672`에서 준비 시험 33개 PASS(SPEC-0274 TSK-0010). 네 번째 blog-data-handoff는 `99f74ada0`에서 은퇴했고, 은퇴 전 P09 35개와 generic 등록 8개 PASS는 당시 기록입니다. 실제 원천·권리·ACL 검증은 미래 구현의 조건 |
 | 공통 등록·gate 등록 | NO_CHANGE | 로컬 main에 통합된 manifest·workflow 등록을 실제 검사해 PASS. 현재 준비 범위 독립 검토 승인. 원래 hosted CI 실패는 이력으로 보존하며 현재 전달 경로는 로컬 main |
 | 제품 brief/license/main release | BLOCKED_FACTS | 원문·권리·검증된 release 확인 전 bootstrap 금지 |
 | 실제 source 권리·ACL·credentials | BLOCKED_FACTS | 독립 승인·발급·회전·복구 경계 |
