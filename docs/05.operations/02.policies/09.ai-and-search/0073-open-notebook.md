@@ -1,13 +1,13 @@
 ---
 title: "Open Notebook Operations Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0073"
 parent_ids:
@@ -48,7 +48,7 @@ provider 자격 증명, 암호화 키가 하나의 복구 경계를 이룬다.
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- [Laboratory 아키텍처](../../../02.architecture/01.descriptions/0011-laboratory-architecture.md)
+- [Open Notebook Usage Guide](../../01.guides/09.ai-and-search/0073-open-notebook.md)
 
 - [Open Notebook Compose 소스](../../../../infra/08-ai/open-notebook/docker-compose.yml)
 

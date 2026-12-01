@@ -1,6 +1,6 @@
 ---
 title: "Operational Readiness Closure Requirements"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
@@ -210,14 +210,13 @@ requirement once every condition is met.
 ###### Downstream Links
 <!-- core-payload-level:4 -->
 
-- **Architecture Description**: [AD-0028 Operational Readiness Closure](../02.architecture/01.descriptions/0028-operational-readiness-closure.md)
+- **Current owner**: [Agent Quality and Security Standards](../00.workspace/04.quality/quality-standards.md)
 - **Implementation**: `scripts/operations/check-compose-core-readiness.sh`,
   `scripts/security/verify-sample-service-supply-chain.sh`,
   `scripts/validation/check-supply-chain-policy.py`,
   `scripts/operations/rehearse-sample-service-delivery.sh`
 - **Sample artifact**: `examples/sample-web-service/`
 - **Operations**: [Release management runbook](../05.operations/03.runbooks/10.platform-and-backup/0009-release-management.md)
-- **Decision**: [ADR-0028 Local-Isolated Readiness Evidence](../02.architecture/02.decisions/0028-local-isolated-readiness-evidence.md)
 - **Retired**: REQ-0025-FR-0003 required a synthetic PostgreSQL 17 to 18
   logical backup, restore, upgrade, and integrity rehearsal, implemented by
   `rehearse-postgres-logical-upgrade.sh` and runbook RUN-0032. Both were

@@ -1,13 +1,13 @@
 ---
 title: "MLflow Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0088"
 parent_ids:
@@ -60,7 +60,7 @@ MLflow tracking server를 쓰는 MLOps·데이터 과학 운영자를 위한 문
 
 - [Policy](../../02.policies/13.analytics-and-data-quality/0088-mlflow.md) (`POL-0088`)
 - [Runbook](../../03.runbooks/13.analytics-and-data-quality/0088-mlflow.md) (`RUN-0088`)
-- [Laboratory architecture](../../../02.architecture/01.descriptions/0011-laboratory-architecture.md)
+- [MLflow Operations Policy](../../02.policies/13.analytics-and-data-quality/0088-mlflow.md)
 
 ###### Related Documents
 <!-- core-payload-level:4 -->

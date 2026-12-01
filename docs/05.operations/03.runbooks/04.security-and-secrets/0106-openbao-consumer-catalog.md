@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Consumer Migration and Secret Catalog"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0106"
 parent_ids:
@@ -51,7 +51,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - 공통 OpenBao 운영: [RUN-0085](0085-openbao.md)
 - [Implementation](../../../../infra/03-security/openbao/docker-compose.yml)과 [version projection](../../../../infra/tech-stack.versions.json)이 런타임 고정 버전을 소유한다.
 - [Guide](../../01.guides/04.security-and-secrets/0085-openbao.md), [Policy](../../02.policies/04.security-and-secrets/0085-openbao.md)
-- 관장 architecture: [AD-0003](../../../02.architecture/01.descriptions/0003-security-architecture.md)
+- 관장 정책: [POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md)
 
 - [운영 인덱스](../../README.md)
 

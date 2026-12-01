@@ -1,13 +1,13 @@
 ---
 title: "WireMock Operations Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0092"
 parent_ids:
@@ -49,7 +49,7 @@ journal을 기록하고, load override 모드는 journal을 기록하지 않는�
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- [Platform Operations·Quality 아키텍처](../../../02.architecture/01.descriptions/0009-tooling-architecture.md)
+- [WireMock Usage Guide](../../01.guides/12.testing-and-quality/0092-wiremock.md)
 - [WireMock Compose source](../../../../infra/11-quality/wiremock/docker-compose.yml)
 
 ##### Applies To

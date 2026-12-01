@@ -1,13 +1,13 @@
 ---
 title: "JupyterLab Operations Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0089"
 parent_ids:
@@ -48,7 +48,7 @@ JupyterLab은 임의의 코드를 실행한다. kernel이나 terminal에 도달�
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- [Laboratory architecture](../../../02.architecture/01.descriptions/0011-laboratory-architecture.md)
+- [LAB Promotion Policy](../../02.policies/15.labs/0107-lab-promotion.md)
 - SPEC-0262 Analytics labs migration
 - [Image Dockerfile](../../../../labs/jupyterlab/Dockerfile) and [derived version projection](../../../../infra/tech-stack.versions.json)
 - [JupyterLab Compose source](../../../../labs/jupyterlab/docker-compose.yml)

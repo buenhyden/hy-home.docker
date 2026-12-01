@@ -1,6 +1,6 @@
 ---
 title: "Agent Quality and Security Standards"
-version: "3.2.0"
+version: "3.2.1"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -199,9 +199,9 @@ policy. Each former rule keeps its meaning at its product owner:
 
 | Former rule | Product owner |
 | --- | --- |
-| QUALITY-STANDARDS-R8, R15 (network boundaries and isolation) | [REQ-0023-FR-0001](../../01.requirements/0023-standardize-infra-net.md) and [AD-0026](../../02.architecture/01.descriptions/0026-standardize-infra-net.md) |
+| QUALITY-STANDARDS-R8, R15 (network boundaries and isolation) | [REQ-0023-FR-0001](../../01.requirements/0023-standardize-infra-net.md) and [Service Interface Network Policy](../../05.operations/02.policies/02.gateway-and-networking/0111-service-interface-network.md) |
 | QUALITY-STANDARDS-R9 (least-privilege runtime defaults) | [POL-0006-R43](../../05.operations/02.policies/01.common/0006-infrastructure-optimization-governance.md) |
-| QUALITY-STANDARDS-R10 (central authentication) | [REQ-0002-FR-0001 and FR-0002](../../01.requirements/0002-auth.md), with the Keycloak choice in [ADR-0002](../../02.architecture/02.decisions/0002-keycloak-oauth2-proxy-choice.md) |
+| QUALITY-STANDARDS-R10 (central authentication) | [REQ-0002-FR-0001 and FR-0002](../../01.requirements/0002-auth.md), with the Keycloak choice in [02-Auth Keycloak Operations Policy](../../05.operations/02.policies/03.identity-and-access/0014-keycloak.md) |
 | QUALITY-STANDARDS-R11 (least-privilege RBAC/ABAC) | [POL-0006-R45](../../05.operations/02.policies/01.common/0006-infrastructure-optimization-governance.md) |
 | QUALITY-STANDARDS-R13 (Docker secrets or OpenBao flow) | [REQ-0003-FR-0001 and FR-0002](../../01.requirements/0003-security.md) and [POL-0006-R2](../../05.operations/02.policies/01.common/0006-infrastructure-optimization-governance.md) |
 | QUALITY-STANDARDS-R14 (container hardening) | [POL-0006-R44](../../05.operations/02.policies/01.common/0006-infrastructure-optimization-governance.md), still a manual review expectation |

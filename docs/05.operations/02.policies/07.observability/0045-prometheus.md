@@ -1,6 +1,6 @@
 ---
 title: "Prometheus Operations Policy"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -50,7 +50,7 @@ procedure는 해당 runbook에 있다.
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- Declared parent: [Observability Architecture Description](../../../02.architecture/01.descriptions/0006-observability-architecture.md) (`AD-0006`)
+- Declared parent: [Observability optimization hardening policy](0044-observability-optimization-hardening.md)
 
 - [Runtime image declarations](../../../../infra/06-observability/docker-compose.yml)
 

@@ -1,13 +1,13 @@
 ---
 title: "Gatus Runbook"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0087"
 parent_ids:
@@ -52,7 +52,7 @@ Gatus 준비 상태, 프로브 결과 누락 또는 승인된 배포와 복구�
 
 ##### Targets
 
-- [AD-0031](../../../02.architecture/01.descriptions/0031-home-development-host.md)
+- [Host storage placement policy](../../02.policies/10.platform-and-backup/0102-host-storage-placement.md)
 - Subject peers: [Guide](../../01.guides/07.observability/0087-gatus.md) (`GDE-0087`), [Policy](../../02.policies/07.observability/0087-gatus.md) (`POL-0087`)
 
 - 런타임 핀은 Compose/Dockerfile 선언이 소유하며,

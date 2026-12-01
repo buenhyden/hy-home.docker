@@ -1,13 +1,13 @@
 ---
 title: "System Operations Diagnostic Runbook"
-version: "1.0.1"
+version: "1.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0099"
 parent_ids:
@@ -53,7 +53,6 @@ Actual inputs and preconditions are those declared by the role payload below.
 ##### Targets
 
 - [GDE-0099](../../01.guides/01.common/0099-system-operations.md): 사용자·데이터 경로와 공통 의존성.
-- [AD-0031](../../../02.architecture/01.descriptions/0031-home-development-host.md): 호스트 구조와 실패 영역.
 - [POL-0006](../../02.policies/01.common/0006-infrastructure-optimization-governance.md), [POL-0078](../../02.policies/01.common/0078-compose-profile-vocabulary.md): 공통 통제와 선택.
 
 - [전체 Runbook](../../../../README.md), [Operations](../../README.md)

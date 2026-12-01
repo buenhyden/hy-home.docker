@@ -1,6 +1,6 @@
 ---
 title: "08-AI Optimization Hardening Operations Policy"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -47,7 +47,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- Declared parent: [AI Infrastructure Architecture Description](../../../02.architecture/01.descriptions/0008-ai-architecture.md) (`AD-0008`)
+- Declared parent: [08-AI Optimization Hardening Usage Guide](../../01.guides/09.ai-and-search/0058-ai-optimization-hardening.md)
 
 - 런타임 고정값은 Compose/Dockerfile 선언이 소유하며 [파생 이미지 목록](../../../../infra/tech-stack.versions.json)은 드리프트 검증에 사용한다.
 
@@ -100,7 +100,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0058-R27 | Crawl4AI 격리(ComfyUI는 퇴역) | 필수: 해당 Runbook의 통제를 따른다 | none | none |
 
 - **Required**:
-  - Ollama는 HOME 서비스가 아니다. Windows 호스트의 native Ollama가 서버 A만 허용하는 방화벽 규칙 뒤에서 듣는다([ADR-0064](../../../02.architecture/02.decisions/0064-ollama-on-server-b.md), SPEC-0271). HOME에 `ollama` 서비스·gateway route·`ollama-api` 자격을 다시 두지 않는다.
+  - Ollama는 HOME 서비스가 아니다. Windows 호스트의 native Ollama가 서버 A만 허용하는 방화벽 규칙 뒤에서 듣는다([Ollama Operations Policy](0056-ollama.md), SPEC-0271). HOME에 `ollama` 서비스·gateway route·`ollama-api` 자격을 다시 두지 않는다.
     Open WebUI는 gateway route 없는 독립 LAB이며 `LAB_HOST_BIND_IP`에만 게시하고 native
     Keycloak OIDC를 유지한다.
   - Ollama 동시성·적재·큐 상한은 Windows 호스트의 native 설정이 소유한다.

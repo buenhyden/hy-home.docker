@@ -1,13 +1,13 @@
 ---
 title: "RedisInsight Operations Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0076"
 parent_ids:
@@ -48,7 +48,7 @@ RedisInsight는 OPTIONAL 자격 증명 보유 관리자 클라이언트다. Gate
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- [Laboratory 아키텍처](../../../02.architecture/01.descriptions/0011-laboratory-architecture.md)
+- [Lab promotion policy](../15.labs/0107-lab-promotion.md)
 
 - [RedisInsight Compose 소스](../../../../infra/04-data/redisinsight/docker-compose.yml)
 

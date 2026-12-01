@@ -1,13 +1,13 @@
 ---
 title: "Ollama Usage Guide"
-version: "4.0.2"
+version: "4.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0056"
 parent_ids:
@@ -68,13 +68,13 @@ Actual inputs and preconditions are those declared by the role payload below.
 <!-- core-payload-level:4 -->
 
 - Declared parent: [Ollama Operations Policy](../../02.policies/09.ai-and-search/0056-ollama.md) (`POL-0056`)
-- Governing authority: [AI Infrastructure Architecture Description](../../../02.architecture/01.descriptions/0008-ai-architecture.md) (`AD-0008`)
+- Governing authority: [Ollama Operations Policy](../../02.policies/09.ai-and-search/0056-ollama.md)
 - Subject peers: [Policy](../../02.policies/09.ai-and-search/0056-ollama.md) (`POL-0056`), [Runbook](../../03.runbooks/09.ai-and-search/0056-ollama.md) (`RUN-0056`)
 
 - [Ollama Compose](../../../../infra/08-ai/ollama/docker-compose.yml)(`ollama-exporter`만 선언)
 - [Ollama server configuration](https://docs.ollama.com/faq#how-do-i-configure-ollama-server): `OLLAMA_HOST`로 listener 주소와 포트를 함께 지정한다.
 - [Ollama release notes](https://github.com/ollama/ollama/releases), [tev1 model page](https://ollama.com/library/tev1)
-- 서버 B 배치는 ADR-0064가 소유한다. HOME에는 fallback engine이 없다.
+- 서버 B 배치는 [Ollama 정책](../../02.policies/09.ai-and-search/0056-ollama.md)이 소유한다. HOME에는 fallback engine이 없다.
 
 #### Prerequisites
 
@@ -187,10 +187,10 @@ docker compose exec ollama-exporter sh -lc 'wget -q -O- "http://localhost:${OLLA
 <!-- core-payload-level:4 -->
 
 - **목적·분류**: 엔진은 서버 B의 native Ollama이고, `ollama-exporter`는 소유자가 확인한 HOME metric 서비스다.
-- **profile·구현 소유권**: `ai`/`ai-llm`/`ollama` profile은 `ollama-exporter`만 선택한다. [Compose](../../../../infra/08-ai/ollama/docker-compose.yml)가 exporter 구현을 소유하고 서버 B 설치는 ADR-0064와 RUN-0056이 기록한다.
+- **profile·구현 소유권**: `ai`/`ai-llm`/`ollama` profile은 `ollama-exporter`만 선택한다. [Compose](../../../../infra/08-ai/ollama/docker-compose.yml)가 exporter 구현을 소유하고 서버 B 설치는 Ollama 정책과 RUN-0056이 기록한다.
 - **흐름·의존성**: HOME client는 LAN으로 서버 B를 호출하고 exporter는 Prometheus에 제공할 metric을 위해 서버 B API를 읽는다. 서버 B가 내려가면 모든 소비자가 실패한다.
 - **상태·환경 설정**: 모델 manifest/blob은 서버 B에만 있고 HOME restic은 백업하지 않는다. model 이름, source, digest, license와 호환성 evidence를 보존한다. 설정 변수는 secret이 아니다.
-- **자원·보안**: Ollama에는 인증이 없으며 방화벽 규칙이 유일한 경계다. 허용 주소는 서버 A의 192.168.0.13·`192.168.0.14`뿐이다. 검토하지 않은 model/tool content를 실행하지 않는다.
+- **자원·보안**: Ollama에는 인증이 없으며 방화벽 규칙이 유일한 경계다. 허용 주소는 서버 A의 192.168.0.13·`192.168.0.14`뿐이다. 서버 A와 서버 B 사이 LAN 트래픽은 암호화되지 않는다. 검토하지 않은 model/tool content를 실행하지 않는다.
 - **정상 사용·수명 주기**: 서버 A에서 `/api/tags`와 대표 inference를 검증하고 exporter 신호를 관찰한다. 갱신이나 model migration 전에 digest와 출처를 기록하고, 변경 뒤 inference와 소비자 연동을 다시 확인한다.
 - **공식 문서·license**: 공식 [Ollama 저장소](https://github.com/ollama/ollama)와 release note를 따른다. Ollama에는 MIT license가 적용된다. 각 model의 별도 조건도 기록하고 검토해야 한다.
 

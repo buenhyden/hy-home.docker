@@ -1,13 +1,13 @@
 ---
 title: "Ollama Operations Policy"
-version: "4.0.0"
+version: "4.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0056"
 parent_ids:
@@ -42,12 +42,12 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Objective
 
-이 문서는 서버 B(192.168.0.22)의 native Ollama 운영 정책(ADR-0064)을 정의한다. 제한된 GPU 자원(RTX 4060 8 GB)에서 안정적으로 추론 서비스를 제공하기 위해 모델 도입 기준, 리소스 사용 한계, 장애 대응 기준을 규정한다.
+이 문서는 서버 B(192.168.0.22)의 native Ollama 운영 정책을 정의한다. 제한된 GPU 자원(RTX 4060 8 GB)에서 안정적으로 추론 서비스를 제공하기 위해 모델 도입 기준, 리소스 사용 한계, 장애 대응 기준을 규정한다.
 
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- Declared parent: [AI Infrastructure Architecture Description](../../../02.architecture/01.descriptions/0008-ai-architecture.md) (`AD-0008`)
+- Declared parent: [Ollama Usage Guide](../../01.guides/09.ai-and-search/0056-ollama.md)
 
 - 런타임 고정값은 Compose/Dockerfile 선언이 소유하며 [파생 이미지 목록](../../../../infra/tech-stack.versions.json)은 드리프트 검증에 사용한다.
 
@@ -149,6 +149,7 @@ Ollama 추론 엔진 운영 전반:
 
 - 배포 전:
   - `bash scripts/hardening/check-all-hardening.sh 08-ai`
+  - `tests/validation/test_compose_baseline_gates.py::OllamaPortContractTests::test_ollama_runs_on_server_b_and_home_keeps_only_its_exporter`와 `tests/validation/test_p02_service_contracts.py::SsoOnlyIngressContractTests::test_comfyui_is_retired_from_home`: HOME Compose에 `ollama` 또는 `comfyui` service나 route가 남으면 실패
   - `HYHOME_COMPOSE_PROFILES="core ai" bash scripts/validation/validate-docker-compose.sh`
   - 서버 A에서 `/api/tags` 응답 정상, `/api/ps`의 `size_vram`이 `size`와 같음
   - 대상 모델 추론 smoke test 성공
@@ -170,6 +171,7 @@ Ollama 추론 엔진 운영 전반:
 - 금지 사항(POL-0056): R11-R13은 수동 검토나 승인에 의존한다; R10에는 정책이 지정한 검사가 없다.
 - 모델 lifecycle(POL-0056): R15, R21은 수동 검토나 승인에 의존한다; R14, R16-R20에는 정책이 지정한 검사가 없다.
 - 용량 경계(POL-0056): R23은 수동 검토나 승인에 의존한다; R22에는 정책이 지정한 검사가 없다.
+- 두 계약 테스트는 HOME Compose 렌더링에서 `ollama`·`comfyui` service와 route의 부재만 확인하며 서버 B의 방화벽, 모델, GPU 상태는 증명하지 않는다.
 - 배포 전 `check-all-hardening.sh 08-ai`, `validate-docker-compose.sh`, `/api/tags`, 추론 smoke test는 Mechanisms에 나열될 뿐 규칙별로 지정되지 않는다.
 - VRAM/응답 지연/모델 로드 실패율 모니터링은 운영 중 관측이며 통과 기준이 되는 검사 이름이 없다.
 - 동시성 확대와 한도 적정성은 측정 근거를 요구하나 이를 검사하는 자동 점검은 지정되어 있지 않다.

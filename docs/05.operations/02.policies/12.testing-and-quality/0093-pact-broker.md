@@ -1,13 +1,13 @@
 ---
 title: "Pact Broker Operations Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0093"
 parent_ids:
@@ -48,7 +48,7 @@ verify를 할 수 있는지, 그리고 어디까지 도달할 수 있는지가 �
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- [Platform Operations·Quality 아키텍처](../../../02.architecture/01.descriptions/0009-tooling-architecture.md)
+- [Pact Broker Usage Guide](../../01.guides/12.testing-and-quality/0093-pact-broker.md)
 - [Pact Broker Compose source](../../../../infra/11-quality/pact-broker/docker-compose.yml)
 
 ##### Applies To

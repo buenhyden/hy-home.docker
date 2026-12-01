@@ -1,13 +1,13 @@
 ---
 title: "Ollama Runbook"
-version: "2.4.1"
+version: "2.4.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0056"
 parent_ids:
@@ -54,11 +54,11 @@ Actual inputs and preconditions are those declared by the role payload below.
 ##### Targets
 
 - Declared parent: [Ollama Usage Guide](../../01.guides/09.ai-and-search/0056-ollama.md) (`GDE-0056`)
-- Governing authority: [AI Infrastructure Architecture Description](../../../02.architecture/01.descriptions/0008-ai-architecture.md) (`AD-0008`)
+- Governing authority: [Ollama Operations Policy](../../02.policies/09.ai-and-search/0056-ollama.md)
 - Subject peers: [Guide](../../01.guides/09.ai-and-search/0056-ollama.md) (`GDE-0056`), [Policy](../../02.policies/09.ai-and-search/0056-ollama.md) (`POL-0056`)
 
 - [ollama-exporter Compose](../../../../infra/08-ai/ollama/docker-compose.yml)
-- 서버 B 배치 결정은 ADR-0064가, 계획 기록은 SPEC-0271이 소유한다. HOME Compose는 `ollama-exporter`만 선언한다.
+- 서버 B 배치는 [Ollama 정책](../../02.policies/09.ai-and-search/0056-ollama.md)이, 계획 기록은 SPEC-0271이 소유한다. HOME Compose는 `ollama-exporter`만 선언한다.
 
 - [Operations index](../../README.md)
 - [Usage guide](../../01.guides/09.ai-and-search/0056-ollama.md)
@@ -165,7 +165,7 @@ Open WebUI는 HOME network 밖의 독립 LAB이며 승인된 endpoint(이제 서
 ###### Server B Ollama
 <!-- core-payload-level:4 -->
 
-ADR-0064에 따라 Ollama는 서버 B(192.168.0.22, Windows, RTX 4060 8 GB)의 native 설치로 운영한다.
+Ollama 정책에 따라 Ollama는 서버 B(192.168.0.22, Windows, RTX 4060 8 GB)의 native 설치로 운영한다.
 이 저장소는 서버 B의 Ollama를 배포·관리하지 않고 이 절차만 기록한다. HOME 서비스와 서버 A의
 host 프로그램은 `http://192.168.0.22:11434`, 서버 B의 프로그램은 `http://127.0.0.1:11434`를 쓴다.
 HOME에는 fallback engine이 없으므로 서버 B가 내려가면 모든 소비자가 실패한다.

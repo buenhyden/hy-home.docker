@@ -1,13 +1,13 @@
 ---
 title: "Shared Storybook Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0101"
 parent_ids:
@@ -58,7 +58,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 <!-- core-payload-level:4 -->
 
 - Artifact: `GDE-0101`; governing policy: `POL-0101`.
-- 역사적 source/static 완료 근거: `SPEC-0206`. 승인된 [AD-0031](../../../02.architecture/01.descriptions/0031-home-development-host.md)이 아키텍처를 소유한다. HOME 배포에는 별도의 승인과 실행 증거가 필요하다.
+- 역사적 source/static 완료 근거: `SPEC-0206`. 승인된 [System Operations Guide](../01.common/0099-system-operations.md)이 아키텍처를 소유한다. HOME 배포에는 별도의 승인과 실행 증거가 필요하다.
 - Runtime declaration: `infra/13-experience/storybook/docker-compose.yml`.
 
 ###### Related Documents

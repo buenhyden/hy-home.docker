@@ -1,13 +1,13 @@
 ---
 title: "SearXNG Usage Guide"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-25"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0110"
 parent_ids:
@@ -59,7 +59,7 @@ SearXNG는 HOME의 공유 메타검색 서비스다. 컨테이너는 internal `s
 
 - [Policy](../../02.policies/09.ai-and-search/0110-searxng.md) (`POL-0110`)
 - [Runbook](../../03.runbooks/09.ai-and-search/0110-searxng.md) (`RUN-0110`)
-- [AI architecture](../../../02.architecture/01.descriptions/0008-ai-architecture.md)
+- [SearXNG Operations Policy](../../02.policies/09.ai-and-search/0110-searxng.md)
 
 - [SearXNG documentation](https://docs.searxng.org/)
 - [n8n guide](../08.workflows-and-automation/0053-n8n.md)

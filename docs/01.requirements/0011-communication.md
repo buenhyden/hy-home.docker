@@ -1,13 +1,13 @@
 ---
 title: "Communication Tier (10-communication) Requirements"
-version: "2.0.0"
+version: "2.0.1"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "requirements"
 artifact_id: "REQ-0011"
 created: "2026-03-26"
@@ -157,10 +157,9 @@ and accepts the requirement once they are met.
 ###### Downstream Links
 <!-- core-payload-level:4 -->
 
-- **Architecture Description**: [0010-communication-architecture.md](../02.architecture/01.descriptions/0010-communication-architecture.md)
+- **Current owner**: [Mailpit Policy](../05.operations/02.policies/11.mail-and-notifications/0084-mailpit.md)
 - **Spec**: [SPEC-0262 LAB migration](../03.specs/0262-analytics-labs-migration/spec.md)
   and [SPEC-0263 LAB promotion contract](../03.specs/0263-lab-promotion-contract/spec.md)
-- **ADR**: [ADR-0054 Mailpit in HOME and Stalwart as a LAB](../02.architecture/02.decisions/0054-mailpit-home-stalwart-lab.md)
 - **Retired domain Spec SPEC-0011** (communication): replaced by the
   communication guides, policies and runbooks in the operations catalog under
   `docs/05.operations/`.

@@ -1,13 +1,13 @@
 ---
 title: "Edge Routing Stack Operations"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0012"
 created: "2026-07-06"
@@ -58,7 +58,7 @@ Infrastructure Operator, Backend Developer, Contributor가 `01-gateway` 티어�
 ###### Boundaries
 <!-- core-payload-level:4 -->
 
-- Governing authority: [Gateway Tier Architecture Description](../../../02.architecture/01.descriptions/0001-gateway-architecture.md) (`AD-0001`)
+- Governing authority: [Gateway Traefik Operations Policy](../../02.policies/02.gateway-and-networking/0013-traefik.md) (`POL-0013`)
 - Subject peers: none — `0012` 번호를 공유하는 Policy나 Runbook이 없다.
 
 - Runtime pins: Compose/Dockerfile 선언이 authoritative이며, [curated version projection](../../../../infra/tech-stack.versions.json)은 drift 검증을 제공한다.

@@ -1,13 +1,13 @@
 ---
 title: "Terrakube"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-01"
 created: "2026-11-26"
 ---
 
@@ -142,7 +142,7 @@ Docker socket이 없습니다. Valkey 비밀번호는 명령행이 아닌 stdin�
 - Usage guide(`docs/05.operations/01.guides/15.labs/0069-terrakube.md`) (`GDE-0069`)
 - Operations policy(`docs/05.operations/02.policies/15.labs/0069-terrakube.md`) (`POL-0069`)
 - Runbook(`docs/05.operations/03.runbooks/15.labs/0069-terrakube.md`) (`RUN-0069`)
-- ADR-0062(`docs/02.architecture/02.decisions/0062-home-lab-membership.md`)
+- LAB 승격 정책(`docs/05.operations/02.policies/15.labs/0107-lab-promotion.md`)
 - [문서 인덱스](../../docs/README.md)
 
 ###### Observability and Recovery

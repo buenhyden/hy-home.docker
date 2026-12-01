@@ -1,13 +1,13 @@
 ---
 title: "ComfyUI Runbook (reinstall and restore)"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0081"
 parent_ids:
@@ -46,7 +46,7 @@ ComfyUI는 HOME에서 퇴역했다(ADR-0064, SPEC-0271 W7). 이 런북은 실행
 
 ##### Targets
 
-- 관장 architecture: [AD-0008](../../../02.architecture/01.descriptions/0008-ai-architecture.md)
+- 관장 architecture: [ComfyUI Policy (retired service)](../../02.policies/09.ai-and-search/0081-comfyui.md)
 - 대상 peer 문서: [Guide](../../01.guides/09.ai-and-search/0081-comfyui.md), [Policy](../../02.policies/09.ai-and-search/0081-comfyui.md)
 - [중앙 backup 정책](../../02.policies/10.platform-and-backup/0021-backup-and-restore.md)
 

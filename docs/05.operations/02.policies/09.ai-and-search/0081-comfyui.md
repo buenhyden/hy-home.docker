@@ -1,13 +1,13 @@
 ---
 title: "ComfyUI Policy (retired service)"
-version: "3.0.0"
+version: "3.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0081"
 parent_ids:
@@ -47,8 +47,8 @@ ComfyUI는 HOME에서 퇴역했다(ADR-0064, SPEC-0271 W7). 이 정책은 퇴역
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- 상위 아키텍처: [AD-0008](../../../02.architecture/01.descriptions/0008-ai-architecture.md)
-- 퇴역 결정: [ADR-0064](../../../02.architecture/02.decisions/0064-ollama-on-server-b.md)
+- 상위 아키텍처: [ComfyUI Guide (retired service record)](../../01.guides/09.ai-and-search/0081-comfyui.md)
+- 퇴역 결정: [Ollama Operations Policy](0056-ollama.md)
 - 설정 기록: [GDE-0081](../../01.guides/09.ai-and-search/0081-comfyui.md)가 제거된 Dockerfile과 Compose 원본을 보존한다.
 
 ##### Applies To

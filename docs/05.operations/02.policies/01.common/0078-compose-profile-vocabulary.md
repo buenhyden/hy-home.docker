@@ -1,13 +1,13 @@
 ---
 title: "Compose Profile Vocabulary Policy"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0078"
 created: "2026-09-04"
@@ -508,7 +508,7 @@ MinIO 및 ADR-0010의 MailHog 표기는 당시 결정 문맥이며, 현행 sourc
 선언 상한(CPU 합계 / 메모리 MiB 합계)이며 측정값이 아니다. 보존 데이터는 그 그룹의
 named volume 또는 bind 경로이고, 퇴역 시 함께 다룰 상태다.
 
-[ADR-0062](../../../02.architecture/02.decisions/0062-home-lab-membership.md#follow-up)가 결정한
+[POL-0107](../15.labs/0107-lab-promotion.md)이 소유하는 HOME·LAB 구분에 따른
 독립 LAB 이동과 단일 OpenSearch 퇴역은 후속 변경이다. ComfyUI는 ADR-0064로 HOME에서 퇴역했다. Neo4j, Open Notebook과
 SurrealDB, Pact Broker, WireMock은 이동 전까지 각 루트 profile에 남는다. Terrakube는 2026-11-26에
 LAB `lab-terrakube`로 이전했다.

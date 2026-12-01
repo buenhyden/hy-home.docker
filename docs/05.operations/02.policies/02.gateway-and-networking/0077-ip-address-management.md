@@ -1,13 +1,13 @@
 ---
 title: "Compose Network Membership Operations Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0077"
 parent_ids:
@@ -47,9 +47,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- 상위 문서: [Compose Network Segmentation Architecture Description](../../../02.architecture/01.descriptions/0026-standardize-infra-net.md) (`AD-0026`)
-
-- [Compose network segmentation architecture](../../../02.architecture/01.descriptions/0026-standardize-infra-net.md)
+- Current owner: 이 정책이 Compose network 분할과 membership·주소 규칙을 소유한다.
 
 ##### Applies To
 

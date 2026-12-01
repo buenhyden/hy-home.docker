@@ -1,13 +1,13 @@
 ---
 title: "06-Observability Optimization Hardening Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0044"
 parent_ids:
@@ -61,7 +61,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 <!-- core-payload-level:4 -->
 
 - Declared parent: [Observability Optimization Hardening Policy](../../02.policies/07.observability/0044-observability-optimization-hardening.md) (`POL-0044`)
-- Governing authority: [Observability Architecture Description](../../../02.architecture/01.descriptions/0006-observability-architecture.md) (`AD-0006`)
+- Governing authority: [Observability optimization hardening policy](../../02.policies/07.observability/0044-observability-optimization-hardening.md)
 - Subject peers: [Policy](../../02.policies/07.observability/0044-observability-optimization-hardening.md) (`POL-0044`), [Runbook](../../03.runbooks/07.observability/0044-observability-optimization-hardening.md) (`RUN-0044`)
 
 - [Observability Compose](../../../../infra/06-observability/docker-compose.yml)

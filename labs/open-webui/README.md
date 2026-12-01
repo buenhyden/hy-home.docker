@@ -1,13 +1,13 @@
 ---
 title: "Open WebUI"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 created: "2025-11-12"
 ---
 
@@ -137,7 +137,7 @@ UI는 `${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_OPEN_WEBUI_HOST_PORT:-18095}` -> 808
 - Usage guide(`docs/05.operations/01.guides/15.labs/0057-open-webui.md`) (`GDE-0057`)
 - Operations policy(`docs/05.operations/02.policies/15.labs/0057-open-webui.md`) (`POL-0057`)
 - Runbook(`docs/05.operations/03.runbooks/15.labs/0057-open-webui.md`) (`RUN-0057`)
-- ADR-0062(`docs/02.architecture/02.decisions/0062-home-lab-membership.md`)
+- LAB 승격 정책(`docs/05.operations/02.policies/15.labs/0107-lab-promotion.md`)
 - [문서 인덱스](../../docs/README.md)
 - [15-labs runbooks](../../docs/05.operations/03.runbooks/15.labs/README.md): RUN-0107 lab-promotion
 

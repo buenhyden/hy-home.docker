@@ -1,13 +1,13 @@
 ---
 title: "Kafka Operations Policy"
-version: "3.0.0"
+version: "3.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0036"
 parent_ids:
@@ -55,6 +55,8 @@ Actual inputs and preconditions are those declared by the role payload below.
   그곳에 유지된다.
 
 ##### Applies To
+
+Kafka KRaft(ZooKeeper 없음)는 HOME의 유일한 messaging broker이며 RabbitMQ는 플랫폼에 없다. task-queue broker를 추가하려면 새 결정이 필요하다. 다중 broker topology는 `labs/kafka-cluster` LAB에 남으며 POL-0107 승격 전에는 HOME으로 옮기지 않는다. Kafbat UI는 `gateway-standard-chain@file`만 적용하고 native OIDC를 쓰며 image tag는 고정한다. HOME broker REST proxy는 제거되었다.
 
 Kafka-family 서비스는 OPTIONAL로 유지된다. 활성화 전에 이름이 지정된
 producer/consumer와 승인된 capacity, retention, security, recovery 계획이

@@ -1,13 +1,13 @@
 ---
 title: "Alloy Readiness and Pipeline Recovery Runbook"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0040"
 parent_ids:
@@ -56,7 +56,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ##### Targets
 
 - Declared parent: [Alloy Usage Guide](../../01.guides/07.observability/0040-alloy.md) (`GDE-0040`)
-- Governing authority: [Observability Architecture Description](../../../02.architecture/01.descriptions/0006-observability-architecture.md) (`AD-0006`)
+- Governing authority: [Observability optimization hardening policy](../../02.policies/07.observability/0044-observability-optimization-hardening.md)
 - Subject peers: [Guide](../../01.guides/07.observability/0040-alloy.md) (`GDE-0040`), [Policy](../../02.policies/07.observability/0040-alloy.md) (`POL-0040`)
 
 - [Runtime image declarations](../../../../infra/06-observability/docker-compose.yml)

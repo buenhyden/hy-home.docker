@@ -1,13 +1,13 @@
 ---
 title: "Platform Operations and Quality Optimization Hardening Usage Guide"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0063"
 parent_ids:
@@ -63,7 +63,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 <!-- core-payload-level:4 -->
 
 - 상위 문서: [Platform Operations and Quality Optimization Hardening Operations Policy](../../02.policies/10.platform-and-backup/0063-tooling-optimization-hardening.md) (`POL-0063`)
-- 설계 근거: [Platform Operations·Quality 아키텍처](../../../02.architecture/01.descriptions/0009-tooling-architecture.md) (`AD-0009`)
+- 설계 근거: [Tooling Optimization Hardening Policy](../../02.policies/10.platform-and-backup/0063-tooling-optimization-hardening.md)
 - 동일 주제 문서: [Policy](../../02.policies/10.platform-and-backup/0063-tooling-optimization-hardening.md) (`POL-0063`), [Runbook](../../03.runbooks/10.platform-and-backup/0063-tooling-optimization-hardening.md) (`RUN-0063`)
 
 현재 IaC helper는 OpenTofu다. 기존 Terraform workspace는 [Terraform 이관](0082-opentofu.md#terraform-이관)을 따른다. Syncthing runtime은 제거되었으며 현재 하드닝 기동 대상에 포함하지 않는다.

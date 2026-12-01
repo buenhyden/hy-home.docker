@@ -1,13 +1,13 @@
 ---
 title: "CouchDB Cluster Triage Runbook"
-version: "3.0.0"
+version: "3.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0026"
 parent_ids:
@@ -58,7 +58,7 @@ CouchDB cluster-init과 세 노드 health evidence를 수집하고, 현재 구�
 대상: `couchdb-1`, `couchdb-2`, `couchdb-3`, `couchdb-cluster-init`.
 
 - Declared parent: [CouchDB Usage Guide](../../01.guides/15.labs/0026-couchdb.md) (`GDE-0026`)
-- Governing authority: [Data Tier (04-data) Architecture Description](../../../02.architecture/01.descriptions/0004-data-architecture.md) (`AD-0004`)
+- Governing authority: [Backup and Restore Policy](../../02.policies/10.platform-and-backup/0021-backup-and-restore.md)
 - Subject peers: [Guide](../../01.guides/15.labs/0026-couchdb.md) (`GDE-0026`), [Policy](../../02.policies/15.labs/0026-couchdb.md) (`POL-0026`)
 
 - [Compose implementation: labs/couchdb/docker-compose.yml](../../../../labs/couchdb/docker-compose.yml)

@@ -1,13 +1,13 @@
 ---
 title: "LGTM Stack Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0042"
 created: "2026-03-25"
@@ -55,7 +55,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Boundaries
 <!-- core-payload-level:4 -->
 
-- Governing authority: [Observability Architecture Description](../../../02.architecture/01.descriptions/0006-observability-architecture.md) (`AD-0006`)
+- Governing authority: [Observability optimization hardening policy](../../02.policies/07.observability/0044-observability-optimization-hardening.md)
 - Subject peers: 없음. 번호 `0042`를 공유하는 Policy나 Runbook은 없다.
 
 - 런타임 고정값은 Compose/Dockerfile 선언이 소유하며 [파생 이미지 목록](../../../../infra/tech-stack.versions.json)은 드리프트 검증에 사용한다.

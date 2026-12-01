@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Guide"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0085"
 parent_ids:
@@ -57,7 +57,7 @@ OpenBao는 HOME secret control plane이다. 레거시 Vault runtime/data는 2026
 ###### Boundaries
 <!-- core-payload-level:4 -->
 
-- Governing architecture: [AD-0003](../../../02.architecture/01.descriptions/0003-security-architecture.md)
+- Governing policy: [POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md)
 - [Guide](0085-openbao.md), [Policy](../../02.policies/04.security-and-secrets/0085-openbao.md), [Runbook](../../03.runbooks/04.security-and-secrets/0085-openbao.md)
 - Official OpenBao OIDC auth method: <https://openbao.org/docs/auth/jwt/>
 - Official OpenBao token model: <https://openbao.org/docs/concepts/tokens/>

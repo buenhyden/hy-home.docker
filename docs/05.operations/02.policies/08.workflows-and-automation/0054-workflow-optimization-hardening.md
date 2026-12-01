@@ -1,13 +1,13 @@
 ---
 title: "07-Workflow Optimization Hardening Operations Policy"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0054"
 parent_ids:
@@ -47,7 +47,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- Declared parent: [Workflow Tier (07-workflow) Architecture Description](../../../02.architecture/01.descriptions/0007-workflow-architecture.md) (`AD-0007`)
+- Declared parent: [07-Workflow Optimization Hardening Usage Guide](../../01.guides/08.workflows-and-automation/0054-workflow-optimization-hardening.md)
 
 - 런타임 고정값은 Compose/Dockerfile 선언이 소유하며 [파생 이미지 목록](../../../../infra/tech-stack.versions.json)은 드리프트 검증에 사용한다.
 
@@ -63,7 +63,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Exclusions
 <!-- core-payload-level:4 -->
 
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
+- workflow tier는 orchestration metadata(DAG metadata, workflow 실행, queue task)를 소유한다. 비즈니스 payload 스키마와 DAG/workflow 내부 도메인 로직은 각 도메인이 소유하며 이 정책의 범위 밖이다.
+- multi-region 또는 cluster workflow 운영은 범위 밖이다.
 
 #### Rules
 
@@ -98,6 +99,11 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0054-R25 | n8n 카탈로그 확장 | 필수: credential store OpenBao 연계 모델 및 롤백 절차를 문서화한다 | 수동 | none |
 | POL-0054-R26 | 문자열 검사 통과 | 금지: 문자열 검사 통과로 n8n 버전·timeout·guard 결함을 닫음 | none | none |
 | POL-0054-R27 | 필수 통제 | 필수: 추가 소스 검토와 승인된 런타임 근거를 갖춘다 | 수동 | none |
+| POL-0054-R28 | 항상 | 필수: Airflow는 핵심 오케스트레이터, n8n은 통합 자동화 도구로 쓴다 | none | none |
+| POL-0054-R29 | 두 엔진 사이 호출 | 금지: 엔진 간 직접 상호 호출을 표준으로 만든다. 필요할 때만 API로 호출한다 | none | none |
+| POL-0054-R30 | 대용량 데이터 처리 | 금지: n8n으로 처리한다 | none | none |
+| POL-0054-R31 | 항상 | 필수: Airflow, n8n, OAuth2 Proxy가 `mng-valkey`를 공유함을 변경 영향 분석에 반영한다(`infra/02-auth/oauth2-proxy`, `infra/07-workflow/airflow`, n8n `N8N_VALKEY_HOST` 기본값이 모두 `mng-valkey`) | 수동 | none |
+| POL-0054-R32 | `mng-valkey` 중단 | 필수: Airflow와 n8n의 대기 작업이 모두 멈춘다고 취급하고 복구 확인에 두 엔진을 함께 포함한다 | none | none |
 
 - **Required**:
   - Airflow 공개 라우터는 `gateway-standard-chain@file`과 native Keycloak SSO를 유지한다. Flower는 `gateway-standard-chain@file,sso-errors@file,sso-auth@file`를 유지하고 n8n은 자체 로그인만 쓰므로 `gateway-standard-chain@file`만 유지한다(owner 결정 2026-11-09). Airflow double-auth 추가는 표준 복구가 아니다.
@@ -164,6 +170,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - 허용 사항(POL-0054): R15-R17에는 정책이 지정한 검사가 없다.
 - 금지 사항(POL-0054): R18-R20에는 정책이 지정한 검사가 없다.
 - 카탈로그 확장 승인(POL-0054): R21-R25은 수동 검토나 승인에 의존한다.
+- 엔진 역할과 공유 broker(POL-0054): R31은 수동 검토나 승인에 의존한다; R28-R30, R32에는 정책이 지정한 검사가 없다.
 - 정적 게이트 경계(POL-0054): R27은 수동 검토나 승인에 의존한다; R26에는 정책이 지정한 검사가 없다.
 - `check_07_workflow`는 파일과 일부 인증 문자열만 확인하며 Airflow double proxy-auth 거부 외에 어떤 규칙을 검증하는지 정책이 지정하지 않는다.
 - `check_07_workflow`는 runner 호환성, 선택 Dockerfile/guard, 모든 probe, DB/broker readiness, 로그인 성공을 증명하지 않으며 문자열 검사 통과로 n8n 버전, timeout, guard 결함을 닫지 않는다.

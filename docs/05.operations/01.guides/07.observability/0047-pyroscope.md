@@ -1,13 +1,13 @@
 ---
 title: "Pyroscope Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0047"
 parent_ids:
@@ -61,7 +61,7 @@ Pyroscope 서비스, 설정, storage, ingestion limit, Grafana/Alloy 연동 경�
 <!-- core-payload-level:4 -->
 
 - Declared parent: [Pyroscope Operations Policy](../../02.policies/07.observability/0047-pyroscope.md) (`POL-0047`)
-- Governing authority: [Observability Architecture Description](../../../02.architecture/01.descriptions/0006-observability-architecture.md) (`AD-0006`)
+- Governing authority: [Observability optimization hardening policy](../../02.policies/07.observability/0044-observability-optimization-hardening.md)
 - Subject peers: [Policy](../../02.policies/07.observability/0047-pyroscope.md) (`POL-0047`), [Runbook](../../03.runbooks/07.observability/0047-pyroscope.md) (`RUN-0047`)
 
 - [Observability Compose](../../../../infra/06-observability/docker-compose.yml)

@@ -1,13 +1,13 @@
 ---
 title: "Compose Network Membership Runbook"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0077"
 parent_ids:
@@ -50,7 +50,6 @@ Compose 서비스의 network membership과 고정 주소를 변경하거나 DNS/
 ##### Targets
 
 - 상위 Guide: [GDE-0077](../../01.guides/02.gateway-and-networking/0077-ip-address-management.md)
-- 구조: [AD-0026](../../../02.architecture/01.descriptions/0026-standardize-infra-net.md)
 - 통제: [POL-0077](../../02.policies/02.gateway-and-networking/0077-ip-address-management.md)
 
 - [Operations index](../../README.md)

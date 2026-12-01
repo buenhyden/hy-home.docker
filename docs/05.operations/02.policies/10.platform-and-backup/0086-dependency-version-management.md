@@ -1,13 +1,13 @@
 ---
 title: "Dependency Version Management Policy"
-version: "1.2.1"
+version: "1.2.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-27"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0086"
 parent_ids:
@@ -48,7 +48,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- [Home/Dev architecture](../../../02.architecture/01.descriptions/0031-home-development-host.md) (`AD-0031`)
+- [Host Storage Placement Policy](../../02.policies/10.platform-and-backup/0102-host-storage-placement.md)
 
 - [Runtime version projection](../../../../infra/tech-stack.versions.json)
 - [Repository Renovate policy](../../../../renovate.json5)

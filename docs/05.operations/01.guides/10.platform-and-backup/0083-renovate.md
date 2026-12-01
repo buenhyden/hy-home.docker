@@ -1,13 +1,13 @@
 ---
 title: "Renovate Guide"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0083"
 parent_ids:
@@ -58,7 +58,7 @@ systemd timer 동작을 확인하는 것이다. live run과 복구 절차는 [Re
 ###### Boundaries
 <!-- core-payload-level:4 -->
 
-- 설계 근거: [AD-0009](../../../02.architecture/01.descriptions/0009-tooling-architecture.md)
+- 설계 근거: [Tooling Optimization Hardening Policy](../../02.policies/10.platform-and-backup/0063-tooling-optimization-hardening.md)
 - 동일 주제 문서: [Policy](../../02.policies/10.platform-and-backup/0083-renovate.md), [Runbook](../../03.runbooks/10.platform-and-backup/0083-renovate.md)
 
 - [hyhome-renovate.service](../../../../infra/09-platform-ops/renovate/systemd/hyhome-renovate.service)

@@ -1,13 +1,13 @@
 ---
 title: "Application Authentication Integration Guide"
-version: "1.2.0"
+version: "1.2.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0079"
 parent_ids:
@@ -59,8 +59,6 @@ Keycloak, OAuth2 Proxy, Traefik, Kafbat UI, Airflow를 중복 인증 없이 연�
 <!-- core-payload-level:4 -->
 
 - Parent: [POL-0079](../../02.policies/03.identity-and-access/0079-application-auth-integration.md)
-- Decision: [ADR-0038](../../../02.architecture/02.decisions/0038-selective-native-oidc-for-native-auth-apps.md)
-- Architecture: [AD-0002](../../../02.architecture/01.descriptions/0002-auth-architecture.md)
 
 - 런타임 버전은 Compose/Dockerfile 선언이 소유하며, [파생 Compose 이미지 목록](../../../../infra/tech-stack.versions.json)은 drift 검증에 사용한다.
 

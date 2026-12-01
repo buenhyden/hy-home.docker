@@ -1,13 +1,13 @@
 ---
 title: "Gatus Policy"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0087"
 parent_ids:
@@ -47,7 +47,7 @@ Gatus는 native OIDC와 지속적인 probe history를 가진 HOME availability m
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- Governing architecture: [AD-0031](../../../02.architecture/01.descriptions/0031-home-development-host.md)
+- Governing architecture: [Host storage placement policy](../10.platform-and-backup/0102-host-storage-placement.md)
 
 - 런타임 고정값은 [observability Compose](../../../../infra/06-observability/docker-compose.yml)와 선택된 [Gatus Dockerfile](../../../../infra/06-observability/gatus/Dockerfile)이 소유하며, [derived Compose image projection](../../../../infra/tech-stack.versions.json)이 drift를 검증한다.
 

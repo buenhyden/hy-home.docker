@@ -1,13 +1,13 @@
 ---
 title: "04-Data Optimization Hardening Operations Policy"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0030"
 parent_ids:
@@ -57,6 +57,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 대한 owner 하나, health check나 문서화된 예외, 공유 리소스 제한, 의도된
 network/노출 경계, credential이 존재하는 경우 secret-file 보관, engine별
 복구 방법을 가져야 한다.
+
+관리 PostgreSQL/Valkey state는 `${DEFAULT_MANAGEMENT_DIR}`, 개발 PostgreSQL/Valkey state는 `${DEFAULT_DATA_DIR}` 아래 bind path를 쓴다. 모든 engine이 공통 optimization·secret·healthcheck·network 계약을 따르지만 추가 HA, 생명주기 자동화, failover drill은 engine마다 구현된 것으로 보지 않으며 별도 승인된 현행 Requirement와 결정이 있어야 도입한다. Healthcheck와 volume 선언은 시작 순서와 state 분리만 제공하고 복원 가능성을 증명하지 않는다. Valkey cluster, Cassandra, CouchDB, MongoDB, PostgreSQL HA, OpenSearch cluster는 이 tier 밖의 독립 LAB이며 승격되지 않았다.
 
 ###### Exclusions
 <!-- core-payload-level:4 -->

@@ -1,13 +1,13 @@
 ---
 title: "MongoDB Usage Guide"
-version: "3.0.0"
+version: "3.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0027"
 parent_ids:
@@ -56,7 +56,7 @@ MongoDB replica set LAB의 서비스명, keyfile volume, init job, Mongo Express
 <!-- core-payload-level:4 -->
 
 - Declared parent: [MongoDB Operations Policy](../../02.policies/15.labs/0027-mongodb.md) (`POL-0027`)
-- Governing authority: [Data Tier (04-data) Architecture Description](../../../02.architecture/01.descriptions/0004-data-architecture.md) (`AD-0004`)
+- Governing authority: [Backup and Restore Policy](../../02.policies/10.platform-and-backup/0021-backup-and-restore.md)
 - Subject peers: [Policy](../../02.policies/15.labs/0027-mongodb.md) (`POL-0027`), [Runbook](../../03.runbooks/15.labs/0027-mongodb.md) (`RUN-0027`)
 
 ###### Related Documents

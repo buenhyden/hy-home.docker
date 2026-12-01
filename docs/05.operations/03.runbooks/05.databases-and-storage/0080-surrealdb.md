@@ -1,13 +1,13 @@
 ---
 title: "SurrealDB Runbook"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0080"
 parent_ids:
@@ -51,7 +51,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ##### Targets
 
 - 선언된 parent: [SurrealDB Policy](../../02.policies/05.databases-and-storage/0080-surrealdb.md) (`POL-0080`)
-- 관장 architecture: [AD-0011](../../../02.architecture/01.descriptions/0011-laboratory-architecture.md)
+- 관장 architecture: [Lab promotion policy](../../02.policies/15.labs/0107-lab-promotion.md)
 - 대상 peer 문서: [Guide](../../01.guides/05.databases-and-storage/0080-surrealdb.md), [Policy](../../02.policies/05.databases-and-storage/0080-surrealdb.md)
 
 - [SurrealDB export](https://surrealdb.com/docs/reference/cli/surrealdb-cli/commands/export)

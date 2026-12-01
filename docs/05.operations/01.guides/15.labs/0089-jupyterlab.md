@@ -1,13 +1,13 @@
 ---
 title: "JupyterLab Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0089"
 parent_ids:
@@ -61,7 +61,7 @@ JupyterLab LAB을 쓰는 노트북 사용자와 운영자를 위한 문서다. �
 - [Policy](../../02.policies/15.labs/0089-jupyterlab.md) (`POL-0089`)
 - [Runbook](../../03.runbooks/15.labs/0089-jupyterlab.md) (`RUN-0089`)
 - [MLflow guide](../13.analytics-and-data-quality/0088-mlflow.md) (`GDE-0088`)
-- [Laboratory architecture](../../../02.architecture/01.descriptions/0011-laboratory-architecture.md)
+- [LAB Promotion Policy](../../02.policies/15.labs/0107-lab-promotion.md)
 - SPEC-0262 Analytics labs migration
 
 ###### Related Documents

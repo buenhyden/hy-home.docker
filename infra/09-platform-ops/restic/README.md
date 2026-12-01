@@ -1,13 +1,13 @@
 ---
 title: "Restic Backup Jobs"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 ---
 
 # Restic Backup Jobs
@@ -174,7 +174,7 @@ systemd-analyze verify infra/09-platform-ops/restic/systemd/hyhome-backup.servic
 
 [documentation entry point](../../../docs/README.md)를 통해 Stage 05 대상
 `04-data/0021-backup-and-restore`(GDE/POL/RUN-0021)로 이동합니다. 오프사이트
-대상 결정은 `docs/02.architecture/02.decisions/0056-offsite-backup-target-and-size-cap.md`(ADR-0056)를 참고합니다.
+대상 결정은 `docs/05.operations/02.policies/10.platform-and-backup/0021-backup-and-restore.md`(백업·복구 정책)를 참고합니다.
 
 - [10-platform-and-backup runbooks](../../../docs/05.operations/03.runbooks/10.platform-and-backup/README.md): RUN-0021 backup-and-restore
 

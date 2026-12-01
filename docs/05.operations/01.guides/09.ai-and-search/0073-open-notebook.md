@@ -1,13 +1,13 @@
 ---
 title: "Open Notebook Usage Guide"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0073"
 parent_ids:
@@ -63,7 +63,7 @@ Laboratory Operator와 `@buenhyden`이 OPTIONAL 노트북 워크스페이스를 
 
 - [Policy](../../02.policies/09.ai-and-search/0073-open-notebook.md) (`POL-0073`)
 - [Runbook](../../03.runbooks/09.ai-and-search/0073-open-notebook.md) (`RUN-0073`)
-- [Laboratory architecture](../../../02.architecture/01.descriptions/0011-laboratory-architecture.md)
+- [Open Notebook Operations Policy](../../02.policies/09.ai-and-search/0073-open-notebook.md)
 
 - [Open Notebook security and encryption-key custody](https://github.com/lfnovo/open-notebook/blob/main/docs/5-CONFIGURATION/security.md)
 - [Open Notebook deployment](https://github.com/lfnovo/open-notebook/blob/main/README.md)

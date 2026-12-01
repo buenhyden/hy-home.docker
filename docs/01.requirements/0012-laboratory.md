@@ -1,13 +1,13 @@
 ---
 title: "Administration and Experimentation Requirements"
-version: "2.0.0"
+version: "2.0.1"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "requirements"
 artifact_id: "REQ-0012"
 created: "2026-03-26"
@@ -159,7 +159,7 @@ requirement once they are met.
 ###### Downstream Links
 <!-- core-payload-level:4 -->
 
-- **Architecture Description**: [Laboratory architecture](../02.architecture/01.descriptions/0011-laboratory-architecture.md)
+- **Current owner**: [LAB Promotion Policy](../05.operations/02.policies/15.labs/0107-lab-promotion.md)
 - **Spec**: [SPEC-0262 LAB migration](../03.specs/0262-analytics-labs-migration/spec.md)
   and [SPEC-0263 LAB promotion contract](../03.specs/0263-lab-promotion-contract/spec.md)
 - **Policy**: [LAB promotion](../05.operations/02.policies/15.labs/0107-lab-promotion.md)

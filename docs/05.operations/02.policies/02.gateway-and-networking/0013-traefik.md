@@ -1,13 +1,13 @@
 ---
 title: "01-Gateway Traefik Operations Policy"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0013"
 parent_ids:
@@ -47,7 +47,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- Declared parent: [Gateway Tier Architecture Description](../../../02.architecture/01.descriptions/0001-gateway-architecture.md) (`AD-0001`)
+- Current owner: 이 정책이 Gateway tier Traefik의 현재 운영 규칙을 소유한다.
 
 ##### Applies To
 
@@ -102,6 +102,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0013-R31 | rollback | 필수: config rollback과 certificate rollback을 구분한다 | none | none |
 | POL-0013-R32 | 80/443 트래픽 수용 전 | 필수: 이전 config와 certificate의 호환을 격리 route에서 확인한다 | none | none |
 | POL-0013-R33 | Image upgrade | 필수: 공식 migration/release note 검토/config 검증/dashboard 인증/대표 route/metrics/명시적 이전 image rollback을 요구한다 | none | none |
+| POL-0013-R34 | Traefik 구성 | 필수: Traefik이 유일한 ingress이며 장애가 라우팅되는 모든 UI에 영향을 준다고 전제하고, TLS 최소 버전을 설정하지 않아 Go 기본값이 적용됨을 인지한다. 최소 버전을 정하려면 별도 변경으로 한다 | none | none |
 
 - **필수**:
   - `check-all-hardening.sh 01-gateway` 실패 0건을 유지해야 한다.
@@ -118,6 +119,8 @@ Actual inputs and preconditions are those declared by the role payload below.
   - Traefik process는 상태를 보유하지 않으며 설정은 Git에서 관리하고 읽기 전용으로 마운트한다.
   - `${DEFAULT_CERT_DIR}`의 private certificate material은 별도 private owner가
     백업·회전한다. 현재 구성에 없는 ACME state를 있다고 가정하지 않는다.
+  - Traefik은 유일한 ingress라서 장애가 라우팅되는 모든 UI에 영향을 주며, TLS 최소 버전은
+    설정하지 않아 Go 기본값이 적용된다. 최소 버전을 정하려면 별도 변경으로 한다.
   - Docker socket은 read-only mount여도 host-control API다. 접근 주체와 노출
     경로를 제한하고 일반 애플리케이션에 전달하지 않는다.
 - **허용**:
@@ -207,7 +210,7 @@ SPEC-0204-TSK-0021이 owner 단계로 기록한다.
 - 허용/금지: 명명된 검사 없음 R18, R20~R22; 수동 검토 R19 (`POL-0013-` 접두)
 - Rate-limit 근거: 명명된 검사 없음 R23, R24 (`POL-0013-` 접두)
 - 공통 통제: 명명된 검사 없음 R25~R29; 수동 검토 R30 (`POL-0013-` 접두)
-- 복구/업그레이드: 명명된 검사 없음 R31~R33 (`POL-0013-` 접두)
+- 복구/업그레이드: 명명된 검사 없음 R31~R34 (`POL-0013-` 접두)
 - 명명된 검사는 hardening 점검과 core profile 정적 렌더링뿐이며 `docker compose exec traefik traefik healthcheck --ping` 같은 runtime health evidence는 승인된 root stack이 실행 중일 때만 유효하다.
 - 현재 고정 image의 pull, offline scan, 독립 applicability 검토, config 부팅, HOME 재생성과 rollback은 `NOT_RUN`이며 publisher 서명 확인은 하지 않았다.
 

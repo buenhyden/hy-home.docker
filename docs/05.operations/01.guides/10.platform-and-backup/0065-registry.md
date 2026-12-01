@@ -1,13 +1,13 @@
 ---
 title: "Docker Registry Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0065"
 parent_ids:
@@ -61,7 +61,7 @@ Registry는 `infra/09-platform-ops/registry/`의 `registry` service로 운영하
 
 - [Policy](../../02.policies/10.platform-and-backup/0065-registry.md) (`POL-0065`)
 - [Runbook](../../03.runbooks/10.platform-and-backup/0065-registry.md) (`RUN-0065`)
-- [Platform Operations·Quality 아키텍처](../../../02.architecture/01.descriptions/0009-tooling-architecture.md)
+- [Tooling Optimization Hardening Policy](../../02.policies/10.platform-and-backup/0063-tooling-optimization-hardening.md)
 
 - [CNCF Distribution deployment and security](https://distribution.github.io/distribution/about/deploying/)
 - [Registry configuration](https://distribution.github.io/distribution/about/configuration/)

@@ -1,6 +1,6 @@
 ---
 title: "Performance Testing Operations Policy"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -54,7 +54,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- 상위 문서: [Platform Operations·Quality 아키텍처](../../../02.architecture/01.descriptions/0009-tooling-architecture.md) (`AD-0009`)
+- 상위 문서: [Performance Testing Usage Guide](../../01.guides/12.testing-and-quality/0064-performance-testing.md)
 - 실행 버전의 원본은 Compose/Dockerfile 선언이며, [파생 버전 목록](../../../../infra/tech-stack.versions.json)은 변경 누락 검증에 사용한다.
 
 ##### Applies To
@@ -104,6 +104,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0064-R24 | 적재 시 | 허용: 같은 artifact checksum의 재적재(멱등) | none | none |
 | POL-0064-R25 | 같은 run_id·attempt에 다른 내용이 올 때 | 필수: 충돌로 거절한다 | none | none |
 | POL-0064-R26 | 항상 | 금지: 성공 적재를 성능 시험 통과로 해석 | none | none |
+| POL-0064-R27 | Locust를 기본 부하 도구로 올리려 할 때 | 금지: Python 프로토콜 요구가 지배적이라는 근거 없이 올린다. Locust는 standalone LAB(`labs/locust`)이다 | none | none |
+| POL-0064-R28 | 품질 시험 간섭 | 필수: 별도 quality 인스턴스는 측정된 간섭 뒤에만 검토한다. 부하를 MNG로 옮겨 해결하지 않는다 | 수동 | none |
 
 아래 기준은 k6·WireMock·Locust 서비스별 정책(POL-0061, POL-0092, Locust 정책)이 소유한
 통제 위에 성능 시험 공통 경계만 더한다. 비밀 값과 자격 증명 덤프는 어떤 실행에서도
@@ -168,6 +170,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 - 이름 있는 검사 없음(보존): `POL-0064-R13`, `POL-0064-R14`, `POL-0064-R15`, `POL-0064-R16`, `POL-0064-R17`
 - 이름 있는 검사 없음(접근): `POL-0064-R18`, `POL-0064-R19`, `POL-0064-R20`, `POL-0064-R21`
 - 이름 있는 검사 없음(무결성): `POL-0064-R23`, `POL-0064-R24`, `POL-0064-R25`, `POL-0064-R26`
+- 이름 있는 검사 없음(도구 선택): `POL-0064-R27`
+- 수동 검토·승인에 의존(간섭): `POL-0064-R28`
 - 수동 검토·승인에 의존(승인): `POL-0064-R2`
 - 정책이 스스로 밝힌 한계: 프로필·네트워크 구분만으로는 호스트 자원이나 물리 장애가 격리되지 않는다.
 - 성공 적재는 성능 시험 통과를 뜻하지 않으며 보존·삭제 기간과 백업 주기는 승인된 프로젝트 계약에 맡긴다.
@@ -181,6 +185,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Review Triggers
 
+- Python 프로토콜 요구가 지배적이 되면 Locust 기본 채택을 다시 검토하고, 측정된 간섭이 생기면 별도 quality 인스턴스를 검토한다(R27-R28).
 - 동일 주제 문서: [Guide](../../01.guides/12.testing-and-quality/0064-performance-testing.md) (`GDE-0064`), [Runbook](../../03.runbooks/12.testing-and-quality/0064-performance-testing.md) (`RUN-0064`)
 - [Operations index](../../README.md)
 - [Usage guide](../../01.guides/12.testing-and-quality/0064-performance-testing.md)

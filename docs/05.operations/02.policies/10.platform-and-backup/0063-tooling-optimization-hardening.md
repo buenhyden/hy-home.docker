@@ -1,6 +1,6 @@
 ---
 title: "Platform Operations and Quality Optimization Hardening Operations Policy"
-version: "2.1.1"
+version: "2.2.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -47,8 +47,6 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- 상위 문서: [Platform Operations·Quality 아키텍처](../../../02.architecture/01.descriptions/0009-tooling-architecture.md) (`AD-0009`)
-
 현재 IaC helper는 OpenTofu다. 기존 Terraform workspace는 [Terraform 이관](../../01.guides/10.platform-and-backup/0082-opentofu.md#terraform-이관)을 따른다. Syncthing runtime은 제거되었으며 현재 하드닝 기동 대상에 포함하지 않는다.
 
 - 실행 버전의 원본은 Compose/Dockerfile 선언이며, [파생 버전 목록](../../../../infra/tech-stack.versions.json)은 변경 누락 검증에 사용한다.
@@ -74,7 +72,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | --- | --- | --- | --- | --- |
 | POL-0063-R1 | 항상 | 필수: Terrakube는 독립 LAB(`labs/terrakube/`)이며 Traefik route 없이 loopback port만 게시한다 | none | none |
 | POL-0063-R2 | 항상 | 필수: SonarQube LAB(`labs/sonarqube/docker-compose.yml`)은 gateway route 없이 `LAB_HOST_BIND_IP` bind의 loopback port만 게시한다 | none | none |
-| POL-0063-R3 | 항상 | 필수: tooling 서비스는 root Compose가 정의한 선언된 network bridge에 연결한다 | 루트 Compose 네트워크 문맥 검증 | none |
+| POL-0063-R3 | 항상 | 필수: registry는 `obs_net`, restic은 `network_mode: none` 또는 `restic_offsite_net`에 연결한다 | 루트 Compose 네트워크 문맥 검증 | none |
 | POL-0063-R4 | 항상 | 필수: `labs/locust/docker-compose.yml`의 Locust LAB worker healthcheck를 유지한다 | none | none |
 | POL-0063-R5 | 항상 | 필수: k6 volume 계약(`k6-data:/scripts:ro`)을 유지한다 | none | none |
 | POL-0063-R6 | tooling 변경 시 | 필수: `bash scripts/hardening/check-all-hardening.sh 09-platform-ops 11-quality` 및 CI `infrastructure-hardening`을 통과한다 | `bash scripts/hardening/check-all-hardening.sh 09-platform-ops 11-quality` / CI `infrastructure-hardening` | none |
@@ -90,6 +88,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0063-R17 | k6/Locust LAB 카탈로그 항목 도입 시 | 필수: 회귀 baseline 저장/비교 및 시나리오 태그 표준화, 분산 실행 토폴로지와 데이터 초기화/정리 루틴 문서화 | none | none |
 | POL-0063-R18 | renovate 카탈로그 항목 도입 시 | 필수: `dependency-update` 작업 범위(`hyhome-renovate.timer` 주간 기본 실행과 온디맨드 실행)와 최소 token 권한을 유지하고 self-host `allowedCommands` 허용 목록과 변경 PR 검증을 확인한다 | 수동 | none |
 | POL-0063-R19 | 항상 | 필수: 일반 변경·예외 절차는 공통 운영 정책(`0006-infrastructure-optimization-governance.md`)을 따른다 | none | none |
+| POL-0063-R20 | opentofu·renovate | 필수: compose가 network를 선언하지 않으므로 project 기본 network를 신뢰 경계로 취급하고 다른 network에 연결하려면 검토된 변경을 한다 | 수동 | none |
 
 - **Required**:
   - Terrakube는 독립 LAB이며 gateway route를 두지 않는다.
@@ -167,6 +166,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - 허용/금지: 수동 검토/승인에 의존: `POL-0063-R8`, `POL-0063-R9`, `POL-0063-R10`, `POL-0063-R11`, `POL-0063-R12`
 - 확장 승인 조건: 수동 검토/승인에 의존: `POL-0063-R18` / 지정된 검사 없음: `POL-0063-R13`, `POL-0063-R15`, `POL-0063-R16`, `POL-0063-R17`
 - 변경 절차: 지정된 검사 없음: `POL-0063-R19`
+- 기본 network 경계: 수동 검토/승인에 의존: `POL-0063-R20`
 - Catalog Expansion Approval Gates는 추가 운영 전환의 승인 조건이며 이를 점검하는 검사가 지정되어 있지 않다.
 - 정책은 hardening 검사, template baseline, traceability, PR 검사를 나열하지만 개별 규칙에 연결하지 않는다.
 - 개별 서비스 파일만으로는 실행 구성을 판정할 수 없다.

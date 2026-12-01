@@ -1,13 +1,13 @@
 ---
 title: "02-Auth OAuth2 Proxy Runbook"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0015"
 parent_ids:
@@ -63,7 +63,6 @@ Actual inputs and preconditions are those declared by the role payload below.
 > Scope: OAuth2 Proxy ForwardAuth Recovery
 
 - Declared parent: [02-Auth OAuth2 Proxy Usage Guide](../../01.guides/03.identity-and-access/0015-oauth2-proxy.md) (`GDE-0015`)
-- Governing authority: [02-Auth Architecture Description](../../../02.architecture/01.descriptions/0002-auth-architecture.md) (`AD-0002`)
 - Subject peers: [Guide](../../01.guides/03.identity-and-access/0015-oauth2-proxy.md) (`GDE-0015`), [Policy](../../02.policies/03.identity-and-access/0015-oauth2-proxy.md) (`POL-0015`)
 
 - [Official OAuth2 Proxy Keycloak OIDC provider](https://oauth2-proxy.github.io/oauth2-proxy/configuration/providers/keycloak_oidc/)

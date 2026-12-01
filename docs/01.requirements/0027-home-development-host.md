@@ -1,13 +1,13 @@
 ---
 title: "Home and Development Host Requirements"
-version: "2.0.0"
+version: "2.0.1"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "requirements"
 artifact_id: "REQ-0027"
 created: "2026-09-19"
@@ -212,7 +212,7 @@ SPEC-0204, SPEC-0212 and SPEC-0218 list this requirement as a parent.
 ###### Downstream Links
 <!-- core-payload-level:4 -->
 
-- [Home and Development Host Architecture](../02.architecture/01.descriptions/0031-home-development-host.md)
+- [System Operations Guide](../05.operations/01.guides/01.common/0099-system-operations.md)
 - SPEC-0261 (retired; version history) approved this Requirement and promoted its dependent documents.
 - SPEC-0270 (retired; version history) delivered the shared memory capacity ledger, search and backup source.
 

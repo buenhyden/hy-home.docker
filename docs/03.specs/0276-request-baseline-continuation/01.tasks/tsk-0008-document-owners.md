@@ -1,6 +1,6 @@
 ---
 title: "Document Owners Task"
-version: "0.3.0"
+version: "0.5.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -70,6 +70,9 @@ On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C05-DOCUMENT-
 ##### Blockers and Decisions
 
 - Text moves without a change of rule meaning; a needed meaning change is reported, not made.
+- PR 2 (branch `docs/c05-product-knowledge`) ran four domain units PA (01 to 04), PB (05 to 07), PC (08, 09, 11 to 14) and PD (10, 15) through claim, settle and integrate, each owning whole docs05 domain folders. They compared each mapped docs02 source with its docs05 targets and the tracked implementation, promoted current facts not yet stated (for example POL-0013 R34, the POL-0085 unseal custody, POL-0028, POL-0100, POL-0030, POL-0036, POL-0044, POL-0084, POL-0107 HOME and LAB membership, POL-0021 offsite controls) and replaced docs05 citations of docs02 owners with the docs05 owner. A read-only audit of the 08 to 15 domains then found twelve missing current facts and four contradictions; unit PE added them after re-checking the implementation (POL-0053 R66..R69 Hermes report source contract and its open Blog-data backfill handoff in RUN-0053, POL-0084 R3 and POL-0070 hardening checks, POL-0056 retirement tests, POL-0021 R46..R49, POL-0064 R27..R28, POL-0054 R28..R32 and exclusions, POL-0063 R3 and R20, POL-0057 R21..R22, POL-0094 R41..R42, POL-0070 R30..R31) and corrected the Airflow broker secret name, the removed Ollama network in RUN-0098 and the Open WebUI endpoint text.
+- Implementation conflicts recorded rather than promoted: the Tempo retention keys exist in `tempo.yaml` though POL-0048 and POL-0049 said they were missing (fixed to the implemented state); ADR-0007's `dedicated-valkey` profile does not exist; ADR-0047's `perf_db` hypertables are not present; ADR-0062's move of neo4j, opensearch, open-notebook, pact-broker and wiremock to LAB has not landed (POL-0107 states the implemented state); the Open WebUI embedding tag differs from the server B tag (open in GDE-0057).
+- The parent replaced the docs02 links in sixteen docs01 requirements, `quality-standards.md`, seven infra and labs READMEs and five docs05 files with the docs05 owner that holds the content. Kept: frontmatter `parent_ids` naming AD or ADR IDs, plain-text ADR mentions that record why something moved, research packs under docs90, and path fixtures in scripts and tests (structure, not content); these are P17 inputs.
 - Left as is, with owner: the Git-history wording of DOCUMENTATION-PROTOCOL R205, R248..R251 and its retention values, ADR-0037's Git-object identity driver and `git-history-only` value (C06 and P17); release publication rows now under DOCUMENT-VERSIONING R14..R17, unchanged (C06); agent completion-commit rules still in GIT-WORKFLOW R76..R81 and lifecycle and QA text in `agentic.md` (single-owner follow-up); GIT-WORKFLOW R15..R21 restating the before-commit rules of validation routing (existing overlap); product standards in QUALITY-STANDARDS R8, R10, R13 and R15 bound for docs05 (PR 2); a comment in `scripts/lib/document_governance/links.py:1476` naming the old section.
 
 #### Verification Evidence
@@ -87,10 +90,15 @@ On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C05-DOCUMENT-
 | E07 | AC-0009 | W8 | automated | PR #1397 head `040b3637d` | Hosted CI candidate-core | `python -m unittest tests.validation.test_script_manifest` | 1 | FAIL | `test_workspace_runtime_owner_rejects_a_third_profile_with_the_same_type`: its alias fixture copied the workspace-maintenance profile with the new `additional_paths`, so the registry reported a path overlap | true | - |
 | E08 | AC-0009 | W8 | automated | Candidate with the fixture copying the profile without `additional_paths` | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_script_manifest` | 0 | PASS | 60 tests OK | true | E07 |
 | E09 | AC-0009 | W8 | automated | Activation change: the six owners `draft` to `active` at 1.0.0 and the three maintenance guides as manifest authority of their nine scripts | Python 3.12 (.venv) | `python scripts/validation/check-script-manifest.py` | 0 | PASS | Manifest valid with the new authorities; metadata check-changed 0 violations | true | - |
+| E10 | AC-0009 | W8 | automated | Five native units PA to PE settled | `work_dispatch.py integrate` with the metadata check | `python scripts/operations/work_dispatch.py integrate PLAN` | 0 | PASS | All units succeeded; integration checks exited 0 | true | - |
+| E11 | AC-0009 | W8 | review | docs02 sources for docs05 domains 08 to 15 against their targets and the implementation | Read-only code-reviewer in a separate context | `audit of current facts missing from docs05 owners` | 0 | FAIL | Twelve missing current facts and four contradictions; all added or corrected by unit PE as recorded under Work Performed | true | - |
+| E12 | AC-0009 | W8 | automated | PR 2 candidate | Python 3.12 (.venv) | `python scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main` | 0 | PASS | 520 selected, 0 violations; link alignment and commands, corpus lifecycle and governance contract also PASS | true | - |
+| E13 | AC-0009 | W8 | automated | PR #1399 head `2d9c99d5b` | Hosted CI candidate-core | `bash scripts/hardening/check-all-hardening.sh` | 1 | FAIL | `tier 03 requirement trace link missing`: the check required REQ-0003 to link AD-0003 in docs02 | true | - |
+| E14 | AC-0009 | W8 | automated | Candidate with the check requiring the OpenBao policy link that REQ-0003 now carries | bash, shellcheck | `bash scripts/hardening/check-all-hardening.sh` | 0 | PASS | ALL checks passed; shellcheck warning level clean | true | E13 |
 
 ##### Resolution Links
 
-E08 resolves E07.
+E08 resolves E07. E14 resolves E13.
 
 #### Acceptance Decision
 
@@ -98,7 +106,7 @@ E08 resolves E07.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0009 | accept | pending | E01,E02,E03,E04,E08,E09 | #remaining-conditions | - | @buenhyden | - |
+| AC-0009 | accept | pending | E01,E02,E03,E04,E08,E09,E10,E12 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

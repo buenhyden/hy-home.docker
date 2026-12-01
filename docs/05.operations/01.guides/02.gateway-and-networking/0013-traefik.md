@@ -1,13 +1,13 @@
 ---
 title: "01-Gateway Traefik Usage Guide"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-28"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0013"
 parent_ids:
@@ -67,7 +67,6 @@ Infra/DevOps 엔지니어, 운영자, 기여자가 Traefik dashboard 라우터 �
 <!-- core-payload-level:4 -->
 
 - Declared parent: [01-Gateway Traefik Operations Policy](../../02.policies/02.gateway-and-networking/0013-traefik.md) (`POL-0013`)
-- Governing authority: [Gateway Tier Architecture Description](../../../02.architecture/01.descriptions/0001-gateway-architecture.md) (`AD-0001`)
 - Subject peers: [Policy](../../02.policies/02.gateway-and-networking/0013-traefik.md) (`POL-0013`), [Runbook](../../03.runbooks/02.gateway-and-networking/0013-traefik.md) (`RUN-0013`)
 
 - [Official upstream operational documentation](https://doc.traefik.io/traefik/)

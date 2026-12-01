@@ -1,13 +1,13 @@
 ---
 title: "Airflow Usage Guide"
-version: "2.0.0"
+version: "2.0.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0050"
 parent_ids:
@@ -74,7 +74,7 @@ Airflow(CeleryExecutor) 구조와 UI/모니터링 접근을 이해하려는 개�
 <!-- core-payload-level:4 -->
 
 - Declared parent: [Airflow Operations Policy](../../02.policies/08.workflows-and-automation/0050-airflow.md) (`POL-0050`)
-- Governing authority: [Workflow Tier (07-workflow) Architecture Description](../../../02.architecture/01.descriptions/0007-workflow-architecture.md) (`AD-0007`)
+- Governing authority: [Airflow Operations Policy](../../02.policies/08.workflows-and-automation/0050-airflow.md)
 - Subject peers: [Policy](../../02.policies/08.workflows-and-automation/0050-airflow.md) (`POL-0050`), [Runbook](../../03.runbooks/08.workflows-and-automation/0050-airflow.md) (`RUN-0050`)
 
 - 런타임 고정값은 Compose/Dockerfile 선언이 소유하며 [파생 이미지 목록](../../../../infra/tech-stack.versions.json)은 드리프트 검증에 사용한다.
@@ -144,7 +144,7 @@ Init 전에 소유자 절차로 host DAG/log/plugin/config의 runtime UID 권한
   임시 CA bundle을 만들고 `airflow api-server --proxy-headers`로 실행한다.
   Forwarded header 신뢰 범위는 Traefik 고정 주소 `10.250.1.2`(`edge_net`)로 제한한다.
 - Celery broker는 공유 `mng-valkey`다. `AIRFLOW_VALKEY_HOST`와
-  `AIRFLOW_VALKEY_SECRET`의 기본값(`mng-valkey`, `mng_valkey_password`)만
+  `AIRFLOW_VALKEY_SECRET`의 기본값(`mng-valkey`, `mng_valkey_airflow_password`, 계정 `airflow`)과 롤백용 공유 기본 계정 쌍(`mng-valkey`, `mng_valkey_password`)만
   `connection_uri.py`가 허용한다.
 
 ###### 시스템 아키텍처 이해
@@ -188,7 +188,7 @@ docker compose --profile workflow-airflow exec airflow-apiserver airflow dags li
 - **Purpose/classification**: Airflow 코어 8개 서비스는 owner-confirmed `HOME` orchestration capability다.
 - **Profiles/source**: 코어는 `workflow`/`workflow-airflow`; authoritative source는 [Compose](../../../../infra/07-workflow/airflow/docker-compose.yml)와 [Dockerfile](../../../../infra/07-workflow/airflow/Dockerfile)이다.
 - **상태 흐름**: DAG는 `dags` mount를 통해 들어온다. scheduler/processor는 PostgreSQL database `airflow`에 기준이 되는 metadata를 영속 저장하며 이 database는 `mng-pg`에 있다. Celery message는 공유 `mng-valkey`를 거치며 worker는 task log를 `airflow-logs`에 쓴다. queue 내용은 처리 중인 작업을 조율하는 상태이며 영속 workflow 기록이 아니다.
-- **secret·환경 설정**: `airflow_db_password`, `airflow_fernet_key`, `airflow_api_jwt_secret`, `airflow_keycloak_client_secret`과 `mng_valkey_password`를 보존한다. Fernet key는 암호화된 Connections와 분리하여 복구할 수 없다.
+- **secret·환경 설정**: `airflow_db_password`, `airflow_fernet_key`, `airflow_api_jwt_secret`, `airflow_keycloak_client_secret`과 `mng_valkey_airflow_password`를 보존한다. Fernet key는 암호화된 Connections와 분리하여 복구할 수 없다.
 - **의존성·보안**: `mng-pg`, `mng-valkey`, Keycloak, Traefik, root CA와 `airflow_net`·`mng_data_net`이 준비되어야 한다. native Keycloak Auth Manager가 Airflow UI를 보호하고 Flower는 gateway auth chain을 사용한다. 내부 scheduler, worker, broker 또는 database port를 노출하지 않는다.
 - **영속성·자원**: PostgreSQL metadata와 `airflow-dags`, `airflow-logs`, `airflow-plugins`, `airflow-config`가 복구 세트를 이룬다. Compose CPU/memory 값은 source limit이며 측정된 여유 용량이 아니다. 관찰된 scheduler/worker/DB/broker 부하를 근거로만 규모를 조정한다.
 - **정상 사용·수명 주기**: 저장소 root에서 `docker compose --profile workflow config --quiet`를 사용한 뒤, 대상별 기동과 upgrade는 [RUN-0050](../../03.runbooks/08.workflows-and-automation/0050-airflow.md)을 따른다. workflow 전체를 시작하면 n8n과 migration을 수행할 수 있는 초기화도 실행될 수 있다. pause/drain, 일관된 DB/artifact/key backup, migration, canary와 재개 결정은 Runbook이 소유한다.

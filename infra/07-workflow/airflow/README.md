@@ -1,13 +1,13 @@
 ---
 title: "Airflow (07-workflow)"
-version: "2.1.1"
+version: "2.1.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-27"
+updated: "2026-12-01"
 created: "2025-11-12"
 ---
 
@@ -218,7 +218,7 @@ docker compose exec airflow-apiserver airflow dags list
 ###### Related Documents
 <!-- core-payload-level:4 -->
 
-- [Architecture 탐색](../../../docs/02.architecture/01.descriptions/README.md)
+- [운영 문서 탐색](../../../docs/05.operations/README.md)
 - [Guide 탐색](../../../docs/05.operations/01.guides/08.workflows-and-automation/README.md)
 - [Policy 탐색](../../../docs/05.operations/02.policies/08.workflows-and-automation/README.md)
 - [Runbook 탐색](../../../docs/05.operations/03.runbooks/08.workflows-and-automation/README.md)

@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.2.3"
+version: "2.2.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-25"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0021"
 parent_ids:
@@ -388,7 +388,7 @@ pgBackRest는 자체 backup을 `repo1-retention-full=2`로 만료시킨다.
 <!-- core-payload-level:4 -->
 
 `restic-offsite`는 로컬 Restic repository 두 개의 snapshot을 Cloudflare R2의
-Restic repository 하나로 복사한다(ADR-0056). state set에 `pgbackrest/`가
+Restic repository 하나로 복사한다. state set에 `pgbackrest/`가
 들어 있으므로 PostgreSQL도 이 경로로 오프사이트에 가며 원격 RPO는 하루다.
 pgBackRest의 S3 repository는 따로 두지 않는다. state set은 이제
 `forget-prune` 전까지 본 모든 pgBackRest 파일을 담고 이 크기는
@@ -462,10 +462,10 @@ R2 repository는 10 GB를 절대 넘지 않는다(owner 2026-10-20). `copy`와 `
 105%를 더해 보고, 7.5 GB를 넘을 수 있으면 아무것도 올리지 않는다. 그때는
 `refused: up to … bytes after this upload, cap 7500000000`과 exit 66을 남기고 unit이
 실패한다. 105%가 pack header, index, 추정 오차 몫이다. 상한은 2026-11-25 owner가
-9 GB에서 7.5 GB로 낮췄다(ADR-0056). 그날 8.5의 원격 `forget-prune`은 30일 lock에 거부됐고,
+9 GB에서 7.5 GB로 낮췄다. 그날 8.5의 원격 `forget-prune`은 30일 lock에 거부됐고,
 공간은 8.5의 `prune`과, 모자라면 owner가 승인한 날짜의 `trim`으로 되찾는다. 30일 bucket lock 때문에 올린
 것은 그 안에 지울 수 없으므로 미리 막는다. 거부된 동안에는 새 원격 사본이 없다. 8.5로 lock이
-풀린 snapshot이나 쓰이지 않는 pack을 정리해 7.5 GB 아래로 내려야 다시 올라간다. 새 ADR-0056 결정 없이 상한을 올리지 않고 lock을
+풀린 snapshot이나 쓰이지 않는 pack을 정리해 7.5 GB 아래로 내려야 다시 올라간다. POL-0021에 기록된 새 owner 결정 없이 상한을 올리지 않고 lock을
 약화하지 않는다. `cmd`는 읽기 명령(`snapshots`, `stats`, `ls`, `cat`, `find`, `check`, `diff`,
 `dump`, `list`, `version`)만 넘긴다. 이 상한은 이 repository의 파일만 센다. 같은 계정의
 다른 R2 사용은 8.6에서 따로 확인한다.

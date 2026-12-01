@@ -1,6 +1,6 @@
 ---
 title: "08-AI Optimization Hardening Usage Guide"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -56,7 +56,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 **목적**
 
-- HOME에 Ollama 서비스·route·자격이 다시 생기지 않게 한다. Ollama는 Windows 호스트의 native 서비스다([ADR-0064](../../../02.architecture/02.decisions/0064-ollama-on-server-b.md)).
+- HOME에 Ollama 서비스·route·자격이 다시 생기지 않게 한다. Ollama는 Windows 호스트의 native 서비스다([Ollama Operations Policy](../../02.policies/09.ai-and-search/0056-ollama.md)).
 - `ollama-exporter`가 그 Ollama의 지표를 읽는지 확인한다.
 - Open WebUI LAB(`labs/open-webui/docker-compose.yml`)의 LAB 경계와 native OIDC 설정을 같은 08-ai 검사로 지킨다.
 - AI 하드닝 회귀를 script/CI로 조기 차단한다.
@@ -66,7 +66,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 <!-- core-payload-level:4 -->
 
 - Declared parent: [08-AI Optimization Hardening Operations Policy](../../02.policies/09.ai-and-search/0058-ai-optimization-hardening.md) (`POL-0058`)
-- Governing authority: [AI Infrastructure Architecture Description](../../../02.architecture/01.descriptions/0008-ai-architecture.md) (`AD-0008`)
+- Governing authority: [08-AI Optimization Hardening Operations Policy](../../02.policies/09.ai-and-search/0058-ai-optimization-hardening.md)
 - Subject peers: [Policy](../../02.policies/09.ai-and-search/0058-ai-optimization-hardening.md) (`POL-0058`), [Runbook](../../03.runbooks/09.ai-and-search/0058-ai-optimization-hardening.md) (`RUN-0058`)
 
 - 런타임 고정값은 Compose/Dockerfile 선언이 소유하며 [파생 이미지 목록](../../../../infra/tech-stack.versions.json)은 드리프트 검증에 사용한다.

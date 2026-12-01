@@ -1,6 +1,6 @@
 ---
 title: "Retention and Performance Policies"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -50,7 +50,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- Declared parent: [Observability Architecture Description](../../../02.architecture/01.descriptions/0006-observability-architecture.md) (`AD-0006`)
+- Declared parent: [Observability optimization hardening policy](0044-observability-optimization-hardening.md)
 
 - 런타임 고정값은 Compose/Dockerfile 선언이 소유하며 [파생 이미지 목록](../../../../infra/tech-stack.versions.json)은 드리프트 검증에 사용한다.
 
@@ -75,7 +75,7 @@ backup 책임 경계를 다룬다.
 | --- | --- | --- | --- | --- |
 | POL-0048-R1 | Prometheus metrics | 필수: local TSDB와 Prometheus policy의 retention/volume boundary를 따름 | none | none |
 | POL-0048-R2 | Loki logs | 필수: `loki-config.yaml`의 `retention_enabled: true`와 `retention_period: 168h`를 기준으로 함 | Loki retention config `rg` 점검 | none |
-| POL-0048-R3 | Tempo traces | 필수: `block_retention: 24h`와 `compacted_block_retention: 1h` 요구(현재 `tempo.yaml`에 없어 미준수) | Tempo 필수값 `rg` 점검(현재 불일치이며 PASS로 처리하지 않음) | 구현 결함 기록 |
+| POL-0048-R3 | Tempo traces | 필수: `block_retention: 24h`와 `compacted_block_retention: 1h` 요구(`tempo.yaml`의 `backend_worker.compaction`이 선언함) | Tempo 필수값 `rg` 점검(문자열 점검이며 실제 삭제 증거가 아님) | none |
 | POL-0048-R4 | Tempo traces | 금지: 별도 승인된 구현 변경과 실제 삭제 검증 전에 retention compliant로 판정 | none | none |
 | POL-0048-R5 | Pyroscope profiles | 필수: local filesystem backend 사용과 `limits.retention_period: 168h` 선언 | Pyroscope 필수값 `rg` 점검(`retention_period: 168h`가 출력되어야 정상) | none |
 | POL-0048-R6 | Pyroscope profiles | 필수: capacity 추이와 storage usage를 계속 점검 | none | none |
@@ -100,9 +100,9 @@ backup 책임 경계를 다룬다.
   - Loki logs는 `infra/06-observability/loki/config/loki-config.yaml`의
     `retention_enabled: true`와 `retention_period: 168h`를 기준으로 한다.
   - Tempo traces는 `block_retention: 24h`와 `compacted_block_retention: 1h`를
-    요구한다. 현재 `tempo.yaml`에는 해당 설정이 없어 미준수다. 선언된
-    upstream의 기본값은 24h 요구를 충족하지 않는다. 별도 승인된 구현 변경과
-    실제 삭제 검증 전에는 retention compliant로 판정하지 않는다.
+    요구하며 `tempo.yaml`의 `backend_worker.compaction`이 이를 선언한다. 이 키가
+    없으면 upstream 기본값(336h)이 적용되어 24h 요구를 충족하지 않는다. 실제
+    삭제 검증 전에는 retention compliant로 판정하지 않는다.
   - Pyroscope profiles는 local filesystem backend를 사용하며 `pyroscope.yaml`의
     `limits.retention_period: 168h`(7일)를 선언한다. v2 저장소는 block의 모든
     데이터가 기간을 넘기고 metastore 유예(`cleanup_grace_period`, 기본 6h)가
@@ -156,7 +156,7 @@ Prometheus는 시간·크기 override가 없어 선언 릴리스의 15d 기본�
 
 - Loki retention config:
   `rg -n 'retention_enabled: true|retention_period: 168h' infra/06-observability/loki/config/loki-config.yaml`
-- Tempo 필수값 점검(현재 일치하지 않으며 구현 결함으로 기록하고 PASS로 처리하지 않는다):
+- Tempo 필수값 점검(두 줄이 출력되어야 하며 이는 선언 확인일 뿐 실제 삭제 증거가 아니다):
   `rg -n 'block_retention: 24h|compacted_block_retention: 1h' infra/06-observability/tempo/config/tempo.yaml`
 - Pyroscope 필수값 점검(`retention_period: 168h`가 출력되어야 정상):
   `rg -n 'retention_period' infra/06-observability/pyroscope/config/pyroscope.yaml`
@@ -172,7 +172,7 @@ Prometheus는 시간·크기 override가 없어 선언 릴리스의 15d 기본�
 - 변경 절차: `POL-0048-R9`, `POL-0048-R10`는 승인/검토 등 수동 절차에 의존한다.
 - 구현/복구 결함: `POL-0048-R14`, `POL-0048-R15`, `POL-0048-R16`, `POL-0048-R17`, `POL-0048-R18`, `POL-0048-R19`는 이름 붙은 검사가 지정되지 않았다.
 - 정책은 보존 설정 문자열 점검만 이름 붙여 두며 실제 삭제 동작은 증명하지 않는다고 명시한다.
-- Tempo 필수값은 현재 `tempo.yaml`에 없어 미준수이며 PASS가 아니라 구현 결함이다. Loki marker 위치 결함도 열려 있다.
+- Tempo 필수값은 `tempo.yaml`에 선언되어 있으나 실제 만료·삭제는 관찰되지 않았다. Loki marker 위치 결함은 열려 있다.
 
 #### Ownership
 

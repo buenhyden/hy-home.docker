@@ -1,13 +1,13 @@
 ---
 title: "PostgreSQL Cluster Health and Recovery Triage Runbook"
-version: "3.0.0"
+version: "3.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0031"
 parent_ids:
@@ -58,7 +58,7 @@ PostgreSQL HA cluster의 서비스 상태와 routing/leadership evidence를 수�
 대상: `etcd-1`, `etcd-2`, `etcd-3`, `pg-0`, `pg-0-exporter`, `pg-1`, `pg-1-exporter`, `pg-2`, `pg-2-exporter`, `pg-cluster-init`, `pg-router`.
 
 - Declared parent: [PostgreSQL Cluster Usage Guide](../../01.guides/15.labs/0031-postgresql-cluster.md) (`GDE-0031`)
-- Governing authority: [Data Tier (04-data) Architecture Description](../../../02.architecture/01.descriptions/0004-data-architecture.md) (`AD-0004`)
+- Governing authority: [Backup and Restore Policy](../../02.policies/10.platform-and-backup/0021-backup-and-restore.md)
 - Subject peers: [Guide](../../01.guides/15.labs/0031-postgresql-cluster.md) (`GDE-0031`), [Policy](../../02.policies/15.labs/0031-postgresql-cluster.md) (`POL-0031`)
 
 - [Compose implementation: labs/postgresql-ha/docker-compose.yml](../../../../labs/postgresql-ha/docker-compose.yml)

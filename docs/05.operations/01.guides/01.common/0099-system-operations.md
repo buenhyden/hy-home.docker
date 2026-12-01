@@ -1,13 +1,13 @@
 ---
 title: "System Operations Guide"
-version: "1.2.1"
+version: "1.3.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0099"
 parent_ids:
@@ -50,7 +50,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 대상 독자는 한 호스트에서 HOME 서비스와 개발 작업을 함께 운영하는 사람이다.
 목표는 필요한 선택과 점검을 찾는 것이며, 서비스 기동이나 복구 성공을 선언하는
-것이 아니다. 구조와 단일 호스트 한계는 [AD-0031](../../../02.architecture/01.descriptions/0031-home-development-host.md)이
+것이 아니다. 구조와 단일 호스트 한계는 이 가이드가 설명하고 선택·통제는 [POL-0078](../../02.policies/01.common/0078-compose-profile-vocabulary.md)이
 소유한다. 실행 전에는 해당 서비스 Guide의 구현 경로와 Policy, Runbook을 확인한다.
 
 [루트 Compose](../../../../docker-compose.yml)는 파일 병합과 공통 network·secret
@@ -62,7 +62,6 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Boundaries
 <!-- core-payload-level:4 -->
 
-- [AD-0031](../../../02.architecture/01.descriptions/0031-home-development-host.md): 시스템 구조와 단일 호스트 한계.
 - [REQ-0027](../../../01.requirements/0027-home-development-host.md): 운영 문서·검증·복구 요구.
 - [루트 구현](../../../../docker-compose.yml), [공통 template](../../../../infra/common-optimizations.yml): 선언의 원본.
 - [POL-0006](../../02.policies/01.common/0006-infrastructure-optimization-governance.md), [POL-0078](../../02.policies/01.common/0078-compose-profile-vocabulary.md): 공통 통제와 선택의 원본.
@@ -189,7 +188,7 @@ object 저장 경로와 [lakehouse LAB](../15.labs/0094-lakehouse.md)의 기반�
 보존 범위는 [백업 Policy](../../02.policies/10.platform-and-backup/0021-backup-and-restore.md), network별 peer는
 [0077](../02.gateway-and-networking/0077-ip-address-management.md)이 소유한다. 컨테이너 자원 상한은
 [공통 template](../../../../infra/common-optimizations.yml)과 서비스 override에서 읽는다.
-같은 디스크의 복사본, 여러 컨테이너 또는 별도 profile은 물리적 장애 격리가 아니다.
+같은 디스크의 복사본, 여러 컨테이너 또는 별도 profile은 물리적 장애 격리가 아니다. profile은 같은 Docker daemon 장애를 공유하고 공유 Compose network는 완전한 격리가 증명된 경계가 아니라 기존 구현의 신뢰 경계다. Git 설정 rollback은 database migration을 되돌리지 못하며, 단일 노드 object storage는 단일 호스트 HA를 주장하지 않는다.
 
 ###### Tier responsibilities and impact
 <!-- core-payload-level:4 -->

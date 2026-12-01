@@ -1,13 +1,13 @@
 ---
 title: "Qdrant Health and Recovery Triage Runbook"
-version: "2.1.3"
+version: "2.1.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0034"
 parent_ids:
@@ -56,7 +56,7 @@ Qdrant single unprivileged service의 상태, `/readyz` healthcheck, SSO 뒤의 
 ##### Targets
 
 - Declared parent: [Qdrant Usage Guide](../../01.guides/09.ai-and-search/0034-qdrant.md) (`GDE-0034`)
-- Governing authority: [Data Tier (04-data) Architecture Description](../../../02.architecture/01.descriptions/0004-data-architecture.md) (`AD-0004`)
+- Governing authority: [Qdrant Operations Policy](../../02.policies/09.ai-and-search/0034-qdrant.md)
 - Subject peers: [Guide](../../01.guides/09.ai-and-search/0034-qdrant.md) (`GDE-0034`), [Policy](../../02.policies/09.ai-and-search/0034-qdrant.md) (`POL-0034`)
 
 - [Compose implementation: infra/04-data/qdrant/docker-compose.yml](../../../../infra/04-data/qdrant/docker-compose.yml)

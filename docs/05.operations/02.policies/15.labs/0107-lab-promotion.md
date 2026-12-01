@@ -1,13 +1,13 @@
 ---
 title: "LAB Promotion Policy"
-version: "1.1.0"
+version: "1.2.0"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-24"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0107"
 parent_ids:
@@ -168,6 +168,23 @@ Actual inputs and preconditions are those declared by the role payload below.
   것은 결함이 아니다.
 - HOME 수준의 테스트·QA는 LAB을 `infra/`로 옮겨 HOME이 될 때 승격 Task가 완비한다. 상시
   구동할 수 있도록 준비되어야 하는 것은 `infra/`의 HOME뿐이다.
+
+###### HOME and LAB membership
+<!-- core-payload-level:4 -->
+
+- HOME은 루트 `docker-compose.yml`의 `include`가 가리키는 서비스뿐이다. tier 번호는 이름 공간이며
+  시작 순서나 격리 보장이 아니다. LAB은 루트에 include하지 않고 `lab-*` profile과
+  `${LAB_DATA_DIR}`를 쓴다.
+- 현재 LAB은 `labs/` 아래 cassandra, couchdb, dbt, jupyterlab, kafka-cluster(Kafka Connect와
+  Schema Registry 포함), lakehouse, locust, mongodb, open-webui, opensearch-cluster,
+  postgresql-ha, sonarqube, stalwart, superset, terrakube, valkey-cluster다.
+- HOME의 Kafka는 단일 broker KRaft(`kafka-1`, `kafka-exporter`, `kafbat-ui`)뿐이며 multi-broker와
+  Connect는 LAB 경계다. 메일은 HOME Mailpit이 SMTP trap이고 Stalwart는 LAB이며 production mail
+  서비스는 선정되지 않았다. 부하 도구는 HOME k6가 기본이고 Locust는 LAB이다. analytics 엔진은
+  HOME 구성원이 없고 모두 LAB이다.
+- neo4j, opensearch, open-notebook, pact-broker, wiremock은 owner가 LAB 이동을 결정했으나 이동
+  변경이 반영되기 전까지 루트 include에 남아 있다. 구현은 이 상태를 기준으로 한다.
+- 서비스를 HOME과 LAB 사이에서 옮기면 그 hardening 검사도 같은 변경에서 함께 옮긴다.
 
 ###### Promotion manifest
 <!-- core-payload-level:4 -->

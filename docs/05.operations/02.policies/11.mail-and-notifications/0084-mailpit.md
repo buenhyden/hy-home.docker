@@ -1,13 +1,13 @@
 ---
 title: "Mailpit Policy"
-version: "1.0.0"
+version: "1.2.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0084"
 parent_ids:
@@ -47,7 +47,7 @@ Mailpit은 개발용 이메일을 캡처한다. 일부러 느슨하게 둔 SMTP 
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- [Communication architecture](../../../02.architecture/01.descriptions/0010-communication-architecture.md)
+- [Mailpit Guide](../../01.guides/11.mail-and-notifications/0084-mailpit.md)
 
 - [Mailpit Compose source](../../../../infra/11-quality/mailpit/docker-compose.yml)
 - [Derived Compose image projection](../../../../infra/tech-stack.versions.json)
@@ -70,7 +70,7 @@ Mailpit은 개발용 이메일을 캡처한다. 일부러 느슨하게 둔 SMTP 
 | --- | --- | --- | --- | --- |
 | POL-0084-R1 | 항상 | 필수: `mail-dev`, `dev`, `local` profile을 사용한다 | none | none |
 | POL-0084-R2 | 항상 | 금지: Mailpit을 HOME에 추가하거나 운영 메일함/전송 서비스로 표시 | none | none |
-| POL-0084-R3 | 항상 | 필수: loopback host bind와 인증된 gateway 접근을 유지한다 | none | none |
+| POL-0084-R3 | 항상 | 필수: loopback host bind와 인증된 gateway 접근을 유지한다 | `scripts/hardening/check-all-hardening.sh 11-quality`(`check_11_quality`)가 Mailpit SSO 체인, loopback SMTP/UI 게시와 readyz healthcheck를 정적으로 확인 | 검사 결과 |
 | POL-0084-R4 | 항상 | 금지: `ACCEPT_ANY`와 안전하지 않은 SMTP 인증 상태의 외부 공개 | none | none |
 | POL-0084-R5 | 메시지 캡처 시 | 필수: 캡처된 본문·헤더·주소·첨부파일을 민감 정보로 다룬다 | none | none |
 | POL-0084-R6 | 테스트 데이터 사용 시 | 필수: 가능하면 합성 데이터를 사용한다 | none | none |
@@ -90,6 +90,8 @@ Mailpit은 개발용 이메일을 캡처한다. 일부러 느슨하게 둔 SMTP 
 | POL-0084-R20 | 항상 | 금지: 테스트용 SMTP의 임의 인증 수락을 실제 인증으로 해석 | none | none |
 | POL-0084-R21 | 항상 | 필수: `@buenhyden`이 접근 경계와 테스트 데이터 소유자를 확인한다 | 수동 | none |
 | POL-0084-R22 | 항상 | 금지: 신뢰하지 않는 consumer의 연결 허용 | none | none |
+| POL-0084-R23 | 항상 | 금지: 운영 메일 서버가 선정된 것으로 취급하거나 `10-communication`에 서비스를 두는 것. 이 tier는 README만 가진다 | none | none |
+| POL-0084-R24 | Stalwart를 승격하려 할 때 | 필수: [LAB 승격 정책](../15.labs/0107-lab-promotion.md)을 따르고 TLS, DNS(SPF, DKIM)와 전달성 증거를 먼저 갖춘다. Stalwart는 `labs/stalwart/`의 LAB이며 relay를 거부한다 | none | none |
 
 - **Activation:** `mail-dev`, `dev`, `local`을 사용한다. Mailpit을 HOME에 추가하거나
   운영 메일함/전송 서비스로 표시하지 않는다.
@@ -106,6 +108,8 @@ Mailpit은 개발용 이메일을 캡처한다. 일부러 느슨하게 둔 SMTP 
   pruning/vacuum 작업은 CPU와 디스크를 소모할 수 있다.
 - **Upgrade:** 먼저 export하고, 릴리스/저장소 변경사항을 검토하고, Mailpit만 재생성한
   뒤 readyz, UI 접근, SMTP 캡처, 보존된 개수를 검증한다.
+- **Production mail:** 운영 메일 서버는 선정되지 않았다. 개발 메일은 호스트 밖으로 나가지 않으며,
+  Stalwart 승격은 LAB 승격 정책의 TLS·DNS(SPF, DKIM)·전달성 증거를 요구한다.
 - **Removal:** bind 디렉터리를 삭제하기 전에 export하거나 보존된 메시지의 폐기를 명시적으로
   승인받는다. 컨테이너를 중지/제거해도 데이터는 제거되지 않는다.
 
@@ -142,7 +146,8 @@ gateway 경로만 SSO를 거친다. 직접 loopback UI와 두 네트워크의 pe
 다음 규칙은 정책이 이름 있는 자동 검사를 연결하지 않았다.
 
 - 이름 있는 검사 없음(활성화): `POL-0084-R1`, `POL-0084-R2`
-- 이름 있는 검사 없음(접근): `POL-0084-R3`, `POL-0084-R4`
+- 이름 있는 검사 없음(접근): `POL-0084-R4`
+- 정적 검사만(접근): `POL-0084-R3`은 `check_11_quality`가 Mailpit SSO 체인, loopback SMTP/UI 게시와 readyz를 파일 수준에서 확인할 뿐 실제 접근 거부나 로그인 성공을 증명하지 않는다.
 - 이름 있는 검사 없음(데이터): `POL-0084-R5`, `POL-0084-R6`, `POL-0084-R7`
 - 이름 있는 검사 없음(백업): `POL-0084-R8`, `POL-0084-R9`
 - 이름 있는 검사 없음(복원): `POL-0084-R10`, `POL-0084-R11`

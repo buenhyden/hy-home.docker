@@ -1,13 +1,13 @@
 ---
 title: "Pact Broker Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0093"
 parent_ids:
@@ -62,7 +62,7 @@ Pact Broker는 `contract-testing`으로 선택되는 OPTIONAL 계약 저장소�
 
 - [Policy](../../02.policies/12.testing-and-quality/0093-pact-broker.md) (`POL-0093`)
 - [Runbook](../../03.runbooks/12.testing-and-quality/0093-pact-broker.md) (`RUN-0093`)
-- [Platform Operations·Quality 아키텍처](../../../02.architecture/01.descriptions/0009-tooling-architecture.md)
+- [Pact Broker Operations Policy](../../02.policies/12.testing-and-quality/0093-pact-broker.md)
 
 ###### Related Documents
 <!-- core-payload-level:4 -->

@@ -1,13 +1,13 @@
 ---
 title: "01-Gateway Traefik Runbook"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0013"
 parent_ids:
@@ -55,7 +55,6 @@ Actual inputs and preconditions are those declared by the role payload below.
 ##### Targets
 
 - Declared parent: [01-Gateway Traefik Usage Guide](../../01.guides/02.gateway-and-networking/0013-traefik.md) (`GDE-0013`)
-- Governing authority: [Gateway Tier Architecture Description](../../../02.architecture/01.descriptions/0001-gateway-architecture.md) (`AD-0001`)
 - Subject peers: [Guide](../../01.guides/02.gateway-and-networking/0013-traefik.md) (`GDE-0013`), [Policy](../../02.policies/02.gateway-and-networking/0013-traefik.md) (`POL-0013`)
 
 - [Official upstream operational documentation](https://doc.traefik.io/traefik/)
