@@ -225,7 +225,10 @@ class AnalysisTests(unittest.TestCase):
         )
         self.assertTrue(row["effect_at"])
 
-    def test_a_linked_candidate_waits_for_its_effect_up_to_90_days(self):
+    def test_a_task_link_or_pending_outbox_never_extends_the_30_day_limit(self):
+        # C04 (D-03): a decided candidate leaves 30 days after its decision and
+        # any candidate 90 days after its creation, linked or not, with a
+        # pending promotion or not.
         self.repeated()
         self.run_once()
         (found,) = self.repeats()
@@ -233,19 +236,40 @@ class AnalysisTests(unittest.TestCase):
         analysis.decide(self.directory, cid, "accepted", "owner")
         analysis.link(self.directory, cid, "SPEC-0212-TSK-0111", "Observe GREEN")
         store = analysis.connect(self.directory)
-        store.execute("UPDATE promotions SET state='promoted'")
 
-        def decided(days):
-            when = analysis.now() - dt.timedelta(days=days)
-            store.execute("UPDATE candidates SET decided_at=?", (analysis.stamp(when),))
+        def aged(created, decided):
+            now = analysis.now()
+            store.execute(
+                "UPDATE candidates SET created_at=?, decided_at=?",
+                (analysis.stamp(now - dt.timedelta(days=created)),
+                 analysis.stamp(now - dt.timedelta(days=decided))),
+            )  # fmt: skip
 
-        decided(analysis.CLOSED_CANDIDATE_DAYS + 1)
+        aged(45, 38)  # linked, promotion still pending, decided 38 days ago
         self.run_once()
-        self.assertEqual(1, len(self.repeats(everything=True)))
-        decided(analysis.CANDIDATE_DAYS + 1)
-        self.run_once()
-        store.close()
         self.assertEqual([], self.repeats(everything=True))
+        self.assertEqual(
+            0, store.execute("SELECT count(*) FROM promotions").fetchone()[0]
+        )
+        store.close()
+
+    def test_a_120_day_pending_promotion_is_never_retried(self):
+        memory, connection, writer = self.memory_store()
+        intent = self.accepted()
+        store = analysis.connect(self.directory)
+        now = analysis.now()
+        store.execute(
+            "UPDATE candidates SET created_at=?, decided_at=?",
+            (analysis.stamp(now - dt.timedelta(days=200)),
+             analysis.stamp(now - dt.timedelta(days=120))),
+        )  # fmt: skip
+        store.close()
+        # The retry applies the same expiry first, so nothing is written.
+        result = analysis.promote(self.directory, writer)
+        self.assertEqual([], result["promoted"] + result["pending"])
+        self.assertEqual([], memory.history(connection, intent["memory_id"], 10))
+        with self.assertRaises(LookupError):
+            analysis.effect(self.directory, intent["candidate_id"], "improved", 3)
 
     def test_the_daily_run_expires_old_dispatch_runs(self):
         old = self.directory / "dispatch" / "runs" / "20260801T000000-abcdef"

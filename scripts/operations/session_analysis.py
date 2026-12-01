@@ -582,17 +582,15 @@ def expire(connection) -> None:
         "UPDATE candidates SET pattern=NULL WHERE pattern_expires_at < ?",
         (stamp(current),),
     )
-    # A candidate linked to a Task waits for its effect up to the 90-day
-    # metadata lifetime; any other decided one leaves after 30 days.
+    # C04 (D-03): one expiry for every candidate, 90 days after creation or
+    # 30 days after its decision, whichever comes first. A Task link or a
+    # pending promotion never extends it; the outbox row goes with it below.
     connection.execute(
-        "DELETE FROM candidates WHERE (decision='pending' AND created_at < ?)"
-        " OR (decision!='pending' AND decided_at < ? AND candidate_id NOT IN"
-        " (SELECT candidate_id FROM promotions WHERE state='pending')"
-        " AND (task_ref IS NULL OR effect IS NOT NULL OR decided_at < ?))",
+        "DELETE FROM candidates WHERE created_at < ?"
+        " OR (decision!='pending' AND decided_at < ?)",
         (
             stamp(current - dt.timedelta(days=CANDIDATE_DAYS)),
             stamp(current - dt.timedelta(days=CLOSED_CANDIDATE_DAYS)),
-            stamp(current - dt.timedelta(days=CANDIDATE_DAYS)),
         ),
     )
     connection.execute(
@@ -800,6 +798,7 @@ def decide(directory: Path, candidate_id: str, decision: str, owner: str) -> dic
     try:
         connection.execute("BEGIN IMMEDIATE")
         try:
+            expire(connection)  # the same expiry before the review step
             changed = connection.execute(
                 "UPDATE candidates SET decision=?, decided_by=?, decided_at=?"
                 " WHERE candidate_id=? AND decision='pending'",
@@ -837,6 +836,7 @@ EFFECTS = ("improved", "unchanged", "worsened")
 def _follow_up(directory: Path, candidate_id: str, query: str, values: tuple) -> None:
     connection = connect(directory)
     try:
+        expire(connection)  # an expired candidate takes no further step
         changed = connection.execute(query, (*values, candidate_id)).rowcount
     finally:
         connection.close()
@@ -952,6 +952,7 @@ def promote(directory: Path, writer=None, include_earlier: bool = False) -> dict
             except BaseException:
                 connection.execute("ROLLBACK")
                 raise
+        expire(connection)  # a retry never promotes an expired candidate
         intents = connection.execute(
             "SELECT p.candidate_id, p.review_digest, p.request, c.* FROM promotions p"
             " JOIN candidates c USING (candidate_id) WHERE p.state='pending'"
