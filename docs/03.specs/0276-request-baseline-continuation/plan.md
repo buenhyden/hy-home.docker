@@ -1,13 +1,13 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.3.0
+version: 0.4.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-11-30'
+updated: '2026-12-01'
 layer: specs
 artifact_id: 'SPEC-0276-PLAN-0001'
 parent_ids:
@@ -67,10 +67,11 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W1 | Close or cancel the finished and superseded SPEC-0212 Tasks and record the observations that resolve open rows | None | TSK-0001 | SPEC-0212 Task files named in TSK-0001, this package, the Stage 03 index, the Registry | AC-0001, AC-0002 | C-01, C-02 |
 | W2 | Let the edit hook bind a sandboxed session's draft, name the route in AGENTIC-R51 and the Codex adapter, and rerun the Codex probe | None | TSK-0002 | `scripts/lib/hooks/request_brief.py`, its test, `.agents/governance/agentic.md`, `.codex/provider.md`, TSK-0106, this package | AC-0003 | C-03 |
 | W3 | Name the first call's report_path in the research retry instruction and test it | None | TSK-0003 | The research submission prompt and its deploy tests, this package | AC-0004 | C-04 |
+| W4 | Shorten hook rule messages and bound one event's advisory, align the changed rules with their owners, bound dispatcher input and the capture failure log, report missing post-edit linters as NOT_RUN, and set the Stop timeout from its measured cost | None | TSK-0004 | `scripts/hooks/`, `scripts/lib/hooks/session_capture.py` and `folder_guides.py`, `scripts/operations/observe.py`, the changed hook rules, the Registry and both native hook files, their tests, `.github/workflow-contract.yml`, TSK-0106, this package | AC-0005 | C-05 |
 
 ##### Dependency Edges
 
-W1, W2 and W3 are independent. Rollback is reverting each merge commit.
+W1, W2, W3 and W4 are independent. Rollback is reverting each merge commit.
 
 #### Verification Plan
 
@@ -82,6 +83,7 @@ W1, W2 and W3 are independent. Rollback is reverting each merge commit.
 | C-02 | New observations are real | Prometheus, systemd and journal readbacks named in each row | Read-only observation at the stated time | When an observation is recorded | Observation |
 | C-03 | The sandbox bind route works | `request_brief` unit tests, hook routing suites, governance contract, and the TSK-0106 Codex probe | Unit fixtures and one native Codex run on this host | After the change | Automated and observation |
 | C-04 | The retry instruction is unambiguous | `hermes-blog-ingestion` deploy tests | Prompt text; not a live Hermes run | After the change | Automated |
+| C-05 | Hook rules, dispatcher bounds and capture log behave as stated | Hook rule, capture, observe and routing suites, native parity test, governance contract and a local timing run | Unit fixtures, the real dispatcher on temporary state, and this host's timing | After the change | Automated and observation |
 
 ##### Evidence Plan
 

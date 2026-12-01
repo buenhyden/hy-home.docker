@@ -265,6 +265,30 @@ def _message(root: Path, guide: str) -> str:
     )
 
 
+def once(session_id: object, key: str) -> bool:
+    """True the first time KEY is seen in this session's record.
+
+    The record is the guide delivery state, so compaction resets both. Without
+    a usable session or state directory every call is a first time.
+    """
+    state = _state_file(session_id)
+    if not state:
+        return True
+    try:
+        seen = set(json.loads(state.read_text(encoding="utf-8")))
+    except FileNotFoundError:
+        seen = set()
+    except (OSError, ValueError, TypeError):
+        return True
+    if key in seen:
+        return False
+    try:
+        _write_state(state, seen | {key})
+    except OSError:
+        pass
+    return True
+
+
 def reset(session_id: object) -> None:
     state = _state_file(session_id)
     if state:

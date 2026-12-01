@@ -1,6 +1,6 @@
 ---
 title: "P08 Native Brief Task"
-version: "0.2.0"
+version: "0.2.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -193,10 +193,12 @@ notice; AGENTIC owns the rule. This Task owns execution evidence only.
 
 ##### Next Owner
 
-The Codex observations (E10, E29) stay with this Task. Registry-to-native
-matcher parity and the state isolation of the remaining hook tests go to
-C02A-HOOKS, the next input for this workspace; it is not executed
-automatically. Keep the package through P17.
+The Codex observations (E10, E29) stay with this Task. Correction
+(2026-12-01, SPEC-0276 TSK-0004): E18's statement that Registry-to-native
+matcher parity had no check was wrong;
+`test_native_hook_files_match_the_registry` already checks it. The state
+isolation of the remaining hook tests was done in that Task. Keep the package
+through P17.
 
 ## 적용과 확인
 

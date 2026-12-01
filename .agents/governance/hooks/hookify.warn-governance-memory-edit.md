@@ -1,18 +1,18 @@
 ---
 title: "WARNING: canonical governance root authority edit"
-version: "2.0.0"
+version: "2.1.0"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'WARNING: canonical governance root authority edit'
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-01"
 action: "warn"
 conditions:
 - "field": "file_path"
   operator: "regex_match"
-  pattern: "(^|/)(\\.agents/README\\.md|docs/00\\.workspace/02\\.process/sdlc\\.md)$"
+  pattern: "(^|/)(\\.agents/README\\.md|docs/00\\.workspace/03\\.process/sdlc\\.md)$"
 enabled: true
 event: "file"
 name: "warn-governance-memory-edit"

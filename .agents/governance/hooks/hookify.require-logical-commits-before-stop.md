@@ -1,13 +1,13 @@
 ---
 title: "BLOCKED: incomplete logical commits"
-version: "2.0.0"
+version: "2.1.0"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'BLOCKED: incomplete logical commits'
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-01"
 action: "block"
 enabled: true
 event: "stop"
@@ -77,6 +77,9 @@ nor does it grant permission to stage or commit it. Inspect ownership and
 scope before acting, preserve unrelated changes, and use the applicable
 incomplete-handoff route if completion cannot be established. The gate
 does not replace review of the staged diff or waive required checks.
+
+The generic rule loader skips this `event: stop` rule; the shared dispatcher
+implements the check and runs it only while this file says `enabled: true`.
 
 A repeated Stop payload (`stop_hook_active: true`) returns without another
 block or verification run. The first attempt retains the uncommitted-change

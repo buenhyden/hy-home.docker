@@ -1,13 +1,13 @@
 ---
 title: 'Request Baseline Continuation'
-version: 0.3.0
+version: 0.4.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-11-30'
+updated: '2026-12-01'
 layer: specs
 artifact_id: 'SPEC-0276'
 parent_ids:
@@ -58,7 +58,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 ##### In Scope
 
 - The SPEC-0212 closeout of 2026-11-30 (TSK-0001): finished, superseded and re-observed Tasks.
-- Later request-baseline work that would otherwise need a new SPEC-0212 Task, including the Codex request-brief binding defect found by the TSK-0106 probe on 2026-11-30 (TSK-0002), and the research submission retry that refused the 2026-11-29 DevOps report (TSK-0003).
+- Later request-baseline work that would otherwise need a new SPEC-0212 Task, including the Codex request-brief binding defect found by the TSK-0106 probe on 2026-11-30 (TSK-0002), and the research submission retry that refused the 2026-11-29 DevOps report (TSK-0003), and the C02A-HOOKS hook contract and cost repair of package 3.2.0 (TSK-0004).
 
 ##### Out of Scope
 
@@ -84,6 +84,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 - **AC-0002**: Each new observation names its source, time and result (C-02).
 - **AC-0003**: A session whose sandbox cannot write the private brief binding can bind its brief through the edit hook with the same validation, an invalid or non-regular draft is refused with its reason, and the same Codex probe that failed in TSK-0106 E16 passes the first-edit gate (C-03).
 - **AC-0004**: After a `source_quality` refusal, the research submission prompt tells the agent to resubmit with the report_path of its first call, never the stored report path from the result, and the deploy tests hold that text (C-04).
+- **AC-0005**: A matching hook rule adds a short message naming its title, rule id and rule file instead of its document, one event's advisory guidance stays within 2 KiB and names what it omits, and a denial is evaluated every time; the SDLC owner path, the full-SHA action pin, the Hangul heading exemption, the parity check closure and the Stop rule's `enabled` match their owners, and every enabled rule is an active document; the dispatcher reads at most 1 MiB plus one byte and refuses a larger pre-tool input; the capture failure log keeps two private generations of at most 64 KiB and about 30 days and is read from its tail; a post-edit linter that is not installed is reported as NOT_RUN once per session, never as a pass; and the Stop hook timeout follows its measured cost (C-05).
 
 ##### Verification Strategy
 
@@ -93,6 +94,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 | C-02 | New observations are real | Prometheus, systemd and journal readbacks named in each row | Read-only observation at the stated time | When an observation is recorded | Observation |
 | C-03 | The sandbox bind route works | `request_brief` unit tests, hook routing suites, governance contract, and the TSK-0106 Codex probe | Unit fixtures and one native Codex run on this host | After the change | Automated and observation |
 | C-04 | The retry instruction is unambiguous | `hermes-blog-ingestion` deploy tests | Prompt text; not a live Hermes run | After the change | Automated |
+| C-05 | Hook rules, dispatcher bounds and capture log behave as stated | Hook rule, capture, observe and routing suites, native parity test, governance contract and a local timing run | Unit fixtures, the real dispatcher on temporary state, and this host's timing | After the change | Automated and observation |
 
 ## 적용과 확인
 

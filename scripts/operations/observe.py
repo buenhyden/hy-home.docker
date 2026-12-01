@@ -181,13 +181,9 @@ def report(directory: Path, since: str, until: str, journal=system_journal) -> d
         for row in sessions
         if row["completeness"] != "complete" and row["session_id"] in active
     )
-    degraded = directory / "degraded.log"
+    degraded = directory / capture.DEGRADED_LOG
     try:
-        lines = (
-            degraded.read_text(encoding="utf-8").splitlines()
-            if degraded.is_file()
-            else []
-        )
+        lines = capture.degraded_lines(directory)
     except (OSError, UnicodeDecodeError):
         lines = []
         fail("capture", "degraded.log unavailable", 1, CAPTURE_OWNER,

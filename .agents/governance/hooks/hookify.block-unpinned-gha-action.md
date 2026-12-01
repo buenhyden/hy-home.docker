@@ -1,13 +1,13 @@
 ---
 title: "BLOCKED: floating reference"
-version: "2.0.0"
+version: "2.1.0"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'BLOCKED: floating reference'
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-01"
 action: "block"
 conditions:
 - "field": "file_path"
@@ -15,7 +15,7 @@ conditions:
   pattern: "\\.github/workflows/.*\\.ya?ml$"
 - "field": "new_text"
   operator: "regex_match"
-  pattern: "uses:\\s+\\S+@(latest|main|master|develop|dev)\\b"
+  pattern: "[\"']?\\buses[\"']?\\s*:\\s+[\"']?(?!\\./|docker://)[^\\s\"'@#]+@(?![0-9a-f]{40}(?:[\"'\\s#]|$))"
 enabled: true
 event: "file"
 name: "block-unpinned-gha-action"
@@ -69,9 +69,9 @@ None.
 
 **Floating GitHub Actions reference blocked (project rule)**
 
-`docs/00.workspace/03.process/github-governance.md` — GitHub Actions Security Contract: the workflow uses a floating branch or tag reference.
+`docs/00.workspace/03.process/github-governance.md` — GitHub Actions Security Contract: the workflow names a remote action by anything other than a full 40-character commit SHA.
 
-**Detected pattern:** `uses: owner/action@latest` / `@main` / `@master` / `@develop`
+**Detected pattern:** `uses: owner/action@<ref>` where `<ref>` is a branch, a tag or a short SHA. A local action (`uses: ./...`) and a `docker://` reference are outside this early check; the supply-chain checks own the full action and image policy.
 
 **Why this is risky:**
 
@@ -85,14 +85,11 @@ None.
 # BLOCKED: floating reference
 
 - uses: actions/checkout@main
-- uses: actions/setup-python@latest
-
-# ALLOWED: pinned version or commit SHA
 - uses: actions/checkout@v4.2.2
+
+# ALLOWED: full commit SHA, with the tag as a comment
 - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
 ```
-
-Commit SHA pinning is safest. If a version tag is used, prefer digest verification.
 
 The declared action applies when the pattern matches.
 

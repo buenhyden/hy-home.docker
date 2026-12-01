@@ -81,7 +81,7 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop.sh\"",
-            "timeout": 600
+            "timeout": 30
           }
         ],
         "matcher": "*"

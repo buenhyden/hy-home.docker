@@ -2,8 +2,9 @@
 
 The rule files under `.agents/governance/hooks/` are not prose:
 their frontmatter is the machine part (`name`, `enabled`, `event`, `action`, and
-either a flat `pattern` or a list of `conditions`) and the body is the message a
-rule shows when it fires. Until now nothing read them, so every rule declared
+either a flat `pattern` or a list of `conditions`) and the body explains the
+rule. A match shows a short message naming the title, the rule id and the rule
+file, never the whole body. Until now nothing read them, so every rule declared
 `enabled: true` while being enforced by neither the shared dispatcher nor any
 external tool. This module is the reader, so the files that state the rules are
 also the files that run them.
@@ -18,7 +19,8 @@ the tool call instead of silently dropping policy.
 which is a placeholder rather than a condition — evaluating
 `require-logical-commits-before-stop` generically would block every stop. Their
 real conditions are contextual and already live in the dispatcher's
-`logical_commit_stop_gate`.
+`logical_commit_stop_gate`, which honours the rule's `enabled` value through
+`stop_rule_enabled`.
 
 A push whose refspec is implicit (`git push`, `git push origin`) cannot be
 judged from the command text: `implicit_main_push` resolves it against the
@@ -91,7 +93,7 @@ def _parse_rule(path: pathlib.Path) -> Rule | None:
     except (OSError, UnicodeError) as error:
         raise RuleConfigurationError(f"hook rule is unreadable: {path.name}") from error
 
-    lines, body = _split_frontmatter(text)
+    lines, _ = _split_frontmatter(text)
     if not lines:
         raise RuleConfigurationError(f"hook rule has invalid frontmatter: {path.name}")
 
@@ -168,13 +170,43 @@ def _parse_rule(path: pathlib.Path) -> Rule | None:
             f"hook rule has no evaluable condition: {path.name}"
         )
 
+    # C02A: a match carries a short pointer, not the rule document; the body
+    # stays in the file for the agent to read when it needs the detail.
+    title = scalars.get("title") or name
     return Rule(
         name=name,
         event=event,
         action=action,
         conditions=tuple(compiled),
-        message=body.strip(),
+        message=(
+            f"{title} (rule `{name}`). Read `{RULES_DIRECTORY}/{path.name}` "
+            "for the reason and the allowed next step."
+        ),
     )
+
+
+STOP_RULE = "hookify.require-logical-commits-before-stop.md"
+
+
+def stop_rule_enabled(root: pathlib.Path) -> bool:
+    """Whether the stop rule the dispatcher implements is switched on.
+
+    `load_rules` skips `event: stop` rules, so the dispatcher's logical-commit
+    gate reads only this rule's `enabled` value. A missing or unreadable rule
+    keeps the gate on.
+    """
+
+    try:
+        lines, _ = _split_frontmatter(
+            (root / RULES_DIRECTORY / STOP_RULE).read_text(encoding="utf-8")
+        )
+    except (OSError, UnicodeError):
+        return True
+    for line in lines:
+        key, _, value = line.partition(":")
+        if _unquote(key) == "enabled":
+            return _unquote(value).lower() != "false"
+    return True
 
 
 def load_rules(root: pathlib.Path) -> tuple[Rule, ...]:

@@ -756,8 +756,16 @@ class AgentGovernanceCiRoutingTests(unittest.TestCase):
 
     def test_post_tool_reports_missing_linters_for_eligible_files(self) -> None:
         cases = (
-            ("scripts/example.sh", "SKIPPED shellcheck (missing tool)", "yamllint"),
-            ("config/example.yaml", "SKIPPED yamllint (missing tool)", "shellcheck"),
+            (
+                "scripts/example.sh",
+                "NOT_RUN shellcheck (tool not installed",
+                "yamllint",
+            ),
+            (
+                "config/example.yaml",
+                "NOT_RUN yamllint (tool not installed",
+                "shellcheck",
+            ),
             ("README.md", None, None),
         )
         for relative, expected, absent in cases:
@@ -797,8 +805,8 @@ class AgentGovernanceCiRoutingTests(unittest.TestCase):
 
                 self.assertEqual(0, result.returncode, result.stdout + result.stderr)
                 if expected is None:
-                    self.assertNotIn("SKIPPED shellcheck", result.stderr)
-                    self.assertNotIn("SKIPPED yamllint", result.stderr)
+                    self.assertNotIn("NOT_RUN shellcheck", result.stderr)
+                    self.assertNotIn("NOT_RUN yamllint", result.stderr)
                 else:
                     self.assertIn(expected, result.stderr)
                     self.assertNotIn(absent, result.stderr)
@@ -3011,6 +3019,9 @@ class InstalledPrePushGuardTests(unittest.TestCase):
                 self.assertFalse(hook.with_name("pre-push.before-native").exists())
 
 
+_HOOK_STATE = tempfile.TemporaryDirectory(prefix="hook-state-")
+
+
 class HookOutputAndMainPushTests(unittest.TestCase):
     """Hook outputs the providers accept, and every route to a direct main push."""
 
@@ -3026,8 +3037,10 @@ class HookOutputAndMainPushTests(unittest.TestCase):
         environment = dict(os.environ)
         for key in ("CODEX_PROJECT_DIR", "CLAUDE_PROJECT_DIR", "HY_HOME_HOOK_PROVIDER"):
             environment.pop(key, None)
-        if state_home is not None:
-            environment["XDG_STATE_HOME"] = str(state_home)
+        # C02A: hook runs never touch the user's own state or capture store.
+        state_home = state_home or pathlib.Path(_HOOK_STATE.name)
+        environment["XDG_STATE_HOME"] = str(state_home)
+        environment["HY_HOME_CAPTURE_DIR"] = str(state_home / "capture")
         if provider == "codex":
             environment["CODEX_PROJECT_DIR"] = str(ROOT)
             environment["HY_HOME_HOOK_PROVIDER"] = "codex"
@@ -3344,10 +3357,94 @@ class HookOutputAndMainPushTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stderr)
         output = json.loads(result.stdout)
         self.assertNotIn("systemMessage", output)
-        self.assertIn(
-            "Target-stage documentation edit detected",
-            output["hookSpecificOutput"]["additionalContext"],
+        context = output["hookSpecificOutput"]["additionalContext"]
+        # C02A: each rule is named once with its owner file, never its body.
+        for rule in ("enforce-docs-templates", "warn-stage-doc-edit"):
+            self.assertEqual(1, context.count(f"(rule `{rule}`)"), rule)
+        self.assertNotIn("#### Rules", context)
+        advisory = context.split("Folder guide")[0]
+        self.assertLessEqual(len(advisory.encode()), 2048)
+
+    def test_oversized_pre_tool_input_is_refused_not_buffered(self) -> None:
+        # C02A: the dispatcher reads one byte past the 1 MiB decoder limit.
+        payload = {
+            "session_id": "c02a-oversize",
+            "cwd": str(ROOT),
+            "tool_name": "Write",
+            "tool_input": {
+                "file_path": str(ROOT / "probe.md"),
+                "content": "x" * (1024 * 1024),
+            },
+        }
+        result = self._event("PreToolUse", payload)
+        self.assertEqual(0, result.returncode, result.stderr)
+        decision = json.loads(result.stdout)["hookSpecificOutput"]
+        self.assertEqual("deny", decision["permissionDecision"])
+        # A cut request is refused, never left running under the old brief,
+        # and a cut Stop reports its gate as not run instead of blocking.
+        large = {"session_id": "c02a-oversize", "cwd": str(ROOT)}
+        prompt = self._event(
+            "UserPromptSubmit",
+            {**large, "hook_event_name": "UserPromptSubmit", "prompt": "x" * (1 << 20)},
         )
+        self.assertEqual("block", json.loads(prompt.stdout)["decision"])
+        stop = self._event(
+            "Stop",
+            {
+                **large,
+                "hook_event_name": "Stop",
+                "last_assistant_message": "x" * (1 << 20),
+            },
+        )
+        self.assertIn("NOT_RUN", json.loads(stop.stdout)["systemMessage"])
+
+    def test_a_missing_post_edit_tool_is_named_once_not_passed(self) -> None:
+        # C02A: yamllint absent from PATH is NOT_RUN, shown once per session.
+        state_home = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
+        # A PATH with every system command except the linters, on any host.
+        fake_bin = state_home / "bin"
+        fake_bin.mkdir()
+        for directory in ("/usr/bin", "/bin"):
+            for command in pathlib.Path(directory).iterdir():
+                target = fake_bin / command.name
+                if command.name not in {"yamllint", "shellcheck"} and not (
+                    target.exists() or target.is_symlink()
+                ):
+                    target.symlink_to(command)
+        payload = {
+            "session_id": "c02a-not-run",
+            "cwd": str(ROOT),
+            "hook_event_name": "PostToolUse",
+            "tool_name": "Write",
+            "tool_input": {
+                "file_path": str(ROOT / ".github/workflow-contract.yml"),
+                "content": "x",
+            },
+        }
+        environment = {
+            **os.environ,
+            "PATH": str(fake_bin),
+            "CLAUDE_PROJECT_DIR": str(ROOT),
+            "XDG_STATE_HOME": str(state_home),
+            "HY_HOME_CAPTURE_DIR": str(state_home / "capture"),
+        }
+        environment.pop("CODEX_PROJECT_DIR", None)
+        outputs = [
+            subprocess.run(
+                ["bash", str(EVENT_HOOK), "PostToolUse"],
+                cwd=ROOT,
+                input=json.dumps(payload),
+                capture_output=True,
+                text=True,
+                env=environment,
+                check=False,
+            )
+            for _ in range(2)
+        ]
+        self.assertEqual([0, 0], [result.returncode for result in outputs])
+        context = json.loads(outputs[0].stdout)["hookSpecificOutput"]
+        self.assertIn("NOT_RUN yamllint", context["additionalContext"])
+        self.assertEqual("", outputs[1].stdout.strip())
 
     def _denied(self, command: str, cwd: pathlib.Path) -> bool:
         payload = {
