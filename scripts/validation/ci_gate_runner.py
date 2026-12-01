@@ -50,6 +50,8 @@ from scripts.lib.gate.ci_gate_contract import (
     validate_rule_owners,
 )
 from scripts.lib.gate.ci_gate_evidence import (
+    PENDING_DISPOSITION,
+    PENDING_EXIT_CODE,
     EvidenceError,
     EvidenceStore,
     capture_controller_toolchain,
@@ -57,6 +59,9 @@ from scripts.lib.gate.ci_gate_evidence import (
     local_toolchain_mismatch,
 )
 from scripts.lib.supply_chain.grype_db_seed import current_seed_identity
+
+# C07: gates whose exit 3 means only listed pending references remain.
+PENDING_GATE_IDS = frozenset({"leaf.docs-traceability"})
 
 _GIT_TIMEOUT_SECONDS = 5
 _SHEBANGS = {
@@ -1645,10 +1650,24 @@ def execute_execution_plan(
                 if store is not None:
                     ended_at = datetime.datetime.now(datetime.UTC)
                     timed_out = bool(getattr(result, "timed_out", False))
-                    status = "PASS" if result == 0 else "ERROR" if timed_out else "FAIL"
+                    pending = (
+                        result == PENDING_EXIT_CODE
+                        and item.invocation.gate_id in PENDING_GATE_IDS
+                    )
+                    status = (
+                        "PASS"
+                        if result == 0
+                        else PENDING_DISPOSITION
+                        if pending
+                        else "ERROR"
+                        if timed_out
+                        else "FAIL"
+                    )
                     reason = (
                         None
                         if result == 0
+                        else PENDING_DISPOSITION
+                        if pending
                         else "TIMEOUT"
                         if timed_out
                         else "NONZERO_EXIT"
@@ -1669,6 +1688,11 @@ def execute_execution_plan(
                         if result != 0:
                             return int(result)
                         raise _evidence_error(error) from error
+                if result == PENDING_EXIT_CODE and (
+                    item.invocation.gate_id in PENDING_GATE_IDS
+                ):
+                    # Listed references wait for P17: recorded, not a failure.
+                    continue
                 if result != 0:
                     if store is not None:
                         try:

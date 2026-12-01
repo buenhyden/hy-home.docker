@@ -393,7 +393,13 @@ def validate_public_execution_argv(
         complete is not None
         and argv != complete
         and not (
-            path.name == "check-document-links.py" and argv == (*complete, "--changed")
+            path.name == "check-document-links.py"
+            and argv
+            in {
+                (*complete, "--changed"),
+                # C07: the CI route records listed pending references apart.
+                (*complete, "--changed", "--pending-exit-code", "3"),
+            }
         )
     ):
         raise GateContractError(

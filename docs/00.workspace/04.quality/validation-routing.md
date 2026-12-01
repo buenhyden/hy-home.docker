@@ -1,6 +1,6 @@
 ---
 title: "Validation Routing"
-version: "1.1.0"
+version: "1.2.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -203,6 +203,7 @@ None: this document states no exclusion.
 | VALIDATION-ROUTING-R142 | The same declared input and trust boundary | Forbidden: repeating the aggregate QA the remote PR candidate owns before push or after merge | none | none |
 | VALIDATION-ROUTING-R143 | A narrower path whose real consumers are known, inside a broad changed-path rule | Required: give it its own suite and root rule naming those consumers and list it in the broad rules' `exclude_prefixes`, so a change confined to it selects its consumers instead of the broad suites; an excluded prefix must lie inside the broad rule and be owned exactly by another rule | `ci_gate_contract.py` refuses an excluded prefix without its own rule; `test_ci_gate_contract` | none |
 | VALIDATION-ROUTING-R144 | Moving tests out of a broad leaf into a consumer leaf | Required: keep the new leaf a child of every aggregate that reached the old one, so the broad changes that ran them still do, and keep each module reached exactly once by the full profile | `test_surface_ownership`; `test_ci_gate_contract` | none |
+| VALIDATION-ROUTING-R145 | A gate whose check reports only listed pending-disposition references (`leaf.docs-traceability`) | Required: exit 3 through `--pending-exit-code 3` and record `PENDING_DISPOSITION` in the evidence, never PASS; the required verdict accepts only PASS and PENDING_DISPOSITION, so any FAIL, ERROR or NOT_RUN still fails, and local runs without the flag keep exit 0 | `ci_gate_evidence.py`, `ci_gate_runner.py`; `test_ci_gate_evidence`, `test_reference_direction` | none |
 
 ###### Execution Boundary
 <!-- core-payload-level:4 -->
@@ -527,7 +528,7 @@ providers; Task evidence names each input, result, acceptance and unexecuted lan
 
 ##### Limits
 
-Six rules name a check that rejects or fails a violation (R75, R92, R105, R125, R143, R144); every other rule names none.
+Seven rules name a check that rejects or fails a violation (R75, R92, R105, R125, R143, R144, R145); every other rule names none.
 
 - Authoring, local verification, candidate acceptance, document links and commit hooks (R1-R47) name no check; tracked configuration does not change a user-global hook, and the capture binding prevents later PATH redirection but does not make candidate source, installed dependencies or interpreter files immutable.
 - Server final defense, execution identity, prerequisites and delivery routing (R48-R89) name no check except the workflow contract rejecting a `merge_group` trigger; the repository has no deployment workflow.

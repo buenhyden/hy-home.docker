@@ -1,6 +1,6 @@
 ---
 title: "Quality Selection Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -57,6 +57,8 @@ On 2026-12-02 the user asked, in this chat, to run `prompts/docker/C07-QUALITY.m
 
 - PR B (D-05, branch `perf/c07-wiki-closure`): one change to `infra/09-platform-ops/project-registration/wiki-consumer/wiki-consumer.json` selected the document-contract, document-graph, document-lifecycle, operations and repository-integrity suites (15 invocations, including the Compose, conftest, supply-chain and whole repository-integrity bundles) because the broad `infra/` rule matched it, while its real consumers ran inside the Compose bundle. The real consumers are `check-wiki-consumer.py`, `check-wiki-access.py`, `check-wiki-dispatch.py` and their tests `test_wiki_consumer_contract`, `test_wiki_access`, `test_wiki_dispatch`, `test_wiki_operations` and `test_wiki_shared_resources`; no Compose, supply-chain or document check reads the file. Those five modules (six native classes stay optional runtime skips) moved into a new leaf `leaf.wiki-contract-regressions`, which is a child of `local.template-security-baseline` next to the Compose bundle, so every infrastructure change that ran them still does. A new root rule maps the wiki-consumer paths to it. Suite rules now take `exclude_prefixes` like root rules, and the broad `infra/` suite and root rules exclude the wiki-consumer directory, which has its own explicit rules. The same change now selects 2 invocations (`leaf.local-diff-hygiene`, `leaf.wiki-contract-regressions`). VALIDATION-ROUTING R143 and R144 state the routing rule.
 
+- PR C (owner decision in this chat on 2026-12-02 to implement it in C07; branch `feat/c07-pending-gate-status`): the C06 direction check printed PENDING_DISPOSITION but the CI gate recorded exit 0 as PASS. `ci_gate_evidence.py` now has the terminal status PENDING_DISPOSITION, which requires exit 3, and the required verdict accepts only PASS and PENDING_DISPOSITION, so any FAIL, ERROR or NOT_RUN still fails. `ci_gate_runner.py` maps exit 3 from `leaf.docs-traceability` (the only gate in `PENDING_GATE_IDS`) to that status and continues. `check-document-links.py --pending-exit-code 3` returns 3 only when listed pending references remain and nothing fails; the gate's node and public validator argv carry the flag, and the contract admits exactly that argument form. Local runs without the flag keep exit 0. VALIDATION-ROUTING R145 and DOCUMENT-RELATIONS R45 state it. `scripts/lib/gate/ci_gate_contract.py` was edited before the brief named it; revision 2 of brief c07-pending added it.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -83,10 +85,13 @@ On 2026-12-02 the user asked, in this chat, to run `prompts/docker/C07-QUALITY.m
 | E07 | AC-0011 | W10 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_ci_gate_contract -k wiki_contract` | 0 | PASS | Only repository-integrity is selected, the wiki leaf is a root and the Compose and repository-integrity bundles are not; an ordinary infra path still selects operations, whose aggregate holds the wiki leaf | true | E06 |
 | E08 | AC-0011 | W10 | observation | `ci_gate_runner --profile changed --explain` with the changed paths fixed to the one wiki-consumer.json path, before and after | Python 3.12 (.venv) | `python ci_gate_runner.main(["--profile","changed","--explain"])` | 0 | PASS | 15 selected invocations before, 2 after; the wiki leaf runs 62 tests in 13.9 s locally with 6 native classes skipped; the earlier 484 s hosted figure was not re-measured | true | - |
 | E09 | AC-0011 | W10 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_ci_gate_contract tests.lib.gate.test_github_workflow_contract tests.lib.test_surface_ownership` | 0 | PASS | 129 tests OK after the structure-pinning tests were updated for the moved modules; runner, routing and wiki suites 287 OK (6 skipped) | true | - |
+| E10 | AC-0011 | W10 | automated | Pending evidence tests before the change | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_ci_gate_evidence -k pending` | 1 | FAIL | Witnessed RED: the evidence store refused any status beyond PASS, FAIL and ERROR | true | - |
+| E11 | AC-0011 | W10 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_ci_gate_evidence -k pending` | 0 | PASS | PENDING_DISPOSITION needs exit 3, the required verdict accepts PASS with PENDING_DISPOSITION, and a FAIL beside a pending row still fails | true | E10 |
+| E12 | AC-0011 | W10 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_ci_gate_evidence tests.lib.gate.test_ci_gate_contract tests.lib.gate.test_github_workflow_contract tests.validation.test_ci_gate_model tests.validation.test_ci_gate_plan tests.validation.test_ci_gate_execution_context` | 0 | PASS | 270 tests OK; the direction suite with the CLI exit test 15 OK (exit 0 plain, 3 with the flag while references are listed) | true | - |
 
 ##### Resolution Links
 
-E02 resolves E01. E05 resolves E04. E07 resolves E06.
+E02 resolves E01. E05 resolves E04. E07 resolves E06. E11 resolves E10.
 
 #### Acceptance Decision
 
@@ -94,7 +99,7 @@ E02 resolves E01. E05 resolves E04. E07 resolves E06.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0011 | accept | pending | E02,E03,E05,E07,E08,E09 | #remaining-conditions | - | @buenhyden | - |
+| AC-0011 | accept | pending | E02,E03,E05,E07,E08,E09,E11,E12 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
