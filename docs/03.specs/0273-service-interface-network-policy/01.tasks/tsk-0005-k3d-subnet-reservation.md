@@ -1,8 +1,8 @@
 ---
 title: "k3d Subnet Reservation Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -64,10 +64,11 @@ On 2026-12-01 the user asked for the reservation after `k3d-hyhome` was auto-ass
 | --- | --- | --- | --- |
 | SPEC-0273-TSK-0005 | draft | ready | #inputs-and-authority |
 | SPEC-0273-TSK-0005 | ready | in-progress | #work-performed |
+| SPEC-0273-TSK-0005 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
-- The hy-home.k8s SPEC-0248 PR number is not yet known; the reference names the Spec only.
+- On 2026-12-01 the hy-home.k8s SPEC-0248 change was still uncommitted on its branch `claude/k3d-subnet-pin` with no PR; the reference names the Spec only, and hy-home.k8s records the PR on its side.
 
 #### Verification Evidence
 
@@ -86,13 +87,15 @@ None.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted AC-0017 in chat on 2026-12-01 on commits `35d85deb5` and `a1422293a`.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0017 | accept | pending | E01,E02 | #criterion-decisions | - | @buenhyden | - |
+| AC-0017 | accept | accepted | E01,E02 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-Owner acceptance of AC-0017 after merge.
+None.
 
 #### Handoff
 
@@ -102,7 +105,7 @@ AD-0026 Networks and GDE-0077 hold the reservation; the guard test enforces it.
 
 ##### Next Owner
 
-@buenhyden, to accept AC-0017.
+None; AC-0017 is accepted and this Task is completed.
 
 ## 적용과 확인
 
