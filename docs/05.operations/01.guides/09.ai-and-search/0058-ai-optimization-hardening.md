@@ -1,13 +1,13 @@
 ---
 title: "08-AI Optimization Hardening Usage Guide"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0058"
 parent_ids:
@@ -56,8 +56,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 **목적**
 
-- Ollama 공개 경로를 gateway+SSO 정책에 정렬한다.
-- Ollama GPU 자원 보호를 위한 concurrency/queue 상한을 적용한다.
+- HOME에 Ollama 서비스·route·자격이 다시 생기지 않게 한다. Ollama는 Windows 호스트의 native 서비스다([ADR-0064](../../../02.architecture/02.decisions/0064-ollama-on-server-b.md)).
+- `ollama-exporter`가 그 Ollama의 지표를 읽는지 확인한다.
 - Open WebUI LAB(`labs/open-webui/docker-compose.yml`)의 LAB 경계와 native OIDC 설정을 같은 08-ai 검사로 지킨다.
 - AI 하드닝 회귀를 script/CI로 조기 차단한다.
 - 카탈로그 확장 항목(모델 승격/접근 분리/로그 정책)을 운영 기준으로 반영한다.
@@ -95,10 +95,10 @@ Actual inputs and preconditions are those declared by the role payload below.
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
 | 1 | `bash scripts/hardening/check-all-hardening.sh 08-ai`와 `HYHOME_COMPOSE_PROFILES="core ai" bash scripts/validation/validate-docker-compose.sh`로 정적 구성을 점검한다. | Expected Results의 Common Checks가 통과한다. | 문서에 기록 없음 |
-| 2 | Ollama proxy route가 `gateway-standard-chain@file,sso-errors@file,sso-auth@file`을 유지하는지, Open WebUI LAB에 route가 없고 `LAB_HOST_BIND_IP` 게시와 `home-openwebui` native OIDC 설정이 있는지 확인한다. | 문서에 기록 없음 | 문서에 기록 없음 |
-| 3 | `OLLAMA_NUM_PARALLEL`, `OLLAMA_MAX_LOADED_MODELS`, `OLLAMA_MAX_QUEUE` 상한을 확인/조정한다. | 문서에 기록 없음 | 문서에 기록 없음 |
+| 2 | HOME에 Ollama route·서비스·`ollama-api` 자격이 없는지, Open WebUI LAB에 route가 없고 `LAB_HOST_BIND_IP` 게시와 `home-openwebui` native OIDC 설정이 있는지 확인한다. | 문서에 기록 없음 | 문서에 기록 없음 |
+| 3 | Ollama 동시성·큐 상한은 Windows 호스트의 native 설정에서 확인/조정한다(HOME Compose에 두지 않음). | 문서에 기록 없음 | 문서에 기록 없음 |
 | 4 | LAB Compose가 `template-stateful-med`와 `lab_open_webui_net`만 사용하는지 확인한다. | 문서에 기록 없음 | 문서에 기록 없음 |
-| 5 | `ollama-exporter`가 `ollama` `service_healthy`에 의존하고 metrics healthcheck가 `http://localhost:${OLLAMA_EXPORTER_PORT:-8000}/metrics`를 확인하는지 점검한다. | 문서에 기록 없음 | 문서에 기록 없음 |
+| 5 | `ollama-exporter`가 [exporter Compose](../../../../infra/08-ai/ollama/docker-compose.yml)의 `OLLAMA_HOST`를 읽고 metrics healthcheck가 `http://localhost:${OLLAMA_EXPORTER_PORT:-8000}/metrics`를 확인하는지 점검한다. | 문서에 기록 없음 | 문서에 기록 없음 |
 | 6 | `bash scripts/validation/check-template-security-baseline.sh`와 `python3 scripts/validation/check-document-links.py --mode traceability`로 기준선을 검증한다. | Expected Results의 Common Checks가 통과한다. | 문서에 기록 없음 |
 | 7 | 카탈로그 확장 운영 기준(모델 승격 절차, Open WebUI 모델 접근 권한 분리, 대화 로그 보존/마스킹)을 tasks/operations에 반영한다. | 문서에 기록 없음 | 문서에 기록 없음 |
 
@@ -110,17 +110,16 @@ Actual inputs and preconditions are those declared by the role payload below.
    - `HYHOME_COMPOSE_PROFILES="core ai" bash scripts/validation/validate-docker-compose.sh`
    - `infra/08-ai/*/docker-compose.yml` 파일은 선언된 network과 root include context에 의존하므로 service-local 단독 `docker compose config` 대상으로 사용하지 않는다.
 2. Gateway/SSO 경계 정렬
-   - Ollama proxy route는
-     `gateway-standard-chain@file,sso-errors@file,sso-auth@file`을 유지한다.
+   - HOME에는 Ollama route가 없다. Ollama는 Windows 호스트의 native 서비스이며 방화벽이 서버 A만 허용한다(ADR-0064).
      Open WebUI는 2026-11-10부터 독립 LAB이며 gateway route가 없다. `08-ai` 검사는
      `labs/open-webui/docker-compose.yml`에서 route 부재, `LAB_HOST_BIND_IP` 게시와
      `home-openwebui` native OIDC 설정을 확인한다.
-3. Ollama 리소스 보호 적용
-   - `OLLAMA_NUM_PARALLEL`, `OLLAMA_MAX_LOADED_MODELS`, `OLLAMA_MAX_QUEUE` 상한을 확인/조정한다.
+3. Ollama 리소스 보호 확인
+   - 동시성·적재·큐 상한은 Windows 호스트의 native Ollama 설정에서 확인/조정한다.
 4. Open WebUI LAB 일관성 확인
    - LAB Compose가 `template-stateful-med`와 `lab_open_webui_net`만 사용하는지 확인한다.
 5. Exporter 안정성 강화 확인
-   - `ollama-exporter`가 `ollama` `service_healthy`에 의존하는지 확인한다.
+   - `ollama-exporter`가 [exporter Compose](../../../../infra/08-ai/ollama/docker-compose.yml)의 `OLLAMA_HOST`를 읽는지 확인한다(HOME `ollama` 의존성 없음).
    - metrics healthcheck가 exporter 컨테이너 내부 `http://localhost:${OLLAMA_EXPORTER_PORT:-8000}/metrics`를 확인하는지 점검한다.
 6. 기준선 검증 실행
    - `bash scripts/validation/check-template-security-baseline.sh`

@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Guide"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0021"
 parent_ids:
@@ -171,7 +171,7 @@ repository를 열려면 같은 Restic password가 필요하므로 두 값의 off
 ###### Identity-specific behavior
 <!-- core-payload-level:4 -->
 
-restic/restic-offsite 는 기본 snapshots job 이고 backup/check/copy/prune 는 각각 다른 쓰기 효과다. SQLite helper는 Grafana와 Gatus의 Online Backup API와 integrity check로 staging을 만들며 원본 WAL/SHM 처리를 위해 source mount가 rw다. 공유 기억은 별도의 호스트 CLI가 내보낸다. local restic은 network none이고 offsite만 전용 outbound network를 쓴다. unit 종료와 timestamp를 보고 각 복구 대상의 export와 snapshot 포함 여부를 따로 확인한다. 공유 기억 export가 용량 제한으로 생략되어도 일일 unit은 성공할 수 있다. 복구·용량·custody는 RUN/POL-0021의 계약을 따른다.
+restic/restic-offsite 는 기본 snapshots job 이고 backup/check/copy/prune 는 각각 다른 쓰기 효과다. SQLite helper는 Grafana와 Gatus의 Online Backup API와 integrity check로 staging을 만들며 원본 WAL/SHM 처리를 위해 source mount가 rw다. local restic은 network none이고 offsite만 전용 outbound network를 쓴다. unit 종료와 timestamp를 보고 각 복구 대상의 export와 snapshot 포함 여부를 따로 확인한다. 공유 기억은 2026-11-18부터 백업 대상이 아니며 일일 run은 기억을 export하지 않는다. 복구·용량·custody는 RUN/POL-0021의 계약을 따른다.
 
 | 정확한 식별자 | 목적·상태·기동 차이 | 준비 상태 판단의 한계 | 구현 소유자 |
 | --- | --- | --- | --- |

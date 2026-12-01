@@ -1,13 +1,13 @@
 ---
 title: "08-AI Optimization Hardening Runbook"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0058"
 parent_ids:
@@ -42,7 +42,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Trigger
 
-이 런북은 `08-ai` 하드닝 항목에서 발생하는 회귀를 즉시 복구하기 위한 실행 절차를 제공한다. gateway/SSO 체인 누락, Ollama concurrency 설정 누락, Open WebUI LAB 경계 드리프트, exporter health 계약 실패, CI 게이트 실패를 중심으로 점검/복구한다.
+이 런북은 `08-ai` 하드닝 항목에서 발생하는 회귀를 즉시 복구하기 위한 실행 절차를 제공한다. gateway/SSO 체인 누락, HOME에 되살아난 Ollama route·서비스, Open WebUI LAB 경계 드리프트, exporter 지표 실패, CI 게이트 실패를 중심으로 점검/복구한다. Ollama 자체(Windows 호스트 native, [ADR-0064](../../../02.architecture/02.decisions/0064-ollama-on-server-b.md))의 동시성·과부하는 그 호스트 설정에서 다룬다.
 
 - AI 공개 경로 보안과 GPU 안정성 기준을 빠르게 복구한다.
 - compose/script/CI 회귀를 표준 절차로 차단한다.
@@ -113,16 +113,14 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
    - `bash scripts/hardening/check-all-hardening.sh 08-ai`
 3. 증상별 복구
    - middleware 회귀:
-     - Ollama에는
-       `gateway-standard-chain@file,sso-errors@file,sso-auth@file`, Open
-       WebUI에는 `gateway-standard-chain@file`과 native OIDC contract를
-       source대로 재적용
+     - HOME에 Ollama route·서비스가 다시 생겼으면 제거한다. Open WebUI LAB에는
+       route가 없고 native OIDC contract를 source대로 유지한다
    - Ollama 과부하/queue 적체:
-     - `OLLAMA_NUM_PARALLEL`, `OLLAMA_MAX_LOADED_MODELS`, `OLLAMA_MAX_QUEUE` 보수값으로 복원
+     - Windows 호스트의 native Ollama에서 `OLLAMA_NUM_PARALLEL`, `OLLAMA_MAX_LOADED_MODELS`, `OLLAMA_MAX_QUEUE`를 보수값으로 복원(HOME Compose 변경 아님)
    - Open WebUI LAB drift(`labs/open-webui/docker-compose.yml`):
      - `template-stateful-med` 재적용, gateway route 제거, `LAB_HOST_BIND_IP` 게시 복원
    - exporter metrics 실패:
-     - `depends_on` health gating 및 metrics healthcheck 계약 복원
+     - [exporter Compose](../../../../infra/08-ai/ollama/docker-compose.yml)의 `OLLAMA_HOST` 도달성과 metrics healthcheck 계약 복원
 4. 재검증
    - `bash scripts/hardening/check-all-hardening.sh 08-ai`
    - `HYHOME_COMPOSE_PROFILES="core ai" bash scripts/validation/validate-docker-compose.sh`

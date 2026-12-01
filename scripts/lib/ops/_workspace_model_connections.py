@@ -17,17 +17,6 @@ OLLAMA_HOST = "192.168.0.22"
 MODEL_POLICY_PATH = "infra/08-ai/open-notebook/config/notebook-model-policy.json"
 
 
-def _networks(service: object) -> set[str]:
-    if not isinstance(service, Mapping):
-        return set()
-    networks = service.get("networks", {})
-    if isinstance(networks, Mapping):
-        return {name for name in networks if isinstance(name, str)}
-    if isinstance(networks, list):
-        return {name for name in networks if isinstance(name, str)}
-    return set()
-
-
 def _endpoint_row(
     *,
     service_name: str,
@@ -153,7 +142,8 @@ def compose_rows(
             )
 
     if path == "infra/07-workflow/n8n/docker-compose.yml":
-        for service_name in ("n8n-task-runner", "n8n-task-runner-worker"):
+        # The main runner was removed on 2026-11-08; only the worker runner remains.
+        for service_name in ("n8n-task-runner-worker",):
             service = definitions.get(service_name)
             env = environment(service)
             if "N8N_RUNNERS_TASK_BROKER_URI" not in env:
@@ -180,28 +170,6 @@ def compose_rows(
                 )
             )
 
-    # The retired docker-compose.ollama-local.yml overlay carried this edge; the
-    # n8n leaf now joins the worker to the root-declared internal network, whose
-    # declaration the Compose contract tests own.
-    if path == "infra/07-workflow/n8n/docker-compose.yml":
-        worker = definitions.get("n8n-worker")
-        if "n8n_ollama_net" in _networks(worker):
-            rows.append(
-                row(
-                    source,
-                    ["n8n-worker"],
-                    "ollama",
-                    None,
-                    "none",
-                    [],
-                    "deferred",
-                    "network-reachability-not-registration",
-                    "P03",
-                    "source-declared",
-                    services,
-                    "p03:n8n-worker:ollama-overlay",
-                )
-            )
     return rows
 
 

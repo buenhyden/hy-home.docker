@@ -1,6 +1,6 @@
 ---
 title: "LLM Wiki 소비 계약"
-version: "1.6.0"
+version: "1.6.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -37,7 +37,7 @@ updated: "2026-12-01"
 ##### Purpose
 
 독립 LLM Wiki가 이 워크스페이스에서 소비할 것을 한 파일에 기록하는 계약입니다.
-Git 원천 4개의 ref·불변 revision·권리·수집 경로, Git 수집 완전성 규칙, 공유 자원과
+기본 Git 원천 4개의 ref·불변 revision·권리·수집 경로, Git 수집 완전성 규칙, 공유 자원과
 접근 범위, 소비자(Hermes A, OpenClaw B), 원본·파생 데이터 소유권, 운영 값, 인계와
 후속 업무를 담습니다. 정해지지 않은 값은 `null`로 두고 상태와 소유자를 함께 적습니다.
 
@@ -84,13 +84,13 @@ Git 원천 4개의 ref·불변 revision·권리·수집 경로, Git 수집 완�
 <!-- core-payload-level:4 -->
 
 검사기는 계약, schema, 서비스 interface 원장
-(`infra/09-platform-ops/service-integration/interface-policy.json`)과 재사용 schema 4개만 읽고 아무것도 쓰지 않습니다.
+(`infra/09-platform-ops/service-integration/interface-policy.json`)과 재사용 schema 3개(consumer-manifest·source-artifact·job-outbox-handoff; blog-data-handoff는 2026-12-01 은퇴)만 읽고 아무것도 쓰지 않습니다.
 다음 경우를 실패로 처리합니다.
 
 - 소유자가 없거나 등록되지 않은 소유자
 - 자원 종류를 넘는 접근(예: vector에 `migrate`), schema에 없는 `manage` 권한, 다른 소유자의 `vault-notes` 재사용
 - 원장에 없는 서비스·소비자 또는 없는 재사용 파일
-- 재사용 schema의 `$id` 불일치, 요구된 4개 원천의 ref 불일치
+- 재사용 schema의 `$id` 불일치, 기본 원천 4개의 ref 불일치와 원천 등록 계약에 없는 원천
 - `PLANNED_OUTPUT`·`BLOCKED` 값이 채워짐, project ID 확정 전 자원 확정
 - 권리 허가 기록 없는 수집 허용, 잘린 tree에서 수집 허용, 제외하지 않은 submodule
 - 차단 요소가 남은 `READY`·`PRODUCER_READY` 인계, 차단 요소 없는 `BLOCKED` 인계

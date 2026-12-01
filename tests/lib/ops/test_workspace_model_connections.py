@@ -74,18 +74,15 @@ services:
             "infra/07-workflow/n8n/docker-compose.yml",
             """
 services:
-  n8n-task-runner:
-    environment:
-      N8N_RUNNERS_TASK_BROKER_URI: http://n8n:${N8N_BROKER_PORT:-5679}
-    secrets: [n8n_runner_auth_token]
+  # The main runner was removed on 2026-11-08 and n8n_ollama_net with the
+  # HOME Ollama service on 2026-11-29 (ADR-0064); the worker reaches the
+  # native Ollama host over n8n_net, which is not a model registration.
   n8n-task-runner-worker:
     environment:
       N8N_RUNNERS_TASK_BROKER_URI: http://n8n-worker:${N8N_BROKER_PORT:-5679}
     secrets: [n8n_runner_auth_token]
-  # The retired docker-compose.ollama-local.yml overlay is gone; the worker
-  # joins the root-declared internal network in the n8n leaf itself.
   n8n-worker:
-    networks: {n8n_ollama_net: {}}
+    networks: {n8n_net: {}}
 """,
         )
         result = self.inspect(runners)
@@ -94,10 +91,8 @@ services:
             for row in result["connections"]
             if row["reason"] == "external-runner-broker-source"
         ]
-        self.assertEqual(len(broker_rows), 2)
-        self.assertEqual(
-            {row["provider"] for row in broker_rows}, {"n8n", "n8n-worker"}
-        )
+        self.assertEqual(len(broker_rows), 1)
+        self.assertEqual({row["provider"] for row in broker_rows}, {"n8n-worker"})
         self.assertEqual(
             {tuple(row["secret_refs"]) for row in broker_rows},
             {("n8n_runner_auth_token",)},
@@ -106,17 +101,11 @@ services:
             {row["port_contract"]["service_dns"]["port"] for row in broker_rows},
             {5679},
         )
-        overlay_row = next(
-            row
-            for row in result["connections"]
-            if row["reason"] == "network-reachability-not-registration"
-        )
-        self.assertEqual(overlay_row["caller_roles"], ["n8n-worker"])
-        self.assertEqual(overlay_row["provider"], "ollama")
-        self.assertEqual(overlay_row["disposition"], "deferred")
-        self.assertEqual(
-            overlay_row["port_contract"]["service_dns"],
-            {"state": "unknown", "port": None},
+        self.assertFalse(
+            any(
+                row["reason"] == "network-reachability-not-registration"
+                for row in result["connections"]
+            )
         )
 
     def test_p03_model_policy_fixture_is_a_reference_not_stored_registration(self):

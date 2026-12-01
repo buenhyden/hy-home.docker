@@ -1,6 +1,6 @@
 ---
 title: "n8n 워크플로 자동화"
-version: "2.1.2"
+version: "2.1.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -180,7 +180,7 @@ Compose가 참조하는 secret은 `${N8N_VALKEY_SECRET:-mng_valkey_n8n_password}
 [npm stable 배포](https://registry.npmjs.org/n8n/latest)와 Docker stable/latest channel의 OCI index를 대조했습니다.
 요청에 인용된 이전 안정판 다음으로 발표된 패치는 webhook 요청마다 XML parser를 생성하도록 수정합니다.
 공식 index·amd64 manifest·config descriptor의 digest를 각각 구분해 장부에 기록했습니다.
-main·worker와 두 task runner를 같은 vendor stable로 맞추고 두 custom Dockerfile의 base·font builder
+main·worker와 worker task runner(`n8n-task-runner-worker`; main runner는 2026-11-08 제거)를 같은 vendor stable로 맞추고 두 custom Dockerfile의 base·font builder
 OCI index digest를 고정합니다. platform manifest·custom build image ID·실제 running digest는 별도 증거입니다.
 fontconfig·Noto·DejaVu·Liberation·emoji 패키지는 조회한 Alpine 안정 채널의 명시 버전으로 설치합니다.
 폐기된 `ttf` alias 대신 유지되는 font package를 사용하고, 최종 이미지의

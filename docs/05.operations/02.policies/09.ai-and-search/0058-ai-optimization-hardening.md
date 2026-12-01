@@ -1,13 +1,13 @@
 ---
 title: "08-AI Optimization Hardening Operations Policy"
-version: "2.0.2"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0058"
 parent_ids:
@@ -71,12 +71,12 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
-| POL-0058-R1 | 항상 | 필수: Ollama public route는 `gateway-standard-chain@file,sso-errors@file,sso-auth@file`을 유지한다 | none | none |
+| POL-0058-R1 | 항상 | 금지: HOME에 `ollama` 서비스·gateway route·`ollama-api` 자격을 다시 두는 것. Ollama는 Windows 호스트의 native 서비스이며 접근은 서버 A만 허용한 방화벽 규칙을 따른다(ADR-0064) | none | none |
 | POL-0058-R2 | 항상 | 필수: Open WebUI는 gateway route 없는 독립 LAB이며 `LAB_HOST_BIND_IP`에만 게시한다 | none | none |
 | POL-0058-R3 | 항상 | 필수: Open WebUI는 native Keycloak OIDC를 유지한다 | none | none |
-| POL-0058-R4 | 항상 | 필수: Ollama는 `OLLAMA_NUM_PARALLEL`, `OLLAMA_MAX_LOADED_MODELS`, `OLLAMA_MAX_QUEUE` 상한을 유지한다 | none | none |
+| POL-0058-R4 | 항상 | 필수: Ollama 동시성·적재·큐 상한(`OLLAMA_NUM_PARALLEL`, `OLLAMA_MAX_LOADED_MODELS`, `OLLAMA_MAX_QUEUE`)은 Windows 호스트의 native 설정이 소유하며 HOME Compose에 두지 않는다 | none | none |
 | POL-0058-R5 | 항상 | 필수: Open WebUI는 `template-stateful-med`를 사용한다 | none | none |
-| POL-0058-R6 | 항상 | 필수: `ollama-exporter`는 `ollama` health 기반 의존성과 metrics healthcheck를 유지한다 | none | none |
+| POL-0058-R6 | 항상 | 필수: `ollama-exporter`는 [exporter Compose](../../../../infra/08-ai/ollama/docker-compose.yml)의 `OLLAMA_HOST`를 읽고 metrics healthcheck를 유지한다. HOME `ollama` 서비스가 없으므로 health 의존성은 두지 않는다 | none | none |
 | POL-0058-R7 | AI 변경 | 필수: `check-all-hardening.sh 08-ai` 및 CI `infrastructure-hardening`을 통과한다 | `check-all-hardening.sh 08-ai` / CI `infrastructure-hardening` | 정적 검사와 hardening 검사 결과 |
 | POL-0058-R8 | 모델 승격 | 필수: 실험/검증/운영 단계와 승인 기록을 포함한다 | 수동 | 승인 기록 |
 | POL-0058-R9 | 항상 | 필수: Open WebUI 모델 접근 권한을 역할/환경 단위로 분리한다 | none | none |
@@ -100,13 +100,12 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0058-R27 | Crawl4AI 격리(ComfyUI는 퇴역) | 필수: 해당 Runbook의 통제를 따른다 | none | none |
 
 - **Required**:
-  - Ollama public route는
-    `gateway-standard-chain@file,sso-errors@file,sso-auth@file`을 유지한다.
+  - Ollama는 HOME 서비스가 아니다. Windows 호스트의 native Ollama가 서버 A만 허용하는 방화벽 규칙 뒤에서 듣는다([ADR-0064](../../../02.architecture/02.decisions/0064-ollama-on-server-b.md), SPEC-0271). HOME에 `ollama` 서비스·gateway route·`ollama-api` 자격을 다시 두지 않는다.
     Open WebUI는 gateway route 없는 독립 LAB이며 `LAB_HOST_BIND_IP`에만 게시하고 native
     Keycloak OIDC를 유지한다.
-  - Ollama는 `OLLAMA_NUM_PARALLEL`, `OLLAMA_MAX_LOADED_MODELS`, `OLLAMA_MAX_QUEUE` 상한을 유지한다.
+  - Ollama 동시성·적재·큐 상한은 Windows 호스트의 native 설정이 소유한다.
   - Open WebUI는 `template-stateful-med`를 사용한다.
-  - `ollama-exporter`는 `ollama` health 기반 의존성과 metrics healthcheck를 유지한다.
+  - `ollama-exporter`는 [exporter Compose](../../../../infra/08-ai/ollama/docker-compose.yml)의 `OLLAMA_HOST`를 읽고 metrics healthcheck를 유지한다.
   - AI 변경은 `check-all-hardening.sh 08-ai` 및 CI `infrastructure-hardening`을 통과해야 한다.
   - 모델 승격은 실험/검증/운영 단계와 승인 기록을 포함해야 한다.
   - Open WebUI 모델 접근 권한은 역할/환경 단위로 분리해야 한다.
