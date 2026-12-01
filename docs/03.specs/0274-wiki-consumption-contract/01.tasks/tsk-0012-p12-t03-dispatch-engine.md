@@ -60,7 +60,7 @@ On 2026-12-01 the user asked to run P12-T03, limited to its scope, through merge
 
 ###### Engine, Runner and Network Reuse
 
-| Item | Current evidence | Disposition |
+| Asset | Current evidence | Disposition |
 | --- | --- | --- |
 | n8n main and worker 2.49.7, external runner `n8nio/runners:2.49.7` | Same release on all three (TSK-0010 E06; TSK-0009 E05) | REUSE_ACCEPTED |
 | Runner hardening | Read-only root, user 1000:1000, `cap_drop: ALL`, `no-new-privileges`, `/tmp` noexec 64 MiB, only `n8n_worker_runner_net`, no Docker socket mount (E06) | REUSE_ACCEPTED (SPEC-0212 TSK-0042); the dispatch has no Code node, so it never reaches the runner |
