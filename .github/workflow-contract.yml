@@ -1730,7 +1730,9 @@
       {
         "prefixes": [
           "scripts/lib/ops/dispatch_process.py",
-          "tests/lib/ops/test_dispatch_process.py"
+          "scripts/lib/ops/dispatch_providers.py",
+          "tests/lib/ops/test_dispatch_process.py",
+          "tests/lib/ops/test_dispatch_providers.py"
         ],
         "suites": [
           "agent-governance",
