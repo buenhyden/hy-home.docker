@@ -884,10 +884,6 @@
         "tests.validation.test_mng_valkey_acl",
         "tests.validation.test_redisinsight_rehearsal",
         "tests.validation.test_datastore_observation_rehearsal",
-        "tests.validation.test_wiki_shared_resources",
-        "tests.validation.test_wiki_dispatch",
-        "tests.validation.test_wiki_access",
-        "tests.validation.test_wiki_operations",
         "tests.validation.test_datastore_rehearsal_boundary",
         "tests.lib.ops.test_openbao_issuance",
         "tests.lib.ops.test_openbao_issuance_trust",
@@ -972,6 +968,28 @@
         "tests.validation.test_p02_native_contracts.GrafanaStaticRouteNativeTests",
         "tests.validation.test_p02_oauth_native.OAuth2ProxyOidcNativeTests",
         "tests.validation.test_p03_runner_isolation.P03RunnerNativeRehearsal",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "compose-baseline-regressions",
+      "guarantee": "deploy",
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#execution-boundary"
+    },
+    {
+      "gate_id": "leaf.wiki-contract-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.validation.test_wiki_consumer_contract",
+        "tests.validation.test_wiki_access",
+        "tests.validation.test_wiki_dispatch",
+        "tests.validation.test_wiki_operations",
+        "tests.validation.test_wiki_shared_resources",
+        "--optional-runtime-skips",
         "tests.validation.test_wiki_shared_resources.IsolatedPostgresTests",
         "tests.validation.test_wiki_shared_resources.IsolatedQdrantTests",
         "tests.validation.test_wiki_dispatch.IsolatedN8nImportTests",
@@ -984,7 +1002,7 @@
       "allowed_env_keys": [],
       "timeout_minutes": 10,
       "opaque": true,
-      "suite_key": "compose-baseline-regressions",
+      "suite_key": "wiki-contract-regressions",
       "guarantee": "deploy",
       "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#execution-boundary"
     },
@@ -1053,7 +1071,6 @@
         "tests.lib.ops.test_wiki_preparation",
         "tests.lib.ops.test_docs_retrieval_eval",
         "tests.validation.test_wiki_preparation_contracts",
-        "tests.validation.test_wiki_consumer_contract",
         "tests.validation.test_sec01_ci_routing",
         "tests.lib.ops.test_smtp_proof",
         "tests.validation.test_supabase_smtp_fixture_storage",
@@ -1396,6 +1413,7 @@
         "leaf.conftest-policy",
         "leaf.conftest-policy-tests",
         "leaf.compose-baseline-regressions",
+        "leaf.wiki-contract-regressions",
         "leaf.execution-environment-regressions"
       ]
     },
@@ -1587,6 +1605,7 @@
         "leaf.release-regressions",
         "leaf.repo-contracts-control-plane-regressions",
         "leaf.repository-integrity-regressions",
+        "leaf.wiki-contract-regressions",
         "leaf.execution-environment-regressions",
         "leaf.p03-hermes",
         "leaf.p11-hermes",
@@ -1844,6 +1863,9 @@
           "document-lifecycle",
           "operations",
           "repository-integrity"
+        ],
+        "exclude_prefixes": [
+          "infra/09-platform-ops/project-registration/wiki-consumer/"
         ]
       },
       {
@@ -2770,13 +2792,20 @@
           "scripts/lib/ops/docs_retrieval_eval.py",
           "tests/lib/ops/test_docs_retrieval_eval.py",
           "tests/lib/ops/test_wiki_preparation.py",
-          "tests/validation/test_wiki_preparation_contracts.py",
+          "tests/validation/test_wiki_preparation_contracts.py"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
           "scripts/validation/check-wiki-consumer.py",
           "tests/validation/test_wiki_consumer_contract.py",
           "infra/09-platform-ops/project-registration/wiki-consumer/"
         ],
         "root_gate_ids": [
-          "leaf.repository-integrity-regressions"
+          "leaf.wiki-contract-regressions"
         ]
       },
       {
@@ -2861,6 +2890,9 @@
         "root_gate_ids": [
           "leaf.local-tech-stack-version-drift",
           "leaf.repository-integrity-regressions"
+        ],
+        "exclude_prefixes": [
+          "infra/09-platform-ops/project-registration/wiki-consumer/"
         ]
       },
       {

@@ -1,6 +1,6 @@
 ---
 title: "Quality Selection Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -55,6 +55,8 @@ On 2026-12-02 the user asked, in this chat, to run `prompts/docker/C07-QUALITY.m
 - Verified, no change: D32-HOOK-02 and D32-HOOK-04 (TSK-0004: hook owner paths, the full-SHA pin, NOT_RUN for a missing post-edit linter once per session) and D32-SKILL-01 (TSK-0006: the infra-validate scopes).
 - PR A (D-01, D-02): a Resolves row needed the identical Check text, except that a review by the same tool at an equal or newer version resolved any earlier review. Now a later PASS resolves an earlier non-PASS on the same Work Unit with the same Check or a declared equivalent one: same method, the same tool at an equal or newer version, the same or an extended command, and the earlier row named in the later row's Input or Location or in the Task's Resolution Links. The newer-review shortcut is gone. Across the corpus one existing pair relied on it, SPEC-0212 TSK-0105 E68 resolving E16; E68 names E16 in its Input and stays valid. SPEC-0212 TSK-0106 E17 now also resolves E10 (Codex CLI 0.171.0 NOT_RUN) with the same probe and guarantee under 0.172.0; E10's text is unchanged. SDLC and the vocabulary state the rule.
 
+- PR B (D-05, branch `perf/c07-wiki-closure`): one change to `infra/09-platform-ops/project-registration/wiki-consumer/wiki-consumer.json` selected the document-contract, document-graph, document-lifecycle, operations and repository-integrity suites (15 invocations, including the Compose, conftest, supply-chain and whole repository-integrity bundles) because the broad `infra/` rule matched it, while its real consumers ran inside the Compose bundle. The real consumers are `check-wiki-consumer.py`, `check-wiki-access.py`, `check-wiki-dispatch.py` and their tests `test_wiki_consumer_contract`, `test_wiki_access`, `test_wiki_dispatch`, `test_wiki_operations` and `test_wiki_shared_resources`; no Compose, supply-chain or document check reads the file. Those five modules (six native classes stay optional runtime skips) moved into a new leaf `leaf.wiki-contract-regressions`, which is a child of `local.template-security-baseline` next to the Compose bundle, so every infrastructure change that ran them still does. A new root rule maps the wiki-consumer paths to it. Suite rules now take `exclude_prefixes` like root rules, and the broad `infra/` suite and root rules exclude the wiki-consumer directory, which has its own explicit rules. The same change now selects 2 invocations (`leaf.local-diff-hygiene`, `leaf.wiki-contract-regressions`). VALIDATION-ROUTING R143 and R144 state the routing rule.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -77,10 +79,14 @@ On 2026-12-02 the user asked, in this chat, to run `prompts/docker/C07-QUALITY.m
 | E03 | AC-0011 | W10 | automated | Corpus with TSK-0105 E68 and TSK-0106 E17 resolving E10 | Python 3.12 (.venv) | `python scripts/validation/check-document-corpus-lifecycle.py` | 0 | PASS | 0 violations | true | - |
 | E04 | AC-0011 | W10 | automated | Candidate before the message fix | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.document_governance.test_spec_packages tests.lib.document_governance.test_generation6 tests.lib.document_governance.test_generation7` | 1 | FAIL | 2 of 211 failed: two existing refusal tests matched the words "same Check", which the new message had dropped; the refusals themselves held | true | - |
 | E05 | AC-0011 | W10 | automated | Candidate whose message keeps "the same Check or a declared equivalent one" | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.document_governance.test_spec_packages tests.lib.document_governance.test_generation6 tests.lib.document_governance.test_generation7` | 0 | PASS | 211 tests OK | true | E04 |
+| E06 | AC-0011 | W10 | automated | Selection test before the contract change | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_ci_gate_contract -k wiki_contract` | 1 | FAIL | Witnessed RED: the wiki contract path selected five suites | true | - |
+| E07 | AC-0011 | W10 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_ci_gate_contract -k wiki_contract` | 0 | PASS | Only repository-integrity is selected, the wiki leaf is a root and the Compose and repository-integrity bundles are not; an ordinary infra path still selects operations, whose aggregate holds the wiki leaf | true | E06 |
+| E08 | AC-0011 | W10 | observation | `ci_gate_runner --profile changed --explain` with the changed paths fixed to the one wiki-consumer.json path, before and after | Python 3.12 (.venv) | `python ci_gate_runner.main(["--profile","changed","--explain"])` | 0 | PASS | 15 selected invocations before, 2 after; the wiki leaf runs 62 tests in 13.9 s locally with 6 native classes skipped; the earlier 484 s hosted figure was not re-measured | true | - |
+| E09 | AC-0011 | W10 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_ci_gate_contract tests.lib.gate.test_github_workflow_contract tests.lib.test_surface_ownership` | 0 | PASS | 129 tests OK after the structure-pinning tests were updated for the moved modules; runner, routing and wiki suites 287 OK (6 skipped) | true | - |
 
 ##### Resolution Links
 
-E02 resolves E01. E05 resolves E04.
+E02 resolves E01. E05 resolves E04. E07 resolves E06.
 
 #### Acceptance Decision
 
@@ -88,7 +94,7 @@ E02 resolves E01. E05 resolves E04.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0011 | accept | pending | E02,E03,E05 | #remaining-conditions | - | @buenhyden | - |
+| AC-0011 | accept | pending | E02,E03,E05,E07,E08,E09 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
