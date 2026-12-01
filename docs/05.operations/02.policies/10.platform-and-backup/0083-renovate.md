@@ -1,13 +1,13 @@
 ---
 title: "Renovate Policy"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0083"
 parent_ids:
@@ -49,7 +49,7 @@ Renovate는 HOME 호스트에서 self-hosted로 실행하는 Compose job(`depend
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- 설계 근거: [AD-0009](../../../02.architecture/01.descriptions/0009-tooling-architecture.md)
+- 설계 근거: [Tooling Optimization Hardening Policy](../../02.policies/10.platform-and-backup/0063-tooling-optimization-hardening.md)
 
 - [Renovate Compose source](../../../../infra/09-platform-ops/renovate/docker-compose.yml)
 - [Derived Compose image projection](../../../../infra/tech-stack.versions.json)

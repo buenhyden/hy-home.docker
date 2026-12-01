@@ -1,6 +1,6 @@
 ---
 title: "Performance Testing Usage Guide"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -59,7 +59,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - [POL-0064](../../02.policies/12.testing-and-quality/0064-performance-testing.md)
 - [RUN-0064](../../03.runbooks/12.testing-and-quality/0064-performance-testing.md)
 - SPEC-0203
-- [ADR-0062](../../../02.architecture/02.decisions/0062-home-lab-membership.md)
+- [LAB Promotion Policy](../../02.policies/15.labs/0107-lab-promotion.md)
 
 ###### Related Documents
 <!-- core-payload-level:4 -->

@@ -1,13 +1,13 @@
 ---
 title: "OpenSearch Recovery Runbook"
-version: "3.0.0"
+version: "3.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0019"
 parent_ids:
@@ -60,7 +60,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 대상: 정상 `opensearch`, `opensearch-dashboards`; LAB `opensearch-node1..3`, `lab-opensearch-dashboards`.
 
 - Declared parent: [OpenSearch Usage Guide](../../01.guides/05.databases-and-storage/0019-opensearch.md) (`GDE-0019`)
-- Governing authority: [Analytics Tier Architecture Description](../../../02.architecture/01.descriptions/0012-data-analytics-architecture.md) (`AD-0012`)
+- Governing authority: [OpenSearch Operations Policy](../../02.policies/05.databases-and-storage/0019-opensearch.md) (`AD-0012`)
 - Subject peers: [Guide](../../01.guides/05.databases-and-storage/0019-opensearch.md) (`GDE-0019`), [Policy](../../02.policies/05.databases-and-storage/0019-opensearch.md) (`POL-0019`)
 
 - [Compose implementation: infra/04-data/opensearch/docker-compose.yml](../../../../infra/04-data/opensearch/docker-compose.yml)

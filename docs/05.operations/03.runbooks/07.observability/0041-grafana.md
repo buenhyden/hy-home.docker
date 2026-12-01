@@ -1,13 +1,13 @@
 ---
 title: "Grafana Provisioning and Access Recovery Runbook"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0041"
 parent_ids:
@@ -59,7 +59,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 > Scope: Grafana 준비 상태, OAuth 역할 매핑 진단, datasource·provisioning 증거, dashboard 다시 읽기, 재시작과 설정 rollback.
 
 - Declared parent: [Grafana Usage Guide](../../01.guides/07.observability/0041-grafana.md) (`GDE-0041`)
-- Governing authority: [Observability Architecture Description](../../../02.architecture/01.descriptions/0006-observability-architecture.md) (`AD-0006`)
+- Governing authority: [Observability optimization hardening policy](../../02.policies/07.observability/0044-observability-optimization-hardening.md)
 - Subject peers: [Guide](../../01.guides/07.observability/0041-grafana.md) (`GDE-0041`), [Policy](../../02.policies/07.observability/0041-grafana.md) (`POL-0041`)
 
 - 런타임 고정값은 Compose/Dockerfile 선언이 소유하며 [파생 이미지 목록](../../../../infra/tech-stack.versions.json)은 드리프트 검증에 사용한다.

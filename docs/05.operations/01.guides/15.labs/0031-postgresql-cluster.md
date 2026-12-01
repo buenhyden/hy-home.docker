@@ -1,13 +1,13 @@
 ---
 title: "PostgreSQL Cluster Usage Guide"
-version: "3.0.0"
+version: "3.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0031"
 parent_ids:
@@ -56,7 +56,7 @@ etcd/Patroni/HAProxy 기반 PostgreSQL cluster LAB에 연결하고 일반 점검
 <!-- core-payload-level:4 -->
 
 - Declared parent: [PostgreSQL Cluster Operations Policy](../../02.policies/15.labs/0031-postgresql-cluster.md) (`POL-0031`)
-- Governing authority: [Data Tier (04-data) Architecture Description](../../../02.architecture/01.descriptions/0004-data-architecture.md) (`AD-0004`)
+- Governing authority: [Backup and Restore Policy](../../02.policies/10.platform-and-backup/0021-backup-and-restore.md)
 - Subject peers: [Policy](../../02.policies/15.labs/0031-postgresql-cluster.md) (`POL-0031`), [Runbook](../../03.runbooks/15.labs/0031-postgresql-cluster.md) (`RUN-0031`)
 
 ###### Related Documents

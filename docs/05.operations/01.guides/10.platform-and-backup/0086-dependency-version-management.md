@@ -1,13 +1,13 @@
 ---
 title: "Dependency Version Management Guide"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0086"
 parent_ids:
@@ -55,7 +55,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Boundaries
 <!-- core-payload-level:4 -->
 
-- [Home/Dev architecture](../../../02.architecture/01.descriptions/0031-home-development-host.md) (`AD-0031`)
+- [Host Storage Placement Policy](../../02.policies/10.platform-and-backup/0102-host-storage-placement.md)
 - [Guide](0086-dependency-version-management.md), [Policy](../../02.policies/10.platform-and-backup/0086-dependency-version-management.md), [Runbook](../../03.runbooks/10.platform-and-backup/0086-dependency-version-management.md)
 
 - [Operations index](../../README.md)

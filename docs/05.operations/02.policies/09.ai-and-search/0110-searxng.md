@@ -1,13 +1,13 @@
 ---
 title: "SearXNG Operations Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0110"
 parent_ids:
@@ -49,8 +49,8 @@ loopback 두 가지로 제한한다.
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- [AI architecture](../../../02.architecture/01.descriptions/0008-ai-architecture.md)
-- [Compose network segmentation](../../../02.architecture/01.descriptions/0026-standardize-infra-net.md)
+- [SearXNG Usage Guide](../../01.guides/09.ai-and-search/0110-searxng.md)
+- ['Service Interface Network Policy'](../02.gateway-and-networking/0111-service-interface-network.md)
 
 - [SearXNG Compose source](../../../../infra/08-ai/searxng/docker-compose.yml)
 

@@ -1,13 +1,13 @@
 ---
 title: "Airflow Runbook"
-version: "2.0.0"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0050"
 parent_ids:
@@ -59,7 +59,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 > Scope: Apache Airflow (07-workflow)
 
 - Declared parent: [Airflow Usage Guide](../../01.guides/08.workflows-and-automation/0050-airflow.md) (`GDE-0050`)
-- Governing authority: [Workflow Tier (07-workflow) Architecture Description](../../../02.architecture/01.descriptions/0007-workflow-architecture.md) (`AD-0007`)
+- Governing authority: [Airflow Operations Policy](../../02.policies/08.workflows-and-automation/0050-airflow.md)
 - Subject peers: [Guide](../../01.guides/08.workflows-and-automation/0050-airflow.md) (`GDE-0050`), [Policy](../../02.policies/08.workflows-and-automation/0050-airflow.md) (`POL-0050`)
 
 - 런타임 고정값은 Compose/Dockerfile 선언이 소유하며 [파생 이미지 목록](../../../../infra/tech-stack.versions.json)은 드리프트 검증에 사용한다.
@@ -114,7 +114,7 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 | 4 | 시나리오 0: `rootCA.pem` bind mount와 임시 CA bundle 생성 여부를 로그와 파일 존재로 확인 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 5 | 시나리오 0: 최신 Dockerfile 변경이 필요하면 승인된 Compose build 후 `airflow db check`와 UI 로그인 재검증 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 6 | 시나리오 1: worker/scheduler/apiserver 로그와 worker 로그 디스크 사용량 캡처 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 7 | 시나리오 1: host/secret pair가 `mng-valkey`/`mng_valkey_password`인지 확인하고 Valkey Runbook의 값 비노출 인증 점검 수행 | 문서에 기록 없음 | DB/broker가 준비되지 않으면 중단 |
+| 7 | 시나리오 1: host/secret pair가 `mng-valkey`/`mng_valkey_airflow_password`(계정 `airflow`)인지 확인하고 Valkey Runbook의 값 비노출 인증 점검 수행 | 문서에 기록 없음 | DB/broker가 준비되지 않으면 중단 |
 | 8 | 시나리오 1: Celery worker 응답(`inspect ping`) 확인 | remote control이 허용된 worker의 응답이 있음 | 응답이 없으면 실패로 기록하고 원인을 먼저 진단 |
 | 9 | 시나리오 1: 스케줄 pause와 외부 부작용 조정 후 승인된 `airflow-worker` 재시작 | 문서에 기록 없음 | 자동 재실행이나 task clear를 복구 전제로 삼지 않고 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 10 | 시나리오 1: Flower 또는 worker 로그에서 heartbeat 회복 확인 | heartbeat가 회복됨 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
@@ -146,7 +146,7 @@ file에서 최대 4096바이트로 읽으며 경로 symlink·불안정한 파일
 대상이 아니며 임의 trim이나 비밀 재발급으로 맞추지 않는다.
 
 MNG PG는 `POSTGRES_PORT`, broker는 `VALKEY_PORT`를 사용한다. 지원되는
-broker 쌍은 `mng-valkey`/`mng_valkey_password`뿐이며 다른 host와 secret을
+broker 쌍은 `mng-valkey`/`mng_valkey_airflow_password`(계정 `airflow`)이고 롤백용으로 `mng-valkey`/`mng_valkey_password`(공유 기본 계정)만 더 허용하며 다른 host와 secret을
 조합하면 helper가 거부한다. DEV의 내부 listener `5432`와
 호스트 공개 포트는 이 관리 연결과 별개다.
 
@@ -182,7 +182,7 @@ Helper의 성공 출력은 `_CMD` 소비용 연결 주소다. 단독 출력, 전
 1. 증거 캡처:
    - `docker compose logs --tail=100 airflow-worker airflow-scheduler airflow-apiserver`
    - `docker compose exec airflow-worker df -h /opt/airflow/logs`
-2. host/secret pair가 `mng-valkey`/`mng_valkey_password`인지 확인하고 [Valkey Runbook](../05.databases-and-storage/0028-management-database.md)의 값 비노출 인증 점검을 따른다. DB/broker가 준비되지 않으면 중단한다.
+2. host/secret pair가 `mng-valkey`/`mng_valkey_airflow_password`(계정 `airflow`)인지 확인하고 [Valkey Runbook](../05.databases-and-storage/0028-management-database.md)의 값 비노출 인증 점검을 따른다. DB/broker가 준비되지 않으면 중단한다.
 3. Celery worker 응답 확인: `docker compose exec airflow-apiserver celery --app airflow.providers.celery.executors.celery_executor.app inspect ping`. Remote control이 허용된 worker의 응답이 없으면 실패로 기록하고 원인을 먼저 진단한다.
 4. 스케줄을 pause하고 실행/예약 태스크와 외부 부작용을 조정한 뒤 승인된 worker 재시작만 수행한다: `docker compose restart airflow-worker`. 자동 재실행이나 task clear를 복구 전제로 삼지 않는다.
 

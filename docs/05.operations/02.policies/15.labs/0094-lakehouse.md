@@ -1,13 +1,13 @@
 ---
 title: "Lakehouse Operations Policy"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-27"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0094"
 parent_ids:
@@ -107,6 +107,8 @@ root `lakehouse` profile은 HOME SeaweedFS만 선택하므로 이 정책의 LAB 
 | POL-0094-R38 | exporter/stateless job 적용 시 | 필수: database restore가 없더라도 설정/credential과 그 작업이 변경하는 upstream state를 통제 범위에 포함한다 | none | none |
 | POL-0094-R39 | 소유 artifact/복구 지점/expiry가 불명확할 때 | 금지: 삭제/재생성 | none | none |
 | POL-0094-R40 | 항상 | 금지: 기존 Exceptions 외의 새 예외를 승인된 것으로 간주 | none | none |
+| POL-0094-R41 | 처리 package 정리·교체 | 필수: 처리 package는 stateless가 아니므로 Flink checkpoint(`flink-checkpoints` bind)와 Superset metadata(`labs/superset`)를 지우기 전에 보존한다 | 수동 | none |
+| POL-0094-R42 | query engine 실행 | 금지: query engine(Trino, Spark) 실행을 Kafka topic 적재나 dbt model 실행으로 해석한다. 이 compose는 둘 다 자동으로 하지 않는다 | none | none |
 
 - 엔진은 독립 LAB `labs/lakehouse/docker-compose.yml`의 `lab-lakehouse` profile로만 선택한다(SPEC-0262). root
   include, HOME network 합류, HOME 이름 선택 추가를 금지한다. root `lakehouse` profile은 HOME
@@ -174,7 +176,7 @@ Compose 렌더링, 카탈로그 확인, 그리고 범위가 한정된 identity�
 - identity/namespace: 수동 검토 `POL-0094-R16`; 강제 수단 없음 `POL-0094-R10`, `POL-0094-R12`~`R15`
 - 엔진 노출/동작: 수동 검토 `POL-0094-R21`, `POL-0094-R27`; 강제 수단 없음 `POL-0094-R17`~`R20`, `POL-0094-R22`~`R26`
 - build/호환성: 강제 수단 없음 `POL-0094-R28`~`R30`
-- 책임/수명주기 경계: 수동 검토 `POL-0094-R33`; 강제 수단 없음 `POL-0094-R31`~`R32`, `POL-0094-R34`~`R40`
+- 책임/수명주기 경계: 수동 검토 `POL-0094-R33`, `POL-0094-R41`; 강제 수단 없음 `POL-0094-R31`~`R32`, `POL-0094-R34`~`R40`, `POL-0094-R42`
 - HOME 카탈로그 `object_net` 격리는 현재 all-interface S3 listener 때문에 미준수(`POL-0024`)이다.
 - Trino/Flink API는 인증이 없고 Trino username은 인증/authorization 경계가 아니므로 SQL 권한 강제는 미구현이다.
 - LAB 도달 가능한 S3/catalog/Kafka endpoint 승인은 미결정이며 그 전까지 LAB은 렌더링 전용이다.

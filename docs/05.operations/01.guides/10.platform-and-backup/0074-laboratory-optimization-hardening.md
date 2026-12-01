@@ -1,13 +1,13 @@
 ---
 title: "Admin and Experiment Tools Hardening Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0074"
 parent_ids:
@@ -63,7 +63,7 @@ open-notebook, mlflow, jupyterlab)의 최적화·하드닝 변경을 재현 가�
 <!-- core-payload-level:4 -->
 
 - 상위 문서: [Admin and Experiment Tools Hardening Operations Policy](../../02.policies/10.platform-and-backup/0074-laboratory-optimization-hardening.md) (`POL-0074`)
-- 설계 근거: [Administration and Experimentation Architecture Description](../../../02.architecture/01.descriptions/0011-laboratory-architecture.md) (`AD-0011`)
+- 설계 근거: [LAB Promotion Policy](../../02.policies/15.labs/0107-lab-promotion.md)
 - 동일 주제 문서: [Policy](../../02.policies/10.platform-and-backup/0074-laboratory-optimization-hardening.md) (`POL-0074`), [Runbook](../../03.runbooks/10.platform-and-backup/0074-laboratory-optimization-hardening.md) (`RUN-0074`)
 
 - 실행 버전의 원본은 Compose/Dockerfile 선언이며, [파생 버전 목록](../../../../infra/tech-stack.versions.json)은 변경 누락 검증에 사용한다.

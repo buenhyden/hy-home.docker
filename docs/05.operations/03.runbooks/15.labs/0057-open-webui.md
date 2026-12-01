@@ -1,13 +1,13 @@
 ---
 title: "Open WebUI Runbook"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0057"
 parent_ids:
@@ -58,7 +58,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 > 범위: Open WebUI LAB과 HOME 잔여 상태
 
 - Declared parent: [Open WebUI Usage Guide](../../01.guides/15.labs/0057-open-webui.md) (`GDE-0057`)
-- Governing decision: [ADR-0062](../../../02.architecture/02.decisions/0062-home-lab-membership.md)
+- Governing decision: [LAB Promotion Policy](../../02.policies/15.labs/0107-lab-promotion.md)
 - Subject peers: [Guide](../../01.guides/15.labs/0057-open-webui.md) (`GDE-0057`), [Policy](../../02.policies/15.labs/0057-open-webui.md) (`POL-0057`)
 
 - [Operations index](../../README.md)

@@ -1,13 +1,13 @@
 ---
 title: "Development Database Operations Policy"
-version: "1.0.0"
+version: "1.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0100"
 parent_ids:
@@ -61,6 +61,8 @@ network, secret reference다.
 
 ###### Exclusions
 <!-- core-payload-level:4 -->
+
+`dev-pg`는 failover 없는 단일 노드이고 Spilo/Patroni HA는 독립 LAB `labs/postgresql-ha`에만 있다. DEV 시계열 workload는 단일 개발 PostgreSQL의 TimescaleDB Community를 쓰며 그 TSL 조건은 PostgreSQL 라이선스와 별개다. 프로젝트는 legacy `app_db`를 확장하지 않고 명시적 database/role과 Valkey ACL 계약을 쓴다. Compose profile은 보안 격리 경계가 아니며 같은 Docker daemon 장애를 공유한다. InfluxDB는 폐기되었으며 시계열 이력은 DEV TimescaleDB가 소유한다. `perf_db`는 프로젝트 범위 접근으로 시험 결과만 보관하고 raw 업무 데이터를 management database에 두지 않으며 자동 수집 파이프라인은 없다.
 
 `mng-pg`와 `mng-valkey`의 metadata, session, management
 queue, 기존 PGDATA와 backup chain은 이 정책으로 변경하지 않는다. LAB entrypoint와

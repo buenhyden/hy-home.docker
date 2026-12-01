@@ -1,13 +1,13 @@
 ---
 title: "Dependency Version Management Runbook"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0086"
 parent_ids:
@@ -53,7 +53,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - [파생 이미지 projection](../../../../infra/tech-stack.versions.json)
 - [Renovate 정책](../../../../renovate.json5)
 
-- [AD-0031](../../../02.architecture/01.descriptions/0031-home-development-host.md)
+- [Host Storage Placement Policy](../../02.policies/10.platform-and-backup/0102-host-storage-placement.md)
 - [Guide](../../01.guides/10.platform-and-backup/0086-dependency-version-management.md), [Policy](../../02.policies/10.platform-and-backup/0086-dependency-version-management.md)
 - 적용 통제: [POL-0006](../../02.policies/01.common/0006-infrastructure-optimization-governance.md#source-and-lifecycle-boundary)
 

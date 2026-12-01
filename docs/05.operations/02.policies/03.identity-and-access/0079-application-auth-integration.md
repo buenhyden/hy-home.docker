@@ -1,13 +1,13 @@
 ---
 title: "Application Authentication Integration Policy"
-version: "1.1.0"
+version: "1.1.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0079"
 parent_ids:
@@ -48,8 +48,7 @@ application-native OIDC를 선택·운영하는 기준을 정의한다.
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- Parent: [ADR-0038](../../../02.architecture/02.decisions/0038-selective-native-oidc-for-native-auth-apps.md)
-- Architecture: [AD-0002](../../../02.architecture/01.descriptions/0002-auth-architecture.md)
+- Current owner: 이 정책이 선택적 native OIDC와 ForwardAuth 경계의 현재 규칙을 소유한다.
 
 ##### Applies To
 

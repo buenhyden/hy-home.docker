@@ -1,13 +1,13 @@
 ---
 title: "Prometheus Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0045"
 parent_ids:
@@ -63,7 +63,7 @@ Prometheus compose service, scrape config, alert rule, TSDB 경계를 확인하�
 <!-- core-payload-level:4 -->
 
 - Declared parent: [Prometheus Operations Policy](../../02.policies/07.observability/0045-prometheus.md) (`POL-0045`)
-- Governing authority: [Observability Architecture Description](../../../02.architecture/01.descriptions/0006-observability-architecture.md) (`AD-0006`)
+- Governing authority: [Observability optimization hardening policy](../../02.policies/07.observability/0044-observability-optimization-hardening.md)
 - Subject peers: [Policy](../../02.policies/07.observability/0045-prometheus.md) (`POL-0045`), [Runbook](../../03.runbooks/07.observability/0045-prometheus.md) (`RUN-0045`)
 
 - [Runtime image declarations](../../../../infra/06-observability/docker-compose.yml)

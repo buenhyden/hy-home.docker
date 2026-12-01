@@ -1,13 +1,13 @@
 ---
 title: "Cassandra Operations Policy"
-version: "3.0.0"
+version: "3.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0025"
 parent_ids:
@@ -47,7 +47,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- Declared parent: [AD-0004](../../../02.architecture/01.descriptions/0004-data-architecture.md)
+- Declared parent: [Backup and Restore Policy](../../02.policies/10.platform-and-backup/0021-backup-and-restore.md)
 - [LAB Compose](../../../../labs/cassandra/docker-compose.yml)
 
 ##### Applies To

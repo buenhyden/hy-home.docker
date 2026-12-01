@@ -1,13 +1,13 @@
 ---
 title: "Open WebUI Usage Guide"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0057"
 parent_ids:
@@ -61,7 +61,7 @@ Open WebUI LAB을 준비하거나 실험하는 AI engineer와 운영자를 위�
 <!-- core-payload-level:4 -->
 
 - Declared parent: [Open WebUI Operations Policy](../../02.policies/15.labs/0057-open-webui.md) (`POL-0057`)
-- Governing authority: [ADR-0062](../../../02.architecture/02.decisions/0062-home-lab-membership.md),
+- Governing authority: [LAB Promotion Policy](../../02.policies/15.labs/0107-lab-promotion.md),
   [LAB promotion policy](../../02.policies/15.labs/0107-lab-promotion.md) (`POL-0107`)
 - Subject peers: [Policy](../../02.policies/15.labs/0057-open-webui.md) (`POL-0057`), [Runbook](../../03.runbooks/15.labs/0057-open-webui.md) (`RUN-0057`)
 
@@ -87,8 +87,7 @@ Open WebUI LAB을 준비하거나 실험하는 AI engineer와 운영자를 위�
   게시된다.
 - **필수 입력.** [`labs/.env.example`](../../../../labs/.env.example)의 `LAB_OPEN_WEBUI_OLLAMA_BASE_URL`
   (Ollama endpoint), `LAB_OPEN_WEBUI_DEFAULT_URL`(Keycloak을 gateway 이름 `keycloak.<domain>`으로 찾는
-  domain), `LAB_OPEN_WEBUI_CA_FILE`(루트 CA 파일)이다. HOME은 Ollama를 LAB network에 게시하지 않으므로
-  소유자가 도달 가능한 endpoint를 승인하기 전까지 이 LAB은 렌더링 전용이다.
+  domain), `LAB_OPEN_WEBUI_CA_FILE`(루트 CA 파일)이다. HOME은 Ollama를 LAB network에 게시하지 않으며 compose는 이 값이 비면 렌더링을 거부한다(`.env.example` 기본값은 비어 있음). 승인된 endpoint는 서버 B의 Ollama(`http://192.168.0.22:11434`, [GDE-0056](../09.ai-and-search/0056-ollama.md))이므로 운영자가 이 값을 채운 LAB만 렌더링과 실행이 가능하다.
 - **Data.** `${LAB_DATA_DIR}/open-webui/data`가 `/app/backend/data`에 bind된다. SQLite `webui.db`,
   upload, 내장 로컬 vector store(`VECTOR_DB` 미설정)와 `WEBUI_SECRET_KEY_FILE`이 가리키는 session key
   `.webui_secret_key`가 모두 여기 있다. HOME Qdrant는 LAB에서 도달할 수 없으므로 쓰지 않는다. HOME
@@ -162,6 +161,8 @@ source 이동으로 바뀌지 않는다. 정지·제거, LAB data root로의 dat
 - **Ollama 연결 실패**: `LAB_OPEN_WEBUI_OLLAMA_BASE_URL`이 LAB network에서 도달 불가하다.
 - **로그인 실패**: LAB origin redirect가 Keycloak에 등록되지 않았거나 HTTPS origin이 없다.
 - **임베딩 모델 누락**: `RAG_EMBEDDING_MODEL`이 Ollama에 없다.
+- **기동 순서**: Ollama는 다른 project의 서버 B에서 돌며 Compose는 project 경계를 넘어 기동 순서를 정하지 못한다. Ollama가 준비되기 전에 LAB이 뜨면 연결 실패가 나므로 서버 B 응답을 먼저 확인한 뒤 LAB을 재시작한다.
+- **열린 항목(임베딩 태그 불일치)**: `labs/open-webui/docker-compose.yml`은 `embeddinggemma-2:740m`을 쓰지만 서버 B는 `embeddinggemma-2:740m-q8_0`을 제공한다(GDE-0056). 태그를 맞추는 결정은 아직 없으며 compose는 바꾸지 않았다.
 
 ###### Runbook Handoff
 <!-- core-payload-level:4 -->

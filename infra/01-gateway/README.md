@@ -1,13 +1,13 @@
 ---
 title: "Gateway Tier (01-gateway)"
-version: "2.1.0"
+version: "2.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 created: "2025-11-12"
 ---
 
@@ -134,7 +134,7 @@ created: "2025-11-12"
 <!-- core-payload-level:4 -->
 
 - [Agent 거버넌스](../../AGENTS.md)
-- 시스템 아키텍처 (`docs/02.architecture/01.descriptions/README.md`)
+- 운영 문서 (`docs/05.operations/README.md`)
 - [Secret 관리](../../secrets/README.md)
 - Gateway 가이드 (`docs/05.operations/01.guides/README.md`)
 - 운영 정책 (`docs/05.operations/02.policies/README.md`)

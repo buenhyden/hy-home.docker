@@ -1,13 +1,13 @@
 ---
 title: "RAG Workflow Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0059"
 created: "2026-03-25"
@@ -62,7 +62,7 @@ HOME의 RAG는 Qdrant와 n8n이 맡는다. 이 가이드는 독립 LAB Open WebU
 ###### Boundaries
 <!-- core-payload-level:4 -->
 
-- Governing authority: [AI Infrastructure Architecture Description](../../../02.architecture/01.descriptions/0008-ai-architecture.md) (`AD-0008`)
+- Governing authority: [Ollama Operations Policy](../../02.policies/09.ai-and-search/0056-ollama.md)
 - Subject peers: `0059` 번호를 공유하는 Policy·Runbook은 없다.
 
 - 런타임 고정값은 Compose/Dockerfile 선언이 소유하며 [파생 이미지 목록](../../../../infra/tech-stack.versions.json)은 드리프트 검증에 사용한다.

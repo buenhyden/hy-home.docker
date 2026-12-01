@@ -1,6 +1,6 @@
 ---
 title: "Performance Testing Incident Runbook"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -56,7 +56,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ##### Targets
 
 - 상위 문서: [Performance Testing Usage Guide](../../01.guides/12.testing-and-quality/0064-performance-testing.md) (`GDE-0064`)
-- 설계 근거: [Platform Operations·Quality 아키텍처](../../../02.architecture/01.descriptions/0009-tooling-architecture.md) (`AD-0009`)
+- 설계 근거: [Performance Testing Operations Policy](../../02.policies/12.testing-and-quality/0064-performance-testing.md)
 - 동일 주제 문서: [Guide](../../01.guides/12.testing-and-quality/0064-performance-testing.md) (`GDE-0064`), [Policy](../../02.policies/12.testing-and-quality/0064-performance-testing.md) (`POL-0064`)
 
 - [Operations index](../../README.md)

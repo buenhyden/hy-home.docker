@@ -1,13 +1,13 @@
 ---
 title: "Management Database Operations Policy"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0028"
 parent_ids:
@@ -56,6 +56,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 여섯 개의 `mng-db` 서비스(`mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`, `mng-valkey`, `mng-valkey-exporter`)는 HOME 대상이다. 공유 의존성이므로 database,
 role, broker, credential 변경은 consumer를 인지하는 유지보수와 rollback을
 요구한다.
+
+HOME `mng-pg`와 `mng-valkey`는 failover 없는 단일 인스턴스이며 LAB 클러스터와 분리된다. 같은 호스트의 replica는 호스트 HA를 제공하지 않는다. `mng-pg` 손실은 Auth, Workflow, Tooling, Grafana에 함께 영향을 주며 복구는 각 엔진의 지원되는 backup/restore 절차와 `POL-0021`을 따른다. 관리 PostgreSQL은 기존 consumer 요구 없이 Timescale을 얻지 않는다. Spilo/Patroni HA는 독립 LAB `labs/postgresql-ha`에만 있고 `mng-pg`를 설명하지 않는다. 이 정책은 tier 전체의 latency나 가용성 보장을 하지 않는다.
 
 ###### Exclusions
 <!-- core-payload-level:4 -->

@@ -1,13 +1,13 @@
 ---
 title: "Crawl4AI Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0091"
 parent_ids:
@@ -63,7 +63,7 @@ Open Notebook의 remote-crawler 설정이지만 아직 주석 처리되어 있�
 
 - [Policy](../../02.policies/09.ai-and-search/0091-crawl4ai.md) (`POL-0091`)
 - [Runbook](../../03.runbooks/09.ai-and-search/0091-crawl4ai.md) (`RUN-0091`)
-- [AI architecture](../../../02.architecture/01.descriptions/0008-ai-architecture.md)
+- [Crawl4AI Operations Policy](../../02.policies/09.ai-and-search/0091-crawl4ai.md)
 
 - [Crawl4AI self-hosting](https://docs.crawl4ai.com/core/self-hosting/)
 - [Open Notebook guide](0073-open-notebook.md)

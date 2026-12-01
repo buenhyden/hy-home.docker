@@ -1,13 +1,13 @@
 ---
 title: "OpenSearch Cluster LAB Usage Guide"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0109"
 parent_ids:
@@ -140,7 +140,7 @@ LAB_DATA_DIR=/tmp/synthetic-lab-data LAB_SECRET_DIR=/tmp/synthetic-lab-secrets L
 ###### Promotion
 <!-- core-payload-level:4 -->
 
-[ADR-0062](../../../02.architecture/02.decisions/0062-home-lab-membership.md#decision)는 검색 실험을
+[LAB Promotion Policy](../../02.policies/15.labs/0107-lab-promotion.md)는 검색 실험을
 이 LAB에 두고 HOME 단일 node의 별도 퇴역을 결정했다. 현행 root에는 선택형 단일 node와
 Dashboards가 남아 있다. [promotion manifest](../../../../labs/opensearch-cluster/promotion.yaml)의
 `replace-same`은 HOME 대체 검토용 후보이며 실행 승인을 담지 않는다. HOME 대체를 다시

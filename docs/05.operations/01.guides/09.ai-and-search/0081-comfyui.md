@@ -1,13 +1,13 @@
 ---
 title: "ComfyUI Guide (retired service record)"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0081"
 parent_ids:
@@ -65,7 +65,7 @@ Spec이 먼저 필요하며 순서는 [Runbook](../../03.runbooks/09.ai-and-sear
 ###### Boundaries
 <!-- core-payload-level:4 -->
 
-- Governing architecture: [AD-0008](../../../02.architecture/01.descriptions/0008-ai-architecture.md)
+- Governing architecture: [ComfyUI Policy (retired service)](../../02.policies/09.ai-and-search/0081-comfyui.md)
 - [Policy](../../02.policies/09.ai-and-search/0081-comfyui.md), [Runbook](../../03.runbooks/09.ai-and-search/0081-comfyui.md)
 - [ComfyUI 저장소](https://github.com/Comfy-Org/ComfyUI), [Manager 가이드](https://docs.comfy.org/manager/overview)
 - [버전 레지스트리](../../../../infra/tech-stack.versions.json)는 현재 Compose의 파생 프로젝션이며 제거된 이 서비스를 담지 않는다.

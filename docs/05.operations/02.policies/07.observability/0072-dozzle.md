@@ -1,13 +1,13 @@
 ---
 title: "Dozzle Operations Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0072"
 parent_ids:
@@ -47,7 +47,7 @@ Dozzle은 OPTIONAL 특권 관리자 뷰어다. 네이티브 OIDC와 CIDR 제한�
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- [Laboratory 아키텍처](../../../02.architecture/01.descriptions/0011-laboratory-architecture.md)
+- [Lab promotion policy](../15.labs/0107-lab-promotion.md)
 
 - [Dozzle Compose 소스](../../../../infra/06-observability/dozzle/docker-compose.yml)
 

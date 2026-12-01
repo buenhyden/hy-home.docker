@@ -1,13 +1,13 @@
 ---
 title: "SurrealDB Guide"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0080"
 parent_ids:
@@ -66,7 +66,7 @@ namespace/database 범위, 버전 제약(v2 전용), 복원 계약을 설명한�
 <!-- core-payload-level:4 -->
 
 - 선언된 상위 문서: [SurrealDB Policy](../../02.policies/05.databases-and-storage/0080-surrealdb.md) (`POL-0080`)
-- 관장 아키텍처: [AD-0011](../../../02.architecture/01.descriptions/0011-laboratory-architecture.md)
+- 관장 아키텍처: [Lab promotion policy](../../02.policies/15.labs/0107-lab-promotion.md)
 - 관련 대상 문서: [Policy](../../02.policies/05.databases-and-storage/0080-surrealdb.md), [Runbook](../../03.runbooks/05.databases-and-storage/0080-surrealdb.md)
 
 - [SurrealDB export](https://surrealdb.com/docs/reference/cli/surrealdb-cli/commands/export)

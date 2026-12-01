@@ -1,6 +1,6 @@
 ---
 title: "n8n 워크플로 자동화"
-version: "2.1.3"
+version: "2.1.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -256,8 +256,7 @@ Airflow 게시 데이터의 실제 n8n 인계·combined E2E·HOME 복구는 미�
 <!-- core-payload-level:4 -->
 
 - **PRD**: 07-workflow PRD (`docs/01.requirements/0008-workflow.md`)
-- **ARD**: 07-workflow Architecture Description (`docs/02.architecture/01.descriptions/0007-workflow-architecture.md`)
-- **ADR**: N8N Integration ADR (`docs/02.architecture/02.decisions/0007-airflow-n8n-hybrid-workflow.md`)
+- **정책**: n8n 운영 정책 (`docs/05.operations/02.policies/08.workflows-and-automation/0053-n8n.md`)
 - **Plan**: [Spec Package 탐색](../../../docs/03.specs/README.md)의 SPEC-0204 Task0017이 이번 버전 소스 준비를 담당합니다.
 
 ###### Related Documents

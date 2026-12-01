@@ -1,13 +1,13 @@
 ---
 title: "Shared Storybook Operations Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0101"
 parent_ids:
@@ -50,7 +50,7 @@ MCP다. 소비자는 hy-home.docker가 아닌 다른 워크스페이스다. 코�
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- Artifact: `POL-0101`. 역사적 source/static 완료 근거: `SPEC-0206`. 승인된 [AD-0031](../../../02.architecture/01.descriptions/0031-home-development-host.md)이 아키텍처를 소유하며 HOME 배포 승인과 실행 증거는 별도로 기록한다.
+- Artifact: `POL-0101`. 역사적 source/static 완료 근거: `SPEC-0206`. 승인된 [System Operations Guide](../../01.guides/01.common/0099-system-operations.md)이 아키텍처를 소유하며 HOME 배포 승인과 실행 증거는 별도로 기록한다.
 - Runtime declaration: [Storybook Compose](../../../../infra/13-experience/storybook/docker-compose.yml).
 
 ##### Applies To

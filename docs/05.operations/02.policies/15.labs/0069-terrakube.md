@@ -1,13 +1,13 @@
 ---
 title: "Terrakube Operations Policy"
-version: "3.0.0"
+version: "3.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0069"
 parent_ids:
@@ -49,7 +49,7 @@ SPEC-0263 TSK-0004). Apache-2.0 프로젝트 라이선스가 이 단일 호스�
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- [Platform Operations·Quality 아키텍처](../../../02.architecture/01.descriptions/0009-tooling-architecture.md)
+- [Tooling Optimization Hardening Policy](../../02.policies/10.platform-and-backup/0063-tooling-optimization-hardening.md)
 
 - [Terrakube LAB Compose 소스](../../../../labs/terrakube/docker-compose.yml)
 

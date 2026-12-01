@@ -1,13 +1,13 @@
 ---
 title: "hy-home.k8s Integration Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0096"
 parent_ids:
@@ -60,7 +60,7 @@ hy-home.k8s 클러스터를 이 스택과 연결하는 운영자를 위한 문�
 
 - [Policy](../../02.policies/10.platform-and-backup/0096-k8s-integration.md) (`POL-0096`)
 - [Runbook](../../03.runbooks/10.platform-and-backup/0096-k8s-integration.md) (`RUN-0096`)
-- [Compose network segmentation architecture](../../../02.architecture/01.descriptions/0026-standardize-infra-net.md)
+- [Service Interface Network Policy](../../02.policies/02.gateway-and-networking/0111-service-interface-network.md)
 
 - [Prometheus policy](../../02.policies/07.observability/0045-prometheus.md)
 - [Traefik guide](../02.gateway-and-networking/0013-traefik.md)

@@ -1,6 +1,6 @@
 ---
 title: "OpenSearch Operations Policy"
-version: "3.0.1"
+version: "3.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -47,7 +47,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- Declared parent: [Analytics Tier Architecture Description](../../../02.architecture/01.descriptions/0012-data-analytics-architecture.md) (`AD-0012`)
+- Data tier owner: [Data optimization hardening policy](0030-data-optimization-hardening.md)
+- 정상 root의 단일 노드 OpenSearch와 Dashboards는 `opensearch` profile로만 선택하는 OPTIONAL 패키지이며, 클러스터 LAB은 별도 project다. OpenSearch는 data tier에 남고 분석 처리는 LAB entrypoint가 맡는다.
 
 - [Compose implementation: infra/04-data/opensearch/docker-compose.yml](../../../../infra/04-data/opensearch/docker-compose.yml)
 - [Custom image source: infra/04-data/opensearch/Dockerfile](../../../../infra/04-data/opensearch/Dockerfile)

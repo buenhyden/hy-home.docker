@@ -1,13 +1,13 @@
 ---
 title: "Kafka Cluster LAB Usage Guide"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0108"
 parent_ids:
@@ -141,7 +141,7 @@ LAB_DATA_DIR=/tmp/hyhome-lab-kafka-synthetic LAB_KAFKA_CLUSTER_ID=MkU3OEVBNTcwNT
 ###### Promotion
 <!-- core-payload-level:4 -->
 
-[ADR-0062의 Kafka CDC 개정](../../../02.architecture/02.decisions/0062-home-lab-membership.md#amendment-of-2026-11-10-kafka-cdc-kafka-connect-and-schema-registry)은
+[LAB Promotion Policy](../../02.policies/15.labs/0107-lab-promotion.md)은
 HOME 단일 broker와 초기화·exporter·UI를 유지하고 Schema Registry와 Connect를 이 LAB으로 옮긴
 결정이다. [promotion manifest](../../../../labs/kafka-cluster/promotion.yaml)는 HOME broker 교체를
 검토하기 위한 `replace-same` 후보이며 실행 승인을 담지 않는다. HOME 교체를 다시 검토하려면

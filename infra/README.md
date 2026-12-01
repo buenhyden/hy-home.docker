@@ -1,13 +1,13 @@
 ---
 title: "Infrastructure Surface"
-version: "2.1.1"
+version: "2.1.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 created: "2025-11-24"
 ---
 
@@ -266,7 +266,7 @@ projection이 그것들의 완전한 목록이라고 주장하지 않는다. REA
 
 - Official Guides (`docs/05.operations/README.md`)
 - Operation Specs (`docs/05.operations/README.md`)
-- Architecture Details (`docs/02.architecture/01.descriptions/README.md`)
+- 운영 문서 (`docs/05.operations/README.md`)
 - [Secret Management](../secrets/README.md)
 - [Root Compose](../docker-compose.yml)
 - [Tech Stack Versions](./tech-stack.versions.json)

@@ -1,13 +1,13 @@
 ---
 title: "Qdrant Usage Guide"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0034"
 parent_ids:
@@ -59,7 +59,7 @@ Qdrant를 vector storage로 사용하며 service name, route, protocol, persiste
 <!-- core-payload-level:4 -->
 
 - Declared parent: [Qdrant Operations Policy](../../02.policies/09.ai-and-search/0034-qdrant.md) (`POL-0034`)
-- Governing authority: [Data Tier (04-data) Architecture Description](../../../02.architecture/01.descriptions/0004-data-architecture.md) (`AD-0004`)
+- Governing authority: [Qdrant Operations Policy](../../02.policies/09.ai-and-search/0034-qdrant.md)
 - Subject peers: [Policy](../../02.policies/09.ai-and-search/0034-qdrant.md) (`POL-0034`), [Runbook](../../03.runbooks/09.ai-and-search/0034-qdrant.md) (`RUN-0034`)
 
 - [Qdrant snapshots](https://qdrant.tech/documentation/operations/snapshots/)

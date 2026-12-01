@@ -1,13 +1,13 @@
 ---
 title: "Renovate Runbook"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0083"
 parent_ids:
@@ -49,7 +49,7 @@ Renovate job의 정적 점검, 승인된 live run, 잘못된 변경의 복구, s
 
 ##### Targets
 
-- 관장 architecture: [AD-0009](../../../02.architecture/01.descriptions/0009-tooling-architecture.md)
+- 관장 architecture: [Tooling Optimization Hardening Policy](../../02.policies/10.platform-and-backup/0063-tooling-optimization-hardening.md)
 - 대상 peer 문서: [Guide](../../01.guides/10.platform-and-backup/0083-renovate.md), [Policy](../../02.policies/10.platform-and-backup/0083-renovate.md)
 
 - [Renovate Compose source](../../../../infra/09-platform-ops/renovate/docker-compose.yml)

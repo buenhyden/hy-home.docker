@@ -1,6 +1,6 @@
 ---
 title: "Pyroscope Operations Policy"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -50,7 +50,7 @@ storage, capacity boundary, label/cardinality, route, health 기준을 정의한
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- Declared parent: [Observability Architecture Description](../../../02.architecture/01.descriptions/0006-observability-architecture.md) (`AD-0006`)
+- Declared parent: [Observability optimization hardening policy](0044-observability-optimization-hardening.md)
 
 - 런타임 고정값은 Compose/Dockerfile 선언이 소유하며 [파생 이미지 목록](../../../../infra/tech-stack.versions.json)은 드리프트 검증에 사용한다.
 

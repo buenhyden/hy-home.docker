@@ -1,13 +1,13 @@
 ---
 title: "02-Auth OAuth2 Proxy Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0015"
 parent_ids:
@@ -71,7 +71,6 @@ Infra/DevOps 엔지니어, 운영자, 기여자가 OAuth2 Proxy를 Traefik `Forw
 <!-- core-payload-level:4 -->
 
 - Declared parent: [02-Auth OAuth2 Proxy Operations Policy](../../02.policies/03.identity-and-access/0015-oauth2-proxy.md) (`POL-0015`)
-- Governing authority: [02-Auth Architecture Description](../../../02.architecture/01.descriptions/0002-auth-architecture.md) (`AD-0002`)
 - Subject peers: [Policy](../../02.policies/03.identity-and-access/0015-oauth2-proxy.md) (`POL-0015`), [Runbook](../../03.runbooks/03.identity-and-access/0015-oauth2-proxy.md) (`RUN-0015`)
 
 - [Official OAuth2 Proxy Keycloak OIDC provider](https://oauth2-proxy.github.io/oauth2-proxy/configuration/providers/keycloak_oidc/)

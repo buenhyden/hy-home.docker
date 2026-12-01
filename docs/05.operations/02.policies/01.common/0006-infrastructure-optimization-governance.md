@@ -1,13 +1,13 @@
 ---
 title: "Infrastructure Optimization Governance Policy"
-version: "3.1.0"
+version: "3.1.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0006"
 created: "2026-06-04"
@@ -106,7 +106,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0006-R37 | Quarterly 항목 완료/superseded 전환 | 필수: 후속 Task 또는 replacement roadmap이 deliverable을 검증 evidence와 연결할 때만 전환한다 | none | none |
 | POL-0006-R38 | roadmap 완료 판정 | 금지: 과거 plan-authoring checklist의 완료 표시를 근거로 사용한다 | none | none |
 | POL-0006-R39 | Tier-by-Tier 목록 사용 | 금지: 이 목록을 전체 서비스 inventory로 사용한다 | none | none |
-| POL-0006-R40 | openbao auto-unseal(KMS/HSM) 등 변경 | 필수: 별도 결정 검토를 거치고 [ADR-0042](../../../02.architecture/02.decisions/0042-openbao-unseal-method.md)의 수동 unseal 결정을 유지한다 | 수동 | none |
+| POL-0006-R40 | openbao auto-unseal(KMS/HSM) 등 변경 | 필수: 별도 결정 검토를 거치고 [POL-0085](../04.security-and-secrets/0085-openbao.md)의 수동 unseal 결정을 유지한다 | 수동 | none |
 | POL-0006-R41 | Syncthing | 금지: 제거된 Compose 서비스를 재기동한다 | none | none |
 | POL-0006-R42 | Syncthing 기존 파일/외부 동기화 상태 | 필수: 소유자와 확인한다 | 수동 | none |
 | POL-0006-R43 | 인프라 변경 | 필수: 최소 권한 runtime 기본값을 사용한다 | none | none |
@@ -219,7 +219,7 @@ path와 tier heading은 현재 package를 가리킨다. 예전 laboratory의 doz
 ###### 03-security
 <!-- core-payload-level:5 -->
 
-- [openbao](../../../../infra/03-security/openbao/README.md): 현재 HOME secret authority의 single-node Raft 복구, remote audit와 최소 권한 운영을 단계적으로 검토. 과거 auto-unseal(KMS/HSM) 후보는 현재 채택 사항이 아니며 [ADR-0042](../../../02.architecture/02.decisions/0042-openbao-unseal-method.md)의 수동 unseal 결정을 유지한다. 변경에는 별도 결정 검토가 필요
+- [openbao](../../../../infra/03-security/openbao/README.md): 현재 HOME secret authority의 single-node Raft 복구, remote audit와 최소 권한 운영을 단계적으로 검토. 과거 auto-unseal(KMS/HSM) 후보는 현재 채택 사항이 아니며 [POL-0085](../04.security-and-secrets/0085-openbao.md)의 수동 unseal 결정을 유지한다. 변경에는 별도 결정 검토가 필요
   ([OPER](../../01.guides/04.security-and-secrets/0085-openbao.md), [RUN](../../03.runbooks/04.security-and-secrets/0085-openbao.md))
 
 ###### 04-data

@@ -1,6 +1,6 @@
 ---
 title: "OpenSearch Usage Guide"
-version: "3.0.1"
+version: "3.0.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -62,7 +62,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 <!-- core-payload-level:4 -->
 
 - Declared parent: [OpenSearch Operations Policy](../../02.policies/05.databases-and-storage/0019-opensearch.md) (`POL-0019`)
-- Governing authority: [Analytics Tier Architecture Description](../../../02.architecture/01.descriptions/0012-data-analytics-architecture.md) (`AD-0012`)
+- Governing authority: [OpenSearch Operations Policy](../../02.policies/05.databases-and-storage/0019-opensearch.md) (`AD-0012`)
 - Subject peers: [Policy](../../02.policies/05.databases-and-storage/0019-opensearch.md) (`POL-0019`), [Runbook](../../03.runbooks/05.databases-and-storage/0019-opensearch.md) (`RUN-0019`)
 
 - [OpenSearch snapshot and restore](https://docs.opensearch.org/latest/tuning-your-cluster/availability-and-recovery/snapshots/snapshot-restore/)

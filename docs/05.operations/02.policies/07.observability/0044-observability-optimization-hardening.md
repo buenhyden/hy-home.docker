@@ -1,13 +1,13 @@
 ---
 title: "Observability Optimization Hardening Policy"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0044"
 parent_ids:
@@ -47,7 +47,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- Declared parent: [Observability Architecture Description](../../../02.architecture/01.descriptions/0006-observability-architecture.md) (`AD-0006`)
+- Declared parent: [Telemetry retention policy](0048-telemetry-retention.md)
 
 - 런타임 고정값은 Compose/Dockerfile 선언이 소유하며 [파생 이미지 목록](../../../../infra/tech-stack.versions.json)은 드리프트 검증에 사용한다.
 
@@ -155,6 +155,9 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 - 두 exporter의 HOME 분류를 유지하고 host PID·privileged·device/host mount 확대에는 보안 검토를 요구한다.
 - node-exporter는 route나 LAN 공개 포트 없이 `obs_net` gateway 주소에만 listen하고(internal이 아닌 bridge의 container는 접근 가능), cAdvisor는 보호 route를 유지하며 무관한 secret이나 writable host mount를 추가하지 않는다.
+- 관측 core는 단일 노드이며 multi-cluster·multi-region 도입은 범위 밖이다. Prometheus local TSDB가 durable authority이고 활성화된 remote-write receiver는 외부 장기 저장소를 뜻하지 않으며, 장기 metrics 저장소와 Loki/Tempo 샘플링 재설계는 승인된 변경이 필요하다.
+- Loki와 Tempo는 SeaweedFS S3에 각자의 bucket(`loki-bucket`/`tempo-bucket`)과 각자의 Docker Secret credential로 저장한다. 두 collection은 HOME Restic state set에서 제외되며 손실된 telemetry는 복원하지 않고 새로 수집한다([retention 정책](0048-telemetry-retention.md)).
+- HOME profile을 시작해도 이미 실행 중인 OPTIONAL container(Pushgateway)는 멈추지 않는다.
 - 별도 영속 exporter backup은 없다. 추적 Compose로 복구한 뒤 target과 series 연속성을 검증한다.
 - 자원/cardinality 변경에는 scrape/host 영향 측정이 필요하다. 제거에는 rule/dashboard 의존성 검토와 관측 공백 승인이 필요하다.
 

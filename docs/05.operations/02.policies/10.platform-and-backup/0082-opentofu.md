@@ -1,13 +1,13 @@
 ---
 title: "OpenTofu Policy"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0082"
 parent_ids:
@@ -48,7 +48,7 @@ OpenTofu는 명시적인 `iac` job이다. 정적 선택과 검증은 provider �
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- [Platform Operations·Quality 아키텍처](../../../02.architecture/01.descriptions/0009-tooling-architecture.md)
+- [Tooling Optimization Hardening Policy](../../02.policies/10.platform-and-backup/0063-tooling-optimization-hardening.md)
 
 - [OpenTofu Compose 소스](../../../../infra/09-platform-ops/opentofu/docker-compose.yml)
 - [파생 Compose 이미지 projection](../../../../infra/tech-stack.versions.json)

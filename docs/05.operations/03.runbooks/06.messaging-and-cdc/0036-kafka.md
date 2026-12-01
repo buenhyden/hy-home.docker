@@ -1,13 +1,13 @@
 ---
 title: "Kafka Runbook"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0036"
 parent_ids:
@@ -104,7 +104,7 @@ docker compose --env-file .env.example --profile messaging config --services
 ###### CDC source boundary
 <!-- core-payload-level:4 -->
 
-[ADR-0062의 Kafka CDC 개정](../../../02.architecture/02.decisions/0062-home-lab-membership.md#amendment-of-2026-11-10-kafka-cdc-kafka-connect-and-schema-registry)으로
+[Kafka policy](../../02.policies/06.messaging-and-cdc/0036-kafka.md)으로
 HOME에서 `cdc` profile, `debezium-db-provision`, connector sample, 기능 SQL과 secret renderer를 제거했다.
 LAB에는 Registry와 Connect가 있지만 connector, source DB, credential이 선언되어 있지 않다.
 실제 CDC가 필요하면 별도 승인 범위에서 source·publication·slot·topic·offset·credential·rollback을

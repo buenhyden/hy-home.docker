@@ -1,13 +1,13 @@
 ---
 title: "Cold Start and Reboot Runbook"
-version: "1.0.1"
+version: "1.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0098"
 created: "2026-09-25"
@@ -50,7 +50,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - 과거 구현·리허설 근거: SPEC-0182
   criterion 11, Plan W11,
   Task 0003
-- 현재 결정: [ADR-0042](../../../02.architecture/02.decisions/0042-openbao-unseal-method.md)
+- 현재 결정: [POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md)
 - 관련 runbook: [RUN-0085 OpenBao](../04.security-and-secrets/0085-openbao.md),
   [RUN-0021 Backup and Restore](../10.platform-and-backup/0021-backup-and-restore.md),
   [RUN hy-home.k8s Integration](../10.platform-and-backup/0096-k8s-integration.md)
@@ -68,7 +68,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 KV 값을 출력하거나 요청하지 않는다; 실제 재부팅 실행은 owner가 감독 아래
 수행하며 이 문서의 범위가 아니다.
 
-Unseal 방식은 [ADR-0042](../../../02.architecture/02.decisions/0042-openbao-unseal-method.md)의
+Unseal 방식은 [POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md)의
 결정을 따른다: 수동 Shamir unseal 유지, share 3개 threshold 2개,
 `secrets/security/openbao/openbao_unseal_keys.txt`(SEC-003)에 보관. auto-unseal은
 채택되지 않았으므로 이 런북의 모든 단계는 owner가 직접 unseal과 SecretID 전달을
@@ -111,7 +111,7 @@ Restic 백업, 그리고 `restic check`(`infra/09-platform-ops/restic/bin/hyhome
 | 1 | 재부팅 직후 Docker와 Compose 컨테이너 상태 확인(`docker compose ps -a --format json`) | 예상 지속 실행 service가 복귀하고 job은 의도한 종료 상태다 | 누락·추가·Exited·반복 재시작은 owner와 확인하고 missing/failed service는 service RUN의 승인된 mutation 분기로 처리한다 |
 | 2 | Overlay 적용 점검: root `.env`의 `COMPOSE_FILE`이 base만 가리키는지 확인 | `grep -c` 결과가 `1`이거나 `COMPOSE_FILE=` 줄 수가 `0`이다 | 해당 줄을 `COMPOSE_FILE="docker-compose.yml"`로 고치거나 지운다 |
 | 3 | Overlay 적용 점검: `OPSFLOW_SECRET_DIR` 설정 확인 | `grep -c '^OPSFLOW_SECRET_DIR=.' .env`가 `1`이다 | 없으면 빈 placeholder가 mount돼 DAG가 읽기 시점에 실패한다 |
-| 4 | Overlay 적용 점검: `docker compose --profile workflow config` 렌더링을 값 없이 검증 | `airflow-worker`에 `dev_data_net`·`object_net`·`/run/opsflow`, `n8n-worker`와 `ollama`에 `n8n_ollama_net`, `mng-valkey`에 `mng_valkey_n8n_password` | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 4 | Overlay 적용 점검: `docker compose --profile workflow config` 렌더링을 값 없이 검증 | `airflow-worker`에 `dev_data_net`·`object_net`·`/run/opsflow`, `n8n-worker`는 `n8n_ollama_net` 없이 `n8n_net`(`ollama` service와 network는 서버 B 이전으로 HOME에 없음), `mng-valkey`에 `mng_valkey_n8n_password` | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 5 | Overlay 적용 점검: 유지보수 overlay는 소유 Runbook의 창 안에서만 적용하고 끝나면 base만으로 다시 만든다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 6 | Overlay 적용 점검: 서비스 재생성은 별도 승인 작업으로 처리 | `.env` 편집만으로 실행 중 컨테이너는 바뀌지 않는다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 7 | 데이터와 인증 기반(`mng-pg`, `mng-valkey`, Traefik, Keycloak) 확인과 종료 청결 로그 확인 | `mng-pg`는 `accepting connections`, 나머지 세 컨테이너는 `healthy`, 로그에는 `database system was shut down at …`만 나온다 | `not properly shut down`이나 `tini` 오류는 이전 종료가 깨끗하지 않았던 것이다. 안정되지 않으면 OIDC 로그인 단계가 실패한다 |
@@ -308,7 +308,7 @@ docker ps --format '{{.Names}} {{.Status}}' | grep '^k3d-hyhome-'
 시작이 승인된 경우에만 hy-home.k8s owner가 그 저장소 절차에 따라
 `k3d cluster start hyhome`을 실행한다. 이는 상태 변경이며 cluster 재구축 권한은 아니다.
 클러스터가 떠 있으면, [hy-home.k8s 통합 runbook](../10.platform-and-backup/0096-k8s-integration.md)의
-읽기 전용 확인을 사용해 External Secrets 동기화를 확인한다. ADR-0042에 따르면
+읽기 전용 확인을 사용해 External Secrets 동기화를 확인한다. 위 통합 runbook이 기록한 대로
 hy-home.k8s의 External Secrets는 Kubernetes auth로 OpenBao를 읽으므로, 4단계
 unseal 전에는 동기화하지 못한다.
 

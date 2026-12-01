@@ -1,6 +1,6 @@
 ---
 title: "Tempo Operations Policy"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -50,7 +50,7 @@ storage, block retention, metrics generator, secret boundary, protected route를
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- Declared parent: [Observability Architecture Description](../../../02.architecture/01.descriptions/0006-observability-architecture.md) (`AD-0006`)
+- Declared parent: [Observability optimization hardening policy](0044-observability-optimization-hardening.md)
 
 - Runtime pins: Compose/Dockerfile 선언이 authoritative하며, [derived Compose image projection](../../../../infra/tech-stack.versions.json)이 drift 검증을 제공한다.
 
@@ -149,7 +149,7 @@ storage, block retention, metrics generator, secret boundary, protected route를
 ###### Retention enforcement gap
 <!-- core-payload-level:4 -->
 
-[POL-0048](0048-telemetry-retention.md)은 block 24h, compacted block 1h를 요구하지만 현재 설정에는 둘 다 없다. 선언된 Tempo 기본값은 336h/1h이므로 24h 준수가 입증되지 않는다. Bucket/receiver에 일치한 `rg`를 retention 검증으로 간주하지 않는다. 별도로 확인하고 누락은 통제 실패로 기록한다. 버전에 맞는 별도 구현 수정이 필요하다. Tempo 3은 backend scheduler/worker compaction 설정을 사용하므로 Tempo 2의 `compactor` 블록을 복사하지 않는다. 소스 검증은 실제 삭제나 trace 복원 증거가 아니다.
+[POL-0048](0048-telemetry-retention.md)은 block 24h, compacted block 1h를 요구하며 `tempo.yaml`은 `backend_worker.compaction`에 `block_retention: 24h`, `compacted_block_retention: 1h`를 선언한다. 이 키가 없으면 upstream 기본값 336h가 적용되므로 키를 제거하거나 Tempo 2의 `compactor` 블록으로 되돌리지 않는다. 선언은 실제 만료·삭제 증거가 아니므로 Bucket/receiver에 일치한 `rg`를 retention 검증으로 간주하지 않고 별도로 확인한다. 소스 검증은 실제 삭제나 trace 복원 증거가 아니다.
 
 ###### Approved LAN integration boundary
 <!-- core-payload-level:4 -->
@@ -210,7 +210,7 @@ Tempo gRPC `9095`은 listen address를 지정하지 않아 모든 인터페이�
 - LAN 통합 예외: `POL-0049-R28`, `POL-0049-R30`, `POL-0049-R31`는 이름 붙은 검사가 지정되지 않았다.
 - LAN 통합 예외: `POL-0049-R29`, `POL-0049-R32`는 승인/검토 등 수동 절차에 의존한다.
 - gRPC 노출: `POL-0049-R33`는 승인/검토 등 수동 절차에 의존한다.
-- 설정에 24h 블록 보존이 없고 선언 기본값은 336h/1h라 retention 준수는 입증되지 않으며 소스 검증은 실제 삭제나 trace 복원 증거가 아니다.
+- 설정은 24h 블록 보존과 1h compacted block 보존을 선언하지만 실제 만료·삭제와 trace 복원은 관찰되지 않았고 소스 검증은 그 증거가 아니다.
 - `3200` LAN 게시는 gateway 인증과 서비스 TLS가 없고 비공개 override, bind 성공, routing/firewall과 실제 도달성은 관찰되지 않았다. gRPC `9095`는 인증 없이 모든 인터페이스에 bind하며 owner 수용에 의존한다.
 
 #### Ownership

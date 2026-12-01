@@ -1,13 +1,13 @@
 ---
 title: "Mailpit Guide"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0084"
 parent_ids:
@@ -58,7 +58,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 - [Policy](../../02.policies/11.mail-and-notifications/0084-mailpit.md) (`POL-0084`)
 - [Runbook](../../03.runbooks/11.mail-and-notifications/0084-mailpit.md) (`RUN-0084`)
-- [Communication architecture](../../../02.architecture/01.descriptions/0010-communication-architecture.md)
+- [Mailpit Policy](../../02.policies/11.mail-and-notifications/0084-mailpit.md)
 
 - [Mailpit email storage](https://mailpit.axllent.org/docs/configuration/email-storage/)
 - [Mailpit SMTP security](https://mailpit.axllent.org/docs/configuration/smtp/)

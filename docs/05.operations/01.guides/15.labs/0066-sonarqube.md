@@ -1,13 +1,13 @@
 ---
 title: "SonarQube Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0066"
 parent_ids:
@@ -62,7 +62,7 @@ SonarQube Community Build는 독립 LAB `labs/sonarqube/docker-compose.yml`(proj
 
 - [Policy](../../02.policies/15.labs/0066-sonarqube.md) (`POL-0066`)
 - [Runbook](../../03.runbooks/15.labs/0066-sonarqube.md) (`RUN-0066`)
-- [Platform Operations·Quality 아키텍처](../../../02.architecture/01.descriptions/0009-tooling-architecture.md)
+- [Tooling Optimization Hardening Policy](../../02.policies/10.platform-and-backup/0063-tooling-optimization-hardening.md)
 - SPEC-0262 Analytics labs migration(LAB 이전)
 
 ###### Related Documents

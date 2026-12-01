@@ -1,13 +1,13 @@
 ---
 title: "Alloy Usage Guide"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0040"
 parent_ids:
@@ -71,7 +71,7 @@ Alloy 자체 지표는 Prometheus job `alloy`가 직접 scrape한다. 두 설정
 <!-- core-payload-level:4 -->
 
 - Declared parent: [Alloy Operations Policy](../../02.policies/07.observability/0040-alloy.md) (`POL-0040`)
-- Governing authority: [Observability Architecture Description](../../../02.architecture/01.descriptions/0006-observability-architecture.md) (`AD-0006`)
+- Governing authority: [Observability optimization hardening policy](../../02.policies/07.observability/0044-observability-optimization-hardening.md)
 - Subject peers: [Policy](../../02.policies/07.observability/0040-alloy.md) (`POL-0040`), [Runbook](../../03.runbooks/07.observability/0040-alloy.md) (`RUN-0040`)
 
 - [Runtime image declarations](../../../../infra/06-observability/docker-compose.yml)

@@ -1,13 +1,13 @@
 ---
 title: "Compose Network Segmentation Requirements"
-version: "2.0.0"
+version: "2.0.1"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "requirements"
 artifact_id: "REQ-0023"
 created: "2026-04-01"
@@ -148,8 +148,7 @@ isolation exception. Record each observation in the applicable Task.
 ###### Downstream Links
 <!-- core-payload-level:4 -->
 
-- **Architecture Description**: [Compose network segmentation](../02.architecture/01.descriptions/0026-standardize-infra-net.md)
-- **ADR**: [ADR-0055 Segmented Per-Flow Networks](../02.architecture/02.decisions/0055-segmented-per-flow-networks.md)
+- **Current owner**: [Service Interface Network Policy](../05.operations/02.policies/02.gateway-and-networking/0111-service-interface-network.md)
 
 ## 적용과 확인
 

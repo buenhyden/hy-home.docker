@@ -1,13 +1,13 @@
 ---
 title: "SurrealDB Policy"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0080"
 parent_ids:
@@ -48,7 +48,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- 상위 아키텍처: [AD-0011](../../../02.architecture/01.descriptions/0011-laboratory-architecture.md)
+- 상위 아키텍처: [Lab promotion policy](../15.labs/0107-lab-promotion.md)
 
 ##### Applies To
 

@@ -1,13 +1,13 @@
 ---
 title: "Open WebUI Operations Policy"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0057"
 parent_ids:
@@ -48,8 +48,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- Declared parent: [AI Infrastructure Architecture Description](../../../02.architecture/01.descriptions/0008-ai-architecture.md) (`AD-0008`)
-- Governing decision: [ADR-0062](../../../02.architecture/02.decisions/0062-home-lab-membership.md)
+- Governing decision: [LAB Promotion Policy](../../02.policies/15.labs/0107-lab-promotion.md)
 - 런타임 고정값은 Compose/Dockerfile 선언이 소유하며 [파생 이미지 목록](../../../../infra/tech-stack.versions.json)은 드리프트 검증에 사용한다.
 
 ##### Applies To
@@ -90,6 +89,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0057-R18 | HOME 퇴역 시 | 필수: 컨테이너 정지/제거, volume 이전/삭제, Keycloak client/redirect, DNS 정리를 각각 별도 승인 단계로 진행한다 | 수동 | none |
 | POL-0057-R19 | HOME 퇴역 시 | 필수: 쓰기를 멈춘 일관 backup을 선행한다 | 수동 | none |
 | POL-0057-R20 | upgrade 시 | 필수: 복구 가능한 copy, migration 검토, image identity, rollback 근거를 갖춘다 | 수동 | none |
+| POL-0057-R21 | 외부 database 도입 | 필수: 새 owner 결정을 먼저 받는다 | 수동 | none |
+| POL-0057-R22 | 수평 확장 | 필수: 외부 database와 vector store를 먼저 도입하는 결정을 선행한다. SQLite 기반 단일 인스턴스를 복제하지 않는다 | 수동 | none |
 
 - **Required**:
   - LAB은 root에 include하지 않고 HOME network에 합류하지 않으며 gateway route를 두지 않는다. UI는
@@ -151,7 +152,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - 인증/secret: 강제 수단 없음 `POL-0057-R4`~`R7`
 - cloud/모델 구성: 수동 검토 `POL-0057-R9`~`R10`; 강제 수단 없음 `POL-0057-R8`
 - 허용/금지 작업: 수동 검토 `POL-0057-R13`, `POL-0057-R15`; 강제 수단 없음 `POL-0057-R11`~`R12`, `POL-0057-R14`
-- lifecycle/data: 수동 검토 `POL-0057-R17`~`R20`; 강제 수단 없음 `POL-0057-R16`
+- lifecycle/data: 수동 검토 `POL-0057-R17`~`R22`; 강제 수단 없음 `POL-0057-R16`
 - 운영 중 체크(인증 실패율, 5xx 비율, 인덱싱 실패율)는 모니터링 항목이며 이름 붙은 게이트나 임계값이 없다.
 - 분기별 정책 검토와 릴리스별 사전 검토는 수동이다.
 

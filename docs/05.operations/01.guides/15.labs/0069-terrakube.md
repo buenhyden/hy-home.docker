@@ -1,13 +1,13 @@
 ---
 title: "Terrakube Usage Guide"
-version: "3.0.0"
+version: "3.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0069"
 parent_ids:
@@ -63,7 +63,7 @@ OpenTofu가 맡는다. 장애 진단과 백업·복원은 [Terrakube Runbook](..
 
 - [Policy](../../02.policies/15.labs/0069-terrakube.md) (`POL-0069`)
 - [Runbook](../../03.runbooks/15.labs/0069-terrakube.md) (`RUN-0069`)
-- [Platform Operations·Quality 아키텍처](../../../02.architecture/01.descriptions/0009-tooling-architecture.md)
+- [Tooling Optimization Hardening Policy](../../02.policies/10.platform-and-backup/0063-tooling-optimization-hardening.md)
 
 - [Terrakube architecture](https://docs.terrakube.io/architecture)
 - [Terrakube project and Apache-2.0 license](https://github.com/terrakube-io/terrakube)

@@ -1,13 +1,13 @@
 ---
 title: 'Service Interface Network Policy'
-version: 0.3.0
+version: 0.3.1
 type: operation/policy
 status: draft
 owner: '@buenhyden'
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: '2026-11-30'
+updated: '2026-12-01'
 layer: operations
 artifact_id: POL-0111
 parent_ids:
@@ -44,8 +44,7 @@ next_review_at: '2027-05-27'
 
 이 정책은 root Compose의 모든 서비스와 Traefik 경로를 interface 단위로 분류하고, 서버 B가 쓸 수 있는 기능, 직접 접근 예외, 최소 연결, 후속 담당을 한곳에서 정한다. 분류 결정의 기계 정본은 [interface 정책 원장](../../../../infra/09-platform-ops/service-integration/interface-policy.json)이고, 이 문서는 그 규칙과 어휘를 소유한다.
 
-- 상위 문서: [Compose network segmentation](../../../02.architecture/01.descriptions/0026-standardize-infra-net.md) (`AD-0026`).
-- 함께 지키는 결정: [ADR-0055](../../../02.architecture/02.decisions/0055-segmented-per-flow-networks.md)의 흐름별 network, [ADR-0061](../../../02.architecture/02.decisions/0061-dedicated-ingress-for-sso-only-backends.md)의 SSO 전용 backend ingress, [POL-0077](0077-ip-address-management.md)의 membership·주소, [POL-0013](0013-traefik.md)의 Traefik 운영.
+- 함께 지키는 규칙: 흐름별 network와 SSO 전용 backend ingress는 [POL-0077](0077-ip-address-management.md)의 membership·주소, [POL-0013](0013-traefik.md)의 Traefik 운영.
 - 기준 관찰: 2026-11-29, `main` `e369b945f`. 실행 기록은 SPEC-0273 TSK-0001이 소유한다.
 
 ##### Applies To

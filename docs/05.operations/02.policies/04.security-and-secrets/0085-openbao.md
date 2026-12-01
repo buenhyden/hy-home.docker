@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Policy"
-version: "1.1.1"
+version: "1.2.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0085"
 parent_ids:
@@ -47,7 +47,7 @@ HOME secret control plane이다. 레거시 Vault는 2026-09-25 폐기되었으�
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- Governing architecture: [AD-0003](../../../02.architecture/01.descriptions/0003-security-architecture.md)
+- Current owner: 이 정책이 OpenBao 운영 규칙을 소유한다.
 - OpenBao 공식 TCP listener 파라미터: <https://openbao.org/docs/configuration/listener/tcp/>
 - OpenBao 공식 authenticated root generation API: <https://openbao.org/docs/api/system/generate-root-token/>
 - OpenBao 공식 deprecated legacy root generation API: <https://openbao.org/docs/api/system/generate-root/>
@@ -374,6 +374,8 @@ private registry는 SEC-003 placeholder만 보관한다. 이 파일은 유일한
 host Restic 저장소(BKP-002로 암호화)는 `secrets/` 전체를 담고, `restic-offsite`가 그
 저장소를 R2(BKP-003으로 암호화)로 복사한다. 그 사본은 owner가 `forget-prune`이나 별도
 승인된 삭제로 지울 때까지 남는다(R2 bucket lock 30일).
+unseal 방식은 수동 Shamir(share 3개, threshold 2)이며 auto-unseal(KMS/HSM 등)은 채택되지 않았다. 재부팅이나 재시작 뒤 OpenBao는 sealed로 올라오고 owner가 직접 unseal과 SecretID 전달을 수행한다. seal 방식을 바꾸려면 별도 결정 검토가 필요하다. Shamir에서 auto-unseal로 옮기면 share가 unseal에 쓸 수 없는 recovery key가 되어 되돌리기 어렵고, unseal 자료가 host와 같은 곳에 있으면 auto-unseal은 보안 경계가 아니라 편의일 뿐이다. 재검토 조건은 owner 부재 중에도 재부팅 뒤 서비스가 돌아와야 하는 요구가 생길 때다.
+
 이는 분리 custody의 기존 명시적 예외다. 파일을 읽는 한 주체, BKP-003과 R2 읽기 권한을
 함께 가진 한 주체, BKP-002와 local host 저장소를 가진 한 주체가 unseal threshold를 충족할
 수 있다. 2026-10-14 owner는 처음에 파일을 host 백업에서 빼고 rekey하며 share를 장소별로

@@ -1,13 +1,13 @@
 ---
 title: "WireMock Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0092"
 parent_ids:
@@ -61,7 +61,7 @@ WireMock은 기능 검사와 mock 자체 부하 측정에 공통 `api-mock` prof
 
 - [Policy](../../02.policies/12.testing-and-quality/0092-wiremock.md) (`POL-0092`)
 - [Runbook](../../03.runbooks/12.testing-and-quality/0092-wiremock.md) (`RUN-0092`)
-- [Platform Operations·Quality 아키텍처](../../../02.architecture/01.descriptions/0009-tooling-architecture.md)
+- [WireMock Operations Policy](../../02.policies/12.testing-and-quality/0092-wiremock.md)
 
 ###### Related Documents
 <!-- core-payload-level:4 -->

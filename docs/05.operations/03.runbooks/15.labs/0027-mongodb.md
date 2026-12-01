@@ -1,13 +1,13 @@
 ---
 title: "MongoDB Replica Set Triage Runbook"
-version: "3.0.0"
+version: "3.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0027"
 parent_ids:
@@ -58,7 +58,7 @@ MongoDB replica set의 현재 member 상태와 init job evidence를 수집하고
 대상: `mongo-express`, `mongo-init`, `mongo-key-generator`, `mongodb-arbiter`, `mongodb-rep1`, `mongodb-rep2`.
 
 - Declared parent: [MongoDB Usage Guide](../../01.guides/15.labs/0027-mongodb.md) (`GDE-0027`)
-- Governing authority: [Data Tier (04-data) Architecture Description](../../../02.architecture/01.descriptions/0004-data-architecture.md) (`AD-0004`)
+- Governing authority: [Backup and Restore Policy](../../02.policies/10.platform-and-backup/0021-backup-and-restore.md)
 - Subject peers: [Guide](../../01.guides/15.labs/0027-mongodb.md) (`GDE-0027`), [Policy](../../02.policies/15.labs/0027-mongodb.md) (`POL-0027`)
 
 - [Compose implementation: labs/mongodb/docker-compose.yml](../../../../labs/mongodb/docker-compose.yml)

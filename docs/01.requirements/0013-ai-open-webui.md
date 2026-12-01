@@ -1,13 +1,13 @@
 ---
 title: "Open WebUI Requirements"
-version: "2.0.0"
+version: "2.0.1"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "requirements"
 artifact_id: "REQ-0013"
 created: "2026-03-27"
@@ -145,10 +145,9 @@ every condition is judged met.
 ###### Downstream Links
 <!-- core-payload-level:4 -->
 
-- **Architecture Description**: [Open WebUI architecture](../02.architecture/01.descriptions/0013-open-webui-architecture.md)
-  and [AI architecture](../02.architecture/01.descriptions/0008-ai-architecture.md)
-- **ADR**: [ADR-0059 Native OIDC for Open WebUI and the Airflow UI](../02.architecture/02.decisions/0059-native-oidc-open-webui-and-airflow.md)
-- **Current placement**: [ADR-0062 HOME and LAB Membership](../02.architecture/02.decisions/0062-home-lab-membership.md)
+- **Current owner**: [Open WebUI Operations Policy](../05.operations/02.policies/15.labs/0057-open-webui.md)
+  and [Ollama Operations Policy](../05.operations/02.policies/09.ai-and-search/0056-ollama.md)
+- **Current placement**: [LAB Promotion Policy](../05.operations/02.policies/15.labs/0107-lab-promotion.md)
 
 ## 적용과 확인
 

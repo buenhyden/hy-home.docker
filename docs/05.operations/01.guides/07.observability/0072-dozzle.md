@@ -1,13 +1,13 @@
 ---
 title: "Dozzle Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0072"
 parent_ids:
@@ -58,7 +58,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 - [Policy](../../02.policies/07.observability/0072-dozzle.md) (`POL-0072`)
 - [Runbook](../../03.runbooks/07.observability/0072-dozzle.md) (`RUN-0072`)
-- [Laboratory architecture](../../../02.architecture/01.descriptions/0011-laboratory-architecture.md)
+- [Lab promotion policy](../../02.policies/15.labs/0107-lab-promotion.md)
 
 - [Dozzle authentication and socket security](https://dozzle.dev/guide/authentication)
 - [Dozzle getting started](https://dozzle.dev/guide/getting-started)

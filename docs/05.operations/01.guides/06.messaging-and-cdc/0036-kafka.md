@@ -1,13 +1,13 @@
 ---
 title: "Kafka Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0036"
 parent_ids:
@@ -63,7 +63,7 @@ Kafka family를 켜거나 변경하는 운영자와 개발자. 서비스별 prof
 - Runtime authority: `infra/05-messaging/kafka/docker-compose.yml`; CDC 경로는 `labs/kafka-cluster/docker-compose.yml`과
   [Connect image Dockerfile](../../../../labs/kafka-cluster/connect/Dockerfile).
 
-- [Messaging architecture](../../../02.architecture/01.descriptions/0005-messaging-architecture.md)
+- [Kafka policy](../../02.policies/06.messaging-and-cdc/0036-kafka.md)
 - [Apache Kafka operations](https://kafka.apache.org/documentation/#operations)
 - [Kafka KRaft](https://kafka.apache.org/documentation/#kraft)
 - [Kafka license](https://kafka.apache.org/licensing)

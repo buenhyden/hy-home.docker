@@ -1,13 +1,13 @@
 ---
 title: "MLflow Operations Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0088"
 parent_ids:
@@ -48,7 +48,7 @@ MLflow는 OPTIONAL tracking 서비스다. MLflow의 데이터베이스와 artifa
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- [Laboratory architecture](../../../02.architecture/01.descriptions/0011-laboratory-architecture.md)
+- [MLflow Usage Guide](../../01.guides/13.analytics-and-data-quality/0088-mlflow.md)
 - [Image Dockerfile](../../../../infra/08-ai/mlflow/Dockerfile) and [derived version projection](../../../../infra/tech-stack.versions.json)
 - [MLflow Compose source](../../../../infra/08-ai/mlflow/docker-compose.yml)
 

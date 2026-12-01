@@ -1,13 +1,13 @@
 ---
 title: "Crawl4AI Operations Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0091"
 parent_ids:
@@ -48,7 +48,7 @@ Crawl4AI는 SSRF가 가능한 서비스다. 검토된 consumer가 필요로 할 
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- [AI architecture](../../../02.architecture/01.descriptions/0008-ai-architecture.md)
+- [Crawl4AI Usage Guide](../../01.guides/09.ai-and-search/0091-crawl4ai.md)
 
 - [Crawl4AI Compose source](../../../../infra/08-ai/crawl4ai/docker-compose.yml)
 

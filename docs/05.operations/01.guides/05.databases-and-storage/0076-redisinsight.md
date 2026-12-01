@@ -1,13 +1,13 @@
 ---
 title: "RedisInsight Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0076"
 parent_ids:
@@ -62,7 +62,7 @@ DEV/MNG Valkey의 키와 상태를 읽기 전용으로 조회하는 관리자를
 
 - [Policy](../../02.policies/05.databases-and-storage/0076-redisinsight.md) (`POL-0076`)
 - [Runbook](../../03.runbooks/05.databases-and-storage/0076-redisinsight.md) (`RUN-0076`)
-- [Laboratory architecture](../../../02.architecture/01.descriptions/0011-laboratory-architecture.md)
+- [Lab promotion policy](../../02.policies/15.labs/0107-lab-promotion.md)
 
 - [RedisInsight configuration and encryption key](https://redis.io/docs/latest/operate/redisinsight/configuration/)
 - [RedisInsight usage, telemetry, logs, and SSPL license](https://redis.io/docs/latest/develop/tools/insight/)

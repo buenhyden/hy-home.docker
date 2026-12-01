@@ -1,13 +1,13 @@
 ---
 title: "02-Auth Keycloak Runbook"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0014"
 parent_ids:
@@ -60,7 +60,6 @@ Actual inputs and preconditions are those declared by the role payload below.
 > Scope: Keycloak Runtime Recovery and OIDC Issuer Diagnostics
 
 - Declared parent: [02-Auth Keycloak Usage Guide](../../01.guides/03.identity-and-access/0014-keycloak.md) (`GDE-0014`)
-- Governing authority: [02-Auth Architecture Description](../../../02.architecture/01.descriptions/0002-auth-architecture.md) (`AD-0002`)
 - Subject peers: [Guide](../../01.guides/03.identity-and-access/0014-keycloak.md) (`GDE-0014`), [Policy](../../02.policies/03.identity-and-access/0014-keycloak.md) (`POL-0014`)
 
 - [Official Keycloak container guide](https://www.keycloak.org/server/containers)

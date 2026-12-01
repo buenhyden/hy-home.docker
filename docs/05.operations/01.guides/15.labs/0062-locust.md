@@ -1,13 +1,13 @@
 ---
 title: "Locust Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "GDE-0062"
 parent_ids:
@@ -58,7 +58,7 @@ LAB 선택 방법, 실행 흐름, 종료 결과 해석 기준을 확인하는 �
 
 - [Policy](../../02.policies/15.labs/0062-locust.md) (`POL-0062`)
 - [Runbook](../../03.runbooks/15.labs/0062-locust.md) (`RUN-0062`)
-- [Platform Operations·Quality 아키텍처](../../../02.architecture/01.descriptions/0009-tooling-architecture.md) (`AD-0009`)
+- [Tooling Optimization Hardening Policy](../../02.policies/10.platform-and-backup/0063-tooling-optimization-hardening.md)
 
 ###### Related Documents
 <!-- core-payload-level:4 -->

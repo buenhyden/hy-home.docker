@@ -1,6 +1,6 @@
 ---
 title: "08-AI Optimization Hardening Runbook"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -42,7 +42,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Trigger
 
-이 런북은 `08-ai` 하드닝 항목에서 발생하는 회귀를 즉시 복구하기 위한 실행 절차를 제공한다. gateway/SSO 체인 누락, HOME에 되살아난 Ollama route·서비스, Open WebUI LAB 경계 드리프트, exporter 지표 실패, CI 게이트 실패를 중심으로 점검/복구한다. Ollama 자체(Windows 호스트 native, [ADR-0064](../../../02.architecture/02.decisions/0064-ollama-on-server-b.md))의 동시성·과부하는 그 호스트 설정에서 다룬다.
+이 런북은 `08-ai` 하드닝 항목에서 발생하는 회귀를 즉시 복구하기 위한 실행 절차를 제공한다. gateway/SSO 체인 누락, HOME에 되살아난 Ollama route·서비스, Open WebUI LAB 경계 드리프트, exporter 지표 실패, CI 게이트 실패를 중심으로 점검/복구한다. Ollama 자체(Windows 호스트 native, [Ollama Operations Policy](../../02.policies/09.ai-and-search/0056-ollama.md))의 동시성·과부하는 그 호스트 설정에서 다룬다.
 
 - AI 공개 경로 보안과 GPU 안정성 기준을 빠르게 복구한다.
 - compose/script/CI 회귀를 표준 절차로 차단한다.
@@ -55,7 +55,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ##### Targets
 
 - Declared parent: [08-AI Optimization Hardening Usage Guide](../../01.guides/09.ai-and-search/0058-ai-optimization-hardening.md) (`GDE-0058`)
-- Governing authority: [AI Infrastructure Architecture Description](../../../02.architecture/01.descriptions/0008-ai-architecture.md) (`AD-0008`)
+- Governing authority: [08-AI Optimization Hardening Operations Policy](../../02.policies/09.ai-and-search/0058-ai-optimization-hardening.md)
 - Subject peers: [Guide](../../01.guides/09.ai-and-search/0058-ai-optimization-hardening.md) (`GDE-0058`), [Policy](../../02.policies/09.ai-and-search/0058-ai-optimization-hardening.md) (`POL-0058`)
 
 - 런타임 고정값은 Compose/Dockerfile 선언이 소유하며 [파생 이미지 목록](../../../../infra/tech-stack.versions.json)은 드리프트 검증에 사용한다.

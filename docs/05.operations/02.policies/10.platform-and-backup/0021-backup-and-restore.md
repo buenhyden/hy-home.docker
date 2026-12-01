@@ -1,6 +1,6 @@
 ---
 title: "Backup and Restore Policy"
-version: "2.2.4"
+version: "2.4.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -60,7 +60,6 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 - Runtime authority는 연결된 Compose/source 파일에 남는다; 정확한 pin도 그 파일에 있다.
 
 - Runtime sources: [Restic Compose](../../../../infra/09-platform-ops/restic/docker-compose.yml), [pgBackRest image](../../../../infra/04-data/mng-db/pg/backup/Dockerfile) and the [derived image projection](../../../../infra/tech-stack.versions.json)
-- [Data Architecture](../../../02.architecture/01.descriptions/0004-data-architecture.md)
 - [Data hardening policy](../05.databases-and-storage/0030-data-optimization-hardening.md)
 
 ##### Applies To
@@ -85,7 +84,7 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 | Keycloak theme, provider, runtime configuration | `keycloak-themes` → `${DEFAULT_AUTH_DIR}/keycloak/themes`; `keycloak-providers` → `${DEFAULT_AUTH_DIR}/keycloak/providers`; `keycloak-config` → `${DEFAULT_AUTH_DIR}/keycloak/conf`; 서비스가 read-only로 mount | 가능하면 versioned source/build artifact에 quiesced file snapshot과 hash manifest를 더함; `keycloak` PostgreSQL database, 별도 custody된 secret과 pair | at-rest encryption 미선언; 어떤 backup이든 암호화; weekly 90일, upgrade 전 | RPO 7일, RTO 8시간; planning target, 미검증 | No rehearsal. Auth operations는 provider/theme 호환성과 restore된 database state 대비 realm login을 검증해야 한다. |
 | Airflow schedule과 metadata | `airflow-config`, `airflow-dags`, `airflow-logs`, `airflow-plugins`, PostgreSQL database `airflow`, management Valkey | scheduler/worker 일시 중지 이후 조정된 PostgreSQL logical dump와 file snapshot; DAG/plugin/config 보존; log는 operational retention을 따른다 | Encrypted destination 필수; metadata/파일 daily 30일, log 14일 | RPO 24시간, RTO 8시간; planning target, 미검증 | No rehearsal. Airflow operations가 application validation과 Fernet/key custody를 소유한다. |
 | n8n workflow, credential, runner | `n8n-data`, `infra/07-workflow/n8n/custom`, PostgreSQL database `n8n`, management Valkey | producer/worker 일시 중지; 조정된 PostgreSQL dump와 file snapshot; encryption key는 별도 보존; Valkey restore 전에 queue replay 여부 결정 | Encrypted destination 필수; daily 30일 | RPO 24시간, RTO 8시간; planning target, 미검증 | No rehearsal. n8n operations가 workflow, credential, runner validation을 소유한다. |
-| Ollama local model store | 서버 B 로컬 저장소(HOME에 `ollama-data` 없음, ADR-0064) | HOME restic은 Ollama model catalog를 백업하지 않는다. 모델은 서버 B에서 이름으로 다시 받고 digest를 비교한다 | source-at-rest encryption 미검증; custom input weekly 90일 | Rebuild target 24시간; reproducibly sourced된 다운로드 blob은 data-loss RPO가 없다 | Catalog 격리 복원만 시험(SPEC-0226). Blob re-pull 미시험. Rebuild 예외는 source, version, license, hash evidence가 필요하다. |
+| Ollama local model store | 서버 B 로컬 저장소(HOME에 `ollama-data` 없음) | HOME restic은 Ollama model catalog를 백업하지 않는다. 모델은 서버 B에서 이름으로 다시 받고 digest를 비교한다 | source-at-rest encryption 미검증; custom input weekly 90일 | Rebuild target 24시간; reproducibly sourced된 다운로드 blob은 data-loss RPO가 없다 | Catalog 격리 복원만 시험(SPEC-0226). Blob re-pull 미시험. Rebuild 예외는 source, version, license, hash evidence가 필요하다. |
 | Qdrant vector collection | `qdrant-data` → `${DEFAULT_DATA_DIR}/qdrant/data` | Qdrant collection/full-storage snapshot을 별도 target으로 복사; live directory 복사를 snapshot으로 취급하지 않는다 | source-at-rest encryption 미검증; encrypted destination 필수; daily 30일 | RPO 24시간, RTO 8시간; planning target, 미검증 | No rehearsal. Qdrant operations가 isolated snapshot restore를 소유한다. |
 | Prometheus metrics | `prometheus-data` → `${PROMETHEUS_DATA_DIR:-${DEFAULT_OBSERVABILITY_DIR}/prometheus}`(HOME은 SSD, [POL-0102](0102-host-storage-placement.md)) | 지원되면 engine snapshot, 아니면 stopped filesystem snapshot; tracked scrape/rule configuration은 source에서 restore | source-at-rest encryption 미검증; encrypted destination 필수; daily 7일 | RPO 24시간, RTO 8시간; planning target, 미검증 | No rehearsal. Prometheus operations가 TSDB validation을 소유한다. |
 | Loki logs | WAL/cache/rule용 `loki-data` → `${DEFAULT_OBSERVABILITY_DIR}/loki`, 그리고 SeaweedFS `loki-bucket` | SeaweedFS `loki-bucket` collection은 Restic state set에서 제외한다(owner 2026-10-10, SPEC-0228). 보존 7일 telemetry이므로 손실 시 복원하지 않고 새로 수집한다 | 해당 없음(백업하지 않음) | 복원 대상 아님 | No rehearsal. Loki operations와 [RUN-0024](../../03.runbooks/05.databases-and-storage/0024-seaweedfs.md)가 validation을 공유한다. |
@@ -149,6 +148,10 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 | POL-0021-R43 | 항상 | 필수: engine secret/certificate는 이 subject의 credential 계약을, 앱 인증 연동은 `POL-0079`를, source 반영·재기동은 `POL-0006`을, 보존·삭제는 `POL-0021`의 적용 통제를 따른다 | none | none |
 | POL-0021-R44 | 소유 artifact·복구 지점·expiry가 불명확할 때 | 필수: 삭제/재생성을 중단한다 | none | none |
 | POL-0021-R45 | 항상 | 금지: 기존 Exceptions 외의 새 예외를 승인된 것으로 간주 | none | none |
+| POL-0021-R46 | offsite 상한 override | 금지: `BACKUP_OFFSITE_MAX_BYTES`로 R2 상한을 올린다. override는 상한을 낮추기만 한다 | none | none |
+| POL-0021-R47 | offsite 실행 중 저장 크기를 읽을 수 없을 때 | 필수: 업로드하지 않고 exit 65로 실패한다(fail closed) | none | none |
+| POL-0021-R48 | WAL 수준 원격 RPO(`repo2-type=s3`) 필요 | 필수: 새 owner 결정을 이 정책에 기록한 뒤에만 도입한다 | 수동 | none |
+| POL-0021-R49 | OpenBao unseal에 cloud KMS 선택 | 필수: 그 KMS가 R2 provider 계정을 공유하는지 먼저 결정한다 | 수동 | none |
 
 전체 export·백업·검증 성공이 유효 복구 세트의 필수 조건이다. 현재 `restic_ok`는 Restic backup/check만 gate하므로 앞선 pgBackRest/globals/Valkey/SQLite/SeaweedFS 실패에도 partial snapshot/copy가 생길 수 있다. 종료1·성공 timestamp 부재를 실패로 유지하고 snapshot 존재로 승격하지 않는다. 자동 skip 강화는 별도 구현 사항이다. `archive_timeout`의 5분은 segment 전환 설정이며 성공 archive RPO 보장이 아니다.
 
@@ -163,8 +166,8 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
    관리하거나 지우지 못한다. owner가 RUN-0021의 R2 설정을 마치고 첫 copy가
    성공하면 원격 사본이 생긴다. 전체 export 성공과 격리 restore를 별도로 확인하기 전 recoverability는 미검증이며 원격 RPO 하루는 계획 목표다. R2
    repository는 10 GB를 절대 넘지 않는다(owner 2026-10-20). 올린 뒤 저장 byte가
-   7.5 GB(2026-11-25 owner가 9 GB에서 하향, ADR-0056)를 넘을 수 있으면 업로드를 거부하고 run이 실패한다. 그동안 원격 RPO는 지켜지지
-   않는다. 원격 보존은 owner가 매달 실행하는 `forget-prune`(최근 30일 전부와 월 1개씩
+   7.5 GB(2026-11-25 owner가 9 GB에서 하향)를 넘을 수 있으면 업로드를 거부하고 run이 실패한다. 그동안 원격 RPO는 지켜지지
+   않는다. bucket은 30일 lock을 유지하고 매일 실행은 아무것도 지우지 않으며, 올림 여부는 저장 byte에 5%를 더해 추정한다. 원격 보존은 owner가 매달 실행하는 `forget-prune`(최근 30일 전부와 월 1개씩
    12개월)이고, 상한에 가까우면 snapshot을 지우지 않는 `prune`으로 쓰이지 않는 pack을 지운다. 상한은 이 repository의 파일만 세므로 같은 계정의 다른 R2 사용은 따로
    확인한다(RUN-0021 8.2, 8.5, 8.6). 그 전까지는 모든
    복사본이 한 host에 있어 **offsite recovery는 제공되지 않는다**.
@@ -290,6 +293,7 @@ restore를 요구한다. 미검증 runtime 속성은 명시적으로 기록한�
 - SSD repository 크기 예산은 실행 중 quota가 아니어서 후속 쓰기로 초과할 수 있다.
 - `archive_timeout` 5분은 성공 archive RPO를 보장하지 않는다.
 - 미검증 runtime 속성은 명시적으로 기록해야 한다.
+- offsite 상한과 실패 방식(POL-0021): R48-R49는 수동 검토나 승인에 의존한다; R46-R47에는 정책이 지정한 검사가 없고 구현은 `infra/09-platform-ops/restic/offsite.sh`가 소유한다.
 
 #### Ownership
 
@@ -299,6 +303,7 @@ restore를 요구한다. 미검증 runtime 속성은 명시적으로 기록한�
 
 ##### Review Triggers
 
+- WAL 수준 원격 RPO(`repo2-type=s3`) 도입 또는 OpenBao unseal용 cloud KMS 선택은 새 owner 결정과 이 정책 갱신을 요구한다(R48-R49).
 - [Backup and Restore Guide](../../01.guides/10.platform-and-backup/0021-backup-and-restore.md) and [Runbook](../../03.runbooks/10.platform-and-backup/0021-backup-and-restore.md)
 - [Storage exhaustion runbook](../../03.runbooks/05.databases-and-storage/0035-storage-exhaustion.md)
 - [PostgreSQL backup and restore](https://www.postgresql.org/docs/current/backup.html)
