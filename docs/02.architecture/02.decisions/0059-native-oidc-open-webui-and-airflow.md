@@ -1,13 +1,13 @@
 ---
 title: "Native OIDC for Open WebUI and the Airflow UI"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "architecture"
 artifact_id: "ADR-0059"
 parent_ids:
@@ -172,6 +172,17 @@ This record replaces three accepted ADRs, deleted in the same change
 
 Each rejected "everything at once" and "documentation only" alternative in
 ADR-0022 and ADR-0023 stays rejected.
+
+Amended 2026-12-01: two placements this record describes changed after it was
+accepted. Open WebUI left HOME on 2026-11-10 for the standalone LAB
+`labs/open-webui/` (ADR-0062): it has no Traefik route (`traefik.enable:
+'false'`), keeps native Keycloak OIDC (`home-openwebui`) and its data in the
+LAB volume, so the native-OIDC decision still applies while the HOME router
+and `open-webui` volume above are history. Ollama left HOME on 2026-11-29 for
+native Ollama on 192.168.0.22 (ADR-0064): the `ollama` service, its gateway
+route and SSO chain and the `OLLAMA_*` ceilings in HOME Compose no longer
+exist, and only `ollama-exporter` remains, reading that host. The Airflow,
+Flower and n8n router decisions are unchanged.
 
 #### Consequences
 
