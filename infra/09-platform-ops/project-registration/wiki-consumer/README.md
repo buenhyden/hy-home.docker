@@ -1,13 +1,13 @@
 ---
 title: "LLM Wiki 소비 계약"
-version: "1.4.0"
+version: "1.5.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-30"
+updated: "2026-12-01"
 ---
 
 # LLM Wiki 소비 계약
@@ -115,7 +115,9 @@ Python과 저장소의 기존 `jsonschema` 의존성만 사용합니다.
 원천 revision을 갱신할 때는 tree의 잘림 여부, 항목 수, submodule·symlink·LFS를 다시 확인해 함께 기록합니다.
 blog-data 원천은 손으로 적은 목록이 아니라 blog-data가 비공개로 제공하는 manifest가 정합니다(#1368).
 blog-data는 비공개 저장소이고 이 저장소는 공개이므로 여기에는 저장소 이름, 권리, 수집 여부와 목록의 SHA-256(`provision.listing`)만 둡니다.
-판본, 범위, 규칙은 커밋하지 않는 `blog-data.private.json`에 두고, 그 파일이 있는 곳에서만 검사기가 판본과 digest 일치를 확인합니다.
+판본, 범위, 규칙은 커밋하지 않는 `blog-data.private.json`에 둡니다. 공개 검사는 이 파일을 읽지 않으므로, 공개 검사 통과는 비공개 입력이 있다거나 완전하다는 증거가 아닙니다. 비공개 입력을 가진 배포 주체는 `check-wiki-consumer.py --private-readiness --listing <제공 목록>`으로 따로 확인합니다. 이 검사는 입력의 존재, 필수 필드, 저장소·ref, commit과 revision 일치, 공개 digest와 digest 방식 일치, 잘림·미처리 항목, 현재 승인일 이후 관측 여부, 제공 목록의 canonical digest와 개수를 확인합니다. 결과는 `READY`, `NOT_READY`, `BLOCKED_DEPENDENCY` 중 하나이며 필드 이름만 출력합니다.
+기본 원천 네 개는 항상 필요합니다. 그 밖의 원천은 `source_registry.binding`이 Wiki의 원천 등록 계약(v6.1 P05-T01) 판본과 digest로 `CONFIRMED`된 뒤 `approved`에 같은 저장소와 ref로 올라 있을 때만 받습니다. 템플릿 계보(`lineage`)는 승인이 아닙니다.
+모델 자원은 `transport`에 local/cloud 구분, endpoint, 자격 참조, 송신 범위와 `fail-partial` fallback을 둡니다. cloud는 자격 참조와 승인이 없으면 거부합니다. 임베딩(`wiki-embedding`)과 추론(`wiki-generation`)은 서로 다른 자원입니다.
 공개 항목에 판본·범위·tree·주제를 다시 적으면 검사기가 거부합니다.
 
 #### Checks

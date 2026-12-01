@@ -84,6 +84,146 @@ class StaticResourceTests(unittest.TestCase):
                 collection.validate(spec)
 
 
+class _MockQdrant:
+    """In-memory Qdrant for the provisioning helper (SPEC-0274 TSK-0011).
+
+    ``payload_type`` sets the data type every existing index reports;
+    ``on_target_read`` runs when the switch reads the target collection, to
+    inject another publisher's alias change between the helper's reads.
+    """
+
+    def __init__(self, alias_target, payload_type=None, on_target_read=None):
+        self.alias = alias_target
+        self.payload_type = payload_type
+        self.on_target_read = on_target_read
+        self.calls = []
+
+    def call(self, method, path, body=None):
+        self.calls.append((method, path))
+        if path == "/aliases":
+            aliases = (
+                []
+                if self.alias is None
+                else [{"alias_name": Q_SPEC["alias"], "collection_name": self.alias}]
+            )
+            return 200, {"result": {"aliases": aliases}}
+        if method == "GET" and path.startswith("/collections/"):
+            if self.on_target_read and path.endswith("g0002"):
+                self.on_target_read(self)
+            schema = {
+                f: {"data_type": self.payload_type or kind}
+                for f, kind in Q_SPEC["payload_indexes"].items()
+            }
+            return 200, {
+                "result": {
+                    "config": {"params": {"vectors": Q_SPEC["vectors"]}},
+                    "payload_schema": schema,
+                }
+            }
+        if method == "POST" and path == "/collections/aliases":
+            self.alias = body["actions"][-1]["create_alias"]["collection_name"]
+            return 200, {"result": True}
+        return 500, {}
+
+    def mutations(self):
+        return [c for c in self.calls if c[0] != "GET"]
+
+
+class ProvisionHelperTests(unittest.TestCase):
+    """LOCAL-D05 to D07 of the v6.1 audit, against the helper without a server."""
+
+    G1, G2 = f"{Q_SPEC['alias']}-g0001", f"{Q_SPEC['alias']}-g0002"
+
+    def spec(self, collection_name=None):
+        spec = copy.deepcopy(Q_SPEC)
+        if collection_name:
+            spec["collection"] = collection_name
+            spec["generations"][collection_name.rsplit("-", 1)[1]] = (
+                collection.fingerprint(spec)
+            )
+        return spec
+
+    def test_existing_index_with_another_type_is_refused_without_change(self):
+        mock = _MockQdrant(self.G1, payload_type="float")
+        with self.assertRaisesRegex(RuntimeError, "payload index type drift"):
+            collection.provision(self.spec(), mock)
+        self.assertEqual(mock.mutations(), [])
+
+    def test_matching_indexes_are_left_alone(self):
+        mock = _MockQdrant(self.G1)
+        self.assertEqual(collection.provision(self.spec(), mock), [])
+        self.assertEqual(mock.mutations(), [])
+
+    def test_changed_embedding_needs_a_new_generation(self):
+        for field, value in {
+            "model": "other:1",
+            "digest": "0" * 64,
+            "query_prefix": "q: ",
+            "document_prefix": "d: ",
+            "max_input_tokens": 512,
+        }.items():
+            spec = self.spec()
+            spec["embedding"][field] = value
+            with (
+                self.subTest(field),
+                self.assertRaisesRegex(ValueError, "new generation"),
+            ):
+                collection.validate(spec)
+        spec = self.spec()
+        del spec["generations"]["g0001"]
+        with self.assertRaisesRegex(ValueError, "not recorded"):
+            collection.validate(spec)
+
+    def test_switch_refuses_when_another_publisher_moved_the_alias(self):
+        def other_publisher(mock):
+            mock.alias = f"{Q_SPEC['alias']}-g0003"
+
+        mock = _MockQdrant(self.G1, on_target_read=other_publisher)
+        with self.assertRaisesRegex(RuntimeError, "expected generation"):
+            collection.switch(self.spec(self.G2), mock, self.G1, self.G2)
+        self.assertEqual(mock.alias, f"{Q_SPEC['alias']}-g0003")
+        self.assertEqual(mock.mutations(), [])
+
+    def test_switch_returns_a_verified_receipt(self):
+        mock = _MockQdrant(self.G1)
+        receipt = collection.switch(self.spec(self.G2), mock, self.G1, self.G2)
+        self.assertEqual(
+            receipt,
+            {
+                "alias": Q_SPEC["alias"],
+                "from": self.G1,
+                "to": self.G2,
+                "observed": self.G2,
+            },
+        )
+
+    def test_switch_refuses_a_target_with_drifted_indexes(self):
+        mock = _MockQdrant(self.G1, payload_type="float")
+        with self.assertRaisesRegex(RuntimeError, "payload index type drift"):
+            collection.switch(self.spec(self.G2), mock, self.G1, self.G2)
+        self.assertEqual(mock.mutations(), [])
+
+    def test_missing_alias_is_a_create_not_a_switch(self):
+        mock = _MockQdrant(None)
+        with self.assertRaisesRegex(RuntimeError, "no alias; create it"):
+            collection.switch(self.spec(self.G2), mock, self.G1, self.G2)
+        self.assertEqual(mock.mutations(), [])
+        self.assertEqual(collection.provision(self.spec(self.G2), mock), ["alias"])
+        self.assertEqual(mock.alias, self.G2)
+
+    def test_a_second_publisher_cannot_take_the_lock(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            lock = Path(tmp) / "alias.lock"
+            with collection.publisher_lock(lock):
+                with self.assertRaisesRegex(RuntimeError, "another publisher"):
+                    with collection.publisher_lock(lock):
+                        pass
+            with collection.publisher_lock(lock):
+                pass
+
+
 def _docker(*args, check=True, input_=None):
     result = subprocess.run(
         ("docker", *args),
@@ -318,10 +458,13 @@ class IsolatedQdrantTests(unittest.TestCase):
         self.assertEqual(collection.provision(copy.deepcopy(Q_SPEC), self.admin), [])
         other_size = copy.deepcopy(Q_SPEC)
         other_size["vectors"]["size"] = other_size["embedding"]["dimension"] = 512
+        # Recorded, so the live size conflict is what refuses it.
+        other_size["generations"]["g0001"] = collection.fingerprint(other_size)
         with self.assertRaises(RuntimeError):
             collection.provision(other_size, self.admin)
         moved = copy.deepcopy(Q_SPEC)
         moved["collection"] = "hy-home-llm-wiki-g0002"
+        moved["generations"]["g0002"] = collection.fingerprint(moved)
         with self.assertRaises(RuntimeError):
             collection.provision(moved, self.admin)
         decoy = {"vectors": {"size": 4, "distance": "Cosine"}}
@@ -374,6 +517,8 @@ class IsolatedQdrantTests(unittest.TestCase):
         project_id = "hy-home-llm-wiki-switch"
         spec.update(project_id=project_id, alias=project_id)
         g1, g2 = f"{project_id}-g0001", f"{project_id}-g0002"
+        # g0002 is the same embedding filled again; record it as such.
+        spec["generations"]["g0002"] = collection.fingerprint(spec)
         spec["collection"] = g1
         self.assertIn("alias", collection.provision(copy.deepcopy(spec), self.admin))
         spec["collection"] = g2

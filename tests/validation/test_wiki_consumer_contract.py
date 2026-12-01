@@ -143,20 +143,144 @@ class WikiConsumerContractTests(unittest.TestCase):
             "schema",
         )
 
-    def test_private_config_must_match_the_public_digest(self):
-        public = CONTRACT["sources"][0]["provision"]["listing"]["digest"]
+    def test_public_check_never_reads_the_private_input(self):
+        # SPEC-0274 TSK-0011: a public pass says nothing about the private input.
         with tempfile.TemporaryDirectory() as folder:
             private = Path(folder) / "blog-data.private.json"
-            record = {"revision": "a" * 40, "commit": "a" * 40, "digest": public}
-            private.write_text(json.dumps(record))
+            private.write_text(json.dumps({"commit": "b" * 40, "digest": "0" * 64}))
             with mock.patch.object(checker, "PRIVATE", private):
                 self.assertEqual(checker.check(CONTRACT, SCHEMA, LEDGER), [])
-                private.write_text(json.dumps({**record, "commit": "b" * 40}))
-                errors = checker.check(CONTRACT, SCHEMA, LEDGER)
-                self.assertTrue(any("commit differs" in e for e in errors), errors)
-                private.write_text(json.dumps({**record, "digest": "0" * 64}))
-                errors = checker.check(CONTRACT, SCHEMA, LEDGER)
-                self.assertTrue(any("digest differs" in e for e in errors), errors)
+
+    def test_private_readiness_is_separate_and_strict(self):
+        source = CONTRACT["sources"][0]
+        listing = [
+            {"path": "zeta/secret-topic.md", "sha256": "1" * 64},
+            {"path": "alpha/other.md", "sha256": "2" * 64},
+        ]
+        digest = checker.canonical_digest(listing)
+        public = copy.deepcopy(source)
+        public["provision"]["listing"]["digest"] = digest
+        complete = {
+            "repository": "buenhyden/blog-data",
+            "ref": "dev",
+            "revision": "a" * 40,
+            "commit": "a" * 40,
+            "digest": digest,
+            "digest_method": public["provision"]["listing"]["digest_method"],
+            "include": ["zeta/"],
+            "exclude": [],
+            "tree": {"truncated": False},
+            "observed": {"on": "2026-12-01", "provided": 2, "unprocessed": 0},
+        }
+        ready = checker.private_readiness(public, complete, listing)
+        self.assertEqual(ready, ("READY", []))
+        cases = {
+            "absent": (None, listing, "BLOCKED_DEPENDENCY", "private input absent"),
+            "digest only": ({"digest": digest}, listing, "NOT_READY", "missing fields"),
+            "no listing": (complete, None, "NOT_READY", "digest not recomputed"),
+            "other listing": (
+                complete,
+                listing[:1],
+                "NOT_READY",
+                "listing digest differs",
+            ),
+            "other commit": (
+                {**complete, "commit": "b" * 40},
+                listing,
+                "NOT_READY",
+                "commit differs",
+            ),
+            "other digest": (
+                {**complete, "digest": "0" * 64},
+                listing,
+                "NOT_READY",
+                "public digest",
+            ),
+            "unprocessed": (
+                {**complete, "observed": {**complete["observed"], "unprocessed": 1}},
+                listing,
+                "NOT_READY",
+                "listing incomplete",
+            ),
+            "stale": (
+                {**complete, "observed": {**complete["observed"], "on": "2026-11-01"}},
+                listing,
+                "NOT_READY",
+                "before the current grant",
+            ),
+        }
+        for label, (record, items, status, fragment) in cases.items():
+            with self.subTest(label):
+                got, reasons = checker.private_readiness(public, record, items)
+                self.assertEqual(got, status)
+                self.assertTrue(any(fragment in r for r in reasons), reasons)
+                # Reasons name fields only, never a private path or value.
+                self.assertNotIn("secret-topic", " ".join(reasons))
+                self.assertNotIn("zeta", " ".join(reasons))
+
+    def test_source_registry_admits_only_bound_and_approved_sources(self):
+        fifth = copy.deepcopy(CONTRACT["sources"][1])
+        fifth.update(repository="buenhyden/approved-template-project", ref="dev")
+        fifth["lineage"] = "buenhyden/Project-Template"
+        entry = {
+            "repository": "buenhyden/approved-template-project",
+            "ref": "dev",
+            "kind": "template-derived",
+            "approved_by": "@buenhyden",
+            "approved_on": "2026-12-01",
+        }
+
+        def bound(doc, approved=(entry,)):
+            doc["source_registry"]["binding"].update(
+                value="1.0.0@sha256:" + "c" * 64, status="CONFIRMED"
+            )
+            doc["source_registry"]["approved"] = list(approved)
+            doc["sources"].append(copy.deepcopy(fifth))
+
+        self.assertEqual(self._errors(bound), [])
+        # Template lineage alone is not authorization.
+        self.assertRefused(
+            lambda d: bound(d, approved=()), "not in the source registry"
+        )
+        self.assertRefused(
+            lambda d: bound(d, approved=({**entry, "ref": "main"},)),
+            "not in the source registry",
+        )
+
+        def unbound(doc):
+            doc["source_registry"]["approved"] = [entry]
+            doc["sources"].append(copy.deepcopy(fifth))
+
+        self.assertRefused(unbound, "approved sources need a bound source registry")
+        self.assertRefused(
+            lambda d: d["sources"].append(copy.deepcopy(fifth)),
+            "not in the source registry",
+        )
+        # The four base sources stay required whatever the registry holds.
+        self.assertRefused(
+            lambda d: d["sources"].pop(3), "buenhyden/hy-home.k8s@main: missing"
+        )
+
+    def test_model_transport_is_local_and_fails_closed(self):
+        embedding = _resource(CONTRACT, "wiki-embedding")
+        self.assertEqual(embedding["transport"]["class"], "local")
+        self.assertEqual(_resource(CONTRACT, "wiki-generation")["access"], ["generate"])
+        self.assertRefused(
+            lambda d: _resource(d, "wiki-embedding")["transport"].update(
+                fallback="cloud"
+            ),
+            "schema",
+        )
+        self.assertRefused(
+            lambda d: _resource(d, "wiki-embedding")["transport"].update(
+                **{"class": "cloud"}
+            ),
+            "cloud transport needs a credential reference and an approval",
+        )
+        self.assertRefused(
+            lambda d: _resource(d, "wiki-embedding").pop("transport"),
+            "model resource needs a transport",
+        )
 
     def test_handoff_states_follow_their_blockers(self):
         self.assertRefused(

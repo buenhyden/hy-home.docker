@@ -6,11 +6,22 @@ Values that are not decided stay null with an owner; this check refuses a
 missing owner, a widened access scope, a reference to a resource that does not
 exist, a source or schema version that does not match, and a planned value
 presented as confirmed. It reads tracked files only.
+
+The four base sources are always required. Any other source is accepted only
+when the source registry is bound to a producer version and digest and lists
+it, with the exact ref, as approved; template lineage is not approval.
+
+`--private-readiness` is a separate check for the deployer who holds the
+untracked private input: it verifies the input's presence, fields, identity,
+grant date, completeness and canonical digest against a supplied listing and
+reports field names only. The public check never reads the private input, so
+its pass says nothing about that input.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -23,7 +34,7 @@ BASE = "infra/09-platform-ops/project-registration/wiki-consumer"
 CONTRACT = ROOT / BASE / "wiki-consumer.json"
 SCHEMA = ROOT / BASE / "contract.schema.json"
 LEDGER = ROOT / "infra/09-platform-ops/service-integration/interface-policy.json"
-SOURCES = {
+BASE_SOURCES = {
     ("buenhyden/blog-data", "dev"),
     ("buenhyden/Project-Template", "dev"),
     ("buenhyden/hy-home.docker", "main"),
@@ -44,6 +55,7 @@ ACCESS = {
 # Services outside the Docker ledger, each tied to the ledger client that records it.
 EXTERNAL = {"external:server-b-ollama": ("CL-OPENCLAW-B", "Ollama")}
 RESERVED_COLLECTIONS = {"vault-notes"}
+REGISTRY_VALUE = re.compile(r"^\d+\.\d+\.\d+@sha256:[0-9a-f]{64}$")
 WORK_OWNER = re.compile(r"^(WIKI-0[1-7]|NET-W0[1-4]|@buenhyden)$")
 ITEM_ID = re.compile(r"^(wiki-[a-z-]+|WIKI-01-H\d{2}|CL-[A-Z-]+|[a-z]+_seconds)$")
 
@@ -57,6 +69,7 @@ def _slots(doc):
     yield from doc["operations"].items()
     for res in doc["resources"]:
         yield f"{res['id']}.allocation", res["allocation"]
+    yield "source_registry.binding", doc["source_registry"]["binding"]
 
 
 def _owners(doc):
@@ -116,18 +129,79 @@ PRIVATE = (
     ROOT
     / "infra/09-platform-ops/project-registration/wiki-consumer/blog-data.private.json"
 )
+PRIVATE_REQUIRED = (
+    "repository",
+    "ref",
+    "revision",
+    "commit",
+    "digest",
+    "digest_method",
+    "include",
+    "exclude",
+    "tree",
+    "observed",
+)
 
 
-def _check_private(name, provision):
-    """Check the untracked private config only where it exists (server A)."""
-    if not PRIVATE.is_file():
-        return []
-    record = json.loads(PRIVATE.read_text(encoding="utf-8"))
+def canonical_digest(items: list) -> str:
+    """sha256 of the items sorted by path, as the public digest_method states."""
+    ordered = sorted(items, key=lambda item: item["path"])
+    raw = json.dumps(ordered, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def private_readiness(source: dict, record, listing) -> tuple[str, list[str]]:
+    """Return (READY | NOT_READY | BLOCKED_DEPENDENCY, reasons) for a private source.
+
+    Reasons name fields and checks only; no private path or value is echoed.
+    """
+    if record is None:
+        return "BLOCKED_DEPENDENCY", ["private input absent"]
+    listing_spec = source["provision"]["listing"]
+    missing = [f for f in PRIVATE_REQUIRED if f not in record]
+    if missing:
+        return "NOT_READY", [f"missing fields: {', '.join(missing)}"]
+    reasons = []
+    if (record["repository"], record["ref"]) != (source["repository"], source["ref"]):
+        reasons.append("identity differs from the public source")
+    if record["commit"] != record["revision"]:
+        reasons.append("commit differs from revision")
+    if record["digest"] != listing_spec["digest"]:
+        reasons.append("digest differs from the public digest")
+    if record["digest_method"] != listing_spec["digest_method"]:
+        reasons.append("provision policy fingerprint (digest_method) differs")
+    if record["tree"].get("truncated") is not False:
+        reasons.append("tree truncated or not stated")
+    observed = record["observed"]
+    if observed.get("unprocessed") != 0:
+        reasons.append("listing incomplete: unprocessed entries")
+    if str(observed.get("on", "")) < str(source["rights"]["granted_on"] or "9999"):
+        reasons.append("observed before the current grant")
+    if listing is None:
+        reasons.append("listing not supplied; digest not recomputed")
+    else:
+        if canonical_digest(listing) != record["digest"]:
+            reasons.append("listing digest differs")
+        if len(listing) != observed.get("provided"):
+            reasons.append("listing count differs from observed.provided")
+    return ("READY" if not reasons else "NOT_READY"), reasons
+
+
+def _check_registry(doc, pairs):
+    """Refuse any non-base source the bound registry does not approve exactly."""
     errors = []
-    if record.get("commit") != record.get("revision"):
-        errors.append(f"{name}: private config commit differs from its revision")
-    if record.get("digest") != provision["listing"]["digest"]:
-        errors.append(f"{name}: private config digest differs from the public digest")
+    registry = doc["source_registry"]
+    binding = registry["binding"]
+    bound = binding["status"] == "CONFIRMED"
+    if bound and not REGISTRY_VALUE.match(binding["value"] or ""):
+        errors.append("source_registry.binding: value is not <version>@sha256:<digest>")
+    if registry["approved"] and not bound:
+        errors.append("source_registry: approved sources need a bound source registry")
+        bound = False
+    approved = {(a["repository"], a["ref"]) for a in registry["approved"] if bound}
+    for pair in sorted(set(pairs) - BASE_SOURCES):
+        if pair not in approved:
+            errors.append(f"source {pair[0]}@{pair[1]}: not in the source registry")
     return errors
 
 
@@ -137,10 +211,9 @@ def _check_sources(doc):
     for pair in sorted(set(pairs)):
         if pairs.count(pair) > 1:
             errors.append(f"source {pair[0]}@{pair[1]}: duplicate")
-    for pair in sorted(SOURCES - set(pairs)):
+    for pair in sorted(BASE_SOURCES - set(pairs)):
         errors.append(f"source {pair[0]}@{pair[1]}: missing or on another ref")
-    for pair in sorted(set(pairs) - SOURCES):
-        errors.append(f"source {pair[0]}@{pair[1]}: ref does not match the requirement")
+    errors += _check_registry(doc, pairs)
     for src in doc["sources"]:
         name = f"source {src['repository']}"
         rights = src["rights"]
@@ -156,7 +229,6 @@ def _check_sources(doc):
             # rules stay in the untracked private config.
             for field in PRIVATE_FIELDS & set(src):
                 errors.append(f"{name}: {field} belongs in the private config")
-            errors += _check_private(name, provision)
             continue
         if src["repository"] == "buenhyden/blog-data":
             # #1368: blog-data's own manifest, not a hand-written list, decides.
@@ -196,6 +268,17 @@ def _check_resources(doc, ledger):
         if res["allocation"]["value"] in RESERVED_COLLECTIONS:
             errors.append(
                 f"{res['id']}: {res['allocation']['value']} belongs to another owner"
+            )
+        transport = res.get("transport")
+        if res["kind"] == "model" and transport is None:
+            errors.append(f"{res['id']}: model resource needs a transport")
+        if (
+            transport
+            and transport["class"] == "cloud"
+            and not (transport["credential_ref"] and transport["approval"])
+        ):
+            errors.append(
+                f"{res['id']}: cloud transport needs a credential reference and an approval"
             )
         if res["allocation"]["status"] == "CONFIRMED" and not project_confirmed:
             errors.append(f"{res['id']}: allocation confirmed before the project ID")
@@ -252,8 +335,37 @@ def check(doc: dict, schema: dict, ledger: dict, root: Path = ROOT) -> list[str]
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("contract", nargs="?", type=Path, default=CONTRACT)
+    parser.add_argument(
+        "--private-readiness",
+        action="store_true",
+        help="check the untracked private input instead of the public contract",
+    )
+    parser.add_argument(
+        "--listing", type=Path, help="provided listing (JSON array) to recompute"
+    )
     args = parser.parse_args(argv)
     doc = json.loads(args.contract.read_text(encoding="utf-8"))
+    if args.private_readiness:
+        worst = 0
+        for src in doc["sources"]:
+            if "provision" not in src:
+                continue
+            record = (
+                json.loads(PRIVATE.read_text(encoding="utf-8"))
+                if PRIVATE.is_file()
+                else None
+            )
+            listing = (
+                json.loads(args.listing.read_text(encoding="utf-8"))
+                if args.listing
+                else None
+            )
+            status, reasons = private_readiness(src, record, listing)
+            print(f"source {src['repository']}: {status}")
+            for reason in reasons:
+                print(f"  {reason}")
+            worst = max(worst, 0 if status == "READY" else 1)
+        return worst
     schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
     ledger = json.loads(LEDGER.read_text(encoding="utf-8"))
     errors = check(doc, schema, ledger)
