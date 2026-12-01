@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Consumption Contract Plan'
-version: 0.14.0
+version: 0.15.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -48,6 +48,7 @@ Delivers [SPEC-0274](spec.md): the Wiki consumer contract, its checker and test,
 - Fact: on 2026-11-30 no Wiki repository exists under the `buenhyden` account; the only repository generated from Project-Template is `video-analysis`.
 - Fact: the four sources have no LICENSE file; blog-data and Project-Template are private; every recursive tree reads `truncated=false`; blog-data's own structure stays in the private config.
 - Decision: the owner allowed all four sources as Wiki sources with third-party material excluded, left the repository name and visibility open, and chose a new contract with its own checker (2026-11-30, in chat).
+- Superseded (observed 2026-11-30, later the same day; recorded 2026-12-01 by TSK-0014): the owner then chose the name and private visibility, and `buenhyden/hy-home.llm-wiki` was generated from Project-Template `main` (TSK-0007 Repository row). The first fact and the open name and visibility above are the observation that preceded it; the remaining blocker is the Wiki application, not the repository.
 - Authority: the user's 2026-11-30 request to run WIKI-01 through merge.
 
 #### Dependencies
@@ -107,10 +108,11 @@ The interface ledger of SPEC-0273 for service and client identifiers; the prepar
 | W39 | Wiki resource, model and store consumer contract (v6.1 P12-T02) | W30 | TSK-0011 | TSK-0011; `check-wiki-consumer.py`, the consumer contract and schema, the Qdrant `collection.py` and spec, their tests, the Qdrant and consumer READMEs, RUN-0112 | AC-0039 | C-02, C-15 |
 | W40 | Wiki dispatch, engine and runner consumption (v6.1 P12-T03) | W30 | TSK-0012 | TSK-0012; the wiki-dispatch policy, workflow, binding and README; `check-wiki-dispatch.py` and its test | AC-0040 | C-02, C-15 |
 | W41 | Wiki secret, backup, restore and readiness evidence (v6.1 P12-T04) | W30 | TSK-0013 | TSK-0013; `check-wiki-access.py`, the retrieval fixture, `operations-contract.json`, the consumer README, RUN-0112 and the access and operations tests | AC-0041 | C-02, C-15 |
+| W42 | Docker documents, QA, CI and handoff currency (v6.1 P12-T05) | W36, W37, W38, W39, W40, W41 | TSK-0014 | TSK-0014; this Plan's Constraints; the TSK-0007 Product row | AC-0042 | C-03 |
 
 ##### Dependency Edges
 
-W1 to W5 in order; W6 after W5; W7 to W10 after W6 in any order; W11 after them; W12 to W16 for WIKI-03 after W11; W17 to W21 for WIKI-04 after W16; W22 to W26 for WIKI-05 after W21; W27 to W30 for WIKI-06 after W26; W31 to W35 for WIKI-07 after W30. W36 to W41 after W30, independent of W31 to W35. Rollback is reverting the delivery commit; no live resource is created.
+W1 to W5 in order; W6 after W5; W7 to W10 after W6 in any order; W11 after them; W12 to W16 for WIKI-03 after W11; W17 to W21 for WIKI-04 after W16; W22 to W26 for WIKI-05 after W21; W27 to W30 for WIKI-06 after W26; W31 to W35 for WIKI-07 after W30. W36 to W41 after W30; W42 after W36 to W41, independent of W31 to W35. Rollback is reverting the delivery commit; no live resource is created.
 
 #### Verification Plan
 

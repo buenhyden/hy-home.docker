@@ -1,6 +1,6 @@
 ---
 title: "WIKI-07 Wiki Integration Acceptance Task"
-version: "0.3.2"
+version: "0.3.3"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-11-30"
+updated: "2026-12-01"
 layer: "specs"
 artifact_id: "SPEC-0274-TSK-0007"
 parent_ids:
@@ -58,7 +58,7 @@ On 2026-11-30 the user asked to run `prompts/active/WIKI-07_integration_acceptan
 | Producers (T01) | On `main` `bae840a57` the three Wiki checkers report no violation and 80 Wiki tests pass with every opt-in isolated class running: PostgreSQL provisioning and RLS, Qdrant provisioning, tokens, switch and rollback, n8n import, OpenBao issue, rotation and revocation, promtool rules and the independent restore drill (13.1 s synthetic); no test container remains |
 | Regression (T04) | Read-only on server A: server B's use of the shared read-only search route returned only expected statuses in 24 h (counts in the private record); Alloy accepted 727 Hermes and 259 OpenClaw spans in the last hour; all 220 alert rules evaluate without error and no Wiki alert fires; Hermes and the OpenClaw node on A have no MCP server configured, so nothing points at a Docker-internal name or another host's loopback |
 | Repository (T01, 2026-11-30) | Asked in this chat, the owner chose a private repository. `buenhyden/hy-home.llm-wiki` was generated private from Project-Template `main`, which was still at the recorded `ee4f409cc`; its first commit `e549e706d` has the same root tree `f99aba75bf4f` as the template revision, so WIKI-01-H01 is READY and the contract records the visibility as confirmed. H03 and H04 now name the unallocated Wiki database as their blocker |
-| Product (T02 to T04) | BLOCKED_DEPENDENCY: representative topics, the four-source collection with failure injection, Hermes and OpenClaw use, model stop, worker restart, duplicate delivery, rotation, revocation and a real restore all need the Wiki application, which needs the repository visibility decision first (WIKI-01-H01) |
+| Product (T02 to T04) | BLOCKED_DEPENDENCY: representative topics, the four-source collection with failure injection, Hermes and OpenClaw use, model stop, worker restart, duplicate delivery, rotation, revocation and a real restore all need the Wiki application. The earlier blocker, the repository visibility decision (WIKI-01-H01), was resolved on 2026-11-30 by the Repository row; superseded_by: Repository row, recorded 2026-12-01 by TSK-0014. The Wiki application in that repository is the remaining dependency |
 | Sources (T01, 2026-11-30) | #1352 was closed for #1368: the blog-data entry follows the manifest blog-data provides privately instead of a hand-written list. Because this repository is public and blog-data private, the list, its revision and its scope stay off this repository; the entry keeps the repository identity, rights and the list's SHA-256, and the details are in the untracked private config (2026-12-01, blog-data's request). WIKI-01-H04 names `wiki-proposal/1`; the preparation-only `blog-data-handoff` contract was later retired |
 | Preparation (T01, 2026-12-01) | Asked in this chat, the owner chose to retire the preparation-only `blog-data-handoff` contract, since WIKI-01-H04 now names blog-data's `wiki-proposal/1`. Its schema, fixtures, README folder, helper code (`_blog*`, `_canonical_writes`, `_digest`), test cases, `wiki-consumer.json` reuse entry and gitleaks allowlist block are removed; the kind is now an unknown contract. The other three preparation contracts are unchanged |
 | Documents (T05) | SPEC-0274 Spec and Plan approved; TSK-0001 to TSK-0006 completed with AC-0001 to AC-0030 accepted; this Task stays open for AC-0031 to AC-0035 |
