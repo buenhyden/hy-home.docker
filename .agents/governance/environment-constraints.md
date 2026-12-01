@@ -1,6 +1,6 @@
 ---
 title: "Environment Constraints"
-version: "2.9.0"
+version: "2.10.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -191,7 +191,7 @@ None: this document states no exclusion.
 | ENVIRONMENT-CONSTRAINTS-R143 | Session analysis | Required: deterministic local rules over captured records only, with no model call | none | none |
 | ENVIRONMENT-CONSTRAINTS-R144 | Session analysis schedule | Required: a user systemd timer at 03:00 Asia/Seoul with catch-up of missed runs and no automatic restart, named with this checkout's workspace key, bound to its working directory and capture store, installed only from the primary checkout, and never replacing another checkout's unit | none | none |
 | ENVIRONMENT-CONSTRAINTS-R145 | Session analysis run | Required: one lease with a fencing token, a cursor on the never-reused capture ingest sequence and the failure-log offset committed with the run's candidates, at most 5,000 events per run with the unread backlog reported, and a status record of every run | none | none |
-| ENVIRONMENT-CONSTRAINTS-R146 | Analysis candidate | Required: name its source events as a union that only grows, counting a redelivered event once and expired sources apart, with frequency, conditions, proposal, risk and acceptance test; its captured pattern clears with the content, a pending candidate expires 90 days after creation and a decided one 30 days after the decision | none | none |
+| ENVIRONMENT-CONSTRAINTS-R146 | Analysis candidate | Required: name its source events as a union that only grows, counting a redelivered event once and expired sources apart, with frequency, conditions, proposal, risk and acceptance test; its captured pattern clears with the content, a candidate expires 90 days after creation or 30 days after its decision, whichever comes first; a Task link or a pending promotion never extends it, and every review, promotion, retry, link and effect step applies that expiry first | `session_analysis.py` | `tests/validation/test_session_analysis.py` |
 | ENVIRONMENT-CONSTRAINTS-R147 | Analysis candidate | Forbidden: changing a rule, skill, check or policy without a separate approved Task, or writing memory other than the R167 promotion | none | none |
 | ENVIRONMENT-CONSTRAINTS-R148 | Analysis failure | Forbidden: blocking commit, push or other work | none | none |
 | ENVIRONMENT-CONSTRAINTS-R149 | Starting Compose services on this server | Required: name the services or the profiles to start; Compose starts their `depends_on` closure with them | registered Compose/LAB/dispatch entrypoints share atomic admission over actual inventory, pending/live service union and resource reservations; `lab.py select` remains read-only discovery | `tests/validation/test_lab_controller.py` |

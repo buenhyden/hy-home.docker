@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation'
-version: 0.6.0
+version: 0.7.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
@@ -58,7 +58,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 ##### In Scope
 
 - The SPEC-0212 closeout of 2026-11-30 (TSK-0001): finished, superseded and re-observed Tasks.
-- Later request-baseline work that would otherwise need a new SPEC-0212 Task, including the Codex request-brief binding defect found by the TSK-0106 probe on 2026-11-30 (TSK-0002), and the research submission retry that refused the 2026-11-29 DevOps report (TSK-0003), and the C02A-HOOKS hook contract and cost repair of package 3.2.0 (TSK-0004), and the C03-PARALLEL replacement of the external CLI worker with native subagents (TSK-0005), and the C03A-SKILLS scope and content alignment of the canonical skills (TSK-0006).
+- Later request-baseline work that would otherwise need a new SPEC-0212 Task, including the Codex request-brief binding defect found by the TSK-0106 probe on 2026-11-30 (TSK-0002), and the research submission retry that refused the 2026-11-29 DevOps report (TSK-0003), and the C02A-HOOKS hook contract and cost repair of package 3.2.0 (TSK-0004), and the C03-PARALLEL replacement of the external CLI worker with native subagents (TSK-0005), and the C03A-SKILLS scope and content alignment of the canonical skills (TSK-0006), and the C04 analysis candidate expiry repair (TSK-0007).
 
 ##### Out of Scope
 
@@ -87,6 +87,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 - **AC-0005**: A matching hook rule adds a short message naming its title, rule id and rule file instead of its document, one event's advisory guidance stays within 2 KiB and names what it omits, and a denial is evaluated every time; the SDLC owner path, the full-SHA action pin, the Hangul heading exemption, the parity check closure and the Stop rule's `enabled` match their owners, and every enabled rule is an active document; the dispatcher reads at most 1 MiB plus one byte and refuses a larger pre-tool input; the capture failure log keeps two private generations of at most 64 KiB and about 30 days and is read from its tail; a post-edit linter that is not installed is reported as NOT_RUN once per session, never as a pass; and the Stop hook timeout follows its measured cost (C-05).
 - **AC-0006**: The dispatcher starts no model CLI and calls no model API: a provider unit is refused, a native unit is claimed only when the bound brief allows dispatch to every owned path and its leases are free, the parent hands the envelope to a native subagent of its own session, and settle records the provider-reported child id and refuses a change outside every unit's owned paths, a moved HEAD and a lost lease; release cancels, integrate runs the checks once every unit settled, and shell command units, leases, fencing, cancellation and integration keep working; two real native children of one parent run overlapping on disjoint owned paths and settle and integrate (C-06).
 - **AC-0007**: The infra-validate helper refuses a run without a scope, lints only the changed tracked infra shell and YAML files for `--paths` or `--base`, renders the root Compose graph only when a changed path is a graph input and names it, keeps `--full` as an explicit audit and keeps its safe snapshot, secret exclusion, timeouts and no-service-start; the skills whose text required superseded document links, version history as the reference, a retired generator narrative, a historical ADR or the retired CLI worker envelope follow the current contracts; every one of the 24 skills has a recorded disposition and the canonical, Claude and OpenAI surfaces still match (C-07).
+- **AC-0008**: An analysis candidate expires 90 days after creation or 30 days after its decision, whichever comes first, with no extension for a Task link or a pending promotion; its outbox row goes with it, and every review, promotion, retry, link and effect step applies that expiry first, so a 120-day pending promotion and a 38-day linked candidate leave without being promoted; the memory, capture and analysis stores keep their separate roles (C-08).
 
 ##### Verification Strategy
 
@@ -97,6 +98,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 | C-03 | The sandbox bind route works | `request_brief` unit tests, hook routing suites, governance contract, and the TSK-0106 Codex probe | Unit fixtures and one native Codex run on this host | After the change | Automated and observation |
 | C-04 | The retry instruction is unambiguous | `hermes-blog-ingestion` deploy tests | Prompt text; not a live Hermes run | After the change | Automated |
 | C-05 | Hook rules, dispatcher bounds and capture log behave as stated | Hook rule, capture, observe and routing suites, native parity test, governance contract and a local timing run | Unit fixtures, the real dispatcher on temporary state, and this host's timing | After the change | Automated and observation |
+| C-08 | Candidate expiry cannot be extended | Session analysis, observe and memory suites | Synthetic temporary stores only | After the change | Automated |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 
