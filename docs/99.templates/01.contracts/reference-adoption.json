@@ -4,8 +4,8 @@
   "binding": "hy-home.docker local adoption of the shared reference contract; it owns only the phase, the local source classes and the exact pending-disposition list.",
   "phase": "precutover",
   "local_classes": {
-    "navigation_router": "any durable README.md, routing only to an exact anchor-free stage root",
-    "stage_index": "docs/03.specs/README.md and other docs/03.specs files outside a package: the Registry-required stage index, routing within Stage 03 only",
+    "navigation_router": "a durable file named README.md, routing only to an exact anchor-free stage root",
+    "stage_index": "docs/03.specs/README.md only: the Registry-required Stage 03 index may route to package roots without an anchor; other files directly in docs/03.specs are not exempt",
     "non_durable_sources": [
       "docs/90.references/",
       "docs/98.",
@@ -18,7 +18,11 @@
     "not_checked": {
       "REF-004": "Git history as a content reference is a meaning judgement; independent review owns it (validation-routing)",
       "REF-006": "templates use typed placeholders; no real Spec ID occurs in docs/99.templates/02.templates, verified 2026-12-01",
-      "REF-007": "no public Blog content in this workspace"
+      "REF-007": "no public Blog content in this workspace",
+      "vault-wikilink-embed": "no Vault content in this workspace; plain wiki links are parsed by the link graph, embeds are not",
+      "non-markdown-sources": "YAML, JSON and other non-Markdown files under .agents, .claude and .codex are not parsed as sources",
+      "retired-documents": "superseded and retired documents are outside the link graph",
+      "gate-status": "the CI gate records exit 0 as PASS; PENDING_DISPOSITION is visible only in the check output and this list until the gate status model gains it (C07)"
     }
   },
   "pending_disposition": [
@@ -548,6 +552,15 @@
       "source_path": "docs/03.specs/0218-common-controls-and-exceptions/01.tasks/tsk-0002-p07-root-resource-optimization.md",
       "source_content_hash": "sha256:240cbebf575713d7cdc8a06462b26d74e705ce3da130561a10d778ad11611991",
       "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0218-common-controls-and-exceptions/plan.md",
+      "source_content_hash": "sha256:a12bb9aaf15b045d1ab2f5afc645dbdb535ab7bab8584d8309fc84dd91d536c8",
+      "normalized_target": "docs/03.specs/AGENTS.md",
       "anchor": "",
       "owner": "@buenhyden",
       "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",

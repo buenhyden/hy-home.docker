@@ -220,8 +220,6 @@ def main(argv: list[str] | None = None) -> int:
     pending = sum(finding.severity == "pending" for finding in findings)
     warnings = len(findings) - failures - pending
     for finding in findings:
-        if finding.severity == "pending":
-            continue
         print(
             json.dumps(
                 f"{finding.code}: {finding.path}: {finding.message}", ensure_ascii=True

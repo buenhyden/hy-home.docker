@@ -2309,8 +2309,13 @@ def check_direction(graph: DocumentGraph) -> list[LinkFinding]:
         else frozenset(str(path) for path in graph.selected_paths)
     )
     try:
+        # The CommonMark supplement carries shortcut references the regex misses.
+        links = {
+            (link.source, link.target, link.fragment, link.line): link
+            for link in (*graph.links, *(graph.commonmark_links or ()))
+        }
         errors, pending = reference_direction.evaluate(
-            graph.repo_root, graph.nodes, graph.links, selected
+            graph.repo_root, graph.nodes, tuple(links.values()), selected
         )
     except reference_direction.ReferenceContractError as error:
         return [

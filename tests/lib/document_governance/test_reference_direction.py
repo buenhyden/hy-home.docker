@@ -6,6 +6,7 @@ import shutil
 import tempfile
 import unittest
 from types import SimpleNamespace
+from unittest import mock
 
 from scripts.lib.document_governance import reference_direction as rd
 
@@ -69,6 +70,49 @@ class DecideTests(unittest.TestCase):
         self.assertIsNone(rd.decide("docs/03.specs/README.md", own, None))
         self.assertIsNone(rd.decide("tests/fixtures/a.md", own, None))
 
+    def test_package_directories_images_urls_and_frontmatter_paths_are_classified(
+        self,
+    ) -> None:
+        self.assertEqual(
+            "REF-008",
+            rd.decide("docs/03.specs/0205-z/spec.md", "docs/03.specs/0204-x", None),
+        )
+        self.assertEqual(
+            "REF-008",
+            rd.decide("docs/03.specs/0204-x/spec.md", "docs/03.specs/README.md", "x"),
+        )
+        self.assertIsNone(
+            rd.decide(rd.STAGE_INDEX, "docs/03.specs/0204-x/spec.md", None)
+        )
+        self.assertEqual(
+            "REF-008",
+            rd.decide("docs/03.specs/AGENTS.md", "docs/03.specs/0204-x/spec.md", None),
+        )
+        self.assertEqual(
+            "REF-005",
+            rd.decide(
+                "docs/05.operations/X-README.md", "docs/03.specs/README.md", None
+            ),
+        )
+        text = (
+            '![d](../02.architecture/x.png)\n<img src="../03.specs/0204-x/a.png">\n'
+            "https://github.com/buenhyden/hy-home.docker/blob/main/docs/03.specs/0204-x/spec.md#a\n"
+        )
+        durable = node(
+            "docs/05.operations/a.md", text, evidence="docs/03.specs/0204-x/spec.md"
+        )
+        found, _ = rd.references([durable], [])
+        targets = {(t, a) for _, t, a, _ in found}
+        self.assertEqual(
+            {
+                ("docs/02.architecture/x.png", None),
+                ("docs/03.specs/0204-x/a.png", None),
+                ("docs/03.specs/0204-x/spec.md", "a"),
+                ("docs/03.specs/0204-x/spec.md", None),
+            },
+            targets,
+        )
+
 
 class EvaluateTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -80,6 +124,10 @@ class EvaluateTests(unittest.TestCase):
         shutil.copy(ROOT / rd.CONTRACT_PATH, contracts / "reference-contract.json")
         self.cross = node("docs/03.specs/0205-z/spec.md", "links 0204")
         self.target = "docs/03.specs/0204-x/spec.md"
+        # A temporary root has no Git history: treat it as the first adoption.
+        patcher = mock.patch.object(rd, "base_rows", return_value=[])
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def adopt(self, phase: str = "precutover", rows: list | None = None) -> None:
         (self.root / rd.ADOPTION_PATH).write_text(
@@ -129,7 +177,7 @@ class EvaluateTests(unittest.TestCase):
         errors, _ = rd.evaluate(
             self.root, [changed], [link(str(changed.path), self.target)]
         )
-        self.assertIn("listed but source changed", errors[0][2])
+        self.assertIn("source changed after listing", errors[0][2])
         self.adopt(phase="current", rows=[listed])
         errors, pending = rd.evaluate(
             self.root, [self.cross], [link(str(self.cross.path), self.target)]
@@ -165,9 +213,57 @@ class EvaluateTests(unittest.TestCase):
         description = node(
             "docs/02.architecture/01.descriptions/0001-a.md", artifact_id="AD-0001"
         )
-        errors, _ = rd.evaluate(self.root, [policy, description], [])
+        errors, _ = rd.evaluate(self.root, [policy, description], [], baseline=[])
         self.assertEqual(
             ["reference-direction-ref-001"], [code for _, code, _ in errors]
+        )
+
+    def test_the_list_only_shrinks_and_rows_end_at_p17(self) -> None:
+        listed = self.row(self.cross, self.target)
+        other = self.row(node("docs/03.specs/0206-w/spec.md"), self.target)
+        self.adopt(rows=[listed, other])
+        rd.load_adoption(self.root, [listed, other])  # unchanged against the base
+        with self.assertRaises(rd.ReferenceContractError):
+            rd.load_adoption(self.root, [listed])  # a row added after adoption
+        rehashed = {**listed, "source_content_hash": rd.content_hash("new text")}
+        self.adopt(rows=[rehashed])
+        with self.assertRaises(rd.ReferenceContractError):
+            rd.load_adoption(self.root, [listed])  # a row re-hashed after adoption
+        for bad in ({**listed, "remove_at": "P18"}, {**listed, "owner": ""}):
+            self.adopt(rows=[bad])
+            with self.assertRaises(rd.ReferenceContractError):
+                rd.load_adoption(self.root, [])
+        self.adopt(rows=[listed, dict(listed)])
+        with self.assertRaises(rd.ReferenceContractError):
+            rd.load_adoption(self.root, [])
+
+    def test_an_ambiguous_artifact_id_fails(self) -> None:
+        self.adopt()
+        twins = [
+            node("docs/05.operations/a.md", artifact_id="POL-0001"),
+            node("docs/05.operations/b.md", artifact_id="POL-0001"),
+        ]
+        errors, _ = rd.evaluate(self.root, twins, [], baseline=[])
+        self.assertEqual(["reference-ambiguous-id"], [code for _, code, _ in errors])
+
+    def test_check_direction_reports_pending_with_its_own_severity(self) -> None:
+        from scripts.lib.document_governance.links import check_direction
+
+        self.adopt(rows=[self.row(self.cross, self.target)])
+        graph = SimpleNamespace(
+            repo_root=self.root,
+            nodes=(self.cross,),
+            links=(link(str(self.cross.path), self.target),),
+            commonmark_links=(),
+            selected_paths=None,
+        )
+        with mock.patch.object(
+            rd, "base_rows", return_value=[self.row(self.cross, self.target)]
+        ):
+            findings = check_direction(graph)
+        self.assertEqual(
+            [("PENDING_DISPOSITION", "pending")],
+            [(f.code, f.severity) for f in findings],
         )
 
     def test_an_invalid_binding_is_refused(self) -> None:
@@ -183,7 +279,7 @@ class RepositoryTests(unittest.TestCase):
         adopted = json.loads((ROOT / rd.CONTRACT_PATH).read_text(encoding="utf-8"))
         self.assertEqual("1.0.0", adopted["version"])
         self.assertEqual("WORKSPACE-REFERENCE-POLICY", adopted["contract_id"])
-        rows = rd.load_adoption(ROOT)["pending_disposition"]
+        rows = rd.load_adoption(ROOT, check_base=False)["pending_disposition"]
         self.assertFalse(
             [r for r in rows if rd.source_class(r["source_path"]) == "durable"]
         )

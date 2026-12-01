@@ -2066,6 +2066,36 @@ class DocumentRegistryTests(unittest.TestCase):
             "schema-invalid",
             {finding.code for finding in validate_registry(unknown)},
         )
+        schema = json.loads(
+            (
+                ROOT / "docs/99.templates/01.contracts/document-profile.schema.json"
+            ).read_text(encoding="utf-8")
+        )
+        lifecycle_schema = schema["$defs"]["lifecycle"]["properties"]
+        # Without the enum the validator's own phase set still refuses it.
+        open_enum = json.loads(json.dumps(schema))
+        open_enum["$defs"]["lifecycle"]["properties"]["phases"] = {"type": "object"}
+        self.assertIn(
+            "lifecycle-phase-invalid",
+            {
+                finding.code
+                for finding in validate_registry(unknown, profile_schema=open_enum)
+            },
+        )
+        # A schema from before the map declares no phases and requires none.
+        old_schema = json.loads(json.dumps(schema))
+        del old_schema["$defs"]["lifecycle"]["properties"]["phases"]
+        historical = json.loads(json.dumps(raw))
+        for lifecycle in historical["lifecycles"].values():
+            del lifecycle["phases"]
+        self.assertNotIn(
+            "lifecycle-phase-invalid",
+            {
+                finding.code
+                for finding in validate_registry(historical, profile_schema=old_schema)
+            },
+        )
+        self.assertIn("phases", lifecycle_schema)
 
     def test_semantic_transition_graphs_reject_lifecycle_shortcuts(self) -> None:
         registry = load_registry()

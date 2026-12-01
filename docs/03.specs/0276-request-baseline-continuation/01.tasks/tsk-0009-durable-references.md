@@ -1,6 +1,6 @@
 ---
 title: "Reference Contracts Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -57,6 +57,7 @@ On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C06-CONTRACTS
 
 - PR B (branch `feat/c06-reference-check`): `docs/99.templates/01.contracts/reference-contract.json` is the shared WORKSPACE-REFERENCE-POLICY 1.0.0 byte for byte, and `reference-adoption.json` binds it locally with `phase: precutover`, the local classes (README navigation routers, the Stage 03 index, non-durable and excluded sources, the architecture bundle, and the rules no check can decide: REF-004 review, REF-006 and REF-007 without a case here) and an exact pending-disposition list of 83 references from temporary or non-durable sources. `scripts/lib/document_governance/reference_direction.py` classifies each link, autolink, HTML target and frontmatter relation first and then applies REF-001, REF-003, REF-005, REF-008 and REF-010; `check-document-links.py --mode direction` (part of `--mode all`, so the hosted `--changed` route runs it) reports listed references as PENDING_DISPOSITION and never as PASS. A durable source, a changed source hash, a new reference or `phase: current` fails.
 - Each Registry lifecycle now maps every status to one common phase (`draft`, `review`, `current`, `closed`) under `phases`; the profile schema declares it and the Registry validator refuses a missing or partial map, checking only Registries whose own schema declares it, so historical migration sources still validate. SDLC states the mapping and that Release stays a product operation.
+- Review fixes (E09): the pending list may only lose rows against the merge base (`HY_REFERENCE_BASE_REF`, default `origin/main`) and every row ends at P17 with non-empty fields; the list generator was removed from the repository; the check reads the CommonMark links too, images, HTML `src`, URLs to this repository's files and frontmatter paths; a package directory counts as its package; the Stage 03 exemption is narrowed to `docs/03.specs/README.md` routing to package roots without an anchor; an ambiguous artifact ID fails; each pending reference is printed. Not changed: the CI gate maps exit 0 to PASS, so its evidence cannot carry PENDING_DISPOSITION until the gate status model gains it (C07); non-Markdown sources, Vault embeds and retired documents stay outside the check, as the adoption binding records.
 - Also fixed: runbook 0009's two links to the Stage 03 index (a runbook is not a navigation router) and three pre-existing outside-docs entry-point findings in `infra/08-ai` READMEs, which now route through the domain README; the same README no longer says Ollama is declared in HOME Compose. `document-relations.md` gains R40 to R47, and `document-versioning.md` and the Stage 99 README list the two contract files.
 
 ###### Lifecycle Events
@@ -84,6 +85,8 @@ On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C06-CONTRACTS
 | E06 | AC-0010 | W9 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.document_governance.test_registry.DocumentRegistryTests.test_every_lifecycle_status_maps_to_one_common_phase` | 0 | PASS | Every lifecycle maps each status; a missing phase fails `lifecycle-phase-invalid`, an unknown one fails the schema | true | E05 |
 | E07 | AC-0010 | W9 | automated | Candidate | Python 3.12 (.venv) | `python scripts/validation/check-document-links.py --mode all` | 0 | PASS | No failure in any mode; 85 listed references reported as PENDING_DISPOSITION, not PASS | true | - |
 | E08 | AC-0010 | W9 | automated | Candidate | Python 3.12 (.venv) unittest and repository checks | `python -m unittest tests.lib.document_governance.test_reference_direction tests.lib.document_governance.test_registry tests.lib.document_governance.test_links tests.lib.gate.test_github_workflow_contract tests.lib.test_surface_ownership` | 0 | PASS | 421 tests OK; metadata check-changed, corpus lifecycle, governance contract, renderer `--check` and script manifest PASS | true | - |
+| E09 | AC-0010 | W9 | review | PR #1401 commit `7f094a2fe` | Read-only code-reviewer in a separate context | `review of the reference-direction gate and lifecycle phases` | 0 | FAIL | One high finding (the pending list had no baseline, so a new or re-hashed row could pass) and six medium (shortcut references, images and `src`, package-directory targets, a widened Stage 03 exemption, pending recorded as gate PASS, repository URLs and frontmatter paths); phases matched D06 | true | - |
+| E10 | AC-0010 | W9 | automated | Candidate after the review fixes | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.document_governance.test_reference_direction` | 0 | PASS | 14 tests OK, including baseline shrink-only, P17-only rows, duplicate rows, package directories, images, `src`, repository URLs, frontmatter paths, ambiguous IDs and the `pending` severity | true | - |
 
 ##### Resolution Links
 
@@ -95,7 +98,7 @@ E04 resolves E03. E06 resolves E05.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0010 | accept | pending | E01,E02,E04,E06,E07,E08 | #remaining-conditions | - | @buenhyden | - |
+| AC-0010 | accept | pending | E01,E02,E04,E06,E07,E08,E10 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
