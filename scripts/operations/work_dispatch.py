@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Run dependent work units on shell or provider workers in separate worktrees.
+"""Run shell work units in worktrees, and fence native subagent units.
 
-A plan lists units with their command, or a Claude or Codex provider with a
-model, prompt and USD cap, plus dependencies, owned paths and shared
-resources. A provider unit starts only after the bound request brief allows
-dispatch to every path it owns, and its final JSON (session, cost, error) is
-kept in the report. A unit starts only when every dependency succeeded and it holds a
+A plan lists units with their command, or a native unit run by a subagent of
+the parent's own provider session, plus dependencies, owned paths and shared
+resources. The dispatcher never starts a model itself: for a native unit the
+parent calls `claim` (the bound request brief must allow dispatch to every
+owned path, and the leases are taken), hands the returned envelope to its
+native child, then calls `settle` with the child id the provider reported, or
+`release` to cancel. `settle` refuses a change outside every unit's owned
+paths, a moved HEAD and a lost lease. `integrate` runs the integration checks
+once every native unit has settled. A shell unit starts only when every
+dependency succeeded and it holds a
 lease on each owned path and shared resource; each lease carries a fencing
 generation, so a result whose lease expired or was taken over is refused. A
 worktree separates files, not processes: it is not a sandbox. A result that
@@ -22,12 +27,14 @@ import argparse
 import graphlib
 import hashlib
 import json
+import math
 import os
 import posixpath
 import re
 import shutil
 import signal
 import sqlite3
+import stat
 import subprocess
 import sys
 import time
@@ -38,7 +45,6 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts.lib.hooks import session_capture as capture  # noqa: E402
-from scripts.lib.ops import dispatch_providers  # noqa: E402
 from scripts.lib.ops.dispatch_process import (  # noqa: E402
     ProcessError as PlanError,
 )
@@ -240,18 +246,33 @@ def _validate(plan: dict) -> dict[str, dict]:
     graph = {}
     for u in units:
         if "provider" in u:
+            # C03: the external CLI worker is retired; a provider runs a
+            # child natively in the parent's session instead.
+            raise PlanError(f"{u['id']}: provider units are retired; use native")
+        if "native" in u:
+            native = u["native"]
             if "command" in u:
-                raise PlanError(f"{u['id']} names both a command and a provider")
-            try:
-                dispatch_providers.validate(u["provider"])
-            except dispatch_providers.ProviderError as error:
-                raise PlanError(f"{u['id']}: {error}") from error
+                raise PlanError(f"{u['id']} names both a command and native")
+            if not isinstance(native, dict) or not (
+                isinstance(native.get("role"), str) and native["role"]
+            ):
+                raise PlanError(f"{u['id']}: native needs a role")
+            # The timeout is the lease TTL, so it must be a real, bounded time.
+            limit = u.get("timeout", NATIVE_TIMEOUT)
+            if (
+                type(limit) not in (int, float)
+                or not math.isfinite(limit)
+                or not 1 <= limit <= MAX_NATIVE_TIMEOUT
+            ):
+                raise PlanError(
+                    f"{u['id']}: timeout must be 1 to {MAX_NATIVE_TIMEOUT} seconds"
+                )
             if not all(
                 isinstance(plan.get(key), str) and plan[key]
                 for key in ("session", "request_revision")
             ):
                 raise PlanError(
-                    "a provider unit needs the plan's session and request_revision"
+                    "a native unit needs the plan's session and request_revision"
                 )
         elif not _argv(u.get("command")):
             raise PlanError(f"{u['id']} needs a command list of strings")
@@ -265,8 +286,11 @@ def _validate(plan: dict) -> dict[str, dict]:
             if norm == ".":
                 raise PlanError(f"{u['id']} must name paths, not the whole repository")
         graph[u["id"]] = set(u.get("depends_on", []))
+    if len({"native" in u for u in units}) > 1:
+        raise PlanError("a plan holds only shell units or only native units")
     for unit in units:
-        _budget(unit.get("resource_budget"), unit.get("timeout", 600))
+        if "native" not in unit:  # a native child starts no local process
+            _budget(unit.get("resource_budget"), unit.get("timeout", 600))
     _budget(
         plan.get("integration_resource_budget"),
         plan.get("integration_timeout", DEFAULT_INTEGRATION_TIMEOUT),
@@ -330,6 +354,8 @@ def cancel(state: Path) -> None:
 
 def run(repo: Path, state: Path, plan: dict) -> dict:
     units = _validate(plan)
+    if any("native" in u for u in units.values()):
+        raise PlanError("native units are claimed and settled, not run")
     leases = Leases(state)
     admission = _execution_admission(repo)
     started_wall = time.time()
@@ -374,19 +400,8 @@ def run(repo: Path, state: Path, plan: dict) -> dict:
         # Background children must not outlive the worker into the checks.
         _killpg(job["process"].pid)
         code = job["process"].wait()
-        spec = units[uid].get("provider")
-        if spec:
-            output = (root / f"{uid}.log").read_text(errors="replace")
-            result[uid]["provider"] = dispatch_providers.result(spec["name"], output)
-        if spec and dispatch_providers.leaks(
-            job["profile"], (root / f"{uid}.log").read_bytes()
-        ):
-            (root / f"{uid}.log").write_bytes(b"")
-            return finish(uid, "rejected", "result holds a credential value")
         if code != 0:
             return finish(uid, "failed", f"exit {code}")
-        if spec and result[uid]["provider"]["is_error"]:
-            return finish(uid, "failed", "provider reported an error")
         gitdir, tree = job["gitdir"], job["worktree"]
         try:
             _wt(gitdir, tree, "add", "-A")
@@ -411,17 +426,6 @@ def run(repo: Path, state: Path, plan: dict) -> dict:
         patch = _wt(
             gitdir, tree, "diff", "--cached", "--no-renames", "--binary", job["start"]
         )
-        if spec:
-            numstat = _wt(gitdir, tree, "diff", "--cached", "--no-renames",
-                          "--numstat", "-z", job["start"])  # fmt: skip
-            modes = _wt(gitdir, tree, "diff", "--cached", "--no-renames",
-                        "--summary", job["start"])  # fmt: skip
-            if b"-\t-\t" in numstat or b" 120000 " in modes:
-                # Binary content or a link cannot be checked for credentials.
-                return finish(uid, "rejected", "provider result holds a binary or link")
-        if spec and dispatch_providers.leaks(job["profile"], patch):
-            (root / f"{uid}.log").write_bytes(b"")
-            return finish(uid, "rejected", "result holds a credential value")
         # Workers can reach the run folder, so the accepted patch is kept in
         # memory and the file is a record that is never read back.
         patches[uid] = patch
@@ -438,14 +442,7 @@ def run(repo: Path, state: Path, plan: dict) -> dict:
         tokens = leases.acquire(resources, holder, lease_seconds or timeout + 60)
         if tokens is None:
             return
-        command, profile = u.get("command"), None
-        if "provider" in u:
-            problem = _brief_problem(repo, plan, owned)
-            if problem:
-                leases.release(tokens, holder)
-                result[u["id"]].update(status="failed", reason=problem)
-                return
-            command, profile = dispatch_providers.launch(u["provider"])
+        command = u.get("command")
         tree = root / "wt" / u["id"]
         reservation = None
         spawn_attempted = False
@@ -483,7 +480,6 @@ def run(repo: Path, state: Path, plan: dict) -> dict:
                     reservation=reservation,
                     git_view=view,
                     disk_paths=(tree, view, root / f"{u['id']}.log"),
-                    provider=profile,
                 )
         except (
             subprocess.SubprocessError,
@@ -513,7 +509,6 @@ def run(repo: Path, state: Path, plan: dict) -> dict:
         running[u["id"]] = dict(
             **execution,
             git_view=view,
-            profile=profile,
             tokens=tokens,
             holder=holder,
             worktree=tree,
@@ -608,6 +603,267 @@ def run(repo: Path, state: Path, plan: dict) -> dict:
         "integration": integration,
     }
     (root / "report.json").write_text(json.dumps(report, indent=2))
+    return report
+
+
+NATIVE_TIMEOUT = 1800
+MAX_NATIVE_TIMEOUT = 86400
+
+
+def native_state_default() -> Path:
+    """Native claim records and leases live where no child can edit them."""
+    base = os.environ.get("XDG_STATE_HOME") or str(Path.home() / ".local/state")
+    return Path(base) / "hy-home" / "dispatch"
+
+
+def _native_root(repo: Path, state: Path, plan: dict) -> Path:
+    state.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if state.resolve().is_relative_to(repo.resolve()):
+        # A child can write the work tree, so its records must not be there.
+        raise PlanError("native state must be outside the work tree")
+    # The plan must not change between claim and integrate; its digest names
+    # the run, so an edited plan starts a new one.
+    key = hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()[:16]
+    root = state / "native" / key
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    return root
+
+
+def _native_unit(units: dict, uid: str) -> dict:
+    if uid not in units or "native" not in units[uid]:
+        raise PlanError(f"{uid} is not a native unit of this plan")
+    return units[uid]
+
+
+def _record(root: Path, uid: str) -> dict:
+    try:
+        text = (root / f"{uid}.json").read_text()
+    except FileNotFoundError:
+        return {"id": uid, "status": "pending"}
+    # An empty record is a claim still being admitted.
+    return json.loads(text) if text else {"id": uid, "status": "claiming"}
+
+
+def _save(root: Path, uid: str, record: dict) -> None:
+    path = root / f"{uid}.json"
+    path.write_text(json.dumps(record, indent=2))
+    os.chmod(path, 0o600)
+
+
+def _digest(target: Path) -> str:
+    try:
+        info = target.lstat()
+    except FileNotFoundError:
+        return "absent"
+    if stat.S_ISLNK(info.st_mode):
+        return "link:" + os.readlink(target)
+    if stat.S_ISDIR(info.st_mode):
+        return (
+            "dir"  # ponytail: changes inside an ignored or nested-repo dir are unseen
+        )
+    return f"{info.st_mode:o}:" + hashlib.sha256(target.read_bytes()).hexdigest()
+
+
+def _dirty(repo: Path) -> tuple[str, dict[str, str]]:
+    """HEAD and the index state, mode and content of every changed, untracked or
+    ignored file, plus the repository's Git config and hooks."""
+    head = _git(repo, "rev-parse", "HEAD").decode().strip()
+    raw = _git(repo, "status", "--porcelain=v1", "-z", "--untracked-files=all",
+               "--ignored=matching", "--no-renames")  # fmt: skip
+    digests = {}
+    for entry in filter(None, raw.split(b"\0")):
+        path = os.fsdecode(entry[3:]).rstrip("/")
+        digests[path] = os.fsdecode(entry[:2]) + ":" + _digest(repo / path)
+    hooks = repo / ".git" / "hooks"
+    for control in (repo / ".git" / "config", *sorted(hooks.glob("*"))):
+        digests[control.relative_to(repo).as_posix()] = _digest(control)
+    return head, digests
+
+
+def _changes(before: dict, after: dict) -> list[str]:
+    return sorted(p for p in set(before) | set(after) if before.get(p) != after.get(p))
+
+
+def claim(repo: Path, state: Path, plan: dict, uid: str) -> dict:
+    """Admit one native unit and return the envelope for its child."""
+    units = _validate(plan)
+    unit = _native_unit(units, uid)
+    root = _native_root(repo, state, plan)
+    path = root / f"{uid}.json"
+    try:
+        os.close(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
+    except FileExistsError:
+        raise PlanError(f"{uid} was already claimed") from None
+    try:
+        for dep in unit.get("depends_on", []):
+            if _record(root, dep)["status"] != "succeeded":
+                raise PlanError(f"{uid} depends on {dep}, which has not settled")
+        owned = [posixpath.normpath(p) for p in unit.get("owned_paths", [])]
+        problem = _brief_problem(repo, plan, owned)
+        if problem:
+            raise PlanError(problem)
+        holder = f"native:{root.name}:{uid}"
+        resources = ["path:" + p for p in owned] + list(
+            unit.get("shared_resources", [])
+        )
+        timeout = float(unit.get("timeout", NATIVE_TIMEOUT))
+        tokens = Leases(state).acquire(resources, holder, timeout)
+        if tokens is None:
+            raise PlanError(f"{uid}: an owned path or resource is held by another unit")
+        head, snapshot = _dirty(repo)
+    except BaseException:
+        path.unlink(missing_ok=True)
+        raise
+    _save(root, uid, {"id": uid, "status": "running", "holder": holder,
+                      "fence": tokens, "head": head, "snapshot": snapshot,
+                      "claimed": time.time()})  # fmt: skip
+    return {
+        "unit": uid,
+        "role": unit["native"]["role"],
+        "owned_paths": owned,
+        "fence": tokens,
+        "session": plan["session"],
+        "request_revision": plan["request_revision"],
+        "brief_revision": str(plan.get("brief_revision", "")),
+        "deadline_seconds": timeout,
+    }
+
+
+def settle(repo: Path, state: Path, plan: dict, uid: str, child: str) -> dict:
+    """Check a finished native child's changes and free its leases."""
+    units = _validate(plan)
+    unit = _native_unit(units, uid)
+    root = _native_root(repo, state, plan)
+    record = _record(root, uid)
+    if record["status"] != "running":
+        raise PlanError(f"{uid} is not running")
+    leases = Leases(state)
+    valid = leases.valid(record["fence"], record["holder"])
+    head, now = _dirty(repo)
+    changed = _changes(record["snapshot"], now)
+    own = [posixpath.normpath(p) for p in unit.get("owned_paths", [])]
+    # A running sibling accounts for its owned paths and a settled one for the
+    # exact paths it settled; a pending or released unit accounts for nothing.
+    others, settled = [], set()
+    for other in units.values():
+        if other["id"] == uid:
+            continue
+        sibling = _record(root, other["id"])
+        if sibling["status"] == "running":
+            others += [posixpath.normpath(p) for p in other.get("owned_paths", [])]
+        elif sibling["status"] == "succeeded":
+            settled.update(sibling.get("changed", []))
+    mine = [p for p in changed if any(_under(p, o) for o in own)]
+    outside = [p for p in changed if p not in mine and p not in settled
+               and not any(_under(p, o) for o in others)]  # fmt: skip
+    links = [p for p in mine if ":link:" in now.get(p, "")]
+    if not valid:
+        status, reason = "rejected", "stale lease"
+    elif head != record["head"]:
+        status, reason = "rejected", "HEAD moved while the child ran"
+    elif outside:
+        status, reason = "rejected", "outside ownership: " + ", ".join(outside)
+    elif links:
+        status, reason = "rejected", "owned result holds a link: " + ", ".join(links)
+    else:
+        status, reason = "succeeded", ""
+    leases.release(record["fence"], record["holder"])
+    record.update(status=status, reason=reason, native_child=child,
+                  changed=mine, settled=time.time())  # fmt: skip
+    _save(root, uid, record)
+    return {k: record[k] for k in ("id", "status", "reason", "native_child", "changed")}
+
+
+def release(repo: Path, state: Path, plan: dict, uid: str) -> dict:
+    """Cancel a native unit; the parent stops its child separately."""
+    _native_unit(_validate(plan), uid)
+    root = _native_root(repo, state, plan)
+    record = _record(root, uid)
+    if record["status"] == "running":
+        Leases(state).release(record["fence"], record["holder"])
+    elif record["status"] != "pending":
+        raise PlanError(f"{uid} is not running")  # a settled result stays
+    record.update(status="cancelled", reason="released", settled=time.time())
+    _save(root, uid, record)
+    return {"id": uid, "status": "cancelled"}
+
+
+def integrate_native(repo: Path, state: Path, plan: dict) -> dict:
+    """Run the integration checks once every native unit has succeeded."""
+    units = _validate(plan)
+    root = _native_root(repo, state, plan)
+    records = [_record(root, uid) for uid in units]
+    claimed = [r for r in records if "claimed" in r]
+    start = min((r["claimed"] for r in claimed), default=time.time())
+    integration = {"status": "not run"}
+    try:
+        cancelled = (state / CANCEL_NAME).stat().st_mtime >= start
+    except FileNotFoundError:
+        cancelled = False
+    if cancelled:
+        integration = {"status": "cancelled", "reason": "cancel requested"}
+    elif all(r["status"] == "succeeded" for r in records):
+        # Every change since the first claim must belong to a settled unit,
+        # so nothing written after or between settles slips through.
+        first = min(claimed, key=lambda r: r["claimed"])
+        head, now = _dirty(repo)
+        settled = {p for r in records for p in r.get("changed", [])}
+        stray = [p for p in _changes(first["snapshot"], now) if p not in settled]
+        if head != first["head"]:
+            integration = {"status": "failed", "reason": "HEAD moved during the run"}
+        elif stray:
+            integration = {"status": "failed",
+                           "reason": "unsettled change: " + ", ".join(stray)}  # fmt: skip
+        else:
+            integration = {"status": "passed", "checks": []}
+        timeout = float(plan.get("integration_timeout", DEFAULT_INTEGRATION_TIMEOUT))
+        for check in plan.get("integration_checks", []) if not stray else []:
+            if integration["status"] != "passed":
+                break
+            # The parent's own checks, run with its permissions; a timed-out
+            # check loses its whole process group.
+            try:
+                process = subprocess.Popen(
+                    check, cwd=repo, stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL, start_new_session=True,
+                )  # fmt: skip
+            except OSError:
+                code = None
+            else:
+                try:
+                    code = process.wait(timeout=timeout)
+                except subprocess.TimeoutExpired:
+                    _killpg(process.pid)
+                    process.wait()
+                    code = None
+            integration.setdefault("checks", []).append(
+                {"command": check, "exit": code}
+            )
+            if code != 0:
+                integration["status"] = "failed"
+    status = {"passed": "succeeded", "cancelled": "cancelled"}
+    report = {
+        "run_id": "native-" + root.name,
+        "task": plan.get("task"),
+        "brief_revision": plan.get("brief_revision"),
+        "status": status.get(integration["status"], "failed"),
+        "units": [
+            {
+                "id": r["id"],
+                "status": r["status"],
+                "reason": r.get("reason", ""),
+                "native_child": r.get("native_child"),
+                "changed": r.get("changed", []),
+                "started": round(r["claimed"] - start, 3) if "claimed" in r else None,
+                "finished": round(r["settled"] - start, 3) if "settled" in r else None,
+            }
+            for r in records
+        ],
+        "integration": integration,
+    }
+    runs = state / "runs" / report["run_id"]
+    runs.mkdir(parents=True, exist_ok=True)
+    (runs / "report.json").write_text(json.dumps(report, indent=2))
     return report
 
 
@@ -808,7 +1064,7 @@ def cleanup(repo: Path, state: Path) -> list[str]:
     return removed
 
 
-RUN_NAME = re.compile(r"\d{8}T\d{6}-[0-9a-f]{6}")
+RUN_NAME = re.compile(r"\d{8}T\d{6}-[0-9a-f]{6}|native-[0-9a-f]{16}")
 TEXT_DAYS, RUN_DAYS = 30, 90  # worker text, then the whole finished run
 
 
@@ -831,10 +1087,19 @@ def expire_runs(state: Path) -> list[str]:
         age = (current - report.stat().st_mtime) / 86400
         if age > RUN_DAYS and not list(root.glob("*.process.json")):
             shutil.rmtree(root, ignore_errors=True)
+            if root.name.startswith("native-"):
+                # A native run's claim records go with its report.
+                shutil.rmtree(state / "native" / root.name[7:], ignore_errors=True)
             removed.append(root.name)
         elif age > TEXT_DAYS:
             for path in [*root.glob("*.log"), *root.glob("*.patch")]:
                 path.unlink(missing_ok=True)
+    # Claim records of a native run that never integrated expire by age.
+    for records in sorted((state / "native").glob("*")):
+        age = (current - records.stat().st_mtime) / 86400
+        if records.is_dir() and not records.is_symlink() and age > RUN_DAYS:
+            shutil.rmtree(records, ignore_errors=True)
+            removed.append("native-records-" + records.name)
     return removed
 
 
@@ -849,8 +1114,35 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("run").add_argument("plan", type=Path)
     commands.add_parser("cancel")
     commands.add_parser("cleanup")
+    for name in ("claim", "settle", "release"):
+        sub = commands.add_parser(name)
+        sub.add_argument("plan", type=Path)
+        sub.add_argument("unit")
+        if name == "settle":
+            sub.add_argument("--child", required=True)
+    commands.add_parser("integrate").add_argument("plan", type=Path)
     args = parser.parse_args(argv)
-    state = args.state_dir or capture.capture_dir() / "dispatch"
+    native = args.command in ("claim", "settle", "release", "integrate")
+    state = args.state_dir or (
+        native_state_default() if native else capture.capture_dir() / "dispatch"
+    )
+    if args.command in ("claim", "settle", "release", "integrate"):
+        try:
+            plan = json.loads(args.plan.read_text())
+            if args.command == "claim":
+                out = claim(args.repo, state, plan, args.unit)
+            elif args.command == "settle":
+                out = settle(args.repo, state, plan, args.unit, args.child)
+            elif args.command == "release":
+                out = release(args.repo, state, plan, args.unit)
+            else:
+                out = integrate_native(args.repo, state, plan)
+        except (PlanError, OSError, ValueError, subprocess.SubprocessError) as error:
+            print(f"NATIVE_REFUSED: {error}", file=sys.stderr)
+            return 2
+        print(json.dumps(out, indent=2))
+        return 0 if out.get("status") in ("running", None, "succeeded",
+                                          "cancelled") else 1  # fmt: skip
     if args.command == "cancel":
         cancel(state)
         return 0

@@ -1,6 +1,6 @@
 ---
 title: "P12 Parallel Provider Task"
-version: "0.1.6"
+version: "0.1.7"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-11-28"
+updated: "2026-12-01"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0110"
 parent_ids:
@@ -184,12 +184,19 @@ short-lived token would remove that and needs a token the owner issues. A
 provider worker needs a CPU budget that fits beside the live services, about
 0.3 CPU each on this host.
 
+2026-12-01 (C03-PARALLEL, SPEC-0276 TSK-0005): the CLI provider worker,
+its credential exposure and its egress namespace are retired; native units are
+run by subagents of the parent's own session and brokered by `claim`,
+`settle`, `release` and `integrate`. A real run of two native Claude children
+settled and integrated there (TSK-0005 E08). The CLI results above stay as
+that route's history. Criterion 166 still needs the owner's acceptance.
+
 #### Handoff
 
 ##### Promotion Receipt
 
-`dispatch_providers.py`, `work_dispatch.py` and `dispatch_process.py` own the
-behavior; ENVIRONMENT-CONSTRAINTS R156 and R168 own the rules; the harness
+`work_dispatch.py` and `dispatch_process.py` own the behavior
+(`dispatch_providers.py` was retired by SPEC-0276 TSK-0005); ENVIRONMENT-CONSTRAINTS R156 and R168 own the rules; the harness
 maintenance guide owns the commands. This Task owns execution evidence only.
 
 ##### Next Owner

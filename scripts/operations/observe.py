@@ -31,10 +31,12 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts.lib.hooks import session_capture as capture  # noqa: E402
-from scripts.lib.ops.dispatch_providers import ADAPTERS  # noqa: E402
 from scripts.operations import session_analysis as analysis  # noqa: E402
 from scripts.operations.agent_memory import MemoryStoreError  # noqa: E402
 
+# C03: CLI provider workers are retired; their run reports stay readable
+# until the dispatch runs expire.
+LEGACY_CLI_PROVIDERS = ("claude", "codex")
 RUNBOOK = "RUN-0021"
 # unit -> (journal scope, owner, next step); each runs at least once a day.
 WATCHED = {
@@ -55,7 +57,7 @@ CAPTURE_OWNER = "HARNESS-MAINTENANCE session capture / @buenhyden"
 ANALYSIS_OWNER = WATCHED[f"{analysis.UNIT}.service"][1]
 DISPATCH_OWNER = "HARNESS-MAINTENANCE parallel work dispatch / @buenhyden"
 TASK_REF = re.compile(r"SPEC-\d{4}-TSK-\d{4}")
-RUN_ID = re.compile(r"\d{8}T\d{6}-[0-9a-f]{6}")
+RUN_ID = re.compile(r"\d{8}T\d{6}-[0-9a-f]{6}|native-[0-9a-f]{16}")
 RUN_STATES = ("succeeded", "failed", "cancelled")
 FAILED_ANALYSIS = ("failed", "cancelled", "fenced")
 RESTRICTED = "not seeing messages from other users"
@@ -347,7 +349,7 @@ def report(directory: Path, since: str, until: str, journal=system_journal) -> d
             if isinstance(provider, dict):
                 label = (
                     provider.get("name")
-                    if provider.get("name") in ADAPTERS
+                    if provider.get("name") in LEGACY_CLI_PROVIDERS
                     else "unrecognised"
                 )
                 seen = providers.setdefault(

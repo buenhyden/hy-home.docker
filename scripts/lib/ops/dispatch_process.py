@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import contextlib
 import fcntl
-import ipaddress
 import json
 import os
 import re
@@ -152,12 +151,8 @@ def _git_view(gitdir, tree, base, directory, disk_bytes):
     return directory
 
 
-def _bounded_command(command, token, budget, *, cwd, env, git_view=None, provider=None):
-    """Bubblewrap with a read-only root and only the worktree writable.
-
-    A provider profile adds the network, its own read-only binds and its
-    environment; nothing else of the host becomes visible.
-    """
+def _bounded_command(command, token, budget, *, cwd, env, git_view=None):
+    """Bubblewrap with a read-only root and only the worktree writable."""
     boundary = [
         "/usr/bin/bwrap",
         "--unshare-all",
@@ -197,12 +192,6 @@ def _bounded_command(command, token, budget, *, cwd, env, git_view=None, provide
         "--tmpfs",
         "/run",
     ]
-    if provider is not None:
-        boundary.append("--share-net")
-        for source, target in provider["binds"]:
-            boundary += ["--ro-bind", source, target]
-        for name, value in provider["env"].items():
-            boundary += ["--setenv", name, value]
     if git_view is not None:
         boundary += [
             "--ro-bind",
@@ -234,96 +223,7 @@ def _bounded_command(command, token, budget, *, cwd, env, git_view=None, provide
         "/",
     ]
     boundary = [*boundary, "--", *command]
-    if provider is not None and provider.get("egress") == "public":
-        boundary = _egress_limited(boundary, provider["dns"])
     return _scope_command(boundary, token, budget)
-
-
-# Every non-global IPv4 range an egress-limited worker must never reach: the
-# host's bridges and services, the LAN, CGNAT, link-local metadata, special
-# and documentation ranges, multicast and reserved space. 198.18.0.0/15 is cut
-# too; the namespace's own 198.18.0.0/24 stays on its more specific link route.
-# 127.0.0.0/8 is the namespace's own loopback, and pasta forwards no port.
-BLOCKED_RANGES = (
-    "0.0.0.0/8",
-    "10.0.0.0/8",
-    "100.64.0.0/10",
-    "169.254.0.0/16",
-    "172.16.0.0/12",
-    "192.0.0.0/24",
-    "192.0.2.0/24",
-    "192.168.0.0/16",
-    "198.18.0.0/15",
-    "198.51.100.0/24",
-    "203.0.113.0/24",
-    "224.0.0.0/4",
-    "240.0.0.0/4",
-)
-
-
-def _host_global_addresses():
-    """The host's own public IPv4 addresses, which NAT would otherwise reach."""
-    done = subprocess.run(
-        ["/usr/sbin/ip", "-j", "-4", "addr"], capture_output=True, text=True,
-        timeout=5, check=False,
-    )  # fmt: skip
-    if done.returncode != 0:
-        raise ValueError("the host address list is unavailable")
-    try:
-        found = {
-            str(ipaddress.ip_address(item["local"]))
-            for link in json.loads(done.stdout)
-            for item in link.get("addr_info", [])
-        }
-    except (ValueError, KeyError, TypeError) as error:
-        raise ValueError("the host address list is unreadable") from error
-    return sorted(f"{a}/32" for a in found if ipaddress.ip_address(a).is_global)
-
-
-def _egress_setup(blocked):
-    """Run as root of pasta's own user namespace, before bubblewrap drops every
-    capability: cut every blocked range, then hand the resolver to bubblewrap."""
-    return (
-        "set -e; for net in "
-        + " ".join(blocked)
-        + '; do /usr/sbin/ip route add unreachable "$net"; done; '
-        + 'dns="$1"; shift; exec "$@" 3<<EOF\nnameserver $dns\nEOF\n'
-    )
-
-
-def _egress_limited(boundary, dns):
-    """Wrap bubblewrap in a pasta network namespace with public egress only.
-
-    pasta forwards no port either way and does not map its gateway to the
-    host, the namespace uses 198.18.0.0/24 so no private route is needed, and
-    bubblewrap shares that namespace without any capability to change it.
-    """
-    if not ipaddress.ip_address(dns).is_global:
-        raise ValueError("the egress resolver must be a public address")
-    blocked = [*BLOCKED_RANGES, *_host_global_addresses()]
-    for net in blocked:
-        ipaddress.ip_network(net)  # every routed value is a validated network
-    bwrap = boundary.index("--share-net")
-    inner = [
-        *boundary[:bwrap],
-        "--ro-bind-data",
-        "3",
-        "/etc/resolv.conf",
-        *boundary[bwrap:],
-    ]
-    return [
-        "/usr/bin/pasta",
-        "--config-net",
-        "--quiet",
-        "-4",
-        "--no-map-gw",
-        "-T", "none", "-U", "none", "-t", "none", "-u", "none",
-        "-a", "198.18.0.2", "-n", "24", "-g", "198.18.0.1",
-        "-D", dns,
-        "--",
-        "/bin/sh", "-c", _egress_setup(blocked), "sh", dns,
-        *inner,
-    ]  # fmt: skip
 
 
 def _scope_command(command, token, budget):
@@ -557,7 +457,6 @@ def _spawn(
     register=True,
     trusted_docker=False,
     disk_paths=None,
-    provider=None,
     headroom=True,
 ):
     record = reservation or admission.admit(services=(), budget=budget, kind=kind)
@@ -569,9 +468,8 @@ def _spawn(
     scope = None
     descriptors = []
     try:
-        extra = {"provider": provider} if provider is not None else {}
         command, scope = builder(
-            command, token, budget, cwd=cwd, env=env, git_view=git_view, **extra
+            command, token, budget, cwd=cwd, env=env, git_view=git_view
         )
         _write_record(
             path,
