@@ -1,8 +1,8 @@
 ---
 title: "P12-T05 Docker Documents, QA, CI and Handoff Currency Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -80,7 +80,7 @@ On 2026-12-01 the user asked to run P12-T05, limited to its scope, through merge
 
 | Change | Local | Hosted CI | Native or live |
 | --- | --- | --- | --- |
-| P12-T01 to P12-T04 code and contracts | Suites and checkers PASS (TSK-0010 to TSK-0013) | candidate-core, quality and routing PASS on #1382 to #1385 | Isolated container classes NOT_RUN (TSK-0011 E12, TSK-0012 E08, TSK-0013 E08); Wiki API, allocation and restore NOT_RUN |
+| P12-T01 to P12-T04 code and contracts | Suites and checkers PASS (TSK-0010 to TSK-0013) | candidate-core, quality and routing PASS on #1382 to #1385 | Isolated container classes PASS on 2026-12-01 after the owner's approval (TSK-0011 E16, TSK-0012 E10, TSK-0013 E11 and E12); runner refusal and API-stub runs have no test (TSK-0012 E08); Wiki API, allocation and restore NOT_RUN |
 | P12-L01 n8n setting and volume retirement | Tests PASS (TSK-0009) | PASS on #1380 | n8n recreated and volumes removed with owner approval (TSK-0009 E16, E17) |
 
 ###### History Kept, Not Current
@@ -99,6 +99,14 @@ On 2026-12-01 the user asked to run P12-T05, limited to its scope, through merge
 | `access-policy.json`, `retrieval-response.schema.json`, retrieval fixture, `operations-contract.json`, `check-wiki-access.py` | P12-T04 | P05 (response contract), the Wiki application (runtime enforcement) |
 | `interface-policy.json` | NET-W01 owner; host identity added by P12-T01 | NET-W02 route, NET-W03 MCP registration |
 | SPEC-0274 Tasks WIKI-01 to WIKI-07 | TSK-0001 to TSK-0007 | TSK-0007 integration waits for the Wiki application (BLOCKED_DEPENDENCY only for live steps; code and contract checks do not wait for a live database) |
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0274-TSK-0014 | draft | ready | #inputs-and-authority |
+| SPEC-0274-TSK-0014 | ready | in-progress | #work-performed |
+| SPEC-0274-TSK-0014 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -125,13 +133,15 @@ None.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted AC-0042 in chat on 2026-12-01.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0042 | accept | pending | E01,E02,E03,E04,E06 | #remaining-conditions | - | @buenhyden | - |
+| AC-0042 | accept | accepted | E01,E02,E03,E04,E06 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-The owner accepts AC-0042 after review. The dashboard viewer check (E05) and the isolated container classes stay NOT_RUN; the stale H01 wording goes to P12-T02.
+The owner accepted AC-0042 on 2026-12-01. The dashboard viewer check (E05) stays NOT_RUN; the isolated container classes ran on 2026-12-01 after the owner's approval (TSK-0011 E16, TSK-0012 E10, TSK-0013 E11 and E12); the stale H01 wording goes to P12-T02.
 
 #### Handoff
 
@@ -141,7 +151,6 @@ The Plan Constraints and the TSK-0007 Product row hold the superseding facts.
 
 ##### Next Owner
 
-- @buenhyden for AC-0036 and AC-0038 to AC-0042, and the isolated container approval.
 - P12-T02: the WIKI-01-H01 contract wording and the `wiki-app` owner note in `wiki-consumer.json`.
 - P05, P06 and P10: the handoffs in the single-writer table.
 

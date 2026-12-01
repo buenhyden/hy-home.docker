@@ -1,8 +1,8 @@
 ---
 title: "P12-T04 Wiki Secret, Backup, Restore and Readiness Evidence Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -95,6 +95,14 @@ Each axis keeps its own evidence; a green run does not stand for another axis.
 | RS-PG-RLS | Package reference 65 | Not re-read | Restore does not use the reader role for dumps (RUN-0112) |
 | RS-QDRANT | Package reference 65 | Not re-read | Scoped tokens unchanged |
 
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0274-TSK-0013 | draft | ready | #inputs-and-authority |
+| SPEC-0274-TSK-0013 | ready | in-progress | #work-performed |
+| SPEC-0274-TSK-0013 | in-progress | completed | #criterion-decisions |
+
 ##### Blockers and Decisions
 
 - TSK-0008 handed LOCAL-D04 enforcement to the Wiki application; the provider validator now also refuses it, and the application must enforce the same rule at runtime.
@@ -116,22 +124,26 @@ Each axis keeps its own evidence; a green run does not stand for another axis.
 | E08 | AC-0041 | W41 | automated | Branch | Python 3 unittest, `HYHOME_INTEGRATION=1` | Isolated OpenBao issue, rotate and revoke class of `test_wiki_access` | - | NOT_RUN | Needs a throwaway container; not run without approval | false | - |
 | E09 | AC-0041 | W41 | automated | Branch | Python 3 (.venv) unittest; checkers; `ledger_rebind` dry run | The Wiki suites and `test_interface_policy`; access, consumer, dispatch and operations-catalog checkers | 0 | PASS | 105 tests OK, 6 opt-in skipped (NOT_RUN); every checker violations=0; no hash-only drift | true | - |
 | E10 | AC-0041 | W41 | automated | Branch | Python 3 | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment`; `check-document-corpus-lifecycle.py` | 0 | PASS | No violation | true | - |
+| E11 | AC-0041 | W41 | automated | Branch `docs/spec-0274-owner-acceptance` from `main` `fa9c0e23d`, 2026-12-01 | Python 3 (.venv) unittest, `HYHOME_INTEGRATION=1`, owner-approved throwaway OpenBao dev server from the running image, no network | Isolated OpenBao issue, rotate and revoke class of `test_wiki_access` | 0 | PASS | Own read allowed; worker secret, other consumer, write and list denied; new secret ID logs in, the destroyed one does not; a revoked token cannot read; the other consumer is unaffected | false | E08 |
+| E12 | AC-0041 | W41 | automated | Branch `docs/spec-0274-owner-acceptance` from `main` `fa9c0e23d`, 2026-12-01 | Python 3 (.venv) unittest, `HYHOME_INTEGRATION=1`, owner-approved throwaway containers | Isolated synthetic restore drill class of `test_wiki_operations` | 0 | PASS | The independent restore regenerates vectors without deleted bodies; synthetic data only, not a Wiki restore (E07 stays NOT_RUN) | false | - |
 
 ##### Resolution Links
 
-E02 resolves E01.
+E02 resolves E01. E11 resolves E08.
 
 #### Acceptance Decision
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted AC-0041 in chat on 2026-12-01.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0041 | accept | pending | E02,E03,E04,E05,E06,E09,E10 | #remaining-conditions | - | @buenhyden | - |
+| AC-0041 | accept | accepted | E02,E03,E04,E05,E06,E09,E10,E11,E12 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-The owner accepts AC-0041 after review. A Wiki restore (E07) waits for issued resources; the isolated OpenBao run (E08) and an isolated decrypt of the daily OpenBao snapshot need their own approval; RPO and RTO stay the owner's values.
+The owner accepted AC-0041 on 2026-12-01. A Wiki restore (E07) waits for issued resources; the isolated OpenBao run passed after the owner's approval (E11); an isolated decrypt of the daily OpenBao snapshot still needs its own approval; RPO and RTO stay the owner's values.
 
 #### Handoff
 
@@ -141,7 +153,7 @@ The owner accepts AC-0041 after review. A Wiki restore (E07) waits for issued re
 
 ##### Next Owner
 
-- @buenhyden for AC-0041, the E08 approval and the RPO and RTO values.
+- @buenhyden for the RPO and RTO values.
 - The Wiki application owner: enforce the ordered span and time range at runtime; its OTLP client with the planned receiver and secret.
 - TSK-0007 (WIKI-07): the integrated restore AC-0034 once resources are issued.
 

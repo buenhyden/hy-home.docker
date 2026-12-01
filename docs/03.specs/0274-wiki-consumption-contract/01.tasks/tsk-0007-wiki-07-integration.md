@@ -1,6 +1,6 @@
 ---
 title: "WIKI-07 Wiki Integration Acceptance Task"
-version: "0.3.3"
+version: "0.4.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -115,23 +115,25 @@ On 2026-11-30 the user asked to run `prompts/active/WIKI-07_integration_acceptan
 
 ##### Resolution Links
 
-None.
+E11 resolves E10.
 
 #### Acceptance Decision
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted AC-0031 and AC-0035 in chat on 2026-12-01; AC-0032 to AC-0034 stay pending (#remaining-conditions).
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0031 | accept | pending | E01,E02,E03,E08 | #remaining-conditions | - | @buenhyden | - |
+| AC-0031 | accept | accepted | E01,E02,E03,E08 | #criterion-decisions | @buenhyden | @buenhyden | - |
 | AC-0032 | accept | pending | E04 | #remaining-conditions | - | @buenhyden | - |
 | AC-0033 | accept | pending | E05 | #remaining-conditions | - | @buenhyden | - |
 | AC-0034 | accept | pending | E06 | #remaining-conditions | - | @buenhyden | - |
-| AC-0035 | accept | pending | E07 | #remaining-conditions | - | @buenhyden | - |
+| AC-0035 | accept | accepted | E07 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-The integration criteria wait for the Wiki application. The repository visibility is set and the repository is generated (2026-11-30). In order: the Wiki application is built in that repository, the owner approves live resource creation, WIKI-04 issues credentials, NET-W02 adds the route, the app deploys with its OTLP receiver, NET-W03 registers the MCP entries on A and B, then E04 to E06 run and replace their NOT_RUN rows. AC-0031 and AC-0035 can be accepted with the others at that point or earlier by the owner.
+The integration criteria wait for the Wiki application. The repository visibility is set and the repository is generated (2026-11-30). In order: the Wiki application is built in that repository, the owner approves live resource creation, WIKI-04 issues credentials, NET-W02 adds the route, the app deploys with its OTLP receiver, NET-W03 registers the MCP entries on A and B, then E04 to E06 run and replace their NOT_RUN rows. The owner accepted AC-0031 and AC-0035 in chat on 2026-12-01. The owner also asked to accept AC-0032 to AC-0034 that day; they stay pending because their only evidence, the required rows E04 to E06, is NOT_RUN without a Wiki application, and a criterion with an open required row cannot be recorded as accepted.
 
 #### Handoff
 
