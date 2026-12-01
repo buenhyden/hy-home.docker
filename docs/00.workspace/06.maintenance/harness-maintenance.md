@@ -1,13 +1,13 @@
 ---
 title: "Harness Maintenance"
-version: "2.10.1"
+version: "2.11.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-24"
+updated: "2026-12-01"
 created: "2026-11-19"
 observed_at: "2026-11-19"
 reviewed_at: "2026-11-20"
@@ -337,44 +337,46 @@ of per-task P80s.
 
 ##### Parallel work dispatch
 
-`scripts/operations/work_dispatch.py` runs the work units of a JSON plan as shell
-or provider workers, each in its own Git worktree. A unit names its command, or
-a `provider` with `name` (`claude` or `codex`), `model`, `prompt` and
-`max_budget_usd` (at most 5), plus dependencies, owned paths and shared
-resources (for example `port:5432`, `registry:writer`). A plan with a provider
-unit also names the brief `session`, `request_revision` and `brief_revision`;
-right before the spawn the dispatcher runs the brief's `check ... dispatch`
-for the unit's owned paths and fails the unit if the brief does not allow it.
-A provider worker runs the installed CLI non-interactively (Claude:
-`--print --safe-mode --restricted`, file tools only and denied the private
-HOME, `--max-budget-usd`) with the network, its binary and its credential file
-read-only and a private HOME added to the same read-only-root boundary; its
-session, cost and error from the final JSON go to the report, a provider error
-fails the unit, and a result whose patch or log holds a credential value (also
-base64, hex, URL- or JSON-escaped) or whose patch holds binary content or a
-link is rejected and its log wiped. The worker has no network-capable tool; only the
-CLI process uses the shared network, a monitored boundary rather than a block.
-A Codex unit's model gets a shell, so it never shares the host network
-(ENVIRONMENT-CONSTRAINTS R173): the sandbox runs inside a `pasta` network
-namespace that forwards no port either way, does not map its gateway to the
-host and uses 198.18.0.0/24; a setup step makes every non-global IPv4 range
-(private, CGNAT, link-local, special, documentation, benchmark, multicast and
-reserved) and the host's own public addresses unreachable before bubblewrap
-drops every capability, and the worker resolves names through the
-first public upstream nameserver. Without one the unit is refused. The host
-needs the `passt` package and an AppArmor profile that lets `/usr/bin/pasta`
-create user namespaces (`/etc/apparmor.d/pasta-userns`, the same form as
-`lxc-unshare`); without it pasta fails with `uid_map: Operation not
-permitted`.
+`scripts/operations/work_dispatch.py` runs the work units of a JSON plan. A unit
+is either a shell `command` or a `native` unit, and a plan holds only one kind.
+Both name dependencies, owned paths and shared resources (for example
+`port:5432`, `registry:writer`). A native plan also names the brief `session`,
+`request_revision` and `brief_revision`. No external provider CLI worker, API key, model SDK or USD
+budget is involved.
+
+A shell unit runs its `command` in its own Git worktree under bubblewrap with no
+network, and its patch is integrated on the base commit. A native unit
+`{"id": ..., "native": {"role": "<canonical role>"}, "owned_paths": [...],
+"depends_on": [...], "timeout": seconds}` is run by a subagent of the parent's
+own provider session (the Claude Code Agent tool or Codex native subagents) in
+the shared work tree. The dispatcher only brokers it in three steps:
+`claim` runs the brief's `check ... dispatch` for the unit's owned paths, fails
+the unit if the brief does not allow it, takes the leases and prints the
+envelope for the child; `settle --child CHILD_ID` checks the changed paths, the
+HEAD and the lease and then frees the leases; `release` cancels, and the parent
+stops the child itself. The child id is the one the provider reported, never one
+a script invents. The claim snapshot covers changed, untracked and ignored
+files with their index state and mode, plus `.git/config` and `.git/hooks`; a
+change is accepted only under the unit's own paths, a running sibling's owned
+paths or the exact paths a settled sibling recorded, and an owned symlink is
+refused. Changes inside an ignored or nested-repository directory are not seen.
+`integrate` first refuses any change since the first claim that no settled unit
+recorded, then runs the plan's checks with the parent's own permissions, each
+within `integration_timeout`, killing a timed-out check's process group, and
+honours `cancel`. The native `timeout` (1 to 86400 seconds, default 1800) is the
+lease lifetime. Claim records and leases live outside the work tree, under
+`$XDG_STATE_HOME/hy-home/dispatch/`, so a child cannot rewrite them; a state
+directory inside the work tree is refused. The plan file must not change
+between `claim` and `integrate`, because its digest names the run.
 A unit starts only when every dependency succeeded and it holds leases on all its
 owned paths and shared resources; each lease carries a rising fencing
 generation, and a result from an expired or taken-over lease is refused, as is
 a result that changes anything outside its owned paths, renames included. When
-a managed worker ends, its owned control group and processes are stopped
+a managed shell worker ends, its owned control group and processes are stopped
 before its result is read. A failed
 unit blocks only its descendants; a cancel stops running workers and the
-integration check and starts nothing new. When every unit succeeds, the patches
-apply in turn to the base commit and the integration check runs again within
+integration check and starts nothing new. When every shell unit succeeds, the
+patches apply in turn to the base commit and the integration check runs again within
 `integration_timeout` (default 600 seconds); a worker's success never stands in
 for the integrated result. Each daily analysis run removes worker logs and
 patches 30 days after a finished run's report and the run folder after 90 days,
@@ -390,11 +392,20 @@ described by the environment guide.
 python3 scripts/operations/work_dispatch.py run PLAN.json
 python3 scripts/operations/work_dispatch.py cancel
 python3 scripts/operations/work_dispatch.py cleanup
+python3 scripts/operations/work_dispatch.py claim PLAN.json UNIT
+python3 scripts/operations/work_dispatch.py settle PLAN.json UNIT --child CHILD_ID
+python3 scripts/operations/work_dispatch.py release PLAN.json UNIT
+python3 scripts/operations/work_dispatch.py integrate PLAN.json
 ```
 
-Leases and run records live in `.workspace-capture/dispatch/`. `cleanup` stops
-the workers of a run whose dispatcher died, removes its worktrees and releases
-its path leases only after verified owned-resource absence. Environment
+`run`, `cancel` and `cleanup` serve shell units; `claim`, `settle`, `release`
+and `integrate` serve native units.
+
+Shell leases and run records live in `.workspace-capture/dispatch/`. `cleanup`
+stops the workers of a shell run whose dispatcher died, removes its worktrees and
+releases its path leases only after verified owned-resource absence; a native
+lease ends at `settle`, `release` or its timeout. Native run reports stay under
+the native state directory and are not yet read by `observe`. Environment
 reservations remain charged while a child/control group is live or unknown.
 Measure a parallel gain against the same plan with one worker,
 setup and integration included, and state the sample size.

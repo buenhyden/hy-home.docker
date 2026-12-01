@@ -1,6 +1,6 @@
 ---
 title: "P16 Acceptance Task"
-version: "0.2.0"
+version: "0.2.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -90,7 +90,7 @@ environment E, owner acceptance A):
 | 163 | P09 | done | shared memory round trip reused | accepted | none |
 | 164 | P10 | done | scheduled run (TSK-0108 E22), Claude (E15) and Codex (E23) capture observed | accepted | none: accepted 2026-12-01 in TSK-0108 |
 | 165 | P11 | done | real forecast and outcome | accepted | none (calibration needs 20 samples) |
-| 166 | P12 | done, Codex in the egress-limited namespace (TSK-0110 E22, E23) | two-worker Claude run and cancel; real Codex worker run (TSK-0110 E30) | pending | owner acceptance; the 3.2.0 request replaces the external CLI launcher with native in-session subagents (C03), observed separately from E30 |
+| 166 | P12 | done, Codex in the egress-limited namespace (TSK-0110 E22, E23) | two-worker Claude run and cancel; real Codex worker run (TSK-0110 E30) | pending | owner acceptance; the 3.2.0 request replaced the external CLI launcher with native in-session subagents (C03, SPEC-0276 TSK-0005 E08), observed separately from E30 |
 | 167 | P13 | done | read-only real report | accepted | none (effects unobserved by design) |
 | 168 | P14 | done | read-only real selection | accepted | none: TSK-0112 E15 (555 tests with the repository venv) and E16 (hosted pass on the fixed head) resolve its open rows; job recreation is seen at the next owner `up` |
 | 169 | P15 | done | owned removal (TSK-0113 E05) | accepted | none |

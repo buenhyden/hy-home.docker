@@ -554,116 +554,243 @@ class DispatchTests(unittest.TestCase):
         self.assertEqual("failed", report["integration"]["status"])
         self.assertEqual(1, len(git(self.repo, "worktree", "list").splitlines()))
 
-    def provider_unit(self, uid: str, owned: str, **spec) -> dict:
+    # C03: a native unit is run by a child of the parent's provider session;
+    # the dispatcher claims, settles, releases and integrates, never spawns.
+    def native_unit(self, uid: str, *owned: str, depends=(), timeout=60) -> dict:
         return {
             "id": uid,
-            "provider": {
-                "name": "claude",
-                "model": "claude-haiku-5-5",
-                "prompt": f"write {owned}",
-                "max_budget_usd": 0.25,
-                **spec,
-            },
-            "owned_paths": [owned],
-            "timeout": 30,
+            "native": {"role": "doc-writer"},
+            "owned_paths": list(owned),
+            "depends_on": list(depends),
+            "timeout": timeout,
         }
 
-    def provider_run(self, units, fresh=True, script=None) -> dict:
-        def launch(spec):
-            owned = spec["prompt"].split()[-1]
-            body = script or (
-                f"sleep 1; echo done > {owned}; echo"
-                ' \'{"type":"result","subtype":"success","is_error":false,'
-                '"session_id":"s-1","total_cost_usd":0.01,"num_turns":2}\''
-            )
-            return ["sh", "-c", body], {"binds": [], "env": {}, "share_net": True}
+    def native_plan(self, units, checks=()) -> dict:
+        return {
+            "task": "TSK-TEST",
+            "session": "s",
+            "request_revision": "r" * 32,
+            "brief_revision": "7",
+            "units": units,
+            "integration_checks": [list(c) for c in checks],
+        }
 
-        brief = mock.Mock(return_value=None if fresh else "brief is stale")
-        with (
-            mock.patch.object(dispatch.dispatch_providers, "launch", launch),
-            mock.patch.object(dispatch, "_brief_problem", brief),
-        ):
-            report = self.run_plan(units, session="s", request_revision="r" * 32)
-        return report, brief
+    def brief(self, problem=None):
+        brief = mock.patch.object(dispatch, "_brief_problem", return_value=problem)
+        self.addCleanup(brief.stop)
+        return brief.start()
 
-    def test_provider_units_run_together_and_report_their_session_and_cost(self):
-        report, brief = self.provider_run(
-            [self.provider_unit("a", "a.txt"), self.provider_unit("b", "b.txt")]
+    def test_two_native_children_settle_in_parallel_and_integrate(self) -> None:
+        brief = self.brief()
+        plan = self.native_plan(
+            [self.native_unit("a", "a.txt"), self.native_unit("b", "b.txt")],
+            checks=[["test", "-f", "a.txt"], ["test", "-f", "b.txt"]],
         )
+        first = dispatch.claim(self.repo, self.state, plan, "a")
+        second = dispatch.claim(self.repo, self.state, plan, "b")
+        self.assertEqual(["a.txt"], first["owned_paths"])
+        self.assertEqual("r" * 32, first["request_revision"])
+        self.assertTrue(first["fence"])
+        (self.repo / "a.txt").write_text("a\n")
+        (self.repo / "b.txt").write_text("b\n")
+        # A sibling's change under its own path is not charged to this unit.
+        settled = dispatch.settle(self.repo, self.state, plan, "a", "agent-a")
+        self.assertEqual(("succeeded", ["a.txt"]),
+                         (settled["status"], settled["changed"]))  # fmt: skip
+        self.assertEqual(
+            "succeeded",
+            dispatch.settle(self.repo, self.state, plan, "b", "agent-b")["status"],
+        )
+        self.assertEqual("b.txt", second["owned_paths"][0])
+        report = dispatch.integrate_native(self.repo, self.state, plan)
         self.assertEqual("succeeded", report["status"], report)
-        for entry in report["units"]:
-            self.assertEqual(
-                ("claude", "s-1", 0.01, False),
-                tuple(
-                    entry["provider"][k]
-                    for k in ("name", "session_id", "cost_usd", "is_error")
-                ),
-            )
-        self.assertLess(report["elapsed_seconds"], 1.9)  # the two overlapped
+        self.assertEqual("passed", report["integration"]["status"])
+        children = {u["id"]: u["native_child"] for u in report["units"]}
+        self.assertEqual({"a": "agent-a", "b": "agent-b"}, children)
         self.assertEqual(
             [
-                mock.call(self.repo, mock.ANY, ["a.txt"]),
-                mock.call(self.repo, mock.ANY, ["b.txt"]),
+                mock.call(self.repo, plan, ["a.txt"]),
+                mock.call(self.repo, plan, ["b.txt"]),
             ],
-            sorted(brief.call_args_list, key=str),
+            brief.call_args_list,
         )
 
-    def test_a_stale_brief_starts_no_provider_worker(self):
-        report, _ = self.provider_run([self.provider_unit("a", "a.txt")], fresh=False)
-        (entry,) = report["units"]
+    def test_a_native_change_outside_every_owned_path_is_rejected(self) -> None:
+        self.brief()
+        plan = self.native_plan([self.native_unit("a", "a.txt")])
+        dispatch.claim(self.repo, self.state, plan, "a")
+        (self.repo / "a.txt").write_text("a\n")
+        (self.repo / "base.txt").write_text("changed\n")
+        result = dispatch.settle(self.repo, self.state, plan, "a", "agent-a")
+        self.assertEqual("rejected", result["status"])
+        self.assertIn("base.txt", result["reason"])
+        # The lease is free again after the refusal.
+        self.assertIsNotNone(
+            dispatch.Leases(self.state).acquire(["path:a.txt"], "probe", 10)
+        )
+
+    def test_overlapping_claims_and_unsettled_dependencies_are_refused(self) -> None:
+        self.brief()
+        plan = self.native_plan(
+            [
+                self.native_unit("a", "docs"),
+                self.native_unit("b", "docs/x.md"),
+                self.native_unit("c", "c.txt", depends=["a"]),
+            ]
+        )
+        dispatch.claim(self.repo, self.state, plan, "a")
+        with self.assertRaisesRegex(dispatch.PlanError, "held"):
+            dispatch.claim(self.repo, self.state, plan, "b")
+        with self.assertRaisesRegex(dispatch.PlanError, "depends"):
+            dispatch.claim(self.repo, self.state, plan, "c")
+
+    def test_a_stale_brief_claims_nothing(self) -> None:
+        self.brief("brief is stale")
+        plan = self.native_plan([self.native_unit("a", "a.txt")])
+        with self.assertRaisesRegex(dispatch.PlanError, "brief is stale"):
+            dispatch.claim(self.repo, self.state, plan, "a")
+        self.assertIsNotNone(
+            dispatch.Leases(self.state).acquire(["path:a.txt"], "probe", 10)
+        )
+
+    def test_release_cancels_and_a_cancelled_unit_cannot_settle(self) -> None:
+        self.brief()
+        plan = self.native_plan([self.native_unit("a", "a.txt")])
+        dispatch.claim(self.repo, self.state, plan, "a")
         self.assertEqual(
-            ("failed", "brief is stale"), (entry["status"], entry["reason"])
+            "cancelled", dispatch.release(self.repo, self.state, plan, "a")["status"]
         )
-        self.assertNotIn("started", entry)
-
-    def test_a_provider_error_result_fails_the_unit(self):
-        script = (
-            "echo done > a.txt; echo"
-            ' \'{"type":"result","subtype":"error_max_budget_usd","is_error":true}\''
+        with self.assertRaisesRegex(dispatch.PlanError, "not running"):
+            dispatch.settle(self.repo, self.state, plan, "a", "agent-a")
+        self.assertEqual(
+            "failed", dispatch.integrate_native(self.repo, self.state, plan)["status"]
         )
-        report, _ = self.provider_run([self.provider_unit("a", "a.txt")], script=script)
-        (entry,) = report["units"]
-        self.assertEqual("failed", entry["status"])
-        self.assertTrue(entry["provider"]["is_error"])
 
-    def test_a_result_holding_a_credential_value_is_rejected_and_wiped(self):
-        with mock.patch.object(
-            dispatch.dispatch_providers,
-            "leaks",
-            side_effect=lambda _p, data: b"done" in data,
-        ):
-            report, _ = self.provider_run([self.provider_unit("a", "a.txt")])
-        (entry,) = report["units"]
-        self.assertEqual(("rejected", "result holds a credential value"),
-                         (entry["status"], entry["reason"]))  # fmt: skip
-        log = self.state / "runs" / report["run_id"] / "a.log"
-        self.assertEqual(b"", log.read_bytes())
+    def test_a_settle_after_the_lease_was_taken_over_is_refused(self) -> None:
+        self.brief()
+        plan = self.native_plan([self.native_unit("a", "a.txt", timeout=1)])
+        dispatch.claim(self.repo, self.state, plan, "a")
+        time.sleep(1.2)
+        taken = dispatch.Leases(self.state).acquire(["path:a.txt"], "other", 60)
+        self.assertIsNotNone(taken)
+        (self.repo / "a.txt").write_text("a\n")
+        result = dispatch.settle(self.repo, self.state, plan, "a", "agent-a")
+        self.assertEqual(("rejected", "stale lease"),
+                         (result["status"], result["reason"]))  # fmt: skip
 
-    def test_a_provider_binary_or_link_result_is_rejected(self):
-        ok = ' echo \'{"type":"result","subtype":"success","is_error":false}\''
-        for body in ("printf '\\000\\001' > a.txt;", "ln -s /tmp/home a.txt;"):
-            with self.subTest(body=body):
-                report, _ = self.provider_run(
-                    [self.provider_unit("a", "a.txt")], script=body + ok
-                )
-                (entry,) = report["units"]
-                self.assertEqual(
-                    ("rejected", "provider result holds a binary or link"),
-                    (entry["status"], entry["reason"]),
-                )
+    def test_a_write_into_a_sibling_that_is_not_running_is_refused(self) -> None:
+        self.brief()
+        plan = self.native_plan(
+            [self.native_unit("a", "a.txt"),
+             self.native_unit("b", "b.txt", depends=["a"])]
+        )  # fmt: skip
+        dispatch.claim(self.repo, self.state, plan, "a")
+        (self.repo / "a.txt").write_text("a\n")
+        (self.repo / "b.txt").write_text("planted\n")
+        result = dispatch.settle(self.repo, self.state, plan, "a", "agent-a")
+        self.assertEqual("rejected", result["status"])
+        self.assertIn("b.txt", result["reason"])
 
-    def test_provider_plans_need_a_brief_identity_and_a_valid_spec(self):
-        good = self.provider_unit("a", "a.txt")
-        for plan in (
-            {"units": [good]},  # no session or request revision
-            {"units": [self.provider_unit("a", "a.txt", max_budget_usd=50)],
-             "session": "s", "request_revision": "r" * 32},
-            {"units": [{**good, "command": ["true"]}], "session": "s",
-             "request_revision": "r" * 32},
-        ):  # fmt: skip
-            with self.subTest(plan=plan):
+    def test_ignored_files_git_control_index_mode_and_links_are_seen(self) -> None:
+        (self.repo / ".gitignore").write_text("*.local\n")
+        git(self.repo, "add", ".gitignore")
+        git(self.repo, "commit", "-q", "-m", "ignore")
+        (self.repo / "base.txt").write_text("dirty before\n")  # outside ownership
+        changes = {
+            "ignored file": lambda: (self.repo / "x.local").write_text("x\n"),
+            "git config": lambda: git(self.repo, "config", "core.x", "1"),
+            "index only": lambda: git(self.repo, "add", "base.txt"),
+            "mode only": lambda: os.chmod(self.repo / "base.txt", 0o755),
+            "owned link": lambda: (self.repo / "a.txt").symlink_to("/etc/hostname"),
+        }
+        self.brief()
+        for name, change in changes.items():
+            with self.subTest(change=name):
+                plan = self.native_plan([self.native_unit("a", "a.txt")])
+                plan["task"] = name  # a fresh run for each case
+                dispatch.claim(self.repo, self.state, plan, "a")
+                change()
+                result = dispatch.settle(self.repo, self.state, plan, "a", "agent-a")
+                self.assertEqual("rejected", result["status"], result)
+                git(self.repo, "reset", "-q")
+                os.chmod(self.repo / "base.txt", 0o644)
+                for leftover in ("x.local", "a.txt"):
+                    (self.repo / leftover).unlink(missing_ok=True)
+
+    def test_native_state_inside_the_work_tree_is_refused(self) -> None:
+        self.brief()
+        plan = self.native_plan([self.native_unit("a", "a.txt")])
+        with self.assertRaisesRegex(dispatch.PlanError, "outside the work tree"):
+            dispatch.claim(self.repo, self.repo / ".state", plan, "a")
+
+    def test_native_timeouts_must_be_finite_and_bounded(self) -> None:
+        for value in (float("nan"), float("inf"), 0, -1, 10**6, "60", True):
+            with self.subTest(value=value):
+                plan = self.native_plan([self.native_unit("a", "a.txt", timeout=value)])
                 with self.assertRaises(dispatch.PlanError):
                     dispatch._validate(plan)
+
+    def test_a_unit_is_claimed_once_and_a_result_is_never_released(self) -> None:
+        self.brief()
+        plan = self.native_plan([self.native_unit("a", "a.txt")])
+        dispatch.claim(self.repo, self.state, plan, "a")
+        with self.assertRaisesRegex(dispatch.PlanError, "already claimed"):
+            dispatch.claim(self.repo, self.state, plan, "a")
+        dispatch.settle(self.repo, self.state, plan, "a", "agent-a")
+        with self.assertRaisesRegex(dispatch.PlanError, "not running"):
+            dispatch.release(self.repo, self.state, plan, "a")
+
+    def test_integrate_refuses_a_change_no_unit_settled(self) -> None:
+        self.brief()
+        plan = self.native_plan([self.native_unit("a", "a.txt")], checks=[["true"]])
+        dispatch.claim(self.repo, self.state, plan, "a")
+        (self.repo / "a.txt").write_text("a\n")
+        dispatch.settle(self.repo, self.state, plan, "a", "agent-a")
+        (self.repo / "late.txt").write_text("written after the settle\n")
+        report = dispatch.integrate_native(self.repo, self.state, plan)
+        self.assertEqual("failed", report["status"])
+        self.assertIn("late.txt", report["integration"]["reason"])
+
+    def test_integration_honours_cancel_and_kills_a_timed_out_group(self) -> None:
+        self.brief()
+        plan = self.native_plan(
+            [self.native_unit("a", "a.txt")],
+            checks=[["sh", "-c", "sleep 30 & sleep 30"]],
+        )
+        plan["integration_timeout"] = 1
+        dispatch.claim(self.repo, self.state, plan, "a")
+        dispatch.settle(self.repo, self.state, plan, "a", "agent-a")
+        started = time.monotonic()
+        report = dispatch.integrate_native(self.repo, self.state, plan)
+        self.assertLess(time.monotonic() - started, 10)
+        self.assertEqual("failed", report["status"])
+        dispatch.cancel(self.state)
+        self.assertEqual(
+            "cancelled",
+            dispatch.integrate_native(self.repo, self.state, plan)["status"],
+        )
+
+    def test_native_plans_need_a_brief_identity_and_one_kind(self) -> None:
+        good = self.native_unit("a", "a.txt")
+        for plan in (
+            {"units": [good]},  # no session or request revision
+            {"units": [{**good, "native": {}}], "session": "s",
+             "request_revision": "r" * 32},
+            {"units": [{**good, "command": ["true"]}], "session": "s",
+             "request_revision": "r" * 32},
+            {"units": [{**good, "provider": {"name": "claude"}}],
+             "session": "s", "request_revision": "r" * 32},
+            {"units": [good, unit("b", "true", owned=["b.txt"])],
+             "session": "s", "request_revision": "r" * 32},  # mixed kinds
+        ):  # fmt: skip
+            with self.subTest(plan=json.dumps(plan)[:80]):
+                with self.assertRaises(dispatch.PlanError):
+                    dispatch._validate(plan)
+        with self.assertRaisesRegex(dispatch.PlanError, "native"):
+            self.run_plan([good], session="s", request_revision="r" * 32)
+        # A native child starts no local process, so no worker budget applies.
+        long = self.native_unit("a", "a.txt", timeout=dispatch.NATIVE_TIMEOUT)
+        dispatch._validate(self.native_plan([long]))
 
     def test_a_failed_admission_observation_fails_the_unit_not_the_run(self) -> None:
         from scripts.operations.lab import LabError
@@ -729,6 +856,14 @@ class RunLifetimeTests(unittest.TestCase):
         self.assertTrue((held / "a.process.json").exists())
         self.assertTrue((other / "a.log").exists())
         self.assertTrue((running / "a.log").exists())
+        # C03: a native run and its claim records expire with it.
+        native = made("native-0123456789abcdef", 100)
+        records = state / "native" / "0123456789abcdef"
+        records.mkdir(parents=True)
+        (records / "a.json").write_text("{}")
+        dispatch.expire_runs(state)
+        self.assertFalse(native.exists())
+        self.assertFalse(records.exists())
 
 
 if __name__ == "__main__":
