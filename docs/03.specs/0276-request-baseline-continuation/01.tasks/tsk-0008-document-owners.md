@@ -1,6 +1,6 @@
 ---
 title: "Document Owners Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -57,7 +57,7 @@ On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C05-DOCUMENT-
 - Already done and only re-checked: D32-HOOK-02 (TSK-0004) and D32-SKILL-02 (TSK-0006).
 - PR 1 ran four native doc-writer units through `work_dispatch.py` claim, settle and integrate in this session (plan `SPEC-0276-TSK-0008`, brief c05-owners revision 1): U1 split `documentation-protocol.md` into `document-relations.md` (DOCUMENT-RELATIONS-R1..R39 from R7..R45) and `document-versioning.md` (R1..R29 from R60..R64 and R163..R186); U2 moved check routing from `quality-standards.md`, `github-governance.md`, `git-workflow.md` and `task-checklists.md` into `validation-routing.md` (R1..R142) and GitHub approval rows into APPROVAL-BOUNDARIES R56..R63; U3 split `harness-maintenance.md` into `shared-memory.md`, `session-observability.md` and `task-execution.md` and replaced duplicate procedure prose in `environment-constraints.md` with links; U4 deduped the two vocabularies, removed Git history as the record of removed documents from bootstrap, `.agents/README.md`, `repository-map.md`, `sdlc.md` and ADRs 0032, 0034, 0037 and 0051, and added the native capability status table.
 - The parent registered the six paths first, repointed 51 durable files from moved anchors, updated `scripts/manifest.yaml` doc consumers, added a script routing table to `harness-maintenance.md`, raised changed versions and re-rendered provider surfaces.
-- New documents must start at `draft` (registry initial status; hosted CI passes no transition-override file), and the script manifest accepts only an active authority, so the six owners start as drafts at 0.1.0 (DOCUMENT-VERSIONING-R1) and `harness-maintenance.md` stays the manifest authority until a follow-up change activates them.
+- New documents must start at `draft` (registry initial status; hosted CI passes no transition-override file), and the script manifest accepts only an active authority, so the six owners start as drafts at 0.1.0 (DOCUMENT-VERSIONING-R1) and `harness-maintenance.md` stays the manifest authority until a follow-up change activates them; that change (PR after #1397) set all six to `active` 1.0.0 and moved the nine script authorities to them.
 - Independent read-only review (code-reviewer, separate context) found and the parent fixed: the candidate-expiry text in `session-observability.md` that contradicted R146 and the code; POSTFLIGHT-CHECKLIST-R2, restored to Git history as the recovery boundary for a change while retired document content comes from its current owner; GITHUB-GOVERNANCE-R75 (merge only a requested PR after required checks), lost as a false duplicate and restored as APPROVAL-BOUNDARIES-R64; the Task-record evidence of VALIDATION-ROUTING-R35; a stale `.agents/README.md` path, link labels, the R136 range and two version-history phrases in ADR-0037; and an ADR-0037 decision driver whose meaning had changed, restored.
 
 ###### Lifecycle Events
@@ -86,6 +86,7 @@ On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C05-DOCUMENT-
 | E06 | AC-0009 | W8 | review | PR 1 staged diff | Read-only code-reviewer in a separate context | `review of moved rules, meaning, Git-history wording, repoints and duplicates` | 0 | FAIL | One high and four medium findings, all fixed in this change as recorded under Work Performed; low findings fixed or recorded under Blockers and Decisions | true | - |
 | E07 | AC-0009 | W8 | automated | PR #1397 head `040b3637d` | Hosted CI candidate-core | `python -m unittest tests.validation.test_script_manifest` | 1 | FAIL | `test_workspace_runtime_owner_rejects_a_third_profile_with_the_same_type`: its alias fixture copied the workspace-maintenance profile with the new `additional_paths`, so the registry reported a path overlap | true | - |
 | E08 | AC-0009 | W8 | automated | Candidate with the fixture copying the profile without `additional_paths` | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_script_manifest` | 0 | PASS | 60 tests OK | true | E07 |
+| E09 | AC-0009 | W8 | automated | Activation change: the six owners `draft` to `active` at 1.0.0 and the three maintenance guides as manifest authority of their nine scripts | Python 3.12 (.venv) | `python scripts/validation/check-script-manifest.py` | 0 | PASS | Manifest valid with the new authorities; metadata check-changed 0 violations | true | - |
 
 ##### Resolution Links
 
@@ -97,7 +98,7 @@ E08 resolves E07.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0009 | accept | pending | E01,E02,E03,E04 | #remaining-conditions | - | @buenhyden | - |
+| AC-0009 | accept | pending | E01,E02,E03,E04,E08,E09 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

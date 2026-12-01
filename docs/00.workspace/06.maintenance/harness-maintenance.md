@@ -1,6 +1,6 @@
 ---
 title: "Harness Maintenance"
-version: "2.12.0"
+version: "2.13.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
@@ -58,8 +58,7 @@ Each area has one guide; this guide keeps the entry point, end-of-work cleanup a
 - Session capture, redaction, retention, scheduled analysis, candidate expiry, run logs, improvement candidates and the observe report: [session observability maintenance](session-observability.md).
 - Task forecasts, work breakdown, native and shell dispatch, leases, integration, cancellation and managed-execution recovery: [task execution maintenance](task-execution.md).
 
-This guide remains the manifest authority for these scripts while the three
-guides above are drafts; each script's procedure is in the guide named here.
+Each script's procedure and manifest authority is the guide named here.
 
 | Script | Procedure |
 | --- | --- |

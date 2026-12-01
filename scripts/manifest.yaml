@@ -787,7 +787,7 @@ files:
   - tests/lib/ops/test_compose_start.py
 - path: scripts/lib/ops/dispatch_process.py
   kind: library
-  authority: docs/00.workspace/06.maintenance/harness-maintenance.md
+  authority: docs/00.workspace/06.maintenance/task-execution.md
   lifecycle: active
   mutation: runtime
   consumers:
@@ -810,7 +810,7 @@ files:
   - tests/lib/ops/test_docs_retrieval_eval.py
 - path: scripts/lib/ops/environment_admission.py
   kind: library
-  authority: docs/00.workspace/06.maintenance/harness-maintenance.md
+  authority: docs/00.workspace/06.maintenance/task-execution.md
   lifecycle: active
   mutation: runtime
   consumers:
@@ -822,7 +822,7 @@ files:
   - tests/lib/ops/test_environment_admission.py
 - path: scripts/lib/ops/memory_capacity.py
   kind: library
-  authority: docs/00.workspace/06.maintenance/harness-maintenance.md
+  authority: docs/00.workspace/06.maintenance/shared-memory.md
   lifecycle: active
   mutation: runtime
   consumers:
@@ -835,7 +835,7 @@ files:
   - tests/validation/test_agent_memory_capacity.py
 - path: scripts/lib/ops/memory_cli.py
   kind: library
-  authority: docs/00.workspace/06.maintenance/harness-maintenance.md
+  authority: docs/00.workspace/06.maintenance/shared-memory.md
   lifecycle: active
   mutation: runtime
   consumers:
@@ -1103,7 +1103,7 @@ files:
   - tests/validation/test_script_manifest.py
 - path: scripts/operations/agent_memory.py
   kind: operations
-  authority: docs/00.workspace/06.maintenance/harness-maintenance.md
+  authority: docs/00.workspace/06.maintenance/shared-memory.md
   lifecycle: active
   mutation: runtime
   consumers:
@@ -1198,7 +1198,7 @@ files:
   - tests/validation/test_p03_notebook_models.py
 - path: scripts/operations/observe.py
   kind: operations
-  authority: docs/00.workspace/06.maintenance/harness-maintenance.md
+  authority: docs/00.workspace/06.maintenance/session-observability.md
   lifecycle: active
   mutation: none
   consumers:
@@ -1346,7 +1346,7 @@ files:
   - tests/lib/ops/test_secret_structure.py
 - path: scripts/operations/session_analysis.py
   kind: operations
-  authority: docs/00.workspace/06.maintenance/harness-maintenance.md
+  authority: docs/00.workspace/06.maintenance/session-observability.md
   lifecycle: active
   mutation: runtime
   consumers:
@@ -1413,7 +1413,7 @@ files:
   - tests/lib/supply_chain/test_ledger_rebind.py
 - path: scripts/operations/task_forecast.py
   kind: operations
-  authority: docs/00.workspace/06.maintenance/harness-maintenance.md
+  authority: docs/00.workspace/06.maintenance/task-execution.md
   lifecycle: active
   mutation: runtime
   consumers:
@@ -1436,7 +1436,7 @@ files:
   - tests/validation/test_validator_entrypoints.py
 - path: scripts/operations/work_dispatch.py
   kind: operations
-  authority: docs/00.workspace/06.maintenance/harness-maintenance.md
+  authority: docs/00.workspace/06.maintenance/task-execution.md
   lifecycle: active
   mutation: runtime
   consumers:

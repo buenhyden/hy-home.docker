@@ -1,8 +1,8 @@
 ---
 title: "Document Relations"
-version: "0.1.0"
+version: "1.0.0"
 type: "governance/policy"
-status: "draft"
+status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
