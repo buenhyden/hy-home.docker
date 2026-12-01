@@ -245,6 +245,40 @@ class PublicSuiteRegistryTests(unittest.TestCase):
                     contract.select_public_suites(public, "changed", (path,)),
                 )
 
+    def test_a_wiki_contract_change_selects_its_consumers_only(self) -> None:
+        # C07 (D-05): the wiki consumer contract is read by the wiki checkers
+        # and their tests, not by Compose, supply-chain or document checks.
+        public = contract.parse_public_gate_contract(
+            contract.load_contract_document(ROOT)
+        )
+        path = "infra/09-platform-ops/project-registration/wiki-consumer/wiki-consumer.json"
+        selected = contract.select_public_suites(public, "changed", (path,))
+        self.assertEqual(("repository-integrity",), selected)
+        roots = set(
+            contract.public_root_gate_ids(public, selected, changed_paths=(path,))
+        )
+        self.assertIn("leaf.wiki-contract-regressions", roots)
+        self.assertFalse(
+            roots
+            & {
+                "leaf.compose-baseline-regressions",
+                "leaf.repository-integrity-regressions",
+                "leaf.local-tech-stack-version-drift",
+            }
+        )
+        # Any other infrastructure change still reaches the wiki consumers
+        # through the operations aggregate.
+        other = "infra/04-data/dev-db/pg/provision/project.py"
+        self.assertIn(
+            "operations", contract.select_public_suites(public, "changed", (other,))
+        )
+        aggregate = next(
+            node
+            for node in contract.load_contract_document(ROOT)["gate_nodes"]
+            if node["gate_id"] == "local.template-security-baseline"
+        )
+        self.assertIn("leaf.wiki-contract-regressions", aggregate["children"])
+
     def test_public_profiles_and_changed_path_impacts_are_closed(self) -> None:
         document = contract.load_contract_document(ROOT)
         public = contract.parse_public_gate_contract(document)
@@ -553,6 +587,7 @@ class PublicSuiteRegistryTests(unittest.TestCase):
             "leaf.repository-integrity-regressions",
             "leaf.execution-environment-regressions",
             "leaf.supply-chain-fixture-policy",
+            "leaf.wiki-contract-regressions",
             "leaf.workflow-contract-regressions",
         }
         self.assertEqual(hosted_units, set(contract.HOSTED_UNIT_GATE_IDS))

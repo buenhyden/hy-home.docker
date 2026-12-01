@@ -103,6 +103,7 @@ _OPTIONAL_CHANGED_ROOT_GATE_IDS = (
     "leaf.repository-integrity-regressions",
     "leaf.execution-environment-regressions",
     "leaf.storybook-contract",
+    "leaf.wiki-contract-regressions",
     "local.workflow-harness",
 )
 _RESERVED_JOB_NAMES = frozenset({"candidate-quality", "main-security"})
@@ -120,6 +121,7 @@ HOSTED_UNIT_GATE_IDS = frozenset(
         "leaf.repository-integrity-regressions",
         "leaf.execution-environment-regressions",
         "leaf.supply-chain-fixture-policy",
+        "leaf.wiki-contract-regressions",
         "leaf.workflow-contract-regressions",
     }
 )
@@ -148,6 +150,9 @@ _LOCAL_AGGREGATE_CHILDREN = {
         # Added 2026-08-29. Carries the failing-case suite for both Compose
         # baseline gates into the local profiles.
         "leaf.compose-baseline-regressions",
+        # C07 2026-12-02: the wiki consumer contract tests split out of the
+        # Compose-baseline bundle stay reachable from the same route.
+        "leaf.wiki-contract-regressions",
         # R01 2026-11-23: the LAB and execution-admission consumers split out
         # of the Compose-baseline bundle stay reachable from the same route.
         "leaf.execution-environment-regressions",
@@ -445,6 +450,7 @@ class PublicValidatorRoute:
 class ChangedSuiteRule:
     prefixes: tuple[str, ...]
     suites: tuple[str, ...]
+    exclude_prefixes: tuple[str, ...] = ()
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
@@ -977,7 +983,7 @@ def parse_public_gate_contract(
         rule_path = f"public_gate/changed_path_rules[{index}]"
         _require_fields(
             record,
-            frozenset({"prefixes", "suites"}),
+            frozenset({"prefixes", "suites", "exclude_prefixes"}),
             frozenset({"prefixes", "suites"}),
             "ci-gate-changed-rules",
             rule_path,
@@ -1008,8 +1014,44 @@ def parse_public_gate_contract(
                 rule_path,
                 "changed-path rules must use unique canonical prefixes and suites",
             )
+        excluded = _strings(
+            record.get("exclude_prefixes", []),
+            "ci-gate-changed-rules",
+            f"{rule_path}/exclude_prefixes",
+        )
+        # C07 (D-05): a narrower path excluded here must be owned by its own
+        # explicit rule, so its real consumers replace this broad route.
+        if any(
+            not _valid_changed_prefix(prefix)
+            or not any(
+                _matches_changed_prefix(prefix.removesuffix("/"), owner)
+                and prefix.removesuffix("/") != owner.removesuffix("/")
+                for owner in prefixes
+            )
+            for prefix in excluded
+        ):
+            raise GateContractError(
+                "ci-gate-changed-rules",
+                rule_path,
+                "excluded prefixes must lie inside the rule's own prefixes",
+            )
         seen_prefixes.update(prefixes)
-        rules.append(ChangedSuiteRule(prefixes, suites))
+        rules.append(ChangedSuiteRule(prefixes, suites, excluded))
+    for rule in rules:
+        if any(
+            not any(
+                prefix == owner
+                for other in rules
+                if other is not rule
+                for owner in other.prefixes
+            )
+            for prefix in rule.exclude_prefixes
+        ):
+            raise GateContractError(
+                "ci-gate-changed-rules",
+                "public_gate/changed_path_rules",
+                "excluded prefixes require their own explicit consumer rule",
+            )
 
     raw_root_rules = _require_records(
         raw["changed_root_rules"],
@@ -1206,6 +1248,10 @@ def select_public_suites(
     for rule in contract.changed_rules:
         if any(
             _matches_changed_prefix(path, prefix)
+            and not any(
+                _matches_changed_prefix(path, excluded)
+                for excluded in rule.exclude_prefixes
+            )
             for path in changed_paths
             for prefix in rule.prefixes
         ):
