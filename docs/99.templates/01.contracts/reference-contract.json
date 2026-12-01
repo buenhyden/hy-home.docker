@@ -1,0 +1,143 @@
+{
+  "contract_id": "WORKSPACE-REFERENCE-POLICY",
+  "version": "1.0.0",
+  "authority": "2026-12-01 사용자 요청과 D06 설계",
+  "durable_sources": [
+    "docs/00.workspace/**",
+    "docs/01.*/**",
+    "docs/05.operations/**",
+    "docs/99.templates/**",
+    ".agents/**",
+    ".claude/**",
+    ".codex/**",
+    "root-documents",
+    "product-durable-contracts",
+    "public-content"
+  ],
+  "temporary_targets": [
+    "docs/02.architecture/**",
+    "docs/03.specs/**"
+  ],
+  "rules": [
+    {
+      "id": "REF-001",
+      "effect": "deny",
+      "source": "durable",
+      "target": "temporary-artifact-or-its-content"
+    },
+    {
+      "id": "REF-002",
+      "effect": "allow",
+      "source": "spec-plan-task",
+      "target": "own-package-or-durable-canonical"
+    },
+    {
+      "id": "REF-003",
+      "effect": "deny",
+      "source": "durable",
+      "target": "_workspace/**"
+    },
+    {
+      "id": "REF-004",
+      "effect": "deny",
+      "source": "durable",
+      "target": "git-history-as-content-reference"
+    },
+    {
+      "id": "REF-005",
+      "effect": "allow",
+      "source": "navigation-router",
+      "target": "registered-exact-stage-root-navigation-without-anchor"
+    },
+    {
+      "id": "REF-006",
+      "effect": "deny",
+      "source": "template-instance-example",
+      "target": "real-past-spec-id-or-trial-ledger"
+    },
+    {
+      "id": "REF-007",
+      "effect": "allow",
+      "source": "public-blog-example",
+      "target": "generic-provider-name-without-private-file-reference"
+    },
+    {
+      "id": "REF-008",
+      "effect": "deny",
+      "source": "outside-spec-plan-task-package",
+      "target": "spec-plan-task"
+    },
+    {
+      "id": "REF-009",
+      "effect": "allow",
+      "source": "temporary-architecture",
+      "target": "same-architecture-bundle-or-durable-only"
+    },
+    {
+      "id": "REF-010",
+      "effect": "deny",
+      "source": "outside-temporary-architecture-bundle",
+      "target": "temporary-architecture-artifact-or-content"
+    }
+  ],
+  "parsers": [
+    "commonmark",
+    "html",
+    "mdx",
+    "vault-wikilink",
+    "frontmatter-path"
+  ],
+  "incremental_scope": "changed-documents-and-actual-inbound-consumers",
+  "external_network_check": "scheduled-or-explicit",
+  "local_adoption_state": "separate-from-shared-core",
+  "stage_navigation_exception": {
+    "source_role": "registered-stage-navigation-router",
+    "target_paths": [
+      "docs/02.architecture",
+      "docs/02.architecture/",
+      "docs/02.architecture/README.md",
+      "docs/03.specs",
+      "docs/03.specs/",
+      "docs/03.specs/README.md"
+    ],
+    "anchor_allowed": false,
+    "target_role": "stage-scaffold-only",
+    "nested_package_readme_allowed": false,
+    "must_not_transclude_temporary_content": true
+  },
+  "evaluation": {
+    "classification_first": true,
+    "stage_root_navigation_is_temporary_artifact": false,
+    "protected_target_unclassified_or_conflicting": "error",
+    "hard_deny_applies_after_exact_navigation_classification": true,
+    "ordinary_unmatched_link": "normal-existence-anchor-and-boundary-validation",
+    "rule_array_order_defines_priority": false,
+    "allowed_link_still_validates_existence_and_visibility": true
+  },
+  "transition": {
+    "normal_phase": "current",
+    "migration_phase": "precutover",
+    "local_adapter_location": "existing-document-registry-or-local-adoption-binding",
+    "pending_disposition_fields": [
+      "source_path",
+      "source_content_hash",
+      "normalized_target",
+      "anchor",
+      "owner",
+      "disposition_authority",
+      "remove_at"
+    ],
+    "allowed_only": "exact-unchanged-preexisting-temporary-artifact-reference-designated-for-P17-removal",
+    "forbidden": [
+      "directory-wide-exemption",
+      "new-reference",
+      "changed-source-hash",
+      "active-product-obligation",
+      "durable-policy-inbound"
+    ],
+    "result": "PENDING_DISPOSITION_not_PASS",
+    "C11": "final-candidate-phase-current-must-have-zero-forbidden-references",
+    "C12": "review-exact-pending-list-and-zero-final-candidate",
+    "P17": "atomically-remove-targeted-artifacts-and-pending-settings-then-validate-normal-phase-current"
+  }
+}

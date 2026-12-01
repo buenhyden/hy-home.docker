@@ -1,13 +1,13 @@
 ---
 title: "Document Versioning"
-version: "1.0.0"
+version: "1.1.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-02"
 created: "2026-12-01"
 ---
 
@@ -162,6 +162,8 @@ the copies against the Python grammar, including rejection of a final newline.
 | `common-form-contract` | Registry `common.common_form_contract.contract_version` | `1.0.0` | Numeric version; `contract_id` holds `COMMON-DOC-FORM-1` separately | `docs/99.templates/registry.json` | Stage 99 owner, adopting the shared contract | `template_definition.py` | The common H1, H2 and H3 form and the empty-section rule | The shared contract, adopted per workspace |
 | `role-design-contract` | Registry `common.role_design_contract.contract_version` | `4.0.0` | Numeric version; `contract_id` holds `workspace-document-role-design`, and `source_sha256` and `schema_sha256` pin the tracked core and its schema | `docs/99.templates/01.contracts/document-role-design.json` | Stage 99 owner, adopting the shared core on the owner's decision of 2026-11-17 | `template_definition.py`, `check-document-metadata.py --mode check-contracts` | The H2, H3, requiredness and table columns of each template role that declares `core_role` | The shared core, adopted per workspace |
 | `document-core-contract` | Registry `common.document_core.contract_version` | `1.1.0` | Numeric version; the shared core is adopted byte for byte and `source_sha256` pins it | `docs/99.templates/01.contracts/common-document-contract.json` | The four workspaces' shared contract, adopted by the Stage 99 owner | `common_document.py`, `metadata/reference.py`, `template_definition.py` | Common H2/H3 names, order, section rules and payload kinds | The Registry |
+| `reference-contract` | `reference-contract.json` `version` | `1.0.0` | Numeric version; the shared contract is adopted unchanged | `docs/99.templates/01.contracts/reference-contract.json` | The four workspaces' shared contract, adopted by the Stage 99 owner | `reference_direction.py` | Reference classes, rules REF-001 to REF-010 and the transition contract | The shared contract, adopted per workspace |
+| `reference-adoption` | `reference-adoption.json` `contract_version` and `phase` | `1.0.0`, `precutover` | Binds one contract version; `phase` turns `current` at P17 | `docs/99.templates/01.contracts/reference-adoption.json` | Stage 99 owner | `reference_direction.py` | Local classes and the exact pending-disposition list | This workspace |
 | `payload-encoding-adapter` | Registry `common.document_core.payload_adapter.adapter_version` | `1.0.0` | Numeric version; the adapter lists the core versions it encodes, and its marker literal stays fixed | `docs/99.templates/01.contracts/document-payload-encoding.json` | Stage 99 owner | `common_document.py`, `metadata/reference.py`, `ci_gate_contract.py` | This workspace's Markdown marker, heading shift and deep-heading annotation | The Registry |
 | `legacy-form-contract` | Registry `common.contract_version` | `1.0.0` | Numeric version; `common.contract_id` holds the existing legacy identity | `docs/99.templates/registry.json` | Stage 99 owner | `template_definition.py` | The legacy form for roles without common subsections | The Registry |
 | `template-definition-projection` | Stage 99 projection schema | `2.0.0` | Major change for the split output fields | `docs/99.templates/01.contracts/template-definition.schema.json` | Stage 99 owner | `template_definition.py`, body validator | The projected role definition, including the identity and version fields | Stage 99 template definitions |

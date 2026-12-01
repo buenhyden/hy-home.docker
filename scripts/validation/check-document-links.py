@@ -214,8 +214,11 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 1
-    failures = sum(finding.severity != "warning" for finding in findings)
-    warnings = len(findings) - failures
+    failures = sum(
+        finding.severity not in {"warning", "pending"} for finding in findings
+    )
+    pending = sum(finding.severity == "pending" for finding in findings)
+    warnings = len(findings) - failures - pending
     for finding in findings:
         print(
             json.dumps(
@@ -231,10 +234,16 @@ def main(argv: list[str] | None = None) -> int:
         f"removed_template_mentions_total={removed_template_mention_total(graph)} "
         f"failures={failures} warnings={warnings} historical_documents=0"
     )
+    if pending:
+        # Listed pre-existing temporary-source references: not a pass, not a failure.
+        print(f"PENDING_DISPOSITION: {pending} listed reference(s) until P17")
     if failures:
         return 1
     if graph.selected_paths == frozenset():
         print("NOT_APPLICABLE: no changed documents or inbound consumers")
+        return 0
+    if pending:
+        print(f"RESULT: PENDING_DISPOSITION for mode {args.mode}; no failure")
         return 0
     print(f"PASS: document link mode {args.mode}")
     return 0

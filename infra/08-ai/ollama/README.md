@@ -1,13 +1,13 @@
 ---
 title: "Ollama Inference Engine"
-version: "3.0.0"
+version: "3.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-02"
 created: "2025-11-12"
 ---
 
@@ -56,7 +56,7 @@ created: "2025-11-12"
 ###### Out of Scope
 <!-- core-payload-level:4 -->
 
-- Ollama engine, 모델, GPU 설정(서버 B, [RUN-0056](../../../docs/05.operations/03.runbooks/09.ai-and-search/0056-ollama.md)·[GDE-0056](../../../docs/05.operations/01.guides/09.ai-and-search/0056-ollama.md))
+- Ollama engine, 모델, GPU 설정(서버 B, [AI·검색 runbook 목록](../../../docs/05.operations/03.runbooks/09.ai-and-search/README.md)과 [AI·검색 가이드 목록](../../../docs/05.operations/01.guides/09.ai-and-search/README.md)의 Ollama 문서)
 - LLM 애플리케이션 로직 (Open WebUI 등 상위 서비스)
 - 모델 학습 및 미세 조정 (Fine-tuning)
 - 벡터 데이터베이스 구성 (`04-data` 계층 담당)

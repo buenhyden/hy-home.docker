@@ -1,6 +1,6 @@
 ---
 title: "Release Management Runbook"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -53,8 +53,7 @@ SemVer 게시나 장부 형식 PASS는 ROOT 운영 변경·HOME 배포 승인이
 
 - [Operations index](../../README.md)
 - [Runbooks index](../../README.md)
-- [Co-located Plans and Tasks](../../../03.specs/README.md)
-- [Current Spec Package selection](../../../03.specs/README.md)
+- Co-located Plans and Tasks and the current Spec Package selection: the Stage 03 index (`docs/03.specs/README.md`)
 
 - 현재 정책: [Documentation Protocol](../../../00.workspace/03.process/documentation-protocol.md); external release evidence 소유권을 포함한다.
 - 과거 구현 증거: Workspace Revalidation Outcome (`SPEC-0097`). 완료된 기록은 현재 실행 권한이 아니다.

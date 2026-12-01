@@ -1,13 +1,13 @@
 ---
 title: "Software Development Lifecycle"
-version: "3.2.0"
+version: "3.3.0"
 type: "governance/workflow"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-02"
 ---
 
 # Software Development Lifecycle
@@ -150,6 +150,13 @@ ahead of its Spec and never ends before it. A Task, and each of its items,
 runs only while both are `approved`; under a `draft` or `in-review` parent a
 remaining Task or item stays `draft` or `blocked`. A `cancelled` Spec requires
 a terminal Plan and terminal Tasks. Parent status never reflects execution.
+
+Each family keeps its own status strings, and the Registry `phases` of its
+lifecycle maps every status to one common phase: `draft` (drafting or
+proposed), `review` (in review or ready), `current` (in force or in progress)
+or `closed` (completed, resolved, retired, superseded, cancelled or rejected).
+Release is a product operation owned by the Release Runbook, never a document
+phase or a common acceptance step.
 
 A draft document of any family may be written, revised and reviewed. On its
 own it never authorizes implementation, an operational action or a
