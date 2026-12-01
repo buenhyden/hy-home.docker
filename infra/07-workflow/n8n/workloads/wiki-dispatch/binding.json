@@ -34,7 +34,7 @@
         "buenhyden/hy-home.docker@main",
         "buenhyden/hy-home.k8s@main"
       ],
-      "idempotency_key": "source-refresh:<UTC date>",
+      "idempotency_key": "source-refresh:<UTC date of the scheduled run, set once by Plan Operation and reused by submit and reconcile>",
       "max_attempts": 3,
       "deadline_minutes": 60
     }

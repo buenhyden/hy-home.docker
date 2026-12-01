@@ -28,15 +28,31 @@
     },
     {
       "parameters": {
+        "assignments": {"assignments": [
+          {"id": "wiki-plan-scheduled", "name": "scheduled_at", "value": "={{ DateTime.fromISO($json.timestamp || $now.toISO()).toUTC().toISO() }}", "type": "string"},
+          {"id": "wiki-plan-key", "name": "idempotency_key", "value": "={{ 'source-refresh:' + DateTime.fromISO($json.timestamp || $now.toISO()).toUTC().toFormat('yyyy-LL-dd') }}", "type": "string"},
+          {"id": "wiki-plan-deadline", "name": "deadline_at", "value": "={{ DateTime.fromISO($json.timestamp || $now.toISO()).toUTC().plus({ minutes: 60 }).toISO() }}", "type": "string"},
+          {"id": "wiki-plan-attempt", "name": "attempt", "value": 1, "type": "number"}
+        ]},
+        "options": {}
+      },
+      "id": "wiki-plan",
+      "name": "Plan Operation",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [120, 100]
+    },
+    {
+      "parameters": {
         "method": "POST",
         "url": "http://wiki-api.invalid:8080/v1/jobs",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
-        "headerParameters": {"parameters": [{"name": "Idempotency-Key", "value": "={{ 'source-refresh:' + $now.toUTC().toFormat('yyyy-LL-dd') }}"}]},
+        "headerParameters": {"parameters": [{"name": "Idempotency-Key", "value": "={{ $('Plan Operation').item.json.idempotency_key }}"}]},
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ job_type: 'source-refresh', definition_version: 1, sources: ['buenhyden/blog-data@dev', 'buenhyden/Project-Template@dev', 'buenhyden/hy-home.docker@main', 'buenhyden/hy-home.k8s@main'] }) }}",
+        "jsonBody": "={{ JSON.stringify({ job_type: 'source-refresh', definition_version: 1, idempotency_key: $('Plan Operation').item.json.idempotency_key, scheduled_at: $('Plan Operation').item.json.scheduled_at, deadline_at: $('Plan Operation').item.json.deadline_at, attempt: $('Plan Operation').item.json.attempt, sources: ['buenhyden/blog-data@dev', 'buenhyden/Project-Template@dev', 'buenhyden/hy-home.docker@main', 'buenhyden/hy-home.k8s@main'] }) }}",
         "options": {
           "redirect": {"redirect": {"followRedirects": false}},
           "response": {"response": {"fullResponse": true, "neverError": true, "responseFormat": "json"}},
@@ -82,7 +98,7 @@
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendQuery": true,
-        "queryParameters": {"parameters": [{"name": "idempotency_key", "value": "={{ 'source-refresh:' + $now.toUTC().toFormat('yyyy-LL-dd') }}"}]},
+        "queryParameters": {"parameters": [{"name": "idempotency_key", "value": "={{ $('Plan Operation').item.json.idempotency_key }}"}]},
         "options": {
           "redirect": {"redirect": {"followRedirects": false}},
           "response": {"response": {"fullResponse": true, "neverError": true, "responseFormat": "json"}},
@@ -106,8 +122,9 @@
     }
   ],
   "connections": {
-    "Daily Schedule": {"main": [[{"node": "Submit Job", "type": "main", "index": 0}]]},
-    "Manual Run": {"main": [[{"node": "Submit Job", "type": "main", "index": 0}]]},
+    "Daily Schedule": {"main": [[{"node": "Plan Operation", "type": "main", "index": 0}]]},
+    "Manual Run": {"main": [[{"node": "Plan Operation", "type": "main", "index": 0}]]},
+    "Plan Operation": {"main": [[{"node": "Submit Job", "type": "main", "index": 0}]]},
     "Submit Job": {"main": [[{"node": "Accepted Or Duplicate", "type": "main", "index": 0}]]},
     "Accepted Or Duplicate": {"main": [[{"node": "Job Accepted Not Finished", "type": "main", "index": 0}], [{"node": "Reconcile By Key", "type": "main", "index": 0}]]},
     "Reconcile By Key": {"main": [[{"node": "Left For Next Run", "type": "main", "index": 0}]]}

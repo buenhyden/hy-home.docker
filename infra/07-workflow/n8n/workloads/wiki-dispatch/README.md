@@ -1,13 +1,13 @@
 ---
 title: "LLM Wiki 작업 dispatch"
-version: "1.0.0"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-30"
+updated: "2026-12-01"
 ---
 
 # LLM Wiki 작업 dispatch
@@ -43,7 +43,7 @@ updated: "2026-11-30"
 | 202·201·200에 `job_id` | 접수로 기록합니다. 완료가 아닙니다 |
 | 409에 `job_id` | 같은 멱등키의 기존 작업을 이어받습니다 |
 | 412 | 원천 판본이 바뀌었으므로 다음 실행에 새 판본으로 맡깁니다 |
-| 429·503 | `Retry-After`(최대 300초)를 지키고, 시도 한도를 넘으면 dead letter로 보냅니다 |
+| 429·503 | `Retry-After`를 초 단위와 HTTP 날짜 모두 해석하고 서버가 요구한 시각보다 앞당기지 않습니다. 실행 대기 예산(기본 300초) 안이면 그만큼 기다려 다시 보내고, 넘으면 절대 시각 `next_attempt_at`으로 미룹니다(`defer`). 그 시각의 저장과 다음 시도는 Wiki 작업 소유자(v6.1 P05-T03)가 맡습니다. 시도 한도를 넘으면 dead letter로 보냅니다 |
 | 그 밖의 4xx | 정의 오류로 보고 재시도하지 않습니다 |
 | 5xx·timeout·응답 유실 | 결과를 모르므로 다시 보내지 않고 멱등키로 조회합니다. 조회 결과가 404일 때만 같은 키로 다시 맡깁니다 |
 
@@ -72,7 +72,7 @@ updated: "2026-11-30"
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| `POST /v1/jobs` (계획) | `n8n-worker`의 이 흐름 | Wiki 작업 API | `Idempotency-Key: source-refresh:<UTC 날짜>`, 작업 종류·정의 판본·원천 4개 | 위 응답 표를 따릅니다 |
+| `POST /v1/jobs` (계획) | `n8n-worker`의 이 흐름 | Wiki 작업 API | `Idempotency-Key: source-refresh:<예약 실행의 UTC 날짜>`, 작업 종류·정의 판본·원천 4개와 `scheduled_at`·`deadline_at`·`attempt`. key는 `Plan Operation` 노드가 실행마다 한 번만 만들고 제출과 조정이 같은 값을 씁니다. 자정 직전에 보낸 요청의 응답이 끊겨도 조정은 같은 key로 찾습니다 | 위 응답 표를 따릅니다 |
 | `GET /v1/jobs?idempotency_key=` (계획) | 이 흐름 | Wiki 작업 API | 결과를 모를 때 기존 작업을 찾습니다 | 404일 때만 같은 키로 다시 맡깁니다 |
 
 ###### Inputs and Outputs
