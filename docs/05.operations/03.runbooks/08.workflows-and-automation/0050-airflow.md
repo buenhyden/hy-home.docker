@@ -1,6 +1,6 @@
 ---
 title: "Airflow Runbook"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -67,7 +67,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - [Operations index](../../README.md)
 - [Usage guide](../../01.guides/08.workflows-and-automation/0050-airflow.md)
 - [Operations policy](../../02.policies/08.workflows-and-automation/0050-airflow.md)
-- [Opsflow HOME 설치 Task](../../../03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0051-opsflow-home-installation.md)
+- Opsflow HOME 설치 Task
 
 #### Preflight
 
@@ -235,7 +235,7 @@ Keycloak으로 로그인한 UI는 Airflow 자체 JWT(`_token` cookie,
 <!-- core-payload-level:4 -->
 
 상태: **계획됨·미실행**. 실행 기록과 미확정 owner 항목(O1–O8)은
-[TSK-0051](../../../03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0051-opsflow-home-installation.md)이 소유한다.
+TSK-0051이 소유한다.
 승인된 운영자와 실행 창이 TSK-0051에 기록되기 전에는 어떤 단계도 시작하지 않는다.
 각 단계는 앞 단계 검사가 PASS로 기록된 뒤에만 시작한다. 이미지는 바꾸지 않는다.
 

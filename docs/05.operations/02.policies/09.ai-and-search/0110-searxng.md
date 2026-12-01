@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Operations Policy"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0110"
 parent_ids:
-- "AD-0008"
+- "REQ-0009"
 created: "2026-11-18"
 next_review_at: "2027-05-17"
 ---

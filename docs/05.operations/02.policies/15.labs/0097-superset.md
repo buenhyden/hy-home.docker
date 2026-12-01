@@ -1,17 +1,17 @@
 ---
 title: "Superset Operations Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0097"
 parent_ids:
-- "AD-0012"
+- "REQ-0005"
 created: "2026-09-23"
 next_review_at: "2027-05-13"
 ---

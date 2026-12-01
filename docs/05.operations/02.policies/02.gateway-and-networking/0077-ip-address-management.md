@@ -1,6 +1,6 @@
 ---
 title: "Compose Network Membership Operations Policy"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0077"
 parent_ids:
-- "AD-0026"
+- "REQ-0023"
 created: "2026-04-01"
 next_review_at: "2027-05-13"
 ---

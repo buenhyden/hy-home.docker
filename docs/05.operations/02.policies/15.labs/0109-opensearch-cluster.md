@@ -1,6 +1,6 @@
 ---
 title: "OpenSearch Cluster LAB Operations Policy"
-version: "1.0.1"
+version: "1.0.2"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0109"
 parent_ids:
-- "AD-0026"
+- "REQ-0023"
 created: "2026-11-05"
 next_review_at: "2027-05-13"
 ---

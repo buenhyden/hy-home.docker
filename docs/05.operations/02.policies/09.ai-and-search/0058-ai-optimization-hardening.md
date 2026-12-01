@@ -1,6 +1,6 @@
 ---
 title: "08-AI Optimization Hardening Operations Policy"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0058"
 parent_ids:
-- "AD-0008"
+- "REQ-0009"
 created: "2026-05-10"
 next_review_at: "2027-05-13"
 ---

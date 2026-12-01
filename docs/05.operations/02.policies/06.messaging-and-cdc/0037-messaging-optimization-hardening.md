@@ -1,17 +1,17 @@
 ---
 title: "05-Messaging Optimization Hardening Operations Policy"
-version: "3.0.0"
+version: "3.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0037"
 parent_ids:
-- "AD-0005"
+- "REQ-0006"
 created: "2026-05-10"
 next_review_at: "2027-05-13"
 ---

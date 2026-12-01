@@ -1,6 +1,6 @@
 ---
 title: "Retention and Performance Policies"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0048"
 parent_ids:
-- "AD-0006"
+- "REQ-0007"
 created: "2026-03-25"
 next_review_at: "2027-05-13"
 ---

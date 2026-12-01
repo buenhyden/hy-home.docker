@@ -1,6 +1,6 @@
 ---
 title: "01-Gateway Traefik Operations Policy"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0013"
 parent_ids:
-- "AD-0001"
+- "REQ-0001"
 created: "2026-05-17"
 next_review_at: "2027-05-13"
 ---

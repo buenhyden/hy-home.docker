@@ -1,13 +1,13 @@
 ---
 title: "Release Management Runbook"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0009"
 created: "2026-06-04"
@@ -368,7 +368,7 @@ secret 노출 징후, 값 변경이 필요한 `.env` drift, 추적 문서로 입
 
 2026-10-16의 이전 empty-context/check read-back은 과거 관측으로 보존한다.
 현재 [main-protection.md](../../../../.github/rulesets/main-protection.md)와
-[TSK-0009](../../../03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0009-r13-reconciliation.md)는
+TSK-0009는
 별도 승인한 strict `candidate-quality` / GitHub Actions App ID 15368 적용을
 기록한다. PR505 head `e459c4e`의 failed-current-head 차단과 PR506의 성공한
 check·merge는 날짜가 있는 별도 실제 관측이다. 이후 PR505 head

@@ -1,6 +1,6 @@
 ---
 title: "Application Authentication Integration Policy"
-version: "1.1.1"
+version: "1.1.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0079"
 parent_ids:
-- "ADR-0038"
+- "REQ-0002"
 created: "2026-09-18"
 next_review_at: "2027-05-13"
 ---

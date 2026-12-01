@@ -1,6 +1,6 @@
 ---
 title: "OpenSearch Operations Policy"
-version: "3.1.0"
+version: "3.1.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0019"
 parent_ids:
-- "AD-0012"
+- "REQ-0005"
 created: "2026-05-17"
 next_review_at: "2027-05-13"
 ---

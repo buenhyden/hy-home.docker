@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Consumer Migration and Secret Catalog"
-version: "1.0.1"
+version: "1.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -72,7 +72,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 `scripts/operations/openbao-consumer-migration.py` CLI는 validate-only이며 production catalog
 adapter·controller factory·runtime copy CLI는 아직 제공하지 않습니다. 실제 private/native copy,
 consumer 렌더·pilot·authority 전환·복구·삭제·회전의 새 실행은 별도 입력·검토·수용
-전까지 **NOT_RUN**입니다. 기존 [P06 Task](../../../03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0014-p06-openbao-consumer-migration.md)는
+전까지 **NOT_RUN**입니다. 기존 P06 Task는
 2026-10-27–28에 별도 owner 절차로 수행한 선택 소비자의 전환과 되돌리기를 기록합니다.
 이 과거 수용은 일반 copy API의 실행이나 현재 운영 동등성 증거가 아닙니다. source/unit
 통과로 어느 실행 경계도 완료 처리하지 않습니다.
@@ -227,9 +227,9 @@ quarantine을 제한된 로컬 프로세스에서 확인합니다. 평문 복제
 <!-- core-payload-level:4 -->
 
 기존 선택 업무의 PostgreSQL `opsflow_notifier`와 SMTP는 n8n에 저장된 서로 다른
-Credential이다. [기존 P06 기록](../../../03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0014-p06-openbao-consumer-migration.md)은
+Credential이다. 기존 P06 기록은
 PostgreSQL native 회전의 과거 격리 수용과 두 자격의 OpenBao 전달·갱신 및 SMTP
-회전 미실행을 구분한다. [P05 notifier Task](../../../03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0044-opsflow-notifier-recovery.md)는
+회전 미실행을 구분한다. P05 notifier Task는
 합성 Mailpit에서 동일 Credential ID 갱신 후 다음 Worker 실행의 소비와 정지 복원을
 확인했다. Agent 렌더나 파일 교체만으로 n8n DB에 암호화된 Credential이 갱신되지 않는다.
 

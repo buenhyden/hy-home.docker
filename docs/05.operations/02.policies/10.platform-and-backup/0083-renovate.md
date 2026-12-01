@@ -1,6 +1,6 @@
 ---
 title: "Renovate Policy"
-version: "1.0.1"
+version: "1.0.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0083"
 parent_ids:
-- "AD-0009"
+- "REQ-0010"
 created: "2026-09-19"
 next_review_at: "2027-05-13"
 ---

@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Maintenance Window"
-version: "1.1.2"
+version: "1.1.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -366,7 +366,7 @@ CVE-2025-60876 처분과 2026-11-24의 r4 잔여 위험 수용)을 수용한 기
 15가 수용되거나 image가 교체될 때까지 유효하다. 조회에서 현재 image의 OpenBao에 영향을 주는 보안 수정이 든
 새 stable·Go·x/net·x/crypto가 나왔으면 gate는 실패다. SEC01 기준 15 전체는 다른 gate까지
 포함하므로 W4 조건이 아니다. 둘 중 하나라도 없거나 실패면 W4/W5를 실행하지 않는다. 실제 scan·플랫폼 적용 판단은
-[SEC01 Task](../../../03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0009-sec01-stable-security-integration.md)가
+SEC01 Task가
 소유합니다. 아래 명령의 준비 여부와 실제 실행은 별도이며, 지정 운영자의 서로 다른 share 2개·5단계 custody 기록([1인 관리자 custody 절차](#1인-관리자-custody-절차))과
 W3a 복구 gate도 계속 필요합니다.
 

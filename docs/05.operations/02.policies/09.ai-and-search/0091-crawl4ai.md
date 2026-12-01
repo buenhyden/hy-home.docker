@@ -1,6 +1,6 @@
 ---
 title: "Crawl4AI Operations Policy"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0091"
 parent_ids:
-- "AD-0008"
+- "REQ-0009"
 created: "2026-09-21"
 next_review_at: "2027-05-13"
 ---

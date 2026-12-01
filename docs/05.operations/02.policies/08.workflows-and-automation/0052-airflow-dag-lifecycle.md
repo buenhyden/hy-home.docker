@@ -1,6 +1,6 @@
 ---
 title: "DAG Deployment Operations Policy"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0052"
 parent_ids:
-- "AD-0007"
+- "REQ-0008"
 created: "2026-03-25"
 next_review_at: "2027-05-13"
 ---

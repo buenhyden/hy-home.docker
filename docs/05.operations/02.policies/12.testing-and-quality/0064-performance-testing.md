@@ -1,6 +1,6 @@
 ---
 title: "Performance Testing Operations Policy"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0064"
 parent_ids:
-- "AD-0009"
+- "REQ-0010"
 created: "2026-05-17"
 next_review_at: "2027-05-13"
 ---

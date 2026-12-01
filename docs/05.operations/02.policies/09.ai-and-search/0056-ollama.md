@@ -1,6 +1,6 @@
 ---
 title: "Ollama Operations Policy"
-version: "4.1.0"
+version: "4.1.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0056"
 parent_ids:
-- "AD-0008"
+- "REQ-0009"
 created: "2026-05-17"
 next_review_at: "2027-05-13"
 ---

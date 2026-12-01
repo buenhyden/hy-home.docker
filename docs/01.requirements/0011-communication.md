@@ -1,6 +1,6 @@
 ---
 title: "Communication Tier (10-communication) Requirements"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
@@ -158,8 +158,8 @@ and accepts the requirement once they are met.
 <!-- core-payload-level:4 -->
 
 - **Current owner**: [Mailpit Policy](../05.operations/02.policies/11.mail-and-notifications/0084-mailpit.md)
-- **Spec**: [SPEC-0262 LAB migration](../03.specs/0262-analytics-labs-migration/spec.md)
-  and [SPEC-0263 LAB promotion contract](../03.specs/0263-lab-promotion-contract/spec.md)
+- **Spec**: SPEC-0262 LAB migration
+  and SPEC-0263 LAB promotion contract
 - **Retired domain Spec SPEC-0011** (communication): replaced by the
   communication guides, policies and runbooks in the operations catalog under
   `docs/05.operations/`.

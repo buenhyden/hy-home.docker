@@ -1,6 +1,6 @@
 ---
 title: "Platform Operations and Quality Optimization Hardening Operations Policy"
-version: "2.2.0"
+version: "2.2.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0063"
 parent_ids:
-- "AD-0009"
+- "REQ-0010"
 created: "2026-05-10"
 next_review_at: "2027-05-13"
 ---

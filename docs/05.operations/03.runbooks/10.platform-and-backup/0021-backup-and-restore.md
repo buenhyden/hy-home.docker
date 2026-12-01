@@ -1,6 +1,6 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.2.4"
+version: "2.3.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -704,7 +704,8 @@ profile이 해당 일곱 memory·분석·예측·병렬 실행·관측 script ma
 않는다. 2026-11-18 이전에 만든 state snapshot과 R2 copy에는
 `/src/state/exports/agent-memory.sqlite3`가 남아 있을 수 있다. 그 제거와 수동 백업
 파일 정리는 대상 목록을 확인한 뒤 실행하며, 진행과 결과는
-[TSK-0082](../../../03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0082-w08-memory.md)에 기록한다.
+TSK-0082에 기록한다. 현재 상태는 미완료이며, 소유자는 `@buenhyden`이다. 대상 목록 확인과 삭제 승인 전에는
+어떤 snapshot이나 R2 copy도 지우지 않고, 완료로 표시하지 않는다.
 R2의 30일 bucket lock 아래 object는 lock이 끝나기 전에는 지울 수 없다. 기억 백업
 명령(`backup`, `restore`, `backup-run`)과 그 용량 승인 경로는 제거되었고, 원장은
 백업 snapshot을 계산하지 않는다.

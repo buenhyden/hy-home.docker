@@ -1,6 +1,6 @@
 ---
 title: "Pyroscope Operations Policy"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0047"
 parent_ids:
-- "AD-0006"
+- "REQ-0007"
 created: "2026-05-17"
 next_review_at: "2027-05-13"
 ---

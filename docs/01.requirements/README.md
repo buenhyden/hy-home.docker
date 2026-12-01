@@ -1,13 +1,13 @@
 ---
 title: "Requirement Packages"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "requirements"
 ---
 
@@ -157,8 +157,6 @@ Stage 03 Spec의 contract가 소유한다.
 <!-- core-payload-level:4 -->
 
 - [Architecture](../02.architecture/README.md)
-- [Architecture Descriptions](../02.architecture/01.descriptions/README.md)
-- [Architecture Decisions](../02.architecture/02.decisions/README.md)
 - [Specifications](../03.specs/README.md)
 - [Operations](../05.operations/README.md)
 
