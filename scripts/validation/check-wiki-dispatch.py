@@ -4,7 +4,9 @@
 It refuses a wrong endpoint, an undeclared secret, a job schema that is not the
 reused job contract, a source the consumer contract does not allow, a node that
 can run code, commands or touch files, a credential bound in the public JSON, a
-blind resend, an active definition, and a second scheduler for the same job.
+blind resend, an active definition, a second scheduler for the same job, and
+an idempotency key that a request node builds itself instead of taking it
+from the one Plan Operation value (v6.1 P12-T03, SPEC-0274 TSK-0012).
 It reads tracked files only.
 """
 
@@ -32,10 +34,12 @@ ALLOWED_NODES = {
     "n8n-nodes-base.manualTrigger",
     "n8n-nodes-base.httpRequest",
     "n8n-nodes-base.if",
+    "n8n-nodes-base.set",
     "n8n-nodes-base.noOp",
     "n8n-nodes-base.wait",
     "n8n-nodes-base.stopAndError",
 }
+PLANNED_KEY = "={{ $('Plan Operation').item.json.idempotency_key }}"
 QUIET = {
     "saveDataErrorExecution": "none",
     "saveDataSuccessExecution": "none",
@@ -142,6 +146,16 @@ def check(
         if node.get("retryOnFail") is not False:
             errors.append(
                 f"{label}: retryOnFail must be false; resends go through reconcile"
+            )
+        keys = [
+            p.get("value")
+            for group in ("headerParameters", "queryParameters")
+            for p in params.get(group, {}).get("parameters", [])
+            if p.get("name", "").lower() in {"idempotency-key", "idempotency_key"}
+        ]
+        if any(key != PLANNED_KEY for key in keys):
+            errors.append(
+                f"{label}: idempotency key must come from Plan Operation, computed once per run"
             )
         if params.get("method") == "POST":
             headers = {

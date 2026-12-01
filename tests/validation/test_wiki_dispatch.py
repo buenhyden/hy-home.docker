@@ -187,17 +187,75 @@ class DispatchPolicyTests(unittest.TestCase):
             ("dead_letter", "reconcile-unavailable-quarantined"),
         )
 
-    def test_rate_limit_is_bounded(self):
-        action = self.submit(429, headers={"Retry-After": "9999"})
+    def test_retry_after_is_never_shortened(self):
+        # LOCAL-D02 (SPEC-0274 TSK-0012): a long wait is deferred, not cut to 300 s.
+        now = 1_796_083_200.0  # 2026-12-01T00:00:00Z
+        long = self.submit(429, headers={"Retry-After": "9999"}, now=now)
         self.assertEqual(
-            (action.kind, action.delay_seconds),
-            ("retry", policy.MAX_RETRY_AFTER_SECONDS),
+            (long.kind, long.delay_seconds, long.next_attempt_at),
+            ("defer", 9999, now + 9999),
         )
-        self.assertEqual(
-            self.submit(429, headers={"retry-after": "7"}).delay_seconds, 7
-        )
+        short = self.submit(429, headers={"retry-after": "7"}, now=now)
+        self.assertEqual((short.kind, short.delay_seconds), ("retry", 7))
         self.assertEqual(self.submit(429, attempt=3).kind, "dead_letter")
         self.assertEqual(self.submit(None, sent=False, attempt=3).kind, "dead_letter")
+
+    def test_retry_after_http_date(self):
+        now = 1_796_083_200.0  # 2026-12-01T00:00:00Z
+        date = "Tue, 01 Dec 2026 12:00:00 GMT"
+        later = self.submit(503, headers={"Retry-After": date}, now=now)
+        self.assertEqual(
+            (later.kind, later.delay_seconds, later.next_attempt_at),
+            ("defer", 43200, now + 43200),
+        )
+        soon = self.submit(
+            429, headers={"Retry-After": "Tue, 01 Dec 2026 00:01:00 GMT"}, now=now
+        )
+        self.assertEqual((soon.kind, soon.delay_seconds), ("retry", 60))
+        past = self.submit(429, headers={"Retry-After": date}, now=now + 50000)
+        self.assertEqual((past.kind, past.delay_seconds), ("retry", 0))
+        # Without a clock the absolute time is still kept, never replaced by 5 s.
+        unclocked = self.submit(429, headers={"Retry-After": date})
+        self.assertEqual(
+            (unclocked.kind, unclocked.next_attempt_at), ("defer", now + 43200)
+        )
+        # An invalid value is ignored (RFC 9110) and falls back to backoff.
+        self.assertEqual(
+            self.submit(429, headers={"Retry-After": "-5"}, now=now).kind, "retry"
+        )
+        budget = self.submit(
+            429, headers={"Retry-After": "600"}, now=now, wait_budget_seconds=900
+        )
+        self.assertEqual((budget.kind, budget.delay_seconds), ("retry", 600))
+
+    def test_key_is_planned_once_and_shared(self):
+        # AC-P12-T03-15: no node rebuilds the key from the clock.
+        for node, where in (("Submit Job", "header"), ("Reconcile By Key", "query")):
+            with self.subTest(node):
+                binding, workflow, consumer, schema_id, dags = copy.deepcopy(INPUTS)
+                params = _node(workflow, node)["parameters"]
+                group = "headerParameters" if where == "header" else "queryParameters"
+                params[group]["parameters"][0]["value"] = (
+                    "={{ 'source-refresh:' + $now.toUTC().toFormat('yyyy-LL-dd') }}"
+                )
+                errors = checker.check(binding, workflow, consumer, schema_id, dags)
+                self.assertTrue(
+                    any(
+                        "idempotency key must come from Plan Operation" in e
+                        for e in errors
+                    ),
+                    errors,
+                )
+        workflow = INPUTS[1]
+        plan = _node(workflow, "Plan Operation")
+        self.assertEqual(plan["type"], "n8n-nodes-base.set")
+        for trigger in ("Daily Schedule", "Manual Run"):
+            self.assertEqual(
+                workflow["connections"][trigger]["main"][0][0]["node"], "Plan Operation"
+            )
+        body = _node(workflow, "Submit Job")["parameters"]["jsonBody"]
+        for field in ("idempotency_key", "scheduled_at", "deadline_at", "attempt"):
+            self.assertIn(f"$('Plan Operation').item.json.{field}", body)
 
     def test_source_change_and_rejection_stop(self):
         self.assertEqual(self.submit(412).kind, "superseded")
