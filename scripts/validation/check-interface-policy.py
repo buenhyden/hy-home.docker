@@ -173,6 +173,23 @@ def check(ledger: dict, found: dict) -> list[str]:
                 errors.append(f"client {cid}: status is not in the vocabulary")
             if use.get("status") == "VERIFIED" and not use.get("evidence"):
                 errors.append(f"client {cid}: VERIFIED needs evidence")
+    hosts, identity = ledger.get("hosts", {}), ledger.get("host_identity")
+    if identity is not None:
+        # Repository A/B and the v6.1 package's A/B name the hosts in reverse;
+        # IP and OS are the stable identity (SPEC-0274 TSK-0010).
+        if set(identity) != set(hosts):
+            errors.append("host_identity: keys must equal the hosts keys")
+        for key, row in identity.items():
+            if row.get("ip", "") not in hosts.get(key, ""):
+                errors.append(
+                    f"host_identity {key}: ip {row.get('ip')} is not in hosts.{key}"
+                )
+        if sorted(r.get("package_alias") for r in identity.values()) != sorted(
+            identity
+        ):
+            errors.append(
+                "host_identity: package aliases must be a permutation of the hosts"
+            )
     for handoff in ledger.get("handoffs", []):
         if handoff.get("owner") not in OWNERS:
             errors.append(
