@@ -1,6 +1,6 @@
 ---
 title: "Platform Operations and Software Verification Requirements"
-version: "3.1.1"
+version: "3.1.2"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
@@ -170,8 +170,8 @@ Render and policy conditions (REQ-0010-FR-0003, REQ-0010-FR-0007, the rendering,
 <!-- core-payload-level:4 -->
 
 - **Current owner**: [Platform Operations and Quality Optimization Hardening Operations Policy](../05.operations/02.policies/10.platform-and-backup/0063-tooling-optimization-hardening.md)
-- **Spec**: [SPEC-0262 LAB migration](../03.specs/0262-analytics-labs-migration/spec.md)
-  and [SPEC-0263 LAB promotion contract](../03.specs/0263-lab-promotion-contract/spec.md)
+- **Spec**: SPEC-0262 LAB migration
+  and SPEC-0263 LAB promotion contract
 - **Current owner**: [LAB Promotion Policy](../05.operations/02.policies/15.labs/0107-lab-promotion.md)
 - **Retired domain Spec SPEC-0010** (tooling): replaced by the tooling guides,
   policies and runbooks in the operations catalog under `docs/05.operations/`.

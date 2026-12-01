@@ -1,10 +1,10 @@
 ---
 title: "Airflow Keycloak Native Authentication Migration Postmortem"
-version: "1.2.1"
+version: "1.2.2"
 type: "operation/postmortem"
 status: "published"
 owner: "@buenhyden"
-updated: "2026-11-17"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "inc-2026-0002-PM"
 parent_ids:
@@ -102,7 +102,7 @@ Pool/DAG/Asset `403`을 마지막으로 해소한 조치가 provider 0.9.0 upgra
 - Incident: [inc-2026-0002](incident.md)
 - Runbooks: [RUN-0050](../../../runbooks/08-workflows-and-automation/0050-airflow.md), [RUN-0014](../../../runbooks/03-identity-and-access/0014-keycloak.md)
 - Policy and Guide: [POL-0079](../../../policies/03-identity-and-access/0079-application-auth-integration.md), [GDE-0079](../../../guides/03-identity-and-access/0079-application-auth-integration.md)
-- Decision: [ADR-0038](../../../../02.architecture/decisions/0038-selective-native-oidc-for-native-auth-apps.md)
+- Decision: ADR-0038; current rule in [POL-0079](../../../02.policies/03.identity-and-access/0079-application-auth-integration.md)
 
 2026-11-12 owner 결정에 따라 본문을 공통 양식 `COMMON-DOC-FORM-1`의 절로
 옮겼고, 2026-11-17 owner 결정에 따라 다시 공통 역할 설계 core의 postmortem

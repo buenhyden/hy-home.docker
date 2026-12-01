@@ -1,6 +1,6 @@
 ---
 title: "Operational Readiness Closure Requirements"
-version: "2.0.2"
+version: "2.0.3"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
@@ -200,7 +200,7 @@ document governs it.
 Select registered checks that exercise the condition and follow the execution
 scope in [Quality Standards](../00.workspace/04.quality/validation-routing.md#execution-boundary).
 Run the full profile when the applicable verification scope calls for it.
-[SPEC-0212](../03.specs/0212-request-baseline-and-reconciliation/spec.md#acceptance-criteria)
+SPEC-0212
 criterion 114 covers the mapping of requirements to acceptance conditions.
 The implementing Task records the command, scope, result, cleanup and review
 for the work it actually verifies. The owner named in the frontmatter,

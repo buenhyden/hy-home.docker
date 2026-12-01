@@ -1,17 +1,17 @@
 ---
 title: "hy-home.k8s Integration Operations Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0096"
 parent_ids:
-- "AD-0026"
+- "REQ-0023"
 created: "2026-09-23"
 next_review_at: "2027-05-13"
 ---

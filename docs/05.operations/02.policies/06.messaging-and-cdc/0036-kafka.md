@@ -1,6 +1,6 @@
 ---
 title: "Kafka Operations Policy"
-version: "3.1.0"
+version: "3.1.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0036"
 parent_ids:
-- "AD-0005"
+- "REQ-0006"
 created: "2026-05-17"
 next_review_at: "2027-05-13"
 ---

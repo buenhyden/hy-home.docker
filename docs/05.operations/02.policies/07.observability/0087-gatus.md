@@ -1,6 +1,6 @@
 ---
 title: "Gatus Policy"
-version: "1.0.1"
+version: "1.0.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0087"
 parent_ids:
-- "AD-0031"
+- "REQ-0027"
 created: "2026-09-19"
 next_review_at: "2027-05-13"
 ---

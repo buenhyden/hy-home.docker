@@ -2915,7 +2915,6 @@
       "lifecycle_id": "operational-policy",
       "traceability": {
         "allowed_parent_profiles": [
-          "spec",
           "policy",
           "runbook"
         ]
@@ -3005,10 +3004,7 @@
       "lifecycle_id": "operational-policy",
       "traceability": {
         "allowed_parent_profiles": [
-          "requirements-package",
-          "architecture-description",
-          "adr",
-          "spec"
+          "requirements-package"
         ]
       },
       "exceptions": [],
@@ -3097,10 +3093,8 @@
       "lifecycle_id": "operational-policy",
       "traceability": {
         "allowed_parent_profiles": [
-          "spec",
           "guide",
-          "policy",
-          "task"
+          "policy"
         ]
       },
       "exceptions": [],

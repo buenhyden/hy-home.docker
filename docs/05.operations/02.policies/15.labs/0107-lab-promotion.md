@@ -1,6 +1,6 @@
 ---
 title: "LAB Promotion Policy"
-version: "1.2.0"
+version: "1.2.1"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0107"
 parent_ids:
-- "AD-0026"
+- "REQ-0023"
 created: "2026-11-05"
 next_review_at: "2027-05-13"
 ---
@@ -43,15 +43,13 @@ Actual inputs and preconditions are those declared by the role payload below.
 ##### Objective
 
 이 정책은 `labs/` 아래 LAB을 `infra/`로 승격할 때 지켜야 하는 구조, 승격 manifest, secret,
-목적지와 readiness 통제를 정한다. 계약의 정본은
-[SPEC-0263](../../../03.specs/0263-lab-promotion-contract/spec.md)이고, 이 정책은 그 계약을
-운영 통제로 옮긴 것이다. 실행 절차는
+목적지와 readiness 통제를 정한다. 승격 계약의 현재 운영 통제는 이 정책이 소유한다. 실행 절차는
 [RUN-0107](../../03.runbooks/15.labs/0107-lab-promotion.md)이 소유한다.
 
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- Contract: [SPEC-0263](../../../03.specs/0263-lab-promotion-contract/spec.md) section 1–5.
+- Contract: SPEC-0263 section 1–5.
 - Implementation: `scripts/operations/lab.py`의 `check`, `readiness`, `budget`,
   `PROMOTION_RESERVE`, `PROMOTION_EXTERNAL_ALLOWANCE`; `infra/common-optimizations.yml`의
   resource template.
@@ -289,7 +287,7 @@ tier는 서비스 기능을 따른다. 운영 문서는 서비스 domain을 따�
   않으므로 승인된 LAB lease 실행(`lab.py run`)에서 측정할 때까지 limit과 같다.
 - Docker는 CPU reservation을 강제하지 않는다. 선언된 예산일 뿐이다. memory reservation은 soft
   limit이다. HOME 서비스는 owner window에서 재생성될 때 새 reservation을 받는다.
-- 표본과 결과는 [SPEC-0263-TSK-0002](../../../03.specs/0263-lab-promotion-contract/01.tasks/tsk-0002-lab-promotion-reservations.md)의
+- 표본과 결과는 SPEC-0263-TSK-0002의
   Measurements에 있다.
 
 ###### Owner check items

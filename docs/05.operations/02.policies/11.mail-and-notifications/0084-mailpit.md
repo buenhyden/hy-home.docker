@@ -1,6 +1,6 @@
 ---
 title: "Mailpit Policy"
-version: "1.2.0"
+version: "1.2.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0084"
 parent_ids:
-- "AD-0010"
+- "REQ-0011"
 created: "2026-09-19"
 next_review_at: "2027-05-13"
 ---

@@ -1,6 +1,6 @@
 ---
 title: 'Service Interface Network Policy'
-version: 0.3.1
+version: 0.3.2
 type: operation/policy
 status: draft
 owner: '@buenhyden'
@@ -11,7 +11,7 @@ updated: '2026-12-01'
 layer: operations
 artifact_id: POL-0111
 parent_ids:
-- AD-0026
+- REQ-0023
 created: '2026-11-29'
 next_review_at: '2027-05-27'
 ---

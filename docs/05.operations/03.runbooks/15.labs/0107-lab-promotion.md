@@ -1,13 +1,13 @@
 ---
 title: "LAB Promotion Runbook"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "RUN-0107"
 parent_ids:
@@ -44,9 +44,9 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 LAB을 `infra/`로 승격하는 readiness 검사 실행과 세 승격 절차 `add`, `replace-same`,
 `replace-substitute`를 다룬다. 통제 기준은 [POL-0107](../../02.policies/15.labs/0107-lab-promotion.md),
-계약은 [SPEC-0263](../../../03.specs/0263-lab-promotion-contract/spec.md) section 5–6이다.
+승격 계약의 운영 통제도 POL-0107이 소유한다.
 
-SPEC-0263은 아무 LAB도 승격하지 않는다. 이 런북은 이후 승격 Task가 따를 절차이며, 문서화는
+이 계약은 아무 LAB도 승격하지 않는다. 이 런북은 이후 승격 Task가 따를 절차이며, 문서화는
 어떤 실행 승인도 주지 않는다.
 
 LAB의 `promotion.yaml`이 `undecided`가 아닌 kind를 선언하고 owner가 그 LAB의 승격 Task를 연 때
@@ -54,7 +54,7 @@ LAB의 `promotion.yaml`이 `undecided`가 아닌 kind를 선언하고 owner가 �
 
 ##### Targets
 
-- Contract: [SPEC-0263](../../../03.specs/0263-lab-promotion-contract/spec.md) section 5–6.
+- Contract: POL-0107 (운영 통제 소유자).
 - Implementation: `scripts/operations/lab.py` `readiness`, `reservation_sum`, `budget`.
 - Artifact: `RUN-0107`; parent: `POL-0107`.
 

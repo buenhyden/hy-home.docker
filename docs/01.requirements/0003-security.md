@@ -1,6 +1,6 @@
 ---
 title: "Security Tier (03-security) Requirements"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
@@ -191,7 +191,7 @@ consumer owner sets any unspecified threshold before measurement.
 ###### Downstream Links
 <!-- core-payload-level:4 -->
 
-- [SPEC-0204: Service integration and security](../03.specs/0204-service-integration-security-and-operations/spec.md)
+- SPEC-0204: Service integration and security
 - [OpenBao policy](../05.operations/02.policies/04.security-and-secrets/0085-openbao.md)
 - [OpenBao runbook](../05.operations/03.runbooks/04.security-and-secrets/0085-openbao.md)
 - Retired domain Spec SPEC-0003 (security): replaced by the security guides,

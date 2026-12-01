@@ -1,6 +1,6 @@
 ---
 title: "Development Database Operations Policy"
-version: "1.1.0"
+version: "1.1.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -11,8 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0100"
 parent_ids:
-- "AD-0031"
-- "SPEC-0204"
+- "REQ-0027"
 created: "2026-10-03"
 next_review_at: "2027-05-13"
 ---
@@ -43,7 +42,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Objective
 
-현재 source 인계 소유자는 [SPEC-0204](../../../03.specs/0204-service-integration-security-and-operations/spec.md)이며, SPEC-0202의 합성 검증은 삭제된 Spec의 역사적 근거이며 본문은 버전 이력에 있다.
+현재 source 인계 소유자는 SPEC-0204이며, SPEC-0202의 합성 검증은 삭제된 Spec의 역사적 근거이며 본문은 버전 이력에 있다.
 
 이 정책은 source-only `dev-pg`와 `dev-valkey`의 관리 데이터 분리, 최소 권한
 provision, 그리고 승인 전 실행 금지 경계를 정한다.

@@ -1,0 +1,122 @@
+---
+title: "Reference Contracts Task"
+version: "0.1.0"
+type: "sdlc/task"
+status: "in-progress"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-01"
+layer: "specs"
+artifact_id: "SPEC-0276-TSK-0009"
+parent_ids:
+- "SPEC-0276-PLAN-0001"
+created: "2026-12-01"
+---
+
+# Reference Contracts Task
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Own AC-0010 and W9 in the [Spec](../spec.md) and [Plan](../plan.md).
+
+##### Inputs and Authority
+
+On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C06-CONTRACTS.md` of package 3.2.0 (findings D-06 and D-07, design D06 and the bundled `reference-contract.json` 1.0.0) through merge. Work starts on branch `docs/c06-durable-references` from `main` `ad59b82da` under brief c06-refs. Direct user authorization is the authority; this record is not.
+
+#### Execution Log
+
+##### Work Performed
+
+- Verified, no change needed: `common-document-contract.json` equals the bundled core 1.1.0 and the Docker payload adapter stays separate; the frontmatter schema accepts only `X.Y.Z` with no trailing newline and version changes require a numeric head; the core sets `release_is_document_lifecycle` false, no lifecycle has a release status and the documentation protocol forbids a Release Record profile, template or generator while keeping the Release Runbook, tags and workflows; no SSH-only acceptance gate exists in the document governance code, Registry or SDLC.
+- PR A: the 74 docs05 policies whose `parent_ids` named a docs02 description or decision or SPEC-0204 now name the requirements package that parent served (ADR-0038 maps to REQ-0002, SPEC-0204 is dropped from POL-0100); the Registry lets a policy take only a requirements-package parent, a guide only policy or runbook, and a runbook only guide or policy; a native unit removed the remaining durable Markdown links into docs02 and docs03.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0009 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0009 | ready | in-progress | #work-performed |
+
+##### Blockers and Decisions
+
+- Plain-text SPEC, AD and ADR identifiers are not links and are outside the contract's parsers (CommonMark, HTML, MDX, wikilink, frontmatter path); they stay until P17 unless a link carries them.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0010 | W9 | automated | Parent_ids and Registry traceability change | Python 3.12 (.venv) | `python scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main` | 0 | PASS | 954 selected, 0 violations after the version raises | true | - |
+| E02 | AC-0010 | W9 | automated | Durable Markdown documents after unit RL settled and integrated | Python 3.12 scan of inline, reference, HTML and autolink targets resolved from each source | `python scan of durable links into docs/02.architecture, docs/03.specs and _workspace` | 0 | PASS | 0 references outside the exact anchor-free stage-root navigation, down from 36; SPEC-0276's link into SPEC-0212 was also turned into plain text; link alignment and commands PASS | true | - |
+
+##### Resolution Links
+
+None yet.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0010 | accept | pending | E01,E02 | #remaining-conditions | - | @buenhyden | - |
+
+##### Remaining Conditions
+
+PR A and PR B merged with their checks, then owner acceptance.
+
+#### Handoff
+
+##### Promotion Receipt
+
+Pending.
+
+##### Next Owner
+
+@buenhyden. The next input for this workspace is C07-QUALITY; it is not executed automatically.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.

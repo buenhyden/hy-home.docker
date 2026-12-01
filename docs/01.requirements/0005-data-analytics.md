@@ -1,6 +1,6 @@
 ---
 title: "Analytics Services Requirements"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
@@ -151,7 +151,7 @@ Each condition is judged by reviewing the documented engine boundaries and the a
 <!-- core-payload-level:4 -->
 
 - **Current owner**: [Lakehouse Operations Policy](../05.operations/02.policies/15.labs/0094-lakehouse.md)
-- **Spec**: [SPEC-0262 analytics LAB migration](../03.specs/0262-analytics-labs-migration/spec.md); SPEC-0180 (lakehouse adoption and the removal of ksqlDB and StarRocks) is retired and its body is in version history.
+- **Spec**: SPEC-0262 analytics LAB migration; SPEC-0180 (lakehouse adoption and the removal of ksqlDB and StarRocks) is retired and its body is in version history.
 - **Guide**: [Operations guides](../05.operations/01.guides/README.md)
 - **Current owner**: [LAB Promotion Policy](../05.operations/02.policies/15.labs/0107-lab-promotion.md)
 - **SPEC-0265** (retired; version history) captured the Hermes report source; ADR-0060 holds the contract.

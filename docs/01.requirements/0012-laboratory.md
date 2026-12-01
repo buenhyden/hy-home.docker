@@ -1,6 +1,6 @@
 ---
 title: "Administration and Experimentation Requirements"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
@@ -160,8 +160,8 @@ requirement once they are met.
 <!-- core-payload-level:4 -->
 
 - **Current owner**: [LAB Promotion Policy](../05.operations/02.policies/15.labs/0107-lab-promotion.md)
-- **Spec**: [SPEC-0262 LAB migration](../03.specs/0262-analytics-labs-migration/spec.md)
-  and [SPEC-0263 LAB promotion contract](../03.specs/0263-lab-promotion-contract/spec.md)
+- **Spec**: SPEC-0262 LAB migration
+  and SPEC-0263 LAB promotion contract
 - **Policy**: [LAB promotion](../05.operations/02.policies/15.labs/0107-lab-promotion.md)
 - **Retired ADR-0011** (laboratory services): deleted on 2026-11-04; its
   surviving tool selection is summarized in AD-0011 Traceability.

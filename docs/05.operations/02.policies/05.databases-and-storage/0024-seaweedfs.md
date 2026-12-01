@@ -1,17 +1,17 @@
 ---
 title: "SeaweedFS Operations Policy"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-27"
+updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0024"
 parent_ids:
-- "AD-0004"
+- "REQ-0004"
 created: "2026-05-17"
 next_review_at: "2027-05-13"
 ---

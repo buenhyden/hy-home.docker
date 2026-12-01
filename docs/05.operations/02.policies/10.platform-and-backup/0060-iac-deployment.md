@@ -1,6 +1,6 @@
 ---
 title: "IaC Deployment Policy"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0060"
 parent_ids:
-- "AD-0009"
+- "REQ-0010"
 created: "2026-03-25"
 next_review_at: "2027-05-13"
 ---

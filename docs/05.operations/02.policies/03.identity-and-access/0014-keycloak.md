@@ -1,6 +1,6 @@
 ---
 title: "02-Auth Keycloak Operations Policy"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -11,7 +11,7 @@ updated: "2026-12-01"
 layer: "operations"
 artifact_id: "POL-0014"
 parent_ids:
-- "AD-0002"
+- "REQ-0002"
 created: "2026-05-17"
 next_review_at: "2027-05-13"
 ---
