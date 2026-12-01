@@ -145,7 +145,7 @@ class Generation7EvidenceTests(unittest.TestCase):
 
     def test_resolution_requires_the_same_check_and_work_unit(self):
         with self.assertRaisesRegex(
-            module.SpecPackageError, "same Check and Work Unit"
+            module.SpecPackageError, "same Check or a declared equivalent"
         ):
             self.contract(current_task("ERROR", resolves="Broken"))
         fixed = current_task("ERROR", resolves="Broken")
@@ -157,30 +157,84 @@ class Generation7EvidenceTests(unittest.TestCase):
         )
         self.assertFalse(self.contract(fixed).unresolved_failures)
 
-    def test_a_newer_review_by_the_same_tool_may_resolve_an_earlier_review(self):
-        def task(later):
-            fixed = current_task("FAIL", resolves="Broken")
-            return dataclasses.replace(
-                fixed,
-                body=fixed.body.replace(
-                    "| Broken | 1 | W1 | Integration |",
-                    "| Broken | 1 | W1 | method=review; tool=Claude CLI2.1.329;"
-                    " direct context; command=- |",
-                ).replace("| Good | 1 | W1 | Unit |", f"| Good | 1 | W1 | {later} |"),
+    def test_an_equivalent_declared_check_may_resolve_an_earlier_one(self):
+        # C07 (D-01, D-02): a later PASS resolves an earlier non-PASS when the
+        # Check is the same, or when it is equivalent and declared: same
+        # method, same tool at an equal or newer version, the same or an
+        # extended command, and the later row names the earlier one in its
+        # Input or Location or in the Resolution Links.  Recency alone never
+        # makes a different review a resolver.
+        def task(earlier, later, later_input="candidate A", links=""):
+            fixed = current_task("NOT_RUN", resolves="Broken")
+            body = fixed.body.replace(
+                "| Broken | 1 | W1 | Integration |", f"| Broken | 1 | W1 | {earlier} |"
+            ).replace(
+                "| Good | 1 | W1 | Unit | candidate A |",
+                f"| Good | 1 | W1 | {later} | {later_input} |",
             )
+            if links:
+                body += f"\n##### Resolution Links\n\n{links}\n"
+            return dataclasses.replace(fixed, body=body)
 
+        review = "method=review; tool=Claude CLI2.1.329; direct context; command=-"
         newer = "method=review; tool=Claude CLI2.1.331; safe/restricted; command=-"
-        self.assertFalse(self.contract(task(newer)).unresolved_failures)
-        for later in (
-            "method=review; tool=Claude CLI2.1.300; direct context; command=-",
-            "method=review; tool=Codex CLI0.172.0; direct context; command=-",
-            "method=automated; tool=Claude CLI2.1.331; command=-",
-        ):
+        probe = "method=observation; tool=Codex CLI0.171.0 exec, account; command=codex exec probe"
+        probe_new = "method=observation; tool=Codex CLI0.172.0 exec, account; command=codex exec probe creating a file"
+        accepted = (
+            (review, newer, "patch with the Broken findings", ""),
+            (
+                probe,
+                probe_new,
+                "candidate A",
+                "Good resolves Broken: same probe guarantee.",
+            ),
+        )
+        for earlier, later, later_input, links in accepted:
             with self.subTest(later=later):
+                self.assertFalse(
+                    self.contract(
+                        task(earlier, later, later_input, links)
+                    ).unresolved_failures
+                )
+        refused = (
+            (review, newer, "README wording only", ""),  # undeclared: unrelated review
+            (
+                review,
+                "method=review; tool=Claude CLI2.1.300; command=-",
+                "Broken findings",
+                "",
+            ),
+            (
+                review,
+                "method=review; tool=Codex CLI0.172.0; command=-",
+                "Broken findings",
+                "",
+            ),
+            (
+                review,
+                "method=automated; tool=Claude CLI2.1.331; command=-",
+                "Broken findings",
+                "",
+            ),
+            (
+                probe,
+                "method=observation; tool=Codex CLI0.172.0 exec, account; command=codex",
+                "Broken",
+                "",
+            ),
+            (
+                probe,
+                "method=observation; tool=Codex CLI0.172.0 exec, account; command=codex exec other",
+                "Broken",
+                "",
+            ),
+        )
+        for earlier, later, later_input, links in refused:
+            with self.subTest(refused=later, input=later_input):
                 with self.assertRaisesRegex(
-                    module.SpecPackageError, "same Check and Work Unit"
+                    module.SpecPackageError, "same Check or a declared equivalent"
                 ):
-                    self.contract(task(later))
+                    self.contract(task(earlier, later, later_input, links))
 
     def test_acceptance_requires_a_current_owner(self):
         missing = current_task("PASS")
