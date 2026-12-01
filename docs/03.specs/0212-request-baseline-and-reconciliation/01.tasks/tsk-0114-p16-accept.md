@@ -1,6 +1,6 @@
 ---
 title: "P16 Acceptance Task"
-version: "0.1.4"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-11-28"
+updated: "2026-12-01"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0114"
 parent_ids:
@@ -60,14 +60,20 @@ branches now, and asked for the CodeQL alerts to be reviewed and recorded.
 Start was clean `main` 1b7e76aa on branch `codex/p16-accept-1-2-0` in the
 linked worktree `.worktrees/p16`; brief p16-accept bound this scope before
 the first edit. This Task's forecast was recorded before the start
-(revision 1, P30 25, P50 40, P80 70 elapsed minutes). Direct user
+(revision 1, P30 25, P50 40, P80 70 elapsed minutes). On 2026-12-01 the
+direct C01-RECONCILE request (package 3.2.0) authorized re-reading the owner
+Tasks on clean `main` efe4621e9, refreshing this ledger as a projection and
+normal commit, push, PR and merge, on branch `docs/c01-reconcile-baseline`
+under brief c01-reconcile; it changes no acceptance. Direct user
 authorization is authority; this record is not.
 
 #### Execution Log
 
 ##### Work Performed
 
-Readiness ledger on 2026-11-24 (design D, code C, regression R, real
+Readiness ledger, first built on 2026-11-24 and re-read from each owner
+Task on `main` efe4621e9 on 2026-12-01 (E11); the acceptance column copies
+the owner Task and is not decided here (design D, code C, regression R, real
 environment E, owner acceptance A):
 
 | Criterion | Step | D/C/R | E | A | Open required boundary |
@@ -80,24 +86,29 @@ environment E, owner acceptance A):
 | 159 | P05 | done | hosted CI | accepted | none |
 | 160 | P06 | done | two bounded Claude reviews | accepted | none |
 | 161 | P07 | done | owned LAB readiness and cleanup | accepted | none: TSK-0105 E68, a Claude CLI 2.1.331 restricted review PASS, resolves E16 under the SDLC 3.1.0 newer-review rule |
-| 162 | P08 | done | Claude observed; Codex unobserved | pending | Codex native brief run after 2026-11-27 12:53 |
+| 162 | P08 | done | Claude and Codex observed (TSK-0106 E17 resolves E16) | pending | TSK-0106 E10 (NOT_RUN, Codex CLI 0.171.0) is resolvable only by an identical check while the installed CLI is 0.172.0; the owner chose to accept on 2026-12-01 once that rule allows it (C07) |
 | 163 | P09 | done | shared memory round trip reused | accepted | none |
-| 164 | P10 | done | store migration observed | pending | first scheduled run of the renamed unit (2026-11-25 03:00); Codex final-response capture after 2026-11-27 12:53 |
+| 164 | P10 | done | scheduled run (TSK-0108 E22), Claude (E15) and Codex (E23) capture observed | accepted | none: accepted 2026-12-01 in TSK-0108 |
 | 165 | P11 | done | real forecast and outcome | accepted | none (calibration needs 20 samples) |
-| 166 | P12 | done, Codex in the egress-limited namespace (TSK-0110 E22, E23) | two-worker Claude run and cancel; egress boundary observed | pending | a real Codex worker run after 2026-11-27 12:53 |
+| 166 | P12 | done, Codex in the egress-limited namespace (TSK-0110 E22, E23) | two-worker Claude run and cancel; real Codex worker run (TSK-0110 E30) | pending | owner acceptance; the 3.2.0 request replaces the external CLI launcher with native in-session subagents (C03), observed separately from E30 |
 | 167 | P13 | done | read-only real report | accepted | none (effects unobserved by design) |
 | 168 | P14 | done | read-only real selection | accepted | none: TSK-0112 E15 (555 tests with the repository venv) and E16 (hosted pass on the fixed head) resolve its open rows; job recreation is seen at the next owner `up` |
 | 169 | P15 | done | owned removal (TSK-0113 E05) | accepted | none |
 | 138 | W08 | done | removal refused by R2 lock | pending | remove the locked R2 memory copies after 2026-12-10 |
-| 148 | W10 | done | daily backup failing | pending | R2 at its 9 GB cap: a remote prune after the lock of snapshot d0f50bdd ends, or an R2 cap decision, then a successful daily backup |
-| 153 | W09 follow-up | done | ReDoS re-check PASS; owner dismissed all 10 alerts, 0 open | pending | none; owner acceptance only |
+| 148 | W10 | done | four consecutive daily backups with the offsite copy (2026-11-30, TSK-0092) | pending | the remote forget-prune row, after the locked R2 copies unlock around 2026-12-10 |
+| 153 | W09 follow-up | done | ReDoS re-check PASS; owner dismissed all 10 alerts, 0 open | accepted | none: accepted 2026-11-30 in TSK-0097 |
+| SPEC-0274 AC-0032 to AC-0034 | WIKI-07 | preparation done | TSK-0007 E04 to E06 NOT_RUN (no Wiki application) | pending | Wiki application, live allocation approval, credentials, route, OTLP receiver and MCP entries, then E04 to E06 (TSK-0007 Remaining Conditions; Q05) |
+| SPEC-0274 open fields | P12-T02, T03, T04 | prepared | private Blog source NOT_READY; `source_registry` binding PLANNED_OUTPUT (wiki-app); live DB, role and collection NOT_RUN (TSK-0011); n8n runner refusal and API-stub E08 has no test (TSK-0012); Wiki restore E07 NOT_RUN (TSK-0013) | n/a | each closes in its owner Task; none is settled by a public checker PASS or a merge |
 
-Cutover readiness: **not ready**. Required boundaries stay open for 138,
-148, 162, 164 and 166, and 153 has no open required row (the owner dismissed its alerts) and waits
-for acceptance only. Hosted CI on
-`main` passed for the current heads, so no required CI is cancelled or
-failing. Q-01 to Q-04 are settled; no new question affects the cutover
-beyond the Codex worker choice already made.
+Cutover readiness: **not ready** (2026-12-01). 153 and 164 are accepted in
+their owner Tasks. Required boundaries stay open for 138 and 148 (R2 lock),
+162 (P08 identical-check rule) and 166 (owner acceptance), and for the
+SPEC-0274 integration criteria AC-0032 to AC-0034 that Q05 places before
+P17. SPEC-0274 AC-0031, AC-0035 and AC-0038 to AC-0042 are accepted with
+their isolated runs (TSK-0011 E16, TSK-0012 E10, TSK-0013 E11 and E12), and
+PR #1384 to #1388 are merged; none of these is repeated. After package
+3.2.0's pinned `main` 47645a441 only PR #1389 (SPEC-0273 k3d subnet) landed,
+which touches none of these rows. Q-01 to Q-06 are settled.
 
 P17 preparation: the owner approved deleting 28 remote branches whose tips
 `main` already contains and whose PRs were closed (the P00-P12 `codex/*`
@@ -149,6 +160,7 @@ answers; a merge or a PASS was not taken as acceptance.
 | E08 | 170 | W186 | method=automated; tool=Python3.12.3; command=document corpus lifecycle on the acceptances | 161 kept pending; TSK-0112 E15 and E16 added | PASS | 0 violations | required | E07 |
 | E09 | 170 | W186 | method=observation; tool=which; command=which pasta passt slirp4netns | This host, after the owner installed passt and the pasta AppArmor profile | PASS | `/usr/bin/pasta` present and able to create its namespace (TSK-0110 E23) | required | E05 |
 | E10 | 170 | W186 | method=automated; tool=Python3.12.3; command=document corpus lifecycle on the acceptances | 161 accepted after TSK-0105 E68 resolved E16 | PASS | 0 violations; 161 is no longer reported | required | - |
+| E11 | 170 | W186 | method=review; tool=git, GitHub CLI; command=git log 47645a441..HEAD; gh pr list --state open; Criterion Decisions and Remaining Conditions of TSK-0082, TSK-0092, TSK-0097, TSK-0106, TSK-0108, TSK-0110 and SPEC-0274 TSK-0007, TSK-0011 to TSK-0013 | `main` efe4621e9, 2026-12-01 | PASS | Ledger above; 0 open PRs, one linked worktree (primary) | required | - |
 
 ##### Resolution Links
 
@@ -160,15 +172,20 @@ E08 resolves E07 and E09 resolves E05.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 170 | pending | E01,E02,E03,E04,E06,E08 | The ledger, the recorded acceptances and the ref preparation are complete; the cutover stays not ready while the listed boundaries are open | @buenhyden |
+| 170 | pending | E01,E02,E03,E04,E06,E08,E11 | The ledger, the recorded acceptances and the ref preparation are complete; the cutover stays not ready while the listed boundaries are open | @buenhyden |
 
 ##### Remaining Conditions
 
-P17 starts only when 138, 148, 162, 164 and 166 have closed their required
-boundaries: observe Codex after
-2026-11-27 12:53, see the 2026-11-25 03:00 analysis run, clear the R2 cap and
-see a successful daily backup, and remove the locked R2 memory copies after
-2026-12-10.
+P17 starts only when these close (2026-12-01): 138 and 148, by removing the
+30 locked R2 memory copies once each object actually unlocks (around
+2026-12-10; the date alone settles nothing) and the remote forget-prune
+check; 162, by the evidence-equivalence rule (C07) and the owner's
+acceptance; 166, by the owner's acceptance after the native subagent
+replacement (C03); and SPEC-0274 AC-0032 to AC-0034, by the Wiki
+application and E04 to E06 (TSK-0007). The private Blog source, the
+`source_registry` binding, live allocation, runner refusal and API-stub E08
+and the Wiki restore stay open in their owner Tasks. The next input is
+C02-NATIVE; it is not run automatically.
 
 #### Handoff
 
