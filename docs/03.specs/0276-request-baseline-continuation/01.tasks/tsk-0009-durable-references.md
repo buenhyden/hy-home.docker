@@ -1,6 +1,6 @@
 ---
 title: "Reference Contracts Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -87,10 +87,12 @@ On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C06-CONTRACTS
 | E08 | AC-0010 | W9 | automated | Candidate | Python 3.12 (.venv) unittest and repository checks | `python -m unittest tests.lib.document_governance.test_reference_direction tests.lib.document_governance.test_registry tests.lib.document_governance.test_links tests.lib.gate.test_github_workflow_contract tests.lib.test_surface_ownership` | 0 | PASS | 421 tests OK; metadata check-changed, corpus lifecycle, governance contract, renderer `--check` and script manifest PASS | true | - |
 | E09 | AC-0010 | W9 | review | PR #1401 commit `7f094a2fe` | Read-only code-reviewer in a separate context | `review of the reference-direction gate and lifecycle phases` | 0 | FAIL | One high finding (the pending list had no baseline, so a new or re-hashed row could pass) and six medium (shortcut references, images and `src`, package-directory targets, a widened Stage 03 exemption, pending recorded as gate PASS, repository URLs and frontmatter paths); phases matched D06 | true | - |
 | E10 | AC-0010 | W9 | automated | Candidate after the review fixes | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.document_governance.test_reference_direction` | 0 | PASS | 14 tests OK, including baseline shrink-only, P17-only rows, duplicate rows, package directories, images, `src`, repository URLs, frontmatter paths, ambiguous IDs and the `pending` severity | true | - |
+| E11 | AC-0010 | W9 | automated | PR #1401 head `05a0c5aaa` | Hosted CI candidate-core | `python -m unittest tests.validation.test_script_manifest` | 1 | FAIL | `test_production_scripts_do_not_reference_tests_tree`: the direction module excluded `tests/fixtures/` sources by name | true | - |
+| E12 | AC-0010 | W9 | automated | Candidate without the exclusion; the fixture READMEs hold no temporary reference and are checked as durable | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_script_manifest` | 0 | PASS | 60 tests OK; the direction suite and `--mode direction` also pass | true | E11 |
 
 ##### Resolution Links
 
-E04 resolves E03. E06 resolves E05.
+E04 resolves E03. E06 resolves E05. E12 resolves E11.
 
 #### Acceptance Decision
 
@@ -98,7 +100,7 @@ E04 resolves E03. E06 resolves E05.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0010 | accept | pending | E01,E02,E04,E06,E07,E08,E10 | #remaining-conditions | - | @buenhyden | - |
+| AC-0010 | accept | pending | E01,E02,E04,E06,E07,E08,E10,E12 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

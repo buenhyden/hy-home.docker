@@ -11,9 +11,6 @@
       "docs/98.",
       "_workspace/"
     ],
-    "excluded_sources": [
-      "tests/fixtures/"
-    ],
     "temporary_architecture_bundle": "docs/02.architecture/**",
     "not_checked": {
       "REF-004": "Git history as a content reference is a meaning judgement; independent review owns it (validation-routing)",

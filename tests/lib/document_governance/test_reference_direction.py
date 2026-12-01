@@ -68,7 +68,6 @@ class DecideTests(unittest.TestCase):
             rd.decide("docs/02.architecture/02.decisions/0001-a.md", own, None),
         )
         self.assertIsNone(rd.decide("docs/03.specs/README.md", own, None))
-        self.assertIsNone(rd.decide("tests/fixtures/a.md", own, None))
 
     def test_package_directories_images_urls_and_frontmatter_paths_are_classified(
         self,

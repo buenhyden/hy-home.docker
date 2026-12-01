@@ -40,7 +40,6 @@ _ARCH = "docs/02.architecture"
 _SPECS = "docs/03.specs"
 _STAGE_FILES = frozenset({"README.md", "AGENTS.md", "CLAUDE.md"})
 _NON_DURABLE = ("docs/90.references/", "docs/98.", "_workspace/")
-_EXCLUDED = ("tests/fixtures/",)
 _RELATION_KEYS = ("parent_ids", "supersedes", "superseded_by")
 _TEMPORARY_PREFIXES = (_ARCH + "/", _SPECS + "/", "_workspace/")
 _IMAGE = re.compile(r"!\[[^\]\n]*\]\(\s*<?([^)\s>]+)")
@@ -78,10 +77,8 @@ def _package(path: str) -> str | None:
 
 
 def source_class(path: str) -> str:
-    """Classify a source: excluded, temporary, stage file, non-durable or durable."""
+    """Classify a source: temporary, stage file, non-durable or durable."""
 
-    if path.startswith(_EXCLUDED):
-        return "excluded"
     if _under(path, _ARCH):
         return "temporary-architecture"
     if _under(path, _SPECS):
@@ -110,7 +107,7 @@ def decide(source: str, target: str, anchor: str | None) -> str | None:
     """
 
     src, tgt = source_class(source), target_class(target, anchor)
-    if src == "excluded" or tgt == "ordinary":
+    if tgt == "ordinary":
         return None
     if tgt == "stage-root-navigation":
         # REF-005: only a navigation router (a README) routes to a stage root.
