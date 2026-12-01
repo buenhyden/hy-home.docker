@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Consumption Contract Plan'
-version: 0.13.0
+version: 0.14.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -106,10 +106,11 @@ The interface ledger of SPEC-0273 for service and client identifiers; the prepar
 | W38 | Docker readiness, live service and Hermes consumer survey (v6.1 P12-T01) | W30 | TSK-0010 | TSK-0010; the wiki-preparation readiness README; `interface-policy.json` host identity and its checker and test | AC-0038 | C-02, C-15 |
 | W39 | Wiki resource, model and store consumer contract (v6.1 P12-T02) | W30 | TSK-0011 | TSK-0011; `check-wiki-consumer.py`, the consumer contract and schema, the Qdrant `collection.py` and spec, their tests, the Qdrant and consumer READMEs, RUN-0112 | AC-0039 | C-02, C-15 |
 | W40 | Wiki dispatch, engine and runner consumption (v6.1 P12-T03) | W30 | TSK-0012 | TSK-0012; the wiki-dispatch policy, workflow, binding and README; `check-wiki-dispatch.py` and its test | AC-0040 | C-02, C-15 |
+| W41 | Wiki secret, backup, restore and readiness evidence (v6.1 P12-T04) | W30 | TSK-0013 | TSK-0013; `check-wiki-access.py`, the retrieval fixture, `operations-contract.json`, the consumer README, RUN-0112 and the access and operations tests | AC-0041 | C-02, C-15 |
 
 ##### Dependency Edges
 
-W1 to W5 in order; W6 after W5; W7 to W10 after W6 in any order; W11 after them; W12 to W16 for WIKI-03 after W11; W17 to W21 for WIKI-04 after W16; W22 to W26 for WIKI-05 after W21; W27 to W30 for WIKI-06 after W26; W31 to W35 for WIKI-07 after W30. W36 to W40 after W30, independent of W31 to W35. Rollback is reverting the delivery commit; no live resource is created.
+W1 to W5 in order; W6 after W5; W7 to W10 after W6 in any order; W11 after them; W12 to W16 for WIKI-03 after W11; W17 to W21 for WIKI-04 after W16; W22 to W26 for WIKI-05 after W21; W27 to W30 for WIKI-06 after W26; W31 to W35 for WIKI-07 after W30. W36 to W41 after W30, independent of W31 to W35. Rollback is reverting the delivery commit; no live resource is created.
 
 #### Verification Plan
 

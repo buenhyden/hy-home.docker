@@ -43,7 +43,7 @@
     {"data": "Dispatch definition and binding", "class": "configuration", "mechanism": "Git; the n8n registered copy is re-imported from Git", "consistency": "commit", "retention": "Git history", "encryption": "not applicable", "restore_role": "operator"}
   ],
   "deletion": "tombstones restore with the database and are applied before any vector is regenerated; a restored generation is not published until counts, hashes and tombstones match; a deleted body never returns through a restore",
-  "restore_order": ["restore the database to an independent target", "compare counts and hashes", "apply tombstones", "regenerate vectors for live chunks only", "recreate the alias on the verified generation", "run allowed and refused queries", "switch consumers"],
+  "restore_order": ["restore the database to an independent target", "compare counts and hashes", "apply tombstones", "re-apply the current access policy and revocation ledger (revoked client token hashes, removed sources) so no restored grant or withdrawn body returns", "regenerate vectors for live chunks only", "publish the verified generation: create the alias with collection.py <spec> when the target has no alias, otherwise switch it under the publisher lock and keep the receipt; never delete and recreate a collection or alias", "run allowed and refused queries", "switch consumers"],
   "rpo_rto": {"status": "PLANNED_OUTPUT", "owner": "@buenhyden", "need": "owner tolerance; measured synthetic restore and the WAL archive timing are inputs, not the target"},
   "budget": {
     "server_a": "12 CPU, 31 GiB RAM (18 GiB available), GTX 1060 6 GB unused by the Wiki, 128 GiB free disk on 2026-11-30",

@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Consumption Contract'
-version: 0.13.0
+version: 0.14.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
@@ -126,6 +126,7 @@ The repository owner; the future Wiki workspace; blog-data and Project-Template 
 - **AC-0038**: The Docker readiness map separates preparation, current source readiness, test residuals, implementation gaps and runtime acceptance for each Wiki-related capability and service; health, readiness, synthetic work and recorded receipts stay separate columns; each Hermes stage from installation to ACK keeps its own evidence; the repository and v6.1 package host aliases are mapped by IP and OS without renaming clients or secret references; and no preparation pass, sample or declaration stands for an application or runtime acceptance (C-02, C-15).
 - **AC-0039**: The Wiki resource consumer contract keeps the four base sources required and admits another source only from a source registry bound to its producer version and digest, with the exact ref approved; a separate private-input readiness check alone may report a private source READY, from its actual input, grant date, completeness and recomputed digest, and reports field names only; the Qdrant helper refuses an existing payload index of another type and an embedding change within a recorded generation, switches the alias only under one publisher lock with a last-moment re-read and a verified receipt, and sends a missing alias to creation instead of a switch; embedding and inference models are separate resources with a local, fail-closed transport; and nothing is allocated live (C-02, C-15).
 - **AC-0040**: The Wiki dispatch builds one idempotency key, schedule time, deadline and attempt per run in a single planning step that submit and reconcile both reuse, so a submit just before midnight is reconciled under its own key; the decision policy honours Retry-After as seconds or an HTTP-date without shortening it and defers beyond the run's wait budget with the absolute next attempt time; the checker refuses a request node that builds its own key; the existing n8n engine, external runner and Opsflow notifier, networks and role timeouts are reused unchanged; and the public workflow stays inactive and unbound (C-02, C-15).
+- **AC-0041**: The provider access check parses every OpenBao policy block and refuses any path, duplicate or statement beyond the exact data and metadata paths its declared stores need, and refuses a reversed evidence span or resolved time range; the Wiki restore order re-applies the current access policy and revocation ledger before vectors return and creates the alias on a target without one instead of switching it; and backup success, memory export, OpenBao snapshot, Wiki data restore and secret rotation each keep their own evidence, with no live restore, rotation or receiver created here (C-02, C-15).
 - **AC-0011**: The contract records the confirmed project ID and repository name, the open visibility and the held creation with their owners, and the isolated containers are removed (C-01, C-03).
 
 ##### Verification Strategy
