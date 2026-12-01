@@ -1,6 +1,6 @@
 ---
 title: "Document Owners Task"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -93,10 +93,12 @@ On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C05-DOCUMENT-
 | E10 | AC-0009 | W8 | automated | Five native units PA to PE settled | `work_dispatch.py integrate` with the metadata check | `python scripts/operations/work_dispatch.py integrate PLAN` | 0 | PASS | All units succeeded; integration checks exited 0 | true | - |
 | E11 | AC-0009 | W8 | review | docs02 sources for docs05 domains 08 to 15 against their targets and the implementation | Read-only code-reviewer in a separate context | `audit of current facts missing from docs05 owners` | 0 | FAIL | Twelve missing current facts and four contradictions; all added or corrected by unit PE as recorded under Work Performed | true | - |
 | E12 | AC-0009 | W8 | automated | PR 2 candidate | Python 3.12 (.venv) | `python scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main` | 0 | PASS | 520 selected, 0 violations; link alignment and commands, corpus lifecycle and governance contract also PASS | true | - |
+| E13 | AC-0009 | W8 | automated | PR #1399 head `2d9c99d5b` | Hosted CI candidate-core | `bash scripts/hardening/check-all-hardening.sh` | 1 | FAIL | `tier 03 requirement trace link missing`: the check required REQ-0003 to link AD-0003 in docs02 | true | - |
+| E14 | AC-0009 | W8 | automated | Candidate with the check requiring the OpenBao policy link that REQ-0003 now carries | bash, shellcheck | `bash scripts/hardening/check-all-hardening.sh` | 0 | PASS | ALL checks passed; shellcheck warning level clean | true | E13 |
 
 ##### Resolution Links
 
-E08 resolves E07.
+E08 resolves E07. E14 resolves E13.
 
 #### Acceptance Decision
 
