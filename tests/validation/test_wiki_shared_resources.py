@@ -222,6 +222,15 @@ class ProvisionHelperTests(unittest.TestCase):
                         pass
             with collection.publisher_lock(lock):
                 pass
+            self.assertEqual(lock.stat().st_mode & 0o777, 0o600)
+            # A planted symlink is never followed.
+            target = Path(tmp) / "victim"
+            link = Path(tmp) / "planted.lock"
+            link.symlink_to(target)
+            with self.assertRaises(OSError):
+                with collection.publisher_lock(link):
+                    pass
+            self.assertFalse(target.exists())
 
 
 def _docker(*args, check=True, input_=None):

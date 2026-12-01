@@ -20,6 +20,7 @@ import contextlib
 import fcntl
 import hashlib
 import json
+import os
 import re
 import sys
 import urllib.error
@@ -199,15 +200,21 @@ def publisher_lock(path: Path):
     the provisioning host only; a cross-host publisher needs the P05-T03
     lease and fencing token.
     """
-    with open(path, "a") as handle:
+    # O_NOFOLLOW: a planted symlink is refused, never opened or created through.
+    fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    try:
+        if os.fstat(fd).st_uid != os.getuid():
+            raise RuntimeError("alias lock file is owned by another user")
         try:
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise RuntimeError("another publisher holds the alias lock") from None
         try:
             yield
         finally:
-            fcntl.flock(handle, fcntl.LOCK_UN)
+            fcntl.flock(fd, fcntl.LOCK_UN)
+    finally:
+        os.close(fd)
 
 
 def _alias_target(client: Qdrant, alias: str):
@@ -296,7 +303,7 @@ def main(argv=None) -> int:
     parser.add_argument(
         "--lock-file",
         type=Path,
-        default=Path("/tmp/hy-home-qdrant-alias.lock"),
+        default=Path.home() / ".hy-home-qdrant-alias.lock",
         help="single-publisher lock held for provision and switch",
     )
     args = parser.parse_args(argv)

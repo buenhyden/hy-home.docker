@@ -60,6 +60,7 @@ On 2026-12-01 the user asked to run P12-T02, limited to its scope, through merge
   - `collection.py` refuses an existing payload index whose `data_type` differs from the spec, before any request that changes state.
   - The spec's `generations` records a SHA-256 fingerprint of the embedding model, digest, dimension, prefixes, truncation and input limit and of the payload indexes for `g0001`; a change without a new generation fails `validate`.
   - `switch` refuses a missing alias with a pointer to creation, refuses target index drift, re-reads the alias as the last step before the move, and returns a receipt with the alias observed afterwards. The CLI holds a single-publisher file lock for provision and switch.
+  - The lock file defaults to the provisioning user's home, is opened with `O_NOFOLLOW` and mode 0600, and is refused when another user owns it; the first default under `/tmp` was flagged by the automated security review of the pushed commit (E14, E15).
   - The lock serializes publishers on one host only; a cross-host publisher needs the P05-T03 lease and fencing token (`ponytail:` note in the code).
 - **Model transport (R078, AC-P12-T02-03).** `wiki-embedding` keeps `embed` only; the new `wiki-generation` resource carries `generate` with an unselected model (P05-T10). Each model resource has a `transport`: class `local`, the Windows host endpoint, no credential, LAN-only egress, `fail-partial` fallback (the only value the schema allows), no approval. The checker refuses a model resource without a transport and a cloud transport without a credential reference and an approval.
 - **H01 recovery.** The recovery of the existing private Wiki repository is now a bootstrap-commit revert or bootstrap delta; deleting and regenerating it is refused in the text.
@@ -136,11 +137,13 @@ This table carries the `P12-T02-wiki-resource-consumer-contract` fields; the evi
 | E10 | AC-0039 | W39 | observation | Windows host Ollama from the Linux host | curl, 8 s timeout | `GET /api/tags` and `GET /api/version` | 0 | PASS | `embeddinggemma-2:740m` digest `f4981a15b998`; version 0.40.19. Presence only; no embed, load or failure run | false | - |
 | E11 | AC-0039 | W39 | observation | Wiki database, roles, collection and alias | - | Live allocation | - | NOT_RUN | Creation is held by the owner; not part of this run | false | - |
 | E12 | AC-0039 | W39 | automated | Branch | Python 3 unittest, `HYHOME_INTEGRATION=1` | Isolated PostgreSQL and Qdrant classes of `test_wiki_shared_resources` | - | NOT_RUN | Needs throwaway containers; not run without approval | false | - |
+| E14 | AC-0039 | W39 | automated | Branch with the symlink and mode assertions, before the lock change | Python 3 (.venv) unittest | `python -m unittest tests.validation.test_wiki_shared_resources` | 1 | FAIL | RED: the `/tmp` lock followed a planted symlink and was not mode 0600 | true | - |
+| E15 | AC-0039 | W39 | automated | Branch after the lock change | Python 3 (.venv) unittest | `python -m unittest tests.validation.test_wiki_shared_resources` | 0 | PASS | 14 tests OK, 3 opt-in skipped; a planted symlink raises and its target is not created | true | E14 |
 | E13 | AC-0039 | W39 | automated | Branch | Python 3 | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment`; `check-document-corpus-lifecycle.py` | 0 | PASS | No violation | true | - |
 
 ##### Resolution Links
 
-E03 resolves E02. E06 resolves E04.
+E03 resolves E02. E06 resolves E04. E15 resolves E14.
 
 #### Acceptance Decision
 
@@ -148,7 +151,7 @@ E03 resolves E02. E06 resolves E04.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0039 | accept | pending | E01,E03,E05,E06,E07,E09,E13 | #remaining-conditions | - | @buenhyden | - |
+| AC-0039 | accept | pending | E01,E03,E05,E06,E07,E09,E13,E15 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
