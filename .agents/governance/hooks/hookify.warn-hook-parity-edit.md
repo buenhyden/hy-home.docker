@@ -1,13 +1,13 @@
 ---
 title: "WARNING: hook parity contract review required"
-version: "2.0.0"
+version: "2.1.0"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'WARNING: hook parity contract review required'
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-01"
 action: "warn"
 conditions:
 - "field": "file_path"
@@ -87,9 +87,7 @@ None.
 **After completion, verify:**
 
 ```bash
-python3 scripts/validation/check-agent-governance-contract.py --mode repository --section providers
-python3 scripts/validation/check-agent-governance-contract.py --mode repository --section all
-python3 scripts/operations/provider_surface_renderer.py --check
+python3 scripts/validation/run-ci-gate.py --profile changed --explain
 ```
 
 ##### Enforcement

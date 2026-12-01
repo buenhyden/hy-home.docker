@@ -372,6 +372,36 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(1, report["capture_failures"])
         self.assertIn("UserPromptSubmit", report["last_failure"])
 
+    def test_the_failure_log_is_private_rotated_and_read_from_its_tail(self):
+        # C02A: two generations of at most 64 KiB, lines older than 30 days
+        # dropped, 0600, and status never reads a whole legacy log.
+        self.directory.mkdir()
+        log = self.directory / capture.DEGRADED_LOG
+        stamp = capture.now()
+        log.write_text(f"{stamp} legacy\n" * 20_000, encoding="utf-8")  # ~600 KiB
+        capture._degraded(self.directory, "claude Stop OSError")
+        rotated = self.directory / (capture.DEGRADED_LOG + ".1")
+        for generation in (log, rotated):
+            self.assertLessEqual(generation.stat().st_size, capture.DEGRADED_LOG_BYTES)
+            self.assertEqual(0o600, stat.S_IMODE(generation.stat().st_mode))
+        lines = capture.degraded_lines(self.directory)
+        self.assertLess(len(lines), 20_000)
+        self.assertTrue(lines[-1].endswith("claude Stop OSError"))
+        report = capture.status(self.directory)
+        self.assertEqual(len(lines), report["capture_failures"])
+        # A generation whose first line is past 30 days is dropped.
+        old = (dt.datetime.now(dt.UTC) - dt.timedelta(days=40)).isoformat(
+            timespec="seconds"
+        )
+        log.write_text(f"{old} old\n", encoding="utf-8")
+        rotated.unlink(missing_ok=True)
+        capture._degraded(self.directory, "codex Stop OSError")
+        self.assertFalse(rotated.exists())
+        self.assertEqual(
+            ["codex Stop OSError"],
+            [line.split(" ", 1)[1] for line in capture.degraded_lines(self.directory)],
+        )
+
     def test_a_hook_without_a_stored_event_starts_no_reconcile(self):
         with (
             mock.patch.object(capture, "capture_dir", return_value=self.directory),

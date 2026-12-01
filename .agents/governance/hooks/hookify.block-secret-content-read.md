@@ -1,13 +1,13 @@
 ---
 title: "BLOCKED: secret content read"
-version: "2.0.0"
+version: "2.1.0"
 type: "governance/rule"
-status: "draft"
+status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'BLOCKED: secret content read'
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-01"
 action: "block"
 enabled: true
 event: "bash"

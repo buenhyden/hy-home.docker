@@ -4,7 +4,9 @@ set -euo pipefail
 
 EVENT="${1:-}"
 HOOK_PAYLOAD_MODULE="$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../lib/hooks/tool_payload.py"
-INPUT="$(cat || true)"
+# C02A: read at most one byte past the decoder's 1 MiB limit, so an oversized
+# payload is refused by the decoder instead of being buffered without bound.
+INPUT="$(head -c 1048577 || true)"
 PROJECT_DIR="${CODEX_PROJECT_DIR:-${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}}"
 
 cd "$PROJECT_DIR"
@@ -249,21 +251,8 @@ if not tool_name or tool_name in edit_tools:
                 "Run the relevant checks once for the PR candidate."
             )
             break
-    for path in paths:
-        short_path = path
-        project_prefix = str(project) + "/"
-        if short_path.startswith(project_prefix):
-            short_path = short_path[len(project_prefix):]
-        short_path = short_path.removeprefix("./")
-        if re.match(r"docs/(01\.requirements|02\.architecture|03\.specs|04\.execution|05\.operations|90\.references)/", short_path):
-            system_messages.append(
-                "Target-stage documentation edit detected.\n\n"
-                f"Path: `{short_path}`\n\n"
-                "Before writing or updating this document, load the matching template from "
-                "`docs/99.templates/` and preserve its required headings, target path guidance, "
-                "target-relative links, and the section it declares for related links. The PR quality gate enforces the changed-document template contract."
-            )
-            break
+    # C02A: a Stage document edit is covered once, by the
+    # enforce-docs-templates and warn-stage-doc-edit rule messages below.
     for path in paths:
         short_path = path
         project_prefix = str(project) + "/"
@@ -345,6 +334,22 @@ try:
 except Exception:
     pass
 
+# C02A: one event's advisory guidance stays within 2 KiB; what does not fit is
+# named, never dropped silently. Denials above are never shortened.
+ADVISORY_BYTES = 2048 - 256  # 256 bytes stay for the omission line
+kept, omitted, used = [], [], 0
+for message in system_messages:
+    size = len(message.encode()) + 2
+    if used + size > ADVISORY_BYTES:
+        omitted.append(message.splitlines()[0][:96])
+        continue
+    kept.append(message)
+    used += size
+if omitted:
+    names = "; ".join(item[:60] for item in omitted)[:200]
+    kept.append(f"{len(omitted)} more advisories omitted: {names}")
+system_messages = kept
+
 if not system_messages and not additional_context and not user_notices:
     sys.exit(0)
 
@@ -369,7 +374,38 @@ post_tool_use() {
   # exit 2 can replace the tool result in Codex. Report failures as context.
   local report status=0
   report="$(printf '%s' "$INPUT" | CODEX_PROJECT_DIR="$PROJECT_DIR" CLAUDE_PROJECT_DIR="$PROJECT_DIR" bash scripts/hooks/post-tool-validate.sh --check 2>&1)" || status=$?
-  [[ "$status" -eq 0 ]] && return 0
+  if [[ "$status" -eq 0 ]]; then
+    # C02A: a check that could not run is not a pass. Name each missing tool
+    # once per session; guidance only, so a failure here never blocks.
+    [[ "$report" == *"NOT_RUN "* ]] || return 0
+    HOOK_REPORT="$report" python3 - "$PROJECT_DIR" 3<<<"$INPUT" <<'PY' || true
+import json
+import os
+import sys
+
+sys.path.insert(0, sys.argv[1])
+from scripts.lib.hooks import folder_guides
+
+try:
+    with open(3, encoding="utf-8") as stream:
+        data = json.load(stream)
+except ValueError:
+    data = {}
+session = folder_guides.session_key(data) if isinstance(data, dict) else None
+fresh = [
+    line
+    for line in os.environ["HOOK_REPORT"].splitlines()
+    if line.startswith("NOT_RUN ")
+    and folder_guides.once(session, "post-tool:" + line.split()[1])
+]
+if fresh:
+    print(json.dumps({"hookSpecificOutput": {
+        "hookEventName": "PostToolUse",
+        "additionalContext": "Post-edit checks not run:\n" + "\n".join(fresh),
+    }}))
+PY
+    return 0
+  fi
   HOOK_REPORT="$report" python3 -c '
 import json, os
 report = os.environ["HOOK_REPORT"][-8000:]
@@ -447,6 +483,14 @@ PY
 
 logical_commit_stop_gate() {
   if [[ "${AGENT_ALLOW_UNCOMMITTED_STOP:-}" == "1" ]]; then
+    return 0
+  fi
+  # C02A: the stop rule's own `enabled: false` turns the gate off; a load
+  # failure prints nothing and keeps it on.
+  if [[ "$(python3 -c 'import pathlib, sys
+sys.path.insert(0, "scripts/hooks")
+import hook_rules
+print("on" if hook_rules.stop_rule_enabled(pathlib.Path(".")) else "off")' 2>/dev/null)" == "off" ]]; then
     return 0
   fi
 
@@ -774,6 +818,23 @@ SessionStart:* | UserPromptSubmit:* | Stop:* | PreCompact:* | PostToolUseFailure
     <<<"$INPUT" >/dev/null 2>&1 || true
   ;;
 esac
+
+# C02A: input cut at the limit is not parseable. PreToolUse and PostToolUse
+# are refused by the decoder; a request this large is refused here so it never
+# runs under the previous request's brief, and the Stop gate is reported as
+# not run instead of blocking every retry it can no longer recognise.
+if [[ "$(printf '%s' "$INPUT" | LC_ALL=C wc -c)" -gt 1048576 ]]; then
+  case "$EVENT" in
+  UserPromptSubmit)
+    printf '%s\n' '{"decision": "block", "reason": "The request input exceeds 1 MiB, so it was not recorded and no brief can be bound to it. Send a shorter request."}'
+    exit 0
+    ;;
+  Stop)
+    printf '%s\n' '{"systemMessage": "Stop input exceeds 1 MiB; the logical-commit check is NOT_RUN for this stop. Inspect git status before finishing."}'
+    exit 0
+    ;;
+  esac
+fi
 
 case "$EVENT" in
 SessionStart)

@@ -1,13 +1,13 @@
 ---
 title: "WARNING: Korean text in governance documentation"
-version: "2.0.0"
+version: "2.1.0"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'WARNING: Korean text in governance documentation'
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-01"
 action: "warn"
 conditions:
 - "field": "file_path"
@@ -15,7 +15,7 @@ conditions:
   pattern: "(^|/)((?:\\.agents|docs/00\\.workspace)/(?:[^/]+/)*(?!README\\.md$)[^/]+\\.md|\\.(claude|codex)/provider\\.md)$"
 - "field": "new_text"
   operator: "regex_match"
-  pattern: "[\\uac00-\\ud7a3\\u3131-\\u318e]"
+  pattern: "(?m)^(?!#{2,3} [\\uac00-\\ud7a3 ]+$)[^\\n]*[\\uac00-\\ud7a3\\u3131-\\u318e]"
 enabled: true
 event: "file"
 name: "warn-korean-in-governance"
@@ -72,7 +72,9 @@ It skips `README.md` files, whose language the documentation protocol owns; the 
 This hook is an advisory detector. Resolve the file's language through the sole
 document-role authority at
 `docs/00.workspace/03.process/documentation-protocol.md#document-language`;
-the hook does not publish a second language table or exception rule.
+the hook does not publish a second language table or exception rule. A
+level-2 or level-3 heading written only in Hangul, such as a common document
+contract heading, does not trigger it.
 
 ##### Enforcement
 

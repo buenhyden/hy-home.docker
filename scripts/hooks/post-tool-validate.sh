@@ -150,14 +150,14 @@ if [[ "${#SHELL_STYLE_FILES[@]}" -gt 0 ]]; then
     # owner keeps this hook from rejecting what the registered gate accepts.
     shellcheck --severity=warning "${SHELL_STYLE_FILES[@]}"
   else
-    printf '%s\n' 'SKIPPED shellcheck (missing tool)' >&2
+    printf '%s\n' 'NOT_RUN shellcheck (tool not installed; the commit and CI gates still run it)' >&2
   fi
 fi
 if [[ "${#YAML_STYLE_FILES[@]}" -gt 0 ]]; then
   if command -v yamllint >/dev/null 2>&1; then
     yamllint -c .yamllint "${YAML_STYLE_FILES[@]}"
   else
-    printf '%s\n' 'SKIPPED yamllint (missing tool)' >&2
+    printf '%s\n' 'NOT_RUN yamllint (tool not installed; the commit and CI gates still run it)' >&2
   fi
 fi
 if [[ "${#EXISTING_CHANGED_FILES[@]}" -gt 0 ]]; then

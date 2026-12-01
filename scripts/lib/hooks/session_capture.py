@@ -400,14 +400,83 @@ def prune(directory: Path) -> None:
         connection.close()
 
 
+DEGRADED_LOG = "degraded.log"
+# C02A: two generations of at most 64 KiB; a generation whose first line is
+# past 30 days is dropped.
+DEGRADED_LOG_BYTES = 64 * 1024
+DEGRADED_LOG_DAYS = 30
+
+
+def _stale(path: Path) -> bool:
+    try:
+        with open(path, "rb") as stream:
+            first = stream.readline(64)
+        stamp = dt.datetime.fromisoformat(first[:25].decode())
+        return dt.datetime.now(dt.UTC) - stamp > dt.timedelta(days=DEGRADED_LOG_DAYS)
+    except (OSError, ValueError, TypeError, UnicodeDecodeError):
+        return False
+
+
 def _degraded(directory: Path, reason: str) -> None:
     """Make a failed capture visible without ever failing the hook."""
     try:
         directory.mkdir(mode=0o700, exist_ok=True)
-        with open(directory / "degraded.log", "a", encoding="utf-8") as stream:
-            stream.write(f"{now()} {reason}\n")
+        log = directory / DEGRADED_LOG
+        rotated = directory / f"{DEGRADED_LOG}.1"
+        line = f"{now()} {reason[:200]}\n"
+        try:
+            size = log.stat().st_size
+            if size + len(line.encode()) > DEGRADED_LOG_BYTES or _stale(log):
+                if size > DEGRADED_LOG_BYTES:
+                    # A log from before the bound keeps only its last generation.
+                    tail = degraded_lines(directory, (DEGRADED_LOG,))
+                    _write_private(rotated, "".join(f"{item}\n" for item in tail))
+                    log.unlink()
+                else:
+                    # ponytail: two writers rotating at once can drop one
+                    # generation; a lock is not worth it for failure counts.
+                    os.replace(log, rotated)
+        except FileNotFoundError:
+            pass
+        if _stale(rotated):
+            rotated.unlink(missing_ok=True)
+        descriptor = os.open(
+            log, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW, 0o600
+        )
+        with os.fdopen(descriptor, "a", encoding="utf-8") as stream:
+            stream.write(line)
     except OSError:
         pass
+
+
+def _write_private(path: Path, text: str) -> None:
+    descriptor = os.open(
+        path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600
+    )
+    with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+        stream.write(text)
+
+
+def degraded_lines(
+    directory: Path, names: tuple[str, ...] = (f"{DEGRADED_LOG}.1", DEGRADED_LOG)
+) -> list[str]:
+    """Failure lines, oldest first, reading at most one generation's bytes from
+    the end of each file. A partial first line of a tail read is dropped;
+    undecodable bytes raise UnicodeDecodeError for the caller to report."""
+    lines: list[str] = []
+    for name in names:
+        path = directory / name
+        try:
+            with open(path, "rb") as stream:
+                size = stream.seek(0, os.SEEK_END)
+                stream.seek(max(0, size - DEGRADED_LOG_BYTES))
+                raw = stream.read(DEGRADED_LOG_BYTES)
+        except FileNotFoundError:
+            continue
+        if size > DEGRADED_LOG_BYTES:
+            raw = raw.partition(b"\n")[2]
+        lines.extend(raw.decode("utf-8").splitlines())
+    return lines
 
 
 def _next_sequence(connection, provider: str, session: str) -> int:
@@ -718,8 +787,10 @@ def reconcile(
 
 def status(directory: Path) -> dict:
     path = directory / STORE_NAME
-    log = directory / "degraded.log"
-    failures = log.read_text(encoding="utf-8").splitlines() if log.exists() else []
+    try:
+        failures = degraded_lines(directory)
+    except (OSError, UnicodeDecodeError):
+        failures = ["degraded.log unreadable"]
     result = {
         "sessions": [],
         "events": 0,
