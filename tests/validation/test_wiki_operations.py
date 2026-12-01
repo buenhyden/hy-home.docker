@@ -96,6 +96,17 @@ class OperationsContractTests(unittest.TestCase):
             order.index("apply tombstones"),
             order.index("regenerate vectors for live chunks only"),
         )
+        # SPEC-0274 TSK-0013: the current access policy and revocation ledger
+        # are re-applied before any vector returns, and a target without an
+        # alias gets it created instead of a switch that would refuse.
+        revocation = next(i for i, s in enumerate(order) if "revocation ledger" in s)
+        self.assertLess(order.index("apply tombstones"), revocation)
+        self.assertLess(
+            revocation, order.index("regenerate vectors for live chunks only")
+        )
+        alias = next(s for s in order if "alias" in s and "verified generation" in s)
+        for word in ("create", "switch", "no alias", "never delete"):
+            self.assertIn(word, alias)
         consumer = json.loads(CONSUMER.read_text(encoding="utf-8"))
         self.assertNotEqual(
             consumer["operations"]["rpo_seconds"]["status"], "CONFIRMED"

@@ -7,9 +7,12 @@ anyone but the provisioner on server A can manage a store, when a machine
 credential lacks its lifetime, rotation or revocation, when a Qdrant grant
 names a wildcard, vault-notes or an over-long lifetime, when a database grant
 names the owner or an unknown role, and when an OpenBao policy is missing, can
-write or uses a wildcard. Retrieval responses are refused when their status,
-answer, evidence, cache use and generation call disagree. It reads tracked
-files only.
+write, uses a wildcard, or holds any path block, duplicate or statement beyond
+the exact data and metadata paths its declared stores need: every block is
+parsed, not only those under the project namespace (v6.1 LOCAL-D01). Retrieval
+responses are refused when their status, answer, evidence, cache use and
+generation call disagree, or when a span or a resolved time range is reversed.
+It reads tracked files only.
 """
 
 from __future__ import annotations
@@ -109,6 +112,11 @@ def check_access(
                     )
                 items = _policy_items(text, policy["project_id"])
                 expected = _expected_items(p)
+                errors += _policy_blocks(
+                    f"{name}: OpenBao policy {p['policy']}",
+                    text,
+                    _expected_paths(policy["project_id"], expected),
+                )
                 if items != expected:
                     errors.append(
                         f"{name}: OpenBao policy {p['policy']} reads {sorted(items)}"
@@ -165,6 +173,33 @@ def _policy_items(text: str, project: str) -> set[str]:
     return data if data == meta else data | {f"{i} (unpaired)" for i in data ^ meta}
 
 
+_BLOCK = re.compile(
+    r'path\s+"([^"]*)"\s*\{\s*capabilities\s*=\s*\[([^\]]*)\]\s*\}', re.S
+)
+
+
+def _expected_paths(project: str, items: set[str]) -> set[str]:
+    return {
+        f"secret/{kind}/projects/{project}/{item}"
+        for item in items
+        for kind in ("data", "metadata")
+    }
+
+
+def _policy_blocks(label: str, text: str, allowed: set[str]) -> list[str]:
+    """Parse every path block and refuse anything beyond the exact allowed set."""
+    errors = []
+    body = re.sub(r"#[^\n]*", "", text)
+    paths = [path for path, _ in _BLOCK.findall(body)]
+    if _BLOCK.sub("", body).strip():
+        errors.append(f"{label} has content outside path blocks")
+    for path in sorted({p for p in paths if paths.count(p) > 1}):
+        errors.append(f"{label} has a duplicate path {path}")
+    for path in sorted(set(paths) - allowed):
+        errors.append(f"{label} has path {path} outside its declared paths")
+    return errors
+
+
 def _expected_items(principal: dict) -> set[str]:
     """Return the KV items a principal's declared stores require."""
     stores = principal.get("stores", {})
@@ -209,7 +244,12 @@ def check_retrieval(response: dict, schema: dict) -> list[str]:
         and response["time_scope"]["resolved"] is not None
     ):
         errors.append("TIME_SCOPE_UNRESOLVED has no resolved range")
+    resolved = response["time_scope"]["resolved"]
+    if resolved and _time(resolved["from"]) > _time(resolved["to"]):
+        errors.append("time_scope resolved range is reversed")
     for item in evidence:
+        if item["span"]["start"] > item["span"]["end"]:
+            errors.append(f"evidence {item['path']}: span start is after its end")
         if item["tombstoned"]:
             errors.append(f"tombstoned evidence {item['path']} must not be returned")
         if _time(item["acl_checked_at"]) < _time(item["indexed_at"]):

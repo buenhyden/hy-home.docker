@@ -378,6 +378,75 @@
      "resolved": null
     }
    }
+  },
+  {
+   "name": "evidence span reversed",
+   "expect": "invalid",
+   "reason": "span start is after its end",
+   "response": {
+    "status": "ANSWERED",
+    "answer": "Synthetic answer.",
+    "generation_called": true,
+    "evidence": [
+     {
+      "source_repository": "buenhyden/hy-home.docker",
+      "source_revision": "c4f880855457ea8d7e19de7ba16fbed97bd699b3",
+      "path": "docs/README.md",
+      "span": {
+       "start": 100,
+       "end": 1
+      },
+      "effective_at": null,
+      "recorded_at": "2026-11-29T12:00:00Z",
+      "indexed_at": "2026-11-30T03:05:00Z",
+      "generation": 1,
+      "acl_checked_at": "2026-11-30T05:00:00Z",
+      "conflict": false,
+      "tombstoned": false
+     }
+    ],
+    "served_from_cache": false,
+    "time_scope": {
+     "requested": null,
+     "resolved": null
+    }
+   }
+  },
+  {
+   "name": "resolved time range reversed",
+   "expect": "invalid",
+   "reason": "resolved range is reversed",
+   "response": {
+    "status": "ANSWERED",
+    "answer": "Synthetic answer.",
+    "generation_called": true,
+    "evidence": [
+     {
+      "source_repository": "buenhyden/hy-home.docker",
+      "source_revision": "c4f880855457ea8d7e19de7ba16fbed97bd699b3",
+      "path": "docs/README.md",
+      "span": {
+       "start": 0,
+       "end": 120
+      },
+      "effective_at": null,
+      "recorded_at": "2026-11-29T12:00:00Z",
+      "indexed_at": "2026-11-30T03:05:00Z",
+      "generation": 1,
+      "acl_checked_at": "2026-11-30T05:00:00Z",
+      "conflict": false,
+      "tombstoned": false
+     }
+    ],
+    "served_from_cache": false,
+    "time_scope": {
+     "requested": "range",
+     "resolved": {
+      "from": "2026-12-02T00:00:00Z",
+      "to": "2026-12-01T00:00:00Z"
+     }
+    }
+   }
   }
  ]
 }

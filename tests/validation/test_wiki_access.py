@@ -174,8 +174,64 @@ class AccessPolicyTests(unittest.TestCase):
             "a migration job gets no Qdrant token",
         )
 
+    def test_every_policy_block_is_compared_exactly(self):
+        # LOCAL-D01 (SPEC-0274 TSK-0013): a block outside the project namespace
+        # is not ignored just because the namespace pattern does not match it.
+        blocks = {
+            "other project": '\npath "secret/data/projects/other-project/private" {\n'
+            '  capabilities = ["read"]\n}\n',
+            "sys path": '\npath "sys/policies/acl/wiki-api" {\n  capabilities = ["read"]\n}\n',
+            "auth path": '\npath "auth/approle/role/wiki-api/secret-id" {\n'
+            '  capabilities = ["read"]\n}\n',
+            "duplicate": '\npath "secret/data/projects/hy-home-llm-wiki/db-runtime" {\n'
+            '  capabilities = ["read"]\n}\n',
+            "stray statement": '\nmax_ttl = "768h"\n',
+        }
+        expected = {
+            "other project": "outside its declared paths",
+            "sys path": "outside its declared paths",
+            "auth path": "outside its declared paths",
+            "duplicate": "duplicate path",
+            "stray statement": "content outside path blocks",
+        }
+        for label, extra in blocks.items():
+            with self.subTest(label), tempfile.TemporaryDirectory() as folder:
+                folder = Path(folder)
+                for name in ("wiki-api", "wiki-worker", "wiki-migrator"):
+                    text = (checker.POLICIES / f"{name}.hcl").read_text()
+                    (folder / f"{name}.hcl").write_text(text)
+                hcl = folder / "wiki-api.hcl"
+                hcl.write_text(hcl.read_text() + extra)
+                errors = checker.check_access(
+                    DATA["policy"], DATA["pg"], DATA["qdrant"], DATA["ledger"], folder
+                )
+                self.assertTrue(any(expected[label] in e for e in errors), errors)
+
 
 class RetrievalContractTests(unittest.TestCase):
+    def _answered(self):
+        return copy.deepcopy(
+            next(
+                c["response"]
+                for c in DATA["cases"]
+                if c["expect"] == "valid" and c["response"]["status"] == "ANSWERED"
+            )
+        )
+
+    def test_reversed_span_and_time_range_are_refused(self):
+        # LOCAL-D04: coordinates and time scope must be ordered.
+        bad = self._answered()
+        bad["evidence"][0]["span"] = {"start": 100, "end": 1}
+        found = checker.check_retrieval(bad, DATA["schema"])
+        self.assertTrue(any("span start is after its end" in f for f in found), found)
+        bad = self._answered()
+        bad["time_scope"] = {
+            "requested": "range",
+            "resolved": {"from": "2026-12-02T00:00:00Z", "to": "2026-12-01T00:00:00Z"},
+        }
+        found = checker.check_retrieval(bad, DATA["schema"])
+        self.assertTrue(any("resolved range is reversed" in f for f in found), found)
+
     def test_each_case_behaves_as_declared(self):
         for case in DATA["cases"]:
             with self.subTest(case["name"]):

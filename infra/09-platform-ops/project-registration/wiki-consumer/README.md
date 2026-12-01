@@ -1,6 +1,6 @@
 ---
 title: "LLM Wiki 소비 계약"
-version: "1.5.0"
+version: "1.6.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -71,7 +71,7 @@ Git 원천 4개의 ref·불변 revision·권리·수집 경로, Git 수집 완�
 - [`access-policy.json`](access-policy.json): 주체·route·method·scope·host별 접근 계약, 자격 수명·회전·철회, Qdrant 토큰 발급 규칙, NET-W02·NET-W03 인계.
 - [`retrieval-response.schema.json`](retrieval-response.schema.json)과 [`fixtures/retrieval-cases.json`](fixtures/retrieval-cases.json): 검색 응답 상태 계약과 합성 사례. 유효 근거가 없으면 답변 생성을 호출하지 않고, 권한 판단에 실패하면 cache를 쓰지 않으며, 삭제된 근거는 반환하지 않습니다.
 - [`operations-contract.json`](operations-contract.json): 상관 ID, 지표 이름과 허용 label, 금지 field, health 기준, 경보 경로, 데이터별 백업·삭제·복원 순서, 자원 예산.
-- [`check-wiki-access.py`](../../../../scripts/validation/check-wiki-access.py)와 [`test_wiki_access.py`](../../../../tests/validation/test_wiki_access.py): 접근 계약·응답 상태 검사기와 격리 OpenBao 시험.
+- [`check-wiki-access.py`](../../../../scripts/validation/check-wiki-access.py)와 [`test_wiki_access.py`](../../../../tests/validation/test_wiki_access.py): 접근 계약·응답 상태 검사기와 격리 OpenBao 시험. OpenBao 정책은 프로젝트 namespace 안쪽만 보지 않고 모든 `path` 블록을 읽어, 선언된 저장소가 요구하는 정확한 data·metadata 경로 집합과 비교합니다. 다른 프로젝트·`sys/`·`auth/` 경로, 중복 블록, 블록 밖 구문은 거부합니다. 응답의 span과 해석된 시간 범위는 시작이 끝보다 늦으면 거부합니다.
 - 작업 기록: SPEC-0274 TSK-0001 ([문서 색인](../../../../docs/README.md)).
 
 ##### Interfaces
