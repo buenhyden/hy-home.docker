@@ -386,6 +386,7 @@
         "run-unittest",
         "tests.lib.document_governance.test_links",
         "tests.lib.document_governance.test_references",
+        "tests.lib.document_governance.test_reference_direction",
         "-v"
       ],
       "cwd": ".",
@@ -2544,6 +2545,7 @@
         ],
         "exclude_prefixes": [
           "scripts/lib/document_governance/links.py",
+          "scripts/lib/document_governance/reference_direction.py",
           "scripts/lib/document_governance/references.py",
           "scripts/lib/document_governance/language.py",
           "scripts/lib/document_governance/git_provenance.py",
@@ -2561,6 +2563,7 @@
           "tests/lib/document_governance/test_taxonomy.py",
           "tests/lib/document_governance/test_links.py",
           "tests/lib/document_governance/test_references.py",
+          "tests/lib/document_governance/test_reference_direction.py",
           "tests/lib/document_governance/test_generation6.py",
           "tests/lib/document_governance/test_generation7.py",
           "tests/lib/document_governance/test_identity_history.py",
@@ -3156,6 +3159,7 @@
       {
         "prefixes": [
           "scripts/lib/document_governance/links.py",
+          "scripts/lib/document_governance/reference_direction.py",
           "scripts/lib/document_governance/references.py",
           "scripts/lib/document_governance/language.py",
           "scripts/lib/document_governance/git_provenance.py"
@@ -3223,7 +3227,8 @@
       {
         "prefixes": [
           "tests/lib/document_governance/test_links.py",
-          "tests/lib/document_governance/test_references.py"
+          "tests/lib/document_governance/test_references.py",
+          "tests/lib/document_governance/test_reference_direction.py"
         ],
         "root_gate_ids": [
           "leaf.document-governance-links-regressions"

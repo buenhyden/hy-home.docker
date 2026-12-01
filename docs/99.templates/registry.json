@@ -8288,7 +8288,15 @@
       "terminal_statuses": [
         "superseded",
         "retired"
-      ]
+      ],
+      "phases": {
+        "draft": "draft",
+        "in-review": "review",
+        "active": "current",
+        "deprecated": "current",
+        "superseded": "closed",
+        "retired": "closed"
+      }
     },
     "navigation": {
       "initial_status": "active",
@@ -8300,6 +8308,9 @@
       ],
       "transitions": {
         "active": []
+      },
+      "phases": {
+        "active": "current"
       }
     },
     "requirement": {
@@ -8322,7 +8333,12 @@
           "in-review"
         ]
       },
-      "terminal_statuses": []
+      "terminal_statuses": [],
+      "phases": {
+        "draft": "draft",
+        "in-review": "review",
+        "approved": "current"
+      }
     },
     "architecture-description": {
       "initial_status": "draft",
@@ -8344,6 +8360,11 @@
         "approved": [
           "in-review"
         ]
+      },
+      "phases": {
+        "draft": "draft",
+        "in-review": "review",
+        "approved": "current"
       }
     },
     "architecture-decision": {
@@ -8364,6 +8385,11 @@
         ],
         "accepted": [],
         "rejected": []
+      },
+      "phases": {
+        "proposed": "draft",
+        "accepted": "current",
+        "rejected": "closed"
       }
     },
     "spec": {
@@ -8393,7 +8419,13 @@
       },
       "terminal_statuses": [
         "cancelled"
-      ]
+      ],
+      "phases": {
+        "draft": "draft",
+        "in-review": "review",
+        "approved": "current",
+        "cancelled": "closed"
+      }
     },
     "plan": {
       "initial_status": "draft",
@@ -8422,7 +8454,13 @@
       },
       "terminal_statuses": [
         "cancelled"
-      ]
+      ],
+      "phases": {
+        "draft": "draft",
+        "in-review": "review",
+        "approved": "current",
+        "cancelled": "closed"
+      }
     },
     "task": {
       "initial_status": "draft",
@@ -8460,7 +8498,15 @@
       "terminal_statuses": [
         "completed",
         "cancelled"
-      ]
+      ],
+      "phases": {
+        "draft": "draft",
+        "ready": "review",
+        "in-progress": "current",
+        "blocked": "current",
+        "completed": "closed",
+        "cancelled": "closed"
+      }
     },
     "operational-policy": {
       "initial_status": "draft",
@@ -8499,7 +8545,15 @@
       "terminal_statuses": [
         "superseded",
         "retired"
-      ]
+      ],
+      "phases": {
+        "draft": "draft",
+        "in-review": "review",
+        "active": "current",
+        "deprecated": "current",
+        "superseded": "closed",
+        "retired": "closed"
+      }
     },
     "incident": {
       "initial_status": "open",
@@ -8530,7 +8584,14 @@
       },
       "terminal_statuses": [
         "closed"
-      ]
+      ],
+      "phases": {
+        "open": "current",
+        "investigating": "current",
+        "mitigated": "current",
+        "resolved": "closed",
+        "closed": "closed"
+      }
     },
     "postmortem": {
       "initial_status": "draft",
@@ -8552,7 +8613,12 @@
       },
       "terminal_statuses": [
         "published"
-      ]
+      ],
+      "phases": {
+        "draft": "draft",
+        "in-review": "review",
+        "published": "current"
+      }
     },
     "publication": {
       "initial_status": "draft",
@@ -8584,7 +8650,14 @@
       "terminal_statuses": [
         "superseded",
         "retired"
-      ]
+      ],
+      "phases": {
+        "draft": "draft",
+        "in-review": "review",
+        "published": "current",
+        "superseded": "closed",
+        "retired": "closed"
+      }
     },
     "contract": {
       "initial_status": "draft",
@@ -8606,6 +8679,11 @@
         "approved": [
           "in-review"
         ]
+      },
+      "phases": {
+        "draft": "draft",
+        "in-review": "review",
+        "approved": "current"
       }
     },
     "template": {
@@ -8618,6 +8696,9 @@
       ],
       "transitions": {
         "draft": []
+      },
+      "phases": {
+        "draft": "draft"
       }
     },
     "agent-guide": {
@@ -8640,7 +8721,12 @@
           "in-review"
         ]
       },
-      "terminal_statuses": []
+      "terminal_statuses": [],
+      "phases": {
+        "draft": "draft",
+        "in-review": "review",
+        "active": "current"
+      }
     }
   },
   "identity_spaces": {

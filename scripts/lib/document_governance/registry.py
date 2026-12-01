@@ -23,6 +23,7 @@ from scripts.lib.document_governance.taxonomy import (
     registered_path_patterns_overlap as _path_patterns_overlap,
 )
 
+LIFECYCLE_PHASES = frozenset({"draft", "review", "current", "closed"})
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 DEFAULT_REGISTRY = ROOT / "docs/99.templates/registry.json"
 DEFAULT_PROFILE_SCHEMA = (
@@ -1860,6 +1861,18 @@ def validate_registry(
                     )
     lifecycles = raw.get("lifecycles")
     lifecycle_status_union: set[object] = set()
+    # A Registry from before C06 is validated against its own schema, which
+    # does not declare `phases`; only a schema that declares them requires them.
+    lifecycle_schema = (
+        schema.get("$defs", {}).get("lifecycle", {})
+        if isinstance(schema, Mapping)
+        else {}
+    )
+    phases_declared = "phases" in (
+        lifecycle_schema.get("properties", {})
+        if isinstance(lifecycle_schema, Mapping)
+        else {}
+    )
     if isinstance(lifecycles, Mapping):
         for lifecycle_id, lifecycle in lifecycles.items():
             if not isinstance(lifecycle, Mapping):
@@ -1887,6 +1900,20 @@ def validate_registry(
                         "lifecycle-terminal-status-invalid",
                         f"lifecycles.{lifecycle_id}",
                         "terminal_statuses must be registered lifecycle statuses",
+                    )
+                )
+            phases = lifecycle.get("phases")
+            if phases_declared and (
+                not isinstance(phases, Mapping)
+                or set(phases) != status_set
+                or not set(phases.values()) <= LIFECYCLE_PHASES
+            ):
+                # C06 (D06): every status maps to one common document phase.
+                findings.append(
+                    RegistryFinding(
+                        "lifecycle-phase-invalid",
+                        f"lifecycles.{lifecycle_id}",
+                        "phases must map every status to draft, review, current or closed",
                     )
                 )
             if isinstance(transitions, Mapping):

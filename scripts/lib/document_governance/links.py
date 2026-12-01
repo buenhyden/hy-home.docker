@@ -2294,8 +2294,41 @@ def check_commands(graph: DocumentGraph) -> list[LinkFinding]:
     return sorted(set(findings))
 
 
+def check_direction(graph: DocumentGraph) -> list[LinkFinding]:
+    """Apply the adopted reference contract: durable sources never reach temporary artifacts.
+
+    A pre-existing temporary-source reference listed exactly in the local
+    adoption binding is reported with severity `pending`, never as a pass.
+    """
+
+    from scripts.lib.document_governance import reference_direction
+
+    selected = (
+        None
+        if graph.selected_paths is None
+        else frozenset(str(path) for path in graph.selected_paths)
+    )
+    try:
+        errors, pending = reference_direction.evaluate(
+            graph.repo_root, graph.nodes, graph.links, selected
+        )
+    except reference_direction.ReferenceContractError as error:
+        return [
+            LinkFinding(
+                reference_direction.ADOPTION_PATH,
+                "reference-contract-invalid",
+                str(error),
+            )
+        ]
+    return [LinkFinding(path, code, message) for path, code, message in errors] + [
+        LinkFinding(path, code, message, severity="pending")
+        for path, code, message in pending
+    ]
+
+
 MODE_HANDLERS = {
     "traceability": check_traceability,
+    "direction": check_direction,
     "alignment": check_alignment,
     "entrypoint": check_entrypoint,
     "commands": check_commands,

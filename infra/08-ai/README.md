@@ -1,13 +1,13 @@
 ---
 title: "AI Infrastructure Tier (08-ai)"
-version: "2.1.1"
+version: "2.1.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-02"
 created: "2025-11-12"
 ---
 
@@ -114,9 +114,9 @@ ComfyUI는 HOME에서 퇴역했고(ADR-0064) 설정은 GDE-0081에 기록만 남
 
 | Category | Technology | Notes |
 | :--- | :--- | :--- |
-| Inference | Ollama | Compose에 선언됨 |
+| Inference | Ollama | 서버 B에서 실행되며 HOME Compose에는 없음 |
 | Acceleration | NVIDIA CUDA | NVIDIA Container Toolkit 필요 |
-| Vector store | Qdrant(`04-data`) | embedding은 클라이언트가 Ollama `/api/embed`로 만들어 Qdrant에 쓴다. 현재 소비자는 문서 검색 평가뿐이다([Qdrant 가이드](../../docs/05.operations/01.guides/09.ai-and-search/0034-qdrant.md)) |
+| Vector store | Qdrant(`04-data`) | embedding은 클라이언트가 Ollama `/api/embed`로 만들어 Qdrant에 쓴다. 현재 소비자는 문서 검색 평가뿐이다([AI·검색 가이드 목록](../../docs/05.operations/01.guides/09.ai-and-search/README.md)의 Qdrant 가이드) |
 
 ##### Selected Start
 

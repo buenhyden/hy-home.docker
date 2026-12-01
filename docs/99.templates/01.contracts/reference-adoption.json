@@ -1,0 +1,773 @@
+{
+  "contract_id": "WORKSPACE-REFERENCE-POLICY",
+  "contract_version": "1.0.0",
+  "binding": "hy-home.docker local adoption of the shared reference contract; it owns only the phase, the local source classes and the exact pending-disposition list.",
+  "phase": "precutover",
+  "local_classes": {
+    "navigation_router": "any durable README.md, routing only to an exact anchor-free stage root",
+    "stage_index": "docs/03.specs/README.md and other docs/03.specs files outside a package: the Registry-required stage index, routing within Stage 03 only",
+    "non_durable_sources": [
+      "docs/90.references/",
+      "docs/98.",
+      "_workspace/"
+    ],
+    "excluded_sources": [
+      "tests/fixtures/"
+    ],
+    "temporary_architecture_bundle": "docs/02.architecture/**",
+    "not_checked": {
+      "REF-004": "Git history as a content reference is a meaning judgement; independent review owns it (validation-routing)",
+      "REF-006": "templates use typed placeholders; no real Spec ID occurs in docs/99.templates/02.templates, verified 2026-12-01",
+      "REF-007": "no public Blog content in this workspace"
+    }
+  },
+  "pending_disposition": [
+    {
+      "source_path": "docs/02.architecture/01.descriptions/0025-laboratory-optimization-hardening-architecture.md",
+      "source_content_hash": "sha256:a4851a5ab53dc04b46edddb084b811efd7a9d6d48c91cb2645604643e21a5ac6",
+      "normalized_target": "docs/03.specs/0263-lab-promotion-contract/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/02.architecture/01.descriptions/0031-home-development-host.md",
+      "source_content_hash": "sha256:2eb9aa86c8213211fa406395003e28f98e1037e141409e014b8dc7dcb2323847",
+      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0008-infra-audit-execution.md",
+      "anchor": "c19-row-resolutions-2026-10-28",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/02.architecture/01.descriptions/0031-home-development-host.md",
+      "source_content_hash": "sha256:2eb9aa86c8213211fa406395003e28f98e1037e141409e014b8dc7dcb2323847",
+      "normalized_target": "docs/03.specs/0262-analytics-labs-migration/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/02.architecture/02.decisions/0047-dev-timescale-influx-retirement-and-load-tools.md",
+      "source_content_hash": "sha256:f36137065f4fdd052b5f234f4394bb27516bcb6b9039a0d27f8b7ce0c3a27806",
+      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/02.architecture/02.decisions/0060-hermes-report-source-contract.md",
+      "source_content_hash": "sha256:7646e00d0ac2497e97b4d78789533b21bb2b845dda5ac5a59aabc1ddbd95328f",
+      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0050-hermes-provenance-trust-export.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0003-backup-and-cross-tier-operations.md",
+      "source_content_hash": "sha256:a508df53dc43c2204c9f4850a4ec9b9e840c7261a445f975c65b30da8629fdcc",
+      "normalized_target": "docs/02.architecture/descriptions/0031-home-development-host.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0006-openbao-trust-bootstrap-and-recovery.md",
+      "source_content_hash": "sha256:997c4982d5aac451bf72ac91d0b04885c11f27f8a34daf64e8c9662beeea6bdf",
+      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0003-active-contract-and-exclusions.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0007-cln01-material-retirement.md",
+      "source_content_hash": "sha256:6ef143821f099058cb4c0d35875d8249773c6435c0a1d3e592b19fbbf81426d7",
+      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0007-cln01-material-retirement.md",
+      "source_content_hash": "sha256:6ef143821f099058cb4c0d35875d8249773c6435c0a1d3e592b19fbbf81426d7",
+      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/tasks/tsk-0003-active-contract-and-exclusions.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0008-llm-wiki-preparation.md",
+      "source_content_hash": "sha256:3b1f914e3ce1240dd398dae254a4b662d758994eecb53c721675664b95174f7f",
+      "normalized_target": "docs/02.architecture/decisions/0046-capability-tiers-and-quality-boundary.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0008-llm-wiki-preparation.md",
+      "source_content_hash": "sha256:3b1f914e3ce1240dd398dae254a4b662d758994eecb53c721675664b95174f7f",
+      "normalized_target": "docs/02.architecture/descriptions/0031-home-development-host.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0009-sec01-stable-security-integration.md",
+      "source_content_hash": "sha256:2221a2c87e1303c052a6ad1f1cb8ea28b1316432110a39dad57cd7d37e15bca8",
+      "normalized_target": "docs/02.architecture/descriptions/0031-home-development-host.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0011-p03-service-integration-contracts.md",
+      "source_content_hash": "sha256:848c6d8029448e1523f544639f48cf45dd49a8a52547e4cfdaf05b8017fcd2c4",
+      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0012-p04-airflow-manifest-pipeline.md",
+      "source_content_hash": "sha256:988b985da7792f9f2573763a8ec1349272dfa4f98be41ae0ee211eb500ad1d15",
+      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0013-p05-n8n-outbox-notifier.md",
+      "source_content_hash": "sha256:24e796378960f74bb6ac420ccb5de6b5558f256306a93e226f3abda735dd8d86",
+      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0014-p06-openbao-consumer-migration.md",
+      "source_content_hash": "sha256:e050d501334ad24f2f381cd43a4bb5e67a9a5a97484698835787d64c0c6ac6c4",
+      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0015-p08-operations-document-layout.md",
+      "source_content_hash": "sha256:99adc650f29623fdf5bfed9ade548c343ae50dae08824c16cefac99b042fadc5",
+      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0003-active-contract-and-exclusions.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0015-p08-operations-document-layout.md",
+      "source_content_hash": "sha256:99adc650f29623fdf5bfed9ade548c343ae50dae08824c16cefac99b042fadc5",
+      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0022-hermes-blog-ingestion.md",
+      "source_content_hash": "sha256:48bef6d6bd10c98aad33e6f40a9c3a4247c19319c2b30e78e168a394a8f8eec8",
+      "normalized_target": "docs/02.architecture/01.descriptions/0007-workflow-architecture.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/plan.md",
+      "source_content_hash": "sha256:36e192e7c23cdf0d06b81c5382da7b81322e2e932d0aa3cf3480290919904b15",
+      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/plan.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/spec.md",
+      "source_content_hash": "sha256:d842e87294eb8dddfde9fefaebc8a2aa0d58dc209e14d1a2e95e3a4bf59c847b",
+      "normalized_target": "docs/02.architecture/01.descriptions/0031-home-development-host.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/spec.md",
+      "source_content_hash": "sha256:d842e87294eb8dddfde9fefaebc8a2aa0d58dc209e14d1a2e95e3a4bf59c847b",
+      "normalized_target": "docs/02.architecture/02.decisions/0062-home-lab-membership.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/spec.md",
+      "source_content_hash": "sha256:d842e87294eb8dddfde9fefaebc8a2aa0d58dc209e14d1a2e95e3a4bf59c847b",
+      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0001-request-baseline-and-inventory.md",
+      "source_content_hash": "sha256:6dab663bfa7670e13ebd0c10174ea18eb7c9dbb20258b74db8fdff8fb7407a42",
+      "normalized_target": "docs/02.architecture/decisions/0047-dev-timescale-influx-retirement-and-load-tools.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0003-active-contract-and-exclusions.md",
+      "source_content_hash": "sha256:f0a0600683713ba92db7188efb070bbe8d9f226386a1599736b09c5876863884",
+      "normalized_target": "docs/03.specs/0182-home-residual-backlog/tasks/tsk-0003-recovery-and-auth-acceptance.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0003-active-contract-and-exclusions.md",
+      "source_content_hash": "sha256:f0a0600683713ba92db7188efb070bbe8d9f226386a1599736b09c5876863884",
+      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0003-active-contract-and-exclusions.md",
+      "source_content_hash": "sha256:f0a0600683713ba92db7188efb070bbe8d9f226386a1599736b09c5876863884",
+      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/tasks/tsk-0005-cross-tier-contracts-second-round.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0003-active-contract-and-exclusions.md",
+      "source_content_hash": "sha256:f0a0600683713ba92db7188efb070bbe8d9f226386a1599736b09c5876863884",
+      "normalized_target": "docs/03.specs/0213-dev-data-and-influx-retirement/tasks/tsk-0002-dev-backup-activation-and-monitoring.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0003-active-contract-and-exclusions.md",
+      "source_content_hash": "sha256:f0a0600683713ba92db7188efb070bbe8d9f226386a1599736b09c5876863884",
+      "normalized_target": "docs/03.specs/0218-common-controls-and-exceptions/tasks/tsk-0001-common-controls-and-exceptions.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0003-active-contract-and-exclusions.md",
+      "source_content_hash": "sha256:f0a0600683713ba92db7188efb070bbe8d9f226386a1599736b09c5876863884",
+      "normalized_target": "docs/03.specs/0220-crawl4ai-collection-and-egress/plan.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0003-active-contract-and-exclusions.md",
+      "source_content_hash": "sha256:f0a0600683713ba92db7188efb070bbe8d9f226386a1599736b09c5876863884",
+      "normalized_target": "docs/03.specs/0220-crawl4ai-collection-and-egress/tasks/tsk-0001-crawl4ai-collection-and-egress.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0003-active-contract-and-exclusions.md",
+      "source_content_hash": "sha256:f0a0600683713ba92db7188efb070bbe8d9f226386a1599736b09c5876863884",
+      "normalized_target": "docs/03.specs/0221-request-precedence-and-enforcers/tasks/tsk-0001-request-precedence-and-enforcers.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0003-active-contract-and-exclusions.md",
+      "source_content_hash": "sha256:f0a0600683713ba92db7188efb070bbe8d9f226386a1599736b09c5876863884",
+      "normalized_target": "docs/03.specs/0227-stage05-format-refresh/tasks/tsk-0001-stage05-format-refresh.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0003-active-contract-and-exclusions.md",
+      "source_content_hash": "sha256:f0a0600683713ba92db7188efb070bbe8d9f226386a1599736b09c5876863884",
+      "normalized_target": "docs/03.specs/0229-owner-follow-ups/tasks/tsk-0001-owner-follow-ups.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0006-current-coordination-audit.md",
+      "source_content_hash": "sha256:a81e44cc3465435438a354bd8e787cca38c6317a1c70ba48bf8ee4d00579e7f6",
+      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/tasks/tsk-0006-openbao-trust-bootstrap-and-recovery.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0006-current-coordination-audit.md",
+      "source_content_hash": "sha256:a81e44cc3465435438a354bd8e787cca38c6317a1c70ba48bf8ee4d00579e7f6",
+      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/tasks/tsk-0015-p08-operations-document-layout.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0006-current-coordination-audit.md",
+      "source_content_hash": "sha256:a81e44cc3465435438a354bd8e787cca38c6317a1c70ba48bf8ee4d00579e7f6",
+      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/tasks/tsk-0016-p10-opsflow-acceptance.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0007-r10-reconciliation.md",
+      "source_content_hash": "sha256:8187f37668dd7a56864b4ec66c6520485bd29007f0bbba61048b54fa3b6db7e7",
+      "normalized_target": "docs/03.specs/0236-shared-agent-memory/tasks/tsk-0001-shared-agent-memory.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0007-r10-reconciliation.md",
+      "source_content_hash": "sha256:8187f37668dd7a56864b4ec66c6520485bd29007f0bbba61048b54fa3b6db7e7",
+      "normalized_target": "docs/03.specs/0237-agent-memory-restic-coverage/tasks/tsk-0001-agent-memory-restic-coverage.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0007-r10-reconciliation.md",
+      "source_content_hash": "sha256:8187f37668dd7a56864b4ec66c6520485bd29007f0bbba61048b54fa3b6db7e7",
+      "normalized_target": "docs/03.specs/0241-hook-outputs-and-main-push-guard/tasks/tsk-0001-hook-outputs-and-main-push-guard.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0008-infra-audit-execution.md",
+      "source_content_hash": "sha256:96354c14026f98bea33247165bbb8cce08b48461cdf24c48336b58736ffa141c",
+      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0009-r13-reconciliation.md",
+      "source_content_hash": "sha256:ff058828d012bde1d20d07d04c60eff51ecd4c8a99ce9040f464e2e288b39c3e",
+      "normalized_target": "docs/03.specs/0236-shared-agent-memory/tasks/tsk-0001-shared-agent-memory.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0009-r13-reconciliation.md",
+      "source_content_hash": "sha256:ff058828d012bde1d20d07d04c60eff51ecd4c8a99ce9040f464e2e288b39c3e",
+      "normalized_target": "docs/03.specs/0241-hook-outputs-and-main-push-guard/tasks/tsk-0001-hook-outputs-and-main-push-guard.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0009-r13-reconciliation.md",
+      "source_content_hash": "sha256:ff058828d012bde1d20d07d04c60eff51ecd4c8a99ce9040f464e2e288b39c3e",
+      "normalized_target": "docs/03.specs/0243-openbao-window-readiness/tasks/tsk-0001-openbao-window-readiness.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0041-service-connection-contracts.md",
+      "source_content_hash": "sha256:238d38a4d4f7f3baac0aafd4c0c556511682952dd3fd52004e0eb7e9d2517fdf",
+      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0011-p03-service-integration-contracts.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0042-models-runners-wiki.md",
+      "source_content_hash": "sha256:abb8ca79f1b0692ad7e8fae9ddfe2b2b37a32814a506602ed5ac20f9f13d4e82",
+      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0008-llm-wiki-preparation.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0042-models-runners-wiki.md",
+      "source_content_hash": "sha256:abb8ca79f1b0692ad7e8fae9ddfe2b2b37a32814a506602ed5ac20f9f13d4e82",
+      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0011-p03-service-integration-contracts.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0043-opsflow-data-path.md",
+      "source_content_hash": "sha256:72d9b4d370314a170409fc558ef8bd5a019d0054795234ce4904b6b7b87ad61c",
+      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/tasks/tsk-0012-p04-airflow-manifest-pipeline.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0044-opsflow-notifier-recovery.md",
+      "source_content_hash": "sha256:df1a80a4cf6b8a1068ed545a490634ea8e5b66891d06126b56e95633b591ac67",
+      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0013-p05-n8n-outbox-notifier.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0045-secret-structure-openbao.md",
+      "source_content_hash": "sha256:a0ffc687fec89f5508900e4ef8c1ae342f8aa1d39dd12eac49ea4b3536faafc0",
+      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/tasks/tsk-0014-p06-openbao-consumer-migration.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0047-image-supply-chain-storybook.md",
+      "source_content_hash": "sha256:b9f66d364d81fd552d1582e77a41743f28a24201fcf944cd35a21055e8e2d2c1",
+      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/tasks/tsk-0015-p08-operations-document-layout.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0050-hermes-provenance-trust-export.md",
+      "source_content_hash": "sha256:859bae9a2ba03f27746de233d035ab1ff4f2b61208f7fbede2d4f999a37e6d32",
+      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0022-hermes-blog-ingestion.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0053-master-workspace-reconciliation.md",
+      "source_content_hash": "sha256:0be2767f12505fbf1078e36af60a7a2f9d2ed69ac130c2c30f4f392fc34e48b9",
+      "normalized_target": "docs/03.specs/0270-shared-memory-capacity-and-search/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/plan.md",
+      "source_content_hash": "sha256:bd9004c5a7e0a7912512d516352a7b493fd551291b0589a2e40bbb12f96f7f79",
+      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/plan.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/plan.md",
+      "source_content_hash": "sha256:bd9004c5a7e0a7912512d516352a7b493fd551291b0589a2e40bbb12f96f7f79",
+      "normalized_target": "docs/03.specs/0274-wiki-consumption-contract/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
+      "source_content_hash": "sha256:174b2bb222d937c7fa66421b27897d5151498982bee218c71ec7ef23fa8cbebd",
+      "normalized_target": "docs/02.architecture/01.descriptions/0031-home-development-host.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
+      "source_content_hash": "sha256:174b2bb222d937c7fa66421b27897d5151498982bee218c71ec7ef23fa8cbebd",
+      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
+      "source_content_hash": "sha256:174b2bb222d937c7fa66421b27897d5151498982bee218c71ec7ef23fa8cbebd",
+      "normalized_target": "docs/03.specs/0274-wiki-consumption-contract/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0218-common-controls-and-exceptions/01.tasks/tsk-0002-p07-root-resource-optimization.md",
+      "source_content_hash": "sha256:240cbebf575713d7cdc8a06462b26d74e705ce3da130561a10d778ad11611991",
+      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0245-observability-ca-execution/spec.md",
+      "source_content_hash": "sha256:2854fee6ff7c19b12a4de6ef73b8efdcd2a60289dd8ff3a299b8f7c2eaa743f2",
+      "normalized_target": "docs/02.architecture/01.descriptions/0003-security-architecture.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0245-observability-ca-execution/spec.md",
+      "source_content_hash": "sha256:2854fee6ff7c19b12a4de6ef73b8efdcd2a60289dd8ff3a299b8f7c2eaa743f2",
+      "normalized_target": "docs/02.architecture/02.decisions/0042-openbao-unseal-method.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0263-lab-promotion-contract/01.tasks/tsk-0004-terrakube-lab-move-plan.md",
+      "source_content_hash": "sha256:5adb6447028c35cf35ea38e7764d20ce385ddb333f8c4d98c316b866a91a666e",
+      "normalized_target": "docs/02.architecture/02.decisions/0062-home-lab-membership.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0263-lab-promotion-contract/plan.md",
+      "source_content_hash": "sha256:f38b7f2bb278cb25ce207109bde08d784c0c18b344134d0ec915da59eb576d8a",
+      "normalized_target": "docs/03.specs/0262-analytics-labs-migration/plan.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0263-lab-promotion-contract/spec.md",
+      "source_content_hash": "sha256:0695c8f506f28bb9ba568002497708eef19aa5f418202dac38c5433270c21ac9",
+      "normalized_target": "docs/03.specs/0262-analytics-labs-migration/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0271-ollama-server-b-and-comfyui-retirement/spec.md",
+      "source_content_hash": "sha256:72f86d8e81a44ac75d100824edc52b8d1eb934e8b92926a5d6ca653d3006011b",
+      "normalized_target": "docs/02.architecture/01.descriptions/0008-ai-architecture.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0271-ollama-server-b-and-comfyui-retirement/spec.md",
+      "source_content_hash": "sha256:72f86d8e81a44ac75d100824edc52b8d1eb934e8b92926a5d6ca653d3006011b",
+      "normalized_target": "docs/02.architecture/02.decisions/0064-ollama-on-server-b.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0272-exam-public-data-app-planning/spec.md",
+      "source_content_hash": "sha256:49148c38712290fd3a3dc8ae99af8b699249cb4d469760afdb3e6bef057e1e70",
+      "normalized_target": "docs/02.architecture/01.descriptions/0031-home-development-host.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0273-service-interface-network-policy/spec.md",
+      "source_content_hash": "sha256:a891376d3ad7820c04383d6c5baa949811e15b0e904f2f57a2c0920378aa7c72",
+      "normalized_target": "docs/02.architecture/01.descriptions/0026-standardize-infra-net.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0273-service-interface-network-policy/spec.md",
+      "source_content_hash": "sha256:a891376d3ad7820c04383d6c5baa949811e15b0e904f2f57a2c0920378aa7c72",
+      "normalized_target": "docs/02.architecture/02.decisions/0061-dedicated-ingress-for-sso-only-backends.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0274-wiki-consumption-contract/spec.md",
+      "source_content_hash": "sha256:14c149a627a55ea1eb7d3b8cdf40cb5abf7df0275b59ed7eba9198f91443da50",
+      "normalized_target": "docs/02.architecture/01.descriptions/0031-home-development-host.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0275-vault-readiness-retirement/spec.md",
+      "source_content_hash": "sha256:b6e226751f591762912574cb55a1a356b5a6a886bedd8efc7eacd0e83006aa99",
+      "normalized_target": "docs/02.architecture/01.descriptions/0028-operational-readiness-closure.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/03.specs/0275-vault-readiness-retirement/spec.md",
+      "source_content_hash": "sha256:b6e226751f591762912574cb55a1a356b5a6a886bedd8efc7eacd0e83006aa99",
+      "normalized_target": "docs/02.architecture/02.decisions/0028-local-isolated-readiness-evidence.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/90.references/01.research/0002-agentic-engineering-research-pack/README.md",
+      "source_content_hash": "sha256:209db81604f76815a4d5c267c46e15b188016f316c78cd46de3308d210ef996c",
+      "normalized_target": "docs/02.architecture/01.descriptions/0028-operational-readiness-closure.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/90.references/01.research/0002-agentic-engineering-research-pack/README.md",
+      "source_content_hash": "sha256:209db81604f76815a4d5c267c46e15b188016f316c78cd46de3308d210ef996c",
+      "normalized_target": "docs/02.architecture/02.decisions/0028-local-isolated-readiness-evidence.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/90.references/01.research/0002-agentic-engineering-research-pack/m0021-local-docker-service-consolidation.md",
+      "source_content_hash": "sha256:a353ea9d0a2d509a464b050dec6d3fbcdf0fdd91d6376becf65ce130990e378c",
+      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0016-p10-opsflow-acceptance.md",
+      "anchor": "coord-request-1130-source-reconciliation-2026-10-12",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/90.references/01.research/0097-exam-public-data-app-planning/README.md",
+      "source_content_hash": "sha256:111887c56f76afde793d1f2f4cb4254f3cbdeedd8a0243439a1736e3c665705a",
+      "normalized_target": "docs/02.architecture/01.descriptions/0031-home-development-host.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/90.references/01.research/0097-exam-public-data-app-planning/README.md",
+      "source_content_hash": "sha256:111887c56f76afde793d1f2f4cb4254f3cbdeedd8a0243439a1736e3c665705a",
+      "normalized_target": "docs/03.specs/0272-exam-public-data-app-planning/01.tasks/tsk-0001-d13-planning.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/90.references/01.research/0097-exam-public-data-app-planning/m0001-scope-and-requirements.md",
+      "source_content_hash": "sha256:d261ea5cc4972bd4b13e4254986a46fa9c76e18b8edbfa3f019c9116bd7e61eb",
+      "normalized_target": "docs/02.architecture/01.descriptions/0031-home-development-host.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/90.references/01.research/0097-exam-public-data-app-planning/m0004-architecture-and-work-plan.md",
+      "source_content_hash": "sha256:ee51fbb9aba2b1c5d2f2a0f0dbaaf1f5d3051741d73b40c8a38596f4b233b185",
+      "normalized_target": "docs/02.architecture/01.descriptions/0031-home-development-host.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/90.references/01.research/0097-exam-public-data-app-planning/m0005-crosscheck-and-acceptance.md",
+      "source_content_hash": "sha256:da326c9ae84f50f06752af9a380f40c6cf80fd1a9832eaefd69c09139decd542",
+      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0115-d01-inventory-v8.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/90.references/01.research/0097-exam-public-data-app-planning/m0005-crosscheck-and-acceptance.md",
+      "source_content_hash": "sha256:da326c9ae84f50f06752af9a380f40c6cf80fd1a9832eaefd69c09139decd542",
+      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/plan.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/90.references/01.research/0097-exam-public-data-app-planning/m0005-crosscheck-and-acceptance.md",
+      "source_content_hash": "sha256:da326c9ae84f50f06752af9a380f40c6cf80fd1a9832eaefd69c09139decd542",
+      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    },
+    {
+      "source_path": "docs/90.references/01.research/README.md",
+      "source_content_hash": "sha256:5f09c80ddf0c5b8d06f36327b767f1937caa0d0bd9f470fce848454faa3d4232",
+      "normalized_target": "docs/02.architecture/02.decisions/README.md",
+      "anchor": "",
+      "owner": "@buenhyden",
+      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
+      "remove_at": "P17"
+    }
+  ]
+}

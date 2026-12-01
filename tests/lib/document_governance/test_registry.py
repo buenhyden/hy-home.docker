@@ -2041,6 +2041,32 @@ class DocumentRegistryTests(unittest.TestCase):
             {finding.code for finding in validate_registry(unreachable)},
         )
 
+    def test_every_lifecycle_status_maps_to_one_common_phase(self) -> None:
+        # C06 (D06): each kind's status strings map to the common document
+        # phases; Release is a product operation, never a document phase.
+        raw = json.loads(DEFAULT_REGISTRY.read_text(encoding="utf-8"))
+        self.assertEqual((), validate_registry(raw))
+        for lifecycle in raw["lifecycles"].values():
+            self.assertEqual(set(lifecycle["statuses"]), set(lifecycle["phases"]))
+            self.assertLessEqual(
+                set(lifecycle["phases"].values()),
+                {"draft", "review", "current", "closed"},
+            )
+
+        missing = json.loads(json.dumps(raw))
+        del missing["lifecycles"]["task"]["phases"]["cancelled"]
+        unknown = json.loads(json.dumps(raw))
+        unknown["lifecycles"]["task"]["phases"]["completed"] = "released"
+        self.assertIn(
+            "lifecycle-phase-invalid",
+            {finding.code for finding in validate_registry(missing)},
+        )
+        # The schema enum refuses an unknown phase before the semantic check.
+        self.assertIn(
+            "schema-invalid",
+            {finding.code for finding in validate_registry(unknown)},
+        )
+
     def test_semantic_transition_graphs_reject_lifecycle_shortcuts(self) -> None:
         registry = load_registry()
 

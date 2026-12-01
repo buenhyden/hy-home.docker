@@ -1,13 +1,13 @@
 ---
 title: "Document Relations"
-version: "1.0.0"
+version: "1.1.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-02"
 created: "2026-12-01"
 ---
 
@@ -98,6 +98,14 @@ A provider-owned runtime projection is exempt. Operator-created files under `sec
 | DOCUMENT-RELATIONS-R37 | Registry `template_roles[*].consumer_paths` entry | Required: each entry is a tracked file that still reads the role | a `test_registry` test for the tracked file; review for still reading the role | none |
 | DOCUMENT-RELATIONS-R38 | Registry `common` section | Required: bind `link_types`, `link_profiles` and `document_relations`, each relation `owner` naming its check or the policy that owns the rule | Profile schema pins relation IDs, directions, link types and link profiles; the Registry validator rejects a missing contract, an undeclared writer key, link type or relation, an unregistered profile H3, a self-derived relation, a nonexistent owner path and an invalid retained reverse field | none |
 | DOCUMENT-RELATIONS-R39 | Existing links | Allowed: remain untyped; this rule does not retype them | none | none |
+| DOCUMENT-RELATIONS-R40 | Reference contract | Required: adopt `docs/99.templates/01.contracts/reference-contract.json` (WORKSPACE-REFERENCE-POLICY 1.0.0) unchanged; `reference-adoption.json` holds only this workspace's phase, local classes and pending-disposition list | `test_reference_direction` pins the contract ID and version | none |
+| DOCUMENT-RELATIONS-R41 | Durable document (any tracked Markdown outside `docs/02.architecture`, `docs/03.specs`, `docs/90.references`, `docs/98.*`, `_workspace` and `tests/fixtures`) | Forbidden: a link, autolink, HTML `href`/`src` or frontmatter relation (`parent_ids`, `supersedes`, `superseded_by`) into `docs/02.architecture` or `docs/03.specs` (REF-001) or into `_workspace` (REF-003) | `check-document-links.py --mode direction` | none |
+| DOCUMENT-RELATIONS-R42 | Stage-root navigation | Allowed: a README links `docs/02.architecture`, `docs/03.specs` or their `README.md` without an anchor; any other source fails REF-005 | `check-document-links.py --mode direction` | none |
+| DOCUMENT-RELATIONS-R43 | Spec, Plan or Task | Allowed: relations inside its own package and to durable owners; forbidden: a reference into another package from any source outside it (REF-008) | `check-document-links.py --mode direction` | none |
+| DOCUMENT-RELATIONS-R44 | Temporary architecture | Allowed: relations inside `docs/02.architecture` and to durable owners; forbidden: a reference into it from outside (REF-010) | `check-document-links.py --mode direction` | none |
+| DOCUMENT-RELATIONS-R45 | Pre-existing temporary-source reference | Allowed: only an exact row (source path, source content hash, target, anchor, owner, authority, P17) in the adoption binding while `phase` is `precutover`; it reports `PENDING_DISPOSITION`, never PASS; a durable source, a changed source, a new reference or `phase: current` fails | `check-document-links.py --mode direction`; `test_reference_direction` | none |
+| DOCUMENT-RELATIONS-R46 | Durable profile in the Registry | Required: `allowed_parent_profiles` names durable profiles only (policy: requirements package; guide: policy or runbook; runbook: guide or policy) | `check-document-links.py --mode direction` refuses a temporary parent; `check-document-metadata.py` enforces the allowed profiles | none |
+| DOCUMENT-RELATIONS-R47 | Git history named as the content or recovery source of a durable rule (REF-004) | Forbidden | Review; no deterministic check | none |
 
 ###### Entry point for documents outside `docs/`
 <!-- core-payload-level:4 -->
@@ -127,7 +135,7 @@ Stage 99 registry and schemas to validate profiles and lifecycle; approved
 stage authoring reads the selected registered template to create that document;
 the Compose validator and `scripts/lib/ops/compose_start.py` read the
 profile-vocabulary machine section of policy 0078 to validate selections (including `scripts/lib/document_governance/operations_catalog.py`, reached through `check-operations-catalog.py` and `scripts/operations/lab.py`); `scripts/hardening/check-all-hardening.sh` reads the exact
-security Requirement input to assert its architecture trace link. These are
+security Requirement input to assert its trace link to the OpenBao policy. These are
 validation data reads, not imports of agent instructions.
 These exceptions identify kind, consumer, necessity and
 scope; they grant no stage-wide link exemption or policy authority. Any new
@@ -250,6 +258,7 @@ None: no exception exists to approve.
 - `python scripts/validation/check-document-links.py --mode all` (links, entry
   points, fenced command paths, navigation, language)
 - `python scripts/validation/check-document-metadata.py --mode check-active`
+- `python scripts/validation/check-document-links.py --mode direction` (reference direction under the adopted contract; part of `--mode all`, so the hosted `--changed` route runs it)
 
 ##### Limits
 
@@ -261,6 +270,7 @@ Named checks cover the rules whose Enforcement names one; the other rules name n
 - Authority dependence of outside-docs text on stage documents is not inferred by `check-document-links.py` and is reviewed separately.
 - Whether an untitled link is Normative or Navigation and whether an author chose the right type stay a review; the link checker runs in the local profile and its hosted CI route is not wired yet.
 - `check-document-links.py --impact` reports reverse lookups and Change Impact but fails on nothing it finds; the reviewer decides which consumers change.
+- Reference direction (R41-R46) is checked by `--mode direction`; REF-004 (R47) rests on review; REF-006 has no case because templates use typed placeholders; REF-007 has no public content here.
 - Rules stated under Enforcement and Mechanisms, and the Exceptions section, are outside the table.
 
 #### Ownership

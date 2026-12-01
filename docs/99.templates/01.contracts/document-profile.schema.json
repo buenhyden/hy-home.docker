@@ -1891,6 +1891,17 @@
           "additionalProperties": {
             "$ref": "#/$defs/stringList"
           }
+        },
+        "phases": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "draft",
+              "review",
+              "current",
+              "closed"
+            ]
+          }
         }
       }
     },
