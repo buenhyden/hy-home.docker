@@ -1,13 +1,13 @@
 ---
 title: "Docker Workspace Vocabulary"
-version: "1.1.0"
+version: "1.1.1"
 type: "governance/control"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-02"
 created: "2026-09-06"
 observed_at: "2026-11-20"
 review_cycle: "on-contract-change"
@@ -66,7 +66,7 @@ this vocabulary routes to that owner instead of copying its table.
 | Registry file | The Registry is `docs/99.templates/registry.json` | A template | [Documentation protocol](../03.process/documentation-protocol.md) |
 | Document Profile entry | A Registry entry binding a path pattern to a role's required frontmatter, sections, identity, lifecycle and template | Profile, gate sense | [Documentation protocol](../03.process/documentation-protocol.md) |
 | Supersession lineage | Outside Stages 01 to 03, the newer document lists predecessors in `supersedes` and the older names its one successor in `superseded_by`; Stage 01 to 03 successors record the replaced substance in their lineage section instead: `Traceability` in a Requirement Package, `Adoption Boundaries` in an Architecture Description, and a `Supersession` heading in an ADR's `Authority and Effect` | A one-way mention | [Documentation protocol](../03.process/documentation-protocol.md) |
-| Resolves row | In a Task Evidence table, a later required PASS row for a shared criterion, with the same Check (Method and Command from lifecycle generation 8) and Work Unit, names the earlier non-PASS row in its `Resolves` column | Any newer PASS | [SDLC](../03.process/sdlc.md#sequence) |
+| Resolves row | In a Task Evidence table, a later required PASS row for a shared criterion, on the same Work Unit, with the same Check (Method and Command from lifecycle generation 8) or a declared equivalent one, names the earlier non-PASS row in its `Resolves` column | Any newer PASS, or a newer review of other content | [SDLC](../03.process/sdlc.md#sequence) |
 | Spec Package | A directory holding one bounded change's `spec.md`, optional `plan.md`, and numbered Tasks | A long-lived requirement or design | [Documentation protocol](../03.process/documentation-protocol.md) |
 | Identity space | The monotonic allocator for an artifact prefix; an issued number is never reused | A display order | [Documentation protocol](../03.process/documentation-protocol.md) |
 | Reserved history | The Registry list of retired numbers per identity space; it only grows | A removal record | [Documentation protocol](../03.process/documentation-protocol.md#document-retention-and-retirement) |

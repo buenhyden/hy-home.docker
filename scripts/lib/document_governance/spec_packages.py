@@ -1555,27 +1555,65 @@ def _registered_common_section(registry: DocumentRegistry, key: str) -> str:
     return value
 
 
-_REVIEW_TOOL = re.compile(r"(?P<name>.*?)(?P<version>\d+(?:\.\d+)*)")
+_TOOL_VERSION = re.compile(r"\d+(?:\.\d+)+")
 
 
-def _review_tool(check: str):
-    """The tool name and version of a `method=review` Check, else None."""
-    fields = dict(
-        part.strip().split("=", 1) for part in check.split(";") if "=" in part
+def _check_fields(check: str) -> dict[str, str] | None:
+    """The method, tool and command of a `method=...; tool=...; command=...` Check."""
+    fields = {
+        key.strip(): value.strip()
+        for key, _, value in (
+            part.partition("=") for part in check.split(";") if "=" in part
+        )
+    }
+    if not {"method", "tool", "command"} <= set(fields):
+        return None
+    return fields
+
+
+def _tool_identity(tool: str) -> tuple[str, tuple[int, ...]]:
+    version = _TOOL_VERSION.search(tool)
+    name = " ".join(_TOOL_VERSION.sub("", tool).split())
+    return name, tuple(int(n) for n in version.group().split(".")) if version else ()
+
+
+def _equivalent_check(earlier: str, later: str) -> bool:
+    """C07 (D-01, D-02): the later Check keeps the earlier guarantee.
+
+    Same method, the same tool at an equal or newer version, and the same
+    command or one that extends it; a narrower or different command, another
+    tool or an older version is a different Check.
+    """
+    old, new = _check_fields(earlier), _check_fields(later)
+    if old is None or new is None or old["method"] != new["method"]:
+        return False
+    old_tool, new_tool = _tool_identity(old["tool"]), _tool_identity(new["tool"])
+    if old_tool[0] != new_tool[0] or new_tool[1] < old_tool[1]:
+        return False
+    command = old["command"]
+    return new["command"] == command or new["command"].startswith(command + " ")
+
+
+def _declares_supersedes(
+    task_body: str, later: str, earlier: str, cells: tuple[str, ...]
+) -> bool:
+    """The later row names the earlier one in its Input or Location, or the
+    Resolution Links say the later resolves the earlier."""
+    named = re.compile(rf"(?<![\w-]){re.escape(earlier)}(?![\w-])")
+    if any(named.search(cell) for cell in cells):
+        return True
+    section = re.search(
+        r"^#{1,6} Resolution Links[ \t]*$(.*?)(?=^#{1,6} |\Z)",
+        task_body,
+        re.MULTILINE | re.DOTALL,
     )
-    if fields.get("method") != "review" or "tool" not in fields:
-        return None
-    match = _REVIEW_TOOL.fullmatch(fields["tool"].strip())
-    if not match or not match["name"].strip():
-        return None
-    return match["name"].strip(), tuple(int(n) for n in match["version"].split("."))
-
-
-def _newer_review(earlier: str, later: str) -> bool:
-    """A review may resolve an earlier review by the same tool at an equal or
-    newer version; the review's mode and scope belong to Input (SDLC)."""
-    old, new = _review_tool(earlier), _review_tool(later)
-    return bool(old and new and old[0] == new[0] and new[1] >= old[1])
+    links = section.group(1) if section else ""
+    return any(
+        re.search(rf"(?<![\w-]){re.escape(later)}(?![\w-])", sentence)
+        and "resolve" in sentence
+        and named.search(sentence)
+        for sentence in re.split(r"(?<=[.;])\s+", links)
+    )
 
 
 def _cell_references(value: str, label: str) -> tuple[str, ...]:
@@ -2099,7 +2137,7 @@ def _v6_evidence_contract(
         resolved: set[tuple[str, str]] = set()
         passed: set[tuple[str, str]] = set()
         for row in _v6_evidence_rows(task, task_registry):
-            name, raw_criteria, unit, check, _, result, _, *tail = row
+            name, raw_criteria, unit, check, row_input, result, location, *tail = row
             required, resolves = tail if generation >= 7 else ("required", tail[0])
             if required not in {"required", "optional"}:
                 raise SpecPackageError("Evidence Required must be required or optional")
@@ -2150,11 +2188,18 @@ def _v6_evidence_contract(
                     if generation >= 7 and (
                         earlier[2] != unit
                         or (
-                            earlier[3] != check and not _newer_review(earlier[3], check)
+                            earlier[3] != check
+                            and not (
+                                _equivalent_check(earlier[3], check)
+                                and _declares_supersedes(
+                                    task.body, name, target, (row_input, location)
+                                )
+                            )
                         )
                     ):
                         raise SpecPackageError(
-                            "Resolves requires the same Check and Work Unit"
+                            "Resolves requires the same Work Unit and the same Check "
+                            "or a declared equivalent one"
                         )
                     for criterion in earlier[1] & row_criteria:
                         resolved.add((target, criterion))

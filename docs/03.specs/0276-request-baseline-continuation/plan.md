@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.10.0
+version: 0.11.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -73,10 +73,11 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W7 | Make one candidate expiry that the outbox and Task links cannot extend, applied before every analysis step, and refuse a foreign database before any store change | None | TSK-0007 | `scripts/operations/session_analysis.py`, `scripts/lib/hooks/session_capture.py`, `scripts/operations/agent_memory.py`, their tests, `.agents/governance/environment-constraints.md`, this package | AC-0008 | C-08 |
 | W8 | Split mixed docs00 and agent rules into single owners, dedupe the vocabularies, and move current product knowledge from docs02 to its docs05 owner with its durable consumers | None | TSK-0008 | `docs/00.workspace/`, the changed `.agents/` governance and knowledge documents, `docs/99.templates/registry.json`, the docs05 owners and durable consumers named in TSK-0008, this package | AC-0009 | C-09 |
 | W9 | Remove durable dependencies on temporary artifacts, adopt the reference contract with a direction check and pending-disposition list, and map lifecycle statuses to common phases | None | TSK-0009 | durable documents named in TSK-0009, `docs/99.templates/registry.json`, `docs/99.templates/01.contracts/`, `scripts/lib/document_governance/`, `scripts/validation/check-document-links.py`, their tests, `.github/workflow-contract.yml`, `docs/00.workspace/03.process/document-relations.md`, this package | AC-0010 | C-10 |
+| W10 | Resolve on declared equivalence instead of identical Check text, and select checks from the changed contract's real consumers | None | TSK-0010 | `scripts/lib/document_governance/spec_packages.py`, `scripts/lib/gate/ci_gate_contract.py`, `.github/workflow-contract.yml`, their tests, `docs/00.workspace/03.process/sdlc.md`, the glossary, SPEC-0212 TSK-0106, this package | AC-0011 | C-11 |
 
 ##### Dependency Edges
 
-W1 to W9 are independent. Rollback is reverting each merge commit.
+W1 to W10 are independent. Rollback is reverting each merge commit.
 
 #### Verification Plan
 
@@ -92,6 +93,7 @@ W1 to W9 are independent. Rollback is reverting each merge commit.
 | C-08 | Candidate expiry cannot be extended and no store opens another's database | Session capture, analysis, observe and memory suites, and a read-only guard pass over this host's three stores | Synthetic temporary stores only | After the change | Automated |
 | C-09 | Each rule has one owner and durable documents stand on current owners | Document lifecycle, metadata, alignment and command link checks, governance contract, renderer `--check`, and a census of durable links to docs02 | Repository documents only | After each change | Automated |
 | C-10 | Durable documents never depend on temporary artifacts and contracts validate with one rule set | Reference-direction check, document metadata and link checks, registry and contract tests | Repository documents and contracts only | After each change | Automated |
+| C-11 | Equivalent observations resolve and selection follows real consumers | Generation 7 Evidence tests, corpus lifecycle, gate contract and runner tests, and a before/after selection comparison for one wiki contract change | Repository records and the gate contract; hosted CI for the changed profile | After each change | Automated and observation |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 

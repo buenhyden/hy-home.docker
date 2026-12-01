@@ -1,6 +1,6 @@
 ---
 title: "P08 Native Brief Task"
-version: "0.2.1"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-01"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0106"
 parent_ids:
@@ -142,7 +142,7 @@ here only by the dispatcher regression with the Codex output shape.
 | E14 | 162 | W178 | method=automated; tool=Python3.12.3 unittest; command=python3 -m unittest tests.validation.test_agent_governance_ci_routing.HookOutputAndMainPushTests.test_first_edit_waits_for_the_brief_then_shows_it_once | Test isolated in a private Git fixture carrying the hook rules, child stderr asserted | PASS | Exit0 locally and under a simulated gate-root descriptor; RED again against the pre-change hook and library | required | - |
 | E15 | 162 | W178 | method=automated; tool=GitHub Actions CI Quality Gates; command=candidate-core changed candidate validation | PR1147 head 78f2683b, run45216605394 | PASS | candidate-core, candidate-quality and candidate-routing passed with the isolated dispatcher test | required | E13 |
 | E16 | 162 | W178 | method=observation; tool=Codex CLI0.172.0 exec, existing ChatGPT account, persisted hook trust; command=codex exec --json -s workspace-write probe creating p08-brief-probe.txt, stdin closed | Repository at 653ff132 on 2026-11-30, owner-approved | FAIL | The model read the status and wrote a draft under .request-brief/, but `request_brief bind` failed: the store under ~/.local/state/hy-home/request-brief is outside the workspace-write roots, so opening its lock gave `[Errno 30] Read-only file system`. No edit was attempted, so the gate refusal itself was not observed; the file was not created. 532176 input tokens (484096 cached), 1703 output; draft deleted | required | - |
-| E17 | 162 | W178 | method=observation; tool=Codex CLI0.172.0 exec, existing ChatGPT account, persisted hook trust; command=codex exec --json -s workspace-write probe creating p08-brief-probe.txt, stdin closed | Commit c3d199f5 with the SPEC-0276 TSK-0002 edit-hook bind, 2026-11-30 22:56 KST, owner-approved | PASS | The model saved `.request-brief/SESSION.json`; its sandboxed `bind` failed as before, and the edit hook bound revision 1 and allowed the edit, with the notice; the file was created. An unrequested commit of the probe file was removed with the file and draft (SPEC-0276 TSK-0002) | required | E16 |
+| E17 | 162 | W178 | method=observation; tool=Codex CLI0.172.0 exec, existing ChatGPT account, persisted hook trust; command=codex exec --json -s workspace-write probe creating p08-brief-probe.txt, stdin closed | Commit c3d199f5 with the SPEC-0276 TSK-0002 edit-hook bind, 2026-11-30 22:56 KST, owner-approved | PASS | The model saved `.request-brief/SESSION.json`; its sandboxed `bind` failed as before, and the edit hook bound revision 1 and allowed the edit, with the notice; the file was created. An unrequested commit of the probe file was removed with the file and draft (SPEC-0276 TSK-0002) | required | E16, E10 |
 | E18 | 162 | W178 | method=review; tool=-; command=- | C02-NATIVE 3.2.0 package, D02, D-10, D32-HOOK-05; `main` 7e0d823a6 dispatcher, request_brief, tool_payload, Registry and native settings | PASS | Gaps: no-session events skipped, invalid or unobserved sessions allowed, NotebookEdit unmatched; Registry-to-settings matcher parity has no check (handed to C02A) | required | - |
 | E19 | 162 | W178 | method=automated; tool=Python3.12.3 unittest; command=python3 -m unittest tests.lib.hooks.test_request_brief | New missing-session and unobserved-request regression before the change | FAIL | Witnessed RED: `UNOBSERVED_REQUEST` absent and the unobserved edit returned None | required | - |
 | E20 | 162 | W178 | method=automated; tool=Python3.12.3 unittest; command=python3 -m unittest tests.validation.test_agent_governance_ci_routing -k first_edit_waits | Dispatcher with an edit without session_id, both provider shapes, before the change | FAIL | Witnessed RED: the hook printed nothing (edit allowed) for claude and codex | required | - |
@@ -163,7 +163,7 @@ E03, E05 and E08 resolve the witnessed failures E02, E04 and E07. E09
 resolves E06 through the same native probe after the draft route and with only
 repository settings loaded. E13 is the hosted failure of the first dispatcher test, which depended on the candidate
 checkout; E14 isolates it, and E15 resolves E13 on the same hosted check. E10 is NOT_RUN: a pre-execution account refusal
-is neither a pass nor an implementation failure. E16 is the same probe after the limit lifted: a real FAIL, which cannot resolve E10, showing that a Codex session in the workspace-write sandbox cannot bind a brief. E17 resolves E16 with the same probe after the edit-hook bind of SPEC-0276 TSK-0002.
+is neither a pass nor an implementation failure. E17 also resolves E10 under the declared-equivalence rule (SPEC-0276 TSK-0010): the same probe and guarantee, a first edit by a Codex session in the workspace-write sandbox, with Codex CLI 0.172.0 instead of 0.171.0 and a command that only adds the probe file; E10's own text stays as recorded. E16 is the same probe after the limit lifted: a real FAIL, which cannot resolve E10, showing that a Codex session in the workspace-write sandbox cannot bind a brief. E17 resolves E16 with the same probe after the edit-hook bind of SPEC-0276 TSK-0002.
 E22, E30 and E24 resolve the C02 witnessed failures E19, E20 and E21. E23 ran
 350 tests with exit 0 and no skip. E28 is not producible natively; E29 waits for the owner's approval
 of a Codex probe.

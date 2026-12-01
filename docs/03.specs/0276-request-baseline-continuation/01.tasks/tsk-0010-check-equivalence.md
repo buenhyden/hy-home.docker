@@ -1,0 +1,125 @@
+---
+title: "Quality Selection Task"
+version: "0.1.0"
+type: "sdlc/task"
+status: "in-progress"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-02"
+layer: "specs"
+artifact_id: "SPEC-0276-TSK-0010"
+parent_ids:
+- "SPEC-0276-PLAN-0001"
+created: "2026-12-02"
+---
+
+# Quality Selection Task
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Own AC-0011 and W10 in the [Spec](../spec.md) and [Plan](../plan.md).
+
+##### Inputs and Authority
+
+On 2026-12-02 the user asked, in this chat, to run `prompts/docker/C07-QUALITY.md` of package 3.2.0 (findings D-01, D-02 and D-05, design D07) through merge. PR A runs on branch `fix/c07-check-equivalence` from `main` `554d87017` under brief c07-equiv. Direct user authorization is the authority; this record is not.
+
+#### Execution Log
+
+##### Work Performed
+
+- Verified, no change: D32-HOOK-02 and D32-HOOK-04 (TSK-0004: hook owner paths, the full-SHA pin, NOT_RUN for a missing post-edit linter once per session) and D32-SKILL-01 (TSK-0006: the infra-validate scopes).
+- PR A (D-01, D-02): a Resolves row needed the identical Check text, except that a review by the same tool at an equal or newer version resolved any earlier review. Now a later PASS resolves an earlier non-PASS on the same Work Unit with the same Check or a declared equivalent one: same method, the same tool at an equal or newer version, the same or an extended command, and the earlier row named in the later row's Input or Location or in the Task's Resolution Links. The newer-review shortcut is gone. Across the corpus one existing pair relied on it, SPEC-0212 TSK-0105 E68 resolving E16; E68 names E16 in its Input and stays valid. SPEC-0212 TSK-0106 E17 now also resolves E10 (Codex CLI 0.171.0 NOT_RUN) with the same probe and guarantee under 0.172.0; E10's text is unchanged. SDLC and the vocabulary state the rule.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0010 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0010 | ready | in-progress | #work-performed |
+
+##### Blockers and Decisions
+
+- Generation 8 rows keep the tool in Tool and Config, outside the Check, so a tool upgrade there already resolves with the same Method and Command; the equivalence path applies to the `method=...; tool=...; command=...` form.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0011 | W10 | automated | Equivalence tests before the change | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.document_governance.test_generation7` | 1 | FAIL | Witnessed RED: an undeclared newer review of unrelated content resolved, and an equivalent declared probe was refused | true | - |
+| E02 | AC-0011 | W10 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.document_governance.test_generation7` | 0 | PASS | 16 tests OK: declared equivalents resolve; undeclared, older, other-tool, other-method, narrower and different commands refuse | true | E01 |
+| E03 | AC-0011 | W10 | automated | Corpus with TSK-0105 E68 and TSK-0106 E17 resolving E10 | Python 3.12 (.venv) | `python scripts/validation/check-document-corpus-lifecycle.py` | 0 | PASS | 0 violations | true | - |
+| E04 | AC-0011 | W10 | automated | Candidate before the message fix | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.document_governance.test_spec_packages tests.lib.document_governance.test_generation6 tests.lib.document_governance.test_generation7` | 1 | FAIL | 2 of 211 failed: two existing refusal tests matched the words "same Check", which the new message had dropped; the refusals themselves held | true | - |
+| E05 | AC-0011 | W10 | automated | Candidate whose message keeps "the same Check or a declared equivalent one" | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.document_governance.test_spec_packages tests.lib.document_governance.test_generation6 tests.lib.document_governance.test_generation7` | 0 | PASS | 211 tests OK | true | E04 |
+
+##### Resolution Links
+
+E02 resolves E01. E05 resolves E04.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0011 | accept | pending | E02,E03,E05 | #remaining-conditions | - | @buenhyden | - |
+
+##### Remaining Conditions
+
+PR A and PR B merged with their checks, then owner acceptance.
+
+#### Handoff
+
+##### Promotion Receipt
+
+Pending.
+
+##### Next Owner
+
+@buenhyden. The next input for this workspace is C08-RUNNERS-BOTS; it is not executed automatically.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.
