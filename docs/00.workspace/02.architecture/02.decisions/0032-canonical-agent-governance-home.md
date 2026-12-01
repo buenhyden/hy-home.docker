@@ -1,13 +1,13 @@
 ---
 title: "Canonical Agent Governance Home"
-version: "2.0.0"
+version: "2.1.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "architecture"
 artifact_id: "ADR-0032"
 parent_ids:
@@ -104,7 +104,9 @@ Moving the canonical source aligns native skill discovery with ownership but req
 
 Adopt the following location model after an independent design review.
 
-- `.agents/governance/` owns common policy and the normative SDLC.
+- `.agents/governance/` owns agent execution rules. Workspace-wide language,
+  documentation, CI, quality and SDLC policy is owned in `docs/00.workspace/`
+  and is not duplicated under `.agents/`.
 - `.agents/roles/` owns the existing responsibility/input-output/permission/
   delegation contracts.
 - `.agents/skills/<name>/SKILL.md` owns the actual invocable procedures.
@@ -122,7 +124,7 @@ Adopt the following location model after an independent design review.
   grant execution approval to access operational input.
 - Detailed Requirement, Architecture, Spec/Plan/Task, and Operations documents
   stay in the existing docs. Stage 90 is non-authoritative evidence. Stage 98
-  was the preserved record per ADR-0031; it now holds no records (ADR-0051), and version history keeps removed bodies.
+  holds no records (ADR-0051).
 - Remove the old common directory from current reading, generation, linking,
   and fallback targets. Old paths in frozen records and regression-test
   strings are classified as history/negative examples.
@@ -140,8 +142,7 @@ with a bounded target and action. Effective from 2026-09-06.
 
 Change only ADR-0029's reciprocal supersession metadata and the lawful
 lifecycle metadata immediately before initial preservation. The decision body
-was not modified; ADR-0029 is now retired, its number reserved in the Registry
-and its body in version history. ADR-0027 and other records were left as they
+was not modified; ADR-0029 is now retired and its number reserved in the Registry. ADR-0027 and other records were left as they
 were.
 
 - Predecessor authority decision: ADR-0029 (retired, historical)

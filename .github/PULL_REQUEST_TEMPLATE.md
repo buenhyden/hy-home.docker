@@ -72,7 +72,7 @@ created only by the separately authorized main release producer after merging;
 this PR does not publish a release or move historical refs.
 
 For affected surfaces, select checks from the
-[shared change-type verification matrix](../docs/00.workspace/04.quality/quality-standards.md#5-change-type-verification-matrix).
+[shared change-type verification matrix](../docs/00.workspace/04.quality/validation-routing.md#change-type-verification-matrix).
 Record the selected command, execution environment, result, and reason for any
 unexecuted check in Validation Evidence. This template adds no gate and does
 not require both public profiles for every harness change.

@@ -622,7 +622,7 @@ files:
   lifecycle: active
   mutation: none
   consumers:
-  - docs/00.workspace/06.maintenance/harness-maintenance.md
+  - docs/00.workspace/06.maintenance/session-observability.md
   - scripts/hooks/agent-event-hook.sh
   disposition: retain
   successor: null
@@ -1108,7 +1108,7 @@ files:
   mutation: runtime
   consumers:
   - .agents/governance/environment-constraints.md
-  - docs/00.workspace/06.maintenance/harness-maintenance.md
+  - docs/00.workspace/06.maintenance/shared-memory.md
   disposition: retain
   successor: null
   tests:
@@ -1202,7 +1202,7 @@ files:
   lifecycle: active
   mutation: none
   consumers:
-  - docs/00.workspace/06.maintenance/harness-maintenance.md
+  - docs/00.workspace/06.maintenance/session-observability.md
   disposition: retain
   successor: null
   tests:
@@ -1350,7 +1350,7 @@ files:
   lifecycle: active
   mutation: runtime
   consumers:
-  - docs/00.workspace/06.maintenance/harness-maintenance.md
+  - docs/00.workspace/06.maintenance/session-observability.md
   disposition: retain
   successor: null
   tests:
@@ -1417,7 +1417,7 @@ files:
   lifecycle: active
   mutation: runtime
   consumers:
-  - docs/00.workspace/06.maintenance/harness-maintenance.md
+  - docs/00.workspace/06.maintenance/task-execution.md
   disposition: retain
   successor: null
   tests:
@@ -1440,7 +1440,7 @@ files:
   lifecycle: active
   mutation: runtime
   consumers:
-  - docs/00.workspace/06.maintenance/harness-maintenance.md
+  - docs/00.workspace/06.maintenance/task-execution.md
   disposition: retain
   successor: null
   tests:

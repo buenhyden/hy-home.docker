@@ -1,13 +1,13 @@
 ---
 title: "00.workspace"
-version: "2.1.0"
+version: "2.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 created: "2026-11-18"
 layer: "workspace"
 ---
@@ -73,17 +73,21 @@ agent만의 실행 규칙(진입, 역할 선택, 위임, 컨텍스트, 중단)�
 | `02.architecture/02.decisions/` | workspace 구조 결정(ADR-0032·0034·0037·0044·0048·0049·0051·0057·0063) |
 | `03.process/sdlc.md` | 요구에서 인수까지의 공통 수명주기 |
 | `03.process/documentation-protocol.md` | 문서 권위, 언어, 링크, 은퇴 |
+| `03.process/document-relations.md` | 문서 종류별 참조 방향과 임시 산출물 참조 금지 |
+| `03.process/document-versioning.md` | 문서 버전 문법과 판정 |
 | `03.process/git-workflow.md` | 브랜치, 커밋, 통합 |
 | `03.process/github-governance.md` | 저장소 보호와 GitHub 운영 |
 | `04.quality/approval-boundaries.md` | 사람·agent 공통 승인 범위와 보호 표면 |
 | `04.quality/quality-standards.md` | 품질 게이트, 위험별 리뷰, 검증 매트릭스 |
 | `04.quality/task-checklists.md` | 시작·완료 점검 |
+| `04.quality/validation-routing.md` | 변경 단위별 검사 경로와 단계·빈도 |
 | `05.environment/onboarding.md` | active workspace-environment Guide: 개발 환경 준비와 첫 점검, 환경 경계 |
+| `06.maintenance/shared-memory.md` | 공유 메모리 저장소 운영과 수명 |
+| `06.maintenance/session-observability.md` | 세션 수집·비식별화·보존·분석 |
+| `06.maintenance/task-execution.md` | 작업시간 예측, WBS/DAG, subagent 배치와 취소 절차 |
 | `06.maintenance/harness-maintenance.md` | active workspace-maintenance Guide: agent 도구 유지보수와 등록된 harness script의 문서 소유자 |
 
-제품 AD·ADR은
-[Stage 02](../02.architecture/README.md)에 있고, workspace AD·ADR과 같은 번호 공간을
-씁니다. 공통 용어와 agent·provider 의미는
+제품 운영 정보는 [Stage 05](../05.operations/README.md)가 소유합니다. 공통 용어와 agent·provider 의미는
 [Repository Vocabulary](../../.agents/knowledge/glossary.md)가 소유합니다.
 
 ##### Owners

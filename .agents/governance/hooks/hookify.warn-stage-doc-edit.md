@@ -1,13 +1,13 @@
 ---
 title: "WARNING: Stage document edit"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'WARNING: Stage document edit'
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-01"
 action: "warn"
 conditions:
 - "field": "file_path"
@@ -85,7 +85,7 @@ python3 scripts/validation/run-ci-gate.py --profile changed --explain
 ```
 
 The plan inspection does not execute QA. Follow the current
-[quality policy](../../../docs/00.workspace/04.quality/quality-standards.md#canonical-delivery-phase-matrix) for
+[quality policy](../../../docs/00.workspace/04.quality/validation-routing.md#canonical-delivery-phase-matrix) for
 focused authoring checks and remote PR candidate validation.
 
 ##### Enforcement

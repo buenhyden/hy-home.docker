@@ -1,13 +1,13 @@
 ---
 title: "Package Waiting, Cancellation and Archive Reassessment"
-version: "2.0.0"
+version: "2.1.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "architecture"
 artifact_id: "ADR-0037"
 parent_ids:
@@ -103,7 +103,10 @@ Each rejected option is rejected for the reason stated in its entry above: retai
    every Task is completed or validly cancelled. Nonterminal members fail. Waiting
    is a calculated index label, not a status or permission to resume execution.
    Cancelled/superseded Spec packages do not gain this exception. Whole-package
-   disposition still requires approval and preserves every member.
+   disposition still requires approval and preserves every member. A finished or
+   cancelled package is not kept as a permanent archive: it is removed at P17 after
+   its live obligations and current information move to their owners, as
+   [SDLC](../../03.process/sdlc.md) states.
 2. In an unfinished package, completed and validly cancelled Tasks may remain;
    terminal Plans may not. `cancellation` requires a nonblank reason and approver,
    a real date and a criterion list. Each numbered criterion belongs to the Spec
@@ -166,7 +169,7 @@ Decided by the owner, @buenhyden; status `accepted`. No separate approval record
 ###### Supersession
 <!-- core-payload-level:4 -->
 
-ADR-0036 predecessor; its number is reserved in the Registry and its body is in version history.
+ADR-0036 predecessor; its number is reserved in the Registry.
 
 [ADR-0048](0048-authority-parents-and-criterion-acceptance.md), accepted on
 2026-10-13, replaces decision 1 except its last sentence, and the
@@ -185,7 +188,7 @@ completion-receipt clauses.
   fully replaced; decisions 2 and 3 remain this decision except their
   completion-receipt clauses. The decision body above is kept as accepted.
 
-- **Superseded archive-model decisions**: ADR-0030 made a Tombstone the record of a retirement; ADR-0031 made Stage 98 a preserved record keyed by Retired Path; ADR-0033 preserved whole Spec packages; ADR-0035 introduced Stage 98 retention classes and route dispositions; ADR-0036 added occupancy, citation, and frozen identity rules. This decision replaces ADR-0036. Under SPEC-0249 the Stage 98 records were later summarized into Stage 01 and Stage 02 and deleted; version history is their record and retired numbers live in the Registry.
+- **Superseded archive-model decisions**: ADR-0030 made a Tombstone the record of a retirement; ADR-0031 made Stage 98 a preserved record keyed by Retired Path; ADR-0033 preserved whole Spec packages; ADR-0035 introduced Stage 98 retention classes and route dispositions; ADR-0036 added occupancy, citation, and frozen identity rules. This decision replaces ADR-0036. Under SPEC-0249 the Stage 98 records were later summarized into Stage 01 and Stage 02 and deleted; their current content lives in those owners and retired numbers live in the Registry.
 
 #### Consequences
 

@@ -1,13 +1,13 @@
 ---
 title: "Repository Authority Map"
-version: "1.0.0"
+version: "1.1.0"
 type: "governance/control"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: Repository Authority Map
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-01"
 created: "2026-09-06"
 observed_at: "2026-10-07"
 review_cycle: "on-surface-change"
@@ -44,7 +44,10 @@ column names the document that holds it.
 
 #### Scope
 
-Tracked repository surfaces and their canonical owners. Excluded: runtime state, service health, credential
+Tracked repository surfaces and their canonical owners. Document classes and
+authoring rules are owned by the [workspace README](../../docs/00.workspace/README.md)
+and the [Stage authoring matrix](../../docs/00.workspace/01.project/stage-authoring-matrix.md);
+product operations by [Stage 05](../../docs/05.operations/README.md). Excluded: runtime state, service health, credential
 contents, user-global provider settings, and anything outside this repository.
 
 #### Rules
@@ -98,21 +101,6 @@ here grants no tool, path, approval or broader permission profile.
 
 #### Evidence
 
-Current observation on 2026-10-07: the approved retirement input in
-`codex/qa-delivery-rationalization` removes the scoring producer and exclusive
-callers. The retained README describes paired Skill evidence, while current quality
-policy owns mandatory QA and agentic policy owns evaluation authority. No paired
-harness outputs or aggregate results were found in the current tree or ref history.
-Historical reads below are provenance, not a current Task-progress view.
-
-##### Provenance
-
-At commit `a4e928b668bcfbf24eda54b06c47d030a1eb4786`, SPEC-0211-TSK-0001
-recorded the then-approved patch identity and source authorization. SPEC-0211
-was deleted in PR #725; its Task body remains in version history at that
-commit. This dated
-citation does not declare current execution status or authenticate a new action.
-
 Derived by reading tracked sources at repository commit
 `9ede309a5b1feba91e6f8b973a729716b14c55ab` on 2026-09-06: the canonical
 governance policies, the Provider Registry, the Stage 99 registry, the workflow
@@ -122,8 +110,7 @@ documents. The Entry Order was re-read from `bootstrap.md` at `f71449eff` on
 categories this map's own ownership table lists and so routed to neither. The knowledge graph under `graphify-out/` was not used as evidence
 because its build commit differs from HEAD. The `docs/98.archive/README.md` row
 was re-read from the documentation protocol's retention section on 2026-11-03,
-in the change that removed the Stage 98 records. Evaluation-route provenance preceding the current evidence-role alignment is
-preserved in Git history; obsolete scorer paths are no longer loading routes.
+in the change that removed the Stage 98 records. Obsolete scorer paths are no longer loading routes.
 
 ##### Knowledge Validity
 

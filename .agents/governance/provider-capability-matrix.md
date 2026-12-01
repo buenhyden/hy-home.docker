@@ -1,13 +1,13 @@
 ---
 title: "Provider Capability Matrix"
-version: "2.1.0"
+version: "2.2.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Provider Capability Matrix
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-01"
 ---
 
 # Provider Capability Matrix
@@ -105,6 +105,20 @@ None: this document states no exclusion.
 | Permissions | role plus Provider Registry | permission mode | sandbox mode |
 | Independent reviewer read-only enforcement | Workflow execution boundary and workspace environment guidance | Claude2.1.329 restricted CLI: an instrumented child actually received Write and outside-Read native policy refusals; the separate routine fresh CLI exposes only Read/Grep/Glob with no child, writer, shell or MCP tool. That routine removes capabilities; it made no write attempt and proves no OS write denial | Codex0.169.0 TSK-0079 actual read-only-parent child proof is reusable for OS source-write refusal; writable-parent role overrides failed and remain failed |
 | Semantic events | Registry plus native hook config | Claude adapter | Codex adapter |
+
+###### Native Capability Status
+<!-- core-payload-level:4 -->
+
+Status words mean: supported, repository-configured and tracked; unsupported,
+no repository adapter exists or the provider discards the result; unobserved,
+configured but not directly observed in a runtime. Documentation or a policy
+requirement is never a support claim, and no row copies shared policy.
+
+| Capability | Claude | Codex |
+| --- | --- | --- |
+| Native hook | supported for the PreToolUse and Stop bindings in `.claude/settings.json`; SessionEnd output is discarded, so a SessionEnd reminder is unsupported | supported through the tracked `.codex/hooks.json`; live acceptance unobserved unless a Task records it |
+| Native subagent definition | supported through generated `.claude/agents/*.md`; a repository-owned execution adapter that launches them under a lease is unsupported unless a Task observes the session run | supported through generated `.codex/agents/*.toml`; the same adapter limit applies |
+| Native memory | unsupported by this repository: `autoMemoryEnabled: false` and no agent sets `memory:`; shared memory follows [environment constraints](environment-constraints.md#5-shared-agent-memory) | unsupported: `memories.generate_memories = false` in `.codex/config.toml`; shared memory follows the same owner |
 
 The selected review route and the configured role are distinct capability
 facts. Authored provider adapters own native syntax; the workspace environment

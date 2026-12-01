@@ -1,13 +1,13 @@
 ---
 title: "Git Workflow Governance"
-version: "2.0.0"
+version: "2.1.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 ---
 
 # Git Workflow Governance
@@ -95,14 +95,6 @@ None: this document states no exclusion.
 | GIT-WORKFLOW-R35 | Making room for a new branch or worktree | Forbidden: stashing, resetting, discarding or force-committing uncommitted user work | none | none |
 | GIT-WORKFLOW-R36 | Uncommitted user work is in the way | Required: stop and ask | none | none |
 | GIT-WORKFLOW-R37 | Opening or updating a PR | Required: self-review the changes first | none | none |
-| GIT-WORKFLOW-R38 | Opening or updating a PR | Required: run focused authoring checks and inspect the selected prerequisites | none | none |
-| GIT-WORKFLOW-R39 | The same declared input and trust boundary | Forbidden: repeating the aggregate QA the remote PR candidate owns before push or after merge | none | none |
-| GIT-WORKFLOW-R40 | Before result-only Task evidence recording | Required: run document-link validation locally on the final source input | none | none |
-| GIT-WORKFLOW-R41 | Document-link validation has run | Required: record its bound input and result in the Task | none | Task record |
-| GIT-WORKFLOW-R42 | A result-only addition | Required: use minimum document checks | none | none |
-| GIT-WORKFLOW-R43 | A result-only addition | Required: check only new or changed link destinations in that Task rather than the whole corpus | none | none |
-| GIT-WORKFLOW-R44 | Remote PR QA | Required: exclude the link leaf | none | none |
-| GIT-WORKFLOW-R45 | Remote PR QA | Required: keep the metadata, relationship, lifecycle and applicable operations catalog checks | none | none |
 | GIT-WORKFLOW-R46 | Governance work | Required: ensure linked stage docs remain accurate | none | none |
 | GIT-WORKFLOW-R47 | Before declaring a PR done | Required: apply the Completion Gate from `docs/00.workspace/03.process/github-governance.md` | none | none |
 | GIT-WORKFLOW-R48 | Work is incomplete | Required: mark the PR Draft/WIP | none | none |
@@ -221,15 +213,8 @@ the installed normal commit or remote candidate checks.
 <!-- core-payload-level:4 -->
 
 1. Self-review changes before opening or updating a PR.
-2. Run focused authoring checks and inspect the selected prerequisites; the
-   remote PR candidate owns aggregate QA. Do not repeat it before push or after
-   merge for the same declared input/trust boundary.
-3. Run document-link validation locally on the final source input before
-   result-only Task evidence recording. Record its bound input and result in
-   the Task. Result-only additions use minimum document checks; check new or
-   changed link destinations only in that Task rather than repeating the whole
-   corpus. Remote PR QA excludes the link leaf; metadata, relationship,
-   lifecycle and applicable operations catalog checks remain.
+2. Which checks run before push, on the pull request and after merge, and how often, is owned by [Validation routing](../04.quality/validation-routing.md).
+3. Link validation and result-only Task evidence checks are owned by [Validation routing](../04.quality/validation-routing.md).
 4. For governance work, ensure linked stage docs remain accurate.
 5. Apply the Completion Gate from `docs/00.workspace/03.process/github-governance.md` before declaring the PR done.
 6. Mark incomplete work as Draft/WIP and do not request final review until the PR is ready. Merge readiness and branch lifecycle belong to `docs/00.workspace/03.process/github-governance.md` section 3.
@@ -307,38 +292,7 @@ GitHub-specific enforcement rules (branch protection, required checks, CODEOWNER
 ###### 7. Git action stages
 <!-- core-payload-level:4 -->
 
-Each Git action is checked before, during or after it only where a real
-trigger exists. A check after the fact records; it never claims to have
-blocked. Client hooks can be bypassed with `--no-verify`, so only the server
-rows are enforcement.
-
-| Cell | Trigger and input | Action |
-| --- | --- | --- |
-| Commit before | `run-ci-precommit.sh --mode local-staged` on the index tree | Run only if installed delivery is unconfirmed or diagnosis is needed |
-| Commit during | Installed `pre-commit` hook on the index; `commit-msg` hook on the message file | Run: blocks the commit |
-| Commit after | No `post-commit` hook | Not applicable: nothing could block |
-| Push before | Installed native `pre-push` guard on the pushed refs | Run: refuses any `refs/heads/main` update and nothing else; it runs no QA, because the pull request candidate owns it |
-| Push during | GitHub branch protection on `main` | Observe: the server accepts or refuses |
-| Push after | Git has no `post-push` hook; the `push` event on `main` runs `main-security` | Observe: security audit of the merged input |
-| PR before | No hook. The agent runs `python3 scripts/validation/run-ci-gate.py --profile changed` (inspect with `--explain`) on the final source, including the local candidate preflight when selected, then fills every section of `.github/PULL_REQUEST_TEMPLATE.md` | Observe: a local, advisory route; opening a PR is a separate remote write, and no gate reads the PR body |
-| PR during | `pull_request` `opened`, `synchronize` or `reopened`; candidate shard jobs and the `candidate-quality` aggregate | Run: required check on the merge candidate |
-| PR after | Gate evidence artifacts per shard | Observe: each artifact is bound to its run |
-| Merge before | Branch protection: strict up to date, required `candidate-quality`, resolved conversations | Run (server): blocks the merge |
-| Merge during | Merge commit only; no merge queue | Not applicable: no queue, and the strict rule already tested this tree |
-| Merge after | `push` on `main` | Reuse: the merged tree equals the checked candidate; `main-security` runs |
-
-The `pull_request` types stay `opened`, `synchronize` and `reopened`, decided
-from the inputs the candidate actually reads. Those are the base, head and merge
-commits, never the PR title, body or draft state: no job condition filters on
-`draft`, and no gate consumes `github.event.pull_request.title` or `.body`.
-`edited` therefore changes no gate input and `ready_for_review` changes no
-checked tree, and neither type is added. A later check that reads the PR body
-must add `edited` in the same change, and a check that skips draft PRs must add
-`ready_for_review`; the workflow contract rejects any trigger type it does not
-list.
-
-SDLC phases and document Stages are separate axes from these cells, and the
-current Task records each binding's evidence.
+The check run, observed or reused at each commit, push, pull request and merge stage is owned by [Validation routing](../04.quality/validation-routing.md#git-action-stages). A commit's local-staged check keeps its staged-snapshot meaning in section 1: it checks an isolated copy of the staged snapshot, the index tree that `git write-tree` writes.
 
 ##### Limits
 
@@ -347,7 +301,7 @@ Only the commit grammar rows and the merge-subject exemption name a check, and d
 - Commit standards outside the grammar (R2, R6-R8, R11-R14) name no check; the `cz check` route is an optional diagnosis, not enforcement.
 - Ordinary-commit and local-staged diagnosis rules (R15-R21) name no check; the local-staged run is an optional diagnosis.
 - Branching, worktree and new-branch-start rules (R22-R36) name no check.
-- Pull request protocol steps (R37-R59) name no check.
+- Pull request protocol steps (R37, R46-R59) name no check; R38-R45 moved to [Validation routing](../04.quality/validation-routing.md) and are not reused.
 - Operational best practices (R60-R64, R66-R72, R74-R75) name no check.
 - Deleting or rewriting a historical ref (R73) rests on the owner's approval for that ref.
 - Agent completion commit discipline (R76-R81) names no check.
@@ -365,6 +319,7 @@ Only the commit grammar rows and the merge-subject exemption name a check, and d
 Changes land in place with Task evidence; related documents:
 
 - [Quality standards](../04.quality/quality-standards.md)
+- [Validation routing](../04.quality/validation-routing.md)
 - [Operations runbook index](../../05.operations/03.runbooks/README.md)
 - [GitHub governance](github-governance.md)
 - [Bootstrap policy](../../../.agents/governance/bootstrap.md)

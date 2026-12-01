@@ -1,13 +1,13 @@
 ---
 title: "Shared Agent Memory Store"
-version: "2.0.0"
+version: "2.1.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "architecture"
 artifact_id: "ADR-0049"
 parent_ids:
@@ -105,6 +105,8 @@ Each rejected option is rejected for the reason stated in its entry above: separ
 5. Limits are logical, enforced by the CLI, and never presented as a quota.
 6. A memory record is context only. What a record may not hold is stated
    once, in `environment-constraints.md` section 5.
+7. The operating contract (capacity, lookup, baselines and deletion) is in
+   [shared memory maintenance](../../06.maintenance/shared-memory.md).
 
 ##### Authority and Effect
 

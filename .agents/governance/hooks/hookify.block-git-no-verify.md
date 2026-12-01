@@ -1,13 +1,13 @@
 ---
 title: "BLOCKED: git commit --no-verify"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'BLOCKED: git commit --no-verify'
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-01"
 action: "block"
 enabled: true
 event: "bash"
@@ -48,7 +48,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 Owning policies:
 
 - [Git workflow](../../../docs/00.workspace/03.process/git-workflow.md)
-- [Quality standards execution boundary](../../../docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary)
+- [Quality standards execution boundary](../../../docs/00.workspace/04.quality/validation-routing.md#execution-boundary)
 
 #### Scope
 
@@ -58,7 +58,7 @@ The `block-git-no-verify` rule applies on the `bash` event. `docs/00.workspace/0
 
 > "Changes that bypass checks or violate secret safety must not be merged."
 
-The [execution boundary](../../../docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary) owns the
+The [execution boundary](../../../docs/00.workspace/04.quality/validation-routing.md#execution-boundary) owns the
 direct pre-commit prohibition and the sole approved all-files route. This hook
 retains the separate block on bypassing configured commit checks.
 

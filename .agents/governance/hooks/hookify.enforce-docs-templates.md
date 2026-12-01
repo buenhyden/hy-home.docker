@@ -1,13 +1,13 @@
 ---
 title: "WARNING: template use required"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'WARNING: template use required'
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-01"
 action: "warn"
 conditions:
 - "field": "file_path"
@@ -89,7 +89,7 @@ After editing, inspect `python3 scripts/validation/run-ci-gate.py --profile chan
 This selects checks without executing or accepting template validation.
 
 The plan inspection does not execute QA. Follow the current
-[quality policy](../../../docs/00.workspace/04.quality/quality-standards.md#canonical-delivery-phase-matrix) for
+[quality policy](../../../docs/00.workspace/04.quality/validation-routing.md#canonical-delivery-phase-matrix) for
 focused authoring checks and remote PR candidate validation.
 
 ##### Enforcement

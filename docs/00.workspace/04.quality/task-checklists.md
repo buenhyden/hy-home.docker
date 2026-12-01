@@ -1,13 +1,13 @@
 ---
 title: "Task Checklists"
-version: "2.0.0"
+version: "2.1.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 ---
 
 # Task Checklists
@@ -111,9 +111,7 @@ None: no exception exists to approve.
 ###### Before Completion
 <!-- core-payload-level:4 -->
 
-- [ ] Follow the [execution boundary](quality-standards.md#4-execution-boundary)
-      for staged lint/format immediately before local commit, server PR final
-      defense, direct pre-commit prohibition and the separate all-files route.
+- [ ] Run the checks [Validation routing](validation-routing.md) selects for the change unit and the Git stage; do not restate its rules or budgets here.
 - [ ] Run focused tests and validators for each changed authority surface.
 - [ ] For registered projections whose inputs changed, regenerate through the
       registered renderer and prove byte-for-byte freshness; do not write
@@ -152,6 +150,7 @@ Changes land in place with Task evidence; related documents:
 - [Agentic policy](../../../.agents/governance/agentic.md)
 - [Approval boundaries](approval-boundaries.md)
 - [Git workflow](../03.process/git-workflow.md)
+- [Validation routing](validation-routing.md)
 - [Postflight checklist](../../../.agents/governance/postflight-checklist.md)
 
 ## 적용과 확인

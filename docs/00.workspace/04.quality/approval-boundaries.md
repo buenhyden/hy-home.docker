@@ -1,13 +1,13 @@
 ---
 title: "Approval Boundaries"
-version: "2.0.0"
+version: "2.1.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 ---
 
 # Approval Boundaries
@@ -114,6 +114,15 @@ None: this document states no exclusion.
 | APPROVAL-BOUNDARIES-R53 | Roles other than `doc-writer` | Forbidden: editing documentation unless their Task explicitly includes a documentation update | none | none |
 | APPROVAL-BOUNDARIES-R54 | Role whose canonical `permission_profile` is `read-only` | Required: remain read-only even when routing or reviewing writable work | none | none |
 | APPROVAL-BOUNDARIES-R55 | Policy change | Required: `rules-engineer` review | manual | none |
+| APPROVAL-BOUNDARIES-R56 | User approves remote GitHub mutation | Required: bind the action to a concrete repository and remote surface before changing state | none | none |
+| APPROVAL-BOUNDARIES-R57 | User approves remote GitHub mutation | Required: Task evidence includes approval source, target repository, target setting or object, command class, before- and after-state evidence and rollback or recovery path | none | Task evidence |
+| APPROVAL-BOUNDARIES-R58 | Remote GitHub mutation | Forbidden: bypassing required checks, weakening protected-branch rules or exposing GitHub secrets unless the user names that concrete action and target | none | none |
+| APPROVAL-BOUNDARIES-R59 | Read-only remote checks | Allowed: recording them as verification evidence | none | none |
+| APPROVAL-BOUNDARIES-R60 | Remote state approved but not changed | Required: report it as verified-only, not as a mutation | none | none |
+| APPROVAL-BOUNDARIES-R61 | Tracked workflow file | Forbidden: treating it as evidence that a remote schedule, manual dispatch, job or required check ran | none | none |
+| APPROVAL-BOUNDARIES-R62 | Approved workflow definition | Allowed: authoring and validating it locally and pushing it with the request's branch and pull request | none | none |
+| APPROVAL-BOUNDARIES-R63 | Until the user names the repository and remote surface | Forbidden: dispatching a workflow, enabling it remotely or changing GitHub checks, rulesets, branch protection, environments, deployments or releases | none | none |
+| APPROVAL-BOUNDARIES-R64 | Merging a pull request | Required: merge only a PR the current request asks to merge, after its required checks pass | none | none |
 
 ###### Authorization Source and Records
 <!-- core-payload-level:4 -->
@@ -214,6 +223,26 @@ redaction boundary are defined by
   even when it routes or reviews writable work.
 - Policy changes require `rules-engineer` review.
 
+###### Approved Remote Mutation Protocol
+<!-- core-payload-level:4 -->
+
+When the user approves remote GitHub mutation, the action is still bound to a
+concrete repository and remote surface before state changes. Task evidence
+records the approval source, target repository, target setting or object,
+command class, before-state evidence, after-state evidence, and rollback or
+recovery path. Merging follows the request-scope rule in Core Rules above.
+Read-only remote checks may be recorded as verification evidence; remote state
+that was approved but not changed is reported as verified-only, not as a
+mutation.
+
+A tracked workflow file is a local repository definition, not evidence that a
+remote schedule, manual dispatch, job, or required check ran. An approved
+workflow definition may be authored and validated locally and pushed with the
+request's branch and pull request, but it is not dispatched or enabled
+remotely, and GitHub checks, rulesets, branch protection, environments,
+deployments, or releases are not changed, until the user names that repository
+and remote surface.
+
 ##### Exceptions
 
 ###### Exception Conditions
@@ -256,6 +285,7 @@ No rule here names an automated check; the rules that require an approval or a r
 - Shared contracts (R23): rests on the owner's explicit approval.
 - Shared-worktree safeguards (R44): rests on the review of owner, path and disposition the rule requires.
 - Documentation write permission (R55): rests on `rules-engineer` review.
+- Approved remote mutation protocol and merging (R56-R64): no check is named.
 - Enforcement gap: repository tools do not automatically verify the account identity behind a user message or native permission origin, and the repository does not claim to authenticate an operator's direct act or to relax the native sandbox.
 - Rules stated under Enforcement (Mechanisms) are outside this table.
 
@@ -270,6 +300,7 @@ No rule here names an automated check; the rules that require an approval or a r
 Changes land in place with Task evidence; related documents:
 
 - [GitHub governance](../03.process/github-governance.md)
+- [Validation routing](validation-routing.md)
 - [Environment constraints](../../../.agents/governance/environment-constraints.md)
 - [Agentic policy](../../../.agents/governance/agentic.md)
 - [Provider registry](../../../.agents/governance/providers/registry.yaml)

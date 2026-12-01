@@ -1,13 +1,13 @@
 ---
 title: "Workflows"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/workflow"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Workflows
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-01"
 ---
 
 # Workflows
@@ -156,7 +156,7 @@ and lifecycle values, and `scripts/` owns executable validation.
 - Incident: response record -> corrective Task routed to its canonical stage.
 - Governance: source change -> validation -> regeneration -> independent review.
 
-The [execution boundary](../../docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary) owns the
+The [execution boundary](../../docs/00.workspace/04.quality/validation-routing.md#execution-boundary) owns the
 only approved all-files pre-commit route and its clean linked-worktree,
 Task, prefix, and Git-visible-state conditions. Workflows does not create a
 second local invocation path.

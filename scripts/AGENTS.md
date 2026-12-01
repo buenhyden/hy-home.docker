@@ -1,13 +1,13 @@
 ---
 title: "Scripts Agent Guide"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Scripts Agent Guide
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-01"
 ---
 
 # Scripts Agent Guide
@@ -118,7 +118,7 @@ has not granted, or when a required check fails.
   `scripts/validation/run-ci-precommit.sh --mode local-staged` for the reviewed
   index, then commit normally. Never run `pre-commit run` directly.
 - An all-files run follows the
-  [execution boundary](../docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary)
+  [execution boundary](../docs/00.workspace/04.quality/validation-routing.md#execution-boundary)
   and its `scripts/validation/run-agent-precommit-all-files.sh` route.
 - Generated provider surfaces under `.claude/` and `.codex/`, and each folder
   `CLAUDE.md` import shim beside a folder `AGENTS.md`, come from

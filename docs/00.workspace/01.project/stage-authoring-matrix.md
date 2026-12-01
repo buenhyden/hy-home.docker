@@ -1,13 +1,13 @@
 ---
 title: "Stage Authoring Matrix"
-version: "2.0.0"
+version: "2.1.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 ---
 
 # Stage Authoring Matrix
@@ -68,7 +68,7 @@ Shared README profiles, native envelopes, and scoped registry/schema/template re
 | STAGE-AUTHORING-MATRIX-R8 | A template source | Required: declare the layer of its destination where the profile requires it | none | none |
 | STAGE-AUTHORING-MATRIX-R9 | Files outside docs | Forbidden: treating stage ownership as making an individual stage document a current instruction source | none | none |
 | STAGE-AUTHORING-MATRIX-R10 | Files outside docs | Required: use README navigation and canonical agent rules | none | none |
-| STAGE-AUTHORING-MATRIX-R11 | Scoped execution reads and required registry/schema/template inputs | Allowed: retain the narrow exceptions in the documentation protocol | none | none |
+| STAGE-AUTHORING-MATRIX-R11 | Scoped execution reads and required registry/schema/template inputs | Allowed: retain the narrow exceptions in document relations | none | none |
 | STAGE-AUTHORING-MATRIX-R12 | Authoring or classifying a document | Required: `type` is a `family/kind` pair whose family names the owning authority and whose kind names its role in that family | none | none |
 | STAGE-AUTHORING-MATRIX-R13 | Assigning a `type` | Required: use a family, owning stage and kind from the Document Type Families table | none | none |
 | STAGE-AUTHORING-MATRIX-R14 | Stage 98 | Forbidden: registering an `archive` type | none | none |
@@ -104,7 +104,7 @@ Shared README profiles, native envelopes, and scoped registry/schema/template re
 | 03 | `specs` | implementable change contract and execution | Spec Package: Spec contracts behavior, Plan sequences work, Task records execution and item evidence | focused tests, Task, review |
 | 05 | `operations` | operational knowledge and incidents | Operations Guide, Policy, Runbook, or Incident | safe procedure and observed result |
 | 90 | `references` | non-normative evidence | Research, Audit, or Data | provenance and observation date |
-| 98 | `archive` | the disposition scheme only; holds no records | its README | version history holds removed bodies; retired numbers live in the Registry |
+| 98 | `archive` | the disposition scheme only; holds no records | its README | retired numbers live in the Registry |
 | 99 | — | document contracts | registry, schemas, templates | registry/schema tests |
 
 A `layer` value is the stage directory name without its numeric prefix.
@@ -115,10 +115,9 @@ Document language and README navigation follow
 [documentation protocol](../03.process/documentation-protocol.md#document-language) and its
 [README navigation](../03.process/documentation-protocol.md#readme-navigation) rule.
 A template source declares the layer of its destination where the profile requires it.
-Stage ownership does not make an individual stage document a current instruction
-source for files outside docs. Use README navigation and canonical agent rules;
-scoped execution reads and required registry/schema/template inputs retain the
-narrow exceptions in that protocol.
+Reference direction for files outside docs, including the narrow scoped-read
+and registry/schema/template exceptions, is owned by
+[document relations](../03.process/document-relations.md#entry-point-for-documents-outside-docs).
 
 ###### Document Type Families
 <!-- core-payload-level:4 -->
@@ -216,6 +215,7 @@ The policy names no check that enforces or verifies any rule in this table; ever
 Changes land in place with Task evidence; related documents:
 
 - [Documentation protocol](../03.process/documentation-protocol.md)
+- [Document relations](../03.process/document-relations.md)
 - [SDLC](../03.process/sdlc.md)
 - Stage 99 registry (`docs/99.templates/registry.json`)
 - [Documentation index](../../README.md)

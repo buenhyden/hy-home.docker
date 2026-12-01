@@ -1,13 +1,13 @@
 ---
 title: "Environment Onboarding"
-version: "2.2.0"
+version: "2.3.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 created: "2026-11-19"
 observed_at: "2026-11-20"
 reviewed_at: "2026-11-20"
@@ -105,8 +105,10 @@ evidence only; the pull request's hosted checks own candidate acceptance.
 
 - A worktree, the HOME operating checkout and a LAB topology are different
   environments; a result in one is not evidence for another.
-- The local agent tooling (memory, capture, analysis, forecast, dispatch,
-  observe) is maintained through [harness maintenance](../06.maintenance/harness-maintenance.md).
+- The local agent tooling is maintained through [harness maintenance](../06.maintenance/harness-maintenance.md):
+  [shared memory](../06.maintenance/shared-memory.md),
+  [session observability](../06.maintenance/session-observability.md) and
+  [task execution](../06.maintenance/task-execution.md).
 - Secret values are never copied into a checkout, a log or evidence; only
   paths and IDs are recorded.
 
@@ -159,7 +161,7 @@ review-session streams or create another approval ledger.
 
 The registered Compose/LAB and dispatcher entrypoints share the private
 host admission implemented by `scripts/lib/ops/environment_admission.py`.
-The [maintenance guide](../06.maintenance/harness-maintenance.md#managed-execution-recovery)
+The [task execution guide](../06.maintenance/task-execution.md#managed-execution-recovery)
 owns its operation and recovery. Product profile/companion rules and LAB
 resource policy remain in their existing product owners; setup neither
 changes the operating configuration nor grants a start permission.
@@ -231,9 +233,8 @@ tests READMEs at `main` `eadd81adc`. On that day nine test modules failed under
 the system `python3` for lack of `referencing` and passed with the hash-locked
 venv first on `PATH`.
 
-The P05 [typed-guide adoption Task](../../03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0103-p05-docs-sdlc.md)
-records the 2026-11-20 role and contract review. The original observations above
-remain dated to their actual inputs. This adoption executes no maintenance
+The original observations above remain dated to their actual inputs. The
+current guide, not a Task, owns this procedure. This guide executes no maintenance
 command and does not complete any outstanding runtime or owner acceptance.
 
 ##### Refresh Triggers
@@ -244,6 +245,8 @@ command and does not complete any outstanding runtime or owner acceptance.
 #### Related Documents
 
 - [Harness maintenance](../06.maintenance/harness-maintenance.md)
+- [Shared memory maintenance](../06.maintenance/shared-memory.md)
+- [Task execution maintenance](../06.maintenance/task-execution.md)
 - [Repository README](../../../README.md)
 - [Scripts README](../../../scripts/README.md)
 - [Tests README](../../../tests/README.md)

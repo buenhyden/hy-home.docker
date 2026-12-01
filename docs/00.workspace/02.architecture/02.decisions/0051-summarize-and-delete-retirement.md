@@ -1,13 +1,13 @@
 ---
 title: "Summarize-and-Delete Retirement"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "architecture"
 artifact_id: "ADR-0051"
 parent_ids:
@@ -93,7 +93,7 @@ This decision covers how a document that leaves an active stage is retired: Stag
 | Keep the Stage 98 preservation model with its catalog and Tombstones | The ADR records no benefit for this option. | It duplicates version history, and its checks failed unrelated changes. | Rejected; it duplicates version history, and its checks failed unrelated changes. |
 | Delete the archive and read retired lineage from pinned version history at check time | The ADR records no benefit for this option. | It makes every gate depend on history depth and recovery pins. | Rejected; it makes every gate depend on history depth and recovery pins. |
 | Move the full archive metadata into the Registry | The ADR records no benefit for this option. | It keeps the preservation bookkeeping under a different name. | Rejected; it keeps the preservation bookkeeping under a different name. |
-| Summarize, delete, and keep only retired numbers in the Registry | Keeps retirement traceable without a second copy of every removed body, and lineage is read in the owner's lineage section where the current rule lives. | Retirement needs one extra edit, the `reserved_history` entry, and checks fail without it; removed bodies are recovered only from version history. | Selected; the preservation model has no records left to govern after SPEC-0248 stopped every gate from validating Stage 98 and the user directed the archive files be deleted. |
+| Summarize, delete, and keep only retired numbers in the Registry | Keeps retirement traceable without a second copy of every removed body, and lineage is read in the owner's lineage section where the current rule lives. | Retirement needs one extra edit, the `reserved_history` entry, and checks fail without it; a removed body is not a required input. | Selected; the preservation model has no records left to govern after SPEC-0248 stopped every gate from validating Stage 98 and the user directed the archive files be deleted. |
 
 Each rejected alternative is rejected for the reason stated in its entry above: duplication of version history, dependence on history depth and recovery pins, or preservation bookkeeping under a different name. The selected option keeps retirement traceable without a second copy of every removed body.
 
@@ -103,8 +103,9 @@ Each rejected alternative is rejected for the reason stated in its entry above: 
 
 1. A document that leaves an active stage is summarized into the lineage section
    of its Stage 01 or Stage 02 owner and deleted in the same change.
-2. Version history is the record of the removed body. No recovery ledger,
-   catalog, Tombstone, or Migration record is kept.
+2. The current owner holds what is kept; no recovery of the removed body is
+   required. No recovery ledger, catalog, Tombstone, or Migration record is kept.
+   A finished or cancelled package is removed at P17, as [SDLC](../../03.process/sdlc.md) states.
 3. Each top-level identity space records retired numbers in the Registry
    `reserved_history`. A reserved number is never issued again, and the list
    only grows.
@@ -137,8 +138,7 @@ stay.
 
 ##### Impacts
 
-- Removed bodies are recovered from version history at the revision that last
-  carried them; checks no longer read them.
+- Checks no longer read removed bodies; the current owner holds what is kept.
 - Retirement needs one extra edit, the `reserved_history` entry, and checks fail
   without it.
 - Lineage moves into the owner's lineage section, so it is read where the

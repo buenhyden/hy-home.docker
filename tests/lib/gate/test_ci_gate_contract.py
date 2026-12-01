@@ -642,7 +642,7 @@ def leaf(gate_id: str, suite_key: str) -> contract.GateNode:
         timeout_minutes=10,
         opaque=True,
         children=(),
-        rule_owner="docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary",
+        rule_owner="docs/00.workspace/04.quality/validation-routing.md#execution-boundary",
     )
 
 
@@ -880,7 +880,7 @@ class CiGateContractTests(unittest.TestCase):
             "kind": "leaf",
             "suite_key": "invalid",
             "guarantee": "none",
-            "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary",
+            "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#execution-boundary",
             "entrypoint": "scripts/check.py",
             "argv": [],
             "cwd": ".",
@@ -1404,7 +1404,7 @@ class CiGateContractTests(unittest.TestCase):
             "kind": "leaf",
             "suite_key": "safe",
             "guarantee": "none",
-            "rule_owner": "docs/00.workspace/04.quality/quality-standards.md#4-execution-boundary",
+            "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#execution-boundary",
             "entrypoint": "scripts/check.py",
             "argv": [],
             "cwd": ".",

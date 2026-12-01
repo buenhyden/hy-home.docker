@@ -1,0 +1,247 @@
+---
+title: "Task Execution Maintenance"
+version: "0.1.0"
+type: "governance/workspace-guide"
+status: "draft"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+updated: "2026-12-01"
+created: "2026-12-01"
+observed_at: "2026-12-01"
+reviewed_at: "2026-12-01"
+review_cycle: "on-tool-change"
+---
+
+# Task Execution Maintenance
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the guide payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Purpose
+
+How a person plans and runs task work: completion forecasts, the work breakdown and dependency graph of a dispatch plan, native subagent dispatch (claim, settle, release, integrate), shell dispatch, leases, integration, cancellation and managed-execution recovery. Each tool's command line and output contract stays in its script; how an agent dispatches work is agent procedure in `.agents/governance/`.
+
+#### Prerequisites
+
+Included: `scripts/operations/task_forecast.py`, `scripts/operations/work_dispatch.py`, `scripts/lib/ops/environment_admission.py`, `scripts/lib/ops/dispatch_process.py` and the stores under `.workspace-capture/` and `$XDG_STATE_HOME/hy-home/dispatch/`. Excluded: product services and any approval, gate or Task acceptance. A forecast or dispatch result is never an approval; [approval boundaries](../04.quality/approval-boundaries.md) remain applicable.
+
+#### Procedure
+
+##### Task forecasts
+
+`scripts/operations/task_forecast.py` records P30, P50 and P80 completion
+minutes before a task starts, records the outcome once afterwards, and scores
+each quantile. P30, P50 and P80 are the times by which the task completes with
+probability 0.3, 0.5 and 0.8, not progress shares. A forecast needs
+`--assumptions` (including expected blocking waits) and `--reference-class`;
+the store counts the completed tasks of the same type and time basis that had
+ended before it (`comparable_prior`), and below 20 the forecast is shown as an
+`uncalibrated prior`. Records live in `.workspace-capture/forecast.sqlite3`, excluded
+from Git and backup. The default time basis is elapsed time; to measure working
+time only, use `--time-basis active` and `--active-minutes` on the outcome.
+
+```bash
+python3 scripts/operations/task_forecast.py forecast TASK-REF --type ci-run --p30 10 --p50 15 --p80 25 --assumptions "one runner, no queue" --reference-class "hosted CI runs of this repository"
+python3 scripts/operations/task_forecast.py observe TASK-REF --status completed --started-at 2026-11-18T10:00:00+09:00 --finished-at 2026-11-18T10:18:00+09:00
+python3 scripts/operations/task_forecast.py score --type ci-run --time-basis elapsed
+```
+
+A changed estimate adds a revision; existing values cannot be edited or
+replaced (REPLACE), and a task with an outcome takes no new estimate. This
+protection stops SQL edits only, not dropping triggers or replacing the store
+file. Minutes must be finite, and a future finish time or active time longer
+than elapsed time is refused. An outcome is completed, failed, cancelled or
+blocked (ended waiting on a permission or decision), stores the last revision
+fixed before the task started and is scored against it; an outcome whose only
+estimates came after the start is refused.
+`score` reports per-quantile sample size, the share of actual values at or
+under the estimate (coverage) with its 95% Wilson interval, and pinball loss,
+counting failed, cancelled and blocked tasks apart as censored samples and
+forecasts without an outcome as `open`. It lists each task type and time basis
+group; a selection mixing elapsed and active time shows `mixed time bases`,
+fewer than 20 completed samples show `insufficient sample`, and a mix of task
+types shows `pooled across types`; none reads as a calibrated 80% guarantee.
+A forecast error never blocks a commit; under- and over-estimation per group
+is read in the observe report. A forecast
+is a planning reference, never a deadline, an approval or a reason to skip a
+required check, and the completion distribution of parallel work is not the sum
+of per-task P80s.
+
+##### Parallel work dispatch
+
+`scripts/operations/work_dispatch.py` runs the work units of a JSON plan. A unit
+is either a shell `command` or a `native` unit, and a plan holds only one kind.
+Both name dependencies, owned paths and shared resources (for example
+`port:5432`, `registry:writer`). A native plan also names the brief `session`,
+`request_revision` and `brief_revision`. No external provider CLI worker, API key, model SDK or USD
+budget is involved.
+
+A shell unit runs its `command` in its own Git worktree under bubblewrap with no
+network, and its patch is integrated on the base commit. A native unit
+`{"id": ..., "native": {"role": "<canonical role>"}, "owned_paths": [...],
+"depends_on": [...], "timeout": seconds}` is run by a subagent of the parent's
+own provider session (the Claude Code Agent tool or Codex native subagents) in
+the shared work tree. The dispatcher only brokers it in three steps:
+`claim` runs the brief's `check ... dispatch` for the unit's owned paths, fails
+the unit if the brief does not allow it, takes the leases and prints the
+envelope for the child; `settle --child CHILD_ID` checks the changed paths, the
+HEAD and the lease and then frees the leases; `release` cancels, and the parent
+stops the child itself. The child id is the one the provider reported, never one
+a script invents. The claim snapshot covers changed, untracked and ignored
+files with their index state and mode, plus `.git/config` and `.git/hooks`; a
+change is accepted only under the unit's own paths, a running sibling's owned
+paths or the exact paths a settled sibling recorded, and an owned symlink is
+refused. Changes inside an ignored or nested-repository directory are not seen.
+`integrate` first refuses any change since the first claim that no settled unit
+recorded, then runs the plan's checks with the parent's own permissions, each
+within `integration_timeout`, killing a timed-out check's process group, and
+honours `cancel`. The native `timeout` (1 to 86400 seconds, default 1800) is the
+lease lifetime. Claim records and leases live outside the work tree, under
+`$XDG_STATE_HOME/hy-home/dispatch/`, so a child cannot rewrite them; a state
+directory inside the work tree is refused. The plan file must not change
+between `claim` and `integrate`, because its digest names the run.
+A unit starts only when every dependency succeeded and it holds leases on all its
+owned paths and shared resources; each lease carries a rising fencing
+generation, and a result from an expired or taken-over lease is refused, as is
+a result that changes anything outside its owned paths, renames included. When
+a managed shell worker ends, its owned control group and processes are stopped
+before its result is read. A failed
+unit blocks only its descendants; a cancel stops running workers and the
+integration check and starts nothing new. When every shell unit succeeds, the
+patches apply in turn to the base commit and the integration check runs again within
+`integration_timeout` (default 600 seconds); a worker's success never stands in
+for the integrated result. Each daily analysis run removes worker logs and
+patches 30 days after a finished run's report and the run folder after 90 days,
+keeping a folder that still has a process record for `cleanup`.
+Result patches stay in the run folder until then and a person or
+integrator applies them to a real branch after checking that the patch's
+SHA-256 equals the `sha256` the dispatcher printed. Treat result files as
+untrusted data, not permission or acceptance. A worktree separates files only;
+the selected managed shell profile adds the resource and namespace controls
+described by the environment guide.
+
+```bash
+python3 scripts/operations/work_dispatch.py run PLAN.json
+python3 scripts/operations/work_dispatch.py cancel
+python3 scripts/operations/work_dispatch.py cleanup
+python3 scripts/operations/work_dispatch.py claim PLAN.json UNIT
+python3 scripts/operations/work_dispatch.py settle PLAN.json UNIT --child CHILD_ID
+python3 scripts/operations/work_dispatch.py release PLAN.json UNIT
+python3 scripts/operations/work_dispatch.py integrate PLAN.json
+```
+
+`run`, `cancel` and `cleanup` serve shell units; `claim`, `settle`, `release`
+and `integrate` serve native units.
+
+Shell leases and run records live in `.workspace-capture/dispatch/`. `cleanup`
+stops the workers of a shell run whose dispatcher died, removes its worktrees and
+releases its path leases only after verified owned-resource absence; a native
+lease ends at `settle`, `release` or its timeout. Native run reports stay under
+the native state directory and are not yet read by `observe`. Environment
+reservations remain charged while a child/control group is live or unknown.
+Measure a parallel gain against the same plan with one worker,
+setup and integration included, and state the sample size.
+
+##### Managed execution recovery
+
+The runtime libraries
+[`environment_admission.py`](../../../scripts/lib/ops/environment_admission.py)
+and [`dispatch_process.py`](../../../scripts/lib/ops/dispatch_process.py)
+are maintained through this guide and consumed only by the registered
+Compose/LAB/dispatch entrypoints. The [environment guide](../05.environment/onboarding.md#managed-execution-and-shared-resource-admission)
+owns setup and boundary semantics; product limits and service lifecycle remain
+with product policies and LAB procedures. This registration is documentation
+ownership, not execution authorization or acceptance.
+
+The admission store contains private pending/live ownership and numeric
+reservations in the host namespace, separate from a dispatch plan's path
+leases and a LAB's provenance ledger. Use existing runner status and cleanup
+entrypoints for their own runs; never erase the store or expire a token merely
+to make capacity available. Before retry, reconcile source/daemon identity,
+current ownership and live resources. Keep unknown or inaccessible resources
+charged, and report the specific missing observation or permission.
+
+A managed worker starts gated, with durable token and stable process identity.
+Cancellation/timeout stops the token-matching control group and namespace before
+releasing the reservation. A reused PID, stale process group or mismatched LAB
+token is not ownership. After a controller interruption, inspect the recorded
+identity and owned resources through the existing recovery path; release only
+on verified absence. LAB cleanup keeps unrelated projects and persistent data;
+no global prune or automatic operating-root teardown is part of recovery.
+
+The root operating-start command reports a recovery token when its result is
+uncertain. Run `python3 scripts/operations/compose-start.py recover --token
+<token>` from this checkout. Recovery stops only the matching controller scope
+and releases its reservation once every running selected container is
+accounted in the current live inventory. A partial start is released and its
+missing or failed services are reported as `incomplete_services`; an unknown
+controller or unaccounted running container keeps the reservation charged.
+A start that was killed before printing its token is recovered by running
+`recover` without `--token`, which reconciles each owned start claim whose
+process has exited. Recovery accounts running containers against the current
+root definition, so a running selected container whose service was removed
+or renamed cannot be measured and keeps the claim charged; restore the
+definition, recover, then reapply the edit. Recovery never tears down the
+operating Compose project.
+
+Changes to these libraries select their mirrored behavior regressions and
+actual LAB/Compose/dispatch consumers. A temporary dummy environment can prove
+admission, read/write boundaries, readiness and owned cleanup; it does not
+prove product authentication, persistence, backup or every service's health.
+Record actual commands, scopes and failure dispositions in the current Task,
+then delete completed owned probes. Persistent state and tests remain.
+
+#### Verification
+
+Run `python3 scripts/operations/task_forecast.py score --type <type> --time-basis elapsed` and the dispatcher's own run report; a result is untrusted data until its integrated check passes. This guide executes no maintenance command and completes no runtime or owner acceptance.
+
+##### Refresh Triggers
+
+- A command, store path, limit or exit code of a tool above changes.
+- A tool is added to or retired from task execution.
+
+#### Related Documents
+
+- [Harness maintenance](harness-maintenance.md)
+- [Environment onboarding](../05.environment/onboarding.md)
+- [Session observability maintenance](session-observability.md)
+- [Environment constraints](../../../.agents/governance/environment-constraints.md)
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.

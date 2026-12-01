@@ -1,6 +1,6 @@
 ---
 title: "Agentic Engineering Policy"
-version: "4.3.0"
+version: "4.4.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -346,7 +346,12 @@ verification, independent review, and completion evidence. Failed verification
 returns to implementation; rejected design stays in planning; missing authority
 stops at approval. Retry bounds come from [workflows.md](workflows.md); provider
 controls come from the provider registry. Neither may be replaced by
-prompt-local policy.
+prompt-local policy. The document lifecycle is owned by
+[SDLC](../../docs/00.workspace/03.process/sdlc.md), check routing by
+[validation routing](../../docs/00.workspace/04.quality/validation-routing.md)
+and time forecasts, WBS and native subagent placement procedure by
+[task execution](../../docs/00.workspace/06.maintenance/task-execution.md); this
+policy keeps the request brief, ambiguity, delegation and session rules.
 
 ##### Exceptions
 

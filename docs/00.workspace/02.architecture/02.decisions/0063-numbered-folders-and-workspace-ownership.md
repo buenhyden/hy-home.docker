@@ -1,13 +1,13 @@
 ---
 title: "Numbered Classification Folders and Workspace Ownership"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-01"
 layer: "architecture"
 artifact_id: "ADR-0063"
 parent_ids:
@@ -58,6 +58,7 @@ No runtime state is claimed.
 
 - [AD-0030 Document lifecycle governance](../01.descriptions/0030-document-lifecycle-governance.md)
 - [ADR-0057 Operations documents in role and domain folders](0057-operations-role-and-domain-folders.md)
+- [Document relations](../../03.process/document-relations.md)
 - SPEC-0212 TSK-0088 (move plan and rehearsal) and TSK-0096 (cutover)
 
 ##### Decision Scope
@@ -117,6 +118,11 @@ architecture documents and the shared vocabulary. Native provider paths,
 6. A pre-numbering route in a snapshot or an immutable Task row resolves
    through `scripts/lib/document_governance/numbered_folders.py`; a current
    document uses only the numbered route.
+7. A classification folder number is not a document identity, and no
+   document is removed because it sits in a classification folder. The split of
+   workspace Descriptions and decisions under `02.architecture` stays. Any
+   continuous renumbering is one later step (P17) after all work ends, outside
+   this decision.
 
 ##### Authority and Effect
 
