@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+from scripts.lib.hooks.session_capture import refuse_foreign  # noqa: E402
 from scripts.lib.ops.memory_capacity import (  # noqa: E402
     CapacityError,
     MemoryCapacity,
@@ -175,6 +176,9 @@ def _private_directory(path: Path) -> None:
     os.chmod(path, 0o700)
 
 
+MEMORY_TABLES = frozenset({"revisions", "store_meta", "provenance", "conflicts"})
+
+
 def connect(path: Path) -> sqlite3.Connection:
     _private_directory(path.parent)
     _refuse_symlink(path)
@@ -182,6 +186,10 @@ def connect(path: Path) -> sqlite3.Connection:
         _create_private(path)
     except FileExistsError:
         pass
+    try:
+        refuse_foreign(path, MEMORY_TABLES)
+    except OSError as error:
+        raise MemoryStoreError(EXIT_UNAVAILABLE, str(error)) from error
     connection = sqlite3.connect(
         path, timeout=BUSY_TIMEOUT_MS / 1000, isolation_level=None
     )
