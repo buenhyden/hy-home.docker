@@ -5126,8 +5126,41 @@ def _canonical_corpus_fixture(root: Path) -> None:
     subprocess.run(["git", "add", "."], cwd=root, check=True)
 
 
+K3D_RESERVED_SUBNET = ipaddress.ip_network("10.250.0.0/24")
+
+
+def _k3d_reserved_overlaps(networks: dict) -> list[str]:
+    """Names of Compose networks whose subnet overlaps the k3d reservation."""
+    hits = []
+    for name, network in (networks or {}).items():
+        for config in ((network or {}).get("ipam") or {}).get("config") or []:
+            subnet = (config or {}).get("subnet")
+            if subnet and ipaddress.ip_network(subnet).overlaps(K3D_RESERVED_SUBNET):
+                hits.append(name)
+    return hits
+
+
 class NetworkSegmentationContractTests(unittest.TestCase):
     """Fixed flows of the segmented networks (SPEC-0180 S05, AD-0026)."""
+
+    def test_no_compose_network_takes_the_k3d_reserved_subnet(self) -> None:
+        # 10.250.0.0/24 belongs to hy-home.k8s k3d-hyhome (AD-0026, SPEC-0273 TSK-0005).
+        import yaml
+
+        synthetic = {"bad": {"ipam": {"config": [{"subnet": "10.250.0.0/24"}]}}}
+        self.assertEqual(["bad"], _k3d_reserved_overlaps(synthetic))
+        relatives = {"docker-compose.yml"} | {
+            str(path) for path in conftest_source_context(ROOT)["regular"]
+        }
+        for relative in sorted(relatives):
+            document = (
+                yaml.load(
+                    (ROOT / relative).read_text(encoding="utf-8"), Loader=_ComposeLoader
+                )
+                or {}
+            )
+            with self.subTest(file=relative):
+                self.assertEqual([], _k3d_reserved_overlaps(document.get("networks")))
 
     @staticmethod
     def _services() -> dict[str, dict]:
