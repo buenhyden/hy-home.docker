@@ -688,13 +688,20 @@ class IsolatedApiStubTests(unittest.TestCase):
             env = " ".join(f"{k}={shlex.quote(v)}" for k, v in settings.items())
             script += [
                 f"{env} node /in/stub.js & stub=$!",
-                f"n8n start {quiet} & srv=$!",
+                # Wait until the stub listens; a TCP connect is not a request.
+                "node -e \"const n=require('net');(function t(i){const s=n.connect(18080,'127.0.0.1',()=>{s.end();process.exit(0)});s.on('error',()=>i>50?process.exit(1):setTimeout(()=>t(i+1),100))})(0)\"",
+                f"n8n start > /tmp/srv{number}.log 2>&1 & srv=$!",
                 f"node /in/call.js wiki-run {number}",
                 "kill $srv $stub; wait $srv $stub 2>/dev/null",
             ]
         script.append("cat /tmp/stub.log 2>/dev/null; true")
+        script.append(
+            "grep -h -i 'error\\|problem\\|Execution' /tmp/srv*.log 2>/dev/null"
+            " | tail -20 >&2; true"
+        )
         result = _n8n(folder, "; ".join(script), "--network", "none", timeout=900)
         self.assertEqual(result.returncode, 0, result.stderr[-300:])
+        self.server_log = result.stderr[-3000:]
         lines = [json.loads(line) for line in result.stdout.splitlines() if line]
         calls, statuses, run = [], {}, 0
         for line in lines:
@@ -768,15 +775,17 @@ class IsolatedApiStubTests(unittest.TestCase):
         )
 
     def test_a_run_that_died_after_storing_reconciles_first(self):
-        calls, _ = self.run_sequence([{}], row=self.planted("sending"))
-        self.assertEqual(["GET"], [c["method"] for c in calls])
+        calls, statuses = self.run_sequence([{}], row=self.planted("sending"))
+        self.assertEqual(
+            ["GET"], [c["method"] for c in calls], (statuses, self.server_log)
+        )
 
     def test_a_masked_404_keeps_the_outcome_unknown(self):
-        calls, _ = self.run_sequence(
+        calls, statuses = self.run_sequence(
             [{"STUB_GET_STATUS": "404", "STUB_GET_BODY": "{}"}] * 2,
             row=self.planted("unknown"),
         )
-        self.assertEqual(["GET", "GET"], [c["method"] for c in calls])
+        self.assertEqual(["GET", "GET"], [c["method"] for c in calls], statuses)
 
     def test_retry_after_is_kept_as_the_next_attempt(self):
         calls, _ = self.run_sequence(
