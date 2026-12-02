@@ -103,7 +103,7 @@ A provider-owned runtime projection is exempt. Operator-created files under `sec
 | DOCUMENT-RELATIONS-R42 | Stage-root navigation | Allowed: a README links `docs/02.architecture`, `docs/03.specs` or their `README.md` without an anchor; any other source fails REF-005 | `check-document-links.py --mode direction` | none |
 | DOCUMENT-RELATIONS-R43 | Spec, Plan or Task | Allowed: relations inside its own package and to durable owners; forbidden: a reference into another package from any source outside it (REF-008) | `check-document-links.py --mode direction` | none |
 | DOCUMENT-RELATIONS-R44 | Temporary architecture | Allowed: relations inside `docs/02.architecture` and to durable owners; forbidden: a reference into it from outside (REF-010) | `check-document-links.py --mode direction` | none |
-| DOCUMENT-RELATIONS-R45 | Pre-existing temporary-source reference | Allowed: only an exact row (source path, source content hash, target, anchor, owner, authority, P17) in the adoption binding while `phase` is `precutover`; after adoption the list may only lose rows against the merge base, and `remove_at` is always `P17`; each listed reference is printed and reported as `PENDING_DISPOSITION`, never PASS, and the CI gate records that status in its evidence (VALIDATION-ROUTING R145); a durable source, a changed source, a new or re-hashed row, an ambiguous artifact ID or `phase: current` fails | `check-document-links.py --mode direction`; `test_reference_direction` | none |
+| DOCUMENT-RELATIONS-R45 | Pre-existing temporary-source reference | Allowed: only an exact row (source path, source content hash, target, anchor, owner, authority, P17) in the adoption binding while `phase` is `precutover`; after adoption the list may only lose rows against the merge base, and `remove_at` is always `P17`; each listed reference is printed and reported as `PENDING_DISPOSITION`, never PASS, and the local gate records that status in its evidence (VALIDATION-ROUTING R145); a durable source, a changed source, a new or re-hashed row, an ambiguous artifact ID or `phase: current` fails | `check-document-links.py --mode direction`; `test_reference_direction` | none |
 | DOCUMENT-RELATIONS-R46 | Durable profile in the Registry | Required: `allowed_parent_profiles` names durable profiles only (policy: requirements package; guide: policy or runbook; runbook: guide or policy) | `check-document-links.py --mode direction` refuses a temporary parent; `check-document-metadata.py` enforces the allowed profiles | none |
 | DOCUMENT-RELATIONS-R47 | Git history named as the content or recovery source of a durable rule (REF-004) | Forbidden | Review; no deterministic check | none |
 
@@ -258,7 +258,7 @@ None: no exception exists to approve.
 - `python scripts/validation/check-document-links.py --mode all` (links, entry
   points, fenced command paths, navigation, language)
 - `python scripts/validation/check-document-metadata.py --mode check-active`
-- `python scripts/validation/check-document-links.py --mode direction` (reference direction under the adopted contract; part of `--mode all`, so the hosted `--changed` route runs it)
+- `python scripts/validation/check-document-links.py --mode direction` (reference direction under the adopted contract; part of `--mode all`, which the local gate `leaf.docs-traceability` runs with `--changed`; that gate is local-only, so hosted CI does not run it)
 
 ##### Limits
 
