@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.21.0
+version: 0.22.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -84,10 +84,11 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W18 | Refresh the Docker Wiki readiness map for P12-T01 of LLM Wiki v6.5 | None | TSK-0018 | This package | AC-0019 | C-19 |
 | W19 | Fence the Qdrant alias switch and re-judge the Wiki resource contract for P12-T02 of LLM Wiki v6.5 | None | TSK-0019 | `infra/04-data/qdrant/provision/collection.py`, its tests and README, RUN-0112, this package | AC-0020 | C-20 |
 | W20 | Persist the Wiki dispatch sender intent and wire its HTTP outcomes for P12-T03 of LLM Wiki v6.5 | None | TSK-0020 | `infra/07-workflow/n8n/workloads/wiki-dispatch/`, `scripts/validation/check-wiki-dispatch.py`, its tests, this package | AC-0021 | C-21 |
+| W21 | Bind the new Wiki state to backup and restore and re-judge P12-T04 of LLM Wiki v6.5 | None | TSK-0021 | `infra/09-platform-ops/project-registration/wiki-consumer/operations-contract.json`, its tests, RUN-0112, this package | AC-0022 | C-22 |
 
 ##### Dependency Edges
 
-W1 to W20 are independent. Rollback is reverting each merge commit.
+W1 to W21 are independent. Rollback is reverting each merge commit.
 
 #### Verification Plan
 
@@ -114,6 +115,7 @@ W1 to W20 are independent. Rollback is reverting each merge commit.
 | C-19 | The Docker Wiki readiness map shows each area with preparation, declared resources, recorded operation and current direct observation apart | Preparation and Wiki suites, read-only repository and host observations, document checks | Repository and this host | After the change | Automated and observation |
 | C-20 | A late Qdrant alias publisher is refused at the mutation boundary, the embedding model identity matches the recorded contract, and the remaining resource items keep their dispositions | Shared-resource regressions with RED and GREEN, read-only Ollama observations, document checks | Repository, temporary ledgers and the user-confirmed model host | After the change | Automated and observation |
 | C-21 | The Wiki dispatch stores its sender intent before the first send, reuses the original key and body across runs, resends only after an authoritative 404 and keeps Retry-After durably | Dispatch checker and policy regressions with RED and GREEN, owner-approved isolated n8n runs against a loopback stub | Repository and throwaway containers from the installed n8n image | After the change | Automated |
+| C-22 | Every Wiki state store has a backup class, mechanism and restore rule, and the restore order keeps the fence ledger and reconciles restored dispatch intents | Operations contract regressions with RED and GREEN, the Wiki suites, document checks | Repository | After the change | Automated |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 

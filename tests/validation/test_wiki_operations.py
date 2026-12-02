@@ -112,6 +112,32 @@ class OperationsContractTests(unittest.TestCase):
             consumer["operations"]["rpo_seconds"]["status"], "CONFIRMED"
         )
 
+    def test_new_wiki_state_has_a_backup_and_restore_rule(self):
+        # v6.5 P12-T04: the dispatch intent store (P12-T03) and the alias
+        # fence ledger (P12-T02) are state a restore must not reset.
+        by_data = {item["data"]: item for item in OPS["backup"]}
+        intent = next(
+            v for k, v in by_data.items() if "dispatch sender intent" in k.lower()
+        )
+        self.assertEqual(intent["class"], "state")
+        self.assertIn("wiki_dispatch_intent", intent["data"])
+        self.assertIn("pgBackRest", intent["mechanism"])
+        fence = next(v for k, v in by_data.items() if "fence ledger" in k)
+        self.assertEqual(fence["class"], "state")
+        self.assertIn("not backed up", fence["mechanism"])
+        order = OPS["restore_order"]
+        reconcile = next(i for i, s in enumerate(order) if "open dispatch intent" in s)
+        self.assertIn("unknown", order[reconcile])
+        self.assertLess(reconcile, order.index("switch consumers"))
+        ledger = next(i for i, s in enumerate(order) if "fence ledger" in s)
+        alias = next(
+            i
+            for i, s in enumerate(order)
+            if "alias" in s and "verified generation" in s
+        )
+        self.assertLess(ledger, alias)
+        self.assertIn("never below", order[ledger])
+
     def test_statuses_match_the_retrieval_contract(self):
         schema = json.loads(
             (CONTRACT.parent / "retrieval-response.schema.json").read_text(
