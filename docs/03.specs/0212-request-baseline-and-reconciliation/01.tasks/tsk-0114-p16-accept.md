@@ -1,6 +1,6 @@
 ---
 title: "P16 Acceptance Task"
-version: "0.8.0"
+version: "0.9.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -102,7 +102,7 @@ environment E, owner acceptance A):
 | 148 | W10 | done | four consecutive daily backups with the offsite copy (2026-11-30, TSK-0092); the timer run last succeeded 2026-12-01 18:51 UTC with its next run set (E13) | pending | the remote forget-prune row, after the locked R2 copies unlock around 2026-12-10 |
 | 153 | W09 follow-up | done | ReDoS re-check PASS; owner dismissed all 10 alerts, 0 open | accepted | none: accepted 2026-11-30 in TSK-0097 |
 | SPEC-0274 AC-0032 to AC-0034 | WIKI-07 | preparation done | TSK-0007 E04 to E06 NOT_RUN (no Wiki application) | pending | Wiki application, live allocation approval, credentials, route, OTLP receiver and MCP entries, then E04 to E06 (TSK-0007 Remaining Conditions; Q05) |
-| SPEC-0274 open fields | P12-T02, T03, T04 | prepared | private Blog source NOT_READY; `source_registry` binding PLANNED_OUTPUT (wiki-app); live DB, role and collection NOT_RUN (TSK-0011); n8n runner refusal and API-stub runs passed on 2026-12-02, while n8n accepts a runner of another release at run time and the static pin holds that rule (SPEC-0276 TSK-0013 E04, E06); Wiki restore E07 NOT_RUN (TSK-0013) | n/a | each closes in its owner Task; none is settled by a public checker PASS or a merge |
+| SPEC-0274 open fields | P12-T02, T03, T04 | prepared | private Blog source READY since 2026-12-02; `source_registry` binding PLANNED_OUTPUT (wiki-app); live DB, role and collection NOT_RUN (TSK-0011); n8n runner refusal and API-stub runs passed on 2026-12-02, while n8n accepts a runner of another release at run time and the static pin holds that rule (SPEC-0276 TSK-0013 E04, E06); Wiki restore E07 NOT_RUN (TSK-0013) | n/a | each closes in its owner Task; none is settled by a public checker PASS or a merge |
 
 Cutover readiness: **not ready** (2026-12-01). 153 and 164 are accepted in
 their owner Tasks. Required boundaries stay open for 138 and 148 (R2 lock),
@@ -140,7 +140,7 @@ checker PASS or a merge is none of the last two.
 | C04 SQLite purposes (AC-0008) | Five stores with separate tables | Pass | Store migration and round trip (TSK-0082) | `refuse_foreign` refused the memory, capture and analysis guards on copies of foreign stores (`STORE_PURPOSE_MISMATCH`), bytes unchanged; Wiki allocations naming a workspace store are refused (SPEC-0276 TSK-0013) | Accepted 2026-12-02 | None; a live Wiki mount stays NOT_RUN under SPEC-0274 |
 | W10 backup (148) | Timer and offsite copy | - | Four daily runs with offsite copy (TSK-0092) | Timer last `success` 2026-12-01 18:51 UTC, next set | Pending | `P17_READY:false` until the remote forget-prune after the R2 lock |
 | W08 memory copies (138) | RUN-0021 section 8.5.1 | - | Removal refused by the R2 lock (2026-11-19) | Not re-attempted before 2026-12-10 | Pending | `P17_READY:false` until the 30 copies are removed |
-| SPEC-0274 Wiki integration (AC-0032 to AC-0034) | Contract and preparation | Wiki consumer and dispatch suites pass | Isolation runs (TSK-0002 to TSK-0005) | `--private-readiness`: `NOT_READY`; `source_registry` binding PLANNED_OUTPUT; live allocation NOT_RUN; no Wiki application | Pending | `P17_READY:false` until the real integration is observed and accepted; never replaced by a disposition |
+| SPEC-0274 Wiki integration (AC-0032 to AC-0034) | Contract and preparation | Wiki consumer and dispatch suites pass | Isolation runs (TSK-0002 to TSK-0005) | `--private-readiness`: `READY` since the 2026-12-02 rebind with the supplied listing; `source_registry` binding PLANNED_OUTPUT; live allocation NOT_RUN; no Wiki application | Pending | `P17_READY:false` until the real integration is observed and accepted; never replaced by a disposition |
 | Stage 03 packages | Cutover consumers ready (SPEC-0276 TSK-0014) | Pass | - | After the 2026-12-02 review, 5 of 14 packages hold open members: 0204 (TSK-0005, 0006, 0014, 0024), 0212 (TSK-0052, 0082, 0092, this Task), 0218 (TSK-0002), 0274 (TSK-0007), 0276 (TSK-0015) | - | `P17_READY:false` until each obligation closes |
 
 Stage 03 review on 2026-12-02 (owner decisions in chat): completed SPEC-0212
@@ -161,8 +161,8 @@ pending criterion 11. SPEC-0204 TSK-0006, TSK-0014 and TSK-0024, SPEC-0212
 TSK-0052, TSK-0082 and TSK-0092 and SPEC-0218 TSK-0002 hold real open work.
 
 `P17_READY:false`. Reasons: 138 and 148 (locked R2 copies), the SPEC-0274
-Wiki integration with its private readiness, registry binding and live
-allocation, the six open Stage 03 packages, and the representative skill run.
+Wiki integration with its registry binding and live allocation (private
+readiness is READY since 2026-12-02), the five open Stage 03 packages, and the representative skill run.
 Not selected and not a reason: the K8s Wiki (NOT_SELECTED).
 
 ###### Lifecycle Events
