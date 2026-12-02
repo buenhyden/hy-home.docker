@@ -1,6 +1,6 @@
 ---
 title: "Quality Selection Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -67,6 +67,8 @@ On 2026-12-02 the user asked, in this chat, to run `prompts/docker/C07-QUALITY.m
 | SPEC-0276-TSK-0010 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0010 | ready | in-progress | #work-performed |
 
+- C07 carry-over (2026-12-02, branch `ci/hosted-reference-direction`): the reference-direction check now runs in hosted CI as `leaf.docs-reference-direction` in `candidate-documents`; the other link modes stay local-only as decided on 2026-10-07, and the documents job budget rose from 100 to 105 minutes.
+
 ##### Blockers and Decisions
 
 - Generation 8 rows keep the tool in Tool and Config, outside the Check, so a tool upgrade there already resolves with the same Method and Command; the equivalence path applies to the `method=...; tool=...; command=...` form.
@@ -91,6 +93,10 @@ On 2026-12-02 the user asked, in this chat, to run `prompts/docker/C07-QUALITY.m
 | E12 | AC-0011 | W10 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_ci_gate_evidence tests.lib.gate.test_ci_gate_contract tests.lib.gate.test_github_workflow_contract tests.validation.test_ci_gate_model tests.validation.test_ci_gate_plan tests.validation.test_ci_gate_execution_context` | 0 | PASS | 270 tests OK; the direction suite with the CLI exit test 15 OK (exit 0 plain, 3 with the flag while references are listed) | true | - |
 | E13 | AC-0011 | W10 | observation | PR #1404 head `f6cd20a9f` hosted candidate-core log and the workflow contract | `gh api` job log; contract `local_only_gate_ids` | `gh api repos/.../actions/jobs/143095658863/logs` | 0 | PASS | The hosted plan names no `leaf.docs-traceability`; the contract lists it as local-only with context `local` | true | - |
 | E14 | AC-0011 | W10 | observation | A local changed-profile run that executes `leaf.docs-traceability` end to end | Local CI runner | `python scripts/validation/run-ci-gate.py --profile changed` | - | NOT_RUN | The local runner refuses before running while local Python 3.12.3 differs from the hosted 3.14.8 (as in TSK-0008 E05); the runner mapping is covered only by unit tests | false | - |
+| E15 | AC-0011 | W10 | automated | Hosted direction routing test before the change | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_ci_gate_contract -k reference_direction_runs` | 1 | FAIL | Witnessed RED: no hosted direction leaf existed, so the gate fell to the default job | true | - |
+| E16 | AC-0011 | W10 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_ci_gate_contract tests.lib.gate.test_github_workflow_contract tests.lib.test_surface_ownership tests.validation.test_ci_gate_model tests.validation.test_ci_gate_plan tests.validation.test_ci_gate_execution_context tests.lib.document_governance.test_reference_direction` | 0 | PASS | 265 tests OK: `leaf.docs-reference-direction` runs in `candidate-documents` for pull_request and push with the exact admitted argv, the job budget covers it, and the pending baseline compares against `TEMPLATE_GATE_BASE` (RED without the fallback) | true | - |
+| E17 | AC-0011 | W10 | automated | Candidate | Python 3.12 (.venv), `TEMPLATE_GATE_BASE=origin/main` | `python scripts/validation/check-document-links.py --mode direction --changed` | 0 | PASS | No direction failure. The 86 listed references remain PENDING_DISPOSITION until P17 and are not resolved; the hosted argv adds `--pending-exit-code 3` and exits 3 on them | true | - |
+| E18 | AC-0011 | W10 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_ci_gate_contract -k reference_direction_runs` | 0 | PASS | The direction leaf is hosted in `candidate-documents` with the exact admitted argv | true | E15 |
 
 ##### Resolution Links
 
@@ -102,7 +108,7 @@ E02 resolves E01. E05 resolves E04. E07 resolves E06. E11 resolves E10.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0011 | accept | pending | E02,E03,E05,E07,E08,E09,E11,E12 | #remaining-conditions | - | @buenhyden | - |
+| AC-0011 | accept | pending | E02,E03,E05,E07,E08,E09,E11,E12,E16,E17,E18 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

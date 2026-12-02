@@ -150,7 +150,12 @@ def base_rows(root: pathlib.Path) -> list[dict[str, str]] | None:
     None means the base cannot be determined; a non-empty list is then refused.
     """
 
-    ref = os.environ.get(BASE_REF_ENV, "origin/main")
+    # The hosted gate passes its comparison base as TEMPLATE_GATE_BASE.
+    ref = (
+        os.environ.get(BASE_REF_ENV)
+        or os.environ.get("TEMPLATE_GATE_BASE")
+        or "origin/main"
+    )
     base = _git(root, "merge-base", "HEAD", ref)
     if base is None:
         return None

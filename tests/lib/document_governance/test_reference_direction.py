@@ -273,6 +273,23 @@ class EvaluateTests(unittest.TestCase):
             rd.load_adoption(self.root)
 
 
+class BaseRefTests(unittest.TestCase):
+    def test_the_hosted_gate_base_is_the_comparison_base(self) -> None:
+        calls = []
+
+        def git(root, *args):
+            calls.append(args)
+
+        env = {"TEMPLATE_GATE_BASE": "abc123"}
+        with (
+            mock.patch.dict(rd.os.environ, env),
+            mock.patch.object(rd, "_git", side_effect=git),
+        ):
+            rd.os.environ.pop(rd.BASE_REF_ENV, None)
+            self.assertIsNone(rd.base_rows(ROOT))
+        self.assertEqual(("merge-base", "HEAD", "abc123"), calls[0])
+
+
 class RepositoryTests(unittest.TestCase):
     def test_the_ci_route_exits_3_only_when_listed_references_remain(self) -> None:
         import subprocess

@@ -19,7 +19,7 @@
       "vault-wikilink-embed": "no Vault content in this workspace; plain wiki links are parsed by the link graph, embeds are not",
       "non-markdown-sources": "YAML, JSON and other non-Markdown files under .agents, .claude and .codex are not parsed as sources",
       "retired-documents": "superseded and retired documents are outside the link graph",
-      "gate-status": "the local gate leaf.docs-traceability records PENDING_DISPOSITION in its evidence (exit 3 via --pending-exit-code 3) and its required verdict accepts PASS and PENDING_DISPOSITION only (VALIDATION-ROUTING R145); the gate is local-only, so hosted CI runs no reference-direction check"
+      "gate-status": "hosted CI runs the direction check as leaf.docs-reference-direction in the documents job and the local gate leaf.docs-traceability runs it within --mode all; both record PENDING_DISPOSITION (exit 3 via --pending-exit-code 3) and their required verdict accepts PASS and PENDING_DISPOSITION only (VALIDATION-ROUTING R145)"
     }
   },
   "pending_disposition": [

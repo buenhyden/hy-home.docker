@@ -470,6 +470,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
                 "leaf.repo-metadata-base",
                 "leaf.repo-document-metadata",
                 "leaf.local-document-corpus-lifecycle",
+                "leaf.docs-reference-direction",
                 "leaf.local-diff-hygiene",
                 "leaf.changed-style",
                 "leaf.commit-message-contract",
@@ -499,6 +500,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
                 "leaf.repo-metadata-base",
                 "leaf.repo-document-metadata",
                 "leaf.local-document-corpus-lifecycle",
+                "leaf.docs-reference-direction",
                 "leaf.operations-catalog",
                 "leaf.local-diff-hygiene",
                 "leaf.changed-style",
@@ -1709,6 +1711,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
             *contract.DOCUMENT_REGRESSION_GATE_IDS,
             "leaf.local-document-metadata-tests",
             "leaf.local-document-corpus-lifecycle-tests",
+            "leaf.docs-reference-direction",
         }
         status, out, err = self._hosted_job_main(
             "--explain", "--job", "candidate-documents"
@@ -1891,7 +1894,9 @@ class CiGateRunnerContractTests(unittest.TestCase):
             )
             evidence = pathlib.Path(directory, "evidence")
             for relative, selected in (
-                ("README.md", "false"),
+                # C07: README is a durable document now direction-checked in
+                # the documents job; this test path selects no document suite.
+                ("tests/validation/test_wiki_access.py", "false"),
                 ("scripts/lib/document_governance/example.py", "true"),
             ):
                 with self.subTest(relative=relative):

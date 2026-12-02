@@ -232,7 +232,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 105
     outputs:
       selected: ${{ steps.prerequisites.outputs.selected }}
       execution: ${{ steps.validation.outcome }}

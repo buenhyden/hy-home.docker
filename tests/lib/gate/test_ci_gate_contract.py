@@ -46,6 +46,7 @@ class HostedJobAssignmentTests(unittest.TestCase):
         *contract.DOCUMENT_REGRESSION_GATE_IDS,
         "leaf.local-document-metadata-tests",
         "leaf.local-document-corpus-lifecycle-tests",
+        "leaf.docs-reference-direction",
     )
 
     def test_document_leaves_are_the_only_non_default_assignment(self) -> None:
@@ -91,6 +92,24 @@ class HostedJobAssignmentTests(unittest.TestCase):
             row for row in public.validators if row.gate_id == "leaf.docs-traceability"
         )
         self.assertEqual(("local",), docs.contexts)
+
+    def test_reference_direction_runs_in_hosted_ci(self) -> None:
+        # C07 carry-over: the C06 direction check is hosted; the other link
+        # modes stay local-only as decided on 2026-10-07.
+        public = contract.parse_public_gate_contract(
+            contract.load_contract_document(ROOT)
+        )
+        gate = "leaf.docs-reference-direction"
+        self.assertNotIn(gate, public.local_only_gate_ids)
+        self.assertEqual("candidate-documents", public.job_for(gate))
+        route = next(row for row in public.validators if row.gate_id == gate)
+        self.assertEqual("document-graph", route.suite)
+        self.assertNotIn("local", route.contexts)
+        self.assertIn("pull_request", route.contexts)
+        self.assertEqual(
+            ("--mode", "direction", "--changed", "--pending-exit-code", "3"),
+            tuple(route.argv),
+        )
 
     def test_job_assignment_fails_closed_on_invalid_drift(self) -> None:
         baseline = contract.load_contract_document(ROOT)
