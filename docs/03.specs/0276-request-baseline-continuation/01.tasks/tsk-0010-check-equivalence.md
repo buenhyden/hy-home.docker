@@ -97,6 +97,7 @@ On 2026-12-02 the user asked, in this chat, to run `prompts/docker/C07-QUALITY.m
 | E16 | AC-0011 | W10 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_ci_gate_contract tests.lib.gate.test_github_workflow_contract tests.lib.test_surface_ownership tests.validation.test_ci_gate_model tests.validation.test_ci_gate_plan tests.validation.test_ci_gate_execution_context tests.lib.document_governance.test_reference_direction` | 0 | PASS | 265 tests OK: `leaf.docs-reference-direction` runs in `candidate-documents` for pull_request and push with the exact admitted argv, the job budget covers it, and the pending baseline compares against `TEMPLATE_GATE_BASE` (RED without the fallback) | true | - |
 | E17 | AC-0011 | W10 | automated | Candidate | Python 3.12 (.venv), `TEMPLATE_GATE_BASE=origin/main` | `python scripts/validation/check-document-links.py --mode direction --changed` | 0 | PASS | No direction failure. The 86 listed references remain PENDING_DISPOSITION until P17 and are not resolved; the hosted argv adds `--pending-exit-code 3` and exits 3 on them | true | - |
 | E18 | AC-0011 | W10 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_ci_gate_contract -k reference_direction_runs` | 0 | PASS | The direction leaf is hosted in `candidate-documents` with the exact admitted argv | true | E15 |
+| E19 | AC-0011 | W10 | observation | PR #1406 head `9768275cd` hosted candidate-documents log (run 46786825159, job 143138949575) | `gh api` job log | `gh api repos/buenhyden/hy-home.docker/actions/jobs/143138949575/logs` | 0 | PASS | The hosted plan runs `leaf.docs-reference-direction` (300 s budget) and it reports `RESULT: PENDING_DISPOSITION for mode direction; no failure` with 86 listed references; `candidate-quality` passed | true | - |
 
 ##### Resolution Links
 
@@ -108,7 +109,7 @@ E02 resolves E01. E05 resolves E04. E07 resolves E06. E11 resolves E10.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0011 | accept | pending | E02,E03,E05,E07,E08,E09,E11,E12,E16,E17,E18 | #remaining-conditions | - | @buenhyden | - |
+| AC-0011 | accept | pending | E02,E03,E05,E07,E08,E09,E11,E12,E16,E17,E18,E19 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
