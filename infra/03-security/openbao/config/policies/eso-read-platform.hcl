@@ -39,3 +39,11 @@ path "secret/data/platform/grafana-api" {
 path "secret/metadata/platform/grafana-api" {
   capabilities = ["read"]
 }
+
+path "secret/data/platform/k8s-otlp" {
+  capabilities = ["read"]
+}
+
+path "secret/metadata/platform/k8s-otlp" {
+  capabilities = ["read"]
+}

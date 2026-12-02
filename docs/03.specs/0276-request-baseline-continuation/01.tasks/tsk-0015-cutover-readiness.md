@@ -1,14 +1,14 @@
 ---
 title: "Cutover Readiness Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-02"
+updated: "2026-12-03"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0015"
 parent_ids:
@@ -64,6 +64,7 @@ On 2026-12-02 the user asked, in this chat, to run `prompts/docker/C12-ACCEPT.md
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0015 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0015 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0015 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -93,11 +94,11 @@ E07 resolves E04 with the same observation.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0016 | accept | pending | E01,E02,E05,E06,E07 | #remaining-conditions | - | @buenhyden | - |
+| AC-0016 | accept | accepted | E01,E02,E05,E06,E07 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-Owner acceptance. `P17_READY:false` with the reasons in SPEC-0212 TSK-0114.
+The owner, @buenhyden, accepted this criterion in chat on 2026-12-03, within the evidence above; the items this record leaves NOT_RUN, blocked or with another owner stay open with those owners. Owner acceptance. `P17_READY:false` with the reasons in SPEC-0212 TSK-0114.
 
 #### Handoff
 

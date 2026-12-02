@@ -1,13 +1,13 @@
 ---
 title: "hy-home.k8s Integration Runbook"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-03"
 layer: "operations"
 artifact_id: "RUN-0096"
 parent_ids:
@@ -633,6 +633,38 @@ policy는 SPEC-0181부터 이 경로를 허용한다. `hy-home-operator` policy�
    ```
 
    예상 결과: `SecretSynced`, `True`, 그다음 `Synced Healthy`이다.
+
+###### Setting the k8s OTLP token
+<!-- core-payload-level:4 -->
+
+`secret/platform/k8s-otlp`(`token`)는 hy-home.k8s의 in-cluster Alloy가 HOME Alloy
+수신기 `k8s`(LAN `192.168.0.13:4322`, OBS-019)로 보낼 bearer 값이다. 원본은 HOME의
+`secrets/observability/alloy/k8s_otlp_token.txt`이고 두 값은 같아야 한다.
+`eso-read-platform`(read)과 `hy-home-operator`(write) policy는 2026-12-03부터 이 경로를
+허용한다(SPEC-0204 TSK-0029). 그 이전 policy가 올라가 있는 환경에서는 먼저 root
+세션 하나(5.4)로 두 policy를 다시 쓴다:
+
+```sh
+R policy write eso-read-platform /policies/eso-read-platform.hcl
+R policy write hy-home-operator /policies/operator.hcl
+R policy read eso-read-platform | grep -c 'platform/k8s-otlp'
+R policy read hy-home-operator | grep -c 'platform/k8s-otlp'
+```
+
+예상 결과: `2`, `2`. 그다음 root를 5.4.3대로 폐기한다.
+
+1. 5.2 client 컨테이너를 시작할 때 원본 파일을 읽기 전용으로 더 마운트한다:
+   `-v "$PWD/secrets/observability/alloy/k8s_otlp_token.txt:/s/k8s-otlp:ro"`.
+2. operator로 OpenBao를 갱신한다(5.3 로그인):
+
+   ```sh
+   bao kv put secret/platform/k8s-otlp token=@/s/k8s-otlp
+   bao kv metadata get -format=json secret/platform/k8s-otlp | grep '"current_version"'
+   ```
+
+   예상 결과: `current_version`이 이전보다 1 높다(최초에는 `1`). 값을 출력하지 않는다.
+3. HOME token을 교체하면 같은 순서로 이 항목도 갱신하고, `alloy`를 다시 만든 뒤
+   hy-home.k8s의 ExternalSecret을 refresh한다. 두 값이 다르면 k8s 송신이 401로 거부된다.
 
 ###### Troubleshooting
 <!-- core-payload-level:4 -->
