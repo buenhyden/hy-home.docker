@@ -406,13 +406,13 @@ prometheus.relabel "openclaw_metrics" {
   }
 }
 
-// The hy-home.k8s cluster's in-cluster Alloy exports traces, logs and metrics
+// The hy-home.k8s cluster's in-cluster Alloy exports traces and logs
 // over OTLP/HTTP to this authenticated receiver (operator decision
 // 2026-12-02). Compose publishes it on the LAN address (4322) because k8s pods
 // reach the host from outside the Compose networks; the bearer token is
 // checked here. Every signal carries cluster="hy-k8s", which the sender cannot
-// choose; metric labels pass as on the remote_write path. Metrics must be cumulative:
-// Prometheus drops delta sums and histograms.
+// choose. k8s metrics stay on the Prometheus remote_write route (hy-home.k8s,
+// 2026-12-03), so this receiver has no metrics output.
 local.file "k8s_otlp_token" {
   filename  = "/run/secrets/k8s_otlp_token"
   is_secret = true
@@ -429,9 +429,8 @@ otelcol.receiver.otlp "k8s" {
   }
 
   output {
-    traces  = [otelcol.processor.batch.default.input]
-    logs    = [otelcol.processor.transform.k8s_logs.input]
-    metrics = [otelcol.processor.transform.k8s_metrics.input]
+    traces = [otelcol.processor.batch.default.input]
+    logs   = [otelcol.processor.transform.k8s_logs.input]
   }
 }
 
@@ -442,12 +441,16 @@ otelcol.processor.transform "k8s_logs" {
     context    = "resource"
     statements = [
       `set(attributes["cluster"], "hy-k8s")`,
-      // The labels the current k8s log queries use (hy-home.k8s 2026-12-03);
-      // app, env and job (job="kubernetes-events") pass when the sender sets them.
+      // The labels the current k8s log queries use (hy-home.k8s 2026-12-03):
+      // app from service.name, env from deployment.environment, and
+      // job="kubernetes-events" for the event stream.
       `set(attributes["namespace"], attributes["k8s.namespace.name"]) where attributes["k8s.namespace.name"] != nil`,
       `set(attributes["pod"], attributes["k8s.pod.name"]) where attributes["k8s.pod.name"] != nil`,
       `set(attributes["container"], attributes["k8s.container.name"]) where attributes["k8s.container.name"] != nil`,
       `set(attributes["node"], attributes["k8s.node.name"]) where attributes["k8s.node.name"] != nil`,
+      `set(attributes["env"], attributes["deployment.environment"]) where attributes["deployment.environment"] != nil`,
+      `set(attributes["job"], "kubernetes-events") where attributes["service.name"] == "kubernetes-events"`,
+      `set(attributes["app"], attributes["service.name"]) where attributes["service.name"] != nil and attributes["service.name"] != "kubernetes-events"`,
       `set(attributes["loki.resource.labels"], "service.name, cluster, namespace, pod, container, node, app, env, job")`,
     ]
   }
@@ -459,53 +462,6 @@ otelcol.processor.transform "k8s_logs" {
 
 otelcol.exporter.loki "k8s" {
   forward_to = [loki.write.local_loki.receiver]
-}
-
-otelcol.processor.transform "k8s_metrics" {
-  error_mode = "ignore"
-
-  metric_statements {
-    context    = "datapoint"
-    statements = [
-      `set(attributes["service_name"], resource.attributes["service.name"])`,
-    ]
-  }
-
-  output {
-    metrics = [otelcol.processor.batch.k8s_metrics.input]
-  }
-}
-
-otelcol.processor.batch "k8s_metrics" {
-  timeout             = "1s"
-  send_batch_size     = 512
-  send_batch_max_size = 1024
-
-  output {
-    metrics = [otelcol.exporter.prometheus.k8s_metrics.input]
-  }
-}
-
-otelcol.exporter.prometheus "k8s_metrics" {
-  include_scope_info   = false
-  include_scope_labels = false
-  include_target_info  = false
-  forward_to           = [prometheus.relabel.k8s_metrics.receiver]
-}
-
-// Labels pass as on the earlier remote_write path (owner decision
-// 2026-12-03); the bearer token binds the sender and the k8s scrape config
-// bounds cardinality. Only cluster is forced.
-prometheus.relabel "k8s_metrics" {
-  max_cache_size = 8192
-  forward_to     = [prometheus.remote_write.local_prometheus.receiver]
-
-  rule {
-    action        = "replace"
-    target_label  = "cluster"
-    replacement   = "hy-k8s"
-  }
-
 }
 
 /*****************************************************************

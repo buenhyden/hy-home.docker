@@ -468,9 +468,12 @@ class K8sObservabilityContractTest(unittest.TestCase):
         self.assertIn("auth     = otelcol.auth.bearer.k8s.handler", receiver)
         self.assertIn('endpoint = "0.0.0.0:4322"', receiver)
         self.assertNotIn("grpc", receiver)
-        self.assertIn("traces  = [otelcol.processor.batch.default.input]", receiver)
+        self.assertIn("traces = [otelcol.processor.batch.default.input]", receiver)
         self.assertIn("otelcol.processor.transform.k8s_logs.input", receiver)
-        self.assertIn("otelcol.processor.transform.k8s_metrics.input", receiver)
+        # hy-home.k8s 2026-12-03 (revised): metrics stay on remote_write, so
+        # this receiver carries traces and logs only.
+        self.assertNotIn("metrics", receiver)
+        self.assertNotIn('"k8s_metrics"', self.config)
         logs = self.block('otelcol.processor.transform "k8s_logs" {')
         self.assertIn('set(attributes["cluster"], "hy-k8s")', logs)
         # hy-home.k8s 2026-12-03: the current k8s log queries keep working.
@@ -483,6 +486,12 @@ class K8sObservabilityContractTest(unittest.TestCase):
             self.assertIn(
                 f'set(attributes["{label}"], attributes["{attribute}"])', logs
             )
+        # app, env and job come from the attributes k8s sends.
+        self.assertIn(
+            'set(attributes["env"], attributes["deployment.environment"])', logs
+        )
+        self.assertIn('set(attributes["app"], attributes["service.name"])', logs)
+        self.assertIn('set(attributes["job"], "kubernetes-events")', logs)
         hinted = logs.split('"loki.resource.labels"], "', 1)[1].split('"', 1)[0]
         self.assertEqual(
             {h.strip() for h in hinted.split(",")},
@@ -502,13 +511,6 @@ class K8sObservabilityContractTest(unittest.TestCase):
             "forward_to = [loki.write.local_loki.receiver]",
             self.block('otelcol.exporter.loki "k8s" {'),
         )
-        relabel = self.block('prometheus.relabel "k8s_metrics" {')
-        # The sender cannot pick the cluster label.
-        self.assertIn('replacement   = "hy-k8s"', relabel)
-        self.assertIn('target_label  = "cluster"', relabel)
-        # Owner decision 2026-12-03: labels pass as on the remote_write path.
-        self.assertNotIn("labelkeep", relabel)
-        self.assertIn("prometheus.remote_write.local_prometheus.receiver", relabel)
         # The unauthenticated default receiver is unchanged.
         self.assertNotIn("k8s", self.block('otelcol.receiver.otlp "default" {'))
 
