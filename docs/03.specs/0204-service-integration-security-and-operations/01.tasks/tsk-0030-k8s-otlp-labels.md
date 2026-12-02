@@ -1,6 +1,6 @@
 ---
 title: "k8s OTLP Label Mapping Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -77,6 +77,7 @@ On 2026-12-03 the user asked, in this chat, to act on hy-home.k8s's reply `_work
 | E01 | 31 | W91 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_quality_observability | Branch with the new assertions, before the change | FAIL | Witnessed RED: the allow-list and the old log label hint | required | - |
 | E02 | 31 | W91 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_quality_observability | Branch after the change | PASS | 25 tests OK | required | E01 |
 | E03 | 31 | W91 | method=automated; tool=docker, Alloy v1.22.0 in the running container; command=alloy validate --stability.level=experimental /etc/alloy/config.alloy | Branch | PASS | No error; without the flag the existing experimental quality processor is refused, as on `main` | required | - |
+| E05 | 31 | W91 | method=observation; tool=docker compose, curl; command=docker compose -p hy-home-infra --profile obs up -d --no-deps --force-recreate alloy; POST without a token to 192.168.0.13:4322 and 127.0.0.1:4320 | Live HOME, `main` `d0afc8a30`, 2026-12-03 | PASS | alloy healthy with the merged config and no error in its log; both receivers answer 401 without a token | required | - |
 | E04 | 31 | W91 | method=observation; tool=Prometheus API; command=after merge and the k8s switch: read cluster="hy-k8s" series and the k8s Loki labels | Live HOME | NOT_RUN | Waits for the merge and the k8s switch | required | - |
 
 ##### Resolution Links
@@ -89,7 +90,7 @@ E02 resolves E01 with the same check.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 31 | pending | E01,E02,E03,E04 | Waits for the live readback after the k8s switch and owner acceptance | @buenhyden |
+| 31 | pending | E01,E02,E03,E04,E05 | Waits for the live readback after the k8s switch and owner acceptance | @buenhyden |
 
 ##### Remaining Conditions
 
