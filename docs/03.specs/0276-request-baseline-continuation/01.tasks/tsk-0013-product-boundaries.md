@@ -84,11 +84,13 @@ On 2026-12-02 the user asked, in this chat, to run `prompts/docker/C10-PRODUCT.m
 | E05 | AC-0014 | W13 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_service_runtime_compatibility -k n8n_instances_and_runners` | 0 | PASS | n8n instances and runners share one pinned release | true | - |
 | E06 | AC-0014 | W13 | observation | runners 2.46.6 with the right token against n8n 2.49.7, throwaway containers | Docker, test-only internal network | Runner of another release | 0 | FAIL | It registered and ran the Code node: n8n does not refuse another runner release at run time; E05 holds the same-release rule | false | - |
 | E07 | AC-0014 | W13 | automated | Candidate | Python 3.12 (.venv) unittest; plan without start | `python -m unittest tests.lib.ops.test_compose_start tests.lib.ops.test_compose_core_readiness tests.lib.ops.test_compose_observation tests.lib.ops.test_environment_admission` | 0 | PASS | 114 tests OK; `compose-start.py plan --target n8n-worker` selects `n8n` as `dependency:n8n-worker`; nothing started | true | - |
+| E09 | AC-0014 | W13 | observation | PR #1409 head `107a85890`, hosted candidate-core | `gh api` job log | `gh pr checks 1409` with the candidate-core job log | 2 | FAIL | `ci-gate-adapter-tests-skipped`: the two new opt-in classes were not declared as optional runtime classes of `leaf.wiki-contract-regressions` | true | - |
+| E10 | AC-0014 | W13 | automated | Candidate with the two classes declared | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_github_workflow_contract tests.lib.gate.test_ci_gate_contract tests.lib.test_surface_ownership tests.validation.test_wiki_dispatch tests.validation.test_wiki_consumer_contract` | 0 | PASS | 165 tests OK, 5 opt-in skips; the leaf now declares eight optional classes | true | - |
 | E08 | AC-0014 | W13 | automated | Candidate | Python 3.12 (.venv) | `python scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main` | 0 | PASS | No violation; lifecycle, links and governance contract also checked | true | - |
 
 ##### Resolution Links
 
-E02 resolves E01 with the same check.
+E02 resolves E01 with the same check. E09 is resolved by the hosted candidate on the fixed head (E11).
 
 #### Acceptance Decision
 
