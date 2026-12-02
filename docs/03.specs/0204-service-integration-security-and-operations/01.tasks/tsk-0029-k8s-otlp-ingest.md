@@ -66,7 +66,7 @@ On 2026-12-02 the user asked, in this chat, to read `_workspace/hy-home-docker-h
 
 ##### Blockers and Decisions
 
-- The token travels as a bearer header over plain HTTP on the LAN, as the operator chose; the k3d nodes run on this host. A TLS route like OpenClaw's is the upgrade if a remote cluster sends.
+- The token travels as a bearer header over plain HTTP. The LAN port guard (`HYHOME-LAN-GUARD`) now also drops new connections to 192.168.0.13:4322 that arrive on `enp4s0`, as for 4317 and 4318, so only callers on this host, such as the k3d nodes, reach it. Re-applying the host guard (`hyhome-lan-port-guard.service`) needs root and is the owner's step; until then the LAN can reach 4322, still behind the bearer token. A TLS route like OpenClaw's is the upgrade if a remote cluster sends.
 - `tests.validation.test_secret_metadata_sync` fails 15 cases with a missing Python module both on `main` and on this branch; it is not caused by this change.
 
 #### Verification Evidence
@@ -84,11 +84,13 @@ On 2026-12-02 the user asked, in this chat, to read `_workspace/hy-home-docker-h
 | E08 | 30 | W90 | method=automated; tool=Python3; command=python3 -m unittest tests.lib.supply_chain.test_update_gates | Branch after `python -m scripts.lib.supply_chain.ledger_rebind --write` (hash-only, 13 rows; no image or build change) | PASS | 43 tests OK | required | E07 |
 | E09 | 30 | W90 | method=automated; tool=Python3; command=python3 scripts/validation/check-interface-policy.py | PR #1424 `candidate-core` (`test_interface_policy`) | FAIL | `alloy/port/...:4322` was an unclassified interface | required | - |
 | E10 | 30 | W90 | method=automated; tool=Python3; command=python3 scripts/validation/check-interface-policy.py | Branch after the 4322 entry in `interface-policy.json` (restricted-direct, bearer, LAN of A) | PASS | violations=0 | required | E09 |
+| E11 | 30 | W90 | method=automated; tool=Python3; command=python3 -m unittest tests.validation.test_lan_access | PR #1424 `candidate-core` | FAIL | The LAN guard plan did not drop the new ledger port 4322 | required | - |
+| E12 | 30 | W90 | method=automated; tool=Python3; command=python3 -m unittest tests.validation.test_lan_access | Branch after adding 4322 to `lan-port-guard.sh` | PASS | 5 tests OK | required | E11 |
 | E06 | 30 | W90 | method=observation; tool=curl, docker compose; command=after merge: create the token file (0640), recreate alloy, POST without a token to the LAN 4322 receiver and read the other receivers | Live HOME | NOT_RUN | Runs after merge under the user's approval | required | - |
 
 ##### Resolution Links
 
-E02 resolves E01, E08 resolves E07 and E10 resolves E09 with the same check.
+E02 resolves E01, E08 resolves E07, E10 resolves E09 and E12 resolves E11 with the same check.
 
 #### Acceptance Decision
 
@@ -96,7 +98,7 @@ E02 resolves E01, E08 resolves E07 and E10 resolves E09 with the same check.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 30 | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10 | Waits for the live check and owner acceptance | @buenhyden |
+| 30 | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12 | Waits for the live check and owner acceptance | @buenhyden |
 
 ##### Remaining Conditions
 
