@@ -211,6 +211,69 @@ class ProvisionHelperTests(unittest.TestCase):
         self.assertEqual(collection.provision(self.spec(self.G2), mock), ["alias"])
         self.assertEqual(mock.alias, self.G2)
 
+    # v6.5 P12-T02 (AC-P12-T02-14): a monotonic fencing token is checked at
+    # the mutation boundary, so a late publisher is refused before any write.
+    G3 = f"{Q_SPEC['alias']}-g0003"
+
+    def spec_with(self, *names):
+        spec = copy.deepcopy(Q_SPEC)
+        for name in names:
+            spec["generations"][name.rsplit("-", 1)[1]] = collection.fingerprint(spec)
+        spec["collection"] = names[-1]
+        return spec
+
+    def test_a_late_publisher_with_an_older_fence_is_refused(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Path(tmp) / "alias.fence.json"
+            mock = _MockQdrant(self.G1)
+            spec = self.spec_with(self.G2, self.G3)
+            # host2 holds the newer lease (token 2) and publishes g0002 first.
+            receipt = collection.switch(spec, mock, self.G1, self.G2, fence=(ledger, 2))
+            self.assertEqual(receipt["fence"], 2)
+            self.assertEqual(ledger.stat().st_mode & 0o777, 0o600)
+            # host1's lease (token 1) expired; its late write is refused.
+            before = list(mock.mutations())
+            with self.assertRaisesRegex(RuntimeError, "stale fencing token"):
+                collection.switch(spec, mock, self.G2, self.G3, fence=(ledger, 1))
+            with self.assertRaisesRegex(RuntimeError, "stale fencing token"):
+                collection.switch(spec, mock, self.G2, self.G3, fence=(ledger, 2))
+            self.assertEqual(mock.mutations(), before)
+            self.assertEqual(mock.alias, self.G2)
+            collection.switch(spec, mock, self.G2, self.G3, fence=(ledger, 3))
+            self.assertEqual(mock.alias, self.G3)
+
+    def test_the_fence_ledger_must_match_the_expected_generation(self):
+        import json as _json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Path(tmp) / "alias.fence.json"
+            ledger.write_text(_json.dumps({"fence": 4, "generation": self.G3}))
+            ledger.chmod(0o600)
+            mock = _MockQdrant(self.G1)
+            with self.assertRaisesRegex(RuntimeError, "fence ledger"):
+                collection.switch(
+                    self.spec_with(self.G2), mock, self.G1, self.G2, fence=(ledger, 5)
+                )
+            self.assertEqual(mock.mutations(), [])
+            link = Path(tmp) / "planted.fence.json"
+            link.symlink_to(Path(tmp) / "victim")
+            with self.assertRaises(OSError):
+                collection.switch(
+                    self.spec_with(self.G2), mock, self.G1, self.G2, fence=(link, 5)
+                )
+
+    def test_the_cli_switch_requires_a_fencing_token(self):
+        import contextlib
+        import io
+
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            collection.main(
+                ["spec.json", "--switch-from", self.G1, "--switch-to", self.G2]
+            )
+
     def test_a_second_publisher_cannot_take_the_lock(self):
         import tempfile
 
