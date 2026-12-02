@@ -208,6 +208,9 @@ class DurableIntentTests(unittest.TestCase):
         }
         for field in ("idempotency_key", "scheduled_at", "deadline_at"):
             self.assertIn(f"$json.{field} ||", values[field])
+        # A run that stored the intent and then died left it "sending": the
+        # send may have happened, so the next run reconciles first.
+        self.assertIn("'sending'", values["phase"])
 
     def test_network_errors_and_unknown_outcomes_never_resend_in_the_run(self):
         self.assertRefused(
@@ -763,6 +766,10 @@ class IsolatedApiStubTests(unittest.TestCase):
             hashlib.sha256(calls[1]["body"].encode()).hexdigest(),
             self.planted("unknown")["payload_digest"],
         )
+
+    def test_a_run_that_died_after_storing_reconciles_first(self):
+        calls, _ = self.run_sequence([{}], row=self.planted("sending"))
+        self.assertEqual(["GET"], [c["method"] for c in calls])
 
     def test_a_masked_404_keeps_the_outcome_unknown(self):
         calls, _ = self.run_sequence(

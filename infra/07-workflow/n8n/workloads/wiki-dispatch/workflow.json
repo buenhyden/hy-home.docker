@@ -112,7 +112,7 @@
       {
        "id": "wiki-plan-phase",
        "name": "phase",
-       "value": "={{ $json.last_outcome === 'unknown' ? 'reconcile' : 'submit' }}",
+       "value": "={{ ['unknown', 'sending'].includes($json.last_outcome) ? 'reconcile' : 'submit' }}",
        "type": "string"
       },
       {
