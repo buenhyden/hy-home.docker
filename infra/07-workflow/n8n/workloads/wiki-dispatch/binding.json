@@ -7,7 +7,7 @@
     "dispatcher": "n8n",
     "job_store": "wiki-app",
     "worker": "wiki-app",
-    "retry_owner": "wiki-app owns job attempts; n8n only reconciles by idempotency key and resubmits on the next run with the same key",
+    "retry_owner": "wiki-app owns job attempts after acceptance; before it, n8n keeps the sender intent in its intent store and resends only the same key and body after an authoritative 404",
     "airflow": "not used: no batch need; a backfill is a Wiki job with a predecessor job ID"
   },
   "endpoint": {
@@ -17,7 +17,12 @@
     "owner": "wiki-app"
   },
   "secret_refs": [
-    {"name": "wiki-dispatch-api", "kind": "httpHeaderAuth", "status": "PLANNED_OUTPUT", "owner": "WIKI-04"}
+    {
+      "name": "wiki-dispatch-api",
+      "kind": "httpHeaderAuth",
+      "status": "PLANNED_OUTPUT",
+      "owner": "WIKI-04"
+    }
   ],
   "jobs": [
     {
@@ -34,7 +39,7 @@
         "buenhyden/hy-home.docker@main",
         "buenhyden/hy-home.k8s@main"
       ],
-      "idempotency_key": "source-refresh:<UTC date of the scheduled run, set once by Plan Operation and reused by submit and reconcile>",
+      "idempotency_key": "source-refresh:<UTC date of the first planned run; an open intent keeps its key, body and deadline on later runs>",
       "max_attempts": 3,
       "deadline_minutes": 60
     }
@@ -48,5 +53,32 @@
       "active": false,
       "rollback": "deactivate the registered copy, then delete it; this public JSON stays the source"
     }
-  ]
+  ],
+  "intent_store": {
+    "engine": "n8n",
+    "kind": "dataTable",
+    "name": "wiki_dispatch_intent",
+    "status": "PLANNED_OUTPUT",
+    "writer": "this workflow only (P12-T03)",
+    "created_by": "the registration step, before activation",
+    "columns": [
+      "idempotency_key",
+      "payload_digest",
+      "request_body",
+      "scheduled_at",
+      "deadline_at",
+      "attempt",
+      "next_attempt_at",
+      "state",
+      "last_outcome",
+      "job_id"
+    ],
+    "states": [
+      "open",
+      "accepted",
+      "superseded",
+      "dead_letter"
+    ],
+    "decision": "user decision 2026-12-02 (v6.5 P12-T03): the sender intent lives with the sender in n8n, not in a Wiki state store"
+  }
 }

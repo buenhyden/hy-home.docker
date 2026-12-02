@@ -8,8 +8,10 @@ non-idempotent apply is never blindly repeated.
 
 Retry-After (RFC 9110 section 10.2.3) is honoured as delay-seconds or as an
 HTTP-date and is never shortened. A wait longer than the run's wait budget
-becomes a defer with the absolute next_attempt_at, which the Wiki job owner
-stores (v6.1 P05-T03); this module keeps no state.
+becomes a defer with the absolute next_attempt_at. The n8n workflow keeps
+that time, with the original key, body digest and deadline, in its sender
+intent store (an n8n Data Table, v6.5 P12-T03) before the first send; this
+module keeps no state.
 """
 
 from __future__ import annotations
@@ -116,13 +118,28 @@ def on_submit(
 
 
 def on_reconcile(
-    status: int | None, *, body: dict | None = None, attempt: int, max_attempts: int
+    status: int | None,
+    *,
+    body: dict | None = None,
+    key: str | None = None,
+    attempt: int,
+    max_attempts: int,
 ) -> Action:
-    """Map a lookup by idempotency key; only a clear 404 allows a resubmit."""
+    """Map a lookup by idempotency key; only an authoritative 404 allows a resubmit.
+
+    Authoritative means the job API itself says it holds no job for this
+    key: code idempotency_key_not_found naming the same key. A bare 404 from
+    a proxy, or one that hides a permission failure, keeps the outcome unknown.
+    """
     body = body or {}
     if status == 200 and body.get("job_id"):
         return Action("adopt", job_id=body["job_id"], reason="found-by-idempotency-key")
-    if status == 404:
+    if (
+        status == 404
+        and body.get("code") == "idempotency_key_not_found"
+        and key is not None
+        and body.get("idempotency_key") == key
+    ):
         if attempt >= max_attempts:
             return Action("dead_letter", reason="not-found-retries-exhausted")
         return Action("retry", _backoff(attempt), "not-found-resubmit")

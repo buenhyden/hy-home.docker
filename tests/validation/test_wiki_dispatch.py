@@ -10,15 +10,18 @@ network; they run only with HYHOME_INTEGRATION=1, and a skip is NOT_RUN.
 from __future__ import annotations
 
 import copy
+import hashlib
 import importlib.util
 import json
 import os
 import secrets
+import shlex
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import ClassVar
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = ROOT / "infra/07-workflow/n8n/workloads/wiki-dispatch"
@@ -111,8 +114,10 @@ class DispatchValidatorTests(unittest.TestCase):
         )
 
         def body(b, w, d):
-            node = _node(w, "Submit Job")["parameters"]
-            node["jsonBody"] = node["jsonBody"].replace(
+            body = _node(w, "Build Request")["parameters"]["assignments"][
+                "assignments"
+            ][0]
+            body["value"] = body["value"].replace(
                 "'buenhyden/hy-home.k8s@main'", "'buenhyden/blog-data@main'"
             )
 
@@ -162,6 +167,94 @@ class DispatchValidatorTests(unittest.TestCase):
         )
 
 
+class DurableIntentTests(unittest.TestCase):
+    """v6.5 P12-T03: the sender intent is stored before the first send."""
+
+    def errors(self, mutate):
+        binding, workflow, consumer, schema_id, dags = copy.deepcopy(INPUTS)
+        mutate(binding, workflow)
+        return checker.check(binding, workflow, consumer, schema_id, dags)
+
+    def assertRefused(self, mutate, fragment):
+        errors = self.errors(mutate)
+        self.assertTrue(any(fragment in e for e in errors), errors)
+
+    def test_the_intent_is_persisted_before_any_submit(self):
+        def bypass(b, w):
+            w["connections"]["Due"]["main"][0] = [
+                {"node": "Route Phase", "type": "main", "index": 0}
+            ]
+
+        self.assertRefused(bypass, "reaches a submit without storing the intent")
+        self.assertRefused(
+            lambda b, w: _node(w, "Persist Intent").update(
+                onError="continueRegularOutput"
+            ),
+            "a failed intent write must stop the run",
+        )
+
+    def test_the_open_intent_is_read_before_planning(self):
+        def fresh(b, w):
+            for trigger in ("Daily Schedule", "Manual Run"):
+                w["connections"][trigger]["main"][0] = [
+                    {"node": "Plan Operation", "type": "main", "index": 0}
+                ]
+
+        self.assertRefused(fresh, "Plan Operation must follow the open intent lookup")
+        plan = _node(INPUTS[1], "Plan Operation")
+        values = {
+            a["name"]: a["value"]
+            for a in plan["parameters"]["assignments"]["assignments"]
+        }
+        for field in ("idempotency_key", "scheduled_at", "deadline_at"):
+            self.assertIn(f"$json.{field} ||", values[field])
+        # A run that stored the intent and then died left it "sending": the
+        # send may have happened, so the next run reconciles first.
+        self.assertIn("'sending'", values["phase"])
+
+    def test_network_errors_and_unknown_outcomes_never_resend_in_the_run(self):
+        self.assertRefused(
+            lambda b, w: _node(w, "Submit Job").pop("onError"),
+            "network errors must take the error output",
+        )
+
+        def resend(b, w):
+            w["connections"]["Authoritative Not Found"]["main"][0] = [
+                {"node": "Submit Job", "type": "main", "index": 0}
+            ]
+
+        self.assertRefused(resend, "a reconcile reaches a submit in the same run")
+
+    def test_the_payload_digest_is_stable_and_the_store_is_declared(self):
+        def attempt_in_body(b, w):
+            node = _node(w, "Build Request")
+            body = node["parameters"]["assignments"]["assignments"][0]
+            body["value"] = body["value"].replace(
+                "job_type:", "attempt: $('Plan Operation').item.json.attempt, job_type:"
+            )
+
+        self.assertRefused(attempt_in_body, "must not carry the attempt")
+        self.assertRefused(
+            lambda b, w: _node(w, "Persist Intent")["parameters"]["dataTableId"].update(
+                value="other_table"
+            ),
+            "is not the declared intent store",
+        )
+        store = INPUTS[0]["intent_store"]
+        self.assertEqual((store["engine"], store["kind"]), ("n8n", "dataTable"))
+        for column in (
+            "idempotency_key",
+            "payload_digest",
+            "request_body",
+            "deadline_at",
+            "attempt",
+            "next_attempt_at",
+            "state",
+            "last_outcome",
+        ):
+            self.assertIn(column, store["columns"])
+
+
 class DispatchPolicyTests(unittest.TestCase):
     def submit(self, status, **kw):
         kw.setdefault("attempt", 1)
@@ -185,9 +278,24 @@ class DispatchPolicyTests(unittest.TestCase):
             200, body={"job_id": "j1"}, attempt=1, max_attempts=3
         )
         self.assertEqual((found.kind, found.job_id), ("adopt", "j1"))
+        # v6.5 AC-P12-T03-15: only an authoritative 404 for this key is a
+        # resend; a proxy or permission-masked 404 keeps the outcome unknown.
+        key = "source-refresh:2026-12-01"
+        missing = {"code": "idempotency_key_not_found", "idempotency_key": key}
         self.assertEqual(
-            policy.on_reconcile(404, attempt=1, max_attempts=3).kind, "retry"
+            policy.on_reconcile(
+                404, body=missing, key=key, attempt=1, max_attempts=3
+            ).kind,
+            "retry",
         )
+        for body in ({}, {"code": "not_found"}, {**missing, "idempotency_key": "x"}):
+            with self.subTest(body=body):
+                self.assertEqual(
+                    policy.on_reconcile(
+                        404, body=body, key=key, attempt=1, max_attempts=3
+                    ).kind,
+                    "reconcile",
+                )
         down = policy.on_reconcile(None, attempt=3, max_attempts=3)
         self.assertEqual(
             (down.kind, down.reason),
@@ -258,10 +366,13 @@ class DispatchPolicyTests(unittest.TestCase):
         self.assertEqual(plan["type"], "n8n-nodes-base.set")
         for trigger in ("Daily Schedule", "Manual Run"):
             self.assertEqual(
-                workflow["connections"][trigger]["main"][0][0]["node"], "Plan Operation"
+                workflow["connections"][trigger]["main"][0][0]["node"],
+                "Find Open Intent",
             )
-        body = _node(workflow, "Submit Job")["parameters"]["jsonBody"]
-        for field in ("idempotency_key", "scheduled_at", "deadline_at", "attempt"):
+        body = _node(workflow, "Build Request")["parameters"]["assignments"][
+            "assignments"
+        ][0]["value"]
+        for field in ("idempotency_key", "scheduled_at", "deadline_at"):
             self.assertIn(f"$('Plan Operation').item.json.{field}", body)
 
     def test_source_change_and_rejection_stop(self):
@@ -351,17 +462,19 @@ class IsolatedN8nImportTests(unittest.TestCase):
 
 STUB = """
 const http = require('http'), fs = require('fs');
-const mode = process.env.STUB_MODE;
+const e = process.env;
 http.createServer((q, r) => {
-  q.on('data', () => {});
+  let body = '';
+  q.on('data', (c) => { body += c; });
   q.on('end', () => {
     fs.appendFileSync('/tmp/stub.log', JSON.stringify({method: q.method,
       url: q.url, key: q.headers['idempotency-key'] || null,
-      auth: !!q.headers['authorization']}) + '\\n');
-    r.writeHead(q.method !== 'POST' ? 200 : mode === 'accept' ? 202 : 503,
-      {'content-type': 'application/json'});
-    r.end(JSON.stringify(q.method !== 'POST' ? {jobs: []}
-      : mode === 'accept' ? {job_id: 'j1'} : {}));
+      auth: !!q.headers['authorization'], body}) + '\\n');
+    const post = q.method === 'POST';
+    const headers = {'content-type': 'application/json'};
+    if (post && e.STUB_RETRY_AFTER) headers['retry-after'] = e.STUB_RETRY_AFTER;
+    r.writeHead(Number(post ? e.STUB_POST_STATUS : e.STUB_GET_STATUS), headers);
+    r.end(post ? e.STUB_POST_BODY : e.STUB_GET_BODY);
   });
 }).listen(18080, '127.0.0.1');
 """
@@ -421,13 +534,114 @@ def _folder(test, files: dict) -> Path:
     return path
 
 
+CALL = """
+const [path, run] = process.argv.slice(2);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  for (let i = 0; i < 120; i++) {
+    try { if ((await fetch('http://127.0.0.1:5678/healthz')).ok) break; } catch (e) {}
+    await sleep(1000);
+  }
+  // A published webhook registers a few seconds after healthz; 404 means
+  // "not registered yet" and starts no execution, so only 404 is retried.
+  let status = 0;
+  for (let i = 0; i < 60; i++) {
+    try { status = (await fetch('http://127.0.0.1:5678/webhook/' + path)).status; } catch (e) {}
+    if (status !== 404) break;
+    await sleep(1000);
+  }
+  require('fs').appendFileSync('/tmp/stub.log',
+    JSON.stringify({run: run === 'setup' ? 'setup' : Number(run), status}) + '\\n');
+  process.exit(run === 'setup' && status !== 200 ? 1 : 0);
+})();
+"""
+
+
+def _webhook(path, node_id, name):
+    """A test-only trigger; the product copy keeps its schedule and manual triggers."""
+    return {
+        "parameters": {
+            "httpMethod": "GET",
+            "path": path,
+            "responseMode": "lastNode",
+            "options": {},
+        },
+        "id": node_id,
+        "webhookId": f"00000000-0000-4000-8000-{abs(hash(path)) % 10**12:012d}",
+        "name": name,
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [0, 400],
+    }
+
+
 @unittest.skipUnless(
     INTEGRATION, "NOT_RUN: set HYHOME_INTEGRATION=1 for the isolated n8n container"
 )
 class IsolatedApiStubTests(unittest.TestCase):
-    """A copy of the inactive workflow runs once against a loopback stub."""
+    """A copy of the inactive workflow runs against a loopback stub.
 
-    def run_against_stub(self, mode: str) -> list[dict]:
+    Each run is a separate n8n process in one container, so the Data Table
+    intent store survives between runs the way it survives a restart.
+    """
+
+    COLUMNS: ClassVar[dict[str, str]] = {
+        "idempotency_key": "string",
+        "payload_digest": "string",
+        "request_body": "string",
+        "scheduled_at": "string",
+        "deadline_at": "string",
+        "attempt": "number",
+        "next_attempt_at": "string",
+        "state": "string",
+        "last_outcome": "string",
+        "job_id": "string",
+    }
+    OLD_KEY = "source-refresh:2026-01-01"
+    # The flow builds bodies with JSON.stringify, and n8n sends a JSON body
+    # compactly, so the planted body uses the same compact form.
+    OLD_BODY = json.dumps(
+        {"job_type": "source-refresh", "idempotency_key": OLD_KEY},
+        separators=(",", ":"),
+    )
+
+    def setup_workflow(self, row):
+        table = {"__rl": True, "mode": "name", "value": "wiki_dispatch_intent"}
+        columns = [{"name": k, "type": v} for k, v in self.COLUMNS.items()]
+        nodes = [
+            _webhook("wiki-setup", "s1", "Start"),
+            {"parameters": {"resource": "table", "operation": "create",
+                            "tableName": "wiki_dispatch_intent",
+                            "columns": {"column": columns}, "options": {}},
+             "id": "s2", "name": "Create Store", "type": "n8n-nodes-base.dataTable",
+             "typeVersion": 1.1, "position": [200, 0]},
+        ]  # fmt: skip
+        link = {
+            "Start": {"main": [[{"node": "Create Store", "type": "main", "index": 0}]]}
+        }
+        if row:
+            nodes.append(
+                {"parameters": {"resource": "row", "operation": "insert", "dataTableId": table,
+                                "columns": {"mappingMode": "defineBelow", "value": row,
+                                            "matchingColumns": [], "schema": []},
+                                "options": {}},
+                 "id": "s3", "name": "Plant Intent", "type": "n8n-nodes-base.dataTable",
+                 "typeVersion": 1.1, "position": [400, 0]}
+            )  # fmt: skip
+            link["Create Store"] = {
+                "main": [[{"node": "Plant Intent", "type": "main", "index": 0}]]
+            }
+        return {"id": "wikiDispatchSetup1", "name": "setup", "active": False,
+                "nodes": nodes, "connections": link, "settings": {}}  # fmt: skip
+
+    def run_sequence(self, runs, row=None, store=True):
+        """Run the dispatch copy once per entry, restarting n8n between runs.
+
+        `n8n execute` loads no Data Table module in 2.49.7, so each run goes
+        through `n8n start` (main loads every default module, as the
+        deployed main and worker do) and a published webhook copy whose only
+        change is the trigger. Returns (calls, webhook statuses).
+        """
         workflow = json.loads((BASE / "workflow.json").read_text(encoding="utf-8"))
         workflow["id"] = "wikiDispatchStub01"
         for node in workflow["nodes"]:
@@ -438,38 +652,149 @@ class IsolatedApiStubTests(unittest.TestCase):
                 node["credentials"] = {
                     "httpHeaderAuth": {"id": "stubCred01", "name": "stub"}
                 }
+        workflow["nodes"].append(_webhook("wiki-run", "t1", "Test Run"))
+        workflow["connections"]["Test Run"] = workflow["connections"]["Manual Run"]
         credential = [{
             "id": "stubCred01", "name": "stub", "type": "httpHeaderAuth",
             "data": {"name": "Authorization", "value": "Bearer stub-only"},
         }]  # fmt: skip
         folder = _folder(self, {
             "workflow.json": json.dumps(workflow),
+            "setup.json": json.dumps(self.setup_workflow(row)),
             "credential.json": json.dumps(credential),
             "stub.js": STUB,
+            "call.js": CALL,
         })  # fmt: skip
-        script = (
-            "node /in/stub.js & sleep 1;"
-            " n8n import:credentials --input=/in/credential.json >/dev/null 2>&1 || exit 3;"
-            " n8n import:workflow --input=/in/workflow.json >/dev/null 2>&1 || exit 4;"
-            " n8n execute --id=wikiDispatchStub01 >/dev/null 2>&1 || exit 5;"
-            " cat /tmp/stub.log"
+        quiet = ">/dev/null 2>&1"
+        script = [
+            f"n8n import:credentials --input=/in/credential.json {quiet} || exit 3",
+            f"n8n import:workflow --input=/in/workflow.json {quiet} || exit 4",
+            f"n8n publish:workflow --id=wikiDispatchStub01 {quiet} || exit 4",
+        ]
+        if store:
+            script += [
+                f"n8n import:workflow --input=/in/setup.json {quiet} || exit 5",
+                f"n8n publish:workflow --id=wikiDispatchSetup1 {quiet} || exit 5",
+                f"n8n start {quiet} & srv=$!",
+                "node /in/call.js wiki-setup setup || exit 6",
+                "kill $srv; wait $srv 2>/dev/null",
+            ]
+        for number, run in enumerate(runs):
+            settings = {
+                "STUB_POST_STATUS": "202", "STUB_POST_BODY": json.dumps({"job_id": "j1"}),
+                "STUB_GET_STATUS": "200", "STUB_GET_BODY": json.dumps({"jobs": []}),
+                "STUB_RETRY_AFTER": "", **run,
+            }  # fmt: skip
+            env = " ".join(f"{k}={shlex.quote(v)}" for k, v in settings.items())
+            script += [
+                f"{env} node /in/stub.js & stub=$!",
+                # Wait until the stub listens; a TCP connect is not a request.
+                "node -e \"const n=require('net');(function t(i){const s=n.connect(18080,'127.0.0.1',()=>{s.end();process.exit(0)});s.on('error',()=>i>50?process.exit(1):setTimeout(()=>t(i+1),100))})(0)\"",
+                f"n8n start > /tmp/srv{number}.log 2>&1 & srv=$!",
+                f"node /in/call.js wiki-run {number}",
+                "kill $srv $stub; wait $srv $stub 2>/dev/null",
+            ]
+        script.append("cat /tmp/stub.log 2>/dev/null; true")
+        script.append(
+            "grep -h -i 'error\\|problem\\|Execution' /tmp/srv*.log 2>/dev/null"
+            " | tail -20 >&2; true"
         )
-        result = _n8n(folder, script, "--network", "none", "-e", f"STUB_MODE={mode}")
+        result = _n8n(folder, "; ".join(script), "--network", "none", timeout=900)
         self.assertEqual(result.returncode, 0, result.stderr[-300:])
-        return [json.loads(line) for line in result.stdout.splitlines() if line]
+        self.server_log = result.stderr[-3000:]
+        lines = [json.loads(line) for line in result.stdout.splitlines() if line]
+        calls, statuses, run = [], {}, 0
+        for line in lines:
+            if line.get("run") == "setup":
+                continue
+            if "run" in line:
+                statuses[line["run"]] = line["status"]
+                run = line["run"] + 1
+            else:
+                calls.append({**line, "run": run})
+        return calls, statuses
 
-    def test_accepted_submit_is_one_post_with_its_key(self):
-        calls = self.run_against_stub("accept")
-        self.assertEqual(["POST"], [c["method"] for c in calls])
+    def methods(self, calls, run):
+        return [c["method"] for c in calls if c["run"] == run]
+
+    def planted(self, outcome):
+        return {
+            "idempotency_key": self.OLD_KEY,
+            "payload_digest": hashlib.sha256(self.OLD_BODY.encode()).hexdigest(),
+            "request_body": self.OLD_BODY,
+            "scheduled_at": "2026-01-01T03:00:00.000Z",
+            "deadline_at": "2026-01-01T04:00:00.000Z",
+            "attempt": 1,
+            "next_attempt_at": "2026-01-01T03:00:00.000Z",
+            "state": "open",
+            "last_outcome": outcome,
+            "job_id": "",
+        }
+
+    def test_accepted_submit_is_one_post_after_the_intent_is_stored(self):
+        calls, statuses = self.run_sequence([{}])
+        self.assertEqual(statuses, {0: 200})
+        self.assertEqual(["POST"], self.methods(calls, 0))
         self.assertTrue(calls[0]["key"].startswith("source-refresh:"))
         self.assertTrue(calls[0]["auth"])
+        self.assertNotIn("attempt", json.loads(calls[0]["body"]))
 
-    def test_a_failed_submit_reconciles_by_key_and_never_resends(self):
-        calls = self.run_against_stub("fail")
-        self.assertEqual(["POST", "GET"], [c["method"] for c in calls])
+    def test_a_failed_intent_write_sends_nothing(self):
+        calls, statuses = self.run_sequence([{}], store=False)
+        self.assertNotEqual(statuses[0], 200)
+        self.assertEqual(calls, [])
+
+    def test_an_unknown_outcome_reconciles_and_never_resends_in_the_run(self):
+        calls, statuses = self.run_sequence([{"STUB_POST_STATUS": "500"}, {}])
+        self.assertEqual(statuses, {0: 200, 1: 200}, self.server_log)
+        self.assertEqual(["POST", "GET"], self.methods(calls, 0))
         self.assertIn(
             "idempotency_key=" + calls[0]["key"].replace(":", "%3A"), calls[1]["url"]
         )
+        # After a restart the open intent is reconciled again, not resent.
+        self.assertEqual(["GET"], self.methods(calls, 1))
+        self.assertEqual(calls[1]["url"], calls[2]["url"])
+
+    def test_a_lost_reply_resends_the_original_after_an_authoritative_404(self):
+        missing = json.dumps(
+            {"code": "idempotency_key_not_found", "idempotency_key": self.OLD_KEY}
+        )
+        calls, statuses = self.run_sequence(
+            [{"STUB_GET_STATUS": "404", "STUB_GET_BODY": missing}, {}],
+            row=self.planted("unknown"),
+        )
+        self.assertEqual(statuses, {0: 200, 1: 200})
+        self.assertEqual(["GET"], self.methods(calls, 0))
+        self.assertIn("2026-01-01", calls[0]["url"])
+        # The next run, on another day, sends the stored key and body unchanged.
+        self.assertEqual(["POST"], self.methods(calls, 1))
+        self.assertEqual(calls[1]["key"], self.OLD_KEY)
+        self.assertEqual(calls[1]["body"], self.OLD_BODY)
+        self.assertEqual(
+            hashlib.sha256(calls[1]["body"].encode()).hexdigest(),
+            self.planted("unknown")["payload_digest"],
+        )
+
+    def test_a_run_that_died_after_storing_reconciles_first(self):
+        calls, statuses = self.run_sequence([{}], row=self.planted("sending"))
+        self.assertEqual(statuses, {0: 200}, self.server_log)
+        self.assertEqual(["GET"], [c["method"] for c in calls], self.server_log)
+
+    def test_a_masked_404_keeps_the_outcome_unknown(self):
+        calls, statuses = self.run_sequence(
+            [{"STUB_GET_STATUS": "404", "STUB_GET_BODY": "{}"}] * 2,
+            row=self.planted("unknown"),
+        )
+        self.assertEqual(statuses, {0: 200, 1: 200}, self.server_log)
+        self.assertEqual(["GET", "GET"], [c["method"] for c in calls])
+
+    def test_retry_after_is_kept_as_the_next_attempt(self):
+        calls, statuses = self.run_sequence(
+            [{"STUB_POST_STATUS": "503", "STUB_RETRY_AFTER": "9999"}, {}]
+        )
+        self.assertEqual(statuses, {0: 200, 1: 200}, self.server_log)
+        self.assertEqual(["POST"], self.methods(calls, 0))
+        self.assertEqual([], self.methods(calls, 1))
 
 
 @unittest.skipUnless(
