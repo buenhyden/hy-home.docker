@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Operations Runbook'
-version: 0.2.0
+version: 0.2.1
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
@@ -107,7 +107,7 @@ Wiki 앱이 아직 없어서 앱 지표 경보, 실제 Wiki 데이터 복원, �
 
 | 항목 | 현재 상태 | 담당과 재개 조건 |
 | --- | --- | --- |
-| blog-data 비공개 준비(`--private-readiness`) | `NOT_READY`: unprocessed 항목이 남고 listing이 제공되지 않아 digest를 다시 계산하지 못함 | Blog 제공자가 완전한 listing과 unprocessed 처분을 승인된 비공개 경로로 제공한 뒤 Docker 담당이 다시 확인 |
+| blog-data 비공개 준비(`--private-readiness`) | `READY`(2026-12-02, blog-data가 비공개 경로로 준 현재 listing으로 digest를 다시 계산) | listing이나 제공 규칙이 바뀌면 Blog 제공자가 새 listing과 digest를 비공개 경로로 주고, Docker 담당이 비공개 설정을 다시 결속한 뒤 공개 digest를 바꿉니다. 수집기는 이전 수집 목록과 현재 전체 listing을 대조해 빠진 항목을 색인·캐시·인용에서 지운 다음에만 checkpoint를 진행합니다(빈 증분은 이 철회를 보여 주지 않음) |
 | 승인 source registry(`source_registry.binding`) | `PLANNED_OUTPUT`; 네 기본 source만 허용 | Wiki 담당이 승인 set의 version과 sha256 digest를 생산한 뒤 Docker 담당이 binding |
 | 공유 자원 할당(`wiki-db`, `wiki-vector`) | `PLANNED_OUTPUT`; 격리 실행만 통과 | Wiki 앱이 준비된 뒤 owner 승인으로 Docker 담당이 생성하고 권한·mount·자원 한도를 읽어 대조 |
 | Qdrant alias 전환 lock | 한 host 안의 lock | 여러 host 사이의 lease나 fencing은 제공하지 않음 |
