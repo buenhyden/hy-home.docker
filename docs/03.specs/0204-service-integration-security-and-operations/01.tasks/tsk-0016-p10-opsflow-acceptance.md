@@ -1,15 +1,37 @@
 ---
 title: "P10 Opsflow Acceptance Task"
-version: "0.1.23"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "cancelled"
 owner: "@buenhyden"
-updated: "2026-11-13"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0016"
 parent_ids:
 - "SPEC-0204-PLAN-0001"
 created: "2026-10-11"
+cancellation:
+  reason: "Superseded on 2026-12-02: its remaining work was carried forward by later accepted owners"
+  authorization_ref: "#owner-decision-2026-12-02"
+  criteria_disposition:
+  - criterion: 1
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 7
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 8
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 10
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 11
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 12
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 14
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 20
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 21
+    withdrawal_ref: "#owner-decision-2026-12-02"
 ---
 
 # P10 Opsflow Acceptance Task
@@ -97,12 +119,19 @@ six-failure/one-error aggregate를, metadata PASS는 link FAIL을 그 자체로
 과거 실패와 입력을 보존한다. 이번 조정은 새 시험이나 owner 수락 없이 현재
 인계와 증거 해석만 명시한다.
 
+#### Owner decision 2026-12-02
+
+Source: user
+
+In this chat the owner cancelled this Task as superseded: criteria 10 and 21 went to SPEC-0212 TSK-0128 (criterion 185), TSK-0051 (criterion 103) and TSK-0044. Its share of criteria accepted elsewhere is withdrawn here; accepted criteria and all evidence stay as recorded.
+
 #### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0204-TSK-0016 | draft | ready | #inputs-and-authorization |
 | SPEC-0204-TSK-0016 | ready | in-progress | #w63-frozen-public-input-audit-2026-10-11 |
+| SPEC-0204-TSK-0016 | in-progress | cancelled | #owner-decision-2026-12-02 |
 
 #### W63 admission, reuse and source-receipt inventory
 

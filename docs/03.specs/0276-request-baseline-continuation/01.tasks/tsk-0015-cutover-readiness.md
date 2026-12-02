@@ -1,6 +1,6 @@
 ---
 title: "Cutover Readiness Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -55,6 +55,7 @@ On 2026-12-02 the user asked, in this chat, to run `prompts/docker/C12-ACCEPT.md
 - Stale entries corrected in SPEC-0212 TSK-0114: the n8n runner and API-stub runs are no longer listed as untested, and the passt and Codex CLI worker note now states the later installation and the retirement of that route.
 - Current observations (2026-12-02): the memory, capture and analysis guards refused copies of foreign stores with bytes unchanged; the observe report shows 0 capture failures and 2 incomplete sessions; private readiness is `NOT_READY`; this session's hooks blocked destructive and secret-reading commands and refused unbound edits; the prompt hook listed matching canonical skills.
 - The P16 ledger gains the C12 readiness table with separate fields and states `P17_READY:false` with its reasons. P08 equivalence is judged correct: E17 keeps the probe and guarantee with a newer CLI, and E31 resolves E29.
+- Refreshed on 2026-12-02 after the Stage 03 review and the legacy-Task migration (C12 re-input): 5 packages keep open members (0204 TSK-0005, 0006, 0014, 0024; 0212 TSK-0052, 0082, 0092, 0114; 0218 TSK-0002; 0274 TSK-0007; 0276 TSK-0015); SPEC-0263 is closed; the P16 ledger carries the reasons.
 - Not run: a representative project skill invocation, which only the user can start (`disable-model-invocation: true`); it stays a P17 reason.
 
 ###### Lifecycle Events
@@ -79,6 +80,7 @@ On 2026-12-02 the user asked, in this chat, to run `prompts/docker/C12-ACCEPT.md
 | E03 | AC-0016 | W15 | observation | The untracked private input | `check-wiki-consumer.py --private-readiness` | `python scripts/validation/check-wiki-consumer.py --private-readiness` | 1 | FAIL | `NOT_READY`, a P17 reason owned by the Blog provider | false | - |
 | E04 | AC-0016 | W15 | observation | A representative project skill | Native Claude session | User invocation of one project skill | - | NOT_RUN | Adapters disable model invocation; only the user can start one; a P17 reason | false | - |
 | E05 | AC-0016 | W15 | automated | Candidate | Python 3.12 (.venv) | `python scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main` | 0 | PASS | No violation; lifecycle and links also checked | true | - |
+| E06 | AC-0016 | W15 | automated | Branch `docs/migrate-legacy-tasks`, 2026-12-02 | Python 3.12 (.venv) | `python scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main` | 0 | PASS | 0 violations after the refresh; open Stage 03 members recounted with `load_spec_packages` | true | - |
 
 ##### Resolution Links
 
@@ -90,7 +92,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0016 | accept | pending | E01,E02,E05 | #remaining-conditions | - | @buenhyden | - |
+| AC-0016 | accept | pending | E01,E02,E05,E06 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

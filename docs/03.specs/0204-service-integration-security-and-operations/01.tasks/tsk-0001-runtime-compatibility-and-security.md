@@ -1,15 +1,35 @@
 ---
 title: "Runtime Compatibility and Security Task"
-version: "1.0.23"
+version: "1.1.0"
 type: "sdlc/task"
-status: "blocked"
+status: "cancelled"
 owner: "@buenhyden"
-updated: "2026-11-19"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0001"
 parent_ids:
 - "SPEC-0204-PLAN-0001"
 created: "2026-10-03"
+cancellation:
+  reason: "Superseded on 2026-12-02: its remaining work was carried forward by later accepted owners"
+  authorization_ref: "#owner-decision-2026-12-02"
+  criteria_disposition:
+  - criterion: 1
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 2
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 3
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 4
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 5
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 6
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 7
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 8
+    withdrawal_ref: "#owner-decision-2026-12-02"
 ---
 
 # Runtime Compatibility and Security Task
@@ -43,11 +63,18 @@ The present Stage 99 reconciliation derives `blocked` from the recorded
 exact-image, egress, Agent-renewal, and operational-approval blockers. Earlier
 transition anchors are not observed and are not backfilled.
 
+#### Owner decision 2026-12-02
+
+Source: user
+
+In this chat the owner cancelled this Task as superseded: criteria 1 to 5 and 8 went to SPEC-0212 TSK-0003, TSK-0006, TSK-0052, TSK-0118 and TSK-0123, POL-0091, SPEC-0273 TSK-0002, POL-0085, RUN-0103 and the project registration check; the W6 and W7 hosted-QA routes were retired. Its share of criteria accepted elsewhere is withdrawn here; accepted criteria and all evidence stay as recorded.
+
 #### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0204-TSK-0001 | in-progress | blocked | #current-lifecycle-reconciliation |
+| SPEC-0204-TSK-0001 | blocked | cancelled | #owner-decision-2026-12-02 |
 
 #### Authorized W7 Hosted PR QA Removal — 2026-10-06
 

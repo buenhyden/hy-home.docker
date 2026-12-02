@@ -1,15 +1,29 @@
 ---
 title: "P03 Service Integration and Four-location Port Contracts Task"
-version: "0.2.17"
+version: "0.3.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "cancelled"
 owner: "@buenhyden"
-updated: "2026-11-13"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0011"
 parent_ids:
 - "SPEC-0204-PLAN-0001"
 created: "2026-10-11"
+cancellation:
+  reason: "Superseded on 2026-12-02: its remaining work was carried forward by later accepted owners"
+  authorization_ref: "#owner-decision-2026-12-02"
+  criteria_disposition:
+  - criterion: 1
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 4
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 6
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 8
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 17
+    withdrawal_ref: "#owner-decision-2026-12-02"
 ---
 
 # P03 Service Integration and Four-location Port Contracts Task
@@ -28,7 +42,7 @@ whose exact prerequisites remain unavailable.
 
 - [Specification](../spec.md)
 - [Plan](../plan.md)
-- [Current request reconciliation](../../0212-request-baseline-and-reconciliation/spec.md)
+- Current request reconciliation: SPEC-0212 Spec
 - [OpenBao continuation](tsk-0006-openbao-trust-bootstrap-and-recovery.md)
 - [CLN01 consumer assessment](tsk-0007-cln01-material-retirement.md)
 - [SEC01 stable/security integration](tsk-0009-sec01-stable-security-integration.md)
@@ -337,12 +351,19 @@ timeout 행을 `Resolves`로 가리키더라도 서로 다른 check의 성공이
 결과로 보존하며, 현재 입력의 해당 등록 gate 결과는 별도로 기록한다. 이번
 조정은 새 실행이나 criterion 수락 없이 현재 증거 해석만 명시한다.
 
+#### Owner decision 2026-12-02
+
+Source: user
+
+In this chat the owner cancelled this Task as superseded: criterion 17 went to SPEC-0273 AC-0001 and AC-0003 and SPEC-0212 TSK-0117 (criterion 173). Its share of criteria accepted elsewhere is withdrawn here; accepted criteria and all evidence stay as recorded.
+
 #### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0204-TSK-0011 | draft | ready | #inputs-and-authorization |
 | SPEC-0204-TSK-0011 | ready | in-progress | #p03-initial-implementation-slice |
+| SPEC-0204-TSK-0011 | in-progress | cancelled | #owner-decision-2026-12-02 |
 
 #### P03 Initial Implementation Slice
 

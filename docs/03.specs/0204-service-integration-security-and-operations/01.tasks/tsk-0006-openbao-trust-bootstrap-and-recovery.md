@@ -1,10 +1,10 @@
 ---
 title: "OpenBao Trust Bootstrap and Recovery Task"
-version: "0.2.49"
+version: "0.3.0"
 type: "sdlc/task"
 status: "blocked"
 owner: "@buenhyden"
-updated: "2026-11-29"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0006"
 parent_ids:
@@ -26,7 +26,7 @@ Keep source, synthetic tests, real consumption and external custody separate.
 
 - [Spec](../spec.md)
 - [Plan](../plan.md)
-- [P00 Task](../../0212-request-baseline-and-reconciliation/01.tasks/tsk-0003-active-contract-and-exclusions.md)
+- P00 Task: SPEC-0212-TSK-0003
 - [OpenBao Runbook](../../../05.operations/03.runbooks/04.security-and-secrets/0085-openbao.md)
 - [Backup Runbook](../../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md)
 
@@ -4436,13 +4436,20 @@ Next: the 41 R2 snapshots before 2026-11-11 stay under the bucket lock until
 04:04 KST, so the owner runs the R2 `trim 2026-11-11` (RUN-0021 8.5) on or
 after 2026-12-11. The local repositories are already trimmed to that date.
 
-### Blockers and Decisions
+#### Generation-7 migration record (2026-12-02)
 
-None: nothing was recorded here before this Task moved to the common form.
+The original Evidence and Criterion Acceptance tables are preserved verbatim
+below; the tables under Verification Evidence and Acceptance Decision are the
+current generation-7 projection with Required and Current Owner columns, on
+the owner's decision in chat on 2026-12-02. On that decision the two W21 isolated
+snapshot save, restore and review PASS rows also count for criterion 7, which the
+Plan assigns to W21 with criterion 11. Sixteen earlier resolution edges join a
+corrected or later review to an earlier one with a different Check; the current
+rule takes only the same Check, so the projection leaves them unresolved and the
+edges stay in the record below.
 
-## Verification Evidence
-
-### Results
+```text
+## Evidence
 
 | Evidence | Criteria | Work Unit | Check | Input | Result | Location | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -4521,6 +4528,98 @@ None: nothing was recorded here before this Task moved to the common form.
 | Semantic restore source independent review | 11 | W23 | Code/security/IaC blockers despite28 synthetic PASS80%branch; actual recovery NOT_READY | source4ffd0ec3/tests8ba3a111 | FAIL | Current Operation Preparation — 2026-10-14 | - |
 | Actual quoted R2 local readiness correction | 11 | W23 | Minimal Compose literal normalization, independent exact review,14+10 synthetic PASS; actual exit0 LOCAL_INPUTS_READY; no remote/custody proof | inspectorff6bae4f/launcher5f75e150 | PASS | Current Operation Preparation — 2026-10-14 | Actual offsite local readiness r2/r3 |
 
+## Criterion Acceptance
+
+| Criterion | Acceptance | Evidence | Decision |
+| --- | --- | --- | --- |
+| 11 | pending | - | - |
+```
+
+### Blockers and Decisions
+
+None: nothing was recorded here before this Task moved to the common form.
+
+## Verification Evidence
+
+### Results
+
+| Evidence | Criteria | Work Unit | Check | Input | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Baseline | 1, 11 | W19 | status, refs, fetch, scoped baseline diff | 1ee5d6707e3b75b61222baad0c51050c64e1b10d | PASS | W19 Baseline and Boundaries | required | - |
+| Renderer trust | 11 | W20 | Negative token/CA/modes, native clients and Agent restart | e4bde131a34928e19266ddc6dbe86ecc78ccc4ef895d44f39666f60e2e2a9fee | PASS | W20 and W22 | required | - |
+| Audit and recovery | 7, 11 | W21 | Native audit-full denial, snapshot save/empty restore/unseal | e4bde131a34928e19266ddc6dbe86ecc78ccc4ef895d44f39666f60e2e2a9fee | PASS | W21 and W22 | required | - |
+| Public source review | 11 | W22 | Independent security and IaC; code review delta | ef22f5f377a13185fb396e3b65e33debedf67108257dd3098a579c0292b1c35a | PASS | W22 and W22 Regression Contract Follow-up | required | - |
+| HOME preconditions | 11 | W23 | Named host, CA and independent custody; host, target and TLS preparation later observed, the remaining lanes are the rows below | User P01 and `ok` | NOT_RUN | W23 HOME Boundary and P06 Hold | required | - |
+| Versioned journal source | 11 | W22 | Independent code/security; 47 unit tests, 90% coverage | helper `be2343a0...` | PASS | W22 Source Commit and Isolated Attempt | required | - |
+| Changed fixture native metadata | 11 | W22 | v1/v2 exact reconciliation, wrapped login/replay denial | `868e44af22ecf1f5be5c1e6d3b38a292f37a7838141c15bdf00ee07ad490ca0b` | PASS | W22 Changed-Input Native Metadata Receipt | required | - |
+| Scoped regression | 11 | W23 | Five public modules, 77 PASS / 4 skipped | base `62556dc63b66c828c27e9c33017d26cdf70b8542`; patched input `95dc53a900fe7d22ea49e830adc0ff5f69b7a82ab9b4daedd66f33edf5b512ff` | PASS | W23 Current Acceptance Assessment | required | - |
+| Synthetic full rehearsal | 11 | W23 | Exact-image full trust and recovery fixture | `95dc53a900fe7d22ea49e830adc0ff5f69b7a82ab9b4daedd66f33edf5b512ff` | PASS | W23 Current Acceptance Assessment | required | - |
+| Client-mount repair | 11 | W23 | RED/GREEN, selected suite, public Compose render, YAML lint and independent IaC/security review | `f42ea58a66214b32bb1c8d7be589b3ba838d59abbe7610e5e1515008670b4f8e` | PASS | W23 Client-Mount Correction Admission | required | - |
+| Actual pre-restore 01/02 | 11 | W23 | Mode preflight then bounded capability gate; no server start | live HOME target; value-free receipt | FAIL | W23 Actual Pre-Restore Outcomes 01/02 | required | - |
+| Actual pre-restore 03 | 11 | W23 | Entry-point local-config write blocked before bootstrap/restore | live HOME target; value-free receipt | FAIL | W23 Actual Pre-Restore Outcome 03 | required | - |
+| Public native preparation | 11 | W23 | 2.7.1 isolated config-tmpfs preparation and cleanup | archived public packet | PASS | W23 Public Native Preparation Receipt | required | - |
+| Actual selected empty restore 04 | 11 | W23 | Selected empty-target FILE_USABILITY; independent IaC actual review | isolated HOME target; value-free receipt | PASS | W23 Actual Selected Empty Restore 04 | required | - |
+| Isolated native rerun | 11 | W23 | Registered CandidateNative (1) and rehearsal (3) opt-in tests, no skips | `958349408` | PASS | Isolated Native Rerun — 2026-10-13 | required | - |
+| HOME snapshot credential | 11 | W23 | Restricted snapshot-only identity and token; ordinary-secret denial; renewal. Operator-token attempt refused with HTTP 403; deferred to the upgrade window's root ceremony by owner decision | Owner checklist steps 3–4 | NOT_RUN | Owner Decisions — 2026-10-13 | required | - |
+| HOME custody attestation | 11 | W23 | Off-host custody of unseal shares, offsite key, R2 credentials, Cloudflare account access and CA key, value-free; owner states it is not separated yet | Owner checklist step 5 | NOT_RUN | Owner Decisions — 2026-10-13 | required | - |
+| Host custody step 5 | 11 | W23 | owner-attested RUN-0085 step 5 table (SPEC-0242), value-free: BKP-002, BKP-003, R2 credentials and R2 account ID and bucket on the owner's separate desktop, Cloudflare access in password manager account hyunyoun, all off the host; R2 listing with those values; host second copy; recovery means outside those places and the host; each checked 2026-10-14 | Owner statement 2026-10-14; RUN-0085 0.12.2 | PASS | Step 5 Owner Record — 2026-10-14 | required | - |
+| HOME semantic restore | 11 | W23 | Empty-target restore with canary read and renderer reauthentication | Owner checklist step 6 | NOT_RUN | Source Corrections — 2026-10-13 | required | - |
+| HOME audit capacity | 11 | W23 | Audit filesystem capacity and logrotate registration | Owner checklist step 7 | NOT_RUN | Source Corrections — 2026-10-13 | required | - |
+| HOME upgrade and cold boot | 11 | W23 | Server and Agent 2.7.1 upgrade, manual unseal, wrapped reissue, cold boot | Owner checklist steps 8–9 | NOT_RUN | Source Corrections — 2026-10-13 | required | - |
+| Source corrections | 11 | W23 | Runbook timing and checklist, Task stale points; changed metadata (2 documents, 0 violations), corpus lifecycle (0), links `--mode all` PASS, `test_operations_catalog` OK, markdownlint passed | Branch on `ec0877f10` | PASS | Source Corrections — 2026-10-13 | required | - |
+| Attempt cleanup | 11 | W23 | Owner-run removal of attempt 03, 04 and chown containers and the `-03` target; no container left, live server and Agent healthy | HOME, value-free metadata | PASS | Preserved Attempt Cleanup — 2026-10-13 | required | - |
+| Audit logrotate registration | 11 | W23 | Deferred: the running server has no audit mount, so registration waits for the upgrade window | HOME check 2026-10-13 | NOT_RUN | Preserved Attempt Cleanup — 2026-10-13 | required | - |
+| Leftover target cleanup | 11 | W23 | Empty base target removed with `rmdir`; `-04` target deleted by the owner; no `p01-*` directory left, live server and Agent healthy; pre-2.7.1 snapshot kept | HOME, value-free metadata | PASS | Owner Decisions — 2026-10-13 | required | - |
+| Agent alert gap | 11 | W23 | No Agent metrics or alert; gap recorded, telemetry and alert deferred to a separate Spec | `agent.hcl`, Prometheus config | NOT_RUN | Owner Decisions — 2026-10-13 | required | - |
+| Agent alert source | 11 | W23 | SPEC-0239 telemetry, scrape and alerts merged (PR #463, #466; candidate passed); deployment NOT_RUN | `main` `b4291bb43` | PASS | Agent Alert Source — 2026-10-14 | required | - |
+| Maintenance window plan | 11 | W23 | RUN-0085 window plan with commands, signals, stops, rollback and approvers; HOME execution NOT_RUN | Branch on `origin/main` | PASS | Maintenance Window Plan — 2026-10-13 | required | - |
+| Maintenance OTP argument defect | 11 | W22 | Independent source inspection: stdin-only claim conflicted with executable OTP arguments and unsupported process-isolation assumption | RUN-0085 SHA256 0db6f3d23ec0e93a00a1276c29d57603937294c543b4546c623f5c7baa9a9785 | FAIL | Maintenance-window input correction | required | - |
+| Maintenance protected-input correction | 11 | W22 | Remove unsafe OTP CLI block; retain protected authenticated API/custody boundary and explicit BLOCKED/NOT_RUN | RUN-0085 SHA256 81ce399fead9074dd92f06b37094e9cc30a987709fa5cbe24e6e209e4d03521b | PASS | Maintenance-window input correction | required | - |
+| Maintenance correction review and frozen QA | 11 | W22 | Independent exact-hash security approval and metadata selection 14/0; catalog/navigation exit 0; no credential/native action | RUN-0085 81ce399fead9074dd92f06b37094e9cc30a987709fa5cbe24e6e209e4d03521b; Task pre-receipt 526a6916eb5847cd6b2a0b7a597156e6209683fd801ad8572a297d47f8ca0cdc | PASS | Maintenance-window input correction | required | - |
+| Current HOME preflight | 11 | W23 | Auth-free status, selected mount and backup unit metadata | main1e7e2ba; cluster51fbfa38-a715-7dca-629f-3f07233749f4 | PASS | Current Operation Preparation — 2026-10-14 | required | - |
+| Current backup unit failure | 11 | W23 | Result exit-code, status1; fresh pre-upgrade snapshot absent | hyhome-backup.service 2026-10-14 03:43:29 KST | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Candidate pull and CLI probe | 11 | W23 | Exact amd64 child pull; bounded network-none version probe; transient removed | index6d2b938; childa36ea8; revisiona5db72c | PASS | Current Operation Preparation — 2026-10-14 | required | - |
+| Image signature cache failure | 11 | W23 | Public pinned Cosign verify failed on readonly tool cache | CosignOCI9e5c2f; OpenBaoindex6d2b938 | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Image signature identity mismatch | 11 | W23 | Binary checksum workflow identity refused OCI image workflow | OpenBaoindex6d2b938 | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Exact image publisher signature | 11 | W23 | Correct official image identity; issuer/certificate/transparency and exact digest; exit0/four rows | OpenBaoindex6d2b938; release-images.yml tagv2.7.1 | PASS | Current Operation Preparation — 2026-10-14 | required | - |
+| Current gateway trust | 11 | W20 | Protected public CA hash plus token-free TLS CA/SAN verification | publicCA6b7c5c75; 192.168.0.13:443 | PASS | Current Operation Preparation — 2026-10-14 | required | - |
+| Initial protected client review | 11 | W20 | Independent code/security found five input/identity/uncertainty defects despite34 unit PASS | client2013e441; test23703ee0 | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Corrected protected client review and QA | 11 | W20 | Exact-hash independent code/security approvals;46 unique tests PASS/0skip;93% branch coverage;Ruff/format/diff | client640a3bd7; testsc8cba04c/6b68869c | PASS | Current Operation Preparation — 2026-10-14 | required | - |
+| Exact owned-version client compatibility | 11 | W20 | Focused RED then47 PASS; exact-delta code approval and independent security replay; no native image claim | client2c610157; testsc8cba04c/13feeb75 | PASS | Current Operation Preparation — 2026-10-14 | required | - |
+| Initial protected token operations review | 11 | W20 | Recovery access, HOME/custody identity, HTTP/schema and TTL findings despite85 unit PASS | client3b3f0f8c | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Corrected protected token operations review and QA | 11 | W20 | Independent code/security approvals;99 unique PASS/0skip;87% branch coverage; source hashes stable; no actual credential action | clienteecf50f6; tests38f10909/41ff32b0; policy1aa658e0 | PASS | Current Operation Preparation — 2026-10-14 | required | - |
+| Snapshot token destination metadata | 11 | W23 | Exact owned0700 directory, token and issuance lock absent; no private contents read | HOMEdev64512/inode4338469; destinationinode5260267 | PASS | Current Operation Preparation — 2026-10-14 | required | - |
+| Initial protected snapshot review | 11 | W21 | Independent native-schema, path/namespace/digest/alias and uncertainty findings despite76 unit PASS | client062e929b; test7aaadcad | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Intermediate snapshot publication review | 11 | W21 | Overwrite, post-save uncertainty and source binding defects despite88 unit PASS | clientb390; archive48ff7d0e | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Snapshot link publication review | 11 | W21 | Concurrent final-name replacement can lose sole verified copy despite95 unit PASS | clientfbaf9d74; custody29ef5cf3 | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Final protected snapshot review and QA | 7, 11 | W21 | Independent code/security approvals;100 unique PASS/0skip;85/83/89% branch; no native/HOME action | client2779382f; archive48ff7d0e; custodyfd266cdd; testsc2acc33f/314ea3b8 | PASS | Current Operation Preparation — 2026-10-14 | required | - |
+| Maintenance execution-order review | 11 | W23 | Semantic restore order, missing snapshot authentication/artifact and precreate audit findings | base1e7e2ba Run0085 | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Audit directory preparation failed attempts | 11 | W23 | Noninteractive sudo exit1; Docker argument exit125; final path remained absent | exact audit path; current2.6.2 image | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Audit directory prepared | 11 | W23 | Independently READY direct-mkdir; exit0, exact dev/inode/100:1000/0700/capacity; transient removed | device2064 inode115609395 | PASS | Current Operation Preparation — 2026-10-14 | required | - |
+| Audit rotation target race | 11 | W21 | Name-based inspect/kill can target a replacement; meaningful RED2fail | rule67a306be; testbf0348d7 | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Audit rotation parser group failure | 11 | W21 | Actual isolated parser rejected numeric group forms | rule57ee84e7 and intermediate group correction | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Audit rotation source and isolated parser | 11 | W21 | Immutable ID/label guard, native NSS correction, seven tests and exact-hash IaC approval; isolated3.22 debug one-rule exit0; no host mutation | rule2ad4473a; teste0c36c1f | PASS | Current Operation Preparation — 2026-10-14 | required | - |
+| Audit rotation host privilege | 11 | W23 | Host3.21 debug EPERM and noninteractive sudo failure; registration and actual rotation not performed | current host package/NSS, exact rule | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Current operation physical inputs | 11 | W23 | User reports custody or actual holders still need preparation | Direct 2026-10-14 user answer | NOT_RUN | Current Operation Preparation — 2026-10-14 | required | - |
+| Current operator readiness attestation | 11 | W23 | buenhyden confirms shares and off-host preparation; no values or actual ceremony processed | Latest direct 2026-10-14 user answer | PASS | Current Operation Preparation — 2026-10-14 | required | - |
+| Owned-build r3 source admission | 11 | W23 | Independent code/security/IaC, 41 unique unit tests, frozen seven inputs, fresh plan/preflight | packet e2487b5b; materials c60926e2 | PASS | Current Operation Preparation — 2026-10-14 | required | - |
+| Owned-build r3 native compile | 11 | W23 | Pass1 exit1 after53.649s, bounded tmpfs ENOSPC, no OOM, exact-ID cleanup | packet e2487b5b; preserved owned-build-frozen-r3 | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Owned-build r4 native attempt | 11 | W23 | Compile1/runtime1 PASS, wrapper failure before pass2; first OCI retained, cause diagnosis pending | packet2370a5d3; preserved owned-build-frozen-r4 | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Common integration r1 review and QA | 11 | W23 | Process trust, exact off-host gate, anchor, literal, manifest order/tracking and concurrent-input mismatch | common manifest13685533 | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Common integration r2 authority and links | 11 | W23 | Draft/non-governing runtime authority and three root-prefixed README targets; r2 hashes stable | common manifestb617d339 | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Common integration r3 authorization wording | 11 | W23 | Rules rejected wording implying controller-granted approval | common manifest7d2eff2e | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Common integration r4 rules correction | 11 | W23 | Independent exact-hash rules PASS; controller verifies trusted origin, eleven unchanged rows; aggregate pending | common manifest10eb5361; Runf3b44449 | PASS | Current Operation Preparation — 2026-10-14 | required | - |
+| Owned-build r4 attempt2 reproducibility | 11 | W23 | Two clean compiler and runtime passes; identical binaries/build-info, whole OCI differs only apk.log wallclock bytes | packet2370a5d3; retained owned-build-frozen-r4-attempt-2 | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Renderer request peer source integrity | 11 | W20 | Independent security found mutable pathname reopen after verified receipt despite55 unit PASS | packet2f671fe3 | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Offsite readiness inspector r1 review | 11 | W23 | Semantic duplicate, argv, mixed-file and executable-source binding defects; actual private reads zero | inspector3f972975; nine synthetic PASS | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Renderer protected peer and installer r2 | 11 | W20 | Independent exact6-file code/security approvals;55 PASS90%branch; Runbook held-byte bootstrap separately approved | packet794fb462; Runc2c94d0f | PASS | Current Operation Preparation — 2026-10-14 | required | - |
+| Integrated Agent fixture compatibility | 11 | W22 | Two actual failed test inputs, then corrected request framing and independent journals;26 PASS | current integration onf1af4b59 | PASS | Current Operation Preparation — 2026-10-14 | required | - |
+| Current combined synthetic source regression | 11 | W22 |134 run:131 PASS/3 native-opt-in SKIPPED; exit0, no native/runtime claim | R5productc318; rendererR2; root fixtures | PASS | Current Operation Preparation — 2026-10-14 | required | - |
+| Actual offsite local readiness r2/r3 | 11 | W23 | Fixed-code local input refusals ENV_BINDING then ENV_ACCOUNT_SYNTAX; no network/transfer/private output | inspectorddc03549; launcher6874b957 | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Semantic restore moving initial review input | 11 | W23 | Author changed frozen source/test before independent review; old hashes not accepted | source327ab851/e597962e | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Semantic restore source independent review | 11 | W23 | Code/security/IaC blockers despite28 synthetic PASS80%branch; actual recovery NOT_READY | source4ffd0ec3/tests8ba3a111 | FAIL | Current Operation Preparation — 2026-10-14 | required | - |
+| Actual quoted R2 local readiness correction | 11 | W23 | Minimal Compose literal normalization, independent exact review,14+10 synthetic PASS; actual exit0 LOCAL_INPUTS_READY; no remote/custody proof | inspectorff6bae4f/launcher5f75e150 | PASS | Current Operation Preparation — 2026-10-14 | required | - |
+
 ### Resolution Links
 
 None: nothing was recorded here before this Task moved to the common form.
@@ -4529,9 +4628,9 @@ None: nothing was recorded here before this Task moved to the common form.
 
 ### Criterion Decisions
 
-| Criterion | Acceptance | Evidence | Decision |
-| --- | --- | --- | --- |
-| 11 | pending | - | - |
+| Criterion | Acceptance | Evidence | Decision | Current Owner |
+| --- | --- | --- | --- | --- |
+| 11 | pending | - | - | @buenhyden |
 
 ### Remaining Conditions
 
