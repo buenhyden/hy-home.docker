@@ -182,6 +182,39 @@ def rehearse_allocation(
     }
 
 
+REGISTRY_PATH = "docs/99.templates/registry.json"
+_COMMIT = re.compile(r"[0-9a-f]{40}")
+
+
+def namespace_predecessor_commit(root: pathlib.Path) -> str | None:
+    """The last commit of the closed namespace, when the Registry names one.
+
+    C11 (D11): after the cutover the active namespace starts again at 1, so
+    the closed namespace's history is no longer an input. A missing,
+    irregular or malformed value keeps the whole history in scope.
+    """
+
+    path = pathlib.Path(root) / REGISTRY_PATH
+    try:
+        if path.is_symlink() or not path.is_file():
+            return None
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    namespaces = raw.get("identity_namespaces") if isinstance(raw, dict) else None
+    value = (
+        namespaces.get("predecessor_commit") if isinstance(namespaces, dict) else None
+    )
+    return value if isinstance(value, str) and _COMMIT.fullmatch(value) else None
+
+
+def namespace_history_refs(root: pathlib.Path) -> tuple[str, ...]:
+    """History that holds the active namespace's issued numbers."""
+
+    closed = namespace_predecessor_commit(root)
+    return (f"^{closed}", "HEAD") if closed else ("HEAD",)
+
+
 def allocate_identity(
     namespace: Mapping[str, object],
     space_name: str,

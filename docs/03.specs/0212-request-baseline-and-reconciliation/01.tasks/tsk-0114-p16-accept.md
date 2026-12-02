@@ -1,6 +1,6 @@
 ---
 title: "P16 Acceptance Task"
-version: "0.3.1"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -182,16 +182,21 @@ E08 resolves E07 and E09 resolves E05.
 
 ##### Remaining Conditions
 
-P17 starts only when these close (2026-12-01): 138 and 148, by removing the
-30 locked R2 memory copies once each object actually unlocks (around
-2026-12-10; the date alone settles nothing) and the remote forget-prune
-check; 162, by the evidence-equivalence rule (C07) and the owner's
-acceptance; 166, by the owner's acceptance after the native subagent
-replacement (C03); and SPEC-0274 AC-0032 to AC-0034, by the Wiki
-application and E04 to E06 (TSK-0007). The private Blog source, the
-`source_registry` binding, live allocation, runner refusal and API-stub E08
-and the Wiki restore stay open in their owner Tasks. The next input is
-C02-NATIVE; it is not run automatically.
+P17 starts only when these close (refreshed 2026-12-02, C11): 138 and 148, by
+removing the 30 locked R2 memory copies once each object actually unlocks
+(around 2026-12-10; the date alone settles nothing) under RUN-0021 section
+8.5.1, and the remote forget-prune check; 166, by the owner's acceptance after
+the native subagent replacement (C03); and SPEC-0274 AC-0032 to AC-0034, by
+the Wiki application and E04 to E06 (TSK-0007). Criterion 162 was accepted on
+2026-12-02. The private Blog source (`NOT_READY`), the `source_registry`
+binding, live allocation and the Wiki restore stay open with the owners named
+in RUN-0112; the runner refusal and API-stub runs passed (SPEC-0276 TSK-0013).
+The cutover consumers are ready (SPEC-0276 TSK-0014): six Stage 03 packages
+(0204, 0212, 0218, 0263, 0274, 0276) still hold open members and block the
+cutover until their obligations close. The locked R2 copies and any worktree,
+stash or branch that is not this task's are required conditions to resolve
+with their owners, never temporary items to delete; on 2026-12-02 the primary
+checkout was the only worktree and no stash existed.
 
 #### Handoff
 

@@ -16,6 +16,7 @@ from collections.abc import Callable, Mapping, Sequence
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+from scripts.lib.document_governance import identity_history
 from scripts.lib.document_governance import registry as registry_module
 from scripts.lib.document_governance.common_document import (
     CommonDocumentError,
@@ -6506,11 +6507,32 @@ def _recorded_retirements(
     try:
         space = registry_module.load_registry(path).identity_spaces.get("spec")
     except (RegistryError, OSError, ValueError):
-        return frozenset()
+        space = None
     reserved = frozenset(space.reserved_history) if space is not None else frozenset()
-    return frozenset(
+    recorded = {
         package.spec.path for package in previous if int(package.number) in reserved
-    )
+    }
+    # C11 (D11): at the cutover a package of the closed namespace leaves when
+    # every member is in a disposition state; an open obligation still blocks.
+    closed = identity_history.namespace_predecessor_commit(root)
+    if closed is not None:
+        for package in previous:
+            members = (package.spec, package.plan, *package.tasks)
+            if all(
+                member is None
+                or member.status in disposition_entry_statuses(member.profile_id)
+                for member in members
+            ) and _in_commit(root, closed, package.spec.path):
+                recorded.add(package.spec.path)
+    return frozenset(recorded)
+
+
+def _in_commit(root: pathlib.Path, commit: str, path: pathlib.PurePosixPath) -> bool:
+    done = subprocess.run(
+        ("git", "cat-file", "-e", f"{commit}:{path.as_posix()}"),
+        cwd=root, capture_output=True, check=False, timeout=30,
+    )  # fmt: skip
+    return done.returncode == 0
 
 
 def resolve_lifecycle_base(root: pathlib.Path, explicit: str | None = None) -> str:

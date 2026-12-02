@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.14.0
+version: 0.15.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -77,10 +77,11 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W11 | Record the observed runners and automation actors and the Action pin pairing rule | None | TSK-0011 | `docs/00.workspace/03.process/github-governance.md`, this package | AC-0012 | C-12 |
 | W12 | Show schedule, expiry, forecast sample and native dispatch states in the observe report and refresh the P16 ledger | None | TSK-0012 | `scripts/operations/observe.py`, its tests, `.agents/governance/environment-constraints.md`, `docs/00.workspace/06.maintenance/session-observability.md`, SPEC-0212 TSK-0114, this package | AC-0013 | C-13 |
 | W13 | Close the Docker-owned product boundaries: Wiki namespace checks, isolated dispatch and runner runs, Compose model confirmation, and the owners of the remaining Wiki and R2 conditions | None | TSK-0013 | `scripts/validation/check-wiki-consumer.py`, `tests/validation/test_wiki_consumer_contract.py`, `tests/validation/test_wiki_dispatch.py`, RUN-0021, RUN-0112, this package | AC-0014 | C-14 |
+| W14 | Make allocation, the history check and package retirement read the current namespace, rehearse SPEC-0001 issuance, and refresh the P17 conditions | None | TSK-0014 | `scripts/lib/document_governance/identity_history.py`, `metadata/reference.py`, `spec_packages.py`, the profile schema, their tests, DOCUMENTATION-PROTOCOL, SPEC-0212 TSK-0114, this package | AC-0015 | C-15 |
 
 ##### Dependency Edges
 
-W1 to W13 are independent. Rollback is reverting each merge commit.
+W1 to W14 are independent. Rollback is reverting each merge commit.
 
 #### Verification Plan
 
@@ -100,6 +101,7 @@ W1 to W13 are independent. Rollback is reverting each merge commit.
 | C-12 | The recorded runners, automation actors and required check match the repository | Read-only `gh api` reads of protection, Actions permissions and security fixes, workflow and Action pin comparison, pull request history, document checks | Remote settings read at the stated time; repository files | After the change | Observation and automated |
 | C-13 | The observe report shows execution, waiting, schedule and expiry as separate states and the P16 ledger matches current observations | Selected observe and forecast regressions, a real read-only observe report and unit reads, document checks | Temporary stores and fake journal and timers; this host's stores and units | After the change | Automated and observation |
 | C-14 | Product boundaries hold: Wiki resources stay out of workspace stores and other owners' namespaces, the n8n dispatch and runner boundaries behave in isolation, Compose selection keeps its explicit dependency closure, and the owners of the remaining Wiki and R2 conditions are recorded in the operations owners | Selected Wiki consumer, Wiki dispatch (with owner-approved isolated containers) and Compose consumer regressions, a read-only private readiness run and a plan without start, document checks | Repository and this host; throwaway containers removed | After the change | Automated and observation |
+| C-15 | Allocation, the history check and package retirement read the current namespace, and active obligations still block the cutover | Selected identity history, Spec Package and Registry regressions, a throwaway-worktree rehearsal, a read-only retirability count, document checks | Repository and a removed throwaway worktree | After the change | Automated and observation |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 

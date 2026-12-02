@@ -3968,6 +3968,70 @@ Narrative after the registered table.
                 spec_packages._recorded_retirements(root, (only_adr, free)),
             )
 
+    def test_a_cutover_retires_only_closed_packages_without_open_work(self) -> None:
+        """C11: a package of the closed namespace leaves only when no member is
+        still open; a new or unfinished package is never exempted."""
+
+        import json
+        import types
+
+        spec_packages = _spec_packages_module()
+
+        def git(root, *arguments):
+            return subprocess.run(
+                ["git", *arguments], cwd=root, check=True, text=True,
+                capture_output=True,
+            ).stdout.strip()  # fmt: skip
+
+        def done(profile):
+            return sorted(spec_packages.disposition_entry_statuses(profile))[0]
+
+        def package(number, task_status):
+            base = pathlib.PurePosixPath(f"docs/03.specs/{number:04d}-x")
+            member = types.SimpleNamespace
+            return types.SimpleNamespace(
+                number=f"{number:04d}",
+                spec=member(path=base / "spec.md", profile_id="spec", status=done("spec")),
+                plan=member(path=base / "plan.md", profile_id="plan", status=done("plan")),
+                tasks=(
+                    member(
+                        path=base / "01.tasks/tsk-0001-x.md",
+                        profile_id="task", status=task_status,
+                    ),
+                ),
+            )  # fmt: skip
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            git(root, "init", "-q")
+            git(root, "config", "user.name", "Registry Test")
+            git(root, "config", "user.email", "registry@example.invalid")
+            for number in (274, 276):
+                path = root / f"docs/03.specs/{number:04d}-x/spec.md"
+                path.parent.mkdir(parents=True)
+                path.write_text("closed namespace\n", encoding="utf-8")
+            git(root, "add", ".")
+            git(root, "commit", "-qm", "closed namespace")
+            closed = git(root, "rev-parse", "HEAD")
+            registry = root / "docs/99.templates/registry.json"
+            registry.parent.mkdir(parents=True)
+            registry.write_text(
+                json.dumps({"identity_namespaces": {"predecessor_commit": closed}}),
+                encoding="utf-8",
+            )
+            finished, open_work, new = (
+                package(276, done("task")),
+                package(274, "in-progress"),
+                package(1, done("task")),
+            )
+            self.assertNotIn(
+                "in-progress", spec_packages.disposition_entry_statuses("task")
+            )
+            self.assertEqual(
+                frozenset({finished.spec.path}),
+                spec_packages._recorded_retirements(root, (finished, open_work, new)),
+            )
+
     def test_bounded_git_streams_both_pipes_and_reaps_on_failure(self) -> None:
         spec_packages = _spec_packages_module()
         real_popen = subprocess.Popen
