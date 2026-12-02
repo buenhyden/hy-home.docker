@@ -1,8 +1,8 @@
 ---
 title: "k8s OTLP Ingest Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -55,7 +55,7 @@ On 2026-12-02 the user asked, in this chat, to read `_workspace/hy-home-docker-h
 - Tempo long-term storage (handoff 1): not a fault. On 2026-12-02 the backend held 84 blocks (`tempodb_blocklist_length`), had taken 73,600 PUTs and served a search for day-old traces; the single binary does not use the block builder, so its zero consume count is expected. The Tempo README contradiction is real: it still called the 3.1.1 rollout `NOT_RUN` while `hy/tempo:3.1.1-seaweedfs` had run for three days. No approval record for that rollout was found; the README now states the observation and leaves the isolated test, backup restore, rollback and the approval record to the owner.
 - Prometheus self-metrics (handoff 2): not reproduced here. `up{job="tempo"}` and `up{job="alloy"}` are 1, `tempo_distributor_spans_received_total` and `otelcol_exporter_sent_spans_total` exist and 313 `otelcol_*` series are stored; `otelcol_exporter_send_failed_spans_total` is absent because no send has failed. The "No data" was most likely read from another Grafana data source; no change.
 - Unnamed container (handoff 3): the Alloy tailer errors ran from 11:47 to 13:53 UTC on 2026-12-02, about every three minutes, which matches the owner-approved isolated n8n test containers of SPEC-0276 TSK-0020 (`docker run --rm` without `--name`). The container is gone, so the image was not read back; the match is by time. The isolated tests now name their containers `hyhome-test-wiki-dispatch-<pid>-<n>`.
-- k8s receiver (handoff 4): `config.home.alloy` gains `otelcol.receiver.otlp "k8s"` on 4322 with `otelcol.auth.bearer "k8s"` from `k8s_otlp_token`; traces join the default batch to Tempo, logs go to Loki with `cluster="hy-k8s"` and the service and namespace as labels, and metrics go to Prometheus with `cluster` forced to `hy-k8s` and a fixed label allow-list. Compose grants the secret and publishes `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_K8S_OTLP_HOST_PORT:-4322}:4322`; the LAN publication allow-list, the service interface ledger, the secret catalog (OBS-019), `.env.example`, the service inventory, the Alloy README, guide and runbook follow. The unauthenticated 4317/4318 receiver is unchanged. The OpenBao path for the k8s ESO copy waits for the k8s ADR.
+- k8s receiver (handoff 4): `config.home.alloy` gains `otelcol.receiver.otlp "k8s"` on 4322 with `otelcol.auth.bearer "k8s"` from `k8s_otlp_token`; traces join the default batch to Tempo, logs go to Loki with `cluster="hy-k8s"` and the service and namespace as labels, and metrics go to Prometheus with `cluster` forced to `hy-k8s` and a fixed label allow-list. Compose grants the secret and publishes `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_K8S_OTLP_HOST_PORT:-4322}:4322`; the LAN publication allow-list, the service interface ledger, the secret catalog (OBS-019), `.env.example`, the service inventory, the Alloy README, guide and runbook follow. The unauthenticated 4317/4318 receiver is unchanged. On 2026-12-03 the owner chose `secret/platform/k8s-otlp` (property `token`) for the k8s ESO copy; `eso-read-platform.hcl` (read) and `operator.hcl` (write) allow it and RUN-0096 holds the steps. Writing the policies needs a root session and the KV write an OIDC login, so the owner runs them.
 
 ###### Lifecycle Events
 
@@ -63,6 +63,7 @@ On 2026-12-02 the user asked, in this chat, to read `_workspace/hy-home-docker-h
 | --- | --- | --- | --- |
 | SPEC-0204-TSK-0029 | draft | ready | #inputs-and-authority |
 | SPEC-0204-TSK-0029 | ready | in-progress | #work-performed |
+| SPEC-0204-TSK-0029 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -99,11 +100,11 @@ E02 resolves E01, E08 resolves E07, E10 resolves E09 and E12 resolves E11 with t
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 30 | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13 | Live 401 confirmed (E13); waits for the k8s switch, signal readback and owner acceptance | @buenhyden |
+| 30 | accepted | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13 | Owner @buenhyden accepted on 2026-12-03 in this chat for the HOME side: the receiver answers 401 without a token and the other receivers kept working (E13); the k8s switch and the signal readback stay with hy-home.k8s | @buenhyden |
 
 ##### Remaining Conditions
 
-The live 401 check (E06) after merge, then the k8s side's switch and the signal readback in Tempo, Loki and Prometheus; owner acceptance.
+Accepted for the HOME side on 2026-12-03. Open with their owners: the k8s switch and the readback of the three signals (hy-home.k8s), the host LAN guard and the OpenBao token copy at `secret/platform/k8s-otlp` (owner). The live 401 check (E06) after merge, then the k8s side's switch and the signal readback in Tempo, Loki and Prometheus; owner acceptance.
 
 #### Handoff
 
