@@ -78,15 +78,6 @@
       "remove_at": "P17"
     },
     {
-      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0006-openbao-trust-bootstrap-and-recovery.md",
-      "source_content_hash": "sha256:997c4982d5aac451bf72ac91d0b04885c11f27f8a34daf64e8c9662beeea6bdf",
-      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0003-active-contract-and-exclusions.md",
-      "anchor": "",
-      "owner": "@buenhyden",
-      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
-      "remove_at": "P17"
-    },
-    {
       "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0007-cln01-material-retirement.md",
       "source_content_hash": "sha256:6ef143821f099058cb4c0d35875d8249773c6435c0a1d3e592b19fbbf81426d7",
       "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
@@ -126,15 +117,6 @@
       "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0009-sec01-stable-security-integration.md",
       "source_content_hash": "sha256:2221a2c87e1303c052a6ad1f1cb8ea28b1316432110a39dad57cd7d37e15bca8",
       "normalized_target": "docs/02.architecture/descriptions/0031-home-development-host.md",
-      "anchor": "",
-      "owner": "@buenhyden",
-      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
-      "remove_at": "P17"
-    },
-    {
-      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0011-p03-service-integration-contracts.md",
-      "source_content_hash": "sha256:848c6d8029448e1523f544639f48cf45dd49a8a52547e4cfdaf05b8017fcd2c4",
-      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
       "anchor": "",
       "owner": "@buenhyden",
       "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
