@@ -1,13 +1,13 @@
 ---
 title: "LAN 접근 호스트 설정"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-02"
 created: "2026-11-29"
 ---
 
@@ -68,7 +68,7 @@ Docker가 만든 iptables 규칙은 바꾸지 않습니다.
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | LAN DNS `192.168.0.13:53` UDP·TCP | `dnsmasq-hy-home-lan` | 서버 B의 NRPT 규칙(`.hy.home.arpa`) | `hy.home.arpa`의 이름에 A `192.168.0.13`만 답하고 AAAA는 빈 응답, 다른 이름은 REFUSED | 서비스가 멈추면 B는 이름을 못 풀고, 공용 DNS로 넘어가지 않는다 |
-| `HYHOME-LAN-GUARD` chain | `lan-port-guard.sh` | `DOCKER-USER` | `enp4s0`로 들어온 새 연결 중 원래 목적지가 `192.168.0.13:3100·3200·4317·4318·26379`인 것을 버린다 | chain이 없으면 포트가 LAN에 다시 열린다; `verify`가 실패한다 |
+| `HYHOME-LAN-GUARD` chain | `lan-port-guard.sh` | `DOCKER-USER` | `enp4s0`로 들어온 새 연결 중 원래 목적지가 `192.168.0.13:3100·3200·4317·4318·4322·26379`인 것을 버린다 | chain이 없으면 포트가 LAN에 다시 열린다; `verify`가 실패한다 |
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->

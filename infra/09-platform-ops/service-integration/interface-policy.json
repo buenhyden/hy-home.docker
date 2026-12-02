@@ -231,6 +231,24 @@
    }
   },
   {
+   "id": "alloy/port/${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_K8S_OTLP_HOST_PORT:-4322}:4322",
+   "current": "restricted-direct",
+   "target": "restricted-direct",
+   "consumers": [
+    "hy-home.k8s in-cluster Alloy"
+   ],
+   "auth": "service credential (bearer k8s_otlp_token)",
+   "b_access": "none intended; reachable on the LAN",
+   "status": "NO_CHANGE",
+   "handoff": [],
+   "exception": {
+    "reason": "Authenticated OTLP/HTTP for hy-home.k8s, which reaches HOME by host address (operator decision 2026-12-02, SPEC-0204 TSK-0029)",
+    "scope": "LAN address of A, bearer token required (401 without it)",
+    "lifetime": "while hy-home.k8s sends OTLP by host address",
+    "alternative": "Traefik otlp route with source allowlist and bearer"
+   }
+  },
+  {
    "id": "alloy/router/alloy",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",

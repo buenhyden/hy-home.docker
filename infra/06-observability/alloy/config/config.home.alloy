@@ -406,6 +406,105 @@ prometheus.relabel "openclaw_metrics" {
   }
 }
 
+// The hy-home.k8s cluster's in-cluster Alloy exports traces, logs and metrics
+// over OTLP/HTTP to this authenticated receiver (operator decision
+// 2026-12-02). Compose publishes it on the LAN address (4322) because k8s pods
+// reach the host from outside the Compose networks; the bearer token is
+// checked here. Every signal carries cluster="hy-k8s", which the sender cannot
+// choose, and metrics keep a bounded label set. Metrics must be cumulative:
+// Prometheus drops delta sums and histograms.
+local.file "k8s_otlp_token" {
+  filename  = "/run/secrets/k8s_otlp_token"
+  is_secret = true
+}
+
+otelcol.auth.bearer "k8s" {
+  token = local.file.k8s_otlp_token.content
+}
+
+otelcol.receiver.otlp "k8s" {
+  http {
+    endpoint = "0.0.0.0:4322"
+    auth     = otelcol.auth.bearer.k8s.handler
+  }
+
+  output {
+    traces  = [otelcol.processor.batch.default.input]
+    logs    = [otelcol.processor.transform.k8s_logs.input]
+    metrics = [otelcol.processor.transform.k8s_metrics.input]
+  }
+}
+
+otelcol.processor.transform "k8s_logs" {
+  error_mode = "ignore"
+
+  log_statements {
+    context    = "resource"
+    statements = [
+      `set(attributes["cluster"], "hy-k8s")`,
+      `set(attributes["loki.resource.labels"], "service.name, cluster, k8s.namespace.name")`,
+    ]
+  }
+
+  output {
+    logs = [otelcol.exporter.loki.k8s.input]
+  }
+}
+
+otelcol.exporter.loki "k8s" {
+  forward_to = [loki.write.local_loki.receiver]
+}
+
+otelcol.processor.transform "k8s_metrics" {
+  error_mode = "ignore"
+
+  metric_statements {
+    context    = "datapoint"
+    statements = [
+      `set(attributes["service_name"], resource.attributes["service.name"])`,
+    ]
+  }
+
+  output {
+    metrics = [otelcol.processor.batch.k8s_metrics.input]
+  }
+}
+
+otelcol.processor.batch "k8s_metrics" {
+  timeout             = "1s"
+  send_batch_size     = 512
+  send_batch_max_size = 1024
+
+  output {
+    metrics = [otelcol.exporter.prometheus.k8s_metrics.input]
+  }
+}
+
+otelcol.exporter.prometheus "k8s_metrics" {
+  include_scope_info   = false
+  include_scope_labels = false
+  include_target_info  = false
+  forward_to           = [prometheus.relabel.k8s_metrics.receiver]
+}
+
+// ponytail: a fixed label allow-list; widening it is a reviewed change made
+// together with the k8s scrape config that produces the labels.
+prometheus.relabel "k8s_metrics" {
+  max_cache_size = 8192
+  forward_to     = [prometheus.remote_write.local_prometheus.receiver]
+
+  rule {
+    action        = "replace"
+    target_label  = "cluster"
+    replacement   = "hy-k8s"
+  }
+
+  rule {
+    action = "labelkeep"
+    regex  = "__name__|cluster|service_name|job|instance|namespace|pod|container|node|deployment|daemonset|statefulset|replicaset|job_name|phase|reason|condition|status|code|method|route|resource|verb|le|quantile"
+  }
+}
+
 /*****************************************************************
  * 3. TRACING PIPELINE (Tempo)
  *****************************************************************/

@@ -297,14 +297,18 @@ services:
     # the host-run Hermes agent exports OTLP/HTTP with hermes_otlp_token.
     # OpenClaw receiver (4321) is unpublished: Traefik's openclaw-otlp route
     # reaches it on alloy_ingress_net for server B only (openclaw_otlp_token).
+    # Authenticated k8s receiver (4322) is published on the LAN address: the
+    # hy-home.k8s in-cluster Alloy exports OTLP/HTTP with k8s_otlp_token.
     secrets:
       - quality_otlp_token
       - hermes_otlp_token
       - openclaw_otlp_token
+      - k8s_otlp_token
     ports:
       - '${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_GRPC_HOST_PORT:-4317}:${ALLOY_OTLP_GRPC_PORT:-4317}'
       - '${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_HTTP_HOST_PORT:-4318}:${ALLOY_OTLP_HTTP_PORT:-4318}'
       - '127.0.0.1:${ALLOY_HERMES_OTLP_HOST_PORT:-4320}:4320'
+      - '${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_K8S_OTLP_HOST_PORT:-4322}:4322'
     depends_on:
       prometheus:
         condition: service_healthy

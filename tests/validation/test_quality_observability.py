@@ -444,6 +444,64 @@ class HermesObservabilityContractTest(unittest.TestCase):
 OPENCLAW_ROUTE = ROOT / "infra/01-gateway/traefik/dynamic/openclaw-otlp.yml"
 
 
+class K8sObservabilityContractTest(unittest.TestCase):
+    """The k8s cluster's Alloy exports OTLP/HTTP with its own token (2026-12-02)."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.config = ALLOY.read_text(encoding="utf-8")
+        cls.compose = (ROOT / "infra/06-observability/docker-compose.yml").read_text(
+            encoding="utf-8"
+        )
+
+    def block(self, header: str) -> str:
+        start = self.config.index(header)
+        return self.config[start : self.config.index("\n}\n", start)]
+
+    def test_receiver_requires_its_own_token_and_fans_out_by_signal(self) -> None:
+        self.assertIn('filename  = "/run/secrets/k8s_otlp_token"', self.config)
+        self.assertIn(
+            "token = local.file.k8s_otlp_token.content",
+            self.block('otelcol.auth.bearer "k8s" {'),
+        )
+        receiver = self.block('otelcol.receiver.otlp "k8s" {')
+        self.assertIn("auth     = otelcol.auth.bearer.k8s.handler", receiver)
+        self.assertIn('endpoint = "0.0.0.0:4322"', receiver)
+        self.assertNotIn("grpc", receiver)
+        self.assertIn("traces  = [otelcol.processor.batch.default.input]", receiver)
+        self.assertIn("otelcol.processor.transform.k8s_logs.input", receiver)
+        self.assertIn("otelcol.processor.transform.k8s_metrics.input", receiver)
+        logs = self.block('otelcol.processor.transform "k8s_logs" {')
+        self.assertIn('set(attributes["cluster"], "hy-k8s")', logs)
+        self.assertIn(
+            "forward_to = [loki.write.local_loki.receiver]",
+            self.block('otelcol.exporter.loki "k8s" {'),
+        )
+        relabel = self.block('prometheus.relabel "k8s_metrics" {')
+        # The sender cannot pick the cluster label, and only a bounded label
+        # set reaches Prometheus.
+        self.assertIn('replacement   = "hy-k8s"', relabel)
+        self.assertIn('target_label  = "cluster"', relabel)
+        self.assertIn('action = "labelkeep"', relabel)
+        self.assertIn("prometheus.remote_write.local_prometheus.receiver", relabel)
+        # The unauthenticated default receiver is unchanged.
+        self.assertNotIn("k8s", self.block('otelcol.receiver.otlp "default" {'))
+
+    def test_receiver_is_published_on_the_lan_with_its_secret(self) -> None:
+        alloy = self.compose.split("      - k8s_otlp_token\n", 1)[1]
+        ports = alloy.split("ports:", 1)[1].split("depends_on:", 1)[0]
+        self.assertIn(
+            "'${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_K8S_OTLP_HOST_PORT:-4322}:4322'",
+            ports,
+        )
+        self.assertIn("      - k8s_otlp_token\n", self.compose)
+        root = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+        self.assertIn(
+            "  k8s_otlp_token:\n    file: ./secrets/observability/alloy/k8s_otlp_token.txt\n",
+            root,
+        )
+
+
 class OpenClawObservabilityContractTest(unittest.TestCase):
     """OpenClaw on server B exports OTLP through Traefik to an authenticated receiver."""
 

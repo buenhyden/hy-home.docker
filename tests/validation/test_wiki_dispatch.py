@@ -12,6 +12,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import importlib.util
+import itertools
 import json
 import os
 import secrets
@@ -434,6 +435,7 @@ class IsolatedN8nImportTests(unittest.TestCase):
             result = subprocess.run(
                 (
                     "docker", "run", "--rm", "--network", "none",
+                    "--name", _container_name(),
                     "--label", "hyhome.test=wiki-dispatch", "--entrypoint", "sh",
                     "-v", f"{folder}:/in:ro",
                     "--tmpfs", "/home/node/.n8n:uid=1000,gid=1000",
@@ -507,6 +509,14 @@ def _probe_result(stdout: str):
     return None
 
 
+_RUNS = itertools.count()
+
+
+def _container_name() -> str:
+    """A recognisable name; an unnamed run shows up as a random container."""
+    return f"hyhome-test-wiki-dispatch-{os.getpid()}-{next(_RUNS)}"
+
+
 def _key() -> str:
     return os.urandom(16).hex()
 
@@ -514,7 +524,8 @@ def _key() -> str:
 def _n8n(folder, script, *extra, timeout=240):
     return subprocess.run(
         (
-            "docker", "run", "--rm", "--label", LABEL, "--entrypoint", "sh",
+            "docker", "run", "--rm", "--name", _container_name(),
+            "--label", LABEL, "--entrypoint", "sh",
             "-v", f"{folder}:/in:ro",
             "--tmpfs", "/home/node/.n8n:uid=1000,gid=1000",
             "-e", f"N8N_ENCRYPTION_KEY={_key()}", *extra, N8N_IMAGE, "-c", script,

@@ -1,13 +1,13 @@
 ---
 title: "Alloy Readiness and Pipeline Recovery Runbook"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-02"
 layer: "operations"
 artifact_id: "RUN-0040"
 parent_ids:
@@ -237,6 +237,15 @@ log를 보존하기 전에 payload, credential, header/cookie, private path를 �
    ```bash
    rg -n 'openclaw_otlp_token|4321|otelcol.auth.bearer "openclaw"' infra/06-observability/docker-compose.yml infra/06-observability/alloy/config/config.home.alloy
    test -s secrets/observability/alloy/openclaw_otlp_token.txt && echo non-empty
+   ```
+
+   hy-home.k8s의 in-cluster Alloy는 LAN `${HOST_LAN_BIND_IP}:4322`의 수신기 `k8s`(secret
+   `k8s_otlp_token`)로 세 신호를 보낸다. token 없는 요청이 401인지, 전환 뒤 Prometheus·Loki의
+   `cluster="hy-k8s"`와 Tempo의 k8s 서비스가 보이는지 확인한다.
+
+   ```bash
+   curl -s -o /dev/null -w '%{http_code}\n' -X POST "http://${HOST_LAN_BIND_IP:-192.168.0.13}:4322/v1/traces"
+   test -s secrets/observability/alloy/k8s_otlp_token.txt && echo non-empty
    ```
 
 6. Label drift or discovery gap이 의심되면 relabel rules와 Compose project filter를 확인한다.

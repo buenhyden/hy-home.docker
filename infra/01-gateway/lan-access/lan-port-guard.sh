@@ -21,7 +21,7 @@ CHAIN="HYHOME-LAN-GUARD"
 # Keep in step with the restricted-direct LAN rows in
 # infra/09-platform-ops/service-integration/interface-policy.json; the test
 # tests/validation/test_lan_access.py fails when they drift.
-PORTS=(3100 3200 4317 4318 26379)
+PORTS=(3100 3200 4317 4318 4322 26379)
 IPT="${IPTABLES:-iptables}"
 
 rules() {

@@ -1,13 +1,13 @@
 ---
 title: "Tempo Distributed Tracing"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-02"
 created: "2026-01-12"
 ---
 
@@ -151,6 +151,7 @@ vParquet4로 명시한다. 이는 이전 쓰기 형식을 보존하며 최신 �
 현재 증거는 소스 계약과 합성 wrapper 시험이다. 이미지 build·native config parser·
 합성 trace 수집/조회·SeaweedFS 저장 및 백업 복원·이전 3.0.3 이미지로 되돌리기는 <!-- runtime-version-exception: migration — 기존 저장 블록과 WAL의 읽기 복원 검증 대상 -->
 `NOT_RUN`이다. SPEC-0204-TSK-0009의 격리 시험에서 이를 통과한 뒤에만 운영 반영한다.
+그러나 2026-12-02 관찰에서 운영 컨테이너는 이미 Compose가 고정한 현재 Tempo 이미지로 3일째 실행 중이었고, 이 반영을 승인한 기록은 찾지 못했다. 같은 관찰에서 SeaweedFS backend는 동작했다: `tempodb_blocklist_length` 84, backend PUT 73,600회, 하루 전 trace가 검색되었다. 단일 binary에서는 block builder를 쓰지 않으므로 `tempo_block_builder_consume_cycle_duration_seconds_count 0`은 결함이 아니다. 격리 시험·백업 복원·되돌리기는 여전히 `NOT_RUN`이며 운영 반영 승인 근거는 소유자가 기록한다(SPEC-0204 TSK-0029).
 검증된 백업과 지정된 빈 복원 경로에서 읽기 호환성을 먼저 확인하고, 운영 데이터에
 대한 일괄 변환·삭제 없이 변경한다. vParquet5 전환은 별도 검증과 명시적 변경으로 남긴다.
 
