@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Operations Runbook'
-version: 0.3.0
+version: 0.4.0
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
@@ -86,8 +86,10 @@ next_review_at: '2027-05-28'
 2. 행 수와 digest를 원본 시점 기록과 비교합니다.
 3. tombstone을 먼저 적용하고, 이어서 현재 접근 정책과 철회 장부(철회된 client token hash, 제거된 원천)를 다시 적용합니다. 복원본에 남은 옛 권한이나 철회된 본문이 되살아나면 멈춥니다.
 4. 살아 있는 chunk만 새 세대 collection으로 재생성합니다(`collection.py --generation-only`).
-5. alias를 연결합니다. 독립 복원 대상처럼 alias가 없으면 spec의 `collection`을 복원한 세대로 두고 `collection.py <spec>`으로 alias를 만듭니다. alias가 이미 있으면 검증한 세대로 전환합니다(`collection.py --switch-from <이전> --switch-to <새> --fence <토큰>`). 게시자 lease의 fencing 토큰이 원장의 가장 큰 값 이하이면 늦은 게시자로 보고 쓰기 전에 거부합니다. 원장은 처음 한 번 `--init-fence`로 만들고, 원장이 없으면 전환하지 않습니다. 결과가 "sent but not confirmed"이면 alias를 읽어 실제 세대에서 새 토큰으로 이어 갑니다. 전환은 단일 게시자 잠금(`--lock-file`) 안에서 직전에 alias를 다시 읽고, 다른 세대로 바뀌었거나 index 자료형이 다르면 아무것도 바꾸지 않고 멈춥니다. 출력 receipt의 `observed`가 새 세대인지 기록합니다. 기존 collection이나 alias를 지우고 다시 만드는 복구는 하지 않습니다.
-6. 허용 조회와 거부 조회를 함께 실행하고, 같은 멱등키 작업이 다시 적용되지 않는지 확인한 뒤 소비자를 전환합니다.
+5. alias 원장(`~/.hy-home-qdrant-alias.fence.json`)은 백업하지 않으며 복원본으로 덮지 않습니다. 원장을 잃었다면 그 전에 발급된 게시자 lease가 모두 만료된 뒤에만 `--init-fence`로 다시 만듭니다. 새 원장은 토큰 0에서 시작하므로, 그 전에 만들면 이미 쓴 토큰보다 낮은 늦은 게시자를 막지 못합니다.
+6. alias를 연결합니다. 독립 복원 대상처럼 alias가 없으면 spec의 `collection`을 복원한 세대로 두고 `collection.py <spec>`으로 alias를 만듭니다. alias가 이미 있으면 검증한 세대로 전환합니다(`collection.py --switch-from <이전> --switch-to <새> --fence <토큰>`). 게시자 lease의 fencing 토큰이 원장의 가장 큰 값 이하이면 늦은 게시자로 보고 쓰기 전에 거부합니다. 원장은 처음 한 번 `--init-fence`로 만들고, 원장이 없으면 전환하지 않습니다. 결과가 "sent but not confirmed"이면 alias를 읽어 실제 세대에서 새 토큰으로 이어 갑니다. 전환은 단일 게시자 잠금(`--lock-file`) 안에서 직전에 alias를 다시 읽고, 다른 세대로 바뀌었거나 index 자료형이 다르면 아무것도 바꾸지 않고 멈춥니다. 출력 receipt의 `observed`가 새 세대인지 기록합니다. 기존 collection이나 alias를 지우고 다시 만드는 복구는 하지 않습니다.
+7. n8n DB(관리 PostgreSQL)를 복원했다면 dispatch 흐름을 다시 켜기 전에 열린 송신 의도(`wiki_dispatch_intent`, `state=open`)를 모두 `last_outcome=unknown`으로 바꿉니다. 복원본의 의도는 Wiki 작업 저장소보다 오래됐을 수 있으므로, 다시 보내기 전에 멱등키로 먼저 조회하게 합니다.
+8. 허용 조회와 거부 조회를 함께 실행하고, 같은 멱등키 작업이 다시 적용되지 않는지 확인한 뒤 소비자를 전환합니다.
 
 ##### Stop Conditions
 
