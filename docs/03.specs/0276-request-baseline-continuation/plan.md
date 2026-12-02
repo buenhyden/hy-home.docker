@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.12.0
+version: 0.13.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -75,10 +75,11 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W9 | Remove durable dependencies on temporary artifacts, adopt the reference contract with a direction check and pending-disposition list, and map lifecycle statuses to common phases | None | TSK-0009 | durable documents named in TSK-0009, `docs/99.templates/registry.json`, `docs/99.templates/01.contracts/`, `scripts/lib/document_governance/`, `scripts/validation/check-document-links.py`, their tests, `.github/workflow-contract.yml`, `docs/00.workspace/03.process/document-relations.md`, this package | AC-0010 | C-10 |
 | W10 | Resolve on declared equivalence instead of identical Check text, and select checks from the changed contract's real consumers | None | TSK-0010 | `scripts/lib/document_governance/spec_packages.py`, `scripts/lib/gate/ci_gate_contract.py`, `.github/workflow-contract.yml`, their tests, `docs/00.workspace/03.process/sdlc.md`, the glossary, SPEC-0212 TSK-0106, this package | AC-0011 | C-11 |
 | W11 | Record the observed runners and automation actors and the Action pin pairing rule | None | TSK-0011 | `docs/00.workspace/03.process/github-governance.md`, this package | AC-0012 | C-12 |
+| W12 | Show schedule, expiry, forecast sample and native dispatch states in the observe report and refresh the P16 ledger | None | TSK-0012 | `scripts/operations/observe.py`, its tests, `.agents/governance/environment-constraints.md`, `docs/00.workspace/06.maintenance/session-observability.md`, SPEC-0212 TSK-0114, this package | AC-0013 | C-13 |
 
 ##### Dependency Edges
 
-W1 to W11 are independent. Rollback is reverting each merge commit.
+W1 to W12 are independent. Rollback is reverting each merge commit.
 
 #### Verification Plan
 
@@ -96,6 +97,7 @@ W1 to W11 are independent. Rollback is reverting each merge commit.
 | C-10 | Durable documents never depend on temporary artifacts and contracts validate with one rule set | Reference-direction check, document metadata and link checks, registry and contract tests | Repository documents and contracts only | After each change | Automated |
 | C-11 | Equivalent observations resolve and selection follows real consumers | Generation 7 Evidence tests, corpus lifecycle, gate contract and runner tests, and a before/after selection comparison for one wiki contract change | Repository records and the gate contract; hosted CI for the changed profile | After each change | Automated and observation |
 | C-12 | The recorded runners, automation actors and required check match the repository | Read-only `gh api` reads of protection, Actions permissions and security fixes, workflow and Action pin comparison, pull request history, document checks | Remote settings read at the stated time; repository files | After the change | Observation and automated |
+| C-13 | The observe report shows execution, waiting, schedule and expiry as separate states and the P16 ledger matches current observations | Selected observe and forecast regressions, a real read-only observe report and unit reads, document checks | Temporary stores and fake journal and timers; this host's stores and units | After the change | Automated and observation |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 

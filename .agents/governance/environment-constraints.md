@@ -1,13 +1,13 @@
 ---
 title: "Environment Constraints"
-version: "2.11.0"
+version: "2.12.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Environment Constraints
   layer: agent
-updated: "2026-12-01"
+updated: "2026-12-02"
 ---
 
 # Environment Constraints
@@ -201,12 +201,13 @@ None: this document states no exclusion.
 | ENVIRONMENT-CONSTRAINTS-R153 | Recording an outcome | Required: one outcome per task, completed, failed, cancelled or blocked, stored with the revision fixed before the start that it is scored against; failed, cancelled and blocked tasks are censored and counted apart, and a forecast without an outcome is counted open; minutes are finite, the end is not in the future and active minutes do not exceed the elapsed time | `task_forecast.py` refuses a missing pre-start forecast, a second outcome and those inputs | `tests/validation/test_task_forecast.py` |
 | ENVIRONMENT-CONSTRAINTS-R154 | Reporting forecast quality | Required: report coverage with its 95% Wilson interval, pinball loss and sample size per quantile; below 20 completed tasks the result is labelled `insufficient sample`, a result is grouped by task type and time basis, a result pooled across task types or mixing time bases is never labelled calibrated, and neither claims a calibrated guarantee | none | none |
 | ENVIRONMENT-CONSTRAINTS-R155 | Using a forecast | Forbidden: treating it as a deadline or approval, skipping a required check because time ran over, or summing per-task P80 values into a parallel run's P80 | none | none |
+| ENVIRONMENT-CONSTRAINTS-R174 | Runtime limits beside a forecast | Required: keep hook, CI and child-run timeouts, retries, queue and capacity limits and loop guards as safety bounds set apart from any forecast; a forecast never sets, lengthens or removes one, and no rule shortens or drops required work to meet a forecast or a fixed completion time | none | none |
 | ENVIRONMENT-CONSTRAINTS-R156 | Running work units in parallel | Required: dispatch them with `scripts/operations/work_dispatch.py` from a plan naming each unit as a shell `command` or a `native` unit run by a subagent of the parent's own provider session (claim, settle, release, then integrate), with dependencies, owned paths and shared resources, one worktree per command unit, the Task and brief revision passed to a command worker and the request and brief revisions to a native child, and only one kind of unit per plan | none | none |
 | ENVIRONMENT-CONSTRAINTS-R157 | A unit starts | Required: every dependency succeeded and the unit holds a lease on each owned path and shared resource; a lease carries a fencing generation and a result whose lease expired or was taken over is refused | the dispatcher's lease store | `tests/validation/test_work_dispatch.py` |
 | ENVIRONMENT-CONSTRAINTS-R158 | A unit's result | Forbidden: accepting a change outside the unit's owned paths, renames included; for a native unit, a change is also accepted only when a running sibling owns its path or a settled sibling recorded it, and an owned symlink is refused; a failure blocks only its downstream units, a finished worker's process group is killed before its result is read, and a cancel stops every running worker and integration check | the dispatcher | `tests/validation/test_work_dispatch.py` |
 | ENVIRONMENT-CONSTRAINTS-R159 | Integrating units | Required: for shell units, apply every unit patch on the base and run the integration checks again, each within a timeout, and the operator compares the reported SHA-256 before applying the integrated patch; for native units, whose changes are already in the shared work tree, refuse any change since the first claim that no settled unit recorded, then run the parent's checks with its own permissions, each within a timeout that kills its process group; a worker's own success never stands for the integrated result | the dispatcher | `tests/validation/test_work_dispatch.py` |
 | ENVIRONMENT-CONSTRAINTS-R160 | Claiming a parallel gain | Required: compare elapsed time with one worker on the same plan, setup and integration included, and state N; a worktree is never treated as a sandbox | none | none |
-| ENVIRONMENT-CONSTRAINTS-R161 | Observing agent tools and scheduled jobs | Required: `scripts/operations/observe.py report` joins capture, analysis, forecast, dispatch and the watched units by time window, names an owner and a next step for each failure, counts journal lines without copying log text, prompts or secrets, and states its own cost and what it cannot measure | none | `tests/validation/test_observe.py` |
+| ENVIRONMENT-CONSTRAINTS-R161 | Observing agent tools and scheduled jobs | Required: `scripts/operations/observe.py report` joins capture, analysis, forecast, dispatch (shell and native runs) and the watched units by time window, shows each timer's last trigger, next run and last result, the expiry backlog and promotion outbox, analysis runs by trigger and the forecast sample with its calibration state as separate states, names an owner and a next step for each failure, counts journal lines without copying log text, prompts or secrets, and states its own cost and what it cannot measure | none | `tests/validation/test_observe.py` |
 | ENVIRONMENT-CONSTRAINTS-R162 | Using an observe report | Forbidden: treating it as a gate, an approval or a fix; a failure it shows is resolved through its owner's record | none | none |
 | ENVIRONMENT-CONSTRAINTS-R163 | Reporting a LAB or service run on the operating Docker daemon | Forbidden: calling its result a sandbox result; it shares the operating socket, networks and volumes and is an operating-host result | none | none |
 | ENVIRONMENT-CONSTRAINTS-R164 | Agent shell command | Forbidden: reading the content of a file under a `secrets/` directory or of a `.env` file other than `.env.example`; listing, existence and size checks stay allowed | hookify `block-secret-content-read` refuses the visible forms | `tests/lib/hooks/test_secret_read_rule.py` |
@@ -530,7 +531,7 @@ Most rules name no check; named mechanisms cover only the memory writer, expecte
 - Sandbox claims (R163): no check is named.
 - Secret content reads (R164): the hookify rule sees only the command text; a quoted path, a variable, an interpreter or script that reads the file, `find -exec`, `xargs`, `git show`, a recursive read of a parent directory, `docker compose config` without `--services` or a hook bypass is outside it. An approved secret operation runs through a registered script that never prints the value, or the user runs the command.
 - Whole-stack start (R150): the hookify rule sees only the command text; a profile list read from an environment file or a command built at run time is outside it.
-- Task forecasts (R154, R155): no check is named; R151 to R153 are enforced by the store and the CLI.
+- Task forecasts (R154, R155, R174): no check is named; R151 to R153 are enforced by the store and the CLI.
 - Observation (R161, R162): no check is named; the report reads stores and the journal and changes nothing.
 - Parallel work (R156, R160): no check is named; R157 to R159 use fenced path leases and result ownership, and R168 the claim-time brief check. The supported managed shell environment additionally gates startup and confines its process group/filesystem/network through the mechanisms in the environment guide; role names, old unrestricted shell observations and worktrees alone prove none of those controls.
 - Work unit network and model access (R173): `tests.lib.ops.test_dispatch_process` (worker has no network) and `tests.validation.test_work_dispatch` (native claim and settle) check it; the TSK-0110 observation concerned the retired CLI worker only.
