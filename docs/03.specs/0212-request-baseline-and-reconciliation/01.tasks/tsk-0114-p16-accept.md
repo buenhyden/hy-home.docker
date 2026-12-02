@@ -1,6 +1,6 @@
 ---
 title: "P16 Acceptance Task"
-version: "0.3.0"
+version: "0.3.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -90,7 +90,7 @@ environment E, owner acceptance A):
 | 159 | P05 | done | hosted CI | accepted | none |
 | 160 | P06 | done | two bounded Claude reviews | accepted | none |
 | 161 | P07 | done | owned LAB readiness and cleanup | accepted | none: TSK-0105 E68, a Claude CLI 2.1.331 restricted review PASS, resolves E16 under the SDLC 3.1.0 newer-review rule |
-| 162 | P08 | done | Claude and Codex observed (TSK-0106 E17 resolves E16) | pending | owner acceptance only: TSK-0106 E17 now resolves E10 under the declared-equivalence rule (SPEC-0276 TSK-0010, PR #1402); the owner chose on 2026-12-01 to accept once that rule allowed it; that acceptance is not yet recorded in TSK-0106 |
+| 162 | P08 | done | Claude and Codex observed (TSK-0106 E17 resolves E16 and E10, E31 resolves E29) | accepted | none: accepted by the owner in chat on 2026-12-02 (TSK-0106) |
 | 163 | P09 | done | shared memory round trip reused | accepted | none |
 | 164 | P10 | done | scheduled run (TSK-0108 E22), Claude (E15) and Codex (E23) capture observed; the scheduled analysis last succeeded 2026-12-01 18:00 UTC with its next run set (E13) | accepted | none: accepted 2026-12-01 in TSK-0108 |
 | 165 | P11 | done | real forecast and outcome | accepted | none (7 completed outcomes on 2026-12-02, labelled `insufficient sample` below 20; a state, not a missing feature) |

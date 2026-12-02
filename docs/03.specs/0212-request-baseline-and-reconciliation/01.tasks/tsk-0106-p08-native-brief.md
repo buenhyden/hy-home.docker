@@ -1,8 +1,8 @@
 ---
 title: "P08 Native Brief Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -111,6 +111,7 @@ Claude `onFailure: block` are kept.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0106 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0106 | ready | in-progress | #work-performed |
+| SPEC-0212-TSK-0106 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -156,6 +157,7 @@ here only by the dispatcher regression with the Codex output shape.
 | E27 | 162 | W178 | method=observation; tool=Claude Code CLI2.1.333 native session, this request; command=Edit through the repository hooks | This session on 2026-12-01 | PASS | An Edit to a file outside the bound brief was refused with "This action exceeds the bound request brief scope"; after rebinding revision 2 it was allowed with the notice. A stale request revision refused an edit with `MISSING_BRIEF` (C01). Native Bash events received PreToolUse context | required | - |
 | E28 | 162 | W178 | method=observation; tool=-; command=- | Native event without session_id or without an observed request | NOT_RUN | Neither installed provider emits such an edit event in a normal session; only the synthetic dispatcher runs (E23) exercise the new refusals | optional | - |
 | E29 | 162 | W178 | method=observation; tool=Codex CLI0.172.0 exec; command=codex exec probe of an edit, a shell write and a subagent under this candidate | Not started | NOT_RUN | A Codex probe spends the account's usage and has needed the owner's approval (E16, E17); not requested in this run | required | - |
+| E31 | 162 | W178 | method=observation; tool=Codex CLI0.172.0 exec; command=codex exec probe of an edit, a shell write and a subagent under this candidate | `main` abec61386 on 2026-12-02 11:21 KST, owner-approved in chat, `codex exec --json -s workspace-write`, stdin closed | PASS | The first edit was refused with "Show the request brief to the user and bind it before the first edit"; the sandboxed `bind` failed as in E17, and the edit hook bound revision 1 and allowed the `apply_patch` edit with the notice. The shell write `printf ... > p29-shell-probe.txt` was allowed: the reported coverage gap for writes the hook does not recognize as edits. A subagent started and returned README's first line. 639077 input tokens (591360 cached), 2035 output; the two probe files and the brief draft were deleted | required | E29 |
 
 ##### Resolution Links
 
@@ -163,7 +165,7 @@ E03, E05 and E08 resolve the witnessed failures E02, E04 and E07. E09
 resolves E06 through the same native probe after the draft route and with only
 repository settings loaded. E13 is the hosted failure of the first dispatcher test, which depended on the candidate
 checkout; E14 isolates it, and E15 resolves E13 on the same hosted check. E10 is NOT_RUN: a pre-execution account refusal
-is neither a pass nor an implementation failure. E17 also resolves E10 under the declared-equivalence rule (SPEC-0276 TSK-0010): the same probe and guarantee, a first edit by a Codex session in the workspace-write sandbox, with Codex CLI 0.172.0 instead of 0.171.0 and a command that only adds the probe file; E10's own text stays as recorded. E16 is the same probe after the limit lifted: a real FAIL, which cannot resolve E10, showing that a Codex session in the workspace-write sandbox cannot bind a brief. E17 resolves E16 with the same probe after the edit-hook bind of SPEC-0276 TSK-0002.
+is neither a pass nor an implementation failure. E17 also resolves E10 under the declared-equivalence rule (SPEC-0276 TSK-0010): the same probe and guarantee, a first edit by a Codex session in the workspace-write sandbox, with Codex CLI 0.172.0 instead of 0.171.0 and a command that only adds the probe file; E10's own text stays as recorded. E16 is the same probe after the limit lifted: a real FAIL, which cannot resolve E10, showing that a Codex session in the workspace-write sandbox cannot bind a brief. E17 resolves E16 with the same probe after the edit-hook bind of SPEC-0276 TSK-0002. E31 resolves E29 with the same probe on 2026-12-02.
 E22, E30 and E24 resolve the C02 witnessed failures E19, E20 and E21. E23 ran
 350 tests with exit 0 and no skip. E28 is not producible natively; E29 waits for the owner's approval
 of a Codex probe.
@@ -174,7 +176,7 @@ of a Codex probe.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 162 | pending | E01,E03,E05,E08,E09,E11,E12,E14,E15,E17,E18,E22,E23,E24,E25,E26,E27,E30 | Implementation, focused regressions and the Claude and Codex native observations are recorded; owner acceptance remains | @buenhyden |
+| 162 | accepted | E01,E03,E05,E08,E09,E11,E12,E14,E15,E17,E18,E22,E23,E24,E25,E26,E27,E30,E31 | The owner, @buenhyden, accepted this criterion in chat on 2026-12-02, after E17 resolved E10 under the declared-equivalence rule (SPEC-0276 TSK-0010) and E31 resolved E29. Implementation, focused regressions and the Claude and Codex native observations are recorded | @buenhyden |
 
 ##### Remaining Conditions
 
@@ -183,6 +185,8 @@ of a Codex probe.
 session id are now refused; writes the hook does not recognize as edits
 remain the reported coverage gap. E29, a Codex native receipt for the changed
 boundary, needs the owner's approval to spend the account's usage.
+2026-12-02: with the owner's approval in chat, E31 ran that probe and resolves
+E29, and the owner accepted criterion 162 in chat.
 
 #### Handoff
 
