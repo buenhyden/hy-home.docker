@@ -745,7 +745,8 @@ class IsolatedApiStubTests(unittest.TestCase):
         self.assertEqual(calls, [])
 
     def test_an_unknown_outcome_reconciles_and_never_resends_in_the_run(self):
-        calls, _exits = self.run_sequence([{"STUB_POST_STATUS": "500"}, {}])
+        calls, statuses = self.run_sequence([{"STUB_POST_STATUS": "500"}, {}])
+        self.assertEqual(statuses, {0: 200, 1: 200}, self.server_log)
         self.assertEqual(["POST", "GET"], self.methods(calls, 0))
         self.assertIn(
             "idempotency_key=" + calls[0]["key"].replace(":", "%3A"), calls[1]["url"]
@@ -776,21 +777,22 @@ class IsolatedApiStubTests(unittest.TestCase):
 
     def test_a_run_that_died_after_storing_reconciles_first(self):
         calls, statuses = self.run_sequence([{}], row=self.planted("sending"))
-        self.assertEqual(
-            ["GET"], [c["method"] for c in calls], (statuses, self.server_log)
-        )
+        self.assertEqual(statuses, {0: 200}, self.server_log)
+        self.assertEqual(["GET"], [c["method"] for c in calls], self.server_log)
 
     def test_a_masked_404_keeps_the_outcome_unknown(self):
         calls, statuses = self.run_sequence(
             [{"STUB_GET_STATUS": "404", "STUB_GET_BODY": "{}"}] * 2,
             row=self.planted("unknown"),
         )
-        self.assertEqual(["GET", "GET"], [c["method"] for c in calls], statuses)
+        self.assertEqual(statuses, {0: 200, 1: 200}, self.server_log)
+        self.assertEqual(["GET", "GET"], [c["method"] for c in calls])
 
     def test_retry_after_is_kept_as_the_next_attempt(self):
-        calls, _ = self.run_sequence(
+        calls, statuses = self.run_sequence(
             [{"STUB_POST_STATUS": "503", "STUB_RETRY_AFTER": "9999"}, {}]
         )
+        self.assertEqual(statuses, {0: 200, 1: 200}, self.server_log)
         self.assertEqual(["POST"], self.methods(calls, 0))
         self.assertEqual([], self.methods(calls, 1))
 
