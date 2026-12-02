@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Operations Runbook'
-version: 0.4.0
+version: 0.4.1
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
@@ -112,7 +112,8 @@ Wiki 앱이 아직 없어서 앱 지표 경보, 실제 Wiki 데이터 복원, �
 | blog-data 비공개 준비(`--private-readiness`) | `READY`(2026-12-02, blog-data가 비공개 경로로 준 현재 listing으로 digest를 다시 계산) | listing이나 제공 규칙이 바뀌면 Blog 제공자가 새 listing과 digest를 비공개 경로로 주고, Docker 담당이 비공개 설정을 다시 결속한 뒤 공개 digest를 바꿉니다. 수집기는 이전 수집 목록과 현재 전체 listing을 대조해 빠진 항목을 색인·캐시·인용에서 지운 다음에만 checkpoint를 진행합니다(빈 증분은 이 철회를 보여 주지 않음) |
 | 승인 source registry(`source_registry.binding`) | `PLANNED_OUTPUT`; 네 기본 source만 허용 | Wiki 담당이 승인 set의 version과 sha256 digest를 생산한 뒤 Docker 담당이 binding |
 | 공유 자원 할당(`wiki-db`, `wiki-vector`) | `PLANNED_OUTPUT`; 격리 실행만 통과 | Wiki 앱이 준비된 뒤 owner 승인으로 Docker 담당이 생성하고 권한·mount·자원 한도를 읽어 대조 |
-| Qdrant alias 전환 lock | 한 host 안의 lock | 여러 host 사이의 lease나 fencing은 제공하지 않음 |
+| Qdrant alias 전환 | 단일 게시자 lock 안에서 게시자 lease의 fencing 토큰을 원장과 대조해 늦은 게시자를 쓰기 전에 거부(SPEC-0276 TSK-0019). 관리 키는 서버 A에만 있음 | lease 발급·만료와 `--init-fence`의 하한은 Wiki lease 계약(P05-T03)과 `collection.py` 담당(P12-T02)이 맡음 |
+| dispatch 송신 의도 | n8n Data Table `wiki_dispatch_intent`에 첫 전송 전 저장, 응답 유실·재시작·다음날에도 같은 키·본문, authoritative 404일 때만 재전송(SPEC-0276 TSK-0020). 격리 n8n에서만 확인 | Data Table 생성·등록·활성화와 실제 API 호출은 Wiki API와 자격이 생긴 뒤 owner 승인으로 진행. not-found 응답 형식은 P05-T03·P06-T02가 구현 |
 
 비공개 경로·commit·listing·자격 증명은 이 문서나 공개 issue에 적지 않습니다. 실제 Wiki 통합 인수와 Blog의 종단 간 인수는 이 준비와 별개이며 각 담당이 닫습니다.
 
