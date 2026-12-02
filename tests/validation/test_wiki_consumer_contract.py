@@ -89,6 +89,37 @@ class WikiConsumerContractTests(unittest.TestCase):
         )
         self.assertRefused(lambda d: d["sources"][0].update(revision="main"), "schema")
 
+    # C10 (F3): Wiki resources never take a workspace agent store or another
+    # owner's database, and the Wiki provision manifest keeps its own identity.
+    def test_workspace_stores_and_foreign_databases_are_refused(self):
+        for value, fragment in (
+            ("/home/x/.workspace-capture/memory.sqlite3", "workspace agent store"),
+            ("capture.sqlite3", "workspace agent store"),
+            ("capacity.sqlite3", "workspace agent store"),
+            ("n8n", "belongs to another owner"),
+            ("opsflow_dev", "belongs to another owner"),
+        ):
+            with self.subTest(value=value):
+
+                def mutate(doc, value=value):
+                    _resource(doc, "wiki-db")["allocation"]["value"] = value
+
+                self.assertRefused(mutate, fragment)
+
+    def test_the_wiki_provision_keeps_its_own_identity(self):
+        provision = ROOT / "infra/04-data/dev-db/pg/provision"
+        self.assertEqual([], checker._check_provision(provision))
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            for name in ("opsflow.json", "hy-home-llm-wiki.json"):
+                (folder / name).write_text((provision / name).read_text())
+            wiki = json.loads((folder / "hy-home-llm-wiki.json").read_text())
+            wiki["schema"] = "ops_flow"
+            (folder / "hy-home-llm-wiki.json").write_text(json.dumps(wiki))
+            self.assertTrue(
+                any("ops_flow" in e for e in checker._check_provision(folder))
+            )
+
     def test_planned_output_is_not_an_existing_resource(self):
         self.assertRefused(
             lambda d: _resource(d, "wiki-db")["allocation"].update(value="wiki_db"),
