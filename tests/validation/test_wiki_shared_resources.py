@@ -229,6 +229,13 @@ class ProvisionHelperTests(unittest.TestCase):
             ledger = Path(tmp) / "alias.fence.json"
             mock = _MockQdrant(self.G1)
             spec = self.spec_with(self.G2, self.G3)
+            # A missing ledger is not fence 0: it is refused until initialised.
+            with self.assertRaisesRegex(RuntimeError, "fence ledger is missing"):
+                collection.switch(spec, mock, self.G1, self.G2, fence=(ledger, 2))
+            self.assertEqual(mock.mutations(), [])
+            collection.init_fence(ledger, self.G1)
+            with self.assertRaises(FileExistsError):
+                collection.init_fence(ledger, self.G1)
             # host2 holds the newer lease (token 2) and publishes g0002 first.
             receipt = collection.switch(spec, mock, self.G1, self.G2, fence=(ledger, 2))
             self.assertEqual(receipt["fence"], 2)
@@ -264,6 +271,31 @@ class ProvisionHelperTests(unittest.TestCase):
                 collection.switch(
                     self.spec_with(self.G2), mock, self.G1, self.G2, fence=(link, 5)
                 )
+
+    def test_a_switch_lost_after_the_post_keeps_its_fence(self):
+        import tempfile
+
+        class LostReply(_MockQdrant):
+            def call(self, method, path, body=None):
+                if self.mutations() and path == "/aliases":
+                    raise OSError("connection reset")
+                return super().call(method, path, body)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Path(tmp) / "alias.fence.json"
+            collection.init_fence(ledger, self.G1)
+            spec = self.spec_with(self.G2, self.G3)
+            lost = LostReply(self.G1)
+            with self.assertRaisesRegex(RuntimeError, "not confirmed"):
+                collection.switch(spec, lost, self.G1, self.G2, fence=(ledger, 5))
+            self.assertEqual(lost.alias, self.G2)
+            # The token was spent before the POST: an older one stays refused,
+            # and the next publisher continues from the pending generation.
+            mock = _MockQdrant(lost.alias)
+            with self.assertRaisesRegex(RuntimeError, "stale fencing token"):
+                collection.switch(spec, mock, self.G2, self.G3, fence=(ledger, 5))
+            receipt = collection.switch(spec, mock, self.G2, self.G3, fence=(ledger, 6))
+            self.assertEqual(receipt["fence"], 6)
 
     def test_the_cli_switch_requires_a_fencing_token(self):
         import contextlib

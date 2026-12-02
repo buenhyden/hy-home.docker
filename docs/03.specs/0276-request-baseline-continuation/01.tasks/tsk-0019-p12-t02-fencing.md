@@ -52,7 +52,7 @@ On 2026-12-02 the user asked, in this chat, to run `prompts/hy-home.docker/P12-T
 
 ##### Work Performed
 
-- Implemented the remaining cross-host gap (AC-P12-T02-14, R64-P12-T02-03, R62-04): `collection.py switch` takes `fence=(ledger, token)`, and the CLI requires `--fence` for every switch and rollback. Under the existing single-publisher lock, a token not greater than the highest one in the ledger, or a ledger whose published generation is not the expected one, is refused before any Qdrant call that writes; a successful switch records the token and generation in the ledger (0600, owner-checked, symlink refused) and returns the token in its receipt. The management key exists on one host only, so this CLI is the single mutation path, and the token check, the final alias re-read and the POST share one boundary. Issuing tokens and expiring leases stays with the Wiki application's lease contract (P05-T03). A GET followed by a POST is still not a compare-and-swap in Qdrant; the fence and the single path close that window.
+- Implemented the remaining cross-host gap (AC-P12-T02-14, R64-P12-T02-03, R62-04): `collection.py switch` takes `fence=(ledger, token)`, and the CLI requires `--fence` for every switch and rollback. Under the existing single-publisher lock, a token not greater than the highest one in the ledger, or a ledger whose published generation is not the expected one, is refused before any Qdrant call that writes; a successful switch records the token and generation in the ledger (0600, owner-checked, symlink refused) and returns the token in its receipt. The management key exists on one host only, so this CLI is the single mutation path, and the token check, the final alias re-read and the POST share one boundary. An independent review (read-only, separate context) found that a missing ledger read as fence 0 and that a reply lost after the POST left the ledger behind; both were fixed before merge: a missing ledger is refused and is created once with `--init-fence` for the served generation, the token and the pending target are recorded before the POST so a lost reply cannot reuse the token and the next publisher continues from the generation actually served, and a failure after the POST is reported as sent but not confirmed. Issuing tokens and expiring leases stays with the Wiki application's lease contract (P05-T03). A GET followed by a POST is still not a compare-and-swap in Qdrant; the fence and the single path close that window.
 - Observed the embedding model read-only on the user-confirmed host (R64-P12-T02-04): `embeddinggemma-2:740m` and `embeddinggemma-2:740m-q8_0` share the full digest `f4981a15b998…`, size, quantization Q8_0, architecture, context length, pooling, template, parameters and modelfile; both embed a probe to 768 dimensions with identical leading values, matching the recorded 768-dimension spec and the recorded full digest. The 512 `embedding_length` in the model info is an internal width, not the output dimension. No re-index is needed for the alias.
 - Re-judged the rest without change: Wiki allocation targets stay the dedicated dev-pg database, schema and roles and the Qdrant generation collection behind its alias; `opsflow_dev`, the n8n metadata database, `vault-notes` and the agent memory stores are refused as Wiki allocations (SPEC-0276 TSK-0013); payload index type drift is refused (TSK-0011); the public digest and private readiness are current (`READY`, 2026-12-02); the Docker 1 GiB memory ledger and the Template limits stay apart.
 
@@ -98,13 +98,15 @@ On 2026-12-02 the user asked, in this chat, to run `prompts/hy-home.docker/P12-T
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | E01 | AC-0020 | W19 | automated | New fencing tests before the change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_wiki_shared_resources` | 1 | FAIL | Witnessed RED: 2 errors and 1 failure (no fence argument; the CLI switched without a token) | true | - |
 | E02 | AC-0020 | W19 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_wiki_shared_resources` | 0 | PASS | 17 tests OK, 3 opt-in isolated skipped: a late token is refused with no write, a mismatched ledger generation is refused, a planted symlink is refused and the CLI requires `--fence` | true | E01 |
+| E06 | AC-0020 | W19 | automated | Review findings as tests before the fix | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_wiki_shared_resources` | 1 | FAIL | Witnessed RED: a missing ledger was accepted and a lost reply raised an unhandled error | true | - |
+| E07 | AC-0020 | W19 | automated | Candidate after the fix | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_wiki_shared_resources` | 0 | PASS | 18 tests OK, 3 opt-in isolated skipped | true | E06 |
 | E03 | AC-0020 | W19 | observation | User-confirmed Ollama 0.40.19 on 192.168.0.22:11434, 2026-12-02 | curl, read-only | `/api/tags`, `/api/show` and one `/api/embed` probe for both tags | 0 | PASS | Same full digest, quantization, model info, template and parameters; 768 output dimensions and identical leading values for both | true | - |
 | E04 | AC-0020 | W19 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_wiki_consumer_contract tests.validation.test_wiki_access tests.validation.test_wiki_dispatch tests.validation.test_wiki_operations` | 0 | PASS | The other Wiki suites pass | true | - |
 | E05 | AC-0020 | W19 | automated | Candidate | Python 3.12 (.venv) | `python scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main` | 0 | PASS | No violation; links and lifecycle also checked | true | - |
 
 ##### Resolution Links
 
-E02 resolves E01 with the same check.
+E02 resolves E01 and E07 resolves E06 with the same check.
 
 #### Acceptance Decision
 
@@ -112,7 +114,7 @@ E02 resolves E01 with the same check.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0020 | accept | pending | E02,E03,E04,E05 | #remaining-conditions | - | @buenhyden | - |
+| AC-0020 | accept | pending | E02,E03,E04,E05,E07 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

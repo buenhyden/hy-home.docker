@@ -218,11 +218,17 @@ def publisher_lock(path: Path):
 
 
 def _read_fence(ledger: Path) -> dict:
-    """The fencing ledger: the highest accepted token and the published generation."""
+    """The fencing ledger: the highest spent token and the published generation.
+
+    A missing ledger is refused, never read as fence 0: a lost or relocated
+    ledger would otherwise readmit every expired token.
+    """
     try:
         fd = os.open(ledger, os.O_RDONLY | os.O_NOFOLLOW)
     except FileNotFoundError:
-        return {"fence": 0, "generation": None}
+        raise RuntimeError(
+            "fence ledger is missing; create it with --init-fence"
+        ) from None
     try:
         if os.fstat(fd).st_uid != os.getuid():
             raise RuntimeError("fence ledger is owned by another user")
@@ -230,19 +236,32 @@ def _read_fence(ledger: Path) -> dict:
             state = json.load(handle)
     finally:
         os.close(fd)
-    if type(state.get("fence")) is not int:
+    if (
+        not isinstance(state, dict)
+        or type(state.get("fence")) is not int
+        or not isinstance(state.get("generation"), str)
+    ):
         raise RuntimeError("fence ledger is malformed")
     return state
 
 
-def _write_fence(ledger: Path, fence: int, generation: str) -> None:
+def _write_fence(ledger: Path, state: dict) -> None:
     temporary = ledger.with_name(ledger.name + ".tmp")
     fd = os.open(
         temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600
     )
     with os.fdopen(fd, "w", encoding="utf-8") as handle:
-        json.dump({"fence": fence, "generation": generation}, handle)
+        json.dump(state, handle)
+        handle.flush()
+        os.fsync(handle.fileno())
     os.replace(temporary, ledger)
+
+
+def init_fence(ledger: Path, generation: str) -> None:
+    """Create the ledger once, at fence 0, for the generation the alias serves."""
+    fd = os.open(ledger, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        json.dump({"fence": 0, "generation": generation}, handle)
 
 
 def _alias_target(client: Qdrant, alias: str):
@@ -291,7 +310,9 @@ def switch(
         state = _read_fence(ledger)
         if token <= state["fence"]:
             raise RuntimeError("stale fencing token: a later publisher holds the lease")
-        if state.get("generation") not in (None, expected):
+        # A switch whose reply was lost leaves its target pending; the alias
+        # re-read below decides which of the two it actually serves.
+        if expected not in (state["generation"], state.get("pending")):
             raise RuntimeError("fence ledger records another published generation")
     if _generation(spec, target) <= _generation(spec, expected) and not rollback:
         raise RuntimeError("target generation is not newer; use --rollback")
@@ -316,10 +337,21 @@ def switch(
         {"delete_alias": {"alias_name": spec["alias"]}},
         {"create_alias": {"collection_name": target, "alias_name": spec["alias"]}},
     ]
-    status, _ = client.call("POST", "/collections/aliases", {"actions": actions})
+    if fence is not None:
+        # Spend the token before the write, so a lost reply cannot reuse it.
+        _write_fence(
+            fence[0], {"fence": token, "generation": expected, "pending": target}
+        )
+    try:
+        status, _ = client.call("POST", "/collections/aliases", {"actions": actions})
+        observed = _alias_target(client, spec["alias"]) if status == 200 else None
+    except OSError as error:
+        raise RuntimeError(
+            f"alias switch sent but not confirmed ({error}); the ledger keeps "
+            f"{target} pending, read the alias before the next switch"
+        ) from error
     if status != 200:
         raise RuntimeError(f"alias switch failed ({status})")
-    observed = _alias_target(client, spec["alias"])
     if observed != target:
         raise RuntimeError(f"alias moved to {observed} after the switch")
     receipt = {
@@ -329,8 +361,8 @@ def switch(
         "observed": observed,
     }
     if fence is not None:
-        _write_fence(fence[0], fence[1], target)
-        receipt["fence"] = fence[1]
+        _write_fence(fence[0], {"fence": token, "generation": target})
+        receipt["fence"] = token
     return receipt
 
 
@@ -358,6 +390,11 @@ def main(argv=None) -> int:
         help="monotonic fencing token from the publisher lease; required to switch",
     )
     parser.add_argument(
+        "--init-fence",
+        action="store_true",
+        help="create the fence ledger once for the generation the alias serves",
+    )
+    parser.add_argument(
         "--fence-ledger",
         type=Path,
         default=Path.home() / ".hy-home-qdrant-alias.fence.json",
@@ -382,6 +419,13 @@ def main(argv=None) -> int:
         key = args.key_file.read_text(encoding="utf-8").strip()
         client = Qdrant(args.url, key)
         with publisher_lock(args.lock_file):
+            if args.init_fence:
+                served = _alias_target(client, spec["alias"])
+                if served is None:
+                    raise RuntimeError("no alias; create it before the fence ledger")
+                init_fence(args.fence_ledger, served)
+                print(f"fence ledger created for {served}")
+                return 0
             if args.switch_to:
                 receipt = switch(
                     spec,
