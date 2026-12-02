@@ -93,6 +93,13 @@ def _parser() -> argparse.ArgumentParser:
     )
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--mode", choices=(*tuple(MODE_HANDLERS), "all"))
+    parser.add_argument(
+        "--pending-exit-code",
+        type=int,
+        choices=(3,),
+        default=0,
+        help="exit with this code when only listed pending references remain (CI gate)",
+    )
     mode.add_argument(
         "--impact",
         type=pathlib.PurePosixPath,
@@ -244,7 +251,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if pending:
         print(f"RESULT: PENDING_DISPOSITION for mode {args.mode}; no failure")
-        return 0
+        return args.pending_exit_code
     print(f"PASS: document link mode {args.mode}")
     return 0
 

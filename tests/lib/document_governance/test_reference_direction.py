@@ -274,6 +274,31 @@ class EvaluateTests(unittest.TestCase):
 
 
 class RepositoryTests(unittest.TestCase):
+    def test_the_ci_route_exits_3_only_when_listed_references_remain(self) -> None:
+        import subprocess
+        import sys
+
+        command = [
+            sys.executable,
+            "scripts/validation/check-document-links.py",
+            "--mode",
+            "direction",
+        ]
+        plain = subprocess.run(
+            command, cwd=ROOT, capture_output=True, text=True, check=False
+        )
+        gated = subprocess.run(
+            [*command, "--pending-exit-code", "3"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        pending = bool(rd.load_adoption(ROOT, check_base=False)["pending_disposition"])
+        self.assertEqual(0, plain.returncode)
+        self.assertEqual(3 if pending else 0, gated.returncode)
+        self.assertNotIn("PASS: document link mode", gated.stdout if pending else "")
+
     def test_the_adopted_contract_is_the_shared_one_unchanged(self) -> None:
         adopted = json.loads((ROOT / rd.CONTRACT_PATH).read_text(encoding="utf-8"))
         self.assertEqual("1.0.0", adopted["version"])

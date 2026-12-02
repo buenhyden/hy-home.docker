@@ -454,6 +454,60 @@ class EvidenceStoreTests(unittest.TestCase):
             store.finalize(blocked_reason="blocked_by_prior", require_pass=True)
         self.assertFalse((self.output / "evidence-manifest.json").exists())
 
+    def test_pending_disposition_is_its_own_status_and_never_a_failure(self) -> None:
+        # C07 (owner decision): listed pending references are recorded as
+        # PENDING_DISPOSITION with exit 3, apart from PASS and FAIL.
+        store = self.create()
+        store.initialize_result()
+        store.mark_started("leaf.example", started_at_utc="2026-10-16T00:00:00Z")
+        with self.assertRaisesRegex(EvidenceError, "PENDING_DISPOSITION requires"):
+            store.mark_terminal(
+                "leaf.example",
+                status="PENDING_DISPOSITION",
+                exit_code=0,
+                ended_at_utc="2026-10-16T00:00:01Z",
+                duration_ms=1,
+            )
+        store.mark_terminal(
+            "leaf.example",
+            status="PENDING_DISPOSITION",
+            exit_code=3,
+            ended_at_utc="2026-10-16T00:00:01Z",
+            duration_ms=1,
+            reason="PENDING_DISPOSITION",
+        )
+        store.mark_started("leaf.second", started_at_utc="2026-10-16T00:00:02Z")
+        store.mark_terminal(
+            "leaf.second",
+            status="PASS",
+            exit_code=0,
+            ended_at_utc="2026-10-16T00:00:03Z",
+            duration_ms=1,
+        )
+        store.finalize(blocked_reason="blocked_by_prior", require_pass=True)
+        result = json.loads((self.output / "result.json").read_bytes())
+        self.assertEqual(
+            ["PENDING_DISPOSITION", "PASS"], [row["status"] for row in result["rows"]]
+        )
+
+    def test_a_failure_beside_pending_still_fails_the_required_verdict(self) -> None:
+        store = self.create()
+        store.initialize_result()
+        for gate, status, code in (
+            ("leaf.example", "PENDING_DISPOSITION", 3),
+            ("leaf.second", "FAIL", 1),
+        ):
+            store.mark_started(gate, started_at_utc="2026-10-16T00:00:00Z")
+            store.mark_terminal(
+                gate,
+                status=status,
+                exit_code=code,
+                ended_at_utc="2026-10-16T00:00:01Z",
+                duration_ms=1,
+            )
+        with self.assertRaisesRegex(EvidenceError, "required"):
+            store.finalize(blocked_reason="blocked_by_prior", require_pass=True)
+
     def test_recorded_pass_is_reused_only_for_identical_inputs(self) -> None:
         # Characterization: whole-plan equality predates QA-C07. The toolchain
         # case is the one that proves per-input digests are compared.

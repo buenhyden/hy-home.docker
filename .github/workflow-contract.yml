@@ -510,7 +510,9 @@
       "argv": [
         "--mode",
         "all",
-        "--changed"
+        "--changed",
+        "--pending-exit-code",
+        "3"
       ],
       "cwd": ".",
       "allowed_env_keys": [],
@@ -1662,7 +1664,9 @@
         "argv": [
           "--mode",
           "all",
-          "--changed"
+          "--changed",
+          "--pending-exit-code",
+          "3"
         ],
         "contexts": [
           "local"

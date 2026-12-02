@@ -71,8 +71,15 @@ _MAX_ROW_ARGV = 256
 _IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}\Z")
 _ENV_KEY = re.compile(r"[A-Z_][A-Z0-9_]{0,127}\Z")
 _UTC_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z\Z")
-_TERMINAL_STATUSES = frozenset({"PASS", "FAIL", "ERROR"})
-_CLOSED_STATUSES = frozenset({"PASS", "FAIL", "ERROR", "NOT_RUN", "BLOCKED"})
+# C07: PENDING_DISPOSITION records listed pre-existing references that wait
+# for their P17 removal; it is never a PASS and never a failure.
+PENDING_DISPOSITION = "PENDING_DISPOSITION"
+PENDING_EXIT_CODE = 3
+_TERMINAL_STATUSES = frozenset({"PASS", "FAIL", "ERROR", PENDING_DISPOSITION})
+_CLOSED_STATUSES = frozenset(
+    {"PASS", "FAIL", "ERROR", "NOT_RUN", "BLOCKED", PENDING_DISPOSITION}
+)
+_REQUIRED_STATUSES = frozenset({"PASS", PENDING_DISPOSITION})
 _CONTROLLER_INPUTS = (
     ".github/workflow-contract.yml",
     "scripts/requirements-controller.lock",
@@ -1040,11 +1047,15 @@ class EvidenceStore:
         artifact: Mapping[str, object] | None = None,
     ) -> None:
         if status not in _TERMINAL_STATUSES:
-            raise EvidenceError("terminal status must be PASS, FAIL, or ERROR")
+            raise EvidenceError(
+                "terminal status must be PASS, FAIL, ERROR or PENDING_DISPOSITION"
+            )
         if isinstance(exit_code, bool) or not isinstance(exit_code, int):
             raise EvidenceError("exit_code must be an integer")
         if status == "PASS" and exit_code != 0:
             raise EvidenceError("PASS requires exit_code 0")
+        if status == PENDING_DISPOSITION and exit_code != PENDING_EXIT_CODE:
+            raise EvidenceError("PENDING_DISPOSITION requires exit_code 3")
         if (
             isinstance(duration_ms, bool)
             or not isinstance(duration_ms, int)
@@ -1093,8 +1104,10 @@ class EvidenceStore:
             raise EvidenceError("cannot finalize while a gate is STARTED")
         if not statuses <= _CLOSED_STATUSES:
             raise EvidenceError("execution result contains an unknown status")
-        if require_pass and statuses != {"PASS"}:
-            raise EvidenceError("each required gate must record PASS")
+        if require_pass and not statuses <= _REQUIRED_STATUSES:
+            raise EvidenceError(
+                "each required gate must record PASS or PENDING_DISPOSITION"
+            )
         replacement = {
             **document,
             "complete": True,
