@@ -595,7 +595,12 @@ class IsolatedApiStubTests(unittest.TestCase):
         "job_id": "string",
     }
     OLD_KEY = "source-refresh:2026-01-01"
-    OLD_BODY = json.dumps({"job_type": "source-refresh", "idempotency_key": OLD_KEY})
+    # The flow builds bodies with JSON.stringify, and n8n sends a JSON body
+    # compactly, so the planted body uses the same compact form.
+    OLD_BODY = json.dumps(
+        {"job_type": "source-refresh", "idempotency_key": OLD_KEY},
+        separators=(",", ":"),
+    )
 
     def setup_workflow(self, row):
         table = {"__rl": True, "mode": "name", "value": "wiki_dispatch_intent"}
@@ -754,6 +759,10 @@ class IsolatedApiStubTests(unittest.TestCase):
         self.assertEqual(["POST"], self.methods(calls, 1))
         self.assertEqual(calls[1]["key"], self.OLD_KEY)
         self.assertEqual(calls[1]["body"], self.OLD_BODY)
+        self.assertEqual(
+            hashlib.sha256(calls[1]["body"].encode()).hexdigest(),
+            self.planted("unknown")["payload_digest"],
+        )
 
     def test_a_masked_404_keeps_the_outcome_unknown(self):
         calls, _ = self.run_sequence(
