@@ -1,13 +1,13 @@
 ---
 title: "Qdrant"
-version: "2.4.0"
+version: "2.5.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-02"
 created: "2025-11-12"
 ---
 
@@ -91,8 +91,8 @@ qdrant/
 1. 정의 파일의 `collection`을 다음 세대(예: `-g0002`)로, `embedding`을 새 값으로 바꾸고 `generations`에 그 세대의 fingerprint를 더합니다.
 2. `collection.py --generation-only`로 새 세대와 index만 만듭니다. alias는 이전 세대를 계속 가리킵니다.
 3. 수집기가 새 세대를 채우고, 앱이 검색 결과를 이전 세대와 비교해 통과시킵니다. 차원이 다른 vector는 Qdrant가 거부합니다.
-4. `collection.py --switch-from <이전> --switch-to <새>`로 alias를 한 번의 요청 안에서 옮깁니다. 전환은 단일 게시자 잠금(`--lock-file`) 안에서 하고, 요청 직전에 alias를 다시 읽습니다. alias가 예상한 세대를 가리키지 않거나, 대상 세대가 없거나, vector 설정이나 index 자료형이 다르거나, 대상이 이전 세대보다 오래되었으면 거부합니다. 전환 뒤 다시 읽은 alias를 receipt의 `observed`로 출력합니다. alias가 없는 독립 복원 대상은 전환이 아니라 `collection.py <spec>`로 alias를 만듭니다. 잠금은 같은 호스트의 게시자만 직렬화하므로, 다른 호스트의 게시자는 Wiki 앱의 lease·fencing 계약(v6.1 P05-T03)을 따라야 합니다.
-5. 문제가 생기면 `--switch-from <새> --switch-to <이전> --rollback`으로 되돌립니다. 이전 세대는 되돌릴 필요가 없다고 확인될 때까지 지우지 않습니다.
+4. `collection.py --switch-from <이전> --switch-to <새> --fence <토큰>`으로 alias를 한 번의 요청 안에서 옮깁니다. 전환은 단일 게시자 잠금(`--lock-file`) 안에서 하고, 요청 직전에 alias를 다시 읽습니다. alias가 예상한 세대를 가리키지 않거나, 대상 세대가 없거나, vector 설정이나 index 자료형이 다르거나, 대상이 이전 세대보다 오래되었으면 거부합니다. 전환 뒤 다시 읽은 alias를 receipt의 `observed`로 출력합니다. alias가 없는 독립 복원 대상은 전환이 아니라 `collection.py <spec>`로 alias를 만듭니다. 전환에는 게시자 lease가 준 단조 증가 fencing 토큰(`--fence`)이 필수입니다. 원장(`--fence-ledger`, 기본 `~/.hy-home-qdrant-alias.fence.json`, 0600)은 처음 한 번 `--init-fence`로 현재 alias 세대에 대해 만들며, 원장이 없으면 토큰 0으로 보지 않고 전환을 거부합니다. 같은 잠금 안에서 원장의 가장 큰 토큰 이하이거나 예상 세대가 원장의 게시 세대·보류 세대와 다르면 쓰기 전에 거부합니다. 요청 전에 토큰과 보류 대상을 원장에 먼저 기록하므로, 응답이 유실되어도 그 토큰은 다시 쓸 수 없고 결과는 "sent but not confirmed"로 보고됩니다. 이때는 alias를 읽어 실제 세대를 `--switch-from`으로 두고 새 토큰으로 진행합니다. 관리 키는 이 호스트에만 있으므로 alias를 바꾸는 경로는 이 하나뿐이며, lease 만료와 토큰 발급은 Wiki 앱의 lease 계약(P05-T03)이 맡습니다.
+5. 문제가 생기면 `--switch-from <새> --switch-to <이전> --rollback --fence <토큰>`으로 되돌립니다. 이전 세대는 되돌릴 필요가 없다고 확인될 때까지 지우지 않습니다.
 
 자원 자체를 되돌리려면 alias를 지운 뒤 세대 collection을 지웁니다. 둘 다 관리 키로만 할 수 있고, 다른 collection은 건드리지 않습니다.
 
