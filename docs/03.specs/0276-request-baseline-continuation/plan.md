@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.17.0
+version: 0.18.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -80,10 +80,11 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W14 | Make allocation, the history check and package retirement read the current namespace, rehearse SPEC-0001 issuance, and refresh the P17 conditions | None | TSK-0014 | `scripts/lib/document_governance/identity_history.py`, `metadata/reference.py`, `spec_packages.py`, the profile schema, their tests, DOCUMENTATION-PROTOCOL, SPEC-0212 TSK-0114, this package | AC-0015 | C-15 |
 | W15 | Judge current readiness and close the traceability table in the P16 ledger | None | TSK-0015 | SPEC-0212 TSK-0114, this package | AC-0016 | C-16 |
 | W16 | Re-judge the accepted Wiki-consumption features for P12-I01 of LLM Wiki v6.5 | None | TSK-0016 | This package | AC-0017 | C-17 |
+| W17 | Re-judge the legacy and retired Wiki-consumption items for P12-L01 of LLM Wiki v6.5 | None | TSK-0017 | This package | AC-0018 | C-18 |
 
 ##### Dependency Edges
 
-W1 to W16 are independent. Rollback is reverting each merge commit.
+W1 to W17 are independent. Rollback is reverting each merge commit.
 
 #### Verification Plan
 
@@ -106,6 +107,7 @@ W1 to W16 are independent. Rollback is reverting each merge commit.
 | C-15 | Allocation, the history check and package retirement read the current namespace, and active obligations still block the cutover | Selected identity history, Spec Package and Registry regressions, a throwaway-worktree rehearsal, a read-only retirability count, document checks | Repository and a removed throwaway worktree | After the change | Automated and observation |
 | C-16 | The P16 ledger shows current readiness with separate fields and keeps `P17_READY:false` while conditions are open | Read-only current observations (store guards on copies, observe report, private readiness, this session's hooks), document checks | This host and session | After the change | Observation and automated |
 | C-17 | Each accepted Docker engine, runner, resource and operations feature has a current disposition; no improvement is claimed without a same-baseline measurement | Wiki suites, read-only current observations, document checks | Repository and this host | After the change | Automated and observation |
+| C-18 | Each legacy, deprecated or retired Docker engine, runner, resource and operations item has a current disposition with its consumers and retention; nothing retired is restored and nothing in use is removed | Runner isolation tests, read-only repository and host observations, document checks | Repository and this host | After the change | Automated and observation |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 
