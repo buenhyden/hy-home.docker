@@ -1,13 +1,13 @@
 ---
 title: "Alloy Usage Guide"
-version: "2.2.0"
+version: "2.2.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-02"
+updated: "2026-12-03"
 layer: "operations"
 artifact_id: "GDE-0040"
 parent_ids:
@@ -119,7 +119,7 @@ Docker socket 접근은 민감하며, Hermes 수신기는 `Authorization: Bearer
 - 애플리케이션 instrumentation은 가능한 OTLP endpoint를 쓴다. gRPC는 `alloy:4317`, HTTP는 `alloy:4318`이다. 현재 선언된 내부 송신자는 n8n main과 `n8n-worker`(OTLP/HTTP `alloy:4318`, `obs_net`)다.
 - Hermes agent(host systemd user unit `hermes-gateway.service`, 컨테이너 아님)는 `config.home.alloy`의 인증 수신기로만 보낸다. Hermes 설정 `monitoring.export.otlp`의 endpoint를 `http://127.0.0.1:4320`으로 두고 `Authorization: Bearer` header 값을 `secrets/observability/alloy/hermes_otlp_token.txt`에서 읽게 한다. `monitoring.gateway_health_export`도 같은 endpoint를 쓴다. Metric은 누적(cumulative) temporality로 export해야 하며, 로그는 `{service_name=~"hermes-(agent|gateway)"}`, trace는 `service.name =~ "hermes-(agent|gateway)"`로 Grafana `Applications/hermes-agent`에서 본다. token 파일은 소유자가 만들고 값은 어디에도 쓰지 않는다.
 - 서버 B의 OpenClaw gateway는 Traefik route `openclaw-otlp`(`https://otlp.${DEFAULT_URL}`, 출발지 `192.168.0.22`/32)를 거쳐 `config.home.alloy`의 인증 수신기 `openclaw`(4321, host 비공개, secret `openclaw_otlp_token`)로 trace·metric·log를 보낸다. 서버 B 설정 항목은 [RUN-0040](../../03.runbooks/07.observability/0040-alloy.md) 5단계에 있다.
-- hy-home.k8s의 in-cluster Alloy는 LAN `${HOST_LAN_BIND_IP}:4322`의 인증 수신기 `k8s`(secret `k8s_otlp_token`)로 trace·metric·log를 보낸다. 모든 신호에 `cluster="hy-k8s"`가 붙고 metric label은 허용 목록만 남는다. k8s 쪽 설정은 hy-home.k8s의 ADR이 소유한다.
+- hy-home.k8s의 in-cluster Alloy는 LAN `${HOST_LAN_BIND_IP}:4322`의 인증 수신기 `k8s`(secret `k8s_otlp_token`)로 trace·metric·log를 보낸다. 모든 신호에 `cluster="hy-k8s"`가 붙는다. metric label은 그대로 통과하고, log는 k8s resource attribute를 `namespace`·`pod`·`container`·`node` label로 바꾸며 `app`·`env`·`job`은 보낸 경우 label이 된다. k8s 쪽 설정은 hy-home.k8s의 ADR이 소유한다.
 - Pipeline debugging은 Alloy UI `https://alloy.${DEFAULT_URL}`에서 한다. **Graph View**에서 component 연결과 error state를, **Component Details**에서 target, receiver, exporter 상태를 본다.
 - 설정이나 collector health만으로 전달 성공을 판정하지 않는다. backend에서 실제 수신을 확인한다.
 

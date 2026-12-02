@@ -1,13 +1,13 @@
 ---
 title: "Service Integration, Security, and Operations Specification"
-version: "2.8.0"
+version: "2.9.0"
 type: "sdlc/spec"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-02"
+updated: "2026-12-03"
 layer: "specs"
 artifact_id: "SPEC-0204"
 parent_ids:
@@ -703,6 +703,14 @@ Missing permission or target defers only the dependent operation.
     sender cannot choose, metrics keep a fixed label allow-list, and the
     unauthenticated 4317/4318 receiver stays for its other users. TSK-0029 owns
     W90.
+31. Before hy-home.k8s moves its three signals to the `k8s` receiver, metric
+    labels pass as on the earlier remote_write path with only `cluster` forced
+    to `hy-k8s` (owner decision 2026-12-03, replacing criterion 30's label
+    allow-list), and log resource attributes `k8s.namespace.name`,
+    `k8s.pod.name`, `k8s.container.name` and `k8s.node.name` become the Loki
+    labels `namespace`, `pod`, `container` and `node`, with `app`, `env` and
+    `job` as labels when sent, so the current k8s queries keep working.
+    TSK-0030 owns W91.
 <!-- markdownlint-enable MD029 -->
 
 ##### Evidence Requirements
