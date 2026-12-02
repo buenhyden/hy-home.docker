@@ -1,6 +1,6 @@
 ---
 title: "P16 Acceptance Task"
-version: "0.9.0"
+version: "0.10.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -136,7 +136,7 @@ checker PASS or a merge is none of the last two.
 | P10 sessions (164) | Capture and analysis registered | Pass | Scheduled run and both providers' capture (TSK-0108) | observe report: 38 captured events since 15:00 UTC, 0 capture failures, 2 incomplete sessions (known capture gap); analysis timer last `success` 2026-12-01 18:00 UTC, next set | Accepted 2026-12-01 | None |
 | P12 parallel (166) | Native dispatch registered; CLI worker retired | Pass | Native two-child run (SPEC-0276 TSK-0005 E08) | No native run in the default state folder (observe report) | Accepted 2026-12-02 | None |
 | C02A hooks and guards (AC-0005) | 7 Claude hook events, Codex hooks | Pass | Claude hook output (SPEC-0276 TSK-0004 E08) | In this session: the destructive-command fact gate and the secret-read rule blocked commands, the brief gate refused unbound edits; capture failures 0 | Accepted 2026-12-02 | None |
-| C03A skills (AC-0007) | 24 canonical skills, 24 Claude adapters, all with model invocation disabled | Pass | None native | Discovery: this session's prompt hook listed matching canonical skills; representative execution NOT_RUN: a Claude adapter runs only when the user invokes it | Accepted 2026-12-02 | `P17_READY:false` reason until one representative skill is invoked and observed |
+| C03A skills (AC-0007) | 24 canonical skills, 24 Claude adapters, all with model invocation disabled | Pass | None native | Discovery: this session's prompt hook listed matching canonical skills; representative execution observed: the user invoked `/policy-gate-agent` and the adapter ran the canonical skill, which failed closed with no change named (SPEC-0276 TSK-0015 E07) | Accepted 2026-12-02 | None |
 | C04 SQLite purposes (AC-0008) | Five stores with separate tables | Pass | Store migration and round trip (TSK-0082) | `refuse_foreign` refused the memory, capture and analysis guards on copies of foreign stores (`STORE_PURPOSE_MISMATCH`), bytes unchanged; Wiki allocations naming a workspace store are refused (SPEC-0276 TSK-0013) | Accepted 2026-12-02 | None; a live Wiki mount stays NOT_RUN under SPEC-0274 |
 | W10 backup (148) | Timer and offsite copy | - | Four daily runs with offsite copy (TSK-0092) | Timer last `success` 2026-12-01 18:51 UTC, next set | Pending | `P17_READY:false` until the remote forget-prune after the R2 lock |
 | W08 memory copies (138) | RUN-0021 section 8.5.1 | - | Removal refused by the R2 lock (2026-11-19) | Not re-attempted before 2026-12-10 | Pending | `P17_READY:false` until the 30 copies are removed |
@@ -162,7 +162,7 @@ TSK-0052, TSK-0082 and TSK-0092 and SPEC-0218 TSK-0002 hold real open work.
 
 `P17_READY:false`. Reasons: 138 and 148 (locked R2 copies), the SPEC-0274
 Wiki integration with its registry binding and live allocation (private
-readiness is READY since 2026-12-02), the five open Stage 03 packages, and the representative skill run.
+readiness is READY since 2026-12-02) and the five open Stage 03 packages.
 Not selected and not a reason: the K8s Wiki (NOT_SELECTED).
 
 ###### Lifecycle Events
@@ -237,7 +237,7 @@ The cutover consumers are ready (SPEC-0276 TSK-0014): six Stage 03 packages
 cutover until their obligations close. The locked R2 copies and any worktree,
 stash or branch that is not this task's are required conditions to resolve
 with their owners, never temporary items to delete; on 2026-12-02 the primary
-checkout was the only worktree and no stash existed. A representative project skill run is also still NOT_RUN (C12 readiness table); the owner closes it by invoking one skill, for example `/policy-gate-agent`, in a native session.
+checkout was the only worktree and no stash existed.
 
 #### Handoff
 
