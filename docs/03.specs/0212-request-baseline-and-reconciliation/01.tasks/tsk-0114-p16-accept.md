@@ -1,6 +1,6 @@
 ---
 title: "P16 Acceptance Task"
-version: "0.10.0"
+version: "0.11.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-02"
+updated: "2026-12-03"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0114"
 parent_ids:
@@ -104,10 +104,10 @@ environment E, owner acceptance A):
 | SPEC-0274 AC-0032 to AC-0034 | WIKI-07 | preparation done | TSK-0007 E04 to E06 NOT_RUN (no Wiki application) | pending | Wiki application, live allocation approval, credentials, route, OTLP receiver and MCP entries, then E04 to E06 (TSK-0007 Remaining Conditions; Q05) |
 | SPEC-0274 open fields | P12-T02, T03, T04 | prepared | private Blog source READY since 2026-12-02; `source_registry` binding PLANNED_OUTPUT (wiki-app); live DB, role and collection NOT_RUN (TSK-0011); n8n runner refusal and API-stub runs passed on 2026-12-02, while n8n accepts a runner of another release at run time and the static pin holds that rule (SPEC-0276 TSK-0013 E04, E06); Wiki restore E07 NOT_RUN (TSK-0013) | n/a | each closes in its owner Task; none is settled by a public checker PASS or a merge |
 
-Cutover readiness: **not ready** (2026-12-01). 153 and 164 are accepted in
-their owner Tasks. Required boundaries stay open for 138 and 148 (R2 lock),
-162 (P08 identical-check rule) and 166 (owner acceptance), and for the
-SPEC-0274 integration criteria AC-0032 to AC-0034 that Q05 places before
+Cutover readiness: **not ready** (2026-12-01, refreshed 2026-12-03). 153,
+164, 162 and 166 are accepted in their owner Tasks (162 and 166 on
+2026-12-02). Required boundaries stay open for 138 and 148 (R2 lock) and for
+the SPEC-0274 integration criteria AC-0032 to AC-0034 that Q05 places before
 P17. SPEC-0274 AC-0031, AC-0035 and AC-0038 to AC-0042 are accepted with
 their isolated runs (TSK-0011 E16, TSK-0012 E10, TSK-0013 E11 and E12), and
 PR #1384 to #1388 are merged; none of these is repeated. After package
@@ -141,7 +141,7 @@ checker PASS or a merge is none of the last two.
 | W10 backup (148) | Timer and offsite copy | - | Four daily runs with offsite copy (TSK-0092) | Timer last `success` 2026-12-01 18:51 UTC, next set | Pending | `P17_READY:false` until the remote forget-prune after the R2 lock |
 | W08 memory copies (138) | RUN-0021 section 8.5.1 | - | Removal refused by the R2 lock (2026-11-19) | Not re-attempted before 2026-12-10 | Pending | `P17_READY:false` until the 30 copies are removed |
 | SPEC-0274 Wiki integration (AC-0032 to AC-0034) | Contract and preparation | Wiki consumer and dispatch suites pass | Isolation runs (TSK-0002 to TSK-0005) | `--private-readiness`: `READY` since the 2026-12-02 rebind with the supplied listing; `source_registry` binding PLANNED_OUTPUT; live allocation NOT_RUN; no Wiki application | Pending | `P17_READY:false` until the real integration is observed and accepted; never replaced by a disposition |
-| Stage 03 packages | Cutover consumers ready (SPEC-0276 TSK-0014) | Pass | - | After the 2026-12-02 review, 5 of 14 packages hold open members: 0204 (TSK-0005, 0006, 0014, 0024), 0212 (TSK-0052, 0082, 0092, this Task), 0218 (TSK-0002), 0274 (TSK-0007), 0276 (TSK-0015) | - | `P17_READY:false` until each obligation closes |
+| Stage 03 packages | Cutover consumers ready (SPEC-0276 TSK-0014) | Pass | - | On 2026-12-03, 5 of 14 packages hold open members: 0204 (TSK-0005, 0006, 0014, 0024, 0030), 0212 (TSK-0052, 0082, 0092, this Task), 0218 (TSK-0002), 0274 (TSK-0007), 0276 (TSK-0023, the C01 to C12 re-review); SPEC-0276 TSK-0001 to TSK-0022 are completed (2026-12-03) | - | `P17_READY:false` until each obligation closes |
 
 Stage 03 review on 2026-12-02 (owner decisions in chat): completed SPEC-0212
 TSK-0042, TSK-0048 and TSK-0049 (every criterion decided), SPEC-0204 TSK-0018
@@ -162,7 +162,8 @@ TSK-0052, TSK-0082 and TSK-0092 and SPEC-0218 TSK-0002 hold real open work.
 
 `P17_READY:false`. Reasons: 138 and 148 (locked R2 copies), the SPEC-0274
 Wiki integration with its registry binding and live allocation (private
-readiness is READY since 2026-12-02) and the five open Stage 03 packages.
+readiness is READY since 2026-12-02) and the five open Stage 03 packages
+(0204, 0212, 0218, 0274, 0276; refreshed 2026-12-03).
 Not selected and not a reason: the K8s Wiki (NOT_SELECTED).
 
 ###### Lifecycle Events
@@ -224,16 +225,26 @@ E08 resolves E07 and E09 resolves E05.
 
 ##### Remaining Conditions
 
+Superseded statements in completed Tasks, recorded here because their bodies
+are closed (C01 to C12 re-review, 2026-12-03, SPEC-0276 TSK-0023): SPEC-0212
+TSK-0106 still names E10 and E29 under Next Owner and keeps a 2026-12-01
+"stays pending" line, but E17 and E31 resolved them and criterion 162 was
+accepted on 2026-12-02; SPEC-0276 TSK-0005 still says criterion 166 needs
+acceptance, accepted on 2026-12-02 (SPEC-0212 TSK-0110); SPEC-0276 TSK-0015
+says the representative skill run "stays a P17 reason", which its own E07
+closed.
+
 P17 starts only when these close (refreshed 2026-12-02, C11): 138 and 148, by
 removing the 30 locked R2 memory copies once each object actually unlocks
 (around 2026-12-10; the date alone settles nothing) under RUN-0021 section
 8.5.1, and the remote forget-prune check; and SPEC-0274 AC-0032 to AC-0034, by
 the Wiki application and E04 to E06 (TSK-0007). Criterion 162 was accepted on
-2026-12-02. The private Blog source (`NOT_READY`), the `source_registry`
-binding, live allocation and the Wiki restore stay open with the owners named
+2026-12-02. The private Blog source is `READY` since 2026-12-02; the
+`source_registry` binding, live allocation and the Wiki restore stay open with the owners named
 in RUN-0112; the runner refusal and API-stub runs passed (SPEC-0276 TSK-0013).
-The cutover consumers are ready (SPEC-0276 TSK-0014): six Stage 03 packages
-(0204, 0212, 0218, 0263, 0274, 0276) still hold open members and block the
+The cutover consumers are ready (SPEC-0276 TSK-0014): five Stage 03 packages
+(0204, 0212, 0218, 0274, 0276) still hold open members on 2026-12-03; 0263
+closed on 2026-12-02 and block the
 cutover until their obligations close. The locked R2 copies and any worktree,
 stash or branch that is not this task's are required conditions to resolve
 with their owners, never temporary items to delete; on 2026-12-02 the primary

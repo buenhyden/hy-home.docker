@@ -200,6 +200,31 @@ def refuse_foreign(path: Path, own: frozenset[str]) -> None:
 CAPTURE_TABLES = frozenset({"events", "capture_meta", "rekeyed", "ingest", "sessions"})
 
 
+def refuse_other_workspace(path: Path, workspace_id: str) -> None:
+    """Refuse a store that already holds another workspace's events (D04A).
+
+    Read-only and before any pragma or write; a new or empty store passes.
+    """
+    if not path.exists() or path.is_symlink() or path.stat().st_size == 0:
+        return
+    source = sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True)
+    try:
+        if not source.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='events'"
+        ).fetchone():
+            return
+        other = source.execute(
+            "SELECT 1 FROM events WHERE workspace_id <> ? LIMIT 1", (workspace_id,)
+        ).fetchone()
+    finally:
+        source.close()
+    if other:
+        raise OSError(
+            f"WORKSPACE_MISMATCH: {path.name} holds events of another workspace;"
+            " nothing was changed"
+        )
+
+
 def connect(directory: Path) -> sqlite3.Connection:
     if directory.is_symlink():
         raise OSError("capture directory is a symbolic link")
@@ -565,6 +590,7 @@ def enqueue(
     if marker is None:
         marker = uuid.uuid4().hex  # nothing stable to retry on
     event_id = event_key(provider, session, event, marker)
+    refuse_other_workspace(directory / STORE_NAME, workspace_id)
     connection = connect(directory)
     try:
         connection.execute("BEGIN IMMEDIATE")

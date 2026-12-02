@@ -201,7 +201,11 @@ class CaptureTests(unittest.TestCase):
         self.prompt("one")
         self.prompt("two", session="s2")
         capture.enqueue(
-            "Stop", {"session_id": "s1", "turn_id": "t"}, "claude", self.directory, "w"
+            "Stop",
+            {"session_id": "s1", "turn_id": "t"},
+            "claude",
+            self.directory,
+            "workspace",
         )
         connection = capture.connect(self.directory)
         sequences = [
@@ -241,7 +245,7 @@ class CaptureTests(unittest.TestCase):
             ((long, "2026-11-20T00:00:01.500Z"), (None, "2026-11-20T00:00:00+00:00"))
         ):
             old.execute(
-                "INSERT INTO events VALUES (?, 'w', 'claude', NULL, 's1', ?,"
+                "INSERT INTO events VALUES (?, 'workspace', 'claude', NULL, 's1', ?,"
                 " 'UserPromptSubmit', 'hook', NULL, ?, ?, NULL, NULL, ?, ?, 0)",
                 (f"e{number}", number, when, when.replace(".500Z", "+00:00"),
                  prompt, capture.digest(prompt or "")),
@@ -486,6 +490,34 @@ class StorePurposeTests(unittest.TestCase):
         with self.assertRaisesRegex(OSError, "STORE_PURPOSE_MISMATCH"):
             capture.connect(directory)
         self.assertEqual(before, _digest(path))
+
+    def test_capture_refuses_a_store_of_another_workspace_unchanged(self):
+        # C04 (D04A), owner decision 2026-12-03: a store holding another
+        # workspace's events is refused before any pragma or write.
+        directory = self.base / ".workspace-capture"
+        payload = {"session_id": "s1", "prompt": "hello", "turn_id": "t1"}
+        capture.enqueue("UserPromptSubmit", payload, "claude", directory, "other")
+        path = directory / capture.STORE_NAME
+        before = _digest(path)
+        with self.assertRaisesRegex(OSError, "WORKSPACE_MISMATCH"):
+            capture.enqueue(
+                "UserPromptSubmit",
+                {**payload, "turn_id": "t2"},
+                "claude",
+                directory,
+                "workspace",
+            )
+        self.assertEqual(before, _digest(path))
+        # The same workspace keeps writing.
+        self.assertIsNotNone(
+            capture.enqueue(
+                "UserPromptSubmit",
+                {**payload, "turn_id": "t3"},
+                "claude",
+                directory,
+                "other",
+            )
+        )
 
 
 if __name__ == "__main__":
