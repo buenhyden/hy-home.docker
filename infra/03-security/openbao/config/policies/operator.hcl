@@ -127,6 +127,16 @@ path "secret/metadata/platform/notifications" {
   capabilities = ["read"]
 }
 
+# hy-home.k8s OTLP bearer token for the Alloy k8s receiver (OBS-019): copy it
+# from HOME and rotate it without a root session.
+path "secret/data/platform/k8s-otlp" {
+  capabilities = ["create", "read", "update"]
+}
+
+path "secret/metadata/platform/k8s-otlp" {
+  capabilities = ["read"]
+}
+
 # hy-home.k8s rebuild: point Kubernetes auth at the new API server and CA,
 # then issue a bootstrap token through its role (policy k8s-bootstrap only).
 path "auth/kubernetes/config" {

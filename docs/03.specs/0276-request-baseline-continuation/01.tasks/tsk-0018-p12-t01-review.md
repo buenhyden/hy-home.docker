@@ -1,14 +1,14 @@
 ---
 title: "P12-T01 Readiness Refresh Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-02"
+updated: "2026-12-03"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0018"
 parent_ids:
@@ -84,6 +84,7 @@ On 2026-12-02 the user asked, in this chat, to run `prompts/hy-home.docker/P12-T
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0018 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0018 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0018 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -111,11 +112,11 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0019 | accept | pending | E01,E02,E03,E04,E05 | #remaining-conditions | - | @buenhyden | - |
+| AC-0019 | accept | accepted | E01,E02,E03,E04,E05 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-Owner acceptance. The open product conditions above are not settled by this refresh.
+The owner, @buenhyden, accepted this criterion in chat on 2026-12-03, within the evidence above; the items this record leaves NOT_RUN, blocked or with another owner stay open with those owners. Owner acceptance. The open product conditions above are not settled by this refresh.
 
 #### Handoff
 
