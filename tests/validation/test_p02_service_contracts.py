@@ -118,7 +118,8 @@ LAN_ALLOWED = {
     "traefik": {80, 443},
     "loki": {3100},
     "tempo": {3200},
-    "alloy": {4317, 4318},
+    # 4322: authenticated k8s OTLP/HTTP receiver (operator decision 2026-12-02).
+    "alloy": {4317, 4318, 4322},
     "mng-valkey": {6379},
 }
 

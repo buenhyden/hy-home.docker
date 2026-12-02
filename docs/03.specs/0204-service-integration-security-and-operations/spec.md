@@ -1,13 +1,13 @@
 ---
 title: "Service Integration, Security, and Operations Specification"
-version: "2.7.0"
+version: "2.8.0"
 type: "sdlc/spec"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0204"
 parent_ids:
@@ -696,6 +696,13 @@ Missing permission or target defers only the dependent operation.
     (unpublished port 4321) checks its own bearer token, and the signals reach
     Tempo, Prometheus (`service_name="openclaw-gateway"`) and Loki, shown on a
     Grafana dashboard. TSK-0028 owns W89.
+30. The hy-home.k8s cluster's in-cluster Alloy sends traces, metrics and logs
+    to HOME over OTLP/HTTP only: Alloy's `k8s` receiver, published on the LAN
+    address at port 4322, checks its own bearer token (`k8s_otlp_token`) and
+    answers 401 without it; every signal carries `cluster="hy-k8s"`, which the
+    sender cannot choose, metrics keep a fixed label allow-list, and the
+    unauthenticated 4317/4318 receiver stays for its other users. TSK-0029 owns
+    W90.
 <!-- markdownlint-enable MD029 -->
 
 ##### Evidence Requirements
@@ -714,10 +721,10 @@ Missing permission or target defers only the dependent operation.
 
 - [P08 operations-document layout Task](01.tasks/tsk-0015-p08-operations-document-layout.md)
 
-- [Current request reconciliation](../0212-request-baseline-and-reconciliation/spec.md)
+- Current request reconciliation: `docs/03.specs/0212-request-baseline-and-reconciliation/spec.md`
 - [REQ-0027](../../01.requirements/0027-home-development-host.md)
-- [AD-0031](../../02.architecture/01.descriptions/0031-home-development-host.md)
-- [ADR-0062](../../02.architecture/02.decisions/0062-home-lab-membership.md)
+- AD-0031: `docs/02.architecture/01.descriptions/0031-home-development-host.md`
+- ADR-0062: `docs/02.architecture/02.decisions/0062-home-lab-membership.md`
 - [REQ-0026](../../01.requirements/0026-document-retention-and-retirement.md)
 - [AD-0030](../../00.workspace/02.architecture/01.descriptions/0030-document-lifecycle-governance.md)
 - [ADR-0037](../../00.workspace/02.architecture/02.decisions/0037-package-disposition-wait-and-task-cancellation.md)

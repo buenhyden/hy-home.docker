@@ -150,42 +150,6 @@
       "remove_at": "P17"
     },
     {
-      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/plan.md",
-      "source_content_hash": "sha256:36e192e7c23cdf0d06b81c5382da7b81322e2e932d0aa3cf3480290919904b15",
-      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/plan.md",
-      "anchor": "",
-      "owner": "@buenhyden",
-      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
-      "remove_at": "P17"
-    },
-    {
-      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/spec.md",
-      "source_content_hash": "sha256:d842e87294eb8dddfde9fefaebc8a2aa0d58dc209e14d1a2e95e3a4bf59c847b",
-      "normalized_target": "docs/02.architecture/01.descriptions/0031-home-development-host.md",
-      "anchor": "",
-      "owner": "@buenhyden",
-      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
-      "remove_at": "P17"
-    },
-    {
-      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/spec.md",
-      "source_content_hash": "sha256:d842e87294eb8dddfde9fefaebc8a2aa0d58dc209e14d1a2e95e3a4bf59c847b",
-      "normalized_target": "docs/02.architecture/02.decisions/0062-home-lab-membership.md",
-      "anchor": "",
-      "owner": "@buenhyden",
-      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
-      "remove_at": "P17"
-    },
-    {
-      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/spec.md",
-      "source_content_hash": "sha256:d842e87294eb8dddfde9fefaebc8a2aa0d58dc209e14d1a2e95e3a4bf59c847b",
-      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
-      "anchor": "",
-      "owner": "@buenhyden",
-      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
-      "remove_at": "P17"
-    },
-    {
       "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0001-request-baseline-and-inventory.md",
       "source_content_hash": "sha256:6dab663bfa7670e13ebd0c10174ea18eb7c9dbb20258b74db8fdff8fb7407a42",
       "normalized_target": "docs/02.architecture/decisions/0047-dev-timescale-influx-retirement-and-load-tools.md",
@@ -622,15 +586,6 @@
       "source_content_hash": "sha256:209db81604f76815a4d5c267c46e15b188016f316c78cd46de3308d210ef996c",
       "normalized_target": "docs/02.architecture/02.decisions/0028-local-isolated-readiness-evidence.md",
       "anchor": "",
-      "owner": "@buenhyden",
-      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
-      "remove_at": "P17"
-    },
-    {
-      "source_path": "docs/90.references/01.research/0002-agentic-engineering-research-pack/m0021-local-docker-service-consolidation.md",
-      "source_content_hash": "sha256:a353ea9d0a2d509a464b050dec6d3fbcdf0fdd91d6376becf65ce130990e378c",
-      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0016-p10-opsflow-acceptance.md",
-      "anchor": "coord-request-1130-source-reconciliation-2026-10-12",
       "owner": "@buenhyden",
       "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
       "remove_at": "P17"

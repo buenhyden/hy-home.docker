@@ -1,13 +1,13 @@
 ---
 title: "Service Integration, Security, and Operations Plan"
-version: "2.6.0"
+version: "2.7.0"
 type: "sdlc/plan"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0204-PLAN-0001"
 parent_ids:
@@ -120,7 +120,7 @@ uses the owning-Spec PR, exact-head CI and independent review before merge.
   are excluded. Source and this request's
   branch/PR/merge are authorized without repeated approval.
 
-- [Current routing](../0212-request-baseline-and-reconciliation/plan.md)
+- Current routing: `docs/03.specs/0212-request-baseline-and-reconciliation/plan.md`
 
 ##### Dependency Order
 
@@ -219,6 +219,7 @@ The order between work units is the Dependencies column of the Work Breakdown ta
 | W87 | 27 | Let `_submit` read this execution's stored `report.md` when a refused `report_path` names exactly it; plugin 0.4.6; RED/GREEN test | W86 | TSK-0026 | RED/GREEN unit test, full workload `unittest` suite, repository metadata check |
 | W88 | 28 | Move SearXNG's rendered settings from `/run` to `/tmp`; RED/GREEN contract test; restart probe of the same image | W87 | TSK-0027 | RED/GREEN contract test, contract suite, Compose validation, throwaway-container restart probe, live start after recreate |
 | W89 | 29 | Add the authenticated OpenClaw OTLP/HTTP receiver, its Traefik route, secret and docs; after live data, a Grafana dashboard | W88 | TSK-0028 | Contract tests, Alloy syntax, Compose validation, operations catalog, secret schema, live signal readback in Prometheus, Loki and Tempo |
+| W90 | 30 | Add the authenticated k8s OTLP/HTTP receiver on LAN 4322, its secret and docs; apply it live and confirm 401 without a token | W89 | TSK-0029 | Contract tests, LAN publication allow-list, secret catalog, Alloy syntax, Compose validation, live 401 readback |
 
 ###### P10 staged admission and acceptance ownership
 <!-- core-payload-level:4 -->

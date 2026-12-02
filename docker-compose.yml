@@ -384,6 +384,8 @@ secrets:
     file: ./secrets/observability/alloy/hermes_otlp_token.txt
   openclaw_otlp_token:
     file: ./secrets/observability/alloy/openclaw_otlp_token.txt
+  k8s_otlp_token:
+    file: ./secrets/observability/alloy/k8s_otlp_token.txt
 
   # ── PostgreSQL ─────────────────────────────────────
   mng_postgres_password:
