@@ -60,7 +60,7 @@
             "contents": "read"
           },
           "runs_on": "ubuntu-latest",
-          "timeout_minutes": 100,
+          "timeout_minutes": 105,
           "condition": "github.event_name == 'pull_request' && needs.candidate-routing.outputs.selected == 'true'",
           "needs": [
             "candidate-routing"
@@ -250,7 +250,8 @@
       "kind": "aggregate",
       "opaque": false,
       "children": [
-        "leaf.docs-traceability"
+        "leaf.docs-traceability",
+        "leaf.docs-reference-direction"
       ]
     },
     {
@@ -519,6 +520,25 @@
       "timeout_minutes": 15,
       "opaque": true,
       "suite_key": "docs-traceability",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/03.process/document-relations.md#link-types-and-document-relations"
+    },
+    {
+      "gate_id": "leaf.docs-reference-direction",
+      "kind": "leaf",
+      "entrypoint": "scripts/validation/check-document-links.py",
+      "argv": [
+        "--mode",
+        "direction",
+        "--changed",
+        "--pending-exit-code",
+        "3"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 5,
+      "opaque": true,
+      "suite_key": "docs-reference-direction",
       "guarantee": "none",
       "rule_owner": "docs/00.workspace/03.process/document-relations.md#link-types-and-document-relations"
     },
@@ -1555,7 +1575,8 @@
           "leaf.document-governance-contract-regressions",
           "leaf.document-governance-operations-regressions",
           "leaf.local-document-metadata-tests",
-          "leaf.local-document-corpus-lifecycle-tests"
+          "leaf.local-document-corpus-lifecycle-tests",
+          "leaf.docs-reference-direction"
         ]
       }
     },
@@ -1670,6 +1691,23 @@
         ],
         "contexts": [
           "local"
+        ]
+      },
+      {
+        "suite": "document-graph",
+        "gate_id": "leaf.docs-reference-direction",
+        "entrypoint": "scripts/validation/check-document-links.py",
+        "argv": [
+          "--mode",
+          "direction",
+          "--changed",
+          "--pending-exit-code",
+          "3"
+        ],
+        "contexts": [
+          "pull_request",
+          "push",
+          "workflow_dispatch"
         ]
       },
       {

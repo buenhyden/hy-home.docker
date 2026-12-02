@@ -399,6 +399,8 @@ def validate_public_execution_argv(
                 (*complete, "--changed"),
                 # C07: the CI route records listed pending references apart.
                 (*complete, "--changed", "--pending-exit-code", "3"),
+                # C07: the hosted reference-direction leaf runs this one mode.
+                ("--mode", "direction", "--changed", "--pending-exit-code", "3"),
             }
         )
     ):
