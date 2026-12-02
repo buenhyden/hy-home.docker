@@ -1382,6 +1382,82 @@ class IdentityHistoryTests(unittest.TestCase):
                 collect_issued_identities(root)
 
 
+class NamespaceHistoryTests(unittest.TestCase):
+    """C11: after a cutover the closed namespace's history is not an input."""
+
+    def _git(self, root: pathlib.Path, *arguments: str) -> str:
+        return subprocess.run(
+            ["git", *arguments], cwd=root, check=True, text=True, capture_output=True
+        ).stdout.strip()
+
+    def _write(self, root: pathlib.Path, relative: str, text: str) -> None:
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def test_a_new_spec_0001_is_not_held_below_the_closed_namespace(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            self._git(root, "init", "-q")
+            self._git(root, "config", "user.name", "Registry Test")
+            self._git(root, "config", "user.email", "registry@example.invalid")
+            old = "docs/03.specs/0276-old/spec.md"
+            self._write(root, old, "---\nartifact_id: SPEC-0276\n---\n")
+            self._write(root, identity_history.REGISTRY_PATH, "{}\n")
+            self._git(root, "add", ".")
+            self._git(root, "commit", "-qm", "closed namespace")
+            closed = self._git(root, "rev-parse", "HEAD")
+            self.assertEqual(("HEAD",), identity_history.namespace_history_refs(root))
+            (root / old).unlink()
+            self._write(
+                root,
+                "docs/03.specs/0001-new/spec.md",
+                "---\nartifact_id: SPEC-0001\n---\n",
+            )
+            self._write(
+                root, identity_history.REGISTRY_PATH,
+                json.dumps({"identity_namespaces": {"predecessor_commit": closed}}),
+            )  # fmt: skip
+            self._git(root, "add", "-A")
+            self._git(root, "commit", "-qm", "cutover")
+            everything = collect_issued_identities(root)
+            self.assertIn(276, everything.numbers["spec"])
+            refs = identity_history.namespace_history_refs(root)
+            self.assertEqual((f"^{closed}", "HEAD"), refs)
+            current = collect_issued_identities(root, refs=refs)
+            self.assertEqual(frozenset({1}), current.numbers["spec"])
+
+    def test_the_registry_accepts_only_a_full_predecessor_commit(self) -> None:
+        import copy
+
+        from scripts.lib.document_governance.registry import validate_registry
+
+        raw = json.loads(
+            (
+                pathlib.Path(__file__).resolve().parents[3]
+                / identity_history.REGISTRY_PATH
+            ).read_text(encoding="utf-8")
+        )
+        for value, valid in (("a" * 40, True), ("HEAD", False), ("A" * 40, False)):
+            with self.subTest(value=value):
+                candidate = copy.deepcopy(raw)
+                candidate["identity_namespaces"]["predecessor_commit"] = value
+                self.assertEqual(valid, not validate_registry(candidate))
+
+    def test_a_malformed_predecessor_falls_back_to_the_whole_history(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            for value in ("HEAD", "abc", 7):
+                with self.subTest(value=value):
+                    self._write(
+                        root, identity_history.REGISTRY_PATH,
+                        json.dumps({"identity_namespaces": {"predecessor_commit": value}}),
+                    )  # fmt: skip
+                    self.assertEqual(
+                        ("HEAD",), identity_history.namespace_history_refs(root)
+                    )
+
+
 if __name__ == "__main__":
     unittest.main()
 

@@ -1,13 +1,13 @@
 ---
 title: "Documentation Protocol"
-version: "8.3.0"
+version: "8.4.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-02"
 ---
 
 # Documentation Protocol
@@ -241,6 +241,8 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R245 | Retiring a package or standalone document | Required: write every still-current obligation, decision, structure or procedure to its canonical owner and summarize lineage in that owner's lineage section (Traceability, Adoption Boundaries or Authority and Effect) | none | none |
 | DOCUMENTATION-PROTOCOL-R246 | Retiring a package or standalone document | Required: update every inbound consumer in the same logical change | none | none |
 | DOCUMENTATION-PROTOCOL-R247 | Retiring a package or standalone document | Required: add its artifact number to the identity space `reserved_history` in the same change | none | none |
+| DOCUMENTATION-PROTOCOL-R262 | Numbering cutover to the next identity namespace | Required: record the closed namespace's last commit as the Registry `identity_namespaces.predecessor_commit`; history up to that commit is no longer an input of allocation or of the history check, so each space of the new namespace starts at 1 without knowing the earlier numbers | `tests/lib/document_governance/test_identity_history.py` | none |
+| DOCUMENTATION-PROTOCOL-R263 | A Stage 03 package of the closed namespace at the cutover | Required: it leaves only when that commit holds it and every member is in a disposition-entry status, and then needs no `reserved_history` entry in the new namespace; a package with an open member keeps blocking the cutover | `tests/lib/document_governance/test_spec_packages.py` | none |
 | DOCUMENTATION-PROTOCOL-R248 | Retiring a package or standalone document | Required: the removing change records in a surviving Task the last commit and path carrying each removed body and that the commit is reachable from `main` | manual | none |
 | DOCUMENTATION-PROTOCOL-R249 | Removed body exists only as uncommitted work, only in the reflog, only on an unmerged or squash-dropped branch, not at all in a shallow clone, or under a recorded hold | Forbidden: the removal | manual | none |
 | DOCUMENTATION-PROTOCOL-R250 | After the removing change merges | Required: the same Task restores each body from that commit and compares its bytes | manual | none |
@@ -670,6 +672,12 @@ carries; a reserved number is never issued again, and the allocation check
 rejects dropping one. Stage 01 numbering is dense,
 so a Requirement gap is legitimate exactly when its number is reserved, and a
 Stage 03 package removal is recorded exactly when its Spec number is reserved.
+At a numbering cutover the Registry names the closed namespace's last commit in
+`identity_namespaces.predecessor_commit` (R262). Allocation and the history
+check then read only the history after it and the current files, so the new
+namespace issues SPEC-0001 again without knowing the earlier numbers, and a
+package of the closed namespace leaves only when none of its members is still
+open (R263); an unfinished obligation is never hidden behind the cutover.
 
 Current documents do not link into `docs/98.archive/` and do not name a retired
 identity in `parent_ids`, `supersedes`, or `superseded_by`. A retired identity
@@ -803,7 +811,7 @@ Named checks cover the rules whose Enforcement names one; the other rules name n
 - Frameworks: no named check (R196-R203).
 - Routing: no named check (R204-R206).
 - Retention: no named check (R207-R213, R215-R237, R240-R242).
-- Retirement: no named check (R243-R247, R252-R257).
+- Retirement: no named check (R243-R247, R252-R257); the cutover rules R262 and R263 name their regression tests.
 - Rest on review or a manual record, as the policy states: R193, R248-R251.
 - The policy states that a missing or over-interval `next_review_at` is rejected, and that a moved role's old form or placeholder-only section is rejected, but names no check for either.
 - The language check is a heuristic: it cannot judge meaning, does not judge text too short to measure, and counts an unrecognized structure token as Latin letters.

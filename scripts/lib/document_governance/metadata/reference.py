@@ -28,6 +28,7 @@ from scripts.lib.document_governance.frontmatter import (
 from scripts.lib.document_governance.identity_history import (
     IdentityHistoryError,
     collect_issued_identities,
+    namespace_history_refs,
     validate_identity_history,
 )
 from scripts.lib.document_governance.links import document_controls_changed
@@ -2067,7 +2068,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             try:
                 # HEAD-reachable history: another branch's unmerged allocation
                 # surfaces as a Registry merge conflict, not as a finding here.
-                issued = collect_issued_identities(root, refs=("HEAD",))
+                # C11: only the active namespace's history after a cutover.
+                issued = collect_issued_identities(
+                    root, refs=namespace_history_refs(root)
+                )
             except IdentityHistoryError as error:
                 print(f"configuration-error: {error}", file=sys.stderr)
                 return 2

@@ -1350,6 +1350,11 @@
           "type": "string",
           "pattern": "^baseline-[1-9][0-9]*$"
         },
+        "predecessor_commit": {
+          "description": "Last commit of the closed namespace; history up to it is not an input of the active namespace.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
         "next": {
           "type": "object",
           "additionalProperties": false,
