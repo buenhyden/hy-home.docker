@@ -379,7 +379,8 @@ class GithubWorkflowContractTests(unittest.TestCase):
         self.assertNotIn(module, optional)
         self.assertEqual(31, len(optional))
         # C07 (D-05): the wiki consumer tests left the Compose bundle for their
-        # own leaf, required there with their six native classes optional.
+        # own leaf, required there with their native classes optional; C10 added
+        # the isolated API-stub and runner classes (eight in all).
         wiki_arguments = nodes["leaf.wiki-contract-regressions"]["argv"]
         wiki_boundary = wiki_arguments.index("--optional-runtime-skips")
         self.assertEqual(
@@ -392,7 +393,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
             ],
             wiki_arguments[1:wiki_boundary],
         )
-        self.assertEqual(6, len(wiki_arguments[wiki_boundary + 1 : -1]))
+        self.assertEqual(8, len(wiki_arguments[wiki_boundary + 1 : -1]))
 
     def setUp(self) -> None:
         self.module = load_contract_module()

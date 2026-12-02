@@ -1015,6 +1015,8 @@
         "tests.validation.test_wiki_shared_resources.IsolatedPostgresTests",
         "tests.validation.test_wiki_shared_resources.IsolatedQdrantTests",
         "tests.validation.test_wiki_dispatch.IsolatedN8nImportTests",
+        "tests.validation.test_wiki_dispatch.IsolatedApiStubTests",
+        "tests.validation.test_wiki_dispatch.IsolatedRunnerTests",
         "tests.validation.test_wiki_access.IsolatedOpenBaoTests",
         "tests.validation.test_wiki_operations.WikiAlertRuleNativeTests",
         "tests.validation.test_wiki_operations.IsolatedRestoreDrillTests",

@@ -1,13 +1,13 @@
 ---
 title: 'LLM Wiki Operations Runbook'
-version: 0.1.2
+version: 0.2.0
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: '2026-12-01'
+updated: '2026-12-02'
 layer: operations
 artifact_id: RUN-0112
 created: '2026-11-30'
@@ -102,6 +102,17 @@ digest가 다르거나, 삭제된 본문이 조회되거나, 독립 대상이 �
 ##### Unverified Conditions
 
 Wiki 앱이 아직 없어서 앱 지표 경보, 실제 Wiki 데이터 복원, 실제 장애에서 알림이 가는 경로는 관찰하지 않았습니다. 규칙은 promtool, 복원 순서는 합성 자료의 격리 drill(SPEC-0274 TSK-0005)로만 확인했습니다. 앱 배포 뒤 실제 경보 한 번과 독립 복원 한 번이 관찰되면 확인됩니다.
+
+통합 준비 상태와 담당(2026-12-02 관측). 공개 checker(`check-wiki-consumer.py`) PASS는 비공개 준비나 실제 서비스 실행을 뜻하지 않습니다.
+
+| 항목 | 현재 상태 | 담당과 재개 조건 |
+| --- | --- | --- |
+| blog-data 비공개 준비(`--private-readiness`) | `NOT_READY`: unprocessed 항목이 남고 listing이 제공되지 않아 digest를 다시 계산하지 못함 | Blog 제공자가 완전한 listing과 unprocessed 처분을 승인된 비공개 경로로 제공한 뒤 Docker 담당이 다시 확인 |
+| 승인 source registry(`source_registry.binding`) | `PLANNED_OUTPUT`; 네 기본 source만 허용 | Wiki 담당이 승인 set의 version과 sha256 digest를 생산한 뒤 Docker 담당이 binding |
+| 공유 자원 할당(`wiki-db`, `wiki-vector`) | `PLANNED_OUTPUT`; 격리 실행만 통과 | Wiki 앱이 준비된 뒤 owner 승인으로 Docker 담당이 생성하고 권한·mount·자원 한도를 읽어 대조 |
+| Qdrant alias 전환 lock | 한 host 안의 lock | 여러 host 사이의 lease나 fencing은 제공하지 않음 |
+
+비공개 경로·commit·listing·자격 증명은 이 문서나 공개 issue에 적지 않습니다. 실제 Wiki 통합 인수와 Blog의 종단 간 인수는 이 준비와 별개이며 각 담당이 닫습니다.
 
 #### Escalation
 

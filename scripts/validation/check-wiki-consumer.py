@@ -55,6 +55,18 @@ ACCESS = {
 # Services outside the Docker ledger, each tied to the ledger client that records it.
 EXTERNAL = {"external:server-b-ollama": ("CL-OPENCLAW-B", "Ollama")}
 RESERVED_COLLECTIONS = {"vault-notes"}
+# C10 (F3): agent work memory, the capacity ledger and session evidence are
+# workspace stores, never a Wiki knowledge store.
+WORKSPACE_STORES = (
+    "memory.sqlite3",
+    "capacity.sqlite3",
+    "capture.sqlite3",
+    ".workspace-capture",
+)
+PROVISION = Path("infra/04-data/dev-db/pg/provision")
+WIKI_PROVISION = "hy-home-llm-wiki.json"
+# The n8n metadata database lives on mng-pg, outside the dev-pg manifests.
+FOREIGN_DATABASES = {"n8n"}
 REGISTRY_VALUE = re.compile(r"^\d+\.\d+\.\d+@sha256:[0-9a-f]{64}$")
 WORK_OWNER = re.compile(r"^(WIKI-0[1-7]|NET-W0[1-4]|@buenhyden)$")
 ITEM_ID = re.compile(r"^(wiki-[a-z-]+|WIKI-01-H\d{2}|CL-[A-Z-]+|[a-z]+_seconds)$")
@@ -288,6 +300,47 @@ def _check_resources(doc, ledger):
     return errors
 
 
+def _foreign_names(provision: Path) -> set[str]:
+    """Databases and schemas that other dev-pg projects own."""
+    names = set(FOREIGN_DATABASES)
+    for path in sorted(provision.glob("*.json")):
+        if path.name == WIKI_PROVISION:
+            continue
+        other = json.loads(path.read_text(encoding="utf-8"))
+        names.update(str(other.get(key)) for key in ("database", "schema"))
+    return names
+
+
+def _check_provision(provision: Path) -> list[str]:
+    """The Wiki manifest keeps a database, schema and roles of its own."""
+    wiki = json.loads((provision / WIKI_PROVISION).read_text(encoding="utf-8"))
+    foreign = _foreign_names(provision)
+    errors = []
+    for key in ("database", "schema"):
+        if wiki[key] in foreign:
+            errors.append(
+                f"{WIKI_PROVISION}: {key} {wiki[key]} belongs to another owner"
+            )
+    for role, name in wiki["roles"].items():
+        if not name.startswith("hy_home_llm_wiki_"):
+            errors.append(f"{WIKI_PROVISION}: role {role} {name} is not the Wiki's own")
+    return errors
+
+
+def _check_namespaces(doc, root: Path) -> list[str]:
+    errors = []
+    foreign = _foreign_names(root / PROVISION)
+    for res in doc["resources"]:
+        value = res["allocation"]["value"]
+        if not isinstance(value, str):
+            continue
+        if any(store in value for store in WORKSPACE_STORES):
+            errors.append(f"{res['id']}: {value} is a workspace agent store")
+        elif res["kind"] == "database" and value in foreign:
+            errors.append(f"{res['id']}: {value} belongs to another owner")
+    return errors + _check_provision(root / PROVISION)
+
+
 def _check_handoffs(doc):
     errors = []
     slots = dict(_slots(doc))
@@ -328,6 +381,7 @@ def check(doc: dict, schema: dict, ledger: dict, root: Path = ROOT) -> list[str]
         + _check_slots(doc)
         + _check_sources(doc)
         + _check_resources(doc, ledger)
+        + _check_namespaces(doc, root)
         + _check_handoffs(doc)
     )
 

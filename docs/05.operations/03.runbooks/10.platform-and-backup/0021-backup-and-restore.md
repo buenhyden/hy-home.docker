@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.3.0"
+version: "2.4.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-02"
 layer: "operations"
 artifact_id: "RUN-0021"
 parent_ids:
@@ -574,6 +574,22 @@ policy"가 이어지면 run을 멈춘다. 멈춘 run은 배타 lock을 남기고
 `hyhome-backup.service`가 `inactive`임을 확인한 뒤 owner 승인으로 `offsite.sh`의 환경 설정 부분을
 읽은 셸에서 `restic unlock`(`--remove-all` 없이)을 한 번 실행하고, 이어서 `prune`을 실행한다. Evidence에는 날짜,
 목록의 개수, 전후 `R2 repository size`와 로컬 budget 크기를 적고 `restic-offsite check`를 확인한다.
+
+###### 8.5.1 잠긴 R2의 예전 memory export 사본 제거 (owner-run, 한 번, approval: 원격 삭제)
+<!-- core-payload-level:4 -->
+
+공유 에이전트 memory 저장소는 백업 대상이 아니다. 그 전에 만든 R2 snapshot 30개에 `/src/state/exports/agent-memory.sqlite3`가
+남아 있다. 로컬 사본은 2026-11-18에 지웠고, R2 사본은 30일 bucket lock 때문에 남았다(2026-11-19 시도는
+"locked by the bucket policy"로 거부). owner는 2026-11-24에 마지막 사본의 lock이 풀리는 2026-12-10 뒤 한 번에
+처리하기로 정했다. 날짜가 지났다는 사실만으로 완료로 보지 않으며 lock을 우회하지 않는다.
+
+1. `restic-offsite snapshots`로 export를 담은 snapshot 목록을 정확히 만들고 owner가 그 목록을 확인한다.
+   이미 다시 쓴 `eec729a7`(rewrite `d0f50bdd`)는 `forget`만 필요하다.
+2. 각 대상의 lock이 풀렸는지 확인한다. 거부가 남으면 멈추고, 8.5의 멈춘 run 처리를 따른다.
+3. export만 빼고 다시 쓴다(`rewrite --forget --exclude`), 남은 예전 snapshot을 `forget`하고, `prune`과 `check`를 실행한다.
+   현재 제품 backup snapshot은 지우지 않는다.
+4. `restic find`로 export가 어느 snapshot에도 없음을 확인하고, 날짜·대상 개수·전후 `R2 repository size`·`check` 결과를
+   소유 Task에 기록한다.
 
 ###### 8.6 R2 비용과 무료 한도 검토
 <!-- core-payload-level:4 -->
