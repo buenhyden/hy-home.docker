@@ -1,132 +1,1134 @@
 {
-  "name": "Wiki Source Refresh Dispatch",
-  "active": false,
-  "settings": {
-    "executionOrder": "v1",
-    "executionTimeout": 60,
-    "saveExecutionProgress": false,
-    "saveManualExecutions": false,
-    "saveDataErrorExecution": "none",
-    "saveDataSuccessExecution": "none"
-  },
-  "nodes": [
-    {
-      "parameters": {"rule": {"interval": [{"field": "cronExpression", "expression": "0 3 * * *"}]}},
-      "id": "wiki-schedule",
-      "name": "Daily Schedule",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [0, 0]
-    },
-    {
-      "parameters": {},
-      "id": "wiki-manual",
-      "name": "Manual Run",
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [0, 200]
-    },
-    {
-      "parameters": {
-        "assignments": {"assignments": [
-          {"id": "wiki-plan-scheduled", "name": "scheduled_at", "value": "={{ DateTime.fromISO($json.timestamp || $now.toISO()).toUTC().toISO() }}", "type": "string"},
-          {"id": "wiki-plan-key", "name": "idempotency_key", "value": "={{ 'source-refresh:' + DateTime.fromISO($json.timestamp || $now.toISO()).toUTC().toFormat('yyyy-LL-dd') }}", "type": "string"},
-          {"id": "wiki-plan-deadline", "name": "deadline_at", "value": "={{ DateTime.fromISO($json.timestamp || $now.toISO()).toUTC().plus({ minutes: 60 }).toISO() }}", "type": "string"},
-          {"id": "wiki-plan-attempt", "name": "attempt", "value": 1, "type": "number"}
-        ]},
-        "options": {}
-      },
-      "id": "wiki-plan",
-      "name": "Plan Operation",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [120, 100]
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "http://wiki-api.invalid:8080/v1/jobs",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendHeaders": true,
-        "headerParameters": {"parameters": [{"name": "Idempotency-Key", "value": "={{ $('Plan Operation').item.json.idempotency_key }}"}]},
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ job_type: 'source-refresh', definition_version: 1, idempotency_key: $('Plan Operation').item.json.idempotency_key, scheduled_at: $('Plan Operation').item.json.scheduled_at, deadline_at: $('Plan Operation').item.json.deadline_at, attempt: $('Plan Operation').item.json.attempt, sources: ['buenhyden/blog-data@dev', 'buenhyden/Project-Template@dev', 'buenhyden/hy-home.docker@main', 'buenhyden/hy-home.k8s@main'] }) }}",
-        "options": {
-          "redirect": {"redirect": {"followRedirects": false}},
-          "response": {"response": {"fullResponse": true, "neverError": true, "responseFormat": "json"}},
-          "timeout": 20000
-        }
-      },
-      "id": "wiki-submit",
-      "name": "Submit Job",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "retryOnFail": false,
-      "position": [240, 100]
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "combinator": "and",
-          "conditions": [
-            {"id": "wiki-accepted", "leftValue": "={{ [200, 201, 202, 409].includes($json.statusCode) && !!$json.body.job_id }}", "operator": {"operation": "true", "singleValue": true, "type": "boolean"}, "rightValue": ""}
-          ],
-          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2}
-        },
-        "options": {}
-      },
-      "id": "wiki-accepted-check",
-      "name": "Accepted Or Duplicate",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [480, 100]
-    },
-    {
-      "parameters": {},
-      "id": "wiki-recorded",
-      "name": "Job Accepted Not Finished",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [720, 0]
-    },
-    {
-      "parameters": {
-        "method": "GET",
-        "url": "http://wiki-api.invalid:8080/v1/jobs",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendQuery": true,
-        "queryParameters": {"parameters": [{"name": "idempotency_key", "value": "={{ $('Plan Operation').item.json.idempotency_key }}"}]},
-        "options": {
-          "redirect": {"redirect": {"followRedirects": false}},
-          "response": {"response": {"fullResponse": true, "neverError": true, "responseFormat": "json"}},
-          "timeout": 20000
-        }
-      },
-      "id": "wiki-reconcile",
-      "name": "Reconcile By Key",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "retryOnFail": false,
-      "position": [720, 200]
-    },
-    {
-      "parameters": {},
-      "id": "wiki-next-run",
-      "name": "Left For Next Run",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [960, 200]
+ "name": "Wiki Source Refresh Dispatch",
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "executionTimeout": 60,
+  "saveExecutionProgress": false,
+  "saveManualExecutions": false,
+  "saveDataErrorExecution": "none",
+  "saveDataSuccessExecution": "none"
+ },
+ "nodes": [
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "cronExpression",
+       "expression": "0 3 * * *"
+      }
+     ]
     }
-  ],
-  "connections": {
-    "Daily Schedule": {"main": [[{"node": "Plan Operation", "type": "main", "index": 0}]]},
-    "Manual Run": {"main": [[{"node": "Plan Operation", "type": "main", "index": 0}]]},
-    "Plan Operation": {"main": [[{"node": "Submit Job", "type": "main", "index": 0}]]},
-    "Submit Job": {"main": [[{"node": "Accepted Or Duplicate", "type": "main", "index": 0}]]},
-    "Accepted Or Duplicate": {"main": [[{"node": "Job Accepted Not Finished", "type": "main", "index": 0}], [{"node": "Reconcile By Key", "type": "main", "index": 0}]]},
-    "Reconcile By Key": {"main": [[{"node": "Left For Next Run", "type": "main", "index": 0}]]}
+   },
+   "id": "wiki-schedule",
+   "name": "Daily Schedule",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {},
+   "id": "wiki-manual",
+   "name": "Manual Run",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    200
+   ]
+  },
+  {
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "name",
+     "value": "wiki_dispatch_intent"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "state",
+       "condition": "eq",
+       "keyValue": "open"
+      }
+     ]
+    },
+    "limit": 1,
+    "orderBy": true,
+    "orderByColumn": "scheduled_at",
+    "orderByDirection": "ASC"
+   },
+   "id": "wiki-find-intent",
+   "name": "Find Open Intent",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "alwaysOutputData": true,
+   "position": [
+    120,
+    100
+   ]
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "wiki-plan-key",
+       "name": "idempotency_key",
+       "value": "={{ $json.idempotency_key || 'source-refresh:' + $now.toUTC().toFormat('yyyy-LL-dd') }}",
+       "type": "string"
+      },
+      {
+       "id": "wiki-plan-scheduled",
+       "name": "scheduled_at",
+       "value": "={{ $json.scheduled_at || $now.toUTC().toISO() }}",
+       "type": "string"
+      },
+      {
+       "id": "wiki-plan-deadline",
+       "name": "deadline_at",
+       "value": "={{ $json.deadline_at || $now.toUTC().plus({ minutes: 60 }).toISO() }}",
+       "type": "string"
+      },
+      {
+       "id": "wiki-plan-attempt",
+       "name": "attempt",
+       "value": "={{ $json.idempotency_key ? Number($json.attempt) + 1 : 1 }}",
+       "type": "number"
+      },
+      {
+       "id": "wiki-plan-next",
+       "name": "next_attempt_at",
+       "value": "={{ $json.next_attempt_at || $now.toUTC().toISO() }}",
+       "type": "string"
+      },
+      {
+       "id": "wiki-plan-phase",
+       "name": "phase",
+       "value": "={{ $json.last_outcome === 'unknown' ? 'reconcile' : 'submit' }}",
+       "type": "string"
+      },
+      {
+       "id": "wiki-plan-body",
+       "name": "stored_body",
+       "value": "={{ $json.request_body || '' }}",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "id": "wiki-plan",
+   "name": "Plan Operation",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    240,
+    100
+   ]
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "wiki-request-body",
+       "name": "request_body",
+       "value": "={{ $json.stored_body || JSON.stringify({ job_type: 'source-refresh', definition_version: 1, idempotency_key: $('Plan Operation').item.json.idempotency_key, scheduled_at: $('Plan Operation').item.json.scheduled_at, deadline_at: $('Plan Operation').item.json.deadline_at, sources: ['buenhyden/blog-data@dev', 'buenhyden/Project-Template@dev', 'buenhyden/hy-home.docker@main', 'buenhyden/hy-home.k8s@main'] }) }}",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "id": "wiki-build",
+   "name": "Build Request",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    360,
+    100
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "wiki-attempts-left",
+       "leftValue": "={{ $('Plan Operation').item.json.attempt <= 3 }}",
+       "operator": {
+        "operation": "true",
+        "singleValue": true,
+        "type": "boolean"
+       },
+       "rightValue": ""
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     }
+    },
+    "options": {}
+   },
+   "id": "wiki-attempts-left",
+   "name": "Attempts Left",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    480,
+    100
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "wiki-due",
+       "leftValue": "={{ DateTime.fromISO($('Plan Operation').item.json.next_attempt_at) <= $now }}",
+       "operator": {
+        "operation": "true",
+        "singleValue": true,
+        "type": "boolean"
+       },
+       "rightValue": ""
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     }
+    },
+    "options": {}
+   },
+   "id": "wiki-due",
+   "name": "Due",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    600,
+    0
+   ]
+  },
+  {
+   "parameters": {},
+   "id": "wiki-not-due",
+   "name": "Not Due Yet",
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
+   "position": [
+    720,
+    200
+   ]
+  },
+  {
+   "parameters": {
+    "resource": "row",
+    "operation": "upsert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "name",
+     "value": "wiki_dispatch_intent"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "idempotency_key",
+       "condition": "eq",
+       "keyValue": "={{ $('Plan Operation').item.json.idempotency_key }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "idempotency_key": "={{ $('Plan Operation').item.json.idempotency_key }}",
+      "payload_digest": "={{ $('Build Request').item.json.request_body.hash('sha256') }}",
+      "request_body": "={{ $('Build Request').item.json.request_body }}",
+      "scheduled_at": "={{ $('Plan Operation').item.json.scheduled_at }}",
+      "deadline_at": "={{ $('Plan Operation').item.json.deadline_at }}",
+      "attempt": "={{ $('Plan Operation').item.json.attempt }}",
+      "next_attempt_at": "={{ $('Plan Operation').item.json.next_attempt_at }}",
+      "state": "open",
+      "last_outcome": "={{ $('Plan Operation').item.json.phase === 'reconcile' ? 'unknown' : 'sending' }}",
+      "job_id": ""
+     },
+     "matchingColumns": [],
+     "schema": []
+    },
+    "options": {}
+   },
+   "id": "wiki-persist",
+   "name": "Persist Intent",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    840,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "wiki-route-phase",
+       "leftValue": "={{ $('Plan Operation').item.json.phase === 'submit' }}",
+       "operator": {
+        "operation": "true",
+        "singleValue": true,
+        "type": "boolean"
+       },
+       "rightValue": ""
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     }
+    },
+    "options": {}
+   },
+   "id": "wiki-route-phase",
+   "name": "Route Phase",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    960,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://wiki-api.invalid:8080/v1/jobs",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Idempotency-Key",
+       "value": "={{ $('Plan Operation').item.json.idempotency_key }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ $('Build Request').item.json.request_body }}",
+    "options": {
+     "redirect": {
+      "redirect": {
+       "followRedirects": false
+      }
+     },
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true,
+       "responseFormat": "json"
+      }
+     },
+     "timeout": 20000
+    }
+   },
+   "id": "wiki-submit",
+   "name": "Submit Job",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.4,
+   "retryOnFail": false,
+   "position": [
+    1200,
+    100
+   ],
+   "onError": "continueErrorOutput"
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "wiki-accepted",
+       "leftValue": "={{ [200, 201, 202, 409].includes($json.statusCode) && !!($json.body && $json.body.job_id) }}",
+       "operator": {
+        "operation": "true",
+        "singleValue": true,
+        "type": "boolean"
+       },
+       "rightValue": ""
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     }
+    },
+    "options": {}
+   },
+   "id": "wiki-accepted",
+   "name": "Accepted Or Duplicate",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1450,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "wiki-throttled",
+       "leftValue": "={{ [429, 503].includes($json.statusCode) }}",
+       "operator": {
+        "operation": "true",
+        "singleValue": true,
+        "type": "boolean"
+       },
+       "rightValue": ""
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     }
+    },
+    "options": {}
+   },
+   "id": "wiki-throttled",
+   "name": "Throttled",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1450,
+    200
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "wiki-superseded",
+       "leftValue": "={{ $json.statusCode === 412 }}",
+       "operator": {
+        "operation": "true",
+        "singleValue": true,
+        "type": "boolean"
+       },
+       "rightValue": ""
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     }
+    },
+    "options": {}
+   },
+   "id": "wiki-superseded",
+   "name": "Superseded",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1450,
+    400
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "wiki-rejected",
+       "leftValue": "={{ $json.statusCode >= 400 && $json.statusCode < 500 }}",
+       "operator": {
+        "operation": "true",
+        "singleValue": true,
+        "type": "boolean"
+       },
+       "rightValue": ""
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     }
+    },
+    "options": {}
+   },
+   "id": "wiki-rejected",
+   "name": "Rejected",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1450,
+    600
+   ]
+  },
+  {
+   "parameters": {
+    "resource": "row",
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "name",
+     "value": "wiki_dispatch_intent"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "idempotency_key",
+       "condition": "eq",
+       "keyValue": "={{ $('Plan Operation').item.json.idempotency_key }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "state": "accepted",
+      "last_outcome": "accepted",
+      "job_id": "={{ $json.body.job_id }}"
+     },
+     "matchingColumns": [],
+     "schema": []
+    },
+    "options": {}
+   },
+   "id": "wiki-mark-accepted",
+   "name": "Mark Accepted",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    1950,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "resource": "row",
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "name",
+     "value": "wiki_dispatch_intent"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "idempotency_key",
+       "condition": "eq",
+       "keyValue": "={{ $('Plan Operation').item.json.idempotency_key }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "last_outcome": "deferred",
+      "next_attempt_at": "={{ String($json.headers['retry-after'] ?? '').trim() === '' ? $now.toUTC().plus({ seconds: 5 * 2 ** ($('Plan Operation').item.json.attempt - 1) }).toISO() : /^\\d+$/.test(String($json.headers['retry-after'] ?? '').trim()) ? $now.toUTC().plus({ seconds: Number(String($json.headers['retry-after'] ?? '').trim()) }).toISO() : DateTime.fromHTTP(String($json.headers['retry-after'] ?? '').trim()).isValid ? DateTime.fromHTTP(String($json.headers['retry-after'] ?? '').trim()).toUTC().toISO() : $now.toUTC().plus({ seconds: 5 * 2 ** ($('Plan Operation').item.json.attempt - 1) }).toISO() }}"
+     },
+     "matchingColumns": [],
+     "schema": []
+    },
+    "options": {}
+   },
+   "id": "wiki-mark-deferred",
+   "name": "Mark Deferred",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    1700,
+    200
+   ]
+  },
+  {
+   "parameters": {
+    "resource": "row",
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "name",
+     "value": "wiki_dispatch_intent"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "idempotency_key",
+       "condition": "eq",
+       "keyValue": "={{ $('Plan Operation').item.json.idempotency_key }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "state": "superseded",
+      "last_outcome": "source-revision-changed"
+     },
+     "matchingColumns": [],
+     "schema": []
+    },
+    "options": {}
+   },
+   "id": "wiki-mark-superseded",
+   "name": "Mark Superseded",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    1700,
+    400
+   ]
+  },
+  {
+   "parameters": {
+    "resource": "row",
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "name",
+     "value": "wiki_dispatch_intent"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "idempotency_key",
+       "condition": "eq",
+       "keyValue": "={{ $('Plan Operation').item.json.idempotency_key }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "state": "dead_letter",
+      "last_outcome": "={{ $json.statusCode ? 'http-' + $json.statusCode : 'attempts-exhausted' }}"
+     },
+     "matchingColumns": [],
+     "schema": []
+    },
+    "options": {}
+   },
+   "id": "wiki-mark-dead",
+   "name": "Mark Dead Letter",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    1700,
+    600
+   ]
+  },
+  {
+   "parameters": {
+    "resource": "row",
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "name",
+     "value": "wiki_dispatch_intent"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "idempotency_key",
+       "condition": "eq",
+       "keyValue": "={{ $('Plan Operation').item.json.idempotency_key }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "last_outcome": "unknown"
+     },
+     "matchingColumns": [],
+     "schema": []
+    },
+    "options": {}
+   },
+   "id": "wiki-mark-unknown",
+   "name": "Mark Unknown",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    1450,
+    800
+   ]
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "http://wiki-api.invalid:8080/v1/jobs",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "idempotency_key",
+       "value": "={{ $('Plan Operation').item.json.idempotency_key }}"
+      }
+     ]
+    },
+    "options": {
+     "redirect": {
+      "redirect": {
+       "followRedirects": false
+      }
+     },
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true,
+       "responseFormat": "json"
+      }
+     },
+     "timeout": 20000
+    }
+   },
+   "id": "wiki-reconcile",
+   "name": "Reconcile By Key",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.4,
+   "retryOnFail": false,
+   "position": [
+    1700,
+    300
+   ],
+   "onError": "continueErrorOutput"
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "wiki-found",
+       "leftValue": "={{ $json.statusCode === 200 && !!($json.body && $json.body.job_id) }}",
+       "operator": {
+        "operation": "true",
+        "singleValue": true,
+        "type": "boolean"
+       },
+       "rightValue": ""
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     }
+    },
+    "options": {}
+   },
+   "id": "wiki-found",
+   "name": "Found By Key",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1950,
+    300
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "wiki-not-found",
+       "leftValue": "={{ $json.statusCode === 404 && !!$json.body && $json.body.code === 'idempotency_key_not_found' && $json.body.idempotency_key === $('Plan Operation').item.json.idempotency_key }}",
+       "operator": {
+        "operation": "true",
+        "singleValue": true,
+        "type": "boolean"
+       },
+       "rightValue": ""
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     }
+    },
+    "options": {}
+   },
+   "id": "wiki-not-found",
+   "name": "Authoritative Not Found",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2200,
+    400
+   ]
+  },
+  {
+   "parameters": {
+    "resource": "row",
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "name",
+     "value": "wiki_dispatch_intent"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "idempotency_key",
+       "condition": "eq",
+       "keyValue": "={{ $('Plan Operation').item.json.idempotency_key }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "last_outcome": "not-received",
+      "next_attempt_at": "={{ $now.toUTC().toISO() }}"
+     },
+     "matchingColumns": [],
+     "schema": []
+    },
+    "options": {}
+   },
+   "id": "wiki-mark-resend",
+   "name": "Mark Resend Due",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    2450,
+    300
+   ]
+  },
+  {
+   "parameters": {},
+   "id": "wiki-left-unknown",
+   "name": "Left Unknown",
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
+   "position": [
+    2450,
+    500
+   ]
   }
+ ],
+ "connections": {
+  "Daily Schedule": {
+   "main": [
+    [
+     {
+      "node": "Find Open Intent",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Manual Run": {
+   "main": [
+    [
+     {
+      "node": "Find Open Intent",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Find Open Intent": {
+   "main": [
+    [
+     {
+      "node": "Plan Operation",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Plan Operation": {
+   "main": [
+    [
+     {
+      "node": "Build Request",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Build Request": {
+   "main": [
+    [
+     {
+      "node": "Due",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Attempts Left": {
+   "main": [
+    [
+     {
+      "node": "Persist Intent",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Mark Dead Letter",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Due": {
+   "main": [
+    [
+     {
+      "node": "Attempts Left",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Not Due Yet",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Persist Intent": {
+   "main": [
+    [
+     {
+      "node": "Route Phase",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Route Phase": {
+   "main": [
+    [
+     {
+      "node": "Submit Job",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Mark Unknown",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Submit Job": {
+   "main": [
+    [
+     {
+      "node": "Accepted Or Duplicate",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Mark Unknown",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Accepted Or Duplicate": {
+   "main": [
+    [
+     {
+      "node": "Mark Accepted",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Throttled",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Throttled": {
+   "main": [
+    [
+     {
+      "node": "Mark Deferred",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Superseded",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Superseded": {
+   "main": [
+    [
+     {
+      "node": "Mark Superseded",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Rejected",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Rejected": {
+   "main": [
+    [
+     {
+      "node": "Mark Dead Letter",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Mark Unknown",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Mark Unknown": {
+   "main": [
+    [
+     {
+      "node": "Reconcile By Key",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Reconcile By Key": {
+   "main": [
+    [
+     {
+      "node": "Found By Key",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Left Unknown",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Found By Key": {
+   "main": [
+    [
+     {
+      "node": "Mark Accepted",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Authoritative Not Found",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Authoritative Not Found": {
+   "main": [
+    [
+     {
+      "node": "Mark Resend Due",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Left Unknown",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ }
 }

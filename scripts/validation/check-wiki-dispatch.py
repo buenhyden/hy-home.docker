@@ -38,6 +38,7 @@ ALLOWED_NODES = {
     "n8n-nodes-base.noOp",
     "n8n-nodes-base.wait",
     "n8n-nodes-base.stopAndError",
+    "n8n-nodes-base.dataTable",
 }
 PLANNED_KEY = "={{ $('Plan Operation').item.json.idempotency_key }}"
 QUIET = {
@@ -123,6 +124,7 @@ def check(
                 f"deployment {deployment['job']}: active before registration and a confirmed endpoint"
             )
 
+    errors += _intent_errors(binding, workflow)
     if workflow.get("active") is not False:
         errors.append("workflow: the public definition must stay inactive")
     for key, value in QUIET.items():
@@ -164,11 +166,94 @@ def check(
             }
             if "idempotency-key" not in headers:
                 errors.append(f"{label}: a submit needs an Idempotency-Key header")
-            body = str(params.get("jsonBody", ""))
+            body = _request_body(workflow) or str(params.get("jsonBody", ""))
             sent = set(re.findall(r"'(buenhyden/[^']+)'", body))
             for job in binding["jobs"]:
                 if f"'{job['id']}'" in body and sent != set(job["sources"]):
                     errors.append(f"{label}: body sources differ from job {job['id']}")
+    return errors
+
+
+def _request_body(workflow: dict) -> str:
+    """The request body built once by the Build Request node, if any."""
+    for node in workflow["nodes"]:
+        if node["name"] != "Build Request":
+            continue
+        for item in node["parameters"]["assignments"]["assignments"]:
+            if item["name"] == "request_body":
+                return str(item["value"])
+    return ""
+
+
+def _targets(workflow: dict, name: str, output: int | None = None) -> list[str]:
+    outputs = workflow["connections"].get(name, {}).get("main", [])
+    chosen = outputs if output is None else outputs[output : output + 1]
+    return [link["node"] for links in chosen for link in links]
+
+
+def _reachable(workflow: dict, starts, skip=frozenset()) -> set[str]:
+    seen, queue = set(), [s for s in starts if s not in skip]
+    while queue:
+        name = queue.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        queue += [n for n in _targets(workflow, name) if n not in skip]
+    return seen
+
+
+def _intent_errors(binding: dict, workflow: dict) -> list[str]:
+    """v6.5 P12-T03: the sender intent is stored before any submit."""
+    store = binding.get("intent_store") or {}
+    nodes = {n["name"]: n for n in workflow["nodes"]}
+    triggers = [n for n, v in nodes.items() if v["type"].endswith("Trigger")]
+    posts = {
+        n
+        for n, v in nodes.items()
+        if v["type"] == "n8n-nodes-base.httpRequest"
+        and v["parameters"].get("method") == "POST"
+    }
+    gets = {
+        n
+        for n, v in nodes.items()
+        if v["type"] == "n8n-nodes-base.httpRequest" and n not in posts
+    }
+    tables = {n for n, v in nodes.items() if v["type"] == "n8n-nodes-base.dataTable"}
+    upserts = {n for n in tables if nodes[n]["parameters"].get("operation") == "upsert"}
+    errors = []
+    for name in sorted(tables):
+        table = nodes[name]["parameters"].get("dataTableId", {})
+        if (table.get("mode"), table.get("value")) != ("name", store.get("name")):
+            errors.append(f"node {name}: table is not the declared intent store")
+    if _reachable(workflow, triggers, skip=frozenset(upserts)) & posts:
+        errors.append("workflow: a trigger reaches a submit without storing the intent")
+    for name in sorted(upserts):
+        if nodes[name].get("onError"):
+            errors.append(f"node {name}: a failed intent write must stop the run")
+    for trigger in triggers:
+        first = _targets(workflow, trigger)
+        if not first or any(
+            nodes[n]["type"] != "n8n-nodes-base.dataTable"
+            or nodes[n]["parameters"].get("operation") != "get"
+            or _targets(workflow, n) != ["Plan Operation"]
+            for n in first
+        ):
+            errors.append(
+                f"trigger {trigger}: Plan Operation must follow the open intent lookup"
+            )
+    for name in sorted(posts | gets):
+        if nodes[name].get("onError") != "continueErrorOutput":
+            errors.append(
+                f"node {name}: network errors must take the error output to the intent store"
+            )
+        elif any(n in posts for n in _targets(workflow, name, 1)):
+            errors.append(f"node {name}: an error output reaches a submit")
+    if _reachable(workflow, [t for g in gets for t in _targets(workflow, g)]) & posts:
+        errors.append("workflow: a reconcile reaches a submit in the same run")
+    if "attempt" in _request_body(workflow):
+        errors.append(
+            "Build Request: the body must not carry the attempt; its digest must stay the same across resends"
+        )
     return errors
 
 
