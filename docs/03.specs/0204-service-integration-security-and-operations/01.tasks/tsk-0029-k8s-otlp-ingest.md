@@ -55,7 +55,7 @@ On 2026-12-02 the user asked, in this chat, to read `_workspace/hy-home-docker-h
 - Tempo long-term storage (handoff 1): not a fault. On 2026-12-02 the backend held 84 blocks (`tempodb_blocklist_length`), had taken 73,600 PUTs and served a search for day-old traces; the single binary does not use the block builder, so its zero consume count is expected. The Tempo README contradiction is real: it still called the 3.1.1 rollout `NOT_RUN` while `hy/tempo:3.1.1-seaweedfs` had run for three days. No approval record for that rollout was found; the README now states the observation and leaves the isolated test, backup restore, rollback and the approval record to the owner.
 - Prometheus self-metrics (handoff 2): not reproduced here. `up{job="tempo"}` and `up{job="alloy"}` are 1, `tempo_distributor_spans_received_total` and `otelcol_exporter_sent_spans_total` exist and 313 `otelcol_*` series are stored; `otelcol_exporter_send_failed_spans_total` is absent because no send has failed. The "No data" was most likely read from another Grafana data source; no change.
 - Unnamed container (handoff 3): the Alloy tailer errors ran from 11:47 to 13:53 UTC on 2026-12-02, about every three minutes, which matches the owner-approved isolated n8n test containers of SPEC-0276 TSK-0020 (`docker run --rm` without `--name`). The container is gone, so the image was not read back; the match is by time. The isolated tests now name their containers `hyhome-test-wiki-dispatch-<pid>-<n>`.
-- k8s receiver (handoff 4): `config.home.alloy` gains `otelcol.receiver.otlp "k8s"` on 4322 with `otelcol.auth.bearer "k8s"` from `k8s_otlp_token`; traces join the default batch to Tempo, logs go to Loki with `cluster="hy-k8s"` and the service and namespace as labels, and metrics go to Prometheus with `cluster` forced to `hy-k8s` and a fixed label allow-list. Compose grants the secret and publishes `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_K8S_OTLP_HOST_PORT:-4322}:4322`; the LAN publication allow-list, the secret catalog (OBS-019), `.env.example`, the service inventory, the Alloy README, guide and runbook follow. The unauthenticated 4317/4318 receiver is unchanged. The OpenBao path for the k8s ESO copy waits for the k8s ADR.
+- k8s receiver (handoff 4): `config.home.alloy` gains `otelcol.receiver.otlp "k8s"` on 4322 with `otelcol.auth.bearer "k8s"` from `k8s_otlp_token`; traces join the default batch to Tempo, logs go to Loki with `cluster="hy-k8s"` and the service and namespace as labels, and metrics go to Prometheus with `cluster` forced to `hy-k8s` and a fixed label allow-list. Compose grants the secret and publishes `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_K8S_OTLP_HOST_PORT:-4322}:4322`; the LAN publication allow-list, the service interface ledger, the secret catalog (OBS-019), `.env.example`, the service inventory, the Alloy README, guide and runbook follow. The unauthenticated 4317/4318 receiver is unchanged. The OpenBao path for the k8s ESO copy waits for the k8s ADR.
 
 ###### Lifecycle Events
 
@@ -82,11 +82,13 @@ On 2026-12-02 the user asked, in this chat, to read `_workspace/hy-home-docker-h
 | E05 | 30 | W90 | method=automated; tool=bash, docker compose, Python3; command=bash scripts/validation/validate-docker-compose.sh; bash scripts/hardening/check-all-hardening.sh; python3 scripts/validation/check-operations-catalog.py | Branch after the m0021 row | PASS | selections=61 services_total=282; hardening all passed; operations-catalog PASS | required | - |
 | E07 | 30 | W90 | method=automated; tool=Python3; command=python3 -m unittest tests.lib.supply_chain.test_update_gates | PR #1424 `candidate-core` | FAIL | 14 failures: the root and observability Compose edits changed the SEC01 ledger's Compose file hashes for 13 observability rows | required | - |
 | E08 | 30 | W90 | method=automated; tool=Python3; command=python3 -m unittest tests.lib.supply_chain.test_update_gates | Branch after `python -m scripts.lib.supply_chain.ledger_rebind --write` (hash-only, 13 rows; no image or build change) | PASS | 43 tests OK | required | E07 |
+| E09 | 30 | W90 | method=automated; tool=Python3; command=python3 scripts/validation/check-interface-policy.py | PR #1424 `candidate-core` (`test_interface_policy`) | FAIL | `alloy/port/...:4322` was an unclassified interface | required | - |
+| E10 | 30 | W90 | method=automated; tool=Python3; command=python3 scripts/validation/check-interface-policy.py | Branch after the 4322 entry in `interface-policy.json` (restricted-direct, bearer, LAN of A) | PASS | violations=0 | required | E09 |
 | E06 | 30 | W90 | method=observation; tool=curl, docker compose; command=after merge: create the token file (0640), recreate alloy, POST without a token to the LAN 4322 receiver and read the other receivers | Live HOME | NOT_RUN | Runs after merge under the user's approval | required | - |
 
 ##### Resolution Links
 
-E02 resolves E01 and E08 resolves E07 with the same check.
+E02 resolves E01, E08 resolves E07 and E10 resolves E09 with the same check.
 
 #### Acceptance Decision
 
@@ -94,7 +96,7 @@ E02 resolves E01 and E08 resolves E07 with the same check.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 30 | pending | E01,E02,E03,E04,E05,E06,E07,E08 | Waits for the live check and owner acceptance | @buenhyden |
+| 30 | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10 | Waits for the live check and owner acceptance | @buenhyden |
 
 ##### Remaining Conditions
 
