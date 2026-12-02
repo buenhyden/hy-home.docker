@@ -43,6 +43,9 @@ _NON_DURABLE = ("docs/90.references/", "docs/98.", "_workspace/")
 _RELATION_KEYS = ("parent_ids", "supersedes", "superseded_by")
 _TEMPORARY_PREFIXES = (_ARCH + "/", _SPECS + "/", "_workspace/")
 _IMAGE = re.compile(r"!\[[^\]\n]*\]\(\s*<?([^)\s>]+)")
+# Reference-style images: `![alt][label]`, `![label][]` and `![label]`.
+_IMAGE_REFERENCE = re.compile(r"!\[([^\]\n]*)\](?:\[([^\]\n]*)\])?(?!\()")
+_DEFINITION = re.compile(r"^\s{0,3}\[(?!\^)([^\]]+)\]:\s*<?([^\s>]+)")
 _SRC = re.compile(r"\bsrc\s*=\s*[\"']([^\"']+)[\"']", re.IGNORECASE)
 _REPO_URL = re.compile(
     r"https?://(?:github\.com/buenhyden/hy-home\.docker/(?:blob|tree|raw)/[^/\s)]+"
@@ -145,9 +148,11 @@ def _git(root: pathlib.Path, *args: str) -> str | None:
 
 
 def base_rows(root: pathlib.Path) -> list[dict[str, str]] | None:
-    """Return the pending rows at the merge base, [] if the file is new there.
+    """Return the pending rows at the merge base, [] if the file is absent there.
 
-    None means the base cannot be determined; a non-empty list is then refused.
+    Any pending row missing from the base list is refused, so [] refuses every
+    row; None means the base cannot be determined and a non-empty list is
+    refused too.
     """
 
     # The hosted gate passes its comparison base as TEMPLATE_GATE_BASE.
@@ -211,7 +216,8 @@ def load_adoption(
             raise ReferenceContractError(
                 "pending baseline unavailable; set " + BASE_REF_ENV
             )
-        if base and any(row not in base for row in pending):
+        # N1: an adopted list that is empty at the base still takes no row.
+        if any(row not in base for row in pending):
             # D06: the list only shrinks; no new or re-hashed row after adoption.
             raise ReferenceContractError("pending_disposition adds or changes a row")
     return adoption
@@ -228,12 +234,28 @@ def _text_references(node: object) -> list[tuple[str, str, str | None, int]]:
 
     source = pathlib.PurePosixPath(str(node.path))
     found = []
-    for number, line in enumerate(str(node.text).splitlines(), 1):
+    lines = str(node.text).splitlines()
+    definitions = {}
+    for line in lines:
+        if match := _DEFINITION.match(line):
+            definitions.setdefault(
+                " ".join(match.group(1).split()).casefold(), match.group(2)
+            )
+
+    def add(raw: str, number: int) -> None:
+        resolved = _normalized_target(source, raw)
+        if resolved is not None and not resolved[3]:
+            found.append((str(source), str(resolved[0]), resolved[1], number))
+
+    for number, line in enumerate(lines, 1):
         for pattern in (_IMAGE, _SRC):
             for match in pattern.finditer(line):
-                resolved = _normalized_target(source, match.group(1))
-                if resolved is not None and not resolved[3]:
-                    found.append((str(source), str(resolved[0]), resolved[1], number))
+                add(match.group(1), number)
+        for match in _IMAGE_REFERENCE.finditer(line):
+            label = match.group(2) or match.group(1)
+            target = definitions.get(" ".join(label.split()).casefold())
+            if target is not None:
+                add(target, number)
         for match in _REPO_URL.finditer(line):
             target = str(pathlib.PurePosixPath(match.group(1))).rstrip("/")
             found.append((str(source), target, match.group(2) or None, number))

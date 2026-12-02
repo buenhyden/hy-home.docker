@@ -1,14 +1,14 @@
 ---
 title: "Document Owners Task"
-version: "0.5.0"
+version: "0.6.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-01"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0008"
 parent_ids:
@@ -66,6 +66,7 @@ On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C05-DOCUMENT-
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0008 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0008 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0008 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -73,7 +74,7 @@ On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C05-DOCUMENT-
 - PR 2 (branch `docs/c05-product-knowledge`) ran four domain units PA (01 to 04), PB (05 to 07), PC (08, 09, 11 to 14) and PD (10, 15) through claim, settle and integrate, each owning whole docs05 domain folders. They compared each mapped docs02 source with its docs05 targets and the tracked implementation, promoted current facts not yet stated (for example POL-0013 R34, the POL-0085 unseal custody, POL-0028, POL-0100, POL-0030, POL-0036, POL-0044, POL-0084, POL-0107 HOME and LAB membership, POL-0021 offsite controls) and replaced docs05 citations of docs02 owners with the docs05 owner. A read-only audit of the 08 to 15 domains then found twelve missing current facts and four contradictions; unit PE added them after re-checking the implementation (POL-0053 R66..R69 Hermes report source contract and its open Blog-data backfill handoff in RUN-0053, POL-0084 R3 and POL-0070 hardening checks, POL-0056 retirement tests, POL-0021 R46..R49, POL-0064 R27..R28, POL-0054 R28..R32 and exclusions, POL-0063 R3 and R20, POL-0057 R21..R22, POL-0094 R41..R42, POL-0070 R30..R31) and corrected the Airflow broker secret name, the removed Ollama network in RUN-0098 and the Open WebUI endpoint text.
 - Implementation conflicts recorded rather than promoted: the Tempo retention keys exist in `tempo.yaml` though POL-0048 and POL-0049 said they were missing (fixed to the implemented state); ADR-0007's `dedicated-valkey` profile does not exist; ADR-0047's `perf_db` hypertables are not present; ADR-0062's move of neo4j, opensearch, open-notebook, pact-broker and wiremock to LAB has not landed (POL-0107 states the implemented state); the Open WebUI embedding tag differs from the server B tag (open in GDE-0057).
 - The parent replaced the docs02 links in sixteen docs01 requirements, `quality-standards.md`, seven infra and labs READMEs and five docs05 files with the docs05 owner that holds the content. Kept: frontmatter `parent_ids` naming AD or ADR IDs, plain-text ADR mentions that record why something moved, research packs under docs90, and path fixtures in scripts and tests (structure, not content); these are P17 inputs.
-- Left as is, with owner: the Git-history wording of DOCUMENTATION-PROTOCOL R205, R248..R251 and its retention values, ADR-0037's Git-object identity driver and `git-history-only` value (C06 and P17); release publication rows now under DOCUMENT-VERSIONING R14..R17, unchanged (C06); agent completion-commit rules still in GIT-WORKFLOW R76..R81 and lifecycle and QA text in `agentic.md` (single-owner follow-up); GIT-WORKFLOW R15..R21 restating the before-commit rules of validation routing (existing overlap); product standards in QUALITY-STANDARDS R8, R10, R13 and R15 bound for docs05 (PR 2); a comment in `scripts/lib/document_governance/links.py:1476` naming the old section.
+- Left as is, with owner: the Git-history wording of DOCUMENTATION-PROTOCOL R205, R248..R251 and its retention values, ADR-0037's Git-object identity driver and `git-history-only` value (C06 and P17); release publication rows now under DOCUMENT-VERSIONING R13 and R14, unchanged (C06); agent completion-commit rules still in GIT-WORKFLOW R76..R81 and lifecycle and QA text in `agentic.md` (single-owner follow-up); GIT-WORKFLOW R15..R21 restating the before-commit rules of validation routing (existing overlap); product standards in QUALITY-STANDARDS R8, R10, R13 and R15 bound for docs05 (PR 2); a comment in `scripts/lib/document_governance/links.py:1476` naming the old section.
 
 #### Verification Evidence
 
@@ -85,7 +86,7 @@ On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C05-DOCUMENT-
 | E02 | AC-0009 | W8 | automated | Four native units settled | `work_dispatch.py integrate` with corpus lifecycle and metadata checks | `python scripts/operations/work_dispatch.py integrate PLAN` | 0 | PASS | All four units succeeded; both integration checks exited 0 | true | - |
 | E03 | AC-0009 | W8 | automated | PR 1 candidate after review fixes | Python 3.12 (.venv) | `python scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main` | 0 | PASS | 954 selected, 0 violations; corpus lifecycle, link alignment and commands, governance contract (0 failures), renderer `--check` (drift 0) and script manifest also PASS | true | - |
 | E04 | AC-0009 | W8 | automated | PR 1 candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_github_workflow_contract tests.lib.gate.test_ci_gate_evidence tests.lib.gate.test_ci_gate_contract tests.lib.test_surface_ownership` | 0 | PASS | 156 tests OK | true | - |
-| E05 | AC-0009 | W8 | automated | PR 1 candidate | Local CI runner | `python scripts/validation/run-ci-gate.py --profile changed` | - | NOT_RUN | Refused before running: local Python 3.12.3 differs from hosted 3.14.8; hosted CI runs this profile | true | - |
+| E05 | AC-0009 | W8 | automated | PR 1 candidate | Local CI runner | `python scripts/validation/run-ci-gate.py --profile changed` | - | NOT_RUN | Refused before running: local Python 3.12.3 differs from hosted 3.14.8; hosted CI runs this profile. Retried on 2026-12-02 with Python 3.14.8 on the PR 1 candidate: refused again by design (`ci-gate-local-toolchain`: no memfd sealing in this build). On the owner's decision in chat on 2026-12-02 it is not required: the local runner refuses by design and hosted CI, which passed this profile on that PR, is the authority | false | - |
 | E06 | AC-0009 | W8 | review | PR 1 staged diff | Read-only code-reviewer in a separate context | `review of moved rules, meaning, Git-history wording, repoints and duplicates` | 0 | FAIL | One high and four medium findings, all fixed in this change as recorded under Work Performed; low findings fixed or recorded under Blockers and Decisions | true | - |
 | E07 | AC-0009 | W8 | automated | PR #1397 head `040b3637d` | Hosted CI candidate-core | `python -m unittest tests.validation.test_script_manifest` | 1 | FAIL | `test_workspace_runtime_owner_rejects_a_third_profile_with_the_same_type`: its alias fixture copied the workspace-maintenance profile with the new `additional_paths`, so the registry reported a path overlap | true | - |
 | E08 | AC-0009 | W8 | automated | Candidate with the fixture copying the profile without `additional_paths` | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_script_manifest` | 0 | PASS | 60 tests OK | true | E07 |
@@ -95,10 +96,12 @@ On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C05-DOCUMENT-
 | E12 | AC-0009 | W8 | automated | PR 2 candidate | Python 3.12 (.venv) | `python scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main` | 0 | PASS | 520 selected, 0 violations; link alignment and commands, corpus lifecycle and governance contract also PASS | true | - |
 | E13 | AC-0009 | W8 | automated | PR #1399 head `2d9c99d5b` | Hosted CI candidate-core | `bash scripts/hardening/check-all-hardening.sh` | 1 | FAIL | `tier 03 requirement trace link missing`: the check required REQ-0003 to link AD-0003 in docs02 | true | - |
 | E14 | AC-0009 | W8 | automated | Candidate with the check requiring the OpenBao policy link that REQ-0003 now carries | bash, shellcheck | `bash scripts/hardening/check-all-hardening.sh` | 0 | PASS | ALL checks passed; shellcheck warning level clean | true | E13 |
+| E15 | AC-0009 | W8 | review | Current files on `main` 1ae4ba548, 2026-12-02 | Read-only code-reviewer in a separate context | `review of moved rules, meaning, Git-history wording, repoints and duplicates` | 0 | PASS | The one high and four medium findings of E06 are fixed with file:line evidence; about 120 anchored links into the six owners resolve; no duplicated rule or Git-history input found; one low label fixed in this Task (R13 and R14) | true | E06 |
+| E16 | AC-0009 | W8 | review | docs02 sources for docs05 domains 08 to 15 against the current targets and implementation, 2026-12-02 | Read-only code-reviewer in a separate context | `audit of current facts missing from docs05 owners` | 0 | PASS | The twelve additions and four corrections of E11 are present and match the implementation; no other material gap or contradiction found in a sampled audit; outside scope, `infra/06-observability/tempo/README.md` still says Tempo declares no retention keys | true | E11 |
 
 ##### Resolution Links
 
-E08 resolves E07. E14 resolves E13.
+E08 resolves E07. E14 resolves E13. On 2026-12-02 E15 resolves E06 and E16 resolves E11 with the same review on the current files.
 
 #### Acceptance Decision
 
@@ -106,11 +109,11 @@ E08 resolves E07. E14 resolves E13.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0009 | accept | pending | E01,E02,E03,E04,E08,E09,E10,E12 | #remaining-conditions | - | @buenhyden | - |
+| AC-0009 | accept | accepted | E01,E02,E03,E04,E08,E09,E10,E12,E15,E16 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-PR 1 and PR 2 merged with their checks, then owner acceptance.
+The owner, @buenhyden, accepted this criterion in chat on 2026-12-02. PR 1 and PR 2 merged with their checks, then owner acceptance.
 
 #### Handoff
 

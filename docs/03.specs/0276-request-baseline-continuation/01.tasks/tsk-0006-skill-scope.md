@@ -1,14 +1,14 @@
 ---
 title: "Skill Scope and Content Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-01"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0006"
 parent_ids:
@@ -91,6 +91,7 @@ No skill was merged or removed: none of them duplicates another's owner, inputs 
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0006 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0006 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0006 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -119,11 +120,11 @@ E02 resolves E01 and E04 resolves E03. E03 is a timing failure under load, not a
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0007 | accept | pending | E02,E04,E05 | #remaining-conditions | - | @buenhyden | - |
+| AC-0007 | accept | accepted | E02,E04,E05 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-Owner acceptance.
+The owner, @buenhyden, accepted this criterion in chat on 2026-12-02. Owner acceptance.
 
 #### Handoff
 

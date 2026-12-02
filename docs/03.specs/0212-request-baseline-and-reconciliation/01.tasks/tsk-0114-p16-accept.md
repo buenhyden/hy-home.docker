@@ -1,6 +1,6 @@
 ---
 title: "P16 Acceptance Task"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -94,7 +94,7 @@ environment E, owner acceptance A):
 | 163 | P09 | done | shared memory round trip reused | accepted | none |
 | 164 | P10 | done | scheduled run (TSK-0108 E22), Claude (E15) and Codex (E23) capture observed; the scheduled analysis last succeeded 2026-12-01 18:00 UTC with its next run set (E13) | accepted | none: accepted 2026-12-01 in TSK-0108 |
 | 165 | P11 | done | real forecast and outcome | accepted | none (7 completed outcomes on 2026-12-02, labelled `insufficient sample` below 20; a state, not a missing feature) |
-| 166 | P12 | done, Codex in the egress-limited namespace (TSK-0110 E22, E23) | two-worker Claude run and cancel; real Codex worker run (TSK-0110 E30) | pending | owner acceptance; the 3.2.0 request replaced the external CLI launcher with native in-session subagents (C03, SPEC-0276 TSK-0005 E08), observed separately from E30 |
+| 166 | P12 | done, Codex in the egress-limited namespace (TSK-0110 E22, E23) | two-worker Claude run and cancel; real Codex worker run (TSK-0110 E30) | accepted | none: accepted by the owner in chat on 2026-12-02 (TSK-0110) |
 | 167 | P13 | done | read-only real report | accepted | none (effects unobserved by design) |
 | 168 | P14 | done | read-only real selection | accepted | none: TSK-0112 E15 (555 tests with the repository venv) and E16 (hosted pass on the fixed head) resolve its open rows; job recreation is seen at the next owner `up` |
 | 169 | P15 | done | owned removal (TSK-0113 E05) | accepted | none |
@@ -185,8 +185,7 @@ E08 resolves E07 and E09 resolves E05.
 P17 starts only when these close (refreshed 2026-12-02, C11): 138 and 148, by
 removing the 30 locked R2 memory copies once each object actually unlocks
 (around 2026-12-10; the date alone settles nothing) under RUN-0021 section
-8.5.1, and the remote forget-prune check; 166, by the owner's acceptance after
-the native subagent replacement (C03); and SPEC-0274 AC-0032 to AC-0034, by
+8.5.1, and the remote forget-prune check; and SPEC-0274 AC-0032 to AC-0034, by
 the Wiki application and E04 to E06 (TSK-0007). Criterion 162 was accepted on
 2026-12-02. The private Blog source (`NOT_READY`), the `source_registry`
 binding, live allocation and the Wiki restore stay open with the owners named

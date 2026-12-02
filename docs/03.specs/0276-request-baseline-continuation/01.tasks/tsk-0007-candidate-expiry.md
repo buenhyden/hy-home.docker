@@ -1,14 +1,14 @@
 ---
 title: "Candidate Expiry Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-01"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0007"
 parent_ids:
@@ -65,6 +65,7 @@ On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C04-MEMORY-SE
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0007 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0007 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0007 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -94,11 +95,11 @@ E02 resolves E01. E05 resolves E04.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0008 | accept | pending | E02,E03,E05,E06 | #remaining-conditions | - | @buenhyden | - |
+| AC-0008 | accept | accepted | E02,E03,E05,E06 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-Owner acceptance. The next daily analysis run applies the expiry to the real store; it is not observed here.
+The owner, @buenhyden, accepted this criterion in chat on 2026-12-02. Owner acceptance. The next daily analysis run applies the expiry to the real store; it is not observed here.
 
 #### Handoff
 
