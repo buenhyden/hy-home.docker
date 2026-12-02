@@ -1,0 +1,126 @@
+---
+title: "k8s OTLP Label Mapping Task"
+version: "0.1.0"
+type: "sdlc/task"
+status: "in-progress"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-03"
+layer: "specs"
+artifact_id: "SPEC-0204-TSK-0030"
+parent_ids:
+- "SPEC-0204-PLAN-0001"
+created: "2026-12-03"
+---
+
+# k8s OTLP Label Mapping Task
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Own criterion 31 and W91 in the [Spec](../spec.md) and [Plan](../plan.md).
+
+##### Inputs and Authority
+
+On 2026-12-03 the user asked, in this chat, to act on hy-home.k8s's reply `_workspace/repo-support/analysis/hy-home-docker-reply-20261203.md`. The reply asks for the missing metric labels and for Loki labels matching the current k8s queries before the three signals move to 4322. The owner chose, in this chat, to drop the metric label allow-list and keep only `cluster` forced. Work runs on branch `feat/k8s-otlp-labels` from `main`. Direct user authorization is the authority; this record is not.
+
+#### Execution Log
+
+##### Work Performed
+
+- Observed on HOME Prometheus, 2026-12-03: the k8s remote_write series (`cluster="k3d-hyhome"`) carry 273 label names over the last day and 99,052 series; the Istio labels the reply lists are not among them yet. A 25-name allow-list would have dropped most of them.
+- `prometheus.relabel "k8s_metrics"` keeps only the rule that forces `cluster="hy-k8s"`; labels otherwise pass as on the remote_write path. The bearer token binds the sender and the k8s scrape config bounds cardinality.
+- `otelcol.processor.transform "k8s_logs"` copies `k8s.namespace.name`, `k8s.pod.name`, `k8s.container.name` and `k8s.node.name` to `namespace`, `pod`, `container` and `node` and hints them with `service.name`, `cluster`, `app`, `env` and `job` as Loki labels, so `job="kubernetes-events"` and the pod log queries keep working when the sender sets those attributes.
+- The reply's "No data" query (`sum(increase(tempo_distributor_spans_received_total[1h]))`) returned 22,086 on 2026-12-03, so the earlier empty result was a gap at that time, not a missing scrape.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0204-TSK-0030 | draft | ready | #inputs-and-authority |
+| SPEC-0204-TSK-0030 | ready | in-progress | #work-performed |
+
+##### Blockers and Decisions
+
+- Live apply recreates only `alloy` after merge; the k8s side switches its senders afterwards and then reads the signals back.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence | Criteria | Work Unit | Check | Input | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | 31 | W91 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_quality_observability | Branch with the new assertions, before the change | FAIL | Witnessed RED: the allow-list and the old log label hint | required | - |
+| E02 | 31 | W91 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_quality_observability | Branch after the change | PASS | 25 tests OK | required | E01 |
+| E03 | 31 | W91 | method=automated; tool=docker, Alloy v1.22.0 in the running container; command=alloy validate --stability.level=experimental /etc/alloy/config.alloy | Branch | PASS | No error; without the flag the existing experimental quality processor is refused, as on `main` | required | - |
+| E04 | 31 | W91 | method=observation; tool=Prometheus API; command=after merge and the k8s switch: read cluster="hy-k8s" series and the k8s Loki labels | Live HOME | NOT_RUN | Waits for the merge and the k8s switch | required | - |
+
+##### Resolution Links
+
+E02 resolves E01 with the same check.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Acceptance | Evidence | Decision | Current Owner |
+| --- | --- | --- | --- | --- |
+| 31 | pending | E01,E02,E03,E04 | Waits for the live readback after the k8s switch and owner acceptance | @buenhyden |
+
+##### Remaining Conditions
+
+The live readback after hy-home.k8s switches (E04) and owner acceptance.
+
+#### Handoff
+
+##### Promotion Receipt
+
+The Alloy README and guide.
+
+##### Next Owner
+
+@buenhyden; hy-home.k8s for the switch.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.
