@@ -1,14 +1,14 @@
 ---
 title: "Hook Contract and Cost Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-01"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0004"
 parent_ids:
@@ -66,6 +66,7 @@ On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C02A-HOOKS.md
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0004 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0004 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0004 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -92,10 +93,11 @@ On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C02A-HOOKS.md
 | E10 | AC-0005 | W4 | review | Candidate diff before the review fixes | Claude Code code-reviewer subagent, Read/Grep/Glob only | - | - | PASS | No blocker or high; 1 medium fixed: the bounded read let a request over 1 MiB keep the previous brief, now refused (E11, E12). Lows fixed: the omission line counted inside 2 KiB, an oversized legacy log rotated to its last 64 KiB, the incoming line counted in the size check, a timezone-less stamp tolerated, a quoted `uses` key and a space before the colon blocked, and both new dispatcher tests made host-independent and able to fail. Lows kept as residuals in Blockers and Decisions | true | - |
 | E11 | AC-0005 | W4 | automated | `HEAD` 0276158b9 dispatcher with a 1 MiB request and Stop payload, temporary state | Python 3.12 harness | `bash agent-event-hook.sh UserPromptSubmit` and `Stop` from `git show HEAD:` | 0 | FAIL | Witnessed RED: the request was not refused and Stop blocked without a NOT_RUN note | true | - |
 | E12 | AC-0005 | W4 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_agent_governance_ci_routing -k oversized` | 0 | PASS | Pre-tool deny, request refused, Stop gate reported NOT_RUN | true | - |
+| E13 | AC-0005 | W4 | automated | `HEAD` 1ae4ba548 dispatcher with a 1 MiB request and Stop payload, temporary state, 2026-12-02 | Python 3.12 harness | `bash agent-event-hook.sh UserPromptSubmit` and `Stop` from `git show HEAD:` | 0 | PASS | The 1 MiB request was refused (`decision: block`); Stop did not block and reported its gate as NOT_RUN | true | E11 |
 
 ##### Resolution Links
 
-E02 resolves E01 and E04 resolves E03. E05 ran 411 tests with exit 0 and no skip; ruff check and format and shellcheck were clean. E11 is the pre-change dispatcher, not this check, so E12 cannot resolve it under the same-check rule; it records the witnessed difference. The advisory-bound and once-per-session NOT_RUN regressions were written with the change and have no witnessed RED.
+E02 resolves E01 and E04 resolves E03. E05 ran 411 tests with exit 0 and no skip; ruff check and format and shellcheck were clean. E11 is the pre-change dispatcher, not this check, so E12 cannot resolve it under the same-check rule; it records the witnessed difference. E13 resolves E11: the same harness on `HEAD` 1ae4ba548 refuses the request and reports Stop as NOT_RUN. The advisory-bound and once-per-session NOT_RUN regressions were written with the change and have no witnessed RED.
 
 #### Acceptance Decision
 
@@ -103,11 +105,11 @@ E02 resolves E01 and E04 resolves E03. E05 ran 411 tests with exit 0 and no skip
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0005 | accept | pending | E02,E04,E05,E06,E07,E08,E10,E12 | #remaining-conditions | - | @buenhyden | - |
+| AC-0005 | accept | accepted | E02,E04,E05,E06,E07,E08,E10,E12 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-Owner acceptance. A Codex native observation (E09) is optional and waits for the owner's approval.
+The owner, @buenhyden, accepted this criterion in chat on 2026-12-02. Owner acceptance. A Codex native observation (E09) is optional and waits for the owner's approval.
 
 #### Handoff
 

@@ -1,14 +1,14 @@
 ---
 title: "Reference Contracts Task"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-01"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0009"
 parent_ids:
@@ -66,6 +66,7 @@ On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C06-CONTRACTS
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0009 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0009 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0009 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -89,10 +90,14 @@ On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C06-CONTRACTS
 | E10 | AC-0010 | W9 | automated | Candidate after the review fixes | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.document_governance.test_reference_direction` | 0 | PASS | 14 tests OK, including baseline shrink-only, P17-only rows, duplicate rows, package directories, images, `src`, repository URLs, frontmatter paths, ambiguous IDs and the `pending` severity | true | - |
 | E11 | AC-0010 | W9 | automated | PR #1401 head `05a0c5aaa` | Hosted CI candidate-core | `python -m unittest tests.validation.test_script_manifest` | 1 | FAIL | `test_production_scripts_do_not_reference_tests_tree`: the direction module excluded `tests/fixtures/` sources by name | true | - |
 | E12 | AC-0010 | W9 | automated | Candidate without the exclusion; the fixture READMEs hold no temporary reference and are checked as durable | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_script_manifest` | 0 | PASS | 60 tests OK; the direction suite and `--mode direction` also pass | true | E11 |
+| E13 | AC-0010 | W9 | review | Current files on `main` 1ae4ba548, 2026-12-02 | Read-only code-reviewer in a separate context | `review of the reference-direction gate and lifecycle phases` | 0 | FAIL | The seven E09 findings are fixed (images partly); two new medium: an adopted pending list that is empty at the base took new rows (N1), and a reference-style image from a durable source passed (N2) | true | - |
+| E14 | AC-0010 | W9 | automated | N1 and N2 tests before the change | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.document_governance.test_reference_direction` | 1 | FAIL | Witnessed RED: 2 failures (an empty base list took a row; `![r][shot]` was not found) | true | - |
+| E15 | AC-0010 | W9 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.document_governance.test_reference_direction` | 0 | PASS | 16 tests OK; the repository direction check still reports no failure | true | E14 |
+| E16 | AC-0010 | W9 | review | Working tree with the N1 and N2 fixes, 2026-12-02 | Read-only code-reviewer in a separate context | `review of the reference-direction gate and lifecycle phases` | 0 | PASS | N1 and N2 fixed with file:line evidence; no new high or medium; the remaining items are low parser limits shared with the link parser | true | E09, E13 |
 
 ##### Resolution Links
 
-E04 resolves E03. E06 resolves E05. E12 resolves E11.
+E04 resolves E03. E06 resolves E05. E12 resolves E11. E15 resolves E14 with the same check, and E16 resolves E09 and E13 with the same review.
 
 #### Acceptance Decision
 
@@ -100,11 +105,11 @@ E04 resolves E03. E06 resolves E05. E12 resolves E11.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0010 | accept | pending | E01,E02,E04,E06,E07,E08,E10,E12 | #remaining-conditions | - | @buenhyden | - |
+| AC-0010 | accept | accepted | E01,E02,E04,E06,E07,E08,E10,E12,E15,E16 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-PR A and PR B merged with their checks, then owner acceptance.
+The owner, @buenhyden, accepted this criterion in chat on 2026-12-02. PR A and PR B merged with their checks, then owner acceptance.
 
 #### Handoff
 

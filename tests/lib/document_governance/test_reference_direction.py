@@ -95,6 +95,7 @@ class DecideTests(unittest.TestCase):
         )
         text = (
             '![d](../02.architecture/x.png)\n<img src="../03.specs/0204-x/a.png">\n'
+            "![r][shot]\n![shot]\n\n[shot]: ../03.specs/0204-x/b.png\n"
             "https://github.com/buenhyden/hy-home.docker/blob/main/docs/03.specs/0204-x/spec.md#a\n"
         )
         durable = node(
@@ -106,6 +107,7 @@ class DecideTests(unittest.TestCase):
             {
                 ("docs/02.architecture/x.png", None),
                 ("docs/03.specs/0204-x/a.png", None),
+                ("docs/03.specs/0204-x/b.png", None),
                 ("docs/03.specs/0204-x/spec.md", "a"),
                 ("docs/03.specs/0204-x/spec.md", None),
             },
@@ -123,8 +125,14 @@ class EvaluateTests(unittest.TestCase):
         shutil.copy(ROOT / rd.CONTRACT_PATH, contracts / "reference-contract.json")
         self.cross = node("docs/03.specs/0205-z/spec.md", "links 0204")
         self.target = "docs/03.specs/0204-x/spec.md"
-        # A temporary root has no Git history: treat it as the first adoption.
-        patcher = mock.patch.object(rd, "base_rows", return_value=[])
+        # A temporary root has no Git history: the base holds the same list.
+        patcher = mock.patch.object(
+            rd,
+            "base_rows",
+            side_effect=lambda root: json.loads(
+                (root / rd.ADOPTION_PATH).read_text(encoding="utf-8")
+            )["pending_disposition"],
+        )
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -232,6 +240,10 @@ class EvaluateTests(unittest.TestCase):
             self.adopt(rows=[bad])
             with self.assertRaises(rd.ReferenceContractError):
                 rd.load_adoption(self.root, [])
+        # An adopted list that is empty at the base takes no new row (N1).
+        self.adopt(rows=[listed])
+        with self.assertRaises(rd.ReferenceContractError):
+            rd.load_adoption(self.root, [])
         self.adopt(rows=[listed, dict(listed)])
         with self.assertRaises(rd.ReferenceContractError):
             rd.load_adoption(self.root, [])

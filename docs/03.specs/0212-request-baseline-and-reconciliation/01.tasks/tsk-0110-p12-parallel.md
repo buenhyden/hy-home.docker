@@ -1,14 +1,14 @@
 ---
 title: "P12 Parallel Provider Task"
-version: "0.1.7"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-01"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0110"
 parent_ids:
@@ -96,6 +96,7 @@ documents the plan fields.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0110 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0110 | ready | in-progress | #work-performed |
+| SPEC-0212-TSK-0110 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -172,7 +173,7 @@ linked worktree.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 166 | pending | E01,E03,E04,E05,E06,E09,E10,E11,E14,E15,E18,E29,E30 | Implementation, focused regressions, a real overlapping two-worker Claude run with integration, a real cancellation and a real Codex worker run (E30) are recorded; owner acceptance remains | @buenhyden |
+| 166 | accepted | E01,E03,E04,E05,E06,E09,E10,E11,E14,E15,E18,E29,E30 | The owner, @buenhyden, accepted this criterion in chat on 2026-12-02. Implementation, focused regressions, a real overlapping two-worker Claude run with integration, a real cancellation and a real Codex worker run (E30) are recorded | @buenhyden |
 
 ##### Remaining Conditions
 
@@ -189,7 +190,7 @@ its credential exposure and its egress namespace are retired; native units are
 run by subagents of the parent's own session and brokered by `claim`,
 `settle`, `release` and `integrate`. A real run of two native Claude children
 settled and integrated there (TSK-0005 E08). The CLI results above stay as
-that route's history. Criterion 166 still needs the owner's acceptance.
+that route's history. The owner, @buenhyden, accepted this criterion in chat on 2026-12-02.
 
 #### Handoff
 

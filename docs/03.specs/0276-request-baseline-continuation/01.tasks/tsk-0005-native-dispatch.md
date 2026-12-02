@@ -1,14 +1,14 @@
 ---
 title: "Native Dispatch Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-01"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0005"
 parent_ids:
@@ -68,6 +68,7 @@ On 2026-12-01 the user asked, in this chat, to run `prompts/docker/C03-PARALLEL.
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0005 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0005 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0005 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -106,11 +107,11 @@ E02 resolves E01, E04 resolves E03, E08 resolves E07 (the same claim on the same
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0006 | accept | pending | E04,E06,E10,E12,E13,E14 | #remaining-conditions | - | @buenhyden | - |
+| AC-0006 | accept | accepted | E04,E06,E10,E12,E13,E14 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-Owner acceptance. A Codex native run (E09) is optional and waits for the owner's approval. SPEC-0212 criterion 166 (TSK-0110) still needs the owner's acceptance; this Task supplies the native route its remaining condition named.
+The owner, @buenhyden, accepted this criterion in chat on 2026-12-02. Owner acceptance. A Codex native run (E09) is optional and waits for the owner's approval. SPEC-0212 criterion 166 (TSK-0110) still needs the owner's acceptance; this Task supplies the native route its remaining condition named.
 
 #### Handoff
 
