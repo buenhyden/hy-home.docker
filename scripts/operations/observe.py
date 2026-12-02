@@ -19,6 +19,7 @@ import argparse
 import collections
 import datetime as dt
 import json
+import os
 import re
 import sqlite3
 import statistics
@@ -32,6 +33,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts.lib.hooks import session_capture as capture  # noqa: E402
 from scripts.operations import session_analysis as analysis  # noqa: E402
+from scripts.operations import task_forecast  # noqa: E402
 from scripts.operations.agent_memory import MemoryStoreError  # noqa: E402
 
 # C03: CLI provider workers are retired; their run reports stay readable
@@ -69,7 +71,9 @@ UNMEASURED = [
     "context loading inside agents and reviewers",
     "billed money cost; dispatch shows only the provider CLI's own estimate",
     "analysis runs before the last one that ended other than complete",
+    "whether a backup run was started by its timer or by hand",
 ]
+TIMER_RESULT = re.compile(r"[a-z][a-z-]{0,30}")
 
 
 class StoreUnavailable(Exception):
@@ -124,6 +128,45 @@ def system_journal(unit: str, scope: str, since: str, until: str) -> list[str]:
     return done.stdout.splitlines()
 
 
+def system_timer(unit: str, scope: str) -> dict:
+    """The unit's timer: last trigger, next run and the service's last result."""
+
+    def show(name: str, *props: str) -> dict:
+        command = ["systemctl", "show", name, *(f"--property={p}" for p in props)]
+        if scope == "user":
+            command.insert(1, "--user")
+        done = subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            check=False,
+            env={**os.environ, "TZ": "UTC", "LC_ALL": "C"},
+        )
+        if done.returncode != 0:
+            raise OSError(f"systemctl exited {done.returncode}")
+        return dict(
+            line.split("=", 1) for line in done.stdout.splitlines() if "=" in line
+        )
+
+    def stamp(value: str | None) -> str | None:
+        try:
+            parsed = dt.datetime.strptime(value or "", "%a %Y-%m-%d %H:%M:%S UTC")
+        except ValueError:
+            return None
+        return parsed.replace(tzinfo=dt.UTC).isoformat()
+
+    timer = show(
+        unit.removesuffix(".service") + ".timer",
+        "LastTriggerUSec", "NextElapseUSecRealtime",
+    )  # fmt: skip
+    service = show(unit, "Result")
+    return {
+        "last_trigger": stamp(timer.get("LastTriggerUSec")),
+        "next_run": stamp(timer.get("NextElapseUSecRealtime")),
+        "last_result": service.get("Result"),
+    }
+
+
 def _reason(text: str | None) -> str:
     """A capture reason without the counts it embeds, so one cause is one row."""
     return re.sub(r"\b\d+ ", "", text or "unknown").strip()
@@ -137,7 +180,14 @@ def _number(value) -> float | None:
     )
 
 
-def report(directory: Path, since: str, until: str, journal=system_journal) -> dict:
+def report(
+    directory: Path,
+    since: str,
+    until: str,
+    journal=system_journal,
+    timers=None,
+    native_runs: Path | None = None,
+) -> dict:
     started = time.monotonic()
     low, high = _when(since), _when(until)
     if low >= high:
@@ -215,10 +265,14 @@ def report(directory: Path, since: str, until: str, journal=system_journal) -> d
     # the last run whatever its end.
     runs = rows(
         "analysis", ANALYSIS_OWNER, "analysis.sqlite3",
-        "SELECT state, started_at FROM runs",
+        "SELECT state, trigger, started_at FROM runs",
     )  # fmt: skip
-    run_states = collections.Counter(
-        row["state"] for row in runs if _in(row["started_at"], low, high)
+    windowed = [row for row in runs if _in(row["started_at"], low, high)]
+    run_states = collections.Counter(row["state"] for row in windowed)
+    # Scheduled and manual runs apart, so a hand run never stands in for the timer.
+    triggers = collections.Counter(
+        row["trigger"] if row["trigger"] in ("manual", "scheduled") else "unknown"
+        for row in windowed
     )
     pending = rows(
         "analysis", ANALYSIS_OWNER, "analysis.sqlite3",
@@ -264,6 +318,7 @@ def report(directory: Path, since: str, until: str, journal=system_journal) -> d
     linked = [row for row in found if column(row, "task_ref")]
     result["analysis"] = {
         "runs": dict(run_states),
+        "triggers": dict(triggers),
         "last_status": last,
         "pending_candidates": pending[0]["n"] if pending else 0,
         "chain": {
@@ -287,19 +342,64 @@ def report(directory: Path, since: str, until: str, journal=system_journal) -> d
         },
     }
 
-    # Forecast outcomes recorded inside the window.
-    outcomes = [
-        row
-        for row in rows(
-            "forecast",
-            "TSK-0089 forecast",
-            "forecast.sqlite3",
-            "SELECT task_ref, status, observed_at FROM outcomes",
+    # Expiry as it stands now: candidates past the 90/30-day limit that the
+    # next analysis run deletes, captured text past its expiry, and the
+    # promotion outbox by state. A backlog means expiry is not running.
+    current = dt.datetime.now(dt.UTC)
+    created_limit = current - dt.timedelta(days=analysis.CANDIDATE_DAYS)
+    decided_limit = current - dt.timedelta(days=analysis.CLOSED_CANDIDATE_DAYS)
+
+    def before(value, limit) -> bool:
+        try:
+            return isinstance(value, str) and _when(value) < limit
+        except ValueError:
+            return False
+
+    overdue = sum(
+        before(column(row, "created_at"), created_limit)
+        or (
+            row["decision"] != "pending"
+            and before(column(row, "decided_at"), decided_limit)
         )
-        if _in(row["observed_at"], low, high)
-    ]
+        for row in found
+    )
+    text_overdue = sum(
+        column(row, "pattern") is not None
+        and before(column(row, "pattern_expires_at"), current)
+        for row in found
+    )
+    outbox = rows(
+        "analysis", ANALYSIS_OWNER, "analysis.sqlite3",
+        "SELECT state, COUNT(*) AS n FROM promotions GROUP BY state",
+    )  # fmt: skip
+    result["expiry"] = {
+        "candidates_overdue": overdue,
+        "pattern_text_overdue": text_overdue,
+        "outbox": {row["state"]: row["n"] for row in outbox},
+    }
+    if overdue or text_overdue:
+        fail("analysis", "records past their expiry", overdue + text_overdue,
+             ANALYSIS_OWNER,
+             "the next session_analysis.py run expires them; check its timer")  # fmt: skip
+
+    # Forecast outcomes recorded inside the window.
+    recorded = rows(
+        "forecast",
+        "TSK-0089 forecast",
+        "forecast.sqlite3",
+        "SELECT task_ref, status, observed_at FROM outcomes",
+    )
+    outcomes = [row for row in recorded if _in(row["observed_at"], low, high)]
+    completed_total = sum(row["status"] == "completed" for row in recorded)
     result["forecast"] = {
-        "outcomes": dict(collections.Counter(r["status"] for r in outcomes))
+        "outcomes": dict(collections.Counter(r["status"] for r in outcomes)),
+        # A small sample is a state, not a missing feature (R154).
+        "completed_total": completed_total,
+        "calibration": (
+            "insufficient sample"
+            if completed_total < task_forecast.MIN_CALIBRATION_SAMPLE
+            else "score per task type with task_forecast.py score"
+        ),
     }
     for row in outcomes:
         if row["status"] == "failed":
@@ -316,7 +416,10 @@ def report(directory: Path, since: str, until: str, journal=system_journal) -> d
     elapsed = unit_seconds = 0.0
     waits = []
     providers = {}
-    for path in sorted((directory / "dispatch" / "runs").glob("*/report.json")):
+    folders = [directory / "dispatch" / "runs"]
+    if native_runs is not None:
+        folders.append(native_runs)
+    for path in sorted(p for f in folders for p in f.glob("*/report.json")):
         name = (
             path.parent.name
             if RUN_ID.fullmatch(path.parent.name)
@@ -346,10 +449,13 @@ def report(directory: Path, since: str, until: str, journal=system_journal) -> d
             if began is not None:
                 waits.append(began)
             provider = u.get("provider")
+            if "native_child" in u:
+                # A native subagent reports no cost or turns: unmeasured.
+                provider = {"name": "native"}
             if isinstance(provider, dict):
                 label = (
                     provider.get("name")
-                    if provider.get("name") in LEGACY_CLI_PROVIDERS
+                    if provider.get("name") in (*LEGACY_CLI_PROVIDERS, "native")
                     else "unrecognised"
                 )
                 seen = providers.setdefault(
@@ -423,6 +529,25 @@ def report(directory: Path, since: str, until: str, journal=system_journal) -> d
         failed = sum("Failed with result" in line for line in lines)
         succeeded = sum(line.startswith("Finished ") for line in lines)
         units[unit] = {"state": "read", "failed": failed, "succeeded": succeeded}
+        if timers is not None:
+            try:
+                timer = timers(unit, scope)
+            except OSError:
+                timer = {"last_trigger": None, "next_run": None, "last_result": None}
+            result_value = timer.get("last_result")
+            units[unit].update(
+                last_trigger=timer.get("last_trigger"),
+                next_run=timer.get("next_run"),
+                last_result=(
+                    result_value
+                    if isinstance(result_value, str)
+                    and TIMER_RESULT.fullmatch(result_value)
+                    else None
+                ),
+            )
+            if timer.get("next_run") is None:
+                fail("unit", f"{unit} has no next scheduled run", 1, owner,
+                     f"systemctl list-timers; enable the timer for {unit}")  # fmt: skip
         if failed:
             fail("unit", unit, failed, owner, step)
         elif daily and not succeeded:
@@ -448,7 +573,12 @@ def main(argv: list[str] | None = None) -> int:
     show.add_argument("--until", default=now.isoformat(timespec="seconds"))
     args = parser.parse_args(argv)
     try:
-        result = report(capture.capture_dir(), args.since, args.until)
+        from scripts.operations.work_dispatch import native_state_default
+
+        result = report(
+            capture.capture_dir(), args.since, args.until,
+            timers=system_timer, native_runs=native_state_default() / "runs",
+        )  # fmt: skip
     except (ValueError, OSError, sqlite3.Error, MemoryStoreError) as error:
         print(f"OBSERVE_REFUSED: {error}", file=sys.stderr)
         return 2

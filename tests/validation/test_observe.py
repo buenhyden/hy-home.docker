@@ -312,6 +312,79 @@ class ObserveTests(unittest.TestCase):
             chain,
         )  # fmt: skip
 
+    # C09: execution, waiting, schedule and expiry are separate states.
+    def test_native_dispatch_runs_are_read_from_their_own_folder(self) -> None:
+        native = self.directory.parent / "native-runs"
+        run = native / "native-0123456789abcdef"
+        run.mkdir(parents=True)
+        (run / "report.json").write_text(json.dumps({
+            "task": "SPEC-0276-TSK-0012", "status": "succeeded",
+            "units": [{"id": "a", "status": "succeeded", "started": 2.0,
+                       "native_child": "agent-1"}],
+        }))  # fmt: skip
+        result = observe.report(
+            self.directory, SINCE, UNTIL, journal=self.journal, native_runs=native
+        )
+        self.assertEqual(1, result["dispatch"]["runs"]["succeeded"])
+        self.assertEqual(1, result["dispatch"]["providers"]["native"]["units"])
+        self.assertEqual(1, result["dispatch"]["providers"]["native"]["cost_unknown"])
+
+    def test_each_timer_reports_its_last_and_next_run(self) -> None:
+        def timers(unit: str, scope: str) -> dict:
+            if unit == "hyhome-backup.service":
+                return {"last_trigger": at(hours=-2), "next_run": None,
+                        "last_result": "success"}  # fmt: skip
+            return {"last_trigger": at(hours=-3), "next_run": at(hours=20),
+                    "last_result": "exit-code"}  # fmt: skip
+
+        result = observe.report(
+            self.directory, SINCE, UNTIL, journal=self.journal, timers=timers
+        )
+        backup = result["units"]["hyhome-backup.service"]
+        self.assertEqual((None, "success"), (backup["next_run"], backup["last_result"]))
+        self.assertIn(
+            ("unit", "hyhome-backup.service has no next scheduled run"),
+            [(f["source"], f["item"]) for f in result["failures"]],
+        )
+        self.assertEqual(
+            at(hours=20), result["units"][f"{analysis.UNIT}.service"]["next_run"]
+        )
+
+    def test_expiry_backlog_and_outbox_are_their_own_state(self) -> None:
+        store = analysis.connect(self.directory)
+        old = (NOW - dt.timedelta(days=100)).isoformat()
+        for cid, decision, created, decided in (
+            ("x1", "pending", old, None),
+            ("x2", "accepted", at(days=-40), at(days=-35)),
+            ("x3", "pending", at(days=-1), None),
+        ):
+            store.execute(
+                "INSERT INTO candidates (candidate_id, rule, decision, created_at,"
+                " decided_at) VALUES (?, 'r', ?, ?, ?)",
+                (cid, decision, created, decided),
+            )
+        store.execute(
+            "INSERT INTO promotions (candidate_id, review_digest, request, state,"
+            " created_at) VALUES ('x2', 'd', '{}', 'pending', ?)",
+            (at(days=-35),),
+        )
+        store.close()
+        result = self.report()
+        self.assertEqual(
+            {"candidates_overdue": 2, "pattern_text_overdue": 0,
+             "outbox": {"pending": 1}},
+            result["expiry"],
+        )  # fmt: skip
+        self.assertIn("analysis", self.sources(result))
+
+    def test_forecast_reports_its_sample_and_calibration_state(self) -> None:
+        state = self.report()["forecast"]
+        self.assertEqual(1, state["completed_total"])
+        self.assertEqual("insufficient sample", state["calibration"])
+
+    def test_analysis_runs_are_counted_by_trigger(self) -> None:
+        self.assertEqual({"scheduled": 1}, self.report()["analysis"]["triggers"])
+
     def test_billed_cost_stays_unmeasured(self) -> None:
         unmeasured = " ".join(self.report()["unmeasured"])
         self.assertIn("billed", unmeasured)

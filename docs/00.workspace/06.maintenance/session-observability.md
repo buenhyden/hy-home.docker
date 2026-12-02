@@ -1,13 +1,13 @@
 ---
 title: "Session Observability Maintenance"
-version: "1.0.0"
+version: "1.1.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-02"
 created: "2026-12-01"
 observed_at: "2026-12-01"
 reviewed_at: "2026-12-01"
@@ -152,7 +152,7 @@ or other work. Remove the timer with
 
 `scripts/operations/observe.py report` counts what happened in a time window
 (default the last 24 hours) across the capture store, session analysis runs,
-forecast outcomes, dispatch reports and the journals of `hyhome-backup.service`
+forecast outcomes, shell and native dispatch reports (native ones from the dispatcher's state folder) and the journals of `hyhome-backup.service`
 and this checkout's `hy-home-session-analysis-<workspace key>.service`. Each failure names its owner document
 and next step: backup failures go to RUN-0021, the others to this guide.
 Journal lines are counted, never copied, and no log text, prompt or secret is
@@ -168,7 +168,16 @@ or admission refusal) counts as `blocked`, and a run with only such units is
 run start to each unit start, and per provider the CLI's own cost estimate,
 turns and units whose cost it did not report; billed cost stays unmeasured. The
 analysis `chain` counts candidates from source events through review, Task
-link and effect, with unobserved effects apart. The report is not a check or an approval, and each
+link and effect, with unobserved effects apart. Execution, waiting, schedule and expiry are separate states. Each watched
+unit shows its timer's last trigger and next run and the service's last
+result, and a timer with no next run is a failure. Analysis runs are counted
+by trigger, so a manual run never stands in for the scheduled one; whether a
+backup run came from its timer or by hand stays unmeasured. `expiry` counts
+candidates already past the 90-day or 30-day limit and captured text past its
+expiry, which the next analysis run deletes, and the promotion outbox by
+state; a backlog is a failure. `forecast` shows the completed sample and
+labels it `insufficient sample` below 20, which is a state, not a missing
+feature. The report is not a check or an approval, and each
 failure is resolved in its owner record.
 
 ```bash

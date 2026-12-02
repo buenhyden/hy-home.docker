@@ -1,6 +1,6 @@
 ---
 title: "P16 Acceptance Task"
-version: "0.2.1"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-01"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0114"
 parent_ids:
@@ -64,15 +64,19 @@ the first edit. This Task's forecast was recorded before the start
 direct C01-RECONCILE request (package 3.2.0) authorized re-reading the owner
 Tasks on clean `main` efe4621e9, refreshing this ledger as a projection and
 normal commit, push, PR and merge, on branch `docs/c01-reconcile-baseline`
-under brief c01-reconcile; it changes no acceptance. Direct user
-authorization is authority; this record is not.
+under brief c01-reconcile; it changes no acceptance. On 2026-12-02 the direct
+C09-OBSERVABILITY request (package 3.2.0) authorized refreshing the stale rows
+from current observations on `main` 6cbbe4f87, on branch
+`feat/c09-observe-states` under brief c09-observe; it changes no acceptance.
+Direct user authorization is authority; this record is not.
 
 #### Execution Log
 
 ##### Work Performed
 
 Readiness ledger, first built on 2026-11-24 and re-read from each owner
-Task on `main` efe4621e9 on 2026-12-01 (E11); the acceptance column copies
+Task on `main` efe4621e9 on 2026-12-01 (E11), rows 148 and 162 to 166
+refreshed on 2026-12-02 (E13); the acceptance column copies
 the owner Task and is not decided here (design D, code C, regression R, real
 environment E, owner acceptance A):
 
@@ -86,16 +90,16 @@ environment E, owner acceptance A):
 | 159 | P05 | done | hosted CI | accepted | none |
 | 160 | P06 | done | two bounded Claude reviews | accepted | none |
 | 161 | P07 | done | owned LAB readiness and cleanup | accepted | none: TSK-0105 E68, a Claude CLI 2.1.331 restricted review PASS, resolves E16 under the SDLC 3.1.0 newer-review rule |
-| 162 | P08 | done | Claude and Codex observed (TSK-0106 E17 resolves E16) | pending | TSK-0106 E10 (NOT_RUN, Codex CLI 0.171.0) is resolvable only by an identical check while the installed CLI is 0.172.0; the owner chose to accept on 2026-12-01 once that rule allows it (C07) |
+| 162 | P08 | done | Claude and Codex observed (TSK-0106 E17 resolves E16) | pending | owner acceptance only: TSK-0106 E17 now resolves E10 under the declared-equivalence rule (SPEC-0276 TSK-0010, PR #1402); the owner chose on 2026-12-01 to accept once that rule allowed it; that acceptance is not yet recorded in TSK-0106 |
 | 163 | P09 | done | shared memory round trip reused | accepted | none |
-| 164 | P10 | done | scheduled run (TSK-0108 E22), Claude (E15) and Codex (E23) capture observed | accepted | none: accepted 2026-12-01 in TSK-0108 |
-| 165 | P11 | done | real forecast and outcome | accepted | none (calibration needs 20 samples) |
+| 164 | P10 | done | scheduled run (TSK-0108 E22), Claude (E15) and Codex (E23) capture observed; the scheduled analysis last succeeded 2026-12-01 18:00 UTC with its next run set (E13) | accepted | none: accepted 2026-12-01 in TSK-0108 |
+| 165 | P11 | done | real forecast and outcome | accepted | none (7 completed outcomes on 2026-12-02, labelled `insufficient sample` below 20; a state, not a missing feature) |
 | 166 | P12 | done, Codex in the egress-limited namespace (TSK-0110 E22, E23) | two-worker Claude run and cancel; real Codex worker run (TSK-0110 E30) | pending | owner acceptance; the 3.2.0 request replaced the external CLI launcher with native in-session subagents (C03, SPEC-0276 TSK-0005 E08), observed separately from E30 |
 | 167 | P13 | done | read-only real report | accepted | none (effects unobserved by design) |
 | 168 | P14 | done | read-only real selection | accepted | none: TSK-0112 E15 (555 tests with the repository venv) and E16 (hosted pass on the fixed head) resolve its open rows; job recreation is seen at the next owner `up` |
 | 169 | P15 | done | owned removal (TSK-0113 E05) | accepted | none |
 | 138 | W08 | done | removal refused by R2 lock | pending | remove the locked R2 memory copies after 2026-12-10 |
-| 148 | W10 | done | four consecutive daily backups with the offsite copy (2026-11-30, TSK-0092) | pending | the remote forget-prune row, after the locked R2 copies unlock around 2026-12-10 |
+| 148 | W10 | done | four consecutive daily backups with the offsite copy (2026-11-30, TSK-0092); the timer run last succeeded 2026-12-01 18:51 UTC with its next run set (E13) | pending | the remote forget-prune row, after the locked R2 copies unlock around 2026-12-10 |
 | 153 | W09 follow-up | done | ReDoS re-check PASS; owner dismissed all 10 alerts, 0 open | accepted | none: accepted 2026-11-30 in TSK-0097 |
 | SPEC-0274 AC-0032 to AC-0034 | WIKI-07 | preparation done | TSK-0007 E04 to E06 NOT_RUN (no Wiki application) | pending | Wiki application, live allocation approval, credentials, route, OTLP receiver and MCP entries, then E04 to E06 (TSK-0007 Remaining Conditions; Q05) |
 | SPEC-0274 open fields | P12-T02, T03, T04 | prepared | private Blog source NOT_READY; `source_registry` binding PLANNED_OUTPUT (wiki-app); live DB, role and collection NOT_RUN (TSK-0011); n8n runner refusal and API-stub E08 has no test (TSK-0012); Wiki restore E07 NOT_RUN (TSK-0013) | n/a | each closes in its owner Task; none is settled by a public checker PASS or a merge |
@@ -162,6 +166,7 @@ answers; a merge or a PASS was not taken as acceptance.
 | E10 | 170 | W186 | method=automated; tool=Python3.12.3; command=document corpus lifecycle on the acceptances | 161 accepted after TSK-0105 E68 resolved E16 | PASS | 0 violations; 161 is no longer reported | required | - |
 | E11 | 170 | W186 | method=review; tool=git, GitHub CLI; command=git log 47645a441..HEAD; gh pr list --state open; Criterion Decisions and Remaining Conditions of TSK-0082, TSK-0092, TSK-0097, TSK-0106, TSK-0108, TSK-0110 and SPEC-0274 TSK-0007, TSK-0011 to TSK-0013 | `main` efe4621e9, 2026-12-01 | PASS | Ledger above; 0 open PRs, one linked worktree (primary) | required | - |
 | E12 | 170 | W186 | method=automated; tool=Python3.12.3; command=check-document-corpus-lifecycle.py; check-document-metadata.py --mode check-changed --base-ref origin/main; check-document-links.py --mode alignment and --mode commands | Branch `docs/c01-reconcile-baseline` from efe4621e9 | PASS | lifecycle and occupancy violations=0; metadata selected=1 violations=0; links failures=0 in both modes | required | - |
+| E13 | 170 | W186 | method=observation; tool=Python3.12.3, systemd 255; command=python3 scripts/operations/observe.py report; systemctl show of hyhome-backup and the session analysis unit and timers | `main` 6cbbe4f87 plus the C09 report change, 2026-12-02 | PASS | backup and analysis `Result=success`, last 2026-12-01 18:51 and 18:00 UTC, next runs set; expiry backlog 0, outbox 3 promoted; forecast 7 completed, `insufficient sample`; one capture gap (3 hook prompts not yet in the transcript) | required | - |
 
 ##### Resolution Links
 
