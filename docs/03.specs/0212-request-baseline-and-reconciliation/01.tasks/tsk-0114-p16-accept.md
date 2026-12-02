@@ -1,6 +1,6 @@
 ---
 title: "P16 Acceptance Task"
-version: "0.5.0"
+version: "0.6.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -102,7 +102,7 @@ environment E, owner acceptance A):
 | 148 | W10 | done | four consecutive daily backups with the offsite copy (2026-11-30, TSK-0092); the timer run last succeeded 2026-12-01 18:51 UTC with its next run set (E13) | pending | the remote forget-prune row, after the locked R2 copies unlock around 2026-12-10 |
 | 153 | W09 follow-up | done | ReDoS re-check PASS; owner dismissed all 10 alerts, 0 open | accepted | none: accepted 2026-11-30 in TSK-0097 |
 | SPEC-0274 AC-0032 to AC-0034 | WIKI-07 | preparation done | TSK-0007 E04 to E06 NOT_RUN (no Wiki application) | pending | Wiki application, live allocation approval, credentials, route, OTLP receiver and MCP entries, then E04 to E06 (TSK-0007 Remaining Conditions; Q05) |
-| SPEC-0274 open fields | P12-T02, T03, T04 | prepared | private Blog source NOT_READY; `source_registry` binding PLANNED_OUTPUT (wiki-app); live DB, role and collection NOT_RUN (TSK-0011); n8n runner refusal and API-stub E08 has no test (TSK-0012); Wiki restore E07 NOT_RUN (TSK-0013) | n/a | each closes in its owner Task; none is settled by a public checker PASS or a merge |
+| SPEC-0274 open fields | P12-T02, T03, T04 | prepared | private Blog source NOT_READY; `source_registry` binding PLANNED_OUTPUT (wiki-app); live DB, role and collection NOT_RUN (TSK-0011); n8n runner refusal and API-stub runs passed on 2026-12-02, while n8n accepts a runner of another release at run time and the static pin holds that rule (SPEC-0276 TSK-0013 E04, E06); Wiki restore E07 NOT_RUN (TSK-0013) | n/a | each closes in its owner Task; none is settled by a public checker PASS or a merge |
 
 Cutover readiness: **not ready** (2026-12-01). 153 and 164 are accepted in
 their owner Tasks. Required boundaries stay open for 138 and 148 (R2 lock),
@@ -125,6 +125,29 @@ recovery and package removal read D17 from the 1.2.0 package, which stays
 until P17's last step (TSK-0113). Template and Blog boundaries do not apply
 to this workspace.
 
+C12 readiness table, 2026-12-02 on `main` 4e418ca06. The fields are kept apart:
+registration and text, synthetic or automated checks, recorded past
+observation, current direct observation, and the owner's acceptance. A public
+checker PASS or a merge is none of the last two.
+
+| Item | Registration and text | Synthetic or automated | Recorded past observation | Current direct observation (2026-12-02) | Owner acceptance | P17 effect |
+| --- | --- | --- | --- | --- | --- | --- |
+| P08 brief binding (162) | Edit gate and brief rules registered | Dispatcher regressions pass | Codex E16 FAIL, E17 PASS (2026-11-30) | Claude: this session's edits were refused until a brief was bound, out-of-scope edits refused; Codex: SPEC-0212 TSK-0106 E31 (edit refused, then bound and allowed) | Accepted 2026-12-02 | None; E17 resolves E10 by the declared-equivalence rule (same probe and guarantee, newer CLI), E31 resolves E29 |
+| P10 sessions (164) | Capture and analysis registered | Pass | Scheduled run and both providers' capture (TSK-0108) | observe report: 38 captured events since 15:00 UTC, 0 capture failures, 2 incomplete sessions (known capture gap); analysis timer last `success` 2026-12-01 18:00 UTC, next set | Accepted 2026-12-01 | None |
+| P12 parallel (166) | Native dispatch registered; CLI worker retired | Pass | Native two-child run (SPEC-0276 TSK-0005 E08) | No native run in the default state folder (observe report) | Accepted 2026-12-02 | None |
+| C02A hooks and guards (AC-0005) | 7 Claude hook events, Codex hooks | Pass | Claude hook output (SPEC-0276 TSK-0004 E08) | In this session: the destructive-command fact gate and the secret-read rule blocked commands, the brief gate refused unbound edits; capture failures 0 | Accepted 2026-12-02 | None |
+| C03A skills (AC-0007) | 24 canonical skills, 24 Claude adapters, all with model invocation disabled | Pass | None native | Discovery: this session's prompt hook listed matching canonical skills; representative execution NOT_RUN: a Claude adapter runs only when the user invokes it | Accepted 2026-12-02 | `P17_READY:false` reason until one representative skill is invoked and observed |
+| C04 SQLite purposes (AC-0008) | Five stores with separate tables | Pass | Store migration and round trip (TSK-0082) | `refuse_foreign` refused the memory, capture and analysis guards on copies of foreign stores (`STORE_PURPOSE_MISMATCH`), bytes unchanged; Wiki allocations naming a workspace store are refused (SPEC-0276 TSK-0013) | Accepted 2026-12-02 | None; a live Wiki mount stays NOT_RUN under SPEC-0274 |
+| W10 backup (148) | Timer and offsite copy | - | Four daily runs with offsite copy (TSK-0092) | Timer last `success` 2026-12-01 18:51 UTC, next set | Pending | `P17_READY:false` until the remote forget-prune after the R2 lock |
+| W08 memory copies (138) | RUN-0021 section 8.5.1 | - | Removal refused by the R2 lock (2026-11-19) | Not re-attempted before 2026-12-10 | Pending | `P17_READY:false` until the 30 copies are removed |
+| SPEC-0274 Wiki integration (AC-0032 to AC-0034) | Contract and preparation | Wiki consumer and dispatch suites pass | Isolation runs (TSK-0002 to TSK-0005) | `--private-readiness`: `NOT_READY`; `source_registry` binding PLANNED_OUTPUT; live allocation NOT_RUN; no Wiki application | Pending | `P17_READY:false` until the real integration is observed and accepted; never replaced by a disposition |
+| Stage 03 packages | Cutover consumers ready (SPEC-0276 TSK-0014) | Pass | - | 6 of 14 packages hold open members (0204, 0212, 0218, 0263, 0274, 0276) | - | `P17_READY:false` until each obligation closes |
+
+`P17_READY:false`. Reasons: 138 and 148 (locked R2 copies), the SPEC-0274
+Wiki integration with its private readiness, registry binding and live
+allocation, the six open Stage 03 packages, and the representative skill run.
+Not selected and not a reason: the K8s Wiki (NOT_SELECTED).
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -142,10 +165,9 @@ review. TSK-0105 E68 passed after five failing reviews were repaired, and 161
 is accepted. The CodeQL review reused TSK-0097's 2026-11-19 analysis and re-measured it
 (TSK-0097 "ReDoS re-check"): the five ReDoS alerts are false positives and
 the five password alerts are synthetic test fixtures; no code changed, and
-dismissal stays with the owner. passt is not installed (`pasta`, `passt`
-and `slirp4netns` are absent), so the Codex worker is not implemented
-blind; its egress namespace is built and observed once the owner installs
-passt. Owner acceptance recorded here comes only from the owner's own
+dismissal stays with the owner. passt was then installed (E09) and the
+Codex worker ran in its egress namespace (TSK-0110 E30); that CLI worker route
+was later retired for native subagents (C03). Owner acceptance recorded here comes only from the owner's own
 answers; a merge or a PASS was not taken as acceptance.
 
 #### Verification Evidence
@@ -167,6 +189,7 @@ answers; a merge or a PASS was not taken as acceptance.
 | E11 | 170 | W186 | method=review; tool=git, GitHub CLI; command=git log 47645a441..HEAD; gh pr list --state open; Criterion Decisions and Remaining Conditions of TSK-0082, TSK-0092, TSK-0097, TSK-0106, TSK-0108, TSK-0110 and SPEC-0274 TSK-0007, TSK-0011 to TSK-0013 | `main` efe4621e9, 2026-12-01 | PASS | Ledger above; 0 open PRs, one linked worktree (primary) | required | - |
 | E12 | 170 | W186 | method=automated; tool=Python3.12.3; command=check-document-corpus-lifecycle.py; check-document-metadata.py --mode check-changed --base-ref origin/main; check-document-links.py --mode alignment and --mode commands | Branch `docs/c01-reconcile-baseline` from efe4621e9 | PASS | lifecycle and occupancy violations=0; metadata selected=1 violations=0; links failures=0 in both modes | required | - |
 | E13 | 170 | W186 | method=observation; tool=Python3.12.3, systemd 255; command=python3 scripts/operations/observe.py report; systemctl show of hyhome-backup and the session analysis unit and timers | `main` 6cbbe4f87 plus the C09 report change, 2026-12-02 | PASS | backup and analysis `Result=success`, last 2026-12-01 18:51 and 18:00 UTC, next runs set; expiry backlog 0, outbox 3 promoted; forecast 7 completed, `insufficient sample`; one capture gap (3 hook prompts not yet in the transcript) | required | - |
+| E14 | 170 | W186 | method=observation; tool=Python3.12.3; command=refuse_foreign on copies of the memory and capture stores; observe.py report; check-wiki-consumer.py --private-readiness; this session's hook outputs | `main` 4e418ca06, 2026-12-02 | PASS | Guards refused all three foreign stores with bytes unchanged; capture failures 0; private readiness NOT_READY (recorded as a P17 reason, not a pass); hooks blocked and refused as listed in the readiness table | required | - |
 
 ##### Resolution Links
 
@@ -195,7 +218,7 @@ The cutover consumers are ready (SPEC-0276 TSK-0014): six Stage 03 packages
 cutover until their obligations close. The locked R2 copies and any worktree,
 stash or branch that is not this task's are required conditions to resolve
 with their owners, never temporary items to delete; on 2026-12-02 the primary
-checkout was the only worktree and no stash existed.
+checkout was the only worktree and no stash existed. A representative project skill run is also still NOT_RUN (C12 readiness table); the owner closes it by invoking one skill, for example `/policy-gate-agent`, in a native session.
 
 #### Handoff
 
