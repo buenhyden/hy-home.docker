@@ -1,15 +1,23 @@
 ---
 title: "P02 Secret Catalog and Value-Free Views Task"
-version: "0.1.15"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "cancelled"
 owner: "@buenhyden"
-updated: "2026-11-13"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0010"
 parent_ids:
 - "SPEC-0204-PLAN-0001"
 created: "2026-10-11"
+cancellation:
+  reason: "Superseded on 2026-12-02: its remaining work was carried forward by the later accepted owners named in each criterion row"
+  authorization_ref: "#owner-decision-2026-12-02"
+  criteria_disposition:
+  - criterion: 8
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 16
+    withdrawal_ref: "#owner-decision-2026-12-02"
 ---
 
 # P02 Secret Catalog and Value-Free Views Task
@@ -336,12 +344,19 @@ generator proposal's lock-lifetime defect. The issued draft is now ready for
 this authorized continuation. This transition does not accept runtime lanes,
 shared integration, hosted CI or delivery; the Task is not completed.
 
+#### Owner decision 2026-12-02
+
+Source: user
+
+In this chat the owner cancelled this Task as superseded: its remaining work was carried forward by the later accepted owners named in each criterion row, so its pending criteria are not-required here. Accepted criteria and all evidence stay as recorded.
+
 #### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0204-TSK-0010 | draft | ready | #authorized-source-continuation |
 | SPEC-0204-TSK-0010 | ready | in-progress | #lock-lifetime-follow-up |
+| SPEC-0204-TSK-0010 | in-progress | cancelled | #owner-decision-2026-12-02 |
 
 #### Lock-Lifetime Follow-up
 

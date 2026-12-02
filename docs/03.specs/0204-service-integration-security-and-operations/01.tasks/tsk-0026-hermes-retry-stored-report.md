@@ -1,19 +1,25 @@
 ---
 title: "Hermes Stored Report Retry Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "cancelled"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-11-29"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0026"
 parent_ids:
 - "SPEC-0204-PLAN-0001"
 created: "2026-11-29"
+cancellation:
+  reason: "Superseded on 2026-12-02: its remaining work was carried forward by the later accepted owners named in each criterion row"
+  authorization_ref: "#owner-decision-2026-12-02"
+  criteria_disposition:
+  - criterion: 27
+    withdrawal_ref: "#owner-decision-2026-12-02"
 ---
 
 # Hermes Stored Report Retry Task
@@ -66,12 +72,19 @@ the changed files. Installing the plugin stays with the Hermes workspace
 | Fix | When `_read_report` refuses a path, `_submit` reads `report.md` from this execution's own store only if the path is exactly `research-report-store/<job_id>-<execution_id>/report.md`. Those are the bytes it already stored, so the existing byte-for-byte store check still applies; any other path is refused as before. Plugin 0.4.6 |
 | Test | `test_source_quality_retry_may_name_this_runs_stored_report`: retry with `report.report_path` succeeds with the same stored files, and another execution's store path stays `report_path_not_allowed` |
 
+###### Owner decision 2026-12-02
+
+Source: user
+
+In this chat the owner cancelled this Task as superseded: its remaining work was carried forward by the later accepted owners named in each criterion row, so its pending criteria are not-required here. Accepted criteria and all evidence stay as recorded.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0204-TSK-0026 | draft | ready | #inputs-and-authority |
 | SPEC-0204-TSK-0026 | ready | in-progress | #work-performed |
+| SPEC-0204-TSK-0026 | in-progress | cancelled | #owner-decision-2026-12-02 |
 
 ##### Blockers and Decisions
 
@@ -102,7 +115,7 @@ E02 resolves E01.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 27 | pending | E01,E02,E03,E04,E05 | Awaiting the installed plugin's live run and owner acceptance | @buenhyden |
+| 27 | not-required | E01,E02,E03,E04,E05 | Superseded by SPEC-0276 TSK-0003 (AC-0004); installing plugin 0.4.6 stays the RUN-0053 deploy step; owner decision 2026-12-02 | @buenhyden |
 
 ##### Remaining Conditions
 

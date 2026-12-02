@@ -1,9 +1,9 @@
 ---
 title: "Documentation, Governance, QA and CI Contract Task"
-version: "0.6.0"
+version: "0.7.0"
 type: "sdlc/task"
 owner: "@buenhyden"
-updated: "2026-11-15"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0049"
 parent_ids:
@@ -43,10 +43,10 @@ The execution items and lifecycle events below record this Task's work.
 
 | Item | Work Unit | Scope | Owner | Status | Blocker |
 | --- | --- | --- | --- | --- | --- |
-| P10.01 | W99 | Current generation-7 records and validators | doc-writer | in-progress | Final sequential validator evidence pending source freeze |
-| P10.02 | W100 | Existing P03/P04/P05 CI route registrations | ci-cd-engineer | in-progress | Final public-plan evidence pending |
-| P10.03 | W101 | Hook and canonical governance wording | hook-developer, rules-engineer | in-progress | Native provider delivery is unrun |
-| P10.04 | W102 | Local result lifecycle and residual handoff | doc-writer | in-progress | Remote CI and operation are unauthorized |
+| P10.01 | W99 | Current generation-7 records and validators | doc-writer | completed | - |
+| P10.02 | W100 | Existing P03/P04/P05 CI route registrations | ci-cd-engineer | completed | - |
+| P10.03 | W101 | Hook and canonical governance wording | hook-developer, rules-engineer | completed | - |
+| P10.04 | W102 | Local result lifecycle and residual handoff | doc-writer | completed | - |
 
 #### Lifecycle Events
 
@@ -54,6 +54,7 @@ The execution items and lifecycle events below record this Task's work.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0049 | draft | ready | #inputs-and-authorization |
 | SPEC-0212-TSK-0049 | ready | in-progress | #work-log |
+| SPEC-0212-TSK-0049 | in-progress | completed | #criterion-decisions |
 
 ### Blockers and Decisions
 
@@ -162,7 +163,7 @@ Affected Task entries (target, package writer, current state and resume conditio
 
 ### Remaining Conditions
 
-Run metadata, corpus lifecycle and link alignment sequentially after final source changes, observing each up to five minutes and recording the actual exit result. Run `graphify update .` after all writers freeze source changes.
+None. Criteria 94 to 97 are accepted; the Task was closed on 2026-12-02 during the review of the open Stage 03 packages.
 
 ## Handoff
 

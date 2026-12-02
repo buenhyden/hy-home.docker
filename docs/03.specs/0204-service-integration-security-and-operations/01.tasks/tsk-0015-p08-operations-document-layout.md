@@ -1,15 +1,21 @@
 ---
 title: "P08 Operations Document Layout Task"
-version: "0.2.6"
+version: "0.3.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "cancelled"
 owner: "@buenhyden"
-updated: "2026-11-13"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0015"
 parent_ids:
 - "SPEC-0204-PLAN-0001"
 created: "2026-10-11"
+cancellation:
+  reason: "Superseded on 2026-12-02: its planned operations layout exists, numbered by SPEC-0212 TSK-0096, and the Stage 99 Registry owns the paths"
+  authorization_ref: "#owner-decision-2026-12-02"
+  criteria_disposition:
+  - criterion: 8
+    withdrawal_ref: "#owner-decision-2026-12-02"
 ---
 
 # P08 Operations Document Layout Task
@@ -32,10 +38,10 @@ refresh and preserve completed P00 Tasks, issued identities and created dates.
 - [Spec](../spec.md)
 - [Plan](../plan.md)
 - [P10 Task 0016 final QA receipt](tsk-0016-p10-opsflow-acceptance.md)
-- [Completed P00 Task](../../0212-request-baseline-and-reconciliation/01.tasks/tsk-0003-active-contract-and-exclusions.md)
+- Completed P00 Task: SPEC-0212-TSK-0003
 - [Operations documentation navigation](../../../05.operations/README.md)
 - Stage05 refresh owner
-- [Request routing](../../0212-request-baseline-and-reconciliation/spec.md)
+- Request routing: SPEC-0212 Spec
 
 ### Inputs and Authority
 
@@ -333,12 +339,19 @@ rotation, private-file deletion or data move occurred. W62 and Task closure rema
 open. Rollback is a reviewed source revert; running HOME data retains its original
 location and cannot be adopted or removed by this source rename.
 
+#### Owner decision 2026-12-02
+
+Source: user
+
+In this chat the owner cancelled this Task as superseded: its planned operations layout exists, numbered by SPEC-0212 TSK-0096, and the Stage 99 Registry owns the paths. Accepted criteria and all evidence stay as recorded.
+
 #### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0204-TSK-0015 | draft | ready | #inputs-and-authorization |
 | SPEC-0204-TSK-0015 | ready | in-progress | #continuation-baseline-and-w56-reuse-result |
+| SPEC-0204-TSK-0015 | in-progress | cancelled | #owner-decision-2026-12-02 |
 
 #### W70 Supabase final source-gate receipt — 2026-10-12
 

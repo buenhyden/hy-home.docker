@@ -1,6 +1,6 @@
 ---
 title: "P16 Acceptance Task"
-version: "0.6.0"
+version: "0.7.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -141,7 +141,22 @@ checker PASS or a merge is none of the last two.
 | W10 backup (148) | Timer and offsite copy | - | Four daily runs with offsite copy (TSK-0092) | Timer last `success` 2026-12-01 18:51 UTC, next set | Pending | `P17_READY:false` until the remote forget-prune after the R2 lock |
 | W08 memory copies (138) | RUN-0021 section 8.5.1 | - | Removal refused by the R2 lock (2026-11-19) | Not re-attempted before 2026-12-10 | Pending | `P17_READY:false` until the 30 copies are removed |
 | SPEC-0274 Wiki integration (AC-0032 to AC-0034) | Contract and preparation | Wiki consumer and dispatch suites pass | Isolation runs (TSK-0002 to TSK-0005) | `--private-readiness`: `NOT_READY`; `source_registry` binding PLANNED_OUTPUT; live allocation NOT_RUN; no Wiki application | Pending | `P17_READY:false` until the real integration is observed and accepted; never replaced by a disposition |
-| Stage 03 packages | Cutover consumers ready (SPEC-0276 TSK-0014) | Pass | - | 6 of 14 packages hold open members (0204, 0212, 0218, 0263, 0274, 0276) | - | `P17_READY:false` until each obligation closes |
+| Stage 03 packages | Cutover consumers ready (SPEC-0276 TSK-0014) | Pass | - | After the 2026-12-02 review, 5 of 14 packages hold open members: 0204 (TSK-0001, 0005, 0006, 0011, 0014, 0016, 0024), 0212 (TSK-0052, 0082, 0092, this Task), 0218 (TSK-0002), 0274 (TSK-0007), 0276 (TSK-0015) | - | `P17_READY:false` until each obligation closes |
+
+Stage 03 review on 2026-12-02 (owner decisions in chat): completed SPEC-0212
+TSK-0042, TSK-0048 and TSK-0049 (every criterion decided), SPEC-0204 TSK-0018
+(both corrections GREEN, no criterion) and SPEC-0263 TSK-0004 (the Terrakube
+move is in source), which closes SPEC-0263; cancelled as superseded SPEC-0204
+TSK-0010, TSK-0012, TSK-0015, TSK-0017 and TSK-0026, each with its named
+successor. Six cross-package links in edited Tasks became plain text and left
+the pending list. Not possible yet, and kept open: cancelling SPEC-0204
+TSK-0001, TSK-0011 and TSK-0016 changes the acceptance basis of criteria 6 and
+7 accepted in TSK-0005, which then lack a PASS for W5 and W21, and that work
+belongs to TSK-0006, whose legacy evidence table takes no new row; accepting
+criterion 14 in TSK-0005 is refused because a legacy acceptance table must
+match its pre-generation-7 source. Both need the legacy Tasks moved to the
+current table form first. SPEC-0204 TSK-0006, TSK-0014 and TSK-0024, SPEC-0212
+TSK-0052, TSK-0082 and TSK-0092 and SPEC-0218 TSK-0002 hold real open work.
 
 `P17_READY:false`. Reasons: 138 and 148 (locked R2 copies), the SPEC-0274
 Wiki integration with its private readiness, registry binding and live
@@ -190,6 +205,7 @@ answers; a merge or a PASS was not taken as acceptance.
 | E12 | 170 | W186 | method=automated; tool=Python3.12.3; command=check-document-corpus-lifecycle.py; check-document-metadata.py --mode check-changed --base-ref origin/main; check-document-links.py --mode alignment and --mode commands | Branch `docs/c01-reconcile-baseline` from efe4621e9 | PASS | lifecycle and occupancy violations=0; metadata selected=1 violations=0; links failures=0 in both modes | required | - |
 | E13 | 170 | W186 | method=observation; tool=Python3.12.3, systemd 255; command=python3 scripts/operations/observe.py report; systemctl show of hyhome-backup and the session analysis unit and timers | `main` 6cbbe4f87 plus the C09 report change, 2026-12-02 | PASS | backup and analysis `Result=success`, last 2026-12-01 18:51 and 18:00 UTC, next runs set; expiry backlog 0, outbox 3 promoted; forecast 7 completed, `insufficient sample`; one capture gap (3 hook prompts not yet in the transcript) | required | - |
 | E14 | 170 | W186 | method=observation; tool=Python3.12.3; command=refuse_foreign on copies of the memory and capture stores; observe.py report; check-wiki-consumer.py --private-readiness; this session's hook outputs | `main` 4e418ca06, 2026-12-02 | PASS | Guards refused all three foreign stores with bytes unchanged; capture failures 0; private readiness NOT_READY (recorded as a P17 reason, not a pass); hooks blocked and refused as listed in the readiness table | required | - |
+| E15 | 170 | W186 | method=automated; tool=Python3.12.3; command=check-document-metadata.py --mode check-changed --base-ref origin/main; check-document-corpus-lifecycle.py; check-document-links.py --mode all | Branch `docs/close-open-packages` from `main` 0c1cc9840, 2026-12-02 | PASS | 0 violations after the closures and cancellations; links report no failure with 78 pending rows; the refused cancellations and acceptance were witnessed by the same metadata check before they were withdrawn | required | - |
 
 ##### Resolution Links
 
