@@ -1,6 +1,6 @@
 ---
 title: "k8s OTLP Ingest Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-02"
+updated: "2026-12-03"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0029"
 parent_ids:
@@ -87,10 +87,11 @@ On 2026-12-02 the user asked, in this chat, to read `_workspace/hy-home-docker-h
 | E11 | 30 | W90 | method=automated; tool=Python3; command=python3 -m unittest tests.validation.test_lan_access | PR #1424 `candidate-core` | FAIL | The LAN guard plan did not drop the new ledger port 4322 | required | - |
 | E12 | 30 | W90 | method=automated; tool=Python3; command=python3 -m unittest tests.validation.test_lan_access | Branch after adding 4322 to `lan-port-guard.sh` | PASS | 5 tests OK | required | E11 |
 | E06 | 30 | W90 | method=observation; tool=curl, docker compose; command=after merge: create the token file (0640), recreate alloy, POST without a token to the LAN 4322 receiver and read the other receivers | Live HOME | NOT_RUN | Runs after merge under the user's approval | required | - |
+| E13 | 30 | W90 | method=observation; tool=curl, docker compose; command=after merge: create the token file (0640), recreate alloy, POST without a token to the LAN 4322 receiver and read the other receivers | Live HOME, `main` `e59de783e`, 2026-12-03 | PASS | Owner created the token file (mode and group copied from the OpenClaw token); `docker compose -p hy-home-infra --profile obs up -d --no-deps alloy`; alloy healthy with config.home.alloy, 192.168.0.13:4322 and the k8s_otlp_token grant; 4322 and 4320 answer 401 without a token, the anonymous 4318 answers 200 as before; default, hermes and openclaw receivers kept accepting spans (1,342, 115 and 43 in 10 minutes, Prometheus) | required | E06 |
 
 ##### Resolution Links
 
-E02 resolves E01, E08 resolves E07, E10 resolves E09 and E12 resolves E11 with the same check.
+E02 resolves E01, E08 resolves E07, E10 resolves E09 and E12 resolves E11 with the same check; E13 resolves E06.
 
 #### Acceptance Decision
 
@@ -98,7 +99,7 @@ E02 resolves E01, E08 resolves E07, E10 resolves E09 and E12 resolves E11 with t
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 30 | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12 | Waits for the live check and owner acceptance | @buenhyden |
+| 30 | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13 | Live 401 confirmed (E13); waits for the k8s switch, signal readback and owner acceptance | @buenhyden |
 
 ##### Remaining Conditions
 
