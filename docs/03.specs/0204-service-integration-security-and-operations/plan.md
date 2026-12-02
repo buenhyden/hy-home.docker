@@ -1,6 +1,6 @@
 ---
 title: "Service Integration, Security, and Operations Plan"
-version: "2.8.0"
+version: "2.9.0"
 type: "sdlc/plan"
 status: "approved"
 owner: "@buenhyden"
@@ -220,7 +220,7 @@ The order between work units is the Dependencies column of the Work Breakdown ta
 | W88 | 28 | Move SearXNG's rendered settings from `/run` to `/tmp`; RED/GREEN contract test; restart probe of the same image | W87 | TSK-0027 | RED/GREEN contract test, contract suite, Compose validation, throwaway-container restart probe, live start after recreate |
 | W89 | 29 | Add the authenticated OpenClaw OTLP/HTTP receiver, its Traefik route, secret and docs; after live data, a Grafana dashboard | W88 | TSK-0028 | Contract tests, Alloy syntax, Compose validation, operations catalog, secret schema, live signal readback in Prometheus, Loki and Tempo |
 | W90 | 30 | Add the authenticated k8s OTLP/HTTP receiver on LAN 4322, its secret and docs; apply it live and confirm 401 without a token | W89 | TSK-0029 | Contract tests, LAN publication allow-list, secret catalog, Alloy syntax, Compose validation, live 401 readback |
-| W91 | 31 | Let k8s metric labels pass with cluster forced and map k8s log attributes to the current Loki labels; apply live after merge | W90 | TSK-0030 | Contract tests, Alloy validate, live readback after the k8s switch |
+| W91 | 31 | Keep the k8s receiver to traces and logs (metrics stay on remote_write) and map the k8s log attributes to the current Loki labels; apply live after merge | W90 | TSK-0030 | Contract tests, Alloy validate, live readback after the k8s switch |
 
 ###### P10 staged admission and acceptance ownership
 <!-- core-payload-level:4 -->

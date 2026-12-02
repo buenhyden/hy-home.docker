@@ -1,6 +1,6 @@
 ---
 title: "k8s OTLP Label Mapping Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -55,6 +55,7 @@ On 2026-12-03 the user asked, in this chat, to act on hy-home.k8s's reply `_work
 - Observed on HOME Prometheus, 2026-12-03: the k8s remote_write series (`cluster="k3d-hyhome"`) carry 273 label names over the last day and 99,052 series; the Istio labels the reply lists are not among them yet. A 25-name allow-list would have dropped most of them.
 - `prometheus.relabel "k8s_metrics"` keeps only the rule that forces `cluster="hy-k8s"`; labels otherwise pass as on the remote_write path. The bearer token binds the sender and the k8s scrape config bounds cardinality.
 - `otelcol.processor.transform "k8s_logs"` copies `k8s.namespace.name`, `k8s.pod.name`, `k8s.container.name` and `k8s.node.name` to `namespace`, `pod`, `container` and `node` and hints them with `service.name`, `cluster`, `app`, `env` and `job` as Loki labels, so `job="kubernetes-events"` and the pod log queries keep working when the sender sets those attributes.
+- Revised the same day: hy-home.k8s replaced its reply (`_workspace/hy-home-docker-reply-20261203.md`, 08:13 KST) and keeps metrics on the Prometheus remote_write route (TLS, Basic Auth) because a Prometheus-to-OTLP-to-Prometheus round trip changes `job`/`instance`, staleness and name suffixes. The receiver now has no metrics output and the `k8s_metrics` components are removed; the earlier label pass-through no longer applies. The reply also names the log attributes it will send (`service.name` is the app or container name, `deployment.environment=dev`, `service.name=kubernetes-events` for events), so `app`, `env` and `job="kubernetes-events"` are derived from them.
 - The reply's "No data" query (`sum(increase(tempo_distributor_spans_received_total[1h]))`) returned 22,086 on 2026-12-03, so the earlier empty result was a gap at that time, not a missing scrape.
 
 ###### Lifecycle Events
@@ -78,11 +79,13 @@ On 2026-12-03 the user asked, in this chat, to act on hy-home.k8s's reply `_work
 | E02 | 31 | W91 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_quality_observability | Branch after the change | PASS | 25 tests OK | required | E01 |
 | E03 | 31 | W91 | method=automated; tool=docker, Alloy v1.22.0 in the running container; command=alloy validate --stability.level=experimental /etc/alloy/config.alloy | Branch | PASS | No error; without the flag the existing experimental quality processor is refused, as on `main` | required | - |
 | E05 | 31 | W91 | method=observation; tool=docker compose, curl; command=docker compose -p hy-home-infra --profile obs up -d --no-deps --force-recreate alloy; POST without a token to 192.168.0.13:4322 and 127.0.0.1:4320 | Live HOME, `main` `d0afc8a30`, 2026-12-03 | PASS | alloy healthy with the merged config and no error in its log; both receivers answer 401 without a token | required | - |
+| E06 | 31 | W91 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_quality_observability | Branch with the revised assertions, before the change | FAIL | Witnessed RED: the receiver still had a metrics output and no derived app, env or job | required | - |
+| E07 | 31 | W91 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_quality_observability | Branch after the change | PASS | 25 tests OK; `alloy validate --stability.level=experimental` on the file also passes | required | E06 |
 | E04 | 31 | W91 | method=observation; tool=Prometheus API; command=after merge and the k8s switch: read cluster="hy-k8s" series and the k8s Loki labels | Live HOME | NOT_RUN | Waits for the merge and the k8s switch | required | - |
 
 ##### Resolution Links
 
-E02 resolves E01 with the same check.
+E02 resolves E01 and E07 resolves E06 with the same check.
 
 #### Acceptance Decision
 
@@ -90,7 +93,7 @@ E02 resolves E01 with the same check.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 31 | pending | E01,E02,E03,E04,E05 | Waits for the live readback after the k8s switch and owner acceptance | @buenhyden |
+| 31 | pending | E01,E02,E03,E04,E05,E06,E07 | Waits for the live readback after the k8s switch and owner acceptance | @buenhyden |
 
 ##### Remaining Conditions
 
