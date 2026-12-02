@@ -1,13 +1,13 @@
 ---
 title: "GitHub Governance Policy"
-version: "2.1.0"
+version: "2.2.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-02"
 ---
 
 # GitHub Governance Policy
@@ -86,6 +86,10 @@ None: this document states no exclusion.
 | GITHUB-GOVERNANCE-R25 | PR candidate | Required: the required `candidate-quality` check runs the static and contract checks | none | none |
 | GITHUB-GOVERNANCE-R26 | High-risk final diff | Required: review it in a fresh context separate from the one that wrote it, against the diff review checklist | none | none |
 | GITHUB-GOVERNANCE-R123 | Medium-risk diff | Required: one primary review in a fresh context by a read-only reviewer who did not write it, against the diff review checklist | none | none |
+| GITHUB-GOVERNANCE-R124 | Workflow job placement | Required: run every job on a GitHub-hosted runner; PR candidate jobs run only for `pull_request` and the security job only for a push to `main`, so neither repeats the other | `workflow-contract` validation of the registered workflows | none |
+| GITHUB-GOVERNANCE-R125 | Changing an Action pin (Renovate or by hand) | Required: change the workflow `uses` SHA and its `.github/workflow-contract.yml` `actions` entry (SHA, runtime, manifest URL, retrieval date, consumers, disposition) in the same pull request; until both match the candidate fails, and a failed or cancelled candidate is never merged as success | `github_workflow_contract.py` and `candidate-quality` | none |
+| GITHUB-GOVERNANCE-R126 | Automation actor that is configured but not active | Required: record it as not applicable from its observed state, not as a missing implementation | none | none |
+| GITHUB-GOVERNANCE-R127 | Bot or automation author | Forbidden: bypassing the required check, review or merge path by author name; an automation change to permissions, workflows, a new major version or new external code is reviewed like any other | none | none |
 | GITHUB-GOVERNANCE-R27 | Low-risk diff | Required: close it with the author check the Review risk policy defines | none | none |
 | GITHUB-GOVERNANCE-R28 | Criterion acceptance | Required: the owner accepts each criterion explicitly in the Task's Criterion Acceptance | none | Task Criterion Acceptance |
 | GITHUB-GOVERNANCE-R29 | Criterion acceptance | Forbidden: treating a merge as acceptance | none | none |
@@ -271,6 +275,21 @@ rule of its own.
 - Untrusted input into `$GITHUB_ENV`, `$GITHUB_OUTPUT`, or `run:` interpolation is a security injection risk — raise a `blocker` finding.
 - Reusable workflows called from external repositories must be pinned and reviewed before use.
 
+###### 4.1 Runners and Automation Actors
+<!-- core-payload-level:4 -->
+
+Observed read-only on 2026-12-02 from the workflows, the repository settings
+and the pull request history; a later change needs a fresh read-back.
+
+| Actor | State | Events | Base and head | Credentials and permissions | Required check and merge |
+| --- | --- | --- | --- | --- | --- |
+| GitHub-hosted runners (`ubuntu-latest`) | Active; the only runner type | `pull_request` candidate jobs; `push` to `main` for `main-security` (about 25 s) | PR head against `main`; merged `main` | Job-scoped `GITHUB_TOKEN` with least privilege; `main-security` adds `security-events: write` | `candidate-quality` from app 15368 aggregates the candidate jobs and fails on any failed or cancelled selected job |
+| Renovate, self-hosted (`infra/09-platform-ops/renovate`) | Active; Monday 00-05 KST; Dependency Dashboard issue #171 | Scheduled job pushing `renovate/**` branches and opening PRs | `renovate/**` against `main` | The owner's token from the `renovate_token` Docker secret, so its PRs show the owner as author | Same `candidate-quality` and PR merge path; R45-R53 apply |
+| Renovate app (`app/renovate`) | Not applicable: no activity since 2026-01-11 | - | - | - | - |
+| Dependabot | Not applicable: version updates removed 2026-11-09 (POL-0086), automatic security fixes off; alerts stay on as Renovate input | - | - | - | - |
+| `github-actions[bot]` | Active for labels, greetings, stale marking and manual release publication | `pull_request` (labeler, greetings), `issues`, `schedule` (stale), `workflow_dispatch` (release); no `pull_request_target` | - | Per-job least privilege; only release publication has `contents: write` | Opens no pull requests |
+| Owner | Active | Pull requests and the approved release dispatch | Feature branches against `main` | Personal account | Same required check; zero required approvals because the single collaborator cannot approve their own PR |
+
 ###### 5. Execution Boundary and Remote Mutation
 <!-- core-payload-level:4 -->
 
@@ -404,7 +423,7 @@ If any gate is unmet, the task status is "blocked" not "done."
 
 ##### Limits
 
-Four rules name a check the policy ties to them (R48, R60, R61, R104); every other rule names none:
+Six rules name a check the policy ties to them (R48, R60, R61, R104, R124, R125); every other rule names none:
 
 - Protection and remote read-back: R1-R8.
 - CODEOWNERS review: R9-R13, R34.
@@ -412,7 +431,7 @@ Four rules name a check the policy ties to them (R48, R60, R61, R104); every oth
 - PR completion, review and acceptance: R21-R33, R123.
 - Recovery, merge and branch discipline: R35-R44, R54-R56.
 - Renovate and dependency updates: R45-R47, R49-R53.
-- Actions security: R57-R59, R62-R65.
+- Actions security: R57-R59, R62-R65; runners and automation actors R124, R126, R127.
 - Execution boundary, remote mutation, tracked workflow definitions and evidence by change type (R66-R88): moved to [Validation routing](../04.quality/validation-routing.md) and [Approval boundaries](../04.quality/approval-boundaries.md) and not reused here.
 - QA definition trust: R89-R98.
 - Local instruction authority: R99-R102.
