@@ -86,6 +86,7 @@ On 2026-12-02 the user asked, in this chat, to run `prompts/docker/C10-PRODUCT.m
 | E07 | AC-0014 | W13 | automated | Candidate | Python 3.12 (.venv) unittest; plan without start | `python -m unittest tests.lib.ops.test_compose_start tests.lib.ops.test_compose_core_readiness tests.lib.ops.test_compose_observation tests.lib.ops.test_environment_admission` | 0 | PASS | 114 tests OK; `compose-start.py plan --target n8n-worker` selects `n8n` as `dependency:n8n-worker`; nothing started | true | - |
 | E09 | AC-0014 | W13 | observation | PR #1409 head `107a85890`, hosted candidate-core | `gh api` job log | `gh pr checks 1409` with the candidate-core job log | 2 | FAIL | `ci-gate-adapter-tests-skipped`: the two new opt-in classes were not declared as optional runtime classes of `leaf.wiki-contract-regressions` | true | - |
 | E10 | AC-0014 | W13 | automated | Candidate with the two classes declared | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_github_workflow_contract tests.lib.gate.test_ci_gate_contract tests.lib.test_surface_ownership tests.validation.test_wiki_dispatch tests.validation.test_wiki_consumer_contract` | 0 | PASS | 165 tests OK, 5 opt-in skips; the leaf now declares eight optional classes | true | - |
+| E11 | AC-0014 | W13 | observation | PR #1409 head `72ca846de`, hosted candidate-core | `gh api` job log | `gh pr checks 1409` with the candidate-core job log | 0 | PASS | candidate-core and candidate-quality pass with the eight optional classes declared | true | E09 |
 | E08 | AC-0014 | W13 | automated | Candidate | Python 3.12 (.venv) | `python scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main` | 0 | PASS | No violation; lifecycle, links and governance contract also checked | true | - |
 
 ##### Resolution Links
@@ -98,7 +99,7 @@ E02 resolves E01 with the same check. E09 is resolved by the hosted candidate on
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0014 | accept | pending | E02,E04,E05,E07,E08 | #remaining-conditions | - | @buenhyden | - |
+| AC-0014 | accept | pending | E02,E04,E05,E07,E08,E10,E11 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
