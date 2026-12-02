@@ -45,7 +45,7 @@ POLICIES = (
     (
         "hy-home-operator",
         "policies/operator.hcl",
-        "6afa1699f8965247ef24f2fcadaabbdc74ebe74ee4291010b4774048e6523dd0",
+        "a320abe863edb3503c262e7549e2737927316040028b166768830d4ccb4224d8",
     ),
 )
 TOKEN_ROLES = (
