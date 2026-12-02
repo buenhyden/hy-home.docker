@@ -1,10 +1,10 @@
 ---
 title: "Workflow Lease and Database Connect Safety Task"
-version: "0.1.3"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-11-13"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0018"
 parent_ids:
@@ -235,6 +235,7 @@ Log above already reports the source corrections and isolated verification. The 
 | --- | --- | --- | --- |
 | SPEC-0204-TSK-0018 | draft | ready | #inputs-and-authorization |
 | SPEC-0204-TSK-0018 | ready | in-progress | #owner-decision-2026-10-29 |
+| SPEC-0204-TSK-0018 | in-progress | completed | #remaining-conditions |
 
 ### Blockers and Decisions
 
@@ -270,11 +271,7 @@ durable decision in TSK-0013. This corrective Task creates no duplicate decision
 
 ### Remaining Conditions
 
-In progress. Record exact RED/GREEN, native denial/quarantine/restore, static
-checks and independent review before delivery. Source rollback reverts only
-this logical unit; deployed ACL/schema changes require their own reviewed
-backup and recovery boundary. Unknown SMTP results remain quarantined across
-restart/restore; no exactly-once or HOME acceptance claim is made.
+None. Both corrections (the DEV CONNECT denial and the stale-send quarantine) reached GREEN and are on main; this Task holds no criterion decision, and criterion 18 keeps its own disposition. Closed on 2026-12-02 during the review of the open Stage 03 packages.
 
 ## Handoff
 

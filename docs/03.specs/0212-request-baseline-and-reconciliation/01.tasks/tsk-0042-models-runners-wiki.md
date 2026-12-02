@@ -1,10 +1,10 @@
 ---
 title: "Models, Runners and Wiki Preparation Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-11-30"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0042"
 parent_ids:
@@ -33,8 +33,8 @@ documents; they do not transfer acceptance or operating authority.
 
 - [SPEC-0212 plan](../plan.md)
 - [P02 service connection contracts](tsk-0041-service-connection-contracts.md)
-- [Historical P03 integration](../../0204-service-integration-security-and-operations/01.tasks/tsk-0011-p03-service-integration-contracts.md)
-- [Completed Wiki preparation](../../0204-service-integration-security-and-operations/01.tasks/tsk-0008-llm-wiki-preparation.md)
+- Historical P03 integration: SPEC-0204-TSK-0011
+- Completed Wiki preparation: SPEC-0204-TSK-0008
 - [Open Notebook guide](../../../05.operations/01.guides/09.ai-and-search/0073-open-notebook.md)
 - [Open Notebook policy](../../../05.operations/02.policies/09.ai-and-search/0073-open-notebook.md)
 
@@ -353,6 +353,7 @@ In this chat the owner marked this Task's pending criteria superseded: its 2026-
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0042 | draft | ready | #state-currency-2026-11-13 |
 | SPEC-0212-TSK-0042 | ready | in-progress | #state-currency-2026-11-13 |
+| SPEC-0212-TSK-0042 | in-progress | completed | #criterion-decisions |
 
 ### Blockers and Decisions
 

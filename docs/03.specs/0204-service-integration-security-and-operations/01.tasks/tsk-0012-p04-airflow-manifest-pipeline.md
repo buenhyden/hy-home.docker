@@ -1,15 +1,25 @@
 ---
 title: "P04 Airflow Independent Manifest Pipeline Task"
-version: "0.1.25"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "cancelled"
 owner: "@buenhyden"
-updated: "2026-11-13"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0012"
 parent_ids:
 - "SPEC-0204-PLAN-0001"
 created: "2026-10-11"
+cancellation:
+  reason: "Superseded on 2026-12-02: its remaining work was carried forward by the later accepted owners named in each criterion row"
+  authorization_ref: "#owner-decision-2026-12-02"
+  criteria_disposition:
+  - criterion: 1
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 8
+    withdrawal_ref: "#owner-decision-2026-12-02"
+  - criterion: 18
+    withdrawal_ref: "#owner-decision-2026-12-02"
 ---
 
 # P04 Airflow Independent Manifest Pipeline Task
@@ -29,7 +39,7 @@ and changes no database, bucket, credential or runtime.
 
 - [Specification](../spec.md)
 - [Plan](../plan.md)
-- [Current reconciliation](../../0212-request-baseline-and-reconciliation/spec.md)
+- Current reconciliation: SPEC-0212 Spec
 - [SEC01 image and security owner](tsk-0009-sec01-stable-security-integration.md)
 - [P01 OpenBao continuation](tsk-0006-openbao-trust-bootstrap-and-recovery.md)
 - [P02 catalog](tsk-0010-p02-secret-catalog-and-views.md)
@@ -238,12 +248,19 @@ TimescaleDB, HOME, TLS/권한/consumer 및 전체 복구 수락이나 P05와 같
 과거 Evidence/실패와 source-only delivery 기록은 그대로 보존한다. 이번 공개
 소스 대조는 native 실행이나 새 수락을 수행하지 않았다.
 
+#### Owner decision 2026-12-02
+
+Source: user
+
+In this chat the owner cancelled this Task as superseded: its remaining work was carried forward by the later accepted owners named in each criterion row, so its pending criteria are not-required here. Accepted criteria and all evidence stay as recorded.
+
 #### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0204-TSK-0012 | draft | ready | #worker-start-and-ownership |
 | SPEC-0204-TSK-0012 | ready | in-progress | #worker-start-and-ownership |
+| SPEC-0204-TSK-0012 | in-progress | cancelled | #owner-decision-2026-12-02 |
 
 #### Worker Start and Ownership
 

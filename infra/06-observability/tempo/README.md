@@ -1,6 +1,6 @@
 ---
 title: "Tempo Distributed Tracing"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -181,7 +181,7 @@ vParquet4로 명시한다. 이는 이전 쓰기 형식을 보존하며 최신 �
 <!-- core-payload-level:4 -->
 
 > [!IMPORTANT]
-> `config/tempo.yaml`에는 명시적인 보존(retention) 키가 선언되어 있지 않습니다. 정확한 블록 보존 기간은 [config/tempo.yaml](config/tempo.yaml)을 기준으로 확인하고 확정되지 않은 값을 문서에 단정적으로 기재하지 않습니다.
+> [config/tempo.yaml](config/tempo.yaml)의 `backend_worker.compaction`이 블록 보존을 `block_retention: 24h`, 압축 후 남은 블록을 `compacted_block_retention: 1h`로 선언합니다(POL-0048). 이 키가 없으면 upstream 기본값인 336시간이 적용되므로, 값을 바꿀 때는 설정 파일과 정책을 함께 갱신합니다.
 
 ###### Troubleshooting
 <!-- core-payload-level:4 -->

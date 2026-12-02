@@ -1,15 +1,21 @@
 ---
 title: "n8n Stable Source Preparation Task"
-version: "0.1.6"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "cancelled"
 owner: "@buenhyden"
-updated: "2026-11-13"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0017"
 parent_ids:
 - "SPEC-0204-PLAN-0001"
 created: "2026-10-16"
+cancellation:
+  reason: "Superseded on 2026-12-02: its n8n 2.43.6 candidate was superseded and main runs n8n 2.49.7 under SPEC-0212 TSK-0052 and POL-0086"
+  authorization_ref: "#owner-decision-2026-12-02"
+  criteria_disposition:
+  - criterion: 2
+    withdrawal_ref: "#owner-decision-2026-12-02"
 ---
 
 # n8n Stable Source Preparation Task
@@ -463,12 +469,19 @@ On 2026-10-29 the owner decided that the frontmatter `draft` is stale: the Work
 Log above already reports the stable source preparation, isolated build and HOME upgrade. The status moves `draft`, `ready`, then
 `in-progress`. No criterion is accepted here: criterion 2 keeps its acceptance owner in TSK-0001, and the exact-head review and image, security and recovery coverage stay open.
 
+#### Owner decision 2026-12-02
+
+Source: user
+
+In this chat the owner cancelled this Task as superseded: its n8n 2.43.6 candidate was superseded and main runs n8n 2.49.7 under SPEC-0212 TSK-0052 and POL-0086. Accepted criteria and all evidence stay as recorded.
+
 #### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0204-TSK-0017 | draft | ready | #inputs-and-authorization |
 | SPEC-0204-TSK-0017 | ready | in-progress | #owner-decision-2026-10-29 |
+| SPEC-0204-TSK-0017 | in-progress | cancelled | #owner-decision-2026-12-02 |
 
 #### Supersession note 2026-11-10
 

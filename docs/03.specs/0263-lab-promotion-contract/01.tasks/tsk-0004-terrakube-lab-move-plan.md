@@ -1,10 +1,10 @@
 ---
 title: "Terrakube LAB Move Plan Task"
-version: "0.3.1"
+version: "0.4.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-11-26"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0263-TSK-0004"
 parent_ids:
@@ -29,7 +29,7 @@ This Task moves no file.
 - [Spec](../spec.md)
 - [Plan](../plan.md)
 - [LAB Promotion Contract Task](tsk-0001-lab-promotion-contract.md)
-- [ADR-0062](../../../02.architecture/02.decisions/0062-home-lab-membership.md)
+- ADR-0062 (HOME and LAB membership)
 
 ### Inputs and Authority
 
@@ -73,6 +73,14 @@ the OpenBao catalog rows (new `LAB-0xx` rows and `secrets/labs/terrakube/`
 copies), `check-all-hardening.sh` and the LAB test tuples, the HOME tests
 listed above, GDE, POL and RUN 0069 moved to `15-labs` with their
 cross-references, POL-0006, POL-0078, ADR-0062 and the m0021 inventory.
+
+#### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0263-TSK-0004 | draft | ready | #inputs-and-authority |
+| SPEC-0263-TSK-0004 | ready | in-progress | #work-performed |
+| SPEC-0263-TSK-0004 | in-progress | completed | #remaining-conditions |
 
 ### Blockers and Decisions
 
@@ -166,9 +174,13 @@ Terrakube move and decides no criterion.
 
 ### Remaining Conditions
 
-The move change itself, following the owner decisions above,
-whose LAB, secret, catalog, hardening, render, document and hosted checks
-become this Task's evidence.
+None. The move is done in source: `labs/terrakube/` holds the Compose file,
+promotion record and README, `infra/09-platform-ops/terrakube/` is gone and no
+HOME Compose file names Terrakube; the HOME cleanup is recorded (E05). The Plan
+assigns this Task's work to criteria 1, 3 and 7: criterion 1 is accepted in
+TSK-0001 and criteria 3 and 7 are not-required. The first LAB Terraform run and
+the Keycloak and DNS runtime cleanup stay separate owner-approved follow-ups.
+Closed on 2026-12-02 during the review of the open Stage 03 packages.
 
 ## Handoff
 

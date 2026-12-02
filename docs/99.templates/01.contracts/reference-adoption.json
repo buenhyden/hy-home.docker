@@ -141,15 +141,6 @@
       "remove_at": "P17"
     },
     {
-      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0012-p04-airflow-manifest-pipeline.md",
-      "source_content_hash": "sha256:988b985da7792f9f2573763a8ec1349272dfa4f98be41ae0ee211eb500ad1d15",
-      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
-      "anchor": "",
-      "owner": "@buenhyden",
-      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
-      "remove_at": "P17"
-    },
-    {
       "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0013-p05-n8n-outbox-notifier.md",
       "source_content_hash": "sha256:24e796378960f74bb6ac420ccb5de6b5558f256306a93e226f3abda735dd8d86",
       "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
@@ -161,24 +152,6 @@
     {
       "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0014-p06-openbao-consumer-migration.md",
       "source_content_hash": "sha256:e050d501334ad24f2f381cd43a4bb5e67a9a5a97484698835787d64c0c6ac6c4",
-      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
-      "anchor": "",
-      "owner": "@buenhyden",
-      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
-      "remove_at": "P17"
-    },
-    {
-      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0015-p08-operations-document-layout.md",
-      "source_content_hash": "sha256:99adc650f29623fdf5bfed9ade548c343ae50dae08824c16cefac99b042fadc5",
-      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0003-active-contract-and-exclusions.md",
-      "anchor": "",
-      "owner": "@buenhyden",
-      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
-      "remove_at": "P17"
-    },
-    {
-      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0015-p08-operations-document-layout.md",
-      "source_content_hash": "sha256:99adc650f29623fdf5bfed9ade548c343ae50dae08824c16cefac99b042fadc5",
       "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
       "anchor": "",
       "owner": "@buenhyden",
@@ -429,24 +402,6 @@
       "remove_at": "P17"
     },
     {
-      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0042-models-runners-wiki.md",
-      "source_content_hash": "sha256:abb8ca79f1b0692ad7e8fae9ddfe2b2b37a32814a506602ed5ac20f9f13d4e82",
-      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0008-llm-wiki-preparation.md",
-      "anchor": "",
-      "owner": "@buenhyden",
-      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
-      "remove_at": "P17"
-    },
-    {
-      "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0042-models-runners-wiki.md",
-      "source_content_hash": "sha256:abb8ca79f1b0692ad7e8fae9ddfe2b2b37a32814a506602ed5ac20f9f13d4e82",
-      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0011-p03-service-integration-contracts.md",
-      "anchor": "",
-      "owner": "@buenhyden",
-      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
-      "remove_at": "P17"
-    },
-    {
       "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0043-opsflow-data-path.md",
       "source_content_hash": "sha256:72d9b4d370314a170409fc558ef8bd5a019d0054795234ce4904b6b7b87ad61c",
       "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/tasks/tsk-0012-p04-airflow-manifest-pipeline.md",
@@ -576,15 +531,6 @@
       "source_path": "docs/03.specs/0245-observability-ca-execution/spec.md",
       "source_content_hash": "sha256:2854fee6ff7c19b12a4de6ef73b8efdcd2a60289dd8ff3a299b8f7c2eaa743f2",
       "normalized_target": "docs/02.architecture/02.decisions/0042-openbao-unseal-method.md",
-      "anchor": "",
-      "owner": "@buenhyden",
-      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
-      "remove_at": "P17"
-    },
-    {
-      "source_path": "docs/03.specs/0263-lab-promotion-contract/01.tasks/tsk-0004-terrakube-lab-move-plan.md",
-      "source_content_hash": "sha256:5adb6447028c35cf35ea38e7764d20ce385ddb333f8c4d98c316b866a91a666e",
-      "normalized_target": "docs/02.architecture/02.decisions/0062-home-lab-membership.md",
       "anchor": "",
       "owner": "@buenhyden",
       "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",

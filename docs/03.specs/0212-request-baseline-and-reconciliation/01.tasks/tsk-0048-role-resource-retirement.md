@@ -1,10 +1,10 @@
 ---
 title: "Role, Resource and Retirement Input Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-11-30"
+updated: "2026-12-02"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0048"
 parent_ids:
@@ -254,6 +254,7 @@ In this chat the owner marked this Task's pending criteria superseded: its 2026-
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0048 | draft | ready | #state-currency-2026-11-13 |
 | SPEC-0212-TSK-0048 | ready | in-progress | #state-currency-2026-11-13 |
+| SPEC-0212-TSK-0048 | in-progress | completed | #criterion-decisions |
 
 ### Blockers and Decisions
 
