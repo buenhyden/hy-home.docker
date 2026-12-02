@@ -1,13 +1,13 @@
 ---
 title: "Grafana Alloy Unified Collector"
-version: "2.2.0"
+version: "2.2.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-02"
+updated: "2026-12-03"
 created: "2026-01-12"
 ---
 
@@ -60,7 +60,7 @@ Alloy는 `hy-home.docker` 플랫폼의 통합 수집 에이전트입니다. 프�
 - **Ingestion**: OTLP(gRPC/HTTP), Docker 소켓 디스커버리. 공개 4317/4318은 trace만 받고, 품질 metrics는 `config.home.alloy`의 인증된 OTLP HTTP 수신기(4319, host 비공개, secret `quality_otlp_token`)로만 받습니다. 이 수신기에는 internal network `quality_otlp_net`에 붙은 run별 k6 relay만 닿습니다(SPEC-0214).
 - **Hermes OTLP**: host systemd user unit으로 도는 Hermes agent는 `config.home.alloy`의 인증된 OTLP HTTP 수신기(4320, secret `hermes_otlp_token`)로 trace·log·metric을 보냅니다. Compose는 이 포트를 host loopback `127.0.0.1:${ALLOY_HERMES_OTLP_HOST_PORT:-4320}`에만 공개하므로 같은 host의 호출자만 닿습니다. trace는 Tempo, log는 Loki(`service_name=~"hermes-(agent|gateway)"`), metric은 `service_name`·`instance`와 hermes-otel이 제한한 속성(`profile`·`platform`·`tool_name`·`token_type`·`gen_ai_request_model` 등)만 남기고 `service_name=~"hermes-(agent|gateway)"`인 series만 Prometheus remote write로 전달합니다. Hermes는 누적(cumulative) temporality로 export해야 합니다.
 - **OpenClaw OTLP**: 서버 B의 OpenClaw gateway는 Traefik route `openclaw-otlp`(TLS, 출발지 `OPENCLAW_OTLP_SOURCE_IP`/32)를 거쳐 인증된 OTLP HTTP 수신기(4321, host 비공개, secret `openclaw_otlp_token`)로 trace·log·metric을 보냅니다. metric은 `service_name="openclaw-gateway"`만 남깁니다. Grafana dashboard는 `Applications/openclaw-gateway.json`(`hyhome-openclaw-gateway`)입니다.
-- **k8s OTLP**: hy-home.k8s의 in-cluster Alloy는 LAN 주소 `${HOST_LAN_BIND_IP}:4322`의 인증된 OTLP HTTP 수신기(secret `k8s_otlp_token`)로 trace·log·metric을 보냅니다(운영자 결정 2026-12-02). 모든 신호에 `cluster="hy-k8s"`를 고정하고, metric은 정해진 label 집합만 남깁니다. 인증 없는 기존 4317/4318 수신기는 다른 사용자가 있어 그대로 둡니다.
+- **k8s OTLP**: hy-home.k8s의 in-cluster Alloy는 LAN 주소 `${HOST_LAN_BIND_IP}:4322`의 인증된 OTLP HTTP 수신기(secret `k8s_otlp_token`)로 trace·log·metric을 보냅니다(운영자 결정 2026-12-02). 모든 신호에 `cluster="hy-k8s"`를 고정합니다. metric label은 이전 remote_write 경로처럼 그대로 통과합니다(운영자 결정 2026-12-03). log는 `k8s.namespace.name`·`k8s.pod.name`·`k8s.container.name`·`k8s.node.name`을 Loki label `namespace`·`pod`·`container`·`node`로 바꾸고, 보낸 경우 `app`·`env`·`job`도 label로 둡니다. 인증 없는 기존 4317/4318 수신기는 다른 사용자가 있어 그대로 둡니다.
 - **Processing**: 대상 재레이블링, 메타데이터 보강, 배치 처리.
 - **Exporting**:
   - Metrics -> Prometheus가 Alloy `/metrics`를 직접 scrape함; self remote-write는 제거됨. 품질 OTLP metrics는 project·environment·service와 k6의 `condition`·`expected_response`·`method`·`status`·`scenario`·producer `instance`만 남긴 뒤 delta→cumulative 변환과 remote write로 전달합니다.

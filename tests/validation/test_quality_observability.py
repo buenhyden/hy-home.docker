@@ -473,16 +473,41 @@ class K8sObservabilityContractTest(unittest.TestCase):
         self.assertIn("otelcol.processor.transform.k8s_metrics.input", receiver)
         logs = self.block('otelcol.processor.transform "k8s_logs" {')
         self.assertIn('set(attributes["cluster"], "hy-k8s")', logs)
+        # hy-home.k8s 2026-12-03: the current k8s log queries keep working.
+        for label, attribute in (
+            ("namespace", "k8s.namespace.name"),
+            ("pod", "k8s.pod.name"),
+            ("container", "k8s.container.name"),
+            ("node", "k8s.node.name"),
+        ):
+            self.assertIn(
+                f'set(attributes["{label}"], attributes["{attribute}"])', logs
+            )
+        hinted = logs.split('"loki.resource.labels"], "', 1)[1].split('"', 1)[0]
+        self.assertEqual(
+            {h.strip() for h in hinted.split(",")},
+            {
+                "service.name",
+                "cluster",
+                "namespace",
+                "pod",
+                "container",
+                "node",
+                "app",
+                "env",
+                "job",
+            },
+        )
         self.assertIn(
             "forward_to = [loki.write.local_loki.receiver]",
             self.block('otelcol.exporter.loki "k8s" {'),
         )
         relabel = self.block('prometheus.relabel "k8s_metrics" {')
-        # The sender cannot pick the cluster label, and only a bounded label
-        # set reaches Prometheus.
+        # The sender cannot pick the cluster label.
         self.assertIn('replacement   = "hy-k8s"', relabel)
         self.assertIn('target_label  = "cluster"', relabel)
-        self.assertIn('action = "labelkeep"', relabel)
+        # Owner decision 2026-12-03: labels pass as on the remote_write path.
+        self.assertNotIn("labelkeep", relabel)
         self.assertIn("prometheus.remote_write.local_prometheus.receiver", relabel)
         # The unauthenticated default receiver is unchanged.
         self.assertNotIn("k8s", self.block('otelcol.receiver.otlp "default" {'))
