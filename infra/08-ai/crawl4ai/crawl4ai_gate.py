@@ -1,4 +1,4 @@
-"""Crawl4AI machine API gate (SPEC-0273 TSK-0006, user decision Q07).
+"""Crawl4AI machine API gate (SPEC-0276 TSK-0032, user decision Q07).
 
 Traefik routes only ``POST /crawl`` on crawl4ai.<domain> here. The gate
 authenticates each consumer by the SHA-256 of its own bearer token, accepts a
@@ -54,7 +54,7 @@ BLOCKED_SUFFIXES = (".arpa", ".local", ".internal", ".localhost", ".home", ".lan
 
 # Server-owned profiles; a caller names one and never sends config. Fields are
 # a subset of the 0.9.6 UNTRUSTED allowlist. No cookies, headers, sessions,
-# proxies, hooks, JS or stealth: none is approved yet (TSK-0006 remaining).
+# proxies, hooks, JS or stealth: none is approved yet (SPEC-0276 TSK-0032 remaining).
 PROFILES = {
     "static": {
         "deadline_seconds": 30,

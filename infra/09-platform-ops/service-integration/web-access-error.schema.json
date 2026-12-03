@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:hy-home:web-access-error:1.0.0",
   "title": "web-access-error/1",
-  "$comment": "Single owner: SPEC-0273 TSK-0006 (D-NET-T07). Crawl4AI gate, SearXNG and Firecrawl adapters and their consumers (n8n, native clients, Wiki ingestion) use this version. error_origin says where the failure arose and failure_class what it means; HTTP status alone never decides a retry. Never carries a token, cookie, query text or full URL.",
+  "$comment": "Single owner: SPEC-0276 TSK-0032 (D-NET-T07). Crawl4AI gate, SearXNG and Firecrawl adapters and their consumers (n8n, native clients, Wiki ingestion) use this version. error_origin says where the failure arose and failure_class what it means; HTTP status alone never decides a retry. Never carries a token, cookie, query text or full URL.",
   "type": "object",
   "required": ["error_origin", "failure_class"],
   "properties": {

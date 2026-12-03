@@ -65,7 +65,7 @@ services:
     # Since 0.9.0 the server binds beyond loopback only with a token. The 0.9.6
     # AuthGate still passes /health, /token, /, the exact /monitor redirect and
     # the UI/static prefixes without it, so no route may forward this Host
-    # raw: Traefik reaches only crawl4ai-gate (SPEC-0273 TSK-0006).
+    # raw: Traefik reaches only crawl4ai-gate (SPEC-0276 TSK-0032).
     command:
       - /bin/bash
       - -ec
@@ -138,7 +138,7 @@ services:
   # The gate checks each consumer's own bearer (SHA-256 list, revocable without
   # restart), accepts urls plus a server-owned profile_id, calls the crawler
   # with crawl4ai_api_token, which only it holds, never retries, and classifies
-  # each result by web-access-error/1 (SPEC-0273 TSK-0006).
+  # each result by web-access-error/1 (SPEC-0276 TSK-0032).
   crawl4ai-gate:
     profiles:
       - crawl4ai

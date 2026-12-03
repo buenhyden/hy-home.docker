@@ -1,4 +1,4 @@
-"""Crawl4AI gate behaviour against a fake crawler (SPEC-0273 TSK-0006).
+"""Crawl4AI gate behaviour against a fake crawler (SPEC-0276 TSK-0032).
 
 Runs the real gate handler on loopback with temporary secret files; no Docker.
 """
