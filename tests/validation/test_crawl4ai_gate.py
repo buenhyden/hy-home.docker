@@ -1,0 +1,441 @@
+"""Crawl4AI gate behaviour against a fake crawler (SPEC-0273 TSK-0006).
+
+Runs the real gate handler on loopback with temporary secret files; no Docker.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import http.client
+import http.server
+import importlib.util
+import json
+import os
+import pathlib
+import tempfile
+import threading
+import time
+import unittest
+from typing import ClassVar
+
+import yaml
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+GATE_PATH = ROOT / "infra/08-ai/crawl4ai/crawl4ai_gate.py"
+COMPOSE = ROOT / "infra/08-ai/crawl4ai/docker-compose.yml"
+MIDDLEWARE = ROOT / "infra/01-gateway/traefik/dynamic/middleware.yml"
+SCHEMA = ROOT / "infra/09-platform-ops/service-integration/web-access-error.schema.json"
+
+TOKENS = {"hermes": "h" * 32, "n8n": "n" * 32, "old": "o" * 32, "readonly": "r" * 32}
+UPSTREAM_TOKEN = "u" * 32
+
+
+def _load_gate():
+    spec = importlib.util.spec_from_file_location("crawl4ai_gate", GATE_PATH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class FakeCrawler(http.server.BaseHTTPRequestHandler):
+    requests: ClassVar[list] = []
+    reply = None  # callable(body) -> (status, headers, payload) or None to hang
+
+    def log_message(self, *args):
+        pass
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        FakeCrawler.requests.append(
+            {"headers": dict(self.headers), "body": body, "path": self.path}
+        )
+        answer = FakeCrawler.reply(body)
+        if answer is None:
+            time.sleep(3)
+            return
+        status, headers, payload = answer
+        data = json.dumps(payload).encode()
+        self.send_response(status)
+        for key, value in headers.items():
+            self.send_header(key, value)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
+def page(
+    url,
+    status=200,
+    markdown="x" * 2000,
+    html="<html>ok</html>",
+    headers=None,
+    success=True,
+):
+    return {
+        "url": url,
+        "redirected_url": url,
+        "status_code": status,
+        "success": success,
+        "markdown": {"raw_markdown": markdown},
+        "html": html,
+        "response_headers": headers or {},
+        "error_message": None if success else "failed",
+    }
+
+
+class GateTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.gate = _load_gate()
+        cls.tmp = tempfile.TemporaryDirectory()
+        tmp = pathlib.Path(cls.tmp.name)
+        cls.consumers = tmp / "consumers.json"
+        cls.upstream_token = tmp / "upstream"
+        cls.upstream_token.write_text(UPSTREAM_TOKEN + "\n")
+        cls.crawler = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeCrawler)
+        threading.Thread(target=cls.crawler.serve_forever, daemon=True).start()
+        cls.gate.UPSTREAM_TOKEN_FILE = str(cls.upstream_token)
+        cls.gate.UPSTREAM_HOST = "127.0.0.1"
+        cls.gate.UPSTREAM_PORT = cls.crawler.server_address[1]
+        cls.gate.load_consumers.__defaults__ = (str(cls.consumers),)
+        cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), cls.gate.Handler)
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+        cls.schema = json.loads(SCHEMA.read_text())
+        cls.stamp = time.time()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.crawler.shutdown()
+        cls.tmp.cleanup()
+
+    @classmethod
+    def write_consumers(cls, revoke=(), missing=False):
+        if missing:
+            cls.consumers.unlink(missing_ok=True)
+            return
+        entries = [
+            {
+                "id": name,
+                "token_sha256": hashlib.sha256(token.encode()).hexdigest(),
+                "status": "revoked" if name in revoke else "active",
+                "operations": [] if name == "readonly" else ["crawl"],
+                "profiles": ["static"] if name == "n8n" else ["static", "render"],
+            }
+            for name, token in TOKENS.items()
+        ]
+        cls.consumers.write_text(json.dumps({"version": 1, "consumers": entries}))
+        cls.stamp += 1  # a distinct mtime makes the gate reload, as a rotation would
+        os.utime(cls.consumers, (cls.stamp, cls.stamp))
+
+    def setUp(self):
+        FakeCrawler.requests = []
+        FakeCrawler.reply = lambda body: (
+            200,
+            {},
+            {"success": True, "results": [page(u) for u in body["urls"]]},
+        )
+        self.gate._host_not_before.clear()
+        self.write_consumers(revoke=("old",))
+
+    def call(
+        self,
+        body=None,
+        token="hermes",
+        method="POST",
+        path="/crawl",
+        headers=None,
+        raw=None,
+    ):
+        connection = http.client.HTTPConnection(*self.server.server_address, timeout=10)
+        data = (
+            raw
+            if raw is not None
+            else (json.dumps(body).encode() if body is not None else b"")
+        )
+        sent = {"Content-Type": "application/json", "Content-Length": str(len(data))}
+        if token:
+            sent["Authorization"] = f"Bearer {TOKENS.get(token, token)}"
+        sent.update(headers or {})
+        connection.request(method, path, data, sent)
+        response = connection.getresponse()
+        payload = json.loads(response.read() or b"{}")
+        connection.close()
+        return response.status, payload, response
+
+    def assert_error(self, payload, origin, failure):
+        self.assertEqual(
+            (origin, failure), (payload["error_origin"], payload["failure_class"])
+        )
+        props = self.schema["properties"]
+        self.assertLessEqual(set(payload), set(props))
+        self.assertIn(payload["error_origin"], props["error_origin"]["enum"])
+        self.assertIn(payload["failure_class"], props["failure_class"]["enum"])
+        for secret in (*TOKENS.values(), UPSTREAM_TOKEN):
+            self.assertNotIn(secret, json.dumps(payload))
+
+    # ingress authentication
+    def test_missing_wrong_and_revoked_credentials_get_401(self):
+        for token in (None, "x" * 32, "old"):
+            status, payload, _ = self.call(
+                {"urls": ["https://example.com/"]}, token=token
+            )
+            self.assertEqual(401, status)
+            self.assert_error(payload, "ingress_auth", "AUTH_REQUIRED")
+        self.assertEqual([], FakeCrawler.requests)
+
+    def test_revocation_and_missing_file_apply_without_restart(self):
+        self.assertEqual(200, self.call({"urls": ["https://example.com/"]})[0])
+        self.write_consumers(revoke=("old", "hermes"))
+        self.assertEqual(401, self.call({"urls": ["https://example.com/"]})[0])
+        self.write_consumers(missing=True)
+        status, payload, _ = self.call({"urls": ["https://example.com/"]})
+        self.assertEqual(503, status)
+        self.assert_error(payload, "local_policy", "SERVICE_UNAVAILABLE")
+
+    # method, path and body policy
+    def test_only_post_crawl_is_served(self):
+        for method, path, code in (
+            ("GET", "/crawl", 405),
+            ("POST", "/monitor", 404),
+            ("POST", "/token", 404),
+            ("POST", "/crawl/stream", 404),
+            ("POST", "/crawl?x=1", 404),
+            ("POST", "//crawl", 404),
+            ("POST", "/%63rawl", 404),
+            ("POST", "/execute_js", 404),
+            ("POST", "/config/dump", 404),
+            ("POST", "/mcp/sse", 404),
+        ):
+            status, payload, _ = self.call(
+                {"urls": ["https://example.com/"]}, method=method, path=path
+            )
+            self.assertEqual(code, status, path)
+            self.assert_error(payload, "local_policy", "POLICY_DENIED")
+        self.assertEqual([], FakeCrawler.requests)
+
+    def test_consumer_without_the_operation_or_profile_is_refused(self):
+        self.assertEqual(
+            403, self.call({"urls": ["https://example.com/"]}, token="readonly")[0]
+        )
+        status, payload, _ = self.call(
+            {"urls": ["https://example.com/"], "profile_id": "render"}, token="n8n"
+        )
+        self.assertEqual(403, status)
+        self.assert_error(payload, "local_policy", "POLICY_DENIED")
+
+    def test_caller_config_and_private_targets_are_refused(self):
+        bodies = [
+            {
+                "urls": ["https://example.com/"],
+                "hooks": {"hooks": [{"action": "set_headers"}]},
+            },
+            {
+                "urls": ["https://example.com/"],
+                "browser_config": {"headers": {"a": "b"}},
+            },
+            {"urls": ["https://example.com/"], "crawler_config": {"js_code": "1"}},
+            {"urls": []},
+            {"urls": ["https://example.com/"] * 2},
+            {"urls": [f"https://e{i}.com/" for i in range(6)]},
+        ] + [
+            {"urls": [url]}
+            for url in (
+                "http://10.0.0.1/",
+                "http://127.0.0.1/",
+                "http://169.254.169.254/latest/",
+                "http://localhost/",
+                "http://[::1]/",
+                "https://searxng.hy.home.arpa/",
+                "http://crawl4ai:11235/",
+                "https://example.com:8443/",
+                "file:///etc/passwd",
+                "https://user:pw@example.com/",
+                "https://exa mple.com/",
+                "http://0x7f000001/",
+            )
+        ]
+        for body in bodies:
+            status, payload, _ = self.call(body)
+            self.assertEqual(400, status, body)
+            self.assert_error(payload, "local_policy", "POLICY_DENIED")
+        for headers, raw in (
+            ({"Content-Type": "text/plain"}, None),
+            ({}, b"{" * 70000),
+        ):
+            status, _, _ = self.call(
+                {"urls": ["https://example.com/"]}, headers=headers, raw=raw
+            )
+            self.assertIn(status, (413, 415))
+        self.assertEqual([], FakeCrawler.requests)
+
+    # upstream call
+    def test_success_uses_only_the_gate_token_and_a_server_profile(self):
+        status, payload, _ = self.call(
+            {"urls": ["https://example.com/a"], "profile_id": "render"},
+            headers={"X-Forwarded-User": "admin", "X-Consumer": "root"},
+        )
+        self.assertEqual(200, status)
+        self.assertEqual("SUCCEEDED", payload["results"][0]["outcome"])
+        self.assertEqual("x" * 2000, payload["results"][0]["markdown"])
+        self.assertEqual("web-access-error/1", payload["error_contract"])
+        [sent] = FakeCrawler.requests
+        self.assertEqual("/crawl", sent["path"])
+        self.assertEqual(f"Bearer {UPSTREAM_TOKEN}", sent["headers"]["Authorization"])
+        self.assertNotIn("X-Forwarded-User", sent["headers"])
+        self.assertNotIn("X-Consumer", sent["headers"])
+        self.assertEqual(
+            {"urls", "browser_config", "crawler_config"}, set(sent["body"])
+        )
+        self.assertEqual(
+            self.gate.PROFILES["render"]["crawler"],
+            sent["body"]["crawler_config"]["params"],
+        )
+
+    def test_target_outcomes_are_classified(self):
+        html_challenge = "<html><title>Just a moment...</title><script src=/cdn-cgi/challenge-platform/x>"
+        cases = {
+            "https://a.example/": (
+                page(
+                    "https://a.example/", markdown="Just a moment", html=html_challenge
+                ),
+                "upstream_target",
+                "CHALLENGE_REQUIRED",
+            ),
+            "https://b.example/": (
+                page("https://b.example/", 403, headers={"cf-mitigated": "challenge"}),
+                "upstream_target",
+                "CHALLENGE_REQUIRED",
+            ),
+            "https://c.example/": (
+                page("https://c.example/", 401, headers={"WWW-Authenticate": "Basic"}),
+                "upstream_target",
+                "AUTH_REQUIRED",
+            ),
+            "https://d.example/": (
+                page("https://d.example/", 403),
+                "upstream_target",
+                "UPSTREAM_BLOCKED",
+            ),
+            "https://e.example/": (
+                page("https://e.example/", markdown="  "),
+                "upstream_target",
+                "EMPTY_UNCLASSIFIED",
+            ),
+        }
+        FakeCrawler.reply = lambda body: (
+            200,
+            {},
+            {"success": True, "results": [cases[u][0] for u in body["urls"]]},
+        )
+        status, payload, _ = self.call({"urls": list(cases)})
+        self.assertEqual(200, status)
+        for result in payload["results"]:
+            _, origin, failure = cases[result["url"]]
+            self.assertEqual("FAILED", result["outcome"])
+            self.assert_error(result["error"], origin, failure)
+            self.assertNotIn("markdown", result)
+
+    def test_a_technical_page_mentioning_cloudflare_is_not_a_challenge(self):
+        text = "Cloudflare challenge-platform docs " * 100
+        FakeCrawler.reply = lambda body: (
+            200,
+            {},
+            {
+                "success": True,
+                "results": [
+                    page(body["urls"][0], markdown=text, html="<p>" + text + "</p>")
+                ],
+            },
+        )
+        result = self.call({"urls": ["https://docs.example/"]})[1]["results"][0]
+        self.assertEqual("SUCCEEDED", result["outcome"])
+
+    def test_target_429_sets_a_shared_cooldown(self):
+        FakeCrawler.reply = lambda body: (
+            200,
+            {},
+            {
+                "success": True,
+                "results": [page(body["urls"][0], 429, headers={"Retry-After": "120"})],
+            },
+        )
+        _, payload, _ = self.call({"urls": ["https://slow.example/a"]})
+        error = payload["results"][0]["error"]
+        self.assert_error(error, "upstream_target", "UPSTREAM_RATE_LIMITED")
+        self.assertEqual(120, error["retry_after_seconds"])
+        status, payload, response = self.call(
+            {"urls": ["https://slow.example/b"]}, token="n8n"
+        )
+        self.assertEqual(429, status)
+        self.assert_error(payload, "upstream_target", "UPSTREAM_RATE_LIMITED")
+        self.assertIsNotNone(response.getheader("Retry-After"))
+        self.assertEqual(1, len(FakeCrawler.requests))
+
+    def test_retry_after_dates_and_bad_values_are_bounded(self):
+        now = 1_000_000_000
+        self.assertEqual(
+            30, self.gate.parse_retry_after("Sun, 09 Sep 2001 01:47:10 GMT", now)
+        )
+        self.assertEqual(60, self.gate.parse_retry_after("soon", now))
+        self.assertEqual(60, self.gate.parse_retry_after("0", now))
+        self.assertEqual(3600, self.gate.parse_retry_after("999999", now))
+
+    def test_unreachable_crawler_is_retryable_and_lost_reply_is_unknown(self):
+        port = self.gate.UPSTREAM_PORT
+        try:
+            self.gate.UPSTREAM_PORT = 1
+            status, payload, _ = self.call({"urls": ["https://example.com/"]})
+            self.assertEqual(502, status)
+            self.assert_error(payload, "network", "TRANSIENT_NETWORK")
+        finally:
+            self.gate.UPSTREAM_PORT = port
+        FakeCrawler.reply = lambda body: None
+        deadline = self.gate.PROFILES["static"]["deadline_seconds"]
+        try:
+            self.gate.PROFILES["static"]["deadline_seconds"] = 1
+            status, payload, _ = self.call({"urls": ["https://example.com/"]})
+        finally:
+            self.gate.PROFILES["static"]["deadline_seconds"] = deadline
+        self.assertEqual(504, status)
+        self.assert_error(payload, "network", "UNKNOWN_OUTCOME")
+        self.assertEqual(1, len(FakeCrawler.requests))  # never resent
+
+    def test_crawler_refusing_the_gate_token_fails_closed(self):
+        FakeCrawler.reply = lambda body: (401, {}, {"detail": "unauthorized"})
+        status, payload, _ = self.call({"urls": ["https://example.com/"]})
+        self.assertEqual(503, status)
+        self.assert_error(payload, "local_policy", "SERVICE_UNAVAILABLE")
+
+
+class DeclarationTests(unittest.TestCase):
+    def test_route_admits_only_post_crawl_without_retry(self):
+        services = yaml.safe_load(COMPOSE.read_text())["services"]
+        labels = services["crawl4ai-gate"]["labels"]
+        self.assertEqual(
+            "Host(`crawl4ai.${DEFAULT_URL}`) && Path(`/crawl`) && Method(`POST`)",
+            labels["traefik.http.routers.crawl4ai-api.rule"],
+        )
+        chain = labels["traefik.http.routers.crawl4ai-api.middlewares"]
+        self.assertTrue(chain.startswith("gateway-machine-chain@file"))
+        self.assertNotIn("gateway-standard-chain", chain)
+        machine = yaml.safe_load(MIDDLEWARE.read_text())["http"]["middlewares"][
+            "gateway-machine-chain"
+        ]
+        self.assertNotIn("req-retry", machine["chain"]["middlewares"])
+        for name in ("crawl4ai", "crawl4ai-loopback", "crawl4ai-egress"):
+            self.assertEqual("false", services[name]["labels"]["traefik.enable"])
+        self.assertEqual(
+            {"crawl4ai_net", "crawl4ai_ingress_net"},
+            set(services["crawl4ai-gate"]["networks"]),
+        )
+        self.assertNotIn("ports", services["crawl4ai-gate"])
+        # The upstream credential and the consumer hash list, nothing else.
+        secrets = services["crawl4ai-gate"]["secrets"]
+        self.assertEqual(2, len(secrets))
+        self.assertIn("crawl4ai_api_token", secrets)
+        self.assertIn("crawl4ai_gate_consumers", secrets)
+
+
+if __name__ == "__main__":
+    unittest.main()

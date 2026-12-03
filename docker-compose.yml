@@ -206,6 +206,15 @@ networks:
       config:
         - subnet: 10.250.37.0/24
           ip_range: 10.250.37.128/25
+  crawl4ai_ingress_net:
+    name: crawl4ai_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.54.0/24
+          ip_range: 10.250.54.128/25
   searxng_ingress_net:
     name: searxng_ingress_net
     internal: true
@@ -540,6 +549,8 @@ secrets:
   # ── Crawl4AI ───────────────────────────────────────────────────
   crawl4ai_api_token:
     file: ./secrets/tools/crawl4ai/crawl4ai_api_token.txt
+  crawl4ai_gate_consumers:
+    file: ./secrets/tools/crawl4ai/crawl4ai_gate_consumers.json
   qdrant_api_key:
     file: ./secrets/data/qdrant/qdrant_api_key.txt
   qdrant_read_only_api_key:

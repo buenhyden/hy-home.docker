@@ -113,6 +113,14 @@ http:
           - req-retry
           - req-circuit-breaker
 
+    # Machine APIs whose POST is not idempotent (crawl4ai-api): the standard
+    # chain without req-retry, so Traefik never resends an accepted request.
+    gateway-machine-chain:
+      chain:
+        middlewares:
+          - req-rate-limit
+          - req-circuit-breaker
+
     openclaw-secure-headers:
       headers:
         stsSeconds: 31536000
