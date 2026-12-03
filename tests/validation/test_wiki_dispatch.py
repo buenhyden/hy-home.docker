@@ -880,7 +880,10 @@ class IsolatedRunnerTests(unittest.TestCase):
     def test_the_runner_refuses_host_secret_module_peer_and_egress(self):
         token = os.urandom(12).hex()
         result = self.run_probe(RUNNER_IMAGE, token, token)
-        self.assertEqual(result.returncode, 0, result.stderr[-300:])
+        # n8n prints an execution error on stdout, so keep both tails.
+        self.assertEqual(
+            result.returncode, 0, result.stdout[-600:] + result.stderr[-300:]
+        )
         probe = _probe_result(result.stdout)
         self.assertEqual(
             {"env": "refused", "fs": "refused", "http": "refused",
