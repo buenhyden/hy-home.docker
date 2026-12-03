@@ -93,7 +93,7 @@ CHALLENGE_MARKERS = (
 _state_lock = threading.Lock()
 _host_locks: dict[str, threading.Lock] = {}
 _host_not_before: dict[str, float] = {}
-_consumers_cache: tuple[float, list | None] = (-1.0, None)
+_consumers_cache: tuple[tuple | None, list | None] = (None, None)
 
 
 class GateError(Exception):
@@ -111,10 +111,13 @@ class GateError(Exception):
 def load_consumers(path=CONSUMERS_FILE):
     """Return the consumer list, reloaded when the file changes; None if invalid."""
     global _consumers_cache
+    # Keyed on the inode too: a file bind mount pins the inode, so an edit must
+    # be made in place, and a replaced file is only seen after a recreate.
     try:
-        mtime = os.stat(path).st_mtime
+        info = os.stat(path)
     except OSError:
         return None
+    mtime = (info.st_ino, info.st_size, info.st_mtime_ns)
     with _state_lock:
         if mtime == _consumers_cache[0]:
             return _consumers_cache[1]
@@ -189,7 +192,7 @@ def check_url(value):
 def parse_request(raw, consumer):
     try:
         body = json.loads(raw)
-    except ValueError:
+    except (ValueError, RecursionError):
         raise GateError(
             400, "local_policy", "POLICY_DENIED", "gate", detail="body is not JSON"
         ) from None
@@ -223,7 +226,11 @@ def parse_request(raw, consumer):
             detail="each URL must be a public http(s) URL on port 80 or 443",
         )
     profile_id = body.get("profile_id", "static")
-    if profile_id not in PROFILES or profile_id not in consumer["profiles"]:
+    if (
+        not isinstance(profile_id, str)
+        or profile_id not in PROFILES
+        or profile_id not in consumer["profiles"]
+    ):
         raise GateError(
             403, "local_policy", "POLICY_DENIED", "gate", detail="profile not allowed"
         )
@@ -234,7 +241,7 @@ def parse_retry_after(value, now=None):
     """Seconds to wait from a Retry-After of seconds or an HTTP date, bounded."""
     now = time.time() if now is None else now
     seconds = None
-    if isinstance(value, str) and value.strip().isdigit():
+    if isinstance(value, str) and re.fullmatch(r"[0-9]{1,9}", value.strip()):
         seconds = int(value.strip())
     elif isinstance(value, str) and value.strip():
         try:
@@ -550,7 +557,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             ):
                 raise GateError(415, "local_policy", "POLICY_DENIED", "gate")
             length = self.headers.get("Content-Length", "")
-            if not length.isdigit() or int(length) > MAX_BODY:
+            if not re.fullmatch(r"[0-9]{1,6}", length) or int(length) > MAX_BODY:
                 raise GateError(413, "local_policy", "POLICY_DENIED", "gate")
             urls, profile_id = parse_request(self.rfile.read(int(length)), consumer)
             results = crawl(urls, profile_id)
@@ -588,6 +595,26 @@ class Handler(http.server.BaseHTTPRequestHandler):
             print(
                 f"{diagnostic_id} consumer={consumer_id} status={error.http_status} "
                 f"origin={error.body['error_origin']} class={error.body['failure_class']}",
+                file=sys.stderr,
+                flush=True,
+            )
+        except Exception as error:  # never drop a request unanswered
+            body = {
+                "contract": ERROR_CONTRACT,
+                "operation": "crawl",
+                "http_status": 500,
+                "attempt_count": 1,
+                "profile_version": PROFILE_VERSION,
+                "diagnostic_id": diagnostic_id,
+                "error_origin": "local_policy",
+                "failure_class": "UNCLASSIFIED",
+                "stage": "gate",
+            }
+            self._send(500, body)
+            # The type only: the message could echo request content.
+            print(
+                f"{diagnostic_id} consumer={consumer_id} status=500 "
+                f"error={type(error).__name__}",
                 file=sys.stderr,
                 flush=True,
             )

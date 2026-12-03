@@ -372,6 +372,34 @@ class GateTests(unittest.TestCase):
         self.assertIsNotNone(response.getheader("Retry-After"))
         self.assertEqual(1, len(FakeCrawler.requests))
 
+    def test_hostile_values_get_a_classified_answer(self):
+        for body, code in (
+            ({"urls": ["https://example.com/"], "profile_id": ["static"]}, 403),
+            (None, 400),
+        ):
+            raw = b"[" * 60000 if body is None else None
+            status, payload, _ = self.call(body, raw=raw)
+            self.assertEqual(code, status)
+            self.assert_error(payload, "local_policy", "POLICY_DENIED")
+        status, _, _ = self.call(
+            {"urls": ["https://example.com/"]}, headers={"Content-Length": "9" * 5000}
+        )
+        self.assertEqual(413, status)
+        self.assertEqual(60, self.gate.parse_retry_after("9" * 5000))
+        self.assertEqual([], FakeCrawler.requests)
+
+    def test_a_replaced_consumer_file_with_the_same_mtime_is_reloaded(self):
+        self.assertEqual(200, self.call({"urls": ["https://example.com/"]})[0])
+        stamp = self.consumers.stat().st_mtime_ns
+        replacement = self.consumers.with_suffix(".new")
+        data = json.loads(self.consumers.read_text())
+        for entry in data["consumers"]:
+            entry["status"] = "revoked"
+        replacement.write_text(json.dumps(data))
+        os.utime(replacement, ns=(stamp, stamp))
+        os.replace(replacement, self.consumers)
+        self.assertEqual(401, self.call({"urls": ["https://example.com/"]})[0])
+
     def test_retry_after_dates_and_bad_values_are_bounded(self):
         now = 1_000_000_000
         self.assertEqual(
