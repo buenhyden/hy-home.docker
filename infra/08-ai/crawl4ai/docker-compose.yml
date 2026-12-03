@@ -179,11 +179,8 @@ services:
       traefik.http.routers.crawl4ai-api.entrypoints: websecure
       traefik.http.routers.crawl4ai-api.tls: 'true'
       # No retry: a crawl POST is not idempotent (gateway-machine-chain).
-      traefik.http.routers.crawl4ai-api.middlewares: gateway-machine-chain@file,crawl4ai-api-body@docker,crawl4ai-api-rate@docker
+      traefik.http.routers.crawl4ai-api.middlewares: gateway-machine-chain@file,crawl4ai-api-body@docker
       traefik.http.middlewares.crawl4ai-api-body.buffering.maxRequestBodyBytes: '65536'
-      traefik.http.middlewares.crawl4ai-api-rate.ratelimit.average: '30'
-      traefik.http.middlewares.crawl4ai-api-rate.ratelimit.period: 1m
-      traefik.http.middlewares.crawl4ai-api-rate.ratelimit.burst: '10'
       traefik.http.services.crawl4ai-api.loadbalancer.server.port: '8080'
 
   crawl4ai-egress:

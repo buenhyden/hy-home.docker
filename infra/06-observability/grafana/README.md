@@ -1,13 +1,13 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.5.1"
+version: "2.5.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-03"
 created: "2026-01-12"
 ---
 
@@ -206,6 +206,7 @@ grafana/
 | 07-workflow | `n8n-sandbox-runner-1` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; inner sandbox containers are not scraped |
 | 08-ai | `crawl4ai` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 08-ai | `crawl4ai-egress` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; egress decisions in its log |
+| 08-ai | `crawl4ai-gate` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; one line per request with diagnostic ID, consumer and classes |
 | 08-ai | `crawl4ai-loopback` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 08-ai | `ollama-exporter` | `ollama-exporter` | `Applications/ollama`, `Infrastructure/containers` | 서버 B의 Ollama(`192.168.0.22:11434`)를 읽는다(ADR-0064) |
 | 09-platform-ops | `backup-sqlite-export` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |

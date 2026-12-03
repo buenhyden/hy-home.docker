@@ -64,7 +64,7 @@ From server A (Linux `192.168.0.13`), read-only: the LAN resolver on `.13:53` an
 
 The 0.9.6 `AuthGateMiddleware` passes `/health`, `/token`, `/`, the exact `/monitor` redirect and the UI prefixes without a token (read from the running image), so the Compose comment claiming "every endpoint except GET /health" was wrong and is corrected. No existing validator could serve per-consumer bearers (Traefik OSS has no API-key middleware, and Basic users files would expose the single upstream token), so a small stdlib gate was added:
 
-- `crawl4ai-gate` on `crawl4ai_net` and a new internal `crawl4ai_ingress_net` (`10.250.54.0/24`); Traefik router `crawl4ai-api` matches only `Host(crawl4ai.<domain>) && Path(/crawl) && Method(POST)` and uses `gateway-machine-chain` (rate limit only: no retry, no circuit breaker) plus a 64 KiB body limit and 30/min rate.
+- `crawl4ai-gate` on `crawl4ai_net` and a new internal `crawl4ai_ingress_net` (`10.250.54.0/24`); Traefik router `crawl4ai-api` matches only `Host(crawl4ai.<domain>) && Path(/crawl) && Method(POST)` and uses `gateway-machine-chain` (rate limit only: no retry, no circuit breaker) plus a 64 KiB body limit; the shared peer-keyed `req-rate-limit` is the only limiter (POL-0013-R8 now names this chain).
 - Authentication by SHA-256 of the caller's own bearer against `crawl4ai_allowed_consumers` (id, hash, active or revoked, operations, profiles); the upstream `crawl4ai_api_token` stays in the gate; caller Authorization and identity headers are never forwarded.
 - Request shape: `urls` (1 to 5 distinct public http(s) URLs on 80 or 443) and a server-owned `profile_id` (`static`, `render`); caller config, hooks, cookies, headers, proxies and JS are refused; private, loopback, metadata, `.arpa`, IPv6 and non-standard ports are refused before the crawler, and the existing egress gateway still decides every real connection, redirect and subresource.
 - No retry anywhere: a refused connection is `TRANSIENT_NETWORK` (nothing sent); a lost reply is `UNKNOWN_OUTCOME` and is never resent. Fails closed with 503 when the consumer list or upstream token cannot be read.
@@ -116,11 +116,14 @@ The `DOCKER-USER` guard was not re-read: `sudo` needs a terminal. The owner's sa
 | E10 | AC-0033 | W32 | observation | HOME, gate `5b4ac5efa`..`e49a87db8` profiles | Owner-run `probe_gate.py` (prints status and classes only) | `python3 probe_gate.py` (ten authorized cases) | 1 | FAIL | 504 `UNKNOWN_OUTCOME` after 30 035 ms; the next request got Traefik's plain-text 503 from the opened circuit breaker | true | - |
 | E11 | AC-0033 | W32 | observation | HOME, gate `9d66503f7` | Owner-run `probe_gate.py` (prints status and classes only) | `python3 probe_gate.py` (ten authorized cases) | 0 | PASS | hermes, openclaw (`render`) and n8n `SUCCEEDED` in 0.4 to 2.5 s; private, metadata and `.arpa` URLs, caller hooks and `browser_config` 400; unknown profile 403; target 404 `FAILED` | true | E10 |
 | E12 | AC-0033 | W32 | observation | Host, 2026-12-03 | systemctl, journalctl, `lan-port-guard.sh plan` | Unit state and planned rules read without root; live chain from SPEC-0204 TSK-0030 E08 | 0 | PASS | Unit active; planned and owner-verified chain both cover the six restricted-direct ports including 4322; no port added here | true | - |
+| E13 | AC-0033 | W32 | automated | PR #1452 head `9ba57ae71` | GitHub Actions `candidate-core` | `python -m unittest tests.validation.test_compose_baseline_gates` | 1 | FAIL | Hosted: three route contract failures (Grafana service coverage, POL-0013 chain, SSO exemption map) | true | - |
+| E14 | AC-0033 | W32 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_compose_baseline_gates` | 0 | PASS | 148 tests; POL-0013-R8 names `gateway-machine-chain`, `crawl4ai-api` is in the exemption map and GDE-0079, Grafana covers the gate, the extra limiter is gone | true | E13 |
+| E15 | AC-0033 | W32 | automated | Candidate | Python 3.12 (.venv) unittest | The test modules of the seven selected operations, contract and integrity leaves (131 modules) | 1 | FAIL | 2,276 tests, 15 failures all in `test_secret_metadata_sync`, which fails identically on `main` on this host; the hosted 3.14.8 run is the authority (the local gate refuses this toolchain) | false | - |
 | E05 | AC-0033 | W32 | automated | Candidate | Python 3.12 | `check-interface-policy.py`; `validate-docker-compose.sh` (crawl4ai); `check-template-security-baseline.sh`; `check-all-hardening.sh`; `check-operations-catalog.py` | 0 | PASS | 85 services, 152 interfaces, 0 violations; Compose 4 services; 0 findings; hardening and catalog pass | true | - |
 
 ##### Resolution Links
 
-E04 resolves E03 with the same check. E11 resolves E10 with the same probe after `9d66503f7`.
+E04 resolves E03 with the same check. E11 resolves E10 with the same probe after `9d66503f7`. E14 resolves E13 with the same suite.
 
 #### Acceptance Decision
 
@@ -128,7 +131,7 @@ E04 resolves E03 with the same check. E11 resolves E10 with the same probe after
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0033 | accept | pending | E01,E02,E04,E05,E06,E07,E08,E09,E11,E12 | #remaining-conditions | - | @buenhyden | - |
+| AC-0033 | accept | pending | E01,E02,E04,E05,E06,E07,E08,E09,E11,E12,E14 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
