@@ -1,6 +1,6 @@
 ---
 title: "D-SEARX v11 SearXNG Gate Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -138,6 +138,8 @@ POL-0110 gains R13 to R17 (gate, budget, result states, consumer interpretation,
 | E17 | AC-0034 | W33 | observation | HOME through Traefik, 22:07 to 22:09Z, gate `9cfefa6d7` | curl, `docker exec n8n wget` | Wrong credential; no credential; forged consumer header; n8n to the gate | 0 | PASS | 401; 302; 302; connection refused | true | - |
 | E18 | AC-0034 | W33 | automated | PR #1454 head `74c5e3a92` | GitHub Actions `CI Quality Gates` run 47219219878 | `candidate-core` | 1 | FAIL | Hosted: the derived tech-stack registry lacked the `searxng-gate` image | true | - |
 | E19 | AC-0034 | W33 | automated | PR #1454 head `9d03635ea` | GitHub Actions `CI Quality Gates` run 47220471865 | `candidate-core` | 0 | PASS | All candidate, CodeQL and GitGuardian checks pass after `sync-tech-stack-versions.sh --write` | true | E18 |
+| E20 | AC-0034 | W33 | observation | HOME through Traefik with verified TLS, `main` `41d95ba5b`, 2026-12-04 | Owner-run probe with the `AI-011` Basic credential (prints status and classes only) | `python3 probe_searxng_gate.py` (ten cases) | 0 | PASS | English, Korean and dropped-`engines` searches 200 `PARTIAL_SUCCESS` (17 results; Google CSE 429-suspended, Wikidata timeout as `engine_failures`); `!ddg`, `<1` and `format=html` 400 `POLICY_DENIED` in 12 to 14 ms without a search; the sixth admitted search 429 `DEFERRED` with `Retry-After` 2 | true | - |
+| E21 | AC-0034 | W33 | observation | HOME `searxng-gate` log, same window | docker logs | Count gate log lines by field | 0 | PASS | Ten lines with diagnostic ID, consumer, status and class or result count only; no query text | true | - |
 
 ##### Resolution Links
 
@@ -149,11 +151,11 @@ E13 resolves E12 with the same suite. E19 resolves E18 with the same hosted chec
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0034 | accept | pending | E01,E02,E03,E05,E06,E08,E10,E11,E13,E14,E15,E17,E19 | #remaining-conditions | - | @buenhyden | - |
+| AC-0034 | accept | pending | E01,E02,E03,E05,E06,E08,E10,E11,E13,E14,E15,E17,E19,E20,E21 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- The owner's authorized probe through `searxng-api` (normal, true zero, dropped `engines`, refused syntax and format, budget) is NOT_RUN until the owner runs it.
+- The owner's probe passed (E20). The nonsense query still returned ten Bing results, so a live `NO_RESULTS` was not observed; that state is covered by the gate tests only.
 - Each consumer has its own budget only once the owner adds per-consumer htpasswd users (hermes, openclaw) to `INFRA-008`; today one user shares one budget.
 - D-CLIENT (`D-SEARX-H01`): Hermes and OpenClaw on `searxng-api`, then the loopback 8890 removal. D-N8N (`D-SEARX-H02`): the n8n worker path; n8n main still reaches SearXNG on `search_net` without the gate. D-OBS (`D-SEARX-H03`): metrics and gate logs.
 - NOT_CONFIGURED: proxy and rotation profiles, SearXNG limiter. NOT_RUN: concurrency 4, an observed SSH SOCKS CAPTCHA recovery, the Hermes 07:00 KST run on the new settings (SearXNG writes no access log; engine errors after 22:07:33Z were zero). The small-sample p95 is not a service level.
@@ -167,7 +169,7 @@ E13 resolves E12 with the same suite. E19 resolves E18 with the same hosted chec
 
 ##### Next Owner
 
-@buenhyden for the probe, the per-consumer htpasswd users and acceptance; then D-CLIENT, D-N8N and D-OBS for their handoffs, and D-FIRE keeps Firecrawl off `search_net`.
+@buenhyden for the per-consumer htpasswd users and acceptance; then D-CLIENT, D-N8N and D-OBS for their handoffs, and D-FIRE keeps Firecrawl off `search_net`.
 
 ## 적용과 확인
 
