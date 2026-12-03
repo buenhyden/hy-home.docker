@@ -1,6 +1,6 @@
 ---
 title: "Service Metrics Exposure Task"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -83,10 +83,13 @@ On 2026-12-03 the user asked, in this chat, to add the Grafana dashboards the Do
 | E02 | 35 | W95 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_p02_service_contracts | Branch after the change | PASS | 45 tests OK, with `tests.lib.ops.test_compose_observation` 55 OK; `test_compose_baseline_gates` passes including the scrape network and dashboard contract tests; `promtool check config` passes | required | E01 |
 | E03 | 35 | W95 | method=automated; tool=repository checks; command=validate-docker-compose.sh; check-interface-policy.py; check-operations-catalog.py; ledger_rebind | Branch | PASS | Compose valid; interface policy 0 violations; operations catalog PASS; ledger re-bound | required | - |
 | E04 | 35 | W95 | method=observation; tool=docker compose, Prometheus, Grafana; command=after merge: recreate the three services and Prometheus, read the targets and open the dashboards | Live HOME | NOT_RUN | Waits for the merge and the recreate | required | - |
+| E05 | 35 | W95 | method=observation; tool=docker compose, wget in each container; command=up -d --no-deps --force-recreate kafbat-ui, mailpit, n8n-worker from `main` `7b96bbb0a`; GET each bound listener and the old paths | Live HOME, 2026-12-03 | PASS | All three healthy; `10.250.51.2:8081/actuator/prometheus`, `10.250.52.2:9090/metrics` and `10.250.53.2:5678/metrics` and `/healthz` answer; `/actuator/prometheus` on Kafbat's 8080 and `/metrics` on Mailpit's UI port return 404. The worker server came up after the broker healthcheck passed, so the first probe was refused | required | - |
+| E06 | 35 | W95 | method=observation; tool=docker compose, Prometheus API; command=up -d --no-deps --force-recreate prometheus; read targets and alerts | Live HOME, 2026-12-03 04:27 UTC; plain recreate without the compose-start overlay | FAIL | The three new targets were up, but the plain recreate replaced the plan-rendered config (overlay `2b24dde2…`, 2026-11-27): targets lost `expected_state` and `ObservationSamplesStale` fired for about 20 jobs | required | - |
+| E07 | 35 | W95 | method=observation; tool=docker compose, Prometheus API; command=up -d --no-deps --force-recreate prometheus; read targets and alerts | Live HOME, 2026-12-03 04:32 to 04:37 UTC; recreate with `-f` the previous overlay (owner's choice), read 4 minutes after start | PASS | Restored: 33 of 33 targets carry `expected_state`, no alert active, only the intentionally off `flower` down. The previous rendered config has no `kafbat-ui`, `mailpit` or `n8n-worker` job, so they are not scraped until the next HOME start through `compose-start.py` (plan and `up --plan`), which also re-runs the one-shot jobs | required | E06 |
 
 ##### Resolution Links
 
-E02 resolves E01 with the same check.
+E02 resolves E01 and E07 resolves E06 with the same check.
 
 #### Acceptance Decision
 
@@ -94,11 +97,11 @@ E02 resolves E01 with the same check.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 35 | pending | E01,E02,E03,E04 | Waits for the live readback and owner acceptance | @buenhyden |
+| 35 | pending | E01,E02,E03,E04,E05,E06,E07 | Listeners live; the scrape waits for the next HOME start through compose-start, then the Grafana readback and owner acceptance | @buenhyden |
 
 ##### Remaining Conditions
 
-The live readback (E04) and owner acceptance.
+A HOME start through `compose-start.py` that renders the new jobs, then E04 (targets and dashboards) and owner acceptance.
 
 #### Handoff
 
