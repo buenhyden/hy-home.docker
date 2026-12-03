@@ -67,7 +67,7 @@ The 0.9.6 `AuthGateMiddleware` passes `/health`, `/token`, `/`, the exact `/moni
 - `crawl4ai-gate` on `crawl4ai_net` and a new internal `crawl4ai_ingress_net` (`10.250.54.0/24`); Traefik router `crawl4ai-api` matches only `Host(crawl4ai.<domain>) && Path(/crawl) && Method(POST)` and uses `gateway-machine-chain` (rate limit only: no retry, no circuit breaker) plus a 64 KiB body limit; the shared peer-keyed `req-rate-limit` is the only limiter (POL-0013-R8 now names this chain).
 - Authentication by SHA-256 of the caller's own bearer against `crawl4ai_allowed_consumers` (id, hash, active or revoked, operations, profiles); the upstream `crawl4ai_api_token` stays in the gate; caller Authorization and identity headers are never forwarded.
 - Request shape: `urls` (1 to 5 distinct public http(s) URLs on 80 or 443) and a server-owned `profile_id` (`static`, `render`); caller config, hooks, cookies, headers, proxies and JS are refused; private, loopback, metadata, `.arpa`, IPv6 and non-standard ports are refused before the crawler, and the existing egress gateway still decides every real connection, redirect and subresource.
-- Load bounds in the gate, charged per URL after the host locks are held: at most 10 pages in flight in total, 5 per consumer (a full request still fits) and 30 pages a minute per consumer, refused with 429 `DEFERRED` and `Retry-After` rather than queued; Traefik keeps only the shared peer limiter (POL-0013).
+- Load bounds in the gate: every authenticated attempt is charged against the consumer's page rate before any wait, and in-flight pages only once the host locks are held; idle host-lock entries and expired cooldowns are evicted. Limits: at most 10 pages in flight in total, 5 per consumer (a full request still fits) and 30 pages a minute per consumer, refused with 429 `DEFERRED` and `Retry-After` rather than queued; Traefik keeps only the shared peer limiter (POL-0013).
 - No retry anywhere: a refused connection is `TRANSIENT_NETWORK` (nothing sent); a lost reply is `UNKNOWN_OUTCOME` and is never resent. Fails closed with 503 when the consumer list or upstream token cannot be read.
 
 ###### Shared error contract and access profiles (D-NET-T07)
@@ -121,6 +121,7 @@ The `DOCKER-USER` guard was not re-read: `sudo` needs a terminal. The owner's sa
 | E14 | AC-0033 | W32 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_compose_baseline_gates` | 0 | PASS | 148 tests; POL-0013-R8 names `gateway-machine-chain`, `crawl4ai-api` is in the exemption map and GDE-0079, Grafana covers the gate, the extra limiter is gone | true | E13 |
 | E15 | AC-0033 | W32 | automated | Candidate | Python 3.12 (.venv) unittest | The test modules of the seven selected operations, contract and integrity leaves (131 modules) | 1 | FAIL | 2,276 tests, 15 failures all in `test_secret_metadata_sync`, which fails identically on `main` on this host; the hosted 3.14.8 run is the authority (the local gate refuses this toolchain) | false | - |
 | E16 | AC-0033 | W32 | automated | Gate on `a40966c6f` then candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_crawl4ai_gate` | 0 | PASS | 16 tests; the cap test errors on the gate without caps and passes after; pages over the per-consumer rate, the per-consumer in-flight ceiling or the global ceiling get 429 `DEFERRED`, a full five-URL request still fits, and counters return to zero | true | - |
+| E17 | AC-0033 | W32 | automated | Candidate | Python 3.12 (.venv) unittest and a throwaway threaded smoke | `python -m unittest tests.validation.test_crawl4ai_gate` | 0 | PASS | 17 tests, including deferred attempts counting against the rate and empty host-lock tables; 40 concurrent requests over three hosts all returned 200 with no stuck thread and empty lock and page tables | true | - |
 | E05 | AC-0033 | W32 | automated | Candidate | Python 3.12 | `check-interface-policy.py`; `validate-docker-compose.sh` (crawl4ai); `check-template-security-baseline.sh`; `check-all-hardening.sh`; `check-operations-catalog.py` | 0 | PASS | 85 services, 152 interfaces, 0 violations; Compose 4 services; 0 findings; hardening and catalog pass | true | - |
 
 ##### Resolution Links
@@ -133,7 +134,7 @@ E04 resolves E03 with the same check. E11 resolves E10 with the same probe after
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0033 | accept | pending | E01,E02,E04,E05,E06,E07,E08,E09,E11,E12,E14,E16 | #remaining-conditions | - | @buenhyden | - |
+| AC-0033 | accept | pending | E01,E02,E04,E05,E06,E07,E08,E09,E11,E12,E14,E16,E17 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

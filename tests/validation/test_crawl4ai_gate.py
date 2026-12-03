@@ -435,6 +435,23 @@ class GateTests(unittest.TestCase):
             gate._pages_in_flight.clear()
         self.assertEqual(3, len(FakeCrawler.requests))
         self.assertEqual({}, {k: v for k, v in gate._pages_in_flight.items() if v})
+        self.assertEqual({}, gate._host_locks)  # idle host entries are evicted
+
+    def test_a_deferred_attempt_still_counts_against_the_rate(self):
+        gate = self.gate
+        rate = gate.CONSUMER_RATE
+        try:
+            gate.CONSUMER_RATE = 2
+            gate._host_not_before["cool.example"] = time.time() + 60
+            self.assertEqual(429, self.call({"urls": ["https://cool.example/"]})[0])
+            self.assertEqual(429, self.call({"urls": ["https://cool.example/"]})[0])
+            status, payload, _ = self.call({"urls": ["https://other.example/"]})
+            self.assertEqual(429, status)
+            self.assert_error(payload, "local_policy", "DEFERRED")
+        finally:
+            gate.CONSUMER_RATE = rate
+            gate._consumer_calls.clear()
+        self.assertEqual([], FakeCrawler.requests)
 
     def test_retry_after_dates_and_bad_values_are_bounded(self):
         now = 1_000_000_000

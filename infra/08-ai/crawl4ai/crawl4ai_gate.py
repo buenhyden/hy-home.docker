@@ -104,7 +104,7 @@ CHALLENGE_MARKERS = (
 )
 
 _state_lock = threading.Lock()
-_host_locks: dict[str, threading.Lock] = {}
+_host_locks: dict[str, list] = {}  # host -> [lock, users]; evicted at zero users
 _host_not_before: dict[str, float] = {}
 _pages_in_flight: dict[str, int] = {}
 _consumer_calls: dict[str, list[float]] = {}
@@ -368,11 +368,14 @@ def _host_of(url):
 def reserve_hosts(hosts, deadline):
     """Hold one in-flight request per target host; refuse a host in cooldown."""
     now = time.time()
+    hosts = sorted(hosts)
     with _state_lock:
-        waiting = [
-            _host_not_before[h] for h in hosts if _host_not_before.get(h, 0) > now
-        ]
-        locks = [_host_locks.setdefault(h, threading.Lock()) for h in sorted(hosts)]
+        for host in [h for h, t in _host_not_before.items() if t <= now]:
+            del _host_not_before[host]  # expired cooldowns do not accumulate
+        waiting = [_host_not_before[h] for h in hosts if h in _host_not_before]
+        if not waiting:
+            for host in hosts:
+                _host_locks.setdefault(host, [threading.Lock(), 0])[1] += 1
     if waiting:
         until = max(waiting)
         raise GateError(
@@ -384,20 +387,33 @@ def reserve_hosts(hosts, deadline):
             retry_not_before=_iso(until),
         )
     held = []
-    for lock in locks:
-        wait = max(0.0, min(HOST_WAIT_SECONDS, deadline - time.monotonic()))
-        if not lock.acquire(timeout=wait):
-            for other in held:
-                other.release()
-            raise GateError(
-                429,
-                "local_policy",
-                "DEFERRED",
-                "gate",
-                retry_after_seconds=int(HOST_WAIT_SECONDS),
-            )
-        held.append(lock)
-    return held
+    try:
+        for host in hosts:
+            wait = max(0.0, min(HOST_WAIT_SECONDS, deadline - time.monotonic()))
+            if not _host_locks[host][0].acquire(timeout=wait):
+                raise GateError(
+                    429,
+                    "local_policy",
+                    "DEFERRED",
+                    "gate",
+                    retry_after_seconds=int(HOST_WAIT_SECONDS),
+                )
+            held.append(host)
+    except GateError:
+        release_hosts(hosts, held)
+        raise
+    return hosts, held
+
+
+def release_hosts(hosts, held):
+    with _state_lock:
+        for host in held:
+            _host_locks[host][0].release()
+        for host in hosts:
+            entry = _host_locks[host]
+            entry[1] -= 1
+            if entry[1] == 0:
+                del _host_locks[host]
 
 
 def call_upstream(urls, profile, deadline):
@@ -483,8 +499,8 @@ def call_upstream(urls, profile, deadline):
     return results
 
 
-def admit(consumer_id, pages):
-    """Charge pages against the consumer's rate and in-flight caps; never queue."""
+def charge_rate(consumer_id, pages):
+    """Count every authenticated attempt against the consumer's page rate first."""
     now = time.monotonic()
     with _state_lock:
         calls = [
@@ -496,6 +512,12 @@ def admit(consumer_id, pages):
             raise GateError(
                 429, "local_policy", "DEFERRED", "gate", retry_after_seconds=wait
             )
+        calls.extend([now] * pages)
+
+
+def admit(consumer_id, pages):
+    """Charge in-flight pages against the consumer and total ceilings; never queue."""
+    with _state_lock:
         mine = _pages_in_flight.get(consumer_id, 0)
         if (
             mine + pages > MAX_CONSUMER_PAGES
@@ -508,7 +530,6 @@ def admit(consumer_id, pages):
                 "gate",
                 retry_after_seconds=int(HOST_WAIT_SECONDS),
             )
-        calls.extend([now] * pages)
         _pages_in_flight[consumer_id] = mine + pages
 
 
@@ -520,8 +541,10 @@ def release_pages(consumer_id, pages):
 def crawl(urls, profile_id, consumer_id="-"):
     profile = PROFILES[profile_id]
     deadline = time.monotonic() + profile["deadline_seconds"]
-    # Capacity is charged only once the host locks are held.
-    held = reserve_hosts({_host_of(url) for url in urls}, deadline)
+    # The rate is charged before any wait; in-flight pages only once the
+    # host locks are held.
+    charge_rate(consumer_id, len(urls))
+    hosts, held = reserve_hosts({_host_of(url) for url in urls}, deadline)
     try:
         admit(consumer_id, len(urls))
         try:
@@ -529,8 +552,7 @@ def crawl(urls, profile_id, consumer_id="-"):
         finally:
             release_pages(consumer_id, len(urls))
     finally:
-        for lock in held:
-            lock.release()
+        release_hosts(hosts, held)
     by_url = {r.get("url"): r for r in results if isinstance(r, dict)}
     out = []
     for url in urls:
