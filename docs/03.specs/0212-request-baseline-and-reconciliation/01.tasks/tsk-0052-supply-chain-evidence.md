@@ -1,10 +1,10 @@
 ---
 title: "Supply-Chain Review and Artifact Evidence Task"
-version: "0.2.1"
+version: "0.2.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
-updated: "2026-11-30"
+updated: "2026-12-03"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0052"
 parent_ids:
@@ -629,7 +629,7 @@ permission broke archiving. The OpenBao r4 window stays open for the owner. The 
 
 ### Remaining Conditions
 
-2026-11-30 (D09 v10): the owner chose to accept criterion 104 on the residuals listed in the D09 v10 round, but it stays pending: 15 required rows remain unresolved, among them every gate-state FAIL (a later PASS of the same gate is the only resolution, and the residual entries keep the gates failing), the OpenBao r4 HOME window (NOT_RUN, needs the owner's unseal shares) and the PostgreSQL 18.6 exposure row, which no 18.7 readback has resolved. Criterion 105 stays pending: signatures are NOT_RUN.
+2026-11-30 (D09 v10): the owner chose to accept criterion 104 on the residuals listed in the D09 v10 round, but it stays pending: 15 required rows remain unresolved, among them every gate-state FAIL (a later PASS of the same gate is the only resolution, and the residual entries keep the gates failing), the OpenBao r4 HOME window (NOT_RUN, needs the owner's unseal shares) and the PostgreSQL 18.6 exposure row, which no 18.7 readback has resolved. Criterion 105 stays pending. 2026-12-03 (SPEC-0276 TSK-0031): the earlier "signatures are NOT_RUN" was superseded by the 2026-12-01 Cosign check (D09 v10 signature check): SeaweedFS and Renovate verify, the other seven of the nine new artifacts publish no signature; Keycloak and Open Notebook publisher signatures stay unverified and nine final custom images await an artifact, so the criterion is not met.
 
 Current source research and isolated artifact checks have run as recorded
 above. Both ledger gates still fail. Criteria 104 and 105 remain pending.
