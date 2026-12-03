@@ -468,7 +468,13 @@ class K8sObservabilityContractTest(unittest.TestCase):
         self.assertIn("auth     = otelcol.auth.bearer.k8s.handler", receiver)
         self.assertIn('endpoint = "0.0.0.0:4322"', receiver)
         self.assertNotIn("grpc", receiver)
-        self.assertIn("traces = [otelcol.processor.batch.default.input]", receiver)
+        # Traces also carry cluster="hy-k8s" before they join the Tempo path.
+        self.assertIn(
+            "traces = [otelcol.processor.transform.k8s_traces.input]", receiver
+        )
+        traces = self.block('otelcol.processor.transform "k8s_traces" {')
+        self.assertIn('set(attributes["cluster"], "hy-k8s")', traces)
+        self.assertIn("traces = [otelcol.processor.batch.default.input]", traces)
         self.assertIn("otelcol.processor.transform.k8s_logs.input", receiver)
         # hy-home.k8s 2026-12-03 (revised): metrics stay on remote_write, so
         # this receiver carries traces and logs only.
