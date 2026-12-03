@@ -1,13 +1,13 @@
 ---
 title: 'Request Baseline Continuation'
-version: 0.26.0
+version: 0.27.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-12-02'
+updated: '2026-12-03'
 layer: specs
 artifact_id: 'SPEC-0276'
 parent_ids:
@@ -58,7 +58,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 ##### In Scope
 
 - The SPEC-0212 closeout of 2026-11-30 (TSK-0001): finished, superseded and re-observed Tasks.
-- Later request-baseline work that would otherwise need a new SPEC-0212 Task, including the Codex request-brief binding defect found by the TSK-0106 probe on 2026-11-30 (TSK-0002), and the research submission retry that refused the 2026-11-29 DevOps report (TSK-0003), and the C02A-HOOKS hook contract and cost repair of package 3.2.0 (TSK-0004), and the C03-PARALLEL replacement of the external CLI worker with native subagents (TSK-0005), and the C03A-SKILLS scope and content alignment of the canonical skills (TSK-0006), and the C04 analysis candidate expiry repair (TSK-0007), and the C05 document ownership split (TSK-0008), and the C06 reference, version and lifecycle contracts (TSK-0009), and the C07 resolution equivalence and change-closure selection (TSK-0010), and the C08 runner and automation-actor record (TSK-0011), and the C09 observation states (TSK-0012), and the C10 product boundaries (TSK-0013), and the C11 cutover consumers (TSK-0014), and the C12 readiness judgement (TSK-0015), and the LLM Wiki v6.5 P12-I01 re-review (TSK-0016) and P12-L01 re-disposition (TSK-0017), and the P12-T01 readiness refresh (TSK-0018), and the P12-T02 alias fencing and resource re-judgement (TSK-0019), and the P12-T03 durable dispatch intent (TSK-0020), and the P12-T04 state backup and restore binding (TSK-0021), and the P12-T05 handoff currency (TSK-0022), and the C01 to C12 re-review of 2026-12-03 (TSK-0023).
+- Later request-baseline work that would otherwise need a new SPEC-0212 Task, including the Codex request-brief binding defect found by the TSK-0106 probe on 2026-11-30 (TSK-0002), and the research submission retry that refused the 2026-11-29 DevOps report (TSK-0003), and the C02A-HOOKS hook contract and cost repair of package 3.2.0 (TSK-0004), and the C03-PARALLEL replacement of the external CLI worker with native subagents (TSK-0005), and the C03A-SKILLS scope and content alignment of the canonical skills (TSK-0006), and the C04 analysis candidate expiry repair (TSK-0007), and the C05 document ownership split (TSK-0008), and the C06 reference, version and lifecycle contracts (TSK-0009), and the C07 resolution equivalence and change-closure selection (TSK-0010), and the C08 runner and automation-actor record (TSK-0011), and the C09 observation states (TSK-0012), and the C10 product boundaries (TSK-0013), and the C11 cutover consumers (TSK-0014), and the C12 readiness judgement (TSK-0015), and the LLM Wiki v6.5 P12-I01 re-review (TSK-0016) and P12-L01 re-disposition (TSK-0017), and the P12-T01 readiness refresh (TSK-0018), and the P12-T02 alias fencing and resource re-judgement (TSK-0019), and the P12-T03 durable dispatch intent (TSK-0020), and the P12-T04 state backup and restore binding (TSK-0021), and the P12-T05 handoff currency (TSK-0022), and the C01 to C12 re-review of 2026-12-03 (TSK-0023), and the LLM Wiki v6.7 P12-I01 re-review (TSK-0024).
 
 ##### Out of Scope
 
@@ -104,6 +104,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 - **AC-0022**: The Wiki operations contract gives the n8n dispatch intent store and the Qdrant alias fence ledger a backup class, mechanism and restore rule; the restore order keeps or safely recreates the fence ledger before an alias publication and sets restored open dispatch intents to reconcile before any resend; the existing secret, access, backup and restore evidence keeps its scope, with no live restore, snapshot decrypt, secret read or rotation (C-22).
 - **AC-0023**: The direct consumer documents of the P12-T02 to P12-T04 changes state the current alias fencing and dispatch intent behaviour, no current document repeats the replaced statements, each file keeps its single writer, and every open Wiki item is handed to its owner with its environment axis (local, isolated, hosted, live) and resume condition, without marking live, product or P17 work complete (C-23).
 - **AC-0024**: A re-review of C01 to C12 against `main` on 2026-12-03 records each requirement as done, divergent or owner-held; the capture store refuses, read-only and before any pragma or write, a store that already holds another workspace's events (D04A, owner decision); the C02A capture bounds are recorded with their code; and the P16 ledger states the 2026-12-03 readiness, without re-running merged work or P17 (C-24).
+- **AC-0025**: The accepted Docker Wiki-consumption features are re-judged for LLM Wiki v6.7 against `main` on 2026-12-03: the counterexamples of SPEC-0274 TSK-0008 are judged with the fences, dispatch intent and restore binding of SPEC-0274 TSK-0011 to TSK-0013 and this package's TSK-0019 to TSK-0022, the consumer changes since TSK-0016 (n8n-worker metrics network, Grafana criteria 32 and 33, the Kafka non-adoption) keep or change a disposition with evidence, and no merged work is re-implemented, no improvement is claimed without a same-baseline measurement, a green backup is not taken as Wiki or memory protection and the memory ledgers stay apart (C-25).
 
 ##### Verification Strategy
 
@@ -131,6 +132,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 | C-22 | Every Wiki state store has a backup class, mechanism and restore rule, and the restore order keeps the fence ledger and reconciles restored dispatch intents | Operations contract regressions with RED and GREEN, the Wiki suites, document checks | Repository | After the change | Automated |
 | C-23 | Direct consumer documents state the current fencing and dispatch behaviour, and every open Wiki item has an owner, an environment axis and a resume condition | Document checks and a search for stale statements | Repository | After the change | Automated and review |
 | C-24 | The C01 to C12 requirements are met or carry an owner, the capture store refuses another workspace's store before any write, and the ledger states the current readiness | Capture store regressions with RED and GREEN, the store suites, document checks and a read-only audit | Repository | After the change | Automated and review |
+| C-25 | Each accepted feature keeps or changes its disposition with source acceptance, current evidence and owner, and open Wiki items stay with their owners | The Wiki suites, private readiness, backup and memory observation, document checks and a read-only review | Repository and host observation | After the change | Automated and review |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 
