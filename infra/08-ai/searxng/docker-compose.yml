@@ -59,6 +59,8 @@ services:
     environment:
       GRANIAN_HOST: 0.0.0.0
       GRANIAN_PORT: '8080'
+      # Operator contact for the User-Agent; Wikipedia and Wikidata need it.
+      SEARXNG_CONTACT_URL: ${SEARXNG_CONTACT_URL:-}
     secrets:
       - searxng_metrics_password
     volumes:

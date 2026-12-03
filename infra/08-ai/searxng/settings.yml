@@ -20,6 +20,18 @@ search:
   formats:
     - html
     - json
+  # How long an engine is skipped after it refuses this host (seconds). These
+  # are the values HOME ran with on 2026.11.9; the 2026.11.30 defaults raise
+  # access denied and CAPTCHA to 86400 and too many requests to 3600, which no
+  # measurement here supports yet (SPEC-0276 TSK-0033). Never set them to 0:
+  # an engine that refused must not be hit again at once.
+  suspended_times:
+    SearxEngineAccessDenied: 180
+    SearxEngineCaptcha: 3600
+    SearxEngineTooManyRequests: 180
+    cf_SearxEngineCaptcha: 1296000
+    cf_SearxEngineAccessDenied: 86400
+    recaptcha_SearxEngineCaptcha: 604800
 
 server:
   limiter: false
