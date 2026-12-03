@@ -1,6 +1,6 @@
 ---
 title: "Grafana Server Admin Mapping Task"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -78,10 +78,11 @@ On 2026-12-03 the user reported, in this chat, that Connections > Add new connec
 | E01 | 33 | W93 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_p02_service_contracts | Branch with the new assertion, before the change | FAIL | Witnessed RED: `/admins` returned `Admin` and the unsupported key was present | required | - |
 | E02 | 33 | W93 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_p02_service_contracts | Branch after the change | PASS | 45 tests OK; `validate-docker-compose.sh` exit 0; the SEC01 ledger rebound and its version contract tests pass | required | E01 |
 | E03 | 33 | W93 | method=observation; tool=docker compose, Grafana; command=after merge: recreate grafana, owner signs in again, read is_admin and run Update all | Live HOME | NOT_RUN | Waits for the merge, the recreate and the owner's login | required | - |
+| E04 | 33 | W93 | method=observation; tool=docker compose, Grafana; command=after merge: recreate grafana, owner signs in again, read is_admin and run Update all | Live HOME, `main` `1645df092`, 2026-12-03 | PASS | After the owner signed in again, a read-only copy of `grafana.db` shows the SSO user with `is_admin=1`; the owner ran Update all; the seven plugins now report cloudwatch 12.11.5, elasticsearch 12.9.7, stackdriver 12.6.7, influxdb 13.2.0, prometheus 13.3.1, tempo 13.5.1, zipkin 12.4.13. "Could not find plugin definition" errors appeared only during the swap (02:30:49 to 02:30:51 UTC) and not after; `quotas.grafana.app` answers 501 to the admin UI, an unimplemented API that does not affect queries | required | E03 |
 
 ##### Resolution Links
 
-E02 resolves E01 with the same check.
+E02 resolves E01 and E04 resolves E03 with the same check.
 
 #### Acceptance Decision
 
@@ -89,11 +90,11 @@ E02 resolves E01 with the same check.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 33 | pending | E01,E02,E03 | Waits for the live readback and owner acceptance | @buenhyden |
+| 33 | pending | E01,E02,E03,E04 | Live readback observed; waits for owner acceptance | @buenhyden |
 
 ##### Remaining Conditions
 
-The live readback (E03) and owner acceptance.
+Owner acceptance.
 
 #### Handoff
 
