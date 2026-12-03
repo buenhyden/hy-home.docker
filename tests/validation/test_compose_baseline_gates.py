@@ -6134,6 +6134,8 @@ ROUTES_WITHOUT_SSO = {
     "blog-attestation-read": "gateway-bearer-and-ip-allowlist",
     # OTLP/HTTP from server B to Alloy (traefik/dynamic/openclaw-otlp.yml)
     "openclaw-otlp": "collector-bearer-and-ip-allowlist",
+    # Q07 crawl API: per-consumer bearer checked by crawl4ai-gate
+    "crawl4ai-api": "gate-consumer-bearer",
 }
 
 
@@ -6247,7 +6249,17 @@ class RouteAuthContractTests(unittest.TestCase):
         self.assertEqual({"ipStrategy": {"depth": 0}}, limit["sourceCriterion"])
         limiters = [name for name, m in middlewares.items() if "rateLimit" in m]
         self.assertEqual(["req-rate-limit"], limiters)
-        chains = {"gateway-standard-chain@file", "sso-protected-chain@file"}
+        # A non-idempotent machine POST keeps the same peer limiter without
+        # req-retry (SPEC-0276 TSK-0032).
+        self.assertEqual(
+            ["req-rate-limit"],
+            middlewares["gateway-machine-chain"]["chain"]["middlewares"],
+        )
+        chains = {
+            "gateway-standard-chain@file",
+            "sso-protected-chain@file",
+            "gateway-machine-chain@file",
+        }
         unlimited = sorted(
             (src, name)
             for src, name, chain in self.routers()

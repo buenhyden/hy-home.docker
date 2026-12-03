@@ -46,6 +46,10 @@ $Cases = @(
   Case 'searxng/router/searxng-api' 'searxng' '/search?q=probe&format=json' @(401) 'GET' '' @{ Authorization = $Dummy }
   Case 'prometheus/router/prometheus-api' 'prometheus' '/api/v1/query?query=up' @(401) 'GET' '' @{ Authorization = $Dummy }
   Case 'qdrant/router/qdrant-api' 'qdrant' '/collections/vault-notes' @(401) 'GET' '' @{ Authorization = $Dummy }
+  Case 'crawl4ai-gate/router/crawl4ai-api' 'crawl4ai' '/crawl' @(401) 'POST' '' @{ Authorization = $Dummy }
+  # Only POST /crawl is routed; the crawler's own monitor and token paths are not.
+  Case 'crawl4ai/monitor-unrouted' 'crawl4ai' '/monitor' @(404)
+  Case 'crawl4ai/token-unrouted' 'crawl4ai' '/token' @(404) 'POST'
   # B-only routes: B passes the source allowlist and stops at authentication.
   Case 'file/blog-export.yml/blog-export-read' 'blog-export' '/v1/exports' @(401)
   Case 'file/blog-export.yml/blog-export-ack' 'blog-export' "/v1/exports/$Uuid/acks" @(401) 'POST'

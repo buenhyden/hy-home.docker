@@ -22,6 +22,8 @@ networks:
   crawl4ai_outbound_net:
     name: crawl4ai_outbound_net
     driver: bridge
+  # crawl4ai_ingress_net (Traefik to crawl4ai-gate only) is declared in the
+  # root Compose file beside the other ingress networks.
   # Only for the host-loopback publication of crawl4ai-loopback (POL-0091).
   crawl4ai_host_net:
     name: crawl4ai_host_net
@@ -60,8 +62,10 @@ services:
       - /home/appuser/.gunicorn:uid=999,gid=999,mode=0700
     secrets:
       - crawl4ai_api_token
-    # Since 0.9.0 the server binds beyond loopback only with a token, and then
-    # requires `Authorization: Bearer` on every endpoint except GET /health.
+    # Since 0.9.0 the server binds beyond loopback only with a token. The 0.9.6
+    # AuthGate still passes /health, /token, /, the exact /monitor redirect and
+    # the UI/static prefixes without it, so no route may forward this Host
+    # raw: Traefik reaches only crawl4ai-gate (SPEC-0276 TSK-0032).
     command:
       - /bin/bash
       - -ec
@@ -129,6 +133,55 @@ services:
     labels:
       <<: *tier-label
       traefik.enable: 'false'
+
+  # Q07 machine API: Traefik routes only POST /crawl on crawl4ai.<domain> here.
+  # The gate checks each consumer's own bearer (SHA-256 list, revocable without
+  # restart), accepts urls plus a server-owned profile_id, calls the crawler
+  # with crawl4ai_api_token, which only it holds, never retries, and classifies
+  # each result by web-access-error/1 (SPEC-0276 TSK-0032).
+  crawl4ai-gate:
+    profiles:
+      - crawl4ai
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-infra-readonly-low
+    image: python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
+    container_name: crawl4ai-gate
+    hostname: crawl4ai-gate
+    user: '65534:65534'
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    command: ['python', '/app/crawl4ai_gate.py']
+    volumes:
+      - ./crawl4ai_gate.py:/app/crawl4ai_gate.py:ro
+    secrets:
+      - crawl4ai_api_token
+      - crawl4ai_allowed_consumers
+    expose:
+      - '8080'
+    depends_on:
+      crawl4ai:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'python', '-c', 'import socket; socket.create_connection(("127.0.0.1", 8080), 2).close()']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      crawl4ai_net: {}
+      crawl4ai_ingress_net: {}
+    labels:
+      <<: *tier-label
+      traefik.enable: 'true'
+      traefik.docker.network: crawl4ai_ingress_net
+      traefik.http.routers.crawl4ai-api.rule: Host(`crawl4ai.${DEFAULT_URL}`) && Path(`/crawl`) && Method(`POST`)
+      traefik.http.routers.crawl4ai-api.entrypoints: websecure
+      traefik.http.routers.crawl4ai-api.tls: 'true'
+      # No retry: a crawl POST is not idempotent (gateway-machine-chain).
+      traefik.http.routers.crawl4ai-api.middlewares: gateway-machine-chain@file,crawl4ai-api-body@docker
+      traefik.http.middlewares.crawl4ai-api-body.buffering.maxRequestBodyBytes: '65536'
+      traefik.http.services.crawl4ai-api.loadbalancer.server.port: '8080'
 
   crawl4ai-egress:
     profiles:

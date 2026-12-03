@@ -117,6 +117,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_storybook_image",
                 "tests.validation.test_crawl4ai_egress",
                 "tests.validation.test_crawl4ai_adapter",
+                "tests.validation.test_crawl4ai_gate",
                 "tests.validation.test_mng_valkey_acl",
                 "tests.validation.test_redisinsight_rehearsal",
                 "tests.validation.test_datastore_observation_rehearsal",

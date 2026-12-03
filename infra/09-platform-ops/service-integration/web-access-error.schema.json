@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hy-home:web-access-error:1.0.0",
+  "title": "web-access-error/1",
+  "$comment": "Single owner: SPEC-0276 TSK-0032 (D-NET-T07). Crawl4AI gate, SearXNG and Firecrawl adapters and their consumers (n8n, native clients, Wiki ingestion) use this version. error_origin says where the failure arose and failure_class what it means; HTTP status alone never decides a retry. Never carries a token, cookie, query text or full URL.",
+  "type": "object",
+  "required": ["error_origin", "failure_class"],
+  "properties": {
+    "contract": {"const": "web-access-error/1"},
+    "error_origin": {
+      "enum": ["ingress_auth", "local_policy", "upstream_target", "upstream_engine", "upstream_vendor", "network"],
+      "$comment": "ingress_auth: the gateway or gate refused the consumer credential. local_policy: our own method, path, size, URL, SSRF, profile or configuration rule. upstream_target: the fetched page. upstream_engine: a search engine behind SearXNG. upstream_vendor: a paid search API. network: connection, DNS or timeout between hops."
+    },
+    "failure_class": {
+      "enum": [
+        "AUTH_REQUIRED",
+        "AUTH_PENDING",
+        "POLICY_DENIED",
+        "UPSTREAM_BLOCKED",
+        "CHALLENGE_REQUIRED",
+        "UPSTREAM_RATE_LIMITED",
+        "UPSTREAM_UNAVAILABLE",
+        "PROVIDER_AUTH_OR_BILLING",
+        "LIMIT_EXHAUSTED",
+        "TRANSIENT_NETWORK",
+        "UNKNOWN_OUTCOME",
+        "DEFERRED",
+        "SERVICE_UNAVAILABLE",
+        "FEATURE_UNAVAILABLE",
+        "NOT_CONFIGURED",
+        "EMPTY_UNCLASSIFIED",
+        "UNCLASSIFIED"
+      ],
+      "$comment": "Retry only TRANSIENT_NETWORK, and only within the deadline and attempt budget. UNKNOWN_OUTCOME means the request may have been accepted: reconcile, never resend blindly. UPSTREAM_RATE_LIMITED and DEFERRED wait until retry_not_before. AUTH_*, POLICY_DENIED, CHALLENGE_REQUIRED, EMPTY_UNCLASSIFIED and UNCLASSIFIED never trigger a public fallback or a silent retry. A 200 page that is a challenge or login page is CHALLENGE_REQUIRED or AUTH_REQUIRED, never a success."
+    },
+    "operation": {"type": "string", "maxLength": 32},
+    "stage": {"enum": ["ingress", "gate", "crawler", "egress", "target", "engine", "vendor"]},
+    "http_status": {"type": "integer", "minimum": 100, "maximum": 599},
+    "upstream_status": {"type": "integer", "minimum": 100, "maximum": 599},
+    "challenge_type": {"enum": ["cloudflare", "recaptcha", "hcaptcha", "login", "other"]},
+    "retry_after_seconds": {"type": "integer", "minimum": 1, "maximum": 3600},
+    "retry_not_before": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+    "attempt_count": {"type": "integer", "minimum": 0},
+    "deadline_remaining_ms": {"type": "integer", "minimum": 0},
+    "profile_version": {"type": "string", "maxLength": 64},
+    "diagnostic_id": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+    "detail": {"type": "string", "maxLength": 200}
+  },
+  "additionalProperties": false
+}
