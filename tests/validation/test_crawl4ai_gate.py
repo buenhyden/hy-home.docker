@@ -289,9 +289,7 @@ class GateTests(unittest.TestCase):
         self.assertEqual(f"Bearer {UPSTREAM_TOKEN}", sent["headers"]["Authorization"])
         self.assertNotIn("X-Forwarded-User", sent["headers"])
         self.assertNotIn("X-Consumer", sent["headers"])
-        self.assertEqual(
-            {"urls", "browser_config", "crawler_config"}, set(sent["body"])
-        )
+        self.assertEqual({"urls", "crawler_config"}, set(sent["body"]))
         self.assertEqual(
             self.gate.PROFILES["render"]["crawler"],
             sent["body"]["crawler_config"]["params"],
@@ -455,7 +453,7 @@ class DeclarationTests(unittest.TestCase):
         machine = yaml.safe_load(MIDDLEWARE.read_text())["http"]["middlewares"][
             "gateway-machine-chain"
         ]
-        self.assertNotIn("req-retry", machine["chain"]["middlewares"])
+        self.assertEqual(["req-rate-limit"], machine["chain"]["middlewares"])
         for name in ("crawl4ai", "crawl4ai-loopback", "crawl4ai-egress"):
             self.assertEqual("false", services[name]["labels"]["traefik.enable"])
         self.assertEqual(

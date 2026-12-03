@@ -55,10 +55,12 @@ BLOCKED_SUFFIXES = (".arpa", ".local", ".internal", ".localhost", ".home", ".lan
 # Server-owned profiles; a caller names one and never sends config. Fields are
 # a subset of the 0.9.6 UNTRUSTED allowlist. No cookies, headers, sessions,
 # proxies, hooks, JS or stealth: none is approved yet (SPEC-0276 TSK-0032 remaining).
+# Profiles send no browser_config: a non-default browser signature makes the
+# crawler cold-start a new browser (measured 45 s or more on HOME), while the
+# default browser stays warm in its pool, as Hermes' loopback calls use it.
 PROFILES = {
     "static": {
         "deadline_seconds": 30,
-        "browser": {"headless": True, "java_script_enabled": False, "text_mode": True},
         "crawler": {
             "cache_mode": "bypass",
             "page_timeout": 20000,
@@ -67,7 +69,6 @@ PROFILES = {
     },
     "render": {
         "deadline_seconds": 45,
-        "browser": {"headless": True, "java_script_enabled": True},
         "crawler": {
             "cache_mode": "bypass",
             "page_timeout": 30000,
@@ -396,7 +397,6 @@ def call_upstream(urls, profile, deadline):
     payload = json.dumps(
         {
             "urls": urls,
-            "browser_config": {"type": "BrowserConfig", "params": profile["browser"]},
             "crawler_config": {
                 "type": "CrawlerRunConfig",
                 "params": profile["crawler"],

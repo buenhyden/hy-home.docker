@@ -113,13 +113,15 @@ http:
           - req-retry
           - req-circuit-breaker
 
-    # Machine APIs whose POST is not idempotent (crawl4ai-api): the standard
-    # chain without req-retry, so Traefik never resends an accepted request.
+    # Machine APIs whose POST is not idempotent (crawl4ai-api): rate limit only.
+    # No req-retry, so Traefik never resends an accepted request, and no
+    # req-circuit-breaker: it counts 502/504, so on a low-volume route one gate
+    # deadline (504 UNKNOWN_OUTCOME) opened it and the next caller got a
+    # plain-text 503 outside web-access-error/1. The gate bounds load itself.
     gateway-machine-chain:
       chain:
         middlewares:
           - req-rate-limit
-          - req-circuit-breaker
 
     openclaw-secure-headers:
       headers:
