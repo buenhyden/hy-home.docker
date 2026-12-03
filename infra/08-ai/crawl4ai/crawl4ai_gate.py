@@ -49,8 +49,11 @@ MAX_RESPONSE = 8 * 1024 * 1024
 HOST_WAIT_SECONDS = 5.0
 # Each crawl may hold a Chromium page: bound them across all consumers, and
 # bound each consumer's request rate (Traefik keeps the one shared limiter).
-MAX_IN_FLIGHT = 3
-CONSUMER_RATE = 30  # requests per CONSUMER_WINDOW seconds
+# Charged per URL (page): a full request (MAX_URLS) always fits one consumer,
+# and no consumer can hold more than half of the global pages.
+MAX_PAGES_IN_FLIGHT = 10
+MAX_CONSUMER_PAGES = 5
+CONSUMER_RATE = 30  # pages per CONSUMER_WINDOW seconds
 CONSUMER_WINDOW = 60.0
 DEFAULT_RETRY_AFTER = 60
 MAX_RETRY_AFTER = 3600
@@ -103,7 +106,7 @@ CHALLENGE_MARKERS = (
 _state_lock = threading.Lock()
 _host_locks: dict[str, threading.Lock] = {}
 _host_not_before: dict[str, float] = {}
-_in_flight = threading.BoundedSemaphore(MAX_IN_FLIGHT)
+_pages_in_flight: dict[str, int] = {}
 _consumer_calls: dict[str, list[float]] = {}
 _consumers_cache: tuple[tuple | None, list | None] = (None, None)
 
@@ -480,44 +483,54 @@ def call_upstream(urls, profile, deadline):
     return results
 
 
-def admit(consumer_id):
-    """Refuse past the consumer's rate or the global in-flight cap, never queue."""
+def admit(consumer_id, pages):
+    """Charge pages against the consumer's rate and in-flight caps; never queue."""
     now = time.monotonic()
     with _state_lock:
         calls = [
             t for t in _consumer_calls.get(consumer_id, []) if now - t < CONSUMER_WINDOW
         ]
-        if len(calls) >= CONSUMER_RATE:
-            _consumer_calls[consumer_id] = calls
-            wait = max(1, int(CONSUMER_WINDOW - (now - calls[0])) + 1)
+        _consumer_calls[consumer_id] = calls
+        if len(calls) + pages > CONSUMER_RATE:
+            wait = max(1, int(CONSUMER_WINDOW - (now - calls[0])) + 1) if calls else 1
             raise GateError(
                 429, "local_policy", "DEFERRED", "gate", retry_after_seconds=wait
             )
-        calls.append(now)
-        _consumer_calls[consumer_id] = calls
-    if not _in_flight.acquire(blocking=False):
-        raise GateError(
-            429,
-            "local_policy",
-            "DEFERRED",
-            "gate",
-            retry_after_seconds=int(HOST_WAIT_SECONDS),
-        )
+        mine = _pages_in_flight.get(consumer_id, 0)
+        if (
+            mine + pages > MAX_CONSUMER_PAGES
+            or sum(_pages_in_flight.values()) + pages > MAX_PAGES_IN_FLIGHT
+        ):
+            raise GateError(
+                429,
+                "local_policy",
+                "DEFERRED",
+                "gate",
+                retry_after_seconds=int(HOST_WAIT_SECONDS),
+            )
+        calls.extend([now] * pages)
+        _pages_in_flight[consumer_id] = mine + pages
+
+
+def release_pages(consumer_id, pages):
+    with _state_lock:
+        _pages_in_flight[consumer_id] -= pages
 
 
 def crawl(urls, profile_id, consumer_id="-"):
     profile = PROFILES[profile_id]
     deadline = time.monotonic() + profile["deadline_seconds"]
-    admit(consumer_id)
+    # Capacity is charged only once the host locks are held.
+    held = reserve_hosts({_host_of(url) for url in urls}, deadline)
     try:
-        held = reserve_hosts({_host_of(url) for url in urls}, deadline)
+        admit(consumer_id, len(urls))
         try:
             results = call_upstream(urls, profile, deadline)
         finally:
-            for lock in held:
-                lock.release()
+            release_pages(consumer_id, len(urls))
     finally:
-        _in_flight.release()
+        for lock in held:
+            lock.release()
     by_url = {r.get("url"): r for r in results if isinstance(r, dict)}
     out = []
     for url in urls:

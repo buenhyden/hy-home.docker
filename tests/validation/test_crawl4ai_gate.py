@@ -137,6 +137,7 @@ class GateTests(unittest.TestCase):
         )
         self.gate._host_not_before.clear()
         self.gate._consumer_calls.clear()
+        self.gate._pages_in_flight.clear()
         self.write_consumers(revoke=("old",))
 
     def call(
@@ -404,36 +405,36 @@ class GateTests(unittest.TestCase):
         os.replace(replacement, self.consumers)
         self.assertEqual(401, self.call({"urls": ["https://example.com/"]})[0])
 
-    def test_consumer_rate_and_global_in_flight_caps_refuse_without_queueing(self):
-        rate = self.gate.CONSUMER_RATE
+    def test_page_rate_and_in_flight_caps_refuse_without_queueing(self):
+        gate = self.gate
+        rate = gate.CONSUMER_RATE
         try:
-            self.gate.CONSUMER_RATE = 2
-            self.gate._consumer_calls.clear()
-            codes = [
-                self.call({"urls": [f"https://r{i}.example/"]})[0] for i in range(3)
-            ]
-            self.assertEqual([200, 200, 429], codes)
-            # another consumer has its own window
-            self.assertEqual(
-                200, self.call({"urls": ["https://r9.example/"]}, token="n8n")[0]
-            )
-        finally:
-            self.gate.CONSUMER_RATE = rate
-            self.gate._consumer_calls.clear()
-        held = [
-            self.gate._in_flight.acquire(blocking=False)
-            for _ in range(self.gate.MAX_IN_FLIGHT)
-        ]
-        try:
-            self.assertTrue(all(held))
-            status, payload, response = self.call({"urls": ["https://busy.example/"]})
+            gate.CONSUMER_RATE = 3
+            two = {"urls": ["https://r1.example/", "https://r2.example/"]}
+            self.assertEqual(200, self.call(two)[0])  # 2 of 3 pages
+            status, payload, _ = self.call(two)  # would be 4
             self.assertEqual(429, status)
             self.assert_error(payload, "local_policy", "DEFERRED")
-            self.assertIsNotNone(response.getheader("Retry-After"))
+            # another consumer has its own window
+            self.assertEqual(200, self.call(two, token="n8n")[0])
         finally:
-            for _ in held:
-                self.gate._in_flight.release()
+            gate.CONSUMER_RATE = rate
+            gate._consumer_calls.clear()
+        five = {"urls": [f"https://p{i}.example/" for i in range(5)]}
+        try:
+            gate._pages_in_flight["hermes"] = 1  # one page already running
+            status, payload, response = self.call(five)  # 1 + 5 > 5 per consumer
+            self.assertEqual(429, status)
+            self.assertIsNotNone(response.getheader("Retry-After"))
+            gate._pages_in_flight["hermes"] = 0
+            gate._pages_in_flight["other"] = 6  # 6 + 5 > 10 in total
+            self.assertEqual(429, self.call(five)[0])
+            gate._pages_in_flight["other"] = 5
+            self.assertEqual(200, self.call(five)[0])  # a full request still fits
+        finally:
+            gate._pages_in_flight.clear()
         self.assertEqual(3, len(FakeCrawler.requests))
+        self.assertEqual({}, {k: v for k, v in gate._pages_in_flight.items() if v})
 
     def test_retry_after_dates_and_bad_values_are_bounded(self):
         now = 1_000_000_000
