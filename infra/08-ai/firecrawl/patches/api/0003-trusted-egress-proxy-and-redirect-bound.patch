@@ -1,0 +1,51 @@
+diff --git a/apps/api/src/scraper/scrapeURL/engines/utils/safeFetch.ts b/apps/api/src/scraper/scrapeURL/engines/utils/safeFetch.ts
+index 3b0ad57..14e891b 100644
+--- a/apps/api/src/scraper/scrapeURL/engines/utils/safeFetch.ts
++++ b/apps/api/src/scraper/scrapeURL/engines/utils/safeFetch.ts
+@@ -39,9 +39,31 @@ function createBaseAgent(skipTlsVerification: boolean) {
+       });
+ 
+   // Add redirect interceptor for handling redirects
+-  return baseAgent.compose(interceptors.redirect({ maxRedirections: 5000 }));
++  // hy-home (SPEC-0276 TSK-0034): a small explicit redirect bound.
++  return baseAgent.compose(interceptors.redirect({ maxRedirections: 10 }));
+ }
+ 
++// hy-home (SPEC-0276 TSK-0034): with PROXY_SERVER set, every socket goes to
++// the egress proxy, whose private address would otherwise be refused below.
++// Only that exact IPv4 literal and port are exempt; the proxy itself pins
++// every destination to a public IPv4 address on port 80 or 443.
++function trustedProxyEndpoint(): { address: string; port: number } | null {
++  if (!config.PROXY_SERVER) return null;
++  try {
++    const url = new URL(
++      config.PROXY_SERVER.includes("://")
++        ? config.PROXY_SERVER
++        : "http://" + config.PROXY_SERVER,
++    );
++    if (!IPAddr.isValid(url.hostname)) return null;
++    return { address: url.hostname, port: Number(url.port || 80) };
++  } catch {
++    return null;
++  }
++}
++
++const proxyEndpoint = trustedProxyEndpoint();
++
+ function attachSecurityCheck(agent: undici.Dispatcher) {
+   agent.on("connect", (_, targets) => {
+     const client: undici.Client = targets.slice(-1)[0] as undici.Client;
+@@ -50,8 +72,13 @@ function attachSecurityCheck(agent: undici.Dispatcher) {
+     )!;
+     const socket: Socket | TLSSocket = (client as any)[socketSymbol];
+ 
++    const toTrustedProxy =
++      proxyEndpoint !== null &&
++      socket.remoteAddress === proxyEndpoint.address &&
++      socket.remotePort === proxyEndpoint.port;
+     if (
+       socket.remoteAddress &&
++      !toTrustedProxy &&
+       isIPPrivate(socket.remoteAddress) &&
+       config.ALLOW_LOCAL_WEBHOOKS !== true
+     ) {

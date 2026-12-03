@@ -1,0 +1,479 @@
+diff --git a/apps/api/src/controllers/v2/search.ts b/apps/api/src/controllers/v2/search.ts
+index e0f70f3..617a255 100644
+--- a/apps/api/src/controllers/v2/search.ts
++++ b/apps/api/src/controllers/v2/search.ts
+@@ -36,6 +36,21 @@ import {
+   formatTypesOf,
+ } from "../../lib/key-restriction";
+ import { wantsDeveloperCategory } from "../../search/developer";
++import { SearchUpstreamError } from "../../search/v2/errors";
++
++// hy-home (SPEC-0276 TSK-0034): the whole search runs under one server-side
++// deadline and stops when the caller disconnects.
++const SEARCH_DEADLINE_MS = 10_000;
++
++// Typed upstream failures; the access gate maps code to web-access-error/1.
++const SEARCH_FAILURE: Record<string, [number, string]> = {
++  blocked: [502, "SEARCH_UPSTREAM_BLOCKED"],
++  rate_limited: [502, "SEARCH_UPSTREAM_RATE_LIMITED"],
++  unavailable: [502, "SEARCH_UPSTREAM_UNAVAILABLE"],
++  network: [502, "SEARCH_NETWORK"],
++  timeout: [504, "SEARCH_TIMEOUT"],
++  cancelled: [499, "SEARCH_CANCELLED"],
++};
+ 
+ export async function searchController(
+   req: RequestWithAuth<{}, SearchResponse, SearchRequest>,
+@@ -66,6 +81,11 @@ export async function searchController(
+   let reservedKeylessCredits = 0;
+   let reconciledKeylessCredits = false;
+ 
++  const cancel = new AbortController();
++  res.on("close", () => {
++    if (!res.writableEnded) cancel.abort();
++  });
++
+   try {
+     req.body = searchRequestSchema.parse(req.body);
+ 
+@@ -230,7 +250,8 @@ export async function searchController(
+         enterprise: req.body.enterprise,
+         scrapeOptions: req.body.scrapeOptions,
+         highlights: req.body.highlights,
+-        timeout: req.body.timeout,
++        timeout: Math.min(req.body.timeout ?? SEARCH_DEADLINE_MS, SEARCH_DEADLINE_MS),
++        signal: cancel.signal,
+       },
+       {
+         teamId: req.auth.team_id,
+@@ -341,6 +362,24 @@ export async function searchController(
+       });
+     }
+ 
++    if (error instanceof SearchUpstreamError) {
++      const [status, code] = SEARCH_FAILURE[error.kind];
++      logger.warn("Search upstream failure", {
++        kind: error.kind,
++        upstreamStatus: error.upstreamStatus,
++      });
++      if (res.writableEnded || error.kind === "cancelled") return;
++      if (error.retryAfterSeconds) {
++        res.setHeader("Retry-After", String(error.retryAfterSeconds));
++      }
++      return res.status(status).json({
++        success: false,
++        code,
++        error: error.message,
++        ...(error.upstreamStatus ? { upstreamStatus: error.upstreamStatus } : {}),
++      } as any);
++    }
++
+     if (error instanceof ScrapeJobTimeoutError) {
+       return res.status(408).json({
+         success: false,
+diff --git a/apps/api/src/search/execute.ts b/apps/api/src/search/execute.ts
+index afd6dc5..046ce66 100644
+--- a/apps/api/src/search/execute.ts
++++ b/apps/api/src/search/execute.ts
+@@ -43,6 +43,8 @@ interface SearchOptions {
+   scrapeOptions?: ScrapeOptions;
+   highlights?: boolean;
+   timeout: number;
++  // hy-home: aborted on client disconnect or the server search deadline.
++  signal?: AbortSignal;
+ }
+ 
+ interface SearchContext {
+@@ -124,6 +126,8 @@ export async function executeSearch(
+     location: options.location,
+     type: searchTypes,
+     enterprise: options.enterprise,
++    timeout: options.timeout,
++    signal: options.signal,
+   })) as SearchV2Response;
+ 
+   if (developerResults) {
+diff --git a/apps/api/src/search/v2/ddgsearch.ts b/apps/api/src/search/v2/ddgsearch.ts
+index 9838423..653cfe8 100644
+--- a/apps/api/src/search/v2/ddgsearch.ts
++++ b/apps/api/src/search/v2/ddgsearch.ts
+@@ -1,9 +1,15 @@
+ import * as undici from "undici";
+-import { config } from "../../config";
+ import { JSDOM } from "jsdom";
+ import { SearchV2Response, WebSearchResult } from "../../lib/entities";
+ import { logger } from "../../lib/logger";
+ import { getSecureDispatcher } from "../../scraper/scrapeURL/engines/utils/safeFetch";
++import { SearchUpstreamError, parseRetryAfter } from "./errors";
++
++// hy-home (SPEC-0276 TSK-0034): DuckDuckGo is the single, independent
++// second-stage search upstream. One deadline and AbortSignal bound every page,
++// an anti-bot page is a typed failure with no retry, at most MAX_PAGES pages
++// are fetched, and the query never reaches a log line. The test-suite dummy
++// result branch is removed.
+ 
+ class DDGAntiBotError extends Error {
+   constructor() {
+@@ -11,6 +17,8 @@ class DDGAntiBotError extends Error {
+   }
+ }
+ 
++const MAX_PAGES = 2;
++
+ const USER_AGENTS = [
+   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+@@ -28,6 +36,7 @@ interface SearchOptions {
+   location?: string;
+   proxy?: string;
+   timeout?: number;
++  signal?: AbortSignal;
+ }
+ 
+ function cleanUrl(href: string): string {
+@@ -99,168 +108,115 @@ function getNextPageData(document: Document): URLSearchParams | null {
+   return formData;
+ }
+ 
++function failureFor(
++  error: any,
++  deadline: AbortSignal,
++  caller?: AbortSignal,
++): SearchUpstreamError {
++  if (error instanceof SearchUpstreamError) return error;
++  if (error instanceof DDGAntiBotError) return new SearchUpstreamError("blocked");
++  if (caller?.aborted) return new SearchUpstreamError("cancelled");
++  if (deadline.aborted) return new SearchUpstreamError("timeout");
++  return new SearchUpstreamError("network");
++}
++
+ export async function ddgSearch(
+   term: string,
+   num_results = 5,
+   options: SearchOptions = {},
+ ): Promise<SearchV2Response> {
+-  const {
+-    lang = "en",
+-    country = "us",
+-    location,
+-    tbs,
+-    timeout = 5000,
+-  } = options;
+-
+-  try {
+-    const userAgent =
+-      USER_AGENTS[Math.floor(Math.random() * USER_AGENTS.length)];
+-
+-    const params = new URLSearchParams({ q: term, kp: "1" });
+-
+-    if (location) {
+-      params.set("kl", location);
+-    } else if (country && lang) {
+-      params.set("kl", `${country.toLowerCase()}-${lang.toLowerCase()}`);
+-    }
+-
+-    if (tbs && (["d", "w", "m", "y"].includes(tbs) || tbs.includes(".."))) {
+-      params.set("df", tbs);
+-    }
++  const { lang = "en", country = "us", location, tbs, timeout = 5000 } =
++    options;
++  const deadline = AbortSignal.timeout(Math.max(1, timeout));
++  const signal = options.signal
++    ? AbortSignal.any([deadline, options.signal])
++    : deadline;
++
++  const userAgent = USER_AGENTS[Math.floor(Math.random() * USER_AGENTS.length)];
++  const params = new URLSearchParams({ q: term, kp: "1" });
++
++  if (location) {
++    params.set("kl", location);
++  } else if (country && lang) {
++    params.set("kl", `${country.toLowerCase()}-${lang.toLowerCase()}`);
++  }
+ 
+-    const results: WebSearchResult[] = [];
+-    const seenUrls = new Set<string>();
+-    let isFirstPage = true;
+-    let nextPageData: URLSearchParams | null = params;
++  if (tbs && (["d", "w", "m", "y"].includes(tbs) || tbs.includes(".."))) {
++    params.set("df", tbs);
++  }
+ 
+-    let antiBotRetries = 0;
+-    while (results.length < num_results && nextPageData) {
+-      const abortController = new AbortController();
+-      const timeoutHandle = setTimeout(() => {
+-        if (abortController) {
+-          abortController.abort();
+-        }
+-      }, timeout);
++  const headers = {
++    "User-Agent": userAgent,
++    Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
++    "Accept-Language": "en-US,en;q=0.5",
++    "Accept-Encoding": "gzip, deflate, br",
++    "Upgrade-Insecure-Requests": "1",
++  };
+ 
+-      try {
+-        let response: undici.Response;
++  const results: WebSearchResult[] = [];
++  const seenUrls = new Set<string>();
++  let nextPageData: URLSearchParams | null = params;
+ 
+-        if (isFirstPage) {
+-          response = await undici.fetch(
+-            `https://html.duckduckgo.com/html?${params.toString()}`,
+-            {
++  try {
++    for (
++      let page = 0;
++      page < MAX_PAGES && results.length < num_results && nextPageData;
++      page++
++    ) {
++      const response =
++        page === 0
++          ? await undici.fetch(
++              `https://html.duckduckgo.com/html?${params.toString()}`,
++              {
++                dispatcher: getSecureDispatcher(false),
++                redirect: "follow",
++                headers,
++                signal,
++              },
++            )
++          : await undici.fetch(`https://html.duckduckgo.com/html`, {
++              method: "POST",
++              body: nextPageData.toString(),
+               dispatcher: getSecureDispatcher(false),
+               redirect: "follow",
+-              headers: {
+-                "User-Agent": userAgent,
+-                Accept:
+-                  "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+-                "Accept-Language": "en-US,en;q=0.5",
+-                "Accept-Encoding": "gzip, deflate, br",
+-                "Upgrade-Insecure-Requests": "1",
+-              },
+-              signal: abortController.signal,
+-            },
+-          );
+-        } else {
+-          response = await undici.fetch(`https://html.duckduckgo.com/html`, {
+-            method: "POST",
+-            body: nextPageData.toString(),
+-            dispatcher: getSecureDispatcher(false),
+-            redirect: "follow",
+-            headers: {
+-              "User-Agent": userAgent,
+-              Accept:
+-                "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+-              "Accept-Language": "en-US,en;q=0.5",
+-              "Accept-Encoding": "gzip, deflate, br",
+-              "Upgrade-Insecure-Requests": "1",
+-            },
+-            signal: abortController.signal,
+-          });
+-        }
+-
+-        const buf = Buffer.from(await response.arrayBuffer());
+-        const dom = new JSDOM(buf.toString("utf8"));
+-        const doc = dom.window.document;
+-
+-        const newResults = extractResults(doc, seenUrls);
+-
+-        isFirstPage = false;
+-        antiBotRetries = 0;
+-
+-        results.push(...newResults);
+-
+-        if (newResults.length === 0) break;
+-
+-        nextPageData = getNextPageData(doc);
+-      } catch (error: any) {
+-        if (error instanceof DDGAntiBotError) {
+-          if (antiBotRetries++ > 3) {
+-            throw error;
+-          }
+-
+-          logger.warn(
+-            "DuckDuckGo: Encountered anti-bot measures, retrying...",
+-            {
+-              attempt: antiBotRetries,
+-              term,
+-            },
+-          );
+-        } else {
+-          throw error;
+-        }
+-      } finally {
+-        if (timeoutHandle) clearTimeout(timeoutHandle);
+-      }
+-
+-      await new Promise(r => setTimeout(r, 1000));
+-    }
+-
+-    if (results.length === 0) {
+-      logger.warn("DuckDuckGo: No results found", { term });
+-      return {};
+-    }
+-
+-    return { web: results.slice(0, num_results) };
+-  } catch (error: any) {
+-    if (error instanceof DDGAntiBotError) {
+-      if (config.TEST_SUITE_SELF_HOSTED) {
+-        logger.warn(
+-          "DuckDuckGo: Blocked by anti-bot measures, returning dummy page for test suite...",
+-          { term },
++              headers,
++              signal,
++            });
++
++      if (response.status === 429) {
++        throw new SearchUpstreamError(
++          "rate_limited",
++          429,
++          parseRetryAfter(response.headers.get("retry-after")),
+         );
+-
+-        return {
+-          web: [
+-            {
+-              url: "https://example.com",
+-              title: "DDG Anti-Bot Test Page",
+-              description:
+-                "DDG Anti-Bot triggered, returning dummy page for test suite",
+-              position: 1,
+-              category: "web",
+-              html: "<html><body><h1>Hello, World!</h1></body></html>",
+-              rawHtml:
+-                "<html><head><title>Hello!</title></head><body><h1>Hello, World!</h1></body></html>",
+-              links: [],
+-            },
+-          ],
+-        };
++      }
++      if (response.status === 403) {
++        throw new SearchUpstreamError("blocked", 403);
++      }
++      if (!response.ok) {
++        throw new SearchUpstreamError("unavailable", response.status);
+       }
+ 
+-      logger.error("DuckDuckGo: Blocked by anti-bot measures", { term });
+-      throw new Error("DuckDuckGo: Blocked by anti-bot measures.");
++      const buf = Buffer.from(await response.arrayBuffer());
++      const doc = new JSDOM(buf.toString("utf8")).window.document;
++      const newResults = extractResults(doc, seenUrls);
++      results.push(...newResults);
++      if (newResults.length === 0) break;
++      nextPageData = getNextPageData(doc);
+     }
++  } catch (error: any) {
++    const failure = failureFor(error, deadline, options.signal);
++    logger.warn("DuckDuckGo search failed", {
++      kind: failure.kind,
++      upstreamStatus: failure.upstreamStatus,
++    });
++    throw failure;
++  }
+ 
+-    if (error.response?.status === 429) {
+-      logger.warn("DuckDuckGo: Too many requests, try again later.", {
+-        status: error.response.status,
+-        statusText: error.response.statusText,
+-      });
+-      throw new Error("DuckDuckGo: Too many requests, try again later.");
+-    }
+-    logger.error("DuckDuckGo search error", { error: error.message, term });
+-    throw error;
++  if (results.length === 0) {
++    // A genuine zero: DuckDuckGo answered and nothing matched.
++    return {};
+   }
++
++  return { web: results.slice(0, num_results) };
+ }
+diff --git a/apps/api/src/search/v2/errors.ts b/apps/api/src/search/v2/errors.ts
+new file mode 100644
+index 0000000..f5d4c6d
+--- /dev/null
++++ b/apps/api/src/search/v2/errors.ts
+@@ -0,0 +1,36 @@
++// hy-home (SPEC-0276 TSK-0034): typed search failures, so a failed or
++// blocked upstream is never returned as an empty, successful result.
++
++export type SearchFailureKind =
++  | "blocked" // anti-bot page, 403 or a challenge from the search engine
++  | "rate_limited" // 429 from the search engine
++  | "unavailable" // other non-2xx answer from the search engine
++  | "timeout" // the server-side search deadline passed
++  | "network" // connection, DNS or proxy failure before an answer
++  | "cancelled"; // the caller disconnected
++
++export class SearchUpstreamError extends Error {
++  constructor(
++    public readonly kind: SearchFailureKind,
++    public readonly upstreamStatus?: number,
++    public readonly retryAfterSeconds?: number,
++  ) {
++    super(`search upstream ${kind}`);
++    this.name = "SearchUpstreamError";
++  }
++}
++
++/** Seconds from a Retry-After value (delta or HTTP date), bounded 1..3600. */
++export function parseRetryAfter(value: string | null): number | undefined {
++  if (!value) return undefined;
++  const text = value.trim();
++  let seconds: number;
++  if (/^[0-9]{1,9}$/.test(text)) {
++    seconds = Number(text);
++  } else {
++    const when = Date.parse(text);
++    if (Number.isNaN(when)) return undefined;
++    seconds = Math.ceil((when - Date.now()) / 1000);
++  }
++  return Math.min(Math.max(seconds, 1), 3600);
++}
+diff --git a/apps/api/src/search/v2/index.ts b/apps/api/src/search/v2/index.ts
+index 3dca1a8..051fc30 100644
+--- a/apps/api/src/search/v2/index.ts
++++ b/apps/api/src/search/v2/index.ts
+@@ -20,6 +20,7 @@ export async function search({
+   timeout = 5000,
+   type = undefined,
+   enterprise = undefined,
++  signal = undefined,
+ }: {
+   query: string;
+   logger: Logger;
+@@ -35,8 +36,11 @@ export async function search({
+   timeout?: number;
+   type?: SearchResultType | SearchResultType[];
+   enterprise?: ("default" | "anon" | "zdr")[];
++  signal?: AbortSignal;
+ }): Promise<SearchV2Response> {
+-  try {
++  // hy-home (SPEC-0276 TSK-0034): failures propagate as SearchUpstreamError
++  // instead of becoming an empty result; only a real zero returns {}.
++  {
+     if (config.FIRE_ENGINE_BETA_URL) {
+       logger.info("Using fire engine search");
+       const results = await fire_engine_search_v2(query, {
+@@ -73,13 +77,8 @@ export async function search({
+       country,
+       proxy,
+       timeout,
++      signal,
+     });
+-    if (ddgResults.web && ddgResults.web.length > 0) return ddgResults;
+-
+-    // Fallback to empty response
+-    return {};
+-  } catch (error) {
+-    logger.error(`Error in search function`, { error });
+-    return {};
++    return ddgResults;
+   }
+ }

@@ -1,0 +1,20 @@
+diff --git a/apps/api/src/controllers/v2/types.ts b/apps/api/src/controllers/v2/types.ts
+index 7526612..4ebdc9e 100644
+--- a/apps/api/src/controllers/v2/types.ts
++++ b/apps/api/src/controllers/v2/types.ts
+@@ -734,12 +734,9 @@ export const applyScrapeOptionsDefaults = <T extends ScrapeOptionsBase>(
+   obj: T,
+ ): T & { skipTlsVerification: boolean } => ({
+   ...obj,
+-  skipTlsVerification:
+-    obj.skipTlsVerification ??
+-    ((obj.headers && Object.keys(obj.headers).length > 0) ||
+-    (obj.actions && obj.actions.length > 0)
+-      ? false
+-      : true),
++  // hy-home: verify target TLS unless the caller explicitly opts out; the
++  // access gate refuses that opt-out (SPEC-0276 TSK-0034).
++  skipTlsVerification: obj.skipTlsVerification ?? false,
+ });
+ 
+ // Base transform function that handles both nullable and non-nullable cases
