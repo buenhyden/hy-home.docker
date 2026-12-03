@@ -1,6 +1,6 @@
 ---
 title: "Service Integration, Security, and Operations Specification"
-version: "2.13.0"
+version: "2.14.0"
 type: "sdlc/spec"
 status: "approved"
 owner: "@buenhyden"
@@ -733,6 +733,14 @@ Missing permission or target defers only the dependent operation.
     service's Loki stream with volume, error-like lines and a searchable view.
     Both pass the dashboard contract and their queries return live data.
     TSK-0033 owns W94.
+35. Kafbat UI, Mailpit and the n8n worker expose metrics only through a
+    listener bound to the fixed `.2` address of a consumer-only network shared
+    with Prometheus (`kafbat_ui_metrics_net`, `mailpit_metrics_net`,
+    `n8n_worker_metrics_net`; SPEC-0267), so the public Kafbat route no longer
+    serves its actuator. Prometheus scrapes the `kafbat-ui`, `mailpit` and
+    `n8n-worker` jobs and Grafana shows them in `Infrastructure/kafbat-ui-jvm`,
+    `Applications/mailpit` and `Applications/n8n-worker`. Pushgateway stays
+    without a job until a producer exists. TSK-0034 owns W95.
 <!-- markdownlint-enable MD029 -->
 
 ##### Evidence Requirements

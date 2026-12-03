@@ -1,6 +1,6 @@
 ---
 title: "Kafka 메시징"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -77,6 +77,10 @@ tmpfs로 렌더링하고 `kafbat_client_secret`을 읽으며 로컬 CA를 신뢰
 네이티브 Keycloak OIDC와 `/admins`, `/users` RBAC을 사용합니다. 이 서비스의
 Traefik 라우트는 `gateway-standard-chain@file`을 사용하며 forwarding-auth
 체인은 이 라우트에 속하지 않습니다.
+Actuator(health, Prometheus metrics)는 별도 management port 8081로 옮겨
+Prometheus와만 공유하는 내부·격리 `kafbat_ui_metrics_net`의 `10.250.51.2`에만
+bind합니다(SPEC-0267). 그래서 공개 라우트는 `/actuator`를 더 이상 내지 않고,
+healthcheck도 그 주소를 씁니다.
 
 ##### Interfaces
 

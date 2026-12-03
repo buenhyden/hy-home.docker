@@ -753,7 +753,7 @@
    "target": "internal-only",
    "status": "NO_CHANGE",
    "consumers": [
-    "declared peers on edge_net, kafka_net"
+    "declared peers on edge_net, kafbat_ui_metrics_net, kafka_net"
    ],
    "auth": "service-level",
    "b_access": "none"
@@ -919,7 +919,7 @@
    "target": "internal-only",
    "status": "NO_CHANGE",
    "consumers": [
-    "declared peers on mail_net, mailpit_ingress_net, opsflow_capture_net"
+    "declared peers on mail_net, mailpit_ingress_net, mailpit_metrics_net, opsflow_capture_net"
    ],
    "auth": "service-level",
    "b_access": "none"
@@ -1166,7 +1166,7 @@
    "target": "internal-only",
    "status": "NO_CHANGE",
    "consumers": [
-    "declared peers on mng_data_net, n8n_blog_ingest_net, n8n_net, n8n_worker_runner_net, obs_net, opsflow_capture_net, opsflow_notifier_db_net"
+    "declared peers on mng_data_net, n8n_blog_ingest_net, n8n_net, n8n_worker_metrics_net, n8n_worker_runner_net, obs_net, opsflow_capture_net, opsflow_notifier_db_net"
    ],
    "auth": "service-level",
    "b_access": "none"
@@ -1458,7 +1458,7 @@
    "target": "internal-only",
    "status": "NO_CHANGE",
    "consumers": [
-    "declared peers on keycloak_management_net, oauth2_proxy_metrics_net, obs_net, prometheus_ingress_net, seaweedfs_metrics_net, seaweedfs_s3_metrics_net, traefik_metrics_net"
+    "declared peers on kafbat_ui_metrics_net, keycloak_management_net, mailpit_metrics_net, n8n_worker_metrics_net, oauth2_proxy_metrics_net, obs_net, prometheus_ingress_net, seaweedfs_metrics_net, seaweedfs_s3_metrics_net, traefik_metrics_net"
    ],
    "auth": "service-level",
    "b_access": "none"

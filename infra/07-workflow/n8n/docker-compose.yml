@@ -202,6 +202,13 @@ services:
       # The broker listens on n8n_worker_runner_net only (SPEC-0267).
       N8N_RUNNERS_BROKER_LISTEN_ADDRESS: 10.250.23.2
       N8N_OTEL_EXPORTER_SERVICE_NAME: n8n-worker
+      # SPEC-0267: the worker server (health, Prometheus metrics) listens on
+      # n8n_worker_metrics_net only, for Prometheus.
+      N8N_METRICS: true
+      N8N_METRICS_PREFIX: n8n_
+      QUEUE_HEALTH_CHECK_ACTIVE: true
+      QUEUE_HEALTH_CHECK_PORT: 5678
+      N8N_WORKER_SERVER_ADDRESS: 10.250.53.2
     secrets:
       - ${N8N_VALKEY_SECRET:-mng_valkey_n8n_password}
       - n8n_db_password
@@ -220,6 +227,10 @@ services:
       n8n_blog_ingest_net: {}
       # Reaches Alloy's OTLP receiver for the worker's workflow and node spans.
       obs_net: {}
+      n8n_worker_metrics_net:
+        ipv4_address: 10.250.53.2
+        aliases:
+          - n8n-worker-metrics
     command: worker
     healthcheck:
       test: [ 'CMD-SHELL', 'wget -q --spider http://10.250.23.2:${N8N_BROKER_PORT:-5679}/healthz || exit 1' ]

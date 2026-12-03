@@ -1,6 +1,6 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.4.0"
+version: "2.5.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -172,7 +172,7 @@ grafana/
 | 04-data | `dev-platform-provision` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | source only; metrics scrape not declared |
 | 04-data | `dev-valkey` | `dev-valkey-exporter` | `Infrastructure/redis`, `Infrastructure/containers` | read-only `devmonitor` ACL user |
 | 04-data | `dev-valkey-exporter` | `dev-valkey-exporter` | `Infrastructure/redis`, `Infrastructure/containers` |  |
-| 05-messaging | `kafbat-ui` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
+| 05-messaging | `kafbat-ui` | `kafbat-ui` | `Infrastructure/kafbat-ui-jvm`, `Infrastructure/containers`, `Infrastructure/service-logs` | management port 8081 bound to `kafbat_ui_metrics_net` (SPEC-0267); the public route no longer serves actuator |
 | 05-messaging | `kafka-1` | `kafka-broker` | `Infrastructure/kafka-cluster`, `Infrastructure/kafka-topics`, `Infrastructure/containers` |  |
 | 05-messaging | `kafka-exporter` | `kafka-exporter` | `Infrastructure/kafka-consumer-lag`, `Infrastructure/containers` |  |
 | 05-messaging | `kafka-init` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
@@ -200,7 +200,7 @@ grafana/
 | 07-workflow | `flower` | `flower` | `Applications/flower`, `Infrastructure/containers` | opt-in `airflow-flower`; job `expected_state` is `off` until started |
 | 07-workflow | `n8n` | `n8n-monitor` | `Applications/n8n-system-health`, `Applications/n8n-workflow-analytics`, `Applications/hermes-research`, `Infrastructure/containers` | `Applications/hermes-research`는 Hermes 플러그인이 node-exporter textfile로 쓰는 지표(SPEC-0265) |
 | 07-workflow | `n8n-task-runner-worker` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; its isolated runner network keeps Gatus out |
-| 07-workflow | `n8n-worker` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | queue load comes from `n8n_scaling_mode_queue_jobs_*` on the `n8n` job |
+| 07-workflow | `n8n-worker` | `n8n-worker` | `Applications/n8n-worker`, `Infrastructure/containers`, `Infrastructure/service-logs` | worker server bound to `n8n_worker_metrics_net` (SPEC-0267); queue counts stay on the `n8n-monitor` job |
 | 07-workflow | `n8n-sandbox-api` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; the service's own metrics are off |
 | 07-workflow | `n8n-sandbox-certs` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | one-shot job; logs only |
 | 07-workflow | `n8n-sandbox-runner-1` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; inner sandbox containers are not scraped |
@@ -219,7 +219,7 @@ grafana/
 | 09-platform-ops | `restic` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 09-platform-ops | `restic-offsite` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 11-quality | `wiremock` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
-| 11-quality | `mailpit` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
+| 11-quality | `mailpit` | `mailpit` | `Applications/mailpit`, `Infrastructure/containers`, `Infrastructure/service-logs` | metrics listener 9090 bound to `mailpit_metrics_net` (SPEC-0267) |
 | 06-observability | `dozzle` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 08-ai | `mlflow` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 08-ai | `mlflow-db-provision` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
@@ -274,6 +274,9 @@ project/run/attempt는 SQL literal escaping을 사용하고 결과는 500행으�
 | `Kubernetes/k8s-logs` | `hyhome-k8s-logs` | Local dashboard: no external dashboard matches the `cluster="hy-k8s"` Loki labels the Alloy `k8s` receiver sets |
 | `Applications/searxng` | `hyhome-searxng` | Local dashboard: no external dashboard matches the SearXNG OpenMetrics engine statistics |
 | `Infrastructure/service-logs` | `hyhome-service-logs` | Local dashboard: Docker logs of the `hy-home-infra` services from Loki, for services without metrics |
+| `Applications/mailpit` | `hyhome-mailpit` | Local dashboard: no external dashboard matches the Mailpit Prometheus metrics |
+| `Applications/n8n-worker` | `hyhome-n8n-worker` | Local dashboard: no external dashboard covers the n8n queue-mode worker server |
+| `Infrastructure/kafbat-ui-jvm` | `hyhome-kafbat-ui-jvm` | grafana.com dashboard 4701 revision 10 (2024-11-22), JVM (Micrometer); `application` set by the scrape job |
 | `Applications/airflow` | `hyhome-airflow` | monitoring-mixins apache-airflow/apache-airflow-overview.json (2026-03-26) |
 | `Applications/airflow-db` | `hyhome-airflow-db` | Local dashboard: no external dashboard matches airflow metadata database (read-only) |
 | `Applications/flower` | `hyhome-flower` | Local dashboard: no external dashboard matches flower |

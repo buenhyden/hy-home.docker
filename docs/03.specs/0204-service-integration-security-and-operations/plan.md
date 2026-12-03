@@ -1,6 +1,6 @@
 ---
 title: "Service Integration, Security, and Operations Plan"
-version: "2.12.0"
+version: "2.13.0"
 type: "sdlc/plan"
 status: "approved"
 owner: "@buenhyden"
@@ -224,6 +224,7 @@ The order between work units is the Dependencies column of the Work Breakdown ta
 | W92 | 32 | Add the `Kubernetes` Grafana folder: adapt pinned upstream k8s, Argo CD and Istio dashboards and add a local k8s logs and events dashboard | W91 | TSK-0031 | Dashboard contract tests, live query check against Prometheus and Loki |
 | W93 | 33 | Map `/admins` to Grafana Server Admin, drop the unsupported key, record the Git Sync decision; recreate grafana after merge and update the plugins | W92 | TSK-0032 | Service contract test, Compose validation, live is_admin and plugin update readback |
 | W94 | 34 | Add the local SearXNG dashboard and the Docker service logs dashboard | W93 | TSK-0033 | Dashboard contract tests, live query check, Grafana load |
+| W95 | 35 | Bind Kafbat UI, Mailpit and n8n worker metrics listeners on consumer-only networks, scrape them and add their dashboards; recreate the services and Prometheus after merge | W94 | TSK-0034 | Listener and scrape contract tests, Compose validation, interface policy, live scrape and Grafana readback |
 
 ###### P10 staged admission and acceptance ownership
 <!-- core-payload-level:4 -->
