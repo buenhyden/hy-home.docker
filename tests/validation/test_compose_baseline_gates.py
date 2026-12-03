@@ -5253,7 +5253,12 @@ class NetworkSegmentationContractTests(unittest.TestCase):
         insight = services["redisinsight"]
         # No login of its own: only Traefik may reach the UI (SPEC-0223).
         self.assertEqual(
-            {"redisinsight_ingress_net", "mng_data_net", "dev_data_net"},
+            {
+                "redisinsight_ingress_net",
+                "mng_data_net",
+                "dev_data_net",
+                "firecrawl_inspect_net",
+            },
             set(insight["networks"]),
         )
         self.assertEqual(

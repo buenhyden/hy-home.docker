@@ -570,6 +570,9 @@ secrets:
     file: ./secrets/tools/firecrawl/firecrawl_rabbitmq_password.txt
   firecrawl_redis_password:
     file: ./secrets/tools/firecrawl/firecrawl_redis_password.txt
+  # RedisInsight's read-only user on firecrawl-redis.
+  firecrawl_redis_inspector_password:
+    file: ./secrets/tools/firecrawl/firecrawl_redis_inspector_password.txt
   qdrant_api_key:
     file: ./secrets/data/qdrant/qdrant_api_key.txt
   qdrant_read_only_api_key:

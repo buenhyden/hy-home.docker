@@ -13,6 +13,8 @@ x-tier-label: &tier-label
 #   reach the public web only through firecrawl-egress (.2), which also answers
 #   their DNS; it reuses the Crawl4AI egress gateway code as a separate instance.
 # - firecrawl_outbound_net: a plain bridge that only firecrawl-egress joins.
+# - firecrawl_inspect_net (internal): firecrawl-redis and RedisInsight only, so
+#   the inspector reaches the queue store and nothing else of Firecrawl.
 # Search uses Firecrawl's built-in DuckDuckGo only: SEARXNG_ENDPOINT and
 # FIRE_ENGINE_BETA_URL stay unset so the second search stage does not share
 # the first stage's failure (user decision Q04). FoundationDB is not used
@@ -36,6 +38,10 @@ networks:
   firecrawl_outbound_net:
     name: firecrawl_outbound_net
     driver: bridge
+  firecrawl_inspect_net:
+    name: firecrawl_inspect_net
+    driver: bridge
+    internal: true
 
 volumes:
   firecrawl-nuq-postgres-data:
@@ -242,6 +248,7 @@ services:
       - firecrawl-redis-data:/data
     secrets:
       - firecrawl_redis_password
+      - firecrawl_redis_inspector_password
     expose:
       - '6379'
     healthcheck:
@@ -252,6 +259,7 @@ services:
       start_period: 10s
     networks:
       firecrawl_data_net: {}
+      firecrawl_inspect_net: {}
     labels:
       <<: *tier-label
       traefik.enable: 'false'
