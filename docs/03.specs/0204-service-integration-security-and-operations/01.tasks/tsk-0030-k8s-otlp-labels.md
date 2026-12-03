@@ -1,6 +1,6 @@
 ---
 title: "k8s OTLP Label Mapping Task"
-version: "0.3.1"
+version: "0.3.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -82,8 +82,9 @@ On 2026-12-03 the user asked, in this chat, to act on hy-home.k8s's reply `_work
 | E05 | 31 | W91 | method=observation; tool=docker compose, curl; command=docker compose -p hy-home-infra --profile obs up -d --no-deps --force-recreate alloy; POST without a token to 192.168.0.13:4322 and 127.0.0.1:4320 | Live HOME, `main` `d0afc8a30`, 2026-12-03 | PASS | alloy healthy with the merged config and no error in its log; both receivers answer 401 without a token | required | - |
 | E06 | 31 | W91 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_quality_observability | Branch with the revised assertions, before the change | FAIL | Witnessed RED: the receiver still had a metrics output and no derived app, env or job | required | - |
 | E07 | 31 | W91 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_quality_observability | Branch after the change | PASS | 25 tests OK; `alloy validate --stability.level=experimental` on the file also passes | required | E06 |
-| E08 | 31 | W91 | method=observation; tool=iptables (owner, root), curl, wget; command=sudo install lan-port-guard.sh to /usr/local/sbin; lan-port-guard.sh apply and verify; POST without a token to 192.168.0.13:4322 from the host and from k3d-hyhome-server-0 | Live HOME, `main` `bffc71019`, 2026-12-03 | PASS | Owner-run verify: chain HYHOME-LAN-GUARD active on enp4s0 for ports 3100 3200 4317 4318 4322 26379; the installed copy equals `main`; the service stays active; the host and the k3d node still reach 4322 and get 401. A LAN-host refusal check from server B is not recorded | required | - |
+| E08 | 31 | W91 | method=observation; tool=iptables (owner, root), curl, wget; command=sudo install lan-port-guard.sh to /usr/local/sbin; lan-port-guard.sh apply and verify; POST without a token to 192.168.0.13:4322 from the host and from k3d-hyhome-server-0 | Live HOME, `main` `bffc71019`, 2026-12-03 | PASS | Owner-run verify: chain HYHOME-LAN-GUARD active on enp4s0 for ports 3100 3200 4317 4318 4322 26379; the installed copy equals `main`; the service stays active; the host and the k3d node still reach 4322 and get 401. The LAN-host refusal from server B is E10 | required | - |
 | E09 | 31 | W91 | method=observation; tool=OpenBao CLI in the RUN-0096 5.2 client (owner, OIDC home-admin and a temporary root from two shares); command=raft snapshot; generate-root with the OTP and encoded token kept in the private work directory and decoded there; policy write eso-read-platform and hy-home-operator; token revoke -self; kv put secret/platform/k8s-otlp token=@file | Live HOME, `main` `bffc71019`, 2026-12-03 | PASS | Owner-run: root lookup showed root; both policies uploaded and each holds the platform/k8s-otlp paths (2 and 2); after revoke a second revoke and the lookup of the same token were refused with 403 and generate-root shows Started false; the KV entry is at version 1. No value was printed or recorded | required | - |
+| E10 | 31 | W91 | method=observation; tool=PowerShell Test-NetConnection on server B (owner); command=Test-NetConnection 192.168.0.13 -Port 4322 | Server B 192.168.0.22, 2026-12-03, after E08 | PASS | Ping succeeds and the TCP connect to 4322 fails (TcpTestSucceeded False), so the LAN guard drops LAN hosts while the host and the k3d node still reach it (E08) | required | - |
 | E04 | 31 | W91 | method=observation; tool=Prometheus API; command=after merge and the k8s switch: read cluster="hy-k8s" series and the k8s Loki labels | Live HOME | NOT_RUN | Waits for the merge and the k8s switch | required | - |
 
 ##### Resolution Links
@@ -96,7 +97,7 @@ E02 resolves E01 and E07 resolves E06 with the same check.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 31 | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09 | Waits for the live readback after the k8s switch and owner acceptance | @buenhyden |
+| 31 | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10 | Waits for the live readback after the k8s switch and owner acceptance | @buenhyden |
 
 ##### Remaining Conditions
 
