@@ -1,6 +1,6 @@
 ---
 title: "k8s OTLP Label Mapping Task"
-version: "0.3.5"
+version: "0.3.6"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -93,10 +93,13 @@ On 2026-12-03 the user asked, in this chat, to act on hy-home.k8s's reply `_work
 | E16 | 31 | W91 | method=observation; tool=Alloy HTTP API through the prometheus container; command=POST /-/reload; GET /api/v0/web/components | Live HOME, `main` after #1434, 2026-12-03 | PASS | The running Alloy had not loaded the merged `k8s_traces` transform; after the reload it lists `otelcol.processor.transform.k8s_traces` as healthy with no error in the log | required | - |
 | E17 | 31 | W91 | method=observation; tool=Prometheus API; command=count and rate of istio_requests_total{cluster="k3d-hyhome"}; each Istio dashboard query with live label values | Live HOME after hy-home.k8s PR #456 restored the Istio `prometheus` metrics provider, 2026-12-03 | PASS | 7 `istio_requests_total` series with `reporter`, `destination_workload` and the other standard labels arrive over remote_write; Istio series are 620 of the cluster's 101,195. Istio Mesh now returns data for 12/12 queries and Istio Workload for 33/71 (TCP and source-side panels stay empty with only adminer and traefik in the mesh). This is the remote_write path, separate from the 4322 trace switch | required | - |
 | E04 | 31 | W91 | method=observation; tool=Prometheus API; command=after merge and the k8s switch: read cluster="hy-k8s" series and the k8s Loki labels | Live HOME | NOT_RUN | Waits for the merge and the k8s switch | required | - |
+| E18 | 31 | W91 | method=observation; tool=Prometheus API, Tempo API; command=sum by (receiver,transport)(increase(otelcol_receiver_accepted_spans_total[1h])); Tempo search {resource.service.name="adminer.apps"} | Live HOME, hour to 2026-12-03 03:50 UTC | PASS | The `k8s` receiver accepted spans (58 in that hour) with none refused or failed; `adminer.apps` traces carry `cluster="hy-k8s"`. The 42,918 spans on the `default` gRPC receiver belong to HOME services, so E12 was wrong to read that total as k8s traffic | required | E12 |
+| E19 | 31 | W91 | method=observation; tool=Prometheus API, Tempo API; command=otelcol_receiver_accepted_spans_total for the k8s and default receivers over 5m, 30m and 2h; Tempo trace resource of a recent adminer.apps trace | Live HOME, 2026-12-03, windows to 03:46 UTC | PASS | The `k8s` receiver accepted 9, 31 and 71 spans over 5m, 30m and 2h. E13's conclusion was wrong: it was read at 01:15 UTC, minutes after the series first appeared at 44, and `increase()` does not count a series' first value; no envoy trace was sent from 01:30 to 02:30 UTC. Tempo holds 22 envoy traces with 44 spans from 01:00 to 01:30 UTC and 55 traces with 71 spans after 02:42 UTC, the same totals as the receiver's counter before and after its reset by the Alloy reload at 02:42 UTC. Services without `cluster` since then are all HOME services | required | E13 |
+| E20 | 31 | W91 | method=observation; tool=Prometheus API; command=after merge and the k8s switch: read cluster="hy-k8s" series and the k8s Loki labels | Live HOME, 2026-12-03 05:10 UTC | PASS | 24 `cluster="hy-k8s"` Loki streams in the last hour with `namespace`, `pod`, `container`, `node`, `app`, `env` and `job`, one of them `job="kubernetes-events"`; all 55 envoy traces since 02:22 UTC carry `cluster="hy-k8s"` and none lacks it | required | E04 |
 
 ##### Resolution Links
 
-E02 resolves E01, E07 resolves E06 and E15 resolves E14 with the same check.
+E02 resolves E01, E07 resolves E06, E15 resolves E14, E18 resolves E12, E19 resolves E13 and E20 resolves E04 with the same check.
 
 #### Acceptance Decision
 
@@ -104,11 +107,11 @@ E02 resolves E01, E07 resolves E06 and E15 resolves E14 with the same check.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 31 | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17 | Waits for the live readback after the k8s switch and owner acceptance | @buenhyden |
+| 31 | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20 | Traces and logs read back on the `k8s` receiver; waits for owner acceptance | @buenhyden |
 
 ##### Remaining Conditions
 
-The live readback after hy-home.k8s switches (E04) and owner acceptance.
+Owner acceptance.
 
 #### Handoff
 
