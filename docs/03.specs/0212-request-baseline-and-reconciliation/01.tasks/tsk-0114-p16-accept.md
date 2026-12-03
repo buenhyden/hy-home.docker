@@ -243,10 +243,9 @@ the Wiki application and E04 to E06 (TSK-0007). Criterion 162 was accepted on
 `source_registry` binding, live allocation and the Wiki restore stay open with the owners named
 in RUN-0112; the runner refusal and API-stub runs passed (SPEC-0276 TSK-0013).
 The cutover consumers are ready (SPEC-0276 TSK-0014): four Stage 03 packages
-(0204, 0212, 0218, 0274) still hold open members on 2026-12-03 (0276 closed
-that day); 0263
-closed on 2026-12-02 and block the
-cutover until their obligations close. The locked R2 copies and any worktree,
+(0204, 0212, 0218, 0274) still hold open members on 2026-12-03 and block the
+cutover until their obligations close (0263 closed on 2026-12-02, 0276 on
+2026-12-03). The locked R2 copies and any worktree,
 stash or branch that is not this task's are required conditions to resolve
 with their owners, never temporary items to delete; on 2026-12-02 the primary
 checkout was the only worktree and no stash existed.
