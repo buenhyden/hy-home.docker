@@ -1,6 +1,6 @@
 ---
 title: "k8s OTLP Label Mapping Task"
-version: "0.3.4"
+version: "0.3.5"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -91,6 +91,7 @@ On 2026-12-03 the user asked, in this chat, to act on hy-home.k8s's reply `_work
 | E14 | 31 | W91 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_quality_observability | Branch with the trace-cluster assertion, before the change | FAIL | Witnessed RED: k8s traces joined the Tempo path without `cluster="hy-k8s"` | required | - |
 | E15 | 31 | W91 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_quality_observability | Branch after the `k8s_traces` transform | PASS | 25 tests OK; `alloy validate --stability.level=experimental` passes | required | E14 |
 | E16 | 31 | W91 | method=observation; tool=Alloy HTTP API through the prometheus container; command=POST /-/reload; GET /api/v0/web/components | Live HOME, `main` after #1434, 2026-12-03 | PASS | The running Alloy had not loaded the merged `k8s_traces` transform; after the reload it lists `otelcol.processor.transform.k8s_traces` as healthy with no error in the log | required | - |
+| E17 | 31 | W91 | method=observation; tool=Prometheus API; command=count and rate of istio_requests_total{cluster="k3d-hyhome"}; each Istio dashboard query with live label values | Live HOME after hy-home.k8s PR #456 restored the Istio `prometheus` metrics provider, 2026-12-03 | PASS | 7 `istio_requests_total` series with `reporter`, `destination_workload` and the other standard labels arrive over remote_write; Istio series are 620 of the cluster's 101,195. Istio Mesh now returns data for 12/12 queries and Istio Workload for 33/71 (TCP and source-side panels stay empty with only adminer and traefik in the mesh). This is the remote_write path, separate from the 4322 trace switch | required | - |
 | E04 | 31 | W91 | method=observation; tool=Prometheus API; command=after merge and the k8s switch: read cluster="hy-k8s" series and the k8s Loki labels | Live HOME | NOT_RUN | Waits for the merge and the k8s switch | required | - |
 
 ##### Resolution Links
@@ -103,7 +104,7 @@ E02 resolves E01, E07 resolves E06 and E15 resolves E14 with the same check.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 31 | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16 | Waits for the live readback after the k8s switch and owner acceptance | @buenhyden |
+| 31 | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17 | Waits for the live readback after the k8s switch and owner acceptance | @buenhyden |
 
 ##### Remaining Conditions
 

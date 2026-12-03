@@ -1,6 +1,6 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.5.0"
+version: "2.5.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -269,7 +269,7 @@ project/run/attempt는 SQL literal escaping을 사용하고 결과는 500행으�
 | `Kubernetes/k8s-pods` | `hyhome-k8s-pods` | dotdc/grafana-dashboards-kubernetes (release tag in the dashboard description) `k8s-views-pods.json` (Apache-2.0) |
 | `Kubernetes/argocd` | `hyhome-argocd` | argoproj/argo-cd (release tag matching the running Argo CD, in the dashboard description) `examples/dashboard.json` (Apache-2.0); `job="argocd-*-metrics"` filters mapped to the `app` label of the `kubernetes-pods` job |
 | `Kubernetes/istio-mesh` | `hyhome-istio-mesh` | istio/istio (release tag matching the running Istio, in the dashboard description) `istio-mesh-dashboard.gen.json` (Apache-2.0) |
-| `Kubernetes/istio-workload` | `hyhome-istio-workload` | istio/istio (release tag matching the running Istio, in the dashboard description) `istio-workload-dashboard.json` (Apache-2.0); empty until `istio_requests_total` reaches HOME (k8s side open item) |
+| `Kubernetes/istio-workload` | `hyhome-istio-workload` | istio/istio (release tag matching the running Istio, in the dashboard description) `istio-workload-dashboard.json` (Apache-2.0); request panels need the Istio standard metrics, which reach HOME over remote_write since hy-home.k8s restored the `prometheus` metrics provider (2026-12-03) |
 | `Kubernetes/istio-control-plane` | `hyhome-istio-control-plane` | istio/istio (release tag matching the running Istio, in the dashboard description) `pilot-dashboard.gen.json` (Apache-2.0) |
 | `Kubernetes/k8s-logs` | `hyhome-k8s-logs` | Local dashboard: no external dashboard matches the `cluster="hy-k8s"` Loki labels the Alloy `k8s` receiver sets |
 | `Applications/searxng` | `hyhome-searxng` | Local dashboard: no external dashboard matches the SearXNG OpenMetrics engine statistics |
