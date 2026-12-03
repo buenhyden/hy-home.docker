@@ -1753,12 +1753,14 @@
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
    "b_access": "none",
-   "status": "NO_CHANGE",
-   "handoff": [],
+   "status": "HANDOFF",
+   "handoff": [
+    "D-SEARX-H01"
+   ],
    "exception": {
     "reason": "Host-only search API for Hermes on A (RUN-0110)",
     "scope": "loopback 127.0.0.1 on A",
-    "lifetime": "while Hermes uses loopback",
+    "lifetime": "until D-CLIENT moves Hermes to searxng-api with its own Basic user and confirms no loopback consumer remains (D-SEARX-H01, user decision Q03)",
     "alternative": "searxng-api route with Basic"
    }
   },
@@ -1777,18 +1779,31 @@
    ]
   },
   {
-   "id": "searxng/router/searxng-api",
+   "id": "searxng-gate/internal",
+   "current": "internal-only",
+   "target": "internal-only",
+   "status": "NO_CHANGE",
+   "consumers": [
+    "declared peers on searxng_ingress_net"
+   ],
+   "auth": "service-level",
+   "b_access": "none"
+  },
+  {
+   "id": "searxng-gate/router/searxng-api",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "Hermes on A",
-    "OpenClaw on B (NET-W03 confirms)"
+    "OpenClaw on B (CL-OPENCLAW-B)",
+    "Hermes on A after D-SEARX-H01",
+    "n8n worker if D-N8N routes it here (D-SEARX-H02)"
    ],
-   "auth": "Traefik basicAuth searxng-api-auth, /search only",
-   "b_access": "Search API for programs on other hosts",
-   "status": "NOT_RUN",
+   "auth": "Traefik basicAuth searxng-api-auth (htpasswd INFRA-008) names the consumer for searxng-gate; GET /search only; per-consumer budget 10/min, burst 5, 2 at once; gateway-machine-chain without retry",
+   "b_access": "Search API for programs on either host; results carry search_status and engine failures by web-access-error/1",
+   "status": "HANDOFF",
    "handoff": [
-    "NET-W04-H01"
+    "NET-W04-H01",
+    "D-SEARX-H01"
    ]
   },
   {
@@ -2271,6 +2286,24 @@
    "owner": "D-N8N",
    "item": "Give the n8n worker (not the runners or sandbox) a path to crawl4ai-gate (Traefik with the HOME CA, or a reviewed crawl4ai_net admission) and its own gate bearer in an n8n credential; consume web-access-error/1 without node retry on the crawl POST.",
    "status": "open"
+  },
+  {
+   "id": "D-SEARX-H01",
+   "owner": "D-CLIENT",
+   "item": "Move Hermes from 127.0.0.1:8890 to searxng-api: base URL https://searxng.hy.home.arpa without /search, since Hermes appends /search itself; preemptive Basic with its own htpasswd user (the owner adds hermes and openclaw users to INFRA-008 so each has its own gate budget); HOME CA trusted; first-stage deadline 15 s. Consume search_status (SUCCEEDED, PARTIAL_SUCCESS, NO_RESULTS) and web-access-error/1: only upstream_engine failures and TRANSIENT_NETWORK may move to the next search stage; NO_RESULTS, AUTH_*, POLICY_DENIED and DEFERRED never do. After a successful call and a restart with no loopback consumer left, remove the 127.0.0.1:8890 publication and this row's exception and update POL-0110. Rollback: restore SEARXNG_URL=http://127.0.0.1:8890 while the publication remains.",
+   "status": "open"
+  },
+  {
+   "id": "D-SEARX-H02",
+   "owner": "D-N8N",
+   "item": "n8n main reaches SearXNG directly on search_net without the gate or a budget (POL-0110). Decide the worker's search path (search_net admission, or searxng-api with its own Basic user and the HOME CA) and consume search_status and web-access-error/1 without node retry.",
+   "status": "open"
+  },
+  {
+   "id": "D-SEARX-H03",
+   "owner": "D-OBS",
+   "item": "Accept SearXNG observation: Prometheus job searxng exposes searxng_engines_request_count_total, searxng_engines_reliability_total, searxng_engines_result_count_total and searxng_engines_response_time_{http,processing,total}_seconds by engine_name; searxng-gate logs one line per request (diagnostic ID, consumer, status, search_status or error class, result count); no query, URL or credential in labels or logs. Dashboards and alerts are D-OBS.",
+   "status": "open"
   }
  ],
  "outside_owner": [
@@ -2377,7 +2410,7 @@
      "evidence": "980 x 200 and 101 x 401 from 192.168.0.22; one A request refused 403; Traefik access log 2026-11-26 to 2026-11-29 (TSK-0002 E03); Alloy receiver otlp.openclaw accepted about 4,268 spans in 24 h (2026-11-30)"
     },
     {
-     "interface": "searxng/router/searxng-api",
+     "interface": "searxng-gate/router/searxng-api",
      "function": "search API with preemptive Basic (RUN-0110 step 7)",
      "status": "VERIFIED",
      "evidence": "11 x 2xx from 192.168.0.22 on 2026-11-26 to 2026-11-29 (TSK-0002 E03); 2 x 200 for OpenClaw news searches at 02:27 KST on 2026-11-30 (TSK-0004 E11)"

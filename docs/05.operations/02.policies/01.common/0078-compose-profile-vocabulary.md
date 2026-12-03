@@ -1,13 +1,13 @@
 ---
 title: "Compose Profile Vocabulary Policy"
-version: "2.2.4"
+version: "2.2.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-03"
+updated: "2026-12-04"
 layer: "operations"
 artifact_id: "POL-0078"
 created: "2026-09-04"
@@ -134,7 +134,7 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | `qdrant` | capability | vector 검색 저장소 | `qdrant` | No | normal service startup | current |
 | `registry` | role | 개발 컨테이너 registry | `registry` | No | normal service startup | current |
 | `sast` | topology | 독립 LAB `labs/sonarqube/docker-compose.yml`의 소스 정적 분석(SPEC-0262) | `sonarqube` | No | `${LAB_DATA_DIR}/sonarqube` bind; HOME mng-pg는 `LAB_SONARQUBE_DB_HOST` 승인 전 렌더링 전용 | current |
-| `searxng` | capability | 공유 HOME 메타검색; 컨테이너는 internal `search_net`, 호스트는 `127.0.0.1:8890`(POL-0110) | `searxng` | No | normal service startup | current |
+| `searxng` | capability | 공유 HOME 메타검색; 컨테이너는 internal `search_net`, 호스트는 `127.0.0.1:8890`, 다른 host 프로그램은 `searxng-gate`(POL-0110) | `searxng`, `searxng-gate` | No | normal service startup | current |
 | `seaweedfs` | capability | 분산 파일·S3 호환 저장소 | `seaweedfs-master`, `seaweedfs-volume`, `seaweedfs-filer`, `seaweedfs-s3`, `seaweedfs-buckets` | No | initialization: seaweedfs-buckets | current |
 | `secrets` | role | OpenBao secret 관리·Agent | `openbao`, `openbao-agent` | No | normal service startup | current |
 | `security` | domain | OpenBao 보안 기반 | `openbao`, `openbao-agent` | No | normal service startup | current |

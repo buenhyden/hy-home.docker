@@ -1018,7 +1018,7 @@ class SharedSearchContractTests(unittest.TestCase):
     SEARXNG = "infra/08-ai/searxng/docker-compose.yml"
     SETTINGS = "infra/08-ai/searxng/settings.yml"
     # POL-0110 admits each container consumer; extend both together.
-    ADMITTED = frozenset({"n8n", "searxng"})
+    ADMITTED = frozenset({"n8n", "searxng", "searxng-gate"})
 
     def _all_services(self) -> dict:
         root = _compose("docker-compose.yml")
@@ -1030,7 +1030,9 @@ class SharedSearchContractTests(unittest.TestCase):
 
     def test_searxng_lives_in_its_own_ai_tier_file(self) -> None:
         self.assertNotIn("searxng", _compose(self.N8N)["services"])
-        self.assertEqual({"searxng"}, set(_compose(self.SEARXNG)["services"]))
+        self.assertEqual(
+            {"searxng", "searxng-gate"}, set(_compose(self.SEARXNG)["services"])
+        )
         self.assertEqual(
             "ai",
             _compose(self.SEARXNG)["services"]["searxng"]["labels"]["hy-home.tier"],
@@ -1046,18 +1048,34 @@ class SharedSearchContractTests(unittest.TestCase):
         self.assertEqual("home-searxng", settings["general"]["instance_name"])
         self.assertIn("json", settings["search"]["formats"])
 
-    def test_searxng_spreads_load_over_more_free_engines(self) -> None:
-        # 2026-11-19: DuckDuckGo, Brave and Google CSE rate-limited this host's
-        # address under the 07:00 Hermes load; more free engines spread it.
+    def test_searxng_engines_timeouts_and_suspension_follow_measurement(
+        self,
+    ) -> None:
+        # SPEC-0276 TSK-0033 (HOME, 2026-12-03, pin 2026.11.30): engines that
+        # refuse this host are inactive, so engines= and bangs cannot reach
+        # them, and so are the stock engines sharing their network, or
+        # SearXNG fails to start with KeyError on the network name.
         settings = yaml.safe_load((ROOT / self.SETTINGS).read_text())
-        enabled = {
-            engine["name"]
-            for engine in settings["engines"]
-            if engine.get("disabled") is False
+        engines = {engine["name"]: engine for engine in settings["engines"]}
+        enabled = {n for n, e in engines.items() if e.get("disabled") is False}
+        inactive = {n for n, e in engines.items() if e.get("inactive") is True}
+        self.assertLessEqual({"bing", "yahoo"}, enabled)
+        blocked = {"duckduckgo", "qwant", "brave", "google"}
+        network_peers = {
+            "qwant news",
+            "qwant images",
+            "qwant videos",
+            "brave.images",
+            "brave.videos",
+            "brave.news",
         }
-        self.assertLessEqual({"bing", "qwant", "yahoo"}, enabled)
-        self.assertEqual(6.0, settings["outgoing"]["request_timeout"])
+        self.assertLessEqual(blocked | network_peers, inactive)
+        self.assertEqual(set(), enabled & inactive)
+        self.assertEqual(4.0, settings["outgoing"]["request_timeout"])
         self.assertEqual(10.0, settings["outgoing"]["max_request_timeout"])
+        self.assertNotIn("retries", settings["outgoing"])
+        suspended = settings["search"]["suspended_times"]
+        self.assertTrue(all(seconds > 0 for seconds in suspended.values()))
 
     def test_searxng_is_loopback_only_and_unprivileged(self) -> None:
         data = _compose(self.SEARXNG)
@@ -1086,16 +1104,20 @@ class SharedSearchContractTests(unittest.TestCase):
             "gateway-standard-chain@file,sso-errors@file,sso-auth@file",
             labels["traefik.http.routers.searxng.middlewares"],
         )
-        # Programs (for example Hermes on another LAN host) send Basic credentials
-        # to /search only; the browser UI stays behind SSO (owner, 2026-11-18).
+        # Programs send Basic credentials to /search only; the browser UI stays
+        # behind SSO (owner, 2026-11-18). The API router belongs to searxng-gate
+        # on its own ingress network (SPEC-0276 TSK-0033).
+        self.assertNotIn("traefik.http.routers.searxng-api.rule", labels)
+        gate = _compose(self.SEARXNG)["services"]["searxng-gate"]["labels"]
+        self.assertEqual("searxng_api_ingress_net", gate["traefik.docker.network"])
         self.assertEqual(
             "Host(`searxng.${DEFAULT_URL}`) && PathPrefix(`/search`) && "
             "HeaderRegexp(`Authorization`, `^Basic `)",
-            labels["traefik.http.routers.searxng-api.rule"],
+            gate["traefik.http.routers.searxng-api.rule"],
         )
         self.assertEqual(
-            "gateway-standard-chain@file,searxng-api-auth@file",
-            labels["traefik.http.routers.searxng-api.middlewares"],
+            "gateway-machine-chain@file,searxng-api-auth@file",
+            gate["traefik.http.routers.searxng-api.middlewares"],
         )
         middleware = yaml.safe_load(
             (ROOT / "infra/01-gateway/traefik/dynamic/middleware.yml").read_text()

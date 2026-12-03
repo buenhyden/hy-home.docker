@@ -1,13 +1,13 @@
 ---
 title: 'Request Baseline Continuation'
-version: 0.35.0
+version: 0.36.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-12-03'
+updated: '2026-12-04'
 layer: specs
 artifact_id: 'SPEC-0276'
 parent_ids:
@@ -113,6 +113,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 - **AC-0031**: The direct consumer documents of the LLM Wiki v6.7 P12 changes (TSK-0024 to TSK-0029) are current: each change has its consumer updated or a NO_CHANGE reason; RUN-0112 hands off the Kafka non-adoption, the checker refusal and the issuing boundary for a later selection without making the unselected path block other work; local, isolated, hosted and live results stay apart; and the P16 ledger keeps `P17_READY:false` on the locked R2 copies and the Wiki integration, without counting a date, a public check or a PR as their completion (C-31).
 - **AC-0032**: The D-WS workspace baseline of task prompt package v11 is recorded against `main` on 2026-12-03: the baseline, the reused completion evidence and the open residuals (D09 criteria 104 and 105, SPEC-0274 AC-0032 to AC-0034, this package's AC-0025 to AC-0031) are listed with their owners and the next prompt that consumes them; the stale D09 signature sentence is corrected without accepting criterion 105; representative document, Compose and selector changes select only their checks under the always-present aggregate gate and no workflow is path-filtered; the staging README states the R169 to R172 cleanup rule; and no merged work, D13 product or retired D14 item is re-opened (C-32).
 - **AC-0033**: D-NET of task prompt package v11: the current root closure and the interface ledger agree with the gate added; `crawl4ai-api` admits only `POST /crawl` on `crawl4ai.hy.home.arpa` through `crawl4ai-gate`, which authenticates each consumer by its own revocable bearer, holds the only upstream token, refuses caller config and non-public URLs, never retries and returns each URL's outcome by `web-access-error/1`; monitor, token, UI, browser and raw 11235 stay unrouted; POL-0091-R9 is superseded by the confirmed Q07 decision; and the loopback removal and consumer moves are handed to D-CLIENT and D-N8N (C-33).
+- **AC-0034**: D-SEARX of task prompt package v11: HOME runs the declared SearXNG pin; the effective settings, engines and suspension are recorded; timeout, engine set and connection candidates are measured on public queries and only the measured gains are kept; `searxng-api` reaches SearXNG only through `searxng-gate`, which budgets each Basic consumer, refuses engine and timeout syntax, never retries and returns `SUCCEEDED`, `PARTIAL_SUCCESS`, `NO_RESULTS` or an `upstream_engine` failure by `web-access-error/1` with a refusal-only shared cooldown; POL/GDE/RUN-0110 carry the consumer contract and the SSH SOCKS CAPTCHA procedure; and the loopback removal, n8n worker path and observation are handed to D-CLIENT, D-N8N and D-OBS (C-34).
 
 ##### Verification Strategy
 
@@ -149,6 +150,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 | C-31 | Every v6.7 P12 change has its consumer updated or a NO_CHANGE reason, RUN-0112 hands off Kafka, and P17 stays false with its owners | A consumer search per change, document checks and the ledger read | Repository | After the change | Automated and review |
 | C-32 | The baseline, residual owners and handoff are recorded, check selection stays scoped with failures reaching the aggregate, and the staging cleanup rule matches its owner | Selector `--explain` on representative diffs in a throwaway worktree, the workflow trigger read, document checks | Repository | After the change | Automated and review |
 | C-33 | Only POST /crawl reaches the crawler through the gate with per-consumer bearers, no retry and classified outcomes, and the ledger and route match | `test_crawl4ai_gate`, `check-interface-policy.py`, `test_interface_policy`, Compose, hardening and catalog checks, HOME probes through Traefik | Gate unit fixtures and HOME on server A; not the native clients or n8n | After a gate, route or ledger change | Automated and observation |
+| C-34 | searxng-api reaches SearXNG only through the gate with per-consumer budgets, refused query syntax, no retry and classified results; the engine set, timeouts and suspension follow the recorded measurement; the ledgers match | `test_searxng_gate`, `SharedSearchContractTests`, `check-interface-policy.py`, `test_interface_policy`, Compose, ledger, hardening and catalog checks, HOME measurement and probes through Traefik | Gate unit fixtures and HOME on server A; not the native clients or n8n | After a gate, settings, route or ledger change | Automated and observation |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 

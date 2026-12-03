@@ -215,6 +215,18 @@ networks:
       config:
         - subnet: 10.250.54.0/24
           ip_range: 10.250.54.128/25
+  # searxng-api: Traefik and searxng-gate only (SPEC-0276 TSK-0033); the gate
+  # reaches SearXNG as a search_net consumer, so searxng_ingress_net stays
+  # Traefik-only for the SSO UI.
+  searxng_api_ingress_net:
+    name: searxng_api_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.55.0/24
+          ip_range: 10.250.55.128/25
   searxng_ingress_net:
     name: searxng_ingress_net
     internal: true

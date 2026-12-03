@@ -69,9 +69,13 @@ http:
         usersFile: "/run/secrets/traefik_prometheus_api_htpasswd"
 
     # 5. SearXNG /search API용 Basic Auth (다른 host의 Hermes 등 비대화형 client)
+    # searxng-gate가 소비자별 예산을 쓰도록 검증된 사용자 이름을 헤더로 넘기고
+    # (호출자가 보낸 같은 헤더는 덮어쓴다), 자격 증명은 upstream에 보내지 않는다.
     searxng-api-auth:
       basicAuth:
         usersFile: "/run/secrets/traefik_searxng_api_htpasswd"
+        headerField: "X-Searxng-Consumer"
+        removeHeader: true
 
     # 7. Qdrant vault-notes 기계 API용 Basic Auth (서버 B의 blog-data).
     # removeHeader가 Basic 헤더를 지우므로 Qdrant에는 api-key 헤더만 간다.

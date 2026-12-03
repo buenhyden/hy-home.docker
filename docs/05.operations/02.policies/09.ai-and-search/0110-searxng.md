@@ -1,13 +1,13 @@
 ---
 title: "SearXNG Operations Policy"
-version: "2.0.2"
+version: "2.1.0"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-04"
 layer: "operations"
 artifact_id: "POL-0110"
 parent_ids:
@@ -71,16 +71,21 @@ profile 선택, 네트워크 배치, host 게시, 소비자 합류, 설정 변�
 | --- | --- | --- | --- | --- |
 | POL-0110-R1 | 항상 | 필수: 자체 `searxng` profile로 선택하고 HOME 선택에 포함한다 | `tests.validation.test_p02_service_contracts.SharedSearchContractTests` | none |
 | POL-0110-R2 | 항상 | 필수: internal인 `search_net`, SearXNG 전용 `searxng_outbound_net`, 관측용 `obs_net`, Traefik 전용 `searxng_ingress_net`에만 연결한다 | `tests.validation.test_p02_service_contracts.SharedSearchContractTests` | none |
-| POL-0110-R3 | host 포트 게시 | 허용: `127.0.0.1:8890`의 loopback 게시 하나만 | `tests.validation.test_p02_service_contracts.SharedSearchContractTests` | none |
+| POL-0110-R3 | host 포트 게시 | 허용: `127.0.0.1:8890`의 loopback 게시 하나만. Q03에 따라 호스트 Hermes가 `searxng-api`로 옮기고 남은 loopback 소비자가 없으면 D-CLIENT가 제거한다(`D-SEARX-H01`) | `tests.validation.test_p02_service_contracts.SharedSearchContractTests` | none |
 | POL-0110-R4 | 항상 | 금지: 인증 없는 route, LAN 주소 게시, `0.0.0.0` 게시 | `tests.validation.test_p02_service_contracts.SharedSearchContractTests` | none |
 | POL-0110-R5 | 컨테이너 소비자가 `search_net`에 합류할 때 | 필수: 아래 소비자 표에 이름과 호출 URL을 추가하는 검토된 변경으로만 합류한다 | `tests.validation.test_p02_service_contracts.SharedSearchContractTests` | none |
-| POL-0110-R6 | 호스트 소비자 | 필수: `http://127.0.0.1:8890`만 쓰고 아래 소비자 표에 기록한다 | 수동 | none |
+| POL-0110-R6 | 호스트 소비자 | 필수: `searxng-api`(Basic)를 기본으로 쓰고, 전환 전까지만 `http://127.0.0.1:8890`을 쓰며 아래 소비자 표에 기록한다 | 수동 | none |
 | POL-0110-R7 | 항상 | 금지: `search_net`에 SearXNG 외의 서비스 endpoint 제공 | 수동 | none |
 | POL-0110-R8 | 항상 | 필수: 설정 파일에 소비자 이름이나 특정 소비자 전용 값을 넣지 않는다 | `tests.validation.test_p02_service_contracts.SharedSearchContractTests` | none |
 | POL-0110-R9 | 항상 | 금지: secret key를 추적되는 파일에 기록 | 수동 | none |
 | POL-0110-R10 | 항상 | 금지: 검색 결과를 근거로 secret 접근, 도구 실행, 정책 변경을 허용 | none | none |
 | POL-0110-R11 | `/metrics` | 필수: `searxng_metrics_password` basic auth로만 열고 Prometheus job `searxng`가 `obs_net`에서 수집한다 | `tests.validation.test_p02_service_contracts.SharedSearchContractTests` | none |
-| POL-0110-R12 | Traefik route | 필수: 브라우저는 `searxng` router의 SSO(`sso-auth`)로, 프로그램은 Basic `Authorization` header가 있는 `/search` 요청만 `searxng-api` router의 `searxng-api-auth`(htpasswd `INFRA-008`)로 들어온다 | `tests.validation.test_p02_service_contracts.SharedSearchContractTests`; `SsoOnlyIngressContractTests` | none |
+| POL-0110-R12 | Traefik route | 필수: 브라우저는 `searxng` router의 SSO(`sso-auth`)로, 프로그램은 Basic `Authorization` header가 있는 `/search` 요청만 `searxng-gate`의 `searxng-api` router로 들어온다. 이 router는 `gateway-machine-chain`(재시도·circuit breaker 없음)과 `searxng-api-auth`(htpasswd `INFRA-008`, 사용자 이름을 `X-Searxng-Consumer`로 넘기고 자격은 지움)를 쓴다 | `tests.validation.test_p02_service_contracts.SharedSearchContractTests`; `SsoOnlyIngressContractTests`; `tests.validation.test_searxng_gate` | none |
+| POL-0110-R13 | `searxng-gate` | 필수: `searxng_api_ingress_net`의 고정 주소에서만 받고 `search_net` 소비자로 SearXNG를 부른다. `GET /search`만, 허용 파라미터(`q`, `format`, `pageno`, `language`, `time_range`, `safesearch`)만 넘기고 `categories`는 `general`로 고정하며, bang(`!`)·timeout(`<N`) 토큰이 든 질의는 400으로 거부한다 | `tests.validation.test_searxng_gate` | none |
+| POL-0110-R14 | `searxng-gate` 예산 | 필수: 소비자(htpasswd 사용자)마다 분당 10회, burst 5, 동시 2를 넘으면 429 `DEFERRED`와 `Retry-After`로 거부하고 대기열에 두지 않는다. 한 검색은 SearXNG 1회 호출, 15초 기한이며 재시도하지 않는다 | `tests.validation.test_searxng_gate` | none |
+| POL-0110-R15 | 검색 결과 상태 | 필수: 결과가 있으면 `SUCCEEDED` 또는 `PARTIAL_SUCCESS`(실패 엔진을 `engine_failures`로), 웹 엔진이 응답했지만 결과가 없으면 `NO_RESULTS`(200)로 돌려준다. 모든 웹 엔진이 실패하면 `web-access-error/1`의 503 `upstream_engine`과 `Retry-After`로 돌려주고, 실패한 웹 엔진이 모두 거부(CAPTCHA, 429, 접근 거부)였으면 그때까지 SearXNG를 다시 부르지 않는다 | `tests.validation.test_searxng_gate` | none |
+| POL-0110-R16 | 소비자 해석 | 필수: `NO_RESULTS`, `AUTH_*`, `POLICY_DENIED`, `DEFERRED`는 다음 검색 단계(Firecrawl 등)로 넘어가는 신호가 아니다. `upstream_engine` 실패와 `TRANSIENT_NETWORK`만 D-CLIENT의 다음 단계 판단에 쓴다. SearXNG 안에 외부 유료 검색 엔진을 추가하지 않는다 | 수동 | none |
+| POL-0110-R17 | 엔진·timeout | 필수: 이 host를 거부하는 엔진(DuckDuckGo, Qwant, Brave, Google)과 같은 network를 쓰는 엔진은 `inactive`로 둔다(`disabled`는 `engines=`·bang으로 우회된다). `request_timeout` 4초, `max_request_timeout` 10초, `retries` 기본 0, `search.suspended_times`는 0이 아닌 측정 기준값을 유지하며 바꿀 때는 같은 조건의 측정을 남긴다 | `tests.validation.test_p02_service_contracts.SharedSearchContractTests` | none |
 
 - `searxng`는 자체 `searxng` profile로 선택하며 HOME 선택에 포함한다. 호스트 Hermes의
   정기 실행이 쓰므로 n8n 선택 여부와 무관하게 기동한다.
@@ -89,14 +94,17 @@ profile 선택, 네트워크 배치, host 게시, 소비자 합류, 설정 변�
   경로다. Docker는 internal 네트워크로 포트를 게시할 수 없기 때문이다.
 - SearXNG는 고정된 검색 엔진만 조회하고 호출자 URL을 가져오지 않는다. 임의 URL을
   가져오는 작업은 [Crawl4AI](0091-crawl4ai.md)를 쓴다.
-- 인증이 없으므로 loopback과 internal 망 밖으로 노출하지 않는다. limiter는 꺼져
-  있으며 호출량 제어는 소비자가 맡는다.
+- SearXNG 자체는 인증이 없으므로 loopback과 internal 망 밖으로 노출하지 않는다.
+  SearXNG limiter는 꺼져 있다. 다른 host 프로그램의 호출량은 `searxng-gate`가 소비자별로
+  제한하고, loopback과 `search_net` 소비자는 스스로 호출량을 낮춘다. limiter를 켜려면
+  Valkey, trusted proxy, 기계 호출 수용 검증을 갖춘 별도 변경이 필요하다.
 
 | 소비자 | 경로 | 호출 URL | 승인 |
 | --- | --- | --- | --- |
 | n8n Assistant (`n8n` main) | `search_net` | `http://searxng:8080` (`N8N_INSTANCE_AI_SEARXNG_URL`) | 2026-11-09 |
 | 호스트 Hermes | host loopback | `http://127.0.0.1:8890` (`~/.hermes/.env`의 `SEARXNG_URL`) | 2026-11-18 |
-| 다른 LAN host의 프로그램(예: 다른 서버의 Hermes) | Traefik `searxng-api` | `https://searxng.${DEFAULT_URL}/search` + Basic 자격 증명(`SEARXNG_API_USERNAME`, `AI-011`) | 2026-11-18 |
+| 다른 host의 프로그램(서버 B OpenClaw, 전환 뒤 호스트 Hermes) | Traefik `searxng-api` → `searxng-gate` | base URL `https://searxng.${DEFAULT_URL}`, 요청 `/search?q=…&format=json` + preemptive Basic(소비자별 htpasswd 사용자, 현재는 `SEARXNG_API_USERNAME`·`AI-011` 하나) | 2026-11-18, gate 2026-12-04 |
+| `searxng-gate` | `search_net` | `http://searxng:8080` | 2026-12-04 (SPEC-0276 TSK-0033) |
 
 n8n의 다른 서비스는 2026-11-18 검토에서 합류하지 않기로 했다.
 
@@ -125,15 +133,16 @@ n8n의 다른 서비스는 2026-11-18 검토에서 합류하지 않기로 했다
 ##### Mechanisms
 
 `tests.validation.test_p02_service_contracts.SharedSearchContractTests`가 profile,
-네트워크, loopback 게시, 소비자 목록, 설정의 instance 이름과 JSON 형식을 정적으로
-확인한다. `validate-docker-compose.sh`가 렌더링을 확인한다. 런타임 확인은
+네트워크, loopback 게시, 소비자 목록, 설정의 instance 이름과 JSON 형식, 엔진·timeout·suspension을 정적으로
+확인한다. `tests.validation.test_searxng_gate`가 gate의 경로·파라미터·예산·결과 상태·대기 시간을 가짜 SearXNG로 확인한다. `validate-docker-compose.sh`가 렌더링을 확인한다. 런타임 확인은
 [runbook](../../03.runbooks/09.ai-and-search/0110-searxng.md)의 health와 JSON API 확인을 따른다.
 
 ##### Limits
 
 - 호스트 소비자 기록(R6), `search_net`의 다른 endpoint 금지(R7), secret key 미기록(R9)은 수동 검토에 의존한다.
 - `/metrics`의 실제 401·200 응답(R11)은 런타임 확인으로만 증명된다.
-- 검색 결과를 데이터로 다루는 규칙(R10)은 소비자 쪽 통제이며 이 정책이 검사하지 않는다.
+- 검색 결과를 데이터로 다루는 규칙(R10)과 소비자 해석(R16)은 소비자 쪽 통제이며 이 정책이 검사하지 않는다.
+- 예산 값(R14)은 2026-12-03 HOME 측정(분당 약 20회에서 Google CSE 429)에 근거한 시작값이며 운영 보장이 아니다.
 - 정적 검사는 런타임 포트 바인딩이나 외부 검색 엔진 응답을 증명하지 않는다.
 
 #### Ownership

@@ -1,13 +1,13 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.5.2"
+version: "2.5.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-03"
+updated: "2026-12-04"
 created: "2026-01-12"
 ---
 
@@ -227,6 +227,7 @@ grafana/
 | 08-ai | `open_notebook` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 04-data | `redisinsight` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 08-ai | `searxng` | Prometheus job `searxng` (`/metrics`, basic auth) | `Infrastructure/containers`, `Applications/searxng` | engine statistics from SearXNG OpenMetrics, container metrics and logs |
+| 08-ai | `searxng-gate` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; one line per search with diagnostic ID, consumer, status and classes, never the query |
 | 08-ai | `surrealdb` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 
 독립 LAB의 `lab-locust-master`와 `lab-locust-worker`는 이 root 관측 범위에 포함하지 않으며, 위 표는 `hy-home-infra`만 유지한다.
