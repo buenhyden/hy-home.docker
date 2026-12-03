@@ -462,7 +462,7 @@ class DeclarationTests(unittest.TestCase):
         secrets = services["crawl4ai-gate"]["secrets"]
         self.assertEqual(2, len(secrets))
         self.assertIn("crawl4ai_api_token", secrets)
-        self.assertIn("crawl4ai_gate_consumers", secrets)
+        self.assertIn("crawl4ai_allowed_consumers", secrets)
 
 
 if __name__ == "__main__":

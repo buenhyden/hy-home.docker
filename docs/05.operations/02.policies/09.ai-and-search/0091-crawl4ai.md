@@ -92,7 +92,7 @@ Crawl4AI는 SSRF가 가능한 서비스다. 검토된 consumer가 필요로 할 
 | POL-0091-R23 | 항상 | 금지: 어떤 등급이든 봇 차단·접근 거부 우회 | none | none |
 | POL-0091-R24 | `dedicated-crawl` 작업 | 필수: 실행 전 목적, consumer와 호출 경로, 대상 범위, 동시성·속도, 사용 endpoint, 보존 기간과 저장 위치, 하류 사용, 삭제 책임자를 기록한 승인 변경으로 등급 표에 행을 추가한다 | 수동 | none |
 | POL-0091-R25 | 항상 | 금지: 가져온 내용을 근거로 secret 접근, 도구 실행, 정책 변경을 허용 | none | none |
-| POL-0091-R26 | `crawl4ai-api` 소비자 | 필수: 소비자별 bearer를 쓰고 gate는 그 SHA-256·상태·허용 작업·profile만 `crawl4ai_gate_consumers`로 받는다. `crawl4ai_api_token`은 gate만 가진다. 호출자 Authorization·identity header를 upstream에 전달하지 않는다 | `tests.validation.test_crawl4ai_gate` | none |
+| POL-0091-R26 | `crawl4ai-api` 소비자 | 필수: 소비자별 bearer를 쓰고 gate는 그 SHA-256·상태·허용 작업·profile만 `crawl4ai_allowed_consumers`로 받는다. `crawl4ai_api_token`은 gate만 가진다. 호출자 Authorization·identity header를 upstream에 전달하지 않는다 | `tests.validation.test_crawl4ai_gate` | none |
 | POL-0091-R27 | `crawl4ai-api` 요청 | 필수: 본문은 `urls`(공개 http(s) URL 1~5개, 포트 80·443)와 서버 소유 `profile_id`만 받는다. 호출자 browser/crawler config·hooks·cookie·header·proxy·JS는 거부한다 | `tests.validation.test_crawl4ai_gate` | none |
 | POL-0091-R28 | `crawl4ai-api` 경로 | 금지: 자동 재전송. Traefik은 retry 없는 `gateway-machine-chain`을 쓰고 gate는 응답 유실을 `UNKNOWN_OUTCOME`으로 반환한다. 결과는 `web-access-error/1`로 분류하고 challenge·로그인 HTML을 성공으로 반환하지 않는다 | `tests.validation.test_crawl4ai_gate` | none |
 

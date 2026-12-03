@@ -549,8 +549,8 @@ secrets:
   # ── Crawl4AI ───────────────────────────────────────────────────
   crawl4ai_api_token:
     file: ./secrets/tools/crawl4ai/crawl4ai_api_token.txt
-  crawl4ai_gate_consumers:
-    file: ./secrets/tools/crawl4ai/crawl4ai_gate_consumers.json
+  crawl4ai_allowed_consumers:
+    file: ./secrets/tools/crawl4ai/crawl4ai_allowed_consumers.json
   qdrant_api_key:
     file: ./secrets/data/qdrant/qdrant_api_key.txt
   qdrant_read_only_api_key:

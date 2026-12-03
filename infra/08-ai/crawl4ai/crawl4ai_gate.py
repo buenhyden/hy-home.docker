@@ -34,7 +34,7 @@ RESULT_CONTRACT = "crawl4ai-gate-result/1"
 PROFILE_VERSION = "crawl4ai-gate-profiles/1"
 
 CONSUMERS_FILE = os.environ.get(
-    "CRAWL4AI_GATE_CONSUMERS", "/run/secrets/crawl4ai_gate_consumers"
+    "CRAWL4AI_GATE_CONSUMERS", "/run/secrets/crawl4ai_allowed_consumers"
 )
 UPSTREAM_TOKEN_FILE = os.environ.get(
     "CRAWL4AI_GATE_UPSTREAM_TOKEN", "/run/secrets/crawl4ai_api_token"

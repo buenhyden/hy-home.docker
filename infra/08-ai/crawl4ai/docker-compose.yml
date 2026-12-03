@@ -156,7 +156,7 @@ services:
       - ./crawl4ai_gate.py:/app/crawl4ai_gate.py:ro
     secrets:
       - crawl4ai_api_token
-      - crawl4ai_gate_consumers
+      - crawl4ai_allowed_consumers
     expose:
       - '8080'
     depends_on:
