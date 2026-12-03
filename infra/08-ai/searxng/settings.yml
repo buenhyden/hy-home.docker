@@ -38,20 +38,42 @@ server:
   public_instance: false
   image_proxy: false
 
-# 2026-11-19: under the 07:00 Hermes load, DuckDuckGo (CAPTCHA), Brave and
-# Google CSE (too many requests) rate-limited this host's address and most
-# searches came back empty. Upstream engines are slower under that load, so
-# allow more time per request.
+# Measured on HOME 2026-12-03 (SPEC-0276 TSK-0033): the slow tail is one
+# engine timing out (Wikidata), so 4 s caps p95 at 4 s instead of 6 s with
+# the same results and relevance; 3 s was not adopted. retries stays 0.
 outgoing:
-  request_timeout: 6.0
+  request_timeout: 4.0
   max_request_timeout: 10.0
 
-# More free general-web engines spread the same load. With
-# use_default_settings these entries only switch the stock definitions on.
+# With use_default_settings these entries only change the stock definitions.
+# inactive engines are not loaded at all, so neither an engines= argument nor
+# a bang can reach them; disabled alone is only a default and can be bypassed.
+# DuckDuckGo answers this host with CAPTCHA on every query and its engine never
+# suspends it; Qwant denies access; Brave and Google rate-limit or block it.
 engines:
   - name: bing
     disabled: false
-  - name: qwant
-    disabled: false
   - name: yahoo
     disabled: false
+  - name: duckduckgo
+    inactive: true
+  - name: qwant
+    inactive: true
+  - name: brave
+    inactive: true
+  # These share the qwant and brave networks, so they go with them or
+  # SearXNG fails to start (KeyError on the network name).
+  - name: qwant news
+    inactive: true
+  - name: qwant images
+    inactive: true
+  - name: qwant videos
+    inactive: true
+  - name: brave.images
+    inactive: true
+  - name: brave.videos
+    inactive: true
+  - name: brave.news
+    inactive: true
+  - name: google
+    inactive: true

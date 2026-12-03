@@ -1046,18 +1046,34 @@ class SharedSearchContractTests(unittest.TestCase):
         self.assertEqual("home-searxng", settings["general"]["instance_name"])
         self.assertIn("json", settings["search"]["formats"])
 
-    def test_searxng_spreads_load_over_more_free_engines(self) -> None:
-        # 2026-11-19: DuckDuckGo, Brave and Google CSE rate-limited this host's
-        # address under the 07:00 Hermes load; more free engines spread it.
+    def test_searxng_engines_timeouts_and_suspension_follow_measurement(
+        self,
+    ) -> None:
+        # SPEC-0276 TSK-0033 (HOME, 2026-12-03, pin 2026.11.30): engines that
+        # refuse this host are inactive, so engines= and bangs cannot reach
+        # them, and so are the stock engines sharing their network, or
+        # SearXNG fails to start with KeyError on the network name.
         settings = yaml.safe_load((ROOT / self.SETTINGS).read_text())
-        enabled = {
-            engine["name"]
-            for engine in settings["engines"]
-            if engine.get("disabled") is False
+        engines = {engine["name"]: engine for engine in settings["engines"]}
+        enabled = {n for n, e in engines.items() if e.get("disabled") is False}
+        inactive = {n for n, e in engines.items() if e.get("inactive") is True}
+        self.assertLessEqual({"bing", "yahoo"}, enabled)
+        blocked = {"duckduckgo", "qwant", "brave", "google"}
+        network_peers = {
+            "qwant news",
+            "qwant images",
+            "qwant videos",
+            "brave.images",
+            "brave.videos",
+            "brave.news",
         }
-        self.assertLessEqual({"bing", "qwant", "yahoo"}, enabled)
-        self.assertEqual(6.0, settings["outgoing"]["request_timeout"])
+        self.assertLessEqual(blocked | network_peers, inactive)
+        self.assertEqual(set(), enabled & inactive)
+        self.assertEqual(4.0, settings["outgoing"]["request_timeout"])
         self.assertEqual(10.0, settings["outgoing"]["max_request_timeout"])
+        self.assertNotIn("retries", settings["outgoing"])
+        suspended = settings["search"]["suspended_times"]
+        self.assertTrue(all(seconds > 0 for seconds in suspended.values()))
 
     def test_searxng_is_loopback_only_and_unprivileged(self) -> None:
         data = _compose(self.SEARXNG)
