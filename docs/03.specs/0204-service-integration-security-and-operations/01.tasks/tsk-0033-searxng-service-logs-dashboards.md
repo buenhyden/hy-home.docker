@@ -1,8 +1,8 @@
 ---
 title: "SearXNG and Service Logs Dashboards Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -62,6 +62,7 @@ On 2026-12-03 the user asked, in this chat, to add the Grafana dashboards the Do
 | --- | --- | --- | --- |
 | SPEC-0204-TSK-0033 | draft | ready | #inputs-and-authority |
 | SPEC-0204-TSK-0033 | ready | in-progress | #work-performed |
+| SPEC-0204-TSK-0033 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -77,10 +78,11 @@ On 2026-12-03 the user asked, in this chat, to add the Grafana dashboards the Do
 | E01 | 34 | W94 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_compose_baseline_gates.ObservabilityDashboardContractTests | Branch | PASS | 5 tests OK | required | - |
 | E02 | 34 | W94 | method=observation; tool=Prometheus API, Loki API; command=each panel query over the last 6 hours with all variables | Live HOME, 2026-12-03 | PASS | All 12 SearXNG and 5 service-logs queries return data (for example 19 engines with reliability, 34 services with log lines) | required | - |
 | E03 | 34 | W94 | method=observation; tool=Grafana; command=after merge, open both dashboards | Live HOME | NOT_RUN | Waits for the merge | required | - |
+| E04 | 34 | W94 | method=observation; tool=Grafana; command=after merge, open both dashboards | Live HOME, `main` after #1439, 2026-12-03 | PASS | Grafana loaded both files without a restart and logged no provisioning error; the owner saw data in Applications > SearXNG and Infrastructure > Service Logs | required | E03 |
 
 ##### Resolution Links
 
-No row resolves another.
+E04 resolves E03 with the same check.
 
 #### Acceptance Decision
 
@@ -88,11 +90,11 @@ No row resolves another.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 34 | pending | E01,E02,E03 | Waits for the Grafana load and owner acceptance | @buenhyden |
+| 34 | accepted | E01,E02,E03,E04 | Accepted by the owner | @buenhyden |
 
 ##### Remaining Conditions
 
-The Grafana load (E03) and owner acceptance.
+The owner, @buenhyden, accepted this criterion in chat on 2026-12-03 ("accept criterion 34"). None remain.
 
 #### Handoff
 
