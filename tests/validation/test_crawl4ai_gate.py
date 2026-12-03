@@ -296,6 +296,14 @@ class GateTests(unittest.TestCase):
             self.gate.PROFILES["render"]["crawler"],
             sent["body"]["crawler_config"]["params"],
         )
+        # render waits for the network to go idle so client-rendered pages finish;
+        # neither profile sends a browser_config (cold start, SPEC-0276 TSK-0032).
+        self.assertEqual(
+            "networkidle", sent["body"]["crawler_config"]["params"]["wait_until"]
+        )
+        self.assertEqual(
+            "domcontentloaded", self.gate.PROFILES["static"]["crawler"]["wait_until"]
+        )
 
     def test_target_outcomes_are_classified(self):
         html_challenge = "<html><title>Just a moment...</title><script src=/cdn-cgi/challenge-platform/x>"

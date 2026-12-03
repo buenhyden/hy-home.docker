@@ -84,7 +84,9 @@ PROFILES = {
         "crawler": {
             "cache_mode": "bypass",
             "page_timeout": 30000,
-            "wait_until": "load",
+            # Waits for 500 ms without network requests so client-rendered pages
+            # finish; a page that never goes idle fails at page_timeout.
+            "wait_until": "networkidle",
         },
     },
 }
