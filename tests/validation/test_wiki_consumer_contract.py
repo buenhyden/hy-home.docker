@@ -106,6 +106,35 @@ class WikiConsumerContractTests(unittest.TestCase):
 
                 self.assertRefused(mutate, fragment)
 
+    # LLM Wiki v6.7 R114: Kafka is not selected, so no Wiki resource may sit
+    # on the broker, its init job, its exporter or its UI.
+    def test_kafka_is_not_allocated_while_not_selected(self):
+        for service in (
+            "kafka-1/internal",
+            "kafka-init/internal",
+            "kafbat-ui/internal",
+        ):
+            with self.subTest(service=service):
+
+                def mutate(doc, service=service):
+                    doc["resources"].append(
+                        {
+                            "id": "wiki-events",
+                            "kind": "queue",
+                            "service": service,
+                            "allocation": {
+                                "value": None,
+                                "status": "PLANNED_OUTPUT",
+                                "owner": "WIKI-02",
+                                "need": "domain events",
+                            },
+                            "access": ["enqueue"],
+                            "owner": "WIKI-02",
+                        }
+                    )
+
+                self.assertRefused(mutate, "Kafka is not selected for the Wiki")
+
     def test_the_wiki_provision_keeps_its_own_identity(self):
         provision = ROOT / "infra/04-data/dev-db/pg/provision"
         self.assertEqual([], checker._check_provision(provision))

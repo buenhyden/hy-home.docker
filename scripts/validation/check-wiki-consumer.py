@@ -55,6 +55,11 @@ ACCESS = {
 # Services outside the Docker ledger, each tied to the ledger client that records it.
 EXTERNAL = {"external:server-b-ollama": ("CL-OPENCLAW-B", "Ollama")}
 RESERVED_COLLECTIONS = {"vault-notes"}
+# LLM Wiki v6.7 R114: Kafka is not selected for the Wiki, so nothing is
+# issued on it. Selecting it is a new decision: the Wiki owner names the
+# events and consumers, and the messaging owner issues topics, groups,
+# principals and ACLs before this set changes.
+KAFKA_SERVICES = {"kafka-1", "kafka-init", "kafka-exporter", "kafbat-ui"}
 # C10 (F3): agent work memory, the capacity ledger and session evidence are
 # workspace stores, never a Wiki knowledge store.
 WORKSPACE_STORES = (
@@ -272,6 +277,8 @@ def _check_resources(doc, ledger):
             errors.append(
                 f"{res['id']}: service {service} is not in the interface ledger"
             )
+        if service.split("/")[0] in KAFKA_SERVICES:
+            errors.append(f"{res['id']}: Kafka is not selected for the Wiki")
         wider = set(res["access"]) - ACCESS[res["kind"]]
         if wider:
             errors.append(

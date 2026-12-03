@@ -1,13 +1,13 @@
 ---
 title: "LLM Wiki 소비 계약"
-version: "1.6.1"
+version: "1.7.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-03"
 ---
 
 # LLM Wiki 소비 계약
@@ -90,6 +90,7 @@ updated: "2026-12-01"
 - 소유자가 없거나 등록되지 않은 소유자
 - 자원 종류를 넘는 접근(예: vector에 `migrate`), schema에 없는 `manage` 권한, 다른 소유자의 `vault-notes` 재사용
 - 원장에 없는 서비스·소비자 또는 없는 재사용 파일
+- Kafka(`kafka-1`·`kafka-init`·`kafka-exporter`·`kafbat-ui`)에 둔 Wiki 자원. 초기 Wiki는 Kafka를 채택하지 않았으므로(LLM Wiki v6.7 D09) topic·group·principal·ACL을 발급하지 않습니다. 채택은 새 결정이며 `backlog`의 kafka 항목이 그 조건과 기존 messaging 담당의 발급 경계를 적습니다
 - 재사용 schema의 `$id` 불일치, 기본 원천 4개의 ref 불일치와 원천 등록 계약에 없는 원천
 - `PLANNED_OUTPUT`·`BLOCKED` 값이 채워짐, project ID 확정 전 자원 확정
 - 권리 허가 기록 없는 수집 허용, 잘린 tree에서 수집 허용, 제외하지 않은 submodule
