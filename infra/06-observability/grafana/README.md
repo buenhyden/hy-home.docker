@@ -1,6 +1,6 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.3.0"
+version: "2.4.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -150,83 +150,83 @@ grafana/
 | 03-security | `openbao-agent` | `openbao-agent` | `Security/openbao`, `Infrastructure/containers` | auth success/failure panels in the Agent row of `Security/openbao` |
 | 04-data | `mng-pg` | `manage-postgres` | `Infrastructure/postgresql`, `Infrastructure/containers` |  |
 | 04-data | `mng-pg-exporter` | `manage-postgres` | `Infrastructure/postgresql`, `Infrastructure/containers` |  |
-| 04-data | `mng-pg-init` | none | `Infrastructure/containers` | container metrics and logs only |
-| 04-data | `mng-pg-monitor-provision` | none | `Infrastructure/containers` | container metrics and logs only |
+| 04-data | `mng-pg-init` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
+| 04-data | `mng-pg-monitor-provision` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 04-data | `mng-valkey` | `mng-valkey-exporter` | `Infrastructure/redis`, `Infrastructure/containers` |  |
 | 04-data | `mng-valkey-exporter` | `mng-valkey-exporter` | `Infrastructure/redis`, `Infrastructure/containers` |  |
-| 04-data | `neo4j` | none | `Infrastructure/containers` | Community edition has no metrics endpoint |
-| 04-data | `opensearch` | none | `Infrastructure/opensearch-cluster`, `Infrastructure/opensearch-node`, `Infrastructure/opensearch-search-and-index`, `Infrastructure/containers` | Scrape job commented out: the service never runs in HOME (2026-11-09). |
-| 04-data | `opensearch-dashboards` | none | `Infrastructure/containers` | container metrics and logs only |
+| 04-data | `neo4j` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | Community edition has no metrics endpoint |
+| 04-data | `opensearch` | none | `Infrastructure/opensearch-cluster`, `Infrastructure/opensearch-node`, `Infrastructure/opensearch-search-and-index`, `Infrastructure/containers`, `Infrastructure/service-logs` | Scrape job commented out: the service never runs in HOME (2026-11-09). |
+| 04-data | `opensearch-dashboards` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 04-data | `qdrant` | `qdrant` | `Infrastructure/qdrant-overview`, `Infrastructure/containers` |  |
-| 04-data | `seaweedfs-buckets` | none | `Infrastructure/containers` | container metrics and logs only |
+| 04-data | `seaweedfs-buckets` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 04-data | `seaweedfs-filer` | `seaweedfs-filer` | `Infrastructure/seaweedfs`, `Infrastructure/containers` | scraped over `seaweedfs_metrics_net` |
 | 04-data | `seaweedfs-master` | `seaweedfs-master` | `Infrastructure/seaweedfs`, `Infrastructure/containers` | scraped over `seaweedfs_metrics_net` |
 | 04-data | `seaweedfs-s3` | `seaweedfs-s3` | `Infrastructure/seaweedfs`, `Infrastructure/containers` |  |
 | 04-data | `seaweedfs-volume` | `seaweedfs-volume` | `Infrastructure/seaweedfs`, `Infrastructure/containers` | scraped over `seaweedfs_metrics_net` |
-| 13-experience | `storybook` | none | `Infrastructure/containers` | 소스 선언만; 지표 scrape 미정의 |
-| 13-experience | `storybook-mcp` | none | `Infrastructure/containers` | 소스 선언만; 지표 scrape 미정의 |
+| 13-experience | `storybook` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | 소스 선언만; 지표 scrape 미정의 |
+| 13-experience | `storybook-mcp` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | 소스 선언만; 지표 scrape 미정의 |
 | 04-data | `dev-pg` | `dev-pg-exporter` | `Infrastructure/postgresql`, `Infrastructure/containers` | statistics-and-settings-only `dev_pg_monitor` role |
 | 04-data | `dev-pg-exporter` | `dev-pg-exporter` | `Infrastructure/postgresql`, `Infrastructure/containers` |  |
-| 04-data | `dev-pg-monitor-provision` | none | `Infrastructure/containers` | container metrics and logs only |
-| 04-data | `dev-perf-provision` | none | `Infrastructure/containers`, `Infrastructure/perf-results` | 소스 선언만; reader datasource 활성화·실제 결과 조회 미실행 |
-| 04-data | `dev-platform-provision` | none | `Infrastructure/containers` | source only; metrics scrape not declared |
+| 04-data | `dev-pg-monitor-provision` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
+| 04-data | `dev-perf-provision` | none | `Infrastructure/containers`, `Infrastructure/perf-results`, `Infrastructure/service-logs` | 소스 선언만; reader datasource 활성화·실제 결과 조회 미실행 |
+| 04-data | `dev-platform-provision` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | source only; metrics scrape not declared |
 | 04-data | `dev-valkey` | `dev-valkey-exporter` | `Infrastructure/redis`, `Infrastructure/containers` | read-only `devmonitor` ACL user |
 | 04-data | `dev-valkey-exporter` | `dev-valkey-exporter` | `Infrastructure/redis`, `Infrastructure/containers` |  |
-| 05-messaging | `kafbat-ui` | none | `Infrastructure/containers` | container metrics and logs only |
+| 05-messaging | `kafbat-ui` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 05-messaging | `kafka-1` | `kafka-broker` | `Infrastructure/kafka-cluster`, `Infrastructure/kafka-topics`, `Infrastructure/containers` |  |
 | 05-messaging | `kafka-exporter` | `kafka-exporter` | `Infrastructure/kafka-consumer-lag`, `Infrastructure/containers` |  |
-| 05-messaging | `kafka-init` | none | `Infrastructure/containers` | container metrics and logs only |
+| 05-messaging | `kafka-init` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 06-observability | `alertmanager` | `alertmanager` | `Observability/alertmanager-overview`, `Infrastructure/containers` |  |
 | 06-observability | `alloy` | `alloy` | `Observability/alloy-controller`, `Observability/alloy-resources`, `Observability/alloy-opentelemetry`, `Observability/alloy-loki`, `Infrastructure/containers`, `Applications/hermes-agent`, `Applications/openclaw-gateway` | `Applications/hermes-agent`는 host의 Hermes agent가 hermes-otel plugin으로 Alloy 인증 OTLP 수신기(127.0.0.1:4320)에 보낸 metric·log·trace를 보여 줍니다. `Applications/openclaw-gateway`는 서버 B OpenClaw gateway가 Traefik `openclaw-otlp`를 거쳐 Alloy 수신기(4321)에 보낸 metric·log·trace를 보여 줍니다. |
 | 06-observability | `cadvisor` | `cadvisor` | `Infrastructure/containers` |  |
 | 06-observability | `dcgm-exporter` | `dcgm-exporter` | `Infrastructure/dcgm-exporter`, `Infrastructure/containers` |  |
 | 06-observability | `gatus` | `gatus` | `Observability/gatus`, `Infrastructure/containers` |  |
 | 06-observability | `grafana` | `grafana` | `Observability/grafana`, `Infrastructure/containers` |  |
-| 06-observability | `grafana-db-provision` | none | `Infrastructure/containers` | container metrics and logs only |
-| 06-observability | `loki` | `loki` | `Observability/loki-operational`, `Observability/loki-reads`, `Observability/loki-writes`, `Observability/loki-chunks`, `Infrastructure/containers`, `Kubernetes/k8s-logs` | `Kubernetes/k8s-logs` reads k8s logs and events from the Alloy `k8s` receiver (`cluster="hy-k8s"`) |
+| 06-observability | `grafana-db-provision` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
+| 06-observability | `loki` | `loki` | `Observability/loki-operational`, `Observability/loki-reads`, `Observability/loki-writes`, `Observability/loki-chunks`, `Infrastructure/containers`, `Kubernetes/k8s-logs`, `Infrastructure/service-logs` | `Kubernetes/k8s-logs` reads k8s logs and events from the Alloy `k8s` receiver (`cluster="hy-k8s"`) |
 | 06-observability | `node-exporter` | `node-exporter` | `Infrastructure/node-exporter`, `Infrastructure/containers` | host network namespace, listener on the `obs_net` gateway |
 | 06-observability | `prometheus` | `prometheus` | `Observability/prometheus-overview`, `Infrastructure/containers`, `Kubernetes/k8s-global`, `Kubernetes/k8s-namespaces`, `Kubernetes/k8s-pods`, `Kubernetes/argocd`, `Kubernetes/istio-mesh`, `Kubernetes/istio-workload`, `Kubernetes/istio-control-plane` | `Kubernetes/*` read k8s metrics that hy-home.k8s sends by remote_write (`cluster="k3d-hyhome"`) |
-| 06-observability | `pushgateway` | none | `Infrastructure/containers` | stopped 2026-11-09: no producer pushes to it; add the scrape job with the first producer (GDE-0046) |
+| 06-observability | `pushgateway` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | stopped 2026-11-09: no producer pushes to it; add the scrape job with the first producer (GDE-0046) |
 | 06-observability | `pyroscope` | `pyroscope` | `Observability/pyroscope`, `Infrastructure/containers` |  |
 | 06-observability | `tempo` | `tempo` | `Observability/tempo-operational`, `Observability/tempo-reads`, `Observability/tempo-writes`, `Infrastructure/containers` |  |
 | 07-workflow | `airflow-apiserver` | `airflow-monitor` | `Applications/airflow`, `Infrastructure/containers` |  |
 | 07-workflow | `airflow-dag-processor` | `airflow-monitor` | `Applications/airflow`, `Infrastructure/containers` |  |
-| 07-workflow | `airflow-init` | none | `Infrastructure/containers` | container metrics and logs only |
+| 07-workflow | `airflow-init` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 07-workflow | `airflow-scheduler` | `airflow-monitor` | `Applications/airflow`, `Applications/airflow-db`, `Infrastructure/containers` |  |
 | 07-workflow | `airflow-statsd-exporter` | `airflow-monitor` | `Applications/airflow`, `Infrastructure/containers` |  |
 | 07-workflow | `airflow-triggerer` | `airflow-monitor` | `Applications/airflow`, `Infrastructure/containers` |  |
 | 07-workflow | `airflow-worker` | `airflow-monitor` | `Applications/airflow`, `Infrastructure/containers` |  |
-| 07-workflow | `blog-ingestion` | none | `Infrastructure/containers` | own `blog-ingestion` profile; container metrics and logs only, receipt counts via Gateway `/v1/summary` |
+| 07-workflow | `blog-ingestion` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | own `blog-ingestion` profile; container metrics and logs only, receipt counts via Gateway `/v1/summary` |
 | 07-workflow | `flower` | `flower` | `Applications/flower`, `Infrastructure/containers` | opt-in `airflow-flower`; job `expected_state` is `off` until started |
 | 07-workflow | `n8n` | `n8n-monitor` | `Applications/n8n-system-health`, `Applications/n8n-workflow-analytics`, `Applications/hermes-research`, `Infrastructure/containers` | `Applications/hermes-research`는 Hermes 플러그인이 node-exporter textfile로 쓰는 지표(SPEC-0265) |
-| 07-workflow | `n8n-task-runner-worker` | none | `Infrastructure/containers` | container metrics and logs only; its isolated runner network keeps Gatus out |
-| 07-workflow | `n8n-worker` | none | `Infrastructure/containers` | queue load comes from `n8n_scaling_mode_queue_jobs_*` on the `n8n` job |
-| 07-workflow | `n8n-sandbox-api` | none | `Infrastructure/containers` | container metrics and logs only; the service's own metrics are off |
-| 07-workflow | `n8n-sandbox-certs` | none | `Infrastructure/containers` | one-shot job; logs only |
-| 07-workflow | `n8n-sandbox-runner-1` | none | `Infrastructure/containers` | container metrics and logs only; inner sandbox containers are not scraped |
-| 08-ai | `crawl4ai` | none | `Infrastructure/containers` | container metrics and logs only |
-| 08-ai | `crawl4ai-egress` | none | `Infrastructure/containers` | container metrics and logs only; egress decisions in its log |
-| 08-ai | `crawl4ai-loopback` | none | `Infrastructure/containers` | container metrics and logs only |
+| 07-workflow | `n8n-task-runner-worker` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; its isolated runner network keeps Gatus out |
+| 07-workflow | `n8n-worker` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | queue load comes from `n8n_scaling_mode_queue_jobs_*` on the `n8n` job |
+| 07-workflow | `n8n-sandbox-api` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; the service's own metrics are off |
+| 07-workflow | `n8n-sandbox-certs` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | one-shot job; logs only |
+| 07-workflow | `n8n-sandbox-runner-1` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; inner sandbox containers are not scraped |
+| 08-ai | `crawl4ai` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
+| 08-ai | `crawl4ai-egress` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; egress decisions in its log |
+| 08-ai | `crawl4ai-loopback` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 08-ai | `ollama-exporter` | `ollama-exporter` | `Applications/ollama`, `Infrastructure/containers` | 서버 B의 Ollama(`192.168.0.22:11434`)를 읽는다(ADR-0064) |
-| 09-platform-ops | `backup-sqlite-export` | none | `Infrastructure/containers` | container metrics and logs only |
-| 11-quality | `conftest` | none | `Infrastructure/containers` | container metrics and logs only |
+| 09-platform-ops | `backup-sqlite-export` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
+| 11-quality | `conftest` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 11-quality | `k6` | k6 remote write | `Infrastructure/k6`, `Infrastructure/containers` |  |
-| 09-platform-ops | `opentofu` | none | `Infrastructure/containers` | container metrics and logs only |
-| 11-quality | `pact-broker` | none | `Infrastructure/containers` | container metrics and logs only |
-| 11-quality | `pact-broker-db-provision` | none | `Infrastructure/containers` | container metrics and logs only |
+| 09-platform-ops | `opentofu` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
+| 11-quality | `pact-broker` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
+| 11-quality | `pact-broker-db-provision` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 09-platform-ops | `registry` | `registry` | `Infrastructure/docker-registry`, `Infrastructure/containers` |  |
-| 09-platform-ops | `renovate` | none | `Infrastructure/containers` | container metrics and logs only |
-| 09-platform-ops | `restic` | none | `Infrastructure/containers` | container metrics and logs only |
-| 09-platform-ops | `restic-offsite` | none | `Infrastructure/containers` | container metrics and logs only |
-| 11-quality | `wiremock` | none | `Infrastructure/containers` | container metrics and logs only |
-| 11-quality | `mailpit` | none | `Infrastructure/containers` | container metrics and logs only |
-| 06-observability | `dozzle` | none | `Infrastructure/containers` | container metrics and logs only |
-| 08-ai | `mlflow` | none | `Infrastructure/containers` | container metrics and logs only |
-| 08-ai | `mlflow-db-provision` | none | `Infrastructure/containers` | container metrics and logs only |
-| 08-ai | `open_notebook` | none | `Infrastructure/containers` | container metrics and logs only |
-| 04-data | `redisinsight` | none | `Infrastructure/containers` | container metrics and logs only |
-| 08-ai | `searxng` | Prometheus job `searxng` (`/metrics`, basic auth) | `Infrastructure/containers` | engine statistics from SearXNG OpenMetrics, container metrics and logs |
-| 08-ai | `surrealdb` | none | `Infrastructure/containers` | container metrics and logs only |
+| 09-platform-ops | `renovate` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
+| 09-platform-ops | `restic` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
+| 09-platform-ops | `restic-offsite` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
+| 11-quality | `wiremock` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
+| 11-quality | `mailpit` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
+| 06-observability | `dozzle` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
+| 08-ai | `mlflow` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
+| 08-ai | `mlflow-db-provision` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
+| 08-ai | `open_notebook` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
+| 04-data | `redisinsight` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
+| 08-ai | `searxng` | Prometheus job `searxng` (`/metrics`, basic auth) | `Infrastructure/containers`, `Applications/searxng` | engine statistics from SearXNG OpenMetrics, container metrics and logs |
+| 08-ai | `surrealdb` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 
 독립 LAB의 `lab-locust-master`와 `lab-locust-worker`는 이 root 관측 범위에 포함하지 않으며, 위 표는 `hy-home-infra`만 유지한다.
 
@@ -272,6 +272,8 @@ project/run/attempt는 SQL literal escaping을 사용하고 결과는 500행으�
 | `Kubernetes/istio-workload` | `hyhome-istio-workload` | istio/istio (release tag matching the running Istio, in the dashboard description) `istio-workload-dashboard.json` (Apache-2.0); empty until `istio_requests_total` reaches HOME (k8s side open item) |
 | `Kubernetes/istio-control-plane` | `hyhome-istio-control-plane` | istio/istio (release tag matching the running Istio, in the dashboard description) `pilot-dashboard.gen.json` (Apache-2.0) |
 | `Kubernetes/k8s-logs` | `hyhome-k8s-logs` | Local dashboard: no external dashboard matches the `cluster="hy-k8s"` Loki labels the Alloy `k8s` receiver sets |
+| `Applications/searxng` | `hyhome-searxng` | Local dashboard: no external dashboard matches the SearXNG OpenMetrics engine statistics |
+| `Infrastructure/service-logs` | `hyhome-service-logs` | Local dashboard: Docker logs of the `hy-home-infra` services from Loki, for services without metrics |
 | `Applications/airflow` | `hyhome-airflow` | monitoring-mixins apache-airflow/apache-airflow-overview.json (2026-03-26) |
 | `Applications/airflow-db` | `hyhome-airflow-db` | Local dashboard: no external dashboard matches airflow metadata database (read-only) |
 | `Applications/flower` | `hyhome-flower` | Local dashboard: no external dashboard matches flower |
