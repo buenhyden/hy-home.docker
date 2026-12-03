@@ -63239,6 +63239,53 @@
           "current_version": null,
           "candidate_version": null
         }
+      },
+      "searxng-gate": {
+        "task": "SPEC-0212-TSK-0052",
+        "reviewed_at": "2026-11-10T21:47:20.284064+00:00",
+        "reviewed_subject": {
+          "declaration": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
+          "source_input_sha256": "8d9a03443e5e02cdb00a9644de4d97d7d7635c789e3b092b74bc01d538784f02",
+          "assessment_version": "python:3.15.2-alpine@sha256:a0f2e268f2ce8f3709611a90054ec6a8ae31f6251f5896b8648b9bb99835e30a",
+          "version_binding_note": "Same-tag registry digest refresh on 2026-11-24; the version-based assessment carries over and runtime contents were not newly inspected."
+        },
+        "security_applicability": "NOT_AFFECTED",
+        "bounded_research_applicability": "NOT_AFFECTED",
+        "source_action": "retain",
+        "security_decision": "not-affected",
+        "advisory_refs": [
+          "https://www.python.org/downloads/release/python-3152/"
+        ],
+        "concrete_advisory_refs": [
+          "https://www.python.org/downloads/release/python-3152/"
+        ],
+        "advisory_discovery": [],
+        "coverage_limits": [
+          "Scope: explicitly reviewed official advisories and bound direct/named components only; this is not full-image or transitive/OS vulnerability clearance.",
+          "No new image pull/build/scan, signature/provenance/SBOM execution, compatibility/recovery trial, deployment, credential or runtime operation occurred."
+        ],
+        "reason": "Selected CPython 3.15.2 contains the current official security fixes.",
+        "next_action": "Keep the digest; run exact-image SBOM/OS-package verification before a full-image claim.",
+        "lookup_ref": "release-lookups.json#/master_20261111_advisory_review/research_packets/data",
+        "latest_disposition": {
+          "action": "retain-current-version",
+          "target_retained": "3.15.2",
+          "observed_latest": "3.15.2",
+          "previous_gate_missing": [],
+          "reason": "Current submitted candidate matches the observed selected channel; separate security/artifact residuals remain.",
+          "next_action": "Keep the digest; run exact-image SBOM/OS-package verification before a full-image claim."
+        },
+        "operational_execution": "NOT_RUN",
+        "owner": "SPEC-0212-TSK-0052 W109; W110 exact artifacts, n8n full-image criterion60 remains TSK-0041",
+        "previous_security_fields": {
+          "reviewed_at": null,
+          "decision": null,
+          "affected_confirmed": null,
+          "reason": null,
+          "advisory_urls": [],
+          "current_version": null,
+          "candidate_version": null
+        }
       }
     },
     "companion_evidence_refs": {
@@ -79324,6 +79371,28 @@
           "release_url": null,
           "current_declared": "hy-home/blog-ingestion:bcefdc0c0bc4fced9c47d0624d6ca815ddbcaf48",
           "decision": "defer"
+        }
+      },
+      "searxng-gate": {
+        "component": "cpython",
+        "current_version": "3.15.2",
+        "latest_version": "3.15.2",
+        "latest_published_at": "2026-10-25",
+        "release_url": "https://www.python.org/api/v2/downloads/release/?is_published=true",
+        "advisory_sources": [
+          "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
+          "https://www.python.org/api/v2/downloads/release/?is_published=true"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: python:3.15.2-alpine runs the latest CPython 3.15 release; python/cpython publishes no repository advisory affecting it. Alpine OS packages are not covered by this review.",
+        "previous_row_fields": {
+          "target_version": "3.15.2",
+          "latest_version": "3.15.2",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://www.python.org/downloads/release/python-3152/",
+          "current_declared": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
+          "decision": "not-affected"
         }
       }
     },
