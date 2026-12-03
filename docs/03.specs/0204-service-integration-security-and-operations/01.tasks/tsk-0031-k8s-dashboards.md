@@ -1,6 +1,6 @@
 ---
 title: "k8s Grafana Dashboards Task"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -80,10 +80,11 @@ On 2026-12-03 the user asked, in this chat, to add Grafana dashboards for k8s, d
 | E02 | 32 | W92 | method=observation; tool=Prometheus API; command=each panel query with variables resolved from live label values | Live HOME, 2026-12-03 | PASS | Queries with data: Global 28/57, Namespaces 37/51, Pods 16/40, Argo CD 40/42 (10/42 before the job mapping), Istio Mesh 3/12, Istio Workload 0/71, Istio Control Plane 12/23; the empty ones have the causes listed under Blockers and Decisions | required | - |
 | E03 | 32 | W92 | method=observation; tool=Loki API; command=the four k8s-logs range queries over the last hour | Live HOME, 2026-12-03 | PASS | All return data: 10, 1, 25 and 1 series | required | - |
 | E04 | 32 | W92 | method=observation; tool=Grafana; command=after merge and a grafana restart, open the Kubernetes folder | Live HOME | NOT_RUN | Waits for the merge and an approved grafana restart | required | - |
+| E05 | 32 | W92 | method=observation; tool=Grafana; command=after merge and a grafana restart, open the Kubernetes folder | Live HOME, `main` `1645df092`, 2026-12-03, after `docker compose -p hy-home-infra --profile obs up -d --no-deps --force-recreate grafana` | PASS | grafana healthy; its log shows dashboard provisioning finished with no error; the owner saw the Kubernetes folder in Grafana | required | E04 |
 
 ##### Resolution Links
 
-No row resolves another.
+E05 resolves E04 with the same check.
 
 #### Acceptance Decision
 
@@ -91,11 +92,11 @@ No row resolves another.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 32 | pending | E01,E02,E03,E04 | Waits for the live Grafana load and owner acceptance | @buenhyden |
+| 32 | pending | E01,E02,E03,E04,E05 | Live load observed; waits for owner acceptance | @buenhyden |
 
 ##### Remaining Conditions
 
-The live Grafana load (E04) and owner acceptance.
+Owner acceptance.
 
 #### Handoff
 
