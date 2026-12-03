@@ -253,6 +253,11 @@ class GateTests(unittest.TestCase):
                 "https://user:pw@example.com/",
                 "https://exa mple.com/",
                 "http://0x7f000001/",
+                "http://127.1/",
+                "http://0x7f.0.0.1/",
+                "http://0177.0.0.1/",
+                "http://10.1/",
+                "https://host.123/",
             )
         ]
         for body in bodies:

@@ -75,7 +75,7 @@ The 0.9.6 `AuthGateMiddleware` passes `/health`, `/token`, `/`, the exact `/moni
 
 ###### Security review and fixes
 
-An automated review of the first commit found that a replaced consumer file could keep serving the old list and that an over-long digit header or a non-string `profile_id` raised an uncaught error. Fixed in `6041a1079`: the cache keys on inode, size and nanosecond mtime, the runbook requires an in-place edit or a gate recreate, digits are bounded before `int()`, nested JSON and non-string profiles are refused, and any other error returns a classified 500 that logs the type only. RED on the previous gate and GREEN after were both observed.
+An automated review of the first commit found that a replaced consumer file could keep serving the old list and that an over-long digit header or a non-string `profile_id` raised an uncaught error. Fixed in `6041a1079`: the cache keys on inode, size and nanosecond mtime, the runbook requires an in-place edit or a gate recreate, digits are bounded before `int()`, nested JSON and non-string profiles are refused, and any other error returns a classified 500 that logs the type only. RED on the previous gate and GREEN after were both observed. A second review found that a non-canonical IPv4 host such as `127.1` or `0x7f.0.0.1` passed the hostname branch although browsers read it as an address; the last label must now be an alphabetic TLD or an IDN label. RED (`127.1` got 200) and GREEN were observed; the egress gateway's own pinning still applies behind it.
 
 ###### Policy and inventory
 
@@ -104,6 +104,7 @@ POL-0091-R9 forbade any route; the confirmed Q07 decision supersedes it, so R9 n
 | E03 | AC-0033 | W32 | automated | Gate on `d8222ec6b` | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_crawl4ai_gate` | 1 | FAIL | Witnessed RED: the two new hostile-input and replaced-list tests fail on the previous gate | true | - |
 | E04 | AC-0033 | W32 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_crawl4ai_gate` | 0 | PASS | 15 gate tests | true | E03 |
 | E06 | AC-0033 | W32 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_crawl4ai_egress tests.validation.test_interface_policy tests.lib.test_surface_ownership` | 0 | PASS | Egress, ledger and surface suites; 6 opt-in rehearsals skipped (NOT_RUN) | true | - |
+| E07 | AC-0033 | W32 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_crawl4ai_gate.GateTests.test_caller_config_and_private_targets_are_refused` | 0 | PASS | Non-canonical IPv4 hosts and numeric TLDs refused with 400 after a witnessed RED on the previous gate | true | - |
 | E05 | AC-0033 | W32 | automated | Candidate | Python 3.12 | `check-interface-policy.py`; `validate-docker-compose.sh` (crawl4ai); `check-template-security-baseline.sh`; `check-all-hardening.sh`; `check-operations-catalog.py` | 0 | PASS | 85 services, 152 interfaces, 0 violations; Compose 4 services; 0 findings; hardening and catalog pass | true | - |
 
 ##### Resolution Links
@@ -116,7 +117,7 @@ E04 resolves E03 with the same check.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0033 | accept | pending | E01,E02,E04,E05,E06 | #remaining-conditions | - | @buenhyden | - |
+| AC-0033 | accept | pending | E01,E02,E04,E05,E06,E07 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

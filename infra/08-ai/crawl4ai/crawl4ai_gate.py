@@ -183,8 +183,13 @@ def check_url(value):
     try:
         address = ipaddress.ip_address(host)
     except ValueError:
+        # A name, not a literal: browsers also read 127.1 or 0x7f.0.0.1 as
+        # IPv4, so the last label must be an alphabetic TLD (or IDN xn--).
         return (
-            "." in host and host != "localhost" and not host.endswith(BLOCKED_SUFFIXES)
+            "." in host
+            and not host.endswith(BLOCKED_SUFFIXES)
+            and re.fullmatch(r"[a-z]{2,63}|xn--[a-z0-9-]{1,59}", host.rsplit(".", 1)[1])
+            is not None
         )
     return address.version == 4 and address.is_global
 
