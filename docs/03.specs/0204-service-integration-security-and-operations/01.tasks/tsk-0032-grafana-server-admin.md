@@ -1,8 +1,8 @@
 ---
 title: "Grafana Server Admin Mapping Task"
-version: "0.1.1"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -63,6 +63,7 @@ On 2026-12-03 the user reported, in this chat, that Connections > Add new connec
 | --- | --- | --- | --- |
 | SPEC-0204-TSK-0032 | draft | ready | #inputs-and-authority |
 | SPEC-0204-TSK-0032 | ready | in-progress | #work-performed |
+| SPEC-0204-TSK-0032 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -90,11 +91,11 @@ E02 resolves E01 and E04 resolves E03 with the same check.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 33 | pending | E01,E02,E03,E04 | Live readback observed; waits for owner acceptance | @buenhyden |
+| 33 | accepted | E01,E02,E03,E04 | Accepted by the owner | @buenhyden |
 
 ##### Remaining Conditions
 
-Owner acceptance.
+The owner, @buenhyden, accepted this criterion in chat on 2026-12-03 ("accept criteria 32 and 33"). None remain.
 
 #### Handoff
 

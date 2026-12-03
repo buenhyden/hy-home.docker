@@ -1,8 +1,8 @@
 ---
 title: "k8s Grafana Dashboards Task"
-version: "0.1.1"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -64,6 +64,7 @@ On 2026-12-03 the user asked, in this chat, to add Grafana dashboards for k8s, d
 | --- | --- | --- | --- |
 | SPEC-0204-TSK-0031 | draft | ready | #inputs-and-authority |
 | SPEC-0204-TSK-0031 | ready | in-progress | #work-performed |
+| SPEC-0204-TSK-0031 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -92,11 +93,11 @@ E05 resolves E04 with the same check.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 32 | pending | E01,E02,E03,E04,E05 | Live load observed; waits for owner acceptance | @buenhyden |
+| 32 | accepted | E01,E02,E03,E04,E05 | Accepted by the owner | @buenhyden |
 
 ##### Remaining Conditions
 
-Owner acceptance.
+The owner, @buenhyden, accepted this criterion in chat on 2026-12-03 ("accept criteria 32 and 33"). None remain.
 
 #### Handoff
 
