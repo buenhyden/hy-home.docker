@@ -441,6 +441,22 @@ class SecondaryListenerContractTests(unittest.TestCase):
         environment = self.services["grafana"]["environment"]
         self.assertEqual("false", environment.get("GF_PLUGINS_PREINSTALL_AUTO_UPDATE"))
 
+    def test_keycloak_admins_become_grafana_server_admins(self) -> None:
+        # Grafana grants Server Admin (plugins:install) only when
+        # role_attribute_path returns 'GrafanaAdmin' and assignment is allowed;
+        # there is no separate grafana_admin_attribute_path setting.
+        environment = self.services["grafana"]["environment"]
+        role = environment["GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH"]
+        self.assertTrue(
+            role.startswith("contains(groups[*], '/admins') && 'GrafanaAdmin'")
+        )
+        self.assertEqual(
+            "true", environment["GF_AUTH_GENERIC_OAUTH_ALLOW_ASSIGN_GRAFANA_ADMIN"]
+        )
+        self.assertNotIn(
+            "GF_AUTH_GENERIC_OAUTH_GRAFANA_ADMIN_ATTRIBUTE_PATH", environment
+        )
+
     def test_grafana_metrics_require_basic_auth(self) -> None:
         # Grafana serves /metrics on the routed port 3000, so it cannot be
         # bound apart; built-in basic auth guards it instead (SPEC-0267).

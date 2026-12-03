@@ -1,6 +1,6 @@
 ---
 title: "Service Integration, Security, and Operations Specification"
-version: "2.11.0"
+version: "2.12.0"
 type: "sdlc/spec"
 status: "approved"
 owner: "@buenhyden"
@@ -720,6 +720,12 @@ Missing permission or target defers only the dependent operation.
     from Loki (`cluster="hy-k8s"`). Each records its source and licence, passes
     the dashboard contract, and has its queries checked against live data, with
     panels that stay empty for a known missing metric named. TSK-0031 owns W92.
+33. A Keycloak `/admins` member signs in to Grafana as Server Admin, so the
+    plugin catalog can install and update plugins: the role path returns
+    `GrafanaAdmin` for `/admins` with server-admin assignment allowed, the
+    unsupported `GF_AUTH_GENERIC_OAUTH_GRAFANA_ADMIN_ATTRIBUTE_PATH` key is
+    gone, and POL-0041 records that and the decision not to use Administration
+    > Provisioning (Git Sync). TSK-0032 owns W93.
 <!-- markdownlint-enable MD029 -->
 
 ##### Evidence Requirements
