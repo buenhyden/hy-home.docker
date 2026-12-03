@@ -136,6 +136,7 @@ class GateTests(unittest.TestCase):
             {"success": True, "results": [page(u) for u in body["urls"]]},
         )
         self.gate._host_not_before.clear()
+        self.gate._consumer_calls.clear()
         self.write_consumers(revoke=("old",))
 
     def call(
@@ -402,6 +403,37 @@ class GateTests(unittest.TestCase):
         os.utime(replacement, ns=(stamp, stamp))
         os.replace(replacement, self.consumers)
         self.assertEqual(401, self.call({"urls": ["https://example.com/"]})[0])
+
+    def test_consumer_rate_and_global_in_flight_caps_refuse_without_queueing(self):
+        rate = self.gate.CONSUMER_RATE
+        try:
+            self.gate.CONSUMER_RATE = 2
+            self.gate._consumer_calls.clear()
+            codes = [
+                self.call({"urls": [f"https://r{i}.example/"]})[0] for i in range(3)
+            ]
+            self.assertEqual([200, 200, 429], codes)
+            # another consumer has its own window
+            self.assertEqual(
+                200, self.call({"urls": ["https://r9.example/"]}, token="n8n")[0]
+            )
+        finally:
+            self.gate.CONSUMER_RATE = rate
+            self.gate._consumer_calls.clear()
+        held = [
+            self.gate._in_flight.acquire(blocking=False)
+            for _ in range(self.gate.MAX_IN_FLIGHT)
+        ]
+        try:
+            self.assertTrue(all(held))
+            status, payload, response = self.call({"urls": ["https://busy.example/"]})
+            self.assertEqual(429, status)
+            self.assert_error(payload, "local_policy", "DEFERRED")
+            self.assertIsNotNone(response.getheader("Retry-After"))
+        finally:
+            for _ in held:
+                self.gate._in_flight.release()
+        self.assertEqual(3, len(FakeCrawler.requests))
 
     def test_retry_after_dates_and_bad_values_are_bounded(self):
         now = 1_000_000_000

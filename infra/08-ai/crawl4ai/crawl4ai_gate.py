@@ -47,6 +47,11 @@ MAX_URLS = 5
 MAX_URL_LENGTH = 2048
 MAX_RESPONSE = 8 * 1024 * 1024
 HOST_WAIT_SECONDS = 5.0
+# Each crawl may hold a Chromium page: bound them across all consumers, and
+# bound each consumer's request rate (Traefik keeps the one shared limiter).
+MAX_IN_FLIGHT = 3
+CONSUMER_RATE = 30  # requests per CONSUMER_WINDOW seconds
+CONSUMER_WINDOW = 60.0
 DEFAULT_RETRY_AFTER = 60
 MAX_RETRY_AFTER = 3600
 TOKEN = re.compile(r"Bearer ([A-Za-z0-9._~+/=-]{16,512})")
@@ -98,6 +103,8 @@ CHALLENGE_MARKERS = (
 _state_lock = threading.Lock()
 _host_locks: dict[str, threading.Lock] = {}
 _host_not_before: dict[str, float] = {}
+_in_flight = threading.BoundedSemaphore(MAX_IN_FLIGHT)
+_consumer_calls: dict[str, list[float]] = {}
 _consumers_cache: tuple[tuple | None, list | None] = (None, None)
 
 
@@ -473,15 +480,44 @@ def call_upstream(urls, profile, deadline):
     return results
 
 
-def crawl(urls, profile_id):
+def admit(consumer_id):
+    """Refuse past the consumer's rate or the global in-flight cap, never queue."""
+    now = time.monotonic()
+    with _state_lock:
+        calls = [
+            t for t in _consumer_calls.get(consumer_id, []) if now - t < CONSUMER_WINDOW
+        ]
+        if len(calls) >= CONSUMER_RATE:
+            _consumer_calls[consumer_id] = calls
+            wait = max(1, int(CONSUMER_WINDOW - (now - calls[0])) + 1)
+            raise GateError(
+                429, "local_policy", "DEFERRED", "gate", retry_after_seconds=wait
+            )
+        calls.append(now)
+        _consumer_calls[consumer_id] = calls
+    if not _in_flight.acquire(blocking=False):
+        raise GateError(
+            429,
+            "local_policy",
+            "DEFERRED",
+            "gate",
+            retry_after_seconds=int(HOST_WAIT_SECONDS),
+        )
+
+
+def crawl(urls, profile_id, consumer_id="-"):
     profile = PROFILES[profile_id]
     deadline = time.monotonic() + profile["deadline_seconds"]
-    held = reserve_hosts({_host_of(url) for url in urls}, deadline)
+    admit(consumer_id)
     try:
-        results = call_upstream(urls, profile, deadline)
+        held = reserve_hosts({_host_of(url) for url in urls}, deadline)
+        try:
+            results = call_upstream(urls, profile, deadline)
+        finally:
+            for lock in held:
+                lock.release()
     finally:
-        for lock in held:
-            lock.release()
+        _in_flight.release()
     by_url = {r.get("url"): r for r in results if isinstance(r, dict)}
     out = []
     for url in urls:
@@ -569,7 +605,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if not re.fullmatch(r"[0-9]{1,6}", length) or int(length) > MAX_BODY:
                 raise GateError(413, "local_policy", "POLICY_DENIED", "gate")
             urls, profile_id = parse_request(self.rfile.read(int(length)), consumer)
-            results = crawl(urls, profile_id)
+            results = crawl(urls, profile_id, consumer_id)
             self._send(
                 200,
                 {
