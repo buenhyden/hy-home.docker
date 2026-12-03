@@ -35,7 +35,7 @@ CLASSES = {
 }
 STATUSES = {"NO_CHANGE", "NOT_RUN", "HANDOFF", "BLOCKED"}
 ROUTED = {"lan-traefik-http", "lan-traefik-tcp-udp", "inactive-optional"}
-OWNERS = {"NET-W02", "NET-W03", "NET-W04", "D-CLIENT", "D-N8N"}
+OWNERS = {"NET-W02", "NET-W03", "NET-W04", "D-CLIENT", "D-N8N", "D-OBS"}
 CLIENT_STATUSES = {
     "VERIFIED",
     "UNSUPPORTED",

@@ -15,6 +15,7 @@ parent_ids:
 implementation_services:
   infra/08-ai/searxng/docker-compose.yml:
   - searxng
+  - searxng-gate
 created: "2026-11-18"
 next_review_at: "2027-05-17"
 ---

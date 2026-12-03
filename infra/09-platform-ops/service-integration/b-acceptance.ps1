@@ -43,7 +43,7 @@ $Cases = @(
     Case "$h/inactive" $h '/' @(404)
   }
   # Machine APIs with a wrong credential.
-  Case 'searxng/router/searxng-api' 'searxng' '/search?q=probe&format=json' @(401) 'GET' '' @{ Authorization = $Dummy }
+  Case 'searxng-gate/router/searxng-api' 'searxng' '/search?q=probe&format=json' @(401) 'GET' '' @{ Authorization = $Dummy }
   Case 'prometheus/router/prometheus-api' 'prometheus' '/api/v1/query?query=up' @(401) 'GET' '' @{ Authorization = $Dummy }
   Case 'qdrant/router/qdrant-api' 'qdrant' '/collections/vault-notes' @(401) 'GET' '' @{ Authorization = $Dummy }
   Case 'crawl4ai-gate/router/crawl4ai-api' 'crawl4ai' '/crawl' @(401) 'POST' '' @{ Authorization = $Dummy }
