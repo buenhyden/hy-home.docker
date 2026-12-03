@@ -869,10 +869,12 @@ class IsolatedRunnerTests(unittest.TestCase):
         return _n8n(
             self.folder, script,
             "--name", "n8n-e08", "--network", self.NETWORK,
-            "-e", "N8N_RUNNERS_ENABLED=true", "-e", "N8N_RUNNERS_MODE=external",
+            "-e", "N8N_RUNNERS_MODE=external",
             "-e", f"N8N_RUNNERS_AUTH_TOKEN={token}",
             "-e", "N8N_RUNNERS_BROKER_LISTEN_ADDRESS=0.0.0.0",
-            "-e", "N8N_RUNNERS_TASK_REQUEST_TIMEOUT=20",
+            # The broker listens only after the import; the runner's readiness
+            # retry backs off to 26 s, so 20 s could expire before it connects.
+            "-e", "N8N_RUNNERS_TASK_REQUEST_TIMEOUT=60",
         )  # fmt: skip
 
     def test_the_runner_refuses_host_secret_module_peer_and_egress(self):

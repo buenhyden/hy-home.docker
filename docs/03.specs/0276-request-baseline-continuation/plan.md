@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.25.0
+version: 0.26.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -88,10 +88,11 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W22 | Align consumer documents and hand off open Wiki items for P12-T05 of LLM Wiki v6.5 | None | TSK-0022 | RUN-0112, this package | AC-0023 | C-23 |
 | W23 | Re-review C01 to C12 against main, add the D04A workspace check to the capture store and refresh the P16 ledger | None | TSK-0023 | `scripts/lib/hooks/session_capture.py`, its tests, SPEC-0212 TSK-0114, this package | AC-0024 | C-24 |
 | W24 | Re-judge the accepted Wiki-consumption features for P12-I01 of LLM Wiki v6.7 | None | TSK-0024 | This package | AC-0025 | C-25 |
+| W25 | Re-judge the legacy and retired Wiki-consumption items for P12-L01 of LLM Wiki v6.7 and remove the deprecated runner setting from the isolated harness | None | TSK-0025 | `tests/validation/test_wiki_dispatch.py`, this package | AC-0026 | C-26 |
 
 ##### Dependency Edges
 
-W1 to W24 are independent. Rollback is reverting each merge commit.
+W1 to W25 are independent. Rollback is reverting each merge commit.
 
 #### Verification Plan
 
@@ -122,6 +123,7 @@ W1 to W24 are independent. Rollback is reverting each merge commit.
 | C-23 | Direct consumer documents state the current fencing and dispatch behaviour, and every open Wiki item has an owner, an environment axis and a resume condition | Document checks and a search for stale statements | Repository | After the change | Automated and review |
 | C-24 | The C01 to C12 requirements are met or carry an owner, the capture store refuses another workspace's store before any write, and the ledger states the current readiness | Capture store regressions with RED and GREEN, the store suites, document checks and a read-only audit | Repository | After the change | Automated and review |
 | C-25 | Each accepted feature keeps or changes its disposition with source acceptance, current evidence and owner, and open Wiki items stay with their owners | The Wiki suites, private readiness, backup and memory observation, document checks and a read-only review | Repository and host observation | After the change | Automated and review |
+| C-26 | Each item keeps or changes its disposition with consumers, retention and evidence, the deprecated setting is gone from its only consumer, and the isolated runner tests pass repeatedly | Repository and host search, the isolated runner tests before and after, the Wiki suites and document checks | Repository and host observation | After the change | Automated and review |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 
