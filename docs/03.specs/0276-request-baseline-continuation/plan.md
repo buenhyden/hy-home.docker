@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.28.0
+version: 0.29.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -91,10 +91,11 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W25 | Re-judge the legacy and retired Wiki-consumption items for P12-L01 of LLM Wiki v6.7 and remove the deprecated runner setting from the isolated harness | None | TSK-0025 | `tests/validation/test_wiki_dispatch.py`, this package | AC-0026 | C-26 |
 | W26 | Refresh the Docker Wiki readiness map for P12-T01 of LLM Wiki v6.7, with the Kafka baseline and the server display names | None | TSK-0026 | `infra/09-platform-ops/service-integration/interface-policy.json`, this package | AC-0027 | C-27 |
 | W27 | Re-judge the Wiki resource contract for P12-T02 of LLM Wiki v6.7 and refuse Wiki resources on Kafka while it is not selected | None | TSK-0027 | `scripts/validation/check-wiki-consumer.py`, its tests, `wiki-consumer.json` and its README, this package | AC-0028 | C-28 |
+| W28 | Re-judge the Wiki dispatch engine for P12-T03 of LLM Wiki v6.7 on the installed n8n | None | TSK-0028 | `tests/validation/test_wiki_dispatch.py`, this package | AC-0029 | C-29 |
 
 ##### Dependency Edges
 
-W1 to W27 are independent. Rollback is reverting each merge commit.
+W1 to W28 are independent. Rollback is reverting each merge commit.
 
 #### Verification Plan
 
@@ -128,6 +129,7 @@ W1 to W27 are independent. Rollback is reverting each merge commit.
 | C-26 | Each item keeps or changes its disposition with consumers, retention and evidence, the deprecated setting is gone from its only consumer, and the isolated runner tests pass repeatedly | Repository and host search, the isolated runner tests before and after, the Wiki suites and document checks | Repository and host observation | After the change | Automated and review |
 | C-27 | Each area keeps declaration, recorded operation and direct observation apart, the Kafka baseline is recorded without implying Wiki readiness, and the host identity carries the display names with stable IDs unchanged | Repository and host observation, the interface policy check and tests, the preparation and Wiki suites, document checks | Repository and host observation | After the change | Automated and review |
 | C-28 | Kafka stays unallocated for the Wiki and the checker refuses a Wiki resource on it, and the reused resource acceptances stay valid | The consumer contract tests with RED and GREEN, the Wiki suites, a read-only model observation and document checks | Repository and host observation | After the change | Automated and review |
+| C-29 | The accepted dispatch behaviour still holds on the installed images, Kafka and Code nodes are refused, and the workflow stays inactive and unbound | The isolated dispatch suites, a checker probe, the Wiki suites and document checks | Repository and isolated runtime | After the change | Automated and review |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 
