@@ -1,13 +1,13 @@
 ---
 title: "Crawl4AI Recovery Runbook"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-03"
 layer: "operations"
 artifact_id: "RUN-0091"
 parent_ids:
@@ -98,13 +98,16 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 
    ```bash
    docker compose --profile crawl4ai config --quiet
-   docker compose --profile crawl4ai ps -a crawl4ai crawl4ai-egress crawl4ai-loopback
-   docker compose --profile crawl4ai logs --tail=100 crawl4ai crawl4ai-egress crawl4ai-loopback
+   docker compose --profile crawl4ai ps -a crawl4ai crawl4ai-egress crawl4ai-gate crawl4ai-loopback
+   docker compose --profile crawl4ai logs --tail=100 crawl4ai crawl4ai-egress crawl4ai-gate crawl4ai-loopback
    ```
 
 2. `64` 종료는 토큰 시크릿이 없거나 16자 미만임을 의미한다. 크롤러가 시작되지 않고 기다리면 `crawl4ai-egress`의 healthcheck를 먼저 본다. 크롤링이 모두 실패하면 gateway log의 `egress refused` 줄에서 거절 사유(port, address, resolve)를 확인하고, 거절된 목적지를 허용하려고 gateway나 internal 네트워크를 완화하지 않는다.
 3. 토큰 노출 시: 서비스를 정지하고, `secrets/tools/crawl4ai/crawl4ai_api_token.txt`를
    승인된 secret 소유자 절차로 교체하고 컨슈머의 토큰을 함께 갱신한다. 단일 파일 secret inode가 바뀌면 소비자 컨테이너 재생성이 필요하다. 새 token의 허용과 기존 token의 거부를 값 비노출로 확인한다.
+   `crawl4ai_api_token`을 교체하면 `crawl4ai-gate`는 요청마다 파일을 다시 읽지만 inode가 바뀌면 gate도 재생성한다.
+   gate 소비자 토큰 노출·폐기 시: `secrets/tools/crawl4ai/crawl4ai_gate_consumers.json`에서 그 소비자의 `status`를 `revoked`로 바꾸거나 새 SHA-256으로 교체한다. gate는 파일 변경 시각이 바뀌면 재시작 없이 다시 읽는다. 새 토큰 값은 `secrets/tools/crawl4ai/consumers/<id>.token`(0600)에만 두고 소비자 설정으로 전달하며 출력·로그에 남기지 않는다. 같은 inode를 유지하려면 내용을 덮어쓰고, 바꿨다면 gate를 재생성한다. 폐기된 토큰의 401과 새 토큰의 200을 값 비노출로 확인한다.
+   gate의 503 `SERVICE_UNAVAILABLE`은 소비자 목록이나 upstream 토큰을 읽지 못한 닫힌 실패다. 파일·권한(`SECRETS_GID` 그룹 읽기)을 고친다.
 4. 반복적인 메모리 부족 재시작 시, `mem_limit`을 올리기 전에 호출자 측에서
    crawl 동시성을 낮춘다.
 5. 이미지나 gateway를 바꾼 뒤에는 시작 전에 격리 리허설을 실행한다. 모든 네트워크가 internal이고 대상은 로컬 fixture뿐이며, 끝나면 컨테이너와 네트워크를 지운다.

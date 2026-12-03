@@ -1,13 +1,13 @@
 ---
 title: "Crawl4AI 웹 크롤러"
-version: "2.0.0"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-03"
 created: "2026-09-21"
 ---
 
@@ -40,13 +40,13 @@ created: "2026-09-21"
 ##### Purpose
 
 Crawl4AI는 요청에 따라 임의의 URL을 가져오므로 서버 측 요청 위조(SSRF)에
-악용될 수 있습니다. 그래서 `crawl4ai`는 `internal: true` 네트워크에만 참여하고, 밖으로 나가는 유일한 길은 `crawl4ai-egress` gateway입니다. gateway는 DNS를 중계하면서 AAAA 질의에는 빈 응답을 주고, 전역 라우팅되는 IPv4의 80·443 포트만 허용하며, 확인한 주소로만 연결합니다. 이미지 안의 egress broker가 먼저 대상을 확인하고 고정한 뒤 `CRAWL4AI_UPSTREAM_PROXY`로 gateway에 연결합니다. 의도된 소비자는 Open Notebook의 원격 크롤러 설정이지만 현재는 주석 처리되어 있어 이를 사용하는 서비스가 없습니다. Lifecycle: **OPTIONAL**, `crawl4ai`에서만 선택됩니다. 이전 고정 이미지로 격리 리허설을 실행해 허용 목적지 수집과 private·metadata·redirect·subresource·호출자 proxy 거절, 직접 경로 없음을 확인했습니다(SPEC-0220). HOME 시작과 host 방화벽 적용은 하지 않았습니다.
+악용될 수 있습니다. 그래서 `crawl4ai`는 `internal: true` 네트워크에만 참여하고, 밖으로 나가는 유일한 길은 `crawl4ai-egress` gateway입니다. gateway는 DNS를 중계하면서 AAAA 질의에는 빈 응답을 주고, 전역 라우팅되는 IPv4의 80·443 포트만 허용하며, 확인한 주소로만 연결합니다. 이미지 안의 egress broker가 먼저 대상을 확인하고 고정한 뒤 `CRAWL4AI_UPSTREAM_PROXY`로 gateway에 연결합니다. Open Notebook의 원격 크롤러 설정은 주석 처리되어 있어 사용하지 않습니다. Lifecycle: **OPTIONAL**, `crawl4ai`에서만 선택됩니다. 이전 고정 이미지로 격리 리허설을 실행해 허용 목적지 수집과 private·metadata·redirect·subresource·호출자 proxy 거절, 직접 경로 없음을 확인했습니다(SPEC-0220). HOME 시작과 host 방화벽 적용은 하지 않았습니다.
 
 2026-10-26의 새 패치 후보는 cache freshness 요청의 proxy 경유, Chromium TLS
 검사와 untrusted 요청 본문 제한을 수정한 공식 보안 릴리스를 소스로 선택합니다.
 기존 격리 성공은 이전 이미지 입력의 역사이며 새 후보의 성공이 아닙니다. 새
 후보의 실제 TLS·SSRF·cache·응답 schema 검증과 HOME 실행은 NOT_RUN입니다.
-현재 consumer는 Hermes 리서치 수집의 대체 경로이며, `crawl4ai-loopback`이 `127.0.0.1:11235`를 `crawl4ai:11235`로만 전달합니다(POL-0091). 참조 adapter는 URL·cache mode·page timeout만 전달합니다.
+현재 consumer는 Hermes 리서치 수집의 대체 경로이며, `crawl4ai-loopback`이 `127.0.0.1:11235`를 `crawl4ai:11235`로만 전달합니다(POL-0091). 참조 adapter는 URL·cache mode·page timeout만 전달합니다. 사용자 결정 Q07에 따라 다른 호스트·프로그램용 기계 API는 `crawl4ai-gate`가 `https://crawl4ai.hy.home.arpa`의 `POST /crawl`만 받아 소비자별 bearer로 인증하고, upstream 토큰은 gate만 가집니다(SPEC-0273 TSK-0006). Hermes가 이 경로로 옮기고 loopback 소비자가 0이 되면 D-CLIENT가 `crawl4ai-loopback`을 정리합니다.
 토큰·internal 망·gateway·읽기 전용 root·tmpfs·사용자·자원 제한은 유지합니다.
 
 ###### Audience
@@ -67,6 +67,8 @@ Crawl4AI는 요청에 따라 임의의 URL을 가져오므로 서버 측 요청 
 .
 ├── docker-compose.yml  # crawl4ai, crawl4ai-egress and their three networks
 ├── egress_gateway.py   # DNS relay and forward proxy run by crawl4ai-egress
+├── crawl4ai_gate.py    # consumer-authenticated POST /crawl gate behind Traefik
+├── loopback_forwarder.py # 127.0.0.1:11235 forwarder for host consumers
 └── README.md
 ```
 
@@ -76,6 +78,7 @@ Crawl4AI는 요청에 따라 임의의 URL을 가져오므로 서버 측 요청 
 | --- | --- | --- | --- | --- |
 | 크롤링 API `crawl4ai:11235` (`crawl4ai_net`) | `crawl4ai` | `crawl4ai_net`에 승인 추가된 소비자(현재 Hermes 리서치 수집 대체 경로) | `crawl4ai_api_token` Bearer 토큰을 요구하며 페이지를 렌더링해 Markdown을 반환한다 | 복구는 RUN-0091을 따른다 |
 | Loopback 전달 `127.0.0.1:11235` | `crawl4ai-loopback` | Hermes 리서치 수집 | `127.0.0.1:11235`를 `crawl4ai:11235`로만 전달하며 참조 adapter는 URL·cache mode·page timeout만 보낸다 | Compose 헬스체크가 포트 11235 TCP 연결을 확인한다 |
+| 기계 API `https://crawl4ai.hy.home.arpa/crawl` (`crawl4ai-api`) | `crawl4ai-gate` | Hermes·OpenClaw·n8n worker(소비자별 bearer, D-CLIENT·D-N8N이 연결) | `POST /crawl`만, 본문은 `urls`(공개 http(s) 1~5개)와 서버 소유 `profile_id`; 결과는 URL별 `outcome`과 `web-access-error/1` 오류; Traefik retry 없음 | 무토큰·폐기 401, 다른 경로·방법·필드 404/405/400, 소비자 목록 누락 503(닫힌 실패), 응답 유실 504 `UNKNOWN_OUTCOME` |
 | Health `GET /health` | `crawl4ai` | Compose healthcheck | 설계상 인증 없이 API 응답 여부만 증명한다 | 브라우저 렌더링은 증명하지 않으며 복구는 RUN-0091을 따른다 |
 | Egress gateway `10.250.200.2:3128` 및 DNS 중계 | `crawl4ai-egress` | `crawl4ai`(`dns`와 `CRAWL4AI_UPSTREAM_PROXY`) | 전역 IPv4의 80·443만 허용하고 AAAA에는 빈 응답을 주며 확인한 주소로만 연결한다 | IPv6는 모두 거절하며 Compose 헬스체크가 `10.250.200.2:3128` TCP 연결을 확인한다 |
 
@@ -85,7 +88,7 @@ Crawl4AI는 요청에 따라 임의의 URL을 가져오므로 서버 측 요청 
 | Field | Value |
 | --- | --- |
 | Profile | `crawl4ai`만 해당; `ai`, `notebook`, HOME에서는 선택되지 않음 |
-| Network / port | `crawl4ai`는 `crawl4ai_net`(소비자용)과 `crawl4ai_egress_net`(`10.250.200.0/29`)에만 참여하며 둘 다 internal; 내부 `11235`를 `expose`로 노출; 호스트 포트·Traefik 라우트 없음. `crawl4ai-egress`(`10.250.200.2`)만 일반 bridge `crawl4ai_outbound_net`에 참여 |
+| Network / port | `crawl4ai`는 `crawl4ai_net`(소비자용)과 `crawl4ai_egress_net`(`10.250.200.0/29`)에만 참여하며 둘 다 internal; 내부 `11235`를 `expose`로 노출; 크롤러 자체의 호스트 포트·Traefik 라우트 없음. `crawl4ai-gate`는 `crawl4ai_net`과 internal `crawl4ai_ingress_net`(`10.250.54.0/24`, Traefik 전용)에 참여하고 `8080`만 expose. `crawl4ai-egress`(`10.250.200.2`)만 일반 bridge `crawl4ai_outbound_net`에 참여 |
 | Egress | 크롤러의 `dns`와 `CRAWL4AI_UPSTREAM_PROXY`가 gateway를 가리킴; gateway는 전역 IPv4의 80·443만 허용하고 IPv6는 모두 거절하며 host와 주소만 기록 |
 | Authentication | 시크릿 `crawl4ai_api_token`(AI-006)이 `CRAWL4AI_API_TOKEN`으로 내보내짐; protected data/admin API의 Bearer/JWT 인증과 health·root·monitor·token·UI/static 예외를 구분함; 정확한 버전별 범위와 `/token` 제한은 GDE/POL-0091 참조 |
 | Hardening | `template-infra-high`, `cap_drop: ALL`, `no-new-privileges`, tmpfs 작업 경로를 사용하는 읽기 전용 루트, `mem_limit: 4g`, 측정 기반 reservation 0.10 CPU·128 MiB(POL-0107), `pids_limit: 512`, 전용 `shm_size`. gateway는 `template-infra-readonly-low`, `65534:65534`, capability 대신 `net.ipv4.ip_unprivileged_port_start=53` |
