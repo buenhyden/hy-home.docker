@@ -136,10 +136,12 @@ POL-0110 gains R13 to R17 (gate, budget, result states, consumer interpretation,
 | E15 | AC-0034 | W33 | observation | HOME, 22:01Z | Docker Compose, curl | Dry runs, then `up -d --no-deps searxng-gate` and `traefik`; seven route codes before and after | 0 | PASS | Gate healthy; Traefik healthy; searxng, grafana, keycloak, prometheus, storybook 302, n8n 200, crawl4ai 404 before and after | true | - |
 | E16 | AC-0034 | W33 | observation | HOME through Traefik, 22:06Z | curl, Traefik log | Wrong credential on `/search` | 1 | FAIL | 302 instead of 401: "router defined multiple times" (old `searxng` labels), 22:01:38 to 22:07:33Z; no other-host request in that window | true | - |
 | E17 | AC-0034 | W33 | observation | HOME through Traefik, 22:07 to 22:09Z, gate `9cfefa6d7` | curl, `docker exec n8n wget` | Wrong credential; no credential; forged consumer header; n8n to the gate | 0 | PASS | 401; 302; 302; connection refused | true | - |
+| E18 | AC-0034 | W33 | automated | PR #1454 head `74c5e3a92` | GitHub Actions `CI Quality Gates` run 47219219878 | `candidate-core` | 1 | FAIL | Hosted: the derived tech-stack registry lacked the `searxng-gate` image | true | - |
+| E19 | AC-0034 | W33 | automated | PR #1454 head `9d03635ea` | GitHub Actions `CI Quality Gates` run 47220471865 | `candidate-core` | 0 | PASS | All candidate, CodeQL and GitGuardian checks pass after `sync-tech-stack-versions.sh --write` | true | E18 |
 
 ##### Resolution Links
 
-E13 resolves E12 with the same suite. E09 (failed start) was repaired by E10, which initialised the corrected settings before applying them, and E16 (dropped router) by recreating `searxng` with the new labels, observed in E17; their checks differ, so they are not formal resolutions.
+E13 resolves E12 with the same suite. E19 resolves E18 with the same hosted check. E09 (failed start) was repaired by E10, which initialised the corrected settings before applying them, and E16 (dropped router) by recreating `searxng` with the new labels, observed in E17; their checks differ, so they are not formal resolutions.
 
 #### Acceptance Decision
 
@@ -147,7 +149,7 @@ E13 resolves E12 with the same suite. E09 (failed start) was repaired by E10, wh
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0034 | accept | pending | E01,E02,E03,E05,E06,E08,E10,E11,E13,E14,E15,E17 | #remaining-conditions | - | @buenhyden | - |
+| AC-0034 | accept | pending | E01,E02,E03,E05,E06,E08,E10,E11,E13,E14,E15,E17,E19 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
