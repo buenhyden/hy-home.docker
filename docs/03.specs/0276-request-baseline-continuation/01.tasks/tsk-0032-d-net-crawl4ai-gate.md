@@ -88,6 +88,10 @@ On 2026-12-03, as the owner approved: the owner inserted the AI-016 metadata row
 
 The `DOCKER-USER` guard was not re-read: `sudo` needs a terminal. The owner's same-day verify (SPEC-0204 TSK-0030 E08) shows `HYHOME-LAN-GUARD` active on `enp4s0` for 3100, 3200, 4317, 4318, 4322 and 26379 with the installed copy equal to `main`; this work publishes no port and a container recreate does not flush that chain, so that observation is reused.
 
+###### Supply-chain ledger
+
+Hosted CI on `f6c201997` refused the SEC01 ledger: the new root service had no row and the `crawl4ai` and `traefik` Compose hashes moved. `crawl4ai-gate` runs the exact `python:3.15.2-alpine` pin of `crawl4ai-loopback`, so its ledger row, 2026-11-11 review, 2026-11-30 round entry and empty public-observation relation were copied from that row (they assess the shared image) with every artifact field left UNKNOWN or NOT_RUN; `ledger_rebind` then re-bound five rows and three include inputs, and its refresh record names the added service. No registry, signature, SBOM or scan was run for the pin; criterion 105 of SPEC-0212 keeps owning that.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -122,11 +126,13 @@ The `DOCKER-USER` guard was not re-read: `sudo` needs a terminal. The owner's sa
 | E15 | AC-0033 | W32 | automated | Candidate | Python 3.12 (.venv) unittest | The test modules of the seven selected operations, contract and integrity leaves (131 modules) | 1 | FAIL | 2,276 tests, 15 failures all in `test_secret_metadata_sync`, which fails identically on `main` on this host; the hosted 3.14.8 run is the authority (the local gate refuses this toolchain) | false | - |
 | E16 | AC-0033 | W32 | automated | Gate on `a40966c6f` then candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_crawl4ai_gate` | 0 | PASS | 16 tests; the cap test errors on the gate without caps and passes after; pages over the per-consumer rate, the per-consumer in-flight ceiling or the global ceiling get 429 `DEFERRED`, a full five-URL request still fits, and counters return to zero | true | - |
 | E17 | AC-0033 | W32 | automated | Candidate | Python 3.12 (.venv) unittest and a throwaway threaded smoke | `python -m unittest tests.validation.test_crawl4ai_gate` | 0 | PASS | 17 tests, including deferred attempts counting against the rate and empty host-lock tables; 40 concurrent requests over three hosts all returned 200 with no stuck thread and empty lock and page tables | true | - |
+| E18 | AC-0033 | W32 | automated | PR #1452 head `f6c201997` | GitHub Actions `candidate-core` | `python -m unittest tests.lib.supply_chain.test_update_gates` | 1 | FAIL | Hosted: seven failures, the missing `crawl4ai-gate` ledger row and review and the stale `crawl4ai` and `traefik` Compose hashes | true | - |
+| E19 | AC-0033 | W32 | automated | Candidate | Python 3.12 (.venv) | `python -m unittest tests.lib.supply_chain.test_update_gates` | 0 | PASS | 43 tests; all 147 supply-chain tests pass; `ledger_rebind` reports no drift; `check-supply-chain-policy.py --check` passes | true | E18 |
 | E05 | AC-0033 | W32 | automated | Candidate | Python 3.12 | `check-interface-policy.py`; `validate-docker-compose.sh` (crawl4ai); `check-template-security-baseline.sh`; `check-all-hardening.sh`; `check-operations-catalog.py` | 0 | PASS | 85 services, 152 interfaces, 0 violations; Compose 4 services; 0 findings; hardening and catalog pass | true | - |
 
 ##### Resolution Links
 
-E04 resolves E03 with the same check. E11 resolves E10 with the same probe after `9d66503f7`. E14 resolves E13 with the same suite.
+E04 resolves E03 with the same check. E11 resolves E10 with the same probe after `9d66503f7`. E14 resolves E13 with the same suite. E19 resolves E18 with the same suite.
 
 #### Acceptance Decision
 
@@ -134,7 +140,7 @@ E04 resolves E03 with the same check. E11 resolves E10 with the same probe after
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0033 | accept | pending | E01,E02,E04,E05,E06,E07,E08,E09,E11,E12,E14,E16,E17 | #remaining-conditions | - | @buenhyden | - |
+| AC-0033 | accept | pending | E01,E02,E04,E05,E06,E07,E08,E09,E11,E12,E14,E16,E17,E19 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
