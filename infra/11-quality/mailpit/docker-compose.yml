@@ -34,6 +34,9 @@ services:
       MP_DATABASE: /data/mailpit.db
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
+      # SPEC-0267: Prometheus metrics on a separate listener bound to
+      # mailpit_metrics_net only, not on the UI port.
+      MP_ENABLE_PROMETHEUS: 10.250.52.2:9090
     healthcheck:
       test: [ "CMD", "/mailpit", "readyz" ]
       interval: 15s
@@ -46,6 +49,10 @@ services:
       mail_net: {}
       # n8n-worker notifier capture (internal); no other peer.
       opsflow_capture_net: {}
+      mailpit_metrics_net:
+        ipv4_address: 10.250.52.2
+        aliases:
+          - mailpit-metrics
     labels:
       <<: *tier-label
       traefik.docker.network: mailpit_ingress_net

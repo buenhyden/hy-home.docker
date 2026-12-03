@@ -1,6 +1,6 @@
 ---
 title: "Compose Network Segmentation Architecture Description"
-version: "2.1.4"
+version: "2.2.0"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -103,6 +103,9 @@ networks beside it, then it left the services and the root.
 | `keycloak_management_net` | 10.250.44.0/24, internal, isolated, dynamic from .128/25 | Keycloak (management listener bound to fixed .2, alias `keycloak-management`), Prometheus and Gatus | health and metrics on 9000 only (SPEC-0267) |
 | `grafana_pprof_net` | 10.250.45.0/24, internal, isolated, dynamic from .128/25 | Grafana (pprof bound to fixed .2, alias `grafana-pprof`) and Alloy | profile scrape of 6060 only (SPEC-0267) |
 | `traefik_metrics_net` | 10.250.46.0/24, internal, isolated, dynamic from .128/25 | Traefik (metrics and ping entrypoint bound to fixed .2, alias `traefik-metrics`) and Prometheus | metrics scrape of 8082 only (SPEC-0267) |
+| `kafbat_ui_metrics_net` | 10.250.51.0/24, internal, isolated, dynamic from .128/25 | Kafbat UI (management port bound to fixed .2, alias `kafbat-ui-metrics`) and Prometheus | health and metrics on 8081 only (SPEC-0267) |
+| `mailpit_metrics_net` | 10.250.52.0/24, internal, isolated, dynamic from .128/25 | Mailpit (metrics listener bound to fixed .2, alias `mailpit-metrics`) and Prometheus | metrics scrape of 9090 only (SPEC-0267) |
+| `n8n_worker_metrics_net` | 10.250.53.0/24, internal, isolated, dynamic from .128/25 | `n8n-worker` (worker server bound to fixed .2, alias `n8n-worker-metrics`) and Prometheus | health and metrics on 5678 only (SPEC-0267) |
 | `seaweedfs_metrics_net` | 10.250.19.0/24, internal, isolated | Prometheus and the SeaweedFS master, volume and filer | metrics scrape only |
 | `n8n_blog_ingest_net` | 10.250.20.0/24, internal, isolated | `n8n-worker` and `blog-ingestion` | worker → Blog-data ingestion Gateway |
 | `blog_export_net` | 10.250.21.0/24, internal, isolated | Traefik and `blog-ingestion` | exact-path Traefik routes → Gateway; no published port |
@@ -174,8 +177,9 @@ Crawl4AI pair on `crawl4ai_egress_net`, and the `.2` address of each
 consumer-only metrics or management network: `seaweedfs_s3_metrics_net`
 (10.250.41.2), `n8n_worker_runner_net` (10.250.23.2, the n8n broker),
 `oauth2_proxy_metrics_net` (10.250.43.2), `keycloak_management_net`
-(10.250.44.2), `grafana_pprof_net` (10.250.45.2) and `traefik_metrics_net`
-(10.250.46.2). 10.250.9.0/24 is no longer allocated in the root. A
+(10.250.44.2), `grafana_pprof_net` (10.250.45.2), `traefik_metrics_net`
+(10.250.46.2), `kafbat_ui_metrics_net` (10.250.51.2), `mailpit_metrics_net`
+(10.250.52.2) and `n8n_worker_metrics_net` (10.250.53.2). 10.250.9.0/24 is no longer allocated in the root. A
 multi-homed server listens on `0.0.0.0`, never on the address its own name
 resolves to, because that resolves on only one of its networks. The exception
 is a listener without its own authentication: it binds only to its fixed `.2`

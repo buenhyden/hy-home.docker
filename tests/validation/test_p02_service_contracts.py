@@ -345,6 +345,27 @@ SECONDARY_LISTENERS = (
         None,
         {"n8n-task-runner-worker"},
     ),
+    (
+        "n8n-worker",
+        "n8n_worker_metrics_net",
+        "10.250.53.2",
+        "n8n-worker-metrics",
+        {"prometheus"},
+    ),
+    (
+        "kafbat-ui",
+        "kafbat_ui_metrics_net",
+        "10.250.51.2",
+        "kafbat-ui-metrics",
+        {"prometheus"},
+    ),
+    (
+        "mailpit",
+        "mailpit_metrics_net",
+        "10.250.52.2",
+        "mailpit-metrics",
+        {"prometheus"},
+    ),
 )
 
 # Consumer configuration that must name the network-scoped alias.
@@ -352,10 +373,16 @@ LISTENER_REFERENCES = {
     "infra/06-observability/prometheus/config/prometheus.yml": (
         ("traefik-metrics:8082", "traefik:8082"),
         ("oauth2-proxy-metrics:44180", "oauth2-proxy:44180"),
+        ("n8n-worker-metrics:5678", "n8n-worker:5678"),
+        ("kafbat-ui-metrics:8081", "kafbat-ui:8080"),
+        ("mailpit-metrics:9090", "mailpit:8025"),
     ),
     "infra/06-observability/prometheus/config/prometheus.dev.yml": (
         ("traefik-metrics:8082", "traefik:8082"),
         ("oauth2-proxy-metrics:44180", "oauth2-proxy:44180"),
+        ("n8n-worker-metrics:5678", "n8n-worker:5678"),
+        ("kafbat-ui-metrics:8081", "kafbat-ui:8080"),
+        ("mailpit-metrics:9090", "mailpit:8025"),
     ),
     "infra/06-observability/prometheus/scripts/start.sh": (
         ("keycloak-management:$keycloak_port", "keycloak:$keycloak_port"),
@@ -386,7 +413,7 @@ class SecondaryListenerContractTests(unittest.TestCase):
 
     setUpClass = classmethod(SsoOnlyIngressContractTests.setUpClass.__func__)
 
-    def _bind_value(self, name: str) -> str:
+    def _bind_value(self, name: str, network: str = "") -> str:
         service = self.services[name]
         environment = service.get("environment") or {}
         if name == "seaweedfs-s3":
@@ -404,10 +431,14 @@ class SecondaryListenerContractTests(unittest.TestCase):
             "keycloak": "KC_HTTP_MANAGEMENT_HOST",
             "grafana": "GF_DIAGNOSTICS_PROFILING_ADDR",
             "n8n": "N8N_RUNNERS_BROKER_LISTEN_ADDRESS",
-            "n8n-worker": "N8N_RUNNERS_BROKER_LISTEN_ADDRESS",
+            "n8n-worker": "N8N_WORKER_SERVER_ADDRESS"
+            if network == "n8n_worker_metrics_net"
+            else "N8N_RUNNERS_BROKER_LISTEN_ADDRESS",
+            "kafbat-ui": "MANAGEMENT_SERVER_ADDRESS",
+            "mailpit": "MP_ENABLE_PROMETHEUS",
         }[name]
         value = str(environment.get(key, ""))
-        return value.rsplit(":", 1)[0] if name == "oauth2-proxy" else value
+        return value.rsplit(":", 1)[0] if name in ("oauth2-proxy", "mailpit") else value
 
     def test_each_listener_binds_one_address_on_a_consumer_only_network(self) -> None:
         import ipaddress
@@ -433,7 +464,7 @@ class SecondaryListenerContractTests(unittest.TestCase):
                 self.assertEqual(address, attachment.get("ipv4_address"))
                 if alias:
                     self.assertIn(alias, attachment.get("aliases") or [])
-                self.assertEqual(address, self._bind_value(name))
+                self.assertEqual(address, self._bind_value(name, network))
 
     def test_grafana_preinstalled_plugins_do_not_auto_update(self) -> None:
         # Since 13.2 Grafana fetches newer preinstalled plugins on each start,
@@ -517,11 +548,11 @@ class SecondaryListenerContractTests(unittest.TestCase):
         )
 
     def test_health_checks_use_the_bound_address(self) -> None:
-        for name in ("keycloak", "n8n-worker"):
+        for name in ("keycloak", "n8n-worker", "kafbat-ui"):
             with self.subTest(service=name):
-                address = dict((row[0], row[2]) for row in SECONDARY_LISTENERS)[name]
+                addresses = {row[2] for row in SECONDARY_LISTENERS if row[0] == name}
                 test = " ".join(self.services[name]["healthcheck"]["test"])
-                self.assertIn(address, test)
+                self.assertTrue(any(address in test for address in addresses), test)
                 self.assertNotIn("127.0.0.1", test)
 
     def test_consumers_name_the_network_scoped_alias(self) -> None:

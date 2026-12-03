@@ -145,6 +145,9 @@ services:
       oauth2_proxy_metrics_net: {}
       keycloak_management_net: {}
       traefik_metrics_net: {}
+      kafbat_ui_metrics_net: {}
+      mailpit_metrics_net: {}
+      n8n_worker_metrics_net: {}
 
   loki:
     profiles:

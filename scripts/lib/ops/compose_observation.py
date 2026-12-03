@@ -75,7 +75,10 @@ def _seconds(value):
 # test SecondaryListenerContractTests checks this table against Compose.
 TARGET_ALIASES = {
     "grafana-pprof": "grafana",
+    "kafbat-ui-metrics": "kafbat-ui",
     "keycloak-management": "keycloak",
+    "mailpit-metrics": "mailpit",
+    "n8n-worker-metrics": "n8n-worker",
     "oauth2-proxy-metrics": "oauth2-proxy",
     "traefik-metrics": "traefik",
 }

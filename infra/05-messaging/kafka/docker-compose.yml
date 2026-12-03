@@ -90,6 +90,10 @@ services:
       KAFBAT_OAUTH_CLIENT_ID: ${KAFBAT_OAUTH_CLIENT_ID}
       # P06: the OIDC client secret file; unset keeps /run/secrets.
       KAFBAT_CLIENT_SECRET_FILE: ${KAFBAT_CLIENT_SECRET_FILE:-/run/secrets/kafbat_client_secret}
+      # SPEC-0267: actuator (health, Prometheus metrics) on its own port, bound
+      # to kafbat_ui_metrics_net only, so the public route no longer serves it.
+      MANAGEMENT_SERVER_PORT: '8081'
+      MANAGEMENT_SERVER_ADDRESS: 10.250.51.2
     volumes:
       - ./kafbat-ui/dynamic_config.template.yaml:/tmp/dynamic_config.template.yaml:ro
       - ${DEFAULT_CERT_DIR}/rootCA.pem:/etc/ssl/certs/hy-home-rootCA.pem:ro
@@ -162,7 +166,7 @@ services:
     secrets:
       - kafbat_client_secret
     healthcheck:
-      test: [ 'CMD-SHELL', 'wget --no-verbose --tries=1 --spider http://localhost:${KAFKA_UI_PORT:-8080}/actuator/health' ]
+      test: [ 'CMD-SHELL', 'wget --no-verbose --tries=1 --spider http://10.250.51.2:8081/actuator/health' ]
       interval: 15s
       timeout: 30s
       retries: 5
@@ -170,6 +174,10 @@ services:
     networks:
       edge_net: {}
       kafka_net: {}
+      kafbat_ui_metrics_net:
+        ipv4_address: 10.250.51.2
+        aliases:
+          - kafbat-ui-metrics
 
   kafka-exporter:
     profiles:

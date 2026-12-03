@@ -241,8 +241,10 @@ class OutboxWorkerPlacementTests(unittest.TestCase):
         mailpit = yaml.safe_load(
             (ROOT / "infra/11-quality/mailpit/docker-compose.yml").read_text()
         )["services"]["mailpit"]
+        # mailpit_metrics_net carries only the bound metrics listener and
+        # Prometheus (SPEC-0267).
         self.assertEqual(
-            {"mailpit_ingress_net", "mail_net", capture_network},
+            {"mailpit_ingress_net", "mail_net", capture_network, "mailpit_metrics_net"},
             set(mailpit["networks"]),
         )
         self.assertIn(

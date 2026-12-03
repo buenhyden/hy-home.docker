@@ -1,6 +1,6 @@
 ---
 title: "Prometheus"
-version: "2.1.0"
+version: "2.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -96,7 +96,7 @@ infra/06-observability/prometheus/
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-호스트로 게시하는 포트 선언이 없다. 연결 네트워크는 `keycloak_management_net`, `oauth2_proxy_metrics_net`, `obs_net`, `prometheus_ingress_net`, `seaweedfs_metrics_net`, `seaweedfs_s3_metrics_net`, `traefik_metrics_net`이다. (출처: `infra/06-observability/docker-compose.yml`의 `prometheus` 서비스)
+호스트로 게시하는 포트 선언이 없다. 연결 네트워크는 `kafbat_ui_metrics_net`, `keycloak_management_net`, `mailpit_metrics_net`, `n8n_worker_metrics_net`, `oauth2_proxy_metrics_net`, `obs_net`, `prometheus_ingress_net`, `seaweedfs_metrics_net`, `seaweedfs_s3_metrics_net`, `traefik_metrics_net`이다. (출처: `infra/06-observability/docker-compose.yml`의 `prometheus` 서비스)
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->

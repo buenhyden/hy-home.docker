@@ -315,6 +315,35 @@ scrape_configs:
           namespace: "hy-home"
           domain: "workflow"
 
+  # SPEC-0267 bound listeners on consumer-only networks: the n8n worker
+  # server, the Kafbat UI management port and the Mailpit metrics listener.
+  - job_name: "n8n-worker"
+    static_configs:
+      - targets: ["n8n-worker-metrics:5678"]
+        labels:
+          cluster: "hy-home"
+          namespace: "hy-home"
+          domain: "workflow"
+
+  - job_name: "kafbat-ui"
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["kafbat-ui-metrics:8081"]
+        labels:
+          cluster: "hy-home"
+          namespace: "hy-home"
+          domain: "messaging"
+          # The JVM (Micrometer) dashboard selects by application.
+          application: "kafbat-ui"
+
+  - job_name: "mailpit"
+    static_configs:
+      - targets: ["mailpit-metrics:9090"]
+        labels:
+          cluster: "hy-home"
+          namespace: "hy-home"
+          domain: "quality"
+
   - job_name: "ollama-exporter"
     static_configs:
       - targets: ["ollama-exporter:8000"]

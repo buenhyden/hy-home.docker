@@ -266,6 +266,36 @@ networks:
       config:
         - subnet: 10.250.46.0/24
           ip_range: 10.250.46.128/25
+  # SPEC-0267: Kafbat UI management port (health, metrics), bound to .2, for Prometheus only.
+  kafbat_ui_metrics_net:
+    name: kafbat_ui_metrics_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.51.0/24
+          ip_range: 10.250.51.128/25
+  # SPEC-0267: Mailpit metrics listener, bound to .2, for Prometheus only.
+  mailpit_metrics_net:
+    name: mailpit_metrics_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.52.0/24
+          ip_range: 10.250.52.128/25
+  # SPEC-0267: n8n worker server (health, metrics), bound to .2, for Prometheus only.
+  n8n_worker_metrics_net:
+    name: n8n_worker_metrics_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.53.0/24
+          ip_range: 10.250.53.128/25
   seaweedfs_s3_metrics_net:
     name: seaweedfs_s3_metrics_net
     internal: true
