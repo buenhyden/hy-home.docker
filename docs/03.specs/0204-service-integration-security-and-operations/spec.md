@@ -1,6 +1,6 @@
 ---
 title: "Service Integration, Security, and Operations Specification"
-version: "2.12.0"
+version: "2.13.0"
 type: "sdlc/spec"
 status: "approved"
 owner: "@buenhyden"
@@ -726,6 +726,13 @@ Missing permission or target defers only the dependent operation.
     unsupported `GF_AUTH_GENERIC_OAUTH_GRAFANA_ADMIN_ATTRIBUTE_PATH` key is
     gone, and POL-0041 records that and the decision not to use Administration
     > Provisioning (Git Sync). TSK-0032 owns W93.
+34. Grafana shows SearXNG's engine statistics and the Docker logs of services
+    that expose no metrics: a local `Applications/searxng` dashboard reads the
+    `searxng` job's reliability, request, response-time and result series, and
+    a local `Infrastructure/service-logs` dashboard reads every `hy-home-infra`
+    service's Loki stream with volume, error-like lines and a searchable view.
+    Both pass the dashboard contract and their queries return live data.
+    TSK-0033 owns W94.
 <!-- markdownlint-enable MD029 -->
 
 ##### Evidence Requirements
