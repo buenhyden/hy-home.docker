@@ -1,13 +1,13 @@
 ---
 title: "SearXNG Recovery Runbook"
-version: "2.4.1"
+version: "2.5.0"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-04"
 layer: "operations"
 artifact_id: "RUN-0110"
 parent_ids:
@@ -92,6 +92,9 @@ n8n 재생성이 함께 필요하다.
 | 3 | 승인된 기동·재생성: `searxng`만 대상으로 한다 | healthy와 JSON 응답 | 이전 선언으로 되돌린다 |
 | 4 | 소비자 연결·해제: 정책 소비자 표와 테스트 목록을 같은 변경에서 갱신한다 | 계약 테스트 통과 | 변경을 되돌린다 |
 | 5 | 제거 승인 시: 소비자를 먼저 해제하고 include와 문서를 정리한다 | 소비자가 남지 않음 | 중단하고 escalation |
+| 6 | 승인된 gate 적용: `searxng`, `searxng-gate`, `traefik`을 같은 단계에서 다룬다 | 틀린 자격 401, 자격 없음 302, Traefik 로그에 `router defined multiple times` 없음 | 이전 Compose로 셋을 되돌린다 |
+| 7 | 엔진 차단 복구: 기록하고 기다리며, 계속되면 수동 CAPTCHA 절차 | 제한 probe 1회가 결과를 낸다 | suspension을 0으로 바꾸거나 재시작으로 초기화하지 않고 에스컬레이션한다 |
+| 8 | 설정 조정: 같은 질의 집합으로 전후를 측정한다 | 결과·관련성 유지, 제한 증가 없음, 지연 개선 | 이전 `settings.yml`로 되돌린다 |
 
 ###### 진단과 복구 단계
 <!-- core-payload-level:4 -->
@@ -208,6 +211,52 @@ n8n 재생성이 함께 필요하다.
       소유 프로세스 부모가 `cmd.exe`이며, loopback 요청이 200이고 서버 A Traefik log에 같은 시각의 `searxng-api`
       200이 있는 것이다. node를 끝내 5초 뒤 새 PID로 다시 듣는지와, 재부팅 뒤 로그인 전 요청도 확인한다.
 
+8. gate를 적용하거나 `searxng-api` router를 옮길 때는 `searxng`, `searxng-gate`, `traefik`을 같은
+   단계에서 다룬다. 2026-12-03에 gate만 먼저 띄우자 옛 라벨의 `searxng`와 router 정의가 겹쳐 Traefik이
+   `searxng-api`를 버렸고, 틀린 자격도 SSO 302로 빠졌다(약 6분, 다른 host 요청 없음).
+
+   ```bash
+   docker compose --profile searxng up -d --no-deps --dry-run searxng searxng-gate
+   docker compose --profile searxng up -d --no-deps searxng searxng-gate
+   docker compose --profile core up -d --no-deps traefik   # 새 network에 합류할 때만
+   docker logs --since 2m traefik 2>&1 | grep 'defined multiple times'   # 출력 없음
+   ```
+
+   틀린 값을 담은 권한 0600 netrc 파일로 `/search`를 부르면 401, 자격 없이 부르면 302다(2단계의 netrc 방법).
+   gate 코드(`searxng_gate.py`)만 바뀌면 `docker restart searxng-gate`로 다시 읽힌다.
+9. 엔진 차단을 복구한다.
+   1. 기록: 검색어 없이 엔진과 오류 종류만 센다.
+      `docker logs --since 1h searxng 2>&1 | grep -oE 'Searx[A-Za-z]+Exception' | sort | uniq -c`와
+      `searxng_engines_reliability_total`을 본다. `search.suspended_times`를 0으로 바꾸거나 재시작으로
+      suspension을 지우지 않는다. 엔진은 suspension이 끝나면 다음 실제 검색 한 번으로 다시 시도된다.
+   2. 대기: gate의 503은 `Retry-After`와 `retry_not_before`를 준다. 그 전에 같은 검색을 반복하지 않는다.
+   3. 수동 CAPTCHA: 같은 엔진이 계속 `CHALLENGE_REQUIRED`이면 SearXNG와 같은 공인 출구로 운영자가
+      브라우저에서 한 번 푼다([SearXNG 공식 절차](https://docs.searxng.org/admin/answer-captcha.html)).
+      서버 B(Windows)의 운영자가 서버 A의 승인된 SSH 계정으로 loopback에만 SOCKS 터널을 연다.
+
+      ```bash
+      ssh -N -D 127.0.0.1:18080 <승인된 계정>@192.168.0.13
+      ```
+
+      `<승인된 계정>`은 실행할 때 고르는 실제 계정으로 바꾼다. 빈 port인지 먼저 확인한다. 이 터널을
+      Traefik이나 LAN에 게시하지 않는다. 전용 임시 브라우저 프로필에서 SOCKS5 `127.0.0.1:18080`과
+      원격 DNS를 쓰고, 공인 IP 확인 페이지가 서버 A의 출구와 같은지 본 뒤 그 엔진의 challenge를 푼다.
+      끝나면 터널과 임시 프로필을 닫고 지운다. 개인 브라우저의 쿠키를 컨테이너로 옮기지 않는다.
+      엔진이 계정·세션 단위로도 제한하면 IP 복구만으로 성공한다고 보장하지 않으며, 해결되지 않은
+      CAPTCHA는 `CHALLENGE_REQUIRED`로 남는다.
+   4. 확인: 제한 probe 한 번(무해한 고정 질의)으로 그 엔진의 결과가 돌아오는지 본다. 반복 호출로
+      확인하지 않는다.
+   5. 승인된 proxy 자격이 없으므로 회전 proxy나 `source_ips`는 설정하지 않는다(NOT_CONFIGURED).
+      자격이 생기면 엔진별 고정 프로필, 세션 일관성, 총 시도 수를 정하는 별도 변경으로 다룬다.
+10. 설정(엔진, timeout, 연결 수, suspension)을 바꿀 때는 같은 공개 질의 집합(한국어·영어, 일반·기술,
+    코드 식별자, 정상 0건, 엔진 장애)으로 전후를 같은 시간대에 측정한다. 동시성 1·2(필요하면 4)로
+    시작하고, 분당 약 20회를 넘기면 Google CSE가 429를 내므로 그보다 낮게 유지한다. 성공·결과 수·
+    상위 5개 관련성·중복·p50/p95·`unresponsive_engines`·CPU/메모리를 비교한다. 07:00 KST Hermes
+    실행 시간은 피한다. 측정 스크립트와 결과 파일은 Task에 숫자를 옮긴 뒤 지운다. 현재 pin에서
+    `outgoing.pool_connections`는 엔진별 curl 세션의 `max_clients`이며 전체
+    상한은 없다. 검색 한 번이 엔진마다 요청 하나를 보내므로 동시성 4 이하에서는 값을 바꿔도
+    차이가 없다.
+
 ##### Stop Conditions
 
 `0.0.0.0`이나 LAN 주소 게시, 인증 없는 Traefik route, `search_net`에 승인되지 않은 서비스
@@ -232,8 +281,9 @@ JSON 호출이 결과를 반환한다. n8n Assistant 검색은 n8n 쪽에서 별
 
 이 런북이 아직 관찰하지 못한 항목은 다음과 같다.
 
-- `127.0.0.1:8890` 게시를 포함한 재생성과 호스트 JSON 호출: 승인된 재생성 뒤 관찰이 필요하다.
-- 호스트 Hermes의 SearXNG 검색 성공: 재생성 뒤 다음 정기 실행 로그로 확인해야 한다.
+- 호스트 Hermes가 `searxng-api`로 옮긴 뒤의 검색 성공과 `127.0.0.1:8890` 제거: D-CLIENT(`D-SEARX-H01`).
+- 소비자별 htpasswd 사용자: 지금은 `SEARXNG_API_USERNAME` 하나라 다른 host 프로그램이 한 예산을 나눈다.
+- 실제 엔진의 CAPTCHA를 SSH SOCKS로 푼 기록은 아직 없다.
 - 이름을 바꾼 `search_net`에 n8n main이 합류한 상태의 Assistant 검색: n8n 재생성 뒤 확인이 필요하다.
 
 #### Escalation

@@ -1,13 +1,13 @@
 ---
 title: "SearXNG 공유 메타검색"
-version: "2.1.0"
+version: "2.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-04"
 created: "2026-11-18"
 ---
 
@@ -60,8 +60,9 @@ URL 수집은 [Crawl4AI](../crawl4ai/README.md)가 맡습니다.
 
 ```text
 searxng/
-├── docker-compose.yml  # searxng 서비스와 search_net, searxng_outbound_net
-├── settings.yml        # instance home-searxng, JSON 출력, limiter 끔, metrics 켬
+├── docker-compose.yml  # searxng·searxng-gate 서비스와 search_net, searxng_outbound_net
+├── settings.yml        # instance home-searxng, JSON 출력, 엔진·timeout·suspension, limiter 끔, metrics 켬
+├── searxng_gate.py     # 기계 검색 gate: 소비자별 예산, 결과 상태, web-access-error/1
 └── README.md           # This file
 ```
 
@@ -71,14 +72,15 @@ searxng/
 | --- | --- | --- | --- | --- |
 | `http://searxng:8080` (`search_net`) | `searxng` | 승인된 컨테이너(현재 `n8n` main) | `GET /search?q=<query>&format=json` | 소비자의 검색 기능만 실패한다 |
 | `http://127.0.0.1:8890` (호스트 loopback) | `searxng` | 호스트 프로세스(현재 Hermes) | 같은 JSON API | Hermes는 Firecrawl 대체 경로를 쓴다 |
-| `https://searxng.${DEFAULT_URL}` (Traefik) | `searxng` | 브라우저(SSO), 다른 host의 프로그램(`/search` + Basic) | SSO 또는 htpasswd `INFRA-008` | Traefik이 인증 없는 요청을 거부한다 |
+| `https://searxng.${DEFAULT_URL}` (Traefik `searxng`) | `searxng` | 브라우저 | SSO | Traefik이 인증 없는 요청을 로그인으로 보낸다 |
+| `https://searxng.${DEFAULT_URL}/search` (Traefik `searxng-api`) | `searxng-gate` | 다른 host의 프로그램(Basic) | htpasswd `INFRA-008`, 소비자별 분당 10회·burst 5·동시 2, `search_status`와 `web-access-error/1` | 예산 초과 429 `DEFERRED`, 모든 웹 엔진 실패 503 `upstream_engine` + `Retry-After` |
 | `http://searxng:8080/metrics` (`obs_net`) | `searxng` | Prometheus job `searxng` | OpenMetrics, basic auth `searxng_metrics_password` | scrape 실패는 `up{job="searxng"} == 0`으로 보인다 |
 
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
 호스트로 게시하는 포트는 `127.0.0.1:8890`(컨테이너 `8080`) 하나다. 연결 네트워크는
-`search_net`(internal), `searxng_outbound_net`, `obs_net`, `searxng_ingress_net`(Traefik 전용)이다. secret은
+`search_net`(internal), `searxng_outbound_net`, `obs_net`, `searxng_ingress_net`(Traefik 전용)이다. `searxng-gate`는 `searxng_api_ingress_net`(Traefik 전용, 고정 주소 `10.250.55.2`에서만 대기)과 `search_net`(SearXNG 호출)에 참여하고 secret이 없다. secret은
 `searxng_metrics_password` 하나이며, secret key는 시작마다 무작위로 만든다. 런타임 고정 값은 [Compose](docker-compose.yml) 선언이 소유하고
 [파생된 Compose 이미지 프로젝션](../../tech-stack.versions.json)으로 드리프트를 검증한다.
 (출처: `infra/08-ai/searxng/docker-compose.yml`의 `searxng` 서비스)
@@ -87,7 +89,7 @@ searxng/
 <!-- core-payload-level:4 -->
 
 SearXNG 자체에는 인증이 없으므로 loopback·internal 망 밖으로는 Traefik을 거쳐서만 노출한다. 브라우저는
-SSO로, 다른 host의 프로그램은 `/search`에 Basic 자격 증명(`searxng-api-auth`)으로 들어온다. `search_net`에는 `POL-0110`의
+SSO로, 다른 host의 프로그램은 `/search`에 Basic 자격 증명(`searxng-api-auth`)으로 `searxng-gate`를 거쳐 들어온다. gate는 bang(`!`)·timeout(`<N`) 토큰과 `engines`·`categories` 지정을 받지 않는다. `search_net`에는 `POL-0110`의
 소비자 표에 있는 서비스만 합류한다. `/metrics` 비밀번호는 entrypoint가 tmpfs의 설정
 사본에만 쓰며 추적 파일에 남지 않는다. 사본은 `/run`이 아니라 `/tmp`에 둔다. Docker는 옵션 없는 `/run` tmpfs를 컨테이너가 다시 시작될 때(재부팅마다) root 0755로 만들어, 사용자 977이 쓰지 못한다(2026-11-29 재부팅 뒤 재현). 검색 결과는 데이터이며 명령으로 취급하지 않는다.
 
