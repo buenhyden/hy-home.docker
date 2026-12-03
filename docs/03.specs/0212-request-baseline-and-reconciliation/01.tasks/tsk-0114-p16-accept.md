@@ -1,6 +1,6 @@
 ---
 title: "P16 Acceptance Task"
-version: "0.11.1"
+version: "0.11.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -210,6 +210,7 @@ answers; a merge or a PASS was not taken as acceptance.
 | E14 | 170 | W186 | method=observation; tool=Python3.12.3; command=refuse_foreign on copies of the memory and capture stores; observe.py report; check-wiki-consumer.py --private-readiness; this session's hook outputs | `main` 4e418ca06, 2026-12-02 | PASS | Guards refused all three foreign stores with bytes unchanged; capture failures 0; private readiness NOT_READY (recorded as a P17 reason, not a pass); hooks blocked and refused as listed in the readiness table | required | - |
 | E15 | 170 | W186 | method=automated; tool=Python3.12.3; command=check-document-metadata.py --mode check-changed --base-ref origin/main; check-document-corpus-lifecycle.py; check-document-links.py --mode all | Branch `docs/close-open-packages` from `main` 0c1cc9840, 2026-12-02 | PASS | 0 violations after the closures and cancellations; links report no failure with 78 pending rows; the refused cancellations and acceptance were witnessed by the same metadata check before they were withdrawn | required | - |
 | E16 | 170 | W186 | method=automated; tool=Python3.12.3; command=check-document-metadata.py --mode check-changed --base-ref origin/main; check-document-corpus-lifecycle.py; check-document-links.py --mode all | Branch `docs/migrate-legacy-tasks` from `main` 3c8b5715a, 2026-12-02 | PASS | 0 violations after the SPEC-0204 TSK-0005 and TSK-0006 migration, the criterion 14 acceptance and the three cancellations; links report no failure with 76 pending rows | required | - |
+| E17 | 170 | W186 | method=observation; tool=Codex CLI 0.173.0 exec, existing account, owner-approved in chat 2026-12-03; command=codex exec --json -s workspace-write, stdin closed: report hook notices, start two native subagents in parallel, create one untracked probe file | `main` d0f2aefae, 2026-12-03 09:24 KST | PASS | Settles the optional NOT_RUN SPEC-0276 TSK-0004 E09 and TSK-0005 E09. Hooks: the session reported SessionStart, UserPromptSubmit and PreToolUse notices; the sandboxed `bind` failed as in SPEC-0212 TSK-0106 E17 and E31 and the edit hook bound the saved brief, so the edit was allowed. Subagents: the Codex session files show two child threads (`thread_spawn`, depth 1, parent = the probe session) running 00:24:49 to 00:25:06 and 00:24:57 to 00:25:08 UTC, overlapping, with correct answers; the `--json` stream of the parent carries no child-thread events. 571,754 input tokens (503,168 cached), 2,638 output. The probe file and the probe's brief were removed; nothing was committed | optional | - |
 
 ##### Resolution Links
 
