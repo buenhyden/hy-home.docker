@@ -1,6 +1,6 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.2.0"
+version: "2.3.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -183,9 +183,9 @@ grafana/
 | 06-observability | `gatus` | `gatus` | `Observability/gatus`, `Infrastructure/containers` |  |
 | 06-observability | `grafana` | `grafana` | `Observability/grafana`, `Infrastructure/containers` |  |
 | 06-observability | `grafana-db-provision` | none | `Infrastructure/containers` | container metrics and logs only |
-| 06-observability | `loki` | `loki` | `Observability/loki-operational`, `Observability/loki-reads`, `Observability/loki-writes`, `Observability/loki-chunks`, `Infrastructure/containers` |  |
+| 06-observability | `loki` | `loki` | `Observability/loki-operational`, `Observability/loki-reads`, `Observability/loki-writes`, `Observability/loki-chunks`, `Infrastructure/containers`, `Kubernetes/k8s-logs` | `Kubernetes/k8s-logs` reads k8s logs and events from the Alloy `k8s` receiver (`cluster="hy-k8s"`) |
 | 06-observability | `node-exporter` | `node-exporter` | `Infrastructure/node-exporter`, `Infrastructure/containers` | host network namespace, listener on the `obs_net` gateway |
-| 06-observability | `prometheus` | `prometheus` | `Observability/prometheus-overview`, `Infrastructure/containers` |  |
+| 06-observability | `prometheus` | `prometheus` | `Observability/prometheus-overview`, `Infrastructure/containers`, `Kubernetes/k8s-global`, `Kubernetes/k8s-namespaces`, `Kubernetes/k8s-pods`, `Kubernetes/argocd`, `Kubernetes/istio-mesh`, `Kubernetes/istio-workload`, `Kubernetes/istio-control-plane` | `Kubernetes/*` read k8s metrics that hy-home.k8s sends by remote_write (`cluster="k3d-hyhome"`) |
 | 06-observability | `pushgateway` | none | `Infrastructure/containers` | stopped 2026-11-09: no producer pushes to it; add the scrape job with the first producer (GDE-0046) |
 | 06-observability | `pyroscope` | `pyroscope` | `Observability/pyroscope`, `Infrastructure/containers` |  |
 | 06-observability | `tempo` | `tempo` | `Observability/tempo-operational`, `Observability/tempo-reads`, `Observability/tempo-writes`, `Infrastructure/containers` |  |
@@ -264,6 +264,14 @@ project/run/attempt는 SQL literal escaping을 사용하고 결과는 500행으�
 
 | Dashboard | UID | Source |
 | --- | --- | --- |
+| `Kubernetes/k8s-global` | `hyhome-k8s-global` | dotdc/grafana-dashboards-kubernetes (release tag in the dashboard description) `k8s-views-global.json` (Apache-2.0); node-exporter panels stay empty because k8s runs no node-exporter |
+| `Kubernetes/k8s-namespaces` | `hyhome-k8s-namespaces` | dotdc/grafana-dashboards-kubernetes (release tag in the dashboard description) `k8s-views-namespaces.json` (Apache-2.0) |
+| `Kubernetes/k8s-pods` | `hyhome-k8s-pods` | dotdc/grafana-dashboards-kubernetes (release tag in the dashboard description) `k8s-views-pods.json` (Apache-2.0) |
+| `Kubernetes/argocd` | `hyhome-argocd` | argoproj/argo-cd (release tag matching the running Argo CD, in the dashboard description) `examples/dashboard.json` (Apache-2.0); `job="argocd-*-metrics"` filters mapped to the `app` label of the `kubernetes-pods` job |
+| `Kubernetes/istio-mesh` | `hyhome-istio-mesh` | istio/istio (release tag matching the running Istio, in the dashboard description) `istio-mesh-dashboard.gen.json` (Apache-2.0) |
+| `Kubernetes/istio-workload` | `hyhome-istio-workload` | istio/istio (release tag matching the running Istio, in the dashboard description) `istio-workload-dashboard.json` (Apache-2.0); empty until `istio_requests_total` reaches HOME (k8s side open item) |
+| `Kubernetes/istio-control-plane` | `hyhome-istio-control-plane` | istio/istio (release tag matching the running Istio, in the dashboard description) `pilot-dashboard.gen.json` (Apache-2.0) |
+| `Kubernetes/k8s-logs` | `hyhome-k8s-logs` | Local dashboard: no external dashboard matches the `cluster="hy-k8s"` Loki labels the Alloy `k8s` receiver sets |
 | `Applications/airflow` | `hyhome-airflow` | monitoring-mixins apache-airflow/apache-airflow-overview.json (2026-03-26) |
 | `Applications/airflow-db` | `hyhome-airflow-db` | Local dashboard: no external dashboard matches airflow metadata database (read-only) |
 | `Applications/flower` | `hyhome-flower` | Local dashboard: no external dashboard matches flower |

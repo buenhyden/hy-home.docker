@@ -1,6 +1,6 @@
 ---
 title: "Service Integration, Security, and Operations Specification"
-version: "2.10.0"
+version: "2.11.0"
 type: "sdlc/spec"
 status: "approved"
 owner: "@buenhyden"
@@ -712,6 +712,14 @@ Missing permission or target defers only the dependent operation.
     labels `namespace`, `pod`, `container`, `node`, `app` and `env`, and
     `service.name=kubernetes-events` gets `job="kubernetes-events"`, so the
     current k8s queries keep working. TSK-0030 owns W91.
+32. Grafana has a `Kubernetes` folder that shows the k8s cluster as HOME
+    receives it: the pinned upstream dotdc v3.1.0 Global, Namespaces and Pods
+    views, the Argo CD v3.5.1 dashboard and the Istio 1.31.4 Mesh, Workload and
+    Control Plane dashboards read the remote_write metrics
+    (`cluster="k3d-hyhome"`), and a local dashboard reads k8s logs and events
+    from Loki (`cluster="hy-k8s"`). Each records its source and licence, passes
+    the dashboard contract, and has its queries checked against live data, with
+    panels that stay empty for a known missing metric named. TSK-0031 owns W92.
 <!-- markdownlint-enable MD029 -->
 
 ##### Evidence Requirements
