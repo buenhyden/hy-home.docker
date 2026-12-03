@@ -252,6 +252,11 @@ class GateTests(unittest.TestCase):
             self.assertEqual(400, status, q)
             self.assertEqual("query syntax token", body["detail"])
         self.assertEqual([], FakeSearxng.searches)
+        # TimeoutParser uses str.isdigit(), so Unicode digits count too.
+        for token in ("<\u0661", "<\uff13", "<850", "!", "!!", "!wp"):
+            self.assertTrue(self.gate.is_query_syntax(token), token)
+        for token in ("<vector>", "<1a", "hello!", ":hover"):
+            self.assertFalse(self.gate.is_query_syntax(token), token)
         for q in ("C%2B%2B+%3Cvector%3E", "hello%21", "css+%3Ahover"):
             self.assertEqual(200, self.call(f"/search?q={q}&format=json")[0], q)
 
@@ -266,6 +271,16 @@ class GateTests(unittest.TestCase):
         FakeSearxng.reply = lambda: answer(["https://a.example/"])
         self.assertEqual(200, self.call(consumer="openclaw")[0])
         self.assertEqual(2, len(FakeSearxng.searches))
+
+    def test_mixed_refusal_and_timeout_does_not_block_others(self):
+        FakeSearxng.reply = lambda: answer(
+            [], [("bing", "CAPTCHA"), ("yahoo", "timeout")]
+        )
+        status, body, _ = self.call()
+        self.assertEqual(503, status)
+        self.assertEqual("CHALLENGE_REQUIRED", body["failure_class"])
+        FakeSearxng.reply = lambda: answer(["https://a.example/"])
+        self.assertEqual(200, self.call(consumer="openclaw")[0])
 
     def test_rate_limited_engines_wait_their_suspension(self):
         FakeSearxng.reply = lambda: answer(

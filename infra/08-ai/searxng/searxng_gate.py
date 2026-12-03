@@ -82,8 +82,6 @@ SEVERITY = (
     "UPSTREAM_UNAVAILABLE",
     "UNCLASSIFIED",
 )
-# Query tokens SearXNG would parse as timeout (<N) or bang (!, !!) syntax.
-QUERY_SYNTAX = re.compile(r"<[0-9]|!")
 # Engine refusals that start the shared cooldown.
 REFUSALS = frozenset(
     {"CHALLENGE_REQUIRED", "UPSTREAM_RATE_LIMITED", "UPSTREAM_BLOCKED"}
@@ -132,6 +130,16 @@ def retry_after_seconds(value, now=None):
     return min(max(seconds, 1), 3600)
 
 
+def is_query_syntax(token):
+    """True for a token SearXNG parses as a bang or a forced timeout.
+
+    Mirrors searx/query.py: BangParser and ExternalBangParser take any token
+    starting with "!", TimeoutParser any "<" followed by str.isdigit() digits
+    (Unicode digits included).
+    """
+    return token.startswith("!") or (token.startswith("<") and token[1:].isdigit())
+
+
 def parse_query(target):
     parts = urlsplit(target)
     if parts.path != "/search":
@@ -148,7 +156,7 @@ def parse_query(target):
     # SearXNG reads every whitespace-separated token: "<N" forces the engine
     # timeout and "!name", "!!name" or "!!" pick an engine or category or
     # redirect. A caller must not steer engines or shared cooldown through q.
-    if any(QUERY_SYNTAX.match(token) for token in params["q"].split()):
+    if any(is_query_syntax(token) for token in params["q"].split()):
         raise GateError(
             400, "local_policy", "POLICY_DENIED", "gate", detail="query syntax token"
         )
@@ -275,7 +283,13 @@ def classify(data, web):
     extra = {"retry_after_seconds": seconds}
     if worst == "CHALLENGE_REQUIRED":
         extra["challenge_type"] = "other"
-    raise GateError(503, "upstream_engine", worst, "engine", **extra)
+    error = GateError(503, "upstream_engine", worst, "engine", **extra)
+    # The shared cooldown needs every failed web engine to have refused.
+    web_failures = [f for f in failures if not web or f["engine"] in web]
+    error.shared = bool(web_failures) and all(
+        f["failure_class"] in REFUSALS for f in web_failures
+    )
+    raise error
 
 
 def search(params, deadline):
@@ -307,7 +321,7 @@ def search(params, deadline):
         until = time.time() + error.body["retry_after_seconds"]
         # Only an engine's own refusal blocks every consumer; a timeout or
         # HTTP error could come from one caller's request and stays per call.
-        if error.body["failure_class"] in REFUSALS:
+        if getattr(error, "shared", False):
             with _lock:
                 _cooldown["until"] = until
                 _cooldown["body"] = {
