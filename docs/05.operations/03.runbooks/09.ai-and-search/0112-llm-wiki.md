@@ -1,13 +1,13 @@
 ---
 title: 'LLM Wiki Operations Runbook'
-version: 0.4.1
+version: 0.5.0
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: '2026-12-02'
+updated: '2026-12-03'
 layer: operations
 artifact_id: RUN-0112
 created: '2026-11-30'
@@ -105,7 +105,7 @@ digest가 다르거나, 삭제된 본문이 조회되거나, 독립 대상이 �
 
 Wiki 앱이 아직 없어서 앱 지표 경보, 실제 Wiki 데이터 복원, 실제 장애에서 알림이 가는 경로는 관찰하지 않았습니다. 규칙은 promtool, 복원 순서는 합성 자료의 격리 drill(SPEC-0274 TSK-0005)로만 확인했습니다. 앱 배포 뒤 실제 경보 한 번과 독립 복원 한 번이 관찰되면 확인됩니다.
 
-통합 준비 상태와 담당(2026-12-02 관측). 공개 checker(`check-wiki-consumer.py`) PASS는 비공개 준비나 실제 서비스 실행을 뜻하지 않습니다.
+통합 준비 상태와 담당(2026-12-03 관측). 공개 checker(`check-wiki-consumer.py`) PASS는 비공개 준비나 실제 서비스 실행을 뜻하지 않습니다.
 
 | 항목 | 현재 상태 | 담당과 재개 조건 |
 | --- | --- | --- |
@@ -114,6 +114,7 @@ Wiki 앱이 아직 없어서 앱 지표 경보, 실제 Wiki 데이터 복원, �
 | 공유 자원 할당(`wiki-db`, `wiki-vector`) | `PLANNED_OUTPUT`; 격리 실행만 통과 | Wiki 앱이 준비된 뒤 owner 승인으로 Docker 담당이 생성하고 권한·mount·자원 한도를 읽어 대조 |
 | Qdrant alias 전환 | 단일 게시자 lock 안에서 게시자 lease의 fencing 토큰을 원장과 대조해 늦은 게시자를 쓰기 전에 거부(SPEC-0276 TSK-0019). 관리 키는 서버 A에만 있음 | lease 발급·만료와 `--init-fence`의 하한은 Wiki lease 계약(P05-T03)과 `collection.py` 담당(P12-T02)이 맡음 |
 | dispatch 송신 의도 | n8n Data Table `wiki_dispatch_intent`에 첫 전송 전 저장, 응답 유실·재시작·다음날에도 같은 키·본문, authoritative 404일 때만 재전송(SPEC-0276 TSK-0020). 격리 n8n에서만 확인 | Data Table 생성·등록·활성화와 실제 API 호출은 Wiki API와 자격이 생긴 뒤 owner 승인으로 진행. not-found 응답 형식은 P05-T03·P06-T02가 구현 |
+| Kafka 이벤트 전달 | 미채택(LLM Wiki v6.7 D09: PostgreSQL outbox와 기존 n8n dispatch). Wiki용 topic·group·principal·ACL은 0건이며 `check-wiki-consumer.py`가 Kafka 위 Wiki 자원을 거부(SPEC-0276 TSK-0027). broker가 정상이어도 Wiki 준비가 아님 | 측정된 소비자·재생 필요가 생기면 Wiki 담당이 event·소비자·보존·용량을 정하고, broker·Kafbat 접근을 검증한 뒤 기존 messaging 담당이 발급(P12-T02). 미채택 경로의 NOT_RUN은 P17이나 다른 업무를 막지 않음 |
 
 비공개 경로·commit·listing·자격 증명은 이 문서나 공개 issue에 적지 않습니다. 실제 Wiki 통합 인수와 Blog의 종단 간 인수는 이 준비와 별개이며 각 담당이 닫습니다.
 
