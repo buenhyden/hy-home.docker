@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.31.0
+version: 0.32.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -94,10 +94,11 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W28 | Re-judge the Wiki dispatch engine for P12-T03 of LLM Wiki v6.7 on the installed n8n | None | TSK-0028 | `tests/validation/test_wiki_dispatch.py`, this package | AC-0029 | C-29 |
 | W29 | Re-judge the Wiki secret, backup, restore and telemetry contracts for P12-T04 of LLM Wiki v6.7 | None | TSK-0029 | This package | AC-0030 | C-30 |
 | W30 | Align consumer documents and hand off open Wiki items, including Kafka, for P12-T05 of LLM Wiki v6.7 | None | TSK-0030 | RUN-0112, this package | AC-0031 | C-31 |
+| W31 | Record the D-WS workspace baseline, residual audit, check selection and staging cleanup rule of task prompt package v11 | None | TSK-0031 | SPEC-0212 TSK-0052, `_workspace/README.md`, this package | AC-0032 | C-32 |
 
 ##### Dependency Edges
 
-W1 to W30 are independent. Rollback is reverting each merge commit.
+W1 to W31 are independent. Rollback is reverting each merge commit.
 
 #### Verification Plan
 
@@ -134,6 +135,7 @@ W1 to W30 are independent. Rollback is reverting each merge commit.
 | C-29 | The accepted dispatch behaviour still holds on the installed images, Kafka and Code nodes are refused, and the workflow stays inactive and unbound | The isolated dispatch suites, a checker probe, the Wiki suites and document checks | Repository and isolated runtime | After the change | Automated and review |
 | C-30 | Each protection axis keeps declaration, recorded operation and direct observation apart, no green job or other receiver is taken as Wiki protection, and no restore, rotation or receiver change is made | The access checker, the Wiki suites, host observation of the backup, the dev stanza and Alloy, document checks | Repository and host observation | After the change | Automated and review |
 | C-31 | Every v6.7 P12 change has its consumer updated or a NO_CHANGE reason, RUN-0112 hands off Kafka, and P17 stays false with its owners | A consumer search per change, document checks and the ledger read | Repository | After the change | Automated and review |
+| C-32 | The baseline, residual owners and handoff are recorded, check selection stays scoped with failures reaching the aggregate, and the staging cleanup rule matches its owner | Selector `--explain` on representative diffs in a throwaway worktree, the workflow trigger read, document checks | Repository | After the change | Automated and review |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 

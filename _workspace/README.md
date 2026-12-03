@@ -1,13 +1,13 @@
 ---
 title: "Workspace Staging Surface"
-version: "2.0.0"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-03"
 created: "2026-03-05"
 ---
 
@@ -86,14 +86,19 @@ canonical owner로 요약해 옮기고, staging 사본은 폐기합니다.
 
 ##### First Use
 
-1. 산출물을 `_workspace/repo-support/<task-slug>/` 아래에 씁니다 → 경로가
-   ignore 대상이므로 `git status`가 깨끗하게 유지됩니다.
+1. 산출물을 `_workspace/repo-support/<task-slug>/` 아래에 쓰고, 만든 경로·소유
+   Task·종료 조건을 그 Task에 기록합니다 → 경로가 ignore 대상이므로
+   `git status`가 깨끗하게 유지되고, 종료 때 지울 범위가 정해집니다.
 2. secret이 아닌 결과를 co-located Stage 03 Task로 요약합니다 → 영속적인
    claim은 evidence와 함께 있어야지 staging에 남으면 안 됩니다.
 3. 완료 전에 `git ls-files _workspace/`를 실행합니다 → 출력은 정확히 일곱 개의
    tracked 계약 README여야 합니다.
-4. 산출물을 그대로 두거나 삭제합니다 → 둘 다 괜찮습니다. 이곳에는
-   복구해야 할 authority가 하나도 없습니다.
+4. 결과를 승격한 뒤, 읽는 소비자가 없는 자기 Task의 산출물만 정확한 경로로
+   삭제하고 남긴 경로는 소유자·이유·삭제 조건을 Task에 적습니다 →
+   [ENVIRONMENT-CONSTRAINTS R169-R172](../.agents/governance/environment-constraints.md)와
+   [작업 종료 정리](../docs/00.workspace/06.maintenance/harness-maintenance.md#end-of-work-cleanup)가
+   기준입니다. 계약 README, 다른 Task의 파일, 사용자 파일은 지우지 않으며
+   `_workspace/` 전체 삭제나 `git clean -fdx`를 쓰지 않습니다.
 
 ###### Tracking Contract
 <!-- core-payload-level:4 -->
