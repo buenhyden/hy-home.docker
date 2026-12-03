@@ -1,14 +1,14 @@
 ---
 title: "D-NET v11 Crawl4AI Gate Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-03"
+updated: "2026-12-04"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0032"
 parent_ids:
@@ -72,7 +72,7 @@ The 0.9.6 `AuthGateMiddleware` passes `/health`, `/token`, `/`, the exact `/moni
 
 ###### Shared error contract and access profiles (D-NET-T07)
 
-`infra/09-platform-ops/service-integration/web-access-error.schema.json` (`web-access-error/1`) is the single owner of `error_origin` and `failure_class` for the Crawl4AI gate, SearXNG and Firecrawl adapters. The gate classifies each URL: challenge pages (`cf-mitigated: challenge` or challenge markers on a short or 403/429/503 page) are `CHALLENGE_REQUIRED`, target 401 `AUTH_REQUIRED`, 403 `UPSTREAM_BLOCKED`, 429 `UPSTREAM_RATE_LIMITED` with a bounded `Retry-After` and a shared per-host cooldown, empty 2xx `EMPTY_UNCLASSIFIED`; per-host concurrency is one. A technical page that only mentions Cloudflare stays a success. Sessions, cookies, header profiles, `CRAWL4AI_HOOKS_ENABLED`, stealth and undetected modes and outside proxies are not enabled: no domain session, cookie profile or proxy credential is approved, `playwright_stealth` imports in the image but its effect is unmeasured, and with one static upstream token every request shares the `operator` browser partition, which is acceptable only while no state is kept. These are NOT_CONFIGURED until an approved profile exists.
+`infra/09-platform-ops/service-integration/web-access-error.schema.json` (`web-access-error/1`) is the single owner of `error_origin` and `failure_class` for the Crawl4AI gate, SearXNG and Firecrawl adapters. The gate classifies each URL: challenge pages (`cf-mitigated: challenge` or challenge markers on a short or 403/429/503 page) are `CHALLENGE_REQUIRED`, target 401 `AUTH_REQUIRED`, 403 `UPSTREAM_BLOCKED`, 429 `UPSTREAM_RATE_LIMITED` with a bounded `Retry-After` and a shared per-host cooldown, empty 2xx `EMPTY_UNCLASSIFIED`; per-host concurrency is one. A technical page that only mentions Cloudflare stays a success. Sessions, cookies, header profiles, `CRAWL4AI_HOOKS_ENABLED`, stealth and undetected modes and outside proxies are not enabled: no domain session, cookie profile or proxy credential is approved, `playwright_stealth` imports in the image but its effect is unmeasured, and with one static upstream token every request shares the `operator` browser partition, which is acceptable only while no state is kept. These are NOT_CONFIGURED until an approved profile exists. On 2026-12-04 the owner confirmed that no domain is approved for sessions or cookies, so `CRAWL4AI_HOOKS_ENABLED` also stays off (hooks would add attack surface with no profile to use them) and the session expiry and recovery case of the prompt is NOT_RUN. Stealth and a JS-disabled profile both need a browser signature other than the warm default, whose cold start (about 45 s on HOME) exceeds the gate deadline; the owner chose to hand them to the crawler owner, who must first provide a pre-warmed browser for that signature and measure its effect.
 
 ###### Security review and fixes
 
@@ -86,7 +86,9 @@ POL-0091-R9 forbade any route; the confirmed Q07 decision supersedes it, so R9 n
 
 On 2026-12-03, as the owner approved: the owner inserted the AI-016 metadata row and generated the three consumer tokens and the hash list (the agent read neither). `crawl4ai-gate` started after a dry run naming only it and its network; `traefik` was recreated at 12:56:33Z after a dry run naming only it and was healthy at 12:57:20Z on 19 networks including `crawl4ai_ingress_net`. Route codes before and after matched (searxng, grafana, keycloak, prometheus and storybook 302; n8n 200). The first authorized crawl missed the 30 s deadline (504 `UNKNOWN_OUTCOME`; the crawl finished later and was not resent, as designed). Two causes were found in the logs and fixed in `9d66503f7`: the profiles' own `browser_config` made the crawler cold-start a new browser (full Chromium failed after about 25 s, then headless-shell fetched in 15.8 s), and `req-circuit-breaker` counted the gate's 504, opened for 10 s and answered the next caller with a plain-text 503. Profiles now set crawler options only, so both run page JavaScript on the warm default browser like Hermes' loopback path (`057dae296` records this trade-off), and the machine chain is rate limit only. After a gate restart the authorized probes passed in 0.4 to 2.5 s. A target 404 is returned as `FAILED`/`UNCLASSIFIED` with `upstream_status` 404. The crawler image's full Chromium launch failure predates this work (four times in 96 hours) and is a crawler owner item.
 
-The `DOCKER-USER` guard was not re-read: `sudo` needs a terminal. The owner's same-day verify (SPEC-0204 TSK-0030 E08) shows `HYHOME-LAN-GUARD` active on `enp4s0` for 3100, 3200, 4317, 4318, 4322 and 26379 with the installed copy equal to `main`; this work publishes no port and a container recreate does not flush that chain, so that observation is reused.
+The `DOCKER-USER` guard could not be read from the agent shell (`sudo` needs a terminal), so the owner read it on 2026-12-04 (E22): `DOCKER-USER` jumps from `enp4s0` to `HYHOME-LAN-GUARD`, which drops new LAN connections to `192.168.0.13` on 3100, 3200, 4317, 4318, 4322 and 26379 and then returns, and `lan-port-guard.sh verify` reports the chain active. This matches SPEC-0204 TSK-0030 E08; this work publishes no port and adds only the internal `crawl4ai_ingress_net`.
+
+On 2026-12-04 the owner asked to try `networkidle` in the `render` profile. The owner measured five public pages through Traefik before and after (E24, E25): `networkidle` returned the same markdown length on every page, timed out `svelte.dev` at the 30 s page timeout and slowed `excalidraw.com` from 0.9 s to 14 s. It was reverted (`64782fa50`, reverted by `a76d59ef8`), and only `crawl4ai-gate` was restarted for each step (20:56:35Z with `networkidle`, 20:59:54Z back on `load`, healthy both times, code equal to `main`). The timed-out page came back as `TRANSIENT_NETWORK`, which the contract allows for a timeout but which a retry would not fix; a page-timeout class is left to a later contract version if a consumer needs it.
 
 ###### Supply-chain ledger
 
@@ -98,10 +100,12 @@ Hosted CI on `f6c201997` refused the SEC01 ledger: the new root service had no r
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0032 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0032 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0032 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
 - 2026-12-03: the user chose HOME application.
+- 2026-12-04: the owner accepted AC-0033 with conditions, confirmed that no domain is approved for sessions or cookies, asked to try `networkidle` in `render` (measured and reverted) and chose to hand stealth to the crawler owner.
 - The `secrets/` directory is denied to the agent, so the owner runs the AI-016 metadata row insertion and the token generator; the agent never reads either file.
 
 #### Verification Evidence
@@ -131,6 +135,10 @@ Hosted CI on `f6c201997` refused the SEC01 ledger: the new root service had no r
 | E20 | AC-0033 | W32 | automated | PR #1452 head `4969a041f` | GitHub Actions `candidate-core` | `python -m unittest tests.lib.gate.test_github_workflow_contract` | 1 | FAIL | Hosted: the pinned module list of `leaf.compose-baseline-regressions` lacked `test_crawl4ai_gate` | true | - |
 | E21 | AC-0033 | W32 | automated | Candidate | Python 3.12 (.venv) | `python -m unittest tests.lib.gate.test_github_workflow_contract` | 0 | PASS | All 203 gate-contract tests pass with the module listed | true | E20 |
 | E05 | AC-0033 | W32 | automated | Candidate | Python 3.12 | `check-interface-policy.py`; `validate-docker-compose.sh` (crawl4ai); `check-template-security-baseline.sh`; `check-all-hardening.sh`; `check-operations-catalog.py` | 0 | PASS | 85 services, 152 interfaces, 0 violations; Compose 4 services; 0 findings; hardening and catalog pass | true | - |
+| E22 | AC-0033 | W32 | observation | HOME host, 2026-12-04 | iptables (owner, root) | `sudo infra/01-gateway/lan-access/lan-port-guard.sh verify`; `sudo iptables -S DOCKER-USER` | 0 | PASS | `DOCKER-USER -i enp4s0 -j HYHOME-LAN-GUARD`; the guard drops new connections to `192.168.0.13` on 3100, 3200, 4317, 4318, 4322 and 26379; verify reports the chain active | true | - |
+| E23 | AC-0033 | W32 | automated | PR #1452 head `b4a28fc30` and merge `05bb36352` | GitHub Actions | `CI Quality Gates` run 47123172617; `Push on main` | 0 | PASS | Hosted gates pass on the final head and on `main` after the merge | true | - |
+| E24 | AC-0033 | W32 | observation | HOME through Traefik, gate on `main` (`load`), 2026-12-04 | Owner-run probe (prints outcome, class, markdown length and time only) | `python3 probe_render.py load` (five public pages, `render`, consumer `openclaw`) | 0 | PASS | All five `SUCCEEDED` in 0.4 to 1.2 s; markdown 953, 18221, 25654, 5319 and 624 characters | true | - |
+| E25 | AC-0033 | W32 | observation | HOME through Traefik, gate `64782fa50` (`networkidle`), 2026-12-04 | Owner-run probe (prints outcome, class, markdown length and time only) | `python3 probe_render.py networkidle` (same five pages) | 1 | FAIL | Same markdown on four pages, `svelte.dev` `FAILED`/`TRANSIENT_NETWORK` after 30 s, `excalidraw.com` 14 s; the change was reverted in `a76d59ef8` | false | - |
 
 ##### Resolution Links
 
@@ -140,13 +148,21 @@ E04 resolves E03 with the same check. E11 resolves E10 with the same probe after
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted AC-0033 with the conditions below in chat on 2026-12-04.
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0033 | accept | pending | E01,E02,E04,E05,E06,E07,E08,E09,E11,E12,E14,E16,E17,E19,E21 | #remaining-conditions | - | @buenhyden | - |
+| AC-0033 | accept | accepted | E01,E02,E04,E05,E06,E07,E08,E09,E11,E12,E14,E16,E17,E19,E21,E22,E23,E24 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-HOME application and its probes are done (E08 to E12). Windows-side checks, the Hermes and OpenClaw moves and the loopback removal stay with D-CLIENT (`D-NET-H01`), the n8n worker path with D-N8N (`D-NET-H02`). Owner acceptance of AC-0033 is pending.
+AC-0033 is accepted for the gate, the route, the policy and the HOME application. These conditions stay open with their owners:
+
+- D-CLIENT (`D-NET-H01`): the server B run of `b-acceptance.ps1`, the Hermes and OpenClaw moves to `crawl4ai-api` and then the loopback removal.
+- D-N8N (`D-NET-H02`): the n8n worker path and its credential.
+- The owner: a live revoked-consumer probe (unit-tested only) and real-target 401, 403, challenge and 429 cases (unit-tested with a fake crawler only).
+- Crawler owner: stealth and a JS-disabled profile, after a pre-warmed browser for their signature; the full Chromium launch failure in the crawler image.
+- NOT_CONFIGURED until a domain is approved: sessions, cookies, `CRAWL4AI_HOOKS_ENABLED` and per-consumer browser partitions; outside proxies and solvers until a credential and budget exist.
 
 #### Handoff
 
@@ -156,7 +172,7 @@ HOME application and its probes are done (E08 to E12). Windows-side checks, the 
 
 ##### Next Owner
 
-@buenhyden for the secret files and acceptance; then D-SEARX and D-FIRE consume `web-access-error/1`, and D-N8N and D-CLIENT the route and handoffs.
+@buenhyden for the consumer token files; then D-SEARX and D-FIRE consume `web-access-error/1`, and D-N8N and D-CLIENT the route and handoffs.
 
 ## 적용과 확인
 
