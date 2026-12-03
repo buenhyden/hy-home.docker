@@ -9,12 +9,14 @@
  "host_identity": {
   "A": {
    "host_id": "linux-192.168.0.13",
+   "display_name": "HyHomeLinux",
    "ip": "192.168.0.13",
    "os": "Linux",
    "package_alias": "B"
   },
   "B": {
    "host_id": "windows-192.168.0.22",
+   "display_name": "HyHome",
    "ip": "192.168.0.22",
    "os": "Windows",
    "package_alias": "A"
