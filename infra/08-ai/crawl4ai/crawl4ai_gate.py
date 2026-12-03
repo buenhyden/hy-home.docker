@@ -58,6 +58,10 @@ BLOCKED_SUFFIXES = (".arpa", ".local", ".internal", ".localhost", ".home", ".lan
 # Profiles send no browser_config: a non-default browser signature makes the
 # crawler cold-start a new browser (measured 45 s or more on HOME), while the
 # default browser stays warm in its pool, as Hermes' loopback calls use it.
+# So page JavaScript runs in both profiles, as on Hermes' path; they differ
+# only in wait and timeout. The egress gateway, not a JS switch, bounds what
+# page code can reach. A JS-disabled profile needs a pre-warmed browser for
+# its signature first (SPEC-0276 TSK-0032 remaining).
 PROFILES = {
     "static": {
         "deadline_seconds": 30,
