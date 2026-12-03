@@ -1,6 +1,6 @@
 ---
 title: "D-NET v11 Crawl4AI Gate Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -64,7 +64,7 @@ From server A (Linux `192.168.0.13`), read-only: the LAN resolver on `.13:53` an
 
 The 0.9.6 `AuthGateMiddleware` passes `/health`, `/token`, `/`, the exact `/monitor` redirect and the UI prefixes without a token (read from the running image), so the Compose comment claiming "every endpoint except GET /health" was wrong and is corrected. No existing validator could serve per-consumer bearers (Traefik OSS has no API-key middleware, and Basic users files would expose the single upstream token), so a small stdlib gate was added:
 
-- `crawl4ai-gate` on `crawl4ai_net` and a new internal `crawl4ai_ingress_net` (`10.250.54.0/24`); Traefik router `crawl4ai-api` matches only `Host(crawl4ai.<domain>) && Path(/crawl) && Method(POST)` and uses `gateway-machine-chain` (rate limit and circuit breaker, no retry) plus a 64 KiB body limit and 30/min rate.
+- `crawl4ai-gate` on `crawl4ai_net` and a new internal `crawl4ai_ingress_net` (`10.250.54.0/24`); Traefik router `crawl4ai-api` matches only `Host(crawl4ai.<domain>) && Path(/crawl) && Method(POST)` and uses `gateway-machine-chain` (rate limit only: no retry, no circuit breaker) plus a 64 KiB body limit and 30/min rate.
 - Authentication by SHA-256 of the caller's own bearer against `crawl4ai_allowed_consumers` (id, hash, active or revoked, operations, profiles); the upstream `crawl4ai_api_token` stays in the gate; caller Authorization and identity headers are never forwarded.
 - Request shape: `urls` (1 to 5 distinct public http(s) URLs on 80 or 443) and a server-owned `profile_id` (`static`, `render`); caller config, hooks, cookies, headers, proxies and JS are refused; private, loopback, metadata, `.arpa`, IPv6 and non-standard ports are refused before the crawler, and the existing egress gateway still decides every real connection, redirect and subresource.
 - No retry anywhere: a refused connection is `TRANSIENT_NETWORK` (nothing sent); a lost reply is `UNKNOWN_OUTCOME` and is never resent. Fails closed with 503 when the consumer list or upstream token cannot be read.
@@ -80,6 +80,12 @@ An automated review of the first commit found that a replaced consumer file coul
 ###### Policy and inventory
 
 POL-0091-R9 forbade any route; the confirmed Q07 decision supersedes it, so R9 now allows only `crawl4ai-api` and R26 to R28 add the consumer, request and no-retry rules. GDE-0091, RUN-0091, the service README, POL-0078 and the m0021 inventory list the gate; the README's "no service consumes it" was stale and is corrected. The consumer-list secret was renamed to `crawl4ai_allowed_consumers` because the scanner read the sorted pair of secret names as a token value; the scanner allowlist was not widened.
+
+###### HOME application
+
+On 2026-12-03, as the owner approved: the owner inserted the AI-016 metadata row and generated the three consumer tokens and the hash list (the agent read neither). `crawl4ai-gate` started after a dry run naming only it and its network; `traefik` was recreated at 12:56:33Z after a dry run naming only it and was healthy at 12:57:20Z on 19 networks including `crawl4ai_ingress_net`. Route codes before and after matched (searxng, grafana, keycloak, prometheus and storybook 302; n8n 200). The first authorized crawl missed the 30 s deadline (504 `UNKNOWN_OUTCOME`; the crawl finished later and was not resent, as designed). Two causes were found in the logs and fixed in `9d66503f7`: the profiles' own `browser_config` made the crawler cold-start a new browser (full Chromium failed after about 25 s, then headless-shell fetched in 15.8 s), and `req-circuit-breaker` counted the gate's 504, opened for 10 s and answered the next caller with a plain-text 503. Profiles now set crawler options only, so both run page JavaScript on the warm default browser like Hermes' loopback path (`057dae296` records this trade-off), and the machine chain is rate limit only. After a gate restart the authorized probes passed in 0.4 to 2.5 s. A target 404 is returned as `FAILED`/`UNCLASSIFIED` with `upstream_status` 404. The crawler image's full Chromium launch failure predates this work (four times in 96 hours) and is a crawler owner item.
+
+The `DOCKER-USER` guard was not re-read: `sudo` needs a terminal. The owner's same-day verify (SPEC-0204 TSK-0030 E08) shows `HYHOME-LAN-GUARD` active on `enp4s0` for 3100, 3200, 4317, 4318, 4322 and 26379 with the installed copy equal to `main`; this work publishes no port and a container recreate does not flush that chain, so that observation is reused.
 
 ###### Lifecycle Events
 
@@ -105,11 +111,16 @@ POL-0091-R9 forbade any route; the confirmed Q07 decision supersedes it, so R9 n
 | E04 | AC-0033 | W32 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_crawl4ai_gate` | 0 | PASS | 15 gate tests | true | E03 |
 | E06 | AC-0033 | W32 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_crawl4ai_egress tests.validation.test_interface_policy tests.lib.test_surface_ownership` | 0 | PASS | Egress, ledger and surface suites; 6 opt-in rehearsals skipped (NOT_RUN) | true | - |
 | E07 | AC-0033 | W32 | automated | Candidate | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_crawl4ai_gate.GateTests.test_caller_config_and_private_targets_are_refused` | 0 | PASS | Non-canonical IPv4 hosts and numeric TLDs refused with 400 after a witnessed RED on the previous gate | true | - |
+| E08 | AC-0033 | W32 | observation | HOME, 2026-12-03 12:56Z | Docker Compose, curl | Dry runs naming only `crawl4ai-gate` and `traefik`, then `up -d --no-deps` of each; route codes of six existing hosts before and after | 0 | PASS | Gate healthy on `crawl4ai_net` and `crawl4ai_ingress_net`; Traefik healthy after 47 s; all route codes unchanged | true | - |
+| E09 | AC-0033 | W32 | observation | HOME through Traefik with verified TLS | curl | Unauthenticated probes of `crawl4ai.hy.home.arpa`: no, wrong and forged-header credentials; `/monitor`, `/token`, `/health`, `/`, `/crawl/stream`, `/execute_js`, `GET /crawl`; 100 KB body; LAN and loopback `11235` | 0 | PASS | 401 `ingress_auth`; 404 for every other path; 413; LAN 11235 refused; loopback 200; gate log carries IDs and classes only | true | - |
+| E10 | AC-0033 | W32 | observation | HOME, gate `5b4ac5efa`..`e49a87db8` profiles | Owner-run `probe_gate.py` (prints status and classes only) | `python3 probe_gate.py` (ten authorized cases) | 1 | FAIL | 504 `UNKNOWN_OUTCOME` after 30 035 ms; the next request got Traefik's plain-text 503 from the opened circuit breaker | true | - |
+| E11 | AC-0033 | W32 | observation | HOME, gate `9d66503f7` | Owner-run `probe_gate.py` (prints status and classes only) | `python3 probe_gate.py` (ten authorized cases) | 0 | PASS | hermes, openclaw (`render`) and n8n `SUCCEEDED` in 0.4 to 2.5 s; private, metadata and `.arpa` URLs, caller hooks and `browser_config` 400; unknown profile 403; target 404 `FAILED` | true | E10 |
+| E12 | AC-0033 | W32 | observation | Host, 2026-12-03 | systemctl, journalctl, `lan-port-guard.sh plan` | Unit state and planned rules read without root; live chain from SPEC-0204 TSK-0030 E08 | 0 | PASS | Unit active; planned and owner-verified chain both cover the six restricted-direct ports including 4322; no port added here | true | - |
 | E05 | AC-0033 | W32 | automated | Candidate | Python 3.12 | `check-interface-policy.py`; `validate-docker-compose.sh` (crawl4ai); `check-template-security-baseline.sh`; `check-all-hardening.sh`; `check-operations-catalog.py` | 0 | PASS | 85 services, 152 interfaces, 0 violations; Compose 4 services; 0 findings; hardening and catalog pass | true | - |
 
 ##### Resolution Links
 
-E04 resolves E03 with the same check.
+E04 resolves E03 with the same check. E11 resolves E10 with the same probe after `9d66503f7`.
 
 #### Acceptance Decision
 
@@ -117,11 +128,11 @@ E04 resolves E03 with the same check.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0033 | accept | pending | E01,E02,E04,E05,E06,E07 | #remaining-conditions | - | @buenhyden | - |
+| AC-0033 | accept | pending | E01,E02,E04,E05,E06,E07,E08,E09,E11,E12 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-HOME application is NOT_RUN until the owner creates the secret files: then start `crawl4ai-gate`, recreate `traefik` and probe the route (401, 404, success, refusals). Windows-side checks, the Hermes and OpenClaw moves and the loopback removal stay with D-CLIENT (`D-NET-H01`), the n8n worker path with D-N8N (`D-NET-H02`). Owner acceptance of AC-0033 is pending.
+HOME application and its probes are done (E08 to E12). Windows-side checks, the Hermes and OpenClaw moves and the loopback removal stay with D-CLIENT (`D-NET-H01`), the n8n worker path with D-N8N (`D-NET-H02`). Owner acceptance of AC-0033 is pending.
 
 #### Handoff
 
