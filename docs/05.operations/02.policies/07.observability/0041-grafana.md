@@ -1,6 +1,6 @@
 ---
 title: "Grafana Operations Policy"
-version: "2.0.3"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -85,7 +85,7 @@ dashboard tree에 선언된 Grafana 운영 기준을 다룬다.
 | POL-0041-R10 | provision된 dashboard를 교체할 때 | 필수: 새 경로와 새 `uid` 사용 | none | none |
 | POL-0041-R11 | 항상 | 필수: PostgreSQL datasource는 `grafana_reader`(named table `SELECT`만, 읽기 전용 세션)로만 접속 | none | none |
 | POL-0041-R12 | 항상 | 필수: PostgreSQL datasource 비밀번호는 Docker Secret file로만 주입 | none | none |
-| POL-0041-R13 | 항상 | 필수: role mapping은 Keycloak groups `/admins`/`/editors`/`/viewers`와 `GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH` 기준 | none | none |
+| POL-0041-R13 | 항상 | 필수: role mapping은 Keycloak groups `/admins`/`/editors`/`/viewers`와 `GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH` 기준; `/admins`는 `GrafanaAdmin`(Server Admin과 organization Admin) | `tests/validation/test_p02_service_contracts.py` | none |
 | POL-0041-R14 | 항상 | 금지: catch-all `Viewer` 설정 | none | none |
 | POL-0041-R15 | 항상 | 필수: strict mode로 지정 그룹 밖의 realm 사용자 거부 | none | none |
 | POL-0041-R16 | 항상 | 필수: 익명 접근 비활성화 | none | none |
@@ -112,6 +112,7 @@ dashboard tree에 선언된 Grafana 운영 기준을 다룬다.
 | POL-0041-R37 | `grafana-db-provision` 실행 후 | 필수: 애플리케이션 schema 준비 뒤 읽기 전용 query와 각 dashboard 확인 | none | none |
 | POL-0041-R38 | 항상 | 금지: `grafana-db-provision` 재실행을 단순 조회 진단으로 사용 | none | none |
 | POL-0041-R39 | DB/자격 증명 복구 시 | 필수: 관리 DB·시크릿 소유자가 복구하고 helper의 복구 자산은 추적 SQL/script | none | none |
+| POL-0041-R40 | 저장소의 dashboard를 provision할 때 | 필수: 파일 provider(`provisioning/dashboards/dashboards.yml`)만 사용; Administration > Provisioning(Git Sync, repository provisioning)은 쓰지 않음 | none | none |
 
 - **Required**:
   - Dashboards는 `infra/06-observability/grafana/dashboards/`의 JSON
@@ -135,7 +136,9 @@ dashboard tree에 선언된 Grafana 운영 기준을 다룬다.
   - PostgreSQL datasource는 `grafana_reader`(named table `SELECT`만, 읽기 전용
     세션)로만 접속하고, 비밀번호는 Docker Secret file로만 주입한다.
   - Grafana role mapping은 Keycloak groups `/admins`, `/editors`, `/viewers`와
-    `GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH`를 기준으로 한다. catch-all
+    `GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH`를 기준으로 한다. `/admins`는
+    `GrafanaAdmin`을 받아 Server Admin(plugin 설치·업데이트)과 organization
+    Admin이 된다. catch-all
     `Viewer`를 두지 않으며 strict mode로 그 밖의 realm 사용자를 거부한다.
   - 익명 접근은 비활성화하고 OAuth TLS는 로컬 root CA로 검증한다.
   - `grafana_admin_password`와 `grafana_client_secret`은 Docker Secret
@@ -174,7 +177,9 @@ dashboard tree에 선언된 Grafana 운영 기준을 다룬다.
 ###### Authentication and provisioning limits
 <!-- core-payload-level:4 -->
 
-Native OAuth 요구를 유지한다. `GF_AUTH_DISABLE_LOGIN_FORM`은 로그인 폼만 숨기며 Basic API 인증을 끄지 않는다. 선언된 upstream은 Basic auth를 기본 활성화하고 Compose는 비활성화하지 않으므로 SSO-only 요구가 완전히 시행되지 않는다. 유효한 자격 증명은 여전히 필요하다. 임의 break-glass 예외를 만들지 않고 @buenhyden의 별도 수정 결정과 거부 검증을 요구한다. Strict group mapping은 지정 그룹에 organization Admin/Editor/Viewer만 부여한다. `GF_AUTH_GENERIC_OAUTH_GRAFANA_ADMIN_ATTRIBUTE_PATH`는 선언 버전이 지원하지 않는 필드여서 server-admin 부여 증거가 아니다.
+Native OAuth 요구를 유지한다. `GF_AUTH_DISABLE_LOGIN_FORM`은 로그인 폼만 숨기며 Basic API 인증을 끄지 않는다. 선언된 upstream은 Basic auth를 기본 활성화하고 Compose는 비활성화하지 않으므로 SSO-only 요구가 완전히 시행되지 않는다. 유효한 자격 증명은 여전히 필요하다. 임의 break-glass 예외를 만들지 않고 @buenhyden의 별도 수정 결정과 거부 검증을 요구한다. Strict group mapping은 `/admins`에 `GrafanaAdmin`을, `/editors`와 `/viewers`에 organization Editor/Viewer를 준다. Grafana는 `GF_AUTH_GENERIC_OAUTH_ALLOW_ASSIGN_GRAFANA_ADMIN=true`이고 role path가 `GrafanaAdmin`을 돌려줄 때만 Server Admin을 동기화하며, 별도의 server-admin attribute path 설정은 없다(@buenhyden 결정, 2026-12-03).
+
+Administration > Provisioning(Git Sync, repository provisioning)은 쓰지 않는다(@buenhyden 결정, 2026-12-03). Grafana 13의 이 기능은 `v0alpha1` API이고 dashboard와 folder만 다룬다. 같은 UID의 비관리 dashboard가 있으면 소유권을 가져가지 못하므로 기존 파일 provider dashboard를 옮기려면 삭제와 재생성이 필요하다. UI 저장을 Git에 쓰려면 repository 쓰기 token을 Grafana DB에 두어야 하고, 저장소의 dashboard 계약 테스트와 README 범위 검사를 거치지 않는다. 다시 검토하는 조건은 기능의 GA 전환, 또는 UI에서 만든 초안을 별도 저장소에서 PR로 받을 필요가 생길 때다.
 
 `grafana-db-provision`은 DB 서버가 아닌 HOME 일회성 PostgreSQL 클라이언트다. 마운트된 script/SQL은 `mng-pg`를 기다린 뒤 제한된 읽기 전용 `grafana_reader`와 기존 Airflow/n8n 테이블 권한을 생성·갱신한다. HTTP health, 자체 상태 볼륨, 이 job에 대한 Grafana depends_on은 없다. 없는 테이블을 건너뛰어도 성공 종료하므로 애플리케이션 schema 준비 뒤 읽기 전용 query와 각 dashboard를 확인한다. 재실행은 role/grant를 변경하므로 단순 조회 진단이 아니다. DB·자격 증명 복구는 관리 DB·시크릿 소유자가 맡고 helper의 복구 자산은 추적 SQL/script다.
 
@@ -213,7 +218,7 @@ Native OAuth 요구를 유지한다. `GF_AUTH_DISABLE_LOGIN_FORM`은 로그인 �
 정책 본문이 이름 붙인 검사로 강제하는 규칙은 일부이며 아래 항목은 기계적으로 강제되지 않는다.
 
 - dashboard/datasource: `POL-0041-R1`, `POL-0041-R2`, `POL-0041-R3`, `POL-0041-R4`, `POL-0041-R5`, `POL-0041-R6`, `POL-0041-R7`, `POL-0041-R9`, `POL-0041-R10`, `POL-0041-R19`는 이름 붙은 검사가 지정되지 않았다.
-- 인증/secret: `POL-0041-R11`, `POL-0041-R12`, `POL-0041-R13`, `POL-0041-R14`, `POL-0041-R15`, `POL-0041-R16`, `POL-0041-R17`, `POL-0041-R18`, `POL-0041-R20`, `POL-0041-R21`, `POL-0041-R26`는 이름 붙은 검사가 지정되지 않았다.
+- 인증/secret: `POL-0041-R11`, `POL-0041-R12`, `POL-0041-R14`, `POL-0041-R15`, `POL-0041-R16`, `POL-0041-R17`, `POL-0041-R18`, `POL-0041-R20`, `POL-0041-R21`, `POL-0041-R26`는 이름 붙은 검사가 지정되지 않았다.
 - 변경 절차: `POL-0041-R22`, `POL-0041-R23`, `POL-0041-R24`, `POL-0041-R25`는 이름 붙은 검사가 지정되지 않았다.
 - 변경 절차: `POL-0041-R27`는 승인/검토 등 수동 절차에 의존한다.
 - 수명주기/데이터: `POL-0041-R28`, `POL-0041-R29`, `POL-0041-R30`, `POL-0041-R31`, `POL-0041-R32`는 이름 붙은 검사가 지정되지 않았다.
@@ -222,7 +227,7 @@ Native OAuth 요구를 유지한다. `GF_AUTH_DISABLE_LOGIN_FORM`은 로그인 �
 - 인증 한계: `POL-0041-R36`는 승인/검토 등 수동 절차에 의존한다.
 - db-provision: `POL-0041-R37`, `POL-0041-R38`, `POL-0041-R39`는 이름 붙은 검사가 지정되지 않았다.
 - 알려진 구현 미준수: `GF_AUTH_DISABLE_LOGIN_FORM`은 로그인 폼만 숨기며 선언된 upstream이 Basic auth를 기본 활성화하고 Compose가 비활성화하지 않아 SSO-only 요구가 완전히 시행되지 않는다.
-- `GF_AUTH_GENERIC_OAUTH_GRAFANA_ADMIN_ATTRIBUTE_PATH`는 선언 버전이 지원하지 않아 server-admin 부여 증거가 아니다.
+- provisioning 방식: `POL-0041-R40`는 이름 붙은 검사가 지정되지 않았다.
 - `grafana-db-provision`은 없는 테이블을 건너뛰고도 성공 종료하며 HTTP health가 없다.
 
 #### Ownership

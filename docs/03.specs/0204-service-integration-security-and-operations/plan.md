@@ -1,6 +1,6 @@
 ---
 title: "Service Integration, Security, and Operations Plan"
-version: "2.10.0"
+version: "2.11.0"
 type: "sdlc/plan"
 status: "approved"
 owner: "@buenhyden"
@@ -222,6 +222,7 @@ The order between work units is the Dependencies column of the Work Breakdown ta
 | W90 | 30 | Add the authenticated k8s OTLP/HTTP receiver on LAN 4322, its secret and docs; apply it live and confirm 401 without a token | W89 | TSK-0029 | Contract tests, LAN publication allow-list, secret catalog, Alloy syntax, Compose validation, live 401 readback |
 | W91 | 31 | Keep the k8s receiver to traces and logs (metrics stay on remote_write) and map the k8s log attributes to the current Loki labels; apply live after merge | W90 | TSK-0030 | Contract tests, Alloy validate, live readback after the k8s switch |
 | W92 | 32 | Add the `Kubernetes` Grafana folder: adapt pinned upstream k8s, Argo CD and Istio dashboards and add a local k8s logs and events dashboard | W91 | TSK-0031 | Dashboard contract tests, live query check against Prometheus and Loki |
+| W93 | 33 | Map `/admins` to Grafana Server Admin, drop the unsupported key, record the Git Sync decision; recreate grafana after merge and update the plugins | W92 | TSK-0032 | Service contract test, Compose validation, live is_admin and plugin update readback |
 
 ###### P10 staged admission and acceptance ownership
 <!-- core-payload-level:4 -->
