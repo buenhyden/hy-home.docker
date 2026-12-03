@@ -1018,7 +1018,7 @@ class SharedSearchContractTests(unittest.TestCase):
     SEARXNG = "infra/08-ai/searxng/docker-compose.yml"
     SETTINGS = "infra/08-ai/searxng/settings.yml"
     # POL-0110 admits each container consumer; extend both together.
-    ADMITTED = frozenset({"n8n", "searxng"})
+    ADMITTED = frozenset({"n8n", "searxng", "searxng-gate"})
 
     def _all_services(self) -> dict:
         root = _compose("docker-compose.yml")
@@ -1030,7 +1030,9 @@ class SharedSearchContractTests(unittest.TestCase):
 
     def test_searxng_lives_in_its_own_ai_tier_file(self) -> None:
         self.assertNotIn("searxng", _compose(self.N8N)["services"])
-        self.assertEqual({"searxng"}, set(_compose(self.SEARXNG)["services"]))
+        self.assertEqual(
+            {"searxng", "searxng-gate"}, set(_compose(self.SEARXNG)["services"])
+        )
         self.assertEqual(
             "ai",
             _compose(self.SEARXNG)["services"]["searxng"]["labels"]["hy-home.tier"],
@@ -1102,16 +1104,20 @@ class SharedSearchContractTests(unittest.TestCase):
             "gateway-standard-chain@file,sso-errors@file,sso-auth@file",
             labels["traefik.http.routers.searxng.middlewares"],
         )
-        # Programs (for example Hermes on another LAN host) send Basic credentials
-        # to /search only; the browser UI stays behind SSO (owner, 2026-11-18).
+        # Programs send Basic credentials to /search only; the browser UI stays
+        # behind SSO (owner, 2026-11-18). The API router belongs to searxng-gate
+        # on its own ingress network (SPEC-0276 TSK-0033).
+        self.assertNotIn("traefik.http.routers.searxng-api.rule", labels)
+        gate = _compose(self.SEARXNG)["services"]["searxng-gate"]["labels"]
+        self.assertEqual("searxng_api_ingress_net", gate["traefik.docker.network"])
         self.assertEqual(
             "Host(`searxng.${DEFAULT_URL}`) && PathPrefix(`/search`) && "
             "HeaderRegexp(`Authorization`, `^Basic `)",
-            labels["traefik.http.routers.searxng-api.rule"],
+            gate["traefik.http.routers.searxng-api.rule"],
         )
         self.assertEqual(
-            "gateway-standard-chain@file,searxng-api-auth@file",
-            labels["traefik.http.routers.searxng-api.middlewares"],
+            "gateway-machine-chain@file,searxng-api-auth@file",
+            gate["traefik.http.routers.searxng-api.middlewares"],
         )
         middleware = yaml.safe_load(
             (ROOT / "infra/01-gateway/traefik/dynamic/middleware.yml").read_text()

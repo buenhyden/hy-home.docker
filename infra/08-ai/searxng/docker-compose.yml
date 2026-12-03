@@ -88,18 +88,60 @@ services:
       searxng_ingress_net: {}
     labels:
       <<: *tier-label
-      # Browsers use SSO. Programs on other hosts (for example Hermes on
-      # 192.168.0.22) send Basic credentials to /search only, as with
-      # prometheus-api; requests without them stay on the SSO router.
+      # Browsers use SSO. Programs send Basic credentials to /search, which the
+      # searxng-api router on searxng-gate takes; requests without them stay
+      # on this SSO router.
       traefik.enable: 'true'
       traefik.docker.network: searxng_ingress_net
       traefik.http.routers.searxng.rule: Host(`searxng.${DEFAULT_URL}`)
       traefik.http.routers.searxng.entrypoints: websecure
       traefik.http.routers.searxng.tls: 'true'
       traefik.http.routers.searxng.middlewares: gateway-standard-chain@file,sso-errors@file,sso-auth@file
+      traefik.http.services.searxng.loadbalancer.server.port: '8080'
+
+  # Machine search gate (SPEC-0276 TSK-0033): Traefik's Basic middleware names
+  # the consumer in X-Searxng-Consumer and drops the credential. Traefik reaches
+  # the gate on searxng_api_ingress_net; the gate calls SearXNG as a search_net
+  # consumer (POL-0110 consumer table), never on searxng_ingress_net. The gate
+  # applies the per-consumer budget, passes fixed parameters to SearXNG once
+  # and classifies engine failures by web-access-error/1. No secret: the
+  # htpasswd stays with Traefik.
+  searxng-gate:
+    profiles:
+      - searxng
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-infra-readonly-low
+    image: python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
+    container_name: searxng-gate
+    hostname: searxng-gate
+    user: '65534:65534'
+    command: ['python', '/app/searxng_gate.py']
+    volumes:
+      - ./searxng_gate.py:/app/searxng_gate.py:ro
+    expose:
+      - '8080'
+    depends_on:
+      searxng:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'python', '-c', 'import socket; socket.create_connection(("127.0.0.1", 8080), 2).close()']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      searxng_api_ingress_net: {}
+      search_net: {}
+    labels:
+      <<: *tier-label
+      traefik.enable: 'true'
+      traefik.docker.network: searxng_api_ingress_net
       traefik.http.routers.searxng-api.rule: Host(`searxng.${DEFAULT_URL}`) && PathPrefix(`/search`) && HeaderRegexp(`Authorization`, `^Basic `)
       traefik.http.routers.searxng-api.entrypoints: websecure
       traefik.http.routers.searxng-api.tls: 'true'
-      traefik.http.routers.searxng-api.middlewares: gateway-standard-chain@file,searxng-api-auth@file
-      traefik.http.routers.searxng-api.service: searxng
-      traefik.http.services.searxng.loadbalancer.server.port: '8080'
+      # No retry or circuit breaker: the gate's 503 for blocked engines must
+      # reach the caller as classified JSON (gateway-machine-chain).
+      traefik.http.routers.searxng-api.middlewares: gateway-machine-chain@file,searxng-api-auth@file
+      traefik.http.routers.searxng-api.service: searxng-gate
+      traefik.http.services.searxng-gate.loadbalancer.server.port: '8080'
