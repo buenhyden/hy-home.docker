@@ -82,6 +82,12 @@ SEVERITY = (
     "UPSTREAM_UNAVAILABLE",
     "UNCLASSIFIED",
 )
+# Query tokens SearXNG would parse as timeout (<N) or bang (!, !!) syntax.
+QUERY_SYNTAX = re.compile(r"<[0-9]|!")
+# Engine refusals that start the shared cooldown.
+REFUSALS = frozenset(
+    {"CHALLENGE_REQUIRED", "UPSTREAM_RATE_LIMITED", "UPSTREAM_BLOCKED"}
+)
 # Seconds until SearXNG tries a suspended engine again; mirrors
 # search.suspended_times in settings.yml (a test keeps them equal). A
 # timeout or HTTP error suspends for ban_time_on_fail, 5 s doubling to 120 s.
@@ -139,6 +145,13 @@ def parse_query(target):
         params[name] = value
     if "q" not in params or not params["q"].strip():
         raise GateError(400, "local_policy", "POLICY_DENIED", "gate")
+    # SearXNG reads every whitespace-separated token: "<N" forces the engine
+    # timeout and "!name", "!!name" or "!!" pick an engine or category or
+    # redirect. A caller must not steer engines or shared cooldown through q.
+    if any(QUERY_SYNTAX.match(token) for token in params["q"].split()):
+        raise GateError(
+            400, "local_policy", "POLICY_DENIED", "gate", detail="query syntax token"
+        )
     params["format"] = "json"
     params["categories"] = "general"
     return params
@@ -292,18 +305,21 @@ def search(params, deadline):
         search_status, failures = classify(data, web_engines())
     except GateError as error:
         until = time.time() + error.body["retry_after_seconds"]
-        with _lock:
-            _cooldown["until"] = until
-            _cooldown["body"] = {
-                "origin": "upstream_engine",
-                "failure": error.body["failure_class"],
-                "stage": "engine",
-                **(
-                    {"challenge_type": "other"}
-                    if "challenge_type" in error.body
-                    else {}
-                ),
-            }
+        # Only an engine's own refusal blocks every consumer; a timeout or
+        # HTTP error could come from one caller's request and stays per call.
+        if error.body["failure_class"] in REFUSALS:
+            with _lock:
+                _cooldown["until"] = until
+                _cooldown["body"] = {
+                    "origin": "upstream_engine",
+                    "failure": error.body["failure_class"],
+                    "stage": "engine",
+                    **(
+                        {"challenge_type": "other"}
+                        if "challenge_type" in error.body
+                        else {}
+                    ),
+                }
         error.body["retry_not_before"] = time.strftime(
             "%Y-%m-%dT%H:%M:%SZ", time.gmtime(until)
         )

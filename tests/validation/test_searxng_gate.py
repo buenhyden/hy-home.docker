@@ -238,6 +238,35 @@ class GateTests(unittest.TestCase):
         status, body, _ = self.call()
         self.assertEqual((200, "SUCCEEDED"), (status, body["search_status"]))
 
+    def test_query_syntax_cannot_steer_engines_or_the_cooldown(self):
+        # SearXNG parses these anywhere in q: a forced engine timeout could make
+        # every engine fail and start the shared cooldown for other consumers.
+        for q in (
+            "%3C1+test",
+            "test+%3C850",
+            "%21images+test",
+            "test+%21%21g",
+            "%21%21+test",
+        ):
+            status, body, _ = self.call(f"/search?q={q}&format=json")
+            self.assertEqual(400, status, q)
+            self.assertEqual("query syntax token", body["detail"])
+        self.assertEqual([], FakeSearxng.searches)
+        for q in ("C%2B%2B+%3Cvector%3E", "hello%21", "css+%3Ahover"):
+            self.assertEqual(200, self.call(f"/search?q={q}&format=json")[0], q)
+
+    def test_timeouts_alone_never_block_other_consumers(self):
+        FakeSearxng.reply = lambda: answer(
+            [], [("bing", "timeout"), ("yahoo", "HTTP error")]
+        )
+        status, body, headers = self.call()
+        self.assertEqual(503, status)
+        self.assert_error(body, 503, "upstream_engine", "UPSTREAM_UNAVAILABLE")
+        self.assertEqual("30", headers["Retry-After"])
+        FakeSearxng.reply = lambda: answer(["https://a.example/"])
+        self.assertEqual(200, self.call(consumer="openclaw")[0])
+        self.assertEqual(2, len(FakeSearxng.searches))
+
     def test_rate_limited_engines_wait_their_suspension(self):
         FakeSearxng.reply = lambda: answer(
             [], [("bing", "too many requests"), ("yahoo", "Suspended: timeout")]
@@ -333,7 +362,11 @@ class DeclarationTests(unittest.TestCase):
         self.assertNotIn("ports", gate)
         self.assertNotIn("secrets", gate)
         self.assertEqual(
-            {"searxng_api_ingress_net": {}, "search_net": {}}, gate["networks"]
+            {
+                "searxng_api_ingress_net": {"ipv4_address": "10.250.55.2"},
+                "search_net": {},
+            },
+            gate["networks"],
         )
         self.assertEqual(["./searxng_gate.py:/app/searxng_gate.py:ro"], gate["volumes"])
         self.assertNotIn(

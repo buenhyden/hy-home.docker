@@ -116,7 +116,9 @@ services:
     container_name: searxng-gate
     hostname: searxng-gate
     user: '65534:65534'
-    command: ['python', '/app/searxng_gate.py']
+    # Listens on its searxng_api_ingress_net address only, so search_net
+    # peers (n8n) cannot reach it and set the consumer header themselves.
+    command: ['python', '/app/searxng_gate.py', '10.250.55.2']
     volumes:
       - ./searxng_gate.py:/app/searxng_gate.py:ro
     expose:
@@ -125,13 +127,14 @@ services:
       searxng:
         condition: service_healthy
     healthcheck:
-      test: ['CMD', 'python', '-c', 'import socket; socket.create_connection(("127.0.0.1", 8080), 2).close()']
+      test: ['CMD', 'python', '-c', 'import socket; socket.create_connection(("10.250.55.2", 8080), 2).close()']
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 5s
     networks:
-      searxng_api_ingress_net: {}
+      searxng_api_ingress_net:
+        ipv4_address: 10.250.55.2
       search_net: {}
     labels:
       <<: *tier-label
