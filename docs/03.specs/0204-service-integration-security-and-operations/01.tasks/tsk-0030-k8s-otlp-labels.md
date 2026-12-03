@@ -88,11 +88,13 @@ On 2026-12-03 the user asked, in this chat, to act on hy-home.k8s's reply `_work
 | E11 | 31 | W91 | method=observation; tool=Loki API, Prometheus API; command=label values of cluster; series for {cluster="hy-k8s"} and {cluster="hy-k8s",job="kubernetes-events"}; sum by (receiver)(increase(otelcol_receiver_accepted_log_records_total[1h])) | Live HOME after the k8s log switch, 2026-12-03 | PASS | Logs switched: the `k8s` receiver accepted 29,962 records in an hour; 49 `cluster="hy-k8s"` streams carry `namespace`, `pod`, `container`, `node`, `app`, `env` and `job`, and the event stream is `job="kubernetes-events"` | required | - |
 | E12 | 31 | W91 | method=observation; tool=Prometheus API, Tempo API; command=sum by (receiver,transport)(increase(otelcol_receiver_accepted_spans_total[1h])); Tempo search {resource.service.name="adminer.apps"} | Live HOME, 2026-12-03 | NOT_RUN | Traces not switched yet: the `k8s` receiver accepted 0 spans in an hour while the anonymous `default` gRPC receiver accepted 14,133; `adminer.apps` traces still arrive through 4317. Waits for hy-home.k8s to move its trace sender | required | - |
 | E13 | 31 | W91 | method=observation; tool=Prometheus API, Tempo API; command=otelcol_receiver_accepted_spans_total for the k8s and default receivers over 5m, 30m and 2h; Tempo trace resource of a recent adminer.apps trace | Live HOME after hy-home.k8s reported its trace switch (k8s PR #450), 2026-12-03 | NOT_RUN | The `k8s` receiver's counter stays at 44 spans (the 44 hy-home.k8s reported, sent once) with no increase over 5m, 30m or 2h, while the anonymous `default` gRPC receiver took 11,679 spans in 30 minutes and new envoy `adminer.apps` traces keep arriving; the Istio envoy traces still reach HOME through 4317. Waits for hy-home.k8s to move the mesh tracing provider | required | - |
+| E14 | 31 | W91 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_quality_observability | Branch with the trace-cluster assertion, before the change | FAIL | Witnessed RED: k8s traces joined the Tempo path without `cluster="hy-k8s"` | required | - |
+| E15 | 31 | W91 | method=automated; tool=Python3 venv; command=python -m unittest tests.validation.test_quality_observability | Branch after the `k8s_traces` transform | PASS | 25 tests OK; `alloy validate --stability.level=experimental` passes | required | E14 |
 | E04 | 31 | W91 | method=observation; tool=Prometheus API; command=after merge and the k8s switch: read cluster="hy-k8s" series and the k8s Loki labels | Live HOME | NOT_RUN | Waits for the merge and the k8s switch | required | - |
 
 ##### Resolution Links
 
-E02 resolves E01 and E07 resolves E06 with the same check.
+E02 resolves E01, E07 resolves E06 and E15 resolves E14 with the same check.
 
 #### Acceptance Decision
 
@@ -100,7 +102,7 @@ E02 resolves E01 and E07 resolves E06 with the same check.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 31 | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13 | Waits for the live readback after the k8s switch and owner acceptance | @buenhyden |
+| 31 | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15 | Waits for the live readback after the k8s switch and owner acceptance | @buenhyden |
 
 ##### Remaining Conditions
 
