@@ -69,7 +69,7 @@ CPython 3.14.10 was released on 2026-10-25, and the `actions/python-versions` bu
 
 ###### Lock and build (D-CI-T04)
 
-The controller lock has one marker (`python_full_version < '3.13'`), which evaluates the same on 3.14.8 and 3.14.10, so the lock is unchanged and not regenerated. The installed uv 0.13.1 has no 3.14.10 download; the official hosted build was downloaded to the session scratch directory, but running it locally was refused by the session's permission classifier, so a local install is NOT_RUN. The hosted `candidate-core` and `candidate-documents` jobs install the lock with `--require-hashes` on the set-up interpreter and are the evidence for this criterion.
+The controller lock has one marker (`python_full_version < '3.13'`), which evaluates the same on 3.14.8 and 3.14.10, so the lock is unchanged and not regenerated. The installed uv 0.13.1 has no 3.14.10 download; the official hosted build was downloaded to the session scratch directory, but running it locally was refused by the session's permission classifier, so a local install is NOT_RUN. The hosted `candidate-core` and `candidate-documents` jobs installed the lock with `--require-hashes` on 3.14.10 (E06).
 
 ###### Lifecycle Events
 
@@ -93,6 +93,7 @@ The controller lock has one marker (`python_full_version < '3.13'`), which evalu
 | E02 | AC-0036 | W35 | automated | New tests on `c39be17e1` workflows | Python 3.12 (.venv) unittest | `python -m unittest -k python_job_runs -k pin_drift -k routing_runs tests.lib.gate.test_github_workflow_contract` | 1 | FAIL | Witnessed RED: all five Python jobs, four drift cases and the routing case fail before the change | true | - |
 | E03 | AC-0036 | W35 | automated | Branch with the change | Python 3.12 (.venv) unittest | `python -m unittest -k python_job_runs -k pin_drift -k routing_runs tests.lib.gate.test_github_workflow_contract` | 0 | PASS | The three new tests pass | true | E02 |
 | E05 | AC-0036 | W35 | automated | Branch with the change | Python 3.12 (.venv) unittest; `check-github-workflow-contract.py` | `python -m unittest tests.lib.gate.test_github_workflow_contract tests.lib.gate.test_ci_gate_evidence tests.validation.test_p09_ci_routing`; `python scripts/validation/check-github-workflow-contract.py` | 0 | PASS | 98 tests; workflows=5, jobs=10, actions=9 with no finding | true | - |
+| E06 | AC-0036 | W35 | automated | PR #1457 head `66e8639b9` | GitHub Actions `CI Quality Gates` run 47264908970 (jobs 144813225316, 144813225355, 144813055977) | `candidate-core`, `candidate-documents`, `candidate-routing`, `candidate-quality` | 0 | PASS | `Successfully set up CPython (3.14.10)`; `TRUSTED_PYTHON_VERSION: Python 3.14.10`; the controller lock installed 36 packages with `--require-hashes` in both candidate jobs; routing selected on 3.14.10 | true | - |
 | E04 | AC-0036 | W35 | automated | Official 3.14.10 build | uv pip with `--require-hashes` | Install the controller lock locally | - | NOT_RUN | Running the downloaded interpreter was refused by the session permission classifier; uv 0.13.1 has no 3.14.10 | false | - |
 
 ##### Resolution Links
@@ -105,11 +106,11 @@ E03 resolves E02 with the same suite after the change.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0036 | accept | pending | E01,E03,E05 | #remaining-conditions | - | @buenhyden | - |
+| AC-0036 | accept | pending | E01,E03,E05,E06 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Hosted CI on the PR must show the jobs on 3.14.10 with the lock installed; that evidence is added to this Task.
+- `main-security` runs only on `main` after the merge; its 3.14.10 run is observed then, not in the PR.
 - The release workflow change is verified statically only; no release is published to test it.
 - W-CI for the Wiki repository is handed off with the same target, the exact build and this contract; it is not run here.
 - Owner acceptance of AC-0036 is pending.
