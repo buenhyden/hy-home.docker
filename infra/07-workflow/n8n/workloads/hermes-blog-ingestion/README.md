@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.2.0"
+version: "1.3.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"

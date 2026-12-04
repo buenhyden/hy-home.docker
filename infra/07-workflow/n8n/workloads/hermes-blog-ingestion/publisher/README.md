@@ -1,13 +1,13 @@
 ---
 title: "Hermes 로컬 발행기"
-version: "1.0.0"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-04"
 ---
 
 # Hermes 로컬 발행기

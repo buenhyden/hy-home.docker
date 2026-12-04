@@ -1,6 +1,6 @@
 ---
 title: "Grafana Alloy Unified Collector"
-version: "2.3.0"
+version: "2.4.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
