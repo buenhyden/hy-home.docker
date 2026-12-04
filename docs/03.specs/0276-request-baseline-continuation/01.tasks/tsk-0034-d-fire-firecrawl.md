@@ -82,7 +82,7 @@ GDE, POL and RUN-0113 (`0113-firecrawl.md`) are added and link the Compose file 
 ##### Blockers and Decisions
 
 - 2026-12-04: the owner chose the dedicated stores, RedisInsight inspection, the watched one-at-a-time rebuild and HOME measurement (see Inputs and Authority).
-- The `secrets/` directory and `.env` are not read by the agent; the owner created the secrets and adds the public registry rows AI-017 to AI-020.
+- The `secrets/` directory and `.env` are not read by the agent; the owner created the secrets and added the public registry rows AI-017 to AI-020 with an owner-run script that printed only a row count.
 - 2026-12-04: the agent edited `infra/common-optimizations.exceptions.json` (`744d23a97`) with a shell script although the brief did not list it, and reported this; the owner then approved `infra/secret-file-support.json` and that file as in scope.
 
 #### Verification Evidence
@@ -106,10 +106,11 @@ GDE, POL and RUN-0113 (`0113-firecrawl.md`) are added and link the Compose file 
 | E13 | AC-0035 | W34 | observation | HOME, 02:19Z | Docker Compose | Dry run, then `up -d --no-deps firecrawl-nuq-postgres`; scrape | 0 | PASS | Healthy with group 1000; the API restarted with it and answered a scrape 200 | true | - |
 | E14 | AC-0035 | W34 | automated | PR #1456 head `744d23a97` | GitHub Actions `CI Quality Gates` run 47251135833 | `candidate-core` | 1 | FAIL | `test_service_runtime_compatibility`: `POSTGRES_PASSWORD_FILE` of `hyhome/firecrawl-nuq-postgres` missing from `infra/secret-file-support.json` | true | - |
 | E15 | AC-0035 | W34 | automated | Branch with the support row | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_service_runtime_compatibility tests.lib.ops.test_secret_catalog` | 0 | PASS | The secret-file key matrix matches the rendered services | true | - |
+| E16 | AC-0035 | W34 | automated | Branch after the owner added AI-017 to AI-020 to the public registry | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_secret_catalog_contract` | 0 | PASS | Catalog, schema and public view agree for the four Firecrawl secrets | true | E10 |
 
 ##### Resolution Links
 
-E01 (HDD saturation) was repaired by moving the builds to the SSD builder under a watchdog, observed in E02; the procedure differs, so it is not a formal resolution. E10 waits for the owner's registry rows and a rerun of the same suite. E11 and E14 wait for the hosted rerun of the same check; E12 and E15 are the local checks behind them.
+E01 (HDD saturation) was repaired by moving the builds to the SSD builder under a watchdog, observed in E02; the procedure differs, so it is not a formal resolution. E16 resolves E10 with the same suite after the owner's registry rows. E11 and E14 wait for the hosted rerun of the same check; E12 and E15 are the local checks behind them.
 
 #### Acceptance Decision
 
@@ -117,7 +118,7 @@ E01 (HDD saturation) was repaired by moving the builds to the SSD builder under 
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0035 | accept | pending | E02,E03,E04,E05,E06,E07,E08,E09,E12,E13,E15 | #remaining-conditions | - | @buenhyden | - |
+| AC-0035 | accept | pending | E02,E03,E04,E05,E06,E07,E08,E09,E12,E13,E15,E16 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -134,7 +135,7 @@ The Firecrawl Compose stack, Dockerfiles and patches, RedisInsight inspection, G
 
 ##### Next Owner
 
-@buenhyden for the public registry rows and acceptance; then stage 2 of this Task.
+@buenhyden for acceptance; then stage 2 of this Task.
 
 ## 적용과 확인
 
