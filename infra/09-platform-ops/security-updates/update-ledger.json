@@ -32,6 +32,7 @@
     "dozzle",
     "firecrawl-api",
     "firecrawl-egress",
+    "firecrawl-gate",
     "firecrawl-nuq-postgres",
     "firecrawl-playwright",
     "firecrawl-rabbitmq",
@@ -100,11 +101,11 @@
   "include_inputs": [
     {
       "path": "docker-compose.yml",
-      "sha256": "2fc228354c7c13a89805d46da281762420d0e530a353f57ba2d3fe75c335dd97"
+      "sha256": "a0372097a73c01c244cb4b4f40a763f61a6c7c292b8901567ca68d351f93f46d"
     },
     {
       "path": "infra/01-gateway/traefik/docker-compose.yml",
-      "sha256": "843a3e53a70c65e1bf932e1de46f671496910ec1e31d7069ca55246e31417e49"
+      "sha256": "efda77fc8aa51bc1a9cb0b5886a3a108a7b9a017824293b28e30ad6aa4b0279b"
     },
     {
       "path": "infra/02-auth/keycloak/docker-compose.yml",
@@ -172,7 +173,7 @@
     },
     {
       "path": "infra/08-ai/firecrawl/docker-compose.yml",
-      "sha256": "004589fb645b3099cfd438473eb9875da6d7e3c27fe99b8425a72cf04815268e"
+      "sha256": "5f848d8f9504c57cc58236b1eff662c51d009a9466eece65f5532f0363ca2bb5"
     },
     {
       "path": "infra/08-ai/mlflow/docker-compose.yml",
@@ -4591,7 +4592,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view v2.11.162 --repo firecrawl/firecrawl --json tagName,publishedAt,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "004589fb645b3099cfd438473eb9875da6d7e3c27fe99b8425a72cf04815268e",
+      "source_input_sha256": "5f848d8f9504c57cc58236b1eff662c51d009a9466eece65f5532f0363ca2bb5",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -4820,7 +4821,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-24T16:42:44+09:00",
-      "source_input_sha256": "004589fb645b3099cfd438473eb9875da6d7e3c27fe99b8425a72cf04815268e",
+      "source_input_sha256": "5f848d8f9504c57cc58236b1eff662c51d009a9466eece65f5532f0363ca2bb5",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -5025,6 +5026,227 @@
       }
     },
     {
+      "service": "firecrawl-gate",
+      "scope": "root",
+      "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
+      "current_declared": "hyhome/firecrawl-gate:2.11.162-local",
+      "profiles_declared": [
+        "firecrawl"
+      ],
+      "build_source": {
+        "context": ".",
+        "dockerfile": "gate.Dockerfile"
+      },
+      "current_running": [],
+      "runtime_presence": "NOT_OBSERVED",
+      "latest_version": "1.31.8",
+      "target_version": "1.31.6",
+      "channel": "stable",
+      "checked_at": "2026-12-04T06:00:00+00:00",
+      "release_url": "https://pypi.org/project/pg8000/1.31.6/",
+      "target_index_digest": "UNKNOWN",
+      "target_manifest_digest": "UNKNOWN",
+      "target_config_digest": "UNKNOWN",
+      "platform": "UNKNOWN",
+      "source_release_date": "2026-10-26",
+      "advisory_urls": [
+        "https://api.github.com/advisories?ecosystem=pip&affects=pg8000",
+        "https://api.github.com/advisories?ecosystem=pip&affects=scramp",
+        "https://api.github.com/advisories?ecosystem=pip&affects=python-dateutil"
+      ],
+      "applicability": "UNKNOWN",
+      "support_end": "UNKNOWN",
+      "compatibility": "NOT_RUN",
+      "backup": "NOT_RUN",
+      "rollback": "NOT_RUN",
+      "native_test": "NOT_RUN",
+      "deployment": "NOT_RUN",
+      "signature": "NOT_RUN",
+      "sbom_scan": "NOT_RUN",
+      "disposition": "BLOCKED",
+      "blocker": {
+        "owner": "SEC01",
+        "discovered_at": "2026-11-27T20:26:53+09:00",
+        "next_validation_due": "2026-12-04T20:26:53+09:00",
+        "reason": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+        "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+        "service_owner_role": "Existing service owner named by current_public_assessment"
+      },
+      "source_owner_repository": "tlocke/pg8000",
+      "current_repo_digests": [],
+      "current_image_ids": [],
+      "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
+      "upstream_reported_tag": "UNKNOWN",
+      "next_fact_command": "curl -fsS https://pypi.org/pypi/pg8000/json",
+      "source_refreshed_at": "2026-11-27T20:26:53+09:00",
+      "source_input_sha256": "5f848d8f9504c57cc58236b1eff662c51d009a9466eece65f5532f0363ca2bb5",
+      "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
+      "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
+      "official_supplier_lookup_refs": [],
+      "supplier_lookup_blocker": "NOT_RUN: no registered official supplier reference covers the local firecrawl-gate build; the PyPI and GitHub advisory lookup for pg8000 and its dependencies is recorded in sec01_fresh_review_20261204_gate (SPEC-0276 TSK-0034).",
+      "official_supplier_observation_scope": "release-lookups.json#/root_official_refresh; candidate observations only. Stable/target/security/runtime fields retain their separate dated evidence.",
+      "official_release_assessment": {
+        "assessed_at": "2026-10-15T19:11:19.381778+00:00",
+        "release_status": "VERIFIED_STABLE_RELEASE_FACTS",
+        "release_fact_refs": [
+          "release-lookups.json#/root_official_refresh/release_metadata_refresh/supplier_release_interpretations/firecrawl-api~1firecrawl-api"
+        ],
+        "remaining_barrier": "Official product release is verified; exact custom-image source/dependency/artifact binding and image compatibility, scan, recovery and HOME acceptance retain their separate recorded scope.",
+        "next_owner": "SEC01 release/artifact evidence owner and firecrawl-api service build/migration/recovery owner",
+        "source_target_security_native_deployment": "UNCHANGED"
+      },
+      "current_public_assessment": {
+        "supplier_group": "firecrawl-api/firecrawl-api",
+        "owner": "SEC01 and existing service owner",
+        "review_at": "2026-10-27",
+        "source_implementation": "CURRENT_SOURCE_RETAINED; see specific disposition",
+        "runtime_security_delivery": "NOT_RUN; no acceptance promotion",
+        "rollback": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+        "candidate": "v3.17.2",
+        "fact_checked_at": "2026-10-26T09:43:12.306578+00:00",
+        "published_at": "2026-10-21T03:51:13Z",
+        "eligible_after_7_days": "2026-10-28T03:51:13+00:00",
+        "evidence_refs": [
+          "https://github.com/firecrawl-api/firecrawl-api/releases/tag/v3.17.2",
+          "/tmp/hyhome-v30-r27-public/github-observations-retry.json"
+        ],
+        "decision": "DEFER_SEVEN_DAY_SOAK",
+        "reason": "Latest published candidate is younger than the configured ordinary7daysoak. A security word in release notes is not evidence of a manager-received alert fast path. Preserve selected current pin and controls until eligibility and compatibility review.",
+        "exit_condition": "At eligible-after or later, recheck latest exact candidate/source/artifact age, compatibility and recovery; independently review before applying a pin.",
+        "service": "firecrawl-api",
+        "compose_file": "infra/08-ai/firecrawl-api/docker-compose.yml",
+        "current_declared": "hy-home/firecrawl-api:3.16.1-local",
+        "resolved_source": {
+          "image": "hy-home/firecrawl-api:3.16.1-local",
+          "build": {
+            "context": ".",
+            "dockerfile": "Dockerfile"
+          },
+          "chain": [
+            "infra/08-ai/firecrawl-api/docker-compose.yml#firecrawl-api",
+            "infra/common-optimizations.yml#template-infra-med"
+          ]
+        },
+        "existing_target_version": "3.17.0",
+        "assessed_at": "2026-10-26T10:32:14.784990+00:00"
+      },
+      "historical_target_artifact_binding": {
+        "source_revision": "c05a59007aa16e8874b05805f41e7aed606260fe",
+        "fields": {
+          "target_version": "3.17.0",
+          "target_index_digest": "UNKNOWN",
+          "target_manifest_digest": "UNKNOWN",
+          "target_config_digest": "UNKNOWN",
+          "upstream_reported_tag": "v3.17.0"
+        },
+        "meaning": "Previous candidate metadata preserved. It does not bind the current target version/source; associated historical Native/build receipts are not promoted."
+      },
+      "target_source_image": "hyhome/firecrawl-gate:2.11.162-local",
+      "target_build_materials": [],
+      "target_declared_digest": "UNKNOWN: Built locally from python:3.15.2-alpine (digest-pinned) with pg8000 1.31.6 and its hash-locked dependencies (infra/08-ai/firecrawl/gate-requirements.lock) and the firecrawl_gate.py source: no registry digest, publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it (SPEC-0276 TSK-0034).",
+      "target_digest_evidence": "UNKNOWN: Built locally from python:3.15.2-alpine (digest-pinned) with pg8000 1.31.6 and its hash-locked dependencies (infra/08-ai/firecrawl/gate-requirements.lock) and the firecrawl_gate.py source: no registry digest, publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it (SPEC-0276 TSK-0034).",
+      "candidate_evidence_scope": "Built locally from python:3.15.2-alpine (digest-pinned) with pg8000 1.31.6 and its hash-locked dependencies (infra/08-ai/firecrawl/gate-requirements.lock) and the firecrawl_gate.py source: no registry digest, publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it (SPEC-0276 TSK-0034).",
+      "current_target_artifact_binding": {
+        "source_version": "3.18.0",
+        "source_image": "hy-home/firecrawl-api:3.18.0-local",
+        "status": "UNBOUND_CURRENT_TARGET",
+        "reason": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
+      },
+      "master_20261110_public_refresh": {
+        "task": "SPEC-0212-TSK-0052",
+        "retrieved_at": "2026-11-10T13:47:09.345Z",
+        "declared_source_retained": true,
+        "result": "PUBLISHED_FINAL_RELEASE",
+        "lookup_ref": "release-lookups.json#/master_20261110_public_refresh/github/firecrawl-api~1firecrawl-api",
+        "published_final_tag": "v3.18.0",
+        "vendor_stable_channel": "NOT_INFERRED",
+        "top_level_stable_lookup": "UNCHANGED; separate vendor channel interpretation required",
+        "artifact_boundary": {
+          "declared_subject": "hy-home/firecrawl-api:3.17.2-local",
+          "declared_digest": null,
+          "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
+          "signature": "NOT_RUN",
+          "provenance": "NOT_RUN",
+          "sbom": "NOT_RUN",
+          "upstream_metadata_proves_custom_image": false,
+          "next_owner": "SPEC-0212-TSK-0052 criterion105"
+        }
+      },
+      "master_20261111_public_refresh": {
+        "task": "SPEC-0212-TSK-0052",
+        "assessed_at": "2026-11-10T21:08:37.550397+00:00",
+        "previously_missing_fresh_lookup": true,
+        "lookup_ref": "release-lookups.json#/master_20261111_public_refresh/github/firecrawl-api~1firecrawl-api",
+        "previous_lookup_fields": {
+          "latest_version": "3.17.2",
+          "channel": "stable",
+          "checked_at": "2026-10-26T09:43:12.306578+00:00",
+          "release_url": "https://github.com/firecrawl-api/firecrawl-api/releases/tag/v3.17.2"
+        },
+        "channel_rationale": "Supplier current release page and its exact installation instruction select 3.18.0.",
+        "target_version_retained": "3.16.1",
+        "declared_source_retained": true,
+        "security_applicability_review": "NOT_RUN; release/channel research does not renew reviewed_at or supply an applicability decision.",
+        "artifact_boundary": {
+          "declared_subject": "hy-home/firecrawl-api:3.17.2-local",
+          "declared_digest": null,
+          "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
+          "signature": "NOT_RUN",
+          "provenance": "NOT_RUN",
+          "sbom": "NOT_RUN",
+          "upstream_metadata_proves_custom_image": false,
+          "next_owner": "SPEC-0212-TSK-0052 criterion105"
+        },
+        "latest_gate_missing": [
+          "latest_mismatch"
+        ],
+        "security_gate_missing": [
+          "fresh_review",
+          "primary_advisory",
+          "reviewed_decision"
+        ],
+        "remaining_latest_actions": [
+          "W109: disposition candidate3.16.1 against observed latest3.18.0; compatibility/recovery and an approved source update remain separate. Candidate retained."
+        ],
+        "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
+      },
+      "reviewed_at": "2026-12-04T06:00:00+00:00",
+      "decision": "not-affected",
+      "affected_confirmed": false,
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261204_gate; full-image, base and transitive status remains unverified. pg8000 1.31.6 (2026-10-26) is the latest release past the seven-day wait (1.31.8 was published 2026-12-03) and is above the fixed version of GHSA-wq2g-r956-j8cc (<= 1.31.4); scramp 1.5.0, asn1crypto 1.5.1 and python-dateutil 4.0.0 have no published GitHub advisory; the base python:3.15.2-alpine is reviewed in its own rows. Alpine OS packages are not covered.",
+      "master_20261111_advisory_review": {
+        "reviewed_subject": {
+          "declaration": "hyhome/firecrawl-gate:2.11.162-local",
+          "source_input_sha256": "5f848d8f9504c57cc58236b1eff662c51d009a9466eece65f5532f0363ca2bb5",
+          "assessment_version": "1.31.6",
+          "version_binding_note": "Added by SPEC-0276 TSK-0034 stage 2 after this review round; no advisory review of this subject exists in it."
+        },
+        "security_applicability": "UNKNOWN",
+        "source_action": "defer",
+        "advisory_refs": [
+          "https://api.github.com/advisories?ecosystem=pip&affects=pg8000"
+        ],
+        "coverage_limits": "This 2026-11-11 round queried no source for the local firecrawl-gate build (python:3.15.2-alpine with pg8000 1.31.6); its later lookup is sec01_fresh_review_20261204_gate. Full-image, base and transitive status is unverified.",
+        "reason": "Added by SPEC-0276 TSK-0034 without an advisory review; every artifact field stays UNKNOWN or NOT_RUN.",
+        "latest_disposition": {
+          "action": "defer",
+          "target_retained": "1.31.6",
+          "observed_latest": "UNKNOWN",
+          "previous_gate_missing": true,
+          "reason": "No release or advisory lookup was run for this subject.",
+          "next_action": "Run the SEC01 official-source review for this subject before any update or acceptance claim."
+        }
+      },
+      "master_20261111_artifact_review": {
+        "latest_ref": "release-lookups.json#/master_20261111_artifact_review/latest/firecrawl-api",
+        "security_ref": "release-lookups.json#/master_20261111_artifact_review/defer_resolved/firecrawl-api"
+      },
+      "sec01_fresh_review_20261204_gate": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261204_gate/services/firecrawl-gate"
+      }
+    },
+    {
       "service": "firecrawl-nuq-postgres",
       "scope": "root",
       "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
@@ -5079,7 +5301,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view v2.11.162 --repo firecrawl/firecrawl --json tagName,publishedAt,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "004589fb645b3099cfd438473eb9875da6d7e3c27fe99b8425a72cf04815268e",
+      "source_input_sha256": "5f848d8f9504c57cc58236b1eff662c51d009a9466eece65f5532f0363ca2bb5",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -5300,7 +5522,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view v2.11.162 --repo firecrawl/firecrawl --json tagName,publishedAt,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "004589fb645b3099cfd438473eb9875da6d7e3c27fe99b8425a72cf04815268e",
+      "source_input_sha256": "5f848d8f9504c57cc58236b1eff662c51d009a9466eece65f5532f0363ca2bb5",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -5517,7 +5739,7 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "next_fact_command": "gh release list --repo rabbitmq/rabbitmq-server --limit 5",
       "source_refreshed_at": "2026-11-24T16:42:44+09:00",
-      "source_input_sha256": "004589fb645b3099cfd438473eb9875da6d7e3c27fe99b8425a72cf04815268e",
+      "source_input_sha256": "5f848d8f9504c57cc58236b1eff662c51d009a9466eece65f5532f0363ca2bb5",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -5749,7 +5971,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo valkey-io/valkey --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "004589fb645b3099cfd438473eb9875da6d7e3c27fe99b8425a72cf04815268e",
+      "source_input_sha256": "5f848d8f9504c57cc58236b1eff662c51d009a9466eece65f5532f0363ca2bb5",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -28575,7 +28797,7 @@
         "--raw"
       ],
       "source_refreshed_at": "2026-11-26T18:16:52+09:00",
-      "source_input_sha256": "843a3e53a70c65e1bf932e1de46f671496910ec1e31d7069ca55246e31417e49",
+      "source_input_sha256": "efda77fc8aa51bc1a9cb0b5886a3a108a7b9a017824293b28e30ad6aa4b0279b",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "vendor_channel_evidence": {
@@ -67682,6 +67904,197 @@
         }
       ],
       "meaning": "1 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 6 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance."
+    },
+    {
+      "source_revision": "f74a571d9e94ac113d18474a4b195710604eff5e",
+      "refreshed_at": "2026-12-04T04:40:13.739732+00:00",
+      "revision_scope": "Compose file hash re-binding only",
+      "input_manifest_sha256": "e655baa40cbb3b85219463780c31049dcc7423a86c048a54df35c744d50920e5",
+      "previous_include_inputs": [
+        {
+          "path": "docker-compose.yml",
+          "sha256": "2fc228354c7c13a89805d46da281762420d0e530a353f57ba2d3fe75c335dd97"
+        },
+        {
+          "path": "infra/01-gateway/traefik/docker-compose.yml",
+          "sha256": "843a3e53a70c65e1bf932e1de46f671496910ec1e31d7069ca55246e31417e49"
+        },
+        {
+          "path": "infra/02-auth/keycloak/docker-compose.yml",
+          "sha256": "73d5754c0a0d6419bb8399a35104a2e06b59965a18256e1dcbf0ec2b6d00654a"
+        },
+        {
+          "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "sha256": "cf8d6630cc62434cdf75bae74eba8523bc4dc294f5083c107918a825fa408b11"
+        },
+        {
+          "path": "infra/03-security/openbao/docker-compose.yml",
+          "sha256": "38315da1ec4221642f71fa715ffd4babfb9b1cabbd5876b8c49cddbe59af9344"
+        },
+        {
+          "path": "infra/04-data/dev-db/docker-compose.yml",
+          "sha256": "0d233cf408ba935d58f992ad74ad54251a6fca7e8c5cdc9b976ba328f1ef2a22"
+        },
+        {
+          "path": "infra/04-data/mng-db/docker-compose.yml",
+          "sha256": "1fb1604b1091e4909cb3e1addfaa9c0fbbd47b61a7f450d974b95feecacc8eb1"
+        },
+        {
+          "path": "infra/04-data/neo4j/docker-compose.yml",
+          "sha256": "f7cf17b4fa054c88a792d2a07e1315a5dd62b0e3b7046cfb71a8acd955ba71ec"
+        },
+        {
+          "path": "infra/04-data/opensearch/docker-compose.yml",
+          "sha256": "b76aa5186f7da2f10e1ca72a65e87865057d72c246fc111bc74687cd47c5fd8a"
+        },
+        {
+          "path": "infra/04-data/qdrant/docker-compose.yml",
+          "sha256": "a508f4846c49845afa3eb1e438a9c0dfb0d402b06df6a519bb5689f82b5f7163"
+        },
+        {
+          "path": "infra/04-data/redisinsight/docker-compose.yml",
+          "sha256": "e412758d283dde8c971019118c30e416054e40b142e13f99a6e9b61f2f12386f"
+        },
+        {
+          "path": "infra/04-data/seaweedfs/docker-compose.yml",
+          "sha256": "e10d2e3da71f1284dfaca69bd3a80fd26b2d9b6ebddad0f70f9c463251ff9437"
+        },
+        {
+          "path": "infra/05-messaging/kafka/docker-compose.yml",
+          "sha256": "23a19a94776348b529518a8d332e7ea640e29b1d1960f788eaa88ff1086d130f"
+        },
+        {
+          "path": "infra/06-observability/docker-compose.yml",
+          "sha256": "8b135379a792e2551c5d8be9a559fbb20ebd094f08d4b49ca55ac6584414e299"
+        },
+        {
+          "path": "infra/06-observability/dozzle/docker-compose.yml",
+          "sha256": "96a21f2c29f548bd66d460908d7ae4af1af7404b6d71ef6437407b8421047e21"
+        },
+        {
+          "path": "infra/07-workflow/airflow/docker-compose.yml",
+          "sha256": "7cdccd373a8e6abf6dc689157ad895cdd524bfbdb3ad8187b1cd1795d82782e2"
+        },
+        {
+          "path": "infra/07-workflow/n8n/docker-compose.yml",
+          "sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169"
+        },
+        {
+          "path": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "sha256": "69bec547cc5507bce599dc97768d32122b99b81627f7154a1b1f7b54ee233418"
+        },
+        {
+          "path": "infra/08-ai/firecrawl/docker-compose.yml",
+          "sha256": "004589fb645b3099cfd438473eb9875da6d7e3c27fe99b8425a72cf04815268e"
+        },
+        {
+          "path": "infra/08-ai/mlflow/docker-compose.yml",
+          "sha256": "caed97453a7510cb474b3aaaac60ab9bf53ffc52eaace0acd43e178bcb39d47f"
+        },
+        {
+          "path": "infra/08-ai/ollama/docker-compose.yml",
+          "sha256": "9a4e7ecac13680d6b37db4617ea29919374e32559b5403ffa2ea56be2f12d51f"
+        },
+        {
+          "path": "infra/08-ai/open-notebook/docker-compose.yml",
+          "sha256": "eb224feeb251204b585ec7ef5937930d7090e6201f5d9cc397879d778f369b5e"
+        },
+        {
+          "path": "infra/08-ai/searxng/docker-compose.yml",
+          "sha256": "f1dca7f26cd2ef6d010a79a1a2aaa01be8e65d5868971ffb9bb4d25f4a74c2db"
+        },
+        {
+          "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "sha256": "1fad76afccf561d2092a7b88c5ac6465f2eb01a61d626fd3397e0de350d7b8a5"
+        },
+        {
+          "path": "infra/09-platform-ops/registry/docker-compose.yml",
+          "sha256": "98e681a4eb880c91c53d6bf12aed954f43ae7b581e990a146b11fb9696183f3c"
+        },
+        {
+          "path": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "sha256": "61701c93f2e2241805cfd5cb9680864277a4373551e95785513d2a5035d85c30"
+        },
+        {
+          "path": "infra/09-platform-ops/restic/docker-compose.yml",
+          "sha256": "d0952688865932aac166ce475beb4ebbe4dfa2d77f56468e6e31a0c91a8cd0f6"
+        },
+        {
+          "path": "infra/11-quality/conftest/docker-compose.yml",
+          "sha256": "e4f83ff4965bd09fe580bf0651b7e81ced7924e31336e59d19e4e65d2e0c7da7"
+        },
+        {
+          "path": "infra/11-quality/k6/docker-compose.yml",
+          "sha256": "ed78b305f3b3a20a02817c57938aa4b976618175006313ba70d5a3f80e21e455"
+        },
+        {
+          "path": "infra/11-quality/mailpit/docker-compose.yml",
+          "sha256": "101e55ec56579367f1655663eb4dd0dcd7d2594c87d3e68d4b31f570d1af4f77"
+        },
+        {
+          "path": "infra/11-quality/pact-broker/docker-compose.yml",
+          "sha256": "4b8cbc3dd32d0ec322fff6b08367ce9bed54465e60d9fa02707ec8f01f33023d"
+        },
+        {
+          "path": "infra/11-quality/wiremock/docker-compose.yml",
+          "sha256": "2db0e30ac05c10278f8d949a45cc5fdc208c54cc901cb4f6154b6775e2999445"
+        },
+        {
+          "path": "infra/13-experience/storybook/docker-compose.yml",
+          "sha256": "6527114dd8f9ef2dac5436f2a5828d5ddfb12c88df665ad6d17135c6fedd258f"
+        }
+      ],
+      "changed_inputs": [
+        "docker-compose.yml",
+        "infra/01-gateway/traefik/docker-compose.yml",
+        "infra/08-ai/firecrawl/docker-compose.yml"
+      ],
+      "previous_service_source_bindings": [
+        {
+          "service": "firecrawl-api",
+          "source_input_sha256": "004589fb645b3099cfd438473eb9875da6d7e3c27fe99b8425a72cf04815268e",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        },
+        {
+          "service": "firecrawl-egress",
+          "source_input_sha256": "004589fb645b3099cfd438473eb9875da6d7e3c27fe99b8425a72cf04815268e",
+          "source_refreshed_at": "2026-11-24T16:42:44+09:00"
+        },
+        {
+          "service": "firecrawl-gate",
+          "source_input_sha256": "004589fb645b3099cfd438473eb9875da6d7e3c27fe99b8425a72cf04815268e",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        },
+        {
+          "service": "firecrawl-nuq-postgres",
+          "source_input_sha256": "004589fb645b3099cfd438473eb9875da6d7e3c27fe99b8425a72cf04815268e",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        },
+        {
+          "service": "firecrawl-playwright",
+          "source_input_sha256": "004589fb645b3099cfd438473eb9875da6d7e3c27fe99b8425a72cf04815268e",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        },
+        {
+          "service": "firecrawl-rabbitmq",
+          "source_input_sha256": "004589fb645b3099cfd438473eb9875da6d7e3c27fe99b8425a72cf04815268e",
+          "source_refreshed_at": "2026-11-24T16:42:44+09:00"
+        },
+        {
+          "service": "firecrawl-redis",
+          "source_input_sha256": "004589fb645b3099cfd438473eb9875da6d7e3c27fe99b8425a72cf04815268e",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "traefik",
+          "source_input_sha256": "843a3e53a70c65e1bf932e1de46f671496910ec1e31d7069ca55246e31417e49",
+          "source_refreshed_at": "2026-11-26T18:16:52+09:00"
+        }
+      ],
+      "meaning": "3 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 8 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance. firecrawl-gate (SPEC-0276 TSK-0034 stage 2) was added as a local build of python:3.15.2-alpine with hash-locked pg8000 1.31.6; its row follows the firecrawl-api local-build form with sec01_fresh_review_20261204_gate, and every artifact field stays UNKNOWN or NOT_RUN.",
+      "added_services": [
+        "firecrawl-gate"
+      ]
     }
   ],
   "delivery_preconditions": {
@@ -79166,7 +79579,7 @@
     "current_public_assessment_ref": "release-lookups.json#/root_official_refresh/public_metadata_continuations/1"
   },
   "p08_public_release_observations": {
-    "root_service_denominator": 97,
+    "root_service_denominator": 98,
     "source_query_denominator": 61,
     "observed_source_count": 60,
     "failed_source_count": 1,
@@ -79178,6 +79591,7 @@
       "dev-valkey",
       "firecrawl-api",
       "firecrawl-egress",
+      "firecrawl-gate",
       "firecrawl-nuq-postgres",
       "firecrawl-playwright",
       "firecrawl-rabbitmq",

@@ -227,6 +227,16 @@ networks:
       config:
         - subnet: 10.250.55.0/24
           ip_range: 10.250.55.128/25
+  # firecrawl-api: Traefik and firecrawl-gate only (SPEC-0276 TSK-0034 T03).
+  firecrawl_api_ingress_net:
+    name: firecrawl_api_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.56.0/24
+          ip_range: 10.250.56.128/25
   searxng_ingress_net:
     name: searxng_ingress_net
     internal: true
@@ -573,6 +583,11 @@ secrets:
   # RedisInsight's read-only user on firecrawl-redis.
   firecrawl_redis_inspector_password:
     file: ./secrets/tools/firecrawl/firecrawl_redis_inspector_password.txt
+  # firecrawl-gate: consumer token hashes with expiry, and its ledger role.
+  firecrawl_gate_consumers:
+    file: ./secrets/tools/firecrawl/firecrawl_gate_consumers.json
+  firecrawl_gate_db_password:
+    file: ./secrets/tools/firecrawl/firecrawl_gate_db_password.txt
   qdrant_api_key:
     file: ./secrets/data/qdrant/qdrant_api_key.txt
   qdrant_read_only_api_key:

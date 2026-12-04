@@ -1,6 +1,6 @@
 ---
-title: "D-FIRE v11 Firecrawl Stage 1 Task"
-version: "0.1.0"
+title: "D-FIRE Firecrawl Task"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -16,7 +16,7 @@ parent_ids:
 created: "2026-12-04"
 ---
 
-# D-FIRE v11 Firecrawl Stage 1 Task
+# D-FIRE Firecrawl Task
 
 <!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
 
@@ -42,7 +42,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Objective and Parent
 
-Own AC-0035 and W34 in the [Spec](../spec.md) and [Plan](../plan.md). This record covers stage 1 (D-FIRE-T01, T02, T04, T05); stage 2 (T03 access gate) and stage 3 (T07 and T06) extend it in later PRs.
+Own AC-0035, AC-0037, W34 and W36 in the [Spec](../spec.md) and [Plan](../plan.md). Stage 1 (D-FIRE-T01, T02, T04, T05; AC-0035) is merged in #1456; stage 2 (T03 gate and the T05 route; AC-0037) follows; stage 3 (T07 and T06) extends this record later.
 
 ##### Inputs and Authority
 
@@ -72,6 +72,12 @@ The official-source review of 2026-12-04 found `rabbitmq:4.2-alpine` at 4.2.9, b
 
 GDE, POL and RUN-0113 (`0113-firecrawl.md`) are added and link the Compose file and Dockerfiles instead of repeating pins; POL-0078 gains the `firecrawl` profile, the m0021 inventory and the Grafana coverage table list the services, the interface ledger classifies six internal rows and the RedisInsight peer, the SEC01 ledger adds six rows with `sec01_fresh_review_20261204` (official release and advisory lookups; artifact fields UNKNOWN or NOT_RUN), the secret catalog adds AI-017 to AI-020, and `test_firecrawl_stack` pins the declarations.
 
+###### Stage 2: consumer gate and route (D-FIRE-T03, T05, v12)
+
+On 2026-12-04 the user ran `prompts/docker/02_D-FIRE.md` of package v12 (finish the running D-FIRE and add only the real v12 differences), chose a dedicated PostgreSQL role and schema for the gate's receipt ledger ("전용 PG role/schema") and to apply on HOME right after the implementation ("구현 후 바로 적용"). Work runs on branch `feat/d-fire-stage2`.
+
+`firecrawl-gate` (`c1de45cf4`, standard library plus hash-locked pg8000 1.31.6 on the pinned Python base) is the only route to Firecrawl: `firecrawl.hy.home.arpa/v2/` on `gateway-machine-chain` (no retry) with a 32 KiB body cap, over its own `firecrawl_api_ingress_net` (`10.250.56.0/24`). It checks each consumer's expiring bearer against a SHA-256 list (hermes, openclaw, n8n; 90 days), admits `POST /v2/search|scrape|map|crawl` and the caller's own `GET`/`DELETE /v2/crawl/{id}`, rebuilds every body from an allowlist (target TLS verification on, `proxy` basic, `storeInCache` false, `maxAge` 0: T04-1 and T04-6), refuses headers, cookies, actions, webhooks, stealth, private or `.arpa` targets and oversize limits, forces the 10 s search deadline, and holds 20 requests a minute and 2 in flight per consumer (4 in total). A crawl needs an `Idempotency-Key`; the `firecrawl_gate` schema keeps receipts (digest, state, job ID) and job owners, so the same key replays, a changed body is 409 and a lost answer stays `UNKNOWN_OUTCOME`. A security review of the commit found decoded replies could exceed the 128 MiB cap; `37e582936` relays success bodies as bytes and decodes only replies up to 64 KiB. On HOME the server process could not read the secret for `pg_read_file`, so `cf4887255` moves the password to `gate-ledger-password.psql`, which the owner runs. The ledger, interface rows (handoffs D-FIRE-H01 to H03), SEC01 row and round `sec01_fresh_review_20261204_gate`, secret catalog AI-021 and AI-022, POL-0113 R12 to R16, GDE/RUN-0113, GDE-0079, POL-0078, m0021, the Grafana table and the B acceptance cases follow.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -83,6 +89,7 @@ GDE, POL and RUN-0113 (`0113-firecrawl.md`) are added and link the Compose file 
 
 - 2026-12-04: the owner chose the dedicated stores, RedisInsight inspection, the watched one-at-a-time rebuild and HOME measurement (see Inputs and Authority).
 - The `secrets/` directory and `.env` are not read by the agent; the owner created the secrets and added the public registry rows AI-017 to AI-020 with an owner-run script that printed only a row count.
+- 2026-12-04 (stage 2): the owner chose the dedicated PostgreSQL ledger and the HOME apply; the owner created the gate secrets and ran the password step and the probe, since a command that reads a secret is refused to the agent.
 - 2026-12-04: the agent edited `infra/common-optimizations.exceptions.json` (`744d23a97`) with a shell script although the brief did not list it, and reported this; the owner then approved `infra/secret-file-support.json` and that file as in scope.
 
 #### Verification Evidence
@@ -109,10 +116,18 @@ GDE, POL and RUN-0113 (`0113-firecrawl.md`) are added and link the Compose file 
 | E16 | AC-0035 | W34 | automated | Branch after the owner added AI-017 to AI-020 to the public registry | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_secret_catalog_contract` | 0 | PASS | Catalog, schema and public view agree for the four Firecrawl secrets | true | E10 |
 | E17 | AC-0035 | W34 | automated | PR #1456 head `78323e0ec` | GitHub Actions `CI Quality Gates` job 144790326620 | `candidate-core` (`git diff --check`) | 2 | FAIL | Single-space context lines in the five Firecrawl patches reported as trailing whitespace | true | - |
 | E18 | AC-0035 | W34 | automated | Branch with blank context lines | git, GNU patch | `git diff --check origin/main`; each patch applied in order to an export of `7666c1f`, compared with the trees from the previous patch files | 0 | PASS | No whitespace finding; all patches apply; the patched API and Playwright trees are identical to the previous ones, so the images are unchanged | true | - |
+| E19 | AC-0037 | W36 | automated | New gate tests before `firecrawl_gate.py` existed | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_firecrawl_gate` | 1 | FAIL | Witnessed RED: the module is missing | true | - |
+| E20 | AC-0037 | W36 | automated | `cf4887255` | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_firecrawl_gate` | 0 | PASS | 12 tests: tokens and fail-closed, paths and methods, scope, refused bodies, normalization, search deadline, receipts and ownership, lost answer, ledger failure, rate, logs, declarations | true | E19 |
+| E21 | AC-0037 | W36 | automated | Branch head | Python 3.12 (.venv) | Compose validation, hardening, compose controls, `check-interface-policy.py`, `check-operations-catalog.py`, SEC01, catalog, runtime-compatibility, compose-baseline and workflow-contract suites, document metadata and links | 0 | PASS | compose-controls 0 findings; 93 services, 161 interfaces, 0 violations; catalog PASS; ledger tests OK | true | - |
+| E22 | AC-0037 | W36 | observation | HOME, 05:00Z, first ledger apply | psql | `gate-ledger.sql` with `pg_read_file` | - | FAIL | Permission denied on the secret (psql exit not captured: piped through tail); the role was created without a password and the script stopped | true | - |
+| E23 | AC-0037 | W36 | observation | HOME, 05:06 to 05:08Z | Docker Compose, curl | Dry runs; recreate `firecrawl-nuq-postgres`; schema SQL; start `firecrawl-gate`; recreate `traefik`; route codes of seven hosts before and after; no or wrong token; `/v1`, `/v0`, `/admin` | 0 | PASS | Gate and Traefik healthy; codes unchanged; 401 `AUTH_REQUIRED`; 404 unrouted; one `n8n@docker` error at Traefik start only | true | - |
+| E24 | AC-0037 | W36 | observation | HOME through Traefik with verified TLS, after the owner set the role password | Owner-run probe with the three consumer tokens (status, class and counts only) | `python3 probe_firecrawl_gate.py` | 0 | PASS | scrape 200 (4.2 s), search 200 (3 results, 1.2 s), map 200; TLS-off, private, `.arpa`, headers 400; oversize 413; crawl 200, same key replayed the same job, changed body 409, no key 400; own status and cancel 200, another consumer's 403; rate 429 from the 20th call | true | - |
+| E25 | AC-0037 | W36 | observation | HOME, same window | docker logs, psql | Search the gate log for targets and query words; read the receipt and job tables | 0 | PASS | No query, URL or address in the log; one SUBMITTED receipt and one n8n job | true | - |
+| E26 | AC-0037 | W36 | observation | HOME | - | Revoked and expired tokens and a lost crawl answer through the route | - | NOT_RUN | Would need editing the live token file or stopping the API mid-request; covered by E20 only | false | - |
 
 ##### Resolution Links
 
-E01 (HDD saturation) was repaired by moving the builds to the SSD builder under a watchdog, observed in E02; the procedure differs, so it is not a formal resolution. E16 resolves E10 with the same suite after the owner's registry rows. E11, E14 and E17 wait for the hosted rerun of the same check; E12, E15 and E18 are the local checks behind them.
+E01 (HDD saturation) was repaired by moving the builds to the SSD builder under a watchdog, observed in E02; the procedure differs, so it is not a formal resolution. E20 resolves E19 with the same suite. E22 (password read) was repaired by `cf4887255`, observed in E24 through a different procedure, so it is not a formal resolution. E16 resolves E10 with the same suite after the owner's registry rows. E11, E14 and E17 wait for the hosted rerun of the same check; E12, E15 and E18 are the local checks behind them.
 
 #### Acceptance Decision
 
@@ -121,13 +136,14 @@ E01 (HDD saturation) was repaired by moving the builds to the SSD builder under 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0035 | accept | pending | E02,E03,E04,E05,E06,E07,E08,E09,E12,E13,E15,E16,E18 | #remaining-conditions | - | @buenhyden | - |
+| AC-0037 | accept | pending | E20,E21,E23,E24,E25 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Stage 2 (T03): access gate with per-consumer file tokens and expiry, the gate ledger, the Traefik route on the retry-free chain; until then no consumer reaches Firecrawl.
+- Stage 2 hosted CI and merge are added to this record; E26 stays NOT_RUN. Consumers connect through D-CLIENT (Hermes, OpenClaw) and D-N8N; until then the tokens are unused.
 - Stage 3 (T07, T06): result classification and profiles, the typed SSRF refusal (today the metadata target fails as `SCRAPE_ALL_ENGINES_FAILED`, not a policy refusal), consumer handoffs and closeout.
 - D-OBS: metrics on 3006 to 3008, logs, backup and restore order. NOT_RUN: load beyond one page, artifact scans of the local images.
-- Owner acceptance of AC-0035 is pending.
+- Owner acceptance of AC-0035 and AC-0037 is pending.
 
 #### Handoff
 
@@ -137,7 +153,7 @@ The Firecrawl Compose stack, Dockerfiles and patches, RedisInsight inspection, G
 
 ##### Next Owner
 
-@buenhyden for acceptance; then stage 2 of this Task.
+@buenhyden for acceptance; D-CLIENT, D-N8N and D-OBS for D-FIRE-H01 to H03; then stage 3 of this Task.
 
 ## 적용과 확인
 

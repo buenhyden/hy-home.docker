@@ -42,6 +42,8 @@ networks:
     name: firecrawl_inspect_net
     driver: bridge
     internal: true
+  # firecrawl_api_ingress_net (Traefik to firecrawl-gate only) is declared in
+  # the root Compose file beside the other ingress networks.
 
 volumes:
   firecrawl-nuq-postgres-data:
@@ -218,8 +220,12 @@ services:
       - max_connections=60
     secrets:
       - firecrawl_nuq_db_password
+      - firecrawl_gate_db_password
     volumes:
       - firecrawl-nuq-postgres-data:/var/lib/postgresql/data
+      # The gate's ledger role and schema on a new data volume (RUN-0113 for
+      # an existing one).
+      - ./gate-ledger.sql:/docker-entrypoint-initdb.d/zz-firecrawl-gate.sql:ro
     expose:
       - '5432'
     healthcheck:
@@ -334,3 +340,51 @@ services:
     labels:
       <<: *tier-label
       traefik.enable: 'false'
+
+  firecrawl-gate:
+    profiles:
+      - firecrawl
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-infra-readonly-low
+    build:
+      context: .
+      dockerfile: gate.Dockerfile
+    image: hyhome/firecrawl-gate:2.11.162-local
+    container_name: firecrawl-gate
+    hostname: firecrawl-gate
+    user: '65534:65534'
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    mem_limit: 128m
+    cpus: '0.25'
+    secrets:
+      - firecrawl_gate_consumers
+      - firecrawl_gate_db_password
+    expose:
+      - '8080'
+    depends_on:
+      firecrawl-api:
+        condition: service_healthy
+      firecrawl-nuq-postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'python', '-c', 'import socket; socket.create_connection(("127.0.0.1", 8080), 2).close()']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      firecrawl_data_net: {}
+      firecrawl_api_ingress_net: {}
+    labels:
+      <<: *tier-label
+      traefik.enable: 'true'
+      traefik.docker.network: firecrawl_api_ingress_net
+      traefik.http.routers.firecrawl-api.rule: Host(`firecrawl.${DEFAULT_URL}`) && PathPrefix(`/v2/`)
+      traefik.http.routers.firecrawl-api.entrypoints: websecure
+      traefik.http.routers.firecrawl-api.tls: 'true'
+      # gateway-machine-chain has no retry: a crawl POST is not idempotent.
+      traefik.http.routers.firecrawl-api.middlewares: gateway-machine-chain@file,firecrawl-api-body@docker
+      traefik.http.middlewares.firecrawl-api-body.buffering.maxRequestBodyBytes: '32768'
+      traefik.http.services.firecrawl-api.loadbalancer.server.port: '8080'

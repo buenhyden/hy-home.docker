@@ -90,6 +90,7 @@ services:
       searxng_ingress_net: {}
       crawl4ai_ingress_net: {}
       searxng_api_ingress_net: {}
+      firecrawl_api_ingress_net: {}
       pushgateway_ingress_net: {}
       pyroscope_ingress_net: {}
       tempo_ingress_net: {}

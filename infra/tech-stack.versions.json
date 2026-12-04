@@ -1957,6 +1957,28 @@
           ]
         }
       ]
+    },
+    {
+      "component": "Compose image: hyhome/firecrawl-gate",
+      "tier": "08-ai",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hyhome/firecrawl-gate": "local-custom"
+      },
+      "images": [
+        "hyhome/firecrawl-gate:2.11.162-local"
+      ],
+      "compose_files": [
+        "infra/08-ai/firecrawl/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
+          "images": [
+            "hyhome/firecrawl-gate:2.11.162-local"
+          ]
+        }
+      ]
     }
   ],
   "required_image_inputs": []

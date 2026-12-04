@@ -1,6 +1,6 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.5.4"
+version: "2.5.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -213,6 +213,7 @@ grafana/
 | 08-ai | `firecrawl-redis` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; RedisInsight inspects it read-only |
 | 08-ai | `firecrawl-rabbitmq` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; management plugin off |
 | 08-ai | `firecrawl-egress` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; one line per refused or allowed destination |
+| 08-ai | `firecrawl-gate` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; one line per request with diagnostic ID, consumer, operation and class |
 | 08-ai | `crawl4ai-loopback` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 08-ai | `ollama-exporter` | `ollama-exporter` | `Applications/ollama`, `Infrastructure/containers` | 서버 B의 Ollama(`192.168.0.22:11434`)를 읽는다(ADR-0064) |
 | 09-platform-ops | `backup-sqlite-export` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |

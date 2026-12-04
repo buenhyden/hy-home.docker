@@ -14,6 +14,7 @@ COMPOSE = FIRECRAWL / "docker-compose.yml"
 SERVICES = {
     "firecrawl-api",
     "firecrawl-egress",
+    "firecrawl-gate",
     "firecrawl-nuq-postgres",
     "firecrawl-playwright",
     "firecrawl-rabbitmq",
@@ -39,11 +40,14 @@ class FirecrawlStackTests(unittest.TestCase):
         root = yaml.safe_load((ROOT / "docker-compose.yml").read_text())
         self.assertIn("infra/08-ai/firecrawl/docker-compose.yml", root["include"])
 
-    def test_no_host_port_and_no_traefik_route(self) -> None:
+    def test_no_host_port_and_only_the_gate_is_routed(self) -> None:
         for name, service in self.services.items():
             with self.subTest(service=name):
                 self.assertNotIn("ports", service)
-                self.assertEqual("false", service["labels"]["traefik.enable"])
+                self.assertEqual(
+                    "true" if name == "firecrawl-gate" else "false",
+                    service["labels"]["traefik.enable"],
+                )
 
     def test_images_are_pinned_or_built_from_the_pinned_commit(self) -> None:
         for name, service in self.services.items():
