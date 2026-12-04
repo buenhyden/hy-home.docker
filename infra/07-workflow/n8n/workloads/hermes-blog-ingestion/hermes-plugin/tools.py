@@ -8,9 +8,13 @@ import json
 import math
 import os
 import re
+import socket
+import ssl
 import stat
 import tempfile
 import time
+import urllib.parse
+import urllib.request
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -21,7 +25,15 @@ if __package__:
 else:  # Direct source-tree unit tests, not the installed plugin entry point.
     import webhook_transport
 
-HERMES_HOME = Path.home() / ".hermes"
+if os.name == "nt":  # Windows runs only the installed (packaged) plugin.
+    from . import acl_policy, home, report_file
+
+    # HERMES_HOME, else %LOCALAPPDATA%\hermes (see home.py).
+    HERMES_HOME = home.hermes_home()
+else:
+    HERMES_HOME = Path.home() / ".hermes"
+# Windows editors may prepend a BOM; POSIX keeps the locale default it always used.
+_TEXT_ENCODING = "utf-8-sig" if os.name == "nt" else None
 OUTBOX_DIR = HERMES_HOME / "data" / "research-report-outbox"
 SOURCE_DIR = HERMES_HOME / "data" / "research-source-evidence"
 # One private directory per cron execution: the report bytes and what derives from them.
@@ -33,6 +45,12 @@ METRICS_FILE = "hermes_research.prom"
 # Private state behind the gauges, so values survive across runs.
 METRICS_STATE_DIR = HERMES_HOME / "data" / "research-metrics"
 METRICS_LOCK_SECONDS = 1.0
+# The same series over OTLP/HTTP JSON to Alloy's authenticated Hermes receiver
+# (SPEC-0276 TSK-0036): the textfile directory does not exist on Windows.
+OTLP_METRICS_URL = "https://hermes-otlp.hy.home.arpa/v1/metrics"
+OTLP_TOKEN_FILE = HERMES_HOME / "secrets" / "hermes-otlp.token"
+OTLP_TIMEOUT = 5
+OTLP_SERVICE_NAME = "hermes-research"
 APPROVED_WEBHOOK_URL = "https://n8n.hy.home.arpa/webhook/hermes-blog-ingestion"
 WEBHOOK_URL_DEFAULT = APPROVED_WEBHOOK_URL
 SECRET_FILE = HERMES_HOME / "secrets" / "research-webhook.secret"
@@ -77,7 +95,7 @@ def _load_url() -> str:
         return env_url
     env_file = HERMES_HOME / ".env"
     if env_file.is_file():
-        for line in env_file.read_text().splitlines():
+        for line in env_file.read_text(encoding=_TEXT_ENCODING).splitlines():
             if line.startswith("RESEARCH_WEBHOOK_URL="):
                 return line.split("=", 1)[1].strip().strip('"')
     return WEBHOOK_URL_DEFAULT
@@ -88,7 +106,7 @@ def _load_secret() -> str:
     if env_secret:
         return env_secret
     if SECRET_FILE.is_file():
-        return SECRET_FILE.read_text().strip()
+        return SECRET_FILE.read_text(encoding=_TEXT_ENCODING).strip()
     return ""
 
 
@@ -97,6 +115,10 @@ def _load_address_policy() -> str:
     env_policy = os.environ.get("RESEARCH_WEBHOOK_ALLOWED_CIDRS")
     if env_policy:
         return env_policy
+    if os.name == "nt":
+        from . import operator_file
+
+        return operator_file.read_text(ADDRESS_POLICY_FILE, 4096)
     descriptor = None
     try:
         descriptor = os.open(
@@ -396,7 +418,7 @@ def _update_metrics(kind: str, outcome: str, result: dict[str, Any], size) -> No
                     raise
                 # An unsafe state file (mode, links, symlink, size) would
                 # refuse every later write, so it is dropped and restarted.
-                os.unlink("state.json", dir_fd=store.fd)
+                store.unlink("state.json")
                 state = {}
             except ValueError:
                 state = {}
@@ -428,15 +450,16 @@ def _update_metrics(kind: str, outcome: str, result: dict[str, Any], size) -> No
                 _write_metrics(_metrics_text(state))
     finally:
         store.close()
+    # Outside the lock: a slow collector must not make other calls skip metrics.
+    _export_metrics_otlp(state)
 
 
 def _number(value) -> float | None:
     return float(value) if type(value) in (int, float) else None
 
 
-def _metrics_text(state: dict[str, Any]) -> str:
-    """Prometheus text format; label values only from the enums above."""
-    samples: dict[str, list[str]] = {name: [] for name, _, _ in _METRIC_HELP}
+def _metric_points(state: dict[str, Any]):
+    """(name, labels, value) per sample; label values only from the enums above."""
     for kind in sorted(set(_ALLOWED_JOBS.values())):
         entry = state.get(kind) if isinstance(state.get(kind), dict) else {}
         outcomes = entry.get("outcomes")
@@ -444,33 +467,165 @@ def _metrics_text(state: dict[str, Any]) -> str:
         for outcome in METRIC_OUTCOMES:
             value = _number(outcomes.get(outcome))
             if value is not None:
-                samples["hermes_research_last_outcome_timestamp_seconds"].append(
-                    f'{{job_kind="{kind}",outcome="{outcome}"}} {value:.3f}'
+                yield (
+                    "hermes_research_last_outcome_timestamp_seconds",
+                    {"job_kind": kind, "outcome": outcome},
+                    value,
                 )
         success = _number(entry.get("success")) or _number(entry.get("first_seen"))
-        success = success or 0.0
-        samples["hermes_research_last_success_timestamp_seconds"].append(
-            f'{{job_kind="{kind}"}} {success:.3f}'
+        yield (
+            "hermes_research_last_success_timestamp_seconds",
+            {"job_kind": kind},
+            success or 0.0,
         )
         size = _number(entry.get("bytes"))
         if size is not None:
-            samples["hermes_research_last_report_bytes"].append(
-                f'{{job_kind="{kind}"}} {size:.0f}'
-            )
+            yield "hermes_research_last_report_bytes", {"job_kind": kind}, size
         blocked = entry.get("blocked")
         blocked = blocked if isinstance(blocked, dict) else {}
         for reason in METRIC_BLOCKED_REASONS:
             count = _number(blocked.get(reason))
             if count is not None:
-                samples["hermes_research_blocked_total"].append(
-                    f'{{job_kind="{kind}",blocked_reason="{reason}"}} {count:.0f}'
+                yield (
+                    "hermes_research_blocked_total",
+                    {"job_kind": kind, "blocked_reason": reason},
+                    count,
                 )
+
+
+def _metrics_text(state: dict[str, Any]) -> str:
+    """Prometheus text format of _metric_points."""
+    samples: dict[str, list[str]] = {name: [] for name, _, _ in _METRIC_HELP}
+    for name, labels, value in _metric_points(state):
+        pairs = ",".join(f'{key}="{label}"' for key, label in labels.items())
+        digits = ".3f" if name.endswith("_timestamp_seconds") else ".0f"
+        samples[name].append(f"{{{pairs}}} {value:{digits}}")
     lines = []
     for name, kind, help_text in _METRIC_HELP:
         if samples[name]:
             lines += [f"# HELP {name} {help_text}", f"# TYPE {name} {kind}"]
             lines += [name + sample for sample in samples[name]]
     return "\n".join(lines) + "\n"
+
+
+def _nanos(seconds: float) -> str:
+    return str(int(seconds * 1_000_000_000))
+
+
+def _otlp_metrics(state: dict[str, Any], now: float) -> dict[str, Any]:
+    """OTLP/HTTP JSON: gauges, and the counter as a cumulative monotonic sum.
+
+    No unit is set, so Alloy's Prometheus converter adds no unit suffix and the
+    names stay exactly the textfile names (the counter already ends in _total).
+    """
+    points: dict[str, list[dict[str, Any]]] = {name: [] for name, _, _ in _METRIC_HELP}
+    for name, labels, value in _metric_points(state):
+        point: dict[str, Any] = {
+            "attributes": [
+                {"key": key, "value": {"stringValue": label}}
+                for key, label in labels.items()
+            ],
+            "timeUnixNano": _nanos(now),
+        }
+        if name == "hermes_research_blocked_total":
+            # The counter counts from the kind's first_seen; a state reset
+            # restarts both, which Prometheus reads as a counter reset.
+            entry = state.get(labels["job_kind"])
+            first_seen = _number(entry.get("first_seen")) if entry else None
+            point["startTimeUnixNano"] = _nanos(min(first_seen or now, now))
+            point["asInt"] = str(int(value))
+        else:
+            point["asDouble"] = value
+        points[name].append(point)
+    metrics = []
+    for name, kind, help_text in _METRIC_HELP:
+        if not points[name]:
+            continue
+        if kind == "counter":
+            data = {
+                "sum": {
+                    "dataPoints": points[name],
+                    "aggregationTemporality": 2,  # CUMULATIVE
+                    "isMonotonic": True,
+                }
+            }
+        else:
+            data = {"gauge": {"dataPoints": points[name]}}
+        metrics.append({"name": name, "description": help_text, **data})
+    resource = [
+        {"key": "service.name", "value": {"stringValue": OTLP_SERVICE_NAME}},
+        {"key": "service.instance.id", "value": {"stringValue": socket.gethostname()}},
+    ]
+    return {
+        "resourceMetrics": [
+            {
+                "resource": {"attributes": resource},
+                "scopeMetrics": [
+                    {"scope": {"name": "research_report"}, "metrics": metrics}
+                ],
+            }
+        ]
+    }
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect would carry the bearer to another URL; it fails instead."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+# No proxy from the environment, no redirect, certificates verified (Windows: system store).
+_OTLP_OPENER = urllib.request.build_opener(
+    urllib.request.ProxyHandler({}),
+    _NoRedirect(),
+    urllib.request.HTTPSHandler(context=ssl.create_default_context()),
+)
+_otlp_open = _OTLP_OPENER.open
+
+
+def _otlp_endpoint() -> str | None:
+    """HTTPS, or plain HTTP to loopback only (server A until the cutover)."""
+    url = os.environ.get("RESEARCH_OTLP_METRICS_URL") or OTLP_METRICS_URL
+    parts = urllib.parse.urlsplit(url)
+    if parts.username is not None or not parts.hostname:
+        return None
+    if parts.scheme == "https":
+        return url
+    if parts.scheme == "http" and parts.hostname in ("127.0.0.1", "::1", "localhost"):
+        return url
+    return None
+
+
+def _secret_file():
+    if __package__:
+        from . import secret_file
+    else:
+        from publisher import secret_file
+    return secret_file
+
+
+def _export_metrics_otlp(state: dict[str, Any]) -> None:
+    """Best effort, one attempt: a failure never raises and logs nothing."""
+    try:
+        url = _otlp_endpoint()
+        token = _secret_file().read(OTLP_TOKEN_FILE) if url else ""
+        if not token:
+            return
+        body = json.dumps(_otlp_metrics(state, time.time()), separators=(",", ":"))
+        request = urllib.request.Request(
+            url,
+            body.encode("utf-8"),
+            {"Content-Type": "application/json", "Authorization": f"Bearer {token}"},
+            method="POST",
+        )
+        response = _otlp_open(request, timeout=OTLP_TIMEOUT)
+        try:
+            response.read(65536)
+        finally:
+            response.close()
+    except Exception:
+        pass
 
 
 def _write_metrics(text: str) -> None:
@@ -486,11 +641,15 @@ def _write_metrics(text: str) -> None:
             os.fchmod(stream.fileno(), 0o644)
             os.fsync(stream.fileno())
         os.replace(temporary, METRICS_DIR / METRICS_FILE)
-        directory = os.open(METRICS_DIR, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
-        try:
-            os.fsync(directory)
-        finally:
-            os.close(directory)
+        # Windows cannot fsync a directory; there the replace is the commit.
+        if os.name != "nt":
+            directory = os.open(
+                METRICS_DIR, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC
+            )
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
     except BaseException:
         try:
             os.unlink(temporary)
@@ -612,7 +771,12 @@ def _report_roots() -> set[str]:
     while this process's ``tempfile`` default may already be fixed at /tmp.
     """
     roots = {tempfile.gettempdir(), str(HERMES_HOME / "cache" / "scratch")}
-    roots.add(os.environ.get("TMPDIR", ""))
+    tmpdir = os.environ.get("TMPDIR", "")
+    if os.name == "nt":
+        # Git Bash exports TMPDIR as /c/...; only drive paths convert (see acl_policy).
+        tmpdir = acl_policy.msys_to_windows(tmpdir)
+        roots.update(os.environ.get(name, "") for name in ("TEMP", "TMP"))
+    roots.add(tmpdir)
     return {os.path.normpath(root) for root in roots if os.path.isabs(root)}
 
 
@@ -623,6 +787,15 @@ def _read_report(report_path: Any) -> bytes:
     directory of the temporary directory is read, so the tool never becomes a
     way to send secrets or host files to the Gateway. The file is left as is.
     """
+    if os.name == "nt":
+        try:
+            return report_file.read_report(
+                report_path,
+                _report_roots(),
+                max_bytes=GATEWAY_MAX_SOURCE_CHARACTERS * 4,
+            )
+        except report_file.Refused as error:
+            raise _ReportRefused(str(error)) from None
     if (
         not isinstance(report_path, str)
         or "\x00" in report_path
@@ -827,14 +1000,30 @@ def _store_report(records, run, scheduled, report_raw: bytes):
     return _report_files(run, report_sha)
 
 
+def _agent_path(path: Path) -> str:
+    """The agent hands these to Git Bash, where an unquoted backslash is an escape."""
+    return path.as_posix() if os.name == "nt" else str(path)
+
+
+def _same_path(given: Any, expected: str) -> bool:
+    if os.name != "nt":
+        return given == expected
+    if not isinstance(given, str):
+        return False
+    given = acl_policy.msys_to_windows(given).replace("/", "\\")
+    return os.path.normcase(os.path.normpath(given)) == os.path.normcase(
+        os.path.normpath(expected)
+    )
+
+
 def _report_files(run, report_sha: str) -> dict[str, str]:
     directory = _report_directory(run)
     return {
         "contract_version": SUBMIT_CONTRACT_VERSION,
         "report_sha256": report_sha,
-        "report_path": str(directory / "report.md"),
-        "email_path": str(directory / "email.html"),
-        "telegram_path": str(directory / "telegram.txt"),
+        "report_path": _agent_path(directory / "report.md"),
+        "email_path": _agent_path(directory / "email.html"),
+        "telegram_path": _agent_path(directory / "telegram.txt"),
     }
 
 
@@ -858,7 +1047,7 @@ def _own_stored_report(report_path: Any) -> bytes | None:
     """This execution's stored report.md when report_path names exactly it, else None."""
     try:
         run, _ = _cron()
-        if report_path != str(_report_directory(run) / "report.md"):
+        if not _same_path(report_path, str(_report_directory(run) / "report.md")):
             return None
         _, _, records = _modules()
         store = records.PrivateRecords(_report_directory(run))
@@ -1288,7 +1477,7 @@ def _redrive(run, current_key, records, receipt_validator, counts) -> None:
     try:
         # ponytail: reads every record of the job per call; an index if the
         # outbox ever holds thousands of records.
-        for name in sorted(os.listdir(store.fd)):
+        for name in sorted(store.listdir()):
             key = name.removesuffix(".json")
             if (
                 counts["attempted"] >= _REDRIVE_LIMIT

@@ -329,7 +329,7 @@ class HermesObservabilityContractTest(unittest.TestCase):
         # The datapoint keep list is what reaches Prometheus: it holds the
         # bounded attribute keys hermes-otel defines per instrument.
         self.assertIn(
-            'keep_keys(attributes, ["service_name", "platform", "reason", "type", "model", "provider", "token_type", "query_source", "api_mode", "cache_result", "cost_status", "tool_name", "gen_ai.tool.name", "gen_ai.operation.name", "gen_ai.provider.name", "gen_ai.request.model", "gen_ai.response.model", "gen_ai.token.type", "error.type", "error_type", "status_class", "retryable", "status", "role", "choice", "outcome"])',
+            'keep_keys(attributes, ["service_name", "platform", "reason", "type", "model", "provider", "token_type", "query_source", "api_mode", "cache_result", "cost_status", "tool_name", "gen_ai.tool.name", "gen_ai.operation.name", "gen_ai.provider.name", "gen_ai.request.model", "gen_ai.response.model", "gen_ai.token.type", "error.type", "error_type", "status_class", "retryable", "status", "role", "choice", "outcome", "job_kind", "blocked_reason"])',
             transform,
         )
         self.assertIn("otelcol.processor.batch.hermes_metrics.input", transform)
@@ -343,12 +343,12 @@ class HermesObservabilityContractTest(unittest.TestCase):
         )
         relabel = self.block('prometheus.relabel "hermes_metrics" {')
         self.assertIn('source_labels = ["service_name"]', relabel)
-        self.assertIn('regex         = "hermes-(agent|gateway)"', relabel)
+        self.assertIn('regex         = "hermes-(agent|gateway|research)"', relabel)
         self.assertIn('action = "labelkeep"', relabel)
         # hermes-otel bounds each instrument to these attribute keys (dots
         # become underscores in Prometheus); anything else is dropped.
         self.assertIn(
-            'regex  = "__name__|service_name|instance|platform|reason|type|model|provider|token_type|query_source|api_mode|cache_result|cost_status|tool_name|gen_ai_tool_name|gen_ai_operation_name|gen_ai_provider_name|gen_ai_request_model|gen_ai_response_model|gen_ai_token_type|error_type|status_class|retryable|status|role|choice|outcome|le|quantile"',
+            'regex  = "__name__|service_name|instance|platform|reason|type|model|provider|token_type|query_source|api_mode|cache_result|cost_status|tool_name|gen_ai_tool_name|gen_ai_operation_name|gen_ai_provider_name|gen_ai_request_model|gen_ai_response_model|gen_ai_token_type|error_type|status_class|retryable|status|role|choice|outcome|job_kind|blocked_reason|le|quantile"',
             relabel,
         )
         self.assertIn("max_cache_size = 2048", relabel)

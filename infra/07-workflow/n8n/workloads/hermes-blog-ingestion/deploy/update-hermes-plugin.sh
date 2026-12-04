@@ -6,6 +6,9 @@
 # Rollback is a separately approved operation: stop the service, preserve the
 # current plugin directory, reconstruct a 0700 directory containing exactly the
 # printed source-only backup files (do not overlay it), run doctor, then restart.
+# Operator files the plugin reads (README "운영자 파일"), never installed here:
+# ~/.hermes/secrets/hermes-otlp.token and ~/.hermes/secrets/crawl4ai-gate.token,
+# each owned by the Hermes user, mode 0600, one line.
 set -euo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO=$(git -C "$HERE" rev-parse --show-toplevel)
@@ -40,8 +43,9 @@ done
 
 git -C "$REPO" fetch --quiet origin
 COMMIT=$(git -C "$REPO" rev-parse --verify 'origin/main^{commit}')
-FILES=(__init__.py plugin.yaml tools.py webhook_transport.py)
-SHARED=(gateway_receipt.py private_records.py source_check.py source_collection.py source_fetch.py)
+FILES=(__init__.py operator_file.py plugin.yaml report_file.py tools.py webhook_transport.py winproc.py)
+SHARED=(_private_records_nt.py _private_records_posix.py acl_policy.py gateway_receipt.py home.py
+  private_records.py secret_file.py source_check.py source_collection.py source_fetch.py winfs.py)
 EXPECTED=$(printf '%s\n' "${FILES[@]}" | LC_ALL=C sort)
 ACTUAL=$(git -C "$REPO" ls-tree --name-only "$COMMIT:$SRC")
 [[ "$ACTUAL" == "$EXPECTED" ]] || { echo "unexpected plugin source files" >&2; exit 1; }

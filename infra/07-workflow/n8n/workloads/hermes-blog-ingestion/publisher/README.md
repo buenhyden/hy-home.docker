@@ -1,13 +1,13 @@
 ---
 title: "Hermes 로컬 발행기"
-version: "1.0.0"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-04"
 ---
 
 # Hermes 로컬 발행기
@@ -163,7 +163,7 @@ Gateway 주소의 `/v1/ingestions/{report-id}/attestations`에 한 번 POST합�
 
 ##### Prerequisites
 
-없음: Compose나 Dockerfile 없이 파일 20개(`__init__.py`, `attestation.py`, `attester.py`, `candidates.py`, `cli.py`, `delivery.py`, `evidence.py`, `files.py`, `gateway_adapter.py`, `gateway_receipt.py`, `gateway_transport.py`, `http_transport.py`, `outbox.py`, `policy.py`, `private_records.py`, `producer-keys.json`, `source_check.py`, `source_collection.py`, `source_fetch.py`, `trust.py`)만 포함한다. 실행은 상위 `hermes-blog-ingestion/README.md`의 보호 설치 release venv에서 `python -I -m publisher.cli`로 한다.
+없음: Compose나 Dockerfile 없이 파일 26개(`__init__.py`, `_private_records_nt.py`, `_private_records_posix.py`, `acl_policy.py`, `attestation.py`, `attester.py`, `candidates.py`, `cli.py`, `delivery.py`, `evidence.py`, `files.py`, `gateway_adapter.py`, `gateway_receipt.py`, `gateway_transport.py`, `home.py`, `http_transport.py`, `outbox.py`, `policy.py`, `private_records.py`, `producer-keys.json`, `secret_file.py`, `source_check.py`, `source_collection.py`, `source_fetch.py`, `trust.py`, `winfs.py`)만 포함한다. 실행은 상위 `hermes-blog-ingestion/README.md`의 보호 설치 release venv에서 `python -I -m publisher.cli`로 한다.
 
 ##### Selected Start
 

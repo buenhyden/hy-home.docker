@@ -135,8 +135,9 @@ groups:
   - name: hermes_research_alerts
     rules:
       # [What] No successful report for a job kind in 26 h / 26시간 동안 성공한 보고서 없음
-      # The Hermes plugin writes hermes_research.prom into the node-exporter
-      # textfile directory after every submit_research_report call. A job kind
+      # The Hermes plugin exports these series after every submit_research_report
+      # call: over OTLP to Alloy (service_name hermes-research) and, where the
+      # node-exporter textfile directory exists, as hermes_research.prom. A job kind
       # without a success reads the time the plugin first recorded metrics, so
       # it fires 26 h after install, not at once.
       - alert: HermesResearchNoSuccess

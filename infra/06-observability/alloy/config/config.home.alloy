@@ -209,7 +209,9 @@ otelcol.receiver.otlp "quality" {
 // TSK-0036). The host-loopback publication 127.0.0.1:4320 serves the Linux
 // Hermes on A only until the cutover, then it is removed.
 // Traces join the Tempo path below; logs go to Loki; metrics keep only a
-// bounded label set and a service_name of hermes-agent (hermes-otel plugin) or hermes-gateway (built-in exporter). Hermes must
+// bounded label set and a service_name of hermes-agent (hermes-otel plugin),
+// hermes-gateway (built-in exporter) or hermes-research (research-report plugin:
+// the hermes_research_* series with job_kind/outcome/blocked_reason). Hermes must
 // export cumulative metrics: Prometheus drops delta sums and histograms.
 local.file "hermes_otlp_token" {
   filename  = "/run/secrets/hermes_otlp_token"
@@ -269,7 +271,7 @@ otelcol.processor.transform "hermes_metrics" {
     statements = [
       `set(attributes["service_name"], resource.attributes["service.name"])`,
       // hermes-otel bounds each instrument to these attribute keys.
-      `keep_keys(attributes, ["service_name", "platform", "reason", "type", "model", "provider", "token_type", "query_source", "api_mode", "cache_result", "cost_status", "tool_name", "gen_ai.tool.name", "gen_ai.operation.name", "gen_ai.provider.name", "gen_ai.request.model", "gen_ai.response.model", "gen_ai.token.type", "error.type", "error_type", "status_class", "retryable", "status", "role", "choice", "outcome"])`,
+      `keep_keys(attributes, ["service_name", "platform", "reason", "type", "model", "provider", "token_type", "query_source", "api_mode", "cache_result", "cost_status", "tool_name", "gen_ai.tool.name", "gen_ai.operation.name", "gen_ai.provider.name", "gen_ai.request.model", "gen_ai.response.model", "gen_ai.token.type", "error.type", "error_type", "status_class", "retryable", "status", "role", "choice", "outcome", "job_kind", "blocked_reason"])`,
     ]
   }
 
@@ -302,12 +304,12 @@ prometheus.relabel "hermes_metrics" {
   rule {
     action        = "keep"
     source_labels = ["service_name"]
-    regex         = "hermes-(agent|gateway)"
+    regex         = "hermes-(agent|gateway|research)"
   }
 
   rule {
     action = "labelkeep"
-    regex  = "__name__|service_name|instance|platform|reason|type|model|provider|token_type|query_source|api_mode|cache_result|cost_status|tool_name|gen_ai_tool_name|gen_ai_operation_name|gen_ai_provider_name|gen_ai_request_model|gen_ai_response_model|gen_ai_token_type|error_type|status_class|retryable|status|role|choice|outcome|le|quantile"
+    regex  = "__name__|service_name|instance|platform|reason|type|model|provider|token_type|query_source|api_mode|cache_result|cost_status|tool_name|gen_ai_tool_name|gen_ai_operation_name|gen_ai_provider_name|gen_ai_request_model|gen_ai_response_model|gen_ai_token_type|error_type|status_class|retryable|status|role|choice|outcome|job_kind|blocked_reason|le|quantile"
   }
 }
 
