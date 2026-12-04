@@ -4,13 +4,13 @@ index 3b0ad57..14e891b 100644
 +++ b/apps/api/src/scraper/scrapeURL/engines/utils/safeFetch.ts
 @@ -39,9 +39,31 @@ function createBaseAgent(skipTlsVerification: boolean) {
        });
- 
+
    // Add redirect interceptor for handling redirects
 -  return baseAgent.compose(interceptors.redirect({ maxRedirections: 5000 }));
 +  // hy-home (SPEC-0276 TSK-0034): a small explicit redirect bound.
 +  return baseAgent.compose(interceptors.redirect({ maxRedirections: 10 }));
  }
- 
+
 +// hy-home (SPEC-0276 TSK-0034): with PROXY_SERVER set, every socket goes to
 +// the egress proxy, whose private address would otherwise be refused below.
 +// Only that exact IPv4 literal and port are exempt; the proxy itself pins
@@ -38,7 +38,7 @@ index 3b0ad57..14e891b 100644
 @@ -50,8 +72,13 @@ function attachSecurityCheck(agent: undici.Dispatcher) {
      )!;
      const socket: Socket | TLSSocket = (client as any)[socketSymbol];
- 
+
 +    const toTrustedProxy =
 +      proxyEndpoint !== null &&
 +      socket.remoteAddress === proxyEndpoint.address &&

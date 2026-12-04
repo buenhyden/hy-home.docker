@@ -5,7 +5,7 @@ index 73dc1f1..ca2bea1 100644
 @@ -44,6 +44,16 @@ class InsecureConnectionError extends Error {
    }
  }
- 
+
 +// hy-home (SPEC-0276 TSK-0034): logs carry an origin at most, never a path,
 +// query, header, cookie or selector.
 +const originOf = (urlString: string): string => {
@@ -30,7 +30,7 @@ index 73dc1f1..ca2bea1 100644
          throw error;
 @@ -257,7 +267,6 @@ const createContext = async (
        const hostname = new URL(requestUrlString).hostname.toLowerCase();
- 
+
        if (AD_SERVING_DOMAINS.some((domain) => hostname.includes(domain))) {
 -        console.log(hostname);
          return route.abort();
@@ -48,7 +48,7 @@ index 73dc1f1..ca2bea1 100644
 @@ -379,14 +388,9 @@ app.post('/scrape', async (req: Request, res: Response) => {
      skip_tls_verification = false,
    }: UrlModel = req.body;
- 
+
 -  console.log(`================= Scrape Request =================`);
 -  console.log(`URL: ${url}`);
 -  console.log(`Wait After Load: ${wait_after_load}`);
@@ -60,7 +60,7 @@ index 73dc1f1..ca2bea1 100644
 +  console.log(
 +    `Scrape request origin=${originOf(url)} timeout=${timeout} wait=${wait_after_load} headers=${headers ? Object.keys(headers).length : 0} selector=${check_selector ? 'yes' : 'no'} skipTls=${skip_tls_verification}`,
 +  );
- 
+
    if (!url) {
      return res.status(400).json({ error: 'URL is required' });
 @@ -495,7 +499,10 @@ app.post('/scrape', async (req: Request, res: Response) => {

@@ -5,7 +5,7 @@ index ad6052c..e57dc3e 100644
 @@ -25,6 +25,67 @@ const logFormat = winston.format.printf(
      }`,
  );
- 
+
 +// hy-home (SPEC-0276 TSK-0034): never log a search query, request body,
 +// header, cookie, credential or URL path and query. URLs keep scheme and host.
 +const SECRET_KEYS = new Set([

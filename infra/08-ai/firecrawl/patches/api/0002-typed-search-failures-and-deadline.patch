@@ -21,13 +21,13 @@ index e0f70f3..617a255 100644
 +  timeout: [504, "SEARCH_TIMEOUT"],
 +  cancelled: [499, "SEARCH_CANCELLED"],
 +};
- 
+
  export async function searchController(
    req: RequestWithAuth<{}, SearchResponse, SearchRequest>,
 @@ -66,6 +81,11 @@ export async function searchController(
    let reservedKeylessCredits = 0;
    let reconciledKeylessCredits = false;
- 
+
 +  const cancel = new AbortController();
 +  res.on("close", () => {
 +    if (!res.writableEnded) cancel.abort();
@@ -35,7 +35,7 @@ index e0f70f3..617a255 100644
 +
    try {
      req.body = searchRequestSchema.parse(req.body);
- 
+
 @@ -230,7 +250,8 @@ export async function searchController(
          enterprise: req.body.enterprise,
          scrapeOptions: req.body.scrapeOptions,
@@ -49,7 +49,7 @@ index e0f70f3..617a255 100644
 @@ -341,6 +362,24 @@ export async function searchController(
        });
      }
- 
+
 +    if (error instanceof SearchUpstreamError) {
 +      const [status, code] = SEARCH_FAILURE[error.kind];
 +      logger.warn("Search upstream failure", {
@@ -82,7 +82,7 @@ index afd6dc5..046ce66 100644
 +  // hy-home: aborted on client disconnect or the server search deadline.
 +  signal?: AbortSignal;
  }
- 
+
  interface SearchContext {
 @@ -124,6 +126,8 @@ export async function executeSearch(
      location: options.location,
@@ -91,7 +91,7 @@ index afd6dc5..046ce66 100644
 +    timeout: options.timeout,
 +    signal: options.signal,
    })) as SearchV2Response;
- 
+
    if (developerResults) {
 diff --git a/apps/api/src/search/v2/ddgsearch.ts b/apps/api/src/search/v2/ddgsearch.ts
 index 9838423..653cfe8 100644
@@ -111,13 +111,13 @@ index 9838423..653cfe8 100644
 +// an anti-bot page is a typed failure with no retry, at most MAX_PAGES pages
 +// are fetched, and the query never reaches a log line. The test-suite dummy
 +// result branch is removed.
- 
+
  class DDGAntiBotError extends Error {
    constructor() {
 @@ -11,6 +17,8 @@ class DDGAntiBotError extends Error {
    }
  }
- 
+
 +const MAX_PAGES = 2;
 +
  const USER_AGENTS = [
@@ -129,12 +129,12 @@ index 9838423..653cfe8 100644
    timeout?: number;
 +  signal?: AbortSignal;
  }
- 
+
  function cleanUrl(href: string): string {
 @@ -99,168 +108,115 @@ function getNextPageData(document: Document): URLSearchParams | null {
    return formData;
  }
- 
+
 +function failureFor(
 +  error: any,
 +  deadline: AbortSignal,
@@ -190,7 +190,7 @@ index 9838423..653cfe8 100644
 +  } else if (country && lang) {
 +    params.set("kl", `${country.toLowerCase()}-${lang.toLowerCase()}`);
 +  }
- 
+
 -    const results: WebSearchResult[] = [];
 -    const seenUrls = new Set<string>();
 -    let isFirstPage = true;
@@ -198,7 +198,7 @@ index 9838423..653cfe8 100644
 +  if (tbs && (["d", "w", "m", "y"].includes(tbs) || tbs.includes(".."))) {
 +    params.set("df", tbs);
 +  }
- 
+
 -    let antiBotRetries = 0;
 -    while (results.length < num_results && nextPageData) {
 -      const abortController = new AbortController();
@@ -214,13 +214,13 @@ index 9838423..653cfe8 100644
 +    "Accept-Encoding": "gzip, deflate, br",
 +    "Upgrade-Insecure-Requests": "1",
 +  };
- 
+
 -      try {
 -        let response: undici.Response;
 +  const results: WebSearchResult[] = [];
 +  const seenUrls = new Set<string>();
 +  let nextPageData: URLSearchParams | null = params;
- 
+
 -        if (isFirstPage) {
 -          response = await undici.fetch(
 -            `https://html.duckduckgo.com/html?${params.toString()}`,
@@ -359,7 +359,7 @@ index 9838423..653cfe8 100644
 +      if (!response.ok) {
 +        throw new SearchUpstreamError("unavailable", response.status);
        }
- 
+
 -      logger.error("DuckDuckGo: Blocked by anti-bot measures", { term });
 -      throw new Error("DuckDuckGo: Blocked by anti-bot measures.");
 +      const buf = Buffer.from(await response.arrayBuffer());
@@ -377,7 +377,7 @@ index 9838423..653cfe8 100644
 +    });
 +    throw failure;
 +  }
- 
+
 -    if (error.response?.status === 429) {
 -      logger.warn("DuckDuckGo: Too many requests, try again later.", {
 -        status: error.response.status,

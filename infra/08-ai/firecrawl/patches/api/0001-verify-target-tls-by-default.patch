@@ -16,5 +16,5 @@ index 7526612..4ebdc9e 100644
 +  // access gate refuses that opt-out (SPEC-0276 TSK-0034).
 +  skipTlsVerification: obj.skipTlsVerification ?? false,
  });
- 
+
  // Base transform function that handles both nullable and non-nullable cases
