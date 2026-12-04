@@ -133,6 +133,32 @@ class WriteAccess(unittest.TestCase):
         self.assertEqual(self.check(text), [])
 
 
+class NullDaclFlags(unittest.TestCase):
+    """NO_ACCESS_CONTROL is a NULL DACL; unknown DACL flags fail closed."""
+
+    NULL = (f"O:{USER}D:NO_ACCESS_CONTROL", f"O:{USER}D:PNO_ACCESS_CONTROL")
+
+    def test_no_access_control_is_a_null_dacl(self):
+        for text in self.NULL:
+            with self.subTest(text=text):
+                self.assertIsNone(ap.parse_sddl(text)["aces"])
+                for check in (ap.private_acl_problems, ap.write_access_problems):
+                    self.assertIn("NULL DACL", " ".join(check(text, USER)))
+
+    def test_unknown_dacl_flag_is_refused(self):
+        for flags in ("PX", "Q", "P AI"):
+            text = sddl(USER, flags, f"A;;FA;;;{USER}")
+            with self.subTest(flags=flags):
+                self.assertTrue(ap.private_acl_problems(text, USER))
+                self.assertTrue(ap.write_access_problems(text, USER))
+
+    def test_known_flags_still_parse(self):
+        text = sddl(USER, "PARAI", f"A;;FA;;;{USER}")
+        self.assertEqual(
+            ap.private_acl_problems(text, USER, require_protected=True), []
+        )
+
+
 class Names(unittest.TestCase):
     def test_outbox_name_has_no_stream_separator_and_roundtrips(self):
         logical = "6eabd835f969:6eabd835f969-0123abcd.json"

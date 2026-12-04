@@ -62,11 +62,16 @@ def _split_aces(text: str) -> list[str]:
     return aces
 
 
+# SE_DACL_PROTECTED, SE_DACL_AUTO_INHERIT_REQ, SE_DACL_AUTO_INHERITED, NULL DACL.
+_DACL_FLAGS = ("NO_ACCESS_CONTROL", "AR", "AI", "P")
+
+
 def parse_sddl(sddl: str) -> dict:
     """Parse ``O:..G:..D:flags(ace)(ace)`` into owner, DACL flags and ACEs.
 
-    ``dacl`` is ``None`` when the descriptor has no DACL section: a NULL DACL grants everyone
-    full access, which the policy refuses.
+    ``aces`` is ``None`` when the descriptor has no DACL section or its flags say
+    NO_ACCESS_CONTROL: a NULL DACL grants everyone full access, which the policy refuses.
+    Unknown DACL flags raise ``SddlError``.
     """
     if not isinstance(sddl, str) or not sddl.startswith("O:"):
         raise SddlError("no owner")
@@ -87,6 +92,15 @@ def parse_sddl(sddl: str) -> dict:
         body = body[:sacl_at]
     first = body.find("(")
     flags = body if first == -1 else body[:first]
+    rest = flags
+    while rest:  # fail closed: a flag this parser does not know is never ignored
+        token = next((t for t in _DACL_FLAGS if rest.startswith(t)), None)
+        if token is None:
+            raise SddlError("unknown dacl flag")
+        rest = rest[len(token) :]
+    result["dacl_flags"] = flags
+    if "NO_ACCESS_CONTROL" in flags:
+        return result  # a NULL DACL: everyone has full access; aces stay None
     aces = []
     for raw in _split_aces(body):
         fields = raw.split(";")
@@ -101,7 +115,6 @@ def parse_sddl(sddl: str) -> dict:
                 "trustee": _ALIASES.get(trustee, trustee),
             }
         )
-    result["dacl_flags"] = flags
     result["aces"] = aces
     return result
 
