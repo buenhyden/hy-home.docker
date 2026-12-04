@@ -140,8 +140,10 @@ groups:
       # node-exporter textfile directory exists, as hermes_research.prom. A job kind
       # without a success reads the time the plugin first recorded metrics, so
       # it fires 26 h after install, not at once.
+      # The newest success per job kind counts, so a frozen series left by a
+      # host that no longer runs Hermes cannot keep the alert firing.
       - alert: HermesResearchNoSuccess
-        expr: time() - hermes_research_last_success_timestamp_seconds > 26 * 3600
+        expr: time() - max by (job_kind) (hermes_research_last_success_timestamp_seconds) > 26 * 3600
         for: 30m
         labels:
           severity: warning
