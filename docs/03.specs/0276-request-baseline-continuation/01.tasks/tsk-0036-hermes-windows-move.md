@@ -88,6 +88,7 @@ In this repository host A is Linux 192.168.0.13 and host B is Windows 192.168.0.
 
 - 2026-12-04: the owner chose the OTLP route, the dashboard retirement, plugin-only move, loopback removal after cutover and native Windows (see Inputs and Authority).
 - The research-report plugin cannot run on native Windows unchanged; phase 2 ports it before the cutover. Until then Hermes on B can search and crawl through the gates but not submit research reports through the plugin.
+- Apply order: this checkout is Traefik's live `dynamic/` source, so Traefik is recreated with `HERMES_OTLP_SOURCE_IP` and `HERMES_WEBHOOK_SOURCE_IP` in the same step as the checkout moves to the merged files (E04).
 - Hermes, OpenClaw and blog-data all send from 192.168.0.22, so source allowlists no longer tell them apart; each route's bearer or Basic user does.
 
 #### Verification Evidence
@@ -98,11 +99,12 @@ In this repository host A is Linux 192.168.0.13 and host B is Windows 192.168.0.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | E01 | AC-0038 | W37 | review | Branch `feat/hermes-windows-move` at `bcef2534b` | graphify query, git grep, interface ledger read | Inventory of Hermes host coupling | 0 | PASS | The inventory table above | true | - |
 | E02 | AC-0038 | W37 | automated | Branch with phase 1 | Python 3.12 (.venv) | `check-interface-policy.py`; compose-baseline, interface-policy, Wiki access and consumer suites; the workload route tests; `check-wiki-access.py`, `check-wiki-consumer.py`; document metadata | 0 | PASS | 0 violations; route-auth map and GDE-0079 agree | true | - |
+| E04 | AC-0038 | W37 | observation | HOME, 05:44:19 to 06:07:05Z, branch checked out in the live checkout | Traefik log, curl | Webhook and dashboard routes while the edited dynamic files were live | - | FAIL | The live Traefik reads `dynamic/` from this checkout: the webhook router failed to load (`cannot parse CIDRs [/32 ...]`, the container lacks `HERMES_WEBHOOK_SOURCE_IP`) and the dashboard route was gone; the only request was the agent's probe (404). Restored by checking out `main` fast-forwarded to `origin/main`; webhook 403 from A and dashboard 302 again at 06:07:20Z. Branch work now runs in a separate worktree | true | - |
 | E03 | AC-0038 | W37 | observation | HOME | - | Traefik reload of the new routes and the B acceptance script from B | - | NOT_RUN | Applied when the file provider loads the merged files; run b-acceptance.ps1 from B after the merge | false | - |
 
 ##### Resolution Links
 
-No failed row yet.
+E04 (live routes broken while the branch was checked out) was repaired by restoring `main`; a later apply is observed in E03 through a different procedure, so it is not a formal resolution.
 
 #### Acceptance Decision
 
