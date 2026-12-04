@@ -1,6 +1,6 @@
 ---
 title: "Alloy Readiness and Pipeline Recovery Runbook"
-version: "2.2.0"
+version: "2.2.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -162,14 +162,22 @@ log를 보존하기 전에 payload, credential, header/cookie, private path를 �
    docker network inspect quality_otlp_net --format '{{range .Containers}}{{.Name}} {{end}}'
    ```
 
-   Hermes(host systemd user unit `hermes-gateway.service`, 서버 B로 옮긴 뒤에는 Traefik `hermes-otlp`)의 trace·log·metric이 없으면
-   `config.home.alloy`가 선택되었는지, `alloy`에 secret `hermes_otlp_token`이 부여되었는지,
-   `127.0.0.1:${ALLOY_HERMES_OTLP_HOST_PORT:-4320}`가 publish되었는지 확인한다. Hermes 설정
-   `monitoring.export.otlp`는 endpoint `http://127.0.0.1:4320`과 이 token 파일에서 읽은 bearer
-   header를 써야 하고 `monitoring.gateway_health_export`도 같은 endpoint를 가리켜야 한다.
-   token 파일이 비어 있으면 Alloy는 요청을 거절하므로 파일이 비어 있지 않은지만 확인하고 값은
-   출력하지 않는다. metric은 누적 temporality여야 하며 `service.name`이 `hermes`가 아니면
-   버려진다. 이 확인은 읽기 전용이며 Alloy 재생성은 별도 승인이 필요하다.
+   서버 B(native Windows)의 Hermes는 Traefik `hermes-otlp`를 거쳐 보낸다(SPEC-0276 TSK-0036).
+   trace·log·metric이 없으면 다음을 확인한다:
+   - `config.home.alloy`가 선택되었는지
+   - `alloy`에 secret `hermes_otlp_token`이 부여되었는지
+   - Traefik 접근 기록에서 `hermes-otlp@file` 요청이 200인지. 401이면 bearer가 틀렸고, 403이면 출발지가
+     `HERMES_OTLP_SOURCE_IP`가 아니다.
+
+   Hermes 설정 `monitoring.export.otlp`와 `monitoring.gateway_health_export`는
+   `https://hermes-otlp.hy.home.arpa`와 B의 token 파일에서 읽은 bearer header를 쓴다.
+   token 파일은 비어 있지 않은지만 확인하고 값은 출력하지 않는다.
+   metric은 누적 temporality여야 한다. `service.name`이 `hermes-(agent|gateway|research)`가 아니면 버려진다.
+   이 확인은 읽기 전용이며 Alloy 재생성은 별도 승인이 필요하다.
+
+   `config.home.alloy`는 파일 하나를 bind mount한다. 그래서 `git pull`로 파일이 교체되면
+   `/-/reload`는 예전 inode의 내용을 다시 읽는다. 바뀐 설정은 승인을 받아 `alloy`를 재생성해야
+   적용된다. host 파일과 `/etc/alloy/config.alloy`의 SHA-256이 같은지 확인한다(TSK-0036 E09).
 
    ```bash
    rg -n 'hermes_otlp_token|4320|otelcol.auth.bearer "hermes"' infra/06-observability/docker-compose.yml infra/06-observability/alloy/config/config.home.alloy

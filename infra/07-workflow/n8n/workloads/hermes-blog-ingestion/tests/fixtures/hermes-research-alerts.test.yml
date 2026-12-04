@@ -18,7 +18,6 @@ tests:
     alertname: HermesResearchNoSuccess
     exp_alerts:
     - exp_labels:
-        job: node-exporter
         job_kind: news
         severity: warning
         domain: apps
@@ -26,6 +25,19 @@ tests:
         summary: Hermes news 보고서가 26시간 넘게 성공하지 않음
         description: Hermes news 작업의 submit_research_report가 26시간 동안 submitted 또는 stored_no_items로 끝나지 않았습니다. Cron 실행 결과와 hermes_research_last_outcome_timestamp_seconds의 outcome을 확인하세요.
         runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md
+# A frozen series left by the old host (node-exporter textfile, last success at
+# 0) beside a fresh OTLP series that keeps succeeding: the newest success per
+# job kind counts, so no alert.
+- interval: 1m
+  input_series:
+  - series: hermes_research_last_success_timestamp_seconds{job="node-exporter",job_kind="devops"}
+    values: 0x1700
+  - series: hermes_research_last_success_timestamp_seconds{service_name="hermes-research",job_kind="devops"}
+    values: 90000x1700
+  alert_rule_test:
+  - eval_time: 27h31m
+    alertname: HermesResearchNoSuccess
+    exp_alerts: []
 # news blocked after its last success; devops blocked before a later success.
 - interval: 1m
   input_series:
@@ -68,7 +80,6 @@ tests:
     alertname: HermesResearchNoSuccess
     exp_alerts:
     - exp_labels:
-        job: node-exporter
         job_kind: business_ideas
         severity: warning
         domain: apps
