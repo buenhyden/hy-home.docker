@@ -47,6 +47,9 @@ class ToolsBase(unittest.TestCase):
 
     def setUp(self):
         SCRATCH.mkdir(exist_ok=True)
+        # One stamp per test: a payload rebuilt across a second boundary would
+        # otherwise differ from the stored record (Hermes QA t_3c37e89d, F1).
+        self.stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.000Z")
         self.base = Path(tempfile.mkdtemp(prefix="tl-", dir=str(SCRATCH)))
         self.addCleanup(lambda: shutil.rmtree(self.base, ignore_errors=True))
         self.temp = self.base / "temp"
@@ -233,7 +236,7 @@ class ReportRoots(unittest.TestCase):
 class OutboxDedupe(ToolsBase):
     def send(self, execution, post):
         run = SimpleNamespace(job_id=JOB, execution_id=execution)
-        payload = payload_for(execution)
+        payload = payload_for(execution, self.stamp)
         raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
         _, validator, records = tools._modules()
         with mock.patch.object(wt, "post", post):
@@ -281,7 +284,7 @@ class OutboxDedupe(ToolsBase):
     def test_idempotency_conflict_on_different_input(self):
         self.send(self.execution, lambda *a, **k: fake_response())
         run = SimpleNamespace(job_id=JOB, execution_id=self.execution)
-        payload = payload_for(self.execution)
+        payload = payload_for(self.execution, self.stamp)
         _, validator, records = tools._modules()
         result = tools._send(
             run, payload, b"{}", "f" * 64, payload["items"], records, validator

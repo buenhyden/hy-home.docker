@@ -39,3 +39,4 @@ ROOT = _build()
 os.environ["RR_BUNDLE"] = str(ROOT)
 sys.path.insert(0, str(ROOT))
 SCRATCH = Path(os.environ.get("RR_TEST_TMP") or ROOT / "_tmp")
+SCRATCH.mkdir(parents=True, exist_ok=True)  # every module may run on its own
