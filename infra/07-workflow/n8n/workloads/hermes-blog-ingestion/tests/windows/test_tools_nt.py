@@ -7,7 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -47,9 +47,6 @@ class ToolsBase(unittest.TestCase):
 
     def setUp(self):
         SCRATCH.mkdir(exist_ok=True)
-        # One stamp per test: a payload rebuilt across a second boundary would
-        # otherwise differ from the stored record (Hermes QA t_3c37e89d, F1).
-        self.stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.000Z")
         self.base = Path(tempfile.mkdtemp(prefix="tl-", dir=str(SCRATCH)))
         self.addCleanup(lambda: shutil.rmtree(self.base, ignore_errors=True))
         self.temp = self.base / "temp"
@@ -196,6 +193,18 @@ class SubmitStoresReport(ToolsBase):
             (result["error"], result["state"]), ("report_path_not_allowed", "BLOCKED")
         )
 
+    def test_report_directory_must_be_named_tmp_dot_six_or_more_alphanumerics(self):
+        # The submit tool inherits report_file's name rule (behavioural pin, see
+        # test_report_file_nt): other names are blocked even inside the temp root.
+        for dirname in ("tmp.short", "tmp.AbCd12-345", "other.AbCd123456"):
+            with self.subTest(dirname=dirname):
+                result = self.submit(self.write_report(dirname=dirname))
+                self.assertEqual(
+                    (result["error"], result["state"]),
+                    ("report_path_not_allowed", "BLOCKED"),
+                )
+        self.assertTrue(self.submit(self.write_report(dirname="tmp.AbCd12"))["ok"])
+
     def test_metrics_are_written_atomically_for_the_exporter(self):
         self.submit(self.write_report())
         text = (self.metrics / tools.METRICS_FILE).read_text(encoding="utf-8")
@@ -210,8 +219,25 @@ class SubmitStoresReport(ToolsBase):
         self.assertIn(b"stored_no_items", state)
 
 
-def payload_for(execution, generated_at=None):
-    generated_at = generated_at or datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+# scheduled_at / collected_at: stable across retries
+FIXED_AT = "2020-01-01T00:00:00.000Z"
+
+
+def stamp(seconds_ago=0):
+    moment = datetime.now(UTC) - timedelta(seconds=seconds_ago)
+    return moment.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+
+def payload_for(
+    execution, generated_at=None, collected_at=FIXED_AT, scheduled_at=FIXED_AT
+):
+    # Only generated_at is allowed to differ between a first send and its replay: the
+    # product compares the stored record against a payload rebuilt with the stored
+    # generated_at (tools._send expected_payload).  scheduled_at and collected_at come
+    # from the cron slot and from the stored source receipts, so they are fixed here;
+    # stamping all three with the wall clock made a replay that crossed a second
+    # boundary look like a changed payload (record_unverifiable) -- a test flake.
+    generated_at = generated_at or stamp()
     return {
         "schema_version": "1.0",
         "producer": "hermes",
@@ -219,8 +245,8 @@ def payload_for(execution, generated_at=None):
         "run_id": execution,
         "idempotency_key": f"{JOB}-{execution}",
         "generated_at": generated_at,
-        "collected_at": generated_at,
-        "scheduled_at": generated_at,
+        "collected_at": collected_at,
+        "scheduled_at": scheduled_at,
         "items": [{"item_id": "a1", "title": "t", "body": "b" * 50, "kind": "news"}],
     }
 
@@ -234,9 +260,9 @@ class ReportRoots(unittest.TestCase):
 
 
 class OutboxDedupe(ToolsBase):
-    def send(self, execution, post):
+    def send(self, execution, post, **fields):
         run = SimpleNamespace(job_id=JOB, execution_id=execution)
-        payload = payload_for(execution, self.stamp)
+        payload = payload_for(execution, **fields)
         raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
         _, validator, records = tools._modules()
         with mock.patch.object(wt, "post", post):
@@ -281,10 +307,63 @@ class OutboxDedupe(ToolsBase):
             len(calls), 3, "an unconfirmed record is not resent by a plain replay"
         )
 
+    def test_replay_in_another_clock_second_is_still_a_replay(self):
+        # Deterministic form of the old flake: the replay's generated_at is never the
+        # first call's (here 5 s apart, no sleeping, no dependence on the wall clock).
+        calls = []
+
+        def post(*args, **kwargs):
+            calls.append(1)
+            return fake_response()
+
+        first, _ = self.send(self.execution, post, generated_at=stamp(5))
+        self.assertEqual((first["ok"], first["status"]), (True, "persisted"))
+        again, _ = self.send(self.execution, post, generated_at=stamp(0))
+        self.assertEqual((again["ok"], again["status"]), (True, "already_persisted"))
+        self.assertEqual(len(calls), 1)
+
+    def test_unconfirmed_record_stays_refused_when_generated_at_drifts(self):
+        calls = []
+
+        def post(*args, **kwargs):
+            calls.append(1)
+            raise wt.TransportFailure("timeout", retryable=True)
+
+        with mock.patch("time.sleep"):
+            first, _ = self.send(self.execution, post, generated_at=stamp(5))
+            self.assertEqual(first["error"], "delivery_uncertain")
+            second, _ = self.send(self.execution, post, generated_at=stamp(0))
+        self.assertEqual(second["error"], "delivery_uncertain")
+        self.assertEqual(len(calls), 3)
+
+    def test_replay_with_a_changed_scheduled_or_collected_at_is_refused_not_resent(
+        self,
+    ):
+        # The product invariant the flake exposed, pinned on purpose: a stored record is
+        # only replayed for the same payload.  Only generated_at may differ.
+        for field in ("scheduled_at", "collected_at"):
+            with self.subTest(field=field):
+                execution = f"e2e{field[:4]}0001"
+                calls = []
+
+                def post(*args, _calls=calls, **kwargs):
+                    _calls.append(1)
+                    return fake_response()
+
+                first, _ = self.send(execution, post)
+                self.assertEqual(first["status"], "persisted")
+                changed, _ = self.send(
+                    execution, post, **{field: "2020-01-02T00:00:00.000Z"}
+                )
+                self.assertEqual(
+                    (changed["ok"], changed["error"]), (False, "record_unverifiable")
+                )
+                self.assertEqual(len(calls), 1, "a changed payload is never posted")
+
     def test_idempotency_conflict_on_different_input(self):
         self.send(self.execution, lambda *a, **k: fake_response())
         run = SimpleNamespace(job_id=JOB, execution_id=self.execution)
-        payload = payload_for(self.execution, self.stamp)
+        payload = payload_for(self.execution)
         _, validator, records = tools._modules()
         result = tools._send(
             run, payload, b"{}", "f" * 64, payload["items"], records, validator
