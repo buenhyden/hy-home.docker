@@ -1,13 +1,13 @@
 ---
 title: "Alloy Readiness and Pipeline Recovery Runbook"
-version: "2.1.3"
+version: "2.2.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-02"
+updated: "2026-12-04"
 layer: "operations"
 artifact_id: "RUN-0040"
 parent_ids:
@@ -162,7 +162,7 @@ log를 보존하기 전에 payload, credential, header/cookie, private path를 �
    docker network inspect quality_otlp_net --format '{{range .Containers}}{{.Name}} {{end}}'
    ```
 
-   Hermes(host systemd user unit `hermes-gateway.service`)의 trace·log·metric이 없으면
+   Hermes(host systemd user unit `hermes-gateway.service`, 서버 B로 옮긴 뒤에는 Traefik `hermes-otlp`)의 trace·log·metric이 없으면
    `config.home.alloy`가 선택되었는지, `alloy`에 secret `hermes_otlp_token`이 부여되었는지,
    `127.0.0.1:${ALLOY_HERMES_OTLP_HOST_PORT:-4320}`가 publish되었는지 확인한다. Hermes 설정
    `monitoring.export.otlp`는 endpoint `http://127.0.0.1:4320`과 이 token 파일에서 읽은 bearer

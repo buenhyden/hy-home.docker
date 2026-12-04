@@ -1,13 +1,13 @@
 ---
 title: "Crawl4AI Usage Guide"
-version: "2.1.0"
+version: "2.2.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-03"
+updated: "2026-12-04"
 layer: "operations"
 artifact_id: "GDE-0091"
 parent_ids:
@@ -100,7 +100,7 @@ Open Notebook의 remote-crawler 설정이지만 아직 주석 처리되어 있�
 ###### SSRF boundary
 <!-- core-payload-level:4 -->
 
-다른 프로그램은 자기 bearer로 `crawl4ai-api`(`https://crawl4ai.hy.home.arpa/crawl`)를 호출한다. 기존 Hermes 작업은 D-CLIENT가 전환할 때까지 `crawl4ai-loopback`(`127.0.0.1:11235`)을 쓰고, 컨테이너 작업은 검토된 `crawl4ai_net` 합류 또는 gate로 호출한다. 새 크롤링 작업은 POL-0091의 `dedicated-crawl` 행을 먼저 추가한다. internal 네트워크 컨테이너는 host 포트를 게시할 수 없어 전달기가 그 역할만 맡는다.
+다른 프로그램은 자기 bearer로 `crawl4ai-api`(`https://crawl4ai.hy.home.arpa/crawl`)를 호출한다. 기존 Hermes 작업은 D-CLIENT가 전환할 때까지 `crawl4ai-loopback`(`127.0.0.1:11235`)을 쓰고(서버 B로 옮긴 Hermes는 loopback에 닿지 않으므로 `crawl4ai-api`를 쓴다, SPEC-0276 TSK-0036), 컨테이너 작업은 검토된 `crawl4ai_net` 합류 또는 gate로 호출한다. 새 크롤링 작업은 POL-0091의 `dedicated-crawl` 행을 먼저 추가한다. internal 네트워크 컨테이너는 host 포트를 게시할 수 없어 전달기가 그 역할만 맡는다.
 
 크롤러는 호출자 URL을 가져오므로 SSRF 방어가 두 겹이다. 이미지 안의 broker는 전역이 아닌 주소를 거절하고, Chromium을 고정 proxy로 보내며, 호출자의 proxy·`extra_args`·script를 막고, redirect와 robots·link preview 요청을 다시 확인한다. 그다음 컨테이너 밖의 `crawl4ai-egress`가 같은 규칙을 다시 적용한다. 크롤러에는 기본 라우트가 없으므로 broker를 우회한 연결은 갈 곳이 없다. gateway는 DNS 중계에서 AAAA에 빈 응답을 주고, proxy에서 이름을 직접 해석해 확인한 주소로만 연결하므로 DNS 응답이 바뀌어도 목적지가 바뀌지 않는다.
 

@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Usage Guide"
-version: "2.1.0"
+version: "2.2.0"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
@@ -52,7 +52,7 @@ SearXNG 검색을 서비스나 호스트 작업에 연결하려는 운영자와 
 
 SearXNG는 HOME의 공유 메타검색 서비스다. 컨테이너는 internal `search_net`으로,
 다른 host의 프로그램은 Traefik `searxng-api`의 `searxng-gate`로, 전환 전의 호스트
-Hermes는 `http://127.0.0.1:8890`으로 같은 JSON 검색 API를 쓴다. 현재 소비자는 n8n
+Hermes는 `http://127.0.0.1:8890`으로 같은 JSON 검색 API를 쓴다. Hermes는 서버 B(native Windows)로 옮기는 중이며(SPEC-0276 TSK-0036), 옮긴 뒤에는 loopback을 쓸 수 없어 `searxng-api`를 자기 Basic 사용자로 쓴다. 현재 소비자는 n8n
 Assistant, 호스트 Hermes, 서버 B의 OpenClaw이며, 새 소비자는 정책의 소비자 표에 먼저
 등록한다.
 
