@@ -34,4 +34,6 @@ LABEL org.opencontainers.image.source="https://github.com/firecrawl/firecrawl" \
 ENV PORT=3000
 EXPOSE 3000
 USER node
-CMD [ "pnpm", "start" ]
+# node directly: "pnpm start" makes corepack fetch pnpm for the runtime user,
+# which has no network but the egress proxy.
+CMD [ "node", "dist/api.js" ]

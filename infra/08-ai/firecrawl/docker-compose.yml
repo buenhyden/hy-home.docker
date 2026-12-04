@@ -143,6 +143,8 @@ services:
     image: hyhome/firecrawl-playwright:2.11.162-local
     container_name: firecrawl-playwright
     hostname: firecrawl-playwright
+    # The package's start script, without corepack fetching pnpm at runtime.
+    command: ['node', 'dist/api.js']
     cpus: '1.00'
     mem_limit: 1536m
     shm_size: 256m
