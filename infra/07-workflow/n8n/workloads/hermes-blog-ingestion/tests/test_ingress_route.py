@@ -52,9 +52,14 @@ class IngressRouteTests(unittest.TestCase):
         kinds = {next(iter(m)): m[next(iter(m))] for m in middlewares.values()}
         self.assertEqual({"ipAllowList", "buffering", "rateLimit"}, set(kinds))
         # Measured on live Traefik: a host process dialling the published
-        # HOST_LAN_BIND_IP:443 arrives as that address; LAN clients keep theirs.
+        # Hermes moves to server B (SPEC-0276 TSK-0036); host A stays only until
+        # the cutover (HERMES-MOVE-H01). Traefik sees each sender's address.
         self.assertEqual(
-            [f"{SAMPLE['HOST_LAN_BIND_IP']}/32"], kinds["ipAllowList"]["sourceRange"]
+            [
+                f"{SAMPLE['HERMES_WEBHOOK_SOURCE_IP']}/32",
+                f"{SAMPLE['HOST_LAN_BIND_IP']}/32",
+            ],
+            kinds["ipAllowList"]["sourceRange"],
         )
         self.assertEqual(0, kinds["ipAllowList"]["ipStrategy"]["depth"])
         # The Gateway rejects bodies above 1 MiB; stop them at the edge.

@@ -2,7 +2,8 @@
 # as the approved RUN-0053 webhook ingress unit on 2026-11-01; deleting the file
 # is the rollback. Source: infra/07-workflow/n8n/workloads/hermes-blog-ingestion.
 #
-# Admits exactly one request shape: a host-local POST to the Hermes webhook
+# Admits exactly one request shape: a POST from Hermes on server B (native
+# Windows, HERMES_WEBHOOK_SOURCE_IP; SPEC-0276 TSK-0036) to the Hermes webhook
 # path. The n8n router (Compose labels) has no gateway SSO since 2026-11-09 and
 # excludes /metrics and this path prefix, so any other method, source or
 # trailing-slash variant of the Hermes path is not served by it. n8n header
@@ -24,13 +25,16 @@ http:
       service: n8n@docker
 
   middlewares:
-    # Measured on live Traefik (2026-10-31): a host process dialling the
-    # published HOST_LAN_BIND_IP:443 arrives as that address. LAN clients keep
-    # their own address and are refused. n8n headerAuth stays the credential
-    # check; this only narrows who may present it.
+    # Traefik sees the TCP peer (depth 0): Hermes on server B arrives as
+    # 192.168.0.22, the same address as OpenClaw and blog-data, so n8n
+    # headerAuth stays the credential check; this only narrows who may
+    # present it. HOST_LAN_BIND_IP (host processes on A) stays only until the
+    # cutover, so the Linux Hermes and a Publisher dispatch of A's outbox keep
+    # working; HERMES-MOVE-H01 removes it.
     hermes-webhook-source:
       ipAllowList:
         sourceRange:
+          - '{{ env "HERMES_WEBHOOK_SOURCE_IP" }}/32'
           - '{{ env "HOST_LAN_BIND_IP" }}/32'
         ipStrategy:
           depth: 0
