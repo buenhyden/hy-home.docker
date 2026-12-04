@@ -107,10 +107,12 @@ GDE, POL and RUN-0113 (`0113-firecrawl.md`) are added and link the Compose file 
 | E14 | AC-0035 | W34 | automated | PR #1456 head `744d23a97` | GitHub Actions `CI Quality Gates` run 47251135833 | `candidate-core` | 1 | FAIL | `test_service_runtime_compatibility`: `POSTGRES_PASSWORD_FILE` of `hyhome/firecrawl-nuq-postgres` missing from `infra/secret-file-support.json` | true | - |
 | E15 | AC-0035 | W34 | automated | Branch with the support row | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_service_runtime_compatibility tests.lib.ops.test_secret_catalog` | 0 | PASS | The secret-file key matrix matches the rendered services | true | - |
 | E16 | AC-0035 | W34 | automated | Branch after the owner added AI-017 to AI-020 to the public registry | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_secret_catalog_contract` | 0 | PASS | Catalog, schema and public view agree for the four Firecrawl secrets | true | E10 |
+| E17 | AC-0035 | W34 | automated | PR #1456 head `78323e0ec` | GitHub Actions `CI Quality Gates` job 144790326620 | `candidate-core` (`git diff --check`) | 2 | FAIL | Single-space context lines in the five Firecrawl patches reported as trailing whitespace | true | - |
+| E18 | AC-0035 | W34 | automated | Branch with blank context lines | git, GNU patch | `git diff --check origin/main`; each patch applied in order to an export of `7666c1f`, compared with the trees from the previous patch files | 0 | PASS | No whitespace finding; all patches apply; the patched API and Playwright trees are identical to the previous ones, so the images are unchanged | true | - |
 
 ##### Resolution Links
 
-E01 (HDD saturation) was repaired by moving the builds to the SSD builder under a watchdog, observed in E02; the procedure differs, so it is not a formal resolution. E16 resolves E10 with the same suite after the owner's registry rows. E11 and E14 wait for the hosted rerun of the same check; E12 and E15 are the local checks behind them.
+E01 (HDD saturation) was repaired by moving the builds to the SSD builder under a watchdog, observed in E02; the procedure differs, so it is not a formal resolution. E16 resolves E10 with the same suite after the owner's registry rows. E11, E14 and E17 wait for the hosted rerun of the same check; E12, E15 and E18 are the local checks behind them.
 
 #### Acceptance Decision
 
@@ -118,7 +120,7 @@ E01 (HDD saturation) was repaired by moving the builds to the SSD builder under 
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0035 | accept | pending | E02,E03,E04,E05,E06,E07,E08,E09,E12,E13,E15,E16 | #remaining-conditions | - | @buenhyden | - |
+| AC-0035 | accept | pending | E02,E03,E04,E05,E06,E07,E08,E09,E12,E13,E15,E16,E18 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
