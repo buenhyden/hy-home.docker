@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.37.0
+version: 0.38.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -100,10 +100,11 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W34 | Build Firecrawl from the pinned commit with reviewed patches, run it with dedicated stores and egress on HOME, let RedisInsight read its queue store, and record the ledgers and operations documents (D-FIRE v11 stage 1) | None | TSK-0034 | `infra/08-ai/firecrawl/`, `infra/04-data/redisinsight/`, root Compose, `infra/09-platform-ops/`, secret catalog, tests, POL-0078, GDE/POL/RUN-0113, m0021 | AC-0035 | C-35 |
 | W35 | Bind every Docker CI Python execution path to CPython 3.14.10 with one pin, a resolved interpreter and contract checks for drift and missing setup (D-CI v12) | None | TSK-0035 | `.github/workflows/`, `.github/workflow-contract.yml`, `scripts/lib/gate/github_workflow_contract.py`, its tests, this package | AC-0036 | C-36 |
 | W36 | Put `firecrawl-gate` with its receipt ledger in front of Firecrawl, route it on the retry-free machine chain and apply it on HOME (D-FIRE stage 2) | W34 | TSK-0034 | `infra/08-ai/firecrawl/`, root Compose, Traefik, `infra/09-platform-ops/`, secret catalog, tests, POL/GDE/RUN-0113, GDE-0079, POL-0078, m0021 | AC-0037 | C-37 |
+| W37 | Move Hermes to native Windows B: inventory, server-side routes and ledgers (phase 1), plugin port (phase 2), cutover and loopback removal (phase 3) | None | TSK-0036 | `infra/01-gateway/traefik/`, `.env.example`, `infra/09-platform-ops/`, `infra/06-observability/alloy/`, the hermes-blog-ingestion workload, tests, operations documents | AC-0038 | C-38 |
 
 ##### Dependency Edges
 
-W1 to W36 are independent except W36, which builds on W34. Rollback is reverting each merge commit.
+W1 to W37 are independent except W36, which builds on W34. Rollback is reverting each merge commit.
 
 #### Verification Plan
 
@@ -146,6 +147,7 @@ W1 to W36 are independent except W36, which builds on W34. Rollback is reverting
 | C-35 | Firecrawl runs from the pinned commit with the reviewed patches on internal networks with egress as the only way out, refuses unsafe targets and leaks no query or path to logs, and the ledgers match | `test_firecrawl_stack`, `check-interface-policy.py`, supply-chain, catalog and document checks, HOME probes inside the API container | Static fixtures and HOME on server A; no consumer path yet | After a build, patch, Compose or ledger change | Automated and observation |
 | C-36 | Every Python job sets up the one exact pin first and runs the resolved interpreter, drift and missing setup are refused, and the hosted lock install and gates pass on it | `test_github_workflow_contract` with witnessed RED and GREEN, `test_ci_gate_evidence`, `test_p09_ci_routing`, hosted CI Quality Gates on the PR | Static fixtures and GitHub-hosted runners; no release is published | After a workflow, interpreter or contract change | Automated |
 | C-37 | Only the gate reaches Firecrawl, with per-consumer expiring bearers, an exact path list, normalized bodies, owned jobs and reconciled receipts, and the route has no retry | `test_firecrawl_gate` with witnessed RED and GREEN, compose controls, interface, SEC01 and catalog checks, HOME probes through Traefik | Gate unit fixtures and HOME on server B; not the native clients or n8n | After a gate, ledger or route change | Automated and observation |
+| C-38 | Every A coupling of Hermes is listed and the server side admits Hermes from B on its own routes, with the dashboard retired and the ledgers and documents consistent | Inventory review, `check-interface-policy.py`, route-auth, interface, Wiki and workload route tests, document checks, B acceptance from B after the merge | Repository and HOME; not the Windows host | After a route, ledger or document change for the move | Automated, review and observation |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 
