@@ -10183,8 +10183,8 @@
     "operations-subject": {
       "prefix": "OPS-",
       "width": 4,
-      "high_water": 112,
-      "next_number": 113,
+      "high_water": 113,
+      "next_number": 114,
       "reserved_history": [
         5,
         7,
