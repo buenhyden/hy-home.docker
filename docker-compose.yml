@@ -563,6 +563,16 @@ secrets:
     file: ./secrets/tools/crawl4ai/crawl4ai_api_token.txt
   crawl4ai_allowed_consumers:
     file: ./secrets/tools/crawl4ai/crawl4ai_allowed_consumers.json
+  # Firecrawl (SPEC-0276 TSK-0034): one alphanumeric password per store.
+  firecrawl_nuq_db_password:
+    file: ./secrets/tools/firecrawl/firecrawl_nuq_db_password.txt
+  firecrawl_rabbitmq_password:
+    file: ./secrets/tools/firecrawl/firecrawl_rabbitmq_password.txt
+  firecrawl_redis_password:
+    file: ./secrets/tools/firecrawl/firecrawl_redis_password.txt
+  # RedisInsight's read-only user on firecrawl-redis.
+  firecrawl_redis_inspector_password:
+    file: ./secrets/tools/firecrawl/firecrawl_redis_inspector_password.txt
   qdrant_api_key:
     file: ./secrets/data/qdrant/qdrant_api_key.txt
   qdrant_read_only_api_key:
@@ -630,6 +640,7 @@ include:
   - infra/07-workflow/n8n/docker-compose.yml
   # 08-ai
   - infra/08-ai/crawl4ai/docker-compose.yml
+  - infra/08-ai/firecrawl/docker-compose.yml
   - infra/08-ai/mlflow/docker-compose.yml
   - infra/08-ai/ollama/docker-compose.yml
   - infra/08-ai/open-notebook/docker-compose.yml

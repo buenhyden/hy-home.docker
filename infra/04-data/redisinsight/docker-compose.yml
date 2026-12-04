@@ -41,9 +41,16 @@ services:
       RI_REDIS_DB2: '0'
       RI_REDIS_ALIAS2: MNG / mng-valkey
       RI_REDIS_USERNAME2: mnginspector
+      # Firecrawl's dedicated queue store (SPEC-0276 TSK-0034), read-only.
+      RI_REDIS_HOST3: firecrawl-redis
+      RI_REDIS_PORT3: '6379'
+      RI_REDIS_DB3: '0'
+      RI_REDIS_ALIAS3: FIRECRAWL / firecrawl-redis
+      RI_REDIS_USERNAME3: fcinspector
     secrets:
       - dev_valkey_inspector_password
       - mng_valkey_inspector_password
+      - firecrawl_redis_inspector_password
       - redisinsight_encryption_key
     volumes:
       - redisinsight-data:/data:rw
@@ -83,3 +90,5 @@ services:
       # in their own projects.
       mng_data_net: {}
       dev_data_net: {}
+      # Shared with firecrawl-redis alone, not Firecrawl's data network.
+      firecrawl_inspect_net: {}

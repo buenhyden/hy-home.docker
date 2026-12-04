@@ -1,0 +1,89 @@
+diff --git a/apps/playwright-service-ts/api.ts b/apps/playwright-service-ts/api.ts
+index 73dc1f1..ca2bea1 100644
+--- a/apps/playwright-service-ts/api.ts
++++ b/apps/playwright-service-ts/api.ts
+@@ -44,6 +44,16 @@ class InsecureConnectionError extends Error {
+   }
+ }
+
++// hy-home (SPEC-0276 TSK-0034): logs carry an origin at most, never a path,
++// query, header, cookie or selector.
++const originOf = (urlString: string): string => {
++  try {
++    return new URL(urlString).origin;
++  } catch {
++    return '[invalid url]';
++  }
++};
++
+ const isInternalHost = async (hostname: string): Promise<boolean> => {
+   const host = hostname.toLowerCase().replace(/\.$/, '');
+   if (!host) return true;
+@@ -248,7 +258,7 @@ const createContext = async (
+           if (request.isNavigationRequest()) {
+             securityState.blockedNavigationRequestUrl = requestUrlString;
+           }
+-          console.warn(`Blocked request: ${requestUrlString}`);
++          console.warn(`Blocked request: ${originOf(requestUrlString)}`);
+           return route.abort('blockedbyclient');
+         }
+         throw error;
+@@ -257,7 +267,6 @@ const createContext = async (
+       const hostname = new URL(requestUrlString).hostname.toLowerCase();
+
+       if (AD_SERVING_DOMAINS.some((domain) => hostname.includes(domain))) {
+-        console.log(hostname);
+         return route.abort();
+       }
+       return route.continue();
+@@ -292,7 +301,7 @@ const scrapePage = async (
+   securityState: ContextSecurityState,
+ ) => {
+   console.log(
+-    `Navigating to ${url} with waitUntil: ${waitUntil} and timeout: ${timeout}ms`,
++    `Navigating to ${originOf(url)} with waitUntil: ${waitUntil} and timeout: ${timeout}ms`,
+   );
+   let response;
+   try {
+@@ -379,14 +388,9 @@ app.post('/scrape', async (req: Request, res: Response) => {
+     skip_tls_verification = false,
+   }: UrlModel = req.body;
+
+-  console.log(`================= Scrape Request =================`);
+-  console.log(`URL: ${url}`);
+-  console.log(`Wait After Load: ${wait_after_load}`);
+-  console.log(`Timeout: ${timeout}`);
+-  console.log(`Headers: ${headers ? JSON.stringify(headers) : 'None'}`);
+-  console.log(`Check Selector: ${check_selector ? check_selector : 'None'}`);
+-  console.log(`Skip TLS Verification: ${skip_tls_verification}`);
+-  console.log(`==================================================`);
++  console.log(
++    `Scrape request origin=${originOf(url)} timeout=${timeout} wait=${wait_after_load} headers=${headers ? Object.keys(headers).length : 0} selector=${check_selector ? 'yes' : 'no'} skipTls=${skip_tls_verification}`,
++  );
+
+   if (!url) {
+     return res.status(400).json({ error: 'URL is required' });
+@@ -495,7 +499,10 @@ app.post('/scrape', async (req: Request, res: Response) => {
+           try {
+             await requestContext.addCookies(cookies);
+           } catch (error) {
+-            console.warn('Failed to seed cookies from Cookie header:', error);
++            console.warn(
++              'Failed to seed cookies from Cookie header:',
++              error instanceof Error ? error.name : 'unknown',
++            );
+           }
+         }
+       }
+@@ -547,7 +554,10 @@ app.post('/scrape', async (req: Request, res: Response) => {
+         pageError: error.message,
+       });
+     }
+-    console.error('Scrape error:', error);
++    console.error(
++      'Scrape error:',
++      error instanceof Error ? error.name : 'unknown',
++    );
+     res
+       .status(500)
+       .json({ error: 'An error occurred while fetching the page.' });

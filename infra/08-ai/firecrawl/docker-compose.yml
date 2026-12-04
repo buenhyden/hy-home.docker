@@ -1,0 +1,336 @@
+x-tier-label: &tier-label
+  hy-home.tier: ai
+
+# Self-hosted Firecrawl (SPEC-0276 TSK-0034, D-FIRE), built from tag v2.11.162
+# (commit 7666c1f) with the reviewed patches in patches/. It runs beside
+# Crawl4AI and shares none of its networks or consumers.
+#
+# Boundaries (no host port anywhere):
+# - firecrawl_data_net (internal): the API and its own NuQ PostgreSQL, Redis
+#   (valkey) and RabbitMQ.
+# - firecrawl_browser_net (internal): the API and the Playwright service.
+# - firecrawl_egress_net (internal, 10.250.201.0/29): the API and Playwright
+#   reach the public web only through firecrawl-egress (.2), which also answers
+#   their DNS; it reuses the Crawl4AI egress gateway code as a separate instance.
+# - firecrawl_outbound_net: a plain bridge that only firecrawl-egress joins.
+# - firecrawl_inspect_net (internal): firecrawl-redis and RedisInsight only, so
+#   the inspector reaches the queue store and nothing else of Firecrawl.
+# Search uses Firecrawl's built-in DuckDuckGo only: SEARXNG_ENDPOINT and
+# FIRE_ENGINE_BETA_URL stay unset so the second search stage does not share
+# the first stage's failure (user decision Q04). FoundationDB is not used
+# (NUQ_BACKEND=pg) and no FoundationDB service is declared.
+networks:
+  firecrawl_data_net:
+    name: firecrawl_data_net
+    driver: bridge
+    internal: true
+  firecrawl_browser_net:
+    name: firecrawl_browser_net
+    driver: bridge
+    internal: true
+  firecrawl_egress_net:
+    name: firecrawl_egress_net
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.250.201.0/29
+  firecrawl_outbound_net:
+    name: firecrawl_outbound_net
+    driver: bridge
+  firecrawl_inspect_net:
+    name: firecrawl_inspect_net
+    driver: bridge
+    internal: true
+
+volumes:
+  firecrawl-nuq-postgres-data:
+    name: firecrawl-nuq-postgres-data
+  firecrawl-redis-data:
+    name: firecrawl-redis-data
+  firecrawl-rabbitmq-data:
+    name: firecrawl-rabbitmq-data
+
+services:
+  firecrawl-api:
+    profiles:
+      - firecrawl
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-infra-readonly-high
+    build:
+      context: .
+      dockerfile: api.Dockerfile
+    image: hyhome/firecrawl-api:2.11.162-local
+    container_name: firecrawl-api
+    hostname: firecrawl-api
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    entrypoint: ['/bin/sh', '/opt/hy-home/entrypoint-secrets.sh']
+    command: ['node', 'dist/src/harness.js', '--start-docker']
+    environment:
+      HOST: 0.0.0.0
+      PORT: '3002'
+      EXTRACT_WORKER_PORT: '3004'
+      WORKER_PORT: '3005'
+      ENV: local
+      HOME: /tmp
+      USE_DB_AUTHENTICATION: 'false'
+      NUQ_BACKEND: pg
+      # The read control points (worker processes, then browser pages below);
+      # NUM_WORKERS_PER_QUEUE, MAX_CONCURRENT_JOBS and BROWSER_POOL_SIZE are
+      # not set because the pinned code does not read them for this.
+      NUQ_WORKER_COUNT: '1'
+      NUQ_WORKER_START_PORT: '3006'
+      HARNESS_STARTUP_TIMEOUT_MS: '60000'
+      POSTGRES_HOST: firecrawl-nuq-postgres
+      POSTGRES_PORT: '5432'
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      PLAYWRIGHT_MICROSERVICE_URL: http://firecrawl-playwright:3000/scrape
+      PROXY_SERVER: http://10.250.201.2:3128
+      SCRAPE_MAX_ATTEMPTS: '2'
+      LOGGING_LEVEL: info
+    volumes:
+      - ./entrypoint-secrets.sh:/opt/hy-home/entrypoint-secrets.sh:ro
+    secrets:
+      - firecrawl_nuq_db_password
+      - firecrawl_rabbitmq_password
+      - firecrawl_redis_password
+    dns:
+      - 10.250.201.2
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    expose:
+      - '3002'
+    depends_on:
+      firecrawl-nuq-postgres:
+        condition: service_healthy
+      firecrawl-redis:
+        condition: service_healthy
+      firecrawl-rabbitmq:
+        condition: service_healthy
+      firecrawl-playwright:
+        condition: service_healthy
+      firecrawl-egress:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:3002/v0/health/liveness']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+    networks:
+      firecrawl_data_net: {}
+      firecrawl_browser_net: {}
+      firecrawl_egress_net:
+        ipv4_address: 10.250.201.3
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+
+  firecrawl-playwright:
+    profiles:
+      - firecrawl
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-infra-readonly-high
+    build:
+      context: .
+      dockerfile: playwright.Dockerfile
+    image: hyhome/firecrawl-playwright:2.11.162-local
+    container_name: firecrawl-playwright
+    hostname: firecrawl-playwright
+    # The package's start script, without corepack fetching pnpm at runtime.
+    command: ['node', 'dist/api.js']
+    cpus: '1.00'
+    mem_limit: 1536m
+    shm_size: 256m
+    environment:
+      PORT: '3000'
+      HOME: /tmp
+      PROXY_SERVER: http://10.250.201.2:3128
+      MAX_CONCURRENT_PAGES: '1'
+    dns:
+      - 10.250.201.2
+    expose:
+      - '3000'
+    depends_on:
+      firecrawl-egress:
+        condition: service_healthy
+    healthcheck:
+      # A TCP check: /health opens a browser context on every probe.
+      test: ['CMD', 'node', '-e', "require('net').connect(3000,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      firecrawl_browser_net: {}
+      firecrawl_egress_net:
+        ipv4_address: 10.250.201.4
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+
+  firecrawl-nuq-postgres:
+    profiles:
+      - firecrawl
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-stateful-db-med
+    build:
+      context: .
+      dockerfile: nuq-postgres.Dockerfile
+    image: hyhome/firecrawl-nuq-postgres:2.11.162-local
+    container_name: firecrawl-nuq-postgres
+    hostname: firecrawl-nuq-postgres
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    # The official entrypoint re-owns the data directory and drops to postgres.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, KILL, SETGID, SETUID]
+    cpus: '0.75'
+    mem_limit: 1024m
+    shm_size: 128m
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/firecrawl_nuq_db_password
+    # Command-line settings win over nuq.sql's ALTER SYSTEM values
+    # (postgresql.auto.conf); verify with SHOW after a start.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - wal_buffers=8MB
+      - -c
+      - min_wal_size=128MB
+      - -c
+      - max_wal_size=1GB
+      - -c
+      - max_connections=60
+    secrets:
+      - firecrawl_nuq_db_password
+    volumes:
+      - firecrawl-nuq-postgres-data:/var/lib/postgresql/data
+    expose:
+      - '5432'
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'postgres', '-d', 'postgres']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    networks:
+      firecrawl_data_net: {}
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+
+  firecrawl-redis:
+    profiles:
+      - firecrawl
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-infra-readonly-low
+    image: valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742
+    container_name: firecrawl-redis
+    hostname: firecrawl-redis
+    user: '999:1000'
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    entrypoint: ['/bin/sh', '/opt/hy-home/valkey-start.sh']
+    volumes:
+      - ./valkey-start.sh:/opt/hy-home/valkey-start.sh:ro
+      - firecrawl-redis-data:/data
+    secrets:
+      - firecrawl_redis_password
+      - firecrawl_redis_inspector_password
+    expose:
+      - '6379'
+    healthcheck:
+      test: ['CMD-SHELL', "valkey-cli ping 2>&1 | grep -qE 'PONG|NOAUTH'"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    networks:
+      firecrawl_data_net: {}
+      firecrawl_inspect_net: {}
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+
+  firecrawl-rabbitmq:
+    profiles:
+      - firecrawl
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-infra-readonly-med
+    image: rabbitmq:4.4.1-alpine@sha256:c71e1fed771e837b535e8dc6f54f09b6048190b71e85003d02afc07e6542f0df
+    container_name: firecrawl-rabbitmq
+    hostname: firecrawl-rabbitmq
+    user: '100:101'
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    entrypoint: ['/bin/sh', '/opt/hy-home/rabbitmq-start.sh']
+    environment:
+      HOME: /var/lib/rabbitmq
+    volumes:
+      - ./rabbitmq-start.sh:/opt/hy-home/rabbitmq-start.sh:ro
+      - firecrawl-rabbitmq-data:/var/lib/rabbitmq
+    secrets:
+      - firecrawl_rabbitmq_password
+    expose:
+      - '5672'
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'check_running']
+      interval: 15s
+      timeout: 10s
+      retries: 6
+      start_period: 30s
+    networks:
+      firecrawl_data_net: {}
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+
+  firecrawl-egress:
+    profiles:
+      - firecrawl
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-infra-readonly-low
+    image: python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
+    container_name: firecrawl-egress
+    hostname: firecrawl-egress
+    user: '65534:65534'
+    mem_limit: 128m
+    cpus: '0.25'
+    # The Crawl4AI egress gateway code, run as a separate instance on its own
+    # address; it listens only on firecrawl_egress_net.
+    command: ['python', '/app/egress_gateway.py', '10.250.201.2']
+    volumes:
+      - ../crawl4ai/egress_gateway.py:/app/egress_gateway.py:ro
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 53
+    healthcheck:
+      test: ['CMD', 'python', '-c', 'import socket; socket.create_connection(("10.250.201.2", 3128), 2).close()']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      firecrawl_egress_net:
+        ipv4_address: 10.250.201.2
+      firecrawl_outbound_net: {}
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'

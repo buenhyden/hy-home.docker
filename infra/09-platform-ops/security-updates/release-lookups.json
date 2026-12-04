@@ -63286,6 +63286,208 @@
           "current_version": null,
           "candidate_version": null
         }
+      },
+      "firecrawl-api": {
+        "reviewed_subject": {
+          "declaration": "hyhome/firecrawl-api:2.11.162-local",
+          "source_input_sha256": "93343efe6dfab4bdcaad8be3105c9766e40a1797e29f0d5d3e3d8975cf216950",
+          "assessment_version": "2.11.162",
+          "version_binding_note": "Added by SPEC-0276 TSK-0034 after this review round; no advisory review of this subject exists."
+        },
+        "security_applicability": "UNKNOWN",
+        "source_action": "defer",
+        "advisory_refs": [
+          "https://github.com/firecrawl/firecrawl/security/advisories"
+        ],
+        "coverage_limits": "No advisory source was queried for firecrawl/firecrawl v2.11.162 (commit 7666c1f) and its base images; full-image, base and transitive status is unverified.",
+        "reason": "Added by SPEC-0276 TSK-0034 without an advisory review; every artifact field stays UNKNOWN or NOT_RUN.",
+        "latest_disposition": {
+          "action": "defer",
+          "target_retained": "2.11.162",
+          "observed_latest": "UNKNOWN",
+          "previous_gate_missing": true,
+          "reason": "No release or advisory lookup was run for this subject.",
+          "next_action": "Run the SEC01 official-source review for this subject before any update or acceptance claim."
+        }
+      },
+      "firecrawl-egress": {
+        "task": "SPEC-0212-TSK-0052",
+        "reviewed_at": "2026-11-10T21:47:20.284064+00:00",
+        "reviewed_subject": {
+          "declaration": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
+          "source_input_sha256": "8d9a03443e5e02cdb00a9644de4d97d7d7635c789e3b092b74bc01d538784f02",
+          "assessment_version": "python:3.15.2-alpine@sha256:a0f2e268f2ce8f3709611a90054ec6a8ae31f6251f5896b8648b9bb99835e30a",
+          "version_binding_note": "Same-tag registry digest refresh on 2026-11-24; the version-based assessment carries over and runtime contents were not newly inspected."
+        },
+        "security_applicability": "NOT_AFFECTED",
+        "bounded_research_applicability": "NOT_AFFECTED",
+        "source_action": "retain",
+        "security_decision": "not-affected",
+        "advisory_refs": [
+          "https://www.python.org/downloads/release/python-3152/"
+        ],
+        "concrete_advisory_refs": [
+          "https://www.python.org/downloads/release/python-3152/"
+        ],
+        "advisory_discovery": [],
+        "coverage_limits": [
+          "Scope: explicitly reviewed official advisories and bound direct/named components only; this is not full-image or transitive/OS vulnerability clearance.",
+          "No new image pull/build/scan, signature/provenance/SBOM execution, compatibility/recovery trial, deployment, credential or runtime operation occurred."
+        ],
+        "reason": "Selected CPython 3.15.2 contains the current official security fixes.",
+        "next_action": "Keep the digest; run exact-image SBOM/OS-package verification before a full-image claim.",
+        "lookup_ref": "release-lookups.json#/master_20261111_advisory_review/research_packets/data",
+        "latest_disposition": {
+          "action": "retain-current-version",
+          "target_retained": "3.15.2",
+          "observed_latest": "3.15.2",
+          "previous_gate_missing": [],
+          "reason": "Current submitted candidate matches the observed selected channel; separate security/artifact residuals remain.",
+          "next_action": "Keep the digest; run exact-image SBOM/OS-package verification before a full-image claim."
+        },
+        "operational_execution": "NOT_RUN",
+        "owner": "SPEC-0212-TSK-0052 W109; W110 exact artifacts, n8n full-image criterion60 remains TSK-0041",
+        "previous_security_fields": {
+          "reviewed_at": null,
+          "decision": null,
+          "affected_confirmed": null,
+          "reason": null,
+          "advisory_urls": [],
+          "current_version": null,
+          "candidate_version": null
+        }
+      },
+      "firecrawl-nuq-postgres": {
+        "reviewed_subject": {
+          "declaration": "hyhome/firecrawl-nuq-postgres:2.11.162-local",
+          "source_input_sha256": "93343efe6dfab4bdcaad8be3105c9766e40a1797e29f0d5d3e3d8975cf216950",
+          "assessment_version": "2.11.162",
+          "version_binding_note": "Added by SPEC-0276 TSK-0034 after this review round; no advisory review of this subject exists."
+        },
+        "security_applicability": "UNKNOWN",
+        "source_action": "defer",
+        "advisory_refs": [
+          "https://github.com/firecrawl/firecrawl/security/advisories"
+        ],
+        "coverage_limits": "No advisory source was queried for firecrawl/firecrawl v2.11.162 nuq.sql, postgres:17 and pg_cron; full-image, base and transitive status is unverified.",
+        "reason": "Added by SPEC-0276 TSK-0034 without an advisory review; every artifact field stays UNKNOWN or NOT_RUN.",
+        "latest_disposition": {
+          "action": "defer",
+          "target_retained": "2.11.162",
+          "observed_latest": "UNKNOWN",
+          "previous_gate_missing": true,
+          "reason": "No release or advisory lookup was run for this subject.",
+          "next_action": "Run the SEC01 official-source review for this subject before any update or acceptance claim."
+        }
+      },
+      "firecrawl-playwright": {
+        "reviewed_subject": {
+          "declaration": "hyhome/firecrawl-playwright:2.11.162-local",
+          "source_input_sha256": "93343efe6dfab4bdcaad8be3105c9766e40a1797e29f0d5d3e3d8975cf216950",
+          "assessment_version": "2.11.162",
+          "version_binding_note": "Added by SPEC-0276 TSK-0034 after this review round; no advisory review of this subject exists."
+        },
+        "security_applicability": "UNKNOWN",
+        "source_action": "defer",
+        "advisory_refs": [
+          "https://github.com/firecrawl/firecrawl/security/advisories"
+        ],
+        "coverage_limits": "No advisory source was queried for firecrawl/firecrawl v2.11.162 (commit 7666c1f), Playwright Chromium and its base image; full-image, base and transitive status is unverified.",
+        "reason": "Added by SPEC-0276 TSK-0034 without an advisory review; every artifact field stays UNKNOWN or NOT_RUN.",
+        "latest_disposition": {
+          "action": "defer",
+          "target_retained": "2.11.162",
+          "observed_latest": "UNKNOWN",
+          "previous_gate_missing": true,
+          "reason": "No release or advisory lookup was run for this subject.",
+          "next_action": "Run the SEC01 official-source review for this subject before any update or acceptance claim."
+        }
+      },
+      "firecrawl-rabbitmq": {
+        "reviewed_subject": {
+          "declaration": "rabbitmq:4.2-alpine@sha256:141cd54f7bafc0b70c286c2683c0e8587f82731246d2af6d8bc273197a18333b",
+          "source_input_sha256": "93343efe6dfab4bdcaad8be3105c9766e40a1797e29f0d5d3e3d8975cf216950",
+          "assessment_version": "4.2",
+          "version_binding_note": "Added by SPEC-0276 TSK-0034 after this review round; no advisory review of this subject exists."
+        },
+        "security_applicability": "UNKNOWN",
+        "source_action": "defer",
+        "advisory_refs": [
+          "https://github.com/rabbitmq/rabbitmq-server/security/advisories"
+        ],
+        "coverage_limits": "No advisory source was queried for rabbitmq:4.2-alpine; full-image, base and transitive status is unverified.",
+        "reason": "Added by SPEC-0276 TSK-0034 without an advisory review; every artifact field stays UNKNOWN or NOT_RUN.",
+        "latest_disposition": {
+          "action": "defer",
+          "target_retained": "4.2",
+          "observed_latest": "UNKNOWN",
+          "previous_gate_missing": true,
+          "reason": "No release or advisory lookup was run for this subject.",
+          "next_action": "Run the SEC01 official-source review for this subject before any update or acceptance claim."
+        }
+      },
+      "firecrawl-redis": {
+        "task": "SPEC-0212-TSK-0052",
+        "reviewed_at": "2026-11-26T15:26:43.002684+00:00",
+        "reviewed_subject": {
+          "declaration": "valkey/valkey:9.1.4-alpine@sha256:56729e68bdda139cbd3f6a2538683dc3523325fc5711ea1a379938f1b37893f0",
+          "source_input_sha256": "c95dc25d4977e28ef281fce2651e17ea15bf96db14494a27eeaa1b987e865e07",
+          "assessment_version": "valkey/valkey:9.1.4-alpine@sha256:56729e68bdda139cbd3f6a2538683dc3523325fc5711ea1a379938f1b37893f0",
+          "version_binding_note": "Use this named component/source binding, not an unrelated candidate or base-image receipt; runtime contents were not newly inspected."
+        },
+        "security_applicability": "NOT_AFFECTED",
+        "bounded_research_applicability": "NOT_AFFECTED",
+        "source_action": "retain",
+        "security_decision": "not-affected",
+        "advisory_refs": [
+          "https://api.github.com/repos/valkey-io/valkey/security-advisories?per_page=100",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-3885-pq5f-788j",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-f4q9-j22m-xqq9"
+        ],
+        "concrete_advisory_refs": [
+          "https://api.github.com/repos/valkey-io/valkey/security-advisories?per_page=100",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-3885-pq5f-788j",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-f4q9-j22m-xqq9"
+        ],
+        "advisory_discovery": [
+          {
+            "supplier": "valkey-io/valkey",
+            "url": "https://api.github.com/repos/valkey-io/valkey/security-advisories?per_page=100",
+            "unique_advisories": 14,
+            "endpoint_listing_complete": true,
+            "result": "PUBLISHED_ADVISORIES_OBSERVED",
+            "meaning": "A checked source on 2026-11-26, not an absence proof or a product/package applicability transfer."
+          }
+        ],
+        "coverage_limits": [
+          "Scope: explicitly reviewed official advisories and bound direct/named components only; this is not full-image or transitive/OS vulnerability clearance.",
+          "No new image pull/build/scan, signature/provenance/SBOM execution, compatibility/recovery trial, deployment, credential or runtime operation occurred.",
+          "Primary references include queried official discovery endpoints; empty/failed listings are explicitly not vulnerability-absence proof. Concrete notices are separately recorded."
+        ],
+        "reason": "Selected 9.1.4 is the fix release for GHSA-3885-pq5f-788j (2026-11-19, <= 9.1.3), which affected the previous 9.1.3, and is outside every other published valkey-io/valkey range, all of which end at 9.1.3 or below on the 9.1 line or belong to older lines; re-checked on 2026-11-26 for the Renovate update from 9.1.3.",
+        "next_action": "Keep 9.1.4; runtime acceptance is recorded at the owner-approved recreate.",
+        "lookup_ref": "release-lookups.json#/master_20261111_advisory_review/research_packets/data",
+        "latest_disposition": {
+          "action": "retain-current-version",
+          "target_retained": "9.1.4",
+          "observed_latest": "9.1.4",
+          "previous_gate_missing": [],
+          "reason": "Selected 9.1.4 is the fix release for GHSA-3885-pq5f-788j (2026-11-19, <= 9.1.3), which affected the previous 9.1.3, and is outside every other published valkey-io/valkey range, all of which end at 9.1.3 or below on the 9.1 line or belong to older lines; re-checked on 2026-11-26 for the Renovate update from 9.1.3.",
+          "next_action": "Keep 9.1.4; runtime acceptance is recorded at the owner-approved recreate."
+        },
+        "operational_execution": "NOT_RUN",
+        "owner": "SPEC-0212-TSK-0052 W109; W110 exact artifacts, n8n full-image criterion60 remains TSK-0041",
+        "previous_security_fields": {
+          "reviewed_at": null,
+          "decision": null,
+          "affected_confirmed": null,
+          "reason": null,
+          "advisory_urls": [
+            "https://github.com/valkey-io/valkey/security/advisories/GHSA-f4q9-j22m-xqq9"
+          ],
+          "current_version": null,
+          "candidate_version": null
+        }
       }
     },
     "companion_evidence_refs": {
@@ -77406,6 +77608,53 @@
           "affected_confirmed": null,
           "channel": "UNKNOWN"
         }
+      },
+      "firecrawl-egress": {
+        "component": "cpython",
+        "current_version": "3.15.2",
+        "latest_version": "3.15.2",
+        "latest_published_at": "2026-10-25",
+        "release_url": "https://www.python.org/downloads/release/python-3152/",
+        "advisory_sources": [
+          "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
+          "https://www.python.org/api/v2/downloads/release/?is_published=true"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "python:3.15.2-alpine runs the latest CPython 3.15 release; python/cpython publishes no repository advisory affecting it. Alpine OS packages are not covered by this review.",
+        "previous_row_fields": {
+          "target_version": "3.15.2",
+          "latest_version": "3.15.2",
+          "checked_at": "2026-11-10T13:47:09.345Z",
+          "release_url": "https://www.python.org/downloads/",
+          "reviewed_at": "2026-11-10T21:47:20.284064+00:00",
+          "decision": "not-affected",
+          "affected_confirmed": false,
+          "channel": "stable"
+        }
+      },
+      "firecrawl-redis": {
+        "component": "valkey",
+        "current_version": "9.1.4",
+        "latest_version": "9.2.1",
+        "latest_published_at": "2026-11-26T06:15:51Z",
+        "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/valkey-io/valkey/security-advisories?per_page=100&state=published"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No Valkey advisory affects 9.1.4 (GHSA-24vm-hv6g-2mj5 fixed in 7.2.9, 8.0.3 and 8.1.1, older lines). 9.2.1 (2026-11-26) and 9.2.0 are a newer minor line not yet adopted.",
+        "previous_row_fields": {
+          "target_version": "9.1.4",
+          "latest_version": "9.1.4",
+          "checked_at": "2026-11-10T21:00:17Z",
+          "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.1.3",
+          "reviewed_at": "2026-11-10T21:47:20.284064+00:00",
+          "decision": "not-affected",
+          "affected_confirmed": false,
+          "channel": "stable"
+        }
       }
     }
   },
@@ -79394,6 +79643,56 @@
           "current_declared": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
           "decision": "not-affected"
         }
+      },
+      "firecrawl-egress": {
+        "component": "cpython",
+        "current_version": "3.15.2",
+        "latest_version": "3.15.2",
+        "latest_published_at": "2026-10-25",
+        "release_url": "https://www.python.org/api/v2/downloads/release/?is_published=true",
+        "advisory_sources": [
+          "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
+          "https://www.python.org/api/v2/downloads/release/?is_published=true"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: python:3.15.2-alpine runs the latest CPython 3.15 release; python/cpython publishes no repository advisory affecting it. Alpine OS packages are not covered by this review.",
+        "previous_row_fields": {
+          "target_version": "3.15.2",
+          "latest_version": "3.15.2",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://www.python.org/downloads/release/python-3152/",
+          "current_declared": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
+          "decision": "not-affected"
+        }
+      },
+      "firecrawl-redis": {
+        "component": "valkey",
+        "current_version": "9.2.1",
+        "latest_version": "9.2.1",
+        "latest_published_at": "2026-11-26",
+        "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/valkey-io/valkey/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "GHSA-3885-pq5f-788j and GHSA-f4q9-j22m-xqq9 are fixed in 9.2.0; 9.2.1 is above every fixed version in the repository advisories.",
+        "previous_row_fields": {
+          "target_version": "9.1.4",
+          "latest_version": "9.2.1",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.1",
+          "current_declared": "valkey/valkey:9.1.4-alpine@sha256:56729e68bdda139cbd3f6a2538683dc3523325fc5711ea1a379938f1b37893f0",
+          "decision": "not-affected"
+        },
+        "observed_registry_artifact": {
+          "index": "sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742",
+          "linux_amd64_manifest": "sha256:ca8d8948b0cba1138480c813db24b6bdcad15d6e72a506c09905028d200a1ad0",
+          "linux_amd64_config": "sha256:27dc577c8425bf24f1b7815f3233ab765a087e3d0cdc25f9629307b9c242b9c2",
+          "observed_at": "2026-11-30T11:35:33+00:00",
+          "binding": "observation only; the row stays UNBOUND until a lookup receipt binds it"
+        }
       }
     },
     "artifact_evidence": {
@@ -79491,6 +79790,103 @@
           "sbom": "none published"
         }
       ]
+    }
+  },
+  "sec01_fresh_review_20261204": {
+    "task": "SPEC-0276-TSK-0034",
+    "reviewed_at": "2026-12-04T01:30:00+00:00",
+    "collected_at": "2026-12-04T01:30:00+00:00",
+    "meaning": "Official release and repository-advisory lookups for the Firecrawl services added by SPEC-0276 TSK-0034 (firecrawl/firecrawl and rabbitmq/rabbitmq-server), queried with the GitHub REST API on 2026-12-04. Registry digests, signatures, SBOMs, scans, base images and transitive dependencies are not covered.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "firecrawl-api": {
+        "component": "firecrawl/firecrawl",
+        "current_version": "2.11.162",
+        "latest_version": "UNKNOWN",
+        "latest_published_at": "UNKNOWN",
+        "release_url": "https://github.com/firecrawl/firecrawl/tree/v2.11.162",
+        "advisory_sources": [
+          "https://api.github.com/repos/firecrawl/firecrawl/security-advisories?per_page=100&state=published",
+          "https://api.github.com/repos/firecrawl/firecrawl/releases/latest"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "firecrawl/firecrawl publishes four repository advisories (GHSA-vjp8-2wgg-p734 < 1.1.1, GHSA-p2wg-prhf-jx79 < 2.0.1, GHSA-7843-ffpq-5f9p < 2.11.31, GHSA-3p54-jg6f-68r8 < 2.11.32); tag v2.11.162 (2026-07-30) is above every fixed version. The tag has no GitHub release and releases/latest is the older v2.11.0, so no newer stable release is asserted. Base images, transitive dependencies and the local patches are not covered.",
+        "previous_row_fields": {
+          "target_version": "2.11.162",
+          "latest_version": "UNKNOWN",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "release_url": "https://github.com/firecrawl/firecrawl/releases/tag/v2.11.162",
+          "current_declared": "hyhome/firecrawl-api:2.11.162-local",
+          "decision": "defer"
+        }
+      },
+      "firecrawl-nuq-postgres": {
+        "component": "firecrawl/firecrawl",
+        "current_version": "2.11.162",
+        "latest_version": "UNKNOWN",
+        "latest_published_at": "UNKNOWN",
+        "release_url": "https://github.com/firecrawl/firecrawl/tree/v2.11.162",
+        "advisory_sources": [
+          "https://api.github.com/repos/firecrawl/firecrawl/security-advisories?per_page=100&state=published",
+          "https://api.github.com/repos/firecrawl/firecrawl/releases/latest"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "firecrawl/firecrawl publishes four repository advisories (GHSA-vjp8-2wgg-p734 < 1.1.1, GHSA-p2wg-prhf-jx79 < 2.0.1, GHSA-7843-ffpq-5f9p < 2.11.31, GHSA-3p54-jg6f-68r8 < 2.11.32); tag v2.11.162 (2026-07-30) is above every fixed version. The tag has no GitHub release and releases/latest is the older v2.11.0, so no newer stable release is asserted. Base images, transitive dependencies and the local patches are not covered.",
+        "previous_row_fields": {
+          "target_version": "2.11.162",
+          "latest_version": "UNKNOWN",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "release_url": "https://github.com/firecrawl/firecrawl/releases/tag/v2.11.162",
+          "current_declared": "hyhome/firecrawl-nuq-postgres:2.11.162-local",
+          "decision": "defer"
+        }
+      },
+      "firecrawl-playwright": {
+        "component": "firecrawl/firecrawl",
+        "current_version": "2.11.162",
+        "latest_version": "UNKNOWN",
+        "latest_published_at": "UNKNOWN",
+        "release_url": "https://github.com/firecrawl/firecrawl/tree/v2.11.162",
+        "advisory_sources": [
+          "https://api.github.com/repos/firecrawl/firecrawl/security-advisories?per_page=100&state=published",
+          "https://api.github.com/repos/firecrawl/firecrawl/releases/latest"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "firecrawl/firecrawl publishes four repository advisories (GHSA-vjp8-2wgg-p734 < 1.1.1, GHSA-p2wg-prhf-jx79 < 2.0.1, GHSA-7843-ffpq-5f9p < 2.11.31, GHSA-3p54-jg6f-68r8 < 2.11.32); tag v2.11.162 (2026-07-30) is above every fixed version. The tag has no GitHub release and releases/latest is the older v2.11.0, so no newer stable release is asserted. Base images, transitive dependencies and the local patches are not covered.",
+        "previous_row_fields": {
+          "target_version": "2.11.162",
+          "latest_version": "UNKNOWN",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "release_url": "https://github.com/firecrawl/firecrawl/releases/tag/v2.11.162",
+          "current_declared": "hyhome/firecrawl-playwright:2.11.162-local",
+          "decision": "defer"
+        }
+      },
+      "firecrawl-rabbitmq": {
+        "component": "rabbitmq/rabbitmq-server",
+        "current_version": "4.4.1",
+        "latest_version": "4.4.1",
+        "latest_published_at": "2026-11-16T20:08:31Z",
+        "release_url": "https://github.com/rabbitmq/rabbitmq-server/releases/tag/v4.4.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/rabbitmq/rabbitmq-server/security-advisories?per_page=100&state=published",
+          "https://api.github.com/repos/rabbitmq/rabbitmq-server/releases/latest"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "rabbitmq/rabbitmq-server 4.4.1 (2026-11-16) is the latest open-source release and the fixed version of every 4.4-line advisory it lists, including GHSA-cfvg-5q96-8mhm and GHSA-c22p-g5xq-x5jm (2026-11-27). The 4.2 line was replaced because its last public release, 4.2.9, is below the fixed 4.2.12 and 4.2.13 of several advisories. The management UI, OAuth2 and LDAP plugins are not enabled; Alpine OS packages are not covered.",
+        "previous_row_fields": {
+          "target_version": "4.2",
+          "latest_version": "UNKNOWN",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "release_url": "https://github.com/rabbitmq/rabbitmq-server/releases",
+          "current_declared": "rabbitmq:4.2-alpine@sha256:141cd54f7bafc0b70c286c2683c0e8587f82731246d2af6d8bc273197a18333b",
+          "decision": "defer"
+        }
+      }
     }
   }
 }

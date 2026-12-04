@@ -654,6 +654,72 @@
    ]
   },
   {
+   "id": "firecrawl-api/internal",
+   "current": "internal-only",
+   "target": "internal-only",
+   "status": "NO_CHANGE",
+   "consumers": [
+    "declared peers on firecrawl_browser_net, firecrawl_data_net, firecrawl_egress_net"
+   ],
+   "auth": "service-level",
+   "b_access": "none"
+  },
+  {
+   "id": "firecrawl-egress/internal",
+   "current": "internal-only",
+   "target": "internal-only",
+   "status": "NO_CHANGE",
+   "consumers": [
+    "declared peers on firecrawl_egress_net, firecrawl_outbound_net"
+   ],
+   "auth": "service-level",
+   "b_access": "none"
+  },
+  {
+   "id": "firecrawl-nuq-postgres/internal",
+   "current": "internal-only",
+   "target": "internal-only",
+   "status": "NO_CHANGE",
+   "consumers": [
+    "declared peers on firecrawl_data_net"
+   ],
+   "auth": "service-level",
+   "b_access": "none"
+  },
+  {
+   "id": "firecrawl-playwright/internal",
+   "current": "internal-only",
+   "target": "internal-only",
+   "status": "NO_CHANGE",
+   "consumers": [
+    "declared peers on firecrawl_browser_net, firecrawl_egress_net"
+   ],
+   "auth": "service-level",
+   "b_access": "none"
+  },
+  {
+   "id": "firecrawl-rabbitmq/internal",
+   "current": "internal-only",
+   "target": "internal-only",
+   "status": "NO_CHANGE",
+   "consumers": [
+    "declared peers on firecrawl_data_net"
+   ],
+   "auth": "service-level",
+   "b_access": "none"
+  },
+  {
+   "id": "firecrawl-redis/internal",
+   "current": "internal-only",
+   "target": "internal-only",
+   "status": "NO_CHANGE",
+   "consumers": [
+    "declared peers on firecrawl_data_net, firecrawl_inspect_net"
+   ],
+   "auth": "service-level",
+   "b_access": "none"
+  },
+  {
    "id": "flower/internal",
    "current": "internal-only",
    "target": "internal-only",
@@ -1636,7 +1702,7 @@
    "target": "internal-only",
    "status": "NO_CHANGE",
    "consumers": [
-    "declared peers on dev_data_net, mng_data_net, redisinsight_ingress_net"
+    "declared peers on dev_data_net, firecrawl_inspect_net, mng_data_net, redisinsight_ingress_net"
    ],
    "auth": "service-level",
    "b_access": "none"

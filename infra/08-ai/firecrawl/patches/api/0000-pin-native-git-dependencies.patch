@@ -1,0 +1,25 @@
+diff --git a/apps/api/native/Cargo.toml b/apps/api/native/Cargo.toml
+index 4fbe8af..bedfaed 100644
+--- a/apps/api/native/Cargo.toml
++++ b/apps/api/native/Cargo.toml
+@@ -16,7 +16,10 @@ pdf-inspector = "0.1.0"
+ maud = "0.27.0"
+ napi = { version = "3.0.0", features = ["serde-json", "tokio_rt"] }
+ napi-derive = "3.0.0"
+-nodesig = { git = "https://github.com/firecrawl/nodesig" }
++# hy-home (SPEC-0276 TSK-0034): the git dependencies are pinned to the
++# commits current at tag v2.11.162; nodesig b847d58 (2026-11-18) needs
++# kuchikiki 0.8.9-speedreader, which conflicts with kuchikiki 0.8.2 above.
++nodesig = { git = "https://github.com/firecrawl/nodesig", rev = "b8ebc4a710810dbc36e189d9a0df87b877702b3c" }
+ psl = "2.1.140"
+ regex = "1.11.2"
+ roxmltree = "0.20.0"
+@@ -26,7 +29,7 @@ strsim = "0.11"
+ texting_robots = "0.2.2"
+ url = "2.5.7"
+ zip = "5.0.0"
+-calamine = { git = "https://github.com/firecrawl/calamine", branch = "fc-prod" }
++calamine = { git = "https://github.com/firecrawl/calamine", rev = "47ad71f8184f6ee38c637dc49d8950ef7fdc2d1b" }
+ cfb = "0.10"
+ codepage = "0.1"
+ encoding_rs = "0.8"

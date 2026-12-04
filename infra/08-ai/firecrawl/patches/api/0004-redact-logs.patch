@@ -1,0 +1,80 @@
+diff --git a/apps/api/src/lib/logger.ts b/apps/api/src/lib/logger.ts
+index ad6052c..e57dc3e 100644
+--- a/apps/api/src/lib/logger.ts
++++ b/apps/api/src/lib/logger.ts
+@@ -25,6 +25,67 @@ const logFormat = winston.format.printf(
+     }`,
+ );
+
++// hy-home (SPEC-0276 TSK-0034): never log a search query, request body,
++// header, cookie, credential or URL path and query. URLs keep scheme and host.
++const SECRET_KEYS = new Set([
++  "query",
++  "term",
++  "q",
++  "body",
++  "headers",
++  "header",
++  "cookie",
++  "cookies",
++  "authorization",
++  "token",
++  "apikey",
++  "api_key",
++  "password",
++  "searchquery",
++]);
++const URL_IN_TEXT = /\b(https?|wss?):\/\/[^\s"'<>]+/gi;
++
++function redactText(text: string): string {
++  return text.replace(URL_IN_TEXT, match => {
++    try {
++      const url = new URL(match);
++      return `${url.protocol}//${url.host}/…`;
++    } catch {
++      return "[url]";
++    }
++  });
++}
++
++export function redactLogValue(value: unknown, depth = 0): unknown {
++  if (depth > 6) return "[depth]";
++  if (typeof value === "string") return redactText(value);
++  if (value instanceof Error) {
++    return { name: value.name, message: redactText(value.message) };
++  }
++  if (Array.isArray(value)) return value.map(v => redactLogValue(v, depth + 1));
++  if (value && typeof value === "object") {
++    const out: Record<string, unknown> = {};
++    for (const [key, inner] of Object.entries(value)) {
++      out[key] = SECRET_KEYS.has(key.toLowerCase())
++        ? "[redacted]"
++        : redactLogValue(inner, depth + 1);
++    }
++    return out;
++  }
++  return value;
++}
++
++const redactionFormat = winston.format(info => {
++  info.message = redactText(String(info.message ?? ""));
++  for (const key of Object.keys(info)) {
++    if (key === "level" || key === "message" || key === "timestamp") continue;
++    (info as any)[key] = SECRET_KEYS.has(key.toLowerCase())
++      ? "[redacted]"
++      : redactLogValue((info as any)[key]);
++  }
++  return info;
++})();
++
+ // Filter function to prevent logging when zeroDataRetention is true
+ const zeroDataRetentionFilter = winston.format(info => {
+   if (
+@@ -74,6 +135,7 @@ export const logger = winston.createLogger({
+     new winston.transports.Console({
+       format: winston.format.combine(
+         zeroDataRetentionFilter,
++        redactionFormat,
+         winston.format.timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
+         winston.format.metadata({
+           fillExcept: ["message", "level", "timestamp"],

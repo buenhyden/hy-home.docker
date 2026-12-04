@@ -1,13 +1,13 @@
 ---
 title: "AI와 검색 가이드"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-04"
 layer: "operations"
 ---
 
@@ -65,6 +65,7 @@ AI와 검색의 정상 구성과 사용 전제를 이해하고 필요한 통제�
 | `0081-comfyui.md` | 퇴역한 ComfyUI(ADR-0064)의 설정 기록이다. 실행 중인 서비스가 아니다. |
 | `0091-crawl4ai.md` | `crawl4ai`로 선택하는 크롤러의 접근 조건이다. Open Notebook 연동은 소스에서 주석 처리되어 있다. |
 | `0110-searxng.md` | SearXNG를 공유 HOME 메타검색으로 쓰는 방법이다. 컨테이너는 internal `search_net`, 호스트는 `127.0.0.1:8890`으로 JSON API를 호출한다. |
+| `0113-firecrawl.md` | 자체 호스팅 Firecrawl의 구성·내부 확인·검색 응답 코드다. 소비자는 access gate가 생긴 뒤 연결한다. |
 
 ###### Current Items
 <!-- core-payload-level:4 -->
@@ -79,6 +80,7 @@ AI와 검색의 정상 구성과 사용 전제를 이해하고 필요한 통제�
 | [ComfyUI Guide](0081-comfyui.md) | `GDE-0081` | 퇴역한 ComfyUI(ADR-0064)의 설정 기록이다. 실행 중인 서비스가 아니다. |
 | [Crawl4AI Usage Guide](0091-crawl4ai.md) | `GDE-0091` | `crawl4ai`로 선택하는 크롤러의 접근 조건이다. Open Notebook 연동은 소스에서 주석 처리되어 있다. |
 | [SearXNG Usage Guide](0110-searxng.md) | `GDE-0110` | SearXNG를 공유 HOME 메타검색으로 쓰는 방법이다. 컨테이너는 internal `search_net`, 호스트는 `127.0.0.1:8890`으로 JSON API를 호출한다. |
+| [Firecrawl Usage Guide](0113-firecrawl.md) | `GDE-0113` | 자체 호스팅 Firecrawl의 구성·내부 확인·검색 응답 코드다. 소비자는 access gate가 생긴 뒤 연결한다. |
 
 ###### Classification
 <!-- core-payload-level:4 -->

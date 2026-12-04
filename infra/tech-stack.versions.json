@@ -158,6 +158,7 @@
       "compose_files": [
         "infra/04-data/dev-db/docker-compose.yml",
         "infra/04-data/mng-db/docker-compose.yml",
+        "infra/08-ai/firecrawl/docker-compose.yml",
         "labs/terrakube/docker-compose.yml",
         "labs/valkey-cluster/docker-compose.yml"
       ],
@@ -170,6 +171,12 @@
         },
         {
           "compose_file": "infra/04-data/mng-db/docker-compose.yml",
+          "images": [
+            "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742"
+          ]
+        },
+        {
+          "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
           "images": [
             "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742"
           ]
@@ -1384,12 +1391,19 @@
       ],
       "compose_files": [
         "infra/08-ai/crawl4ai/docker-compose.yml",
+        "infra/08-ai/firecrawl/docker-compose.yml",
         "infra/08-ai/searxng/docker-compose.yml",
         "infra/09-platform-ops/restic/docker-compose.yml"
       ],
       "sources": [
         {
           "compose_file": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "images": [
+            "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd"
+          ]
+        },
+        {
+          "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
           "images": [
             "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd"
           ]
@@ -1852,6 +1866,94 @@
           "compose_file": "infra/08-ai/searxng/docker-compose.yml",
           "images": [
             "searxng/searxng:2026.11.30-ac80ddb03@sha256:7d1e975e820c560e7779ed6b6e60d813027211b43114f2cc2b41ce4b065f5f23"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hyhome/firecrawl-api",
+      "tier": "08-ai",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hyhome/firecrawl-api": "local-custom"
+      },
+      "images": [
+        "hyhome/firecrawl-api:2.11.162-local"
+      ],
+      "compose_files": [
+        "infra/08-ai/firecrawl/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
+          "images": [
+            "hyhome/firecrawl-api:2.11.162-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hyhome/firecrawl-nuq-postgres",
+      "tier": "08-ai",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hyhome/firecrawl-nuq-postgres": "local-custom"
+      },
+      "images": [
+        "hyhome/firecrawl-nuq-postgres:2.11.162-local"
+      ],
+      "compose_files": [
+        "infra/08-ai/firecrawl/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
+          "images": [
+            "hyhome/firecrawl-nuq-postgres:2.11.162-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hyhome/firecrawl-playwright",
+      "tier": "08-ai",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hyhome/firecrawl-playwright": "local-custom"
+      },
+      "images": [
+        "hyhome/firecrawl-playwright:2.11.162-local"
+      ],
+      "compose_files": [
+        "infra/08-ai/firecrawl/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
+          "images": [
+            "hyhome/firecrawl-playwright:2.11.162-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: rabbitmq",
+      "tier": "08-ai",
+      "classification": "external",
+      "repository_classifications": {
+        "rabbitmq": "external"
+      },
+      "images": [
+        "rabbitmq:4.4.1-alpine@sha256:c71e1fed771e837b535e8dc6f54f09b6048190b71e85003d02afc07e6542f0df"
+      ],
+      "compose_files": [
+        "infra/08-ai/firecrawl/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
+          "images": [
+            "rabbitmq:4.4.1-alpine@sha256:c71e1fed771e837b535e8dc6f54f09b6048190b71e85003d02afc07e6542f0df"
           ]
         }
       ]

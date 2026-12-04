@@ -1,6 +1,6 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.5.3"
+version: "2.5.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -207,6 +207,12 @@ grafana/
 | 08-ai | `crawl4ai` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 08-ai | `crawl4ai-egress` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; egress decisions in its log |
 | 08-ai | `crawl4ai-gate` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; one line per request with diagnostic ID, consumer and classes |
+| 08-ai | `firecrawl-api` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; worker metrics on 3006 are not scraped yet (D-OBS); logs carry no query, URL path or credential |
+| 08-ai | `firecrawl-playwright` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; logs carry the target origin, never a path, header or cookie |
+| 08-ai | `firecrawl-nuq-postgres` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; no exporter |
+| 08-ai | `firecrawl-redis` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; RedisInsight inspects it read-only |
+| 08-ai | `firecrawl-rabbitmq` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; management plugin off |
+| 08-ai | `firecrawl-egress` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; one line per refused or allowed destination |
 | 08-ai | `crawl4ai-loopback` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 08-ai | `ollama-exporter` | `ollama-exporter` | `Applications/ollama`, `Infrastructure/containers` | 서버 B의 Ollama(`192.168.0.22:11434`)를 읽는다(ADR-0064) |
 | 09-platform-ops | `backup-sqlite-export` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
