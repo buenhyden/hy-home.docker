@@ -60,6 +60,10 @@ class ReportFile(unittest.TestCase):
             str(self.dir / ".." / "tmp.AbCd123456" / "report.md"),
             str(self.dir) + "\\\\report.md",
             str(self.temp / "other" / "report.md"),  # not a tmp.XXXX directory
+            str(self.temp / "tmp.abc" / "report.md"),  # fewer than six characters
+            str(self.temp / "tmp.Ab-cd12345" / "report.md"),  # not letters and digits
+            str(self.temp / "TMP.AbCd123456" / "report.md"),  # prefix is lower case
+            str(self.temp / "tmp.AbCd123456x.md" / "report.md"),  # dot after the prefix
             str(self.dir / "report.txt"),  # not .md
             str(self.dir / "con.md"),  # device name
             str(self.dir / "nul.md"),
