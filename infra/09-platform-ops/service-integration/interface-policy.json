@@ -676,6 +676,35 @@
    "b_access": "none"
   },
   {
+   "id": "firecrawl-gate/internal",
+   "current": "internal-only",
+   "target": "internal-only",
+   "status": "NO_CHANGE",
+   "consumers": [
+    "declared peers on firecrawl_api_ingress_net, firecrawl_data_net"
+   ],
+   "auth": "service-level",
+   "b_access": "none"
+  },
+  {
+   "id": "firecrawl-gate/router/firecrawl-api",
+   "current": "lan-traefik-http",
+   "target": "lan-traefik-http",
+   "consumers": [
+    "Hermes on A (CL-HERMES-A)",
+    "OpenClaw on B (CL-OPENCLAW-B)",
+    "n8n worker (D-N8N)"
+   ],
+   "auth": "Per-consumer expiring bearer checked by firecrawl-gate (SHA-256 list, revocable); POST /v2/search, /v2/scrape, /v2/map, /v2/crawl and the caller's own GET/DELETE /v2/crawl/{id} only; crawl receipts and job owners in the firecrawl_gate schema; gateway-machine-chain without retry",
+   "b_access": "Firecrawl v2 API for programs on either host; v0/v1, admin, agent, browser, parse, batch and raw 3002 stay unrouted",
+   "status": "HANDOFF",
+   "handoff": [
+    "D-FIRE-H01",
+    "D-FIRE-H02",
+    "D-FIRE-H03"
+   ]
+  },
+  {
    "id": "firecrawl-nuq-postgres/internal",
    "current": "internal-only",
    "target": "internal-only",
@@ -2369,6 +2398,24 @@
    "id": "D-SEARX-H03",
    "owner": "D-OBS",
    "item": "Accept SearXNG observation: Prometheus job searxng exposes searxng_engines_request_count_total, searxng_engines_reliability_total, searxng_engines_result_count_total and searxng_engines_response_time_{http,processing,total}_seconds by engine_name; searxng-gate logs one line per request (diagnostic ID, consumer, status, search_status or error class, result count); no query, URL or credential in labels or logs. Dashboards and alerts are D-OBS.",
+   "status": "open"
+  },
+  {
+   "id": "D-FIRE-H01",
+   "owner": "D-CLIENT",
+   "item": "Give Hermes and OpenClaw the Firecrawl gate: base URL https://firecrawl.hy.home.arpa, the consumer's own bearer from secrets/tools/firecrawl/consumers/<id>.token (90-day expiry; rotation replaces the hash in firecrawl_gate_consumers.json), the HOME CA. Firecrawl is the second search stage with a 10 s server deadline; a crawl POST carries an Idempotency-Key and a 409 or UNKNOWN_OUTCOME is reconciled by job status, never resent blindly. Only upstream_engine failures and TRANSIENT_NETWORK move to the next search stage.",
+   "status": "open"
+  },
+  {
+   "id": "D-FIRE-H02",
+   "owner": "D-N8N",
+   "item": "Give the n8n worker its own Firecrawl bearer and the gate URL with the HOME CA; no node retry on POST; crawl status and cancel only for jobs it created.",
+   "status": "open"
+  },
+  {
+   "id": "D-FIRE-H03",
+   "owner": "D-OBS",
+   "item": "Accept Firecrawl observation: harness /metrics on 3006 (NuQ worker), 3007 (prefetch) and 3008 (reconciler) inside firecrawl-api; firecrawl-gate logs one line per request (diagnostic ID, consumer, operation, status, error class) with no query, URL or token; the firecrawl_gate schema (receipts, jobs) and the NuQ queue are in firecrawl-nuq-postgres for backup and restore order.",
    "status": "open"
   }
  ],
