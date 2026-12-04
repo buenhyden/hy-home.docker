@@ -102,6 +102,28 @@ Blog-data `main`은 이미지·배포 기준으로 쓰지 않습니다. 영속 �
 | Attestation `POST /v1/ingestions/{id}/attestations`와 `GET /v1/attestation-queue` | `blog-ingestion` Gateway | `hermes-attester` 계정의 `attest-queue` | `blog-data-attestation/2` Ed25519 서명을 `attest`+`read` Token으로 제출한다. | 일시 실패는 6시간까지 재시도하고 409 `REPORT_QUARANTINED`는 건너뛰며 `rejected`가 있으면 종료 코드 1이다. |
 | Export 조회·ACK `https://blog-export.<DEFAULT_URL>` | `blog-ingestion` Gateway (`blog_export_net`) | Windows B 수신기 `scripts/ops/receive-hermes-exports.mjs` | Resource Export 2.0을 `export_read`·`export_ack` Bearer 토큰과 출발지 `<BLOG_EXPORT_RECEIVER_IP>/32`로 제공한다. | 수신기는 1.0 Manifest를 `UNSAFE_MANIFEST`로 거부하고 ACK 409는 `conflict`로 기록한다. |
 | `~/backups/metrics/hermes_research.prom` | Hermes 플러그인 | node-exporter textfile collector | 실행마다 원자 교체되는 0644 파일이며 label 값은 고정 enum뿐이다. | 지표 실패는 도구 결과를 바꾸지 않고 디렉터리가 없으면 쓰지 않는다. |
+| OTLP/HTTP `POST https://hermes-otlp.hy.home.arpa/v1/metrics` | Hermes 플러그인 | Alloy `hermes` 수신기 → Prometheus | 같은 네 series를 OTLP JSON(gauge, counter는 누적 단조 sum, 단위 없음)으로 `service.name=hermes-research`와 `Authorization: Bearer`(`secrets/hermes-otlp.token`)를 붙여 한 번 보낸다. | 토큰 파일이 없거나 비공개가 아니면 보내지 않으며 실패는 도구 결과를 바꾸지 않고 재시도·로그가 없다. |
+| Crawl4AI gate `POST https://crawl4ai.hy.home.arpa/crawl` | `crawl4ai-gate` | `collect_research_source`의 open-web 대체 수집 | 본문은 `{"urls": [url], "profile_id": "static"}`뿐이고 `Authorization: Bearer`(`secrets/crawl4ai-gate.token`)로 `crawl4ai-gate-result/1`을 받는다. | 재시도하지 않으며 gate 오류(`web-access-error/1`)나 `FAILED` 결과는 원래 직접 수집 실패로 보고한다. |
+
+###### 운영자 파일
+<!-- core-payload-level:4 -->
+
+플러그인은 Hermes home(`HERMES_HOME`, Windows 기본 `%LOCALAPPDATA%\hermes`, POSIX 기본
+`~/.hermes`) 아래 다음 파일을 읽습니다. 값은 문서·설정·로그에 쓰지 않습니다. 서버 B의
+Hermes는 새 토큰 파일 두 개를 준비해야 합니다.
+
+| 파일 | 용도 | 요구 권한 | 없거나 맞지 않을 때 |
+| --- | --- | --- | --- |
+| `secrets/hermes-otlp.token` | 연구 지표 OTLP export의 Bearer. Alloy `hermes_otlp_token`과 같은 값 | 일반 파일, 링크 하나, 실행 계정 소유. POSIX `0600`(group·other 권한 없음), Windows는 reparse point가 아니고 DACL이 계정·SYSTEM·Administrators에만 허용 | 보내지 않음 |
+| `secrets/crawl4ai-gate.token` | Crawl4AI gate 소비자 Bearer. gate `crawl4ai_allowed_consumers`에 `crawl` 작업과 `static` profile로 등록된 hash의 원본 | 위와 같음 | 대체 수집을 하지 않고 직접 수집 실패를 보고 |
+| `secrets/research-webhook.secret` | n8n Webhook header 값(기존) | 기존과 같음 | 제출하지 않음 |
+| `config/research-webhook-allowed-cidrs` | Webhook 목적지 주소 정책(기존) | 기존과 같음 | 제출하지 않음 |
+
+토큰 파일은 한 줄이며 4 KiB 이하입니다. Windows에서 상속된 다른 계정 읽기 권한
+(예: `CodexSandboxUsers`)이 남아 있으면 비공개가 아니므로 쓰지 않습니다. gate 주소는
+`CRAWL4AI_GATE_URL`(HTTPS만)로 바꿀 수 있습니다. 대체 수집은 예전 loopback 호출과 같은
+대기(`domcontentloaded`, cache bypass)인 `static` profile을 쓰며 페이지 제한은 gate의 20초입니다.
+예전 `127.0.0.1:11235`와 `.env`의 `CRAWL4AI_API_TOKEN`은 더 읽지 않습니다.
 
 ###### P11 직접 수집·제출 인터페이스
 <!-- core-payload-level:4 -->
@@ -215,7 +237,14 @@ legacy/mixed Attester 기록은 자동 재전송하지 않습니다. 같은 UID�
   `HermesResearchNoSuccess`(26시간 성공 없음, 30분)와 `HermesResearchBlocked`(마지막
   성공보다 늦은 `blocked`·`store_failed`)이고 대시보드는 `Applications/hermes-research`입니다.
   Pushgateway는 쓰지 않습니다. Hermes가 다른 계정으로 돌면 그 계정의 `~/backups/metrics`가
-  없으므로 지표가 생기지 않습니다.
+  없으므로 textfile은 생기지 않습니다. 서버 B(native Windows)에는 이 디렉터리가 없으므로
+  플러그인은 같은 state에서 만든 같은 이름·label의 series를 OTLP/HTTP JSON으로 Alloy
+  `hermes-otlp`에도 보냅니다(SPEC-0276 TSK-0036, `service.name=hermes-research`,
+  `service.instance.id`=호스트 이름, gauge와 누적 단조 sum, 단위 없음이라 Prometheus 이름에
+  접미사가 붙지 않음). 기본 endpoint는 `https://hermes-otlp.hy.home.arpa/v1/metrics`이고
+  `RESEARCH_OTLP_METRICS_URL`로 바꿀 수 있으며 HTTPS 또는 loopback HTTP만 씁니다. 잠금 밖에서
+  5초 제한으로 한 번만 보내고 실패는 무시합니다. textfile과 OTLP가 한 호스트에서 함께 돌면
+  같은 series가 두 경로로 들어오므로 전환 기간에는 서버 A에 OTLP 토큰 파일을 두지 않습니다.
 - Rollback: 플러그인과 프롬프트를 0.3.0과 이전 블록으로 되돌립니다(아래 플러그인
   rollback 절차). Gateway는 `bcefdc0c0b`(schema 5)로 전환되어 있으므로 0.3.0으로 되돌리기 전에 전환 전
   schema 4 백업을 복원하고 `c05e5b88` 이미지를 다시 붙여야 하며, `c05e5b88` 이미지를

@@ -6,6 +6,9 @@
 # Rollback is a separately approved operation: stop the service, preserve the
 # current plugin directory, reconstruct a 0700 directory containing exactly the
 # printed source-only backup files (do not overlay it), run doctor, then restart.
+# Operator files the plugin reads (README "운영자 파일"), never installed here:
+# ~/.hermes/secrets/hermes-otlp.token and ~/.hermes/secrets/crawl4ai-gate.token,
+# each owned by the Hermes user, mode 0600, one line.
 set -euo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO=$(git -C "$HERE" rev-parse --show-toplevel)
