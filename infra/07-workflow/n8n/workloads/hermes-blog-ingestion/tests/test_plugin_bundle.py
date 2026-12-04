@@ -32,6 +32,7 @@ SHARED_FILES = (
     "gateway_receipt.py",
     "home.py",
     "private_records.py",
+    "secret_file.py",
     "source_check.py",
     "source_collection.py",
     "source_fetch.py",
