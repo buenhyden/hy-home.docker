@@ -1,6 +1,6 @@
 ---
 title: "Firecrawl Operations Policy"
-version: "1.0.0"
+version: "1.1.0"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
@@ -75,12 +75,17 @@ access gate와 Traefik 경로(TSK-0034 2단계), 서버 소유 profile과 차단
 | POL-0113-R8 | 비밀 | 필수: 저장소 비밀번호는 Docker secret 파일에서만 읽어 환경에 넣고 argv·로그·추적 파일에 남기지 않는다 | `tests.validation.test_firecrawl_stack` | none |
 | POL-0113-R9 | 로그 | 금지: 검색어·URL 경로와 query·헤더·쿠키·자격을 로그에 남기는 것 | 수동 | none |
 | POL-0113-R10 | 빌드 | 필수: HOME에서 빌드할 때는 BuildKit 상태를 SSD에 둔 임시 빌더를 쓰고 I/O 압력을 감시한다(RUN-0113). Docker 데이터 디스크(HDD)에서 직접 빌드하지 않는다 | 수동 | none |
-| POL-0113-R11 | 소비자 | 금지: access gate 없이 Firecrawl API를 소비자에게 여는 것 | `tests.validation.test_firecrawl_stack` | none |
+| POL-0113-R11 | 소비자 | 금지: `firecrawl-gate` 없이 Firecrawl API를 소비자에게 여는 것 | `tests.validation.test_firecrawl_stack` | none |
+| POL-0113-R12 | gate 인증 | 필수: 소비자마다 만료가 있는 고유 Bearer를 쓰고, gate는 SHA-256 목록·상태·만료·허용 작업으로만 확인한다. 무토큰·오류·폐기·만료는 401, 목록을 읽지 못하면 503이다 | `tests.validation.test_firecrawl_gate` | none |
+| POL-0113-R13 | gate 경로 | 필수: `POST /v2/search`·`/v2/scrape`·`/v2/map`·`/v2/crawl`과 자기 job의 `GET`·`DELETE /v2/crawl/{id}`만 허용한다. 그 밖의 경로는 404, 방법은 405, 다른 소비자의 job은 403이다 | `tests.validation.test_firecrawl_gate` | none |
+| POL-0113-R14 | gate 본문 | 필수: 허용 필드만 다시 만들고 대상 TLS 검증을 켜며 `proxy`는 basic, 캐시는 끈다. header·cookie·actions·webhook·stealth·`skipTlsVerification: true`·사설 URL·상한 초과는 400이다 | `tests.validation.test_firecrawl_gate` | none |
+| POL-0113-R15 | gate 원장 | 필수: crawl 접수는 `Idempotency-Key`와 요청 digest를 전용 `firecrawl_gate` schema에 남긴다. 같은 키·같은 본문은 대사하고, 다른 본문은 409, 응답 유실은 `UNKNOWN_OUTCOME`으로 보존한다. 원장 장애는 503이다 | `tests.validation.test_firecrawl_gate` | none |
+| POL-0113-R16 | gate 경로 체인 | 필수: Traefik `firecrawl-api`는 retry 없는 `gateway-machine-chain@file`과 32 KiB 본문 상한만 쓰고 gate 전용 `firecrawl_api_ingress_net`으로 간다 | `tests.validation.test_firecrawl_gate`, `test_compose_baseline_gates` | none |
 
 - 판본과 이미지는 [Compose](../../../../infra/08-ai/firecrawl/docker-compose.yml), [api.Dockerfile](../../../../infra/08-ai/firecrawl/api.Dockerfile), [playwright.Dockerfile](../../../../infra/08-ai/firecrawl/playwright.Dockerfile), [nuq-postgres.Dockerfile](../../../../infra/08-ai/firecrawl/nuq-postgres.Dockerfile)가 소유한다.
 - 공유 저장소를 쓰지 않는 이유: NuQ는 고정 PostgreSQL 주 판본과 pg_cron, 큰 `ALTER SYSTEM`이 필요하고, Firecrawl의
   Redis 키에는 공통 접두사가 없어 공유 valkey의 접두사 ACL로 격리할 수 없다.
-- 소비자는 Hermes·OpenClaw·n8n(사용자 결정, 2026-12-04)이며 access gate가 생긴 뒤 연결한다.
+- 소비자는 Hermes·OpenClaw·n8n(사용자 결정, 2026-12-04)이며 각자의 `firecrawl-gate` Bearer로 연결한다(D-CLIENT·D-N8N 인계).
 
 ##### Exceptions
 

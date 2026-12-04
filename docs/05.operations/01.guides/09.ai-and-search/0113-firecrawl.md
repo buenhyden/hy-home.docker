@@ -1,6 +1,6 @@
 ---
 title: "Firecrawl Usage Guide"
-version: "1.0.0"
+version: "1.1.0"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
@@ -16,6 +16,7 @@ implementation_services:
   infra/08-ai/firecrawl/docker-compose.yml:
   - firecrawl-api
   - firecrawl-egress
+  - firecrawl-gate
   - firecrawl-nuq-postgres
   - firecrawl-playwright
   - firecrawl-rabbitmq
@@ -56,7 +57,7 @@ Firecrawl을 운영하거나 그 machine API를 연결하려는 운영자와 `@b
 
 Firecrawl은 HOME의 자체 호스팅 웹 수집·검색 서비스다. Crawl4AI와 병행하며, 공개 웹 검색의
 2차 단계(SearXNG 다음, Tavily 앞)로 내장 DuckDuckGo를 쓴다(사용자 결정 Q04·Q10). 소비자는
-access gate(SPEC-0276 TSK-0034 2단계)를 거쳐서만 호출하며, 그 전에는 HOME 안에서만 쓴다.
+`https://firecrawl.hy.home.arpa`의 `firecrawl-gate`를 거쳐서만 호출한다.
 
 ###### Boundaries
 <!-- core-payload-level:4 -->
@@ -124,8 +125,11 @@ docker exec firecrawl-api curl -s -H 'content-type: application/json' \
 
 ###### 소비자
 <!-- core-payload-level:4 -->
-Hermes·OpenClaw·n8n은 access gate와 Traefik 경로가 생긴 뒤 각자의 Bearer로 연결한다(TSK-0034
-2단계, D-CLIENT·D-N8N). Wiki 수집기는 승인 도메인 목록이 정해진 뒤 D-WIKI에서 등록한다.
+Hermes·OpenClaw·n8n은 `https://firecrawl.hy.home.arpa`에 각자의 Bearer(`secrets/tools/firecrawl/consumers/<id>.token`,
+90일 만료)로 연결한다(D-CLIENT·D-N8N). 허용 경로는 v2 search·scrape·map·crawl과 자기 crawl의 상태·취소뿐이다.
+crawl 접수에는 `Idempotency-Key`를 붙이며, 409나 `UNKNOWN_OUTCOME`은 다시 보내지 말고 상태 조회로 대사한다.
+오류는 `web-access-error/1`이고, 검색의 다음 단계로 넘어가는 것은 `upstream_engine` 실패와 `TRANSIENT_NETWORK`뿐이다.
+Wiki 수집기는 승인 도메인 목록이 정해진 뒤 D-WIKI에서 등록한다.
 
 ##### Expected Results
 
