@@ -6,11 +6,14 @@ import json
 import os
 import re
 import secrets
+import ssl
+import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import source_check, source_fetch
+from . import secret_file, source_check, source_fetch
 from .home import hermes_home
 from .private_records import PrivateRecords
 
@@ -19,11 +22,31 @@ MAX_RUN_ITEMS = 100
 MAX_ITEM_FETCH_ATTEMPTS = 3
 # POL-0091: open-web fallback. Only primary failures Crawl4AI can change; a
 # refusal (private address, oversized body) is never retried through it.
-CRAWL4AI_URL = "http://127.0.0.1:11235/crawl"
+# Through the Crawl4AI gate (SPEC-0276 TSK-0032): server B cannot reach the
+# loopback Crawl4AI. "static" keeps the old call's wait (domcontentloaded,
+# cache bypass); only the page timeout is the gate's 20 s instead of 25 s.
+CRAWL4AI_GATE_URL = "https://crawl4ai.hy.home.arpa/crawl"
+CRAWL4AI_GATE_CONTRACT = "crawl4ai-gate-result/1"
+CRAWL4AI_PROFILE = "static"
+CRAWL4AI_TOKEN_FILE = Path("secrets") / "crawl4ai-gate.token"  # under the Hermes home
 CRAWL4AI_TIMEOUT = 60
 CRAWL4AI_MAX_RESPONSE = 32 * 1024 * 1024
 FALLBACK_REASONS = frozenset({"status", "redirects", "connect"})
-_LOOPBACK_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect would carry the bearer to another URL; it fails instead."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+# No proxy from the environment, no redirect, certificates verified (Windows: system store).
+_GATE_OPENER = urllib.request.build_opener(
+    urllib.request.ProxyHandler({}),
+    _NoRedirect(),
+    urllib.request.HTTPSHandler(context=ssl.create_default_context()),
+)
 
 
 class SourceQuality(ValueError):
@@ -172,55 +195,91 @@ def _check(record, job, run, item, scheduled):
     return result
 
 
+def _gate_url():
+    """The gate endpoint: HTTPS only, since the request carries a bearer."""
+    url = os.environ.get("CRAWL4AI_GATE_URL") or CRAWL4AI_GATE_URL
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme != "https" or not parts.hostname or parts.username is not None:
+        raise ValueError("crawl4ai_gate_url_refused")
+    return url
+
+
 def _crawl4ai_token():
-    """Same order as the plugin's other settings: environment, then Hermes .env."""
-    token = os.environ.get("CRAWL4AI_API_TOKEN")
-    if token:
-        return token.strip()
+    """The consumer bearer from the operator's private token file, else refuse."""
     if os.name == "nt":
         home = hermes_home()
     else:
         home = Path(os.environ.get("HERMES_HOME", "~/.hermes")).expanduser()
-    for line in (home / ".env").read_text(encoding="utf-8").splitlines():
-        if line.startswith("CRAWL4AI_API_TOKEN="):
-            value = line.split("=", 1)[1].strip().strip('"')
-            if value:
-                return value
-    raise FileNotFoundError("crawl4ai_token_missing")
+    token = secret_file.read(home / CRAWL4AI_TOKEN_FILE)
+    if not token:
+        raise ValueError("crawl4ai_token_missing")
+    return token
+
+
+def _gate_page(raw, url):
+    """The one crawl4ai-gate-result/1 entry for ``url``; anything else refuses."""
+    body = json.loads(raw)
+    if not isinstance(body, dict) or body.get("contract") != CRAWL4AI_GATE_CONTRACT:
+        raise ValueError("crawl4ai_contract")
+    results = body.get("results")
+    if not isinstance(results, list) or len(results) != 1:
+        raise ValueError("crawl4ai_contract")
+    page = results[0]
+    if not isinstance(page, dict) or page.get("url") != url:
+        raise ValueError("crawl4ai_unbound")
+    if page.get("outcome") != "SUCCEEDED":
+        # The gate's failure_class (UPSTREAM_BLOCKED, CHALLENGE_REQUIRED, ...);
+        # the caller reports the primary fetch failure either way.
+        error = page.get("error")
+        failure = error.get("failure_class") if isinstance(error, dict) else None
+        raise ValueError(f"crawl4ai_{_failure_class(failure)}")
+    return page
+
+
+def _failure_class(value):
+    return (
+        value.lower() if isinstance(value, str) and value.isidentifier() else "failed"
+    )
 
 
 def _crawl4ai_fetch(url, *, opener=None):
-    """Render one page through the loopback Crawl4AI; raises when it cannot."""
+    """Render one page through the Crawl4AI gate, once; raises when it cannot."""
+    endpoint = _gate_url()
     token = _crawl4ai_token()
-    payload = {
-        "urls": [url],
-        "crawler_config": {
-            "type": "CrawlerRunConfig",
-            "params": {"cache_mode": "bypass", "page_timeout": 25000},
-        },
-    }
     request = urllib.request.Request(
-        CRAWL4AI_URL,
-        json.dumps(payload).encode(),
+        endpoint,
+        json.dumps({"urls": [url], "profile_id": CRAWL4AI_PROFILE}).encode(),
         {"Content-Type": "application/json", "Authorization": f"Bearer {token}"},
+        method="POST",
     )
-    response = (opener or _LOOPBACK_OPENER.open)(request, timeout=CRAWL4AI_TIMEOUT)
-    raw = response.read(CRAWL4AI_MAX_RESPONSE + 1)
+    try:
+        response = (opener or _GATE_OPENER.open)(request, timeout=CRAWL4AI_TIMEOUT)
+    except urllib.error.HTTPError as error:
+        # web-access-error/1 (401, 403, 429 DEFERRED with Retry-After, 5xx...):
+        # no retry here; the next scheduled run may try again.
+        try:
+            failure = json.loads(error.read(65536)).get("failure_class")
+        except (OSError, ValueError, AttributeError):
+            failure = None
+        finally:
+            error.close()
+        raise ValueError(f"crawl4ai_{_failure_class(failure)}") from None
+    try:
+        raw = response.read(CRAWL4AI_MAX_RESPONSE + 1)
+    finally:
+        response.close()
     if len(raw) > CRAWL4AI_MAX_RESPONSE:
         raise ValueError("crawl4ai_too_large")
-    page = json.loads(raw)["results"][0]
+    page = _gate_page(raw, url)
     markdown = page.get("markdown")
-    if isinstance(markdown, dict):
-        markdown = markdown.get("raw_markdown")
-    status = page.get("status_code")
+    status = page.get("upstream_status")
     # The receipt names what was actually loaded; _canonical refuses non-https.
-    loaded = page.get("redirected_url")
-    if page.get("url") != url or not isinstance(loaded, str):
+    loaded = page.get("final_url")
+    if not isinstance(loaded, str):
         raise ValueError("crawl4ai_unbound")
     final_url = source_fetch._canonical(loaded)
     if (
-        page.get("success") is not True
-        or type(status) is not int
+        type(status) is not int
         or not 200 <= status < 300
         or not isinstance(markdown, str)
         or not markdown.strip()

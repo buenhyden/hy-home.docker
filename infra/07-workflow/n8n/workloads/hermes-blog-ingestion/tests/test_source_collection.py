@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import os
 import stat
@@ -10,6 +11,8 @@ import sys
 import tempfile
 import threading
 import unittest
+import urllib.error
+import urllib.request
 from pathlib import Path
 from unittest import mock
 
@@ -50,79 +53,182 @@ def item(item_id="item-1", *, source_url=FINAL_URL):
     }
 
 
-BOUND = {"url": URL, "redirected_url": FINAL_URL}
-GOOD = {**BOUND, "success": True, "status_code": 200, "markdown": SENTENCE}
+BOUND = {"url": URL, "final_url": FINAL_URL}
+GOOD = {**BOUND, "outcome": "SUCCEEDED", "upstream_status": 200, "markdown": SENTENCE}
+
+
+def gate_result(*results):
+    return {
+        "contract": "crawl4ai-gate-result/1",
+        "error_contract": "web-access-error/1",
+        "profile_id": "static",
+        "attempt_count": 1,
+        "results": list(results),
+    }
 
 
 class Crawl4aiFallbackTests(unittest.TestCase):
+    """POL-0091 fallback through the Crawl4AI gate (SPEC-0276 TSK-0032/0036)."""
+
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.home = Path(directory.name)
-        self.env_file = self.home / ".env"
-        self.env_file.write_text('OTHER=1\nCRAWL4AI_API_TOKEN="synthetic-token"\n')
+        (self.home / "secrets").mkdir(mode=0o700)
+        self.token = self.home / "secrets" / "crawl4ai-gate.token"
+        self.token.write_text("synthetic-token\n")
+        self.token.chmod(0o600)
         patcher = mock.patch.dict(os.environ, {"HERMES_HOME": str(self.home)})
         patcher.start()
-        os.environ.pop("CRAWL4AI_API_TOKEN", None)
+        for name in ("CRAWL4AI_API_TOKEN", "CRAWL4AI_GATE_URL"):
+            os.environ.pop(name, None)
         self.addCleanup(patcher.stop)
 
     @staticmethod
     def response(payload):
         return mock.Mock(**{"read.return_value": json.dumps(payload).encode()})
 
-    def crawl(self, result):
+    def crawl(self, *results, payload=None):
         calls = []
 
         def opener(request, timeout):
             calls.append((request, timeout))
-            return self.response({"results": [result]})
+            return self.response(
+                payload if payload is not None else gate_result(*results)
+            )
 
-        return (
-            source_collection._crawl4ai_fetch(URL, opener=opener),
-            calls,
-        )
+        return source_collection._crawl4ai_fetch(URL, opener=opener), calls
 
-    def test_rendered_text_becomes_a_plain_text_receipt(self):
-        fetched_result, calls = self.crawl(
-            {
-                "url": URL,
-                "redirected_url": FINAL_URL,
-                "success": True,
-                "status_code": 200,
-                "markdown": {"raw_markdown": SENTENCE},
-            }
-        )
+    def test_gate_text_becomes_a_plain_text_receipt(self):
+        fetched_result, calls = self.crawl(GOOD)
         self.assertEqual(FINAL_URL, fetched_result.final_url)
+        self.assertEqual(200, fetched_result.status)
         self.assertEqual(SENTENCE.encode(), fetched_result.body)
         self.assertEqual(
             hashlib.sha256(SENTENCE.encode()).hexdigest(), fetched_result.sha256
         )
         self.assertEqual("text/plain", fetched_result.content_type.split(";")[0])
         self.assertIn("x-collector=crawl4ai", fetched_result.content_type)
-        self.assertEqual("http://127.0.0.1:11235/crawl", calls[0][0].full_url)
+        ((request, timeout),) = calls
+        self.assertEqual("https://crawl4ai.hy.home.arpa/crawl", request.full_url)
+        self.assertEqual("POST", request.get_method())
+        self.assertEqual(source_collection.CRAWL4AI_TIMEOUT, timeout)
+        # Exactly the gate's request shape: no caller config, headers or cookies.
         self.assertEqual(
-            "Bearer synthetic-token", calls[0][0].get_header("Authorization")
+            {"urls": [URL], "profile_id": "static"}, json.loads(request.data)
+        )
+        self.assertEqual(
+            {
+                "Content-type": "application/json",
+                "Authorization": "Bearer synthetic-token",
+            },
+            dict(request.header_items()),
         )
 
-    def test_refused_or_empty_crawl_is_a_failure(self):
-        for result in (
-            {**BOUND, "success": False, "status_code": 401, "markdown": ""},
-            {**BOUND, "success": True, "status_code": 403, "markdown": SENTENCE},
-            {**BOUND, "success": True, "status_code": 200, "markdown": "  "},
-            {"url": URL, "success": True, "status_code": 200, "markdown": SENTENCE},
-            {**GOOD, "url": "https://example.org/other"},
-            {**GOOD, "redirected_url": "http://example.org/plain"},
+    def test_failed_unbound_or_malformed_results_are_failures(self):
+        failed = {
+            **BOUND,
+            "outcome": "FAILED",
+            "upstream_status": 403,
+            "error": {"failure_class": "UPSTREAM_BLOCKED"},
+        }
+        for payload in (
+            gate_result(failed),
+            gate_result({**GOOD, "markdown": "  "}),
+            gate_result({**GOOD, "markdown": None}),
+            gate_result({**GOOD, "upstream_status": 403}),
+            gate_result({k: v for k, v in GOOD.items() if k != "upstream_status"}),
+            gate_result({k: v for k, v in GOOD.items() if k != "final_url"}),
+            gate_result({**GOOD, "url": "https://example.org/other"}),
+            gate_result({**GOOD, "final_url": "http://example.org/plain"}),
+            gate_result(GOOD, GOOD),
+            {**gate_result(GOOD), "contract": "web-access-error/1"},
+            {"results": [GOOD]},
+            [GOOD],
         ):
             with (
-                self.subTest(result=result),
+                self.subTest(payload=payload),
                 self.assertRaises((ValueError, FetchFailure)),
             ):
-                self.crawl(result)
+                self.crawl(payload=payload)
 
-    def test_missing_token_disables_the_fallback(self):
-        self.env_file.write_text("OTHER=1\n")
-        with self.assertRaises(OSError):
-            self.crawl(GOOD)
+    def test_gate_error_is_a_failure_after_exactly_one_call(self):
+        calls = []
+        body = {
+            "contract": "web-access-error/1",
+            "failure_class": "DEFERRED",
+            "retry_after_seconds": 30,
+        }
+        for status in (401, 403, 429, 502, 504):
+            with self.subTest(status=status):
+                calls.clear()
+
+                def opener(request, timeout, status=status):
+                    calls.append(request)
+                    raise urllib.error.HTTPError(
+                        request.full_url,
+                        status,
+                        "refused",
+                        {"Retry-After": "30"},
+                        io.BytesIO(json.dumps(body).encode()),
+                    )
+
+                with self.assertRaises(ValueError) as caught:
+                    source_collection._crawl4ai_fetch(URL, opener=opener)
+                self.assertEqual(1, len(calls))
+                self.assertNotIn("synthetic-token", str(caught.exception))
+                self.assertNotIn("example.org", str(caught.exception))
+
+    def test_missing_or_shared_token_disables_the_fallback(self):
+        for prepare in (lambda: self.token.chmod(0o644), self.token.unlink):
+            with self.subTest(prepare=prepare):
+                prepare()
+                opener = mock.Mock()
+                with self.assertRaises(ValueError):
+                    source_collection._crawl4ai_fetch(URL, opener=opener)
+                opener.assert_not_called()
+
+    def test_the_old_env_token_is_not_used(self):
+        self.token.unlink()
+        (self.home / ".env").write_text('CRAWL4AI_API_TOKEN="synthetic-token"\n')
+        opener = mock.Mock()
+        with (
+            mock.patch.dict(os.environ, {"CRAWL4AI_API_TOKEN": "synthetic-token"}),
+            self.assertRaises(ValueError),
+        ):
+            source_collection._crawl4ai_fetch(URL, opener=opener)
+        opener.assert_not_called()
+
+    def test_gate_url_override_must_be_https(self):
+        for url, allowed in (
+            ("https://gate.example.test/crawl", True),
+            ("http://gate.example.test/crawl", False),
+            ("http://127.0.0.1:11235/crawl", False),
+            ("https://user@gate.example.test/crawl", False),
+        ):
+            with (
+                self.subTest(url=url),
+                mock.patch.dict(os.environ, {"CRAWL4AI_GATE_URL": url}),
+            ):
+                if allowed:
+                    _, calls = self.crawl(GOOD)
+                    self.assertEqual(url, calls[0][0].full_url)
+                else:
+                    opener = mock.Mock()
+                    with self.assertRaises(ValueError):
+                        source_collection._crawl4ai_fetch(URL, opener=opener)
+                    opener.assert_not_called()
+
+    def test_redirects_and_environment_proxies_are_not_followed(self):
+        handlers = source_collection._GATE_OPENER.handlers
+        self.assertTrue(
+            any(isinstance(h, source_collection._NoRedirect) for h in handlers)
+        )
+        self.assertFalse(
+            any(type(h) is urllib.request.HTTPRedirectHandler for h in handlers)
+        )
+        proxies = [h for h in handlers if isinstance(h, urllib.request.ProxyHandler)]
+        self.assertTrue(all(not h.proxies for h in proxies))
 
     def test_fallback_runs_only_for_listed_primary_failures(self):
         rendered = fetched()
