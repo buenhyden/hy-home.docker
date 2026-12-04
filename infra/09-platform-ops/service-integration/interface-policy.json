@@ -2427,7 +2427,7 @@
    "id": "HERMES-MOVE-H02",
    "owner": "D-CLIENT",
    "item": "Retire the Hermes dashboard on A: stop and disable hyhome-hermes-dashboard, remove its systemd unit and EnvironmentFile entry, and delete its Keycloak OIDC client; the Traefik route hermes.yml is already removed (SPEC-0276 TSK-0036).",
-   "status": "open"
+   "status": "done (SPEC-0276 TSK-0036 E05): the owner removed the dashboard unit and its Keycloak client; the unit and port 9119 are gone on A"
   }
  ],
  "outside_owner": [

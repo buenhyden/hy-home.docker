@@ -1,6 +1,6 @@
 ---
 title: "Hermes Move to Windows Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -100,7 +100,8 @@ In this repository host A is Linux 192.168.0.13 and host B is Windows 192.168.0.
 | E01 | AC-0038 | W37 | review | Branch `feat/hermes-windows-move` at `bcef2534b` | graphify query, git grep, interface ledger read | Inventory of Hermes host coupling | 0 | PASS | The inventory table above | true | - |
 | E02 | AC-0038 | W37 | automated | Branch with phase 1 | Python 3.12 (.venv) | `check-interface-policy.py`; compose-baseline, interface-policy, Wiki access and consumer suites; the workload route tests; `check-wiki-access.py`, `check-wiki-consumer.py`; document metadata | 0 | PASS | 0 violations; route-auth map and GDE-0079 agree | true | - |
 | E04 | AC-0038 | W37 | observation | HOME, 05:44:19 to 06:07:05Z, branch checked out in the live checkout | Traefik log, curl | Webhook and dashboard routes while the edited dynamic files were live | - | FAIL | The live Traefik reads `dynamic/` from this checkout: the webhook router failed to load (`cannot parse CIDRs [/32 ...]`, the container lacks `HERMES_WEBHOOK_SOURCE_IP`) and the dashboard route was gone; the only request was the agent's probe (404). Restored by checking out `main` fast-forwarded to `origin/main`; webhook 403 from A and dashboard 302 again at 06:07:20Z. Branch work now runs in a separate worktree | true | - |
-| E03 | AC-0038 | W37 | observation | HOME | - | Traefik reload of the new routes and the B acceptance script from B | - | NOT_RUN | Applied when the file provider loads the merged files; run b-acceptance.ps1 from B after the merge | false | - |
+| E03 | AC-0038 | W37 | observation | HOME, `main` `23cfd2d08` (PR #1459), 06:22 to 06:23Z | git, Docker Compose, curl | Fast-forward the live checkout, dry run, recreate `traefik`; route codes of nine hosts before and after; webhook and `hermes-otlp` from A | 0 | PASS | Traefik healthy with both `HERMES_*` variables; eight hosts unchanged, `hermes` 503 to 404 (dashboard retired); webhook from A 403 at n8n auth (A stays until the cutover); `hermes-otlp` from A 403 (source); no CIDR error. The 58 s between the fast-forward (06:22:11) and the new Traefik (06:23:09) went with the old container's log and is unobserved; b-acceptance from B is still NOT_RUN | true | - |
+| E05 | AC-0038 | W37 | observation | HOME, 06:21Z, after the owner reported HERMES-MOVE-H02 done | systemctl, ss, curl | Dashboard unit, port 9119 and upstream | 0 | PASS | `hyhome-hermes-dashboard.service` not found, nothing listens on 9119, the upstream refuses; the Keycloak client deletion is owner-reported, not observed | true | - |
 
 ##### Resolution Links
 
@@ -112,13 +113,13 @@ E04 (live routes broken while the branch was checked out) was repaired by restor
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0038 | accept | pending | E01,E02 | #remaining-conditions | - | @buenhyden | - |
+| AC-0038 | accept | pending | E01,E02,E03,E05 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
 - Phase 2: Windows port of the research-report plugin (private record store, paths, OTLP metrics with the alert names kept, `crawl4ai-api` with a bearer) and PowerShell deploy steps.
 - Phase 3 (HERMES-MOVE-H01): configure Hermes on B, verify a scheduled run end to end, then stop Hermes on A, drain A's outbox, drop A from the webhook allowlist and remove the three loopback publications with their rows and tests.
-- HERMES-MOVE-H02: the owner stops and removes the dashboard unit and its Keycloak client on A.
+- HERMES-MOVE-H02 is done (E05). b-acceptance.ps1 from B is still to run.
 - Owner acceptance of AC-0038 is pending.
 
 #### Handoff
@@ -129,7 +130,7 @@ The `hermes-otlp` route, the webhook allowlist, the dashboard route removal, `CL
 
 ##### Next Owner
 
-@buenhyden for HERMES-MOVE-H02 and acceptance; then phase 2 of this Task.
+@buenhyden for b-acceptance from B and acceptance; then phase 2 of this Task.
 
 ## 적용과 확인
 
