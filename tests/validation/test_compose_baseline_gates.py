@@ -6141,6 +6141,7 @@ ROUTES_WITHOUT_SSO = {
     "openclaw-otlp": "collector-bearer-and-ip-allowlist",
     # Q07 crawl API: per-consumer bearer checked by crawl4ai-gate
     "crawl4ai-api": "gate-consumer-bearer",
+    "firecrawl-api": "gate-consumer-bearer",
 }
 
 

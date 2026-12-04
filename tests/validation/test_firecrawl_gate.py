@@ -1,0 +1,437 @@
+"""Firecrawl gate behaviour against a fake API and ledger (SPEC-0276 TSK-0034 T03).
+
+Runs the real gate handler on loopback with a temporary consumer file; no
+Docker and no PostgreSQL (the ledger is replaced by an in-memory one).
+"""
+
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import http.client
+import http.server
+import importlib.util
+import io
+import json
+import pathlib
+import tempfile
+import threading
+import time
+import unittest
+from typing import ClassVar
+
+import yaml
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+GATE_PATH = ROOT / "infra/08-ai/firecrawl/firecrawl_gate.py"
+COMPOSE = ROOT / "infra/08-ai/firecrawl/docker-compose.yml"
+LEDGER_SQL = ROOT / "infra/08-ai/firecrawl/gate-ledger.sql"
+JOB = "0f6c4b1e-6a2a-4c55-9a4b-6a8f5f1e2d3c"
+TOKENS = {
+    "hermes": "h" * 40,
+    "openclaw": "o" * 40,
+    "n8n": "n" * 40,
+    "old": "x" * 40,
+    "late": "l" * 40,
+}
+
+
+def _load_gate():
+    spec = importlib.util.spec_from_file_location("firecrawl_gate", GATE_PATH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class MemoryLedger:
+    def __init__(self):
+        self.receipts = {}
+        self.jobs = {}
+        self.broken = False
+
+    def _check(self):
+        if self.broken:
+            raise gate.LedgerError("down")
+
+    def claim(self, consumer, key, digest):
+        self._check()
+        row = self.receipts.get((consumer, key))
+        if row is None:
+            self.receipts[(consumer, key)] = {
+                "digest": digest,
+                "state": "ACCEPTED",
+                "job_id": None,
+            }
+            return "new", None
+        return ("replay" if row["digest"] == digest else "conflict"), dict(row)
+
+    def release(self, consumer, key):
+        self._check()
+        self.receipts.pop((consumer, key), None)
+
+    def record(self, consumer, key, state, job_id=None):
+        self._check()
+        self.receipts[(consumer, key)].update(state=state, job_id=job_id)
+        if job_id:
+            self.jobs[job_id] = consumer
+
+    def owner(self, job_id):
+        self._check()
+        return self.jobs.get(job_id)
+
+
+class FakeApi(http.server.BaseHTTPRequestHandler):
+    requests: ClassVar[list] = []
+    hang = False
+
+    def log_message(self, *args):
+        pass
+
+    def _serve(self):
+        length = int(self.headers.get("Content-Length") or 0)
+        body = json.loads(self.rfile.read(length)) if length else None
+        FakeApi.requests.append(
+            {
+                "method": self.command,
+                "path": self.path,
+                "headers": dict(self.headers),
+                "body": body,
+            }
+        )
+        if FakeApi.hang:
+            time.sleep(3)
+            return
+        if self.path == "/v2/crawl" and self.command == "POST":
+            payload = {
+                "success": True,
+                "id": JOB,
+                "url": f"http://firecrawl-api:3002/v2/crawl/{JOB}",
+            }
+        elif self.path.startswith("/v2/crawl/"):
+            payload = {
+                "status": "scraping",
+                "data": [],
+                "next": f"http://firecrawl-api:3002/v2/crawl/{JOB}?skip=10",
+            }
+        else:
+            payload = {"success": True, "data": {"markdown": "ok"}}
+        data = json.dumps(payload).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    do_GET = do_POST = do_DELETE = _serve
+
+
+gate = _load_gate()
+
+
+class FirecrawlGateTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        consumers = pathlib.Path(cls.tmp.name) / "consumers.json"
+        entries = []
+        for name, token in TOKENS.items():
+            entries.append(
+                {
+                    "id": name,
+                    "token_sha256": hashlib.sha256(token.encode()).hexdigest(),
+                    "status": "revoked" if name == "old" else "active",
+                    "expires_at": "2020-01-01T00:00:00Z"
+                    if name == "late"
+                    else "2099-01-01T00:00:00Z",
+                    "operations": ["search", "scrape"]
+                    if name == "openclaw"
+                    else ["search", "scrape", "map", "crawl"],
+                }
+            )
+        consumers.write_text(json.dumps({"version": 1, "consumers": entries}))
+        cls.consumers = consumers
+        gate.CONSUMERS_FILE = str(consumers)
+        cls.api = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeApi)
+        threading.Thread(target=cls.api.serve_forever, daemon=True).start()
+        gate.UPSTREAM_HOST, gate.UPSTREAM_PORT = cls.api.server_address
+        cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), gate.Handler)
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.api.shutdown()
+        cls.tmp.cleanup()
+
+    def setUp(self):
+        FakeApi.requests.clear()
+        FakeApi.hang = False
+        self.ledger = MemoryLedger()
+        gate.LEDGER = self.ledger
+        gate._consumer_calls.clear()
+        gate._in_flight.clear()
+        gate.CONSUMERS_FILE = str(self.consumers)
+
+    def call(self, method, path, body=None, consumer="hermes", headers=None, raw=None):
+        connection = http.client.HTTPConnection(*self.server.server_address, timeout=10)
+        sent = {"Content-Type": "application/json"}
+        if consumer:
+            sent["Authorization"] = f"Bearer {TOKENS[consumer]}"
+        sent.update(headers or {})
+        data = (
+            raw
+            if raw is not None
+            else (json.dumps(body).encode() if body is not None else None)
+        )
+        connection.request(method, path, data, sent)
+        response = connection.getresponse()
+        payload = json.loads(response.read() or b"null")
+        connection.close()
+        return response.status, payload, response
+
+    def test_tokens_are_checked_and_fail_closed(self):
+        body = {"query": "docker compose"}
+        self.assertEqual(401, self.call("POST", "/v2/search", body, consumer=None)[0])
+        for consumer in ("old", "late"):
+            with self.subTest(consumer=consumer):
+                status, payload, _ = self.call(
+                    "POST", "/v2/search", body, consumer=consumer
+                )
+                self.assertEqual(401, status)
+                self.assertEqual("AUTH_REQUIRED", payload["failure_class"])
+        status, _, _ = self.call(
+            "POST",
+            "/v2/search",
+            body,
+            consumer=None,
+            headers={"Authorization": "Bearer " + "z" * 40},
+        )
+        self.assertEqual(401, status)
+        gate.CONSUMERS_FILE = str(self.consumers) + ".missing"
+        status, payload, _ = self.call("POST", "/v2/search", body)
+        self.assertEqual(
+            (503, "SERVICE_UNAVAILABLE"), (status, payload["failure_class"])
+        )
+        self.assertEqual([], FakeApi.requests)
+
+    def test_only_listed_methods_and_paths_reach_the_api(self):
+        for method, path, code in (
+            ("POST", "/v1/scrape", 404),
+            ("POST", "/v2/agent", 404),
+            ("POST", "/v2/batch/scrape", 404),
+            ("GET", "/v2/crawl/ongoing", 404),
+            ("POST", "/admin/queues", 404),
+            ("GET", "/v2/scrape", 405),
+            ("POST", "//v2/scrape", 404),
+        ):
+            with self.subTest(path=path, method=method):
+                body = {"url": "https://example.com"} if method == "POST" else None
+                self.assertEqual(code, self.call(method, path, body)[0])
+        self.assertEqual([], FakeApi.requests)
+
+    def test_scope_is_per_consumer(self):
+        status, payload, _ = self.call(
+            "POST",
+            "/v2/crawl",
+            {"url": "https://example.com"},
+            consumer="openclaw",
+            headers={"Idempotency-Key": "k-openclaw-1"},
+        )
+        self.assertEqual((403, "POLICY_DENIED"), (status, payload["failure_class"]))
+
+    def test_unsafe_or_oversized_bodies_are_refused(self):
+        for label, path, body in (
+            (
+                "header",
+                "/v2/scrape",
+                {"url": "https://example.com", "headers": {"Cookie": "a"}},
+            ),
+            (
+                "actions",
+                "/v2/scrape",
+                {"url": "https://example.com", "actions": [{"type": "click"}]},
+            ),
+            (
+                "tls-off",
+                "/v2/scrape",
+                {"url": "https://example.com", "skipTlsVerification": True},
+            ),
+            (
+                "stealth",
+                "/v2/scrape",
+                {"url": "https://example.com", "proxy": "stealth"},
+            ),
+            ("private", "/v2/scrape", {"url": "http://10.0.0.1/"}),
+            ("home", "/v2/scrape", {"url": "https://grafana.hy.home.arpa/"}),
+            (
+                "format",
+                "/v2/scrape",
+                {"url": "https://example.com", "formats": ["json"]},
+            ),
+            ("search-limit", "/v2/search", {"query": "a", "limit": 100}),
+            (
+                "webhook",
+                "/v2/crawl",
+                {"url": "https://example.com", "webhook": "https://x.example"},
+            ),
+            ("crawl-limit", "/v2/crawl", {"url": "https://example.com", "limit": 1000}),
+            (
+                "robots",
+                "/v2/crawl",
+                {"url": "https://example.com", "ignoreRobotsTxt": True},
+            ),
+        ):
+            with self.subTest(label=label):
+                status, payload, _ = self.call(
+                    "POST", path, body, headers={"Idempotency-Key": f"k-{label}-1"}
+                )
+                self.assertEqual(
+                    (400, "POLICY_DENIED"), (status, payload["failure_class"])
+                )
+        status, _, _ = self.call("POST", "/v2/scrape", raw=b"{" + b" " * 40000 + b"}")
+        self.assertEqual(413, status)
+        self.assertEqual([], FakeApi.requests)
+
+    def test_bodies_are_normalized_and_caller_headers_dropped(self):
+        status, _, _ = self.call(
+            "POST",
+            "/v2/scrape",
+            {
+                "url": "https://example.com",
+                "proxy": "auto",
+                "storeInCache": True,
+                "maxAge": 99,
+            },
+            headers={"X-Consumer": "n8n", "X-Forwarded-For": "1.2.3.4"},
+        )
+        self.assertEqual(200, status)
+        sent = FakeApi.requests[-1]
+        self.assertEqual(
+            {
+                "url": "https://example.com",
+                "proxy": "basic",
+                "storeInCache": False,
+                "maxAge": 0,
+                "skipTlsVerification": False,
+            },
+            sent["body"],
+        )
+        names = {name.lower() for name in sent["headers"]}
+        self.assertFalse(names & {"authorization", "x-consumer", "x-forwarded-for"})
+
+    def test_search_keeps_its_server_deadline(self):
+        status, _, _ = self.call(
+            "POST", "/v2/search", {"query": "docker", "timeout": 60000}
+        )
+        self.assertEqual(200, status)
+        self.assertEqual(10000, FakeApi.requests[-1]["body"]["timeout"])
+
+    def test_crawl_receipts_replay_conflict_and_ownership(self):
+        body = {"url": "https://example.com", "limit": 5}
+        key = {"Idempotency-Key": "job-0001"}
+        self.assertEqual(400, self.call("POST", "/v2/crawl", body)[0])
+        first = self.call("POST", "/v2/crawl", body, headers=key)
+        self.assertEqual(200, first[0])
+        self.assertEqual(JOB, first[1]["id"])
+        self.assertNotIn("firecrawl-api", json.dumps(first[1]))
+        again = self.call("POST", "/v2/crawl", body, headers=key)
+        self.assertEqual(
+            (200, JOB, True), (again[0], again[1]["id"], again[1]["replayed"])
+        )
+        other = self.call("POST", "/v2/crawl", {**body, "limit": 6}, headers=key)
+        self.assertEqual(409, other[0])
+        self.assertEqual(1, sum(r["path"] == "/v2/crawl" for r in FakeApi.requests))
+        status, payload, _ = self.call("GET", f"/v2/crawl/{JOB}?skip=10")
+        self.assertEqual(200, status)
+        self.assertEqual(f"/v2/crawl/{JOB}?skip=10", FakeApi.requests[-1]["path"])
+        self.assertEqual(f"/v2/crawl/{JOB}?skip=10", payload["next"])
+        for method in ("GET", "DELETE"):
+            with self.subTest(method=method):
+                self.assertEqual(
+                    403, self.call(method, f"/v2/crawl/{JOB}", consumer="n8n")[0]
+                )
+        self.assertEqual(
+            404, self.call("GET", "/v2/crawl/1b4e28ba-2fa1-41d2-883f-0016d3cca427")[0]
+        )
+        self.assertEqual(400, self.call("GET", f"/v2/crawl/{JOB}?skip=x")[0])
+        self.assertEqual(200, self.call("DELETE", f"/v2/crawl/{JOB}")[0])
+
+    def test_a_lost_answer_is_kept_as_unknown_outcome(self):
+        gate.DEADLINES["crawl"] = 1
+        try:
+            FakeApi.hang = True
+            body = {"url": "https://example.com"}
+            key = {"Idempotency-Key": "job-lost-1"}
+            status, payload, _ = self.call("POST", "/v2/crawl", body, headers=key)
+            self.assertEqual(
+                (504, "UNKNOWN_OUTCOME"), (status, payload["failure_class"])
+            )
+            FakeApi.hang = False
+            sent = len(FakeApi.requests)
+            status, payload, _ = self.call("POST", "/v2/crawl", body, headers=key)
+            self.assertEqual(409, status)
+            self.assertEqual("UNKNOWN_OUTCOME", payload["receipt_state"])
+            self.assertEqual(sent, len(FakeApi.requests))
+        finally:
+            gate.DEADLINES["crawl"] = 15
+
+    def test_ledger_failure_closes_crawl_paths(self):
+        self.ledger.broken = True
+        status, payload, _ = self.call(
+            "POST",
+            "/v2/crawl",
+            {"url": "https://example.com"},
+            headers={"Idempotency-Key": "job-down-1"},
+        )
+        self.assertEqual(
+            (503, "SERVICE_UNAVAILABLE"), (status, payload["failure_class"])
+        )
+        self.assertEqual(503, self.call("GET", f"/v2/crawl/{JOB}")[0])
+        self.assertEqual([], FakeApi.requests)
+
+    def test_consumer_rate_is_bounded(self):
+        statuses = [
+            self.call("POST", "/v2/search", {"query": f"q{i}"}, consumer="n8n")[0]
+            for i in range(gate.CONSUMER_RATE + 1)
+        ]
+        self.assertEqual([200] * gate.CONSUMER_RATE, statuses[:-1])
+        status, payload, response = self.call(
+            "POST", "/v2/search", {"query": "q"}, consumer="n8n"
+        )
+        self.assertEqual((429, "DEFERRED"), (status, payload["failure_class"]))
+        self.assertTrue(response.getheader("Retry-After"))
+
+    def test_logs_carry_no_query_or_url(self):
+        captured = io.StringIO()
+        with contextlib.redirect_stderr(captured):
+            self.call("POST", "/v2/search", {"query": "very-private-term"})
+            self.call("POST", "/v2/scrape", {"url": "https://example.com/private/path"})
+        text = captured.getvalue()
+        self.assertIn("consumer=hermes", text)
+        self.assertNotIn("very-private-term", text)
+        self.assertNotIn("/private/path", text)
+
+
+class FirecrawlGateDeclarationTests(unittest.TestCase):
+    def test_gate_service_route_and_ledger_declarations(self):
+        services = yaml.safe_load(COMPOSE.read_text())["services"]
+        gate_service = services["firecrawl-gate"]
+        self.assertNotIn("ports", gate_service)
+        labels = gate_service["labels"]
+        self.assertEqual("true", labels["traefik.enable"])
+        self.assertEqual("firecrawl_api_ingress_net", labels["traefik.docker.network"])
+        self.assertTrue(
+            labels["traefik.http.routers.firecrawl-api.middlewares"].startswith(
+                "gateway-machine-chain@file"
+            )
+        )
+        self.assertNotIn("retry", json.dumps(labels).lower())
+        self.assertIn("firecrawl_gate_consumers", gate_service["secrets"])
+        self.assertIn("firecrawl_gate_db_password", gate_service["secrets"])
+        sql = LEDGER_SQL.read_text()
+        for marker in ("CREATE SCHEMA", "firecrawl_gate", "UNKNOWN_OUTCOME", "REVOKE"):
+            self.assertIn(marker, sql)
+
+
+if __name__ == "__main__":
+    unittest.main()
