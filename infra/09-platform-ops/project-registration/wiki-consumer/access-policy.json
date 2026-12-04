@@ -14,7 +14,7 @@
     {"id": "user-ui", "kind": "user", "auth": "keycloak-sso", "hosts": ["A", "B"], "routes": ["ui"], "scopes": [], "grants": {"documents": ["read"]}},
     {"id": "operator", "kind": "user", "auth": "keycloak-sso", "hosts": ["A"], "routes": ["ui", "admin"], "scopes": ["wiki:admin"], "grants": {"documents": ["read"], "sources": ["read", "write"], "jobs": ["read", "write"]}},
     {
-      "id": "client-hermes-a", "kind": "machine", "client": "CL-HERMES-A", "auth": "bearer", "hosts": ["A"], "routes": ["mcp", "retrieval"],
+      "id": "client-hermes-a", "kind": "machine", "client": "CL-HERMES-B", "auth": "bearer", "hosts": ["B"], "routes": ["mcp", "retrieval"],
       "scopes": ["wiki:search", "wiki:evidence"], "grants": {"documents": ["read"]},
       "credential": {"ref": "secret/data/projects/hy-home-llm-wiki/clients/hermes-a", "ttl_days": 90, "rotation": "issue a second token, switch the Hermes MCP header, then delete the old hash", "revocation": "delete its hash from client-token-hashes; the API refuses it on the next request"}
     },
@@ -60,7 +60,7 @@
   "handoffs": {
     "NET-W02": {"route": "wiki.hy.home.arpa through Traefik to the Wiki API service", "from_B": ["ui", "mcp", "retrieval"], "A_only": ["jobs", "admin"], "notes": "the router sends no SSO for machine routes; bearer checks stay in the app"},
     "NET-W03": [
-      {"client": "CL-HERMES-A", "transport": "MCP streamable-http (hermes mcp add --url ... --auth header)", "url": "https://wiki.hy.home.arpa/mcp", "ca": "HOME mkcert root CA, SHA-256 25:32:26:DD:37:10:C0:FD:C5:07:E6:F5:28:AF:5A:40:8C:CA:E2:A8:98:89:A8:03:F3:0F:9A:D6:C1:F7:BF:FA", "auth_ref": "secret/data/projects/hy-home-llm-wiki/clients/hermes-a", "scopes": ["wiki:search", "wiki:evidence"], "tools": ["wiki_search", "wiki_evidence"], "timeout_seconds": 30, "errors": ["NO_EVIDENCE", "TIME_SCOPE_UNRESOLVED", "AUTH_DENIED", "AUTH_UNAVAILABLE", "SEARCH_ERROR"], "revocation_test": "after the hash is deleted, wiki_search returns AUTH_DENIED"},
+      {"client": "CL-HERMES-B", "transport": "MCP streamable-http (hermes mcp add --url ... --auth header)", "url": "https://wiki.hy.home.arpa/mcp", "ca": "HOME mkcert root CA, SHA-256 25:32:26:DD:37:10:C0:FD:C5:07:E6:F5:28:AF:5A:40:8C:CA:E2:A8:98:89:A8:03:F3:0F:9A:D6:C1:F7:BF:FA", "auth_ref": "secret/data/projects/hy-home-llm-wiki/clients/hermes-a", "scopes": ["wiki:search", "wiki:evidence"], "tools": ["wiki_search", "wiki_evidence"], "timeout_seconds": 30, "errors": ["NO_EVIDENCE", "TIME_SCOPE_UNRESOLVED", "AUTH_DENIED", "AUTH_UNAVAILABLE", "SEARCH_ERROR"], "revocation_test": "after the hash is deleted, wiki_search returns AUTH_DENIED"},
       {"client": "CL-OPENCLAW-B", "transport": "MCP streamable-http (openclaw mcp add --url ... --header Authorization=...)", "url": "https://wiki.hy.home.arpa/mcp", "ca": "HOME mkcert root CA as for NET-W03-H03; never --ssl-verify false", "auth_ref": "secret/data/projects/hy-home-llm-wiki/clients/openclaw-b", "scopes": ["wiki:search", "wiki:evidence"], "tools": ["wiki_search", "wiki_evidence"], "timeout_seconds": 30, "errors": ["NO_EVIDENCE", "TIME_SCOPE_UNRESOLVED", "AUTH_DENIED", "AUTH_UNAVAILABLE", "SEARCH_ERROR"], "revocation_test": "after the hash is deleted, wiki_search returns AUTH_DENIED"}
     ]
   }

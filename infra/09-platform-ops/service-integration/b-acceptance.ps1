@@ -37,7 +37,8 @@ $Cases = @(
   Case 'airflow-apiserver/router/airflow' 'airflow' '/' @(200)
   Case 'n8n/router/n8n' 'n8n' '/' @(200)
   Case 'storybook-mcp/router/storybook-mcp' 'storybook-mcp' '/mcp' @(401)
-  Case 'file/hermes.yml/hermes-dashboard' 'hermes' '/' @(302)
+  # The Hermes dashboard and its route are retired (SPEC-0276 TSK-0036).
+  Case 'hermes/dashboard-retired' 'hermes' '/' @(404)
   # Optional profiles that do not run on HOME today.
   foreach ($h in 'neo4j','opensearch','opensearch-dashboard','pushgateway','flower','open-notebook') {
     Case "$h/inactive" $h '/' @(404)
@@ -57,11 +58,14 @@ $Cases = @(
   Case 'file/blog-export.yml/blog-export-read' 'blog-export' '/v1/exports' @(401)
   Case 'file/blog-export.yml/blog-export-ack' 'blog-export' "/v1/exports/$Uuid/acks" @(401) 'POST'
   Case 'file/openclaw-otlp.yml/openclaw-otlp' 'otlp' '/v1/traces' @(401) 'POST'
+  Case 'file/hermes-otlp.yml/hermes-otlp' 'hermes-otlp' '/v1/traces' @(401) 'POST'
+  # Hermes runs on B (SPEC-0276 TSK-0036): its webhook passes the source allowlist
+  # and stops at n8n header authentication.
+  Case 'file/hermes-webhook.yml/hermes-blog-ingestion-webhook' 'n8n' '/webhook/hermes-blog-ingestion' @(401,403) 'POST'
   # A-only routes: refused from B, also with a forged forwarded header.
   Case 'file/blog-export.yml/blog-attestation' 'blog-export' "/v1/ingestions/$Uuid/attestations" @(403) 'POST'
   Case 'file/blog-export.yml/blog-attestation-read' 'blog-export' '/v1/attestation-queue' @(403)
   Case 'forged-xff/blog-attestation-read' 'blog-export' '/v1/attestation-queue' @(403) 'GET' '' @{ 'X-Forwarded-For' = $A; 'X-Real-IP' = $A }
-  Case 'file/hermes-webhook.yml/hermes-blog-ingestion-webhook' 'n8n' '/webhook/hermes-blog-ingestion' @(403) 'POST'
 )
 
 # HttpClient with redirects off returns 3xx as a response; Invoke-WebRequest
