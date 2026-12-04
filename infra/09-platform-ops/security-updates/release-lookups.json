@@ -63357,6 +63357,29 @@
           "candidate_version": null
         }
       },
+      "firecrawl-gate": {
+        "reviewed_subject": {
+          "declaration": "hyhome/firecrawl-gate:2.11.162-local",
+          "source_input_sha256": "5f848d8f9504c57cc58236b1eff662c51d009a9466eece65f5532f0363ca2bb5",
+          "assessment_version": "1.31.6",
+          "version_binding_note": "Added by SPEC-0276 TSK-0034 stage 2 after this review round; no advisory review of this subject exists in it."
+        },
+        "security_applicability": "UNKNOWN",
+        "source_action": "defer",
+        "advisory_refs": [
+          "https://api.github.com/advisories?ecosystem=pip&affects=pg8000"
+        ],
+        "coverage_limits": "This 2026-11-11 round queried no source for the local firecrawl-gate build (python:3.15.2-alpine with pg8000 1.31.6); its later lookup is sec01_fresh_review_20261204_gate. Full-image, base and transitive status is unverified.",
+        "reason": "Added by SPEC-0276 TSK-0034 without an advisory review; every artifact field stays UNKNOWN or NOT_RUN.",
+        "latest_disposition": {
+          "action": "defer",
+          "target_retained": "1.31.6",
+          "observed_latest": "UNKNOWN",
+          "previous_gate_missing": true,
+          "reason": "No release or advisory lookup was run for this subject.",
+          "next_action": "Run the SEC01 official-source review for this subject before any update or acceptance claim."
+        }
+      },
       "firecrawl-nuq-postgres": {
         "reviewed_subject": {
           "declaration": "hyhome/firecrawl-nuq-postgres:2.11.162-local",
@@ -79885,6 +79908,38 @@
           "release_url": "https://github.com/rabbitmq/rabbitmq-server/releases",
           "current_declared": "rabbitmq:4.2-alpine@sha256:141cd54f7bafc0b70c286c2683c0e8587f82731246d2af6d8bc273197a18333b",
           "decision": "defer"
+        }
+      }
+    }
+  },
+  "sec01_fresh_review_20261204_gate": {
+    "task": "SPEC-0276-TSK-0034",
+    "reviewed_at": "2026-12-04T06:00:00+00:00",
+    "collected_at": "2026-12-04T06:00:00+00:00",
+    "meaning": "Official release and advisory lookups for the firecrawl-gate build added by SPEC-0276 TSK-0034 stage 2: PyPI release data for pg8000 and its dependencies and the GitHub advisory database, queried on 2026-12-04. Registry digests, signatures, SBOMs, scans and the Alpine base are not covered.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "firecrawl-gate": {
+        "component": "pg8000",
+        "current_version": "1.31.6",
+        "latest_version": "1.31.8",
+        "latest_published_at": "2026-12-03T22:19:16Z",
+        "release_url": "https://pypi.org/project/pg8000/1.31.6/",
+        "advisory_sources": [
+          "https://api.github.com/advisories?ecosystem=pip&affects=pg8000",
+          "https://api.github.com/advisories?ecosystem=pip&affects=scramp",
+          "https://api.github.com/advisories?ecosystem=pip&affects=python-dateutil"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "pg8000 1.31.6 (2026-10-26) is the latest release past the seven-day wait (1.31.8 was published 2026-12-03) and is above the fixed version of GHSA-wq2g-r956-j8cc (<= 1.31.4); scramp 1.5.0, asn1crypto 1.5.1 and python-dateutil 4.0.0 have no published GitHub advisory; the base python:3.15.2-alpine is reviewed in its own rows. Alpine OS packages are not covered.",
+        "previous_row_fields": {
+          "target_version": "1.31.6",
+          "latest_version": "1.31.8",
+          "checked_at": "2026-12-04T06:00:00+00:00",
+          "release_url": "https://pypi.org/project/pg8000/1.31.6/",
+          "current_declared": "hyhome/firecrawl-gate:2.11.162-local",
+          "decision": "not-affected"
         }
       }
     }
