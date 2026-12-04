@@ -1,0 +1,168 @@
+---
+title: "Firecrawl Recovery Runbook"
+version: "1.0.0"
+type: "operation/runbook"
+status: "draft"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+updated: "2026-12-04"
+layer: "operations"
+artifact_id: "RUN-0113"
+parent_ids:
+- "GDE-0113"
+created: "2026-12-04"
+next_review_at: "2027-06-04"
+---
+
+# Firecrawl Recovery Runbook
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the runbook payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Trigger and Scope
+
+##### Trigger
+
+Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 때, 또는 수집·검색이 실패할 때.
+
+##### Targets
+
+`infra/08-ai/firecrawl/docker-compose.yml`의 여섯 서비스와 그 volume(`firecrawl-nuq-postgres-data`,
+`firecrawl-redis-data`, `firecrawl-rabbitmq-data`).
+
+#### Preflight
+
+##### Authority
+
+기동·재생성·빌드는 `@buenhyden`의 승인을 받는다.
+
+###### Execution Boundary
+<!-- core-payload-level:4 -->
+대상은 Firecrawl 서비스로 한정한다. 다른 서비스의 재생성이 필요하면 별도로 승인받는다.
+비밀 값은 화면·인자·로그에 내지 않는다.
+
+##### Environment
+
+비밀 파일 네 개가 `secrets/tools/firecrawl/`에 있어야 한다(`firecrawl_nuq_db_password`,
+`firecrawl_rabbitmq_password`, `firecrawl_redis_password`, `firecrawl_redis_inspector_password`, 각각
+16자 이상 영숫자). owner가 만든다.
+
+###### Service lifecycle prerequisites
+<!-- core-payload-level:4 -->
+기동 순서는 egress·저장소 → Playwright → API다(`depends_on`이 healthy를 기다린다).
+
+#### Procedure
+
+##### Steps
+
+| Step | Action | Expected Result | On Failure |
+| --- | --- | --- | --- |
+| 1 | 빌드: SSD 빌더로 하나씩 빌드하고 I/O 압력을 감시한다 | 세 이미지 생성, 60초 평균 I/O 압력 50% 이하 | 빌드를 중단하고 원인을 기록한다 |
+| 2 | 기동: dry-run으로 대상을 확인한 뒤 `--no-build`로 기동한다 | 여섯 서비스 healthy | 이전 상태로 되돌린다 |
+| 3 | 진단: health, 내부 scrape·search, egress 로그 | liveness 200, 수집 성공 | 중단 조건을 따른다 |
+| 4 | 설정 확인: PostgreSQL SHOW | 명령줄 값이 적용됨 | 재생성 전 원인을 확인한다 |
+
+###### 진단과 복구 단계
+<!-- core-payload-level:4 -->
+1. 빌드한다. Docker 데이터 디스크가 HDD라 `pnpm install`의 작은 파일 쓰기가 디스크를 포화시킨다
+   (2026-12-04, I/O 압력 60~70%, 다른 DB의 COMMIT이 멈춤). BuildKit 상태를 SSD에 둔 임시 빌더를 쓴다.
+
+   ```bash
+   d=$HOME/.cache/hy-home-buildkit-ssd; mkdir -p "$d"
+   docker volume create --driver local --opt type=none --opt o=bind --opt device="$d" buildx_buildkit_fcssd0_state
+   docker buildx create --name fcssd --driver docker-container --bootstrap
+   cd infra/08-ai/firecrawl
+   docker buildx build --builder fcssd --load -t hyhome/firecrawl-api:2.11.162-local -f api.Dockerfile .
+   ```
+
+   빌드하는 동안 `/proc/pressure/io`의 `avg60`이 50%를 3분 넘게 넘으면 중단한다. 끝나면
+   `docker buildx rm fcssd`와 volume·디렉터리를 지운다.
+2. 기동한다.
+
+   ```bash
+   docker compose --profile firecrawl up -d --no-deps --dry-run firecrawl-egress firecrawl-nuq-postgres firecrawl-redis firecrawl-rabbitmq firecrawl-playwright firecrawl-api
+   docker compose --profile firecrawl up -d --no-deps --no-build firecrawl-egress firecrawl-nuq-postgres firecrawl-redis firecrawl-rabbitmq firecrawl-playwright firecrawl-api
+   ```
+
+3. 진단한다. `docker exec firecrawl-api curl -fsS http://127.0.0.1:3002/v0/health/liveness`,
+   NuQ worker는 `:3006/health`. 수집 실패는 `docker logs firecrawl-egress`의 거부 사유를 본다.
+4. PostgreSQL 설정을 확인한다. nuq.sql의 `ALTER SYSTEM`보다 명령줄 값이 우선이어야 한다.
+
+   ```bash
+   docker exec firecrawl-nuq-postgres psql -U postgres -Atc 'show max_wal_size; show shared_buffers; show max_connections'
+   ```
+
+5. 상태 보존을 확인한다. 작은 crawl을 접수하고 저장소와 API를 재시작한 뒤 같은 job ID로 상태를 조회한다.
+
+##### Stop Conditions
+
+host 포트 게시, internal 망 밖의 연결, 공유 저장소 사용, 비밀 노출, I/O 압력 지속, 예상 밖 출력이면 중단한다.
+
+#### Verification
+
+##### Expected Results
+
+###### Service Checks
+<!-- core-payload-level:4 -->
+여섯 서비스가 healthy이고, `docker port`가 비어 있으며, 내부 scrape·search가 성공하고, metadata·사설
+주소·만료 TLS 대상은 실패한다.
+
+###### Evidence
+<!-- core-payload-level:4 -->
+명령, 시각, health 상태, 결과 건수와 오류 코드만 기록한다. 검색어와 수집 본문은 기록하지 않는다.
+
+##### Unverified Conditions
+
+- access gate 경유 호출과 소비자 연결: TSK-0034 2단계.
+- prefetch(3011)·reconciler(3012) 관측 포트: 아직 응답을 확인하지 못했다.
+- 백업·복원 순서와 RPO/RTO: D-OBS 인계.
+
+#### Escalation
+
+##### Next Owner
+
+공개 노출, 공유 저장소 접근, 복구 실패이면 중단하고 @buenhyden에게 정제된 증거로 넘긴다.
+
+##### Recovery or Forward Repair
+
+이전 이미지와 Compose로 되돌린 뒤 재생성한다. volume은 지우지 않는다. 불확실한 작업은 자동으로 다시
+접수하지 않는다.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.

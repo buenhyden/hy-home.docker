@@ -1,0 +1,135 @@
+---
+title: "Firecrawl Operations Policy"
+version: "1.0.0"
+type: "operation/policy"
+status: "draft"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+updated: "2026-12-04"
+layer: "operations"
+artifact_id: "POL-0113"
+parent_ids:
+- "REQ-0009"
+created: "2026-12-04"
+next_review_at: "2027-06-04"
+---
+
+# Firecrawl Operations Policy
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the policy payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Purpose and Scope
+
+##### Objective
+
+Firecrawl은 임의 공개 URL을 가져오는 SSRF 가능 서비스다. 고정 판본과 검토된 패치로 빌드하고,
+전용 저장소와 전용 egress만으로 격리해 운영한다.
+
+###### Authority
+<!-- core-payload-level:4 -->
+- [Firecrawl Usage Guide](../../01.guides/09.ai-and-search/0113-firecrawl.md)
+- ['Service Interface Network Policy'](../02.gateway-and-networking/0111-service-interface-network.md)
+- [Firecrawl Compose source](../../../../infra/08-ai/firecrawl/docker-compose.yml)
+
+##### Applies To
+
+이미지 빌드·판본, profile 선택, 망 배치, 저장소, 비밀, 소비자 연결, 제거.
+
+###### Exclusions
+<!-- core-payload-level:4 -->
+access gate와 Traefik 경로(TSK-0034 2단계), 서버 소유 profile과 차단 분류(3단계)는 이후 개정에서 다룬다.
+
+#### Rules
+
+##### Requirements
+
+| Rule ID | Condition | Requirement | Enforcement | Evidence |
+| --- | --- | --- | --- | --- |
+| POL-0113-R1 | 항상 | 필수: 자체 `firecrawl` profile로 선택한다 | `tests.validation.test_firecrawl_stack` | none |
+| POL-0113-R2 | 이미지 | 필수: API·Playwright·NuQ PostgreSQL은 고정 commit `7666c1f`(tag `v2.11.162`) 소스와 `patches/`로 빌드하고 기반 이미지는 digest로 고정한다. floating tag나 `latest` 이미지를 쓰지 않는다 | `tests.validation.test_firecrawl_stack` | none |
+| POL-0113-R3 | host 포트 게시 | 금지: 모든 Firecrawl 서비스의 host 포트 게시 | `tests.validation.test_firecrawl_stack` | none |
+| POL-0113-R4 | 망 | 필수: API·Playwright·저장소는 internal 망에만 두고, 공개 웹으로는 `firecrawl-egress`만 나간다. API·Playwright의 DNS는 egress(`10.250.201.2`)다 | `tests.validation.test_firecrawl_stack` | none |
+| POL-0113-R5 | 저장소 | 필수: 전용 `firecrawl-nuq-postgres`·`firecrawl-redis`·`firecrawl-rabbitmq`를 쓴다. 공유 `mng-db`·`mng-valkey`를 쓰지 않는다 | `tests.validation.test_firecrawl_stack` | none |
+| POL-0113-R6 | 검색 | 필수: 내장 DuckDuckGo만 쓴다. `SEARXNG_ENDPOINT`·`FIRE_ENGINE_BETA_URL`·`TEST_SUITE_SELF_HOSTED`는 설정하지 않는다 | `tests.validation.test_firecrawl_stack` | none |
+| POL-0113-R7 | 동시성 | 필수: `NUQ_WORKER_COUNT=1`, Playwright `MAX_CONCURRENT_PAGES=1`, `SCRAPE_MAX_ATTEMPTS=2` | `tests.validation.test_firecrawl_stack` | none |
+| POL-0113-R8 | 비밀 | 필수: 저장소 비밀번호는 Docker secret 파일에서만 읽어 환경에 넣고 argv·로그·추적 파일에 남기지 않는다 | `tests.validation.test_firecrawl_stack` | none |
+| POL-0113-R9 | 로그 | 금지: 검색어·URL 경로와 query·헤더·쿠키·자격을 로그에 남기는 것 | 수동 | none |
+| POL-0113-R10 | 빌드 | 필수: HOME에서 빌드할 때는 BuildKit 상태를 SSD에 둔 임시 빌더를 쓰고 I/O 압력을 감시한다(RUN-0113). Docker 데이터 디스크(HDD)에서 직접 빌드하지 않는다 | 수동 | none |
+| POL-0113-R11 | 소비자 | 금지: access gate 없이 Firecrawl API를 소비자에게 여는 것 | `tests.validation.test_firecrawl_stack` | none |
+
+- 공유 저장소를 쓰지 않는 이유: NuQ는 PostgreSQL 17과 pg_cron, 큰 `ALTER SYSTEM`이 필요하고, Firecrawl의
+  Redis 키에는 공통 접두사가 없어 공유 valkey의 접두사 ACL로 격리할 수 없다.
+- 소비자는 Hermes·OpenClaw·n8n(사용자 결정, 2026-12-04)이며 access gate가 생긴 뒤 연결한다.
+
+##### Exceptions
+
+###### Exception Conditions
+<!-- core-payload-level:4 -->
+없음: 이 정책은 예외를 두지 않는다.
+
+###### Approval and Review
+<!-- core-payload-level:4 -->
+없음: 승인할 예외가 없다.
+
+#### Enforcement
+
+##### Mechanisms
+
+`tests.validation.test_firecrawl_stack`이 profile·이미지 고정·게시 없음·망·DNS·전용 저장소·검색 설정·
+동시성·비밀 전달을 정적으로 확인한다. 런타임 확인은 [runbook](../../03.runbooks/09.ai-and-search/0113-firecrawl.md)을 따른다.
+
+##### Limits
+
+- 로그 가림(R9)과 빌드 장소(R10)는 패치 검토와 runbook 절차에 의존한다.
+- 정적 검사는 실제 egress 거부나 수집 성공을 증명하지 않는다.
+
+#### Ownership
+
+##### Owner
+
+책임 소유자는 **@buenhyden**이다.
+
+##### Review Triggers
+
+- [Guide](../../01.guides/09.ai-and-search/0113-firecrawl.md) (`GDE-0113`)
+- [Runbook](../../03.runbooks/09.ai-and-search/0113-firecrawl.md) (`RUN-0113`)
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.

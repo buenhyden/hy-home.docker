@@ -65,6 +65,7 @@ AI와 검색의 상황별 전제, 명령, 기대 결과, 중단 조건, 검증�
 | `0081-comfyui.md` | 퇴역한 ComfyUI의 재도입·복원 순서를 다룬다. 실행 중인 서비스의 런북이 아니다. |
 | `0091-crawl4ai.md` | 이 런북은 OPTIONAL `crawl4ai`(`crawl4ai`, `crawl4ai-egress`, profile `crawl4ai`)의 시작 실패, 토큰 노출, 메모리 압박 대응과 consumer 연결·해제, 제거 절차를 다룬다. |
 | `0110-searxng.md` | 이 런북은 공유 `searxng`(profile `searxng`)의 기동 실패, 소비자의 연결 거부, 빈 검색 결과, 소비자 연결·해제와 제거를 다룬다. |
+| `0113-firecrawl.md` | Firecrawl 빌드(SSD 빌더)·기동·진단·설정 확인 절차다. |
 | `0112-llm-wiki.md` | 이 런북은 독립 LLM Wiki(project `hy-home-llm-wiki`)의 서버 B 모델·Wiki 앱 경보 대응과 독립 대상 복원 순서를 다룬다. |
 
 ###### Current Items
@@ -80,6 +81,7 @@ AI와 검색의 상황별 전제, 명령, 기대 결과, 중단 조건, 검증�
 | [ComfyUI Runbook](0081-comfyui.md) | `RUN-0081` | 퇴역한 ComfyUI의 재도입·복원 순서를 다룬다. 실행 중인 서비스의 런북이 아니다. |
 | [Crawl4AI Recovery Runbook](0091-crawl4ai.md) | `RUN-0091` | 이 런북은 OPTIONAL `crawl4ai`(`crawl4ai`, `crawl4ai-egress`, profile `crawl4ai`)의 시작 실패, 토큰 노출, 메모리 압박 대응과 consumer 연결·해제, 제거 절차를 다룬다. |
 | [SearXNG Recovery Runbook](0110-searxng.md) | `RUN-0110` | 이 런북은 공유 `searxng`(profile `searxng`)의 기동 실패, 소비자의 연결 거부, 빈 검색 결과, 소비자 연결·해제와 제거를 다룬다. |
+| [Firecrawl Recovery Runbook](0113-firecrawl.md) | `RUN-0113` | Firecrawl 빌드(SSD 빌더)·기동·진단·설정 확인 절차다. |
 | [LLM Wiki Operations Runbook](0112-llm-wiki.md) | `RUN-0112` | 이 런북은 독립 LLM Wiki(project `hy-home-llm-wiki`)의 서버 B 모델·Wiki 앱 경보 대응과 독립 대상 복원 순서를 다룬다. |
 
 ###### Classification
