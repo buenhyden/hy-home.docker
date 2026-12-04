@@ -187,6 +187,8 @@ services:
     image: hyhome/firecrawl-nuq-postgres:2.11.162-local
     container_name: firecrawl-nuq-postgres
     hostname: firecrawl-nuq-postgres
+    group_add:
+      - '${SECRETS_GID:-1000}'
     # The official entrypoint re-owns the data directory and drops to postgres.
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, KILL, SETGID, SETUID]
     cpus: '0.75'

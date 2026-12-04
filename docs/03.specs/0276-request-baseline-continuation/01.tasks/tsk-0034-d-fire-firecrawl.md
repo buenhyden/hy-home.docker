@@ -100,10 +100,13 @@ GDE, POL and RUN-0113 (`0113-firecrawl.md`) are added and link the Compose file 
 | E08 | AC-0035 | W34 | automated | Branch head | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_firecrawl_stack` | 0 | PASS | Services, profile, ports, pins, patch steps, networks, stores, settings, secrets, patch markers | true | - |
 | E09 | AC-0035 | W34 | automated | Branch head | Python 3.12 (.venv) | Supply-chain, tech-stack, compose-baseline, p02, interface-policy and workflow-contract suites; `check-interface-policy.py`; `check-operations-catalog.py`; `check-supply-chain-policy.py --check`; document metadata and links | 0 | PASS | 326 tests (31 opt-in skips NOT_RUN); 92 services, 159 interfaces, 0 violations; catalog PASS; metadata 0 violations | true | - |
 | E10 | AC-0035 | W34 | automated | Branch head before the owner's registry rows | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_secret_catalog_contract` | 1 | FAIL | `catalog_public_source_drift`: AI-017 to AI-020 not yet in the public registry | true | - |
+| E11 | AC-0035 | W34 | automated | PR #1456 head `cfe8bfca4` | GitHub Actions `CI Quality Gates` run 47247899440 | `candidate-core` | 1 | FAIL | Compose controls: `firecrawl-nuq-postgres` had `cap_add` without an exception and no secrets group | true | - |
+| E12 | AC-0035 | W34 | automated | Branch with the group and the exception | `check-template-security-baseline.sh` (compose controls) | `bash scripts/validation/check-template-security-baseline.sh` | 0 | PASS | 18 scopes, 248 services, 0 findings | true | - |
+| E13 | AC-0035 | W34 | observation | HOME, 02:19Z | Docker Compose | Dry run, then `up -d --no-deps firecrawl-nuq-postgres`; scrape | 0 | PASS | Healthy with group 1000; the API restarted with it and answered a scrape 200 | true | - |
 
 ##### Resolution Links
 
-E01 (HDD saturation) was repaired by moving the builds to the SSD builder under a watchdog, observed in E02; the procedure differs, so it is not a formal resolution. E10 waits for the owner's registry rows and a rerun of the same suite.
+E01 (HDD saturation) was repaired by moving the builds to the SSD builder under a watchdog, observed in E02; the procedure differs, so it is not a formal resolution. E10 waits for the owner's registry rows and a rerun of the same suite. E11 waits for the hosted rerun of the same check; E12 is the local compose-controls check behind it.
 
 #### Acceptance Decision
 
@@ -111,7 +114,7 @@ E01 (HDD saturation) was repaired by moving the builds to the SSD builder under 
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0035 | accept | pending | E02,E03,E04,E05,E06,E07,E08,E09 | #remaining-conditions | - | @buenhyden | - |
+| AC-0035 | accept | pending | E02,E03,E04,E05,E06,E07,E08,E09,E12,E13 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
