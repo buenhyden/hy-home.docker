@@ -776,6 +776,10 @@ def _report_roots() -> set[str]:
         # Git Bash exports TMPDIR as /c/...; only drive paths convert (see acl_policy).
         tmpdir = acl_policy.msys_to_windows(tmpdir)
         roots.update(os.environ.get(name, "") for name in ("TEMP", "TMP"))
+        # Git Bash mktemp sets no ACL, so a report directory inherits its parent's.
+        # The owner creates this root once with a protected private DACL; the usual
+        # temp roots may grant other accounts read (CodexSandboxUsers on server B).
+        roots.add(str(HERMES_HOME / "cache" / "research-tmp"))
     roots.add(tmpdir)
     return {os.path.normpath(root) for root in roots if os.path.isabs(root)}
 
