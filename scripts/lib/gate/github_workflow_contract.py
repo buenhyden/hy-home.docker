@@ -59,6 +59,9 @@ _ROUTE_STEP: Final = {
     "run": (
         "export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_NO_REPLACE_OBJECTS=1\n"
         "export TRUSTED_GIT_PATH=/usr/bin/git\n"
+        'python_path="$(/usr/bin/readlink -f -- "$(type -P python3)")"\n'
+        'test -n "$python_path" && test -x "$python_path"\n'
+        '/usr/bin/chmod go-w -- "$python_path"\n'
         'test "$GITHUB_EVENT_NAME" = pull_request\n'
         '[[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]\n'
         r"""mapfile -t parents < <("$TRUSTED_GIT_PATH" cat-file commit "$GITHUB_SHA" | /usr/bin/sed -n '/^$/q; s/^parent \([0-9a-f]\{40\}\)$/\1/p')"""
@@ -66,7 +69,7 @@ _ROUTE_STEP: Final = {
         'test "${#parents[@]}" -eq 2\n'
         'export TRUSTED_EVENT_NAME="$GITHUB_EVENT_NAME" TRUSTED_MERGE_SHA="$GITHUB_SHA"\n'
         'export TRUSTED_BASE_SHA="${parents[0]}" TRUSTED_HEAD_SHA="${parents[1]}"\n'
-        '/usr/bin/python3 -ES scripts/validation/run-ci-gate.py --profile changed --job candidate-documents --routing >> "$GITHUB_OUTPUT"\n'
+        '"$python_path" -ES scripts/validation/run-ci-gate.py --profile changed --job candidate-documents --routing >> "$GITHUB_OUTPUT"\n'
     ),
 }
 _CANDIDATE_OUTPUTS: Final = {
@@ -1193,7 +1196,19 @@ def _workflow_projection_findings(
                     )
                 )
         elif raw_job_id == ROUTING_JOB:
-            if steps != [checkout, _ROUTE_STEP]:
+            # Routing runs the interpreter the candidate jobs set up, so it
+            # carries the same pin instead of the runner's system Python.
+            core = raw_jobs.get("candidate-core")
+            core_steps = core.get("steps") if isinstance(core, dict) else None
+            python_setup = next(
+                (
+                    step
+                    for step in core_steps or ()
+                    if isinstance(step, dict) and step.get("name") == "Set up Python"
+                ),
+                None,
+            )
+            if python_setup is None or steps != [checkout, python_setup, _ROUTE_STEP]:
                 findings.append(
                     _finding(
                         "workflow-gate-projection-mismatch",
@@ -1473,6 +1488,87 @@ def _finding(code: str, path: str, message: str) -> WorkflowFinding:
     return WorkflowFinding(code=code, path=path, message=message)
 
 
+_PYTHON_PIN: Final = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+\Z")
+_SYSTEM_PYTHON: Final = re.compile(r"(?:^|\s)(?:/usr/bin/)?python3?\s")
+
+
+def _python_interpreter_findings(
+    documents: tuple[WorkflowDocument, ...],
+) -> list[WorkflowFinding]:
+    """Every job that runs Python first sets up one exact CPython (D-CI).
+
+    All workflows share one pin; ci-quality.yml carries it and every other
+    setup step is a consumer copy that must match.
+    """
+    findings: list[WorkflowFinding] = []
+    pins: set[str] = set()
+    for document in documents:
+        jobs = document.data.get("jobs")
+        if not isinstance(jobs, dict):
+            continue
+        for job_id, job in jobs.items():
+            steps = job.get("steps") if isinstance(job, dict) else None
+            if not isinstance(steps, list):
+                continue
+            set_up = False
+            for step in steps:
+                if not isinstance(step, dict):
+                    continue
+                uses = step.get("uses")
+                if isinstance(uses, str) and uses.startswith("actions/setup-python@"):
+                    options = step.get("with")
+                    pin = (
+                        options.get("python-version")
+                        if isinstance(options, dict)
+                        else None
+                    )
+                    if (
+                        not isinstance(options, dict)
+                        or set(options) != {"python-version"}
+                        or not isinstance(pin, str)
+                        or not _PYTHON_PIN.fullmatch(pin)
+                    ):
+                        findings.append(
+                            _finding(
+                                "workflow-python-pin-mismatch",
+                                document.path,
+                                f"job {job_id} must set up one exact CPython version",
+                            )
+                        )
+                    else:
+                        pins.add(pin)
+                    set_up = True
+                run = step.get("run")
+                if not isinstance(run, str) or "python" not in run:
+                    continue
+                if not set_up:
+                    findings.append(
+                        _finding(
+                            "workflow-python-setup-missing",
+                            document.path,
+                            f"job {job_id} runs Python before setting up the pinned interpreter",
+                        )
+                    )
+                    set_up = True
+                if _SYSTEM_PYTHON.search(run):
+                    findings.append(
+                        _finding(
+                            "workflow-python-interpreter-unresolved",
+                            document.path,
+                            f"job {job_id} runs Python by name instead of the resolved path",
+                        )
+                    )
+    if len(pins) > 1:
+        findings.append(
+            _finding(
+                "workflow-python-pin-mismatch",
+                ".github/workflows",
+                "workflows set up different Python versions",
+            )
+        )
+    return findings
+
+
 def validate_workflows(
     root: pathlib.Path,
     contract: WorkflowContract,
@@ -1489,6 +1585,7 @@ def validate_workflows(
     except WorkflowContractError as error:
         return (_finding(error.code, error.path, error.message),)
     documents_by_path = {document.path: document for document in documents}
+    findings.extend(_python_interpreter_findings(documents))
     specs_by_path = {spec.path: spec for spec in contract.workflows}
     for path in sorted(set(specs_by_path) - set(documents_by_path)):
         findings.append(

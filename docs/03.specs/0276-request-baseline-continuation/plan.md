@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.35.0
+version: 0.36.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -98,10 +98,11 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W32 | Add the Crawl4AI gate and route, `web-access-error/1`, the retry-free machine chain, the ledger rows and handoffs, and apply on HOME (D-NET v11) | None | TSK-0032 | `infra/08-ai/crawl4ai/`, `infra/01-gateway/traefik/`, root Compose, `infra/09-platform-ops/service-integration/`, secret catalog, `scripts/validation/check-interface-policy.py`, tests, POL-0078, POL/GDE/RUN-0091, m0021 | AC-0033 | C-33 |
 | W33 | Apply the SearXNG pin, measure and keep the engine, timeout and suspension settings, add `searxng-gate` with per-consumer budgets and classified results behind `searxng-api`, and document the contract and recovery (D-SEARX v11) | None | TSK-0033 | `infra/08-ai/searxng/`, `infra/01-gateway/traefik/`, root Compose, `infra/09-platform-ops/service-integration/`, the SEC01 ledger, tests, POL-0013, POL-0078, GDE-0079, POL/GDE/RUN-0110, m0021 | AC-0034 | C-34 |
 | W34 | Build Firecrawl from the pinned commit with reviewed patches, run it with dedicated stores and egress on HOME, let RedisInsight read its queue store, and record the ledgers and operations documents (D-FIRE v11 stage 1) | None | TSK-0034 | `infra/08-ai/firecrawl/`, `infra/04-data/redisinsight/`, root Compose, `infra/09-platform-ops/`, secret catalog, tests, POL-0078, GDE/POL/RUN-0113, m0021 | AC-0035 | C-35 |
+| W35 | Bind every Docker CI Python execution path to CPython 3.14.10 with one pin, a resolved interpreter and contract checks for drift and missing setup (D-CI v12) | None | TSK-0035 | `.github/workflows/`, `.github/workflow-contract.yml`, `scripts/lib/gate/github_workflow_contract.py`, its tests, this package | AC-0036 | C-36 |
 
 ##### Dependency Edges
 
-W1 to W34 are independent. Rollback is reverting each merge commit.
+W1 to W35 are independent. Rollback is reverting each merge commit.
 
 #### Verification Plan
 
@@ -142,6 +143,7 @@ W1 to W34 are independent. Rollback is reverting each merge commit.
 | C-33 | Only POST /crawl reaches the crawler through the gate with per-consumer bearers, no retry and classified outcomes, and the ledger and route match | `test_crawl4ai_gate`, `check-interface-policy.py`, `test_interface_policy`, Compose, hardening and catalog checks, HOME probes through Traefik | Gate unit fixtures and HOME on server A; not the native clients or n8n | After a gate, route or ledger change | Automated and observation |
 | C-34 | searxng-api reaches SearXNG only through the gate with per-consumer budgets, refused query syntax, no retry and classified results; the engine set, timeouts and suspension follow the recorded measurement; the ledgers match | `test_searxng_gate`, `SharedSearchContractTests`, `check-interface-policy.py`, `test_interface_policy`, Compose, ledger, hardening and catalog checks, HOME measurement and probes through Traefik | Gate unit fixtures and HOME on server A; not the native clients or n8n | After a gate, settings, route or ledger change | Automated and observation |
 | C-35 | Firecrawl runs from the pinned commit with the reviewed patches on internal networks with egress as the only way out, refuses unsafe targets and leaks no query or path to logs, and the ledgers match | `test_firecrawl_stack`, `check-interface-policy.py`, supply-chain, catalog and document checks, HOME probes inside the API container | Static fixtures and HOME on server A; no consumer path yet | After a build, patch, Compose or ledger change | Automated and observation |
+| C-36 | Every Python job sets up the one exact pin first and runs the resolved interpreter, drift and missing setup are refused, and the hosted lock install and gates pass on it | `test_github_workflow_contract` with witnessed RED and GREEN, `test_ci_gate_evidence`, `test_p09_ci_routing`, hosted CI Quality Gates on the PR | Static fixtures and GitHub-hosted runners; no release is published | After a workflow, interpreter or contract change | Automated |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 
