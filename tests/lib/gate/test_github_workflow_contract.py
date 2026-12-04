@@ -1193,7 +1193,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
             "actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97",
             security_steps[1]["uses"],
         )
-        self.assertEqual({"python-version": "3.14.8"}, security_steps[1]["with"])
+        self.assertEqual({"python-version": "3.14.10"}, security_steps[1]["with"])
         setup_uv = next(
             f"{action.action}@{action.sha}"
             for action in contract.actions
@@ -1229,7 +1229,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
         candidate_node = next(
             step for step in candidate_steps if step.get("name") == "Set up Node.js"
         )
-        self.assertEqual({"python-version": "3.14.8"}, candidate_python["with"])
+        self.assertEqual({"python-version": "3.14.10"}, candidate_python["with"])
         self.assertEqual(expected_uv_inputs, candidate_uv["with"])
         self.assertEqual(
             {"node-version": "26.13.1", "package-manager-cache": False},
@@ -1514,7 +1514,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
         jobs = self._required_quality_jobs(self.module, ROOT)
         routing = jobs["candidate-routing"]
         self.assertEqual(
-            ["Checkout repository", "Select document shard"],
+            ["Checkout repository", "Set up Python", "Select document shard"],
             [step["name"] for step in routing["steps"]],
         )
         self.assertEqual(["candidate-routing"], jobs["candidate-core"]["needs"])
@@ -2656,6 +2656,104 @@ class GithubWorkflowContractTests(unittest.TestCase):
             with self.assertRaises(self.module.WorkflowContractError) as raised:
                 self.module.load_workflow_contract(root)
         self.assertEqual("contract-workflow-path-invalid", raised.exception.code)
+
+    def test_every_python_job_runs_the_one_exact_hosted_interpreter(self) -> None:
+        # D-CI: each job that runs Python sets up the ci-quality pin first and
+        # runs the resolved executable, never the runner's system Python.
+        target = "3.14.10"
+        python_jobs = set()
+        for document in self.module.load_workflows(ROOT):
+            for job_id, job in document.data["jobs"].items():
+                steps = job.get("steps", ())
+                runs = [
+                    index
+                    for index, step in enumerate(steps)
+                    if "python" in step.get("run", "")
+                ]
+                if not runs:
+                    continue
+                python_jobs.add(job_id)
+                setups = [
+                    index
+                    for index, step in enumerate(steps)
+                    if step.get("uses", "").startswith("actions/setup-python@")
+                ]
+                with self.subTest(job_id=job_id):
+                    self.assertEqual(1, len(setups))
+                    self.assertLess(setups[0], runs[0])
+                    self.assertEqual(
+                        {"python-version": target}, steps[setups[0]]["with"]
+                    )
+                    for index in runs:
+                        self.assertNotRegex(
+                            steps[index]["run"], r"(^|\s)(/usr/bin/)?python3\s"
+                        )
+        self.assertEqual(
+            {
+                "candidate-core",
+                "candidate-documents",
+                "candidate-routing",
+                "main-security",
+                "release",
+            },
+            python_jobs,
+        )
+
+    def test_python_pin_drift_and_missing_setup_are_rejected(self) -> None:
+        pin = "          python-version: '3.14.10'\n"
+        release = "publish-release.yml"
+        for label, name, old, new, code in (
+            ("other-patch", "ci-quality.yml", pin, pin.replace("10", "9"), None),
+            ("range", release, pin, pin.replace("3.14.10", "3.x"), None),
+            (
+                "version-file",
+                release,
+                pin,
+                pin + "          python-version-file: .python-version\n",
+                None,
+            ),
+            (
+                "release-without-setup",
+                release,
+                "      - name: Set up Python\n"
+                "        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97\n"
+                "        with:\n" + pin,
+                "",
+                "workflow-python-setup-missing",
+            ),
+        ):
+            with self.subTest(label=label):
+                self.assert_workflow_edit_rejected(
+                    name, old, new, code or "workflow-python-pin-mismatch"
+                )
+
+    def test_routing_runs_the_set_up_interpreter_in_isolated_mode(self) -> None:
+        route = self.module._ROUTE_STEP["run"]
+        self.assertIn(
+            'python_path="$(/usr/bin/readlink -f -- "$(type -P python3)")"', route
+        )
+        self.assertIn('/usr/bin/chmod go-w -- "$python_path"', route)
+        self.assertIn('"$python_path" -ES scripts/validation/run-ci-gate.py', route)
+        self.assertNotIn("/usr/bin/python3", route)
+        routing_setup = (
+            "  candidate-routing:\n    if: github.event_name == 'pull_request'\n"
+        )
+        with self.workflow_fixture() as root:
+            workflow = root / ".github/workflows/ci-quality.yml"
+            text = workflow.read_text(encoding="utf-8")
+            start = text.index(routing_setup)
+            section = text[start:]
+            setup = section.index("      - name: Set up Python\n")
+            end = section.index("      - name: Select document shard\n")
+            workflow.write_text(
+                text[: start + setup] + text[start + end :], encoding="utf-8"
+            )
+            findings = self.module.validate_workflows(
+                root, self.module.load_workflow_contract(root)
+            )
+        codes = {finding.code for finding in findings}
+        self.assertIn("workflow-gate-projection-mismatch", codes)
+        self.assertIn("workflow-python-setup-missing", codes)
 
 
 if __name__ == "__main__":

@@ -3439,7 +3439,8 @@
       "manifest_url": "https://raw.githubusercontent.com/actions/setup-python/5fda3b95a4ea91299a34e894583c3862153e4b97/action.yml",
       "retrieved_at": "2026-09-02",
       "consumers": [
-        ".github/workflows/ci-quality.yml"
+        ".github/workflows/ci-quality.yml",
+        ".github/workflows/publish-release.yml"
       ],
       "security_disposition": "approved-node24"
     },

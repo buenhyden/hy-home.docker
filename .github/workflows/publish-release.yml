@@ -30,12 +30,18 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.14.10'
       - name: Create draft, attach complete assets and publish
         env:
           RELEASE_VERSION: ${{ inputs.version }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 scripts/operations/release.py publish \
+          python_path="$(/usr/bin/readlink -f -- "$(type -P python3)")"
+          test -n "$python_path" && test -x "$python_path"
+          "$python_path" scripts/operations/release.py publish \
             --version "$RELEASE_VERSION" --sha "$GITHUB_SHA" \
             --repository "$GITHUB_REPOSITORY"
