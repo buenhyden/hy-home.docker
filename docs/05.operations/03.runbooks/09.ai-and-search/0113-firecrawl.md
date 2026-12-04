@@ -136,7 +136,7 @@ host 포트 게시, internal 망 밖의 연결, 공유 저장소 사용, 비밀 
 ##### Unverified Conditions
 
 - access gate 경유 호출과 소비자 연결: TSK-0034 2단계.
-- prefetch(3011)·reconciler(3012) 관측 포트: 아직 응답을 확인하지 못했다.
+- metrics 수집: harness가 포트를 `NUQ_WORKER_START_PORT`부터 차례로 배정해 NuQ worker는 3006, prefetch는 3007, reconciler는 3008에서 `/health`·`/metrics`에 응답한다(코드 기본값 3011·3012는 단독 실행용). 수집 경로는 D-OBS에 넘긴다.
 - 백업·복원 순서와 RPO/RTO: D-OBS 인계.
 
 #### Escalation
