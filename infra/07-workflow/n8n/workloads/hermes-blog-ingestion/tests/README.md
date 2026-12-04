@@ -112,6 +112,11 @@ Python 표준 라이브러리 `unittest`와 빈 Node VM으로 합성 시험을 �
 python3 -m unittest discover -s infra/07-workflow/n8n/workloads/hermes-blog-ingestion/tests -v
 ```
 
+`windows/`의 Windows 백엔드 시험은 같은 명령으로 탐색되지만 Windows가 아니면 모듈 단위로
+건너뜁니다(`test_acl_policy.py`만 순수 로직이라 모든 플랫폼에서 실행). Windows에서는
+`deploy/update-hermes-plugin.sh`의 `FILES`·`SHARED` 목록대로 임시 `research_report`
+패키지를 조립해 배포 형태를 시험합니다.
+
 흐름 소스만 확인하려면 다음 명령을 사용합니다.
 
 ```bash
