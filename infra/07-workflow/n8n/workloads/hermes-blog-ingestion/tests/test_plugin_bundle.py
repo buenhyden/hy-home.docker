@@ -16,13 +16,26 @@ WORKLOAD = Path(__file__).resolve().parents[1]
 PLUGIN = WORKLOAD / "hermes-plugin"
 PUBLISHER = WORKLOAD / "publisher"
 UPDATE = WORKLOAD / "deploy/update-hermes-plugin.sh"
-PLUGIN_FILES = ("__init__.py", "plugin.yaml", "tools.py", "webhook_transport.py")
+PLUGIN_FILES = (
+    "__init__.py",
+    "operator_file.py",
+    "plugin.yaml",
+    "report_file.py",
+    "tools.py",
+    "webhook_transport.py",
+    "winproc.py",
+)
 SHARED_FILES = (
+    "_private_records_nt.py",
+    "_private_records_posix.py",
+    "acl_policy.py",
     "gateway_receipt.py",
+    "home.py",
     "private_records.py",
     "source_check.py",
     "source_collection.py",
     "source_fetch.py",
+    "winfs.py",
 )
 
 
@@ -57,7 +70,7 @@ class PluginBundleTests(unittest.TestCase):
             text=True,
         )
 
-    def test_nine_file_bundle_imports_and_registers_both_tools(self):
+    def test_full_bundle_imports_and_registers_both_tools(self):
         package = copy_bundle(self.root)
         expected = {
             name: hashlib.sha256(

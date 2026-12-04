@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from . import source_check, source_fetch
+from .home import hermes_home
 from .private_records import PrivateRecords
 
 MAX_TEXT_BYTES = 256 * 1024
@@ -176,7 +177,10 @@ def _crawl4ai_token():
     token = os.environ.get("CRAWL4AI_API_TOKEN")
     if token:
         return token.strip()
-    home = Path(os.environ.get("HERMES_HOME", "~/.hermes")).expanduser()
+    if os.name == "nt":
+        home = hermes_home()
+    else:
+        home = Path(os.environ.get("HERMES_HOME", "~/.hermes")).expanduser()
     for line in (home / ".env").read_text(encoding="utf-8").splitlines():
         if line.startswith("CRAWL4AI_API_TOKEN="):
             value = line.split("=", 1)[1].strip().strip('"')

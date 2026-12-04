@@ -21,7 +21,15 @@ if __package__:
 else:  # Direct source-tree unit tests, not the installed plugin entry point.
     import webhook_transport
 
-HERMES_HOME = Path.home() / ".hermes"
+if os.name == "nt":  # Windows runs only the installed (packaged) plugin.
+    from . import acl_policy, home, report_file
+
+    # HERMES_HOME, else %LOCALAPPDATA%\hermes (see home.py).
+    HERMES_HOME = home.hermes_home()
+else:
+    HERMES_HOME = Path.home() / ".hermes"
+# Windows editors may prepend a BOM; POSIX keeps the locale default it always used.
+_TEXT_ENCODING = "utf-8-sig" if os.name == "nt" else None
 OUTBOX_DIR = HERMES_HOME / "data" / "research-report-outbox"
 SOURCE_DIR = HERMES_HOME / "data" / "research-source-evidence"
 # One private directory per cron execution: the report bytes and what derives from them.
@@ -77,7 +85,7 @@ def _load_url() -> str:
         return env_url
     env_file = HERMES_HOME / ".env"
     if env_file.is_file():
-        for line in env_file.read_text().splitlines():
+        for line in env_file.read_text(encoding=_TEXT_ENCODING).splitlines():
             if line.startswith("RESEARCH_WEBHOOK_URL="):
                 return line.split("=", 1)[1].strip().strip('"')
     return WEBHOOK_URL_DEFAULT
@@ -88,7 +96,7 @@ def _load_secret() -> str:
     if env_secret:
         return env_secret
     if SECRET_FILE.is_file():
-        return SECRET_FILE.read_text().strip()
+        return SECRET_FILE.read_text(encoding=_TEXT_ENCODING).strip()
     return ""
 
 
@@ -97,6 +105,10 @@ def _load_address_policy() -> str:
     env_policy = os.environ.get("RESEARCH_WEBHOOK_ALLOWED_CIDRS")
     if env_policy:
         return env_policy
+    if os.name == "nt":
+        from . import operator_file
+
+        return operator_file.read_text(ADDRESS_POLICY_FILE, 4096)
     descriptor = None
     try:
         descriptor = os.open(
@@ -396,7 +408,7 @@ def _update_metrics(kind: str, outcome: str, result: dict[str, Any], size) -> No
                     raise
                 # An unsafe state file (mode, links, symlink, size) would
                 # refuse every later write, so it is dropped and restarted.
-                os.unlink("state.json", dir_fd=store.fd)
+                store.unlink("state.json")
                 state = {}
             except ValueError:
                 state = {}
@@ -486,11 +498,15 @@ def _write_metrics(text: str) -> None:
             os.fchmod(stream.fileno(), 0o644)
             os.fsync(stream.fileno())
         os.replace(temporary, METRICS_DIR / METRICS_FILE)
-        directory = os.open(METRICS_DIR, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
-        try:
-            os.fsync(directory)
-        finally:
-            os.close(directory)
+        # Windows cannot fsync a directory; there the replace is the commit.
+        if os.name != "nt":
+            directory = os.open(
+                METRICS_DIR, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC
+            )
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
     except BaseException:
         try:
             os.unlink(temporary)
@@ -612,7 +628,12 @@ def _report_roots() -> set[str]:
     while this process's ``tempfile`` default may already be fixed at /tmp.
     """
     roots = {tempfile.gettempdir(), str(HERMES_HOME / "cache" / "scratch")}
-    roots.add(os.environ.get("TMPDIR", ""))
+    tmpdir = os.environ.get("TMPDIR", "")
+    if os.name == "nt":
+        # Git Bash exports TMPDIR as /c/...; only drive paths convert (see acl_policy).
+        tmpdir = acl_policy.msys_to_windows(tmpdir)
+        roots.update(os.environ.get(name, "") for name in ("TEMP", "TMP"))
+    roots.add(tmpdir)
     return {os.path.normpath(root) for root in roots if os.path.isabs(root)}
 
 
@@ -623,6 +644,15 @@ def _read_report(report_path: Any) -> bytes:
     directory of the temporary directory is read, so the tool never becomes a
     way to send secrets or host files to the Gateway. The file is left as is.
     """
+    if os.name == "nt":
+        try:
+            return report_file.read_report(
+                report_path,
+                _report_roots(),
+                max_bytes=GATEWAY_MAX_SOURCE_CHARACTERS * 4,
+            )
+        except report_file.Refused as error:
+            raise _ReportRefused(str(error)) from None
     if (
         not isinstance(report_path, str)
         or "\x00" in report_path
@@ -827,14 +857,30 @@ def _store_report(records, run, scheduled, report_raw: bytes):
     return _report_files(run, report_sha)
 
 
+def _agent_path(path: Path) -> str:
+    """The agent hands these to Git Bash, where an unquoted backslash is an escape."""
+    return path.as_posix() if os.name == "nt" else str(path)
+
+
+def _same_path(given: Any, expected: str) -> bool:
+    if os.name != "nt":
+        return given == expected
+    if not isinstance(given, str):
+        return False
+    given = acl_policy.msys_to_windows(given).replace("/", "\\")
+    return os.path.normcase(os.path.normpath(given)) == os.path.normcase(
+        os.path.normpath(expected)
+    )
+
+
 def _report_files(run, report_sha: str) -> dict[str, str]:
     directory = _report_directory(run)
     return {
         "contract_version": SUBMIT_CONTRACT_VERSION,
         "report_sha256": report_sha,
-        "report_path": str(directory / "report.md"),
-        "email_path": str(directory / "email.html"),
-        "telegram_path": str(directory / "telegram.txt"),
+        "report_path": _agent_path(directory / "report.md"),
+        "email_path": _agent_path(directory / "email.html"),
+        "telegram_path": _agent_path(directory / "telegram.txt"),
     }
 
 
@@ -858,7 +904,7 @@ def _own_stored_report(report_path: Any) -> bytes | None:
     """This execution's stored report.md when report_path names exactly it, else None."""
     try:
         run, _ = _cron()
-        if report_path != str(_report_directory(run) / "report.md"):
+        if not _same_path(report_path, str(_report_directory(run) / "report.md")):
             return None
         _, _, records = _modules()
         store = records.PrivateRecords(_report_directory(run))
@@ -1288,7 +1334,7 @@ def _redrive(run, current_key, records, receipt_validator, counts) -> None:
     try:
         # ponytail: reads every record of the job per call; an index if the
         # outbox ever holds thousands of records.
-        for name in sorted(os.listdir(store.fd)):
+        for name in sorted(store.listdir()):
             key = name.removesuffix(".json")
             if (
                 counts["attempted"] >= _REDRIVE_LIMIT

@@ -24,7 +24,7 @@ WORKLOAD = "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/"
 MODULES = (
     "__init__", "candidates", "cli", "delivery", "evidence", "files",
     "gateway_adapter", "gateway_receipt", "gateway_transport", "http_transport", "outbox",
-    "policy", "private_records", "trust",
+    "policy", "private_records", "_private_records_posix", "trust",
 )  # fmt: skip
 # The attester runs as its own account from its own prefix; only its release
 # carries the signing and source-fetching modules.

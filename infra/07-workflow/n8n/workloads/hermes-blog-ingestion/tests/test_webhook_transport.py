@@ -198,7 +198,7 @@ class BoundariesTests(unittest.TestCase):
             handler = installed[signal.SIGTERM]
             handler(signal.SIGTERM, None)
         self.assertEqual(previous, {signal.SIGTERM: signal.SIG_DFL})
-        reap.assert_called_once_with(process)
+        reap.assert_called_once_with(process, None)  # no job object on POSIX
         terminate.assert_called_once_with(789, signal.SIGTERM)
 
     def test_request_limit_is_checked_before_dns(self):
