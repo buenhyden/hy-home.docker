@@ -345,6 +345,11 @@ class ToolSchemaTests(unittest.TestCase):
         self.assertIn("Contract v3", description)
         self.assertIn("mktemp -d", description)
         self.assertNotIn("report_markdown", description)
+        # The tool never tells the agent to send anything: whether a job emails
+        # or messages is the job prompt's call, and sending is on hold while
+        # Hermes moves to server B (SPEC-0276 TSK-0036).
+        self.assertNotIn("send the email", description)
+        self.assertIn("never sends", description)
         self.assertEqual(parameters["properties"]["report_path"]["type"], "string")
         payload = parameters["properties"]["payload"]
         self.assertFalse(payload["additionalProperties"])
