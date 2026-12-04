@@ -8,9 +8,13 @@ import json
 import math
 import os
 import re
+import socket
+import ssl
 import stat
 import tempfile
 import time
+import urllib.parse
+import urllib.request
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -41,6 +45,12 @@ METRICS_FILE = "hermes_research.prom"
 # Private state behind the gauges, so values survive across runs.
 METRICS_STATE_DIR = HERMES_HOME / "data" / "research-metrics"
 METRICS_LOCK_SECONDS = 1.0
+# The same series over OTLP/HTTP JSON to Alloy's authenticated Hermes receiver
+# (SPEC-0276 TSK-0036): the textfile directory does not exist on Windows.
+OTLP_METRICS_URL = "https://hermes-otlp.hy.home.arpa/v1/metrics"
+OTLP_TOKEN_FILE = HERMES_HOME / "secrets" / "hermes-otlp.token"
+OTLP_TIMEOUT = 5
+OTLP_SERVICE_NAME = "hermes-research"
 APPROVED_WEBHOOK_URL = "https://n8n.hy.home.arpa/webhook/hermes-blog-ingestion"
 WEBHOOK_URL_DEFAULT = APPROVED_WEBHOOK_URL
 SECRET_FILE = HERMES_HOME / "secrets" / "research-webhook.secret"
@@ -440,15 +450,16 @@ def _update_metrics(kind: str, outcome: str, result: dict[str, Any], size) -> No
                 _write_metrics(_metrics_text(state))
     finally:
         store.close()
+    # Outside the lock: a slow collector must not make other calls skip metrics.
+    _export_metrics_otlp(state)
 
 
 def _number(value) -> float | None:
     return float(value) if type(value) in (int, float) else None
 
 
-def _metrics_text(state: dict[str, Any]) -> str:
-    """Prometheus text format; label values only from the enums above."""
-    samples: dict[str, list[str]] = {name: [] for name, _, _ in _METRIC_HELP}
+def _metric_points(state: dict[str, Any]):
+    """(name, labels, value) per sample; label values only from the enums above."""
     for kind in sorted(set(_ALLOWED_JOBS.values())):
         entry = state.get(kind) if isinstance(state.get(kind), dict) else {}
         outcomes = entry.get("outcomes")
@@ -456,33 +467,165 @@ def _metrics_text(state: dict[str, Any]) -> str:
         for outcome in METRIC_OUTCOMES:
             value = _number(outcomes.get(outcome))
             if value is not None:
-                samples["hermes_research_last_outcome_timestamp_seconds"].append(
-                    f'{{job_kind="{kind}",outcome="{outcome}"}} {value:.3f}'
+                yield (
+                    "hermes_research_last_outcome_timestamp_seconds",
+                    {"job_kind": kind, "outcome": outcome},
+                    value,
                 )
         success = _number(entry.get("success")) or _number(entry.get("first_seen"))
-        success = success or 0.0
-        samples["hermes_research_last_success_timestamp_seconds"].append(
-            f'{{job_kind="{kind}"}} {success:.3f}'
+        yield (
+            "hermes_research_last_success_timestamp_seconds",
+            {"job_kind": kind},
+            success or 0.0,
         )
         size = _number(entry.get("bytes"))
         if size is not None:
-            samples["hermes_research_last_report_bytes"].append(
-                f'{{job_kind="{kind}"}} {size:.0f}'
-            )
+            yield "hermes_research_last_report_bytes", {"job_kind": kind}, size
         blocked = entry.get("blocked")
         blocked = blocked if isinstance(blocked, dict) else {}
         for reason in METRIC_BLOCKED_REASONS:
             count = _number(blocked.get(reason))
             if count is not None:
-                samples["hermes_research_blocked_total"].append(
-                    f'{{job_kind="{kind}",blocked_reason="{reason}"}} {count:.0f}'
+                yield (
+                    "hermes_research_blocked_total",
+                    {"job_kind": kind, "blocked_reason": reason},
+                    count,
                 )
+
+
+def _metrics_text(state: dict[str, Any]) -> str:
+    """Prometheus text format of _metric_points."""
+    samples: dict[str, list[str]] = {name: [] for name, _, _ in _METRIC_HELP}
+    for name, labels, value in _metric_points(state):
+        pairs = ",".join(f'{key}="{label}"' for key, label in labels.items())
+        digits = ".3f" if name.endswith("_timestamp_seconds") else ".0f"
+        samples[name].append(f"{{{pairs}}} {value:{digits}}")
     lines = []
     for name, kind, help_text in _METRIC_HELP:
         if samples[name]:
             lines += [f"# HELP {name} {help_text}", f"# TYPE {name} {kind}"]
             lines += [name + sample for sample in samples[name]]
     return "\n".join(lines) + "\n"
+
+
+def _nanos(seconds: float) -> str:
+    return str(int(seconds * 1_000_000_000))
+
+
+def _otlp_metrics(state: dict[str, Any], now: float) -> dict[str, Any]:
+    """OTLP/HTTP JSON: gauges, and the counter as a cumulative monotonic sum.
+
+    No unit is set, so Alloy's Prometheus converter adds no unit suffix and the
+    names stay exactly the textfile names (the counter already ends in _total).
+    """
+    points: dict[str, list[dict[str, Any]]] = {name: [] for name, _, _ in _METRIC_HELP}
+    for name, labels, value in _metric_points(state):
+        point: dict[str, Any] = {
+            "attributes": [
+                {"key": key, "value": {"stringValue": label}}
+                for key, label in labels.items()
+            ],
+            "timeUnixNano": _nanos(now),
+        }
+        if name == "hermes_research_blocked_total":
+            # The counter counts from the kind's first_seen; a state reset
+            # restarts both, which Prometheus reads as a counter reset.
+            entry = state.get(labels["job_kind"])
+            first_seen = _number(entry.get("first_seen")) if entry else None
+            point["startTimeUnixNano"] = _nanos(min(first_seen or now, now))
+            point["asInt"] = str(int(value))
+        else:
+            point["asDouble"] = value
+        points[name].append(point)
+    metrics = []
+    for name, kind, help_text in _METRIC_HELP:
+        if not points[name]:
+            continue
+        if kind == "counter":
+            data = {
+                "sum": {
+                    "dataPoints": points[name],
+                    "aggregationTemporality": 2,  # CUMULATIVE
+                    "isMonotonic": True,
+                }
+            }
+        else:
+            data = {"gauge": {"dataPoints": points[name]}}
+        metrics.append({"name": name, "description": help_text, **data})
+    resource = [
+        {"key": "service.name", "value": {"stringValue": OTLP_SERVICE_NAME}},
+        {"key": "service.instance.id", "value": {"stringValue": socket.gethostname()}},
+    ]
+    return {
+        "resourceMetrics": [
+            {
+                "resource": {"attributes": resource},
+                "scopeMetrics": [
+                    {"scope": {"name": "research_report"}, "metrics": metrics}
+                ],
+            }
+        ]
+    }
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect would carry the bearer to another URL; it fails instead."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+# No proxy from the environment, no redirect, certificates verified (Windows: system store).
+_OTLP_OPENER = urllib.request.build_opener(
+    urllib.request.ProxyHandler({}),
+    _NoRedirect(),
+    urllib.request.HTTPSHandler(context=ssl.create_default_context()),
+)
+_otlp_open = _OTLP_OPENER.open
+
+
+def _otlp_endpoint() -> str | None:
+    """HTTPS, or plain HTTP to loopback only (server A until the cutover)."""
+    url = os.environ.get("RESEARCH_OTLP_METRICS_URL") or OTLP_METRICS_URL
+    parts = urllib.parse.urlsplit(url)
+    if parts.username is not None or not parts.hostname:
+        return None
+    if parts.scheme == "https":
+        return url
+    if parts.scheme == "http" and parts.hostname in ("127.0.0.1", "::1", "localhost"):
+        return url
+    return None
+
+
+def _secret_file():
+    if __package__:
+        from . import secret_file
+    else:
+        from publisher import secret_file
+    return secret_file
+
+
+def _export_metrics_otlp(state: dict[str, Any]) -> None:
+    """Best effort, one attempt: a failure never raises and logs nothing."""
+    try:
+        url = _otlp_endpoint()
+        token = _secret_file().read(OTLP_TOKEN_FILE) if url else ""
+        if not token:
+            return
+        body = json.dumps(_otlp_metrics(state, time.time()), separators=(",", ":"))
+        request = urllib.request.Request(
+            url,
+            body.encode("utf-8"),
+            {"Content-Type": "application/json", "Authorization": f"Bearer {token}"},
+            method="POST",
+        )
+        response = _otlp_open(request, timeout=OTLP_TIMEOUT)
+        try:
+            response.read(65536)
+        finally:
+            response.close()
+    except Exception:
+        pass
 
 
 def _write_metrics(text: str) -> None:

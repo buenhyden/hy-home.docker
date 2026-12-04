@@ -14,6 +14,8 @@ import tempfile
 import threading
 import time
 import unittest
+import urllib.error
+import urllib.request
 from datetime import timedelta
 from pathlib import Path
 from unittest import mock
@@ -2412,6 +2414,17 @@ class ResearchMetricsTests(unittest.TestCase):
         self.metrics.mkdir(mode=0o755)
         self.state_dir = self.root / "state"
         self.now = 1_800_000_000.0
+        # OTLP export: no token file unless a test writes one; no network ever.
+        self.otlp_token = self.root / "otlp.token"
+        self.otlp_requests, self.otlp_error = [], None
+
+        def otlp_open(request, timeout):
+            self.otlp_requests.append((request, timeout))
+            if self.otlp_error is not None:
+                raise self.otlp_error
+            return mock.Mock(**{"read.return_value": b"{}"})
+
+        self.otlp_open = otlp_open
 
     post = ReportSourceContractTests.post
     with_report = ReportSourceContractTests.with_report
@@ -2421,6 +2434,8 @@ class ResearchMetricsTests(unittest.TestCase):
             mock.patch.object(tools, "METRICS_DIR", self.metrics),
             mock.patch.object(tools, "METRICS_STATE_DIR", self.state_dir),
             mock.patch.object(tools.time, "time", return_value=self.now),
+            mock.patch.object(tools, "OTLP_TOKEN_FILE", self.otlp_token),
+            mock.patch.object(tools, "_otlp_open", self.otlp_open),
         ):
             self.context = context if context is not None else CronRun()
             return ReportSourceContractTests.run_submit(self, args)
@@ -2789,3 +2804,140 @@ class ResearchMetricsTests(unittest.TestCase):
             check=False,
         )  # fmt: skip
         self.assertEqual(0, lint.returncode, lint.stdout + lint.stderr)
+
+
+class ResearchMetricsOtlpTests(unittest.TestCase):
+    """SPEC-0276 TSK-0036: the same four series over OTLP/HTTP JSON to Alloy."""
+
+    setUp = ResearchMetricsTests.setUp
+    run_submit = ResearchMetricsTests.run_submit
+    samples = ResearchMetricsTests.samples
+    drive_every_outcome = ResearchMetricsTests.drive_every_outcome
+    post = ResearchMetricsTests.post
+    with_report = ResearchMetricsTests.with_report
+    SAMPLE = ResearchMetricsTests.SAMPLE
+
+    def private_token(self, mode=0o600):
+        self.otlp_token.write_text("synthetic-otlp-token\n", encoding="utf-8")
+        self.otlp_token.chmod(mode)
+
+    def last_export(self):
+        request, timeout = self.otlp_requests[-1]
+        return request, timeout, json.loads(request.data)
+
+    @staticmethod
+    def otlp_points(body):
+        """{(name, labels): value} plus each metric's own encoding fields."""
+        (resource,) = body["resourceMetrics"]
+        (scope,) = resource["scopeMetrics"]
+        points, shapes = {}, {}
+        for metric in scope["metrics"]:
+            kind = "sum" if "sum" in metric else "gauge"
+            shapes[metric["name"]] = (kind, metric)
+            for point in metric[kind]["dataPoints"]:
+                labels = tuple(
+                    (a["key"], a["value"]["stringValue"]) for a in point["attributes"]
+                )
+                value = float(point["asInt"] if "asInt" in point else point["asDouble"])
+                points[(metric["name"], labels)] = value
+        return resource["resource"], points, shapes
+
+    def test_export_carries_exactly_the_textfile_series(self):
+        self.private_token()
+        self.drive_every_outcome()
+        request, timeout, body = self.last_export()
+        self.assertEqual(
+            "https://hermes-otlp.hy.home.arpa/v1/metrics", request.full_url
+        )
+        self.assertEqual("POST", request.get_method())
+        self.assertEqual("application/json", request.get_header("Content-type"))
+        self.assertEqual(
+            "Bearer synthetic-otlp-token", request.get_header("Authorization")
+        )
+        self.assertLessEqual(timeout, 5)
+        resource, points, shapes = self.otlp_points(body)
+        attributes = {
+            a["key"]: a["value"]["stringValue"] for a in resource["attributes"]
+        }
+        self.assertEqual("hermes-research", attributes["service.name"])
+        self.assertTrue(attributes["service.instance.id"])
+        _, found = self.samples()
+        self.assertEqual(found, points)
+        for name, (kind, metric) in shapes.items():
+            # No unit: Alloy's Prometheus converter then adds no unit suffix.
+            self.assertNotIn("unit", metric)
+            if name == "hermes_research_blocked_total":
+                self.assertEqual("sum", kind)
+                self.assertIs(True, metric["sum"]["isMonotonic"])
+                self.assertEqual(2, metric["sum"]["aggregationTemporality"])
+                for point in metric["sum"]["dataPoints"]:
+                    self.assertIsInstance(point["asInt"], str)
+                    self.assertLess(
+                        int(point["startTimeUnixNano"]), int(point["timeUnixNano"])
+                    )
+            else:
+                self.assertEqual("gauge", kind, name)
+
+    def test_counter_start_is_stable_across_exports(self):
+        self.private_token()
+        self.run_submit(self.with_report(""))
+        self.now += 60
+        self.run_submit(self.with_report(""))
+        starts = []
+        for request, _ in self.otlp_requests:
+            _, _, shapes = self.otlp_points(json.loads(request.data))
+            (point,) = shapes["hermes_research_blocked_total"][1]["sum"]["dataPoints"]
+            starts.append(point["startTimeUnixNano"])
+        self.assertEqual(2, len(starts))
+        self.assertEqual(starts[0], starts[1])
+
+    def test_missing_or_shared_token_sends_nothing(self):
+        self.run_submit(submission_args())
+        self.private_token(mode=0o644)
+        self.run_submit(submission_args(), context=CronRun(execution_id="shared"))
+        self.assertEqual([], self.otlp_requests)
+        self.assertTrue((self.metrics / "hermes_research.prom").is_file())
+
+    def test_endpoint_override_allows_https_or_loopback_http_only(self):
+        self.private_token()
+        for url, sent in (
+            ("http://127.0.0.1:4320/v1/metrics", True),
+            ("https://otlp.example.test/v1/metrics", True),
+            ("http://otlp.example.test/v1/metrics", False),
+            ("ftp://127.0.0.1/v1/metrics", False),
+            ("https://user@otlp.example.test/v1/metrics", False),
+        ):
+            with (
+                self.subTest(url=url),
+                mock.patch.dict(os.environ, {"RESEARCH_OTLP_METRICS_URL": url}),
+            ):
+                before = len(self.otlp_requests)
+                self.run_submit(self.with_report(""))
+                self.assertEqual(sent, len(self.otlp_requests) == before + 1)
+                if sent:
+                    self.assertEqual(url, self.otlp_requests[-1][0].full_url)
+
+    def test_export_failure_never_changes_the_result_or_textfile(self):
+        self.private_token()
+        for error in (
+            OSError("unreachable"),
+            urllib.error.HTTPError("u", 401, "no", {}, None),
+            ValueError("bad"),
+        ):
+            with self.subTest(error=type(error).__name__):
+                self.otlp_error = error
+                self.assertEqual(
+                    self.run_submit(self.with_report("")),
+                    tools._blocked("report_required"),
+                )
+                self.assertTrue((self.metrics / "hermes_research.prom").is_file())
+
+    def test_redirects_are_not_followed(self):
+        handlers = tools._OTLP_OPENER.handlers
+        self.assertTrue(any(isinstance(h, tools._NoRedirect) for h in handlers))
+        self.assertFalse(
+            any(type(h) is urllib.request.HTTPRedirectHandler for h in handlers)
+        )
+        self.assertFalse(
+            any(type(h) is urllib.request.ProxyHandler and h.proxies for h in handlers)
+        )
