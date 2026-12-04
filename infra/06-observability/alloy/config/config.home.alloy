@@ -203,9 +203,11 @@ otelcol.receiver.otlp "quality" {
   }
 }
 
-// Host-run Hermes agent exports traces, logs and metrics over OTLP/HTTP to
-// this authenticated receiver. Compose publishes it on host loopback only
-// (127.0.0.1:4320), so only same-host callers holding the token reach it.
+// Hermes exports traces, logs and metrics over OTLP/HTTP to this authenticated
+// receiver. Hermes on server B (native Windows) reaches it through the Traefik
+// route hermes-otlp.<domain> (source allowlist plus this bearer; SPEC-0276
+// TSK-0036). The host-loopback publication 127.0.0.1:4320 serves the Linux
+// Hermes on A only until the cutover, then it is removed.
 // Traces join the Tempo path below; logs go to Loki; metrics keep only a
 // bounded label set and a service_name of hermes-agent (hermes-otel plugin) or hermes-gateway (built-in exporter). Hermes must
 // export cumulative metrics: Prometheus drops delta sums and histograms.

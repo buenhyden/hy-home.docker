@@ -1,13 +1,13 @@
 ---
 title: "Grafana Alloy Unified Collector"
-version: "2.2.2"
+version: "2.3.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-03"
+updated: "2026-12-04"
 created: "2026-01-12"
 ---
 
@@ -114,7 +114,7 @@ alloy/
 ###### Hermes 연결
 <!-- core-payload-level:5 -->
 
-Hermes 설정(`monitoring.export.otlp`)의 endpoint를 `http://127.0.0.1:4320`으로 두고, `Authorization: Bearer <token>` header 값은 `secrets/observability/alloy/hermes_otlp_token.txt` 파일에서 읽습니다. 값은 문서나 설정에 쓰지 않습니다. `monitoring.gateway_health_export`도 같은 endpoint를 씁니다. Grafana의 `Applications/hermes-agent` 대시보드가 `{service_name=~"hermes-(agent|gateway)"}` 로그와 `service.name =~ "hermes-(agent|gateway)"` trace를 보여 줍니다.
+서버 B(native Windows)의 Hermes는 설정(`monitoring.export.otlp`)의 endpoint를 `https://hermes-otlp.hy.home.arpa`(Traefik `hermes-otlp`, 출발지 `HERMES_OTLP_SOURCE_IP`)로 둡니다(SPEC-0276 TSK-0036). 전환 전까지 서버 A의 Hermes는 `http://127.0.0.1:4320`을 쓰며, 전환을 확인하면 이 loopback 게시를 제거합니다. 어느 경우든 `Authorization: Bearer <token>` header 값은 `secrets/observability/alloy/hermes_otlp_token.txt` 파일에서 읽습니다. 값은 문서나 설정에 쓰지 않습니다. `monitoring.gateway_health_export`도 같은 endpoint를 씁니다. Grafana의 `Applications/hermes-agent` 대시보드가 `{service_name=~"hermes-(agent|gateway)"}` 로그와 `service.name =~ "hermes-(agent|gateway)"` trace를 보여 줍니다.
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->

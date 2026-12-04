@@ -101,7 +101,7 @@
     {"id": "wiki-telemetry", "kind": "telemetry", "service": "alloy/internal", "allocation": {"value": null, "status": "PLANNED_OUTPUT", "owner": "WIKI-05", "need": "service.name, bounded metric labels, alerts and dashboards"}, "access": ["emit"], "owner": "WIKI-05"}
   ],
   "consumers": [
-    {"client": "CL-HERMES-A", "host": "A", "functions": ["lookup", "evidence", "citation"], "transport": "http-or-mcp", "status": "PLANNED_OUTPUT", "owner": "NET-W03"},
+    {"client": "CL-HERMES-B", "host": "B", "functions": ["lookup", "evidence", "citation"], "transport": "http-or-mcp", "status": "PLANNED_OUTPUT", "owner": "NET-W03"},
     {"client": "CL-OPENCLAW-B", "host": "B", "functions": ["lookup", "evidence", "citation"], "transport": "http-or-mcp", "status": "PLANNED_OUTPUT", "owner": "NET-W03"}
   ],
   "data_ownership": [
@@ -133,6 +133,6 @@
     {"work": "WIKI-05", "owner": "WIKI-05", "takes": ["wiki-telemetry", "rpo_seconds", "rto_seconds", "backup"], "precondition": "allocated resources from WIKI-02"},
     {"work": "WIKI-06", "owner": "WIKI-06", "takes": ["common Wiki parent documents", "old D14 disposition"], "precondition": "none; runs with the related changes"},
     {"work": "WIKI-07", "owner": "WIKI-07", "takes": ["WIKI-01-H01", "WIKI-01-H02", "WIKI-01-H04", "WIKI-01-H05", "one development and two non-development topics from the app"], "precondition": "the Wiki app runs"},
-    {"work": "NET-W03", "owner": "NET-W03", "takes": ["CL-HERMES-A", "CL-OPENCLAW-B"], "precondition": "Wiki endpoint and client credential exist"}
+    {"work": "NET-W03", "owner": "NET-W03", "takes": ["CL-HERMES-B", "CL-OPENCLAW-B"], "precondition": "Wiki endpoint and client credential exist"}
   ]
 }

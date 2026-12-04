@@ -1,13 +1,13 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.1.0"
+version: "1.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-04"
 ---
 
 # Hermes 수집 전송 소스
@@ -39,8 +39,9 @@ updated: "2026-11-29"
 ###### Overview
 <!-- core-payload-level:4 -->
 
-서버 A의 호스트 프로세스인 Hermes가 n8n Webhook에 직접 보고서를 제출하고, n8n
-Worker가 같은 서버 A의 격리된 Blog-data 수집 Gateway에 전달하는 경로의 소스입니다.
+Hermes가 n8n Webhook에 직접 보고서를 제출하고, n8n Worker가 서버 A의 격리된 Blog-data 수집 Gateway에
+전달하는 경로의 소스입니다. Hermes와 research-report plugin은 서버 A에서 서버 B(native Windows)로 옮기며,
+attester와 Publisher는 서버 A에 남습니다(SPEC-0276 TSK-0036). plugin의 Windows 이식(저장소·지표·배포)은 별도 단계입니다.
 파일 기반 로컬 발행기와 영속 대기함은 직접 경로가 운영 검증될 때까지 복구 경로로
 보존합니다. Blog-data `dev` 커밋 `a6d0957ad380f179f73bdd2a60ff23792d53f7ae`의
 수집 API 계약과 합성 Fixture를 고정했고, Gateway 이미지는 원본 일일 보고서를 그대로 렌더링하는 Export(ADR-0097/ADR-0098)가 들어간
@@ -291,7 +292,8 @@ Hermes(호스트) ─HTTPS─▶ Traefik 정확한 경로 ─▶ n8n ─Queue─
 
 - 진입: 기존 `n8n` 라우터와 SSO는 그대로 둡니다. [운영 경로](../../../../01-gateway/traefik/dynamic/hermes-webhook.yml)는
   `Host` + 정확한 `Path(/webhook/hermes-blog-ingestion)` + `POST`만 일치시키고,
-  출발지 `192.168.0.13/32`, 본문 1 MiB, 분당 6회로 제한합니다. 운영 Traefik 접근
+  출발지 `HERMES_WEBHOOK_SOURCE_IP`(서버 B `192.168.0.22/32`; Hermes는 native Windows로 이전, SPEC-0276
+  TSK-0036)와 전환 확인 전까지 `HOST_LAN_BIND_IP`(`192.168.0.13/32`), 본문 1 MiB, 분당 6회로 제한합니다. 운영 Traefik 접근
   기록에서 호스트 프로세스가 `192.168.0.13:443`으로 보낸 요청은 `192.168.0.13`으로
   보였고 LAN 클라이언트는 자기 주소를 유지합니다. 이 값은 A의 모든 호스트 프로세스를
   뜻하며, `edge_net` 컨테이너는 n8n 컨테이너에 직접 닿을 수 있으므로 실제 인증

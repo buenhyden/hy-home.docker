@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Operations Policy"
-version: "2.1.0"
+version: "2.2.0"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
@@ -102,8 +102,8 @@ profile 선택, 네트워크 배치, host 게시, 소비자 합류, 설정 변�
 | 소비자 | 경로 | 호출 URL | 승인 |
 | --- | --- | --- | --- |
 | n8n Assistant (`n8n` main) | `search_net` | `http://searxng:8080` (`N8N_INSTANCE_AI_SEARXNG_URL`) | 2026-11-09 |
-| 호스트 Hermes | host loopback | `http://127.0.0.1:8890` (`~/.hermes/.env`의 `SEARXNG_URL`) | 2026-11-18 |
-| 다른 host의 프로그램(서버 B OpenClaw, 전환 뒤 호스트 Hermes) | Traefik `searxng-api` → `searxng-gate` | base URL `https://searxng.${DEFAULT_URL}`, 요청 `/search?q=…&format=json` + preemptive Basic(소비자별 htpasswd 사용자, 현재는 `SEARXNG_API_USERNAME`·`AI-011` 하나) | 2026-11-18, gate 2026-12-04 |
+| 서버 A의 Hermes(전환 확인 전까지) | host loopback | `http://127.0.0.1:8890` (`~/.hermes/.env`의 `SEARXNG_URL`) | 2026-11-18 |
+| 다른 host의 프로그램(서버 B OpenClaw, 서버 B로 옮긴 Hermes: SPEC-0276 TSK-0036) | Traefik `searxng-api` → `searxng-gate` | base URL `https://searxng.${DEFAULT_URL}`, 요청 `/search?q=…&format=json` + preemptive Basic(소비자별 htpasswd 사용자, 현재는 `SEARXNG_API_USERNAME`·`AI-011` 하나) | 2026-11-18, gate 2026-12-04 |
 | `searxng-gate` | `search_net` | `http://searxng:8080` | 2026-12-04 (SPEC-0276 TSK-0033) |
 
 n8n의 다른 서비스는 2026-11-18 검토에서 합류하지 않기로 했다.

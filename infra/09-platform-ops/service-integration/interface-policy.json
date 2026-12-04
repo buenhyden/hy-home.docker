@@ -608,33 +608,15 @@
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "Hermes on server A"
+    "Hermes on server B (native Windows, CL-HERMES-B)"
    ],
-   "auth": "Source allowlist HOST_LAN_BIND_IP/32 plus n8n header auth; POST only",
-   "b_access": "None: server A host only",
-   "status": "NOT_RUN",
+   "auth": "Source allowlist HERMES_WEBHOOK_SOURCE_IP/32 (server B) and, until the cutover, HOST_LAN_BIND_IP/32 (server A), plus n8n header auth; POST only",
+   "b_access": "Research-report webhook from Hermes on B (SPEC-0276 TSK-0036); host processes on A stay admitted only until the cutover",
+   "status": "HANDOFF",
    "handoff": [
-    "NET-W04-H01"
+    "HERMES-MOVE-H01"
    ],
    "upstream": []
-  },
-  {
-   "id": "file/hermes.yml/hermes-dashboard",
-   "current": "lan-traefik-http",
-   "target": "lan-traefik-http",
-   "consumers": [
-    "browser on server B (observed 2026-11-26 to 2026-11-29)",
-    "operator browser on A"
-   ],
-   "auth": "Hermes dashboard OIDC (own login); upstream host systemd 10.250.1.128:9119",
-   "b_access": "Browser dashboard (NET-W03 confirms the OIDC client and B use)",
-   "status": "NOT_RUN",
-   "handoff": [
-    "NET-W04-H01"
-   ],
-   "upstream": [
-    "http://10.250.1.128:9119"
-   ]
   },
   {
    "id": "file/openclaw-otlp.yml/openclaw-otlp",
@@ -651,6 +633,23 @@
    ],
    "upstream": [
     "http://alloy:4321"
+   ]
+  },
+  {
+   "id": "file/hermes-otlp.yml/hermes-otlp",
+   "current": "lan-traefik-http",
+   "target": "lan-traefik-http",
+   "consumers": [
+    "Hermes on server B (native Windows, CL-HERMES-B)"
+   ],
+   "auth": "Source allowlist HERMES_OTLP_SOURCE_IP/32 plus the Alloy hermes bearer (hermes_otlp_token); POST to three signal paths on hermes-otlp.<domain>",
+   "b_access": "OTLP traces, metrics and logs from Hermes on B (SPEC-0276 TSK-0036); OpenClaw keeps otlp.<domain>",
+   "status": "HANDOFF",
+   "handoff": [
+    "HERMES-MOVE-H01"
+   ],
+   "upstream": [
+    "http://alloy:4320"
    ]
   },
   {
@@ -2188,14 +2187,13 @@
   },
   {
    "id": "FL-03",
-   "source": "Hermes on A (HOST_LAN_BIND_IP)",
-   "destination": "blog-ingestion and n8n via Traefik",
+   "source": "Host attester on A (HOST_LAN_BIND_IP; stays on A after the Hermes move)",
+   "destination": "blog-ingestion via Traefik",
    "protocol": "HTTPS POST/GET",
-   "purpose": "Attestation and ingestion webhook",
+   "purpose": "Attestation queue and attestations",
    "interfaces": [
     "file/blog-export.yml/blog-attestation",
-    "file/blog-export.yml/blog-attestation-read",
-    "file/hermes-webhook.yml/hermes-blog-ingestion-webhook"
+    "file/blog-export.yml/blog-attestation-read"
    ]
   },
   {
@@ -2259,16 +2257,6 @@
    ]
   },
   {
-   "id": "FL-09",
-   "source": "traefik",
-   "destination": "Hermes dashboard on the host 10.250.1.128:9119",
-   "protocol": "HTTP",
-   "purpose": "File-provider upstream outside Docker",
-   "interfaces": [
-    "file/hermes.yml/hermes-dashboard"
-   ]
-  },
-  {
    "id": "FL-10",
    "source": "searxng, crawl4ai-egress, n8n-sandbox-runner-1, restic-offsite",
    "destination": "internet",
@@ -2300,6 +2288,17 @@
    "purpose": "Scrape",
    "interfaces": [
     "prometheus/internal"
+   ]
+  },
+  {
+   "id": "FL-23",
+   "source": "Hermes on B (native Windows, 192.168.0.22)",
+   "destination": "n8n and Alloy via Traefik",
+   "protocol": "HTTPS POST",
+   "purpose": "Research-report webhook and Hermes telemetry after the move (SPEC-0276 TSK-0036)",
+   "interfaces": [
+    "file/hermes-webhook.yml/hermes-blog-ingestion-webhook",
+    "file/hermes-otlp.yml/hermes-otlp"
    ]
   }
  ],
@@ -2417,6 +2416,18 @@
    "owner": "D-OBS",
    "item": "Accept Firecrawl observation: harness /metrics on 3006 (NuQ worker), 3007 (prefetch) and 3008 (reconciler) inside firecrawl-api; firecrawl-gate logs one line per request (diagnostic ID, consumer, operation, status, error class) with no query, URL or token; the firecrawl_gate schema (receipts, jobs) and the NuQ queue are in firecrawl-nuq-postgres for backup and restore order.",
    "status": "open"
+  },
+  {
+   "id": "HERMES-MOVE-H01",
+   "owner": "D-CLIENT",
+   "item": "Cut Hermes over to CL-HERMES-B on native Windows: OTLP to https://hermes-otlp.hy.home.arpa with the Alloy hermes bearer; research webhook https://n8n.hy.home.arpa/webhook/hermes-blog-ingestion with its header secret and an address policy for 192.168.0.13; search via searxng-api, crawl via crawl4ai-api, Firecrawl via firecrawl-api with per-consumer credentials; HOME CA in the Python runtime. After a verified run, stop hermes-gateway on A, drain or move A's research-report outbox, remove HOST_LAN_BIND_IP from hermes-webhook-source, and remove the loopback publications 127.0.0.1:8890, 127.0.0.1:4320 and 127.0.0.1:11235 with their ledger rows and tests.",
+   "status": "open"
+  },
+  {
+   "id": "HERMES-MOVE-H02",
+   "owner": "D-CLIENT",
+   "item": "Retire the Hermes dashboard on A: stop and disable hyhome-hermes-dashboard, remove its systemd unit and EnvironmentFile entry, and delete its Keycloak OIDC client; the Traefik route hermes.yml is already removed (SPEC-0276 TSK-0036).",
+   "status": "open"
   }
  ],
  "outside_owner": [
@@ -2442,7 +2453,7 @@
    "program": "Hermes Agent v0.23.5 (stable)",
    "host": "A",
    "account": "hyunyoun",
-   "runtime": "systemd user unit hermes-gateway (gateway run); system unit hyhome-hermes-dashboard on 10.250.1.128:9119 with EnvironmentFile ~/.hermes/.env",
+   "runtime": "Moving to server B as CL-HERMES-B (SPEC-0276 TSK-0036); kept until the cutover is confirmed. systemd user unit hermes-gateway (gateway run); the dashboard unit hyhome-hermes-dashboard is retired with its route",
    "trust": "OS store /etc/ssl/certs (mkcert root installed); verified by curl and the bundled Python 3.14 ssl",
    "dns": "/etc/hosts and the loopback dnsmasq on 127.0.0.1:5353",
    "credentials": "names only, in ~/.hermes/.env (not read): SearXNG, Alloy OTLP bearer, blog-ingestion bearers, dashboard OIDC client",
@@ -2464,34 +2475,48 @@
      "function": "crawl4ai plugin /crawl",
      "status": "VERIFIED",
      "evidence": "/health 200; observed 2026-11-30 from server A as hyunyoun"
-    },
-    {
-     "interface": "file/blog-export.yml/blog-attestation-read",
-     "function": "research-report plugin reads the attestation queue",
-     "status": "VERIFIED",
-     "evidence": "119 x 2xx from 192.168.0.13; Traefik access log 2026-11-26 to 2026-11-29 (TSK-0002 E03)"
-    },
-    {
-     "interface": "file/blog-export.yml/blog-attestation",
-     "function": "research-report plugin posts attestations",
-     "status": "IMPLEMENTED_UNVERIFIED",
-     "evidence": "no attestation POST in the log window"
-    },
-    {
-     "interface": "file/hermes-webhook.yml/hermes-blog-ingestion-webhook",
-     "function": "research-report plugin ingestion webhook to n8n",
-     "status": "IMPLEMENTED_UNVERIFIED",
-     "evidence": "no webhook POST in the log window"
-    },
-    {
-     "interface": "file/hermes.yml/hermes-dashboard",
-     "function": "dashboard behind its own login",
-     "status": "VERIFIED",
-     "evidence": "302 to /login without a session; 575 x 2xx from a browser on 192.168.0.22; observed 2026-11-30 from server A as hyunyoun; Traefik access log 2026-11-26 to 2026-11-29 (TSK-0002 E03)"
     }
    ],
    "external": "Model providers: default openai-api, fallbacks anthropic and nous (cloud, not changed); a custom provider at http://192.168.0.22:11434/v1 (native Ollama on B, OpenAI-compatible path, direct A to B per SPEC-0271): /api/tags and a gemma4:e2b chat answered; MCP servers: none configured",
    "owner": "@buenhyden (host install); NET-W03-H01"
+  },
+  {
+   "id": "CL-HERMES-B",
+   "program": "Hermes Agent with the research-report plugin (native Windows; installation in progress, not observed)",
+   "host": "B",
+   "account": "not recorded",
+   "runtime": "native Windows (SPEC-0276 TSK-0036); service manager not observed",
+   "trust": "Windows Root store with the HOME root CA (NET-W03-H03); the Python runtime must use it",
+   "dns": "NRPT .hy.home.arpa to 192.168.0.13 (NET-W03-H03)",
+   "credentials": "names only, on B (not read): Alloy hermes OTLP bearer, n8n research webhook header and address policy, SearXNG Basic user, crawl4ai and firecrawl gate bearers",
+   "uses": [
+    {
+     "interface": "file/hermes-otlp.yml/hermes-otlp",
+     "function": "traces, metrics (incl. research metrics) and logs to Alloy",
+     "status": "NOT_RUN"
+    },
+    {
+     "interface": "file/hermes-webhook.yml/hermes-blog-ingestion-webhook",
+     "function": "research-report plugin ingestion webhook to n8n",
+     "status": "NOT_RUN"
+    },
+    {
+     "interface": "searxng-gate/router/searxng-api",
+     "function": "web search_backend searxng via the gate (D-SEARX-H01)",
+     "status": "NOT_RUN"
+    },
+    {
+     "interface": "crawl4ai-gate/router/crawl4ai-api",
+     "function": "crawl through the gate (D-NET-H01); replaces 127.0.0.1:11235",
+     "status": "NOT_RUN"
+    },
+    {
+     "interface": "firecrawl-gate/router/firecrawl-api",
+     "function": "second search stage and scrape (D-FIRE-H01)",
+     "status": "NOT_RUN"
+    }
+   ],
+   "external": "Local Ollama on B at http://127.0.0.1:11434 (SPEC-0271), replacing the A-to-B call; MCP servers: none recorded"
   },
   {
    "id": "CL-OPENCLAW-NODE-A",

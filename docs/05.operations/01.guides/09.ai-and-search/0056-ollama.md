@@ -1,13 +1,13 @@
 ---
 title: "Ollama Usage Guide"
-version: "4.1.0"
+version: "4.2.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-04"
 layer: "operations"
 artifact_id: "GDE-0056"
 parent_ids:
@@ -171,7 +171,7 @@ curl --fail-with-body --max-time 120 $B/v1/systemone \
 Open WebUI는 2026-11-10부터 독립 LAB이며 HOME network에 합류하지 않는다. LAB의 승인된 endpoint
 (`LAB_OPEN_WEBUI_OLLAMA_BASE_URL`)는 이제 서버 B다([GDE-0057](../15.labs/0057-open-webui.md)).
 
-서버 A의 Hermes(`lfm` alias, `bonsai-2:9b-q2_0`, `http://192.168.0.22:11434/v1`)와 OpenClaw(`models.providers.ollama`, `api: ollama`, contextWindow 32768)는 서버 B를 직접 부른다. 서버 B의 OpenClaw와 blog-data는 `http://127.0.0.1:11434`를 Basic 인증 없이 부른다. Traefik 경로(`ollama.${DEFAULT_URL}`)는 없다.
+서버 A의 Hermes(`lfm` alias, `bonsai-2:9b-q2_0`, `http://192.168.0.22:11434/v1`; 서버 B로 옮긴 뒤에는 같은 host의 `http://127.0.0.1:11434/v1`, SPEC-0276 TSK-0036)와 OpenClaw(`models.providers.ollama`, `api: ollama`, contextWindow 32768)는 서버 B를 직접 부른다. 서버 B의 OpenClaw와 blog-data는 `http://127.0.0.1:11434`를 Basic 인증 없이 부른다. Traefik 경로(`ollama.${DEFAULT_URL}`)는 없다.
 
 ###### Exporter Observability Check
 <!-- core-payload-level:5 -->

@@ -1,13 +1,13 @@
 ---
 title: "Alloy Usage Guide"
-version: "2.2.2"
+version: "2.3.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-03"
+updated: "2026-12-04"
 layer: "operations"
 artifact_id: "GDE-0040"
 parent_ids:
@@ -117,7 +117,7 @@ Docker socket 접근은 민감하며, Hermes 수신기는 `Authorization: Bearer
 <!-- core-payload-level:4 -->
 
 - 애플리케이션 instrumentation은 가능한 OTLP endpoint를 쓴다. gRPC는 `alloy:4317`, HTTP는 `alloy:4318`이다. 현재 선언된 내부 송신자는 n8n main과 `n8n-worker`(OTLP/HTTP `alloy:4318`, `obs_net`)다.
-- Hermes agent(host systemd user unit `hermes-gateway.service`, 컨테이너 아님)는 `config.home.alloy`의 인증 수신기로만 보낸다. Hermes 설정 `monitoring.export.otlp`의 endpoint를 `http://127.0.0.1:4320`으로 두고 `Authorization: Bearer` header 값을 `secrets/observability/alloy/hermes_otlp_token.txt`에서 읽게 한다. `monitoring.gateway_health_export`도 같은 endpoint를 쓴다. Metric은 누적(cumulative) temporality로 export해야 하며, 로그는 `{service_name=~"hermes-(agent|gateway)"}`, trace는 `service.name =~ "hermes-(agent|gateway)"`로 Grafana `Applications/hermes-agent`에서 본다. token 파일은 소유자가 만들고 값은 어디에도 쓰지 않는다.
+- Hermes agent(host systemd user unit `hermes-gateway.service`, 컨테이너 아님)는 `config.home.alloy`의 인증 수신기로만 보낸다. Hermes는 서버 B(native Windows)로 옮기는 중이며(SPEC-0276 TSK-0036), 옮긴 뒤에는 loopback을 쓸 수 없어 Traefik `hermes-otlp`(`https://hermes-otlp.hy.home.arpa`, 출발지 `HERMES_OTLP_SOURCE_IP`)로 같은 수신기에 보낸다. Hermes 설정 `monitoring.export.otlp`의 endpoint를 `http://127.0.0.1:4320`으로 두고 `Authorization: Bearer` header 값을 `secrets/observability/alloy/hermes_otlp_token.txt`에서 읽게 한다. `monitoring.gateway_health_export`도 같은 endpoint를 쓴다. Metric은 누적(cumulative) temporality로 export해야 하며, 로그는 `{service_name=~"hermes-(agent|gateway)"}`, trace는 `service.name =~ "hermes-(agent|gateway)"`로 Grafana `Applications/hermes-agent`에서 본다. token 파일은 소유자가 만들고 값은 어디에도 쓰지 않는다.
 - 서버 B의 OpenClaw gateway는 Traefik route `openclaw-otlp`(`https://otlp.${DEFAULT_URL}`, 출발지 `192.168.0.22`/32)를 거쳐 `config.home.alloy`의 인증 수신기 `openclaw`(4321, host 비공개, secret `openclaw_otlp_token`)로 trace·metric·log를 보낸다. 서버 B 설정 항목은 [RUN-0040](../../03.runbooks/07.observability/0040-alloy.md) 5단계에 있다.
 - hy-home.k8s의 in-cluster Alloy는 LAN `${HOST_LAN_BIND_IP}:4322`의 인증 수신기 `k8s`(secret `k8s_otlp_token`)로 trace와 log를 보낸다. metric은 기존 Prometheus remote_write(Traefik, Basic Auth)에 남는다(hy-home.k8s 2026-12-03). 모든 신호에 `cluster="hy-k8s"`가 붙고, log는 k8s resource attribute를 `namespace`·`pod`·`container`·`node`·`app`·`env` label로 바꾸며 event stream에는 `job="kubernetes-events"`가 붙는다. k8s 쪽 설정은 hy-home.k8s의 ADR이 소유한다.
 - Pipeline debugging은 Alloy UI `https://alloy.${DEFAULT_URL}`에서 한다. **Graph View**에서 component 연결과 error state를, **Component Details**에서 target, receiver, exporter 상태를 본다.

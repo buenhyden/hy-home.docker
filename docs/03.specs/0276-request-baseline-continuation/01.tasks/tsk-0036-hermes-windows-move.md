@@ -1,0 +1,152 @@
+---
+title: "Hermes Move to Windows Task"
+version: "0.1.0"
+type: "sdlc/task"
+status: "in-progress"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-04"
+layer: "specs"
+artifact_id: "SPEC-0276-TSK-0036"
+parent_ids:
+- "SPEC-0276-PLAN-0001"
+created: "2026-12-04"
+---
+
+# Hermes Move to Windows Task
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Own AC-0038 and W37 in the [Spec](../spec.md) and [Plan](../plan.md).
+
+##### Inputs and Authority
+
+On 2026-12-04 (KST) the user asked, in this chat, to move and reinstall the Hermes agent from this host (192.168.0.13) on the Windows server 192.168.0.22, and to investigate, list, change and complete what the Docker workspace needs for it. In this chat the user then chose: a Traefik OTLP route for Hermes telemetry with the research metrics sent as OTLP ("Traefik OTLP route (권장)"); to shut down and delete the Hermes dashboard ("hermes dashboard 는 종료하고 삭제한다."); to move only Hermes and its research-report plugin, keeping the attester and Publisher on A ("plugin만 이동 (권장)"); to remove the loopback publications only after the cutover is confirmed ("전환 확인 후 제거 (권장)"); and that Hermes is being installed on native Windows ("hermes는 native windows로 이전을 진행중이며, native windows에 설치한 후 진행중이다."). Work runs on branch `feat/hermes-windows-move`. Direct user authorization is the authority; this record is not.
+
+#### Execution Log
+
+##### Work Performed
+
+###### Inventory
+
+In this repository host A is Linux 192.168.0.13 and host B is Windows 192.168.0.22 (task packages name them in reverse; `host_identity` keeps the IP and OS as the identity). Hermes was recorded only on A (`CL-HERMES-A`). What ties it to A:
+
+| Area | Coupling on A | Action |
+| --- | --- | --- |
+| Search | SearXNG loopback `127.0.0.1:8890` | Hermes on B uses `searxng-api` with its own Basic user (D-SEARX-H01); loopback removed after the cutover |
+| Crawl | Crawl4AI loopback `127.0.0.1:11235`; `publisher/source_collection.py` hard-codes it and the plugin carries that module | Hermes on B uses `crawl4ai-api` with its own bearer (D-NET-H01); plugin change in phase 2 |
+| Telemetry | Alloy hermes receiver on loopback `127.0.0.1:4320` | New Traefik route `hermes-otlp.<domain>` (source `HERMES_OTLP_SOURCE_IP`, Alloy bearer) |
+| Research metrics | Plugin writes `~/backups/metrics/hermes_research.prom` for A's node-exporter; alerts and the dashboard read it | Phase 2: the plugin sends the same metric names as OTLP metrics through `hermes-otlp` |
+| Research webhook | `hermes-webhook-source` admitted only `HOST_LAN_BIND_IP` | Admits `HERMES_WEBHOOK_SOURCE_IP` (B) and, until the cutover, A (Linux Hermes and a Publisher dispatch of A's outbox) |
+| Dashboard | systemd unit on A, Traefik `hermes.yml` to `10.250.1.128:9119`, own Keycloak OIDC client | Route removed; unit, EnvironmentFile entry and Keycloak client retired by the owner (HERMES-MOVE-H02) |
+| Model | Hermes on A called Ollama on B at `http://192.168.0.22:11434/v1` | On B it uses the local `127.0.0.1:11434` |
+| Plugin runtime | Private record store with POSIX-only calls (`fcntl`, `dir_fd`, `O_NOFOLLOW`, `fchmod`); Linux deploy scripts (`systemctl`, `$HOME/.hermes`) | Phase 2: Windows port of the store, paths and deploy steps |
+| Attester, Publisher | systemd and `/opt/hermes-*` on A, attestation routes allowlisted to A | Stay on A; the attester reads its queue through the Gateway API and fetches sources itself |
+| Identity | `CL-HERMES-A` in the interface ledger and the Wiki consumer contract | New `CL-HERMES-B` on B; the Wiki principal keeps its stable ID `client-hermes-a` and now names `CL-HERMES-B` on B |
+| Trust and DNS on B | Windows Root store with the HOME CA and NRPT to 192.168.0.13 (NET-W03-H03) | Reused; the Hermes Python runtime must use the Windows store |
+
+###### Phase 1: server side (this change)
+
+- `hermes-otlp.yml`: `POST /v1/traces|metrics|logs` on `hermes-otlp.<domain>` from `HERMES_OTLP_SOURCE_IP` to `alloy:4320`; own host because OpenClaw sends from the same address. Traefik receives `HERMES_OTLP_SOURCE_IP` and `HERMES_WEBHOOK_SOURCE_IP` (`.env.example` 192.168.0.22).
+- `hermes-webhook.yml`: B plus A until the cutover. `hermes.yml` is deleted.
+- Interface ledger: `hermes-otlp` row, webhook row, dashboard row and flow FL-09 removed, FL-03 is the attester's, FL-23 is Hermes on B, `CL-HERMES-B` added, `CL-HERMES-A` marked as moving, handoffs HERMES-MOVE-H01 (cutover) and H02 (dashboard retirement). The B acceptance script expects the dashboard host 404, the Hermes OTLP route 401 and the webhook at n8n authentication.
+- Route auth map and GDE-0079, the Traefik dynamic and Alloy READMEs, the Alloy comment, the workload README and route tests, the Wiki consumer contract, and the SearXNG, Alloy, Crawl4AI and Ollama operations documents follow.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0036 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0036 | ready | in-progress | #work-performed |
+
+##### Blockers and Decisions
+
+- 2026-12-04: the owner chose the OTLP route, the dashboard retirement, plugin-only move, loopback removal after cutover and native Windows (see Inputs and Authority).
+- The research-report plugin cannot run on native Windows unchanged; phase 2 ports it before the cutover. Until then Hermes on B can search and crawl through the gates but not submit research reports through the plugin.
+- Apply order: this checkout is Traefik's live `dynamic/` source, so Traefik is recreated with `HERMES_OTLP_SOURCE_IP` and `HERMES_WEBHOOK_SOURCE_IP` in the same step as the checkout moves to the merged files (E04).
+- Hermes, OpenClaw and blog-data all send from 192.168.0.22, so source allowlists no longer tell them apart; each route's bearer or Basic user does.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0038 | W37 | review | Branch `feat/hermes-windows-move` at `bcef2534b` | graphify query, git grep, interface ledger read | Inventory of Hermes host coupling | 0 | PASS | The inventory table above | true | - |
+| E02 | AC-0038 | W37 | automated | Branch with phase 1 | Python 3.12 (.venv) | `check-interface-policy.py`; compose-baseline, interface-policy, Wiki access and consumer suites; the workload route tests; `check-wiki-access.py`, `check-wiki-consumer.py`; document metadata | 0 | PASS | 0 violations; route-auth map and GDE-0079 agree | true | - |
+| E04 | AC-0038 | W37 | observation | HOME, 05:44:19 to 06:07:05Z, branch checked out in the live checkout | Traefik log, curl | Webhook and dashboard routes while the edited dynamic files were live | - | FAIL | The live Traefik reads `dynamic/` from this checkout: the webhook router failed to load (`cannot parse CIDRs [/32 ...]`, the container lacks `HERMES_WEBHOOK_SOURCE_IP`) and the dashboard route was gone; the only request was the agent's probe (404). Restored by checking out `main` fast-forwarded to `origin/main`; webhook 403 from A and dashboard 302 again at 06:07:20Z. Branch work now runs in a separate worktree | true | - |
+| E03 | AC-0038 | W37 | observation | HOME | - | Traefik reload of the new routes and the B acceptance script from B | - | NOT_RUN | Applied when the file provider loads the merged files; run b-acceptance.ps1 from B after the merge | false | - |
+
+##### Resolution Links
+
+E04 (live routes broken while the branch was checked out) was repaired by restoring `main`; a later apply is observed in E03 through a different procedure, so it is not a formal resolution.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0038 | accept | pending | E01,E02 | #remaining-conditions | - | @buenhyden | - |
+
+##### Remaining Conditions
+
+- Phase 2: Windows port of the research-report plugin (private record store, paths, OTLP metrics with the alert names kept, `crawl4ai-api` with a bearer) and PowerShell deploy steps.
+- Phase 3 (HERMES-MOVE-H01): configure Hermes on B, verify a scheduled run end to end, then stop Hermes on A, drain A's outbox, drop A from the webhook allowlist and remove the three loopback publications with their rows and tests.
+- HERMES-MOVE-H02: the owner stops and removes the dashboard unit and its Keycloak client on A.
+- Owner acceptance of AC-0038 is pending.
+
+#### Handoff
+
+##### Promotion Receipt
+
+The `hermes-otlp` route, the webhook allowlist, the dashboard route removal, `CL-HERMES-B` and the handoffs, and the updated operations documents.
+
+##### Next Owner
+
+@buenhyden for HERMES-MOVE-H02 and acceptance; then phase 2 of this Task.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.

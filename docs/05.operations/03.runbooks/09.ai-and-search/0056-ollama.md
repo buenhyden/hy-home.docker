@@ -1,13 +1,13 @@
 ---
 title: "Ollama Runbook"
-version: "2.4.3"
+version: "2.5.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-04"
 layer: "operations"
 artifact_id: "RUN-0056"
 parent_ids:
@@ -190,7 +190,7 @@ HOME에는 fallback engine이 없으므로 서버 B가 내려가면 모든 소�
    규칙에 막히므로 서버 B의 프로그램은 `127.0.0.1`을 쓴다. 다른 기기를 허용할 때는 `-RemoteAddress`에
    주소를 더한다.
 3. 모델(서버 B). 사용하는 모델은 `embeddinggemma-2:740m-q8_0`(embedding, 768차원), `gemma4:e2b`(chat),
-   `tev1:0.8b-q8_0`(결정 API `/v1/systemone`), 서버 A Hermes의 `lfm` alias가 쓰는 `bonsai-2:9b-q2_0`이다. `ollama pull <name>`으로 받는다.
+   `tev1:0.8b-q8_0`(결정 API `/v1/systemone`), Hermes(서버 A, 서버 B로 이전 중)의 `lfm` alias가 쓰는 `bonsai-2:9b-q2_0`이다. `ollama pull <name>`으로 받는다.
    `embeddinggemma-2:740m-q8_0`의 digest `f4981a15b998`은 HOME이 쓰던 것과 같아 Qdrant에 저장된 vector를
    다시 만들 필요가 없다. digest가 바뀌는 모델 교체는 blog-data와 docs eval collection의 재색인을 뜻하므로
    먼저 알린다.

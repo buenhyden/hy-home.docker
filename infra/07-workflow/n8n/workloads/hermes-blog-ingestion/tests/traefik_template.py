@@ -12,6 +12,9 @@ SAMPLE = {
     "BLOG_EXPORT_RECEIVER_IP": "10.0.0.22",
     # openclaw-otlp.yml (2026-11-29) reads the OTLP sender address.
     "OPENCLAW_OTLP_SOURCE_IP": "10.0.0.22",
+    # Hermes on server B (SPEC-0276 TSK-0036): its OTLP route and the webhook.
+    "HERMES_OTLP_SOURCE_IP": "10.0.0.122",
+    "HERMES_WEBHOOK_SOURCE_IP": "10.0.0.122",
 }
 
 

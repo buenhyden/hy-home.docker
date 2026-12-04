@@ -1,6 +1,6 @@
 ---
 title: "Application Authentication Integration Guide"
-version: "1.4.1"
+version: "1.4.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -427,14 +427,14 @@ TCP router는 두지 않는다.
 | `airflow`, `dozzle`, `gatus`, `grafana`, `kafka-ui`, `openbao` | native OIDC(Dozzle은 IP allowlist도 적용) |
 | `n8n` | n8n 자체 로그인과 API 인증(owner 결정 2026-11-09, `gateway-standard-chain@file`만 사용); 요청 본문은 `N8N_PAYLOAD_SIZE_MAX`로 제한 |
 | `keycloak`, `oauth2-proxy` | identity provider와 ForwardAuth 서비스 자체 |
-| `hermes-dashboard` | native OIDC(host systemd dashboard, `infra/01-gateway/traefik/dynamic/hermes.yml`) |
 | `neo4j` | application 관리자 credential |
 | `storybook-mcp` | 자체 URL용 Keycloak bearer token(MCP resource server, SPEC-0219) |
 | `open-notebook` | application password와 IP allowlist |
 | `opensearch`(두 variant), `opensearch-dashboards` | OpenSearch security plugin |
 | `dashboard`(Traefik), `prometheus-api`, `searxng-api`, `qdrant-api` | Traefik basic auth(`prometheus-api`, `searxng-api`, `qdrant-api`는 `Authorization: Basic` 헤더가 있는 요청만 받고, 헤더 없는 요청은 SSO router로 간다. `qdrant-api`는 서버 B만 받고 Qdrant `api-key`도 필요하다. `searxng-api`는 `searxng-gate`로 가며 htpasswd 사용자 이름별 예산(분당 10회, burst 5, 동시 2)과 retry 없는 `gateway-machine-chain@file`을 쓴다(POL-0110-R12~R15)) |
 | `s3` | S3 SigV4 identity |
-| `hermes-blog-ingestion-webhook` | n8n 헤더 인증; `POST /webhook/hermes-blog-ingestion` 정확한 경로만, 출발지 `192.168.0.13/32` |
+| `hermes-blog-ingestion-webhook` | n8n 헤더 인증; `POST /webhook/hermes-blog-ingestion` 정확한 경로만, 출발지 `HERMES_WEBHOOK_SOURCE_IP`(서버 B `192.168.0.22/32`, SPEC-0276 TSK-0036) |
+| `hermes-otlp` | Alloy `hermes` 수신기의 Bearer(`hermes_otlp_token`); `hermes-otlp.<domain>`의 `POST /v1/traces`·`/v1/metrics`·`/v1/logs`만, 출발지 `HERMES_OTLP_SOURCE_IP`(서버 B Hermes) |
 | `blog-export-read`, `blog-export-ack`, `blog-attestation` | Blog-data Gateway 단일 범위 Bearer(`export_read`, `export_ack`, `attest`); 정확한 경로·메서드만, 출발지 `192.168.0.22/32`(Export)와 `192.168.0.13/32`(Attestation) |
 | `blog-attestation-read` | Blog-data Gateway Bearer(`attest` 범위 credential이 읽기도 겸함); `GET /v1/attestation-queue`와 `GET /v1/ingestions/{uuid}/request` 정확한 경로만, 출발지 `192.168.0.13/32` |
 | `openclaw-otlp` | Alloy `openclaw` 수신기의 Bearer(`openclaw_otlp_token`); `POST /v1/traces`·`/v1/metrics`·`/v1/logs`만, 출발지 `192.168.0.22/32`(서버 B OpenClaw gateway) |

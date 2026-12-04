@@ -1,13 +1,13 @@
 ---
 title: "Traefik Dynamic Configuration"
-version: "2.0.0"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-04"
 ---
 
 # Traefik Dynamic Configuration
@@ -36,11 +36,12 @@ Traefik은 이 디렉터리의 설정을 재시작 없이 hot-reload합니다.
 
 - **middleware.yml**: `sso-auth`(ForwardAuth), `dashboard-auth`(BasicAuth) 같은 재사용 가능한 미들웨어를 정의합니다.
 - **tls.yaml**: 기본 TLS store와 인증서 위치를 정의합니다.
-- **hermes.yml**: host systemd unit으로 도는 Hermes Agent dashboard를 `hermes.<DEFAULT_URL>`로
-  노출합니다. container가 아니므로 Docker label 대신 edge_net gateway IP로 연결하며, dashboard가
-  자체 OIDC 인증을 하므로 Traefik 인증 middleware를 겹치지 않습니다.
-- **hermes-webhook.yml**: Hermes 호스트의 `POST /webhook/hermes-blog-ingestion` 하나를 별도 router로 n8n에
-  보냅니다. n8n의 나머지 경로는 2026-11-09부터 SSO 없이 `gateway-standard-chain@file`과 n8n 자체 로그인을 쓰며, n8n router는 `/metrics`와 Hermes 경로 접두를 대소문자 구분 없이 제외하며(`PathRegexp` `(?i)`), 이 router는 정확한 경로만 받으므로 대소문자가 다른 Hermes 요청은 어느 router에도 맞지 않아 404입니다. 출발지 `<HOST_LAN_BIND_IP>/32`, 본문 1 MiB, 분당 6회. 인증은 n8n 헤더 인증입니다.
+- **hermes-otlp.yml**: 서버 B(native Windows)의 Hermes가 보내는 OTLP를 `hermes-otlp.<DEFAULT_URL>`에서 Alloy `hermes`
+  수신기(4320)로 보냅니다. OpenClaw와 출발지가 같아 host를 따로 두며, 출발지 `<HERMES_OTLP_SOURCE_IP>/32`와 Alloy Bearer가 경계입니다.
+  Hermes dashboard와 `hermes.yml` route는 2026-12-04에 퇴역했습니다(SPEC-0276 TSK-0036).
+- **openclaw-otlp.yml**: 서버 B OpenClaw의 OTLP를 `otlp.<DEFAULT_URL>`에서 Alloy `openclaw` 수신기로 보냅니다.
+- **hermes-webhook.yml**: 서버 B Hermes의 `POST /webhook/hermes-blog-ingestion` 하나를 별도 router로 n8n에
+  보냅니다. n8n의 나머지 경로는 2026-11-09부터 SSO 없이 `gateway-standard-chain@file`과 n8n 자체 로그인을 쓰며, n8n router는 `/metrics`와 Hermes 경로 접두를 대소문자 구분 없이 제외하며(`PathRegexp` `(?i)`), 이 router는 정확한 경로만 받으므로 대소문자가 다른 Hermes 요청은 어느 router에도 맞지 않아 404입니다. 출발지 `<HERMES_WEBHOOK_SOURCE_IP>/32`(서버 B), 본문 1 MiB, 분당 6회. 인증은 n8n 헤더 인증입니다.
 - **blog-export.yml**: `blog-export.<DEFAULT_URL>`에서 Windows B(`<BLOG_EXPORT_RECEIVER_IP>/32`)의 Export 조회·ACK와
   서버 A 호스트(`<HOST_LAN_BIND_IP>/32`)의 Attestation만 Blog-data Gateway로 보냅니다. 다른 경로는 404입니다.
   세 파일의 호스트와 출발지는 `{{ env "이름" }}`으로 Traefik 환경에서 읽습니다. 값은 `.env`의 `DEFAULT_URL`,
@@ -91,9 +92,10 @@ Traefik은 이 디렉터리의 설정을 재시작 없이 hot-reload합니다.
 ```text
 infra/01-gateway/traefik/dynamic/
 ├── blog-export.yml  # Blog-data Export·ACK·Attestation route
+├── hermes-otlp.yml  # 서버 B Hermes OTLP route
 ├── hermes-webhook.yml  # Hermes 수집 Webhook route
-├── hermes.yml  # Hermes dashboard route
 ├── middleware.yml  # 구성 파일
+├── openclaw-otlp.yml  # 서버 B OpenClaw OTLP route
 ├── README.md  # 이 파일
 └── tls.yaml  # 구성 파일
 ```
@@ -102,8 +104,8 @@ infra/01-gateway/traefik/dynamic/
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| `hermes.<DEFAULT_URL>` (`hermes.yml`) | host systemd unit으로 도는 Hermes Agent dashboard | 이 README는 소비자를 기록하지 않는다. | edge_net gateway IP로 연결하며 dashboard 자체 OIDC 인증을 쓰고 Traefik 인증 middleware를 겹치지 않는다. | 변수가 비면 해당 router가 비활성화되어 요청을 받지 않는다. |
-| `POST /webhook/hermes-blog-ingestion` (`hermes-webhook.yml`) | Hermes 호스트 | n8n | 출발지 `<HOST_LAN_BIND_IP>/32`, 본문 1 MiB, 분당 6회, n8n 헤더 인증의 정확한 경로만 받는다. | 대소문자가 다른 Hermes 요청은 어느 router에도 맞지 않아 404이며 변수가 비면 router가 비활성화된다. |
+| `hermes-otlp.<DEFAULT_URL>` (`hermes-otlp.yml`) | 서버 B Hermes | Alloy `hermes` 수신기 | 출발지 `<HERMES_OTLP_SOURCE_IP>/32`의 세 OTLP 경로 `POST`만, Alloy Bearer 확인 | 다른 출발지는 403, Bearer가 없으면 401 |
+| `POST /webhook/hermes-blog-ingestion` (`hermes-webhook.yml`) | 서버 B Hermes | n8n | 출발지 `<HERMES_WEBHOOK_SOURCE_IP>/32`, 본문 1 MiB, 분당 6회, n8n 헤더 인증의 정확한 경로만 받는다. | 대소문자가 다른 Hermes 요청은 어느 router에도 맞지 않아 404이며 변수가 비면 router가 비활성화된다. |
 | `blog-export.<DEFAULT_URL>` (`blog-export.yml`) | Windows B(`<BLOG_EXPORT_RECEIVER_IP>/32`)의 Export 조회·ACK와 서버 A 호스트의 Attestation | Blog-data Gateway | 허용 출발지의 Export 조회·ACK와 Attestation 경로만 Blog-data Gateway로 보낸다. | 다른 경로는 404이며 변수가 비면 해당 router가 비활성화된다. |
 | `sso-auth`·`dashboard-auth` 미들웨어 (`middleware.yml`) | 이 폴더의 `middleware.yml` | 보호 대상 라우터 | `sso-auth`는 ForwardAuth, `dashboard-auth`는 BasicAuth이며 보호 라우터는 `oauth2-proxy-svc` 서비스를 거친다. | 이 README는 실패 처리를 기록하지 않는다. |
 | `/dynamic` 동적 설정 마운트 | 이 폴더의 동적 설정 파일 | Traefik 파일 공급자 | 상위 Compose가 이 폴더를 `/dynamic`에 읽기 전용으로 마운트하고 Traefik이 재시작 없이 hot-reload한다. | 파일 공급자가 로드 오류를 로그로 남기며 `traefik` 서비스 로그와 헬스체크로 확인한다. |
@@ -122,7 +124,7 @@ infra/01-gateway/traefik/dynamic/
 
 ##### Prerequisites
 
-파일 공급자용 동적 설정(`blog-export.yml`, `hermes-webhook.yml`, `hermes.yml`, `middleware.yml`, `tls.yaml`)만 두며 Compose와 Dockerfile은 없다. 상위 Compose가 이 폴더를 `/dynamic`에 읽기 전용으로 마운트한다.
+파일 공급자용 동적 설정(`blog-export.yml`, `hermes-otlp.yml`, `hermes-webhook.yml`, `middleware.yml`, `openclaw-otlp.yml`, `tls.yaml`)만 두며 Compose와 Dockerfile은 없다. 상위 Compose가 이 폴더를 `/dynamic`에 읽기 전용으로 마운트한다.
 
 ##### Selected Start
 
