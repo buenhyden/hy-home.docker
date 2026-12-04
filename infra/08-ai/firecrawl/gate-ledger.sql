@@ -1,7 +1,6 @@
 -- firecrawl-gate receipt ledger (SPEC-0276 TSK-0034 T03, POL-0113).
 -- Runs as the superuser: on a new data volume from docker-entrypoint-initdb.d,
--- and on an existing one through RUN-0113. Idempotent. The role password is
--- read on the server from the mounted secret and never passes through argv.
+-- and on an existing one through RUN-0113. Idempotent.
 \set ON_ERROR_STOP on
 
 DO $$
@@ -12,9 +11,9 @@ BEGIN
   END IF;
 END
 $$;
-SELECT format('ALTER ROLE firecrawl_gate PASSWORD %L',
-              btrim(pg_read_file('/run/secrets/firecrawl_gate_db_password'), E' \r\n'))
-\gexec
+-- The password is set by gate-ledger-password.psql, which the owner runs
+-- (RUN-0113): the server process cannot read the secret file, and until it
+-- runs the role cannot log in, so the gate fails closed.
 
 CREATE SCHEMA IF NOT EXISTS firecrawl_gate AUTHORIZATION firecrawl_gate;
 REVOKE ALL ON SCHEMA firecrawl_gate FROM PUBLIC;
