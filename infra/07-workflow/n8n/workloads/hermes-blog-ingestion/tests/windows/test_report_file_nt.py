@@ -77,6 +77,62 @@ class ReportFile(unittest.TestCase):
                 refused(self, case, self.roots), "report_path_not_allowed", repr(case)
             )
 
+    def test_run_directory_name_must_be_tmp_dot_six_or_more_ascii_alphanumerics(self):
+        # Behaviour, not shape: each directory really exists, is private and holds a
+        # report, so only its NAME can be the reason for the refusal.  Loosening
+        # report_file._DIR_NAME (e.g. to r"tmp\..*", {1,}, {5,}, \w, re.I or match
+        # instead of fullmatch) makes one of these read succeed and fails this test.
+        accepted = [
+            "tmp.AbCd12",  # exactly six
+            "tmp.123456",
+            "tmp.abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ",
+        ]
+        for name in accepted:
+            with self.subTest(accepted=name):
+                directory = self.temp / name
+                directory.mkdir()
+                (directory / "report.md").write_bytes(BODY)
+                self.assertEqual(
+                    report_file.read_report(str(directory / "report.md"), self.roots),
+                    BODY,
+                )
+        rejected = [
+            "tmp.",
+            "tmp.a",
+            "tmp.AbCd1",  # five
+            "tmp.AbCd12-345",
+            "tmp.AbCd12.345",
+            "tmp.AbCd12_345",
+            "tmp.AbCd 12345",
+            "tmp.AbCd12345\u00e9",  # non-ASCII letter
+            "tmp.\u0661\u0662\u0663\u0664\u0665\u0666",  # Arabic-Indic digits
+            "tmp..AbCd123456",
+            "TMP.XyZw987654",  # the prefix is lower case, as mktemp makes it
+            "xtmp.AbCd123456",
+            "tmp_AbCd123456",
+            "tmpAbCd123456",
+            "AbCd123456",
+        ]
+        for name in rejected:
+            with self.subTest(rejected=name):
+                directory = self.temp / name
+                directory.mkdir()
+                (directory / "report.md").write_bytes(BODY)
+                self.assertEqual(
+                    refused(self, str(directory / "report.md"), self.roots),
+                    "report_path_not_allowed",
+                    name,
+                )
+        # Win32 drops a trailing dot or space when it normalises a name, so these cannot be
+        # created as directories; the spelling alone must still be refused.
+        for name in ("tmp.AbCd123456.", "tmp.AbCd123456 "):
+            with self.subTest(rejected=name):
+                self.assertEqual(
+                    refused(self, str(self.temp / name / "report.md"), self.roots),
+                    "report_path_not_allowed",
+                    repr(name),
+                )
+
     def test_missing_file_is_unreadable_not_allowed(self):
         self.file.unlink()
         self.assertEqual(refused(self, str(self.file), self.roots), "report_unreadable")
