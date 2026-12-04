@@ -13,7 +13,7 @@ artifact_id: "POL-0113"
 parent_ids:
 - "REQ-0009"
 created: "2026-12-04"
-next_review_at: "2027-06-04"
+next_review_at: "2027-06-01"
 ---
 
 # Firecrawl Operations Policy
@@ -66,7 +66,7 @@ access gate와 Traefik 경로(TSK-0034 2단계), 서버 소유 profile과 차단
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
 | POL-0113-R1 | 항상 | 필수: 자체 `firecrawl` profile로 선택한다 | `tests.validation.test_firecrawl_stack` | none |
-| POL-0113-R2 | 이미지 | 필수: API·Playwright·NuQ PostgreSQL은 고정 commit `7666c1f`(tag `v2.11.162`) 소스와 `patches/`로 빌드하고 기반 이미지는 digest로 고정한다. floating tag나 `latest` 이미지를 쓰지 않는다 | `tests.validation.test_firecrawl_stack` | none |
+| POL-0113-R2 | 이미지 | 필수: API·Playwright·NuQ PostgreSQL은 Dockerfile의 `FIRECRAWL_COMMIT`이 고정한 소스와 `patches/`로 빌드하고 기반 이미지는 digest로 고정한다. floating tag나 `latest` 이미지를 쓰지 않는다 | `tests.validation.test_firecrawl_stack` | none |
 | POL-0113-R3 | host 포트 게시 | 금지: 모든 Firecrawl 서비스의 host 포트 게시 | `tests.validation.test_firecrawl_stack` | none |
 | POL-0113-R4 | 망 | 필수: API·Playwright·저장소는 internal 망에만 두고, 공개 웹으로는 `firecrawl-egress`만 나간다. API·Playwright의 DNS는 egress(`10.250.201.2`)다 | `tests.validation.test_firecrawl_stack` | none |
 | POL-0113-R5 | 저장소 | 필수: 전용 `firecrawl-nuq-postgres`·`firecrawl-redis`·`firecrawl-rabbitmq`를 쓴다. 공유 `mng-db`·`mng-valkey`를 쓰지 않는다 | `tests.validation.test_firecrawl_stack` | none |
@@ -77,7 +77,8 @@ access gate와 Traefik 경로(TSK-0034 2단계), 서버 소유 profile과 차단
 | POL-0113-R10 | 빌드 | 필수: HOME에서 빌드할 때는 BuildKit 상태를 SSD에 둔 임시 빌더를 쓰고 I/O 압력을 감시한다(RUN-0113). Docker 데이터 디스크(HDD)에서 직접 빌드하지 않는다 | 수동 | none |
 | POL-0113-R11 | 소비자 | 금지: access gate 없이 Firecrawl API를 소비자에게 여는 것 | `tests.validation.test_firecrawl_stack` | none |
 
-- 공유 저장소를 쓰지 않는 이유: NuQ는 PostgreSQL 17과 pg_cron, 큰 `ALTER SYSTEM`이 필요하고, Firecrawl의
+- 판본과 이미지는 [Compose](../../../../infra/08-ai/firecrawl/docker-compose.yml), [api.Dockerfile](../../../../infra/08-ai/firecrawl/api.Dockerfile), [playwright.Dockerfile](../../../../infra/08-ai/firecrawl/playwright.Dockerfile), [nuq-postgres.Dockerfile](../../../../infra/08-ai/firecrawl/nuq-postgres.Dockerfile)가 소유한다.
+- 공유 저장소를 쓰지 않는 이유: NuQ는 고정 PostgreSQL 주 판본과 pg_cron, 큰 `ALTER SYSTEM`이 필요하고, Firecrawl의
   Redis 키에는 공통 접두사가 없어 공유 valkey의 접두사 ACL로 격리할 수 없다.
 - 소비자는 Hermes·OpenClaw·n8n(사용자 결정, 2026-12-04)이며 access gate가 생긴 뒤 연결한다.
 

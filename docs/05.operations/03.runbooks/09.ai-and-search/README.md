@@ -1,13 +1,13 @@
 ---
 title: "AI와 검색 런북"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-30"
+updated: "2026-12-04"
 layer: "operations"
 ---
 

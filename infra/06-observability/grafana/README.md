@@ -1,6 +1,6 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.5.3"
+version: "2.5.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"

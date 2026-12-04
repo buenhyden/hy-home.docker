@@ -21,7 +21,7 @@ implementation_services:
   - firecrawl-rabbitmq
   - firecrawl-redis
 created: "2026-12-04"
-next_review_at: "2027-06-04"
+next_review_at: "2027-06-01"
 ---
 
 # Firecrawl Usage Guide
@@ -73,19 +73,19 @@ access gate(SPEC-0276 TSK-0034 2단계)를 거쳐서만 호출하며, 그 전에
 <!-- core-payload-level:4 -->
 - [Compose](../../../../infra/08-ai/firecrawl/docker-compose.yml)는 `firecrawl` profile로 선택하는
   서비스 여섯 개를 선언한다. 어떤 서비스도 host 포트를 게시하지 않는다.
-- 판본: 공식 self-host 가이드가 검증한 tag `v2.11.162`(annotated tag `ebfe595` → commit
-  `7666c1f`). 이 tag의 공개 이미지가 없어 API·Playwright·NuQ PostgreSQL을 고정 commit 소스에서
+- 판본: 공식 self-host 가이드가 검증한 tag의 commit을 Dockerfile의 `FIRECRAWL_COMMIT`이 고정한다
+  ([Compose](../../../../infra/08-ai/firecrawl/docker-compose.yml), [api.Dockerfile](../../../../infra/08-ai/firecrawl/api.Dockerfile), [playwright.Dockerfile](../../../../infra/08-ai/firecrawl/playwright.Dockerfile), [nuq-postgres.Dockerfile](../../../../infra/08-ai/firecrawl/nuq-postgres.Dockerfile)). 그 tag의 공개 이미지가 없어 API·Playwright·NuQ PostgreSQL을 고정 commit 소스에서
   빌드하고 `patches/`의 보정 패치를 적용한다. 기반 이미지는 digest로 고정한다.
 - 보정 패치: 대상 TLS 검증 기본값, 검색 실패의 종류별 오류와 10초 deadline·연결 끊김 취소,
   DuckDuckGo 2페이지·anti-bot 재시도 없음, egress proxy 주소만 사설 주소 검사에서 예외, redirect
   상한 10, 로그에서 검색어·URL 경로·헤더·자격 제거, native crate의 git 의존성 고정.
 - 서비스: `firecrawl-api`(API와 harness가 띄우는 worker들), `firecrawl-playwright`(Chromium,
-  페이지 동시 1), 전용 `firecrawl-nuq-postgres`(PostgreSQL 17 + pg_cron), 전용 `firecrawl-redis`
+  페이지 동시 1), 전용 `firecrawl-nuq-postgres`(PostgreSQL + pg_cron), 전용 `firecrawl-redis`
   (valkey, `noeviction`·AOF), `firecrawl-rabbitmq`(guest 없음, 관리 UI 없음), `firecrawl-egress`.
 - 망: `firecrawl_data_net`, `firecrawl_browser_net`, `firecrawl_egress_net`(10.250.201.0/29)은 모두
   internal이다. 공개 웹으로는 `firecrawl-egress`만 `firecrawl_outbound_net`으로 나가며, DNS도 egress가
   답한다(AAAA 없음). egress는 Crawl4AI egress 코드를 별도 인스턴스로 재사용한다.
-- 저장소는 공유 `mng-db`·`mng-valkey`를 쓰지 않는다. NuQ는 PostgreSQL 17과 pg_cron(15초 lock reaper)이
+- 저장소는 공유 `mng-db`·`mng-valkey`를 쓰지 않는다. NuQ는 고정 PostgreSQL 주 판본과 pg_cron(15초 lock reaper)이
   필요하고 큰 `ALTER SYSTEM`을 실행하며, Firecrawl의 Redis 키는 공통 접두사가 없어 ADR-0062의 접두사
   ACL로 격리할 수 없기 때문이다.
 - RedisInsight는 `firecrawl_inspect_net`으로 `firecrawl-redis`에만 닿고 읽기 전용 사용자 `fcinspector`로

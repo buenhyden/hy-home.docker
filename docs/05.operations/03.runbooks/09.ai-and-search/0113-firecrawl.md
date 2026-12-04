@@ -13,7 +13,7 @@ artifact_id: "RUN-0113"
 parent_ids:
 - "GDE-0113"
 created: "2026-12-04"
-next_review_at: "2027-06-04"
+next_review_at: "2027-06-01"
 ---
 
 # Firecrawl Recovery Runbook
@@ -90,9 +90,12 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
    d=$HOME/.cache/hy-home-buildkit-ssd; mkdir -p "$d"
    docker volume create --driver local --opt type=none --opt o=bind --opt device="$d" buildx_buildkit_fcssd0_state
    docker buildx create --name fcssd --driver docker-container --bootstrap
-   cd infra/08-ai/firecrawl
-   docker buildx build --builder fcssd --load -t hyhome/firecrawl-api:2.11.162-local -f api.Dockerfile .
+   docker compose --profile firecrawl build --builder fcssd firecrawl-api
+   docker compose --profile firecrawl build --builder fcssd firecrawl-playwright
+   docker compose --profile firecrawl build --builder fcssd firecrawl-nuq-postgres
    ```
+
+   이미지 이름과 고정 commit은 [Compose](../../../../infra/08-ai/firecrawl/docker-compose.yml), [api.Dockerfile](../../../../infra/08-ai/firecrawl/api.Dockerfile), [playwright.Dockerfile](../../../../infra/08-ai/firecrawl/playwright.Dockerfile), [nuq-postgres.Dockerfile](../../../../infra/08-ai/firecrawl/nuq-postgres.Dockerfile)가 소유한다.
 
    빌드하는 동안 `/proc/pressure/io`의 `avg60`이 50%를 3분 넘게 넘으면 중단한다. 끝나면
    `docker buildx rm fcssd`와 volume·디렉터리를 지운다.

@@ -1,13 +1,13 @@
 ---
 title: "AI와 검색 정책"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-04"
 layer: "operations"
 ---
 
