@@ -272,7 +272,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-infra-readonly-med
-    image: rabbitmq:4.2-alpine@sha256:141cd54f7bafc0b70c286c2683c0e8587f82731246d2af6d8bc273197a18333b
+    image: rabbitmq:4.4.1-alpine@sha256:c71e1fed771e837b535e8dc6f54f09b6048190b71e85003d02afc07e6542f0df
     container_name: firecrawl-rabbitmq
     hostname: firecrawl-rabbitmq
     user: '100:101'
