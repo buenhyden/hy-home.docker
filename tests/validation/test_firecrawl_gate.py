@@ -105,13 +105,13 @@ class FakeApi(http.server.BaseHTTPRequestHandler):
             payload = {
                 "success": True,
                 "id": JOB,
-                "url": f"http://firecrawl-api:3002/v2/crawl/{JOB}",
+                "url": f"http://{self.headers['Host']}/v2/crawl/{JOB}",
             }
         elif self.path.startswith("/v2/crawl/"):
             payload = {
                 "status": "scraping",
                 "data": [],
-                "next": f"http://firecrawl-api:3002/v2/crawl/{JOB}?skip=10",
+                "next": f"http://{self.headers['Host']}/v2/crawl/{JOB}?skip=10",
             }
         else:
             payload = {"success": True, "data": {"markdown": "ok"}}
@@ -333,7 +333,7 @@ class FirecrawlGateTests(unittest.TestCase):
         first = self.call("POST", "/v2/crawl", body, headers=key)
         self.assertEqual(200, first[0])
         self.assertEqual(JOB, first[1]["id"])
-        self.assertNotIn("firecrawl-api", json.dumps(first[1]))
+        self.assertNotIn("127.0.0.1", json.dumps(first[1]))
         again = self.call("POST", "/v2/crawl", body, headers=key)
         self.assertEqual(
             (200, JOB, True), (again[0], again[1]["id"], again[1]["replayed"])

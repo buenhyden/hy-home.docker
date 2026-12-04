@@ -50,7 +50,8 @@ DB_PASSWORD_FILE = os.environ.get(
 )
 
 MAX_BODY = 32768
-MAX_RESPONSE = 8 * 1024 * 1024
+MAX_RESPONSE = 8 * 1024 * 1024  # relayed as bytes; four in flight fit in 128 MiB
+SMALL_JSON = 65536  # the largest reply the gate decodes (errors, crawl receipts)
 MAX_URL_LENGTH = 2048
 SEARCH_DEADLINE_MS = 10000  # the second search stage's server deadline (Q10)
 # Seconds the gate waits for the API; search adds a margin to its own 10 s.
@@ -531,7 +532,7 @@ def ledger():
 
 
 def call_upstream(method, path, payload, seconds):
-    """Return (status, parsed JSON or None, Retry-After). Never resends."""
+    """Return (status, raw body, Retry-After). Never resends."""
     data = json.dumps(payload).encode() if payload is not None else None
     connection = http.client.HTTPConnection(
         UPSTREAM_HOST, UPSTREAM_PORT, timeout=seconds
@@ -556,15 +557,31 @@ def call_upstream(method, path, payload, seconds):
         raise GateError(
             502, "network", "UNCLASSIFIED", "crawler", upstream_status=response.status
         )
+    return response.status, raw, response.getheader("Retry-After")
+
+
+def _small_json(raw):
+    """Parse a small reply only: success bodies are relayed as bytes, so the
+    gate holds at most MAX_RESPONSE per request, never a decoded copy of it."""
+    if len(raw) > SMALL_JSON:
+        return None
     try:
-        parsed = json.loads(raw) if raw else {}
-    except ValueError:
-        parsed = None
-    return response.status, parsed, response.getheader("Retry-After")
+        parsed = json.loads(raw)
+    except (ValueError, RecursionError):
+        return None
+    return parsed if isinstance(parsed, dict) else None
 
 
-def upstream_error(operation, status, parsed, retry_after):
-    code = parsed.get("code") if isinstance(parsed, dict) else None
+def _relay(operation, status, raw, retry_after):
+    """Return a success body as bytes, without the API's internal origin."""
+    if not 200 <= status < 300 or not raw.lstrip().startswith(b"{"):
+        raise upstream_error(operation, status, raw, retry_after)
+    return raw.replace(f"http://{UPSTREAM_HOST}:{UPSTREAM_PORT}".encode(), b"")
+
+
+def upstream_error(operation, status, raw, retry_after):
+    parsed = _small_json(raw)
+    code = parsed.get("code") if parsed else None
     extra = {"upstream_status": status}
     if isinstance(code, str) and re.fullmatch(r"[A-Z_]{3,64}", code):
         extra["upstream_code"] = code
@@ -581,15 +598,6 @@ def upstream_error(operation, status, parsed, retry_after):
     if status in (400, 422):
         return GateError(502, "local_policy", "POLICY_DENIED", "crawler", **extra)
     return GateError(502, "network", "UPSTREAM_UNAVAILABLE", "crawler", **extra)
-
-
-def _local(value):
-    """Drop the internal origin from a crawl URL the API returns."""
-    if isinstance(value, str):
-        parts = urlsplit(value)
-        if parts.path.startswith("/v2/crawl/"):
-            return parts.path + (f"?{parts.query}" if parts.query else "")
-    return value
 
 
 def submit_crawl(consumer_id, key, body):
@@ -611,7 +619,7 @@ def submit_crawl(consumer_id, key, body):
         error.body["receipt_state"] = row["state"]
         raise error
     try:
-        status, parsed, retry_after = call_upstream(
+        status, raw, retry_after = call_upstream(
             "POST", "/v2/crawl", body, DEADLINES["crawl"]
         )
     except GateError as error:
@@ -620,12 +628,13 @@ def submit_crawl(consumer_id, key, body):
         else:
             store.record(consumer_id, key, "UNKNOWN_OUTCOME")
         raise
-    job = parsed.get("id") if isinstance(parsed, dict) else None
+    parsed = _small_json(raw)
+    job = parsed.get("id") if parsed else None
     if 200 <= status < 300 and isinstance(job, str) and re.fullmatch(JOB_ID, job):
         store.record(consumer_id, key, "SUBMITTED", job)
         return {**parsed, "url": f"/v2/crawl/{job}"}
     store.record(consumer_id, key, "REJECTED")
-    raise upstream_error("crawl", status, parsed, retry_after)
+    raise upstream_error("crawl", status, raw, retry_after)
 
 
 def serve(operation, consumer, upstream_path, job_id, raw, key):
@@ -644,14 +653,10 @@ def serve(operation, consumer, upstream_path, job_id, raw, key):
                 403, "local_policy", "POLICY_DENIED", detail="job of another consumer"
             )
         method = "GET" if operation == "status" else "DELETE"
-        status, parsed, retry_after = call_upstream(
+        status, raw, retry_after = call_upstream(
             method, upstream_path, None, DEADLINES["status"]
         )
-        if not 200 <= status < 300 or not isinstance(parsed, dict):
-            raise upstream_error(operation, status, parsed, retry_after)
-        if "next" in parsed:
-            parsed["next"] = _local(parsed["next"])
-        return parsed
+        return _relay(operation, status, raw, retry_after)
     try:
         body = json.loads(raw)
     except (ValueError, RecursionError):
@@ -661,12 +666,10 @@ def serve(operation, consumer, upstream_path, job_id, raw, key):
         if key is None or not IDEMPOTENCY_KEY.fullmatch(key):
             raise refuse("a crawl needs an Idempotency-Key of 8 to 128 safe characters")
         return submit_crawl(consumer_id, key, body)
-    status, parsed, retry_after = call_upstream(
+    status, raw, retry_after = call_upstream(
         "POST", upstream_path, body, DEADLINES[operation]
     )
-    if not 200 <= status < 300 or not isinstance(parsed, dict):
-        raise upstream_error(operation, status, parsed, retry_after)
-    return parsed
+    return _relay(operation, status, raw, retry_after)
 
 
 def read_body(headers, stream):
@@ -688,7 +691,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         pass
 
     def _send(self, status, body, diagnostic_id, retry_after=None):
-        data = json.dumps(body).encode()
+        data = body if isinstance(body, bytes) else json.dumps(body).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))
