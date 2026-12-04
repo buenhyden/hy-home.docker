@@ -10,6 +10,7 @@ from unittest import mock
 if os.name != "nt":
     raise unittest.SkipTest("Windows backend")
 
+from ._bundle import SCRATCH  # noqa: F401  builds the deployed package first
 
 # isort: split
 

@@ -222,6 +222,14 @@ def payload_for(execution, generated_at=None):
     }
 
 
+class ReportRoots(unittest.TestCase):
+    def test_protected_research_tmp_is_a_report_root(self):
+        # Git Bash mktemp inherits its parent's ACL, so the agent needs one root
+        # the owner created private (Hermes review t_cfda37c2).
+        expected = os.path.normpath(str(tools.HERMES_HOME / "cache" / "research-tmp"))
+        self.assertIn(expected, tools._report_roots())
+
+
 class OutboxDedupe(ToolsBase):
     def send(self, execution, post):
         run = SimpleNamespace(job_id=JOB, execution_id=execution)

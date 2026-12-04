@@ -57,6 +57,8 @@ def _split_aces(text: str) -> list[str]:
                 raise SddlError("unbalanced")
             if depth == 0 and start is not None:
                 aces.append(text[start:index])
+        elif depth == 0:  # Windows prints nothing between or after the entries
+            raise SddlError("text outside an ace")
     if depth != 0:
         raise SddlError("unbalanced")
     return aces
@@ -64,6 +66,8 @@ def _split_aces(text: str) -> list[str]:
 
 # SE_DACL_PROTECTED, SE_DACL_AUTO_INHERIT_REQ, SE_DACL_AUTO_INHERITED, NULL DACL.
 _DACL_FLAGS = ("NO_ACCESS_CONTROL", "AR", "AI", "P")
+# Entry types a DACL can hold; audit, alarm and label entries belong in the SACL.
+_DACL_ACE_TYPES = frozenset({"A", "D", "OA", "OD", "XA", "XD", "ZA"})
 
 
 def parse_sddl(sddl: str) -> dict:
@@ -92,20 +96,23 @@ def parse_sddl(sddl: str) -> dict:
         body = body[:sacl_at]
     first = body.find("(")
     flags = body if first == -1 else body[:first]
-    rest = flags
+    rest, seen = flags, set()
     while rest:  # fail closed: a flag this parser does not know is never ignored
         token = next((t for t in _DACL_FLAGS if rest.startswith(t)), None)
-        if token is None:
-            raise SddlError("unknown dacl flag")
+        if token is None or token in seen:
+            raise SddlError("unknown or repeated dacl flag")
+        seen.add(token)
         rest = rest[len(token) :]
     result["dacl_flags"] = flags
     if "NO_ACCESS_CONTROL" in flags:
         return result  # a NULL DACL: everyone has full access; aces stay None
     aces = []
-    for raw in _split_aces(body):
+    for raw in _split_aces("" if first == -1 else body[first:]):
         fields = raw.split(";")
         if len(fields) < 6:
             raise SddlError("short ace")
+        if fields[0] not in _DACL_ACE_TYPES:
+            raise SddlError("not a dacl ace")
         trustee = fields[5]
         aces.append(
             {

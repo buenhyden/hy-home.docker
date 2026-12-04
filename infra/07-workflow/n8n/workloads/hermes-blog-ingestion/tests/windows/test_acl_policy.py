@@ -159,6 +159,42 @@ class NullDaclFlags(unittest.TestCase):
         )
 
 
+class MalformedDescriptors(unittest.TestCase):
+    """Shapes Windows never prints are refused, not skipped (Hermes review t_cfda37c2)."""
+
+    OWN = f"(A;OICI;FA;;;{USER})"
+
+    def assert_refused(self, descriptor):
+        with self.assertRaises(ap.SddlError):
+            ap.parse_sddl(descriptor)
+        for problems in (
+            ap.private_acl_problems(descriptor, USER, require_protected=True),
+            ap.write_access_problems(descriptor, USER),
+        ):
+            self.assertTrue(problems)
+
+    def test_text_after_the_entries(self):
+        self.assert_refused(sddl(USER, "P", self.OWN[1:-1]) + "junk")
+
+    def test_text_between_entries(self):
+        self.assert_refused(f"O:{USER}G:{USER}D:P{self.OWN}junk(A;;FA;;;SY)")
+
+    def test_audit_entry_in_the_dacl(self):
+        self.assert_refused(sddl(USER, "P", self.OWN[1:-1], "AU;SA;FA;;;WD"))
+
+    def test_unknown_entry_type(self):
+        self.assert_refused(sddl(USER, "P", self.OWN[1:-1], "ZZ;;FA;;;WD"))
+
+    def test_repeated_flag(self):
+        self.assert_refused(sddl(USER, "PP", self.OWN[1:-1]))
+
+    def test_deny_and_object_entries_still_parse(self):
+        p = ap.parse_sddl(
+            sddl(USER, "PAI", self.OWN[1:-1], "D;;FW;;;WD", "OA;;FA;;;SY")
+        )
+        self.assertEqual([a["type"] for a in p["aces"]], ["A", "D", "OA"])
+
+
 class Names(unittest.TestCase):
     def test_outbox_name_has_no_stream_separator_and_roundtrips(self):
         logical = "6eabd835f969:6eabd835f969-0123abcd.json"

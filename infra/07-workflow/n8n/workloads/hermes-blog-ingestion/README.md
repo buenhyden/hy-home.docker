@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.3.0"
+version: "1.4.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -124,6 +124,20 @@ Hermes는 새 토큰 파일 두 개를 준비해야 합니다.
 `CRAWL4AI_GATE_URL`(HTTPS만)로 바꿀 수 있습니다. 대체 수집은 예전 loopback 호출과 같은
 대기(`domcontentloaded`, cache bypass)인 `static` profile을 쓰며 페이지 제한은 gate의 20초입니다.
 예전 `127.0.0.1:11235`와 `.env`의 `CRAWL4AI_API_TOKEN`은 더 읽지 않습니다.
+
+보고서 파일은 비공개 `mktemp -d` 디렉터리 안에 있어야 합니다. Windows의 Git Bash `mktemp`는
+ACL을 따로 정하지 않아 부모 폴더의 권한을 물려받습니다. 서버 B의 `%TEMP%`와
+`cache\scratch`는 `CodexSandboxUsers` 읽기를 상속하므로 그 아래 보고서는 거절됩니다
+(`report_path_not_allowed`). 그래서 plugin은 Windows에서 `HERMES_HOME\cache\research-tmp`도
+보고서 루트로 인정합니다. 소유자가 한 번 만들고, 연구 cron 실행 프로필의 `TMPDIR`·`TEMP`가
+이 폴더를 가리키게 합니다. 기존 폴더의 권한은 바꾸지 않습니다.
+
+```powershell
+$r = "$env:LOCALAPPDATA\hermes\cache\research-tmp"
+New-Item -ItemType Directory -Path $r | Out-Null   # 이미 있으면 실패: 지우지 말고 ACL을 확인
+icacls $r /inheritance:r /grant:r "${env:USERNAME}:(OI)(CI)F" "SYSTEM:(OI)(CI)F" "Administrators:(OI)(CI)F"
+icacls $r
+```
 
 ###### P11 직접 수집·제출 인터페이스
 <!-- core-payload-level:4 -->
