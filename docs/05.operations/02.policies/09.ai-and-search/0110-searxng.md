@@ -1,13 +1,13 @@
 ---
 title: "SearXNG Operations Policy"
-version: "2.2.0"
+version: "2.3.0"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-04"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "POL-0110"
 parent_ids:
@@ -82,7 +82,7 @@ profile 선택, 네트워크 배치, host 게시, 소비자 합류, 설정 변�
 | POL-0110-R11 | `/metrics` | 필수: `searxng_metrics_password` basic auth로만 열고 Prometheus job `searxng`가 `obs_net`에서 수집한다 | `tests.validation.test_p02_service_contracts.SharedSearchContractTests` | none |
 | POL-0110-R12 | Traefik route | 필수: 브라우저는 `searxng` router의 SSO(`sso-auth`)로, 프로그램은 Basic `Authorization` header가 있는 `/search` 요청만 `searxng-gate`의 `searxng-api` router로 들어온다. 이 router는 `gateway-machine-chain`(재시도·circuit breaker 없음)과 `searxng-api-auth`(htpasswd `INFRA-008`, 사용자 이름을 `X-Searxng-Consumer`로 넘기고 자격은 지움)를 쓴다 | `tests.validation.test_p02_service_contracts.SharedSearchContractTests`; `SsoOnlyIngressContractTests`; `tests.validation.test_searxng_gate` | none |
 | POL-0110-R13 | `searxng-gate` | 필수: `searxng_api_ingress_net`의 고정 주소에서만 받고 `search_net` 소비자로 SearXNG를 부른다. `GET /search`만, 허용 파라미터(`q`, `format`, `pageno`, `language`, `time_range`, `safesearch`)만 넘기고 `categories`는 `general`로 고정하며, bang(`!`)·timeout(`<N`) 토큰이 든 질의는 400으로 거부한다 | `tests.validation.test_searxng_gate` | none |
-| POL-0110-R14 | `searxng-gate` 예산 | 필수: 소비자(htpasswd 사용자)마다 분당 10회, burst 5, 동시 2를 넘으면 429 `DEFERRED`와 `Retry-After`로 거부하고 대기열에 두지 않는다. 한 검색은 SearXNG 1회 호출, 15초 기한이며 재시도하지 않는다 | `tests.validation.test_searxng_gate` | none |
+| POL-0110-R14 | `searxng-gate` 예산 | 필수: 소비자(htpasswd 사용자)마다 분당 10회, burst 5, 동시 2를 지킨다. 넘는 검색은 token이나 동시 자리를 최대 6초 기다리고(소비자당 대기 4건까지), 그래도 없으면 429 `DEFERRED`와 `Retry-After`로 거부한다. 거부 본문의 `detail`은 `consumer_rate`·`consumer_concurrency`·`admission_queue_full` 중 하나다. 기다려도 통과한 검색마다 token을 하나 쓰므로 SearXNG 호출 속도는 늘지 않는다. 한 검색은 SearXNG 1회 호출, 15초 기한이며 재시도하지 않는다. 모든 응답에 `X-Diagnostic-Id`를 붙인다(소유자 승인 2026-12-05: 07:00에 함께 시작하는 연구 job 세 개를 거부 대신 대기로 고르게 하려는 것) | `tests.validation.test_searxng_gate` | none |
 | POL-0110-R15 | 검색 결과 상태 | 필수: 결과가 있으면 `SUCCEEDED` 또는 `PARTIAL_SUCCESS`(실패 엔진을 `engine_failures`로), 웹 엔진이 응답했지만 결과가 없으면 `NO_RESULTS`(200)로 돌려준다. 모든 웹 엔진이 실패하면 `web-access-error/1`의 503 `upstream_engine`과 `Retry-After`로 돌려주고, 실패한 웹 엔진이 모두 거부(CAPTCHA, 429, 접근 거부)였으면 그때까지 SearXNG를 다시 부르지 않는다 | `tests.validation.test_searxng_gate` | none |
 | POL-0110-R16 | 소비자 해석 | 필수: `NO_RESULTS`, `AUTH_*`, `POLICY_DENIED`, `DEFERRED`는 다음 검색 단계(Firecrawl 등)로 넘어가는 신호가 아니다. `upstream_engine` 실패와 `TRANSIENT_NETWORK`만 D-CLIENT의 다음 단계 판단에 쓴다. SearXNG 안에 외부 유료 검색 엔진을 추가하지 않는다 | 수동 | none |
 | POL-0110-R17 | 엔진·timeout | 필수: 이 host를 거부하는 엔진(DuckDuckGo, Qwant, Brave, Google)과 같은 network를 쓰는 엔진은 `inactive`로 둔다(`disabled`는 `engines=`·bang으로 우회된다). `request_timeout` 4초, `max_request_timeout` 10초, `retries` 기본 0, `search.suspended_times`는 0이 아닌 측정 기준값을 유지하며 바꿀 때는 같은 조건의 측정을 남긴다 | `tests.validation.test_p02_service_contracts.SharedSearchContractTests` | none |

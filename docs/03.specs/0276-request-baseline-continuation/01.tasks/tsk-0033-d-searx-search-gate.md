@@ -1,6 +1,6 @@
 ---
 title: "D-SEARX v11 SearXNG Gate Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-04"
+updated: "2026-12-05"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0033"
 parent_ids:
@@ -140,6 +140,8 @@ POL-0110 gains R13 to R17 (gate, budget, result states, consumer interpretation,
 | E19 | AC-0034 | W33 | automated | PR #1454 head `9d03635ea` | GitHub Actions `CI Quality Gates` run 47220471865 | `candidate-core` | 0 | PASS | All candidate, CodeQL and GitGuardian checks pass after `sync-tech-stack-versions.sh --write` | true | E18 |
 | E20 | AC-0034 | W33 | observation | HOME through Traefik with verified TLS, `main` `41d95ba5b`, 2026-12-04 | Owner-run probe with the `AI-011` Basic credential (prints status and classes only) | `python3 probe_searxng_gate.py` (ten cases) | 0 | PASS | English, Korean and dropped-`engines` searches 200 `PARTIAL_SUCCESS` (17 results; Google CSE 429-suspended, Wikidata timeout as `engine_failures`); `!ddg`, `<1` and `format=html` 400 `POLICY_DENIED` in 12 to 14 ms without a search; the sixth admitted search 429 `DEFERRED` with `Retry-After` 2 | true | - |
 | E21 | AC-0034 | W33 | observation | HOME `searxng-gate` log, same window | docker logs | Count gate log lines by field | 0 | PASS | Ten lines with diagnostic ID, consumer, status and class or result count only; no query text | true | - |
+| E22 | AC-0034 | W33 | observation | HOME Traefik and `searxng-gate` logs, 2026-12-05 02:58 to 03:05Z, three Hermes research jobs on server B started together at 12:00 KST | docker logs, queries stripped | Count `searxng-api` statuses and gate lines | 0 | PASS | Six 429 from `192.168.0.22` between 03:01:11 and 03:01:23Z, each answered in 3 to 8 ms; the gate logged all six as `consumer=searxng-api status=429 origin=local_policy class=DEFERRED`. Traefik's own `req-rate-limit` (100/s, burst 200) did not fire. About eight searches passed in the 20 s before, so mostly the token bucket ran out; the logs could not tell the rate limit from the concurrency limit, and Hermes and OpenClaw share the one `searxng-api` user | true | - |
+| E23 | AC-0034 | W33 | automated | Branch `feat/searxng-gate-admission-wait` | Python 3.12 (.venv) unittest against the fake SearXNG (no shared budget used) | `python -m unittest tests.validation.test_searxng_gate`, eight runs | 0 | PASS | RED first: five new cases failed. A search over budget now waits up to 6 s (`ADMIT_WAIT_SECONDS`) for a token or a slot, at most four waiters per consumer (`MAX_WAITERS`), then gets 429 `DEFERRED` with `detail` `consumer_rate`, `consumer_concurrency` or `admission_queue_full` and a matching `Retry-After`; every response carries `X-Diagnostic-Id`; logs add `limit=`, `retry_after=` and `waited_ms=`. Each admitted search still spends one token, so the upstream rate is unchanged. 19 tests OK in eight runs after a test race was fixed (the gate frees a slot just after it answers) | true | - |
 
 ##### Resolution Links
 
@@ -151,12 +153,13 @@ E13 resolves E12 with the same suite. E19 resolves E18 with the same hosted chec
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0034 | accept | pending | E01,E02,E03,E05,E06,E08,E10,E11,E13,E14,E15,E17,E19,E20,E21 | #remaining-conditions | - | @buenhyden | - |
+| AC-0034 | accept | pending | E01,E02,E03,E05,E06,E08,E10,E11,E13,E14,E15,E17,E19,E20,E21,E22,E23 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
 - The owner's probe passed (E20). The nonsense query still returned ten Bing results, so a live `NO_RESULTS` was not observed; that state is covered by the gate tests only.
 - Each consumer has its own budget only once the owner adds per-consumer htpasswd users (hermes, openclaw) to `INFRA-008`; today one user shares one budget.
+- 2026-12-05 owner decision: POL-0110-R14 changes from refusing at once to a bounded wait (E23), so research jobs that start together are paced. It takes effect only after `searxng-gate` is recreated, which needs its own approval. The caller side of the correlation (server B's proxy logging `X-Diagnostic-Id` and `Retry-After`) belongs to the OpenClaw owner on B.
 - D-CLIENT (`D-SEARX-H01`): Hermes and OpenClaw on `searxng-api`, then the loopback 8890 removal. D-N8N (`D-SEARX-H02`): the n8n worker path; n8n main still reaches SearXNG on `search_net` without the gate. D-OBS (`D-SEARX-H03`): metrics and gate logs.
 - NOT_CONFIGURED: proxy and rotation profiles, SearXNG limiter. NOT_RUN: concurrency 4, an observed SSH SOCKS CAPTCHA recovery, the Hermes 07:00 KST run on the new settings (SearXNG writes no access log; engine errors after 22:07:33Z were zero). The small-sample p95 is not a service level.
 - Owner acceptance of AC-0034 is pending.
