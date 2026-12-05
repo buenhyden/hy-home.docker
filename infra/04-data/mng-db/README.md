@@ -1,6 +1,6 @@
 ---
 title: "Management Database (mng-db)"
-version: "2.3.0"
+version: "2.3.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -89,7 +89,7 @@ LAN 포트의 외부 클라이언트는 이전과 같이 인증하고(Gatus는 �
 `mnginspector`는 `mng_valkey_inspector_password`로 읽기만 합니다. 지표 수집용
 `mngmonitor`는 `mng_valkey_monitor_password`로 `PING`·`INFO`와 로그 길이만 읽습니다.
 두 exporter는 관리자 비밀을 받지 않습니다. `mng-pg-monitor-provision`이 만드는
-`mng_pg_monitor` role(통계·설정·WAL 디렉터리 조회만, 읽기 전용, 연결 3개)로
+`mng_pg_monitor` role(통계·설정·WAL 디렉터리 조회만, 읽기 전용, 연결 10개(DBeaver는 연결 하나에 세션 3개를 연다))로
 `mng-pg-exporter`가 접속하고, `mng-valkey-exporter`는 `mngmonitor`로 접속합니다.
 Windows 운영자(.22)의 DBeaver는 SSH 터널로 loopback `25432`에 붙습니다.
 `mng-pg-windows-reader-provision`(profile `windows-db-readers`, 명시 실행만)이 만드는

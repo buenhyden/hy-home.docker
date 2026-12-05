@@ -1,6 +1,6 @@
 ---
 title: "개발 데이터베이스 (dev-db)"
-version: "1.1.0"
+version: "1.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -83,7 +83,7 @@ created: "2026-10-02"
 ###### Security Boundary
 <!-- core-payload-level:4 -->
 
-Windows 운영자(.22)의 DBeaver는 SSH 터널로 loopback `25433`에 붙는다. `dev-pg-windows-reader-provision`(profile `windows-db-readers`, 명시 실행만)이 `win_opsflow_reader`를 만들고, 이 계정은 `opsflow_dev`의 `ops_flow`만 읽는다(읽기 전용 세션, 연결 3개). 회전은 비밀 파일을 바꾸고 job을 다시 실행한다. 되돌리기는 `ALTER ROLE win_opsflow_reader NOLOGIN;`이다.
+Windows 운영자(.22)의 DBeaver는 SSH 터널로 loopback `25433`에 붙는다. `dev-pg-windows-reader-provision`(profile `windows-db-readers`, 명시 실행만)이 `win_opsflow_reader`를 만들고, 이 계정은 `opsflow_dev`의 `ops_flow`만 읽는다(읽기 전용 세션, 연결 5개(DBeaver는 연결 하나에 세션 3개를 연다)). 회전은 비밀 파일을 바꾸고 job을 다시 실행한다. 되돌리기는 `ALTER ROLE win_opsflow_reader NOLOGIN;`이다.
 
 Compose가 참조하는 secret은 `dev_pg_admin_password`, `dev_pg_monitor_password`, `dev_pg_opsflow_ingest_password`, `dev_pg_opsflow_migrator_password`, `dev_pg_opsflow_notifier_password`, `dev_pg_opsflow_reader_password`, `dev_pg_platform_migrator_password`, `dev_pg_platform_reader_password`, `dev_pg_platform_runtime_password`, `dev_pg_win_opsflow_reader_password`, `dev_pgbackrest_cipher_pass`, `dev_valkey_admin_password`, `dev_valkey_inspector_password`, `dev_valkey_monitor_password`이며 값은 저장소에 두지 않는다. 호스트로 게시되는 포트는 `127.0.0.1:${DEV_PG_HOST_PORT:-25433}:5432`이다. (출처: `infra/04-data/dev-db/docker-compose.yml`의 `dev-pg`, `dev-platform-provision`, `dev-perf-provision`, `dev-pg-monitor-provision`, `dev-pg-exporter`, `dev-valkey`, `dev-valkey-exporter` 서비스)
 

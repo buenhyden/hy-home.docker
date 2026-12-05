@@ -74,23 +74,26 @@ class WindowsReaderSqlTests(unittest.TestCase):
         )  # no role membership
 
     def test_both_logins_are_bounded_read_only_and_secret_fed(self):
-        for path, role, env in (
+        for path, role, env, limit in (
             (
                 MNG / "pg/provision/windows-reader.sql",
                 "win_ops_reader",
                 "WIN_OPS_READER_PASSWORD",
+                10,
             ),
             (
                 DEV / "pg/provision/windows-reader.sql",
                 "win_opsflow_reader",
                 "WIN_OPSFLOW_READER_PASSWORD",
+                5,
             ),
         ):
             sql = _sql(path)
             with self.subTest(role=role):
                 self.assertIn(f"\\getenv reader_secret {env}", sql)
                 self.assertIn(
-                    "NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS CONNECTION LIMIT 3",
+                    "NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS "
+                    f"CONNECTION LIMIT {limit} ",
                     sql,
                 )
                 self.assertIn(
