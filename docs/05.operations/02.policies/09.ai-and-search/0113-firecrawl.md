@@ -1,13 +1,13 @@
 ---
 title: "Firecrawl Operations Policy"
-version: "1.1.0"
+version: "1.2.0"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-04"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "POL-0113"
 parent_ids:
@@ -81,6 +81,7 @@ access gate와 Traefik 경로(TSK-0034 2단계), 서버 소유 profile과 차단
 | POL-0113-R14 | gate 본문 | 필수: 허용 필드만 다시 만들고 대상 TLS 검증을 켜며 `proxy`는 basic, 캐시는 끈다. header·cookie·actions·webhook·stealth·`skipTlsVerification: true`·사설 URL·상한 초과는 400이다 | `tests.validation.test_firecrawl_gate` | none |
 | POL-0113-R15 | gate 원장 | 필수: crawl 접수는 `Idempotency-Key`와 요청 digest를 전용 `firecrawl_gate` schema에 남긴다. 같은 키·같은 본문은 대사하고, 다른 본문은 409, 응답 유실은 `UNKNOWN_OUTCOME`으로 보존한다. 원장 장애는 503이다 | `tests.validation.test_firecrawl_gate` | none |
 | POL-0113-R16 | gate 경로 체인 | 필수: Traefik `firecrawl-api`는 retry 없는 `gateway-machine-chain@file`과 32 KiB 본문 상한만 쓰고 gate 전용 `firecrawl_api_ingress_net`으로 간다 | `tests.validation.test_firecrawl_gate`, `test_compose_baseline_gates` | none |
+| POL-0113-R17 | 대상 오류 | 필수: 대상이 거절한 scrape(대상 401·403·429·5xx, 짧은 응답이나 403·429·503의 챌린지 표식)는 API가 200 성공으로 돌려줘도 본문을 넘기지 않고 `upstream_target` 오류로 답한다(401 `AUTH_REQUIRED`, 403 `UPSTREAM_BLOCKED`, 챌린지 `CHALLENGE_REQUIRED`와 `challenge_type`, 5xx `UPSTREAM_UNAVAILABLE`). 대상 429는 `UPSTREAM_RATE_LIMITED`와 60초 `Retry-After`를 주고, 그동안 그 host로 가는 scrape·map·crawl은 모든 소비자에게 API를 부르지 않고 429로 답한다. Firecrawl 오류 코드는 `SCRAPE_TIMEOUT` 504 `TRANSIENT_NETWORK`, 대상 코드 502 `upstream_target`, `unsafe_domain_blocked` 403 `POLICY_DENIED`로 구분한다. 다시 보내지 않는다 | `tests.validation.test_firecrawl_gate` | none |
 
 - 판본과 이미지는 [Compose](../../../../infra/08-ai/firecrawl/docker-compose.yml), [api.Dockerfile](../../../../infra/08-ai/firecrawl/api.Dockerfile), [playwright.Dockerfile](../../../../infra/08-ai/firecrawl/playwright.Dockerfile), [nuq-postgres.Dockerfile](../../../../infra/08-ai/firecrawl/nuq-postgres.Dockerfile)가 소유한다.
 - 공유 저장소를 쓰지 않는 이유: NuQ는 고정 PostgreSQL 주 판본과 pg_cron, 큰 `ALTER SYSTEM`이 필요하고, Firecrawl의

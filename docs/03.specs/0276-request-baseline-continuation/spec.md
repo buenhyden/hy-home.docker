@@ -1,13 +1,13 @@
 ---
 title: 'Request Baseline Continuation'
-version: 0.40.0
+version: 0.41.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-12-04'
+updated: '2026-12-05'
 layer: specs
 artifact_id: 'SPEC-0276'
 parent_ids:
@@ -118,6 +118,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 - **AC-0036**: D-CI of task prompt package v12: every Docker CI job that runs Python (`candidate-core`, `candidate-documents`, `main-security`, `candidate-routing` and the release job) first sets up CPython 3.14.10 with the pinned `actions/setup-python` and runs the resolved executable; `ci-quality.yml` carries the one pin and every other setup step is a checked consumer copy; the workflow contract refuses a missing setup, a different or non-exact pin, a version file and a Python run by name; routing keeps `-ES`, the absolute Git path, the merge-parent check and the plan digest; the controller lock installs with `--require-hashes` on that interpreter in hosted CI; and the runtime containers, Airflow, labs, package ranges, the Ruff target and the Wiki W-CI stay with their owners (C-36).
 - **AC-0037**: D-FIRE stage 2 of task prompt packages v11 and v12: `firecrawl-api` reaches Firecrawl only through `firecrawl-gate` on the retry-free machine chain; the gate authenticates each consumer by its own expiring, revocable bearer, admits only v2 search, scrape, map, crawl and the caller's own crawl status and cancel, rebuilds bodies with target TLS verification on, basic proxy and no cache, bounds size, rate and concurrency, keeps crawl receipts and job owners in a dedicated PostgreSQL role and schema so a repeated key reconciles, a changed body is refused and a lost answer stays UNKNOWN_OUTCOME, and fails closed on a missing token list or ledger; and the consumer connections are handed to D-CLIENT, D-N8N and D-OBS (C-37).
 - **AC-0038**: Hermes moves from Linux A to native Windows B: every workspace coupling to A is listed with its action; Hermes telemetry reaches Alloy through a source-limited, bearer-checked `hermes-otlp` route; the research webhook admits B (and A only until the cutover); the dashboard route is retired; the interface ledger, Wiki consumer contract, tests and operations documents name `CL-HERMES-B` on B; the attester and Publisher stay on A; the plugin's Windows port, the cutover and the loopback removal are tracked as later phases (C-38).
+- **AC-0039**: D-FIRE stage 3 of task prompt package v13: `firecrawl-gate` answers a scrape the target refused (401, 403, 429, 5xx or a challenge page), which the API returns as 200 success with the status in its metadata, as a typed `upstream_target` error without the page; a target 429 refuses that host to every consumer for its wait without calling the API; Firecrawl's timeout, target and unsafe-domain codes are typed; and the observability, client and n8n handoffs carry the real metric ports and supported API (C-39).
 
 ##### Verification Strategy
 
@@ -159,6 +160,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 | C-36 | Every Python job sets up the one exact pin first and runs the resolved interpreter, drift and missing setup are refused, and the hosted lock install and gates pass on it | `test_github_workflow_contract` with witnessed RED and GREEN, `test_ci_gate_evidence`, `test_p09_ci_routing`, hosted CI Quality Gates on the PR | Static fixtures and GitHub-hosted runners; no release is published | After a workflow, interpreter or contract change | Automated |
 | C-37 | Only the gate reaches Firecrawl, with per-consumer expiring bearers, an exact path list, normalized bodies, owned jobs and reconciled receipts, and the route has no retry | `test_firecrawl_gate` with witnessed RED and GREEN, compose controls, interface, SEC01 and catalog checks, HOME probes through Traefik | Gate unit fixtures and HOME on server B; not the native clients or n8n | After a gate, ledger or route change | Automated and observation |
 | C-38 | Every A coupling of Hermes is listed and the server side admits Hermes from B on its own routes, with the dashboard retired and the ledgers and documents consistent | Inventory review, `check-interface-policy.py`, route-auth, interface, Wiki and workload route tests, document checks, B acceptance from B after the merge | Repository and HOME; not the Windows host | After a route, ledger or document change for the move | Automated, review and observation |
+| C-39 | A target refusal through the gate is a typed `upstream_target` error, never relayed page content, and a target 429 holds that host for every consumer without calling the API | `test_firecrawl_gate` with witnessed RED and GREEN, HOME observation of the API reply shape | Gate unit fixtures and the HOME API loopback; not a consumer probe through Traefik | After a gate classification change | Automated and observation |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 

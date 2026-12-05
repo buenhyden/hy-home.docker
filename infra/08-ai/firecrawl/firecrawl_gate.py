@@ -15,6 +15,11 @@ Fails closed: an unreadable consumer file, an expired or revoked token or an
 unreachable ledger refuses the request. Never retries. Logs carry the
 diagnostic ID, consumer, operation and class only; never a token, query, URL or
 page text. Errors follow web-access-error/1.
+
+A scrape the target refused (401, 403, 429, 5xx or a challenge page) comes back
+from the API as 200 success with the status in its metadata; the gate answers
+it as a typed upstream_target error instead of relaying the page. After a
+target 429 the host is refused for every consumer until its wait ends.
 """
 
 from __future__ import annotations
@@ -73,6 +78,35 @@ SEARCH_UPSTREAM = {
     "SEARCH_TIMEOUT": "TRANSIENT_NETWORK",
     "SEARCH_NETWORK": "TRANSIENT_NETWORK",
 }
+# Firecrawl scrape error codes (v2.11.162) that describe the target, not the API.
+TARGET_CODES = {
+    "SCRAPE_DNS_RESOLUTION_ERROR",
+    "SCRAPE_SSL_ERROR",  # target TLS verification is on (T04-1)
+    "SCRAPE_SITE_ERROR",
+    "SCRAPE_ALL_ENGINES_FAILED",  # also where the egress refusal of a name that
+    "SCRAPE_RETRY_LIMIT",  # resolves to a private address ends up
+}
+# With proxy basic the API answers a refused target as 200 success and puts the
+# target status in data.metadata.statusCode. A key is preceded by "{" or ","
+# and page text escapes its quotes, so this cannot match inside the markdown.
+STATUS_CODE = re.compile(rb'[{,]\s*"statusCode"\s*:\s*([0-9]{3})\s*[,}]')
+CHALLENGE_MARKERS = (
+    (
+        "cloudflare",
+        (
+            b"cf-chl-",
+            b"challenge-platform",
+            b"just a moment...",
+            b"attention required! | cloudflare",
+        ),
+    ),
+    ("recaptcha", (b"g-recaptcha", b"www.google.com/recaptcha")),
+    ("hcaptcha", (b"h-captcha", b"hcaptcha.com")),
+)
+SHORT_PAGE = (
+    4096  # a challenge page is short; a long page that names a marker is content
+)
+TARGET_RETRY_AFTER = 60  # the API does not pass the target's Retry-After on
 SCRAPE_KEYS = {
     "formats", "onlyMainContent", "includeTags", "excludeTags", "waitFor",
     "timeout", "mobile", "blockAds", "proxy", "skipTlsVerification",
@@ -93,6 +127,7 @@ CRAWL_KEYS = {
 _state_lock = threading.Lock()
 _consumer_calls: dict[str, list[float]] = {}
 _in_flight: dict[str, int] = {}
+_host_not_before: dict[str, float] = {}  # target host -> wall time, every consumer
 _consumers_cache: tuple[tuple | None, list | None] = (None, None)
 LEDGER = None  # created on first use; tests replace it
 
@@ -579,12 +614,86 @@ def _relay(operation, status, raw, retry_after):
     return raw.replace(f"http://{UPSTREAM_HOST}:{UPSTREAM_PORT}".encode(), b"")
 
 
+def _iso(epoch):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(epoch))
+
+
+def _target_host(body):
+    return (urlsplit(body.get("url") or "").hostname or "").rstrip(".").lower()
+
+
+def check_host(host):
+    """Refuse a host that answered 429, for every consumer, until it may be asked again."""
+    now = time.time()
+    with _state_lock:
+        for name in [h for h, t in _host_not_before.items() if t <= now]:
+            del _host_not_before[name]  # expired waits do not accumulate
+        until = _host_not_before.get(host)
+    if until:
+        raise GateError(
+            429,
+            "upstream_target",
+            "UPSTREAM_RATE_LIMITED",
+            "gate",
+            retry_after_seconds=max(1, int(until - now)),
+            retry_not_before=_iso(until),
+        )
+
+
+def target_error(raw, host):
+    """Type a scrape the target refused, so it is never relayed as page content."""
+    match = STATUS_CODE.search(raw)
+    status = int(match.group(1)) if match else None
+    head = raw[:65536].lower()
+    if status in (403, 429, 503) or len(raw) < SHORT_PAGE:
+        for kind, markers in CHALLENGE_MARKERS:
+            if any(marker in head for marker in markers):
+                extra = {"upstream_status": status} if status else {}
+                return GateError(
+                    502,
+                    "upstream_target",
+                    "CHALLENGE_REQUIRED",
+                    "target",
+                    challenge_type=kind,
+                    **extra,
+                )
+    if status == 429:
+        until = time.time() + TARGET_RETRY_AFTER
+        with _state_lock:
+            _host_not_before[host] = max(_host_not_before.get(host, 0), until)
+        return GateError(
+            429,
+            "upstream_target",
+            "UPSTREAM_RATE_LIMITED",
+            "target",
+            upstream_status=status,
+            retry_after_seconds=TARGET_RETRY_AFTER,
+            retry_not_before=_iso(until),
+        )
+    failure = {401: "AUTH_REQUIRED", 403: "UPSTREAM_BLOCKED"}.get(status)
+    if failure is None and status is not None and status >= 500:
+        failure = "UPSTREAM_UNAVAILABLE"
+    if failure:
+        return GateError(
+            502, "upstream_target", failure, "target", upstream_status=status
+        )
+    return None
+
+
 def upstream_error(operation, status, raw, retry_after):
     parsed = _small_json(raw)
     code = parsed.get("code") if parsed else None
     extra = {"upstream_status": status}
-    if isinstance(code, str) and re.fullmatch(r"[A-Z_]{3,64}", code):
+    if isinstance(code, str) and re.fullmatch(r"[A-Za-z_]{3,64}", code):
         extra["upstream_code"] = code
+    if code == "SCRAPE_TIMEOUT":
+        return GateError(504, "network", "TRANSIENT_NETWORK", "crawler", **extra)
+    if code == "unsafe_domain_blocked":
+        return GateError(403, "local_policy", "POLICY_DENIED", "crawler", **extra)
+    if code in TARGET_CODES:
+        return GateError(
+            502, "upstream_target", "UPSTREAM_UNAVAILABLE", "target", **extra
+        )
     if operation == "search" and code in SEARCH_UPSTREAM:
         failure = SEARCH_UPSTREAM[code]
         if retry_after and re.fullmatch(r"[0-9]{1,6}", retry_after):
@@ -662,6 +771,9 @@ def serve(operation, consumer, upstream_path, job_id, raw, key):
     except (ValueError, RecursionError):
         raise refuse("body is not JSON") from None
     body = NORMALIZERS[operation](body)
+    host = _target_host(body)
+    if host:
+        check_host(host)
     if operation == "crawl":
         if key is None or not IDEMPOTENCY_KEY.fullmatch(key):
             raise refuse("a crawl needs an Idempotency-Key of 8 to 128 safe characters")
@@ -669,7 +781,12 @@ def serve(operation, consumer, upstream_path, job_id, raw, key):
     status, raw, retry_after = call_upstream(
         "POST", upstream_path, body, DEADLINES[operation]
     )
-    return _relay(operation, status, raw, retry_after)
+    result = _relay(operation, status, raw, retry_after)
+    if operation == "scrape":
+        error = target_error(result, host)
+        if error:
+            raise error
+    return result
 
 
 def read_body(headers, stream):

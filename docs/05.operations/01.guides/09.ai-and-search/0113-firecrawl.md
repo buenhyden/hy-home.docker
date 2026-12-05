@@ -1,13 +1,13 @@
 ---
 title: "Firecrawl Usage Guide"
-version: "1.1.0"
+version: "1.2.0"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-04"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "GDE-0113"
 parent_ids:
@@ -129,6 +129,7 @@ Hermes·OpenClaw·n8n은 `https://firecrawl.hy.home.arpa`에 각자의 Bearer(`s
 90일 만료)로 연결한다(D-CLIENT·D-N8N). 허용 경로는 v2 search·scrape·map·crawl과 자기 crawl의 상태·취소뿐이다.
 crawl 접수에는 `Idempotency-Key`를 붙이며, 409나 `UNKNOWN_OUTCOME`은 다시 보내지 말고 상태 조회로 대사한다.
 오류는 `web-access-error/1`이고, 검색의 다음 단계로 넘어가는 것은 `upstream_engine` 실패와 `TRANSIENT_NETWORK`뿐이다.
+대상이 거절한 scrape는 200 본문이 아니라 `upstream_target` 오류로 온다: 401 `AUTH_REQUIRED`(그 원천은 허가된 계정이나 공식 API로만 다시 시도), 403 `UPSTREAM_BLOCKED`·챌린지 `CHALLENGE_REQUIRED`(수집 중단, 챌린지 화면을 본문으로 색인하지 않는다), 429 `UPSTREAM_RATE_LIMITED`(`Retry-After` 동안 그 host는 모든 소비자에게 막힌다), 5xx `UPSTREAM_UNAVAILABLE`. 404는 정상 응답으로 넘어온다. 다른 출처(공식 API·공개 자료)로 바꾸면 그 출처를 따로 기록한다.
 Wiki 수집기는 승인 도메인 목록이 정해진 뒤 D-WIKI에서 등록한다.
 
 ##### Expected Results

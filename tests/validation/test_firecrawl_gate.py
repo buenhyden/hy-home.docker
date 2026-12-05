@@ -83,6 +83,7 @@ class MemoryLedger:
 class FakeApi(http.server.BaseHTTPRequestHandler):
     requests: ClassVar[list] = []
     hang = False
+    reply = None  # callable() -> (status, payload) for scrape, map and search
 
     def log_message(self, *args):
         pass
@@ -101,6 +102,7 @@ class FakeApi(http.server.BaseHTTPRequestHandler):
         if FakeApi.hang:
             time.sleep(3)
             return
+        status = 200
         if self.path == "/v2/crawl" and self.command == "POST":
             payload = {
                 "success": True,
@@ -113,10 +115,12 @@ class FakeApi(http.server.BaseHTTPRequestHandler):
                 "data": [],
                 "next": f"http://{self.headers['Host']}/v2/crawl/{JOB}?skip=10",
             }
+        elif FakeApi.reply is not None:
+            status, payload = FakeApi.reply()
         else:
             payload = {"success": True, "data": {"markdown": "ok"}}
         data = json.dumps(payload).encode()
-        self.send_response(200)
+        self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
@@ -166,6 +170,8 @@ class FirecrawlGateTests(unittest.TestCase):
     def setUp(self):
         FakeApi.requests.clear()
         FakeApi.hang = False
+        FakeApi.reply = None
+        gate._host_not_before.clear()
         self.ledger = MemoryLedger()
         gate.LEDGER = self.ledger
         gate._consumer_calls.clear()
@@ -400,6 +406,124 @@ class FirecrawlGateTests(unittest.TestCase):
         )
         self.assertEqual((429, "DEFERRED"), (status, payload["failure_class"]))
         self.assertTrue(response.getheader("Retry-After"))
+
+    @staticmethod
+    def page(status, markdown="", title="Example"):
+        return lambda: (
+            200,
+            {
+                "success": True,
+                "data": {
+                    "markdown": markdown,
+                    "metadata": {
+                        "title": title,
+                        "sourceURL": "https://example.com/a",
+                        "statusCode": status,
+                        "proxyUsed": "basic",
+                    },
+                },
+            },
+        )
+
+    def scrape(self, url="https://example.com/a", consumer="hermes"):
+        return self.call("POST", "/v2/scrape", {"url": url}, consumer=consumer)
+
+    def test_target_failures_are_typed_not_relayed(self):
+        # With proxy basic the API answers a refused target as 200 success
+        # whose metadata carries the target status (observed on HOME).
+        cases = [
+            (401, "AUTH_REQUIRED"),
+            (403, "UPSTREAM_BLOCKED"),
+            (503, "UPSTREAM_UNAVAILABLE"),
+        ]
+        for target, failure in cases:
+            FakeApi.reply = self.page(target, markdown="denied")
+            status, payload, _ = self.scrape()
+            self.assertEqual(502, status, (target, payload))
+            self.assertEqual("upstream_target", payload["error_origin"])
+            self.assertEqual(failure, payload["failure_class"])
+            self.assertEqual(target, payload["upstream_status"])
+            self.assertNotIn("denied", json.dumps(payload))  # no page text
+        FakeApi.reply = self.page(404, markdown="not here")
+        self.assertEqual(200, self.scrape()[0])  # a missing page is an answer
+
+    def test_challenge_pages_are_never_relayed_as_content(self):
+        FakeApi.reply = self.page(
+            403, markdown="Checking your browser", title="Just a moment..."
+        )
+        status, payload, _ = self.scrape()
+        self.assertEqual(
+            (502, "CHALLENGE_REQUIRED"), (status, payload["failure_class"])
+        )
+        self.assertEqual("cloudflare", payload["challenge_type"])
+        FakeApi.reply = self.page(200, markdown='<div class="g-recaptcha"></div>')
+        status, payload, _ = self.scrape()
+        self.assertEqual("recaptcha", payload.get("challenge_type"), payload)
+        # A long page that only mentions a marker is content.
+        FakeApi.reply = self.page(200, markdown="cf-chl- explained. " * 400)
+        self.assertEqual(200, self.scrape()[0])
+
+    def test_a_target_429_holds_that_host_for_every_consumer(self):
+        FakeApi.reply = self.page(429)
+        status, payload, response = self.scrape()
+        self.assertEqual(
+            (429, "UPSTREAM_RATE_LIMITED"), (status, payload["failure_class"])
+        )
+        self.assertEqual("upstream_target", payload["error_origin"])
+        self.assertEqual(
+            str(payload["retry_after_seconds"]), response.getheader("Retry-After")
+        )
+        FakeApi.reply = self.page(200, markdown="x" * 2000)
+        before = len(FakeApi.requests)
+        status, payload, _ = self.scrape(
+            url="https://EXAMPLE.com/b", consumer="openclaw"
+        )
+        self.assertEqual(429, status, payload)
+        self.assertIn("retry_not_before", payload)
+        self.assertEqual(before, len(FakeApi.requests))  # the API was not called
+        self.assertEqual(200, self.scrape(url="https://example.org/")[0])
+
+    def test_firecrawl_error_codes_are_typed(self):
+        cases = [
+            (408, "SCRAPE_TIMEOUT", 504, "network", "TRANSIENT_NETWORK"),
+            (
+                500,
+                "SCRAPE_DNS_RESOLUTION_ERROR",
+                502,
+                "upstream_target",
+                "UPSTREAM_UNAVAILABLE",
+            ),
+            (500, "SCRAPE_SSL_ERROR", 502, "upstream_target", "UPSTREAM_UNAVAILABLE"),
+            (
+                500,
+                "SCRAPE_ALL_ENGINES_FAILED",
+                502,
+                "upstream_target",
+                "UPSTREAM_UNAVAILABLE",
+            ),
+            (500, "SCRAPE_SITE_ERROR", 502, "upstream_target", "UPSTREAM_UNAVAILABLE"),
+            (403, "unsafe_domain_blocked", 403, "local_policy", "POLICY_DENIED"),
+        ]
+        for api_status, code, status, origin, failure in cases:
+            FakeApi.reply = lambda a=api_status, c=code: (
+                a,
+                {
+                    "success": False,
+                    "code": c,
+                    "error": "long text with https://example.com/a",
+                },
+            )
+            got, payload, _ = self.scrape()
+            self.assertEqual(
+                (status, origin, failure, code),
+                (
+                    got,
+                    payload["error_origin"],
+                    payload["failure_class"],
+                    payload.get("upstream_code"),
+                ),
+            )
+            self.assertNotIn("example.com", json.dumps(payload))
 
     def test_logs_carry_no_query_or_url(self):
         captured = io.StringIO()
