@@ -1,13 +1,13 @@
 ---
 title: "SearXNG Usage Guide"
-version: "2.2.0"
+version: "2.3.0"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-04"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "GDE-0110"
 parent_ids:
@@ -103,7 +103,7 @@ Assistant, 호스트 Hermes, 서버 B의 OpenClaw이며, 새 소비자는 정책
   htpasswd(`traefik_searxng_api_htpasswd`, `INFRA-008`)가 사용자 이름을 `X-Searxng-Consumer`로
   넘기고 자격은 지운다. Traefik은 gate에 `searxng_api_ingress_net`(gate 고정 주소 `10.250.55.2`)으로
   닿고, gate는 `search_net` 소비자로 SearXNG를 부른다.
-- `searxng-gate`: 소비자별 분당 10회·burst 5·동시 2, 한 번 호출·15초 기한·재시도 없음.
+- `searxng-gate`: 소비자별 분당 10회·burst 5·동시 2, 한 번 호출·15초 기한·재시도 없음. 예산을 넘는 검색은 token이나 동시 자리를 최대 6초(소비자당 4건) 기다린 뒤에도 안 되면 429 `DEFERRED`를 받는다. 거부 본문 `detail`이 한도 종류(`consumer_rate`·`consumer_concurrency`·`admission_queue_full`)를 밝히고, 로그에는 `limit=`·`retry_after=`, 통과한 검색에는 `waited_ms=`가 남는다. 모든 응답의 `X-Diagnostic-Id`로 호출 쪽 프록시 로그와 gate 로그를 맞춘다.
   응답은 SearXNG JSON에 `search_status`, `engine_failures`, `error_contract`, `diagnostic_id`를 더한 것이다.
 - 자체 `searxng` profile로 선택하며 HOME 선택에 포함된다.
 

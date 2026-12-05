@@ -16,8 +16,12 @@ with a ``web-access-error/1`` body (``error_origin: upstream_engine``) and a
 ``Retry-After``, and refuses further searches until then without calling
 SearXNG, so a blocked host is not hit again at once.
 
-Logs carry the diagnostic ID, consumer, status and classes only; never the
-query. Standard library only.
+A search over the per-consumer budget waits a bounded time for a token or a
+free slot before it is refused with 429 DEFERRED; the refusal names the limit
+in ``detail`` and ``Retry-After``. Every response carries ``X-Diagnostic-Id``.
+
+Logs carry the diagnostic ID, consumer, status, classes, the limit and the
+wait only; never the query. Standard library only.
 """
 
 from __future__ import annotations
@@ -49,6 +53,13 @@ MAX_RESPONSE = 4 * 1024 * 1024
 RATE_PER_MINUTE = 10
 BURST = 5
 CONCURRENCY = 2
+# A search over that budget waits up to ADMIT_WAIT_SECONDS for a token or a
+# free slot before it is refused, so callers that start together are paced
+# rather than refused; every admitted search still spends one token, so the
+# upstream rate does not rise. At most MAX_WAITERS wait per consumer; any
+# more are refused at once instead of parking threads.
+ADMIT_WAIT_SECONDS = 6.0
+MAX_WAITERS = 4
 CONFIG_TTL = 300.0
 
 # Only these parameters reach SearXNG; anything else (engines, categories,
@@ -98,6 +109,8 @@ RETRY_AFTER = {
 }
 
 _lock = threading.Lock()
+_cond = threading.Condition(_lock)
+_waiting: dict[str, int] = {}
 _buckets: dict[str, list[float]] = {}  # consumer -> [tokens, last refill]
 _in_flight: dict[str, int] = {}
 _cooldown = {"until": 0.0, "body": None}
@@ -165,38 +178,75 @@ def parse_query(target):
     return params
 
 
-def admit(consumer, now=None):
-    """Charge one search to the consumer or raise 429 DEFERRED."""
-    now = time.monotonic() if now is None else now
-    with _lock:
-        tokens, last = _buckets.get(consumer, (float(BURST), now))
-        tokens = min(float(BURST), tokens + (now - last) * RATE_PER_MINUTE / 60.0)
-        if tokens < 1.0:
-            _buckets[consumer] = [tokens, now]
-            wait = math.ceil((1.0 - tokens) * 60.0 / RATE_PER_MINUTE)
-            raise GateError(
-                429,
-                "local_policy",
-                "DEFERRED",
-                "gate",
-                retry_after_seconds=max(wait, 1),
-            )
-        if _in_flight.get(consumer, 0) >= CONCURRENCY:
-            _buckets[consumer] = [tokens, now]
-            raise GateError(
-                429, "local_policy", "DEFERRED", "gate", retry_after_seconds=1
-            )
-        _buckets[consumer] = [tokens - 1.0, now]
-        _in_flight[consumer] = _in_flight.get(consumer, 0) + 1
+def _refill(consumer, now):
+    tokens, last = _buckets.get(consumer, (float(BURST), now))
+    tokens = min(float(BURST), tokens + (now - last) * RATE_PER_MINUTE / 60.0)
+    _buckets[consumer] = [tokens, now]
+    return tokens
+
+
+def _deferred(limit, retry_after):
+    return GateError(
+        429,
+        "local_policy",
+        "DEFERRED",
+        "gate",
+        retry_after_seconds=max(retry_after, 1),
+        detail=limit,
+    )
+
+
+def admit(consumer):
+    """Charge one search to the consumer and return the seconds it waited.
+
+    Waits up to ADMIT_WAIT_SECONDS for a token or a free slot, then raises 429
+    DEFERRED whose ``detail`` names the limit: ``consumer_rate``,
+    ``consumer_concurrency`` or ``admission_queue_full``.
+    """
+    started = time.monotonic()
+    deadline = started + ADMIT_WAIT_SECONDS
+    queued = False
+    with _cond:
+        try:
+            while True:
+                now = time.monotonic()
+                tokens = _refill(consumer, now)
+                if tokens >= 1.0 and _in_flight.get(consumer, 0) < CONCURRENCY:
+                    _buckets[consumer] = [tokens - 1.0, now]
+                    _in_flight[consumer] = _in_flight.get(consumer, 0) + 1
+                    return now - started
+                if tokens < 1.0:
+                    limit = "consumer_rate"
+                    refill = (1.0 - tokens) * 60.0 / RATE_PER_MINUTE
+                    retry_after = math.ceil(refill)
+                else:
+                    limit, refill, retry_after = "consumer_concurrency", None, 1
+                remaining = deadline - now
+                if remaining <= 0:
+                    raise _deferred(limit, retry_after)
+                if not queued:
+                    if _waiting.get(consumer, 0) >= MAX_WAITERS:
+                        raise _deferred("admission_queue_full", retry_after)
+                    _waiting[consumer] = _waiting.get(consumer, 0) + 1
+                    queued = True
+                _cond.wait(remaining if refill is None else min(remaining, refill))
+        finally:
+            if queued:
+                count = _waiting.get(consumer, 1) - 1
+                if count > 0:
+                    _waiting[consumer] = count
+                else:
+                    _waiting.pop(consumer, None)
 
 
 def release(consumer):
-    with _lock:
+    with _cond:
         count = _in_flight.get(consumer, 1) - 1
         if count > 0:
             _in_flight[consumer] = count
         else:
             _in_flight.pop(consumer, None)
+        _cond.notify_all()
 
 
 def upstream(path, timeout):
@@ -356,6 +406,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
+        if body.get("diagnostic_id"):
+            # Lets a caller's proxy log the ID without parsing the body.
+            self.send_header("X-Diagnostic-Id", body["diagnostic_id"])
         if retry_after:
             self.send_header("Retry-After", str(retry_after))
         self.end_headers()
@@ -386,7 +439,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 else ""
             )
             params = parse_query(target)
-            admit(consumer)
+            waited = admit(consumer)
             admitted = True
             data = search(params, DEADLINE_SECONDS)
             data["error_contract"] = ERROR_CONTRACT
@@ -399,7 +452,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 200,
                 f"search_status={data['search_status']} "
                 f"results={len(data.get('results') or [])} "
-                f"engine_failures={','.join(classes) or '-'}",
+                f"engine_failures={','.join(classes) or '-'}"
+                f" waited_ms={round(waited * 1000)}",
             )
         except GateError as error:
             body = {
@@ -415,7 +469,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 diagnostic_id,
                 consumer,
                 error.http_status,
-                f"origin={error.body['error_origin']} class={error.body['failure_class']}",
+                f"origin={error.body['error_origin']} class={error.body['failure_class']}"
+                + (f" limit={error.body['detail']}" if "detail" in error.body else "")
+                + (
+                    f" retry_after={error.body['retry_after_seconds']}"
+                    if "retry_after_seconds" in error.body
+                    else ""
+                ),
             )
         except Exception as error:  # never drop a request unanswered
             body = {

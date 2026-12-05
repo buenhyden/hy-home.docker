@@ -116,6 +116,9 @@ class GateTests(unittest.TestCase):
         self.gate._web_engines.update(at=0.0, names=frozenset())
         self.gate.DEADLINE_SECONDS = 15.0
         self.gate.UPSTREAM_PORT = self.upstream.server_address[1]
+        # Most tests check the refusal itself, so admission does not wait.
+        self.gate.ADMIT_WAIT_SECONDS = 0.0
+        self.addCleanup(self.wait_idle)
 
     def call(self, path="/search?q=test&format=json", consumer="hermes", method="GET"):
         conn = http.client.HTTPConnection(*self.server.server_address, timeout=10)
@@ -339,6 +342,8 @@ class GateTests(unittest.TestCase):
         self.assert_error(body, 429, "local_policy", "DEFERRED")
         self.assertEqual(0, body["attempt_count"])
         self.assertEqual(str(60 // self.gate.RATE_PER_MINUTE), headers["Retry-After"])
+        self.assertEqual("consumer_rate", body["detail"])
+        self.assertEqual(body["diagnostic_id"], headers["X-Diagnostic-Id"])
         self.assertEqual(200, self.call(consumer="openclaw")[0])  # its own budget
         self.assertEqual(self.gate.BURST + 1, len(FakeSearxng.searches))
         # Concurrency: two hung searches hold the slots; a third is deferred.
@@ -352,9 +357,72 @@ class GateTests(unittest.TestCase):
         _status, body, headers = self.call()
         self.assert_error(body, 429, "local_policy", "DEFERRED")
         self.assertEqual("1", headers["Retry-After"])
+        self.assertEqual("consumer_concurrency", body["detail"])
         for thread in threads:
             thread.join()
-        self.assertEqual({}, self.gate._in_flight)
+        self.assertEqual({}, self.wait_idle())
+
+    def wait_idle(self, timeout=5.0):
+        # The gate releases a slot after it has sent the response, so a caller
+        # can see the answer a moment before the slot is free.
+        end = time.monotonic() + timeout
+        while self.gate._in_flight and time.monotonic() < end:
+            time.sleep(0.02)
+        return dict(self.gate._in_flight)
+
+    def _limits(self, **values):
+        for name, value in values.items():
+            self.addCleanup(setattr, self.gate, name, getattr(self.gate, name))
+            setattr(self.gate, name, value)
+
+    def test_admission_waits_for_the_next_token(self):
+        # Three jobs that start together are paced, not refused: the second
+        # search waits for the bucket to refill instead of getting 429.
+        self._limits(RATE_PER_MINUTE=60, BURST=1, ADMIT_WAIT_SECONDS=3.0)
+        self.assertEqual(200, self.call()[0])
+        started = time.monotonic()
+        status, body, headers = self.call()
+        self.assertEqual(200, status, body)
+        self.assertGreaterEqual(time.monotonic() - started, 0.5)
+        self.assertEqual(body["diagnostic_id"], headers["X-Diagnostic-Id"])
+        self.assertEqual(2, len(FakeSearxng.searches))  # one upstream call each
+
+    def test_admission_waits_for_a_free_slot(self):
+        self._limits(CONCURRENCY=1, ADMIT_WAIT_SECONDS=3.0)
+
+        def slow():
+            time.sleep(1.0)
+            return answer(["https://a.example/"])
+
+        FakeSearxng.reply = slow
+        first = threading.Thread(target=self.call)
+        first.start()
+        time.sleep(0.3)
+        status, body, _ = self.call()
+        first.join()
+        self.assertEqual(200, status, body)
+        self.assertEqual({}, self.wait_idle())
+
+    def test_admission_wait_is_bounded_and_names_the_limit(self):
+        self._limits(RATE_PER_MINUTE=1, BURST=1, ADMIT_WAIT_SECONDS=0.5)
+        self.assertEqual(200, self.call()[0])
+        started = time.monotonic()
+        _status, body, headers = self.call()
+        waited = time.monotonic() - started
+        self.assert_error(body, 429, "local_policy", "DEFERRED")
+        self.assertEqual("consumer_rate", body["detail"])
+        self.assertTrue(0.4 <= waited < 3.0, waited)
+        self.assertEqual(str(body["retry_after_seconds"]), headers["Retry-After"])
+
+    def test_waiters_are_capped(self):
+        # A full queue refuses at once rather than parking more threads.
+        self._limits(RATE_PER_MINUTE=1, BURST=1, ADMIT_WAIT_SECONDS=3.0, MAX_WAITERS=0)
+        self.assertEqual(200, self.call()[0])
+        started = time.monotonic()
+        _status, body, _ = self.call()
+        self.assert_error(body, 429, "local_policy", "DEFERRED")
+        self.assertEqual("admission_queue_full", body["detail"])
+        self.assertLess(time.monotonic() - started, 1.0)
 
     def test_cooldown_times_mirror_searxng_suspension(self):
         suspended = yaml.safe_load(SETTINGS.read_text())["search"]["suspended_times"]

@@ -1,13 +1,13 @@
 ---
 title: "SearXNG 공유 메타검색"
-version: "2.2.0"
+version: "2.3.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-04"
+updated: "2026-12-05"
 created: "2026-11-18"
 ---
 
@@ -73,7 +73,7 @@ searxng/
 | `http://searxng:8080` (`search_net`) | `searxng` | 승인된 컨테이너(현재 `n8n` main) | `GET /search?q=<query>&format=json` | 소비자의 검색 기능만 실패한다 |
 | `http://127.0.0.1:8890` (호스트 loopback) | `searxng` | 호스트 프로세스(현재 Hermes) | 같은 JSON API | Hermes는 Firecrawl 대체 경로를 쓴다 |
 | `https://searxng.${DEFAULT_URL}` (Traefik `searxng`) | `searxng` | 브라우저 | SSO | Traefik이 인증 없는 요청을 로그인으로 보낸다 |
-| `https://searxng.${DEFAULT_URL}/search` (Traefik `searxng-api`) | `searxng-gate` | 다른 host의 프로그램(Basic) | htpasswd `INFRA-008`, 소비자별 분당 10회·burst 5·동시 2, `search_status`와 `web-access-error/1` | 예산 초과 429 `DEFERRED`, 모든 웹 엔진 실패 503 `upstream_engine` + `Retry-After` |
+| `https://searxng.${DEFAULT_URL}/search` (Traefik `searxng-api`) | `searxng-gate` | 다른 host의 프로그램(Basic) | htpasswd `INFRA-008`, 소비자별 분당 10회·burst 5·동시 2(넘으면 최대 6초 대기 뒤 429), `search_status`와 `web-access-error/1` | 예산 초과 429 `DEFERRED`, 모든 웹 엔진 실패 503 `upstream_engine` + `Retry-After` |
 | `http://searxng:8080/metrics` (`obs_net`) | `searxng` | Prometheus job `searxng` | OpenMetrics, basic auth `searxng_metrics_password` | scrape 실패는 `up{job="searxng"} == 0`으로 보인다 |
 
 ###### Inputs and Outputs
