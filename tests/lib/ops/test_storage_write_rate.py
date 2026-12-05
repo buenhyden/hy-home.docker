@@ -12,6 +12,7 @@ from pathlib import Path
 from scripts.lib.ops import storage_write_rate as rate
 
 GB = 10**9
+NAMES = ("prometheus", "loki", "tempo", "pyroscope", "alloy")
 STARTED = "2026-01-01T00:00:00Z"
 
 
@@ -32,7 +33,7 @@ def _snap(time: str, sda: int, rows: dict[str, tuple[str, int]]) -> dict[str, st
 
 
 def _rows(scale: int) -> dict[str, tuple[str, int]]:
-    return {store: (STARTED, scale * GB) for store in rate.STORES}
+    return {store: (STARTED, scale * GB) for store in NAMES}
 
 
 T0 = "2026-01-01T00:00:00+09:00"
@@ -45,13 +46,18 @@ class CompareTests(unittest.TestCase):
     def test_full_day_projects_years_and_dispositions(self) -> None:
         later = _rows(1)
         later["alloy"] = (STARTED, 101 * GB)  # +100 GB/day
+        later["loki"] = (STARTED, 2 * GB)  # +1 GB/day
         result = rate.compare(
             _snap(T0, 0, _rows(1)), _snap(T1, 10 * GB, later), ssd_device="sda", **SMART
         )
         # 50 TB left at 10 GB/day is 5000 days.
         self.assertAlmostEqual(result["ssd_years_baseline"], 5000 / 365.25)
-        self.assertEqual(result["stores"]["prometheus"]["disposition"], "ELIGIBLE")
-        self.assertEqual(result["stores"]["prometheus"]["bytes"], 0)
+        self.assertEqual(result["stores"]["loki"]["disposition"], "ELIGIBLE")
+        self.assertEqual(result["stores"]["loki"]["bytes_bound"], "upper")
+        # A store with no measured writes is not evidence for a move.
+        self.assertEqual(result["stores"]["prometheus"]["disposition"], "DEFER")
+        self.assertEqual(result["stores"]["prometheus"]["reason"], "no writes measured")
+        self.assertIn("cumulative", result["endurance_basis"])
         alloy = result["stores"]["alloy"]
         self.assertEqual(alloy["bytes_per_day"], 100 * GB)
         self.assertAlmostEqual(alloy["ssd_years_with_store"], 50_000 / 110 / 365.25)
@@ -178,6 +184,90 @@ class CompareTests(unittest.TestCase):
         ):
             with self.subTest(smart=smart), self.assertRaises(ValueError):
                 rate.compare(_snap(T0, 0, _rows(1)), later, ssd_device="sda", **smart)
+
+
+class DiscoveryAndReceiptTests(unittest.TestCase):
+    def test_stores_are_discovered_from_the_snapshots(self) -> None:
+        rows0, rows1 = _rows(1), _rows(2)
+        rows0["mng-pg"] = (STARTED, GB)
+        rows1["mng-pg"] = (STARTED, 3 * GB)
+        rows1["new-only"] = (STARTED, GB)
+        result = rate.compare(
+            _snap(T0, 0, rows0), _snap(T1, GB, rows1), ssd_device="sda", **SMART
+        )
+        self.assertEqual(result["stores"]["mng-pg"]["bytes"], 2 * GB)
+        self.assertEqual(
+            result["stores"]["new-only"]["reason"], "missing from a snapshot"
+        )
+        self.assertEqual(result["receipts"], "absent")
+
+    def test_cgroup_dir_follows_the_process_cgroup(self) -> None:
+        self.assertEqual(
+            rate.cgroup_dir("abc", "0::/system.slice/docker-abc.scope\n"),
+            rate.CGROUP_FS / "system.slice/docker-abc.scope",
+        )
+        self.assertEqual(
+            rate.cgroup_dir("abc", "0::/user.slice/x/docker-abc.scope\n"),
+            rate.CGROUP_FS / "user.slice/x/docker-abc.scope",
+        )
+        self.assertEqual(
+            rate.cgroup_dir("abc", ""),
+            rate.CGROUP_FS / "system.slice/docker-abc.scope",
+        )
+
+    def _pair(self, **changes: object) -> tuple[dict[str, str], dict[str, str]]:
+        def with_receipt(snap: dict[str, str], boot: str, cid: str) -> dict[str, str]:
+            containers = {
+                n: {"id": "id-" + n, "image_id": "img", "cgroup": "x"} for n in NAMES
+            }
+            containers["alloy"]["id"] = cid
+            receipt = rate.make_receipt(
+                snap,
+                boot_id=boot,
+                containers=containers,
+                devices={"sda": {"major_minor": "8:0", "uuid": None}},
+            )
+            return {**snap, "receipt": json.dumps(receipt)}
+
+        t0 = with_receipt(_snap(T0, 0, _rows(1)), "boot-a", "id-alloy")
+        t1 = with_receipt(
+            _snap(T1, GB, _rows(2)),
+            str(changes.get("boot", "boot-a")),
+            str(changes.get("cid", "id-alloy")),
+        )
+        return t0, t1
+
+    def test_receipts_are_verified_and_record_identity(self) -> None:
+        t0, t1 = self._pair()
+        receipt = json.loads(t0["receipt"])
+        self.assertEqual(receipt["collector_version"], rate.COLLECTOR_VERSION)
+        self.assertEqual(set(receipt["sha256"]), set(rate.SUFFIXES))
+        result = rate.compare(t0, t1, ssd_device="sda", **SMART)
+        self.assertEqual(result["receipts"], "verified")
+        self.assertEqual(result["stores"]["alloy"]["status"], "valid")
+
+    def test_edited_snapshot_file_is_rejected(self) -> None:
+        t0, t1 = self._pair()
+        t1["wbytes"] = t1["wbytes"].replace("2000000000", "2000000001", 1)
+        with self.assertRaises(ValueError):
+            rate.compare(t0, t1, ssd_device="sda", **SMART)
+        for bad in ("[]", '{"sha256": null}'):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                rate.compare(t0, {**t1, "receipt": bad}, ssd_device="sda", **SMART)
+
+    def test_reboot_between_receipts_defers_everything(self) -> None:
+        t0, t1 = self._pair(boot="boot-b")
+        result = rate.compare(t0, t1, ssd_device="sda", **SMART)
+        self.assertEqual(result["disks"]["sda"]["reason"], "boot ID changed (reboot)")
+        self.assertTrue(
+            all(s["disposition"] == "DEFER" for s in result["stores"].values())
+        )
+
+    def test_replaced_container_with_same_name_is_rejected(self) -> None:
+        t0, t1 = self._pair(cid="id-new")
+        result = rate.compare(t0, t1, ssd_device="sda", **SMART)
+        self.assertEqual(result["stores"]["alloy"]["reason"], "container replaced")
+        self.assertEqual(result["stores"]["loki"]["status"], "valid")
 
 
 class AccountingTests(unittest.TestCase):
