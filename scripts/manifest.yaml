@@ -1102,6 +1102,17 @@ files:
   successor: null
   tests:
   - tests/lib/supply_chain/test_local_image_tags.py
+- path: scripts/lib/supply_chain/release_age_gate.py
+  kind: library
+  authority: docs/05.operations/02.policies/10.platform-and-backup/0086-dependency-version-management.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - tests/lib/supply_chain/test_release_age_gate.py
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/supply_chain/test_release_age_gate.py
 - path: scripts/lib/supply_chain/security_update_gate.py
   kind: library
   authority: infra/09-platform-ops/security-updates/README.md

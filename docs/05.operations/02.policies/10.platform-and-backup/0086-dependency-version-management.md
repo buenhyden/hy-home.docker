@@ -1,13 +1,13 @@
 ---
 title: "Dependency Version Management Policy"
-version: "1.2.3"
+version: "1.3.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-06"
 layer: "operations"
 artifact_id: "POL-0086"
 parent_ids:
@@ -129,6 +129,8 @@ Compose, Dockerfile 및 인라인 빌드 소스, derived registry, Renovate, 현
 | POL-0086-R58 | 항상 | 금지: 머지를 적용·검증 증거로 삼기 | 수동 | none |
 | POL-0086-R59 | 수동·에이전트 업데이트 라운드 | 필수: R44의 7일 release age와 R45의 major Dashboard 승인을 Renovate 밖의 갱신에도 똑같이 적용한다 | 수동 | 라운드 Task의 출시일·경과일 기록 |
 | POL-0086-R60 | 로컬 빌드 이미지 태그가 버전을 담을 때 | 필수: 태그 버전은 Dockerfile에서 같은 이름의 `FROM` 기준 이미지 버전(없으면 소스 빌드의 `ARG <이름>_VERSION`)과 같아야 하며, 지난 버전을 가리키는 태그를 두지 않는다. Renovate post-upgrade의 `sync-tech-stack-versions.sh --write`가 태그를 바꾸고 ledger는 이를 미검증 행으로 받는다 | `sync-tech-stack-versions.sh --check`(`local_image_tags`) | none |
+| POL-0086-R61 | 긴급 또는 심각한 보안 수정판이 7일 전에 필요할 때 | 필수: 예외 한 건은 서비스·대상 버전·image digest를 정확히 하나로 정하고, HTTPS 공식 advisory, 승인자와 승인 시각, `not_before`·만료 시각, 1회 소비 상태를 기록한다. 예외는 대기만 줄이며 호환성·backup/restore·적용 승인을 면제하지 않는다 | `python3 -m scripts.lib.supply_chain.release_age_gate` | 라운드 Task의 예외 기록과 게이트 출력 |
+| POL-0086-R62 | 예외를 쓸 때 | 금지: 대상·digest가 다르거나, 승인이 없거나, 이미 소비됐거나, 만료됐거나, 기간이 잘못된 예외로 7일 대기를 통과시키는 것 | `python3 -m scripts.lib.supply_chain.release_age_gate`(거부 종료 코드 2) | 게이트 출력 |
 
 | Surface | Update owner | Authority and review |
 | --- | --- | --- |
@@ -205,6 +207,8 @@ PR 처리 규칙(rebase 방법, 한 번에 하나씩 머지, 수동 close 금지
 
 ###### Exception Conditions
 <!-- core-payload-level:4 -->
+
+수동·에이전트 라운드의 출시 경과(R59)와 보안 예외(R61, R62)는 `python3 -m scripts.lib.supply_chain.release_age_gate`가 검사한다. 후보의 `published_at`부터 168시간이 지나면 PASS, 아니면 WAIT(종료 코드 1)이고, timestamp가 없으면 age를 주장하지 않고 거부한다(R19). 예외는 정확한 대상·digest·승인·기간·미소비일 때만 PASS이며 출력의 `still_required`가 남은 호환성·backup/restore·적용 승인을 이름으로 남긴다. 이 게이트는 advisory 사실·취약점 적용성·배포를 증명하지 않는다.
 
 변경 가능한 이미지 예외는 owner, reason, risk, review cadence, exit condition과 함께
 `infra/image-tag-policy.exceptions.json`에 둔다. 서술식 예외로는 source-image
