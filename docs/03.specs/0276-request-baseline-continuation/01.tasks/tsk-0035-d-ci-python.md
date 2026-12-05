@@ -1,6 +1,6 @@
 ---
 title: "D-CI v12 Python Interpreter Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-04"
+updated: "2026-12-05"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0035"
 parent_ids:
@@ -95,8 +95,14 @@ The controller lock has one marker (`python_full_version < '3.13'`), which evalu
 | E05 | AC-0036 | W35 | automated | Branch with the change | Python 3.12 (.venv) unittest; `check-github-workflow-contract.py` | `python -m unittest tests.lib.gate.test_github_workflow_contract tests.lib.gate.test_ci_gate_evidence tests.validation.test_p09_ci_routing`; `python scripts/validation/check-github-workflow-contract.py` | 0 | PASS | 98 tests; workflows=5, jobs=10, actions=9 with no finding | true | - |
 | E06 | AC-0036 | W35 | automated | PR #1457 head `66e8639b9` | GitHub Actions `CI Quality Gates` run 47264908970 (jobs 144813225316, 144813225355, 144813055977) | `candidate-core`, `candidate-documents`, `candidate-routing`, `candidate-quality` | 0 | PASS | `Successfully set up CPython (3.14.10)`; `TRUSTED_PYTHON_VERSION: Python 3.14.10`; the controller lock installed 36 packages with `--require-hashes` in both candidate jobs; routing selected on 3.14.10 | true | - |
 | E04 | AC-0036 | W35 | automated | Official 3.14.10 build | uv pip with `--require-hashes` | Install the controller lock locally | - | NOT_RUN | Running the downloaded interpreter was refused by the session permission classifier; uv 0.13.1 has no 3.14.10 | false | - |
+| E07 | AC-0036 | W35 | observation | `main` `5d4c89dea` push, 2026-12-05 01:00Z | GitHub Actions `CI Quality Gates` run 47458427214, job 145477653779 (`main-security`) | Read the job log | 0 | PASS | `main-security` ran on `main` after the merge: runner image `ubuntu-26.04`, `Successfully set up CPython (3.14.10)`, `TRUSTED_PYTHON_VERSION: Python 3.14.10`, and `uv pip install --python <trusted path> --require-hashes -r scripts/requirements-controller.lock` installed 36 packages into `/opt/hostedtoolcache/Python/3.14.10/x64`; the four candidate jobs were skipped on push as designed | true | - |
+| E08 | AC-0036 | W35 | observation | `actions/python-versions` manifest and releases, 2026-12-05 | GitHub REST API | Recheck the 3.14 line and the newest stable | 0 | PASS | 3.14.10 is still the newest 3.14 patch (release 2026-10-26); its Linux builds cover Ubuntu 22.04, 24.04 and 26.04 x64 and arm64. The newest stable is 3.15.2; adopting a new minor needs the dependency, check and policy review the Spec keeps open, so the pin stays 3.14.10 | true | - |
+| E09 | AC-0036 | W35 | automated | `main` `5d4c89dea` | Python 3.12 (.venv); `check-github-workflow-contract.py`; unittest | `python scripts/validation/check-github-workflow-contract.py`; `python -m unittest tests.lib.gate.test_github_workflow_contract tests.lib.gate.test_ci_gate_evidence tests.validation.test_p09_ci_routing` | 0 | PASS | Contract PASS (workflows=5, jobs=10, actions=9) and 98 tests OK. All five Python jobs pin `3.14.10`; `candidate-routing` sets it up and runs `"$python_path" -ES` as `_ROUTE_STEP` requires; the release job resolves the interpreter with `readlink -f` after its own setup. The uv and setup-python caches are disabled (`enable-cache: false`, `package-manager-cache: false`), so no other interpreter's environment is restored. No regression found, so no workflow file changes | true | - |
+| E10 | AC-0036 | W35 | automated | `main` `5d4c89dea` | Python 3.12.3 (.venv), not 3.14.10 | `python scripts/operations/release.py validate` (the read-only subcommand) | 0 | PASS | `PASS: main changelog format`. `publish` was not run: it creates a tag and draft and needs separate release authority | true | - |
 
 ##### Resolution Links
+
+E04 (local lock install on 3.14.10) stays NOT_RUN. E07 shows the same lock installed with `--require-hashes` into 3.14.10 on the hosted `ubuntu-26.04` runner, a different platform and method, so it is linked here rather than as a formal resolution.
 
 E03 resolves E02 with the same suite after the change.
 
@@ -110,9 +116,10 @@ E03 resolves E02 with the same suite after the change.
 
 ##### Remaining Conditions
 
-- `main-security` runs only on `main` after the merge; its 3.14.10 run is observed then, not in the PR.
-- The release workflow change is verified statically only; no release is published to test it.
-- W-CI for the Wiki repository is handed off with the same target, the exact build and this contract; it is not run here.
+- `main-security` on `main` with 3.14.10 is observed (E07); this condition is closed.
+- The release workflow's `publish` path is not run; it follows the owner's release procedure and is verified only statically and by the read-only `validate` subcommand (E09, E10).
+- The local 3.14.10 lock install (E04) is not run; the hosted run (E07) covers Ubuntu x64 only.
+- W-CI for the Wiki repository is handed off below; it is not run here.
 - Owner acceptance of AC-0036 is pending.
 
 #### Handoff
@@ -123,7 +130,15 @@ The 3.14.10 pins, the routing and release setup steps, the interpreter rule in t
 
 ##### Next Owner
 
-@buenhyden for acceptance; then the v12 D-FIRE prompt.
+@buenhyden for AC-0036 acceptance and any release publication; the Wiki owner for W-CI.
+
+The Wiki W-CI prompt takes this contract from Docker:
+
+- Target: exact CPython `3.14.10`, the general (not free-threaded) build, through `actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97`; no ranges such as `3.x` or `>=3.14`.
+- Every job that runs Python sets it up before the first Python call and runs the resolved absolute interpreter; a job never falls back to the runner's default `python3`.
+- Locks install with `--require-hashes` into that interpreter; caches are off or keyed by interpreter patch, OS, architecture and lock digest.
+- Docker evidence: PR #1457 run 47264908970 (candidate jobs, E06) and `main` run 47458427214 (`main-security`, E07), both `Successfully set up CPython (3.14.10)` on `ubuntu-26.04`.
+- 3.15.2 is the newest stable but not adopted here (E08); the Wiki follows the same target unless its own owner decides otherwise.
 
 ## 적용과 확인
 
