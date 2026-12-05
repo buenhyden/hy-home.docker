@@ -1,8 +1,8 @@
 ---
 title: "D-WLAN Windows Service Access Task"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -69,6 +69,7 @@ On 2026-12-05 (KST) the user asked, in this chat, to run `prompts/docker/03_D-WL
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0038 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0038 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0038 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -109,14 +110,14 @@ E04 resolves E02 and E03 with the same suite after the ledger fix. E09 resolves 
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0041 | accept | pending | E01,E04,E05,E06,E07,E09,E10 | #remaining-conditions | - | @buenhyden | - |
+| AC-0041 | accept | accepted | E01,E04,E05,E06,E07,E09,E10 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
 - D-WLAN-H02 (owner on Windows .22): done; `b-acceptance.ps1` on `main` `e0091c5d7` reported 70 PASS and 0 FAIL (E10), and the ledger's 4322 row now records the observed deny.
 - D-WLAN-H01 (D-WDB): the TLS route, roles and SQL acceptance for dev-pg and mng-pg (DB-A01, DB-A02).
 - HERMES-MOVE-H01 and D-CLIENT: the Hermes webhook's A admission, the old Hermes loopbacks (8890, 4320, 11235) and the `CL-HERMES-A` client end with the Hermes cutover.
-- Owner acceptance of AC-0041 is pending.
+- 2026-12-05: the owner accepted AC-0041 in this chat ("AC-0041(D-WLAN)과 AC-0042(labs 이동) 수용"); the open items above move with their named owners.
 
 #### Handoff
 
@@ -126,7 +127,7 @@ The interface ledger rows and handoffs D-WLAN-H01 and H02, the checker's D-WDB o
 
 ##### Next Owner
 
-@buenhyden for AC-0041; D-WDB (`prompts/docker/04_D-WDB.md`) for D-WLAN-H01.
+D-WDB (`prompts/docker/04_D-WDB.md`) for D-WLAN-H01; D-CLIENT for HERMES-MOVE-H01 and the old Hermes loopbacks.
 
 ## 적용과 확인
 

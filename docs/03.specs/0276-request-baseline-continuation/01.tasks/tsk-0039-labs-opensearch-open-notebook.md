@@ -1,8 +1,8 @@
 ---
 title: "HOME OpenSearch Retirement and Open Notebook LAB Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -72,6 +72,7 @@ No HOME data directory or volume of OpenSearch, Open Notebook or SurrealDB was d
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0039 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0039 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0039 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -122,13 +123,13 @@ E04 resolves E03 with the same check after the inventory fix. E08 resolves E07 w
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0042 | accept | pending | E01,E02,E04,E05,E06,E08,E10,E11,E13,E15,E16,E17,E22,E23,E24,E26,E27 | #remaining-conditions | - | @buenhyden | - |
+| AC-0042 | accept | accepted | E01,E02,E04,E05,E06,E08,E10,E11,E13,E15,E16,E17,E22,E23,E24,E26,E27 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
 - Done 2026-12-05: the owner edited `secrets/SENSITIVE_ENV_VARS.md.example` by hand (POL-0107-R25) and copied all three secrets to `secrets/labs/open-notebook/`; the catalog purposes of LAB-042 and LAB-044 follow the registry wording (E22); `lab.py check open-notebook` passes (E26); the old HOME data is deleted and the backups kept (E27).
 - Owner decision 2026-12-05: WireMock stays in the root. The k6 quality runner (`infra/11-quality/k6/`) requires it as its only target (`--wiremock-container`, `http://wiremock:8080`, peer isolation labels), so it is used with a running tool; moving it to a LAB, which shares no HOME network (POL-0107-R4), would break that runner.
-- Owner acceptance of AC-0042 is pending.
+- 2026-12-05: the owner accepted AC-0042 in this chat ("AC-0041(D-WLAN)과 AC-0042(labs 이동) 수용"); the open items above move with their named owners.
 
 #### Handoff
 
@@ -138,7 +139,7 @@ E04 resolves E03 with the same check after the inventory fix. E08 resolves E07 w
 
 ##### Next Owner
 
-@buenhyden for the public registry edit, the third LAB secret copy, the HOME data decision and AC-0042.
+None: the Task is completed. The LAB lifecycle continues under POL-0107 (`labs/open-notebook/promotion.yaml`, `labs/opensearch-cluster/promotion.yaml`).
 
 ## 적용과 확인
 
