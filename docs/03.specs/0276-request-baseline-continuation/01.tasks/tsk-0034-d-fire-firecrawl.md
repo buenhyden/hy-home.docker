@@ -1,8 +1,8 @@
 ---
 title: "D-FIRE Firecrawl Task"
-version: "0.7.0"
+version: "0.8.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -86,6 +86,7 @@ Stage 3 (v13, D-FIRE-T07, T06). Intake (T01, T02): `main` `43ee448e4` declares s
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0034 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0034 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0034 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -173,7 +174,7 @@ The Firecrawl Compose stack, Dockerfiles and patches, RedisInsight inspection, G
 
 ##### Next Owner
 
-Acceptance is recorded; D-CLIENT, D-N8N and D-OBS for D-FIRE-H01 to H03 as stated under Remaining Conditions. D-FIRE has no further stage.
+The Task is completed: W34, W36 and W38 have PASS evidence and AC-0035, AC-0037 and AC-0039 are accepted. The open items move with their owners: D-CLIENT (H01, Hermes and OpenClaw on B), D-N8N (H02) and D-OBS (H03, metrics on 3006 to 3008, logs, backup and restore order) as stated under Remaining Conditions; @buenhyden for the separate live revoke of PUBLIC `public` USAGE and TEMP. D-FIRE has no further stage.
 
 ## 적용과 확인
 

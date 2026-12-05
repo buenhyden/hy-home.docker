@@ -1136,7 +1136,7 @@
         "data_type": "enum"
       },
       "Resolves": {
-        "meaning": "- or earlier non-PASS rows of the same Check and Work Unit this PASS row resolves.",
+        "meaning": "- or the earlier non-PASS rows on the same Work Unit this PASS row resolves: by the same Check, a declared equivalent one, or a declared replacement of a removed procedure (SDLC).",
         "data_type": "list of Evidence names"
       },
       "Work": {
