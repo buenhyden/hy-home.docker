@@ -38,6 +38,39 @@ tests:
   - eval_time: 27h31m
     alertname: HermesResearchNoSuccess
     exp_alerts: []
+# The plugin pushes research metrics over OTLP only when a run calls it, so a
+# success is one sample, not a series that keeps being scraped. A success at
+# 25 h beside the frozen textfile of the old host (last success at 0) must
+# still count 91 minutes later, when an instant query no longer sees it.
+- interval: 1m
+  input_series:
+  - series: hermes_research_last_success_timestamp_seconds{job="node-exporter",job_kind="devops"}
+    values: 0x1700
+  - series: hermes_research_last_success_timestamp_seconds{service_name="hermes-research",job_kind="devops"}
+    values: _x1500 90000
+  alert_rule_test:
+  - eval_time: 26h31m
+    alertname: HermesResearchNoSuccess
+    exp_alerts: []
+# A blocked outcome pushed once after the last pushed success still fires.
+- interval: 1m
+  input_series:
+  - series: hermes_research_last_success_timestamp_seconds{service_name="hermes-research",job_kind="news"}
+    values: _x1000 60000
+  - series: hermes_research_last_outcome_timestamp_seconds{service_name="hermes-research",job_kind="news",outcome="blocked"}
+    values: _x1200 72000
+  alert_rule_test:
+  - eval_time: 21h30m
+    alertname: HermesResearchBlocked
+    exp_alerts:
+    - exp_labels:
+        job_kind: news
+        severity: warning
+        domain: apps
+      exp_annotations:
+        summary: Hermes news 보고서가 마지막 성공 뒤 차단됨
+        description: Hermes news 작업에 마지막 성공보다 늦은 blocked 또는 store_failed 결과가 있습니다. hermes_research_blocked_total의 blocked_reason을 확인하세요.
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md
 # news blocked after its last success; devops blocked before a later success.
 - interval: 1m
   input_series:

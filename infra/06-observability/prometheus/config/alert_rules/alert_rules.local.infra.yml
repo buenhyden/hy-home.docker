@@ -142,8 +142,11 @@ groups:
       # it fires 26 h after install, not at once.
       # The newest success per job kind counts, so a frozen series left by a
       # host that no longer runs Hermes cannot keep the alert firing.
+      # Over OTLP the plugin pushes these values only when a run calls it, so
+      # each rule reads the newest value of the last 7 days, not an instant
+      # sample that is gone five minutes after the run.
       - alert: HermesResearchNoSuccess
-        expr: time() - max by (job_kind) (hermes_research_last_success_timestamp_seconds) > 26 * 3600
+        expr: time() - max by (job_kind) (last_over_time(hermes_research_last_success_timestamp_seconds[7d])) > 26 * 3600
         for: 30m
         labels:
           severity: warning
@@ -156,8 +159,8 @@ groups:
       # [What] Last outcome blocked or store failure / 마지막 결과가 차단 또는 저장 실패
       - alert: HermesResearchBlocked
         expr: |
-          max by (job_kind) (hermes_research_last_outcome_timestamp_seconds{outcome=~"blocked|store_failed"})
-            > max by (job_kind) (hermes_research_last_success_timestamp_seconds)
+          max by (job_kind) (last_over_time(hermes_research_last_outcome_timestamp_seconds{outcome=~"blocked|store_failed"}[7d]))
+            > max by (job_kind) (last_over_time(hermes_research_last_success_timestamp_seconds[7d]))
         for: 5m
         labels:
           severity: warning
