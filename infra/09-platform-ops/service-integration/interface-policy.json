@@ -179,15 +179,12 @@
     "Hermes on A (4320)"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none intended; reachable until NET-W02-H02",
-   "status": "HANDOFF",
-   "handoff": [
-    "NET-W02-H02",
-    "NET-W04-H02"
-   ],
+   "b_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface, so only A's own addresses and the k3d networks reach it; the deny from B was observed (NET-W02-H02, NET-W04-H02)",
+   "status": "NO_CHANGE",
+   "handoff": [],
    "exception": {
     "reason": "LAN OTLP gRPC/HTTP for hy-home.k8s, which reaches HOME by host address (hy-home.k8s ADR-0046); 4320 loopback for host Hermes",
-    "scope": "A host address; any LAN host can reach it until NET-W02 restricts sources",
+    "scope": "A host address; HYHOME-LAN-GUARD admits only A's own addresses and the k3d networks (NET-W02-H02)",
     "lifetime": "while hy-home.k8s sends OTLP by host address",
     "alternative": "Traefik otlp route with source allowlist and bearer"
    }
@@ -201,15 +198,12 @@
     "Hermes on A (4320)"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none intended; reachable until NET-W02-H02",
-   "status": "HANDOFF",
-   "handoff": [
-    "NET-W02-H02",
-    "NET-W04-H02"
-   ],
+   "b_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface, so only A's own addresses and the k3d networks reach it; the deny from B was observed (NET-W02-H02, NET-W04-H02)",
+   "status": "NO_CHANGE",
+   "handoff": [],
    "exception": {
     "reason": "LAN OTLP gRPC/HTTP for hy-home.k8s, which reaches HOME by host address (hy-home.k8s ADR-0046); 4320 loopback for host Hermes",
-    "scope": "A host address; any LAN host can reach it until NET-W02 restricts sources",
+    "scope": "A host address; HYHOME-LAN-GUARD admits only A's own addresses and the k3d networks (NET-W02-H02)",
     "lifetime": "while hy-home.k8s sends OTLP by host address",
     "alternative": "Traefik otlp route with source allowlist and bearer"
    }
@@ -240,9 +234,11 @@
     "hy-home.k8s in-cluster Alloy"
    ],
    "auth": "service credential (bearer k8s_otlp_token)",
-   "b_access": "none intended; reachable on the LAN",
-   "status": "NO_CHANGE",
-   "handoff": [],
+   "b_access": "none: the LAN guard drops 4322 since SPEC-0204 TSK-0029 and the port needs the k8s bearer; a deny from B has not been observed for this port (D-WLAN-H02)",
+   "status": "HANDOFF",
+   "handoff": [
+    "D-WLAN-H02"
+   ],
    "exception": {
     "reason": "Authenticated OTLP/HTTP for hy-home.k8s, which reaches HOME by host address (operator decision 2026-12-02, SPEC-0204 TSK-0029)",
     "scope": "LAN address of A, bearer token required (401 without it)",
@@ -466,9 +462,11 @@
     "developer tools on A"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none",
-   "status": "NO_CHANGE",
-   "handoff": [],
+   "b_access": "none today: Windows .22 needs the project database (opsflow_dev) by user decision Q13-DB-SCOPE; D-WDB adds the TLS route, roles and SQL acceptance (D-WLAN-H01)",
+   "status": "HANDOFF",
+   "handoff": [
+    "D-WLAN-H01"
+   ],
    "exception": {
     "reason": "Host-only development PostgreSQL (POL-0100)",
     "scope": "loopback 127.0.0.1 on A",
@@ -1012,15 +1010,12 @@
     "hy-home.k8s"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none intended; reachable until NET-W02-H02",
-   "status": "HANDOFF",
-   "handoff": [
-    "NET-W02-H02",
-    "NET-W04-H02"
-   ],
+   "b_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface, so only A's own addresses and the k3d networks reach it; the deny from B was observed (NET-W02-H02, NET-W04-H02)",
+   "status": "NO_CHANGE",
+   "handoff": [],
    "exception": {
     "reason": "LAN Loki for hy-home.k8s log shipping and Grafana there (ADR-0046 there)",
-    "scope": "A host address; any LAN host until NET-W02 restricts sources",
+    "scope": "A host address; HYHOME-LAN-GUARD admits only A's own addresses and the k3d networks (NET-W02-H02)",
     "lifetime": "while hy-home.k8s uses host addresses",
     "alternative": "loki route with SSO for browsers; a machine route would need its own credential"
    }
@@ -1188,14 +1183,16 @@
     "operator tools on A"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none",
-   "status": "NO_CHANGE",
-   "handoff": [],
+   "b_access": "none today: Windows .22 needs the operations databases by user decision Q13-DB-SCOPE; D-WDB adds the TLS route, per-database roles and SQL acceptance (D-WLAN-H01)",
+   "status": "HANDOFF",
+   "handoff": [
+    "D-WLAN-H01"
+   ],
    "exception": {
     "reason": "Host-only management PostgreSQL for operator tools and restore rehearsal",
     "scope": "loopback 127.0.0.1 on A",
     "lifetime": "standing",
-    "alternative": "none: no LAN DB access is required"
+    "alternative": "a D-WDB TLS endpoint for Windows .22 with per-database roles (D-WLAN-H01)"
    }
   },
   {
@@ -1229,15 +1226,12 @@
     "RedisInsight"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none intended; reachable until NET-W02-H02",
-   "status": "HANDOFF",
-   "handoff": [
-    "NET-W02-H02",
-    "NET-W04-H02"
-   ],
+   "b_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface, so only A's own addresses and the k3d networks reach it; the deny from B was observed (NET-W02-H02, NET-W04-H02)",
+   "status": "NO_CHANGE",
+   "handoff": [],
    "exception": {
     "reason": "LAN Valkey for hy-home.k8s valkey-external (ADR-0046 there); ACL users per client",
-    "scope": "A host address; any LAN host until NET-W02 restricts sources",
+    "scope": "A host address; HYHOME-LAN-GUARD admits only A's own addresses and the k3d networks (NET-W02-H02)",
     "lifetime": "while hy-home.k8s uses host addresses",
     "alternative": "none for plain TCP; Traefik TCP with TLS SNI would need client TLS"
    }
@@ -2050,15 +2044,12 @@
     "hy-home.k8s"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none intended; reachable until NET-W02-H02",
-   "status": "HANDOFF",
-   "handoff": [
-    "NET-W02-H02",
-    "NET-W04-H02"
-   ],
+   "b_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface, so only A's own addresses and the k3d networks reach it; the deny from B was observed (NET-W02-H02, NET-W04-H02)",
+   "status": "NO_CHANGE",
+   "handoff": [],
    "exception": {
     "reason": "LAN Tempo for hy-home.k8s traces and Kiali (ADR-0009, ADR-0046 there)",
-    "scope": "A host address; any LAN host until NET-W02 restricts sources",
+    "scope": "A host address; HYHOME-LAN-GUARD admits only A's own addresses and the k3d networks (NET-W02-H02)",
     "lifetime": "while hy-home.k8s uses host addresses",
     "alternative": "tempo route with SSO for browsers"
    }
@@ -2428,6 +2419,18 @@
    "owner": "D-CLIENT",
    "item": "Retire the Hermes dashboard on A: stop and disable hyhome-hermes-dashboard, remove its systemd unit and EnvironmentFile entry, and delete its Keycloak OIDC client; the Traefik route hermes.yml is already removed (SPEC-0276 TSK-0036).",
    "status": "done (SPEC-0276 TSK-0036 E05): the owner removed the dashboard unit and its Keycloak client; the unit and port 9119 are gone on A"
+  },
+  {
+   "id": "D-WLAN-H01",
+   "owner": "D-WDB",
+   "item": "Give Windows .22 TLS access to dev-pg (opsflow_dev) and mng-pg (airflow, app_db, keycloak, mlflow, n8n, pact_broker, sonarqube, superset) with roles per database and action, and accept real SQL (DB-A01, DB-A02). Observed 2026-12-05 on A: both publish only 127.0.0.1 (25433, 25432); ssl is off; pg_hba trusts only in-container loopback and uses scram-sha-256 for every other host; no LAN listener exists on 5432, 25432 or 25433. Do not put a TCP catch-all on 443; a dedicated entrypoint or publication needs its exact LAN IP, port, allowed source and guard position",
+   "status": "open"
+  },
+  {
+   "id": "D-WLAN-H02",
+   "owner": "NET-W04",
+   "item": "On Windows .22 with the current main: run b-acceptance.ps1 (route-matched refusals only), check that Resolve-DnsName answers each registered name with 192.168.0.13 and that the HOME root CA validates the served chain, and record that 4322 is refused from B like 3100, 3200, 4317, 4318 and 26379; positive work with real credentials stays with each consumer's track",
+   "status": "open"
   }
  ],
  "outside_owner": [

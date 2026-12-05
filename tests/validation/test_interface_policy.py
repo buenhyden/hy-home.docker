@@ -96,6 +96,27 @@ class InterfacePolicyTests(unittest.TestCase):
         self.assertIn("web/internal: unknown handoff NET-W09-H01", errors)
         self.assertIn("flow FL-01: unknown interface nowhere/internal", errors)
 
+    def test_d_wdb_may_own_a_handoff(self):
+        # D-WLAN hands the dev-pg and mng-pg routes to D-WDB.
+        ledger = _ledger()
+        ledger["handoffs"].append({"id": "D-WLAN-H01", "owner": "D-WDB"})
+        self.assertEqual(checker.check(ledger, self.found), [])
+
+    def test_b_access_cannot_wait_on_a_finished_handoff(self):
+        # "reachable until NET-W02-H01" is stale once that handoff is done.
+        ledger = _ledger()
+        ledger["handoffs"][0]["status"] = "done (TSK-0002 E13)"
+        ledger["interfaces"][4]["b_access"] = (
+            "none intended; reachable until NET-W02-H01"
+        )
+        self.assertIn(
+            "db/port/127.0.0.1:5432:5432: b_access waits on finished handoff "
+            "NET-W02-H01",
+            checker.check(ledger, self.found),
+        )
+        ledger["handoffs"][0]["status"] = "open"
+        self.assertEqual(checker.check(ledger, self.found), [])
+
     def test_host_identity_maps_each_host_to_its_ip_os_and_package_alias(self):
         ledger = _ledger()
         ledger["hosts"] = {"A": "Linux 192.168.0.13", "B": "Windows 192.168.0.22"}

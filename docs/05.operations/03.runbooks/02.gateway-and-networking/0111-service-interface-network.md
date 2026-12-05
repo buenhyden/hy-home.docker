@@ -1,13 +1,13 @@
 ---
 title: 'Service Interface Network Runbook'
-version: 0.4.0
+version: 0.5.0
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: '2026-11-30'
+updated: '2026-12-05'
 layer: operations
 artifact_id: RUN-0111
 created: '2026-11-29'
@@ -40,7 +40,7 @@ next_review_at: '2027-05-27'
 
 ##### Trigger
 
-서버 B가 `<서비스>.hy.home.arpa`를 LAN DNS로 풀게 하거나, `restricted-direct` LAN 포트(Loki 3100, Tempo 3200, Alloy OTLP 4317·4318, mng-valkey 26379)를 서버 A 안의 소비자만 쓰게 제한할 때 쓴다. 끝나면 B는 A의 DNS에서 `hy.home.arpa` 이름만 받고, LAN의 다른 호스트는 위 포트에 새 연결을 맺지 못한다.
+서버 B가 `<서비스>.hy.home.arpa`를 LAN DNS로 풀게 하거나, `restricted-direct` LAN 포트(Loki 3100, Tempo 3200, Alloy OTLP 4317·4318·4322, mng-valkey 26379)를 서버 A 안의 소비자만 쓰게 제한할 때 쓴다. 끝나면 B는 A의 DNS에서 `hy.home.arpa` 이름만 받고, LAN의 다른 호스트는 위 포트에 새 연결을 맺지 못한다.
 
 ##### Targets
 
@@ -82,7 +82,7 @@ nftables backend이면 이 runbook을 멈춘다. iptables 규칙을 그대로 �
 | 5 | B에서 이름 확인(NET-W03이 NRPT 설정 후) | B의 기본 resolver로 `192.168.0.13` | NET-W03에 인계 |
 | 6 | port guard 설치와 `plan` 확인 | 포트 다섯 개의 DROP 규칙과 `DOCKER-USER` jump | 멈춘다 |
 | 7 | `apply`, 지속 unit 설치 | `verify`가 chain과 jump를 출력 | `rollback` |
-| 8 | B에서 거부, A 안의 소비자 정상 확인 | B: 3100·3200·4317·4318·26379 실패, 443 성공. `hy-home.k8s` 수집 정상 | `rollback` 후 소유자에게 알림 |
+| 8 | B에서 거부, A 안의 소비자 정상 확인 | B: 3100·3200·4317·4318·4322·26379 실패, 443 성공. `hy-home.k8s` 수집 정상 | `rollback` 후 소유자에게 알림 |
 | 9 | B 관리자 PowerShell에서 NRPT 규칙 추가 | `Get-DnsClientNrptRule`에 `.hy.home.arpa` → `192.168.0.13` | `Remove-DnsClientNrptRule`로 되돌린다 |
 | 10 | B에서 HOME root CA 신뢰(지문 대조) | 지문이 원장 NET-W03-H03 값과 같고 브라우저·Node가 검증 | 인증서를 저장소에서 지운다 |
 | 11 | B 프로그램별 이름·TLS·기능 확인 | OpenClaw OTLP·blog-data·MCP가 기존처럼 동작 | 이름별 hosts 줄을 되살린다 |
@@ -132,7 +132,7 @@ sudo systemctl enable --now hyhome-lan-port-guard
 sudo iptables -S DOCKER-USER
 ```
 
-8단계 B(PowerShell): `3100,3200,4317,4318,26379,443 | % { Test-NetConnection 192.168.0.13 -Port $_ -InformationLevel Quiet }`는 앞 다섯 개 `False`, 443 `True`여야 한다. A 쪽은 `hy-home.k8s`의 Loki·Tempo·OTLP·Valkey 소비자가 오류 없이 보내는지 그 저장소의 확인 절차로 본다. k3s pod 트래픽은 `cni0`로 들어오므로 `enp4s0` 규칙에 걸리지 않는다.
+8단계 B(PowerShell): `3100,3200,4317,4318,4322,26379,443 | % { Test-NetConnection 192.168.0.13 -Port $_ -InformationLevel Quiet }`는 앞 여섯 개 `False`, 443 `True`여야 한다. A 쪽은 `hy-home.k8s`의 Loki·Tempo·OTLP·Valkey 소비자가 오류 없이 보내는지 그 저장소의 확인 절차로 본다. k3s pod 트래픽은 `cni0`로 들어오므로 `enp4s0` 규칙에 걸리지 않는다.
 
 9~12단계는 서버 B에서 그 프로그램을 실행하는 계정으로 한다(Windows native와 WSL은 신뢰 저장소가 다르다). 9단계는 "관리자 권한으로 실행"한 PowerShell에서만 된다. 일반 창에서는 `NRPT 정보를 로드하지 못했습니다`로 거부된다(2026-11-30 관찰). 3단계 뒤에 실행한다:
 

@@ -35,7 +35,7 @@ CLASSES = {
 }
 STATUSES = {"NO_CHANGE", "NOT_RUN", "HANDOFF", "BLOCKED"}
 ROUTED = {"lan-traefik-http", "lan-traefik-tcp-udp", "inactive-optional"}
-OWNERS = {"NET-W02", "NET-W03", "NET-W04", "D-CLIENT", "D-N8N", "D-OBS"}
+OWNERS = {"NET-W02", "NET-W03", "NET-W04", "D-CLIENT", "D-N8N", "D-OBS", "D-WDB"}
 CLIENT_STATUSES = {
     "VERIFIED",
     "UNSUPPORTED",
@@ -130,6 +130,11 @@ def check(ledger: dict, found: dict) -> list[str]:
     for ident in sorted(declared - set(found)):
         errors.append(f"stale interface (not in source): {ident}")
     handoffs = {h.get("id") for h in ledger.get("handoffs", [])}
+    finished = {
+        h.get("id")
+        for h in ledger.get("handoffs", [])
+        if str(h.get("status", "")).startswith(("done", "closed"))
+    }
     for row in rows:
         ident = row.get("id")
         for field in ("current", "target"):
@@ -142,6 +147,10 @@ def check(ledger: dict, found: dict) -> list[str]:
         for ref in row.get("handoff", []):
             if ref not in handoffs:
                 errors.append(f"{ident}: unknown handoff {ref}")
+        # "reachable until <handoff>" goes stale once that handoff is finished.
+        for ref in re.findall(r"until ([A-Z][A-Z0-9-]+-H\d+)", row.get("b_access", "")):
+            if ref in finished:
+                errors.append(f"{ident}: b_access waits on finished handoff {ref}")
         fact = found.get(ident)
         if fact is None:
             continue
