@@ -1,13 +1,13 @@
 ---
 title: "Software Development Lifecycle"
-version: "3.4.0"
+version: "3.5.0"
 type: "governance/workflow"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-02"
+updated: "2026-12-05"
 ---
 
 # Software Development Lifecycle
@@ -207,7 +207,15 @@ one in its Input or Location, or the Resolution Links must say that it
 resolves the earlier row. Equivalence never comes from recency alone: a newer
 review of other content, another tool, an older version, a different or
 narrower command or another Work Unit does not resolve, and the earlier row
-keeps its own text. An optional
+keeps its own text. When the earlier row's procedure has itself been removed or
+replaced, so its Check can no longer run, a later PASS that checks the
+replacement's result on the same Work Unit with the same method resolves it
+only when one Resolution Links sentence says `<later> replaces <earlier>` and
+cites, in backticks, the commit that changed the procedure. The checker does
+not look the commit up. Before the criterion is accepted, an independent rules
+review or the accepting owner confirms in the Task, as a review row, that the
+procedure is gone and that the replacement keeps the earlier guarantee; a
+replacement that proves less is not one. An optional
 observation does not itself block acceptance. Input names the revision or candidate examined and, where they
 affect the result, the environment and tool version. Check names what was
 proved: a document or contract check and a checker's own regression test are
@@ -216,7 +224,8 @@ PASS row records why the same input and guarantee hold.
 In a lifecycle generation 8 package, Required is written `true` or `false`
 and read as `required` or `optional`, and Method and Command together take the
 place of Check, so a resolving row needs the same Method, Command and Work
-Unit. Exit records the exit code of a check that ran and is `-` for a result
+Unit, except a declared replacement (above), which needs the same Method and
+Work Unit. Exit records the exit code of a check that ran and is `-` for a result
 that ran nothing (`NOT_RUN`, `CANCELLED` or `NOT_APPLICABLE`), never 0. A new
 Task in an earlier package, such as 0212, keeps that package's recorded
 generation 7 form.

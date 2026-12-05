@@ -1,6 +1,6 @@
 ---
 title: "D-FIRE Firecrawl Task"
-version: "0.6.0"
+version: "0.7.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -139,10 +139,12 @@ Stage 3 (v13, D-FIRE-T07, T06). Intake (T01, T02): `main` `43ee448e4` declares s
 | E37 | AC-0039 | W38 | observation | HOME through Traefik with verified TLS, after E36 | Owner-run probe with the hermes token (status, class, upstream status and seconds only) | `python3 probe_firecrawl_t07.py https://www.indeed.com/` | 0 | PASS | 502 `CHALLENGE_REQUIRED`, `challenge_type` cloudflare, `upstream_status` 403, 1.25 s; no page text relayed | true | - |
 | E38 | AC-0035 | W34 | automated | PR #1456 final head `78ec997f5`, after E11 and E14 | GitHub Actions `CI Quality Gates` run 47260348879 | `candidate-core` | 0 | PASS | The hosted check that failed in E11 and E14 passed on the merged head | true | E11,E14 |
 | E39 | AC-0035 | W34 | automated | PR #1456 final head `78ec997f5`, after E17 | GitHub Actions `CI Quality Gates` job 144798979856 | `candidate-core` (`git diff --check`) | 0 | PASS | The hosted job that failed in E17 passed on the merged head | true | E17 |
+| E40 | AC-0037 | W36 | observation | HOME `firecrawl-nuq-postgres` (PostgreSQL 17.12), 2026-12-05, after the ledger procedure of `cf4887255` (`gate-ledger.sql`, then the owner-run `gate-ledger-password.psql`), replacing E22 | psql, read-only transaction rolled back, no password value read | Read the role, schema, table owners, privileges and row counts of the gate ledger | 0 | PASS | Role `firecrawl_gate` can log in, has a password set, is not superuser, cannot create databases or roles, does not inherit, connection limit 8; schema `firecrawl_gate` owned by it with no PUBLIC access; `receipts` and `jobs` owned by it; no NuQ table readable or writable; one `SUBMITTED` receipt and one job (E24); no open session. Wider than the SQL comment says: the PostgreSQL default PUBLIC grant leaves USAGE on the empty `public` schema (36 caller-rights functions, none SECURITY DEFINER) and TEMP on the database; `cron` objects are not reachable without schema USAGE | true | E22 |
+| E41 | AC-0037 | W36 | review | `rules-engineer` independent review, read-only, of branch `feat/sdlc-replaced-procedure-resolution` (second pass, after its blocking findings were fixed), 2026-12-05 | Claude subagent `rules-engineer`, Read/Grep/Glob only | Confirm that E40 replaces E22 under the SDLC replacement path | 0 | PASS | E22's procedure is gone (`pg_read_file` absent from `infra/`; the repository records `cf4887255` as the change, which the controller confirmed by `git show`); same method and Work Unit; the declaration names E40 before ` replaces ` and E22 and the hash after; E40 shows at least what a successful E22 would have, plus the PUBLIC `public` USAGE and TEMP gap kept as a known limit. The reviewer did not observe HOME itself | true | - |
 
 ##### Resolution Links
 
-E01 (HDD saturation) was repaired by moving the builds to the SSD builder under a watchdog, observed in E02; the procedure differs, so it is not a formal resolution. E35 resolves E01 by re-running the same check during a no-cache build of the three images. E20 resolves E19 and E29 resolves E28 with the same suite. E22 (password read) was repaired by `cf4887255`, observed in E24 through a different procedure, so it is not a formal resolution. E16 resolves E10 with the same suite after the owner's registry rows. E38 resolves E11 and E14, and E39 resolves E17, with the hosted rerun of the same check on PR #1456's merged head; E12, E15 and E18 are the local checks behind them.
+E01 (HDD saturation) was repaired by moving the builds to the SSD builder under a watchdog, observed in E02; the procedure differs, so it is not a formal resolution. E35 resolves E01 by re-running the same check during a no-cache build of the three images. E20 resolves E19 and E29 resolves E28 with the same suite. E40 replaces E22: `cf4887255` removed the server-side `pg_read_file` step, so E22's Check cannot run again, and E40 confirms on HOME the role, password, schema and isolation that the ledger apply was meant to leave (SDLC replacement path, SPEC-0276 AC-0040); E41 is the independent confirmation that the replacement keeps E22's guarantee. E22 (password read) was repaired by `cf4887255`; E24 alone is not a formal resolution of it, E40 is (above). E16 resolves E10 with the same suite after the owner's registry rows. E38 resolves E11 and E14, and E39 resolves E17, with the hosted rerun of the same check on PR #1456's merged head; E12, E15 and E18 are the local checks behind them.
 
 #### Acceptance Decision
 
@@ -151,7 +153,7 @@ E01 (HDD saturation) was repaired by moving the builds to the SSD builder under 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0035 | accept | accepted | E02,E03,E04,E05,E06,E07,E08,E09,E12,E13,E15,E16,E18,E35,E38,E39 | #criterion-decisions | @buenhyden | @buenhyden | - |
-| AC-0037 | accept | pending | E20,E21,E23,E24,E25 | #remaining-conditions | - | @buenhyden | - |
+| AC-0037 | accept | accepted | E20,E21,E23,E24,E25,E40,E41 | #criterion-decisions | @buenhyden | @buenhyden | - |
 | AC-0039 | accept | accepted | E27,E29,E30,E31,E32,E33,E34,E36,E37 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
@@ -160,7 +162,7 @@ E01 (HDD saturation) was repaired by moving the builds to the SSD builder under 
 - Stage 3 (AC-0039) runs on HOME since the owner-approved rebuild (E32); the owner's probe through Traefik observed every typed refusal and the cross-consumer host wait (E33). A live Cloudflare challenge was observed through the gate as 502 `CHALLENGE_REQUIRED` (E36, E37). The gate already refuses metadata, private and `.arpa` targets with a typed 400 (E24); a public name that resolves to a private address is refused by the egress, which the API reports as `SCRAPE_ALL_ENGINES_FAILED`, now typed `upstream_target` but not told apart from other site failures. Crawl status pages carry per-page statuses and are not reclassified. The target's own `Retry-After` is not passed on by the API, so the host wait is a fixed 60 s.
 - D-OBS (D-FIRE-H03): collect 3006 (worker), 3007 (prefetch) and 3008 (reconciler), which no job scrapes today (E30); gate logs carry diagnostic ID, consumer, operation, status, origin and class only; backup and restore order of the NuQ PostgreSQL (queue and `firecrawl_gate` receipts) before Valkey and RabbitMQ.
 - D-CLIENT (H01, Hermes on B and OpenClaw on B as separate consumers) and D-N8N (H02): the supported API is v2 search, scrape, map, crawl and own status and cancel, with the typed errors of POL-0113 R14 and R17; a 401, 403 or challenge stops that source, a 429 waits for `Retry-After`, and `UNKNOWN_OUTCOME` or 409 is reconciled by status, never resent. NOT_RUN: load beyond one page, artifact scans of the local images.
-- 2026-12-05: the owner decided to accept AC-0035, AC-0037 and AC-0039 in this chat ("셋 다 수용"), with these known limits kept open and not blocking: load beyond one page and artifact scans of the local images (AC-0035), live revoked, expired and lost-answer cases (E26, AC-0037), (AC-0039 had a live challenge page, since observed in E37). AC-0039 is recorded accepted, and AC-0035 since E35 re-ran E01's check with a PASS and E38 and E39 record the hosted CI passes that close E11, E14 and E17. AC-0037 stays pending because the spec-package check refuses an accepted criterion with an unresolved required FAIL: E22 (`pg_read_file` permission) was repaired by a different procedure (E24) and its own check cannot be re-run, since that ledger step no longer exists after `cf4887255`; recording it needs a rule change, which is not done here. The D-OBS, D-CLIENT and D-N8N handoffs above belong to those prompts, not to these criteria.
+- 2026-12-05: the owner decided to accept AC-0035, AC-0037 and AC-0039 in this chat ("셋 다 수용"), with these known limits kept open and not blocking: load beyond one page and artifact scans of the local images (AC-0035), live revoked, expired and lost-answer cases (E26, AC-0037), (AC-0039 had a live challenge page, since observed in E37). AC-0039 is recorded accepted, and AC-0035 since E35 re-ran E01's check with a PASS and E38 and E39 record the hosted CI passes that close E11, E14 and E17. AC-0037 is recorded accepted since the owner chose a narrow SDLC change (SPEC-0276 TSK-0037, AC-0040) that lets E40, a declared replacement citing `cf4887255`, resolve E22, whose procedure no longer exists. The `public` schema USAGE and TEMP that PostgreSQL grants to PUBLIC by default stay as a known limit, and the `gate-ledger.sql` comment "sees only its own schema" overstates the isolation; revoking them and correcting the comment is a separate live change owned by @buenhyden, not yet approved. The D-OBS, D-CLIENT and D-N8N handoffs above belong to those prompts, not to these criteria.
 - The temporary buildx builder `fcssd` was removed on 2026-12-05 with the owner's approval, as planned for the end of D-FIRE.
 
 #### Handoff
@@ -171,7 +173,7 @@ The Firecrawl Compose stack, Dockerfiles and patches, RedisInsight inspection, G
 
 ##### Next Owner
 
-@buenhyden for AC-0037 (see Remaining Conditions); D-CLIENT, D-N8N and D-OBS for D-FIRE-H01 to H03 as stated under Remaining Conditions. D-FIRE has no further stage.
+Acceptance is recorded; D-CLIENT, D-N8N and D-OBS for D-FIRE-H01 to H03 as stated under Remaining Conditions. D-FIRE has no further stage.
 
 ## 적용과 확인
 

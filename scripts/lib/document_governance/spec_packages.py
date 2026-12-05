@@ -1595,26 +1595,74 @@ def _equivalent_check(earlier: str, later: str) -> bool:
     return new["command"] == command or new["command"].startswith(command + " ")
 
 
-def _declares_supersedes(
-    task_body: str, later: str, earlier: str, cells: tuple[str, ...]
-) -> bool:
-    """The later row names the earlier one in its Input or Location, or the
-    Resolution Links say the later resolves the earlier."""
-    named = re.compile(rf"(?<![\w-]){re.escape(earlier)}(?![\w-])")
-    if any(named.search(cell) for cell in cells):
-        return True
+def _resolution_sentences(task_body: str) -> list[str]:
     section = re.search(
         r"^#{1,6} Resolution Links[ \t]*$(.*?)(?=^#{1,6} |\Z)",
         task_body,
         re.MULTILINE | re.DOTALL,
     )
-    links = section.group(1) if section else ""
+    return re.split(r"(?<=[.;])\s+", section.group(1) if section else "")
+
+
+def _names(row_id: str) -> re.Pattern[str]:
+    return re.compile(rf"(?<![\w-]){re.escape(row_id)}(?![\w-])")
+
+
+def _declares_supersedes(
+    task_body: str, later: str, earlier: str, cells: tuple[str, ...]
+) -> bool:
+    """The later row names the earlier one in its Input or Location, or the
+    Resolution Links say the later resolves the earlier."""
+    named = _names(earlier)
+    if any(named.search(cell) for cell in cells):
+        return True
     return any(
-        re.search(rf"(?<![\w-]){re.escape(later)}(?![\w-])", sentence)
+        _names(later).search(sentence)
         and "resolve" in sentence
         and named.search(sentence)
-        for sentence in re.split(r"(?<=[.;])\s+", links)
+        for sentence in _resolution_sentences(task_body)
     )
+
+
+def _check_method(check: str) -> str | None:
+    """The method of a generation 7 `method=...` Check or a generation 8
+    `Method / Command` pair."""
+    fields = _check_fields(check)
+    if fields is not None:
+        return fields["method"]
+    method, separator, _ = check.partition(" / ")
+    return method.strip() if separator else None
+
+
+_COMMIT_CITATION = re.compile(r"`[0-9a-f]{7,40}`")
+
+
+def _declares_replacement(
+    task_body: str, later: str, earlier: str, earlier_check: str, later_check: str
+) -> bool:
+    """AC-0040: the earlier row's procedure was removed or replaced.
+
+    The later row keeps the earlier method, and one Resolution Links sentence
+    says "<later> replaces <earlier>" and cites, in backticks, the commit that
+    changed the procedure. The commit is not looked up, and whether the
+    replacement keeps the earlier guarantee is a review question recorded in
+    the Task; this only refuses an undeclared, reversed, uncited or
+    cross-method replacement.
+    """
+    method = _check_method(earlier_check)
+    if method is None or method != _check_method(later_check):
+        return False
+    for sentence in _resolution_sentences(task_body):
+        before, verb, after = sentence.partition(" replaces ")
+        # The later row comes before the verb and the earlier one after it.
+        if (
+            verb
+            and _names(later).search(before)
+            and _names(earlier).search(after)
+            and _COMMIT_CITATION.search(after)
+        ):
+            return True
+    return False
 
 
 def _cell_references(value: str, label: str) -> tuple[str, ...]:
@@ -2196,11 +2244,15 @@ def _v6_evidence_contract(
                                     task.body, name, target, (row_input, location)
                                 )
                             )
+                            and not _declares_replacement(
+                                task.body, name, target, earlier[3], check
+                            )
                         )
                     ):
                         raise SpecPackageError(
                             "Resolves requires the same Work Unit and the same Check "
-                            "or a declared equivalent one"
+                            "or a declared equivalent one, or a declared replacement "
+                            "of a removed procedure"
                         )
                     for criterion in earlier[1] & row_criteria:
                         resolved.add((target, criterion))

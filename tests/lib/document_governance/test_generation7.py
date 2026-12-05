@@ -236,6 +236,54 @@ class Generation7EvidenceTests(unittest.TestCase):
                 ):
                     self.contract(task(earlier, later, later_input, links))
 
+    def test_a_declared_replacement_of_a_removed_procedure_may_resolve(self):
+        # AC-0040: when the earlier row's procedure was removed or replaced, a
+        # later PASS of the replacement on the same Work Unit and method
+        # resolves it only if a Resolution Links sentence says the later row
+        # replaces the earlier one and cites the commit that changed the
+        # procedure.  Anything less stays a different Check.
+        earlier = "method=observation; tool=psql; command=ledger.sql with pg_read_file"
+        later = "method=observation; tool=psql; command=catalog check after ledger-password.psql"
+
+        def task(later_check, links):
+            fixed = current_task("FAIL", resolves="Broken")
+            body = fixed.body.replace(
+                "| Broken | 1 | W1 | Integration |", f"| Broken | 1 | W1 | {earlier} |"
+            ).replace("| Good | 1 | W1 | Unit |", f"| Good | 1 | W1 | {later_check} |")
+            if links:
+                body += f"\n##### Resolution Links\n\n{links}\n"
+            return dataclasses.replace(fixed, body=body)
+
+        declared = "Good replaces Broken: `cf4887255` removed that procedure."
+        self.assertFalse(self.contract(task(later, declared)).unresolved_failures)
+        refused = (
+            (later, ""),  # nothing declared
+            (later, "Good replaces Broken after the procedure changed."),  # no commit
+            (later, "Good resolves Broken: `cf4887255` removed that procedure."),
+            (later, "Other replaces Broken: `cf4887255` removed that procedure."),
+            (later, "Broken replaces Good: `cf4887255` removed that procedure."),
+            (  # another method is not a replacement of the same observation
+                "method=automated; tool=psql; command=catalog check",
+                declared,
+            ),
+        )
+        for later_check, links in refused:
+            with self.subTest(check=later_check, links=links):
+                with self.assertRaisesRegex(
+                    module.SpecPackageError, "same Check or a declared"
+                ):
+                    self.contract(task(later_check, links))
+
+    def test_replacement_reads_the_method_of_both_check_forms(self):
+        self.assertEqual(
+            "observation",
+            module._check_method("method=observation; tool=psql; command=x"),
+        )
+        self.assertEqual(
+            "observation", module._check_method("observation / `ledger.sql` with x")
+        )
+        self.assertIsNone(module._check_method("Unit"))
+
     def test_acceptance_requires_a_current_owner(self):
         missing = current_task("PASS")
         missing = dataclasses.replace(
