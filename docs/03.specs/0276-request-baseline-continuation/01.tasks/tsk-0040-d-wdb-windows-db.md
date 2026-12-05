@@ -1,0 +1,147 @@
+---
+title: "D-WDB Windows Database Access Task"
+version: "0.1.0"
+type: "sdlc/task"
+status: "in-progress"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-05"
+layer: "specs"
+artifact_id: "SPEC-0276-TSK-0040"
+parent_ids:
+- "SPEC-0276-PLAN-0001"
+created: "2026-12-05"
+---
+
+# D-WDB Windows Database Access Task
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Own AC-0043 and W42 in the [Spec](../spec.md) and [Plan](../plan.md).
+
+##### Inputs and Authority
+
+On 2026-12-05 (KST) the user asked, in this chat, to run `prompts/docker/04_D-WDB.md` of the workspace task prompt package v13, limited to that prompt, through commit, push, PR and merge. User decisions Q13-LAN and Q13-DB-SCOPE require Windows .22 access to both dev-pg's project database and mng-pg's operations databases. In this chat the owner then decided: dev-pg read-only on `opsflow_dev`; mng-pg read-only on every operations database except keycloak; the clients are DBeaver (JDBC) and, later, Windows programs; DBeaver already reaches both servers over an SSH tunnel to the loopback ports as `postgres`, and the LAN route is for future Windows services; login creation is approved; PUBLIC CONNECT is revoked after the impact study (approved); the passwords live in repository secret files with catalog and public registry rows. Work runs on branch `feat/d-wdb-windows-db-readers`. Direct user authorization is the authority; this record is not.
+
+#### Execution Log
+
+##### Work Performed
+
+###### Access contract (D-WDB-T01)
+
+| Row | Cluster and database | Windows principal | Rights | Path |
+| --- | --- | --- | --- | --- |
+| DB-A01 | dev-pg `opsflow_dev`, schema `ops_flow` | `win_opsflow_reader`, no project role reused | CONNECT, USAGE, SELECT on tables and sequences, including tables `opsflow_owner` creates later; read-only sessions | DBeaver SSH tunnel to `127.0.0.1:25433` |
+| DB-A02 | mng-pg airflow, app_db, mlflow, n8n, pact_broker, sonarqube, superset (not keycloak) | `win_ops_reader` | `pg_read_all_data`, CONNECT on those seven only; read-only sessions | DBeaver SSH tunnel to `127.0.0.1:25432` |
+| DB-A03 | Hermes SQL | none | no SQL task is named, so not applicable; a human's rights are never promoted to a program | - |
+
+Observed on Linux .13 (read-only): both servers publish only `127.0.0.1`, `ssl` is off, `pg_hba` is the image default (`scram-sha-256` for every non-loopback host). mng-pg granted CONNECT and TEMP to PUBLIC on airflow, app_db, keycloak, n8n and sonarqube; the real cross-database consumers already hold explicit grants (`grafana_reader` on airflow and n8n, `dbt` and `debezium` on app_db), live sessions connect only to their own database, the exporters use only the default database and pgBackRest connects as a superuser, so the revoke cuts no known consumer. Rollback: `GRANT CONNECT, TEMP ON DATABASE <db> TO PUBLIC`.
+
+###### Logins and PUBLIC revoke (D-WDB-T03)
+
+`mng-pg-windows-reader-provision` and `dev-pg-windows-reader-provision` are one-shot jobs selected only by profile `windows-db-readers` (POL-0078), so a normal start never needs their secrets; their dependency on the server is `required: false`. Both reuse `run-feature-provision.sh`, which passes the secret through the environment to `\getenv`, never argv. Each run marks and owns its role (as the monitor jobs do), sets LOGIN, CONNECTION LIMIT 3, `default_transaction_read_only`, `statement_timeout` 60 s and the password from `secrets/db/mng-pg/win_ops_reader_password.txt` or `secrets/db/dev-pg/win_opsflow_reader_password.txt` (catalog PG-043 and PG-042), and fails if the role holds more than its grants. The mng job also revokes CONNECT and TEMP from PUBLIC on the five databases.
+
+###### Future LAN route (D-WDB-T02), designed and proven in isolation only
+
+Traefik 3.8 TCP entryPoint on `192.168.0.13:15432`; routers `HostSNI(dev-pg.hy.home.arpa)` and `HostSNI(mng-pg.hy.home.arpa)` with `tls.passthrough` (Traefik answers the Postgres STARTTLS request, then routes on SNI; [Traefik TCP TLS](https://doc.traefik.io/traefik/reference/routing-configuration/tcp/tls/)); TCP `ipAllowList` 192.168.0.22/32; `HYHOME-LAN-GUARD` admitting only .22 on 15432; a dedicated internal network for Traefik and the two servers only; `ssl=on` with HOME-CA server certificates whose SAN is the FQDN; a managed `pg_hba` with `hostssl` and SCRAM for the Traefik peer and a `reject` for the rest of that network before the general rule; clients use `sslmode=verify-full` (libpq sends SNI by default; pgJDBC SNI is unverified). LAN DNS already answers every `*.hy.home.arpa` name with .13. Nothing is published until a Windows program and its own login are named (POL-0111-R6).
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0040 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0040 | ready | in-progress | #work-performed |
+
+##### Blockers and Decisions
+
+- The owner must create the two secret files and add PG-042 and PG-043 to the public registry before the secret suites pass and before the jobs can run.
+- Applying the jobs changes live databases; it needs the owner's approval at the merged SHA.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0043 | W42 | observation | Linux .13, 2026-12-05, mng-pg and dev-pg | psql read-only (`pg_database` ACL, `pg_stat_activity`, `pg_hba_file_rules`, `SHOW ssl`), docker port | Read the databases, their ACLs, live sessions, TLS and host rules | 0 | PASS | As recorded under Access contract; no secret was read | true | - |
+| E02 | AC-0043 | W42 | automated | New tests before the provision jobs existed | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_windows_db_readers` | 1 | FAIL | Witnessed RED: both job checks failed (the services did not exist); the first run also exposed a test bug (`n8n` missed by a letters-only pattern), fixed in the test | true | - |
+| E03 | AC-0043 | W42 | automated | Branch with the jobs, root secrets and the dedicated profile | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_windows_db_readers` | 0 | PASS | 5 tests: the mng login reads seven databases and never keycloak, PUBLIC loses CONNECT on exactly five, `pg_read_all_data` only; the dev login reads only `ops_flow` with future tables; both are bounded, read-only and secret-fed; both jobs mount their secret on their data network without ports | true | E02 |
+| E04 | AC-0043 | W42 | automated | Branch head | bash and Python 3.12 (.venv) | `bash scripts/validation/validate-docker-compose.sh`; `python scripts/validation/check-interface-policy.py`; `python scripts/validation/check-operations-catalog.py`; `python -m unittest tests.validation.test_compose_baseline_gates tests.validation.test_compose_overlay_register tests.validation.test_service_runtime_compatibility` | 0 | PASS | Every profile renders, `windows-db-readers` with two services; 0 interface violations; operations catalog PASS after the m0021 rows and Guide bindings; compose, overlay and runtime-compatibility suites OK | true | - |
+| E05 | AC-0043 | W42 | automated | Branch head before the owner's registry rows | Python 3.12 (.venv) on PATH | `python -m unittest tests.validation.test_secret_metadata_sync tests.validation.test_secret_catalog_contract tests.lib.ops.test_openbao_consumer_migration` | 1 | FAIL | PG-042 and PG-043 are in the catalog but not yet issued in the public registry (`catalog_public_source_drift`, unregistered paths) | true | - |
+| E06 | AC-0043 | W42 | observation | Isolated fixture, 2026-12-05: network `wdb-iso-net`, `postgres:18.7-alpine` with a throwaway CA and a server certificate for `dev-pg.hy.home.arpa`, Traefik v3.8.0 (`00c9734983e7`) file-provider TCP router with HostSNI, passthrough and an allowlist for one client address; no host port, no live service | docker, openssl, psql 18 | Connect through Traefik with libpq | 0 | PASS | Allowed client with `verify-full` and the right CA: `ssl=t`, TLSv1.3 through STARTTLS; also with `sslnegotiation=direct`; wrong CA: certificate verify failed; IP host without SNI: no router, connection closed; non-allowlisted client: connection closed. All throwaway containers, networks and files removed. pgJDBC SNI NOT_RUN | true | - |
+| E07 | AC-0043 | W42 | observation | Windows .22 DBeaver over SSH as `win_opsflow_reader` on dev-pg | DBeaver (JDBC) | `select current_database(), current_user` and a read of `ops_flow`; a write refused | - | NOT_RUN | Waits for the secret files, the registry rows and the approved apply (DB-A01) | true | - |
+| E08 | AC-0043 | W42 | observation | Windows .22 DBeaver over SSH as `win_ops_reader` on mng-pg | DBeaver (JDBC) | Read an allowed database; keycloak and writes refused | - | NOT_RUN | Waits as E07 (DB-A02) | true | - |
+
+##### Resolution Links
+
+E03 resolves E02 with the same suite after the jobs were added.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0043 | accept | pending | E01,E03,E04,E06 | #remaining-conditions | - | @buenhyden | - |
+
+##### Remaining Conditions
+
+- Owner: create `secrets/db/dev-pg/win_opsflow_reader_password.txt` and `secrets/db/mng-pg/win_ops_reader_password.txt` (one line, 16 to 512 characters, no line break), then add PG-042 and PG-043 to the public registry; E05 is rerun.
+- Owner approval to apply at the merged SHA: `docker compose --profile windows-db-readers run --rm mng-pg-windows-reader-provision` and `docker compose --profile windows-db-readers run --rm dev-pg-windows-reader-provision`, then the read-only checks and DBeaver connections of E07 and E08.
+- The production LAN route stays unpublished until a Windows program and its login are named; pgJDBC SNI is checked then.
+- Owner acceptance of AC-0043 is pending.
+
+#### Handoff
+
+##### Promotion Receipt
+
+The two provision jobs and SQL, the `windows-db-readers` profile, root secrets PG-042 and PG-043, ledger and inventory rows, GDE-0028 and 0100 text, `test_windows_db_readers` and the LAN route design.
+
+##### Next Owner
+
+@buenhyden for the secret files, registry rows, the apply approval and AC-0043.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.

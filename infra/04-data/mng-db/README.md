@@ -1,13 +1,13 @@
 ---
 title: "Management Database (mng-db)"
-version: "2.2.0"
+version: "2.3.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-05"
 created: "2025-12-03"
 ---
 
@@ -91,6 +91,12 @@ LAN 포트의 외부 클라이언트는 이전과 같이 인증하고(Gatus는 �
 두 exporter는 관리자 비밀을 받지 않습니다. `mng-pg-monitor-provision`이 만드는
 `mng_pg_monitor` role(통계·설정·WAL 디렉터리 조회만, 읽기 전용, 연결 3개)로
 `mng-pg-exporter`가 접속하고, `mng-valkey-exporter`는 `mngmonitor`로 접속합니다.
+Windows 운영자(.22)의 DBeaver는 SSH 터널로 loopback `25432`에 붙습니다.
+`mng-pg-windows-reader-provision`(profile `windows-db-readers`, 명시 실행만)이 만드는
+`win_ops_reader`는 `pg_read_all_data`와 keycloak을 뺀 운영 DB의 CONNECT만 갖고
+읽기 전용으로 접속하며, 같은 job이 airflow·app_db·keycloak·n8n·sonarqube의 PUBLIC
+CONNECT·TEMP를 회수합니다. 되돌리기는 `GRANT CONNECT, TEMP ON DATABASE <db> TO PUBLIC;`와
+`ALTER ROLE win_ops_reader NOLOGIN;`입니다.
 provision job은 실행할 때마다 비밀번호를 비밀 파일에 맞추므로, 회전은 비밀 파일을
 바꾸고 job을 다시 실행한 뒤 exporter를 재생성하는 순서입니다. 두 엔진 모두
 `mng_data_net`을 사용합니다.
