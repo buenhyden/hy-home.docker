@@ -1145,6 +1145,7 @@
         "tests.lib.ops.test_root_resource_assessment",
         "tests.validation.test_root_resource_contract",
         "tests.lib.ops.test_storage_write_rate",
+        "tests.lib.ops.test_storage_inventory",
         "--optional-runtime-skips",
         "tests.validation.test_p03_models_native.NotebookModelsNativeExecutionTests",
         "tests.validation.test_p03_models_native.WorkerModelQueueNativeTests",
@@ -2501,6 +2502,9 @@
           "scripts/lib/ops/storage_write_rate.py",
           "scripts/operations/storage-write-rate.py",
           "tests/lib/ops/test_storage_write_rate.py",
+          "scripts/lib/ops/storage_inventory.py",
+          "scripts/operations/storage-inventory.py",
+          "tests/lib/ops/test_storage_inventory.py",
           "tests/lib/ops/test_root_resource_assessment.py",
           "tests/validation/test_root_resource_contract.py"
         ],
@@ -3216,6 +3220,9 @@
           "scripts/lib/ops/storage_write_rate.py",
           "scripts/operations/storage-write-rate.py",
           "tests/lib/ops/test_storage_write_rate.py",
+          "scripts/lib/ops/storage_inventory.py",
+          "scripts/operations/storage-inventory.py",
+          "tests/lib/ops/test_storage_inventory.py",
           "tests/lib/ops/test_root_resource_assessment.py",
           "tests/validation/test_root_resource_contract.py"
         ],
