@@ -1,6 +1,6 @@
 ---
 title: "D-FIRE Firecrawl Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -131,6 +131,9 @@ Stage 3 (v13, D-FIRE-T07, T06). Intake (T01, T02): `main` `43ee448e4` declares s
 | E29 | AC-0039 | W38 | automated | Branch `feat/d-fire-stage3` after the gate change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_firecrawl_gate` | 0 | PASS | Three runs, 17 tests each: target 401, 403 and 503 typed without page text and 404 relayed; challenge pages typed and a long page naming a marker relayed; a target 429 holds the host for another consumer without an API call, and a redirected 429 holds only the host that answered; six Firecrawl codes typed without the target URL; earlier cases unchanged | true | E28 |
 | E30 | AC-0039 | W38 | observation | HOME, 2026-12-05 | docker ps, docker exec curl, git grep | Declared against running services; gate file hash; sample lines on 3006, 3007, 3008; Firecrawl jobs under `infra/06-observability` | 0 | PASS | Seven declared, seven running and healthy; running gate equals `main`; 94, 3 and 43 sample lines; no Prometheus or Alloy job (only a Grafana README row) | true | - |
 | E31 | AC-0039 | W38 | automated | Branch head | Python 3.12 (.venv) | `test_firecrawl_stack`, `test_crawl4ai_gate`, `test_interface_policy`; `check-interface-policy.py`; document metadata | 0 | PASS | 35 tests OK; interface policy 0 violations; metadata 0 violations | true | - |
+| E32 | AC-0039 | W38 | observation | HOME, `main` `08b791134`, after the owner approved the rebuild | Docker Compose, sha256sum, curl | `build firecrawl-gate`, `up -d --no-deps firecrawl-gate`; running file hash; scrape without a token through Traefik | 0 | PASS | Healthy; running gate SHA-256 `491dda5a…` equals `main` (was `7e5df00e…`); 401 `AUTH_REQUIRED` | true | - |
+| E33 | AC-0039 | W38 | observation | HOME through Traefik with verified TLS, same window | Owner-run probe with the hermes and openclaw tokens (status, class, upstream status, `Retry-After` and seconds only) | `python3 probe_firecrawl_t07.py`, eight scrapes | 0 | PASS | `example.com` 200; target 404 200 with `upstream_status` 404; 401 502 `AUTH_REQUIRED`; 403 502 `UPSTREAM_BLOCKED`; 503 502 `UPSTREAM_UNAVAILABLE`; 429 429 `UPSTREAM_RATE_LIMITED` with `Retry-After` 60; openclaw to the same host then 429 with `Retry-After` 59 in 0.01 s and no upstream status (no API call); openclaw to another host 200 | true | - |
+| E34 | AC-0039 | W38 | observation | HOME, same window | docker logs | Count gate lines and search them for target names and paths | 0 | PASS | Nine lines with consumer, operation, status, origin and class only; zero target names or paths | true | - |
 
 ##### Resolution Links
 
@@ -144,12 +147,12 @@ E01 (HDD saturation) was repaired by moving the builds to the SSD builder under 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0035 | accept | pending | E02,E03,E04,E05,E06,E07,E08,E09,E12,E13,E15,E16,E18 | #remaining-conditions | - | @buenhyden | - |
 | AC-0037 | accept | pending | E20,E21,E23,E24,E25 | #remaining-conditions | - | @buenhyden | - |
-| AC-0039 | accept | pending | E27,E29,E30,E31 | #remaining-conditions | - | @buenhyden | - |
+| AC-0039 | accept | pending | E27,E29,E30,E31,E32,E33,E34 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
 - Stage 2 hosted CI and merge are added to this record; E26 stays NOT_RUN. Consumers connect through D-CLIENT (Hermes, OpenClaw) and D-N8N; until then the tokens are unused.
-- Stage 3 (AC-0039) is implemented and takes effect on HOME only after `firecrawl-gate` is rebuilt and recreated, which needs the owner's approval; a consumer probe through Traefik for the typed refusals is NOT_RUN. The gate already refuses metadata, private and `.arpa` targets with a typed 400 (E24); a public name that resolves to a private address is refused by the egress, which the API reports as `SCRAPE_ALL_ENGINES_FAILED`, now typed `upstream_target` but not told apart from other site failures. Crawl status pages carry per-page statuses and are not reclassified. The target's own `Retry-After` is not passed on by the API, so the host wait is a fixed 60 s.
+- Stage 3 (AC-0039) runs on HOME since the owner-approved rebuild (E32); the owner's probe through Traefik observed every typed refusal and the cross-consumer host wait (E33). A challenge page was not observed live; it is covered by the gate tests only. The gate already refuses metadata, private and `.arpa` targets with a typed 400 (E24); a public name that resolves to a private address is refused by the egress, which the API reports as `SCRAPE_ALL_ENGINES_FAILED`, now typed `upstream_target` but not told apart from other site failures. Crawl status pages carry per-page statuses and are not reclassified. The target's own `Retry-After` is not passed on by the API, so the host wait is a fixed 60 s.
 - D-OBS (D-FIRE-H03): collect 3006 (worker), 3007 (prefetch) and 3008 (reconciler), which no job scrapes today (E30); gate logs carry diagnostic ID, consumer, operation, status, origin and class only; backup and restore order of the NuQ PostgreSQL (queue and `firecrawl_gate` receipts) before Valkey and RabbitMQ.
 - D-CLIENT (H01, Hermes on B and OpenClaw on B as separate consumers) and D-N8N (H02): the supported API is v2 search, scrape, map, crawl and own status and cancel, with the typed errors of POL-0113 R14 and R17; a 401, 403 or challenge stops that source, a 429 waits for `Retry-After`, and `UNKNOWN_OUTCOME` or 409 is reconciled by status, never resent. NOT_RUN: load beyond one page, artifact scans of the local images.
 - Owner acceptance of AC-0035 and AC-0037 is pending.
@@ -162,7 +165,7 @@ The Firecrawl Compose stack, Dockerfiles and patches, RedisInsight inspection, G
 
 ##### Next Owner
 
-@buenhyden for acceptance and the gate rebuild; D-CLIENT, D-N8N and D-OBS for D-FIRE-H01 to H03 as stated under Remaining Conditions. D-FIRE has no further stage.
+@buenhyden for acceptance; D-CLIENT, D-N8N and D-OBS for D-FIRE-H01 to H03 as stated under Remaining Conditions. D-FIRE has no further stage.
 
 ## 적용과 확인
 
