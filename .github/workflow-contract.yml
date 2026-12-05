@@ -896,6 +896,7 @@
         "tests.validation.test_openbao_rehearsal",
         "tests.validation.test_perf_db_contract",
         "tests.validation.test_windows_db_readers",
+        "tests.validation.test_app_db_account",
         "tests.validation.test_k6_results",
         "tests.validation.test_quality_mock_lab",
         "tests.validation.test_quality_observability",
@@ -2066,6 +2067,7 @@
       },
       {
         "prefixes": [
+          "scripts/operations/app-db-account.py",
           "scripts/operations/check-compose-core-readiness.sh",
           "scripts/operations/check-config-mount-hashes.py",
           "scripts/operations/gen-secrets.sh",
@@ -2162,6 +2164,7 @@
           "tests/validation/test_openbao_rehearsal.py",
           "tests/validation/test_perf_db_contract.py",
           "tests/validation/test_windows_db_readers.py",
+          "tests/validation/test_app_db_account.py",
           "tests/validation/test_k6_results.py",
           "tests/validation/test_quality_mock_lab.py",
           "tests/validation/test_quality_observability.py",

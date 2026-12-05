@@ -1125,6 +1125,18 @@ files:
   tests:
   - tests/lib/hooks/test_agent_memory.py
   - tests/validation/test_agent_memory_capacity.py
+- path: scripts/operations/app-db-account.py
+  kind: operations
+  authority: docs/05.operations/03.runbooks/05.databases-and-storage/0100-development-database.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - docs/05.operations/01.guides/05.databases-and-storage/0100-development-database.md
+  - docs/05.operations/03.runbooks/05.databases-and-storage/0100-development-database.md
+  disposition: retain
+  successor: null
+  tests:
+  - tests/validation/test_app_db_account.py
 - path: scripts/operations/check-compose-core-readiness.sh
   kind: operations
   authority: docs/05.operations/03.runbooks/10.platform-and-backup/0009-release-management.md

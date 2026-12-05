@@ -1,13 +1,13 @@
 ---
 title: "Development Database Source Preflight Runbook"
-version: "1.0.0"
+version: "1.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-06"
 layer: "operations"
 artifact_id: "RUN-0100"
 parent_ids:
@@ -102,6 +102,19 @@ SPEC-0202-TSK-0002가 남긴 증거(삭제됨, 버전 이력)를 기준으로 �
 외부 project provision은 manifest의 `project_id`, explicit DB/role, Valkey ACL prefix,
 secret reference, quota와 approval state가 승인된 뒤에만 별도 task에서 실행한다. 앱 migration은
 외부 workspace가 소유한다.
+
+###### 앱 DB 계정 생성
+<!-- core-payload-level:4 -->
+
+개발 중인 앱의 계정은 [GDE-0100](../../01.guides/05.databases-and-storage/0100-development-database.md#앱-db-계정-만들기)의 계획에서 시작한다.
+
+1. 계획 출력: `python3 scripts/operations/app-db-account.py plan --project-id hyhome-<앱> --cluster dev --runtime <docker|windows|undecided>`. exit 0이 아니면 `project_id`를 고친다.
+2. 소유자: 출력의 `secret_files` 세 개를 만들고(`0640`), `registry_lines`를 공개 registry에 붙이고 날짜를 채운다. 에이전트는 비밀 파일과 registry 내용을 읽지 않는다.
+3. PR: `manifest`를 `infra/04-data/dev-db/pg/provision/<project_id>.json`으로, `catalog_rows`를 secret catalog에, 세 비밀을 root와 dev-db Compose의 secret 정의에, `compose_job`을 dev-db Compose에 넣는다. secret catalog 시험과 `python3 infra/04-data/dev-db/pg/provision/project.py --validate-only <manifest>`가 통과해야 한다.
+4. merge 뒤 소유자: 승인된 profile로 `apply` 명령을 실행한다. 다시 실행하면 비밀번호를 비밀 파일에 맞추므로 회전도 같은 명령이다.
+5. 확인: `pg_roles`에서 네 역할과 연결 한도, `pg_database`에서 `<앱>_dev`의 CONNECT를 읽기 전용으로 읽는다.
+
+`--cluster mng`는 계획만 출력하고 manifest를 만들지 않는다. `--runtime windows`의 LAN 경로는 SPEC-0276 TSK-0040의 설계를 따르며, 프로그램과 로그인이 정해지고 소유자가 승인하기 전에는 게시하지 않는다. 되돌리기는 각 로그인 역할의 `ALTER ROLE <역할> NOLOGIN;`이다.
 
 ###### 관측 경보와 의도적 중지
 <!-- core-payload-level:4 -->

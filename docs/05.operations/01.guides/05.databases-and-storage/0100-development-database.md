@@ -1,13 +1,13 @@
 ---
 title: "Development Database Usage Guide"
-version: "1.1.0"
+version: "1.2.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-06"
 layer: "operations"
 artifact_id: "GDE-0100"
 parent_ids:
@@ -137,6 +137,34 @@ SPEC-0202-TSK-0002의 합성 격리 환경(당시 `archive_mode=off`)에서는 �
 확인했고, 온라인 백업은 의도대로 거절됐다. 현재 source는 `archive_mode=on`과 `dev` stanza로 WAL을 보관한다. HOME 백업,
 WAL 연속 보관·PITR, 관리 DB 복구, HOME 서비스 기동·정지·재시작, 실제 데이터 이관,
 기존 자격 증명 회전은 실행하지 않았으며 별도 승인 범위다.
+
+###### 앱 DB 계정 만들기
+<!-- core-payload-level:4 -->
+
+개발 중인 앱이 DB 계정을 필요로 하면, 앱 이름·대상 클러스터·계정·실행 위치가 아직 정해지지 않았더라도 같은 절차로 시작한다. 먼저 `project_id`(예: `hyhome-<앱>`)만 정하고 계획을 출력한다.
+
+```bash
+python3 scripts/operations/app-db-account.py plan --project-id hyhome-<앱> --cluster dev --runtime undecided
+```
+
+스크립트는 아무것도 쓰지 않고 비밀 값을 읽지 않는다. 출력은 JSON이며 다음을 담는다.
+
+- `manifest`: dev-pg project 엔진(`infra/04-data/dev-db/pg/provision/project.py`)의 `validate()`를 통과한 schema v1 manifest. DB는 `<앱>_dev`, schema는 `app`, 역할은 `owner`(NOLOGIN, 객체 소유), `migrator`(DDL, 연결 2), `runtime`(앱 DML, 연결 10), `reader`(조회, 연결 5)이다.
+- `secret_files`: 소유자가 만들 비밀 파일 세 개(`secrets/db/dev-pg/<앱>_<역할>_password.txt`, 권한 `0640`).
+- `catalog_rows`, `registry_lines`: 다음 빈 `PG-*` ID로 만든 catalog 행 초안과 공개 registry에 붙일 행. 값 칸은 `(비어있음)`이고 날짜는 `YYYY-MM-DD`로 남아 있다.
+- `compose_job`, `apply`: `dev-platform-provision`을 본뜬 one-shot job과 실행 명령.
+- `lan_route`(`--runtime windows`일 때만): Windows 프로그램용 LAN 경로 점검표. 소유자 승인 전에는 게시하지 않는다.
+
+정해지지 않은 항목은 다음처럼 다룬다.
+
+| 미정 항목 | 처리 |
+| --- | --- |
+| 앱 이름 | `project_id`만 정하면 DB·역할·비밀 이름이 모두 거기서 나온다. 이름이 바뀌면 계획을 다시 출력한다. |
+| 대상 클러스터 | 개발 중인 앱은 `dev`(dev-pg)가 기본이다. `mng`는 project 엔진이 없어 manifest 대신 수동 경로를 출력하며, 그 경우 소유자가 승인한 별도 SQL과 job이 필요하다([GDE-0028](0028-management-database.md)). |
+| 필요한 계정 | 네 역할이 기본이다. 쓰지 않는 역할도 만들어 두고 비밀번호만 보관한다. 역할을 빼거나 더하려면 엔진 변경이 먼저다. |
+| 실행 위치 | `docker`는 `dev_data_net`에 붙여 `dev-pg:5432`로 접속한다. `windows`는 LAN 경로가 게시될 때까지 SSH 터널로만 접속한다. `undecided`면 계정까지만 만든다. |
+
+실제 계정을 만드는 순서는 [RUN-0100](../../03.runbooks/05.databases-and-storage/0100-development-database.md#steps)이 소유한다. 비밀 파일과 공개 registry 행은 소유자가 만들고, 계정 생성은 운영 DB 변경이므로 소유자 승인 뒤 소유자가 job을 실행한다.
 
 ###### Exceptions
 <!-- core-payload-level:4 -->

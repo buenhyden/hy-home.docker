@@ -1,6 +1,6 @@
 ---
 title: "D-WDB Windows Database Access Task"
-version: "0.1.1"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-05"
+updated: "2026-12-06"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0040"
 parent_ids:
@@ -42,7 +42,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Objective and Parent
 
-Own AC-0043 and W42 in the [Spec](../spec.md) and [Plan](../plan.md).
+Own AC-0043, AC-0044, W42 and W43 in the [Spec](../spec.md) and [Plan](../plan.md).
 
 ##### Inputs and Authority
 
@@ -99,10 +99,15 @@ Traefik 3.8 TCP entryPoint on `192.168.0.13:15432`; routers `HostSNI(dev-pg.hy.h
 | E09 | AC-0043 | W42 | observation | `main` `9452da9e1` (PR #1484 merged), after the owner ran both provisioning jobs | psql read-only (`pg_roles`, `pg_database` ACL, `pg_stat_activity`, privilege functions) | Read the reader roles, database ACLs, live sessions and effective privileges | 0 | PASS | Both readers LOGIN, not superuser, `default_transaction_read_only=on`, `statement_timeout=60s`; PUBLIC CONNECT and TEMP gone from airflow, app_db, keycloak, n8n and sonarqube; `win_ops_reader` CONNECT on the seven allowed databases only (none on keycloak), member of `pg_read_all_data` and not of `pg_write_all_data`, no CREATE or TEMP; `win_opsflow_reader` CONNECT on `opsflow_dev` only, USAGE but no CREATE on `ops_flow`, SELECT on all 9 relations and no write privilege on any; app sessions unchanged (airflow 7, keycloak 2, mlflow 2, n8n 3, exporter 1) and the Grafana, dbt and Debezium grants kept | true | - |
 | E10 | AC-0043 | W42 | observation | Windows .22 DBeaver 26.3.0 over the owner's SSH tunnel to `127.0.0.1:25432`, login `win_ops_reader` | DBeaver (JDBC) | Read an allowed database; keycloak and writes refused | 0 | PASS | Connected and read; a write refused with `read-only transaction`; connecting to keycloak refused with `permission denied for database "keycloak"` (no CONNECT privilege). A first keycloak attempt hit `too many connections for role` because DBeaver opens three sessions per connection (Main 2, Metadata 1) and the limit was 3 | true | E08 |
 | E11 | AC-0043 | W42 | observation | Windows .22 DBeaver 26.3.0 over SSH to `127.0.0.1:25433`, login `win_opsflow_reader`, database `opsflow_dev` | DBeaver (JDBC) | Connect to `opsflow_dev` | 0 | PASS | Connected after the connection's database was set to `opsflow_dev`; the default `postgres` database was refused for lack of CONNECT, as designed | true | - |
+| E12 | AC-0043 | W42 | observation | Windows .22 DBeaver 26.3.0 over SSH as `win_opsflow_reader` on dev-pg, database `opsflow_dev` (connection and current database in E11), after E07 | DBeaver (JDBC) | `select current_database(), current_user` and a read of `ops_flow`; a write refused | 0 | PASS | `SELECT count(*) FROM information_schema.tables WHERE table_schema = 'ops_flow'` returned 9; `CREATE TABLE ops_flow.wdb_probe(x int)` was refused | true | E07 |
+| E13 | AC-0043 | W42 | observation | `main` `99c0f505d` (PR #1485 merged), after the owner reran both jobs | psql read-only (`pg_roles`) | Read `rolconnlimit` of both readers | 0 | PASS | Job output REVOKE x5, GRANT x7 (mng) and ALTER DEFAULT PRIVILEGES x2 (dev), with one harmless NOTICE that `pg_read_all_data` membership already existed; `win_ops_reader` 10, `win_opsflow_reader` 5 | true | - |
+| E14 | AC-0044 | W43 | automated | New test before the script existed | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_app_db_account` | 1 | FAIL | RED as intended: 5 of 6 failed because `scripts/operations/app-db-account.py` did not exist | true | - |
+| E15 | AC-0044 | W43 | automated | Branch head with the script | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_app_db_account` | 0 | PASS | 6 tests OK: the dev plan passes `project.validate`, the next free PG IDs, registry lines with empty values, the Windows LAN checklist, invalid IDs refused, mng without a manifest, nothing written | true | E14 |
+| E16 | AC-0044 | W43 | automated | Branch head | Python 3.12 (.venv), markdownlint-cli2, ruff | `python -m unittest tests.validation.test_app_db_account tests.lib.gate.test_github_workflow_contract tests.validation.test_dev_pg_provision tests.validation.test_windows_db_readers`; `check-script-manifest.py`; `check-github-workflow-contract.py`; `check-operations-catalog.py`; `check-document-links.py --mode all --changed` and `--mode direction --changed`; `check-document-metadata.py --mode check-changed --base-ref origin/main`; markdownlint; ruff | 0 | PASS | 97 tests OK; manifest, workflow contract and operations catalog PASS; links no failure (pending dispositions only); metadata 0 violations; markdownlint and ruff clean | true | - |
 
 ##### Resolution Links
 
-E03 resolves E02 with the same suite after the jobs were added.
+E03 resolves E02 with the same suite after the jobs were added. E10 resolves E08 and E12 resolves E07 with the same Windows check after the apply. E15 resolves E14 with the same suite after the script was added.
 
 #### Acceptance Decision
 
@@ -110,15 +115,17 @@ E03 resolves E02 with the same suite after the jobs were added.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0043 | accept | pending | E01,E03,E04,E06,E09,E10,E11 | #remaining-conditions | - | @buenhyden | - |
+| AC-0043 | accept | pending | E01,E03,E04,E06,E09,E10,E11,E12,E13 | #remaining-conditions | - | @buenhyden | - |
+| AC-0044 | accept | pending | E15,E16 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
 - Done 2026-12-05: the owner created both secret files and the public registry rows (PG-042, PG-043), the PR merged as `9452da9e1`, and the owner ran both provisioning jobs (E09 to E11).
-- DB-A02 (mng-pg) passes on Windows: read, write refused, keycloak refused (E10). DB-A01 (dev-pg) is connected (E11); its read and write-refusal checks from Windows are not yet reported, and E07 stays NOT_RUN until they are; the server-side privilege check (E09) shows SELECT only.
-- Owner decision 2026-12-05: raise the connection limits to 10 (`win_ops_reader`) and 5 (`win_opsflow_reader`), since DBeaver opens three sessions per connection; it takes effect when the owner reruns both jobs at the merged SHA.
+- DB-A01 (dev-pg) and DB-A02 (mng-pg) both pass on Windows: read allowed, writes refused, keycloak refused (E10, E12).
+- Owner decision 2026-12-05: the connection limits are 10 (`win_ops_reader`) and 5 (`win_opsflow_reader`), since DBeaver opens three sessions per connection; applied (E13).
 - The production LAN route stays unpublished until a Windows program and its login are named; pgJDBC SNI is checked then. App database accounts follow the onboarding procedure (D-WDB stage 2).
-- Owner acceptance of AC-0043 is pending.
+- D-WDB stage 2 (2026-12-06): the user asked for the account procedure, script and guide for apps still being designed, whose name, cluster, accounts and runtime are undecided. The script only plans; creating a real app's accounts is a later owner-approved PR plus the owner's secret files, registry rows and job run.
+- Owner acceptance of AC-0043 and AC-0044 is pending.
 
 #### Handoff
 
