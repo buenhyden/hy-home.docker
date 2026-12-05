@@ -110,6 +110,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_openbao_rehearsal",
                 "tests.validation.test_perf_db_contract",
                 "tests.validation.test_windows_db_readers",
+                "tests.validation.test_app_db_account",
                 "tests.validation.test_k6_results",
                 "tests.validation.test_quality_mock_lab",
                 "tests.validation.test_quality_observability",

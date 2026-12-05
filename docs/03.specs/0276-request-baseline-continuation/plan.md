@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.44.0
+version: 0.45.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -106,10 +106,11 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W40 | Reconcile Windows .22 access to Linux .13 services: ledger dispositions, POL/RUN-0111, the stale-handoff and D-WDB owner rules, the DB handoff and the Windows-side check handoff (D-WLAN) | None | TSK-0038 | `infra/09-platform-ops/service-integration/interface-policy.json`, `scripts/validation/check-interface-policy.py`, `tests/validation/test_interface_policy.py`, POL/RUN-0111 | AC-0041 | C-41 |
 | W41 | Retire the HOME OpenSearch and move open-notebook with SurrealDB to the `labs/open-notebook` LAB (owner decisions of 2026-12-05) | None | TSK-0039 | `docker-compose.yml`, `labs/open-notebook/`, `labs/opensearch-cluster/`, `infra/03-security/openbao/secret-catalog.json`, the interface and security-update ledgers, GDE/POL/RUN-0073 and 0080 | AC-0042 | C-42 |
 | W42 | Add the Windows operator read-only logins and the PUBLIC CONNECT revoke as on-demand provision jobs, and prove the future LAN DB route in isolation (D-WDB) | None | TSK-0040 | `infra/04-data/mng-db/`, `infra/04-data/dev-db/`, root Compose, secret catalog, interface ledger, POL-0078, GDE-0028 and 0100, tests | AC-0043 | C-43 |
+| W43 | Add the app database account onboarding procedure, its read-only plan script and guide (D-WDB stage 2) | None | TSK-0040 | `scripts/operations/app-db-account.py`, `scripts/manifest.yaml`, workflow contract, GDE-0100 and RUN-0100, dev-db and mng-db READMEs, tests | AC-0044 | C-44 |
 
 ##### Dependency Edges
 
-W1 to W42 are independent except W36, which builds on W34, and W38, which builds on W36. Rollback is reverting each merge commit.
+W1 to W43 are independent except W36, which builds on W34, and W38, which builds on W36. Rollback is reverting each merge commit.
 
 #### Verification Plan
 
@@ -158,6 +159,7 @@ W1 to W42 are independent except W36, which builds on W34, and W38, which builds
 | C-41 | Every root service and registered interface has a Windows disposition that matches current source, finished handoffs are not waited on, and DB access is handed to D-WDB | `test_interface_policy` with witnessed RED and GREEN, `check-interface-policy.py`, `test_lan_access`, A-side TLS probe, document checks | Repository and HOME from A; Windows checks belong to D-WLAN-H02 | After a ledger, policy or guard change for Windows access | Automated and observation |
 | C-42 | The root renders without OpenSearch, open-notebook and SurrealDB, no current ledger or catalog row names them as HOME, and the open-notebook LAB passes its isolation check | Compose validation, `check-interface-policy.py`, operations catalog, supply-chain and secret catalog tests, lab tests, `lab.py check open-notebook`, document checks | Repository; the LAB check runs in the main checkout, where the LAB secret files exist | After a HOME or LAB membership change for these services | Automated |
 | C-43 | Windows operators read dev-pg and mng-pg only through dedicated read-only logins on the existing SSH path, PUBLIC no longer reaches other operations databases, and the future LAN route is proven in isolation before any production publication | `test_windows_db_readers` with witnessed RED and GREEN, compose and interface checks, catalog suites, isolated Traefik STARTTLS passthrough test, owner-run apply and Windows SQL | Repository, an isolated container fixture and HOME after approval; no production LAN route | After a change to the Windows DB logins, the PUBLIC grants or the LAN DB route | Automated, observation |
+| C-44 | An app whose name, cluster, accounts and runtime are undecided gets its database account plan from one read-only script that reuses the dev-pg engine's own validation and never reads or writes a secret value | `test_app_db_account` with witnessed RED and GREEN, script manifest and workflow contract checks | Repository only; no database or secret change | After a change to the onboarding script, the dev-pg project engine or the app database account procedure | Automated |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 

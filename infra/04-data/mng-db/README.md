@@ -1,13 +1,13 @@
 ---
 title: "Management Database (mng-db)"
-version: "2.3.1"
+version: "2.3.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-06"
 created: "2025-12-03"
 ---
 
@@ -97,6 +97,7 @@ Windows 운영자(.22)의 DBeaver는 SSH 터널로 loopback `25432`에 붙습니
 읽기 전용으로 접속하며, 같은 job이 airflow·app_db·keycloak·n8n·sonarqube의 PUBLIC
 CONNECT·TEMP를 회수합니다. 되돌리기는 `GRANT CONNECT, TEMP ON DATABASE <db> TO PUBLIC;`와
 `ALTER ROLE win_ops_reader NOLOGIN;`입니다.
+mng-pg에는 project 엔진이 없으므로 앱 DB 계정은 `scripts/operations/app-db-account.py plan --cluster mng`이 안내하는 수동 경로(소유자 승인 SQL과 전용 job)로 만듭니다.
 provision job은 실행할 때마다 비밀번호를 비밀 파일에 맞추므로, 회전은 비밀 파일을
 바꾸고 job을 다시 실행한 뒤 exporter를 재생성하는 순서입니다. 두 엔진 모두
 `mng_data_net`을 사용합니다.
