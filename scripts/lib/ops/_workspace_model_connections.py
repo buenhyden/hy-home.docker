@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 # ADR-0064: Ollama runs on server B, reached from HOME over the LAN.
 OLLAMA_HOST = "192.168.0.22"
 
-MODEL_POLICY_PATH = "infra/08-ai/open-notebook/config/notebook-model-policy.json"
+MODEL_POLICY_PATH = "labs/open-notebook/config/notebook-model-policy.json"
 
 
 def _endpoint_row(
@@ -74,49 +74,6 @@ def compose_rows(
         return []
     path = source["path"]
     rows: list[dict[str, Any]] = []
-
-    if path == "infra/08-ai/open-notebook/docker-compose.yml":
-        service = definitions.get("open_notebook")
-        env = environment(service)
-        refs = secret_names(service)
-        for key, auth, secret_refs, disposition, reason, suffix in (
-            (
-                "SURREAL_URL",
-                "credential-reference",
-                ["surreal_db_password"] if "surreal_db_password" in refs else [],
-                "adopted",
-                "notebook-state-provider-source",
-                "p03:open-notebook:surrealdb",
-            ),
-            (
-                "OLLAMA_API_BASE",
-                "none",
-                [],
-                "deferred",
-                "environment-fallback-not-registration",
-                "p03:open-notebook:ollama-fallback",
-            ),
-        ):
-            if key not in env:
-                continue
-            rows.extend(
-                _endpoint_row(
-                    service_name="open_notebook",
-                    provider_value=env[key],
-                    source=source,
-                    services=services,
-                    gaps=gaps,
-                    endpoint=endpoint,
-                    row=row,
-                    auth=auth,
-                    secrets=secret_refs,
-                    disposition=disposition,
-                    reason=reason,
-                    owner="P03",
-                    level="source-declared",
-                    suffix=suffix,
-                )
-            )
 
     if path == "infra/08-ai/ollama/docker-compose.yml":
         service = definitions.get("ollama-exporter")

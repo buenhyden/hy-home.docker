@@ -1,13 +1,13 @@
 ---
 title: "Admin and Experiment Tools Hardening Operations Policy"
-version: "2.0.2"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "POL-0074"
 parent_ids:
@@ -53,11 +53,11 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Applies To
 
-- 각 패키지의 `docker-compose.yml`: `infra/04-data/redisinsight/`, `infra/06-observability/dozzle/`, `infra/08-ai/open-notebook/`, `infra/08-ai/mlflow/`; JupyterLab LAB은 `labs/jupyterlab/docker-compose.yml`과 `labs/jupyterlab/`(SPEC-0262)
+- 각 패키지의 `docker-compose.yml`: `infra/04-data/redisinsight/`, `infra/06-observability/dozzle/`, `labs/open-notebook/`, `infra/08-ai/mlflow/`; JupyterLab LAB은 `labs/jupyterlab/docker-compose.yml`과 `labs/jupyterlab/`(SPEC-0262)
 - `.env.example` (`ADMIN_UI_ALLOWED_CIDRS`)
 - `scripts/hardening/check-all-hardening.sh 04-data 06-observability 08-ai 12-analytics`
 
-- **Systems**: dozzle, redisinsight, open-notebook, surrealdb, mlflow, JupyterLab LAB
+- **Systems**: dozzle, redisinsight, mlflow, JupyterLab LAB, Open Notebook LAB(`open_notebook`, `surrealdb`; 2026-12-05 HOME에서 이전)
 - **Environments**: 단일 HOME/DEV 호스트의 관리 환경(별도 stage·production 환경은 없다)
 
 ###### Exclusions
@@ -72,13 +72,13 @@ Actual inputs and preconditions are those declared by the role payload below.
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
 | POL-0074-R1 | 항상 | 필수: 라우터는 해당 서비스 정책의 gateway·IP allowlist·인증 통제를 적용한다 | none | none |
-| POL-0074-R2 | 항상 | 필수: Dozzle의 native OIDC와 Open Notebook의 공유 SSO 제외 예외를 유지한다 | none | none |
+| POL-0074-R2 | 항상 | 필수: Dozzle의 native OIDC와 Open Notebook LAB의 gateway route 없음·앱 비밀번호 경계를 유지한다 | none | none |
 | POL-0074-R3 | 항상 | 필수: 모든 compose는 root 선언된 network context에 합류하는 service network block을 유지한다 | none | none |
 | POL-0074-R4 | 항상 | 금지: dashboard direct host `ports` 노출 | none | none |
 | POL-0074-R5 | 항상 | 필수: dozzle docker socket은 read-only로 유지한다 | none | none |
-| POL-0074-R6 | 항상 | 필수: open-notebook UI route는 승인된 allowlist+large-body+앱 비밀번호 경계를 유지한다 | none | none |
-| POL-0074-R7 | 항상 | 필수: open-notebook credential은 Docker Secret file로만 주입한다 | none | none |
-| POL-0074-R8 | 항상 | 필수: Open Notebook API의 loopback 게시와 SurrealDB의 호스트 게시 없음을 현재 경계로 기록한다 | none | none |
+| POL-0074-R6 | 항상 | 필수: Open Notebook LAB은 gateway route 없이 UI·API를 `LAB_HOST_BIND_IP`에만 게시하고 앱 비밀번호 경계를 유지한다 | none | none |
+| POL-0074-R7 | 항상 | 필수: Open Notebook LAB credential은 `secrets/labs/open-notebook/`의 LAB secret 사본 file로만 주입한다 | none | none |
+| POL-0074-R8 | 항상 | 필수: Open Notebook LAB UI·API의 LAB bind 주소 게시와 SurrealDB의 호스트 게시 없음을 현재 경계로 기록한다 | none | none |
 | POL-0074-R9 | production-like promotion 전 | 필수: direct exposure review를 수행한다 | 수동 | none |
 | POL-0074-R10 | 관리·실험 기능 변경 시 | 필수: `bash scripts/hardening/check-all-hardening.sh 04-data 06-observability 08-ai 12-analytics` 및 CI `infrastructure-hardening`을 통과한다 | `bash scripts/hardening/check-all-hardening.sh 04-data 06-observability 08-ai 12-analytics` / CI `infrastructure-hardening` | none |
 | POL-0074-R11 | 항상 | 필수: optimization-hardening 문서(PRD~Procedure)와 README 인덱스를 동기화한다 | none | none |
@@ -92,12 +92,12 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0074-R19 | open-notebook 카탈로그 항목 도입 시 | 필수: notebook data retention/expiration 기준 문서화, API/SurrealDB host-bound port 노출 필요성/방화벽/접근 경계 evidence 기록 | none | none |
 
 - **Required**:
-  - 라우터는 해당 서비스 정책의 gateway·IP allowlist·인증 통제를 적용한다. Dozzle의 native OIDC와 Open Notebook의 공유 SSO 제외 예외를 유지한다.
+  - 라우터는 해당 서비스 정책의 gateway·IP allowlist·인증 통제를 적용한다. Dozzle의 native OIDC와 Open Notebook LAB의 gateway route 없음·앱 비밀번호 경계를 유지한다.
   - 모든 compose는 root 선언된 network context에 합류하는 service network block을 유지한다.
   - dashboard direct host `ports` 노출을 금지한다.
   - dozzle docker socket은 read-only로 유지한다.
-  - open-notebook UI route는 승인된 allowlist+large-body+앱 비밀번호 경계를 유지하고, credential은 Docker Secret file로만 주입한다.
-  - Open Notebook API의 loopback 게시와 SurrealDB의 호스트 게시 없음은 현재 경계로 기록하되, production-like promotion 전 direct exposure review를 수행해야 한다.
+  - Open Notebook LAB은 gateway route 없이 UI·API를 `LAB_HOST_BIND_IP`에만 게시하고 앱 비밀번호 경계를 유지하며, credential은 LAB secret 사본 file로만 주입한다.
+  - Open Notebook LAB UI·API의 LAB bind 주소 게시와 SurrealDB의 호스트 게시 없음은 현재 경계로 기록하되, production-like promotion 전 direct exposure review를 수행해야 한다.
   - 관리·실험 기능 변경은 `check-all-hardening.sh 04-data 06-observability 08-ai 12-analytics` 및 CI `infrastructure-hardening` 통과가 필수다.
   - optimization-hardening 문서(PRD~Procedure)와 README 인덱스를 동기화한다.
 - **Allowed**:
@@ -141,7 +141,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Mechanisms
 
-- `HYHOME_COMPOSE_PROFILES=admin,notebook bash scripts/validation/validate-docker-compose.sh`
+- `HYHOME_COMPOSE_PROFILES=admin bash scripts/validation/validate-docker-compose.sh`와 `python3 scripts/operations/lab.py check open-notebook`
 - `bash scripts/hardening/check-all-hardening.sh 04-data 06-observability 08-ai 12-analytics`
 - `bash scripts/validation/check-template-security-baseline.sh`
 - `python3 scripts/validation/check-document-links.py --mode traceability`
@@ -155,7 +155,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - 허용/금지: 수동 검토/승인에 의존: `POL-0074-R12`, `POL-0074-R13`, `POL-0074-R14`, `POL-0074-R15`
 - 확장 승인 조건: 지정된 검사 없음: `POL-0074-R16`, `POL-0074-R17`, `POL-0074-R18`, `POL-0074-R19`
 - Catalog Expansion Approval Gates(만료 정책, 로그 열람 범위, 최소권한, retention 기준)는 문서화 조건이며 점검하는 검사가 지정되어 있지 않다.
-- Open Notebook API/SurrealDB 노출은 현재 경계로 기록되며 production-like promotion 전 direct exposure review가 필요하다.
+- Open Notebook LAB UI·API/SurrealDB 노출은 현재 경계로 기록되며 production-like promotion 전 direct exposure review가 필요하다.
 - 월 1회 정기 검토는 자동 점검이 없다.
 
 #### Ownership

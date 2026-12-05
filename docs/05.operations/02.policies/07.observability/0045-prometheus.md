@@ -1,13 +1,13 @@
 ---
 title: "Prometheus Operations Policy"
-version: "2.0.3"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "POL-0045"
 parent_ids:
@@ -86,7 +86,7 @@ alert-rule surface에 적용된다.
 | POL-0045-R11 | alert rule 작성 시 | 필수: `expr`/해당 시 `for`/`labels.severity`/실행 가능한 `annotations`/서비스 runbook 파일을 가리키는 `annotations.runbook_url` 포함 | none | none |
 | POL-0045-R12 | alert rule 작성 시 | 필수: `expr`은 소스가 실행 중일 때 방출하는 metric만 사용 | none | none |
 | POL-0045-R13 | on-demand job | 금지: `up == 0`으로 알림 | none | none |
-| POL-0045-R14 | 항상 | 필수: `opensearch_exporter_password`/`openbao_token`/`qdrant_read_only_api_key`는 Docker Secret file reference로만 사용 | none | none |
+| POL-0045-R14 | 항상 | 필수: `openbao_token`/`qdrant_read_only_api_key`는 Docker Secret file reference로만 사용 | none | none |
 | POL-0045-R15 | 항상 | 금지: scrape secret 값을 문서/로그/task evidence에 기록 | 수동 | none |
 | POL-0045-R16 | 항상 | 금지: Prometheus가 full `qdrant_api_key` 보유 | none | none |
 | POL-0045-R17 | 별도 승인된 migration closeout/revocation/file disposition 전 | 금지: 기존 private value를 문서 정리를 이유로 삭제하거나 폐기 | 수동 | none |
@@ -157,7 +157,7 @@ alert-rule surface에 적용된다.
     가능한 `annotations`, 해당 서비스 runbook 파일을 가리키는
     `annotations.runbook_url`을 포함해야 한다. `expr`은 소스가 실행 중일
     때 방출하는 metric만 쓰며, on-demand job은 `up == 0`으로 알리지 않는다.
-  - `opensearch_exporter_password`, `openbao_token`,
+  - `openbao_token`,
     `qdrant_read_only_api_key`(AI-009, Qdrant read-only key; Prometheus는
     full `qdrant_api_key`를 절대 보유하지 않는다)는 Docker Secret file
     reference일 뿐이다; 그 값이 문서, 로그, task evidence에 나타나서는

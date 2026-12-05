@@ -1,13 +1,13 @@
 ---
-title: "Open Notebook Operations Policy"
-version: "2.0.2"
+title: "Open Notebook LAB Operations Policy"
+version: "3.0.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "POL-0073"
 parent_ids:
@@ -16,7 +16,7 @@ created: "2026-05-17"
 next_review_at: "2027-05-13"
 ---
 
-# Open Notebook Operations Policy
+# Open Notebook LAB Operations Policy
 
 <!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
 
@@ -48,9 +48,9 @@ provider 자격 증명, 암호화 키가 하나의 복구 경계를 이룬다.
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- [Open Notebook Usage Guide](../../01.guides/09.ai-and-search/0073-open-notebook.md)
+- [Open Notebook LAB Usage Guide](../../01.guides/15.labs/0073-open-notebook.md)
 
-- [Open Notebook Compose 소스](../../../../infra/08-ai/open-notebook/docker-compose.yml)
+- [Open Notebook Compose 소스](../../../../labs/open-notebook/docker-compose.yml)
 
 ##### Applies To
 
@@ -170,8 +170,8 @@ UI/앱 인증, API 경계, DB 준비 상태, 키 복호화, 하나의 합성 노
 
 ##### Review Triggers
 
-- [가이드](../../01.guides/09.ai-and-search/0073-open-notebook.md) (`GDE-0073`)
-- [런북](../../03.runbooks/09.ai-and-search/0073-open-notebook.md) (`RUN-0073`)
+- [가이드](../../01.guides/15.labs/0073-open-notebook.md) (`GDE-0073`)
+- [런북](../../03.runbooks/15.labs/0073-open-notebook.md) (`RUN-0073`)
 
 - [Open Notebook 보안](https://github.com/lfnovo/open-notebook/blob/main/docs/5-CONFIGURATION/security.md)
 - [SurrealDB 백업 및 복구](https://surrealdb.com/docs/manage/self-hosted/backups-and-recovery)

@@ -6116,9 +6116,6 @@ ROUTES_WITHOUT_SSO = {
     # Application or gateway credentials
     "dashboard": "gateway-basic-auth",
     "neo4j": "app-credentials",
-    "open-notebook": "app-password-and-ip-allowlist",
-    "opensearch": "security-plugin",
-    "opensearch-dashboards": "security-plugin",
     "prometheus-api": "gateway-basic-auth",
     "searxng-api": "gateway-basic-auth",
     "qdrant-api": "gateway-basic-auth",

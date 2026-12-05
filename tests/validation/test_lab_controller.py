@@ -845,11 +845,11 @@ class CollisionAndBudgetTests(unittest.TestCase):
         lab_job = readonly("hy-home-lab-dbt", "dbt-provision", provision)
         self.assertEqual([], lab.collisions({"dbt": lab_job}, home_job, []))
         # Any identical git-tracked, non-sensitive file both sides mount
-        # read-only is a shared public input (HOME opensearch and the LAB
-        # mount the same tracked security config).
+        # read-only is a shared public input (a tracked LAB security config
+        # mounted by both sides).
         tracked_file = str(
             ROOT
-            / "infra/04-data/opensearch/opensearch/config/opensearch-security/roles.yml"
+            / "labs/opensearch-cluster/opensearch/config/opensearch-security/roles.yml"
         )
         home_reader = readonly("hy-home-infra", "opensearch", tracked_file)
         lab_reader = readonly("hy-home-lab-os", "lab-os", tracked_file)

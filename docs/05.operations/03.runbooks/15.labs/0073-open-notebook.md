@@ -1,13 +1,13 @@
 ---
-title: "Open Notebook Recovery Runbook"
-version: "2.0.0"
+title: "Open Notebook LAB Runbook"
+version: "3.0.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "RUN-0073"
 parent_ids:
@@ -16,7 +16,7 @@ created: "2026-05-17"
 next_review_at: "2027-05-13"
 ---
 
-# Open Notebook Recovery Runbook
+# Open Notebook LAB Runbook
 
 <!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
 
@@ -48,10 +48,10 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Targets
 
-- [Guide](../../01.guides/09.ai-and-search/0073-open-notebook.md) (`GDE-0073`)
-- [Policy](../../02.policies/09.ai-and-search/0073-open-notebook.md) (`POL-0073`)
-- [Open Notebook Compose](../../../../infra/08-ai/open-notebook/docker-compose.yml)
-- [SurrealDB Operations](../../01.guides/05.databases-and-storage/0080-surrealdb.md) (`GDE-0080`)
+- [Guide](../../01.guides/15.labs/0073-open-notebook.md) (`GDE-0073`)
+- [Policy](../../02.policies/15.labs/0073-open-notebook.md) (`POL-0073`)
+- [Open Notebook Compose](../../../../labs/open-notebook/docker-compose.yml)
+- [SurrealDB Operations](../../01.guides/15.labs/0080-surrealdb.md) (`GDE-0080`)
 
 - [SurrealDB export](https://surrealdb.com/docs/reference/cli/surrealdb-cli/commands/export)
 - [Open Notebook security](https://github.com/lfnovo/open-notebook/blob/main/docs/5-CONFIGURATION/security.md)
@@ -87,7 +87,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | 1 | 진단: 루트에서 compose config, ps, logs로 점검한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 2 | 진단: 비밀번호, 암호화 키, DB 자격 증명, 데이터베이스, app-data, gateway/UI, API, provider 증상을 구분한다 | 문서에 기록 없음 | key 값이나 content를 출력하지 않고 중단 조건이면 @buenhyden에게 escalation |
 | 3 | 진단: provider key를 읽을 수 없으면 write를 중지하고 encryption-key secret identity/custody를 확인한다 | 문서에 기록 없음 | replacement key로 덮어쓰거나 다시 저장하지 않고 중단한다 |
-| 4 | 진단: database를 먼저 재시작하고 readiness를 확인한 뒤 app만 재시작한다 | `docker compose --profile notebook ps surrealdb open_notebook`로 두 서비스 상태를 확인한다 | content와 credential 점검이 통과할 때까지 provider/model egress를 비활성화 상태로 유지한다 |
+| 4 | 진단: database를 먼저 재시작하고 readiness를 확인한 뒤 app만 재시작한다 | `docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook ps surrealdb open_notebook`로 두 서비스 상태를 확인한다 | content와 credential 점검이 통과할 때까지 provider/model egress를 비활성화 상태로 유지한다 |
 | 5 | 모델 등록 계약의 격리 점검: 승인된 격리 fixture에서 읽기 전용 `plan`/`verify`를 실행한다 | 문서에 기록 없음 | 충돌·부분 적용·중단이면 추가 `apply`를 중지하고 기존 등록을 읽기 전용으로 대조한다 |
 | 6 | 모델 등록 계약의 격리 점검: 승인과 정확한 소유 대상 검증 뒤에만 `--owned-isolated`와 receipt로 `apply`를 실행한다 | 문서에 기록 없음 | 추가 `apply`를 중지하고 승인된 격리 복구 절차로만 재개한다 |
 | 7 | Backup and isolated restore: app write를 차단하거나 `open_notebook`을 중지하고 SurrealQL로 export한다 | 문서에 기록 없음 | DB export 실패면 중단하고 @buenhyden에게 escalation |
@@ -95,7 +95,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | 9 | Backup and isolated restore: isolated SurrealDB로 import하고 app-data와 동일한 key를 private하게 제공한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 10 | Backup and isolated restore: notebook/source/settings count, 합성 notebook, credential 복호화 가능 여부를 확인하고 검토 후에만 promote한다 | 노트북·소스·설정 개수, 합성 노트북 하나, 자격 증명 복호화 가능 여부(boolean)를 확인한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 11 | Upgrade: backup 반복, release/migration/security note 점검, 복원 copy에서 target image 테스트, content와 credential 복호화 확인을 한다 | content와 credential decryption이 확인된다 | target을 중지하고 이전 image와 두 data scope를 모두 복원한다 |
-| 12 | 승인된 사용과 일관된 복구 세트: config를 검증하고 DB를 app보다 먼저 시작하며 승인된 모델/provider endpoint와 키만 구성한다 | `docker compose --profile notebook ps surrealdb open_notebook`로 두 서비스 상태를 확인한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 12 | 승인된 사용과 일관된 복구 세트: config를 검증하고 DB를 app보다 먼저 시작하며 승인된 모델/provider endpoint와 키만 구성한다 | `docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook ps surrealdb open_notebook`로 두 서비스 상태를 확인한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 
 절차는 아래 항목에 따른다.
 
@@ -105,9 +105,9 @@ Actual inputs and preconditions are those declared by the role payload below.
 1. 루트에서 validate하고 점검한다.
 
    ```bash
-   docker compose --profile notebook config --quiet
-   docker compose --profile notebook ps surrealdb open_notebook
-   docker compose --profile notebook logs --tail=200 surrealdb open_notebook
+   docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook config --quiet
+   docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook ps surrealdb open_notebook
+   docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook logs --tail=200 surrealdb open_notebook
    ```
 
 2. 앱 비밀번호·암호화 키·DB 자격 증명·데이터베이스·app-data·gateway/UI·API·
@@ -138,13 +138,13 @@ Actual inputs and preconditions are those declared by the role payload below.
 ```bash
 python3 scripts/operations/notebook-models.py plan \
   --endpoint http://127.0.0.1:<owned-port> \
-  --policy infra/08-ai/open-notebook/config/notebook-model-policy.json \
+  --policy labs/open-notebook/config/notebook-model-policy.json \
   --password-file <owned-0600-single-link-file> \
   --receipt <owned-output.json>
 
 python3 scripts/operations/notebook-models.py verify \
   --endpoint http://127.0.0.1:<owned-port> \
-  --policy infra/08-ai/open-notebook/config/notebook-model-policy.json \
+  --policy labs/open-notebook/config/notebook-model-policy.json \
   --password-file <owned-0600-single-link-file> \
   --receipt <owned-output.json>
 ```
@@ -186,7 +186,7 @@ target image를 테스트하고 content와 credential decryption을 확인한다
 ###### 승인된 사용과 일관된 복구 세트
 <!-- core-payload-level:4 -->
 
-`docker compose --profile notebook config --quiet`로 검증하고, 두 서비스를 모두
+`docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook config --quiet`로 검증하고, 두 서비스를 모두
 확인한 다음 app보다 먼저 데이터베이스를 시작한다. 애플리케이션 비밀번호와
 게이트웨이 통제를 함께 사용한다. 승인된 모델/provider endpoint와 키만 구성한다.
 노트북 콘텐츠, 소스 문서, embedding, provider 키는 민감 정보이다. SurrealDB는
@@ -207,7 +207,7 @@ content 유출, migration error, 알 수 없는 provider 활동이 있으면 중
 ###### Service Checks
 <!-- core-payload-level:4 -->
 
-`docker compose --profile notebook ps surrealdb open_notebook`로 두 서비스 상태를 확인한다. 노트북·소스·설정 개수, 합성 노트북 하나, 자격 증명 복호화 가능 여부(boolean)를 확인한다.
+`docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook ps surrealdb open_notebook`로 두 서비스 상태를 확인한다. 노트북·소스·설정 개수, 합성 노트북 하나, 자격 증명 복호화 가능 여부(boolean)를 확인한다.
 
 ###### Evidence
 <!-- core-payload-level:4 -->

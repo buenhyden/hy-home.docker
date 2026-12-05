@@ -24,7 +24,6 @@ SECRETS='02-auth/oauth2-proxy auth/oauth2-proxy/oauth2_proxy_client_secret.txt o
 service_row() {
   case "$1" in
     oauth2-proxy) echo "OAUTH2_PROXY_CLIENT_SECRET_FILE oauth2-proxy/oauth2_proxy_client_secret.txt" ;;
-    opensearch-dashboards) echo "OPENSEARCH_OIDC_CLIENT_SECRET_FILE oauth2-proxy/oauth2_proxy_client_secret.txt" ;;
     kafbat-ui) echo "KAFBAT_CLIENT_SECRET_FILE kafbat/kafbat_client_secret.txt" ;;
     dozzle) echo "DOZZLE_CLIENT_SECRET_FILE dozzle/dozzle_client_secret.txt" ;;
     gatus) echo "GATUS_CLIENT_SECRET_FILE gatus/gatus_oidc_client_secret.txt" ;;

@@ -75,9 +75,10 @@ _LEGACY_WORKSPACE_POLICY = re.compile(
 )
 _WORKSPACE_POLICY_ROOT = pathlib.PurePosixPath("docs/00.workspace")
 _LEGACY_FLAT_OPERATION_ROLE = re.compile(
-    r"^docs/05\.operations/(?P<family>guides|policies|runbooks)/"
-    # A former numbered family resolves too, after a move between families.
-    r"(?:[0-9]{2}-[a-z0-9][a-z0-9-]*/)?"
+    r"^docs/05\.operations/(?:0[1-3]\.)?(?P<family>guides|policies|runbooks)/"
+    # A former numbered family resolves too, after a move between families,
+    # in the flat or the numbered folder layout.
+    r"(?:[0-9]{2}[.-][a-z0-9][a-z0-9-]*/)?"
     r"(?P<name>[0-9]{4}-[a-z0-9][a-z0-9-]*\.md)$"
 )
 

@@ -445,7 +445,7 @@ collect_secret_values() {
         parse_row "$line"
         [[ -n "$ROW_ID" ]] || continue
         row_generation_allowed || continue
-        [[ "$ROW_ID" == "INFRA-003" || "$ROW_ID" == "INFRA-004" || "$ROW_ID" == "INFRA-007" ]] && continue
+        [[ "$ROW_ID" == "INFRA-003" || "$ROW_ID" == "INFRA-007" ]] && continue
 
         full_path="$(resolve_repo_path "$ROW_FILE_PATH")"
         new_value=""
@@ -574,7 +574,6 @@ run_generation() {
     collect_secret_values
 
     process_htpasswd "INFRA-003" "INFRA-001" "INFRA-002" "secrets/auth/traefik/traefik_basicauth_password.txt"
-    process_htpasswd "INFRA-004" "OBS-003" "OBS-004" "secrets/auth/traefik/traefik_opensearch_basicauth_password.txt"
     process_htpasswd "INFRA-007" "OBS-012" "OBS-013" "secrets/auth/traefik/traefik_prometheus_api_htpasswd.txt"
     process_htpasswd "INFRA-008" "AI-010" "AI-011" "secrets/auth/traefik/traefik_searxng_api_htpasswd.txt"
     process_htpasswd "INFRA-010" "AI-014" "AI-015" "secrets/auth/traefik/traefik_qdrant_api_htpasswd.txt"
@@ -590,7 +589,7 @@ dry_run_action_for_row() {
     local full_path="$1"
     local action
 
-    if [[ "$ROW_ID" == "INFRA-003" || "$ROW_ID" == "INFRA-004" || "$ROW_ID" == "INFRA-007" ]]; then
+    if [[ "$ROW_ID" == "INFRA-003" || "$ROW_ID" == "INFRA-007" ]]; then
         printf '%s' "derive-htpasswd"
         return 0
     fi

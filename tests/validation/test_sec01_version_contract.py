@@ -127,8 +127,10 @@ class CandidateContract(unittest.TestCase):
             LAB_PATCH_IMAGES[("labs/open-webui/docker-compose.yml", "open-webui")],
         )
 
-    def test_opensearch_root_args_keep_lab_default_pair_unchanged(self):
-        package = ROOT / "infra/04-data/opensearch"
+    def test_opensearch_lab_dockerfile_keeps_default_pair(self):
+        # The HOME single node was retired (SPEC-0276 TSK-0039); the cluster LAB
+        # now owns the Dockerfile it builds.
+        package = ROOT / "labs/opensearch-cluster"
         dockerfile = (package / "Dockerfile").read_text()
         self.assertIn(
             "ARG OPENSEARCH_BASE_IMAGE=opensearchproject/opensearch:3.8.0@sha256:fafe3fc3587088674669235575aa166228c48bdb940294a8cdbbc1da75236a40\n"
@@ -155,40 +157,6 @@ class CandidateContract(unittest.TestCase):
             self.assertIn(plugin, dockerfile)
         self.assertIn("USER 1000", dockerfile)
         self.assertIn('test "$(id -u opensearch)" = "1000"', dockerfile)
-
-    def test_opensearch_root_selection_does_not_override_lab_builds(self):
-        package = ROOT / "infra/04-data/opensearch"
-        dashboards = "opensearchproject/opensearch-dashboards:3.10.0@sha256:90e839fc7fb3ac80fbe87b0a08fe378ed9b7cb52fcbafa08840915f2b152bcf1"
-        root = yaml.safe_load((package / "docker-compose.yml").read_text())
-        lab = yaml.safe_load(
-            (ROOT / "labs/opensearch-cluster/docker-compose.yml").read_text()
-        )
-        self.assertEqual(dashboards, root["services"]["opensearch-dashboards"]["image"])
-        self.assertEqual(
-            {
-                "OPENSEARCH_BASE_IMAGE": "opensearchproject/opensearch:3.10.0@sha256:02d6d6e40c820ae08233b60540aa5d3d9364d64e2dc724e38d6c8c794879b2a0",
-                "OPENSEARCH_EXPORTER_VERSION": "3.10.0.0",
-            },
-            root["services"]["opensearch"]["build"]["args"],
-        )
-        self.assertEqual(
-            "opensearchproject/opensearch-dashboards:3.8.0",
-            lab["services"]["lab-opensearch-dashboards"]["image"],
-        )
-        lab_builds = [
-            service["build"]
-            for service in lab["services"].values()
-            if "build" in service
-        ]
-        self.assertEqual(3, len(lab_builds))
-        for build in lab_builds:
-            self.assertNotIn("args", build)
-            self.assertEqual("Dockerfile", build["dockerfile"])
-        entrypoint = (package / "opensearch/opensearch-entrypoint.sh").read_text()
-        self.assertIn("-env OPENSEARCH_HASH_PASSWORD", entrypoint)
-        self.assertIn(
-            "exec /usr/share/opensearch/opensearch-docker-entrypoint.sh", entrypoint
-        )
 
     def test_trino_candidate_uses_official_launcher_and_keeps_secret_boundary(self):
         service = yaml.safe_load(
@@ -222,7 +190,7 @@ class CandidateContract(unittest.TestCase):
         self.assertEqual("template-infra-readonly-high", service["extends"]["service"])
 
     def test_surrealdb_pins_the_same_v2_artifact_without_changing_wrapper(self):
-        package = ROOT / "infra/08-ai/open-notebook/surrealdb"
+        package = ROOT / "labs/open-notebook/surrealdb"
         dockerfile = (package / "Dockerfile").read_text()
         # The pin is Renovate-owned; the repository and the digest stay required.
         self.assertRegex(

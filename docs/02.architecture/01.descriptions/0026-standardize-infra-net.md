@@ -1,13 +1,13 @@
 ---
 title: "Compose Network Segmentation Architecture Description"
-version: "2.2.0"
+version: "2.3.0"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-05"
 layer: "architecture"
 artifact_id: "AD-0026"
 parent_ids:
@@ -90,7 +90,7 @@ networks beside it, then it left the services and the root.
 | `obs_net` | 10.250.5.0/24 | Prometheus, Alloy, Loki, Tempo, Pyroscope, Grafana, Alertmanager, Pushgateway, exporters, every scrape target, k6 | scrape, push, datasource queries |
 | `kafka_net` | 10.250.6.0/24 | `kafka-1`, `kafka-init`, `kafka-exporter`, `kafbat-ui` | broker clients |
 | `secrets_net` | 10.250.7.0/24 | OpenBao and its agent | agent → secret store |
-| `ai_net` | 10.250.8.0/24 | Qdrant, Open Notebook, SurrealDB, MLflow | AI clients → model, vector and tracking backends |
+| `ai_net` | 10.250.8.0/24 | Qdrant, MLflow | AI clients → model, vector and tracking backends |
 | `airflow_net`, `n8n_net` | 10.250.10.0/24, 10.250.11.0/24 | the application's own services and private stores | application-internal |
 | `mail_net` | 10.250.14.0/24 | Mailpit; no other root service joins it | SMTP capture on Mailpit 1025 |
 | `quality_otlp_net` | 10.250.17.0/24, internal | Alloy and the per-run k6 metrics relays that `metrics_relay.py` attaches | relay → authenticated Alloy OTLP receiver 4319 (SPEC-0214) |

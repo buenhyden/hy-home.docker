@@ -1,13 +1,13 @@
 ---
 title: "데이터 계층 (04-data)"
-version: "2.0.0"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-05"
 created: "2025-11-12"
 ---
 
@@ -62,13 +62,13 @@ HOME 공유 상태와 개발 DB, 오브젝트·벡터 저장소, OPTIONAL 데이
 | [mng-db](mng-db/) | 공유 PostgreSQL·Valkey | HOME | 관리 metadata·세션·큐; 패키지의 profile 참조 |
 | [dev-db](dev-db/) | 개발 PostgreSQL·Valkey | OPTIONAL | `dev-data`; 프로젝트별 업무 데이터 provision |
 | [seaweedfs](seaweedfs/) | 공유 S3·Iceberg REST catalog | HOME | `storage`; 관측·AI·Analytics가 함께 사용 |
-| [opensearch](opensearch/) | 단일 검색·인덱스 저장소 | OPTIONAL | `opensearch` |
 | [neo4j](neo4j/) | 그래프 저장소 | OPTIONAL | `graph` |
 | [redisinsight](redisinsight/) | Redis/Valkey 관리 UI | OPTIONAL | `admin`, `admin-data`; 대상 데이터는 각 엔진 소유 |
 | [qdrant](qdrant/) | 벡터 저장소 | HOME | `ai`, `ai-llm`, `qdrant` |
 
-SurrealDB는 단일 소비자인 [Open Notebook](../08-ai/open-notebook/) 패키지에
-속합니다. Data가 플랫폼의 모든 영속 상태를 소유하는 것은 아닙니다.
+SurrealDB는 Open Notebook과 함께 독립 LAB [`labs/open-notebook`](../../labs/open-notebook/README.md)으로
+옮겼습니다(2026-12-05). HOME 단일 OpenSearch는 같은 날 퇴역했고 다중 노드 실험은 LAB
+[`labs/opensearch-cluster`](../../labs/opensearch-cluster/README.md)에 있습니다. Data가 플랫폼의 모든 영속 상태를 소유하는 것은 아닙니다.
 
 RedisInsight `/data`는 민감한 연결·설정 메타데이터를 보관합니다. 현재 추적된
 `RI_ENCRYPTION_KEY`는 없으며 대상 데이터 백업과 별도로 복구합니다. Gateway·
@@ -84,7 +84,7 @@ admin CIDR·SSO 경계를 유지하고 내부 네트워크 접근도 별도로 �
 ###### Security Boundary
 <!-- core-payload-level:4 -->
 
-없음: 이 디렉터리는 Compose 서비스나 secret 참조를 직접 선언하지 않으며, 하위 `dev-db/`, `mng-db/`, `neo4j/`, `opensearch/`, `qdrant/`, `redisinsight/`, `seaweedfs/`가 각자 선언한다.
+없음: 이 디렉터리는 Compose 서비스나 secret 참조를 직접 선언하지 않으며, 하위 `dev-db/`, `mng-db/`, `neo4j/`, `qdrant/`, `redisinsight/`, `seaweedfs/`가 각자 선언한다.
 
 #### Usage
 
@@ -132,7 +132,7 @@ PostgreSQL·Valkey·SeaweedFS·Qdrant와 선택형 데이터 엔진의 버전은
 ###### Observability and Recovery
 <!-- core-payload-level:4 -->
 
-없음: 이 디렉터리는 자체 헬스체크나 관측 대상을 선언하지 않으며, 하위 `dev-db/`, `mng-db/`, `neo4j/`, `opensearch/`, `qdrant/`, `redisinsight/`, `seaweedfs/`가 각자 선언한다.
+없음: 이 디렉터리는 자체 헬스체크나 관측 대상을 선언하지 않으며, 하위 `dev-db/`, `mng-db/`, `neo4j/`, `qdrant/`, `redisinsight/`, `seaweedfs/`가 각자 선언한다.
 
 ## 적용과 확인
 

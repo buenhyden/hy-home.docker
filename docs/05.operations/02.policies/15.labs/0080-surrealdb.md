@@ -1,13 +1,13 @@
 ---
-title: "SurrealDB Policy"
-version: "1.0.2"
+title: "SurrealDB LAB Policy"
+version: "2.0.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "POL-0080"
 parent_ids:
@@ -16,7 +16,7 @@ created: "2026-09-19"
 next_review_at: "2027-05-13"
 ---
 
-# SurrealDB Policy
+# SurrealDB LAB Policy
 
 <!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
 
@@ -52,9 +52,9 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Applies To
 
-- [작성된 Compose 소스](../../../../infra/08-ai/open-notebook/docker-compose.yml), Dockerfile, entrypoint
+- [작성된 Compose 소스](../../../../labs/open-notebook/docker-compose.yml), Dockerfile, entrypoint
 - 서비스 `surrealdb`. 정확한 프로필은 `surrealdb`, `notebook`
-- `surrealdb-data:/mydata`, 호스트 게시 없음, `ai_net`
+- `surrealdb-data:/mydata`, 호스트 게시 없음, `lab_open_notebook_net`
 - `surreal_db_password`와 root/namespace/database 인증 범위
 - 연결된 가이드와 런북
 
@@ -69,7 +69,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
-| POL-0080-R1 | 항상 | 필수: 현재 호스트 게시 없음과 `ai_net` 애플리케이션 경계를 유지한다 | none | none |
+| POL-0080-R1 | 항상 | 필수: 현재 호스트 게시 없음과 `lab_open_notebook_net` 애플리케이션 경계를 유지한다 | none | none |
 | POL-0080-R2 | 새 호스트 게시/더 넓은 접근 | 필수: 별도 승인된 네트워크 변경을 거친다 | 수동 | none |
 | POL-0080-R3 | 항상 | 필수: Open Notebook upstream 호환성을 위해 SurrealDB를 v2에 고정한다 | none | none |
 | POL-0080-R4 | Open Notebook의 공식 지원 검증 전 | 금지: SurrealDB v3 이상으로의 메이저 업그레이드 | none | none |
@@ -91,11 +91,11 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0080-R20 | 항상 | 금지: 준비 상태를 고치기 위한 비밀번호 파일 변경 | none | none |
 | POL-0080-R21 | 항상 | 금지: 라이브 `/mydata` 복사 | none | none |
 | POL-0080-R22 | 항상 | 금지: 실행되지 않은 리허설을 테스트된 복구로 제시 | none | none |
-| POL-0080-R23 | 구성 검증 | 필수: `docker compose --profile surrealdb config --quiet`를 실행한다 | `docker compose --profile surrealdb config --quiet` | none |
+| POL-0080-R23 | 구성 검증 | 필수: `docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook config --quiet`를 실행한다 | `docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook config --quiet` | none |
 | POL-0080-R24 | 문서 동기화 | 필수: 서비스/프로필/마운트/시크릿 사실을 연결된 가이드/런북/infra README와 비교한다 | 수동 | none |
 | POL-0080-R25 | 문서 검증 | 필수: `python3 scripts/validation/check-document-links.py --mode all`을 실행한다 | `python3 scripts/validation/check-document-links.py --mode all` | none |
 
-- **Required**: 현재 호스트 게시 없음과 `ai_net` 애플리케이션 경계를 유지한다.
+- **Required**: 현재 호스트 게시 없음과 `lab_open_notebook_net` 애플리케이션 경계를 유지한다.
   새 호스트 게시나 더 넓은 접근은 별도 승인된 네트워크 변경이 필요하다.
 - **Required**: SurrealDB는 Open Notebook upstream 호환성을 위해 v2에
   고정된다. Open Notebook이 공식적으로 지원을 검증하기 전까지는 SurrealDB v3
@@ -138,7 +138,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Mechanisms
 
-- `docker compose --profile surrealdb config --quiet`
+- `docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook config --quiet`
 - 서비스/프로필/마운트/시크릿 사실을 연결된 가이드, 런북, infra README와
   비교한다.
 - `python3 scripts/validation/check-document-links.py --mode all`를 실행한다.
@@ -164,7 +164,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Review Triggers
 
-- 대상 동위 문서: [가이드](../../01.guides/05.databases-and-storage/0080-surrealdb.md), [런북](../../03.runbooks/05.databases-and-storage/0080-surrealdb.md)
+- 대상 동위 문서: [가이드](../../01.guides/15.labs/0080-surrealdb.md), [런북](../../03.runbooks/15.labs/0080-surrealdb.md)
 
 - [SurrealDB export](https://surrealdb.com/docs/reference/cli/surrealdb-cli/commands/export)
 - [SurrealDB import](https://surrealdb.com/docs/reference/cli/surrealdb-cli/commands/import)
@@ -173,7 +173,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - [SurrealDB 라이선스](https://surrealdb.com/license)
 - [런타임 버전 projection](../../../../infra/tech-stack.versions.json)
 - [운영 인덱스](../../README.md)
-- [Infrastructure README](../../../../infra/08-ai/open-notebook/README.md)
+- [Infrastructure README](../../../../labs/open-notebook/README.md)
 
 ## 적용과 확인
 

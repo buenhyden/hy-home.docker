@@ -1,13 +1,13 @@
 ---
 title: "Analytics Tier Architecture Description"
-version: "2.0.0"
+version: "2.1.0"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-05"
 layer: "architecture"
 artifact_id: "AD-0012"
 parent_ids:
@@ -55,7 +55,7 @@ are standalone LAB entrypoints (`labs/lakehouse/docker-compose.yml`, `labs/dbt/d
 HOME stores only through approved LAB endpoint inputs; `infra/12-analytics` holds
 no root package. The former description
 covered only `04-data/analytics` storage engines; ADR-0062 makes the storage
-versus processing boundary explicit. OpenSearch remains in Data; InfluxDB is retired (ADR-0047).
+versus processing boundary explicit. The single-node OpenSearch was retired on 2026-12-05 (SPEC-0276 TSK-0039); InfluxDB is retired (ADR-0047).
 
 ###### Context
 <!-- core-payload-level:4 -->

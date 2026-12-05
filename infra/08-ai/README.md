@@ -1,13 +1,13 @@
 ---
 title: "AI Infrastructure Tier (08-ai)"
-version: "2.1.2"
+version: "2.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-02"
+updated: "2026-12-05"
 created: "2025-11-12"
 ---
 
@@ -56,7 +56,6 @@ created: "2025-11-12"
 - Ollama (LLM 추론 엔진)
 - NVIDIA CUDA 통합
 - 로컬 모델 관리
-- Open Notebook과 함께 배치된 SurrealDB의 지식 작업
 - MLflow 실험·모델 메타데이터와 아티팩트 관리
 
 ###### Out of Scope
@@ -71,7 +70,6 @@ created: "2025-11-12"
 
 ```text
 08-ai/
-├── open-notebook/      # 선택적 지식 앱과 SurrealDB
 ├── mlflow/             # 선택적 실험 추적과 DB provisioner
 ├── ollama/             # Inference engine (Go-based)
 ├── crawl4ai/           # Opt-in isolated crawler (profile crawl4ai)
@@ -160,11 +158,9 @@ curl -fsS http://192.168.0.22:11434/api/ps
 ###### 선택적 지식·실험 관리
 <!-- core-payload-level:4 -->
 
-[Open Notebook](open-notebook/README.md)은 `notebook`, 함께 있는 SurrealDB는
-`notebook`·`surrealdb`로 선택합니다. `admin`이나 `dev`로 켜지지 않습니다.
-앱 비밀번호·admin CIDR을 쓰며 공유 SSO는 사용하지 않습니다. `/app/data`,
-SurrealDB `/mydata`와 암호화 키가 하나의 복구 세트이며 키 유실 시 저장한
-provider 자격 증명을 읽지 못할 수 있습니다. provider egress는 별도 승인 경계입니다.
+Open Notebook과 전용 SurrealDB는 2026-12-05 독립 LAB
+[`labs/open-notebook`](../../labs/open-notebook/README.md)으로 옮겼습니다(SPEC-0276 TSK-0039).
+HOME에는 더 이상 이 서비스가 없고, 예전 데이터 디렉터리는 소유자가 정할 때까지 그대로 둡니다.
 
 [MLflow](mlflow/README.md)와 DB provisioner는 `mlops`·`data-science`를 유지합니다.
 추적 DB는 mng-pg, 아티팩트는 전용 SeaweedFS bucket identity를 사용합니다.
@@ -184,7 +180,7 @@ provider 자격 증명을 읽지 못할 수 있습니다. provider egress는 별
 - GPU 복구 런북 (`docs/05.operations/03.runbooks/09.ai-and-search/0055-gpu-recovery.md`)
 - Ollama 복구 런북 (`docs/05.operations/03.runbooks/09.ai-and-search/0056-ollama.md`, RUN-0056)
 - ComfyUI 복구 런북 (`docs/05.operations/03.runbooks/09.ai-and-search/0081-comfyui.md`, RUN-0081)
-- Open Notebook 복구 런북 (`docs/05.operations/03.runbooks/09.ai-and-search/0073-open-notebook.md`, RUN-0073)
+- Open Notebook 복구 런북 (`docs/05.operations/03.runbooks/15.labs/0073-open-notebook.md`, RUN-0073)
 - Crawl4AI 복구 런북 (`docs/05.operations/03.runbooks/09.ai-and-search/0091-crawl4ai.md`, RUN-0091)
 - SearXNG 복구 런북 (`docs/05.operations/03.runbooks/09.ai-and-search/0110-searxng.md`, RUN-0110)
 - MLflow 복구 런북 (`docs/05.operations/03.runbooks/13.analytics-and-data-quality/0088-mlflow.md`, RUN-0088)

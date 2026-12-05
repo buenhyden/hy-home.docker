@@ -1,13 +1,13 @@
 ---
 title: "독립 LAB 문서 가이드"
-version: "1.1.0"
+version: "1.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-05"
 layer: "operations"
 ---
 
@@ -67,12 +67,14 @@ layer: "operations"
 | `0066-sonarqube.md` | SonarQube Community Build는 독립 LAB `labs/sonarqube/docker-compose.yml`(project `hy-home-lab-sonarqube`)의 `sonarqube` service로 운영하는 코드 품질·SAST 도구다. |
 | `0069-terrakube.md` | 독립 LAB `labs/terrakube/docker-compose.yml`의 IaC 협업 플랫폼이다. 자체 PostgreSQL·Valkey·로컬 state를 쓰고 gateway route 없이 loopback port로 게시한다. |
 | `0070-mail.md` | 이 가이드는 독립 LAB `labs/stalwart/docker-compose.yml`(project `hy-home-lab-stalwart`)의 메일 서버 Stalwart 구성, 네트워크 경계, 일반 사용 방법을 설명한다. |
+| `0073-open-notebook.md` | 독립 LAB `labs/open-notebook`의 노트북 워크스페이스다. gateway route 없이 LAB bind 주소로 게시하며 전용 SurrealDB를 함께 쓴다. |
+| `0080-surrealdb.md` | Open Notebook LAB 전용 SurrealDB v2의 구성·연결·백업 전제다. |
 | `0089-jupyterlab.md` | 독립 LAB `labs/jupyterlab/docker-compose.yml`의 token 보호 single-user notebook server이며 LAB profile `jupyterlab`으로 선택한다. gateway route가 없고 MLflow endpoint는 선택 입력이다. |
 | `0090-dbt.md` | 독립 LAB `labs/dbt/docker-compose.yml`의 command-line 변환 작업이다. HOME dev-pg는 필수 LAB 입력 endpoint로만 지정하며 승인 전에는 렌더링 전용이다. |
 | `0094-lakehouse.md` | 독립 LAB `labs/lakehouse/docker-compose.yml`의 Iceberg 엔진(Spark·Trino·Flink·Great Expectations)과 table bucket 작업이다. HOME SeaweedFS S3·REST catalog는 필수 LAB 입력 endpoint로만 지정한다. |
 | `0097-superset.md` | 독립 LAB `labs/superset/docker-compose.yml`의 BI 웹 애플리케이션이다. gateway route 없이 loopback port로 게시하며 HOME mng-pg와 Keycloak은 LAB 입력으로만 찾는다. |
 | `0108-kafka-cluster.md` | 독립 LAB의 세 broker KRaft cluster와 Schema Registry·Connect 사용 전제다. HOME 단일 broker는 유지한다. |
-| `0109-opensearch-cluster.md` | 독립 LAB의 세 node cluster와 Dashboards 사용 전제다. HOME 단일 node의 별도 퇴역이 예정되어 있다. |
+| `0109-opensearch-cluster.md` | 독립 LAB의 세 node cluster와 Dashboards 사용 전제다. HOME 단일 node는 2026-12-05 퇴역했다. |
 
 ###### Current Items
 <!-- core-payload-level:4 -->
@@ -89,12 +91,14 @@ layer: "operations"
 | [SonarQube Usage Guide](0066-sonarqube.md) | `GDE-0066` | SonarQube Community Build는 독립 LAB `labs/sonarqube/docker-compose.yml`(project `hy-home-lab-sonarqube`)의 `sonarqube` service로 운영하는 코드 품질·SAST 도구다. |
 | [Terrakube Usage Guide](0069-terrakube.md) | `GDE-0069` | 독립 LAB `labs/terrakube/docker-compose.yml`의 IaC 협업 플랫폼이다. 자체 PostgreSQL·Valkey·로컬 state를 쓰고 gateway route 없이 loopback port로 게시한다. |
 | [Stalwart Mail Server Guide](0070-mail.md) | `GDE-0070` | 이 가이드는 독립 LAB `labs/stalwart/docker-compose.yml`(project `hy-home-lab-stalwart`)의 메일 서버 Stalwart 구성, 네트워크 경계, 일반 사용 방법을 설명한다. |
+| [Open Notebook LAB Usage Guide](0073-open-notebook.md) | `GDE-0073` | 독립 LAB `labs/open-notebook`의 노트북 워크스페이스다. gateway route 없이 LAB bind 주소로 게시하며 전용 SurrealDB를 함께 쓴다. |
+| [SurrealDB LAB Guide](0080-surrealdb.md) | `GDE-0080` | Open Notebook LAB 전용 SurrealDB v2의 구성·연결·백업 전제다. |
 | [JupyterLab Usage Guide](0089-jupyterlab.md) | `GDE-0089` | 독립 LAB `labs/jupyterlab/docker-compose.yml`의 token 보호 single-user notebook server이며 LAB profile `jupyterlab`으로 선택한다. gateway route가 없고 MLflow endpoint는 선택 입력이다. |
 | [dbt Usage Guide](0090-dbt.md) | `GDE-0090` | 독립 LAB `labs/dbt/docker-compose.yml`의 command-line 변환 작업이다. HOME dev-pg는 필수 LAB 입력 endpoint로만 지정하며 승인 전에는 렌더링 전용이다. |
 | [Lakehouse Usage Guide](0094-lakehouse.md) | `GDE-0094` | 독립 LAB `labs/lakehouse/docker-compose.yml`의 Iceberg 엔진(Spark·Trino·Flink·Great Expectations)과 table bucket 작업이다. HOME SeaweedFS S3·REST catalog는 필수 LAB 입력 endpoint로만 지정한다. |
 | [Superset Usage Guide](0097-superset.md) | `GDE-0097` | 독립 LAB `labs/superset/docker-compose.yml`의 BI 웹 애플리케이션이다. gateway route 없이 loopback port로 게시하며 HOME mng-pg와 Keycloak은 LAB 입력으로만 찾는다. |
 | [Kafka Cluster LAB Usage Guide](0108-kafka-cluster.md) | `GDE-0108` | 독립 LAB의 세 broker KRaft cluster와 Schema Registry·Connect 사용 전제다. HOME 단일 broker는 유지한다. |
-| [OpenSearch Cluster LAB Usage Guide](0109-opensearch-cluster.md) | `GDE-0109` | 독립 LAB의 세 node cluster와 Dashboards 사용 전제다. HOME 단일 node의 별도 퇴역이 예정되어 있다. |
+| [OpenSearch Cluster LAB Usage Guide](0109-opensearch-cluster.md) | `GDE-0109` | 독립 LAB의 세 node cluster와 Dashboards 사용 전제다. HOME 단일 node는 2026-12-05 퇴역했다. |
 
 ###### Classification
 <!-- core-payload-level:4 -->

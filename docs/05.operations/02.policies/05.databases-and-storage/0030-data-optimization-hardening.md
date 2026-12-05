@@ -1,13 +1,13 @@
 ---
 title: "04-Data Optimization Hardening Operations Policy"
-version: "2.1.1"
+version: "2.2.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "POL-0030"
 parent_ids:
@@ -58,7 +58,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 network/노출 경계, credential이 존재하는 경우 secret-file 보관, engine별
 복구 방법을 가져야 한다.
 
-관리 PostgreSQL/Valkey state는 `${DEFAULT_MANAGEMENT_DIR}`, 개발 PostgreSQL/Valkey state는 `${DEFAULT_DATA_DIR}` 아래 bind path를 쓴다. 모든 engine이 공통 optimization·secret·healthcheck·network 계약을 따르지만 추가 HA, 생명주기 자동화, failover drill은 engine마다 구현된 것으로 보지 않으며 별도 승인된 현행 Requirement와 결정이 있어야 도입한다. Healthcheck와 volume 선언은 시작 순서와 state 분리만 제공하고 복원 가능성을 증명하지 않는다. Valkey cluster, Cassandra, CouchDB, MongoDB, PostgreSQL HA, OpenSearch cluster는 이 tier 밖의 독립 LAB이며 승격되지 않았다.
+관리 PostgreSQL/Valkey state는 `${DEFAULT_MANAGEMENT_DIR}`, 개발 PostgreSQL/Valkey state는 `${DEFAULT_DATA_DIR}` 아래 bind path를 쓴다. 모든 engine이 공통 optimization·secret·healthcheck·network 계약을 따르지만 추가 HA, 생명주기 자동화, failover drill은 engine마다 구현된 것으로 보지 않으며 별도 승인된 현행 Requirement와 결정이 있어야 도입한다. Healthcheck와 volume 선언은 시작 순서와 state 분리만 제공하고 복원 가능성을 증명하지 않는다. Valkey cluster, Cassandra, CouchDB, MongoDB, PostgreSQL HA, OpenSearch cluster는 이 tier 밖의 독립 LAB이며 승격되지 않았다. HOME 단일 OpenSearch는 2026-12-05 퇴역했다(SPEC-0276 TSK-0039).
 
 ###### Exclusions
 <!-- core-payload-level:4 -->
@@ -137,7 +137,7 @@ subject로 escalate한다. Data 삭제, volume 재사용, 파괴적 restore는 �
 ###### Accountable lifecycle boundary
 <!-- core-payload-level:4 -->
 
-적용 identity: GDE-0019/0022/0024/0025/0026/0027/0028/0029/0031/0033/0034/0076/0100의 명명된 data identities. 문서의 정적 검증과 runtime 운영 승인을 분리한다. service image/profile/port/secret/mount, DDL·init, capacity 또는 backup 범위 변경 시 이 Policy와 linked Guide/Runbook을 함께 검토한다. engine secret/certificate는 이 subject의 credential 계약을, 앱 인증 연동은 적용되는 [POL-0079](../03.identity-and-access/0079-application-auth-integration.md)를, source 반영·재기동은 [POL-0006](../01.common/0006-infrastructure-optimization-governance.md#source-and-lifecycle-boundary), 보존·삭제는 [POL-0021](../10.platform-and-backup/0021-backup-and-restore.md)의 적용 통제를 따른다. exporter와 stateless job 자체에는 database restore가 없지만 설정·credential와 그 작업이 변경하는 upstream state는 제외되지 않는다. 소유 artifact·복구 지점·expiry가 불명확하면 삭제/재생성을 중단한다. 기존 Exceptions 외의 새 예외는 승인된 것으로 간주하지 않는다.
+적용 identity: 0022/0024/0025/0026/0027/0028/0029/0031/0033/0034/0076/0100의 명명된 data identities. 문서의 정적 검증과 runtime 운영 승인을 분리한다. service image/profile/port/secret/mount, DDL·init, capacity 또는 backup 범위 변경 시 이 Policy와 linked Guide/Runbook을 함께 검토한다. engine secret/certificate는 이 subject의 credential 계약을, 앱 인증 연동은 적용되는 [POL-0079](../03.identity-and-access/0079-application-auth-integration.md)를, source 반영·재기동은 [POL-0006](../01.common/0006-infrastructure-optimization-governance.md#source-and-lifecycle-boundary), 보존·삭제는 [POL-0021](../10.platform-and-backup/0021-backup-and-restore.md)의 적용 통제를 따른다. exporter와 stateless job 자체에는 database restore가 없지만 설정·credential와 그 작업이 변경하는 upstream state는 제외되지 않는다. 소유 artifact·복구 지점·expiry가 불명확하면 삭제/재생성을 중단한다. 기존 Exceptions 외의 새 예외는 승인된 것으로 간주하지 않는다.
 
 ##### Exceptions
 

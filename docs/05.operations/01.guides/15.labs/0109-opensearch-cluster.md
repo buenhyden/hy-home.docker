@@ -1,13 +1,13 @@
 ---
 title: "OpenSearch Cluster LAB Usage Guide"
-version: "1.0.1"
+version: "1.1.0"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "GDE-0109"
 parent_ids:
@@ -59,7 +59,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 대상 독자: 운영자, 개발자, AI Agent.
 
 목적: OpenSearch LAB의 구성, 인증서·secret·network 경계와 정적 검증을 현재 Compose와
-맞춰 이해한다. HOME 단일 node는 [GDE-0019](../05.databases-and-storage/0019-opensearch.md)가 다룬다.
+맞춰 이해한다. HOME 단일 node는 2026-12-05 퇴역했다(SPEC-0276 TSK-0039).
 
 ###### Traceability
 <!-- core-payload-level:4 -->
@@ -75,7 +75,6 @@ Actual inputs and preconditions are those declared by the role payload below.
 - [OpenSearch LAB README](../../../../labs/opensearch-cluster/README.md)
 - [OpenSearch LAB runbook](../../03.runbooks/15.labs/0109-opensearch-cluster.md)
 - [LAB promotion policy](../../02.policies/15.labs/0107-lab-promotion.md)
-- [HOME OpenSearch guide](../05.databases-and-storage/0019-opensearch.md)
 - [OpenSearch Docker](https://docs.opensearch.org/latest/install-and-configure/install-opensearch/docker/)
 
 #### Prerequisites
@@ -100,7 +99,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 - node 인증서 subject는 `CN=opensearch-node*`(`plugins.security.nodes_dn`)에 맞아야 한다. container
   IP가 매번 바뀌므로 transport hostname 검증은 끈다.
-- node build·설정 mount는 `../../infra/04-data/opensearch/...`를 재사용한다. Dashboards는
+- node build·설정 mount는 이 LAB 폴더의 `Dockerfile`과 `opensearch/...`를 쓴다(HOME 퇴역 때 `infra/04-data/opensearch`에서 옮김). Dashboards는
   [`opensearch-cluster-dashboards.config`](../../../../labs/opensearch-cluster/opensearch-cluster-dashboards.config)를
   설정 파일로 읽는다.
 - 정확한 image pin, limit과 template은 Compose와
@@ -141,9 +140,8 @@ LAB_DATA_DIR=/tmp/synthetic-lab-data LAB_SECRET_DIR=/tmp/synthetic-lab-secrets L
 <!-- core-payload-level:4 -->
 
 [LAB Promotion Policy](../../02.policies/15.labs/0107-lab-promotion.md)는 검색 실험을
-이 LAB에 두고 HOME 단일 node의 별도 퇴역을 결정했다. 현행 root에는 선택형 단일 node와
-Dashboards가 남아 있다. [promotion manifest](../../../../labs/opensearch-cluster/promotion.yaml)의
-`replace-same`은 HOME 대체 검토용 후보이며 실행 승인을 담지 않는다. HOME 대체를 다시
+이 LAB에 두고 HOME 단일 node의 퇴역을 결정했고, 2026-12-05 퇴역했다(SPEC-0276 TSK-0039).
+[promotion manifest](../../../../labs/opensearch-cluster/promotion.yaml)는 이제 `add`이며 실행 승인을 담지 않는다. HOME 도입을 다시
 검토하려면 현행 구조 결정의 변경을 승인받고 [POL-0107](../../02.policies/15.labs/0107-lab-promotion.md)의
 별도 Task 절차를 따른다. LAB secret 사본 LAB-012부터 LAB-015는 LAB에 남는다.
 

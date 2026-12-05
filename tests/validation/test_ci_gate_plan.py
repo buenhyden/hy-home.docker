@@ -1069,7 +1069,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
             "infra/06-observability/docker-compose.yml",
             "infra/06-observability/prometheus/scripts/start.sh",
             "infra/07-workflow/airflow/docker-compose.yml",
-            "infra/08-ai/open-notebook/docker-compose.yml",
+            "labs/open-notebook/docker-compose.yml",
         )
         modules = {
             "tests.lib.ops.test_workspace_connections",
@@ -1098,7 +1098,8 @@ class CiGateRunnerContractTests(unittest.TestCase):
                     self.assertLessEqual(modules, set(regressions[0].argv))
                     self.assertTrue(opt_in_modules.isdisjoint(regressions[0].argv))
                     self.assertEqual((), regressions[0].allowed_env_keys)
-                    if not path.startswith("infra/"):
+                    # Compose leaves under infra/ and labs/ render with Docker.
+                    if not path.startswith(("infra/", "labs/")):
                         self.assertFalse(
                             runner.selected_prerequisites(plan, (path,)).docker
                         )

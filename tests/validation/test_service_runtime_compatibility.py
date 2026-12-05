@@ -97,16 +97,6 @@ class RuntimeCompatibilityTests(unittest.TestCase):
     def test_openbao_clients_mount_only_named_certificate_files(self):
         clients = (
             ("infra/01-gateway/traefik/docker-compose.yml", "traefik", "/certs"),
-            (
-                "infra/04-data/opensearch/docker-compose.yml",
-                "opensearch",
-                "/usr/share/opensearch/config/certs",
-            ),
-            (
-                "infra/04-data/opensearch/docker-compose.yml",
-                "opensearch-dashboards",
-                "/usr/share/opensearch-dashboards/config/certs",
-            ),
         )
         for path, service_name, target_dir in clients:
             mounts = []

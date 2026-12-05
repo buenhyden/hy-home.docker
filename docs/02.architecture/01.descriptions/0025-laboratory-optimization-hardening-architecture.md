@@ -1,13 +1,13 @@
 ---
 title: "Admin and Experiment Tools Hardening Architecture Description"
-version: "2.0.0"
+version: "2.1.0"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-05"
 layer: "architecture"
 artifact_id: "AD-0025"
 parent_ids:
@@ -42,9 +42,9 @@ Actual inputs and preconditions are those declared by the role payload below.
 ##### System Boundary
 
 - **Owns**: the per-tool ingress contract (gateway chain, authentication and
-  allowlist), the no-direct-host-exposure rule with Open Notebook's loopback
-  API as its one exception, Dozzle's read-only Docker socket, Open Notebook's
-  password, allowlist, large-body and Docker Secret contract, and the checks
+  allowlist), the no-direct-host-exposure rule for HOME tools, Dozzle's read-only
+  Docker socket, the Open Notebook LAB's password, LAB-bind-only publication
+  and LAB secret contract, and the checks
   of the hardening gate for these tools.
 - **Consumes**: the `01-gateway` Traefik middleware, the `02-auth` SSO
   middleware and Keycloak, the Docker Engine, and the Valkey/Redis endpoints.
@@ -60,19 +60,20 @@ This Description records the hardening structure of the administration and
 experimentation tools spread across the Data, Observability and AI tiers, and
 of the standalone LABs. These tools expose high-privilege UIs, so the design
 puts the security boundary first. Each tool keeps its own authentication:
-RedisInsight uses ForwardAuth, Dozzle native OIDC, and Open Notebook a
-password file with a gateway CIDR allowlist. These exceptions predate the
+RedisInsight uses ForwardAuth, Dozzle native OIDC, and the Open Notebook LAB a
+password file on the LAB bind address with no gateway route (moved from HOME on
+2026-12-05, SPEC-0276 TSK-0039). These exceptions predate the
 relocation recorded in POL-0073, and the move grants no new exemption. The
 tier structure is in [AD-0011](0011-laboratory-architecture.md).
 
 ###### Context
 <!-- core-payload-level:4 -->
 
-The tools consume the `01-gateway` Traefik middleware, the `02-auth` SSO middleware and Keycloak, the Docker Engine, and the Valkey/Redis endpoints. Dozzle reads the Docker socket, RedisInsight reaches Valkey and Redis, and Open Notebook reaches SurrealDB.
+The tools consume the `01-gateway` Traefik middleware, the `02-auth` SSO middleware and Keycloak, the Docker Engine, and the Valkey/Redis endpoints. Dozzle reads the Docker socket, RedisInsight reaches Valkey and Redis, and the Open Notebook LAB reaches its own SurrealDB.
 
 ##### Constraints
 
-Each tool keeps its own authentication, and no tool is exposed on a host port except Open Notebook's loopback API. The LAB promotion contract is owned by SPEC-0263, and the hardening checks are static source-drift checks, not live access acceptance.
+Each tool keeps its own authentication, and no HOME tool is exposed on a host port; a LAB publishes only on the LAB bind address. The LAB promotion contract is owned by SPEC-0263, and the hardening checks are static source-drift checks, not live access acceptance.
 
 #### Structure
 
@@ -82,17 +83,17 @@ Each tool keeps its own authentication, and no tool is exposed on a host port ex
 | --- | --- | --- | --- |
 | Dozzle | `infra/06-observability/dozzle` (`admin`) | `gateway-standard-chain`, `dozzle-admin-ip` | native Keycloak OIDC; Docker socket read-only |
 | RedisInsight | `infra/04-data/redisinsight` (`admin`) | `gateway-standard-chain`, `redisinsight-admin-ip`, `sso-errors`, `sso-auth` | ForwardAuth |
-| Open Notebook and SurrealDB | `infra/08-ai/open-notebook` (`notebook`) | `gateway-standard-chain`, `open-notebook-admin-ip`, `large-body` | password file; API on `127.0.0.1` only |
+| Open Notebook and SurrealDB LAB | `labs/open-notebook` (`lab-open-notebook`) | none (no gateway route) | password file; UI and API on the LAB bind address only |
 | MLflow | `infra/08-ai/mlflow` (`mlops`) | `gateway-standard-chain`, `sso-errors`, `sso-auth` | ForwardAuth |
 
 Sources: `infra/06-observability/dozzle/docker-compose.yml:35,48,74`,
 `infra/04-data/redisinsight/docker-compose.yml:74`,
-`infra/08-ai/open-notebook/docker-compose.yml:33,101`,
+`labs/open-notebook/docker-compose.yml:10,95-97`,
 `infra/08-ai/mlflow/docker-compose.yml:141`.
 
 Control paths: Dozzle reads the Docker socket, RedisInsight reaches the Valkey
 and Redis endpoints on `dev_data_net` and `mng_data_net`, and Open Notebook
-reaches SurrealDB on `ai_net`; SurrealDB publishes no host port.
+reaches SurrealDB on `lab_open_notebook_net`; SurrealDB publishes no host port.
 
 **LABs**: each LAB is one folder `labs/<name>/` with its `docker-compose.yml`,
 `README.md` and `promotion.yaml`, run as a standalone project outside the root
@@ -106,16 +107,15 @@ decides promotion.
 | --- | --- | --- | --- | --- |
 | Dozzle ingress | Dozzle | The description names no consumer for this interface. | `gateway-standard-chain`, `dozzle-admin-ip` and native Keycloak OIDC (`infra/06-observability/dozzle/docker-compose.yml:35,48,74`) | The description records service-level recovery only: regression recovery follows the CI gate and the runbook. |
 | RedisInsight ingress | RedisInsight | The description names no consumer for this interface. | `gateway-standard-chain`, `redisinsight-admin-ip`, `sso-errors`, `sso-auth` (`infra/04-data/redisinsight/docker-compose.yml:74`) | The description records service-level recovery only: regression recovery follows the CI gate and the runbook. |
-| Open Notebook ingress | Open Notebook | The description names no consumer for this interface. | `gateway-standard-chain`, `open-notebook-admin-ip`, `large-body` and a password file (`infra/08-ai/open-notebook/docker-compose.yml:33,101`) | The description records service-level recovery only: regression recovery follows the CI gate and the runbook. |
-| Open Notebook loopback API on `127.0.0.1` | Open Notebook | The description names no consumer for this interface. | `infra/08-ai/open-notebook/docker-compose.yml:33,101` | The description records service-level recovery only: regression recovery follows the CI gate and the runbook. |
+| Open Notebook LAB UI and API on the LAB bind address | Open Notebook | The description names no consumer for this interface. | Password file (`labs/open-notebook/docker-compose.yml:95-97`) | The description records no failure handling for this interface. |
 | MLflow ingress | MLflow | The description names no consumer for this interface. | `gateway-standard-chain`, `sso-errors`, `sso-auth` (`infra/08-ai/mlflow/docker-compose.yml:141`) | The description records service-level recovery only: regression recovery follows the CI gate and the runbook. |
 | Docker socket (read-only) | Docker Engine | Dozzle | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Valkey and Redis endpoints on `dev_data_net` and `mng_data_net` | Valkey and Redis endpoints | RedisInsight | The description links no contract for this interface. | The description records no failure handling for this interface. |
-| SurrealDB on `ai_net` | SurrealDB (no host port) | Open Notebook | The description links no contract for this interface. | The description records no failure handling for this interface. |
-| LAB project folder `labs/<name>/` | Standalone LAB projects | The description names no consumer for this interface. | [SPEC-0263 LAB promotion contract](../../03.specs/0263-lab-promotion-contract/spec.md) | The description records no failure handling for this interface. |
+| SurrealDB on `lab_open_notebook_net` | SurrealDB (no host port) | Open Notebook | The description links no contract for this interface. | The description records no failure handling for this interface. |
+| LAB project folder `labs/<name>/` | Standalone LAB projects | The description names no consumer for this interface. | The LAB promotion manifest `labs/<name>/promotion.yaml` | The description records no failure handling for this interface. |
 
 - The per-tool ingress chain and authentication are tabulated in Building Blocks.
-- Open Notebook's API is published on `127.0.0.1` only, and SurrealDB publishes no host port.
+- The Open Notebook LAB UI and API are published on the LAB bind address only, and SurrealDB publishes no host port.
 - Each LAB is one folder `labs/<name>/` with `docker-compose.yml`, `README.md` and `promotion.yaml` (SPEC-0263).
 
 #### Runtime Behavior
@@ -127,8 +127,8 @@ decides promotion.
 
 This architecture introduces no production data ownership. Data access is
 limited to management metadata, Docker socket visibility, log streams,
-Valkey/Redis inspection, MLflow tracking metadata and Open Notebook's local
-state.
+Valkey/Redis inspection, MLflow tracking metadata and the Open Notebook LAB's
+local state.
 
 ###### Deployment View
 <!-- core-payload-level:4 -->
@@ -151,8 +151,8 @@ Peer services on a shared network can reach a tool without the gateway, and Dozz
 ###### Quality Attributes
 <!-- core-payload-level:4 -->
 
-- **Security**: each declared gateway and authentication boundary holds, with
-  the Open Notebook loopback API as the only host publication.
+- **Security**: each declared gateway and authentication boundary holds, and
+  no HOME tool has a host publication.
 - **Reliability**: the Compose contract and healthchecks give minimum runtime
   stability.
 - **Operability**: regression recovery follows the CI gate and the runbook.
@@ -171,8 +171,6 @@ Peer services on a shared network can reach a tool without the gateway, and Dozz
   Dozzle and Open Notebook do not use gateway ForwardAuth, so their own
   authentication configuration is their access boundary (Purpose and Readers,
   Risks).
-- Open Notebook's loopback API is accepted as the one exception to the
-  no-direct-host-exposure rule (System Boundary).
 - Peer services on a shared network can reach a tool without the gateway;
   the hardening checks are static source-drift checks, so proving no bypass
   needs separate runtime evidence (Risks, Deployment View).
@@ -189,7 +187,7 @@ Peer services on a shared network can reach a tool without the gateway, and Dozz
 <!-- core-payload-level:4 -->
 
 - **PRD**: [REQ-0012](../../01.requirements/0012-laboratory.md)
-- **Spec**: [SPEC-0263 LAB promotion contract](../../03.specs/0263-lab-promotion-contract/spec.md)
+- **LAB promotion**: the manifest `labs/<name>/promotion.yaml`
 
 ###### Currentness and Lineage
 <!-- core-payload-level:4 -->

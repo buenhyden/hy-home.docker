@@ -1,13 +1,13 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.5.5"
+version: "2.6.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-04"
+updated: "2026-12-05"
 created: "2026-01-12"
 ---
 
@@ -155,8 +155,6 @@ grafana/
 | 04-data | `mng-valkey` | `mng-valkey-exporter` | `Infrastructure/redis`, `Infrastructure/containers` |  |
 | 04-data | `mng-valkey-exporter` | `mng-valkey-exporter` | `Infrastructure/redis`, `Infrastructure/containers` |  |
 | 04-data | `neo4j` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | Community edition has no metrics endpoint |
-| 04-data | `opensearch` | none | `Infrastructure/opensearch-cluster`, `Infrastructure/opensearch-node`, `Infrastructure/opensearch-search-and-index`, `Infrastructure/containers`, `Infrastructure/service-logs` | Scrape job commented out: the service never runs in HOME (2026-11-09). |
-| 04-data | `opensearch-dashboards` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 04-data | `qdrant` | `qdrant` | `Infrastructure/qdrant-overview`, `Infrastructure/containers` |  |
 | 04-data | `seaweedfs-buckets` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 04-data | `seaweedfs-filer` | `seaweedfs-filer` | `Infrastructure/seaweedfs`, `Infrastructure/containers` | scraped over `seaweedfs_metrics_net` |
@@ -231,11 +229,9 @@ grafana/
 | 06-observability | `dozzle` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 08-ai | `mlflow` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 08-ai | `mlflow-db-provision` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
-| 08-ai | `open_notebook` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 04-data | `redisinsight` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 08-ai | `searxng` | Prometheus job `searxng` (`/metrics`, basic auth) | `Infrastructure/containers`, `Applications/searxng` | engine statistics from SearXNG OpenMetrics, container metrics and logs |
 | 08-ai | `searxng-gate` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; one line per search with diagnostic ID, consumer, status and classes, never the query |
-| 08-ai | `surrealdb` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 
 독립 LAB의 `lab-locust-master`와 `lab-locust-worker`는 이 root 관측 범위에 포함하지 않으며, 위 표는 `hy-home-infra`만 유지한다.
 
@@ -306,9 +302,6 @@ project/run/attempt는 SQL literal escaping을 사용하고 결과는 500행으�
 | `Infrastructure/kafka-consumer-lag` | `hyhome-kafka-consumer-lag` | grafana.com dashboard 7589 revision 5 (2018-08-21) |
 | `Infrastructure/kafka-topics` | `hyhome-kafka-topics` | confluentinc/jmx-monitoring-stacks@f376263fc6d7 jmxexporter-prometheus-grafana/assets/grafana/provisioning/dashboards/kafka-topics-kraft.json |
 | `Infrastructure/node-exporter` | `rYdddlPWk` | grafana.com dashboard 1860 revision 45 (2026-04-11) |
-| `Infrastructure/opensearch-cluster` | `hyhome-opensearch-cluster` | monitoring-mixins opensearch/opensearch-cluster-overview.json (2026-06-11) |
-| `Infrastructure/opensearch-node` | `hyhome-opensearch-node` | monitoring-mixins opensearch/opensearch-node-overview.json (2026-06-11) |
-| `Infrastructure/opensearch-search-and-index` | `hyhome-opensearch-search` | monitoring-mixins opensearch/opensearch-search-and-index-overview.json (2026-06-11) |
 | `Infrastructure/postgresql` | `hyhome-postgres` | grafana.com dashboard 9628 revision 8 (2024-12-06) |
 | `Infrastructure/qdrant-overview` | `hyhome-qdrant` | grafana.com dashboard 24603 revision 1 (2025-12-25) |
 | `Infrastructure/redis` | `hyhome-redis` | oliver006/redis_exporter contrib/grafana_prometheus_redis_dashboard.json (= grafana.com 763 revision 6) |

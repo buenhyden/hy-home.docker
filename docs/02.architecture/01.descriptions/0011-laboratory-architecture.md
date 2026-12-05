@@ -1,13 +1,13 @@
 ---
 title: "Administration and Experimentation Architecture Description"
-version: "2.0.0"
+version: "2.1.0"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-05"
 layer: "architecture"
 artifact_id: "AD-0011"
 parent_ids:
@@ -47,10 +47,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 - **RedisInsight:** `admin`/`admin-data`; stores local connections/settings under
   `/data` and manages external Redis/Valkey targets. Target data remains owned by
   each target service. Current Compose does not declare `RI_ENCRYPTION_KEY`.
-- **Open Notebook:** `notebook`; stores local app data under `/app/data`,
-  connects to SurrealDB within the same `08-ai/open-notebook` package, and uses password/encryption-key Docker
-  Secrets. Provider/API egress is a distinct authorization boundary.
-- **SurrealDB:** the nested build in `infra/08-ai/open-notebook/surrealdb`, selected by `notebook` or `surrealdb`, persists Open Notebook records under `/mydata`; its host-port block remains commented out.
+- **Open Notebook:** the standalone LAB `labs/open-notebook/docker-compose.yml` (moved from HOME on 2026-12-05, SPEC-0276 TSK-0039), selected by its `lab-open-notebook` LAB profile; stores app data under the LAB data root, connects to its own SurrealDB on the LAB network, and uses LAB copies of its password/encryption-key secrets. It has no gateway route and is published only on the LAB bind address. Provider/API egress is a distinct authorization boundary.
+- **SurrealDB:** the nested build in `labs/open-notebook/surrealdb`, in the same LAB, persists Open Notebook records under `/mydata` and publishes no host port.
 - **MLflow:** `08-ai/mlflow` retains tracking and feature-owned DB provisioning under `mlops`/`data-science`; PostgreSQL metadata and SeaweedFS artifacts recover together. The browser uses ForwardAuth, while direct SDK access on all four declared networks lacks equivalent authentication.
 - **JupyterLab:** the standalone LAB `labs/jupyterlab/docker-compose.yml` (SPEC-0262), selected by its `jupyterlab` LAB profile, retains its token-file startup guard and UID1000 notebook workspace under the LAB data root. It has no gateway route and is published only on the LAB bind address.
 - **Non-goals:** this tier does not own primary Redis/Valkey backups, copied Docker
@@ -65,7 +63,7 @@ The former Laboratory capabilities now reside in their owning Data, Observabilit
 ###### Context
 <!-- core-payload-level:4 -->
 
-Operators reach Dozzle, RedisInsight and Open Notebook through the gateway; Dozzle reads the Docker API/logs, RedisInsight connects to Redis/Valkey targets, and Open Notebook calls approved model/provider APIs and persists records in SurrealDB.
+Operators reach Dozzle and RedisInsight through the gateway and the Open Notebook LAB on the LAB bind address; Dozzle reads the Docker API/logs, RedisInsight connects to Redis/Valkey targets, and Open Notebook calls approved model/provider APIs and persists records in SurrealDB.
 
 ##### Constraints
 
@@ -81,7 +79,7 @@ flowchart LR
   Admin --> Gateway
   Gateway --> Dozzle --> DockerAPI[Docker API/logs]
   Gateway --> RedisInsight --> Targets[Redis/Valkey targets]
-  Gateway --> Notebook[Open Notebook]
+  Admin --> Notebook[Open Notebook LAB]
   Notebook --> SurrealDB[(SurrealDB /mydata)]
   Notebook --> Providers[approved model/provider APIs]
 ```
@@ -90,7 +88,7 @@ flowchart LR
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| Gateway routes to Dozzle, RedisInsight and Open Notebook | Gateway | Operators | The description links no contract for this interface. | The description records no failure handling for this interface. |
+| Gateway routes to Dozzle and RedisInsight | Gateway | Operators | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Docker API and log streams | Docker API/logs through a read-only socket | Dozzle | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Redis/Valkey target connections | External Redis/Valkey targets | RedisInsight | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Model and provider API requests | Approved model/provider APIs | Open Notebook | The description links no contract for this interface. | The description records no failure handling for this interface. |
@@ -98,9 +96,9 @@ flowchart LR
 | MLflow browser route and SDK access | MLflow | Browsers and SDK clients on the four declared networks | ForwardAuth for the browser route only | The description records service-level recovery only: PostgreSQL metadata and SeaweedFS artifacts recover together. |
 | JupyterLab LAB bind address | JupyterLab | The description names no consumer for this interface. | The description links no contract for this interface. | The description records no failure handling for this interface. |
 
-- Gateway routes operators to Dozzle, RedisInsight and Open Notebook per the Building Blocks diagram; JupyterLab has no gateway route and is published only on the LAB bind address.
+- Gateway routes operators to Dozzle and RedisInsight per the Building Blocks diagram; the JupyterLab and Open Notebook LABs have no gateway route and is published only on the LAB bind address.
 - Dozzle uses native OIDC configuration with the tracked gateway controls; MLflow's browser uses ForwardAuth.
-- Open Notebook uses password/encryption-key Docker Secrets and connects to SurrealDB within the `08-ai/open-notebook` package.
+- Open Notebook uses LAB copies of its password/encryption-key secrets and connects to SurrealDB within the `labs/open-notebook` LAB.
 
 #### Runtime Behavior
 
@@ -119,9 +117,9 @@ narrow profile must not grant another tool's target or API access.
 
 `admin` selects Dozzle and RedisInsight; `admin-logs`/`admin-data` select each
 separately. Dozzle has its own Observability Compose leaf, included by the
-root. `notebook` selects Open Notebook and nested SurrealDB in the root
-project, and `surrealdb` selects only the database. ADR-0062 plans moving both
-to a standalone LAB. `mlops` and `data-science` select MLflow and its
+root. Open Notebook and SurrealDB are the standalone `labs/open-notebook` LAB,
+moved from HOME on 2026-12-05 as ADR-0062 planned; its promotion record has
+`kind: add`. `mlops` and `data-science` select MLflow and its
 provisioner. JupyterLab is the standalone `labs/jupyterlab` LAB; its promotion
 record has `kind: undecided`.
 
@@ -178,14 +176,14 @@ Runtime flows are independent: selecting one narrow profile must not grant anoth
 The description reflects the current tree at its `updated` date and history lives in Git. Operations guides:
 
 - [Dozzle operations](../../05.operations/01.guides/07.observability/0072-dozzle.md)
-- [Open Notebook operations](../../05.operations/01.guides/09.ai-and-search/0073-open-notebook.md)
+- [Open Notebook operations](../../05.operations/01.guides/15.labs/0073-open-notebook.md)
 - [RedisInsight operations](../../05.operations/01.guides/05.databases-and-storage/0076-redisinsight.md)
 - Retired ADR-0011 (number reserved in the Registry; body in version history)
   selected Homer, Portainer, RedisInsight, Dozzle and Open Notebook with SurrealDB
   for the former `11-laboratory` tier, and recorded that the Docker socket
   exposure needs SSO access control. It was deprecated on 2026-10-29 when
-  SPEC-0197 removed that tier and deleted on 2026-11-04. RedisInsight, Dozzle and
-  Open Notebook with SurrealDB remain current under this description; Homer and
+  SPEC-0197 removed that tier and deleted on 2026-11-04. RedisInsight and Dozzle remain
+  current under this description, Open Notebook with SurrealDB as a LAB; Homer and
   Portainer have no current service.
 
 ## 적용과 확인

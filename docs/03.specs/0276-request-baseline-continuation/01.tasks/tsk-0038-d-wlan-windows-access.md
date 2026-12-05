@@ -1,6 +1,6 @@
 ---
 title: "D-WLAN Windows Service Access Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -75,6 +75,12 @@ On 2026-12-05 (KST) the user asked, in this chat, to run `prompts/docker/03_D-WL
 - Windows-side checks (DNS answers, the served chain against the HOME root CA, the route-matched refusals of `b-acceptance.ps1` and the 4322 deny) need the owner on Windows .22 (D-WLAN-H02). Positive work with real credentials stays with each consumer's track (D-CLIENT for Hermes and OpenClaw, D-AGENT for agents, D-N8N for n8n).
 - No Windows consumer is confirmed for the optional or raw services (Kafka, Neo4j Bolt, OpenSearch, Registry, Pact Broker, Mailpit, WireMock, Pyroscope, open-notebook API); they stay as they are until one is named.
 - No live router, guard or database change was made.
+- Owner decisions of 2026-12-05: OpenSearch and open-notebook left HOME (SPEC-0276 TSK-0039). The single-node OpenSearch and its Dashboards are retired, and open-notebook with SurrealDB is the `labs/open-notebook` LAB, so their interface rows left the ledger and neither is a Windows consumer question any more.
+- Owner decisions of 2026-12-05: Neo4j stays in the root. Neo4j 5.26 community has a vector index, which makes it usable for RAG and GraphRAG with the running services (Ollama embeddings on .22, n8n and the planned Wiki worker). It has no consumer today and runs on `edge_net` only with no plugins, so a consumer's network, role and Bolt route are designed when one is named. WireMock moves to `labs/` in a separate follow-up PR.
+
+###### Kafka design note (design only)
+
+Kafka is considered for Windows .22 but is not opened. When a consumer and its topics are named (POL-0111-R6), the design is: a dedicated broker listener on 192.168.0.13; TLS with SASL/SCRAM and one SCRAM identity per client; an advertised listener that names that address; a LAN guard rule admitting only 192.168.0.22 to that port; per-topic ACLs for each client; and no catch-all route on 443. Nothing of this is implemented here.
 
 #### Verification Evidence
 
@@ -91,6 +97,7 @@ On 2026-12-05 (KST) the user asked, in this chat, to run `prompts/docker/03_D-WL
 | E07 | AC-0041 | W40 | observation | Linux .13, 2026-12-05, `main` `dcdd1ef6e`, the 36 registered LAN host names | curl with `--resolve` to 192.168.0.13:443 and the system CA, no credentials | Request `/` and record status and TLS verification | 0 | PASS | 36 of 36 verify TLS; 200 (3), 302 or 307 SSO or login redirects (18), 401 (1) and 403 (1) route-matched refusals, 404 on seven API-only hosts with no `/` route and on six optional services that do not run (flower, neo4j, open-notebook, opensearch, opensearch-dashboard, pushgateway). This is Linux-side routing and TLS only; Windows DNS and trust are D-WLAN-H02 | true | - |
 | E08 | AC-0041 | W40 | automated | New port-coverage test against `b-acceptance.ps1` before 4322 was added | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_interface_policy` | 1 | FAIL | Witnessed RED: the guard drops 4322 but the Windows script did not probe it | true | - |
 | E09 | AC-0041 | W40 | automated | Branch `feat/d-wlan-h02-script` with 4322 in the port list | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_interface_policy` | 0 | PASS | 13 tests OK; every port in `lan-port-guard.sh` is probed from Windows | true | E08 |
+| E10 | AC-0041 | W40 | observation | Windows .22, 2026-12-05, `main` `e0091c5d7`, run by the owner | PowerShell | `b-acceptance.ps1` | 0 | PASS | Owner-reported 70 PASS and 0 FAIL; the script probes every guard port including 4322 (E09). D-WLAN-H02 is done | true | - |
 
 ##### Resolution Links
 
@@ -102,11 +109,11 @@ E04 resolves E02 and E03 with the same suite after the ledger fix. E09 resolves 
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0041 | accept | pending | E01,E04,E05,E06,E07,E09 | #remaining-conditions | - | @buenhyden | - |
+| AC-0041 | accept | pending | E01,E04,E05,E06,E07,E09,E10 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- D-WLAN-H02 (owner on Windows .22): run `b-acceptance.ps1` on the current `main` (it now probes 4322); `Resolve-DnsName` for each registered name answering 192.168.0.13; the served chain against the HOME root CA; `Test-NetConnection` refused on 3100, 3200, 4317, 4318, 4322 and 26379 and open on 443. NOT_RUN.
+- D-WLAN-H02 (owner on Windows .22): done; `b-acceptance.ps1` on `main` `e0091c5d7` reported 70 PASS and 0 FAIL (E10), and the ledger's 4322 row now records the observed deny.
 - D-WLAN-H01 (D-WDB): the TLS route, roles and SQL acceptance for dev-pg and mng-pg (DB-A01, DB-A02).
 - HERMES-MOVE-H01 and D-CLIENT: the Hermes webhook's A admission, the old Hermes loopbacks (8890, 4320, 11235) and the `CL-HERMES-A` client end with the Hermes cutover.
 - Owner acceptance of AC-0041 is pending.
@@ -119,7 +126,7 @@ The interface ledger rows and handoffs D-WLAN-H01 and H02, the checker's D-WDB o
 
 ##### Next Owner
 
-@buenhyden for D-WLAN-H02 on Windows .22 and AC-0041; D-WDB (`prompts/docker/04_D-WDB.md`) for D-WLAN-H01.
+@buenhyden for AC-0041; D-WDB (`prompts/docker/04_D-WDB.md`) for D-WLAN-H01.
 
 ## 적용과 확인
 

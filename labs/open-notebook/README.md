@@ -1,13 +1,13 @@
 ---
 title: "Open Notebook"
-version: "2.0.0"
+version: "3.0.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-05"
 created: "2026-05-09"
 ---
 
@@ -41,7 +41,7 @@ created: "2026-05-09"
 
 Open Notebook은 로컬 지식 워크플로우를 위한 admin/laboratory 노트북 인터페이스를 제공합니다. 이 스택은 `open_notebook` 애플리케이션과 영속화 전용 `surrealdb` 데이터베이스 백엔드를 함께 실행하며 둘은 `ai_net`으로 상호 연결됩니다.
 
-Lifecycle: **OPTIONAL**. 루트 Compose가 이 정의를 include하며 명시적 프로필(`notebook`, `surrealdb`)이 활성화를 제어합니다.
+Lifecycle: **LAB**. 2026-12-05 HOME 루트 Compose에서 빠져 독립 LAB이 되었습니다(SPEC-0276 TSK-0039). 루트는 이 정의를 include하지 않으며 `lab.py`와 `lab-open-notebook` 프로필로만 켭니다. HOME의 예전 데이터 디렉터리는 소유자가 정할 때까지 그대로 둡니다.
 
 ###### Audience
 <!-- core-payload-level:4 -->
@@ -53,8 +53,8 @@ Lifecycle: **OPTIONAL**. 루트 Compose가 이 정의를 include하며 명시적
 <!-- core-payload-level:4 -->
 
 - `open_notebook`과 `surrealdb`의 Docker Compose 정의.
-- `${DEFAULT_MANAGEMENT_DIR}` 하위의 로컬 영속 볼륨(`open-notebook-data`, `surrealdb-data`).
-- Traefik 라우팅, admin IP allowlist, 애플리케이션 비밀번호를 통한 Open Notebook의 게이트웨이 노출.
+- `${LAB_DATA_DIR}/open-notebook/` 하위의 LAB 영속 볼륨(`open-notebook-data`, `surrealdb-data`).
+- gateway route 없이 `LAB_HOST_BIND_IP`에만 게시하는 UI·API와 애플리케이션 비밀번호.
 - 노트북 비밀번호, 암호화 키, 데이터베이스 자격 증명용 Docker Secret 사용.
 - 커스텀 SurrealDB 런타임용 다단계 빌드 컨텍스트(`surrealdb/Dockerfile`).
 
@@ -87,35 +87,35 @@ open-notebook/
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| API `127.0.0.1:${OPEN_NOTEBOOK_API_URL:-5055}:5055` | `open_notebook` | 이 README는 소비자를 기록하지 않는다. | loopback에서만 응답하는 API 호스트 게시이며 내부 listener를 변경하지 않는다. | 헬스체크가 `127.0.0.1:5055/health`의 HTTP 200을 검사한다. |
-| `https://open-notebook.${DEFAULT_URL}` | `open_notebook`(web `8502`) | 허용된 CIDR 범위의 사용자 | `websecure`에서 `gateway-standard-chain@file`, `open-notebook-admin-ip@docker`, `large-body@file`을 거치며 공유 SSO 없이 비밀번호로 로그인한다. | 이 README는 실패 처리를 기록하지 않는다. |
-| `ws://surrealdb:8000/rpc` | `surrealdb`(`ai_net` 내부 `expose: 8000`) | `open_notebook` | `surreal_db_password`로 데이터베이스 연결을 수립하며 승인된 호환 경계는 SurrealDB v2이다. | Open Notebook은 HTTP `is-ready` 통과까지 대기하며 시작 실패 시 SurrealDB 로그를 확인한다. |
+| API `${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_OPEN_NOTEBOOK_API_HOST_PORT:-18099}:5055` | `open_notebook` | 이 README는 소비자를 기록하지 않는다. | LAB bind 주소에서만 응답하는 API 게시이며 내부 listener를 변경하지 않는다. | 헬스체크가 `127.0.0.1:5055/health`의 HTTP 200을 검사한다. |
+| UI `${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_OPEN_NOTEBOOK_HOST_PORT:-18098}:8502` | `open_notebook`(web `8502`) | LAB 운영자 | gateway route 없이 Open Notebook 비밀번호로 로그인한다. | 이 README는 실패 처리를 기록하지 않는다. |
+| `ws://surrealdb:8000/rpc` | `surrealdb`(`lab_open_notebook_net` 내부 `expose: 8000`) | `open_notebook` | `surreal_db_password`로 데이터베이스 연결을 수립하며 승인된 호환 경계는 SurrealDB v2이다. | Open Notebook은 HTTP `is-ready` 통과까지 대기하며 시작 실패 시 SurrealDB 로그를 확인한다. |
 
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-`open_notebook`은 `127.0.0.1:${OPEN_NOTEBOOK_API_URL:-5055}`로 API를 게시하고 `surrealdb`는 `ai_net` 내부 `8000`을 `expose`만 합니다. 서비스·환경 변수·DB 호환 경계는 아래와 같습니다.
+`open_notebook`은 UI·API를 `LAB_HOST_BIND_IP`에만 게시하고 `surrealdb`는 `lab_open_notebook_net` 내부 `8000`을 `expose`만 합니다. 서비스·환경 변수·DB 호환 경계는 아래와 같습니다.
 
 ###### Services
 <!-- core-payload-level:4 -->
 
 | Service | Profiles | Networks | Host ports | Volumes | Secrets |
 | --- | --- | --- | --- | --- | --- |
-| `open_notebook` | `notebook` | `ai_net`, `edge_net` | `127.0.0.1:${OPEN_NOTEBOOK_API_URL:-5055}:5055` | `open-notebook-data:/app/data` | `surreal_db_password`, `open_notebook_password`, `open_notebook_encryption_key` |
-| `surrealdb` | `notebook`, `surrealdb` | `ai_net` | 없음 (`expose: 8000`) | `surrealdb-data:/mydata` | `surreal_db_password` |
+| `open_notebook` | `lab-open-notebook` | `lab_open_notebook_net` | `${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_OPEN_NOTEBOOK_HOST_PORT:-18098}:8502`, `${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_OPEN_NOTEBOOK_API_HOST_PORT:-18099}:5055` | `open-notebook-data:/app/data` | `surreal_db_password`, `open_notebook_password`, `open_notebook_encryption_key` (LAB 사본) |
+| `surrealdb` | `lab-open-notebook` | `lab_open_notebook_net` | 없음 (`expose: 8000`) | `surrealdb-data:/mydata` | `surreal_db_password` (LAB 사본) |
 
 ###### Environment Variables
 <!-- core-payload-level:4 -->
 
 | Variable | Required | Service | Description |
 | --- | :---: | --- | --- |
-| `SURREALDB_USERNAME` | Yes | `open_notebook`, `surrealdb` | SurrealDB용 데이터베이스 사용자명 |
-| `SURREALDB_NAMESPACE` | Yes | `open_notebook` | Open Notebook이 사용하는 네임스페이스 |
-| `SURREALDB_DATABASE` | Yes | `open_notebook` | 네임스페이스 내 데이터베이스명 |
-| `DEFAULT_URL` | Yes | `open_notebook` | Traefik 라우팅용 기본 도메인 |
-| `DEFAULT_MANAGEMENT_DIR` | Yes | Global | 영속 바인드 마운트용 기본 호스트 디렉터리 |
-| `OPEN_NOTEBOOK_API_URL` | No | `open_notebook` | API용 loopback 호스트 게시 포트 (기본값: 5055); 내부 listener를 변경하지 않음 |
-| `ADMIN_UI_ALLOWED_CIDRS` | No | Traefik | admin 엔드포인트용 IP allowlist |
+| `LAB_OPEN_NOTEBOOK_SURREALDB_USERNAME` | No | `open_notebook`, `surrealdb` | SurrealDB 사용자명(기본 `surrealdb_admin`) |
+| `LAB_OPEN_NOTEBOOK_SURREALDB_NAMESPACE` | No | `open_notebook` | Open Notebook이 사용하는 네임스페이스(기본 `open_notebook`) |
+| `LAB_OPEN_NOTEBOOK_SURREALDB_DATABASE` | No | `open_notebook` | 네임스페이스 내 데이터베이스명(기본 `open_notebook`) |
+| `LAB_OPEN_NOTEBOOK_OLLAMA_BASE_URL` | Yes | `open_notebook` | 승인된 Ollama endpoint |
+| `LAB_DATA_DIR` | Yes | Global | LAB 영속 바인드 마운트 루트 |
+| `LAB_OPEN_NOTEBOOK_HOST_PORT`, `LAB_OPEN_NOTEBOOK_API_HOST_PORT` | No | `open_notebook` | UI·API의 LAB 게시 포트(기본 18098, 18099); 내부 listener를 변경하지 않음 |
+| `LAB_HOST_BIND_IP` | No | Global | LAB 게시 주소(기본 `127.0.0.1`) |
 
 ###### Database Compatibility
 <!-- core-payload-level:4 -->
@@ -127,12 +127,12 @@ open-notebook/
 ###### Security Boundary
 <!-- core-payload-level:4 -->
 
-UI는 Traefik 라우트로만 열리고 비밀은 Docker Secret `surreal_db_password`·`open_notebook_password`·`open_notebook_encryption_key`로 주입합니다. 세부는 아래와 같습니다.
+UI·API는 LAB bind 주소에만 게시되고 비밀은 `secrets/labs/open-notebook/`의 LAB 사본(`surreal_db_password`·`open_notebook_password`·`open_notebook_encryption_key`, LAB-042~044)으로 주입합니다. 세부는 아래와 같습니다.
 
-###### Traefik Routing
+###### LAB 게시
 <!-- core-payload-level:4 -->
 
-Open Notebook은 `gateway-standard-chain@file`, `open-notebook-admin-ip@docker`, `large-body@file`을 사용해 `websecure`에서 Traefik으로 라우팅됩니다. 공유 SSO는 의도적으로 없으며(소유자 결정, 커밋 `b90b74837`) 접근은 CIDR allowlist와 Open Notebook 비밀번호로 제어합니다.
+Open Notebook LAB은 gateway route가 없습니다(`traefik.enable: 'false'`). 공유 SSO도 없으며 접근은 LAB bind 주소와 Open Notebook 비밀번호로 제어합니다.
 내부 API `5055`와 web `8502`는 Open Notebook v1.15.0의 제품 계약이라 override하지 않습니다. Ollama endpoint 정합성은 저장된 모델 등록 완료로 집계하지 않습니다.
 
 ###### Secret Management
@@ -146,23 +146,23 @@ Open Notebook은 `gateway-standard-chain@file`, `open-notebook-admin-ip@docker`,
 
 ##### Prerequisites
 
-런타임 이미지 고정 값은 [Compose](docker-compose.yml)와 참조된 Dockerfile에 선언되어 있습니다. [버전 레지스트리](../../tech-stack.versions.json)는 파생된 Compose 이미지 프로젝션입니다.
+런타임 이미지 고정 값은 [Compose](docker-compose.yml)와 참조된 Dockerfile에 선언되어 있습니다. [버전 레지스트리](../../infra/tech-stack.versions.json)는 파생된 Compose 이미지 프로젝션입니다.
 
 | Component | Image / Source | Purpose |
 | --- | --- | --- |
-| `open_notebook` | [declared runtime image](../../tech-stack.versions.json) | 노트북 UI 및 API 런타임 |
+| `open_notebook` | [declared runtime image](../../infra/tech-stack.versions.json) | 노트북 UI 및 API 런타임 |
 | `surrealdb` | [Dockerfile](surrealdb/Dockerfile) | 로컬 메타데이터 및 노트북 영속화(Open Notebook 호환을 위해 SurrealDB v2에 고정) |
 
 ###### Image Tag Review
 <!-- core-payload-level:4 -->
 
-- `infra/08-ai/open-notebook/docker-compose.yml`은 현재 [declared runtime image](../../tech-stack.versions.json)를 사용합니다. latest에 가까운 태그입니다.
+- `labs/open-notebook/docker-compose.yml`은 현재 [declared runtime image](../../infra/tech-stack.versions.json)를 사용합니다. latest에 가까운 태그입니다.
 - 이 태그는 `infra/image-tag-policy.exceptions.json`에 등록되어 매월 Laboratory Operator가 검토합니다. 이후 승인된 작업이 안정 태그를 고정하거나 예외를 제거하지 않는 한 그대로 유지합니다.
 
 ##### Selected Start
 
-1. `HYHOME_COMPOSE_PROFILES="notebook" bash scripts/validation/validate-docker-compose.sh`로 루트에서 활성화되는 laboratory 프로필을 검증합니다.
-2. `notebook` 프로필이 의도적으로 선택된 경우에만 시작합니다. `admin`은 더 이상 Open Notebook이나 SurrealDB를 선택하지 않습니다.
+1. `python3 scripts/operations/lab.py check open-notebook`으로 LAB 구성과 격리를 검증합니다.
+2. `lab.py`로 `lab-open-notebook` 프로필을 의도적으로 켤 때만 시작합니다. HOME 프로필(`admin` 등)로는 켜지지 않습니다.
 3. 허용된 CIDR 범위에서 `https://open-notebook.${DEFAULT_URL}`로 Open Notebook UI에 접속해 Open Notebook 비밀번호로 로그인합니다. 이 라우트는 의도적으로 공유 SSO 미들웨어를 사용하지 않습니다. API 호스트 포트는 loopback에서만 응답합니다.
 4. floating 이미지 사용은 `infra/image-tag-policy.exceptions.json`을 통해 계속 검토합니다.
 5. 자격 증명의 원본은 Docker Secret으로 관리하며 평문 값을 커밋하지 않습니다. 현재 시작 스크립트는 일부 값을 런타임 프로세스 환경으로 내보내므로 환경 덤프를 증거로 수집하지 않습니다.
@@ -172,9 +172,9 @@ Open Notebook은 `gateway-standard-chain@file`, `open-notebook-admin-ip@docker`,
 ##### Readiness
 
 - Compose 또는 설정 참조를 변경한 후에는 `bash scripts/hardening/check-all-hardening.sh 08-ai`를 실행합니다.
-- 루트에서 활성화되는 laboratory 프로필을 검증하려면 `HYHOME_COMPOSE_PROFILES="notebook" bash scripts/validation/validate-docker-compose.sh`를 실행합니다.
+- LAB 구성과 격리를 검증하려면 `python3 scripts/operations/lab.py check open-notebook`을 실행합니다.
 - 서비스 문서와 운영 링크를 동기화하려면 `python3 scripts/validation/run-ci-gate.py --profile changed`를 실행합니다.
-- 승인된 실행 환경에서 `docker compose --profile notebook logs --tail=200 open_notebook`으로 상태를 점검합니다. 로그나 `/app/data` 디렉터리 존재만으로 영속화·복구 성공을 입증하지는 못합니다.
+- 승인된 실행 환경에서 `docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook logs --tail=200 open_notebook`으로 상태를 점검합니다. 로그나 `/app/data` 디렉터리 존재만으로 영속화·복구 성공을 입증하지는 못합니다.
 - `http://127.0.0.1:8000`은 SurrealDB 컨테이너 내부 헬스체크 대상입니다. 호스트 포트는 게시하지 않으며 이 응답이 애플리케이션 인증·쿼리 성공을 대신하지 않습니다.
 
 ##### Failure Handling
@@ -182,17 +182,17 @@ Open Notebook은 `gateway-standard-chain@file`, `open-notebook-admin-ip@docker`,
 ###### Runbook Links
 <!-- core-payload-level:4 -->
 
-- **Guide**: Open Notebook usage guide (`docs/05.operations/01.guides/09.ai-and-search/0073-open-notebook.md`)
-- **Policy**: Open Notebook operations policy (`docs/05.operations/02.policies/09.ai-and-search/0073-open-notebook.md`)
-- **Runbook**: Open Notebook recovery runbook (`docs/05.operations/03.runbooks/09.ai-and-search/0073-open-notebook.md`)
-- **SurrealDB Guide**: SurrealDB usage guide (`docs/05.operations/01.guides/05.databases-and-storage/0080-surrealdb.md`)
-- **SurrealDB Policy**: SurrealDB operations policy (`docs/05.operations/02.policies/05.databases-and-storage/0080-surrealdb.md`)
-- **SurrealDB Runbook**: SurrealDB recovery runbook (`docs/05.operations/03.runbooks/05.databases-and-storage/0080-surrealdb.md`)
-- [Image tag exceptions](../../image-tag-policy.exceptions.json)
-- [Documentation index](../../../docs/README.md)
-- [Infrastructure index](../../README.md)
+- **Guide**: Open Notebook usage guide (`docs/05.operations/01.guides/15.labs/0073-open-notebook.md`)
+- **Policy**: Open Notebook operations policy (`docs/05.operations/02.policies/15.labs/0073-open-notebook.md`)
+- **Runbook**: Open Notebook recovery runbook (`docs/05.operations/03.runbooks/15.labs/0073-open-notebook.md`)
+- **SurrealDB Guide**: SurrealDB usage guide (`docs/05.operations/01.guides/15.labs/0080-surrealdb.md`)
+- **SurrealDB Policy**: SurrealDB operations policy (`docs/05.operations/02.policies/15.labs/0080-surrealdb.md`)
+- **SurrealDB Runbook**: SurrealDB recovery runbook (`docs/05.operations/03.runbooks/15.labs/0080-surrealdb.md`)
+- [Image tag exceptions](../../infra/image-tag-policy.exceptions.json)
+- [Documentation index](../../docs/README.md)
+- [Infrastructure index](../../infra/README.md)
 
-런타임 고정 값은 Compose/Dockerfile 선언이 소유하고 [파생된 Compose 이미지 프로젝션](../../tech-stack.versions.json)으로 드리프트를 검증합니다.
+런타임 고정 값은 Compose/Dockerfile 선언이 소유하고 [파생된 Compose 이미지 프로젝션](../../infra/tech-stack.versions.json)으로 드리프트를 검증합니다.
 
 ###### Observability and Recovery
 <!-- core-payload-level:4 -->
@@ -208,18 +208,18 @@ Open Notebook은 `gateway-standard-chain@file`, `open-notebook-admin-ip@docker`,
 
 | Field | Evidence |
 | --- | --- |
-| Purpose | `08-ai`의 Open Notebook 서비스 leaf; 서비스: `open_notebook`, `surrealdb`; [root docker-compose.yml](../../../docker-compose.yml) -> `infra/08-ai/open-notebook/docker-compose.yml` 경로로 루트 include가 활성화됨 |
+| Purpose | 독립 LAB Open Notebook; 서비스: `open_notebook`, `surrealdb`; 루트가 include하지 않음 |
 | Config files | `docker-compose.yml`, `surrealdb/Dockerfile`, `surrealdb/docker-entrypoint.sh` |
-| Config values | 환경 변수 키: `SURREALDB_USERNAME`, `SURREALDB_NAMESPACE`, `SURREALDB_DATABASE`, `OPEN_NOTEBOOK_PASSWORD_FILE`, `OPEN_NOTEBOOK_ENCRYPTION_KEY_FILE`, `API_URL`, `SURREAL_URL`, `SURREAL_USER`, `OLLAMA_API_BASE`; 프로필: `notebook`, `surrealdb` |
-| Compose linkage | [root docker-compose.yml](../../../docker-compose.yml) -> `infra/08-ai/open-notebook/docker-compose.yml` 경로로 루트 include가 활성화됨 |
-| Networks | `ai_net`, `edge_net` |
+| Config values | 환경 변수 키: `LAB_OPEN_NOTEBOOK_SURREALDB_USERNAME`, `LAB_OPEN_NOTEBOOK_SURREALDB_NAMESPACE`, `LAB_OPEN_NOTEBOOK_SURREALDB_DATABASE`, `OPEN_NOTEBOOK_PASSWORD_FILE`, `OPEN_NOTEBOOK_ENCRYPTION_KEY_FILE`, `API_URL`, `SURREAL_URL`, `SURREAL_USER`, `OLLAMA_API_BASE`; 프로필: `lab-open-notebook` |
+| Compose linkage | Compose project `hy-home-lab-open-notebook`; `lab.py`가 `labs/open-notebook/docker-compose.yml`을 단독으로 렌더링함 |
+| Networks | `lab_open_notebook_net` |
 | Volumes | `open-notebook-data:/app/data`, `surrealdb-data:/mydata` |
-| Ports | Loopback 호스트 게시값 `OPEN_NOTEBOOK_API_URL`은 내부 API `5055`에만 연결됨; 내부 web listener와 Traefik backend는 제품 고정 `8502`; SurrealDB 내부 포트 `8000`은 `expose`로 노출 |
-| Labels | `hy-home.tier`, `traefik.enable`, `traefik.http.routers.open-notebook.rule`, `traefik.http.routers.open-notebook.entrypoints`, `traefik.http.routers.open-notebook.tls`, `traefik.http.middlewares.open-notebook-admin-ip.ipallowlist.sourcerange`, `traefik.http.routers.open-notebook.middlewares`, `traefik.http.services.open-notebook.loadbalancer.server.port` |
+| Ports | UI `8502`와 API `5055`는 `LAB_HOST_BIND_IP`의 `LAB_OPEN_NOTEBOOK_HOST_PORT`·`LAB_OPEN_NOTEBOOK_API_HOST_PORT`에만 게시; SurrealDB 내부 포트 `8000`은 `expose`로 노출 |
+| Labels | `hy-home.tier: lab`, `traefik.enable: 'false'` |
 | Secret refs | 이름: `surreal_db_password`, `open_notebook_password`, `open_notebook_encryption_key`; 마운트: `/run/secrets/surreal_db_password`, `/run/secrets/open_notebook_password`, `/run/secrets/open_notebook_encryption_key` |
 | Healthcheck | `open_notebook`은 제한된 Python 요청으로 `127.0.0.1:5055/health`의 HTTP 200을 검사함. 이는 API/startup readiness이며 DB·모델 등록·사용자 기능 완료 증거가 아님 |
-| Operations | Guide (`docs/05.operations/01.guides/09.ai-and-search/0073-open-notebook.md`), Policy (`docs/05.operations/02.policies/09.ai-and-search/0073-open-notebook.md`), Runbook (`docs/05.operations/03.runbooks/09.ai-and-search/0073-open-notebook.md`) |
-| Validation | [check-all-hardening.sh](../../../scripts/hardening/check-all-hardening.sh) `08-ai` tier; [validate-docker-compose.sh](../../../scripts/validation/validate-docker-compose.sh) 루트 `notebook` 프로필; [run-ci-gate.py](../../../scripts/validation/run-ci-gate.py) (`python3 scripts/validation/run-ci-gate.py --profile changed`) |
+| Operations | Guide (`docs/05.operations/01.guides/15.labs/0073-open-notebook.md`), Policy (`docs/05.operations/02.policies/15.labs/0073-open-notebook.md`), Runbook (`docs/05.operations/03.runbooks/15.labs/0073-open-notebook.md`) |
+| Validation | [check-all-hardening.sh](../../scripts/hardening/check-all-hardening.sh) `08-ai` tier의 LAB 검사; `python3 scripts/operations/lab.py check open-notebook`; [run-ci-gate.py](../../scripts/validation/run-ci-gate.py) (`python3 scripts/validation/run-ci-gate.py --profile changed`) |
 | Troubleshooting | 하드닝 점검부터 시작한 뒤 서비스 로그와 연결된 운영/런북 근거를 확인합니다. |
 
 ## 적용과 확인

@@ -103,7 +103,6 @@ services:
         bind: {create_host_path: false}
       - prometheus-data:/prometheus:rw
     secrets:
-      - opensearch_exporter_password
       - openbao_token
       - qdrant_read_only_api_key
       - grafana_metrics_password

@@ -1,13 +1,13 @@
 ---
 title: "04-Data Optimization Hardening Usage Guide"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "GDE-0030"
 parent_ids:
@@ -125,7 +125,7 @@ data-copy나 cleanup 명령을 적용하지 않는다.
 
 ##### Expected Results
 
-- 대표 profile(`mng`, `dev-data`, `seaweedfs`, `storage`, `opensearch`, `graph`, `admin-data`)의 root render와 `bash scripts/hardening/check-all-hardening.sh 04-data`. 명령 순서는 RUN-0030이 소유한다.
+- 대표 profile(`mng`, `dev-data`, `seaweedfs`, `storage`, `graph`, `admin-data`)의 root render와 `bash scripts/hardening/check-all-hardening.sh 04-data`. 명령 순서는 RUN-0030이 소유한다.
 
 #### Troubleshooting
 

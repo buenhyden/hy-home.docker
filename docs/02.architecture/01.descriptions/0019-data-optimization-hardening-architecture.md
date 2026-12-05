@@ -1,13 +1,13 @@
 ---
 title: "Data Optimization and Hardening Architecture"
-version: "2.0.0"
+version: "2.1.0"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-05"
 layer: "architecture"
 artifact_id: "AD-0019"
 parent_ids:
@@ -76,7 +76,6 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
 - Development databases: `dev-db` (PostgreSQL and Valkey with provisioners
   and exporters)
 - Management database: `mng-db`
-- Search: OpenSearch
 - Object storage: SeaweedFS
 - Specialized: Neo4j, Qdrant
 - Administration: RedisInsight
@@ -96,7 +95,6 @@ common optimization, secret, healthcheck, and network contract in Compose.
 | SQL (PostgreSQL in `dev-db` and `mng-db`) | PostgreSQL in `dev-db` and `mng-db` | Services that connect to the data tier | The description links no contract for this interface. | Per-engine recovery is owned by the [Data hardening runbook](../../05.operations/03.runbooks/05.databases-and-storage/0030-data-optimization-hardening.md). |
 | Redis/Valkey protocol | Valkey in `dev-db` and `mng-db` | Services that connect to the data tier | The description links no contract for this interface. | Per-engine recovery is owned by the [Data hardening runbook](../../05.operations/03.runbooks/05.databases-and-storage/0030-data-optimization-hardening.md). |
 | S3-compatible object storage | SeaweedFS | Services that connect to the data tier | The description links no contract for this interface. | Per-engine recovery is owned by the [Data hardening runbook](../../05.operations/03.runbooks/05.databases-and-storage/0030-data-optimization-hardening.md). |
-| Search protocol | OpenSearch | Services that connect to the data tier | The description links no contract for this interface. | Per-engine recovery is owned by the [Data hardening runbook](../../05.operations/03.runbooks/05.databases-and-storage/0030-data-optimization-hardening.md). |
 | Vector protocol | Qdrant | Services that connect to the data tier | The description links no contract for this interface. | Per-engine recovery is owned by the [Data hardening runbook](../../05.operations/03.runbooks/05.databases-and-storage/0030-data-optimization-hardening.md). |
 | Graph protocol | Neo4j | Services that connect to the data tier | The description links no contract for this interface. | Per-engine recovery is owned by the [Data hardening runbook](../../05.operations/03.runbooks/05.databases-and-storage/0030-data-optimization-hardening.md). |
 | Compose secret credential supply | `03-security` layer | Data tier engines | Compose secret contract | The description records no failure handling for this interface. |

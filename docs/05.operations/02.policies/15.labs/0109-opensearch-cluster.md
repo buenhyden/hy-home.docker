@@ -1,13 +1,13 @@
 ---
 title: "OpenSearch Cluster LAB Operations Policy"
-version: "1.0.2"
+version: "1.1.0"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "POL-0109"
 parent_ids:
@@ -60,8 +60,8 @@ LAB 전용 `opensearch-cluster` profile과 project `hy-home-lab-opensearch`에 �
 <!-- core-payload-level:4 -->
 
 [LAB Promotion Policy](../../02.policies/15.labs/0107-lab-promotion.md)는 HOME 단일
-node의 별도 퇴역과 독립 검색 LAB을 결정했다. LAB의 `replace-same` manifest는 교체 검토용
-후보이며 승인 근거로 쓰지 않는다. HOME 대체는 변경된 구조 결정의 승인과
+node의 퇴역(2026-12-05 완료, SPEC-0276 TSK-0039)과 독립 검색 LAB을 결정했다. LAB의 `add` manifest는 도입 검토용
+후보이며 승인 근거로 쓰지 않는다. HOME 도입은 변경된 구조 결정의 승인과
 [POL-0107](0107-lab-promotion.md)의 별도 Task를 요구한다.
 
 #### Rules

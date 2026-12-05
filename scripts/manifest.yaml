@@ -663,7 +663,7 @@ files:
   tests: []
 - path: scripts/lib/ops/_notebook_models_http.py
   kind: library
-  authority: docs/05.operations/03.runbooks/09.ai-and-search/0073-open-notebook.md
+  authority: docs/05.operations/03.runbooks/15.labs/0073-open-notebook.md
   lifecycle: active
   mutation: runtime
   consumers:
@@ -879,7 +879,7 @@ files:
   - tests/lib/hooks/test_agent_memory.py
 - path: scripts/lib/ops/notebook_models.py
   kind: library
-  authority: docs/05.operations/03.runbooks/09.ai-and-search/0073-open-notebook.md
+  authority: docs/05.operations/03.runbooks/15.labs/0073-open-notebook.md
   lifecycle: active
   mutation: runtime
   consumers:
@@ -1198,11 +1198,11 @@ files:
   - tests/validation/test_mng_pg_immediate_restore_rehearsal.py
 - path: scripts/operations/notebook-models.py
   kind: operations
-  authority: docs/05.operations/03.runbooks/09.ai-and-search/0073-open-notebook.md
+  authority: docs/05.operations/03.runbooks/15.labs/0073-open-notebook.md
   lifecycle: active
   mutation: runtime
   consumers:
-  - docs/05.operations/03.runbooks/09.ai-and-search/0073-open-notebook.md
+  - docs/05.operations/03.runbooks/15.labs/0073-open-notebook.md
   disposition: retain
   successor: null
   tests:

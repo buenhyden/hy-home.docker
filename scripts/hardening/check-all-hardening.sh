@@ -610,20 +610,19 @@ check_08_ai() {
   check_contains "$webui_compose" "target: openwebui_oidc_client_secret" "open-webui oidc secret missing"
   check_service_network "$webui_compose" "open-webui" "lab_open_webui_net"
   check_service_healthcheck "$webui_compose" "open-webui"
-  local open_notebook_compose="infra/08-ai/open-notebook/docker-compose.yml"
+  local open_notebook_compose="labs/open-notebook/docker-compose.yml"
   check_file "$open_notebook_compose"
-  # Owner decision b90b74837: Open Notebook relies on its own password plus the
-  # admin CIDR allowlist instead of shared SSO; see POL-0073.
-  check_contains "$open_notebook_compose" "traefik.http.routers.open-notebook.middlewares: gateway-standard-chain@file,open-notebook-admin-ip@docker,large-body@file" "open-notebook middleware chain mismatch"
-  check_contains "$open_notebook_compose" "127.0.0.1:\${OPEN_NOTEBOOK_API_URL:-5055}:5055" "open-notebook API host port must stay loopback-bound"
-  check_contains "$open_notebook_compose" "- 8502" "open-notebook web listener must stay fixed at 8502"
-  check_contains "$open_notebook_compose" "traefik.http.services.open-notebook.loadbalancer.server.port: '8502'" "open-notebook gateway backend must stay fixed at 8502"
+  # LAB since 2026-12-05 (SPEC-0276 TSK-0039): no gateway route, its own
+  # password, UI and API on the LAB bind address only.
+  check_contains "$open_notebook_compose" "traefik.enable: 'false'" "open-notebook LAB must have no gateway route"
+  check_contains "$open_notebook_compose" "\${LAB_HOST_BIND_IP:-127.0.0.1}:\${LAB_OPEN_NOTEBOOK_HOST_PORT:-18098}:8502" "open-notebook LAB UI must bind the LAB address"
+  check_contains "$open_notebook_compose" "\${LAB_HOST_BIND_IP:-127.0.0.1}:\${LAB_OPEN_NOTEBOOK_API_HOST_PORT:-18099}:5055" "open-notebook LAB API must bind the LAB address"
   check_not_contains "$open_notebook_compose" "OPEN_NOTEBOOK_WEB_URL" "open-notebook does not support a configurable web listener"
   check_contains "$open_notebook_compose" "condition: service_healthy" "open-notebook health-gated dependency missing"
   check_contains "$open_notebook_compose" "OPEN_NOTEBOOK_PASSWORD_FILE=/run/secrets/open_notebook_password" "open-notebook password secret file missing"
   check_contains "$open_notebook_compose" "OPEN_NOTEBOOK_ENCRYPTION_KEY_FILE=/run/secrets/open_notebook_encryption_key" "open-notebook encryption key secret file missing"
-  check_service_network "$open_notebook_compose" "open_notebook" "ai_net"
-  check_service_network "$open_notebook_compose" "surrealdb" "ai_net"
+  check_service_network "$open_notebook_compose" "open_notebook" "lab_open_notebook_net"
+  check_service_network "$open_notebook_compose" "surrealdb" "lab_open_notebook_net"
 
   check_service_healthcheck "$open_notebook_compose" "surrealdb"
   check_service_healthcheck "$open_notebook_compose" "open_notebook"

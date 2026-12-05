@@ -1,13 +1,13 @@
 ---
-title: "OpenSearch Operations Policy"
-version: "3.1.1"
+title: "OpenSearch Operations Policy (retired service)"
+version: "4.0.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "POL-0019"
 parent_ids:
@@ -19,6 +19,8 @@ next_review_at: "2027-05-13"
 # OpenSearch Operations Policy
 
 <!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+> **퇴역:** HOME 단일 node OpenSearch와 Dashboards는 2026-12-05 퇴역했다(SPEC-0276 TSK-0039). 이 문서는 퇴역 기록이며 현재 절차가 아니다. 검색 실험은 [OpenSearch cluster LAB](../15.labs/0109-opensearch-cluster.md)을 쓴다. HOME 데이터는 소유자가 정할 때까지 그대로 둔다.
 
 ## 문서 개요
 

@@ -1,13 +1,13 @@
 ---
 title: "독립 LAB 문서 런북"
-version: "1.1.0"
+version: "1.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-05"
 layer: "operations"
 ---
 
@@ -67,6 +67,8 @@ layer: "operations"
 | `0066-sonarqube.md` | SonarQube(`sonarqube` service)의 health·DB 연결 장애, 검색 인덱스 복구, 토큰 사고, DB 복원, 업그레이드 절차다. |
 | `0069-terrakube.md` | Terrakube LAB(API·UI·executor·PostgreSQL·Valkey)의 장애 진단, 백업·격리 복원, 업그레이드 절차다. |
 | `0070-mail.md` | 이 런북은 Stalwart의 listener, 인증, TLS, DNS, queue 장애 진단과 메일박스·설정 복구, 승인된 최초 기동과 업그레이드 절차를 정의한다. |
+| `0073-open-notebook.md` | Open Notebook LAB의 진단·재시작과 일관된 복구 세트 절차다. |
+| `0080-surrealdb.md` | Open Notebook LAB 전용 SurrealDB의 헬스 트리아지와 격리 export/import 리허설이다. |
 | `0089-jupyterlab.md` | JupyterLab LAB의 시작 실패, 토큰 노출, 커널 정지, 작업 파일 손실, 이미지 업그레이드를 다루는 복구 런북이다. |
 | `0090-dbt.md` | dbt LAB의 프로비저닝 실패, 연결·권한 오류, 잘못된 모델 실행, 크리덴셜 교체를 다루는 런북이다. |
 | `0094-lakehouse.md` | lakehouse LAB의 Spark·Trino·Flink·Great Expectations 실패, 카탈로그 오류, 접근 거부, 테이블 롤백을 다루는 런북이다. |
@@ -90,6 +92,8 @@ layer: "operations"
 | [SonarQube Runbook](0066-sonarqube.md) | `RUN-0066` | SonarQube(`sonarqube` service)의 health·DB 연결 장애, 검색 인덱스 복구, 토큰 사고, DB 복원, 업그레이드 절차다. |
 | [Terrakube Recovery Runbook](0069-terrakube.md) | `RUN-0069` | Terrakube LAB(API·UI·executor·PostgreSQL·Valkey)의 장애 진단, 백업·격리 복원, 업그레이드 절차다. |
 | [Stalwart Mail Runbook](0070-mail.md) | `RUN-0070` | 이 런북은 Stalwart의 listener, 인증, TLS, DNS, queue 장애 진단과 메일박스·설정 복구, 승인된 최초 기동과 업그레이드 절차를 정의한다. |
+| [Open Notebook LAB Runbook](0073-open-notebook.md) | `RUN-0073` | Open Notebook LAB의 진단·재시작과 일관된 복구 세트 절차다. |
+| [SurrealDB LAB Runbook](0080-surrealdb.md) | `RUN-0080` | Open Notebook LAB 전용 SurrealDB의 헬스 트리아지와 격리 export/import 리허설이다. |
 | [JupyterLab Recovery Runbook](0089-jupyterlab.md) | `RUN-0089` | JupyterLab LAB의 시작 실패, 토큰 노출, 커널 정지, 작업 파일 손실, 이미지 업그레이드를 다루는 복구 런북이다. |
 | [dbt Recovery Runbook](0090-dbt.md) | `RUN-0090` | dbt LAB의 프로비저닝 실패, 연결·권한 오류, 잘못된 모델 실행, 크리덴셜 교체를 다루는 런북이다. |
 | [Lakehouse Recovery Runbook](0094-lakehouse.md) | `RUN-0094` | lakehouse LAB의 Spark·Trino·Flink·Great Expectations 실패, 카탈로그 오류, 접근 거부, 테이블 롤백을 다루는 런북이다. |

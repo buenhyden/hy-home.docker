@@ -33,7 +33,6 @@ COMPOSE_CONTROL_INPUTS = {
     "COMPOSE_FILE",
 }
 HTPASSWD_ID_INPUTS = {
-    "OPENSEARCH_ADMIN_USERNAME",
     "PROMETHEUS_API_USERNAME",
     "SEARXNG_API_USERNAME",
     "QDRANT_API_USERNAME",
@@ -1789,7 +1788,7 @@ class PublicSecretSchemaTests(unittest.TestCase):
         markers = list((ROOT / "secrets").rglob(".gitkeep"))
         for relative in (
             "communication/smtp/.gitkeep",
-            "db/surrealdb/.gitkeep",
+            "labs/open-notebook/.gitkeep",
             "security/openbao/.gitkeep",
             "backup/openbao/.gitkeep",
         ):
@@ -1804,10 +1803,9 @@ class PublicSecretSchemaTests(unittest.TestCase):
         self.assertIn("smtp_password", contract["declarations"])
         self.assertNotIn("supabase_smtp_password", contract["declarations"])
         self.assertNotIn("COMM-003", contract["rows"])
-        self.assertEqual(
-            "secrets/db/surrealdb/surreal_db_password.txt",
-            contract["rows"]["AI-003"]["path"],
-        )
+        # SurrealDB moved to the Open Notebook LAB (SPEC-0276 TSK-0039); its
+        # root ID is retired and kept only as an alias of LAB-042.
+        self.assertNotIn("AI-003", contract["rows"])
         self.assertEqual(
             "secrets/communication/smtp/smtp_password.txt",
             contract["rows"]["COMM-002"]["path"],
