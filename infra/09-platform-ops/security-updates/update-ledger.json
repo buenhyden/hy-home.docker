@@ -26,6 +26,7 @@
     "dev-pg",
     "dev-pg-exporter",
     "dev-pg-monitor-provision",
+    "dev-pg-windows-reader-provision",
     "dev-platform-provision",
     "dev-valkey",
     "dev-valkey-exporter",
@@ -55,6 +56,7 @@
     "mng-pg-exporter",
     "mng-pg-init",
     "mng-pg-monitor-provision",
+    "mng-pg-windows-reader-provision",
     "mng-valkey",
     "mng-valkey-exporter",
     "n8n",
@@ -97,7 +99,7 @@
   "include_inputs": [
     {
       "path": "docker-compose.yml",
-      "sha256": "e698266e38a26f5c1cc6209f49c448495034d289f514a285922d73359c29250a"
+      "sha256": "173486e60f4c3c888472d517075d7348116be97e33b29b21fd9cf778f34ad0d2"
     },
     {
       "path": "infra/01-gateway/traefik/docker-compose.yml",
@@ -117,11 +119,11 @@
     },
     {
       "path": "infra/04-data/dev-db/docker-compose.yml",
-      "sha256": "0d233cf408ba935d58f992ad74ad54251a6fca7e8c5cdc9b976ba328f1ef2a22"
+      "sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61"
     },
     {
       "path": "infra/04-data/mng-db/docker-compose.yml",
-      "sha256": "1fb1604b1091e4909cb3e1addfaa9c0fbbd47b61a7f450d974b95feecacc8eb1"
+      "sha256": "86dbbfb4d36e7c76614ad80e8326bb4699555020d77d61bb7b92a92bb7709d47"
     },
     {
       "path": "infra/04-data/neo4j/docker-compose.yml",
@@ -6981,7 +6983,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "0d233cf408ba935d58f992ad74ad54251a6fca7e8c5cdc9b976ba328f1ef2a22",
+      "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -7310,7 +7312,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "0d233cf408ba935d58f992ad74ad54251a6fca7e8c5cdc9b976ba328f1ef2a22",
+      "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -7621,7 +7623,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-27T00:00:25+09:00",
-      "source_input_sha256": "0d233cf408ba935d58f992ad74ad54251a6fca7e8c5cdc9b976ba328f1ef2a22",
+      "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -7910,7 +7912,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "0d233cf408ba935d58f992ad74ad54251a6fca7e8c5cdc9b976ba328f1ef2a22",
+      "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -8150,6 +8152,318 @@
       }
     },
     {
+      "service": "dev-pg-windows-reader-provision",
+      "scope": "root",
+      "compose_file": "infra/04-data/dev-db/docker-compose.yml",
+      "current_declared": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+      "profiles_declared": [
+        "dev-data",
+        "analytics-engineering",
+        "cdc",
+        "quality-results"
+      ],
+      "build_source": null,
+      "current_running": [],
+      "runtime_presence": "NOT_OBSERVED",
+      "latest_version": "18.7",
+      "target_version": "18.7",
+      "channel": "stable",
+      "checked_at": "2026-11-30T11:35:33+00:00",
+      "release_url": "https://www.postgresql.org/versions.json",
+      "target_index_digest": "UNKNOWN",
+      "target_manifest_digest": "UNKNOWN",
+      "target_config_digest": "UNKNOWN",
+      "platform": "UNKNOWN",
+      "source_release_date": "2026-11-12",
+      "advisory_urls": [
+        "https://www.postgresql.org/docs/18/release-18-7.html",
+        "https://www.postgresql.org/support/security/",
+        "https://pgbackrest.org/news.html",
+        "https://api.github.com/repos/pgbackrest/pgbackrest/security-advisories?per_page=100",
+        "https://api.github.com/repos/timescale/timescaledb/security-advisories?per_page=100",
+        "https://github.com/timescale/timescaledb/security/advisories/GHSA-44jh-j22r-33wq",
+        "https://github.com/timescale/timescaledb/security/advisories/GHSA-fh8v-663w-79w9",
+        "https://github.com/timescale/timescaledb/security/advisories/GHSA-hcfx-29v5-2rcw",
+        "https://github.com/timescale/timescaledb/security/advisories/GHSA-vgp2-jj5c-828m",
+        "https://www.postgresql.org/versions.json"
+      ],
+      "applicability": "UNKNOWN",
+      "support_end": "UNKNOWN",
+      "compatibility": "NOT_RUN",
+      "backup": "NOT_RUN",
+      "rollback": "NOT_RUN",
+      "native_test": "NOT_RUN",
+      "deployment": "NOT_RUN",
+      "signature": "NOT_RUN",
+      "sbom_scan": "NOT_RUN",
+      "disposition": "BLOCKED",
+      "blocker": {
+        "owner": "SEC01",
+        "discovered_at": "2026-11-24T10:54:44.844868+00:00",
+        "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
+        "reason": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+        "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+        "service_owner_role": "Existing service owner named by current_public_assessment"
+      },
+      "source_owner_repository": "UNKNOWN",
+      "current_repo_digests": [
+        "hy-home/dev-pg@sha256:db7edba6ddbf5624c707f4805babc95e59a89ed1eaf810a1f4a33493e23f3ba3"
+      ],
+      "current_image_ids": [
+        "sha256:db7edba6ddbf5624c707f4805babc95e59a89ed1eaf810a1f4a33493e23f3ba3"
+      ],
+      "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
+      "next_fact_command": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "inspect",
+        "hy-home/dev-pg:18.6-ts2.30.2-pgbackrest2.57-r2",
+        "--format",
+        "{{json (index .Image \"linux/amd64\").Config.Labels}}"
+      ],
+      "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
+      "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
+      "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
+      "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
+      "official_supplier_lookup_refs": [
+        "postgresql",
+        "timescale/timescaledb public-latest",
+        "pgbackrest/pgbackrest"
+      ],
+      "supplier_lookup_blocker": null,
+      "official_supplier_observation_scope": "release-lookups.json#/root_official_refresh; candidate observations only. Stable/target/security/runtime fields retain their separate dated evidence.",
+      "official_release_assessment": {
+        "assessed_at": "2026-10-15T19:11:19.381778+00:00",
+        "release_status": "VERIFIED_STABLE_RELEASE_FACTS",
+        "release_fact_refs": [
+          "release-lookups.json#/root_official_refresh/release_metadata_refresh/supplier_release_interpretations/postgresql",
+          "release-lookups.json#/root_official_refresh/release_metadata_refresh/supplier_release_interpretations/timescale~1timescaledb public-latest",
+          "release-lookups.json#/root_official_refresh/release_metadata_refresh/supplier_release_interpretations/pgbackrest~1pgbackrest"
+        ],
+        "remaining_barrier": "Verified component release facts do not select a new combined custom image. Bind each selected base/extension/tool version to its exact built artifact, then assess compatibility, scan and recovery before HOME rollout.",
+        "next_owner": "SEC01 release/artifact evidence owner and dev-pg-monitor-provision service build/migration/recovery owner",
+        "source_target_security_native_deployment": "UNCHANGED"
+      },
+      "current_public_assessment": {
+        "supplier_group": "postgresql,timescale/timescaledb public-latest,pgbackrest/pgbackrest",
+        "owner": "SEC01 and existing service owner",
+        "review_at": "2026-10-27",
+        "source_implementation": "CURRENT_SOURCE_RETAINED; see specific disposition",
+        "runtime_security_delivery": "NOT_RUN; no acceptance promotion",
+        "rollback": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+        "candidate": "PG18.6; Timescale2.31.0; pgBackRest2.60.0",
+        "decision": "DEFER_EXTENSION_SOAK_AND_BACKUP_PACKAGE",
+        "reason": "PostgreSQL18.6 is current. Official release20Oct and new image20Oct; normal7daywindow incomplete26Oct. Loader hook/preload ordering and ALTER EXTENSION/data format/recovery require specific migration checks. Official Alpine branch packages remain2.58/2.57;2.60 changes checksum failure behavior for restore/expire and cannot be substituted by editing apk version.",
+        "exit_condition": "After2026-10-27T16:15:46Z exact image/config/PG18/package/extension ABI, changelogGUC applicability, isolated upgrade+restore; new owned customimage receipt. Compatible packaged or explicitly owned-build binary, exact platform/ABI; normal+bad-checksum restore/expire and recovery regression before source adoption.",
+        "eligible_after_7_days": "2026-10-27T16:15:46.079367Z",
+        "evidence_refs": [
+          "postgres-version",
+          "postgres-oci",
+          "https://www.postgresql.org/support/versioning/",
+          "https://hub.docker.com/v2/repositories/library/postgres/tags/18.6-alpine"
+        ],
+        "fact_checked_at": "2026-10-26T09:45:12.544894+00:00",
+        "service": "dev-pg-monitor-provision",
+        "compose_file": "infra/04-data/dev-db/docker-compose.yml",
+        "current_declared": "hy-home/dev-pg:18.6-ts2.30.2-pgbackrest2.57-r2",
+        "resolved_source": {
+          "image": "hy-home/dev-pg:18.6-ts2.30.2-pgbackrest2.57-r2",
+          "build": null,
+          "chain": [
+            "infra/04-data/dev-db/docker-compose.yml#dev-pg-monitor-provision",
+            "infra/common-optimizations.yml#template-job-low"
+          ]
+        },
+        "existing_target_version": "UNKNOWN",
+        "assessed_at": "2026-10-26T10:32:14.784990+00:00",
+        "selected_component": {
+          "latest": "18.6",
+          "current_source_target": "18.6",
+          "channel": "stable",
+          "meaning": "Selected application/component source fact only. Other components and exact artifact/runtime have independent disposition; global major is not conflated with retained channel."
+        }
+      },
+      "historical_target_artifact_binding": {
+        "source_revision": "c05a59007aa16e8874b05805f41e7aed606260fe",
+        "fields": {
+          "target_version": "UNKNOWN",
+          "target_index_digest": "UNKNOWN",
+          "target_manifest_digest": "UNKNOWN",
+          "target_config_digest": "UNKNOWN"
+        },
+        "meaning": "Previous candidate metadata preserved. It does not bind the current target version/source; associated historical Native/build receipts are not promoted."
+      },
+      "target_source_image": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+      "target_build_materials": [],
+      "target_declared_digest": "UNKNOWN",
+      "target_digest_evidence": "UNKNOWN: Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "candidate_evidence_scope": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "current_target_artifact_binding": {
+        "source_version": "18.7",
+        "source_image": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+        "status": "UNBOUND_CURRENT_TARGET",
+        "reason": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
+      },
+      "historical_stable_lookup_observations": [
+        {
+          "latest_version": "18.6",
+          "channel": "stable",
+          "checked_at": "2026-10-26T09:45:12.544894+00:00",
+          "release_url": "https://www.postgresql.org/support/versioning/"
+        }
+      ],
+      "master_20261110_public_refresh": {
+        "task": "SPEC-0212-TSK-0052",
+        "retrieved_at": "2026-11-10T13:47:09.345Z",
+        "declared_source_retained": true,
+        "result": "VENDOR_SUPPORTED_STABLE_LINE_FACTS",
+        "lookup_ref": "release-lookups.json#/master_20261110_public_refresh/vendor/1",
+        "observed_stable_version": "18.6",
+        "custom_wrapper_verification": "NOT_RUN",
+        "artifact_boundary": {
+          "declared_subject": "hy-home/dev-pg:18.6-ts2.30.2-pgbackrest2.57-r2",
+          "declared_digest": null,
+          "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
+          "signature": "NOT_RUN",
+          "provenance": "NOT_RUN",
+          "sbom": "NOT_RUN",
+          "upstream_metadata_proves_custom_image": false,
+          "next_owner": "SPEC-0212-TSK-0052 criterion105"
+        }
+      },
+      "master_20261111_public_refresh": {
+        "task": "SPEC-0212-TSK-0052",
+        "assessed_at": "2026-11-10T21:08:37.550397+00:00",
+        "previously_missing_fresh_lookup": false,
+        "lookup_ref": "release-lookups.json#/master_20261110_public_refresh/vendor/1",
+        "previous_lookup_fields": {
+          "latest_version": "18.6",
+          "channel": "stable",
+          "checked_at": "2026-11-10T13:47:09.345Z",
+          "release_url": "https://www.postgresql.org/support/versioning/"
+        },
+        "channel_rationale": "Prior direct Python/PostgreSQL vendor observation retained; no redundant freshness renewal.",
+        "target_version_retained": "18.6",
+        "declared_source_retained": true,
+        "security_applicability_review": "NOT_RUN; release/channel research does not renew reviewed_at or supply an applicability decision.",
+        "artifact_boundary": {
+          "declared_subject": "hy-home/dev-pg:18.6-ts2.30.2-pgbackrest2.57-r2",
+          "declared_digest": null,
+          "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
+          "signature": "NOT_RUN",
+          "provenance": "NOT_RUN",
+          "sbom": "NOT_RUN",
+          "upstream_metadata_proves_custom_image": false,
+          "next_owner": "SPEC-0212-TSK-0052 criterion105"
+        },
+        "latest_gate_missing": [],
+        "security_gate_missing": [
+          "fresh_review",
+          "primary_advisory",
+          "reviewed_decision"
+        ],
+        "remaining_latest_actions": [],
+        "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
+      },
+      "reviewed_at": "2026-11-30T11:35:33+00:00",
+      "decision": "not-affected",
+      "affected_confirmed": false,
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: PostgreSQL 18.7 (2026-11-12) is the latest 18.x minor; PostgreSQL publishes advisories only with the fixing minor, so none is open for 18.7. TimescaleDB 2.32.1 and pgBackRest 2.60.1 are their latest releases with no repository advisory. 19.0 is held by the owner's major-version decision.",
+      "master_20261111_advisory_review": {
+        "task": "SPEC-0212-TSK-0052",
+        "reviewed_at": "2026-11-26T13:12:14.854621+00:00",
+        "reviewed_subject": {
+          "declaration": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+          "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
+          "assessment_version": "18.7; TimescaleDB 2.32.1; pgBackRest 2.60.1",
+          "version_binding_note": "Use this named component/source binding, not an unrelated candidate or base-image receipt; runtime contents were not newly inspected. Copied on 2026-12-05 (SPEC-0276 TSK-0040) for a new one-shot job on the same image as its monitor-provision sibling; the assessment carries over and no new lookup was made."
+        },
+        "security_applicability": "NOT_AFFECTED",
+        "bounded_research_applicability": "NOT_AFFECTED",
+        "source_action": "patch",
+        "security_decision": "not-affected",
+        "advisory_refs": [
+          "https://www.postgresql.org/docs/18/release-18-7.html",
+          "https://www.postgresql.org/support/security/",
+          "https://pgbackrest.org/news.html",
+          "https://api.github.com/repos/pgbackrest/pgbackrest/security-advisories?per_page=100",
+          "https://api.github.com/repos/timescale/timescaledb/security-advisories?per_page=100",
+          "https://github.com/timescale/timescaledb/security/advisories/GHSA-44jh-j22r-33wq",
+          "https://github.com/timescale/timescaledb/security/advisories/GHSA-fh8v-663w-79w9",
+          "https://github.com/timescale/timescaledb/security/advisories/GHSA-hcfx-29v5-2rcw",
+          "https://github.com/timescale/timescaledb/security/advisories/GHSA-vgp2-jj5c-828m"
+        ],
+        "concrete_advisory_refs": [
+          "https://www.postgresql.org/docs/18/release-18-7.html",
+          "https://www.postgresql.org/support/security/",
+          "https://pgbackrest.org/news.html",
+          "https://api.github.com/repos/pgbackrest/pgbackrest/security-advisories?per_page=100",
+          "https://api.github.com/repos/timescale/timescaledb/security-advisories?per_page=100",
+          "https://github.com/timescale/timescaledb/security/advisories/GHSA-44jh-j22r-33wq",
+          "https://github.com/timescale/timescaledb/security/advisories/GHSA-fh8v-663w-79w9",
+          "https://github.com/timescale/timescaledb/security/advisories/GHSA-hcfx-29v5-2rcw",
+          "https://github.com/timescale/timescaledb/security/advisories/GHSA-vgp2-jj5c-828m"
+        ],
+        "advisory_discovery": [
+          {
+            "supplier": "timescale/timescaledb",
+            "url": "https://api.github.com/repos/timescale/timescaledb/security-advisories?per_page=100&page=1",
+            "unique_advisories": 4,
+            "endpoint_listing_complete": true,
+            "result": "PUBLISHED_ADVISORIES_OBSERVED",
+            "meaning": "A checked source, not an absence proof or a product/package applicability transfer."
+          },
+          {
+            "supplier": "pgbackrest/pgbackrest",
+            "url": "https://api.github.com/repos/pgbackrest/pgbackrest/security-advisories?per_page=100&page=1",
+            "unique_advisories": 0,
+            "endpoint_listing_complete": true,
+            "result": "NO_PUBLISHED_REPOSITORY_ADVISORIES_OBSERVED",
+            "meaning": "A checked source, not an absence proof or a product/package applicability transfer."
+          }
+        ],
+        "coverage_limits": [
+          "Scope: explicitly reviewed official advisories and bound direct/named components only; this is not full-image or transitive/OS vulnerability clearance.",
+          "No new image pull/build/scan, signature/provenance/SBOM execution, compatibility/recovery trial, deployment, credential or runtime operation occurred.",
+          "Primary references include queried official discovery endpoints; empty/failed listings are explicitly not vulnerability-absence proof. Concrete notices are separately recorded."
+        ],
+        "reason": "PostgreSQL 18.7 is the fixed release for the current PostgreSQL 18 advisories (official security page, 2026-11-24); TimescaleDB 2.32.1 is outside all four published timescale/timescaledb ranges, which end at 2.29.0 (re-checked on 2026-11-26 for the Renovate update from 2.30.3); pgBackRest 2.60.1 is at or above 2.59.3, the fix for the weak encryption subkey and salt notice.",
+        "next_action": "Keep 18.7, TimescaleDB 2.32.1 and pgBackRest 2.60.1; run ALTER EXTENSION timescaledb UPDATE at the owner-approved recreate.",
+        "lookup_ref": "release-lookups.json#/master_20261111_advisory_review/research_packets/data",
+        "latest_disposition": {
+          "action": "retain-current-version",
+          "target_retained": "18.7",
+          "observed_latest": "18.6",
+          "previous_gate_missing": [],
+          "reason": "PostgreSQL 18.7 is the fixed release for the current PostgreSQL 18 advisories (official security page, 2026-11-24); TimescaleDB 2.32.1 is outside all four published timescale/timescaledb ranges, which end at 2.29.0 (re-checked on 2026-11-26 for the Renovate update from 2.30.3); pgBackRest 2.60.1 is at or above 2.59.3, the fix for the weak encryption subkey and salt notice.",
+          "next_action": "Keep 18.7, TimescaleDB 2.32.1 and pgBackRest 2.60.1; run ALTER EXTENSION timescaledb UPDATE at the owner-approved recreate."
+        },
+        "operational_execution": "NOT_RUN",
+        "owner": "SPEC-0212-TSK-0052 W109; W110 exact artifacts, n8n full-image criterion60 remains TSK-0041",
+        "previous_security_fields": {
+          "reviewed_at": null,
+          "decision": null,
+          "affected_confirmed": null,
+          "reason": null,
+          "advisory_urls": [],
+          "current_version": null,
+          "candidate_version": null
+        }
+      },
+      "master_20261111_artifact_review": {
+        "security_ref": "release-lookups.json#/master_20261111_artifact_review/patch_resolved/dev-pg-monitor-provision"
+      },
+      "upstream_reported_tag": "UNKNOWN",
+      "sec01_fresh_review_20261127": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261127/services/dev-pg-windows-reader-provision"
+      },
+      "sec01_fresh_review_20261130": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/dev-pg-windows-reader-provision"
+      }
+    },
+    {
       "service": "dev-platform-provision",
       "scope": "root",
       "compose_file": "infra/04-data/dev-db/docker-compose.yml",
@@ -8216,7 +8530,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "0d233cf408ba935d58f992ad74ad54251a6fca7e8c5cdc9b976ba328f1ef2a22",
+      "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -8527,7 +8841,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo valkey-io/valkey --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "0d233cf408ba935d58f992ad74ad54251a6fca7e8c5cdc9b976ba328f1ef2a22",
+      "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -8910,7 +9224,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo oliver006/redis_exporter --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "0d233cf408ba935d58f992ad74ad54251a6fca7e8c5cdc9b976ba328f1ef2a22",
+      "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: prior running observations retained; current SOURCE does not prove HOME rollout",
       "target_source_image": "oliver006/redis_exporter:v1.99.0-alpine@sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e",
@@ -14153,7 +14467,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "1fb1604b1091e4909cb3e1addfaa9c0fbbd47b61a7f450d974b95feecacc8eb1",
+      "source_input_sha256": "86dbbfb4d36e7c76614ad80e8326bb4699555020d77d61bb7b92a92bb7709d47",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -14446,7 +14760,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-27T00:00:25+09:00",
-      "source_input_sha256": "1fb1604b1091e4909cb3e1addfaa9c0fbbd47b61a7f450d974b95feecacc8eb1",
+      "source_input_sha256": "86dbbfb4d36e7c76614ad80e8326bb4699555020d77d61bb7b92a92bb7709d47",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -14732,7 +15046,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "1fb1604b1091e4909cb3e1addfaa9c0fbbd47b61a7f450d974b95feecacc8eb1",
+      "source_input_sha256": "86dbbfb4d36e7c76614ad80e8326bb4699555020d77d61bb7b92a92bb7709d47",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -15006,7 +15320,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "1fb1604b1091e4909cb3e1addfaa9c0fbbd47b61a7f450d974b95feecacc8eb1",
+      "source_input_sha256": "86dbbfb4d36e7c76614ad80e8326bb4699555020d77d61bb7b92a92bb7709d47",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -15197,6 +15511,266 @@
       }
     },
     {
+      "service": "mng-pg-windows-reader-provision",
+      "scope": "root",
+      "compose_file": "infra/04-data/mng-db/docker-compose.yml",
+      "current_declared": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+      "profiles_declared": [
+        "mng",
+        "core",
+        "dev",
+        "local",
+        "mlops",
+        "data-science",
+        "contract-testing",
+        "bi"
+      ],
+      "build_source": null,
+      "current_running": [],
+      "runtime_presence": "NOT_OBSERVED",
+      "latest_version": "18.7",
+      "target_version": "18.7",
+      "channel": "stable",
+      "checked_at": "2026-11-30T11:35:33+00:00",
+      "release_url": "https://www.postgresql.org/versions.json",
+      "target_index_digest": "UNKNOWN",
+      "target_manifest_digest": "UNKNOWN",
+      "target_config_digest": "UNKNOWN",
+      "platform": "UNKNOWN",
+      "source_release_date": "2026-11-12",
+      "advisory_urls": [
+        "https://www.postgresql.org/docs/18/release-18-7.html",
+        "https://www.postgresql.org/support/security/",
+        "https://www.postgresql.org/versions.json"
+      ],
+      "applicability": "UNKNOWN",
+      "support_end": "UNKNOWN",
+      "compatibility": "NOT_RUN",
+      "backup": "NOT_RUN",
+      "rollback": "NOT_RUN",
+      "native_test": "NOT_RUN",
+      "deployment": "NOT_RUN",
+      "signature": "NOT_RUN",
+      "sbom_scan": "NOT_RUN",
+      "disposition": "BLOCKED",
+      "blocker": {
+        "owner": "SEC01",
+        "discovered_at": "2026-11-24T10:54:44.844868+00:00",
+        "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
+        "reason": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+        "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+        "service_owner_role": "Existing service owner named by current_public_assessment"
+      },
+      "source_owner_repository": "UNKNOWN",
+      "current_repo_digests": [
+        "postgres@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873"
+      ],
+      "current_image_ids": [
+        "sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873"
+      ],
+      "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
+      "next_fact_command": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "inspect",
+        "postgres:18.6-alpine",
+        "--format",
+        "{{json (index .Image \"linux/amd64\").Config.Labels}}"
+      ],
+      "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
+      "source_input_sha256": "86dbbfb4d36e7c76614ad80e8326bb4699555020d77d61bb7b92a92bb7709d47",
+      "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
+      "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
+      "official_supplier_lookup_refs": [
+        "postgresql",
+        "alpine"
+      ],
+      "supplier_lookup_blocker": null,
+      "official_supplier_observation_scope": "release-lookups.json#/root_official_refresh; candidate observations only. Stable/target/security/runtime fields retain their separate dated evidence.",
+      "official_release_assessment": {
+        "assessed_at": "2026-10-15T19:11:19.381778+00:00",
+        "release_status": "VERIFIED_STABLE_RELEASE_FACTS",
+        "release_fact_refs": [
+          "release-lookups.json#/root_official_refresh/release_metadata_refresh/supplier_release_interpretations/postgresql",
+          "release-lookups.json#/root_official_refresh/release_metadata_refresh/supplier_release_interpretations/alpine"
+        ],
+        "remaining_barrier": "Verified component release facts do not select a new combined custom image. Bind each selected base/extension/tool version to its exact built artifact, then assess compatibility, scan and recovery before HOME rollout.",
+        "next_owner": "SEC01 release/artifact evidence owner and mng-pg-monitor-provision service build/migration/recovery owner",
+        "source_target_security_native_deployment": "UNCHANGED"
+      },
+      "current_public_assessment": {
+        "supplier_group": "postgresql,alpine",
+        "owner": "SEC01 and existing service owner",
+        "review_at": "2026-10-27",
+        "source_implementation": "CURRENT_SOURCE_RETAINED; see specific disposition",
+        "runtime_security_delivery": "NOT_RUN; no acceptance promotion",
+        "rollback": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+        "candidate": "PostgreSQL18.6 current supported major, EOL2030-11-14",
+        "decision": "NO_CHANGE_VERSION",
+        "reason": "Vendor version table confirms current18.6; mutable alpine tag was pushed2026-10-26, so public metadata does not identify the deployed config or Alpine package set.",
+        "exit_condition": "Retain server/provisioner major equality; exact current/new base config+package ABI before any digest replacement.",
+        "eligible_after_7_days": "NOT_CLAIMED",
+        "evidence_refs": [
+          "postgres-version",
+          "postgres-oci",
+          "https://www.postgresql.org/support/versioning/",
+          "https://hub.docker.com/v2/repositories/library/postgres/tags/18.6-alpine"
+        ],
+        "fact_checked_at": "2026-10-26T09:45:12.544894+00:00",
+        "service": "mng-pg-monitor-provision",
+        "compose_file": "infra/04-data/mng-db/docker-compose.yml",
+        "current_declared": "postgres:18.6-alpine",
+        "resolved_source": {
+          "image": "postgres:18.6-alpine",
+          "build": null,
+          "chain": [
+            "infra/04-data/mng-db/docker-compose.yml#mng-pg-monitor-provision",
+            "infra/common-optimizations.yml#template-job-low"
+          ]
+        },
+        "existing_target_version": "18.6",
+        "assessed_at": "2026-10-26T10:32:14.784990+00:00",
+        "selected_component": {
+          "latest": "18.6",
+          "current_source_target": "18.6",
+          "channel": "stable",
+          "meaning": "Selected application/component source fact only. Other components and exact artifact/runtime have independent disposition; global major is not conflated with retained channel."
+        }
+      },
+      "target_declared_digest": "UNKNOWN",
+      "upstream_reported_tag": "UNKNOWN",
+      "target_source_image": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+      "target_digest_evidence": "UNKNOWN: Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "candidate_evidence_scope": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "current_target_artifact_binding": {
+        "source_version": "18.7",
+        "source_image": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+        "status": "UNBOUND_CURRENT_TARGET",
+        "reason": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
+      },
+      "historical_stable_lookup_observations": [
+        {
+          "latest_version": "18.6",
+          "channel": "stable",
+          "checked_at": "2026-10-26T09:45:12.544894+00:00",
+          "release_url": "https://www.postgresql.org/support/versioning/"
+        }
+      ],
+      "master_20261110_public_refresh": {
+        "task": "SPEC-0212-TSK-0052",
+        "retrieved_at": "2026-11-10T13:47:09.345Z",
+        "declared_source_retained": true,
+        "result": "VENDOR_SUPPORTED_STABLE_LINE_FACTS",
+        "lookup_ref": "release-lookups.json#/master_20261110_public_refresh/vendor/1",
+        "observed_stable_version": "18.6",
+        "custom_wrapper_verification": "NOT_RUN",
+        "artifact_boundary": {
+          "declared_subject": "postgres:18.6-alpine@sha256:123b17998ccaf47e53b502e8c6a1e79afd8f579c6f3eec83c563da026f957395",
+          "declared_digest": "sha256:123b17998ccaf47e53b502e8c6a1e79afd8f579c6f3eec83c563da026f957395",
+          "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
+          "signature": "NOT_RUN",
+          "provenance": "NOT_RUN",
+          "sbom": "NOT_RUN",
+          "upstream_metadata_proves_custom_image": false,
+          "next_owner": "SPEC-0212-TSK-0052 criterion105"
+        }
+      },
+      "master_20261111_public_refresh": {
+        "task": "SPEC-0212-TSK-0052",
+        "assessed_at": "2026-11-10T21:08:37.550397+00:00",
+        "previously_missing_fresh_lookup": false,
+        "lookup_ref": "release-lookups.json#/master_20261110_public_refresh/vendor/1",
+        "previous_lookup_fields": {
+          "latest_version": "18.6",
+          "channel": "stable",
+          "checked_at": "2026-11-10T13:47:09.345Z",
+          "release_url": "https://www.postgresql.org/support/versioning/"
+        },
+        "channel_rationale": "Prior direct Python/PostgreSQL vendor observation retained; no redundant freshness renewal.",
+        "target_version_retained": "18.6",
+        "declared_source_retained": true,
+        "security_applicability_review": "NOT_RUN; release/channel research does not renew reviewed_at or supply an applicability decision.",
+        "artifact_boundary": {
+          "declared_subject": "postgres:18.6-alpine@sha256:123b17998ccaf47e53b502e8c6a1e79afd8f579c6f3eec83c563da026f957395",
+          "declared_digest": "sha256:123b17998ccaf47e53b502e8c6a1e79afd8f579c6f3eec83c563da026f957395",
+          "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
+          "signature": "NOT_RUN",
+          "provenance": "NOT_RUN",
+          "sbom": "NOT_RUN",
+          "upstream_metadata_proves_custom_image": false,
+          "next_owner": "SPEC-0212-TSK-0052 criterion105"
+        },
+        "latest_gate_missing": [],
+        "security_gate_missing": [
+          "fresh_review",
+          "primary_advisory",
+          "reviewed_decision"
+        ],
+        "remaining_latest_actions": [],
+        "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
+      },
+      "reviewed_at": "2026-11-30T11:35:33+00:00",
+      "decision": "not-affected",
+      "affected_confirmed": false,
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: postgres:18.7-alpine is the latest 18.x minor (2026-11-12); no PostgreSQL advisory is open for 18.7. 19.0 is held by the owner's major-version decision.",
+      "master_20261111_advisory_review": {
+        "task": "SPEC-0212-TSK-0052",
+        "reviewed_at": "2026-11-24T10:55:17.929628+00:00",
+        "reviewed_subject": {
+          "declaration": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+          "source_input_sha256": "86dbbfb4d36e7c76614ad80e8326bb4699555020d77d61bb7b92a92bb7709d47",
+          "assessment_version": "18.7",
+          "version_binding_note": "Same-tag registry digest refresh on 2026-11-24; the version-based assessment carries over and runtime contents were not newly inspected. PostgreSQL 18.7 (official security page, checked 2026-11-24) fixes CVEs that affect 18.6, including CVE-2026-120139, -120142, -120144 and -120150; this 2026-11-11 assessment predates them, and the 18.7 update is a separate follow-up. Copied on 2026-12-05 (SPEC-0276 TSK-0040) for a new one-shot job on the same image as its monitor-provision sibling; the assessment carries over and no new lookup was made."
+        },
+        "security_applicability": "NOT_AFFECTED",
+        "bounded_research_applicability": "NOT_AFFECTED",
+        "source_action": "retain",
+        "security_decision": "not-affected",
+        "advisory_refs": [
+          "https://www.postgresql.org/docs/18/release-18-7.html",
+          "https://www.postgresql.org/support/security/"
+        ],
+        "concrete_advisory_refs": [
+          "https://www.postgresql.org/docs/18/release-18-7.html"
+        ],
+        "advisory_discovery": [],
+        "coverage_limits": [
+          "Scope: explicitly reviewed official advisories and bound direct/named components only; this is not full-image or transitive/OS vulnerability clearance.",
+          "No new image pull/build/scan, signature/provenance/SBOM execution, compatibility/recovery trial, deployment, credential or runtime operation occurred."
+        ],
+        "reason": "18.7 is the fixed release for the current PostgreSQL 18 advisories on the official security page (2026-11-24), including CVE-2026-120139, -120142, -120144 and -120150 that affect 18.6.",
+        "next_action": "Keep this build; rotate a repository subkey only if a getrandom failure is ever observed.",
+        "lookup_ref": "release-lookups.json#/master_20261111_advisory_review/research_packets/data",
+        "latest_disposition": {
+          "action": "retain-current-version",
+          "target_retained": "18.7",
+          "observed_latest": "18.6",
+          "previous_gate_missing": [],
+          "reason": "18.7 is the fixed release for the current PostgreSQL 18 advisories on the official security page (2026-11-24), including CVE-2026-120139, -120142, -120144 and -120150 that affect 18.6.",
+          "next_action": "Keep this build; rotate a repository subkey only if a getrandom failure is ever observed."
+        },
+        "operational_execution": "NOT_RUN",
+        "owner": "SPEC-0212-TSK-0052 W109; W110 exact artifacts, n8n full-image criterion60 remains TSK-0041",
+        "previous_security_fields": {
+          "reviewed_at": null,
+          "decision": null,
+          "affected_confirmed": null,
+          "reason": null,
+          "advisory_urls": [],
+          "current_version": null,
+          "candidate_version": null
+        }
+      },
+      "sec01_fresh_review_20261127": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261127/services/mng-pg-windows-reader-provision"
+      },
+      "sec01_fresh_review_20261130": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/mng-pg-windows-reader-provision"
+      }
+    },
+    {
       "service": "mng-valkey",
       "scope": "root",
       "compose_file": "infra/04-data/mng-db/docker-compose.yml",
@@ -15271,7 +15845,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo valkey-io/valkey --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "1fb1604b1091e4909cb3e1addfaa9c0fbbd47b61a7f450d974b95feecacc8eb1",
+      "source_input_sha256": "86dbbfb4d36e7c76614ad80e8326bb4699555020d77d61bb7b92a92bb7709d47",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -15657,7 +16231,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo oliver006/redis_exporter --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "1fb1604b1091e4909cb3e1addfaa9c0fbbd47b61a7f450d974b95feecacc8eb1",
+      "source_input_sha256": "86dbbfb4d36e7c76614ad80e8326bb4699555020d77d61bb7b92a92bb7709d47",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: prior running observations retained; current SOURCE does not prove HOME rollout",
       "target_source_image": "oliver006/redis_exporter:v1.99.0-alpine@sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e",
@@ -66533,6 +67107,225 @@
         }
       ],
       "meaning": "3 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 14 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance."
+    },
+    {
+      "source_revision": "c2c81c268b54ee6345fea1abf341504331ee5ad9",
+      "refreshed_at": "2026-12-05T14:00:00Z",
+      "revision_scope": "Compose file hash re-binding only",
+      "input_manifest_sha256": "14f69d2bd86315089ae236d0c07a15dbaed84bcff509a28ea04b3175d4e7f65d",
+      "previous_include_inputs": [
+        {
+          "path": "docker-compose.yml",
+          "sha256": "e698266e38a26f5c1cc6209f49c448495034d289f514a285922d73359c29250a"
+        },
+        {
+          "path": "infra/01-gateway/traefik/docker-compose.yml",
+          "sha256": "a9793c883756074eaf8de8dbeba25c5a801da0b0f0476a90b935966c983b6ac9"
+        },
+        {
+          "path": "infra/02-auth/keycloak/docker-compose.yml",
+          "sha256": "73d5754c0a0d6419bb8399a35104a2e06b59965a18256e1dcbf0ec2b6d00654a"
+        },
+        {
+          "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "sha256": "cf8d6630cc62434cdf75bae74eba8523bc4dc294f5083c107918a825fa408b11"
+        },
+        {
+          "path": "infra/03-security/openbao/docker-compose.yml",
+          "sha256": "38315da1ec4221642f71fa715ffd4babfb9b1cabbd5876b8c49cddbe59af9344"
+        },
+        {
+          "path": "infra/04-data/dev-db/docker-compose.yml",
+          "sha256": "0d233cf408ba935d58f992ad74ad54251a6fca7e8c5cdc9b976ba328f1ef2a22"
+        },
+        {
+          "path": "infra/04-data/mng-db/docker-compose.yml",
+          "sha256": "1fb1604b1091e4909cb3e1addfaa9c0fbbd47b61a7f450d974b95feecacc8eb1"
+        },
+        {
+          "path": "infra/04-data/neo4j/docker-compose.yml",
+          "sha256": "f7cf17b4fa054c88a792d2a07e1315a5dd62b0e3b7046cfb71a8acd955ba71ec"
+        },
+        {
+          "path": "infra/04-data/qdrant/docker-compose.yml",
+          "sha256": "a508f4846c49845afa3eb1e438a9c0dfb0d402b06df6a519bb5689f82b5f7163"
+        },
+        {
+          "path": "infra/04-data/redisinsight/docker-compose.yml",
+          "sha256": "e412758d283dde8c971019118c30e416054e40b142e13f99a6e9b61f2f12386f"
+        },
+        {
+          "path": "infra/04-data/seaweedfs/docker-compose.yml",
+          "sha256": "e10d2e3da71f1284dfaca69bd3a80fd26b2d9b6ebddad0f70f9c463251ff9437"
+        },
+        {
+          "path": "infra/05-messaging/kafka/docker-compose.yml",
+          "sha256": "23a19a94776348b529518a8d332e7ea640e29b1d1960f788eaa88ff1086d130f"
+        },
+        {
+          "path": "infra/06-observability/docker-compose.yml",
+          "sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba"
+        },
+        {
+          "path": "infra/06-observability/dozzle/docker-compose.yml",
+          "sha256": "96a21f2c29f548bd66d460908d7ae4af1af7404b6d71ef6437407b8421047e21"
+        },
+        {
+          "path": "infra/07-workflow/airflow/docker-compose.yml",
+          "sha256": "7cdccd373a8e6abf6dc689157ad895cdd524bfbdb3ad8187b1cd1795d82782e2"
+        },
+        {
+          "path": "infra/07-workflow/n8n/docker-compose.yml",
+          "sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169"
+        },
+        {
+          "path": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "sha256": "69bec547cc5507bce599dc97768d32122b99b81627f7154a1b1f7b54ee233418"
+        },
+        {
+          "path": "infra/08-ai/firecrawl/docker-compose.yml",
+          "sha256": "5f848d8f9504c57cc58236b1eff662c51d009a9466eece65f5532f0363ca2bb5"
+        },
+        {
+          "path": "infra/08-ai/mlflow/docker-compose.yml",
+          "sha256": "caed97453a7510cb474b3aaaac60ab9bf53ffc52eaace0acd43e178bcb39d47f"
+        },
+        {
+          "path": "infra/08-ai/ollama/docker-compose.yml",
+          "sha256": "9a4e7ecac13680d6b37db4617ea29919374e32559b5403ffa2ea56be2f12d51f"
+        },
+        {
+          "path": "infra/08-ai/searxng/docker-compose.yml",
+          "sha256": "f1dca7f26cd2ef6d010a79a1a2aaa01be8e65d5868971ffb9bb4d25f4a74c2db"
+        },
+        {
+          "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "sha256": "1fad76afccf561d2092a7b88c5ac6465f2eb01a61d626fd3397e0de350d7b8a5"
+        },
+        {
+          "path": "infra/09-platform-ops/registry/docker-compose.yml",
+          "sha256": "98e681a4eb880c91c53d6bf12aed954f43ae7b581e990a146b11fb9696183f3c"
+        },
+        {
+          "path": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "sha256": "61701c93f2e2241805cfd5cb9680864277a4373551e95785513d2a5035d85c30"
+        },
+        {
+          "path": "infra/09-platform-ops/restic/docker-compose.yml",
+          "sha256": "d0952688865932aac166ce475beb4ebbe4dfa2d77f56468e6e31a0c91a8cd0f6"
+        },
+        {
+          "path": "infra/11-quality/conftest/docker-compose.yml",
+          "sha256": "e4f83ff4965bd09fe580bf0651b7e81ced7924e31336e59d19e4e65d2e0c7da7"
+        },
+        {
+          "path": "infra/11-quality/k6/docker-compose.yml",
+          "sha256": "ed78b305f3b3a20a02817c57938aa4b976618175006313ba70d5a3f80e21e455"
+        },
+        {
+          "path": "infra/11-quality/mailpit/docker-compose.yml",
+          "sha256": "101e55ec56579367f1655663eb4dd0dcd7d2594c87d3e68d4b31f570d1af4f77"
+        },
+        {
+          "path": "infra/11-quality/pact-broker/docker-compose.yml",
+          "sha256": "4b8cbc3dd32d0ec322fff6b08367ce9bed54465e60d9fa02707ec8f01f33023d"
+        },
+        {
+          "path": "infra/11-quality/wiremock/docker-compose.yml",
+          "sha256": "2db0e30ac05c10278f8d949a45cc5fdc208c54cc901cb4f6154b6775e2999445"
+        },
+        {
+          "path": "infra/13-experience/storybook/docker-compose.yml",
+          "sha256": "6527114dd8f9ef2dac5436f2a5828d5ddfb12c88df665ad6d17135c6fedd258f"
+        }
+      ],
+      "changed_inputs": [
+        "docker-compose.yml",
+        "infra/04-data/dev-db/docker-compose.yml",
+        "infra/04-data/mng-db/docker-compose.yml"
+      ],
+      "previous_service_source_bindings": [
+        {
+          "service": "dev-perf-provision",
+          "source_input_sha256": "0d233cf408ba935d58f992ad74ad54251a6fca7e8c5cdc9b976ba328f1ef2a22",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "dev-pg",
+          "source_input_sha256": "0d233cf408ba935d58f992ad74ad54251a6fca7e8c5cdc9b976ba328f1ef2a22",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "dev-pg-exporter",
+          "source_input_sha256": "0d233cf408ba935d58f992ad74ad54251a6fca7e8c5cdc9b976ba328f1ef2a22",
+          "source_refreshed_at": "2026-11-27T00:00:25+09:00"
+        },
+        {
+          "service": "dev-pg-monitor-provision",
+          "source_input_sha256": "0d233cf408ba935d58f992ad74ad54251a6fca7e8c5cdc9b976ba328f1ef2a22",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "dev-pg-windows-reader-provision",
+          "source_input_sha256": "0d233cf408ba935d58f992ad74ad54251a6fca7e8c5cdc9b976ba328f1ef2a22",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "dev-platform-provision",
+          "source_input_sha256": "0d233cf408ba935d58f992ad74ad54251a6fca7e8c5cdc9b976ba328f1ef2a22",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "dev-valkey",
+          "source_input_sha256": "0d233cf408ba935d58f992ad74ad54251a6fca7e8c5cdc9b976ba328f1ef2a22",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "dev-valkey-exporter",
+          "source_input_sha256": "0d233cf408ba935d58f992ad74ad54251a6fca7e8c5cdc9b976ba328f1ef2a22",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "mng-pg",
+          "source_input_sha256": "1fb1604b1091e4909cb3e1addfaa9c0fbbd47b61a7f450d974b95feecacc8eb1",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "mng-pg-exporter",
+          "source_input_sha256": "1fb1604b1091e4909cb3e1addfaa9c0fbbd47b61a7f450d974b95feecacc8eb1",
+          "source_refreshed_at": "2026-11-27T00:00:25+09:00"
+        },
+        {
+          "service": "mng-pg-init",
+          "source_input_sha256": "1fb1604b1091e4909cb3e1addfaa9c0fbbd47b61a7f450d974b95feecacc8eb1",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "mng-pg-monitor-provision",
+          "source_input_sha256": "1fb1604b1091e4909cb3e1addfaa9c0fbbd47b61a7f450d974b95feecacc8eb1",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "mng-pg-windows-reader-provision",
+          "source_input_sha256": "1fb1604b1091e4909cb3e1addfaa9c0fbbd47b61a7f450d974b95feecacc8eb1",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "mng-valkey",
+          "source_input_sha256": "1fb1604b1091e4909cb3e1addfaa9c0fbbd47b61a7f450d974b95feecacc8eb1",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "mng-valkey-exporter",
+          "source_input_sha256": "1fb1604b1091e4909cb3e1addfaa9c0fbbd47b61a7f450d974b95feecacc8eb1",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        }
+      ],
+      "meaning": "3 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 15 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance. dev-pg-windows-reader-provision and mng-pg-windows-reader-provision (SPEC-0276 TSK-0040) were added as one-shot provision jobs on the same images as dev-pg-monitor-provision and mng-pg-monitor-provision; their rows copy those rows, runtime_presence NOT_OBSERVED, and every artifact field stays as the copied rows hold it.",
+      "added_services": [
+        "dev-pg-windows-reader-provision",
+        "mng-pg-windows-reader-provision"
+      ]
     }
   ],
   "delivery_preconditions": {
@@ -79952,11 +80745,11 @@
     "current_public_assessment_ref": "release-lookups.json#/root_official_refresh/public_metadata_continuations/1"
   },
   "p08_public_release_observations": {
-    "root_service_denominator": 98,
+    "root_service_denominator": 100,
     "source_query_denominator": 61,
     "observed_source_count": 60,
     "failed_source_count": 1,
-    "services_with_related_source": 75,
+    "services_with_related_source": 77,
     "services_without_related_source": [
       "blog-ingestion",
       "crawl4ai-gate",
@@ -80802,12 +81595,14 @@
           "dev-perf-provision",
           "dev-pg",
           "dev-pg-monitor-provision",
+          "dev-pg-windows-reader-provision",
           "dev-platform-provision",
           "grafana-db-provision",
           "mlflow-db-provision",
           "mng-pg",
           "mng-pg-init",
           "mng-pg-monitor-provision",
+          "mng-pg-windows-reader-provision",
           "pact-broker-db-provision"
         ],
         "evidence_scope": "PUBLIC_SOURCE_OBSERVATION_ONLY",
