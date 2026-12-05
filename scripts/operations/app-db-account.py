@@ -77,7 +77,7 @@ def plan(project_id: str, cluster: str, runtime: str) -> dict:
                 "follow GDE/RUN-0028 and GDE/RUN-0100 (app database accounts)."
             ),
         }
-    secrets = {kind: f"dev_pg_{name}_{kind}_password" for kind in LOGINS}
+    login_refs = {kind: f"dev_pg_{name}_{kind}_password" for kind in LOGINS}
     manifest = {
         "schema_version": 1,
         "project_id": project_id,
@@ -85,13 +85,13 @@ def plan(project_id: str, cluster: str, runtime: str) -> dict:
         "database": f"{name}_dev",
         "schema": "app",
         "roles": {kind: f"{name}_{kind}" for kind in ("owner", *LOGINS)},
-        "password_secrets": secrets,
+        "password_secrets": login_refs,
     }
     project.validate(manifest)  # the engine's own rules, before anything else
     files = [
         {
             "path": f"secrets/db/dev-pg/{name}_{kind}_password.txt",
-            "secret_name": secrets[kind],
+            "secret_name": login_refs[kind],
             "mode": "0640",
         }
         for kind in LOGINS
@@ -108,7 +108,7 @@ def plan(project_id: str, cluster: str, runtime: str) -> dict:
         }
         for row_id, kind, f in zip(next_ids(len(LOGINS)), LOGINS, files, strict=True)
     ]
-    secret_lines = "".join(f"      - {s}\n" for s in secrets.values())
+    ref_lines = "".join(f"      - {s}\n" for s in login_refs.values())
     out = {
         "project_id": project_id,
         "cluster": "dev",
@@ -124,7 +124,7 @@ def plan(project_id: str, cluster: str, runtime: str) -> dict:
         "compose_job": (
             f"  dev-{name.replace('_', '-')}-provision:  # copy of dev-platform-provision\n"
             f"    entrypoint: ['python3', '/work/project.py', '/work/{project_id}.json']\n"
-            f"    secrets:\n      - dev_pg_admin_password\n{secret_lines}"
+            f"    secrets:\n      - dev_pg_admin_password\n{ref_lines}"
         ),
         "apply": f"docker compose --profile <profile> run --rm dev-{name.replace('_', '-')}-provision",
     }
