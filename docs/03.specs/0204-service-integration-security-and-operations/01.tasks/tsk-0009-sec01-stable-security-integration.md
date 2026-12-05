@@ -1,10 +1,10 @@
 ---
 title: "SEC01 Stable Security Integration Task"
-version: "0.5.1"
+version: "0.5.0"
 type: "sdlc/task"
 status: "completed"
 owner: "@buenhyden"
-updated: "2026-12-05"
+updated: "2026-10-28"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0009"
 parent_ids:
@@ -2870,7 +2870,7 @@ and derived owners were reused; no new document family or registry was created.
 | Crawl4AI | [G](../../../05.operations/guides/09-ai-and-search/0091-crawl4ai.md) / [P](../../../05.operations/policies/09-ai-and-search/0091-crawl4ai.md) / [R](../../../05.operations/runbooks/09-ai-and-search/0091-crawl4ai.md) | Guide and Runbook CHANGED to separate the previous image rehearsal from the new source candidate; Policy NO_CHANGE: token/egress/consumer authorization boundaries are preserved. |
 | SonarQube Community | [G](../../../05.operations/guides/12-testing-and-quality/0066-sonarqube.md) / [P](../../../05.operations/policies/12-testing-and-quality/0066-sonarqube.md) / [R](../../../05.operations/runbooks/12-testing-and-quality/0066-sonarqube.md) | NO_CHANGE: secret-export handoff, OIDC, health and database/plugin upgrade/restore gates remain; no migration executed. |
 | Gatus archive | [G](../../../05.operations/guides/07-observability/0087-gatus.md) / [P](../../../05.operations/policies/07-observability/0087-gatus.md) / [R](../../../05.operations/runbooks/07-observability/0087-gatus.md) | NO_CHANGE: owned OIDC controls, probe/storage contracts and recovery procedure remain; new SQLite/crypto acceptance is pending. |
-| OpenSearch engine/exporter/ROOT+LAB Dashboard | G-0019 (retired 2026-12-05) / P-0019 (retired 2026-12-05) / R-0019 (retired 2026-12-05) | NO_CHANGE: matching plugins, TLS/secrets, index and fresh-install/snapshot recovery procedure remain; paired LAB source changes no running LAB state. |
+| OpenSearch engine/exporter/ROOT+LAB Dashboard | [G](../../../05.operations/guides/05-databases-and-storage/0019-opensearch.md) / [P](../../../05.operations/policies/05-databases-and-storage/0019-opensearch.md) / [R](../../../05.operations/runbooks/05-databases-and-storage/0019-opensearch.md) | NO_CHANGE: matching plugins, TLS/secrets, index and fresh-install/snapshot recovery procedure remain; paired LAB source changes no running LAB state. |
 | Trino | [G](../../../05.operations/guides/13-analytics-and-data-quality/0094-lakehouse.md) / [P](../../../05.operations/policies/13-analytics-and-data-quality/0094-lakehouse.md) / [R](../../../05.operations/runbooks/13-analytics-and-data-quality/0094-lakehouse.md) | NO_CHANGE: secret wrapper, scoped SeaweedFS identity, catalog, loopback and query/recovery gates remain; only the official engine command changes. |
 | SurrealDB exact same-artifact pin | [G](../../../05.operations/guides/05-databases-and-storage/0080-surrealdb.md) / [P](../../../05.operations/policies/05-databases-and-storage/0080-surrealdb.md) / [R](../../../05.operations/runbooks/05-databases-and-storage/0080-surrealdb.md) | NO_CHANGE: client-major, tenant/permissions, whole-store backup and one-way migration gates remain; reproducibility is not security remediation. |
 

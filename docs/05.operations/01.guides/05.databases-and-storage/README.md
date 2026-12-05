@@ -57,6 +57,7 @@ layer: "operations"
 
 | Path | Purpose |
 | --- | --- |
+| `0019-opensearch.md` | 2026-12-05 퇴역한 HOME 단일 노드 OpenSearch(SPEC-0276 TSK-0039)의 기록이다. 실행 중인 서비스가 아니다. |
 | `0024-seaweedfs.md` | SeaweedFS는 S3 object store이며 SPEC-0180 S07에서 MinIO를 대체했다. |
 | `0028-management-database.md` | management database는 인증, 워크플로, 도구를 위한 6개 서비스(PG 엔진·init·monitor provision·exporter, Valkey 엔진·exporter)로 구성된 HOME 의존성이다. |
 | `0030-data-optimization-hardening.md` | data tier 전반의 static hardening 제어(profile, persistence, secret, health, 리소스, 네트워크, 복구 소유권)가 무엇을 증명하는지 설명한다. |
@@ -69,6 +70,7 @@ layer: "operations"
 
 | 문서 | 식별자 | 한 줄 역할 |
 | --- | --- | --- |
+| [OpenSearch Usage Guide](0019-opensearch.md) | `GDE-0019` | 2026-12-05 퇴역한 HOME 단일 노드 OpenSearch(SPEC-0276 TSK-0039)의 기록이다. 실행 중인 서비스가 아니다. |
 | [SeaweedFS Usage Guide](0024-seaweedfs.md) | `GDE-0024` | SeaweedFS는 S3 object store이며 SPEC-0180 S07에서 MinIO를 대체했다. |
 | [Management Database Usage Guide](0028-management-database.md) | `GDE-0028` | management database는 인증, 워크플로, 도구를 위한 6개 서비스(PG 엔진·init·monitor provision·exporter, Valkey 엔진·exporter)로 구성된 HOME 의존성이다. |
 | [04-Data Optimization Hardening Usage Guide](0030-data-optimization-hardening.md) | `GDE-0030` | data tier 전반의 static hardening 제어(profile, persistence, secret, health, 리소스, 네트워크, 복구 소유권)가 무엇을 증명하는지 설명한다. |

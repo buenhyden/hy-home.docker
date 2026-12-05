@@ -1391,6 +1391,10 @@ assert parse_local_markdown_links(source, "<a " + " " * 100_000) == ()
             # A move between numbered families (SPEC-0262).
             ("sdlc/task", "completed", True, "13-analytics-and-data-quality/"),
             ("sdlc/task", "blocked", False, "13-analytics-and-data-quality/"),
+            # A numbered route written after SPEC-0262, then moved to another
+            # numbered family (SPEC-0276 TSK-0039).
+            ("sdlc/task", "completed", True, "@13.analytics-and-data-quality/"),
+            ("sdlc/task", "blocked", False, "@13.analytics-and-data-quality/"),
         ):
             with (
                 self.subTest(source_type=source_type, status=status, former=former),
@@ -1412,8 +1416,11 @@ assert parse_local_markdown_links(source, "<a " + " " * 100_000) == ()
                 )
                 source.parent.mkdir(parents=True)
                 target.parent.mkdir(parents=True)
+                family = "runbooks/"
+                if former.startswith("@"):
+                    family, former = "03.runbooks/", former[1:]
                 raw = os.path.relpath(
-                    root / f"docs/05.operations/runbooks/{former}0050-airflow.md",
+                    root / f"docs/05.operations/{family}{former}0050-airflow.md",
                     source.parent,
                 )
                 source.write_text(
