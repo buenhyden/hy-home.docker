@@ -1,6 +1,6 @@
 ---
 title: "D-FIRE Firecrawl Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-04"
+updated: "2026-12-05"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0034"
 parent_ids:
@@ -42,11 +42,11 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Objective and Parent
 
-Own AC-0035, AC-0037, W34 and W36 in the [Spec](../spec.md) and [Plan](../plan.md). Stage 1 (D-FIRE-T01, T02, T04, T05; AC-0035) is merged in #1456; stage 2 (T03 gate and the T05 route; AC-0037) follows; stage 3 (T07 and T06) extends this record later.
+Own AC-0035, AC-0037, AC-0039, W34, W36 and W38 in the [Spec](../spec.md) and [Plan](../plan.md). Stage 1 (D-FIRE-T01, T02, T04, T05; AC-0035) is merged in #1456; stage 2 (T03 gate and the T05 route; AC-0037) follows; stage 3 (T07 and T06; AC-0039) is recorded below.
 
 ##### Inputs and Authority
 
-On 2026-12-04 (KST) the user asked, in this chat, to run `prompts/docker/05_D-FIRE.md` of the workspace task prompt package v11, limited to that prompt, through commit, push, PR and merge. In this chat the user then chose: build, start and measure on HOME; consumers Hermes, OpenClaw and n8n; file-based tokens with expiry; staged PRs (① T01, T02, T04, T05; ② T03; ③ T07, T06). After a review of the shared stores the user kept the dedicated `firecrawl-nuq-postgres` and `firecrawl-redis` ("1단계의 전용 firecrawl-nuq-postgres, firecrawl-redis 구성을 그대로 진행"), required RedisInsight to see `firecrawl-redis` and approved recreating RedisInsight, chose to restart the builds one at a time under watch ("하나씩 지금 + 감시") and to start and measure after the build ("빌드 끝나면 기동하고 실측 진행"). D-SEARX (TSK-0033) is merged at `77c7f518d`. Work runs on branch `feat/d-fire-stage1`. Direct user authorization is the authority; this record is not.
+On 2026-12-04 (KST) the user asked, in this chat, to run `prompts/docker/05_D-FIRE.md` of the workspace task prompt package v11, limited to that prompt, through commit, push, PR and merge. In this chat the user then chose: build, start and measure on HOME; consumers Hermes, OpenClaw and n8n; file-based tokens with expiry; staged PRs (① T01, T02, T04, T05; ② T03; ③ T07, T06). After a review of the shared stores the user kept the dedicated `firecrawl-nuq-postgres` and `firecrawl-redis` ("1단계의 전용 firecrawl-nuq-postgres, firecrawl-redis 구성을 그대로 진행"), required RedisInsight to see `firecrawl-redis` and approved recreating RedisInsight, chose to restart the builds one at a time under watch ("하나씩 지금 + 감시") and to start and measure after the build ("빌드 끝나면 기동하고 실측 진행"). D-SEARX (TSK-0033) is merged at `77c7f518d`. Work runs on branch `feat/d-fire-stage1`. On 2026-12-05 the user ran `prompts/docker/02_D-FIRE.md` of package v13, limited to that prompt, through commit, push, PR and merge, without re-running merged work; stage 3 runs on branch `feat/d-fire-stage3`. Direct user authorization is the authority; this record is not.
 
 #### Execution Log
 
@@ -77,6 +77,8 @@ GDE, POL and RUN-0113 (`0113-firecrawl.md`) are added and link the Compose file 
 On 2026-12-04 the user ran `prompts/docker/02_D-FIRE.md` of package v12 (finish the running D-FIRE and add only the real v12 differences), chose a dedicated PostgreSQL role and schema for the gate's receipt ledger ("전용 PG role/schema") and to apply on HOME right after the implementation ("구현 후 바로 적용"). Work runs on branch `feat/d-fire-stage2`.
 
 `firecrawl-gate` (`c1de45cf4`, standard library plus hash-locked pg8000 1.31.6 on the pinned Python base) is the only route to Firecrawl: `firecrawl.hy.home.arpa/v2/` on `gateway-machine-chain` (no retry) with a 32 KiB body cap, over its own `firecrawl_api_ingress_net` (`10.250.56.0/24`). It checks each consumer's expiring bearer against a SHA-256 list (hermes, openclaw, n8n; 90 days), admits `POST /v2/search|scrape|map|crawl` and the caller's own `GET`/`DELETE /v2/crawl/{id}`, rebuilds every body from an allowlist (target TLS verification on, `proxy` basic, `storeInCache` false, `maxAge` 0: T04-1 and T04-6), refuses headers, cookies, actions, webhooks, stealth, private or `.arpa` targets and oversize limits, forces the 10 s search deadline, and holds 20 requests a minute and 2 in flight per consumer (4 in total). A crawl needs an `Idempotency-Key`; the `firecrawl_gate` schema keeps receipts (digest, state, job ID) and job owners, so the same key replays, a changed body is 409 and a lost answer stays `UNKNOWN_OUTCOME`. A security review of the commit found decoded replies could exceed the 128 MiB cap; `37e582936` relays success bodies as bytes and decodes only replies up to 64 KiB. On HOME the server process could not read the secret for `pg_read_file`, so `cf4887255` moves the password to `gate-ledger-password.psql`, which the owner runs. The ledger, interface rows (handoffs D-FIRE-H01 to H03), SEC01 row and round `sec01_fresh_review_20261204_gate`, secret catalog AI-021 and AI-022, POL-0113 R12 to R16, GDE/RUN-0113, GDE-0079, POL-0078, m0021, the Grafana table and the B acceptance cases follow.
+
+Stage 3 (v13, D-FIRE-T07, T06). Intake (T01, T02): `main` `43ee448e4` declares seven Firecrawl services, the same seven run on HOME, and the running gate file matches `main` (SHA-256 `7e5df00e…`), so nothing was rebuilt. On HOME the API answered a scrape with the gate's `proxy` basic of a target that returned 401, 403, 429 or 503 as 200 `success: true` with the target status only in `data.metadata.statusCode` (E27), so the gate relayed refusals and challenge pages as content. With `proxy` auto the API instead retried with a stealth proxy and failed with `SCRAPE_RETRY_LIMIT`; the gate already forces basic. `firecrawl-gate` now reads the target status from the relayed bytes without decoding them, answers 401 `AUTH_REQUIRED`, 403 `UPSTREAM_BLOCKED`, 5xx `UPSTREAM_UNAVAILABLE` and challenge markers (`challenge_type` cloudflare, recaptcha or hcaptcha, checked on short pages or 403, 429 and 503) as 502 `upstream_target` without the page, and a target 429 as 429 `UPSTREAM_RATE_LIMITED` with a 60 s `Retry-After` (the API does not pass the target's), during which every consumer's scrape, map or crawl to the host that answered is refused without calling the API. That host is the final URL's (`metadata.url`, after redirects), not the one asked for, and nothing is held when it is absent or ambiguous; a security review of `139bab025` found that holding the requested host let one consumer hold another site for everyone through a redirect. Firecrawl error codes are typed: `SCRAPE_TIMEOUT` 504 `TRANSIENT_NETWORK`; DNS, TLS, site, all-engines and retry-limit codes 502 `upstream_target`; `unsafe_domain_blocked` 403 `POLICY_DENIED`. A 404 page is still an answer. POL-0113 R17 and the guide state it. T06: the harness metrics answer on 3006 (worker), 3007 (prefetch) and 3008 (reconciler), and no Prometheus or Alloy job collects them (E30).
 
 ###### Lifecycle Events
 
@@ -124,10 +126,15 @@ On 2026-12-04 the user ran `prompts/docker/02_D-FIRE.md` of package v12 (finish 
 | E24 | AC-0037 | W36 | observation | HOME through Traefik with verified TLS, after the owner set the role password | Owner-run probe with the three consumer tokens (status, class and counts only) | `python3 probe_firecrawl_gate.py` | 0 | PASS | scrape 200 (4.2 s), search 200 (3 results, 1.2 s), map 200; TLS-off, private, `.arpa`, headers 400; oversize 413; crawl 200, same key replayed the same job, changed body 409, no key 400; own status and cancel 200, another consumer's 403; rate 429 from the 20th call | true | - |
 | E25 | AC-0037 | W36 | observation | HOME, same window | docker logs, psql | Search the gate log for targets and query words; read the receipt and job tables | 0 | PASS | No query, URL or address in the log; one SUBMITTED receipt and one n8n job | true | - |
 | E26 | AC-0037 | W36 | observation | HOME | - | Revoked and expired tokens and a lost crawl answer through the route | - | NOT_RUN | Would need editing the live token file or stopping the API mid-request; covered by E20 only | false | - |
+| E27 | AC-0039 | W38 | observation | HOME, `firecrawl-api` loopback, 2026-12-05 04:5x Z, `https://httpbin.org/status/{401,403,429,503}` | docker exec curl, status and metadata only | v2 scrape with `proxy` auto, then with the gate's `proxy` basic, `storeInCache` false and `maxAge` 0 | 0 | PASS | Auto: 401 500 `SCRAPE_ALL_ENGINES_FAILED`, 403 and 429 500 `SCRAPE_RETRY_LIMIT` after a stealth-proxy and document retry, 503 200 with `statusCode` 503. Basic: all four 200 `success: true`, empty markdown, `metadata.statusCode` equal to the target status | true | - |
+| E28 | AC-0039 | W38 | automated | New T07 tests before the gate change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_firecrawl_gate` | 1 | FAIL | Witnessed RED: the per-host wait state is missing, so every case errors | true | - |
+| E29 | AC-0039 | W38 | automated | Branch `feat/d-fire-stage3` after the gate change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_firecrawl_gate` | 0 | PASS | Three runs, 17 tests each: target 401, 403 and 503 typed without page text and 404 relayed; challenge pages typed and a long page naming a marker relayed; a target 429 holds the host for another consumer without an API call, and a redirected 429 holds only the host that answered; six Firecrawl codes typed without the target URL; earlier cases unchanged | true | E28 |
+| E30 | AC-0039 | W38 | observation | HOME, 2026-12-05 | docker ps, docker exec curl, git grep | Declared against running services; gate file hash; sample lines on 3006, 3007, 3008; Firecrawl jobs under `infra/06-observability` | 0 | PASS | Seven declared, seven running and healthy; running gate equals `main`; 94, 3 and 43 sample lines; no Prometheus or Alloy job (only a Grafana README row) | true | - |
+| E31 | AC-0039 | W38 | automated | Branch head | Python 3.12 (.venv) | `test_firecrawl_stack`, `test_crawl4ai_gate`, `test_interface_policy`; `check-interface-policy.py`; document metadata | 0 | PASS | 35 tests OK; interface policy 0 violations; metadata 0 violations | true | - |
 
 ##### Resolution Links
 
-E01 (HDD saturation) was repaired by moving the builds to the SSD builder under a watchdog, observed in E02; the procedure differs, so it is not a formal resolution. E20 resolves E19 with the same suite. E22 (password read) was repaired by `cf4887255`, observed in E24 through a different procedure, so it is not a formal resolution. E16 resolves E10 with the same suite after the owner's registry rows. E11, E14 and E17 wait for the hosted rerun of the same check; E12, E15 and E18 are the local checks behind them.
+E01 (HDD saturation) was repaired by moving the builds to the SSD builder under a watchdog, observed in E02; the procedure differs, so it is not a formal resolution. E20 resolves E19 and E29 resolves E28 with the same suite. E22 (password read) was repaired by `cf4887255`, observed in E24 through a different procedure, so it is not a formal resolution. E16 resolves E10 with the same suite after the owner's registry rows. E11, E14 and E17 wait for the hosted rerun of the same check; E12, E15 and E18 are the local checks behind them.
 
 #### Acceptance Decision
 
@@ -137,12 +144,14 @@ E01 (HDD saturation) was repaired by moving the builds to the SSD builder under 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0035 | accept | pending | E02,E03,E04,E05,E06,E07,E08,E09,E12,E13,E15,E16,E18 | #remaining-conditions | - | @buenhyden | - |
 | AC-0037 | accept | pending | E20,E21,E23,E24,E25 | #remaining-conditions | - | @buenhyden | - |
+| AC-0039 | accept | pending | E27,E29,E30,E31 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
 - Stage 2 hosted CI and merge are added to this record; E26 stays NOT_RUN. Consumers connect through D-CLIENT (Hermes, OpenClaw) and D-N8N; until then the tokens are unused.
-- Stage 3 (T07, T06): result classification and profiles, the typed SSRF refusal (today the metadata target fails as `SCRAPE_ALL_ENGINES_FAILED`, not a policy refusal), consumer handoffs and closeout.
-- D-OBS: metrics on 3006 to 3008, logs, backup and restore order. NOT_RUN: load beyond one page, artifact scans of the local images.
+- Stage 3 (AC-0039) is implemented and takes effect on HOME only after `firecrawl-gate` is rebuilt and recreated, which needs the owner's approval; a consumer probe through Traefik for the typed refusals is NOT_RUN. The gate already refuses metadata, private and `.arpa` targets with a typed 400 (E24); a public name that resolves to a private address is refused by the egress, which the API reports as `SCRAPE_ALL_ENGINES_FAILED`, now typed `upstream_target` but not told apart from other site failures. Crawl status pages carry per-page statuses and are not reclassified. The target's own `Retry-After` is not passed on by the API, so the host wait is a fixed 60 s.
+- D-OBS (D-FIRE-H03): collect 3006 (worker), 3007 (prefetch) and 3008 (reconciler), which no job scrapes today (E30); gate logs carry diagnostic ID, consumer, operation, status, origin and class only; backup and restore order of the NuQ PostgreSQL (queue and `firecrawl_gate` receipts) before Valkey and RabbitMQ.
+- D-CLIENT (H01, Hermes on B and OpenClaw on B as separate consumers) and D-N8N (H02): the supported API is v2 search, scrape, map, crawl and own status and cancel, with the typed errors of POL-0113 R14 and R17; a 401, 403 or challenge stops that source, a 429 waits for `Retry-After`, and `UNKNOWN_OUTCOME` or 409 is reconciled by status, never resent. NOT_RUN: load beyond one page, artifact scans of the local images.
 - Owner acceptance of AC-0035 and AC-0037 is pending.
 
 #### Handoff
@@ -153,7 +162,7 @@ The Firecrawl Compose stack, Dockerfiles and patches, RedisInsight inspection, G
 
 ##### Next Owner
 
-@buenhyden for acceptance; D-CLIENT, D-N8N and D-OBS for D-FIRE-H01 to H03; then stage 3 of this Task.
+@buenhyden for acceptance and the gate rebuild; D-CLIENT, D-N8N and D-OBS for D-FIRE-H01 to H03 as stated under Remaining Conditions. D-FIRE has no further stage.
 
 ## 적용과 확인
 
