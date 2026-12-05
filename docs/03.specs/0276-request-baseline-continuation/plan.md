@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.41.0
+version: 0.42.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -103,10 +103,11 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W37 | Move Hermes to native Windows B: inventory, server-side routes and ledgers (phase 1), plugin port (phase 2), cutover and loopback removal (phase 3) | None | TSK-0036 | `infra/01-gateway/traefik/`, `.env.example`, `infra/09-platform-ops/`, `infra/06-observability/alloy/`, the hermes-blog-ingestion workload, tests, operations documents | AC-0038 | C-38 |
 | W38 | Type target refusals and the per-host wait in `firecrawl-gate` and hand the real metric ports and API to D-OBS, D-CLIENT and D-N8N (D-FIRE stage 3) | W36 | TSK-0034 | `infra/08-ai/firecrawl/firecrawl_gate.py`, `tests/validation/test_firecrawl_gate.py`, POL/GDE-0113 | AC-0039 | C-39 |
 | W39 | Let a declared, commit-cited replacement of a removed procedure resolve an earlier required non-PASS (SDLC, glossary, `spec_packages`, tests) | None | TSK-0037 | `docs/00.workspace/03.process/sdlc.md`, `docs/00.workspace/01.project/glossary.md`, `docs/99.templates/registry.json`, `scripts/lib/document_governance/spec_packages.py`, `tests/lib/document_governance/test_generation7.py` | AC-0040 | C-40 |
+| W40 | Reconcile Windows .22 access to Linux .13 services: ledger dispositions, POL/RUN-0111, the stale-handoff and D-WDB owner rules, the DB handoff and the Windows-side check handoff (D-WLAN) | None | TSK-0038 | `infra/09-platform-ops/service-integration/interface-policy.json`, `scripts/validation/check-interface-policy.py`, `tests/validation/test_interface_policy.py`, POL/RUN-0111 | AC-0041 | C-41 |
 
 ##### Dependency Edges
 
-W1 to W39 are independent except W36, which builds on W34, and W38, which builds on W36. Rollback is reverting each merge commit.
+W1 to W40 are independent except W36, which builds on W34, and W38, which builds on W36. Rollback is reverting each merge commit.
 
 #### Verification Plan
 
@@ -152,6 +153,7 @@ W1 to W39 are independent except W36, which builds on W34, and W38, which builds
 | C-38 | Every A coupling of Hermes is listed and the server side admits Hermes from B on its own routes, with the dashboard retired and the ledgers and documents consistent | Inventory review, `check-interface-policy.py`, route-auth, interface, Wiki and workload route tests, document checks, B acceptance from B after the merge | Repository and HOME; not the Windows host | After a route, ledger or document change for the move | Automated, review and observation |
 | C-39 | A target refusal through the gate is a typed `upstream_target` error, never relayed page content, and a target 429 holds that host for every consumer without calling the API | `test_firecrawl_gate` with witnessed RED and GREEN, HOME observation of the API reply shape | Gate unit fixtures and the HOME API loopback; not a consumer probe through Traefik | After a gate classification change | Automated and observation |
 | C-40 | A removed procedure's FAIL is closed only by a declared, commit-cited replacement on the same Work Unit and method | `test_generation7` with witnessed RED and GREEN, document metadata, independent rules review | Governance fixtures and SPEC-0276 | After a change to the resolution rule | Automated and review |
+| C-41 | Every root service and registered interface has a Windows disposition that matches current source, finished handoffs are not waited on, and DB access is handed to D-WDB | `test_interface_policy` with witnessed RED and GREEN, `check-interface-policy.py`, `test_lan_access`, A-side TLS probe, document checks | Repository and HOME from A; Windows checks belong to D-WLAN-H02 | After a ledger, policy or guard change for Windows access | Automated and observation |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 
