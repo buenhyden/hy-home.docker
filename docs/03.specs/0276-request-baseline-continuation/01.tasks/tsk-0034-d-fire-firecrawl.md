@@ -1,6 +1,6 @@
 ---
 title: "D-FIRE Firecrawl Task"
-version: "0.5.0"
+version: "0.6.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -134,10 +134,15 @@ Stage 3 (v13, D-FIRE-T07, T06). Intake (T01, T02): `main` `43ee448e4` declares s
 | E32 | AC-0039 | W38 | observation | HOME, `main` `08b791134`, after the owner approved the rebuild | Docker Compose, sha256sum, curl | `build firecrawl-gate`, `up -d --no-deps firecrawl-gate`; running file hash; scrape without a token through Traefik | 0 | PASS | Healthy; running gate SHA-256 `491dda5a…` equals `main` (was `7e5df00e…`); 401 `AUTH_REQUIRED` | true | - |
 | E33 | AC-0039 | W38 | observation | HOME through Traefik with verified TLS, same window | Owner-run probe with the hermes and openclaw tokens (status, class, upstream status, `Retry-After` and seconds only) | `python3 probe_firecrawl_t07.py`, eight scrapes | 0 | PASS | `example.com` 200; target 404 200 with `upstream_status` 404; 401 502 `AUTH_REQUIRED`; 403 502 `UPSTREAM_BLOCKED`; 503 502 `UPSTREAM_UNAVAILABLE`; 429 429 `UPSTREAM_RATE_LIMITED` with `Retry-After` 60; openclaw to the same host then 429 with `Retry-After` 59 in 0.01 s and no upstream status (no API call); openclaw to another host 200 | true | - |
 | E34 | AC-0039 | W38 | observation | HOME, same window | docker logs | Count gate lines and search them for target names and paths | 0 | PASS | Nine lines with consumer, operation, status, origin and class only; zero target names or paths | true | - |
+| E35 | AC-0035 | W34 | observation | HOME, 2026-12-05 06:02 to 06:11Z: the three Firecrawl images rebuilt with `--no-cache` one at a time on a recreated SSD-state builder `fcssd` (cache-only output, the running images untouched), re-running the check of E01 with the owner's approval | PSI, docker ps, PostgreSQL activity | Watch IO pressure and dependent services | 0 | PASS | 33 samples every 15 s: IO some avg60 at most 26.2 before, 40.0 during the API build (5 min 6 s with the Rust crate), 18.3 for Playwright, 20.0 for NuQ PostgreSQL and 18.4 after; full avg60 at most 19.1; zero unhealthy containers; `mng-pg` longest active query 1 s; RedisInsight healthy throughout; the abort at avg60 over 50 for three minutes never fired; all three builds exit 0. A first try at 05:58Z completed from the SSD cache in seconds and is not counted. The builder and its volume were removed after; the SSD cache directory stays | true | E01 |
+| E36 | AC-0039 | W38 | observation | HOME, `firecrawl-api` loopback, 2026-12-05 05:5x Z, with the gate's `proxy` basic | docker exec curl, status, title and marker names only | v2 scrape of `https://www.indeed.com/` | 0 | PASS | 200 `success: true` with `metadata.statusCode` 403, title `Just a moment...` and the cloudflare marker `just a moment...`, so a live Cloudflare challenge reaches the gate as success | true | - |
+| E37 | AC-0039 | W38 | observation | HOME through Traefik with verified TLS, after E36 | Owner-run probe with the hermes token (status, class, upstream status and seconds only) | `python3 probe_firecrawl_t07.py https://www.indeed.com/` | 0 | PASS | 502 `CHALLENGE_REQUIRED`, `challenge_type` cloudflare, `upstream_status` 403, 1.25 s; no page text relayed | true | - |
+| E38 | AC-0035 | W34 | automated | PR #1456 final head `78ec997f5`, after E11 and E14 | GitHub Actions `CI Quality Gates` run 47260348879 | `candidate-core` | 0 | PASS | The hosted check that failed in E11 and E14 passed on the merged head | true | E11,E14 |
+| E39 | AC-0035 | W34 | automated | PR #1456 final head `78ec997f5`, after E17 | GitHub Actions `CI Quality Gates` job 144798979856 | `candidate-core` (`git diff --check`) | 0 | PASS | The hosted job that failed in E17 passed on the merged head | true | E17 |
 
 ##### Resolution Links
 
-E01 (HDD saturation) was repaired by moving the builds to the SSD builder under a watchdog, observed in E02; the procedure differs, so it is not a formal resolution. E20 resolves E19 and E29 resolves E28 with the same suite. E22 (password read) was repaired by `cf4887255`, observed in E24 through a different procedure, so it is not a formal resolution. E16 resolves E10 with the same suite after the owner's registry rows. E11, E14 and E17 wait for the hosted rerun of the same check; E12, E15 and E18 are the local checks behind them.
+E01 (HDD saturation) was repaired by moving the builds to the SSD builder under a watchdog, observed in E02; the procedure differs, so it is not a formal resolution. E35 resolves E01 by re-running the same check during a no-cache build of the three images. E20 resolves E19 and E29 resolves E28 with the same suite. E22 (password read) was repaired by `cf4887255`, observed in E24 through a different procedure, so it is not a formal resolution. E16 resolves E10 with the same suite after the owner's registry rows. E38 resolves E11 and E14, and E39 resolves E17, with the hosted rerun of the same check on PR #1456's merged head; E12, E15 and E18 are the local checks behind them.
 
 #### Acceptance Decision
 
@@ -145,17 +150,17 @@ E01 (HDD saturation) was repaired by moving the builds to the SSD builder under 
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0035 | accept | pending | E02,E03,E04,E05,E06,E07,E08,E09,E12,E13,E15,E16,E18 | #remaining-conditions | - | @buenhyden | - |
+| AC-0035 | accept | accepted | E02,E03,E04,E05,E06,E07,E08,E09,E12,E13,E15,E16,E18,E35,E38,E39 | #criterion-decisions | @buenhyden | @buenhyden | - |
 | AC-0037 | accept | pending | E20,E21,E23,E24,E25 | #remaining-conditions | - | @buenhyden | - |
-| AC-0039 | accept | accepted | E27,E29,E30,E31,E32,E33,E34 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0039 | accept | accepted | E27,E29,E30,E31,E32,E33,E34,E36,E37 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
 - Stage 2 hosted CI and merge are added to this record; E26 stays NOT_RUN. Consumers connect through D-CLIENT (Hermes, OpenClaw) and D-N8N; until then the tokens are unused.
-- Stage 3 (AC-0039) runs on HOME since the owner-approved rebuild (E32); the owner's probe through Traefik observed every typed refusal and the cross-consumer host wait (E33). A challenge page was not observed live; it is covered by the gate tests only. The gate already refuses metadata, private and `.arpa` targets with a typed 400 (E24); a public name that resolves to a private address is refused by the egress, which the API reports as `SCRAPE_ALL_ENGINES_FAILED`, now typed `upstream_target` but not told apart from other site failures. Crawl status pages carry per-page statuses and are not reclassified. The target's own `Retry-After` is not passed on by the API, so the host wait is a fixed 60 s.
+- Stage 3 (AC-0039) runs on HOME since the owner-approved rebuild (E32); the owner's probe through Traefik observed every typed refusal and the cross-consumer host wait (E33). A live Cloudflare challenge was observed through the gate as 502 `CHALLENGE_REQUIRED` (E36, E37). The gate already refuses metadata, private and `.arpa` targets with a typed 400 (E24); a public name that resolves to a private address is refused by the egress, which the API reports as `SCRAPE_ALL_ENGINES_FAILED`, now typed `upstream_target` but not told apart from other site failures. Crawl status pages carry per-page statuses and are not reclassified. The target's own `Retry-After` is not passed on by the API, so the host wait is a fixed 60 s.
 - D-OBS (D-FIRE-H03): collect 3006 (worker), 3007 (prefetch) and 3008 (reconciler), which no job scrapes today (E30); gate logs carry diagnostic ID, consumer, operation, status, origin and class only; backup and restore order of the NuQ PostgreSQL (queue and `firecrawl_gate` receipts) before Valkey and RabbitMQ.
 - D-CLIENT (H01, Hermes on B and OpenClaw on B as separate consumers) and D-N8N (H02): the supported API is v2 search, scrape, map, crawl and own status and cancel, with the typed errors of POL-0113 R14 and R17; a 401, 403 or challenge stops that source, a 429 waits for `Retry-After`, and `UNKNOWN_OUTCOME` or 409 is reconciled by status, never resent. NOT_RUN: load beyond one page, artifact scans of the local images.
-- 2026-12-05: the owner decided to accept AC-0035, AC-0037 and AC-0039 in this chat ("셋 다 수용"), with these known limits kept open and not blocking: load beyond one page and artifact scans of the local images (AC-0035), live revoked, expired and lost-answer cases (E26, AC-0037), and a live challenge page (AC-0039). AC-0039 is recorded accepted. AC-0035 and AC-0037 stay pending because the spec-package check refuses an accepted criterion with an unresolved required FAIL: E01 (HDD saturation) and E22 (`pg_read_file` permission) were repaired by a different procedure (E02, E24) and their own check was never re-run with a PASS. Recording them needs either a re-run of the same check (an IO-watched Firecrawl build for E01; the original ledger step, which no longer exists after `cf4887255`, for E22) or a rule change; neither is done here. The D-OBS, D-CLIENT and D-N8N handoffs above belong to those prompts, not to these criteria.
+- 2026-12-05: the owner decided to accept AC-0035, AC-0037 and AC-0039 in this chat ("셋 다 수용"), with these known limits kept open and not blocking: load beyond one page and artifact scans of the local images (AC-0035), live revoked, expired and lost-answer cases (E26, AC-0037), (AC-0039 had a live challenge page, since observed in E37). AC-0039 is recorded accepted, and AC-0035 since E35 re-ran E01's check with a PASS and E38 and E39 record the hosted CI passes that close E11, E14 and E17. AC-0037 stays pending because the spec-package check refuses an accepted criterion with an unresolved required FAIL: E22 (`pg_read_file` permission) was repaired by a different procedure (E24) and its own check cannot be re-run, since that ledger step no longer exists after `cf4887255`; recording it needs a rule change, which is not done here. The D-OBS, D-CLIENT and D-N8N handoffs above belong to those prompts, not to these criteria.
 - The temporary buildx builder `fcssd` was removed on 2026-12-05 with the owner's approval, as planned for the end of D-FIRE.
 
 #### Handoff
@@ -166,7 +171,7 @@ The Firecrawl Compose stack, Dockerfiles and patches, RedisInsight inspection, G
 
 ##### Next Owner
 
-@buenhyden for AC-0035 and AC-0037 (see Remaining Conditions); D-CLIENT, D-N8N and D-OBS for D-FIRE-H01 to H03 as stated under Remaining Conditions. D-FIRE has no further stage.
+@buenhyden for AC-0037 (see Remaining Conditions); D-CLIENT, D-N8N and D-OBS for D-FIRE-H01 to H03 as stated under Remaining Conditions. D-FIRE has no further stage.
 
 ## 적용과 확인
 
