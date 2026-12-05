@@ -330,6 +330,48 @@ services:
     networks:
       mng_data_net: {}
 
+  # Creates or updates win_ops_reader, the Windows operator's read-only login
+  # used over the SSH tunnel, and takes CONNECT and TEMP back from PUBLIC on the
+  # operations databases (SPEC-0276 TSK-0040). Only the windows-db-readers
+  # profile selects it, so a normal start never needs its secret.
+  mng-pg-windows-reader-provision:
+    profiles:
+      - windows-db-readers
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-job-low
+    image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    container_name: mng-pg-windows-reader-provision
+    hostname: mng-pg-windows-reader-provision
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    entrypoint:
+      - /bin/sh
+      - /provision/run-feature-provision.sh
+    environment:
+      PGHOST: mng-pg
+      PGPORT: '${POSTGRES_PORT:-5432}'
+      PGUSER: '${POSTGRES_DEFAULT_USER}'
+      PGDATABASE: '${POSTGRES_DEFAULT_DB}'
+      PROVISION_ADMIN_PASSWORD_FILE: /run/secrets/mng_postgres_password
+      PROVISION_SQL: /provision/windows-reader.sql
+      PROVISION_SECRETS: WIN_OPS_READER_PASSWORD=/run/secrets/mng_pg_win_ops_reader_password
+    volumes:
+      - ./pg/provision/run-feature-provision.sh:/provision/run-feature-provision.sh:ro
+      - ./pg/provision/windows-reader.sql:/provision/windows-reader.sql:ro
+    secrets:
+      - mng_postgres_password
+      - mng_pg_win_ops_reader_password
+    depends_on:
+      mng-pg:
+        condition: service_healthy
+        required: false
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+    networks:
+      mng_data_net: {}
+
   mng-pg-exporter:
     profiles:
       - mng

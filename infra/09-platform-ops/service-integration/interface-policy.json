@@ -442,6 +442,17 @@
    "b_access": "none"
   },
   {
+   "id": "dev-pg-windows-reader-provision/internal",
+   "current": "internal-only",
+   "target": "internal-only",
+   "status": "NO_CHANGE",
+   "consumers": [
+    "declared peers on dev_data_net"
+   ],
+   "auth": "service-level",
+   "b_access": "none"
+  },
+  {
    "id": "dev-pg/internal",
    "current": "internal-only",
    "target": "internal-only",
@@ -1153,6 +1164,17 @@
   },
   {
    "id": "mng-pg-monitor-provision/internal",
+   "current": "internal-only",
+   "target": "internal-only",
+   "status": "NO_CHANGE",
+   "consumers": [
+    "declared peers on mng_data_net"
+   ],
+   "auth": "service-level",
+   "b_access": "none"
+  },
+  {
+   "id": "mng-pg-windows-reader-provision/internal",
    "current": "internal-only",
    "target": "internal-only",
    "status": "NO_CHANGE",

@@ -203,6 +203,49 @@ services:
     networks:
       dev_data_net: {}
 
+  # Creates or updates win_opsflow_reader, the Windows operator's read-only
+  # login for opsflow_dev used over the SSH tunnel (SPEC-0276 TSK-0040). It
+  # reuses the mng-pg feature runner, which keeps the secret off argv. Only the
+  # windows-db-readers profile selects it.
+  dev-pg-windows-reader-provision:
+    profiles: [windows-db-readers]
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-job-low
+    restart: 'no'
+    image: hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1
+    container_name: dev-pg-windows-reader-provision
+    hostname: dev-pg-windows-reader-provision
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    platform: linux/amd64
+    entrypoint:
+      - /bin/sh
+      - /provision/run-feature-provision.sh
+    environment:
+      PGHOST: dev-pg
+      PGPORT: '5432'
+      PGUSER: ${DEV_PG_ADMIN_USER:-postgres}
+      PGDATABASE: postgres
+      PROVISION_ADMIN_PASSWORD_FILE: /run/secrets/dev_pg_admin_password
+      PROVISION_SQL: /provision/windows-reader.sql
+      PROVISION_SECRETS: WIN_OPSFLOW_READER_PASSWORD=/run/secrets/dev_pg_win_opsflow_reader_password
+    volumes:
+      - ../mng-db/pg/provision/run-feature-provision.sh:/provision/run-feature-provision.sh:ro
+      - ./pg/provision/windows-reader.sql:/provision/windows-reader.sql:ro
+    secrets:
+      - dev_pg_admin_password
+      - dev_pg_win_opsflow_reader_password
+    depends_on:
+      dev-pg:
+        condition: service_healthy
+        required: false
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+    networks:
+      dev_data_net: {}
+
   # Metrics read through dev_pg_monitor (statistics and settings only) on the
   # fixed internal port; the admin secret is never mounted here.
   dev-pg-exporter:

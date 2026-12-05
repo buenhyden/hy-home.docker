@@ -1,13 +1,13 @@
 ---
 title: "Development Database Usage Guide"
-version: "1.0.0"
+version: "1.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "GDE-0100"
 parent_ids:
@@ -18,6 +18,7 @@ implementation_services:
   - "dev-platform-provision"
   - "dev-perf-provision"
   - "dev-pg-monitor-provision"
+  - "dev-pg-windows-reader-provision"
   - "dev-pg-exporter"
   - "dev-valkey"
   - "dev-valkey-exporter"
@@ -91,6 +92,8 @@ TimescaleDB Community 기반 `dev-pg`, 승인된 내부 fixture의 계정·DB를
 (entrypoint는 `platform.json`; Opsflow 적용은 owner 승인 아래 `opsflow.json`으로 별도 실행한다).
 image, profile, host exposure, resource limit, mount 및 secret reference는 Compose와
 각 엔진 README가 권위다.
+
+Windows 운영자(.22)는 DBeaver의 SSH 터널로 `127.0.0.1:25433`에 붙는다. `dev-pg-windows-reader-provision`(profile `windows-db-readers`, 명시 실행만)이 읽기 전용 로그인 `win_opsflow_reader`를 만든다. 이 계정은 `opsflow_dev`의 CONNECT, `ops_flow` 스키마 USAGE와 테이블·시퀀스 SELECT(소유 역할 `opsflow_owner`가 앞으로 만드는 테이블 포함)만 갖고, 프로젝트 역할을 재사용하지 않으며, 모든 세션이 읽기 전용이다. 되돌리기: `ALTER ROLE win_opsflow_reader NOLOGIN;`(SPEC-0276 TSK-0040).
 
 현재 외부 프로젝트에는 DB, role, Valkey ACL을 만들지 않는다. 승인된 project manifest가
 명시적 `project_id`, DB 이름, owner/migrator/runtime/reader, Valkey user/prefix를 제공할

@@ -1,13 +1,13 @@
 ---
 title: "Management Database Usage Guide"
-version: "2.2.0"
+version: "2.3.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "GDE-0028"
 parent_ids:
@@ -18,6 +18,7 @@ implementation_services:
   - 'mng-pg-exporter'
   - 'mng-pg-init'
   - 'mng-pg-monitor-provision'
+  - 'mng-pg-windows-reader-provision'
   - 'mng-valkey'
   - 'mng-valkey-exporter'
 created: "2026-05-10"
@@ -89,6 +90,8 @@ management database를 사용하는 서비스 소유자와 운영자를 위한 �
 `mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`,
 `mng-valkey`, `mng-valkey-exporter`를 정의한다. `mng`, `core`, `dev`, `local`
 profile은 여섯 service를 모두 선택한다. PostgreSQL 쪽 네 service(`mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`)는 추가로 `mlops`, `data-science`, `contract-testing`, `bi`에서도 선택된다.
+
+Windows 운영자(.22)는 DBeaver의 SSH 터널로 `127.0.0.1:25432`에 붙는다. `mng-pg-windows-reader-provision`(profile `windows-db-readers`, 명시 실행만)이 읽기 전용 로그인 `win_ops_reader`를 만든다. 이 계정은 `pg_read_all_data`와 airflow·app_db·mlflow·n8n·pact_broker·sonarqube·superset의 CONNECT만 갖고(keycloak 제외), 모든 세션이 읽기 전용이다. 같은 작업이 airflow·app_db·keycloak·n8n·sonarqube의 PUBLIC CONNECT·TEMP를 회수한다(소유 앱과 `grafana_reader`·`dbt`·`debezium`의 명시 허가는 유지). 되돌리기: `GRANT CONNECT, TEMP ON DATABASE <db> TO PUBLIC;`, `ALTER ROLE win_ops_reader NOLOGIN;`(SPEC-0276 TSK-0040).
 
 지표는 관리자 비밀 없이 수집한다. `mng-pg-monitor-provision`이 통계·설정 읽기 권한만
 가진 `mng_pg_monitor` role을 만들고 `mng-pg-exporter`(`9187`)가 이 role로 접속한다.

@@ -1,6 +1,6 @@
 ---
 title: "Compose Profile Vocabulary Policy"
-version: "2.3.0"
+version: "2.4.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -84,6 +84,7 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | `auth` | domain | 접근 인증과 SSO | `keycloak`, `oauth2-proxy` | No | normal service startup | current |
 | `availability` | capability | HTTP 가용성 점검 | `gatus` | No | normal service startup | current |
 | `backup` | automation | Restic 백업·SQLite export·R2 offsite copy 작업; host timer와 명시적 명령만 실행 | `restic`, `restic-offsite`, `backup-sqlite-export` | No | backup repository and export staging writes when run; `restic-offsite`는 R2 원격 저장소에 추가만 함 | current |
+| `windows-db-readers` | automation | Windows 운영자의 읽기 전용 DB 로그인과 mng-pg PUBLIC CONNECT 회수를 만드는 명시적 one-shot provision(SPEC-0276 TSK-0040) | `mng-pg-windows-reader-provision`, `dev-pg-windows-reader-provision` | No | 실행할 때만 mng-pg·dev-pg에 역할·권한을 쓰고 mng-pg 5개 DB의 PUBLIC CONNECT·TEMP를 회수함; 대상 DB가 이미 떠 있어야 함 | current |
 | `bi` | capability | Superset metadata용 mng-pg 기반; Superset은 LAB `lab-superset`(SPEC-0262) | `mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter` | No | initialization: mng-pg-init; monitoring initialization: mng-pg-monitor-provision | current |
 | `blog-ingestion` | capability | 서버 A의 Blog-data 수집 Gateway; n8n-worker(수집)와 Traefik(Export·Attestation 정확한 경로)만 각자의 내부 격리망으로 접근 | `blog-ingestion` | No | 검토된 Blog-data `dev` 커밋으로 로컬 빌드한 이미지가 없으면 시작 실패 | current |
 | `batch-metrics` | capability | 배치 작업 메트릭 수집 | `prometheus`, `grafana`, `pushgateway` | No | normal service startup | current |

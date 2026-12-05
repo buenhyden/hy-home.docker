@@ -56993,6 +56993,87 @@
           "candidate_version": null
         }
       },
+      "dev-pg-windows-reader-provision": {
+        "task": "SPEC-0212-TSK-0052",
+        "reviewed_at": "2026-11-26T13:12:14.854621+00:00",
+        "reviewed_subject": {
+          "declaration": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+          "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
+          "assessment_version": "18.7; TimescaleDB 2.32.1; pgBackRest 2.60.1",
+          "version_binding_note": "Use this named component/source binding, not an unrelated candidate or base-image receipt; runtime contents were not newly inspected. Copied on 2026-12-05 (SPEC-0276 TSK-0040) for a new one-shot job on the same image as its monitor-provision sibling; the assessment carries over and no new lookup was made."
+        },
+        "security_applicability": "NOT_AFFECTED",
+        "bounded_research_applicability": "NOT_AFFECTED",
+        "source_action": "patch",
+        "security_decision": "not-affected",
+        "advisory_refs": [
+          "https://www.postgresql.org/docs/18/release-18-7.html",
+          "https://www.postgresql.org/support/security/",
+          "https://pgbackrest.org/news.html",
+          "https://api.github.com/repos/pgbackrest/pgbackrest/security-advisories?per_page=100",
+          "https://api.github.com/repos/timescale/timescaledb/security-advisories?per_page=100",
+          "https://github.com/timescale/timescaledb/security/advisories/GHSA-44jh-j22r-33wq",
+          "https://github.com/timescale/timescaledb/security/advisories/GHSA-fh8v-663w-79w9",
+          "https://github.com/timescale/timescaledb/security/advisories/GHSA-hcfx-29v5-2rcw",
+          "https://github.com/timescale/timescaledb/security/advisories/GHSA-vgp2-jj5c-828m"
+        ],
+        "concrete_advisory_refs": [
+          "https://www.postgresql.org/docs/18/release-18-7.html",
+          "https://www.postgresql.org/support/security/",
+          "https://pgbackrest.org/news.html",
+          "https://api.github.com/repos/pgbackrest/pgbackrest/security-advisories?per_page=100",
+          "https://api.github.com/repos/timescale/timescaledb/security-advisories?per_page=100",
+          "https://github.com/timescale/timescaledb/security/advisories/GHSA-44jh-j22r-33wq",
+          "https://github.com/timescale/timescaledb/security/advisories/GHSA-fh8v-663w-79w9",
+          "https://github.com/timescale/timescaledb/security/advisories/GHSA-hcfx-29v5-2rcw",
+          "https://github.com/timescale/timescaledb/security/advisories/GHSA-vgp2-jj5c-828m"
+        ],
+        "advisory_discovery": [
+          {
+            "supplier": "timescale/timescaledb",
+            "url": "https://api.github.com/repos/timescale/timescaledb/security-advisories?per_page=100&page=1",
+            "unique_advisories": 4,
+            "endpoint_listing_complete": true,
+            "result": "PUBLISHED_ADVISORIES_OBSERVED",
+            "meaning": "A checked source, not an absence proof or a product/package applicability transfer."
+          },
+          {
+            "supplier": "pgbackrest/pgbackrest",
+            "url": "https://api.github.com/repos/pgbackrest/pgbackrest/security-advisories?per_page=100&page=1",
+            "unique_advisories": 0,
+            "endpoint_listing_complete": true,
+            "result": "NO_PUBLISHED_REPOSITORY_ADVISORIES_OBSERVED",
+            "meaning": "A checked source, not an absence proof or a product/package applicability transfer."
+          }
+        ],
+        "coverage_limits": [
+          "Scope: explicitly reviewed official advisories and bound direct/named components only; this is not full-image or transitive/OS vulnerability clearance.",
+          "No new image pull/build/scan, signature/provenance/SBOM execution, compatibility/recovery trial, deployment, credential or runtime operation occurred.",
+          "Primary references include queried official discovery endpoints; empty/failed listings are explicitly not vulnerability-absence proof. Concrete notices are separately recorded."
+        ],
+        "reason": "PostgreSQL 18.7 is the fixed release for the current PostgreSQL 18 advisories (official security page, 2026-11-24); TimescaleDB 2.32.1 is outside all four published timescale/timescaledb ranges, which end at 2.29.0 (re-checked on 2026-11-26 for the Renovate update from 2.30.3); pgBackRest 2.60.1 is at or above 2.59.3, the fix for the weak encryption subkey and salt notice.",
+        "next_action": "Keep 18.7, TimescaleDB 2.32.1 and pgBackRest 2.60.1; run ALTER EXTENSION timescaledb UPDATE at the owner-approved recreate.",
+        "lookup_ref": "release-lookups.json#/master_20261111_advisory_review/research_packets/data",
+        "latest_disposition": {
+          "action": "retain-current-version",
+          "target_retained": "18.7",
+          "observed_latest": "18.6",
+          "previous_gate_missing": [],
+          "reason": "PostgreSQL 18.7 is the fixed release for the current PostgreSQL 18 advisories (official security page, 2026-11-24); TimescaleDB 2.32.1 is outside all four published timescale/timescaledb ranges, which end at 2.29.0 (re-checked on 2026-11-26 for the Renovate update from 2.30.3); pgBackRest 2.60.1 is at or above 2.59.3, the fix for the weak encryption subkey and salt notice.",
+          "next_action": "Keep 18.7, TimescaleDB 2.32.1 and pgBackRest 2.60.1; run ALTER EXTENSION timescaledb UPDATE at the owner-approved recreate."
+        },
+        "operational_execution": "NOT_RUN",
+        "owner": "SPEC-0212-TSK-0052 W109; W110 exact artifacts, n8n full-image criterion60 remains TSK-0041",
+        "previous_security_fields": {
+          "reviewed_at": null,
+          "decision": null,
+          "affected_confirmed": null,
+          "reason": null,
+          "advisory_urls": [],
+          "current_version": null,
+          "candidate_version": null
+        }
+      },
       "dev-platform-provision": {
         "task": "SPEC-0212-TSK-0052",
         "reviewed_at": "2026-11-26T13:12:16.112429+00:00",
@@ -58602,6 +58683,54 @@
           "source_input_sha256": "c95dc25d4977e28ef281fce2651e17ea15bf96db14494a27eeaa1b987e865e07",
           "assessment_version": "18.7",
           "version_binding_note": "Same-tag registry digest refresh on 2026-11-24; the version-based assessment carries over and runtime contents were not newly inspected. PostgreSQL 18.7 (official security page, checked 2026-11-24) fixes CVEs that affect 18.6, including CVE-2026-120139, -120142, -120144 and -120150; this 2026-11-11 assessment predates them, and the 18.7 update is a separate follow-up."
+        },
+        "security_applicability": "NOT_AFFECTED",
+        "bounded_research_applicability": "NOT_AFFECTED",
+        "source_action": "retain",
+        "security_decision": "not-affected",
+        "advisory_refs": [
+          "https://www.postgresql.org/docs/18/release-18-7.html",
+          "https://www.postgresql.org/support/security/"
+        ],
+        "concrete_advisory_refs": [
+          "https://www.postgresql.org/docs/18/release-18-7.html"
+        ],
+        "advisory_discovery": [],
+        "coverage_limits": [
+          "Scope: explicitly reviewed official advisories and bound direct/named components only; this is not full-image or transitive/OS vulnerability clearance.",
+          "No new image pull/build/scan, signature/provenance/SBOM execution, compatibility/recovery trial, deployment, credential or runtime operation occurred."
+        ],
+        "reason": "18.7 is the fixed release for the current PostgreSQL 18 advisories on the official security page (2026-11-24), including CVE-2026-120139, -120142, -120144 and -120150 that affect 18.6.",
+        "next_action": "Keep this build; rotate a repository subkey only if a getrandom failure is ever observed.",
+        "lookup_ref": "release-lookups.json#/master_20261111_advisory_review/research_packets/data",
+        "latest_disposition": {
+          "action": "retain-current-version",
+          "target_retained": "18.7",
+          "observed_latest": "18.6",
+          "previous_gate_missing": [],
+          "reason": "18.7 is the fixed release for the current PostgreSQL 18 advisories on the official security page (2026-11-24), including CVE-2026-120139, -120142, -120144 and -120150 that affect 18.6.",
+          "next_action": "Keep this build; rotate a repository subkey only if a getrandom failure is ever observed."
+        },
+        "operational_execution": "NOT_RUN",
+        "owner": "SPEC-0212-TSK-0052 W109; W110 exact artifacts, n8n full-image criterion60 remains TSK-0041",
+        "previous_security_fields": {
+          "reviewed_at": null,
+          "decision": null,
+          "affected_confirmed": null,
+          "reason": null,
+          "advisory_urls": [],
+          "current_version": null,
+          "candidate_version": null
+        }
+      },
+      "mng-pg-windows-reader-provision": {
+        "task": "SPEC-0212-TSK-0052",
+        "reviewed_at": "2026-11-24T10:55:17.929628+00:00",
+        "reviewed_subject": {
+          "declaration": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+          "source_input_sha256": "86dbbfb4d36e7c76614ad80e8326bb4699555020d77d61bb7b92a92bb7709d47",
+          "assessment_version": "18.7",
+          "version_binding_note": "Same-tag registry digest refresh on 2026-11-24; the version-based assessment carries over and runtime contents were not newly inspected. PostgreSQL 18.7 (official security page, checked 2026-11-24) fixes CVEs that affect 18.6, including CVE-2026-120139, -120142, -120144 and -120150; this 2026-11-11 assessment predates them, and the 18.7 update is a separate follow-up. Copied on 2026-12-05 (SPEC-0276 TSK-0040) for a new one-shot job on the same image as its monitor-provision sibling; the assessment carries over and no new lookup was made."
         },
         "security_applicability": "NOT_AFFECTED",
         "bounded_research_applicability": "NOT_AFFECTED",
@@ -78106,6 +78235,28 @@
           "decision": "not-affected"
         }
       },
+      "dev-pg-windows-reader-provision": {
+        "component": "postgres",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-11-12",
+        "release_url": "https://www.postgresql.org/versions.json",
+        "advisory_sources": [
+          "https://www.postgresql.org/versions.json",
+          "https://www.postgresql.org/support/security/"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: PostgreSQL 18.7 (2026-11-12) is the latest 18.x minor; PostgreSQL publishes advisories only with the fixing minor, so none is open for 18.7. TimescaleDB 2.32.1 and pgBackRest 2.60.1 are their latest releases with no repository advisory. 19.0 is held by the owner's major-version decision.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://www.postgresql.org/versions.json",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+          "decision": "not-affected"
+        }
+      },
       "dev-platform-provision": {
         "component": "postgres",
         "current_version": "18.7",
@@ -78525,6 +78676,28 @@
         }
       },
       "mng-pg-monitor-provision": {
+        "component": "postgres",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-11-12",
+        "release_url": "https://www.postgresql.org/versions.json",
+        "advisory_sources": [
+          "https://www.postgresql.org/versions.json",
+          "https://www.postgresql.org/support/security/"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: postgres:18.7-alpine is the latest 18.x minor (2026-11-12); no PostgreSQL advisory is open for 18.7. 19.0 is held by the owner's major-version decision.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://www.postgresql.org/versions.json",
+          "current_declared": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+          "decision": "not-affected"
+        }
+      },
+      "mng-pg-windows-reader-provision": {
         "component": "postgres",
         "current_version": "18.7",
         "latest_version": "18.7",

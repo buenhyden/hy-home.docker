@@ -451,6 +451,8 @@ secrets:
     file: ./secrets/db/mng-pg/mng_password.txt
   mng_pg_monitor_password:
     file: ./secrets/db/mng-pg/monitor_password.txt
+  mng_pg_win_ops_reader_password:
+    file: ./secrets/db/mng-pg/win_ops_reader_password.txt
   dev_pg_admin_password:
     file: ./secrets/db/dev-pg/admin_password.txt
   dev_pg_platform_migrator_password:
@@ -469,6 +471,8 @@ secrets:
     file: ./secrets/db/dev-pg/opsflow_reader_password.txt
   dev_pg_monitor_password:
     file: ./secrets/db/dev-pg/monitor_password.txt
+  dev_pg_win_opsflow_reader_password:
+    file: ./secrets/db/dev-pg/win_opsflow_reader_password.txt
   keycloak_db_password:
     file: ./secrets/db/mng-pg/keycloak_password.txt
   airflow_db_password:
