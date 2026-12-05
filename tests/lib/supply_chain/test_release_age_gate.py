@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
+import io
 import json
-import subprocess
-import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from datetime import UTC, datetime
 from pathlib import Path
 
-from scripts.lib.supply_chain.release_age_gate import decide
+from scripts.lib.supply_chain.release_age_gate import decide, main
 
 DIGEST = "sha256:" + "a" * 64
 OTHER = "sha256:" + "b" * 64
@@ -88,29 +88,14 @@ class ReleaseAgeGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "candidate.json"
             path.write_text(json.dumps(CANDIDATE), encoding="utf-8")
-            base = [
-                sys.executable,
-                "-m",
-                "scripts.lib.supply_chain.release_age_gate",
-                "--candidate",
-                str(path),
-            ]
-            wait = subprocess.run(
-                [*base, "--now", "2026-12-03T00:00:00Z"],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            ok = subprocess.run(
-                [*base, "--now", "2026-12-09T00:00:00Z"],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-        self.assertEqual(
-            (wait.returncode, json.loads(wait.stdout)["result"]), (1, "WAIT")
-        )
-        self.assertEqual((ok.returncode, json.loads(ok.stdout)["result"]), (0, "PASS"))
+            runs = {}
+            for now in ("2026-12-03T00:00:00Z", "2026-12-09T00:00:00Z"):
+                out = io.StringIO()
+                with redirect_stdout(out):
+                    code = main(["--candidate", str(path), "--now", now])
+                runs[now] = (code, json.loads(out.getvalue())["result"])
+        self.assertEqual(runs["2026-12-03T00:00:00Z"], (1, "WAIT"))
+        self.assertEqual(runs["2026-12-09T00:00:00Z"], (0, "PASS"))
 
 
 if __name__ == "__main__":
