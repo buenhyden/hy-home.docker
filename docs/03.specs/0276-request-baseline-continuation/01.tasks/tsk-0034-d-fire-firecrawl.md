@@ -1,6 +1,6 @@
 ---
 title: "D-FIRE Firecrawl Task"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -147,7 +147,7 @@ E01 (HDD saturation) was repaired by moving the builds to the SSD builder under 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0035 | accept | pending | E02,E03,E04,E05,E06,E07,E08,E09,E12,E13,E15,E16,E18 | #remaining-conditions | - | @buenhyden | - |
 | AC-0037 | accept | pending | E20,E21,E23,E24,E25 | #remaining-conditions | - | @buenhyden | - |
-| AC-0039 | accept | pending | E27,E29,E30,E31,E32,E33,E34 | #remaining-conditions | - | @buenhyden | - |
+| AC-0039 | accept | accepted | E27,E29,E30,E31,E32,E33,E34 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -155,7 +155,8 @@ E01 (HDD saturation) was repaired by moving the builds to the SSD builder under 
 - Stage 3 (AC-0039) runs on HOME since the owner-approved rebuild (E32); the owner's probe through Traefik observed every typed refusal and the cross-consumer host wait (E33). A challenge page was not observed live; it is covered by the gate tests only. The gate already refuses metadata, private and `.arpa` targets with a typed 400 (E24); a public name that resolves to a private address is refused by the egress, which the API reports as `SCRAPE_ALL_ENGINES_FAILED`, now typed `upstream_target` but not told apart from other site failures. Crawl status pages carry per-page statuses and are not reclassified. The target's own `Retry-After` is not passed on by the API, so the host wait is a fixed 60 s.
 - D-OBS (D-FIRE-H03): collect 3006 (worker), 3007 (prefetch) and 3008 (reconciler), which no job scrapes today (E30); gate logs carry diagnostic ID, consumer, operation, status, origin and class only; backup and restore order of the NuQ PostgreSQL (queue and `firecrawl_gate` receipts) before Valkey and RabbitMQ.
 - D-CLIENT (H01, Hermes on B and OpenClaw on B as separate consumers) and D-N8N (H02): the supported API is v2 search, scrape, map, crawl and own status and cancel, with the typed errors of POL-0113 R14 and R17; a 401, 403 or challenge stops that source, a 429 waits for `Retry-After`, and `UNKNOWN_OUTCOME` or 409 is reconciled by status, never resent. NOT_RUN: load beyond one page, artifact scans of the local images.
-- Owner acceptance of AC-0035 and AC-0037 is pending.
+- 2026-12-05: the owner decided to accept AC-0035, AC-0037 and AC-0039 in this chat ("셋 다 수용"), with these known limits kept open and not blocking: load beyond one page and artifact scans of the local images (AC-0035), live revoked, expired and lost-answer cases (E26, AC-0037), and a live challenge page (AC-0039). AC-0039 is recorded accepted. AC-0035 and AC-0037 stay pending because the spec-package check refuses an accepted criterion with an unresolved required FAIL: E01 (HDD saturation) and E22 (`pg_read_file` permission) were repaired by a different procedure (E02, E24) and their own check was never re-run with a PASS. Recording them needs either a re-run of the same check (an IO-watched Firecrawl build for E01; the original ledger step, which no longer exists after `cf4887255`, for E22) or a rule change; neither is done here. The D-OBS, D-CLIENT and D-N8N handoffs above belong to those prompts, not to these criteria.
+- The temporary buildx builder `fcssd` was removed on 2026-12-05 with the owner's approval, as planned for the end of D-FIRE.
 
 #### Handoff
 
@@ -165,7 +166,7 @@ The Firecrawl Compose stack, Dockerfiles and patches, RedisInsight inspection, G
 
 ##### Next Owner
 
-@buenhyden for acceptance; D-CLIENT, D-N8N and D-OBS for D-FIRE-H01 to H03 as stated under Remaining Conditions. D-FIRE has no further stage.
+@buenhyden for AC-0035 and AC-0037 (see Remaining Conditions); D-CLIENT, D-N8N and D-OBS for D-FIRE-H01 to H03 as stated under Remaining Conditions. D-FIRE has no further stage.
 
 ## 적용과 확인
 
