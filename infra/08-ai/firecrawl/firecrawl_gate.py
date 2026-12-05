@@ -90,6 +90,8 @@ TARGET_CODES = {
 # target status in data.metadata.statusCode. A key is preceded by "{" or ","
 # and page text escapes its quotes, so this cannot match inside the markdown.
 STATUS_CODE = re.compile(rb'[{,]\s*"statusCode"\s*:\s*([0-9]{3})\s*[,}]')
+# The page's final URL (data.metadata.url), after redirects.
+FINAL_URL = re.compile(rb'[{,]\s*"url"\s*:\s*"([^"\\]{1,2048})"')
 CHALLENGE_MARKERS = (
     (
         "cloudflare",
@@ -640,7 +642,16 @@ def check_host(host):
         )
 
 
-def target_error(raw, host):
+def _final_host(raw):
+    """The one host the reply's final URL names, or None when absent or ambiguous."""
+    hosts = {
+        (urlsplit(match.decode("ascii", "replace")).hostname or "").rstrip(".").lower()
+        for match in FINAL_URL.findall(raw)
+    }
+    return hosts.pop() if len(hosts) == 1 and "" not in hosts else None
+
+
+def target_error(raw):
     """Type a scrape the target refused, so it is never relayed as page content."""
     match = STATUS_CODE.search(raw)
     status = int(match.group(1)) if match else None
@@ -659,8 +670,12 @@ def target_error(raw, host):
                 )
     if status == 429:
         until = time.time() + TARGET_RETRY_AFTER
-        with _state_lock:
-            _host_not_before[host] = max(_host_not_before.get(host, 0), until)
+        # Hold the host that answered 429, not the one asked for: a redirect
+        # must not let one consumer hold another site for everyone.
+        host = _final_host(raw)
+        if host:
+            with _state_lock:
+                _host_not_before[host] = max(_host_not_before.get(host, 0), until)
         return GateError(
             429,
             "upstream_target",
@@ -783,7 +798,7 @@ def serve(operation, consumer, upstream_path, job_id, raw, key):
     )
     result = _relay(operation, status, raw, retry_after)
     if operation == "scrape":
-        error = target_error(result, host)
+        error = target_error(result)
         if error:
             raise error
     return result

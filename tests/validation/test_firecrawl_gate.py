@@ -408,7 +408,7 @@ class FirecrawlGateTests(unittest.TestCase):
         self.assertTrue(response.getheader("Retry-After"))
 
     @staticmethod
-    def page(status, markdown="", title="Example"):
+    def page(status, markdown="", title="Example", url="https://example.com/a"):
         return lambda: (
             200,
             {
@@ -418,6 +418,7 @@ class FirecrawlGateTests(unittest.TestCase):
                     "metadata": {
                         "title": title,
                         "sourceURL": "https://example.com/a",
+                        "url": url,
                         "statusCode": status,
                         "proxyUsed": "basic",
                     },
@@ -482,6 +483,14 @@ class FirecrawlGateTests(unittest.TestCase):
         self.assertIn("retry_not_before", payload)
         self.assertEqual(before, len(FakeApi.requests))  # the API was not called
         self.assertEqual(200, self.scrape(url="https://example.org/")[0])
+
+    def test_a_redirected_429_holds_only_the_host_that_answered(self):
+        FakeApi.reply = self.page(429, url="https://other.example/landing")
+        self.assertEqual(429, self.scrape(url="https://victim.example/go")[0])
+        FakeApi.reply = self.page(200, markdown="x" * 2000)
+        self.assertEqual(200, self.scrape(url="https://victim.example/b")[0])
+        status, _, _ = self.scrape(url="https://other.example/c", consumer="openclaw")
+        self.assertEqual(429, status)
 
     def test_firecrawl_error_codes_are_typed(self):
         cases = [
