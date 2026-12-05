@@ -163,6 +163,19 @@ class InterfacePolicyTests(unittest.TestCase):
         self.assertIn("client CL-1: unknown interface nowhere/internal", errors)
         self.assertIn("client CL-1: status is not in the vocabulary", errors)
 
+    def test_b_acceptance_probes_every_guarded_lan_port(self):
+        # D-WLAN-H02: Windows must see each port HYHOME-LAN-GUARD drops refused.
+        import re
+
+        guard = (ROOT / "infra/01-gateway/lan-access/lan-port-guard.sh").read_text()
+        ports = re.search(r"^PORTS=\(([0-9 ]+)\)", guard, re.M).group(1).split()
+        script = (
+            ROOT / "infra/09-platform-ops/service-integration/b-acceptance.ps1"
+        ).read_text()
+        probed = re.search(r"foreach \(\$p in ([0-9, ]+)\)", script).group(1)
+        probed = {p.strip() for p in probed.split(",")}
+        self.assertEqual(set(), set(ports) - probed)
+
     def test_b_acceptance_covers_machine_and_file_routes(self):
         import json
 

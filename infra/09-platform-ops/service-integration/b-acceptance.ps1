@@ -1,4 +1,4 @@
-# Server B network acceptance for POL-0111 (NET-W04-H01 and H02).
+# Server B network acceptance for POL-0111 (NET-W04-H01 and H02, D-WLAN-H02).
 # Run on server B (Windows, PowerShell 7) as the account that runs the clients.
 # It sends no real credential: refusal cases use the dummy pair probe:wrong.
 # Output: a table on screen and hy-home-b-acceptance.csv in the current folder.
@@ -98,7 +98,7 @@ $Rows += [pscustomobject]@{ Id = 'dns/no-recursion'; Url = "example.com @$A"; Dn
 
 # Direct ports on A: only 80 and 443 are open to B.
 $Open = @(80, 443)
-foreach ($p in 80, 443, 3100, 3200, 4317, 4318, 26379, 5432, 25432, 25433, 6379, 6333, 8082, 8200, 9090, 9200) {
+foreach ($p in 80, 443, 3100, 3200, 4317, 4318, 4322, 26379, 5432, 25432, 25433, 6379, 6333, 8082, 8200, 9090, 9200) {
   $t = Test-NetConnection $A -Port $p -InformationLevel Quiet -WarningAction SilentlyContinue
   $want = $Open -contains $p
   $Rows += [pscustomobject]@{ Id = "port/$p"; Url = "tcp $A`:$p"; DnsA = ''; Status = $t; Location = ''; Expect = $want; Verdict = $(if ($t -eq $want) { 'PASS' } else { 'FAIL' }) }
