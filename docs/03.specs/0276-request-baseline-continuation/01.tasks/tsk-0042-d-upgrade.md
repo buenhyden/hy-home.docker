@@ -1,0 +1,253 @@
+---
+title: "D-UPGRADE Service Version Task"
+version: "0.1.0"
+type: "sdlc/task"
+status: "in-progress"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-06"
+layer: "specs"
+artifact_id: "SPEC-0276-TSK-0042"
+parent_ids:
+- "SPEC-0276-PLAN-0001"
+created: "2026-12-06"
+---
+
+# D-UPGRADE Service Version Task
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Own AC-0046 and W45 in the [Spec](../spec.md) and [Plan](../plan.md): D-UPGRADE stage 1.
+
+- **T01:** join the declared services with HOME.
+- **T02:** fix each running service's target, including the Q12 security exception gate.
+- **T03:** plan the waves.
+- **T07:** list the handoffs.
+
+##### Inputs and Authority
+
+On 2026-12-06 (KST) the user asked, in this chat, to run `prompts/docker/06_D-UPGRADE.md` of the workspace task prompt package v13, limited to that prompt, through commit, push, PR and merge.
+
+Owner decision Q12 governs: major versions are in scope, with the 168 h wait and the existing approval procedure. An emergency or severe security fix may shorten only the wait, through an exact-target, single-use exception (POL-0086-R61, R62).
+
+This stage changes no image pin, recreates no container and applies nothing on HOME. The D-STORAGE write-rate window (t0 2026-12-06 07:46:51 KST, t1 at or after 2026-12-07 07:47 KST) must see no container replacement. Work runs on branch `docs/d-upgrade-stage1` from `5cb6e7383`. Direct user authorization is the authority; this record is not.
+
+#### Execution Log
+
+##### Work Performed
+
+###### Population and runtime join (D-UPGRADE-T01)
+
+The root Compose with every profile declares 91 services. On HOME at 2026-12-06 09:20 KST, read-only through `docker ps -a`, `docker inspect` and `docker image inspect`, labels, image IDs and repo digests only:
+
+| State | Count | Members |
+| --- | --- | --- |
+| Running | 65 | Listed under Targets |
+| Stopped one-shot jobs | 8 | `airflow-init`, `dev-pg-monitor-provision`, `grafana-db-provision`, `mng-pg-init`, `mng-pg-monitor-provision`, `n8n-sandbox-certs`, `seaweedfs-buckets`, `pushgateway` (a stopped exporter) |
+| Not deployed (on-demand job or optional profile) | 18 | Jobs: `backup-sqlite-export`, `conftest`, `dev-perf-provision`, `dev-platform-provision`, both Windows reader provisions, `kafka-init`, `k6`, `mlflow-db-provision`, `opentofu`, `pact-broker-db-provision`, `renovate`, `restic`, `restic-offsite`. Optional: `flower`, `neo4j`, `pact-broker`, `wiremock` |
+
+Other observations:
+
+- **Containers outside the root project:** a k3d cluster runs five containers, `rancher/k3s:v1.36.6-k3s1` and `ghcr.io/k3d-io/k3d-proxy:5.9.0`. Its owner is not confirmed here, so it is not touched and not planned.
+- **Host components:**
+  - Docker Engine 29.9.2, containerd 2.4.2 and runc 1.5.2 come from the Docker apt packages `docker-ce 5:29.9.2-1~ubuntu.24.04~noble` and `containerd.io 2.4.2-3`.
+  - Compose is 5.8.1.
+  - The GPU is a GeForce GTX 1060 6 GB (Pascal) on driver 580.178.04 with CUDA 13.0.
+- **Running behind source:** ten running services are older than the merged source, which was never applied to HOME. POL-0086-R56 and R57 keep the apply separate.
+  - `alertmanager` v0.35.0 runs, against v0.35.1 in source.
+  - Both Valkey instances run 9.1.4, against 9.2.1.
+  - Both redis exporters run v1.97.0, against v1.99.0.
+  - The four SeaweedFS services run 4.54, against 4.56.
+  - The stopped `pushgateway` (v1.11.4 against v1.11.5) and the `seaweedfs-buckets` job (aws-cli 2.41.2 against 2.42.7) are also behind.
+- **Ownership and backup:** owner, data owner and backup path come from the D-STORAGE dataset inventory (TSK-0041 E06) and the existing ledger. Stage 1 recollects no mounts.
+- **Ledger:** the SEC01 update ledger (`update-ledger.json`, collected 2026-10-10, 91 entries) has the same membership. `latest_version_gate` reports `missing_services: 0` and `unexpected_services: 0`, but `ready: false` because no deployment or vendor-fact verification is recorded (E02). Stage 2 rebinds each changed pin through `sync-update-ledger.sh --write` (POL-0086-R51, R52).
+
+###### Targets (D-UPGRADE-T02)
+
+Checked against the official GitHub releases and registries on 2026-12-06:
+
+- **Wait:** `earliest` is `published_at` plus 168 h in KST, computed by the new gate (E05).
+- **Digest:** each candidate digest is the registry index digest from `docker buildx imagetools inspect`, read without pulling.
+- **Superseding releases:** a release that appeared after the package's 2026-12-04 selection does not replace the selected target.
+
+| Class | Running services | Count |
+| --- | --- | --- |
+| Verified unchanged: the running version is the newest stable release | `traefik` v3.8.0, `keycloak` 26.8.2, `oauth2-proxy` v7.15.6, `openbao` and `openbao-agent` 2.7.3, `grafana` 13.3.2, `prometheus` v3.16.0, `alloy` v1.22.0, `tempo` 3.1.1, `node-exporter` v1.13.1, `cadvisor` v0.61.1, `gatus` 5.38.0, both `postgres-exporter` v0.21.1, `kafka-1` 8.4.1, `kafbat-ui` v1.5.1, `airflow-statsd-exporter` v0.31.0, the four `crawl4ai` services (0.9.6 and Python 3.15.2), `mlflow` 3.18.0, the five Airflow 3.4.0 services, `redisinsight` 3.10.2, `ollama-exporter` 1.0.3, `searxng-gate`, and the seven Firecrawl services on 2.11.162 (D-FIRE owner; never lowered to the representative 2.11.0) | 37 |
+| Apply candidate: wait elapsed and source already merged or rebuild only | `alertmanager` v0.35.1, both redis exporters v1.99.0, both Valkey 9.2.1 (merged, not applied), and `loki` 3.7.11 as a rebuild of the SeaweedFS-patched image | 6 |
+| 7-day wait | See the wave table | 13 |
+| Approval wait | n8n core, worker and runners 2.49.7 → 3.4.3 (major, POL-0086-R45/R59); `searxng` 2026.12.1-21ec6283b (Docker Hub has no release timestamp, so no age is claimed: POL-0086-R18/R19, manual review) | 4 |
+| Compatibility hold | `mng-pg` and `dev-pg` major 19 (below); `dcgm-exporter` 4.10.0 (below) | 2 |
+| App-owned (built from the app's own commit) | `blog-ingestion`, `storybook`, `storybook-mcp` | 3 |
+
+Compatibility holds:
+
+- **PostgreSQL 19:** 19.0 is current (support to 2031-11-19). 18.7 stays supported to 2030-11-14.
+  - TimescaleDB 2.32.2's release notes name PG18 fixes and no PG19 support, so `dev-pg` stays on 18.7 and takes only TimescaleDB 2.32.2.
+  - `mng-pg` consumers (Keycloak, Airflow, n8n, MLflow, SonarQube, pact-broker, Grafana) have no confirmed PG19 support.
+  - Owner: @buenhyden. Resume when TimescaleDB declares PG19 support and each consumer's support is confirmed. A major upgrade needs pg_upgrade or a dump/restore rehearsal in isolation.
+- **DCGM exporter 4.10.0:** ships DCGM 4.8.0 and renames four profiling metrics (`DCGM_FI_PROF_PCIE_TX_BYTES` to `..._PER_SECOND`, the same for RX and NVLink).
+  - Pascal (GTX 1060) support in DCGM 4.8 is not stated in the release notes.
+  - Owner: @buenhyden, with the metric renames handed to D-OBS. Resume when an isolated 4.10.0 run on this GPU exports `DCGM_FI_*` metrics and D-OBS has updated the rules that use the renamed fields.
+
+The security exception (Q12) is implemented, not just designed:
+
+- `scripts/lib/supply_chain/release_age_gate.py` decides one candidate:
+  - **PASS** once 168 h have elapsed;
+  - **WAIT** (exit 1) before that;
+  - **REFUSED** (exit 2) with no release timestamp, as POL-0086-R19 requires.
+- An exception passes early only when all of these hold:
+  - service, target and digest match;
+  - the advisory URL is HTTPS;
+  - an approver and approval time are recorded;
+  - the time falls inside the `not_before`/`expires_at` window;
+  - the exception is not yet consumed.
+- It refuses a mismatch, an unapproved, consumed or expired exception and an inverted window.
+- PASS output names what it does not cover: compatibility, backup and restore, and apply approval.
+- POL-0086 1.3.0 adds R61 and R62 and names the gate as their mechanism.
+- No exception exists for any current target.
+
+###### Dependency order and waves (D-UPGRADE-T03)
+
+Dependency order: data (PG, Valkey, SeaweedFS, Qdrant, Kafka), then auth (OpenBao, Keycloak, oauth2-proxy), queue, app (n8n, Airflow, MLflow, Firecrawl), exporters and clients.
+
+Every wave below waits for the gates G0 to G2:
+
+- **G0:** the D-STORAGE t1 snapshot exists (at or after 2026-12-07 07:47 KST), so no recreate spoils the measurement.
+- **G1:** for any wave that touches a dataset, that dataset's placement decision (TSK-0041 stage 2) is recorded and accepted, and no storage move is in the same wave.
+- **G2:** the release-age gate passes on the exact digest, a fresh backup exists, and the owner approves the apply at the merged SHA (POL-0086-R57).
+
+This is a single node: each apply is a stop-and-start with a short outage, never zero-downtime.
+
+| Wave | Source → target (earliest KST) | Consumers | Drain and backup | Rollback |
+| --- | --- | --- | --- | --- |
+| W0a stateless, merged | `alertmanager` v0.35.0 → v0.35.1; both redis exporters v1.97.0 → v1.99.0; `pushgateway` (stopped) → v1.11.5; `seaweedfs-buckets` job → aws-cli 2.42.7 | Prometheus, Grafana | None; no state | Image rollback to the running digest |
+| W0b data, merged | both Valkey 9.1.4 → 9.2.1; SeaweedFS master, volume, filer and S3 4.54 → 4.56 (2026-12-07 11:50) | Valkey: n8n queue and caches, Airflow broker, apps. SeaweedFS: Loki, Tempo, MLflow and lakehouse buckets | Stop writers (n8n main and worker, Airflow scheduler and worker). Valkey: `BGSAVE` and a copy of the AOF set. SeaweedFS: a filer metadata export and the volume backup. One service at a time | Image rollback is safe only before new writes. After them, restore from the taken backup and reconcile; never reattach the old directory over new writes |
+| W1 small | `dozzle` v11.6.0 (12-08 02:27); `mailpit` v1.34.1 (12-08 06:10); `kafka-exporter` v1.12.0 (12-10 16:56); `pyroscope` 2.5.1 (12-11 03:54); `registry` 3.1.3 (12-11 04:17, no GC in the same wave) | Operators, Prometheus, Grafana, image pushes | Mailpit, Pyroscope and registry volumes copied while stopped | Image rollback; restore the volume copy if the format changed |
+| W2 data, each alone | `qdrant` v1.20.3-unprivileged (12-08 21:51; collection snapshot copied off the volume first); `loki` 3.7.11 rebuild keeping the SeaweedFS patch; `dev-pg` TimescaleDB 2.32.1 → 2.32.2 base (12-09 02:49; pgBackRest full backup, then `ALTER EXTENSION timescaledb UPDATE`) | RAG clients and Wiki (Qdrant); Grafana and Alloy (Loki); opsflow and dbt (dev-pg) | Stop the writers named; snapshot or backup first | Qdrant: snapshot restore. Loki: image rollback (object data is forward-compatible within 3.7). dev-pg: the extension update is one-way, so restore from pgBackRest |
+| W3 n8n bundle, one change | core, worker and runners 2.49.7 → 3.4.3 (12-10 18:05, major approval) or the same-major 2.50.x if the owner declines the major; sandbox api and runner 1.16.0 → 1.17.0 (12-07 22:14); custom nodes and OpsflowSmtp rebuilt together (POL-0086-R42/R43) | Hermes webhooks on Windows, Airflow triggers, operators | Pause triggers, drain the main, worker and runner queues, back up the n8n database on `mng-pg` and keep the encryption key | The image rollback is not a data rollback: a 3.x migration needs a database restore from the backup taken before the wave |
+| W4 host, separate | Docker Engine 29.9.2 → 29.10.1 (published 2026-11-24); containerd 2.4.2 → 2.4.3 (2026-12-10 14:42); owner-run apt upgrade with sudo | Every container and the k3d cluster | Maintenance window with planned container restarts; never with a `data-root` or storage change | Pin the previous apt package versions |
+
+Held outside the waves:
+
+- PG 19 and DCGM 4.10.0 (holds above).
+- `neo4j` (not deployed; the LTS or calendar channel decision waits until it is used).
+- Not-deployed jobs (their targets are reviewed in the wave that first uses them).
+- `opentofu` 1.13.11 and `renovate` 45 (maintenance jobs; Renovate's major needs Dashboard approval).
+
+###### Handoffs (D-UPGRADE-T07)
+
+These are named only; nothing is implemented for another owner:
+
+- **D-OBS:**
+  - the DCGM metric renames in rules and dashboards;
+  - alerts for a Valkey, SeaweedFS or Loki version change;
+  - HDD temperature (from TSK-0041).
+- **D-TUNE:** per wave, the actual version, the changed options, the effective settings and the known bottleneck, chiefly IO pressure (some avg60 about 15). A version change is not tuning.
+- **D-N8N:** the W3 bundle (major decision, custom nodes, OpsflowSmtp, encryption key).
+- **D-CLIENT:** the Hermes webhook path stays the same through W3.
+- **D-AGENT:** none from stage 1.
+- **D-ACCEPT:** each wave's receipt.
+- **Wiki (separate repository):** the Docker side keeps Qdrant 1.20.x, PostgreSQL 18.7, SeaweedFS S3 and the TLS and network contract. Endpoints, roles and secret references do not change in any wave. No app schema, API or worker work is planned here.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0042 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0042 | ready | in-progress | #work-performed |
+
+##### Blockers and Decisions
+
+- **Owner decision:** whether n8n takes major 3.4.3 (approval under POL-0086-R45/R59) or stays on the 2.50 line.
+- **Owner run:** the W4 host packages need sudo and a maintenance window from the owner.
+- **Stage 2:** source pin PRs per wave, each passing the release-age gate on its digest and rebinding the ledger.
+- **Stage 3:** the live apply per wave, after G0 to G2.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0046 | W45 | observation | HOME, 2026-12-06 09:20 KST, `5cb6e7383` | docker CLI 29.9.2, Compose 5.8.1, gh | `docker compose --profile '*' config --format json` (image fields only); `docker ps -a`; `docker inspect`; `docker image inspect`; `gh api repos/<repo>/releases`; `docker buildx imagetools inspect <tag>` | 0 | PASS | 91 declared, 65 running, 8 stopped, 18 not deployed; ten running behind merged source; classification and candidate digests under Targets; no environment value read | true | - |
+| E02 | AC-0046 | W45 | automated | `update-ledger.json` at `5cb6e7383`, unchanged by this branch | Python 3.12 | `python3 -m scripts.lib.supply_chain.latest_version_gate --input infra/09-platform-ops/security-updates/update-ledger.json` | 2 | FAIL | `ready: false`, `missing_services: 0`, `unexpected_services: 0`, `deployed: false`, `verified_external_facts: false`: the ledger has the right membership but no deployment or vendor verification. This is the main-branch state, not a regression | false | - |
+| E03 | AC-0046 | W45 | automated | New gate test before the module existed | Python 3.12 unittest | `python3 -m unittest tests.lib.supply_chain.test_release_age_gate` | 1 | FAIL | Witnessed RED: `ModuleNotFoundError: scripts.lib.supply_chain.release_age_gate` | true | - |
+| E04 | AC-0046 | W45 | automated | Branch with the gate | Python 3.12 unittest | `python3 -m unittest tests.lib.supply_chain.test_release_age_gate` | 0 | PASS | 7 tests: wait, pass at exactly 168 h, no timestamp refused, valid exception passes and names the other gates, eight exception refusals, wait before `not_before`, CLI exit codes | true | E03 |
+| E05 | AC-0046 | W45 | observation | 12 wave candidates with official `published_at` and index digest | Python 3.12 | `decide()` from `scripts.lib.supply_chain.release_age_gate` at 2026-12-06 09:30 KST | 0 | PASS | Loki 3.7.11 PASS; the other 11 WAIT with the earliest times in the wave table | true | - |
+| E06 | AC-0046 | W45 | automated | Branch head | Python 3.12, markdownlint-cli2, ruff | `check-script-manifest.py`; `python3 -m unittest tests.lib.test_surface_ownership tests.lib.supply_chain.test_release_age_gate tests.lib.supply_chain.test_update_gates`; `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode all --changed`; markdownlint; ruff | 0 | PASS | Manifest and workflow contract PASS; surface ownership, the gate suite, `test_update_gates` and the workflow contract tests OK; metadata 47 selected, 0 violations; links no failure (2 pending dispositions); markdownlint 0 errors on 4 files; ruff clean; corpus lifecycle 0 violations | true | - |
+
+##### Resolution Links
+
+E04 resolves E03 with the same suite after the change. E02 stays a recorded non-required observation of the existing ledger.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0046 | accept | pending | E01,E04,E05,E06 | #remaining-conditions | - | @buenhyden | - |
+
+##### Remaining Conditions
+
+- The owner decides the n8n major (3.4.3 or the 2.50 line).
+- Stage 2: one source pin PR per wave after its earliest time, each passing the release-age gate on the exact digest and rebinding the ledger.
+- Stage 3: each wave's live apply after G0 to G2, with owner approval at the merged SHA. W4 is owner-run.
+- PG 19 and DCGM 4.10.0 stay held until their resume conditions.
+- The k3d cluster's owner is unconfirmed.
+- Owner acceptance of AC-0046 is pending.
+
+#### Handoff
+
+##### Promotion Receipt
+
+The release-age gate and its tests, POL-0086 1.3.0 (R61, R62 and the mechanism), the manifest and workflow contract rows, and this Task's population, targets, waves and handoffs.
+
+##### Next Owner
+
+@buenhyden for the n8n major decision, AC-0046 and the stage 2 wave PRs.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.
