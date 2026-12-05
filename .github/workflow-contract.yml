@@ -2067,6 +2067,7 @@
       },
       {
         "prefixes": [
+          "scripts/operations/app-db-account.py",
           "scripts/operations/check-compose-core-readiness.sh",
           "scripts/operations/check-config-mount-hashes.py",
           "scripts/operations/gen-secrets.sh",
