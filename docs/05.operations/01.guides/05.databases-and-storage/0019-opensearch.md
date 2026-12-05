@@ -2,7 +2,7 @@
 title: "OpenSearch Usage Guide (retired service)"
 version: "4.0.0"
 type: "operation/guide"
-status: "retired"
+status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker

@@ -24,15 +24,6 @@
   },
   "pending_disposition": [
     {
-      "source_path": "docs/02.architecture/01.descriptions/0025-laboratory-optimization-hardening-architecture.md",
-      "source_content_hash": "sha256:a4851a5ab53dc04b46edddb084b811efd7a9d6d48c91cb2645604643e21a5ac6",
-      "normalized_target": "docs/03.specs/0263-lab-promotion-contract/spec.md",
-      "anchor": "",
-      "owner": "@buenhyden",
-      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
-      "remove_at": "P17"
-    },
-    {
       "source_path": "docs/02.architecture/01.descriptions/0031-home-development-host.md",
       "source_content_hash": "sha256:2eb9aa86c8213211fa406395003e28f98e1037e141409e014b8dc7dcb2323847",
       "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0008-infra-audit-execution.md",

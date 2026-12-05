@@ -2,7 +2,7 @@
 title: "OpenSearch Operations Policy (retired service)"
 version: "4.0.0"
 type: "operation/policy"
-status: "retired"
+status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker

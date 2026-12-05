@@ -112,7 +112,7 @@ decides promotion.
 | Docker socket (read-only) | Docker Engine | Dozzle | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Valkey and Redis endpoints on `dev_data_net` and `mng_data_net` | Valkey and Redis endpoints | RedisInsight | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | SurrealDB on `lab_open_notebook_net` | SurrealDB (no host port) | Open Notebook | The description links no contract for this interface. | The description records no failure handling for this interface. |
-| LAB project folder `labs/<name>/` | Standalone LAB projects | The description names no consumer for this interface. | [SPEC-0263 LAB promotion contract](../../03.specs/0263-lab-promotion-contract/spec.md) | The description records no failure handling for this interface. |
+| LAB project folder `labs/<name>/` | Standalone LAB projects | The description names no consumer for this interface. | The LAB promotion manifest `labs/<name>/promotion.yaml` | The description records no failure handling for this interface. |
 
 - The per-tool ingress chain and authentication are tabulated in Building Blocks.
 - The Open Notebook LAB UI and API are published on the LAB bind address only, and SurrealDB publishes no host port.
@@ -187,7 +187,7 @@ Peer services on a shared network can reach a tool without the gateway, and Dozz
 <!-- core-payload-level:4 -->
 
 - **PRD**: [REQ-0012](../../01.requirements/0012-laboratory.md)
-- **Spec**: [SPEC-0263 LAB promotion contract](../../03.specs/0263-lab-promotion-contract/spec.md)
+- **LAB promotion**: the manifest `labs/<name>/promotion.yaml`
 
 ###### Currentness and Lineage
 <!-- core-payload-level:4 -->
