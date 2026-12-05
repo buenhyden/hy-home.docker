@@ -1,0 +1,153 @@
+---
+title: "HOME OpenSearch Retirement and Open Notebook LAB Task"
+version: "0.1.0"
+type: "sdlc/task"
+status: "in-progress"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-05"
+layer: "specs"
+artifact_id: "SPEC-0276-TSK-0039"
+parent_ids:
+- "SPEC-0276-PLAN-0001"
+created: "2026-12-05"
+---
+
+# HOME OpenSearch Retirement and Open Notebook LAB Task
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Own AC-0042 and W41 in the [Spec](../spec.md) and [Plan](../plan.md).
+
+##### Inputs and Authority
+
+On 2026-12-05 (KST) the owner decided, in this chat, that OpenSearch and open-notebook go to labs ("OpenSearch, open-notebook는 labs행"), and copied the open-notebook password and encryption key to `secrets/labs/open-notebook/`. The coordinator's directive of the same day sets the scope: retire the root OpenSearch, move open-notebook with SurrealDB to a POL-0107 LAB, keep `labs/opensearch-cluster` with promotion kind `add`, delete no HOME data, and leave the public secret registry to the owner. Work runs on branch `feat/labs-opensearch-open-notebook`. Direct user authorization is the authority; this record is not.
+
+#### Execution Log
+
+##### Work Performed
+
+###### OpenSearch retirement
+
+- Removed `infra/04-data/opensearch/` and its root include, the Traefik basic-auth middleware and secret, the Prometheus secret, alert rules and commented job, the Grafana dashboards (moved to `labs/opensearch-cluster/dashboards/`), the OIDC consumer-migration entries, secret-file support rows, POL-0078 profile, interface-ledger rows, and security-update ledger rows (kept as history). GDE/POL/RUN-0019 stay as `retired` records, like the ComfyUI records, because completed Tasks (SPEC-0204 TSK-0009) link them and a terminal Task body cannot change.
+- `labs/opensearch-cluster` now holds the Dockerfile, entrypoint and security configuration it had borrowed from the HOME folder, and its promotion record is `kind: add`.
+
+###### Open Notebook LAB
+
+- `infra/08-ai/open-notebook/` moved to `labs/open-notebook/` as project `hy-home-lab-open-notebook` with network `lab_open_notebook_net`, data under `LAB_DATA_DIR`, profile `lab-open-notebook`, `traefik.enable: 'false'`, UI and API on `LAB_HOST_BIND_IP` only, and LAB secrets LAB-042 to LAB-044 under `secrets/labs/open-notebook/`. It has a `kind: add` promotion record and a LAB README.
+- The secret catalog retired AI-002 to AI-005, OBS-003 to OBS-006, OBS-008, OBS-009 and INFRA-004 with aliases; GDE/POL/RUN-0073 and 0080 moved to `15.labs`; indexes, architecture, requirements, ADR-0062 (amendment of 2026-12-05) and the LAB tests were updated. The tracked `.gitkeep` moved from `secrets/tools/open-notebook/` to `secrets/labs/open-notebook/`.
+
+###### Data
+
+No HOME data directory or volume of OpenSearch, Open Notebook or SurrealDB was deleted or changed. It stays on disk until the owner decides. No container was started or stopped.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0039 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0039 | ready | in-progress | #work-performed |
+
+##### Blockers and Decisions
+
+- The public secret registry `secrets/SENSITIVE_ENV_VARS.md.example` is owner-edited. Until the owner removes the retired rows and keys and adds LAB-042 to LAB-044, the secret catalog and metadata tests fail (E09), so CI fails on them.
+- `lab.py check open-notebook` needs the committed build context and the LAB secret files, which exist only in the main checkout; it runs there after merge.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0042 | W41 | automated | Branch `feat/labs-opensearch-open-notebook` before commit | bash, docker compose | `bash scripts/validation/validate-docker-compose.sh` | 0 | PASS | 59 selections, 287 services; HOME 46 services, none of opensearch, opensearch-dashboards, open_notebook or surrealdb | true | - |
+| E02 | AC-0042 | W41 | automated | Branch `feat/labs-opensearch-open-notebook` before commit | Python 3.12 (.venv) | `python scripts/validation/check-interface-policy.py` | 0 | PASS | 89 services, 153 interfaces, 7 file routers, 21 host ports, 0 violations | true | - |
+| E03 | AC-0042 | W41 | automated | Branch `feat/labs-opensearch-open-notebook` before commit | Python 3.12 (.venv) | `python scripts/validation/check-operations-catalog.py` | 1 | FAIL | Six service-inventory findings: the research inventory still listed the retired and moved services | true | - |
+| E04 | AC-0042 | W41 | automated | Branch `feat/labs-opensearch-open-notebook` before commit | Python 3.12 (.venv) | `python scripts/validation/check-operations-catalog.py` | 0 | PASS | After the inventory rows were removed and the table re-rendered | true | E03 |
+| E05 | AC-0042 | W41 | automated | Branch `feat/labs-opensearch-open-notebook` before commit | Python 3.12 (.venv) | `python scripts/validation/check-supply-chain-policy.py --check` | 0 | PASS | 5 external contracts, 13 cases | true | - |
+| E06 | AC-0042 | W41 | automated | Branch `feat/labs-opensearch-open-notebook` before commit | Python 3.12 (.venv) unittest | `python -m unittest discover -s tests/lib/supply_chain -t .` | 0 | PASS | 114 tests OK | true | - |
+| E07 | AC-0042 | W41 | automated | Branch `feat/labs-opensearch-open-notebook` before commit | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_compose_baseline_gates` | 1 | FAIL | Three failures: retired SSO exemptions for open-notebook, opensearch and opensearch-dashboards, and the opensearch-cluster LAB README lacked its moved dashboards | true | - |
+| E08 | AC-0042 | W41 | automated | Branch `feat/labs-opensearch-open-notebook` before commit | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_compose_baseline_gates` | 0 | PASS | 148 tests OK, 29 skipped | true | E07 |
+| E09 | AC-0042 | W41 | automated | Branch `feat/labs-opensearch-open-notebook` before commit | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_secret_catalog_contract tests.validation.test_secret_metadata_sync` | 1 | FAIL | The public registry `secrets/SENSITIVE_ENV_VARS.md.example` still lists the retired IDs and keys and lacks LAB-042 to LAB-044; the owner edits it (Remaining Conditions). Other failures report a missing `referencing` module in the local interpreter | true | - |
+| E10 | AC-0042 | W41 | automated | Commit `d6a5eaf34` | Python 3.12 (.venv) unittest | `python -m unittest discover -s tests -p "test_lab_*.py" -t .` | 0 | PASS | 158 tests OK, including the open-notebook manifest, layout and isolation | true | - |
+| E11 | AC-0042 | W41 | automated | Commit `d6a5eaf34` | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_p02_service_contracts tests.validation.test_infra_tier_layout tests.validation.test_interface_policy tests.validation.test_ci_gate_plan` | 0 | PASS | 146 tests OK | true | - |
+| E12 | AC-0042 | W41 | automated | Branch after `d6a5eaf34` with SPEC-0204 TSK-0009 and SPEC-0212 TSK-0042 restored | Python 3.12 (.venv) | `python scripts/validation/check-document-links.py --changed --base-ref origin/main --mode alignment` | 1 | FAIL | Completed Tasks link GDE/POL/RUN-0019 (deleted) and the 0073 Guide and Policy at their former numbered family; a terminal Task body cannot change | true | - |
+| E13 | AC-0042 | W41 | automated | Commit `d6a5eaf34` | pre-commit hooks | `git commit` | 0 | PASS | yamllint, markdownlint, shellcheck, ruff format and check, hadolint, secret detection and commitizen passed | true | - |
+| E14 | AC-0042 | W41 | automated | New numbered-move case before the resolver change | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.document_governance.test_links -k test_historical_operations_sources_resolve_unique_numbered_role_target` | 1 | FAIL | Witnessed RED: a completed Task's numbered route to a document moved to another numbered family did not resolve | true | - |
+| E15 | AC-0042 | W41 | automated | Resolver accepts the numbered layout | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.document_governance.test_links -k test_historical_operations_sources_resolve_unique_numbered_role_target` | 0 | PASS | The case passes; the full `test_links` module ran 164 tests OK | true | E14 |
+| E16 | AC-0042 | W41 | automated | GDE/POL/RUN-0019 kept as `retired` records without a service binding, resolver fixed | Python 3.12 (.venv) | `python scripts/validation/check-document-links.py --changed --base-ref origin/main --mode alignment` | 0 | PASS | 1057 documents, 0 failures; `check-operations-catalog.py` PASS | true | E12 |
+| E17 | AC-0042 | W41 | automated | Branch head with the Task records staged | Python 3.12 (.venv) | `python scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main` | 0 | PASS | 993 selected, 0 violations | true | - |
+
+##### Resolution Links
+
+E04 resolves E03 with the same check after the inventory fix. E08 resolves E07 with the same suite after the exemption and README fixes. E15 resolves E14 with the same test after the resolver change. E16 resolves E12 with the same check after the retired records and the resolver change.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0042 | accept | pending | E01,E02,E04,E05,E06,E08,E10,E11,E13,E15,E16,E17 | #remaining-conditions | - | @buenhyden | - |
+
+##### Remaining Conditions
+
+- Owner: edit `secrets/SENSITIVE_ENV_VARS.md.example` (remove AI-002 to AI-005, OBS-003 to OBS-006, OBS-008, OBS-009, INFRA-004 and the keys `OPENSEARCH_ADMIN_USERNAME`, `OPENSEARCH_DASHBOARD_USERNAME`, `SURREALDB_USERNAME`; add LAB-042 to LAB-044), then E09 is rerun. NOT_RUN.
+- Owner: copy `surreal_db_password.txt` to `secrets/labs/open-notebook/` (the LAB needs three files). NOT_RUN.
+- `lab.py check open-notebook` in the main checkout after merge. NOT_RUN.
+- Owner decision on the old HOME data of the three services.
+- Owner acceptance of AC-0042 is pending.
+
+#### Handoff
+
+##### Promotion Receipt
+
+`labs/open-notebook/`, the self-contained `labs/opensearch-cluster/`, the catalog LAB-042 to LAB-044 rows and aliases, the ledger and document updates listed above.
+
+##### Next Owner
+
+@buenhyden for the public registry edit, the third LAB secret copy, the HOME data decision and AC-0042.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.
