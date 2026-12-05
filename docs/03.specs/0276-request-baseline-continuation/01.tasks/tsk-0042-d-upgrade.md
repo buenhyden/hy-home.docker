@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -73,7 +73,7 @@ The root Compose with every profile declares 91 services. On HOME at 2026-12-06 
 
 Other observations:
 
-- **Containers outside the root project:** a k3d cluster runs five containers, `rancher/k3s:v1.36.6-k3s1` and `ghcr.io/k3d-io/k3d-proxy:5.9.0`. Its owner is not confirmed here, so it is not touched and not planned.
+- **Containers outside the root project:** a k3d cluster runs five containers, `rancher/k3s:v1.36.6-k3s1` and `ghcr.io/k3d-io/k3d-proxy:5.9.0`. The owner confirmed on 2026-12-06 that it is theirs and runs Kubernetes. It stays outside the root project and outside the version waves; W4 stops and starts it around the engine restart.
 - **Host components:**
   - Docker Engine 29.9.2, containerd 2.4.2 and runc 1.5.2 come from the Docker apt packages `docker-ce 5:29.9.2-1~ubuntu.24.04~noble` and `containerd.io 2.4.2-3`.
   - Compose is 5.8.1.
@@ -100,7 +100,7 @@ Checked against the official GitHub releases and registries on 2026-12-06:
 | Verified unchanged: the running version is the newest stable release | `traefik` v3.8.0, `keycloak` 26.8.2, `oauth2-proxy` v7.15.6, `openbao` and `openbao-agent` 2.7.3, `grafana` 13.3.2, `prometheus` v3.16.0, `alloy` v1.22.0, `tempo` 3.1.1, `node-exporter` v1.13.1, `cadvisor` v0.61.1, `gatus` 5.38.0, both `postgres-exporter` v0.21.1, `kafka-1` 8.4.1, `kafbat-ui` v1.5.1, `airflow-statsd-exporter` v0.31.0, the four `crawl4ai` services (0.9.6 and Python 3.15.2), `mlflow` 3.18.0, the five Airflow 3.4.0 services, `redisinsight` 3.10.2, `ollama-exporter` 1.0.3, `searxng-gate`, and the seven Firecrawl services on 2.11.162 (D-FIRE owner; never lowered to the representative 2.11.0) | 37 |
 | Apply candidate: wait elapsed and source already merged or rebuild only | `alertmanager` v0.35.1, both redis exporters v1.99.0, both Valkey 9.2.1 (merged, not applied), and `loki` 3.7.11 as a rebuild of the SeaweedFS-patched image | 6 |
 | 7-day wait | See the wave table | 13 |
-| Approval wait | n8n core, worker and runners 2.49.7 → 3.4.3 (major, POL-0086-R45/R59); `searxng` 2026.12.1-21ec6283b (Docker Hub has no release timestamp, so no age is claimed: POL-0086-R18/R19, manual review) | 4 |
+| Approval wait (approved 2026-12-06, see Blockers and Decisions) | n8n core, worker and runners 2.49.7 → 3.4.4 (major, POL-0086-R45/R59, owner approved); `searxng` → 2026.12.4-e734a72f5 (POL-0086-R18/R19 manual review by the owner) | 4 |
 | Compatibility hold | `mng-pg` and `dev-pg` major 19 (below); `dcgm-exporter` 4.10.0 (below) | 2 |
 | App-owned (built from the app's own commit) | `blog-ingestion`, `storybook`, `storybook-mcp` | 3 |
 
@@ -149,8 +149,8 @@ This is a single node: each apply is a stop-and-start with a short outage, never
 | W0b data, merged | both Valkey 9.1.4 → 9.2.1; SeaweedFS master, volume, filer and S3 4.54 → 4.56 (2026-12-07 11:50) | Valkey: n8n queue and caches, Airflow broker, apps. SeaweedFS: Loki, Tempo, MLflow and lakehouse buckets | Stop writers (n8n main and worker, Airflow scheduler and worker). Valkey: `BGSAVE` and a copy of the AOF set. SeaweedFS: a filer metadata export and the volume backup. One service at a time | Image rollback is safe only before new writes. After them, restore from the taken backup and reconcile; never reattach the old directory over new writes |
 | W1 small | `dozzle` v11.6.0 (12-08 02:27); `mailpit` v1.34.1 (12-08 06:10); `kafka-exporter` v1.12.0 (12-10 16:56); `pyroscope` 2.5.1 (12-11 03:54); `registry` 3.1.3 (12-11 04:17, no GC in the same wave) | Operators, Prometheus, Grafana, image pushes | Mailpit, Pyroscope and registry volumes copied while stopped | Image rollback; restore the volume copy if the format changed |
 | W2 data, each alone | `qdrant` v1.20.3-unprivileged (12-08 21:51; collection snapshot copied off the volume first); `loki` 3.7.11 rebuild keeping the SeaweedFS patch; `dev-pg` TimescaleDB 2.32.1 → 2.32.2 base (12-09 02:49; pgBackRest full backup, then `ALTER EXTENSION timescaledb UPDATE`) | RAG clients and Wiki (Qdrant); Grafana and Alloy (Loki); opsflow and dbt (dev-pg) | Stop the writers named; snapshot or backup first | Qdrant: snapshot restore. Loki: image rollback (object data is forward-compatible within 3.7). dev-pg: the extension update is one-way, so restore from pgBackRest |
-| W3 n8n bundle, one change | core, worker and runners 2.49.7 → 3.4.3 (12-10 18:05, major approval) or the same-major 2.50.x if the owner declines the major; sandbox api and runner 1.16.0 → 1.17.0 (12-07 22:14); custom nodes and OpsflowSmtp rebuilt together (POL-0086-R42/R43) | Hermes webhooks on Windows, Airflow triggers, operators | Pause triggers, drain the main, worker and runner queues, back up the n8n database on `mng-pg` and keep the encryption key | The image rollback is not a data rollback: a 3.x migration needs a database restore from the backup taken before the wave |
-| W4 host, separate | Docker Engine 29.9.2 → 29.10.1 (published 2026-11-24); containerd 2.4.2 → 2.4.3 (2026-12-10 14:42); owner-run apt upgrade with sudo | Every container and the k3d cluster | Maintenance window with planned container restarts; never with a `data-root` or storage change | Pin the previous apt package versions |
+| W3 n8n bundle, one change | core, worker and runners 2.49.7 → 3.4.4 (published 2026-12-04 08:19:45 UTC, earliest 12-11 17:19 KST; owner approved the major on 2026-12-06); sandbox api and runner 1.16.0 → 1.17.0 (12-07 22:14); custom nodes and OpsflowSmtp rebuilt together (POL-0086-R42/R43) | Hermes webhooks on Windows, Airflow triggers, operators | Pause triggers, drain the main, worker and runner queues, back up the n8n database on `mng-pg` and keep the encryption key | The image rollback is not a data rollback: a 3.x migration needs a database restore from the backup taken before the wave |
+| W4 host, separate (owner approved 2026-12-06) | Docker Engine and CLI 29.9.2 → 29.10.1 (published 2026-11-24, wait elapsed). containerd stays on `2.4.2-3`: the apt candidate is the packaging revision `2.4.2-4`, not 2.4.3, and has no confirmed publish time. Owner-run with sudo after t1 (2026-12-07 07:47 KST): `k3d cluster stop hyhome`, `sudo apt-get install docker-ce=5:29.10.1-1~ubuntu.24.04~noble docker-ce-cli=5:29.10.1-1~ubuntu.24.04~noble`, then `docker version`, the healthy count, and `k3d cluster start hyhome` | Every container and the k3d cluster | Maintenance window with planned container restarts; never with a `data-root` or storage change | Pin the previous apt package versions |
 
 Held outside the waves:
 
@@ -183,8 +183,11 @@ These are named only; nothing is implemented for another owner:
 
 ##### Blockers and Decisions
 
-- **Owner decision:** whether n8n takes major 3.4.3 (approval under POL-0086-R45/R59) or stays on the 2.50 line.
-- **Owner run:** the W4 host packages need sudo and a maintenance window from the owner.
+- **Owner decisions, 2026-12-06:**
+  - n8n takes the newest 3.x. That is 3.4.4 today (index digest `sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19`, runners `sha256:0846ef45c5d45fb24d75cc30d501c50b6d4afbbc1acbb29d3c6ae73e091e1981`). It is fixed as the W3 target and not replaced by each newer patch; the major approval under POL-0086-R45/R59 is this decision, while the apply still needs the backup and the approval at the merged SHA.
+  - SearXNG takes the newest tag, `2026.12.4-e734a72f5` (`sha256:a20a461d9fc6b6ac3715291d8aa2b180ba0ce479a0663cbe068a5ee95e77f7b9`). Docker Hub gives only a push time (2026-12-04 13:07:57 UTC), which the owner's manual review under POL-0086-R18/R19 accepts as the age basis: earliest 12-11 22:07 KST. It joins W1.
+  - W4 proceeds as the row above, owner-run.
+  - The k3d cluster `hyhome` belongs to the owner and runs Kubernetes.
 - **Stage 2:** source pin PRs per wave, each passing the release-age gate on its digest and rebinding the ledger.
 - **Stage 3:** the live apply per wave, after G0 to G2.
 
@@ -215,11 +218,11 @@ E04 resolves E03 with the same suite after the change. E02 stays a recorded non-
 
 ##### Remaining Conditions
 
-- The owner decides the n8n major (3.4.3 or the 2.50 line).
+- n8n 3.4.4 (W3) waits until 12-11 17:19 KST and SearXNG until 12-11 22:07 KST.
+- W4 is the owner's run after t1; its receipt (`docker version`, healthy count, k3d start) closes it.
 - Stage 2: one source pin PR per wave after its earliest time, each passing the release-age gate on the exact digest and rebinding the ledger.
 - Stage 3: each wave's live apply after G0 to G2, with owner approval at the merged SHA. W4 is owner-run.
 - PG 19 and DCGM 4.10.0 stay held until their resume conditions.
-- The k3d cluster's owner is unconfirmed.
 - Owner acceptance of AC-0046 is pending.
 
 #### Handoff
