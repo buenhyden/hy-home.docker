@@ -1,6 +1,6 @@
 ---
 title: "D-WLAN Windows Service Access Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -89,10 +89,12 @@ On 2026-12-05 (KST) the user asked, in this chat, to run `prompts/docker/03_D-WL
 | E05 | AC-0041 | W40 | automated | Branch head | Python 3.12 (.venv) | `python scripts/validation/check-interface-policy.py`; `python -m unittest tests.validation.test_lan_access` | 0 | PASS | 93 services, 161 interfaces, 7 file routers, 22 host ports, 0 violations; LAN guard and DNS tests OK | true | - |
 | E06 | AC-0041 | W40 | observation | Linux .13, 2026-12-05, `dev-pg` and `mng-pg` | docker port, psql read-only (`SHOW`, `pg_hba_file_rules`, `pg_database`), ss | Read the publication, TLS, host rules and databases | 0 | PASS | As recorded under Differences fixed; no value of a secret was read | true | - |
 | E07 | AC-0041 | W40 | observation | Linux .13, 2026-12-05, `main` `dcdd1ef6e`, the 36 registered LAN host names | curl with `--resolve` to 192.168.0.13:443 and the system CA, no credentials | Request `/` and record status and TLS verification | 0 | PASS | 36 of 36 verify TLS; 200 (3), 302 or 307 SSO or login redirects (18), 401 (1) and 403 (1) route-matched refusals, 404 on seven API-only hosts with no `/` route and on six optional services that do not run (flower, neo4j, open-notebook, opensearch, opensearch-dashboard, pushgateway). This is Linux-side routing and TLS only; Windows DNS and trust are D-WLAN-H02 | true | - |
+| E08 | AC-0041 | W40 | automated | New port-coverage test against `b-acceptance.ps1` before 4322 was added | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_interface_policy` | 1 | FAIL | Witnessed RED: the guard drops 4322 but the Windows script did not probe it | true | - |
+| E09 | AC-0041 | W40 | automated | Branch `feat/d-wlan-h02-script` with 4322 in the port list | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_interface_policy` | 0 | PASS | 13 tests OK; every port in `lan-port-guard.sh` is probed from Windows | true | E08 |
 
 ##### Resolution Links
 
-E04 resolves E02 and E03 with the same suite after the ledger fix.
+E04 resolves E02 and E03 with the same suite after the ledger fix. E09 resolves E08 with the same suite after 4322 was added.
 
 #### Acceptance Decision
 
@@ -100,11 +102,11 @@ E04 resolves E02 and E03 with the same suite after the ledger fix.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0041 | accept | pending | E01,E04,E05,E06,E07 | #remaining-conditions | - | @buenhyden | - |
+| AC-0041 | accept | pending | E01,E04,E05,E06,E07,E09 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- D-WLAN-H02 (owner on Windows .22): run `b-acceptance.ps1` on the current `main`; `Resolve-DnsName` for each registered name answering 192.168.0.13; the served chain against the HOME root CA; `Test-NetConnection` refused on 3100, 3200, 4317, 4318, 4322 and 26379 and open on 443. NOT_RUN.
+- D-WLAN-H02 (owner on Windows .22): run `b-acceptance.ps1` on the current `main` (it now probes 4322); `Resolve-DnsName` for each registered name answering 192.168.0.13; the served chain against the HOME root CA; `Test-NetConnection` refused on 3100, 3200, 4317, 4318, 4322 and 26379 and open on 443. NOT_RUN.
 - D-WLAN-H01 (D-WDB): the TLS route, roles and SQL acceptance for dev-pg and mng-pg (DB-A01, DB-A02).
 - HERMES-MOVE-H01 and D-CLIENT: the Hermes webhook's A admission, the old Hermes loopbacks (8890, 4320, 11235) and the `CL-HERMES-A` client end with the Hermes cutover.
 - Owner acceptance of AC-0041 is pending.
