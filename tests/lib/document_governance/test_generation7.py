@@ -284,6 +284,16 @@ class Generation7EvidenceTests(unittest.TestCase):
         )
         self.assertIsNone(module._check_method("Unit"))
 
+    def test_registry_resolves_meaning_names_every_resolution_path(self):
+        # The Registry describes the column the checker enforces: the same
+        # Check, a declared equivalent one, or a declared replacement of a
+        # removed procedure (AC-0011, AC-0040).
+        meaning = load_registry().common["table_column_definitions"]["Resolves"][
+            "meaning"
+        ]
+        for phrase in ("same Check", "declared equivalent", "declared replacement"):
+            self.assertIn(phrase, meaning)
+
     def test_acceptance_requires_a_current_owner(self):
         missing = current_task("PASS")
         missing = dataclasses.replace(

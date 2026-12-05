@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.40.0
+version: 0.41.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -102,7 +102,7 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W36 | Put `firecrawl-gate` with its receipt ledger in front of Firecrawl, route it on the retry-free machine chain and apply it on HOME (D-FIRE stage 2) | W34 | TSK-0034 | `infra/08-ai/firecrawl/`, root Compose, Traefik, `infra/09-platform-ops/`, secret catalog, tests, POL/GDE/RUN-0113, GDE-0079, POL-0078, m0021 | AC-0037 | C-37 |
 | W37 | Move Hermes to native Windows B: inventory, server-side routes and ledgers (phase 1), plugin port (phase 2), cutover and loopback removal (phase 3) | None | TSK-0036 | `infra/01-gateway/traefik/`, `.env.example`, `infra/09-platform-ops/`, `infra/06-observability/alloy/`, the hermes-blog-ingestion workload, tests, operations documents | AC-0038 | C-38 |
 | W38 | Type target refusals and the per-host wait in `firecrawl-gate` and hand the real metric ports and API to D-OBS, D-CLIENT and D-N8N (D-FIRE stage 3) | W36 | TSK-0034 | `infra/08-ai/firecrawl/firecrawl_gate.py`, `tests/validation/test_firecrawl_gate.py`, POL/GDE-0113 | AC-0039 | C-39 |
-| W39 | Let a declared, commit-cited replacement of a removed procedure resolve an earlier required non-PASS (SDLC, glossary, `spec_packages`, tests) | None | TSK-0037 | `docs/00.workspace/03.process/sdlc.md`, `docs/00.workspace/01.project/glossary.md`, `scripts/lib/document_governance/spec_packages.py`, `tests/lib/document_governance/test_generation7.py` | AC-0040 | C-40 |
+| W39 | Let a declared, commit-cited replacement of a removed procedure resolve an earlier required non-PASS (SDLC, glossary, `spec_packages`, tests) | None | TSK-0037 | `docs/00.workspace/03.process/sdlc.md`, `docs/00.workspace/01.project/glossary.md`, `docs/99.templates/registry.json`, `scripts/lib/document_governance/spec_packages.py`, `tests/lib/document_governance/test_generation7.py` | AC-0040 | C-40 |
 
 ##### Dependency Edges
 
