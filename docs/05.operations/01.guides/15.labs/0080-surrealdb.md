@@ -1,25 +1,25 @@
 ---
-title: "SurrealDB Guide"
-version: "1.0.1"
+title: "SurrealDB LAB Guide"
+version: "2.0.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "GDE-0080"
 parent_ids:
 - "POL-0080"
 implementation_services:
-  infra/08-ai/open-notebook/docker-compose.yml:
+  labs/open-notebook/docker-compose.yml:
   - 'surrealdb'
 created: "2026-09-19"
 next_review_at: "2027-05-13"
 ---
 
-# SurrealDB Guide
+# SurrealDB LAB Guide
 
 <!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
 
@@ -51,7 +51,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 SurrealDB는 Open Notebook을 위한 `OPTIONAL` 데이터베이스로, 업스트림 호환성을 위해
 운영 계약이 SurrealDB v2로 제한되어 있다.
-[Compose 구현](../../../../infra/08-ai/open-notebook/docker-compose.yml)은
+[Compose 구현](../../../../labs/open-notebook/docker-compose.yml)은
 정확히 `surrealdb`와 `notebook` profile 아래에 `surrealdb` 서비스 하나를 정의한다.
 `admin`은 더 이상 이를 선택하지 않는다. 커스텀 Dockerfile과 entrypoint가 서버
 프로세스를 소유하고, `surrealdb-data`가 `/mydata`를 영속화하며,
@@ -65,9 +65,9 @@ namespace/database 범위, 버전 제약(v2 전용), 복원 계약을 설명한�
 ###### Boundaries
 <!-- core-payload-level:4 -->
 
-- 선언된 상위 문서: [SurrealDB Policy](../../02.policies/05.databases-and-storage/0080-surrealdb.md) (`POL-0080`)
+- 선언된 상위 문서: [SurrealDB LAB Policy](../../02.policies/15.labs/0080-surrealdb.md) (`POL-0080`)
 - 관장 아키텍처: [Lab promotion policy](../../02.policies/15.labs/0107-lab-promotion.md)
-- 관련 대상 문서: [Policy](../../02.policies/05.databases-and-storage/0080-surrealdb.md), [Runbook](../../03.runbooks/05.databases-and-storage/0080-surrealdb.md)
+- 관련 대상 문서: [Policy](../../02.policies/15.labs/0080-surrealdb.md), [Runbook](../../03.runbooks/15.labs/0080-surrealdb.md)
 
 - [SurrealDB export](https://surrealdb.com/docs/reference/cli/surrealdb-cli/commands/export)
 - [SurrealDB import](https://surrealdb.com/docs/reference/cli/surrealdb-cli/commands/import)
@@ -75,7 +75,7 @@ namespace/database 범위, 버전 제약(v2 전용), 복원 계약을 설명한�
 - [SurrealDB authentication](https://surrealdb.com/docs/learn/security/authentication/summary)
 - [SurrealDB licensing](https://surrealdb.com/license)
 - [Operations index](../../README.md)
-- [Infrastructure README](../../../../infra/08-ai/open-notebook/README.md)
+- [Infrastructure README](../../../../labs/open-notebook/README.md)
 
 #### Prerequisites
 
@@ -89,9 +89,9 @@ namespace/database 범위, 버전 제약(v2 전용), 복원 계약을 설명한�
 | Field | Repository-specific decision |
 | --- | --- |
 | 소비자와 데이터 근거 | Open Notebook을 위한 OPTIONAL 영속 다중 모델 데이터베이스이며, 업스트림 호환성 제약으로 운영 계약이 SurrealDB v2로 제한되어 있다. |
-| 소스 / 업데이터 | [Compose](../../../../infra/08-ai/open-notebook/docker-compose.yml), [Dockerfile](../../../../infra/08-ai/open-notebook/surrealdb/Dockerfile), entrypoint가 프로세스를 소유한다. base 이미지는 운영 계약이 SurrealDB v2로 제한되어 있다. |
+| 소스 / 업데이터 | [Compose](../../../../labs/open-notebook/docker-compose.yml), [Dockerfile](../../../../labs/open-notebook/surrealdb/Dockerfile), entrypoint가 프로세스를 소유한다. base 이미지는 운영 계약이 SurrealDB v2로 제한되어 있다. |
 | 서비스 / profile | 단일 `surrealdb`; 정확히 `surrealdb`, `notebook`. |
-| 흐름 / 노출 | Open Notebook은 `ai_net`에서 연결한다. 호스트 포트 매핑은 주석 상태이며 활성 게시가 없다. `expose`는 호스트 게시가 아니다. |
+| 흐름 / 노출 | Open Notebook은 `lab_open_notebook_net`에서 연결한다. 호스트 포트 매핑은 주석 상태이며 활성 게시가 없다. `expose`는 호스트 게시가 아니다. |
 | 영속성 / 환경 | bind 기반 `surrealdb-data:/mydata`; 경로 입력은 Compose, RocksDB 저장 방식은 복사된 entrypoint가 소유한다. |
 | Secret / 보안 | `surreal_db_password`; root/namespace/database 인증 범위는 각 작업과 일치해야 한다. |
 | Health / 리소스 | `surreal is-ready`는 도달 가능성만 증명한다. 커스텀 서비스는 Compose에 선언된 템플릿을 사용한다. |
@@ -109,7 +109,7 @@ root 사용자 이름은 `SURREALDB_USERNAME`, 비밀번호는 `surreal_db_passw
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
 | 1 | 아래 Expected Results 명령으로 render, 서비스 상태, credential 없는 준비 상태를 확인한다. | render와 서비스 상태, 준비 상태 확인 | `RUN-0080`이 health triage를 소유한다 |
-| 2 | `ai_net`의 애플리케이션은 `ws://surrealdb:8000/rpc`로 연결한다. | 문서에 기록 없음 | 문서에 기록 없음 |
+| 2 | `lab_open_notebook_net`의 애플리케이션은 `ws://surrealdb:8000/rpc`로 연결한다. | 문서에 기록 없음 | 문서에 기록 없음 |
 | 3 | 복구 인벤토리를 위해 모든 export를 엔진 버전, namespace, database, 인증 수준, 스키마/데이터 범위, checksum, 보존 기간, 격리된 복원 결과와 연결한다. | 문서에 기록 없음 | 문서에 기록 없음 |
 
 ###### Actions
@@ -129,7 +129,7 @@ root 사용자 이름은 `SURREALDB_USERNAME`, 비밀번호는 `surreal_db_passw
   확보하고 별도로 승인받기 전에는 v3로 변경하지 않는다.
 
 1. 아래 Expected Results로 render, 서비스 상태, credential 없는 준비 상태를 확인한다.
-2. `ai_net`의 애플리케이션은 `ws://surrealdb:8000/rpc`로 연결한다.
+2. `lab_open_notebook_net`의 애플리케이션은 `ws://surrealdb:8000/rpc`로 연결한다.
 3. 복구 인벤토리를 위해 모든 export를 엔진 버전, namespace, database, 인증 수준,
    스키마/데이터 범위, checksum, 보존 기간, 격리된 복원 결과와 연결한다.
 
@@ -148,9 +148,9 @@ root 사용자 이름은 `SURREALDB_USERNAME`, 비밀번호는 `surreal_db_passw
 
 ##### Expected Results
 
-- `docker compose --profile surrealdb config --quiet`
-- `docker compose --profile surrealdb ps surrealdb`
-- `docker compose --profile surrealdb exec -T surrealdb /usr/local/bin/surreal is-ready --endpoint http://127.0.0.1:8000`
+- `docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook config --quiet`
+- `docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook ps surrealdb`
+- `docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook exec -T surrealdb /usr/local/bin/surreal is-ready --endpoint http://127.0.0.1:8000`
 
 #### Troubleshooting
 
@@ -173,13 +173,13 @@ root 사용자 이름은 `SURREALDB_USERNAME`, 비밀번호는 `surreal_db_passw
 ###### Runbook Handoff
 <!-- core-payload-level:4 -->
 
-[Runbook](../../03.runbooks/05.databases-and-storage/0080-surrealdb.md)이 health triage와 계획된 격리 export/import
-리허설을 소유한다. [Policy](../../02.policies/05.databases-and-storage/0080-surrealdb.md)가 백업, 인증, 보존,
+[Runbook](../../03.runbooks/15.labs/0080-surrealdb.md)이 health triage와 계획된 격리 export/import
+리허설을 소유한다. [Policy](../../02.policies/15.labs/0080-surrealdb.md)가 백업, 인증, 보존,
 업그레이드, 제거 통제를 소유한다.
 
 ##### Next Action
 
-health triage와 격리 export/import 리허설은 [Runbook](../../03.runbooks/05.databases-and-storage/0080-surrealdb.md)이, 백업·인증·보존·업그레이드·제거 통제는 [Policy](../../02.policies/05.databases-and-storage/0080-surrealdb.md)가 소유한다. v3 변경과 기존 대상 삭제는 별도 승인이 필요하다.
+health triage와 격리 export/import 리허설은 [Runbook](../../03.runbooks/15.labs/0080-surrealdb.md)이, 백업·인증·보존·업그레이드·제거 통제는 [Policy](../../02.policies/15.labs/0080-surrealdb.md)가 소유한다. v3 변경과 기존 대상 삭제는 별도 승인이 필요하다.
 
 ## 적용과 확인
 

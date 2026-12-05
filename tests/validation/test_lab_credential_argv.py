@@ -87,7 +87,7 @@ class LabCredentialArgvTest(unittest.TestCase):
 
     def test_opensearch_hashing_uses_supported_environment_input(self):
         entrypoint = (
-            ROOT / "infra/04-data/opensearch/opensearch/opensearch-entrypoint.sh"
+            ROOT / "labs/opensearch-cluster/opensearch/opensearch-entrypoint.sh"
         ).read_text()
 
         self.assertNotIn('hash.sh" -p', entrypoint)

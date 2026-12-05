@@ -1,13 +1,13 @@
 ---
 title: "HOME Membership and Planned LABs"
-version: "1.1.0"
+version: "1.2.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-05"
 layer: "architecture"
 artifact_id: "ADR-0062"
 parent_ids:
@@ -425,6 +425,20 @@ executor, loopback ports with a LAB-only Keycloak client and no gateway route,
 and the retirement of the HOME role, database, `tfstate` bucket, S3 identity
 and secrets from source. Decision 7 no longer lists Terrakube behind the
 gateway chain, because the LAB has no route.
+
+###### Amendment of 2026-12-05: opensearch retirement and open-notebook
+<!-- core-payload-level:4 -->
+
+The owner landed decisions 9 and 10 for these two members on 2026-12-05
+(SPEC-0276 TSK-0039). The single-node HOME opensearch and its Dashboards left
+the root include list with their secrets, gateway middleware and observability
+references; `labs/opensearch-cluster` now carries the build and configuration
+files it had borrowed, and its promotion record changed from `replace-same` to
+`add`. open-notebook with its surrealdb moved to the self-contained
+`labs/open-notebook` LAB with its own network, data root and LAB secret copies,
+loopback-by-default ports and no gateway route. Decision 7 no longer lists
+Open Notebook behind the gateway chain. HOME data from both services stays on
+disk until the owner decides its disposal.
 
 ###### Compliance
 <!-- core-payload-level:4 -->

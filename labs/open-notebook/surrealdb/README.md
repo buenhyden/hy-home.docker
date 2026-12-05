@@ -1,13 +1,13 @@
 ---
 title: "SurrealDB Implementation"
-version: "1.0.0"
+version: "2.0.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-05"
 ---
 
 # SurrealDB Implementation
@@ -89,7 +89,7 @@ surrealdb/
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| SurrealDB `0.0.0.0:8000` (호스트 포트 없음) | `surrealdb` | `open_notebook` | 사용자 `${SURREALDB_USERNAME}`와 `/run/secrets/surreal_db_password`로 인증하는 RPC 연결이며 v2 호환 경계를 유지한다. | 헬스체크 `surreal is-ready`, v3 업그레이드와 secret 마운트 확인, RUN-0080을 따른다. |
+| SurrealDB `0.0.0.0:8000` (호스트 포트 없음) | `surrealdb` | `open_notebook` | 사용자 `${LAB_OPEN_NOTEBOOK_SURREALDB_USERNAME}`(기본 `surrealdb_admin`)와 `/run/secrets/surreal_db_password`로 인증하는 RPC 연결이며 v2 호환 경계를 유지한다. | 헬스체크 `surreal is-ready`, v3 업그레이드와 secret 마운트 확인, RUN-0080을 따른다. |
 
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
@@ -114,14 +114,14 @@ v3 호환성 및 데이터 이전을 검증하고 별도 변경 승인을 받기
 엔트리포인트 스크립트는 `/run/secrets/surreal_db_password`에서 인증 자격 증명을 직접 읽어 다음 설정으로 SurrealDB를 시작합니다.
 
 - 내부 리슨 엔드포인트: `0.0.0.0:8000`
-- 사용자: `${SURREALDB_USERNAME}`
+- 사용자: `${LAB_OPEN_NOTEBOOK_SURREALDB_USERNAME}`(기본 `surrealdb_admin`)
 - 저장소 엔진: `rocksdb:/mydata/db.db`
 
 #### Usage
 
 ##### Prerequisites
 
-런타임 이미지 고정 값은 [Dockerfile](Dockerfile)과 [Compose](../docker-compose.yml)에 선언되어 있습니다. [버전 레지스트리](../../../tech-stack.versions.json)는 파생된 Compose 이미지 프로젝션입니다.
+런타임 이미지 고정 값은 [Dockerfile](Dockerfile)과 [Compose](../docker-compose.yml)에 선언되어 있습니다. [버전 레지스트리](../../../infra/tech-stack.versions.json)는 파생된 Compose 이미지 프로젝션입니다.
 
 | Component | Source | Target Version | Notes |
 | --- | --- | --- | --- |
@@ -130,7 +130,7 @@ v3 호환성 및 데이터 이전을 검증하고 별도 변경 승인을 받기
 ##### Selected Start
 
 1. 이미지 변경을 제안하기 전에 [Dockerfile](Dockerfile)과 [docker-entrypoint.sh](docker-entrypoint.sh)를 검토합니다.
-2. 빌드가 별도로 승인되면 저장소 루트에서 `docker compose --profile notebook build surrealdb`를 실행합니다.
+2. 빌드가 별도로 승인되면 저장소 루트에서 `docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook build surrealdb`를 실행합니다.
 3. 업스트림 Open Notebook의 지원이 검증되기 전까지는 기준 이미지를 `v3`으로 올리지 않습니다.
 4. 자격 증명은 스크립트나 환경 파일에 절대 하드코딩하지 않습니다.
 
@@ -138,7 +138,7 @@ v3 호환성 및 데이터 이전을 검증하고 별도 변경 승인을 받기
 
 ##### Readiness
 
-- 소스 감사는 Dockerfile과 엔트리포인트를 확인합니다. 빌드 승인이 있으면 저장소 루트에서 `docker compose --profile notebook build surrealdb`를 실행합니다.
+- 소스 감사는 Dockerfile과 엔트리포인트를 확인합니다. 빌드 승인이 있으면 저장소 루트에서 `docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook build surrealdb`를 실행합니다.
 - 승인된 실행 컨테이너의 헬스체크: `/usr/local/bin/surreal is-ready --endpoint http://127.0.0.1:8000`. 이 응답만으로 인증·애플리케이션 쿼리·복구 성공을 증명하지는 않습니다.
 - `open_notebook` 컨테이너가 RPC 연결을 성공적으로 수립하는지 확인해 Open Notebook과의 데이터베이스 호환성을 검증합니다.
 
@@ -147,12 +147,12 @@ v3 호환성 및 데이터 이전을 검증하고 별도 변경 승인을 받기
 ###### Runbook Links
 <!-- core-payload-level:4 -->
 
-- [05-databases-and-storage runbooks](../../../../docs/05.operations/03.runbooks/05.databases-and-storage/README.md): RUN-0080 SurrealDB
+- [05-databases-and-storage runbooks](../../../docs/05.operations/03.runbooks/15.labs/README.md): RUN-0080 SurrealDB
 - [Open Notebook README](../README.md)
-- [Documentation index](../../../../docs/README.md)
-- [Infrastructure index](../../../README.md)
+- [Documentation index](../../../docs/README.md)
+- [Infrastructure index](../../../infra/README.md)
 
-런타임 고정 값은 Compose/Dockerfile 선언이 소유하고 [파생된 Compose 이미지 프로젝션](../../../tech-stack.versions.json)으로 드리프트를 검증합니다.
+런타임 고정 값은 Compose/Dockerfile 선언이 소유하고 [파생된 Compose 이미지 프로젝션](../../../infra/tech-stack.versions.json)으로 드리프트를 검증합니다.
 
 ###### Observability and Recovery
 <!-- core-payload-level:4 -->

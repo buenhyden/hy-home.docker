@@ -143,7 +143,7 @@ class HostPublicationContractTests(unittest.TestCase):
         services = _render_root({"HOST_LAN_BIND_IP": LAN_SENTINEL}, ("*",))
         self.assertEqual([], _publication_violations(services))
         # The loopback consumers named by D02 stay published for host callers.
-        for name in ("open_notebook", "pact-broker", "wiremock"):
+        for name in ("pact-broker", "wiremock"):
             hosts = {p.get("host_ip") for p in services[name].get("ports") or []}
             self.assertEqual({"127.0.0.1"}, hosts, name)
 
@@ -871,36 +871,29 @@ class OpenNotebookPortAndReadinessTests(unittest.TestCase):
         "scripts/lib/hardening-lib.sh",
         "infra/08-ai/ollama/docker-compose.yml",
         "labs/open-webui/docker-compose.yml",
-        "infra/08-ai/open-notebook/docker-compose.yml",
+        "labs/open-notebook/docker-compose.yml",
     )
 
     def test_fixed_image_listeners_are_not_presented_as_configurable(self) -> None:
-        service = _service(
-            "infra/08-ai/open-notebook/docker-compose.yml", "open_notebook"
-        )
+        # LAB since 2026-12-05 (SPEC-0276 TSK-0039): the image's fixed UI and API
+        # listeners are published on the LAB bind address only.
+        service = _service("labs/open-notebook/docker-compose.yml", "open_notebook")
         self.assertEqual(
-            "127.0.0.1:${OPEN_NOTEBOOK_API_URL:-5055}:5055", service["ports"][0]
-        )
-        self.assertEqual(["8502"], [str(port) for port in service["expose"]])
-        self.assertEqual(
-            "8502",
-            str(
-                service["labels"][
-                    "traefik.http.services.open-notebook.loadbalancer.server.port"
-                ]
-            ),
+            [
+                "${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_OPEN_NOTEBOOK_HOST_PORT:-18098}:8502",
+                "${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_OPEN_NOTEBOOK_API_HOST_PORT:-18099}:5055",
+            ],
+            service["ports"],
         )
         self.assertNotIn(
             "OPEN_NOTEBOOK_WEB_URL",
-            (ROOT / "infra/08-ai/open-notebook/docker-compose.yml").read_text(),
+            (ROOT / "labs/open-notebook/docker-compose.yml").read_text(),
         )
 
     def test_healthcheck_is_api_startup_readiness_not_data_directory_presence(
         self,
     ) -> None:
-        service = _service(
-            "infra/08-ai/open-notebook/docker-compose.yml", "open_notebook"
-        )
+        service = _service("labs/open-notebook/docker-compose.yml", "open_notebook")
         health = " ".join(service["healthcheck"]["test"])
         self.assertIn("http://127.0.0.1:5055/health", health)
         self.assertNotIn("test -d", health)
@@ -914,7 +907,7 @@ class OpenNotebookPortAndReadinessTests(unittest.TestCase):
                 target = root / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text((ROOT / relative).read_text(encoding="utf-8"))
-            target = root / "infra/08-ai/open-notebook/docker-compose.yml"
+            target = root / "labs/open-notebook/docker-compose.yml"
             original = target.read_text(encoding="utf-8")
 
             def hardening() -> subprocess.CompletedProcess[str]:
@@ -941,10 +934,8 @@ class OpenNotebookPortAndReadinessTests(unittest.TestCase):
             self.assertEqual(0, baseline.returncode, baseline.stdout + baseline.stderr)
             target.write_text(
                 original.replace(
-                    "      - 8502", "      - ${OPEN_NOTEBOOK_WEB_URL:-8502}"
-                ).replace(
-                    "loadbalancer.server.port: 8502",
-                    "loadbalancer.server.port: ${OPEN_NOTEBOOK_WEB_URL:-8502}",
+                    "${LAB_OPEN_NOTEBOOK_HOST_PORT:-18098}:8502",
+                    "${LAB_OPEN_NOTEBOOK_HOST_PORT:-18098}:${OPEN_NOTEBOOK_WEB_URL:-8502}",
                 ),
                 encoding="utf-8",
             )

@@ -8,7 +8,7 @@ set +x
 set -uo pipefail
 
 usage() {
-  echo "usage: $0 oauth2-proxy|opensearch-dashboards|kafbat-ui|dozzle|gatus|airflow-apiserver" >&2
+  echo "usage: $0 oauth2-proxy|kafbat-ui|dozzle|gatus|airflow-apiserver" >&2
   exit 2
 }
 [ "$#" -eq 1 ] || usage
@@ -20,8 +20,6 @@ client_env='' client_id='' command=''
 case "$service" in
   oauth2-proxy) secret=oauth2_proxy_client_secret dir=oauth2-proxy stem=oauth2_proxy_client_secret
     path_env=OAUTH2_PROXY_CLIENT_SECRET_FILE client_env=OAUTH2_PROXY_CLIENT_ID ;;
-  opensearch-dashboards) secret=oauth2_proxy_client_secret dir=oauth2-proxy stem=oauth2_proxy_client_secret
-    path_env=OPENSEARCH_OIDC_CLIENT_SECRET_FILE client_id=realm-home-client ;;
   kafbat-ui) secret=kafbat_client_secret dir=kafbat stem=kafbat_client_secret
     path_env=KAFBAT_CLIENT_SECRET_FILE client_env=KAFBAT_OAUTH_CLIENT_ID ;;
   dozzle) secret=dozzle_client_secret dir=dozzle stem=dozzle_client_secret

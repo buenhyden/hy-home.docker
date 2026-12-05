@@ -156,7 +156,7 @@
             "sha256": "06517fd418eff1a7f7a19d015e21f21c2c9ff1e0eda344618fc3f6cd22d19dde"
           },
           {
-            "path": "infra/08-ai/open-notebook/docker-compose.yml",
+            "path": "labs/open-notebook/docker-compose.yml",
             "sha256": "5b05b3fc817fac037c4520a08377ba5950bfc123be56b43558683e732bb32d38"
           },
           {
@@ -526,7 +526,7 @@
                 "sha256": "06517fd418eff1a7f7a19d015e21f21c2c9ff1e0eda344618fc3f6cd22d19dde"
               },
               {
-                "path": "infra/08-ai/open-notebook/docker-compose.yml",
+                "path": "labs/open-notebook/docker-compose.yml",
                 "sha256": "5b05b3fc817fac037c4520a08377ba5950bfc123be56b43558683e732bb32d38"
               },
               {
@@ -784,7 +784,7 @@
             "sha256": "06517fd418eff1a7f7a19d015e21f21c2c9ff1e0eda344618fc3f6cd22d19dde"
           },
           {
-            "path": "infra/08-ai/open-notebook/docker-compose.yml",
+            "path": "labs/open-notebook/docker-compose.yml",
             "sha256": "5b05b3fc817fac037c4520a08377ba5950bfc123be56b43558683e732bb32d38"
           },
           {
@@ -1022,7 +1022,7 @@
                 "sha256": "06517fd418eff1a7f7a19d015e21f21c2c9ff1e0eda344618fc3f6cd22d19dde"
               },
               {
-                "path": "infra/08-ai/open-notebook/docker-compose.yml",
+                "path": "labs/open-notebook/docker-compose.yml",
                 "sha256": "5b05b3fc817fac037c4520a08377ba5950bfc123be56b43558683e732bb32d38"
               },
               {
@@ -1275,7 +1275,7 @@
             "sha256": "06517fd418eff1a7f7a19d015e21f21c2c9ff1e0eda344618fc3f6cd22d19dde"
           },
           {
-            "path": "infra/08-ai/open-notebook/docker-compose.yml",
+            "path": "labs/open-notebook/docker-compose.yml",
             "sha256": "5b05b3fc817fac037c4520a08377ba5950bfc123be56b43558683e732bb32d38"
           },
           {
@@ -1526,7 +1526,7 @@
                 "sha256": "06517fd418eff1a7f7a19d015e21f21c2c9ff1e0eda344618fc3f6cd22d19dde"
               },
               {
-                "path": "infra/08-ai/open-notebook/docker-compose.yml",
+                "path": "labs/open-notebook/docker-compose.yml",
                 "sha256": "5b05b3fc817fac037c4520a08377ba5950bfc123be56b43558683e732bb32d38"
               },
               {
@@ -1796,7 +1796,7 @@
             "sha256": "06517fd418eff1a7f7a19d015e21f21c2c9ff1e0eda344618fc3f6cd22d19dde"
           },
           {
-            "path": "infra/08-ai/open-notebook/docker-compose.yml",
+            "path": "labs/open-notebook/docker-compose.yml",
             "sha256": "5b05b3fc817fac037c4520a08377ba5950bfc123be56b43558683e732bb32d38"
           },
           {
@@ -2097,7 +2097,7 @@
                 "sha256": "06517fd418eff1a7f7a19d015e21f21c2c9ff1e0eda344618fc3f6cd22d19dde"
               },
               {
-                "path": "infra/08-ai/open-notebook/docker-compose.yml",
+                "path": "labs/open-notebook/docker-compose.yml",
                 "sha256": "5b05b3fc817fac037c4520a08377ba5950bfc123be56b43558683e732bb32d38"
               },
               {
@@ -2450,7 +2450,7 @@
             "sha256": "06517fd418eff1a7f7a19d015e21f21c2c9ff1e0eda344618fc3f6cd22d19dde"
           },
           {
-            "path": "infra/08-ai/open-notebook/docker-compose.yml",
+            "path": "labs/open-notebook/docker-compose.yml",
             "sha256": "5b05b3fc817fac037c4520a08377ba5950bfc123be56b43558683e732bb32d38"
           },
           {
@@ -3020,7 +3020,7 @@
                 "sha256": "06517fd418eff1a7f7a19d015e21f21c2c9ff1e0eda344618fc3f6cd22d19dde"
               },
               {
-                "path": "infra/08-ai/open-notebook/docker-compose.yml",
+                "path": "labs/open-notebook/docker-compose.yml",
                 "sha256": "5b05b3fc817fac037c4520a08377ba5950bfc123be56b43558683e732bb32d38"
               },
               {
@@ -3383,7 +3383,7 @@
             "sha256": "06517fd418eff1a7f7a19d015e21f21c2c9ff1e0eda344618fc3f6cd22d19dde"
           },
           {
-            "path": "infra/08-ai/open-notebook/docker-compose.yml",
+            "path": "labs/open-notebook/docker-compose.yml",
             "sha256": "5b05b3fc817fac037c4520a08377ba5950bfc123be56b43558683e732bb32d38"
           },
           {
@@ -4112,7 +4112,7 @@
         "sha256": "06517fd418eff1a7f7a19d015e21f21c2c9ff1e0eda344618fc3f6cd22d19dde"
       },
       {
-        "path": "infra/08-ai/open-notebook/docker-compose.yml",
+        "path": "labs/open-notebook/docker-compose.yml",
         "sha256": "5b05b3fc817fac037c4520a08377ba5950bfc123be56b43558683e732bb32d38"
       },
       {

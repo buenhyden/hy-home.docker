@@ -2,20 +2,12 @@
 # resources.services copies the rendered per-container limits and
 # reservations; disk_gib is an estimate.
 # Secret destinations are a plan only and are never created here.
-kind: replace-same
+# The HOME single-node OpenSearch was retired on 2026-12-05 (SPEC-0276
+# TSK-0039), so a promotion adds the service back instead of replacing it.
+kind: add
 target:
   folder: infra/04-data/opensearch/
   profile: opensearch
-replaces:
-- compose_path: infra/04-data/opensearch/docker-compose.yml
-  services:
-  - opensearch
-  - opensearch-dashboards
-  consumers:
-  - infra/01-gateway/traefik/dynamic/middleware.yml
-  - infra/06-observability/prometheus/config/prometheus.yml
-  - infra/06-observability/prometheus/config/prometheus.dev.yml
-  - infra/06-observability/docker-compose.yml
 integrations:
 - kind: gateway-route
   owner: infra/01-gateway/traefik/

@@ -23,7 +23,6 @@ DATA = (
     "mng-db",
     "dev-db",
     "seaweedfs",
-    "opensearch",
     "neo4j",
     "qdrant",
 )
@@ -143,7 +142,7 @@ class TierLayoutTests(unittest.TestCase):
             ),
             "06-observability": ("dozzle",),
             "04-data": ("redisinsight",),
-            "08-ai": ("open-notebook", "mlflow"),
+            "08-ai": ("mlflow",),
         }
         includes = yaml.safe_load((ROOT / "docker-compose.yml").read_text())["include"]
         self.assertEqual(len(includes), len(set(includes)))
@@ -197,7 +196,7 @@ class TierLayoutTests(unittest.TestCase):
             "labs/open-webui/docker-compose.yml",
             "infra/04-data/redisinsight/docker-compose.yml",
             "infra/06-observability/dozzle/docker-compose.yml",
-            "infra/08-ai/open-notebook/docker-compose.yml",
+            "labs/open-notebook/docker-compose.yml",
             "labs/sonarqube/docker-compose.yml",
             "infra/11-quality/wiremock/docker-compose.yml",
             "infra/11-quality/pact-broker/docker-compose.yml",
@@ -231,13 +230,6 @@ class TierLayoutTests(unittest.TestCase):
                 "sso-auth@file",
                 "removed-auth@file",
                 "redisinsight middleware chain mismatch",
-            ),
-            (
-                "08-ai",
-                "open-notebook",
-                "OPEN_NOTEBOOK_PASSWORD_FILE=/run/secrets/open_notebook_password",
-                "REMOVED_PASSWORD_CONTROL=true",
-                "open-notebook password secret file missing",
             ),
         )
         env = {k: v for k, v in os.environ.items() if k != "HYHOME_CI_GATE_ROOT"}

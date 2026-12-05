@@ -1,13 +1,13 @@
 ---
-title: "SurrealDB Runbook"
-version: "1.0.1"
+title: "SurrealDB LAB Runbook"
+version: "2.0.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "RUN-0080"
 parent_ids:
@@ -16,7 +16,7 @@ created: "2026-09-19"
 next_review_at: "2027-05-13"
 ---
 
-# SurrealDB Runbook
+# SurrealDB LAB Runbook
 
 <!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
 
@@ -42,7 +42,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Trigger
 
-이 런북은 `surrealdb`(`surrealdb`/`notebook` profile, `ai_net`, host port 없음)의 헬스 트리아지와 계획된 격리 export/import 리허설을 제공한다. 안전한 증거를 수집하고, namespace, database, auth scope, 스키마와 데이터를 보존하는 반복 가능한 복구 테스트를 정의한다.
+이 런북은 `surrealdb`(`lab-open-notebook` profile, `lab_open_notebook_net`, host port 없음)의 헬스 트리아지와 계획된 격리 export/import 리허설을 제공한다. 안전한 증거를 수집하고, namespace, database, auth scope, 스키마와 데이터를 보존하는 반복 가능한 복구 테스트를 정의한다.
 
 - `surrealdb`가 없거나, 비정상이거나, 접근 불가한 경우.
 - 인증, namespace/database 선택, 영속성이 의심되는 경우.
@@ -50,9 +50,9 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Targets
 
-- 선언된 parent: [SurrealDB Policy](../../02.policies/05.databases-and-storage/0080-surrealdb.md) (`POL-0080`)
+- 선언된 parent: [SurrealDB LAB Policy](../../02.policies/15.labs/0080-surrealdb.md) (`POL-0080`)
 - 관장 architecture: [Lab promotion policy](../../02.policies/15.labs/0107-lab-promotion.md)
-- 대상 peer 문서: [Guide](../../01.guides/05.databases-and-storage/0080-surrealdb.md), [Policy](../../02.policies/05.databases-and-storage/0080-surrealdb.md)
+- 대상 peer 문서: [Guide](../../01.guides/15.labs/0080-surrealdb.md), [Policy](../../02.policies/15.labs/0080-surrealdb.md)
 
 - [SurrealDB export](https://surrealdb.com/docs/reference/cli/surrealdb-cli/commands/export)
 - [SurrealDB import](https://surrealdb.com/docs/reference/cli/surrealdb-cli/commands/import)
@@ -60,14 +60,14 @@ Actual inputs and preconditions are those declared by the role payload below.
 - [SurrealDB authentication](https://surrealdb.com/docs/learn/security/authentication/summary)
 - [SurrealDB licensing](https://surrealdb.com/license)
 - [운영 인덱스](../../README.md)
-- [Infrastructure README](../../../../infra/08-ai/open-notebook/README.md)
+- [Infrastructure README](../../../../labs/open-notebook/README.md)
 
 #### Preflight
 
 ##### Authority
 
 - [ ] 저장소 루트에서 작업하고 선택한 정확한 profile을 기록한다.
-- [ ] configuration commit, Dockerfile/[Compose](../../../../infra/08-ai/open-notebook/docker-compose.yml) 버전 권한과 [runtime version projection](../../../../infra/tech-stack.versions.json), 엔진 버전(Open Notebook에는 SurrealDB v2가 필수), namespace, database, 예상 스키마와 record invariant를 기록한다.
+- [ ] configuration commit, Dockerfile/[Compose](../../../../labs/open-notebook/docker-compose.yml) 버전 권한과 [runtime version projection](../../../../infra/tech-stack.versions.json), 엔진 버전(Open Notebook에는 SurrealDB v2가 필수), namespace, database, 예상 스키마와 record invariant를 기록한다.
 - [ ] `surreal_db_password`와 원본 레코드는 증거에서 제외한다.
 - [ ] export, import, stop, upgrade, volume 작업 전에 별도 승인을 받는다.
 
@@ -92,10 +92,10 @@ Actual inputs and preconditions are those declared by the role payload below.
 | 9 | Planned Isolated Restore Rehearsal: readiness/접근/table/스키마/permission/record-count/read-only 쿼리 검증 | 격리 target이 스키마, permission, count, 대표 read 검사를 통과하고 source는 변경되지 않음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 10 | Planned Isolated Restore Rehearsal: import 오류/불일치 시 target 격리 보존 | 문서에 기록 없음 | 같은 target에서 재시도하지 않고 별도 빈 대상에서 재시도, 기존 volume 삭제는 별도 승인 |
 
-1. 설정 렌더링: `docker compose --profile surrealdb config --quiet`.
-2. 상태 확인: `docker compose --profile surrealdb ps surrealdb`.
-3. 접근성 확인: `docker compose --profile surrealdb exec -T surrealdb /usr/local/bin/surreal is-ready --endpoint http://127.0.0.1:8000`.
-4. 정제된 로그 검토: `docker compose --profile surrealdb logs --tail=120 surrealdb`.
+1. 설정 렌더링: `docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook config --quiet`.
+2. 상태 확인: `docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook ps surrealdb`.
+3. 접근성 확인: `docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook exec -T surrealdb /usr/local/bin/surreal is-ready --endpoint http://127.0.0.1:8000`.
+4. 정제된 로그 검토: `docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook logs --tail=120 surrealdb`.
 
 ###### Planned Isolated Restore Rehearsal
 <!-- core-payload-level:4 -->

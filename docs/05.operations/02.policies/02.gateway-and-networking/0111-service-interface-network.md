@@ -1,13 +1,13 @@
 ---
 title: 'Service Interface Network Policy'
-version: 0.4.0
+version: "0.5.0"
 type: operation/policy
 status: draft
 owner: '@buenhyden'
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: '2026-12-05'
+updated: "2026-12-05"
 layer: operations
 artifact_id: POL-0111
 parent_ids:
@@ -49,7 +49,7 @@ next_review_at: '2027-05-27'
 
 ##### Applies To
 
-- 대상: root include closure의 서비스 93개, Docker label router 39개, file provider router 7개, host publication 22개(interface 161행). 서버 A(Linux, `enp4s0` `192.168.0.13/24`·`192.168.0.14/24`)와 서버 B(Windows `192.168.0.22`)의 LAN 사용이다.
+- 대상: root include closure의 서비스 89개, Docker label router 36개, file provider router 7개, host publication 21개(interface 153행; 2026-12-05 OpenSearch 퇴역과 Open Notebook·SurrealDB의 LAB 이동 반영). 서버 A(Linux, `enp4s0` `192.168.0.13/24`·`192.168.0.14/24`)와 서버 B(Windows `192.168.0.22`)의 LAN 사용이다.
 - 제외: 독립 LAB, `extends` 전용 템플릿, 예제와 합성 fixture는 원장 `scopes`에서 `excluded-docs-only`로만 기록한다. 인터넷 공개, WAN 인바운드, 포트 포워딩, 공용 DNS는 이 정책의 범위가 아니다.
 - `hy-home.k8s`가 소유한 A의 `*:6443`, `*:10250`, UDP `8472`와 호스트 SSH는 원장 `outside_owner`에 소유자와 함께 적는다.
 
@@ -91,7 +91,7 @@ next_review_at: '2027-05-27'
 ###### 서버 B 접근
 <!-- core-payload-level:4 -->
 
-서버 B의 "사용 가능"은 각 router 행의 `b_access`에 적은 기능만을 뜻한다. SSO 경로는 브라우저 로그인 뒤 UI를, 자체 인증 경로는 그 서비스의 로그인이나 자격 증명으로 쓰는 기능을 쓴다. blog-export 조회·ACK, OpenClaw OTLP, qdrant vault-notes API는 B 전용 source allowlist를 유지하고, attestation은 A 전용으로 남고, Hermes webhook과 `hermes-otlp`는 B의 Hermes가 쓴다(A 허용은 HERMES-MOVE-H01 종료까지). `ADMIN_UI_ALLOWED_CIDRS`를 쓰는 dozzle·open-notebook·redisinsight는 실제 값이 B를 포함하는지 NET-W02-H01이 확인한다.
+서버 B의 "사용 가능"은 각 router 행의 `b_access`에 적은 기능만을 뜻한다. SSO 경로는 브라우저 로그인 뒤 UI를, 자체 인증 경로는 그 서비스의 로그인이나 자격 증명으로 쓰는 기능을 쓴다. blog-export 조회·ACK, OpenClaw OTLP, qdrant vault-notes API는 B 전용 source allowlist를 유지하고, attestation은 A 전용으로 남고, Hermes webhook과 `hermes-otlp`는 B의 Hermes가 쓴다(A 허용은 HERMES-MOVE-H01 종료까지). `ADMIN_UI_ALLOWED_CIDRS`를 쓰는 dozzle·redisinsight는 실제 값이 B를 포함하는지 NET-W02-H01이 확인한다.
 
 ###### 최소 연결과 egress
 <!-- core-payload-level:4 -->
@@ -103,7 +103,7 @@ next_review_at: '2027-05-27'
 | 예외 | 담당 | 위험 | 종료 조건 |
 | --- | --- | --- | --- |
 | Loki 3100, Tempo 3200, Alloy 4317·4318·4322, mng-valkey 26379의 A LAN 주소 publication | @buenhyden | `HYHOME-LAN-GUARD`가 LAN으로 들어오는 새 연결을 막아 A 자신과 k3d만 닿는다. B 거부는 4322를 뺀 다섯 포트에서 관찰했다(NET-W02-H02, NET-W04-H02; 4322는 D-WLAN-H02) | `hy-home.k8s`가 host 주소 방식(그쪽 ADR-0046)을 그만둘 때 |
-| loopback host publication 14개(dev-pg, mng-pg, searxng 등) | @buenhyden | 같은 호스트 프로세스만 닿는다 | 해당 호스트 소비자가 없어질 때. dev-pg·mng-pg는 Windows .22 접속이 필수(사용자 결정 Q13-DB-SCOPE)라 D-WDB가 TLS 경로를 따로 만든다(D-WLAN-H01) |
+| loopback host publication 13개(dev-pg, mng-pg, searxng 등) | @buenhyden | 같은 호스트 프로세스만 닿는다 | 해당 호스트 소비자가 없어질 때. dev-pg·mng-pg는 Windows .22 접속이 필수(사용자 결정 Q13-DB-SCOPE)라 D-WDB가 TLS 경로를 따로 만든다(D-WLAN-H01) |
 
 #### Enforcement
 

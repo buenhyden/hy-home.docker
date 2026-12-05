@@ -1,13 +1,13 @@
 ---
 title: "AI와 검색 가이드"
-version: "1.0.2"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-04"
+updated: "2026-12-05"
 layer: "operations"
 ---
 
@@ -61,7 +61,6 @@ AI와 검색의 정상 구성과 사용 전제를 이해하고 필요한 통제�
 | `0056-ollama.md` | 루트 Compose의 Ollama 모델 운용, GPU 가속, 추론 API와 exporter 관측 경로를 안내한다. |
 | `0058-ai-optimization-hardening.md` | 이 문서는 `08-ai` 계층의 최적화/하드닝 변경을 운영자와 개발자가 재현 가능하게 적용하기 위한 가이드다. gateway 경계 보안, GPU concurrency 제어, stateful 템플릿 일관성, health 기반 검증 절차를 제공한다. |
 | `0059-rag-workflow.md` | 독립 LAB Open WebUI 안의 RAG 흐름을 설명한다. HOME RAG는 Qdrant와 n8n이 맡는다. |
-| `0073-open-notebook.md` | 현재 루트의 선택형 `notebook` 지식 워크스페이스와 SurrealDB 경계를 안내한다. 독립 LAB 이동은 예정 상태다. |
 | `0081-comfyui.md` | 퇴역한 ComfyUI(ADR-0064)의 설정 기록이다. 실행 중인 서비스가 아니다. |
 | `0091-crawl4ai.md` | `crawl4ai`로 선택하는 크롤러의 접근 조건이다. Open Notebook 연동은 소스에서 주석 처리되어 있다. |
 | `0110-searxng.md` | SearXNG를 공유 HOME 메타검색으로 쓰는 방법이다. 컨테이너는 internal `search_net`, 호스트는 `127.0.0.1:8890`으로 JSON API를 호출한다. |
@@ -76,7 +75,6 @@ AI와 검색의 정상 구성과 사용 전제를 이해하고 필요한 통제�
 | [Ollama Usage Guide](0056-ollama.md) | `GDE-0056` | 루트 Compose의 Ollama 모델 운용, GPU 가속, 추론 API와 exporter 관측 경로를 안내한다. |
 | [08-AI Optimization Hardening Usage Guide](0058-ai-optimization-hardening.md) | `GDE-0058` | 이 문서는 `08-ai` 계층의 최적화/하드닝 변경을 운영자와 개발자가 재현 가능하게 적용하기 위한 가이드다. gateway 경계 보안, GPU concurrency 제어, stateful 템플릿 일관성, health 기반 검증 절차를 제공한다. |
 | [RAG Workflow Usage Guide](0059-rag-workflow.md) | `GDE-0059` | 독립 LAB Open WebUI 안의 RAG 흐름을 설명한다. HOME RAG는 Qdrant와 n8n이 맡는다. |
-| [Open Notebook Usage Guide](0073-open-notebook.md) | `GDE-0073` | 현재 루트의 선택형 `notebook` 지식 워크스페이스와 SurrealDB 경계를 안내한다. 독립 LAB 이동은 예정 상태다. |
 | [ComfyUI Guide](0081-comfyui.md) | `GDE-0081` | 퇴역한 ComfyUI(ADR-0064)의 설정 기록이다. 실행 중인 서비스가 아니다. |
 | [Crawl4AI Usage Guide](0091-crawl4ai.md) | `GDE-0091` | `crawl4ai`로 선택하는 크롤러의 접근 조건이다. Open Notebook 연동은 소스에서 주석 처리되어 있다. |
 | [SearXNG Usage Guide](0110-searxng.md) | `GDE-0110` | SearXNG를 공유 HOME 메타검색으로 쓰는 방법이다. 컨테이너는 internal `search_net`, 호스트는 `127.0.0.1:8890`으로 JSON API를 호출한다. |

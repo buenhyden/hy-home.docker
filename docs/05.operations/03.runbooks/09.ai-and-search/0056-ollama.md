@@ -1,13 +1,13 @@
 ---
 title: "Ollama Runbook"
-version: "2.5.0"
+version: "2.6.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-04"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "RUN-0056"
 parent_ids:
@@ -156,8 +156,8 @@ curl -fsS $B/api/tags | python3 -c 'import json,sys; [print(m["name"], m["digest
 <!-- core-payload-level:4 -->
 
 ```bash
-# HOME 소비자(Open Notebook) 컨테이너에서 서버 B 접근 확인
-docker compose exec open_notebook curl -f http://192.168.0.22:11434/api/tags
+# LAB 소비자(Open Notebook) 컨테이너에서 서버 B 접근 확인
+docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env exec open_notebook curl -f http://192.168.0.22:11434/api/tags
 ```
 
 Open WebUI는 HOME network 밖의 독립 LAB이며 승인된 endpoint(이제 서버 B)로만 Ollama에 닿는다.

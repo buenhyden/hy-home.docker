@@ -486,11 +486,11 @@
         "lfnovo/open_notebook:1.16.0-single@sha256:591401c6ac9c78cef607baddab4bf7e13dfeb25bede7538bb69b501989524667"
       ],
       "compose_files": [
-        "infra/08-ai/open-notebook/docker-compose.yml"
+        "labs/open-notebook/docker-compose.yml"
       ],
       "sources": [
         {
-          "compose_file": "infra/08-ai/open-notebook/docker-compose.yml",
+          "compose_file": "labs/open-notebook/docker-compose.yml",
           "images": [
             "lfnovo/open_notebook:1.16.0-single@sha256:591401c6ac9c78cef607baddab4bf7e13dfeb25bede7538bb69b501989524667"
           ]
@@ -1078,20 +1078,12 @@
         "opensearchproject/opensearch-dashboards": "external"
       },
       "images": [
-        "opensearchproject/opensearch-dashboards:3.10.0@sha256:90e839fc7fb3ac80fbe87b0a08fe378ed9b7cb52fcbafa08840915f2b152bcf1",
         "opensearchproject/opensearch-dashboards:3.8.0"
       ],
       "compose_files": [
-        "infra/04-data/opensearch/docker-compose.yml",
         "labs/opensearch-cluster/docker-compose.yml"
       ],
       "sources": [
-        {
-          "compose_file": "infra/04-data/opensearch/docker-compose.yml",
-          "images": [
-            "opensearchproject/opensearch-dashboards:3.10.0@sha256:90e839fc7fb3ac80fbe87b0a08fe378ed9b7cb52fcbafa08840915f2b152bcf1"
-          ]
-        },
         {
           "compose_file": "labs/opensearch-cluster/docker-compose.yml",
           "images": [

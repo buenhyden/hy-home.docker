@@ -488,6 +488,9 @@ class UpdateEvidencePackageTests(unittest.TestCase):
                         "infra/08-ai/ollama/docker-compose.yml",
                         # SPEC-0271 W7: ComfyUI retired (ADR-0064).
                         "infra/08-ai/comfyui/docker-compose.yml",
+                        # SPEC-0276 TSK-0039: the HOME single-node OpenSearch
+                        # retired; the cluster LAB stays.
+                        "infra/04-data/opensearch/docker-compose.yml",
                     },
                 )
                 self.assertIsNone(row["current_compose_file"])
@@ -942,9 +945,15 @@ class UpdateEvidencePackageTests(unittest.TestCase):
             n8n_review["reviewed_subject"], runner_review["reviewed_subject"]
         )
         self.assertNotEqual(n8n_review["reason"], runner_review["reason"])
+        # OpenSearch retired from HOME (SPEC-0276 TSK-0039); its reviewed row
+        # stays as history.
+        retired_rows = {
+            row["service"]: row["original_root_row"]
+            for row in ledger["historical_lab_entries"]
+        }
         self.assertEqual(
             "UNKNOWN",
-            by_service["opensearch"][review_key]["security_applicability"],
+            retired_rows["opensearch"][review_key]["security_applicability"],
         )
         # Rows the 2026-11-27 official-source round re-reviewed keep the same
         # boundaries against that round, evaluated at its own time: a decision

@@ -1,13 +1,13 @@
 ---
 title: "Administration and Experimentation Requirements"
-version: "2.0.2"
+version: "2.1.0"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-05"
 layer: "requirements"
 artifact_id: "REQ-0012"
 created: "2026-03-26"
@@ -43,8 +43,8 @@ When service access points, container state, data store debugging tools and
 notebook-style experiment tools are scattered, operators waste time on status
 checks and incident response. This package keeps the former Laboratory
 obligations across capability tiers: RedisInsight (data), Dozzle
-(observability), Open Notebook with SurrealDB and MLflow (AI), and JupyterLab
-as an isolated LAB. It states how administrators, developers and AI agents find
+(observability), MLflow (AI), and JupyterLab and Open Notebook with SurrealDB
+as isolated LABs. It states how administrators, developers and AI agents find
 and safely use these tools, and how an isolated LAB is kept apart from HOME
 until the owner promotes it. The retired Laboratory directory does not retire
 these requirements.
@@ -89,8 +89,8 @@ The owner, @buenhyden, writes, reviews and accepts this package.
 | Requirement ID | Statement | Rationale | Acceptance | Priority |
 | --- | --- | --- | --- | --- |
 | REQ-0012-FR-0001 | Every administration and experimentation tool must have one documented access point that an operator or agent can find from the shared operations navigation. | Scattered access points waste operators' time on status checks and incident response; an AI agent finds service access points and configuration. | Each tool in scope has a guide in the operations catalog that names its access point. | must |
-| REQ-0012-FR-0002 | Every admin tool route must keep its approved gateway, authentication and allowlist boundary: RedisInsight uses SSO with a gateway allowlist; Dozzle uses native OIDC with a gateway allowlist; Open Notebook uses its own password with a gateway allowlist; the MLflow browser route uses SSO. Direct network and API paths need separate access evidence. JupyterLab, as a LAB, has no gateway route; it is reachable only on the LAB host address (loopback by default) and always requires its server token. | These tools see Docker, Redis/Valkey, provider APIs and notebook content, so a weak boundary exposes the whole host. | RedisInsight, Dozzle, Open Notebook and MLflow keep their declared gateway and authentication controls, and JupyterLab refuses to start with a missing or short token; a gateway check does not prove that peer-network access is denied. | must |
-| REQ-0012-FR-0004 | Root composition validation must cover the selections `admin` (Dozzle and RedisInsight), `notebook` (Open Notebook and SurrealDB), `surrealdb`, and `mlops` and `data-science` (each MLflow and its database provisioner). JupyterLab is outside root validation; it renders on its own and selects no root service. | This package records no rationale for this requirement. | Root validation renders each listed selection without failure, and the JupyterLab LAB renders alone; this is not evidence of a running service. | must |
+| REQ-0012-FR-0002 | Every admin tool route must keep its approved gateway, authentication and allowlist boundary: RedisInsight uses SSO with a gateway allowlist; Dozzle uses native OIDC with a gateway allowlist; the MLflow browser route uses SSO. Direct network and API paths need separate access evidence. JupyterLab and Open Notebook, as LABs, have no gateway route; they are reachable only on the LAB host address (loopback by default), and JupyterLab always requires its server token and Open Notebook its own password. | These tools see Docker, Redis/Valkey, provider APIs and notebook content, so a weak boundary exposes the whole host. | RedisInsight, Dozzle, Open Notebook and MLflow keep their declared gateway and authentication controls, and JupyterLab refuses to start with a missing or short token; a gateway check does not prove that peer-network access is denied. | must |
+| REQ-0012-FR-0004 | Root composition validation must cover the selections `admin` (Dozzle and RedisInsight) and `mlops` and `data-science` (each MLflow and its database provisioner). JupyterLab and Open Notebook are outside root validation; each renders on its own and selects no root service. | This package records no rationale for this requirement. | Root validation renders each listed selection without failure, and the JupyterLab and Open Notebook LABs each render alone; this is not evidence of a running service. | must |
 | REQ-0012-FR-0005 | These capabilities are optional and outside the always-on HOME set; their absence must not affect core traffic. Each LAB keeps its own project, network, endpoint inputs, data root and secret copies, and declares where and how it would be promoted. A LAB is promoted only when the owner approves it and a fail-closed readiness report passes, judged on declared resource reservations; an unmeasured value is not a pass. | The package states how an isolated LAB is kept apart from HOME until the owner promotes it; each promotion is a separate, owner-approved change. | Every LAB passes the LAB isolation check, and no LAB is promoted without an owner-approved readiness report whose criteria all pass. | must |
 
 ##### Functional Requirements
@@ -100,16 +100,15 @@ The owner, @buenhyden, writes, reviews and accepts this package.
   shared operations navigation.
 - **REQ-0012-FR-0002**: Every admin tool route must keep its approved gateway,
   authentication and allowlist boundary: RedisInsight uses SSO with a gateway
-  allowlist; Dozzle uses native OIDC with a gateway allowlist; Open Notebook
-  uses its own password with a gateway allowlist; the MLflow browser route uses
-  SSO. Direct network and API paths need separate access evidence. JupyterLab,
-  as a LAB, has no gateway route; it is reachable only on the LAB host address (loopback by default)
-  and always requires its server token.
+  allowlist; Dozzle uses native OIDC with a gateway allowlist; the MLflow
+  browser route uses SSO. Direct network and API paths need separate access
+  evidence. JupyterLab and Open Notebook, as LABs, have no gateway route; they
+  are reachable only on the LAB host address (loopback by default), and
+  JupyterLab always requires its server token and Open Notebook its own password.
 - **REQ-0012-FR-0004**: Root composition validation must cover the selections
-  `admin` (Dozzle and RedisInsight), `notebook` (Open Notebook and SurrealDB),
-  `surrealdb`, and `mlops` and `data-science` (each MLflow and its database
-  provisioner). JupyterLab is outside root validation; it renders on its own
-  and selects no root service.
+  `admin` (Dozzle and RedisInsight) and `mlops` and `data-science` (each MLflow
+  and its database provisioner). JupyterLab and Open Notebook are outside root
+  validation; each renders on its own and selects no root service.
 - **REQ-0012-FR-0005**: These capabilities are optional and outside the
   always-on HOME set; their absence must not affect core traffic. Each LAB keeps
   its own project, network, endpoint inputs, data root and secret copies, and
@@ -135,12 +134,13 @@ document governs it.
 
 - **REQ-0012-FR-0001**: Each tool in scope has a guide in the operations catalog
   that names its access point.
-- **REQ-0012-FR-0002**: RedisInsight, Dozzle, Open Notebook and MLflow keep their
-  declared gateway and authentication controls, and JupyterLab refuses to start
+- **REQ-0012-FR-0002**: RedisInsight, Dozzle and MLflow keep their
+  declared gateway and authentication controls, Open Notebook publishes only on
+  the LAB host address, and JupyterLab refuses to start
   with a missing or short token. A gateway check does not prove that
   peer-network access is denied.
 - **REQ-0012-FR-0004**: Root validation renders each listed selection without
-  failure, and the JupyterLab LAB renders alone; this is not evidence of a
+  failure, and the JupyterLab and Open Notebook LABs each render alone; this is not evidence of a
   running service.
 - **REQ-0012-FR-0005**: Every LAB passes the LAB isolation check, and no LAB is
   promoted without an owner-approved readiness report whose criteria all pass.

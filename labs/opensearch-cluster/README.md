@@ -1,13 +1,13 @@
 ---
 title: "OpenSearch Cluster LAB"
-version: "1.0.0"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-05"
 created: "2026-10-03"
 ---
 
@@ -64,7 +64,7 @@ labs/opensearch-cluster/
 ```
 
 `docker-compose.yml`이 서비스 선언을, 이 문서가 실행 전제와 정적 검증을 소유한다.
-[promotion manifest](promotion.yaml)는 HOME 단일 노드를 같은 형태로 대체하는 승격 계획이다.
+[promotion manifest](promotion.yaml)는 HOME에 다시 추가하는 승격 계획(`add`)이다. HOME 단일 노드는 2026-12-05 퇴역했다.
 
 | 경계 | LAB 계약 |
 | --- | --- |
@@ -81,7 +81,7 @@ LAB Dashboard에는 검증용 `rootCA.pem`만 파일로 mount하고 node 개인�
 전달하지 않습니다. LAB node는 저장소의 custom OpenSearch Dockerfile과 내부 사용자 렌더러를
 재사용합니다. 렌더러가 기대하는 컨테이너 내부 secret 이름에는 LAB secret을
 alias로 연결하지만 호스트 secret과 데이터는 별개입니다. 모든 빌드·설정 mount
-경로는 `labs/opensearch-cluster/` 기준 `../../infra/04-data/opensearch/...`를 사용합니다. LAB
+경로는 이 LAB 폴더의 `Dockerfile`과 `opensearch/...`입니다(HOME 퇴역 때 `infra/04-data/opensearch`에서 옮김). Grafana 대시보드는 `dashboards/`에 있습니다. LAB
 Dashboard는 정상 Dashboard 설정 파일을 mount하지 않으며 LAB backend를
 환경 입력으로 지정합니다.
 
@@ -165,10 +165,18 @@ Selected Start의 합성 경로 render 명령(`LAB_DATA_DIR`, `LAB_SECRET_DIR`, 
 - [OpenSearch LAB Compose](docker-compose.yml)
 - [운영 가이드 목록](../../docs/05.operations/01.guides/README.md)
 - [15-labs runbooks](../../docs/05.operations/03.runbooks/15.labs/README.md): RUN-0109 opensearch-cluster, RUN-0107 lab-promotion
-- [05-databases-and-storage runbooks](../../docs/05.operations/03.runbooks/05.databases-and-storage/README.md): RUN-0019 opensearch
+- [15-labs runbooks](../../docs/05.operations/03.runbooks/15.labs/README.md): RUN-0109 opensearch-cluster
 
 ###### Observability and Recovery
 <!-- core-payload-level:4 -->
+
+HOME 퇴역 때 Grafana에서 옮긴 대시보드는 아래와 같습니다. LAB에는 Prometheus가 없어 provisioning되지 않습니다.
+
+| Dashboard | UID | Source |
+| --- | --- | --- |
+| [`opensearch-cluster.json`](./dashboards/opensearch-cluster.json) | `hyhome-opensearch-cluster` | monitoring-mixins opensearch/opensearch-cluster-overview.json (2026-06-11) |
+| [`opensearch-node.json`](./dashboards/opensearch-node.json) | `hyhome-opensearch-node` | monitoring-mixins opensearch/opensearch-node-overview.json (2026-06-11) |
+| [`opensearch-search-and-index.json`](./dashboards/opensearch-search-and-index.json) | `hyhome-opensearch-search` | monitoring-mixins opensearch/opensearch-search-and-index-overview.json (2026-06-11) |
 
 node와 Dashboards에 Compose healthcheck가 선언되어 있고 Docker secret을 curl 설정 stdin으로 전달한다. 복구는 [15-labs runbooks](../../docs/05.operations/03.runbooks/15.labs/README.md)의 RUN-0109 OpenSearch cluster LAB Runbook를 따른다.
 

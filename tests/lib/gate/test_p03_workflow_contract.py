@@ -209,7 +209,7 @@ class P03WorkflowContractTests(unittest.TestCase):
         registry = gate_contract.parse_gate_registry(
             document, ".github/workflow-contract.yml"
         )
-        policy = "infra/08-ai/open-notebook/config/notebook-model-policy.json"
+        policy = "labs/open-notebook/config/notebook-model-policy.json"
         suites = gate_contract.select_public_suites(public, "changed", (policy,))
         self.assertIn("repository-integrity", suites)
         self.assertIn(

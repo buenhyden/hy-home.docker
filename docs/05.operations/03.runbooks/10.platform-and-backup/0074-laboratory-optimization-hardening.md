@@ -1,13 +1,13 @@
 ---
 title: "Admin and Experiment Tools Hardening Runbook"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "RUN-0074"
 parent_ids:
@@ -83,9 +83,9 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | Steps: `HYHOME_COMPOSE_PROFILES=admin,notebook`으로 정적 구성 점검을 실행한다 | 관리·실험 기능 compose static validation 통과 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
+| 1 | Steps: `HYHOME_COMPOSE_PROFILES=admin`과 `lab.py check open-notebook`으로 정적 구성 점검을 실행한다 | 관리·실험 기능 compose static validation 통과 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
 | 2 | Steps: `check-all-hardening.sh 04-data 06-observability 08-ai 12-analytics`로 하드닝 기준을 점검한다 | 관리·실험 기능 hardening script 실패 0건 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
-| 3 | Steps: middleware/allowlist, network, dashboard 노출, dozzle 권한, open-notebook route/secret 드리프트를 증상별로 복구한다 | 문서에 기록 없음 | 검증 실패, 비밀 노출 의심, 파괴적 변경 필요, 예상과 다른 결과면 중단하고 Escalation을 따른다 |
+| 3 | Steps: middleware/allowlist, network, dashboard 노출, dozzle 권한, open-notebook LAB 경계/secret 드리프트를 증상별로 복구한다 | 문서에 기록 없음 | 검증 실패, 비밀 노출 의심, 파괴적 변경 필요, 예상과 다른 결과면 중단하고 Escalation을 따른다 |
 | 4 | Steps: hardening, template security baseline, traceability 링크 검사를 재검증한다 | optimization-hardening 문서 링크/README 인덱스 최신화를 확인한다 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
 | 5 | Steps: 카탈로그 확장 항목을 Policy의 확장 게이트에 따라 Task로 넘긴다 | 문서에 기록 없음 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
 
@@ -95,20 +95,21 @@ Actual inputs and preconditions are those declared by the role payload below.
 <!-- core-payload-level:4 -->
 
 1. 정적 구성 점검
-   - `HYHOME_COMPOSE_PROFILES=admin,notebook bash scripts/validation/validate-docker-compose.sh`
+   - `HYHOME_COMPOSE_PROFILES=admin bash scripts/validation/validate-docker-compose.sh`
+   - `python3 scripts/operations/lab.py check open-notebook`
 2. 하드닝 기준 점검
    - `bash scripts/hardening/check-all-hardening.sh 04-data 06-observability 08-ai 12-analytics`
 3. 증상별 복구
    - middleware/allowlist 회귀:
-     - 각 서비스의 승인된 체인을 복원한다. Dozzle native OIDC 및 Open Notebook의 공유 SSO 제외 예외를 일괄 덮어쓰지 않는다. Open Notebook은 upload 경계를 위해 `large-body@file`을 유지한다
+     - 각 서비스의 승인된 체인을 복원한다. Dozzle native OIDC를 일괄 덮어쓰지 않는다. Open Notebook은 2026-12-05부터 gateway route가 없는 LAB이다
    - 네트워크 드리프트:
      - root 선언된 network context에 합류하는 service network block 복원
    - dashboard direct 노출:
      - `ports` 제거, `expose`만 유지
    - dozzle 권한 드리프트:
      - `/var/run/docker.sock` 마운트를 `:ro`로 복원
-   - open-notebook route/secret 드리프트:
-     - route chain을 `gateway-standard-chain + open-notebook-admin-ip + large-body`로 복원
+   - open-notebook LAB 경계/secret 드리프트:
+     - gateway route 없음(`traefik.enable: 'false'`)과 `LAB_HOST_BIND_IP` 게시를 복원
      - `OPEN_NOTEBOOK_PASSWORD_FILE`과 `OPEN_NOTEBOOK_ENCRYPTION_KEY_FILE` secret-file 주입을 복원
 4. 재검증
    - `bash scripts/hardening/check-all-hardening.sh 04-data 06-observability 08-ai 12-analytics`
@@ -188,7 +189,7 @@ secret 파일이 프로세스 환경변수로 전달될 수 있으므로 값이 
 - 관측 실패가 절차와 맞지 않으면 변경을 멈추고 근거를 보존한 뒤 `Escalation`을 따른다.
 
 - [ ] 롤백 대상 파일
-  - 각 패키지의 `docker-compose.yml`: `infra/04-data/redisinsight/`, `infra/06-observability/dozzle/`, `infra/08-ai/open-notebook/`, `infra/08-ai/mlflow/`; JupyterLab LAB은 `labs/jupyterlab/docker-compose.yml`과 `labs/jupyterlab/`
+  - 각 패키지의 `docker-compose.yml`: `infra/04-data/redisinsight/`, `infra/06-observability/dozzle/`, `labs/open-notebook/`, `infra/08-ai/mlflow/`; JupyterLab LAB은 `labs/jupyterlab/docker-compose.yml`과 `labs/jupyterlab/`
   - `scripts/hardening/check-all-hardening.sh 04-data 06-observability 08-ai 12-analytics`
   - `.github/workflows/ci-quality.yml`
 - [ ] 파일 되돌림이나 runtime 재시작이 필요하면 승인자와 영향 범위를 기록한 뒤 수행

@@ -1,13 +1,13 @@
 ---
 title: "04-Data Storage Exhaustion Runbook"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "RUN-0035"
 created: "2026-06-04"
@@ -42,7 +42,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 디스크 여유 공간이 부족할 때 데이터를 삭제하지 않고 원인 owner를 가려 조치를 정하는 triage 절차다.
 
-- `HostSystemDiskLow`, `SeaweedFSDataDiskLow` 또는 `OpenSearchDiskSpaceLow` 경보가 발생했을 때
+- `HostSystemDiskLow`, `SeaweedFSDataDiskLow`가 발생했을 때
 - 데이터 서비스가 디스크 부족으로 쓰기를 거부할 때(예: SeaweedFS volume `-minFreeSpace=20GiB`, Valkey `noeviction` 쓰기 오류와 구분)
 - `dev-pg`/`mng-pg`의 WAL archive 실패로 `pg_wal`이 증가할 때
 
@@ -70,7 +70,7 @@ log truncation, 또는 알 수 없는 경로의 정리를 승인하지 않는다
 
 실 쓰기, 복원, cutover, 정리, credential 변경은 별도 승인된 task가 필요하다.
 
-대상: GDE-0019/0022/0024/0025/0026/0027/0028/0029/0031/0033/0034의 명명된 data identities 및 GDE-0021/0036/0090/0094/0097의 저장 상태. 운영 checkout의 repository root와 승인된 Docker context를 확인한다. static source 점검만 승인된 경우 모든 runtime command는 NOT_RUN이다. raw log, rendered Compose, SQL/문서/벡터 payload, credential URI는 evidence에 붙이지 않고 결과·시간·target·source revision·종료 코드만 요약한다.
+대상: 0022/0024/0025/0026/0027/0028/0029/0031/0033/0034의 명명된 data identities 및 GDE-0021/0036/0090/0094/0097의 저장 상태. 운영 checkout의 repository root와 승인된 Docker context를 확인한다. static source 점검만 승인된 경우 모든 runtime command는 NOT_RUN이다. raw log, rendered Compose, SQL/문서/벡터 payload, credential URI는 evidence에 붙이지 않고 결과·시간·target·source revision·종료 코드만 요약한다.
 
 기동/정지는 [GDE-0099](../../01.guides/01.common/0099-system-operations.md#selection-and-readiness)와 [POL-0006](../../02.policies/01.common/0006-infrastructure-optimization-governance.md#source-and-lifecycle-boundary)의 consumer 영향·graceful shutdown 계약을 적용한다. 아래 재기동 예시는 정확한 daemon과 의존성 정상 상태를 owner가 승인했을 때만 사용한다. init/key-generator/provisioning job은 DDL·cluster identity·bucket policy를 변경하므로 routine restart 대상에서 제외한다. `--no-deps`는 이미 준비된 dependency를 유지할 때만 쓰며 최초 provisioning을 대신하지 않는다.
 
@@ -148,7 +148,7 @@ secret, raw payload, private resolved path는 제외한다.
 
 - Management PostgreSQL/Valkey: [RUN-0028](0028-management-database.md)
 - Development PostgreSQL/Valkey: [RUN-0100](0100-development-database.md)
-- OpenSearch: [RUN-0019](0019-opensearch.md)
+- OpenSearch LAB: [RUN-0109](../15.labs/0109-opensearch-cluster.md)
 - Kafka: [RUN-0036](../06.messaging-and-cdc/0036-kafka.md)
 - LAB 전용 Valkey Cluster: [RUN-0022](../15.labs/0022-valkey-cluster.md)
 - SeaweedFS: [RUN-0024](0024-seaweedfs.md)

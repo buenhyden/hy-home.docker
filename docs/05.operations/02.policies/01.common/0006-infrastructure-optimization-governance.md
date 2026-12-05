@@ -1,13 +1,13 @@
 ---
 title: "Infrastructure Optimization Governance Policy"
-version: "3.1.1"
+version: "3.2.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "POL-0006"
 created: "2026-06-04"
@@ -226,8 +226,8 @@ path와 tier heading은 현재 package를 가리킨다. 예전 laboratory의 doz
 <!-- core-payload-level:5 -->
 
 - Analytics
-  - [opensearch](../../../../infra/04-data/opensearch/README.md): 인덱스 lifecycle(rollover/ISM) 표준화, 쿼리 가드레일(검색 폭주 제한) 추가
-    ([OPER](../../01.guides/05.databases-and-storage/0019-opensearch.md), [RUN](../../03.runbooks/05.databases-and-storage/0019-opensearch.md))
+  - [opensearch-cluster](../../../../labs/opensearch-cluster/README.md): 인덱스 lifecycle(rollover/ISM) 표준화, 쿼리 가드레일(검색 폭주 제한) 추가. HOME 단일 노드는 2026-12-05 퇴역
+    ([OPER](../../01.guides/15.labs/0109-opensearch-cluster.md), [RUN](../../03.runbooks/15.labs/0109-opensearch-cluster.md))
 - Cache & KV
   - [valkey-cluster](../../../../labs/valkey-cluster/README.md): failover 리허설 주기화, eviction 정책 워크로드별 분리, exporter 표준화
     ([OPER](../../01.guides/15.labs/0022-valkey-cluster.md), [RUN](../../03.runbooks/15.labs/0022-valkey-cluster.md))

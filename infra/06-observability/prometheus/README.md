@@ -1,13 +1,13 @@
 ---
 title: "Prometheus"
-version: "2.1.1"
+version: "2.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-30"
+updated: "2026-12-05"
 created: "2026-01-12"
 ---
 
@@ -101,7 +101,7 @@ infra/06-observability/prometheus/
 ###### Security Boundary
 <!-- core-payload-level:4 -->
 
-Compose가 참조하는 secret은 `grafana_metrics_password`, `openbao_token`, `opensearch_exporter_password`, `qdrant_read_only_api_key`이며 값은 저장소에 두지 않는다. 호스트로 게시하는 포트 선언은 없다. (출처: `infra/06-observability/docker-compose.yml`의 `prometheus` 서비스)
+Compose가 참조하는 secret은 `grafana_metrics_password`, `openbao_token`, `qdrant_read_only_api_key`이며 값은 저장소에 두지 않는다. 호스트로 게시하는 포트 선언은 없다. (출처: `infra/06-observability/docker-compose.yml`의 `prometheus` 서비스)
 
 #### Usage
 

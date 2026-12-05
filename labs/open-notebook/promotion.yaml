@@ -1,0 +1,44 @@
+# SPEC-0263 promotion manifest for the open-notebook LAB.
+# resources.services copies the rendered per-container limits and
+# reservations; disk_gib is an estimate.
+# Secret destinations are a plan only and are never created here.
+# Moved out of HOME on 2026-12-05 (SPEC-0276 TSK-0039); no HOME service is
+# left to replace, so a promotion adds it back.
+kind: add
+target:
+  folder: infra/08-ai/open-notebook/
+  profile: notebook
+integrations:
+- kind: gateway-route
+  owner: infra/01-gateway/traefik/
+- kind: openbao
+  owner: infra/03-security/openbao/
+secrets:
+- row: LAB-042
+  destination: secrets/db/surrealdb/surreal_db_password.txt
+- row: LAB-043
+  destination: secrets/tools/open-notebook/open_notebook_password.txt
+- row: LAB-044
+  destination: secrets/tools/open-notebook/open_notebook_encryption_key.txt
+documents:
+  guide: docs/05.operations/01.guides/15.labs/0073-open-notebook.md
+  runbook: docs/05.operations/03.runbooks/15.labs/0073-open-notebook.md
+  guide_target: docs/05.operations/01.guides/09.ai-and-search/
+  runbook_target: docs/05.operations/03.runbooks/09.ai-and-search/
+resources:
+  services:
+    open_notebook:
+      cpus: 0.5
+      memory_mib: 256
+      reservations:
+        cpus: 0.05
+        memory_mib: 128
+    surrealdb:
+      cpus: 1.0
+      memory_mib: 512
+      reservations:
+        cpus: 0.15
+        memory_mib: 128
+  disk_gib:
+    data: 5
+    images: 3

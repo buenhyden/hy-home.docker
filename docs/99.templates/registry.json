@@ -3855,7 +3855,9 @@
         "labs/sonarqube/README.md",
         "labs/stalwart/README.md",
         "labs/open-webui/README.md",
-        "labs/terrakube/README.md"
+        "labs/terrakube/README.md",
+        "labs/open-notebook/README.md",
+        "labs/open-notebook/surrealdb/README.md"
       ],
       "artifact_id_pattern": null,
       "identity_relation": "none",
@@ -10192,6 +10194,7 @@
         16,
         17,
         18,
+        19,
         20,
         23,
         29,

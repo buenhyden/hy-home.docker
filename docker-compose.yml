@@ -398,8 +398,6 @@ secrets:
   # ── Gateway ─────────────────────────────────────────────
   traefik_basicauth_password:
     file: ./secrets/auth/traefik/traefik_basicauth_password.txt
-  traefik_opensearch_basicauth_password:
-    file: ./secrets/auth/traefik/traefik_opensearch_basicauth_password.txt
   traefik_prometheus_api_htpasswd:
     file: ./secrets/auth/traefik/traefik_prometheus_api_htpasswd.txt
   # SearXNG /search API Basic Auth for programs on other hosts (OPS-0110).
@@ -526,14 +524,6 @@ secrets:
     file: ./secrets/storage/seaweedfs/seaweedfs_s3_opsflow_worker_secret_key.txt
 
   # ── OpenSearch ──────────────────────────────────────────
-  opensearch_admin_password:
-    file: ./secrets/data/opensearch/opensearch_admin_password.txt
-  opensearch_dashboard_password:
-    file: ./secrets/data/opensearch/opensearch_dashboard_password.txt
-  opensearch_exporter_password:
-    file: ./secrets/data/opensearch/opensearch_exporter_password.txt
-  opensearch_security_cookie:
-    file: ./secrets/data/opensearch/opensearch_security_cookie.txt
 
   # ── Workflow: Airflow ───────────────────────────────────
   airflow_fernet_key:
@@ -556,15 +546,9 @@ secrets:
   # ── Tooling: SonarQube ──────────────────────────────────
 
   # ── Data: SURREAL DB ──────────────────────────────────────
-  surreal_db_password:
-    file: ./secrets/db/surrealdb/surreal_db_password.txt
 
   # ── CouchDB ──────────────────────────────────────────────
   # ── Open Notebook ──────────────────────────────────────────────
-  open_notebook_password:
-    file: ./secrets/tools/open-notebook/open_notebook_password.txt
-  open_notebook_encryption_key:
-    file: ./secrets/tools/open-notebook/open_notebook_encryption_key.txt
 
   renovate_token:
     file: ./secrets/tools/renovate/renovate_token.txt
@@ -641,7 +625,6 @@ include:
   - infra/04-data/dev-db/docker-compose.yml
   - infra/04-data/mng-db/docker-compose.yml
   - infra/04-data/neo4j/docker-compose.yml
-  - infra/04-data/opensearch/docker-compose.yml
   - infra/04-data/qdrant/docker-compose.yml
   - infra/04-data/redisinsight/docker-compose.yml
   - infra/04-data/seaweedfs/docker-compose.yml
@@ -658,7 +641,6 @@ include:
   - infra/08-ai/firecrawl/docker-compose.yml
   - infra/08-ai/mlflow/docker-compose.yml
   - infra/08-ai/ollama/docker-compose.yml
-  - infra/08-ai/open-notebook/docker-compose.yml
   - infra/08-ai/searxng/docker-compose.yml
   # 09-platform-ops
   - infra/09-platform-ops/opentofu/docker-compose.yml

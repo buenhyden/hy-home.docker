@@ -1,13 +1,13 @@
 ---
 title: "독립 LAB source"
-version: "1.2.0"
+version: "1.3.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-05"
 created: "2026-10-12"
 ---
 
@@ -71,7 +71,8 @@ build source·설정·helper·Grafana 대시보드가 함께 있습니다. `labs
 | CouchDB | [Compose](couchdb/docker-compose.yml), [안내](couchdb/README.md) | [promotion.yaml](couchdb/promotion.yaml) | [initializer](couchdb/couchdb-cluster-init.sh) |
 | MongoDB | [Compose](mongodb/docker-compose.yml), [안내](mongodb/README.md) | [promotion.yaml](mongodb/promotion.yaml) | 대시보드 |
 | Kafka | [Compose](kafka-cluster/docker-compose.yml), [안내](kafka-cluster/README.md) | [promotion.yaml](kafka-cluster/promotion.yaml) | Schema Registry·Connect(Debezium) build·대시보드 |
-| OpenSearch | [Compose](opensearch-cluster/docker-compose.yml), [안내](opensearch-cluster/README.md) | [promotion.yaml](opensearch-cluster/promotion.yaml) | [Dashboards 설정](opensearch-cluster/opensearch-cluster-dashboards.config) |
+| OpenSearch | [Compose](opensearch-cluster/docker-compose.yml), [안내](opensearch-cluster/README.md) | [promotion.yaml](opensearch-cluster/promotion.yaml) | build·[Dashboards 설정](opensearch-cluster/opensearch-cluster-dashboards.config)·대시보드 |
+| Open Notebook | [Compose](open-notebook/docker-compose.yml), [안내](open-notebook/README.md) | [promotion.yaml](open-notebook/promotion.yaml) | SurrealDB build·모델 정책 |
 | Lakehouse | [Compose](lakehouse/docker-compose.yml), [안내](lakehouse/README.md) | [promotion.yaml](lakehouse/promotion.yaml) | [Spark](lakehouse/spark/README.md), [Trino](lakehouse/trino/README.md), [Flink](lakehouse/flink/README.md), [GX](lakehouse/great-expectations/README.md), [table bucket job](lakehouse/seaweedfs-table-bucket.sh) |
 | dbt | [Compose](dbt/docker-compose.yml), [안내](dbt/README.md) | [promotion.yaml](dbt/promotion.yaml) | build·project |
 | Superset | [Compose](superset/docker-compose.yml), [안내](superset/README.md) | [promotion.yaml](superset/promotion.yaml) | build·설정 |
@@ -98,7 +99,8 @@ build source·설정·helper·Grafana 대시보드가 함께 있습니다. `labs
 | [Cassandra](cassandra/README.md) | wide-column 저장소 | `cassandra` | 독립 LAB |
 | [CouchDB](couchdb/README.md) | 문서 동기화 저장소 | `couchdb` | 독립 LAB |
 | [MongoDB](mongodb/README.md) | 문서 저장소·replica set | `mongodb` | 독립 LAB |
-| [OpenSearch Cluster](opensearch-cluster/README.md) | 세 노드 검색 토폴로지 | `opensearch-cluster` | HOME 단일 노드와 별개 |
+| [OpenSearch Cluster](opensearch-cluster/README.md) | 세 노드 검색 토폴로지 | `opensearch-cluster` | HOME 단일 노드는 2026-12-05 퇴역 |
+| [Open Notebook](open-notebook/README.md) | 노트북 워크스페이스와 전용 SurrealDB | `lab-open-notebook` | 2026-12-05 HOME에서 이전 |
 | [Locust](locust/README.md) | 독립 부하 검증 image source | `labs/locust/docker-compose.yml` | root include와 HOME 상태를 공유하지 않음 |
 
 SPEC-0262와 ADR-0062 개정으로 root에서 옮긴 LAB은 다음과 같습니다. LAB은 HOME network에

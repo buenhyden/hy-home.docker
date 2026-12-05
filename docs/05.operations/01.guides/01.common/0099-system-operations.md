@@ -1,13 +1,13 @@
 ---
 title: "System Operations Guide"
-version: "1.3.0"
+version: "1.4.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "GDE-0099"
 parent_ids:
@@ -102,8 +102,7 @@ POL-0078을 함께 확인한다. profile은 보안 격리나 별도 호스트가
 역할은 `hy-home.role` label이 정한다. `job`은 종료 코드 0으로 끝나야 완료이고, 그 밖의 서비스는 실행 중이며 선언한 healthcheck를 통과해야 준비된 것이다. `restart` 정책은 Docker의 재시작 동작일 뿐 역할 판정에 쓰지 않는다. `lab.py select`는 선택한 closure의 `jobs`를 보여 주고, `compose_start`와 common controls 검사는 같은 label을 읽는다.
 
 티어 번호는 기동 순서가 아니다. 예를 들어 [Airflow](../../../../infra/07-workflow/airflow/docker-compose.yml)는
-`airflow-init`의 `service_completed_successfully`를, [Open Notebook](../../../../infra/08-ai/open-notebook/docker-compose.yml)은
-SurrealDB의 `service_healthy`를 기다린다. 관리 DB·broker의 주소를 사용하는 것과
+`airflow-init`의 `service_completed_successfully`를 기다린다. 관리 DB·broker의 주소를 사용하는 것과
 Compose의 `depends_on`으로 기동을 기다리는 것은 별개다. Keycloak과 OAuth2 Proxy,
 workflow의 실제 관리 DB·broker 연결도 각 선언에서 확인한다. 조건 의미는
 [Compose 기동 순서](https://docs.docker.com/compose/how-tos/startup-order/)를 따른다.
@@ -202,11 +201,11 @@ object 저장 경로와 [lakehouse LAB](../15.labs/0094-lakehouse.md)의 기반�
 | 01 Gateway | [Traefik](../02.gateway-and-networking/0013-traefik.md): 도메인 요청 진입 | 인증 경로와 대상 앱의 network·readiness; ingress 실패는 여러 웹 앱에 영향 |
 | 02 Auth | [Keycloak](../03.identity-and-access/0014-keycloak.md), [OAuth2 Proxy](../03.identity-and-access/0015-oauth2-proxy.md): 로그인과 세션 | 관리 PostgreSQL·Valkey, gateway·CA; 여러 앱 로그인에 공통 영향 |
 | 03 Security | [OpenBao](../04.security-and-secrets/0085-openbao.md): secret authority와 renderer | owner unseal·인증, 보존된 Raft·Agent 상태; healthy만으로 소비자 갱신 불명 |
-| 04 Data | [관리 DB](../05.databases-and-storage/0028-management-database.md), [개발 DB](../05.databases-and-storage/0100-development-database.md), [객체 저장소](../05.databases-and-storage/0024-seaweedfs.md), [OpenSearch](../05.databases-and-storage/0019-opensearch.md), [Neo4j](../05.databases-and-storage/0033-neo4j.md), [Qdrant](../09.ai-and-search/0034-qdrant.md), [RedisInsight](../05.databases-and-storage/0076-redisinsight.md) | 공유 상태와 선택적 DB 관리; 대상 데이터와 관리 UI 상태를 구분 |
+| 04 Data | [관리 DB](../05.databases-and-storage/0028-management-database.md), [개발 DB](../05.databases-and-storage/0100-development-database.md), [객체 저장소](../05.databases-and-storage/0024-seaweedfs.md), [Neo4j](../05.databases-and-storage/0033-neo4j.md), [Qdrant](../09.ai-and-search/0034-qdrant.md), [RedisInsight](../05.databases-and-storage/0076-redisinsight.md) | 공유 상태와 선택적 DB 관리; 대상 데이터와 관리 UI 상태를 구분 |
 | 05 Messaging | [Kafka](../06.messaging-and-cdc/0036-kafka.md): 메시지·schema·connector | broker와 초기화; CDC 선택은 관리 DB 준비도 필요, 재처리 여부는 서비스 판단 |
 | 06 Observability | [LGTM](../07.observability/0042-lgtm-stack.md), [Dozzle](../07.observability/0072-dozzle.md) | 공유 객체 저장소·host/GPU 가시성; Dozzle leaf는 기존 admin 선택 유지 |
 | 07 Workflow | [Airflow](../08.workflows-and-automation/0050-airflow.md), [n8n](../08.workflows-and-automation/0053-n8n.md): 스케줄·작업 실행 | 관리 DB·broker·초기화·worker·runner; 화면 성공은 작업 성공이 아님 |
-| 08 AI | [Ollama](../09.ai-and-search/0056-ollama.md), [ComfyUI 퇴역 기록](../09.ai-and-search/0081-comfyui.md), [Open Notebook](../09.ai-and-search/0073-open-notebook.md), [Crawl4AI](../09.ai-and-search/0091-crawl4ai.md), [MLflow](../13.analytics-and-data-quality/0088-mlflow.md) | 추론·지식 앱·실험 상태; SurrealDB·관리 DB·객체 저장소·GPU 경계 |
+| 08 AI | [Ollama](../09.ai-and-search/0056-ollama.md), [ComfyUI 퇴역 기록](../09.ai-and-search/0081-comfyui.md), [Crawl4AI](../09.ai-and-search/0091-crawl4ai.md), [MLflow](../13.analytics-and-data-quality/0088-mlflow.md) | 추론·실험 상태; 관리 DB·객체 저장소·GPU 경계 |
 | 09 Platform Operations | [Terrakube LAB](../15.labs/0069-terrakube.md), [OpenTofu](../10.platform-and-backup/0082-opentofu.md), [Registry](../10.platform-and-backup/0065-registry.md), [Renovate](../10.platform-and-backup/0083-renovate.md), [백업](../10.platform-and-backup/0021-backup-and-restore.md) | IaC·아티팩트·의존성·공통 복구 작업; 공유 데이터 의존성 |
 | 10 Communication | `infra/10-communication`에는 Compose 서비스가 없다. [Stalwart LAB](../15.labs/0070-mail.md)은 `labs/stalwart` | 독립 LAB 메일 서버와 설정 helper; HOME network 밖이며 외부 배달은 별도 범위 |
 | 11 Quality | [k6](../12.testing-and-quality/0061-k6.md), [성능 검사](../12.testing-and-quality/0064-performance-testing.md), [SonarQube LAB](../15.labs/0066-sonarqube.md), [WireMock](../12.testing-and-quality/0092-wiremock.md), [Pact](../12.testing-and-quality/0093-pact-broker.md), [Conftest](../12.testing-and-quality/0095-conftest.md), [Mailpit](../11.mail-and-notifications/0084-mailpit.md) | 승인된 대상·합성 데이터·계약·정책 검사; 개발 캡처와 운영 메일 구분 |

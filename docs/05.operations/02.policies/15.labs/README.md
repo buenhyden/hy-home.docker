@@ -1,13 +1,13 @@
 ---
 title: "독립 LAB 문서 정책"
-version: "1.1.0"
+version: "1.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-05"
 layer: "operations"
 ---
 
@@ -67,6 +67,8 @@ layer: "operations"
 | `0066-sonarqube.md` | 이 정책은 독립 LAB `labs/sonarqube/docker-compose.yml`의 SonarQube Community Build 배포를 다룬다. |
 | `0069-terrakube.md` | Terrakube LAB의 기동, native OIDC, provider 권한, LAB 전용 데이터, 복구, 업그레이드, 제거를 통제한다. |
 | `0070-mail.md` | Stalwart는 독립 LAB `labs/stalwart/docker-compose.yml`의 메일 서비스다. |
+| `0073-open-notebook.md` | Open Notebook LAB의 비밀번호·암호화 키 보관, LAB 경계와 모델 provider 범위를 통제한다. |
+| `0080-surrealdb.md` | Open Notebook LAB 전용 SurrealDB의 호스트 게시 없음과 LAB network 경계를 통제한다. |
 | `0089-jupyterlab.md` | JupyterLab LAB은 임의의 코드를 실행한다. mandatory token, loopback 게시, 단일 사용자와 work directory 보존을 통제한다. |
 | `0090-dbt.md` | dbt LAB의 권한은 source 읽기와 target schema 소유로 제한하며 HOME dev-pg endpoint는 별도 승인으로만 연다. |
 | `0094-lakehouse.md` | lakehouse LAB 엔진의 identity 범위, 파괴적 유지보수, 테스트 데이터 분리와 HOME catalog endpoint 승인을 통제한다. |
@@ -90,6 +92,8 @@ layer: "operations"
 | [SonarQube Operations Policy](0066-sonarqube.md) | `POL-0066` | 이 정책은 독립 LAB `labs/sonarqube/docker-compose.yml`의 SonarQube Community Build 배포를 다룬다. |
 | [Terrakube Operations Policy](0069-terrakube.md) | `POL-0069` | Terrakube LAB의 기동, native OIDC, provider 권한, LAB 전용 데이터, 복구, 업그레이드, 제거를 통제한다. |
 | [Stalwart Mail Operations Policy](0070-mail.md) | `POL-0070` | Stalwart는 독립 LAB `labs/stalwart/docker-compose.yml`의 메일 서비스다. |
+| [Open Notebook LAB Operations Policy](0073-open-notebook.md) | `POL-0073` | Open Notebook LAB의 비밀번호·암호화 키 보관, LAB 경계와 모델 provider 범위를 통제한다. |
+| [SurrealDB LAB Policy](0080-surrealdb.md) | `POL-0080` | Open Notebook LAB 전용 SurrealDB의 호스트 게시 없음과 LAB network 경계를 통제한다. |
 | [JupyterLab Operations Policy](0089-jupyterlab.md) | `POL-0089` | JupyterLab LAB은 임의의 코드를 실행한다. mandatory token, loopback 게시, 단일 사용자와 work directory 보존을 통제한다. |
 | [dbt Operations Policy](0090-dbt.md) | `POL-0090` | dbt LAB의 권한은 source 읽기와 target schema 소유로 제한하며 HOME dev-pg endpoint는 별도 승인으로만 연다. |
 | [Lakehouse Operations Policy](0094-lakehouse.md) | `POL-0094` | lakehouse LAB 엔진의 identity 범위, 파괴적 유지보수, 테스트 데이터 분리와 HOME catalog endpoint 승인을 통제한다. |

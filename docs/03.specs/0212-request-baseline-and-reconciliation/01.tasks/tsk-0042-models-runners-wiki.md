@@ -1,10 +1,10 @@
 ---
 title: "Models, Runners and Wiki Preparation Task"
-version: "0.4.0"
+version: "0.4.1"
 type: "sdlc/task"
 status: "completed"
 owner: "@buenhyden"
-updated: "2026-12-02"
+updated: "2026-12-05"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0042"
 parent_ids:
@@ -35,8 +35,8 @@ documents; they do not transfer acceptance or operating authority.
 - [P02 service connection contracts](tsk-0041-service-connection-contracts.md)
 - Historical P03 integration: SPEC-0204-TSK-0011
 - Completed Wiki preparation: SPEC-0204-TSK-0008
-- [Open Notebook guide](../../../05.operations/01.guides/09.ai-and-search/0073-open-notebook.md)
-- [Open Notebook policy](../../../05.operations/02.policies/09.ai-and-search/0073-open-notebook.md)
+- [Open Notebook guide](../../../05.operations/01.guides/15.labs/0073-open-notebook.md)
+- [Open Notebook policy](../../../05.operations/02.policies/15.labs/0073-open-notebook.md)
 
 ### Inputs and Authority
 

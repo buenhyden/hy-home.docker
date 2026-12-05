@@ -13,7 +13,7 @@ from tests.lib.ops.test_workspace_connections import WorkspaceConnectionFixture
 class WorkspaceModelConnectionTests(WorkspaceConnectionFixture, unittest.TestCase):
     def test_p03_ai_compose_connections_remain_source_only_and_value_free(self):
         notebook = self.put(
-            "infra/08-ai/open-notebook/docker-compose.yml",
+            "labs/open-notebook/docker-compose.yml",
             """
 services:
   open_notebook:
@@ -36,24 +36,10 @@ services:
 """,
         )
         result = self.inspect(notebook, exporter)
+        # open-notebook is a LAB since 2026-12-05 (SPEC-0276 TSK-0039); a LAB
+        # entrypoint stays outside the HOME connection census.
         p03 = [row for row in result["connections"] if row["owner"] == "P03"]
-        self.assertEqual(len(p03), 2)
-        self.assertEqual(
-            {(row["caller_roles"][0], row["provider"]) for row in p03},
-            {
-                ("open_notebook", "192.168.0.22"),
-                ("open_notebook", "surrealdb"),
-            },
-        )
-        fallback = next(
-            row
-            for row in p03
-            if row["reason"] == "environment-fallback-not-registration"
-        )
-        self.assertEqual(fallback["disposition"], "deferred")
-        self.assertEqual(fallback["registration"]["actual_state"], "UNKNOWN")
-        database = next(row for row in p03 if row["provider"] == "surrealdb")
-        self.assertEqual(database["secret_refs"], ["surreal_db_password"])
+        self.assertEqual([], p03)
         exporter_row = next(
             row
             for row in result["connections"]
@@ -65,7 +51,7 @@ services:
                 row["port_contract"]["service_dns"]["port"]
                 for row in result["connections"]
             },
-            {8000, 11434},
+            {11434},
         )
         self.assertNotIn("PRIVATE_USER", json.dumps(result))
 
@@ -110,7 +96,7 @@ services:
 
     def test_p03_model_policy_fixture_is_a_reference_not_stored_registration(self):
         policy = self.put(
-            "infra/08-ai/open-notebook/config/notebook-model-policy.json",
+            "labs/open-notebook/config/notebook-model-policy.json",
             json.dumps(
                 {
                     "schema_version": 1,
@@ -180,7 +166,7 @@ services:
             ],
         }
         wrong_host = self.put(
-            "infra/08-ai/open-notebook/config/notebook-model-policy.json",
+            "labs/open-notebook/config/notebook-model-policy.json",
             json.dumps(base),
         )
         result = self.inspect(wrong_host)
@@ -189,7 +175,7 @@ services:
 
         base["provider"]["base_url"] = "http://user:PRIVATE@ollama:11434"
         credential_url = self.put(
-            "infra/08-ai/open-notebook/config/notebook-model-policy.json",
+            "labs/open-notebook/config/notebook-model-policy.json",
             json.dumps(base),
         )
         result = self.inspect(credential_url)
@@ -200,9 +186,7 @@ services:
         )
         self.assertNotIn("PRIVATE", json.dumps(result))
         self.assertIsNone(
-            candidate_kind(
-                "infra/08-ai/open-notebook/config/notebook-model-policy-copy.json"
-            )
+            candidate_kind("labs/open-notebook/config/notebook-model-policy-copy.json")
         )
 
         for invalid_url in (
@@ -214,7 +198,7 @@ services:
             with self.subTest(invalid_url=invalid_url):
                 base["provider"]["base_url"] = invalid_url
                 invalid = self.put(
-                    "infra/08-ai/open-notebook/config/notebook-model-policy.json",
+                    "labs/open-notebook/config/notebook-model-policy.json",
                     json.dumps(base),
                 )
                 result = self.inspect(invalid)
@@ -285,7 +269,7 @@ services:
         for index, candidate in enumerate(candidates):
             with self.subTest(index=index):
                 row = self.put(
-                    "infra/08-ai/open-notebook/config/notebook-model-policy.json",
+                    "labs/open-notebook/config/notebook-model-policy.json",
                     json.dumps(candidate),
                 )
                 result = self.inspect(row)
@@ -318,7 +302,7 @@ services:
         with self.assertRaisesRegex(ValueError, "invalid model policy"):
             policy_rows(
                 document,
-                {"path": "infra/08-ai/open-notebook/config/notebook-model-policy.json"},
+                {"path": "labs/open-notebook/config/notebook-model-policy.json"},
                 [],
                 [],
                 endpoint=lambda _: ("ollama", 11434, None),
@@ -327,12 +311,12 @@ services:
 
     def test_p03_compose_credential_endpoint_is_a_gap_without_value_echo(self):
         row = self.put(
-            "infra/08-ai/open-notebook/docker-compose.yml",
+            "infra/08-ai/ollama/docker-compose.yml",
             """
 services:
-  open_notebook:
+  ollama-exporter:
     environment:
-      OLLAMA_API_BASE: http://user:PRIVATE@ollama:11434
+      OLLAMA_HOST: http://user:PRIVATE@ollama:11434
 """,
         )
         result = self.inspect(row)

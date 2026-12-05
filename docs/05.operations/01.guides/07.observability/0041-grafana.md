@@ -1,13 +1,13 @@
 ---
 title: "Grafana Usage Guide"
-version: "2.0.2"
+version: "2.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-05"
 layer: "operations"
 artifact_id: "GDE-0041"
 parent_ids:
@@ -188,7 +188,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | 판단 | 서비스와 근거 |
 | --- | --- |
 | 벤더 대시보드 채택 | Traefik(`contrib/grafana`), Keycloak(`keycloak-grafana-dashboard`의 troubleshooting·capacity planning), SeaweedFS(`other/metrics`), Kafka·Connect·Schema Registry(Confluent `jmx-monitoring-stacks`), Gatus(예제), NVIDIA DCGM, redis_exporter contrib |
-| mixin 채택 | Prometheus, Alertmanager, Grafana, Alloy, Loki, Tempo, Airflow, etcd, OpenSearch |
+| mixin 채택 | Prometheus, Alertmanager, Grafana, Alloy, Loki, Tempo, Airflow, etcd, OpenSearch(대시보드는 LAB `labs/opensearch-cluster/dashboards`로 이동) |
 | grafana.com 채택 | Node Exporter Full 1860, cAdvisor 19792, PostgreSQL 9628, Qdrant 24603, HAProxy 12693, Valkey Cluster 21914, MongoDB 16490, Cassandra 6400, Kafka consumer lag 7589, k6 19665, OpenBao 23725, Docker Registry 9621, n8n 24474·24475 |
 | LAB 이동(SPEC-0225) | HAProxy 12693, Valkey Cluster 21914, MongoDB 16490, Cassandra 6400, etcd mixin은 각 LAB 폴더의 `labs/<name>/dashboards/`로 옮겨져 HOME에 provisioning되지 않는다 |
 | 맞는 것 없음 | OAuth2 Proxy(`oauth2_proxy_*`를 쓰는 대시보드가 없다), Ollama(lucabecker42 exporter와 다른 exporter를 가정), Pyroscope(공식 대시보드가 Kubernetes 라벨 전용) |

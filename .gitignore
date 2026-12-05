@@ -70,8 +70,8 @@ infra/**/.env.*
 # 03-security
 
 # 04-data
-infra/04-data/opensearch/opensearch/config/opensearch.yml
-infra/04-data/opensearch/opensearch/config/opensearch-security/*.yml
+labs/opensearch-cluster/opensearch/config/opensearch.yml
+labs/opensearch-cluster/opensearch/config/opensearch-security/*.yml
 
 # 05-messaging
 infra/05-messaging/kafka/kafbat-ui/dynamic_config.yaml

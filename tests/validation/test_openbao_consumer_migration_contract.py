@@ -792,8 +792,6 @@ OIDC_SERVICES = {
     # service: (Agent dir, stem, Compose secret, path variable)
     "oauth2-proxy": ("oauth2-proxy", "oauth2_proxy_client_secret", "oauth2_proxy_client_secret",
                      "OAUTH2_PROXY_CLIENT_SECRET_FILE"),
-    "opensearch-dashboards": ("oauth2-proxy", "oauth2_proxy_client_secret", "oauth2_proxy_client_secret",
-                              "OPENSEARCH_OIDC_CLIENT_SECRET_FILE"),
     "kafbat-ui": ("kafbat", "kafbat_client_secret", "kafbat_client_secret",
                   "KAFBAT_CLIENT_SECRET_FILE"),
     "dozzle": ("dozzle", "dozzle_client_secret", "dozzle_client_secret",
@@ -806,7 +804,6 @@ OIDC_SERVICES = {
 # Keycloak clientId per service, kept apart from the secret names.
 KEYCLOAK_CLIENTS = {
     "oauth2-proxy": "home-proxy-client",
-    "opensearch-dashboards": "realm-home-client",
     "kafbat-ui": "home-kafbat",
     "dozzle": "home-dozzle",
     "gatus": "home-gatus",
@@ -958,7 +955,6 @@ class OidcClientSecretVerifierTests(unittest.TestCase):
 
         files = {
             "oauth2-proxy": "infra/02-auth/oauth2-proxy/docker-compose.yml",
-            "opensearch-dashboards": "infra/04-data/opensearch/docker-compose.yml",
             "kafbat-ui": "infra/05-messaging/kafka/docker-compose.yml",
             "dozzle": "infra/06-observability/dozzle/docker-compose.yml",
             "gatus": "infra/06-observability/docker-compose.yml",

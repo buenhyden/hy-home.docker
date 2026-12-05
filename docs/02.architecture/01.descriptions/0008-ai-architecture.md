@@ -1,13 +1,13 @@
 ---
 title: "AI Infrastructure Architecture Description"
-version: "2.2.1"
+version: "2.3.0"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-29"
+updated: "2026-12-05"
 layer: "architecture"
 artifact_id: "AD-0008"
 parent_ids:
@@ -41,8 +41,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### System Boundary
 
-- **Owns:** Open Notebook with its nested
-  SurrealDB; MLflow tracking and its feature-owned PostgreSQL provisioning;
+- **Owns:** MLflow tracking and its feature-owned PostgreSQL provisioning;
   Crawl4AI with its separate egress gateway.
 - **Consumes:** Ollama on server B (192.168.0.22, ADR-0064); `mng-pg` and
   SeaweedFS for MLflow metadata and artifacts; Keycloak for SSO; shared Qdrant
@@ -64,7 +63,7 @@ separate authorization.
 ###### Context
 <!-- core-payload-level:4 -->
 
-The root Compose declares gateway routes for Open Notebook and MLflow when their optional profiles are selected. The tier consumes Ollama on server B over the LAN, `mng-pg` and SeaweedFS for MLflow, Keycloak for SSO, and Qdrant only for explicitly configured consumers. Crawl4AI reaches the internet only through `crawl4ai-egress`. The independent Open WebUI LAB requires a separately approved and reachable Ollama endpoint.
+The root Compose declares a gateway route for MLflow when its optional profiles are selected; Open Notebook with SurrealDB left HOME for the `labs/open-notebook` LAB on 2026-12-05. The tier consumes Ollama on server B over the LAN, `mng-pg` and SeaweedFS for MLflow, Keycloak for SSO, and Qdrant only for explicitly configured consumers. Crawl4AI reaches the internet only through `crawl4ai-egress`. The independent Open WebUI LAB requires a separately approved and reachable Ollama endpoint.
 
 ##### Constraints
 
@@ -82,7 +81,7 @@ Inference uses server B's NVIDIA GPU, which only server A may reach, and provide
    chat and RAG with its own local vector store and isolated data root.
 3. **Image:** none; ComfyUI is retired (ADR-0064) and its setup is kept in
    Stage 05.
-4. **Knowledge and experiments:** `open_notebook` with `surrealdb`; `mlflow`
+4. **Experiments:** `mlflow`
    with `mlflow-db-provision`.
 5. **Extraction:** `crawl4ai` reaches the internet only through
    `crawl4ai-egress`.
@@ -100,9 +99,8 @@ registered or working.
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| Ollama API | Ollama on server B | `n8n-worker`, Open Notebook, the docs eval and server A host programs | Native and OpenAI-compatible HTTP at `http://192.168.0.22:11434`, no authentication, Windows firewall admits only server A | Callers fail while server B is down; HOME keeps no fallback engine. |
+| Ollama API | Ollama on server B | `n8n-worker`, the docs eval and server A host programs | Native and OpenAI-compatible HTTP at `http://192.168.0.22:11434`, no authentication, Windows firewall admits only server A | Callers fail while server B is down; HOME keeps no fallback engine. |
 | `ollama-exporter` metrics | `ollama-exporter` | Prometheus and Grafana | Reads server B's API at `http://192.168.0.22:11434` and exposes metrics on `obs_net`; Gatus checks `Ollama (server B)` | Metrics stop while server B is down. |
-| Open Notebook gateway route | `open_notebook` | The description names no consumer for this interface. | Password-file authentication with an admin IP allow list | The description records service-level recovery only: Open Notebook recovery coordinates app data, SurrealDB and its encryption key. |
 | MLflow browser route and SDK path | `mlflow` | The description names no consumer for this interface. | ForwardAuth for the browser route only | The description records service-level recovery only: MLflow coordinates `mng-pg` metadata with SeaweedFS artifacts. |
 | Crawl4AI internet egress | `crawl4ai-egress` | `crawl4ai` | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Keycloak SSO | Keycloak (`02-auth`) | The description names no consumer for this interface. | The description links no contract for this interface. | The description records no failure handling for this interface. |
@@ -123,16 +121,14 @@ Authorized caller -> approved Ollama endpoint (inference or embedding) -> respon
 
 - The Ollama model store lives on server B; HOME declares no model-store mount and does not back it up.
 - The isolated LAB owns Open WebUI state and its access and deployment conditions.
-- Open Notebook recovery coordinates app data, SurrealDB and its encryption
-  key. MLflow coordinates `mng-pg` metadata with SeaweedFS artifacts.
+- MLflow coordinates `mng-pg` metadata with SeaweedFS artifacts.
 
 ###### Deployment View
 <!-- core-payload-level:4 -->
 
 `ai` and `ai-llm` select the `ollama-exporter` and Qdrant. `ollama` selects
 only the `ollama-exporter`. The `ai-image` profile has no service because ComfyUI is retired.
-`notebook` (Open
-Notebook and SurrealDB, SurrealDB also by `surrealdb`), `mlops` and
+`mlops` and
 `data-science` (MLflow) and `crawl4ai` are optional capability profiles; `ai`
 does not select them. Compose resource declarations are source limits, not
 measured shared-GPU headroom.
@@ -151,8 +147,7 @@ MLflow's SDK path is not authenticated like its browser route (see Risks below).
 - **Performance:** CUDA acceleration and quantization are workload choices; no
   measured latency or shared-GPU capacity is established.
 - **Security:** The Open WebUI LAB declares native OIDC. The MLflow
-  browser route uses ForwardAuth; Ollama relies on the server B firewall; Open Notebook uses password-file
-  authentication with an admin IP allow list. Crawl4AI egress and loopback
+  browser route uses ForwardAuth; Ollama relies on the server B firewall. Crawl4AI egress and loopback
   publications keep their explicit boundaries.
 - **Reliability:** health checks are process and application signals; an
   unhealthy status alone neither restarts a container nor proves recovery.

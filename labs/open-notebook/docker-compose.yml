@@ -1,0 +1,134 @@
+# Independent Open Notebook LAB entrypoint (ADR-0062); never included by the root.
+# Moved out of HOME on 2026-12-05 (owner decision, SPEC-0276 TSK-0039) with its
+# own SurrealDB. It joins no HOME network and has no gateway route; the UI and
+# API are published on the LAB bind address only. The Ollama endpoint is a
+# required LAB input.
+name: hy-home-lab-open-notebook
+
+x-tier-label: &tier-label
+  hy-home.tier: lab
+  traefik.enable: 'false'
+
+volumes:
+  open-notebook-data:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: ${LAB_DATA_DIR:?set isolated LAB data root}/open-notebook/data
+  surrealdb-data:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: ${LAB_DATA_DIR:?set isolated LAB data root}/open-notebook/surrealdb
+
+networks:
+  lab_open_notebook_net:
+    name: hy-home-lab-open-notebook
+
+# LAB-only secrets under LAB_SECRET_DIR; no root value is shared. They mount at
+# their original names, which the commands below read inside the containers.
+secrets:
+  lab_open_notebook_surreal_db_password:
+    file: ${LAB_SECRET_DIR:-../../secrets/labs}/open-notebook/surreal_db_password.txt
+  lab_open_notebook_password:
+    file: ${LAB_SECRET_DIR:-../../secrets/labs}/open-notebook/open_notebook_password.txt
+  lab_open_notebook_encryption_key:
+    file: ${LAB_SECRET_DIR:-../../secrets/labs}/open-notebook/open_notebook_encryption_key.txt
+
+services:
+  open_notebook:
+    profiles:
+      - lab-open-notebook
+    extends:
+      file: ../../infra/common-optimizations.yml
+      service: template-stateful-low
+    image: lfnovo/open_notebook:1.16.0-single@sha256:591401c6ac9c78cef607baddab4bf7e13dfeb25bede7538bb69b501989524667
+    container_name: lab-open-notebook
+    hostname: open_notebook
+    group_add:
+      - '${LAB_SECRETS_GID:-1000}'
+    environment:
+      - OPEN_NOTEBOOK_PASSWORD_FILE=/run/secrets/open_notebook_password
+      - OPEN_NOTEBOOK_ENCRYPTION_KEY_FILE=/run/secrets/open_notebook_encryption_key
+      # The browser reaches the API on the LAB bind address.
+      - API_URL=http://${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_OPEN_NOTEBOOK_API_HOST_PORT:-18099}
+      - SURREAL_URL=ws://surrealdb:8000/rpc
+      - SURREAL_USER=${LAB_OPEN_NOTEBOOK_SURREALDB_USERNAME:-surrealdb_admin}
+      - SURREAL_NAMESPACE=${LAB_OPEN_NOTEBOOK_SURREALDB_NAMESPACE:-open_notebook}
+      - SURREAL_DATABASE=${LAB_OPEN_NOTEBOOK_SURREALDB_DATABASE:-open_notebook}
+      - OPEN_NOTEBOOK_WORKER_MAX_TASKS=1
+      - OLLAMA_API_BASE=${LAB_OPEN_NOTEBOOK_OLLAMA_BASE_URL:?set an approved Ollama endpoint}
+    volumes:
+      - open-notebook-data:/app/data
+    secrets:
+      - source: lab_open_notebook_surreal_db_password
+        target: surreal_db_password
+      - source: lab_open_notebook_password
+        target: open_notebook_password
+      - source: lab_open_notebook_encryption_key
+        target: open_notebook_encryption_key
+    depends_on:
+      surrealdb:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import urllib.request; response = urllib.request.urlopen('http://127.0.0.1:5055/health', timeout=3); raise SystemExit(0 if response.status == 200 else 1)
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    command:
+      - '/bin/sh'
+      - '-c'
+      - |
+        export SURREAL_PASSWORD=$$(cat /run/secrets/surreal_db_password | tr -d '\n');
+        export OPEN_NOTEBOOK_ENCRYPTION_KEY=$$(cat /run/secrets/open_notebook_encryption_key | tr -d '\n');
+        exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf;
+    # No gateway route: the UI and API are published on the LAB bind address only.
+    ports:
+      - '${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_OPEN_NOTEBOOK_HOST_PORT:-18098}:8502'
+      - '${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_OPEN_NOTEBOOK_API_HOST_PORT:-18099}:5055'
+    networks:
+      lab_open_notebook_net: {}
+    labels:
+      <<: *tier-label
+
+  surrealdb:
+    profiles:
+      - lab-open-notebook
+    extends:
+      file: ../../infra/common-optimizations.yml
+      service: template-stateful-db-med
+    build:
+      context: ./surrealdb
+      dockerfile: Dockerfile
+    container_name: lab-open-notebook-surrealdb
+    hostname: surrealdb
+    group_add:
+      - '${LAB_SECRETS_GID:-1000}'
+    environment:
+      SURREALDB_USERNAME: ${LAB_OPEN_NOTEBOOK_SURREALDB_USERNAME:-surrealdb_admin}
+    expose:
+      - '8000'
+    volumes:
+      - surrealdb-data:/mydata
+    labels:
+      <<: *tier-label
+    networks:
+      lab_open_notebook_net: {}
+    healthcheck:
+      test: [ "CMD", "/usr/local/bin/surreal", "is-ready", "--endpoint", "http://127.0.0.1:8000" ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    secrets:
+      - source: lab_open_notebook_surreal_db_password
+        target: surreal_db_password

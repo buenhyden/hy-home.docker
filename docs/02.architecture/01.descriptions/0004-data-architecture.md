@@ -1,13 +1,13 @@
 ---
 title: "Data Tier (04-data) Architecture Description"
-version: "2.0.0"
+version: "2.1.0"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-05"
 layer: "architecture"
 artifact_id: "AD-0004"
 parent_ids:
@@ -77,14 +77,13 @@ Data owns its database and object-store configuration and state contracts only, 
 | seaweedfs | shared S3 storage and Iceberg REST catalog | HOME |
 | qdrant | vector persistence for AI consumers | HOME |
 | neo4j | optional single-node graph persistence | OPTIONAL |
-| opensearch | optional single-node search/index storage and dashboards | OPTIONAL |
 | redisinsight | local connection/settings metadata and Redis/Valkey administration | OPTIONAL |
 | `labs/postgresql-ha`, `labs/valkey-cluster`, `labs/opensearch-cluster` | independent cluster rehearsals | LAB |
 | `labs/cassandra`, `labs/couchdb`, `labs/mongodb` | selected nonrelational engines | LAB |
 
 The PostgreSQL HA LAB keeps Patroni, etcd, the router and exporters; they do
-not describe HOME's `mng-pg`. SurrealDB stays with its only consumer, Open
-Notebook, in `08-ai`. RedisInsight owns only its administration metadata;
+not describe HOME's `mng-pg`. SurrealDB left HOME with its only consumer, Open
+Notebook, for the `labs/open-notebook` LAB on 2026-12-05. RedisInsight owns only its administration metadata;
 target engine backups stay with the engine's Data package. Restic stays in
 `09-platform-ops` as cross-platform orchestration. InfluxDB is retired
 (ADR-0047); DEV TimescaleDB owns time-series history.
@@ -128,14 +127,14 @@ The root Compose includes every `infra/04-data` package; profiles select them:
 `analytics-engineering` and `quality-results`; `seaweedfs` by
 `seaweedfs`, `storage`, the observability storage profiles, `mlops`,
 `data-science` and `lakehouse`; `qdrant` by `ai`, `ai-llm` and `qdrant`;
-`neo4j` by `graph`; `opensearch` by `opensearch`; `redisinsight` by `admin`
+`neo4j` by `graph`; `redisinsight` by `admin`
 and `admin-data`. LAB entrypoints are separate projects, excluded even from
 root `--profile '*'`, with their own network, state and credential contracts.
 POL-0078 owns the profile vocabulary.
 
-The root still declares Neo4j and single-node OpenSearch as optional packages.
-ADR-0062 records the planned Neo4j LAB move and single-node OpenSearch
-retirement. The existing OpenSearch cluster LAB is a separate project.
+The root still declares Neo4j as an optional package; ADR-0062 records its
+planned LAB move. The single-node OpenSearch was retired on 2026-12-05
+(SPEC-0276 TSK-0039); search experiments use the OpenSearch cluster LAB.
 
 ##### Failure and Recovery
 

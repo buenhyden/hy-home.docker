@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Consumer Migration Contracts"
-version: "1.0.6"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-25"
+updated: "2026-12-05"
 created: "2026-10-11"
 ---
 
@@ -96,7 +96,7 @@ created: "2026-10-11"
 | `oidc-client-secrets.sh` (`import`, `prepare`, `cutover`, `rollback`) | 이 폴더 | OIDC client secret 일괄 전환을 실행하는 owner | KV 반입, 출력 디렉터리 확인, `.env` 경로 변수 한 줄 교체 후 서비스 재생성·검사를 하며 값·hash·길이를 출력하지 않는다. | `put FAIL`이면 멈추고, script가 없는 commit에서는 실패하고 아무것도 하지 않는다. |
 | `/run/openbao/observability` 출력 디렉터리 | OpenBao Agent(`out/observability`) | Grafana | 읽기 전용 bind이며 `GRAFANA_ADMIN_PASSWORD_FILE`·`GRAFANA_CLIENT_SECRET_FILE`이 비면 `/run/secrets/...`를 쓴다. | 읽지 못한 `__FILE`은 빈 값이 되며 검사가 `mounted_equals_rendered` 또는 `admin_login`을 `FAIL`로 보고한다. |
 | `/run/openbao/auth` 출력 디렉터리 | OpenBao Agent(`out/auth`) | Keycloak | `create_host_path: false` 읽기 전용 bind이며 entrypoint가 `KEYCLOAK_ADMIN_PASSWORD_FILE` 파일을 읽는다. | 파일을 읽을 수 없거나 비어 있으면 Keycloak은 시작하지 않는다. |
-| `/run/openbao/<디렉터리>` OIDC client secret 출력 | OpenBao Agent | `oauth2-proxy`, `opensearch-dashboards`, `kafbat-ui`, `dozzle`, `gatus`, `airflow-apiserver` 등 | 읽기 전용 bind의 `<stem>.txt`는 `0640`, `<stem>.version`은 `0600`이며 변수가 비면 `/run/secrets/<secret>`을 쓴다. | bind가 `create_host_path: false`라 디렉터리가 없으면 container를 만들지 못하고 서비스가 멈춘다. |
+| `/run/openbao/<디렉터리>` OIDC client secret 출력 | OpenBao Agent | `oauth2-proxy`, `kafbat-ui`, `dozzle`, `gatus`, `airflow-apiserver` 등 | 읽기 전용 bind의 `<stem>.txt`는 `0640`, `<stem>.version`은 `0600`이며 변수가 비면 `/run/secrets/<secret>`을 쓴다. | bind가 `create_host_path: false`라 디렉터리가 없으면 container를 만들지 못하고 서비스가 멈춘다. |
 
 ###### Configuration
 <!-- core-payload-level:4 -->
@@ -357,7 +357,6 @@ bind합니다(`create_host_path: false`). 각 `<stem>.txt`는 `0640`, `<stem>.ve
 | 서비스 | KV 경로(`secret/hy-home/…`) | 출력 파일 | 경로 변수 |
 | --- | --- | --- | --- |
 | `oauth2-proxy` | `02-auth/oauth2-proxy` | `oauth2-proxy/oauth2_proxy_client_secret.txt` | `OAUTH2_PROXY_CLIENT_SECRET_FILE` |
-| `opensearch-dashboards` | 위와 같음 | 위와 같음 | `OPENSEARCH_OIDC_CLIENT_SECRET_FILE` |
 | `kafbat-ui` | `05-messaging/kafbat` | `kafbat/kafbat_client_secret.txt` | `KAFBAT_CLIENT_SECRET_FILE` |
 | `dozzle` | `06-observability/dozzle` | `dozzle/dozzle_client_secret.txt` | `DOZZLE_CLIENT_SECRET_FILE` |
 | `gatus` | `06-observability/gatus` | `gatus/gatus_oidc_client_secret.txt` | `GATUS_CLIENT_SECRET_FILE` |
@@ -400,7 +399,7 @@ Agent와 소비자에 영향이 없습니다.
    병합 전 종료 조건: 7개 경로 모두 `bao kv metadata get`이 성공해야 합니다. 하나라도 빠지면 그
    template이 렌더링되지 않아 3단계 Agent 재시작이 90초 health 조건에서 `BLOCKED`로 끝납니다.
 3. 병합 → 출력 디렉터리 생성 → main fast-forward → Agent 재시작(RUN-0103 SecretID 전달).
-   - 병합하면 8개 소비자 정의에 새 bind가 생겨 다음 `docker compose up -d`가 변수와 상관없이 모두
+   - 병합하면 7개 소비자 정의에 새 bind가 생겨 다음 `docker compose up -d`가 변수와 상관없이 모두
      다시 만듭니다. bind는 `create_host_path: false`이므로 디렉터리가 없으면 container를 만들지
      못하고, 기존 container는 이미 지워진 뒤라 그 서비스가 멈춥니다(`oauth2-proxy`면 SSO 전체).
      fast-forward 전에 Agent 사용자로 디렉터리를 만듭니다. health는 디렉터리를 보지 않습니다.
@@ -428,23 +427,21 @@ Agent와 소비자에 영향이 없습니다.
 5. 전환: 실행 중인 서비스에만 합니다(멈춘 서비스는 `--no-deps`가 의존 서비스 없이 띄우므로 거부합니다).
    `oidc-client-secrets.sh cutover <서비스>`가 로컬 `.env`에 표의 경로 변수를
    `/run/openbao/<출력 파일>`로 넣고(같은 변수의 기존 줄은 지움) `docker compose up -d --no-deps`로
-   그 서비스만 다시 만든 뒤 같은 검사를 실행합니다. `consumed_file`이 Agent 경로여야 합니다. `oauth2-proxy`와
-   `opensearch-dashboards`는 같은 파일을 읽지만 변수가 따로이므로 하나씩 전환합니다.
-   `opensearch-dashboards`가 `out/oauth2-proxy` 전체를 bind하므로 그 디렉터리와 KV 경로에는
-   `client_secret`만 둡니다. cookie secret 등을 더하려면 먼저 디렉터리를 나눕니다.
+   그 서비스만 다시 만든 뒤 같은 검사를 실행합니다. `consumed_file`이 Agent 경로여야 합니다.
+   `opensearch-dashboards`는 2026-12-05 HOME에서 퇴역해 `out/oauth2-proxy`의 소비자는 `oauth2-proxy`뿐입니다.
 6. 되돌리기: `oidc-client-secrets.sh rollback <서비스>`가 그 변수 줄을 지우고 그 서비스만 다시
    만든 뒤 검사합니다. `consumed_file`이 `/run/secrets/…`여야 합니다.
 
-실행 중이 아닌 서비스(`kafbat-ui`, `opensearch-dashboards`, `superset`, `airflow-apiserver`)는
+실행 중이 아닌 서비스(`kafbat-ui`, `superset`, `airflow-apiserver`)는
 다음에 기동할 때 4~5단계를 합니다. 변수를 비워도 bind는 남으므로 Agent 출력 디렉터리가 없으면
 그 서비스는 만들어지지 않습니다. Grafana client secret과 같이 KV 값과 Keycloak client를 함께
 바꾸지 않으면 OIDC 로그인이 실패하므로 회전은 별도 단계입니다. 코드 되돌리기는 모든 서비스를
-`/run/secrets`로 되돌림 → 병합 revert → 멈춘 것을 포함해 8개 서비스를 되돌린 정의로 다시 만듦 →
+`/run/secrets`로 되돌림 → 병합 revert → 멈춘 것을 포함해 7개 서비스를 되돌린 정의로 다시 만듦 →
 남은 `out` 디렉터리 7개 삭제 → Agent 재시작 순서입니다. 다시 만들지 않은 container는 예전 bind를
 그대로 가지므로 디렉터리를 지운 뒤에는 `docker start`나 재부팅에서 실패합니다.
 
 출력 파일 group은 Agent image의 group(1000)이고 소비자는 `group_add: ${SECRETS_GID:-1000}`으로 읽습니다.
-`SECRETS_GID`가 1000이 아니면 8개 소비자 모두 읽지 못합니다. `opensearch-dashboards`와 `kafbat-ui`는
+`SECRETS_GID`가 1000이 아니면 7개 소비자 모두 읽지 못합니다. `kafbat-ui`는
 경로를 잘못 주면 빈 값으로 시작하므로 검사의 `mounted_equals_rendered`로 확인합니다.
 보호 복구 bundle은 21개 파일을 요구하므로 이 revision의 bundle 영수증과 반입 이후 off-host snapshot이
 생기기 전까지 복구 계약은 `BLOCKED`입니다. 복구 값 비교는 아직 두 관리자 비밀번호만 대상입니다.
@@ -462,7 +459,7 @@ catalog에서 확정 lane이 있는 항목은 `gen-secrets`가 `keep-catalog-pro
 - 소비자가 Agent 경로로 전환됐고 검사가 `PASS`인 상태가 owner가 정한 관찰 기간 동안 유지됨.
 - KV 반입 이후의 snapshot이 off-host에 있고 그 snapshot의 격리 복구가 검증됨. 사본을 지운 뒤에는
   KV snapshot이 유일한 복구 경로입니다.
-- 같은 파일을 읽는 다른 소비자가 없음(`oauth2-proxy`·`opensearch-dashboards`는 함께 처리).
+- 같은 파일을 읽는 다른 소비자가 없음.
 
 값마다의 순서:
 

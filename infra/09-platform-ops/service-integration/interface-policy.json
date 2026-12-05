@@ -234,11 +234,9 @@
     "hy-home.k8s in-cluster Alloy"
    ],
    "auth": "service credential (bearer k8s_otlp_token)",
-   "b_access": "none: the LAN guard drops 4322 since SPEC-0204 TSK-0029 and the port needs the k8s bearer; a deny from B has not been observed for this port (D-WLAN-H02)",
-   "status": "HANDOFF",
-   "handoff": [
-    "D-WLAN-H02"
-   ],
+   "b_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface and the port needs the k8s bearer; the deny from Windows .22 was observed (D-WLAN-H02, SPEC-0276 TSK-0038 E10)",
+   "status": "NO_CHANGE",
+   "handoff": [],
    "exception": {
     "reason": "Authenticated OTLP/HTTP for hy-home.k8s, which reaches HOME by host address (operator decision 2026-12-02, SPEC-0204 TSK-0029)",
     "scope": "LAN address of A, bearer token required (401 without it)",
@@ -1390,50 +1388,6 @@
    "b_access": "none"
   },
   {
-   "id": "open_notebook/internal",
-   "current": "internal-only",
-   "target": "internal-only",
-   "status": "NO_CHANGE",
-   "consumers": [
-    "declared peers on ai_net, edge_net"
-   ],
-   "auth": "service-level",
-   "b_access": "none"
-  },
-  {
-   "id": "open_notebook/port/127.0.0.1:${OPEN_NOTEBOOK_API_URL:-5055}:5055",
-   "current": "restricted-direct",
-   "target": "restricted-direct",
-   "consumers": [
-    "host programs on A"
-   ],
-   "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none",
-   "status": "NO_CHANGE",
-   "handoff": [],
-   "exception": {
-    "reason": "Host-only Open Notebook API",
-    "scope": "loopback 127.0.0.1 on A",
-    "lifetime": "while the notebook profile runs",
-    "alternative": "open-notebook route"
-   }
-  },
-  {
-   "id": "open_notebook/router/open-notebook",
-   "current": "inactive-optional",
-   "target": "lan-traefik-http",
-   "consumers": [
-    "operator browser on A or B"
-   ],
-   "auth": "IP allowlist open-notebook-admin-ip plus Open Notebook auth",
-   "b_access": "Browser UI when the notebook profile runs and B is inside ADMIN_UI_ALLOWED_CIDRS",
-   "status": "NOT_RUN",
-   "handoff": [
-    "NET-W02-H01",
-    "NET-W04-H01"
-   ]
-  },
-  {
    "id": "openbao-agent/internal",
    "current": "internal-only",
    "target": "internal-only",
@@ -1465,57 +1419,6 @@
    ],
    "auth": "OpenBao token or OIDC login; backend TLS serverName openbao",
    "b_access": "UI and API with an OpenBao token",
-   "status": "NOT_RUN",
-   "handoff": [
-    "NET-W04-H01"
-   ]
-  },
-  {
-   "id": "opensearch-dashboards/internal",
-   "current": "internal-only",
-   "target": "internal-only",
-   "status": "NO_CHANGE",
-   "consumers": [
-    "declared peers on edge_net"
-   ],
-   "auth": "service-level",
-   "b_access": "none"
-  },
-  {
-   "id": "opensearch-dashboards/router/opensearch-dashboards",
-   "current": "inactive-optional",
-   "target": "lan-traefik-http",
-   "consumers": [
-    "operator browser on A or B"
-   ],
-   "auth": "OpenSearch Dashboards login",
-   "b_access": "Browser UI when the opensearch profile runs",
-   "status": "NOT_RUN",
-   "handoff": [
-    "NET-W04-H01"
-   ]
-  },
-  {
-   "id": "opensearch/internal",
-   "current": "internal-only",
-   "target": "internal-only",
-   "status": "NO_CHANGE",
-   "consumers": [
-    "declared peers on edge_net, obs_net"
-   ],
-   "auth": "service-level",
-   "b_access": "none"
-  },
-  {
-   "id": "opensearch/router/opensearch",
-   "current": "inactive-optional",
-   "target": "lan-traefik-http",
-   "consumers": [
-    "operators",
-    "ingest clients"
-   ],
-   "auth": "Traefik basicAuth opensearch-auth plus OpenSearch security",
-   "b_access": "REST API with credentials when the opensearch profile runs",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
@@ -2015,17 +1918,6 @@
    ]
   },
   {
-   "id": "surrealdb/internal",
-   "current": "internal-only",
-   "target": "internal-only",
-   "status": "NO_CHANGE",
-   "consumers": [
-    "declared peers on ai_net"
-   ],
-   "auth": "service-level",
-   "b_access": "none"
-  },
-  {
    "id": "tempo/internal",
    "current": "internal-only",
    "target": "internal-only",
@@ -2225,13 +2117,12 @@
   },
   {
    "id": "FL-07",
-   "source": "n8n-worker, open_notebook, ollama-exporter, gatus, host programs on A",
+   "source": "n8n-worker, ollama-exporter, gatus, host programs on A",
    "destination": "native Ollama on B 192.168.0.22:11434",
    "protocol": "HTTP",
    "purpose": "Model inference and its metrics (SPEC-0271); no HOME ollama route",
    "interfaces": [
     "n8n-worker/internal",
-    "open_notebook/internal",
     "ollama-exporter/internal",
     "gatus/internal"
    ]
@@ -2430,7 +2321,7 @@
    "id": "D-WLAN-H02",
    "owner": "NET-W04",
    "item": "On Windows .22 with the current main: run b-acceptance.ps1 (route-matched refusals only), check that Resolve-DnsName answers each registered name with 192.168.0.13 and that the HOME root CA validates the served chain, and record that 4322 is refused from B like 3100, 3200, 4317, 4318 and 26379; positive work with real credentials stays with each consumer's track",
-   "status": "open"
+   "status": "done (SPEC-0276 TSK-0038 E10): the owner ran b-acceptance.ps1 of main e0091c5d7 on Windows .22, 70 PASS and 0 FAIL, including DNS answers, the served chain against the HOME root CA, route-matched refusals and the refused LAN ports 3100, 3200, 4317, 4318, 4322 and 26379"
   }
  ],
  "outside_owner": [

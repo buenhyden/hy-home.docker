@@ -1,13 +1,13 @@
 ---
 title: "Analytics Services Requirements"
-version: "2.0.2"
+version: "2.1.0"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-05"
 layer: "requirements"
 artifact_id: "REQ-0005"
 created: "2026-03-26"
@@ -42,7 +42,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 The platform needs time-series history, full-text log search, SQL stream
 processing into shared tables, and interactive SQL over those tables. Time-series
 history is owned by the DEV TimescaleDB engine (ADR-0047) and log search by
-OpenSearch in the data tier. Stream processing and SQL analysis over Iceberg
+OpenSearch only in the `labs/opensearch-cluster` LAB since the HOME single node
+retired on 2026-12-05. Stream processing and SQL analysis over Iceberg
 tables (ADR-0039) are optional capabilities that run only in the standalone
 lakehouse LAB (SPEC-0262); the root platform includes no stream-processing or SQL analytics engine.
 ksqlDB and StarRocks were removed in SPEC-0180 after the Flink and Trino live
@@ -94,7 +95,7 @@ tier. A LAB reaches a HOME service only through an approved endpoint input.
 | Requirement ID | Statement | Rationale | Acceptance | Priority |
 | --- | --- | --- | --- | --- |
 | REQ-0005-FR-0001 | Provide a dedicated write and query interface for time-series data. | The platform needs time-series history; a home automation user queries a year of sensor history from a dashboard. | InfluxDB is retired (ADR-0047, SPEC-0213) and nothing current deploys it; time-series history uses DEV TimescaleDB tables, and a hypertable is created only for a named consumer. | must |
-| REQ-0005-FR-0003 | Provide full-text search over collected logs. | The platform needs full-text log search; an SRE searches logs within seconds. | OpenSearch is documented as the single node the data tier declares, starts only with its optional profile and keeps its secrets, data and health check boundary; a three-node topology exists only as a LAB, and latency is claimed only with separate benchmark evidence. | must |
+| REQ-0005-FR-0003 | Provide full-text search over collected logs. | The platform needs full-text log search; an SRE searches logs within seconds. | OpenSearch exists only as the three-node `labs/opensearch-cluster` LAB with its own secrets, data and health check boundary; HOME declares no search engine since 2026-12-05, and latency is claimed only with separate benchmark evidence. | must |
 | REQ-0005-FR-0005 | Write events to an Iceberg table via SQL-based stream processing, resuming from the last checkpoint after a failure. | The platform needs SQL stream processing into shared tables; a data engineer processes Kafka events with SQL into a table. | Flink writes to an Iceberg table by batch and by checkpointed streaming INSERT and resumes from its checkpoint; this passed live acceptance on 2026-09-24 (SPEC-0180), and the lakehouse LAB form has static rendering evidence only. | must |
 | REQ-0005-FR-0006 | Provide interactive SQL queries against Iceberg tables. | The platform needs interactive SQL over shared tables; a data scientist derives trends with SQL queries against them. | Trino reads the table Flink wrote and the data quality suite passes through Trino, which passed live acceptance on 2026-09-24 before the move to the lakehouse LAB; interactive latency is claimed only with separate benchmark evidence. | must |
 
@@ -128,10 +129,10 @@ document governs it.
 - **REQ-0005-FR-0001**: InfluxDB is retired (ADR-0047, SPEC-0213) and nothing
   current deploys it. Time-series history uses DEV TimescaleDB tables; a
   hypertable is created only for a named consumer.
-- **REQ-0005-FR-0003**: OpenSearch is documented as the single node the data
-  tier declares, starts only when its optional profile is selected, and keeps
-  its secrets, data and health check boundary. A three-node topology exists
-  only as a LAB. Latency figures are claimed only with separate benchmark
+- **REQ-0005-FR-0003**: OpenSearch exists only as the three-node
+  `labs/opensearch-cluster` LAB with its own secrets, data and health check
+  boundary; HOME declares no search engine since the single node retired on
+  2026-12-05 (SPEC-0276 TSK-0039). Latency figures are claimed only with separate benchmark
   evidence.
 - **REQ-0005-FR-0005**: Flink writes to an Iceberg table by batch and by
   checkpointed streaming INSERT, and resumes from its checkpoint. This passed
