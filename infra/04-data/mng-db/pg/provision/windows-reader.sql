@@ -51,7 +51,7 @@ SELECT EXISTS (
 \if :role_ok \else \echo 'windows reader: win_ops_reader exists without this job''s marker' \\ SELECT 'role ownership mismatch'::int; \endif
 
 SELECT format(
-  'ALTER ROLE win_ops_reader WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS CONNECTION LIMIT 3 PASSWORD %L',
+  'ALTER ROLE win_ops_reader WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS CONNECTION LIMIT 10 PASSWORD %L',
   :'reader_secret'
 )
 \gexec

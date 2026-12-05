@@ -1,6 +1,6 @@
 ---
 title: "D-WDB Windows Database Access Task"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -96,6 +96,9 @@ Traefik 3.8 TCP entryPoint on `192.168.0.13:15432`; routers `HostSNI(dev-pg.hy.h
 | E06 | AC-0043 | W42 | observation | Isolated fixture, 2026-12-05: network `wdb-iso-net`, `postgres:18.7-alpine` with a throwaway CA and a server certificate for `dev-pg.hy.home.arpa`, Traefik v3.8.0 (`00c9734983e7`) file-provider TCP router with HostSNI, passthrough and an allowlist for one client address; no host port, no live service | docker, openssl, psql 18 | Connect through Traefik with libpq | 0 | PASS | Allowed client with `verify-full` and the right CA: `ssl=t`, TLSv1.3 through STARTTLS; also with `sslnegotiation=direct`; wrong CA: certificate verify failed; IP host without SNI: no router, connection closed; non-allowlisted client: connection closed. All throwaway containers, networks and files removed. pgJDBC SNI NOT_RUN | true | - |
 | E07 | AC-0043 | W42 | observation | Windows .22 DBeaver over SSH as `win_opsflow_reader` on dev-pg | DBeaver (JDBC) | `select current_database(), current_user` and a read of `ops_flow`; a write refused | - | NOT_RUN | Waits for the secret files, the registry rows and the approved apply (DB-A01) | true | - |
 | E08 | AC-0043 | W42 | observation | Windows .22 DBeaver over SSH as `win_ops_reader` on mng-pg | DBeaver (JDBC) | Read an allowed database; keycloak and writes refused | - | NOT_RUN | Waits as E07 (DB-A02) | true | - |
+| E09 | AC-0043 | W42 | observation | `main` `9452da9e1` (PR #1484 merged), after the owner ran both provisioning jobs | psql read-only (`pg_roles`, `pg_database` ACL, `pg_stat_activity`, privilege functions) | Read the reader roles, database ACLs, live sessions and effective privileges | 0 | PASS | Both readers LOGIN, not superuser, `default_transaction_read_only=on`, `statement_timeout=60s`; PUBLIC CONNECT and TEMP gone from airflow, app_db, keycloak, n8n and sonarqube; `win_ops_reader` CONNECT on the seven allowed databases only (none on keycloak), member of `pg_read_all_data` and not of `pg_write_all_data`, no CREATE or TEMP; `win_opsflow_reader` CONNECT on `opsflow_dev` only, USAGE but no CREATE on `ops_flow`, SELECT on all 9 relations and no write privilege on any; app sessions unchanged (airflow 7, keycloak 2, mlflow 2, n8n 3, exporter 1) and the Grafana, dbt and Debezium grants kept | true | - |
+| E10 | AC-0043 | W42 | observation | Windows .22 DBeaver 26.3.0 over the owner's SSH tunnel to `127.0.0.1:25432`, login `win_ops_reader` | DBeaver (JDBC) | Read an allowed database; keycloak and writes refused | 0 | PASS | Connected and read; a write refused with `read-only transaction`; connecting to keycloak refused with `permission denied for database "keycloak"` (no CONNECT privilege). A first keycloak attempt hit `too many connections for role` because DBeaver opens three sessions per connection (Main 2, Metadata 1) and the limit was 3 | true | E08 |
+| E11 | AC-0043 | W42 | observation | Windows .22 DBeaver 26.3.0 over SSH to `127.0.0.1:25433`, login `win_opsflow_reader`, database `opsflow_dev` | DBeaver (JDBC) | Connect to `opsflow_dev` | 0 | PASS | Connected after the connection's database was set to `opsflow_dev`; the default `postgres` database was refused for lack of CONNECT, as designed | true | - |
 
 ##### Resolution Links
 
@@ -107,13 +110,14 @@ E03 resolves E02 with the same suite after the jobs were added.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0043 | accept | pending | E01,E03,E04,E06 | #remaining-conditions | - | @buenhyden | - |
+| AC-0043 | accept | pending | E01,E03,E04,E06,E09,E10,E11 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Owner: create `secrets/db/dev-pg/win_opsflow_reader_password.txt` and `secrets/db/mng-pg/win_ops_reader_password.txt` (one line, 16 to 512 characters, no line break), then add PG-042 and PG-043 to the public registry; E05 is rerun.
-- Owner approval to apply at the merged SHA: `docker compose --profile windows-db-readers run --rm mng-pg-windows-reader-provision` and `docker compose --profile windows-db-readers run --rm dev-pg-windows-reader-provision`, then the read-only checks and DBeaver connections of E07 and E08.
-- The production LAN route stays unpublished until a Windows program and its login are named; pgJDBC SNI is checked then.
+- Done 2026-12-05: the owner created both secret files and the public registry rows (PG-042, PG-043), the PR merged as `9452da9e1`, and the owner ran both provisioning jobs (E09 to E11).
+- DB-A02 (mng-pg) passes on Windows: read, write refused, keycloak refused (E10). DB-A01 (dev-pg) is connected (E11); its read and write-refusal checks from Windows are not yet reported, and E07 stays NOT_RUN until they are; the server-side privilege check (E09) shows SELECT only.
+- Owner decision 2026-12-05: raise the connection limits to 10 (`win_ops_reader`) and 5 (`win_opsflow_reader`), since DBeaver opens three sessions per connection; it takes effect when the owner reruns both jobs at the merged SHA.
+- The production LAN route stays unpublished until a Windows program and its login are named; pgJDBC SNI is checked then. App database accounts follow the onboarding procedure (D-WDB stage 2).
 - Owner acceptance of AC-0043 is pending.
 
 #### Handoff
