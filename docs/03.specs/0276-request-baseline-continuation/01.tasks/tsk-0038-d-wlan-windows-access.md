@@ -1,6 +1,6 @@
 ---
 title: "D-WLAN Windows Service Access Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -76,7 +76,7 @@ On 2026-12-05 (KST) the user asked, in this chat, to run `prompts/docker/03_D-WL
 - No Windows consumer is confirmed for the optional or raw services (Kafka, Neo4j Bolt, OpenSearch, Registry, Pact Broker, Mailpit, WireMock, Pyroscope, open-notebook API); they stay as they are until one is named.
 - No live router, guard or database change was made.
 - Owner decisions of 2026-12-05: OpenSearch and open-notebook left HOME (SPEC-0276 TSK-0039). The single-node OpenSearch and its Dashboards are retired, and open-notebook with SurrealDB is the `labs/open-notebook` LAB, so their interface rows left the ledger and neither is a Windows consumer question any more.
-- Owner decisions of 2026-12-05: Neo4j stays in the root. Neo4j 5.26 community has a vector index, which makes it usable for RAG and GraphRAG with the running services (Ollama embeddings on .22, n8n and the planned Wiki worker). It has no consumer today and runs on `edge_net` only with no plugins, so a consumer's network, role and Bolt route are designed when one is named. WireMock moves to `labs/` in a separate follow-up PR.
+- Owner decisions of 2026-12-05: Neo4j stays in the root. Neo4j 5.26 community has a vector index, which makes it usable for RAG and GraphRAG with the running services (Ollama embeddings on .22, n8n and the planned Wiki worker). It has no consumer today and runs on `edge_net` only with no plugins, so a consumer's network, role and Bolt route are designed when one is named. WireMock was first to move to `labs/`; it stays in the root because the k6 quality runner needs it as its only target (SPEC-0276 TSK-0039).
 
 ###### Kafka design note (design only)
 

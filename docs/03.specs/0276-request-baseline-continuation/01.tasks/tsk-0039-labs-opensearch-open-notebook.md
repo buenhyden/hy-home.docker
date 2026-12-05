@@ -1,6 +1,6 @@
 ---
 title: "HOME OpenSearch Retirement and Open Notebook LAB Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -105,10 +105,16 @@ No HOME data directory or volume of OpenSearch, Open Notebook or SurrealDB was d
 | E19 | AC-0042 | W41 | automated | Branch after the fix: 0019 records `active`, the two 0025 links to SPEC-0263 replaced by the manifest path and their listing row removed | Python 3.12 (.venv) | `python scripts/validation/check-document-corpus-lifecycle.py`; `python scripts/validation/check-document-links.py --changed --base-ref origin/main --mode direction` | 0 | PASS | Occupancy 0 violations; direction 0 failures | true | - |
 | E20 | AC-0042 | W41 | automated | PR #1481 head `259fa396d` | GitHub Actions candidate gate | `python3 scripts/validation/run-ci-gate.py` (candidate-core) | 1 | FAIL | `test_script_manifest` still named RUN-0073 at its former path for the notebook-model scripts; the secret catalog, metadata-sync and OpenBao public-binding tests fail on the owner-edited public registry (E09) | true | - |
 | E21 | AC-0042 | W41 | automated | Branch with `scripts/manifest.yaml` pointing at `15.labs` | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_script_manifest`; `python scripts/validation/check-script-manifest.py` | 0 | PASS | Manifest tests OK and the manifest is valid | true | - |
+| E22 | AC-0042 | W41 | automated | `main` `174bea508` (PR #1481 merged), after E09, with the owner's registry edit | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_secret_catalog_contract tests.validation.test_secret_metadata_sync` | 0 | PASS | 70 tests OK with the venv first on PATH, since `gen-secrets.sh` calls `python3` (without it the sync subprocess tests fail on a missing module on `main` too) | true | E09 |
+| E23 | AC-0042 | W41 | automated | PR #1481 final head `733cc2a21`, after E18 | GitHub Actions candidate gate | `python3 scripts/validation/run-ci-gate.py` (candidate-core, candidate-documents) | 0 | PASS | Run 47516391697: candidate-core job 145662868221 and candidate-documents job 145662868285 succeeded | true | E18 |
+| E24 | AC-0042 | W41 | automated | PR #1481 final head `733cc2a21`, after E20 | GitHub Actions candidate gate | `python3 scripts/validation/run-ci-gate.py` (candidate-core) | 0 | PASS | Run 47516391697, job 145662868221 succeeded | true | E20 |
+| E25 | AC-0042 | W41 | automated | `main` `174bea508` with the three LAB secret files, before the owner set the Ollama endpoint | Python 3.12 (.venv) | `python scripts/operations/lab.py --env-file labs/.env check open-notebook` | 1 | FAIL | Render refused: `LAB_OPEN_NOTEBOOK_OLLAMA_BASE_URL` had no value in `labs/.env` | true | - |
+| E26 | AC-0042 | W41 | automated | Same, after the owner set `LAB_OPEN_NOTEBOOK_OLLAMA_BASE_URL` | Python 3.12 (.venv) | `python scripts/operations/lab.py --env-file labs/.env check open-notebook` | 0 | PASS | `problems: []` | true | E25 |
+| E27 | AC-0042 | W41 | observation | HOME, 2026-12-05, after the owner's approved deletion | ls, du, find | List the old HOME data and backups of the three services | 0 | PASS | No Docker volume or container of OpenSearch, Open Notebook or SurrealDB; the owner deleted `management/open-notebook/` (60 KiB) and `management/surrealdb/` (928 KiB); HOME OpenSearch never had a data directory; the six archives in `backups/cleanup-20261128/` (two HOME volumes, four OpenSearch LAB volumes) are kept | true | - |
 
 ##### Resolution Links
 
-E04 resolves E03 with the same check after the inventory fix. E08 resolves E07 with the same suite after the exemption and README fixes. E15 resolves E14 with the same test after the resolver change. E16 resolves E12 with the same check after the retired records and the resolver change.
+E04 resolves E03 with the same check after the inventory fix. E08 resolves E07 with the same suite after the exemption and README fixes. E15 resolves E14 with the same test after the resolver change. E16 resolves E12 with the same check after the retired records and the resolver change. E22 resolves E09 after the owner's registry edit, E23 resolves E18 and E24 resolves E20 on the merged head, and E26 resolves E25 after the owner set the LAB Ollama endpoint.
 
 #### Acceptance Decision
 
@@ -116,14 +122,12 @@ E04 resolves E03 with the same check after the inventory fix. E08 resolves E07 w
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0042 | accept | pending | E01,E02,E04,E05,E06,E08,E10,E11,E13,E15,E16,E17 | #remaining-conditions | - | @buenhyden | - |
+| AC-0042 | accept | pending | E01,E02,E04,E05,E06,E08,E10,E11,E13,E15,E16,E17,E22,E23,E24,E26,E27 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Owner: edit `secrets/SENSITIVE_ENV_VARS.md.example` (remove AI-002 to AI-005, OBS-003 to OBS-006, OBS-008, OBS-009, INFRA-004 and the keys `OPENSEARCH_ADMIN_USERNAME`, `OPENSEARCH_DASHBOARD_USERNAME`, `SURREALDB_USERNAME`; add LAB-042 to LAB-044), then E09 is rerun. NOT_RUN.
-- Owner: copy `surreal_db_password.txt` to `secrets/labs/open-notebook/` (the LAB needs three files). NOT_RUN.
-- `lab.py check open-notebook` in the main checkout after merge. NOT_RUN.
-- Owner decision on the old HOME data of the three services.
+- Done 2026-12-05: the owner edited `secrets/SENSITIVE_ENV_VARS.md.example` by hand (POL-0107-R25) and copied all three secrets to `secrets/labs/open-notebook/`; the catalog purposes of LAB-042 and LAB-044 follow the registry wording (E22); `lab.py check open-notebook` passes (E26); the old HOME data is deleted and the backups kept (E27).
+- Owner decision 2026-12-05: WireMock stays in the root. The k6 quality runner (`infra/11-quality/k6/`) requires it as its only target (`--wiremock-container`, `http://wiremock:8080`, peer isolation labels), so it is used with a running tool; moving it to a LAB, which shares no HOME network (POL-0107-R4), would break that runner.
 - Owner acceptance of AC-0042 is pending.
 
 #### Handoff
