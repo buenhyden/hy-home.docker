@@ -1,10 +1,10 @@
 ---
 title: "Operations Library"
-version: "0.1.7"
+version: "0.1.8"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
-updated: "2026-10-20"
+updated: "2026-12-06"
 created: "2026-10-10"
 ---
 
@@ -34,8 +34,16 @@ created: "2026-10-10"
   분리하고 역할의 경로/inode 충돌과 proxy·redirect·ambient 인증을 거부합니다.
 - `smtp_contract.py`: SMTP Compose 모델 검사와 정확한 중복 파일 퇴역 처리.
 - `storage_write_rate.py`: SPEC-0246 W7의 읽기 전용 쓰기율 snapshot과 24시간
-  비교·SSD 내구성 추정. 표본 무효는 `DEFER`이며 이동 결정을 대신하지 않습니다.
-  모델·비밀값은 출력하지 않고 canonical 파일은 변경하지 않습니다.
+  비교·SSD 내구성 추정. 저장소는 고정 목록이 아니라 두 snapshot의 컨테이너에서
+  찾고, `/proc/<pid>/cgroup`으로 cgroup v2 경로를 찾습니다. 새 snapshot은 boot ID·
+  컨테이너 ID·image ID·장치 major:minor·UUID·원본 파일 sha256을 담은 receipt를
+  남깁니다. 표본 무효·쓰기 0·재부팅·같은 이름의 교체 컨테이너는 `DEFER`이며 이동
+  결정을 대신하지 않습니다. 모델·비밀값은 출력하지 않고 canonical 파일은 변경하지
+  않습니다.
+- `storage_inventory.py`: Docker dataset(컨테이너 mount·named volume)마다 compose
+  project·service, 상태, source, 파일시스템 major:minor·UUID·사용량, dm/LVM을 따라간
+  물리 디스크와 SSD/HDD를 한 행으로 냅니다. `secrets` 경로는 건너뛰고 개수만 세며
+  환경 변수·label 값·volume option 값은 내지 않습니다. 읽기 전용입니다.
 - `smtp_public_source.py`: ROOT·LAB의 추적된 공개 Compose와 선택된 상속
   설정을 검증합니다. 비밀값을 읽지 않으며 인증·발송·운영 수용을 증명하지 않습니다.
 - `wiki_preparation.py`: P09의 parsed 계약·caller 정책·합성 bytes를 오프라인으로

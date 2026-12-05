@@ -1,0 +1,203 @@
+---
+title: "D-STORAGE Dataset Placement Task"
+version: "0.1.0"
+type: "sdlc/task"
+status: "in-progress"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-06"
+layer: "specs"
+artifact_id: "SPEC-0276-TSK-0041"
+parent_ids:
+- "SPEC-0276-PLAN-0001"
+created: "2026-12-06"
+---
+
+# D-STORAGE Dataset Placement Task
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Own AC-0045 and W44 in the [Spec](../spec.md) and [Plan](../plan.md): D-STORAGE stage 1 (T01 inventory, T02 collector, T03 POL-0102-R7).
+
+##### Inputs and Authority
+
+On 2026-12-06 (KST) the user asked, in this chat, to run `prompts/docker/05_D-STORAGE.md` of the workspace task prompt package v13, limited to that prompt, through commit, push, PR and merge. The work was split into stages and this Task covers stage 1 only. Owner decision Q11 governs the placement rule: a database, WAL or latency-sensitive queue may move to SSD only when measured gates pass and its independent backup stays on another physical device; bulk, archive and backup data stay on HDD; Kafka stays on HDD unless measured otherwise. No data move, mount, sysctl or container change is in scope. Work runs on branch `feat/d-storage-stage1` from `2fd745a2b`. Direct user authorization is the authority; this record is not.
+
+#### Execution Log
+
+##### Work Performed
+
+###### Dataset inventory (D-STORAGE-T01)
+
+`scripts/operations/storage-inventory.py` prints one JSON line per container mount or named volume, with these fields:
+
+- compose project and service, container state and image ID;
+- source and destination, and the volume driver with option names only;
+- the filesystem's major:minor, UUID and statvfs size and use;
+- the physical disks found by following dm/LVM slaves to the parent disk, and SSD or HDD from `queue/rotational`.
+
+`--sizes` adds a walk of each source path. It reads `docker inspect`, `/proc/self/mountinfo`, `/sys` and `/dev/disk/by-uuid` only, and needs no root. Mounts under a `secrets` path are skipped and only counted. Environment variables, label values other than compose project and service, and volume option values are never printed.
+
+On HOME (2026-12-06, from `2fd745a2b` plus this branch) it printed 209 rows and skipped 162 secret mounts:
+
+| Rows | Count |
+| --- | --- |
+| Named volumes on HDD (sdb) | 111 |
+| Named volumes on SSD (dm-0 on sda): `prometheus-data`, `tempo-data` | 2 |
+| Bind mounts on SSD (repository configuration under `/home/hyunyoun/data`) | 77 |
+| Bind mounts on HDD | 16 |
+| Unknown device: `/proc` and `/sys` of node-exporter and cadvisor | 3 |
+| Orphan volumes: 20 anonymous and `hy-home-infra_renovate-cache` | 21 |
+| Stopped containers: seven one-shot init and provision jobs | 16 rows |
+
+mng-pg, dev-pg, both Valkey instances, Kafka, Qdrant, Loki, Pyroscope, Alloy, the registry and the Firecrawl Redis volume are on HDD, which matches POL-0102. Nothing was deleted; orphan ownership is unconfirmed (POL-0102-R18).
+
+###### Write-rate collector (D-STORAGE-T02)
+
+- `storage_write_rate.py` no longer has a fixed store list. `compare` reports every container in either snapshot.
+- `collect` finds each container's cgroup v2 directory from `/proc/<pid>/cgroup`, falling back to `system.slice/docker-<id>.scope`. It also writes `<label>.receipt.json` with:
+  - collector version 2 and the boot ID;
+  - each container's ID, image ID and cgroup path;
+  - each device's major:minor and filesystem UUID;
+  - the sha256 of the three raw files.
+- When both snapshots carry a receipt, `compare` rejects:
+  - an edited or malformed file;
+  - a boot ID change, as a reboot;
+  - a container replaced under the same name, or with another image.
+- A store with zero measured writes now defers instead of counting as eligible. Short windows, counter resets and missing rows stay invalid as before.
+- Each valid store row is marked `bytes_bound: upper`, because dm-0 repeats the SSD line. The output names the SMART-based years as a cumulative lifetime average, not a trend.
+- Snapshots from before this change (the 2026-10-19 t0) still compare and report `receipts: absent`.
+
+###### POL-0102-R7 (D-STORAGE-T03)
+
+POL-0102 1.1.0 replaces "databases stay on HDD" with the Q11 gate:
+
+- **R7:** a database, WAL or latency-sensitive queue moves to SSD only after all of these pass:
+  - measured p95/p99 latency;
+  - capacity, including growth, rewrite, migration copy, backup staging and headroom;
+  - the added daily writes;
+  - SSD wear.
+
+  Its backup must also stay on another physical device (POL-0021).
+- **R19:** bulk, archive, backup and Kafka data stay on HDD.
+- **R20:** every dataset decision stays `DEFERRED` until two snapshots at least 24 h apart are compared.
+
+The 25 GiB headroom and the 5-year life budget stay, marked for stage 2 re-examination with the SMART reading below.
+
+###### SMART reading (owner-run)
+
+The owner ran `smartctl` 7.4 on 2026-12-06 07:07 KST and pasted the values into this chat:
+
+| Device | Reading |
+| --- | --- |
+| SSD sda Crucial MX300 275 GB, firmware M0CR040, TRIM | Percent lifetime remaining 74 (26 % used); Total LBAs written 87,460,935,517 x 512 B, about 44.78 TB; power-on 41,036 h (about 4.7 years), so about 26 GB/day on average; average block-erase count 398; reallocated, reported-uncorrectable, CRC, program-fail and erase-fail all 0; 34 °C (max 52) |
+| HDD sdb Toshiba DT01ACA300 3 TB 7200 rpm | Reallocated, pending, offline-uncorrectable and CRC all 0; power-on 41,121 h; start-stop 8,324; load-cycle 8,358; 45 °C (max 58) |
+
+The two endurance views disagree.
+
+- **Wear indicator:** 26 % in 4.7 years leaves about 13 years at the cumulative average rate.
+- **Rated TBW:** with 80 TBW, not yet checked against the manufacturer's data sheet, about 35 TB remain. At 26 GB/day that is about 3.7 years, already below the 5-year budget.
+
+An SSD move must therefore add very little daily write. Both disks are the same age, so a backup on a different physical device is a stage 2 gate. The HDD temperature is a D-OBS handoff item.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0041 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0041 | ready | in-progress | #work-performed |
+
+##### Blockers and Decisions
+
+- Snapshot t0 and t1 read host counters. The owner approves t0 right after the merge and t1 at least 24 h later.
+- Stage 2 (per-dataset gates, the 25 GiB and 5-year re-examination, the rated TBW check) and stage 3 (any approved move) need their own Task and owner approval.
+- Handoffs are named only. D-TUNE covers IO pressure and scheduler, D-UPGRADE covers disk replacement given the age, and D-OBS covers HDD temperature and SMART alerts.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0045 | W44 | observation | HOME sda and sdb, 2026-12-06 07:07 KST, run by the owner | smartctl 7.4 | `sudo smartctl -i -A /dev/sda`; `sudo smartctl -i -A /dev/sdb` | 0 | PASS | Values as recorded under SMART reading; no serial number recorded | true | - |
+| E02 | AC-0045 | W44 | automated | New inventory tests before the library existed | Python 3.12 unittest | `python3 -m unittest tests.lib.ops.test_storage_inventory` | 1 | FAIL | Witnessed RED: import error, `storage_inventory` did not exist | true | - |
+| E03 | AC-0045 | W44 | automated | Branch with the library and command | Python 3.12 unittest | `python3 -m unittest tests.lib.ops.test_storage_inventory` | 0 | PASS | 11 tests: HDD volume via bind device, LVM to the physical SSD, mixed and unknown devices, secrets, environment, label and option values absent, orphan, stopped and unlabelled flags, dm slave chain, longest-prefix mount, octal escapes, size walk, CLI help | true | E02 |
+| E04 | AC-0045 | W44 | automated | New collector tests before the change | Python 3.12 unittest | `python3 -m unittest tests.lib.ops.test_storage_write_rate` | 1 | FAIL | Witnessed RED: 7 of 23 errored (discovery, cgroup path, receipts, edited file, reboot, replacement, zero-write DEFER) | true | - |
+| E05 | AC-0045 | W44 | automated | Branch with the generalised collector | Python 3.12 unittest | `python3 -m unittest tests.lib.ops.test_storage_write_rate` | 0 | PASS | 23 tests OK, including every earlier window, restart, counter, SMART and t0-compatible accounting case | true | E04 |
+| E06 | AC-0045 | W44 | observation | HOME, 2026-12-06 | Python 3.12, docker CLI | `python3 scripts/operations/storage-inventory.py` | 0 | PASS | 209 rows, 162 secret mounts skipped; summary under Dataset inventory | true | - |
+| E07 | AC-0045 | W44 | automated | Branch head | Python 3.12, markdownlint-cli2, ruff | `check-script-manifest.py`; `check-github-workflow-contract.py`; `python3 -m unittest tests.lib.test_surface_ownership tests.lib.gate.test_github_workflow_contract`; `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode all --changed`; markdownlint; ruff | 0 | PASS | Manifest and workflow contract PASS; 106 tests OK across surface ownership, workflow contract and both storage suites; metadata 44 selected, 0 violations; links no failure (2 pending dispositions); markdownlint 0 errors on 6 files; ruff clean | true | - |
+| E08 | AC-0045 | W44 | observation | Snapshots t0 and t1 at least 24 h apart on HOME | Python 3.12, docker CLI | `python3 scripts/operations/storage-write-rate.py collect <dir> t0`, then `t1`, then `compare <dir> --smart-used-percent 26 --smart-host-bytes 44780000000000` | - | NOT_RUN | Waits for the owner's approval after the merge | true | - |
+
+##### Resolution Links
+
+E03 resolves E02 and E05 resolves E04 with the same suite after the change.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0045 | accept | pending | E01,E03,E05,E06,E07 | #remaining-conditions | - | @buenhyden | - |
+
+##### Remaining Conditions
+
+- E08: the owner approves snapshot t0 right after the merge and t1 at least 24 h later, then the compare runs. Until then every dataset decision is `DEFERRED` (POL-0102-R20).
+- The owner checks the MX300 275 GB rated TBW against the manufacturer's data sheet for stage 2.
+- Stage 2 and stage 3 owner: @buenhyden. Handoffs D-TUNE, D-UPGRADE and D-OBS are named only.
+- Owner acceptance of AC-0045 is pending.
+
+#### Handoff
+
+##### Promotion Receipt
+
+`storage-inventory.py` and its library, the generalised `storage_write_rate.py` with receipts, POL-0102 1.1.0 (R7, R19, R20 and the stage 2 note), the manifest and workflow contract rows and both test suites.
+
+##### Next Owner
+
+@buenhyden for snapshots t0 and t1, the rated TBW check, stage 2 and AC-0045.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.

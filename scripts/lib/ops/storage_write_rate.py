@@ -5,21 +5,36 @@ A snapshot is three files named ``<label>.time``, ``<label>.diskstats`` and
 written bytes are the sum of every ``io.stat`` line, which is how the
 2026-10-19 t0 was taken; dm-0 repeats the SSD's line, so a store's delta is an
 upper bound on its real writes. Collection reads only Docker metadata,
-``/proc/diskstats`` and cgroup files.
+``/proc/diskstats``, ``/proc/<pid>/cgroup`` and cgroup files.
+
+Stores are every container present in either snapshot, not a fixed list. A
+snapshot taken by this version also writes ``<label>.receipt.json``: collector
+version, boot ID, per-container ID, image ID and cgroup path, per-device
+major:minor and filesystem UUID, and the sha256 of each raw file. When both
+snapshots carry one, ``compare`` rejects an edited file and defers a reboot or
+a container replaced under the same name.
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 import subprocess
 from datetime import datetime
 from pathlib import Path
 
-STORES = ("prometheus", "loki", "tempo", "pyroscope", "alloy")
+COLLECTOR_VERSION = "2"
 MIN_WINDOW_SECONDS = 24 * 3600
 BUDGET_YEARS = 5.0
 SECTOR_BYTES = 512
-CGROUP_ROOT = Path("/sys/fs/cgroup/system.slice")
+CGROUP_FS = Path("/sys/fs/cgroup")
+BY_UUID = Path("/dev/disk/by-uuid")
+RECEIPT = ".receipt.json"
+ENDURANCE_BASIS = (
+    "SMART percent used over lifetime host bytes written: a cumulative "
+    "lifetime average, not a recent trend"
+)
 SUFFIXES = {"time": ".time", "diskstats": ".diskstats", "wbytes": ".cgroup-wbytes.tsv"}
 
 
@@ -87,15 +102,62 @@ def iostat_wbytes(text: str) -> int:
 
 
 def read_snapshot(directory: Path, label: str) -> dict[str, str]:
-    return {
+    snapshot = {
         key: (directory / f"{label}{suffix}").read_text()
         for key, suffix in SUFFIXES.items()
     }
+    receipt = directory / f"{label}{RECEIPT}"
+    if receipt.exists():
+        snapshot["receipt"] = receipt.read_text()
+    return snapshot
+
+
+def _sha256(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def make_receipt(
+    texts: dict[str, str],
+    *,
+    boot_id: str,
+    containers: dict[str, dict[str, str]],
+    devices: dict[str, dict[str, str | None]],
+) -> dict[str, object]:
+    return {
+        "collector_version": COLLECTOR_VERSION,
+        "boot_id": boot_id,
+        "sha256": {key: _sha256(texts[key]) for key in SUFFIXES},
+        "containers": containers,
+        "devices": devices,
+    }
+
+
+def _receipt(snapshot: dict[str, str]) -> dict | None:
+    if "receipt" not in snapshot:
+        return None
+    receipt = json.loads(snapshot["receipt"])
+    if not isinstance(receipt, dict) or not isinstance(receipt.get("sha256"), dict):
+        raise ValueError("snapshot receipt is malformed")
+    for key in SUFFIXES:
+        if receipt["sha256"].get(key) != _sha256(snapshot[key]):
+            raise ValueError(f"snapshot {key} does not match its receipt")
+    return receipt
+
+
+def cgroup_dir(container_id: str, proc_cgroup: str) -> Path:
+    """The container's cgroup v2 directory, from ``/proc/<pid>/cgroup``."""
+    for line in proc_cgroup.splitlines():
+        if line.startswith("0::/"):
+            return CGROUP_FS / line[4:].strip()
+    return CGROUP_FS / "system.slice" / f"docker-{container_id}.scope"
 
 
 def collect(directory: Path, label: str, devices: tuple[str, ...]) -> None:
     paths = {key: directory / f"{label}{suffix}" for key, suffix in SUFFIXES.items()}
-    if any(path.exists() for path in paths.values()):
+    if (
+        any(path.exists() for path in paths.values())
+        or (directory / f"{label}{RECEIPT}").exists()
+    ):
         raise FileExistsError(f"snapshot {label} already exists in {directory}")
     now = datetime.now().astimezone().replace(microsecond=0)
     disks = [
@@ -103,17 +165,30 @@ def collect(directory: Path, label: str, devices: tuple[str, ...]) -> None:
         for line in Path("/proc/diskstats").read_text().splitlines()
         if len(line.split()) > 2 and line.split()[2] in devices
     ]
+    uuids = (
+        {entry.resolve().name: entry.name for entry in BY_UUID.iterdir()}
+        if BY_UUID.is_dir()
+        else {}
+    )
+    devices_seen = {
+        fields[2]: {
+            "major_minor": f"{fields[0]}:{fields[1]}",
+            "uuid": uuids.get(fields[2]),
+        }
+        for fields in (line.split() for line in disks)
+    }
     ids = subprocess.run(
         ["docker", "ps", "-q"], check=True, capture_output=True, text=True
     ).stdout.split()
     rows = []
+    containers: dict[str, dict[str, str]] = {}
     if ids:
         inspected = subprocess.run(
             [
                 "docker",
                 "inspect",
                 "-f",
-                "{{.Name}}\t{{.State.StartedAt}}\t{{.Id}}",
+                "{{.Name}}\t{{.State.StartedAt}}\t{{.Id}}\t{{.State.Pid}}\t{{.Image}}",
                 *ids,
             ],
             check=True,
@@ -121,15 +196,38 @@ def collect(directory: Path, label: str, devices: tuple[str, ...]) -> None:
             text=True,
         ).stdout
         for line in inspected.splitlines():
-            name, started, container_id = line.split("\t")
-            stat = CGROUP_ROOT / f"docker-{container_id}.scope" / "io.stat"
+            name, started, container_id, pid, image = line.split("\t")
+            try:
+                proc = Path(f"/proc/{pid}/cgroup").read_text() if pid != "0" else ""
+            except OSError:
+                proc = ""
+            group = cgroup_dir(container_id, proc)
+            name = name.lstrip("/")
             rows.append(
-                f"{name.lstrip('/')}\t{started}\t{iostat_wbytes(stat.read_text())}"
+                f"{name}\t{started}\t{iostat_wbytes((group / 'io.stat').read_text())}"
             )
+            containers[name] = {
+                "id": container_id,
+                "image_id": image,
+                "cgroup": str(group),
+            }
+    texts = {
+        "time": now.isoformat() + "\n",
+        "diskstats": "\n".join(disks) + "\n",
+        "wbytes": "\n".join(rows) + "\n",
+    }
+    receipt = make_receipt(
+        texts,
+        boot_id=Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
+        containers=containers,
+        devices=devices_seen,
+    )
     directory.mkdir(parents=True, exist_ok=True)
-    paths["time"].write_text(now.isoformat() + "\n")
-    paths["diskstats"].write_text("\n".join(disks) + "\n")
-    paths["wbytes"].write_text("\n".join(rows) + "\n")
+    for key, text in texts.items():
+        paths[key].write_text(text)
+    (directory / f"{label}{RECEIPT}").write_text(
+        json.dumps(receipt, indent=1, sort_keys=True) + "\n"
+    )
 
 
 def _years(used_percent: float, host_bytes: int, bytes_per_day: float) -> float:
@@ -183,12 +281,17 @@ def compare(
     days = window / 86400
     short = window < MIN_WINDOW_SECONDS
     smart = bool(smart_used_percent and smart_host_bytes)
+    receipt0, receipt1 = _receipt(t0), _receipt(t1)
+    receipts = bool(receipt0 and receipt1)
+    rebooted = receipts and receipt0["boot_id"] != receipt1["boot_id"]
     disk0, disk1 = _diskstats_rows(t0["diskstats"]), _diskstats_rows(t1["diskstats"])
 
     disks: dict[str, dict[str, object]] = {}
     for device in sorted(disk0.keys() & disk1.keys()):
         delta = disk1[device][2] - disk0[device][2]
-        if disk0[device][:2] != disk1[device][:2]:
+        if rebooted:
+            disks[device] = {"status": "invalid", "reason": "boot ID changed (reboot)"}
+        elif disk0[device][:2] != disk1[device][:2]:
             disks[device] = {"status": "invalid", "reason": "device numbers changed"}
         elif delta < 0:
             disks[device] = {
@@ -211,19 +314,29 @@ def compare(
 
     rows0, rows1 = parse_wbytes(t0["wbytes"]), parse_wbytes(t1["wbytes"])
     stores: dict[str, dict[str, object]] = {}
-    for store in STORES:
+    for store in sorted(rows0.keys() | rows1.keys()):
+        ids = [
+            ((r.get("containers") or {}).get(store) or {}).get(k)
+            for r in (receipt0, receipt1)
+            if receipts
+            for k in ("id", "image_id")
+        ]
         if short:
             reason = "window shorter than 24 h"
         elif store not in rows0 or store not in rows1:
             reason = "missing from a snapshot"
         elif rows0[store][0] != rows1[store][0]:
             reason = "container restarted (counter reset)"
+        elif receipts and ids[:2] != ids[2:]:
+            reason = "container replaced"
         elif rows1[store][1] < rows0[store][1]:
             reason = "counter decreased"
         elif not ssd_rate:
             reason = "SSD rate unavailable"
         elif not smart:
             reason = "SMART counters not supplied"
+        elif rows1[store][1] == rows0[store][1]:
+            reason = "no writes measured"
         else:
             reason = None
         if reason:
@@ -240,6 +353,7 @@ def compare(
             "status": "valid",
             "bytes": delta,
             "bytes_per_day": rate,
+            "bytes_bound": "upper",
             "ssd_years_with_store": years,
             "disposition": "ELIGIBLE" if years >= BUDGET_YEARS else "KEEP_HDD",
         }
@@ -251,6 +365,8 @@ def compare(
         "ssd_device": ssd_device,
         "ssd_years_baseline": baseline,
         "budget_years": BUDGET_YEARS,
+        "endurance_basis": ENDURANCE_BASIS,
+        "receipts": "verified" if receipts else "absent",
         "stores": stores,
         "accounting": (
             "cgroup io.stat sum of all device lines; dm-0 repeats the SSD line, "

@@ -1,13 +1,13 @@
 ---
 title: 'Request Baseline Continuation'
-version: 0.46.0
+version: 0.47.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-12-05'
+updated: '2026-12-06'
 layer: specs
 artifact_id: 'SPEC-0276'
 parent_ids:
@@ -124,6 +124,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 - **AC-0042**: Owner decisions of 2026-12-05: the single-node HOME OpenSearch and its Dashboards are retired from source (include, secrets, gateway middleware, observability, catalogs, ledgers and documents), `labs/opensearch-cluster` stays with promotion kind `add`, and open-notebook with SurrealDB runs only as the POL-0107 LAB `labs/open-notebook` with LAB secrets and no gateway route; no HOME data or volume is deleted (C-42).
 - **AC-0043**: D-WDB of task prompt package v13: Windows .22 operators reach dev-pg (`opsflow_dev`, read-only `win_opsflow_reader`) and mng-pg (every operations database except keycloak, read-only `win_ops_reader`) through the existing DBeaver SSH tunnel instead of `postgres`, created by on-demand provision jobs from repository secrets; PUBLIC loses CONNECT and TEMP on airflow, app_db, keycloak, n8n and sonarqube; and the LAN TLS route for future Windows programs (Traefik TCP HostSNI passthrough with Postgres STARTTLS, .22 allowlist, PG TLS) is designed and proven in an isolated fixture, staying unpublished until a program is named (C-43).
 - **AC-0044**: D-WDB stage 2: an app still being designed (name, cluster, accounts and runtime undecided) gets its database accounts through one documented procedure: `scripts/operations/app-db-account.py plan` prints the dev-pg project manifest validated by the provisioning engine, the secret files the owner creates, catalog row drafts with the next free IDs, the public registry lines, the Compose job and apply command, the LAN route checklist for a Windows runtime, and for mng-pg (no engine) the manual path; it writes nothing and reads no secret value, and GDE-0100 and RUN-0100 describe the owner steps (C-44).
+- **AC-0045**: D-STORAGE stage 1: `scripts/operations/storage-inventory.py` prints one read-only row per Docker dataset with its compose owner, state, source, filesystem and physical SSD or HDD (dm/LVM followed to the disk), skipping secret paths and never printing environment, label or option values; `storage-write-rate.py` discovers every container and its cgroup v2 path, writes a receipt (collector version, boot ID, container and image IDs, device major:minor and UUID, raw-file sha256) and defers zero, unknown, short, rebooted and replaced samples; POL-0102-R7 lets a database, WAL or latency-sensitive queue move to SSD only after measured latency, capacity, write and wear gates pass with its backup on another physical device, keeps bulk, archive, backup and Kafka on HDD, and holds every dataset decision DEFERRED until two snapshots at least 24 h apart are compared (C-45).
 
 ##### Verification Strategy
 
@@ -171,6 +172,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 | C-42 | The root renders without OpenSearch, open-notebook and SurrealDB, no current ledger or catalog row names them as HOME, and the open-notebook LAB passes its isolation check | Compose validation, `check-interface-policy.py`, operations catalog, supply-chain and secret catalog tests, lab tests, `lab.py check open-notebook`, document checks | Repository; the LAB check runs in the main checkout, where the LAB secret files exist | After a HOME or LAB membership change for these services | Automated |
 | C-43 | Windows operators read dev-pg and mng-pg only through dedicated read-only logins on the existing SSH path, PUBLIC no longer reaches other operations databases, and the future LAN route is proven in isolation before any production publication | `test_windows_db_readers` with witnessed RED and GREEN, compose and interface checks, catalog suites, isolated Traefik STARTTLS passthrough test, owner-run apply and Windows SQL | Repository, an isolated container fixture and HOME after approval; no production LAN route | After a change to the Windows DB logins, the PUBLIC grants or the LAN DB route | Automated, observation |
 | C-44 | An app whose name, cluster, accounts and runtime are undecided gets its database account plan from one read-only script that reuses the dev-pg engine's own validation and never reads or writes a secret value | `test_app_db_account` with witnessed RED and GREEN, script manifest and workflow contract checks | Repository only; no database or secret change | After a change to the onboarding script, the dev-pg project engine or the app database account procedure | Automated |
+| C-45 | Every Docker dataset is mapped to its physical SSD or HDD without root or secret reads, the write-rate collector finds every container and its cgroup and leaves verifiable receipts, and zero, unknown, short, rebooted or replaced samples stay DEFER | `test_storage_inventory` and `test_storage_write_rate` with witnessed RED and GREEN, script manifest and workflow contract checks, one read-only inventory run on HOME | Repository and a read-only host read; no data move, mount or container change | After a change to either storage command or to POL-0102 placement rules | Automated and observation |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 
