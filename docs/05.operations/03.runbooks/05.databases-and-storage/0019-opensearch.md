@@ -1,13 +1,13 @@
 ---
 title: "OpenSearch Recovery Runbook (retired service)"
-version: "4.0.1"
+version: "4.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-06"
 layer: "operations"
 artifact_id: "RUN-0019"
 parent_ids:
@@ -44,10 +44,10 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Trigger
 
-정상 단일 OpenSearch의 준비 상태 점검과 별도 standalone LAB의 정적·운영 경계를 다룬다. 정상 root는 `opensearch` profile의 `opensearch`와 `opensearch-dashboards`를 선택한다. 세 노드와 `lab-opensearch-dashboards`는 standalone `labs/opensearch-cluster/docker-compose.yml`의 별도 project이며 HOME 서비스가 아니다. 소스 검증만 승인된 경우 서비스 기동·중단·복구는 `NOT_RUN`으로 기록한다.
+2026-12-05 퇴역한 HOME 단일 OpenSearch(SPEC-0276 TSK-0039)의 기록이다. HOME `opensearch` profile과 `opensearch`, `opensearch-dashboards`는 제거돼 이 문서로 점검·복구할 HOME 서비스는 없다. 현재 LAB 운영 절차는 [RUN-0109](../15.labs/0109-opensearch-cluster.md)가 소유한다. 세 노드와 `lab-opensearch-dashboards`는 standalone `labs/opensearch-cluster/docker-compose.yml`의 별도 project이며 HOME 서비스가 아니다. 소스 검증만 승인된 경우 서비스 기동·중단·복구는 `NOT_RUN`으로 기록한다.
 
 - HTTPS와 Docker Secret 기반 healthcheck를 사용한다.
-- 정상 root와 별도 LAB project를 혼동하지 않는다.
+- 퇴역한 HOME 서비스와 LAB project를 혼동하지 않는다.
 - index/shard 작업 전 snapshot이나 escalation evidence를 확보한다.
 
 - primary `opensearch` healthcheck가 실패할 때
@@ -59,7 +59,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Execution and stop boundary
 <!-- core-payload-level:4 -->
 
-대상: 정상 `opensearch`, `opensearch-dashboards`; LAB `opensearch-node1..3`, `lab-opensearch-dashboards`.
+대상: 퇴역한 HOME `opensearch`, `opensearch-dashboards`(기록, 실행 대상 아님); LAB `opensearch-node1..3`, `lab-opensearch-dashboards`.
 
 - Declared parent: [OpenSearch Usage Guide](../../01.guides/05.databases-and-storage/0019-opensearch.md) (`GDE-0019`)
 - Governing authority: [OpenSearch Operations Policy](../../02.policies/05.databases-and-storage/0019-opensearch.md) (`AD-0012`)
@@ -86,11 +86,11 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Environment
 
-Dockerfile의 OpenSearch 기본 이미지와 exporter plugin 선언 버전의 실제 빌드 호환성은 확인되지 않았으므로 (미검증), 정상과 LAB의 build/start/restore 성공을 가정하지 않는다. LAB 인증서의 node/관리자 DN·SAN·신뢰와 Dashboards 연결도 별도 검증 전이다.
+Dockerfile의 OpenSearch 기본 이미지와 exporter plugin 선언 버전의 실제 빌드 호환성은 확인되지 않았으므로 (미검증), LAB의 build/start/restore 성공을 가정하지 않는다(HOME은 퇴역). LAB 인증서의 node/관리자 DN·SAN·신뢰와 Dashboards 연결도 별도 검증 전이다.
 
 사전 확인:
 
-- [ ] 정상 root `opensearch`인지 standalone LAB `opensearch-cluster`인지 Compose 파일과 project 이름까지 기록했습니다. 각 project의 Dashboard는 별개입니다.
+- [ ] 대상이 standalone LAB `opensearch-cluster`이고 퇴역한 HOME `opensearch`가 아님을 Compose 파일과 project 이름까지 기록했습니다.
 - [ ] admin password는 안전하게 읽고 저장하지 않는다.
 
 #### Procedure
@@ -100,8 +100,8 @@ Dockerfile의 OpenSearch 기본 이미지와 exporter plugin 선언 버전의 �
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
 | 1 | primary/LAB compose 파일과 문서 링크 계약 확인 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 2 | primary health를 HTTPS와 client prompt로 확인 | health endpoint가 최소 yellow 상태를 반환 | prompt/권한/CA/endpoint가 없거나 인증 실패 시 중단하고 `-k`로 우회하지 않음 |
-| 3 | OpenSearch와 Dashboards 로그 확인 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 2 | (퇴역) HOME primary health 확인은 없음. LAB health는 RUN-0109를 따름 | 해당 없음 | HOME 서비스를 다시 기동하지 않음 |
+| 3 | (퇴역) HOME 로그 확인은 없음. LAB 로그는 RUN-0109와 LAB 실행 승인을 따름 | 해당 없음 | HOME 서비스를 다시 기동하지 않음 |
 | 4 | LAB compose를 `config --quiet`로 정적 확인 | 문서에 기록 없음 | LAB 기동·로그 조회는 명시적 LAB 실행 승인 전에는 하지 않음 |
 | 5 | Planned isolated snapshot restore: topology/version/index/shard/repository/credential owner/disk/목적지 기록 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 6 | Planned isolated snapshot restore: live volume 밖 repository로 `.opendistro_security` 제외 snapshot 생성 | snapshot이 `SUCCESS`가 되고 포함 index와 실패 내역 기록 | live data-directory copy에 의존하지 않고 Stop Conditions에 따라 @buenhyden에게 escalation |
@@ -121,19 +121,9 @@ Dockerfile의 OpenSearch 기본 이미지와 exporter plugin 선언 버전의 �
    python3 scripts/validation/check-document-links.py --mode all
    ```
 
-2. primary health를 HTTPS로 확인한다.
+2. (퇴역) HOME primary health 확인 절차는 없다. HOME `opensearch` 서비스와 Compose는 제거됐다. LAB health는 [RUN-0109](../15.labs/0109-opensearch-cluster.md)를 따른다.
 
-   실제 TTY를 가진 비공개 운영 terminal에서만 client 자체 password prompt를 사용한다. tracing/verbose/terminal recording과 redirected stdin, `exec -T`를 금지한다. 승인된 custody에서 받은 credential을 prompt에만 입력하며 shell 변수·환경·argv·URL로 전달하지 않는다. prompt/권한/CA/endpoint가 없거나 인증이 실패하면 중단한다. root/Docker 관리자의 메모리 관찰까지 차단한다고 주장하지 않는다.
-
-   ```bash
-   docker compose --profile opensearch exec opensearch curl -fsS --user admin --cacert /usr/share/opensearch/config/certs/rootCA.pem "https://opensearch:9200/_cluster/health?filter_path=status"
-   ```
-
-3. Logs를 확인한다.
-
-   ```bash
-   docker compose --profile opensearch logs --tail 100 opensearch opensearch-dashboards
-   ```
+3. (퇴역) HOME 로그 확인 절차는 없다. LAB 로그 조회는 RUN-0109와 명시적 LAB 실행 승인을 따른다.
 
 4. LAB 구성은 별도 파일로 정적 확인합니다. LAB 기동이나 로그 조회는
    명시적 LAB 실행 승인 후에만 합니다.
@@ -176,7 +166,7 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 ###### Evidence
 <!-- core-payload-level:4 -->
 
-- [ ] 최종 evidence에 정상 또는 LAB의 Compose 파일·project·service를 명시합니다. 관측하지 않은 runtime 결과는 `NOT_RUN`으로 기록합니다.
+- [ ] 최종 evidence에 LAB의 Compose 파일·project·service를 명시합니다. 관측하지 않은 runtime 결과는 `NOT_RUN`으로 기록합니다.
 
 ###### Observability and Evidence Sources
 <!-- core-payload-level:4 -->
