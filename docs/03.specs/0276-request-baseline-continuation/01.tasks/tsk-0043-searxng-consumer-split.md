@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Consumer Split Task"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -123,6 +123,8 @@ E02 resolves E01 with the same suite after the change.
 | AC-0047 | accept | pending | E02,E03,E04,E05 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
+
+- The first live apply on 2026-12-06 used `up -d --no-deps` without `--force-recreate`, so both containers kept the old bind-mounted files (10:39 KST: gate sha256 `24524d43…` against main `41231a81…`, settings `599b423e…` against `7670a189…`). RUN-0110 step 8 now uses `--force-recreate`; the apply must be rerun with it before the split counts as applied.
 
 - The owner adds the `hermes` and `openclaw` htpasswd users (RUN-0110 step 6) and the registry rows for their password files; the catalog rows follow in a separate PR.
 - The owner approves recreating `searxng` and `searxng-gate` at the merged SHA.
