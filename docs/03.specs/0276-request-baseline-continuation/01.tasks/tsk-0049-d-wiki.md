@@ -1,0 +1,156 @@
+---
+title: "D-WIKI Shared Provision Intake Task"
+version: "0.1.0"
+type: "sdlc/task"
+status: "in-progress"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-06"
+layer: "specs"
+artifact_id: "SPEC-0276-TSK-0049"
+parent_ids:
+- "SPEC-0276-PLAN-0001"
+created: "2026-12-06"
+---
+
+# D-WIKI Shared Provision Intake Task
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Own AC-0053 and W52 in the [Spec](../spec.md) and [Plan](../plan.md): stage 1 of the v13 `docker/12_D-WIKI` prompt. Docker provisions shared resources only for consumption contracts the separate Wiki workspace has actually sent (W-DATA schema, API, roles, registry and profile; W-INDEX model probe; W-OPS telemetry). It writes no Wiki product code.
+
+##### Inputs and Authority
+
+On 2026-12-06 (KST) the owner entered the v13 package prompt `prompts/docker/12_D-WIKI.md` in this chat. The prompt and `references/LLM_WIKI_HANDOFF.md` say: without a received contract, Docker confirms the existing base, documents it and prepares only the minimum; it issues no resource and activates nothing, and dummy schemas or assumed model dimensions never count as success. In the prompt A is Windows .22 and B is Linux .13. Stage 1 is read-only intake; no DB, role, Qdrant collection or key, Alloy receiver or container was created or changed. Direct user authorization is the authority; this record is not.
+
+#### Execution Log
+
+##### Work Performed
+
+###### T01 Contract intake
+
+The Wiki repository `buenhyden/hy-home.llm-wiki` was read read-only. Its local and remote `main` are both at `e549e706dc2ad0e186ea5b6cba472c3e438a48f3` ("Initial commit"), with no other branch and no pull request. Its tracked files are the governance scaffold and document templates; `docs/01`–`05` hold only README stubs, and no tracked file names W-DATA, W-INDEX, W-OPS, Qdrant, the embedding model, `client-hermes-a` or `wiki-proposal`.
+
+| Requested resource (prompt) | Contract owner | Intake | Source |
+| --- | --- | --- | --- |
+| DB, schema, owner/migrator/runtime roles, extensions, pool | W-DATA | NOT_RECEIVED | Wiki `e549e706d`: no schema or migration contract |
+| API port, health/readiness, origin, body and timeout | W-DATA, W-OPS | NOT_RECEIVED | same |
+| Durable `POST /v1/jobs`, idempotency key, body digest, 404 lookup, deadlines | W-DATA | NOT_RECEIVED | same |
+| Registry and model profile entries | W-DATA | NOT_RECEIVED | same |
+| Qdrant collection, alias, dimension and digest from a model probe | W-INDEX | NOT_RECEIVED | same; no probe receipt |
+| Answer schema v2 (Q09: success vs model-called vs failure stage) | W-DATA, W-QUERY | NOT_RECEIVED | same; `retrieval-response/1` stays |
+| OTLP service names, signals, telemetry filters | W-OPS | NOT_RECEIVED | same |
+| API, worker and migrator credentials; Keycloak and scope binding | W-DATA | NOT_RECEIVED | same |
+
+No item is RECEIVED or AMBIGUOUS, so nothing is issued or prepared as a draft (no draft PR).
+
+###### T02 Reuse check on the Docker side (read-only)
+
+- **Consumer registration** `infra/09-platform-ops/project-registration/wiki-consumer/`: `wiki-consumer.json` (contract `wiki-consumer`, SPEC-0274) lists ten resources (`wiki-db`, `wiki-vector`, `wiki-object`, `wiki-cache`, `wiki-embedding`, `wiki-generation`, `wiki-identity`, `wiki-secrets`, `wiki-jobs`, `wiki-telemetry`), all `PLANNED_OUTPUT` with `allocation.value` null. Handoffs: WIKI-01-H01 READY, H02 PRODUCER_READY, H03 and H04 BLOCKED_DEPENDENCY, H05 BLOCKED. Kafka stays NOT_SELECTED.
+- **Validators**: `check-wiki-consumer.py`, `check-wiki-access.py` and `check-wiki-dispatch.py` all exit 0 at `7735eced0`.
+- **DB**: the dev-pg project manifest `infra/04-data/dev-db/pg/provision/hy-home-llm-wiki.json` (database `hy_home_llm_wiki_db`, schema `llm_wiki`, roles `hy_home_llm_wiki_{owner,migrator,runtime,reader}`, three password secret names) already exists and passed the isolated run (SPEC-0274 TSK-0002). A read-only catalog query on dev-pg found no database and no role matching `wiki`: nothing was issued. The project engine (`project.py`) and `scripts/operations/app-db-account.py` are the issue path once W-DATA confirms schema, extensions and pool.
+- **Qdrant**: collections and keys were not listed; the container has no HTTP client and listing needs the API key, which this task does not read. NOT_OBSERVED; the collection stays DEFERRED_FOR_MODEL_PROBE in any case.
+- **Telemetry**: the HOME Alloy config already uses OTLP ports 4317/4318 (default), 4319 (quality), 4320 (hermes), 4321 (openclaw) and 4322 (k8s). A Wiki receiver must take its own port and credential after a collision check (4323 is the next free number, not yet assigned) and must not borrow another consumer's receiver or token. The per-client pattern to copy is `infra/01-gateway/traefik/dynamic/{hermes,openclaw}-otlp.yml` (source allowlist, rate, body limit, bearer at Alloy).
+- **n8n Wiki dispatch**: `infra/07-workflow/n8n/workloads/wiki-dispatch/` holds the single 25-node workflow (`active: false`), `binding.json` and `dispatch_policy.py`; no Wiki workflow exists in the running n8n. It stays inactive until D-ACCEPT.
+
+###### T03 Handoff to the Wiki owner (what Docker needs to issue)
+
+- **W-DATA**: schema and migration version and digest; required PostgreSQL extensions; roles and grants (runtime non-owner, non-superuser, no BYPASSRLS, CRUD only); pool sizes; API port, health and readiness paths, origin, body and timeout limits; the `POST /v1/jobs` contract (idempotency key, canonical body digest, authoritative 404 lookup, acceptance response, deadline and retry); registry and profile entries; answer schema v2 version and digest (Q09).
+- **W-INDEX**: model probe receipt (`/api/tags`, `/api/show` digest, capability, embedding dimension), collection and alias names and settings, generation and fence semantics, restore needs.
+- **W-OPS**: image digests and app Compose, service names and signals (traces, metrics, logs), bounded label set, API, worker and migrator resource requests, restore receipt format, RPO/RTO proposal.
+- **Identity**: API, worker and migrator principals and scopes; UI through Keycloak SSO.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0049 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0049 | ready | in-progress | #work-performed |
+
+##### Blockers and Decisions
+
+- **External dependency:** every D-WIKI issue step waits for the W-DATA, W-INDEX and W-OPS contracts; the Wiki repository has none yet. This wait does not block other Docker work.
+- **Owner run (after contracts):** dev-pg project creation from the manifest, secret files, the Qdrant collection and key, the Wiki OTLP route and receiver, each after 2026-12-07 10:08 KST and with approval.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0053 | W52 | observation | Wiki repo, 2026-12-06 | git, gh | `git log`; `git ls-files`; `git grep` for the contract terms; `gh api repos/buenhyden/hy-home.llm-wiki/branches`; `gh pr list` | 0 | PASS | local and remote `main` at `e549e706d` only; no contract file; no PR | true | - |
+| E02 | AC-0053 | W52 | automated | `7735eced0` | Python 3.12 | `check-wiki-consumer.py`; `check-wiki-access.py`; `check-wiki-dispatch.py` | 0 | PASS | all three validators pass; ten resources PLANNED_OUTPUT | true | - |
+| E03 | AC-0053 | W52 | observation | HOME dev-pg, Alloy config, n8n DB, 2026-12-06 | psql (read-only), grep | `select datname … like '%wiki%'`; `select rolname … like '%wiki%'`; receiver ports in `config.home.alloy`; `select name, active from workflow_entity where name ilike '%wiki%'` | 0 | PASS | no Wiki DB, role or running workflow; OTLP ports 4317–4322 in use | true | - |
+
+##### Resolution Links
+
+None.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0053 | accept | pending | E01,E02,E03 | #remaining-conditions | - | @buenhyden | - |
+
+##### Remaining Conditions
+
+- The Wiki owner sends the W-DATA, W-INDEX and W-OPS contracts listed in T03; D-WIKI stage 2 then issues only the received items (DB first, collection after the probe receipt).
+- Issued resources get the correct, wrong-credential, other-schema or collection, and stale lease or fence refusal tests before the registration replaces its null values.
+- Owner acceptance of AC-0053.
+
+#### Handoff
+
+##### Promotion Receipt
+
+The intake table, the reuse findings and the contract field list for the Wiki owner.
+
+##### Next Owner
+
+The Wiki owner (W-DATA, W-INDEX, W-OPS) for the contracts; @buenhyden for the post-contract issue runs; D-ACCEPT for the dispatch activation.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.
