@@ -72,6 +72,19 @@ class FirecrawlStackTests(unittest.TestCase):
             self.assertIn("patch -p1 --forward --batch", text)
             self.assertTrue(sorted((FIRECRAWL / "patches" / kind).glob("*.patch")))
 
+    def test_prometheus_shares_no_network_with_the_api(self) -> None:
+        # The pinned API binds every port (3002 and the worker metrics on
+        # 3006-3008) on all addresses without authentication, so a network it
+        # shares with Prometheus would expose the API, not just /metrics.
+        # Worker metrics wait for a GET-/metrics-only proxy (SPEC-0276
+        # TSK-0044, D-OBS stage 2).
+        observability = yaml.safe_load(
+            (ROOT / "infra/06-observability/docker-compose.yml").read_text()
+        )
+        prometheus = set(observability["services"]["prometheus"]["networks"])
+        api = set(self.services["firecrawl-api"]["networks"])
+        self.assertEqual(set(), prometheus & api)
+
     def test_only_egress_leaves_the_internal_networks(self) -> None:
         for name in (
             "firecrawl_data_net",
