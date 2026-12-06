@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -69,7 +69,7 @@ Owner decisions of 2026-12-06 in this chat:
 | Code sandbox | `n8n-sandbox-api` and runner | none | none | none | none | none | NO_CHANGE |
 | Existing workloads | worker | — | — | — | — | — | Hermes blog ingestion and Wiki dispatch keep their owners, credentials and networks |
 
-Observed in both main and worker before the change: `firecrawl.hy.home.arpa` and `crawl4ai.hy.home.arpa` did not resolve (`EAI_AGAIN`; the host resolves them through `/etc/hosts` and the LAN dnsmasq, which Docker's embedded DNS does not consult) and no container trusted the HOME root CA (`NODE_EXTRA_CA_CERTS` unset; `UNABLE_TO_VERIFY_LEAF_SIGNATURE` on `searxng.hy.home.arpa`). A TLS handshake only (no HTTP request) to 192.168.0.13:443 with each SNI and the public HOME root CA verified (TLSv1.3) from both main and worker. The gates: `searxng-gate` binds only its `searxng_api_ingress_net` address, so the consumer header comes from Traefik Basic; `firecrawl-gate` and `crawl4ai-gate` sit on their ingress networks. Consumers: Firecrawl `n8n` is active in AI-021 (expires 2027-03-04); whether AI-016 holds an `n8n` Crawl4AI entry is not visible without reading secrets; SearXNG Basic has users `hermes` and `openclaw` only.
+Observed in both main and worker before the change: `firecrawl.hy.home.arpa` and `crawl4ai.hy.home.arpa` did not resolve (`EAI_AGAIN`; the host resolves them through `/etc/hosts` and the LAN dnsmasq, which Docker's embedded DNS does not consult) and no container trusted the HOME root CA (`NODE_EXTRA_CA_CERTS` unset; `UNABLE_TO_VERIFY_LEAF_SIGNATURE` on `searxng.hy.home.arpa`). A TLS handshake only (no HTTP request) to 192.168.0.13:443 with each SNI and the public HOME root CA verified (TLSv1.3) from both main and worker. The gates: `searxng-gate` binds only its `searxng_api_ingress_net` address, so the consumer header comes from Traefik Basic; `firecrawl-gate` and `crawl4ai-gate` sit on their ingress networks. Consumers: Firecrawl `n8n` is active in AI-021 (expires 2027-03-04); the owner's names-only listing of AI-016 (2026-12-06) shows Crawl4AI consumers `hermes`, `openclaw` and `n8n`, all active, operations `crawl`, profiles `static` and `render`, so n8n needs no new Crawl4AI consumer (token value owner-held); SearXNG Basic has users `hermes` and `openclaw` only.
 
 ###### T02 Wiring (draft PR #1508)
 
@@ -90,7 +90,7 @@ Four inactive workflows on n8n 3.4.4 node versions (`executeWorkflowTrigger` 1.1
 | Schedule and Webhook × the integration flow | one natural run per mode, execution ID and worker recorded | — | — | — | worker restart keeps CA and credentials |
 | Regression | Hermes blog ingestion, Wiki dispatch inactive, runner broker and metrics, sandbox, SearXNG Assistant | | | | |
 
-Owner prerequisites: SearXNG Basic user `n8n` (htpasswd, RUN-0110 step 6) and whether `n8n` gets its own gate share; the Firecrawl `n8n` token value into an n8n credential; an `n8n` entry with profile `static` in the Crawl4AI consumer list (AI-016); the shared free-plan Firecrawl cloud key as the n8n credential `hyhome-firecrawl-cloud` and n8n's share of the free allowance (minus a margin) for `CLOUD_CREDIT_LIMIT`; the Data Table; approval to merge #1508 and recreate main and worker after W3.
+Owner prerequisites: SearXNG Basic user `n8n` (htpasswd, RUN-0110 step 6) and whether `n8n` gets its own gate share; the Firecrawl `n8n` token value into an n8n credential; the existing Crawl4AI `n8n` token value into an n8n credential (the AI-016 entry already exists); the shared free-plan Firecrawl cloud key as the n8n credential `hyhome-firecrawl-cloud` and n8n's share of the free allowance (minus a margin) for `CLOUD_CREDIT_LIMIT`; the Data Table; approval to merge #1508 and recreate main and worker after W3.
 
 Consumer contract for D-CLIENT and D-WIKI: the gates, typed errors and timeouts above; diagnostic IDs for correlation; no automatic resend after `unknown`; the cloud fallback rule.
 
