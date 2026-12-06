@@ -146,6 +146,8 @@ services:
       traefik_metrics_net: {}
       kafbat_ui_metrics_net: {}
       mailpit_metrics_net: {}
+      # Firecrawl worker metrics through firecrawl-metrics-proxy (SPEC-0276 TSK-0044).
+      firecrawl_metrics_net: {}
       n8n_worker_metrics_net: {}
 
   loki:

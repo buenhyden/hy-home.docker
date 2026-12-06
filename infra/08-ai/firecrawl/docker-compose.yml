@@ -341,6 +341,46 @@ services:
       <<: *tier-label
       traefik.enable: 'false'
 
+  # Read-only worker metrics proxy (SPEC-0276 TSK-0044, D-OBS stage 2): forwards
+  # only GET /metrics on 3006 (NuQ worker), 3007 (prefetch) and 3008
+  # (reconciler) to firecrawl-api and listens on its firecrawl_metrics_net
+  # address only, so Prometheus never shares a network with the API.
+  firecrawl-metrics-proxy:
+    profiles:
+      - firecrawl
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-infra-readonly-low
+    image: python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
+    container_name: firecrawl-metrics-proxy
+    hostname: firecrawl-metrics-proxy
+    user: '65534:65534'
+    mem_limit: 64m
+    cpus: '0.10'
+    command: ['python', '/app/firecrawl_metrics_proxy.py', '10.250.57.2']
+    volumes:
+      - ./firecrawl_metrics_proxy.py:/app/firecrawl_metrics_proxy.py:ro
+    expose:
+      - '3006'
+      - '3007'
+      - '3008'
+    depends_on:
+      firecrawl-api:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'python', '-c', 'import socket; socket.create_connection(("10.250.57.2", 3006), 2).close()']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      firecrawl_data_net: {}
+      firecrawl_metrics_net:
+        ipv4_address: 10.250.57.2
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+
   firecrawl-gate:
     profiles:
       - firecrawl
