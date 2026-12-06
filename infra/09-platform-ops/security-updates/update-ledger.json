@@ -118,7 +118,7 @@
     },
     {
       "path": "infra/04-data/dev-db/docker-compose.yml",
-      "sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61"
+      "sha256": "244fc09fe3ca7c0155bb93c16af9510de7c3e61c55407b99fd9f73381bce87fd"
     },
     {
       "path": "infra/04-data/mng-db/docker-compose.yml",
@@ -130,7 +130,7 @@
     },
     {
       "path": "infra/04-data/qdrant/docker-compose.yml",
-      "sha256": "a508f4846c49845afa3eb1e438a9c0dfb0d402b06df6a519bb5689f82b5f7163"
+      "sha256": "2dbef9df704e9298d40213f33e28fce4c8cefa6d7fc4ea26dc14c246b8644576"
     },
     {
       "path": "infra/04-data/redisinsight/docker-compose.yml",
@@ -146,7 +146,7 @@
     },
     {
       "path": "infra/06-observability/docker-compose.yml",
-      "sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd"
+      "sha256": "85ff4c11ec73271cb3ba28f237b6780d75c75ea855c48d201556cbe6add44ba0"
     },
     {
       "path": "infra/06-observability/dozzle/docker-compose.yml",
@@ -2496,7 +2496,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo prometheus/alertmanager --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+      "source_input_sha256": "85ff4c11ec73271cb3ba28f237b6780d75c75ea855c48d201556cbe6add44ba0",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -2776,7 +2776,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates from SPEC-0204 TSK-0009.",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+      "source_input_sha256": "85ff4c11ec73271cb3ba28f237b6780d75c75ea855c48d201556cbe6add44ba0",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
@@ -3294,7 +3294,7 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates from SPEC-0204 TSK-0009.",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+      "source_input_sha256": "85ff4c11ec73271cb3ba28f237b6780d75c75ea855c48d201556cbe6add44ba0",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "ghcr.io/google/cadvisor:v0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916",
@@ -6529,7 +6529,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo NVIDIA/dcgm-exporter --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-10T07:19:46+09:00",
-      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+      "source_input_sha256": "85ff4c11ec73271cb3ba28f237b6780d75c75ea855c48d201556cbe6add44ba0",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -6734,7 +6734,7 @@
       "service": "dev-perf-provision",
       "scope": "root",
       "compose_file": "infra/04-data/dev-db/docker-compose.yml",
-      "current_declared": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+      "current_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
       "profiles_declared": [
         "quality-results"
       ],
@@ -6744,7 +6744,7 @@
       "latest_version": "18.7",
       "target_version": "18.7",
       "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
+      "checked_at": "2026-12-06T05:30:00+00:00",
       "release_url": "https://www.postgresql.org/versions.json",
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
@@ -6752,15 +6752,16 @@
       "platform": "UNKNOWN",
       "source_release_date": "2026-11-12",
       "advisory_urls": [
-        "https://www.postgresql.org/docs/18/release-18-7.html",
-        "https://www.postgresql.org/support/security/",
-        "https://pgbackrest.org/news.html",
         "https://api.github.com/repos/pgbackrest/pgbackrest/security-advisories?per_page=100",
         "https://api.github.com/repos/timescale/timescaledb/security-advisories?per_page=100",
+        "https://api.github.com/repos/timescale/timescaledb/security-advisories?state=published&per_page=100",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-44jh-j22r-33wq",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-fh8v-663w-79w9",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-hcfx-29v5-2rcw",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-vgp2-jj5c-828m",
+        "https://pgbackrest.org/news.html",
+        "https://www.postgresql.org/docs/18/release-18-7.html",
+        "https://www.postgresql.org/support/security/",
         "https://www.postgresql.org/versions.json"
       ],
       "applicability": "UNKNOWN",
@@ -6775,9 +6776,9 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-24T10:54:44.844868+00:00",
-        "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
-        "reason": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "discovered_at": "2026-12-06T12:24:12+09:00",
+        "next_validation_due": "2026-12-13T12:24:12+09:00",
+        "reason": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
         "service_owner_role": "Existing service owner named by current_public_assessment"
@@ -6795,8 +6796,8 @@
         "--format",
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
-      "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
+      "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00",
+      "source_input_sha256": "244fc09fe3ca7c0155bb93c16af9510de7c3e61c55407b99fd9f73381bce87fd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -6867,16 +6868,16 @@
         },
         "meaning": "Previous candidate metadata preserved. It does not bind the current target version/source; associated historical Native/build receipts are not promoted."
       },
-      "target_source_image": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+      "target_source_image": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
       "target_build_materials": [],
-      "target_declared_digest": "UNKNOWN",
-      "target_digest_evidence": "UNKNOWN: Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-      "candidate_evidence_scope": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "target_declared_digest": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "target_digest_evidence": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "candidate_evidence_scope": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
         "source_version": "18.7",
-        "source_image": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+        "source_image": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
         "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
+        "reason": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
       "historical_stable_lookup_observations": [
         {
@@ -6939,10 +6940,10 @@
         "remaining_latest_actions": [],
         "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
       },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
+      "reviewed_at": "2026-12-06T05:30:00+00:00",
       "decision": "not-affected",
       "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: PostgreSQL 18.7 (2026-11-12) is the latest 18.x minor; PostgreSQL publishes advisories only with the fixing minor, so none is open for 18.7. TimescaleDB 2.32.1 and pgBackRest 2.60.1 are their latest releases with no repository advisory. 19.0 is held by the owner's major-version decision.",
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261206_w2; full-image, base and transitive status remains unverified. Target 18.7 (timescaledb 2.32.2-pg18, 2026-12-01T17:49:19Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 4 published repository advisories covers 18.7 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. PostgreSQL stays 18.7; only the TimescaleDB base moves 2.32.1 to 2.32.2, and the extension update (ALTER EXTENSION timescaledb UPDATE) runs after a pgBackRest full backup at apply time.",
       "master_20261111_advisory_review": {
         "task": "SPEC-0212-TSK-0052",
         "reviewed_at": "2026-11-26T13:12:11.698275+00:00",
@@ -7033,13 +7034,16 @@
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/dev-perf-provision"
+      },
+      "sec01_fresh_review_20261206_w2": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261206_w2/services/dev-perf-provision"
       }
     },
     {
       "service": "dev-pg",
       "scope": "root",
       "compose_file": "infra/04-data/dev-db/docker-compose.yml",
-      "current_declared": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+      "current_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
       "profiles_declared": [
         "dev-data",
         "analytics-engineering",
@@ -7069,7 +7073,7 @@
       "latest_version": "18.7",
       "target_version": "18.7",
       "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
+      "checked_at": "2026-12-06T05:30:00+00:00",
       "release_url": "https://www.postgresql.org/versions.json",
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
@@ -7077,15 +7081,16 @@
       "platform": "UNKNOWN",
       "source_release_date": "2026-11-12",
       "advisory_urls": [
-        "https://www.postgresql.org/docs/18/release-18-7.html",
-        "https://www.postgresql.org/support/security/",
-        "https://pgbackrest.org/news.html",
         "https://api.github.com/repos/pgbackrest/pgbackrest/security-advisories?per_page=100",
         "https://api.github.com/repos/timescale/timescaledb/security-advisories?per_page=100",
+        "https://api.github.com/repos/timescale/timescaledb/security-advisories?state=published&per_page=100",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-44jh-j22r-33wq",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-fh8v-663w-79w9",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-hcfx-29v5-2rcw",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-vgp2-jj5c-828m",
+        "https://pgbackrest.org/news.html",
+        "https://www.postgresql.org/docs/18/release-18-7.html",
+        "https://www.postgresql.org/support/security/",
         "https://www.postgresql.org/versions.json"
       ],
       "applicability": "UNKNOWN",
@@ -7100,9 +7105,9 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-24T10:54:44.844868+00:00",
-        "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
-        "reason": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "discovered_at": "2026-12-06T12:24:12+09:00",
+        "next_validation_due": "2026-12-13T12:24:12+09:00",
+        "reason": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
         "service_owner_role": "Existing service owner named by current_public_assessment"
@@ -7120,12 +7125,12 @@
         "buildx",
         "imagetools",
         "inspect",
-        "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+        "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
         "--format",
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
-      "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
+      "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00",
+      "source_input_sha256": "244fc09fe3ca7c0155bb93c16af9510de7c3e61c55407b99fd9f73381bce87fd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -7250,10 +7255,10 @@
         "remaining_latest_actions": [],
         "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
       },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
+      "reviewed_at": "2026-12-06T05:30:00+00:00",
       "decision": "not-affected",
       "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: PostgreSQL 18.7 (2026-11-12) is the latest 18.x minor; PostgreSQL publishes advisories only with the fixing minor, so none is open for 18.7. TimescaleDB 2.32.1 and pgBackRest 2.60.1 are their latest releases with no repository advisory. 19.0 is held by the owner's major-version decision.",
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261206_w2; full-image, base and transitive status remains unverified. Target 18.7 (timescaledb 2.32.2-pg18, 2026-12-01T17:49:19Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 4 published repository advisories covers 18.7 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. PostgreSQL stays 18.7; only the TimescaleDB base moves 2.32.1 to 2.32.2, and the extension update (ALTER EXTENSION timescaledb UPDATE) runs after a pgBackRest full backup at apply time.",
       "master_20261111_advisory_review": {
         "task": "SPEC-0212-TSK-0052",
         "reviewed_at": "2026-11-26T13:12:12.912939+00:00",
@@ -7338,22 +7343,25 @@
       "master_20261111_artifact_review": {
         "security_ref": "release-lookups.json#/master_20261111_artifact_review/patch_resolved/dev-pg"
       },
-      "target_declared_digest": "UNKNOWN",
+      "target_declared_digest": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "upstream_reported_tag": "UNKNOWN",
-      "target_source_image": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
-      "target_digest_evidence": "UNKNOWN: Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-      "candidate_evidence_scope": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "target_source_image": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
+      "target_digest_evidence": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "candidate_evidence_scope": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
         "source_version": "18.7",
-        "source_image": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+        "source_image": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
         "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
+        "reason": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
       "sec01_fresh_review_20261127": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261127/services/dev-pg"
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/dev-pg"
+      },
+      "sec01_fresh_review_20261206_w2": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261206_w2/services/dev-pg"
       }
     },
     {
@@ -7436,7 +7444,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-27T00:00:25+09:00",
-      "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
+      "source_input_sha256": "244fc09fe3ca7c0155bb93c16af9510de7c3e61c55407b99fd9f73381bce87fd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -7642,7 +7650,7 @@
       "service": "dev-pg-monitor-provision",
       "scope": "root",
       "compose_file": "infra/04-data/dev-db/docker-compose.yml",
-      "current_declared": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+      "current_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
       "profiles_declared": [
         "dev-data",
         "analytics-engineering",
@@ -7669,7 +7677,7 @@
       "latest_version": "18.7",
       "target_version": "18.7",
       "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
+      "checked_at": "2026-12-06T05:30:00+00:00",
       "release_url": "https://www.postgresql.org/versions.json",
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
@@ -7677,15 +7685,16 @@
       "platform": "UNKNOWN",
       "source_release_date": "2026-11-12",
       "advisory_urls": [
-        "https://www.postgresql.org/docs/18/release-18-7.html",
-        "https://www.postgresql.org/support/security/",
-        "https://pgbackrest.org/news.html",
         "https://api.github.com/repos/pgbackrest/pgbackrest/security-advisories?per_page=100",
         "https://api.github.com/repos/timescale/timescaledb/security-advisories?per_page=100",
+        "https://api.github.com/repos/timescale/timescaledb/security-advisories?state=published&per_page=100",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-44jh-j22r-33wq",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-fh8v-663w-79w9",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-hcfx-29v5-2rcw",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-vgp2-jj5c-828m",
+        "https://pgbackrest.org/news.html",
+        "https://www.postgresql.org/docs/18/release-18-7.html",
+        "https://www.postgresql.org/support/security/",
         "https://www.postgresql.org/versions.json"
       ],
       "applicability": "UNKNOWN",
@@ -7700,9 +7709,9 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-24T10:54:44.844868+00:00",
-        "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
-        "reason": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "discovered_at": "2026-12-06T12:24:12+09:00",
+        "next_validation_due": "2026-12-13T12:24:12+09:00",
+        "reason": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
         "service_owner_role": "Existing service owner named by current_public_assessment"
@@ -7724,8 +7733,8 @@
         "--format",
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
-      "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
+      "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00",
+      "source_input_sha256": "244fc09fe3ca7c0155bb93c16af9510de7c3e61c55407b99fd9f73381bce87fd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -7796,16 +7805,16 @@
         },
         "meaning": "Previous candidate metadata preserved. It does not bind the current target version/source; associated historical Native/build receipts are not promoted."
       },
-      "target_source_image": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+      "target_source_image": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
       "target_build_materials": [],
-      "target_declared_digest": "UNKNOWN",
-      "target_digest_evidence": "UNKNOWN: Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-      "candidate_evidence_scope": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "target_declared_digest": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "target_digest_evidence": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "candidate_evidence_scope": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
         "source_version": "18.7",
-        "source_image": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+        "source_image": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
         "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
+        "reason": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
       "historical_stable_lookup_observations": [
         {
@@ -7868,10 +7877,10 @@
         "remaining_latest_actions": [],
         "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
       },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
+      "reviewed_at": "2026-12-06T05:30:00+00:00",
       "decision": "not-affected",
       "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: PostgreSQL 18.7 (2026-11-12) is the latest 18.x minor; PostgreSQL publishes advisories only with the fixing minor, so none is open for 18.7. TimescaleDB 2.32.1 and pgBackRest 2.60.1 are their latest releases with no repository advisory. 19.0 is held by the owner's major-version decision.",
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261206_w2; full-image, base and transitive status remains unverified. Target 18.7 (timescaledb 2.32.2-pg18, 2026-12-01T17:49:19Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 4 published repository advisories covers 18.7 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. PostgreSQL stays 18.7; only the TimescaleDB base moves 2.32.1 to 2.32.2, and the extension update (ALTER EXTENSION timescaledb UPDATE) runs after a pgBackRest full backup at apply time.",
       "master_20261111_advisory_review": {
         "task": "SPEC-0212-TSK-0052",
         "reviewed_at": "2026-11-26T13:12:14.854621+00:00",
@@ -7962,13 +7971,16 @@
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/dev-pg-monitor-provision"
+      },
+      "sec01_fresh_review_20261206_w2": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261206_w2/services/dev-pg-monitor-provision"
       }
     },
     {
       "service": "dev-pg-windows-reader-provision",
       "scope": "root",
       "compose_file": "infra/04-data/dev-db/docker-compose.yml",
-      "current_declared": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+      "current_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
       "profiles_declared": [
         "dev-data",
         "analytics-engineering",
@@ -7981,7 +7993,7 @@
       "latest_version": "18.7",
       "target_version": "18.7",
       "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
+      "checked_at": "2026-12-06T05:30:00+00:00",
       "release_url": "https://www.postgresql.org/versions.json",
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
@@ -7989,15 +8001,16 @@
       "platform": "UNKNOWN",
       "source_release_date": "2026-11-12",
       "advisory_urls": [
-        "https://www.postgresql.org/docs/18/release-18-7.html",
-        "https://www.postgresql.org/support/security/",
-        "https://pgbackrest.org/news.html",
         "https://api.github.com/repos/pgbackrest/pgbackrest/security-advisories?per_page=100",
         "https://api.github.com/repos/timescale/timescaledb/security-advisories?per_page=100",
+        "https://api.github.com/repos/timescale/timescaledb/security-advisories?state=published&per_page=100",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-44jh-j22r-33wq",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-fh8v-663w-79w9",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-hcfx-29v5-2rcw",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-vgp2-jj5c-828m",
+        "https://pgbackrest.org/news.html",
+        "https://www.postgresql.org/docs/18/release-18-7.html",
+        "https://www.postgresql.org/support/security/",
         "https://www.postgresql.org/versions.json"
       ],
       "applicability": "UNKNOWN",
@@ -8012,9 +8025,9 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-24T10:54:44.844868+00:00",
-        "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
-        "reason": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "discovered_at": "2026-12-06T12:24:12+09:00",
+        "next_validation_due": "2026-12-13T12:24:12+09:00",
+        "reason": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
         "service_owner_role": "Existing service owner named by current_public_assessment"
@@ -8036,8 +8049,8 @@
         "--format",
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
-      "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
+      "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00",
+      "source_input_sha256": "244fc09fe3ca7c0155bb93c16af9510de7c3e61c55407b99fd9f73381bce87fd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -8108,16 +8121,16 @@
         },
         "meaning": "Previous candidate metadata preserved. It does not bind the current target version/source; associated historical Native/build receipts are not promoted."
       },
-      "target_source_image": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+      "target_source_image": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
       "target_build_materials": [],
-      "target_declared_digest": "UNKNOWN",
-      "target_digest_evidence": "UNKNOWN: Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-      "candidate_evidence_scope": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "target_declared_digest": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "target_digest_evidence": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "candidate_evidence_scope": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
         "source_version": "18.7",
-        "source_image": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+        "source_image": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
         "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
+        "reason": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
       "historical_stable_lookup_observations": [
         {
@@ -8180,10 +8193,10 @@
         "remaining_latest_actions": [],
         "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
       },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
+      "reviewed_at": "2026-12-06T05:30:00+00:00",
       "decision": "not-affected",
       "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: PostgreSQL 18.7 (2026-11-12) is the latest 18.x minor; PostgreSQL publishes advisories only with the fixing minor, so none is open for 18.7. TimescaleDB 2.32.1 and pgBackRest 2.60.1 are their latest releases with no repository advisory. 19.0 is held by the owner's major-version decision.",
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261206_w2; full-image, base and transitive status remains unverified. Target 18.7 (timescaledb 2.32.2-pg18, 2026-12-01T17:49:19Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 4 published repository advisories covers 18.7 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. PostgreSQL stays 18.7; only the TimescaleDB base moves 2.32.1 to 2.32.2, and the extension update (ALTER EXTENSION timescaledb UPDATE) runs after a pgBackRest full backup at apply time.",
       "master_20261111_advisory_review": {
         "task": "SPEC-0212-TSK-0052",
         "reviewed_at": "2026-11-26T13:12:14.854621+00:00",
@@ -8274,13 +8287,16 @@
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/dev-pg-windows-reader-provision"
+      },
+      "sec01_fresh_review_20261206_w2": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261206_w2/services/dev-pg-windows-reader-provision"
       }
     },
     {
       "service": "dev-platform-provision",
       "scope": "root",
       "compose_file": "infra/04-data/dev-db/docker-compose.yml",
-      "current_declared": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+      "current_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
       "profiles_declared": [
         "analytics-engineering",
         "cdc"
@@ -8291,7 +8307,7 @@
       "latest_version": "18.7",
       "target_version": "18.7",
       "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
+      "checked_at": "2026-12-06T05:30:00+00:00",
       "release_url": "https://www.postgresql.org/versions.json",
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
@@ -8299,15 +8315,16 @@
       "platform": "UNKNOWN",
       "source_release_date": "2026-11-12",
       "advisory_urls": [
-        "https://www.postgresql.org/docs/18/release-18-7.html",
-        "https://www.postgresql.org/support/security/",
-        "https://pgbackrest.org/news.html",
         "https://api.github.com/repos/pgbackrest/pgbackrest/security-advisories?per_page=100",
         "https://api.github.com/repos/timescale/timescaledb/security-advisories?per_page=100",
+        "https://api.github.com/repos/timescale/timescaledb/security-advisories?state=published&per_page=100",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-44jh-j22r-33wq",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-fh8v-663w-79w9",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-hcfx-29v5-2rcw",
         "https://github.com/timescale/timescaledb/security/advisories/GHSA-vgp2-jj5c-828m",
+        "https://pgbackrest.org/news.html",
+        "https://www.postgresql.org/docs/18/release-18-7.html",
+        "https://www.postgresql.org/support/security/",
         "https://www.postgresql.org/versions.json"
       ],
       "applicability": "UNKNOWN",
@@ -8322,9 +8339,9 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-24T10:54:44.844868+00:00",
-        "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
-        "reason": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "discovered_at": "2026-12-06T12:24:12+09:00",
+        "next_validation_due": "2026-12-13T12:24:12+09:00",
+        "reason": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
         "service_owner_role": "Existing service owner named by current_public_assessment"
@@ -8342,8 +8359,8 @@
         "--format",
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
-      "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
+      "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00",
+      "source_input_sha256": "244fc09fe3ca7c0155bb93c16af9510de7c3e61c55407b99fd9f73381bce87fd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -8414,16 +8431,16 @@
         },
         "meaning": "Previous candidate metadata preserved. It does not bind the current target version/source; associated historical Native/build receipts are not promoted."
       },
-      "target_source_image": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+      "target_source_image": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
       "target_build_materials": [],
-      "target_declared_digest": "UNKNOWN",
-      "target_digest_evidence": "UNKNOWN: Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-      "candidate_evidence_scope": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "target_declared_digest": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "target_digest_evidence": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "candidate_evidence_scope": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
         "source_version": "18.7",
-        "source_image": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+        "source_image": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
         "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
+        "reason": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
       "historical_stable_lookup_observations": [
         {
@@ -8486,10 +8503,10 @@
         "remaining_latest_actions": [],
         "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
       },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
+      "reviewed_at": "2026-12-06T05:30:00+00:00",
       "decision": "not-affected",
       "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: PostgreSQL 18.7 (2026-11-12) is the latest 18.x minor; PostgreSQL publishes advisories only with the fixing minor, so none is open for 18.7. TimescaleDB 2.32.1 and pgBackRest 2.60.1 are their latest releases with no repository advisory. 19.0 is held by the owner's major-version decision.",
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261206_w2; full-image, base and transitive status remains unverified. Target 18.7 (timescaledb 2.32.2-pg18, 2026-12-01T17:49:19Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 4 published repository advisories covers 18.7 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. PostgreSQL stays 18.7; only the TimescaleDB base moves 2.32.1 to 2.32.2, and the extension update (ALTER EXTENSION timescaledb UPDATE) runs after a pgBackRest full backup at apply time.",
       "master_20261111_advisory_review": {
         "task": "SPEC-0212-TSK-0052",
         "reviewed_at": "2026-11-26T13:12:16.112429+00:00",
@@ -8580,6 +8597,9 @@
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/dev-platform-provision"
+      },
+      "sec01_fresh_review_20261206_w2": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261206_w2/services/dev-platform-provision"
       }
     },
     {
@@ -8654,7 +8674,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo valkey-io/valkey --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
+      "source_input_sha256": "244fc09fe3ca7c0155bb93c16af9510de7c3e61c55407b99fd9f73381bce87fd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -9037,7 +9057,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo oliver006/redis_exporter --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
+      "source_input_sha256": "244fc09fe3ca7c0155bb93c16af9510de7c3e61c55407b99fd9f73381bce87fd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: prior running observations retained; current SOURCE does not prove HOME rollout",
       "target_source_image": "oliver006/redis_exporter:v1.99.0-alpine@sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e",
@@ -9909,7 +9929,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo TwiN/gatus --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T12:32:48.266573+00:00",
-      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+      "source_input_sha256": "85ff4c11ec73271cb3ba28f237b6780d75c75ea855c48d201556cbe6add44ba0",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -10540,7 +10560,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo grafana/grafana --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T08:27:55+09:00",
-      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+      "source_input_sha256": "85ff4c11ec73271cb3ba28f237b6780d75c75ea855c48d201556cbe6add44ba0",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101",
@@ -10828,7 +10848,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+      "source_input_sha256": "85ff4c11ec73271cb3ba28f237b6780d75c75ea855c48d201556cbe6add44ba0",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -12997,7 +13017,7 @@
       "service": "loki",
       "scope": "root",
       "compose_file": "infra/06-observability/docker-compose.yml",
-      "current_declared": "hy/loki:3.7.10-seaweedfs",
+      "current_declared": "hy/loki:3.7.11-seaweedfs",
       "profiles_declared": [
         "obs",
         "logs"
@@ -13023,9 +13043,9 @@
       ],
       "runtime_presence": "OBSERVED",
       "latest_version": "3.7.11",
-      "target_version": "3.7.10",
+      "target_version": "3.7.11",
       "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
+      "checked_at": "2026-12-06T05:30:00+00:00",
       "release_url": "https://github.com/grafana/loki/releases/tag/v3.7.11",
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
@@ -13034,10 +13054,11 @@
       "source_release_date": "2026-11-27",
       "advisory_urls": [
         "https://api.github.com/repos/grafana/loki/security-advisories?per_page=100&page=1",
+        "https://api.github.com/repos/grafana/loki/security-advisories?per_page=100&state=published",
+        "https://api.github.com/repos/grafana/loki/security-advisories?state=published&per_page=100",
         "https://github.com/grafana/loki/pull/24806",
         "https://grafana.com/security/security-advisories/cve-2026-21726/",
-        "https://grafana.com/security/security-advisories/cve-2026-21729/",
-        "https://api.github.com/repos/grafana/loki/security-advisories?per_page=100&state=published"
+        "https://grafana.com/security/security-advisories/cve-2026-21729/"
       ],
       "applicability": "UNKNOWN",
       "support_end": "UNKNOWN",
@@ -13051,8 +13072,8 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-27T20:26:53+09:00",
-        "next_validation_due": "2026-12-04T20:26:53+09:00",
+        "discovered_at": "2026-12-06T12:24:12+09:00",
+        "next_validation_due": "2026-12-13T12:24:12+09:00",
         "reason": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
@@ -13068,8 +13089,8 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo grafana/loki --json tagName,publishedAt,isPrerelease,url",
-      "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+      "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00",
+      "source_input_sha256": "85ff4c11ec73271cb3ba28f237b6780d75c75ea855c48d201556cbe6add44ba0",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -13134,14 +13155,14 @@
         },
         "meaning": "Previous candidate metadata preserved. It does not bind the current target version/source; associated historical Native/build receipts are not promoted."
       },
-      "target_source_image": "hy/loki:3.7.10-seaweedfs",
+      "target_source_image": "hy/loki:3.7.11-seaweedfs",
       "target_build_materials": [],
       "target_declared_digest": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "target_digest_evidence": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "candidate_evidence_scope": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
-        "source_version": "3.7.10",
-        "source_image": "hy/loki:3.7.10-seaweedfs",
+        "source_version": "3.7.11",
+        "source_image": "hy/loki:3.7.11-seaweedfs",
         "status": "UNBOUND_CURRENT_TARGET",
         "reason": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
@@ -13203,17 +13224,17 @@
         ],
         "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
       },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
+      "reviewed_at": "2026-12-06T05:30:00+00:00",
       "decision": "not-affected",
       "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: No advisory is published; 3.7.11 (2026-11-27) is newer than the 7-day age.",
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261206_w2; full-image, base and transitive status remains unverified. Target 3.7.11 (v3.7.11, 2026-11-27T15:03:37Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 0 published repository advisories covers 3.7.11 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. The local image is rebuilt from the new base with the SeaweedFS patch kept.",
       "master_20261111_advisory_review": {
         "task": "SPEC-0212-TSK-0052",
         "reviewed_at": "2026-11-27T12:45:00+00:00",
         "reviewed_subject": {
-          "declaration": "hy/loki:3.7.10-seaweedfs",
-          "source_input_sha256": "9c0e2e2a44b5c56d3be7ea3e73f3da34d10cd163e47571245848c9f6899f7eba",
-          "assessment_version": "3.7.10",
+          "declaration": "hy/loki:3.7.11-seaweedfs",
+          "source_input_sha256": "8fc79733f14ae63186a9c6a34540399999b87cd9c63ae988b7fa0fca4dda0945",
+          "assessment_version": "3.7.11",
           "version_binding_note": "Use this named component/source binding, not an unrelated candidate or base-image receipt; runtime contents were not newly inspected."
         },
         "security_applicability": "NOT_AFFECTED",
@@ -13285,6 +13306,9 @@
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/loki"
+      },
+      "sec01_fresh_review_20261206_w2": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261206_w2/services/loki"
       }
     },
     {
@@ -18707,7 +18731,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo prometheus/node_exporter --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+      "source_input_sha256": "85ff4c11ec73271cb3ba28f237b6780d75c75ea855c48d201556cbe6add44ba0",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -21757,7 +21781,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run the owner steps in SPEC-0204-TSK-0021: approved pull, offline scan, promtool checks, HOME recreation.",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+      "source_input_sha256": "85ff4c11ec73271cb3ba28f237b6780d75c75ea855c48d201556cbe6add44ba0",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
@@ -22049,7 +22073,7 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates from SPEC-0204 TSK-0009.",
       "source_refreshed_at": "2026-11-10T11:20:38+00:00",
-      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+      "source_input_sha256": "85ff4c11ec73271cb3ba28f237b6780d75c75ea855c48d201556cbe6add44ba0",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "prom/pushgateway:v1.11.5@sha256:bf6442633f6129d3e3f9861fa14c77bc012d74b33a1dd213d7b458b89ce3cc5d",
@@ -22312,7 +22336,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates from SPEC-0204 TSK-0009.",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+      "source_input_sha256": "85ff4c11ec73271cb3ba28f237b6780d75c75ea855c48d201556cbe6add44ba0",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "grafana/pyroscope:2.4.4@sha256:288da0b9b73193b5aee0843b6f1f5d033ee697d4afa280efb95de338d1409870",
@@ -22500,7 +22524,7 @@
       "service": "qdrant",
       "scope": "root",
       "compose_file": "infra/04-data/qdrant/docker-compose.yml",
-      "current_declared": "qdrant/qdrant:v1.20.2-unprivileged@sha256:f60765106f26981dabc593d88fe4d0c8138893442c7c59d62257390891b65277",
+      "current_declared": "qdrant/qdrant:v1.20.3-unprivileged@sha256:0a1e0b01002a7d5d4f5f4d8a6e04ab2df7ae42f796ff1483e2dfc4b8c2aa0dc3",
       "profiles_declared": [
         "ai",
         "ai-llm",
@@ -22523,10 +22547,10 @@
         }
       ],
       "runtime_presence": "OBSERVED",
-      "latest_version": "1.20.2",
-      "target_version": "1.20.2",
+      "latest_version": "1.20.3",
+      "target_version": "1.20.3",
       "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
+      "checked_at": "2026-12-06T05:30:00+00:00",
       "release_url": "https://github.com/qdrant/qdrant/releases/tag/v1.20.2",
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
@@ -22535,10 +22559,11 @@
       "source_release_date": "2026-11-16",
       "advisory_urls": [
         "https://api.github.com/repos/qdrant/qdrant/security-advisories?per_page=100",
-        "https://github.com/qdrant/qdrant/security/advisories/GHSA-frc7-44gm-99qq",
+        "https://api.github.com/repos/qdrant/qdrant/security-advisories?per_page=100&state=published",
+        "https://api.github.com/repos/qdrant/qdrant/security-advisories?state=published&per_page=100",
         "https://github.com/qdrant/qdrant/security/advisories/GHSA-3gph-6c29-p29v",
         "https://github.com/qdrant/qdrant/security/advisories/GHSA-f632-vm87-2m2f",
-        "https://api.github.com/repos/qdrant/qdrant/security-advisories?per_page=100&state=published"
+        "https://github.com/qdrant/qdrant/security/advisories/GHSA-frc7-44gm-99qq"
       ],
       "applicability": "UNKNOWN",
       "support_end": "UNKNOWN",
@@ -22552,8 +22577,8 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-26T18:16:52+09:00",
-        "next_validation_due": "2026-12-03T18:16:52+09:00",
+        "discovered_at": "2026-12-06T12:24:12+09:00",
+        "next_validation_due": "2026-12-13T12:24:12+09:00",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
@@ -22569,11 +22594,11 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates from SPEC-0204 TSK-0009.",
-      "source_refreshed_at": "2026-11-26T18:16:52+09:00",
-      "source_input_sha256": "a508f4846c49845afa3eb1e438a9c0dfb0d402b06df6a519bb5689f82b5f7163",
+      "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00",
+      "source_input_sha256": "2dbef9df704e9298d40213f33e28fce4c8cefa6d7fc4ea26dc14c246b8644576",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
-      "target_source_image": "qdrant/qdrant:v1.20.2-unprivileged@sha256:f60765106f26981dabc593d88fe4d0c8138893442c7c59d62257390891b65277",
+      "target_source_image": "qdrant/qdrant:v1.20.3-unprivileged@sha256:0a1e0b01002a7d5d4f5f4d8a6e04ab2df7ae42f796ff1483e2dfc4b8c2aa0dc3",
       "target_declared_digest": "UNKNOWN",
       "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "security_warning_review": {
@@ -22696,10 +22721,10 @@
         ],
         "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
       },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
+      "reviewed_at": "2026-12-06T05:30:00+00:00",
       "decision": "not-affected",
       "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 1.20.2 is the latest release and above every fixed version of the three repository advisories.",
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261206_w2; full-image, base and transitive status remains unverified. Target 1.20.3 (v1.20.3, 2026-12-01T12:51:01Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 3 published repository advisories covers 1.20.3 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. A collection snapshot is copied off the volume before the apply.",
       "current_version": "1.19.2",
       "candidate_version": "1.20.0",
       "master_20261111_advisory_review": {
@@ -22787,8 +22812,8 @@
       },
       "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
-        "source_version": "1.20.2",
-        "source_image": "qdrant/qdrant:v1.20.2-unprivileged@sha256:f60765106f26981dabc593d88fe4d0c8138893442c7c59d62257390891b65277",
+        "source_version": "1.20.3",
+        "source_image": "qdrant/qdrant:v1.20.3-unprivileged@sha256:0a1e0b01002a7d5d4f5f4d8a6e04ab2df7ae42f796ff1483e2dfc4b8c2aa0dc3",
         "status": "UNBOUND_CURRENT_TARGET",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
@@ -22797,6 +22822,9 @@
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/qdrant"
+      },
+      "sec01_fresh_review_20261206_w2": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261206_w2/services/qdrant"
       }
     },
     {
@@ -26871,7 +26899,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo grafana/tempo --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+      "source_input_sha256": "85ff4c11ec73271cb3ba28f237b6780d75c75ea855c48d201556cbe6add44ba0",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: prior running observations retained; current SOURCE does not prove HOME rollout",
       "target_source_image": "hy/tempo:3.1.1-seaweedfs",
@@ -67371,6 +67399,519 @@
       "meaning": "3 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 18 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance. crawl4ai-loopback (the 127.0.0.1:11235 forwarder for the Linux Hermes) was removed from the root Compose census after Hermes moved to server B (SPEC-0276 TSK-0036); removed_services records it, and its reviews and observations stay as history.",
       "removed_services": [
         "crawl4ai-loopback"
+      ]
+    },
+    {
+      "source_revision": "493fd381e9e2803c5c5589ac7c49749c4e2337cd",
+      "refreshed_at": "2026-12-06T06:01:59.026480+00:00",
+      "revision_scope": "Renovate-proposed image pins and Compose file hash re-binding",
+      "input_manifest_sha256": "bc4459e97395fa5013305621d949bfbae52148248cfa40626dc1ce98445b39b9",
+      "previous_include_inputs": [
+        {
+          "path": "docker-compose.yml",
+          "sha256": "173486e60f4c3c888472d517075d7348116be97e33b29b21fd9cf778f34ad0d2"
+        },
+        {
+          "path": "infra/01-gateway/traefik/docker-compose.yml",
+          "sha256": "a9793c883756074eaf8de8dbeba25c5a801da0b0f0476a90b935966c983b6ac9"
+        },
+        {
+          "path": "infra/02-auth/keycloak/docker-compose.yml",
+          "sha256": "73d5754c0a0d6419bb8399a35104a2e06b59965a18256e1dcbf0ec2b6d00654a"
+        },
+        {
+          "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "sha256": "cf8d6630cc62434cdf75bae74eba8523bc4dc294f5083c107918a825fa408b11"
+        },
+        {
+          "path": "infra/03-security/openbao/docker-compose.yml",
+          "sha256": "38315da1ec4221642f71fa715ffd4babfb9b1cabbd5876b8c49cddbe59af9344"
+        },
+        {
+          "path": "infra/04-data/dev-db/docker-compose.yml",
+          "sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61"
+        },
+        {
+          "path": "infra/04-data/mng-db/docker-compose.yml",
+          "sha256": "86dbbfb4d36e7c76614ad80e8326bb4699555020d77d61bb7b92a92bb7709d47"
+        },
+        {
+          "path": "infra/04-data/neo4j/docker-compose.yml",
+          "sha256": "f7cf17b4fa054c88a792d2a07e1315a5dd62b0e3b7046cfb71a8acd955ba71ec"
+        },
+        {
+          "path": "infra/04-data/qdrant/docker-compose.yml",
+          "sha256": "a508f4846c49845afa3eb1e438a9c0dfb0d402b06df6a519bb5689f82b5f7163"
+        },
+        {
+          "path": "infra/04-data/redisinsight/docker-compose.yml",
+          "sha256": "e412758d283dde8c971019118c30e416054e40b142e13f99a6e9b61f2f12386f"
+        },
+        {
+          "path": "infra/04-data/seaweedfs/docker-compose.yml",
+          "sha256": "e10d2e3da71f1284dfaca69bd3a80fd26b2d9b6ebddad0f70f9c463251ff9437"
+        },
+        {
+          "path": "infra/05-messaging/kafka/docker-compose.yml",
+          "sha256": "23a19a94776348b529518a8d332e7ea640e29b1d1960f788eaa88ff1086d130f"
+        },
+        {
+          "path": "infra/06-observability/docker-compose.yml",
+          "sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd"
+        },
+        {
+          "path": "infra/06-observability/dozzle/docker-compose.yml",
+          "sha256": "96a21f2c29f548bd66d460908d7ae4af1af7404b6d71ef6437407b8421047e21"
+        },
+        {
+          "path": "infra/07-workflow/airflow/docker-compose.yml",
+          "sha256": "7cdccd373a8e6abf6dc689157ad895cdd524bfbdb3ad8187b1cd1795d82782e2"
+        },
+        {
+          "path": "infra/07-workflow/n8n/docker-compose.yml",
+          "sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169"
+        },
+        {
+          "path": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "sha256": "1e9e5dae038c15815142935f8613ca768fe7be78f281aa2752275e24717a9053"
+        },
+        {
+          "path": "infra/08-ai/firecrawl/docker-compose.yml",
+          "sha256": "5f848d8f9504c57cc58236b1eff662c51d009a9466eece65f5532f0363ca2bb5"
+        },
+        {
+          "path": "infra/08-ai/mlflow/docker-compose.yml",
+          "sha256": "caed97453a7510cb474b3aaaac60ab9bf53ffc52eaace0acd43e178bcb39d47f"
+        },
+        {
+          "path": "infra/08-ai/ollama/docker-compose.yml",
+          "sha256": "9a4e7ecac13680d6b37db4617ea29919374e32559b5403ffa2ea56be2f12d51f"
+        },
+        {
+          "path": "infra/08-ai/searxng/docker-compose.yml",
+          "sha256": "255edbf1cc6fc5b432017d615881a72408080fe4582bebc4928083f90d6b9ecb"
+        },
+        {
+          "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "sha256": "1fad76afccf561d2092a7b88c5ac6465f2eb01a61d626fd3397e0de350d7b8a5"
+        },
+        {
+          "path": "infra/09-platform-ops/registry/docker-compose.yml",
+          "sha256": "98e681a4eb880c91c53d6bf12aed954f43ae7b581e990a146b11fb9696183f3c"
+        },
+        {
+          "path": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "sha256": "61701c93f2e2241805cfd5cb9680864277a4373551e95785513d2a5035d85c30"
+        },
+        {
+          "path": "infra/09-platform-ops/restic/docker-compose.yml",
+          "sha256": "d0952688865932aac166ce475beb4ebbe4dfa2d77f56468e6e31a0c91a8cd0f6"
+        },
+        {
+          "path": "infra/11-quality/conftest/docker-compose.yml",
+          "sha256": "e4f83ff4965bd09fe580bf0651b7e81ced7924e31336e59d19e4e65d2e0c7da7"
+        },
+        {
+          "path": "infra/11-quality/k6/docker-compose.yml",
+          "sha256": "ed78b305f3b3a20a02817c57938aa4b976618175006313ba70d5a3f80e21e455"
+        },
+        {
+          "path": "infra/11-quality/mailpit/docker-compose.yml",
+          "sha256": "101e55ec56579367f1655663eb4dd0dcd7d2594c87d3e68d4b31f570d1af4f77"
+        },
+        {
+          "path": "infra/11-quality/pact-broker/docker-compose.yml",
+          "sha256": "4b8cbc3dd32d0ec322fff6b08367ce9bed54465e60d9fa02707ec8f01f33023d"
+        },
+        {
+          "path": "infra/11-quality/wiremock/docker-compose.yml",
+          "sha256": "2db0e30ac05c10278f8d949a45cc5fdc208c54cc901cb4f6154b6775e2999445"
+        },
+        {
+          "path": "infra/13-experience/storybook/docker-compose.yml",
+          "sha256": "6527114dd8f9ef2dac5436f2a5828d5ddfb12c88df665ad6d17135c6fedd258f"
+        }
+      ],
+      "changed_inputs": [
+        "infra/04-data/dev-db/docker-compose.yml",
+        "infra/04-data/qdrant/docker-compose.yml",
+        "infra/06-observability/docker-compose.yml"
+      ],
+      "previous_service_source_bindings": [
+        {
+          "service": "alertmanager",
+          "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "alloy",
+          "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+          "source_refreshed_at": "2026-11-24T16:21:46+09:00"
+        },
+        {
+          "service": "cadvisor",
+          "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+          "source_refreshed_at": "2026-11-24T16:21:46+09:00"
+        },
+        {
+          "service": "dcgm-exporter",
+          "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+          "source_refreshed_at": "2026-11-10T07:19:46+09:00"
+        },
+        {
+          "service": "dev-perf-provision",
+          "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "dev-pg",
+          "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "dev-pg-exporter",
+          "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
+          "source_refreshed_at": "2026-11-27T00:00:25+09:00"
+        },
+        {
+          "service": "dev-pg-monitor-provision",
+          "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "dev-pg-windows-reader-provision",
+          "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "dev-platform-provision",
+          "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "dev-valkey",
+          "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "dev-valkey-exporter",
+          "source_input_sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "gatus",
+          "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+          "source_refreshed_at": "2026-11-27T12:32:48.266573+00:00"
+        },
+        {
+          "service": "grafana",
+          "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+          "source_refreshed_at": "2026-11-27T08:27:55+09:00"
+        },
+        {
+          "service": "grafana-db-provision",
+          "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+          "source_refreshed_at": "2026-11-24T16:21:46+09:00"
+        },
+        {
+          "service": "loki",
+          "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        },
+        {
+          "service": "node-exporter",
+          "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+          "source_refreshed_at": "2026-11-24T16:21:46+09:00"
+        },
+        {
+          "service": "prometheus",
+          "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+          "source_refreshed_at": "2026-11-24T16:21:46+09:00"
+        },
+        {
+          "service": "pushgateway",
+          "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+          "source_refreshed_at": "2026-11-10T11:20:38+00:00"
+        },
+        {
+          "service": "pyroscope",
+          "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+          "source_refreshed_at": "2026-11-24T16:21:46+09:00"
+        },
+        {
+          "service": "qdrant",
+          "source_input_sha256": "a508f4846c49845afa3eb1e438a9c0dfb0d402b06df6a519bb5689f82b5f7163",
+          "source_refreshed_at": "2026-11-26T18:16:52+09:00"
+        },
+        {
+          "service": "tempo",
+          "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        }
+      ],
+      "meaning": "7 rows now declare a Renovate-proposed image (a full name:tag@sha256 reference of the same repository, or a locally built tag renamed to its Dockerfile base version). The digest was not verified against a registry and the signature and provenance were not verified: their target digests are UNKNOWN, review, scan and acceptance fields are NOT_RUN and the previous values are kept in previous_service_images. Include hashes and the source_input_sha256 of 22 rows were re-bound. No vendor lookup, SBOM, scan, native, deployment or recovery acceptance.",
+      "updated_services": [
+        "dev-perf-provision",
+        "dev-pg",
+        "dev-pg-monitor-provision",
+        "dev-pg-windows-reader-provision",
+        "dev-platform-provision",
+        "loki",
+        "qdrant"
+      ],
+      "previous_service_images": [
+        {
+          "service": "dev-perf-provision",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+          "proposed_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
+          "previous_fields": {
+            "target_version": "18.7",
+            "target_source_image": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+            "target_digest_evidence": "UNKNOWN: Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-24T10:54:44.844868+00:00",
+              "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
+              "reason": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "dev-pg",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+          "proposed_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
+          "previous_fields": {
+            "target_version": "18.7",
+            "target_source_image": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+            "target_digest_evidence": "UNKNOWN: Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-24T10:54:44.844868+00:00",
+              "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
+              "reason": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "dev-pg-monitor-provision",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+          "proposed_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
+          "previous_fields": {
+            "target_version": "18.7",
+            "target_source_image": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+            "target_digest_evidence": "UNKNOWN: Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-24T10:54:44.844868+00:00",
+              "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
+              "reason": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "dev-pg-windows-reader-provision",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+          "proposed_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
+          "previous_fields": {
+            "target_version": "18.7",
+            "target_source_image": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+            "target_digest_evidence": "UNKNOWN: Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-24T10:54:44.844868+00:00",
+              "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
+              "reason": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "dev-platform-provision",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+          "proposed_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
+          "previous_fields": {
+            "target_version": "18.7",
+            "target_source_image": "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1",
+            "target_digest_evidence": "UNKNOWN: Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-24T10:54:44.844868+00:00",
+              "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
+              "reason": "Owner-requested local build (2026-11-24) on the PostgreSQL 18.7 base with pgBackRest 2.60.1 built from its checksum-pinned release tarball: a local tag without a registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "loki",
+          "current_declared": "hy/loki:3.7.10-seaweedfs",
+          "proposed_declared": "hy/loki:3.7.11-seaweedfs",
+          "previous_fields": {
+            "target_version": "3.7.10",
+            "target_source_image": "hy/loki:3.7.10-seaweedfs",
+            "target_digest_evidence": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-27T20:26:53+09:00",
+              "next_validation_due": "2026-12-04T20:26:53+09:00",
+              "reason": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-11-27T20:26:53+09:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "qdrant",
+          "current_declared": "qdrant/qdrant:v1.20.2-unprivileged@sha256:f60765106f26981dabc593d88fe4d0c8138893442c7c59d62257390891b65277",
+          "proposed_declared": "qdrant/qdrant:v1.20.3-unprivileged@sha256:0a1e0b01002a7d5d4f5f4d8a6e04ab2df7ae42f796ff1483e2dfc4b8c2aa0dc3",
+          "previous_fields": {
+            "target_version": "1.20.2",
+            "target_source_image": "qdrant/qdrant:v1.20.2-unprivileged@sha256:f60765106f26981dabc593d88fe4d0c8138893442c7c59d62257390891b65277",
+            "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-26T18:16:52+09:00",
+              "next_validation_due": "2026-12-03T18:16:52+09:00",
+              "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-11-26T18:16:52+09:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        }
       ]
     }
   ],
