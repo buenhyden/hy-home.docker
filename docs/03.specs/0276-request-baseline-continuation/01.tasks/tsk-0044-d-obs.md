@@ -1,6 +1,6 @@
 ---
 title: "D-OBS Search Observation Task"
-version: "0.2.5"
+version: "0.2.6"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
