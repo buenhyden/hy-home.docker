@@ -21,7 +21,7 @@ ENV PATH="$PNPM_HOME:$PATH"
 ENV CI=true
 RUN corepack enable && corepack prepare pnpm@11.4.0 --activate
 
-FROM golang:1.24@sha256:d2d2bc1c84f7e60d7d2438a3836ae7d0c847f4888464e7ec9ba3a1339a1ee804 AS go-build
+FROM golang:1.27@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5 AS go-build
 WORKDIR /app
 COPY --from=source /src/apps/api/sharedLibs/go-html-to-md ./sharedLibs/go-html-to-md
 RUN cd sharedLibs/go-html-to-md && \
