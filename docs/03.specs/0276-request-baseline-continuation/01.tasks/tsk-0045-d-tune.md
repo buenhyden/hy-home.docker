@@ -1,6 +1,6 @@
 ---
 title: "D-TUNE Service Settings Task"
-version: "0.1.2"
+version: "0.1.3"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -68,7 +68,21 @@ On 2026-12-06 (KST) the owner entered `prompts/docker/08_D-TUNE.md` of the v13 p
   - `firecrawl-nuq-postgres`: shared_buffers 160 MiB, max_connections 60, checkpoint_timeout 15 min, **effective_io_concurrency 200 (config file)**, pg_cron; 9 sessions.
   - All three data directories are on the HDD (TSK-0041 inventory); 1.1 and 200–256 are solid-state values.
 - **Valkey:** `dev-valkey` file `infra/04-data/dev-db/valkey/config/valkey.conf`: maxmemory 128 MB, `noeviction`, AOF `everysec`, RDB saves. `mng-valkey` and `firecrawl-redis` start from scripts; the exporters report maxmemory 128 MiB, AOF on, 0 evictions in the window, 3.6 and 1.1 MiB used, 46 and 1 clients.
-- **Official basis** (package `TUNING_SOURCE_RECEIPTS.json`, not re-fetched in this run): Docker resource constraints (<https://docs.docker.com/engine/containers/resource_constraints/>), PostgreSQL 18 resource and planner settings (<https://www.postgresql.org/docs/18/runtime-config-resource.html>, <https://www.postgresql.org/docs/18/runtime-config-query.html>). The option names used here exist in the running versions (they are read from the live `pg_settings` and `docker inspect`).
+- **Official basis** (package `TUNING_SOURCE_RECEIPTS.json`, not re-fetched in stage 1; re-fetched in "T02 Official basis re-fetched" below): Docker resource constraints (<https://docs.docker.com/engine/containers/resource_constraints/>), PostgreSQL 18 resource and planner settings (<https://www.postgresql.org/docs/18/runtime-config-resource.html>, <https://www.postgresql.org/docs/18/runtime-config-query.html>). The option names used here exist in the running versions (they are read from the live `pg_settings` and `docker inspect`).
+
+###### T02 Official basis re-fetched (2026-12-06)
+
+Fetched 2026-12-06 from the official pages; quoted sentence first, then what it means here.
+
+| Option (decision) | Source and version | Sentence relied on | Result |
+| --- | --- | --- | --- |
+| Compose `deploy.resources.limits.cpus` (A) | <https://docs.docker.com/reference/compose-file/deploy/>; Docker Engine 29.10.1 | "cpus configures a limit or reservation for how much of the available CPU resources, as number of cores, a container can use." | Supports A |
+| CFS quota behind `--cpus` (A) | <https://docs.docker.com/engine/containers/resource_constraints/> | "if the host machine has two CPUs and you set --cpus="1.5", the container is guaranteed at most one and a half of the CPUs. This is the equivalent of setting --cpu-period="100000" and --cpu-quota="150000"." | Supports A: the throttled seconds are CFS quota exhaustion |
+| Erlang schedulers via `RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS` `+S` (E) | <https://www.rabbitmq.com/docs/runtime>; image `rabbitmq:4.4.1-alpine`, OTP 29 | "By default the runtime will start one scheduler for one CPU core it detects. Starting with Erlang 23, this takes CPU quotas into account in containerized environments such as Docker and Kubernetes." and "The number of schedulers can be explicitly set using the +S flag." | **Contradicts E's premise.** Read-only check: `schedulers` 12, `schedulers_online` 1, dirty CPU 12/1 online. The quota is already honoured; `+S 1:1` would only trim idle threads. The likely throttling source is the health check `rabbitmq-diagnostics -q check_running` every 15 s, which starts a separate Erlang VM in the same cgroup (same pattern as the gates and `airflow-triggerer`). E is revised: stage 2 measures the health-check cost and compares a longer interval or a lighter check before any `+S` change |
+| PostgreSQL 18 `random_page_cost` (B, C) | <https://www.postgresql.org/docs/18/runtime-config-query.html> | "The default is 4.0." and "Storage that has a higher random read cost relative to sequential, like magnetic disks, might also be better modeled with a higher value for random_page_cost." | Supports B/C on HDD: 4 (or higher), not 1.1 |
+| PostgreSQL 18 `effective_io_concurrency` (B, C) | <https://www.postgresql.org/docs/18/runtime-config-resource.html> | "The allowed range is 1 to 1000, or 0 to disable issuance of asynchronous I/O requests. The default is 16. Higher values will have the most impact on higher latency storage where queries otherwise experience noticeable I/O stalls and on devices with high IOPs. Unnecessarily high values may increase I/O latency for all queries on the system." | **Contradicts the proposed HDD value 2.** PG 18 no longer ties the value to spindle count; its default is 16. Revised B/C: on HDD use the default 16 (drop 256 and 200), on SSD keep the current values |
+| PostgreSQL 18 `maintenance_io_concurrency` (B, C) | same page | "Similar to effective_io_concurrency, but used for maintenance work that is done on behalf of many client sessions. The default is 16." | Leave at the default |
+| Crawl4AI `page_timeout` (D) | <https://docs.crawl4ai.com/api/parameters/>; image `unclecode/crawl4ai:0.9.6` | "page_timeout int (60000 ms) Timeout for page navigation or JS steps. Increase for slow sites." | Consistent with D: the gate's own `static` page timeout (20 s) and deadline (30 s) are below the library default; D still waits for natural 504 samples |
 
 ###### T03 Baseline (read-only, 2026-12-06 04:32–06:22 UTC, 110 min)
 
@@ -153,9 +167,9 @@ Per running service:
 
 - **Draft source PR #1504** (`72764ada0`, plus `1353f57fe`, a hash-only `ledger_rebind --write` of the 21 SEC01 ledger rows and two include inputs that the Compose edit changed — CI `test_update_gates` had failed on those hashes; not merged): `airflow-triggerer` and `node-exporter` CPU limit 0.50 → 1.00, reservations unchanged; apply by recreating each after approval; rollback by removing the line.
 - **Gated proposals:**
-  - `dev-pg` and `firecrawl-nuq-postgres`: set `random_page_cost` and `effective_io_concurrency` for the medium D-STORAGE chooses (HDD: 4 and 2; SSD: keep). Both are reload-level settings in the config files. `dev-pg` never shares a wave with its W2 TimescaleDB change.
+  - `dev-pg` and `firecrawl-nuq-postgres`: set `random_page_cost` and `effective_io_concurrency` for the medium D-STORAGE chooses (HDD: 4 and the PG 18 default 16 — revised from 2 by the official basis above; SSD: keep). Both are reload-level settings in the config files. `dev-pg` never shares a wave with its W2 TimescaleDB change.
   - `crawl4ai`: the `static` deadline (30 s) against observed 31.6–34.4 s crawls; a longer value is a design assumption, decided with natural samples from the new gate 504 line and the D-CLIENT time budget.
-- **Investigate in stage 2:** `firecrawl-rabbitmq` throttling at 1.0 CPU (Erlang scheduler count vs quota).
+- **Investigate in stage 2:** `firecrawl-rabbitmq` throttling at 1.0 CPU. The official basis shows the scheduler count already follows the quota (1 online); measure the 15 s `rabbitmq-diagnostics` health-check cost first (decision E revised).
 - **Keep with watch:** `prometheus` (70 % of its memory limit) and `kafbat-ui` (57 %).
 - **Handoffs:** swap behaviour on the SSD (swappiness 60, steady swap-out with 13.6 GiB available) to D-STORAGE; cold-start restart storms to the cold-start runbook owner (RUN-0098); Firecrawl engine selection (playwright for static pages, about 20 s) to D-FIRE; request-latency and queue-age series to D-OBS.
 
@@ -194,6 +208,7 @@ Inherited search conditions (`SEARCH_TUNING_INHERITED_REQUIREMENTS.md`):
 | E02 | AC-0049 | W48 | observation | Same | docker compose, docker inspect | rendered `config --format json` limits vs `docker inspect` HostConfig | 0 | PASS | 0 differences | true | - |
 | E03 | AC-0049 | W48 | observation | 2026-12-06 04:32–06:22 UTC | Prometheus query API (cAdvisor, node-exporter, pg and valkey exporters), `pg_settings` | `max_over_time` working set, CPU rate, CFS throttled periods and seconds, PSI, disk await, swap, exporter gauges; `select … from pg_settings` | 0 | PASS | T03 table and host lines | true | - |
 | E04 | AC-0049 | W48 | automated | Draft branch `feat/d-tune-stage1` `72764ada0` | Python 3.12 unittest, compose validation, hardening | `bash scripts/validation/validate-docker-compose.sh`; `bash scripts/hardening/check-all-hardening.sh`; `python -m unittest tests.validation.test_compose_baseline_gates tests.validation.test_p09_compose_controls tests.validation.test_root_resource_contract` | 0 | PASS | 60 selections, 288 services; hardening all passed; 173 tests OK (29 skipped); after the rebind `tests.lib.supply_chain.test_update_gates` 43 OK | true | - |
+| E05 | AC-0049 | W48 | observation | Official docs fetched 2026-12-06; `firecrawl-rabbitmq` read-only | curl, `rabbitmqctl eval` (`erlang:system_info/1`) | fetch of the five pages in "T02 Official basis re-fetched"; `rabbitmqctl eval 'erlang:system_info(schedulers_online)'` | 0 | PASS | A and the HDD `random_page_cost` confirmed; E premise and the HDD `effective_io_concurrency` value 2 revised; schedulers 12, online 1, OTP 29 | false | - |
 
 ##### Resolution Links
 
