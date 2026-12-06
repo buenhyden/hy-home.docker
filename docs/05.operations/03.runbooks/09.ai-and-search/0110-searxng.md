@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Recovery Runbook"
-version: "2.6.0"
+version: "2.7.0"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -241,14 +241,14 @@ n8n 재생성이 함께 필요하다.
    `searxng-api`를 버렸고, 틀린 자격도 SSO 302로 빠졌다(약 6분, 다른 host 요청 없음).
 
    ```bash
-   docker compose --profile searxng up -d --no-deps --dry-run searxng searxng-gate
-   docker compose --profile searxng up -d --no-deps searxng searxng-gate
+   docker compose --profile searxng up -d --no-deps --force-recreate --dry-run searxng searxng-gate
+   docker compose --profile searxng up -d --no-deps --force-recreate searxng searxng-gate
    docker compose --profile core up -d --no-deps traefik   # 새 network에 합류할 때만
    docker logs --since 2m traefik 2>&1 | grep 'defined multiple times'   # 출력 없음
    ```
 
    틀린 값을 담은 권한 0600 netrc 파일로 `/search`를 부르면 401, 자격 없이 부르면 302다(2단계의 netrc 방법).
-   gate 코드(`searxng_gate.py`)만 바뀌면 `docker restart searxng-gate`로 다시 읽힌다.
+   `--force-recreate`가 필요하다: 바뀐 것이 bind mount 파일(`searxng_gate.py`, `settings.yml`)뿐이면 Compose는 설정이 같다고 보고 컨테이너를 그대로 두며, 단일 파일 bind mount는 처음 연 파일(inode)을 계속 보므로 `docker restart`로도 새 파일을 읽지 않는다(2026-12-06 10:39 KST 관측: gate 파일 sha256 `24524d43…`가 main `41231a81…`과 달랐다).
 9. 엔진 차단을 복구한다.
    1. 기록: 검색어 없이 엔진과 오류 종류만 센다.
       `docker logs --since 1h searxng 2>&1 | grep -oE 'Searx[A-Za-z]+Exception' | sort | uniq -c`와

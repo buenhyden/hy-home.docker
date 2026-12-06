@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.1.1"
+version: "0.1.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -159,6 +159,64 @@ Held outside the waves:
 - Not-deployed jobs (their targets are reviewed in the wave that first uses them).
 - `opentofu` 1.13.11 and `renovate` 45 (maintenance jobs; Renovate's major needs Dashboard approval).
 
+###### Applied waves and the measurement restart (stage 2)
+
+- **W4, owner-run 2026-12-06 09:03:59 KST.** `docker-ce` and `docker-ce-cli` 5:29.10.1 (`docker version` 29.10.1 / 29.10.1); `containerd.io` held at 2.4.2-3. The plan put W4 after t1; it ran before t1, so the 07:46 t0 of TSK-0041 was invalidated (every container restarted).
+  - Aftermath: 11 containers unhealthy for a few minutes, OpenBao sealed (expected after an engine restart), owner unseal (RUN-0085), then RUN-0103 `agent-restart`.
+  - The first `agent-restart` ended `issue rc=1` with journal `rolled_back`: under IO pressure (some avg60 about 83) the helper container passed its 20 s limit and nothing was issued, the same pattern as 2026-11-29.
+  - The owner stopped the k3d cluster `hyhome` to cut the IO, reran `agent-restart`: `issue rc=0`, journal `complete`, Agent healthy, 8 rendered `.txt` files at 0640 and 7 `.version` files at 0600 (`grafana_client_secret` has no version template by design).
+  - k3d `hyhome`: the first start timed out waiting for `serverlb` under IO; the second start succeeded. By 09:52 KST all four nodes were Ready, External Secrets 3/3 Running and 8 ExternalSecrets Ready.
+- **W0a, owner-approved and applied 2026-12-06 00:58:30 to 01:05:11 UTC at `ea6be9c78`.** `alertmanager` v0.35.0 (`sha256:e638797f…`) to v0.35.1 (`sha256:4e3d029e…`); `mng-valkey-exporter` and `dev-valkey-exporter` v1.97.0 (`sha256:ae30be38…`) to v1.99.0 (`sha256:7c3fbd30…`). All three healthy, Prometheus targets up, `redis_up` 1 for both, Alertmanager silences 3 (2 active) before and after. Rollback is the previous digest.
+- **D-STORAGE t0 retaken** 2026-12-06 10:07:16 KST (IO some avg60 18.5, 71 containers, boot `5bcc7d1b`) under `~/.local/state/hy-home/storage-write-rate/2026-12-06b`. G0 now means t1 at or after 2026-12-07 10:08 KST. TSK-0041 records it with the t1 comparison.
+
+###### Compatibility per target (D-UPGRADE-T05)
+
+Read from the official release notes between the running and the target version, and checked against this repository at `ea6be9c78` and the running n8n database (read-only). "No" means the change exists upstream but nothing here uses it.
+
+| Target | Upstream change | Affects us | Required migration | Rollback note |
+| --- | --- | --- | --- | --- |
+| Valkey 9.1.4 → 9.2.1 | 9.2.0 adds opt-in configs (forkless RDB, `maxmemory-scripts`, `rdbcompression lz4`, `priority-subnets`); Hash path deletion now removes the empty key; 9.2.1 restores the pre-9.2 TLS loading | No: no TLS and none of the new configs in `infra/04-data/*` | None | Image rollback before new writes; after them, restore the AOF set taken in W0b |
+| SeaweedFS 4.54 → 4.56 | 4.56 drops `weed-vector` tuning, config-dir and CLI flags; filer rename and race fixes | No: no `weed-vector` or s3vectors use | None | Same as W0b row |
+| Dozzle v11.5.0 → v11.6.0 | Removed containers stay listed 24 h; new log display options off by default | No | None | Image rollback |
+| Mailpit v1.34.0 → v1.34.1 | Security fix only | No | None | Image rollback |
+| kafka-exporter v1.11.0 → v1.12.0 | A Kafka CA file without PEM certificates now fails start-up | No: no `--tls.ca-file` in `infra/05-messaging` | None | Image rollback |
+| Pyroscope 2.4.4 → 2.5.1 | 2.5.0 removes server-side symbolization (`symbolizer:` block and flags), stops V2 compaction de-duplication, removes `pyroscope_compaction_worker_duplicate_profile_rows_dropped_total`, deprecates `-compaction-worker.metadata-source`; 2.5.1 UI CVE fixes | No: none of these keys or the metric appear in configs, rules or dashboards | None | Copy the volume while stopped; restore it if the block format changed |
+| registry 3.1.2 → 3.1.3 | Pull-through caches need an HTTPS upstream for Bearer; blob mount parameters read from the query (GHSA-4w35-5628-h8rf) | No: no `proxy:` (pull-through) configuration | None | Copy the volume while stopped |
+| Qdrant v1.20.2 → v1.20.3 | Faster segment open; Raft peer-removal fix | No | None | Collection snapshot restore |
+| Loki 3.7.10 → 3.7.11 (rebuild) | containerd dependency security update | No | Rebuild keeping the SeaweedFS patch | Image rollback |
+| TimescaleDB 2.32.1 → 2.32.2 | Fixes `ALTER DATABASE RENAME/SET TABLESPACE` and `CREATE DATABASE TEMPLATE` blocked by the scheduler | No config change | `ALTER EXTENSION timescaledb UPDATE` in `postgres` and `template1`, as on 2026-11-26/27 (SPEC-0212 TSK-0052) | One-way: restore from pgBackRest |
+| SearXNG 2026.11.30 → 2026.12.4-e734a72f5 | Rolling release without notes | Not known from notes | Verify `settings.yml` keys start cleanly in an isolated container in W1 | Image rollback |
+| n8n sandbox 1.16.0 → 1.17.0 | No public release notes found | Not known from notes | Verify start-up and one sandbox task in the W3 isolated test | Image rollback with the n8n bundle |
+
+n8n 2.49.7 → 3.4.4 (the [v3.0 breaking changes](https://docs.n8n.io/changelog/v30-breaking-changes/) page, checked 2026-12-06):
+
+| n8n 3.0 change | Affects us | Required migration | Rollback note |
+| --- | --- | --- | --- |
+| `OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS` removed; manual runs always go to workers | Yes: `infra/07-workflow/n8n/docker-compose.yml:40` | Remove the variable in the W3 PR | Re-add only with a 2.x image |
+| `N8N_RUNNERS_TASK_TIMEOUT` default 300 → 60 | No: set to 300 at `docker-compose.yml:33` and `:262` | Keep the explicit value | - |
+| Unverified community packages off by default | Yes: `n8n-nodes-browser-use-cloud` 1.2.1 is installed in the `n8n-data` volume and stops loading; no workflow uses it (node-type scan of `workflow_entity`) | None; keep the safer default | Set `N8N_UNVERIFIED_PACKAGES_ENABLED=true` only if a workflow needs it |
+| Custom node peer pin | Yes: OpsflowSmtp pins `n8n-workflow` 2.49.5 (`nodes/OpsflowSmtp/package.json:15,19`), and the Dockerfile asserts it equals the bundled version | Rebuild OpsflowSmtp against `n8n-workflow` 3.4.2, the version `n8nio/n8n:3.4.4` bundles (observed in the pinned image), and rerun its node tests | Rebuild with the 2.x pin |
+| `defaults.color` removed from the node description | No: OpsflowSmtp sets no `defaults.color` | None | - |
+| Content Security Policy enforced by default | Possibly: the n8n router chain (`gateway-standard-chain`) injects no script or CSP header, so the default should hold | Check the editor in the isolated test | Set `N8N_CONTENT_SECURITY_POLICY` to `{}` |
+| Encryption key rotation on by default | Yes, by design: existing credentials stay readable and are re-encrypted on the next update | Back up the n8n database before W3; keep `N8N_ENCRYPTION_KEY_FILE` | After any 3.x write, roll back by restoring the pre-W3 database, never by image only |
+| `~/.n8n/binaryData` renamed to `storage` | No: the volume already has `storage` and no `binaryData` | None | - |
+| Removed nodes (Function, Item Lists, Cron, Interval, legacy OpenAI, legacy HTTP Request Tool and others) | No: none of the removed types is in any workflow; `n8n-nodes-base.httpRequestTool` is the HTTP Request node used as a tool, which stays | None | - |
+| `$getPairedItem` and `$evaluateExpression()` removed | No: neither appears in any workflow | None | - |
+| Always Output Data on multi-output nodes | Yes, inactive only: two inactive workflows set `alwaysOutputData` | Review in the Migration Report before W3 | - |
+| Gmail Trigger below 1.4 runs as 1.4 | Yes, inactive only: one inactive workflow has Gmail Trigger 1 and 1.1 | Review before activating it | - |
+| Execute Sub-workflow Local File and URL sources removed | No: both nodes use the database source | None | - |
+| Chat Trigger WebSocket frames are JSON | No: no custom chat client | None | - |
+| Larger SSRF block list, lower Compression limits | No: SSRF protection is not enabled here and no Compression node is used | None | - |
+| `N8N_PRE_EXECUTE_ERROR_CREATES_EXECUTION`, `N8N_DB_PING_TIMEOUT`, `N8N_WORKFLOW_TAGS_DISABLED`, in-memory binary mode removed | No: none is set | None | - |
+| Chat Hub off by default, import from URL removed, Ask AI tab removed | No for the two active workflows (Task Runner Warm-up, Hermes Blog Ingestion) | Confirm Instance AI still starts in the isolated test | Add `chat-hub` to `N8N_ENABLED_MODULES` only if needed |
+| Task runners (`n8n-task-runners.json`, `n8n-runner-vm-hardening.cjs`) | Partly: both launcher paths (`/opt/runners/task-runner-javascript/dist/start.js`, `/opt/runners/task-runner-python/.venv/bin/python`) exist in `n8nio/runners:3.4.4` (observed), Node is v26.13.0; the hardening preload wraps `vm.createContext` | Keep both files; confirm a Code node runs under the preload in the isolated test | Image rollback with the bundle |
+
+The two active workflows are `n8n Task Runner Warm-up` and `Hermes Blog Ingestion`; 12 workflows exist in all.
+
+###### Drain and resume (D-UPGRADE-T03)
+
+RUN-0053 now has the W3 order as [판본 갱신 drain과 재개](../../../05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md#판본-갱신-drain과-재개): stop the main (the only intake in queue mode), wait until the Bull `active`, `wait` and `delayed` keys are `none` and no `new` or `running` execution remains (the existing read-only queries), stop the worker and runners, take a logical `pg_dump` of the n8n database (the rollback point, since `mng-pg` holds other databases) and a pgBackRest full, start the new main first for its migrations, then the worker and runners, and check the active workflow count and the `HermesBlogIngest` `activeVersionId`. No Airflow DAG calls n8n, so Airflow keeps running. Commands were made exact from existing ones, so no new script was added.
+
 ###### Handoffs (D-UPGRADE-T07)
 
 These are named only; nothing is implemented for another owner:
@@ -203,6 +261,10 @@ These are named only; nothing is implemented for another owner:
 | E04 | AC-0046 | W45 | automated | Branch with the gate | Python 3.12 unittest | `python3 -m unittest tests.lib.supply_chain.test_release_age_gate` | 0 | PASS | 7 tests: wait, pass at exactly 168 h, no timestamp refused, valid exception passes and names the other gates, eight exception refusals, wait before `not_before`, CLI exit codes | true | E03 |
 | E05 | AC-0046 | W45 | observation | 12 wave candidates with official `published_at` and index digest | Python 3.12 | `decide()` from `scripts.lib.supply_chain.release_age_gate` at 2026-12-06 09:30 KST | 0 | PASS | Loki 3.7.11 PASS; the other 11 WAIT with the earliest times in the wave table | true | - |
 | E06 | AC-0046 | W45 | automated | Branch head | Python 3.12, markdownlint-cli2, ruff | `check-script-manifest.py`; `python3 -m unittest tests.lib.test_surface_ownership tests.lib.supply_chain.test_release_age_gate tests.lib.supply_chain.test_update_gates`; `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode all --changed`; markdownlint; ruff | 0 | PASS | Manifest and workflow contract PASS; surface ownership, the gate suite, `test_update_gates` and the workflow contract tests OK; metadata 47 selected, 0 violations; links no failure (2 pending dispositions); markdownlint 0 errors on 4 files; ruff clean; corpus lifecycle 0 violations | true | - |
+| E07 | AC-0046 | W45 | observation | W4, owner-run 2026-12-06 09:03:59 KST, and the recovery until 09:52 KST | docker CLI 29.10.1, `owner-window.sh`, kubectl in `k3d-hyhome-server-0` | `docker version`; `owner-window.sh status`; RUN-0103 `agent-restart` (owner); `kubectl get pods -n external-secrets`; `kubectl get externalsecrets -A` | 0 | PASS | Engine and CLI 29.10.1, containerd 2.4.2-3; first `agent-restart` `issue rc=1`, journal `rolled_back` under IO avg60 about 83; rerun with k3d stopped `issue rc=0`, journal `complete`, Agent healthy, 8 `.txt` 0640 and 7 `.version` 0600; k3d 4 nodes Ready, External Secrets 3/3 Running, 8 ExternalSecrets Ready; no container unhealthy afterwards. Ran before t1, so the first t0 is void | true | - |
+| E08 | AC-0046 | W45 | observation | W0a, owner-approved, 2026-12-06 00:58:30 to 01:05:11 UTC at `ea6be9c78` | Compose 5.8.1, Prometheus API | `docker compose up -d --no-deps alertmanager mng-valkey-exporter dev-valkey-exporter`; `docker inspect`; Alertmanager `/api/v2/silences`; Prometheus `/api/v1/targets` and `redis_up` | 0 | PASS | alertmanager v0.35.1 `sha256:4e3d029e…`, both exporters v1.99.0 `sha256:7c3fbd30…`, all healthy, targets up, `redis_up` 1 and 1, silences 3 (2 active) before and after | true | - |
+| E09 | AC-0046 | W45 | observation | D-STORAGE t0 retake, 2026-12-06 10:07:16 KST | Python 3.12 | `python3 scripts/operations/storage-write-rate.py collect ~/.local/state/hy-home/storage-write-rate/2026-12-06b t0` | 0 | PASS | 71 containers, boot `5bcc7d1b`, IO some avg60 18.5 at capture; G0 is now t1 at or after 2026-12-07 10:08 KST | true | - |
+| E10 | AC-0046 | W45 | observation | Release notes of every remaining target; n8n v3.0 breaking-changes page; `n8nio/n8n:3.4.4` and `n8nio/runners:3.4.4` by digest; n8n database read-only | gh API, docker CLI, psql | `gh api repos/<repo>/releases/tags/<tag>`; `gh api repos/n8n-io/n8n-docs/contents/docs/changelog/v30-breaking-changes.md`; `docker run --rm --network none <image>` version and path checks; read-only `workflow_entity` node-type scan | 0 | PASS | Compatibility tables above: n8n needs `OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS` removed and OpsflowSmtp rebuilt on `n8n-workflow` 3.4.2; no other target touches this repository's configuration | true | - |
 
 ##### Resolution Links
 
@@ -214,12 +276,13 @@ E04 resolves E03 with the same suite after the change. E02 stays a recorded non-
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0046 | accept | pending | E01,E04,E05,E06 | #remaining-conditions | - | @buenhyden | - |
+| AC-0046 | accept | pending | E01,E04,E05,E06,E07,E08,E09,E10 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
 - n8n 3.4.4 (W3) waits until 12-11 17:19 KST and SearXNG until 12-11 22:07 KST.
-- W4 is the owner's run after t1; its receipt (`docker version`, healthy count, k3d start) closes it.
+- W4 and W0a are applied (E07, E08). The next gate G0 is t1 at or after 2026-12-07 10:08 KST.
+- W3 needs the isolated migration test on real data: an owner-run restore of the n8n database into a throwaway PostgreSQL (the pgBackRest repository is encrypted with a secret cipher), then `dupg-n8n` 3.4.4 against it.
 - Stage 2: one source pin PR per wave after its earliest time, each passing the release-age gate on the exact digest and rebinding the ledger.
 - Stage 3: each wave's live apply after G0 to G2, with owner approval at the merged SHA. W4 is owner-run.
 - PG 19 and DCGM 4.10.0 stay held until their resume conditions.
