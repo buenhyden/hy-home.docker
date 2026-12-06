@@ -42,7 +42,7 @@ created: "2026-10-10"
   않습니다.
 - `agent_service_call.py`: Claude Code·Codex가 SearXNG·Firecrawl·Crawl4AI gate를
   고정된 `*.hy.home.arpa` origin·HOME CA·무리디렉션·무프록시·1회 시도로 부르는
-  helper입니다. Firecrawl은 gate가 먼저이고, 공개 내용이며 gate가 응답하지 못한
+  helper입니다. 작업별 허용 키와 공개 http(s) URL만 받고, Firecrawl은 gate가 먼저이고, 공개 내용이며 gate가 응답하지 못한
   경우에만 무료 크레딧 예산 안에서 클라우드로 넘깁니다(SPEC-0276 TSK-0048).
 - `storage_inventory.py`: Docker dataset(컨테이너 mount·named volume)마다 compose
   project·service, 상태, source, 파일시스템 major:minor·UUID·사용량, dm/LVM을 따라간

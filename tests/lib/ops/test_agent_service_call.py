@@ -13,6 +13,7 @@ from pathlib import Path
 from scripts.lib.ops import agent_service_call as svc
 
 TOKEN = "t" * 40
+PAGE = {"url": "https://example.com/"}
 
 
 class Response:
@@ -56,51 +57,93 @@ def budget(limit=10, used=0):
     return svc.Budget(handle.name)
 
 
+def state(b):
+    with open(b.path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
 class Build(unittest.TestCase):
     def test_only_fixed_origins(self):
         hosts = {o for o, _ in svc.ORIGINS.values()}
         self.assertTrue(all(h.endswith(".hy.home.arpa") for h in hosts))
         self.assertEqual(svc.ALLOWED_ORIGINS, hosts | {"https://api.firecrawl.dev"})
         with self.assertRaises(svc.CallError):
-            svc.build(
-                "firecrawl",
-                "scrape",
-                {"url": "u"},
-                TOKEN,
-                origin="https://evil.example",
-            )
+            svc.build("firecrawl", "scrape", PAGE, TOKEN, origin="https://evil.example")
         with self.assertRaises(svc.CallError):
             svc.build("searxng", "search", {"q": "x"}, "u:p", origin=svc.CLOUD_ORIGIN)
+        with self.assertRaises(svc.CallError):
+            svc.build("firecrawl", "crawl", PAGE, TOKEN, origin=svc.CLOUD_ORIGIN)
 
     def test_refuses_unknown_and_extra(self):
         for args in [
             ("firecrawl", "delete", {}, TOKEN),
             ("searxng", "search", {"q": "x", "engines": "google"}, "u:p"),
-            ("crawl4ai", "crawl", {"urls": ["u"], "profile_id": "stealth"}, TOKEN),
+            (
+                "crawl4ai",
+                "crawl",
+                {"urls": [PAGE["url"]], "profile_id": "stealth"},
+                TOKEN,
+            ),
             ("firecrawl", "status", {"job_id": "../admin"}, TOKEN),
             ("searxng", "search", {"q": "x"}, "no-colon"),
-            ("firecrawl", "scrape", {"url": "u"}, ""),
-            ("firecrawl", "scrape", {"url": "x" * 40000}, TOKEN),
+            ("firecrawl", "scrape", PAGE, ""),
         ]:
             with self.assertRaises(svc.CallError, msg=args[:2]):
                 svc.build(*args)
 
+    def test_firecrawl_payload_allowlist(self):
+        for extra in [
+            {"webhook": "https://evil.example/hook"},
+            {"headers": {"Cookie": "x"}},
+            {"actions": [{"type": "click"}]},
+            {"proxy": "stealth"},
+            {"skipTlsVerification": True},
+            {"formats": ["screenshot"]},
+            {"onlyMainContent": "yes"},
+        ]:
+            with self.assertRaises(svc.CallError, msg=extra):
+                svc.build("firecrawl", "scrape", {**PAGE, **extra}, TOKEN)
+        with self.assertRaises(svc.CallError):
+            svc.build("firecrawl", "search", {"query": "q", "scrapeOptions": {}}, TOKEN)
+
+    def test_only_public_target_urls(self):
+        for url in [
+            "http://192.168.0.13/",
+            "http://10.0.0.1/",
+            "http://127.0.0.1:3002/",
+            "http://169.254.169.254/latest/meta-data",
+            "https://firecrawl.hy.home.arpa/v2/scrape",
+            "http://localhost/",
+            "http://intranet/",
+            "file:///etc/passwd",
+            "https://user:pw@example.com/",
+            "https://example.com:8443/",
+            "http://[::1]/",
+        ]:
+            with self.assertRaises(svc.CallError, msg=url):
+                svc.build("firecrawl", "scrape", {"url": url}, TOKEN)
+            with self.assertRaises(svc.CallError, msg=url):
+                svc.build("crawl4ai", "crawl", {"urls": [url]}, TOKEN)
+        self.assertTrue(svc.public_url("https://example.com/a?b=c"))
+
+    def test_limits_are_bounded_integers(self):
+        for limit in [0, -1, 11, 10**9, "5", 5.0, True, None]:
+            with self.assertRaises(svc.CallError, msg=limit):
+                svc.build("firecrawl", "search", {"query": "q", "limit": limit}, TOKEN)
+
     def test_shapes(self):
-        request, timeout = svc.build("searxng", "search", {"q": "a b"}, "u:p")
+        request, timeout, _ = svc.build("searxng", "search", {"q": "a b"}, "u:p")
         self.assertEqual(
             request.full_url, "https://searxng.hy.home.arpa/search?format=json&q=a+b"
         )
         self.assertTrue(request.get_header("Authorization").startswith("Basic "))
-        request, timeout = svc.build(
-            "firecrawl", "scrape", {"url": "https://example.com/"}, TOKEN
-        )
+        request, timeout, _ = svc.build("firecrawl", "scrape", PAGE, TOKEN)
         self.assertEqual((request.get_method(), timeout), ("POST", 80))
-        crawl, _ = svc.build(
-            "firecrawl", "crawl", {"url": "https://example.com/"}, TOKEN
-        )
+        self.assertEqual(json.loads(request.data), PAGE)
+        crawl, _, _ = svc.build("firecrawl", "crawl", PAGE, TOKEN)
         self.assertTrue(crawl.get_header("Idempotency-key"))
-        _, render = svc.build(
-            "crawl4ai", "crawl", {"urls": ["u"], "profile_id": "render"}, TOKEN
+        _, render, _ = svc.build(
+            "crawl4ai", "crawl", {"urls": [PAGE["url"]], "profile_id": "render"}, TOKEN
         )
         self.assertEqual(render, 50)
 
@@ -124,18 +167,12 @@ class Call(unittest.TestCase):
         ]
         for outcome, expected in cases:
             http = Opener(outcome)
-            result = svc.call("firecrawl", "scrape", {"url": "u"}, TOKEN, http)
+            result = svc.call("firecrawl", "scrape", PAGE, TOKEN, http)
             self.assertEqual(result["outcome"], expected)
             self.assertEqual(len(http.requests), 1)
+        limited = Opener(Response(429, headers={"Retry-After": "3"}))
         self.assertEqual(
-            svc.call(
-                "firecrawl",
-                "scrape",
-                {"url": "u"},
-                TOKEN,
-                Opener(Response(429, headers={"Retry-After": "3"})),
-            )["retry_after"],
-            "3",
+            svc.call("firecrawl", "scrape", PAGE, TOKEN, limited)["retry_after"], "3"
         )
 
     def test_sso_page_is_not_passed_on(self):
@@ -146,7 +183,7 @@ class Call(unittest.TestCase):
 
     def test_credential_never_in_result(self):
         result = svc.call(
-            "firecrawl", "scrape", {"url": "u"}, TOKEN, Opener(Response(200, b"{}"))
+            "firecrawl", "scrape", PAGE, TOKEN, Opener(Response(200, b"{}"))
         )
         self.assertNotIn(TOKEN, json.dumps(result))
 
@@ -155,11 +192,12 @@ class CloudFallback(unittest.TestCase):
     def cloud(self, http, public=True, b=None):
         return ("cloudkey" * 5, http, b or budget(), public)
 
+    def scrape(self, gate, cloud):
+        return svc.call("firecrawl", "scrape", PAGE, TOKEN, gate, cloud=cloud)
+
     def test_gate_is_always_first(self):
         gate, cloud = Opener(Response(200)), Opener()
-        result = svc.call(
-            "firecrawl", "scrape", {"url": "u"}, TOKEN, gate, cloud=self.cloud(cloud)
-        )
+        result = self.scrape(gate, self.cloud(cloud))
         self.assertEqual((result["route"], cloud.requests), ("self-hosted", []))
         self.assertTrue(
             gate.requests[0][0].full_url.startswith("https://firecrawl.hy.home.arpa")
@@ -172,20 +210,13 @@ class CloudFallback(unittest.TestCase):
             Response(500),
         ]:
             cloud = Opener(Response(200))
-            result = svc.call(
-                "firecrawl",
-                "scrape",
-                {"url": "u"},
-                TOKEN,
-                Opener(outcome),
-                cloud=self.cloud(cloud),
-            )
+            result = self.scrape(Opener(outcome), self.cloud(cloud))
             self.assertEqual(result["route"], "cloud-fallback")
+            sent = cloud.requests[0][0]
             self.assertTrue(
-                cloud.requests[0][0].full_url.startswith(
-                    "https://api.firecrawl.dev/v2/scrape"
-                )
+                sent.full_url.startswith("https://api.firecrawl.dev/v2/scrape")
             )
+            self.assertEqual(json.loads(sent.data), PAGE)
         for outcome in [
             Response(401),
             Response(403),
@@ -195,44 +226,30 @@ class CloudFallback(unittest.TestCase):
             Response(400),
         ]:
             cloud = Opener()
-            result = svc.call(
-                "firecrawl",
-                "scrape",
-                {"url": "u"},
-                TOKEN,
-                Opener(outcome),
-                cloud=self.cloud(cloud),
-            )
+            result = self.scrape(Opener(outcome), self.cloud(cloud))
             self.assertEqual(
                 (result["route"], cloud.requests), ("self-hosted", []), outcome
             )
 
     def test_no_cloud_for_private_jobs_or_other_services(self):
         cloud = Opener()
-        result = svc.call(
-            "firecrawl",
-            "scrape",
-            {"url": "u"},
-            TOKEN,
-            Opener(Response(503)),
-            cloud=self.cloud(cloud, public=False),
-        )
+        result = self.scrape(Opener(Response(503)), self.cloud(cloud, public=False))
         self.assertEqual((result["cloud"], cloud.requests), ("SKIPPED_PRIVATE", []))
-        for service, op, payload, cred in [
-            ("firecrawl", "crawl", {"url": "u"}, TOKEN),
-            ("crawl4ai", "crawl", {"urls": ["u"]}, TOKEN),
+        for service, op, payload in [
+            ("firecrawl", "crawl", PAGE),
+            ("crawl4ai", "crawl", {"urls": [PAGE["url"]]}),
         ]:
             svc.call(
                 service,
                 op,
                 payload,
-                cred,
+                TOKEN,
                 Opener(Response(503)),
                 cloud=self.cloud(cloud),
             )
         self.assertEqual(cloud.requests, [])
 
-    def test_budget_guard_and_payment_required(self):
+    def test_budget_reserves_before_the_call(self):
         b = budget(limit=10, used=8)  # 90% margin: 9 allowed, 8+2 refused
         cloud = Opener()
         result = svc.call(
@@ -244,27 +261,34 @@ class CloudFallback(unittest.TestCase):
             cloud=self.cloud(cloud, b=b),
         )
         self.assertEqual((result["cloud"], cloud.requests), ("SKIPPED_BUDGET", []))
+        b = budget(limit=10)
+        self.assertTrue(b.reserve(4))
+        self.assertTrue(b.reserve(4))
+        self.assertFalse(b.reserve(4))  # a second concurrent caller cannot overrun
+        self.assertFalse(b.reserve(0))
+        self.assertEqual(state(b)["used"], 8)
+
+    def test_refund_only_when_not_billed(self):
+        for outcome, used in [
+            (Response(401), 0),
+            (Response(400), 0),
+            (TimeoutError(), 1),
+            (Response(504), 1),
+            (Response(200), 1),
+        ]:
+            b = budget(limit=100)
+            self.scrape(Opener(Response(503)), self.cloud(Opener(outcome), b=b))
+            self.assertEqual(state(b)["used"], used, outcome)
+
+    def test_payment_required_stops_further_calls(self):
         b = budget(limit=100)
-        cloud = Opener(Response(402))
-        result = svc.call(
-            "firecrawl",
-            "scrape",
-            {"url": "u"},
-            TOKEN,
-            Opener(Response(503)),
-            cloud=self.cloud(cloud, b=b),
+        result = self.scrape(
+            Opener(Response(503)), self.cloud(Opener(Response(402)), b=b)
         )
         self.assertEqual(result["outcome"], "PAYMENT_REQUIRED")
-        self.assertTrue(svc.Budget(b.path).state["exhausted"])
+        self.assertTrue(state(b)["exhausted"])
         cloud = Opener()
-        result = svc.call(
-            "firecrawl",
-            "scrape",
-            {"url": "u"},
-            TOKEN,
-            Opener(Response(503)),
-            cloud=self.cloud(cloud, b=svc.Budget(b.path)),
-        )
+        result = self.scrape(Opener(Response(503)), self.cloud(cloud, b=b))
         self.assertEqual((result["cloud"], cloud.requests), ("SKIPPED_BUDGET", []))
 
     def test_budget_records_without_query_text(self):
@@ -277,32 +301,34 @@ class CloudFallback(unittest.TestCase):
             Opener(Response(503)),
             cloud=self.cloud(Opener(Response(200)), b=b),
         )
-        state = svc.Budget(b.path).state
-        self.assertEqual(state["used"], 2)
-        self.assertNotIn("secret topic", json.dumps(state))
+        self.assertEqual(state(b)["used"], 2)
+        self.assertNotIn("secret topic", json.dumps(state(b)))
 
 
 class Cli(unittest.TestCase):
-    def run_cli(self, *args, env_ca=None):
+    def run_cli(self, *args):
         root = Path(__file__).resolve().parents[3]
         env = {k: v for k, v in os.environ.items() if k != "HYHOME_CA_FILE"}
         with tempfile.NamedTemporaryFile("w", delete=False) as cred:
             cred.write(TOKEN)
-        return subprocess.run(
-            [
-                sys.executable,
-                "scripts/operations/agent-service-call.py",
-                *args,
-                "--credential-file",
-                cred.name,
-            ],
-            check=False,
-            cwd=root,
-            env=env,
-            input='{"url": "u"}',
-            capture_output=True,
-            text=True,
-        )
+        try:
+            return subprocess.run(
+                [
+                    sys.executable,
+                    "scripts/operations/agent-service-call.py",
+                    *args,
+                    "--credential-file",
+                    cred.name,
+                ],
+                check=False,
+                cwd=root,
+                env=env,
+                input=json.dumps(PAGE),
+                capture_output=True,
+                text=True,
+            )
+        finally:
+            os.unlink(cred.name)
 
     def test_refuses_without_home_ca_and_never_prints_the_credential(self):
         done = self.run_cli("firecrawl", "scrape")
