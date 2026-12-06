@@ -1,6 +1,6 @@
 ---
 title: "D-CLIENT Windows Client Task"
-version: "0.1.2"
+version: "0.1.3"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -126,6 +126,16 @@ Not in this repository. The repository holds the research-report plugin (`infra/
 12. Upcoming SearXNG share change after the D-STORAGE t1 (2026-12-07 10:08 KST), same 15/min total: hermes 9 → 7, openclaw 6 → 4, agents pooled 4; the clients only see a different `consumer_rate` 429 point.
 13. 07:00 KST schedule: for one normal run record `scheduled_instant`, job and execution id, the webhook receipt, the Gateway persisted receipt and the research metric sample; A matches the receipt side by diagnostic id; then resume the other two schedules. Fix first: token-file ACL, Linux paths left in research prompts, the `qa-auditor` operator-owned settings.
 
+###### Recommendations already sent to B (owner standing instruction, 2026-12-06)
+
+Windows and owner actions; none runs on A:
+
+- Re-pin the model of the Hermes research jobs.
+- If OpenAI stays the provider, confirm a real provider-side monthly spend cap.
+- At the 2026-12-07 07:00 KST slot run only the DevOps job, within the free model quota.
+- Investigate why the 2026-12-06 07:00 KST jobs completed without calling `submit_research_report`.
+- Retire the `hermes-report-structured-export` job (`84d3f689378b`): nothing reads its output, because the TSK-0022 Publisher was never installed and the current path is `submit_research_report` → n8n webhook → Gateway.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -168,6 +178,7 @@ None: no earlier non-PASS row.
 
 - Draft PR #1506 merges only with owner approval; afterwards a POST from .13 gets 403 and the next .22 submission is accepted.
 - The Firecrawl authenticated retest 2026-12-07 05:00–05:10 UTC after the gate fix (#1499) is applied and B sets a ≥ 80 s header timeout; then `CL-HERMES-B` Firecrawl use can become `VERIFIED`.
+- The recommendations already sent to B (model re-pin, provider spend cap, DevOps-only 12-07 slot, the missing `submit_research_report` calls, retiring `hermes-report-structured-export`) come back as Windows evidence.
 - The Windows work order (items 1–13) is for the Hermes agent and the owner on .22; its results come back as evidence rows here.
 - Stage 2: the first eligible 07:00 KST submission matched end to end, the stub-test results from the Windows implementation, any owner-approved provider call, and the closure of HERMES-MOVE-H01.
 
