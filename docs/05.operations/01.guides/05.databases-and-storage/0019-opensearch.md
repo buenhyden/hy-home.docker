@@ -1,6 +1,6 @@
 ---
 title: "OpenSearch Usage Guide (retired service)"
-version: "4.0.0"
+version: "4.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -70,8 +70,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 - [Operations guides index](../../README.md)
 - [Operations policy](../../02.policies/05.databases-and-storage/0019-opensearch.md)
 - [Recovery runbook](../../03.runbooks/05.databases-and-storage/0019-opensearch.md)
-- [Infra README](../../../../infra/04-data/opensearch/README.md)
-- [Compose implementation: infra/04-data/opensearch/docker-compose.yml](../../../../infra/04-data/opensearch/docker-compose.yml)
+- [LAB README](../../../../labs/opensearch-cluster/README.md)
+- [LAB Compose: labs/opensearch-cluster/docker-compose.yml](../../../../labs/opensearch-cluster/docker-compose.yml)
 - [LAB Compose implementation](../../../../labs/opensearch-cluster/docker-compose.yml)
 - [LAB 설명](../../../../labs/opensearch-cluster/README.md)
 
@@ -90,7 +90,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | 네트워크 | `edge_net`, `obs_net`; 기존 Traefik HTTPS API/Dashboard route | `lab_opensearch_core_net`만 사용; gateway 및 host port 없음 |
 | 데이터 | 기존 bind-backed `opensearch-data`, `opensearch-dashboards-data` 보존 | `${LAB_DATA_DIR}/opensearch-cluster/` bind 4개; 정상 데이터 미공유 |
 | 인증 | 기존 정상 secret, `${DEFAULT_CERT_DIR}`, OIDC 연동 | 별도 LAB secret과 `${LAB_OPENSEARCH_CERT_DIR}`; 기본 내부 인증만 |
-| 구현 | [정상 Compose](../../../../infra/04-data/opensearch/docker-compose.yml) | [LAB Compose](../../../../labs/opensearch-cluster/docker-compose.yml)와 [LAB 설명](../../../../labs/opensearch-cluster/README.md) |
+| 구현 | HOME 서비스는 2026-12-05 퇴역(SPEC-0276 TSK-0039) | [LAB Compose](../../../../labs/opensearch-cluster/docker-compose.yml)와 [LAB 설명](../../../../labs/opensearch-cluster/README.md) |
 
 정상 custom Dockerfile은 OpenSearch 기본 이미지와 exporter plugin을 함께 설치한다. LAB도 같은 Dockerfile을 재사용한다. 양쪽의 실제 이미지 빌드, 인증서 신뢰, health, Dashboard 연결, snapshot/restore는 정적 render로 검증되지 않았다 (미검증). 별도 실행 증거가 나오기 전에는 runtime 준비 상태를 주장하지 않는다. 선택한 service의 resource template과 각 Compose override를 함께 읽고, 같은 호스트의 세 LAB node를 호스트 HA로 간주하지 않는다.
 
@@ -124,7 +124,7 @@ Docker Secret ID는 `opensearch_admin_password`, `opensearch_dashboard_password`
 1. 선택한 Compose entrypoint 위치를 확인한다.
 
    ```bash
-   test -f infra/04-data/opensearch/docker-compose.yml
+   test -f labs/opensearch-cluster/docker-compose.yml
    test -f labs/opensearch-cluster/docker-compose.yml
    ```
 
@@ -146,7 +146,7 @@ Docker Secret ID는 `opensearch_admin_password`, `opensearch_dashboard_password`
 
 ##### Expected Results
 
-- `test -f infra/04-data/opensearch/docker-compose.yml`
+- `test -f labs/opensearch-cluster/docker-compose.yml`
 - `test -f labs/opensearch-cluster/docker-compose.yml`
 - `docker compose --env-file labs/.env.example -f labs/opensearch-cluster/docker-compose.yml --profile opensearch-cluster config --quiet`
 - 원격 PR public `changed` 검사 ([quality policy](../../../00.workspace/04.quality/validation-routing.md#canonical-delivery-phase-matrix))

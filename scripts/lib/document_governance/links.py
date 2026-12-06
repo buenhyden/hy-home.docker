@@ -2168,7 +2168,9 @@ def check_language(graph: DocumentGraph) -> list[LinkFinding]:
 
 _COMMAND_FENCE_LANGUAGES = frozenset({"", "bash", "sh", "shell", "console", "zsh"})
 _ILLUSTRATIVE_COMMAND_MARKER = "# doc-paths: illustrative"
-_COMMAND_PATHS_UNTRACKED_BY_DESIGN = ("secrets/",)
+# Operator-created private inputs: secret files and the LAB env file
+# (`labs/.env`, POL-0078; its tracked counterpart is `labs/.env.example`).
+_COMMAND_PATHS_UNTRACKED_BY_DESIGN = ("secrets/", "labs/.env")
 _COMMAND_PATH_PLACEHOLDERS = "<>${}*"
 _COMMAND_PATH_TOKEN = re.compile(
     r"(?<![\w./-])\.?/?([A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)+)"

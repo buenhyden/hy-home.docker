@@ -1,6 +1,6 @@
 ---
 title: "OpenSearch Operations Policy (retired service)"
-version: "4.0.0"
+version: "4.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -52,8 +52,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 - Data tier owner: [Data optimization hardening policy](0030-data-optimization-hardening.md)
 - 정상 root의 단일 노드 OpenSearch와 Dashboards는 `opensearch` profile로만 선택하는 OPTIONAL 패키지이며, 클러스터 LAB은 별도 project다. OpenSearch는 data tier에 남고 분석 처리는 LAB entrypoint가 맡는다.
 
-- [Compose implementation: infra/04-data/opensearch/docker-compose.yml](../../../../infra/04-data/opensearch/docker-compose.yml)
-- [Custom image source: infra/04-data/opensearch/Dockerfile](../../../../infra/04-data/opensearch/Dockerfile)
+- [LAB Compose: labs/opensearch-cluster/docker-compose.yml](../../../../labs/opensearch-cluster/docker-compose.yml)
+- [LAB image source: labs/opensearch-cluster/Dockerfile](../../../../labs/opensearch-cluster/Dockerfile)
 - [LAB Compose](../../../../labs/opensearch-cluster/docker-compose.yml) 및 [LAB 설명](../../../../labs/opensearch-cluster/README.md)
 
 ##### Applies To
@@ -145,7 +145,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Mechanisms
 
-- `test -f infra/04-data/opensearch/docker-compose.yml`
+- `test -f labs/opensearch-cluster/docker-compose.yml`
 - `test -f labs/opensearch-cluster/docker-compose.yml`
 - `docker compose --profile opensearch config --quiet`
 - `docker compose --env-file labs/.env.example -f labs/opensearch-cluster/docker-compose.yml --profile opensearch-cluster config --quiet`
@@ -180,7 +180,7 @@ custom Dockerfile의 OpenSearch 기본 이미지와 exporter plugin 선언 버�
 
 - [OpenSearch snapshot and restore](https://docs.opensearch.org/latest/tuning-your-cluster/availability-and-recovery/snapshots/snapshot-restore/)
 - [Operations policies index](../../README.md)
-- [Infra README](../../../../infra/04-data/opensearch/README.md)
+- [LAB README](../../../../labs/opensearch-cluster/README.md)
 
 ## 적용과 확인
 
