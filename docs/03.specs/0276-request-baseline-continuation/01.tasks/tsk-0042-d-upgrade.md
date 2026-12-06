@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.2.2"
+version: "0.2.3"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -241,6 +241,7 @@ These are named only; nothing is implemented for another owner:
 
 ##### Blockers and Decisions
 
+- **Composite local tags (T04, 2026-12-06):** `ledger_rebind` refused the W2 dev-pg rename `18.7-ts2.32.1-pgbackrest2.60.1-r1` → `18.7-ts2.32.2-pgbackrest2.60.1-r1` because `local_image_tags` read no version for a composite tag, and the draft PR #1496 had swapped `expected_image` at runtime to write it. `local_image_tags` now reads each component (`ts`, `pgbackrest`) from its Dockerfile source and keeps the leading version and `-r` counter, and rows that run a built sibling's image follow that sibling (`expected_for`); #1496 redoes the rename through the normal `ledger_rebind --accept-image-updates` path, replacing the workaround.
 - **Owner decisions, 2026-12-06:**
   - n8n takes the newest 3.x. That is 3.4.4 today (index digest `sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19`, runners `sha256:0846ef45c5d45fb24d75cc30d501c50b6d4afbbc1acbb29d3c6ae73e091e1981`). It is fixed as the W3 target and not replaced by each newer patch; the major approval under POL-0086-R45/R59 is this decision, while the apply still needs the backup and the approval at the merged SHA.
   - SearXNG takes the newest tag, `2026.12.4-e734a72f5` (`sha256:a20a461d9fc6b6ac3715291d8aa2b180ba0ce479a0663cbe068a5ee95e77f7b9`). Docker Hub gives only a push time (2026-12-04 13:07:57 UTC), which the owner's manual review under POL-0086-R18/R19 accepts as the age basis: earliest 12-11 22:07 KST. It joins W1.
