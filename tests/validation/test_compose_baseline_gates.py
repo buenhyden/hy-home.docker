@@ -6429,6 +6429,10 @@ class BackupAndHostAlertingContractTests(unittest.TestCase):
         self.assertIn('mountpoint="/"', disk["expr"])
         self.assertIn("< 25 * 1024 * 1024 * 1024", disk["expr"])
         self.assertEqual("15m", disk["for"])
+        hdd = by_name["HostStorageDiskLow"]
+        self.assertIn('mountpoint="/home/hyunyoun/storage"', hdd["expr"])
+        self.assertIn("< 0.15", hdd["expr"])
+        self.assertEqual("15m", hdd["for"])
 
     def test_health_checks_stay_cheap_under_fractional_cpu_limits(self) -> None:
         import yaml
