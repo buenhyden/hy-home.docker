@@ -90,34 +90,21 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "seen",
-      "name": "Find Request",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
+      "id": "claim",
+      "name": "Claim Request",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
       "position": [
         500,
         240
       ],
       "alwaysOutputData": true,
       "parameters": {
-        "resource": "row",
-        "operation": "get",
-        "dataTableId": {
-          "__rl": true,
-          "mode": "name",
-          "value": "agent_gateway_requests"
-        },
-        "matchType": "allConditions",
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "key",
-              "condition": "eq",
-              "keyValue": "={{ $('Validate').first().json.key }}"
-            }
-          ]
-        },
-        "limit": 1
+        "operation": "executeQuery",
+        "query": "INSERT INTO agent_gateway.requests (consumer, idem_key, op) VALUES ($1, $2, $3) ON CONFLICT (consumer, idem_key) DO NOTHING RETURNING 1 AS claimed",
+        "options": {
+          "queryReplacement": "={{ [$('Validate').first().json.consumer, $('Validate').first().json.key, $('Validate').first().json.op] }}"
+        }
       }
     },
     {
@@ -139,55 +126,15 @@
           "conditions": [
             {
               "id": "dup",
-              "leftValue": "={{ $json.key }}",
-              "rightValue": "={{ $('Validate').first().json.key }}",
+              "leftValue": "={{ $json.claimed ?? 0 }}",
+              "rightValue": 1,
               "operator": {
-                "type": "string",
-                "operation": "equals"
+                "type": "number",
+                "operation": "notEquals"
               }
             }
           ],
           "combinator": "and"
-        },
-        "options": {}
-      }
-    },
-    {
-      "id": "record",
-      "name": "Record Request",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        1000,
-        320
-      ],
-      "parameters": {
-        "resource": "row",
-        "operation": "upsert",
-        "dataTableId": {
-          "__rl": true,
-          "mode": "name",
-          "value": "agent_gateway_requests"
-        },
-        "matchType": "allConditions",
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "key",
-              "condition": "eq",
-              "keyValue": "={{ $('Validate').first().json.key }}"
-            }
-          ]
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "key": "={{ $('Validate').first().json.key }}",
-            "consumer": "={{ $('Validate').first().json.consumer }}",
-            "op": "={{ $('Validate').first().json.op }}"
-          },
-          "matchingColumns": [],
-          "schema": []
         },
         "options": {}
       }
@@ -429,7 +376,7 @@
       "main": [
         [
           {
-            "node": "Find Request",
+            "node": "Claim Request",
             "type": "main",
             "index": 0
           }
@@ -437,17 +384,6 @@
         [
           {
             "node": "Reply 400",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Find Request": {
-      "main": [
-        [
-          {
-            "node": "Duplicate?",
             "type": "main",
             "index": 0
           }
@@ -463,17 +399,6 @@
             "index": 0
           }
         ],
-        [
-          {
-            "node": "Record Request",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Record Request": {
-      "main": [
         [
           {
             "node": "Search Only?",
@@ -553,6 +478,17 @@
         [
           {
             "node": "Reply 502",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Request": {
+      "main": [
+        [
+          {
+            "node": "Duplicate?",
             "type": "main",
             "index": 0
           }

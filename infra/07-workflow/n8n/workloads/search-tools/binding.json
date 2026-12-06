@@ -90,6 +90,12 @@
       "header": "X-Hyhome-Agent-Token",
       "status": "OWNER_PENDING",
       "note": "webhook header auth for agent consumer codex-b; token value owner-held; revoke by deleting this credential"
+    },
+    {
+      "name": "hyhome-agent-gateway-pg",
+      "kind": "postgres",
+      "status": "OWNER_PENDING",
+      "note": "n8n Postgres credential for role n8n_agent_gateway (INSERT/SELECT on agent_gateway.requests only); password owner-held"
     }
   ],
   "data_tables": [
@@ -105,16 +111,18 @@
         "used": 0,
         "exhausted": false
       }
-    },
-    {
-      "name": "agent_gateway_requests",
-      "columns": {
-        "key": "string",
-        "consumer": "string",
-        "op": "string"
-      },
-      "seed": null
     }
   ],
-  "rollback": "deactivate and delete the registered copies; these public JSON files stay the source"
+  "rollback": "deactivate and delete the registered copies; these public JSON files stay the source",
+  "postgres": [
+    {
+      "schema": "agent_gateway",
+      "table": "requests",
+      "ddl": "agent-gateway.sql",
+      "database": "n8n on mng-pg",
+      "role": "n8n_agent_gateway",
+      "credential_ref": "hyhome-agent-gateway-pg",
+      "note": "atomic idempotency claim for hyhAgentGateway1; owner applies agent-gateway.sql and creates the credential"
+    }
+  ]
 }

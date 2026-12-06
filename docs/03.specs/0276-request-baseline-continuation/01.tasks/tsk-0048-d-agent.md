@@ -1,6 +1,6 @@
 ---
 title: "D-AGENT Claude Code and Codex Access Task"
-version: "0.1.3"
+version: "0.1.5"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -222,7 +222,7 @@ PY
 - **Draft workflow (2026-12-06, draft PR stacked on #1508):** `infra/07-workflow/n8n/workloads/search-tools/agent-gateway.json` (`hyhAgentGateway1`, inactive) is the n8n side of this boundary.
   - One POST webhook per consumer (`hyhome-agent/{claude-a,claude-b,codex-a,codex-b}`), each with its own HeaderAuth credential `hyhome-agent-<consumer>` referenced by name in `binding.json` (no literal; revoke one consumer by deleting its credential).
   - A request allowlist: keys `op`, `query`, `crawler`, `max_urls`, `idempotency_key`; `op` is `search` or `search_and_collect`; query 1–256 characters without control characters; `max_urls` 1–3; `allow_cloud` cannot be sent and is forced false (the agent helper owns the cloud fallback).
-  - Idempotency: the key is `consumer:idempotency_key` in Data Table `agent_gateway_requests`; a repeat gets 409 `DUPLICATE_REQUEST`. The lookup and insert are two steps, so two simultaneous requests with the same key can both pass; acceptable for interactive agents, and the sub-workflows stay idempotent at the gates.
+  - Idempotency (atomic since 2026-12-06, owner standing instruction): node `Claim Request` runs one parameterised Postgres statement, `INSERT INTO agent_gateway.requests (consumer, idem_key, op) VALUES ($1, $2, $3) ON CONFLICT (consumer, idem_key) DO NOTHING RETURNING 1 AS claimed`; no returned row means the key was already claimed and the request gets 409 `DUPLICATE_REQUEST`, so two simultaneous requests with the same key can no longer both pass (the earlier Data Table get+upsert could). Owner prerequisite before registration: apply `agent-gateway.sql` (idempotent) in the n8n database on mng-pg as `postgres` — schema `agent_gateway`, table `requests` (primary key `(consumer, idem_key)`, CHECKs on consumer, key length and op), role `n8n_agent_gateway` (LOGIN, NOINHERIT, CONNECTION LIMIT 5, only USAGE on the schema and SELECT/INSERT on the table) — set its password from an owner-generated secret file without printing it, and create the n8n Postgres credential `hyhome-agent-gateway-pg` for that role. mng-pg has no project engine, so this follows the manual SQL path of `app-db-account.py` for `--cluster mng`. Retention: claims older than 7 days are pruned by the owner (`DELETE … WHERE created_at < now() - interval '7 days'`).
   - It may call only `hyhSearxngSrch01` and `hyhSearchCollect` and has no HTTP Request node; execution timeout 170 s; no execution data saved; the reply keeps outcomes and gate diagnostic ids and drops any token, authorization, cookie, secret or key field; refusals return 400 `INVALID_REQUEST <field>`, sub-workflow failures 502 with the failure class and diagnostic id.
   - The separate machine origin above stays PLANNED; until it exists the webhook path is reachable only where n8n's webhook route already is, and the workflow stays inactive.
 
@@ -286,10 +286,13 @@ Windows work order (owner and the Windows agent):
 | E04 | AC-0052 | W51 | automated | Branch head | script manifest check, workflow-contract tests, ruff, markdownlint | `check-script-manifest.py`; `python -m unittest tests.lib.gate.test_github_workflow_contract`; `ruff check`; `ruff format --check`; markdownlint | 0 | PASS | manifest valid; 64 tests OK; ruff clean; markdownlint 0 errors | true | - |
 | E10 | AC-0052 | W51 | automated | Gateway test with `agent-gateway.json` moved aside, branch `feat/d-agent-gateway` | Python 3.12 unittest | `python -m unittest tests.validation.test_n8n_agent_gateway.GatewayScope` | 1 | FAIL | Witnessed RED: `FileNotFoundError` for the gateway workflow | false | - |
 | E11 | AC-0052 | W51 | automated | Branch `feat/d-agent-gateway` (stacked on #1508); official `n8nio/n8n:3.4.4@sha256:239af82b…`, `--network none`, throwaway encryption key | Python 3.12 unittest, node 26, Docker | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_agent_gateway -v` | 0 | PASS | 7 tests OK in 222 s: scope, per-consumer HeaderAuth webhooks, only the two approved sub-workflows, bounded wait, reply stripping, the Validate code accepting one request and refusing nine (consumer, extra keys, `allow_cloud`, op, control character, short key, `max_urls`, crawler, search keys); the five flows import inactive into n8n 3.4.4; no `agw-` container left | false | - |
+| E14 | AC-0052 | W51 | automated | New atomic-claim test against the previous `agent-gateway.json` (HEAD before the change) | Python 3.12 unittest | `python -m unittest tests.validation.test_n8n_agent_gateway` | 1 | FAIL | Witnessed RED: `test_idempotency_is_one_atomic_postgres_claim` found `n8n-nodes-base.dataTable` in the gateway | true | - |
+| E15 | AC-0052 | W51 | automated | Branch `feat/d-agent-gateway` with the Postgres claim | Python 3.12 unittest; `HYHOME_INTEGRATION=1` isolated import (official n8n 3.4.4, `--network none`) | `python -m unittest tests.validation.test_n8n_agent_gateway` | 0 | PASS | 8 tests OK (1 Docker-only skipped), then `IsolatedImport` OK: all five flows import inactive; no `agw` container left | true | E14 |
+| E16 | AC-0052 | W51 | observation | Throwaway `agw2-pg` from the mng-pg image `hy-home/mng-pg:18.7-pgbackrest2.60.1`, `--network none`, 2026-12-06 | psql 18 | `agent-gateway.sql` applied twice; session A `BEGIN; <claim>; pg_sleep(3); COMMIT` as `n8n_agent_gateway`, session B the same claim 0.5 s later | 0 | PASS | DDL idempotent (second run only NOTICEs); A returned `claimed=1`; B blocked about 2.7 s until A committed and returned 0 rows; one row per key; `UPDATE` as the role was refused (permission denied); container removed | true | - |
 
 ##### Resolution Links
 
-E03 resolves E02, E06 resolves E05 and E08 resolves E07, each with the same suite after the change.
+E03 resolves E02, E06 resolves E05, E08 resolves E07 and E15 resolves E14, each with the same suite after the change.
 
 #### Acceptance Decision
 

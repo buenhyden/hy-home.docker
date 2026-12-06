@@ -87,6 +87,34 @@ class GatewayScope(unittest.TestCase):
         js = node("Shape Reply")["parameters"]["jsCode"]
         self.assertIn("token|authorization|cookie|secret|key$", js)
 
+    def test_idempotency_is_one_atomic_postgres_claim(self):
+        types = {n["type"] for n in FLOW["nodes"]}
+        self.assertNotIn("n8n-nodes-base.dataTable", types)  # get+upsert raced
+        claim = node("Claim Request")
+        p = claim["parameters"]
+        self.assertEqual(
+            (claim["type"], p["operation"]),
+            ("n8n-nodes-base.postgres", "executeQuery"),
+        )
+        q = p["query"]
+        self.assertIn("ON CONFLICT (consumer, idem_key) DO NOTHING", q)
+        self.assertIn("RETURNING 1 AS claimed", q)
+        self.assertNotIn("{{", q)  # values only as bound parameters
+        self.assertIn("$3", q)
+        self.assertTrue(p["options"]["queryReplacement"].startswith("={{ ["))
+        self.assertTrue(claim["alwaysOutputData"])  # no row must still reach 409
+        flow = FLOW["connections"]
+        self.assertEqual(flow["Validate"]["main"][0][0]["node"], "Claim Request")
+        self.assertEqual(flow["Claim Request"]["main"][0][0]["node"], "Duplicate?")
+        dup = flow["Duplicate?"]["main"]
+        self.assertEqual(
+            (dup[0][0]["node"], dup[1][0]["node"]), ("Reply 409", "Search Only?")
+        )
+        ddl = (DIR / "agent-gateway.sql").read_text(encoding="utf-8")
+        self.assertIn("PRIMARY KEY (consumer, idem_key)", ddl)
+        self.assertIn("GRANT SELECT, INSERT ON agent_gateway.requests", ddl)
+        self.assertNotIn("PASSWORD", ddl.split("--")[-1])
+
     @unittest.skipUnless(shutil.which("node"), "needs node")
     def test_validate_accepts_and_refuses(self):
         ok = validate(
