@@ -1,0 +1,247 @@
+---
+title: "D-TUNE Service Settings Task"
+version: "0.1.2"
+type: "sdlc/task"
+status: "in-progress"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-06"
+layer: "specs"
+artifact_id: "SPEC-0276-TSK-0045"
+parent_ids:
+- "SPEC-0276-PLAN-0001"
+created: "2026-12-06"
+---
+
+# D-TUNE Service Settings Task
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Own AC-0049 and W48 in the [Spec](../spec.md) and [Plan](../plan.md): stage 1 of the v13 `docker/08_D-TUNE` prompt (T01 to T04). Stage 2 (T05 apply, T06 before/after comparison, T07 closure) follows the D-STORAGE t1 comparison and the owner's per-service approval.
+
+##### Inputs and Authority
+
+On 2026-12-06 (KST) the owner entered `prompts/docker/08_D-TUNE.md` of the v13 package in this chat, after being told that the D-STORAGE total budget is not fixed until the t1 comparison (2026-12-07 10:08 KST). In that prompt B is Linux .13 and A is Windows .22; identifiers keep their letters. Ownership: D-STORAGE host, disks, total budget and placement; D-UPGRADE versions and schema; D-OBS observation; D-TUNE per-service effective settings. Inputs reused, not re-collected: TSK-0042 E01 (service classification), TSK-0041 (storage inventory, host facts, SMART), TSK-0044 T03 (measurement contract) and the package `SERVICE_OPTIMIZATION_PLAN.csv` (93 rows) and `SEARCH_TUNING_INHERITED_REQUIREMENTS.md`.
+
+#### Execution Log
+
+##### Work Performed
+
+###### T01 Population (HOME `main` `ef906eed8`, 2026-12-06 06:2x UTC)
+
+- The package's 93 rows = the 90 services declared now + 5 no longer declared − 2 new one-off jobs. The 5: `opensearch`, `opensearch-dashboards`, `open_notebook`, `surrealdb` (moved to labs, AC-0042) and `crawl4ai-loopback` (retired in #1501; its container still runs until the post-t1 apply). The 2 new: `dev-pg-windows-reader-provision`, `mng-pg-windows-reader-provision` (AC-0043).
+- Running: 64 declared root services plus `crawl4ai-loopback`. Declared and not running: 26, all one-off jobs, optional profiles or stopped (`neo4j`, `wiremock`, `pact-broker`, `flower`, `pushgateway`, provision and backup jobs); they are not promoted to always-on and need no tuning row beyond that disposition.
+- The 5 `k3d-hyhome-*` containers belong to the owner's Kubernetes cluster outside this project and are out of scope.
+- D-FIRE: the 7 Firecrawl services are the delivered D-FIRE stack (TSK-0034/0036); no component is reinstalled.
+
+###### T02 Effective settings
+
+- **Limits:** the rendered Compose (`docker compose --profile '*' config`, `.env.example`) and `docker inspect` agree for every running service: 0 differences in memory, CPU and PID limits. Precedence is template (`infra/common-optimizations.yml`, e.g. `resource-low` 0.50 CPU / 256 MiB) < service override < `${VAR:-default}` environment overrides (e.g. `CADVISOR_CPUS`). A `cpus`/`mem_limit` change needs a recreate.
+- **PostgreSQL** (`pg_settings`, value and source):
+  - `mng-pg`: shared_buffers 160 MiB (file), max_connections 100 (file), work_mem 4 MiB, random_page_cost 4, effective_io_concurrency 16 (defaults); 24 sessions.
+  - `dev-pg`: shared_buffers 640 MiB, work_mem 8 MiB, max_wal_size 2 GiB (command line), **random_page_cost 1.1 and effective_io_concurrency 256 (config file)**, autovacuum_max_workers 10, timescaledb preloaded; 13 sessions.
+  - `firecrawl-nuq-postgres`: shared_buffers 160 MiB, max_connections 60, checkpoint_timeout 15 min, **effective_io_concurrency 200 (config file)**, pg_cron; 9 sessions.
+  - All three data directories are on the HDD (TSK-0041 inventory); 1.1 and 200–256 are solid-state values.
+- **Valkey:** `dev-valkey` file `infra/04-data/dev-db/valkey/config/valkey.conf`: maxmemory 128 MB, `noeviction`, AOF `everysec`, RDB saves. `mng-valkey` and `firecrawl-redis` start from scripts; the exporters report maxmemory 128 MiB, AOF on, 0 evictions in the window, 3.6 and 1.1 MiB used, 46 and 1 clients.
+- **Official basis** (package `TUNING_SOURCE_RECEIPTS.json`, not re-fetched in this run): Docker resource constraints (<https://docs.docker.com/engine/containers/resource_constraints/>), PostgreSQL 18 resource and planner settings (<https://www.postgresql.org/docs/18/runtime-config-resource.html>, <https://www.postgresql.org/docs/18/runtime-config-query.html>). The option names used here exist in the running versions (they are read from the live `pg_settings` and `docker inspect`).
+
+###### T03 Baseline (read-only, 2026-12-06 04:32–06:22 UTC, 110 min)
+
+The window starts when cAdvisor container metrics resumed (TSK-0044 E07) and falls inside the D-STORAGE measurement window; no load was generated.
+
+- **Host:** CPU busy 42.8 %; IO pressure some 12.4 %, full 9.0 %; memory pressure 0; MemAvailable 13.6 GiB; swap used 3.9 GiB with 24 pages/s out and 4 pages/s in; HDD `sdb` utilisation 61 %, write await 46.5 ms, read await 19.3 ms; SSD `sda` utilisation 0.2 %.
+- **Restarts:** `oauth2-proxy` 11, `gatus` 11, `kafbat-ui` 7, `firecrawl-api` 5, `kafka-exporter` 2 — all between 00:01 and 00:10 UTC during the engine restart (TSK-0042 E07), e.g. oauth2-proxy waiting for Keycloak's OIDC verifier; none since and no OOM kill.
+- **Throttling with Python health probes:** the gates and egress proxies (`firecrawl-egress` 0.25 CPU 78 % of periods, 182 s; `firecrawl-gate` 28 %, 50 s; `searxng-gate`, `crawl4ai-gate`, `crawl4ai-egress` 35–61 %, about 50 s each) average under 0.012 CPU; their 30-second health probe starts a Python interpreter in the same cgroup, which accounts for the throttling, so it is not request-path evidence.
+- **Not measured:** request latency p95/p99 per service and queue age (no series yet; the gate log metrics start after the post-t1 Alloy recreate), Firecrawl worker metrics (wait for D-OBS stage 2's metrics proxy), and load tests (forbidden before t1).
+
+Per running service:
+
+| Service | Limit MiB / CPU | Working set max MiB (%) | CPU 5 m peak | Throttled periods | Restarts | Decision | Basis |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `airflow-apiserver` | 2048 / 2.0 | 221 (10.8) | 0.007 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `airflow-dag-processor` | 2048 / 2.0 | 431 (21.0) | 0.632 | 0.089 | 0 | keep | keep: 8.9 % throttled periods at 2.0 CPU with 0.63 peak; no backlog signal |
+| `airflow-scheduler` | 2048 / 2.0 | 255 (12.5) | 0.049 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `airflow-statsd-exporter` | 256 / 0.5 | 26 (10.1) | 0.009 | 0.004 | 0 | keep | working set and throttling inside the limits for the window |
+| `airflow-triggerer` | 384 / 0.5 | 159 (41.4) | 0.095 | 0.228 | 0 | change (draft #1504) | CPU limit 0.50 → 1.00; 500 s throttled, caused by the 1-minute `airflow jobs check` probe |
+| `airflow-worker` | 2048 / 2.0 | 456 (22.3) | 0.212 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `alertmanager` | 256 / 0.5 | 25 (9.7) | 0.005 | 0.011 | 0 | keep | working set and throttling inside the limits for the window |
+| `alloy` | 512 / 1.0 | 227 (44.3) | 0.045 | 0.002 | 0 | keep | working set and throttling inside the limits for the window |
+| `blog-ingestion` | 512 / 1.0 | 66 (12.9) | 0.006 | 0.144 | 0 | keep | keep: throttling comes from the 30 s Python health probe starting an interpreter in the same cgroup, not from request load |
+| `cadvisor` | 1024 / 1.5 | 419 (40.9) | 0.112 | 0.105 | 0 | keep | 5.1 s average scrape under a 50 s timeout at a 1 m interval; 809 s throttled at 1.5 CPU |
+| `crawl4ai` | 4096 / 2.0 | 195 (4.7) | 0.007 | 0.0 | 0 | proposed, stage 2 | `static` deadline 30 s vs observed 31.6–34.4 s crawls (three 504s on 12-05); a longer deadline is a design assumption until natural samples and the D-CLIENT budget confirm it |
+| `crawl4ai-egress` | 256 / 0.5 | 22 (8.6) | 0.011 | 0.607 | 0 | keep | keep: throttling comes from the 30 s Python health probe starting an interpreter in the same cgroup, not from request load |
+| `crawl4ai-gate` | 256 / 0.5 | 23 (9.0) | 0.011 | 0.355 | 0 | keep | keep: throttling comes from the 30 s Python health probe starting an interpreter in the same cgroup, not from request load |
+| `crawl4ai-loopback` | 256 / 0.5 | 28 (11.1) | 0.011 | 0.613 | 0 | removal pending | retired in #1501; removed at the post-t1 apply |
+| `dcgm-exporter` | 512 / 1.0 | 202 (39.5) | 0.011 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `dev-pg` | 2048 / 2.0 | 52 (2.5) | 0.019 | 0.0 | 0 | proposed, gated | HDD-resident but `random_page_cost=1.1` and `effective_io_concurrency=256` (SSD values, config file); set for the medium the D-STORAGE decision picks; never in the W2 TimescaleDB wave |
+| `dev-pg-exporter` | 256 / 0.5 | 14 (5.3) | 0.007 | 0.115 | 0 | keep | keep: throttling comes from the 30 s Python health probe starting an interpreter in the same cgroup, not from request load |
+| `dev-valkey` | 256 / 0.5 | 8 (3.0) | 0.006 | 0.013 | 0 | keep | working set and throttling inside the limits for the window |
+| `dev-valkey-exporter` | 256 / 0.5 | 10 (3.9) | 0.002 | 0.14 | 0 | keep | keep: throttling comes from the 30 s Python health probe starting an interpreter in the same cgroup, not from request load |
+| `dozzle` | 512 / 1.0 | 31 (6.1) | 0.028 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `firecrawl-api` | 2048 / 2.0 | 1091 (53.3) | 0.012 | 0.0 | 5 | keep limit; handoff | working set max 1 091/2 048 MiB (53 %); playwright served a static page in about 20 s — engine selection is D-FIRE |
+| `firecrawl-egress` | 128 / 0.25 | 28 (21.8) | 0.011 | 0.784 | 0 | keep | keep: throttling comes from the 30 s Python health probe starting an interpreter in the same cgroup, not from request load |
+| `firecrawl-gate` | 128 / 0.25 | 19 (14.7) | 0.004 | 0.279 | 0 | keep | keep: throttling comes from the 30 s Python health probe starting an interpreter in the same cgroup, not from request load |
+| `firecrawl-nuq-postgres` | 1024 / 0.75 | 68 (6.6) | 0.021 | 0.003 | 0 | proposed, gated | HDD-resident with `effective_io_concurrency=200` (config file); same placement gate; 9 of 60 connections used |
+| `firecrawl-playwright` | 1536 / 1.0 | 165 (10.7) | 0.003 | 0.001 | 0 | keep | working set and throttling inside the limits for the window |
+| `firecrawl-rabbitmq` | 512 / 1.0 | 167 (32.5) | 0.093 | 0.141 | 0 | investigate, stage 2 | 240 s throttled at 1.0 CPU with 0.093 peak; Erlang scheduler count vs CPU quota unverified |
+| `firecrawl-redis` | 256 / 0.5 | 5 (2.0) | 0.008 | 0.014 | 0 | keep | working set and throttling inside the limits for the window |
+| `gatus` | 256 / 0.5 | 20 (7.8) | 0.003 | 0.024 | 11 | keep | working set and throttling inside the limits for the window |
+| `grafana` | 1024 / 1.0 | 354 (34.5) | 0.02 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `kafbat-ui` | 512 / 1.0 | 292 (57.0) | 0.007 | 0.0 | 7 | keep, watch | working set max 292/512 MiB (57 %) |
+| `kafka-1` | 2048 / 2.0 | 803 (39.2) | 0.072 | 0.015 | 0 | keep | working set and throttling inside the limits for the window |
+| `kafka-exporter` | 256 / 0.5 | 15 (5.9) | 0.005 | 0.061 | 2 | keep | keep: throttling comes from the 30 s Python health probe starting an interpreter in the same cgroup, not from request load |
+| `keycloak` | 2048 / 2.0 | 652 (31.9) | 0.01 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `loki` | 2048 / 2.0 | 219 (10.7) | 0.016 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `mailpit` | 512 / 1.0 | 11 (2.2) | 0.004 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `mlflow` | 1024 / 1.0 | 373 (36.4) | 0.009 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `mng-pg` | 512 / 1.0 | 115 (22.5) | 0.105 | 0.001 | 0 | keep | working set and throttling inside the limits for the window |
+| `mng-pg-exporter` | 256 / 0.5 | 15 (5.7) | 0.007 | 0.122 | 0 | keep | keep: throttling comes from the 30 s Python health probe starting an interpreter in the same cgroup, not from request load |
+| `mng-valkey` | 256 / 0.5 | 9 (3.6) | 0.008 | 0.009 | 0 | keep | working set and throttling inside the limits for the window |
+| `mng-valkey-exporter` | 256 / 0.5 | 9 (3.5) | 0.003 | 0.144 | 0 | keep | keep: throttling comes from the 30 s Python health probe starting an interpreter in the same cgroup, not from request load |
+| `n8n` | 2048 / 2.0 | 332 (16.2) | 0.01 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `n8n-sandbox-api` | 256 / 0.5 | 13 (5.0) | 0.004 | 0.045 | 0 | keep | working set and throttling inside the limits for the window |
+| `n8n-sandbox-runner-1` | 4096 / 3.0 | 53 (1.3) | 0.007 | 0.0 | 1 | keep | working set and throttling inside the limits for the window |
+| `n8n-task-runner-worker` | 256 / 0.5 | 7 (2.9) | 0.002 | 0.056 | 0 | keep | keep: throttling comes from the 30 s Python health probe starting an interpreter in the same cgroup, not from request load |
+| `n8n-worker` | 2048 / 2.0 | 255 (12.5) | 0.005 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `node-exporter` | 256 / 0.5 | 37 (14.6) | 0.026 | 0.604 | 0 | change (draft #1504) | CPU limit 0.50 → 1.00; 236 s throttled, 1.28 s average scrape |
+| `oauth2-proxy` | 512 / 1.0 | 16 (3.2) | 0.002 | 0.0 | 11 | keep | working set and throttling inside the limits for the window |
+| `ollama-exporter` | 256 / 0.5 | 37 (14.6) | 0.002 | 0.033 | 0 | keep | working set and throttling inside the limits for the window |
+| `openbao` | 512 / 1.0 | 61 (11.8) | 0.031 | 0.008 | 0 | keep | working set and throttling inside the limits for the window |
+| `openbao-agent` | 512 / 1.0 | 39 (7.7) | 0.087 | 0.287 | 0 | keep | keep: throttling comes from the 30 s Python health probe starting an interpreter in the same cgroup, not from request load |
+| `prometheus` | 2048 / 2.0 | 1437 (70.2) | 0.064 | 0.0 | 0 | keep, watch | working set max 1 437/2 048 MiB (70 %), 155 k head series |
+| `pyroscope` | 512 / 1.0 | 136 (26.5) | 0.022 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `qdrant` | 512 / 1.0 | 29 (5.6) | 0.004 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `redisinsight` | 512 / 1.0 | 118 (23.1) | 0.002 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `registry` | 512 / 1.0 | 27 (5.3) | 0.002 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `searxng` | 512 / 1.0 | 140 (27.3) | 0.011 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `searxng-gate` | 256 / 0.5 | 26 (10.0) | 0.011 | 0.364 | 0 | keep | keep: throttling comes from the 30 s Python health probe starting an interpreter in the same cgroup, not from request load |
+| `seaweedfs-filer` | 512 / 1.0 | 215 (42.0) | 0.011 | 0.001 | 0 | keep | working set and throttling inside the limits for the window |
+| `seaweedfs-master` | 512 / 1.0 | 34 (6.7) | 0.006 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `seaweedfs-s3` | 512 / 1.0 | 68 (13.3) | 0.013 | 0.001 | 0 | keep | working set and throttling inside the limits for the window |
+| `seaweedfs-volume` | 2048 / 2.0 | 78 (3.8) | 0.006 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `storybook` | 256 / 0.5 | 9 (3.6) | 0.002 | 0.056 | 0 | keep | keep: throttling comes from the 30 s Python health probe starting an interpreter in the same cgroup, not from request load |
+| `storybook-mcp` | 256 / 0.5 | 28 (10.9) | 0.002 | 0.061 | 0 | keep | keep: throttling comes from the 30 s Python health probe starting an interpreter in the same cgroup, not from request load |
+| `tempo` | 2048 / 2.0 | 355 (17.3) | 0.019 | 0.0 | 0 | keep | working set and throttling inside the limits for the window |
+| `traefik` | 512 / 1.0 | 60 (11.7) | 0.016 | 0.004 | 0 | keep | working set and throttling inside the limits for the window |
+
+###### T04 Decisions
+
+- **Draft source PR #1504** (`72764ada0`, plus `1353f57fe`, a hash-only `ledger_rebind --write` of the 21 SEC01 ledger rows and two include inputs that the Compose edit changed — CI `test_update_gates` had failed on those hashes; not merged): `airflow-triggerer` and `node-exporter` CPU limit 0.50 → 1.00, reservations unchanged; apply by recreating each after approval; rollback by removing the line.
+- **Gated proposals:**
+  - `dev-pg` and `firecrawl-nuq-postgres`: set `random_page_cost` and `effective_io_concurrency` for the medium D-STORAGE chooses (HDD: 4 and 2; SSD: keep). Both are reload-level settings in the config files. `dev-pg` never shares a wave with its W2 TimescaleDB change.
+  - `crawl4ai`: the `static` deadline (30 s) against observed 31.6–34.4 s crawls; a longer value is a design assumption, decided with natural samples from the new gate 504 line and the D-CLIENT time budget.
+- **Investigate in stage 2:** `firecrawl-rabbitmq` throttling at 1.0 CPU (Erlang scheduler count vs quota).
+- **Keep with watch:** `prometheus` (70 % of its memory limit) and `kafbat-ui` (57 %).
+- **Handoffs:** swap behaviour on the SSD (swappiness 60, steady swap-out with 13.6 GiB available) to D-STORAGE; cold-start restart storms to the cold-start runbook owner (RUN-0098); Firecrawl engine selection (playwright for static pages, about 20 s) to D-FIRE; request-latency and queue-age series to D-OBS.
+
+Inherited search conditions (`SEARCH_TUNING_INHERITED_REQUIREMENTS.md`):
+
+| Condition | Current implementation | Stage 1 state |
+| --- | --- | --- |
+| Resources and load (historical 5.5 GiB / 5 CPU, worker/page 1) | Firecrawl limits as declared; `firecrawl-api` working set max 1 091/2 048 MiB | measured idle only; load profiles are stage 2 |
+| NuQ PostgreSQL, queue, broker | NuQ settings above; Valkey `noeviction` + AOF; RabbitMQ watermark not yet read | NuQ read; RabbitMQ watermark and disk alarm in stage 2 |
+| Deadlines and cancellation | gate deadlines per op (search 12, scrape 75, map 35, crawl 15, status 10 s); client-close logging merged (#1499), not applied | apply after t1; then measure cancel and resource return |
+| Cache and ledger | Firecrawl gate keeps no cache; ledger only for crawl jobs | keep; D-CLIENT owns the Tavily/Parallel ledger |
+| Access limits and 429 | SearXNG 15/min with per-user shares (TSK-0043); `Retry-After` and `waited_ms` logged | keep; watch the upstream-rate-limited share for 7 days |
+| Observation | gate log metrics in Alloy (#1497) | live after the post-t1 Alloy recreate |
+| Closure | before/after under the same load | stage 2 |
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0045 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0045 | ready | in-progress | #work-performed |
+
+##### Blockers and Decisions
+
+- **Wait:** the D-STORAGE t1 comparison (after 2026-12-07 10:08 KST) and its placement decision.
+- **Owner approval per service:** merging and applying draft #1504; each gated proposal.
+- **Wave rule:** no service is tuned in the same wave as its D-UPGRADE version change.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0049 | W48 | observation | HOME `main` `ef906eed8`, 2026-12-06 06:2x UTC | docker CLI, docker compose | `docker compose --env-file .env.example --profile '*' config --services`; `docker ps`; join with the package plan | 0 | PASS | 90 declared, 64 + 1 running, 93-row reconciliation in T01 | true | - |
+| E02 | AC-0049 | W48 | observation | Same | docker compose, docker inspect | rendered `config --format json` limits vs `docker inspect` HostConfig | 0 | PASS | 0 differences | true | - |
+| E03 | AC-0049 | W48 | observation | 2026-12-06 04:32–06:22 UTC | Prometheus query API (cAdvisor, node-exporter, pg and valkey exporters), `pg_settings` | `max_over_time` working set, CPU rate, CFS throttled periods and seconds, PSI, disk await, swap, exporter gauges; `select … from pg_settings` | 0 | PASS | T03 table and host lines | true | - |
+| E04 | AC-0049 | W48 | automated | Draft branch `feat/d-tune-stage1` `72764ada0` | Python 3.12 unittest, compose validation, hardening | `bash scripts/validation/validate-docker-compose.sh`; `bash scripts/hardening/check-all-hardening.sh`; `python -m unittest tests.validation.test_compose_baseline_gates tests.validation.test_p09_compose_controls tests.validation.test_root_resource_contract` | 0 | PASS | 60 selections, 288 services; hardening all passed; 173 tests OK (29 skipped); after the rebind `tests.lib.supply_chain.test_update_gates` 43 OK | true | - |
+
+##### Resolution Links
+
+None: no earlier non-PASS row.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0049 | accept | accepted | E01,E02,E03,E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
+
+##### Remaining Conditions
+
+- 2026-12-06: the owner accepted AC-0049 (stage 1) in this chat ("AC-0049(D-TUNE 1단계) 수용").
+- 2026-12-06: the owner decided that the gated proposals (`dev-pg` and `firecrawl-nuq-postgres` `random_page_cost` / `effective_io_concurrency`, and the Crawl4AI `static` deadline) proceed only after the D-STORAGE placement decision, which follows the t1 comparison after 2026-12-07 10:08 KST.
+- 2026-12-06: the owner adopted the recommendations ("a는 권장안대로, E, F, J, K, L: 권장안대로 진행"):
+  - (A) draft #1504 (`airflow-triggerer` and `node-exporter` CPU 0.50 → 1.00) merges after the D-STORAGE t1 comparison, with the update ledger rebound on the current `main`, and is applied per service in a wave that never overlaps a D-UPGRADE change of the same service.
+  - (E) `firecrawl-rabbitmq`: match the Erlang schedulers to the 1.0 CPU limit with `+S 1:1` through `RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS`; verify in a throwaway container in stage 2, then apply with owner approval.
+- Stage 2 after t1: merge and apply #1504 per service with approval; decide the gated proposals; measure load profiles (normal, limited concurrency, large response, queue saturation) and request latency; before/after comparison; closure.
+
+#### Handoff
+
+##### Promotion Receipt
+
+The T01 reconciliation, the declared-vs-running comparison, the 110-minute baseline, the per-service decision table and draft PR #1504.
+
+##### Next Owner
+
+@buenhyden for AC-0049 and the stage 2 approvals; D-STORAGE (swap, placement for the PostgreSQL planner settings), D-FIRE (engine selection), D-OBS (latency and queue-age series), the cold-start runbook owner (restart storms).
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.
