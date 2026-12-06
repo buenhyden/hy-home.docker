@@ -1,6 +1,6 @@
 ---
 title: "D-CLIENT Windows Client Task"
-version: "0.1.1"
+version: "0.1.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -53,8 +53,9 @@ Owner decisions in this chat on 2026-12-06, in order:
 1. Tavily, Parallel and Exa may be used only within their free credits; no paid usage.
 2. Exa joins step 3 after Tavily (option 가): step 3 calls Tavily basic first; when Tavily's free-credit guard stops it (local budget reached, or Tavily refuses with no credit), step 3 calls Exa within its free credit. This amends the order in the v13 reference `RESEARCH_FALLBACK.md` ("SearXNG → 독립 DDG를 사용하는 자체 호스팅 Firecrawl → Tavily Basic → Parallel Basic", Exa only as comparison history, Q10).
 3. Firecrawl, first "self-hosted only", was revised the same day and the revision supersedes it: a Firecrawl cloud key may sit on the client, the self-hosted gate is always tried first, and the cloud is a free-credit fallback for availability failures only.
-4. (K) Firecrawl cloud uses one free-plan API key owned by the owner and shared by all clients (Hermes, OpenClaw, n8n, agents), delivered out of band as a file or credential reference; each client keeps its own local budget counter so the sum stays inside the free allowance.
+4. (K) Firecrawl cloud uses one free-plan API key owned by the owner and shared by all clients (Hermes, OpenClaw, n8n, agents), held in each client's own secret store; each client keeps its own local budget counter so the sum stays inside the free allowance.
 5. (L) Real-call acceptance for the fallback providers is exactly one real call per provider (Firecrawl cloud, Tavily, Exa, Parallel), each within its free credit, proving connection, authentication and credit reporting only; every other fallback case is proven by offline stub tests.
+6. Owner statement: `FIRECRAWL_API_KEY`, `TAVILY_API_KEY`, `EXA_API_KEY` and `PARALLEL_API_KEY` are set in the Linux `.env` of this repository and the same way on the Windows Hermes host (values not read). No tracked Compose file or script references these names (`git grep`, 2026-12-06), so no Linux service consumes them and the gate never calls the cloud (POL-0113-R3/R6); they are also not in `.env.example` or the secret catalog.
 
 #### Execution Log
 
@@ -91,19 +92,20 @@ Not in this repository. The repository holds the research-report plugin (`infra/
 
 ###### Windows work order (Hermes core and the owner)
 
-1. Inventory on .22, as the non-elevated run account: executables and versions of Hermes and OpenClaw, `HERMES_HOME` (or `%LOCALAPPDATA%\hermes`), plugin path, active search tools, how each starts after logon and restart, and the secret references (names only).
-2. Trust: Python and Node each verify the HOME root CA (SHA-256 `25:32:26:DD:…:C1:F7:BF:FA`) from `C:\ProgramData\hy-home\rootCA.pem`; no `verify=False`; no credentials in base URLs; NRPT resolves `*.hy.home.arpa` to 192.168.0.13.
-3. Base URLs set explicitly: SearXNG through the local proxy `127.0.0.1:8889` (user `hermes`) to `https://searxng.hy.home.arpa`; Firecrawl self-hosted `https://firecrawl.hy.home.arpa` (never empty: an empty base defaults to the cloud); Firecrawl cloud `https://api.firecrawl.dev` only inside the fallback path; Crawl4AI `https://crawl4ai.hy.home.arpa/crawl`. Remove any `127.0.0.1:8890` or other Linux loopback address.
-4. Timeouts above the gate deadlines: Firecrawl search 12, scrape 75 (client ≥ 80), map 35, crawl 15, status 10 s; Crawl4AI static 30 (≥ 35), render 45 (≥ 50) s; the whole public search stays inside 50 s (15/10/10/10 s per step plus 5 s control) and a step that cannot finish in the remaining time does not start.
-5. No automatic retry: one logical call per step; no SDK or transport retry; a 499 or `UNKNOWN_OUTCOME` is reconciled by diagnostic id, not resent; honour `Retry-After`.
-6. Fallback order (owner-amended 2026-12-06), parallel racing forbidden, private Wiki queries, internal URLs, paths, source text and secrets never leave at any step:
+1. Keys (owner statement 6): verify without printing that Hermes and OpenClaw read the four fallback keys from their own secret store, that only the fallback path can use them, and that the free-credit guards and per-client budget counters are configured; nothing is delivered.
+2. Inventory on .22, as the non-elevated run account: executables and versions of Hermes and OpenClaw, `HERMES_HOME` (or `%LOCALAPPDATA%\hermes`), plugin path, active search tools, how each starts after logon and restart, and the secret references (names only).
+3. Trust: Python and Node each verify the HOME root CA (SHA-256 `25:32:26:DD:…:C1:F7:BF:FA`) from `C:\ProgramData\hy-home\rootCA.pem`; no `verify=False`; no credentials in base URLs; NRPT resolves `*.hy.home.arpa` to 192.168.0.13.
+4. Base URLs set explicitly: SearXNG through the local proxy `127.0.0.1:8889` (user `hermes`) to `https://searxng.hy.home.arpa`; Firecrawl self-hosted `https://firecrawl.hy.home.arpa` (never empty: an empty base defaults to the cloud); Firecrawl cloud `https://api.firecrawl.dev` only inside the fallback path; Crawl4AI `https://crawl4ai.hy.home.arpa/crawl`. Remove any `127.0.0.1:8890` or other Linux loopback address.
+5. Timeouts above the gate deadlines: Firecrawl search 12, scrape 75 (client ≥ 80), map 35, crawl 15, status 10 s; Crawl4AI static 30 (≥ 35), render 45 (≥ 50) s; the whole public search stays inside 50 s (15/10/10/10 s per step plus 5 s control) and a step that cannot finish in the remaining time does not start.
+6. No automatic retry: one logical call per step; no SDK or transport retry; a 499 or `UNKNOWN_OUTCOME` is reconciled by diagnostic id, not resent; honour `Retry-After`.
+7. Fallback order (owner-amended 2026-12-06), parallel racing forbidden, private Wiki queries, internal URLs, paths, source text and secrets never leave at any step:
    - Step 1 SearXNG. `SUCCEEDED` or `NO_RESULTS` ends; `PARTIAL_SUCCESS` keeps its results; 401, 403, challenge, policy, input or payment errors stop the task.
    - Step 2a self-hosted Firecrawl search (its independent DuckDuckGo engine). DuckDuckGo is the engine inside 2a, not a separate call, so it sits before 2b.
    - Step 2b Firecrawl cloud, free credit only, only when 2a failed for availability: connect failure, timeout before headers, 5xx or 503 `SERVICE_UNAVAILABLE`, a gate local-policy refusal meaning "not available now"; optionally an upstream challenge or block class. Never after an auth failure, a consumer-policy refusal, a malformed request or for private content. A 2a 499 or `UNKNOWN_OUTCOME` does not go to the cloud by default (the job may have run); only for idempotent search or scrape and with the owner accepting the duplicate cost. The gate itself never calls the cloud (POL-0113-R3/R6); the cloud key lives only on the client.
    - Step 3 Tavily basic (free credit); when Tavily's guard stops it, Exa within its free credit. At most one external step-3 call per query; a Tavily no-credit refusal is not billed and counts as a guard stop.
    - Step 4 Parallel Search basic, at most 1 call, free credit only.
    - After recovery, a new query starts again at step 1.
-7. Free-credit guard, one per provider (Tavily, Exa, Parallel, Firecrawl cloud), in the existing single cost ledger, never a second one:
+8. Free-credit guard, one per provider (Tavily, Exa, Parallel, Firecrawl cloud), in the existing single cost ledger, never a second one:
    - Reserve before the call; stop at 80 % of the free allowance by default (owner may set the margin); state `RESERVED`, `CONFIRMED` or `UNKNOWN`; a lost response stays reserved.
    - Refuse and mark the provider exhausted for the month on 402, "payment required", "credit exhausted" or "plan exceeded"; never upgrade a plan, enable pay-as-you-go or auto recharge.
    - Firecrawl cloud budget split of the shared free key (proposal, 80 % of 1,000 credits a month = 800): Hermes 400, OpenClaw 200, n8n 150, agents 50; each client stops at its own share and all stop on a 402.
@@ -111,18 +113,18 @@ Not in this repository. The repository holds the research-report plugin (`infra/
    - Record each call: provider, step, credits or USD, provider request id, result class; never the query text or a secret.
    - A missing key or an unverifiable balance makes that step `NOT_READY`; the self-hosted steps still run.
    - Keyless fallbacks off: `web.keyless_fallback=false`, `web.keyless_rescue=false` or the installed equivalent; no provider auto-detection, managed search or anonymous route that could send a fifth request.
-8. Firecrawl host guard: requests go only to `firecrawl.hy.home.arpa` or, through step 2b, `api.firecrawl.dev`; any other Firecrawl host is refused before sending.
-9. Stub tests (offline, no provider call), each asserting the exact calls made:
-   - step 1 OK → 0 further calls; step 1 transient and 2a OK → 0 cloud, 0 paid-tier calls;
-   - 2a connect failure → one 2b call; 2a 401 or consumer-policy refusal → no 2b call; 2a `UNKNOWN_OUTCOME` → no 2b call (default);
-   - steps 1 and 2 transient → one Tavily call, 0 Exa, 0 Parallel;
-   - Tavily guard at its margin → no Tavily call, one Exa call; Tavily 402 → one Exa call; Exa guard exhausted and step 3 unavailable → one Parallel call; Parallel guard exhausted → stop with `NOT_READY`;
-   - 0 results, permission denied, private query or source challenge → 0 forbidden follow-up calls;
-   - empty Firecrawl base → configuration error before any request; a non-approved Firecrawl host → refused;
-   - guard restart and two concurrent requests never exceed the margin.
-10. Live acceptance: steps 1 and 2a on real traffic; per decision L exactly one real call per provider (Firecrawl cloud, Tavily, Exa, Parallel), inside the free credit, checking connection, authentication and credit reporting only, each recorded in the ledger; all other cases come from the stub tests.
-11. Upcoming SearXNG share change after the D-STORAGE t1 (2026-12-07 10:08 KST), same 15/min total: hermes 9 → 7, openclaw 6 → 4, agents pooled 4; the clients only see a different `consumer_rate` 429 point.
-12. 07:00 KST schedule: for one normal run record `scheduled_instant`, job and execution id, the webhook receipt, the Gateway persisted receipt and the research metric sample; A matches the receipt side by diagnostic id; then resume the other two schedules. Fix first: token-file ACL, Linux paths left in research prompts, the `qa-auditor` operator-owned settings.
+9. Firecrawl host guard: requests go only to `firecrawl.hy.home.arpa` or, through step 2b, `api.firecrawl.dev`; any other Firecrawl host is refused before sending.
+10. Stub tests (offline, no provider call), each asserting the exact calls made:
+    - step 1 OK → 0 further calls; step 1 transient and 2a OK → 0 cloud, 0 paid-tier calls;
+    - 2a connect failure → one 2b call; 2a 401 or consumer-policy refusal → no 2b call; 2a `UNKNOWN_OUTCOME` → no 2b call (default);
+    - steps 1 and 2 transient → one Tavily call, 0 Exa, 0 Parallel;
+    - Tavily guard at its margin → no Tavily call, one Exa call; Tavily 402 → one Exa call; Exa guard exhausted and step 3 unavailable → one Parallel call; Parallel guard exhausted → stop with `NOT_READY`;
+    - 0 results, permission denied, private query or source challenge → 0 forbidden follow-up calls;
+    - empty Firecrawl base → configuration error before any request; a non-approved Firecrawl host → refused;
+    - guard restart and two concurrent requests never exceed the margin.
+11. Live acceptance: steps 1 and 2a on real traffic; per decision L exactly one real call per provider (Firecrawl cloud, Tavily, Exa, Parallel), inside the free credit, checking connection, authentication and credit reporting only, each recorded in the ledger; all other cases come from the stub tests.
+12. Upcoming SearXNG share change after the D-STORAGE t1 (2026-12-07 10:08 KST), same 15/min total: hermes 9 → 7, openclaw 6 → 4, agents pooled 4; the clients only see a different `consumer_rate` 429 point.
+13. 07:00 KST schedule: for one normal run record `scheduled_instant`, job and execution id, the webhook receipt, the Gateway persisted receipt and the research metric sample; A matches the receipt side by diagnostic id; then resume the other two schedules. Fix first: token-file ACL, Linux paths left in research prompts, the `qa-auditor` operator-owned settings.
 
 ###### Lifecycle Events
 
@@ -135,7 +137,7 @@ Not in this repository. The repository holds the research-report plugin (`infra/
 
 - **Owner approval:** merging draft PR #1506 (live webhook allowlist change).
 - **Owner run:** remove `~/backups/metrics/hermes_research.prom` and `~/.config/systemd/user/hermes-gateway.service.d/`.
-- **Owner decision:** the guard margin (default 80 %) and the proposed Firecrawl cloud split (Hermes 400, OpenClaw 200, n8n 150, agents 50 credits a month); the live provider calls are fixed by decision L at one per provider.
+- **Owner decision:** whether the four unused fallback keys stay in the Linux `.env` (then they need registry and catalog rows) or are removed there; the guard margin (default 80 %) and the proposed Firecrawl cloud split (Hermes 400, OpenClaw 200, n8n 150, agents 50 credits a month); the live provider calls are fixed by decision L at one per provider.
 
 #### Verification Evidence
 
@@ -166,7 +168,7 @@ None: no earlier non-PASS row.
 
 - Draft PR #1506 merges only with owner approval; afterwards a POST from .13 gets 403 and the next .22 submission is accepted.
 - The Firecrawl authenticated retest 2026-12-07 05:00–05:10 UTC after the gate fix (#1499) is applied and B sets a ≥ 80 s header timeout; then `CL-HERMES-B` Firecrawl use can become `VERIFIED`.
-- The Windows work order (items 1–12) is for the Hermes agent and the owner on .22; its results come back as evidence rows here.
+- The Windows work order (items 1–13) is for the Hermes agent and the owner on .22; its results come back as evidence rows here.
 - Stage 2: the first eligible 07:00 KST submission matched end to end, the stub-test results from the Windows implementation, any owner-approved provider call, and the closure of HERMES-MOVE-H01.
 
 #### Handoff

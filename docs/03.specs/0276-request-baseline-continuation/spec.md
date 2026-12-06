@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation'
-version: 0.53.0
+version: 0.54.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
