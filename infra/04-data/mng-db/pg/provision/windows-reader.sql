@@ -6,7 +6,9 @@
 -- every session is read-only. The job also takes CONNECT and TEMP back from
 -- PUBLIC on the databases that still had them; owners and explicit grantees
 -- (grafana_reader, dbt, debezium) keep theirs. Each run sets the password
--- from the secret. Rollback: GRANT CONNECT, TEMP ON DATABASE <db> TO PUBLIC;
+-- from the secret. It also takes TEMP (not CONNECT) back from PUBLIC on
+-- postgres. Rollback: GRANT CONNECT, TEMP ON DATABASE <db> TO PUBLIC;
+-- GRANT TEMP ON DATABASE postgres TO PUBLIC;
 -- ALTER ROLE win_ops_reader NOLOGIN. Run only through run-feature-provision.sh.
 \set ON_ERROR_STOP on
 \getenv reader_secret WIN_OPS_READER_PASSWORD
@@ -25,6 +27,14 @@ SELECT pg_advisory_lock(hashtext('mng-pg:windows-reader'));
 SELECT format('REVOKE CONNECT, TEMPORARY ON DATABASE %I FROM PUBLIC', datname)
 FROM pg_catalog.pg_database
 WHERE datname IN ('airflow', 'app_db', 'keycloak', 'n8n', 'sonarqube')
+\gexec
+
+-- postgres keeps PUBLIC CONNECT (DBeaver's default database and the
+-- mng_pg_monitor exporter) but loses PUBLIC TEMP: a READ WRITE transaction
+-- overrides the read-only default, and only superusers used temp there.
+SELECT format('REVOKE TEMPORARY ON DATABASE %I FROM PUBLIC', datname)
+FROM pg_catalog.pg_database
+WHERE datname IN ('postgres')
 \gexec
 
 SELECT NOT EXISTS (
@@ -73,7 +83,10 @@ DO $verify$ BEGIN
      OR EXISTS (
        SELECT 1 FROM pg_auth_members m JOIN pg_roles g ON g.oid = m.roleid
        WHERE m.member = 'win_ops_reader'::regrole
-         AND g.rolname <> 'pg_read_all_data') THEN
+         AND g.rolname <> 'pg_read_all_data')
+     OR EXISTS (SELECT 1 FROM pg_database
+                WHERE has_database_privilege('win_ops_reader', datname, 'CONNECT')
+                  AND has_database_privilege('win_ops_reader', datname, 'TEMP')) THEN
     RAISE EXCEPTION 'windows reader holds access beyond its grants';
   END IF;
 END $verify$;

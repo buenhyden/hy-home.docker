@@ -1,6 +1,6 @@
 ---
 title: "D-WDB Windows Database Access Task"
-version: "0.3.0"
+version: "0.4.4"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -104,10 +104,17 @@ Traefik 3.8 TCP entryPoint on `192.168.0.13:15432`; routers `HostSNI(dev-pg.hy.h
 | E14 | AC-0044 | W43 | automated | New test before the script existed | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_app_db_account` | 1 | FAIL | RED as intended: 5 of 6 failed because `scripts/operations/app-db-account.py` did not exist | true | - |
 | E15 | AC-0044 | W43 | automated | Branch head with the script | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_app_db_account` | 0 | PASS | 6 tests OK: the dev plan passes `project.validate`, the next free PG IDs, registry lines with empty values, the Windows LAN checklist, invalid IDs refused, mng without a manifest, nothing written | true | E14 |
 | E16 | AC-0044 | W43 | automated | Branch head | Python 3.12 (.venv), markdownlint-cli2, ruff | `python -m unittest tests.validation.test_app_db_account tests.lib.gate.test_github_workflow_contract tests.validation.test_dev_pg_provision tests.validation.test_windows_db_readers`; `check-script-manifest.py`; `check-github-workflow-contract.py`; `check-operations-catalog.py`; `check-document-links.py --mode all --changed` and `--mode direction --changed`; `check-document-metadata.py --mode check-changed --base-ref origin/main`; markdownlint; ruff | 0 | PASS | 97 tests OK; manifest, workflow contract and operations catalog PASS; links no failure (pending dispositions only); metadata 0 violations; markdownlint and ruff clean | true | - |
+| E17 | AC-0043 | W42 | automated | Branch `docs/searxng-split-evidence` head `31366651a`, after the owner issued PG-042 and PG-043 in the public registry (#1484) | Python 3.12 (.venv) on PATH | `python -m unittest tests.validation.test_secret_metadata_sync tests.validation.test_secret_catalog_contract tests.lib.ops.test_openbao_consumer_migration` | 0 | PASS | 104 tests OK | true | E05 |
+| E18 | AC-0043 | W42 | automated | Branch `fix/doable-gaps-wdb-storage`, new asserts before the SQL change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_windows_db_readers` | 1 | FAIL | Witnessed RED: 3 failures (both logins lack the CONNECT-and-TEMP fail-closed check; mng-pg `postgres` keeps PUBLIC TEMP) | false | - |
+| E19 | AC-0043 | W42 | automated | Same branch with the SQL change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_windows_db_readers` | 0 | PASS | 6 tests OK | false | E18 |
+| E20 | AC-0043 | W42 | observation | Negative fixture 2026-12-06: `wdbfx-mng` and `wdbfx-dev` from the production images (`hy-home/mng-pg:18.7-pgbackrest2.60.1`, `hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1`, PostgreSQL 18.7), `--network none`, trust auth, fixture databases, a table, a sequence and a PUBLIC-EXECUTE `SECURITY DEFINER` insert function; passwords generated inside the containers; removed with their anonymous volumes | docker, psql 18 | Real `windows-reader.sql` files applied, then each reader ran the listed statements | 0 | PASS | As the readers: read OK; INSERT refused under the read-only default and, after `BEGIN READ WRITE`, refused by privilege; DDL refused; `CREATE TEMP TABLE` refused where TEMP is revoked; `nextval` refused; keycloak refused. Before the change, mng `postgres` (PUBLIC TEMP) allowed a temp table under READ WRITE; after it, refused while CONNECT stays. The new check failed the job closed on a fixture DB that still had PUBLIC TEMP (mlflow, dev `postgres`) and passed once the fixture matched production. Two reruns left identical grants (idempotent). After `ALTER ROLE … NOLOGIN` both logins were refused. A PUBLIC-EXECUTE `SECURITY DEFINER` write function is a bypass (row inserted) — see E21 | false | - |
+| E21 | AC-0043 | W42 | observation | HOME 2026-12-06 ~04:00 UTC, read-only catalog queries as `postgres` | psql 18 (`docker exec … psql -At`) | `aclexplode(datacl)` per database; `pg_proc` with `prosecdef` and PUBLIC EXECUTE outside `pg_catalog`/`information_schema` in every database the readers reach; `has_database_privilege` for both readers; `pg_stat_activity` on mng `postgres` | 0 | PASS | PUBLIC CONNECT/TEMP: off on airflow, app_db, keycloak, mlflow, n8n, pact_broker, sonarqube, superset and dev `opsflow_dev`; on for mng `postgres` (CONNECT and TEMP) and dev `postgres` (TEMP only; no CONNECT). PUBLIC-EXECUTE `SECURITY DEFINER` functions: 0 in all nine reachable databases. Only reader pair with CONNECT and TEMP: mng `postgres`. Sessions there: `mng_pg_monitor` and `postgres` only; `temp_files` 0 | false | - |
+| E22 | AC-0043 | W42 | observation | HOME `main` `65558d565`, 2026-12-06; owner-run RUN-0028 and RUN-0100 rotation | Owner shell; DBeaver over SSH | Owner regenerated both reader secret files (values not printed), then reran `docker compose --profile windows-db-readers run --rm mng-pg-windows-reader-provision` and `dev-pg-windows-reader-provision` | 0 | PASS | Owner report: both jobs exited 0, which also applied the TEMP revoke in `windows-reader.sql`; new DBeaver connections as `win_ops_reader` on `n8n` (mng-pg) and `win_opsflow_reader` on `opsflow_dev` (dev-pg) both ran their queries | false | - |
+| E23 | AC-0043 | W42 | observation | HOME 2026-12-06 14:31 KST, after E22, read-only | Prometheus API, `pgbackrest info` in both clusters, psql catalog queries as `postgres`, docker CLI | `pg_up`; `pgbackrest info` per stanza; databases where each reader holds both CONNECT and TEMP; unhealthy containers; active `opsflow_*` sessions | 0 | PASS | `pg_up` mng 1 and dev 1; pgBackRest lists the latest full backups (mng `20261205-185947F`, dev `20261205-190122F`); databases where the reader has CONNECT and TEMP: none on mng-pg, none on dev-pg (the mng `postgres` PUBLIC TEMP revoke is live); no unhealthy containers; no active `opsflow_*` sessions at that moment, and the reader SQL does not touch the opsflow roles. Closes the owner rotation and regression condition | false | - |
 
 ##### Resolution Links
 
-E03 resolves E02 with the same suite after the jobs were added. E10 resolves E08 and E12 resolves E07 with the same Windows check after the apply. E15 resolves E14 with the same suite after the script was added.
+E03 resolves E02 with the same suite after the jobs were added. E10 resolves E08 and E12 resolves E07 with the same Windows check after the apply. E17 resolves E05 with the same suites after the owner issued the registry rows. E15 resolves E14 with the same suite after the script was added. E19 resolves E18 with the same suite after the SQL change.
 
 #### Acceptance Decision
 
@@ -115,8 +122,8 @@ E03 resolves E02 with the same suite after the jobs were added. E10 resolves E08
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0043 | accept | pending | E01,E03,E04,E06,E09,E10,E11,E12,E13 | #remaining-conditions | - | @buenhyden | - |
-| AC-0044 | accept | pending | E15,E16 | #remaining-conditions | - | @buenhyden | - |
+| AC-0043 | accept | accepted | E01,E03,E04,E06,E09,E10,E11,E12,E13,E17 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0044 | accept | accepted | E15,E16 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -125,7 +132,13 @@ E03 resolves E02 with the same suite after the jobs were added. E10 resolves E08
 - Owner decision 2026-12-05: the connection limits are 10 (`win_ops_reader`) and 5 (`win_opsflow_reader`), since DBeaver opens three sessions per connection; applied (E13).
 - The production LAN route stays unpublished until a Windows program and its login are named; pgJDBC SNI is checked then. App database accounts follow the onboarding procedure (D-WDB stage 2).
 - D-WDB stage 2 (2026-12-06): the user asked for the account procedure, script and guide for apps still being designed, whose name, cluster, accounts and runtime are undecided. The script only plans; creating a real app's accounts is a later owner-approved PR plus the owner's secret files, registry rows and job run.
-- Owner acceptance of AC-0043 and AC-0044 is pending.
+- 2026-12-06: the owner accepted AC-0043 and AC-0044 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"); the open items above move with their named owners.
+- TLS evidence under the owner's SSH decision: `pg_stat_ssl` does not apply. Both clusters run with `ssl=off` behind loopback publications, and DBeaver reaches them only through the owner's SSH tunnel, so the SSH transport encrypts the session. The PostgreSQL TLS checks (`verify-full`, wrong CA, no SNI, other source) were proven on the isolated route (E06) and run against production only when the LAN route opens for a named app.
+- Idempotence: the owner's rerun of both jobs (E13) and two fixture reruns (E20) left identical grants.
+- Owner-approved hardening (2026-12-06), source in this branch: mng `postgres` loses PUBLIC TEMP (CONNECT stays), and both jobs fail closed if a reader can connect to and create temp tables in any database (E18 to E21). Live apply is the owner's rerun of both jobs at the merged SHA, after which E21's pair check must show no CONNECT-and-TEMP pair.
+- Residual: a PUBLIC-EXECUTE `SECURITY DEFINER` function that writes would let a reader write (E20); none exists today in the nine reachable databases (E21). A blanket EXECUTE revoke needs an impact study per database and is not part of this change; RUN-0028 and RUN-0100 carry the audit query.
+- D-WLAN-H01 (the D-WLAN handoff to D-WDB, raised in TSK-0038, which is terminal) is closed in the interface ledger: DB-A01 and DB-A02 passed over the owner-chosen SSH tunnel (E10, E12; AC-0043 accepted) and the LAN TCP database route is deferred to named future apps. The same change brings the ledger's `searxng-api` budget text to the 2026-12-06 state (per-user Basic, 15/min global budget; TSK-0043 E06, E07); D-SEARX-H01 itself was closed by PR #1501. `check-interface-policy.py` reports 0 violations and `tests.validation.test_interface_policy` and `test_lan_access` pass.
+- Owner-approved rotation (2026-12-06): done. The owner rotated both reader passwords and applied the TEMP revoke (E22); the read-only regression of exporters, pgBackRest, reader privileges and containers passed (E23).
 
 #### Handoff
 

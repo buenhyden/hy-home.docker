@@ -137,6 +137,87 @@ class LocalImageTagTests(unittest.TestCase):
             )
             self.assertTrue(row["target_declared_digest"].startswith("UNKNOWN: "))
 
+    def composite(self, root: Path, tag: str, dockerfile: str) -> dict:
+        leaf = root / LEAF
+        (leaf.parent / "pg").mkdir(parents=True, exist_ok=True)
+        image = f"hy-home/dev-pg:{tag}"
+        leaf.write_text(
+            "services:\n"
+            f"  dev-pg:\n    image: {image}\n    build:\n      context: ./pg\n"
+            f"  dev-pg-job:\n    image: {image}\n"
+        )
+        (leaf.parent / "pg/Dockerfile").write_text(dockerfile)
+        return {
+            "service": "dev-pg",
+            "compose_file": LEAF,
+            "current_declared": image,
+            "build_source": {"context": "./pg"},
+        }
+
+    def test_composite_tag_components_follow_their_dockerfile_sources(self):
+        pgbackrest = (
+            "ADD https://github.com/pgbackrest/pgbackrest/archive/refs/tags/"
+            "release/2.60.1.tar.gz /tmp/p.tar.gz\n"
+        )
+        timescale = f"ARG PG_BASE=timescale/timescaledb:2.32.2-pg18{DIGEST}\n"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            row = self.composite(
+                root,
+                "18.7-ts2.32.1-pgbackrest2.60.1-r1",
+                timescale + "FROM ${PG_BASE}\n" + pgbackrest,
+            )
+            self.assertEqual(
+                "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
+                local_image_tags.expected_image(root, row),
+            )
+            # The mng-pg shape: no -r counter, an unchanged component.
+            row = self.composite(
+                root,
+                "18.7-pgbackrest2.60.1",
+                f"FROM postgres:18.7-alpine{DIGEST}\n" + pgbackrest,
+            )
+            self.assertEqual(
+                "hy-home/dev-pg:18.7-pgbackrest2.60.1",
+                local_image_tags.expected_image(root, row),
+            )
+            refused = {
+                "unknown component": "18.7-go1.27.4-r1",
+                "component without a version": "18.7-ts-pgbackrest2.60.1-r1",
+                "counter not last": "18.7-ts2.32.1-r1-pgbackrest2.60.1",
+                "unknown separator": "18.7_ts2.32.1-pgbackrest2.60.1",
+            }
+            for reason, tag in refused.items():
+                row = self.composite(root, tag, timescale + pgbackrest)
+                with self.subTest(reason):
+                    self.assertIsNone(local_image_tags.expected_image(root, row))
+            row = self.composite(
+                root,
+                "18.7-pgbackrest2.60.1",
+                pgbackrest + pgbackrest.replace("2.60.1", "2.61.0"),
+            )
+            self.assertIsNone(
+                local_image_tags.expected_image(root, row),
+                "two versions for one component are ambiguous",
+            )
+
+    def test_rows_reusing_a_built_image_follow_the_built_row(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            built = self.composite(
+                root,
+                "18.7-ts2.32.1-pgbackrest2.60.1-r1",
+                f"ARG PG_BASE=timescale/timescaledb:2.32.2-pg18{DIGEST}\n"
+                "ADD https://github.com/pgbackrest/pgbackrest/archive/refs/tags/"
+                "release/2.60.1.tar.gz /tmp/p.tar.gz\n",
+            )
+            job = {**built, "service": "dev-pg-job", "build_source": None}
+            self.assertIsNone(local_image_tags.expected_image(root, job))
+            self.assertEqual(
+                "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
+                local_image_tags.expected_for(root, job, [built, job]),
+            )
+
     def test_repository_tags_follow_their_dockerfile_base(self):
         code, output = run(local_image_tags.main, "--check", "--repo-root", str(ROOT))
         self.assertEqual(0, code, output)

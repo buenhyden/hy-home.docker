@@ -102,6 +102,23 @@ class WindowsReaderSqlTests(unittest.TestCase):
                 self.assertIn("SET log_statement = 'none';", sql)
                 self.assertIn("\\unset reader_secret", sql)
                 self.assertNotRegex(sql, r"PASSWORD\s+'")  # never a literal
+                # A READ WRITE transaction overrides the read-only default, so
+                # the job fails closed if the login can create temp tables in
+                # any database it can connect to (TSK-0040 negative fixture).
+                self.assertIn(
+                    f"has_database_privilege('{role}', datname, 'CONNECT')", sql
+                )
+                self.assertIn(f"has_database_privilege('{role}', datname, 'TEMP')", sql)
+
+    def test_mng_postgres_database_loses_public_temp_but_keeps_connect(self):
+        sql = _sql(MNG / "pg/provision/windows-reader.sql")
+        temp_only = re.search(
+            r"REVOKE TEMPORARY ON DATABASE %I FROM PUBLIC'.*?WHERE datname IN \(([^)]*)\)",
+            sql,
+            re.S,
+        )
+        self.assertIsNotNone(temp_only)
+        self.assertEqual(_quoted(temp_only.group(1)), {"postgres"})
 
 
 class WindowsReaderJobTests(unittest.TestCase):

@@ -1,0 +1,333 @@
+---
+title: "D-AGENT Claude Code and Codex Access Task"
+version: "0.1.3"
+type: "sdlc/task"
+status: "in-progress"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-06"
+layer: "specs"
+artifact_id: "SPEC-0276-TSK-0048"
+parent_ids:
+- "SPEC-0276-PLAN-0001"
+created: "2026-12-06"
+---
+
+# D-AGENT Claude Code and Codex Access Task
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Own AC-0052 and W51 in the [Spec](../spec.md) and [Plan](../plan.md): stage 1 of the v13 `docker/11_D-AGENT` prompt, which lets Claude Code and Codex on both hosts use SearXNG, Firecrawl, Crawl4AI and n8n (2 hosts × 2 clients × 4 services = 16 required rows).
+
+##### Inputs and Authority
+
+On 2026-12-06 (KST) the owner entered the v13 package prompt `prompts/docker/11_D-AGENT.md` in this chat. In that prompt A is Windows .22 and B is Linux .13. D-AGENT owns the Claude Code and Codex consumers and `agent → n8n`; D-N8N owns `n8n → services`; D-CLIENT owns Hermes, OpenClaw and their fallback. Stage 1 is source preparation and read-only observation; credentials, Traefik and gate changes and the 16-row runtime acceptance are stage 2. Direct user authorization is the authority; this record is not.
+
+Owner decisions in this chat, 2026-12-06:
+
+- First: "Firecrawl는 로컬에 구현된 self-hosted Firecrawl을 사용하도록 한다."
+- Then, superseding it: "클라우드 API 키를 두되, 로컬 self-hosted Firecrawl을 우선하여 사용하도록 한다."
+- Resulting rule for the agent helper:
+  - The self-hosted gate is always tried first.
+  - A Firecrawl cloud key may be configured per client as a file reference only.
+  - The official cloud API is used only when the gate was unavailable (request not delivered, 502/503 or another 5xx except 504) and only for content the caller marks public.
+  - It is never used after an auth or policy refusal, a 429, a 504 or an unanswered request, and never for jobs (crawl, status).
+  - Cloud use stays inside Firecrawl's free credits through a local budget guard: a 10% margin, a stop after a 402, no plan upgrade, and a per-call record without query text.
+  - The gate itself never calls the cloud (POL-0113-R3, R6).
+- Decision J (approved recommendation): SearXNG keeps the global 15 a minute, burst 6, concurrency 3, and the shares become `hermes` 7/3/1, `openclaw` 4/2/1 and one agent pool of 4/2/1 shared by the Basic users `claude-a`, `claude-b`, `codex-a` and `codex-b`. Each user keeps a credential that can be revoked alone. The gate change is in draft PR #1512, applied after 2026-12-07 10:08 KST with owner approval. Hermes is told before apply that its share drops from 9 to 7.
+- Decision K (approved recommendation): one free-plan Firecrawl cloud API key, owned by the owner, is shared by all clients through a file reference. Each client keeps its own local budget file so the sum stays inside the free allowance.
+  - Free plan terms, checked 2026-12-06 on the official pricing page and docs: 1,000 credits a month, no pay-as-you-go, HTTP 402 once spent. Scrape 1 credit per page, map 1 per call, search 2 per 10 results.
+  - Split (decided 2026-12-06 under the owner's standing instruction, SPEC-0276 TSK-0047 decision 7): Hermes 400, OpenClaw 200, n8n 150 and the four agents pooled 50 credits a month, 800 of 1,000 (the 80 % guard line). Each client's budget file `limit` is its share. The helper's in-share 10 % margin (`BUDGET_MARGIN`) is a stage-2 change so the 80 % margin applies once; no code change here.
+  - The owner resets each budget file's `used` to 0 at the start of each billing month. The helper does not reset it on its own, because the billing month may not match the calendar month.
+
+#### Execution Log
+
+##### Work Performed
+
+###### T01 Service classification and the four host×client surfaces
+
+The package classification (`AGENT_SERVICE_SCOPE.csv`, 93 root services at `3f6f1977`) was compared with the current root services (`docker compose --profile '*' config --services` at `ef906eed8`, 90 services):
+
+- Removed since the package: `crawl4ai-loopback` (TSK-0036 E23), `opensearch`, `opensearch-dashboards`, `open_notebook` and `surrealdb` (moved to labs, TSK-0039).
+- Added: `dev-pg-windows-reader-provision` and `mng-pg-windows-reader-provision`. Both are one-shot jobs (TSK-0040) and not agent-callable.
+
+| Class | Count (package) | Agent use in D-AGENT |
+| --- | --- | --- |
+| Agent API candidate | 12 (11 after `opensearch` left) | In scope only: `searxng-gate`, `firecrawl-gate`, `crawl4ai-gate`, `n8n`. The rest (`airflow-apiserver`, `mlflow`, `pact-broker`, `qdrant`, `seaweedfs-s3`, `storybook-mcp`, `wiremock`) need a named API task and least-privilege review before any agent access |
+| Observability read candidate | 8 | Not granted in this prompt |
+| Admin only | 13 | Excluded: management surfaces |
+| Internal dependency | 40 | Excluded: databases, queues, workers |
+| One-shot or job | 19 + 2 | Excluded |
+| Not in current agent scope | 1 | Excluded |
+
+Host×client surfaces:
+
+| Combo | Observed | Surface and config owner |
+| --- | --- | --- |
+| B (Linux .13) Claude Code | 2026-12-06: `claude --version` 2.1.335, `/home/hyunyoun/.local/bin/claude`, CLI in a terminal, user `hyunyoun` | Repository adapters `.claude/` (generated, provider adapter `.claude/provider.md`); user settings are not changed by this task |
+| B (Linux .13) Codex | 2026-12-06: `codex --version` codex-cli 0.173.0, `/home/hyunyoun/.local/bin/codex` | Repository `.codex/config.toml` (memory off only); user `~/.codex` not changed |
+| A (Windows .22) Claude Code | NOT_OBSERVED (no host access) | Collect: version, native vs WSL, user, settings and managed policy, `NODE_EXTRA_CA_CERTS` or OS trust |
+| A (Windows .22) Codex | NOT_OBSERVED (no host access) | Collect: version, native vs WSL, sandbox or permission profile, `CODEX_CA_CERTIFICATE`/`SSL_CERT_FILE` |
+
+On B the gate host names resolve to 192.168.0.13, and the HOME mkcert root is installed in the system trust (`/usr/local/share/ca-certificates/mkcert_development_CA_…crt`). `NODE_EXTRA_CA_CERTS`, `SSL_CERT_FILE` and `CODEX_CA_CERTIFICATE` are unset in this session. The helper does not depend on them: it pins the CA file it is given.
+
+###### T02 Common helper (PR #1507)
+
+`scripts/operations/agent-service-call.py` over `scripts/lib/ops/agent_service_call.py` is the one entry point for both clients. The repository had no agent HTTP helper or MCP client config before this change.
+
+- **Input:** a registered service and operation, plus a JSON payload on stdin.
+- **Operations:**
+  - SearXNG `search` (`GET /search`, only `q`, `pageno`, `language`, `time_range`, `safesearch`)
+  - Firecrawl `search`, `scrape`, `map`, `crawl`, `status`
+  - Crawl4AI `crawl` (`static` or `render`)
+- **Origins:**
+  - Fixed: `https://{searxng,firecrawl,crawl4ai}.hy.home.arpa`.
+  - `https://api.firecrawl.dev` is allowed only as the Firecrawl fallback origin.
+  - No URL, header, method or command is accepted from the caller.
+- **Transport:**
+  - TLS is verified against the HOME CA file alone (public CAs only for the cloud fallback).
+  - No redirect, no proxy, one attempt.
+  - Timeouts exceed the gate deadlines: Firecrawl search 20 s, scrape 80 s, map 40 s, crawl 20 s, status 15 s; Crawl4AI static 35 s, render 50 s; SearXNG 20 s.
+  - Request bodies are capped at 32 KiB and responses at 4 MiB.
+  - Crawl POSTs carry an `Idempotency-Key`.
+- **Credentials:** read from files the owner provides. They never appear in argv, output or the budget record.
+- **Outcomes:** `OK`, `REDIRECT_REFUSED` (SearXNG without Basic gets the SSO page, which is not treated as success), `AUTH_REFUSED`, `RATE_LIMITED` (with `Retry-After`), `UNKNOWN_OUTCOME` (504 or no answer; never retried, never failed over), `TRANSIENT_NETWORK`, `TLS_REFUSED`, `UPSTREAM_UNAVAILABLE`, `UPSTREAM_ERROR`, `PAYMENT_REQUIRED`, plus the gate's `X-Diagnostic-Id`.
+- **Exit codes:** 0 OK, 2 refused before sending, 1 any other outcome.
+- **Security review fixes (`087663968`):** the automated commit review found two MEDIUM issues in the first commit `30f489914`, both fixed at the root.
+  - Payload passthrough: Firecrawl payloads were forwarded with any keys (`webhook`, `headers`, `actions`, private or `*.hy.home.arpa` URLs). Each operation now rebuilds its payload from an allowlist: search `query`, `limit` 1..10; scrape `url`, `formats`, `onlyMainContent`; map `url`, `limit` 1..100; crawl `url`, `limit` 1..10; Crawl4AI 1..5 `urls` and `profile_id`. Every target URL must pass a mirror of the gate's `check_url`, which also keeps internal URLs off the cloud route.
+  - Budget bypass: `limit` was trusted and credits were counted after the call. Now credits come from the validated payload (at least 1), are reserved under a lock before the call, and are refunded only when the call surely did not run (connection or TLS failure, or a 4xx refusal including 402). A 504, a timeout or a 200 stays spent.
+  - CodeQL (PR #1507) flagged the test's `startswith` URL checks as incomplete URL substring sanitization (high, test code only). The test now compares the parsed scheme, host and path exactly (`6d323f388`); the helper is unchanged.
+
+Native settings are proposed, not applied (provider adapter rule: no user-global or ignored local settings changes):
+
+- **Claude Code:** one Bash permission for the helper in the user's own settings, and `NODE_EXTRA_CA_CERTS` only if a Node-side tool needs it. The helper itself uses `--ca-file`.
+- **Codex:** network allowed only for the four host names on 443 in the installed sandbox or permission profile, without full access.
+- **Windows:** both clients use native Windows Python 3.12+, or WSL with its own CA and DNS. Native and WSL are reported as separate surfaces.
+
+###### T03 Per-consumer least privilege (design; owner-run in stage 2)
+
+New consumers, one per host×client so each can be revoked alone:
+
+| Consumer | SearXNG Basic user | Firecrawl gate | Crawl4AI gate |
+| --- | --- | --- | --- |
+| `claude-b`, `codex-b`, `claude-a`, `codex-a` | one user each | operations `search`, `scrape`, `map`; expiry 2027-03-06 | operation `crawl`, profile `static` only (`render` on request) |
+
+- **Shared OS account:** two clients under the same OS account have separate credentials but no process-level secret isolation. That is stated, not claimed away.
+- **SearXNG share (superseded by decision J):** before PR #1512 the gate gave any user not named in `LIMITS` the default share (6 a minute, burst 2, concurrency 1) inside the 15-a-minute global total. Four agent users therefore cannot exceed 15 together, but they compete with Hermes and OpenClaw for it. Proposal: name the agents in `LIMITS` with a smaller share (for example 3 a minute, concurrency 1 each) so Hermes keeps its 9. Owner decision required.
+- **Interface ledger:** the consumer rows are added in stage 2, when the credentials exist. A row for a consumer that does not exist yet is not written.
+
+Owner commands (stage 2, after approval, from the repository root):
+
+```bash
+umask 077
+d="$HOME/.config/hy-home/agent-credentials"
+mkdir -p "$d"
+for c in claude-b codex-b claude-a codex-a; do
+  for s in firecrawl crawl4ai; do
+    f="$d/${s}_${c}_token.txt"
+    [ -s "$f" ] || openssl rand -hex 32 | tr -d '\n' > "$f"
+  done
+  f="$d/searxng_${c}_password.txt"
+  [ -s "$f" ] || openssl rand -hex 24 | tr -d '\n' > "$f"
+done
+ls -1 "$d"
+
+c=secrets/tools/firecrawl/firecrawl_gate_consumers.json
+b="$c.bak-$(date -u +%Y%m%dT%H%M%SZ)"
+cp -p -- "$c" "$b"; echo "backup: $b"
+python3 - "$c" "$d" firecrawl '["search","scrape","map"]' <<'PY'
+import hashlib, json, pathlib, sys
+path, folder, service, ops = sys.argv[1], pathlib.Path(sys.argv[2]), sys.argv[3], json.loads(sys.argv[4])
+with open(path, "r+", encoding="utf-8") as f:   # same inode: the gate re-reads it
+    data = json.load(f)
+    for cid in ("claude-b", "codex-b", "claude-a", "codex-a"):
+        token = (folder / f"{service}_{cid}_token.txt").read_text().strip()
+        row = {"id": cid, "token_sha256": hashlib.sha256(token.encode()).hexdigest(),
+               "status": "active", "expires_at": "2027-03-06T00:00:00Z", "operations": ops}
+        data["consumers"] = [x for x in data["consumers"] if x["id"] != cid] + [row]
+    f.seek(0); f.truncate(); json.dump(data, f, indent=2); f.write("\n")
+for x in data["consumers"]:
+    print(x["id"], x["status"], x.get("expires_at"), ",".join(x["operations"]))
+PY
+```
+
+- **Crawl4AI:** the same block applies with `c=secrets/tools/crawl4ai/crawl4ai_allowed_consumers.json`, service `crawl4ai` and operations `["crawl"]`. Each row also gets `"profiles": ["static"]` and no `expires_at`, because the Crawl4AI gate has no expiry field.
+- **SearXNG:** after PR #1512 is applied, the owner adds the four agent users. Values are never printed.
+
+  ```bash
+  umask 077
+  d="$HOME/.config/hy-home/agent-credentials"
+  h=secrets/auth/traefik/traefik_searxng_api_htpasswd.txt
+  hb="$h.bak-$(date -u +%Y%m%dT%H%M%SZ)"
+  cp -p -- "$h" "$hb"; echo "backup: $hb"
+  for c in claude-b codex-b claude-a codex-a; do
+    f="$d/searxng_${c}_password.txt"
+    [ -s "$f" ] || openssl rand -hex 24 | tr -d '\n' > "$f"
+    printf '%s:%s' "$c" "$(cat "$f")" > "$d/searxng_${c}_basic.txt"
+  done
+  { grep -v -E '^(claude-a|claude-b|codex-a|codex-b):' "$h"
+    for c in claude-b codex-b claude-a codex-a; do
+      htpasswd -iBn "$c" < "$d/searxng_${c}_password.txt" | head -1
+    done; } > "$h.new" && chmod 640 "$h.new" && mv "$h.new" "$h"
+  cut -d: -f1 "$h"
+  docker compose --profile core up -d --no-deps --force-recreate traefik
+  ```
+
+  - `searxng_<client>_basic.txt` is the `user:password` file the helper reads. `cut` should list hermes, openclaw and the four agent users.
+  - Rollback: `cat -- "$hb" > "$h"`, then recreate Traefik.
+- **Rollback:** `cat -- "$b" > "$c"`, with `$b` still holding the exact backup path printed above, never a placeholder.
+- **Windows delivery:** Windows pulls the two `-a` credential sets by scp into a current-user-only folder. They are then deleted on B, as with the hermes token on 2026-12-06.
+- **Revocation:** set `"status": "revoked"` in place, or delete the htpasswd line and recreate Traefik.
+
+###### T04 agent → n8n (design; depends on D-N8N stage 2)
+
+- **Route:**
+  - A separate machine origin with a fixed production webhook.
+  - The example `n8n-agent.hy.home.arpa` stays PLANNED until its DNS, TLS, route and workflows exist.
+- **Gateway:**
+  - It authenticates the four consumers and allows only listed method, path, workflow, input schema and body size.
+  - It drops caller identity headers and injects the backend HeaderAuth.
+  - No UI, `/rest`, metrics, DB, queue, worker or runner sits behind this origin.
+- **Calls:**
+  - Read and list scopes only where the installed version, issued keys and project roles are verified.
+  - Retry, stop, create, update, delete and activate use separate profiles.
+  - `POST /api/v1/workflows/{id}/run` is not used as a general input API.
+  - Webhook acceptance, worker execution and business completion are reported separately, with a request or execution ID. A 200 or 202, or an HTTP timeout, is not completion.
+- **Order:** after the n8n 3.4.4 wave (PR #1492, not before 2026-12-11 17:19 KST) and D-N8N stage 2, so the boundary is built on the version it will run.
+
+###### T05 16-row acceptance plan
+
+| Rows | Stage-1 state | Runtime prerequisites |
+| --- | --- | --- |
+| B × {Claude, Codex} × {SearXNG, Firecrawl, Crawl4AI} (6) | SOURCE_READY (helper and tests, PR #1507) | Owner creates the consumers (T03). Firecrawl also needs the client-disconnect gate fix applied after 2026-12-07 10:08 KST (#1499). Then the real client invokes the helper. |
+| A × {Claude, Codex} × {SearXNG, Firecrawl, Crawl4AI} (6) | NOT_RUN (no host access) | Same, plus the Windows work order below |
+| {A, B} × {Claude, Codex} × n8n (4) | BLOCKED | D-N8N stage 2 and the T04 gateway |
+
+Each row passes only when the real Claude Code or Codex chooses and runs the helper and its consumer id and diagnostic id match the gate log. Each row is checked for:
+
+- normal operation;
+- a missing or revoked credential;
+- another consumer's job;
+- an extra operation or profile;
+- an oversized body;
+- a wrong CA or host name;
+- timeout, 429 and challenge handling, with no blind POST retry.
+
+Windows work order (owner and the Windows agent):
+
+1. Record for each client: version, native or WSL, run-as user, settings and managed policy files (names only), and HTTP runtime (Python version).
+2. Copy the HOME root CA (`rootCA.pem`, SHA-256 `25:32:26:DD:…:C1:F7:BF:FA`) to a current-user-only path. Check that `*.hy.home.arpa` resolves to 192.168.0.13 (NRPT).
+3. Pull the helper files from the merged commit. Pull the `-a` credentials by scp into the current-user-only folder. Set no credential in argv or the environment.
+4. Allow only the helper command in each client's permission settings. Do not change sandbox or full-access settings beyond what the installed version supports for the four host names on 443.
+5. For an optional Firecrawl cloud fallback: put the cloud key in a file, and a budget file `{"limit": <free credits from Firecrawl's current terms>, "used": 0, "exhausted": false}`. Pass `--cloud-credential-file`, `--cloud-budget-file` and `--public` only for public content.
+6. Run the 16-row checks above, one call per check, and report UTC, client version, consumer, operation, outcome and diagnostic id.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0048 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0048 | ready | in-progress | #work-performed |
+
+##### Blockers and Decisions
+
+- **Decided (J):** the SearXNG agent pool, 7:4:4; apply PR #1512 after 2026-12-07 10:08 KST with owner approval; tell Hermes first.
+- **Decided (K):** one shared Firecrawl free-plan key, 150 credits per client budget, monthly owner reset.
+- **Fallback key handling (2026-12-06):** the owner obtained the Firecrawl cloud, Tavily, Exa and Parallel API keys; their values were never read here. No Compose service uses them and the self-hosted gate never calls the cloud (POL-0113-R3/R6), so they stay out of `.env`, `.env.example` and `secrets/`; the owner stated they were removed from `.env` on Linux the same day. They are client-held credentials, like the agent credentials above and the Hermes Firecrawl token (only the gate's hash list, AI-021, is cataloged), so the secret catalog and the public registry get no rows: the catalog mirrors this host's `secrets/` and `.env` metadata only. On Linux only the Firecrawl cloud key returns: in the agent credential file `$HOME/.config/hy-home/agent-credentials/firecrawl-cloud.key` (mode 0600, read through `--cloud-credential-file`, created after the D-STORAGE t1 with the other stage-2 credentials) and as an owner-created n8n credential (D-N8N stage 2). Tavily, Exa and Parallel are Windows-only: Hermes and OpenClaw hold them in their own credential store (D-CLIENT).
+- **Owner decision:** Firecrawl and Crawl4AI scopes for agents (proposal: Firecrawl `search`, `scrape`, `map`, no crawl jobs; Crawl4AI `static` only).
+- **Owner run:** the stage-2 credential commands and Windows delivery.
+- **Owner decision (recorded):** Firecrawl self-hosted first, cloud only as a free-credit fallback, superseding the earlier self-hosted-only message.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0052 | W51 | observation | HOME B, 2026-12-06, `ef906eed8` | docker compose, claude, codex, getent | `docker compose --env-file .env.example --profile '*' config --services`; `claude --version`; `codex --version`; `getent hosts <gate>.hy.home.arpa` | 0 | PASS | 90 root services vs the package's 93 (5 removed, 2 jobs added); B clients 2.1.335 and 0.173.0; gate names resolve to .13; HOME CA in system trust | true | - |
+| E02 | AC-0052 | W51 | automated | New test before the module existed | Python 3.12 unittest | `python -m unittest tests.lib.ops.test_agent_service_call` | 1 | FAIL | Witnessed RED: the test module failed to import `scripts.lib.ops.agent_service_call` | true | - |
+| E03 | AC-0052 | W51 | automated | Branch `feat/agent-service-helper` | Python 3.12 unittest | `python -m unittest tests.lib.ops.test_agent_service_call` | 0 | PASS | 14 tests at the first commit: fixed origins only, refusals, request shapes, no proxy or redirect, typed outcomes with one attempt, SSO page not passed on, credential never in output, gate first, fallback only on unavailability, no cloud for private content or jobs, budget margin and 402 stop, record without query text, CLI refusals | true | E02 |
+| E05 | AC-0052 | W51 | automated | The security tests against the first commit `30f489914` | Python 3.12 unittest | `python -m unittest tests.lib.ops.test_agent_service_call` | 1 | FAIL | Witnessed RED for the review findings: 5 failures and 2 errors (payload allowlist, public URLs, bounded limits, cloud origin for jobs, reserve-before-call, refund rule) | true | - |
+| E06 | AC-0052 | W51 | automated | Branch head `087663968` | Python 3.12 unittest | `python -m unittest tests.lib.ops.test_agent_service_call` | 0 | PASS | 19 tests OK | true | E05 |
+| E07 | AC-0052 | W51 | automated | The new share and pool tests against `main` | Python 3.12 unittest | `python -m unittest tests.validation.test_searxng_gate` | 1 | FAIL | Witnessed RED: the 7:4:4 share test failed and the pool test errored on `POOLS` | true | - |
+| E08 | AC-0052 | W51 | automated | Draft PR #1512 head `1f8ad0815` | Python 3.12 unittest | `python -m unittest tests.validation.test_searxng_gate` | 0 | PASS | 26 tests OK; the four agent users drain one bucket while hermes is untouched | true | E07 |
+| E09 | AC-0052 | W51 | automated | Draft PR #1512 head `1f8ad0815` | Python 3.12 unittest, ruff, markdownlint, document metadata | `python -m unittest tests.validation.test_p02_service_contracts`; ruff; markdownlint; metadata check-changed | 0 | PASS | contract suite OK (71 with the gate suite); ruff clean; markdownlint 0; metadata 0 violations | true | - |
+| E04 | AC-0052 | W51 | automated | Branch head | script manifest check, workflow-contract tests, ruff, markdownlint | `check-script-manifest.py`; `python -m unittest tests.lib.gate.test_github_workflow_contract`; `ruff check`; `ruff format --check`; markdownlint | 0 | PASS | manifest valid; 64 tests OK; ruff clean; markdownlint 0 errors | true | - |
+
+##### Resolution Links
+
+E03 resolves E02, E06 resolves E05 and E08 resolves E07, each with the same suite after the change.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0052 | accept | accepted | E01,E03,E04,E06 | #criterion-decisions | @buenhyden | @buenhyden | - |
+
+##### Remaining Conditions
+
+- 2026-12-06: the owner approved the agent consumer scope as proposed (direct message): Firecrawl operations `search`, `scrape` and `map` only (no `crawl`); Crawl4AI profile `static` only (operation `crawl`); SearXNG through the pooled agents share of 4 a minute (draft PR #1512, decision J), applied after 2026-12-07 10:08 KST with approval, after Hermes is told its share is now 7.
+- 2026-12-06: the owner listed the Crawl4AI consumers (names, status, operations and profiles only): `hermes`, `openclaw` and `n8n`, all active, operations `["crawl"]`, profiles `["static", "render"]`. n8n therefore needs no new Crawl4AI consumer.
+- Stage 2:
+  - After the D-STORAGE t1 comparison (2026-12-07 10:08 KST), the owner creates the four consumers with the commands in this Task, together with applying #1512 and the gate client-disconnect fix #1499.
+  - The B rows run with the real clients. The A rows run per the Windows work order.
+  - The n8n rows follow D-N8N stage 2 and the T04 gateway.
+  - The consumer rows are added to the interface ledger.
+- 2026-12-06: the owner accepted AC-0052 (direct message, "AC-0052 수용"); stage-2 items stay as listed above.
+
+#### Handoff
+
+##### Promotion Receipt
+
+The fixed-origin helper and its tests (PR #1507); the 16-row plan; the per-consumer design and owner commands; the Windows work order.
+
+##### Next Owner
+
+@buenhyden for the share and scope decisions and the credential run; the Windows agent for the A rows; D-N8N for the n8n consumer contract; D-CLIENT keeps Hermes and OpenClaw.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.

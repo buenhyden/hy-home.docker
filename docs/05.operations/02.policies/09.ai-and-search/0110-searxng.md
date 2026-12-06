@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Operations Policy"
-version: "2.4.0"
+version: "2.5.0"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
@@ -42,9 +42,9 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Objective
 
-SearXNG는 HOME의 공유 메타검색 서비스다. n8n, 호스트 Hermes 같은 여러 소비자가
-같은 JSON 검색 API를 쓰도록 하되, 들어오는 경로를 internal `search_net`과 호스트
-loopback 두 가지로 제한한다.
+SearXNG는 HOME의 공유 메타검색 서비스다. n8n, Hermes 같은 여러 소비자가
+같은 JSON 검색 API를 쓰도록 하되, 들어오는 경로를 internal `search_net`과
+Traefik `searxng-api`(`searxng-gate`) 두 가지로 제한한다.
 
 ###### Authority
 <!-- core-payload-level:4 -->
@@ -71,10 +71,10 @@ profile 선택, 네트워크 배치, host 게시, 소비자 합류, 설정 변�
 | --- | --- | --- | --- | --- |
 | POL-0110-R1 | 항상 | 필수: 자체 `searxng` profile로 선택하고 HOME 선택에 포함한다 | `tests.validation.test_p02_service_contracts.SharedSearchContractTests` | none |
 | POL-0110-R2 | 항상 | 필수: internal인 `search_net`, SearXNG 전용 `searxng_outbound_net`, 관측용 `obs_net`, Traefik 전용 `searxng_ingress_net`에만 연결한다 | `tests.validation.test_p02_service_contracts.SharedSearchContractTests` | none |
-| POL-0110-R3 | host 포트 게시 | 허용: `127.0.0.1:8890`의 loopback 게시 하나만. Q03에 따라 호스트 Hermes가 `searxng-api`로 옮기고 남은 loopback 소비자가 없으면 D-CLIENT가 제거한다(`D-SEARX-H01`) | `tests.validation.test_p02_service_contracts.SharedSearchContractTests` | none |
+| POL-0110-R3 | host 포트 게시 | 금지: 호스트 포트 게시. 서버 A의 Hermes용 `127.0.0.1:8890` 게시는 `D-SEARX-H01` 완료로 2026-12-06에 없앴다(SPEC-0276 TSK-0036) | `tests.validation.test_p02_service_contracts.SharedSearchContractTests` | none |
 | POL-0110-R4 | 항상 | 금지: 인증 없는 route, LAN 주소 게시, `0.0.0.0` 게시 | `tests.validation.test_p02_service_contracts.SharedSearchContractTests` | none |
 | POL-0110-R5 | 컨테이너 소비자가 `search_net`에 합류할 때 | 필수: 아래 소비자 표에 이름과 호출 URL을 추가하는 검토된 변경으로만 합류한다 | `tests.validation.test_p02_service_contracts.SharedSearchContractTests` | none |
-| POL-0110-R6 | 호스트 소비자 | 필수: `searxng-api`(Basic)를 기본으로 쓰고, 전환 전까지만 `http://127.0.0.1:8890`을 쓰며 아래 소비자 표에 기록한다 | 수동 | none |
+| POL-0110-R6 | 호스트 소비자 | 필수: `searxng-api`(Basic, 소비자별 사용자)를 쓰고 아래 소비자 표에 기록한다 | 수동 | none |
 | POL-0110-R7 | 항상 | 금지: `search_net`에 SearXNG 외의 서비스 endpoint 제공 | 수동 | none |
 | POL-0110-R8 | 항상 | 필수: 설정 파일에 소비자 이름이나 특정 소비자 전용 값을 넣지 않는다 | `tests.validation.test_p02_service_contracts.SharedSearchContractTests` | none |
 | POL-0110-R9 | 항상 | 금지: secret key를 추적되는 파일에 기록 | 수동 | none |
@@ -90,20 +90,19 @@ profile 선택, 네트워크 배치, host 게시, 소비자 합류, 설정 변�
 - `searxng`는 자체 `searxng` profile로 선택하며 HOME 선택에 포함한다. 호스트 Hermes의
   정기 실행이 쓰므로 n8n 선택 여부와 무관하게 기동한다.
 - 컨테이너는 internal `search_net`으로만 들어온다. `searxng_outbound_net`은
-  SearXNG만 참여하는 bridge이며 공개 검색 엔진으로 나가는 경로이자 loopback 게시
-  경로다. Docker는 internal 네트워크로 포트를 게시할 수 없기 때문이다.
+  SearXNG만 참여하는 bridge이며 공개 검색 엔진으로 나가는 경로다. 호스트 포트는
+  게시하지 않는다.
 - SearXNG는 고정된 검색 엔진만 조회하고 호출자 URL을 가져오지 않는다. 임의 URL을
   가져오는 작업은 [Crawl4AI](0091-crawl4ai.md)를 쓴다.
-- SearXNG 자체는 인증이 없으므로 loopback과 internal 망 밖으로 노출하지 않는다.
+- SearXNG 자체는 인증이 없으므로 internal 망과 gate 밖으로 노출하지 않는다.
   SearXNG limiter는 꺼져 있다. 다른 host 프로그램의 호출량은 `searxng-gate`가 소비자별로
-  제한하고, loopback과 `search_net` 소비자는 스스로 호출량을 낮춘다. limiter를 켜려면
+  제한하고, `search_net` 소비자는 스스로 호출량을 낮춘다. limiter를 켜려면
   Valkey, trusted proxy, 기계 호출 수용 검증을 갖춘 별도 변경이 필요하다.
 
 | 소비자 | 경로 | 호출 URL | 승인 |
 | --- | --- | --- | --- |
 | n8n Assistant (`n8n` main) | `search_net` | `http://searxng:8080` (`N8N_INSTANCE_AI_SEARXNG_URL`) | 2026-11-09 |
-| 서버 A의 Hermes(전환 확인 전까지) | host loopback | `http://127.0.0.1:8890` (`~/.hermes/.env`의 `SEARXNG_URL`) | 2026-11-18 |
-| 다른 host의 프로그램(서버 B OpenClaw, 서버 B로 옮긴 Hermes: SPEC-0276 TSK-0036) | Traefik `searxng-api` → `searxng-gate` | base URL `https://searxng.${DEFAULT_URL}`, 요청 `/search?q=…&format=json` + preemptive Basic(소비자별 htpasswd 사용자 `hermes`·`openclaw`. 전환이 끝날 때까지 `SEARXNG_API_USERNAME`·`AI-011` 하나도 `openclaw` 몫으로 받는다) | 2026-11-18, gate 2026-12-04 |
+| 다른 host의 프로그램(서버 B OpenClaw, 서버 B로 옮긴 Hermes: SPEC-0276 TSK-0036) | Traefik `searxng-api` → `searxng-gate` | base URL `https://searxng.${DEFAULT_URL}`, 요청 `/search?q=…&format=json` + preemptive Basic(소비자별 htpasswd 사용자 `hermes`·`openclaw`. 기존 공용 사용자는 2026-12-06에 퇴역) | 2026-11-18, gate 2026-12-04 |
 | `searxng-gate` | `search_net` | `http://searxng:8080` | 2026-12-04 (SPEC-0276 TSK-0033) |
 
 n8n의 다른 서비스는 2026-11-18 검토에서 합류하지 않기로 했다.
@@ -133,7 +132,7 @@ n8n의 다른 서비스는 2026-11-18 검토에서 합류하지 않기로 했다
 ##### Mechanisms
 
 `tests.validation.test_p02_service_contracts.SharedSearchContractTests`가 profile,
-네트워크, loopback 게시, 소비자 목록, 설정의 instance 이름과 JSON 형식, 엔진·timeout·suspension을 정적으로
+네트워크, 호스트 게시 부재, 소비자 목록, 설정의 instance 이름과 JSON 형식, 엔진·timeout·suspension을 정적으로
 확인한다. `tests.validation.test_searxng_gate`가 gate의 경로·파라미터·예산·결과 상태·대기 시간을 가짜 SearXNG로 확인한다. `validate-docker-compose.sh`가 렌더링을 확인한다. 런타임 확인은
 [runbook](../../03.runbooks/09.ai-and-search/0110-searxng.md)의 health와 JSON API 확인을 따른다.
 

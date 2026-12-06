@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.1.3"
+version: "0.2.4"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -241,6 +241,7 @@ These are named only; nothing is implemented for another owner:
 
 ##### Blockers and Decisions
 
+- **Composite local tags (T04, 2026-12-06):** `ledger_rebind` refused the W2 dev-pg rename `18.7-ts2.32.1-pgbackrest2.60.1-r1` → `18.7-ts2.32.2-pgbackrest2.60.1-r1` because `local_image_tags` read no version for a composite tag, and the draft PR #1496 had swapped `expected_image` at runtime to write it. `local_image_tags` now reads each component (`ts`, `pgbackrest`) from its Dockerfile source and keeps the leading version and `-r` counter, and rows that run a built sibling's image follow that sibling (`expected_for`); #1496 redoes the rename through the normal `ledger_rebind --accept-image-updates` path, replacing the workaround.
 - **Owner decisions, 2026-12-06:**
   - n8n takes the newest 3.x. That is 3.4.4 today (index digest `sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19`, runners `sha256:0846ef45c5d45fb24d75cc30d501c50b6d4afbbc1acbb29d3c6ae73e091e1981`). It is fixed as the W3 target and not replaced by each newer patch; the major approval under POL-0086-R45/R59 is this decision, while the apply still needs the backup and the approval at the merged SHA.
   - SearXNG takes the newest tag, `2026.12.4-e734a72f5` (`sha256:a20a461d9fc6b6ac3715291d8aa2b180ba0ce479a0663cbe068a5ee95e77f7b9`). Docker Hub gives only a push time (2026-12-04 13:07:57 UTC), which the owner's manual review under POL-0086-R18/R19 accepts as the age basis: earliest 12-11 22:07 KST. It joins W1.
@@ -266,6 +267,8 @@ These are named only; nothing is implemented for another owner:
 | E09 | AC-0046 | W45 | observation | D-STORAGE t0 retake, 2026-12-06 10:07:16 KST | Python 3.12 | `python3 scripts/operations/storage-write-rate.py collect ~/.local/state/hy-home/storage-write-rate/2026-12-06b t0` | 0 | PASS | 71 containers, boot `5bcc7d1b`, IO some avg60 18.5 at capture; G0 is now t1 at or after 2026-12-07 10:08 KST | true | - |
 | E10 | AC-0046 | W45 | observation | Release notes of every remaining target; n8n v3.0 breaking-changes page; `n8nio/n8n:3.4.4` and `n8nio/runners:3.4.4` by digest; n8n database read-only | gh API, docker CLI, psql | `gh api repos/<repo>/releases/tags/<tag>`; `gh api repos/n8n-io/n8n-docs/contents/docs/changelog/v30-breaking-changes.md`; `docker run --rm --network none <image>` version and path checks; read-only `workflow_entity` node-type scan | 0 | PASS | Compatibility tables above: n8n needs `OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS` removed and OpsflowSmtp rebuilt on `n8n-workflow` 3.4.2; no other target touches this repository's configuration | true | - |
 | E11 | AC-0046 | W45 | automated | Throwaway `dupg-pg` (postgres:18.7-alpine) and `dupg-n8n:3.4.4` built from this branch's `dev.Dockerfile`, internal network, generated throwaway DB password and encryption key, the tracked `hermes-blog-ingestion/workflow.json`; all removed afterwards | docker CLI 29.10.1 | `hyhome/n8n:2.49.7-local n8n import:workflow`; `dupg-n8n:3.4.4 n8n export:workflow --all` (runs migrations); `n8n start` with `EXECUTIONS_MODE=regular` | 0 | PASS | Image build passed its own assertions (n8n 3.4.4, OpsflowSmtp loads, `n8n-workflow` peer 3.4.2) in 27.5 min under IO pressure. 2.49.7 schema 370 migrations; 3.4.4 added 21 (391) in 83 s with the workflow and its `versionId` intact; 3.4.4 ready in 56 s; warnings only for the test's internal runner mode. Limit: the workflow could not be published on 2.49.7 without its `httpHeaderAuth` credential, so keeping `activeVersionId` across the migration is not exercised, and no real data was used | true | - |
+| E12 | AC-0046 | W45 | observation | Owner-approved isolated migration on a copy of production n8n data, 2026-12-06 04:30–04:36 UTC; production read before the dump: 12 workflows, 2 active, 370 migrations, `Hermes Blog Ingestion` versionId `a291e3f5-390a-49bc-9a39-ef7183d082ec`, activeVersionId `10fa35ec-14c0-4afc-aedf-14a7a1482f79` | docker CLI 29.10.1, `postgres:18.7-alpine`, `docker.n8n.io/n8nio/n8n:3.4.4@sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19` (official image, main process only, no runners) | `docker exec mng-pg pg_dump -U postgres -d n8n -Fc` streamed to a scratch file (production read only); `pg_restore --no-owner --no-privileges` into `dupg-mig-pg` on the internal network `dupg-mig-net`; `dupg-mig-n8n` 3.4.4 with a throwaway `N8N_ENCRYPTION_KEY` and `N8N_DISABLE_PRODUCTION_MAIN_PROCESS=true` | 1 | FAIL | Dump 809,665 B in 13.8 s; restore 80.0 s, 0 error lines. All 21 migrations finished (370 → 391), workflows 12 and active 2 unchanged, and the Hermes Blog Ingestion versionId and activeVersionId preserved. n8n then exited before readiness: `Deployment key 'signing.hmac' cannot be read with this instance encryption key` — production already holds 8 `deployment_key` rows encrypted with its own key, so 3.4.4 refuses any other key at start. Readiness, credential decryption, the custom OpsflowSmtp node and worker/runner paths are untested here: they need the production key, i.e. the W3 live apply after its backup. Cleanup: both containers, the network and the dump file removed; the volume `dupg-mig-pgdata` (copy of production n8n data) is left for the owner because `docker volume rm` is denied to the agent | false | - |
+| E13 | AC-0046 | W45 | observation | Leftover container `lucid_shamir`, HOME 2026-12-06 | docker CLI 29.10.1 | `docker inspect lucid_shamir` before; `docker rm lucid_shamir` (no `-v`, owner-approved, run about 04:00 UTC); `docker volume ls`; `docker inspect openbao-agent` after | 0 | PASS | Before: state `created`, created 2026-12-06T00:25:45Z, image `hy-home/openbao:2.7.3-go1.27.4-net0.62.0-r1@sha256:240e4a88…`, one read-only mount of the named volume `hy-home-infra_openbao-agent-data` at `/openbao/agent`; left by the first W4-recovery `agent-restart` that ended `rolled_back`. After: container gone, the named volume kept, `openbao-agent` healthy | false | - |
 
 ##### Resolution Links
 
@@ -277,17 +280,18 @@ E04 resolves E03 with the same suite after the change. E02 stays a recorded non-
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0046 | accept | pending | E01,E04,E05,E06,E07,E08,E09,E10,E11 | #remaining-conditions | - | @buenhyden | - |
+| AC-0046 | accept | accepted | E01,E04,E05,E06,E07,E08,E09,E10 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
 - n8n 3.4.4 (W3) waits until 12-11 17:19 KST and SearXNG until 12-11 22:07 KST.
 - W4 and W0a are applied (E07, E08). The next gate G0 is t1 at or after 2026-12-07 10:08 KST.
-- W3 has a synthetic migration test (E11: schema migrations and start-up pass, `activeVersionId` not exercised). It still needs the isolated test on real data: an owner-run restore of the n8n database into a throwaway PostgreSQL (the pgBackRest repository is encrypted with a secret cipher), then `dupg-n8n` 3.4.4 against it.
+- W3 isolated migration on real data ran with a `pg_dump` copy (E12): schema migration and workflow data PASS; start-up stops at the deployment-key check under a throwaway key, so readiness and credentials are confirmed only at the W3 live apply with the production key, after the n8n logical backup. Owner: remove the leftover volume with `docker volume rm dupg-mig-pgdata`.
 - Stage 2: one source pin PR per wave after its earliest time, each passing the release-age gate on the exact digest and rebinding the ledger.
 - Stage 3: each wave's live apply after G0 to G2, with owner approval at the merged SHA. W4 is owner-run.
 - PG 19 and DCGM 4.10.0 stay held until their resume conditions.
-- Owner acceptance of AC-0046 is pending.
+- The leftover helper container `lucid_shamir` is removed with the owner's approval and its named volume kept (E13); the T01 unowned-container item is closed.
+- 2026-12-06: the owner accepted AC-0046 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"); the open items above move with their named owners.
 
 #### Handoff
 

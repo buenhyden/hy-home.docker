@@ -1068,11 +1068,12 @@ class SharedSearchContractTests(unittest.TestCase):
         suspended = settings["search"]["suspended_times"]
         self.assertTrue(all(seconds > 0 for seconds in suspended.values()))
 
-    def test_searxng_is_loopback_only_and_unprivileged(self) -> None:
+    def test_searxng_is_unpublished_and_unprivileged(self) -> None:
         data = _compose(self.SEARXNG)
         service = data["services"]["searxng"]
-        # Host processes such as host Hermes use http://127.0.0.1:8890 (owner, 2026-11-18).
-        self.assertEqual(["127.0.0.1:8890:8080"], service["ports"])
+        # The 127.0.0.1:8890 loopback for the Linux Hermes was removed after
+        # the move to server B (SPEC-0276 TSK-0036); programs use searxng-api.
+        self.assertNotIn("ports", service)
         self.assertFalse(service.get("privileged", False))
         self.assertEqual(
             {"search_net", "searxng_outbound_net", "obs_net", "searxng_ingress_net"},

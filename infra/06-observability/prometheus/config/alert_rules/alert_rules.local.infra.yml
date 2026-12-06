@@ -129,6 +129,23 @@ groups:
           description: '/ 여유 공간이 {{ $value | humanize1024 }}B입니다. 20GiB 아래로 내려가면 야간 백업이 시작되지 않습니다. 쓰지 않는 Docker 이미지와 빌드 캐시를 먼저 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md'
 
+      # [What] HDD data disk below 15% free / HDD 데이터 디스크 여유 15% 미만
+      # Docker and containerd roots, named volumes and the backup repositories live
+      # here (POL-0102-R1). 15% of 2.7 TiB (about 410 GiB) leaves room for one
+      # dataset migration copy plus backup staging before ext4's reserve is touched.
+      - alert: HostStorageDiskLow
+        expr: |
+          node_filesystem_avail_bytes{job="node-exporter",mountpoint="/home/hyunyoun/storage"}
+            / node_filesystem_size_bytes{job="node-exporter",mountpoint="/home/hyunyoun/storage"} < 0.15
+        for: 15m
+        labels:
+          severity: warning
+          domain: host
+        annotations:
+          summary: 'HDD 데이터 디스크 여유 15% 미만'
+          description: '/home/hyunyoun/storage 여유가 {{ $value | humanizePercentage }}입니다. Docker 이미지·빌드 캐시·오래된 백업 보존분을 먼저 확인하세요. 데이터셋 이전 사본과 백업 staging 여유가 부족해집니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md'
+
   # ============================================================================
   # [4] Hermes research reports (SPEC-0265)
   # ============================================================================
@@ -205,3 +222,39 @@ groups:
           summary: '3시간 넘게 logrotate 실행 기록 없음'
           description: 'logrotate.service 결과 metric이 3시간 넘게 갱신되지 않았거나 없습니다. logrotate.timer, logrotate.service.d/result.conf drop-in 설치와 ConditionACPower를 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md'
+
+  # ============================================================================
+  # [6] Host storage pressure (SPEC-0276 TSK-0044, D-STORAGE handoff)
+  # ============================================================================
+  # node-exporter already exports PSI and inode counts. HDD temperature is not
+  # exported on HOME: only the CPU (k10temp) has an hwmon chip, the drivetemp
+  # module is not loaded and no SMART exporter runs (gap recorded in TSK-0044).
+  - name: host_storage_alerts
+    rules:
+      # [What] IO pressure: some task waited on IO more than half the time for
+      # 30 minutes (2026-12-06 baseline avg60 ≈ 15%, restart storms ≈ 80%)
+      # / 호스트 IO 압력 지속
+      - alert: HostIoPressureHigh
+        expr: rate(node_pressure_io_waiting_seconds_total{job="node-exporter"}[5m]) > 0.5
+        for: 30m
+        labels:
+          severity: warning
+          domain: host
+        annotations:
+          summary: '호스트 IO 압력이 30분 넘게 50% 초과'
+          description: 'IO 대기 비율이 {{ $value | humanizePercentage }}입니다. HDD에 몰린 쓰기·읽기(재시작, 빌드, 백업, compaction)를 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md'
+
+      # [What] Inodes below 10% on / or the storage disk / inode 여유 10% 미만
+      - alert: HostInodesLow
+        expr: |
+          node_filesystem_files_free{job="node-exporter",mountpoint=~"/|/home/hyunyoun/storage"}
+            / node_filesystem_files{job="node-exporter",mountpoint=~"/|/home/hyunyoun/storage"} < 0.10
+        for: 15m
+        labels:
+          severity: warning
+          domain: host
+        annotations:
+          summary: '{{ $labels.mountpoint }} inode 여유 10% 미만'
+          description: '{{ $labels.mountpoint }} inode 여유가 {{ $value | humanizePercentage }}입니다. 작은 파일이 많은 cache·log 디렉터리를 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md'

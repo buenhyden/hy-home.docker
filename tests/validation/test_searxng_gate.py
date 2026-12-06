@@ -432,6 +432,12 @@ class GateTests(unittest.TestCase):
         log = io.StringIO()
         with contextlib.redirect_stderr(log):
             _status, body, _ = self.call()
+            # The gate logs after it sends, so the line can trail the response.
+            until = time.monotonic() + 2
+            while (
+                body["diagnostic_id"] not in log.getvalue() and time.monotonic() < until
+            ):
+                time.sleep(0.01)
         line = next(
             x for x in log.getvalue().splitlines() if body["diagnostic_id"] in x
         )
@@ -502,6 +508,45 @@ class GateTests(unittest.TestCase):
         self.assert_error(body, 429, "local_policy", "DEFERRED")
         self.assertEqual("admission_queue_full", body["detail"])
         self.assertLess(time.monotonic() - started, 1.0)
+
+    def _gone(self, headers, requestline, body=b""):
+        """Run one request through a handler whose client has disconnected."""
+
+        class Gone(io.RawIOBase):
+            writes = 0
+
+            def write(self, data):
+                Gone.writes += 1
+                raise BrokenPipeError(32, "Broken pipe")
+
+        handler = self.gate.Handler.__new__(self.gate.Handler)
+        handler.command = requestline.split(" ")[0]
+        handler.request_version, handler.requestline = "HTTP/1.1", requestline
+        handler.headers, handler.rfile, handler.wfile = (
+            headers,
+            io.BytesIO(body),
+            Gone(),
+        )
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            handler._handle()  # must not raise
+        return Gone.writes, err.getvalue().splitlines()
+
+    def test_client_gone_logs_one_outcome_line(self):
+        writes, lines = self._gone(
+            {"X-Searxng-Consumer": "hermes"}, "GET /search?q=test&format=json HTTP/1.1"
+        )
+        self.assertEqual(1, writes)  # no second (error) response attempt
+        self.assertEqual(1, len(lines), lines)
+        self.assertRegex(
+            lines[0],
+            r"^[0-9a-f]{32} consumer=hermes status=499 class=CLIENT_CLOSED "
+            r"ready_status=200 elapsed_ms=[0-9]+$",
+        )
+        writes, lines = self._gone({}, "GET /search?q=test&format=json HTTP/1.1")
+        self.assertEqual((1, 1), (writes, len(lines)), lines)
+        self.assertIn("status=499 class=CLIENT_CLOSED ready_status=401", lines[0])
+        self.assertNotIn("q=test", lines[0])
 
     def test_cooldown_times_mirror_searxng_suspension(self):
         suspended = yaml.safe_load(SETTINGS.read_text())["search"]["suspended_times"]

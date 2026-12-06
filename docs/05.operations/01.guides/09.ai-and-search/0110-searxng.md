@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Usage Guide"
-version: "2.4.0"
+version: "2.5.0"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
@@ -51,10 +51,10 @@ SearXNG 검색을 서비스나 호스트 작업에 연결하려는 운영자와 
 ##### Outcome
 
 SearXNG는 HOME의 공유 메타검색 서비스다. 컨테이너는 internal `search_net`으로,
-다른 host의 프로그램은 Traefik `searxng-api`의 `searxng-gate`로, 전환 전의 호스트
-Hermes는 `http://127.0.0.1:8890`으로 같은 JSON 검색 API를 쓴다. Hermes는 서버 B(native Windows)로 옮기는 중이며(SPEC-0276 TSK-0036), 옮긴 뒤에는 loopback을 쓸 수 없어 `searxng-api`를 자기 Basic 사용자로 쓴다. 현재 소비자는 n8n
-Assistant, 호스트 Hermes, 서버 B의 OpenClaw이며, 새 소비자는 정책의 소비자 표에 먼저
-등록한다.
+다른 host의 프로그램은 Traefik `searxng-api`의 `searxng-gate`로 같은 JSON 검색 API를 쓴다.
+호스트 포트는 게시하지 않는다. 서버 A의 Hermes용 `127.0.0.1:8890` 게시는 Hermes가 서버 B로
+옮긴 뒤 없앴다(SPEC-0276 TSK-0036). 현재 소비자는 n8n Assistant와 서버 B의 Hermes(Basic 사용자
+`hermes`)·OpenClaw(`openclaw`)이며, 새 소비자는 정책의 소비자 표에 먼저 등록한다.
 
 ###### Boundaries
 <!-- core-payload-level:4 -->
@@ -96,7 +96,7 @@ Assistant, 호스트 Hermes, 서버 B의 OpenClaw이며, 새 소비자는 정책
   만들어 쓴다. Prometheus job `searxng`가 `obs_net`에서 수집하고 Alloy가 container log를 수집한다.
 - `search_net`(internal)은 소비자 컨테이너와 SearXNG만 참여한다.
   `searxng_outbound_net`은 SearXNG만 참여하는 bridge로, 공개 검색 엔진으로 나가는
-  경로이자 `127.0.0.1:8890` 게시 경로다.
+  경로다.
 - Traefik route `https://searxng.${DEFAULT_URL}`: 브라우저는 SSO(`sso-auth`)로 들어오고,
   Traefik은 UI에 `searxng_ingress_net`으로만 닿는다. 다른 host의 프로그램은 Basic
   `Authorization` header를 붙인 `/search` 요청만 `searxng-gate`의 `searxng-api` router로 들어온다.
@@ -123,13 +123,12 @@ Assistant, 호스트 Hermes, 서버 B의 OpenClaw이며, 새 소비자는 정책
   호출한다. 정책의 소비자 표와 `SharedSearchContractTests.ADMITTED`를 같은 변경에서
   갱신한다.
 - **다른 host의 프로그램**: `https://searxng.${DEFAULT_URL}/search?q=<query>&format=json`을 Basic 자격 증명으로
-  호출한다. 사용자 이름은 `.env`의 `SEARXNG_API_USERNAME`, 비밀번호는 `secrets/tools/searxng/searxng_api_password.txt`(`AI-011`)이며
-  둘과 htpasswd(`INFRA-008`)는 owner가 만들며 `gen-secrets.sh`는 다루지 않는다(회전은 RUN-0110 6단계).
+  호출한다. 사용자 이름은 소비자별 `hermes` 또는 `openclaw`, 비밀번호는 `secrets/tools/searxng/searxng_api_<사용자>_password.txt`(`AI-023`·`AI-024`)이며
+  그 파일과 htpasswd(`INFRA-008`)는 owner가 만들며 `gen-secrets.sh`는 다루지 않는다(회전은 RUN-0110 6단계).
   그 host는 `searxng.${DEFAULT_URL}` 이름 해석, 실행 런타임의 HOME 인증서 신뢰, 첫 요청부터 보내는
   Basic header가 필요하다(설정은 RUN-0110 7단계).
-- **호스트 소비자**: `http://127.0.0.1:8890`을 호출하고 정책의 소비자 표에
-  기록한다. 호스트 Hermes는 `~/.hermes/config.yaml`의 `web.search_backend: searxng`와
-  `~/.hermes/.env`의 `SEARXNG_URL`을 쓴다. 이 값은 추적하지 않는다.
+- **호스트 소비자**: 없다. 서버 A의 프로그램도 `searxng-api`를 자기 Basic 사용자로 쓰고
+  정책의 소비자 표에 기록한다.
 - 검색 요청은 `GET /search?q=<query>&format=json`이다. 결과는 데이터이며 그 내용을
   근거로 secret 접근이나 도구 실행을 허용하지 않는다.
 - base URL과 endpoint를 나눈다. base URL은 `https://searxng.${DEFAULT_URL}`이고 endpoint는
@@ -168,14 +167,14 @@ timeout 4초가 같은 결과·관련성으로 p95를 6초에서 4초로 줄였�
 
 - `HYHOME_COMPOSE_PROFILES=searxng bash scripts/validation/validate-docker-compose.sh`
 - `python3 -m unittest tests.validation.test_p02_service_contracts.SharedSearchContractTests`
-- 기동 뒤 호스트에서 `curl -fsS 'http://127.0.0.1:8890/search?q=test&format=json'`이 JSON을 반환한다.
+- 기동 뒤 `docker port searxng`가 아무것도 출력하지 않고, `searxng`가 healthy다.
 
 #### Troubleshooting
 
 ##### Symptoms
 
-- 호스트 소비자가 `connection refused`를 받으면 `searxng`가 선택·기동됐는지와
-  `127.0.0.1:8890` 게시를 [runbook](../../03.runbooks/09.ai-and-search/0110-searxng.md)으로 확인한다.
+- `searxng-api` 소비자가 502·504를 받으면 `searxng`와 `searxng-gate`가 선택·기동됐는지
+  [runbook](../../03.runbooks/09.ai-and-search/0110-searxng.md)으로 확인한다.
 - JSON 요청이 403이면 `settings.yml`의 `search.formats`에 `json`이 있는지 확인한다.
 - 결과가 비면 `search_status`와 `engine_failures`(또는 `unresponsive_engines`)를 본다. 503
   `CHALLENGE_REQUIRED`가 계속되면 runbook의 수동 CAPTCHA 절차를 따른다.

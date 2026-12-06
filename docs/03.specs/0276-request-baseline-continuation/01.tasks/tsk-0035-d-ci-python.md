@@ -1,6 +1,6 @@
 ---
 title: "D-CI v12 Python Interpreter Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -112,7 +112,7 @@ E03 resolves E02 with the same suite after the change.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0036 | accept | pending | E01,E03,E05,E06 | #remaining-conditions | - | @buenhyden | - |
+| AC-0036 | accept | accepted | E01,E03,E05,E06,E07,E08,E09,E10 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -120,7 +120,7 @@ E03 resolves E02 with the same suite after the change.
 - The release workflow's `publish` path is not run; it follows the owner's release procedure and is verified only statically and by the read-only `validate` subcommand (E09, E10).
 - The local 3.14.10 lock install (E04) is not run; the hosted run (E07) covers Ubuntu x64 only.
 - W-CI for the Wiki repository is handed off below; it is not run here.
-- Owner acceptance of AC-0036 is pending.
+- 2026-12-06: the owner accepted AC-0036 in this chat ("D-CI AC-0036 수용") with two known limits kept visible: the local 3.14.10 lock install (E04) stays NOT_RUN and the release `publish` path is not executed (E10 ran only `validate`).
 
 #### Handoff
 
@@ -130,7 +130,7 @@ The 3.14.10 pins, the routing and release setup steps, the interpreter rule in t
 
 ##### Next Owner
 
-@buenhyden for AC-0036 acceptance and any release publication; the Wiki owner for W-CI.
+@buenhyden for any release publication (AC-0036 accepted 2026-12-06); the Wiki owner for W-CI.
 
 The Wiki W-CI prompt takes this contract from Docker:
 

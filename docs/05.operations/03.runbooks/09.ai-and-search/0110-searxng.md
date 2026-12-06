@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Recovery Runbook"
-version: "2.7.0"
+version: "2.8.0"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -87,8 +87,8 @@ n8n 재생성이 함께 필요하다.
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | 진단: config, ps, logs, health를 확인한다 | `searxng`가 healthy이고 `127.0.0.1:8890->8080` 게시가 보인다 | Stop Conditions에 따라 @buenhyden에게 escalation |
-| 2 | 진단: 호스트에서 JSON API를 호출한다 | JSON 응답과 `results` 필드 | 403이면 `search.formats`, 빈 결과면 출구를 확인한다 |
+| 1 | 진단: config, ps, logs, health를 확인한다 | `searxng`가 healthy이고 호스트 포트 게시가 없다 | Stop Conditions에 따라 @buenhyden에게 escalation |
+| 2 | 진단: 컨테이너 안에서 JSON API를 호출한다 | JSON 응답과 `results` 필드 | 403이면 `search.formats`, 빈 결과면 출구를 확인한다 |
 | 3 | 승인된 기동·재생성: `searxng`만 대상으로 한다 | healthy와 JSON 응답 | 이전 선언으로 되돌린다 |
 | 4 | 소비자 연결·해제: 정책 소비자 표와 테스트 목록을 같은 변경에서 갱신한다 | 계약 테스트 통과 | 변경을 되돌린다 |
 | 5 | 제거 승인 시: 소비자를 먼저 해제하고 include와 문서를 정리한다 | 소비자가 남지 않음 | 중단하고 escalation |
@@ -110,12 +110,12 @@ n8n 재생성이 함께 필요하다.
 
 2. `64` 종료는 `searxng_metrics_password`가 없거나 비었거나 따옴표·`|`·`&`·역슬래시를 포함함을 뜻한다. secret 소유자 절차로 값을 고친 뒤 재생성한다. Prometheus에서 `up{job="searxng"}`가 0이면 `obs_net` 합류와 비밀번호 일치를 확인한다.
 
-   Traefik route는 `SEARXNG_API_USERNAME`과 `AI-011` 파일 값을 담은 권한 0600의 netrc 파일로 확인한다. 비밀번호를 명령 인자에 넣지 않는다: `curl -fsS --netrc-file <netrc> 'https://searxng.${DEFAULT_URL}/search?q=test&format=json'`. 자격 증명 없는 `/search`는 SSO로 넘어가고, 틀린 자격 증명은 401이다.
+   Traefik route는 소비자 사용자 이름(`hermes` 또는 `openclaw`)과 그 비밀번호 파일(`AI-023`·`AI-024`) 값을 담은 권한 0600의 netrc 파일로 확인한다. 비밀번호를 명령 인자에 넣지 않는다: `curl -fsS --netrc-file <netrc> 'https://searxng.${DEFAULT_URL}/search?q=test&format=json'`. 자격 증명 없는 `/search`는 SSO로 넘어가고, 틀린 자격 증명은 401이다.
 
-   호스트에서 JSON API를 확인한다. 검색어는 무해한 고정 값만 쓴다.
+   컨테이너 안에서 JSON API를 확인한다(호스트 포트는 게시하지 않는다). 검색어는 무해한 고정 값만 쓴다.
 
    ```bash
-   curl -fsS 'http://127.0.0.1:8890/search?q=test&format=json' | python3 -c 'import json,sys; print(len(json.load(sys.stdin)["results"]))'
+   docker exec searxng /usr/local/searxng/.venv/bin/python -c "import json,urllib.request; print(len(json.load(urllib.request.urlopen('http://127.0.0.1:8080/search?q=test&format=json', timeout=15))['results']))"
    ```
 
 3. 승인을 받은 뒤 기동하거나 재생성한다.
@@ -135,30 +135,31 @@ n8n 재생성이 함께 필요하다.
    `tests.validation.test_p02_service_contracts.SharedSearchContractTests.ADMITTED`를 함께 고친다.
 5. 제거 승인을 받으면 호스트 소비자 설정(Hermes `web.search_backend`)과 컨테이너
    소비자(`search_net` 합류)를 먼저 해제한 뒤 include와 문서를 정리한다.
-6. `/search` API 자격(`AI-011`)과 Traefik hash(`INFRA-008`)는 owner가 직접 만든 값이다.
-   catalog에서 `AI-011`은 `VERIFY_RUNTIME`, `INFRA-008`은 `derived_runtime`이라
-   `gen-secrets.sh`는 둘 다 만들거나 다시 계산하지 않는다. 노출 등으로 회전할 때는 새 값을 파일에
-   쓰고 bcrypt hash를 표준입력으로 다시 만든 뒤 Traefik만 재생성한다(모든 route가 몇 초 끊긴다).
-   값은 화면·인자·로그에 내지 않는다.
+6. `/search` API 자격은 소비자별 사용자 `hermes`(`AI-023`)와 `openclaw`(`AI-024`)이고, Traefik hash
+   (`INFRA-008`)에는 그 두 줄만 있다(소유자 결정 2026-12-06; gate는 사용자 이름으로 예산을 나눈다:
+   `hermes` 분당 9회, `openclaw` 6회, 합계 15회). 세 값 모두 owner가 만들며 `gen-secrets.sh`는 만들거나
+   다시 계산하지 않는다. 기존 공용 사용자(`AI-010`·`AI-011`)는 2026-12-06 02:39 UTC에 htpasswd에서
+   지웠고 catalog와 registry에서도 퇴역했다. 사용자를 추가하거나 회전할 때는 새 값을 파일에 쓰고
+   bcrypt hash를 표준입력으로 다시 만든 뒤 Traefik만 재생성한다(모든 route가 몇 초 끊긴다). 값은
+   화면·인자·로그에 내지 않는다.
 
    ```bash
    umask 077
-   f=secrets/tools/searxng/searxng_api_password.txt
    h=secrets/auth/traefik/traefik_searxng_api_htpasswd.txt
-   u=$(sed -n 's/^SEARXNG_API_USERNAME="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' .env)
-   [ -n "$u" ] && openssl rand -hex 24 | tr -d '\n' > "$f" &&
-     htpasswd -iBn "$u" < "$f" | head -1 > "$h.new" && chmod 640 "$h.new" && mv "$h.new" "$h" &&
-     docker compose --profile core up -d --no-deps --force-recreate traefik
+   for u in hermes openclaw; do
+     f=secrets/tools/searxng/searxng_api_${u}_password.txt
+     [ -s "$f" ] || openssl rand -hex 24 | tr -d '\n' > "$f"
+   done
+   { for u in hermes openclaw; do
+       htpasswd -iBn "$u" < "secrets/tools/searxng/searxng_api_${u}_password.txt" | head -1
+     done; } > "$h.new" && chmod 640 "$h.new" && mv "$h.new" "$h"
+   cut -d: -f1 "$h"
+   docker compose --profile core up -d --no-deps --force-recreate traefik
    ```
 
-   새 값은 0600 netrc로 200, 옛 값은 401임을 확인한다. 옛 값 확인이 끝나기 전에 그 사본을 지우지
-   않는다. 원격 소비자(서버 B의 netrc 등)는 새 값으로 바꾼 뒤 다시 확인한다.
-
-   소비자별 사용자(소유자 결정 2026-12-06): `hermes`와 `openclaw`는 각자의 비밀번호 파일과
-   htpasswd 줄을 갖고, gate는 사용자 이름으로 예산을 나눈다(`hermes` 분당 9회, `openclaw` 6회, 합계
-   15회). 기존 `SEARXNG_API_USERNAME` 줄은 서버 B가 두 사용자로 바꿀 때까지 그대로 두며 gate는 그
-   사용자에게 `openclaw` 몫을 준다. owner가 파일을 만들고 값은 화면·인자·로그에 내지 않는다.
-   두 비밀번호 파일의 catalog 행은 공개 registry 행과 함께 후속 PR에서 추가한다.
+   회전할 때는 그 사용자의 파일을 지우고 위를 다시 실행한다. 새 값은 0600 netrc로 200, 옛 값은 401임을
+   확인한다. 옛 값 확인이 끝나기 전에 그 사본을 지우지 않는다. 서버 B의 해당 클라이언트는 새 값으로
+   바꾼 뒤 다시 확인한다.
 
    ```bash
    umask 077
@@ -186,7 +187,7 @@ n8n 재생성이 함께 필요하다.
       신뢰 저장소가 다르다. Windows native는 현재 사용자 신뢰 루트, WSL·Linux는
       `/usr/local/share/ca-certificates/`와 `update-ca-certificates`, Node는 `NODE_EXTRA_CA_CERTS`,
       Python `requests`는 `REQUESTS_CA_BUNDLE`을 쓴다. TLS 검증을 끄지 않는다.
-   3. 자격 전달: 사용자 이름은 `.env`의 `SEARXNG_API_USERNAME`, 비밀번호는 `AI-011` 파일 값이다.
+   3. 자격 전달: 사용자 이름은 `hermes` 또는 `openclaw`, 비밀번호는 그 사용자의 파일(`AI-023`·`AI-024`) 값이다.
       화면·채팅·명령 인자를 거치지 않게 그 host에서 SSH로 받아 바로 권한 0600 파일에 쓴다.
       Windows에서는 사용자 전용 폴더에 두고 `icacls`로 그 사용자만 읽게 한다.
    4. 프로그램 설정: base URL은 `https://searxng.${DEFAULT_URL}`, 요청은
@@ -294,7 +295,7 @@ n8n 재생성이 함께 필요하다.
 ###### Service Checks
 <!-- core-payload-level:4 -->
 
-`searxng`가 healthy이고, `docker port searxng`가 `127.0.0.1:8890`만 보이며, 호스트
+`searxng`가 healthy이고, `docker port searxng`가 아무것도 보이지 않으며, 컨테이너 안
 JSON 호출이 결과를 반환한다. n8n Assistant 검색은 n8n 쪽에서 별도로 확인한다.
 
 ###### Evidence
@@ -306,8 +307,6 @@ JSON 호출이 결과를 반환한다. n8n Assistant 검색은 n8n 쪽에서 별
 
 이 런북이 아직 관찰하지 못한 항목은 다음과 같다.
 
-- 호스트 Hermes가 `searxng-api`로 옮긴 뒤의 검색 성공과 `127.0.0.1:8890` 제거: D-CLIENT(`D-SEARX-H01`).
-- 소비자별 htpasswd 사용자 `hermes`·`openclaw`: owner의 파일 생성과 서버 B 전환 전까지는 `SEARXNG_API_USERNAME` 하나가 `openclaw` 몫(분당 6회)을 쓴다.
 - 실제 엔진의 CAPTCHA를 SSH SOCKS로 푼 기록은 아직 없다.
 - 이름을 바꾼 `search_net`에 n8n main이 합류한 상태의 Assistant 검색: n8n 재생성 뒤 확인이 필요하다.
 

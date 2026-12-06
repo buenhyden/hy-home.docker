@@ -3,7 +3,8 @@
 # because OpenClaw sends from the same address: only POSTs to the three OTLP
 # signal paths from HERMES_OTLP_SOURCE_IP match, and Alloy's hermes receiver
 # checks the bearer token (hermes_otlp_token). Deleting this file is the
-# rollback; the loopback publication 127.0.0.1:4320 stays until the cutover.
+# rollback; the former loopback publication 127.0.0.1:4320 was removed after
+# the cutover, so this route is the receiver's only entry.
 http:
   routers:
     hermes-otlp:
@@ -13,7 +14,7 @@ http:
       tls: {}
       middlewares:
         - hermes-otlp-source
-        - gateway-standard-chain@file
+        - gateway-machine-chain@file  # no breaker/retry (TSK-0044)
         - hermes-otlp-rate
         - hermes-otlp-body
       service: hermes-otlp

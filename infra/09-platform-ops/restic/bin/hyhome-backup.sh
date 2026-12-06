@@ -174,6 +174,24 @@ else
     echo "dev-valkey not running: RDB export skipped"
 fi
 
+# Firecrawl NuQ queue and gate ledger (SPEC-0276 TSK-0044): the `nuq` and
+# `firecrawl_gate` schemas of the `postgres` database, as a bounded custom-format
+# dump. pg_cron jobs are recreated by the image init and are not kept. Firecrawl
+# is an optional profile, so a stopped Firecrawl is not a backup failure; a
+# failed or partial dump is dropped and fails the run.
+rm -f "$staging/firecrawl-nuq.dump"
+if running firecrawl-nuq-postgres; then
+    docker exec firecrawl-nuq-postgres sh -c \
+        'exec timeout 300 pg_dump -U postgres -d postgres -Fc -n nuq -n firecrawl_gate' \
+        >"$staging/firecrawl-nuq.dump" || {
+        echo "firecrawl-nuq-postgres export failed or timed out; export dropped" >&2
+        rm -f "$staging/firecrawl-nuq.dump"
+        status=1
+    }
+else
+    echo "firecrawl-nuq-postgres not running: NuQ export skipped"
+fi
+
 # OpenBao Raft snapshot. The scoped token (policy backup-snapshot: read on
 # sys/storage/raft/snapshot only) goes in on stdin, never in argv. It is a
 # periodic token, renewed by each run, so it lapses only if runs stop for a
