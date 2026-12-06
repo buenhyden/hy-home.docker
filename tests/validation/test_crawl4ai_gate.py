@@ -538,6 +538,10 @@ class GateTests(unittest.TestCase):
             self.gate.PROFILES["static"]["deadline_seconds"] = 1
             with contextlib.redirect_stderr(err):
                 status, _, _ = self.call({"urls": ["https://example.com/"]})
+                # The gate logs after it sends, so the line can trail the response.
+                until = time.monotonic() + 2
+                while "status=504" not in err.getvalue() and time.monotonic() < until:
+                    time.sleep(0.01)
         finally:
             self.gate.PROFILES["static"]["deadline_seconds"] = deadline
         self.assertEqual(504, status)

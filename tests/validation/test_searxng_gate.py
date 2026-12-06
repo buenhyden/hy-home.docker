@@ -432,6 +432,12 @@ class GateTests(unittest.TestCase):
         log = io.StringIO()
         with contextlib.redirect_stderr(log):
             _status, body, _ = self.call()
+            # The gate logs after it sends, so the line can trail the response.
+            until = time.monotonic() + 2
+            while (
+                body["diagnostic_id"] not in log.getvalue() and time.monotonic() < until
+            ):
+                time.sleep(0.01)
         line = next(
             x for x in log.getvalue().splitlines() if body["diagnostic_id"] in x
         )
