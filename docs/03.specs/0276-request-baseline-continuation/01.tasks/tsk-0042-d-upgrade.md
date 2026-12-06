@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.2.0"
+version: "0.2.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -265,6 +265,7 @@ These are named only; nothing is implemented for another owner:
 | E08 | AC-0046 | W45 | observation | W0a, owner-approved, 2026-12-06 00:58:30 to 01:05:11 UTC at `ea6be9c78` | Compose 5.8.1, Prometheus API | `docker compose up -d --no-deps alertmanager mng-valkey-exporter dev-valkey-exporter`; `docker inspect`; Alertmanager `/api/v2/silences`; Prometheus `/api/v1/targets` and `redis_up` | 0 | PASS | alertmanager v0.35.1 `sha256:4e3d029e…`, both exporters v1.99.0 `sha256:7c3fbd30…`, all healthy, targets up, `redis_up` 1 and 1, silences 3 (2 active) before and after | true | - |
 | E09 | AC-0046 | W45 | observation | D-STORAGE t0 retake, 2026-12-06 10:07:16 KST | Python 3.12 | `python3 scripts/operations/storage-write-rate.py collect ~/.local/state/hy-home/storage-write-rate/2026-12-06b t0` | 0 | PASS | 71 containers, boot `5bcc7d1b`, IO some avg60 18.5 at capture; G0 is now t1 at or after 2026-12-07 10:08 KST | true | - |
 | E10 | AC-0046 | W45 | observation | Release notes of every remaining target; n8n v3.0 breaking-changes page; `n8nio/n8n:3.4.4` and `n8nio/runners:3.4.4` by digest; n8n database read-only | gh API, docker CLI, psql | `gh api repos/<repo>/releases/tags/<tag>`; `gh api repos/n8n-io/n8n-docs/contents/docs/changelog/v30-breaking-changes.md`; `docker run --rm --network none <image>` version and path checks; read-only `workflow_entity` node-type scan | 0 | PASS | Compatibility tables above: n8n needs `OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS` removed and OpsflowSmtp rebuilt on `n8n-workflow` 3.4.2; no other target touches this repository's configuration | true | - |
+| E12 | AC-0046 | W45 | observation | Owner-approved isolated migration on a copy of production n8n data, 2026-12-06 04:30–04:36 UTC; production read before the dump: 12 workflows, 2 active, 370 migrations, `Hermes Blog Ingestion` versionId `a291e3f5-390a-49bc-9a39-ef7183d082ec`, activeVersionId `10fa35ec-14c0-4afc-aedf-14a7a1482f79` | docker CLI 29.10.1, `postgres:18.7-alpine`, `docker.n8n.io/n8nio/n8n:3.4.4@sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19` (official image, main process only, no runners) | `docker exec mng-pg pg_dump -U postgres -d n8n -Fc` streamed to a scratch file (production read only); `pg_restore --no-owner --no-privileges` into `dupg-mig-pg` on the internal network `dupg-mig-net`; `dupg-mig-n8n` 3.4.4 with a throwaway `N8N_ENCRYPTION_KEY` and `N8N_DISABLE_PRODUCTION_MAIN_PROCESS=true` | 1 | FAIL | Dump 809,665 B in 13.8 s; restore 80.0 s, 0 error lines. All 21 migrations finished (370 → 391), workflows 12 and active 2 unchanged, and the Hermes Blog Ingestion versionId and activeVersionId preserved. n8n then exited before readiness: `Deployment key 'signing.hmac' cannot be read with this instance encryption key` — production already holds 8 `deployment_key` rows encrypted with its own key, so 3.4.4 refuses any other key at start. Readiness, credential decryption, the custom OpsflowSmtp node and worker/runner paths are untested here: they need the production key, i.e. the W3 live apply after its backup. Cleanup: both containers, the network and the dump file removed; the volume `dupg-mig-pgdata` (copy of production n8n data) is left for the owner because `docker volume rm` is denied to the agent | false | - |
 
 ##### Resolution Links
 
@@ -282,7 +283,7 @@ E04 resolves E03 with the same suite after the change. E02 stays a recorded non-
 
 - n8n 3.4.4 (W3) waits until 12-11 17:19 KST and SearXNG until 12-11 22:07 KST.
 - W4 and W0a are applied (E07, E08). The next gate G0 is t1 at or after 2026-12-07 10:08 KST.
-- W3 needs the isolated migration test on real data: an owner-run restore of the n8n database into a throwaway PostgreSQL (the pgBackRest repository is encrypted with a secret cipher), then `dupg-n8n` 3.4.4 against it.
+- W3 isolated migration on real data ran with a `pg_dump` copy (E12): schema migration and workflow data PASS; start-up stops at the deployment-key check under a throwaway key, so readiness and credentials are confirmed only at the W3 live apply with the production key, after the n8n logical backup. Owner: remove the leftover volume with `docker volume rm dupg-mig-pgdata`.
 - Stage 2: one source pin PR per wave after its earliest time, each passing the release-age gate on the exact digest and rebinding the ledger.
 - Stage 3: each wave's live apply after G0 to G2, with owner approval at the merged SHA. W4 is owner-run.
 - PG 19 and DCGM 4.10.0 stay held until their resume conditions.
