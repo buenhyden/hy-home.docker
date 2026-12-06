@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.2.1"
+version: "0.2.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -266,6 +266,7 @@ These are named only; nothing is implemented for another owner:
 | E09 | AC-0046 | W45 | observation | D-STORAGE t0 retake, 2026-12-06 10:07:16 KST | Python 3.12 | `python3 scripts/operations/storage-write-rate.py collect ~/.local/state/hy-home/storage-write-rate/2026-12-06b t0` | 0 | PASS | 71 containers, boot `5bcc7d1b`, IO some avg60 18.5 at capture; G0 is now t1 at or after 2026-12-07 10:08 KST | true | - |
 | E10 | AC-0046 | W45 | observation | Release notes of every remaining target; n8n v3.0 breaking-changes page; `n8nio/n8n:3.4.4` and `n8nio/runners:3.4.4` by digest; n8n database read-only | gh API, docker CLI, psql | `gh api repos/<repo>/releases/tags/<tag>`; `gh api repos/n8n-io/n8n-docs/contents/docs/changelog/v30-breaking-changes.md`; `docker run --rm --network none <image>` version and path checks; read-only `workflow_entity` node-type scan | 0 | PASS | Compatibility tables above: n8n needs `OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS` removed and OpsflowSmtp rebuilt on `n8n-workflow` 3.4.2; no other target touches this repository's configuration | true | - |
 | E12 | AC-0046 | W45 | observation | Owner-approved isolated migration on a copy of production n8n data, 2026-12-06 04:30–04:36 UTC; production read before the dump: 12 workflows, 2 active, 370 migrations, `Hermes Blog Ingestion` versionId `a291e3f5-390a-49bc-9a39-ef7183d082ec`, activeVersionId `10fa35ec-14c0-4afc-aedf-14a7a1482f79` | docker CLI 29.10.1, `postgres:18.7-alpine`, `docker.n8n.io/n8nio/n8n:3.4.4@sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19` (official image, main process only, no runners) | `docker exec mng-pg pg_dump -U postgres -d n8n -Fc` streamed to a scratch file (production read only); `pg_restore --no-owner --no-privileges` into `dupg-mig-pg` on the internal network `dupg-mig-net`; `dupg-mig-n8n` 3.4.4 with a throwaway `N8N_ENCRYPTION_KEY` and `N8N_DISABLE_PRODUCTION_MAIN_PROCESS=true` | 1 | FAIL | Dump 809,665 B in 13.8 s; restore 80.0 s, 0 error lines. All 21 migrations finished (370 → 391), workflows 12 and active 2 unchanged, and the Hermes Blog Ingestion versionId and activeVersionId preserved. n8n then exited before readiness: `Deployment key 'signing.hmac' cannot be read with this instance encryption key` — production already holds 8 `deployment_key` rows encrypted with its own key, so 3.4.4 refuses any other key at start. Readiness, credential decryption, the custom OpsflowSmtp node and worker/runner paths are untested here: they need the production key, i.e. the W3 live apply after its backup. Cleanup: both containers, the network and the dump file removed; the volume `dupg-mig-pgdata` (copy of production n8n data) is left for the owner because `docker volume rm` is denied to the agent | false | - |
+| E13 | AC-0046 | W45 | observation | Leftover container `lucid_shamir`, HOME 2026-12-06 | docker CLI 29.10.1 | `docker inspect lucid_shamir` before; `docker rm lucid_shamir` (no `-v`, owner-approved, run about 04:00 UTC); `docker volume ls`; `docker inspect openbao-agent` after | 0 | PASS | Before: state `created`, created 2026-12-06T00:25:45Z, image `hy-home/openbao:2.7.3-go1.27.4-net0.62.0-r1@sha256:240e4a88…`, one read-only mount of the named volume `hy-home-infra_openbao-agent-data` at `/openbao/agent`; left by the first W4-recovery `agent-restart` that ended `rolled_back`. After: container gone, the named volume kept, `openbao-agent` healthy | false | - |
 
 ##### Resolution Links
 
@@ -287,6 +288,7 @@ E04 resolves E03 with the same suite after the change. E02 stays a recorded non-
 - Stage 2: one source pin PR per wave after its earliest time, each passing the release-age gate on the exact digest and rebinding the ledger.
 - Stage 3: each wave's live apply after G0 to G2, with owner approval at the merged SHA. W4 is owner-run.
 - PG 19 and DCGM 4.10.0 stay held until their resume conditions.
+- The leftover helper container `lucid_shamir` is removed with the owner's approval and its named volume kept (E13); the T01 unowned-container item is closed.
 - 2026-12-06: the owner accepted AC-0046 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"); the open items above move with their named owners.
 
 #### Handoff

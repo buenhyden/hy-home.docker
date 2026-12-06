@@ -1,6 +1,6 @@
 ---
 title: "Development Database Source Preflight Runbook"
-version: "1.1.0"
+version: "1.2.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -115,6 +115,43 @@ secret reference, quota와 approval state가 승인된 뒤에만 별도 task에�
 5. 확인: `pg_roles`에서 네 역할과 연결 한도, `pg_database`에서 `<앱>_dev`의 CONNECT를 읽기 전용으로 읽는다.
 
 `--cluster mng`는 계획만 출력하고 manifest를 만들지 않는다. `--runtime windows`의 LAN 경로는 SPEC-0276 TSK-0040의 설계를 따르며, 프로그램과 로그인이 정해지고 소유자가 승인하기 전에는 게시하지 않는다. 되돌리기는 각 로그인 역할의 `ALTER ROLE <역할> NOLOGIN;`이다.
+
+###### Windows 조회 계정 `win_opsflow_reader`
+<!-- core-payload-level:4 -->
+
+Windows .22의 DBeaver가 `opsflow_dev`의 `ops_flow`를 읽는 로그인이다(SPEC-0276
+TSK-0040). `infra/04-data/dev-db/pg/provision/windows-reader.sql`을 profile
+`windows-db-readers`의 `dev-pg-windows-reader-provision` job이 실행한다. job은 여러 번
+실행해도 같은 권한을 남기고, 로그인이 접속할 수 있는 DB에서 임시 테이블을 만들 수 있으면
+실패한다.
+
+연결 프로필(비밀 없음): SSH 호스트 `192.168.0.13`, SSH 터널의 대상은
+`127.0.0.1:25433`(`DEV_PG_HOST_PORT`), DB `opsflow_dev`(`postgres`는 거부된다),
+사용자 `win_opsflow_reader`. 서버는 `ssl=off`이고 전송은 SSH가 암호화하므로
+`sslmode`는 쓰지 않는다.
+
+비밀번호 회전(소유자, 저장소 루트, 값은 출력하지 않는다):
+
+```bash
+umask 027
+openssl rand -hex 20 | tr -d '\n' > secrets/db/dev-pg/win_opsflow_reader_password.txt
+docker compose --profile windows-db-readers run --rm dev-pg-windows-reader-provision
+```
+
+job exit 0을 확인하고 DBeaver의 저장된 비밀번호를 바꾼다. 회귀 확인: 새 DBeaver 연결의
+읽기, `pg_up{db_scope="dev"}`가 1,
+`docker exec -u postgres dev-pg pgbackrest --stanza=dev info`가 정상, `opsflow`
+프로젝트 역할의 접속.
+
+철회(소유자 승인 뒤):
+
+```bash
+docker exec dev-pg psql -U postgres -c "ALTER ROLE win_opsflow_reader NOLOGIN"
+```
+
+다시 허용하려면 job을 다시 실행한다. 감사 쿼리는
+[RUN-0028](0028-management-database.md)의 Windows 조회 계정 절과 같고 로그인
+이름과 DB만 바꾼다.
 
 ###### 관측 경보와 의도적 중지
 <!-- core-payload-level:4 -->

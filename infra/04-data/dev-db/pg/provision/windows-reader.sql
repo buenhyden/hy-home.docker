@@ -65,4 +65,11 @@ DO $verify$ BEGIN
   IF EXISTS (SELECT 1 FROM pg_auth_members WHERE member = 'win_opsflow_reader'::regrole) THEN
     RAISE EXCEPTION 'windows reader holds role memberships';
   END IF;
+  -- A READ WRITE transaction overrides the read-only default; temp tables
+  -- must stay refused wherever the login can connect.
+  IF EXISTS (SELECT 1 FROM pg_database
+             WHERE has_database_privilege('win_opsflow_reader', datname, 'CONNECT')
+               AND has_database_privilege('win_opsflow_reader', datname, 'TEMP')) THEN
+    RAISE EXCEPTION 'windows reader can create temporary tables';
+  END IF;
 END $verify$;
