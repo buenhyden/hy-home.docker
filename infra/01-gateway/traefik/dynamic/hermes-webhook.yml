@@ -28,14 +28,13 @@ http:
     # Traefik sees the TCP peer (depth 0): Hermes on server B arrives as
     # 192.168.0.22, the same address as OpenClaw and blog-data, so n8n
     # headerAuth stays the credential check; this only narrows who may
-    # present it. HOST_LAN_BIND_IP (host processes on A) stays only until the
-    # cutover, so the Linux Hermes and a Publisher dispatch of A's outbox keep
-    # working; HERMES-MOVE-H01 removes it.
+    # present it. Host A was admitted only until the cutover; no Hermes, no
+    # Publisher install and no outbox remain on A (SPEC-0276 TSK-0036 E07), so
+    # HERMES-MOVE-H01 removed it (TSK-0047).
     hermes-webhook-source:
       ipAllowList:
         sourceRange:
           - '{{ env "HERMES_WEBHOOK_SOURCE_IP" }}/32'
-          - '{{ env "HOST_LAN_BIND_IP" }}/32'
         ipStrategy:
           depth: 0
     # The Gateway rejects bodies above 1 MiB; refuse them before n8n buffers.
