@@ -4,7 +4,7 @@
 # in Compose, which take precedence over postgresql.auto.conf.
 ARG FIRECRAWL_COMMIT=7666c1f9ae8720a6bba271e0f60b6a217f8a5210
 
-FROM node:22-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS source
+FROM node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS source
 ARG FIRECRAWL_COMMIT
 ADD --keep-git-dir=false "https://github.com/firecrawl/firecrawl.git#${FIRECRAWL_COMMIT}" /src
 
