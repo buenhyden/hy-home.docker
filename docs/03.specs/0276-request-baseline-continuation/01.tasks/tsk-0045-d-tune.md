@@ -1,6 +1,6 @@
 ---
 title: "D-TUNE Service Settings Task"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -205,11 +205,12 @@ None: no earlier non-PASS row.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0049 | accept | pending | E01,E02,E03,E04 | #remaining-conditions | - | @buenhyden | - |
+| AC-0049 | accept | accepted | E01,E02,E03,E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Owner acceptance of AC-0049 (stage 1).
+- 2026-12-06: the owner accepted AC-0049 (stage 1) in this chat ("AC-0049(D-TUNE 1단계) 수용").
+- 2026-12-06: the owner decided that the gated proposals (`dev-pg` and `firecrawl-nuq-postgres` `random_page_cost` / `effective_io_concurrency`, and the Crawl4AI `static` deadline) proceed only after the D-STORAGE placement decision, which follows the t1 comparison after 2026-12-07 10:08 KST.
 - Stage 2 after t1: merge and apply #1504 per service with approval; decide the gated proposals; measure load profiles (normal, limited concurrency, large response, queue saturation) and request latency; before/after comparison; closure.
 
 #### Handoff
