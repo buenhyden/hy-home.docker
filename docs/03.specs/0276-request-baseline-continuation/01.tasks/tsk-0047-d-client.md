@@ -1,6 +1,6 @@
 ---
 title: "D-CLIENT Windows Client Task"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -53,6 +53,8 @@ Owner decisions in this chat on 2026-12-06, in order:
 1. Tavily, Parallel and Exa may be used only within their free credits; no paid usage.
 2. Exa joins step 3 after Tavily (option 가): step 3 calls Tavily basic first; when Tavily's free-credit guard stops it (local budget reached, or Tavily refuses with no credit), step 3 calls Exa within its free credit. This amends the order in the v13 reference `RESEARCH_FALLBACK.md` ("SearXNG → 독립 DDG를 사용하는 자체 호스팅 Firecrawl → Tavily Basic → Parallel Basic", Exa only as comparison history, Q10).
 3. Firecrawl, first "self-hosted only", was revised the same day and the revision supersedes it: a Firecrawl cloud key may sit on the client, the self-hosted gate is always tried first, and the cloud is a free-credit fallback for availability failures only.
+4. (K) Firecrawl cloud uses one free-plan API key owned by the owner and shared by all clients (Hermes, OpenClaw, n8n, agents), delivered out of band as a file or credential reference; each client keeps its own local budget counter so the sum stays inside the free allowance.
+5. (L) Real-call acceptance for the fallback providers is exactly one real call per provider (Firecrawl cloud, Tavily, Exa, Parallel), each within its free credit, proving connection, authentication and credit reporting only; every other fallback case is proven by offline stub tests.
 
 #### Execution Log
 
@@ -104,6 +106,7 @@ Not in this repository. The repository holds the research-report plugin (`infra/
 7. Free-credit guard, one per provider (Tavily, Exa, Parallel, Firecrawl cloud), in the existing single cost ledger, never a second one:
    - Reserve before the call; stop at 80 % of the free allowance by default (owner may set the margin); state `RESERVED`, `CONFIRMED` or `UNKNOWN`; a lost response stays reserved.
    - Refuse and mark the provider exhausted for the month on 402, "payment required", "credit exhausted" or "plan exceeded"; never upgrade a plan, enable pay-as-you-go or auto recharge.
+   - Firecrawl cloud budget split of the shared free key (proposal, 80 % of 1,000 credits a month = 800): Hermes 400, OpenClaw 200, n8n 150, agents 50; each client stops at its own share and all stop on a 402.
    - Parallel bills above $5 automatically: the local guard is the only stop, so its counter includes usage from other clients of the same organization and the month already spent on Linux.
    - Record each call: provider, step, credits or USD, provider request id, result class; never the query text or a secret.
    - A missing key or an unverifiable balance makes that step `NOT_READY`; the self-hosted steps still run.
@@ -117,8 +120,9 @@ Not in this repository. The repository holds the research-report plugin (`infra/
    - 0 results, permission denied, private query or source challenge → 0 forbidden follow-up calls;
    - empty Firecrawl base → configuration error before any request; a non-approved Firecrawl host → refused;
    - guard restart and two concurrent requests never exceed the margin.
-10. Live acceptance: steps 1 and 2a on real traffic; any provider call (2b, 3, 4) only with the owner approving the exact count, inside the free credit, recorded in the ledger.
-11. 07:00 KST schedule: for one normal run record `scheduled_instant`, job and execution id, the webhook receipt, the Gateway persisted receipt and the research metric sample; A matches the receipt side by diagnostic id; then resume the other two schedules. Fix first: token-file ACL, Linux paths left in research prompts, the `qa-auditor` operator-owned settings.
+10. Live acceptance: steps 1 and 2a on real traffic; per decision L exactly one real call per provider (Firecrawl cloud, Tavily, Exa, Parallel), inside the free credit, checking connection, authentication and credit reporting only, each recorded in the ledger; all other cases come from the stub tests.
+11. Upcoming SearXNG share change after the D-STORAGE t1 (2026-12-07 10:08 KST), same 15/min total: hermes 9 → 7, openclaw 6 → 4, agents pooled 4; the clients only see a different `consumer_rate` 429 point.
+12. 07:00 KST schedule: for one normal run record `scheduled_instant`, job and execution id, the webhook receipt, the Gateway persisted receipt and the research metric sample; A matches the receipt side by diagnostic id; then resume the other two schedules. Fix first: token-file ACL, Linux paths left in research prompts, the `qa-auditor` operator-owned settings.
 
 ###### Lifecycle Events
 
@@ -131,7 +135,7 @@ Not in this repository. The repository holds the research-report plugin (`infra/
 
 - **Owner approval:** merging draft PR #1506 (live webhook allowlist change).
 - **Owner run:** remove `~/backups/metrics/hermes_research.prom` and `~/.config/systemd/user/hermes-gateway.service.d/`.
-- **Owner decision:** the guard margin (default 80 %), and the exact count of any live provider call.
+- **Owner decision:** the guard margin (default 80 %) and the proposed Firecrawl cloud split (Hermes 400, OpenClaw 200, n8n 150, agents 50 credits a month); the live provider calls are fixed by decision L at one per provider.
 
 #### Verification Evidence
 
@@ -162,7 +166,7 @@ None: no earlier non-PASS row.
 
 - Draft PR #1506 merges only with owner approval; afterwards a POST from .13 gets 403 and the next .22 submission is accepted.
 - The Firecrawl authenticated retest 2026-12-07 05:00–05:10 UTC after the gate fix (#1499) is applied and B sets a ≥ 80 s header timeout; then `CL-HERMES-B` Firecrawl use can become `VERIFIED`.
-- The Windows work order (items 1–11) is for the Hermes agent and the owner on .22; its results come back as evidence rows here.
+- The Windows work order (items 1–12) is for the Hermes agent and the owner on .22; its results come back as evidence rows here.
 - Stage 2: the first eligible 07:00 KST submission matched end to end, the stub-test results from the Windows implementation, any owner-approved provider call, and the closure of HERMES-MOVE-H01.
 
 #### Handoff
