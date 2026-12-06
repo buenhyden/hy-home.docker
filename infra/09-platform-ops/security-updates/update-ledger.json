@@ -159,7 +159,7 @@
     },
     {
       "path": "infra/07-workflow/n8n/docker-compose.yml",
-      "sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169"
+      "sha256": "d52ef8597f0c1d67fa7b8c010552be0a0438b40c06e95fd59efcd8f19815b992"
     },
     {
       "path": "infra/08-ai/crawl4ai/docker-compose.yml",
@@ -16429,7 +16429,7 @@
       "service": "n8n",
       "scope": "root",
       "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
-      "current_declared": "hyhome/n8n:2.49.7-local",
+      "current_declared": "hyhome/n8n:3.4.4-local",
       "profiles_declared": [
         "workflow",
         "workflow-n8n"
@@ -16438,7 +16438,7 @@
         "context": ".",
         "dockerfile": "${N8N_DOCKERFILE:-dev.Dockerfile}",
         "args": {
-          "N8N_VERSION": "2.49.7"
+          "N8N_VERSION": "3.4.4"
         }
       },
       "current_running": [
@@ -16457,10 +16457,10 @@
         }
       ],
       "runtime_presence": "OBSERVED",
-      "latest_version": "2.49.9",
-      "target_version": "2.49.7",
+      "latest_version": "3.4.4",
+      "target_version": "3.4.4",
       "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
+      "checked_at": "2026-12-06T03:30:00+00:00",
       "release_url": "https://github.com/n8n-io/n8n/releases/tag/n8n@2.49.9",
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
@@ -16468,8 +16468,9 @@
       "platform": "UNKNOWN",
       "source_release_date": "2026-11-30",
       "advisory_urls": [
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-prmc-fg87-r4gh",
+        "https://api.github.com/advisories?ecosystem=npm&affects=n8n&per_page=100",
         "https://api.github.com/repos/n8n-io/n8n/security-advisories?per_page=100&page=1",
+        "https://api.github.com/repos/n8n-io/n8n/security-advisories?per_page=100&state=published",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-233r-fpgw-fx8x",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-29xw-66fq-4xc3",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-2r5r-xgvc-rj4p",
@@ -16513,6 +16514,7 @@
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-9x83-43r8-5hwc",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-c2wp-6fgc-xjq4",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-c4f6-59xq-95ww",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-c772-hjfp-gfc2",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-c9c6-rq46-h25v",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-cqr2-h44g-v75v",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-crfj-5wv6-8v86",
@@ -16526,8 +16528,11 @@
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-fm93-2x43-6676",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-fmmv-p585-7c8x",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-fvv4-gmv9-xqf5",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-g333-hr44-g82p",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-g45f-rmpv-24vc",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-gx3v-3x3v-f8r5",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-gx6g-2hm7-c4xf",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-h59h-rf6m-7jp5",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-hh89-3r9w-qj3j",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-hvrx-jc5j-pg3w",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-hw8v-xxg5-vvvx",
@@ -16542,13 +16547,16 @@
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-mp7q-23hg-35cf",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-mwp5-2m32-r54h",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-mx4r-96jx-v278",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-p3cc-p7wp-f2x7",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-p3pg-xw4f-m72c",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-pcr3-v5vr-qppf",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-pf83-w3f9-8m37",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-pq6c-vh67-xpm3",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-prmc-fg87-r4gh",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-pwj5-wwm6-g83j",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-q3fv-295f-qfpf",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-q5wm-mgqx-fv2f",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-q8rc-7m84-mfvj",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-qgpw-8g46-w95v",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-qmvv-q3c9-wpp7",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-r4j2-j3wm-q689",
@@ -16556,11 +16564,13 @@
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-rc3w-8jc8-7x3w",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-rmr5-775f-jvm2",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-rqch-9jrh-cr8w",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-rqx8-m8xf-23ff",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-rx55-8qhx-4hwx",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-v9cx-v88r-42vw",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-vfrj-582q-mvcp",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-vrv8-j27g-g7cr",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-w24g-6454-7w7f",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-w6f8-8qh4-h3j4",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-wcv8-x773-j96r",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-wvjj-qg37-pv73",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-wxwj-8wv6-vpw2",
@@ -16568,17 +16578,7 @@
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-x5cw-hm7v-q7mj",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-x8wx-g24x-3549",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-xhmh-8fgr-xqhj",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-xrqg-3xcp-h45x",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-w6f8-8qh4-h3j4",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-g45f-rmpv-24vc",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-rqx8-m8xf-23ff",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-p3cc-p7wp-f2x7",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-c772-hjfp-gfc2",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-q8rc-7m84-mfvj",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-g333-hr44-g82p",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-h59h-rf6m-7jp5",
-        "https://api.github.com/repos/n8n-io/n8n/security-advisories?per_page=100&state=published",
-        "https://api.github.com/advisories?ecosystem=npm&affects=n8n&per_page=100"
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-xrqg-3xcp-h45x"
       ],
       "applicability": "UNKNOWN",
       "support_end": "UNKNOWN",
@@ -16592,9 +16592,9 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-27T14:00:00+00:00",
-        "next_validation_due": "2026-12-04T14:00:00+00:00",
-        "reason": "Owner-approved n8n 2.49.7 update (security fast path, POL-0086 vulnerability alerts): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+        "discovered_at": "2026-12-06T02:00:00+00:00",
+        "next_validation_due": "2026-12-11T08:19:45+00:00",
+        "reason": "Owner-approved n8n 3.4.4 major update (POL-0086-R45/R59, decision 2026-12-06, SPEC-0276 TSK-0042 W3; release-age earliest 2026-12-11T08:19:45Z): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Restore prior verified image and independently restored state; tag downgrade alone cannot prove state compatibility.",
         "service_owner_role": "n8n/P03/P05 owners"
@@ -16610,13 +16610,13 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo n8n-io/n8n --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T14:00:00+00:00",
-      "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+      "source_input_sha256": "d52ef8597f0c1d67fa7b8c010552be0a0438b40c06e95fd59efcd8f19815b992",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: prior dated runtime observations preserved; no current deployment inferred.",
-      "target_source_image": "hyhome/n8n:2.49.7-local",
-      "candidate_evidence_scope": "Owner-approved n8n 2.49.7 update (security fast path, POL-0086 vulnerability alerts): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
-      "target_declared_digest": "UNKNOWN: Owner-approved n8n 2.49.7 update (security fast path, POL-0086 vulnerability alerts): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
-      "target_digest_evidence": "UNKNOWN: Owner-approved n8n 2.49.7 update (security fast path, POL-0086 vulnerability alerts): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+      "target_source_image": "hyhome/n8n:3.4.4-local",
+      "candidate_evidence_scope": "Owner-approved n8n 3.4.4 major update (POL-0086-R45/R59, decision 2026-12-06, SPEC-0276 TSK-0042 W3; release-age earliest 2026-12-11T08:19:45Z): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+      "target_declared_digest": "UNKNOWN: Owner-approved n8n 3.4.4 major update (POL-0086-R45/R59, decision 2026-12-06, SPEC-0276 TSK-0042 W3; release-age earliest 2026-12-11T08:19:45Z): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+      "target_digest_evidence": "UNKNOWN: Owner-approved n8n 3.4.4 major update (POL-0086-R45/R59, decision 2026-12-06, SPEC-0276 TSK-0042 W3; release-age earliest 2026-12-11T08:19:45Z): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
       "official_supplier_lookup_refs": [
         "n8n-io/n8n"
       ],
@@ -16875,10 +16875,10 @@
         ],
         "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
       },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
+      "reviewed_at": "2026-12-06T03:30:00+00:00",
       "decision": "not-affected",
       "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 2.49.7 is at or above the 2.x fix of every n8n advisory published through 2026-11-27 (268 checked; GHSA-365g-vjw2-grx8 affects 1.x only). 2.49.8 (2026-11-27) is newer than the 7-day age.",
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261206; full-image, base and transitive status remains unverified. Owner-approved major update to 3.4.4 (POL-0086-R45/R59, decision 2026-12-06, SPEC-0276 TSK-0042 W3). Of 246 published n8n repository advisories re-queried 2026-12-06, none affects 3.4.4: every n8n range has a patched version at or below 2.x, and none was published after the 2026-11-27 round. 3.4.4 (2026-12-04T08:19:45Z) is the newest 3.x release and passes the 168 h age only from 2026-12-11T08:19:45Z, so the source pin is held until then.",
       "master_20261111_advisory_review": {
         "task": "SPEC-0212-TSK-0052",
         "reviewed_at": "2026-11-27T14:00:00+00:00",
@@ -17261,23 +17261,26 @@
         "security_ref": "release-lookups.json#/master_20261111_artifact_review/defer_resolved/n8n"
       },
       "current_target_artifact_binding": {
-        "source_version": "2.49.7",
-        "source_image": "hyhome/n8n:2.49.7-local",
+        "source_version": "3.4.4",
+        "source_image": "hyhome/n8n:3.4.4-local",
         "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Owner-approved n8n 2.49.7 update (security fast path, POL-0086 vulnerability alerts): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet; do not reuse historical artifact, build or native results."
+        "reason": "Owner-approved n8n 3.4.4 major update (POL-0086-R45/R59, decision 2026-12-06, SPEC-0276 TSK-0042 W3; release-age earliest 2026-12-11T08:19:45Z): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet."
       },
       "sec01_fresh_review_20261127": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261127/services/n8n"
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/n8n"
+      },
+      "sec01_fresh_review_20261206": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261206/services/n8n"
       }
     },
     {
       "service": "n8n-task-runner-worker",
       "scope": "root",
       "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
-      "current_declared": "n8nio/runners:2.49.7@sha256:be8031ab2badedb7af0ceb68ea46ac5317bb941c06f97b3f0e9bc3bc2b67050e",
+      "current_declared": "n8nio/runners:3.4.4@sha256:0846ef45c5d45fb24d75cc30d501c50b6d4afbbc1acbb29d3c6ae73e091e1981",
       "profiles_declared": [
         "workflow",
         "workflow-n8n"
@@ -17299,10 +17302,10 @@
         }
       ],
       "runtime_presence": "OBSERVED",
-      "latest_version": "2.49.9",
-      "target_version": "2.49.7",
+      "latest_version": "3.4.4",
+      "target_version": "3.4.4",
       "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
+      "checked_at": "2026-12-06T03:30:00+00:00",
       "release_url": "https://github.com/n8n-io/n8n/releases/tag/n8n@2.49.9",
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
@@ -17310,18 +17313,18 @@
       "platform": "UNKNOWN",
       "source_release_date": "2026-11-30",
       "advisory_urls": [
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-prmc-fg87-r4gh",
+        "https://api.github.com/advisories?ecosystem=npm&affects=n8n&per_page=100",
         "https://api.github.com/repos/n8n-io/n8n/security-advisories?per_page=100&page=1",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-w6f8-8qh4-h3j4",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-g45f-rmpv-24vc",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-rqx8-m8xf-23ff",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-p3cc-p7wp-f2x7",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-c772-hjfp-gfc2",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-q8rc-7m84-mfvj",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-g333-hr44-g82p",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-h59h-rf6m-7jp5",
         "https://api.github.com/repos/n8n-io/n8n/security-advisories?per_page=100&state=published",
-        "https://api.github.com/advisories?ecosystem=npm&affects=n8n&per_page=100"
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-c772-hjfp-gfc2",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-g333-hr44-g82p",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-g45f-rmpv-24vc",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-h59h-rf6m-7jp5",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-p3cc-p7wp-f2x7",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-prmc-fg87-r4gh",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-q8rc-7m84-mfvj",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-rqx8-m8xf-23ff",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-w6f8-8qh4-h3j4"
       ],
       "applicability": "UNKNOWN",
       "support_end": "UNKNOWN",
@@ -17335,8 +17338,8 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-27T14:00:00+00:00",
-        "next_validation_due": "2026-12-04T14:00:00+00:00",
+        "discovered_at": "2026-12-06T10:30:57+09:00",
+        "next_validation_due": "2026-12-13T10:30:57+09:00",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Restore prior verified image and independently restored state; tag downgrade alone cannot prove state compatibility.",
@@ -17352,11 +17355,11 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo n8n-io/n8n --json tagName,publishedAt,isPrerelease,url",
-      "source_refreshed_at": "2026-11-27T14:00:00+00:00",
-      "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+      "source_refreshed_at": "2026-12-06T10:30:57+09:00",
+      "source_input_sha256": "d52ef8597f0c1d67fa7b8c010552be0a0438b40c06e95fd59efcd8f19815b992",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: prior dated runtime observations preserved; no current deployment inferred.",
-      "target_source_image": "n8nio/runners:2.49.7@sha256:be8031ab2badedb7af0ceb68ea46ac5317bb941c06f97b3f0e9bc3bc2b67050e",
+      "target_source_image": "n8nio/runners:3.4.4@sha256:0846ef45c5d45fb24d75cc30d501c50b6d4afbbc1acbb29d3c6ae73e091e1981",
       "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "target_declared_digest": "UNKNOWN",
       "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
@@ -17612,10 +17615,10 @@
         ],
         "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
       },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
+      "reviewed_at": "2026-12-06T03:30:00+00:00",
       "decision": "not-affected",
       "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 2.49.7 is at or above the 2.x fix of every n8n advisory published through 2026-11-27 (268 checked; GHSA-365g-vjw2-grx8 affects 1.x only). 2.49.8 (2026-11-27) is newer than the 7-day age.",
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261206; full-image, base and transitive status remains unverified. Owner-approved major update to 3.4.4 (POL-0086-R45/R59, decision 2026-12-06, SPEC-0276 TSK-0042 W3). Of 246 published n8n repository advisories re-queried 2026-12-06, none affects 3.4.4: every n8n range has a patched version at or below 2.x, and none was published after the 2026-11-27 round. 3.4.4 (2026-12-04T08:19:45Z) is the newest 3.x release and passes the 168 h age only from 2026-12-11T08:19:45Z, so the source pin is held until then.",
       "master_20261111_advisory_review": {
         "task": "SPEC-0212-TSK-0052",
         "reviewed_at": "2026-11-27T14:00:00+00:00",
@@ -17696,8 +17699,8 @@
         "security_ref": "release-lookups.json#/master_20261111_artifact_review/defer_resolved/n8n-task-runner-worker"
       },
       "current_target_artifact_binding": {
-        "source_version": "2.49.7",
-        "source_image": "n8nio/runners:2.49.7@sha256:be8031ab2badedb7af0ceb68ea46ac5317bb941c06f97b3f0e9bc3bc2b67050e",
+        "source_version": "3.4.4",
+        "source_image": "n8nio/runners:3.4.4@sha256:0846ef45c5d45fb24d75cc30d501c50b6d4afbbc1acbb29d3c6ae73e091e1981",
         "status": "UNBOUND_CURRENT_TARGET",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
@@ -17706,13 +17709,16 @@
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/n8n-task-runner-worker"
+      },
+      "sec01_fresh_review_20261206": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261206/services/n8n-task-runner-worker"
       }
     },
     {
       "service": "n8n-worker",
       "scope": "root",
       "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
-      "current_declared": "hyhome/n8n:2.49.7-local",
+      "current_declared": "hyhome/n8n:3.4.4-local",
       "profiles_declared": [
         "workflow",
         "workflow-n8n"
@@ -17721,7 +17727,7 @@
         "context": ".",
         "dockerfile": "${N8N_DOCKERFILE:-dev.Dockerfile}",
         "args": {
-          "N8N_VERSION": "2.49.7"
+          "N8N_VERSION": "3.4.4"
         }
       },
       "current_running": [
@@ -17740,10 +17746,10 @@
         }
       ],
       "runtime_presence": "OBSERVED",
-      "latest_version": "2.49.9",
-      "target_version": "2.49.7",
+      "latest_version": "3.4.4",
+      "target_version": "3.4.4",
       "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
+      "checked_at": "2026-12-06T03:30:00+00:00",
       "release_url": "https://github.com/n8n-io/n8n/releases/tag/n8n@2.49.9",
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
@@ -17751,8 +17757,9 @@
       "platform": "UNKNOWN",
       "source_release_date": "2026-11-30",
       "advisory_urls": [
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-prmc-fg87-r4gh",
+        "https://api.github.com/advisories?ecosystem=npm&affects=n8n&per_page=100",
         "https://api.github.com/repos/n8n-io/n8n/security-advisories?per_page=100&page=1",
+        "https://api.github.com/repos/n8n-io/n8n/security-advisories?per_page=100&state=published",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-233r-fpgw-fx8x",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-29xw-66fq-4xc3",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-2r5r-xgvc-rj4p",
@@ -17796,6 +17803,7 @@
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-9x83-43r8-5hwc",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-c2wp-6fgc-xjq4",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-c4f6-59xq-95ww",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-c772-hjfp-gfc2",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-c9c6-rq46-h25v",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-cqr2-h44g-v75v",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-crfj-5wv6-8v86",
@@ -17809,8 +17817,11 @@
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-fm93-2x43-6676",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-fmmv-p585-7c8x",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-fvv4-gmv9-xqf5",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-g333-hr44-g82p",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-g45f-rmpv-24vc",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-gx3v-3x3v-f8r5",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-gx6g-2hm7-c4xf",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-h59h-rf6m-7jp5",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-hh89-3r9w-qj3j",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-hvrx-jc5j-pg3w",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-hw8v-xxg5-vvvx",
@@ -17825,13 +17836,16 @@
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-mp7q-23hg-35cf",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-mwp5-2m32-r54h",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-mx4r-96jx-v278",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-p3cc-p7wp-f2x7",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-p3pg-xw4f-m72c",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-pcr3-v5vr-qppf",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-pf83-w3f9-8m37",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-pq6c-vh67-xpm3",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-prmc-fg87-r4gh",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-pwj5-wwm6-g83j",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-q3fv-295f-qfpf",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-q5wm-mgqx-fv2f",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-q8rc-7m84-mfvj",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-qgpw-8g46-w95v",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-qmvv-q3c9-wpp7",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-r4j2-j3wm-q689",
@@ -17839,11 +17853,13 @@
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-rc3w-8jc8-7x3w",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-rmr5-775f-jvm2",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-rqch-9jrh-cr8w",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-rqx8-m8xf-23ff",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-rx55-8qhx-4hwx",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-v9cx-v88r-42vw",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-vfrj-582q-mvcp",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-vrv8-j27g-g7cr",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-w24g-6454-7w7f",
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-w6f8-8qh4-h3j4",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-wcv8-x773-j96r",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-wvjj-qg37-pv73",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-wxwj-8wv6-vpw2",
@@ -17851,17 +17867,7 @@
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-x5cw-hm7v-q7mj",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-x8wx-g24x-3549",
         "https://github.com/n8n-io/n8n/security/advisories/GHSA-xhmh-8fgr-xqhj",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-xrqg-3xcp-h45x",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-w6f8-8qh4-h3j4",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-g45f-rmpv-24vc",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-rqx8-m8xf-23ff",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-p3cc-p7wp-f2x7",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-c772-hjfp-gfc2",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-q8rc-7m84-mfvj",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-g333-hr44-g82p",
-        "https://github.com/n8n-io/n8n/security/advisories/GHSA-h59h-rf6m-7jp5",
-        "https://api.github.com/repos/n8n-io/n8n/security-advisories?per_page=100&state=published",
-        "https://api.github.com/advisories?ecosystem=npm&affects=n8n&per_page=100"
+        "https://github.com/n8n-io/n8n/security/advisories/GHSA-xrqg-3xcp-h45x"
       ],
       "applicability": "UNKNOWN",
       "support_end": "UNKNOWN",
@@ -17875,9 +17881,9 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-27T14:00:00+00:00",
-        "next_validation_due": "2026-12-04T14:00:00+00:00",
-        "reason": "Owner-approved n8n 2.49.7 update (security fast path, POL-0086 vulnerability alerts): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+        "discovered_at": "2026-12-06T02:00:00+00:00",
+        "next_validation_due": "2026-12-11T08:19:45+00:00",
+        "reason": "Owner-approved n8n 3.4.4 major update (POL-0086-R45/R59, decision 2026-12-06, SPEC-0276 TSK-0042 W3; release-age earliest 2026-12-11T08:19:45Z): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Restore prior verified image and independently restored state; tag downgrade alone cannot prove state compatibility.",
         "service_owner_role": "n8n/P03/P05 owners"
@@ -17893,13 +17899,13 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo n8n-io/n8n --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T14:00:00+00:00",
-      "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+      "source_input_sha256": "d52ef8597f0c1d67fa7b8c010552be0a0438b40c06e95fd59efcd8f19815b992",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: prior dated runtime observations preserved; no current deployment inferred.",
-      "target_source_image": "hyhome/n8n:2.49.7-local",
-      "candidate_evidence_scope": "Owner-approved n8n 2.49.7 update (security fast path, POL-0086 vulnerability alerts): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
-      "target_declared_digest": "UNKNOWN: Owner-approved n8n 2.49.7 update (security fast path, POL-0086 vulnerability alerts): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
-      "target_digest_evidence": "UNKNOWN: Owner-approved n8n 2.49.7 update (security fast path, POL-0086 vulnerability alerts): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+      "target_source_image": "hyhome/n8n:3.4.4-local",
+      "candidate_evidence_scope": "Owner-approved n8n 3.4.4 major update (POL-0086-R45/R59, decision 2026-12-06, SPEC-0276 TSK-0042 W3; release-age earliest 2026-12-11T08:19:45Z): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+      "target_declared_digest": "UNKNOWN: Owner-approved n8n 3.4.4 major update (POL-0086-R45/R59, decision 2026-12-06, SPEC-0276 TSK-0042 W3; release-age earliest 2026-12-11T08:19:45Z): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+      "target_digest_evidence": "UNKNOWN: Owner-approved n8n 3.4.4 major update (POL-0086-R45/R59, decision 2026-12-06, SPEC-0276 TSK-0042 W3; release-age earliest 2026-12-11T08:19:45Z): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
       "official_supplier_lookup_refs": [
         "n8n-io/n8n"
       ],
@@ -18158,10 +18164,10 @@
         ],
         "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
       },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
+      "reviewed_at": "2026-12-06T03:30:00+00:00",
       "decision": "not-affected",
       "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 2.49.7 is at or above the 2.x fix of every n8n advisory published through 2026-11-27 (268 checked; GHSA-365g-vjw2-grx8 affects 1.x only). 2.49.8 (2026-11-27) is newer than the 7-day age.",
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261206; full-image, base and transitive status remains unverified. Owner-approved major update to 3.4.4 (POL-0086-R45/R59, decision 2026-12-06, SPEC-0276 TSK-0042 W3). Of 246 published n8n repository advisories re-queried 2026-12-06, none affects 3.4.4: every n8n range has a patched version at or below 2.x, and none was published after the 2026-11-27 round. 3.4.4 (2026-12-04T08:19:45Z) is the newest 3.x release and passes the 168 h age only from 2026-12-11T08:19:45Z, so the source pin is held until then.",
       "master_20261111_advisory_review": {
         "task": "SPEC-0212-TSK-0052",
         "reviewed_at": "2026-11-27T14:00:00+00:00",
@@ -18544,16 +18550,19 @@
         "security_ref": "release-lookups.json#/master_20261111_artifact_review/defer_resolved/n8n-worker"
       },
       "current_target_artifact_binding": {
-        "source_version": "2.49.7",
-        "source_image": "hyhome/n8n:2.49.7-local",
+        "source_version": "3.4.4",
+        "source_image": "hyhome/n8n:3.4.4-local",
         "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Owner-approved n8n 2.49.7 update (security fast path, POL-0086 vulnerability alerts): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet; do not reuse historical artifact, build or native results."
+        "reason": "Owner-approved n8n 3.4.4 major update (POL-0086-R45/R59, decision 2026-12-06, SPEC-0276 TSK-0042 W3; release-age earliest 2026-12-11T08:19:45Z): the locally built image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet."
       },
       "sec01_fresh_review_20261127": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261127/services/n8n-worker"
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/n8n-worker"
+      },
+      "sec01_fresh_review_20261206": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261206/services/n8n-worker"
       }
     },
     {
@@ -28268,7 +28277,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "BLOCKED: external producer/source contract not inspected",
       "source_refreshed_at": "2026-11-02T21:55:04.932454+00:00",
-      "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+      "source_input_sha256": "d52ef8597f0c1d67fa7b8c010552be0a0438b40c06e95fd59efcd8f19815b992",
       "runtime_observed_at": null,
       "runtime_refresh": "NOT_RUN",
       "official_supplier_lookup_refs": [],
@@ -28604,17 +28613,17 @@
       "service": "n8n-sandbox-certs",
       "scope": "root",
       "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
-      "current_declared": "n8nio/n8n-sandbox-service-api:1.16.0@sha256:334724118cbc5235a73a69efa71cde50f85d1ac3b72c16785dd930d500d00a32",
+      "current_declared": "n8nio/n8n-sandbox-service-api:1.17.0@sha256:0c94af9268ae39733de2f384c2cd2b40b39f04ed2fbbcbb3db3894c23aba1f7e",
       "profiles_declared": [
         "n8n-sandbox"
       ],
       "build_source": null,
       "current_running": [],
       "runtime_presence": "NOT_OBSERVED",
-      "latest_version": "1.16.0",
-      "target_version": "1.16.0",
+      "latest_version": "1.18.0",
+      "target_version": "1.17.0",
       "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
+      "checked_at": "2026-12-06T03:30:00+00:00",
       "release_url": "https://github.com/n8n-io/n8n-sandbox-service/releases/tag/service/v1.16.0",
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
@@ -28637,8 +28646,8 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-27T08:27:55+09:00",
-        "next_validation_due": "2026-12-04T08:27:55+09:00",
+        "discovered_at": "2026-12-06T10:30:57+09:00",
+        "next_validation_due": "2026-12-13T10:30:57+09:00",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit; the runner volume n8n-sandbox-docker holds only re-pullable sandbox images.",
@@ -28650,14 +28659,14 @@
       "effective_current_digest_type": "NOT_OBSERVED",
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "docker buildx imagetools inspect n8nio/n8n-sandbox-service-api:latest",
-      "source_refreshed_at": "2026-11-27T08:27:55+09:00",
-      "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+      "source_refreshed_at": "2026-12-06T10:30:57+09:00",
+      "source_input_sha256": "d52ef8597f0c1d67fa7b8c010552be0a0438b40c06e95fd59efcd8f19815b992",
       "runtime_observed_at": null,
       "runtime_refresh": "NOT_RUN",
       "official_supplier_lookup_refs": [],
       "supplier_lookup_blocker": "Only Docker Hub registry descriptors were read; no release notes or advisory lookup was recorded for this service.",
       "official_supplier_observation_scope": "Registry descriptors only; no supplier release, advisory or signature observation.",
-      "target_source_image": "n8nio/n8n-sandbox-service-api:1.16.0@sha256:334724118cbc5235a73a69efa71cde50f85d1ac3b72c16785dd930d500d00a32",
+      "target_source_image": "n8nio/n8n-sandbox-service-api:1.17.0@sha256:0c94af9268ae39733de2f384c2cd2b40b39f04ed2fbbcbb3db3894c23aba1f7e",
       "target_declared_digest": "UNKNOWN",
       "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "master_20261110_public_refresh": {
@@ -28720,10 +28729,10 @@
         ],
         "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
       },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
+      "reviewed_at": "2026-12-06T03:30:00+00:00",
       "decision": "not-affected",
       "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. The repository is public and has no published security advisory; service/v1.16.0 is its latest stable release and is pinned.",
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261206; full-image, base and transitive status remains unverified. Target 1.17.0 for the W3 bundle (service/v1.17.0, 2026-11-30T13:14:28Z); the repository has no published security advisory (re-queried 2026-12-06). service/v1.18.0 (2026-12-04) is newer than the 7-day age and is not selected.",
       "master_20261111_advisory_review": {
         "task": "SPEC-0212-TSK-0052",
         "reviewed_at": "2026-11-27T00:06:34.395875+00:00",
@@ -28788,8 +28797,8 @@
       },
       "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
-        "source_version": "1.16.0",
-        "source_image": "n8nio/n8n-sandbox-service-api:1.16.0@sha256:334724118cbc5235a73a69efa71cde50f85d1ac3b72c16785dd930d500d00a32",
+        "source_version": "1.17.0",
+        "source_image": "n8nio/n8n-sandbox-service-api:1.17.0@sha256:0c94af9268ae39733de2f384c2cd2b40b39f04ed2fbbcbb3db3894c23aba1f7e",
         "status": "UNBOUND_CURRENT_TARGET",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
@@ -28798,23 +28807,26 @@
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/n8n-sandbox-certs"
+      },
+      "sec01_fresh_review_20261206": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261206/services/n8n-sandbox-certs"
       }
     },
     {
       "service": "n8n-sandbox-api",
       "scope": "root",
       "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
-      "current_declared": "n8nio/n8n-sandbox-service-api:1.16.0@sha256:334724118cbc5235a73a69efa71cde50f85d1ac3b72c16785dd930d500d00a32",
+      "current_declared": "n8nio/n8n-sandbox-service-api:1.17.0@sha256:0c94af9268ae39733de2f384c2cd2b40b39f04ed2fbbcbb3db3894c23aba1f7e",
       "profiles_declared": [
         "n8n-sandbox"
       ],
       "build_source": null,
       "current_running": [],
       "runtime_presence": "NOT_OBSERVED",
-      "latest_version": "1.16.0",
-      "target_version": "1.16.0",
+      "latest_version": "1.18.0",
+      "target_version": "1.17.0",
       "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
+      "checked_at": "2026-12-06T03:30:00+00:00",
       "release_url": "https://github.com/n8n-io/n8n-sandbox-service/releases/tag/service/v1.16.0",
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
@@ -28837,8 +28849,8 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-27T08:27:55+09:00",
-        "next_validation_due": "2026-12-04T08:27:55+09:00",
+        "discovered_at": "2026-12-06T10:30:57+09:00",
+        "next_validation_due": "2026-12-13T10:30:57+09:00",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit; the runner volume n8n-sandbox-docker holds only re-pullable sandbox images.",
@@ -28850,14 +28862,14 @@
       "effective_current_digest_type": "NOT_OBSERVED",
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "docker buildx imagetools inspect n8nio/n8n-sandbox-service-api:latest",
-      "source_refreshed_at": "2026-11-27T08:27:55+09:00",
-      "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+      "source_refreshed_at": "2026-12-06T10:30:57+09:00",
+      "source_input_sha256": "d52ef8597f0c1d67fa7b8c010552be0a0438b40c06e95fd59efcd8f19815b992",
       "runtime_observed_at": null,
       "runtime_refresh": "NOT_RUN",
       "official_supplier_lookup_refs": [],
       "supplier_lookup_blocker": "Only Docker Hub registry descriptors were read; no release notes or advisory lookup was recorded for this service.",
       "official_supplier_observation_scope": "Registry descriptors only; no supplier release, advisory or signature observation.",
-      "target_source_image": "n8nio/n8n-sandbox-service-api:1.16.0@sha256:334724118cbc5235a73a69efa71cde50f85d1ac3b72c16785dd930d500d00a32",
+      "target_source_image": "n8nio/n8n-sandbox-service-api:1.17.0@sha256:0c94af9268ae39733de2f384c2cd2b40b39f04ed2fbbcbb3db3894c23aba1f7e",
       "target_declared_digest": "UNKNOWN",
       "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "master_20261110_public_refresh": {
@@ -28920,10 +28932,10 @@
         ],
         "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
       },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
+      "reviewed_at": "2026-12-06T03:30:00+00:00",
       "decision": "not-affected",
       "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. The repository is public and has no published security advisory; service/v1.16.0 is its latest stable release and is pinned.",
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261206; full-image, base and transitive status remains unverified. Target 1.17.0 for the W3 bundle (service/v1.17.0, 2026-11-30T13:14:28Z); the repository has no published security advisory (re-queried 2026-12-06). service/v1.18.0 (2026-12-04) is newer than the 7-day age and is not selected.",
       "master_20261111_advisory_review": {
         "task": "SPEC-0212-TSK-0052",
         "reviewed_at": "2026-11-27T00:06:34.824503+00:00",
@@ -28988,8 +29000,8 @@
       },
       "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
-        "source_version": "1.16.0",
-        "source_image": "n8nio/n8n-sandbox-service-api:1.16.0@sha256:334724118cbc5235a73a69efa71cde50f85d1ac3b72c16785dd930d500d00a32",
+        "source_version": "1.17.0",
+        "source_image": "n8nio/n8n-sandbox-service-api:1.17.0@sha256:0c94af9268ae39733de2f384c2cd2b40b39f04ed2fbbcbb3db3894c23aba1f7e",
         "status": "UNBOUND_CURRENT_TARGET",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
@@ -28998,23 +29010,26 @@
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/n8n-sandbox-api"
+      },
+      "sec01_fresh_review_20261206": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261206/services/n8n-sandbox-api"
       }
     },
     {
       "service": "n8n-sandbox-runner-1",
       "scope": "root",
       "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
-      "current_declared": "n8nio/n8n-sandbox-service-runner-dind:1.16.0@sha256:e03ae162f9503d8c68180a1dc0539f82ba425a5d79d033e45d90f350cd6ca732",
+      "current_declared": "n8nio/n8n-sandbox-service-runner-dind:1.17.0@sha256:529655d68d9adc072d12c3b0d45ed5b171af515f49a6400d8cfbb9ca4872c8ed",
       "profiles_declared": [
         "n8n-sandbox"
       ],
       "build_source": null,
       "current_running": [],
       "runtime_presence": "NOT_OBSERVED",
-      "latest_version": "1.16.0",
-      "target_version": "1.16.0",
+      "latest_version": "1.18.0",
+      "target_version": "1.17.0",
       "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
+      "checked_at": "2026-12-06T03:30:00+00:00",
       "release_url": "https://github.com/n8n-io/n8n-sandbox-service/releases/tag/service/v1.16.0",
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
@@ -29037,8 +29052,8 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-27T08:27:55+09:00",
-        "next_validation_due": "2026-12-04T08:27:55+09:00",
+        "discovered_at": "2026-12-06T10:30:57+09:00",
+        "next_validation_due": "2026-12-13T10:30:57+09:00",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit; the runner volume n8n-sandbox-docker holds only re-pullable sandbox images.",
@@ -29050,14 +29065,14 @@
       "effective_current_digest_type": "NOT_OBSERVED",
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "docker buildx imagetools inspect n8nio/n8n-sandbox-service-runner-dind:latest",
-      "source_refreshed_at": "2026-11-27T08:27:55+09:00",
-      "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+      "source_refreshed_at": "2026-12-06T10:30:57+09:00",
+      "source_input_sha256": "d52ef8597f0c1d67fa7b8c010552be0a0438b40c06e95fd59efcd8f19815b992",
       "runtime_observed_at": null,
       "runtime_refresh": "NOT_RUN",
       "official_supplier_lookup_refs": [],
       "supplier_lookup_blocker": "Only Docker Hub registry descriptors were read; no release notes or advisory lookup was recorded for this service.",
       "official_supplier_observation_scope": "Registry descriptors only; no supplier release, advisory or signature observation.",
-      "target_source_image": "n8nio/n8n-sandbox-service-runner-dind:1.16.0@sha256:e03ae162f9503d8c68180a1dc0539f82ba425a5d79d033e45d90f350cd6ca732",
+      "target_source_image": "n8nio/n8n-sandbox-service-runner-dind:1.17.0@sha256:529655d68d9adc072d12c3b0d45ed5b171af515f49a6400d8cfbb9ca4872c8ed",
       "target_declared_digest": "UNKNOWN",
       "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "master_20261110_public_refresh": {
@@ -29120,10 +29135,10 @@
         ],
         "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
       },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
+      "reviewed_at": "2026-12-06T03:30:00+00:00",
       "decision": "not-affected",
       "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. The repository is public and has no published security advisory; service/v1.16.0 is its latest stable release and is pinned.",
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261206; full-image, base and transitive status remains unverified. Target 1.17.0 for the W3 bundle (service/v1.17.0, 2026-11-30T13:14:28Z); the repository has no published security advisory (re-queried 2026-12-06). service/v1.18.0 (2026-12-04) is newer than the 7-day age and is not selected.",
       "master_20261111_advisory_review": {
         "task": "SPEC-0212-TSK-0052",
         "reviewed_at": "2026-11-27T00:06:35.261559+00:00",
@@ -29188,8 +29203,8 @@
       },
       "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
-        "source_version": "1.16.0",
-        "source_image": "n8nio/n8n-sandbox-service-runner-dind:1.16.0@sha256:e03ae162f9503d8c68180a1dc0539f82ba425a5d79d033e45d90f350cd6ca732",
+        "source_version": "1.17.0",
+        "source_image": "n8nio/n8n-sandbox-service-runner-dind:1.17.0@sha256:529655d68d9adc072d12c3b0d45ed5b171af515f49a6400d8cfbb9ca4872c8ed",
         "status": "UNBOUND_CURRENT_TARGET",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
@@ -29198,6 +29213,9 @@
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/n8n-sandbox-runner-1"
+      },
+      "sec01_fresh_review_20261206": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261206/services/n8n-sandbox-runner-1"
       }
     }
   ],
@@ -67326,6 +67344,331 @@
         "dev-pg-windows-reader-provision",
         "mng-pg-windows-reader-provision"
       ]
+    },
+    {
+      "source_revision": "69a91bf02ce611e57800afdec41f51f17e9d845e",
+      "refreshed_at": "2026-12-06T10:30:57+09:00",
+      "revision_scope": "Renovate-proposed image pins and Compose file hash re-binding",
+      "input_manifest_sha256": "d709eae62144daa947166fe7bf6bfebe505a57f3712c74b704b3094c21d5e57b",
+      "previous_include_inputs": [
+        {
+          "path": "docker-compose.yml",
+          "sha256": "173486e60f4c3c888472d517075d7348116be97e33b29b21fd9cf778f34ad0d2"
+        },
+        {
+          "path": "infra/01-gateway/traefik/docker-compose.yml",
+          "sha256": "a9793c883756074eaf8de8dbeba25c5a801da0b0f0476a90b935966c983b6ac9"
+        },
+        {
+          "path": "infra/02-auth/keycloak/docker-compose.yml",
+          "sha256": "73d5754c0a0d6419bb8399a35104a2e06b59965a18256e1dcbf0ec2b6d00654a"
+        },
+        {
+          "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "sha256": "cf8d6630cc62434cdf75bae74eba8523bc4dc294f5083c107918a825fa408b11"
+        },
+        {
+          "path": "infra/03-security/openbao/docker-compose.yml",
+          "sha256": "38315da1ec4221642f71fa715ffd4babfb9b1cabbd5876b8c49cddbe59af9344"
+        },
+        {
+          "path": "infra/04-data/dev-db/docker-compose.yml",
+          "sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61"
+        },
+        {
+          "path": "infra/04-data/mng-db/docker-compose.yml",
+          "sha256": "86dbbfb4d36e7c76614ad80e8326bb4699555020d77d61bb7b92a92bb7709d47"
+        },
+        {
+          "path": "infra/04-data/neo4j/docker-compose.yml",
+          "sha256": "f7cf17b4fa054c88a792d2a07e1315a5dd62b0e3b7046cfb71a8acd955ba71ec"
+        },
+        {
+          "path": "infra/04-data/qdrant/docker-compose.yml",
+          "sha256": "a508f4846c49845afa3eb1e438a9c0dfb0d402b06df6a519bb5689f82b5f7163"
+        },
+        {
+          "path": "infra/04-data/redisinsight/docker-compose.yml",
+          "sha256": "e412758d283dde8c971019118c30e416054e40b142e13f99a6e9b61f2f12386f"
+        },
+        {
+          "path": "infra/04-data/seaweedfs/docker-compose.yml",
+          "sha256": "e10d2e3da71f1284dfaca69bd3a80fd26b2d9b6ebddad0f70f9c463251ff9437"
+        },
+        {
+          "path": "infra/05-messaging/kafka/docker-compose.yml",
+          "sha256": "23a19a94776348b529518a8d332e7ea640e29b1d1960f788eaa88ff1086d130f"
+        },
+        {
+          "path": "infra/06-observability/docker-compose.yml",
+          "sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba"
+        },
+        {
+          "path": "infra/06-observability/dozzle/docker-compose.yml",
+          "sha256": "96a21f2c29f548bd66d460908d7ae4af1af7404b6d71ef6437407b8421047e21"
+        },
+        {
+          "path": "infra/07-workflow/airflow/docker-compose.yml",
+          "sha256": "7cdccd373a8e6abf6dc689157ad895cdd524bfbdb3ad8187b1cd1795d82782e2"
+        },
+        {
+          "path": "infra/07-workflow/n8n/docker-compose.yml",
+          "sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169"
+        },
+        {
+          "path": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "sha256": "69bec547cc5507bce599dc97768d32122b99b81627f7154a1b1f7b54ee233418"
+        },
+        {
+          "path": "infra/08-ai/firecrawl/docker-compose.yml",
+          "sha256": "5f848d8f9504c57cc58236b1eff662c51d009a9466eece65f5532f0363ca2bb5"
+        },
+        {
+          "path": "infra/08-ai/mlflow/docker-compose.yml",
+          "sha256": "caed97453a7510cb474b3aaaac60ab9bf53ffc52eaace0acd43e178bcb39d47f"
+        },
+        {
+          "path": "infra/08-ai/ollama/docker-compose.yml",
+          "sha256": "9a4e7ecac13680d6b37db4617ea29919374e32559b5403ffa2ea56be2f12d51f"
+        },
+        {
+          "path": "infra/08-ai/searxng/docker-compose.yml",
+          "sha256": "f1dca7f26cd2ef6d010a79a1a2aaa01be8e65d5868971ffb9bb4d25f4a74c2db"
+        },
+        {
+          "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "sha256": "1fad76afccf561d2092a7b88c5ac6465f2eb01a61d626fd3397e0de350d7b8a5"
+        },
+        {
+          "path": "infra/09-platform-ops/registry/docker-compose.yml",
+          "sha256": "98e681a4eb880c91c53d6bf12aed954f43ae7b581e990a146b11fb9696183f3c"
+        },
+        {
+          "path": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "sha256": "61701c93f2e2241805cfd5cb9680864277a4373551e95785513d2a5035d85c30"
+        },
+        {
+          "path": "infra/09-platform-ops/restic/docker-compose.yml",
+          "sha256": "d0952688865932aac166ce475beb4ebbe4dfa2d77f56468e6e31a0c91a8cd0f6"
+        },
+        {
+          "path": "infra/11-quality/conftest/docker-compose.yml",
+          "sha256": "e4f83ff4965bd09fe580bf0651b7e81ced7924e31336e59d19e4e65d2e0c7da7"
+        },
+        {
+          "path": "infra/11-quality/k6/docker-compose.yml",
+          "sha256": "ed78b305f3b3a20a02817c57938aa4b976618175006313ba70d5a3f80e21e455"
+        },
+        {
+          "path": "infra/11-quality/mailpit/docker-compose.yml",
+          "sha256": "101e55ec56579367f1655663eb4dd0dcd7d2594c87d3e68d4b31f570d1af4f77"
+        },
+        {
+          "path": "infra/11-quality/pact-broker/docker-compose.yml",
+          "sha256": "4b8cbc3dd32d0ec322fff6b08367ce9bed54465e60d9fa02707ec8f01f33023d"
+        },
+        {
+          "path": "infra/11-quality/wiremock/docker-compose.yml",
+          "sha256": "2db0e30ac05c10278f8d949a45cc5fdc208c54cc901cb4f6154b6775e2999445"
+        },
+        {
+          "path": "infra/13-experience/storybook/docker-compose.yml",
+          "sha256": "6527114dd8f9ef2dac5436f2a5828d5ddfb12c88df665ad6d17135c6fedd258f"
+        }
+      ],
+      "changed_inputs": [
+        "infra/07-workflow/n8n/docker-compose.yml"
+      ],
+      "previous_service_source_bindings": [
+        {
+          "service": "blog-ingestion",
+          "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+          "source_refreshed_at": "2026-11-02T21:55:04.932454+00:00"
+        },
+        {
+          "service": "n8n",
+          "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+          "source_refreshed_at": "2026-11-27T14:00:00+00:00"
+        },
+        {
+          "service": "n8n-sandbox-api",
+          "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+          "source_refreshed_at": "2026-11-27T08:27:55+09:00"
+        },
+        {
+          "service": "n8n-sandbox-certs",
+          "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+          "source_refreshed_at": "2026-11-27T08:27:55+09:00"
+        },
+        {
+          "service": "n8n-sandbox-runner-1",
+          "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+          "source_refreshed_at": "2026-11-27T08:27:55+09:00"
+        },
+        {
+          "service": "n8n-task-runner-worker",
+          "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+          "source_refreshed_at": "2026-11-27T14:00:00+00:00"
+        },
+        {
+          "service": "n8n-worker",
+          "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+          "source_refreshed_at": "2026-11-27T14:00:00+00:00"
+        }
+      ],
+      "meaning": "4 rows now declare a Renovate-proposed image (a full name:tag@sha256 reference of the same repository, or a locally built tag renamed to its Dockerfile base version). The digest was not verified against a registry and the signature and provenance were not verified: their target digests are UNKNOWN, review, scan and acceptance fields are NOT_RUN and the previous values are kept in previous_service_images. Include hashes and the source_input_sha256 of 7 rows were re-bound. No vendor lookup, SBOM, scan, native, deployment or recovery acceptance.",
+      "updated_services": [
+        "n8n-sandbox-api",
+        "n8n-sandbox-certs",
+        "n8n-sandbox-runner-1",
+        "n8n-task-runner-worker"
+      ],
+      "previous_service_images": [
+        {
+          "service": "n8n-sandbox-api",
+          "current_declared": "n8nio/n8n-sandbox-service-api:1.16.0@sha256:334724118cbc5235a73a69efa71cde50f85d1ac3b72c16785dd930d500d00a32",
+          "proposed_declared": "n8nio/n8n-sandbox-service-api:1.17.0@sha256:0c94af9268ae39733de2f384c2cd2b40b39f04ed2fbbcbb3db3894c23aba1f7e",
+          "previous_fields": {
+            "target_version": "1.16.0",
+            "target_source_image": "n8nio/n8n-sandbox-service-api:1.16.0@sha256:334724118cbc5235a73a69efa71cde50f85d1ac3b72c16785dd930d500d00a32",
+            "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-27T08:27:55+09:00",
+              "next_validation_due": "2026-12-04T08:27:55+09:00",
+              "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit; the runner volume n8n-sandbox-docker holds only re-pullable sandbox images.",
+              "service_owner_role": "Existing n8n service owner"
+            },
+            "source_refreshed_at": "2026-11-27T08:27:55+09:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "n8n-sandbox-certs",
+          "current_declared": "n8nio/n8n-sandbox-service-api:1.16.0@sha256:334724118cbc5235a73a69efa71cde50f85d1ac3b72c16785dd930d500d00a32",
+          "proposed_declared": "n8nio/n8n-sandbox-service-api:1.17.0@sha256:0c94af9268ae39733de2f384c2cd2b40b39f04ed2fbbcbb3db3894c23aba1f7e",
+          "previous_fields": {
+            "target_version": "1.16.0",
+            "target_source_image": "n8nio/n8n-sandbox-service-api:1.16.0@sha256:334724118cbc5235a73a69efa71cde50f85d1ac3b72c16785dd930d500d00a32",
+            "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-27T08:27:55+09:00",
+              "next_validation_due": "2026-12-04T08:27:55+09:00",
+              "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit; the runner volume n8n-sandbox-docker holds only re-pullable sandbox images.",
+              "service_owner_role": "Existing n8n service owner"
+            },
+            "source_refreshed_at": "2026-11-27T08:27:55+09:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "n8n-sandbox-runner-1",
+          "current_declared": "n8nio/n8n-sandbox-service-runner-dind:1.16.0@sha256:e03ae162f9503d8c68180a1dc0539f82ba425a5d79d033e45d90f350cd6ca732",
+          "proposed_declared": "n8nio/n8n-sandbox-service-runner-dind:1.17.0@sha256:529655d68d9adc072d12c3b0d45ed5b171af515f49a6400d8cfbb9ca4872c8ed",
+          "previous_fields": {
+            "target_version": "1.16.0",
+            "target_source_image": "n8nio/n8n-sandbox-service-runner-dind:1.16.0@sha256:e03ae162f9503d8c68180a1dc0539f82ba425a5d79d033e45d90f350cd6ca732",
+            "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-27T08:27:55+09:00",
+              "next_validation_due": "2026-12-04T08:27:55+09:00",
+              "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit; the runner volume n8n-sandbox-docker holds only re-pullable sandbox images.",
+              "service_owner_role": "Existing n8n service owner"
+            },
+            "source_refreshed_at": "2026-11-27T08:27:55+09:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "n8n-task-runner-worker",
+          "current_declared": "n8nio/runners:2.49.7@sha256:be8031ab2badedb7af0ceb68ea46ac5317bb941c06f97b3f0e9bc3bc2b67050e",
+          "proposed_declared": "n8nio/runners:3.4.4@sha256:0846ef45c5d45fb24d75cc30d501c50b6d4afbbc1acbb29d3c6ae73e091e1981",
+          "previous_fields": {
+            "target_version": "2.49.7",
+            "target_source_image": "n8nio/runners:2.49.7@sha256:be8031ab2badedb7af0ceb68ea46ac5317bb941c06f97b3f0e9bc3bc2b67050e",
+            "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-27T14:00:00+00:00",
+              "next_validation_due": "2026-12-04T14:00:00+00:00",
+              "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Restore prior verified image and independently restored state; tag downgrade alone cannot prove state compatibility.",
+              "service_owner_role": "n8n/P03/P05 owners"
+            },
+            "source_refreshed_at": "2026-11-27T14:00:00+00:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        }
+      ]
     }
   ],
   "delivery_preconditions": {
@@ -75853,15 +76196,15 @@
     "package_lookup": "package-lookups.json#/n8n_source_preparation",
     "meaning": "Current n8n-only SOURCE preparation; no build, native execution, signature, full-image scan, HOME or recovery receipt.",
     "source_binding": {
-      "checked_at": "2026-12-03T03:45:33.281893+00:00",
-      "source_revision": "1c49c793059a1a85a5f6b4cf4b26d1b71355da48",
-      "source_state": "SOURCE_REVIEW_ONLY: the n8n input files changed on top of this revision and were rehashed.",
-      "input_sha256": "164752330ae8afbf50fd5ec6bd4691b3d5d9b0248b83146239852e164c465555",
+      "checked_at": "2026-12-06T10:30:57+09:00",
+      "source_revision": "69a91bf02ce611e57800afdec41f51f17e9d845e",
+      "source_state": "SOURCE_REVIEW_ONLY: the n8n input files changed on top of this revision and were rehashed after a Renovate-proposed update.",
+      "input_sha256": "0541e5a010ba75f6603a481afed3b59048005af3acf8d2bfbab27289c4c687e1",
       "algorithm": "SHA256 of sorted relative path UTF-8 bytes + NUL + file bytes; no separator after contents",
       "input_files": [
         {
           "path": "infra/07-workflow/n8n/Dockerfile",
-          "sha256": "26b0b48c15e4c4800b0852a42853419c939657727645aab9af58ff0cea88be0a"
+          "sha256": "50ec69cb37c9de4f2e0aa676403f0b970158345ea72ac7cea46a4e5167d88b11"
         },
         {
           "path": "infra/07-workflow/n8n/custom/.gitkeep",
@@ -75869,11 +76212,11 @@
         },
         {
           "path": "infra/07-workflow/n8n/dev.Dockerfile",
-          "sha256": "1b8c8674cee53a624952812e9732c615fe1f9d9afda564218dda5969699f9105"
+          "sha256": "58dcd99dd31d3d684d492446dffcd42d309282e974d06d73dd198f4c8c5840fc"
         },
         {
           "path": "infra/07-workflow/n8n/docker-compose.yml",
-          "sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169"
+          "sha256": "d52ef8597f0c1d67fa7b8c010552be0a0438b40c06e95fd59efcd8f19815b992"
         },
         {
           "path": "infra/07-workflow/n8n/docker-entrypoint.dev.sh",
@@ -75889,11 +76232,11 @@
         },
         {
           "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/package-lock.json",
-          "sha256": "c327cb1251503b7d717be29f36796aefd4a2c6c2f6d1878102d441e1bb5a0e74"
+          "sha256": "ea34c1804958df8893a99a746bb824647e5b873bc9bc68a0b7f798132fa636ad"
         },
         {
           "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/package.json",
-          "sha256": "8a88fa339337243b899dcaf00badf6618ef67d0d1720e9f5366aa5bf30ce1e4a"
+          "sha256": "feb3637482bdd6e9cf25c6a7b38f29c0c130b300cf4f35c1d277c53ea5945f16"
         },
         {
           "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/tests/adapter.test.cjs",
@@ -80215,6 +80558,90 @@
         "full_image_sbom_scan": "NOT_RUN",
         "recovery": "NOT_RUN",
         "archived_at": "2026-12-03T03:45:33.281893+00:00"
+      },
+      {
+        "checked_at": "2026-12-03T03:45:33.281893+00:00",
+        "source_revision": "1c49c793059a1a85a5f6b4cf4b26d1b71355da48",
+        "source_state": "SOURCE_REVIEW_ONLY: the n8n input files changed on top of this revision and were rehashed.",
+        "input_sha256": "164752330ae8afbf50fd5ec6bd4691b3d5d9b0248b83146239852e164c465555",
+        "algorithm": "SHA256 of sorted relative path UTF-8 bytes + NUL + file bytes; no separator after contents",
+        "input_files": [
+          {
+            "path": "infra/07-workflow/n8n/Dockerfile",
+            "sha256": "26b0b48c15e4c4800b0852a42853419c939657727645aab9af58ff0cea88be0a"
+          },
+          {
+            "path": "infra/07-workflow/n8n/custom/.gitkeep",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "infra/07-workflow/n8n/dev.Dockerfile",
+            "sha256": "1b8c8674cee53a624952812e9732c615fe1f9d9afda564218dda5969699f9105"
+          },
+          {
+            "path": "infra/07-workflow/n8n/docker-compose.yml",
+            "sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169"
+          },
+          {
+            "path": "infra/07-workflow/n8n/docker-entrypoint.dev.sh",
+            "sha256": "31c1536d21c1da3de445c1efb77ac7514a30ee72c3370da5e4cdf7e69ab1c19f"
+          },
+          {
+            "path": "infra/07-workflow/n8n/docker-entrypoint.sh",
+            "sha256": "31c1536d21c1da3de445c1efb77ac7514a30ee72c3370da5e4cdf7e69ab1c19f"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/OpsflowSmtp.node.ts",
+            "sha256": "53f5e47b5c5c7b45a242257ddfc3d7a45b51b4251971d4efa6183c7b1cbe51ca"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/package-lock.json",
+            "sha256": "c327cb1251503b7d717be29f36796aefd4a2c6c2f6d1878102d441e1bb5a0e74"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/package.json",
+            "sha256": "8a88fa339337243b899dcaf00badf6618ef67d0d1720e9f5366aa5bf30ce1e4a"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/tests/adapter.test.cjs",
+            "sha256": "8b10e2802c5bd84153df09c501b6c466885f9e1394914473b4c46b38b56b0215"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/tests/node.test.cjs",
+            "sha256": "9b7b813e7a07adef7f7bd62ce001f1efbae6006e15b17633b72170d19749f56d"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/tests/protocol.test.cjs",
+            "sha256": "2baab4f691d0a57c861f6a6ce9b2984aa4df34b449f71c4a63b25e57862a2633"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/tests/starttls.test.cjs",
+            "sha256": "e64e92f0c0f87b13d28012530ad5b5c4b424080e3c15db7a1f8413c7f9ce7ae4"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/tests/transport.test.cjs",
+            "sha256": "3319f3f070030f9040262b53502db3c1e78bff7dcb86e988cf419551f20facc5"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/transport.ts",
+            "sha256": "4117e28fd9c3b1134c9328397dba0e02b2968ec18f55204b3218f62f0a52c14c"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/tsconfig.json",
+            "sha256": "ab21df464586a10da6608d309fcd64f8fb4de7ba76620681c5ae31b25f4ceabf"
+          },
+          {
+            "path": "tests/validation/test_workflow_version_bundle.py",
+            "sha256": "a6e899175f3d508ba2c8d87a0338f6936db2b4f71c17f868701cccec6a468a4c"
+          }
+        ],
+        "meaning": "Same existing n8n source paths rehashed; no custom image build, signature, scan, native or HOME acceptance, and no earlier native acceptance applies to the changed source.",
+        "native_test": "NOT_RUN",
+        "home": "NOT_RUN",
+        "signature": "NOT_RUN",
+        "full_image_sbom_scan": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "archived_at": "2026-12-06T10:30:57+09:00"
       }
     ],
     "current_source_acceptance_limit": {
