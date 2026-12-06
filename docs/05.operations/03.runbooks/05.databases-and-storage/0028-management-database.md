@@ -1,13 +1,13 @@
 ---
 title: "Management Database Health and Init Runbook"
-version: "2.1.0"
+version: "2.2.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-06"
 layer: "operations"
 artifact_id: "RUN-0028"
 parent_ids:
@@ -166,6 +166,49 @@ monitor 비밀번호 회전은 다음 순서다. 비밀 값은 출력하지 않�
    재생성한 뒤(ACL은 시작할 때 렌더링된다; 공유 소비자가 잠시 다시 연결된다)
    `mng-valkey-exporter`를 재생성한다.
 4. `pg_up{db_scope="mng"}`와 `redis_up{db_scope="mng"}`가 1로 돌아오는지 확인한다.
+
+###### Windows 조회 계정 `win_ops_reader`
+<!-- core-payload-level:4 -->
+
+Windows .22의 DBeaver가 쓰는 읽기 전용 로그인이다(SPEC-0276 TSK-0040).
+`infra/04-data/mng-db/pg/provision/windows-reader.sql`을 profile
+`windows-db-readers`의 `mng-pg-windows-reader-provision` job이 실행한다. job은
+여러 번 실행해도 같은 권한을 남기고, 로그인이 접속할 수 있는 DB에서 임시 테이블을 만들 수
+있으면 실패한다.
+
+연결 프로필(비밀 없음): SSH 호스트 `192.168.0.13`, 사용자는 소유자 계정, SSH 터널의
+대상은 `127.0.0.1:25432`(`POSTGRES_HOST_PORT`); DB는 `postgres` 또는 조회할 운영 DB
+(airflow, app_db, mlflow, n8n, pact_broker, sonarqube, superset), 사용자
+`win_ops_reader`. 서버는 `ssl=off`이고 전송은 SSH가 암호화하므로 `sslmode`는 쓰지
+않는다. keycloak은 거부된다.
+
+비밀번호 회전(소유자, 저장소 루트, 값은 출력하지 않는다):
+
+```bash
+umask 027
+openssl rand -hex 20 | tr -d '\n' > secrets/db/mng-pg/win_ops_reader_password.txt
+docker compose --profile windows-db-readers run --rm mng-pg-windows-reader-provision
+```
+
+job exit 0을 확인하고 DBeaver의 저장된 비밀번호를 바꾼다. 회귀 확인: 기존 세션이 아닌
+새 DBeaver 연결의 읽기, `pg_up{db_scope="mng"}`가 1,
+`docker exec -u postgres mng-pg pgbackrest --stanza=mng info`가 정상, 내부 앱
+컨테이너 healthy.
+
+철회(소유자 승인 뒤):
+
+```bash
+docker exec mng-pg psql -U postgres -c "ALTER ROLE win_ops_reader NOLOGIN"
+```
+
+다시 허용하려면 job을 다시 실행한다(job이 `LOGIN`을 되돌린다). 감사 쿼리: 로그인이
+CONNECT와 TEMP를 함께 가진 DB가 없어야 하고, 조회 가능한 DB에 PUBLIC EXECUTE가 열린
+`SECURITY DEFINER` 함수가 없어야 한다(있으면 그 함수로 쓰기가 가능하다).
+
+```bash
+docker exec mng-pg psql -U postgres -At -c "select datname from pg_database where has_database_privilege('win_ops_reader', datname, 'CONNECT') and has_database_privilege('win_ops_reader', datname, 'TEMP')"
+docker exec mng-pg psql -U postgres -d <db> -At -c "select n.nspname, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where p.prosecdef and n.nspname not in ('pg_catalog', 'information_schema') and (p.proacl is null or exists (select 1 from aclexplode(p.proacl) a where a.grantee = 0 and a.privilege_type = 'EXECUTE'))"
+```
 
 ##### Stop Conditions
 
