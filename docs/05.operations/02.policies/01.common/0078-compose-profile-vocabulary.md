@@ -1,6 +1,6 @@
 ---
 title: "Compose Profile Vocabulary Policy"
-version: "2.4.0"
+version: "2.4.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -92,7 +92,7 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | `contract-testing` | capability | Pact Broker 계약 저장·검증 결과와 feature 소유 DB 준비 | `mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`, `pact-broker-db-provision`, `pact-broker` | No | initialization: pact-broker-db-provision (role·database); pact 게시·검증 결과 쓰기; monitoring initialization: mng-pg-monitor-provision | current |
 | `core` | baseline | 접근·인증·secret 기반과 관리 DB; HOME 앱 전체는 아님 | `traefik`, `keycloak`, `oauth2-proxy`, `openbao`, `openbao-agent`, `mng-valkey`, `mng-valkey-exporter`, `mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter` | No | initialization: mng-pg-init; monitoring initialization: mng-pg-monitor-provision | current |
 | `couchdb` | topology | 독립 LAB CouchDB 복제 구성과 초기화 | `couchdb-1`, `couchdb-2`, `couchdb-3`, `couchdb-cluster-init` | No | initialization: couchdb-cluster-init | current |
-| `crawl4ai` | capability | 격리 network의 token 보호 웹 crawler, `crawl4ai-egress` 출구 gateway, `crawl4ai-gate` 기계 API gate와 `crawl4ai-loopback` host 전달기; 소비자 POL-0091 | `crawl4ai`, `crawl4ai-egress`, `crawl4ai-gate`, `crawl4ai-loopback` | No | normal service startup | current |
+| `crawl4ai` | capability | 격리 network의 token 보호 웹 crawler, `crawl4ai-egress` 출구 gateway와 `crawl4ai-gate` 기계 API gate; 소비자 POL-0091 | `crawl4ai`, `crawl4ai-egress`, `crawl4ai-gate` | No | normal service startup | current |
 | `data-science` | capability | MLflow 추적과 그 provisioner; JupyterLab은 LAB `jupyterlab` profile(SPEC-0262) | `mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`, `seaweedfs-master`, `seaweedfs-volume`, `seaweedfs-filer`, `seaweedfs-s3`, `seaweedfs-buckets`, `mlflow-db-provision`, `mlflow` | No | initialization: mlflow-db-provision, seaweedfs-buckets; monitoring initialization: mng-pg-monitor-provision | current |
 | `dependency-update` | automation | Renovate 갱신 제안 작업; 명시적 실행만 허용 | `renovate` | No | remote dependency proposals when configured | current |
 | `dev` | baseline | 개발 접근·관측·메일 캡처; HOME 최소 선택과 다름 | `traefik`, `keycloak`, `oauth2-proxy`, `openbao`, `openbao-agent`, `mng-valkey`, `mng-valkey-exporter`, `mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`, `prometheus`, `grafana`, `grafana-db-provision`, `node-exporter`, `cadvisor`, `gatus`, `mailpit` | No | initialization: mng-pg-init, mng-pg-monitor-provision, grafana-db-provision | current |
@@ -135,7 +135,7 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | `qdrant` | capability | vector 검색 저장소 | `qdrant` | No | normal service startup | current |
 | `registry` | role | 개발 컨테이너 registry | `registry` | No | normal service startup | current |
 | `sast` | topology | 독립 LAB `labs/sonarqube/docker-compose.yml`의 소스 정적 분석(SPEC-0262) | `sonarqube` | No | `${LAB_DATA_DIR}/sonarqube` bind; HOME mng-pg는 `LAB_SONARQUBE_DB_HOST` 승인 전 렌더링 전용 | current |
-| `searxng` | capability | 공유 HOME 메타검색; 컨테이너는 internal `search_net`, 호스트는 `127.0.0.1:8890`, 다른 host 프로그램은 `searxng-gate`(POL-0110) | `searxng`, `searxng-gate` | No | normal service startup | current |
+| `searxng` | capability | 공유 HOME 메타검색; 컨테이너는 internal `search_net`, 다른 host 프로그램은 `searxng-gate`(POL-0110), 호스트 포트 없음 | `searxng`, `searxng-gate` | No | normal service startup | current |
 | `seaweedfs` | capability | 분산 파일·S3 호환 저장소 | `seaweedfs-master`, `seaweedfs-volume`, `seaweedfs-filer`, `seaweedfs-s3`, `seaweedfs-buckets` | No | initialization: seaweedfs-buckets | current |
 | `secrets` | role | OpenBao secret 관리·Agent | `openbao`, `openbao-agent` | No | normal service startup | current |
 | `security` | domain | OpenBao 보안 기반 | `openbao`, `openbao-agent` | No | normal service startup | current |

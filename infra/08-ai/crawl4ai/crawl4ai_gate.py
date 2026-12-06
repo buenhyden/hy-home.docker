@@ -23,6 +23,8 @@ import ipaddress
 import json
 import os
 import re
+import select
+import socket
 import sys
 import threading
 import time
@@ -593,6 +595,17 @@ def crawl(urls, profile_id, consumer_id="-"):
     return out
 
 
+def _peer_gone(sock):
+    """True when the client already closed its side; a clean close still accepts one write."""
+    if sock is None:
+        return False
+    try:
+        readable, _, _ = select.select([sock], [], [], 0)
+        return bool(readable) and sock.recv(1, socket.MSG_PEEK) == b""
+    except (OSError, ValueError):
+        return True
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     server_version = "crawl4ai-gate"
     sys_version = ""
@@ -608,13 +621,29 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         if retry_after:
             self.send_header("Retry-After", str(retry_after))
-        self.end_headers()
-        if self.command != "HEAD":
-            self.wfile.write(data)
+        try:
+            if _peer_gone(getattr(self, "connection", None)):
+                raise BrokenPipeError(32, "client closed before the response")
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):
+            return False  # the client hung up; the caller logs one 499 line
+        return True
+
+    def _closed(self, diagnostic_id, consumer, ready_status):
+        elapsed = round((time.monotonic() - self._started) * 1000)
+        print(
+            f"{diagnostic_id} consumer={consumer} status=499 class=CLIENT_CLOSED "
+            f"ready_status={ready_status} elapsed_ms={elapsed}",
+            file=sys.stderr,
+            flush=True,
+        )
 
     def _handle(self):
         diagnostic_id = uuid.uuid4().hex
-        consumer_id = "-"
+        consumer_id = profile_id = "-"
+        self._started = time.monotonic()
         try:
             consumer = authenticate(self.headers.get("Authorization"), load_consumers())
             consumer_id = consumer["id"]
@@ -641,7 +670,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 raise GateError(413, "local_policy", "POLICY_DENIED", "gate")
             urls, profile_id = parse_request(self.rfile.read(int(length)), consumer)
             results = crawl(urls, profile_id, consumer_id)
-            self._send(
+            sent = self._send(
                 200,
                 {
                     "contract": RESULT_CONTRACT,
@@ -653,6 +682,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     "results": results,
                 },
             )
+            if not sent:
+                self._closed(diagnostic_id, consumer_id, 200)
+                return
             classes = ",".join(
                 r.get("error", {}).get("failure_class", r["outcome"]) for r in results
             )
@@ -671,10 +703,24 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 "diagnostic_id": diagnostic_id,
                 **error.body,
             }
-            self._send(error.http_status, body, error.body.get("retry_after_seconds"))
+            if not self._send(
+                error.http_status, body, error.body.get("retry_after_seconds")
+            ):
+                self._closed(diagnostic_id, consumer_id, error.http_status)
+                return
+            timing = ""
+            if (
+                error.http_status == 504
+            ):  # lets a 504 be matched to the crawler's own log
+                deadline = PROFILES.get(profile_id, {}).get("deadline_seconds", "-")
+                elapsed = round((time.monotonic() - self._started) * 1000)
+                timing = (
+                    f" profile={profile_id} deadline_s={deadline} elapsed_ms={elapsed}"
+                )
             print(
                 f"{diagnostic_id} consumer={consumer_id} status={error.http_status} "
-                f"origin={error.body['error_origin']} class={error.body['failure_class']}",
+                f"origin={error.body['error_origin']} class={error.body['failure_class']}"
+                + timing,
                 file=sys.stderr,
                 flush=True,
             )
@@ -690,7 +736,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 "failure_class": "UNCLASSIFIED",
                 "stage": "gate",
             }
-            self._send(500, body)
+            if not self._send(500, body):
+                self._closed(diagnostic_id, consumer_id, 500)
             # The type only: the message could echo request content.
             print(
                 f"{diagnostic_id} consumer={consumer_id} status=500 "

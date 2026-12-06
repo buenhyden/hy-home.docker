@@ -1,0 +1,49 @@
+groups:
+  # ============================================================================
+  # [12] Search and crawl gates (SPEC-0276 TSK-0044, D-OBS)
+  # ============================================================================
+  # hy_search_gate_requests_total is derived by Alloy (loki.process
+  # "search_gates") from the request lines the SearXNG, Firecrawl and Crawl4AI
+  # gates print; it is exported on Alloy's /metrics (job "alloy"). Firecrawl
+  # worker metrics are not scraped yet: firecrawl-api binds every port on all
+  # addresses, so a shared network would expose its unauthenticated API; a
+  # GET-/metrics-only proxy is stage 2 (TSK-0044).
+  # The thresholds are first proposals, to be adjusted from measured load (D-TUNE).
+  - name: search_gate_alerts
+    rules:
+      # [What] A gate answered 5xx: crawler or engine unavailable, or an
+      # unknown outcome (504) / 게이트 5xx 응답
+      - alert: SearchGateServerErrors
+        expr: sum by (service_name) (increase(hy_search_gate_requests_total{status_class="5xx"}[15m])) >= 3
+        for: 5m
+        labels:
+          severity: warning
+          domain: ai
+        annotations:
+          summary: '{{ $labels.service_name }} 5xx 응답 증가'
+          description: '최근 15분 동안 {{ $labels.service_name }}가 5xx를 {{ $value | humanize }}건 반환했습니다. Loki에서 같은 service_name의 class·origin과 진단 ID를 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0113-firecrawl.md'
+
+      # [What] Unauthenticated or rejected credentials at a gate / 인증 거부 급증
+      - alert: SearchGateAuthFailures
+        expr: sum by (service_name) (increase(hy_search_gate_requests_total{class="AUTH_REQUIRED"}[15m])) > 20
+        for: 5m
+        labels:
+          severity: warning
+          domain: security
+        annotations:
+          summary: '{{ $labels.service_name }} 인증 거부 급증'
+          description: '최근 15분 동안 인증 거부가 {{ $value | humanize }}건입니다. 자격 회전이나 잘못된 클라이언트 설정, 또는 무단 접근 시도일 수 있습니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0113-firecrawl.md'
+
+      # [What] SearXNG gate refusing searches over its budget / 검색 한도 초과 거부
+      - alert: SearchGateRateLimited
+        expr: sum by (service_name, consumer, limit) (increase(hy_search_gate_requests_total{status_class="4xx",limit!=""}[15m])) > 10
+        for: 5m
+        labels:
+          severity: info
+          domain: ai
+        annotations:
+          summary: '{{ $labels.consumer }} 검색이 {{ $labels.limit }} 한도로 거부됨'
+          description: '최근 15분 동안 {{ $labels.consumer }}의 검색이 {{ $labels.limit }}로 {{ $value | humanize }}건 거부됐습니다. 호출 간격 또는 POL-0110 배분을 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0110-searxng.md'

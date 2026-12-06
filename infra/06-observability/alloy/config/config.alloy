@@ -75,7 +75,71 @@ discovery.relabel "docker_logs_relabel" {
 loki.source.docker "default" {
   host       = "unix:///var/run/docker.sock"
   targets    = discovery.relabel.docker_logs_relabel.output
+  forward_to = [loki.process.search_gates.receiver]
+}
+
+// Search gate request lines (SPEC-0276 TSK-0044, D-OBS). The SearXNG, Firecrawl
+// and Crawl4AI gates print one logfmt line per request after a diagnostic ID:
+// `<id> consumer=… status=… origin=… class=… limit=… waited_ms=…`. Only bounded
+// values become labels (consumer, status class, error origin, failure class and
+// the 429 limit); the diagnostic ID stays in the line for correlation. The gates
+// never print the query, URL or credential. Counters are exported on Alloy's own
+// /metrics (job "alloy") as hy_search_gate_*; other log streams pass unchanged.
+loki.process "search_gates" {
   forward_to = [loki.write.local_loki.receiver]
+
+  stage.match {
+    selector = "{service_name=~\"searxng-gate|firecrawl-gate|crawl4ai-gate\"} |~ \" status=[0-9]{3}\""
+
+    stage.logfmt {
+      mapping = {
+        consumer  = "",
+        origin    = "",
+        class     = "",
+        limit     = "",
+        waited_ms = "",
+      }
+    }
+
+    stage.regex {
+      expression = " status=(?P<status_class>[1-5])[0-9]{2}"
+    }
+
+    stage.template {
+      source   = "status_class"
+      template = "{{ .Value }}xx"
+    }
+
+    stage.labels {
+      values = {
+        consumer     = "",
+        status_class = "",
+        origin       = "",
+        class        = "",
+        limit        = "",
+      }
+    }
+
+    stage.metrics {
+      metric.counter {
+        name              = "search_gate_requests_total"
+        prefix            = "hy_"
+        description       = "Search gate requests by consumer, status class, error origin, failure class and 429 limit."
+        match_all         = true
+        action            = "inc"
+        max_idle_duration = "24h"
+      }
+
+      metric.histogram {
+        name              = "search_gate_waited_milliseconds"
+        prefix            = "hy_"
+        description       = "Admission wait in the SearXNG gate."
+        source            = "waited_ms"
+        buckets           = [0, 100, 500, 1000, 2000, 4000, 6000]
+        max_idle_duration = "24h"
+      }
+    }
+  }
 }
 
 loki.write "local_loki" {

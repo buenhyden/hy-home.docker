@@ -9,6 +9,14 @@ same name as the tag's repository sets the expected version; without one, an
 unversioned tag gains the version as a prefix. Rows with neither source, or a
 build file chosen by a variable, are not covered.
 
+A composite tag ``<version>-<component><version>...[-r<n>]`` (the dev-pg
+``18.7-ts2.32.1-pgbackrest2.60.1-r1`` and mng-pg ``18.7-pgbackrest2.60.1``)
+keeps its leading version and ``-r`` rebuild counter and takes each component
+version from the one place its Dockerfile names it (COMPONENT_SOURCES). An
+unknown component, or a component the Dockerfile names with two versions, is
+not covered. A row without a build that runs a sibling's built image (a
+provision job) follows that sibling (expected_for).
+
 --check exits 1 on a stale tag; --write rewrites the Compose ``image:`` lines.
 Standard library only, so the Renovate post-upgrade step can run it as is.
 """
@@ -24,6 +32,14 @@ from pathlib import Path
 LEDGER = "infra/09-platform-ops/security-updates/update-ledger.json"
 TAG_VERSION = re.compile(r"^v?(\d+(?:\.\d+)+)")
 ARG = re.compile(r"^ARG\s+(\w+)=(\S+)", re.M)
+DOTTED = r"\d+(?:\.\d+)+"
+COMPOSITE = re.compile(rf"({DOTTED})((?:-[a-z]+{DOTTED})+)(-r\d+)?")
+COMPONENT = re.compile(rf"-([a-z]+)({DOTTED})")
+# Where each composite tag component's version is written in its Dockerfile.
+COMPONENT_SOURCES = {
+    "ts": re.compile(rf"timescale/timescaledb(?:-ha)?:v?({DOTTED})"),
+    "pgbackrest": re.compile(rf"pgbackrest/archive/refs/tags/release/({DOTTED})"),
+}
 
 
 def _name(ref):
@@ -44,6 +60,10 @@ def expected_image(root, row):
     if not path.is_file():
         return None
     text = path.read_text()
+    composite = COMPOSITE.fullmatch(tag)
+    if composite:
+        parts = _components(composite[2], text)
+        return parts and f"{repo}:{composite[1]}{parts}{composite[3] or ''}"
     args = dict(ARG.findall(text))
     version = _base_version(text, args, _name(image))
     if version is None:
@@ -51,6 +71,33 @@ def expected_image(root, row):
     current = TAG_VERSION.match(tag)
     rest = tag[current.end() :] if current else f"-{tag}"
     return f"{repo}:{version}{rest}"
+
+
+def _components(tail, text):
+    """Return the component suffix with Dockerfile versions, or None."""
+    parts = []
+    for name, _ in COMPONENT.findall(tail):
+        source = COMPONENT_SOURCES.get(name)
+        found = set(source.findall(text)) if source else set()
+        if len(found) != 1:
+            return None
+        parts.append(f"-{name}{found.pop()}")
+    return "".join(parts)
+
+
+def expected_for(root, row, rows):
+    """expected_image, or a built sibling's for a row that runs the same image."""
+    own = expected_image(root, row)
+    if own or row.get("build_source"):
+        return own
+    for other in rows:
+        if (
+            other.get("build_source")
+            and other["compose_file"] == row["compose_file"]
+            and other["current_declared"] == row["current_declared"]
+        ):
+            return expected_image(root, other)
+    return None
 
 
 def _base_version(text, args, name):

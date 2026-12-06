@@ -5,10 +5,12 @@ Runs the real gate handler on loopback with temporary secret files; no Docker.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import http.client
 import http.server
 import importlib.util
+import io
 import json
 import os
 import pathlib
@@ -488,6 +490,67 @@ class GateTests(unittest.TestCase):
         self.assertEqual(503, status)
         self.assert_error(payload, "local_policy", "SERVICE_UNAVAILABLE")
 
+    def _gone(self, headers, requestline, body=b""):
+        """Run one request through a handler whose client has disconnected."""
+
+        class Gone(io.RawIOBase):
+            writes = 0
+
+            def write(self, data):
+                Gone.writes += 1
+                raise BrokenPipeError(32, "Broken pipe")
+
+        handler = self.gate.Handler.__new__(self.gate.Handler)
+        handler.command = requestline.split(" ")[0]
+        handler.request_version, handler.requestline = "HTTP/1.1", requestline
+        handler.headers, handler.rfile, handler.wfile = (
+            headers,
+            io.BytesIO(body),
+            Gone(),
+        )
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            handler._handle()  # must not raise
+        return Gone.writes, err.getvalue().splitlines()
+
+    def test_client_gone_logs_one_outcome_line(self):
+        body = json.dumps({"urls": ["https://example.com/"]}).encode()
+        headers = {
+            "Authorization": f"Bearer {TOKENS['hermes']}",
+            "Content-Type": "application/json",
+            "Content-Length": str(len(body)),
+        }
+        writes, lines = self._gone(headers, "POST /crawl HTTP/1.1", body)
+        self.assertEqual(1, writes)  # no second (error) response attempt
+        self.assertEqual(1, len(lines), lines)
+        self.assertRegex(
+            lines[0],
+            r"^[0-9a-f]{32} consumer=hermes status=499 class=CLIENT_CLOSED "
+            r"ready_status=200 elapsed_ms=[0-9]+$",
+        )
+        self.assertNotIn("example.com", lines[0])
+
+    def test_gateway_timeout_logs_profile_deadline_and_elapsed(self):
+        FakeCrawler.reply = lambda body: None
+        deadline = self.gate.PROFILES["static"]["deadline_seconds"]
+        err = io.StringIO()
+        try:
+            self.gate.PROFILES["static"]["deadline_seconds"] = 1
+            with contextlib.redirect_stderr(err):
+                status, _, _ = self.call({"urls": ["https://example.com/"]})
+                # The gate logs after it sends, so the line can trail the response.
+                until = time.monotonic() + 2
+                while "status=504" not in err.getvalue() and time.monotonic() < until:
+                    time.sleep(0.01)
+        finally:
+            self.gate.PROFILES["static"]["deadline_seconds"] = deadline
+        self.assertEqual(504, status)
+        self.assertRegex(
+            err.getvalue(),
+            r"consumer=hermes status=504 origin=network class=UNKNOWN_OUTCOME "
+            r"profile=static deadline_s=1 elapsed_ms=[0-9]+",
+        )
+
 
 class DeclarationTests(unittest.TestCase):
     def test_route_admits_only_post_crawl_without_retry(self):
@@ -504,7 +567,7 @@ class DeclarationTests(unittest.TestCase):
             "gateway-machine-chain"
         ]
         self.assertEqual(["req-rate-limit"], machine["chain"]["middlewares"])
-        for name in ("crawl4ai", "crawl4ai-loopback", "crawl4ai-egress"):
+        for name in ("crawl4ai", "crawl4ai-egress"):
             self.assertEqual("false", services[name]["labels"]["traefik.enable"])
         self.assertEqual(
             {"crawl4ai_net", "crawl4ai_ingress_net"},
