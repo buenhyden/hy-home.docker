@@ -1,6 +1,6 @@
 ---
 title: "Cold Start and Reboot Runbook"
-version: "1.0.3"
+version: "1.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -334,6 +334,15 @@ Prometheus 시리즈 count나 pod Running만으로 클러스터 전체 건강을
 | 4. Owner unseal | 대화형, 소요 시간은 owner 입력 속도에 좌우 | **owner 확인 필요**; 현재 Task에 기록 |
 | 6. Wrapped SecretID 발급과 전달 | wrapping TTL 60초; 내부 SecretID 10분, 1회용 | wrap 만료 전에 시작 |
 | 7. hy-home.k8s 확인 | k3d 컨테이너 자체 기동 시간 문서화 안 됨 | **owner 확인 필요** |
+
+###### 엔진·daemon 재시작 뒤 의존 순서 재기동
+<!-- core-payload-level:4 -->
+
+Docker Engine이나 containerd를 재시작한 뒤에는 모든 컨테이너가 HDD에서 한꺼번에 올라와 IO 압력이 크게 오른다. 2026-12-06 Docker Engine 패키지 갱신(D-UPGRADE W4) 뒤 재시작 폭주가 있었다: `oauth2-proxy` 11회, `gatus` 11회, `kafbat-ui` 7회, `firecrawl-api` 5회. 같은 IO 압력에서 첫 `agent-restart`는 `rolled_back`으로 끝났다. 다음 순서로 기동을 확인한다.
+
+1. 공유 DB와 Valkey(`mng-pg`, `dev-pg`, `mng-valkey`, `dev-valkey`)가 `healthy`인지 먼저 확인한다.
+2. 그다음 소비자(`oauth2-proxy`, `gatus`, `kafbat-ui`, `firecrawl-api` 등)를 확인한다. 재시작을 반복하는 소비자는 의존 대상이 `healthy`가 된 뒤 그 서비스만 다시 시작한다.
+3. OpenBao는 4단계 unseal로 연다. IO 압력(`/proc/pressure/io`의 `some avg10`)이 약 40 아래로 내려간 뒤 6단계 RUN-0103 `agent-restart`를 실행한다. 압력이 계속 높으면 k3d 클러스터를 잠시 멈춘 뒤 실행하고 다시 시작한다.
 
 ##### Stop Conditions
 

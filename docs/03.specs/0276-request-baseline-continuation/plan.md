@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.51.0
+version: 0.52.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -113,10 +113,11 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W47 | Observe the search services from their real surfaces: gate log metrics, search and host rules, dashboard, isolated NuQ restore; no network shared with the Firecrawl API | None | TSK-0044 | rule files, Alloy configs, dashboard, Grafana README, Firecrawl stack test | AC-0048 | C-48 |
 | W48 | D-TUNE stage 1: reconcile the service population, compare declared and running limits, take a read-only baseline, decide each running service, and prepare a draft PR of measured CPU-limit changes | None | TSK-0045 | TSK-0045; draft PR #1504 (airflow and observability Compose files) | AC-0049 | C-49 |
 | W49 | Wire n8n main and worker to the three gates and add reusable search and collect workflows with a guarded Firecrawl cloud fallback | W45 | TSK-0046 | `infra/07-workflow/n8n/docker-compose.yml`, `infra/07-workflow/n8n/workloads/search-tools/`, `tests/validation/test_n8n_search_tools.py` | AC-0050 | C-50 |
+| W51 | Classify the 16 Claude Code and Codex access rows, add the fixed-origin agent helper with the self-hosted-first Firecrawl fallback and its budget guard, and design the per-consumer credentials and the agent-to-n8n boundary (D-AGENT stage 1) | None | TSK-0048 | `scripts/lib/ops/agent_service_call.py`, `scripts/operations/agent-service-call.py`, tests, script manifest, workflow contract | AC-0052 | C-52 |
 
 ##### Dependency Edges
 
-W1 to W49 are independent except W36, which builds on W34, W38, which builds on W36, and W49, which merges only after the W3 n8n upgrade of W45. Rollback is reverting each merge commit.
+W1 to W51 are independent except W36, which builds on W34, W38, which builds on W36, and W49, which merges only after the W3 n8n upgrade of W45. Rollback is reverting each merge commit.
 
 #### Verification Plan
 
