@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.1.2"
+version: "0.1.3"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -265,6 +265,7 @@ These are named only; nothing is implemented for another owner:
 | E08 | AC-0046 | W45 | observation | W0a, owner-approved, 2026-12-06 00:58:30 to 01:05:11 UTC at `ea6be9c78` | Compose 5.8.1, Prometheus API | `docker compose up -d --no-deps alertmanager mng-valkey-exporter dev-valkey-exporter`; `docker inspect`; Alertmanager `/api/v2/silences`; Prometheus `/api/v1/targets` and `redis_up` | 0 | PASS | alertmanager v0.35.1 `sha256:4e3d029e…`, both exporters v1.99.0 `sha256:7c3fbd30…`, all healthy, targets up, `redis_up` 1 and 1, silences 3 (2 active) before and after | true | - |
 | E09 | AC-0046 | W45 | observation | D-STORAGE t0 retake, 2026-12-06 10:07:16 KST | Python 3.12 | `python3 scripts/operations/storage-write-rate.py collect ~/.local/state/hy-home/storage-write-rate/2026-12-06b t0` | 0 | PASS | 71 containers, boot `5bcc7d1b`, IO some avg60 18.5 at capture; G0 is now t1 at or after 2026-12-07 10:08 KST | true | - |
 | E10 | AC-0046 | W45 | observation | Release notes of every remaining target; n8n v3.0 breaking-changes page; `n8nio/n8n:3.4.4` and `n8nio/runners:3.4.4` by digest; n8n database read-only | gh API, docker CLI, psql | `gh api repos/<repo>/releases/tags/<tag>`; `gh api repos/n8n-io/n8n-docs/contents/docs/changelog/v30-breaking-changes.md`; `docker run --rm --network none <image>` version and path checks; read-only `workflow_entity` node-type scan | 0 | PASS | Compatibility tables above: n8n needs `OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS` removed and OpsflowSmtp rebuilt on `n8n-workflow` 3.4.2; no other target touches this repository's configuration | true | - |
+| E11 | AC-0046 | W45 | automated | Throwaway `dupg-pg` (postgres:18.7-alpine) and `dupg-n8n:3.4.4` built from this branch's `dev.Dockerfile`, internal network, generated throwaway DB password and encryption key, the tracked `hermes-blog-ingestion/workflow.json`; all removed afterwards | docker CLI 29.10.1 | `hyhome/n8n:2.49.7-local n8n import:workflow`; `dupg-n8n:3.4.4 n8n export:workflow --all` (runs migrations); `n8n start` with `EXECUTIONS_MODE=regular` | 0 | PASS | Image build passed its own assertions (n8n 3.4.4, OpsflowSmtp loads, `n8n-workflow` peer 3.4.2) in 27.5 min under IO pressure. 2.49.7 schema 370 migrations; 3.4.4 added 21 (391) in 83 s with the workflow and its `versionId` intact; 3.4.4 ready in 56 s; warnings only for the test's internal runner mode. Limit: the workflow could not be published on 2.49.7 without its `httpHeaderAuth` credential, so keeping `activeVersionId` across the migration is not exercised, and no real data was used | true | - |
 
 ##### Resolution Links
 
@@ -276,13 +277,13 @@ E04 resolves E03 with the same suite after the change. E02 stays a recorded non-
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0046 | accept | pending | E01,E04,E05,E06,E07,E08,E09,E10 | #remaining-conditions | - | @buenhyden | - |
+| AC-0046 | accept | pending | E01,E04,E05,E06,E07,E08,E09,E10,E11 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
 - n8n 3.4.4 (W3) waits until 12-11 17:19 KST and SearXNG until 12-11 22:07 KST.
 - W4 and W0a are applied (E07, E08). The next gate G0 is t1 at or after 2026-12-07 10:08 KST.
-- W3 needs the isolated migration test on real data: an owner-run restore of the n8n database into a throwaway PostgreSQL (the pgBackRest repository is encrypted with a secret cipher), then `dupg-n8n` 3.4.4 against it.
+- W3 has a synthetic migration test (E11: schema migrations and start-up pass, `activeVersionId` not exercised). It still needs the isolated test on real data: an owner-run restore of the n8n database into a throwaway PostgreSQL (the pgBackRest repository is encrypted with a secret cipher), then `dupg-n8n` 3.4.4 against it.
 - Stage 2: one source pin PR per wave after its earliest time, each passing the release-age gate on the exact digest and rebinding the ledger.
 - Stage 3: each wave's live apply after G0 to G2, with owner approval at the merged SHA. W4 is owner-run.
 - PG 19 and DCGM 4.10.0 stay held until their resume conditions.

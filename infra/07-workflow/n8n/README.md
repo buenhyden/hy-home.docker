@@ -1,13 +1,13 @@
 ---
 title: "n8n 워크플로 자동화"
-version: "2.1.5"
+version: "2.1.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-06"
 created: "2025-11-12"
 ---
 
