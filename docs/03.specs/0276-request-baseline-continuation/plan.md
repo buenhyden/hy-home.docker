@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.52.0
+version: 0.53.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -118,7 +118,7 @@ SPEC-0212 Task files touched by W1; no runtime state.
 
 ##### Dependency Edges
 
-W1 to W51 are independent except W36, which builds on W34, W38, which builds on W36, and W49, which merges only after the W3 n8n upgrade of W45. Rollback is reverting each merge commit.
+W1 to W52 are independent except W36, which builds on W34, W38, which builds on W36, and W49, which merges only after the W3 n8n upgrade of W45. Rollback is reverting each merge commit.
 
 #### Verification Plan
 
