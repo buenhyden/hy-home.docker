@@ -172,7 +172,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const CLOUD_CREDIT_LIMIT = 400;\nconst row = $input.first().json || {};\nconst used = Number(row.used ?? 0);\nif (row.exhausted === true || used >= CLOUD_CREDIT_LIMIT) {\n  throw new Error(`CLOUD_BUDGET_EXHAUSTED used=${used} limit=${CLOUD_CREDIT_LIMIT}`);\n}\nreturn [{ json: { used_after: used + 1, urls: $('Validate URLs').first().json.urls } }];"
+        "jsCode": "const CLOUD_CREDIT_LIMIT = 150;\nconst row = $input.first().json || {};\nconst used = Number(row.used ?? 0);\nif (row.exhausted === true || used >= CLOUD_CREDIT_LIMIT) {\n  throw new Error(`CLOUD_BUDGET_EXHAUSTED used=${used} limit=${CLOUD_CREDIT_LIMIT}`);\n}\nreturn [{ json: { used_after: used + 1, urls: $('Validate URLs').first().json.urls } }];"
       },
       "name": "Budget Check",
       "type": "n8n-nodes-base.code",

@@ -162,7 +162,9 @@ class SearchToolsContract(unittest.TestCase):
         )["parameters"]["jsCode"]
         for row, ok in [
             ({"used": 0}, True),
-            ({"used": 400}, False),
+            ({"used": 149}, True),
+            # n8n's share of the shared free Firecrawl cloud key (decision K).
+            ({"used": 150}, False),
             ({"used": 3, "exhausted": True}, False),
         ]:
             program = (
