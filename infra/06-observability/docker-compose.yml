@@ -155,7 +155,7 @@ services:
     extends:
       file: ../common-optimizations.yml
       service: template-stateful-high
-    image: hy/loki:3.7.10-seaweedfs
+    image: hy/loki:3.7.11-seaweedfs
     build:
       context: ./loki
       dockerfile: Dockerfile
@@ -750,7 +750,7 @@ services:
     extends:
       file: ../common-optimizations.yml
       service: template-infra-med
-    image: grafana/pyroscope:2.4.4@sha256:288da0b9b73193b5aee0843b6f1f5d033ee697d4afa280efb95de338d1409870
+    image: grafana/pyroscope:2.5.1@sha256:ffa320ec820b7d0b3c4f043d50c322172a7efad3c66a2eb3e2b3d18b9f58ecbd
     container_name: pyroscope
     hostname: pyroscope
     # Writes a data directory owned by the host group (common-optimizations.exceptions.json).
@@ -879,7 +879,7 @@ services:
       file: ../common-optimizations.yml
       service: template-host-observer-med
 
-    image: nvcr.io/nvidia/k8s/dcgm-exporter:4.9.0@sha256:2490e1dfb5baaee6765ef2841813af7d978bb459a566c22c326a8fc27c64eea9
+    image: nvcr.io/nvidia/k8s/dcgm-exporter:4.10.0@sha256:6cb85cec88759cd5c71565db2dc9b77588ab3a43981bdc87ac5258589bdee1ed
     container_name: dcgm-exporter
     hostname: dcgm-exporter
 

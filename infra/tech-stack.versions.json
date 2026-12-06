@@ -299,7 +299,7 @@
         "hy/loki": "local-custom"
       },
       "images": [
-        "hy/loki:3.7.10-seaweedfs"
+        "hy/loki:3.7.11-seaweedfs"
       ],
       "compose_files": [
         "infra/06-observability/docker-compose.yml"
@@ -308,7 +308,7 @@
         {
           "compose_file": "infra/06-observability/docker-compose.yml",
           "images": [
-            "hy/loki:3.7.10-seaweedfs"
+            "hy/loki:3.7.11-seaweedfs"
           ]
         }
       ]
@@ -439,7 +439,7 @@
         "amir20/dozzle": "external"
       },
       "images": [
-        "amir20/dozzle:v11.5.0@sha256:74600d62dd73a72a5d36fbd0c98af649203df921d74310b7ed383ef63392358e"
+        "amir20/dozzle:v11.6.1@sha256:9acf3d1fbaa75807432d9c88a66f237b276e587cf02d6b0bcb7cfa8df569f56d"
       ],
       "compose_files": [
         "infra/06-observability/dozzle/docker-compose.yml"
@@ -448,7 +448,7 @@
         {
           "compose_file": "infra/06-observability/dozzle/docker-compose.yml",
           "images": [
-            "amir20/dozzle:v11.5.0@sha256:74600d62dd73a72a5d36fbd0c98af649203df921d74310b7ed383ef63392358e"
+            "amir20/dozzle:v11.6.1@sha256:9acf3d1fbaa75807432d9c88a66f237b276e587cf02d6b0bcb7cfa8df569f56d"
           ]
         }
       ]
@@ -615,7 +615,7 @@
         "grafana/pyroscope": "external"
       },
       "images": [
-        "grafana/pyroscope:2.4.4@sha256:288da0b9b73193b5aee0843b6f1f5d033ee697d4afa280efb95de338d1409870"
+        "grafana/pyroscope:2.5.1@sha256:ffa320ec820b7d0b3c4f043d50c322172a7efad3c66a2eb3e2b3d18b9f58ecbd"
       ],
       "compose_files": [
         "infra/06-observability/docker-compose.yml"
@@ -624,7 +624,7 @@
         {
           "compose_file": "infra/06-observability/docker-compose.yml",
           "images": [
-            "grafana/pyroscope:2.4.4@sha256:288da0b9b73193b5aee0843b6f1f5d033ee697d4afa280efb95de338d1409870"
+            "grafana/pyroscope:2.5.1@sha256:ffa320ec820b7d0b3c4f043d50c322172a7efad3c66a2eb3e2b3d18b9f58ecbd"
           ]
         }
       ]
@@ -1313,7 +1313,7 @@
         "nvcr.io/nvidia/k8s/dcgm-exporter": "external"
       },
       "images": [
-        "nvcr.io/nvidia/k8s/dcgm-exporter:4.9.0@sha256:2490e1dfb5baaee6765ef2841813af7d978bb459a566c22c326a8fc27c64eea9"
+        "nvcr.io/nvidia/k8s/dcgm-exporter:4.10.0@sha256:6cb85cec88759cd5c71565db2dc9b77588ab3a43981bdc87ac5258589bdee1ed"
       ],
       "compose_files": [
         "infra/06-observability/docker-compose.yml"
@@ -1322,7 +1322,7 @@
         {
           "compose_file": "infra/06-observability/docker-compose.yml",
           "images": [
-            "nvcr.io/nvidia/k8s/dcgm-exporter:4.9.0@sha256:2490e1dfb5baaee6765ef2841813af7d978bb459a566c22c326a8fc27c64eea9"
+            "nvcr.io/nvidia/k8s/dcgm-exporter:4.10.0@sha256:6cb85cec88759cd5c71565db2dc9b77588ab3a43981bdc87ac5258589bdee1ed"
           ]
         }
       ]
