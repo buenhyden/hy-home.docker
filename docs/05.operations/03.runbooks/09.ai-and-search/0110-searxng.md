@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Recovery Runbook"
-version: "2.7.1"
+version: "2.8.0"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -87,8 +87,8 @@ n8n 재생성이 함께 필요하다.
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | 진단: config, ps, logs, health를 확인한다 | `searxng`가 healthy이고 `127.0.0.1:8890->8080` 게시가 보인다 | Stop Conditions에 따라 @buenhyden에게 escalation |
-| 2 | 진단: 호스트에서 JSON API를 호출한다 | JSON 응답과 `results` 필드 | 403이면 `search.formats`, 빈 결과면 출구를 확인한다 |
+| 1 | 진단: config, ps, logs, health를 확인한다 | `searxng`가 healthy이고 호스트 포트 게시가 없다 | Stop Conditions에 따라 @buenhyden에게 escalation |
+| 2 | 진단: 컨테이너 안에서 JSON API를 호출한다 | JSON 응답과 `results` 필드 | 403이면 `search.formats`, 빈 결과면 출구를 확인한다 |
 | 3 | 승인된 기동·재생성: `searxng`만 대상으로 한다 | healthy와 JSON 응답 | 이전 선언으로 되돌린다 |
 | 4 | 소비자 연결·해제: 정책 소비자 표와 테스트 목록을 같은 변경에서 갱신한다 | 계약 테스트 통과 | 변경을 되돌린다 |
 | 5 | 제거 승인 시: 소비자를 먼저 해제하고 include와 문서를 정리한다 | 소비자가 남지 않음 | 중단하고 escalation |
@@ -112,10 +112,10 @@ n8n 재생성이 함께 필요하다.
 
    Traefik route는 소비자 사용자 이름(`hermes` 또는 `openclaw`)과 그 비밀번호 파일(`AI-023`·`AI-024`) 값을 담은 권한 0600의 netrc 파일로 확인한다. 비밀번호를 명령 인자에 넣지 않는다: `curl -fsS --netrc-file <netrc> 'https://searxng.${DEFAULT_URL}/search?q=test&format=json'`. 자격 증명 없는 `/search`는 SSO로 넘어가고, 틀린 자격 증명은 401이다.
 
-   호스트에서 JSON API를 확인한다. 검색어는 무해한 고정 값만 쓴다.
+   컨테이너 안에서 JSON API를 확인한다(호스트 포트는 게시하지 않는다). 검색어는 무해한 고정 값만 쓴다.
 
    ```bash
-   curl -fsS 'http://127.0.0.1:8890/search?q=test&format=json' | python3 -c 'import json,sys; print(len(json.load(sys.stdin)["results"]))'
+   docker exec searxng /usr/local/searxng/.venv/bin/python -c "import json,urllib.request; print(len(json.load(urllib.request.urlopen('http://127.0.0.1:8080/search?q=test&format=json', timeout=15))['results']))"
    ```
 
 3. 승인을 받은 뒤 기동하거나 재생성한다.
@@ -295,7 +295,7 @@ n8n 재생성이 함께 필요하다.
 ###### Service Checks
 <!-- core-payload-level:4 -->
 
-`searxng`가 healthy이고, `docker port searxng`가 `127.0.0.1:8890`만 보이며, 호스트
+`searxng`가 healthy이고, `docker port searxng`가 아무것도 보이지 않으며, 컨테이너 안
 JSON 호출이 결과를 반환한다. n8n Assistant 검색은 n8n 쪽에서 별도로 확인한다.
 
 ###### Evidence
@@ -307,7 +307,6 @@ JSON 호출이 결과를 반환한다. n8n Assistant 검색은 n8n 쪽에서 별
 
 이 런북이 아직 관찰하지 못한 항목은 다음과 같다.
 
-- 호스트 Hermes가 `searxng-api`로 옮긴 뒤의 검색 성공과 `127.0.0.1:8890` 제거: D-CLIENT(`D-SEARX-H01`).
 - 실제 엔진의 CAPTCHA를 SSH SOCKS로 푼 기록은 아직 없다.
 - 이름을 바꾼 `search_net`에 n8n main이 합류한 상태의 Assistant 검색: n8n 재생성 뒤 확인이 필요하다.
 

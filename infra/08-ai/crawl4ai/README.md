@@ -1,6 +1,6 @@
 ---
 title: "Crawl4AI 웹 크롤러"
-version: "2.1.0"
+version: "2.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -46,7 +46,7 @@ Crawl4AI는 요청에 따라 임의의 URL을 가져오므로 서버 측 요청 
 검사와 untrusted 요청 본문 제한을 수정한 공식 보안 릴리스를 소스로 선택합니다.
 기존 격리 성공은 이전 이미지 입력의 역사이며 새 후보의 성공이 아닙니다. 새
 후보의 실제 TLS·SSRF·cache·응답 schema 검증과 HOME 실행은 NOT_RUN입니다.
-현재 consumer는 Hermes 리서치 수집의 대체 경로이며, `crawl4ai-loopback`이 `127.0.0.1:11235`를 `crawl4ai:11235`로만 전달합니다(POL-0091). 참조 adapter는 URL·cache mode·page timeout만 전달합니다. 사용자 결정 Q07에 따라 다른 호스트·프로그램용 기계 API는 `crawl4ai-gate`가 `https://crawl4ai.hy.home.arpa`의 `POST /crawl`만 받아 소비자별 bearer로 인증하고, upstream 토큰은 gate만 가집니다(SPEC-0276 TSK-0032). Hermes가 이 경로로 옮기고 loopback 소비자가 0이 되면 D-CLIENT가 `crawl4ai-loopback`을 정리합니다.
+사용자 결정 Q07에 따라 다른 호스트·프로그램용 기계 API는 `crawl4ai-gate`가 `https://crawl4ai.hy.home.arpa`의 `POST /crawl`만 받아 소비자별 bearer로 인증하고, upstream 토큰은 gate만 가집니다(SPEC-0276 TSK-0032). 서버 B의 Hermes 리서치 수집도 이 경로를 씁니다. 서버 A의 Hermes용 loopback 전달기 `crawl4ai-loopback`(`127.0.0.1:11235`)은 전환 뒤 없앴습니다(SPEC-0276 TSK-0036).
 토큰·internal 망·gateway·읽기 전용 root·tmpfs·사용자·자원 제한은 유지합니다.
 
 ###### Audience
@@ -68,7 +68,6 @@ Crawl4AI는 요청에 따라 임의의 URL을 가져오므로 서버 측 요청 
 ├── docker-compose.yml  # crawl4ai, crawl4ai-egress and their three networks
 ├── egress_gateway.py   # DNS relay and forward proxy run by crawl4ai-egress
 ├── crawl4ai_gate.py    # consumer-authenticated POST /crawl gate behind Traefik
-├── loopback_forwarder.py # 127.0.0.1:11235 forwarder for host consumers
 └── README.md
 ```
 
@@ -77,7 +76,6 @@ Crawl4AI는 요청에 따라 임의의 URL을 가져오므로 서버 측 요청 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | 크롤링 API `crawl4ai:11235` (`crawl4ai_net`) | `crawl4ai` | `crawl4ai_net`에 승인 추가된 소비자(현재 Hermes 리서치 수집 대체 경로) | `crawl4ai_api_token` Bearer 토큰을 요구하며 페이지를 렌더링해 Markdown을 반환한다 | 복구는 RUN-0091을 따른다 |
-| Loopback 전달 `127.0.0.1:11235` | `crawl4ai-loopback` | Hermes 리서치 수집 | `127.0.0.1:11235`를 `crawl4ai:11235`로만 전달하며 참조 adapter는 URL·cache mode·page timeout만 보낸다 | Compose 헬스체크가 포트 11235 TCP 연결을 확인한다 |
 | 기계 API `https://crawl4ai.hy.home.arpa/crawl` (`crawl4ai-api`) | `crawl4ai-gate` | Hermes·OpenClaw·n8n worker(소비자별 bearer, D-CLIENT·D-N8N이 연결) | `POST /crawl`만, 본문은 `urls`(공개 http(s) 1~5개)와 서버 소유 `profile_id`; 결과는 URL별 `outcome`과 `web-access-error/1` 오류; Traefik retry 없음 | 무토큰·폐기 401, 다른 경로·방법·필드 404/405/400, 소비자 목록 누락 503(닫힌 실패), 응답 유실 504 `UNKNOWN_OUTCOME` |
 | Health `GET /health` | `crawl4ai` | Compose healthcheck | 설계상 인증 없이 API 응답 여부만 증명한다 | 브라우저 렌더링은 증명하지 않으며 복구는 RUN-0091을 따른다 |
 | Egress gateway `10.250.200.2:3128` 및 DNS 중계 | `crawl4ai-egress` | `crawl4ai`(`dns`와 `CRAWL4AI_UPSTREAM_PROXY`) | 전역 IPv4의 80·443만 허용하고 AAAA에는 빈 응답을 주며 확인한 주소로만 연결한다 | IPv6는 모두 거절하며 Compose 헬스체크가 `10.250.200.2:3128` TCP 연결을 확인한다 |
@@ -98,7 +96,7 @@ Crawl4AI는 요청에 따라 임의의 URL을 가져오므로 서버 측 요청 
 ###### Security Boundary
 <!-- core-payload-level:4 -->
 
-`crawl4ai`는 internal 네트워크에만 참여해 호스트 포트·Traefik 라우트가 없고, 외부로 나가는 길은 전역 IPv4의 80·443만 허용하는 `crawl4ai-egress` gateway 하나뿐입니다. API는 Docker Secret `crawl4ai_api_token`의 Bearer 토큰을 요구하며 값은 저장소에 두지 않습니다. 이 서비스에는 `crawl4ai-loopback`이 `127.0.0.1:11235`만 전달합니다.
+`crawl4ai`는 internal 네트워크에만 참여해 호스트 포트·Traefik 라우트가 없고, 외부로 나가는 길은 전역 IPv4의 80·443만 허용하는 `crawl4ai-egress` gateway 하나뿐입니다. API는 Docker Secret `crawl4ai_api_token`의 Bearer 토큰을 요구하며 값은 저장소에 두지 않습니다. 호스트 포트는 게시하지 않습니다.
 
 #### Usage
 
@@ -143,7 +141,7 @@ Apache 2.0 본문과 별도의 공개 사용·배포 출처 표시 조건을 포
 ###### Observability and Recovery
 <!-- core-payload-level:4 -->
 
-Compose 헬스체크가 `crawl4ai`(`GET /health`), loopback 전달 서비스(포트 11235 TCP 연결)와 `crawl4ai-egress`(`10.250.200.2:3128` TCP 연결)에 선언되어 있습니다. `/health`는 API 응답만 증명하고 브라우저 렌더링은 증명하지 않으며, 복구는 `docs/05.operations/03.runbooks/09.ai-and-search/0091-crawl4ai.md`(RUN-0091)를 따릅니다.
+Compose 헬스체크가 `crawl4ai`(`GET /health`), `crawl4ai-gate`와 `crawl4ai-egress`(`10.250.200.2:3128` TCP 연결)에 선언되어 있습니다. `/health`는 API 응답만 증명하고 브라우저 렌더링은 증명하지 않으며, 복구는 `docs/05.operations/03.runbooks/09.ai-and-search/0091-crawl4ai.md`(RUN-0091)를 따릅니다.
 
 ## 적용과 확인
 

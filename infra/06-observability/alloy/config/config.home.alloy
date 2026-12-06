@@ -270,8 +270,8 @@ otelcol.receiver.otlp "quality" {
 // Hermes exports traces, logs and metrics over OTLP/HTTP to this authenticated
 // receiver. Hermes on server B (native Windows) reaches it through the Traefik
 // route hermes-otlp.<domain> (source allowlist plus this bearer; SPEC-0276
-// TSK-0036). The host-loopback publication 127.0.0.1:4320 serves the Linux
-// Hermes on A only until the cutover, then it is removed.
+// TSK-0036). The former host-loopback publication 127.0.0.1:4320 for the Linux
+// Hermes was removed after the cutover; this receiver is unpublished.
 // Traces join the Tempo path below; logs go to Loki; metrics keep only a
 // bounded label set and a service_name of hermes-agent (hermes-otel plugin),
 // hermes-gateway (built-in exporter) or hermes-research (research-report plugin:

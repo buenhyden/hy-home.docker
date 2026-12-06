@@ -1,6 +1,6 @@
 ---
 title: "D-WDB Windows Database Access Task"
-version: "0.4.2"
+version: "0.4.3"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -135,7 +135,7 @@ E03 resolves E02 with the same suite after the jobs were added. E10 resolves E08
 - Idempotence: the owner's rerun of both jobs (E13) and two fixture reruns (E20) left identical grants.
 - Owner-approved hardening (2026-12-06), source in this branch: mng `postgres` loses PUBLIC TEMP (CONNECT stays), and both jobs fail closed if a reader can connect to and create temp tables in any database (E18 to E21). Live apply is the owner's rerun of both jobs at the merged SHA, after which E21's pair check must show no CONNECT-and-TEMP pair.
 - Residual: a PUBLIC-EXECUTE `SECURITY DEFINER` function that writes would let a reader write (E20); none exists today in the nine reachable databases (E21). A blanket EXECUTE revoke needs an impact study per database and is not part of this change; RUN-0028 and RUN-0100 carry the audit query.
-- D-WLAN-H01 (the D-WLAN handoff to D-WDB, raised in TSK-0038, which is terminal) is closed in the interface ledger: DB-A01 and DB-A02 passed over the owner-chosen SSH tunnel (E10, E12; AC-0043 accepted) and the LAN TCP database route is deferred to named future apps. The same change brings the ledger's `searxng-api` row and D-SEARX-H01 to the 2026-12-06 state (per-user Basic, 15/min global budget; TSK-0043 E06, E07); D-SEARX-H01 stays open only for removing the 127.0.0.1:8890 publication. `check-interface-policy.py` reports 0 violations and `tests.validation.test_interface_policy` and `test_lan_access` pass.
+- D-WLAN-H01 (the D-WLAN handoff to D-WDB, raised in TSK-0038, which is terminal) is closed in the interface ledger: DB-A01 and DB-A02 passed over the owner-chosen SSH tunnel (E10, E12; AC-0043 accepted) and the LAN TCP database route is deferred to named future apps. The same change brings the ledger's `searxng-api` budget text to the 2026-12-06 state (per-user Basic, 15/min global budget; TSK-0043 E06, E07); D-SEARX-H01 itself was closed by PR #1501. `check-interface-policy.py` reports 0 violations and `tests.validation.test_interface_policy` and `test_lan_access` pass.
 - Owner-approved rotation (2026-12-06): the owner rotates both reader passwords after the merge with RUN-0028 and RUN-0100, then checks the internal apps, pgBackRest and the exporters.
 
 #### Handoff
