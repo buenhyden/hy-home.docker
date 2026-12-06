@@ -1,0 +1,166 @@
+{
+  "id": "hyhSearxngSrch01",
+  "name": "Search Tools: SearXNG Search",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\"query\": \"example\", \"limit\": 5}"
+      },
+      "name": "Called By Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "called-by-workflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "const q = String($input.first().json.query ?? '').trim();\nconst limit = Math.min(Math.max(Number($input.first().json.limit ?? 5) || 5, 1), 10);\nif (!q || q.length > 400) throw new Error('query must be 1..400 characters');\nreturn [{ json: { query: q, limit } }];"
+      },
+      "name": "Validate Query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "id": "validate-query"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://searxng.hy.home.arpa/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {
+          "timeout": 20000,
+          "allowUnauthorizedCerts": false,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.query }}"
+            },
+            {
+              "name": "format",
+              "value": "json"
+            }
+          ]
+        }
+      },
+      "name": "SearXNG Gate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "id": "searxng-gate",
+      "retryOnFail": false,
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nconst status = Number(r.statusCode ?? 0);\nconst h = r.headers || {};\nlet body = r.body;\nif (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }\nbody = body || {};\nconst ra = Number(h['retry-after']);\nconst base = {\n  provider: 'searxng',\n  http_status: status,\n  diagnostic_id: h['x-diagnostic-id'] || body.diagnostic_id || null,\n  error_origin: body.error_origin ?? null,\n  failure_class: body.failure_class ?? null,\n  retry_after_seconds: Number.isFinite(ra) ? ra : (body.retry_after_seconds ?? null),\n};\nlet outcome = 'failed';\nif (status >= 200 && status < 300) outcome = 'ok';\nelse if (status === 429) outcome = 'deferred';\nelse if (status === 401 || status === 403) outcome = 'refused';\nelse if (status === 0 || status === 499 || status === 504) outcome = 'unknown';\nreturn [{ json: { ...base, outcome, body: outcome === 'ok' ? body : undefined } }];"
+      },
+      "name": "Classify Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "id": "classify-reply"
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nif (r.outcome !== 'ok') return [{ json: { ...r, results: [] } }];\nconst limit = $('Validate Query').first().json.limit;\nconst results = (r.body.results || []).slice(0, limit).map(x => ({\n  url: x.url, title: x.title ?? '', snippet: x.content ?? '', source: (x.engines || [x.engine]).filter(Boolean),\n}));\nreturn [{ json: { provider: r.provider, outcome: 'ok', diagnostic_id: r.diagnostic_id, collected_at: new Date().toISOString(), results } }];"
+      },
+      "name": "Normalize Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "normalize-results"
+    }
+  ],
+  "connections": {
+    "Called By Workflow": {
+      "main": [
+        [
+          {
+            "node": "Validate Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Query": {
+      "main": [
+        [
+          {
+            "node": "SearXNG Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SearXNG Gate": {
+      "main": [
+        [
+          {
+            "node": "Classify Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Reply": {
+      "main": [
+        [
+          {
+            "node": "Normalize Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "executionTimeout": 30,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": [
+    {
+      "name": "hy-home-search-tools"
+    }
+  ]
+}
