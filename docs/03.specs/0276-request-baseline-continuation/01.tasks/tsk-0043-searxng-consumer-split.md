@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Consumer Split Task"
-version: "0.1.1"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -109,6 +109,8 @@ The Traefik middleware `searxng-api-auth` and its users file `INFRA-008` stay. T
 | E03 | AC-0047 | W46 | observation | Throwaway SearXNG on the pinned image, 2026-12-06 01:05–01:08Z | docker, the image's Python | Owner-test queries with `engines=<name>` | 0 | PASS | Engine table above | true | - |
 | E04 | AC-0047 | W46 | observation | New `settings.yml`, network-less throwaway container | docker | `GET /config` | 0 | PASS | naver, yandex, mojeek enabled | true | - |
 | E05 | AC-0047 | W46 | automated | Branch head | Python 3.12, ruff | `python -m unittest tests.validation.test_searxng_gate tests.validation.test_p02_service_contracts`; ruff | 0 | PASS | 69 tests; ruff clean | true | - |
+| E06 | AC-0047 | W46 | observation | HOME after the owner's apply at `69a91bf02`, 2026-12-06 10:44 KST | docker CLI, the image's Python | `docker inspect`; `sha256sum` of the mounted gate and settings files; gate `TOTAL` and `LIMITS`; SearXNG `GET /config` | 0 | PASS | Owner added the `hermes` and `openclaw` htpasswd users (RUN-0110 step 6; `cut -d: -f1` printed searxng-api, hermes, openclaw) and recreated Traefik at 10:36:57 KST. The first `up -d` without `--force-recreate` kept the old files (10:39 KST: gate `24524d43…`, settings `599b423e…`); the owner's rerun with `--force-recreate` started `searxng` at 10:41:14 and `searxng-gate` at 10:42:16 KST, both healthy, gate `41231a81…` and settings `7670a189…` equal to main, `TOTAL (15, 6, 3)`, `hermes (9, 4, 2)`, `openclaw (6, 2, 1)`, naver, yandex and mojeek enabled | true | - |
+| E07 | AC-0047 | W46 | observation | B (Windows .22) one owner-test search through each proxy, 2026-12-06 02:35 UTC; owner tests, excluded from operations counts | B report and A gate and Traefik logs | Match of each `X-Diagnostic-Id` in the `searxng-gate` log | 0 | PASS | `302e258f596745369e5ac02131cb6a0d` (Hermes, 8889): `consumer=hermes`, 200, `PARTIAL_SUCCESS`, 48 results, `engine_failures=UPSTREAM_UNAVAILABLE`, `waited_ms=0`, Traefik 02:35:12 UTC 4650 ms. `e31c004f0a934f568740f243b9d7d9c2` (OpenClaw, 8891): `consumer=openclaw`, 200, `SUCCEEDED`, 48 results, `waited_ms=0`, Traefik 02:35:16 UTC 980 ms. No `searxng-api` request since the recreate. B's clock reads about 3 s ahead of A (A `NTPSynchronized=yes`) | true | - |
 
 ##### Resolution Links
 
@@ -120,15 +122,14 @@ E02 resolves E01 with the same suite after the change.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0047 | accept | pending | E02,E03,E04,E05 | #remaining-conditions | - | @buenhyden | - |
+| AC-0047 | accept | pending | E02,E03,E04,E05,E06,E07 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- The first live apply on 2026-12-06 used `up -d --no-deps` without `--force-recreate`, so both containers kept the old bind-mounted files (10:39 KST: gate sha256 `24524d43…` against main `41231a81…`, settings `599b423e…` against `7670a189…`). RUN-0110 step 8 now uses `--force-recreate`; the apply must be rerun with it before the split counts as applied.
-
-- The owner adds the `hermes` and `openclaw` htpasswd users (RUN-0110 step 6) and the registry rows for their password files; the catalog rows follow in a separate PR.
-- The owner approves recreating `searxng` and `searxng-gate` at the merged SHA.
-- B switches its proxy to `hermes` and OpenClaw to `openclaw`; after B confirms and 7 days without legacy-user requests, the legacy htpasswd line is removed.
+- Applied on HOME (E06) and matched from both Windows clients (E07). The first apply without `--force-recreate` left the old bind-mounted files; RUN-0110 step 8 has used `--force-recreate` since PR #1491 (`e6e9f84d5`), and the owner's rerun with it is the applied state.
+- Credential delivery: the owner copied both password files to B by scp (A sshd accepted the owner's public key from 192.168.0.22 at 10:46:46, 10:47:32 and 10:47:36 KST, so the copies ran about 01:47:32–01:47:36 UTC). B confirmed both files with a current-user-only ACL; whether B deleted the temporary copies is unconfirmed.
+- Catalog rows AI-023 and AI-024 for the two password files are added with the owner's public registry rows (the registry change is the owner's edit); the catalog and metadata sync suites pass (70 tests).
+- Legacy user removed early, owner decision 2026-12-06 (deviation from the planned 7-day watch, owner-approved): with 0 `consumer=searxng-api` requests since 02:35 UTC and both Windows clients on separate credentials (E07), the owner removed the `searxng-api` htpasswd line (`cut -d: -f1` now prints only hermes and openclaw) and recreated Traefik at 02:39:42 UTC, healthy. Probes at 11:40 KST: searxng 302 unauthenticated (SSO), n8n 200, grafana 302. Traefik logged one startup-only `service "n8n@docker" does not exist` for router `hermes-blog-ingestion-webhook` at 02:39:54Z and none after 02:40:30Z (provider load order). The owner then removed the AI-010 and AI-011 registry rows (legacy username and password) and added AI-023 and AI-024; this Task's follow-up PR carries that registry edit, retires the two catalog rows, drops the `gen-secrets.sh` INFRA-008 derivation and the `SEARXNG_API_USERNAME` input, and points RUN-0110, GDE-0110 and POL-0110 at the per-consumer users. The legacy password file stays on disk until the owner deletes it.
 - A 7-day watch compares the `UPSTREAM_RATE_LIMITED` share before and after; if it rises, roll back with `TOTAL = (10, 5, 2)`.
 - Owner acceptance of AC-0047 is pending.
 
