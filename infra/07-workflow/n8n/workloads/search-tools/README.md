@@ -80,7 +80,7 @@ n8n workflow 작성자, 자격 등록·활성화 승인자입니다.
 - 호출자가 `allow_cloud: true`를 넘겼습니다(공개 내용이라는 호출자 확인). 기본값은 `false`입니다.
 - self-hosted 쪽을 쓸 수 없습니다: 요청이 나가지 않은 연결 오류(`ECONNREFUSED`, `ENOTFOUND`, `EHOSTUNREACH`, `EAI_AGAIN`), 또는 대상 사이트·인증·정책 탓이 아닌 500·502·503.
 - 인증·정책 거부, 대상 사이트 실패, `UNKNOWN_OUTCOME`·499·504·timeout 뒤에는 쓰지 않습니다.
-- 무료 credit 안에서만 씁니다. Data Table `firecrawl_cloud_usage`의 `credits` 행에 호출마다 미리 1을 더하고, `CLOUD_CREDIT_LIMIT`(기본 400, 소유자가 무료 한도에서 여유를 뺀 값으로 맞춤)에 닿거나 cloud가 402를 돌려주면 멈춥니다.
+- 무료 credit 안에서만 씁니다. Data Table `firecrawl_cloud_usage`의 `credits` 행에 호출마다 미리 1을 더하고, `CLOUD_CREDIT_LIMIT`(기본 400)에 닿거나 cloud가 402를 돌려주면 멈춥니다. cloud key는 소유자의 무료 plan key 하나를 모든 클라이언트가 함께 씁니다(소유자 결정 K, 2026-12-06). 그래서 이 한도는 무료 한도 전체가 아니라 n8n 몫에서 여유를 뺀 값으로 소유자가 맞춥니다.
 
 공개 JSON에는 credential을 넣지 않습니다. 값은 n8n 암호화 저장소에만 있습니다.
 
@@ -91,7 +91,7 @@ n8n workflow 작성자, 자격 등록·활성화 승인자입니다.
 - SearXNG: Traefik Basic 사용자 `n8n`(RUN-0110 6단계와 같은 방법). gate에 몫을 따로 두지 않으면 기본 몫(분당 6회)을 씁니다.
 - Firecrawl: consumer `n8n`은 이미 활성(만료 2027-03-04)입니다. token 값을 n8n credential에 넣습니다.
 - Crawl4AI: gate 소비자 목록(AI-016)에 `n8n` 항목과 `static` profile이 있어야 합니다.
-- Firecrawl cloud API key(선택, fallback 전용).
+- Firecrawl cloud API key(선택, fallback 전용): 소유자의 공용 무료 plan key를 n8n credential `hyhome-firecrawl-cloud`로만 넣습니다.
 - n8n main·worker는 HOME root CA(`NODE_EXTRA_CA_CERTS`)와 gate host 세 개의 `extra_hosts`를 갖습니다(n8n Compose).
 
 ##### Selected Start
