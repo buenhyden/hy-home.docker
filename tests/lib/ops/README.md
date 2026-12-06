@@ -1,6 +1,6 @@
 ---
 title: "Operations Library Tests"
-version: "0.1.7"
+version: "0.1.8"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -23,6 +23,9 @@ created: "2026-10-10"
 - `test_storage_write_rate.py`는 W7 쓰기율 비교의 24시간 창·재시작·카운터 감소·
   재부팅·SMART 누락 거부와 t0 호환 집계, 컨테이너 발견·receipt 변조·boot ID 변경·
   교체 컨테이너·쓰기 0 `DEFER`를 합성 입력으로 검증합니다.
+- `test_agent_service_call.py`는 고정 origin·작업별 요청 모양·거부, 결과 분류와
+  1회 시도, gate 우선·클라우드 대체 조건·무료 크레딧 차단·자격 비노출을 가짜 opener로
+  검증합니다.
 - `test_storage_inventory.py`는 `docker inspect` 형태 fixture로 dataset 행, LVM에서
   물리 SSD 찾기, 고아·정지·미상 장치 표시와 비밀·환경 변수·option 값 비노출을
   검증합니다.
