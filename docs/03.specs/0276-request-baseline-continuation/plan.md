@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.49.0
+version: 0.50.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -111,6 +111,7 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W45 | Join HOME services with official releases, classify every target, plan the update waves, and add the release-age gate with the Q12 security exception (D-UPGRADE stage 1) | None | TSK-0042 | `scripts/lib/supply_chain/release_age_gate.py`, `scripts/manifest.yaml`, workflow contract, POL-0086, tests | AC-0046 | C-46 |
 | W46 | Split the SearXNG API budget into hermes and openclaw under one global total and add measured web engines | None | TSK-0043 | `infra/08-ai/searxng/searxng_gate.py`, `settings.yml`, README, POL/GDE/RUN-0110, tests | AC-0047 | C-47 |
 | W47 | Observe the search services from their real surfaces: gate log metrics, search and host rules, dashboard, isolated NuQ restore; no network shared with the Firecrawl API | None | TSK-0044 | rule files, Alloy configs, dashboard, Grafana README, Firecrawl stack test | AC-0048 | C-48 |
+| W50 | Reconcile the Windows client ledger, prepare the HERMES-MOVE-H01 webhook cleanup, and write the Windows work order with the free-credit fallback guards (D-CLIENT stage 1) | None | TSK-0047 | interface ledger; draft PR #1506 (Hermes webhook route, ingress test, workload README) | AC-0051 | C-51 |
 
 ##### Dependency Edges
 
