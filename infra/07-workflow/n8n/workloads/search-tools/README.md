@@ -1,6 +1,6 @@
 ---
 title: "n8n 검색·수집 도구 흐름"
-version: "0.1.0"
+version: "0.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -54,6 +54,7 @@ n8n workflow 작성자, 자격 등록·활성화 승인자입니다.
 | 흐름 | 파일 | 호출 |
 |---|---|---|
 | SearXNG 검색 | [`searxng-search.json`](searxng-search.json) | `GET https://searxng.hy.home.arpa/search`(Basic) |
+| 에이전트 gateway(D-AGENT) | [`agent-gateway.json`](agent-gateway.json) | 에이전트별 webhook `hyhome-agent/<consumer>`(HeaderAuth) → 승인된 하위 흐름 두 개만 호출 |
 | Firecrawl scrape | [`firecrawl-collect.json`](firecrawl-collect.json) | `POST https://firecrawl.hy.home.arpa/v2/scrape`(Bearer), 조건부 cloud fallback |
 | Crawl4AI 수집 | [`crawl4ai-collect.json`](crawl4ai-collect.json) | `POST https://crawl4ai.hy.home.arpa/crawl`(Bearer, profile `static`) |
 | 검색 후 수집 | [`search-and-collect.json`](search-and-collect.json) | 검색 → 서로 다른 host의 공개 URL 최대 3개 → 고른 crawler 하나 |
