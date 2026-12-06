@@ -13,7 +13,7 @@
     {"name": "hyhome-searxng-n8n", "kind": "httpBasicAuth", "gate_consumer": "n8n", "status": "OWNER_PENDING", "note": "Traefik searxng-api-auth user n8n; falls into the default 6/min share unless a share is added"},
     {"name": "hyhome-firecrawl-n8n", "kind": "httpHeaderAuth", "header": "Authorization", "gate_consumer": "n8n", "status": "OWNER_PENDING", "note": "consumer n8n is active in AI-021 (expires 2027-03-04); the token value is owner-held"},
     {"name": "hyhome-firecrawl-cloud", "kind": "httpHeaderAuth", "header": "Authorization", "status": "OWNER_PENDING", "note": "the owner's one free-plan Firecrawl cloud key shared by all clients; fallback only; n8n counts its own share in firecrawl_cloud_usage (owner decisions 2026-12-06)"},
-    {"name": "hyhome-crawl4ai-n8n", "kind": "httpHeaderAuth", "header": "Authorization", "gate_consumer": "n8n", "status": "OWNER_PENDING", "note": "AI-016 consumer list must hold an n8n entry with profile static"}
+    {"name": "hyhome-crawl4ai-n8n", "kind": "httpHeaderAuth", "header": "Authorization", "gate_consumer": "n8n", "status": "OWNER_PENDING", "note": "consumer n8n is active in AI-016 (operations crawl, profiles static and render); the token value is owner-held"}
   ],
   "data_tables": [
     {"name": "firecrawl_cloud_usage", "columns": {"key": "string", "used": "number", "exhausted": "boolean"}, "seed": {"key": "credits", "used": 0, "exhausted": false}}
