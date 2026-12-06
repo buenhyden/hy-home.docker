@@ -1,6 +1,6 @@
 ---
 title: "SearXNG 공유 메타검색"
-version: "2.4.0"
+version: "2.4.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -71,7 +71,6 @@ searxng/
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | `http://searxng:8080` (`search_net`) | `searxng` | 승인된 컨테이너(현재 `n8n` main) | `GET /search?q=<query>&format=json` | 소비자의 검색 기능만 실패한다 |
-| `http://127.0.0.1:8890` (호스트 loopback) | `searxng` | 호스트 프로세스(현재 Hermes) | 같은 JSON API | Hermes는 Firecrawl 대체 경로를 쓴다 |
 | `https://searxng.${DEFAULT_URL}` (Traefik `searxng`) | `searxng` | 브라우저 | SSO | Traefik이 인증 없는 요청을 로그인으로 보낸다 |
 | `https://searxng.${DEFAULT_URL}/search` (Traefik `searxng-api`) | `searxng-gate` | 다른 host의 프로그램(Basic) | htpasswd `INFRA-008`, 전체 분당 15회·burst 6·동시 3을 모든 소비자가 나누고, 그 안에서 `hermes` 분당 9회·burst 4·동시 2, `openclaw`(전환 중인 `searxng-api`와 그 밖의 사용자 포함) 분당 6회·burst 2·동시 1(넘으면 최대 6초 대기 뒤 429), `search_status`와 `web-access-error/1` | 예산 초과 429 `DEFERRED`, 모든 웹 엔진 실패 503 `upstream_engine` + `Retry-After` |
 | `http://searxng:8080/metrics` (`obs_net`) | `searxng` | Prometheus job `searxng` | OpenMetrics, basic auth `searxng_metrics_password` | scrape 실패는 `up{job="searxng"} == 0`으로 보인다 |
@@ -79,7 +78,7 @@ searxng/
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-호스트로 게시하는 포트는 `127.0.0.1:8890`(컨테이너 `8080`) 하나다. 연결 네트워크는
+호스트 포트는 게시하지 않는다(서버 A의 Hermes용 `127.0.0.1:8890`은 SPEC-0276 TSK-0036 전환 뒤 없앴다). 연결 네트워크는
 `search_net`(internal), `searxng_outbound_net`, `obs_net`, `searxng_ingress_net`(Traefik 전용)이다. `searxng-gate`는 `searxng_api_ingress_net`(Traefik 전용, 고정 주소 `10.250.55.2`에서만 대기)과 `search_net`(SearXNG 호출)에 참여하고 secret이 없다. secret은
 `searxng_metrics_password` 하나이며, secret key는 시작마다 무작위로 만든다. 런타임 고정 값은 [Compose](docker-compose.yml) 선언이 소유하고
 [파생된 Compose 이미지 프로젝션](../../tech-stack.versions.json)으로 드리프트를 검증한다.
@@ -113,10 +112,10 @@ docker compose --profile searxng up -d searxng
 
 ##### Readiness
 
-Compose healthcheck가 컨테이너 안에서 `/healthz`를 확인한다. 호스트에서는 아래로 확인한다.
+Compose healthcheck가 컨테이너 안에서 `/healthz`를 확인한다. 검색 응답은 컨테이너 안에서 아래로 확인한다.
 
 ```bash
-curl -fsS 'http://127.0.0.1:8890/search?q=test&format=json' | python3 -c 'import json,sys; print(len(json.load(sys.stdin)["results"]))'
+docker exec searxng /usr/local/searxng/.venv/bin/python -c "import json,urllib.request; print(len(json.load(urllib.request.urlopen('http://127.0.0.1:8080/search?q=test&format=json', timeout=15))['results']))"
 ```
 
 ##### Failure Handling

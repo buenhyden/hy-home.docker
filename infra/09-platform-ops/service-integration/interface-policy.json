@@ -175,15 +175,14 @@
    "current": "restricted-direct",
    "target": "restricted-direct",
    "consumers": [
-    "hy-home.k8s Alloy/OTel collectors",
-    "Hermes on A (4320)"
+    "hy-home.k8s Alloy/OTel collectors"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
    "b_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface, so only A's own addresses and the k3d networks reach it; the deny from B was observed (NET-W02-H02, NET-W04-H02)",
    "status": "NO_CHANGE",
    "handoff": [],
    "exception": {
-    "reason": "LAN OTLP gRPC/HTTP for hy-home.k8s, which reaches HOME by host address (hy-home.k8s ADR-0046); 4320 loopback for host Hermes",
+    "reason": "LAN OTLP gRPC/HTTP for hy-home.k8s, which reaches HOME by host address (hy-home.k8s ADR-0046)",
     "scope": "A host address; HYHOME-LAN-GUARD admits only A's own addresses and the k3d networks (NET-W02-H02)",
     "lifetime": "while hy-home.k8s sends OTLP by host address",
     "alternative": "Traefik otlp route with source allowlist and bearer"
@@ -194,34 +193,15 @@
    "current": "restricted-direct",
    "target": "restricted-direct",
    "consumers": [
-    "hy-home.k8s Alloy/OTel collectors",
-    "Hermes on A (4320)"
+    "hy-home.k8s Alloy/OTel collectors"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
    "b_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface, so only A's own addresses and the k3d networks reach it; the deny from B was observed (NET-W02-H02, NET-W04-H02)",
    "status": "NO_CHANGE",
    "handoff": [],
    "exception": {
-    "reason": "LAN OTLP gRPC/HTTP for hy-home.k8s, which reaches HOME by host address (hy-home.k8s ADR-0046); 4320 loopback for host Hermes",
+    "reason": "LAN OTLP gRPC/HTTP for hy-home.k8s, which reaches HOME by host address (hy-home.k8s ADR-0046)",
     "scope": "A host address; HYHOME-LAN-GUARD admits only A's own addresses and the k3d networks (NET-W02-H02)",
-    "lifetime": "while hy-home.k8s sends OTLP by host address",
-    "alternative": "Traefik otlp route with source allowlist and bearer"
-   }
-  },
-  {
-   "id": "alloy/port/127.0.0.1:${ALLOY_HERMES_OTLP_HOST_PORT:-4320}:4320",
-   "current": "restricted-direct",
-   "target": "restricted-direct",
-   "consumers": [
-    "Hermes on A"
-   ],
-   "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none",
-   "status": "NO_CHANGE",
-   "handoff": [],
-   "exception": {
-    "reason": "Host-only OTLP for Hermes on A",
-    "scope": "loopback 127.0.0.1 on A",
     "lifetime": "while hy-home.k8s sends OTLP by host address",
     "alternative": "Traefik otlp route with source allowlist and bearer"
    }
@@ -354,37 +334,6 @@
     "D-NET-H01",
     "D-NET-H02"
    ]
-  },
-  {
-   "id": "crawl4ai-loopback/internal",
-   "current": "internal-only",
-   "target": "internal-only",
-   "status": "NO_CHANGE",
-   "consumers": [
-    "declared peers on crawl4ai_host_net, crawl4ai_net"
-   ],
-   "auth": "service-level",
-   "b_access": "none"
-  },
-  {
-   "id": "crawl4ai-loopback/port/127.0.0.1:11235:11235",
-   "current": "restricted-direct",
-   "target": "restricted-direct",
-   "consumers": [
-    "host programs on A"
-   ],
-   "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none",
-   "status": "HANDOFF",
-   "handoff": [
-    "D-NET-H01"
-   ],
-   "exception": {
-    "reason": "Host-only crawler API for host programs",
-    "scope": "loopback 127.0.0.1 on A",
-    "lifetime": "until D-CLIENT moves Hermes to crawl4ai-api and confirms no loopback consumer remains (D-NET-H01)",
-    "alternative": "crawl4ai-api route with a per-consumer bearer"
-   }
   },
   {
    "id": "crawl4ai/internal",
@@ -1758,26 +1707,6 @@
    "b_access": "none"
   },
   {
-   "id": "searxng/port/127.0.0.1:8890:8080",
-   "current": "restricted-direct",
-   "target": "restricted-direct",
-   "consumers": [
-    "Hermes on A"
-   ],
-   "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none",
-   "status": "HANDOFF",
-   "handoff": [
-    "D-SEARX-H01"
-   ],
-   "exception": {
-    "reason": "Host-only search API for Hermes on A (RUN-0110)",
-    "scope": "loopback 127.0.0.1 on A",
-    "lifetime": "until D-CLIENT moves Hermes to searxng-api with its own Basic user and confirms no loopback consumer remains (D-SEARX-H01, user decision Q03)",
-    "alternative": "searxng-api route with Basic"
-   }
-  },
-  {
    "id": "searxng/router/searxng",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
@@ -2150,17 +2079,6 @@
    ]
   },
   {
-   "id": "FL-08",
-   "source": "Hermes on A",
-   "destination": "searxng 127.0.0.1:8890 and alloy 127.0.0.1:4320",
-   "protocol": "HTTP, OTLP",
-   "purpose": "Search and Hermes telemetry on loopback",
-   "interfaces": [
-    "searxng/port/127.0.0.1:8890:8080",
-    "alloy/port/127.0.0.1:${ALLOY_HERMES_OTLP_HOST_PORT:-4320}:4320"
-   ]
-  },
-  {
    "id": "FL-10",
    "source": "searxng, crawl4ai-egress, n8n-sandbox-runner-1, restic-offsite",
    "destination": "internet",
@@ -2277,7 +2195,7 @@
    "id": "D-NET-H01",
    "owner": "D-CLIENT",
    "item": "Move Hermes (and OpenClaw if it crawls) from 127.0.0.1:11235 to https://crawl4ai.hy.home.arpa/crawl with its own gate bearer and verified TLS; after a successful call and a restart with no loopback consumer left, remove crawl4ai-loopback, its 127.0.0.1:11235 publication, crawl4ai_host_net and this row's exception, and update POL-0091. Rollback: restore the loopback service from this revision.",
-   "status": "open"
+   "status": "done (SPEC-0276 TSK-0036): Hermes calls crawl4ai-api from server B; no loopback consumer on A (0 established connections, no forwarder log lines in 24 h, no hermes unit; CL-OPENCLAW-NODE-A uses none); crawl4ai-loopback, its 127.0.0.1:11235 publication and crawl4ai_host_net removed in source 2026-12-06 (SPEC-0276 TSK-0036, owner approval); live removal after 2026-12-07 10:08 KST"
   },
   {
    "id": "D-NET-H02",
@@ -2289,7 +2207,7 @@
    "id": "D-SEARX-H01",
    "owner": "D-CLIENT",
    "item": "Move Hermes from 127.0.0.1:8890 to searxng-api: base URL https://searxng.hy.home.arpa without /search, since Hermes appends /search itself; preemptive Basic with its own htpasswd user (the owner adds hermes and openclaw users to INFRA-008 so each has its own gate budget); HOME CA trusted; first-stage deadline 15 s. Consume search_status (SUCCEEDED, PARTIAL_SUCCESS, NO_RESULTS) and web-access-error/1: only upstream_engine failures and TRANSIENT_NETWORK may move to the next search stage; NO_RESULTS, AUTH_*, POLICY_DENIED and DEFERRED never do. After a successful call and a restart with no loopback consumer left, remove the 127.0.0.1:8890 publication and this row's exception and update POL-0110. Rollback: restore SEARXNG_URL=http://127.0.0.1:8890 while the publication remains.",
-   "status": "open"
+   "status": "done (SPEC-0276 TSK-0043 E06, E07): Hermes uses searxng-api as user hermes and OpenClaw as openclaw from server B; the legacy searxng-api user was removed 2026-12-06 02:39 UTC; the 127.0.0.1:8890 publication is removed in source 2026-12-06 (SPEC-0276 TSK-0036, owner approval); live removal after 2026-12-07 10:08 KST"
   },
   {
    "id": "D-SEARX-H02",
@@ -2325,7 +2243,7 @@
    "id": "HERMES-MOVE-H01",
    "owner": "D-CLIENT",
    "item": "Cut Hermes over to CL-HERMES-B on native Windows: OTLP to https://hermes-otlp.hy.home.arpa with the Alloy hermes bearer; research webhook https://n8n.hy.home.arpa/webhook/hermes-blog-ingestion with its header secret and an address policy for 192.168.0.13; search via searxng-api, crawl via crawl4ai-api, Firecrawl via firecrawl-api with per-consumer credentials; HOME CA in the Python runtime. After a verified run, stop hermes-gateway on A, drain or move A's research-report outbox, remove HOST_LAN_BIND_IP from hermes-webhook-source, and remove the loopback publications 127.0.0.1:8890, 127.0.0.1:4320 and 127.0.0.1:11235 with their ledger rows and tests.",
-   "status": "open"
+   "status": "open: the loopback publications 127.0.0.1:8890, 127.0.0.1:4320 and 127.0.0.1:11235 are removed in source 2026-12-06 (SPEC-0276 TSK-0036, owner approval); live removal after 2026-12-07 10:08 KST; remaining: HOST_LAN_BIND_IP in hermes-webhook-source and A's frozen hermes_research.prom; A's outbox is already empty (TSK-0036 E07)"
   },
   {
    "id": "HERMES-MOVE-H02",
@@ -2369,30 +2287,11 @@
    "program": "Hermes Agent v0.23.5 (stable)",
    "host": "A",
    "account": "hyunyoun",
-   "runtime": "Moving to server B as CL-HERMES-B (SPEC-0276 TSK-0036); kept until the cutover is confirmed. systemd user unit hermes-gateway (gateway run); the dashboard unit hyhome-hermes-dashboard is retired with its route",
+   "runtime": "Retired: Hermes runs on server B as CL-HERMES-B (SPEC-0276 TSK-0036). No hermes systemd user unit remains on A (checked 2026-12-06); the loopback publications it used (127.0.0.1:8890, 127.0.0.1:4320, 127.0.0.1:11235) are removed in source 2026-12-06 (SPEC-0276 TSK-0036, owner approval); live removal after 2026-12-07 10:08 KST",
    "trust": "OS store /etc/ssl/certs (mkcert root installed); verified by curl and the bundled Python 3.14 ssl",
    "dns": "/etc/hosts and the loopback dnsmasq on 127.0.0.1:5353",
    "credentials": "names only, in ~/.hermes/.env (not read): SearXNG, Alloy OTLP bearer, blog-ingestion bearers, dashboard OIDC client",
-   "uses": [
-    {
-     "interface": "searxng/port/127.0.0.1:8890:8080",
-     "function": "web search_backend searxng, JSON results",
-     "status": "VERIFIED",
-     "evidence": "GET /search?format=json returned 59 results; observed 2026-11-30 from server A as hyunyoun"
-    },
-    {
-     "interface": "alloy/port/127.0.0.1:${ALLOY_HERMES_OTLP_HOST_PORT:-4320}:4320",
-     "function": "hermes-otel traces to http://127.0.0.1:4320/v1/traces",
-     "status": "VERIFIED",
-     "evidence": "Alloy receiver otlp.hermes accepted about 18,165 spans in 24 h (Prometheus otelcol_receiver_accepted_spans_total, 2026-11-30); a POST without the bearer returned 401"
-    },
-    {
-     "interface": "crawl4ai-loopback/port/127.0.0.1:11235:11235",
-     "function": "crawl4ai plugin /crawl",
-     "status": "VERIFIED",
-     "evidence": "/health 200; observed 2026-11-30 from server A as hyunyoun"
-    }
-   ],
+   "uses": [],
    "external": "Model providers: default openai-api, fallbacks anthropic and nous (cloud, not changed); a custom provider at http://192.168.0.22:11434/v1 (native Ollama on B, OpenAI-compatible path, direct A to B per SPEC-0271): /api/tags and a gemma4:e2b chat answered; MCP servers: none configured",
    "owner": "@buenhyden (host install); NET-W03-H01"
   },

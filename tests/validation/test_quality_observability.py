@@ -359,10 +359,11 @@ class HermesObservabilityContractTest(unittest.TestCase):
         for unbounded in ("trace_id", "span_id", "session", "user"):
             self.assertNotIn(unbounded, relabel)
 
-    def test_compose_publishes_only_on_loopback_with_the_secret(self) -> None:
-        self.assertIn(
-            "'127.0.0.1:${ALLOY_HERMES_OTLP_HOST_PORT:-4320}:4320'", self.compose
-        )
+    def test_hermes_receiver_is_unpublished_with_the_secret(self) -> None:
+        # The Linux Hermes loopback (127.0.0.1:4320) was removed after the
+        # move to server B; only Traefik's hermes-otlp route reaches 4320.
+        self.assertNotIn(":4320'", self.compose)
+        self.assertNotIn("ALLOY_HERMES_OTLP_HOST_PORT", self.compose)
         self.assertIn(f"      - {HERMES_SECRET}\n", self.compose)
         root = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
         self.assertIn(
