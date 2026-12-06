@@ -1,6 +1,6 @@
 ---
 title: "Firecrawl Recovery Runbook"
-version: "1.2.0"
+version: "1.2.1"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -115,7 +115,7 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
    ```
 
 5. 상태 보존을 확인한다. 작은 crawl을 접수하고 저장소와 API를 재시작한 뒤 같은 job ID로 상태를 조회한다.
-6. gate를 적용한다. 소유자가 gate 비밀(소비자 token·해시 목록·원장 비밀번호)을 값 출력 없이 만든 뒤,
+6. gate를 적용한다. gate는 기본 builder로 빌드한다. 1단계의 SSD 상태 builder(`fcssd`)는 그 단계 끝에 지우므로 여기서는 없다. 쓰고 싶으면 1단계처럼 먼저 만든 뒤 `--builder fcssd`를 붙인다. 소유자가 gate 비밀(소비자 token·해시 목록·원장 비밀번호)을 값 출력 없이 만든 뒤,
    기존 데이터 volume에는 원장 role·schema를 만든다(새 volume은 initdb가 같은 SQL을 실행한다). role
    비밀번호는 어느 경우든 소유자가 `gate-ledger-password.psql`로 설정한다. 그 전에는 gate가 503으로 닫힌다.
 
@@ -125,7 +125,7 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
    docker exec -i firecrawl-nuq-postgres psql -U postgres -d postgres < infra/08-ai/firecrawl/gate-ledger.sql
    # 소유자가 실행한다: psql이 secret 파일을 직접 읽어 값은 argv·출력에 남지 않는다.
    docker exec -i firecrawl-nuq-postgres psql -q -U postgres -d postgres < infra/08-ai/firecrawl/gate-ledger-password.psql
-   docker compose --profile firecrawl build --builder fcssd firecrawl-gate
+   docker compose --profile firecrawl build firecrawl-gate
    docker compose --profile firecrawl up -d --no-deps --no-build firecrawl-gate
    docker compose up -d --no-deps --dry-run traefik
    docker compose up -d --no-deps traefik
