@@ -1,6 +1,6 @@
 ---
 title: "Operations Library"
-version: "0.1.8"
+version: "0.1.9"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -40,6 +40,10 @@ created: "2026-10-10"
   남깁니다. 표본 무효·쓰기 0·재부팅·같은 이름의 교체 컨테이너는 `DEFER`이며 이동
   결정을 대신하지 않습니다. 모델·비밀값은 출력하지 않고 canonical 파일은 변경하지
   않습니다.
+- `agent_service_call.py`: Claude Code·Codex가 SearXNG·Firecrawl·Crawl4AI gate를
+  고정된 `*.hy.home.arpa` origin·HOME CA·무리디렉션·무프록시·1회 시도로 부르는
+  helper입니다. Firecrawl은 gate가 먼저이고, 공개 내용이며 gate가 응답하지 못한
+  경우에만 무료 크레딧 예산 안에서 클라우드로 넘깁니다(SPEC-0276 TSK-0048).
 - `storage_inventory.py`: Docker dataset(컨테이너 mount·named volume)마다 compose
   project·service, 상태, source, 파일시스템 major:minor·UUID·사용량, dm/LVM을 따라간
   물리 디스크와 SSD/HDD를 한 행으로 냅니다. `secrets` 경로는 건너뛰고 개수만 세며
