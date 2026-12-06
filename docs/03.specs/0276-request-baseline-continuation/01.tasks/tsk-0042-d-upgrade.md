@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.1.2"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -276,7 +276,7 @@ E04 resolves E03 with the same suite after the change. E02 stays a recorded non-
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0046 | accept | pending | E01,E04,E05,E06,E07,E08,E09,E10 | #remaining-conditions | - | @buenhyden | - |
+| AC-0046 | accept | accepted | E01,E04,E05,E06,E07,E08,E09,E10 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -286,7 +286,7 @@ E04 resolves E03 with the same suite after the change. E02 stays a recorded non-
 - Stage 2: one source pin PR per wave after its earliest time, each passing the release-age gate on the exact digest and rebinding the ledger.
 - Stage 3: each wave's live apply after G0 to G2, with owner approval at the merged SHA. W4 is owner-run.
 - PG 19 and DCGM 4.10.0 stay held until their resume conditions.
-- Owner acceptance of AC-0046 is pending.
+- 2026-12-06: the owner accepted AC-0046 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"); the open items above move with their named owners.
 
 #### Handoff
 

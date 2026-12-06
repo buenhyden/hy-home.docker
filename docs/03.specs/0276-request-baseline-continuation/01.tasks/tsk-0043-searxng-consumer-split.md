@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Consumer Split Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -122,7 +122,7 @@ E02 resolves E01 with the same suite after the change.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0047 | accept | pending | E02,E03,E04,E05,E06,E07 | #remaining-conditions | - | @buenhyden | - |
+| AC-0047 | accept | accepted | E02,E03,E04,E05,E06,E07 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -131,7 +131,7 @@ E02 resolves E01 with the same suite after the change.
 - Catalog rows AI-023 and AI-024 for the two password files are added with the owner's public registry rows (the registry change is the owner's edit); the catalog and metadata sync suites pass (70 tests).
 - Legacy user removed early, owner decision 2026-12-06 (deviation from the planned 7-day watch, owner-approved): with 0 `consumer=searxng-api` requests since 02:35 UTC and both Windows clients on separate credentials (E07), the owner removed the `searxng-api` htpasswd line (`cut -d: -f1` now prints only hermes and openclaw) and recreated Traefik at 02:39:42 UTC, healthy. Probes at 11:40 KST: searxng 302 unauthenticated (SSO), n8n 200, grafana 302. Traefik logged one startup-only `service "n8n@docker" does not exist` for router `hermes-blog-ingestion-webhook` at 02:39:54Z and none after 02:40:30Z (provider load order). The owner then removed the AI-010 and AI-011 registry rows (legacy username and password) and added AI-023 and AI-024; this Task's follow-up PR carries that registry edit, retires the two catalog rows, drops the `gen-secrets.sh` INFRA-008 derivation and the `SEARXNG_API_USERNAME` input, and points RUN-0110, GDE-0110 and POL-0110 at the per-consumer users. The legacy password file stays on disk until the owner deletes it.
 - A 7-day watch compares the `UPSTREAM_RATE_LIMITED` share before and after; if it rises, roll back with `TOTAL = (10, 5, 2)`.
-- Owner acceptance of AC-0047 is pending.
+- 2026-12-06: the owner accepted AC-0047 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"); the open items above move with their named owners.
 
 #### Handoff
 
