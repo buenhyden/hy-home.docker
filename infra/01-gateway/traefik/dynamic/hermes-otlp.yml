@@ -14,7 +14,7 @@ http:
       tls: {}
       middlewares:
         - hermes-otlp-source
-        - gateway-standard-chain@file
+        - gateway-machine-chain@file  # no breaker/retry (TSK-0044)
         - hermes-otlp-rate
         - hermes-otlp-body
       service: hermes-otlp
