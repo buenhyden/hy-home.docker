@@ -1,6 +1,6 @@
 ---
 title: "D-WDB Windows Database Access Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -104,10 +104,11 @@ Traefik 3.8 TCP entryPoint on `192.168.0.13:15432`; routers `HostSNI(dev-pg.hy.h
 | E14 | AC-0044 | W43 | automated | New test before the script existed | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_app_db_account` | 1 | FAIL | RED as intended: 5 of 6 failed because `scripts/operations/app-db-account.py` did not exist | true | - |
 | E15 | AC-0044 | W43 | automated | Branch head with the script | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_app_db_account` | 0 | PASS | 6 tests OK: the dev plan passes `project.validate`, the next free PG IDs, registry lines with empty values, the Windows LAN checklist, invalid IDs refused, mng without a manifest, nothing written | true | E14 |
 | E16 | AC-0044 | W43 | automated | Branch head | Python 3.12 (.venv), markdownlint-cli2, ruff | `python -m unittest tests.validation.test_app_db_account tests.lib.gate.test_github_workflow_contract tests.validation.test_dev_pg_provision tests.validation.test_windows_db_readers`; `check-script-manifest.py`; `check-github-workflow-contract.py`; `check-operations-catalog.py`; `check-document-links.py --mode all --changed` and `--mode direction --changed`; `check-document-metadata.py --mode check-changed --base-ref origin/main`; markdownlint; ruff | 0 | PASS | 97 tests OK; manifest, workflow contract and operations catalog PASS; links no failure (pending dispositions only); metadata 0 violations; markdownlint and ruff clean | true | - |
+| E17 | AC-0043 | W42 | automated | Branch `docs/searxng-split-evidence` head `31366651a`, after the owner issued PG-042 and PG-043 in the public registry (#1484) | Python 3.12 (.venv) on PATH | `python -m unittest tests.validation.test_secret_metadata_sync tests.validation.test_secret_catalog_contract tests.lib.ops.test_openbao_consumer_migration` | 0 | PASS | 104 tests OK | true | E05 |
 
 ##### Resolution Links
 
-E03 resolves E02 with the same suite after the jobs were added. E10 resolves E08 and E12 resolves E07 with the same Windows check after the apply. E15 resolves E14 with the same suite after the script was added.
+E03 resolves E02 with the same suite after the jobs were added. E10 resolves E08 and E12 resolves E07 with the same Windows check after the apply. E17 resolves E05 with the same suites after the owner issued the registry rows. E15 resolves E14 with the same suite after the script was added.
 
 #### Acceptance Decision
 
@@ -115,8 +116,8 @@ E03 resolves E02 with the same suite after the jobs were added. E10 resolves E08
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0043 | accept | pending | E01,E03,E04,E06,E09,E10,E11,E12,E13 | #remaining-conditions | - | @buenhyden | - |
-| AC-0044 | accept | pending | E15,E16 | #remaining-conditions | - | @buenhyden | - |
+| AC-0043 | accept | accepted | E01,E03,E04,E06,E09,E10,E11,E12,E13,E17 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0044 | accept | accepted | E15,E16 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -125,7 +126,7 @@ E03 resolves E02 with the same suite after the jobs were added. E10 resolves E08
 - Owner decision 2026-12-05: the connection limits are 10 (`win_ops_reader`) and 5 (`win_opsflow_reader`), since DBeaver opens three sessions per connection; applied (E13).
 - The production LAN route stays unpublished until a Windows program and its login are named; pgJDBC SNI is checked then. App database accounts follow the onboarding procedure (D-WDB stage 2).
 - D-WDB stage 2 (2026-12-06): the user asked for the account procedure, script and guide for apps still being designed, whose name, cluster, accounts and runtime are undecided. The script only plans; creating a real app's accounts is a later owner-approved PR plus the owner's secret files, registry rows and job run.
-- Owner acceptance of AC-0043 and AC-0044 is pending.
+- 2026-12-06: the owner accepted AC-0043 and AC-0044 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"); the open items above move with their named owners.
 
 #### Handoff
 
