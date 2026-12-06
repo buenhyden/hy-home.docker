@@ -129,6 +129,23 @@ groups:
           description: '/ 여유 공간이 {{ $value | humanize1024 }}B입니다. 20GiB 아래로 내려가면 야간 백업이 시작되지 않습니다. 쓰지 않는 Docker 이미지와 빌드 캐시를 먼저 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md'
 
+      # [What] HDD data disk below 15% free / HDD 데이터 디스크 여유 15% 미만
+      # Docker and containerd roots, named volumes and the backup repositories live
+      # here (POL-0102-R1). 15% of 2.7 TiB (about 410 GiB) leaves room for one
+      # dataset migration copy plus backup staging before ext4's reserve is touched.
+      - alert: HostStorageDiskLow
+        expr: |
+          node_filesystem_avail_bytes{job="node-exporter",mountpoint="/home/hyunyoun/storage"}
+            / node_filesystem_size_bytes{job="node-exporter",mountpoint="/home/hyunyoun/storage"} < 0.15
+        for: 15m
+        labels:
+          severity: warning
+          domain: host
+        annotations:
+          summary: 'HDD 데이터 디스크 여유 15% 미만'
+          description: '/home/hyunyoun/storage 여유가 {{ $value | humanizePercentage }}입니다. Docker 이미지·빌드 캐시·오래된 백업 보존분을 먼저 확인하세요. 데이터셋 이전 사본과 백업 staging 여유가 부족해집니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md'
+
   # ============================================================================
   # [4] Hermes research reports (SPEC-0265)
   # ============================================================================
