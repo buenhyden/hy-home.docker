@@ -155,7 +155,7 @@ services:
     extends:
       file: ../common-optimizations.yml
       service: template-stateful-high
-    image: hy/loki:3.7.10-seaweedfs
+    image: hy/loki:3.7.11-seaweedfs
     build:
       context: ./loki
       dockerfile: Dockerfile
