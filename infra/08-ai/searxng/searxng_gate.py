@@ -34,6 +34,8 @@ import json
 import math
 import os
 import re
+import select
+import socket
 import sys
 import threading
 import time
@@ -424,6 +426,17 @@ def search(params, deadline):
     return data
 
 
+def _peer_gone(sock):
+    """True when the client already closed its side; a clean close still accepts one write."""
+    if sock is None:
+        return False
+    try:
+        readable, _, _ = select.select([sock], [], [], 0)
+        return bool(readable) and sock.recv(1, socket.MSG_PEEK) == b""
+    except (OSError, ValueError):
+        return True
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     server_version = "searxng-gate"
     sys_version = ""
@@ -443,6 +456,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if retry_after:
             self.send_header("Retry-After", str(retry_after))
         try:
+            if _peer_gone(getattr(self, "connection", None)):
+                raise BrokenPipeError(32, "client closed before the response")
             self.end_headers()
             if self.command != "HEAD":
                 self.wfile.write(data)

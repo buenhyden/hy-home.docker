@@ -14,6 +14,7 @@ import importlib.util
 import io
 import json
 import pathlib
+import socket
 import tempfile
 import threading
 import time
@@ -597,6 +598,33 @@ class FirecrawlGateTests(unittest.TestCase):
         )
         self.assertIn("ready_status=504", lines[0])
         self.assertNotIn("example.com", lines[0])
+
+    def test_client_closed_cleanly_is_seen_before_the_write(self):
+        # A clean close still accepts one write, so the gate must look first.
+        mine, theirs = socket.socketpair()
+        theirs.close()
+        self.addCleanup(mine.close)
+        body = json.dumps({"url": "https://example.com/"}).encode()
+        handler = gate.Handler.__new__(gate.Handler)
+        handler.command, handler.request_version = "POST", "HTTP/1.1"
+        handler.requestline = "POST /v2/scrape HTTP/1.1"
+        handler.headers = {
+            "Authorization": f"Bearer {TOKENS['hermes']}",
+            "Content-Type": "application/json",
+            "Content-Length": str(len(body)),
+        }
+        handler.connection, handler.rfile = mine, io.BytesIO(body)
+        handler.wfile = mine.makefile("wb")
+        original, gate.serve = gate.serve, lambda *args: {"success": True}
+        err = io.StringIO()
+        try:
+            with contextlib.redirect_stderr(err):
+                handler._handle()
+        finally:
+            gate.serve = original
+        lines = err.getvalue().splitlines()
+        self.assertEqual(1, len(lines), lines)
+        self.assertIn("status=499 class=CLIENT_CLOSED ready_status=200", lines[0])
 
 
 class FirecrawlGateDeclarationTests(unittest.TestCase):
