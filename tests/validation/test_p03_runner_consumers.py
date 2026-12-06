@@ -57,6 +57,7 @@ class P03RunnerConsumerTests(unittest.TestCase):
                 "infra/07-workflow/n8n/workloads/search-tools/firecrawl-collect.json",
                 "infra/07-workflow/n8n/workloads/search-tools/crawl4ai-collect.json",
                 "infra/07-workflow/n8n/workloads/search-tools/search-and-collect.json",
+                "infra/07-workflow/n8n/workloads/search-tools/agent-gateway.json",
             },
             reviewed_paths,
         )
