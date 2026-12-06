@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Usage Guide"
-version: "2.4.0"
+version: "2.4.1"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
@@ -123,8 +123,8 @@ Assistant, 호스트 Hermes, 서버 B의 OpenClaw이며, 새 소비자는 정책
   호출한다. 정책의 소비자 표와 `SharedSearchContractTests.ADMITTED`를 같은 변경에서
   갱신한다.
 - **다른 host의 프로그램**: `https://searxng.${DEFAULT_URL}/search?q=<query>&format=json`을 Basic 자격 증명으로
-  호출한다. 사용자 이름은 `.env`의 `SEARXNG_API_USERNAME`, 비밀번호는 `secrets/tools/searxng/searxng_api_password.txt`(`AI-011`)이며
-  둘과 htpasswd(`INFRA-008`)는 owner가 만들며 `gen-secrets.sh`는 다루지 않는다(회전은 RUN-0110 6단계).
+  호출한다. 사용자 이름은 소비자별 `hermes` 또는 `openclaw`, 비밀번호는 `secrets/tools/searxng/searxng_api_<사용자>_password.txt`(`AI-023`·`AI-024`)이며
+  그 파일과 htpasswd(`INFRA-008`)는 owner가 만들며 `gen-secrets.sh`는 다루지 않는다(회전은 RUN-0110 6단계).
   그 host는 `searxng.${DEFAULT_URL}` 이름 해석, 실행 런타임의 HOME 인증서 신뢰, 첫 요청부터 보내는
   Basic header가 필요하다(설정은 RUN-0110 7단계).
 - **호스트 소비자**: `http://127.0.0.1:8890`을 호출하고 정책의 소비자 표에
