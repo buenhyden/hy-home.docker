@@ -114,6 +114,7 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W48 | D-TUNE stage 1: reconcile the service population, compare declared and running limits, take a read-only baseline, decide each running service, and prepare a draft PR of measured CPU-limit changes | None | TSK-0045 | TSK-0045; draft PR #1504 (airflow and observability Compose files) | AC-0049 | C-49 |
 | W50 | Reconcile the Windows client ledger, prepare the HERMES-MOVE-H01 webhook cleanup, and write the Windows work order with the free-credit fallback guards (D-CLIENT stage 1) | None | TSK-0047 | interface ledger; draft PR #1506 (Hermes webhook route, ingress test, workload README) | AC-0051 | C-51 |
 | W51 | Classify the 16 Claude Code and Codex access rows, add the fixed-origin agent helper with the self-hosted-first Firecrawl fallback and its budget guard, and design the per-consumer credentials and the agent-to-n8n boundary (D-AGENT stage 1) | None | TSK-0048 | `scripts/lib/ops/agent_service_call.py`, `scripts/operations/agent-service-call.py`, tests, script manifest, workflow contract | AC-0052 | C-52 |
+| W52 | Take in the Wiki consumer contracts, confirm the existing Docker-side Wiki base read-only and hand the missing contract fields to the Wiki owner (D-WIKI stage 1) | None | TSK-0049 | `01.tasks/tsk-0049-d-wiki.md` | AC-0053 | C-53 |
 
 ##### Dependency Edges
 
