@@ -5,11 +5,14 @@ Runs the real gate handler on loopback; no Docker.
 
 from __future__ import annotations
 
+import contextlib
 import email.utils
 import http.client
 import http.server
 import importlib.util
+import io
 import json
+import math
 import pathlib
 import socket
 import threading
@@ -294,6 +297,8 @@ class GateTests(unittest.TestCase):
         self.assertEqual("180", headers["Retry-After"])
 
     def test_internal_refusals_are_not_engine_failures(self):
+        # Five calls; the budget is not under test here.
+        self._limits(LIMITS={"*": (60, 10, 3), "hermes": (60, 10, 2)})
         FakeSearxng.reply = lambda: (403, {}, b"Forbidden")
         status, body, _ = self.call()
         self.assert_error(body, 403, "local_policy", "POLICY_DENIED")
@@ -335,17 +340,31 @@ class GateTests(unittest.TestCase):
         self.assert_error(body, 504, "network", "TRANSIENT_NETWORK")
         self.assertEqual(1, len(FakeSearxng.searches))
 
+    def test_owner_limits_split_six_to_four_under_fifteen(self):
+        # Owner decision 2026-12-06: hermes:openclaw 6:4 inside 15 a minute.
+        limits = self.gate.LIMITS
+        self.assertEqual((15, 6, 3), self.gate.TOTAL)
+        self.assertEqual(self.gate.TOTAL, limits["*"])
+        self.assertEqual((9, 4, 2), limits["hermes"])
+        self.assertEqual((6, 2, 1), limits["openclaw"])
+        self.assertEqual(limits["*"][0], limits["hermes"][0] + limits["openclaw"][0])
+        self.assertEqual(limits["*"][1], limits["hermes"][1] + limits["openclaw"][1])
+
     def test_consumer_budget_burst_rate_and_concurrency(self):
-        for _ in range(self.gate.BURST):
+        rate, burst, _ = self.gate.LIMITS["hermes"]
+        for _ in range(burst):
             self.assertEqual(200, self.call()[0])
         _status, body, headers = self.call()
         self.assert_error(body, 429, "local_policy", "DEFERRED")
         self.assertEqual(0, body["attempt_count"])
-        self.assertEqual(str(60 // self.gate.RATE_PER_MINUTE), headers["Retry-After"])
+        self.assertIn(
+            int(headers["Retry-After"]),
+            {math.ceil(60 / rate) - 1, math.ceil(60 / rate)},
+        )
         self.assertEqual("consumer_rate", body["detail"])
         self.assertEqual(body["diagnostic_id"], headers["X-Diagnostic-Id"])
         self.assertEqual(200, self.call(consumer="openclaw")[0])  # its own budget
-        self.assertEqual(self.gate.BURST + 1, len(FakeSearxng.searches))
+        self.assertEqual(burst + 1, len(FakeSearxng.searches))
         # Concurrency: two hung searches hold the slots; a third is deferred.
         self.gate._buckets.clear()
         self.gate.DEADLINE_SECONDS = 2.0
@@ -370,6 +389,56 @@ class GateTests(unittest.TestCase):
             time.sleep(0.02)
         return dict(self.gate._in_flight)
 
+    def test_global_bucket_caps_every_consumer_together(self):
+        self._limits(
+            LIMITS={"*": (60, 2, 3), "hermes": (60, 2, 2), "openclaw": (60, 2, 1)}
+        )
+        self.assertEqual(200, self.call()[0])
+        self.assertEqual(200, self.call()[0])
+        _status, body, _ = self.call(consumer="openclaw")
+        self.assert_error(body, 429, "local_policy", "DEFERRED")
+        self.assertEqual("global_rate", body["detail"])
+
+    def test_global_concurrency_is_shared(self):
+        self._limits(
+            LIMITS={"*": (600, 10, 1), "hermes": (600, 5, 2), "openclaw": (600, 5, 1)}
+        )
+        self.gate.DEADLINE_SECONDS = 2.0
+        FakeSearxng.reply = lambda: None
+        hung = threading.Thread(target=self.call)
+        hung.start()
+        time.sleep(0.5)
+        _status, body, _ = self.call(consumer="openclaw")
+        self.assert_error(body, 429, "local_policy", "DEFERRED")
+        self.assertEqual("global_concurrency", body["detail"])
+        hung.join()
+        self.assertEqual({}, self.wait_idle())
+
+    def test_legacy_and_other_users_get_the_openclaw_share(self):
+        # searxng-api is kept for the switch; it can never exceed 6 a minute.
+        _rate, burst, _ = self.gate.LIMITS["openclaw"]
+        for name in ("searxng-api", "someone-else"):
+            for _ in range(burst):
+                self.assertEqual(200, self.call(consumer=name)[0])
+            _status, body, _ = self.call(consumer=name)
+            self.assertEqual("consumer_rate", body["detail"])
+            self.gate._buckets.clear()
+
+    def test_refusals_log_the_wait(self):
+        self._limits(
+            LIMITS={"*": (1, 1, 3), "hermes": (1, 1, 2)}, ADMIT_WAIT_SECONDS=0.3
+        )
+        self.assertEqual(200, self.call()[0])
+        log = io.StringIO()
+        with contextlib.redirect_stderr(log):
+            _status, body, _ = self.call()
+        line = next(
+            x for x in log.getvalue().splitlines() if body["diagnostic_id"] in x
+        )
+        self.assertIn("status=429", line)
+        waited = int(line.split("waited_ms=")[1].split()[0])
+        self.assertGreaterEqual(waited, 250)
+
     def _limits(self, **values):
         for name, value in values.items():
             self.addCleanup(setattr, self.gate, name, getattr(self.gate, name))
@@ -378,7 +447,9 @@ class GateTests(unittest.TestCase):
     def test_admission_waits_for_the_next_token(self):
         # Three jobs that start together are paced, not refused: the second
         # search waits for the bucket to refill instead of getting 429.
-        self._limits(RATE_PER_MINUTE=60, BURST=1, ADMIT_WAIT_SECONDS=3.0)
+        self._limits(
+            LIMITS={"*": (60, 6, 3), "hermes": (60, 1, 2)}, ADMIT_WAIT_SECONDS=3.0
+        )
         self.assertEqual(200, self.call()[0])
         started = time.monotonic()
         status, body, headers = self.call()
@@ -388,7 +459,9 @@ class GateTests(unittest.TestCase):
         self.assertEqual(2, len(FakeSearxng.searches))  # one upstream call each
 
     def test_admission_waits_for_a_free_slot(self):
-        self._limits(CONCURRENCY=1, ADMIT_WAIT_SECONDS=3.0)
+        self._limits(
+            LIMITS={"*": (60, 6, 3), "hermes": (60, 4, 1)}, ADMIT_WAIT_SECONDS=3.0
+        )
 
         def slow():
             time.sleep(1.0)
@@ -404,7 +477,9 @@ class GateTests(unittest.TestCase):
         self.assertEqual({}, self.wait_idle())
 
     def test_admission_wait_is_bounded_and_names_the_limit(self):
-        self._limits(RATE_PER_MINUTE=1, BURST=1, ADMIT_WAIT_SECONDS=0.5)
+        self._limits(
+            LIMITS={"*": (60, 6, 3), "hermes": (1, 1, 2)}, ADMIT_WAIT_SECONDS=0.5
+        )
         self.assertEqual(200, self.call()[0])
         started = time.monotonic()
         _status, body, headers = self.call()
@@ -416,7 +491,11 @@ class GateTests(unittest.TestCase):
 
     def test_waiters_are_capped(self):
         # A full queue refuses at once rather than parking more threads.
-        self._limits(RATE_PER_MINUTE=1, BURST=1, ADMIT_WAIT_SECONDS=3.0, MAX_WAITERS=0)
+        self._limits(
+            LIMITS={"*": (60, 6, 3), "hermes": (1, 1, 2)},
+            ADMIT_WAIT_SECONDS=3.0,
+            MAX_WAITERS=0,
+        )
         self.assertEqual(200, self.call()[0])
         started = time.monotonic()
         _status, body, _ = self.call()

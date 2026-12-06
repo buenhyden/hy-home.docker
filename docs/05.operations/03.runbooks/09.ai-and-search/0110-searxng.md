@@ -1,13 +1,13 @@
 ---
 title: "SearXNG Recovery Runbook"
-version: "2.5.0"
+version: "2.6.0"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-04"
+updated: "2026-12-06"
 layer: "operations"
 artifact_id: "RUN-0110"
 parent_ids:
@@ -153,6 +153,31 @@ n8n 재생성이 함께 필요하다.
 
    새 값은 0600 netrc로 200, 옛 값은 401임을 확인한다. 옛 값 확인이 끝나기 전에 그 사본을 지우지
    않는다. 원격 소비자(서버 B의 netrc 등)는 새 값으로 바꾼 뒤 다시 확인한다.
+
+   소비자별 사용자(소유자 결정 2026-12-06): `hermes`와 `openclaw`는 각자의 비밀번호 파일과
+   htpasswd 줄을 갖고, gate는 사용자 이름으로 예산을 나눈다(`hermes` 분당 9회, `openclaw` 6회, 합계
+   15회). 기존 `SEARXNG_API_USERNAME` 줄은 서버 B가 두 사용자로 바꿀 때까지 그대로 두며 gate는 그
+   사용자에게 `openclaw` 몫을 준다. owner가 파일을 만들고 값은 화면·인자·로그에 내지 않는다.
+   두 비밀번호 파일의 catalog 행은 공개 registry 행과 함께 후속 PR에서 추가한다.
+
+   ```bash
+   umask 077
+   h=secrets/auth/traefik/traefik_searxng_api_htpasswd.txt
+   for u in hermes openclaw; do
+     f=secrets/tools/searxng/searxng_api_${u}_password.txt
+     [ -s "$f" ] || openssl rand -hex 24 | tr -d '\n' > "$f"
+   done
+   { grep -v -E '^(hermes|openclaw):' "$h"
+     for u in hermes openclaw; do
+       htpasswd -iBn "$u" < "secrets/tools/searxng/searxng_api_${u}_password.txt" | head -1
+     done; } > "$h.new" && chmod 640 "$h.new" && mv "$h.new" "$h"
+   cut -d: -f1 "$h"   # 사용자 이름만: 기존 사용자, hermes, openclaw
+   docker compose --profile core up -d --no-deps --force-recreate traefik
+   ```
+
+   각 사용자로 0600 netrc 요청이 200이고 gate 로그의 `consumer=`가 그 이름인지 확인한다. 서버 B는
+   Hermes 프록시(`127.0.0.1:8889`)의 Basic 사용자를 `hermes`로, OpenClaw를 `openclaw`로 바꾼다.
+   B가 전환을 확인하고 7일 동안 gate 로그에 옛 사용자 요청이 없으면 그 htpasswd 줄을 지운다.
 7. 다른 host의 프로그램(예: 서버 B)을 `/search` API에 연결한다. 그 host에서 프로그램을 실행하는
    계정과 런타임(Windows native, WSL, Node, Python 등) 기준으로 한다.
    1. 이름 해석: `searxng.${DEFAULT_URL}`이 서버 A의 LAN 주소로 풀리는지 확인한다. LAN DNS가 없으면
@@ -282,7 +307,7 @@ JSON 호출이 결과를 반환한다. n8n Assistant 검색은 n8n 쪽에서 별
 이 런북이 아직 관찰하지 못한 항목은 다음과 같다.
 
 - 호스트 Hermes가 `searxng-api`로 옮긴 뒤의 검색 성공과 `127.0.0.1:8890` 제거: D-CLIENT(`D-SEARX-H01`).
-- 소비자별 htpasswd 사용자: 지금은 `SEARXNG_API_USERNAME` 하나라 다른 host 프로그램이 한 예산을 나눈다.
+- 소비자별 htpasswd 사용자 `hermes`·`openclaw`: owner의 파일 생성과 서버 B 전환 전까지는 `SEARXNG_API_USERNAME` 하나가 `openclaw` 몫(분당 6회)을 쓴다.
 - 실제 엔진의 CAPTCHA를 SSH SOCKS로 푼 기록은 아직 없다.
 - 이름을 바꾼 `search_net`에 n8n main이 합류한 상태의 Assistant 검색: n8n 재생성 뒤 확인이 필요하다.
 

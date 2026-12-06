@@ -1,0 +1,161 @@
+---
+title: "SearXNG Consumer Split Task"
+version: "0.1.0"
+type: "sdlc/task"
+status: "in-progress"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-06"
+layer: "specs"
+artifact_id: "SPEC-0276-TSK-0043"
+parent_ids:
+- "SPEC-0276-PLAN-0001"
+created: "2026-12-06"
+---
+
+# SearXNG Consumer Split Task
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Own AC-0047 and W46 in the [Spec](../spec.md) and [Plan](../plan.md): split the SearXNG API budget by Basic user and add measured web engines.
+
+##### Inputs and Authority
+
+On 2026-12-06 (KST) the owner decided, in this chat, to split the SearXNG API consumer into `hermes` and `openclaw` at 6:4, to raise the combined limit to 15 searches a minute, and to add search engines so Google CSE does not carry the whole upstream load.
+
+The Windows side (B) asked for the combined limit to stay at the pre-split 10 a minute, burst 5, concurrency 2. The owner confirmed 15 a minute (hermes 9, openclaw 6) with the added engines. The rollback is a one-line change of the global constant `TOTAL` back to `(10, 5, 2)`, which gives hermes 6/3/1 and openclaw 4/2/1.
+
+This work recreates no container. Engine checks ran in throwaway containers only. Work runs on branch `feat/searxng-consumer-split` from `ea6be9c78`. Direct user authorization is the authority; this record is not.
+
+#### Execution Log
+
+##### Work Performed
+
+###### Gate budget
+
+| Budget | Searches a minute | Burst | Concurrency |
+| --- | --- | --- | --- |
+| Global `TOTAL` (every consumer together) | 15 | 6 | 3 |
+| `hermes` (0.6 of the total) | 9 | 4 | 2 |
+| `openclaw`, the legacy `searxng-api` and any other user (0.4) | 6 | 2 | 1 |
+
+A search needs a token and a slot from its own share and from the total. A refusal names the limit (`consumer_rate`, `consumer_concurrency`, `global_rate`, `global_concurrency` or `admission_queue_full`). The 6-second admission wait and the 4-waiter cap are unchanged. Every log row, a 429 included, now carries `waited_ms`, which B could not get before.
+
+###### Engines (owner tests, excluded from operations counts)
+
+A throwaway container on the pinned image `searxng/searxng:2026.11.30-ac80ddb03`, default bridge network, with only the candidate engines active. Each query was sent once, concurrency 1, with 2 s between queries, on 2026-12-06 01:05–01:08Z.
+
+| Engine | Results per query | Top-five relevance | p50 / max | Decision |
+| --- | --- | --- | --- | --- |
+| naver | 13, 9, 16, 8, 12, 5 | 29/30 | 461 / 489 ms | Added (Korean and English) |
+| yandex | 15 on every query | 30/30 | 607 / 1269 ms | Added |
+| mojeek | 10, 0, 10, 0, 10, 10 | 20/20 | 881 / 1317 ms | Added (English only) |
+| mwmbl | 27, 1, 79, 37, 13, 1 | 22/22 | 357 / 793 ms | Not added: one result for each Korean query |
+| startpage | 0 | - | - | Not added: CAPTCHA, then suspended |
+| yep | 0 | - | - | Not added: HTTP error |
+
+A network-less load of the new `settings.yml` listed naver, yandex and mojeek as enabled general engines, with the existing bing, yahoo and google cse. One SearXNG search goes once to every enabled engine, so each engine's rate equals the gate total.
+
+###### Users
+
+The Traefik middleware `searxng-api-auth` and its users file `INFRA-008` stay. The owner adds the `hermes` and `openclaw` lines with their own password files (RUN-0110 step 6). The two password files get catalog rows in a follow-up PR, together with the owner's public registry rows. The legacy user stays until B confirms the switch.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0043 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0043 | ready | in-progress | #work-performed |
+
+##### Blockers and Decisions
+
+- **Owner decision, 2026-12-06:** the total is 15/6/3 over B's request for 10/5/2; rollback is `TOTAL = (10, 5, 2)`.
+- **Owner run:** the two htpasswd users and their password files.
+- **Owner approval:** recreating `searxng` and `searxng-gate` at the merged SHA.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0047 | W46 | automated | New tests before the gate change | Python 3.12 unittest | `python -m unittest tests.validation.test_searxng_gate` | 1 | FAIL | Witnessed RED: 24 tests, 10 errors (`LIMITS` missing) | true | - |
+| E02 | AC-0047 | W46 | automated | Branch with the gate change | Python 3.12 unittest | `python -m unittest tests.validation.test_searxng_gate` | 0 | PASS | 24 tests: owner limits, global rate, global concurrency, legacy share, `waited_ms` on refusals, existing budget and wait tests | true | E01 |
+| E03 | AC-0047 | W46 | observation | Throwaway SearXNG on the pinned image, 2026-12-06 01:05–01:08Z | docker, the image's Python | Owner-test queries with `engines=<name>` | 0 | PASS | Engine table above | true | - |
+| E04 | AC-0047 | W46 | observation | New `settings.yml`, network-less throwaway container | docker | `GET /config` | 0 | PASS | naver, yandex, mojeek enabled | true | - |
+| E05 | AC-0047 | W46 | automated | Branch head | Python 3.12, ruff | `python -m unittest tests.validation.test_searxng_gate tests.validation.test_p02_service_contracts`; ruff | 0 | PASS | 69 tests; ruff clean | true | - |
+
+##### Resolution Links
+
+E02 resolves E01 with the same suite after the change.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0047 | accept | pending | E02,E03,E04,E05 | #remaining-conditions | - | @buenhyden | - |
+
+##### Remaining Conditions
+
+- The owner adds the `hermes` and `openclaw` htpasswd users (RUN-0110 step 6) and the registry rows for their password files; the catalog rows follow in a separate PR.
+- The owner approves recreating `searxng` and `searxng-gate` at the merged SHA.
+- B switches its proxy to `hermes` and OpenClaw to `openclaw`; after B confirms and 7 days without legacy-user requests, the legacy htpasswd line is removed.
+- A 7-day watch compares the `UPSTREAM_RATE_LIMITED` share before and after; if it rises, roll back with `TOTAL = (10, 5, 2)`.
+- Owner acceptance of AC-0047 is pending.
+
+#### Handoff
+
+##### Promotion Receipt
+
+The gate budget and its tests, the engine set and its owner tests, and POL-0110, GDE-0110, RUN-0110 and the service README.
+
+##### Next Owner
+
+@buenhyden for the htpasswd users, the recreate approval and AC-0047.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.
