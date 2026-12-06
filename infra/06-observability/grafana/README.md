@@ -1,6 +1,6 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.6.1"
+version: "2.7.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -206,14 +206,14 @@ grafana/
 | 07-workflow | `n8n-sandbox-runner-1` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; inner sandbox containers are not scraped |
 | 08-ai | `crawl4ai` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 08-ai | `crawl4ai-egress` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; egress decisions in its log |
-| 08-ai | `crawl4ai-gate` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; one line per request with diagnostic ID, consumer and classes |
-| 08-ai | `firecrawl-api` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; worker metrics on 3006 are not scraped yet (D-OBS); logs carry no query, URL path or credential |
+| 08-ai | `crawl4ai-gate` | log-derived `hy_search_gate_requests_total` on job `alloy` | `Infrastructure/containers`, `Infrastructure/service-logs`, `Applications/search-gates` | one line per request with diagnostic ID, consumer and classes; Alloy counts it by bounded labels (SPEC-0276 TSK-0044) |
+| 08-ai | `firecrawl-api` | Prometheus jobs `firecrawl-nuq-worker` (3006), `firecrawl-nuq-prefetch` (3007) and `firecrawl-reconciler` (3008) over `firecrawl_metrics_net` | `Infrastructure/containers`, `Infrastructure/service-logs`, `Applications/search-gates` | NuQ pool, reconciler and cache-read series (SPEC-0276 TSK-0044); the API port 3002 is not scraped; logs carry no query, URL path or credential |
 | 08-ai | `firecrawl-playwright` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; logs carry the target origin, never a path, header or cookie |
 | 08-ai | `firecrawl-nuq-postgres` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; no exporter |
 | 08-ai | `firecrawl-redis` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; RedisInsight inspects it read-only |
 | 08-ai | `firecrawl-rabbitmq` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; management plugin off |
 | 08-ai | `firecrawl-egress` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; one line per refused or allowed destination |
-| 08-ai | `firecrawl-gate` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; one line per request with diagnostic ID, consumer, operation and class |
+| 08-ai | `firecrawl-gate` | log-derived `hy_search_gate_requests_total` on job `alloy` | `Infrastructure/containers`, `Infrastructure/service-logs`, `Applications/search-gates` | one line per request with diagnostic ID, consumer, operation and class; Alloy counts it by bounded labels (SPEC-0276 TSK-0044) |
 | 08-ai | `crawl4ai-loopback` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 08-ai | `ollama-exporter` | `ollama-exporter` | `Applications/ollama`, `Infrastructure/containers` | 서버 B의 Ollama(`192.168.0.22:11434`)를 읽는다(ADR-0064) |
 | 09-platform-ops | `backup-sqlite-export` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
@@ -233,7 +233,7 @@ grafana/
 | 08-ai | `mlflow-db-provision` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 04-data | `redisinsight` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 08-ai | `searxng` | Prometheus job `searxng` (`/metrics`, basic auth) | `Infrastructure/containers`, `Applications/searxng` | engine statistics from SearXNG OpenMetrics, container metrics and logs |
-| 08-ai | `searxng-gate` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; one line per search with diagnostic ID, consumer, status and classes, never the query |
+| 08-ai | `searxng-gate` | log-derived `hy_search_gate_requests_total` and `hy_search_gate_waited_milliseconds` on job `alloy` | `Infrastructure/containers`, `Infrastructure/service-logs`, `Applications/search-gates` | one line per search with diagnostic ID, consumer, status, limit and wait, never the query; Alloy counts it by bounded labels (SPEC-0276 TSK-0044) |
 
 독립 LAB의 `lab-locust-master`와 `lab-locust-worker`는 이 root 관측 범위에 포함하지 않으며, 위 표는 `hy-home-infra`만 유지한다.
 
@@ -280,6 +280,7 @@ project/run/attempt는 SQL literal escaping을 사용하고 결과는 500행으�
 | `Kubernetes/istio-control-plane` | `hyhome-istio-control-plane` | istio/istio (release tag matching the running Istio, in the dashboard description) `pilot-dashboard.gen.json` (Apache-2.0) |
 | `Kubernetes/k8s-logs` | `hyhome-k8s-logs` | Local dashboard: no external dashboard matches the `cluster="hy-k8s"` Loki labels the Alloy `k8s` receiver sets |
 | `Applications/searxng` | `hyhome-searxng` | Local dashboard: no external dashboard matches the SearXNG OpenMetrics engine statistics |
+| `Applications/search-gates` | `hyhome-search-gates` | Local dashboard: the Alloy-derived `hy_search_gate_*` series and the Firecrawl worker series have no external dashboard (SPEC-0276 TSK-0044) |
 | `Infrastructure/service-logs` | `hyhome-service-logs` | Local dashboard: Docker logs of the `hy-home-infra` services from Loki, for services without metrics |
 | `Applications/mailpit` | `hyhome-mailpit` | Local dashboard: no external dashboard matches the Mailpit Prometheus metrics |
 | `Applications/n8n-worker` | `hyhome-n8n-worker` | Local dashboard: no external dashboard covers the n8n queue-mode worker server |

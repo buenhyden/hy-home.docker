@@ -665,7 +665,7 @@
    "target": "internal-only",
    "status": "NO_CHANGE",
    "consumers": [
-    "declared peers on firecrawl_browser_net, firecrawl_data_net, firecrawl_egress_net"
+    "declared peers on firecrawl_browser_net, firecrawl_data_net, firecrawl_egress_net, firecrawl_metrics_net"
    ],
    "auth": "service-level",
    "b_access": "none"
@@ -1503,7 +1503,7 @@
    "target": "internal-only",
    "status": "NO_CHANGE",
    "consumers": [
-    "declared peers on kafbat_ui_metrics_net, keycloak_management_net, mailpit_metrics_net, n8n_worker_metrics_net, oauth2_proxy_metrics_net, obs_net, prometheus_ingress_net, seaweedfs_metrics_net, seaweedfs_s3_metrics_net, traefik_metrics_net"
+    "declared peers on firecrawl_metrics_net, kafbat_ui_metrics_net, keycloak_management_net, mailpit_metrics_net, n8n_worker_metrics_net, oauth2_proxy_metrics_net, obs_net, prometheus_ingress_net, seaweedfs_metrics_net, seaweedfs_s3_metrics_net, traefik_metrics_net"
    ],
    "auth": "service-level",
    "b_access": "none"
