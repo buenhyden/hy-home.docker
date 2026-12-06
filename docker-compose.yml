@@ -317,6 +317,17 @@ networks:
       config:
         - subnet: 10.250.52.0/24
           ip_range: 10.250.52.128/25
+  # SPEC-0276 TSK-0044: Firecrawl worker metrics proxy, bound to .2, for Prometheus
+  # only. firecrawl-api never joins it (it binds every port on all addresses).
+  firecrawl_metrics_net:
+    name: firecrawl_metrics_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.57.0/24
+          ip_range: 10.250.57.128/25
   # SPEC-0267: n8n worker server (health, metrics), bound to .2, for Prometheus only.
   n8n_worker_metrics_net:
     name: n8n_worker_metrics_net
