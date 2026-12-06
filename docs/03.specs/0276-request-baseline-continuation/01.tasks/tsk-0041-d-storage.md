@@ -1,6 +1,6 @@
 ---
 title: "D-STORAGE Dataset Placement Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -121,7 +121,7 @@ The owner ran `smartctl` 7.4 on 2026-12-06 07:07 KST and pasted the values into 
 The two endurance views disagree.
 
 - **Wear indicator:** 26 % in 4.7 years leaves about 13 years at the cumulative average rate.
-- **Rated TBW:** with 80 TBW, not yet checked against the manufacturer's data sheet, about 35 TB remain. At 26 GB/day that is about 3.7 years, already below the 5-year budget.
+- **Rated TBW (confirmed 2026-12-06):** Crucial's official MX300 product flyer lists 80 TBW for the 275 GB model (about 43 GB/day for 5 years; <https://uk.crucial.com/content/dam/crucial/ssd-products/mx300-full/flyer/crucial-mx300-ssd-full-productflyer-a4-emea-en.pdf>), matching TechPowerUp's SSD database. Some Crucial pages and retailers cite 220 TBW, which is a family or larger-capacity figure, not this capacity's rating. 44.78 TB written of 80 TBW leaves about 35.2 TB; at about 26 GB/day that is about 3.7 years, already below the 5-year budget.
 
 An SSD move must therefore add very little daily write. Both disks are the same age, so a backup on a different physical device is a stage 2 gate. The HDD temperature is a D-OBS handoff item.
 
@@ -152,6 +152,8 @@ An SSD move must therefore add very little daily write. Both disks are the same 
 | E06 | AC-0045 | W44 | observation | HOME, 2026-12-06 | Python 3.12, docker CLI | `python3 scripts/operations/storage-inventory.py` | 0 | PASS | 209 rows, 162 secret mounts skipped; summary under Dataset inventory | true | - |
 | E07 | AC-0045 | W44 | automated | Branch head | Python 3.12, markdownlint-cli2, ruff | `check-script-manifest.py`; `check-github-workflow-contract.py`; `python3 -m unittest tests.lib.test_surface_ownership tests.lib.gate.test_github_workflow_contract`; `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode all --changed`; markdownlint; ruff | 0 | PASS | Manifest and workflow contract PASS; 106 tests OK across surface ownership, workflow contract and both storage suites; metadata 44 selected, 0 violations; links no failure (2 pending dispositions); markdownlint 0 errors on 6 files; ruff clean | true | - |
 | E08 | AC-0045 | W44 | observation | Snapshots t0 and t1 at least 24 h apart on HOME | Python 3.12, docker CLI | `python3 scripts/operations/storage-write-rate.py collect <dir> t0`, then `t1`, then `compare <dir> --smart-used-percent 26 --smart-host-bytes 44780000000000` | - | NOT_RUN | Waits for the owner's approval after the merge | true | - |
+| E09 | AC-0045 | W44 | observation | HOME 2026-12-06 ~04:10 UTC, read-only | systemctl, findmnt, swapon, sysfs, docker CLI, git grep | `systemctl show docker containerd -p RequiresMountsFor`; `/etc/fstab`; `findmnt -no SOURCE,FSTYPE,OPTIONS,UUID /home/hyunyoun/storage`; `/etc/docker/daemon.json` key names; `docker info`; containerd `root`; `swapon --show`; `vm.swappiness`; `/sys/block/sd[ab]/queue/{scheduler,read_ahead_kb}`; `git grep -c 'create_host_path: false'`; `infra/common-optimizations.yml` logging | 0 | PASS | Both `docker.service` and `containerd.service` have `RequiresMountsFor=/home/hyunyoun/storage`; fstab mounts that path by `UUID=bc415c42-adea-4fad-90f2-e5eb88dce600` (ext4, `defaults,noatime`, pass 2) and the mounted filesystem has that UUID (`/dev/sdb`). Docker `data-root` `/home/hyunyoun/storage/docker-root/docker` and containerd `root` `/home/hyunyoun/storage/containerd` are on the HDD; `daemon.json` keys `builder`, `data-root`, `runtimes`. Swap is the file `/swap.img` on the SSD root, 8 GiB with 3 GiB used, `vm.swappiness=60`. Both disks use `mq-deadline` with `read_ahead_kb=128`. Compose declares `create_host_path: false` 49 times; services log with `json-file` 10 MB x 3 from `common-optimizations.yml`. No host setting was changed | false | - |
+| E10 | AC-0045 | W44 | observation | Manufacturer rating lookup approved by the owner, 2026-12-06 | Web | Crucial MX300 product flyer (EMEA PDF) and TechPowerUp SSD database | 0 | PASS | MX300 275 GB: 80 TBW (about 43 GB/day for 5 years); the 220 TBW some pages cite is not this capacity's rating | false | - |
 
 ##### Resolution Links
 
@@ -168,7 +170,8 @@ E03 resolves E02 and E05 resolves E04 with the same suite after the change.
 ##### Remaining Conditions
 
 - E08: the owner approves snapshot t0 right after the merge and t1 at least 24 h later, then the compare runs. Until then every dataset decision is `DEFERRED` (POL-0102-R20).
-- The owner checks the MX300 275 GB rated TBW against the manufacturer's data sheet for stage 2.
+- Rated TBW confirmed at 80 TBW (E10); the SSD is already under the 5-year budget at today's write rate, so any added SSD writes weigh heavily in stage 2.
+- Host storage facts are recorded (E09). `RequiresMountsFor` only orders the start after the mount; the fstab UUID is what pins the HDD. Swap on the SSD adds wear under memory pressure (3 GiB in use, swappiness 60): a stage-2 and D-TUNE review item, not changed here.
 - Stage 2 and stage 3 owner: @buenhyden. Handoffs D-TUNE, D-UPGRADE and D-OBS are named only.
 - 2026-12-06: the owner approved AC-0045 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"). The criterion stays pending only because its required E08, the t0/t1 write-rate comparison, cannot run before 2026-12-07 10:08 KST (t0 retaken 2026-12-06 10:07:16 KST); the acceptance is recorded when E08 passes, without a new decision.
 

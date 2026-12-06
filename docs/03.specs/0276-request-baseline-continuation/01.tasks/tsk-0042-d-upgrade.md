@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.2.0"
+version: "0.2.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -265,6 +265,7 @@ These are named only; nothing is implemented for another owner:
 | E08 | AC-0046 | W45 | observation | W0a, owner-approved, 2026-12-06 00:58:30 to 01:05:11 UTC at `ea6be9c78` | Compose 5.8.1, Prometheus API | `docker compose up -d --no-deps alertmanager mng-valkey-exporter dev-valkey-exporter`; `docker inspect`; Alertmanager `/api/v2/silences`; Prometheus `/api/v1/targets` and `redis_up` | 0 | PASS | alertmanager v0.35.1 `sha256:4e3d029e…`, both exporters v1.99.0 `sha256:7c3fbd30…`, all healthy, targets up, `redis_up` 1 and 1, silences 3 (2 active) before and after | true | - |
 | E09 | AC-0046 | W45 | observation | D-STORAGE t0 retake, 2026-12-06 10:07:16 KST | Python 3.12 | `python3 scripts/operations/storage-write-rate.py collect ~/.local/state/hy-home/storage-write-rate/2026-12-06b t0` | 0 | PASS | 71 containers, boot `5bcc7d1b`, IO some avg60 18.5 at capture; G0 is now t1 at or after 2026-12-07 10:08 KST | true | - |
 | E10 | AC-0046 | W45 | observation | Release notes of every remaining target; n8n v3.0 breaking-changes page; `n8nio/n8n:3.4.4` and `n8nio/runners:3.4.4` by digest; n8n database read-only | gh API, docker CLI, psql | `gh api repos/<repo>/releases/tags/<tag>`; `gh api repos/n8n-io/n8n-docs/contents/docs/changelog/v30-breaking-changes.md`; `docker run --rm --network none <image>` version and path checks; read-only `workflow_entity` node-type scan | 0 | PASS | Compatibility tables above: n8n needs `OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS` removed and OpsflowSmtp rebuilt on `n8n-workflow` 3.4.2; no other target touches this repository's configuration | true | - |
+| E12 | AC-0046 | W45 | observation | Leftover container `lucid_shamir`, HOME 2026-12-06; E11 is kept free for the open W3 PR | docker CLI 29.10.1 | `docker inspect lucid_shamir` before; `docker rm lucid_shamir` (no `-v`, owner-approved, run about 04:00 UTC); `docker volume ls`; `docker inspect openbao-agent` after | 0 | PASS | Before: state `created`, created 2026-12-06T00:25:45Z, image `hy-home/openbao:2.7.3-go1.27.4-net0.62.0-r1@sha256:240e4a88…`, one read-only mount of the named volume `hy-home-infra_openbao-agent-data` at `/openbao/agent`; left by the first W4-recovery `agent-restart` that ended `rolled_back`. After: container gone, the named volume kept, `openbao-agent` healthy | false | - |
 
 ##### Resolution Links
 
@@ -286,6 +287,7 @@ E04 resolves E03 with the same suite after the change. E02 stays a recorded non-
 - Stage 2: one source pin PR per wave after its earliest time, each passing the release-age gate on the exact digest and rebinding the ledger.
 - Stage 3: each wave's live apply after G0 to G2, with owner approval at the merged SHA. W4 is owner-run.
 - PG 19 and DCGM 4.10.0 stay held until their resume conditions.
+- The leftover helper container `lucid_shamir` is removed with the owner's approval and its named volume kept (E12); the T01 unowned-container item is closed.
 - 2026-12-06: the owner accepted AC-0046 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"); the open items above move with their named owners.
 
 #### Handoff

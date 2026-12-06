@@ -1,6 +1,6 @@
 ---
 title: "Host Storage Placement Policy"
-version: "1.1.0"
+version: "1.1.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -155,6 +155,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 <!-- core-payload-level:4 -->
 
 `HostSystemDiskLow`의 여유 25 GiB와 SSD 잔여 수명 5년 기준은 유지하되 D-STORAGE stage 2에서 다시 검토한다. 2026-12-06 소유자가 실행한 SMART(TSK-0041)는 두 관점이 다르다. 마모 지표(26% 사용, 약 4.7년)로는 누적 평균에서 약 13년이 남는다. 정격 TBW 80 TB(제조사 자료로 확인 전)로는 쓴 양 약 44.8 TB, 일 평균 약 26 GB로 약 3.7년이 남아 이미 5년보다 짧다. 따라서 SSD로 옮기는 dataset은 일일 쓰기를 거의 더하지 않아야 한다. 두 디스크 모두 약 4.7년 사용했으므로 dataset 백업을 다른 물리 장치에 두는 조건(POL-0021)을 stage 2 기준으로 둔다.
+
+2026-12-06 확인: 운영 SSD(Crucial MX300 275 GB)의 제조사 정격은 80 TBW다(공식 제품 flyer). 누적 쓰기 44.78 TB를 빼면 약 35.2 TB가 남고, 하루 약 26 GB면 약 3.7년이다. 지금 쓰기율로도 5년 기준보다 짧으므로 SSD로 옮기는 데이터셋의 추가 쓰기는 stage 2에서 엄격히 본다(SPEC-0276 TSK-0041 E10).
 
 ###### Current reconciliation boundary
 <!-- core-payload-level:4 -->
