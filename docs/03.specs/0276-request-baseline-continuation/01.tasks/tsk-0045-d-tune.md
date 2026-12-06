@@ -1,6 +1,6 @@
 ---
 title: "D-TUNE Service Settings Task"
-version: "0.1.1"
+version: "0.1.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -211,6 +211,9 @@ None: no earlier non-PASS row.
 
 - 2026-12-06: the owner accepted AC-0049 (stage 1) in this chat ("AC-0049(D-TUNE 1단계) 수용").
 - 2026-12-06: the owner decided that the gated proposals (`dev-pg` and `firecrawl-nuq-postgres` `random_page_cost` / `effective_io_concurrency`, and the Crawl4AI `static` deadline) proceed only after the D-STORAGE placement decision, which follows the t1 comparison after 2026-12-07 10:08 KST.
+- 2026-12-06: the owner adopted the recommendations ("a는 권장안대로, E, F, J, K, L: 권장안대로 진행"):
+  - (A) draft #1504 (`airflow-triggerer` and `node-exporter` CPU 0.50 → 1.00) merges after the D-STORAGE t1 comparison, with the update ledger rebound on the current `main`, and is applied per service in a wave that never overlaps a D-UPGRADE change of the same service.
+  - (E) `firecrawl-rabbitmq`: match the Erlang schedulers to the 1.0 CPU limit with `+S 1:1` through `RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS`; verify in a throwaway container in stage 2, then apply with owner approval.
 - Stage 2 after t1: merge and apply #1504 per service with approval; decide the gated proposals; measure load profiles (normal, limited concurrency, large response, queue saturation) and request latency; before/after comparison; closure.
 
 #### Handoff

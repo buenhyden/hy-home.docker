@@ -1,6 +1,6 @@
 ---
 title: "D-STORAGE Dataset Placement Task"
-version: "0.3.0"
+version: "0.3.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -172,6 +172,7 @@ E03 resolves E02 and E05 resolves E04 with the same suite after the change.
 - E08: the owner approves snapshot t0 right after the merge and t1 at least 24 h later, then the compare runs. Until then every dataset decision is `DEFERRED` (POL-0102-R20).
 - Rated TBW confirmed at 80 TBW (E10); the SSD is already under the 5-year budget at today's write rate, so any added SSD writes weigh heavily in stage 2.
 - Host storage facts are recorded (E09). `RequiresMountsFor` only orders the start after the mount; the fstab UUID is what pins the HDD. Swap on the SSD adds wear under memory pressure (3 GiB in use, swappiness 60): a stage-2 and D-TUNE review item, not changed here.
+- 2026-12-06: the owner adopted recommendation (F): host `vm.swappiness` 60 → 10, owner-run with sudo after the t1 comparison confirms the SSD write volume; swap stays on the SSD; rollback value 60.
 - Stage 2 and stage 3 owner: @buenhyden. Handoffs D-TUNE, D-UPGRADE and D-OBS are named only.
 - 2026-12-06: the owner approved AC-0045 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"). The criterion stays pending only because its required E08, the t0/t1 write-rate comparison, cannot run before 2026-12-07 10:08 KST (t0 retaken 2026-12-06 10:07:16 KST); the acceptance is recorded when E08 passes, without a new decision.
 
