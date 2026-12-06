@@ -1,13 +1,13 @@
 ---
 title: "SearXNG Usage Guide"
-version: "2.3.0"
+version: "2.4.0"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-06"
 layer: "operations"
 artifact_id: "GDE-0110"
 parent_ids:
@@ -81,7 +81,7 @@ Assistant, 호스트 Hermes, 서버 B의 OpenClaw이며, 새 소비자는 정책
   mount되며 instance 이름은 `home-searxng`이다. JSON 출력과 engine metrics를 켜고 limiter,
   public instance, image proxy를 끈다. Compose가 고정한 현재 이미지는 모든 엔진 요청을
   curl_cffi의 `impersonate="chrome"`으로 보낸다(별도 YAML 키 없음).
-- 엔진: 결과를 내는 웹 엔진은 bing, yahoo, google cse이고 Wikipedia·Wikidata는 infobox를
+- 엔진: 결과를 내는 웹 엔진은 bing, yahoo, google cse와 2026-12-06에 Google 한 곳에 몰리는 부하를 나누려고 더한 naver(한국어), yandex, mojeek(영어)이고 Wikipedia·Wikidata는 infobox를
   낸다. DuckDuckGo(매 질의 CAPTCHA, 엔진이 suspension하지 않음), Qwant(접근 거부), Brave와
   Google(요청 제한)과 같은 network를 쓰는 하위 엔진은 `inactive`라 `engines=`나 bang으로도
   닿지 않는다. Wikipedia·Wikidata는 `.env`의 `SEARXNG_CONTACT_URL`(User-Agent 연락처)이
@@ -103,7 +103,7 @@ Assistant, 호스트 Hermes, 서버 B의 OpenClaw이며, 새 소비자는 정책
   htpasswd(`traefik_searxng_api_htpasswd`, `INFRA-008`)가 사용자 이름을 `X-Searxng-Consumer`로
   넘기고 자격은 지운다. Traefik은 gate에 `searxng_api_ingress_net`(gate 고정 주소 `10.250.55.2`)으로
   닿고, gate는 `search_net` 소비자로 SearXNG를 부른다.
-- `searxng-gate`: 소비자별 분당 10회·burst 5·동시 2, 한 번 호출·15초 기한·재시도 없음. 예산을 넘는 검색은 token이나 동시 자리를 최대 6초(소비자당 4건) 기다린 뒤에도 안 되면 429 `DEFERRED`를 받는다. 거부 본문 `detail`이 한도 종류(`consumer_rate`·`consumer_concurrency`·`admission_queue_full`)를 밝히고, 로그에는 `limit=`·`retry_after=`, 통과한 검색에는 `waited_ms=`가 남는다. 모든 응답의 `X-Diagnostic-Id`로 호출 쪽 프록시 로그와 gate 로그를 맞춘다.
+- `searxng-gate`: 전체 분당 15회·burst 6·동시 3을 모든 소비자가 나누고, 그 안에서 `hermes` 분당 9회·burst 4·동시 2, `openclaw`(전환 중인 `searxng-api`와 그 밖의 사용자 포함) 분당 6회·burst 2·동시 1(소유자 결정 2026-12-06, 6:4), 한 번 호출·15초 기한·재시도 없음. 예산을 넘는 검색은 소비자 예산과 전체 예산 양쪽의 token과 동시 자리를 최대 6초(소비자당 4건) 기다린 뒤에도 안 되면 429 `DEFERRED`를 받는다. 거부 본문 `detail`이 한도 종류(`consumer_rate`·`consumer_concurrency`·`global_rate`·`global_concurrency`·`admission_queue_full`)를 밝히고, 로그에는 `limit=`·`retry_after=`와 거부를 포함한 모든 행에 `waited_ms=`가 남는다. 모든 응답의 `X-Diagnostic-Id`로 호출 쪽 프록시 로그와 gate 로그를 맞춘다.
   응답은 SearXNG JSON에 `search_status`, `engine_failures`, `error_contract`, `diagnostic_id`를 더한 것이다.
 - 자체 `searxng` profile로 선택하며 HOME 선택에 포함된다.
 
@@ -160,7 +160,7 @@ Assistant, 호스트 Hermes, 서버 B의 OpenClaw이며, 새 소비자는 정책
 
 2026-12-03 HOME 측정(현재 pin, 공개 질의 14개)에서 지연의 꼬리는 Wikidata timeout이었고
 timeout 4초가 같은 결과·관련성으로 p95를 6초에서 4초로 줄였다. 분당 약 20회 검색에서 Google CSE가
-429를 내기 시작했다. 다른 host 프로그램은 `searxng-gate`가 소비자별 분당 10회로 제한하고, loopback·
+429를 내기 시작했다. 다른 host 프로그램은 `searxng-gate`가 전체 분당 15회(이 경계보다 낮게)와 소비자별 몫으로 제한하고, loopback·
 `search_net` 소비자는 스스로 호출량을 낮춘다. 공개 검색 엔진이 차단하면 limiter나 회전 proxy를 추가하지
 않고 호출량을 낮추며, 승인된 proxy 자격이 없으므로 proxy 프로필은 설정하지 않는다(NOT_CONFIGURED).
 

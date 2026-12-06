@@ -55,6 +55,17 @@ engines:
     disabled: false
   - name: yahoo
     disabled: false
+  # Added 2026-12-06 (SPEC-0276 TSK-0043) so Google CSE does not carry the
+  # whole load: each answered every owner-test query from HOME without a
+  # CAPTCHA or block. Naver covers Korean, Yandex both, Mojeek English only.
+  # Startpage (CAPTCHA), Yep (HTTP error) and Mwmbl (one result for each Korean query) were left out.
+  - name: naver
+    disabled: false
+  - name: yandex
+    disabled: false
+  - name: mojeek
+    inactive: false
+    disabled: false
   - name: duckduckgo
     inactive: true
   - name: qwant
