@@ -158,7 +158,7 @@
     },
     {
       "path": "infra/07-workflow/n8n/docker-compose.yml",
-      "sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169"
+      "sha256": "2e5ea44034a6f51e97a08fcd2396cb67c7526f5e1664857ae359044cd4d492b2"
     },
     {
       "path": "infra/08-ai/crawl4ai/docker-compose.yml",
@@ -16423,7 +16423,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo n8n-io/n8n --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T14:00:00+00:00",
-      "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+      "source_input_sha256": "2e5ea44034a6f51e97a08fcd2396cb67c7526f5e1664857ae359044cd4d492b2",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: prior dated runtime observations preserved; no current deployment inferred.",
       "target_source_image": "hyhome/n8n:2.49.7-local",
@@ -17166,7 +17166,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo n8n-io/n8n --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T14:00:00+00:00",
-      "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+      "source_input_sha256": "2e5ea44034a6f51e97a08fcd2396cb67c7526f5e1664857ae359044cd4d492b2",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: prior dated runtime observations preserved; no current deployment inferred.",
       "target_source_image": "n8nio/runners:2.49.7@sha256:be8031ab2badedb7af0ceb68ea46ac5317bb941c06f97b3f0e9bc3bc2b67050e",
@@ -17706,7 +17706,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo n8n-io/n8n --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T14:00:00+00:00",
-      "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+      "source_input_sha256": "2e5ea44034a6f51e97a08fcd2396cb67c7526f5e1664857ae359044cd4d492b2",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: prior dated runtime observations preserved; no current deployment inferred.",
       "target_source_image": "hyhome/n8n:2.49.7-local",
@@ -28081,7 +28081,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "BLOCKED: external producer/source contract not inspected",
       "source_refreshed_at": "2026-11-02T21:55:04.932454+00:00",
-      "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+      "source_input_sha256": "2e5ea44034a6f51e97a08fcd2396cb67c7526f5e1664857ae359044cd4d492b2",
       "runtime_observed_at": null,
       "runtime_refresh": "NOT_RUN",
       "official_supplier_lookup_refs": [],
@@ -28464,7 +28464,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "docker buildx imagetools inspect n8nio/n8n-sandbox-service-api:latest",
       "source_refreshed_at": "2026-11-27T08:27:55+09:00",
-      "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+      "source_input_sha256": "2e5ea44034a6f51e97a08fcd2396cb67c7526f5e1664857ae359044cd4d492b2",
       "runtime_observed_at": null,
       "runtime_refresh": "NOT_RUN",
       "official_supplier_lookup_refs": [],
@@ -28664,7 +28664,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "docker buildx imagetools inspect n8nio/n8n-sandbox-service-api:latest",
       "source_refreshed_at": "2026-11-27T08:27:55+09:00",
-      "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+      "source_input_sha256": "2e5ea44034a6f51e97a08fcd2396cb67c7526f5e1664857ae359044cd4d492b2",
       "runtime_observed_at": null,
       "runtime_refresh": "NOT_RUN",
       "official_supplier_lookup_refs": [],
@@ -28864,7 +28864,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "docker buildx imagetools inspect n8nio/n8n-sandbox-service-runner-dind:latest",
       "source_refreshed_at": "2026-11-27T08:27:55+09:00",
-      "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+      "source_input_sha256": "2e5ea44034a6f51e97a08fcd2396cb67c7526f5e1664857ae359044cd4d492b2",
       "runtime_observed_at": null,
       "runtime_refresh": "NOT_RUN",
       "official_supplier_lookup_refs": [],
@@ -67372,6 +67372,179 @@
       "removed_services": [
         "crawl4ai-loopback"
       ]
+    },
+    {
+      "source_revision": "e2d50d87043d2444ba0d1b506204f6e8d0405c22",
+      "refreshed_at": "2026-12-06T07:18:17.461771+00:00",
+      "revision_scope": "Compose file hash re-binding only",
+      "input_manifest_sha256": "b680253c423796504492d80b83e727b7c64ee73850aa8485a8a39d7aea65cc53",
+      "previous_include_inputs": [
+        {
+          "path": "docker-compose.yml",
+          "sha256": "173486e60f4c3c888472d517075d7348116be97e33b29b21fd9cf778f34ad0d2"
+        },
+        {
+          "path": "infra/01-gateway/traefik/docker-compose.yml",
+          "sha256": "a9793c883756074eaf8de8dbeba25c5a801da0b0f0476a90b935966c983b6ac9"
+        },
+        {
+          "path": "infra/02-auth/keycloak/docker-compose.yml",
+          "sha256": "73d5754c0a0d6419bb8399a35104a2e06b59965a18256e1dcbf0ec2b6d00654a"
+        },
+        {
+          "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "sha256": "cf8d6630cc62434cdf75bae74eba8523bc4dc294f5083c107918a825fa408b11"
+        },
+        {
+          "path": "infra/03-security/openbao/docker-compose.yml",
+          "sha256": "38315da1ec4221642f71fa715ffd4babfb9b1cabbd5876b8c49cddbe59af9344"
+        },
+        {
+          "path": "infra/04-data/dev-db/docker-compose.yml",
+          "sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61"
+        },
+        {
+          "path": "infra/04-data/mng-db/docker-compose.yml",
+          "sha256": "86dbbfb4d36e7c76614ad80e8326bb4699555020d77d61bb7b92a92bb7709d47"
+        },
+        {
+          "path": "infra/04-data/neo4j/docker-compose.yml",
+          "sha256": "f7cf17b4fa054c88a792d2a07e1315a5dd62b0e3b7046cfb71a8acd955ba71ec"
+        },
+        {
+          "path": "infra/04-data/qdrant/docker-compose.yml",
+          "sha256": "a508f4846c49845afa3eb1e438a9c0dfb0d402b06df6a519bb5689f82b5f7163"
+        },
+        {
+          "path": "infra/04-data/redisinsight/docker-compose.yml",
+          "sha256": "e412758d283dde8c971019118c30e416054e40b142e13f99a6e9b61f2f12386f"
+        },
+        {
+          "path": "infra/04-data/seaweedfs/docker-compose.yml",
+          "sha256": "e10d2e3da71f1284dfaca69bd3a80fd26b2d9b6ebddad0f70f9c463251ff9437"
+        },
+        {
+          "path": "infra/05-messaging/kafka/docker-compose.yml",
+          "sha256": "23a19a94776348b529518a8d332e7ea640e29b1d1960f788eaa88ff1086d130f"
+        },
+        {
+          "path": "infra/06-observability/docker-compose.yml",
+          "sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd"
+        },
+        {
+          "path": "infra/06-observability/dozzle/docker-compose.yml",
+          "sha256": "96a21f2c29f548bd66d460908d7ae4af1af7404b6d71ef6437407b8421047e21"
+        },
+        {
+          "path": "infra/07-workflow/airflow/docker-compose.yml",
+          "sha256": "7cdccd373a8e6abf6dc689157ad895cdd524bfbdb3ad8187b1cd1795d82782e2"
+        },
+        {
+          "path": "infra/07-workflow/n8n/docker-compose.yml",
+          "sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169"
+        },
+        {
+          "path": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "sha256": "1e9e5dae038c15815142935f8613ca768fe7be78f281aa2752275e24717a9053"
+        },
+        {
+          "path": "infra/08-ai/firecrawl/docker-compose.yml",
+          "sha256": "5f848d8f9504c57cc58236b1eff662c51d009a9466eece65f5532f0363ca2bb5"
+        },
+        {
+          "path": "infra/08-ai/mlflow/docker-compose.yml",
+          "sha256": "caed97453a7510cb474b3aaaac60ab9bf53ffc52eaace0acd43e178bcb39d47f"
+        },
+        {
+          "path": "infra/08-ai/ollama/docker-compose.yml",
+          "sha256": "9a4e7ecac13680d6b37db4617ea29919374e32559b5403ffa2ea56be2f12d51f"
+        },
+        {
+          "path": "infra/08-ai/searxng/docker-compose.yml",
+          "sha256": "255edbf1cc6fc5b432017d615881a72408080fe4582bebc4928083f90d6b9ecb"
+        },
+        {
+          "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "sha256": "1fad76afccf561d2092a7b88c5ac6465f2eb01a61d626fd3397e0de350d7b8a5"
+        },
+        {
+          "path": "infra/09-platform-ops/registry/docker-compose.yml",
+          "sha256": "98e681a4eb880c91c53d6bf12aed954f43ae7b581e990a146b11fb9696183f3c"
+        },
+        {
+          "path": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "sha256": "61701c93f2e2241805cfd5cb9680864277a4373551e95785513d2a5035d85c30"
+        },
+        {
+          "path": "infra/09-platform-ops/restic/docker-compose.yml",
+          "sha256": "d0952688865932aac166ce475beb4ebbe4dfa2d77f56468e6e31a0c91a8cd0f6"
+        },
+        {
+          "path": "infra/11-quality/conftest/docker-compose.yml",
+          "sha256": "e4f83ff4965bd09fe580bf0651b7e81ced7924e31336e59d19e4e65d2e0c7da7"
+        },
+        {
+          "path": "infra/11-quality/k6/docker-compose.yml",
+          "sha256": "ed78b305f3b3a20a02817c57938aa4b976618175006313ba70d5a3f80e21e455"
+        },
+        {
+          "path": "infra/11-quality/mailpit/docker-compose.yml",
+          "sha256": "101e55ec56579367f1655663eb4dd0dcd7d2594c87d3e68d4b31f570d1af4f77"
+        },
+        {
+          "path": "infra/11-quality/pact-broker/docker-compose.yml",
+          "sha256": "4b8cbc3dd32d0ec322fff6b08367ce9bed54465e60d9fa02707ec8f01f33023d"
+        },
+        {
+          "path": "infra/11-quality/wiremock/docker-compose.yml",
+          "sha256": "2db0e30ac05c10278f8d949a45cc5fdc208c54cc901cb4f6154b6775e2999445"
+        },
+        {
+          "path": "infra/13-experience/storybook/docker-compose.yml",
+          "sha256": "6527114dd8f9ef2dac5436f2a5828d5ddfb12c88df665ad6d17135c6fedd258f"
+        }
+      ],
+      "changed_inputs": [
+        "infra/07-workflow/n8n/docker-compose.yml"
+      ],
+      "previous_service_source_bindings": [
+        {
+          "service": "blog-ingestion",
+          "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+          "source_refreshed_at": "2026-11-02T21:55:04.932454+00:00"
+        },
+        {
+          "service": "n8n",
+          "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+          "source_refreshed_at": "2026-11-27T14:00:00+00:00"
+        },
+        {
+          "service": "n8n-sandbox-api",
+          "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+          "source_refreshed_at": "2026-11-27T08:27:55+09:00"
+        },
+        {
+          "service": "n8n-sandbox-certs",
+          "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+          "source_refreshed_at": "2026-11-27T08:27:55+09:00"
+        },
+        {
+          "service": "n8n-sandbox-runner-1",
+          "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+          "source_refreshed_at": "2026-11-27T08:27:55+09:00"
+        },
+        {
+          "service": "n8n-task-runner-worker",
+          "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+          "source_refreshed_at": "2026-11-27T14:00:00+00:00"
+        },
+        {
+          "service": "n8n-worker",
+          "source_input_sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169",
+          "source_refreshed_at": "2026-11-27T14:00:00+00:00"
+        }
+      ],
+      "meaning": "1 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 7 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance."
     }
   ],
   "delivery_preconditions": {
@@ -75899,10 +76072,10 @@
     "package_lookup": "package-lookups.json#/n8n_source_preparation",
     "meaning": "Current n8n-only SOURCE preparation; no build, native execution, signature, full-image scan, HOME or recovery receipt.",
     "source_binding": {
-      "checked_at": "2026-12-03T03:45:33.281893+00:00",
-      "source_revision": "1c49c793059a1a85a5f6b4cf4b26d1b71355da48",
+      "checked_at": "2026-12-06T07:18:17.461771+00:00",
+      "source_revision": "e2d50d87043d2444ba0d1b506204f6e8d0405c22",
       "source_state": "SOURCE_REVIEW_ONLY: the n8n input files changed on top of this revision and were rehashed.",
-      "input_sha256": "164752330ae8afbf50fd5ec6bd4691b3d5d9b0248b83146239852e164c465555",
+      "input_sha256": "37f996b85ea30fd75df5a54629604d79945d7802ad0351a81b70863948589d9b",
       "algorithm": "SHA256 of sorted relative path UTF-8 bytes + NUL + file bytes; no separator after contents",
       "input_files": [
         {
@@ -75919,7 +76092,7 @@
         },
         {
           "path": "infra/07-workflow/n8n/docker-compose.yml",
-          "sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169"
+          "sha256": "2e5ea44034a6f51e97a08fcd2396cb67c7526f5e1664857ae359044cd4d492b2"
         },
         {
           "path": "infra/07-workflow/n8n/docker-entrypoint.dev.sh",
@@ -80261,6 +80434,90 @@
         "full_image_sbom_scan": "NOT_RUN",
         "recovery": "NOT_RUN",
         "archived_at": "2026-12-03T03:45:33.281893+00:00"
+      },
+      {
+        "checked_at": "2026-12-03T03:45:33.281893+00:00",
+        "source_revision": "1c49c793059a1a85a5f6b4cf4b26d1b71355da48",
+        "source_state": "SOURCE_REVIEW_ONLY: the n8n input files changed on top of this revision and were rehashed.",
+        "input_sha256": "164752330ae8afbf50fd5ec6bd4691b3d5d9b0248b83146239852e164c465555",
+        "algorithm": "SHA256 of sorted relative path UTF-8 bytes + NUL + file bytes; no separator after contents",
+        "input_files": [
+          {
+            "path": "infra/07-workflow/n8n/Dockerfile",
+            "sha256": "26b0b48c15e4c4800b0852a42853419c939657727645aab9af58ff0cea88be0a"
+          },
+          {
+            "path": "infra/07-workflow/n8n/custom/.gitkeep",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "infra/07-workflow/n8n/dev.Dockerfile",
+            "sha256": "1b8c8674cee53a624952812e9732c615fe1f9d9afda564218dda5969699f9105"
+          },
+          {
+            "path": "infra/07-workflow/n8n/docker-compose.yml",
+            "sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169"
+          },
+          {
+            "path": "infra/07-workflow/n8n/docker-entrypoint.dev.sh",
+            "sha256": "31c1536d21c1da3de445c1efb77ac7514a30ee72c3370da5e4cdf7e69ab1c19f"
+          },
+          {
+            "path": "infra/07-workflow/n8n/docker-entrypoint.sh",
+            "sha256": "31c1536d21c1da3de445c1efb77ac7514a30ee72c3370da5e4cdf7e69ab1c19f"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/OpsflowSmtp.node.ts",
+            "sha256": "53f5e47b5c5c7b45a242257ddfc3d7a45b51b4251971d4efa6183c7b1cbe51ca"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/package-lock.json",
+            "sha256": "c327cb1251503b7d717be29f36796aefd4a2c6c2f6d1878102d441e1bb5a0e74"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/package.json",
+            "sha256": "8a88fa339337243b899dcaf00badf6618ef67d0d1720e9f5366aa5bf30ce1e4a"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/tests/adapter.test.cjs",
+            "sha256": "8b10e2802c5bd84153df09c501b6c466885f9e1394914473b4c46b38b56b0215"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/tests/node.test.cjs",
+            "sha256": "9b7b813e7a07adef7f7bd62ce001f1efbae6006e15b17633b72170d19749f56d"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/tests/protocol.test.cjs",
+            "sha256": "2baab4f691d0a57c861f6a6ce9b2984aa4df34b449f71c4a63b25e57862a2633"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/tests/starttls.test.cjs",
+            "sha256": "e64e92f0c0f87b13d28012530ad5b5c4b424080e3c15db7a1f8413c7f9ce7ae4"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/tests/transport.test.cjs",
+            "sha256": "3319f3f070030f9040262b53502db3c1e78bff7dcb86e988cf419551f20facc5"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/transport.ts",
+            "sha256": "4117e28fd9c3b1134c9328397dba0e02b2968ec18f55204b3218f62f0a52c14c"
+          },
+          {
+            "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/tsconfig.json",
+            "sha256": "ab21df464586a10da6608d309fcd64f8fb4de7ba76620681c5ae31b25f4ceabf"
+          },
+          {
+            "path": "tests/validation/test_workflow_version_bundle.py",
+            "sha256": "a6e899175f3d508ba2c8d87a0338f6936db2b4f71c17f868701cccec6a468a4c"
+          }
+        ],
+        "meaning": "Same existing n8n source paths rehashed; no custom image build, signature, scan, native or HOME acceptance, and no earlier native acceptance applies to the changed source.",
+        "native_test": "NOT_RUN",
+        "home": "NOT_RUN",
+        "signature": "NOT_RUN",
+        "full_image_sbom_scan": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "archived_at": "2026-12-06T07:18:17.461771+00:00"
       }
     ],
     "current_source_acceptance_limit": {

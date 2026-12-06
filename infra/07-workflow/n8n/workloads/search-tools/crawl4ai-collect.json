@@ -1,0 +1,156 @@
+{
+  "id": "hyhCrawl4aiColl1",
+  "name": "Search Tools: Crawl4AI Crawl",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\"urls\": [\"https://example.com/\"]}"
+      },
+      "name": "Called By Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "called-by-workflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.urls ?? [$input.first().json.url];\nconst urls = (Array.isArray(raw) ? raw : [raw]).map(u => String(u ?? '').trim()).filter(Boolean);\nif (urls.length < 1 || urls.length > 5) throw new Error(`1..${5} URLs required`);\nfor (const u of urls) {\n  let p; try { p = new URL(u); } catch (e) { throw new Error('invalid URL'); }\n  if (!['http:', 'https:'].includes(p.protocol) || u.length > 2048) throw new Error('only public http(s) URLs');\n}\nreturn [{ json: { urls } }];"
+      },
+      "name": "Validate URLs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "id": "validate-urls"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://crawl4ai.hy.home.arpa/crawl",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 35000,
+          "allowUnauthorizedCerts": false,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ urls: $json.urls, profile_id: 'static' }) }}"
+      },
+      "name": "Crawl4AI Gate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "id": "crawl4ai-gate",
+      "retryOnFail": false,
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nconst status = Number(r.statusCode ?? 0);\nconst h = r.headers || {};\nlet body = r.body;\nif (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }\nbody = body || {};\nconst ra = Number(h['retry-after']);\nconst base = {\n  provider: 'crawl4ai',\n  http_status: status,\n  diagnostic_id: h['x-diagnostic-id'] || body.diagnostic_id || null,\n  error_origin: body.error_origin ?? null,\n  failure_class: body.failure_class ?? null,\n  retry_after_seconds: Number.isFinite(ra) ? ra : (body.retry_after_seconds ?? null),\n};\nlet outcome = 'failed';\nif (status >= 200 && status < 300) outcome = 'ok';\nelse if (status === 429) outcome = 'deferred';\nelse if (status === 401 || status === 403) outcome = 'refused';\nelse if (status === 0 || status === 499 || status === 504) outcome = 'unknown';\nreturn [{ json: { ...base, outcome, body: outcome === 'ok' ? body : undefined } }];"
+      },
+      "name": "Classify Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "id": "classify-reply"
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nif (r.outcome !== 'ok') return [{ json: r }];\n// Outer 200 is not success: check every result.\nconst pages = (r.body.results || []).map(x => ({\n  url: x.url, ok: x.success === true && Number(x.status_code) < 400,\n  status_code: x.status_code ?? null,\n  content: x.success === true ? ((x.markdown && (x.markdown.raw_markdown ?? x.markdown)) || '') : '',\n  error: x.success === true ? null : (x.error_message ?? 'failed'),\n}));\nreturn [{ json: { provider: r.provider, outcome: pages.some(p => p.ok) ? 'ok' : 'failed', diagnostic_id: r.diagnostic_id,\n  pages, collected_at: new Date().toISOString() } }];"
+      },
+      "name": "Normalize Pages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "normalize-pages"
+    }
+  ],
+  "connections": {
+    "Called By Workflow": {
+      "main": [
+        [
+          {
+            "node": "Validate URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate URLs": {
+      "main": [
+        [
+          {
+            "node": "Crawl4AI Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crawl4AI Gate": {
+      "main": [
+        [
+          {
+            "node": "Classify Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Reply": {
+      "main": [
+        [
+          {
+            "node": "Normalize Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "executionTimeout": 45,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": [
+    {
+      "name": "hy-home-search-tools"
+    }
+  ]
+}

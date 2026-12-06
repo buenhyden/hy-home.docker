@@ -1,0 +1,223 @@
+{
+  "id": "hyhSearchCollect",
+  "name": "Search Tools: Search And Collect",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\"query\": \"example\", \"crawler\": \"crawl4ai\", \"max_urls\": 3, \"allow_cloud\": false}"
+      },
+      "name": "Called By Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "called-by-workflow"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "hyhSearxngSrch01"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "name": "Search",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        0
+      ],
+      "id": "search"
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $input.first().json;\n// A failed search stops here with its typed reason; it is never read as \"0 results\".\nif (s.outcome !== 'ok') throw new Error(`search ${s.outcome} ${s.failure_class ?? ''} ${s.diagnostic_id ?? ''}`.trim());\nconst max = Math.min(Math.max(Number($('Called By Workflow').first().json.max_urls ?? 3) || 3, 1), 3);\nconst seen = new Set();\nconst urls = [];\nfor (const r of s.results) {\n  try { const p = new URL(r.url); if (!['http:', 'https:'].includes(p.protocol) || seen.has(p.hostname)) continue; seen.add(p.hostname); urls.push(r.url); } catch (e) { continue; }\n  if (urls.length >= max) break;\n}\nreturn urls.map(url => ({ json: { url, urls: [url] } }));"
+      },
+      "name": "Pick URLs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "id": "pick-urls"
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = String($('Called By Workflow').first().json.crawler ?? 'crawl4ai');\nif (!['crawl4ai', 'firecrawl'].includes(c)) throw new Error('crawler must be crawl4ai or firecrawl');\nconst allow_cloud = $('Called By Workflow').first().json.allow_cloud === true;\nreturn $input.all().map(i => ({ json: { ...i.json, crawler: c, allow_cloud } }));"
+      },
+      "name": "Route",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "id": "route"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "crawler",
+              "leftValue": "={{ $json.crawler }}",
+              "rightValue": "firecrawl",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Choose Crawler",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "choose-crawler"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "hyhFirecrawlCol1"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "name": "Firecrawl",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        -120
+      ],
+      "id": "firecrawl"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "hyhCrawl4aiColl1"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "name": "Crawl4AI",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        120
+      ],
+      "id": "crawl4ai"
+    }
+  ],
+  "connections": {
+    "Called By Workflow": {
+      "main": [
+        [
+          {
+            "node": "Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search": {
+      "main": [
+        [
+          {
+            "node": "Pick URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick URLs": {
+      "main": [
+        [
+          {
+            "node": "Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route": {
+      "main": [
+        [
+          {
+            "node": "Choose Crawler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose Crawler": {
+      "main": [
+        [
+          {
+            "node": "Firecrawl",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crawl4AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "executionTimeout": 300,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": [
+    {
+      "name": "hy-home-search-tools"
+    }
+  ]
+}
