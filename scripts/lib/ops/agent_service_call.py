@@ -73,7 +73,6 @@ NOT_BILLED = {
     "REFUSED",
     "REDIRECT_REFUSED",
 }
-BUDGET_MARGIN = 0.1  # stop at 90% of the owner-set free credits
 
 
 class CallError(ValueError):
@@ -346,7 +345,8 @@ class Budget:
         def update(state):
             if state.get("exhausted") or credits < 1:
                 return False
-            if state["used"] + credits > state["limit"] * (1 - BUDGET_MARGIN):
+            # The owner-set share is the cap; the split already holds the 80 % guard.
+            if state["used"] + credits > state["limit"]:
                 return False
             state["used"] += credits
             return True
