@@ -1,6 +1,6 @@
 ---
 title: "D-OBS Search Observation Task"
-version: "0.2.0"
+version: "0.2.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -149,6 +149,7 @@ None: no earlier non-PASS row.
 - Done 2026-12-06 04:31 UTC: the `cadvisor` recreate and the Prometheus rule reload (E07, E08). The `alloy` recreate waits until after 2026-12-07 10:08 KST (D-STORAGE window; Alloy is a measured store), so the gate log-derived series (`hy_search_gate_requests_total`) are not populated yet; the dashboard panels that read them stay empty until then.
 - Stage 2: a read-only Firecrawl metrics proxy (on `firecrawl_data_net` and a Prometheus-only network; forwards only `GET /metrics` to firecrawl-api 3006, 3007 and 3008 and refuses every other method, path and port; firecrawl-api never joins the Prometheus network), then the worker scrape and the pool and reconciler rules; NuQ logical backup schedule and RPO; bounded browser and API restart, Redis/AMQP/PG disconnect and recovery, disk threshold, and credential rotation drills on throwaway copies or with approval; HOME alert fire and clear for each rule.
 - Handoffs: D-TUNE gets the T03 table; D-STORAGE gets the HDD temperature gap; D-UPGRADE keeps the DCGM rename note; D-NET gets the Crawl4AI correlation spec: on a 504, `crawl4ai_gate.py` logs profile, deadline, start and end UTC, elapsed and a short URL hash next to the diagnostic ID, so a crawler completion can be matched; the `127.0.0.1:4320` publication is removed in source by the loopback-removal PR (SPEC-0276 TSK-0036; live after 2026-12-07 10:08 KST); D-N8N gets the gate metric names and refusal classes.
+- NuQ logical backup, source ready (branch `feat/nuq-pg-backup`, draft): `hyhome-backup.sh` now dumps the `nuq` and `firecrawl_gate` schemas of `firecrawl-nuq-postgres` (`pg_dump -Fc`, 300 s bound in the container, partial dump dropped, a stopped Firecrawl skipped) into staging for the daily 03:30 KST state Restic snapshot; source volume on the HDD (`sdb`), staging and state repository on the SSD (`sda`), so the copy is on another physical disk (POL-0021); RPO one day, RTO the 5 s isolated restore (E05) plus container start; RUN-0113 step 9 holds the isolated and production restore. Checked on the branch: the backup-script test failed before the change and passed after, `bash -n` clean, and a read-only dry dump of the live container returned 19,380 bytes with exit 0 (not saved). Open: the first HOME run with the export, a snapshot listing of `firecrawl-nuq.dump`, and the isolated restore from that snapshot.
 - 2026-12-06: the owner accepted AC-0048 in this chat ("AC-0048(D-OBS 1단계) 판정 승인"); the stage-2 and apply items above stay open with their owners.
 
 #### Handoff
