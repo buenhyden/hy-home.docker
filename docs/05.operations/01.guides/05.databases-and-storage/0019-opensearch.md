@@ -1,13 +1,13 @@
 ---
 title: "OpenSearch Usage Guide (retired service)"
-version: "4.0.1"
+version: "4.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-06"
 layer: "operations"
 artifact_id: "GDE-0019"
 parent_ids:
@@ -44,17 +44,17 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Audience
 
-개발자, 운영자, 보안 검토자, AI 에이전트가 정상 OpenSearch 단일 구성과 별도 LAB 세 노드 구성을 구분하고 index 작업 전에 policy와 runbook 인계 지점을 확인할 때 읽는다.
+개발자, 운영자, 보안 검토자, AI 에이전트가 2026-12-05 퇴역한 HOME 단일 OpenSearch의 기록을 확인할 때 읽는다. 현재 OpenSearch 작업은 [OpenSearch cluster LAB Guide](../15.labs/0109-opensearch-cluster.md)(`GDE-0109`)를 따른다.
 
 ##### Outcome
 
-정상 `opensearch`는 선택형 단일 노드다. 정상 root는 `infra/04-data/opensearch/docker-compose.yml`의 `opensearch`와 `opensearch-dashboards`만 include한다. 세 노드 학습 구성과 전용 Dashboard는 별도 [LAB Compose](../../../../labs/opensearch-cluster/docker-compose.yml)와 [LAB 설명](../../../../labs/opensearch-cluster/README.md)에만 있고 HOME 서비스가 아니다. 소스 분리는 실행 중인 서비스를 중지하거나 복구하지 않는다.
+HOME의 선택형 단일 노드 `opensearch`와 `opensearch-dashboards`(`infra/04-data/opensearch/docker-compose.yml`)는 2026-12-05 퇴역했다. Compose 파일, root include, Traefik 경로, secret과 경보는 SPEC-0276 TSK-0039에서 제거됐다. 남은 OpenSearch는 별도 [LAB Compose](../../../../labs/opensearch-cluster/docker-compose.yml)의 세 노드 학습 구성뿐이며 HOME 서비스가 아니다.
 
 개발자, 운영자, 보안 검토자, AI 에이전트를 위한 문서다. 목표는 다음과 같다.
 
-- 정상 root의 단일 구성과 별도 LAB project의 세 노드를 구분한다.
-- HTTPS, Docker Secrets, Traefik route, Dashboards route를 이해한다.
-- index 작업 전에 policy와 runbook 인계 지점을 확인한다.
+- HOME 단일 구성이 퇴역했고 다시 켜는 절차가 없다는 것을 확인한다.
+- 퇴역 전 구성(HTTPS, Docker Secrets, Traefik route)을 기록으로만 참고한다.
+- 현재 OpenSearch 작업은 `GDE-0109`, `POL-0109`, `RUN-0109`로 넘긴다.
 
 ###### Boundaries
 <!-- core-payload-level:4 -->
@@ -84,19 +84,19 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Current implementation
 <!-- core-payload-level:4 -->
 
-| 항목 | 정상 단일 구성 | 별도 LAB |
+| 항목 | 퇴역한 HOME 단일 구성(기록) | 별도 LAB(현재, `0109`가 소유) |
 | --- | --- | --- |
-| 선택 | root `opensearch` profile: `opensearch`, `opensearch-dashboards` | standalone `labs/opensearch-cluster/docker-compose.yml`의 `opensearch-cluster` profile: node1-3, `lab-opensearch-dashboards` |
-| 네트워크 | `edge_net`, `obs_net`; 기존 Traefik HTTPS API/Dashboard route | `lab_opensearch_core_net`만 사용; gateway 및 host port 없음 |
-| 데이터 | 기존 bind-backed `opensearch-data`, `opensearch-dashboards-data` 보존 | `${LAB_DATA_DIR}/opensearch-cluster/` bind 4개; 정상 데이터 미공유 |
-| 인증 | 기존 정상 secret, `${DEFAULT_CERT_DIR}`, OIDC 연동 | 별도 LAB secret과 `${LAB_OPENSEARCH_CERT_DIR}`; 기본 내부 인증만 |
+| 선택 | 퇴역 전 root `opensearch` profile: `opensearch`, `opensearch-dashboards`(제거됨) | standalone `labs/opensearch-cluster/docker-compose.yml`의 `opensearch-cluster` profile: node1-3, `lab-opensearch-dashboards` |
+| 네트워크 | 퇴역 전 `edge_net`, `obs_net`과 Traefik HTTPS API/Dashboard route(제거됨) | `lab_opensearch_core_net`만 사용; gateway 및 host port 없음 |
+| 데이터 | 퇴역 전 bind-backed `opensearch-data`, `opensearch-dashboards-data`. 삭제 여부는 소유자 결정(TSK-0039) | `${LAB_DATA_DIR}/opensearch-cluster/` bind 4개; HOME 데이터 미공유 |
+| 인증 | 퇴역 전 HOME secret, `${DEFAULT_CERT_DIR}`, OIDC 연동. secret catalog 행은 퇴역 처리됨 | 별도 LAB secret과 `${LAB_OPENSEARCH_CERT_DIR}`; 기본 내부 인증만 |
 | 구현 | HOME 서비스는 2026-12-05 퇴역(SPEC-0276 TSK-0039) | [LAB Compose](../../../../labs/opensearch-cluster/docker-compose.yml)와 [LAB 설명](../../../../labs/opensearch-cluster/README.md) |
 
-정상 custom Dockerfile은 OpenSearch 기본 이미지와 exporter plugin을 함께 설치한다. LAB도 같은 Dockerfile을 재사용한다. 양쪽의 실제 이미지 빌드, 인증서 신뢰, health, Dashboard 연결, snapshot/restore는 정적 render로 검증되지 않았다 (미검증). 별도 실행 증거가 나오기 전에는 runtime 준비 상태를 주장하지 않는다. 선택한 service의 resource template과 각 Compose override를 함께 읽고, 같은 호스트의 세 LAB node를 호스트 HA로 간주하지 않는다.
+퇴역 전 HOME custom Dockerfile은 OpenSearch 기본 이미지와 exporter plugin을 함께 설치했다. 지금은 LAB의 [Dockerfile](../../../../labs/opensearch-cluster/Dockerfile)만 남아 있다. 양쪽의 실제 이미지 빌드, 인증서 신뢰, health, Dashboard 연결, snapshot/restore는 정적 render로 검증되지 않았다 (미검증). 별도 실행 증거가 나오기 전에는 runtime 준비 상태를 주장하지 않는다. 선택한 service의 resource template과 각 Compose override를 함께 읽고, 같은 호스트의 세 LAB node를 호스트 HA로 간주하지 않는다.
 
 ##### Authority
 
-Docker Secret ID는 `opensearch_admin_password`, `opensearch_dashboard_password`, `opensearch_exporter_password`, `opensearch_security_cookie`, `oauth2_proxy_client_secret`이며 API route는 `traefik_opensearch_basicauth_password` basic auth를 거친다. 인증된 cluster 읽기는 Runbook의 private TTY 절차를 따르고 값은 출력하지 않는다.
+퇴역 전 HOME은 Docker Secret `opensearch_admin_password`, `opensearch_dashboard_password`, `opensearch_exporter_password`, `opensearch_security_cookie`, `oauth2_proxy_client_secret`와 API route basic auth `traefik_opensearch_basicauth_password`를 썼다. 이 secret과 route는 TSK-0039에서 퇴역했다. LAB secret은 `POL-0109`를 따른다.
 
 #### Procedure
 
@@ -106,20 +106,20 @@ Docker Secret ID는 `opensearch_admin_password`, `opensearch_dashboard_password`
 | --- | --- | --- | --- |
 | 1 | `준비물과 사용`: 선택한 Compose entrypoint 위치를 확인한다. | 문서에 기록 없음 | 문서에 기록 없음 |
 | 2 | `준비물과 사용`: Cluster health는 HTTPS와 admin secret으로 확인한다. | 문서에 기록 없음 | 문서에 기록 없음 |
-| 3 | `준비물과 사용`: 정상 Dashboards만 `opensearch-dashboard.${DEFAULT_URL}` Traefik host rule을 사용한다. | 문서에 기록 없음 | 문서에 기록 없음 |
+| 3 | `준비물과 사용`: HOME Dashboards route `opensearch-dashboard.${DEFAULT_URL}`는 퇴역했다. LAB Dashboard에는 gateway route가 없다. | 문서에 기록 없음 | 문서에 기록 없음 |
 | 4 | `준비물과 사용`: 인덱스는 도메인별 패턴(예: `logs-*-*`)을 따른다. | 문서에 기록 없음 | 문서에 기록 없음 |
 
 ###### Actions
 <!-- core-payload-level:4 -->
 
-정상 사용 절차는 아래 항목에 정리한다.
+퇴역 뒤 남은 확인 절차는 아래 항목에 정리한다. HOME 서비스를 다시 켜는 절차는 없다.
 
 ###### 준비물과 사용
 <!-- core-payload-level:4 -->
 
-- Docker Secrets(ID만): `opensearch`는 `opensearch_admin_password`, `opensearch_dashboard_password`, `opensearch_exporter_password`, `opensearch_security_cookie`; `opensearch-dashboards`는 `opensearch_dashboard_password`, `opensearch_security_cookie`, `oauth2_proxy_client_secret`. API route는 추가로 Traefik `opensearch-auth@file` basic auth(`traefik_opensearch_basicauth_password`)를 거친다.
-- 정상 인증서 bind 경로와 별도 LAB 인증서 경로
-- `infra/04-data/opensearch/docker-compose.yml`, `labs/opensearch-cluster/docker-compose.yml`
+- 퇴역 전 Docker Secrets(ID만, 기록): `opensearch`는 `opensearch_admin_password`, `opensearch_dashboard_password`, `opensearch_exporter_password`, `opensearch_security_cookie`; `opensearch-dashboards`는 `opensearch_dashboard_password`, `opensearch_security_cookie`, `oauth2_proxy_client_secret`. API route는 추가로 Traefik `opensearch-auth@file` basic auth(`traefik_opensearch_basicauth_password`)를 거친다.
+- 별도 LAB 인증서 경로(`POL-0109`)
+- `labs/opensearch-cluster/docker-compose.yml`(HOME `infra/04-data/opensearch/`는 제거됨)
 
 1. 선택한 Compose entrypoint 위치를 확인한다.
 
@@ -129,7 +129,7 @@ Docker Secret ID는 `opensearch_admin_password`, `opensearch_dashboard_password`
    ```
 
 2. Cluster health는 HTTPS와 admin secret으로 확인한다. 인증된 cluster 읽기는 [해당 Runbook](../../03.runbooks/05.databases-and-storage/0019-opensearch.md#steps)의 private TTY/client prompt 절차를 따른다. source build/config 한계를 해결·검증하기 전에는 성공을 가정하지 않는다.
-3. 정상 Dashboards만 `opensearch-dashboard.${DEFAULT_URL}` Traefik host rule을 사용한다. LAB Dashboard에는 그 route가 없다.
+3. HOME Dashboards route `opensearch-dashboard.${DEFAULT_URL}`는 퇴역했다. LAB Dashboard에는 gateway route가 없다.
 4. 인덱스는 도메인별 패턴을 따른다(예: `logs-*-*`).
 
 ###### Exceptions
@@ -140,7 +140,7 @@ Docker Secret ID는 `opensearch_admin_password`, `opensearch_dashboard_password`
 ###### 주의점
 <!-- core-payload-level:4 -->
 
-- 정상 project의 `opensearch`와 별도 LAB project의 `opensearch-node1..3`을 혼용하지 않는다.
+- 퇴역한 HOME `opensearch`를 다시 선언하거나 LAB `opensearch-node1..3`을 HOME 서비스로 다루지 않는다.
 - HTTP로 `9200`을 호출하지 않는다.
 - admin password를 command line literal이나 문서에 남기지 않는다.
 
@@ -155,9 +155,9 @@ Docker Secret ID는 `opensearch_admin_password`, `opensearch_dashboard_password`
 
 ##### Symptoms
 
-- `opensearch`가 healthy가 되지 않음: healthcheck는 `https://localhost:9200/_cluster/health?wait_for_status=yellow`를 admin secret으로 호출한다. 인증서 bind(`${DEFAULT_CERT_DIR}`)와 secret 파일 존재를 먼저 확인하고 [Runbook](../../03.runbooks/05.databases-and-storage/0019-opensearch.md#steps)으로 넘긴다.
-- Dashboards가 시작하지 않음: `opensearch-dashboards`는 `opensearch`의 `service_healthy`를 기다린다. API 상태부터 확인한다.
-- API route 401: `opensearch-auth@file` basic auth가 OpenSearch 인증 앞에 있다.
+- (퇴역 전 기록) `opensearch`가 healthy가 되지 않음: healthcheck는 `https://localhost:9200/_cluster/health?wait_for_status=yellow`를 admin secret으로 호출한다. 인증서 bind(`${DEFAULT_CERT_DIR}`)와 secret 파일 존재를 먼저 확인하고 [Runbook](../../03.runbooks/05.databases-and-storage/0019-opensearch.md#steps)으로 넘긴다.
+- (퇴역 전 기록) Dashboards가 시작하지 않음: `opensearch-dashboards`는 `opensearch`의 `service_healthy`를 기다린다. API 상태부터 확인한다.
+- (퇴역 전 기록) API route 401: `opensearch-auth@file` basic auth가 OpenSearch 인증 앞에 있다.
 
 ###### Runbook Handoff
 <!-- core-payload-level:4 -->
