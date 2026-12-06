@@ -58,7 +58,7 @@ On 2026-12-06 (KST) the owner entered the v13 package prompt `prompts/docker/07_
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `searxng` | Compose healthcheck | job `searxng` (`searxng_engines_*`), dashboard `hyhome-searxng` | `service_name="searxng"` | none (no OTLP in SearXNG) | none before this change | regenerable: anonymous volume at `/etc/searxng`, settings from Git | none new; engine panels already exist (D-SEARX) |
 | `searxng-gate` | Compose healthcheck | none native; now `hy_search_gate_*` from its log (this change) | one logfmt line per search: diagnostic ID, consumer, status, limit, `waited_ms`; no query | none | `SearchGateRateLimited`, `SearchGateServerErrors`, `SearchGateAuthFailures` (this change) | stateless | none |
-| `firecrawl-api` | `/v0/health/liveness` and `/v0/health/readiness` on 3002 (plain 200, not a DB or queue check); `/health` on 3004 and 3006–3008 | 3006 `nuq_pool_*` and `firecrawl_*` histograms; 3007 `nuq_pool_*`; 3008 `concurrency_queue_reconciler_{runs,failures,jobs_recovered}_total`; 3004 the same histograms (extract worker). No `job_duration_seconds` or `*_job_count` was exported at the time; they are not assumed | `service_name="firecrawl-api"` (no query, path or credential) | none: the tag's otel-tracer is a Sentry wrapper; no OTLP is claimed | worker alerts (this change) | stateless | scraped over the new `firecrawl_metrics_net` (this change); `/admin/<key>` is not used |
+| `firecrawl-api` | `/v0/health/liveness` and `/v0/health/readiness` on 3002 (plain 200, not a DB or queue check); `/health` on 3004 and 3006–3008 | 3006 `nuq_pool_*` and `firecrawl_*` histograms; 3007 `nuq_pool_*`; 3008 `concurrency_queue_reconciler_{runs,failures,jobs_recovered}_total`; 3004 the same histograms (extract worker). No `job_duration_seconds` or `*_job_count` was exported at the time; they are not assumed | `service_name="firecrawl-api"` (no query, path or credential) | none: the tag's otel-tracer is a Sentry wrapper; no OTLP is claimed | none | stateless | worker metrics not scraped: the pinned code binds every port on all addresses, so any network shared with Prometheus would also expose the unauthenticated API on 3002 (review finding below); a GET-`/metrics`-only proxy is stage 2; `/admin/<key>` is not used |
 | `firecrawl-gate` | Compose healthcheck | none native; now `hy_search_gate_*` from its log | diagnostic ID, consumer, operation, status, origin, class | none | gate alerts (this change) | stateless; its job and receipt rows live in NuQ PostgreSQL schema `firecrawl_gate` | none |
 | `firecrawl-nuq-postgres` | `pg_isready` | no exporter | yes | none | none | must back up: schemas `nuq` and `firecrawl_gate` (38 MB); `cron` jobs are recreated by the image init | not in any backup set before this task; restore measured below; backup schedule is a stage-2 decision |
 | `firecrawl-redis`, `firecrawl-rabbitmq` | Compose healthchecks | no exporter | yes | none | none | transient queue and lock state; recovery is the reconciler plus NuQ, not a backup | no exporter (accepted; the reconciler series cover the queue) |
@@ -74,10 +74,10 @@ Since Alloy started (2026-12-05 23:56:44Z), the authenticated receiver `otlp/ote
 
 ###### T02 Source changes
 
-- **Firecrawl worker scrape:** new internal network `firecrawl_metrics_net` (firecrawl-api and Prometheus only) and jobs `firecrawl-nuq-worker` (3006), `firecrawl-nuq-prefetch` (3007) and `firecrawl-reconciler` (3008) in both Prometheus files. The pinned Firecrawl binds every port on all addresses, so Prometheus could also reach the unauthenticated API on 3002 on this network; it is the only other member and no job names 3002 (accepted residual).
+- **Firecrawl worker scrape, withdrawn:** the first commit (`bdcba42f2`) put firecrawl-api and Prometheus on a new `firecrawl_metrics_net`. The automated security review of the branch blocked it (MEDIUM, network segmentation): the pinned Firecrawl binds every port on all addresses, so Prometheus, or anything that joins that network, could reach the unauthenticated API on 3002 and its admin routes, against the prompt's rule to allow only the observation ports. The scrape, the network and its worker rules and panels are removed; `test_prometheus_shares_no_network_with_the_api` in `tests/validation/test_firecrawl_stack.py` now refuses a shared network (it would have failed on `bdcba42f2`: shared `{firecrawl_metrics_net}`). A dedicated proxy is a new service with its own image, ledger, interface, profile and coverage rows, so it is stage 2 rather than part of this change.
 - **Gate log metrics:** Alloy `loki.process "search_gates"` parses the three gates' request lines and exports `hy_search_gate_requests_total{service_name, consumer, status_class, origin, class, limit}` and `hy_search_gate_waited_milliseconds` (SearXNG) on job `alloy`. The diagnostic ID stays in the log line, not a label. The same bounded labels are added to those Loki streams. Owner: D-OBS; producers: the three gates' line format (D-SEARX, D-FIRE, D-NET).
-- **Rules:** new `alert_rules.local.search.yml` (`SearchGateServerErrors`, `SearchGateAuthFailures`, `SearchGateRateLimited`, `FirecrawlWorkerMetricsDown`, `FirecrawlNuqPoolWaiting`, `FirecrawlReconcilerFailing`, `FirecrawlReconcilerStalled`) and group `host_storage_alerts` (`HostIoPressureHigh`, `HostInodesLow`) for the D-STORAGE handoff. Thresholds are first proposals for D-TUNE to adjust.
-- **Dashboard:** `Applications/search-gates`, UID `hyhome-search-gates` (gate requests and refusals, SearXNG 429 and wait, Firecrawl pool and reconciler, container resources, and a Loki panel of refusals with diagnostic IDs).
+- **Rules:** new `alert_rules.local.search.yml` (`SearchGateServerErrors`, `SearchGateAuthFailures`, `SearchGateRateLimited`) and group `host_storage_alerts` (`HostIoPressureHigh`, `HostInodesLow`) for the D-STORAGE handoff. Thresholds are first proposals for D-TUNE to adjust.
+- **Dashboard:** `Applications/search-gates`, UID `hyhome-search-gates` (gate requests and refusals, SearXNG 429 and wait, container resources, and a Loki panel of refusals with diagnostic IDs).
 - **Not done because no source exists:** HDD temperature (only CPU `k10temp` hwmon; `drivetemp` not loaded; no SMART exporter) is a gap for D-STORAGE; DCGM 4.10 metric renames stay a note while DCGM 4.x is held (D-UPGRADE).
 
 ###### Finding: cAdvisor lost Docker containers after the engine restart
@@ -108,7 +108,7 @@ The state classification is in the T01 table. Isolated restore (2026-12-06 03:35
 
 ##### Blockers and Decisions
 
-- **Owner approval (after 2026-12-07 10:08 KST):** the live apply below, which recreates `firecrawl-api`, `prometheus` and `alloy` because their configuration is a single-file bind mount.
+- **Owner approval:** the live apply below (an `alloy` recreate, a Prometheus rule reload). It touches no D-STORAGE-measured store, so it can run before 2026-12-07 10:08 KST if the owner approves.
 - **Owner approval (any time):** one `cadvisor` restart to recover container metrics.
 - **Stage 2:** NuQ backup schedule and RPO, fault and rotation drills, alert fire and clear on HOME.
 
@@ -120,10 +120,10 @@ The state classification is in the T01 table. Isolated restore (2026-12-06 03:35
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | E01 | AC-0048 | W47 | observation | HOME, 2026-12-06 03:20–03:55 UTC, `40d8c1488` | docker CLI, curl inside `firecrawl-api`, Prometheus, Loki and Tempo HTTP APIs | `/metrics` and `/health` per port; Prometheus label and query API; Loki label values; Tempo search; Traefik access log counts | 0 | PASS | T01 table and the Hermes OTLP section | true | - |
 | E02 | AC-0048 | W47 | automated | Branch head, sample gate lines | throwaway Alloy on the running image, no network | `alloy run` on the `search_gates` block with `loki.source.file`; read its `/metrics` | 0 | PASS | request lines counted with consumer, status class, origin, class and limit; a startup line and another service not counted | true | - |
-| E03 | AC-0048 | W47 | automated | Branch head | promtool from the running Prometheus image | `promtool check rules` on the two rule files | 0 | PASS | 7 and 14 rules | true | - |
-| E04 | AC-0048 | W47 | automated | Synthetic series | promtool | `promtool test rules` (6 cases) | 1 | PASS | 5 cases fired with exactly the expected labels and `SearchGateServerErrors` cleared at 39m; the reported difference is only the omitted annotations in the test file | true | - |
+| E03 | AC-0048 | W47 | automated | Branch head | promtool from the running Prometheus image | `promtool check rules` on the two rule files | 0 | PASS | 3 and 14 rules | true | - |
+| E04 | AC-0048 | W47 | automated | Synthetic series | promtool | `promtool test rules` (3 cases) | 1 | PASS | `SearchGateServerErrors` and `HostIoPressureHigh` fired with exactly the expected labels and `SearchGateServerErrors` cleared at 39m; the reported difference is only the omitted annotations in the test file | true | - |
 | E05 | AC-0048 | W47 | observation | Read-only dump of NuQ to a network-less throwaway PostgreSQL | docker, pg_dump, psql | per-table count and md5 of ordered rows | 0 | PASS | T04 section | true | - |
-| E06 | AC-0048 | W47 | automated | Branch head | Python 3.12 unittest, docker compose, interface checker | `python -m unittest tests.validation.test_compose_baseline_gates tests.validation.test_p02_service_contracts tests.validation.test_quality_observability tests.lib.ops.test_compose_start`; `docker compose config --quiet`; `check-interface-policy.py`; `check-all-hardening.sh`; document metadata check-changed; changed-document links; markdownlint; ruff | 0 | PASS | 258 tests OK (29 skipped); Compose valid; interface policy 0 violations; hardening all passed; metadata 0 violations; links 0 failures; markdownlint and ruff clean | true | - |
+| E06 | AC-0048 | W47 | automated | Branch head | Python 3.12 unittest, docker compose, interface checker | `python -m unittest tests.validation.test_compose_baseline_gates tests.validation.test_p02_service_contracts tests.validation.test_quality_observability tests.lib.ops.test_compose_start tests.validation.test_firecrawl_stack`; `docker compose config --quiet`; `check-interface-policy.py`; `check-all-hardening.sh`; document metadata check-changed; changed-document links; markdownlint; ruff | 0 | PASS | contract suites OK including the new no-shared-network test; Compose valid; interface policy 0 violations; hardening all passed; metadata 0 violations; links 0 failures; markdownlint and ruff clean | true | - |
 
 ##### Resolution Links
 
@@ -139,13 +139,13 @@ None: no earlier non-PASS row.
 
 ##### Remaining Conditions
 
-- Live apply, owner-approved, after 2026-12-07 10:08 KST at the merged SHA (from the main checkout):
-  - `docker compose --profile firecrawl up -d --no-deps --force-recreate firecrawl-api` (joins `firecrawl_metrics_net`)
-  - `docker compose --profile obs up -d --no-deps --force-recreate prometheus alloy` (new scrape jobs and the gate pipeline; both files are single-file binds)
+- Live apply, owner-approved, at the merged SHA from the main checkout (no recreate of a measured store is needed; `alloy` is recreated because its config is a single-file bind):
+  - `docker compose --profile obs up -d --no-deps --force-recreate alloy` (the gate pipeline)
+  - `docker exec prometheus wget -qO- --post-data='' http://127.0.0.1:9090/-/reload` (the new rule files; the rules directory is a directory bind)
   - Grafana picks up `Applications/search-gates.json` from its directory bind without a restart.
-  - Then check `up{job=~"firecrawl-.*"}`, `hy_search_gate_requests_total` after the next natural request, the new rules loaded without errors, and the dashboard.
+  - Then check `hy_search_gate_requests_total` after the next natural request, the rules loaded without errors, and the dashboard.
 - `cadvisor` restart, owner-approved: `docker compose --profile obs up -d --no-deps --force-recreate cadvisor`, then check `count(container_memory_working_set_bytes{name!=""})` > 0.
-- Stage 2 (after the apply): NuQ logical backup schedule and RPO; bounded browser and API restart, Redis/AMQP/PG disconnect and recovery, disk threshold, and credential rotation drills on throwaway copies or with approval; HOME alert fire and clear for each rule.
+- Stage 2: a read-only Firecrawl metrics proxy (on `firecrawl_data_net` and a Prometheus-only network; forwards only `GET /metrics` to firecrawl-api 3006, 3007 and 3008 and refuses every other method, path and port; firecrawl-api never joins the Prometheus network), then the worker scrape and the pool and reconciler rules; NuQ logical backup schedule and RPO; bounded browser and API restart, Redis/AMQP/PG disconnect and recovery, disk threshold, and credential rotation drills on throwaway copies or with approval; HOME alert fire and clear for each rule.
 - Handoffs: D-TUNE gets the T03 table; D-STORAGE gets the HDD temperature gap; D-UPGRADE keeps the DCGM rename note; D-NET gets the Crawl4AI correlation spec: on a 504, `crawl4ai_gate.py` logs profile, deadline, start and end UTC, elapsed and a short URL hash next to the diagnostic ID, so a crawler completion can be matched; D-CLIENT owns removing `127.0.0.1:4320`; D-N8N gets the gate metric names and refusal classes.
 - Owner acceptance of AC-0048.
 
@@ -153,7 +153,7 @@ None: no earlier non-PASS row.
 
 ##### Promotion Receipt
 
-The Firecrawl metrics network and scrape jobs, the Alloy gate pipeline, the search and host rules, the `hyhome-search-gates` dashboard, and the coverage rows in the Grafana README.
+The Alloy gate pipeline, the search and host rules, the no-shared-network test, the `hyhome-search-gates` dashboard, and the coverage rows in the Grafana README.
 
 ##### Next Owner
 
