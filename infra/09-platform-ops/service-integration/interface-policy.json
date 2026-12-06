@@ -2243,7 +2243,7 @@
    "id": "HERMES-MOVE-H01",
    "owner": "D-CLIENT",
    "item": "Cut Hermes over to CL-HERMES-B on native Windows: OTLP to https://hermes-otlp.hy.home.arpa with the Alloy hermes bearer; research webhook https://n8n.hy.home.arpa/webhook/hermes-blog-ingestion with its header secret and an address policy for 192.168.0.13; search via searxng-api, crawl via crawl4ai-api, Firecrawl via firecrawl-api with per-consumer credentials; HOME CA in the Python runtime. After a verified run, stop hermes-gateway on A, drain or move A's research-report outbox, remove HOST_LAN_BIND_IP from hermes-webhook-source, and remove the loopback publications 127.0.0.1:8890, 127.0.0.1:4320 and 127.0.0.1:11235 with their ledger rows and tests.",
-   "status": "open: the loopback publications 127.0.0.1:8890, 127.0.0.1:4320 and 127.0.0.1:11235 are removed in source 2026-12-06 (SPEC-0276 TSK-0036, owner approval); live removal after 2026-12-07 10:08 KST; the HOST_LAN_BIND_IP removal from hermes-webhook-source is in draft PR #1506 (live on merge, owner approval; SPEC-0276 TSK-0047); A's frozen hermes_research.prom (last written 2026-12-04 07:15 KST) waits for the owner's removal; A's outbox is already empty (TSK-0036 E07)"
+   "status": "open: only the HOST_LAN_BIND_IP removal from hermes-webhook-source remains, in draft PR #1506 (live on merge, owner approval; SPEC-0276 TSK-0047). Done: the loopback publications 127.0.0.1:8890, 127.0.0.1:4320 and 127.0.0.1:11235 are removed in source 2026-12-06 (SPEC-0276 TSK-0036, live after 2026-12-07 10:08 KST); A's frozen hermes_research.prom and the hermes-gateway drop-in were deleted by the owner 2026-12-06; A's outbox is empty (TSK-0036 E07)"
   },
   {
    "id": "HERMES-MOVE-H02",

@@ -1,6 +1,6 @@
 ---
 title: "D-CLIENT Windows Client Task"
-version: "0.1.3"
+version: "0.1.4"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -56,6 +56,8 @@ Owner decisions in this chat on 2026-12-06, in order:
 4. (K) Firecrawl cloud uses one free-plan API key owned by the owner and shared by all clients (Hermes, OpenClaw, n8n, agents), held in each client's own secret store; each client keeps its own local budget counter so the sum stays inside the free allowance.
 5. (L) Real-call acceptance for the fallback providers is exactly one real call per provider (Firecrawl cloud, Tavily, Exa, Parallel), each within its free credit, proving connection, authentication and credit reporting only; every other fallback case is proven by offline stub tests.
 6. Owner statement: `FIRECRAWL_API_KEY`, `TAVILY_API_KEY`, `EXA_API_KEY` and `PARALLEL_API_KEY` are set in the Linux `.env` of this repository and the same way on the Windows Hermes host (values not read). No tracked Compose file or script references these names (`git grep`, 2026-12-06), so no Linux service consumes them and the gate never calls the cloud (POL-0113-R3/R6); they are also not in `.env.example` or the secret catalog.
+7. Decisions under the owner's standing instruction (2026-12-06): the free-credit guard stops at 80 % of each provider's free allowance; the shared Firecrawl cloud key is split Hermes 400, OpenClaw 200, n8n 150 and the agents pooled 50 credits a month (800 of 1,000, the 80 % line), each client's budget file `limit` set to its share.
+8. Owner statement (2026-12-06): the Linux Hermes leftovers `~/backups/metrics/hermes_research.prom` and `~/.config/systemd/user/hermes-gateway.service.d/` were deleted with a user `daemon-reload`; both were confirmed absent.
 
 #### Execution Log
 
@@ -74,8 +76,8 @@ Owner decisions in this chat on 2026-12-06, in order:
 
 - **Webhook allowlist keeps `HOST_LAN_BIND_IP/32`.** Observed: No Hermes, Publisher or outbox on A (TSK-0036 E07); 0 webhook POSTs since Traefik started 2026-12-06 02:39 UTC (E03). Action: Draft PR #1506; Traefik watches the file, so merging is the live change and needs owner approval.
 - **Loopback publications 8890, 4320, 11235.** Observed: Removed in source (TSK-0036, #1501). Action: Live after 2026-12-07 10:08 KST.
-- **`~/backups/metrics/hermes_research.prom`.** Observed: 2,690 B, last written 2026-12-04 07:15 KST; Prometheus has `hermes_research_*` only from job `node-exporter` (22 series) (E03). Action: Owner removes it; `HermesResearchNoSuccess` reads the newest value per job kind, so the frozen series cannot hold the alert.
-- **`~/.config/systemd/user/hermes-gateway.service.d/umask.conf`.** Observed: Drop-in left with no unit (`hermes-gateway.service` not found) (E03). Action: Owner removes the directory.
+- **`~/backups/metrics/hermes_research.prom`.** Observed: 2,690 B, last written 2026-12-04 07:15 KST (E03). Action: deleted by the owner 2026-12-06, confirmed absent (decision 8).
+- **`~/.config/systemd/user/hermes-gateway.service.d/umask.conf`.** Observed: drop-in with no unit (E03). Action: deleted by the owner 2026-12-06 with a user `daemon-reload`, confirmed absent (decision 8).
 
 ###### Where the fallback logic lives
 
@@ -106,9 +108,9 @@ Not in this repository. The repository holds the research-report plugin (`infra/
    - Step 4 Parallel Search basic, at most 1 call, free credit only.
    - After recovery, a new query starts again at step 1.
 8. Free-credit guard, one per provider (Tavily, Exa, Parallel, Firecrawl cloud), in the existing single cost ledger, never a second one:
-   - Reserve before the call; stop at 80 % of the free allowance by default (owner may set the margin); state `RESERVED`, `CONFIRMED` or `UNKNOWN`; a lost response stays reserved.
+   - Reserve before the call; stop at 80 % of the free allowance (decision 7); state `RESERVED`, `CONFIRMED` or `UNKNOWN`; a lost response stays reserved.
    - Refuse and mark the provider exhausted for the month on 402, "payment required", "credit exhausted" or "plan exceeded"; never upgrade a plan, enable pay-as-you-go or auto recharge.
-   - Firecrawl cloud budget split of the shared free key (proposal, 80 % of 1,000 credits a month = 800): Hermes 400, OpenClaw 200, n8n 150, agents 50; each client stops at its own share and all stop on a 402.
+   - Firecrawl cloud budget split of the shared free key (decided, decision 7): Hermes 400, OpenClaw 200, n8n 150, agents pooled 50 of 800 (80 % of 1,000 credits a month); each client stops at its own share and all stop on a 402. The agent helper's in-share margin is hard-coded at 10 % (`BUDGET_MARGIN`, `scripts/lib/ops/agent_service_call.py:76`); stage 2 aligns it so the 80 % margin is applied once.
    - Parallel bills above $5 automatically: the local guard is the only stop, so its counter includes usage from other clients of the same organization and the month already spent on Linux.
    - Record each call: provider, step, credits or USD, provider request id, result class; never the query text or a secret.
    - A missing key or an unverifiable balance makes that step `NOT_READY`; the self-hosted steps still run.
@@ -146,8 +148,8 @@ Windows and owner actions; none runs on A:
 ##### Blockers and Decisions
 
 - **Owner approval:** merging draft PR #1506 (live webhook allowlist change).
-- **Owner run:** remove `~/backups/metrics/hermes_research.prom` and `~/.config/systemd/user/hermes-gateway.service.d/`.
-- **Owner decision:** whether the four unused fallback keys stay in the Linux `.env` (then they need registry and catalog rows) or are removed there; the guard margin (default 80 %) and the proposed Firecrawl cloud split (Hermes 400, OpenClaw 200, n8n 150, agents 50 credits a month); the live provider calls are fixed by decision L at one per provider.
+- **Owner run:** done 2026-12-06: both Linux Hermes leftovers removed (decision 8).
+- **Owner decision:** whether the four unused fallback keys stay in the Linux `.env` (then they need registry and catalog rows) or are removed there; the guard margin and the Firecrawl split are decided (decision 7) and the live provider calls are fixed by decision L at one per provider.
 
 #### Verification Evidence
 
@@ -172,10 +174,11 @@ None: no earlier non-PASS row.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0051 | accept | pending | E01,E02,E03,E04,E05,E06 | #remaining-conditions | - | @buenhyden | - |
+| AC-0051 | accept | accepted | E01,E02,E03,E04,E05,E06 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
+- 2026-12-06: the owner accepted AC-0051 in this chat ("AC-0051(D-CLIENT 1단계) 수용"); the stage-2 items below stay open with their owners.
 - Draft PR #1506 merges only with owner approval; afterwards a POST from .13 gets 403 and the next .22 submission is accepted.
 - The Firecrawl authenticated retest 2026-12-07 05:00–05:10 UTC after the gate fix (#1499) is applied and B sets a ≥ 80 s header timeout; then `CL-HERMES-B` Firecrawl use can become `VERIFIED`.
 - The recommendations already sent to B (model re-pin, provider spend cap, DevOps-only 12-07 slot, the missing `submit_research_report` calls, retiring `hermes-report-structured-export`) come back as Windows evidence.
