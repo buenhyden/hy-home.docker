@@ -116,6 +116,7 @@ On B the gate host names resolve to 192.168.0.13, and the HOME mkcert root is in
 - **Security review fixes (`087663968`):** the automated commit review found two MEDIUM issues in the first commit `30f489914`, both fixed at the root.
   - Payload passthrough: Firecrawl payloads were forwarded with any keys (`webhook`, `headers`, `actions`, private or `*.hy.home.arpa` URLs). Each operation now rebuilds its payload from an allowlist: search `query`, `limit` 1..10; scrape `url`, `formats`, `onlyMainContent`; map `url`, `limit` 1..100; crawl `url`, `limit` 1..10; Crawl4AI 1..5 `urls` and `profile_id`. Every target URL must pass a mirror of the gate's `check_url`, which also keeps internal URLs off the cloud route.
   - Budget bypass: `limit` was trusted and credits were counted after the call. Now credits come from the validated payload (at least 1), are reserved under a lock before the call, and are refunded only when the call surely did not run (connection or TLS failure, or a 4xx refusal including 402). A 504, a timeout or a 200 stays spent.
+  - CodeQL (PR #1507) flagged the test's `startswith` URL checks as incomplete URL substring sanitization (high, test code only). The test now compares the parsed scheme, host and path exactly (`6d323f388`); the helper is unchanged.
 
 Native settings are proposed, not applied (provider adapter rule: no user-global or ignored local settings changes):
 
