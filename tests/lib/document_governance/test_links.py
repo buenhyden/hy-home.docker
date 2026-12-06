@@ -3299,6 +3299,15 @@ class FencedCommandPathTests(unittest.TestCase):
         )
         self.assertEqual([], findings)
 
+    def test_private_lab_env_file_is_not_a_repository_artifact(self) -> None:
+        findings = self._findings(
+            {
+                "labs/.env.example": "",
+                "README.md": "```bash\ndocker compose --env-file labs/.env config\n```\n",
+            }
+        )
+        self.assertEqual([], findings)
+
     def test_illustrative_marker_exempts_its_own_block_only(self) -> None:
         body = (
             "```bash\n# doc-paths: illustrative\nls docs/03.specs/0158-example/spec.md\n```\n"

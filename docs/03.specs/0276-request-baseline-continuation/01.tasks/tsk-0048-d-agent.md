@@ -1,6 +1,6 @@
 ---
 title: "D-AGENT Claude Code and Codex Access Task"
-version: "0.1.1"
+version: "0.1.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -258,6 +258,7 @@ Windows work order (owner and the Windows agent):
 
 - **Decided (J):** the SearXNG agent pool, 7:4:4; apply PR #1512 after 2026-12-07 10:08 KST with owner approval; tell Hermes first.
 - **Decided (K):** one shared Firecrawl free-plan key, 150 credits per client budget, monthly owner reset.
+- **Fallback key handling (2026-12-06):** the owner obtained the Firecrawl cloud, Tavily, Exa and Parallel API keys; their values were never read here. No Compose service uses them and the self-hosted gate never calls the cloud (POL-0113-R3/R6), so they stay out of `.env`, `.env.example` and `secrets/`; the owner stated they were removed from `.env` on Linux the same day. They are client-held credentials, like the agent credentials above and the Hermes Firecrawl token (only the gate's hash list, AI-021, is cataloged), so the secret catalog and the public registry get no rows: the catalog mirrors this host's `secrets/` and `.env` metadata only. On Linux only the Firecrawl cloud key returns: in the agent credential file `$HOME/.config/hy-home/agent-credentials/firecrawl-cloud.key` (mode 0600, read through `--cloud-credential-file`, created after the D-STORAGE t1 with the other stage-2 credentials) and as an owner-created n8n credential (D-N8N stage 2). Tavily, Exa and Parallel are Windows-only: Hermes and OpenClaw hold them in their own credential store (D-CLIENT).
 - **Owner decision:** Firecrawl and Crawl4AI scopes for agents (proposal: Firecrawl `search`, `scrape`, `map`, no crawl jobs; Crawl4AI `static` only).
 - **Owner run:** the stage-2 credential commands and Windows delivery.
 - **Owner decision (recorded):** Firecrawl self-hosted first, cloud only as a free-credit fallback, superseding the earlier self-hosted-only message.
@@ -288,7 +289,7 @@ E03 resolves E02, E06 resolves E05 and E08 resolves E07, each with the same suit
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0052 | accept | pending | E01,E03,E04,E06 | #remaining-conditions | - | @buenhyden | - |
+| AC-0052 | accept | accepted | E01,E03,E04,E06 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -299,7 +300,7 @@ E03 resolves E02, E06 resolves E05 and E08 resolves E07, each with the same suit
   - The B rows run with the real clients. The A rows run per the Windows work order.
   - The n8n rows follow D-N8N stage 2 and the T04 gateway.
   - The consumer rows are added to the interface ledger.
-- Owner acceptance of AC-0052.
+- 2026-12-06: the owner accepted AC-0052 (direct message, "AC-0052 수용"); stage-2 items stay as listed above.
 
 #### Handoff
 

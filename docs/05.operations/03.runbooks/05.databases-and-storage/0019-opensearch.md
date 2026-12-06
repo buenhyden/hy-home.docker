@@ -1,6 +1,6 @@
 ---
 title: "OpenSearch Recovery Runbook (retired service)"
-version: "4.0.0"
+version: "4.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -65,9 +65,9 @@ Actual inputs and preconditions are those declared by the role payload below.
 - Governing authority: [OpenSearch Operations Policy](../../02.policies/05.databases-and-storage/0019-opensearch.md) (`AD-0012`)
 - Subject peers: [Guide](../../01.guides/05.databases-and-storage/0019-opensearch.md) (`GDE-0019`), [Policy](../../02.policies/05.databases-and-storage/0019-opensearch.md) (`POL-0019`)
 
-- [Compose implementation: infra/04-data/opensearch/docker-compose.yml](../../../../infra/04-data/opensearch/docker-compose.yml)
+- [LAB Compose: labs/opensearch-cluster/docker-compose.yml](../../../../labs/opensearch-cluster/docker-compose.yml)
 - [Standalone LAB Compose](../../../../labs/opensearch-cluster/docker-compose.yml) 및 [LAB 설명](../../../../labs/opensearch-cluster/README.md)
-- [Custom image source: infra/04-data/opensearch/Dockerfile](../../../../infra/04-data/opensearch/Dockerfile)
+- [LAB image source: labs/opensearch-cluster/Dockerfile](../../../../labs/opensearch-cluster/Dockerfile)
 
 - [OpenSearch snapshot and restore](https://docs.opensearch.org/latest/tuning-your-cluster/availability-and-recovery/snapshots/snapshot-restore/)
 - [Operations runbooks index](../../README.md)
@@ -116,7 +116,7 @@ Dockerfile의 OpenSearch 기본 이미지와 exporter plugin 선언 버전의 �
 1. primary compose file과 repo-local 문서 계약을 확인한다.
 
    ```bash
-   test -f infra/04-data/opensearch/docker-compose.yml
+   test -f labs/opensearch-cluster/docker-compose.yml
    test -f labs/opensearch-cluster/docker-compose.yml
    python3 scripts/validation/check-document-links.py --mode all
    ```
