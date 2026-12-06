@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.48.0
+version: 0.49.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -110,10 +110,11 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W44 | Add the read-only dataset inventory, generalise the write-rate collector with receipts, and revise POL-0102-R7 to the measured SSD gate (D-STORAGE stage 1) | None | TSK-0041 | `scripts/operations/storage-inventory.py`, `scripts/lib/ops/storage_inventory.py`, `scripts/lib/ops/storage_write_rate.py`, `scripts/manifest.yaml`, workflow contract, POL-0102, ops READMEs, tests | AC-0045 | C-45 |
 | W45 | Join HOME services with official releases, classify every target, plan the update waves, and add the release-age gate with the Q12 security exception (D-UPGRADE stage 1) | None | TSK-0042 | `scripts/lib/supply_chain/release_age_gate.py`, `scripts/manifest.yaml`, workflow contract, POL-0086, tests | AC-0046 | C-46 |
 | W46 | Split the SearXNG API budget into hermes and openclaw under one global total and add measured web engines | None | TSK-0043 | `infra/08-ai/searxng/searxng_gate.py`, `settings.yml`, README, POL/GDE/RUN-0110, tests | AC-0047 | C-47 |
+| W47 | Observe the search services from their real surfaces: gate log metrics, search and host rules, dashboard, isolated NuQ restore; no network shared with the Firecrawl API | None | TSK-0044 | rule files, Alloy configs, dashboard, Grafana README, Firecrawl stack test | AC-0048 | C-48 |
 
 ##### Dependency Edges
 
-W1 to W46 are independent except W36, which builds on W34, and W38, which builds on W36. Rollback is reverting each merge commit.
+W1 to W47 are independent except W36, which builds on W34, and W38, which builds on W36. Rollback is reverting each merge commit.
 
 #### Verification Plan
 

@@ -26,6 +26,14 @@ def replay_service_refreshes(initial, refreshes):
     return current
 
 
+def refresh_removed_services(ledger):
+    return {
+        name
+        for refresh in ledger["source_refreshes"]
+        for name in refresh.get("removed_services", [])
+    }
+
+
 def assert_public_observation_consistency(testcase, report, names):
     rows = report["observations"]
     observed = [row for row in rows if row["result"] == "OBSERVED"]
@@ -533,6 +541,11 @@ class UpdateEvidencePackageTests(unittest.TestCase):
                 or any(row["service"] in o["related_root_services"] for o in rows)
             )
         }
+        # A service removed by a later source refresh (SPEC-0276 TSK-0036:
+        # crawl4ai-loopback) keeps its observation as history too.
+        names |= refresh_removed_services(ledger) & set(
+            report["services_without_related_source"]
+        )
         assert_public_observation_consistency(self, report, names)
         for key, value in (
             ("observed_source_count", -1),
@@ -709,7 +722,7 @@ class UpdateEvidencePackageTests(unittest.TestCase):
             row["service"]
             for row in ledger["historical_lab_entries"]
             if row["current_scope"] == "removed"
-        }
+        } | refresh_removed_services(ledger)
         self.assertEqual(expected, set(lookup_review["reviews"]) - retired)
         catalog = lookup_review["github_advisory_catalog"]
         repositories = catalog["repositories"]

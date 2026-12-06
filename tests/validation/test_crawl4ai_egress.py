@@ -362,25 +362,15 @@ class ComposeContractTests(unittest.TestCase):
             "service_healthy", crawler["depends_on"]["crawl4ai-egress"]["condition"]
         )
 
-    def test_loopback_forwarder_is_the_only_host_path(self):
-        forwarder = self.services["crawl4ai-loopback"]
-        self.assertEqual(["crawl4ai"], forwarder["profiles"])
-        self.assertEqual(["127.0.0.1:11235:11235"], forwarder["ports"])
-        self.assertEqual(
-            {"crawl4ai_net", "crawl4ai_host_net"}, set(forwarder["networks"])
-        )
-        self.assertNotIn("internal", self.data["networks"]["crawl4ai_host_net"])
-        self.assertNotIn("secrets", forwarder)
+    def test_no_host_port_is_published(self):
+        # The 127.0.0.1:11235 loopback forwarder for the Linux Hermes was
+        # removed after the move to server B; programs use crawl4ai-api.
+        self.assertNotIn("crawl4ai-loopback", self.services)
+        self.assertNotIn("crawl4ai_host_net", self.data["networks"])
         published = [
             name for name, service in self.services.items() if service.get("ports")
         ]
-        self.assertEqual(["crawl4ai-loopback"], published)
-        members = [
-            name
-            for name, service in self.services.items()
-            if "crawl4ai_host_net" in (service.get("networks") or {})
-        ]
-        self.assertEqual(["crawl4ai-loopback"], members)
+        self.assertEqual([], published)
 
     def test_gateway_is_unprivileged_and_the_only_bridge_to_outside(self):
         egress = self.services["crawl4ai-egress"]
