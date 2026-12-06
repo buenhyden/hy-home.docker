@@ -1,6 +1,6 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.7.0"
+version: "2.7.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -177,7 +177,7 @@ grafana/
 | 05-messaging | `kafka-exporter` | `kafka-exporter` | `Infrastructure/kafka-consumer-lag`, `Infrastructure/containers` |  |
 | 05-messaging | `kafka-init` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 06-observability | `alertmanager` | `alertmanager` | `Observability/alertmanager-overview`, `Infrastructure/containers` |  |
-| 06-observability | `alloy` | `alloy` | `Observability/alloy-controller`, `Observability/alloy-resources`, `Observability/alloy-opentelemetry`, `Observability/alloy-loki`, `Infrastructure/containers`, `Applications/hermes-agent`, `Applications/openclaw-gateway` | `Applications/hermes-agent`는 host의 Hermes agent가 hermes-otel plugin으로 Alloy 인증 OTLP 수신기(127.0.0.1:4320)에 보낸 metric·log·trace를 보여 줍니다. `Applications/openclaw-gateway`는 서버 B OpenClaw gateway가 Traefik `openclaw-otlp`를 거쳐 Alloy 수신기(4321)에 보낸 metric·log·trace를 보여 줍니다. |
+| 06-observability | `alloy` | `alloy` | `Observability/alloy-controller`, `Observability/alloy-resources`, `Observability/alloy-opentelemetry`, `Observability/alloy-loki`, `Infrastructure/containers`, `Applications/hermes-agent`, `Applications/openclaw-gateway` | `Applications/hermes-agent`는 서버 B의 Hermes agent가 hermes-otel plugin으로 Traefik `hermes-otlp`를 거쳐 Alloy 인증 OTLP 수신기(4320)에 보낸 metric·log·trace를 보여 줍니다. `Applications/openclaw-gateway`는 서버 B OpenClaw gateway가 Traefik `openclaw-otlp`를 거쳐 Alloy 수신기(4321)에 보낸 metric·log·trace를 보여 줍니다. |
 | 06-observability | `cadvisor` | `cadvisor` | `Infrastructure/containers` |  |
 | 06-observability | `dcgm-exporter` | `dcgm-exporter` | `Infrastructure/dcgm-exporter`, `Infrastructure/containers` |  |
 | 06-observability | `gatus` | `gatus` | `Observability/gatus`, `Infrastructure/containers` |  |
@@ -214,7 +214,6 @@ grafana/
 | 08-ai | `firecrawl-rabbitmq` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; management plugin off |
 | 08-ai | `firecrawl-egress` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; one line per refused or allowed destination |
 | 08-ai | `firecrawl-gate` | log-derived `hy_search_gate_requests_total` on job `alloy` | `Infrastructure/containers`, `Infrastructure/service-logs`, `Applications/search-gates` | one line per request with diagnostic ID, consumer, operation and class; Alloy counts it by bounded labels (SPEC-0276 TSK-0044) |
-| 08-ai | `crawl4ai-loopback` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 08-ai | `ollama-exporter` | `ollama-exporter` | `Applications/ollama`, `Infrastructure/containers` | 서버 B의 Ollama(`192.168.0.22:11434`)를 읽는다(ADR-0064) |
 | 09-platform-ops | `backup-sqlite-export` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 11-quality | `conftest` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |

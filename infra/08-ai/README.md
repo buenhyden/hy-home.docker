@@ -1,6 +1,6 @@
 ---
 title: "AI Infrastructure Tier (08-ai)"
-version: "2.2.0"
+version: "2.2.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -83,7 +83,7 @@ created: "2025-11-12"
 | Service | Protocol | Profile | Port |
 | :--- | :--- | :--- | :--- |
 | `ollama-exporter` | HTTP metrics | `ai`, `dev` | `obs_net` 내부에서 `${OLLAMA_EXPORTER_PORT}`로 노출됨 |
-| `searxng` | HTTP JSON | `searxng` | `127.0.0.1:8890`(호스트), `search_net`의 `searxng:8080`(컨테이너) |
+| `searxng` | HTTP JSON | `searxng` | `search_net`의 `searxng:8080`(컨테이너), Traefik `searxng-api`(`searxng-gate`, 다른 host) |
 
 ##### Interfaces
 
