@@ -20,7 +20,6 @@
     "crawl4ai",
     "crawl4ai-egress",
     "crawl4ai-gate",
-    "crawl4ai-loopback",
     "dcgm-exporter",
     "dev-perf-provision",
     "dev-pg",
@@ -147,7 +146,7 @@
     },
     {
       "path": "infra/06-observability/docker-compose.yml",
-      "sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba"
+      "sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd"
     },
     {
       "path": "infra/06-observability/dozzle/docker-compose.yml",
@@ -163,7 +162,7 @@
     },
     {
       "path": "infra/08-ai/crawl4ai/docker-compose.yml",
-      "sha256": "69bec547cc5507bce599dc97768d32122b99b81627f7154a1b1f7b54ee233418"
+      "sha256": "1e9e5dae038c15815142935f8613ca768fe7be78f281aa2752275e24717a9053"
     },
     {
       "path": "infra/08-ai/firecrawl/docker-compose.yml",
@@ -179,7 +178,7 @@
     },
     {
       "path": "infra/08-ai/searxng/docker-compose.yml",
-      "sha256": "f1dca7f26cd2ef6d010a79a1a2aaa01be8e65d5868971ffb9bb4d25f4a74c2db"
+      "sha256": "255edbf1cc6fc5b432017d615881a72408080fe4582bebc4928083f90d6b9ecb"
     },
     {
       "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
@@ -2497,7 +2496,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo prometheus/alertmanager --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -2777,7 +2776,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates from SPEC-0204 TSK-0009.",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
@@ -3295,7 +3294,7 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates from SPEC-0204 TSK-0009.",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "ghcr.io/google/cadvisor:v0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916",
@@ -3808,7 +3807,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo unclecode/crawl4ai --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T16:40:00+00:00",
-      "source_input_sha256": "69bec547cc5507bce599dc97768d32122b99b81627f7154a1b1f7b54ee233418",
+      "source_input_sha256": "1e9e5dae038c15815142935f8613ca768fe7be78f281aa2752275e24717a9053",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -4137,7 +4136,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-24T16:42:44+09:00",
-      "source_input_sha256": "69bec547cc5507bce599dc97768d32122b99b81627f7154a1b1f7b54ee233418",
+      "source_input_sha256": "1e9e5dae038c15815142935f8613ca768fe7be78f281aa2752275e24717a9053",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -4393,7 +4392,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "BLOCKED: no release lookup or artifact inspection has been run for this service",
       "source_refreshed_at": "2026-11-24T16:42:44+09:00",
-      "source_input_sha256": "69bec547cc5507bce599dc97768d32122b99b81627f7154a1b1f7b54ee233418",
+      "source_input_sha256": "1e9e5dae038c15815142935f8613ca768fe7be78f281aa2752275e24717a9053",
       "runtime_observed_at": null,
       "runtime_refresh": "NOT_RUN",
       "official_supplier_lookup_refs": [],
@@ -6325,7 +6324,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "BLOCKED: no release lookup or artifact inspection has been run for this service",
       "source_refreshed_at": "2026-11-24T16:42:44+09:00",
-      "source_input_sha256": "f1dca7f26cd2ef6d010a79a1a2aaa01be8e65d5868971ffb9bb4d25f4a74c2db",
+      "source_input_sha256": "255edbf1cc6fc5b432017d615881a72408080fe4582bebc4928083f90d6b9ecb",
       "runtime_observed_at": null,
       "runtime_refresh": "NOT_RUN",
       "official_supplier_lookup_refs": [],
@@ -6460,192 +6459,6 @@
       }
     },
     {
-      "service": "crawl4ai-loopback",
-      "scope": "root",
-      "compose_file": "infra/08-ai/crawl4ai/docker-compose.yml",
-      "current_declared": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
-      "profiles_declared": [
-        "crawl4ai"
-      ],
-      "build_source": null,
-      "current_running": [],
-      "runtime_presence": "NOT_OBSERVED",
-      "latest_version": "3.15.2",
-      "target_version": "3.15.2",
-      "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
-      "release_url": "https://www.python.org/api/v2/downloads/release/?is_published=true",
-      "target_index_digest": "UNKNOWN",
-      "target_manifest_digest": "UNKNOWN",
-      "target_config_digest": "UNKNOWN",
-      "platform": "UNKNOWN",
-      "source_release_date": "2026-10-25",
-      "advisory_urls": [
-        "https://www.python.org/downloads/release/python-3152/",
-        "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
-        "https://www.python.org/api/v2/downloads/release/?is_published=true"
-      ],
-      "applicability": "UNKNOWN",
-      "support_end": "UNKNOWN",
-      "compatibility": "NOT_RUN",
-      "backup": "NOT_RUN",
-      "rollback": "NOT_RUN",
-      "native_test": "NOT_RUN",
-      "deployment": "NOT_RUN",
-      "signature": "NOT_RUN",
-      "sbom_scan": "NOT_RUN",
-      "disposition": "BLOCKED",
-      "blocker": {
-        "owner": "SEC01",
-        "discovered_at": "2026-11-24T16:42:44+09:00",
-        "next_validation_due": "2026-12-01T16:42:44+09:00",
-        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-        "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
-        "rollback_boundary": "Source rollback is a logical revert of the reviewed unit; no runtime state is held by the forwarder.",
-        "service_owner_role": "Existing crawl4ai service owner"
-      },
-      "source_owner_repository": "UNKNOWN",
-      "current_repo_digests": [],
-      "current_image_ids": [],
-      "effective_current_digest_type": "NOT_OBSERVED",
-      "upstream_reported_tag": "UNKNOWN",
-      "next_fact_command": "BLOCKED: no release lookup or artifact inspection has been run for this service",
-      "source_refreshed_at": "2026-11-24T16:42:44+09:00",
-      "source_input_sha256": "69bec547cc5507bce599dc97768d32122b99b81627f7154a1b1f7b54ee233418",
-      "runtime_observed_at": null,
-      "runtime_refresh": "NOT_RUN",
-      "official_supplier_lookup_refs": [],
-      "supplier_lookup_blocker": "No supplier lookup has been recorded for this service; the shared image pin is not a verified release observation.",
-      "official_supplier_observation_scope": "NONE; existing vendor observations of other rows do not verify this service.",
-      "target_declared_digest": "UNKNOWN",
-      "target_source_image": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
-      "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-      "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-      "current_target_artifact_binding": {
-        "source_version": "3.15.2",
-        "source_image": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
-        "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
-      },
-      "historical_stable_lookup_observations": [
-        {
-          "latest_version": "UNKNOWN",
-          "channel": "UNKNOWN",
-          "checked_at": null,
-          "release_url": null
-        }
-      ],
-      "master_20261110_public_refresh": {
-        "task": "SPEC-0212-TSK-0052",
-        "retrieved_at": "2026-11-10T13:47:09.345Z",
-        "declared_source_retained": true,
-        "result": "VENDOR_STABLE_LINE_FACTS",
-        "lookup_ref": "release-lookups.json#/master_20261110_public_refresh/vendor/0",
-        "observed_stable_version": "3.15.2",
-        "artifact_boundary": {
-          "declared_subject": "python:3.15.2-alpine@sha256:a0f2e268f2ce8f3709611a90054ec6a8ae31f6251f5896b8648b9bb99835e30a",
-          "declared_digest": "sha256:a0f2e268f2ce8f3709611a90054ec6a8ae31f6251f5896b8648b9bb99835e30a",
-          "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
-          "signature": "NOT_RUN",
-          "provenance": "NOT_RUN",
-          "sbom": "NOT_RUN",
-          "upstream_metadata_proves_custom_image": false,
-          "next_owner": "SPEC-0212-TSK-0052 criterion105"
-        }
-      },
-      "master_20261111_public_refresh": {
-        "task": "SPEC-0212-TSK-0052",
-        "assessed_at": "2026-11-10T21:08:37.550397+00:00",
-        "previously_missing_fresh_lookup": false,
-        "lookup_ref": "release-lookups.json#/master_20261110_public_refresh/vendor/0",
-        "previous_lookup_fields": {
-          "latest_version": "3.15.2",
-          "channel": "stable",
-          "checked_at": "2026-11-10T13:47:09.345Z",
-          "release_url": "https://www.python.org/downloads/"
-        },
-        "channel_rationale": "Prior direct Python/PostgreSQL vendor observation retained; no redundant freshness renewal.",
-        "target_version_retained": "3.15.2",
-        "declared_source_retained": true,
-        "security_applicability_review": "NOT_RUN; release/channel research does not renew reviewed_at or supply an applicability decision.",
-        "artifact_boundary": {
-          "declared_subject": "python:3.15.2-alpine@sha256:a0f2e268f2ce8f3709611a90054ec6a8ae31f6251f5896b8648b9bb99835e30a",
-          "declared_digest": "sha256:a0f2e268f2ce8f3709611a90054ec6a8ae31f6251f5896b8648b9bb99835e30a",
-          "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
-          "signature": "NOT_RUN",
-          "provenance": "NOT_RUN",
-          "sbom": "NOT_RUN",
-          "upstream_metadata_proves_custom_image": false,
-          "next_owner": "SPEC-0212-TSK-0052 criterion105"
-        },
-        "latest_gate_missing": [],
-        "security_gate_missing": [
-          "fresh_review",
-          "primary_advisory",
-          "reviewed_decision"
-        ],
-        "remaining_latest_actions": [],
-        "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
-      },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
-      "decision": "not-affected",
-      "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: python:3.15.2-alpine runs the latest CPython 3.15 release; python/cpython publishes no repository advisory affecting it. Alpine OS packages are not covered by this review.",
-      "master_20261111_advisory_review": {
-        "task": "SPEC-0212-TSK-0052",
-        "reviewed_at": "2026-11-10T21:47:20.284064+00:00",
-        "reviewed_subject": {
-          "declaration": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
-          "source_input_sha256": "8d9a03443e5e02cdb00a9644de4d97d7d7635c789e3b092b74bc01d538784f02",
-          "assessment_version": "python:3.15.2-alpine@sha256:a0f2e268f2ce8f3709611a90054ec6a8ae31f6251f5896b8648b9bb99835e30a",
-          "version_binding_note": "Same-tag registry digest refresh on 2026-11-24; the version-based assessment carries over and runtime contents were not newly inspected."
-        },
-        "security_applicability": "NOT_AFFECTED",
-        "bounded_research_applicability": "NOT_AFFECTED",
-        "source_action": "retain",
-        "security_decision": "not-affected",
-        "advisory_refs": [
-          "https://www.python.org/downloads/release/python-3152/"
-        ],
-        "concrete_advisory_refs": [
-          "https://www.python.org/downloads/release/python-3152/"
-        ],
-        "advisory_discovery": [],
-        "coverage_limits": [
-          "Scope: explicitly reviewed official advisories and bound direct/named components only; this is not full-image or transitive/OS vulnerability clearance.",
-          "No new image pull/build/scan, signature/provenance/SBOM execution, compatibility/recovery trial, deployment, credential or runtime operation occurred."
-        ],
-        "reason": "Selected CPython 3.15.2 contains the current official security fixes.",
-        "next_action": "Keep the digest; run exact-image SBOM/OS-package verification before a full-image claim.",
-        "lookup_ref": "release-lookups.json#/master_20261111_advisory_review/research_packets/data",
-        "latest_disposition": {
-          "action": "retain-current-version",
-          "target_retained": "3.15.2",
-          "observed_latest": "3.15.2",
-          "previous_gate_missing": [],
-          "reason": "Current submitted candidate matches the observed selected channel; separate security/artifact residuals remain.",
-          "next_action": "Keep the digest; run exact-image SBOM/OS-package verification before a full-image claim."
-        },
-        "operational_execution": "NOT_RUN",
-        "owner": "SPEC-0212-TSK-0052 W109; W110 exact artifacts, n8n full-image criterion60 remains TSK-0041",
-        "previous_security_fields": {
-          "reviewed_at": null,
-          "decision": null,
-          "affected_confirmed": null,
-          "reason": null,
-          "advisory_urls": [],
-          "current_version": null,
-          "candidate_version": null
-        }
-      },
-      "sec01_fresh_review_20261127": {
-        "review_ref": "release-lookups.json#/sec01_fresh_review_20261127/services/crawl4ai-loopback"
-      },
-      "sec01_fresh_review_20261130": {
-        "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/crawl4ai-loopback"
-      }
-    },
-    {
       "service": "dcgm-exporter",
       "scope": "root",
       "compose_file": "infra/06-observability/docker-compose.yml",
@@ -6716,7 +6529,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo NVIDIA/dcgm-exporter --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-10T07:19:46+09:00",
-      "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -9495,7 +9308,7 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates from SPEC-0204 TSK-0009.",
-      "source_refreshed_at": "2026-12-06T12:24:12+09:00",
+      "source_refreshed_at": "2026-12-06T10:15:48.122200+00:00",
       "source_input_sha256": "c59242e6ef1f367d27dac7cf32cce1e380375139481475477aa28cf3aedebecc",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
@@ -10100,7 +9913,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo TwiN/gatus --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T12:32:48.266573+00:00",
-      "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -10731,7 +10544,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo grafana/grafana --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T08:27:55+09:00",
-      "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101",
@@ -11019,7 +10832,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -13260,7 +13073,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo grafana/loki --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -13568,7 +13381,7 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates from SPEC-0204 TSK-0009.",
-      "source_refreshed_at": "2026-12-06T12:24:12+09:00",
+      "source_refreshed_at": "2026-12-06T10:15:48.122200+00:00",
       "source_input_sha256": "56c00c37d9c4688f510e135808459e41fea4169316c17ae1186537d8245b471a",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
@@ -18902,7 +18715,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo prometheus/node_exporter --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -21952,7 +21765,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run the owner steps in SPEC-0204-TSK-0021: approved pull, offline scan, promtool checks, HOME recreation.",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
@@ -22244,7 +22057,7 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates from SPEC-0204 TSK-0009.",
       "source_refreshed_at": "2026-11-10T11:20:38+00:00",
-      "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "prom/pushgateway:v1.11.5@sha256:bf6442633f6129d3e3f9861fa14c77bc012d74b33a1dd213d7b458b89ce3cc5d",
@@ -22507,7 +22320,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates from SPEC-0204 TSK-0009.",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "grafana/pyroscope:2.4.4@sha256:288da0b9b73193b5aee0843b6f1f5d033ee697d4afa280efb95de338d1409870",
@@ -27066,7 +26879,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo grafana/tempo --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+      "source_input_sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: prior running observations retained; current SOURCE does not prove HOME rollout",
       "target_source_image": "hy/tempo:3.1.1-seaweedfs",
@@ -28460,7 +28273,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "docker buildx imagetools inspect searxng/searxng:latest",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "f1dca7f26cd2ef6d010a79a1a2aaa01be8e65d5868971ffb9bb4d25f4a74c2db",
+      "source_input_sha256": "255edbf1cc6fc5b432017d615881a72408080fe4582bebc4928083f90d6b9ecb",
       "runtime_observed_at": null,
       "runtime_refresh": "NOT_RUN",
       "official_supplier_lookup_refs": [],
@@ -67336,10 +67149,10 @@
       ]
     },
     {
-      "source_revision": "40d8c14887c8f579d6e9ec21d33b4e624dbdd752",
-      "refreshed_at": "2026-12-06T12:24:12+09:00",
-      "revision_scope": "Renovate-proposed image pins and Compose file hash re-binding",
-      "input_manifest_sha256": "1375abe2a13b69709dfee8e85892c52cb90aa04b99a48b5cd6a0d20146e9aa69",
+      "source_revision": "36a9f5856d31c7ee3d4c57c2950810166cce5adf",
+      "refreshed_at": "2026-12-06T13:25:30+09:00",
+      "revision_scope": "Compose file hash re-binding only",
+      "input_manifest_sha256": "bf5a267dd150c5d0c991e4c23f497b7e7c5e8cba3718a6d36a47ab631bf76ba9",
       "previous_include_inputs": [
         {
           "path": "docker-compose.yml",
@@ -67424,6 +67237,239 @@
         {
           "path": "infra/08-ai/searxng/docker-compose.yml",
           "sha256": "f1dca7f26cd2ef6d010a79a1a2aaa01be8e65d5868971ffb9bb4d25f4a74c2db"
+        },
+        {
+          "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "sha256": "1fad76afccf561d2092a7b88c5ac6465f2eb01a61d626fd3397e0de350d7b8a5"
+        },
+        {
+          "path": "infra/09-platform-ops/registry/docker-compose.yml",
+          "sha256": "98e681a4eb880c91c53d6bf12aed954f43ae7b581e990a146b11fb9696183f3c"
+        },
+        {
+          "path": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "sha256": "61701c93f2e2241805cfd5cb9680864277a4373551e95785513d2a5035d85c30"
+        },
+        {
+          "path": "infra/09-platform-ops/restic/docker-compose.yml",
+          "sha256": "d0952688865932aac166ce475beb4ebbe4dfa2d77f56468e6e31a0c91a8cd0f6"
+        },
+        {
+          "path": "infra/11-quality/conftest/docker-compose.yml",
+          "sha256": "e4f83ff4965bd09fe580bf0651b7e81ced7924e31336e59d19e4e65d2e0c7da7"
+        },
+        {
+          "path": "infra/11-quality/k6/docker-compose.yml",
+          "sha256": "ed78b305f3b3a20a02817c57938aa4b976618175006313ba70d5a3f80e21e455"
+        },
+        {
+          "path": "infra/11-quality/mailpit/docker-compose.yml",
+          "sha256": "101e55ec56579367f1655663eb4dd0dcd7d2594c87d3e68d4b31f570d1af4f77"
+        },
+        {
+          "path": "infra/11-quality/pact-broker/docker-compose.yml",
+          "sha256": "4b8cbc3dd32d0ec322fff6b08367ce9bed54465e60d9fa02707ec8f01f33023d"
+        },
+        {
+          "path": "infra/11-quality/wiremock/docker-compose.yml",
+          "sha256": "2db0e30ac05c10278f8d949a45cc5fdc208c54cc901cb4f6154b6775e2999445"
+        },
+        {
+          "path": "infra/13-experience/storybook/docker-compose.yml",
+          "sha256": "6527114dd8f9ef2dac5436f2a5828d5ddfb12c88df665ad6d17135c6fedd258f"
+        }
+      ],
+      "changed_inputs": [
+        "infra/06-observability/docker-compose.yml",
+        "infra/08-ai/crawl4ai/docker-compose.yml",
+        "infra/08-ai/searxng/docker-compose.yml"
+      ],
+      "previous_service_source_bindings": [
+        {
+          "service": "alertmanager",
+          "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "alloy",
+          "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+          "source_refreshed_at": "2026-11-24T16:21:46+09:00"
+        },
+        {
+          "service": "cadvisor",
+          "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+          "source_refreshed_at": "2026-11-24T16:21:46+09:00"
+        },
+        {
+          "service": "crawl4ai",
+          "source_input_sha256": "69bec547cc5507bce599dc97768d32122b99b81627f7154a1b1f7b54ee233418",
+          "source_refreshed_at": "2026-11-27T16:40:00+00:00"
+        },
+        {
+          "service": "crawl4ai-egress",
+          "source_input_sha256": "69bec547cc5507bce599dc97768d32122b99b81627f7154a1b1f7b54ee233418",
+          "source_refreshed_at": "2026-11-24T16:42:44+09:00"
+        },
+        {
+          "service": "crawl4ai-gate",
+          "source_input_sha256": "69bec547cc5507bce599dc97768d32122b99b81627f7154a1b1f7b54ee233418",
+          "source_refreshed_at": "2026-11-24T16:42:44+09:00"
+        },
+        {
+          "service": "dcgm-exporter",
+          "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+          "source_refreshed_at": "2026-11-10T07:19:46+09:00"
+        },
+        {
+          "service": "gatus",
+          "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+          "source_refreshed_at": "2026-11-27T12:32:48.266573+00:00"
+        },
+        {
+          "service": "grafana",
+          "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+          "source_refreshed_at": "2026-11-27T08:27:55+09:00"
+        },
+        {
+          "service": "grafana-db-provision",
+          "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+          "source_refreshed_at": "2026-11-24T16:21:46+09:00"
+        },
+        {
+          "service": "loki",
+          "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        },
+        {
+          "service": "node-exporter",
+          "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+          "source_refreshed_at": "2026-11-24T16:21:46+09:00"
+        },
+        {
+          "service": "prometheus",
+          "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+          "source_refreshed_at": "2026-11-24T16:21:46+09:00"
+        },
+        {
+          "service": "pushgateway",
+          "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+          "source_refreshed_at": "2026-11-10T11:20:38+00:00"
+        },
+        {
+          "service": "pyroscope",
+          "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+          "source_refreshed_at": "2026-11-24T16:21:46+09:00"
+        },
+        {
+          "service": "searxng",
+          "source_input_sha256": "f1dca7f26cd2ef6d010a79a1a2aaa01be8e65d5868971ffb9bb4d25f4a74c2db",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "searxng-gate",
+          "source_input_sha256": "f1dca7f26cd2ef6d010a79a1a2aaa01be8e65d5868971ffb9bb4d25f4a74c2db",
+          "source_refreshed_at": "2026-11-24T16:42:44+09:00"
+        },
+        {
+          "service": "tempo",
+          "source_input_sha256": "fc81fa2e61edc0a50f0cd389216233029af6b10ca4d7a5a7a0a2b8ae7615bfba",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        }
+      ],
+      "meaning": "3 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 18 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance. crawl4ai-loopback (the 127.0.0.1:11235 forwarder for the Linux Hermes) was removed from the root Compose census after Hermes moved to server B (SPEC-0276 TSK-0036); removed_services records it, and its reviews and observations stay as history.",
+      "removed_services": [
+        "crawl4ai-loopback"
+      ]
+    },
+    {
+      "source_revision": "963322e2d6a25cca9d7627b012e70ce194c57a33",
+      "refreshed_at": "2026-12-06T10:15:48.122200+00:00",
+      "revision_scope": "Renovate-proposed image pins and Compose file hash re-binding",
+      "input_manifest_sha256": "ab5a573de5d5264a5c4664d45024eb037213c6c428158eeef7d66ab492904f23",
+      "previous_include_inputs": [
+        {
+          "path": "docker-compose.yml",
+          "sha256": "173486e60f4c3c888472d517075d7348116be97e33b29b21fd9cf778f34ad0d2"
+        },
+        {
+          "path": "infra/01-gateway/traefik/docker-compose.yml",
+          "sha256": "a9793c883756074eaf8de8dbeba25c5a801da0b0f0476a90b935966c983b6ac9"
+        },
+        {
+          "path": "infra/02-auth/keycloak/docker-compose.yml",
+          "sha256": "73d5754c0a0d6419bb8399a35104a2e06b59965a18256e1dcbf0ec2b6d00654a"
+        },
+        {
+          "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "sha256": "cf8d6630cc62434cdf75bae74eba8523bc4dc294f5083c107918a825fa408b11"
+        },
+        {
+          "path": "infra/03-security/openbao/docker-compose.yml",
+          "sha256": "38315da1ec4221642f71fa715ffd4babfb9b1cabbd5876b8c49cddbe59af9344"
+        },
+        {
+          "path": "infra/04-data/dev-db/docker-compose.yml",
+          "sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61"
+        },
+        {
+          "path": "infra/04-data/mng-db/docker-compose.yml",
+          "sha256": "86dbbfb4d36e7c76614ad80e8326bb4699555020d77d61bb7b92a92bb7709d47"
+        },
+        {
+          "path": "infra/04-data/neo4j/docker-compose.yml",
+          "sha256": "f7cf17b4fa054c88a792d2a07e1315a5dd62b0e3b7046cfb71a8acd955ba71ec"
+        },
+        {
+          "path": "infra/04-data/qdrant/docker-compose.yml",
+          "sha256": "a508f4846c49845afa3eb1e438a9c0dfb0d402b06df6a519bb5689f82b5f7163"
+        },
+        {
+          "path": "infra/04-data/redisinsight/docker-compose.yml",
+          "sha256": "e412758d283dde8c971019118c30e416054e40b142e13f99a6e9b61f2f12386f"
+        },
+        {
+          "path": "infra/04-data/seaweedfs/docker-compose.yml",
+          "sha256": "e10d2e3da71f1284dfaca69bd3a80fd26b2d9b6ebddad0f70f9c463251ff9437"
+        },
+        {
+          "path": "infra/05-messaging/kafka/docker-compose.yml",
+          "sha256": "23a19a94776348b529518a8d332e7ea640e29b1d1960f788eaa88ff1086d130f"
+        },
+        {
+          "path": "infra/06-observability/docker-compose.yml",
+          "sha256": "2f770347a76e67f7f2801cfc4aeb443718e56a0f8159357cb28d5c00f8c90abd"
+        },
+        {
+          "path": "infra/06-observability/dozzle/docker-compose.yml",
+          "sha256": "96a21f2c29f548bd66d460908d7ae4af1af7404b6d71ef6437407b8421047e21"
+        },
+        {
+          "path": "infra/07-workflow/airflow/docker-compose.yml",
+          "sha256": "7cdccd373a8e6abf6dc689157ad895cdd524bfbdb3ad8187b1cd1795d82782e2"
+        },
+        {
+          "path": "infra/07-workflow/n8n/docker-compose.yml",
+          "sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169"
+        },
+        {
+          "path": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "sha256": "1e9e5dae038c15815142935f8613ca768fe7be78f281aa2752275e24717a9053"
+        },
+        {
+          "path": "infra/08-ai/firecrawl/docker-compose.yml",
+          "sha256": "5f848d8f9504c57cc58236b1eff662c51d009a9466eece65f5532f0363ca2bb5"
+        },
+        {
+          "path": "infra/08-ai/mlflow/docker-compose.yml",
+          "sha256": "caed97453a7510cb474b3aaaac60ab9bf53ffc52eaace0acd43e178bcb39d47f"
+        },
+        {
+          "path": "infra/08-ai/ollama/docker-compose.yml",
+          "sha256": "9a4e7ecac13680d6b37db4617ea29919374e32559b5403ffa2ea56be2f12d51f"
+        },
+        {
+          "path": "infra/08-ai/searxng/docker-compose.yml",
+          "sha256": "255edbf1cc6fc5b432017d615881a72408080fe4582bebc4928083f90d6b9ecb"
         },
         {
           "path": "infra/09-platform-ops/opentofu/docker-compose.yml",

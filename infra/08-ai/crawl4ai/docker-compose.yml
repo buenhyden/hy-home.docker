@@ -24,10 +24,6 @@ networks:
     driver: bridge
   # crawl4ai_ingress_net (Traefik to crawl4ai-gate only) is declared in the
   # root Compose file beside the other ingress networks.
-  # Only for the host-loopback publication of crawl4ai-loopback (POL-0091).
-  crawl4ai_host_net:
-    name: crawl4ai_host_net
-    driver: bridge
 
 services:
   crawl4ai:
@@ -97,39 +93,6 @@ services:
         # Fixed beside the gateway's .2 so a daemon restart cannot hand the
         # crawler the gateway address before the gateway is back.
         ipv4_address: 10.250.200.3
-    labels:
-      <<: *tier-label
-      traefik.enable: 'false'
-
-  # An internal network cannot publish a host port, so this forwarder holds the
-  # loopback listener for reviewed host consumers (POL-0091). The crawler stays internal.
-  crawl4ai-loopback:
-    profiles:
-      - crawl4ai
-    extends:
-      file: ../../common-optimizations.yml
-      service: template-infra-readonly-low
-    image: python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
-    container_name: crawl4ai-loopback
-    hostname: crawl4ai-loopback
-    user: '65534:65534'
-    command: ['python', '/app/loopback_forwarder.py']
-    volumes:
-      - ./loopback_forwarder.py:/app/loopback_forwarder.py:ro
-    ports:
-      - '127.0.0.1:11235:11235'
-    depends_on:
-      crawl4ai:
-        condition: service_healthy
-    healthcheck:
-      test: ['CMD', 'python', '-c', 'import socket; socket.create_connection(("127.0.0.1", 11235), 2).close()']
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 5s
-    networks:
-      crawl4ai_net: {}
-      crawl4ai_host_net: {}
     labels:
       <<: *tier-label
       traefik.enable: 'false'

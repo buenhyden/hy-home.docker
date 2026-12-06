@@ -1,6 +1,6 @@
 ---
 title: "Grafana Alloy Unified Collector"
-version: "2.4.0"
+version: "2.4.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -58,7 +58,7 @@ Alloy는 `hy-home.docker` 플랫폼의 통합 수집 에이전트입니다. 프�
 <!-- core-payload-level:5 -->
 
 - **Ingestion**: OTLP(gRPC/HTTP), Docker 소켓 디스커버리. 공개 4317/4318은 trace만 받고, 품질 metrics는 `config.home.alloy`의 인증된 OTLP HTTP 수신기(4319, host 비공개, secret `quality_otlp_token`)로만 받습니다. 이 수신기에는 internal network `quality_otlp_net`에 붙은 run별 k6 relay만 닿습니다(SPEC-0214).
-- **Hermes OTLP**: host systemd user unit으로 도는 Hermes agent는 `config.home.alloy`의 인증된 OTLP HTTP 수신기(4320, secret `hermes_otlp_token`)로 trace·log·metric을 보냅니다. Compose는 이 포트를 host loopback `127.0.0.1:${ALLOY_HERMES_OTLP_HOST_PORT:-4320}`에만 공개하므로 같은 host의 호출자만 닿습니다. trace는 Tempo, log는 Loki(`service_name=~"hermes-(agent|gateway)"`), metric은 `service_name`·`instance`와 hermes-otel이 제한한 속성(`profile`·`platform`·`tool_name`·`token_type`·`gen_ai_request_model` 등)만 남기고 `service_name=~"hermes-(agent|gateway|research)"`인 series만 Prometheus remote write로 전달합니다. `hermes-research`는 보고서 플러그인이 보내는 `hermes_research_*` series이며 `job_kind`·`outcome`·`blocked_reason` label을 유지합니다. Hermes는 누적(cumulative) temporality로 export해야 합니다.
+- **Hermes OTLP**: 서버 B의 Hermes agent는 Traefik `hermes-otlp`를 거쳐 `config.home.alloy`의 인증된 OTLP HTTP 수신기(4320, secret `hermes_otlp_token`)로 trace·log·metric을 보냅니다. Compose는 이 포트를 게시하지 않습니다(서버 A의 Hermes용 loopback `127.0.0.1:4320`은 SPEC-0276 TSK-0036 전환 뒤 없앴습니다). trace는 Tempo, log는 Loki(`service_name=~"hermes-(agent|gateway)"`), metric은 `service_name`·`instance`와 hermes-otel이 제한한 속성(`profile`·`platform`·`tool_name`·`token_type`·`gen_ai_request_model` 등)만 남기고 `service_name=~"hermes-(agent|gateway|research)"`인 series만 Prometheus remote write로 전달합니다. `hermes-research`는 보고서 플러그인이 보내는 `hermes_research_*` series이며 `job_kind`·`outcome`·`blocked_reason` label을 유지합니다. Hermes는 누적(cumulative) temporality로 export해야 합니다.
 - **OpenClaw OTLP**: 서버 B의 OpenClaw gateway는 Traefik route `openclaw-otlp`(TLS, 출발지 `OPENCLAW_OTLP_SOURCE_IP`/32)를 거쳐 인증된 OTLP HTTP 수신기(4321, host 비공개, secret `openclaw_otlp_token`)로 trace·log·metric을 보냅니다. metric은 `service_name="openclaw-gateway"`만 남깁니다. Grafana dashboard는 `Applications/openclaw-gateway.json`(`hyhome-openclaw-gateway`)입니다.
 - **k8s OTLP**: hy-home.k8s의 in-cluster Alloy는 LAN 주소 `${HOST_LAN_BIND_IP}:4322`의 인증된 OTLP HTTP 수신기(secret `k8s_otlp_token`)로 trace·log를 보냅니다(운영자 결정 2026-12-02, metric은 2026-12-03 k8s 결정에 따라 기존 Prometheus remote_write 경로에 남음). 모든 신호에 `cluster="hy-k8s"`를 고정합니다. log는 `k8s.namespace.name`·`k8s.pod.name`·`k8s.container.name`·`k8s.node.name`을 Loki label `namespace`·`pod`·`container`·`node`로, `service.name`을 `app`으로, `deployment.environment`를 `env`로 바꾸고, `service.name=kubernetes-events`인 stream에는 `job="kubernetes-events"`를 붙입니다. 이 수신기에는 metric 출력이 없습니다. 인증 없는 기존 4317/4318 수신기는 다른 사용자가 있어 그대로 둡니다.
 - **Processing**: 대상 재레이블링, 메타데이터 보강, 배치 처리.
@@ -91,7 +91,7 @@ alloy/
 | --- | --- | --- | --- | --- |
 | OTLP gRPC/HTTP `4317`/`4318` | OTLP로 계측한 애플리케이션 | Alloy | LAN bind IP에 게시되며 trace만 받는다. | 포트 바인딩(`ALLOY_OTLP_GRPC_PORT`, `ALLOY_OTLP_HTTP_PORT`)과 애플리케이션의 Alloy 엔드포인트를 확인한다. |
 | 인증 OTLP HTTP 수신기 `4319` | `quality_otlp_net`에 붙은 run별 k6 relay | Alloy | host 비공개이며 secret `quality_otlp_token`으로 인증한 품질 metrics만 받는다. | 이 README는 실패 처리를 기록하지 않는다. |
-| Hermes OTLP `127.0.0.1:${ALLOY_HERMES_OTLP_HOST_PORT:-4320}:4320` | host systemd user unit Hermes agent | Alloy | `Authorization: Bearer` header(`hermes_otlp_token`)로 trace·log·metric을 누적 temporality로 보낸다. | 이 README는 실패 처리를 기록하지 않는다. |
+| Hermes OTLP `alloy:4320`(Traefik `hermes-otlp` 경유) | 서버 B의 Hermes agent | Alloy | `Authorization: Bearer` header(`hermes_otlp_token`)로 trace·log·metric을 누적 temporality로 보낸다. | 이 README는 실패 처리를 기록하지 않는다. |
 | OpenClaw OTLP `alloy:4321`(Traefik `openclaw-otlp` 경유) | 서버 B OpenClaw gateway | Alloy | `Authorization: Bearer` header(`openclaw_otlp_token`)로 trace·log·metric을 보낸다. | 이 README는 실패 처리를 기록하지 않는다. |
 | k8s OTLP `${HOST_LAN_BIND_IP}:${ALLOY_K8S_OTLP_HOST_PORT:-4322}:4322` | hy-home.k8s in-cluster Alloy | Alloy | `Authorization: Bearer` header(`k8s_otlp_token`)로 trace·log·metric을 보낸다. token 없는 요청은 401이다. | 이 README는 실패 처리를 기록하지 않는다. |
 | Alloy UI `${ALLOY_PORT}`(기본 12345), `https://alloy.${DEFAULT_URL}` | Alloy | 운영자 | 파이프라인 디버깅과 컴포넌트 상태 확인을 제공한다. | 수집기 설정 오류 시 HCL 문법을 검증하고 UI에서 컴포넌트 상태를 확인한다. |
@@ -109,17 +109,16 @@ alloy/
 | `ALLOY_PORT`           |    No    | UI 리스닝 포트 (기본값: 12345) |
 | `ALLOY_OTLP_GRPC_PORT` |    No    | OTLP gRPC 포트 (기본값: 4317)     |
 | `ALLOY_OTLP_HTTP_PORT` |    No    | OTLP HTTP 포트 (기본값: 4318)     |
-| `ALLOY_HERMES_OTLP_HOST_PORT` |    No    | Hermes OTLP 수신기의 host loopback 포트 (기본값: 4320, 컨테이너 내부는 4320 고정) |
 
 ###### Hermes 연결
 <!-- core-payload-level:5 -->
 
-서버 B(native Windows)의 Hermes는 설정(`monitoring.export.otlp`)의 endpoint를 `https://hermes-otlp.hy.home.arpa`(Traefik `hermes-otlp`, 출발지 `HERMES_OTLP_SOURCE_IP`)로 둡니다(SPEC-0276 TSK-0036). 전환 전까지 서버 A의 Hermes는 `http://127.0.0.1:4320`을 쓰며, 전환을 확인하면 이 loopback 게시를 제거합니다. 어느 경우든 `Authorization: Bearer <token>` header 값은 `secrets/observability/alloy/hermes_otlp_token.txt` 파일에서 읽습니다. 값은 문서나 설정에 쓰지 않습니다. `monitoring.gateway_health_export`도 같은 endpoint를 씁니다. Grafana의 `Applications/hermes-agent` 대시보드가 `{service_name=~"hermes-(agent|gateway)"}` 로그와 `service.name =~ "hermes-(agent|gateway)"` trace를 보여 줍니다.
+서버 B(native Windows)의 Hermes는 설정(`monitoring.export.otlp`)의 endpoint를 `https://hermes-otlp.hy.home.arpa`(Traefik `hermes-otlp`, 출발지 `HERMES_OTLP_SOURCE_IP`)로 둡니다(SPEC-0276 TSK-0036). 서버 A의 Hermes용 loopback 게시는 전환 뒤 없앴습니다. `Authorization: Bearer <token>` header 값은 `secrets/observability/alloy/hermes_otlp_token.txt` 파일에서 읽습니다. 값은 문서나 설정에 쓰지 않습니다. `monitoring.gateway_health_export`도 같은 endpoint를 씁니다. Grafana의 `Applications/hermes-agent` 대시보드가 `{service_name=~"hermes-(agent|gateway)"}` 로그와 `service.name =~ "hermes-(agent|gateway)"` trace를 보여 줍니다.
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->
 
-Compose가 참조하는 secret은 `hermes_otlp_token`, `quality_otlp_token`이며 값은 저장소에 두지 않는다. 호스트로 게시되는 포트는 `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_GRPC_HOST_PORT:-4317}:${ALLOY_OTLP_GRPC_PORT:-4317}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_HTTP_HOST_PORT:-4318}:${ALLOY_OTLP_HTTP_PORT:-4318}`, `127.0.0.1:${ALLOY_HERMES_OTLP_HOST_PORT:-4320}:4320`이다. (출처: `infra/06-observability/docker-compose.yml`의 `alloy` 서비스)
+Compose가 참조하는 secret은 `hermes_otlp_token`, `quality_otlp_token`이며 값은 저장소에 두지 않는다. 호스트로 게시되는 포트는 `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_GRPC_HOST_PORT:-4317}:${ALLOY_OTLP_GRPC_PORT:-4317}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_HTTP_HOST_PORT:-4318}:${ALLOY_OTLP_HTTP_PORT:-4318}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_K8S_OTLP_HOST_PORT:-4322}:4322`이다. (출처: `infra/06-observability/docker-compose.yml`의 `alloy` 서비스)
 
 #### Usage
 

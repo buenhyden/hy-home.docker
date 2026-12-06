@@ -30,7 +30,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from scripts.lib.supply_chain.latest_version_gate import expected_from_root
-from scripts.lib.supply_chain.local_image_tags import expected_image
+from scripts.lib.supply_chain.local_image_tags import expected_for
 
 LEDGER = "infra/09-platform-ops/security-updates/update-ledger.json"
 BUILD_INPUTS = "build-inputs.json"
@@ -159,7 +159,7 @@ def plan(root, ledger, accept_images=False):
         refusal = None
         if image != row["current_declared"]:
             refusal = _image_refusal(row["current_declared"], image)
-            if refusal and image == expected_image(root, row):
+            if refusal and image == expected_for(root, row, rows.values()):
                 refusal = None
             if not accept_images or refusal:
                 detail = f" ({refusal})" if accept_images else ""
