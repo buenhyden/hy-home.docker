@@ -42,15 +42,6 @@ networks:
     name: firecrawl_inspect_net
     driver: bridge
     internal: true
-  # firecrawl_metrics_net (internal): firecrawl-api and Prometheus only, for the
-  # worker /metrics on 3006 (NuQ worker), 3007 (prefetch) and 3008 (reconciler)
-  # (SPEC-0276 TSK-0044, D-OBS). The pinned code binds every port on all
-  # addresses, so Prometheus can also reach the unauthenticated API on 3002 here;
-  # it is the only other member, and the scrape jobs name only 3006-3008.
-  firecrawl_metrics_net:
-    name: firecrawl_metrics_net
-    driver: bridge
-    internal: true
   # firecrawl_api_ingress_net (Traefik to firecrawl-gate only) is declared in
   # the root Compose file beside the other ingress networks.
 
@@ -138,7 +129,6 @@ services:
       firecrawl_browser_net: {}
       firecrawl_egress_net:
         ipv4_address: 10.250.201.3
-      firecrawl_metrics_net: {}
     labels:
       <<: *tier-label
       traefik.enable: 'false'

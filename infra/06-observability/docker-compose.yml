@@ -140,8 +140,6 @@ services:
       prometheus_ingress_net: {}
       obs_net: {}
       seaweedfs_metrics_net: {}
-      # Firecrawl worker metrics on 3006-3008 (SPEC-0276 TSK-0044).
-      firecrawl_metrics_net: {}
       # Consumer-only networks of bound secondary listeners (SPEC-0267).
       oauth2_proxy_metrics_net: {}
       keycloak_management_net: {}

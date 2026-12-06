@@ -4,8 +4,10 @@ groups:
   # ============================================================================
   # hy_search_gate_requests_total is derived by Alloy (loki.process
   # "search_gates") from the request lines the SearXNG, Firecrawl and Crawl4AI
-  # gates print; it is exported on Alloy's /metrics (job "alloy"). The Firecrawl
-  # series come from its worker ports 3006-3008 over firecrawl_metrics_net.
+  # gates print; it is exported on Alloy's /metrics (job "alloy"). Firecrawl
+  # worker metrics are not scraped yet: firecrawl-api binds every port on all
+  # addresses, so a shared network would expose its unauthenticated API; a
+  # GET-/metrics-only proxy is stage 2 (TSK-0044).
   # The thresholds are first proposals, to be adjusted from measured load (D-TUNE).
   - name: search_gate_alerts
     rules:
@@ -45,53 +47,3 @@ groups:
           summary: '{{ $labels.consumer }} 검색이 {{ $labels.limit }} 한도로 거부됨'
           description: '최근 15분 동안 {{ $labels.consumer }}의 검색이 {{ $labels.limit }}로 {{ $value | humanize }}건 거부됐습니다. 호출 간격 또는 POL-0110 배분을 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0110-searxng.md'
-
-  - name: firecrawl_worker_alerts
-    rules:
-      # [What] Worker metrics not scraped / 워커 지표 수집 실패
-      - alert: FirecrawlWorkerMetricsDown
-        expr: up{job=~"firecrawl-nuq-worker|firecrawl-nuq-prefetch|firecrawl-reconciler"} == 0
-        for: 5m
-        labels:
-          severity: warning
-          domain: ai
-        annotations:
-          summary: 'Firecrawl {{ $labels.job }} 지표 수집 실패'
-          description: '{{ $labels.instance }}에서 5분 이상 지표를 받지 못했습니다. firecrawl-api가 멈췄거나 firecrawl_metrics_net 연결이 빠졌을 수 있습니다.'
-          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0113-firecrawl.md'
-
-      # [What] NuQ PostgreSQL pool has waiters for 10 minutes: work is queued
-      # behind exhausted connections / NuQ 연결 풀 대기 지속
-      - alert: FirecrawlNuqPoolWaiting
-        expr: min_over_time(nuq_pool_waiting_count[10m]) > 0
-        for: 5m
-        labels:
-          severity: warning
-          domain: ai
-        annotations:
-          summary: 'Firecrawl NuQ 연결 풀 대기 지속 ({{ $labels.job }})'
-          description: '{{ $labels.job }}의 NuQ 연결 풀 대기가 10분 이상 0보다 큽니다(현재 {{ $value }}). 작업 정체 또는 DB 지연을 확인하세요.'
-          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0113-firecrawl.md'
-
-      # [What] The concurrency-queue reconciler failed or stopped running
-      # (it runs once a minute) / 동시성 큐 reconciler 실패·정지
-      - alert: FirecrawlReconcilerFailing
-        expr: increase(concurrency_queue_reconciler_failures_total[30m]) > 0
-        labels:
-          severity: warning
-          domain: ai
-        annotations:
-          summary: 'Firecrawl 동시성 큐 reconciler 실패'
-          description: '최근 30분 동안 reconciler가 {{ $value | humanize }}번 실패했습니다. firecrawl-api 로그의 nuq-reconciler 줄을 확인하세요.'
-          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0113-firecrawl.md'
-
-      - alert: FirecrawlReconcilerStalled
-        expr: increase(concurrency_queue_reconciler_runs_total[15m]) == 0
-        for: 5m
-        labels:
-          severity: warning
-          domain: ai
-        annotations:
-          summary: 'Firecrawl 동시성 큐 reconciler 정지'
-          description: '15분 동안 reconciler 실행이 없습니다. 멈춘 작업이 복구되지 않을 수 있습니다.'
-          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0113-firecrawl.md'

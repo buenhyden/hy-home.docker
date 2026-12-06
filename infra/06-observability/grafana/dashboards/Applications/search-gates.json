@@ -1,7 +1,7 @@
 {
   "uid": "hyhome-search-gates",
   "title": "Search Gates (SearXNG, Firecrawl, Crawl4AI)",
-  "description": "Local dashboard (SPEC-0276 TSK-0044, D-OBS): hy_search_gate_* are derived by Alloy from the gates' request lines; Firecrawl worker series come from ports 3006-3008. Thresholds and panels are first proposals.",
+  "description": "Local dashboard (SPEC-0276 TSK-0044, D-OBS): hy_search_gate_* are derived by Alloy from the gates' request lines. Firecrawl worker metrics are not scraped yet (stage 2). Thresholds and panels are first proposals.",
   "tags": [
     "search",
     "ai",
@@ -192,174 +192,6 @@
     },
     {
       "id": 6,
-      "type": "stat",
-      "title": "Firecrawl worker targets up",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "Prometheus"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 8,
-        "x": 16,
-        "y": 8
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {},
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "Prometheus"
-          },
-          "expr": "up{job=~\"firecrawl-nuq-worker|firecrawl-nuq-prefetch|firecrawl-reconciler\"}",
-          "legendFormat": "{{job}}"
-        }
-      ]
-    },
-    {
-      "id": 7,
-      "type": "timeseries",
-      "title": "Firecrawl NuQ pool (waiting / idle / total)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "Prometheus"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 16
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {},
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "Prometheus"
-          },
-          "expr": "nuq_pool_waiting_count",
-          "legendFormat": "waiting {{job}}"
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "Prometheus"
-          },
-          "expr": "nuq_pool_idle_count",
-          "legendFormat": "idle {{job}}"
-        },
-        {
-          "refId": "C",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "Prometheus"
-          },
-          "expr": "nuq_pool_total_count",
-          "legendFormat": "total {{job}}"
-        }
-      ]
-    },
-    {
-      "id": 8,
-      "type": "timeseries",
-      "title": "Firecrawl reconciler runs / failures / recovered (per 15m)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "Prometheus"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 16
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {},
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "Prometheus"
-          },
-          "expr": "increase(concurrency_queue_reconciler_runs_total[15m])",
-          "legendFormat": "runs"
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "Prometheus"
-          },
-          "expr": "increase(concurrency_queue_reconciler_failures_total[15m])",
-          "legendFormat": "failures"
-        },
-        {
-          "refId": "C",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "Prometheus"
-          },
-          "expr": "increase(concurrency_queue_reconciler_jobs_recovered_total[15m])",
-          "legendFormat": "recovered"
-        }
-      ]
-    },
-    {
-      "id": 9,
-      "type": "timeseries",
-      "title": "Firecrawl index cache read p95 (s)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "Prometheus"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 16
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "options": {},
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "Prometheus"
-          },
-          "expr": "histogram_quantile(0.95, sum by (le, job) (rate(firecrawl_index_cache_read_duration_seconds_bucket[15m])))",
-          "legendFormat": "{{job}}"
-        }
-      ]
-    },
-    {
-      "id": 10,
       "type": "timeseries",
       "title": "Search container CPU (cores)",
       "datasource": {
@@ -392,7 +224,7 @@
       ]
     },
     {
-      "id": 11,
+      "id": 7,
       "type": "timeseries",
       "title": "Search container memory working set",
       "datasource": {
@@ -425,7 +257,7 @@
       ]
     },
     {
-      "id": 12,
+      "id": 8,
       "type": "logs",
       "title": "Gate refusals (diagnostic IDs)",
       "datasource": {

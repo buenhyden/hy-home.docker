@@ -207,7 +207,7 @@ grafana/
 | 08-ai | `crawl4ai` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 08-ai | `crawl4ai-egress` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; egress decisions in its log |
 | 08-ai | `crawl4ai-gate` | log-derived `hy_search_gate_requests_total` on job `alloy` | `Infrastructure/containers`, `Infrastructure/service-logs`, `Applications/search-gates` | one line per request with diagnostic ID, consumer and classes; Alloy counts it by bounded labels (SPEC-0276 TSK-0044) |
-| 08-ai | `firecrawl-api` | Prometheus jobs `firecrawl-nuq-worker` (3006), `firecrawl-nuq-prefetch` (3007) and `firecrawl-reconciler` (3008) over `firecrawl_metrics_net` | `Infrastructure/containers`, `Infrastructure/service-logs`, `Applications/search-gates` | NuQ pool, reconciler and cache-read series (SPEC-0276 TSK-0044); the API port 3002 is not scraped; logs carry no query, URL path or credential |
+| 08-ai | `firecrawl-api` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; worker metrics on 3006-3008 are not scraped: the pinned code binds every port on all addresses, so a shared network would expose the unauthenticated API (a GET-/metrics-only proxy is D-OBS stage 2, SPEC-0276 TSK-0044); logs carry no query, URL path or credential |
 | 08-ai | `firecrawl-playwright` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; logs carry the target origin, never a path, header or cookie |
 | 08-ai | `firecrawl-nuq-postgres` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; no exporter |
 | 08-ai | `firecrawl-redis` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; RedisInsight inspects it read-only |
@@ -280,7 +280,7 @@ project/run/attempt는 SQL literal escaping을 사용하고 결과는 500행으�
 | `Kubernetes/istio-control-plane` | `hyhome-istio-control-plane` | istio/istio (release tag matching the running Istio, in the dashboard description) `pilot-dashboard.gen.json` (Apache-2.0) |
 | `Kubernetes/k8s-logs` | `hyhome-k8s-logs` | Local dashboard: no external dashboard matches the `cluster="hy-k8s"` Loki labels the Alloy `k8s` receiver sets |
 | `Applications/searxng` | `hyhome-searxng` | Local dashboard: no external dashboard matches the SearXNG OpenMetrics engine statistics |
-| `Applications/search-gates` | `hyhome-search-gates` | Local dashboard: the Alloy-derived `hy_search_gate_*` series and the Firecrawl worker series have no external dashboard (SPEC-0276 TSK-0044) |
+| `Applications/search-gates` | `hyhome-search-gates` | Local dashboard: the Alloy-derived `hy_search_gate_*` series have no external dashboard (SPEC-0276 TSK-0044) |
 | `Infrastructure/service-logs` | `hyhome-service-logs` | Local dashboard: Docker logs of the `hy-home-infra` services from Loki, for services without metrics |
 | `Applications/mailpit` | `hyhome-mailpit` | Local dashboard: no external dashboard matches the Mailpit Prometheus metrics |
 | `Applications/n8n-worker` | `hyhome-n8n-worker` | Local dashboard: no external dashboard covers the n8n queue-mode worker server |

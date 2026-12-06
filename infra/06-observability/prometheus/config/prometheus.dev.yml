@@ -138,33 +138,6 @@ scrape_configs:
           namespace: "hy-home"
           domain: "ai"
 
-  # Firecrawl worker metrics over firecrawl_metrics_net (SPEC-0276 TSK-0044):
-  # 3006 NuQ worker, 3007 prefetch, 3008 concurrency-queue reconciler. The API
-  # port 3002 and the admin route are not scraped.
-  - job_name: "firecrawl-nuq-worker"
-    static_configs:
-      - targets: ["firecrawl-api:3006"]
-        labels:
-          cluster: "hy-home"
-          namespace: "hy-home"
-          domain: "ai"
-
-  - job_name: "firecrawl-nuq-prefetch"
-    static_configs:
-      - targets: ["firecrawl-api:3007"]
-        labels:
-          cluster: "hy-home"
-          namespace: "hy-home"
-          domain: "ai"
-
-  - job_name: "firecrawl-reconciler"
-    static_configs:
-      - targets: ["firecrawl-api:3008"]
-        labels:
-          cluster: "hy-home"
-          namespace: "hy-home"
-          domain: "ai"
-
   - job_name: "gatus"
     metrics_path: /metrics
     static_configs:
