@@ -151,7 +151,7 @@ Per running service:
 
 ###### T04 Decisions
 
-- **Draft source PR #1504** (`72764ada0`, not merged): `airflow-triggerer` and `node-exporter` CPU limit 0.50 → 1.00, reservations unchanged; apply by recreating each after approval; rollback by removing the line.
+- **Draft source PR #1504** (`72764ada0`, plus `1353f57fe`, a hash-only `ledger_rebind --write` of the 21 SEC01 ledger rows and two include inputs that the Compose edit changed — CI `test_update_gates` had failed on those hashes; not merged): `airflow-triggerer` and `node-exporter` CPU limit 0.50 → 1.00, reservations unchanged; apply by recreating each after approval; rollback by removing the line.
 - **Gated proposals:**
   - `dev-pg` and `firecrawl-nuq-postgres`: set `random_page_cost` and `effective_io_concurrency` for the medium D-STORAGE chooses (HDD: 4 and 2; SSD: keep). Both are reload-level settings in the config files. `dev-pg` never shares a wave with its W2 TimescaleDB change.
   - `crawl4ai`: the `static` deadline (30 s) against observed 31.6–34.4 s crawls; a longer value is a design assumption, decided with natural samples from the new gate 504 line and the D-CLIENT time budget.
@@ -193,7 +193,7 @@ Inherited search conditions (`SEARCH_TUNING_INHERITED_REQUIREMENTS.md`):
 | E01 | AC-0049 | W48 | observation | HOME `main` `ef906eed8`, 2026-12-06 06:2x UTC | docker CLI, docker compose | `docker compose --env-file .env.example --profile '*' config --services`; `docker ps`; join with the package plan | 0 | PASS | 90 declared, 64 + 1 running, 93-row reconciliation in T01 | true | - |
 | E02 | AC-0049 | W48 | observation | Same | docker compose, docker inspect | rendered `config --format json` limits vs `docker inspect` HostConfig | 0 | PASS | 0 differences | true | - |
 | E03 | AC-0049 | W48 | observation | 2026-12-06 04:32–06:22 UTC | Prometheus query API (cAdvisor, node-exporter, pg and valkey exporters), `pg_settings` | `max_over_time` working set, CPU rate, CFS throttled periods and seconds, PSI, disk await, swap, exporter gauges; `select … from pg_settings` | 0 | PASS | T03 table and host lines | true | - |
-| E04 | AC-0049 | W48 | automated | Draft branch `feat/d-tune-stage1` `72764ada0` | Python 3.12 unittest, compose validation, hardening | `bash scripts/validation/validate-docker-compose.sh`; `bash scripts/hardening/check-all-hardening.sh`; `python -m unittest tests.validation.test_compose_baseline_gates tests.validation.test_p09_compose_controls tests.validation.test_root_resource_contract` | 0 | PASS | 60 selections, 288 services; hardening all passed; 173 tests OK (29 skipped) | true | - |
+| E04 | AC-0049 | W48 | automated | Draft branch `feat/d-tune-stage1` `72764ada0` | Python 3.12 unittest, compose validation, hardening | `bash scripts/validation/validate-docker-compose.sh`; `bash scripts/hardening/check-all-hardening.sh`; `python -m unittest tests.validation.test_compose_baseline_gates tests.validation.test_p09_compose_controls tests.validation.test_root_resource_contract` | 0 | PASS | 60 selections, 288 services; hardening all passed; 173 tests OK (29 skipped); after the rebind `tests.lib.supply_chain.test_update_gates` 43 OK | true | - |
 
 ##### Resolution Links
 
