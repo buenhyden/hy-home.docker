@@ -146,6 +146,14 @@ class GateError(Exception):
         }
 
 
+class ClientClosed(Exception):
+    """The client hung up before the response was written."""
+
+    def __init__(self, status):
+        super().__init__(status)
+        self.status = status
+
+
 class LedgerError(Exception):
     pass
 
@@ -831,9 +839,22 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header("X-Diagnostic-Id", diagnostic_id)
         if retry_after:
             self.send_header("Retry-After", str(retry_after))
-        self.end_headers()
-        if self.command != "HEAD":
-            self.wfile.write(data)
+        try:
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):
+            raise ClientClosed(status) from None
+
+    def _closed(self, diagnostic_id, consumer_id, operation, ready_status):
+        # One outcome line instead of a traceback, so the caller's request id still matches.
+        elapsed = int((time.monotonic() - self._started) * 1000)
+        print(
+            f"{diagnostic_id} consumer={consumer_id} op={operation} status=499 "
+            f"class=CLIENT_CLOSED ready_status={ready_status} elapsed_ms={elapsed}",
+            file=sys.stderr,
+            flush=True,
+        )
 
     def _fail(self, error, diagnostic_id, consumer_id, operation):
         body = {
@@ -845,12 +866,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
             "diagnostic_id": diagnostic_id,
             **error.body,
         }
-        self._send(
-            error.http_status,
-            body,
-            diagnostic_id,
-            error.body.get("retry_after_seconds"),
-        )
+        try:
+            self._send(
+                error.http_status,
+                body,
+                diagnostic_id,
+                error.body.get("retry_after_seconds"),
+            )
+        except ClientClosed:
+            self._closed(diagnostic_id, consumer_id, operation, error.http_status)
+            return
         print(
             f"{diagnostic_id} consumer={consumer_id} op={operation} status={error.http_status} "
             f"origin={error.body['error_origin']} class={error.body['failure_class']}",
@@ -862,6 +887,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         diagnostic_id = uuid.uuid4().hex
         consumer_id = operation = "-"
         charged = False
+        self._started = time.monotonic()
         try:
             consumer = authenticate(self.headers.get("Authorization"), load_consumers())
             consumer_id = consumer["id"]
@@ -883,6 +909,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 file=sys.stderr,
                 flush=True,
             )
+        except ClientClosed as gone:
+            self._closed(diagnostic_id, consumer_id, operation, gone.status)
         except LedgerError:
             error = GateError(
                 503, "local_policy", "SERVICE_UNAVAILABLE", detail="ledger"

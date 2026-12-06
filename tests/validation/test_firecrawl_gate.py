@@ -544,6 +544,60 @@ class FirecrawlGateTests(unittest.TestCase):
         self.assertNotIn("very-private-term", text)
         self.assertNotIn("/private/path", text)
 
+    def _gone_client(self, reply):
+        """Run one scrape through a handler whose client has disconnected."""
+
+        class Gone(io.RawIOBase):
+            writes = 0
+
+            def write(self, data):
+                Gone.writes += 1
+                raise BrokenPipeError(32, "Broken pipe")
+
+        body = json.dumps({"url": "https://example.com/"}).encode()
+        handler = gate.Handler.__new__(gate.Handler)
+        handler.command, handler.request_version = "POST", "HTTP/1.1"
+        handler.requestline = "POST /v2/scrape HTTP/1.1"
+        handler.headers = {
+            "Authorization": f"Bearer {TOKENS['hermes']}",
+            "Content-Type": "application/json",
+            "Content-Length": str(len(body)),
+        }
+        handler.rfile, handler.wfile = io.BytesIO(body), Gone()
+        original = gate.serve
+        gate.serve = reply
+        err = io.StringIO()
+        try:
+            with contextlib.redirect_stderr(err):
+                handler._handle()  # must not raise
+        finally:
+            gate.serve = original
+        return Gone.writes, err.getvalue().splitlines()
+
+    def test_client_gone_after_success_logs_one_outcome_line(self):
+        writes, lines = self._gone_client(lambda *args: {"success": True})
+        self.assertEqual(1, writes)  # no second (error) response attempt
+        self.assertEqual(1, len(lines), lines)
+        self.assertRegex(
+            lines[0],
+            r"^[0-9a-f]{32} consumer=hermes op=scrape status=499 "
+            r"class=CLIENT_CLOSED ready_status=200 elapsed_ms=[0-9]+$",
+        )
+        self.assertEqual(0, gate._in_flight.get("hermes", 0))  # slot released
+
+    def test_client_gone_after_failure_logs_one_outcome_line(self):
+        def fail(*args):
+            raise gate.GateError(504, "network", "UNKNOWN_OUTCOME", "crawler")
+
+        writes, lines = self._gone_client(fail)
+        self.assertEqual(1, writes)
+        self.assertEqual(1, len(lines), lines)
+        self.assertIn(
+            "consumer=hermes op=scrape status=499 class=CLIENT_CLOSED", lines[0]
+        )
+        self.assertIn("ready_status=504", lines[0])
+        self.assertNotIn("example.com", lines[0])
+
 
 class FirecrawlGateDeclarationTests(unittest.TestCase):
     def test_gate_service_route_and_ledger_declarations(self):
