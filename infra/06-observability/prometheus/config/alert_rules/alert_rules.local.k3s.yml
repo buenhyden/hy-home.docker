@@ -1,0 +1,43 @@
+# k3d cluster `hyhome` (owner-run, repository hy-home.k8s). Its in-cluster Alloy
+# remote-writes kube-state-metrics and container series to this Prometheus
+# (hy-home.k8s ADR-0045) with the label cluster="k3d-hyhome", so no scrape job is
+# added here; these rules only alert on what already arrives.
+groups:
+  - name: k3s
+    rules:
+      # [What] A node is not Ready / 노드 Ready 아님
+      - alert: K3sNodeNotReady
+        expr: kube_node_status_condition{cluster="k3d-hyhome",condition="Ready",status="true"} == 0
+        for: 5m
+        labels:
+          severity: warning
+          domain: k8s
+        annotations:
+          summary: 'k3d 노드 {{ $labels.node }} Ready 아님'
+          description: '{{ $labels.node }}가 5분 넘게 Ready가 아닙니다. `kubectl get nodes`와 k3d 노드 컨테이너 상태를 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'
+
+      # [What] A container keeps restarting / 컨테이너 재시작 반복
+      - alert: K3sContainerRestarting
+        expr: increase(kube_pod_container_status_restarts_total{cluster="k3d-hyhome"}[15m]) > 3
+        for: 5m
+        labels:
+          severity: warning
+          domain: k8s
+        annotations:
+          summary: '{{ $labels.namespace }}/{{ $labels.pod }} 재시작 반복'
+          description: '{{ $labels.namespace }}/{{ $labels.pod }}의 {{ $labels.container }}가 15분 동안 {{ $value | printf "%.0f" }}회 재시작했습니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'
+
+      # [What] Cluster metrics stopped arriving / 클러스터 지표 수신 중단
+      # Also fires while the owner deliberately stops the cluster (k3d cluster stop).
+      - alert: K3sMetricsAbsent
+        expr: absent(kube_node_info{cluster="k3d-hyhome"})
+        for: 10m
+        labels:
+          severity: warning
+          domain: k8s
+        annotations:
+          summary: 'k3d-hyhome 클러스터 지표 수신 없음'
+          description: 'kube_node_info가 10분 넘게 들어오지 않습니다. 클러스터가 멈췄거나 in-cluster Alloy의 remote write가 끊겼습니다. 의도한 정지라면 무시합니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'
