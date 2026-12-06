@@ -1,6 +1,6 @@
 ---
 title: "D-AGENT Claude Code and Codex Access Task"
-version: "0.1.2"
+version: "0.1.3"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -219,6 +219,12 @@ PY
   - `POST /api/v1/workflows/{id}/run` is not used as a general input API.
   - Webhook acceptance, worker execution and business completion are reported separately, with a request or execution ID. A 200 or 202, or an HTTP timeout, is not completion.
 - **Order:** after the n8n 3.4.4 wave (PR #1492, not before 2026-12-11 17:19 KST) and D-N8N stage 2, so the boundary is built on the version it will run.
+- **Draft workflow (2026-12-06, draft PR stacked on #1508):** `infra/07-workflow/n8n/workloads/search-tools/agent-gateway.json` (`hyhAgentGateway1`, inactive) is the n8n side of this boundary.
+  - One POST webhook per consumer (`hyhome-agent/{claude-a,claude-b,codex-a,codex-b}`), each with its own HeaderAuth credential `hyhome-agent-<consumer>` referenced by name in `binding.json` (no literal; revoke one consumer by deleting its credential).
+  - A request allowlist: keys `op`, `query`, `crawler`, `max_urls`, `idempotency_key`; `op` is `search` or `search_and_collect`; query 1–256 characters without control characters; `max_urls` 1–3; `allow_cloud` cannot be sent and is forced false (the agent helper owns the cloud fallback).
+  - Idempotency: the key is `consumer:idempotency_key` in Data Table `agent_gateway_requests`; a repeat gets 409 `DUPLICATE_REQUEST`. The lookup and insert are two steps, so two simultaneous requests with the same key can both pass; acceptable for interactive agents, and the sub-workflows stay idempotent at the gates.
+  - It may call only `hyhSearxngSrch01` and `hyhSearchCollect` and has no HTTP Request node; execution timeout 170 s; no execution data saved; the reply keeps outcomes and gate diagnostic ids and drops any token, authorization, cookie, secret or key field; refusals return 400 `INVALID_REQUEST <field>`, sub-workflow failures 502 with the failure class and diagnostic id.
+  - The separate machine origin above stays PLANNED; until it exists the webhook path is reachable only where n8n's webhook route already is, and the workflow stays inactive.
 
 ###### T05 16-row acceptance plan
 
@@ -278,6 +284,8 @@ Windows work order (owner and the Windows agent):
 | E08 | AC-0052 | W51 | automated | Draft PR #1512 head `1f8ad0815` | Python 3.12 unittest | `python -m unittest tests.validation.test_searxng_gate` | 0 | PASS | 26 tests OK; the four agent users drain one bucket while hermes is untouched | true | E07 |
 | E09 | AC-0052 | W51 | automated | Draft PR #1512 head `1f8ad0815` | Python 3.12 unittest, ruff, markdownlint, document metadata | `python -m unittest tests.validation.test_p02_service_contracts`; ruff; markdownlint; metadata check-changed | 0 | PASS | contract suite OK (71 with the gate suite); ruff clean; markdownlint 0; metadata 0 violations | true | - |
 | E04 | AC-0052 | W51 | automated | Branch head | script manifest check, workflow-contract tests, ruff, markdownlint | `check-script-manifest.py`; `python -m unittest tests.lib.gate.test_github_workflow_contract`; `ruff check`; `ruff format --check`; markdownlint | 0 | PASS | manifest valid; 64 tests OK; ruff clean; markdownlint 0 errors | true | - |
+| E10 | AC-0052 | W51 | automated | Gateway test with `agent-gateway.json` moved aside, branch `feat/d-agent-gateway` | Python 3.12 unittest | `python -m unittest tests.validation.test_n8n_agent_gateway.GatewayScope` | 1 | FAIL | Witnessed RED: `FileNotFoundError` for the gateway workflow | false | - |
+| E11 | AC-0052 | W51 | automated | Branch `feat/d-agent-gateway` (stacked on #1508); official `n8nio/n8n:3.4.4@sha256:239af82b…`, `--network none`, throwaway encryption key | Python 3.12 unittest, node 26, Docker | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_agent_gateway -v` | 0 | PASS | 7 tests OK in 222 s: scope, per-consumer HeaderAuth webhooks, only the two approved sub-workflows, bounded wait, reply stripping, the Validate code accepting one request and refusing nine (consumer, extra keys, `allow_cloud`, op, control character, short key, `max_urls`, crawler, search keys); the five flows import inactive into n8n 3.4.4; no `agw-` container left | false | - |
 
 ##### Resolution Links
 
