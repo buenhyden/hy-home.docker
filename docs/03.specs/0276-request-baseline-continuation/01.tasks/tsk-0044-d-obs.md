@@ -1,6 +1,6 @@
 ---
 title: "D-OBS Search Observation Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -124,6 +124,8 @@ The state classification is in the T01 table. Isolated restore (2026-12-06 03:35
 | E04 | AC-0048 | W47 | automated | Synthetic series | promtool | `promtool test rules` (3 cases) | 1 | PASS | `SearchGateServerErrors` and `HostIoPressureHigh` fired with exactly the expected labels and `SearchGateServerErrors` cleared at 39m; the reported difference is only the omitted annotations in the test file | true | - |
 | E05 | AC-0048 | W47 | observation | Read-only dump of NuQ to a network-less throwaway PostgreSQL | docker, pg_dump, psql | per-table count and md5 of ordered rows | 0 | PASS | T04 section | true | - |
 | E06 | AC-0048 | W47 | automated | Branch head | Python 3.12 unittest, docker compose, interface checker | `python -m unittest tests.validation.test_compose_baseline_gates tests.validation.test_p02_service_contracts tests.validation.test_quality_observability tests.lib.ops.test_compose_start tests.validation.test_firecrawl_stack`; `docker compose config --quiet`; `check-interface-policy.py`; `check-all-hardening.sh`; document metadata check-changed; changed-document links; markdownlint; ruff | 0 | PASS | contract suites OK including the new no-shared-network test; Compose valid; interface policy 0 violations; hardening all passed; metadata 0 violations; links 0 failures; markdownlint and ruff clean | true | - |
+| E07 | AC-0048 | W47 | observation | HOME `main` `36a9f5856`, 2026-12-06 04:31 UTC, owner-approved | docker compose, Prometheus query API | `docker compose --profile obs up -d --no-deps --force-recreate cadvisor`; `count(container_memory_working_set_bytes{name!=""})` | 0 | PASS | cadvisor healthy; log "Registration of the docker container factory successfully"; Prometheus sees 166 named containers (mng-pg, alertmanager, traefik, firecrawl-gate present), restoring the container series lost since the 09:03 KST engine restart | true | - |
+| E08 | AC-0048 | W47 | observation | HOME `main` `36a9f5856`, 2026-12-06 04:31 UTC, owner-approved | Prometheus reload endpoint and rules API | `docker exec prometheus wget -qO- --post-data='' http://127.0.0.1:9090/-/reload` | 0 | PASS | 220 rules loaded, including the five new ones: SearchGateServerErrors, SearchGateAuthFailures, SearchGateRateLimited, HostIoPressureHigh, HostInodesLow | true | - |
 
 ##### Resolution Links
 
@@ -135,7 +137,7 @@ None: no earlier non-PASS row.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0048 | accept | pending | E01,E02,E03,E04,E05,E06 | #remaining-conditions | - | @buenhyden | - |
+| AC-0048 | accept | accepted | E01,E02,E03,E04,E05,E06,E07,E08 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -144,10 +146,10 @@ None: no earlier non-PASS row.
   - `docker exec prometheus wget -qO- --post-data='' http://127.0.0.1:9090/-/reload` (the new rule files; the rules directory is a directory bind)
   - Grafana picks up `Applications/search-gates.json` from its directory bind without a restart.
   - Then check `hy_search_gate_requests_total` after the next natural request, the rules loaded without errors, and the dashboard.
-- `cadvisor` restart, owner-approved: `docker compose --profile obs up -d --no-deps --force-recreate cadvisor`, then check `count(container_memory_working_set_bytes{name!=""})` > 0.
+- Done 2026-12-06 04:31 UTC: the `cadvisor` recreate and the Prometheus rule reload (E07, E08). The `alloy` recreate waits until after 2026-12-07 10:08 KST (D-STORAGE window; Alloy is a measured store), so the gate log-derived series (`hy_search_gate_requests_total`) are not populated yet; the dashboard panels that read them stay empty until then.
 - Stage 2: a read-only Firecrawl metrics proxy (on `firecrawl_data_net` and a Prometheus-only network; forwards only `GET /metrics` to firecrawl-api 3006, 3007 and 3008 and refuses every other method, path and port; firecrawl-api never joins the Prometheus network), then the worker scrape and the pool and reconciler rules; NuQ logical backup schedule and RPO; bounded browser and API restart, Redis/AMQP/PG disconnect and recovery, disk threshold, and credential rotation drills on throwaway copies or with approval; HOME alert fire and clear for each rule.
-- Handoffs: D-TUNE gets the T03 table; D-STORAGE gets the HDD temperature gap; D-UPGRADE keeps the DCGM rename note; D-NET gets the Crawl4AI correlation spec: on a 504, `crawl4ai_gate.py` logs profile, deadline, start and end UTC, elapsed and a short URL hash next to the diagnostic ID, so a crawler completion can be matched; D-CLIENT owns removing `127.0.0.1:4320`; D-N8N gets the gate metric names and refusal classes.
-- Owner acceptance of AC-0048.
+- Handoffs: D-TUNE gets the T03 table; D-STORAGE gets the HDD temperature gap; D-UPGRADE keeps the DCGM rename note; D-NET gets the Crawl4AI correlation spec: on a 504, `crawl4ai_gate.py` logs profile, deadline, start and end UTC, elapsed and a short URL hash next to the diagnostic ID, so a crawler completion can be matched; the `127.0.0.1:4320` publication is removed in source by the loopback-removal PR (SPEC-0276 TSK-0036; live after 2026-12-07 10:08 KST); D-N8N gets the gate metric names and refusal classes.
+- 2026-12-06: the owner accepted AC-0048 in this chat ("AC-0048(D-OBS 1단계) 판정 승인"); the stage-2 and apply items above stay open with their owners.
 
 #### Handoff
 
