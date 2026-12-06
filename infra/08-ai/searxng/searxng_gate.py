@@ -34,6 +34,8 @@ import json
 import math
 import os
 import re
+import select
+import socket
 import sys
 import threading
 import time
@@ -424,6 +426,17 @@ def search(params, deadline):
     return data
 
 
+def _peer_gone(sock):
+    """True when the client already closed its side; a clean close still accepts one write."""
+    if sock is None:
+        return False
+    try:
+        readable, _, _ = select.select([sock], [], [], 0)
+        return bool(readable) and sock.recv(1, socket.MSG_PEEK) == b""
+    except (OSError, ValueError):
+        return True
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     server_version = "searxng-gate"
     sys_version = ""
@@ -442,9 +455,24 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_header("X-Diagnostic-Id", body["diagnostic_id"])
         if retry_after:
             self.send_header("Retry-After", str(retry_after))
-        self.end_headers()
-        if self.command != "HEAD":
-            self.wfile.write(data)
+        try:
+            if _peer_gone(getattr(self, "connection", None)):
+                raise BrokenPipeError(32, "client closed before the response")
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):
+            return False  # the client hung up; the caller logs one 499 line
+        return True
+
+    def _closed(self, diagnostic_id, consumer, ready_status):
+        elapsed = round((time.monotonic() - self._started) * 1000)
+        print(
+            f"{diagnostic_id} consumer={consumer} status=499 class=CLIENT_CLOSED "
+            f"ready_status={ready_status} elapsed_ms={elapsed}",
+            file=sys.stderr,
+            flush=True,
+        )
 
     def _log(self, diagnostic_id, consumer, status, detail):
         print(
@@ -458,6 +486,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         consumer = "-"
         admitted = False
         waited = None
+        self._started = time.monotonic()
         try:
             name = self.headers.get(CONSUMER_HEADER) or ""
             if not CONSUMER.fullmatch(name):
@@ -476,7 +505,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             data = search(params, DEADLINE_SECONDS)
             data["error_contract"] = ERROR_CONTRACT
             data["diagnostic_id"] = diagnostic_id
-            self._send(200, data)
+            if not self._send(200, data):
+                self._closed(diagnostic_id, consumer, 200)
+                return
             classes = sorted({f["failure_class"] for f in data["engine_failures"]})
             self._log(
                 diagnostic_id,
@@ -497,7 +528,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 "diagnostic_id": diagnostic_id,
                 **error.body,
             }
-            self._send(error.http_status, body, error.body.get("retry_after_seconds"))
+            if not self._send(
+                error.http_status, body, error.body.get("retry_after_seconds")
+            ):
+                self._closed(diagnostic_id, consumer, error.http_status)
+                return
             self._log(
                 diagnostic_id,
                 consumer,
@@ -522,7 +557,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 "failure_class": "UNCLASSIFIED",
                 "stage": "gate",
             }
-            self._send(500, body)
+            if not self._send(500, body):
+                self._closed(diagnostic_id, consumer, 500)
             # The type only: the message could echo the query.
             self._log(diagnostic_id, consumer, 500, f"error={type(error).__name__}")
         finally:

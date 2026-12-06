@@ -1,13 +1,13 @@
 ---
 title: "Firecrawl Recovery Runbook"
-version: "1.1.0"
+version: "1.2.0"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-04"
+updated: "2026-12-06"
 layer: "operations"
 artifact_id: "RUN-0113"
 parent_ids:
@@ -133,6 +133,20 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
 
 7. gate를 확인한다. 잘못된 Bearer는 401, `/v1/scrape`는 404, 정상 Bearer의 scrape는 200이어야 한다.
    소비자 token 회전은 해시 목록 파일을 제자리에서 고친다(bind mount가 inode를 고정한다).
+8. 소비자의 응답 대기 시간을 확인한다. 클라이언트의 응답 헤더 대기 시간은 gate의 작업별 처리 시한보다 길어야 한다.
+   짧으면 upstream 작업은 끝나고 사용량도 차감되지만 응답은 전달되지 않는다(2026-12-06 04:19 UTC, 20초에 끊긴 scrape).
+
+   | 작업 | gate 처리 시한(`DEADLINES`) | 클라이언트 최소 대기 |
+   | --- | --- | --- |
+   | `search` | 12초 | 15초 |
+   | `scrape` | 75초 | 80초 |
+   | `map` | 35초 | 40초 |
+   | `crawl`(접수) | 15초 | 20초 |
+   | `status`·`cancel` | 10초 | 15초 |
+
+   클라이언트가 먼저 끊으면 gate는 응답을 다시 보내지 않고
+   `<진단ID> consumer=<id> op=<작업> status=499 class=CLIENT_CLOSED ready_status=<준비된 상태> elapsed_ms=<경과>`
+   한 줄만 남긴다. 이 줄로 상대가 받지 못한 결과를 대조하고, 같은 요청을 자동으로 다시 보내지 않는다.
 
 ##### Stop Conditions
 
