@@ -255,7 +255,7 @@ class CloudFallback(unittest.TestCase):
         self.assertEqual(cloud.requests, [])
 
     def test_budget_reserves_before_the_call(self):
-        b = budget(limit=10, used=8)  # 90% margin: 9 allowed, 8+2 refused
+        b = budget(limit=10, used=9)  # the file's limit is the cap: 9+2 refused
         cloud = Opener()
         result = svc.call(
             "firecrawl",
@@ -272,6 +272,12 @@ class CloudFallback(unittest.TestCase):
         self.assertFalse(b.reserve(4))  # a second concurrent caller cannot overrun
         self.assertFalse(b.reserve(0))
         self.assertEqual(state(b)["used"], 8)
+
+    def test_budget_limit_is_the_final_cap(self):
+        b = budget(limit=50)  # the owner split already holds the 80 % guard
+        self.assertTrue(b.reserve(50))
+        self.assertFalse(b.reserve(1))
+        self.assertEqual(state(b)["used"], 50)
 
     def test_refund_only_when_not_billed(self):
         for outcome, used in [

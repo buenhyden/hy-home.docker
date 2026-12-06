@@ -1,6 +1,6 @@
 ---
 title: "D-AGENT Claude Code and Codex Access Task"
-version: "0.1.3"
+version: "0.1.4"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -62,7 +62,7 @@ Owner decisions in this chat, 2026-12-06:
 - Decision J (approved recommendation): SearXNG keeps the global 15 a minute, burst 6, concurrency 3, and the shares become `hermes` 7/3/1, `openclaw` 4/2/1 and one agent pool of 4/2/1 shared by the Basic users `claude-a`, `claude-b`, `codex-a` and `codex-b`. Each user keeps a credential that can be revoked alone. The gate change is in draft PR #1512, applied after 2026-12-07 10:08 KST with owner approval. Hermes is told before apply that its share drops from 9 to 7.
 - Decision K (approved recommendation): one free-plan Firecrawl cloud API key, owned by the owner, is shared by all clients through a file reference. Each client keeps its own local budget file so the sum stays inside the free allowance.
   - Free plan terms, checked 2026-12-06 on the official pricing page and docs: 1,000 credits a month, no pay-as-you-go, HTTP 402 once spent. Scrape 1 credit per page, map 1 per call, search 2 per 10 results.
-  - Split (decided 2026-12-06 under the owner's standing instruction, SPEC-0276 TSK-0047 decision 7): Hermes 400, OpenClaw 200, n8n 150 and the four agents pooled 50 credits a month, 800 of 1,000 (the 80 % guard line). Each client's budget file `limit` is its share. The helper's in-share 10 % margin (`BUDGET_MARGIN`) is a stage-2 change so the 80 % margin applies once; no code change here.
+  - Split (decided 2026-12-06 under the owner's standing instruction, SPEC-0276 TSK-0047 decision 7): Hermes 400, OpenClaw 200, n8n 150 and the four agents pooled 50 credits a month, 800 of 1,000 (the 80 % guard line). Each client's budget file `limit` is its share. The helper no longer adds its own margin (the in-share 10 % `BUDGET_MARGIN` was removed on 2026-12-06 under the owner's standing instruction), so each budget file's `limit` is the final cap and the 80 % guard applies once.
   - The owner resets each budget file's `used` to 0 at the start of each billing month. The helper does not reset it on its own, because the billing month may not match the calendar month.
 
 #### Execution Log
@@ -278,10 +278,12 @@ Windows work order (owner and the Windows agent):
 | E08 | AC-0052 | W51 | automated | Draft PR #1512 head `1f8ad0815` | Python 3.12 unittest | `python -m unittest tests.validation.test_searxng_gate` | 0 | PASS | 26 tests OK; the four agent users drain one bucket while hermes is untouched | true | E07 |
 | E09 | AC-0052 | W51 | automated | Draft PR #1512 head `1f8ad0815` | Python 3.12 unittest, ruff, markdownlint, document metadata | `python -m unittest tests.validation.test_p02_service_contracts`; ruff; markdownlint; metadata check-changed | 0 | PASS | contract suite OK (71 with the gate suite); ruff clean; markdownlint 0; metadata 0 violations | true | - |
 | E04 | AC-0052 | W51 | automated | Branch head | script manifest check, workflow-contract tests, ruff, markdownlint | `check-script-manifest.py`; `python -m unittest tests.lib.gate.test_github_workflow_contract`; `ruff check`; `ruff format --check`; markdownlint | 0 | PASS | manifest valid; 64 tests OK; ruff clean; markdownlint 0 errors | true | - |
+| E12 | AC-0052 | W51 | automated | `fix/agent-helper-budget-margin`, test before the fix | Python 3.12 unittest | `python -m unittest tests.lib.ops.test_agent_service_call` | 1 | FAIL | Witnessed RED: `test_budget_limit_is_the_final_cap` refused a 50-credit reservation on a 50-credit budget (the extra 10 % margin capped it at 45) | true | - |
+| E13 | AC-0052 | W51 | automated | `fix/agent-helper-budget-margin`, branch head | Python 3.12 unittest, ruff | `python -m unittest tests.lib.ops.test_agent_service_call` | 0 | PASS | 20 tests OK: the budget file limit is the final cap (50 of 50 allowed, the 51st refused), concurrent reservations still cannot overrun, 402 still stops the cloud path; ruff clean | true | E12 |
 
 ##### Resolution Links
 
-E03 resolves E02, E06 resolves E05 and E08 resolves E07, each with the same suite after the change.
+E03 resolves E02, E06 resolves E05, E08 resolves E07 and E13 resolves E12, each with the same suite after the change.
 
 #### Acceptance Decision
 
