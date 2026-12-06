@@ -1,6 +1,6 @@
 ---
 title: "Observability Tier (06-observability)"
-version: "2.1.0"
+version: "2.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -97,7 +97,6 @@ created: "2025-11-12"
 | --- | --- | --- | --- | --- |
 | `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_GRPC_HOST_PORT:-4317}` OTLP gRPC | `alloy` 서비스 | 하위 서비스들의 텔레메트리 전송 | 텔레메트리(OTLP)의 기본 진입점은 항상 Alloy이다. | 이 README는 실패 처리를 기록하지 않는다. |
 | `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_HTTP_HOST_PORT:-4318}` OTLP HTTP | `alloy` 서비스 | 하위 서비스들의 텔레메트리 전송 | 텔레메트리(OTLP)의 기본 진입점은 항상 Alloy이다. | 이 README는 실패 처리를 기록하지 않는다. |
-| `127.0.0.1:${ALLOY_HERMES_OTLP_HOST_PORT:-4320}` Hermes OTLP | `alloy` 서비스 | 이 README는 소비자를 기록하지 않는다. | loopback에만 게시된다. | 이 README는 실패 처리를 기록하지 않는다. |
 | `${HOST_LAN_BIND_IP:-192.168.0.13}:${LOKI_HOST_PORT:-3100}` Loki | `loki` 서비스 | 이 README는 소비자를 기록하지 않는다. | 로그 집계이며 SeaweedFS 버킷 `loki-bucket`을 S3 호환 저장소로 쓴다. | SeaweedFS S3 버킷 상태를 모니터링하고 데이터 경로 장애는 관측성 런북을 따른다. |
 | `${HOST_LAN_BIND_IP:-192.168.0.13}:${TEMPO_HOST_PORT:-3200}` Tempo | `tempo` 서비스 | 이 README는 소비자를 기록하지 않는다. | 분산 트레이싱이며 SeaweedFS 버킷 `tempo-bucket`을 S3 호환 저장소로 쓴다. | SeaweedFS S3 버킷 상태를 모니터링하고 데이터 경로 장애는 관측성 런북을 따른다. |
 | `127.0.0.1:${PYROSCOPE_HOST_PORT:-4040}` Pyroscope | `pyroscope` 서비스 | 이 README는 소비자를 기록하지 않는다. | 연속 프로파일링 서비스이며 loopback에만 게시된다. | Compose 헬스체크가 선언되어 있고 장애는 관측성 런북을 따른다. |
@@ -115,7 +114,7 @@ created: "2025-11-12"
 ###### Security Boundary
 <!-- core-payload-level:4 -->
 
-Compose가 참조하는 secret은 `gatus_oidc_client_secret`, `grafana_admin_password`, `grafana_client_secret`, `grafana_metrics_password`, `grafana_reader_password`, `hermes_otlp_token`, `mng_postgres_password`, `openbao_token`, `qdrant_read_only_api_key`, `quality_otlp_token`, `seaweedfs_s3_loki_secret_key`, `seaweedfs_s3_tempo_secret_key`, `slack_webhook`, `smtp_password`, `smtp_username`이며 값은 저장소에 두지 않는다. 호스트로 게시되는 포트는 `${HOST_LAN_BIND_IP:-192.168.0.13}:${LOKI_HOST_PORT:-3100}:${LOKI_PORT:-3100}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${TEMPO_HOST_PORT:-3200}:${TEMPO_PORT:-3200}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_GRPC_HOST_PORT:-4317}:${ALLOY_OTLP_GRPC_PORT:-4317}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_HTTP_HOST_PORT:-4318}:${ALLOY_OTLP_HTTP_PORT:-4318}`, `127.0.0.1:${ALLOY_HERMES_OTLP_HOST_PORT:-4320}:4320`, `127.0.0.1:${PYROSCOPE_HOST_PORT:-4040}:${PYROSCOPE_PORT:-4040}`이다. (출처: `infra/06-observability/docker-compose.yml`의 `prometheus`, `loki`, `tempo`, `alloy`, `grafana`, `grafana-db-provision`, `node-exporter`, `cadvisor`, `gatus`, `pyroscope`, `alertmanager`, `pushgateway`, `dcgm-exporter` 서비스)
+Compose가 참조하는 secret은 `gatus_oidc_client_secret`, `grafana_admin_password`, `grafana_client_secret`, `grafana_metrics_password`, `grafana_reader_password`, `hermes_otlp_token`, `mng_postgres_password`, `openbao_token`, `qdrant_read_only_api_key`, `quality_otlp_token`, `seaweedfs_s3_loki_secret_key`, `seaweedfs_s3_tempo_secret_key`, `slack_webhook`, `smtp_password`, `smtp_username`이며 값은 저장소에 두지 않는다. 호스트로 게시되는 포트는 `${HOST_LAN_BIND_IP:-192.168.0.13}:${LOKI_HOST_PORT:-3100}:${LOKI_PORT:-3100}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${TEMPO_HOST_PORT:-3200}:${TEMPO_PORT:-3200}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_GRPC_HOST_PORT:-4317}:${ALLOY_OTLP_GRPC_PORT:-4317}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_HTTP_HOST_PORT:-4318}:${ALLOY_OTLP_HTTP_PORT:-4318}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_K8S_OTLP_HOST_PORT:-4322}:4322`, `127.0.0.1:${PYROSCOPE_HOST_PORT:-4040}:${PYROSCOPE_PORT:-4040}`이다. (출처: `infra/06-observability/docker-compose.yml`의 `prometheus`, `loki`, `tempo`, `alloy`, `grafana`, `grafana-db-provision`, `node-exporter`, `cadvisor`, `gatus`, `pyroscope`, `alertmanager`, `pushgateway`, `dcgm-exporter` 서비스)
 
 #### Usage
 
@@ -209,7 +208,7 @@ docker exec alloy alloy run --test /etc/alloy/config.alloy
 | Compose linkage | 루트 include는 [root docker-compose.yml](../../docker-compose.yml) -> `infra/06-observability/docker-compose.yml` 경로로 활성화됨. `PROMETHEUS_CONFIG_FILE`, `CADVISOR_CPUS`, `CADVISOR_MEM_LIMIT`가 과거에는 별도 파일이었던 토폴로지를 선택함. |
 | Networks | `edge_net`(Grafana 등 자체 인증 서비스), `mng_data_net`, `object_net`, `obs_net`, `seaweedfs_s3_metrics_net`(Prometheus·Alloy); 자체 인증이 없는 Prometheus·Loki·Tempo·Alloy·Alertmanager·cAdvisor·Pyroscope·Pushgateway는 `edge_net` 대신 각자의 `<service>_ingress_net`(SPEC-0266). Prometheus는 `oauth2_proxy_metrics_net`·`keycloak_management_net`·`traefik_metrics_net`에, Alloy는 `grafana_pprof_net`에, Gatus는 `keycloak_management_net`에 붙어 각 보조 listener의 alias로 scrape·probe함(SPEC-0267). Grafana `/metrics`는 basic auth를 요구하고 Prometheus는 `grafana_metrics_password`로 scrape함 |
 | Volumes | Prometheus/Loki/Tempo/Alloy/Grafana/Pyroscope 설정 마운트와 `${DEFAULT_OBSERVABILITY_DIR}` 하위 바인드 기반 명명 데이터 볼륨. `PROMETHEUS_DATA_DIR`, `TEMPO_DATA_DIR`로 SSD 경로를 재지정합니다 (SPEC-0246 W7). Pyroscope의 v2 metastore·raft 상태는 `/data`의 명명 볼륨 `pyroscope-metastore`(`${DEFAULT_OBSERVABILITY_DIR}/pyroscope-metastore`)에 둠(SPEC-0267) |
-| Ports | `${LOKI_HOST_PORT:-3100}:${LOKI_PORT:-3100}`, `${TEMPO_HOST_PORT:-3200}:${TEMPO_PORT:-3200}`, `${ALLOY_OTLP_GRPC_HOST_PORT:-4317}:${ALLOY_OTLP_GRPC_PORT:-4317}`, `${ALLOY_OTLP_HTTP_HOST_PORT:-4318}:${ALLOY_OTLP_HTTP_PORT:-4318}`, `127.0.0.1:${ALLOY_HERMES_OTLP_HOST_PORT:-4320}:4320`, `${CADVISOR_PORT:-8080}`, `${PUSHGATEWAY_PORT:-9091}`, `${PYROSCOPE_HOST_PORT:-4040}:${PYROSCOPE_PORT:-4040}` |
+| Ports | `${LOKI_HOST_PORT:-3100}:${LOKI_PORT:-3100}`, `${TEMPO_HOST_PORT:-3200}:${TEMPO_PORT:-3200}`, `${ALLOY_OTLP_GRPC_HOST_PORT:-4317}:${ALLOY_OTLP_GRPC_PORT:-4317}`, `${ALLOY_OTLP_HTTP_HOST_PORT:-4318}:${ALLOY_OTLP_HTTP_PORT:-4318}`, `${CADVISOR_PORT:-8080}`, `${PUSHGATEWAY_PORT:-9091}`, `${PYROSCOPE_HOST_PORT:-4040}:${PYROSCOPE_PORT:-4040}` |
 | Labels | `hy-home.tier`와 Prometheus, Loki, Tempo, Alloy, Grafana, cAdvisor, Pyroscope, Alertmanager, Pushgateway용 Traefik 라우터/서비스 레이블 |
 | Secret refs | 이름: `openbao_token`, `qdrant_read_only_api_key`, `seaweedfs_s3_loki_secret_key`, `seaweedfs_s3_tempo_secret_key`, `grafana_admin_password`, `grafana_client_secret`, `smtp_username`, `smtp_password`, `slack_webhook`; 마운트: `/run/secrets/opensearch_exporter_password`, `/run/secrets/openbao_token`, `/run/secrets/qdrant_read_only_api_key`, `/run/secrets/seaweedfs_s3_loki_secret_key`, `/run/secrets/seaweedfs_s3_tempo_secret_key`, `/run/secrets/grafana_admin_password`, `/run/secrets/grafana_client_secret`, `/run/secrets/smtp_username`, `/run/secrets/smtp_password`, `/run/secrets/slack_webhook` |
 | Healthcheck | `prometheus`, `loki`, `tempo`, `alloy`, `grafana`, `cadvisor`, `pyroscope`, `alertmanager`, `pushgateway`에 Compose 헬스체크가 선언되어 있음 |

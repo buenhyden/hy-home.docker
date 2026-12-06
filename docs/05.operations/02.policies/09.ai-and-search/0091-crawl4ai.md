@@ -1,6 +1,6 @@
 ---
 title: "Crawl4AI Operations Policy"
-version: "2.2.0"
+version: "2.3.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -76,7 +76,7 @@ Crawl4AI는 SSRF가 가능한 서비스다. 검토된 consumer가 필요로 할 
 | POL-0091-R7 | 항상 | 필수: 확인한 주소로만 연결한다 | `tests.validation.test_crawl4ai_egress` / 격리 리허설 `HYHOME_CRAWL4AI_REHEARSAL=1` | none |
 | POL-0091-R8 | 항상 | 금지: 공유 서비스 네트워크 연결 | none | none |
 | POL-0091-R9 | 항상 | 금지: `crawl4ai-gate`의 `crawl4ai-api`(Host `crawl4ai.<domain>`, `POST /crawl`만) 외의 route 추가. 크롤러 Host 전체·monitor·token·UI·내부 browser·raw `11235`는 route하지 않는다 | `tests.validation.test_crawl4ai_gate`, `check-interface-policy.py` | none |
-| POL-0091-R10 | host 포트 게시 | 허용: `crawl4ai-loopback` 예외만 | none | none |
+| POL-0091-R10 | host 포트 게시 | 금지: 호스트 포트 게시. 서버 A의 Hermes용 `crawl4ai-loopback`(`127.0.0.1:11235`)은 `D-NET-H01` 완료로 2026-12-06에 없앴다(SPEC-0276 TSK-0036) | none | none |
 | POL-0091-R11 | 항상 | 금지: 이미지 안의 egress broker, 전용 bridge, Bearer token을 외부로 나가는 요청 제한의 대체로 간주 | none | none |
 | POL-0091-R12 | gateway나 internal 네트워크 완화 | 필수: 승인 변경으로만 한다 | 수동 | none |
 | POL-0091-R13 | 항상 | 필수: token secret과 함께 실행한다 | 승인된 런타임 검증(protected data/admin API의 토큰 없는 요청은 401) | none |
@@ -106,7 +106,7 @@ Crawl4AI는 SSRF가 가능한 서비스다. 검토된 consumer가 필요로 할 
 
 | 등급 | consumer와 경로 | 대상 | 호출 조건·속도 | 하류 사용 | 상태 |
 | --- | --- | --- | --- | --- | --- |
-| `open-web-fallback` | Hermes 정기 리서치, host loopback(서버 B로 옮긴 뒤에는 `crawl4ai-api`, SPEC-0276 TSK-0036) | 불특정 공개 웹 | 1차 수집이 `status`·`redirects`·`connect`로 실패한 URL만, 실행 내 URL당 시도 한도 안 | 개인 브리핑, Blog-data 게시(인용문 포함) | 승인 2026-11-09 |
+| `open-web-fallback` | Hermes 정기 리서치, 서버 B에서 `crawl4ai-api`(SPEC-0276 TSK-0036) | 불특정 공개 웹 | 1차 수집이 `status`·`redirects`·`connect`로 실패한 URL만, 실행 내 URL당 시도 한도 안 | 개인 브리핑, Blog-data 게시(인용문 포함) | 승인 2026-11-09 |
 | `dedicated-crawl` | 작업별로 지정 | 작업별 host 목록 또는 불특정 | 작업별 동시성·속도 지정, 서버 전역 한도 안 | 작업별 지정 | 등록된 작업 없음 |
 
 - `dedicated-crawl` 작업은 실행 전에 목적, consumer와 호출 경로, 대상 범위, 동시성·속도, 사용 endpoint, 보존 기간과 저장 위치, 하류 사용, 삭제 책임자를 기록한 승인 변경으로 위 표에 행을 추가한다.

@@ -1,6 +1,6 @@
 ---
 title: "Compose Network Segmentation Architecture Description"
-version: "2.3.0"
+version: "2.3.1"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -112,7 +112,7 @@ networks beside it, then it left the services and the root.
 | `n8n_worker_runner_net` | 10.250.23.0/24, internal, isolated, dynamic from .128/25 | `n8n-worker` (task broker bound to fixed .2, `10.250.23.2`) with `n8n-task-runner-worker` | broker ↔ its external Code runner only; `10.250.22.0/24` (the removed main runner network, SPEC-0269) is not reused |
 | `k3d-hyhome` (external, reserved) | 10.250.0.0/24 | none in this repository; created by hy-home.k8s k3d (`infrastructure/k3d/k3d-cluster.yaml`, its SPEC-0248, buenhyden/hy-home.k8s#385): nodes dynamic .2–.6, MetalLB pool .240–.250, k8s Traefik LoadBalancer 10.250.0.240 | no Compose flow; no Compose network may take this /24 and no service joins it (REQ-0023-FR-0003) |
 | `search_net` | leaf-owned, internal | `searxng` and admitted consumers (`n8n`) | consumer containers → SearXNG JSON search only; no egress; POL-0110 admits each consumer |
-| `searxng_outbound_net` | leaf-owned | `searxng` | SearXNG → public search engines, no destination or port limit; carries the host loopback publication `127.0.0.1:8890` |
+| `searxng_outbound_net` | leaf-owned | `searxng` | SearXNG → public search engines, no destination or port limit |
 | `n8n_sandbox_net` | 10.250.210.0/24, leaf-owned, internal | `n8n` and `n8n-sandbox-api` | n8n → sandbox API only |
 | `n8n_sandbox_runner_net` | 10.250.211.0/24, leaf-owned, internal | `n8n-sandbox-api` and `n8n-sandbox-runner-1` | API ↔ runner registration and control; the runner never shares a network with n8n |
 | `n8n_sandbox_outbound_net` | 10.250.212.0/24, leaf-owned | `n8n-sandbox-runner-1` | runner and its sandboxes → internet; the runner's built-in egress rules block sandbox traffic to private, link-local and loopback ranges (measured 2026-11-09); owner decision 2026-11-09 |
@@ -122,7 +122,6 @@ networks beside it, then it left the services and the root.
 | `restic_offsite_net` | leaf-owned | `restic-offsite` | backup egress to Cloudflare R2 only (ADR-0056) |
 | `opsflow_notifier_db_net` | 10.250.49.0/24, internal | `n8n-worker` and `dev-pg` | notifier → its development database only |
 | `opsflow_capture_net` | 10.250.48.0/24, internal | `n8n-worker` and `mailpit` | notifier SMTP → Mailpit capture only |
-| `crawl4ai_host_net` | leaf-owned bridge | `crawl4ai-loopback` | loopback forwarder publishing `127.0.0.1:11235` to Crawl4AI over `crawl4ai_net` |
 
 Every network the root defines carries an explicit subnet, which a Compose
 contract test checks. Sample projects under `examples/` declare their own
@@ -148,9 +147,7 @@ that network is then its trust boundary, and the consumer gets a scoped network.
 | Crawl4AI public egress on `crawl4ai_outbound_net` | `crawl4ai-egress` | Public addresses on ports 80/443 | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | SearXNG public search on `searxng_outbound_net` | `searxng` | Public search engines | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | SearXNG route `searxng.${DEFAULT_URL}` on `searxng_ingress_net` | `searxng` through Traefik | Browsers (SSO) and programs on other hosts, such as Hermes on 192.168.0.22 (Basic `/search` API) | [POL-0110](../../05.operations/02.policies/09.ai-and-search/0110-searxng.md); `sso-auth` for browsers, `searxng-api-auth` htpasswd for `/search` | Traefik denies a request without SSO or valid Basic credentials |
-| SearXNG host loopback `127.0.0.1:8890` | `searxng` | Host processes, such as host Hermes (`SEARXNG_URL`) | [POL-0110](../../05.operations/02.policies/09.ai-and-search/0110-searxng.md); JSON search API with the limiter off | A refused connection leaves each host consumer on its own fallback |
 | n8n sandbox internet egress on `n8n_sandbox_outbound_net` | `n8n-sandbox-runner-1` and its sandboxes | Internet | The description links no contract for this interface. | The description records no failure handling for this interface. |
-| Crawl4AI loopback forwarder `127.0.0.1:11235` | `crawl4ai-loopback` | The description names no consumer for this interface. | The description links no contract for this interface. | The description records no failure handling for this interface. |
 
 - Each network in the Networks table names its subnet, members and flow.
 - Services resolve names through Docker DNS and use static addresses only where tracked Compose declares them.

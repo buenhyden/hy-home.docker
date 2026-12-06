@@ -563,7 +563,7 @@ class DeclarationTests(unittest.TestCase):
             "gateway-machine-chain"
         ]
         self.assertEqual(["req-rate-limit"], machine["chain"]["middlewares"])
-        for name in ("crawl4ai", "crawl4ai-loopback", "crawl4ai-egress"):
+        for name in ("crawl4ai", "crawl4ai-egress"):
             self.assertEqual("false", services[name]["labels"]["traefik.enable"])
         self.assertEqual(
             {"crawl4ai_net", "crawl4ai_ingress_net"},

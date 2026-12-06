@@ -1,14 +1,14 @@
 x-tier-label: &tier-label
   hy-home.tier: ai
 
-# SearXNG is the shared HOME metasearch service (OPS-0110). Consumers reach its
-# JSON search API in two ways:
-# - containers join search_net, an internal network that carries nothing but
-#   search traffic to SearXNG (POL-0110 lists the admitted consumers);
-# - host processes, such as host Hermes, use the loopback port 127.0.0.1:8890.
+# SearXNG is the shared HOME metasearch service (OPS-0110). Containers reach its
+# JSON search API on search_net, an internal network that carries nothing but
+# search traffic to SearXNG (POL-0110 lists the admitted consumers); programs
+# use the searxng-api route through searxng-gate. No host port is published:
+# the 127.0.0.1:8890 loopback for the Linux Hermes was removed after Hermes
+# moved to server B (SPEC-0276 TSK-0036).
 # searxng_outbound_net is a plain bridge that only SearXNG joins. It is the way
-# out to the public search engines and carries the loopback publication, since
-# Docker cannot publish a port through an internal network. SearXNG queries a
+# out to the public search engines. SearXNG queries a
 # fixed set of search engines and does not fetch arbitrary URLs for callers.
 # Prometheus scrapes /metrics on obs_net with the searxng_metrics_password.
 # Traefik reaches it on searxng_ingress_net (SSO for browsers, Basic for the
@@ -71,10 +71,6 @@ services:
       - /var/cache/searxng:uid=977,gid=977,mode=0700
     expose:
       - '8080'
-    # Host loopback only (owner, 2026-11-18); host Hermes uses
-    # SEARXNG_URL=http://127.0.0.1:8890.
-    ports:
-      - '127.0.0.1:8890:8080'
     healthcheck:
       test: ['CMD', '/usr/local/searxng/.venv/bin/python', '-c', "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3).status == 200 else 1)"]
       interval: 30s
