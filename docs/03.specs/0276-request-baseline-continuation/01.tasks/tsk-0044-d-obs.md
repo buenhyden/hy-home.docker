@@ -1,6 +1,6 @@
 ---
 title: "D-OBS Search Observation Task"
-version: "0.2.0"
+version: "0.2.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -83,6 +83,12 @@ Since Alloy started (2026-12-05 23:56:44Z), the authenticated receiver `otlp/ote
 ###### Finding: cAdvisor lost Docker containers after the engine restart
 
 At its start during the W4 restart (2026-12-05 23:59:08Z) cAdvisor could not get Docker info within 10 s ("Registration of the docker container factory failed … context deadline exceeded"). It registers factories only at start, so since then it exports only the root cgroup: `ContainerHigh*` alerts and container panels have had no HOME data. The D-STORAGE collector reads cgroup files directly and is not affected. The repair is one `cadvisor` restart after IO settles, owner-approved; it is listed below and not done here.
+
+###### k3s (k3d `hyhome`) coverage, checked 2026-12-06
+
+- **Correction:** a reply sent to Hermes on 2026-12-06 called k3s cluster metrics a gap. They already arrive: the cluster's in-cluster Alloy remote-writes kube-state-metrics and container series to this Prometheus (hy-home.k8s ADR-0045), labelled `cluster="k3d-hyhome"`, job `kubernetes-pods`. Read-only queries at about 16:5x KST returned `kube_node_status_condition` 48 series, `kube_pod_container_status_restarts_total` 54, `container_cpu_usage_seconds_total` with a namespace 202, the newest `kube_node_info` 28 s old, and all four nodes Ready. `kube_persistentvolumeclaim_info` and `kubelet_volume_stats_*` are absent, so no PVC usage alert is possible from current data.
+- **Real gap:** no alert rule used any of these series. Minimal fix, no new scrape job or credential: `alert_rules.local.k3s.yml` with `K3sNodeNotReady`, `K3sContainerRestarting` (more than 3 restarts in 15 minutes) and `K3sMetricsAbsent` (no `kube_node_info` for 10 minutes; it also fires during a deliberate `k3d cluster stop`). The file is loaded by the existing `alert_rules.local.*.yml` glob. `promtool check rules` found 3 rules and `promtool test rules` passed (prom/prometheus v3.16.0, throwaway container, network none). Evaluated against live data none fires. Draft PR `feat/k3s-alerts`; apply is a Prometheus rule reload after owner approval.
+- **hy-home.k8s handoff:** nothing to deploy for these alerts. PVC usage alerts would need kubelet volume stats in the remote-write allowlist there; that is the cluster owner's choice.
 
 ###### T03 Measurement contract for D-TUNE
 

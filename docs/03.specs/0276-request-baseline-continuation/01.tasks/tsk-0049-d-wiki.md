@@ -1,6 +1,6 @@
 ---
 title: "D-WIKI Shared Provision Intake Task"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -117,13 +117,13 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0053 | accept | pending | E01,E02,E03 | #remaining-conditions | - | @buenhyden | - |
+| AC-0053 | accept | accepted | E01,E02,E03 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
 - The Wiki owner sends the W-DATA, W-INDEX and W-OPS contracts listed in T03; D-WIKI stage 2 then issues only the received items (DB first, collection after the probe receipt).
 - Issued resources get the correct, wrong-credential, other-schema or collection, and stale lease or fence refusal tests before the registration replaces its null values.
-- Owner acceptance of AC-0053.
+- 2026-12-06: the owner accepted AC-0053 (direct message, "AC-0053 수용"); stage-2 items stay as listed above.
 
 #### Handoff
 
