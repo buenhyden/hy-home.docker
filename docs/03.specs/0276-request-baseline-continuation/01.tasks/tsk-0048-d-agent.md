@@ -59,6 +59,11 @@ Owner decisions in this chat, 2026-12-06:
   - It is never used after an auth or policy refusal, a 429, a 504 or an unanswered request, and never for jobs (crawl, status).
   - Cloud use stays inside Firecrawl's free credits through a local budget guard: a 10% margin, a stop after a 402, no plan upgrade, and a per-call record without query text.
   - The gate itself never calls the cloud (POL-0113-R3, R6).
+- Decision J (approved recommendation): SearXNG keeps the global 15 a minute, burst 6, concurrency 3, and the shares become `hermes` 7/3/1, `openclaw` 4/2/1 and one agent pool of 4/2/1 shared by the Basic users `claude-a`, `claude-b`, `codex-a` and `codex-b`. Each user keeps a credential that can be revoked alone. The gate change is in draft PR #1512, applied after 2026-12-07 10:08 KST with owner approval. Hermes is told before apply that its share drops from 9 to 7.
+- Decision K (approved recommendation): one free-plan Firecrawl cloud API key, owned by the owner, is shared by all clients through a file reference. Each client keeps its own local budget file so the sum stays inside the free allowance.
+  - Free plan terms, checked 2026-12-06 on the official pricing page and docs: 1,000 credits a month, no pay-as-you-go, HTTP 402 once spent. Scrape 1 credit per page, map 1 per call, search 2 per 10 results.
+  - Split: 150 credits per client for up to six clients (four agents plus Hermes and OpenClaw if D-CLIENT enables the same key), 900 in total, which leaves a 100-credit account margin. Each client's own 10% margin stops it at 135. With only the four agent clients the split may be 225 each.
+  - The owner resets each budget file's `used` to 0 at the start of each billing month. The helper does not reset it on its own, because the billing month may not match the calendar month.
 
 #### Execution Log
 
@@ -133,7 +138,7 @@ New consumers, one per host×client so each can be revoked alone:
 | `claude-b`, `codex-b`, `claude-a`, `codex-a` | one user each | operations `search`, `scrape`, `map`; expiry 2027-03-06 | operation `crawl`, profile `static` only (`render` on request) |
 
 - **Shared OS account:** two clients under the same OS account have separate credentials but no process-level secret isolation. That is stated, not claimed away.
-- **SearXNG share:** the gate gives any user not named in `LIMITS` the default share (6 a minute, burst 2, concurrency 1) inside the 15-a-minute global total. Four agent users therefore cannot exceed 15 together, but they compete with Hermes and OpenClaw for it. Proposal: name the agents in `LIMITS` with a smaller share (for example 3 a minute, concurrency 1 each) so Hermes keeps its 9. Owner decision required.
+- **SearXNG share (superseded by decision J):** before PR #1512 the gate gave any user not named in `LIMITS` the default share (6 a minute, burst 2, concurrency 1) inside the 15-a-minute global total. Four agent users therefore cannot exceed 15 together, but they compete with Hermes and OpenClaw for it. Proposal: name the agents in `LIMITS` with a smaller share (for example 3 a minute, concurrency 1 each) so Hermes keeps its 9. Owner decision required.
 - **Interface ledger:** the consumer rows are added in stage 2, when the credentials exist. A row for a consumer that does not exist yet is not written.
 
 Owner commands (stage 2, after approval, from the repository root):
@@ -172,7 +177,29 @@ PY
 ```
 
 - **Crawl4AI:** the same block applies with `c=secrets/tools/crawl4ai/crawl4ai_allowed_consumers.json`, service `crawl4ai` and operations `["crawl"]`. Each row also gets `"profiles": ["static"]` and no `expires_at`, because the Crawl4AI gate has no expiry field.
-- **SearXNG:** append one bcrypt line per user to `secrets/auth/traefik/traefik_searxng_api_htpasswd.txt` with `htpasswd -iBn <user>`. The password file is the `user:password` input the helper reads. Then recreate Traefik with `docker compose --profile core up -d --no-deps --force-recreate traefik`, as RUN-0110 step 6 does for `hermes` and `openclaw`.
+- **SearXNG:** after PR #1512 is applied, the owner adds the four agent users. Values are never printed.
+
+  ```bash
+  umask 077
+  d="$HOME/.config/hy-home/agent-credentials"
+  h=secrets/auth/traefik/traefik_searxng_api_htpasswd.txt
+  hb="$h.bak-$(date -u +%Y%m%dT%H%M%SZ)"
+  cp -p -- "$h" "$hb"; echo "backup: $hb"
+  for c in claude-b codex-b claude-a codex-a; do
+    f="$d/searxng_${c}_password.txt"
+    [ -s "$f" ] || openssl rand -hex 24 | tr -d '\n' > "$f"
+    printf '%s:%s' "$c" "$(cat "$f")" > "$d/searxng_${c}_basic.txt"
+  done
+  { grep -v -E '^(claude-a|claude-b|codex-a|codex-b):' "$h"
+    for c in claude-b codex-b claude-a codex-a; do
+      htpasswd -iBn "$c" < "$d/searxng_${c}_password.txt" | head -1
+    done; } > "$h.new" && chmod 640 "$h.new" && mv "$h.new" "$h"
+  cut -d: -f1 "$h"
+  docker compose --profile core up -d --no-deps --force-recreate traefik
+  ```
+
+  - `searxng_<client>_basic.txt` is the `user:password` file the helper reads. `cut` should list hermes, openclaw and the four agent users.
+  - Rollback: `cat -- "$hb" > "$h"`, then recreate Traefik.
 - **Rollback:** `cat -- "$b" > "$c"`, with `$b` still holding the exact backup path printed above, never a placeholder.
 - **Windows delivery:** Windows pulls the two `-a` credential sets by scp into a current-user-only folder. They are then deleted on B, as with the hermes token on 2026-12-06.
 - **Revocation:** set `"status": "revoked"` in place, or delete the htpasswd line and recreate Traefik.
@@ -229,7 +256,8 @@ Windows work order (owner and the Windows agent):
 
 ##### Blockers and Decisions
 
-- **Owner decision:** the SearXNG share for the four agent users (proposal: name them in `LIMITS` at 3 a minute and concurrency 1 each, keeping hermes 9 and openclaw 6 inside the global 15).
+- **Decided (J):** the SearXNG agent pool, 7:4:4; apply PR #1512 after 2026-12-07 10:08 KST with owner approval; tell Hermes first.
+- **Decided (K):** one shared Firecrawl free-plan key, 150 credits per client budget, monthly owner reset.
 - **Owner decision:** Firecrawl and Crawl4AI scopes for agents (proposal: Firecrawl `search`, `scrape`, `map`, no crawl jobs; Crawl4AI `static` only).
 - **Owner run:** the stage-2 credential commands and Windows delivery.
 - **Owner decision (recorded):** Firecrawl self-hosted first, cloud only as a free-credit fallback, superseding the earlier self-hosted-only message.
@@ -245,11 +273,13 @@ Windows work order (owner and the Windows agent):
 | E03 | AC-0052 | W51 | automated | Branch `feat/agent-service-helper` | Python 3.12 unittest | `python -m unittest tests.lib.ops.test_agent_service_call` | 0 | PASS | 14 tests at the first commit: fixed origins only, refusals, request shapes, no proxy or redirect, typed outcomes with one attempt, SSO page not passed on, credential never in output, gate first, fallback only on unavailability, no cloud for private content or jobs, budget margin and 402 stop, record without query text, CLI refusals | true | E02 |
 | E05 | AC-0052 | W51 | automated | The security tests against the first commit `30f489914` | Python 3.12 unittest | `python -m unittest tests.lib.ops.test_agent_service_call` | 1 | FAIL | Witnessed RED for the review findings: 5 failures and 2 errors (payload allowlist, public URLs, bounded limits, cloud origin for jobs, reserve-before-call, refund rule) | true | - |
 | E06 | AC-0052 | W51 | automated | Branch head `087663968` | Python 3.12 unittest | `python -m unittest tests.lib.ops.test_agent_service_call` | 0 | PASS | 19 tests OK | true | E05 |
+| E07 | AC-0052 | W51 | automated | The new share and pool tests against `main` | Python 3.12 unittest | `python -m unittest tests.validation.test_searxng_gate` | 1 | FAIL | Witnessed RED: the 7:4:4 share test failed and the pool test errored on `POOLS` | true | - |
+| E08 | AC-0052 | W51 | automated | Draft PR #1512 head `1f8ad0815` | Python 3.12 unittest, ruff, markdownlint, metadata | `python -m unittest tests.validation.test_searxng_gate tests.validation.test_p02_service_contracts`; ruff; markdownlint; metadata check-changed | 0 | PASS | 71 tests OK; four agent users drain one bucket while hermes is untouched; ruff clean; markdownlint 0; metadata 0 violations | true | E07 |
 | E04 | AC-0052 | W51 | automated | Branch head | script manifest check, workflow-contract tests, ruff, markdownlint | `check-script-manifest.py`; `python -m unittest tests.lib.gate.test_github_workflow_contract`; `ruff check`; `ruff format --check`; markdownlint | 0 | PASS | manifest valid; 64 tests OK; ruff clean; markdownlint 0 errors | true | - |
 
 ##### Resolution Links
 
-E03 resolves E02 and E06 resolves E05, each with the same suite after the change.
+E03 resolves E02, E06 resolves E05 and E08 resolves E07, each with the same suite after the change.
 
 #### Acceptance Decision
 
@@ -261,7 +291,7 @@ E03 resolves E02 and E06 resolves E05, each with the same suite after the change
 
 ##### Remaining Conditions
 
-- The owner decides the agent SearXNG share and the Firecrawl and Crawl4AI scopes.
+- The owner decides the Firecrawl and Crawl4AI scopes for agents; draft PR #1512 (decision J) is applied after 2026-12-07 10:08 KST with approval, after Hermes is told its share is now 7.
 - Stage 2:
   - The owner creates the four consumers. The Firecrawl gate fix is applied after 2026-12-07 10:08 KST.
   - The B rows run with the real clients. The A rows run per the Windows work order.
