@@ -52,6 +52,7 @@ Owner decisions of 2026-12-06 in this chat:
 
 - "Firecrawl는 로컬에 구현된 self-hosted Firecrawl을 사용하도록 한다." — superseded the same day by:
 - "클라우드 API 키를 두되, 로컬 self-hosted Firecrawl을 우선하여 사용하도록 한다." The self-hosted gate is always called first with the `n8n` consumer token; a Firecrawl cloud credential may exist and is used only on a fallback branch after a self-hosted availability failure, never after an auth or policy refusal, a target failure, `UNKNOWN_OUTCOME` or 499, never for private content, and only within the free credits.
+- Decision K: one Firecrawl free-plan cloud API key, owned by the owner, is shared by all clients; n8n keeps its own local budget counter on the cloud fallback branch for its share of the free allowance, with a margin (`CLOUD_CREDIT_LIMIT` in the `Budget Check` node, counted in Data Table `firecrawl_cloud_usage`); the key enters n8n only as the owner-created credential `hyhome-firecrawl-cloud`.
 
 #### Execution Log
 
@@ -89,7 +90,7 @@ Four inactive workflows on n8n 3.4.4 node versions (`executeWorkflowTrigger` 1.1
 | Schedule and Webhook × the integration flow | one natural run per mode, execution ID and worker recorded | — | — | — | worker restart keeps CA and credentials |
 | Regression | Hermes blog ingestion, Wiki dispatch inactive, runner broker and metrics, sandbox, SearXNG Assistant | | | | |
 
-Owner prerequisites: SearXNG Basic user `n8n` (htpasswd, RUN-0110 step 6) and whether `n8n` gets its own gate share; the Firecrawl `n8n` token value into an n8n credential; an `n8n` entry with profile `static` in the Crawl4AI consumer list (AI-016); an optional Firecrawl cloud key and the free-credit allowance for `CLOUD_CREDIT_LIMIT`; the Data Table; approval to merge #1508 and recreate main and worker after W3.
+Owner prerequisites: SearXNG Basic user `n8n` (htpasswd, RUN-0110 step 6) and whether `n8n` gets its own gate share; the Firecrawl `n8n` token value into an n8n credential; an `n8n` entry with profile `static` in the Crawl4AI consumer list (AI-016); the shared free-plan Firecrawl cloud key as the n8n credential `hyhome-firecrawl-cloud` and n8n's share of the free allowance (minus a margin) for `CLOUD_CREDIT_LIMIT`; the Data Table; approval to merge #1508 and recreate main and worker after W3.
 
 Consumer contract for D-CLIENT and D-WIKI: the gates, typed errors and timeouts above; diagnostic IDs for correlation; no automatic resend after `unknown`; the cloud fallback rule.
 
