@@ -16,9 +16,10 @@ with a ``web-access-error/1`` body (``error_origin: upstream_engine``) and a
 ``Retry-After``, and refuses further searches until then without calling
 SearXNG, so a blocked host is not hit again at once.
 
-A search over the per-consumer budget waits a bounded time for a token or a
-free slot before it is refused with 429 DEFERRED; the refusal names the limit
-in ``detail`` and ``Retry-After``. Every response carries ``X-Diagnostic-Id``.
+A search needs a token and a free slot from its consumer's budget and from the
+global budget all consumers share. Over either it waits a bounded time before
+it is refused with 429 DEFERRED; the refusal names the limit in ``detail`` and
+``Retry-After``. Every response carries ``X-Diagnostic-Id``.
 
 Logs carry the diagnostic ID, consumer, status, classes, the limit and the
 wait only; never the query. Standard library only.
@@ -47,12 +48,25 @@ CONSUMER = re.compile(r"[A-Za-z0-9._-]{1,64}")
 
 DEADLINE_SECONDS = 15.0
 MAX_RESPONSE = 4 * 1024 * 1024
-# Per consumer: a token bucket of BURST searches refilled at RATE per minute,
-# and at most CONCURRENCY searches at once. Measured on HOME on 2026-12-03,
-# Google CSE answered 429 at about 20 searches a minute from this host.
-RATE_PER_MINUTE = 10
-BURST = 5
-CONCURRENCY = 2
+# Budgets are (searches a minute, burst, concurrency). TOTAL is the global
+# budget every consumer shares; a search spends one token from it and one
+# from its consumer's share. Owner decision 2026-12-06: hermes:openclaw 6:4
+# inside 15 a minute, below the about 20 a minute at which Google CSE
+# answered 429 from HOME on 2026-12-03. TOTAL is the one value to change;
+# (10, 5, 2) gives the pre-split total split 6:4 (6/3/1 and 4/2/1).
+TOTAL = (15, 6, 3)
+SHARES = {"hermes": 0.6, "openclaw": 0.4}
+# Every other Basic user, including the legacy shared `searxng-api` kept until
+# the Windows host has switched to `hermes`, gets the openclaw share; the
+# global budget still caps the sum.
+LIMITS = {
+    "*": TOTAL,
+    **{
+        name: tuple(max(1, round(value * share)) for value in TOTAL)
+        for name, share in SHARES.items()
+    },
+}
+GLOBAL = "*"
 # A search over that budget waits up to ADMIT_WAIT_SECONDS for a token or a
 # free slot before it is refused, so callers that start together are paced
 # rather than refused; every admitted search still spends one token, so the
@@ -178,15 +192,20 @@ def parse_query(target):
     return params
 
 
-def _refill(consumer, now):
-    tokens, last = _buckets.get(consumer, (float(BURST), now))
-    tokens = min(float(BURST), tokens + (now - last) * RATE_PER_MINUTE / 60.0)
-    _buckets[consumer] = [tokens, now]
+def _limits(key):
+    return LIMITS.get(key) or LIMITS["openclaw"]
+
+
+def _refill(key, now):
+    rate, burst, _ = _limits(key)
+    tokens, last = _buckets.get(key, (float(burst), now))
+    tokens = min(float(burst), tokens + (now - last) * rate / 60.0)
+    _buckets[key] = [tokens, now]
     return tokens
 
 
-def _deferred(limit, retry_after):
-    return GateError(
+def _deferred(limit, retry_after, waited):
+    error = GateError(
         429,
         "local_policy",
         "DEFERRED",
@@ -194,14 +213,17 @@ def _deferred(limit, retry_after):
         retry_after_seconds=max(retry_after, 1),
         detail=limit,
     )
+    error.waited = waited
+    return error
 
 
 def admit(consumer):
     """Charge one search to the consumer and return the seconds it waited.
 
-    Waits up to ADMIT_WAIT_SECONDS for a token or a free slot, then raises 429
-    DEFERRED whose ``detail`` names the limit: ``consumer_rate``,
-    ``consumer_concurrency`` or ``admission_queue_full``.
+    Waits up to ADMIT_WAIT_SECONDS for a token and a free slot in both the
+    consumer's and the global budget, then raises 429 DEFERRED whose
+    ``detail`` names the limit: ``consumer_rate``, ``consumer_concurrency``,
+    ``global_rate``, ``global_concurrency`` or ``admission_queue_full``.
     """
     started = time.monotonic()
     deadline = started + ADMIT_WAIT_SECONDS
@@ -210,23 +232,31 @@ def admit(consumer):
         try:
             while True:
                 now = time.monotonic()
-                tokens = _refill(consumer, now)
-                if tokens >= 1.0 and _in_flight.get(consumer, 0) < CONCURRENCY:
-                    _buckets[consumer] = [tokens - 1.0, now]
-                    _in_flight[consumer] = _in_flight.get(consumer, 0) + 1
+                limit = refill = None
+                for key, name in ((consumer, "consumer"), (GLOBAL, "global")):
+                    rate, _, concurrency = _limits(key)
+                    tokens = _refill(key, now)
+                    if tokens < 1.0:
+                        limit = f"{name}_rate"
+                        refill = (1.0 - tokens) * 60.0 / rate
+                        break
+                    if _in_flight.get(key, 0) >= concurrency:
+                        limit = f"{name}_concurrency"
+                        break
+                if limit is None:
+                    for key in (consumer, GLOBAL):
+                        _buckets[key][0] -= 1.0
+                        _in_flight[key] = _in_flight.get(key, 0) + 1
                     return now - started
-                if tokens < 1.0:
-                    limit = "consumer_rate"
-                    refill = (1.0 - tokens) * 60.0 / RATE_PER_MINUTE
-                    retry_after = math.ceil(refill)
-                else:
-                    limit, refill, retry_after = "consumer_concurrency", None, 1
+                retry_after = 1 if refill is None else math.ceil(refill)
                 remaining = deadline - now
                 if remaining <= 0:
-                    raise _deferred(limit, retry_after)
+                    raise _deferred(limit, retry_after, now - started)
                 if not queued:
                     if _waiting.get(consumer, 0) >= MAX_WAITERS:
-                        raise _deferred("admission_queue_full", retry_after)
+                        raise _deferred(
+                            "admission_queue_full", retry_after, now - started
+                        )
                     _waiting[consumer] = _waiting.get(consumer, 0) + 1
                     queued = True
                 _cond.wait(remaining if refill is None else min(remaining, refill))
@@ -241,11 +271,12 @@ def admit(consumer):
 
 def release(consumer):
     with _cond:
-        count = _in_flight.get(consumer, 1) - 1
-        if count > 0:
-            _in_flight[consumer] = count
-        else:
-            _in_flight.pop(consumer, None)
+        for key in (consumer, GLOBAL):
+            count = _in_flight.get(key, 1) - 1
+            if count > 0:
+                _in_flight[key] = count
+            else:
+                _in_flight.pop(key, None)
         _cond.notify_all()
 
 
@@ -426,6 +457,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         diagnostic_id = uuid.uuid4().hex
         consumer = "-"
         admitted = False
+        waited = None
         try:
             name = self.headers.get(CONSUMER_HEADER) or ""
             if not CONSUMER.fullmatch(name):
@@ -456,6 +488,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 f" waited_ms={round(waited * 1000)}",
             )
         except GateError as error:
+            waited = getattr(error, "waited", waited)
             body = {
                 "contract": ERROR_CONTRACT,
                 "operation": "search",
@@ -475,7 +508,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     f" retry_after={error.body['retry_after_seconds']}"
                     if "retry_after_seconds" in error.body
                     else ""
-                ),
+                )
+                + (f" waited_ms={round(waited * 1000)}" if waited is not None else ""),
             )
         except Exception as error:  # never drop a request unanswered
             body = {
