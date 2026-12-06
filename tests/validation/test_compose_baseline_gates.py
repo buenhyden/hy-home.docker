@@ -2182,6 +2182,21 @@ class BackupContractTests(unittest.TestCase):
         self.assertIn("timeout 300 valkey-cli --no-auth-warning", dev)
         self.assertIn('rm -f "$staging/dev-valkey.rdb"', dev)
         self.assertIn("status=1", dev)
+        # Firecrawl NuQ: only the nuq and firecrawl_gate schemas, bounded in the
+        # container; a stopped optional profile is skipped, a failed or partial
+        # dump is dropped and fails the run (SPEC-0276 TSK-0044).
+        nuq = script[
+            script.index("if running firecrawl-nuq-postgres; then") : script.index(
+                "# OpenBao Raft snapshot"
+            )
+        ]
+        self.assertIn(
+            "exec timeout 300 pg_dump -U postgres -d postgres -Fc -n nuq -n firecrawl_gate",
+            nuq,
+        )
+        self.assertIn('rm -f "$staging/firecrawl-nuq.dump"', nuq)
+        self.assertIn("status=1", nuq)
+        self.assertNotIn("status=1", nuq[nuq.index("else") :])
         # OpenBao: a snapshot-only token on stdin (never argv), renewed each
         # run; a failed or empty snapshot is dropped and fails the run.
         bao = script[
