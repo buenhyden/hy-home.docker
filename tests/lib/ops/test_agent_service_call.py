@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 import urllib.error
+import urllib.parse
 from email.message import Message
 from pathlib import Path
 
@@ -55,6 +56,11 @@ def budget(limit=10, used=0):
     json.dump({"limit": limit, "used": used, "exhausted": False}, handle)
     handle.close()
     return svc.Budget(handle.name)
+
+
+def where(request):
+    parts = urllib.parse.urlsplit(request.full_url)
+    return parts.scheme, parts.hostname, parts.path
 
 
 def state(b):
@@ -200,7 +206,8 @@ class CloudFallback(unittest.TestCase):
         result = self.scrape(gate, self.cloud(cloud))
         self.assertEqual((result["route"], cloud.requests), ("self-hosted", []))
         self.assertTrue(
-            gate.requests[0][0].full_url.startswith("https://firecrawl.hy.home.arpa")
+            where(gate.requests[0][0])
+            == ("https", "firecrawl.hy.home.arpa", "/v2/scrape")
         )
 
     def test_falls_back_only_on_unavailability(self):
@@ -213,9 +220,7 @@ class CloudFallback(unittest.TestCase):
             result = self.scrape(Opener(outcome), self.cloud(cloud))
             self.assertEqual(result["route"], "cloud-fallback")
             sent = cloud.requests[0][0]
-            self.assertTrue(
-                sent.full_url.startswith("https://api.firecrawl.dev/v2/scrape")
-            )
+            self.assertTrue(where(sent) == ("https", "api.firecrawl.dev", "/v2/scrape"))
             self.assertEqual(json.loads(sent.data), PAGE)
         for outcome in [
             Response(401),
