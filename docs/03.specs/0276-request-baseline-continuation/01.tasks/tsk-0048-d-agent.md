@@ -1,6 +1,6 @@
 ---
 title: "D-AGENT Claude Code and Codex Access Task"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -292,9 +292,10 @@ E03 resolves E02, E06 resolves E05 and E08 resolves E07, each with the same suit
 
 ##### Remaining Conditions
 
-- The owner decides the Firecrawl and Crawl4AI scopes for agents; draft PR #1512 (decision J) is applied after 2026-12-07 10:08 KST with approval, after Hermes is told its share is now 7.
+- 2026-12-06: the owner approved the agent consumer scope as proposed (direct message): Firecrawl operations `search`, `scrape` and `map` only (no `crawl`); Crawl4AI profile `static` only (operation `crawl`); SearXNG through the pooled agents share of 4 a minute (draft PR #1512, decision J), applied after 2026-12-07 10:08 KST with approval, after Hermes is told its share is now 7.
+- 2026-12-06: the owner listed the Crawl4AI consumers (names, status, operations and profiles only): `hermes`, `openclaw` and `n8n`, all active, operations `["crawl"]`, profiles `["static", "render"]`. n8n therefore needs no new Crawl4AI consumer.
 - Stage 2:
-  - The owner creates the four consumers. The Firecrawl gate fix is applied after 2026-12-07 10:08 KST.
+  - After the D-STORAGE t1 comparison (2026-12-07 10:08 KST), the owner creates the four consumers with the commands in this Task, together with applying #1512 and the gate client-disconnect fix #1499.
   - The B rows run with the real clients. The A rows run per the Windows work order.
   - The n8n rows follow D-N8N stage 2 and the T04 gateway.
   - The consumer rows are added to the interface ledger.
