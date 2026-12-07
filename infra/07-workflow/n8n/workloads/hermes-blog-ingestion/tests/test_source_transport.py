@@ -6,6 +6,7 @@ import importlib.util
 import json
 import ntpath
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -20,6 +21,68 @@ spec.loader.exec_module(transport)
 
 
 class SourceTransportTests(unittest.TestCase):
+    @unittest.skipIf(sys.platform == "win32", "POSIX symlink traversal")
+    def test_absolute_home_preserves_symlink_parent_traversal(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "real" / "nested").mkdir(parents=True)
+            (root / "link").symlink_to(
+                root / "real" / "nested", target_is_directory=True
+            )
+            original = str(root / "link" / ".." / "hermes")
+            with mock.patch.dict(
+                transport.os.environ, {"HERMES_HOME": original}, clear=True
+            ):
+                actual = transport._environment()["HERMES_HOME"]
+            self.assertEqual(actual, original)
+            self.assertEqual(
+                transport.os.path.realpath(actual), transport.os.path.realpath(original)
+            )
+
+    def test_windows_child_passes_resolved_home_without_expansion(self):
+        collection = mock.Mock()
+        collection._fetch_with_fallback.side_effect = lambda url, crawler: crawler(url)
+        literal = r"D:\%USERPROFILE%\hermes"
+        with (
+            mock.patch.object(transport.os, "name", "nt"),
+            mock.patch.dict(transport.os.environ, {"HERMES_HOME": literal}, clear=True),
+        ):
+            transport._child_fetch(collection, "https://example.com/")
+        collection._crawl4ai_fetch.assert_called_once_with(
+            "https://example.com/", token_home=literal
+        )
+
+    def test_cross_drive_relative_windows_home_is_refused(self):
+        with (
+            mock.patch.dict(
+                transport.os.environ, {"HERMES_HOME": r"D:relative"}, clear=True
+            ),
+            mock.patch.object(transport.os, "name", "nt"),
+            mock.patch.object(transport.os, "getcwd", return_value=r"C:\current"),
+            mock.patch.object(transport.os.path, "expandvars", ntpath.expandvars),
+            mock.patch.object(transport.os.path, "expanduser", ntpath.expanduser),
+            mock.patch.object(transport.os.path, "isabs", ntpath.isabs),
+            mock.patch.object(transport.os.path, "join", ntpath.join),
+            self.assertRaisesRegex(transport.Failure, "invalid_environment"),
+        ):
+            transport._environment()
+
+    def test_windows_root_relative_home_uses_parent_drive(self):
+        with (
+            mock.patch.dict(
+                transport.os.environ, {"HERMES_HOME": r"\hermes"}, clear=True
+            ),
+            mock.patch.object(transport.os, "name", "nt"),
+            mock.patch.object(transport.os, "getcwd", return_value=r"D:\current"),
+            mock.patch.object(transport.os.path, "expandvars", ntpath.expandvars),
+            mock.patch.object(transport.os.path, "expanduser", ntpath.expanduser),
+            mock.patch.object(transport.os.path, "isabs", ntpath.isabs),
+            mock.patch.object(transport.os.path, "splitdrive", ntpath.splitdrive),
+            mock.patch.object(transport.os.path, "join", ntpath.join),
+        ):
+            child_env = transport._environment()
+        self.assertEqual(child_env["HERMES_HOME"], r"D:\hermes")
+
     def test_child_environment_expands_windows_home_before_filtering(self):
         configured = {
             "HERMES_HOME": r"%HERMES_ROOT%\hermes",
@@ -30,7 +93,8 @@ class SourceTransportTests(unittest.TestCase):
             mock.patch.object(transport.os, "name", "nt"),
             mock.patch.object(transport.os.path, "expandvars", ntpath.expandvars),
             mock.patch.object(transport.os.path, "expanduser", ntpath.expanduser),
-            mock.patch.object(transport.os.path, "abspath", ntpath.abspath),
+            mock.patch.object(transport.os.path, "isabs", ntpath.isabs),
+            mock.patch.object(transport.os.path, "join", ntpath.join),
         ):
             child_env = transport._environment()
         self.assertEqual(child_env["HERMES_HOME"], r"C:\Synthetic\hermes")
@@ -54,7 +118,7 @@ class SourceTransportTests(unittest.TestCase):
             ):
                 child_env = transport._environment()
                 self.assertEqual(
-                    child_env["HERMES_HOME"], str(Path(home).expanduser().absolute())
+                    Path(child_env["HERMES_HOME"]), Path(home).expanduser().absolute()
                 )
                 self.assertNotIn("HERMES_ROOT", child_env)
 
@@ -65,7 +129,8 @@ class SourceTransportTests(unittest.TestCase):
             mock.patch.object(transport.os, "name", "nt"),
             mock.patch.object(transport.os.path, "expandvars", ntpath.expandvars),
             mock.patch.object(transport.os.path, "expanduser", ntpath.expanduser),
-            mock.patch.object(transport.os.path, "abspath", ntpath.abspath),
+            mock.patch.object(transport.os.path, "isabs", ntpath.isabs),
+            mock.patch.object(transport.os.path, "join", ntpath.join),
             self.assertRaisesRegex(transport.Failure, "invalid_environment"),
         ):
             transport._environment()

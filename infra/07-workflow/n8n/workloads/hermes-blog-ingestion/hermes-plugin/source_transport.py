@@ -87,7 +87,9 @@ def _environment():
                 home = os.path.expandvars(home)
             else:
                 return values
-        resolved = os.path.abspath(os.path.expanduser(home))
+        resolved = os.path.join(os.getcwd(), os.path.expanduser(home))
+        if not os.path.isabs(resolved):
+            raise Failure("invalid_environment")
         if len(resolved) > 4096:
             raise Failure("invalid_environment")
         values = {**values, "HERMES_HOME": resolved}
@@ -249,6 +251,16 @@ def fetch(url, *, timeout=TIMEOUT):
         raise source_fetch.FetchFailure("transport_protocol", True) from None
 
 
+def _child_fetch(collection, url):
+    home = os.environ.get("HERMES_HOME", "") if os.name == "nt" else ""
+    if home.strip():
+        return collection._fetch_with_fallback(
+            url,
+            crawler=lambda source: collection._crawl4ai_fetch(source, token_home=home),
+        )
+    return collection._fetch_with_fallback(url)
+
+
 def _child(parent_pid):
     if os.name != "nt":
         webhook_transport._arm_parent_death(parent_pid)
@@ -267,7 +279,7 @@ def _child(parent_pid):
     else:
         from publisher import source_collection
     try:
-        result = source_collection._fetch_with_fallback(request["url"])
+        result = _child_fetch(source_collection, request["url"])
         reply = {
             "ok": True,
             "final_url": result.final_url,

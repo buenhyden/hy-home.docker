@@ -205,12 +205,15 @@ def _gate_url():
     return url
 
 
-def _crawl4ai_token():
+def _crawl4ai_token(*, home=None):
     """The consumer bearer from the operator's private token file, else refuse."""
-    if os.name == "nt":
-        home = hermes_home()
+    if home is None:
+        if os.name == "nt":
+            home = hermes_home()
+        else:
+            home = Path(os.environ.get("HERMES_HOME", "~/.hermes")).expanduser()
     else:
-        home = Path(os.environ.get("HERMES_HOME", "~/.hermes")).expanduser()
+        home = Path(home)
     token = secret_file.read(home / CRAWL4AI_TOKEN_FILE)
     if not token:
         raise ValueError("crawl4ai_token_missing")
@@ -243,10 +246,10 @@ def _failure_class(value):
     )
 
 
-def _crawl4ai_fetch(url, *, opener=None):
+def _crawl4ai_fetch(url, *, opener=None, token_home=None):
     """Render one page through the Crawl4AI gate, once; raises when it cannot."""
     endpoint = _gate_url()
-    token = _crawl4ai_token()
+    token = _crawl4ai_token(home=token_home)
     request = urllib.request.Request(
         endpoint,
         json.dumps({"urls": [url], "profile_id": CRAWL4AI_PROFILE}).encode(),

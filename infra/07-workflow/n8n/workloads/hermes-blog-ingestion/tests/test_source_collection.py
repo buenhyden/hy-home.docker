@@ -126,6 +126,18 @@ class Crawl4aiFallbackTests(unittest.TestCase):
             dict(request.header_items()),
         )
 
+    def test_resolved_token_home_is_not_expanded_again(self):
+        home = "/synthetic/%USERPROFILE%/hermes"
+        with (
+            mock.patch.object(source_collection, "hermes_home") as resolver,
+            mock.patch.object(
+                source_collection.secret_file, "read", return_value="token"
+            ) as read,
+        ):
+            self.assertEqual(source_collection._crawl4ai_token(home=home), "token")
+        resolver.assert_not_called()
+        read.assert_called_once_with(Path(home) / source_collection.CRAWL4AI_TOKEN_FILE)
+
     def test_failed_unbound_or_malformed_results_are_failures(self):
         failed = {
             **BOUND,
