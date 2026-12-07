@@ -1094,6 +1094,7 @@ def _submit(args: dict[str, Any], seen: dict[str, int] | None = None) -> dict[st
     """Store the report and its outputs first, then try the Gateway submission."""
     if not isinstance(args, dict) or not set(args) <= _SUBMIT_ARGS:
         return {"ok": False, "error": "invalid_submission_fields"}
+    fresh = True
     try:
         report_raw = _read_report(args.get("report_path"))
     except _ReportRefused as error:
@@ -1102,8 +1103,14 @@ def _submit(args: dict[str, Any], seen: dict[str, int] | None = None) -> dict[st
         report_raw = _own_stored_report(args.get("report_path"))
         if report_raw is None:
             return _blocked(str(error))
+        fresh = False
     if seen is not None:
         seen["bytes"] = len(report_raw)
+    if fresh:
+        # ADR-0060 1.1.0 (plugin 0.4.7): a newly finalized report has CRLF turned
+        # into LF before it is stored, hashed and sent; a lone CR stays. A stored
+        # copy is never rewritten, so an older CRLF copy still compares as stored.
+        report_raw = report_raw.replace(b"\r\n", b"\n")
     try:
         report = report_raw.decode("utf-8")
     except UnicodeDecodeError:

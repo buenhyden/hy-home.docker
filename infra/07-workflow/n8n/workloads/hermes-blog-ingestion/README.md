@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.5.0"
+version: "1.5.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -251,8 +251,12 @@ legacy/mixed Attester 기록은 자동 재전송하지 않습니다. 같은 UID�
 <!-- core-payload-level:4 -->
 
 `ingestion-v1` 필드는 바뀌지 않고 의미만 정해집니다. `source_text`는 에이전트가
-확정한 전체 일일 보고서 Markdown의 정확한 UTF-8 바이트이고 `source_sha256`은 그
-바이트의 SHA-256입니다. 플러그인은 개행·Unicode 정규화를 하지 않습니다. `source_ref`는
+확정한 전체 일일 보고서 Markdown의 UTF-8 바이트에서 CRLF만 LF로 바꾼 바이트이고
+`source_sha256`은 그 바이트의 SHA-256입니다(ADR-0060 1.1.0, 플러그인 0.4.7부터).
+단독 CR은 그대로 두며 다른 개행·Unicode 정규화는 하지 않습니다. 이 변환은 새로
+확정된 보고서를 처음 저장·제출할 때만 하며, 이미 저장된 사본(재시도 경로)·Outbox·
+receipt·Export·ACK는 다시 정규화하거나 해시하지 않습니다. 에이전트의 원본 파일도
+바꾸지 않습니다. `source_ref`는
 `hermes-source-set:<receipt 집합 정본 JSON의 SHA-256>`으로 유지되며, 그 JSON 바이트는
 실행별 비공개 기록 `source-set.json`으로 남아 Source Receipt 검증과 증거를 잇습니다.
 0.3.0까지는 이 receipt 집합 JSON이 `source_text`였고, Blog-data ADR-0097은 이를 원본

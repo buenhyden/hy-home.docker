@@ -51,15 +51,6 @@
       "remove_at": "P17"
     },
     {
-      "source_path": "docs/02.architecture/02.decisions/0060-hermes-report-source-contract.md",
-      "source_content_hash": "sha256:7646e00d0ac2497e97b4d78789533b21bb2b845dda5ac5a59aabc1ddbd95328f",
-      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0050-hermes-provenance-trust-export.md",
-      "anchor": "",
-      "owner": "@buenhyden",
-      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
-      "remove_at": "P17"
-    },
-    {
       "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0003-backup-and-cross-tier-operations.md",
       "source_content_hash": "sha256:a508df53dc43c2204c9f4850a4ec9b9e840c7261a445f975c65b30da8629fdcc",
       "normalized_target": "docs/02.architecture/descriptions/0031-home-development-host.md",
