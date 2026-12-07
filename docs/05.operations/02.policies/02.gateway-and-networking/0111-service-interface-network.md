@@ -1,13 +1,13 @@
 ---
 title: 'Service Interface Network Policy'
-version: "0.5.0"
+version: "0.5.1"
 type: operation/policy
 status: draft
 owner: '@buenhyden'
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-07"
 layer: operations
 artifact_id: POL-0111
 parent_ids:
@@ -49,7 +49,7 @@ next_review_at: '2027-05-27'
 
 ##### Applies To
 
-- 대상: root include closure의 서비스 89개, Docker label router 36개, file provider router 7개, host publication 21개(interface 153행; 2026-12-05 OpenSearch 퇴역과 Open Notebook·SurrealDB의 LAB 이동 반영). 서버 A(Linux, `enp4s0` `192.168.0.13/24`·`192.168.0.14/24`)와 서버 B(Windows `192.168.0.22`)의 LAN 사용이다.
+- 대상: root include closure의 서비스 91개, Docker label router 36개, file provider router 7개, host publication 18개(interface 152행). 2026-12-05 OpenSearch 퇴역과 Open Notebook·SurrealDB의 LAB 이동을 반영했고, 2026-12-07 기준으로 내부 전용 `firecrawl-metrics-proxy`(#1522·#1531), `dev-pg-windows-reader-provision`, `mng-pg-windows-reader-provision`(D-WDB)이 늘고 `crawl4ai-loopback` 서비스와 `127.0.0.1:11235`, Alloy `127.0.0.1:4320`, SearXNG `127.0.0.1:8890` 게시가 빠졌다(HERMES-MOVE-H01 종료). 서버 A(Linux, `enp4s0` `192.168.0.13/24`·`192.168.0.14/24`)와 서버 B(Windows `192.168.0.22`)의 LAN 사용이다.
 - 제외: 독립 LAB, `extends` 전용 템플릿, 예제와 합성 fixture는 원장 `scopes`에서 `excluded-docs-only`로만 기록한다. 인터넷 공개, WAN 인바운드, 포트 포워딩, 공용 DNS는 이 정책의 범위가 아니다.
 - `hy-home.k8s`가 소유한 A의 `*:6443`, `*:10250`, UDP `8472`와 호스트 SSH는 원장 `outside_owner`에 소유자와 함께 적는다.
 

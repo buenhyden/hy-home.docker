@@ -1,8 +1,8 @@
 ---
 title: "D-FIRE v15 Firecrawl Recheck Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -42,11 +42,11 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Objective and Parent
 
-Own AC-0054 and W53 in the [Spec](../spec.md) and [Plan](../plan.md): the v15 `docker/02_D-FIRE` recheck of the running Firecrawl against `main`. [TSK-0034](tsk-0034-d-fire-firecrawl.md) is completed and keeps its record; this Task adds only what changed since 2026-12-05 and what stays open. It makes no new acceptance claim.
+Own AC-0054 and W53 in the [Spec](../spec.md) and [Plan](../plan.md): the v15 `docker/02_D-FIRE` recheck of the running Firecrawl against `main`. [TSK-0034](tsk-0034-d-fire-firecrawl.md) is completed and keeps its record; this Task adds only what changed since 2026-12-05 and what stays open. The owner accepted AC-0054 on 2026-12-07.
 
 ##### Inputs and Authority
 
-On 2026-12-07 (about 23:10 KST) the owner entered the v15 package prompt `prompts/docker/02_D-FIRE.md` in this chat. The work is read-only on HOME except authenticated probes through the existing gate as the agent consumer `claude-b`; the credential was passed to curl on stdin and never printed. No service, image, consumer file or route was changed. Direct user authorization is the authority; this record is not.
+On 2026-12-07 (about 23:10 KST) the owner entered the v15 package prompt `prompts/docker/02_D-FIRE.md` in this chat. The work is read-only on HOME except authenticated probes through the existing gate as the agent consumer `claude-b`; the credential was passed to curl on stdin and never printed. No service, image or route was changed. For E26 the owner later ran a one-shot script that changed only the `claude-b` row of the consumer file and restored it (T03). Direct user authorization is the authority; this record is not.
 
 #### Execution Log
 
@@ -68,7 +68,9 @@ On 2026-12-07 (about 23:10 KST) the owner entered the v15 package prompt `prompt
 ###### T03 Ownership
 
 - E24 of TSK-0034 already covered own status and cancel 200, another consumer's 403, idempotent replay, 409 and 429; it is reused, not repeated.
-- E26 stays NOT_RUN. A live revoked or expired check needs the owner to edit the consumer file. Proposed owner procedure: back up the file, set `claude-b` to `"status": "revoked"`, probe once and expect 401, restore from the printed backup path; then set its `expires_at` in the past, probe once and expect 401, restore. The lost-answer case needs stopping the API mid-request and stays NOT_RUN.
+- E26 is now observed (E04, E05). On 2026-12-07 the owner ran a one-shot script from the repository root. It backed up the consumer file, changed only the `claude-b` row in place (same inode, which the gate re-reads), probed through Traefik `firecrawl.hy.home.arpa` right after each change with the credential on curl's stdin, restored the file from the backup and deleted the backup. The restored row is `claude-b active 2027-03-06T00:00:00Z search,scrape,map`.
+- The lost answer did not need the API stopped: the client hangs up right after submitting a crawl with an `Idempotency-Key`, and the gate keeps the upstream call and its receipt.
+- A first owner attempt ran all consumer edits back to back with no probe in between, so it produced no observation (0 `claude-b` gate lines in that window); the restored state then returned 200.
 
 ###### T05 Egress and internal network
 
@@ -97,11 +99,15 @@ Earlier evidence on the same gate is cited, not repeated: the Windows Hermes ret
 
 ###### Lifecycle Events
 
-This Task is created at draft; its first transition is recorded when the owner decides AC-0054.
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0050 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0050 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0050 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
-- **Owner run:** the E26 revoked and expired probes need the owner's consumer-file edits (procedure in T03).
+- **Owner run:** the E26 probes needed the owner's consumer-file edits; the owner ran them on 2026-12-07 (T03, E04, E05).
 - **Decision:** the `v2.11.162` pin stays; no upgrade is started here.
 
 #### Verification Evidence
@@ -113,10 +119,12 @@ This Task is created at draft; its first transition is recorded when the owner d
 | E01 | AC-0054 | W53 | observation | HOME, `main` `8129c4e7e`, 2026-12-07 | docker compose (rendered JSON), docker inspect, sha256sum, GitHub API, official self-host guide | compare each running image with the rendered service image; hash the gate and proxy scripts; resolve tag `v2.11.162`; list upstream tags and releases | 0 | PASS | eight services declared, running, healthy and equal to `main`; scripts equal `main`; pin `7666c1f` = `v2.11.162`, still the guide's verified release | true | - |
 | E02 | AC-0054 | W53 | observation | HOME gate through Traefik, 2026-12-07 14:11–14:14Z, consumer `claude-b` | curl with the credential on stdin; gate log | the probe set in T05 | 0 | PASS | private, loopback, metadata and `.arpa` targets and `skipTlsVerification` refused 400; expired certificate 502; redirect to a private address 502 `UPSTREAM_BLOCKED`; 413 at Traefik; client abort logged 499 `CLIENT_CLOSED`; no URL or secret in gate lines | true | - |
 | E03 | AC-0054 | W53 | observation | Revoked and expired token and a lost crawl answer through the route | - | - | - | NOT_RUN | needs owner edits of the consumer file, or stopping the API mid-request (T03) | false | - |
+| E04 | AC-0054 | W53 | observation | HOME gate through Traefik, 2026-12-07 14:37:59Z run, consumer `claude-b`; owner-run script edits only the `claude-b` row and probes after each edit | curl with the credential on stdin; gate log | set `status: revoked`, scrape; set `status: active` with `expires_at` 2026-12-01, scrape; restore, scrape and crawl | 0 | PASS | revoked → 401 and expired → 401, each with gate line `consumer=- op=- status=401 origin=ingress_auth class=AUTH_REQUIRED`; after restore scrape 200 `success: true` and crawl 403 `POLICY_DENIED` (crawl permission removed again) | true | - |
+| E05 | AC-0054 | W53 | observation | Same run, crawl permission granted to `claude-b` temporarily | curl with the credential on stdin; gate log; read-only psql on `firecrawl-nuq-postgres` | POST `/v2/crawl` `{"url":"https://example.com/","limit":1}` with `Idempotency-Key` `e26-lost-20261207T143759`, client hangs up at 0.3 s; same key resent three times at about +5 s; read `firecrawl_gate.receipts`, `firecrawl_gate.jobs` and `nuq.group_crawl` | 0 | PASS | gate kept the call: `status=499 class=CLIENT_CLOSED ready_status=200 elapsed_ms=6384`. Exactly one `claude-b` receipt for that key, state SUBMITTED, upstream job `01a250f0-bf07-738a-80ef-e6837cfa6f04` (created 14:38:04.437Z, updated 14:38:05.530Z); owner row in `firecrawl_gate.jobs` = `claude-b` (14:38:05.602Z); one `nuq.group_crawl` row since 14:37Z, so no duplicate job. The three resends got 409 `POLICY_DENIED` because they arrived while the original was still in flight, before SUBMITTED. A replay after completion returning the same job was not observed in this run (raced by about 0.1 s); TSK-0034 E24 observed it, and own status and cancel stay covered there | true | - |
 
 ##### Resolution Links
 
-None.
+E03 (NOT_RUN) was a placeholder without a check; E04 and E05 now observe E26 with their own probes, so they are linked here rather than recorded as a formal resolution.
 
 #### Acceptance Decision
 
@@ -124,13 +132,12 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0054 | accept | pending | E01,E02 | - | - | @buenhyden | - |
+| AC-0054 | accept | accepted | E01,E02,E04,E05 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- AC-0054 waits for the owner's decision. AC-0037 stays as accepted in TSK-0034 on 2026-12-05, including its E26 limit.
-- E26 of TSK-0034 (here E03) stays NOT_RUN until the owner runs the T03 procedure; the lost-answer case stays NOT_RUN.
-- D-CLIENT (OpenClaw first gate use) and D-N8N (#1508 after W3) keep their Firecrawl handoffs.
+- 2026-12-07 (about 23:35 KST): the owner accepted AC-0054 in this chat ("Acceptance: AC-0054 (recheck without rebuild), E26 처리"). AC-0037 stays as accepted in TSK-0034 on 2026-12-05; its E26 limit is now observed here (E04, E05).
+- Nothing else is open for D-FIRE. D-CLIENT (H01, OpenClaw first gate use) and D-N8N (H02, #1508 after W3) keep their Firecrawl handoffs.
 
 #### Handoff
 
@@ -140,7 +147,7 @@ The intake, version and egress recheck of the running Firecrawl on `main` `8129c
 
 ##### Next Owner
 
-@buenhyden for the AC-0054 decision and the E26 owner run; D-CLIENT for OpenClaw; D-N8N for the n8n consumer.
+The Task is completed. D-CLIENT for OpenClaw; D-N8N for the n8n consumer.
 
 ## 적용과 확인
 
