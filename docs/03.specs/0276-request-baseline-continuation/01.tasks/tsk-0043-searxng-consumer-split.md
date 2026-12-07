@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Consumer Split Task"
-version: "0.3.0"
+version: "0.3.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-06"
+updated: "2026-12-07"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0043"
 parent_ids:
@@ -111,6 +111,7 @@ The Traefik middleware `searxng-api-auth` and its users file `INFRA-008` stay. T
 | E05 | AC-0047 | W46 | automated | Branch head | Python 3.12, ruff | `python -m unittest tests.validation.test_searxng_gate tests.validation.test_p02_service_contracts`; ruff | 0 | PASS | 69 tests; ruff clean | true | - |
 | E06 | AC-0047 | W46 | observation | HOME after the owner's apply at `69a91bf02`, 2026-12-06 10:44 KST | docker CLI, the image's Python | `docker inspect`; `sha256sum` of the mounted gate and settings files; gate `TOTAL` and `LIMITS`; SearXNG `GET /config` | 0 | PASS | Owner added the `hermes` and `openclaw` htpasswd users (RUN-0110 step 6; `cut -d: -f1` printed searxng-api, hermes, openclaw) and recreated Traefik at 10:36:57 KST. The first `up -d` without `--force-recreate` kept the old files (10:39 KST: gate `24524d43…`, settings `599b423e…`); the owner's rerun with `--force-recreate` started `searxng` at 10:41:14 and `searxng-gate` at 10:42:16 KST, both healthy, gate `41231a81…` and settings `7670a189…` equal to main, `TOTAL (15, 6, 3)`, `hermes (9, 4, 2)`, `openclaw (6, 2, 1)`, naver, yandex and mojeek enabled | true | - |
 | E07 | AC-0047 | W46 | observation | B (Windows .22) one owner-test search through each proxy, 2026-12-06 02:35 UTC; owner tests, excluded from operations counts | B report and A gate and Traefik logs | Match of each `X-Diagnostic-Id` in the `searxng-gate` log | 0 | PASS | `302e258f596745369e5ac02131cb6a0d` (Hermes, 8889): `consumer=hermes`, 200, `PARTIAL_SUCCESS`, 48 results, `engine_failures=UPSTREAM_UNAVAILABLE`, `waited_ms=0`, Traefik 02:35:12 UTC 4650 ms. `e31c004f0a934f568740f243b9d7d9c2` (OpenClaw, 8891): `consumer=openclaw`, 200, `SUCCEEDED`, 48 results, `waited_ms=0`, Traefik 02:35:16 UTC 980 ms. No `searxng-api` request since the recreate. B's clock reads about 3 s ahead of A (A `NTPSynchronized=yes`) | true | - |
+| E08 | AC-0047 | W46 | observation | HOME, 2026-12-07, after the owner-approved merge of #1512 (`8f9a54811`) | docker CLI | `docker compose --profile searxng up -d --no-deps --force-recreate searxng-gate`; gate LIMITS and script identity | 0 | PASS | searxng-gate recreated 03:12:40Z, healthy 03:14:04Z, script = main. LIMITS (per minute, burst, concurrency): hermes 7,3,1; openclaw 4,2,1; agents 4,2,1, pooled for claude-a, claude-b, codex-a and codex-b; TOTAL 15,6,3. The owner told B beforehand that hermes' share falls from 9 to 7 | false | - |
 
 ##### Resolution Links
 
@@ -132,6 +133,7 @@ E02 resolves E01 with the same suite after the change.
 - Legacy user removed early, owner decision 2026-12-06 (deviation from the planned 7-day watch, owner-approved): with 0 `consumer=searxng-api` requests since 02:35 UTC and both Windows clients on separate credentials (E07), the owner removed the `searxng-api` htpasswd line (`cut -d: -f1` now prints only hermes and openclaw) and recreated Traefik at 02:39:42 UTC, healthy. Probes at 11:40 KST: searxng 302 unauthenticated (SSO), n8n 200, grafana 302. Traefik logged one startup-only `service "n8n@docker" does not exist` for router `hermes-blog-ingestion-webhook` at 02:39:54Z and none after 02:40:30Z (provider load order). The owner then removed the AI-010 and AI-011 registry rows (legacy username and password) and added AI-023 and AI-024; this Task's follow-up PR carries that registry edit, retires the two catalog rows, drops the `gen-secrets.sh` INFRA-008 derivation and the `SEARXNG_API_USERNAME` input, and points RUN-0110, GDE-0110 and POL-0110 at the per-consumer users. The legacy password file stays on disk until the owner deletes it.
 - A 7-day watch compares the `UPSTREAM_RATE_LIMITED` share before and after; if it rises, roll back with `TOTAL = (10, 5, 2)`.
 - 2026-12-06: the owner accepted AC-0047 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"); the open items above move with their named owners.
+- 2026-12-07: the hermes 7 / openclaw 4 / agents 4 shares are live (E08), and the four agent htpasswd users exist since 03:19 UTC (TSK-0048 E14); claude-b got 200 through the pooled share.
 
 #### Handoff
 

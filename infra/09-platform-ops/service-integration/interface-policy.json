@@ -2437,6 +2437,125 @@
    ],
    "external": "none",
    "owner": "@buenhyden"
+  },
+  {
+   "id": "CL-CLAUDE-A",
+   "program": "Claude Code on server A (package lettering B)",
+   "host": "A",
+   "account": "not recorded",
+   "runtime": "not observed",
+   "trust": "HOME root CA (OS store on A)",
+   "dns": "/etc/hosts and the loopback dnsmasq on 127.0.0.1:5353",
+   "credentials": "names only, consumer `claude-b` (created 2026-12-07 03:18–03:19 UTC): SearXNG Basic user, Firecrawl and Crawl4AI gate bearers; $HOME/.config/hy-home/agent-credentials on A (not read)",
+   "uses": [
+    {
+     "interface": "searxng-gate/router/searxng-api",
+     "function": "web search through the gate, pooled agents share",
+     "status": "IMPLEMENTED_UNVERIFIED",
+     "evidence": "claude-b Basic user 200, 78 results, diagnostic 527e865f93004bcdb308cd2a10122927; owner curl probe 2026-12-07 03:25:44 UTC, not a run by the client itself (SPEC-0276 TSK-0048)"
+    },
+    {
+     "interface": "firecrawl-gate/router/firecrawl-api",
+     "function": "search, scrape and map through the gate (expiry 2027-03-06)",
+     "status": "IMPLEMENTED_UNVERIFIED",
+     "evidence": "claude-b bearer /v2/scrape 200 success, diagnostic 6dc5bc95dada48708804affa63f399b6; owner curl probe 2026-12-07 03:25:44 UTC, not a run by the client itself (SPEC-0276 TSK-0048)"
+    },
+    {
+     "interface": "crawl4ai-gate/router/crawl4ai-api",
+     "function": "crawl through the gate, profile static",
+     "status": "IMPLEMENTED_UNVERIFIED",
+     "evidence": "claude-b bearer /crawl static 200, diagnostic 663ba48a2c6946a1b954ffc67bcfe0ed; owner curl probe 2026-12-07 03:25:44 UTC, not a run by the client itself (SPEC-0276 TSK-0048)"
+    }
+   ],
+   "external": "none recorded",
+   "owner": "@buenhyden"
+  },
+  {
+   "id": "CL-CODEX-A",
+   "program": "Codex on server A (package lettering B)",
+   "host": "A",
+   "account": "not recorded",
+   "runtime": "not observed",
+   "trust": "HOME root CA (OS store on A)",
+   "dns": "/etc/hosts and the loopback dnsmasq on 127.0.0.1:5353",
+   "credentials": "names only, consumer `codex-b` (created 2026-12-07 03:18–03:19 UTC): SearXNG Basic user, Firecrawl and Crawl4AI gate bearers; $HOME/.config/hy-home/agent-credentials on A (not read)",
+   "uses": [
+    {
+     "interface": "searxng-gate/router/searxng-api",
+     "function": "web search through the gate, pooled agents share",
+     "status": "NOT_RUN"
+    },
+    {
+     "interface": "firecrawl-gate/router/firecrawl-api",
+     "function": "search, scrape and map through the gate (expiry 2027-03-06)",
+     "status": "NOT_RUN"
+    },
+    {
+     "interface": "crawl4ai-gate/router/crawl4ai-api",
+     "function": "crawl through the gate, profile static",
+     "status": "NOT_RUN"
+    }
+   ],
+   "external": "none recorded",
+   "owner": "@buenhyden"
+  },
+  {
+   "id": "CL-CLAUDE-B",
+   "program": "Claude Code on server B (package lettering A)",
+   "host": "B",
+   "account": "not recorded",
+   "runtime": "not observed",
+   "trust": "HOME root CA (Windows Root store, NET-W03-H03)",
+   "dns": ".hy.home.arpa through the LAN DNS on 192.168.0.13",
+   "credentials": "names only, consumer `claude-a` (created 2026-12-07 03:18–03:19 UTC): SearXNG Basic user, Firecrawl and Crawl4AI gate bearers; copied by the owner to a current-user-only folder on B by scp 2026-12-07, A copy deleted (SPEC-0276 TSK-0048 E15) (not read)",
+   "uses": [
+    {
+     "interface": "searxng-gate/router/searxng-api",
+     "function": "web search through the gate, pooled agents share",
+     "status": "NOT_RUN"
+    },
+    {
+     "interface": "firecrawl-gate/router/firecrawl-api",
+     "function": "search, scrape and map through the gate (expiry 2027-03-06)",
+     "status": "NOT_RUN"
+    },
+    {
+     "interface": "crawl4ai-gate/router/crawl4ai-api",
+     "function": "crawl through the gate, profile static",
+     "status": "NOT_RUN"
+    }
+   ],
+   "external": "none recorded",
+   "owner": "@buenhyden"
+  },
+  {
+   "id": "CL-CODEX-B",
+   "program": "Codex on server B (package lettering A)",
+   "host": "B",
+   "account": "not recorded",
+   "runtime": "not observed",
+   "trust": "HOME root CA (Windows Root store, NET-W03-H03)",
+   "dns": ".hy.home.arpa through the LAN DNS on 192.168.0.13",
+   "credentials": "names only, consumer `codex-a` (created 2026-12-07 03:18–03:19 UTC): SearXNG Basic user, Firecrawl and Crawl4AI gate bearers; copied by the owner to a current-user-only folder on B by scp 2026-12-07, A copy deleted (SPEC-0276 TSK-0048 E15) (not read)",
+   "uses": [
+    {
+     "interface": "searxng-gate/router/searxng-api",
+     "function": "web search through the gate, pooled agents share",
+     "status": "NOT_RUN"
+    },
+    {
+     "interface": "firecrawl-gate/router/firecrawl-api",
+     "function": "search, scrape and map through the gate (expiry 2027-03-06)",
+     "status": "NOT_RUN"
+    },
+    {
+     "interface": "crawl4ai-gate/router/crawl4ai-api",
+     "function": "crawl through the gate, profile static",
+     "status": "NOT_RUN"
+    }
+   ],
+   "external": "none recorded",
+   "owner": "@buenhyden"
   }
  ]
 }
