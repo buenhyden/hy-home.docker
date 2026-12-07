@@ -1,6 +1,6 @@
 ---
 title: "Hermes Move to Windows Task"
-version: "0.15.7"
+version: "0.15.8"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -51,6 +51,20 @@ On 2026-12-04 (KST) the user asked, in this chat, to move and reinstall the Herm
 #### Execution Log
 
 ##### Work Performed
+
+###### Multi-export evidence model, 2026-12-07
+
+The latest handoff asks for separate report and used-reference ACK conditions.
+A tests-only classifier now distinguishes synthetic ready, waiting, held,
+conflict and unobserved outcomes for a supplied required Export ID set. It is
+not connected to the existing single-ACK reservation model, n8n, Gateway or
+Vault. The identities, authentication, required-list source, observation
+completeness, freshness and state precedence remain proposed rather than
+provider-agreed. The Windows Vault year/month path is receiver-internal and
+does not change Export format; read and ACK permissions remain separate. A
+different scheduled account needs a native check of current-user DPAPI access.
+The independent security review found no blocking issue; simultaneous held
+and conflict conditions have only a synthetic priority, not an agreed contract.
 
 ###### Queue parser and follow-up review, 2026-12-07
 
@@ -187,6 +201,7 @@ Source: the pinned API commit `7666c1f9ae8720a6bba271e0f60b6a217f8a5210` (tag v2
 | E41 | AC-0038 | W37 | automated | Same working tree, 2026-12-07 | Python 3.12 locked temporary venv; stdlib trace, temporary SQLite and fake sink | `/tmp/hermes-crypto-502/bin/python -m trace --count --missing --summary --coverdir /tmp/hermes-email-coverage --module unittest discover -s infra/07-workflow/n8n/workloads/hermes-blog-ingestion/tests -p test_email_consumer_model.py` | 0 | PASS | Eight synthetic tests passed; trace reports 100% of 79 executable model lines. This is model coverage, not production n8n, Gmail or restore acceptance | false | - |
 | E42 | AC-0038 | W37 | automated | Working tree based on `ebafc34a3`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `python3 scripts/validation/check-p11-hermes.py` | 0 | PASS | 555 tests with 10 skips; cache-only E2E contract 1/1 PASS. The flat response and ten-page starvation regressions pass in synthetic fixtures; actual Gateway response, fairness and Windows runtime remain unobserved | false | - |
 | E43 | AC-0038 | W37 | automated | Working tree based on `41dda0c4b`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 556 tests with 10 skips; cache-only E2E contract 1/1 PASS. The queue nesting regression failed before the fix and passes afterward. Windows runtime, loopback fixtures, supplementary group and promtool remain outside this gate run | false | - |
+| E44 | AC-0038 | W37 | automated | Working tree based on `227b9f620`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 558 tests with 10 skips; cache-only E2E contract 1/1 PASS. The new multi-export classifier tests use synthetic evidence only and do not test provider authentication, real ACKs or n8n execution | false | - |
 | E01 | AC-0038 | W37 | review | Branch `feat/hermes-windows-move` at `bcef2534b` | graphify query, git grep, interface ledger read | Inventory of Hermes host coupling | 0 | PASS | The inventory table above | true | - |
 | E02 | AC-0038 | W37 | automated | Branch with phase 1 | Python 3.12 (.venv) | `check-interface-policy.py`; compose-baseline, interface-policy, Wiki access and consumer suites; the workload route tests; `check-wiki-access.py`, `check-wiki-consumer.py`; document metadata | 0 | PASS | 0 violations; route-auth map and GDE-0079 agree | true | - |
 | E06 | AC-0038 | W37 | observation | Server B 192.168.0.22, after the apply in E03 | Owner-run `b-acceptance.ps1`; Traefik access log on A | `.\b-acceptance.ps1`; B's requests to the webhook and `hermes-otlp` | 0 | PASS | 69 PASS, 0 FAIL, including `hermes-otlp` 401, the webhook 403 within 401/403, the retired dashboard 404 and the A-only attestation routes 403; the log shows B's webhook POST reached n8n (`10.250.1.136:5678`) and was refused by n8n header auth, and B's OTLP POST reached Alloy 4320 and got 401 | true | - |

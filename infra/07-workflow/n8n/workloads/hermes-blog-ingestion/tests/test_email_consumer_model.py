@@ -7,7 +7,7 @@ import threading
 import unittest
 from pathlib import Path
 
-from email_consumer_model import CandidateError, Model
+from email_consumer_model import CandidateError, Model, candidate_state
 
 JOB = "synthetic-job"
 RUN = "synthetic-run"
@@ -34,12 +34,49 @@ def evidence():
     )
 
 
+def observed(gateway, required, acks):
+    return candidate_state(gateway, "report", required, acks, complete=True, held=False)
+
+
 class EmailModelTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.path = Path(self.temp.name) / "synthetic.sqlite3"
         self.model = Model(self.path)
+
+    def test_multiple_exports_require_every_selected_ack(self):
+        gateway, ack = evidence()
+        report = dict(ack, export_id="report")
+        reference = dict(ack, export_id="reference")
+        required = {"report", "reference"}
+        self.assertEqual(observed(gateway, required, [report, reference]), "ready")
+        self.assertEqual(observed(gateway, required, [reference]), "waiting")
+        self.assertEqual(observed(gateway, required, [report]), "waiting")
+        self.assertEqual(observed(gateway, {"report"}, [report]), "ready")
+
+    def test_multiple_export_evidence_fails_closed(self):
+        gateway, ack = evidence()
+        report = dict(ack, export_id="report")
+        wrong = dict(report, sha256="a" * 64)
+        self.assertEqual(observed(gateway, {"report"}, [wrong]), "conflict")
+        self.assertEqual(observed(gateway, {"report"}, [report, wrong]), "conflict")
+        self.assertEqual(
+            candidate_state(gateway, "report", {"report"}, [], complete=False),
+            "unobserved",
+        )
+        self.assertEqual(
+            candidate_state(
+                gateway, "report", {"report"}, [report], complete=True, held=True
+            ),
+            "held",
+        )
+        self.assertEqual(
+            candidate_state(gateway, "report", {"report"}, [report], complete=True),
+            "unobserved",
+        )
+        self.assertEqual(observed(gateway, set(), []), "unobserved")
+        self.assertEqual(observed(gateway, {"reference"}, []), "unobserved")
 
     def test_gateway_and_ack_fields_must_match_exact_run_and_hash(self):
         for field, value in (

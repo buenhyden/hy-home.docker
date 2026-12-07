@@ -9,6 +9,53 @@ class CandidateError(ValueError):
     pass
 
 
+def candidate_state(
+    gateway, report_export, required, acks, *, complete=False, held=None
+):
+    """Classify synthetic evidence only; this is not a provider contract."""
+    if (
+        complete is not True
+        or not isinstance(required, set)
+        or not isinstance(report_export, str)
+        or not report_export
+        or report_export not in required
+    ):
+        return "unobserved"
+    if held is True:
+        return "held"
+    if held is not False:
+        return "unobserved"
+    if not isinstance(gateway, dict) or not isinstance(acks, list):
+        return "unobserved"
+    keys = ("job", "run", "report_id", "sha256")
+    if (
+        any(not isinstance(gateway.get(k), str) or not gateway[k] for k in keys)
+        or not re.fullmatch(r"[0-9a-f]{64}", gateway["sha256"])
+        or any(not isinstance(item, str) or not item for item in required)
+    ):
+        return "conflict"
+    if gateway.get("persisted") is not True:
+        return "waiting"
+    seen = {}
+    for ack in acks:
+        if not isinstance(ack, dict):
+            return "conflict"
+        export_id = ack.get("export_id")
+        if (
+            not isinstance(export_id, str)
+            or not export_id
+            or any(ack.get(k) != gateway[k] for k in keys)
+            or (export_id in seen and seen[export_id] != ack)
+        ):
+            return "conflict"
+        seen[export_id] = ack
+    return (
+        "ready"
+        if all(seen.get(item, {}).get("acknowledged") is True for item in required)
+        else "waiting"
+    )
+
+
 class Model:
     """Model the proposed delivery boundary using an isolated SQLite ledger."""
 
