@@ -566,8 +566,8 @@
    "consumers": [
     "Hermes on server B (native Windows, CL-HERMES-B)"
    ],
-   "auth": "Source allowlist HERMES_WEBHOOK_SOURCE_IP/32 (server B) and, until the cutover, HOST_LAN_BIND_IP/32 (server A), plus n8n header auth; POST only",
-   "b_access": "Research-report webhook from Hermes on B (SPEC-0276 TSK-0036); host processes on A stay admitted only until the cutover",
+   "auth": "Source allowlist HERMES_WEBHOOK_SOURCE_IP/32 (server B) plus n8n header auth; POST only. Host A's transitional HOST_LAN_BIND_IP/32 was removed by HERMES-MOVE-H01 (SPEC-0276 TSK-0047)",
+   "b_access": "Research-report webhook from Hermes on B (SPEC-0276 TSK-0036); no sender remains on A",
    "status": "HANDOFF",
    "handoff": [
     "HERMES-MOVE-H01"
