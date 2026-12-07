@@ -101,7 +101,7 @@ class GatewayReader:
                     raise ValueError("queue_shape")
                 ids = [entry["report_id"] for entry in data["items"]]
                 following = data["next_after"]
-            except (ValueError, KeyError, TypeError):
+            except (ValueError, KeyError, TypeError, RecursionError):
                 raise GatewayError("queue_shape") from None
             yield from ids
             if following is None:
@@ -117,8 +117,12 @@ class GatewayReader:
         status, body = self._get(f"/v1/ingestions/{report_id}/request")
         if status == 200:
             return body
-        if status == 409 and b"REPORT_QUARANTINED" in body:
-            return None
+        if status == 409:
+            try:
+                if _strict_json(body) == {"error": "REPORT_QUARANTINED"}:
+                    return None
+            except (ValueError, UnicodeError, RecursionError):
+                pass
         raise GatewayError("request_status")
 
 

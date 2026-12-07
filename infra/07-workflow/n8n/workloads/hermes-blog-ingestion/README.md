@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.4.1"
+version: "1.4.8"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -66,6 +66,9 @@ Blog-data `main`은 이미지·배포 기준으로 쓰지 않습니다. 영속 �
 역사적 운영 기록은 `SPEC-0204-TSK-0022`가 보존하고, 현재 P11 소스·격리 증거와
 잔여 인계는 `SPEC-0212-TSK-0050`이 소유합니다. 다섯 경계(직접 토큰, Publisher
 서명, 독립 Attester, Gateway durable receipt, Windows ACK)는 서로 대신할 수 없습니다.
+위 표의 미실행 항목은 해당 검증 당시의 범위입니다. 후속 작업에는 2026-11-25의
+Export 2.0 ACK와 2026-12-05 Windows B 제출 기록이 있으며, 현재 운영 상태나 이
+변경의 배포를 증명하지는 않습니다.
 
 ###### Scope
 <!-- core-payload-level:4 -->
@@ -105,6 +108,52 @@ Blog-data `main`은 이미지·배포 기준으로 쓰지 않습니다. 영속 �
 | OTLP/HTTP `POST https://hermes-otlp.hy.home.arpa/v1/metrics` | Hermes 플러그인 | Alloy `hermes` 수신기 → Prometheus | 같은 네 series를 OTLP JSON(gauge, counter는 누적 단조 sum, 단위 없음)으로 `service.name=hermes-research`와 `Authorization: Bearer`(`secrets/hermes-otlp.token`)를 붙여 한 번 보낸다. | 토큰 파일이 없거나 비공개가 아니면 보내지 않으며 실패는 도구 결과를 바꾸지 않고 재시도·로그가 없다. |
 | Crawl4AI gate `POST https://crawl4ai.hy.home.arpa/crawl` | `crawl4ai-gate` | `collect_research_source`의 open-web 대체 수집 | 본문은 `{"urls": [url], "profile_id": "static"}`뿐이고 `Authorization: Bearer`(`secrets/crawl4ai-gate.token`)로 `crawl4ai-gate-result/1`을 받는다. | 재시도하지 않으며 gate 오류(`web-access-error/1`)나 `FAILED` 결과는 원래 직접 수집 실패로 보고한다. |
 
+플러그인은 실행별 수집 잠금 대기와 자식 프로세스의 직접·대체 수집에 같은 90초 예산을
+적용합니다. 남은 예산이 없으면 수집을 시작하지 않고, 자식이 시간 안에 끝나지 않으면
+종료·회수합니다. 잠금을 얻지 못하면 시도 횟수는 늘리지 않고, 기록 후 실패한 시도는
+원장에 남깁니다. 결과 크기와 원본 해시도 다시 검증합니다. 잠금 확인 주기와 프로세스
+생성·종료 등 운영체제 동작은 절대적인 전체 실행 시간 상한을 보장하지 않습니다.
+이 제한은 A Attester의
+별도 DNS 조회에는 적용되지 않습니다. Windows Job의 실제 종료 동작은 별도 네이티브
+검증이 필요합니다.
+
+###### 이메일 소비자 격리 설계와 합성 검증
+<!-- core-payload-level:4 -->
+
+이 설계는 기존 수집 workflow와 분리된 비활성 소비자를 위한 제안입니다. Gateway의
+영속 수신과 독립 Vault ACK가 같은 `job_id`, `run_id`, `source_sha256`에 결속된
+경우만 발송 후보로 삼습니다. 보고서 단위 ACK와 증거 형식은 합성 모델의 가정이며
+Blog-data의 버전 있는 읽기 전용 증거 계약과 여러 Export의 ACK 충족 기준은 미확정입니다.
+이 계약 없이는 실제 후보를 생성하거나 활성화하지 않습니다.
+
+합의에 앞선 합성 판정은 필수 보고서 Export와 발송 본문에서 사용하는 참고 Export의
+ID 집합을 별도로 받습니다. 성공적으로 완료된 조회에서 필수 ACK가 빠지면 `waiting`,
+명시적 보류는 `held`, 식별자·해시 또는 중복 증거 충돌은 `conflict`, 필수 목록이나
+조회·보류 상태를 확인할 수 없으면 `unobserved`로 구분합니다. 필수 항목이 모두 일치할
+때만 합성 `ready`입니다. 보고서 원본 SHA와 각 Export의 파일 SHA는 서로 다른 값입니다.
+상태 우선순위, 필수 목록의 발급자, 증거 인증·최신성과 조회의 완전성은 Blog-data와
+합의해야 합니다. 이 판정 함수는 기존 단일 ACK 예약 모델에 연결되지 않았으며 실제
+발송 허용 판정이나 실서비스 API가 아닙니다.
+
+Windows Vault의 연월별 경로는 수신기 내부 경로이며 Export 형식 변경이 아닙니다.
+`export_read`와 `export_ack`를 분리하고 현재 사용자 범위 DPAPI를 유지합니다. 예약
+실행 계정을 바꿀 때는 새 계정의 복호화 가능성을 Windows에서 별도로 확인해야 합니다.
+
+독립 발송 원장은 동일 발송 키의 원자적 claim과 발송 전 영속 예약을 보장하고,
+원문 SHA와 발송 본문 SHA를 따로 보존합니다. 발송 수락 뒤 ACK 실패, 응답 유실,
+중단 또는 복원 중 불명확한 결과는 `unknown`으로 격리해 자동 재발송하지 않습니다.
+복원 전에 이전 발송자의 종료를 외부에서 확인해야 하며 원장만으로 이를 증명하지
+않습니다. 발송 예약 이전의 오래된 백업에는 발송 이력이 없으므로, 복원 시에는
+롤백되지 않는 외부 이력과 대조하기 전까지 재개하지 않습니다. 합성 모델은 이
+외부 대조나 발송자 차단을 구현하지 않습니다. 수신처는 별도 승인된 고정 route로만 정하고 원문·모델·Gateway 응답에서
+가져오지 않습니다. 기존 DEV notifier의 DB·자격·노드를 전용하지 않습니다.
+
+`tests/email_consumer_model.py`와 시험은 임시 SQLite와 가짜 발송 대상만 쓰는 합성
+모델입니다. 실제 Gateway/Windows ACK, n8n Worker 권한·peer 거부, Gmail 권한·배달,
+운영 복원이나 정확히 한 번의 외부 배달을 증명하지 않습니다. 연구 데이터 소유자,
+독립 QA, 저장소·권한·고정 route와 실제 연결은 별도 결정과 검증이 필요합니다.
+두 합성 입력의 값 일치도 ACK 발급자의 독립성이나 인증을 증명하지 않습니다.
+
 ###### 운영자 파일
 <!-- core-payload-level:4 -->
 
@@ -120,8 +169,12 @@ Hermes는 새 토큰 파일 두 개를 준비해야 합니다.
 | `config/research-webhook-allowed-cidrs` | Webhook 목적지 주소 정책(기존) | 기존과 같음 | 제출하지 않음 |
 
 토큰 파일은 한 줄이며 4 KiB 이하입니다. Windows에서 상속된 다른 계정 읽기 권한
-(예: `CodexSandboxUsers`)이 남아 있으면 비공개가 아니므로 쓰지 않습니다. gate 주소는
-`CRAWL4AI_GATE_URL`(HTTPS만)로 바꿀 수 있습니다. 대체 수집은 예전 loopback 호출과 같은
+(예: `CodexSandboxUsers`)이 남아 있으면 비공개가 아니므로 쓰지 않습니다. 게이트 주소는
+`https://crawl4ai.hy.home.arpa/crawl`로 고정합니다. 기존
+`CRAWL4AI_GATE_URL`이 비어 있거나 이 주소와 정확히 같으면 기본 동작을 유지하며,
+다른 값은 토큰을 읽기 전에 거부합니다. 변경된 주소를 사용하던 Windows 설정은 배포
+전에 확인해야 합니다. 이 주소 제한은 DNS나 CA 설정 변경까지 방어하지 않습니다.
+대체 수집은 예전 loopback 호출과 같은
 대기(`domcontentloaded`, cache bypass)인 `static` profile을 쓰며 페이지 제한은 gate의 20초입니다.
 예전 `127.0.0.1:11235`와 `.env`의 `CRAWL4AI_API_TOKEN`은 더 읽지 않습니다.
 
@@ -404,13 +457,19 @@ python3 -I -m publisher.cli attest-queue \
 - 원본 가져오기는 SSRF 방어를 거칩니다. https만, 사용자 정보와 홈 영역 이름 금지,
   해석된 주소가 모두 전역 라우팅 가능해야 하며 검증한 IP로만 연결합니다. 크기 2 MiB,
   리다이렉트 5회, 전체 20초로 제한하고 끌 수 있는 스위치는 없습니다.
+  IPv4·IPv6 멀티캐스트도 직접 주소, DNS 응답과 리다이렉트에서 거부합니다.
 - 검사는 필수 필드, `source_quotes` 1~3개(정규화 후 20자 이상)가 페이지 본문에 있는지,
   제목·본문의 숫자와 고유명이 원본에 있는지입니다. 하나라도 실패한 항목은 `held`
   (`SOURCE_UNVERIFIED`)이며 승인되지 않은 작업은 항목 전부가 보류됩니다.
 - 일시 실패(통신·5xx 등)는 최초 시도 후 6시간까지 다음 실행에서 재시도하고 그 뒤
   미확인으로 확정합니다. 서명한 본문은 전송 전에 저장하므로 응답을 잃어도 같은
-  바이트를 다시 보내며 Gateway는 200 중복으로 응답합니다. 격리된 보고서(409
-  `REPORT_QUARANTINED`)는 건너뜁니다.
+  바이트를 다시 보내며 Gateway는 200 중복으로 응답합니다. 격리된 보고서는 상태가
+  409이고 본문의 JSON 객체가 `{"error":"REPORT_QUARANTINED"}`와 같은 경우에만 건너뜁니다. 이는 고정
+  응답 스키마 기준이며 실제 운영 Gateway의 해당 응답은 별도 확인이 필요합니다.
+- 대기열은 실행마다 처음부터 최대 10페이지를 읽습니다. 앞쪽의 로컬 종결 항목이
+  계속 남으면 뒤의 보고서가 밀릴 수 있고, 격리 해제된 항목의 로컬 `skipped` 상태도
+  자동으로 해제되지 않습니다. 안정적인 순번·종결 처리·재시도·격리 해제와 복원
+  계약은 Blog-data와 정해야 합니다. 현재 페이지 커서를 장기 저장하지 않습니다.
 - 증거(항목별 결과·코드·응답 SHA-256·확인 시각)는 보고서마다 `--evidence-dir`에,
   진행 상태는 `--state-dir`에 0600 파일로 둡니다.
 - 실행 단위는 `deploy/hermes-attester.service`(oneshot)와 `.timer`입니다. 비밀은

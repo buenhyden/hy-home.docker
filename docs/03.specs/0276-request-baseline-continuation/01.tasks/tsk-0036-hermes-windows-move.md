@@ -1,6 +1,6 @@
 ---
 title: "Hermes Move to Windows Task"
-version: "0.15.3"
+version: "0.21.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -51,6 +51,245 @@ On 2026-12-04 (KST) the user asked, in this chat, to move and reinstall the Herm
 #### Execution Log
 
 ##### Work Performed
+
+###### Exact token-home traversal, 2026-12-07
+
+Independent read-only re-review found two remaining home-path mismatches:
+lexical `abspath` collapsed `..` before POSIX symlink traversal, and a Windows
+resolved home containing literal variable syntax could be expanded again in
+the child. Relative paths are now anchored without collapsing components; the
+Windows child passes its resolved token home directly to the token loader.
+Synthetic regressions cover both cases. Windows drive-relative homes that
+cannot be anchored to the current drive are refused; native Windows behavior
+and deployment remain unobserved.
+
+###### Supervised child explicit home, 2026-12-07
+
+Read-only PR review found that a Windows `HERMES_HOME` referring to another
+environment variable could expand differently after the child environment was
+filtered. Relative explicit homes could also resolve against the child's
+different working directory. The parent now resolves only the explicit home
+path before child startup and retains the size limit; it does not forward the
+referenced environment variable. Synthetic regressions cover both cases and
+expanded-length refusal. Native Windows behavior remains unobserved.
+
+###### Supervised child home suffix, 2026-12-07
+
+PR review found that the supervised child dropped `HERMES_DATA_DIR_SUFFIX`.
+On Windows, when `HERMES_HOME` is unset, this could make the child select a
+different Hermes home and miss the gate token. The child now preserves the
+suffix under the same environment size bound; a synthetic Windows-home test
+failed before the fix. Native Windows installation and execution remain
+unobserved.
+
+###### Windows deadline regression cases, 2026-12-07
+
+The Windows-only suite now includes a flat-bundle source child that must join
+its Job and reject loopback, a timed child that must be reaped, and a
+same-process Windows lock contention case that verifies no attempt is written
+before lock acquisition and that a later retry succeeds. The current Linux
+runner skips the native Windows modules. These additions are test cases, not
+evidence that Windows Job, ACL, lock or process cleanup has passed on the
+target Windows installation.
+
+###### Hermes Windows migration follow-up, 2026-12-07
+
+The owner-provided follow-up distinguishes the local source from an approved
+merge and asks for independent Windows bundle and A installation evidence.
+The cited cross-check reports starvation of a new report after 1,000 older
+quarantined entries in the candidate's ten-page limit; the live Gateway query
+and 409 response remain unobserved. The email evidence proposal requires the
+daily report's exact Export ID and manifest digest plus an independent Vault
+ACK, with referenced items required only under an agreed versioned policy.
+No provider contract, Mailpit execution or production sending is established.
+The earlier business #494, Firecrawl #516 and DevOps history must not be
+rerun or resent. A owns its existing observability; the existing A Grafana
+and Alertmanager path is the recommendation for Linux normal-state review.
+Only a newly submitted eligible 2026-12-08 scheduled report can be checked
+against the ledger after its exact identifiers arrive. The follow-up does not
+authorize deployment, operational tests, schedule changes or sending.
+
+###### Collection lock deadline, 2026-12-07
+
+The plugin now passes one monotonic deadline through run-lock acquisition and
+the supervised fetch. A busy or expired lock cannot start a fetch or write an
+attempt; after an attempt is recorded, an expired child budget keeps that
+attempt and permits the existing bounded retry. Non-finite budgets are refused.
+Lock polling, process creation, cleanup, and other OS operations mean this is
+not a strict wall-clock bound. Native Windows lock and Job behavior and the
+separate A Attester DNS path remain unobserved. Direct non-plugin callers keep
+their existing optional deadline behavior.
+
+###### Blog-data handoff, 2026-12-07
+
+The receiver's review requests a stable queue sequence and terminal/retry/
+restore contract, producer principals verified by the Gateway, and versioned
+read-only evidence binding persisted ingestion to independently issued ACKs
+for the required report and referenced exports. It distinguishes pending,
+held, conflict and unobserved states. Its checkout query may return quarantined
+rows; the SQL used by the live Gateway is not observed. Gateway `persisted`
+denotes the SQLite commit, not a Vault ACK. Verify the live flat quarantine
+response and the Publisher's successful-response/replay binding separately;
+the provided handoff does not authorize production probes or SMTP tests.
+
+###### Fixed Crawl4AI gate endpoint, 2026-12-07
+
+The user chose to permit only the default Crawl4AI gate address. An unset,
+empty or exactly matching `CRAWL4AI_GATE_URL` uses that address; all other
+values are refused before reading the bearer or opening a connection. This
+intentionally removes support for alternate gate URLs. Windows configuration
+and bundle rollout remain unobserved; an existing alternate setting would
+stop the fallback after deployment. Exact URL matching does not protect an
+environment in which DNS or trusted CA settings are independently compromised.
+
+###### Supervised plugin collection, 2026-12-07
+
+The plugin now injects a supervised source fetcher into the existing collection
+record flow. One child executes direct and fallback fetches; the parent uses a
+90-second budget, bounded IPC, process cleanup, and validates the returned
+URL, content length and digest. The bundle allowlist includes the helper.
+Synthetic tests cover process timeout, oversized output, failure preservation,
+hash mismatch, long configuration refusal and isolated bundle bootstrap. No
+native Windows process test or live service observation has been made. The
+following deadline design records its original unimplemented state; this
+implementation does not change the separate A Attester DNS path or the
+unresolved gate URL authorization policy.
+
+A later independent review found that the 90-second budget starts after
+`collect` acquires its per-run index lock. Lock contention is unbounded and
+sequential calls may accumulate wait time. A follow-up must choose and test a
+single deadline covering lock acquisition and child execution, preserving
+attempt accounting and release/recovery semantics. The local gate endpoint
+fix above addresses only the URL authorization portion of this review.
+
+###### Source collection deadline design, 2026-12-07
+
+The current gate's socket timeout does not limit a whole body read. A local
+socket-pair experiment with a 0.08-second socket timeout received eight bytes
+at 0.04-second intervals in 0.281 seconds. The restricted shell could create
+the pair but denied its send; the successful observation used an unrestricted
+local shell and did not contact a service. This isolates the socket behavior;
+it is not a live Crawl4AI measurement.
+
+Proposed implementation: while `collect` holds its run index lock, supervise
+the existing direct fetch and its single fallback together in an owned child.
+The parent must bound child execution, terminate and reap it on timeout or
+cancellation, and accept only a size-bounded, schema-checked result. The child
+must retain HTTPS, pinned vetted public addresses, no-proxy/no-redirect gate
+behavior, TLS verification, size limits and the original primary failure on
+fallback failure. `collect` already records one attempt before fetching; a
+timeout must not publish a receipt, roll back that attempt, or start another
+one silently. Process startup is outside the child communication
+timeout; Python does not guarantee that process creation itself is interruptible
+([Python subprocess](https://docs.python.org/3/library/subprocess.html#subprocess.run)).
+
+Do not copy the webhook child environment unchanged: the collection path uses
+`HERMES_INTERNAL_ZONE`, `CRAWL4AI_GATE_URL`, `HERMES_HOME` and potentially
+private CA configuration. Define and validate a minimal explicit configuration
+transfer without weakening the internal-zone or TLS rules. Do not put the gate
+token in argv, environment, logs, or an unbounded child response. Bound both
+IPC directions and revalidate the result and digest in the parent. Reuse the
+existing Linux parent-death/process-group and Windows Job patterns only after
+adapting their different endpoint and size contracts. Windows Job membership
+must be established before passing the token; its behavior needs native tests
+([Microsoft Job Objects](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects)).
+
+The independent security review also found that the current gate URL override
+accepts an arbitrary HTTPS host before attaching the bearer. If a principal can
+change that override without authorization to read the token, it could direct
+the bearer to another endpoint. Actual environment write permissions and
+exploitability are unobserved. The design must establish an operator-approved
+endpoint/authority policy before sending credentials, including how legitimate
+overrides work; do not weaken the webhook transport to accept this endpoint.
+
+Before implementation acceptance, test delayed DNS, slow headers, successful
+and HTTP-error body trickles, response and IPC limits, token non-disclosure,
+primary failure preservation, process creation and assignment failures,
+timeout/interrupt/parent death cleanup, lock release, bundle allowlists and
+native Windows cancellation. Select a deadline against actual caller scheduling
+and startup overhead instead of calling it a hard wall-clock limit. This
+plugin-only design would not fix the separate A Attester DNS path. It remains
+unimplemented; no runtime or Windows acceptance is claimed.
+
+###### Multi-export evidence model, 2026-12-07
+
+The latest handoff asks for separate report and used-reference ACK conditions.
+A tests-only classifier now distinguishes synthetic ready, waiting, held,
+conflict and unobserved outcomes for a supplied required Export ID set. It is
+not connected to the existing single-ACK reservation model, n8n, Gateway or
+Vault. The identities, authentication, required-list source, observation
+completeness, freshness and state precedence remain proposed rather than
+provider-agreed. The Windows Vault year/month path is receiver-internal and
+does not change Export format; read and ACK permissions remain separate. A
+different scheduled account needs a native check of current-user DPAPI access.
+The independent security review found no blocking issue; simultaneous held
+and conflict conditions have only a synthetic priority, not an agreed contract.
+
+###### Queue parser and follow-up review, 2026-12-07
+
+An excessively nested Gateway queue response raised an uncaught
+`RecursionError`. The reader now reports the existing `queue_shape` error;
+the regression reproduced the error before the fix. This is a local change,
+not an Attester deployment or a change to the Gateway contract.
+
+The Crawl4AI fallback's 60-second socket timeout is not a whole-request
+deadline. A slow response can retain the collection lock beyond it; name
+resolution also has no end-to-end deadline. A follow-up should design a
+supervised fetch process covering resolution, connection and response reads,
+preserve the existing size, TLS, credential and redirect boundaries, and
+verify cancellation and cleanup on both Linux and native Windows. Process
+creation itself needs an explicitly stated limit. No timeout fix is claimed.
+
+Next, Blog-data and A must agree on a stable queue sequence and terminal,
+retry, unquarantine and restore semantics before changing queue progression.
+Separately verify producer identity and the durability/idempotency of a
+successful attestation response. An email consumer remains a synthetic model
+until independent persisted and Vault ACK evidence, access separation and
+restore reconciliation are established.
+
+###### Gateway quarantine contract review, 2026-12-07
+
+The Blog-data handoff identified a regression in `ccf14e6e5`: the Attester
+accepted the nested synthetic example but rejected the flat error object in
+the pinned response schema. It now accepts only the strict flat
+`{"error":"REPORT_QUARANTINED"}` object on 409. Actual Gateway behavior remains
+unobserved. A synthetic two-run, ten-page queue test reproduces starvation;
+it does not fix fairness. Stable provider sequencing, terminal handling,
+retry preservation, unquarantine recovery and restore rules remain joint
+Blog-data/Attester work; the current SQLite rowid cursor is not persisted.
+
+###### Dependency remediation and isolated email design, 2026-12-07
+
+The owner requested remediation of the existing cryptography findings and an
+isolated email consumer design with synthetic validation. The Publisher and
+Attester lock now selects `cryptography==50.0.2`, within `>=50.0.2,<51`;
+the lock's hashed artifacts are preserved. The Linux and Windows x64 wheels
+were hash-checked, but native Windows installation and execution remain
+unobserved. The Windows research plugin bundle does not install this lock.
+
+The workload README records a proposed separate disabled email consumer.
+The tests-only model uses hypothetical matching Gateway and Vault ACK evidence,
+an independent temporary SQLite ledger and a synthetic sink. The provider's
+actual evidence and report-level ACK contract, production permissions,
+external sender fencing, n8n execution and Gmail delivery are not established
+by the model. No operational service, route, credential or recipient changed.
+An old backup from before a reservation can omit its send history; preventing
+duplicate delivery after that rollback needs non-rollback external history and
+reconciliation before resumption, which the model does not implement. Matching
+synthetic fields also does not authenticate independent evidence issuers.
+
+###### Source and receipt review, 2026-12-07
+
+The user requested a review and local repair of Hermes blog ingestion. At base
+`2f88246a3`, source fetching accepted multicast addresses because Python marks
+them global; n8n accepted malformed receipt IDs; and the Attester treated any
+409 body containing the quarantine text as terminal. The local fix rejects
+multicast after IPv4 mapping, validates the Gateway UUID shape, and reads the
+quarantine error code with the existing strict JSON parser. External research:
+[OWASP SSRF prevention](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html).
+No Gateway or Windows export contract is changed. Blog-data still owns the
+queue cursor/terminal acknowledgement or compaction contract and producer
+identity binding. Deployment and current Windows acceptance remain separate.
 
 ###### Inventory
 
@@ -110,6 +349,25 @@ Source: the pinned API commit `7666c1f9ae8720a6bba271e0f60b6a217f8a5210` (tag v2
 
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E33 | AC-0038 | W37 | automated | Working tree based on `2f88246a3`, source and receipt review | Python 3.12, Node VM, Ruff | Three focused unittest modules; full `unittest discover` in the available environment; Ruff check and format | 0 | PASS | Focused 88 tests pass; full discovery 546 tests pass with 10 skips; Ruff passes. New regressions failed before the fix. No Windows or live operation was tested | false | - |
+| E34 | AC-0038 | W37 | automated | Same working tree | Registered P11 gate | `python3 scripts/validation/check-p11-hermes.py` | 1 | ERROR | Temporary workload environment dependency installation failed before tests; the gate did not expose a detailed cause. The available-environment discovery in E33 does not replace this locked gate | false | - |
+| E35 | AC-0038 | W37 | automated | Same working tree, 2026-12-07 | Python 3.12; hash-locked workload dependencies installed in a temporary venv | `python3 scripts/validation/check-p11-hermes.py` | 0 | PASS | Locked P11 gate ran 546 tests with 10 skips and cache-only E2E contract 1/1 PASS. The original E34 installation failed because the restricted environment could not resolve the package index. Network-enabled install succeeded; its first host run was interrupted while Docker promtool did not return, and the gate was rerun with `/tmp/hermes-p11-locked-venv/bin/python` in the restricted environment. The skips include Windows modules, loopback fixtures, supplementary group and promtool; no live deployment was tested | false | E34 |
+| E36 | AC-0038 | W37 | automated | Existing workload lock at `2f88246a3`, 2026-12-07 | Temporary `pip-audit`; PyPI advisory service | `pip-audit --disable-pip --no-deps -r infra/07-workflow/n8n/workloads/hermes-blog-ingestion/requirements.lock` | 1 | FAIL | Audit reported seven entries for existing `cryptography==46.0.7`, including GHSA-537c-gmf6-5ccf; some PYSEC entries are repeated. This change does not update the lock or establish runtime exploitability. Dependency remediation and deployment need separate compatibility and operational checks | false | - |
+| E37 | AC-0038 | W37 | automated | Working tree based on `ccf14e6e5`; `cryptography==50.0.2` lock, 2026-12-07 | Temporary `pip-audit`; advisory service | `pip-audit --disable-pip --no-deps -r infra/07-workflow/n8n/workloads/hermes-blog-ingestion/requirements.lock` | 0 | PASS | No known vulnerabilities reported for the new lock. This does not establish the version installed on a live host | false | - |
+| E38 | AC-0038 | W37 | automated | Same working tree; Python 3.12 temporary hash-locked environment | P11 gate and synthetic email model | `python3 scripts/validation/check-p11-hermes.py` | 0 | PASS | 553 tests with 10 skips; cache-only E2E contract 1/1 PASS. The 10 skips include Windows modules, loopback fixtures, a supplementary group and promtool. The email model is synthetic only, not a native consumer or provider compatibility test | false | - |
+| E39 | AC-0038 | W37 | automated | Same lock; CPython 3.12 Linux and Windows x64 targets | pip `download --require-hashes --only-binary=:all:` and Linux temporary venv | Cross-platform wheel download and local Ed25519/PEM verification | 0 | PASS | Linux manylinux 2.28 and Windows x64 wheels match the lock; Linux 50.0.2 Ed25519 sign/verify and PEM load pass. Downloaded Windows wheels were not installed or run on Windows | false | - |
+| E40 | AC-0038 | W37 | automated | Same working tree after the stale-snapshot test | P11 gate in the locked Python 3.12 environment | `python3 scripts/validation/check-p11-hermes.py` | 0 | PASS | 554 tests with 10 skips; cache-only E2E contract 1/1 PASS. The synthetic stale-snapshot test demonstrates that external reconciliation is needed; it does not prove recovery safety. Separate host-local synthetic tests covered the skipped supplementary-group and loopback cases; Windows and promtool remained unrun | false | - |
+| E41 | AC-0038 | W37 | automated | Same working tree, 2026-12-07 | Python 3.12 locked temporary venv; stdlib trace, temporary SQLite and fake sink | `/tmp/hermes-crypto-502/bin/python -m trace --count --missing --summary --coverdir /tmp/hermes-email-coverage --module unittest discover -s infra/07-workflow/n8n/workloads/hermes-blog-ingestion/tests -p test_email_consumer_model.py` | 0 | PASS | Eight synthetic tests passed; trace reports 100% of 79 executable model lines. This is model coverage, not production n8n, Gmail or restore acceptance | false | - |
+| E42 | AC-0038 | W37 | automated | Working tree based on `ebafc34a3`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `python3 scripts/validation/check-p11-hermes.py` | 0 | PASS | 555 tests with 10 skips; cache-only E2E contract 1/1 PASS. The flat response and ten-page starvation regressions pass in synthetic fixtures; actual Gateway response, fairness and Windows runtime remain unobserved | false | - |
+| E43 | AC-0038 | W37 | automated | Working tree based on `41dda0c4b`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 556 tests with 10 skips; cache-only E2E contract 1/1 PASS. The queue nesting regression failed before the fix and passes afterward. Windows runtime, loopback fixtures, supplementary group and promtool remain outside this gate run | false | - |
+| E44 | AC-0038 | W37 | automated | Working tree based on `227b9f620`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 558 tests with 10 skips; cache-only E2E contract 1/1 PASS. The new multi-export classifier tests use synthetic evidence only and do not test provider authentication, real ACKs or n8n execution | false | - |
+| E45 | AC-0038 | W37 | automated | Working tree based on `9bd729630`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 569 tests with 10 skips; cache-only E2E contract 1/1 PASS. Supervised child, bounded output and flat-bundle bootstrap use synthetic inputs; Windows native execution and live services remain unobserved | false | - |
+| E46 | AC-0038 | W37 | automated | Working tree based on `b5266c6ce`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 569 tests with 10 skips; cache-only E2E contract 1/1 PASS. The fixed gate endpoint regression fails before the fix and verifies rejection before token access and connection; Windows and live endpoint remain unobserved | false | - |
+| E47 | AC-0038 | W37 | automated | Working tree based on `566ab6f4a`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 578 tests with 10 skips; cache-only E2E contract 1/1 PASS. An added receipt-absence assertion was subsequently run in its focused test. Windows native lock/Job behavior remains unobserved | false | - |
+| E48 | AC-0038 | W37 | automated | Working tree based on `103ae19b0`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 578 tests with 10 skips; cache-only E2E contract 1/1 PASS. Windows-only modules, including the new regression cases, were skipped; no native Windows result is claimed | false | - |
+| E49 | AC-0038 | W37 | automated | Working tree based on `a3051ae61`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 579 tests with 10 skips; cache-only E2E contract 1/1 PASS. The suffix regression failed before the fix and passes with a synthetic Windows home; native Windows remains unobserved | false | - |
+| E50 | AC-0038 | W37 | automated | Working tree based on `dab938113`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 583 tests with 10 skips; cache-only E2E contract 1/1 PASS. Explicit-home expansion and parent working directory behavior are synthetic; native Windows remains unobserved | false | - |
+| E51 | AC-0038 | W37 | automated | Working tree based on `bfc0d78a9`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 588 tests with 10 skips; cache-only E2E contract 1/1 PASS. Symlink traversal, Windows root-relative anchoring and no second expansion use synthetic tests; native Windows remains unobserved | false | - |
 | E01 | AC-0038 | W37 | review | Branch `feat/hermes-windows-move` at `bcef2534b` | graphify query, git grep, interface ledger read | Inventory of Hermes host coupling | 0 | PASS | The inventory table above | true | - |
 | E02 | AC-0038 | W37 | automated | Branch with phase 1 | Python 3.12 (.venv) | `check-interface-policy.py`; compose-baseline, interface-policy, Wiki access and consumer suites; the workload route tests; `check-wiki-access.py`, `check-wiki-consumer.py`; document metadata | 0 | PASS | 0 violations; route-auth map and GDE-0079 agree | true | - |
 | E06 | AC-0038 | W37 | observation | Server B 192.168.0.22, after the apply in E03 | Owner-run `b-acceptance.ps1`; Traefik access log on A | `.\b-acceptance.ps1`; B's requests to the webhook and `hermes-otlp` | 0 | PASS | 69 PASS, 0 FAIL, including `hermes-otlp` 401, the webhook 403 within 401/403, the retired dashboard 404 and the A-only attestation routes 403; the log shows B's webhook POST reached n8n (`10.250.1.136:5678`) and was refused by n8n header auth, and B's OTLP POST reached Alloy 4320 and got 401 | true | - |

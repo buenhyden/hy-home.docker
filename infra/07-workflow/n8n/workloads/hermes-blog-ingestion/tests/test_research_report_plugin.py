@@ -1425,6 +1425,16 @@ class RetryAndRedriveTests(unittest.TestCase):
 
 
 class P11CollectionToolTests(unittest.TestCase):
+    def test_fetcher_passes_remaining_deadline_to_supervisor(self):
+        import source_transport
+
+        with (
+            mock.patch.object(tools.time, "monotonic", return_value=96),
+            mock.patch.object(source_transport, "fetch") as fetch,
+        ):
+            tools._source_fetcher(100)("https://example.org/a")
+        fetch.assert_called_once_with("https://example.org/a", timeout=4)
+
     def test_missing_schedule_is_rejected_before_fetch(self):
         collect = mock.Mock()
         with (
@@ -1578,6 +1588,11 @@ class P11CollectionToolTests(unittest.TestCase):
                 source_collection.source_fetch, "fetch", return_value=fetch_result
             ) as fetch,
             mock.patch.object(
+                tools,
+                "_source_fetcher",
+                return_value=source_collection._fetch_with_fallback,
+            ),
+            mock.patch.object(
                 tools.webhook_transport, "post", return_value=response
             ) as post,
         ):
@@ -1616,6 +1631,11 @@ class P11CollectionToolTests(unittest.TestCase):
             mock.patch.object(
                 source_collection.source_fetch, "fetch", side_effect=failure
             ) as fetch,
+            mock.patch.object(
+                tools,
+                "_source_fetcher",
+                return_value=source_collection._fetch_with_fallback,
+            ),
         ):
             result = json.loads(
                 tools.handle_collect_source(
@@ -1633,6 +1653,25 @@ class ReceiptPairingTests(unittest.TestCase):
     """Plugin 0.4.5: items pair with their collected page by item_id."""
 
     SENTENCE = "Example released version 2.1 of its build tool on 31 October."
+
+    def test_collect_uses_supervised_fetcher(self):
+        fetcher = object()
+        with (
+            mock.patch.object(tools, "_CTX", CronRun()),
+            mock.patch.object(
+                tools, "_source_fetcher", return_value=fetcher
+            ) as create_fetcher,
+            mock.patch.object(
+                source_collection, "collect", return_value={"ok": True}
+            ) as collect,
+        ):
+            tools.handle_collect_source(
+                {"item_id": "item-1", "source_url": "https://example.org/article"}
+            )
+        self.assertIs(collect.call_args.kwargs["fetcher"], fetcher)
+        self.assertEqual(
+            create_fetcher.call_args.args[0], collect.call_args.kwargs["deadline"]
+        )
 
     def setUp(self):
         source_dir = tempfile.TemporaryDirectory()
@@ -1685,6 +1724,11 @@ class ReceiptPairingTests(unittest.TestCase):
                 clear=False,
             ),
             mock.patch.object(source_collection.source_fetch, "fetch", fetch),
+            mock.patch.object(
+                tools,
+                "_source_fetcher",
+                return_value=source_collection._fetch_with_fallback,
+            ),
             mock.patch.object(tools.webhook_transport, "post", post),
         ):
             patch.start()
