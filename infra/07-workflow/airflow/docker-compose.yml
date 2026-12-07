@@ -361,6 +361,10 @@ services:
     group_add:
       - '${SECRETS_GID:-1000}'
     mem_limit: 384m
+    # The minute `airflow jobs check` health probe imports the CLI inside this
+    # cgroup; at the template's 0.50 CPU it was throttled 500 s in 110 min
+    # (SPEC-0276-TSK-0045). The limit is raised; the reservation stays.
+    cpus: "1.00"
     # Reservation (measured; capped at the limit; SPEC-0263-TSK-0002 Measurements).
     deploy:
       resources:

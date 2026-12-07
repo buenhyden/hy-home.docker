@@ -302,6 +302,204 @@ class AccountingTests(unittest.TestCase):
                 rate.collect(Path(tmp), "t1", ("sda",))
 
 
+SSD, DM, HDD = "8:0", "252:0", "8:16"
+BLOCK = {
+    SSD: {"name": "sda", "disk": SSD, "rotational": False},
+    DM: {"name": "dm-0", "disk": SSD, "rotational": False},
+    HDD: {"name": "sdb", "disk": HDD, "rotational": True},
+}
+
+
+def _v3(snap: dict[str, str], containers: dict, host: dict) -> dict[str, str]:
+    doc = {"block": BLOCK, "containers": containers, "host": host}
+    return {**snap, "devices": json.dumps(doc)}
+
+
+def _host(root: int, user: int, system: int, k3s: int) -> dict:
+    return {
+        "/": {SSD: root * GB, DM: root * GB},
+        "user.slice": {SSD: user * GB},
+        "system.slice": {SSD: system * GB},
+        "system.slice/k3s.service": {SSD: k3s * GB},
+    }
+
+
+def _pair(prom_ssd: int, loki_hdd: int) -> tuple[dict[str, str], dict[str, str]]:
+    rows0 = {"prometheus": (STARTED, 0), "loki": (STARTED, 0)}
+    rows1 = {
+        "prometheus": (STARTED, 2 * prom_ssd * GB),
+        "loki": (STARTED, loki_hdd * GB),
+    }
+    t0 = _v3(
+        _snap(T0, 0, rows0),
+        {"prometheus": {SSD: 0, DM: 0}, "loki": {HDD: 0}},
+        _host(0, 0, 0, 0),
+    )
+    t1 = _v3(
+        _snap(T1, 10 * GB, rows1),
+        # dm-0 repeats the SSD line: the same bytes must not count twice.
+        {
+            "prometheus": {SSD: prom_ssd * GB, DM: prom_ssd * GB},
+            "loki": {HDD: loki_hdd * GB},
+        },
+        _host(30, 10, 12, 4),
+    )
+    return t0, t1
+
+
+class PerDeviceTests(unittest.TestCase):
+    def test_dm_line_is_not_added_to_its_disk(self) -> None:
+        t0, t1 = _pair(2, 1)
+        prom = rate.compare(t0, t1, ssd_device="sda", **SMART)["stores"]["prometheus"]
+        self.assertEqual(prom["ssd_bytes"], 2 * GB)
+        self.assertEqual(prom["hdd_bytes"], 0)
+        self.assertEqual(prom["bytes_bound"], "exact")
+
+    def test_stores_split_into_ssd_and_hdd(self) -> None:
+        t0, t1 = _pair(2, 1)
+        loki = rate.compare(t0, t1, ssd_device="sda", **SMART)["stores"]["loki"]
+        self.assertEqual((loki["ssd_bytes"], loki["hdd_bytes"]), (0, GB))
+        self.assertEqual(loki["hdd_bytes_per_day"], GB)
+
+    def test_unclassified_device_marks_upper_bound(self) -> None:
+        t0, t1 = _pair(2, 1)
+        doc = json.loads(t1["devices"])
+        doc["containers"]["loki"]["9:9"] = GB
+        doc0 = json.loads(t0["devices"])
+        doc0["containers"]["loki"]["9:9"] = 0
+        result = rate.compare(
+            {**t0, "devices": json.dumps(doc0)},
+            {**t1, "devices": json.dumps(doc)},
+            ssd_device="sda",
+            **SMART,
+        )
+        self.assertEqual(result["stores"]["loki"]["bytes_bound"], "upper")
+
+    def test_host_cgroups_and_unattributed_remainder(self) -> None:
+        t0, t1 = _pair(2, 1)
+        host = rate.compare(t0, t1, ssd_device="sda", **SMART)["host_ssd_bytes_per_day"]
+        self.assertEqual(host["containers"], 2 * GB)
+        self.assertEqual(host["user.slice"], 10 * GB)
+        self.assertEqual(host["system.slice/k3s.service"], 4 * GB)
+        self.assertEqual(
+            host["unattributed"], {"bytes_per_day": 8 * GB, "derived": True}
+        )
+        self.assertEqual(
+            host["system.slice other"], {"bytes_per_day": 6 * GB, "derived": True}
+        )
+
+    def test_host_rows_are_invalid_after_reboot(self) -> None:
+        t0, t1 = _pair(2, 1)
+        t0 = {
+            **t0,
+            "receipt": json.dumps(
+                rate.make_receipt(t0, boot_id="a", containers={}, devices={})
+            ),
+        }
+        t1 = {
+            **t1,
+            "receipt": json.dumps(
+                rate.make_receipt(t1, boot_id="b", containers={}, devices={})
+            ),
+        }
+        result = rate.compare(t0, t1, ssd_device="sda", **SMART)
+        self.assertEqual(
+            result["host_ssd_bytes_per_day"],
+            {"status": "invalid", "reason": "boot ID changed (reboot)"},
+        )
+
+    def test_rated_tbw_years_and_without_store(self) -> None:
+        t0, t1 = _pair(2, 1)
+        result = rate.compare(
+            t0, t1, ssd_device="sda", rated_tbw_bytes=100 * 10**12, **SMART
+        )
+        # 100 TB rated - 50 TB written = 50 TB left at 10 GB/day.
+        self.assertAlmostEqual(result["ssd_years_rated_tbw"], 5000 / 365.25)
+        self.assertEqual(result["binding_basis"], "rated_tbw")
+        self.assertAlmostEqual(
+            result["ssd_years_wear_indicator"], result["ssd_years_baseline"]
+        )
+        prom = result["stores"]["prometheus"]
+        self.assertAlmostEqual(
+            prom["ssd_years_rated_tbw_without_store"], 50 * 10**12 / (8 * GB) / 365.25
+        )
+        # Moving loki onto the SSD adds its HDD writes to today's SSD rate.
+        loki = result["stores"]["loki"]
+        self.assertAlmostEqual(
+            loki["ssd_years_rated_tbw_with_store"], 50 * 10**12 / (11 * GB) / 365.25
+        )
+        self.assertEqual(loki["disposition"], "ELIGIBLE")
+
+    def test_without_rated_tbw_the_wear_indicator_binds(self) -> None:
+        t0, t1 = _pair(2, 1)
+        result = rate.compare(t0, t1, ssd_device="sda", **SMART)
+        self.assertEqual(result["binding_basis"], "wear_indicator")
+        self.assertIsNone(result["ssd_years_rated_tbw"])
+
+    def test_rated_tbw_needs_host_bytes(self) -> None:
+        t0, t1 = _pair(2, 1)
+        with self.assertRaises(ValueError):
+            rate.compare(t0, t1, ssd_device="sda", rated_tbw_bytes=100 * 10**12)
+
+    def test_v2_and_v3_mix_keeps_v2_accounting(self) -> None:
+        t0, t1 = _pair(2, 1)
+        t0 = {k: v for k, v in t0.items() if k != "devices"}
+        result = rate.compare(t0, t1, ssd_device="sda", **SMART)
+        self.assertEqual(result["stores"]["prometheus"]["bytes_bound"], "upper")
+        self.assertNotIn("ssd_bytes", result["stores"]["prometheus"])
+        self.assertIsNone(result["host_ssd_bytes_per_day"])
+
+    def test_edited_devices_file_is_rejected(self) -> None:
+        t0, t1 = _pair(2, 1)
+        receipt = rate.make_receipt(t1, boot_id="a", containers={}, devices={})
+        self.assertIn("devices", receipt["sha256"])
+        t0 = {
+            **t0,
+            "receipt": json.dumps(
+                rate.make_receipt(t0, boot_id="a", containers={}, devices={})
+            ),
+        }
+        edited = {**t1, "receipt": json.dumps(receipt), "devices": t1["devices"] + " "}
+        with self.assertRaises(ValueError):
+            rate.compare(t0, edited, ssd_device="sda", **SMART)
+
+    def test_block_roles_follow_sysfs(self) -> None:
+        # Real sysfs: /sys/class/block/<name> links into the device tree, a
+        # partition sits inside its disk's directory, and dm lists slaves.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            klass = root / "class"
+            klass.mkdir()
+
+            def dev(path: str, devno: str, rota: str | None = None) -> Path:
+                base = root / "devices" / path
+                base.mkdir(parents=True)
+                (base / "dev").write_text(devno + "\n")
+                if rota is not None:
+                    (base / "queue").mkdir()
+                    (base / "queue" / "rotational").write_text(rota + "\n")
+                (klass / base.name).symlink_to(base)
+                return base
+
+            dev("sda", "8:0", rota="0")
+            part = dev("sda/sda3", "8:3")
+            (part / "partition").write_text("3\n")
+            dm = dev("dm-0", "252:0", rota="0")
+            (dm / "slaves").mkdir()
+            (dm / "slaves" / "sda3").symlink_to(part)
+            dev("sdb", "8:16", rota="1")
+            roles = rate.block_roles(klass)
+        self.assertEqual(
+            roles["252:0"], {"name": "dm-0", "disk": "8:0", "rotational": False}
+        )
+        self.assertEqual(
+            roles["8:3"], {"name": "sda3", "disk": "8:0", "rotational": False}
+        )
+        self.assertEqual(
+            roles["8:16"], {"name": "sdb", "disk": "8:16", "rotational": True}
+        )
+
+
 class CliTests(unittest.TestCase):
     def _run(self, *args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
@@ -311,6 +509,26 @@ class CliTests(unittest.TestCase):
             text=True,
             check=False,
         )
+
+    def test_compare_reads_v3_files_and_rated_tbw(self) -> None:
+        t0, t1 = _pair(2, 1)
+        with tempfile.TemporaryDirectory() as tmp:
+            for label, snap in (("t0", t0), ("t1", t1)):
+                for key, suffix in {**rate.SUFFIXES, **rate.OPTIONAL}.items():
+                    (Path(tmp) / f"{label}{suffix}").write_text(snap[key])
+            done = self._run(
+                "compare",
+                tmp,
+                "--smart-used-percent",
+                "50",
+                "--smart-host-bytes",
+                str(50 * 10**12),
+                "--rated-tbw-bytes",
+                str(100 * 10**12),
+            )
+        result = json.loads(done.stdout)
+        self.assertEqual(result["binding_basis"], "rated_tbw")
+        self.assertEqual(result["stores"]["prometheus"]["ssd_bytes"], 2 * GB)
 
     def test_compare_prints_json_and_exit_codes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

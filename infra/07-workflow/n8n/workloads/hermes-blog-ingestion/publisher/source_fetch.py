@@ -146,7 +146,7 @@ def _is_global(value):
         address = address.ipv4_mapped
     elif address.version == 6 and any(address in net for net in _NO_GLOBAL_V6):
         return False  # IPv4-compatible and NAT64 forms embed an unvetted IPv4
-    return address.is_global
+    return address.is_global and not address.is_multicast
 
 
 def _canonical(url):

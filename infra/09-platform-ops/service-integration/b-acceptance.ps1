@@ -40,7 +40,11 @@ $Cases = @(
   # The Hermes dashboard and its route are retired (SPEC-0276 TSK-0036).
   Case 'hermes/dashboard-retired' 'hermes' '/' @(404)
   # Optional profiles that do not run on HOME today.
-  foreach ($h in 'neo4j','opensearch','opensearch-dashboard','pushgateway','flower','open-notebook') {
+  foreach ($h in 'neo4j','pushgateway','flower') {
+    Case "$h/inactive" $h '/' @(404)
+  }
+  # Retired from HOME (OpenSearch) or moved to a LAB (open-notebook), SPEC-0276 TSK-0039.
+  foreach ($h in 'opensearch','opensearch-dashboard','open-notebook') {
     Case "$h/inactive" $h '/' @(404)
   }
   # Machine APIs with a wrong credential.

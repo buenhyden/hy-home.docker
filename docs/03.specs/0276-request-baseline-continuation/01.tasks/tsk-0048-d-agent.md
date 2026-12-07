@@ -1,6 +1,6 @@
 ---
 title: "D-AGENT Claude Code and Codex Access Task"
-version: "0.1.3"
+version: "0.1.5"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-06"
+updated: "2026-12-07"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0048"
 parent_ids:
@@ -62,7 +62,7 @@ Owner decisions in this chat, 2026-12-06:
 - Decision J (approved recommendation): SearXNG keeps the global 15 a minute, burst 6, concurrency 3, and the shares become `hermes` 7/3/1, `openclaw` 4/2/1 and one agent pool of 4/2/1 shared by the Basic users `claude-a`, `claude-b`, `codex-a` and `codex-b`. Each user keeps a credential that can be revoked alone. The gate change is in draft PR #1512, applied after 2026-12-07 10:08 KST with owner approval. Hermes is told before apply that its share drops from 9 to 7.
 - Decision K (approved recommendation): one free-plan Firecrawl cloud API key, owned by the owner, is shared by all clients through a file reference. Each client keeps its own local budget file so the sum stays inside the free allowance.
   - Free plan terms, checked 2026-12-06 on the official pricing page and docs: 1,000 credits a month, no pay-as-you-go, HTTP 402 once spent. Scrape 1 credit per page, map 1 per call, search 2 per 10 results.
-  - Split (decided 2026-12-06 under the owner's standing instruction, SPEC-0276 TSK-0047 decision 7): Hermes 400, OpenClaw 200, n8n 150 and the four agents pooled 50 credits a month, 800 of 1,000 (the 80 % guard line). Each client's budget file `limit` is its share. The helper's in-share 10 % margin (`BUDGET_MARGIN`) is a stage-2 change so the 80 % margin applies once; no code change here.
+  - Split (decided 2026-12-06 under the owner's standing instruction, SPEC-0276 TSK-0047 decision 7): Hermes 400, OpenClaw 200, n8n 150 and the four agents pooled 50 credits a month, 800 of 1,000 (the 80 % guard line). Each client's budget file `limit` is its share. The helper no longer adds its own margin (the in-share 10 % `BUDGET_MARGIN` was removed on 2026-12-06 under the owner's standing instruction), so each budget file's `limit` is the final cap and the 80 % guard applies once.
   - The owner resets each budget file's `used` to 0 at the start of each billing month. The helper does not reset it on its own, because the billing month may not match the calendar month.
 
 #### Execution Log
@@ -278,10 +278,14 @@ Windows work order (owner and the Windows agent):
 | E08 | AC-0052 | W51 | automated | Draft PR #1512 head `1f8ad0815` | Python 3.12 unittest | `python -m unittest tests.validation.test_searxng_gate` | 0 | PASS | 26 tests OK; the four agent users drain one bucket while hermes is untouched | true | E07 |
 | E09 | AC-0052 | W51 | automated | Draft PR #1512 head `1f8ad0815` | Python 3.12 unittest, ruff, markdownlint, document metadata | `python -m unittest tests.validation.test_p02_service_contracts`; ruff; markdownlint; metadata check-changed | 0 | PASS | contract suite OK (71 with the gate suite); ruff clean; markdownlint 0; metadata 0 violations | true | - |
 | E04 | AC-0052 | W51 | automated | Branch head | script manifest check, workflow-contract tests, ruff, markdownlint | `check-script-manifest.py`; `python -m unittest tests.lib.gate.test_github_workflow_contract`; `ruff check`; `ruff format --check`; markdownlint | 0 | PASS | manifest valid; 64 tests OK; ruff clean; markdownlint 0 errors | true | - |
+| E12 | AC-0052 | W51 | automated | `fix/agent-helper-budget-margin`, test before the fix | Python 3.12 unittest | `python -m unittest tests.lib.ops.test_agent_service_call` | 1 | FAIL | Witnessed RED: `test_budget_limit_is_the_final_cap` refused a 50-credit reservation on a 50-credit budget (the extra 10 % margin capped it at 45) | true | - |
+| E13 | AC-0052 | W51 | automated | `fix/agent-helper-budget-margin`, branch head | Python 3.12 unittest, ruff | `python -m unittest tests.lib.ops.test_agent_service_call` | 0 | PASS | 20 tests OK: the budget file limit is the final cap (50 of 50 allowed, the 51st refused), concurrent reservations still cannot overrun, 402 still stops the cloud path; ruff clean | true | E12 |
+| E14 | AC-0052 | W51 | observation | HOME, 2026-12-07 03:18–03:25 UTC, owner-run T03 commands; verification with the claude-b credential passed by curl stdin config, never printed | docker CLI, curl, gate logs | T03 owner commands; `docker compose --profile core up -d --no-deps --force-recreate traefik`; unauthenticated, wrong-Basic and claude-b requests to each gate | 0 | PASS | Backups `firecrawl_gate_consumers.json.bak-20261207T031800Z`, `crawl4ai_allowed_consumers.json.bak-20261207T031825Z`, `traefik_searxng_api_htpasswd.txt.bak-20261207T031849Z`. Firecrawl rows claude-b, codex-b, claude-a, codex-a active, expiry 2027-03-06, operations search, scrape, map; Crawl4AI rows the same four active, operation crawl, profile static; htpasswd users hermes, openclaw and the four. Traefik: old container `c19918df5f2b` did not stop in 10 s (SIGKILL 03:19:39Z) and stayed Dead; new container `8d8ecb296e51` started 03:21:21Z healthy; ingress outage about 03:19:29–03:21:21Z (about 2 min); afterwards Hermes OTLP 56 x 200 and OpenClaw 9 x 200. At 03:25:44Z no credential or wrong Basic: searxng 401, crawl4ai 401, firecrawl 401 (gate lines AUTH_REQUIRED); claude-b: searxng 200 (78 results, diagnostic `527e865f93004bcdb308cd2a10122927`), crawl4ai `/crawl` static example.com 200 (`663ba48a2c6946a1b954ffc67bcfe0ed`), firecrawl `/v2/scrape` 200 success (`6dc5bc95dada48708804affa63f399b6`) | false | - |
+| E15 | AC-0052 | W51 | observation | Windows .22 and HOME, 2026-12-07 about 12:3x KST, owner-run delivery; sizes only, no content read | scp, file sizes | Owner `scp` of the claude-a and codex-a sets from A into a current-user-only folder on B; deletion of the A originals | 0 | PASS | Sizes on B: Firecrawl and Crawl4AI tokens 64 B each (claude-a, codex-a); SearXNG passwords 48 B each; Basic files 57 B (claude-a) and 56 B (codex-a), equal to user length + 1 + 48. The claude-a and codex-a originals are deleted on A, whose folder now holds only the eight claude-b and codex-b files | false | - |
 
 ##### Resolution Links
 
-E03 resolves E02, E06 resolves E05 and E08 resolves E07, each with the same suite after the change.
+E03 resolves E02, E06 resolves E05, E08 resolves E07 and E13 resolves E12, each with the same suite after the change.
 
 #### Acceptance Decision
 
@@ -301,6 +305,7 @@ E03 resolves E02, E06 resolves E05 and E08 resolves E07, each with the same suit
   - The n8n rows follow D-N8N stage 2 and the T04 gateway.
   - The consumer rows are added to the interface ledger.
 - 2026-12-06: the owner accepted AC-0052 (direct message, "AC-0052 수용"); stage-2 items stay as listed above.
+- 2026-12-07: the four consumers exist and claude-b passed the gate probes (E14); the interface ledger now carries `CL-CLAUDE-A`, `CL-CODEX-A`, `CL-CLAUDE-B` and `CL-CODEX-B` (repository lettering; consumers claude-b, codex-b, claude-a and codex-a). The claude-a and codex-a sets are on Windows and deleted on Linux (E15). Open: Windows use of the claude-a and codex-a credentials and codex-b are not yet exercised; each matrix row still passes only when the real Claude Code or Codex runs the helper and its diagnostic ID matches the gate log.
 
 #### Handoff
 

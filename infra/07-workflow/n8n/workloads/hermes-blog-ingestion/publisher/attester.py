@@ -14,13 +14,13 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import attestation, source_fetch
+from . import attestation, dns_resolver, source_fetch
 from .candidates import JOBS
 from .delivery import FailureKind, TransportFailure
 from .outbox import valid_gateway_report_id
 from .private_records import PrivateRecords, RecordError
 from .source_check import check_item, page_text
-from .source_fetch import FetchFailure, fetch
+from .source_fetch import FetchFailure
 
 VERIFIER = "hy-home-attester/1"
 MAX_ITEMS = 100
@@ -32,6 +32,10 @@ _TIME = "%Y-%m-%dT%H:%M:%SZ"
 
 class GatewayError(ValueError):
     pass
+
+
+def _fetch(url):
+    return source_fetch.fetch(url, resolve=dns_resolver.resolve)
 
 
 def _https_opener(host, port, path, headers):
@@ -101,7 +105,7 @@ class GatewayReader:
                     raise ValueError("queue_shape")
                 ids = [entry["report_id"] for entry in data["items"]]
                 following = data["next_after"]
-            except (ValueError, KeyError, TypeError):
+            except (ValueError, KeyError, TypeError, RecursionError):
                 raise GatewayError("queue_shape") from None
             yield from ids
             if following is None:
@@ -117,8 +121,12 @@ class GatewayReader:
         status, body = self._get(f"/v1/ingestions/{report_id}/request")
         if status == 200:
             return body
-        if status == 409 and b"REPORT_QUARANTINED" in body:
-            return None
+        if status == 409:
+            try:
+                if _strict_json(body) == {"error": "REPORT_QUARANTINED"}:
+                    return None
+            except (ValueError, UnicodeError, RecursionError):
+                pass
         raise GatewayError("request_status")
 
 
@@ -215,7 +223,7 @@ def run(
     key,
     state_dir,
     evidence_dir,
-    fetcher=fetch,
+    fetcher=_fetch,
     now=None,
     retry=timedelta(hours=6),
 ):
