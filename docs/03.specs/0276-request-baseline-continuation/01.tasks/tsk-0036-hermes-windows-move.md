@@ -1,6 +1,6 @@
 ---
 title: "Hermes Move to Windows Task"
-version: "0.21.0"
+version: "0.24.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -51,6 +51,103 @@ On 2026-12-04 (KST) the user asked, in this chat, to move and reinstall the Herm
 #### Execution Log
 
 ##### Work Performed
+
+###### PR verification follow-up, 2026-12-07
+
+Independent review found that failure to start the DNS reader thread escaped
+as RuntimeError and could stop the entire attester. It now becomes a transient
+DNS failure after the child is killed and reaped. Synthetic evidence tests now
+bind the version to a supplied trusted test policy registry and reject a
+shortened required list. This registry is test input, not a distributed or
+authenticated provider policy. The existing queue proposal now states the
+durable inbox and cursor atomicity needed after partial-page interruption.
+Native service-manager execution, deployed Gateway responses and ACKs, Windows
+and an actual Hermes n8n/Mailpit workflow remain unobserved.
+
+###### Attester DNS and proposed Gateway contracts, 2026-12-07
+
+The Linux Attester now resolves each hostname in a separate bounded child,
+preserves every returned address for the existing public-address vetting,
+and terminates and reaps the child on a deadline. The isolated helper is
+included only in the Attester release. A DNS timeout remains a transient
+`dns` failure. The five-second budget is per lookup and does not share the
+fetcher's 20-second deadline: a last lookup may extend it by up to that budget.
+Process creation and kill/reap have OS-dependent duration. Installed systemd
+behavior and live DNS are not established by local synthetic tests.
+
+Proposed queue v2, not a current Gateway contract: allocate a durable explicit
+non-reused sequence and report revision, and bind opaque page tokens to a
+restore epoch, lane and high-water mark. Atomically advance the lane cursor
+only after every page item is committed to a durable inbox or retry record;
+replay an interrupted page without losing or silently duplicating work.
+Keep terminal history while excluding
+it from new work; expose released quarantines as a new revision and due
+retries in a separate lane. Reserve 50 of each 100 run slots for new work and
+50 for due retries, reallocating unused slots. This gives each lane an
+opportunity only under finite backlog and available processing capacity.
+An older DB restore must change an independently maintained epoch; without
+that fence or when signed state and Gateway history disagree, hold for
+reconciliation rather than rescan and re-sign. A v1 fallback cannot claim v2
+fairness. Joint tests must cover over 10 pages, 1,000 terminal rows, 100
+repeated failures, partial-page crashes and restarts, retry, release, VACUUM,
+stale tokens and restore.
+SQLite's implicit rowid can change under VACUUM; an in-database AUTOINCREMENT
+counter alone does not witness rollback to an older backup. SQLite describes
+[rowid persistence](https://www.sqlite.org/rowidtable.html) and
+[AUTOINCREMENT](https://www.sqlite.org/autoinc.html); the restore-epoch
+requirement is an inference from restoring the database containing that state.
+
+Proposed producer v2, not implemented: authenticate direct Hermes and
+Publisher with separate ingress paths and credentials, strip untrusted routing
+claims at n8n, and have Gateway derive and store the authenticated principal.
+If same-host principal compromise must also be resisted, bind a distinct
+producer signature to the exact request digest, tuple, target, version and
+idempotency key; the existing Publisher companion signature and Attester
+signature are not Gateway producer authentication. Test principal swapping,
+spoofed headers, key revocation and rotation, identical replay and cross-
+principal conflicts. Existing legacy records remain authentication unknown;
+cross-principal recovery and rollout/rollback require joint agreement.
+[RFC 9421](https://www.rfc-editor.org/rfc/rfc9421.html) is a reference for
+HTTP signature components and replay considerations, not a claim that the
+existing signature implements that standard.
+
+Candidate evidence remains a proposal: Gateway persisted and an independent
+Vault ACK are both required for the exact tuple and required report Export;
+only policy-selected reference Exports are added. Agree the policy-version to
+required-list binding, two issuers, event and observation times, clock,
+freshness, and waiting/held/conflict/unobservable states. Gateway `updated_at`
+is not the receiver's pre-ACK `recorded_at`, and neither proves Vault path or
+byte equality. Those remain a Windows operator observation and are not given
+to the sender. No production observation, submission or sending was performed.
+
+Read-only GitHub check of merge `a4f31f73725f76325603b6617f743a5b655eec95`
+showed main-security and all three CodeQL analyses successful; candidate-core,
+candidate-documents, candidate-routing and candidate-quality were skipped on
+that merge commit. The required candidate checks passed on PR head
+`d8aa6d1010df7cee370e51f739b59b6376ac6170`, not as merge-commit candidate runs.
+The approved Windows ZIP, manifest and member hashes remain unobserved.
+
+###### Offline evidence proposal follow-up, 2026-12-07
+
+The email test model now exercises a versioned policy with a required report
+and selected references, matching manifest hashes, distinct synthetic ACK IDs,
+separate issuer labels, and bounded observation age. A missing or stale
+observation is not ready. The synthetic versioned reservation invokes this
+classifier; the older single-ACK model remains separately testable. The model
+uses the same maximum age for events and observations as a conservative test
+assumption, not an agreed expiry. It does not authenticate issuer labels,
+implement a Gateway API, run an n8n worker or test Mailpit. The Gateway owner
+must agree the actual issuer, clock,
+freshness and policy contracts before production use.
+
+Read-only review also identified starvation when 100 earlier active retries
+consume the run's report budget, in addition to the 1,000 terminal-item case.
+Gateway ordering, terminal retention, due retry fairness and restore epochs
+need a joint contract; the local attester alone cannot supply it. At that time,
+the Linux attester DNS deadline was also open; the later implementation above
+does not establish installed behavior. Producer identity separation, production response
+observations and approved Windows bundle and native tests remain open. No
+service, credential or production state was changed.
 
 ###### Exact token-home traversal, 2026-12-07
 
@@ -368,6 +465,9 @@ Source: the pinned API commit `7666c1f9ae8720a6bba271e0f60b6a217f8a5210` (tag v2
 | E49 | AC-0038 | W37 | automated | Working tree based on `a3051ae61`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 579 tests with 10 skips; cache-only E2E contract 1/1 PASS. The suffix regression failed before the fix and passes with a synthetic Windows home; native Windows remains unobserved | false | - |
 | E50 | AC-0038 | W37 | automated | Working tree based on `dab938113`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 583 tests with 10 skips; cache-only E2E contract 1/1 PASS. Explicit-home expansion and parent working directory behavior are synthetic; native Windows remains unobserved | false | - |
 | E51 | AC-0038 | W37 | automated | Working tree based on `bfc0d78a9`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 588 tests with 10 skips; cache-only E2E contract 1/1 PASS. Symlink traversal, Windows root-relative anchoring and no second expansion use synthetic tests; native Windows remains unobserved | false | - |
+| E52 | AC-0038 | W37 | automated | Working tree based on `a4f31f737`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 590 tests with 10 skips; cache-only E2E contract 1/1 PASS. Versioned evidence and reservation are synthetic, and native Windows and provider authentication remain unobserved | false | - |
+| E53 | AC-0038 | W37 | automated | Working tree based on `154598bc6`, 2026-12-07 | Linux Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 601 tests with 10 skips; cache-only E2E contract 1/1 PASS. The DNS timeout, interruption, mixed-address refusal, release packaging and parent-death tests are local; installed systemd and live DNS remain unobserved | false | - |
+| E54 | AC-0038 | W37 | automated | Working tree based on `f63d42906`, 2026-12-07 | Linux Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 601 tests with 10 skips; cache-only E2E contract 1/1 PASS. Thread-start failure and test-only policy binding were rechecked. This does not establish systemd, production DNS, provider identity or Mailpit operation | false | - |
 | E01 | AC-0038 | W37 | review | Branch `feat/hermes-windows-move` at `bcef2534b` | graphify query, git grep, interface ledger read | Inventory of Hermes host coupling | 0 | PASS | The inventory table above | true | - |
 | E02 | AC-0038 | W37 | automated | Branch with phase 1 | Python 3.12 (.venv) | `check-interface-policy.py`; compose-baseline, interface-policy, Wiki access and consumer suites; the workload route tests; `check-wiki-access.py`, `check-wiki-consumer.py`; document metadata | 0 | PASS | 0 violations; route-auth map and GDE-0079 agree | true | - |
 | E06 | AC-0038 | W37 | observation | Server B 192.168.0.22, after the apply in E03 | Owner-run `b-acceptance.ps1`; Traefik access log on A | `.\b-acceptance.ps1`; B's requests to the webhook and `hermes-otlp` | 0 | PASS | 69 PASS, 0 FAIL, including `hermes-otlp` 401, the webhook 403 within 401/403, the retired dashboard 404 and the A-only attestation routes 403; the log shows B's webhook POST reached n8n (`10.250.1.136:5678`) and was refused by n8n header auth, and B's OTLP POST reached Alloy 4320 and got 401 | true | - |

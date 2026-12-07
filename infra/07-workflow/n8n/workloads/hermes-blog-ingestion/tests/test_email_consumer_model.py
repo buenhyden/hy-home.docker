@@ -5,9 +5,16 @@ import sqlite3
 import tempfile
 import threading
 import unittest
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
-from email_consumer_model import CandidateError, Model, candidate_state
+from email_consumer_model import (
+    CandidateError,
+    Model,
+    candidate_state,
+    candidate_state_v1,
+)
 
 JOB = "synthetic-job"
 RUN = "synthetic-run"
@@ -39,6 +46,205 @@ def observed(gateway, required, acks):
 
 
 class EmailModelTests(unittest.TestCase):
+    def test_versioned_candidate_requires_fresh_independent_matching_evidence(self):
+        now = datetime(2026, 12, 7, 0, 10, tzinfo=UTC)
+        gateway, ack = evidence()
+        gateway.update(
+            schema_version="1",
+            issuer="gateway",
+            observed_at=now,
+            policy_version="policy-1",
+            manifests={"report": "c" * 64, "ref": "d" * 64},
+        )
+        report = dict(
+            ack,
+            schema_version="1",
+            export_id="report",
+            manifest_sha256="c" * 64,
+            ack_id="ack-1",
+            issuer="vault",
+            event_at=now,
+            observed_at=now,
+        )
+        reference = dict(
+            report, export_id="ref", manifest_sha256="d" * 64, ack_id="ack-2"
+        )
+
+        def classify(g=gateway, a=None, **kw):
+            return candidate_state_v1(
+                g,
+                "report",
+                {"report", "ref"},
+                [report, reference] if a is None else a,
+                policy_version="policy-1",
+                policy_registry={"policy-1": frozenset({"report", "ref"})},
+                now=now,
+                max_age=timedelta(minutes=5),
+                complete=True,
+                held=kw.get("held", False),
+            )
+
+        self.assertEqual(classify(), "ready")
+        self.assertEqual(classify(a=[report]), "waiting")
+        self.assertEqual(classify(held=True), "held")
+        self.assertEqual(
+            classify(a=[dict(report, issuer="gateway"), reference]), "conflict"
+        )
+        self.assertEqual(
+            classify(a=[dict(report, manifest_sha256="e" * 64), reference]), "conflict"
+        )
+        self.assertEqual(classify(a=[dict(report, ack_id=""), reference]), "conflict")
+        self.assertEqual(
+            classify(a=[dict(report, schema_version="999"), reference]), "conflict"
+        )
+        self.assertEqual(
+            classify(a=[dict(report, status="conflict"), reference]), "conflict"
+        )
+        self.assertEqual(
+            classify(a=[dict(report, ack_id="ack-2"), reference]), "conflict"
+        )
+        self.assertEqual(
+            classify(
+                a=[dict(report, observed_at=now - timedelta(minutes=6)), reference]
+            ),
+            "unobserved",
+        )
+        self.assertEqual(
+            classify(a=[dict(report, event_at=now + timedelta(seconds=1)), reference]),
+            "unobserved",
+        )
+        self.assertEqual(
+            classify(a=[dict(report, event_at=now - timedelta(days=2)), reference]),
+            "unobserved",
+        )
+        self.assertEqual(classify(g=dict(gateway, policy_version="other")), "conflict")
+        self.assertEqual(classify(g=dict(gateway, observed_at=None)), "unobserved")
+        self.assertEqual(
+            candidate_state_v1(
+                gateway,
+                "report",
+                {"report"},
+                [report],
+                policy_version="policy-1",
+                policy_registry={"policy-1": frozenset({"report", "ref"})},
+                now=now,
+                max_age=timedelta(minutes=5),
+                complete=True,
+                held=False,
+            ),
+            "conflict",
+        )
+        self.assertEqual(
+            candidate_state_v1(
+                gateway,
+                "report",
+                {"report"},
+                [report],
+                policy_version="policy-1",
+                policy_registry={},
+                now=now,
+                max_age=timedelta(minutes=5),
+                complete=True,
+                held=False,
+            ),
+            "unobserved",
+        )
+        with self.assertRaises(CandidateError):
+            self.model.reserve_v1(
+                gateway,
+                "report",
+                {"report"},
+                [report],
+                BODY,
+                policy_version="policy-1",
+                policy_registry={"policy-1": frozenset({"report", "ref"})},
+                now=now,
+                max_age=timedelta(minutes=5),
+                complete=True,
+                held=False,
+            )
+        self.assertEqual(
+            candidate_state_v1(
+                gateway,
+                "report",
+                {"report"},
+                [report],
+                policy_version="policy-1",
+                policy_registry={"policy-1": frozenset({"report"})},
+                now=now,
+                max_age=timedelta.max,
+                complete=True,
+                held=False,
+            ),
+            "unobserved",
+        )
+        with self.assertRaises(CandidateError):
+            self.model.reserve_v1(
+                gateway,
+                "report",
+                {"report", "ref"},
+                [report],
+                BODY,
+                policy_version="policy-1",
+                policy_registry={"policy-1": frozenset({"report", "ref"})},
+                now=now,
+                max_age=timedelta(minutes=5),
+                complete=True,
+                held=False,
+            )
+        self.assertTrue(
+            self.model.reserve_v1(
+                gateway,
+                "report",
+                {"report", "ref"},
+                [report, reference],
+                BODY,
+                policy_version="policy-1",
+                policy_registry={"policy-1": frozenset({"report", "ref"})},
+                now=now,
+                max_age=timedelta(minutes=5),
+                complete=True,
+                held=False,
+            )
+        )
+
+    def test_future_observation_during_clock_fold_is_not_fresh(self):
+        zone = ZoneInfo("America/New_York")
+        now = datetime(2026, 11, 1, 1, 45, tzinfo=zone, fold=0)
+        future = datetime(2026, 11, 1, 1, 15, tzinfo=zone, fold=1)
+        gateway, ack = evidence()
+        gateway.update(
+            schema_version="1",
+            issuer="gateway",
+            observed_at=future,
+            policy_version="policy-1",
+            manifests={"report": "c" * 64},
+        )
+        ack.update(
+            schema_version="1",
+            export_id="report",
+            manifest_sha256="c" * 64,
+            ack_id="ack-1",
+            issuer="vault",
+            event_at=future,
+            observed_at=future,
+        )
+        self.assertEqual(
+            candidate_state_v1(
+                gateway,
+                "report",
+                {"report"},
+                [ack],
+                policy_version="policy-1",
+                policy_registry={"policy-1": frozenset({"report"})},
+                now=now,
+                max_age=timedelta(hours=1),
+                complete=True,
+                held=False,
+            ),
+            "unobserved",
+        )
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

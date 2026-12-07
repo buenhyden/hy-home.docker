@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 합성 시험"
-version: "1.1.1"
+version: "1.3.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -54,7 +54,16 @@ updated: "2026-12-04"
   영속 수신 응답을 합성 데이터와 빈 Node VM으로 검증합니다.
 - `email_consumer_model.py`와 `test_email_consumer_model.py`: 별도 이메일 소비자
   제안의 가상 증거 결속과 임시 원장·가짜 발송 대상의 실패 경계를 시험합니다.
-  실제 Blog-data 계약이나 n8n·Gmail 실행의 검증은 아닙니다.
+  버전·정책·필수 Export·매니페스트 해시·ACK 식별자와 시각·신선도를 합성으로
+  분류하고 새 합성 예약 경로에 연결합니다. 시험에서는 사건과 조회 모두 같은 최대
+  기간을 적용하며 실제 만료 정책은 합의가 필요합니다. 모의 신뢰 정책 목록에서
+  버전과 필수 Export 집합을 대조하며 실제 정책 배포·인증은 구현하지 않습니다.
+  발급자 문자열은 인증이
+  아닙니다. 기존 단일 ACK 예약은 별도 역사 시험용이며 실제 Blog-data 계약이나
+  n8n·Mailpit·Gmail 실행의 검증은 아닙니다.
+- [test_dns_resolver.py](test_dns_resolver.py): Linux Attester의 DNS 자식 시간 제한,
+  종료·회수, 부모 종료와 혼합 공용·사설 주소 거부를 격리해 시험합니다. 실제 systemd
+  설치나 운영 DNS 확인은 아닙니다.
 - [test_gateway_adapter.py](test_gateway_adapter.py)와
   [test_gateway_transport.py](test_gateway_transport.py): 고정 계약 어댑터와
   동일 요청 재전송·Outbox 처리를 합성 방식으로 검증합니다.
