@@ -1,6 +1,6 @@
 ---
 title: "Hermes Move to Windows Task"
-version: "0.15.1"
+version: "0.15.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-06"
+updated: "2026-12-07"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0036"
 parent_ids:
@@ -139,6 +139,8 @@ Source: the pinned API commit `7666c1f9ae8720a6bba271e0f60b6a217f8a5210` (tag v2
 | E04 | AC-0038 | W37 | observation | HOME, 05:44:19 to 06:07:05Z, branch checked out in the live checkout | Traefik log, curl | Webhook and dashboard routes while the edited dynamic files were live | - | FAIL | The live Traefik reads `dynamic/` from this checkout: the webhook router failed to load (`cannot parse CIDRs [/32 ...]`, the container lacks `HERMES_WEBHOOK_SOURCE_IP`) and the dashboard route was gone; the only request was the agent's probe (404). Restored by checking out `main` fast-forwarded to `origin/main`; webhook 403 from A and dashboard 302 again at 06:07:20Z. Branch work now runs in a separate worktree | true | - |
 | E03 | AC-0038 | W37 | observation | HOME, `main` `23cfd2d08` (PR #1459), 06:22 to 06:23Z | git, Docker Compose, curl | Fast-forward the live checkout, dry run, recreate `traefik`; route codes of nine hosts before and after; webhook and `hermes-otlp` from A | 0 | PASS | Traefik healthy with both `HERMES_*` variables; eight hosts unchanged, `hermes` 503 to 404 (dashboard retired); webhook from A 403 at n8n auth (A stays until the cutover); `hermes-otlp` from A 403 (source); no CIDR error. The 58 s between the fast-forward (06:22:11) and the new Traefik (06:23:09) went with the old container's log and is unobserved; b-acceptance from B is still NOT_RUN | true | - |
 | E05 | AC-0038 | W37 | observation | HOME, 06:21Z, after the owner reported HERMES-MOVE-H02 done | systemctl, ss, curl | Dashboard unit, port 9119 and upstream | 0 | PASS | `hyhome-hermes-dashboard.service` not found, nothing listens on 9119, the upstream refuses; the Keycloak client deletion is owner-reported, not observed | true | - |
+| E30 | AC-0038 | W37 | observation | HOME, 2026-12-06 23:13Z to 2026-12-07 02:25Z, owner-approved apply of #1499 (main `e4405b738`) | docker CLI, curl, sha256sum | `docker compose --profile firecrawl build firecrawl-gate` and `up -d --no-deps --no-build firecrawl-gate`; `docker compose --profile searxng up -d --no-deps --force-recreate searxng-gate`; `docker compose --profile crawl4ai up -d --no-deps --force-recreate crawl4ai-gate`; identity and unauthenticated probes | 0 | PASS | firecrawl-gate recreated 23:13:25Z, healthy 23:13:52Z, image `sha256:aeecba69b8d77b6a50a88e7e026c7125d57a1f7d2cf4f105d890ed17857e12f6`, container `e814543360a3`, script `072d6a4b` (= main), unauthenticated 401 internal and through Traefik. searxng-gate recreated 02:24:17Z, script `c14fea30` (= main), 302 as before; crawl4ai-gate 02:24:35Z, script `a27435fb` (= main), 401 as before. The owner sent B the deployment notices | false | - |
+| E31 | AC-0038 | W37 | observation | HOME, 2026-12-07 02:25Z to 02:42Z, owner-approved apply of #1501 and merge of #1506 | docker CLI, ss, Traefik and Alloy logs, Prometheus | `docker compose --profile searxng up -d --no-deps --force-recreate searxng`; `docker compose --profile obs up -d --no-deps --force-recreate alloy`; `docker stop crawl4ai-loopback`, `docker rm crawl4ai-loopback`, `docker network rm crawl4ai_host_net`; `ss -tln` | 0 | PASS | searxng and alloy recreated 02:25:04Z to 02:26:35Z; `crawl4ai-loopback` and `crawl4ai_host_net` removed; no listener on 8890, 4320 or 11235. After the Alloy recreate `hermes-otlp` answered 15 requests with 200 and `openclaw-otlp` 2. Two Alloy errors concern only the removed container's log tail, none after 02:27:30Z. `hy_search_gate_requests_total` present (2 series), so the D-OBS gate log pipeline is live. #1506 merged as `f54d1d6cc`, main fast-forwarded 02:41:58Z; Traefik reloaded without errors; the allowlist is `HERMES_WEBHOOK_SOURCE_IP/32` only, and a POST from .13 got 403 | false | - |
 
 ##### Resolution Links
 
@@ -167,6 +169,7 @@ E13 (Windows QA FAIL) is addressed by the test fixes in E14, but E14 is a Linux 
 - HERMES-MOVE-H02 is done (E05); B passes b-acceptance (E06). Hermes on A is gone with no outbox left (E07).
 - Working-folder closure (2026-12-06, owner-approved `_workspace` cleanup): the ignored notes `_workspace/hermes-windows-move-20261204/` and `_workspace/d-wlan-h02-20261205/` were deleted after this record. They held the plugin bundle `research-report-bundle-64288d6a3.zip` (built from `main` `64288d6a3`, SHA-256 `fe240c14833a68e20d16d4778c72a75a7df0566b337c06d35b5b9afeeed9f8b5`, reproducible from that commit), the request to Hermes (Q1–Q7; Q7 = the maintenance-window changes: schedule `0 7 * * *`, `web_extract` removal and prompt fixes, owned by the Hermes agent on B), the blog-data handoff (first-submission audit with `audit-hermes-report-days.mjs` and `receive-hermes-exports.mjs --dry-run`, keep Obsidian off around 07:00 for Ollama, and blog-data's own docs: Hermes location, a new ADR amending ADR-0084/0085, the RUN-0008 gap since 12-05 — owned by blog-data), and a copy of `b-acceptance.ps1` whose 70-PASS run is E10 of TSK-0038.
 - Owner acceptance of AC-0038 is pending.
+- 2026-12-07: the gate fix (E30) and the loopback removal (E31) are applied. HERMES-MOVE-H01 is closed for the source allowlist and the three loopback publications (E31); A's frozen `~/backups/metrics/hermes_research.prom` is not covered by this apply. The Firecrawl retest window 2026-12-07 05:00–05:10 UTC therefore had its A-side precondition met.
 
 #### Handoff
 
