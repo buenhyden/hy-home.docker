@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.55.0
+version: 0.56.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -117,6 +117,7 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W51 | Classify the 16 Claude Code and Codex access rows, add the fixed-origin agent helper with the self-hosted-first Firecrawl fallback and its budget guard, and design the per-consumer credentials and the agent-to-n8n boundary (D-AGENT stage 1) | None | TSK-0048 | `scripts/lib/ops/agent_service_call.py`, `scripts/operations/agent-service-call.py`, tests, script manifest, workflow contract | AC-0052 | C-52 |
 | W52 | Take in the Wiki consumer contracts, confirm the existing Docker-side Wiki base read-only and hand the missing contract fields to the Wiki owner (D-WIKI stage 1) | None | TSK-0049 | `01.tasks/tsk-0049-d-wiki.md` | AC-0053 | C-53 |
 | W53 | Recheck the running Firecrawl against `main` for the v15 D-FIRE prompt: services, images, pin, egress refusals and handoffs, with no new acceptance claim | W38 | TSK-0050 | `01.tasks/tsk-0050-d-fire-v15-recheck.md` | AC-0054 | C-54 |
+| W54 | Recheck Windows .22 access to Linux .13 against `main` for the v15 D-WLAN prompt: ledger diff, census, host-name probe, listeners and handoffs, with no route change | W40 | TSK-0051 | `01.tasks/tsk-0051-d-wlan-v15-recheck.md` | AC-0055 | C-55 |
 
 ##### Dependency Edges
 
