@@ -1,13 +1,13 @@
 ---
 title: 'Request Baseline Continuation'
-version: 0.55.0
+version: 0.56.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-12-06'
+updated: '2026-12-07'
 layer: specs
 artifact_id: 'SPEC-0276'
 parent_ids:
@@ -133,6 +133,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 - **AC-0051**: D-CLIENT stage 1: the interface ledger names the current Windows clients (`CL-HERMES-B`, `CL-OPENCLAW-B`) with observed evidence, HERMES-MOVE-H01's Linux leftovers have a reviewed removal (the webhook host-A allowance in a draft PR, the frozen research textfile as an owner step), and the Windows work order states the fallback order and its free-credit guards as amended by the owner on 2026-12-06 (Exa in step 3 after Tavily; Firecrawl self-hosted first with a free-credit cloud fallback), with stub-test cases and the 07:00 KST schedule reconciliation.
 - **AC-0052**: D-AGENT stage 1: the 16-row Claude Code and Codex access matrix is classified (SOURCE_READY, NOT_RUN, BLOCKED) from the current services and the observed B clients; one secret-free helper calls only fixed `*.hy.home.arpa` gate origins with the HOME CA pinned, no redirect, no proxy, one attempt, operation allowlists and public-URL targets; and per the owner decision of 2026-12-06 Firecrawl always tries the self-hosted gate first, falling back to the cloud API only for public content when the gate was unavailable and a reserved free-credit budget allows it (C-52).
 - **AC-0053**: D-WIKI stage 1: the Wiki consumer contracts (W-DATA, W-INDEX, W-OPS) are taken in only from documents the Wiki workspace actually sent; with none received at Wiki `e549e706d`, no Wiki database, role, collection, key, receiver or route is issued, the existing registration, manifest, validators and dispatch definition are confirmed reusable, and the contract fields Docker needs are handed to the Wiki owner (C-53).
+- **AC-0054**: D-FIRE recheck of task prompt package v15: the running Firecrawl is compared with `main` without rebuilding it; every declared service runs the image `main` renders, the gate and metrics proxy scripts equal `main`, the pin stays on the self-host guide's verified tag, the gate still refuses private, loopback, metadata and `.arpa` targets and disabled TLS verification, and the open TSK-0034 limits and D-CLIENT and D-N8N handoffs are stated, not closed (C-54).
 
 ##### Verification Strategy
 
@@ -189,6 +190,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 | C-51 | Every ledger row about a Windows client matches observed traffic or says NOT_RUN, no Linux sender is removed without evidence that none remains, and no work-order step can spend beyond a provider's free credit | Ledger check, route tests, read-only Traefik and gate logs, official provider pricing pages | HOME read-only; no paid provider call; live route change only after owner approval | After a client, route or fallback-policy change | Automated and observation |
 | C-52 | The helper reaches only the registered origins and operations, refuses unknown keys and non-public targets, never retries or fails over after a refusal or an unknown outcome, and the cloud fallback cannot run first, for private content, for jobs or beyond the reserved budget | `test_agent_service_call` with witnessed RED and GREEN (including the security-review cases), script manifest and workflow contract checks, a read-only B client and DNS observation | Repository and stub openers; no gate request and no credential change | After a change to the helper, its origins, operations, payload rules or the fallback policy | Automated and observation |
 | C-53 | Nothing is issued or activated for the Wiki without a received contract; the intake table names its source commit; dummy schemas or assumed model dimensions never count as provision | Read-only Wiki repository and remote branch listing; the three Wiki validators; read-only dev-pg catalog, Alloy receiver and n8n workflow observation | Read-only; no resource, credential or container change | When the Wiki sends a contract or the registration, manifest or receivers change | Observation and automated |
+| C-54 | The recheck changes nothing it did not observe: each running Firecrawl image and script is compared with `main`, the pin is compared with the official self-host guide, and each refusal is observed through the route with the gate line | Rendered Compose, docker inspect and script hashes; GitHub API and the self-host guide; authenticated probes through Traefik as an agent consumer | Read-only on HOME except the probes; no service, image, consumer file or route change | When the Firecrawl stack, its pin or the gate changes | Observation |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 
