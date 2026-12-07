@@ -355,7 +355,7 @@ services:
     container_name: firecrawl-metrics-proxy
     hostname: firecrawl-metrics-proxy
     user: '65534:65534'
-    mem_limit: 64m
+    mem_limit: 128m
     cpus: '0.10'
     command: ['python', '/app/firecrawl_metrics_proxy.py', '10.250.57.2']
     volumes:
