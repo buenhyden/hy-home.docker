@@ -101,7 +101,7 @@ class GatewayReader:
                     raise ValueError("queue_shape")
                 ids = [entry["report_id"] for entry in data["items"]]
                 following = data["next_after"]
-            except (ValueError, KeyError, TypeError):
+            except (ValueError, KeyError, TypeError, RecursionError):
                 raise GatewayError("queue_shape") from None
             yield from ids
             if following is None:

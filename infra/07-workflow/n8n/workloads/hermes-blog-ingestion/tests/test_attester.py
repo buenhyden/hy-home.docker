@@ -510,6 +510,12 @@ class ReaderTest(unittest.TestCase):
         self.assertIn("after=7", seen[1][2])
         self.assertEqual(seen[0][3]["Authorization"], "Bearer x")
 
+    def test_queue_rejects_excessive_json_nesting(self):
+        body = b"[" * 20000 + b"0" + b"]" * 20000
+        reader, _ = self.reader([(200, body)])
+        with self.assertRaisesRegex(attester.GatewayError, "^queue_shape$"):
+            list(reader.queue())
+
     def test_request_returns_none_on_quarantine_and_errors_on_redirect(self):
         reader, _ = self.reader([(409, b'{"error":"REPORT_QUARANTINED"}')])
         self.assertIsNone(reader.request(RID))
