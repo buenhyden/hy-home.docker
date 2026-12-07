@@ -79,6 +79,18 @@ def _environment():
     values = {key: os.environ[key] for key in _ENVIRONMENT if key in os.environ}
     if any(len(value) > 4096 for value in values.values()):
         raise Failure("invalid_environment")
+    if "HERMES_HOME" in values:
+        home = values["HERMES_HOME"]
+        if os.name == "nt":
+            home = home.strip()
+            if home:
+                home = os.path.expandvars(home)
+            else:
+                return values
+        resolved = os.path.abspath(os.path.expanduser(home))
+        if len(resolved) > 4096:
+            raise Failure("invalid_environment")
+        values = {**values, "HERMES_HOME": resolved}
     return values
 
 

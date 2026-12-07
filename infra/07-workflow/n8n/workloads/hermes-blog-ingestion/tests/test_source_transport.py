@@ -4,6 +4,7 @@ import base64
 import hashlib
 import importlib.util
 import json
+import ntpath
 import sys
 import unittest
 from pathlib import Path
@@ -19,6 +20,56 @@ spec.loader.exec_module(transport)
 
 
 class SourceTransportTests(unittest.TestCase):
+    def test_child_environment_expands_windows_home_before_filtering(self):
+        configured = {
+            "HERMES_HOME": r"%HERMES_ROOT%\hermes",
+            "HERMES_ROOT": r"C:\Synthetic",
+        }
+        with (
+            mock.patch.dict(transport.os.environ, configured, clear=True),
+            mock.patch.object(transport.os, "name", "nt"),
+            mock.patch.object(transport.os.path, "expandvars", ntpath.expandvars),
+            mock.patch.object(transport.os.path, "expanduser", ntpath.expanduser),
+            mock.patch.object(transport.os.path, "abspath", ntpath.abspath),
+        ):
+            child_env = transport._environment()
+        self.assertEqual(child_env["HERMES_HOME"], r"C:\Synthetic\hermes")
+        self.assertNotIn("HERMES_ROOT", child_env)
+
+    def test_child_environment_resolves_relative_home_before_chdir(self):
+        with mock.patch.dict(
+            transport.os.environ, {"HERMES_HOME": "relative-home"}, clear=True
+        ):
+            expected = str(Path("relative-home").absolute())
+            child_env = transport._environment()
+        self.assertEqual(child_env["HERMES_HOME"], expected)
+
+    @unittest.skipIf(sys.platform == "win32", "POSIX token-home semantics")
+    def test_posix_explicit_home_keeps_literal_variables_and_whitespace(self):
+        for home in ("", "  ", "$HERMES_ROOT/hermes"):
+            configured = {"HERMES_HOME": home, "HERMES_ROOT": "/synthetic"}
+            with (
+                self.subTest(home=home),
+                mock.patch.dict(transport.os.environ, configured, clear=True),
+            ):
+                child_env = transport._environment()
+                self.assertEqual(
+                    child_env["HERMES_HOME"], str(Path(home).expanduser().absolute())
+                )
+                self.assertNotIn("HERMES_ROOT", child_env)
+
+    def test_windows_home_expansion_cannot_exceed_environment_limit(self):
+        configured = {"HERMES_HOME": r"%HERMES_ROOT%\hermes", "HERMES_ROOT": "x" * 4097}
+        with (
+            mock.patch.dict(transport.os.environ, configured, clear=True),
+            mock.patch.object(transport.os, "name", "nt"),
+            mock.patch.object(transport.os.path, "expandvars", ntpath.expandvars),
+            mock.patch.object(transport.os.path, "expanduser", ntpath.expanduser),
+            mock.patch.object(transport.os.path, "abspath", ntpath.abspath),
+            self.assertRaisesRegex(transport.Failure, "invalid_environment"),
+        ):
+            transport._environment()
+
     def test_child_environment_preserves_windows_hermes_home_suffix(self):
         from publisher.home import hermes_home
 
