@@ -323,7 +323,7 @@
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "Hermes on A (CL-HERMES-A)",
+    "Hermes on B (native Windows, CL-HERMES-B)",
     "OpenClaw on B (CL-OPENCLAW-B)",
     "n8n worker (D-N8N)"
    ],
@@ -496,7 +496,7 @@
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "Hermes plugin on server A"
+    "Linux attester on server A (hermes-attester.timer, publisher attest-queue)"
    ],
    "auth": "Source allowlist HOST_LAN_BIND_IP/32 plus bearer",
    "b_access": "None: server A host only",
@@ -513,7 +513,7 @@
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "Hermes plugin on server A"
+    "Linux attester on server A (hermes-attester.timer, publisher attest-queue)"
    ],
    "auth": "Source allowlist HOST_LAN_BIND_IP/32 plus bearer",
    "b_access": "None: server A host only",
@@ -566,8 +566,8 @@
    "consumers": [
     "Hermes on server B (native Windows, CL-HERMES-B)"
    ],
-   "auth": "Source allowlist HERMES_WEBHOOK_SOURCE_IP/32 (server B) and, until the cutover, HOST_LAN_BIND_IP/32 (server A), plus n8n header auth; POST only",
-   "b_access": "Research-report webhook from Hermes on B (SPEC-0276 TSK-0036); host processes on A stay admitted only until the cutover",
+   "auth": "Source allowlist HERMES_WEBHOOK_SOURCE_IP/32 (server B) plus n8n header auth; POST only. Host A's transitional HOST_LAN_BIND_IP/32 was removed by HERMES-MOVE-H01 (SPEC-0276 TSK-0047)",
+   "b_access": "Research-report webhook from Hermes on B (SPEC-0276 TSK-0036); no sender remains on A",
    "status": "HANDOFF",
    "handoff": [
     "HERMES-MOVE-H01"
@@ -646,7 +646,7 @@
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "Hermes on A (CL-HERMES-A)",
+    "Hermes on B (native Windows, CL-HERMES-B)",
     "OpenClaw on B (CL-OPENCLAW-B)",
     "n8n worker (D-N8N)"
    ],
@@ -1736,8 +1736,8 @@
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "OpenClaw on B (CL-OPENCLAW-B)",
-    "Hermes on A after D-SEARX-H01",
+    "OpenClaw on B (CL-OPENCLAW-B, Basic user openclaw)",
+    "Hermes on B (native Windows, CL-HERMES-B), Basic user hermes",
     "n8n worker if D-N8N routes it here (D-SEARX-H02)"
    ],
    "auth": "Traefik basicAuth searxng-api-auth (htpasswd INFRA-008, one user per consumer: hermes, openclaw) names the consumer for searxng-gate; GET /search only; a global budget of 15/min, burst 6, 3 at once with per-consumer shares hermes 9/min, burst 4, 2 at once and openclaw 6/min, burst 2, 1 at once; a search over either budget waits up to 6 s (4 waiters) before 429 DEFERRED naming the limit (consumer_* or global_*); gateway-machine-chain without retry",
@@ -2243,7 +2243,7 @@
    "id": "HERMES-MOVE-H01",
    "owner": "D-CLIENT",
    "item": "Cut Hermes over to CL-HERMES-B on native Windows: OTLP to https://hermes-otlp.hy.home.arpa with the Alloy hermes bearer; research webhook https://n8n.hy.home.arpa/webhook/hermes-blog-ingestion with its header secret and an address policy for 192.168.0.13; search via searxng-api, crawl via crawl4ai-api, Firecrawl via firecrawl-api with per-consumer credentials; HOME CA in the Python runtime. After a verified run, stop hermes-gateway on A, drain or move A's research-report outbox, remove HOST_LAN_BIND_IP from hermes-webhook-source, and remove the loopback publications 127.0.0.1:8890, 127.0.0.1:4320 and 127.0.0.1:11235 with their ledger rows and tests.",
-   "status": "open: the loopback publications 127.0.0.1:8890, 127.0.0.1:4320 and 127.0.0.1:11235 are removed in source 2026-12-06 (SPEC-0276 TSK-0036, owner approval); live removal after 2026-12-07 10:08 KST; remaining: HOST_LAN_BIND_IP in hermes-webhook-source and A's frozen hermes_research.prom; A's outbox is already empty (TSK-0036 E07)"
+   "status": "open: only the HOST_LAN_BIND_IP removal from hermes-webhook-source remains, in draft PR #1506 (live on merge, owner approval; SPEC-0276 TSK-0047). Done: the loopback publications 127.0.0.1:8890, 127.0.0.1:4320 and 127.0.0.1:11235 are removed in source 2026-12-06 (SPEC-0276 TSK-0036, live after 2026-12-07 10:08 KST); A's frozen hermes_research.prom and the hermes-gateway drop-in were deleted by the owner 2026-12-06; A's outbox is empty (TSK-0036 E07)"
   },
   {
    "id": "HERMES-MOVE-H02",
@@ -2297,7 +2297,7 @@
   },
   {
    "id": "CL-HERMES-B",
-   "program": "Hermes Agent with the research-report plugin (native Windows; installation in progress, not observed)",
+   "program": "Hermes Agent with the research-report plugin (native Windows); running: OTLP and gate traffic observed on 2026-12-05/06 (SPEC-0276 TSK-0047); installed version not observed from A",
    "host": "B",
    "account": "not recorded",
    "runtime": "native Windows (SPEC-0276 TSK-0036); service manager not observed",
@@ -2308,7 +2308,8 @@
     {
      "interface": "file/hermes-otlp.yml/hermes-otlp",
      "function": "traces, metrics (incl. research metrics) and logs to Alloy",
-     "status": "NOT_RUN"
+     "status": "VERIFIED",
+     "evidence": "2,062 x 200 from 192.168.0.22 (logs 1,339, traces 509, metrics 214), Traefik access log 2026-12-06 02:39-04:54 UTC; service names hermes-agent, hermes-gateway, hermes-research (SPEC-0276 TSK-0047 E01)"
     },
     {
      "interface": "file/hermes-webhook.yml/hermes-blog-ingestion-webhook",
@@ -2317,17 +2318,19 @@
     },
     {
      "interface": "searxng-gate/router/searxng-api",
-     "function": "web search_backend searxng via the gate (D-SEARX-H01)",
-     "status": "NOT_RUN"
+     "function": "web search_backend searxng via the gate as Basic user hermes",
+     "status": "VERIFIED",
+     "evidence": "diagnostic 302e258f596745369e5ac02131cb6a0d logged consumer=hermes status=200 on 2026-12-06 02:35 UTC (SPEC-0276 TSK-0043 E07)"
     },
     {
      "interface": "crawl4ai-gate/router/crawl4ai-api",
-     "function": "crawl through the gate (D-NET-H01); replaces 127.0.0.1:11235",
-     "status": "NOT_RUN"
+     "function": "crawl through the gate with the hermes bearer, profile static",
+     "status": "VERIFIED",
+     "evidence": "natural run 2026-12-05 22:02-22:03 UTC: 1 x 200 and 3 x 504 UNKNOWN_OUTCOME logged consumer=hermes (SPEC-0276 TSK-0047 E02)"
     },
     {
      "interface": "firecrawl-gate/router/firecrawl-api",
-     "function": "second search stage and scrape (D-FIRE-H01)",
+     "function": "second search stage and scrape (D-FIRE-H01); auth passed 2026-12-06 04:19 UTC but the client closed at 20 s (499) before the reply; retest 2026-12-07 05:00 UTC after the gate fix (TSK-0047)",
      "status": "NOT_RUN"
     }
    ],
