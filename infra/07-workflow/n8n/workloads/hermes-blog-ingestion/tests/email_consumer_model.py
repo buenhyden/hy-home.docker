@@ -3,10 +3,138 @@
 import hashlib
 import re
 import sqlite3
+from datetime import UTC, datetime, timedelta
 
 
 class CandidateError(ValueError):
     pass
+
+
+def _fresh(value, now, max_age):
+    try:
+        return (
+            isinstance(value, datetime)
+            and value.utcoffset() is not None
+            and now.astimezone(UTC) - max_age
+            <= value.astimezone(UTC)
+            <= now.astimezone(UTC)
+        )
+    except (OverflowError, ValueError):
+        return False
+
+
+def candidate_state_v1(
+    gateway,
+    report_export,
+    required,
+    acks,
+    *,
+    policy_version,
+    now,
+    max_age,
+    complete=False,
+    held=None,
+):
+    """Synthetic proposal; issuer labels are not authenticated identities."""
+    if (
+        complete is not True
+        or (held is not True and held is not False)
+        or not isinstance(gateway, dict)
+    ):
+        return "unobserved"
+    if held is True:
+        return "held"
+    if (
+        not isinstance(now, datetime)
+        or now.utcoffset() is None
+        or not isinstance(max_age, timedelta)
+        or max_age <= timedelta(0)
+        or not _fresh(gateway.get("observed_at"), now, max_age)
+    ):
+        return "unobserved"
+    if (
+        gateway.get("schema_version") != "1"
+        or gateway.get("issuer") != "gateway"
+        or not isinstance(policy_version, str)
+        or not policy_version
+        or gateway.get("policy_version") != policy_version
+    ):
+        return "conflict"
+    if set(gateway) != {
+        "job",
+        "run",
+        "report_id",
+        "sha256",
+        "persisted",
+        "schema_version",
+        "issuer",
+        "observed_at",
+        "policy_version",
+        "manifests",
+    }:
+        return "conflict"
+    if isinstance(acks, list) and any(
+        not isinstance(ack, dict)
+        or set(ack)
+        != {
+            "job",
+            "run",
+            "report_id",
+            "sha256",
+            "acknowledged",
+            "schema_version",
+            "export_id",
+            "manifest_sha256",
+            "ack_id",
+            "issuer",
+            "event_at",
+            "observed_at",
+        }
+        for ack in acks
+    ):
+        return "conflict"
+    state = candidate_state(
+        gateway, report_export, required, acks, complete=True, held=False
+    )
+    if state in ("conflict", "unobserved"):
+        return state
+    if gateway.get("persisted") is not True:
+        return "waiting"
+    manifests = gateway.get("manifests")
+    if not isinstance(manifests, dict):
+        return "unobserved"
+    if any(
+        not isinstance(manifests.get(item), str)
+        or not re.fullmatch(r"[0-9a-f]{64}", manifests[item])
+        for item in required
+    ):
+        return "unobserved"
+    identifiers = {}
+    for ack in acks:
+        if ack["export_id"] not in required:
+            continue
+        identifier = ack.get("ack_id")
+        if (
+            ack.get("schema_version") != "1"
+            or ack.get("issuer") != "vault"
+            or not isinstance(identifier, str)
+            or not identifier
+            or ack.get("manifest_sha256") != manifests[ack["export_id"]]
+            or (
+                identifier in identifiers
+                and identifiers[identifier] != ack["export_id"]
+            )
+        ):
+            return "conflict"
+        identifiers[identifier] = ack["export_id"]
+        event, observed = ack.get("event_at"), ack.get("observed_at")
+        if (
+            not _fresh(observed, now, max_age)
+            or not _fresh(event, now, max_age)
+            or event.astimezone(UTC) > observed.astimezone(UTC)
+        ):
+            return "unobserved"
+    return state
 
 
 def candidate_state(
@@ -67,6 +195,15 @@ class Model:
                 "job TEXT NOT NULL, run TEXT NOT NULL, report_id TEXT NOT NULL, source_sha TEXT NOT NULL, "
                 "body_sha TEXT NOT NULL, state TEXT NOT NULL, PRIMARY KEY (job, run))"
             )
+
+    def reserve_v1(self, gateway, report_export, required, acks, body, **options):
+        if (
+            candidate_state_v1(gateway, report_export, required, acks, **options)
+            != "ready"
+        ):
+            raise CandidateError("candidate not ready")
+        report_ack = next(ack for ack in acks if ack["export_id"] == report_export)
+        return self.reserve(gateway, report_ack, body)
 
     def reserve(self, gateway, ack, body):
         if not isinstance(gateway, dict) or not isinstance(ack, dict):

@@ -1,6 +1,6 @@
 ---
 title: "Hermes Move to Windows Task"
-version: "0.21.0"
+version: "0.22.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -51,6 +51,27 @@ On 2026-12-04 (KST) the user asked, in this chat, to move and reinstall the Herm
 #### Execution Log
 
 ##### Work Performed
+
+###### Offline evidence proposal follow-up, 2026-12-07
+
+The email test model now exercises a versioned policy with a required report
+and selected references, matching manifest hashes, distinct synthetic ACK IDs,
+separate issuer labels, and bounded observation age. A missing or stale
+observation is not ready. The synthetic versioned reservation invokes this
+classifier; the older single-ACK model remains separately testable. The model
+uses the same maximum age for events and observations as a conservative test
+assumption, not an agreed expiry. It does not authenticate issuer labels,
+implement a Gateway API, run an n8n worker or test Mailpit. The Gateway owner
+must agree the actual issuer, clock,
+freshness and policy contracts before production use.
+
+Read-only review also identified starvation when 100 earlier active retries
+consume the run's report budget, in addition to the 1,000 terminal-item case.
+Gateway ordering, terminal retention, due retry fairness and restore epochs
+need a joint contract; the local attester alone cannot supply it. The separate
+Linux attester DNS deadline, producer identity separation, production response
+observations and approved Windows bundle and native tests remain open. No
+service, credential or production state was changed.
 
 ###### Exact token-home traversal, 2026-12-07
 
@@ -368,6 +389,7 @@ Source: the pinned API commit `7666c1f9ae8720a6bba271e0f60b6a217f8a5210` (tag v2
 | E49 | AC-0038 | W37 | automated | Working tree based on `a3051ae61`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 579 tests with 10 skips; cache-only E2E contract 1/1 PASS. The suffix regression failed before the fix and passes with a synthetic Windows home; native Windows remains unobserved | false | - |
 | E50 | AC-0038 | W37 | automated | Working tree based on `dab938113`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 583 tests with 10 skips; cache-only E2E contract 1/1 PASS. Explicit-home expansion and parent working directory behavior are synthetic; native Windows remains unobserved | false | - |
 | E51 | AC-0038 | W37 | automated | Working tree based on `bfc0d78a9`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 588 tests with 10 skips; cache-only E2E contract 1/1 PASS. Symlink traversal, Windows root-relative anchoring and no second expansion use synthetic tests; native Windows remains unobserved | false | - |
+| E52 | AC-0038 | W37 | automated | Working tree based on `a4f31f737`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 590 tests with 10 skips; cache-only E2E contract 1/1 PASS. Versioned evidence and reservation are synthetic, and native Windows and provider authentication remain unobserved | false | - |
 | E01 | AC-0038 | W37 | review | Branch `feat/hermes-windows-move` at `bcef2534b` | graphify query, git grep, interface ledger read | Inventory of Hermes host coupling | 0 | PASS | The inventory table above | true | - |
 | E02 | AC-0038 | W37 | automated | Branch with phase 1 | Python 3.12 (.venv) | `check-interface-policy.py`; compose-baseline, interface-policy, Wiki access and consumer suites; the workload route tests; `check-wiki-access.py`, `check-wiki-consumer.py`; document metadata | 0 | PASS | 0 violations; route-auth map and GDE-0079 agree | true | - |
 | E06 | AC-0038 | W37 | observation | Server B 192.168.0.22, after the apply in E03 | Owner-run `b-acceptance.ps1`; Traefik access log on A | `.\b-acceptance.ps1`; B's requests to the webhook and `hermes-otlp` | 0 | PASS | 69 PASS, 0 FAIL, including `hermes-otlp` 401, the webhook 403 within 401/403, the retired dashboard 404 and the A-only attestation routes 403; the log shows B's webhook POST reached n8n (`10.250.1.136:5678`) and was refused by n8n header auth, and B's OTLP POST reached Alloy 4320 and got 401 | true | - |
