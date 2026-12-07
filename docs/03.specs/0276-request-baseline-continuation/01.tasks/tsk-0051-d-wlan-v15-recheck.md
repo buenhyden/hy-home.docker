@@ -1,14 +1,14 @@
 ---
 title: "D-WLAN v15 Windows Access Recheck Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-07"
+updated: "2026-12-08"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0051"
 parent_ids:
@@ -88,12 +88,16 @@ Nothing to implement: every Windows use stays on the existing routes and publica
 
 ###### Lifecycle Events
 
-This Task is created at draft; its first transition is recorded when the owner decides AC-0055.
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0051 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0051 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0051 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
 - **Decision:** no new route, publication or guard rule; only the two stale records are corrected.
-- **Owner run (optional):** `b-acceptance.ps1` on Windows .22 against this `main`.
+- **Owner decision (2026-12-08):** "Accept AC-0055." The owner also listed the LAN guard chain (E05) and ran `b-acceptance.ps1` on Windows .22 (E06).
 
 #### Verification Evidence
 
@@ -105,7 +109,8 @@ This Task is created at draft; its first transition is recorded when the owner d
 | E02 | AC-0055 | W54 | observation | HOME, `main` `383ab57ae`, 2026-12-07 about 14:5xZ | curl with the HOME CA and `--resolve` to 192.168.0.13:443 | probe the 30 live and 6 optional or retired host names | 0 | PASS | TLS verify failures 0; 200×3, 302×16, 307×2, 401×1, 403×1, 404×13 (API-only roots and optional or retired names), as in TSK-0038 E07 | true | - |
 | E03 | AC-0055 | W54 | observation | HOME, 2026-12-07 | `ss -tlnH`; `docker ps` | list non-loopback TCP listeners | 0 | PASS | only Traefik, DNS, the six LAN-guarded publications, k3d, host k3s and SSH listen; 4320, 8890 and 11235 are gone | true | - |
 | E04 | AC-0055 | W54 | automated | branch on `main` `383ab57ae` | Python 3.12 (.venv) | `python scripts/validation/check-interface-policy.py`; `python -m unittest tests.validation.test_interface_policy` | 0 | PASS | services=91 interfaces=152 file-router=7 host-port=18 router=36 violations=0; interface policy tests OK after the b-acceptance change | true | - |
-| E05 | AC-0055 | W54 | observation | `HYHOME-LAN-GUARD` chain | iptables | `sudo -n iptables -S HYHOME-LAN-GUARD` | - | NOT_RUN | sudo needs a password; the guard's effect is covered by TSK-0038 E10 | false | - |
+| E05 | AC-0055 | W54 | observation | `HYHOME-LAN-GUARD` chain on A, 2026-12-08, run by the owner | iptables | `sudo iptables -S HYHOME-LAN-GUARD` | 0 | PASS | `-N HYHOME-LAN-GUARD`, six rules `-p tcp -m conntrack --ctstate NEW --ctorigdst 192.168.0.13 --ctorigdstport <port> -j DROP` for 3100, 3200, 4317, 4318, 4322 and 26379, then `-j RETURN`. These are exactly the six LAN-bound guarded publications seen in E03, so the deny the ledger records for them is present. The first attempt (`sudo -n`, 2026-12-07) was not run because sudo needs a password | true | - |
+| E06 | AC-0055 | W54 | observation | Windows .22, 2026-12-08, `main` `1af033597` (after #1541), run by the owner | PowerShell | `.\b-acceptance.ps1` | 0 | PASS | 70 PASS, 0 FAIL, the same 70-case shape as TSK-0038 E10: every SSO and router case, `hermes/dashboard-retired`, the six inactive names (neo4j, pushgateway, flower, opensearch, opensearch-dashboard, open-notebook), machine APIs with a wrong credential (searxng-gate, prometheus-api, qdrant-api, crawl4ai-gate, firecrawl-gate), the unrouted `crawl4ai/monitor`, `crawl4ai/token` and `firecrawl/v1` paths, the B-only file routes (blog-export read and ack, openclaw-otlp, hermes-otlp, hermes-blog-ingestion-webhook, blog-attestation, blog-attestation-read, forged-xff), `dns/aaaa`, `dns/no-recursion` and the ports 80, 443, 3100, 3200, 4317, 4318, 4322, 26379, 5432, 25432, 25433, 6379, 6333, 8082, 8200, 9090 and 9200; every DNS answer was 192.168.0.13 | true | - |
 
 ##### Resolution Links
 
@@ -117,13 +122,13 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0055 | accept | pending | E01,E02,E03,E04 | - | - | @buenhyden | - |
+| AC-0055 | accept | accepted | E01,E02,E03,E04,E05,E06 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- AC-0055 waits for the owner's decision. AC-0041 stays as accepted in TSK-0038 on 2026-12-05.
-- A Windows-side `b-acceptance.ps1` run on this `main` is optional and not done here.
-- D-WDB keeps the production LAN database route decision.
+- 2026-12-08: the owner accepted AC-0055 in this chat ("Accept AC-0055."). AC-0041 stays as accepted in TSK-0038 on 2026-12-05.
+- None remain for D-WLAN: the LAN guard (E05) and the Windows run (E06) are observed, and the handoffs are closed (D-WLAN-H01 through D-WDB, H02, HERMES-MOVE-H01).
+- D-WDB keeps its own production LAN database route decision.
 
 #### Handoff
 
@@ -133,7 +138,7 @@ The ledger diff, census, host-name probe and listener read on `main` `383ab57ae`
 
 ##### Next Owner
 
-@buenhyden for the AC-0055 decision and the optional Windows run; D-WDB for the production database route.
+The Task is completed with AC-0055 accepted. D-WDB keeps the production database route decision.
 
 ## 적용과 확인
 
