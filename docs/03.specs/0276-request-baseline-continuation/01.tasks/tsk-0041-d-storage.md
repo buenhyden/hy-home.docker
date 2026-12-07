@@ -1,6 +1,6 @@
 ---
 title: "D-STORAGE Dataset Placement Task"
-version: "0.3.0"
+version: "0.3.3"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -125,6 +125,29 @@ The two endurance views disagree.
 
 An SSD move must therefore add very little daily write. Both disks are the same age, so a backup on a different physical device is a stage 2 gate. The HDD temperature is a D-OBS handoff item.
 
+###### Apply checklist for 2026-12-07 after 10:08 KST (execution note)
+
+Run from the main checkout after `git fetch && git merge --ff-only origin/main`, one step at a time; each live step needs the owner's approval for that exact target, and a failed check stops the sequence. Record each step in its owning Task.
+
+0. **NuQ backup check (TSK-0044, #1520 `963322e2d`):** after the 2026-12-07 03:31 KST `hyhome-backup.service` run, `systemctl show hyhome-backup.service -p Result -p ExecMainStatus` is `success`/`0`; `docker compose --profile backup run --rm --no-deps restic ls latest | grep firecrawl-nuq.dump` lists the dump in the newest snapshot (the restic job reads its repository and password from its own mounts; print nothing else). Then one isolated restore per RUN-0113 step 9 into a throwaway PostgreSQL with no network, compare the `nuq` and `firecrawl_gate` row counts with the source, and remove the throwaway container and its volume. A failed run or a missing dump stops here and is fixed before step 1.
+1. **t1 and comparison (this Task, E08):** `python3 scripts/operations/storage-write-rate.py collect ~/.local/state/hy-home/storage-write-rate/2026-12-06b t1`, then `python3 scripts/operations/storage-write-rate.py compare ~/.local/state/hy-home/storage-write-rate/2026-12-06b --smart-used-percent 26 --smart-host-bytes 44780000000000`. Containers recreated after t0 (alertmanager, both valkey exporters, cadvisor, searxng, searxng-gate, traefik) defer by design. Add p95/p99 await per device from Prometheus `node_disk_*` over the same window.
+2. **AC-0045 and placement:** record E08; AC-0045 becomes accepted on PASS (owner already approved). Decide keep/move/defer per dataset under POL-0102-R7/R19/R20 with the 80 TBW / 3.7-year SSD finding; this gates D-TUNE proposals 3–5 and W2.
+3. **Gate fixes #1499 (TSK-0036):**
+   - `docker compose --profile searxng up -d --no-deps --force-recreate searxng-gate`
+   - `docker compose --profile crawl4ai up -d --no-deps --force-recreate crawl4ai-gate`
+   - `docker compose --profile firecrawl build firecrawl-gate && docker compose --profile firecrawl up -d --no-deps --no-build firecrawl-gate`
+   - Verify: healthy; identities `docker exec searxng-gate sha256sum /app/searxng_gate.py`, `docker exec crawl4ai-gate sha256sum /app/crawl4ai_gate.py`, `docker inspect -f '{{.Image}}' firecrawl-gate`; an unauthenticated request to each gate still answers 401/302 as before. Rollback: recreate from the previous commit's files (scripts) or the previous image ID (Firecrawl).
+   - Then send B the deployment notice (below); the Firecrawl retest at 05:00–05:10 UTC depends on it.
+4. **Loopback removal #1501 (TSK-0036):** `docker compose --profile searxng up -d --no-deps --force-recreate searxng`; `docker compose --profile obs up -d --no-deps --force-recreate alloy` (also activates the D-OBS gate log metrics); `docker stop crawl4ai-loopback && docker rm crawl4ai-loopback`; `docker network rm crawl4ai_host_net`. Verify: `ss -tln` has no 8890, 4320 or 11235; Hermes OTLP still arrives via `hermes-otlp`; `hy_search_gate_requests_total` appears after the next request. Rollback: recreate from the commit before #1501. This one Alloy recreate also applies the D-OBS gate log pipeline (TSK-0044); do not recreate Alloy a second time.
+   - **Webhook source allowlist #1506 (TSK-0047, HERMES-MOVE-H01):** mark ready, merge when green, fast-forward. Traefik's file provider applies it on merge (no recreate). Verify: the Traefik log shows the configuration reload without errors; `infra/01-gateway/traefik/dynamic/hermes-webhook.yml` on main allows the `.22` source only (`192.168.0.13` absent); the next `.22` webhook request is accepted (or, with none due, the route still answers a non-`.22` source with 403). Rollback: merge a revert of #1506.
+5. **SearXNG shares #1512 + agent credentials (TSK-0043, TSK-0048):** mark #1512 ready, merge when green, fast-forward, `docker compose --profile searxng up -d --no-deps --force-recreate searxng-gate`; then the owner runs the TSK-0048 credential commands (four htpasswd users, Firecrawl and Crawl4AI consumer entries edited in place) and recreates Traefik. Verify: gate LIMITS hermes 7, openclaw 4, agents pool 4 under 15/6/3. Tell B hermes' share is now 7 before or with the apply. Rollback: `TOTAL`/shares revert commit and gate recreate.
+6. **D-TUNE CPU #1504 (TSK-0045):** mark ready, merge when green, fast-forward, `docker compose up -d --no-deps airflow-triggerer node-exporter`. Verify: `docker inspect -f '{{.HostConfig.NanoCpus}}'` = 1e9 for both; throttling falls over the next hour. Rollback: revert to 0.50 and recreate. Not in the same wave as any D-UPGRADE change to these services.
+   - **Firecrawl metrics proxy #1522 (TSK-0044):** after t1 only, because Prometheus is a measured SSD store. Merge main into #1522, mark ready, merge when green, fast-forward; `docker compose --profile firecrawl up -d --no-deps firecrawl-metrics-proxy`; `docker compose --profile obs up -d --no-deps --force-recreate prometheus`. Verify: the proxy is healthy; the scrape jobs `firecrawl-nuq-worker`, `firecrawl-nuq-prefetch` and `firecrawl-reconciler` are `up`; `docker inspect -f '{{json .NetworkSettings.Networks}}' firecrawl-api` does not list `firecrawl_metrics_net`; the four Firecrawl rules load without error. Rollback: stop and remove `firecrawl-metrics-proxy`, recreate Prometheus from the commit before #1522.
+7. **W0b (TSK-0042):** one service at a time, after the placement decision. Valkey 9.2.1: drain the writers per RUN-0053's drain section (`docker compose stop n8n n8n-worker airflow-scheduler airflow-worker`), owner-run `BGSAVE` and a copy of the AOF set as in the existing Valkey procedure, `docker compose up -d --no-deps mng-valkey` then `dev-valkey`, verify `redis_up=1` and queue consumers, restart the writers. SeaweedFS 4.56 (after 2026-12-07 11:50 KST): filer metadata export and volume backup, then `docker compose up -d --no-deps seaweedfs-master seaweedfs-volume seaweedfs-filer seaweedfs-s3`; verify Loki/Tempo/MLflow writes. Rollback: image rollback only before new writes; after them restore from the backup and reconcile.
+8. **Swappiness (this Task, F):** after step 1 shows SSD write volume, owner runs `sudo sysctl vm.swappiness=10` and persists it in `/etc/sysctl.d/`; rollback `sudo sysctl vm.swappiness=60`.
+
+B notice after step 3 (A = Linux in B's lettering): "Gate diagnostic fixes deployed at (UTC), main (merge SHA) (#1499): searxng_gate.py sha256 …, crawl4ai_gate.py sha256 …, firecrawl-gate image ID …. Client hang-ups now log `status=499 class=CLIENT_CLOSED ready_status=(upstream status)`; Crawl4AI 504 lines carry profile, deadline_s and elapsed_ms. The Firecrawl retest window 05:00–05:10 UTC stands: one request, no retries."
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -172,6 +195,7 @@ E03 resolves E02 and E05 resolves E04 with the same suite after the change.
 - E08: the owner approves snapshot t0 right after the merge and t1 at least 24 h later, then the compare runs. Until then every dataset decision is `DEFERRED` (POL-0102-R20).
 - Rated TBW confirmed at 80 TBW (E10); the SSD is already under the 5-year budget at today's write rate, so any added SSD writes weigh heavily in stage 2.
 - Host storage facts are recorded (E09). `RequiresMountsFor` only orders the start after the mount; the fstab UUID is what pins the HDD. Swap on the SSD adds wear under memory pressure (3 GiB in use, swappiness 60): a stage-2 and D-TUNE review item, not changed here.
+- 2026-12-06: the owner adopted recommendation (F): host `vm.swappiness` 60 → 10, owner-run with sudo after the t1 comparison confirms the SSD write volume; swap stays on the SSD; rollback value 60.
 - Stage 2 and stage 3 owner: @buenhyden. Handoffs D-TUNE, D-UPGRADE and D-OBS are named only.
 - 2026-12-06: the owner approved AC-0045 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"). The criterion stays pending only because its required E08, the t0/t1 write-rate comparison, cannot run before 2026-12-07 10:08 KST (t0 retaken 2026-12-06 10:07:16 KST); the acceptance is recorded when E08 passes, without a new decision.
 

@@ -627,3 +627,42 @@ class OpenClawObservabilityContractTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OtlpRouteBreakerTest(unittest.TestCase):
+    """One 502 on a low-volume OTLP route tripped the shared circuit breaker
+    (NetworkErrorRatio > 0.30) and answered 503 for ~30 s (SPEC-0276 TSK-0044,
+    2026-12-06 03:48 UTC); the OTLP routes use the machine chain instead."""
+
+    DYNAMIC = ROOT / "infra/01-gateway/traefik/dynamic"
+
+    def test_otlp_routes_skip_breaker_and_standard_chain_keeps_it(self) -> None:
+        import yaml
+
+        middlewares = yaml.safe_load((self.DYNAMIC / "middleware.yml").read_text())[
+            "http"
+        ]["middlewares"]
+
+        def resolved(names: list[str]) -> set[str]:
+            out: set[str] = set()
+            for name in names:
+                local = name.removesuffix("@file")
+                out.add(local)
+                chain = middlewares.get(local, {}).get("chain")
+                if chain:
+                    out |= resolved(chain["middlewares"])
+            return out
+
+        self.assertIn(
+            "req-circuit-breaker",
+            middlewares["gateway-standard-chain"]["chain"]["middlewares"],
+        )
+        for route in ("hermes-otlp", "openclaw-otlp"):
+            router = yaml.safe_load((self.DYNAMIC / f"{route}.yml").read_text())[
+                "http"
+            ]["routers"][route]
+            chain = resolved(router["middlewares"])
+            self.assertNotIn("req-circuit-breaker", chain, route)
+            self.assertNotIn("req-retry", chain, route)
+            self.assertIn("req-rate-limit", chain, route)
+            self.assertIn(f"{route}-source", chain, route)
