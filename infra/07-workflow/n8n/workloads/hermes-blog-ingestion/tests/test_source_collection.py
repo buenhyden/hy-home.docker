@@ -199,25 +199,36 @@ class Crawl4aiFallbackTests(unittest.TestCase):
             source_collection._crawl4ai_fetch(URL, opener=opener)
         opener.assert_not_called()
 
-    def test_gate_url_override_must_be_https(self):
-        for url, allowed in (
-            ("https://gate.example.test/crawl", True),
-            ("http://gate.example.test/crawl", False),
-            ("http://127.0.0.1:11235/crawl", False),
-            ("https://user@gate.example.test/crawl", False),
-        ):
+    def test_gate_url_is_exact_and_rejected_before_token_read(self):
+        default = source_collection.CRAWL4AI_GATE_URL
+        for url in ("", default):
             with (
                 self.subTest(url=url),
                 mock.patch.dict(os.environ, {"CRAWL4AI_GATE_URL": url}),
             ):
-                if allowed:
-                    _, calls = self.crawl(GOOD)
-                    self.assertEqual(url, calls[0][0].full_url)
-                else:
-                    opener = mock.Mock()
-                    with self.assertRaises(ValueError):
-                        source_collection._crawl4ai_fetch(URL, opener=opener)
-                    opener.assert_not_called()
+                _, calls = self.crawl(GOOD)
+                self.assertEqual(default, calls[0][0].full_url)
+        for url in (
+            "https://gate.example.test/crawl",
+            "http://crawl4ai.hy.home.arpa/crawl",
+            "https://user@crawl4ai.hy.home.arpa/crawl",
+            "https://crawl4ai.hy.home.arpa:443/crawl",
+            "https://crawl4ai.hy.home.arpa/other",
+            default + "?x=1",
+            default + "#fragment",
+            default + "\n",
+            "https://crawl4ai.hy.home.arpa/%63rawl",
+        ):
+            with (
+                self.subTest(url=url),
+                mock.patch.dict(os.environ, {"CRAWL4AI_GATE_URL": url}),
+                mock.patch.object(source_collection, "_crawl4ai_token") as token,
+            ):
+                opener = mock.Mock()
+                with self.assertRaisesRegex(ValueError, "crawl4ai_gate_url_refused"):
+                    source_collection._crawl4ai_fetch(URL, opener=opener)
+                token.assert_not_called()
+                opener.assert_not_called()
 
     def test_redirects_and_environment_proxies_are_not_followed(self):
         handlers = source_collection._GATE_OPENER.handlers

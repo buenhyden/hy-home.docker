@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.4.6"
+version: "1.4.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -111,7 +111,8 @@ Export 2.0 ACK와 2026-12-05 Windows B 제출 기록이 있으며, 현재 운영
 플러그인의 직접 수집과 대체 수집은 하나의 자식 프로세스에서 실행하며 부모는 90초
 예산 안에 결과를 받지 못하면 자식을 종료·회수합니다. 결과 크기와 원본 해시를 다시
 검증하고 실패한 시도는 기존 원장에 남깁니다. 운영체제의 프로세스 생성 자체는 중단이
-보장되지 않으므로 절대적인 전체 실행 시간 보장은 아닙니다. 이 제한은 A Attester의
+보장되지 않으며 예산은 실행별 수집 잠금 획득 후 시작하므로 잠금 대기도 제한하지
+않습니다. 따라서 전체 실행 시간의 절대 상한은 아닙니다. 이 제한은 A Attester의
 별도 DNS 조회에는 적용되지 않습니다. Windows Job의 실제 종료 동작은 별도 네이티브
 검증이 필요합니다.
 
@@ -167,8 +168,12 @@ Hermes는 새 토큰 파일 두 개를 준비해야 합니다.
 | `config/research-webhook-allowed-cidrs` | Webhook 목적지 주소 정책(기존) | 기존과 같음 | 제출하지 않음 |
 
 토큰 파일은 한 줄이며 4 KiB 이하입니다. Windows에서 상속된 다른 계정 읽기 권한
-(예: `CodexSandboxUsers`)이 남아 있으면 비공개가 아니므로 쓰지 않습니다. gate 주소는
-`CRAWL4AI_GATE_URL`(HTTPS만)로 바꿀 수 있습니다. 대체 수집은 예전 loopback 호출과 같은
+(예: `CodexSandboxUsers`)이 남아 있으면 비공개가 아니므로 쓰지 않습니다. 게이트 주소는
+`https://crawl4ai.hy.home.arpa/crawl`로 고정합니다. 기존
+`CRAWL4AI_GATE_URL`이 비어 있거나 이 주소와 정확히 같으면 기본 동작을 유지하며,
+다른 값은 토큰을 읽기 전에 거부합니다. 변경된 주소를 사용하던 Windows 설정은 배포
+전에 확인해야 합니다. 이 주소 제한은 DNS나 CA 설정 변경까지 방어하지 않습니다.
+대체 수집은 예전 loopback 호출과 같은
 대기(`domcontentloaded`, cache bypass)인 `static` profile을 쓰며 페이지 제한은 gate의 20초입니다.
 예전 `127.0.0.1:11235`와 `.env`의 `CRAWL4AI_API_TOKEN`은 더 읽지 않습니다.
 

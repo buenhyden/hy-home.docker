@@ -8,7 +8,6 @@ import re
 import secrets
 import ssl
 import urllib.error
-import urllib.parse
 import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
@@ -196,10 +195,9 @@ def _check(record, job, run, item, scheduled):
 
 
 def _gate_url():
-    """The gate endpoint: HTTPS only, since the request carries a bearer."""
+    """Only the fixed gate may receive the bearer."""
     url = os.environ.get("CRAWL4AI_GATE_URL") or CRAWL4AI_GATE_URL
-    parts = urllib.parse.urlsplit(url)
-    if parts.scheme != "https" or not parts.hostname or parts.username is not None:
+    if url != CRAWL4AI_GATE_URL:
         raise ValueError("crawl4ai_gate_url_refused")
     return url
 
