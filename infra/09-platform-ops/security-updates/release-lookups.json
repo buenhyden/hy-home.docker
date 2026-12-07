@@ -79709,5 +79709,54 @@
         }
       }
     }
+  },
+  "sec01_fresh_review_20261206_w1a": {
+    "task": "SPEC-0276-TSK-0042",
+    "reviewed_at": "2026-12-06T05:30:00+00:00",
+    "collected_at": "2026-12-06T05:30:00+00:00",
+    "meaning": "Official release and advisory lookups for the W1a wave (dozzle 11.6.0, mailpit 1.34.1), queried on 2026-12-06 from the GitHub releases and repository security advisories. Registry digests are the pinned index digests; signatures, SBOMs, scans and runtime compatibility are not covered.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "dozzle": {
+        "component": "dozzle",
+        "current_version": "11.6.0",
+        "latest_version": "11.6.1",
+        "latest_published_at": "2026-11-30T17:27:35Z",
+        "release_url": "https://github.com/amir20/dozzle/releases/tag/v11.6.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/amir20/dozzle/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 11.6.0 (v11.6.0, 2026-11-30T17:27:35Z) for the W1a wave (SPEC-0276 TSK-0042); none of 15 published repository advisories covers 11.6.0 (re-queried 2026-12-06). The source pin is held until its 168 h age passes.",
+        "previous_row_fields": {
+          "target_version": "11.6.0",
+          "latest_version": "11.5.0",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "amir20/dozzle:v11.6.0@sha256:1c9b6b9f6b020482ad79059733b78105dd4e66e349fe451e00e140e20462fc8c",
+          "decision": "not-affected"
+        }
+      },
+      "mailpit": {
+        "component": "mailpit",
+        "current_version": "1.34.1",
+        "latest_version": "1.34.1",
+        "latest_published_at": "2026-11-30T21:10:33Z",
+        "release_url": "https://github.com/axllent/mailpit/releases/tag/v1.34.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/axllent/mailpit/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 1.34.1 (v1.34.1, 2026-11-30T21:10:33Z) for the W1a wave (SPEC-0276 TSK-0042); none of 18 published repository advisories covers 1.34.1 (re-queried 2026-12-06). The source pin is held until its 168 h age passes.",
+        "previous_row_fields": {
+          "target_version": "1.34.1",
+          "latest_version": "1.34.0",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d",
+          "decision": "not-affected"
+        }
+      }
+    }
   }
 }
