@@ -685,6 +685,42 @@ class DeliveryBudgetTests(unittest.TestCase):
         self.assertEqual(second["report"], first["report"])
         self.assertEqual(third["error"], "report_path_not_allowed", third)
 
+    def test_crlf_report_retry_reuses_the_lf_stored_copy(self):
+        import json
+        import tempfile
+        from unittest import mock
+
+        raw = ("# Brief\r\n\r\n" + REPORT.replace("\n", "\r\n")).encode("utf-8")
+        failures = [{"item_id": "kubernetes-1-33-release", "codes": ["name_not_found"]}]
+        with (
+            tempfile.TemporaryDirectory() as outbox,
+            mock.patch.object(tools, "_CTX", CronRun(execution_id="crlf-retry-1")),
+            mock.patch.object(tools, "OUTBOX_DIR", Path(outbox)),
+            mock.patch.object(tools.webhook_transport, "post"),
+            mock.patch.object(
+                source_collection,
+                "resolve",
+                side_effect=source_collection.SourceQuality(failures),
+            ),
+        ):
+            args = submission_args()
+            args["report_path"] = report_file(raw=raw)
+            first = json.loads(tools.handle_submit_report(args))
+            # The same CRLF file again: its LF form equals the stored copy.
+            repeat = json.loads(tools.handle_submit_report(copy.deepcopy(args)))
+            again = copy.deepcopy(args)
+            again["payload"]["items"], again["source_receipts"] = [], []
+            again["report_path"] = first["report"]["report_path"]
+            second = json.loads(tools.handle_submit_report(again))
+        lf = raw.replace(b"\r\n", b"\n")
+        self.assertEqual(first["error"], "source_quality")
+        self.assertEqual(
+            first["report"]["report_sha256"], hashlib.sha256(lf).hexdigest()
+        )
+        self.assertNotEqual(repeat.get("error"), "report_conflict", repeat)
+        self.assertTrue(second["ok"], second)
+        self.assertEqual(second["report"], first["report"])
+
     def test_resubmission_with_surviving_items_sends_them_once(self):
         payload = make_payload()
         kept = payload["items"][0]
@@ -1897,19 +1933,40 @@ class ReportSourceContractTests(unittest.TestCase):
         jsonschema.validate(request, schema, format_checker=jsonschema.FormatChecker())
 
     def test_source_text_is_the_stored_report_bytes(self):
-        report = "# Brief\r\n\r\nCafé résumé — kept byte for byte.\n\n\n" + REPORT
+        report = "# Brief\r\n\r\nCafé résumé — lone\rCR kept.\n\n\n" + REPORT
         args = self.with_report(report)
         result = self.run_submit(args)
         self.assertTrue(result["ok"], result)
         stored = (self.directory / "report.md").read_bytes()
         request = json.loads(self.sent[0])
-        self.assertEqual(stored, report.encode("utf-8"))
+        # ADR-0060 1.1.0: CRLF becomes LF before storing and hashing; a lone CR
+        # and every other byte stay as written.
+        self.assertEqual(stored, report.replace("\r\n", "\n").encode("utf-8"))
+        self.assertIn(b"lone\rCR", stored)
         # The agent's file is read, never moved, changed or removed.
-        self.assertEqual(Path(args["report_path"]).read_bytes(), stored)
+        self.assertEqual(Path(args["report_path"]).read_bytes(), report.encode("utf-8"))
         self.assertEqual(request["source_text"], stored.decode("utf-8"))
         self.assertEqual(request["source_sha256"], hashlib.sha256(stored).hexdigest())
         self.assertEqual(result["report"]["report_sha256"], request["source_sha256"])
         self.assertEqual(result["report"]["contract_version"], 3)
+
+    def test_pre_upgrade_crlf_stored_copy_is_sent_as_stored(self):
+        # A copy stored before plugin 0.4.7 keeps its CRLF bytes on the
+        # source_quality retry path: nothing stored is rewritten or re-hashed.
+        crlf = ("# Brief\r\n\r\n" + REPORT.replace("\n", "\r\n")).encode("utf-8")
+        args = self.with_report(REPORT)
+        with (
+            mock.patch.object(
+                tools, "_read_report", side_effect=tools._ReportRefused("x")
+            ),
+            mock.patch.object(tools, "_own_stored_report", return_value=crlf),
+        ):
+            result = self.run_submit(args)
+        self.assertTrue(result["ok"], result)
+        request = json.loads(self.sent[0])
+        self.assertEqual((self.directory / "report.md").read_bytes(), crlf)
+        self.assertEqual(request["source_text"].encode("utf-8"), crlf)
+        self.assertEqual(request["source_sha256"], hashlib.sha256(crlf).hexdigest())
 
     def test_source_ref_digest_is_the_private_receipt_set_record(self):
         result = self.run_submit(submission_args())
@@ -2150,15 +2207,16 @@ class ReportPathTests(unittest.TestCase):
         self.assertEqual(self.sent, [])
         self.assertFalse((self.root / "reports").exists())
 
-    def test_report_file_is_stored_byte_identical_and_submitted(self):
+    def test_report_file_is_stored_lf_normalized_and_submitted(self):
         raw = ("# Brief\r\n\r\nUnicode – kept.\n" + REPORT).encode("utf-8")
         args = submission_args()
         args["report_path"] = report_file(raw=raw)
         before = os.stat(args["report_path"])
         result = self.run_submit(args)
         self.assertEqual(result["status"], "persisted", result)
-        self.assertEqual((self.directory / "report.md").read_bytes(), raw)
-        self.assertEqual(json.loads(self.sent[0])["source_text"].encode(), raw)
+        lf = raw.replace(b"\r\n", b"\n")
+        self.assertEqual((self.directory / "report.md").read_bytes(), lf)
+        self.assertEqual(json.loads(self.sent[0])["source_text"].encode(), lf)
         after = os.stat(args["report_path"])
         self.assertEqual(Path(args["report_path"]).read_bytes(), raw)
         self.assertEqual(
