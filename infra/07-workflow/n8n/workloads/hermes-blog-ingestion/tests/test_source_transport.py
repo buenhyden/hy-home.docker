@@ -19,6 +19,17 @@ spec.loader.exec_module(transport)
 
 
 class SourceTransportTests(unittest.TestCase):
+    def test_child_environment_preserves_windows_hermes_home_suffix(self):
+        from publisher.home import hermes_home
+
+        configured = {"LOCALAPPDATA": "/synthetic", "HERMES_DATA_DIR_SUFFIX": "-dev"}
+        with mock.patch.dict(transport.os.environ, configured, clear=True):
+            child_env = transport._environment()
+        self.assertEqual(
+            hermes_home(child_env, platform="win32"),
+            hermes_home(configured, platform="win32"),
+        )
+
     def test_expired_budget_does_not_start_child(self):
         with (
             mock.patch.object(transport, "_run") as run,
@@ -117,7 +128,12 @@ class SourceTransportTests(unittest.TestCase):
             self.assertNotIn("SYNTHETIC_SECRET", transport._environment())
 
     def test_oversized_trust_settings_are_refused_not_dropped(self):
-        for key in ("HERMES_INTERNAL_ZONE", "SSL_CERT_FILE", "SSL_CERT_DIR"):
+        for key in (
+            "HERMES_INTERNAL_ZONE",
+            "HERMES_DATA_DIR_SUFFIX",
+            "SSL_CERT_FILE",
+            "SSL_CERT_DIR",
+        ):
             with (
                 self.subTest(key=key),
                 mock.patch.dict(transport.os.environ, {key: "x" * 4097}),

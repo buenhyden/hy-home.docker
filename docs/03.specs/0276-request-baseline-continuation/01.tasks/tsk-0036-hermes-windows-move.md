@@ -1,6 +1,6 @@
 ---
 title: "Hermes Move to Windows Task"
-version: "0.18.0"
+version: "0.19.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -51,6 +51,15 @@ On 2026-12-04 (KST) the user asked, in this chat, to move and reinstall the Herm
 #### Execution Log
 
 ##### Work Performed
+
+###### Supervised child home suffix, 2026-12-07
+
+PR review found that the supervised child dropped `HERMES_DATA_DIR_SUFFIX`.
+On Windows, when `HERMES_HOME` is unset, this could make the child select a
+different Hermes home and miss the gate token. The child now preserves the
+suffix under the same environment size bound; a synthetic Windows-home test
+failed before the fix. Native Windows installation and execution remain
+unobserved.
 
 ###### Windows deadline regression cases, 2026-12-07
 
@@ -335,6 +344,7 @@ Source: the pinned API commit `7666c1f9ae8720a6bba271e0f60b6a217f8a5210` (tag v2
 | E46 | AC-0038 | W37 | automated | Working tree based on `b5266c6ce`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 569 tests with 10 skips; cache-only E2E contract 1/1 PASS. The fixed gate endpoint regression fails before the fix and verifies rejection before token access and connection; Windows and live endpoint remain unobserved | false | - |
 | E47 | AC-0038 | W37 | automated | Working tree based on `566ab6f4a`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 578 tests with 10 skips; cache-only E2E contract 1/1 PASS. An added receipt-absence assertion was subsequently run in its focused test. Windows native lock/Job behavior remains unobserved | false | - |
 | E48 | AC-0038 | W37 | automated | Working tree based on `103ae19b0`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 578 tests with 10 skips; cache-only E2E contract 1/1 PASS. Windows-only modules, including the new regression cases, were skipped; no native Windows result is claimed | false | - |
+| E49 | AC-0038 | W37 | automated | Working tree based on `a3051ae61`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 579 tests with 10 skips; cache-only E2E contract 1/1 PASS. The suffix regression failed before the fix and passes with a synthetic Windows home; native Windows remains unobserved | false | - |
 | E01 | AC-0038 | W37 | review | Branch `feat/hermes-windows-move` at `bcef2534b` | graphify query, git grep, interface ledger read | Inventory of Hermes host coupling | 0 | PASS | The inventory table above | true | - |
 | E02 | AC-0038 | W37 | automated | Branch with phase 1 | Python 3.12 (.venv) | `check-interface-policy.py`; compose-baseline, interface-policy, Wiki access and consumer suites; the workload route tests; `check-wiki-access.py`, `check-wiki-consumer.py`; document metadata | 0 | PASS | 0 violations; route-auth map and GDE-0079 agree | true | - |
 | E06 | AC-0038 | W37 | observation | Server B 192.168.0.22, after the apply in E03 | Owner-run `b-acceptance.ps1`; Traefik access log on A | `.\b-acceptance.ps1`; B's requests to the webhook and `hermes-otlp` | 0 | PASS | 69 PASS, 0 FAIL, including `hermes-otlp` 401, the webhook 403 within 401/403, the retired dashboard 404 and the A-only attestation routes 403; the log shows B's webhook POST reached n8n (`10.250.1.136:5678`) and was refused by n8n header auth, and B's OTLP POST reached Alloy 4320 and got 401 | true | - |
