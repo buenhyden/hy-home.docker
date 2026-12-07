@@ -14,13 +14,13 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import attestation, source_fetch
+from . import attestation, dns_resolver, source_fetch
 from .candidates import JOBS
 from .delivery import FailureKind, TransportFailure
 from .outbox import valid_gateway_report_id
 from .private_records import PrivateRecords, RecordError
 from .source_check import check_item, page_text
-from .source_fetch import FetchFailure, fetch
+from .source_fetch import FetchFailure
 
 VERIFIER = "hy-home-attester/1"
 MAX_ITEMS = 100
@@ -32,6 +32,10 @@ _TIME = "%Y-%m-%dT%H:%M:%SZ"
 
 class GatewayError(ValueError):
     pass
+
+
+def _fetch(url):
+    return source_fetch.fetch(url, resolve=dns_resolver.resolve)
 
 
 def _https_opener(host, port, path, headers):
@@ -219,7 +223,7 @@ def run(
     key,
     state_dir,
     evidence_dir,
-    fetcher=fetch,
+    fetcher=_fetch,
     now=None,
     retry=timedelta(hours=6),
 ):
