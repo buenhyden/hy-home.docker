@@ -567,6 +567,9 @@ services:
     extends:
       file: ../common-optimizations.yml
       service: template-infra-readonly-low
+    # A scrape fans out to every collector at once; at the template's 0.50 CPU
+    # it was throttled 236 s in 110 min with 1.28 s scrapes (SPEC-0276-TSK-0045).
+    cpus: "1.00"
     image: quay.io/prometheus/node-exporter:v1.13.1@sha256:011e2d12c5bff759b90804bda642664775d7b4b127bf5148539bb82d3f590bb7
     container_name: node-exporter
     # The host network namespace makes the netdev, netstat, sockstat and
