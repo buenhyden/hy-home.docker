@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 합성 시험"
-version: "1.2.0"
+version: "1.3.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -59,6 +59,9 @@ updated: "2026-12-04"
   기간을 적용하며 실제 만료 정책은 합의가 필요합니다. 발급자 문자열은 인증이
   아닙니다. 기존 단일 ACK 예약은 별도 역사 시험용이며 실제 Blog-data 계약이나
   n8n·Mailpit·Gmail 실행의 검증은 아닙니다.
+- [test_dns_resolver.py](test_dns_resolver.py): Linux Attester의 DNS 자식 시간 제한,
+  종료·회수, 부모 종료와 혼합 공용·사설 주소 거부를 격리해 시험합니다. 실제 systemd
+  설치나 운영 DNS 확인은 아닙니다.
 - [test_gateway_adapter.py](test_gateway_adapter.py)와
   [test_gateway_transport.py](test_gateway_transport.py): 고정 계약 어댑터와
   동일 요청 재전송·Outbox 처리를 합성 방식으로 검증합니다.
