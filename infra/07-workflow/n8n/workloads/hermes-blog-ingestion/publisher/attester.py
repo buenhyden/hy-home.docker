@@ -117,8 +117,14 @@ class GatewayReader:
         status, body = self._get(f"/v1/ingestions/{report_id}/request")
         if status == 200:
             return body
-        if status == 409 and b"REPORT_QUARANTINED" in body:
-            return None
+        if status == 409:
+            try:
+                error = _strict_json(body)
+                if isinstance(error, dict) and isinstance(error.get("error"), dict):
+                    if error["error"].get("code") == "REPORT_QUARANTINED":
+                        return None
+            except (ValueError, UnicodeError, RecursionError):
+                pass
         raise GatewayError("request_status")
 
 

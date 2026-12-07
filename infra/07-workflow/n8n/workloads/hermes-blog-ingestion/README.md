@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.4.1"
+version: "1.4.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -66,6 +66,9 @@ Blog-data `main`은 이미지·배포 기준으로 쓰지 않습니다. 영속 �
 역사적 운영 기록은 `SPEC-0204-TSK-0022`가 보존하고, 현재 P11 소스·격리 증거와
 잔여 인계는 `SPEC-0212-TSK-0050`이 소유합니다. 다섯 경계(직접 토큰, Publisher
 서명, 독립 Attester, Gateway durable receipt, Windows ACK)는 서로 대신할 수 없습니다.
+위 표의 미실행 항목은 해당 검증 당시의 범위입니다. 후속 작업에는 2026-11-25의
+Export 2.0 ACK와 2026-12-05 Windows B 제출 기록이 있으며, 현재 운영 상태나 이
+변경의 배포를 증명하지는 않습니다.
 
 ###### Scope
 <!-- core-payload-level:4 -->
@@ -404,6 +407,7 @@ python3 -I -m publisher.cli attest-queue \
 - 원본 가져오기는 SSRF 방어를 거칩니다. https만, 사용자 정보와 홈 영역 이름 금지,
   해석된 주소가 모두 전역 라우팅 가능해야 하며 검증한 IP로만 연결합니다. 크기 2 MiB,
   리다이렉트 5회, 전체 20초로 제한하고 끌 수 있는 스위치는 없습니다.
+  IPv4·IPv6 멀티캐스트도 직접 주소, DNS 응답과 리다이렉트에서 거부합니다.
 - 검사는 필수 필드, `source_quotes` 1~3개(정규화 후 20자 이상)가 페이지 본문에 있는지,
   제목·본문의 숫자와 고유명이 원본에 있는지입니다. 하나라도 실패한 항목은 `held`
   (`SOURCE_UNVERIFIED`)이며 승인되지 않은 작업은 항목 전부가 보류됩니다.

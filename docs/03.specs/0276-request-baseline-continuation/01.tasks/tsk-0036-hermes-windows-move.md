@@ -1,6 +1,6 @@
 ---
 title: "Hermes Move to Windows Task"
-version: "0.15.3"
+version: "0.15.4"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -51,6 +51,19 @@ On 2026-12-04 (KST) the user asked, in this chat, to move and reinstall the Herm
 #### Execution Log
 
 ##### Work Performed
+
+###### Source and receipt review, 2026-12-07
+
+The user requested a review and local repair of Hermes blog ingestion. At base
+`2f88246a3`, source fetching accepted multicast addresses because Python marks
+them global; n8n accepted malformed receipt IDs; and the Attester treated any
+409 body containing the quarantine text as terminal. The local fix rejects
+multicast after IPv4 mapping, validates the Gateway UUID shape, and reads the
+quarantine error code with the existing strict JSON parser. External research:
+[OWASP SSRF prevention](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html).
+No Gateway or Windows export contract is changed. Blog-data still owns the
+queue cursor/terminal acknowledgement or compaction contract and producer
+identity binding. Deployment and current Windows acceptance remain separate.
 
 ###### Inventory
 
@@ -110,6 +123,10 @@ Source: the pinned API commit `7666c1f9ae8720a6bba271e0f60b6a217f8a5210` (tag v2
 
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E33 | AC-0038 | W37 | automated | Working tree based on `2f88246a3`, source and receipt review | Python 3.12, Node VM, Ruff | Three focused unittest modules; full `unittest discover` in the available environment; Ruff check and format | 0 | PASS | Focused 88 tests pass; full discovery 546 tests pass with 10 skips; Ruff passes. New regressions failed before the fix. No Windows or live operation was tested | false | - |
+| E34 | AC-0038 | W37 | automated | Same working tree | Registered P11 gate | `python3 scripts/validation/check-p11-hermes.py` | 1 | ERROR | Temporary workload environment dependency installation failed before tests; the gate did not expose a detailed cause. The available-environment discovery in E33 does not replace this locked gate | false | - |
+| E35 | AC-0038 | W37 | automated | Same working tree, 2026-12-07 | Python 3.12; hash-locked workload dependencies installed in a temporary venv | `python3 scripts/validation/check-p11-hermes.py` | 0 | PASS | Locked P11 gate ran 546 tests with 10 skips and cache-only E2E contract 1/1 PASS. The original E34 installation failed because the restricted environment could not resolve the package index. Network-enabled install succeeded; its first host run was interrupted while Docker promtool did not return, and the gate was rerun with `/tmp/hermes-p11-locked-venv/bin/python` in the restricted environment. The skips include Windows modules, loopback fixtures, supplementary group and promtool; no live deployment was tested | false | E34 |
+| E36 | AC-0038 | W37 | automated | Existing workload lock at `2f88246a3`, 2026-12-07 | Temporary `pip-audit`; PyPI advisory service | `pip-audit --disable-pip --no-deps -r infra/07-workflow/n8n/workloads/hermes-blog-ingestion/requirements.lock` | 1 | FAIL | Audit reported seven entries for existing `cryptography==46.0.7`, including GHSA-537c-gmf6-5ccf; some PYSEC entries are repeated. This change does not update the lock or establish runtime exploitability. Dependency remediation and deployment need separate compatibility and operational checks | false | - |
 | E01 | AC-0038 | W37 | review | Branch `feat/hermes-windows-move` at `bcef2534b` | graphify query, git grep, interface ledger read | Inventory of Hermes host coupling | 0 | PASS | The inventory table above | true | - |
 | E02 | AC-0038 | W37 | automated | Branch with phase 1 | Python 3.12 (.venv) | `check-interface-policy.py`; compose-baseline, interface-policy, Wiki access and consumer suites; the workload route tests; `check-wiki-access.py`, `check-wiki-consumer.py`; document metadata | 0 | PASS | 0 violations; route-auth map and GDE-0079 agree | true | - |
 | E06 | AC-0038 | W37 | observation | Server B 192.168.0.22, after the apply in E03 | Owner-run `b-acceptance.ps1`; Traefik access log on A | `.\b-acceptance.ps1`; B's requests to the webhook and `hermes-otlp` | 0 | PASS | 69 PASS, 0 FAIL, including `hermes-otlp` 401, the webhook 403 within 401/403, the retired dashboard 404 and the A-only attestation routes 403; the log shows B's webhook POST reached n8n (`10.250.1.136:5678`) and was refused by n8n header auth, and B's OTLP POST reached Alloy 4320 and got 401 | true | - |

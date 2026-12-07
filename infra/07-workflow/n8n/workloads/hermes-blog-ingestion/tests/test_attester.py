@@ -482,6 +482,16 @@ class ReaderTest(unittest.TestCase):
         with self.assertRaises(attester.GatewayError):
             reader.request(RID)
 
+    def test_request_does_not_confuse_other_errors_with_quarantine(self):
+        for body in (
+            b'{"error":{"code":"OTHER","message":"REPORT_QUARANTINED"}}',
+            b"not JSON REPORT_QUARANTINED",
+        ):
+            with self.subTest(body=body):
+                reader, _ = self.reader([(409, body)])
+                with self.assertRaises(attester.GatewayError):
+                    reader.request(RID)
+
     def test_http_exception_becomes_gateway_error_without_traceback(self):
         import http.client
         from unittest import mock

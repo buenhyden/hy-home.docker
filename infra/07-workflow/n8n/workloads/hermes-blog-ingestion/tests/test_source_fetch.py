@@ -89,6 +89,23 @@ def refused(test, url, reason, transient=False, **kw):
 
 
 class GuardTests(unittest.TestCase):
+    def test_multicast_addresses_are_refused_before_connection(self):
+        for address in ("224.0.0.1", "ff02::1", "ff0e::1", "::ffff:224.0.0.1"):
+            host = f"[{address}]" if ":" in address else address
+            with self.subTest(address=address):
+                connect, calls = connector()
+                refused(self, f"https://{host}/", "address", connect=connect)
+                self.assertEqual(calls, [])
+                connect, calls = connector()
+                refused(
+                    self,
+                    "https://example.com/",
+                    "address",
+                    resolve=resolver(default=(PUBLIC, address)),
+                    connect=connect,
+                )
+                self.assertEqual(calls, [])
+
     def test_rejects_non_https(self):
         connect, calls = connector()
         refused(
@@ -150,6 +167,13 @@ class GuardTests(unittest.TestCase):
 
 
 class RedirectTests(unittest.TestCase):
+    def test_redirect_to_multicast_is_refused(self):
+        connect, calls = connector(http(302, Location="https://[ff02::1]/"))
+        refused(
+            self, "https://example.com/", "address", resolve=resolver(), connect=connect
+        )
+        self.assertEqual(len(calls), 1)
+
     def test_redirect_hop_to_private_is_refused(self):
         connect, calls = connector(http(302, Location="https://10.1.2.3/"))
         refused(
