@@ -96,7 +96,7 @@ untracked draft, treated as data). On 2026-11-06 the owner answered "초안 작�
 
 - SPEC-0265 (retired; its capture contract lives in this decision and the workload README; version history)
 - [Workload README](../../../infra/07-workflow/n8n/workloads/hermes-blog-ingestion/README.md)
-- [SPEC-0212 TSK-0050](../../03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0050-hermes-provenance-trust-export.md)
+- SPEC-0212 TSK-0050 (Hermes provenance trust export; a Stage 03 Task, cited by ID)
 - [Home and Development Host Architecture](../01.descriptions/0031-home-development-host.md)
 
 ##### Decision Scope
