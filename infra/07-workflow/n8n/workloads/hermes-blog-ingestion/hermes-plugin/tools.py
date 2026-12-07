@@ -667,12 +667,12 @@ def _modules():
     return source_collection, gateway_receipt, private_records
 
 
-def _source_fetcher():
+def _source_fetcher(deadline):
     if __package__:
         from . import source_transport
     else:
         import source_transport
-    return source_transport.fetch
+    return lambda url: source_transport.fetch(url, timeout=deadline - time.monotonic())
 
 
 def _cron():
@@ -702,6 +702,7 @@ def handle_collect_source(args: dict[str, Any], **kwargs) -> str:
         if not _identity(item) or not isinstance(url, str) or not url:
             raise ValueError("invalid_source_request")
         collection, _, _ = _modules()
+        deadline = time.monotonic() + collection.COLLECTION_TIMEOUT
         result = collection.collect(
             SOURCE_DIR,
             run.job_id,
@@ -709,7 +710,8 @@ def handle_collect_source(args: dict[str, Any], **kwargs) -> str:
             scheduled,
             item,
             url,
-            fetcher=_source_fetcher(),
+            fetcher=_source_fetcher(deadline),
+            deadline=deadline,
         )
         return json.dumps(result, ensure_ascii=False)
     except Exception as error:

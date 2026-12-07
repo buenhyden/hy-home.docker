@@ -1425,6 +1425,16 @@ class RetryAndRedriveTests(unittest.TestCase):
 
 
 class P11CollectionToolTests(unittest.TestCase):
+    def test_fetcher_passes_remaining_deadline_to_supervisor(self):
+        import source_transport
+
+        with (
+            mock.patch.object(tools.time, "monotonic", return_value=96),
+            mock.patch.object(source_transport, "fetch") as fetch,
+        ):
+            tools._source_fetcher(100)("https://example.org/a")
+        fetch.assert_called_once_with("https://example.org/a", timeout=4)
+
     def test_missing_schedule_is_rejected_before_fetch(self):
         collect = mock.Mock()
         with (
@@ -1648,7 +1658,9 @@ class ReceiptPairingTests(unittest.TestCase):
         fetcher = object()
         with (
             mock.patch.object(tools, "_CTX", CronRun()),
-            mock.patch.object(tools, "_source_fetcher", return_value=fetcher),
+            mock.patch.object(
+                tools, "_source_fetcher", return_value=fetcher
+            ) as create_fetcher,
             mock.patch.object(
                 source_collection, "collect", return_value={"ok": True}
             ) as collect,
@@ -1657,6 +1669,9 @@ class ReceiptPairingTests(unittest.TestCase):
                 {"item_id": "item-1", "source_url": "https://example.org/article"}
             )
         self.assertIs(collect.call_args.kwargs["fetcher"], fetcher)
+        self.assertEqual(
+            create_fetcher.call_args.args[0], collect.call_args.kwargs["deadline"]
+        )
 
     def setUp(self):
         source_dir = tempfile.TemporaryDirectory()

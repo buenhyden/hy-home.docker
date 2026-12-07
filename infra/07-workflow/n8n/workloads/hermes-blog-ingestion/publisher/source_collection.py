@@ -3,10 +3,12 @@
 import base64
 import hashlib
 import json
+import math
 import os
 import re
 import secrets
 import ssl
+import time
 import urllib.error
 import urllib.request
 from datetime import UTC, datetime
@@ -14,11 +16,12 @@ from pathlib import Path
 
 from . import secret_file, source_check, source_fetch
 from .home import hermes_home
-from .private_records import PrivateRecords
+from .private_records import PrivateRecords, RecordError
 
 MAX_TEXT_BYTES = 256 * 1024
 MAX_RUN_ITEMS = 100
 MAX_ITEM_FETCH_ATTEMPTS = 3
+COLLECTION_TIMEOUT = 90.0
 # POL-0091: open-web fallback. Only primary failures Crawl4AI can change; a
 # refusal (private address, oversized body) is never retried through it.
 # Through the Crawl4AI gate (SPEC-0276 TSK-0032): server B cannot reach the
@@ -308,7 +311,16 @@ def _fetch_with_fallback(url, *, crawler=None):
             raise error from None
 
 
-def collect(root, job, run, scheduled, item, url, *, fetcher=None):
+def _remaining(deadline):
+    if deadline is None:
+        return None
+    remaining = deadline - time.monotonic()
+    if not math.isfinite(remaining) or remaining <= 0:
+        raise RecordError("lock_busy")
+    return remaining
+
+
+def collect(root, job, run, scheduled, item, url, *, fetcher=None, deadline=None):
     """Fetch exactly once per run/item; publish bytes before returning text."""
     if (
         not isinstance(item, str)
@@ -322,7 +334,8 @@ def collect(root, job, run, scheduled, item, url, *, fetcher=None):
     name = _key(job, run, item) + ".json"
     store = PrivateRecords(root)
     try:
-        with store.lock(_index_name(job, run)):
+        with store.lock(_index_name(job, run), timeout=_remaining(deadline)):
+            _remaining(deadline)
             index = _index(store, job, run, scheduled)
             entry = index["items"].get(item)
             if entry is not None and entry["source_url"] != url:
@@ -342,6 +355,7 @@ def collect(root, job, run, scheduled, item, url, *, fetcher=None):
                     raise ValueError("source_item_limit")
                 if entry is not None and entry["attempts"] >= MAX_ITEM_FETCH_ATTEMPTS:
                     raise ValueError("source_attempt_limit")
+                _remaining(deadline)
                 call_id = secrets.token_hex(16)
                 entry = {
                     "source_url": url,

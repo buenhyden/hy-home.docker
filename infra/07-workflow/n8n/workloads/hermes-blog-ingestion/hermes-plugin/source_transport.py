@@ -4,6 +4,7 @@ import base64
 import hashlib
 import importlib.util
 import json
+import math
 import os
 import subprocess
 import sys
@@ -174,10 +175,12 @@ def _run(url, timeout=TIMEOUT):
             job.close()
 
 
-def fetch(url):
+def fetch(url, *, timeout=TIMEOUT):
     source_fetch._canonical(url)
     try:
-        raw = _run(url)
+        if not math.isfinite(timeout) or timeout <= 0:
+            raise Failure("timeout")
+        raw = _run(url, timeout=timeout)
         result = json.loads(raw)
         if not isinstance(result, dict):
             raise Failure("transport_protocol")

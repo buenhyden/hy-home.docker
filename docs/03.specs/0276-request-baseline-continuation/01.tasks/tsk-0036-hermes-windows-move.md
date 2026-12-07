@@ -1,6 +1,6 @@
 ---
 title: "Hermes Move to Windows Task"
-version: "0.16.1"
+version: "0.17.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -51,6 +51,34 @@ On 2026-12-04 (KST) the user asked, in this chat, to move and reinstall the Herm
 #### Execution Log
 
 ##### Work Performed
+
+###### Hermes Windows migration follow-up, 2026-12-07
+
+The owner-provided follow-up distinguishes the local source from an approved
+merge and asks for independent Windows bundle and A installation evidence.
+The cited cross-check reports starvation of a new report after 1,000 older
+quarantined entries in the candidate's ten-page limit; the live Gateway query
+and 409 response remain unobserved. The email evidence proposal requires the
+daily report's exact Export ID and manifest digest plus an independent Vault
+ACK, with referenced items required only under an agreed versioned policy.
+No provider contract, Mailpit execution or production sending is established.
+The earlier business #494, Firecrawl #516 and DevOps history must not be
+rerun or resent. A owns its existing observability; the existing A Grafana
+and Alertmanager path is the recommendation for Linux normal-state review.
+Only a newly submitted eligible 2026-12-08 scheduled report can be checked
+against the ledger after its exact identifiers arrive. The follow-up does not
+authorize deployment, operational tests, schedule changes or sending.
+
+###### Collection lock deadline, 2026-12-07
+
+The plugin now passes one monotonic deadline through run-lock acquisition and
+the supervised fetch. A busy or expired lock cannot start a fetch or write an
+attempt; after an attempt is recorded, an expired child budget keeps that
+attempt and permits the existing bounded retry. Non-finite budgets are refused.
+Lock polling, process creation, cleanup, and other OS operations mean this is
+not a strict wall-clock bound. Native Windows lock and Job behavior and the
+separate A Attester DNS path remain unobserved. Direct non-plugin callers keep
+their existing optional deadline behavior.
 
 ###### Blog-data handoff, 2026-12-07
 
@@ -295,6 +323,7 @@ Source: the pinned API commit `7666c1f9ae8720a6bba271e0f60b6a217f8a5210` (tag v2
 | E44 | AC-0038 | W37 | automated | Working tree based on `227b9f620`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 558 tests with 10 skips; cache-only E2E contract 1/1 PASS. The new multi-export classifier tests use synthetic evidence only and do not test provider authentication, real ACKs or n8n execution | false | - |
 | E45 | AC-0038 | W37 | automated | Working tree based on `9bd729630`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 569 tests with 10 skips; cache-only E2E contract 1/1 PASS. Supervised child, bounded output and flat-bundle bootstrap use synthetic inputs; Windows native execution and live services remain unobserved | false | - |
 | E46 | AC-0038 | W37 | automated | Working tree based on `b5266c6ce`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 569 tests with 10 skips; cache-only E2E contract 1/1 PASS. The fixed gate endpoint regression fails before the fix and verifies rejection before token access and connection; Windows and live endpoint remain unobserved | false | - |
+| E47 | AC-0038 | W37 | automated | Working tree based on `566ab6f4a`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 578 tests with 10 skips; cache-only E2E contract 1/1 PASS. An added receipt-absence assertion was subsequently run in its focused test. Windows native lock/Job behavior remains unobserved | false | - |
 | E01 | AC-0038 | W37 | review | Branch `feat/hermes-windows-move` at `bcef2534b` | graphify query, git grep, interface ledger read | Inventory of Hermes host coupling | 0 | PASS | The inventory table above | true | - |
 | E02 | AC-0038 | W37 | automated | Branch with phase 1 | Python 3.12 (.venv) | `check-interface-policy.py`; compose-baseline, interface-policy, Wiki access and consumer suites; the workload route tests; `check-wiki-access.py`, `check-wiki-consumer.py`; document metadata | 0 | PASS | 0 violations; route-auth map and GDE-0079 agree | true | - |
 | E06 | AC-0038 | W37 | observation | Server B 192.168.0.22, after the apply in E03 | Owner-run `b-acceptance.ps1`; Traefik access log on A | `.\b-acceptance.ps1`; B's requests to the webhook and `hermes-otlp` | 0 | PASS | 69 PASS, 0 FAIL, including `hermes-otlp` 401, the webhook 403 within 401/403, the retired dashboard 404 and the A-only attestation routes 403; the log shows B's webhook POST reached n8n (`10.250.1.136:5678`) and was refused by n8n header auth, and B's OTLP POST reached Alloy 4320 and got 401 | true | - |

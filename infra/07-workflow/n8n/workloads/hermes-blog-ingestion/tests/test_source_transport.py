@@ -19,6 +19,35 @@ spec.loader.exec_module(transport)
 
 
 class SourceTransportTests(unittest.TestCase):
+    def test_expired_budget_does_not_start_child(self):
+        with (
+            mock.patch.object(transport, "_run") as run,
+            self.assertRaises(transport.source_fetch.FetchFailure) as raised,
+        ):
+            transport.fetch("https://example.com/", timeout=0)
+        self.assertEqual(raised.exception.reason, "timeout")
+        run.assert_not_called()
+
+    def test_nonfinite_budget_does_not_start_child(self):
+        for timeout in (float("nan"), float("inf"), float("-inf")):
+            with (
+                self.subTest(timeout=timeout),
+                mock.patch.object(transport, "_run") as run,
+                self.assertRaises(transport.source_fetch.FetchFailure),
+            ):
+                transport.fetch("https://example.com/", timeout=timeout)
+            run.assert_not_called()
+
+    def test_remaining_budget_reaches_child(self):
+        with (
+            mock.patch.object(
+                transport, "_run", side_effect=transport.Failure("timeout")
+            ) as run,
+            self.assertRaises(transport.source_fetch.FetchFailure),
+        ):
+            transport.fetch("https://example.com/", timeout=0.5)
+        run.assert_called_once_with("https://example.com/", timeout=0.5)
+
     def test_timeout_reaps_child(self):
         cmd = [sys.executable, "-I", "-c", "import time; time.sleep(10)"]
         with mock.patch.object(transport, "_command", return_value=cmd):
