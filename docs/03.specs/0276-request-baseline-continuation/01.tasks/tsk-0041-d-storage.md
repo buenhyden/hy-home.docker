@@ -1,6 +1,6 @@
 ---
 title: "D-STORAGE Dataset Placement Task"
-version: "0.3.5"
+version: "0.3.6"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-07"
+updated: "2026-12-08"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0041"
 parent_ids:
@@ -189,6 +189,9 @@ Steps 0 to 6 of the checklist ran on 2026-12-07 with the owner's approval of the
 | E10 | AC-0045 | W44 | observation | Manufacturer rating lookup approved by the owner, 2026-12-06 | Web | Crucial MX300 product flyer (EMEA PDF) and TechPowerUp SSD database | 0 | PASS | MX300 275 GB: 80 TBW (about 43 GB/day for 5 years); the 220 TBW some pages cite is not this capacity's rating | false | - |
 | E11 | AC-0045 | W44 | observation | HOME, after the 2026-12-07 03:31 KST backup run; throwaway `nuqr-pg` from `hyhome/firecrawl-nuq-postgres:2.11.162-local` with `--network none` | systemctl, restic through the backup Compose job, docker CLI, psql | `systemctl show hyhome-backup.service -p Result -p ExecMainStatus`; `docker compose --profile backup run --rm --no-deps restic cmd state ls latest`; RUN-0113 step 9 isolated restore | 0 | PASS | Result `success`, ExecMainStatus 0, exit 2026-12-07 03:36:06 KST. State snapshot `ecce17b9` (2026-12-06 18:32:56 UTC) holds `/src/state/exports/firecrawl-nuq.dump` (19,380 B). Init 13 s, `pg_restore` about 4 s. Row counts match the source: `firecrawl_gate.jobs` 1, `firecrawl_gate.receipts` 1; `nuq.group_crawl`, `queue_crawl_finished`, `queue_scrape` and `queue_scrape_backlog` 0. One non-fatal error, `role "firecrawl_gate" does not exist`, from the gate role's privileges; the data restored, and RUN-0113 now adds `--no-acl`. The container and the dump copy were removed; the owner removed the volume `nuqr-pgdata` | false | - |
 | E12 | AC-0045 | W44 | observation | HOME, owner-run with sudo, 2026-12-07 about 20:5x KST (checklist step 8, decision F) | sysctl, `/etc/sysctl.d/` | `sudo sysctl vm.swappiness=10`; the line `vm.swappiness=10` written with `sudo tee` to `/etc/sysctl.d/90-hyhome-swappiness.conf`; `sysctl vm.swappiness` | 0 | PASS | `vm.swappiness = 10` live and persisted in `/etc/sysctl.d/90-hyhome-swappiness.conf`; swap stays on the SSD; rollback `sudo sysctl vm.swappiness=60` and remove that file | false | - |
+| E13 | AC-0045 | W44 | automated | Worktree `feat/storage-write-rate-v3` before the v3 code | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.ops.test_storage_write_rate` | 1 | FAIL | Witnessed RED: the 11 new collector v3 tests failed (1 failure, 9 errors; `block_roles`, per-device fields, host attribution and `rated_tbw_bytes` missing) | false | - |
+| E14 | AC-0045 | W44 | automated | Worktree `feat/storage-write-rate-v3` with collector v3 | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.ops.test_storage_write_rate` | 0 | PASS | 35 tests OK (ruff format and check clean on the three files): dm line not added to its disk, per-store SSD/HDD split, unclassified device marks an upper bound, host cgroup attribution with derived unattributed and `system.slice other` remainders, host rows invalid after a reboot, rated-TBW years with and without a store, wear indicator binds when no rated TBW, rated TBW needs host bytes, a v2/v3 mix keeps v2 accounting, an edited devices file is rejected, sysfs roles (partition and dm slaves to the disk, rotational), CLI reads v3 files with `--rated-tbw-bytes`; the existing v2 tests are unchanged | false | E13 |
+| E15 | AC-0045 | W44 | observation | HOME, 2026-12-08 about 01:45 KST, uptime 207 h (read-only cgroup `io.stat` and sysfs) | cgroup v2 `io.stat`, `/sys/class/block` | Per-device written bytes by cgroup; a v3 `collect` into a throwaway folder, then removed | 0 | PASS | The v2 per-store figures summed `8:0` and `252:0` (dm-0 on sda3), so SSD writers counted twice: prometheus about 2.4 GB on `8:0` in about 21 h and tempo about 2.3 GB in about 49 h, against the 12-07 upper bounds of 10.03 and 2.66 GB/day. Since boot, SSD `8:0` writes were root 405.0 GB, `user.slice` 153.9 GB, `system.slice` 123.8 GB (k3s 16.7, containerd 6.2, journald 3.8, Docker scopes 9.0 with counters reset by recreated containers), about 127 GB not attributed to a child. The v3 collect mapped dm-0 and sda1–3 to `8:0`, sdb rotational, and recorded 70 containers and 24 host cgroups; its receipt covers the devices file | false | - |
 
 ##### Resolution Links
 
@@ -212,6 +215,7 @@ E03 resolves E02 and E05 resolves E04 with the same suite after the change.
 - 2026-12-06: the owner approved AC-0045 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"). The criterion stays pending only because its required E08, the t0/t1 write-rate comparison, cannot run before 2026-12-07 10:08 KST (t0 retaken 2026-12-06 10:07:16 KST); the acceptance is recorded when E08 passes, without a new decision. E08 passed on 2026-12-07, so AC-0045 is accepted.
 - The t1 apply checklist is complete: step 7 W0b ran on 2026-12-07 (TSK-0042 E14, E15), step 8 `vm.swappiness` 10 is live and persisted (E12), and the Firecrawl metrics proxy is applied (TSK-0044 E18). W2 still waits for its date gate (2026-12-09 02:49 KST); D-TUNE proposals 3 and 4 use the HDD values (`random_page_cost` 4, `effective_io_concurrency` 16).
 - Stage 2 reviews moving `prometheus-data` and `tempo-data` (together 12.7 GB/day of the SSD's 28.9) to HDD, because the rated-TBW budget, not the wear indicator, binds.
+- 2026-12-08 (v15 D-STORAGE T02): the write-rate collector is version 3 (E13–E15). Per-store writes are now counted per whole disk, so the stage-2 review of moving `prometheus-data` and `tempo-data` to HDD must use a v3 t0/t1 pair: the 12.7 GB/day in the line above is a v2 upper bound that counted dm-0 twice, and most SSD writes come from outside the containers (`user.slice`, k3s and unattributed kernel writeback). The next comparison takes `--rated-tbw-bytes 80000000000000` with the latest SMART values, and its `binding_basis` is the rated TBW.
 
 #### Handoff
 
