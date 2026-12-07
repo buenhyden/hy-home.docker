@@ -1,13 +1,13 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.56.0
+version: 0.57.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-12-07'
+updated: '2026-12-08'
 layer: specs
 artifact_id: 'SPEC-0276-PLAN-0001'
 parent_ids:
@@ -118,6 +118,7 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W52 | Take in the Wiki consumer contracts, confirm the existing Docker-side Wiki base read-only and hand the missing contract fields to the Wiki owner (D-WIKI stage 1) | None | TSK-0049 | `01.tasks/tsk-0049-d-wiki.md` | AC-0053 | C-53 |
 | W53 | Recheck the running Firecrawl against `main` for the v15 D-FIRE prompt: services, images, pin, egress refusals and handoffs, with no new acceptance claim | W38 | TSK-0050 | `01.tasks/tsk-0050-d-fire-v15-recheck.md` | AC-0054 | C-54 |
 | W54 | Recheck Windows .22 access to Linux .13 against `main` for the v15 D-WLAN prompt: ledger diff, census, host-name probe, listeners and handoffs, with no route change | W40 | TSK-0051 | `01.tasks/tsk-0051-d-wlan-v15-recheck.md` | AC-0055 | C-55 |
+| W55 | Give the Attester a persistent cursor with resume against blog-data's queue contract, and map each route to its authenticated producer with an offline cross-credential refusal before any Publisher activation (joint agreement with Hermes and blog-data) | W54 | TSK-0052 | `01.tasks/tsk-0052-attester-queue-fairness-producer-auth.md` | AC-0056 | C-56 |
 
 ##### Dependency Edges
 
