@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.4.3"
+version: "1.4.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -437,8 +437,13 @@ python3 -I -m publisher.cli attest-queue \
   (`SOURCE_UNVERIFIED`)이며 승인되지 않은 작업은 항목 전부가 보류됩니다.
 - 일시 실패(통신·5xx 등)는 최초 시도 후 6시간까지 다음 실행에서 재시도하고 그 뒤
   미확인으로 확정합니다. 서명한 본문은 전송 전에 저장하므로 응답을 잃어도 같은
-  바이트를 다시 보내며 Gateway는 200 중복으로 응답합니다. 격리된 보고서(409
-  `REPORT_QUARANTINED`)는 건너뜁니다.
+  바이트를 다시 보내며 Gateway는 200 중복으로 응답합니다. 격리된 보고서는 상태가
+  409이고 본문의 JSON 객체가 `{"error":"REPORT_QUARANTINED"}`와 같은 경우에만 건너뜁니다. 이는 고정
+  응답 스키마 기준이며 실제 운영 Gateway의 해당 응답은 별도 확인이 필요합니다.
+- 대기열은 실행마다 처음부터 최대 10페이지를 읽습니다. 앞쪽의 로컬 종결 항목이
+  계속 남으면 뒤의 보고서가 밀릴 수 있고, 격리 해제된 항목의 로컬 `skipped` 상태도
+  자동으로 해제되지 않습니다. 안정적인 순번·종결 처리·재시도·격리 해제와 복원
+  계약은 Blog-data와 정해야 합니다. 현재 페이지 커서를 장기 저장하지 않습니다.
 - 증거(항목별 결과·코드·응답 SHA-256·확인 시각)는 보고서마다 `--evidence-dir`에,
   진행 상태는 `--state-dir`에 0600 파일로 둡니다.
 - 실행 단위는 `deploy/hermes-attester.service`(oneshot)와 `.timer`입니다. 비밀은

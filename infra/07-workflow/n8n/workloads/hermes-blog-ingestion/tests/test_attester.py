@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
@@ -406,6 +407,40 @@ class AttesterTest(unittest.TestCase):
         self.assertEqual((counts["skipped"], counts["attested"]), (100, 1))
         self.assertEqual((counts["retry"], counts["rejected"]), (0, 0))
 
+    def test_ten_pages_of_terminal_reports_can_hide_later_work(self):
+        terminal_count = attester.MAX_QUEUE_PAGES * attester.MAX_ITEMS
+        report_ids = [
+            f"00000000-0000-0000-0000-{index:012d}"
+            for index in range(1, terminal_count + 2)
+        ]
+        self.state.mkdir(mode=0o700)
+        for report_id in report_ids[:-1]:
+            path = self.state / f"{report_id}.json"
+            path.write_text(json.dumps({"report_id": report_id, "status": "attested"}))
+            path.chmod(0o600)
+        cursors = []
+
+        def opener(_host, _port, path, _headers):
+            after = int(parse_qs(urlsplit(path).query)["after"][0])
+            cursors.append(after)
+            page = report_ids[after : after + attester.MAX_ITEMS]
+            return 200, json.dumps(
+                {
+                    "items": [{"report_id": item} for item in page],
+                    "next_after": after + len(page),
+                }
+            ).encode()
+
+        reader = attester.GatewayReader(
+            "https://gw.example", ("Authorization", "synthetic"), opener=opener
+        )
+        for _ in range(2):
+            counts = self.go(reader, Sender(), Fetcher({}))
+            self.assertEqual(counts["skipped"], terminal_count)
+            self.assertEqual(counts["errors"], {"GatewayError": 1})
+        self.assertEqual(cursors.count(0), 2)
+        self.assertNotIn(terminal_count, cursors)
+
     def test_state_for_another_report_is_rejected_before_send(self):
         other = "22222222-2222-2222-2222-222222222222"
         self.state.mkdir(mode=0o700)
@@ -476,7 +511,7 @@ class ReaderTest(unittest.TestCase):
         self.assertEqual(seen[0][3]["Authorization"], "Bearer x")
 
     def test_request_returns_none_on_quarantine_and_errors_on_redirect(self):
-        reader, _ = self.reader([(409, b'{"error":{"code":"REPORT_QUARANTINED"}}')])
+        reader, _ = self.reader([(409, b'{"error":"REPORT_QUARANTINED"}')])
         self.assertIsNone(reader.request(RID))
         reader, _ = self.reader([(302, b"")])
         with self.assertRaises(attester.GatewayError):
@@ -484,7 +519,11 @@ class ReaderTest(unittest.TestCase):
 
     def test_request_does_not_confuse_other_errors_with_quarantine(self):
         for body in (
+            b'{"error":{"code":"REPORT_QUARANTINED"}}',
             b'{"error":{"code":"OTHER","message":"REPORT_QUARANTINED"}}',
+            b'{"error":"OTHER","detail":"REPORT_QUARANTINED"}',
+            b'{"error":"REPORT_QUARANTINED","detail":"extra"}',
+            b'{"error":"REPORT_QUARANTINED","error":"OTHER"}',
             b"not JSON REPORT_QUARANTINED",
         ):
             with self.subTest(body=body):
