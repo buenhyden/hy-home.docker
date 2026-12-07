@@ -102,18 +102,31 @@ class ResolverTests(unittest.TestCase):
                 dns_resolver.resolve("example.com", 443, type=socket.SOCK_STREAM)
         self.assertIsNotNone(children[0].returncode)
 
-    def test_reader_start_failure_keeps_the_original_error(self):
+    def test_reader_start_failure_becomes_a_transient_dns_failure(self):
         command = [sys.executable, "-I", "-c", "import time; time.sleep(60)"]
+        children = []
+        original = subprocess.Popen
+
+        def spawn(*args, **kwargs):
+            process = original(*args, **kwargs)
+            children.append(process)
+            return process
+
         with (
             patch.object(dns_resolver, "_command", return_value=command),
+            patch.object(dns_resolver.subprocess, "Popen", side_effect=spawn),
             patch.object(
                 dns_resolver.threading.Thread,
                 "start",
                 side_effect=RuntimeError("start failed"),
             ),
         ):
-            with self.assertRaisesRegex(RuntimeError, "start failed"):
-                dns_resolver.resolve("example.com", 443, type=socket.SOCK_STREAM)
+            with self.assertRaises(FetchFailure) as error:
+                attester.source_fetch._vet("https://example.com", dns_resolver.resolve)
+            self.assertEqual(
+                (error.exception.reason, error.exception.transient), ("dns", True)
+            )
+        self.assertIsNotNone(children[0].returncode)
 
     def test_malformed_oversized_and_failure_are_rejected(self):
         for output in (

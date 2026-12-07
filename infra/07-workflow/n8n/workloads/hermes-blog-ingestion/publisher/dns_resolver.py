@@ -59,7 +59,10 @@ def resolve(host, port, *, type, timeout=TIMEOUT):
             close_fds=True,
         )
         reader = threading.Thread(target=read_output, daemon=True)
-        reader.start()
+        try:
+            reader.start()
+        except RuntimeError:
+            raise OSError("dns_reader_unavailable") from None
         process.stdin.write(payload)
         process.stdin.close()
         remaining = deadline - time.monotonic()
