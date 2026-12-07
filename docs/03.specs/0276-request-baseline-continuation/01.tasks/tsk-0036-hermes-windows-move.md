@@ -1,6 +1,6 @@
 ---
 title: "Hermes Move to Windows Task"
-version: "0.15.8"
+version: "0.15.9"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -51,6 +51,55 @@ On 2026-12-04 (KST) the user asked, in this chat, to move and reinstall the Herm
 #### Execution Log
 
 ##### Work Performed
+
+###### Source collection deadline design, 2026-12-07
+
+The current gate's socket timeout does not limit a whole body read. A local
+socket-pair experiment with a 0.08-second socket timeout received eight bytes
+at 0.04-second intervals in 0.281 seconds. The restricted shell could create
+the pair but denied its send; the successful observation used an unrestricted
+local shell and did not contact a service. This isolates the socket behavior;
+it is not a live Crawl4AI measurement.
+
+Proposed implementation: while `collect` holds its run index lock, supervise
+the existing direct fetch and its single fallback together in an owned child.
+The parent must bound child execution, terminate and reap it on timeout or
+cancellation, and accept only a size-bounded, schema-checked result. The child
+must retain HTTPS, pinned vetted public addresses, no-proxy/no-redirect gate
+behavior, TLS verification, size limits and the original primary failure on
+fallback failure. `collect` already records one attempt before fetching; a
+timeout must not publish a receipt, roll back that attempt, or start another
+one silently. Process startup is outside the child communication
+timeout; Python does not guarantee that process creation itself is interruptible
+([Python subprocess](https://docs.python.org/3/library/subprocess.html#subprocess.run)).
+
+Do not copy the webhook child environment unchanged: the collection path uses
+`HERMES_INTERNAL_ZONE`, `CRAWL4AI_GATE_URL`, `HERMES_HOME` and potentially
+private CA configuration. Define and validate a minimal explicit configuration
+transfer without weakening the internal-zone or TLS rules. Do not put the gate
+token in argv, environment, logs, or an unbounded child response. Bound both
+IPC directions and revalidate the result and digest in the parent. Reuse the
+existing Linux parent-death/process-group and Windows Job patterns only after
+adapting their different endpoint and size contracts. Windows Job membership
+must be established before passing the token; its behavior needs native tests
+([Microsoft Job Objects](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects)).
+
+The independent security review also found that the current gate URL override
+accepts an arbitrary HTTPS host before attaching the bearer. If a principal can
+change that override without authorization to read the token, it could direct
+the bearer to another endpoint. Actual environment write permissions and
+exploitability are unobserved. The design must establish an operator-approved
+endpoint/authority policy before sending credentials, including how legitimate
+overrides work; do not weaken the webhook transport to accept this endpoint.
+
+Before implementation acceptance, test delayed DNS, slow headers, successful
+and HTTP-error body trickles, response and IPC limits, token non-disclosure,
+primary failure preservation, process creation and assignment failures,
+timeout/interrupt/parent death cleanup, lock release, bundle allowlists and
+native Windows cancellation. Select a deadline against actual caller scheduling
+and startup overhead instead of calling it a hard wall-clock limit. This
+plugin-only design would not fix the separate A Attester DNS path. It remains
+unimplemented; no runtime or Windows acceptance is claimed.
 
 ###### Multi-export evidence model, 2026-12-07
 
