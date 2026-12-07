@@ -1,14 +1,14 @@
 ---
 title: "D-CI v12 Python Interpreter Task"
-version: "0.3.1"
+version: "0.4.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-07"
+updated: "2026-12-08"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0035"
 parent_ids:
@@ -77,6 +77,7 @@ The controller lock has one marker (`python_full_version < '3.13'`), which evalu
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0035 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0035 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0035 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -125,6 +126,7 @@ E03 resolves E02 with the same suite after the change.
 - W-CI for the Wiki repository is handed off below; it is not run here.
 - 2026-12-06: the owner accepted AC-0036 in this chat ("D-CI AC-0036 수용") with two known limits kept visible: the local 3.14.10 lock install (E04) stays NOT_RUN and the release `publish` path is not executed (E10 ran only `validate`).
 - 2026-12-07 (v15 D-CI): rechecked on `main` `904b4af73` without changes (E11–E13). 3.14.10 is still the newest 3.14 patch and the required exact version; no workflow or lock changed since E09; the latest hosted runs used 3.14.10 in all four Python jobs that ran. The two accepted limits are unchanged: E04 NOT_RUN and the release `publish` path not run (no `publish-release.yml` run exists).
+- 2026-12-08 (v15 D-CI T05, T06 review): AC-0036 is accepted and no work unit of this Task is open, so the Task closes. T05: the accepted limits stay visible and are not acceptance gaps: E04 (local 3.14.10 lock install) NOT_RUN, covered on Ubuntu x64 by the hosted install (E07); the release `publish` path is run only by its owner's release procedure. T06: the Wiki W-CI contract is in the handoff below; no source change was needed.
 
 #### Handoff
 
@@ -134,7 +136,7 @@ The 3.14.10 pins, the routing and release setup steps, the interpreter rule in t
 
 ##### Next Owner
 
-@buenhyden for any release publication (AC-0036 accepted 2026-12-06); the Wiki owner for W-CI.
+The Task is completed with AC-0036 accepted. @buenhyden for any release publication; the Wiki owner for W-CI.
 
 The Wiki W-CI prompt takes this contract from Docker:
 

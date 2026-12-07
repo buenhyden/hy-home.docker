@@ -1,8 +1,8 @@
 ---
 title: "D-WDB Windows Database Access Task"
-version: "0.4.6"
+version: "0.5.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -76,6 +76,7 @@ Traefik 3.8 TCP entryPoint on `192.168.0.13:15432`; routers `HostSNI(dev-pg.hy.h
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0040 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0040 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0040 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -144,6 +145,7 @@ E03 resolves E02 with the same suite after the jobs were added. E10 resolves E08
 - v15 D-WDB (2026-12-08): the v15 prompt names a LAN TLS route (dedicated .13 TCP entryPoint, exact SNI, .22-only allow, PostgreSQL TLS passthrough, `verify-full`, `pg_stat_ssl`) as its default. The owner decided in this chat (2026-12-08, "SSH 터널 유지 (권장)") to keep the 2026-12-05 SSH-tunnel decision for DB-A01 and DB-A02, so no route, certificate, publication or credential changed. The LAN TLS route stays designed and isolation-proven (E06) and opens only when a named Windows program and its login exist; `pg_stat_ssl` does not apply under SSH. The read-only recheck (E24) found both readers unchanged.
 - Correction to the DB-A02 scope table: "CONNECT on those seven only" is narrower than the implemented design. The provisioning script keeps PUBLIC CONNECT on mng `postgres` (DBeaver's default database and the `mng_pg_monitor` exporter) and `template1` also keeps PUBLIC CONNECT, so the effective set is the seven approved databases plus `postgres` and `template1`, both holding no user tables, with `keycloak` refused (E24; E21 already counted nine reachable databases).
 - Owner decision 2026-12-08 (~01:0x KST): keep the LAN TLS route deferred and close its one open item with the isolated pgJDBC SNI check ("보류 + pgJDBC SNI 격리 확인 (권장)"); done in E25. The route opens only for a named Windows program that cannot use the SSH tunnel, starting with dev-pg only; the mng-pg LAN route stays closed in principle and operator reads use the SSH tunnel. App database accounts: none needed yet (owner: "not yet"); when an app is named, run `scripts/operations/app-db-account.py plan` (dev-pg automated by the project engine; mng-pg manual SQL per GDE/RUN-0028 and GDE/RUN-0100).
+- 2026-12-08 (v15 D-WDB T04 review): AC-0043 and AC-0044 are accepted and both required rows pass on Windows (DB-A01 E10, DB-A02 E12), so the Task closes. E07 and E08 stay NOT_RUN as written and are resolved by E12 and E10. `pg_stat_ssl` and the production TLS refusals do not apply under the owner's SSH-tunnel decision; they are proven on the isolated route (E06, E25) and run against production only when the LAN route opens for a named Windows program, which is a new Task. The residual SECURITY DEFINER audit stays with RUN-0028 and RUN-0100.
 
 #### Handoff
 
@@ -153,7 +155,7 @@ The two provision jobs and SQL, the `windows-db-readers` profile, root secrets P
 
 ##### Next Owner
 
-@buenhyden for the secret files, registry rows, the apply approval and AC-0043.
+The Task is completed with AC-0043 and AC-0044 accepted. @buenhyden opens a new Task for the LAN TLS route when a named Windows program needs it, and for a named app's database accounts.
 
 ## 적용과 확인
 
