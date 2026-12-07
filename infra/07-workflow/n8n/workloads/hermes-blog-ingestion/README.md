@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.4.5"
+version: "1.4.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -107,6 +107,13 @@ Export 2.0 ACK와 2026-12-05 Windows B 제출 기록이 있으며, 현재 운영
 | `~/backups/metrics/hermes_research.prom` | Hermes 플러그인 | node-exporter textfile collector | 실행마다 원자 교체되는 0644 파일이며 label 값은 고정 enum뿐이다. | 지표 실패는 도구 결과를 바꾸지 않고 디렉터리가 없으면 쓰지 않는다. |
 | OTLP/HTTP `POST https://hermes-otlp.hy.home.arpa/v1/metrics` | Hermes 플러그인 | Alloy `hermes` 수신기 → Prometheus | 같은 네 series를 OTLP JSON(gauge, counter는 누적 단조 sum, 단위 없음)으로 `service.name=hermes-research`와 `Authorization: Bearer`(`secrets/hermes-otlp.token`)를 붙여 한 번 보낸다. | 토큰 파일이 없거나 비공개가 아니면 보내지 않으며 실패는 도구 결과를 바꾸지 않고 재시도·로그가 없다. |
 | Crawl4AI gate `POST https://crawl4ai.hy.home.arpa/crawl` | `crawl4ai-gate` | `collect_research_source`의 open-web 대체 수집 | 본문은 `{"urls": [url], "profile_id": "static"}`뿐이고 `Authorization: Bearer`(`secrets/crawl4ai-gate.token`)로 `crawl4ai-gate-result/1`을 받는다. | 재시도하지 않으며 gate 오류(`web-access-error/1`)나 `FAILED` 결과는 원래 직접 수집 실패로 보고한다. |
+
+플러그인의 직접 수집과 대체 수집은 하나의 자식 프로세스에서 실행하며 부모는 90초
+예산 안에 결과를 받지 못하면 자식을 종료·회수합니다. 결과 크기와 원본 해시를 다시
+검증하고 실패한 시도는 기존 원장에 남깁니다. 운영체제의 프로세스 생성 자체는 중단이
+보장되지 않으므로 절대적인 전체 실행 시간 보장은 아닙니다. 이 제한은 A Attester의
+별도 DNS 조회에는 적용되지 않습니다. Windows Job의 실제 종료 동작은 별도 네이티브
+검증이 필요합니다.
 
 ###### 이메일 소비자 격리 설계와 합성 검증
 <!-- core-payload-level:4 -->

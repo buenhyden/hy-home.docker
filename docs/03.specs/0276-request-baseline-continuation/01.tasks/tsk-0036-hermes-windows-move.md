@@ -1,6 +1,6 @@
 ---
 title: "Hermes Move to Windows Task"
-version: "0.15.9"
+version: "0.16.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -51,6 +51,19 @@ On 2026-12-04 (KST) the user asked, in this chat, to move and reinstall the Herm
 #### Execution Log
 
 ##### Work Performed
+
+###### Supervised plugin collection, 2026-12-07
+
+The plugin now injects a supervised source fetcher into the existing collection
+record flow. One child executes direct and fallback fetches; the parent uses a
+90-second budget, bounded IPC, process cleanup, and validates the returned
+URL, content length and digest. The bundle allowlist includes the helper.
+Synthetic tests cover process timeout, oversized output, failure preservation,
+hash mismatch, long configuration refusal and isolated bundle bootstrap. No
+native Windows process test or live service observation has been made. The
+following deadline design records its original unimplemented state; this
+implementation does not change the separate A Attester DNS path or the
+unresolved gate URL authorization policy.
 
 ###### Source collection deadline design, 2026-12-07
 
@@ -251,6 +264,7 @@ Source: the pinned API commit `7666c1f9ae8720a6bba271e0f60b6a217f8a5210` (tag v2
 | E42 | AC-0038 | W37 | automated | Working tree based on `ebafc34a3`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `python3 scripts/validation/check-p11-hermes.py` | 0 | PASS | 555 tests with 10 skips; cache-only E2E contract 1/1 PASS. The flat response and ten-page starvation regressions pass in synthetic fixtures; actual Gateway response, fairness and Windows runtime remain unobserved | false | - |
 | E43 | AC-0038 | W37 | automated | Working tree based on `41dda0c4b`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 556 tests with 10 skips; cache-only E2E contract 1/1 PASS. The queue nesting regression failed before the fix and passes afterward. Windows runtime, loopback fixtures, supplementary group and promtool remain outside this gate run | false | - |
 | E44 | AC-0038 | W37 | automated | Working tree based on `227b9f620`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 558 tests with 10 skips; cache-only E2E contract 1/1 PASS. The new multi-export classifier tests use synthetic evidence only and do not test provider authentication, real ACKs or n8n execution | false | - |
+| E45 | AC-0038 | W37 | automated | Working tree based on `9bd729630`, 2026-12-07 | Python 3.12 with hash-locked Hermes dependencies | `/tmp/hermes-crypto-502/bin/python scripts/validation/check-p11-hermes.py` | 0 | PASS | 569 tests with 10 skips; cache-only E2E contract 1/1 PASS. Supervised child, bounded output and flat-bundle bootstrap use synthetic inputs; Windows native execution and live services remain unobserved | false | - |
 | E01 | AC-0038 | W37 | review | Branch `feat/hermes-windows-move` at `bcef2534b` | graphify query, git grep, interface ledger read | Inventory of Hermes host coupling | 0 | PASS | The inventory table above | true | - |
 | E02 | AC-0038 | W37 | automated | Branch with phase 1 | Python 3.12 (.venv) | `check-interface-policy.py`; compose-baseline, interface-policy, Wiki access and consumer suites; the workload route tests; `check-wiki-access.py`, `check-wiki-consumer.py`; document metadata | 0 | PASS | 0 violations; route-auth map and GDE-0079 agree | true | - |
 | E06 | AC-0038 | W37 | observation | Server B 192.168.0.22, after the apply in E03 | Owner-run `b-acceptance.ps1`; Traefik access log on A | `.\b-acceptance.ps1`; B's requests to the webhook and `hermes-otlp` | 0 | PASS | 69 PASS, 0 FAIL, including `hermes-otlp` 401, the webhook 403 within 401/403, the retired dashboard 404 and the A-only attestation routes 403; the log shows B's webhook POST reached n8n (`10.250.1.136:5678`) and was refused by n8n header auth, and B's OTLP POST reached Alloy 4320 and got 401 | true | - |

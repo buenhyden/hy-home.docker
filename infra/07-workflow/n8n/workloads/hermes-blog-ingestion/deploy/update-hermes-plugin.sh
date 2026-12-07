@@ -43,7 +43,7 @@ done
 
 git -C "$REPO" fetch --quiet origin
 COMMIT=$(git -C "$REPO" rev-parse --verify 'origin/main^{commit}')
-FILES=(__init__.py operator_file.py plugin.yaml report_file.py tools.py webhook_transport.py winproc.py)
+FILES=(__init__.py operator_file.py plugin.yaml report_file.py source_transport.py tools.py webhook_transport.py winproc.py)
 SHARED=(_private_records_nt.py _private_records_posix.py acl_policy.py gateway_receipt.py home.py
   private_records.py secret_file.py source_check.py source_collection.py source_fetch.py winfs.py)
 EXPECTED=$(printf '%s\n' "${FILES[@]}" | LC_ALL=C sort)

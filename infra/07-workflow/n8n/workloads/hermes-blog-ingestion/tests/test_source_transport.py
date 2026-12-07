@@ -1,0 +1,140 @@
+"""Synthetic tests for supervised collection."""
+
+import base64
+import hashlib
+import importlib.util
+import json
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+spec = importlib.util.spec_from_file_location(
+    "source_transport_test", ROOT / "hermes-plugin" / "source_transport.py"
+)
+transport = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(transport)
+
+
+class SourceTransportTests(unittest.TestCase):
+    def test_timeout_reaps_child(self):
+        cmd = [sys.executable, "-I", "-c", "import time; time.sleep(10)"]
+        with mock.patch.object(transport, "_command", return_value=cmd):
+            with self.assertRaisesRegex(transport.Failure, "timeout"):
+                transport._run("https://example.com/", timeout=0.1)
+
+    def test_oversized_child_stdout_is_bounded(self):
+        cmd = [
+            sys.executable,
+            "-I",
+            "-c",
+            "import sys; sys.stdout.buffer.write(b'x'*100000)",
+        ]
+        with (
+            mock.patch.object(transport, "_command", return_value=cmd),
+            mock.patch.object(transport, "MAX_WIRE", 4096),
+        ):
+            with self.assertRaisesRegex(transport.Failure, "response_too_large"):
+                transport._run("https://example.com/", timeout=2)
+
+    def test_invalid_child_response_is_sanitized(self):
+        with mock.patch.object(
+            transport, "_run", return_value=json.dumps({"secret": "ignored"}).encode()
+        ):
+            with self.assertRaisesRegex(
+                transport.source_fetch.FetchFailure, "transport_protocol"
+            ):
+                transport.fetch("https://example.com/")
+
+    def test_validated_success_and_failure(self):
+        body = b"synthetic"
+        reply = {
+            "ok": True,
+            "final_url": "https://example.com/",
+            "status": 200,
+            "sha256": hashlib.sha256(body).hexdigest(),
+            "fetched_at": "2026-12-07T00:00:00Z",
+            "content_type": "text/plain",
+            "body": base64.b64encode(body).decode(),
+        }
+        with mock.patch.object(
+            transport, "_run", return_value=json.dumps(reply).encode()
+        ):
+            self.assertEqual(transport.fetch("https://example.com/").body, body)
+        reply["sha256"] = "a" * 64
+        with mock.patch.object(
+            transport, "_run", return_value=json.dumps(reply).encode()
+        ):
+            with self.assertRaisesRegex(
+                transport.source_fetch.FetchFailure, "transport_protocol"
+            ):
+                transport.fetch("https://example.com/")
+        failure = {"ok": False, "reason": "dns", "transient": True}
+        with mock.patch.object(
+            transport, "_run", return_value=json.dumps(failure).encode()
+        ):
+            with self.assertRaises(transport.source_fetch.FetchFailure) as raised:
+                transport.fetch("https://example.com/")
+        self.assertEqual(
+            (raised.exception.reason, raised.exception.transient), ("dns", True)
+        )
+
+    def test_child_environment_omits_unrelated_credentials(self):
+        with mock.patch.dict(
+            transport.os.environ, {"SYNTHETIC_SECRET": "do-not-inherit"}
+        ):
+            self.assertNotIn("SYNTHETIC_SECRET", transport._environment())
+
+    def test_oversized_trust_settings_are_refused_not_dropped(self):
+        for key in ("HERMES_INTERNAL_ZONE", "SSL_CERT_FILE", "SSL_CERT_DIR"):
+            with (
+                self.subTest(key=key),
+                mock.patch.dict(transport.os.environ, {key: "x" * 4097}),
+            ):
+                with self.assertRaisesRegex(transport.Failure, "invalid_environment"):
+                    transport._environment()
+
+    def test_timeout_returns_timeout_failure(self):
+        with mock.patch.object(
+            transport, "_run", side_effect=transport.Failure("timeout")
+        ):
+            with self.assertRaises(transport.source_fetch.FetchFailure) as raised:
+                transport.fetch("https://example.com/")
+        self.assertEqual(
+            (raised.exception.reason, raised.exception.transient), ("timeout", True)
+        )
+
+    @unittest.skipIf(
+        sys.platform == "win32", "native Windows Job requires its own fixture"
+    )
+    def test_real_child_bootstrap_preserves_scheme_failure(self):
+        response = json.loads(transport._run("http://example.com/", timeout=3))
+        self.assertEqual(
+            response, {"ok": False, "reason": "scheme", "transient": False}
+        )
+        response = json.loads(transport._run("https://127.0.0.1/", timeout=3))
+        self.assertEqual(
+            response, {"ok": False, "reason": "address", "transient": False}
+        )
+
+    def test_synthetic_child_success_wire_roundtrip(self):
+        body = b"synthetic"
+        reply = {
+            "ok": True,
+            "final_url": "https://example.com/",
+            "status": 200,
+            "sha256": hashlib.sha256(body).hexdigest(),
+            "fetched_at": "2026-12-07T00:00:00Z",
+            "content_type": "text/plain",
+            "body": base64.b64encode(body).decode(),
+        }
+        script = (
+            "import sys; sys.stdin.buffer.readline(); sys.stdout.buffer.write("
+            + repr(json.dumps(reply).encode())
+            + ")"
+        )
+        cmd = [sys.executable, "-I", "-c", script]
+        with mock.patch.object(transport, "_command", return_value=cmd):
+            self.assertEqual(transport.fetch("https://example.com/").body, body)
