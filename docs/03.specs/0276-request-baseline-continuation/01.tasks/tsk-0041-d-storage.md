@@ -1,6 +1,6 @@
 ---
 title: "D-STORAGE Dataset Placement Task"
-version: "0.3.4"
+version: "0.3.5"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -188,6 +188,7 @@ Steps 0 to 6 of the checklist ran on 2026-12-07 with the owner's approval of the
 | E09 | AC-0045 | W44 | observation | HOME 2026-12-06 ~04:10 UTC, read-only | systemctl, findmnt, swapon, sysfs, docker CLI, git grep | `systemctl show docker containerd -p RequiresMountsFor`; `/etc/fstab`; `findmnt -no SOURCE,FSTYPE,OPTIONS,UUID /home/hyunyoun/storage`; `/etc/docker/daemon.json` key names; `docker info`; containerd `root`; `swapon --show`; `vm.swappiness`; `/sys/block/sd[ab]/queue/{scheduler,read_ahead_kb}`; `git grep -c 'create_host_path: false'`; `infra/common-optimizations.yml` logging | 0 | PASS | Both `docker.service` and `containerd.service` have `RequiresMountsFor=/home/hyunyoun/storage`; fstab mounts that path by `UUID=bc415c42-adea-4fad-90f2-e5eb88dce600` (ext4, `defaults,noatime`, pass 2) and the mounted filesystem has that UUID (`/dev/sdb`). Docker `data-root` `/home/hyunyoun/storage/docker-root/docker` and containerd `root` `/home/hyunyoun/storage/containerd` are on the HDD; `daemon.json` keys `builder`, `data-root`, `runtimes`. Swap is the file `/swap.img` on the SSD root, 8 GiB with 3 GiB used, `vm.swappiness=60`. Both disks use `mq-deadline` with `read_ahead_kb=128`. Compose declares `create_host_path: false` 49 times; services log with `json-file` 10 MB x 3 from `common-optimizations.yml`. No host setting was changed | false | - |
 | E10 | AC-0045 | W44 | observation | Manufacturer rating lookup approved by the owner, 2026-12-06 | Web | Crucial MX300 product flyer (EMEA PDF) and TechPowerUp SSD database | 0 | PASS | MX300 275 GB: 80 TBW (about 43 GB/day for 5 years); the 220 TBW some pages cite is not this capacity's rating | false | - |
 | E11 | AC-0045 | W44 | observation | HOME, after the 2026-12-07 03:31 KST backup run; throwaway `nuqr-pg` from `hyhome/firecrawl-nuq-postgres:2.11.162-local` with `--network none` | systemctl, restic through the backup Compose job, docker CLI, psql | `systemctl show hyhome-backup.service -p Result -p ExecMainStatus`; `docker compose --profile backup run --rm --no-deps restic cmd state ls latest`; RUN-0113 step 9 isolated restore | 0 | PASS | Result `success`, ExecMainStatus 0, exit 2026-12-07 03:36:06 KST. State snapshot `ecce17b9` (2026-12-06 18:32:56 UTC) holds `/src/state/exports/firecrawl-nuq.dump` (19,380 B). Init 13 s, `pg_restore` about 4 s. Row counts match the source: `firecrawl_gate.jobs` 1, `firecrawl_gate.receipts` 1; `nuq.group_crawl`, `queue_crawl_finished`, `queue_scrape` and `queue_scrape_backlog` 0. One non-fatal error, `role "firecrawl_gate" does not exist`, from the gate role's privileges; the data restored, and RUN-0113 now adds `--no-acl`. The container and the dump copy were removed; the owner removed the volume `nuqr-pgdata` | false | - |
+| E12 | AC-0045 | W44 | observation | HOME, owner-run with sudo, 2026-12-07 about 20:5x KST (checklist step 8, decision F) | sysctl, `/etc/sysctl.d/` | `sudo sysctl vm.swappiness=10`; the line `vm.swappiness=10` written with `sudo tee` to `/etc/sysctl.d/90-hyhome-swappiness.conf`; `sysctl vm.swappiness` | 0 | PASS | `vm.swappiness = 10` live and persisted in `/etc/sysctl.d/90-hyhome-swappiness.conf`; swap stays on the SSD; rollback `sudo sysctl vm.swappiness=60` and remove that file | false | - |
 
 ##### Resolution Links
 
@@ -205,11 +206,11 @@ E03 resolves E02 and E05 resolves E04 with the same suite after the change.
 
 - E08 passed on 2026-12-07 (t1 11:23:13 KST), and the placement decision is KEEP on HDD for every dataset (see t1 apply and placement decision).
 - Rated TBW confirmed at 80 TBW (E10); the SSD is already under the 5-year budget at today's write rate, so any added SSD writes weigh heavily in stage 2.
-- Host storage facts are recorded (E09). `RequiresMountsFor` only orders the start after the mount; the fstab UUID is what pins the HDD. Swap on the SSD adds wear under memory pressure (3 GiB in use, swappiness 60): a stage-2 and D-TUNE review item, not changed here.
+- Host storage facts are recorded (E09). `RequiresMountsFor` only orders the start after the mount; the fstab UUID is what pins the HDD. Swap on the SSD adds wear under memory pressure (3 GiB in use at swappiness 60 on 2026-12-06); swappiness is now 10 (E12).
 - 2026-12-06: the owner adopted recommendation (F): host `vm.swappiness` 60 → 10, owner-run with sudo after the t1 comparison confirms the SSD write volume; swap stays on the SSD; rollback value 60.
 - Stage 2 and stage 3 owner: @buenhyden. Handoffs D-TUNE, D-UPGRADE and D-OBS are named only.
 - 2026-12-06: the owner approved AC-0045 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"). The criterion stays pending only because its required E08, the t0/t1 write-rate comparison, cannot run before 2026-12-07 10:08 KST (t0 retaken 2026-12-06 10:07:16 KST); the acceptance is recorded when E08 passes, without a new decision. E08 passed on 2026-12-07, so AC-0045 is accepted.
-- Open after the t1 apply: step 7 (W0b, TSK-0042) waits for the owner's explicit confirmation before the writers are drained; step 8 (`vm.swappiness` 10, persisted in `/etc/sysctl.d/`) is the owner's sudo run; the Firecrawl metrics proxy #1522 (TSK-0044) waits for its merge and apply.
+- The t1 apply checklist is complete: step 7 W0b ran on 2026-12-07 (TSK-0042 E14, E15), step 8 `vm.swappiness` 10 is live and persisted (E12), and the Firecrawl metrics proxy is applied (TSK-0044 E18). W2 still waits for its date gate (2026-12-09 02:49 KST); D-TUNE proposals 3 and 4 use the HDD values (`random_page_cost` 4, `effective_io_concurrency` 16).
 - Stage 2 reviews moving `prometheus-data` and `tempo-data` (together 12.7 GB/day of the SSD's 28.9) to HDD, because the rated-TBW budget, not the wear indicator, binds.
 
 #### Handoff
