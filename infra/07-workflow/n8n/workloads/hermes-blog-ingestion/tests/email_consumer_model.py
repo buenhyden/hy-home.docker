@@ -30,6 +30,7 @@ def candidate_state_v1(
     acks,
     *,
     policy_version,
+    policy_registry=None,
     now,
     max_age,
     complete=False,
@@ -59,6 +60,13 @@ def candidate_state_v1(
         or not policy_version
         or gateway.get("policy_version") != policy_version
     ):
+        return "conflict"
+    if not isinstance(policy_registry, dict) or policy_version not in policy_registry:
+        return "unobserved"
+    configured = policy_registry[policy_version]
+    if not isinstance(configured, frozenset) or not configured:
+        return "unobserved"
+    if not isinstance(required, set) or required != configured:
         return "conflict"
     if set(gateway) != {
         "job",
