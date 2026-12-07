@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 합성 시험"
-version: "1.1.0"
+version: "1.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -52,6 +52,9 @@ updated: "2026-12-04"
 
 - [test_workflow.py](test_workflow.py): 비활성 흐름과 입력 선별, 분기, 고정 대상,
   영속 수신 응답을 합성 데이터와 빈 Node VM으로 검증합니다.
+- `email_consumer_model.py`와 `test_email_consumer_model.py`: 별도 이메일 소비자
+  제안의 가상 증거 결속과 임시 원장·가짜 발송 대상의 실패 경계를 시험합니다.
+  실제 Blog-data 계약이나 n8n·Gmail 실행의 검증은 아닙니다.
 - [test_gateway_adapter.py](test_gateway_adapter.py)와
   [test_gateway_transport.py](test_gateway_transport.py): 고정 계약 어댑터와
   동일 요청 재전송·Outbox 처리를 합성 방식으로 검증합니다.

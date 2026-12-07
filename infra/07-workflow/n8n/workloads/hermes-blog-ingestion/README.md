@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.4.2"
+version: "1.4.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -107,6 +107,30 @@ Export 2.0 ACK와 2026-12-05 Windows B 제출 기록이 있으며, 현재 운영
 | `~/backups/metrics/hermes_research.prom` | Hermes 플러그인 | node-exporter textfile collector | 실행마다 원자 교체되는 0644 파일이며 label 값은 고정 enum뿐이다. | 지표 실패는 도구 결과를 바꾸지 않고 디렉터리가 없으면 쓰지 않는다. |
 | OTLP/HTTP `POST https://hermes-otlp.hy.home.arpa/v1/metrics` | Hermes 플러그인 | Alloy `hermes` 수신기 → Prometheus | 같은 네 series를 OTLP JSON(gauge, counter는 누적 단조 sum, 단위 없음)으로 `service.name=hermes-research`와 `Authorization: Bearer`(`secrets/hermes-otlp.token`)를 붙여 한 번 보낸다. | 토큰 파일이 없거나 비공개가 아니면 보내지 않으며 실패는 도구 결과를 바꾸지 않고 재시도·로그가 없다. |
 | Crawl4AI gate `POST https://crawl4ai.hy.home.arpa/crawl` | `crawl4ai-gate` | `collect_research_source`의 open-web 대체 수집 | 본문은 `{"urls": [url], "profile_id": "static"}`뿐이고 `Authorization: Bearer`(`secrets/crawl4ai-gate.token`)로 `crawl4ai-gate-result/1`을 받는다. | 재시도하지 않으며 gate 오류(`web-access-error/1`)나 `FAILED` 결과는 원래 직접 수집 실패로 보고한다. |
+
+###### 이메일 소비자 격리 설계와 합성 검증
+<!-- core-payload-level:4 -->
+
+이 설계는 기존 수집 workflow와 분리된 비활성 소비자를 위한 제안입니다. Gateway의
+영속 수신과 독립 Vault ACK가 같은 `job_id`, `run_id`, `source_sha256`에 결속된
+경우만 발송 후보로 삼습니다. 보고서 단위 ACK와 증거 형식은 합성 모델의 가정이며
+Blog-data의 버전 있는 읽기 전용 증거 계약과 여러 Export의 ACK 충족 기준은 미확정입니다.
+이 계약 없이는 실제 후보를 생성하거나 활성화하지 않습니다.
+
+독립 발송 원장은 동일 발송 키의 원자적 claim과 발송 전 영속 예약을 보장하고,
+원문 SHA와 발송 본문 SHA를 따로 보존합니다. 발송 수락 뒤 ACK 실패, 응답 유실,
+중단 또는 복원 중 불명확한 결과는 `unknown`으로 격리해 자동 재발송하지 않습니다.
+복원 전에 이전 발송자의 종료를 외부에서 확인해야 하며 원장만으로 이를 증명하지
+않습니다. 발송 예약 이전의 오래된 백업에는 발송 이력이 없으므로, 복원 시에는
+롤백되지 않는 외부 이력과 대조하기 전까지 재개하지 않습니다. 합성 모델은 이
+외부 대조나 발송자 차단을 구현하지 않습니다. 수신처는 별도 승인된 고정 route로만 정하고 원문·모델·Gateway 응답에서
+가져오지 않습니다. 기존 DEV notifier의 DB·자격·노드를 전용하지 않습니다.
+
+`tests/email_consumer_model.py`와 시험은 임시 SQLite와 가짜 발송 대상만 쓰는 합성
+모델입니다. 실제 Gateway/Windows ACK, n8n Worker 권한·peer 거부, Gmail 권한·배달,
+운영 복원이나 정확히 한 번의 외부 배달을 증명하지 않습니다. 연구 데이터 소유자,
+독립 QA, 저장소·권한·고정 route와 실제 연결은 별도 결정과 검증이 필요합니다.
+두 합성 입력의 값 일치도 ACK 발급자의 독립성이나 인증을 증명하지 않습니다.
 
 ###### 운영자 파일
 <!-- core-payload-level:4 -->
