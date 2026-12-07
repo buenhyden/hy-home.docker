@@ -1,13 +1,13 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.54.0
+version: 0.55.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-12-06'
+updated: '2026-12-07'
 layer: specs
 artifact_id: 'SPEC-0276-PLAN-0001'
 parent_ids:
@@ -116,6 +116,7 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W50 | Reconcile the Windows client ledger, prepare the HERMES-MOVE-H01 webhook cleanup, and write the Windows work order with the free-credit fallback guards (D-CLIENT stage 1) | None | TSK-0047 | interface ledger; draft PR #1506 (Hermes webhook route, ingress test, workload README) | AC-0051 | C-51 |
 | W51 | Classify the 16 Claude Code and Codex access rows, add the fixed-origin agent helper with the self-hosted-first Firecrawl fallback and its budget guard, and design the per-consumer credentials and the agent-to-n8n boundary (D-AGENT stage 1) | None | TSK-0048 | `scripts/lib/ops/agent_service_call.py`, `scripts/operations/agent-service-call.py`, tests, script manifest, workflow contract | AC-0052 | C-52 |
 | W52 | Take in the Wiki consumer contracts, confirm the existing Docker-side Wiki base read-only and hand the missing contract fields to the Wiki owner (D-WIKI stage 1) | None | TSK-0049 | `01.tasks/tsk-0049-d-wiki.md` | AC-0053 | C-53 |
+| W53 | Recheck the running Firecrawl against `main` for the v15 D-FIRE prompt: services, images, pin, egress refusals and handoffs, with no new acceptance claim | W38 | TSK-0050 | `01.tasks/tsk-0050-d-fire-v15-recheck.md` | AC-0054 | C-54 |
 
 ##### Dependency Edges
 
