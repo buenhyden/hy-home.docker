@@ -2869,6 +2869,26 @@ implementation_services:
             item.code for item in operations_catalog.validate_service_inventory(root)
         }
 
+    def test_memory_reservation_above_limit_is_refused(self):
+        # Docker refuses to start a container whose reservation exceeds its limit.
+        root = self._repo()
+        self.assertNotIn("service-inventory-memory-reservation", self._codes(root))
+        template = root / "infra/common-optimizations.yml"
+        template.write_text(
+            template.read_text().replace(
+                "    mem_limit: 256m\n",
+                "    mem_limit: 256m\n"
+                "    deploy: {resources: {reservations: {memory: 512M}}}\n",
+            )
+        )
+        findings = [
+            item
+            for item in operations_catalog.validate_service_inventory(root)
+            if item.code == "service-inventory-memory-reservation"
+        ]
+        self.assertEqual(1, len(findings))
+        self.assertIn("database", findings[0].message)
+
     def test_lab_guide_binding_is_valid_without_adding_lab_to_home_inventory(self):
         root = self._repo()
         lab_path = pathlib.PurePosixPath("labs/cluster/docker-compose.yml")
