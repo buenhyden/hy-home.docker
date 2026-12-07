@@ -1,6 +1,6 @@
 ---
 title: "D-TUNE Service Settings Task"
-version: "0.1.3"
+version: "0.1.4"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-06"
+updated: "2026-12-07"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0045"
 parent_ids:
@@ -209,6 +209,7 @@ Inherited search conditions (`SEARCH_TUNING_INHERITED_REQUIREMENTS.md`):
 | E03 | AC-0049 | W48 | observation | 2026-12-06 04:32–06:22 UTC | Prometheus query API (cAdvisor, node-exporter, pg and valkey exporters), `pg_settings` | `max_over_time` working set, CPU rate, CFS throttled periods and seconds, PSI, disk await, swap, exporter gauges; `select … from pg_settings` | 0 | PASS | T03 table and host lines | true | - |
 | E04 | AC-0049 | W48 | automated | Draft branch `feat/d-tune-stage1` `72764ada0` | Python 3.12 unittest, compose validation, hardening | `bash scripts/validation/validate-docker-compose.sh`; `bash scripts/hardening/check-all-hardening.sh`; `python -m unittest tests.validation.test_compose_baseline_gates tests.validation.test_p09_compose_controls tests.validation.test_root_resource_contract` | 0 | PASS | 60 selections, 288 services; hardening all passed; 173 tests OK (29 skipped); after the rebind `tests.lib.supply_chain.test_update_gates` 43 OK | true | - |
 | E05 | AC-0049 | W48 | observation | Official docs fetched 2026-12-06; `firecrawl-rabbitmq` read-only | curl, `rabbitmqctl eval` (`erlang:system_info/1`) | fetch of the five pages in "T02 Official basis re-fetched"; `rabbitmqctl eval 'erlang:system_info(schedulers_online)'` | 0 | PASS | A and the HDD `random_page_cost` confirmed; E premise and the HDD `effective_io_concurrency` value 2 revised; schedulers 12, online 1, OTP 29 | false | - |
+| E06 | AC-0049 | W48 | observation | HOME, 2026-12-07, after the owner-approved merge of #1504 (`33b41fb55`) | docker CLI | `docker compose up -d --no-deps airflow-triggerer node-exporter`; `docker inspect` HostConfig.NanoCpus of both | 0 | PASS | Both recreated 03:14:12Z, NanoCpus 1000000000 for both, both healthy. Throttling over the next hour is not yet observed | false | - |
 
 ##### Resolution Links
 
@@ -230,6 +231,8 @@ None: no earlier non-PASS row.
   - (A) draft #1504 (`airflow-triggerer` and `node-exporter` CPU 0.50 → 1.00) merges after the D-STORAGE t1 comparison, with the update ledger rebound on the current `main`, and is applied per service in a wave that never overlaps a D-UPGRADE change of the same service.
   - (E) `firecrawl-rabbitmq`: match the Erlang schedulers to the 1.0 CPU limit with `+S 1:1` through `RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS`; verify in a throwaway container in stage 2, then apply with owner approval.
 - Stage 2 after t1: merge and apply #1504 per service with approval; decide the gated proposals; measure load profiles (normal, limited concurrency, large response, queue saturation) and request latency; before/after comparison; closure.
+- 2026-12-07: the CPU raise is live (E06). airflow-triggerer had an unplanned restart at 2026-12-06T16:03:12Z: no OOM, and its log was silent from 15:55:43Z. Watch whether it recurs at 1.0 CPU.
+- 2026-12-07: the D-STORAGE placement decision is KEEP on HDD (TSK-0041), so proposals 3 and 4 proceed with the HDD values `random_page_cost` 4 and `effective_io_concurrency` 16.
 
 #### Handoff
 
