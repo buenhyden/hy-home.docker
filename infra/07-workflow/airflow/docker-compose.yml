@@ -270,13 +270,15 @@ services:
     networks:
       airflow_net: {}
       mng_data_net: {}
+    # `airflow jobs check` costs about 4.4 CPU-s: every 300 s.
     healthcheck:
       test: [ 'CMD-SHELL', 'airflow jobs check --job-type DagProcessorJob --hostname "$${HOSTNAME}"' ]
       # `airflow jobs check` costs about 6 CPU-seconds per run.
-      interval: 60s
+      interval: 300s
       timeout: 30s
-      retries: 5
-      start_period: 15s
+      retries: 2
+      start_period: 120s
+      start_interval: 5s
     restart: unless-stopped
     depends_on:
       airflow-init:
@@ -324,12 +326,14 @@ services:
     environment:
       <<: *airflow-common-env
       DUMB_INIT_SETSID: '0'
+    # A celery ping costs about 6 CPU-s (TSK-0045, 2026-12-08): every 120 s.
     healthcheck:
       test: [ 'CMD-SHELL', 'celery --app airflow.providers.celery.executors.celery_executor.app inspect ping -d "celery@$${HOSTNAME}" || celery --app airflow.executors.celery_executor.app inspect ping -d "celery@$${HOSTNAME}"' ]
-      interval: 15s
+      interval: 120s
       timeout: 30s
-      retries: 5
-      start_period: 15s
+      retries: 3
+      start_period: 120s
+      start_interval: 5s
     restart: unless-stopped
     depends_on:
       airflow-apiserver:
@@ -378,13 +382,15 @@ services:
     networks:
       airflow_net: {}
       mng_data_net: {}
+    # `airflow jobs check` costs about 4.4 CPU-s, 87% of this idle service: every 300 s.
     healthcheck:
       test: [ 'CMD-SHELL', 'airflow jobs check --job-type TriggererJob --hostname "$${HOSTNAME}"' ]
       # `airflow jobs check` costs about 6 CPU-seconds per run.
-      interval: 60s
+      interval: 300s
       timeout: 30s
-      retries: 5
-      start_period: 15s
+      retries: 2
+      start_period: 120s
+      start_interval: 5s
     restart: unless-stopped
     depends_on:
       airflow-init:

@@ -1,6 +1,6 @@
 ---
 title: "D-TUNE Service Settings Task"
-version: "0.2.0"
+version: "0.2.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -190,7 +190,8 @@ Inherited search conditions (`SEARCH_TUNING_INHERITED_REQUIREMENTS.md`):
 - **RabbitMQ throttling, root cause:** `firecrawl-rabbitmq` was throttled 69,329 periods in 24 h while idle at 333 CPU-s/h. One `rabbitmq-diagnostics -q check_running` costs 1,426–1,591 ms of CPU (cgroup `usage_usec` before and after, three runs), because each run boots an Erlang VM; at 15 s that is the whole observed load. A throwaway broker (same image, 1 CPU, no network) showed `+S 1:1` takes the server from 12 to 1 schedulers (1 online as before, watermark unchanged at 320 MiB, about 15 MiB less memory); the same flag for the CLI (`RABBITMQ_CTL_ERL_ARGS`) cuts a check to about 1,290 ms. Decision (owner: "60 s interval, same check"): both flags, `interval` 60 s, `retries` 3 (unhealthy in about 3 min instead of 90 s), `start_period` 60 s with `start_interval` 5 s so startup is not slower (Docker Engine 29.10.1 supports it). The check itself stays a full application check.
 - **NuQ PostgreSQL:** `random_page_cost=4` and `effective_io_concurrency=16` for the HDD (D-STORAGE KEEP). They are `-c` arguments of the Compose `command`, so applying them is a recreate, not a reload (the stage 1 note said reload).
 - **Admission budget (D-OBS handoff, TSK-0044 E28):** a full HOME `compose-start` was refused at 10.2 of 10.0 CPUs. `airflow-dag-processor` reserved 2.0 CPU (owner decision 2026-11-06, a 1.65 CPU parse peak) against a 7-day maximum of 0.67 CPU (5-minute rate); the next largest gaps are 0.1–0.4. Decision (owner: "Reserve 1.0, keep the limit"): reservation 1.0, CPU limit unchanged. The reservation counts for admission at once (the rendered model), so a full start now sums to 9.20 of 10.0 CPUs and 25.4 of 27.3 GiB with every UI running.
-- **Still open:** `airflow-triggerer` throttled 32,935 periods in 24 h at 1.0 CPU (p95 0.10 CPU, so short bursts); `node-exporter` 11,101. The `dev-pg` planner values wait for W2 (#1496 edits the same Compose file). The Crawl4AI `static` deadline, the load profiles and the before/after comparison (T03 load, T06) remain.
+- **Airflow health checks, root cause of the triggerer throttling:** `airflow-triggerer` was throttled in 1,421 of 20,452 periods in an hour although its busiest minute in 6 h was 0.15 CPU. One `airflow jobs check` costs 4.3–4.5 CPU-s (cgroup `usage_usec`), and in an idle 60 s window the triggerer used 5.48 CPU-s, so the 60 s check is about 87 % of its CPU (305 CPU-s/h). The dag-processor runs the same check (about 12 % of its 2,226 CPU-s/h); the worker's `celery inspect ping` costs 5.6–6.5 CPU-s every 15 s, most of its 713 CPU-s/h. The scheduler and API server use HTTP `/health` and cost nothing; Airflow 3.4.0 has no such endpoint for the other three. Decision (owner: "Worker 120 s, others 300 s"): the same checks, worker every 120 s with 3 retries (unhealthy after about 6 min), triggerer and dag-processor every 300 s with 2 retries (about 10 min), `start_period` 120 s with `start_interval` 5 s so startup is not slower.
+- **Still open:** `node-exporter` throttled 11,101 periods in 24 h. The `dev-pg` planner values wait for W2 (#1496 edits the same Compose file). The Crawl4AI `static` deadline, the load profiles and the before/after comparison (T03 load, T06) remain.
 
 ###### Lifecycle Events
 
@@ -221,6 +222,8 @@ Inherited search conditions (`SEARCH_TUNING_INHERITED_REQUIREMENTS.md`):
 | E08 | AC-0059 | W58 | observation | Throwaway `rabbitmq:4.4.1-alpine@sha256:c71e1fed…`, `--network none`, 1 CPU, dummy secret | docker, `rabbitmqctl eval`, cgroup `cpu.stat` | schedulers with and without `RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS=+S 1:1`; check cost with and without `RABBITMQ_CTL_ERL_ARGS=+S 1:1` | 0 | PASS | Server 12/1 → 1/1 schedulers, watermark 335544320 both; check 1,594 → 1,286 ms CPU; `ping` 1,317 ms; containers removed | true | - |
 | E09 | AC-0059 | W58 | observation | HOME, read-only, 7-day window | Prometheus, the repository admission model (`lab.render`, `footprint`, `execution_admission._observed`) | reservation against 7-day p95 and maximum 5-minute CPU; the full-start sum recomputed without a claim | 0 | PASS | `airflow-dag-processor` 2.0 reserved vs 0.67 max; full HOME start 10.2 → 9.20 of 10.0 CPUs with the source change, memory 25.4 of 27.3 GiB | true | - |
 | E10 | AC-0059 | W58 | automated | Branch `feat/d-tune-stage2` from `22be8e341`; tests written first and run RED | Python 3.12 (.venv) unittest, compose validation, hardening, `sync-update-ledger.sh --write`, operations catalog, tech-stack check | `python -m unittest tests.validation.test_compose_baseline_gates`; `bash scripts/validation/validate-docker-compose.sh`; `bash scripts/hardening/check-all-hardening.sh` | 0 | PASS | `DTuneStageTwoTests` 3 tests; ledger re-bound 16 rows for the two Compose files; inventory rows for `airflow-dag-processor` (Resources) and `firecrawl-rabbitmq` (Env) refreshed | true | - |
+| E11 | AC-0059 | W58 | observation | HOME, 2026-12-08 19:58–20:1x KST, read-only | Prometheus (cAdvisor), `docker exec` cgroup `cpu.stat`, each service's own health-check command | throttled and total periods over 1 h; `usage_usec` around two runs of each check; an idle 60 s window | 0 | PASS | Triggerer 1,421/20,452 periods, max 1-minute 0.15 CPU, check 4,304–4,494 ms CPU, 5,480 ms in 60 s idle; worker ping 5,594–6,466 ms CPU at 15 s; CPU-s/h: dag-processor 2,226, worker 713, triggerer 305, scheduler 166, apiserver 24 | true | - |
+| E12 | AC-0059 | W58 | automated | Branch `perf/airflow-health-check-cost` from `67812b947`; the existing interval test updated first and run RED | Python 3.12 (.venv) unittest, compose validation, hardening, `sync-update-ledger.sh --write`, operations catalog | `python -m unittest tests.validation.test_compose_baseline_gates` | 0 | PASS | Worker 120 s / 3, triggerer and dag-processor 300 s / 2, `start_interval` 5 s; ledger re-bound 8 rows | true | - |
 
 ##### Resolution Links
 
@@ -233,7 +236,7 @@ None: no earlier non-PASS row.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0049 | accept | accepted | E01,E02,E03,E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
-| AC-0059 | accept | pending | E07,E08,E09,E10 | #remaining-conditions | - | @buenhyden | - |
+| AC-0059 | accept | pending | E07,E08,E09,E10,E11,E12 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -245,7 +248,7 @@ None: no earlier non-PASS row.
 - Stage 2 after t1: merge and apply #1504 per service with approval; decide the gated proposals; measure load profiles (normal, limited concurrency, large response, queue saturation) and request latency; before/after comparison; closure.
 - 2026-12-07: the CPU raise is live (E06). airflow-triggerer had an unplanned restart at 2026-12-06T16:03:12Z: no OOM, and its log was silent from 15:55:43Z. Watch whether it recurs at 1.0 CPU.
 - 2026-12-07: the D-STORAGE placement decision is KEEP on HDD (TSK-0041), so proposals 3 and 4 proceed with the HDD values `random_page_cost` 4 and `effective_io_concurrency` 16.
-- 2026-12-08 (stage 2, AC-0059): after this source merges, three applies, each with owner approval and after the D-STORAGE t1 window (2026-12-09 02:45 KST): `firecrawl-rabbitmq` recreate (Firecrawl queue drained first), `firecrawl-nuq-postgres` recreate (no running Firecrawl job), and nothing for `airflow-dag-processor` (its reservation only counts for admission; the next planned recreate picks it up). Rollback: revert the source and recreate. Then measure the throttling and the planner effect against E07 and E09.
+- 2026-12-08 (stage 2, AC-0059): after this source merges, three applies, each with owner approval and after the D-STORAGE t1 window (2026-12-09 02:45 KST): `firecrawl-rabbitmq` recreate (Firecrawl queue drained first), `firecrawl-nuq-postgres` recreate (no running Firecrawl job), and nothing for `airflow-dag-processor` for its reservation (it only counts for admission). The Airflow health-check intervals apply with a recreate of `airflow-worker`, `airflow-triggerer` and `airflow-dag-processor`, one at a time with no running task (also owner approval after the t1 window). Rollback: revert the source and recreate. Then measure the throttling and the planner effect against E07 and E09.
 
 #### Handoff
 
