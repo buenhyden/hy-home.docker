@@ -1,8 +1,8 @@
 ---
 title: "Attester Queue Fairness and Producer Authentication Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "in-progress"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -48,6 +48,8 @@ Own AC-0056 and W55 in the [Spec](../spec.md) and [Plan](../plan.md): hy-home.do
 
 On 2026-12-08 (about 02:0x KST) the owner gave the joint agreement in this chat. The A reply file `_workspace/repo-support/analysis/hermes-windows-20261207/REPLY_FROM_HY_HOME_DOCKER.md` §1-2 holds the same text; it is an ignored workspace file and is context only. Direct user authorization is the authority; this record is not.
 
+On 2026-12-08 (about 12:1x KST) the owner asked in this chat for "TSK-0052 E02/E03 implementation" and chose "Widen and implement (Recommended)": E02 and E03 behind an off-by-default flag, with no live change. Inputs: blog-data SPEC-0167 at `dev` `95320feb8f0022c34a7080497dca50e7acc82eb6` (WU-0001 #1343, WU-0002 #1344, WU-0003 tests #1347; read from the blog-data repository), and blog-data's proposal that A runs that Gateway with a temporary data folder and synthetic credentials, following its `tests/workspace/ingestion-queue.test.mjs`. Work runs on branch `feat/attester-queue-cursor` from `main` `44dd1b0f4`.
+
 #### Execution Log
 
 ##### Work Performed
@@ -73,14 +75,37 @@ On 2026-12-08 (about 02:0x KST) the owner gave the joint agreement in this chat.
 
 Production quarantine 409 responses and Publisher success responses are unobserved. No request is sent to create them.
 
+###### E02: Attester queue cursor (`--queue-cursor`, off by default)
+
+`publisher/attester.py` gains a cursor mode for the SPEC-0167 queue; `publisher/cli.py attest-queue --queue-cursor` turns it on, and the installed unit does not pass it.
+
+- **Cursor:** `run(cursor=True)` reads pages from the position stored in the private state record `queue-cursor.json` (`{"after": <int>}`). The queue items carry no sequence and `next_after` is null on the last page, so the position advances only to a page's `next_after`, and only when every report on that page and every earlier page is settled (attested, finally rejected, quarantined, deferred or resent). A run reads at most `MAX_QUEUE_PAGES` (10) pages and stops quietly; the next run continues from the stored position instead of failing with `queue_page_limit`.
+- **Retry:** a pending source check calls `POST /v1/ingestions/{id}/deferrals` with `retry_at` = min(now + 15 min, first attempt + 6 h). The Gateway takes the report out of the queue and returns it above every stored cursor when that time passes. At 6 h it is signed with the pending items unverified, as before. A 409 `ALREADY_ATTESTED` counts as settled.
+- **Restore:** the queue lists only unattested reports, so a report whose local state is `attested` but which the Gateway lists again was lost by a restored older copy. The Attester resends the stored signed bytes (`resent`) and signs and fetches nothing new.
+- **Restore hold:** a 503 `{"error":"RESTORE_HOLD"}` on any POST stops the run (`errors.RestoreHold`), keeps the signed body and does not move the cursor.
+- **Legacy mode** (no flag) keeps its output and behaviour; `GatewayReader.queue()` is now built on the same `pages()`.
+
+###### E03: route to producer map
+
+`deploy/route-producers.json` maps every route into the Gateway to its authenticated producer and scope, and carries the `route_producers` setting to apply with the WU-0002 Gateway: `ingest` admits `hermes` and `publisher`, and `read`, `attest`, `export_read` and `export_ack` admit only `hermes`. It holds no token or digest.
+
+- Active routes: the Hermes webhook through n8n (`ingest`), `blog-attestation-read` (`read`), `blog-attestation` (`attest`), `blog-export-read` (`export_read`), `blog-export-ack` (`export_ack`).
+- Planned, not added: `blog-attestation-defer` for `POST …/deferrals`, behind `blog-attestation-host`. The live Traefik reads its dynamic files from this checkout (TSK-0036 E04), so adding it now would be a live change; it is added with the WU-0001 Gateway and `--queue-cursor`.
+- Planned: a Publisher route and credential, only after the offline check below.
+- The offline check shows two layers on the blog-data Gateway: the Gateway refuses to start when a Publisher credential holds a Hermes-only scope, and a Publisher credential limited to `ingest` gets 403 `FORBIDDEN` on every Hermes route and on a submission whose body names another producer.
+
 ###### Lifecycle Events
 
-This Task is created at draft; its first transition is recorded when the blog-data contract arrives and A starts W55 work unit (2).
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0052 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0052 | ready | in-progress | #work-performed |
 
 ##### Blockers and Decisions
 
-- **Blocker:** work unit (2) waits for the blog-data queue contract (sequence, exclusion, retry-eligible time).
+- **Blocker (resolved 2026-12-08):** the blog-data queue contract arrived (SPEC-0167, `dev` `95320feb`).
 - **Decision (joint, 2026-12-08):** the split above; Publisher activation is gated on the offline cross-credential check.
+- **Decision (owner, 2026-12-08):** implement E02 and E03 behind an off-by-default flag with no live change ("Widen and implement (Recommended)").
 
 #### Verification Evidence
 
@@ -91,10 +116,15 @@ This Task is created at draft; its first transition is recorded when the blog-da
 | E01 | AC-0056 | W55 | observation | HOME, 2026-12-08, Gateway image `bcefdc0c`, A Attester release `e8fe700ae` | read-only SQLite in `blog-ingestion`; source read | count reports without an attestation; read the queue query and the Attester page loop | 0 | PASS | 1 report without an attestation; the queue is ordered by `rowid` (`store.mjs:337`); the Attester stops at `MAX_QUEUE_PAGES = 10` with `queue_page_limit` | true | - |
 | E02 | AC-0056 | W55 | automated | Attester cursor and resume | unittest | tests with more than 10 pages, restart, VACUUM, restore hold | - | NOT_RUN | waits for the blog-data contract | true | - |
 | E03 | AC-0056 | W55 | automated | route→producer mapping | offline fixture | one producer's credential refused on another route | - | NOT_RUN | waits for the blog-data producer scopes; precondition of Publisher activation | true | - |
+| E04 | AC-0056 | W55 | automated | Branch `feat/attester-queue-cursor` with the new cursor tests, before the Attester change | Python 3.12 (.venv) unittest, from the workload folder | `python -m unittest discover -s tests -p test_attester_cursor.py` | 1 | FAIL | Witnessed RED: 6 errors (`run() got an unexpected keyword argument 'cursor'`); the legacy-mode test passes | true | - |
+| E05 | AC-0056 | W55 | automated | Same branch after the Attester and CLI change | Python 3.12 (.venv) unittest, from the workload folder | `python -m unittest discover -s tests -p test_attester_cursor.py` | 0 | PASS | 11 tests: 10 OK, the blog-data integration test skipped without `HYHOME_BLOGDATA_ROOT` (run in E06). Covered: 23 reports in 12 pages need two runs and each is attested once; restart resumes from the stored cursor; a pending source is deferred and returns above the cursor without starving later reports; deferrals end at the 6 h window and sign unverified; restore resends stored bytes with no new fetch or signature; the restore hold stops the run and keeps the cursor at 0; legacy output unchanged; the real `GatewayReader` posts `{"retry_at":"…Z"}` and maps 201, 409 `ALREADY_ATTESTED`, 503 `RESTORE_HOLD` and other answers; `--queue-cursor` is the only way on | true | E04 |
+| E06 | AC-0056 | W55 | automated | blog-data `dev` `95320feb8f0022c34a7080497dca50e7acc82eb6` (scratch checkout, `ajv` 8.20.0 from its `site/web` lock, install scripts off), Node v26.13.1, loopback, temporary data folder, synthetic tokens | Python 3.12 (.venv) unittest with `HYHOME_BLOGDATA_ROOT` set; the blog-data `ingestion-gateway.mjs serve` and `requeue` commands | `python -m unittest discover -s tests -p test_attester_cursor.py -k BlogData` | 0 | PASS | Joint procedure against the real Gateway (WU-0003): 23 reports, page size 2; run 1 attests 20 (10 pages); Gateway stop, `VACUUM`, restart; run 2 attests 2 and defers 1 through the real endpoint (22 attestation rows). Restore of the pre-attestation copy with `RESTORE_HOLD` and `requeue`: the run halts on 503 `RESTORE_HOLD`, 0 attestation rows. After the hold is lifted: 22 resent, 1 deferred again, 0 new attestations signed, 22 attestation rows, no new evidence file and only the pending source fetched again | true | - |
+| E07 | AC-0056 | W55 | automated | Same branch and blog-data checkout as E06 | Python 3.12 (.venv) unittest with `HYHOME_BLOGDATA_ROOT` set | `python -m unittest discover -s tests -p test_route_producers.py` | 0 | PASS | 5 tests OK: every Traefik router to the Gateway is in the map with its method and every active map router exists; every route's producer is allowed and only `ingest` admits `publisher`; the map holds no secret word; the Gateway with the map's `route_producers` refuses to start for a Publisher credential holding `read`, `export_read` or `export_ack`; with the planned credentials, the Publisher submits as itself (201) but not as Hermes (403) and gets 403 `FORBIDDEN` on queue, request, attestation, deferral, Export list and ACK routes, while Hermes sees only its own report in the queue | true | - |
+| E08 | AC-0056 | W55 | automated | Same branch | Python 3.12 (.venv) unittest, ruff, the Hermes checker | `python -m unittest discover -s tests -p 'test_*.py'` from the workload folder (without and with `HYHOME_BLOGDATA_ROOT`); `ruff check` and `ruff format --check` of the changed Python; `scripts/validation/check-p11-hermes.py` | 0 | PASS | 635 tests OK (8 skipped without the variable: 5 Windows-only and 3 blog-data; 5 skipped with it); ruff clean; P11 cache-only E2E contract 1/1. In CI the blog-data tests skip (NOT_RUN there) | true | - |
 
 ##### Resolution Links
 
-None.
+E05 resolves E04 with the same command after the change. E02 and E03 were placeholders for checks that did not exist yet; E05 with E06 are the E02 checks and E07 is the E03 check, recorded as new rows rather than as formal resolutions.
 
 #### Acceptance Decision
 
@@ -102,23 +132,25 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0056 | accept | pending | E01 | - | - | @buenhyden | - |
+| AC-0056 | accept | pending | E01,E05,E06,E07,E08 | - | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Work unit (1): wait for the blog-data contract (queue sequence, exclusion, retry-eligible time; producer credentials and scopes).
-- Work unit (2): Attester cursor and resume with the joint test (E02).
-- Work unit (3): route→producer mapping and the offline cross-credential refusal test (E03), before any Publisher activation.
+- Work unit (1): done; the blog-data contract is SPEC-0167 at `dev` `95320feb`.
+- Work unit (2): the Attester cursor is implemented and passes against the blog-data Gateway on A (E05, E06). Joint confirmation with blog-data of the E06 procedure and result is open.
+- Work unit (3): the route map and the offline cross-producer refusal pass (E07).
+- Activation, each with the owner's approval and in this order: the blog-data WU-0001 and WU-0002 Gateway image on HOME (blog-data's release, A's apply); the `blog-attestation-defer` router; `--queue-cursor` in `hermes-attester.service`; `route_producers` in the Gateway configuration. After WU-0001, recheck the ACK required-set rule on the new image (Export order changes).
+- Publisher activation stays gated on E07 plus a separate route and credential.
 
 #### Handoff
 
 ##### Promotion Receipt
 
-The joint agreement, the cause locations and the current exposure.
+The joint agreement, the cause locations and the current exposure; the Attester cursor mode and `--queue-cursor`, `deploy/route-producers.json`, `tests/test_attester_cursor.py` and `tests/test_route_producers.py`.
 
 ##### Next Owner
 
-@buenhyden; blog-data for the queue and producer contract.
+@buenhyden for AC-0056 and each activation step; blog-data to confirm the joint result (E06, E07) and to release the WU-0001 and WU-0002 Gateway image.
 
 ## 적용과 확인
 

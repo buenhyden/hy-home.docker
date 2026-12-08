@@ -1,0 +1,76 @@
+{
+  "schema": "hy-home route-producers/1",
+  "note": "Which authenticated producer may use each route into the blog-data Gateway on HOME (SPEC-0276 TSK-0052 E03, blog-data SPEC-0167 WU-0002). gateway_route_producers is the Gateway route_producers setting to apply with the WU-0002 image; until then the Gateway runs without it, which keeps today's behaviour. No token, digest or secret belongs here.",
+  "gateway_route_producers": {
+    "ingest": ["hermes", "publisher"],
+    "read": ["hermes"],
+    "attest": ["hermes"],
+    "export_read": ["hermes"],
+    "export_ack": ["hermes"]
+  },
+  "routes": [
+    {
+      "route": "Hermes webhook through n8n",
+      "router": "n8n workflow Hermes Blog Ingestion (Traefik hermes-blog-ingestion-webhook) to http://blog-ingestion:8787",
+      "method": "POST",
+      "path": "/v1/ingestions",
+      "producer": "hermes",
+      "scope": "ingest",
+      "status": "active"
+    },
+    {
+      "route": "Attester queue and request read",
+      "router": "blog-attestation-read",
+      "method": "GET",
+      "path": "/v1/attestation-queue, /v1/ingestions/{id}/request",
+      "producer": "hermes",
+      "scope": "read",
+      "status": "active"
+    },
+    {
+      "route": "Attester signature",
+      "router": "blog-attestation",
+      "method": "POST",
+      "path": "/v1/ingestions/{id}/attestations",
+      "producer": "hermes",
+      "scope": "attest",
+      "status": "active"
+    },
+    {
+      "route": "Attester deferral",
+      "router": "blog-attestation-defer",
+      "method": "POST",
+      "path": "/v1/ingestions/{id}/deferrals",
+      "producer": "hermes",
+      "scope": "attest",
+      "status": "planned: added with the WU-0001 Gateway and --queue-cursor, behind blog-attestation-host"
+    },
+    {
+      "route": "Receiver Export read",
+      "router": "blog-export-read",
+      "method": "GET",
+      "path": "/v1/exports, /v1/exports/{id}, /v1/exports/{id}/files/{seq}",
+      "producer": "hermes",
+      "scope": "export_read",
+      "status": "active"
+    },
+    {
+      "route": "Receiver Export ACK",
+      "router": "blog-export-ack",
+      "method": "POST",
+      "path": "/v1/exports/{id}/acks",
+      "producer": "hermes",
+      "scope": "export_ack",
+      "status": "active"
+    },
+    {
+      "route": "Publisher submission",
+      "router": "none until Publisher activation",
+      "method": "POST",
+      "path": "/v1/ingestions",
+      "producer": "publisher",
+      "scope": "ingest",
+      "status": "planned: a separate route and credential, only after the offline cross-producer refusal passes"
+    }
+  ]
+}
