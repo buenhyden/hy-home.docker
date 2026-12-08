@@ -238,12 +238,13 @@ services:
     <<: *airflow-common
     container_name: airflow-dag-processor
     hostname: airflow-dag-processor
-    # Its own reservation: DAG parsing peaked at 1.65 CPU and 329 MiB, far
-    # above the other x-resource-db members (owner decision, 2026-11-06).
+    # Its own reservation: DAG parsing peaked at 1.65 CPU and 329 MiB in
+    # 2026-11 (owner decision, 2026-11-06); against a 0.67 CPU 7-day maximum
+    # the owner set 1.0 on 2026-12-08, keeping the limit for parse bursts.
     deploy:
       resources:
         reservations:
-          cpus: "2.00"
+          cpus: "1.00"
           memory: 512M
     volumes:
       - airflow-dags:/opt/airflow/dags
