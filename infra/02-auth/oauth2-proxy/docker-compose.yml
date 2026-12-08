@@ -11,6 +11,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-infra-readonly-med
+    image: hy-home/oauth2-proxy:7.15.6-local
     build:
       context: .
       dockerfile: ${OAUTH2_PROXY_DOCKERFILE:-dev.Dockerfile}
