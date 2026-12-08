@@ -68,6 +68,7 @@ $Cases = @(
   Case 'file/hermes-webhook.yml/hermes-blog-ingestion-webhook' 'n8n' '/webhook/hermes-blog-ingestion' @(401,403) 'POST'
   # A-only routes: refused from B, also with a forged forwarded header.
   Case 'file/blog-export.yml/blog-attestation' 'blog-export' "/v1/ingestions/$Uuid/attestations" @(403) 'POST'
+  Case 'file/blog-export.yml/blog-attestation-defer' 'blog-export' "/v1/ingestions/$Uuid/deferrals" @(403) 'POST'
   Case 'file/blog-export.yml/blog-attestation-read' 'blog-export' '/v1/attestation-queue' @(403)
   Case 'forged-xff/blog-attestation-read' 'blog-export' '/v1/attestation-queue' @(403) 'GET' '' @{ 'X-Forwarded-For' = $A; 'X-Real-IP' = $A }
 )

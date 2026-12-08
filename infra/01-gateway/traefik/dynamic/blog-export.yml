@@ -46,6 +46,19 @@ http:
         - blog-attestation-rate
         - blog-attestation-body
       service: blog-ingestion-export
+    # SPEC-0167 deferral: the Attester moves a pending report back until retry_at
+    # (attest scope, same host allowlist and limits as the attestation POST).
+    blog-attestation-defer:
+      rule: Host(`blog-export.{{ env "DEFAULT_URL" }}`) && Method(`POST`) && PathRegexp(`^/v1/ingestions/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/deferrals$`)
+      entryPoints:
+        - websecure
+      tls: {}
+      middlewares:
+        - blog-attestation-host
+        - gateway-standard-chain@file
+        - blog-attestation-rate
+        - blog-attestation-body
+      service: blog-ingestion-export
     blog-attestation-read:
       rule: Host(`blog-export.{{ env "DEFAULT_URL" }}`) && Method(`GET`) && (Path(`/v1/attestation-queue`) || PathRegexp(`^/v1/ingestions/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/request$`))
       entryPoints:
