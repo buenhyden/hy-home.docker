@@ -137,6 +137,32 @@ class LocalImageTagTests(unittest.TestCase):
             )
             self.assertTrue(row["target_declared_digest"].startswith("UNKNOWN: "))
 
+    def test_ledger_accepts_a_first_local_tag_only_at_the_base_version(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            make(root, "hy/loki:3.9.0-local", "grafana/loki:3.7.10")
+            path = ledger(root, "UNKNOWN")
+            write = (
+                "--repo-root",
+                directory,
+                "--ledger",
+                str(path),
+                "--accept-image-updates",
+                "--write",
+                "--source-revision",
+                "a" * 40,
+            )
+            code, output = run(ledger_rebind.main, *write)
+            self.assertEqual(2, code, "a first tag the base does not name is refused")
+            self.assertIn("image changed", output)
+
+            make(root, "hy/loki:3.7.10-local", "grafana/loki:3.7.10")
+            self.assertEqual(0, run(ledger_rebind.main, *write)[0])
+            row = json.loads(path.read_text())["entries"][0]
+            self.assertEqual("hy/loki:3.7.10-local", row["current_declared"])
+            self.assertEqual("BLOCKED", row["disposition"])
+            self.assertTrue(row["target_declared_digest"].startswith("UNKNOWN: "))
+
     def composite(self, root: Path, tag: str, dockerfile: str) -> dict:
         leaf = root / LEAF
         (leaf.parent / "pg").mkdir(parents=True, exist_ok=True)
@@ -218,9 +244,40 @@ class LocalImageTagTests(unittest.TestCase):
                 local_image_tags.expected_for(root, job, [built, job]),
             )
 
+    def test_variable_build_file_is_read_through_its_default(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            make(root, "hy/loki:3.7.8-local", "grafana/loki:3.7.10")
+            row = json.loads(ledger(root, "hy/loki:3.7.8-local").read_text())[
+                "entries"
+            ][0]
+            row["build_source"] = {
+                "context": "./loki",
+                "dockerfile": "${LOKI_DOCKERFILE:-Dockerfile}",
+            }
+            self.assertEqual(
+                "hy/loki:3.7.10-local", local_image_tags.expected_image(root, row)
+            )
+            # No default leaves the build file unknown, so the row is not covered.
+            row["build_source"]["dockerfile"] = "${LOKI_DOCKERFILE}"
+            self.assertIsNone(local_image_tags.expected_image(root, row))
+
     def test_repository_tags_follow_their_dockerfile_base(self):
         code, output = run(local_image_tags.main, "--check", "--repo-root", str(ROOT))
         self.assertEqual(0, code, output)
+
+    def test_every_repository_build_names_a_versioned_local_tag(self):
+        rows = json.loads((ROOT / local_image_tags.LEDGER).read_text())["entries"]
+        untagged = [
+            row["service"]
+            for row in rows
+            if row.get("build_source")
+            and not local_image_tags.TAG_VERSION.match(
+                str(row.get("current_declared", "")).rsplit(":", 1)[-1]
+            )
+            and local_image_tags.expected_for(ROOT, row, rows) is None
+        ]
+        self.assertEqual([], untagged)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.57.0
+version: 0.58.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -119,6 +119,7 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W53 | Recheck the running Firecrawl against `main` for the v15 D-FIRE prompt: services, images, pin, egress refusals and handoffs, with no new acceptance claim | W38 | TSK-0050 | `01.tasks/tsk-0050-d-fire-v15-recheck.md` | AC-0054 | C-54 |
 | W54 | Recheck Windows .22 access to Linux .13 against `main` for the v15 D-WLAN prompt: ledger diff, census, host-name probe, listeners and handoffs, with no route change | W40 | TSK-0051 | `01.tasks/tsk-0051-d-wlan-v15-recheck.md` | AC-0055 | C-55 |
 | W55 | Give the Attester a persistent cursor with resume against blog-data's queue contract, and map each route to its authenticated producer with an offline cross-credential refusal before any Publisher activation (joint agreement with Hermes and blog-data) | W54 | TSK-0052 | `01.tasks/tsk-0052-attester-queue-fairness-producer-auth.md` | AC-0056 | C-56 |
+| W56 | Recheck D-UPGRADE for the v15 prompt: rejoin HOME with the declared services, recheck every target and the security exception against releases since the stage 1 selection, and give every locally built service a versioned local tag checked against its Dockerfile base (oauth2-proxy, k6) | W45 | TSK-0042 | `scripts/lib/supply_chain/local_image_tags.py`, `scripts/lib/supply_chain/ledger_rebind.py`, their tests, the oauth2-proxy and k6 Compose files, the update ledger, `infra/tech-stack.versions.json`, `01.tasks/tsk-0042-d-upgrade.md` | AC-0057 | C-57 |
 
 ##### Dependency Edges
 

@@ -111,7 +111,7 @@
     },
     {
       "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
-      "sha256": "cf8d6630cc62434cdf75bae74eba8523bc4dc294f5083c107918a825fa408b11"
+      "sha256": "17686d9277286726c96ba634561d0067e3ac2d8adc34ebffa0f72d150c6bac49"
     },
     {
       "path": "infra/03-security/openbao/docker-compose.yml",
@@ -203,7 +203,7 @@
     },
     {
       "path": "infra/11-quality/k6/docker-compose.yml",
-      "sha256": "ed78b305f3b3a20a02817c57938aa4b976618175006313ba70d5a3f80e21e455"
+      "sha256": "a87408f58b8dcaa68f2862ae6f1dcbb0733e153263a31d50aba36069c0fae6fb"
     },
     {
       "path": "infra/11-quality/mailpit/docker-compose.yml",
@@ -11213,7 +11213,7 @@
       "service": "k6",
       "scope": "root",
       "compose_file": "infra/11-quality/k6/docker-compose.yml",
-      "current_declared": "UNKNOWN",
+      "current_declared": "hy-home/k6:2.4.0-local",
       "profiles_declared": [
         "testing"
       ],
@@ -11228,7 +11228,7 @@
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
       "target_config_digest": "UNKNOWN",
-      "platform": "linux/amd64",
+      "platform": "UNKNOWN",
       "source_release_date": "2026-11-12",
       "advisory_urls": [
         "https://api.github.com/repos/grafana/k6/security-advisories?per_page=100&page=1",
@@ -11245,13 +11245,13 @@
       "deployment": "NOT_RUN",
       "signature": "NOT_RUN",
       "sbom_scan": "NOT_RUN",
-      "disposition": "NO_CHANGE_APPLICATION_VERSION",
+      "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-10-26T10:32:14.784990+00:00",
-        "next_validation_due": "2026-10-27T00:00:00+00:00",
-        "reason": "The exact selected application version matches this fresh published final release. Build wrappers/base images/packages, unsigned artifact metadata and operational acceptance retain their separate recorded boundaries.",
-        "exit_condition": "Retain current application selection; recheck release/channel at review date and separately resolve component build/security/runtime evidence.",
+        "discovered_at": "2026-12-08T08:44:51+09:00",
+        "next_validation_due": "2026-12-15T08:44:51+09:00",
+        "reason": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
         "service_owner_role": "Existing service owner named by current_public_assessment"
       },
@@ -11264,14 +11264,14 @@
         "show",
         "8802bd09649717a48df33dd85751442c04b9c007:infra/11-quality/k6/Dockerfile"
       ],
-      "source_refreshed_at": "2026-10-26T11:02:25.455867+00:00",
-      "source_input_sha256": "ed78b305f3b3a20a02817c57938aa4b976618175006313ba70d5a3f80e21e455",
+      "source_refreshed_at": "2026-12-08T08:44:51+09:00",
+      "source_input_sha256": "a87408f58b8dcaa68f2862ae6f1dcbb0733e153263a31d50aba36069c0fae6fb",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: prior running observations retained; current SOURCE does not prove HOME rollout",
-      "target_source_image": "UNKNOWN",
-      "candidate_evidence_scope": "Reviewed service source and offline regressions only; registry digest integrity separately verified; signatures, service scans, native acceptance, recovery and HOME remain pending.",
-      "target_declared_digest": "UNKNOWN: final custom build requires a separate build receipt",
-      "target_digest_evidence": "Upstream materials are publicly bound; final local candidate image digest remains unverified.",
+      "target_source_image": "hy-home/k6:2.4.0-local",
+      "candidate_evidence_scope": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "target_declared_digest": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "target_digest_evidence": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "official_supplier_lookup_refs": [
         "grafana/k6"
       ],
@@ -11443,6 +11443,13 @@
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/k6"
+      },
+      "upstream_reported_tag": "UNKNOWN",
+      "current_target_artifact_binding": {
+        "source_version": "2.4.0",
+        "source_image": "hy-home/k6:2.4.0-local",
+        "status": "UNBOUND_CURRENT_TARGET",
+        "reason": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       }
     },
     {
@@ -19101,7 +19108,7 @@
       "service": "oauth2-proxy",
       "scope": "root",
       "compose_file": "infra/02-auth/oauth2-proxy/docker-compose.yml",
-      "current_declared": "UNKNOWN",
+      "current_declared": "hy-home/oauth2-proxy:7.15.6-local",
       "profiles_declared": [
         "core",
         "auth",
@@ -19136,7 +19143,7 @@
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
       "target_config_digest": "UNKNOWN",
-      "platform": "linux/amd64",
+      "platform": "UNKNOWN",
       "source_release_date": "2026-11-05",
       "advisory_urls": [
         "https://api.github.com/repos/oauth2-proxy/oauth2-proxy/security-advisories?per_page=100&page=1",
@@ -19167,13 +19174,13 @@
       "deployment": "NOT_RUN",
       "signature": "NOT_RUN",
       "sbom_scan": "NOT_RUN",
-      "disposition": "NO_CHANGE_APPLICATION_VERSION",
+      "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-10-26T10:32:14.784990+00:00",
-        "next_validation_due": "2026-10-27T00:00:00+00:00",
-        "reason": "The exact selected application version matches this fresh published final release. Build wrappers/base images/packages, unsigned artifact metadata and operational acceptance retain their separate recorded boundaries.",
-        "exit_condition": "Retain current application selection; recheck release/channel at review date and separately resolve component build/security/runtime evidence.",
+        "discovered_at": "2026-12-08T08:44:51+09:00",
+        "next_validation_due": "2026-12-15T08:44:51+09:00",
+        "reason": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
         "service_owner_role": "Existing service owner named by current_public_assessment"
       },
@@ -19185,16 +19192,16 @@
         "sha256:092e6e12925b8ebe7404beb7fe9b05e8d64294d4b28c7a2eadd18d65135312c2"
       ],
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
-      "upstream_reported_tag": "v7.15.5",
+      "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo oauth2-proxy/oauth2-proxy --json tagName,publishedAt,isPrerelease,url",
-      "source_refreshed_at": "2026-11-02T21:55:04.932454+00:00",
-      "source_input_sha256": "cf8d6630cc62434cdf75bae74eba8523bc4dc294f5083c107918a825fa408b11",
+      "source_refreshed_at": "2026-12-08T08:44:51+09:00",
+      "source_input_sha256": "17686d9277286726c96ba634561d0067e3ac2d8adc34ebffa0f72d150c6bac49",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: prior running observations retained; current SOURCE does not prove HOME rollout",
-      "target_source_image": "UNKNOWN",
-      "candidate_evidence_scope": "Reviewed service source and offline regressions only; registry digest integrity separately verified; signatures, service scans, native acceptance, recovery and HOME remain pending.",
-      "target_declared_digest": "UNKNOWN: final custom build requires a separate build receipt",
-      "target_digest_evidence": "Upstream materials are publicly bound; final local candidate image digest remains unverified.",
+      "target_source_image": "hy-home/oauth2-proxy:7.15.6-local",
+      "candidate_evidence_scope": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "target_declared_digest": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "target_digest_evidence": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "official_supplier_lookup_refs": [
         "oauth2-proxy/oauth2-proxy"
       ],
@@ -19404,6 +19411,12 @@
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/oauth2-proxy"
+      },
+      "current_target_artifact_binding": {
+        "source_version": "7.15.6",
+        "source_image": "hy-home/oauth2-proxy:7.15.6-local",
+        "status": "UNBOUND_CURRENT_TARGET",
+        "reason": "Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       }
     },
     {
@@ -68423,6 +68436,381 @@
           }
         }
       ]
+    },
+    {
+      "source_revision": "358236fe79050e4e61c311c04d5facb6fa4cd074",
+      "refreshed_at": "2026-12-08T08:44:51+09:00",
+      "revision_scope": "Renovate-proposed image pins and Compose file hash re-binding",
+      "input_manifest_sha256": "036e0ba746fc00039b8b39b6734b64d8f0597258884bfd007f338901a9e0f132",
+      "previous_include_inputs": [
+        {
+          "path": "docker-compose.yml",
+          "sha256": "47105b2168859d5a54e9178f971b345cb2c3cb019aefc02d77a0415b2980a1d9"
+        },
+        {
+          "path": "infra/01-gateway/traefik/docker-compose.yml",
+          "sha256": "a9793c883756074eaf8de8dbeba25c5a801da0b0f0476a90b935966c983b6ac9"
+        },
+        {
+          "path": "infra/02-auth/keycloak/docker-compose.yml",
+          "sha256": "73d5754c0a0d6419bb8399a35104a2e06b59965a18256e1dcbf0ec2b6d00654a"
+        },
+        {
+          "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "sha256": "cf8d6630cc62434cdf75bae74eba8523bc4dc294f5083c107918a825fa408b11"
+        },
+        {
+          "path": "infra/03-security/openbao/docker-compose.yml",
+          "sha256": "38315da1ec4221642f71fa715ffd4babfb9b1cabbd5876b8c49cddbe59af9344"
+        },
+        {
+          "path": "infra/04-data/dev-db/docker-compose.yml",
+          "sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61"
+        },
+        {
+          "path": "infra/04-data/mng-db/docker-compose.yml",
+          "sha256": "86dbbfb4d36e7c76614ad80e8326bb4699555020d77d61bb7b92a92bb7709d47"
+        },
+        {
+          "path": "infra/04-data/neo4j/docker-compose.yml",
+          "sha256": "f7cf17b4fa054c88a792d2a07e1315a5dd62b0e3b7046cfb71a8acd955ba71ec"
+        },
+        {
+          "path": "infra/04-data/qdrant/docker-compose.yml",
+          "sha256": "a508f4846c49845afa3eb1e438a9c0dfb0d402b06df6a519bb5689f82b5f7163"
+        },
+        {
+          "path": "infra/04-data/redisinsight/docker-compose.yml",
+          "sha256": "e412758d283dde8c971019118c30e416054e40b142e13f99a6e9b61f2f12386f"
+        },
+        {
+          "path": "infra/04-data/seaweedfs/docker-compose.yml",
+          "sha256": "e10d2e3da71f1284dfaca69bd3a80fd26b2d9b6ebddad0f70f9c463251ff9437"
+        },
+        {
+          "path": "infra/05-messaging/kafka/docker-compose.yml",
+          "sha256": "23a19a94776348b529518a8d332e7ea640e29b1d1960f788eaa88ff1086d130f"
+        },
+        {
+          "path": "infra/06-observability/docker-compose.yml",
+          "sha256": "c563f64d12c0f9eeca7b062acfdec5118b1f35a77f8cf6b7b6100a03fa21443e"
+        },
+        {
+          "path": "infra/06-observability/dozzle/docker-compose.yml",
+          "sha256": "c59242e6ef1f367d27dac7cf32cce1e380375139481475477aa28cf3aedebecc"
+        },
+        {
+          "path": "infra/07-workflow/airflow/docker-compose.yml",
+          "sha256": "f782feb48ec47110486a20f89ab83f93b7b12519c79e4fbfa1dda057233efd98"
+        },
+        {
+          "path": "infra/07-workflow/n8n/docker-compose.yml",
+          "sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169"
+        },
+        {
+          "path": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "sha256": "1e9e5dae038c15815142935f8613ca768fe7be78f281aa2752275e24717a9053"
+        },
+        {
+          "path": "infra/08-ai/firecrawl/docker-compose.yml",
+          "sha256": "ea06a09fc11f0621802d556b814f7e20552c3800b855960e275ec56fd89708e9"
+        },
+        {
+          "path": "infra/08-ai/mlflow/docker-compose.yml",
+          "sha256": "caed97453a7510cb474b3aaaac60ab9bf53ffc52eaace0acd43e178bcb39d47f"
+        },
+        {
+          "path": "infra/08-ai/ollama/docker-compose.yml",
+          "sha256": "9a4e7ecac13680d6b37db4617ea29919374e32559b5403ffa2ea56be2f12d51f"
+        },
+        {
+          "path": "infra/08-ai/searxng/docker-compose.yml",
+          "sha256": "255edbf1cc6fc5b432017d615881a72408080fe4582bebc4928083f90d6b9ecb"
+        },
+        {
+          "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "sha256": "1fad76afccf561d2092a7b88c5ac6465f2eb01a61d626fd3397e0de350d7b8a5"
+        },
+        {
+          "path": "infra/09-platform-ops/registry/docker-compose.yml",
+          "sha256": "98e681a4eb880c91c53d6bf12aed954f43ae7b581e990a146b11fb9696183f3c"
+        },
+        {
+          "path": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "sha256": "61701c93f2e2241805cfd5cb9680864277a4373551e95785513d2a5035d85c30"
+        },
+        {
+          "path": "infra/09-platform-ops/restic/docker-compose.yml",
+          "sha256": "d0952688865932aac166ce475beb4ebbe4dfa2d77f56468e6e31a0c91a8cd0f6"
+        },
+        {
+          "path": "infra/11-quality/conftest/docker-compose.yml",
+          "sha256": "e4f83ff4965bd09fe580bf0651b7e81ced7924e31336e59d19e4e65d2e0c7da7"
+        },
+        {
+          "path": "infra/11-quality/k6/docker-compose.yml",
+          "sha256": "ed78b305f3b3a20a02817c57938aa4b976618175006313ba70d5a3f80e21e455"
+        },
+        {
+          "path": "infra/11-quality/mailpit/docker-compose.yml",
+          "sha256": "56c00c37d9c4688f510e135808459e41fea4169316c17ae1186537d8245b471a"
+        },
+        {
+          "path": "infra/11-quality/pact-broker/docker-compose.yml",
+          "sha256": "4b8cbc3dd32d0ec322fff6b08367ce9bed54465e60d9fa02707ec8f01f33023d"
+        },
+        {
+          "path": "infra/11-quality/wiremock/docker-compose.yml",
+          "sha256": "2db0e30ac05c10278f8d949a45cc5fdc208c54cc901cb4f6154b6775e2999445"
+        },
+        {
+          "path": "infra/13-experience/storybook/docker-compose.yml",
+          "sha256": "6527114dd8f9ef2dac5436f2a5828d5ddfb12c88df665ad6d17135c6fedd258f"
+        }
+      ],
+      "changed_inputs": [
+        "infra/02-auth/oauth2-proxy/docker-compose.yml",
+        "infra/11-quality/k6/docker-compose.yml"
+      ],
+      "previous_service_source_bindings": [
+        {
+          "service": "k6",
+          "source_input_sha256": "ed78b305f3b3a20a02817c57938aa4b976618175006313ba70d5a3f80e21e455",
+          "source_refreshed_at": "2026-10-26T11:02:25.455867+00:00"
+        },
+        {
+          "service": "oauth2-proxy",
+          "source_input_sha256": "cf8d6630cc62434cdf75bae74eba8523bc4dc294f5083c107918a825fa408b11",
+          "source_refreshed_at": "2026-11-02T21:55:04.932454+00:00"
+        }
+      ],
+      "meaning": "2 rows now declare a Renovate-proposed image (a full name:tag@sha256 reference of the same repository, or a locally built tag renamed to its Dockerfile base version). The digest was not verified against a registry and the signature and provenance were not verified: their target digests are UNKNOWN, review, scan and acceptance fields are NOT_RUN and the previous values are kept in previous_service_images. Include hashes and the source_input_sha256 of 2 rows were re-bound. No vendor lookup, SBOM, scan, native, deployment or recovery acceptance.",
+      "updated_services": [
+        "k6",
+        "oauth2-proxy"
+      ],
+      "previous_service_images": [
+        {
+          "service": "k6",
+          "current_declared": "UNKNOWN",
+          "proposed_declared": "hy-home/k6:2.4.0-local",
+          "previous_fields": {
+            "target_version": "2.4.0",
+            "target_source_image": "UNKNOWN",
+            "target_digest_evidence": "Upstream materials are publicly bound; final local candidate image digest remains unverified.",
+            "candidate_evidence_scope": "Reviewed service source and offline regressions only; registry digest integrity separately verified; signatures, service scans, native acceptance, recovery and HOME remain pending.",
+            "disposition": "NO_CHANGE_APPLICATION_VERSION",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-10-26T10:32:14.784990+00:00",
+              "next_validation_due": "2026-10-27T00:00:00+00:00",
+              "reason": "The exact selected application version matches this fresh published final release. Build wrappers/base images/packages, unsigned artifact metadata and operational acceptance retain their separate recorded boundaries.",
+              "exit_condition": "Retain current application selection; recheck release/channel at review date and separately resolve component build/security/runtime evidence.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-10-26T11:02:25.455867+00:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN: final custom build requires a separate build receipt",
+            "platform": "linux/amd64",
+            "applicability": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "oauth2-proxy",
+          "current_declared": "UNKNOWN",
+          "proposed_declared": "hy-home/oauth2-proxy:7.15.6-local",
+          "previous_fields": {
+            "target_version": "7.15.6",
+            "target_source_image": "UNKNOWN",
+            "target_digest_evidence": "Upstream materials are publicly bound; final local candidate image digest remains unverified.",
+            "candidate_evidence_scope": "Reviewed service source and offline regressions only; registry digest integrity separately verified; signatures, service scans, native acceptance, recovery and HOME remain pending.",
+            "disposition": "NO_CHANGE_APPLICATION_VERSION",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-10-26T10:32:14.784990+00:00",
+              "next_validation_due": "2026-10-27T00:00:00+00:00",
+              "reason": "The exact selected application version matches this fresh published final release. Build wrappers/base images/packages, unsigned artifact metadata and operational acceptance retain their separate recorded boundaries.",
+              "exit_condition": "Retain current application selection; recheck release/channel at review date and separately resolve component build/security/runtime evidence.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-11-02T21:55:04.932454+00:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN: final custom build requires a separate build receipt",
+            "platform": "linux/amd64",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "v7.15.5",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        }
+      ]
+    },
+    {
+      "source_revision": "7b648aaed4321df0e93e2f70ef7e63e8f82ab141",
+      "refreshed_at": "2026-12-08T09:29:03+09:00",
+      "revision_scope": "Compose file hash re-binding only",
+      "input_manifest_sha256": "b1dec1df954f691a596a881dcce26738116549af79f989560a0680c0600ec885",
+      "previous_include_inputs": [
+        {
+          "path": "docker-compose.yml",
+          "sha256": "47105b2168859d5a54e9178f971b345cb2c3cb019aefc02d77a0415b2980a1d9"
+        },
+        {
+          "path": "infra/01-gateway/traefik/docker-compose.yml",
+          "sha256": "a9793c883756074eaf8de8dbeba25c5a801da0b0f0476a90b935966c983b6ac9"
+        },
+        {
+          "path": "infra/02-auth/keycloak/docker-compose.yml",
+          "sha256": "73d5754c0a0d6419bb8399a35104a2e06b59965a18256e1dcbf0ec2b6d00654a"
+        },
+        {
+          "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "sha256": "dd882f2b14295fa7b429b2f38c3c5a7dc0a7a5cec170061a093863a084b2e9e0"
+        },
+        {
+          "path": "infra/03-security/openbao/docker-compose.yml",
+          "sha256": "38315da1ec4221642f71fa715ffd4babfb9b1cabbd5876b8c49cddbe59af9344"
+        },
+        {
+          "path": "infra/04-data/dev-db/docker-compose.yml",
+          "sha256": "6114e0f01b1f28822dca532577f41254cd273fd0fcc373f64ed9fb3b005b7b61"
+        },
+        {
+          "path": "infra/04-data/mng-db/docker-compose.yml",
+          "sha256": "86dbbfb4d36e7c76614ad80e8326bb4699555020d77d61bb7b92a92bb7709d47"
+        },
+        {
+          "path": "infra/04-data/neo4j/docker-compose.yml",
+          "sha256": "f7cf17b4fa054c88a792d2a07e1315a5dd62b0e3b7046cfb71a8acd955ba71ec"
+        },
+        {
+          "path": "infra/04-data/qdrant/docker-compose.yml",
+          "sha256": "a508f4846c49845afa3eb1e438a9c0dfb0d402b06df6a519bb5689f82b5f7163"
+        },
+        {
+          "path": "infra/04-data/redisinsight/docker-compose.yml",
+          "sha256": "e412758d283dde8c971019118c30e416054e40b142e13f99a6e9b61f2f12386f"
+        },
+        {
+          "path": "infra/04-data/seaweedfs/docker-compose.yml",
+          "sha256": "e10d2e3da71f1284dfaca69bd3a80fd26b2d9b6ebddad0f70f9c463251ff9437"
+        },
+        {
+          "path": "infra/05-messaging/kafka/docker-compose.yml",
+          "sha256": "23a19a94776348b529518a8d332e7ea640e29b1d1960f788eaa88ff1086d130f"
+        },
+        {
+          "path": "infra/06-observability/docker-compose.yml",
+          "sha256": "c563f64d12c0f9eeca7b062acfdec5118b1f35a77f8cf6b7b6100a03fa21443e"
+        },
+        {
+          "path": "infra/06-observability/dozzle/docker-compose.yml",
+          "sha256": "c59242e6ef1f367d27dac7cf32cce1e380375139481475477aa28cf3aedebecc"
+        },
+        {
+          "path": "infra/07-workflow/airflow/docker-compose.yml",
+          "sha256": "f782feb48ec47110486a20f89ab83f93b7b12519c79e4fbfa1dda057233efd98"
+        },
+        {
+          "path": "infra/07-workflow/n8n/docker-compose.yml",
+          "sha256": "1e8d2a8ea23ac844dbcd21a1bb81952cf67f1854da1718dbb4cd331c4abaa169"
+        },
+        {
+          "path": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "sha256": "1e9e5dae038c15815142935f8613ca768fe7be78f281aa2752275e24717a9053"
+        },
+        {
+          "path": "infra/08-ai/firecrawl/docker-compose.yml",
+          "sha256": "ea06a09fc11f0621802d556b814f7e20552c3800b855960e275ec56fd89708e9"
+        },
+        {
+          "path": "infra/08-ai/mlflow/docker-compose.yml",
+          "sha256": "caed97453a7510cb474b3aaaac60ab9bf53ffc52eaace0acd43e178bcb39d47f"
+        },
+        {
+          "path": "infra/08-ai/ollama/docker-compose.yml",
+          "sha256": "9a4e7ecac13680d6b37db4617ea29919374e32559b5403ffa2ea56be2f12d51f"
+        },
+        {
+          "path": "infra/08-ai/searxng/docker-compose.yml",
+          "sha256": "255edbf1cc6fc5b432017d615881a72408080fe4582bebc4928083f90d6b9ecb"
+        },
+        {
+          "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "sha256": "1fad76afccf561d2092a7b88c5ac6465f2eb01a61d626fd3397e0de350d7b8a5"
+        },
+        {
+          "path": "infra/09-platform-ops/registry/docker-compose.yml",
+          "sha256": "98e681a4eb880c91c53d6bf12aed954f43ae7b581e990a146b11fb9696183f3c"
+        },
+        {
+          "path": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "sha256": "61701c93f2e2241805cfd5cb9680864277a4373551e95785513d2a5035d85c30"
+        },
+        {
+          "path": "infra/09-platform-ops/restic/docker-compose.yml",
+          "sha256": "d0952688865932aac166ce475beb4ebbe4dfa2d77f56468e6e31a0c91a8cd0f6"
+        },
+        {
+          "path": "infra/11-quality/conftest/docker-compose.yml",
+          "sha256": "e4f83ff4965bd09fe580bf0651b7e81ced7924e31336e59d19e4e65d2e0c7da7"
+        },
+        {
+          "path": "infra/11-quality/k6/docker-compose.yml",
+          "sha256": "6169699ba24ece914226756bf46900a9d1c46d4ce7f30913453d5f38039f0cac"
+        },
+        {
+          "path": "infra/11-quality/mailpit/docker-compose.yml",
+          "sha256": "56c00c37d9c4688f510e135808459e41fea4169316c17ae1186537d8245b471a"
+        },
+        {
+          "path": "infra/11-quality/pact-broker/docker-compose.yml",
+          "sha256": "4b8cbc3dd32d0ec322fff6b08367ce9bed54465e60d9fa02707ec8f01f33023d"
+        },
+        {
+          "path": "infra/11-quality/wiremock/docker-compose.yml",
+          "sha256": "2db0e30ac05c10278f8d949a45cc5fdc208c54cc901cb4f6154b6775e2999445"
+        },
+        {
+          "path": "infra/13-experience/storybook/docker-compose.yml",
+          "sha256": "6527114dd8f9ef2dac5436f2a5828d5ddfb12c88df665ad6d17135c6fedd258f"
+        }
+      ],
+      "changed_inputs": [
+        "infra/02-auth/oauth2-proxy/docker-compose.yml",
+        "infra/11-quality/k6/docker-compose.yml"
+      ],
+      "previous_service_source_bindings": [
+        {
+          "service": "k6",
+          "source_input_sha256": "6169699ba24ece914226756bf46900a9d1c46d4ce7f30913453d5f38039f0cac",
+          "source_refreshed_at": "2026-12-08T08:44:51+09:00"
+        },
+        {
+          "service": "oauth2-proxy",
+          "source_input_sha256": "dd882f2b14295fa7b429b2f38c3c5a7dc0a7a5cec170061a093863a084b2e9e0",
+          "source_refreshed_at": "2026-12-08T08:44:51+09:00"
+        }
+      ],
+      "meaning": "2 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 2 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance."
     }
   ],
   "delivery_preconditions": {

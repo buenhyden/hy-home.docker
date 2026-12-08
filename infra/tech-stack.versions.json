@@ -1971,6 +1971,50 @@
           ]
         }
       ]
+    },
+    {
+      "component": "Compose image: hy-home/k6",
+      "tier": "11-quality",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/k6": "local-custom"
+      },
+      "images": [
+        "hy-home/k6:2.4.0-local"
+      ],
+      "compose_files": [
+        "infra/11-quality/k6/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/11-quality/k6/docker-compose.yml",
+          "images": [
+            "hy-home/k6:2.4.0-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy-home/oauth2-proxy",
+      "tier": "02-auth",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/oauth2-proxy": "local-custom"
+      },
+      "images": [
+        "hy-home/oauth2-proxy:7.15.6-local"
+      ],
+      "compose_files": [
+        "infra/02-auth/oauth2-proxy/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "images": [
+            "hy-home/oauth2-proxy:7.15.6-local"
+          ]
+        }
+      ]
     }
   ],
   "required_image_inputs": []
