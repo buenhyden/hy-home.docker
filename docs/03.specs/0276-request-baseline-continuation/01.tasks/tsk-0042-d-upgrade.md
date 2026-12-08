@@ -205,6 +205,8 @@ The ledger therefore recorded their declared version as `UNKNOWN`, and `local_im
 - `local_image_tags` reads a build file chosen as `${VAR:-default}` through its default, so `oauth2-proxy` is covered; a variable without a default stays uncovered.
 - `ledger_rebind` accepts an untagged build's first tag only when it names the Dockerfile base version. The two rows are marked unverified (`BLOCKED`, digests `UNKNOWN`) until the built image is inspected, like any local tag rename.
 - A new repository-wide test fails if any build row has no versioned local tag.
+- Both services set `pull_policy: build`, as `opentofu` already did, so a `docker compose pull` never resolves the bare `hy-home/...` name against Docker Hub (automated security review of PR #1550). The secret-file registry key `build:oauth2-proxy` becomes `hy-home/oauth2-proxy` (E22).
+- Follow-up, not changed here: the other 20 local builds (Airflow, both PostgreSQL clusters, Firecrawl, n8n, Loki, Tempo, MLflow, Gatus, Flower) have the same bare names without `pull_policy`. Adding it changes every `up` to a rebuild, so it is a separate owner-reviewed change.
 
 **Apply.** The running `oauth2-proxy` keeps its current image until it is recreated; the rename needs an owner-approved `docker compose up -d --no-deps oauth2-proxy` at the merged SHA. It rebuilds the same pinned content under the new name and briefly interrupts SSO-protected routes. `k6` runs only on demand.
 
@@ -315,6 +317,8 @@ These are named only; nothing is implemented for another owner:
 | E19 | AC-0057 | W56 | automated | Branch `feat/upgrade-v15-local-tags` before the library and Compose change | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.supply_chain.test_local_image_tags` | 1 | FAIL | Witnessed RED: the repository check lists `k6` and `oauth2-proxy` as untagged builds; the `${VAR:-default}` build file returns no expected image; the ledger refuses a first local tag at the base version | true | - |
 | E20 | AC-0057 | W56 | automated | Same branch after the change | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.supply_chain.test_local_image_tags` | 0 | PASS | 10 tests OK | true | E19 |
 | E21 | AC-0057 | W56 | automated | Same branch | repository scripts | `python -m unittest tests.lib.supply_chain.test_ledger_rebind tests.lib.supply_chain.test_update_gates tests.validation.test_sec01_version_contract tests.validation.test_tech_stack_version_contract` with the tag tests (148 tests OK); `sync-update-ledger.sh --write` (2 rows re-bound, unverified); `sync-tech-stack-versions.sh --write` then `--check` (in sync, 85 repositories); `check-supply-chain-policy.py --check` (pass); `docker compose --profile '*' config -q`; `check-script-manifest.py`; `tests.lib.test_surface_ownership` | 0 | PASS | All pass. The local `run-ci-gate.py --profile changed` stops on Python 3.12.3 against the hosted 3.14.10 (the accepted D-CI E04 limit); hosted CI runs the gate | true | - |
+| E22 | AC-0057 | W56 | automated | PR #1550 head `7b648aaed` | GitHub Actions `CI Quality Gates` run 47954140665 | `candidate-core` | 1 | FAIL | `test_service_runtime_compatibility`: `infra/secret-file-support.json` still keyed `OAUTH2_PROXY_CLIENT_SECRET_FILE` to `build:oauth2-proxy`, the identity of an untagged build | true | - |
+| E23 | AC-0057 | W56 | automated | Branch after the registry key and `pull_policy` change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_service_runtime_compatibility`, then the supply-chain suites of E20 and E21 and `tests.validation.test_compose_baseline_gates tests.validation.test_service_wiring_contracts tests.lib.document_governance.test_operations_catalog tests.validation.test_p03_owned_docker` | 0 | PASS | 26, 174 and 310 tests OK (29 opt-in rehearsals skipped, NOT_RUN); ledger re-bound again; tech-stack projection in sync; Compose config valid. The hosted rerun is the resolving check for E22 | true | - |
 
 ##### Resolution Links
 
@@ -327,7 +331,7 @@ E04 resolves E03 with the same suite after the change. E02 stays a recorded non-
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0046 | accept | accepted | E01,E04,E05,E06,E07,E08,E09,E10 | #criterion-decisions | @buenhyden | @buenhyden | - |
-| AC-0057 | accept | pending | E17,E18,E20,E21 | - | - | @buenhyden | - |
+| AC-0057 | accept | pending | E17,E18,E20,E21,E23 | - | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

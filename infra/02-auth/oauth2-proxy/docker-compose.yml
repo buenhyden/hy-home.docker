@@ -12,6 +12,8 @@ services:
       file: ../../common-optimizations.yml
       service: template-infra-readonly-med
     image: hy-home/oauth2-proxy:7.15.6-local
+    # Local build only: never resolve this name against a registry.
+    pull_policy: build
     build:
       context: .
       dockerfile: ${OAUTH2_PROXY_DOCKERFILE:-dev.Dockerfile}
