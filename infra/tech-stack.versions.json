@@ -1760,7 +1760,7 @@
         "hy-home/blog-ingestion": "local-custom"
       },
       "images": [
-        "hy-home/blog-ingestion:bcefdc0c0bc4fced9c47d0624d6ca815ddbcaf48"
+        "hy-home/blog-ingestion:95320feb8f0022c34a7080497dca50e7acc82eb6"
       ],
       "compose_files": [
         "infra/07-workflow/n8n/docker-compose.yml"
@@ -1769,7 +1769,7 @@
         {
           "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
           "images": [
-            "hy-home/blog-ingestion:bcefdc0c0bc4fced9c47d0624d6ca815ddbcaf48"
+            "hy-home/blog-ingestion:95320feb8f0022c34a7080497dca50e7acc82eb6"
           ]
         }
       ]
