@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.6.0"
+version: "1.7.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -105,6 +105,7 @@ Export 2.0 ACK와 2026-12-05 Windows B 제출 기록이 있으며, 현재 운영
 | Attestation `POST /v1/ingestions/{id}/attestations`와 `GET /v1/attestation-queue` | `blog-ingestion` Gateway | `hermes-attester` 계정의 `attest-queue` | `blog-data-attestation/2` Ed25519 서명을 `attest`+`read` Token으로 제출한다. | 일시 실패는 6시간까지 재시도하고 409 `REPORT_QUARANTINED`는 건너뛰며 `rejected`가 있으면 종료 코드 1이다. |
 | Export 조회·ACK `https://blog-export.<DEFAULT_URL>` | `blog-ingestion` Gateway (`blog_export_net`) | Windows B 수신기 `scripts/ops/receive-hermes-exports.mjs` | Resource Export 2.0을 `export_read`·`export_ack` Bearer 토큰과 출발지 `<BLOG_EXPORT_RECEIVER_IP>/32`로 제공한다. | 수신기는 1.0 Manifest를 `UNSAFE_MANIFEST`로 거부하고 ACK 409는 `conflict`로 기록한다. |
 | `~/backups/metrics/hermes_research.prom` | Hermes 플러그인 | node-exporter textfile collector | 실행마다 원자 교체되는 0644 파일이며 label 값은 고정 enum뿐이다. | 지표 실패는 도구 결과를 바꾸지 않고 디렉터리가 없으면 쓰지 않는다. |
+| `~/backups/metrics/hermes_attester.prom` | `hermes-attester.service`의 `ExecStopPost=+` | node-exporter textfile collector | 실행마다 `hermes_attester_last_run_success`(1/0)와 `hermes_attester_last_run_timestamp_seconds`를 원자 교체하는 0644 파일이다. | 경보 `HermesAttesterFailing`(30분 연속 실패), `HermesAttesterNotRunning`(30분 넘게 기록 없음 또는 없음) |
 | OTLP/HTTP `POST https://hermes-otlp.hy.home.arpa/v1/metrics` | Hermes 플러그인 | Alloy `hermes` 수신기 → Prometheus | 같은 네 series를 OTLP JSON(gauge, counter는 누적 단조 sum, 단위 없음)으로 `service.name=hermes-research`와 `Authorization: Bearer`(`secrets/hermes-otlp.token`)를 붙여 한 번 보낸다. | 토큰 파일이 없거나 비공개가 아니면 보내지 않으며 실패는 도구 결과를 바꾸지 않고 재시도·로그가 없다. |
 | Crawl4AI gate `POST https://crawl4ai.hy.home.arpa/crawl` | `crawl4ai-gate` | `collect_research_source`의 open-web 대체 수집 | 본문은 `{"urls": [url], "profile_id": "static"}`뿐이고 `Authorization: Bearer`(`secrets/crawl4ai-gate.token`)로 `crawl4ai-gate-result/1`을 받는다. | 재시도하지 않으며 gate 오류(`web-access-error/1`)나 `FAILED` 결과는 원래 직접 수집 실패로 보고한다. |
 

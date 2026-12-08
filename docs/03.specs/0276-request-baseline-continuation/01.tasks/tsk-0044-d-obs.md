@@ -1,6 +1,6 @@
 ---
 title: "D-OBS Search Observation Task"
-version: "0.2.11"
+version: "0.2.12"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -42,7 +42,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Objective and Parent
 
-Own AC-0048 and W47 in the [Spec](../spec.md) and [Plan](../plan.md): stage 1 of the v13 `docker/07_D-OBS` prompt for the SearXNG, Firecrawl and Crawl4AI observation surface.
+Own AC-0048 and W47 in the [Spec](../spec.md) and [Plan](../plan.md): stage 1 of the v13 `docker/07_D-OBS` prompt for the SearXNG, Firecrawl and Crawl4AI observation surface. Since 2026-12-08 it also owns AC-0058 and W57: the research pipeline protections the owner approved after the pipeline analysis ("Both #1 and #3 (Recommended)" when asked to widen D-OBS).
 
 ##### Inputs and Authority
 
@@ -51,6 +51,10 @@ On 2026-12-06 (KST) the owner entered the v13 package prompt `prompts/docker/07_
 #### Execution Log
 
 ##### Work Performed
+
+###### W57 Research pipeline protection (2026-12-08)
+
+The analysis of the Hermes → n8n → Gateway → Attester → receiver → Vault pipeline found that the Gateway SQLite (ACK state, later the delivery decision) was in no backup set, that Attester failures were only in journald, and that news (last outcome 12-04) and DevOps (12-06) had stopped without a same-day signal. `hyhome-backup.sh` now streams the Gateway's own online `backup` out of the container, checks it read-only on the host and keeps it only when sound; `hermes-attester.service` writes `hermes_attester.prom` after every run through `ExecStopPost=+`; three alerts cover a job with no 07:00 KST outcome by 08:30 KST and a failing or stopped Attester. Gateway metrics for unsigned and unacknowledged age stay with blog-data (analysis #2).
 
 ###### T01 Observation inventory (observed 2026-12-06 03:20–03:55 UTC)
 
@@ -142,6 +146,11 @@ The state classification is in the T01 table. Isolated restore (2026-12-06 03:35
 | E16 | AC-0048 | W47 | observation | HOME `main` `21be62fd4` (#1522 merged), 2026-12-07 04:13:01 UTC | docker compose, docker daemon response | `docker compose --profile firecrawl up -d --no-deps firecrawl-metrics-proxy`, then `--force-recreate prometheus` | 1 | FAIL | The proxy was refused by the daemon: "Minimum memory limit can not be less than memory reservation limit". Its `mem_limit: 64m` sat below the 128M reservation inherited from `template-infra-readonly-low`. Prometheus was recreated anyway (healthy 04:16:23 UTC), so the three Firecrawl worker scrape targets have been down since then. Fix: `mem_limit: 128m`, the same as firecrawl-egress and firecrawl-gate on that template, plus a `service-inventory-memory-reservation` operations catalog finding that refuses any service whose resolved reservation exceeds its limit. On main the finding flagged only this service. Re-apply pending after the fix merges | false | - |
 | E17 | AC-0048 | W47 | observation | HOME and Windows .22, 2026-12-07 05:00–05:10 UTC, owner-approved single authenticated retest | B client log, firecrawl-gate log, Traefik access log | one authenticated `POST /v2/scrape` from B; A reads the gate and Traefik lines for that diagnostic ID | 0 | PASS | B (.22) sent exactly one `POST /v2/scrape` at 2026-12-07T05:01:36.021Z inside the agreed 05:00–05:10 UTC window: no retry, direct connection, CA and hostname verified, no proxy or redirect; B header wait 1,237 ms (client cap 90 s); HTTP 200; diagnostic ID `22d4b1e8f7354bf6b3661221ef147a9b`. A: firecrawl-gate line `22d4b1e8f7354bf6b3661221ef147a9b consumer=hermes op=scrape status=200`; Traefik `firecrawl-api@docker` → firecrawl-gate:8080, POST /v2/scrape 200 in 1,206 ms, the only .22 Firecrawl request in the window. This closes the 2026-12-06 04:19Z 499/BrokenPipe failure, fixed by #1499 and deployed 2026-12-06T23:13:25Z | false | - |
 | E18 | AC-0048 | W47 | observation | HOME `main` `2f88246a3` (#1531 merged), 2026-12-07 05:32:06 UTC | docker compose, docker daemon response, Prometheus query API, wget inside `prometheus` | `docker compose --profile firecrawl up -d --no-deps firecrawl-metrics-proxy`; `up{job=~"firecrawl.*"}`; POST and non-metrics GET to the proxy; GET `firecrawl-api:3002` from `prometheus` | 0 | PASS | Proxy started, healthy 05:32:21 UTC, memory limit 134217728 (128 MiB). `firecrawl-nuq-worker`, `firecrawl-nuq-prefetch` and `firecrawl-reconciler` all `up` = 1, 104 series. POST `/metrics` → 405, GET `/` → 404, and `firecrawl-api` does not resolve from `prometheus` (no shared network). The three targets were down 04:16:23–about 05:32:30 UTC. Closes the E16 failure in prose only: E16's check also recreated Prometheus, so this row does not formally resolve it | true | - |
+| E19 | AC-0058 | W57 | automated | Branch `feat/pipeline-backup-and-alerts` from `4af454f91`; test written first and run RED (block missing) | Python 3.12 (.venv) unittest, bash, shellcheck | `python -m unittest tests.validation.test_service_runtime_compatibility -k gateway_backup`; `shellcheck -S warning hyhome-backup.sh` | 0 | PASS | Five cases against a fake `docker`: a sound copy is kept; a failed, empty or corrupt copy is dropped with exit 1; a stopped Gateway is skipped with exit 0. shellcheck clean | true | - |
+| E20 | AC-0058 | W57 | observation | HOME, 2026-12-08 15:26:52 KST, owner-approved live backup run ("Both #1 and #3") | the exact new block with the host `running` helper, into a private 0700 scratch folder | `staging=<scratch> bash` on the block | 0 | PASS | Copy kept, `integrity_check` ok, `user_version` 6, 89 reports, 88 attestations, 696 Exports, 583 Export files, 0 deferrals (same counts as TSK-0052 E11) | true | - |
+| E21 | AC-0058 | W57 | observation | The E20 copy placed in a new folder (restore drill) | Gateway image `95320feb…` in a throwaway `--network none` container | `node:sqlite` open and the Gateway's own `checkSequences` | 0 | PASS | integrity ok, `checkSequences` ok, 89/88/696. A read-only open of a WAL copy fails (needs `-shm`), so a restore uses a writable data folder | true | - |
+| E22 | AC-0058 | W57 | automated | Branch `feat/pipeline-backup-and-alerts` from `4af454f91`; test written first and run RED (no `ExecStopPost`) | Python unittest in the workload | `python3 -m unittest tests.test_deploy_units` | 0 | PASS | The command, unescaped as systemd does, writes `hermes_attester.prom` atomically (0644, no temporary left) with success 1 or 0 and a timestamp | true | - |
+| E23 | AC-0058 | W57 | automated | Branch `feat/pipeline-backup-and-alerts` from `4af454f91`; fixture written first and run RED (rules missing); live series | promtool (cached image), Prometheus query API | `python -m unittest tests.validation.test_compose_baseline_gates.ContainerThrottleAlertNativeTests`; the new expression on live data at 15:3x KST | 0 | PASS | `HermesResearchNoRunToday` silent before 08:30 KST and firing after it until the job reports; `HermesAttesterFailing` after 30 min of failures; `HermesAttesterNotRunning` on a stale or absent timestamp. Live: `devops`, `news` match, `business_ideas` does not | true | - |
 
 ##### Resolution Links
 
@@ -154,6 +163,7 @@ None: no earlier non-PASS row.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0048 | accept | accepted | E01,E02,E03,E04,E05,E06,E07,E08 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0058 | accept | pending | E19,E20,E21,E22,E23 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -171,6 +181,7 @@ None: no earlier non-PASS row.
 - Done 2026-12-06 08:55 UTC (E11): `HostStorageDiskLow` (E09) is live after a Prometheus rule reload from the merged main checkout (`docker exec prometheus wget -qO- --post-data='' http://127.0.0.1:9090/-/reload`; no recreate, no measurement impact).
 - Done 2026-12-06 09:16:50 UTC (E12–E14, PR #1524): the fix for E10 is live — `openclaw-otlp` and `hermes-otlp` now use `gateway-machine-chain@file` (rate limit only), so one 502 on a low-volume OTLP route can no longer open the shared breaker, and Traefik no longer retries an OTLP POST (the exporters retry themselves). The optional `serversTransport` idle timeout was not set: Alloy's server idle timeout was not verified from its official docs, and the breaker removal alone stops the 503 window.
 - 2026-12-06: the owner accepted AC-0048 in this chat ("AC-0048(D-OBS 1단계) 판정 승인"); the stage-2 and apply items above stay open with their owners.
+- AC-0058 (W57) apply, in order: the owner runs `install-attester.sh` from the merged main checkout (installs the unit with the result line); Prometheus picks up the rules at the observation-selection recreate (G1) or a rule reload; the next nightly `hyhome-backup` run (12-09 03:51 KST) must show `blog-ingestion.sqlite3` in the state snapshot. Then the owner decides AC-0058.
 
 #### Handoff
 

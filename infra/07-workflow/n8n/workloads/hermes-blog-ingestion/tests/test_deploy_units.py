@@ -1,6 +1,9 @@
 """The attester systemd units carry the hardening and flags, and no secrets."""
 
 import configparser
+import os
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -65,6 +68,30 @@ class DeployUnitTests(unittest.TestCase):
         self.assertEqual(
             "/etc/hermes-attester/environment", unit["Service"]["EnvironmentFile"]
         )
+
+    def test_every_run_leaves_its_result_for_node_exporter(self):
+        # SPEC-0276 TSK-0044 W57: "+" lifts the sandbox for this command only,
+        # so it can reach the textfile directory that ProtectHome hides.
+        unit, _ = parse("hermes-attester.service")
+        line = unit["Service"]["ExecStopPost"]
+        self.assertTrue(line.startswith("+/bin/sh -c '"), line)
+        command = line[len("+/bin/sh -c '") : -1].replace("$$", "$").replace("%%", "%")
+        with tempfile.TemporaryDirectory() as directory:
+            command = command.replace("/home/hyunyoun/backups/metrics", directory)
+            for result, ok in (("success", "1"), ("exit-code", "0")):
+                subprocess.run(
+                    ["/bin/sh", "-c", command],
+                    env={"SERVICE_RESULT": result, "PATH": "/usr/bin:/bin"},
+                    check=True,
+                )
+                path = Path(directory) / "hermes_attester.prom"
+                lines = path.read_text().splitlines()
+                self.assertEqual(f"hermes_attester_last_run_success {ok}", lines[0])
+                self.assertRegex(
+                    lines[1], r"^hermes_attester_last_run_timestamp_seconds \d+$"
+                )
+                self.assertEqual(0o644, path.stat().st_mode & 0o777)
+                self.assertEqual(["hermes_attester.prom"], os.listdir(directory))
 
     def test_timer_runs_every_five_minutes(self):
         unit, _ = parse("hermes-attester.timer")

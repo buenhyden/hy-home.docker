@@ -1,0 +1,105 @@
+rule_files:
+- /rules/alert_rules.local.infra.yml
+evaluation_interval: 1m
+tests:
+# 07:00 KST is 22:00 UTC (79200 s after the test epoch). News has no outcome
+# since the epoch; business reported at 07:05 KST. Nothing fires before
+# 08:30 KST (23:30 UTC); news fires after it and stays firing.
+- interval: 10m
+  input_series:
+  - series: hermes_research_last_outcome_timestamp_seconds{job_kind="news",outcome="submitted"}
+    values: 0x150
+  - series: hermes_research_last_outcome_timestamp_seconds{job_kind="business_ideas",outcome="submitted"}
+    values: 79500x150
+  alert_rule_test:
+  - eval_time: 23h20m
+    alertname: HermesResearchNoRunToday
+    exp_alerts: []
+  - eval_time: 23h40m
+    alertname: HermesResearchNoRunToday
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+        job_kind: news
+      exp_annotations:
+        summary: 'Hermes news 작업이 07:00 KST 회차 결과를 아직 보내지 않음'
+        description: 'Hermes news 작업이 오늘 07:00 KST 이후 아무 결과(submitted, blocked, gateway_error 등)도 보내지 않았습니다. 서버 B에서 이 job의 cron 실행 여부와 실행 기록을 확인하세요.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+  - eval_time: 24h50m
+    alertname: HermesResearchNoRunToday
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+        job_kind: news
+      exp_annotations:
+        summary: 'Hermes news 작업이 07:00 KST 회차 결과를 아직 보내지 않음'
+        description: 'Hermes news 작업이 오늘 07:00 KST 이후 아무 결과(submitted, blocked, gateway_error 등)도 보내지 않았습니다. 서버 B에서 이 job의 cron 실행 여부와 실행 기록을 확인하세요.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
+# The Attester fails every run: fire after 30 minutes, not on one failure.
+- interval: 5m
+  input_series:
+  - series: hermes_attester_last_run_success{job="node-exporter"}
+    values: 1 0x12
+  - series: hermes_attester_last_run_timestamp_seconds{job="node-exporter"}
+    values: 0+300x12
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: HermesAttesterFailing
+    exp_alerts: []
+  - eval_time: 40m
+    alertname: HermesAttesterFailing
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+        job: node-exporter
+      exp_annotations:
+        summary: 'Hermes Attester가 30분 넘게 실패 중'
+        description: 'hermes-attester.service의 최근 실행이 30분 넘게 모두 실패했습니다. 보고서가 서명되지 않고 대기합니다. journalctl -u hermes-attester.service로 오류를 확인하세요.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+  - eval_time: 40m
+    alertname: HermesAttesterNotRunning
+    exp_alerts: []
+
+# The timer stopped: the last run is older than 30 minutes.
+- interval: 5m
+  input_series:
+  - series: hermes_attester_last_run_success{job="node-exporter"}
+    values: 1x20
+  - series: hermes_attester_last_run_timestamp_seconds{job="node-exporter"}
+    values: 0x20
+  alert_rule_test:
+  - eval_time: 40m
+    alertname: HermesAttesterNotRunning
+    exp_alerts: []
+  - eval_time: 50m
+    alertname: HermesAttesterNotRunning
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+        job: node-exporter
+      exp_annotations:
+        summary: 'Hermes Attester 실행 기록이 30분 넘게 없음'
+        description: 'hermes_attester_last_run_timestamp_seconds가 30분 넘게 갱신되지 않았거나 없습니다. hermes-attester.timer 상태와 서비스의 ExecStopPost 결과 기록을 확인하세요.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
+# No result metric at all also fires.
+- interval: 5m
+  input_series:
+  - series: up{job="node-exporter"}
+    values: 1x20
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: HermesAttesterNotRunning
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+      exp_annotations:
+        summary: 'Hermes Attester 실행 기록이 30분 넘게 없음'
+        description: 'hermes_attester_last_run_timestamp_seconds가 30분 넘게 갱신되지 않았거나 없습니다. hermes-attester.timer 상태와 서비스의 ExecStopPost 결과 기록을 확인하세요.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'

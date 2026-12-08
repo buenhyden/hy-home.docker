@@ -187,6 +187,53 @@ groups:
           description: 'Hermes {{ $labels.job_kind }} 작업에 마지막 성공보다 늦은 blocked 또는 store_failed 결과가 있습니다. hermes_research_blocked_total의 blocked_reason을 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
 
+      # [What] No result from today's 07:00 KST run / 오늘 07:00 KST 회차 결과 없음
+      # (SPEC-0276 TSK-0044 W57). The latest 07:00 KST boundary is 22:00 UTC;
+      # 90 minutes after it, a job with no outcome of any kind since then fires
+      # and keeps firing until it reports or the next boundary passes.
+      - alert: HermesResearchNoRunToday
+        expr: |
+          max by (job_kind) (last_over_time(hermes_research_last_outcome_timestamp_seconds[8d]))
+            < scalar(vector(time() - (time() - 79200) % 86400))
+          and on() vector((time() - 79200) % 86400) > 5400
+        for: 0m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: 'Hermes {{ $labels.job_kind }} 작업이 07:00 KST 회차 결과를 아직 보내지 않음'
+          description: 'Hermes {{ $labels.job_kind }} 작업이 오늘 07:00 KST 이후 아무 결과(submitted, blocked, gateway_error 등)도 보내지 않았습니다. 서버 B에서 이 job의 cron 실행 여부와 실행 기록을 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
+      # [What] Attester failing / Attester 실패 지속 (SPEC-0276 TSK-0044 W57)
+      # The timer fires every 5 minutes; until now a failed run was visible
+      # only in journald. Six failures in a row leave reports unsigned.
+      - alert: HermesAttesterFailing
+        expr: hermes_attester_last_run_success == 0
+        for: 30m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: 'Hermes Attester가 30분 넘게 실패 중'
+          description: 'hermes-attester.service의 최근 실행이 30분 넘게 모두 실패했습니다. 보고서가 서명되지 않고 대기합니다. journalctl -u hermes-attester.service로 오류를 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
+      # [What] Attester not running / Attester 실행 없음 (SPEC-0276 TSK-0044 W57)
+      # Staleness also covers a stopped timer and a unit without the result line.
+      - alert: HermesAttesterNotRunning
+        expr: |
+          time() - hermes_attester_last_run_timestamp_seconds > 30 * 60
+            or absent(hermes_attester_last_run_timestamp_seconds)
+        for: 15m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: 'Hermes Attester 실행 기록이 30분 넘게 없음'
+          description: 'hermes_attester_last_run_timestamp_seconds가 30분 넘게 갱신되지 않았거나 없습니다. hermes-attester.timer 상태와 서비스의 ExecStopPost 결과 기록을 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
   # ============================================================================
   # [5] Host logrotate (SPEC-0204 TSK-0006 W6)
   # ============================================================================
