@@ -6486,9 +6486,19 @@ class BackupAndHostAlertingContractTests(unittest.TestCase):
                 encoding="utf-8"
             )
         )["services"]
-        # `airflow jobs check` costs about 6 CPU-seconds per run.
-        for name in ("airflow-triggerer", "airflow-dag-processor"):
-            self.assertEqual("60s", airflow[name]["healthcheck"]["interval"], name)
+        # Measured 2026-12-08 (TSK-0045): `airflow jobs check` costs about
+        # 4.4 CPU-s and a celery ping about 6 CPU-s per run, most of the idle
+        # CPU of these services; startup still polls every 5 s.
+        expected = {
+            "airflow-worker": ("120s", 3),
+            "airflow-triggerer": ("300s", 2),
+            "airflow-dag-processor": ("300s", 2),
+        }
+        for name, (interval, retries) in expected.items():
+            check = airflow[name]["healthcheck"]
+            self.assertEqual(interval, check["interval"], name)
+            self.assertEqual(retries, check["retries"], name)
+            self.assertEqual("5s", check["start_interval"], name)
         node = yaml.safe_load(
             (ROOT / "infra/06-observability/docker-compose.yml").read_text(
                 encoding="utf-8"
