@@ -206,6 +206,24 @@ groups:
           description: 'Hermes {{ $labels.job_kind }} 작업이 오늘 06:40 KST 이후 아무 결과(submitted, blocked, gateway_error 등)도 보내지 않았습니다. 서버 B에서 이 job의 cron 실행 여부와 실행 기록을 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
 
+      # [What] A research job went silent / 연구 job 결측 (SPEC-0276 TSK-0044 W57)
+      # Each plugin send carries every job's stored series, so a job whose
+      # series stop arriving (removed job, or no OTLP send at all) would drop
+      # out of the rules above unnoticed. Three jobs (news, devops,
+      # business_ideas) are expected; fewer than three series in 26 hours, or
+      # none, fires. Stale values stay with HermesResearchNoResultToday.
+      - alert: HermesResearchJobsMissing
+        expr: |
+          (count(count by (job_kind) (last_over_time(hermes_research_last_outcome_timestamp_seconds[26h]))) or vector(0)) < 3
+        for: 30m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: 'Hermes 연구 job 지표가 26시간 동안 3개보다 적게 들어옴'
+          description: '최근 26시간 동안 hermes_research_last_outcome_timestamp_seconds 지표가 들어온 연구 job이 3개(news, devops, business_ideas)보다 적거나 하나도 없습니다. 빠진 job은 다른 연구 경보에서도 사라지므로 서버 B의 job 구성과 플러그인 OTLP 전송을 확인하세요. 오래된 결과 값은 HermesResearchNoResultToday가 다룹니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
       # [What] Attester failing / Attester 실패 지속 (SPEC-0276 TSK-0044 W57)
       # The timer fires every 5 minutes; until now a failed run was visible
       # only in journald. Six failures in a row leave reports unsigned.
