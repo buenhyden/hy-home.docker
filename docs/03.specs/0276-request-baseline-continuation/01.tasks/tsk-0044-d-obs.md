@@ -1,6 +1,6 @@
 ---
 title: "D-OBS Search Observation Task"
-version: "0.2.16"
+version: "0.2.17"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -156,6 +156,7 @@ The state classification is in the T01 table. Isolated restore (2026-12-06 03:35
 | E26 | AC-0058 | W57 | automated | Branch `feat/pipeline-backup-config-state`; Hermes moved the runs to 06:40, 07:00 and 07:20 KST (blog-data relay, 2026-12-08); fixture case written first and run RED | promtool (cached image), Prometheus query API, `sync-update-ledger.sh` | `python -m unittest tests.validation.test_compose_baseline_gates.ContainerThrottleAlertNativeTests tests.lib.supply_chain.test_update_gates`; the new expression on live data | 0 | PASS | A DevOps outcome at 06:45 KST no longer fires (the old 07:00 KST window would have); the window opens at 06:40 KST with the 08:30 KST deadline kept. Live: `devops`, `news` still match (no result today). The ledger re-binds the three restic rows to the changed Compose file | true | - |
 | E27 | AC-0058 | W57 | automated | Branch `fix/compose-start-blocked-reason` from `3fa8d0919`; owner approval "compose-start BLOCKED 이유 출력 수정 승인" after G1 returned a bare `BLOCKED` twice (16:4x KST, and 17:45 KST with k3d stopped); test written first and run RED | Python 3.12 (.venv) unittest, ruff, script manifest | `python -m unittest tests.lib.ops.test_compose_start` | 0 | PASS | `up` now prints `{"reason": <code>, "result": "BLOCKED"}`: a fixed lowercase code such as `cpus_budget_exceeded` is named, other text is reduced to the exception class. The G1 recreate stays pending until the reason is read | true | - |
 | E28 | AC-0058 | W57 | observation | HOME `main` `7d4b68546`, 2026-12-08 18:22 KST, owner ran the observation-selection recreate (G1) | `compose-start.py plan --selection HOME` and `up --plan`, `docker stop`/`docker start`, Prometheus query and rules APIs | owner: `docker stop dozzle kafbat-ui redisinsight storybook`, `plan`, `up`, `docker start` of the same four | 0 | PASS | `{"result": "STARTED"}`. Prometheus recreated 09:22:15Z with the overlay: `hyhome_expected_selection_info` present, `hyhome_expected_jobs_total` 39, `ObservationSelectionMissing` cleared; `HermesResearchNoResultToday`, `HermesAttesterFailing` and `HermesAttesterNotRunning` loaded; `HermesResearchNoResultToday` fires for `devops` and `news` (no result today, expected); `seaweedfs-buckets` exited 0 on `amazon/aws-cli:2.42.7`; the four UIs back up; only `flower` down, as for the last 2 days (profile not running on HOME). Earlier attempts were refused by `cpus_budget_exceeded` (E27 made it visible): HOME 6.6 + running outside the plan 1.6 + the fixed POL-0107 external allowance 2.0 = 10.2 of 10.0; stopping k3d did not help because the allowance is fixed. The four stopped UIs freed 0.25 | true | - |
+| E29 | AC-0058 | W57 | automated | Branch `feat/hermes-jobs-missing-alert` from `d0bd6396e`; owner "등에 대해 검토하고 진행한다" on the recommended job-set alert (the profile label waits for Hermes's attribute name); fixture cases written first and run RED | promtool (cached image), Prometheus query API | `python -m unittest tests.validation.test_compose_baseline_gates.ContainerThrottleAlertNativeTests`; the expression on live data | 0 | PASS | `HermesResearchJobsMissing` is silent while series of three jobs arrive within 26 hours and fires 30 minutes after one stops, or when none arrive. Live: 3, because each plugin send carries every job's stored series; stale values stay with `HermesResearchNoResultToday` | true | - |
 
 ##### Resolution Links
 
@@ -168,7 +169,7 @@ None: no earlier non-PASS row.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0048 | accept | accepted | E01,E02,E03,E04,E05,E06,E07,E08 | #criterion-decisions | @buenhyden | @buenhyden | - |
-| AC-0058 | accept | pending | E19,E20,E21,E22,E23,E24,E25,E26,E27,E28 | #remaining-conditions | - | @buenhyden | - |
+| AC-0058 | accept | pending | E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
