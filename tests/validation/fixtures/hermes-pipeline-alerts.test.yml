@@ -2,8 +2,9 @@ rule_files:
 - /rules/alert_rules.local.infra.yml
 evaluation_interval: 1m
 tests:
-# 07:00 KST is 22:00 UTC (79200 s after the test epoch). News has no outcome
-# since the epoch; business reported at 07:05 KST. Nothing fires before
+# The window opens at 06:40 KST, 21:40 UTC (78000 s after the test epoch),
+# the earliest scheduled run. News has no outcome since the epoch; DevOps
+# reported at 06:45 KST and business at 07:05 KST. Nothing fires before
 # 08:30 KST (23:30 UTC); news fires after it and stays firing.
 - interval: 10m
   input_series:
@@ -11,6 +12,8 @@ tests:
     values: 0x150
   - series: hermes_research_last_outcome_timestamp_seconds{job_kind="business_ideas",outcome="submitted"}
     values: 79500x150
+  - series: hermes_research_last_outcome_timestamp_seconds{job_kind="devops",outcome="submitted"}
+    values: 78300x150
   alert_rule_test:
   - eval_time: 23h20m
     alertname: HermesResearchNoResultToday
@@ -23,8 +26,8 @@ tests:
         domain: apps
         job_kind: news
       exp_annotations:
-        summary: 'Hermes news 작업이 07:00 KST 회차 결과를 아직 보내지 않음'
-        description: 'Hermes news 작업이 오늘 07:00 KST 이후 아무 결과(submitted, blocked, gateway_error 등)도 보내지 않았습니다. 서버 B에서 이 job의 cron 실행 여부와 실행 기록을 확인하세요.'
+        summary: 'Hermes news 작업이 오늘 회차 결과를 아직 보내지 않음'
+        description: 'Hermes news 작업이 오늘 06:40 KST 이후 아무 결과(submitted, blocked, gateway_error 등)도 보내지 않았습니다. 서버 B에서 이 job의 cron 실행 여부와 실행 기록을 확인하세요.'
         runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
   - eval_time: 24h50m
     alertname: HermesResearchNoResultToday
@@ -34,8 +37,8 @@ tests:
         domain: apps
         job_kind: news
       exp_annotations:
-        summary: 'Hermes news 작업이 07:00 KST 회차 결과를 아직 보내지 않음'
-        description: 'Hermes news 작업이 오늘 07:00 KST 이후 아무 결과(submitted, blocked, gateway_error 등)도 보내지 않았습니다. 서버 B에서 이 job의 cron 실행 여부와 실행 기록을 확인하세요.'
+        summary: 'Hermes news 작업이 오늘 회차 결과를 아직 보내지 않음'
+        description: 'Hermes news 작업이 오늘 06:40 KST 이후 아무 결과(submitted, blocked, gateway_error 등)도 보내지 않았습니다. 서버 B에서 이 job의 cron 실행 여부와 실행 기록을 확인하세요.'
         runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
 
 # The Attester fails every run: fire after 30 minutes, not on one failure.

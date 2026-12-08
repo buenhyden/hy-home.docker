@@ -187,22 +187,23 @@ groups:
           description: 'Hermes {{ $labels.job_kind }} 작업에 마지막 성공보다 늦은 blocked 또는 store_failed 결과가 있습니다. hermes_research_blocked_total의 blocked_reason을 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
 
-      # [What] No result from today's 07:00 KST run / 오늘 07:00 KST 회차 결과 없음
-      # (SPEC-0276 TSK-0044 W57). The latest 07:00 KST boundary is 22:00 UTC;
-      # 90 minutes after it, a job with no outcome of any kind since then fires
-      # and keeps firing until it reports or the next boundary passes.
+      # [What] No result from today's run / 오늘 회차 결과 없음 (SPEC-0276
+      # TSK-0044 W57). The window opens at 06:40 KST (21:40 UTC), the earliest
+      # scheduled run (06:40, 07:00, 07:20 since 2026-12-08). At 08:30 KST a job
+      # with no outcome of any kind since the window opened fires, and it keeps
+      # firing until it reports or the next window opens.
       - alert: HermesResearchNoResultToday
         expr: |
           max by (job_kind) (last_over_time(hermes_research_last_outcome_timestamp_seconds[8d]))
-            < scalar(vector(time() - (time() - 79200) % 86400))
-          and on() vector((time() - 79200) % 86400) > 5400
+            < scalar(vector(time() - (time() - 78000) % 86400))
+          and on() vector((time() - 78000) % 86400) > 6600
         for: 0m
         labels:
           severity: warning
           domain: apps
         annotations:
-          summary: 'Hermes {{ $labels.job_kind }} 작업이 07:00 KST 회차 결과를 아직 보내지 않음'
-          description: 'Hermes {{ $labels.job_kind }} 작업이 오늘 07:00 KST 이후 아무 결과(submitted, blocked, gateway_error 등)도 보내지 않았습니다. 서버 B에서 이 job의 cron 실행 여부와 실행 기록을 확인하세요.'
+          summary: 'Hermes {{ $labels.job_kind }} 작업이 오늘 회차 결과를 아직 보내지 않음'
+          description: 'Hermes {{ $labels.job_kind }} 작업이 오늘 06:40 KST 이후 아무 결과(submitted, blocked, gateway_error 등)도 보내지 않았습니다. 서버 B에서 이 job의 cron 실행 여부와 실행 기록을 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
 
       # [What] Attester failing / Attester 실패 지속 (SPEC-0276 TSK-0044 W57)
