@@ -279,6 +279,23 @@ class LocalImageTagTests(unittest.TestCase):
         ]
         self.assertEqual([], untagged)
 
+    def test_every_repository_build_is_never_pulled_from_a_registry(self):
+        from scripts.lib.document_governance.operations_catalog import (
+            _compose_mapping,
+        )
+
+        rows = json.loads((ROOT / local_image_tags.LEDGER).read_text())["entries"]
+        pulled = [
+            row["service"]
+            for row in rows
+            if row.get("build_source")
+            and _compose_mapping(ROOT, Path(row["compose_file"]))["services"][
+                row["service"]
+            ].get("pull_policy")
+            != "build"
+        ]
+        self.assertEqual([], pulled)
+
 
 if __name__ == "__main__":
     unittest.main()

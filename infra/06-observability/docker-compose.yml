@@ -158,6 +158,7 @@ services:
       file: ../common-optimizations.yml
       service: template-stateful-high
     image: hy/loki:3.7.10-seaweedfs
+    pull_policy: build
     build:
       context: ./loki
       dockerfile: Dockerfile
@@ -207,6 +208,7 @@ services:
     extends:
       file: ../common-optimizations.yml
       service: template-stateful-high
+    pull_policy: build
     build:
       context: ./tempo
       dockerfile: Dockerfile
@@ -682,6 +684,7 @@ services:
     extends:
       file: ../common-optimizations.yml
       service: template-stateful-low
+    pull_policy: build
     build:
       context: ./gatus
       dockerfile: Dockerfile

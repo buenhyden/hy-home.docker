@@ -63,6 +63,7 @@ services:
         reservations:
           cpus: "0.05"
           memory: 64M
+    pull_policy: build
     build:
       context: .
       dockerfile: Dockerfile

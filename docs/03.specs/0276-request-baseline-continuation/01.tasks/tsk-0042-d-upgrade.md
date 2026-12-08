@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.3.1"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -206,9 +206,9 @@ The ledger therefore recorded their declared version as `UNKNOWN`, and `local_im
 - `ledger_rebind` accepts an untagged build's first tag only when it names the Dockerfile base version. The two rows are marked unverified (`BLOCKED`, digests `UNKNOWN`) until the built image is inspected, like any local tag rename.
 - A new repository-wide test fails if any build row has no versioned local tag.
 - Both services set `pull_policy: build`, as `opentofu` already did, so a `docker compose pull` never resolves the bare `hy-home/...` name against Docker Hub (automated security review of PR #1550). The secret-file registry key `build:oauth2-proxy` becomes `hy-home/oauth2-proxy` (E22).
-- Follow-up, not changed here: the other 20 local builds (Airflow, both PostgreSQL clusters, Firecrawl, n8n, Loki, Tempo, MLflow, Gatus, Flower) have the same bare names without `pull_policy`. Adding it changes every `up` to a rebuild, so it is a separate owner-reviewed change.
+- The other 20 local builds (Airflow, both PostgreSQL clusters, Firecrawl, n8n, Loki, Tempo, MLflow, Gatus, Flower) had the same bare names without `pull_policy`. On the owner's instruction (2026-12-08) all 13 of their `build:` stanzas now set `pull_policy: build`, so all 22 local builds are covered, and a repository-wide test refuses a build row without it (E26, E27). Every `docker compose up` of these services now rebuilds from the layer cache instead of reusing a tag that a pull could have replaced; a full-project `up` therefore rebuilds and recreates all of them, so waves keep naming their services.
 
-**Apply.** Source merged as `6a836ceff` (PR #1550). The running `oauth2-proxy` keeps its current image until it is recreated; the rename needs an owner-approved `docker compose up -d --no-deps oauth2-proxy` at the merged SHA. It rebuilds the same pinned content under the new name and briefly interrupts SSO-protected routes. `k6` runs only on demand.
+**Apply.** Source merged as `6a836ceff` (PR #1550). The owner approved the rename on 2026-12-08 and it ran at `706c41a1f` (E25). The running `oauth2-proxy` keeps its current image until it is recreated; the rename needs an owner-approved `docker compose up -d --no-deps oauth2-proxy` at the merged SHA. It rebuilds the same pinned content under the new name and briefly interrupts SSO-protected routes. `k6` runs only on demand.
 
 ###### Compatibility per target (D-UPGRADE-T05)
 
@@ -320,6 +320,9 @@ These are named only; nothing is implemented for another owner:
 | E22 | AC-0057 | W56 | automated | PR #1550 head `7b648aaed` | GitHub Actions `CI Quality Gates` run 47954140665 | `candidate-core` | 1 | FAIL | `test_service_runtime_compatibility`: `infra/secret-file-support.json` still keyed `OAUTH2_PROXY_CLIENT_SECRET_FILE` to `build:oauth2-proxy`, the identity of an untagged build | true | - |
 | E23 | AC-0057 | W56 | automated | Branch after the registry key and `pull_policy` change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_service_runtime_compatibility`, then the supply-chain suites of E20 and E21 and `tests.validation.test_compose_baseline_gates tests.validation.test_service_wiring_contracts tests.lib.document_governance.test_operations_catalog tests.validation.test_p03_owned_docker` | 0 | PASS | 26, 174 and 310 tests OK (29 opt-in rehearsals skipped, NOT_RUN); ledger re-bound again; tech-stack projection in sync; Compose config valid. The hosted rerun is the resolving check for E22 | true | - |
 | E24 | AC-0057 | W56 | automated | PR #1550 head `d236d99bb` | GitHub Actions `CI Quality Gates` run 47957023907 | `candidate-core` | 0 | PASS | All candidate jobs pass, including `test_service_runtime_compatibility`; PR #1550 merged as `6a836ceff` | true | E22 |
+| E25 | AC-0057 | W56 | observation | HOME, owner-approved ("Apply the oauth2-proxy rename"), 2026-12-08 01:43:53–01:45:38 UTC at `706c41a1f` | Compose 5.8.1, docker CLI, curl | `docker compose up -d --no-deps oauth2-proxy`; health wait; `oauth2-proxy --version`; `docker events` for the container; an SSO-protected route before and after; logs since 01:45Z | 0 | PASS | Before: image `hy-home-infra-oauth2-proxy` `sha256:8528e8ea…`, healthy, route 302 to the Keycloak authorization endpoint. Build about 90 s; container stopped to started about 11 s. After: image `hy-home/oauth2-proxy:7.15.6-local` `sha256:c4fd23f3…`, `oauth2-proxy v7.15.6 (built with go1.26.10)`, healthy at 01:45:38Z, route 302 to Keycloak again, no error in the log. The old image stays on disk as the rollback | true | - |
+| E26 | AC-0057 | W56 | automated | Throwaway worktree at `origin/main` `706c41a1f` with the new test copied in | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.supply_chain.test_local_image_tags` | 1 | FAIL | Witnessed RED: `test_every_repository_build_is_never_pulled_from_a_registry` lists the 20 build services without `pull_policy: build` | true | - |
+| E27 | AC-0057 | W56 | automated | Branch `feat/upgrade-local-pull-policy` | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.supply_chain.test_local_image_tags` | 0 | PASS | 11 tests OK; the Compose model shows 22 builds, all `pull_policy: build`; ledger re-bound; supply-chain, version-contract, runtime-compatibility, Compose baseline, wiring and operations-catalog suites pass (counts in the PR) | true | E26 |
 
 ##### Resolution Links
 
@@ -332,7 +335,7 @@ E04 resolves E03 with the same suite after the change. E02 stays a recorded non-
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0046 | accept | accepted | E01,E04,E05,E06,E07,E08,E09,E10 | #criterion-decisions | @buenhyden | @buenhyden | - |
-| AC-0057 | accept | pending | E17,E18,E20,E21,E23,E24 | - | - | @buenhyden | - |
+| AC-0057 | accept | accepted | E17,E18,E20,E21,E23,E24,E25,E27 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -343,6 +346,7 @@ E04 resolves E03 with the same suite after the change. E02 stays a recorded non-
 - Stage 3: each wave's live apply after G0 to G2, with owner approval at the merged SHA. W4 is owner-run.
 - W1a is applied (E16). The mailpit copy stays in `~/.local/state/hy-home/w1a-20261208` until the next nightly snapshot has passed. Next W1 items: `kafka-exporter` after 12-10 16:56 KST, `pyroscope` and `registry` after 12-11.
 - v15 (2026-12-08, AC-0057): new 7-day candidates traefik v3.8.1 (12-14 16:47 KST), SeaweedFS 4.57 (12-15 05:02), dozzle v11.6.1 (12-13 01:23) and pg8000 1.31.8 for `firecrawl-gate` (12-11 07:19) form a later wave, each with its own source PR after its earliest time; traefik goes alone. The `oauth2-proxy` image rename takes effect only at an owner-approved recreate after merge.
+- 2026-12-08: the owner accepted AC-0057 in this chat ("Accept AC-0057, Apply the oauth2-proxy rename, Add pull_policy 진행"); the rename is applied (E25) and `pull_policy: build` covers every local build (E27). The open waves keep their named dates and approvals.
 - W0b is applied (E14, E15). Lesson: the cold `tar` of the 2.4 GB SeaweedFS volume on the loaded HDD cost about 18 minutes of SeaweedFS downtime. For the next SeaweedFS change, use the nightly Restic snapshot plus a fresh `fs.meta.save` instead, or archive before stopping the services, and keep the backups in `~/.local/state/hy-home/w0b-20261207` until the next nightly snapshot has passed.
 - PG 19 and DCGM 4.10.0 stay held until their resume conditions.
 - The leftover helper container `lucid_shamir` is removed with the owner's approval and its named volume kept (E13); the T01 unowned-container item is closed.
