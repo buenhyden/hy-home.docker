@@ -221,6 +221,11 @@ services:
       - max_wal_size=1GB
       - -c
       - max_connections=60
+      # HDD planner values (D-STORAGE keeps NuQ on the HDD; TSK-0045).
+      - -c
+      - random_page_cost=4
+      - -c
+      - effective_io_concurrency=16
     secrets:
       - firecrawl_nuq_db_password
       - firecrawl_gate_db_password
@@ -292,6 +297,10 @@ services:
     entrypoint: ['/bin/sh', '/opt/hy-home/rabbitmq-start.sh']
     environment:
       HOME: /var/lib/rabbitmq
+      # One Erlang scheduler for the 1.0 CPU limit, for the broker and for
+      # the CLI that the health check boots (SPEC-0276 TSK-0045 stage 2).
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: '+S 1:1'
+      RABBITMQ_CTL_ERL_ARGS: '+S 1:1'
     volumes:
       - ./rabbitmq-start.sh:/opt/hy-home/rabbitmq-start.sh:ro
       - firecrawl-rabbitmq-data:/var/lib/rabbitmq
@@ -299,12 +308,15 @@ services:
       - firecrawl_rabbitmq_password
     expose:
       - '5672'
+    # Each check boots an Erlang VM (about 1.3-1.5 CPU-s), which at 15 s
+    # throttled the broker on its own; startup still polls every 5 s.
     healthcheck:
       test: ['CMD', 'rabbitmq-diagnostics', '-q', 'check_running']
-      interval: 15s
+      interval: 60s
       timeout: 10s
-      retries: 6
-      start_period: 30s
+      retries: 3
+      start_period: 60s
+      start_interval: 5s
     networks:
       firecrawl_data_net: {}
     labels:

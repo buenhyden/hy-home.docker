@@ -6799,5 +6799,44 @@ class ContainerThrottleAlertNativeTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
 
+class DTuneStageTwoTests(unittest.TestCase):
+    """SPEC-0276 TSK-0045 stage 2: measured tuning decisions stay in source."""
+
+    def test_rabbitmq_schedulers_and_health_check_cost(self) -> None:
+        # One rabbitmq-diagnostics run boots an Erlang VM (about 1.5 CPU-s),
+        # which at 15 s throttled the 1.0 CPU broker on its own.
+        service = _compose_service(
+            "infra/08-ai/firecrawl/docker-compose.yml", "firecrawl-rabbitmq"
+        )
+        self.assertEqual(
+            "+S 1:1", service["environment"]["RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS"]
+        )
+        self.assertEqual("+S 1:1", service["environment"]["RABBITMQ_CTL_ERL_ARGS"])
+        check = service["healthcheck"]
+        self.assertEqual(
+            ["CMD", "rabbitmq-diagnostics", "-q", "check_running"], check["test"]
+        )
+        self.assertEqual("60s", check["interval"])
+        self.assertEqual("5s", check["start_interval"])
+        self.assertEqual("60s", check["start_period"])
+
+    def test_nuq_postgres_uses_the_hdd_planner_values(self) -> None:
+        command = _compose_service(
+            "infra/08-ai/firecrawl/docker-compose.yml", "firecrawl-nuq-postgres"
+        )["command"]
+        self.assertIn("random_page_cost=4", command)
+        self.assertIn("effective_io_concurrency=16", command)
+
+    def test_dag_processor_reserves_its_measured_need(self) -> None:
+        # Owner 2026-12-08: the 2.0 reservation (a 1.65 CPU peak in 2026-11)
+        # became 1.0 against a 0.67 7-day maximum; the CPU limit is unchanged.
+        service = _compose_service(
+            "infra/07-workflow/airflow/docker-compose.yml", "airflow-dag-processor"
+        )
+        self.assertEqual(
+            "1.00", str(service["deploy"]["resources"]["reservations"]["cpus"])
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
