@@ -43,7 +43,7 @@
       "path": "/v1/ingestions/{id}/deferrals",
       "producer": "hermes",
       "scope": "attest",
-      "status": "planned: added with the WU-0001 Gateway and --queue-cursor, behind blog-attestation-host"
+      "status": "active"
     },
     {
       "route": "Receiver Export read",

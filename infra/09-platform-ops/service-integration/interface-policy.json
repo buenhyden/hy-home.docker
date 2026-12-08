@@ -509,6 +509,23 @@
    ]
   },
   {
+   "id": "file/blog-export.yml/blog-attestation-defer",
+   "current": "lan-traefik-http",
+   "target": "lan-traefik-http",
+   "consumers": [
+    "Linux attester on server A (hermes-attester.timer, publisher attest-queue --queue-cursor)"
+   ],
+   "auth": "Source allowlist HOST_LAN_BIND_IP/32 plus bearer",
+   "b_access": "None: server A host only",
+   "status": "NOT_RUN",
+   "handoff": [
+    "NET-W04-H01"
+   ],
+   "upstream": [
+    "http://blog-ingestion:8787"
+   ]
+  },
+  {
    "id": "file/blog-export.yml/blog-attestation-read",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
@@ -2038,6 +2055,7 @@
    "purpose": "Attestation queue and attestations",
    "interfaces": [
     "file/blog-export.yml/blog-attestation",
+    "file/blog-export.yml/blog-attestation-defer",
     "file/blog-export.yml/blog-attestation-read"
    ]
   },

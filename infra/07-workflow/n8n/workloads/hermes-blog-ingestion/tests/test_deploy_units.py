@@ -44,7 +44,9 @@ class DeployUnitTests(unittest.TestCase):
         argv = unit["Service"]["ExecStart"].split()
         self.assertTrue(argv[0].endswith("/venv/bin/python"))
         self.assertEqual(["-I", "-m", "publisher.cli", "attest-queue"], argv[1:5])
-        flags = dict(zip(argv[5::2], argv[6::2], strict=True))
+        # SPEC-0167 queue cursor (TSK-0052): the only bare flag, last.
+        self.assertEqual("--queue-cursor", argv[-1])
+        flags = dict(zip(argv[5:-1:2], argv[6:-1:2], strict=True))
         self.assertEqual(
             {
                 "--gateway": "${HERMES_GATEWAY_URL}",
