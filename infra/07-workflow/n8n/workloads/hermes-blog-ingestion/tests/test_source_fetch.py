@@ -511,3 +511,41 @@ class InternalZoneTests(unittest.TestCase):
 
     def test_zone_defaults_to_this_site(self):
         self.assertEqual("hy.home.arpa", self.zone())
+
+
+class RealSocketCloseTests(unittest.TestCase):
+    """http.client hands a Connection: close socket to the response; keep it open."""
+
+    def test_chunked_body_after_connection_close_is_read_in_full(self):
+        import threading
+
+        body = b"<html>" + b"x" * 200_000 + b"</html>"
+        size = 50_000
+        chunks = b"".join(
+            b"%x\r\n" % len(body[i : i + size]) + body[i : i + size] + b"\r\n"
+            for i in range(0, len(body), size)
+        )
+        response = (
+            b"HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n"
+            b"Transfer-Encoding: chunked\r\nConnection: close\r\n\r\n"
+            + chunks
+            + b"0\r\n\r\n"
+        )
+        client, server = socket.socketpair()
+        self.addCleanup(server.close)
+
+        def serve():
+            server.recv(65536)
+            server.sendall(response)
+            server.shutdown(socket.SHUT_WR)
+
+        thread = threading.Thread(target=serve, daemon=True)
+        thread.start()
+        result = fetch(
+            "https://example.com/page",
+            resolve=resolver(),
+            connect=lambda ip, port, host, timeout: client,
+        )
+        thread.join(5)
+        self.assertEqual(200, result.status)
+        self.assertEqual(hashlib.sha256(body).hexdigest(), result.sha256)
