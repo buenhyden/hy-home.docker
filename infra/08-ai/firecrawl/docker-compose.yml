@@ -60,6 +60,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-infra-readonly-high
+    pull_policy: build
     build:
       context: .
       dockerfile: api.Dockerfile
@@ -139,6 +140,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-infra-readonly-high
+    pull_policy: build
     build:
       context: .
       dockerfile: playwright.Dockerfile
@@ -183,6 +185,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-stateful-db-med
+    pull_policy: build
     build:
       context: .
       dockerfile: nuq-postgres.Dockerfile
@@ -387,6 +390,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-infra-readonly-low
+    pull_policy: build
     build:
       context: .
       dockerfile: gate.Dockerfile

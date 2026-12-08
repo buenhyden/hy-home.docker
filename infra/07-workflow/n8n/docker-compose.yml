@@ -96,6 +96,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-stateful-high
+    pull_policy: build
     build:
       context: .
       dockerfile: ${N8N_DOCKERFILE:-dev.Dockerfile}
@@ -178,6 +179,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-stateful-high
+    pull_policy: build
     build:
       context: .
       dockerfile: ${N8N_DOCKERFILE:-dev.Dockerfile}
