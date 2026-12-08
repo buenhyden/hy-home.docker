@@ -1,6 +1,6 @@
 ---
 title: "Hermes Move to Windows Task"
-version: "0.26.0"
+version: "0.26.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -511,6 +511,7 @@ Source: the pinned API commit `7666c1f9ae8720a6bba271e0f60b6a217f8a5210` (tag v2
 | E62 | AC-0038 | W37 | automated | Branch `fix/attester-fetch-connection-close` before the fix | Python 3.12 (.venv) unittest | `python -m unittest infra/07-workflow/n8n/workloads/hermes-blog-ingestion/tests/test_source_fetch.py` | 1 | FAIL | Witnessed RED: the new real-socket test (chunked 200 KB body, `Connection: close`, `socket.socketpair`) raises `FetchFailure: connect`; the existing tests' fake socket ignored `close()` and hid the defect | true | - |
 | E63 | AC-0038 | W37 | automated | Same branch after the fix: `_DeadlineSock` counts the readers `makefile` hands out and closes the TLS socket only after the last one, as `socket.socket` does; `_get` also closes the response it opened | Python 3.12 (.venv) unittest | `python -m unittest infra/07-workflow/n8n/workloads/hermes-blog-ingestion/tests/test_source_fetch.py` | 0 | PASS | 40 tests OK | true | E62 |
 | E64 | AC-0038 | W37 | automated | Same branch | Python 3.12 (.venv) unittest; the installed Attester interpreter for one live GET | `python -m unittest discover -s infra/07-workflow/n8n/workloads/hermes-blog-ingestion/tests -p 'test_*.py'`; the fixed `fetch` against the foodbank source URL | 0 | PASS | 619 tests OK (5 Windows-only skips); the live fetch returns 200 in 0.24 s. The Attester on HOME runs the fix only after the owner's `sudo bash deploy/install-attester.sh` from the merged `main`; the Windows plugin bundle carries the same `source_fetch.py` and needs its own release | true | - |
+| E65 | AC-0038 | W37 | observation | HOME, 2026-12-08: owner-run `install-attester.sh` of merged `5b4270235` (PR #1553), release linked 11:41:29 KST; the 11:34 KST install of `500a0f82` did not contain the fix | journalctl; read-only Gateway SQLite | `readlink /opt/hermes-attester/current`; `journalctl -u hermes-attester.service`; `attestations` and `exports` rows of report `c9d44d94-27ed-4971-ad55-d87a6125b729` | 0 | PASS | The first run after the install (11:41:35 KST) printed `{"attested": 1, "held_items": 0, "rejected": 0, "retry": 0, "skipped": 1}` after `retry` every 5 min since 07:10 KST. Attestation 2026-12-08T02:41:35.257Z, key `hermes-attester-1`; all four items verified, including the `www.foodbank.co.kr` item that had failed; five Exports (one report, four reference) `ready`, no `hold_reason`, `created_at` = `updated_at` = the attestation time, no ACK yet. All four source fetches passed through the #1533 DNS helper | true | - |
 
 ##### Resolution Links
 
@@ -524,7 +525,7 @@ E13 (Windows QA FAIL) is addressed by the test fixes in E14, but E14 is a Linux 
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0038 | accept | pending | E01,E02,E03,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E61,E63,E64 | #remaining-conditions | - | @buenhyden | - |
+| AC-0038 | accept | pending | E01,E02,E03,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E61,E63,E64,E65 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
