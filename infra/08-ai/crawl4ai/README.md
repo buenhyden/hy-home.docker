@@ -1,13 +1,13 @@
 ---
 title: "Crawl4AI 웹 크롤러"
-version: "2.1.1"
+version: "2.1.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-03"
+updated: "2026-12-08"
 created: "2026-09-21"
 ---
 
