@@ -79,6 +79,11 @@ class _DeadlineSock:
         self._sock = sock
         self._deadline = deadline
         self._monotonic = monotonic
+        # Like socket.socket: http.client closes the connection as soon as a
+        # Connection: close response arrives and keeps reading through the
+        # response's file, so the socket closes only when both are done.
+        self._readers = 0
+        self._closing = False
 
     def _arm(self):
         left = self._deadline - self._monotonic()
@@ -95,13 +100,21 @@ class _DeadlineSock:
         return self._sock.recv_into(buffer, nbytes)
 
     def makefile(self, mode="rb", buffering=None):
+        self._readers += 1
         return io.BufferedReader(_Raw(self))
 
     def settimeout(self, value):
         pass
 
+    def _release(self):
+        self._readers -= 1
+        if self._closing and self._readers <= 0:
+            self._sock.close()
+
     def close(self):
-        self._sock.close()
+        self._closing = True
+        if self._readers <= 0:
+            self._sock.close()
 
 
 class _Raw(io.RawIOBase):
@@ -113,6 +126,11 @@ class _Raw(io.RawIOBase):
 
     def readinto(self, buffer):
         return self._wrapped.recv_into(buffer)
+
+    def close(self):
+        if not self.closed:
+            self._wrapped._release()
+        super().close()
 
 
 class _Connection(http.client.HTTPSConnection):
@@ -216,6 +234,7 @@ def _remaining(deadline, monotonic):
 
 def _get(host, port, ip, target, connect, deadline, monotonic):
     conn = _Connection(host, port, ip, connect, deadline, monotonic)
+    response = None
     try:
         conn.request(
             "GET",
@@ -247,6 +266,8 @@ def _get(host, port, ip, target, connect, deadline, monotonic):
             chunks.append(chunk)
         return status, location, content_type, b"".join(chunks)
     finally:
+        if response is not None:
+            response.close()
         conn.close()
 
 
