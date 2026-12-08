@@ -1,6 +1,6 @@
 ---
 title: "D-OBS Search Observation Task"
-version: "0.2.15"
+version: "0.2.16"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -155,6 +155,7 @@ The state classification is in the T01 table. Isolated restore (2026-12-06 03:35
 | E25 | AC-0058 | W57 | automated | Branch `feat/pipeline-backup-config-state` from `e2349ab82`; test written first and run RED | Python 3.12 (.venv) unittest, shellcheck, `docker compose config`, a throwaway network-less restic container | `python -m unittest tests.validation.test_compose_baseline_gates`; `ls` of the two new sources inside `restic` | 0 | PASS | `config.json` included and the live `workflow/blog-ingestion/data` forbidden as a file copy; `/var/lib/hermes-attester` mounted read-only without host-path creation and listed; no `/etc/hermes-attester` read. The container (root, `DAC_OVERRIDE`) reads the 10001-owned 0600 config and the `state` and `evidence` folders. promtool cases still pass after the rename | true | - |
 | E26 | AC-0058 | W57 | automated | Branch `feat/pipeline-backup-config-state`; Hermes moved the runs to 06:40, 07:00 and 07:20 KST (blog-data relay, 2026-12-08); fixture case written first and run RED | promtool (cached image), Prometheus query API, `sync-update-ledger.sh` | `python -m unittest tests.validation.test_compose_baseline_gates.ContainerThrottleAlertNativeTests tests.lib.supply_chain.test_update_gates`; the new expression on live data | 0 | PASS | A DevOps outcome at 06:45 KST no longer fires (the old 07:00 KST window would have); the window opens at 06:40 KST with the 08:30 KST deadline kept. Live: `devops`, `news` still match (no result today). The ledger re-binds the three restic rows to the changed Compose file | true | - |
 | E27 | AC-0058 | W57 | automated | Branch `fix/compose-start-blocked-reason` from `3fa8d0919`; owner approval "compose-start BLOCKED 이유 출력 수정 승인" after G1 returned a bare `BLOCKED` twice (16:4x KST, and 17:45 KST with k3d stopped); test written first and run RED | Python 3.12 (.venv) unittest, ruff, script manifest | `python -m unittest tests.lib.ops.test_compose_start` | 0 | PASS | `up` now prints `{"reason": <code>, "result": "BLOCKED"}`: a fixed lowercase code such as `cpus_budget_exceeded` is named, other text is reduced to the exception class. The G1 recreate stays pending until the reason is read | true | - |
+| E28 | AC-0058 | W57 | observation | HOME `main` `7d4b68546`, 2026-12-08 18:22 KST, owner ran the observation-selection recreate (G1) | `compose-start.py plan --selection HOME` and `up --plan`, `docker stop`/`docker start`, Prometheus query and rules APIs | owner: `docker stop dozzle kafbat-ui redisinsight storybook`, `plan`, `up`, `docker start` of the same four | 0 | PASS | `{"result": "STARTED"}`. Prometheus recreated 09:22:15Z with the overlay: `hyhome_expected_selection_info` present, `hyhome_expected_jobs_total` 39, `ObservationSelectionMissing` cleared; `HermesResearchNoResultToday`, `HermesAttesterFailing` and `HermesAttesterNotRunning` loaded; `HermesResearchNoResultToday` fires for `devops` and `news` (no result today, expected); `seaweedfs-buckets` exited 0 on `amazon/aws-cli:2.42.7`; the four UIs back up; only `flower` down, as for the last 2 days (profile not running on HOME). Earlier attempts were refused by `cpus_budget_exceeded` (E27 made it visible): HOME 6.6 + running outside the plan 1.6 + the fixed POL-0107 external allowance 2.0 = 10.2 of 10.0; stopping k3d did not help because the allowance is fixed. The four stopped UIs freed 0.25 | true | - |
 
 ##### Resolution Links
 
@@ -167,7 +168,7 @@ None: no earlier non-PASS row.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0048 | accept | accepted | E01,E02,E03,E04,E05,E06,E07,E08 | #criterion-decisions | @buenhyden | @buenhyden | - |
-| AC-0058 | accept | pending | E19,E20,E21,E22,E23,E24,E25,E26 | #remaining-conditions | - | @buenhyden | - |
+| AC-0058 | accept | pending | E19,E20,E21,E22,E23,E24,E25,E26,E27,E28 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -184,8 +185,9 @@ None: no earlier non-PASS row.
 - 2026-12-07 (E16): the first apply of #1522 failed on the proxy memory limit (64m below the inherited 128M reservation) after Prometheus was already recreated. The fix (#1531, `2f88246a3`) sets 128m and adds the operations catalog reservation guard. Re-applied 2026-12-07 05:32 UTC; the three `firecrawl-*` targets are up (E18). Closed.
 - Done 2026-12-06 08:55 UTC (E11): `HostStorageDiskLow` (E09) is live after a Prometheus rule reload from the merged main checkout (`docker exec prometheus wget -qO- --post-data='' http://127.0.0.1:9090/-/reload`; no recreate, no measurement impact).
 - Done 2026-12-06 09:16:50 UTC (E12–E14, PR #1524): the fix for E10 is live — `openclaw-otlp` and `hermes-otlp` now use `gateway-machine-chain@file` (rate limit only), so one 502 on a low-volume OTLP route can no longer open the shared breaker, and Traefik no longer retries an OTLP POST (the exporters retry themselves). The optional `serversTransport` idle timeout was not set: Alloy's server idle timeout was not verified from its official docs, and the breaker removal alone stops the 503 window.
+- D-TUNE handoff (2026-12-08, E28): a full HOME `compose-start` no longer fits the admission budget: CPU 10.2 of 10.0 and memory 27.2 of 27.3 GiB with the POL-0107 external allowance, so every new service makes the next full start fail. Rebalance reservations (for example `blog-ingestion` reserves 0.2 CPU for a small SQLite Gateway) or revisit the allowance; until then a full start needs optional UIs stopped first, as in E28.
 - 2026-12-06: the owner accepted AC-0048 in this chat ("AC-0048(D-OBS 1단계) 판정 승인"); the stage-2 and apply items above stay open with their owners.
-- AC-0058 (W57) apply, in order: done 16:03 KST (E24), the owner ran `install-attester.sh`; Prometheus picks up the rules at the observation-selection recreate (G1) or a rule reload; the next nightly `hyhome-backup` run (12-09 03:51 KST) must show `blog-ingestion.sqlite3`, `workflow/blog-ingestion/config.json` and `hermes-attester/` in the state snapshot. Then the owner decides AC-0058.
+- AC-0058 (W57) apply, in order: done 16:03 KST (E24), the owner ran `install-attester.sh`; done 18:22 KST (E28), the observation-selection recreate (G1) loaded the rules; the next nightly `hyhome-backup` run (12-09 03:51 KST) must show `blog-ingestion.sqlite3`, `workflow/blog-ingestion/config.json` and `hermes-attester/` in the state snapshot. Then the owner decides AC-0058.
 
 #### Handoff
 
