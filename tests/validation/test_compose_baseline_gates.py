@@ -6847,6 +6847,17 @@ class DTuneStageTwoTests(unittest.TestCase):
             "1.00", str(service["deploy"]["resources"]["reservations"]["cpus"])
         )
 
+    def test_node_exporter_skips_unused_veth_interfaces(self) -> None:
+        # Owner 2026-12-08: netclass over sysfs for ~193 veth devices made each
+        # scrape burst past the 1.0 CPU limit; dashboards filter veth anyway.
+        command = _compose_service(
+            "infra/06-observability/docker-compose.yml", "node-exporter"
+        )["command"]
+        self.assertIn("--collector.netclass.netlink", command)
+        # Source form: Compose turns $$ into the regex end anchor $.
+        self.assertIn("--collector.netclass.ignored-devices=^veth.*$$", command)
+        self.assertIn("--collector.netdev.device-exclude=^veth.*$$", command)
+
 
 if __name__ == "__main__":
     unittest.main()

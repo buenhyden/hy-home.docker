@@ -1,6 +1,6 @@
 ---
 title: "D-TUNE Service Settings Task"
-version: "0.2.1"
+version: "0.2.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-07"
+updated: "2026-12-08"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0045"
 parent_ids:
@@ -191,7 +191,8 @@ Inherited search conditions (`SEARCH_TUNING_INHERITED_REQUIREMENTS.md`):
 - **NuQ PostgreSQL:** `random_page_cost=4` and `effective_io_concurrency=16` for the HDD (D-STORAGE KEEP). They are `-c` arguments of the Compose `command`, so applying them is a recreate, not a reload (the stage 1 note said reload).
 - **Admission budget (D-OBS handoff, TSK-0044 E28):** a full HOME `compose-start` was refused at 10.2 of 10.0 CPUs. `airflow-dag-processor` reserved 2.0 CPU (owner decision 2026-11-06, a 1.65 CPU parse peak) against a 7-day maximum of 0.67 CPU (5-minute rate); the next largest gaps are 0.1–0.4. Decision (owner: "Reserve 1.0, keep the limit"): reservation 1.0, CPU limit unchanged. The reservation counts for admission at once (the rendered model), so a full start now sums to 9.20 of 10.0 CPUs and 25.4 of 27.3 GiB with every UI running.
 - **Airflow health checks, root cause of the triggerer throttling:** `airflow-triggerer` was throttled in 1,421 of 20,452 periods in an hour although its busiest minute in 6 h was 0.15 CPU. One `airflow jobs check` costs 4.3–4.5 CPU-s (cgroup `usage_usec`), and in an idle 60 s window the triggerer used 5.48 CPU-s, so the 60 s check is about 87 % of its CPU (305 CPU-s/h). The dag-processor runs the same check (about 12 % of its 2,226 CPU-s/h); the worker's `celery inspect ping` costs 5.6–6.5 CPU-s every 15 s, most of its 713 CPU-s/h. The scheduler and API server use HTTP `/health` and cost nothing; Airflow 3.4.0 has no such endpoint for the other three. Decision (owner: "Worker 120 s, others 300 s"): the same checks, worker every 120 s with 3 retries (unhealthy after about 6 min), triggerer and dag-processor every 300 s with 2 retries (about 10 min), `start_period` 120 s with `start_interval` 5 s so startup is not slower.
-- **Still open:** `node-exporter` throttled 11,101 periods in 24 h. The `dev-pg` planner values wait for W2 (#1496 edits the same Compose file). The Crawl4AI `static` deadline, the load profiles and the before/after comparison (T03 load, T06) remain.
+- **`node-exporter` throttling, root cause:** at its 1.0 CPU limit it averages about 2 % of a CPU (2,657 CPU-s in 33.8 h) but was throttled in 15,563 of 57,287 active periods, because a scrape (every 30 s, about 0.78 s) runs all collectors at once. The largest is `netclass` (about 0.5 s in production, 0.27 s alone), which reads sysfs attributes for each of 260 interfaces, 193 of them Docker `veth` devices that the dashboards already filter out (`device!~"(veth|azv|lxc).*"`) and no alert uses. A temporary second exporter inside the running container (loopback port, `netclass` and `netdev` only, stopped after) measured: netlink alone 0.04–0.065 s, `veth` excluded 0.055–0.08 s, both 0.017–0.031 s; `node_network_*` series 9,359 → 2,411 with `veth` excluded, and netlink emits the same metric names and values as sysfs. Decision (owner: "Approve: netlink + veth excluded"): `--collector.netclass.netlink`, and `^veth.*$` excluded from `netclass` and `netdev`. `processes` (about 0.5 s) stays: dashboards use `node_processes_*`.
+- **Still open:** The `dev-pg` planner values wait for W2 (#1496 edits the same Compose file). The Crawl4AI `static` deadline, the load profiles and the before/after comparison (T03 load, T06) remain.
 
 ###### Lifecycle Events
 
@@ -224,6 +225,8 @@ Inherited search conditions (`SEARCH_TUNING_INHERITED_REQUIREMENTS.md`):
 | E10 | AC-0059 | W58 | automated | Branch `feat/d-tune-stage2` from `22be8e341`; tests written first and run RED | Python 3.12 (.venv) unittest, compose validation, hardening, `sync-update-ledger.sh --write`, operations catalog, tech-stack check | `python -m unittest tests.validation.test_compose_baseline_gates`; `bash scripts/validation/validate-docker-compose.sh`; `bash scripts/hardening/check-all-hardening.sh` | 0 | PASS | `DTuneStageTwoTests` 3 tests; ledger re-bound 16 rows for the two Compose files; inventory rows for `airflow-dag-processor` (Resources) and `firecrawl-rabbitmq` (Env) refreshed | true | - |
 | E11 | AC-0059 | W58 | observation | HOME, 2026-12-08 19:58–20:1x KST, read-only | Prometheus (cAdvisor), `docker exec` cgroup `cpu.stat`, each service's own health-check command | throttled and total periods over 1 h; `usage_usec` around two runs of each check; an idle 60 s window | 0 | PASS | Triggerer 1,421/20,452 periods, max 1-minute 0.15 CPU, check 4,304–4,494 ms CPU, 5,480 ms in 60 s idle; worker ping 5,594–6,466 ms CPU at 15 s; CPU-s/h: dag-processor 2,226, worker 713, triggerer 305, scheduler 166, apiserver 24 | true | - |
 | E12 | AC-0059 | W58 | automated | Branch `perf/airflow-health-check-cost` from `67812b947`; the existing interval test updated first and run RED | Python 3.12 (.venv) unittest, compose validation, hardening, `sync-update-ledger.sh --write`, operations catalog | `python -m unittest tests.validation.test_compose_baseline_gates` | 0 | PASS | Worker 120 s / 3, triggerer and dag-processor 300 s / 2, `start_interval` 5 s; ledger re-bound 8 rows | true | - |
+| E13 | AC-0059 | W58 | observation | HOME, 2026-12-08 22:00 KST, read-only on configuration; temporary loopback exporter processes inside `node-exporter`, stopped after | cgroup `cpu.stat`, `/metrics` collector durations, `scrape_duration_seconds`, a second `node_exporter` with `--collector.disable-defaults` | four variants of `netclass`/`netdev` flags, three to six scrapes each; metric-name diff sysfs vs netlink | 0 | PASS | `netclass` 0.25–0.30 s → 0.017–0.031 s with netlink and `veth` excluded; series 9,359 → 2,411; identical metric names; afterwards only the production process runs | true | - |
+| E14 | AC-0059 | W58 | automated | Branch `perf/node-exporter-netclass` from `2e901698f`; test written first, RED without the Compose change | Python 3.12 unittest, compose validation, hardening, `sync-update-ledger.sh --write`, operations catalog, supply-chain check | `python3 -m unittest tests.validation.test_compose_baseline_gates.DTuneStageTwoTests` | 0 | PASS | 4 tests; ledger re-bound 13 rows; all four infra gates pass | true | - |
 
 ##### Resolution Links
 
@@ -248,7 +251,7 @@ None: no earlier non-PASS row.
 - Stage 2 after t1: merge and apply #1504 per service with approval; decide the gated proposals; measure load profiles (normal, limited concurrency, large response, queue saturation) and request latency; before/after comparison; closure.
 - 2026-12-07: the CPU raise is live (E06). airflow-triggerer had an unplanned restart at 2026-12-06T16:03:12Z: no OOM, and its log was silent from 15:55:43Z. Watch whether it recurs at 1.0 CPU.
 - 2026-12-07: the D-STORAGE placement decision is KEEP on HDD (TSK-0041), so proposals 3 and 4 proceed with the HDD values `random_page_cost` 4 and `effective_io_concurrency` 16.
-- 2026-12-08 (stage 2, AC-0059): after this source merges, three applies, each with owner approval and after the D-STORAGE t1 window (2026-12-09 02:45 KST): `firecrawl-rabbitmq` recreate (Firecrawl queue drained first), `firecrawl-nuq-postgres` recreate (no running Firecrawl job), and nothing for `airflow-dag-processor` for its reservation (it only counts for admission). The Airflow health-check intervals apply with a recreate of `airflow-worker`, `airflow-triggerer` and `airflow-dag-processor`, one at a time with no running task (also owner approval after the t1 window). Rollback: revert the source and recreate. Then measure the throttling and the planner effect against E07 and E09.
+- 2026-12-08 (stage 2, AC-0059): after this source merges, three applies, each with owner approval and after the D-STORAGE t1 window (2026-12-09 02:45 KST): `firecrawl-rabbitmq` recreate (Firecrawl queue drained first), `firecrawl-nuq-postgres` recreate (no running Firecrawl job), and nothing for `airflow-dag-processor` for its reservation (it only counts for admission). The Airflow health-check intervals apply with a recreate of `airflow-worker`, `airflow-triggerer` and `airflow-dag-processor`, one at a time with no running task (also owner approval after the t1 window). The `node-exporter` collector flags apply with a recreate of `node-exporter` (owner approval; a gap of one or two scrapes). Rollback: revert the source and recreate. Then measure the throttling and the planner effect against E07 and E09.
 
 #### Handoff
 

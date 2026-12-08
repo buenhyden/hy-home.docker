@@ -591,6 +591,13 @@ services:
       - '--collector.tcpstat'
       - '--collector.filesystem.mount-points-exclude=^/(dev|proc|sys|var/lib/docker/.+|var/lib/containers/storage/.+)($$|/)'
       - '--collector.textfile.directory=/textfile'
+      # netclass read sysfs files for each of ~260 interfaces (193 Docker veth)
+      # every scrape: ~0.27 s, the main cause of the throttling. Netlink and
+      # skipping veth, which dashboards already filter out, cut it to ~0.025 s
+      # and node_network_* from 9,359 to 2,411 series (SPEC-0276-TSK-0045).
+      - '--collector.netclass.netlink'
+      - '--collector.netclass.ignored-devices=^veth.*$$'
+      - '--collector.netdev.device-exclude=^veth.*$$'
 
     volumes:
       - '/:/host/root:ro,rslave'
