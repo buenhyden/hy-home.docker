@@ -1,6 +1,6 @@
 ---
 title: "D-OBS Search Observation Task"
-version: "0.2.14"
+version: "0.2.15"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -154,6 +154,7 @@ The state classification is in the T01 table. Isolated restore (2026-12-06 03:35
 | E24 | AC-0058 | W57 | observation | HOME, 2026-12-08 16:03 KST, owner ran `install-attester.sh` from `origin/main` `e2349ab82` (#1559) | systemd, node-exporter textfile, Prometheus query API | `sudo bash …/deploy/install-attester.sh`; read `hermes_attester.prom`; query `hermes_attester_last_run_success` | 0 | PASS | Release `e2349ab8…` (previous `7451a425…` kept); post-install run clean (`attested 0`, `rejected 0`); file root 0644 with success 1 and a timestamp; Prometheus scrapes it under `job="node-exporter"`. The alert rules load only with the Prometheus recreate (G1) | true | - |
 | E25 | AC-0058 | W57 | automated | Branch `feat/pipeline-backup-config-state` from `e2349ab82`; test written first and run RED | Python 3.12 (.venv) unittest, shellcheck, `docker compose config`, a throwaway network-less restic container | `python -m unittest tests.validation.test_compose_baseline_gates`; `ls` of the two new sources inside `restic` | 0 | PASS | `config.json` included and the live `workflow/blog-ingestion/data` forbidden as a file copy; `/var/lib/hermes-attester` mounted read-only without host-path creation and listed; no `/etc/hermes-attester` read. The container (root, `DAC_OVERRIDE`) reads the 10001-owned 0600 config and the `state` and `evidence` folders. promtool cases still pass after the rename | true | - |
 | E26 | AC-0058 | W57 | automated | Branch `feat/pipeline-backup-config-state`; Hermes moved the runs to 06:40, 07:00 and 07:20 KST (blog-data relay, 2026-12-08); fixture case written first and run RED | promtool (cached image), Prometheus query API, `sync-update-ledger.sh` | `python -m unittest tests.validation.test_compose_baseline_gates.ContainerThrottleAlertNativeTests tests.lib.supply_chain.test_update_gates`; the new expression on live data | 0 | PASS | A DevOps outcome at 06:45 KST no longer fires (the old 07:00 KST window would have); the window opens at 06:40 KST with the 08:30 KST deadline kept. Live: `devops`, `news` still match (no result today). The ledger re-binds the three restic rows to the changed Compose file | true | - |
+| E27 | AC-0058 | W57 | automated | Branch `fix/compose-start-blocked-reason` from `3fa8d0919`; owner approval "compose-start BLOCKED 이유 출력 수정 승인" after G1 returned a bare `BLOCKED` twice (16:4x KST, and 17:45 KST with k3d stopped); test written first and run RED | Python 3.12 (.venv) unittest, ruff, script manifest | `python -m unittest tests.lib.ops.test_compose_start` | 0 | PASS | `up` now prints `{"reason": <code>, "result": "BLOCKED"}`: a fixed lowercase code such as `cpus_budget_exceeded` is named, other text is reduced to the exception class. The G1 recreate stays pending until the reason is read | true | - |
 
 ##### Resolution Links
 
