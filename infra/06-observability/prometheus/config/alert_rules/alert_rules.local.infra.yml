@@ -191,7 +191,7 @@ groups:
       # (SPEC-0276 TSK-0044 W57). The latest 07:00 KST boundary is 22:00 UTC;
       # 90 minutes after it, a job with no outcome of any kind since then fires
       # and keeps firing until it reports or the next boundary passes.
-      - alert: HermesResearchNoRunToday
+      - alert: HermesResearchNoResultToday
         expr: |
           max by (job_kind) (last_over_time(hermes_research_last_outcome_timestamp_seconds[8d]))
             < scalar(vector(time() - (time() - 79200) % 86400))

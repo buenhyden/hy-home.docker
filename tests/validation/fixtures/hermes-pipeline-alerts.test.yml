@@ -13,10 +13,10 @@ tests:
     values: 79500x150
   alert_rule_test:
   - eval_time: 23h20m
-    alertname: HermesResearchNoRunToday
+    alertname: HermesResearchNoResultToday
     exp_alerts: []
   - eval_time: 23h40m
-    alertname: HermesResearchNoRunToday
+    alertname: HermesResearchNoResultToday
     exp_alerts:
     - exp_labels:
         severity: warning
@@ -27,7 +27,7 @@ tests:
         description: 'Hermes news 작업이 오늘 07:00 KST 이후 아무 결과(submitted, blocked, gateway_error 등)도 보내지 않았습니다. 서버 B에서 이 job의 cron 실행 여부와 실행 기록을 확인하세요.'
         runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
   - eval_time: 24h50m
-    alertname: HermesResearchNoRunToday
+    alertname: HermesResearchNoResultToday
     exp_alerts:
     - exp_labels:
         severity: warning

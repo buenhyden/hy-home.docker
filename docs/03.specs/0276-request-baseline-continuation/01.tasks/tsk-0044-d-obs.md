@@ -1,6 +1,6 @@
 ---
 title: "D-OBS Search Observation Task"
-version: "0.2.12"
+version: "0.2.13"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -54,7 +54,7 @@ On 2026-12-06 (KST) the owner entered the v13 package prompt `prompts/docker/07_
 
 ###### W57 Research pipeline protection (2026-12-08)
 
-The analysis of the Hermes → n8n → Gateway → Attester → receiver → Vault pipeline found that the Gateway SQLite (ACK state, later the delivery decision) was in no backup set, that Attester failures were only in journald, and that news (last outcome 12-04) and DevOps (12-06) had stopped without a same-day signal. `hyhome-backup.sh` now streams the Gateway's own online `backup` out of the container, checks it read-only on the host and keeps it only when sound; `hermes-attester.service` writes `hermes_attester.prom` after every run through `ExecStopPost=+`; three alerts cover a job with no 07:00 KST outcome by 08:30 KST and a failing or stopped Attester. Gateway metrics for unsigned and unacknowledged age stay with blog-data (analysis #2).
+The analysis of the Hermes → n8n → Gateway → Attester → receiver → Vault pipeline found that the Gateway SQLite (ACK state, later the delivery decision) was in no backup set, that Attester failures were only in journald, and that news (last outcome 12-04) and DevOps (12-06) had sent no result for days without a same-day signal. Correction (Hermes, 2026-12-08 16:xx KST): both jobs stayed active and ran daily; the 12-08 runs ended before calling `submit_research_report` (news: no source text after 14 searches; DevOps: a Bash EOF while writing the report), so no outcome reached A. The alert was therefore renamed `HermesResearchNoResultToday` before its rules were loaded. `hyhome-backup.sh` now streams the Gateway's own online `backup` out of the container, checks it read-only on the host and keeps it only when sound; `hermes-attester.service` writes `hermes_attester.prom` after every run through `ExecStopPost=+`; three alerts cover a job with no 07:00 KST outcome by 08:30 KST and a failing or stopped Attester. Gateway metrics for unsigned and unacknowledged age stay with blog-data (analysis #2, blog-data SPEC-0169). At blog-data's request (RUN-0008 1.5.0) the state snapshot also keeps the Gateway `config.json` and the Attester `state` and `evidence` with the same night's copy; the Attester signing key stays out (owner "Go ahead (Recommended)", 2026-12-08).
 
 ###### T01 Observation inventory (observed 2026-12-06 03:20–03:55 UTC)
 
@@ -150,7 +150,9 @@ The state classification is in the T01 table. Isolated restore (2026-12-06 03:35
 | E20 | AC-0058 | W57 | observation | HOME, 2026-12-08 15:26:52 KST, owner-approved live backup run ("Both #1 and #3") | the exact new block with the host `running` helper, into a private 0700 scratch folder | `staging=<scratch> bash` on the block | 0 | PASS | Copy kept, `integrity_check` ok, `user_version` 6, 89 reports, 88 attestations, 696 Exports, 583 Export files, 0 deferrals (same counts as TSK-0052 E11) | true | - |
 | E21 | AC-0058 | W57 | observation | The E20 copy placed in a new folder (restore drill) | Gateway image `95320feb…` in a throwaway `--network none` container | `node:sqlite` open and the Gateway's own `checkSequences` | 0 | PASS | integrity ok, `checkSequences` ok, 89/88/696. A read-only open of a WAL copy fails (needs `-shm`), so a restore uses a writable data folder | true | - |
 | E22 | AC-0058 | W57 | automated | Branch `feat/pipeline-backup-and-alerts` from `4af454f91`; test written first and run RED (no `ExecStopPost`) | Python unittest in the workload | `python3 -m unittest tests.test_deploy_units` | 0 | PASS | The command, unescaped as systemd does, writes `hermes_attester.prom` atomically (0644, no temporary left) with success 1 or 0 and a timestamp | true | - |
-| E23 | AC-0058 | W57 | automated | Branch `feat/pipeline-backup-and-alerts` from `4af454f91`; fixture written first and run RED (rules missing); live series | promtool (cached image), Prometheus query API | `python -m unittest tests.validation.test_compose_baseline_gates.ContainerThrottleAlertNativeTests`; the new expression on live data at 15:3x KST | 0 | PASS | `HermesResearchNoRunToday` silent before 08:30 KST and firing after it until the job reports; `HermesAttesterFailing` after 30 min of failures; `HermesAttesterNotRunning` on a stale or absent timestamp. Live: `devops`, `news` match, `business_ideas` does not | true | - |
+| E23 | AC-0058 | W57 | automated | Branch `feat/pipeline-backup-and-alerts` from `4af454f91`; fixture written first and run RED (rules missing); live series | promtool (cached image), Prometheus query API | `python -m unittest tests.validation.test_compose_baseline_gates.ContainerThrottleAlertNativeTests`; the new expression on live data at 15:3x KST | 0 | PASS | `HermesResearchNoResultToday` silent before 08:30 KST and firing after it until the job reports; `HermesAttesterFailing` after 30 min of failures; `HermesAttesterNotRunning` on a stale or absent timestamp. Live: `devops`, `news` match, `business_ideas` does not | true | - |
+| E24 | AC-0058 | W57 | observation | HOME, 2026-12-08 16:03 KST, owner ran `install-attester.sh` from `origin/main` `e2349ab82` (#1559) | systemd, node-exporter textfile, Prometheus query API | `sudo bash …/deploy/install-attester.sh`; read `hermes_attester.prom`; query `hermes_attester_last_run_success` | 0 | PASS | Release `e2349ab8…` (previous `7451a425…` kept); post-install run clean (`attested 0`, `rejected 0`); file root 0644 with success 1 and a timestamp; Prometheus scrapes it under `job="node-exporter"`. The alert rules load only with the Prometheus recreate (G1) | true | - |
+| E25 | AC-0058 | W57 | automated | Branch `feat/pipeline-backup-config-state` from `e2349ab82`; test written first and run RED | Python 3.12 (.venv) unittest, shellcheck, `docker compose config`, a throwaway network-less restic container | `python -m unittest tests.validation.test_compose_baseline_gates`; `ls` of the two new sources inside `restic` | 0 | PASS | `config.json` included and the live `workflow/blog-ingestion/data` forbidden as a file copy; `/var/lib/hermes-attester` mounted read-only without host-path creation and listed; no `/etc/hermes-attester` read. The container (root, `DAC_OVERRIDE`) reads the 10001-owned 0600 config and the `state` and `evidence` folders. promtool cases still pass after the rename | true | - |
 
 ##### Resolution Links
 
@@ -163,7 +165,7 @@ None: no earlier non-PASS row.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0048 | accept | accepted | E01,E02,E03,E04,E05,E06,E07,E08 | #criterion-decisions | @buenhyden | @buenhyden | - |
-| AC-0058 | accept | pending | E19,E20,E21,E22,E23 | #remaining-conditions | - | @buenhyden | - |
+| AC-0058 | accept | pending | E19,E20,E21,E22,E23,E24,E25 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -181,7 +183,7 @@ None: no earlier non-PASS row.
 - Done 2026-12-06 08:55 UTC (E11): `HostStorageDiskLow` (E09) is live after a Prometheus rule reload from the merged main checkout (`docker exec prometheus wget -qO- --post-data='' http://127.0.0.1:9090/-/reload`; no recreate, no measurement impact).
 - Done 2026-12-06 09:16:50 UTC (E12–E14, PR #1524): the fix for E10 is live — `openclaw-otlp` and `hermes-otlp` now use `gateway-machine-chain@file` (rate limit only), so one 502 on a low-volume OTLP route can no longer open the shared breaker, and Traefik no longer retries an OTLP POST (the exporters retry themselves). The optional `serversTransport` idle timeout was not set: Alloy's server idle timeout was not verified from its official docs, and the breaker removal alone stops the 503 window.
 - 2026-12-06: the owner accepted AC-0048 in this chat ("AC-0048(D-OBS 1단계) 판정 승인"); the stage-2 and apply items above stay open with their owners.
-- AC-0058 (W57) apply, in order: the owner runs `install-attester.sh` from the merged main checkout (installs the unit with the result line); Prometheus picks up the rules at the observation-selection recreate (G1) or a rule reload; the next nightly `hyhome-backup` run (12-09 03:51 KST) must show `blog-ingestion.sqlite3` in the state snapshot. Then the owner decides AC-0058.
+- AC-0058 (W57) apply, in order: done 16:03 KST (E24), the owner ran `install-attester.sh`; Prometheus picks up the rules at the observation-selection recreate (G1) or a rule reload; the next nightly `hyhome-backup` run (12-09 03:51 KST) must show `blog-ingestion.sqlite3`, `workflow/blog-ingestion/config.json` and `hermes-attester/` in the state snapshot. Then the owner decides AC-0058.
 
 #### Handoff
 

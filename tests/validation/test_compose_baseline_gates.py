@@ -2058,6 +2058,8 @@ class BackupContractTests(unittest.TestCase):
             "ai/comfyui/models",
             "workflow/airflow/logs",
             "workflow/airflow/airflow-valkey",
+            # The live Gateway SQLite comes from its online backup (W57).
+            "workflow/blog-ingestion/data",
         )
         # SeaweedFS needle and master trees are read live on purpose: needles
         # are append-only and the filer metadata export is taken first (S06).
@@ -2280,6 +2282,29 @@ class BackupContractTests(unittest.TestCase):
             self.assertTrue(
                 root["secrets"][name]["file"].startswith("./secrets/backup/"), name
             )
+
+    def test_state_set_carries_the_gateway_config_and_attester_state(self) -> None:
+        # SPEC-0276 TSK-0044 W57 (blog-data RUN-0008): the Gateway config and
+        # the Attester cursor and evidence are kept with the same night's
+        # Gateway copy. The Attester signing key stays outside the backup.
+        include = (ROOT / RESTIC_DIR / "sets/state-include.txt").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("\nworkflow/blog-ingestion/config.json\n", include)
+        service = _compose_service(RESTIC_COMPOSE, "restic")
+        mount = [
+            volume
+            for volume in service["volumes"]
+            if isinstance(volume, dict)
+            and volume["target"] == "/src/state/hermes-attester"
+        ]
+        self.assertEqual(1, len(mount))
+        self.assertEqual("/var/lib/hermes-attester", mount[0]["source"])
+        self.assertIs(True, mount[0]["read_only"])
+        self.assertIs(False, mount[0]["bind"]["create_host_path"])
+        script = (ROOT / RESTIC_DIR / "backup.sh").read_text(encoding="utf-8")
+        self.assertIn('echo /src/state/hermes-attester >>"$list"', script)
+        self.assertNotIn("/etc/hermes-attester", script)
 
     def test_state_set_carries_the_pgbackrest_repository_offsite(self) -> None:
         # Owner decision 2026-09-25: pgBackRest reaches R2 inside the state
