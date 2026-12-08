@@ -6733,7 +6733,11 @@ class ContainerThrottleAlertNativeTests(unittest.TestCase):
             / "infra/06-observability/prometheus/config/alert_rules"
             / "alert_rules.local.infra.yml"
         )
-        for name in ("container-throttle-alerts", "logrotate-alerts"):
+        for name in (
+            "container-throttle-alerts",
+            "logrotate-alerts",
+            "hermes-pipeline-alerts",
+        ):
             with self.subTest(cases=name):
                 self._promtool(
                     image, rules, ROOT / f"tests/validation/fixtures/{name}.test.yml"
