@@ -6858,6 +6858,14 @@ class DTuneStageTwoTests(unittest.TestCase):
         self.assertIn("--collector.netclass.ignored-devices=^veth.*$$", command)
         self.assertIn("--collector.netdev.device-exclude=^veth.*$$", command)
 
+    def test_crawl4ai_chromium_has_a_writable_config_home(self) -> None:
+        # Owner 2026-12-08: without it full Chromium's crash handler exits
+        # ("--database is required") and every cold start pays a failed launch.
+        tmpfs = _compose_service("infra/08-ai/crawl4ai/docker-compose.yml", "crawl4ai")[
+            "tmpfs"
+        ]
+        self.assertIn("/home/appuser/.config:uid=999,gid=999,mode=0700", tmpfs)
+
 
 if __name__ == "__main__":
     unittest.main()
