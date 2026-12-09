@@ -1,6 +1,6 @@
 ---
 title: "연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송"
-version: "1.3.0"
+version: "1.4.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -113,7 +113,34 @@ W3 뒤의 n8n(정확한 이미지와 버전은 [n8n Compose](../../docker-compos
 
 Gmail 라벨 수신(`gmail-ingestion`)과 알림 메일 송신은 서로 다른 흐름과 자격이며, 발송 목적으로 Gmail이나 Publisher에 Gateway ingest를 추가하지 않습니다.
 
-원장 데이터베이스를 백업에서 복원했다면 두 채널의 `enabled`를 끄고, 사라진 `sent` 행과 실제 발송 기록을 대조한 뒤 켭니다. `unknown`은 자동으로 다시 보내지 않습니다.
+##### Restore: hold, drain, fence
+
+복원(Gateway 또는 원장 데이터베이스)에는 외부 송신 차단(hold), 진행 중 작업 정리(drain), 이전 실행 세대의 재호출 차단(fence), 복원 세대 식별자, 독립 검토가 필요합니다. 채널 표의 `enabled=false`가 hold이고, `generation`이 세대 식별자입니다. 원장 행은 claim 때의 채널 세대를 기록하고, 모든 제공자 호출 직전 단계인 `Mark Sending`은 채널이 `enabled`이고 `행.generation = 채널.generation`일 때만 `claimed`→`sending`으로 바꿉니다. 행이 없으면 흐름은 제공자 node에 닿지 않고(`Join Message`가 `Mark Sending`이 바꾼 행만 통과시킴) 원장 행을 그대로 둡니다. 이전 세대의 `claimed` 행은 새 세대의 다음 실행이 목록에서 다시 만나는 즉시 새 세대로 다시 claim합니다. 이 차단은 새 제공자 호출만 막습니다. 이미 `Mark Sending`을 지난 호출은 되돌릴 수 없으므로 아래 2단계로 끝나기를 기다립니다.
+
+1. **hold와 세대 증가(채널마다 한 문장)**. 복원 시작 때 실행합니다.
+
+   ```sql
+   UPDATE research_mail.email_channel SET enabled = false, generation = generation + 1, updated_at = now() WHERE channel = 'email';
+   UPDATE research_mail.telegram_channel SET enabled = false, generation = generation + 1, updated_at = now() WHERE channel = 'telegram';
+   ```
+
+   흐름도 비활성화합니다. 실행 중이던 작업이 `Mark Sending`에 닿으면 차단되어 제공자 호출이 0입니다.
+2. **drain**. n8n 실행 중 목록이 비고 `executionTimeout`(300초)이 지날 때까지 기다립니다. 그 사이 `sending`이던 행은 제공자 결과가 도착해 `sent`·`failed`·`deferred`로 바뀔 수 있습니다.
+3. **이전 세대의 `sending` 정리(reconcile)**. 실행이 끝난 뒤에도 `sending`인 이전 세대 행은 제공자가 받았는지 알 수 없으므로 `unknown`으로 바꿉니다. 자동 재전송은 없습니다. 이메일:
+
+   ```sql
+   UPDATE research_mail.delivery_ledger l
+   SET state = 'unknown', reason = 'restore_reconcile', updated_at = now()
+   FROM research_mail.email_channel c
+   WHERE l.channel = 'email' AND c.channel = 'email' AND l.state = 'sending' AND l.generation < c.generation
+   RETURNING l.report_id::text AS report_id, l.state;
+   ```
+
+   Telegram은 `email`을 `telegram`으로 바꿔 같은 문장을 실행합니다(`telegram_channel`).
+4. **대조 뒤 재개**. 원장 `sent`·`unknown` 행을 제공자 기록(SMTP 서버 수신 기록, Telegram 채팅)과 대조해 `unknown`마다 소유자가 결과를 정합니다. Gateway를 복원했다면 채널 `last_seq`와 `activated_at`도 8단계처럼 다시 정합니다. 복원된 Gateway에 더 이상 없는 이전 세대 `claimed` 행은 커서를 붙잡으므로 대조 뒤 `not_eligible`로 바꿉니다. 끝나면 채널마다 `UPDATE research_mail.<채널>_channel SET enabled = true WHERE channel = '<채널>';`로 재개하고 흐름을 활성화합니다.
+5. **독립 검토**. 재개 전에 위 대조 결과(채널별 `sent`·`unknown` 수, 복원 세대 값, 제공자 기록)를 복원 작업자가 아닌 검토자가 확인합니다. 이 저장소의 시험은 정의·격리 복원 시험이며 이 검토를 대신하지 않습니다.
+
+원장 데이터베이스를 백업에서 복원했다면 행이 사라졌을 수 있으므로(복원 지점 이후의 `sent`·`sending`·`unknown` 행이 없습니다) 위 1단계로 두 채널을 hold한 채 두고, 제공자 기록과 대조하기 전에는 재개하지 않습니다. 복원된 `enabled=true`·세대 값을 믿지 않고 1단계를 다시 실행해 세대를 올립니다. 대조 전에 켜면 이미 보낸 보고서를 같은 `delivery_seq` 범위에서 다시 claim해 중복 발송할 수 있습니다. `unknown`은 자동으로 다시 보내지 않습니다.
 
 #### Checks
 
