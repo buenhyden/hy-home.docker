@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Usage Guide"
-version: "2.5.0"
+version: "2.5.1"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
@@ -103,7 +103,7 @@ SearXNG는 HOME의 공유 메타검색 서비스다. 컨테이너는 internal `s
   htpasswd(`traefik_searxng_api_htpasswd`, `INFRA-008`)가 사용자 이름을 `X-Searxng-Consumer`로
   넘기고 자격은 지운다. Traefik은 gate에 `searxng_api_ingress_net`(gate 고정 주소 `10.250.55.2`)으로
   닿고, gate는 `search_net` 소비자로 SearXNG를 부른다.
-- `searxng-gate`: 전체 분당 15회·burst 6·동시 3을 모든 소비자가 나누고, 그 안에서 `hermes` 분당 9회·burst 4·동시 2, `openclaw`(전환 중인 `searxng-api`와 그 밖의 사용자 포함) 분당 6회·burst 2·동시 1(소유자 결정 2026-12-06, 6:4), 한 번 호출·15초 기한·재시도 없음. 예산을 넘는 검색은 소비자 예산과 전체 예산 양쪽의 token과 동시 자리를 최대 6초(소비자당 4건) 기다린 뒤에도 안 되면 429 `DEFERRED`를 받는다. 거부 본문 `detail`이 한도 종류(`consumer_rate`·`consumer_concurrency`·`global_rate`·`global_concurrency`·`admission_queue_full`)를 밝히고, 로그에는 `limit=`·`retry_after=`와 거부를 포함한 모든 행에 `waited_ms=`가 남는다. 모든 응답의 `X-Diagnostic-Id`로 호출 쪽 프록시 로그와 gate 로그를 맞춘다.
+- `searxng-gate`: 전체 분당 15회·burst 6·동시 3을 모든 소비자가 나누고, 그 안에서 `hermes` 분당 7회·burst 3·동시 1, `openclaw`(그 밖의 사용자 포함) 분당 4회·burst 2·동시 1, 에이전트 풀(`claude-a`·`claude-b`·`codex-a`·`codex-b` 네 사용자가 한 버킷을 나눔) 분당 4회·burst 2·동시 1(소유자 결정 2026-12-06, 7:4:4), 한 번 호출·15초 기한·재시도 없음. 예산을 넘는 검색은 소비자 예산과 전체 예산 양쪽의 token과 동시 자리를 최대 6초(소비자당 4건) 기다린 뒤에도 안 되면 429 `DEFERRED`를 받는다. 거부 본문 `detail`이 한도 종류(`consumer_rate`·`consumer_concurrency`·`global_rate`·`global_concurrency`·`admission_queue_full`)를 밝히고, 로그에는 `limit=`·`retry_after=`와 거부를 포함한 모든 행에 `waited_ms=`가 남는다. 모든 응답의 `X-Diagnostic-Id`로 호출 쪽 프록시 로그와 gate 로그를 맞춘다.
   응답은 SearXNG JSON에 `search_status`, `engine_failures`, `error_contract`, `diagnostic_id`를 더한 것이다.
 - 자체 `searxng` profile로 선택하며 HOME 선택에 포함된다.
 

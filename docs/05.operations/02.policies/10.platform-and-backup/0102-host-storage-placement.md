@@ -1,13 +1,13 @@
 ---
 title: "Host Storage Placement Policy"
-version: "1.1.1"
+version: "1.1.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-06"
+updated: "2026-12-08"
 layer: "operations"
 artifact_id: "POL-0102"
 created: "2026-10-27"
@@ -148,7 +148,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - `docker info`의 Docker Root Dir와 containerd 설정의 `root`가 위 경로와 같은지 확인한다.
 - `docker volume inspect hy-home-infra_prometheus-data hy-home-infra_tempo-data`의 device가 SSD 경로인지 확인한다.
 - `df -h /`와 `HostSystemDiskLow` 경보 상태로 루트 여유 공간을 확인한다.
-- 쓰기율 측정은 `scripts/operations/storage-write-rate.py`의 collect/compare를 쓴다. collect는 실행 중인 모든 컨테이너를 기록하고 receipt(boot ID·컨테이너·image ID·장치·원본 sha256)를 남긴다. compare는 재부팅·교체 컨테이너·쓰기 0·24시간 미만 창을 `DEFER`로 둔다.
+- 쓰기율 측정은 `scripts/operations/storage-write-rate.py`의 collect/compare를 쓴다. collect는 실행 중인 모든 컨테이너를 기록하고 receipt(boot ID·컨테이너·image ID·장치·원본 sha256)를 남긴다. compare는 재부팅·교체 컨테이너·쓰기 0·24시간 미만 창을 `DEFER`로 둔다. 수집기 3판(2026-12-08)은 장치별 기록 파일(`<label>.cgroup-devices.json`)을 더 남긴다. sysfs로 dm·파티션을 상위 디스크에 연결해 같은 쓰기를 두 번 세지 않고, 저장소마다 SSD·HDD 쓰기를 나누며, 컨테이너 밖 호스트 쓰기(`user.slice`, `system.slice`의 서비스, 나머지 미귀속)를 보고한다. compare의 `--rated-tbw-bytes`를 주면 정격 TBW 기준 잔여 연수가 배치 판정 기준(`binding_basis: rated_tbw`)이 되고, 마모 지표 기준은 `ssd_years_wear_indicator`로 함께 남는다. 2판 snapshot은 2판 회계(상한)로 비교한다.
 - dataset과 물리 장치 대조는 `python3 scripts/operations/storage-inventory.py`(읽기 전용, `--sizes`는 경로별 사용량)를 쓴다.
 
 ###### Stage 2 re-examination

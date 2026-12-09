@@ -40,7 +40,11 @@ $Cases = @(
   # The Hermes dashboard and its route are retired (SPEC-0276 TSK-0036).
   Case 'hermes/dashboard-retired' 'hermes' '/' @(404)
   # Optional profiles that do not run on HOME today.
-  foreach ($h in 'neo4j','opensearch','opensearch-dashboard','pushgateway','flower','open-notebook') {
+  foreach ($h in 'neo4j','pushgateway','flower') {
+    Case "$h/inactive" $h '/' @(404)
+  }
+  # Retired from HOME (OpenSearch) or moved to a LAB (open-notebook), SPEC-0276 TSK-0039.
+  foreach ($h in 'opensearch','opensearch-dashboard','open-notebook') {
     Case "$h/inactive" $h '/' @(404)
   }
   # Machine APIs with a wrong credential.
@@ -59,11 +63,13 @@ $Cases = @(
   Case 'file/blog-export.yml/blog-export-ack' 'blog-export' "/v1/exports/$Uuid/acks" @(401) 'POST'
   Case 'file/openclaw-otlp.yml/openclaw-otlp' 'otlp' '/v1/traces' @(401) 'POST'
   Case 'file/hermes-otlp.yml/hermes-otlp' 'hermes-otlp' '/v1/traces' @(401) 'POST'
+  Case 'file/blog-receiver-otlp.yml/blog-receiver-otlp' 'blog-receiver-otlp' '/v1/metrics' @(401) 'POST'
   # Hermes runs on B (SPEC-0276 TSK-0036): its webhook passes the source allowlist
   # and stops at n8n header authentication.
   Case 'file/hermes-webhook.yml/hermes-blog-ingestion-webhook' 'n8n' '/webhook/hermes-blog-ingestion' @(401,403) 'POST'
   # A-only routes: refused from B, also with a forged forwarded header.
   Case 'file/blog-export.yml/blog-attestation' 'blog-export' "/v1/ingestions/$Uuid/attestations" @(403) 'POST'
+  Case 'file/blog-export.yml/blog-attestation-defer' 'blog-export' "/v1/ingestions/$Uuid/deferrals" @(403) 'POST'
   Case 'file/blog-export.yml/blog-attestation-read' 'blog-export' '/v1/attestation-queue' @(403)
   Case 'forged-xff/blog-attestation-read' 'blog-export' '/v1/attestation-queue' @(403) 'GET' '' @{ 'X-Forwarded-For' = $A; 'X-Real-IP' = $A }
 )

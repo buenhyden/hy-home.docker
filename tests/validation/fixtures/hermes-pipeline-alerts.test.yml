@@ -1,0 +1,252 @@
+rule_files:
+- /rules/alert_rules.local.infra.yml
+evaluation_interval: 1m
+tests:
+# The window opens at 06:40 KST, 21:40 UTC (78000 s after the test epoch),
+# the earliest scheduled run. News has no outcome since the epoch; DevOps
+# reported at 06:45 KST and business at 07:05 KST. Nothing fires before
+# 08:30 KST (23:30 UTC); news fires after it and stays firing.
+- interval: 10m
+  input_series:
+  - series: hermes_research_last_outcome_timestamp_seconds{job_kind="news",outcome="submitted"}
+    values: 0x150
+  - series: hermes_research_last_outcome_timestamp_seconds{job_kind="business_ideas",outcome="submitted"}
+    values: 79500x150
+  - series: hermes_research_last_outcome_timestamp_seconds{job_kind="devops",outcome="submitted"}
+    values: 78300x150
+  alert_rule_test:
+  - eval_time: 23h20m
+    alertname: HermesResearchNoResultToday
+    exp_alerts: []
+  - eval_time: 23h40m
+    alertname: HermesResearchNoResultToday
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+        job_kind: news
+      exp_annotations:
+        summary: 'Hermes news 작업이 오늘 회차 결과를 아직 보내지 않음'
+        description: 'Hermes news 작업이 오늘 06:40 KST 이후 아무 결과(submitted, blocked, gateway_error 등)도 보내지 않았습니다. 서버 B에서 이 job의 cron 실행 여부와 실행 기록을 확인하세요.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+  - eval_time: 24h50m
+    alertname: HermesResearchNoResultToday
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+        job_kind: news
+      exp_annotations:
+        summary: 'Hermes news 작업이 오늘 회차 결과를 아직 보내지 않음'
+        description: 'Hermes news 작업이 오늘 06:40 KST 이후 아무 결과(submitted, blocked, gateway_error 등)도 보내지 않았습니다. 서버 B에서 이 job의 cron 실행 여부와 실행 기록을 확인하세요.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
+# The Attester fails every run: fire after 30 minutes, not on one failure.
+- interval: 5m
+  input_series:
+  - series: hermes_attester_last_run_success{job="node-exporter"}
+    values: 1 0x12
+  - series: hermes_attester_last_run_timestamp_seconds{job="node-exporter"}
+    values: 0+300x12
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: HermesAttesterFailing
+    exp_alerts: []
+  - eval_time: 40m
+    alertname: HermesAttesterFailing
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+        job: node-exporter
+      exp_annotations:
+        summary: 'Hermes Attester가 30분 넘게 실패 중'
+        description: 'hermes-attester.service의 최근 실행이 30분 넘게 모두 실패했습니다. 보고서가 서명되지 않고 대기합니다. journalctl -u hermes-attester.service로 오류를 확인하세요.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+  - eval_time: 40m
+    alertname: HermesAttesterNotRunning
+    exp_alerts: []
+
+# The timer stopped: the last run is older than 30 minutes.
+- interval: 5m
+  input_series:
+  - series: hermes_attester_last_run_success{job="node-exporter"}
+    values: 1x20
+  - series: hermes_attester_last_run_timestamp_seconds{job="node-exporter"}
+    values: 0x20
+  alert_rule_test:
+  - eval_time: 40m
+    alertname: HermesAttesterNotRunning
+    exp_alerts: []
+  - eval_time: 50m
+    alertname: HermesAttesterNotRunning
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+        job: node-exporter
+      exp_annotations:
+        summary: 'Hermes Attester 실행 기록이 30분 넘게 없음'
+        description: 'hermes_attester_last_run_timestamp_seconds가 30분 넘게 갱신되지 않았거나 없습니다. hermes-attester.timer 상태와 서비스의 ExecStopPost 결과 기록을 확인하세요.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
+# No result metric at all also fires.
+- interval: 5m
+  input_series:
+  - series: up{job="node-exporter"}
+    values: 1x20
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: HermesAttesterNotRunning
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+      exp_annotations:
+        summary: 'Hermes Attester 실행 기록이 30분 넘게 없음'
+        description: 'hermes_attester_last_run_timestamp_seconds가 30분 넘게 갱신되지 않았거나 없습니다. hermes-attester.timer 상태와 서비스의 ExecStopPost 결과 기록을 확인하세요.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
+# Series of three jobs arrive within 26 hours: silent. Once news series stop
+# for 26 hours only two remain and, after 30 minutes, the alert fires.
+- interval: 1h
+  input_series:
+  - series: hermes_research_last_outcome_timestamp_seconds{job_kind="news",outcome="submitted"}
+    values: 0x2 _x40
+  - series: hermes_research_last_outcome_timestamp_seconds{job_kind="devops",outcome="submitted"}
+    values: 0x40
+  - series: hermes_research_last_outcome_timestamp_seconds{job_kind="business_ideas",outcome="submitted"}
+    values: 0x40
+  alert_rule_test:
+  - eval_time: 20h
+    alertname: HermesResearchJobsMissing
+    exp_alerts: []
+  - eval_time: 30h
+    alertname: HermesResearchJobsMissing
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+      exp_annotations:
+        summary: 'Hermes 연구 job 지표가 26시간 동안 3개보다 적게 들어옴'
+        description: '최근 26시간 동안 hermes_research_last_outcome_timestamp_seconds 지표가 들어온 연구 job이 3개(news, devops, business_ideas)보다 적거나 하나도 없습니다. 빠진 job은 다른 연구 경보에서도 사라지므로 서버 B의 job 구성과 플러그인 OTLP 전송을 확인하세요. 오래된 결과 값은 HermesResearchNoResultToday가 다룹니다.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
+# No research series at all also fires.
+- interval: 5m
+  input_series:
+  - series: up{job="node-exporter"}
+    values: 1x20
+  alert_rule_test:
+  - eval_time: 40m
+    alertname: HermesResearchJobsMissing
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+      exp_annotations:
+        summary: 'Hermes 연구 job 지표가 26시간 동안 3개보다 적게 들어옴'
+        description: '최근 26시간 동안 hermes_research_last_outcome_timestamp_seconds 지표가 들어온 연구 job이 3개(news, devops, business_ideas)보다 적거나 하나도 없습니다. 빠진 job은 다른 연구 경보에서도 사라지므로 서버 B의 job 구성과 플러그인 OTLP 전송을 확인하세요. 오래된 결과 값은 HermesResearchNoResultToday가 다룹니다.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
+# Blog-data receiver run signal (SPEC-0276 TSK-0053). Healthy: each hourly
+# sample carries its own time as the success time and outcome 1, so nothing
+# fires.
+- interval: 1h
+  input_series:
+  - series: blog_receiver_last_success_timestamp_seconds{service_name="blog-data-receiver"}
+    values: 0+3600x80
+  - series: blog_receiver_last_outcome{service_name="blog-data-receiver"}
+    values: 1x80
+  alert_rule_test:
+  - eval_time: 60h
+    alertname: BlogReceiverRunStale
+    exp_alerts: []
+  - eval_time: 60h
+    alertname: BlogReceiverRunFailed
+    exp_alerts: []
+
+# Stale: signals keep arriving but the stored success time stays at the epoch
+# (a later run failed), so after 26 hours plus 30 minutes it fires.
+- interval: 1h
+  input_series:
+  - series: blog_receiver_last_success_timestamp_seconds{service_name="blog-data-receiver"}
+    values: 0x80
+  - series: blog_receiver_last_outcome{service_name="blog-data-receiver"}
+    values: 1 0x80
+  alert_rule_test:
+  - eval_time: 26h
+    alertname: BlogReceiverRunStale
+    exp_alerts: []
+  - eval_time: 28h
+    alertname: BlogReceiverRunStale
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+      exp_annotations:
+        summary: 'blog-data 수신기가 26시간 넘게 완료된 실행 신호를 보내지 않음'
+        description: 'blog_receiver_last_success_timestamp_seconds가 26시간 넘게 갱신되지 않았거나 없습니다. 서버 B에서 blog-data 수신기의 예약 실행과 최근 결과, signal_url과 token 파일 설정, Alloy blog_receiver 수신기의 401·403 여부를 확인하세요.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
+
+# Absent: the success series stops (runs do not complete); after 26 hours of
+# silence plus 30 minutes the absent branch fires. Nothing fires before.
+- interval: 1h
+  input_series:
+  - series: blog_receiver_last_success_timestamp_seconds{service_name="blog-data-receiver"}
+    values: 0 _x80
+  alert_rule_test:
+  - eval_time: 20h
+    alertname: BlogReceiverRunStale
+    exp_alerts: []
+  - eval_time: 30h
+    alertname: BlogReceiverRunStale
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+      exp_annotations:
+        summary: 'blog-data 수신기가 26시간 넘게 완료된 실행 신호를 보내지 않음'
+        description: 'blog_receiver_last_success_timestamp_seconds가 26시간 넘게 갱신되지 않았거나 없습니다. 서버 B에서 blog-data 수신기의 예약 실행과 최근 결과, signal_url과 token 파일 설정, Alloy blog_receiver 수신기의 401·403 여부를 확인하세요.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
+
+# No blog-receiver series at all fires too: a missing measurement is not a value.
+- interval: 1h
+  input_series:
+  - series: up{job="node-exporter"}
+    values: 1x40
+  alert_rule_test:
+  - eval_time: 28h
+    alertname: BlogReceiverRunStale
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+      exp_annotations:
+        summary: 'blog-data 수신기가 26시간 넘게 완료된 실행 신호를 보내지 않음'
+        description: 'blog_receiver_last_success_timestamp_seconds가 26시간 넘게 갱신되지 않았거나 없습니다. 서버 B에서 blog-data 수신기의 예약 실행과 최근 결과, signal_url과 token 파일 설정, Alloy blog_receiver 수신기의 401·403 여부를 확인하세요.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
+
+# Failed: the newest outcome is -1, so it fires after 5 minutes; a later
+# completed run (1) resolves it.
+- interval: 1h
+  input_series:
+  - series: blog_receiver_last_success_timestamp_seconds{service_name="blog-data-receiver"}
+    values: 0+3600x20
+  - series: blog_receiver_last_outcome{service_name="blog-data-receiver"}
+    values: 1 -1x5 1x14
+  alert_rule_test:
+  - eval_time: 3h
+    alertname: BlogReceiverRunFailed
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+        service_name: blog-data-receiver
+      exp_annotations:
+        summary: 'blog-data 수신기의 마지막 실행이 실패함'
+        description: 'blog_receiver_last_outcome이 -1입니다. 서버 B에서 blog-data 수신기의 마지막 실행 기록을 확인하세요. 다음 실행이 1 또는 0을 보내면 해소됩니다.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
+  - eval_time: 10h
+    alertname: BlogReceiverRunFailed
+    exp_alerts: []

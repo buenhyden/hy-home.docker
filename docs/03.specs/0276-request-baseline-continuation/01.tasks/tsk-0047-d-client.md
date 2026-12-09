@@ -1,6 +1,6 @@
 ---
 title: "D-CLIENT Windows Client Task"
-version: "0.1.4"
+version: "0.1.5"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-06"
+updated: "2026-12-07"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0047"
 parent_ids:
@@ -163,6 +163,7 @@ Windows and owner actions; none runs on A:
 | E04 | AC-0051 | W50 | automated | Draft branch `feat/d-client-webhook-cutover` | Python 3.12 unittest | `python -m unittest test_ingress_route test_export_route` (workload tests) | 0 | PASS | RED first: the route still listed `10.0.0.13/32`; GREEN after the change: 8 OK | true | - |
 | E05 | AC-0051 | W50 | automated | Both branches | interface checker, unittest, metadata, markdownlint | `check-interface-policy.py`; `test_compose_baseline_gates`; `check-document-metadata.py --mode check-changed --base-ref origin/main`; markdownlint | 0 | PASS | 0 violations; OK; 0 violations; 0 errors | true | - |
 | E06 | AC-0051 | W50 | observation | Official provider pages, 2026-12-06 | curl | the five pages linked in the free-credit table | 0 | PASS | terms as tabled | true | - |
+| E07 | AC-0051 | W50 | observation | HOME, 2026-12-07 02:42Z, after the owner-approved merge of #1506 | Traefik log, curl | Traefik file-provider reload; one POST from 192.168.0.13 to the webhook route | 0 | PASS | #1506 merged as `f54d1d6cc`; Traefik reloaded without errors; `infra/01-gateway/traefik/dynamic/hermes-webhook.yml` allows `HERMES_WEBHOOK_SOURCE_IP/32` only; the POST from .13 got 403 | false | - |
 
 ##### Resolution Links
 
@@ -184,6 +185,7 @@ None: no earlier non-PASS row.
 - The recommendations already sent to B (model re-pin, provider spend cap, DevOps-only 12-07 slot, the missing `submit_research_report` calls, retiring `hermes-report-structured-export`) come back as Windows evidence.
 - The Windows work order (items 1–13) is for the Hermes agent and the owner on .22; its results come back as evidence rows here.
 - Stage 2: the first eligible 07:00 KST submission matched end to end, the stub-test results from the Windows implementation, any owner-approved provider call, and the closure of HERMES-MOVE-H01.
+- 2026-12-07: #1506 is merged and applied (E07); HERMES-MOVE-H01's source allowlist item is closed. The next .22 submission is matched end to end in stage 2.
 
 #### Handoff
 
