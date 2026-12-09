@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.4.1"
+version: "0.4.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -325,6 +325,9 @@ These are named only; nothing is implemented for another owner:
 | E26 | AC-0057 | W56 | automated | Throwaway worktree at `origin/main` `706c41a1f` with the new test copied in | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.supply_chain.test_local_image_tags` | 1 | FAIL | Witnessed RED: `test_every_repository_build_is_never_pulled_from_a_registry` lists the 20 build services without `pull_policy: build` | true | - |
 | E27 | AC-0057 | W56 | automated | Branch `feat/upgrade-local-pull-policy` | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.supply_chain.test_local_image_tags` | 0 | PASS | 11 tests OK; the Compose model shows 22 builds, all `pull_policy: build`; ledger re-bound; supply-chain, version-contract, runtime-compatibility, Compose baseline, wiring and operations-catalog suites pass (counts in the PR) | true | E26 |
 | E28 | AC-0046 | W45 | observation | n8n sandbox 1.17.0 images (`n8n-sandbox-service-api`, `-runner-dind`, `-sandbox`) with their pinned index digests; official release `service/v1.17.0` published 2026-11-30T13:14:28Z (GitHub releases, re-queried 2026-12-06); Docker Hub tag push 13:04:51–13:13:15Z | Python 3.12 | `python -m scripts.lib.supply_chain.release_age_gate --candidate <candidate>` at 2026-12-06T10:49Z and with `--now 2026-12-07T13:14:29Z` | 0 | PASS | All three WAIT now and PASS after the soak, `eligible_after` 2026-12-07T13:14:28Z (22:14 KST), matching the W3 wave row. The `latest_published_at` 2026-12-04T08:17:34Z in `release-lookups.json` belongs to the newer `service/v1.18.0`, not to the 1.17.0 target, so it does not move the sandbox gate to 12-11; the record is correct and unchanged | false | - |
+| E29 | AC-0046 | W45 | automated | Branch `feat/n8n-3.4.4-bundle` after merging `main` `17f02446d` (merge `99d26c369`, ledger rebind `9523fe49e`), 2026-12-09 | Python 3.12 (.venv) | `python3 scripts/validation/check-operations-catalog.py` | 1 | FAIL | `service-inventory-drift`: the n8n and n8n-worker Env cells of `m0021-local-docker-service-consolidation.md` still list `OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS`, which the 3.4.4 bundle removed | true | - |
+| E30 | AC-0046 | W45 | automated | Same branch after dropping that name from the two Env cells (owner: "추가 허용 (Recommended)") | Python 3.12 (.venv) | `python3 scripts/validation/check-operations-catalog.py` | 0 | PASS | operations-catalog PASS; `validate-docker-compose.sh`, `check-all-hardening.sh`, `check-supply-chain-policy.py --check` and `check-interface-policy.py` also exit 0 | true | E29 |
+| E31 | AC-0046 | W45 | automated | Same branch; `sync-update-ledger.sh --write` re-bound 7 rows (hash-only); upstream `n8nio/n8n:3.4.4` pinned by digest, throwaway containers | Python 3.12 (.venv) unittest, docker | `python3 -m unittest tests.lib.supply_chain.test_ledger_rebind tests.lib.supply_chain.test_update_gates tests.validation.test_sec01_version_contract tests.lib.supply_chain.test_local_image_tags tests.validation.test_n8n_research_mail tests.lib.gate.test_github_workflow_contract tests.lib.test_surface_ownership`; then `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_research_mail.IsolatedImport` | 0 | PASS | 173 tests OK (3 integration-only skipped), then the research-mail flows import inactive into n8n 3.4.4 | true | - |
 
 ##### Resolution Links
 
