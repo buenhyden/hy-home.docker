@@ -1,6 +1,6 @@
 ---
 title: "D-WIKI Shared Provision Intake Task"
-version: "0.1.1"
+version: "0.1.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-06"
+updated: "2026-12-09"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0049"
 parent_ids:
@@ -75,7 +75,7 @@ No item is RECEIVED or AMBIGUOUS, so nothing is issued or prepared as a draft (n
 - **Validators**: `check-wiki-consumer.py`, `check-wiki-access.py` and `check-wiki-dispatch.py` all exit 0 at `7735eced0`.
 - **DB**: the dev-pg project manifest `infra/04-data/dev-db/pg/provision/hy-home-llm-wiki.json` (database `hy_home_llm_wiki_db`, schema `llm_wiki`, roles `hy_home_llm_wiki_{owner,migrator,runtime,reader}`, three password secret names) already exists and passed the isolated run (SPEC-0274 TSK-0002). A read-only catalog query on dev-pg found no database and no role matching `wiki`: nothing was issued. The project engine (`project.py`) and `scripts/operations/app-db-account.py` are the issue path once W-DATA confirms schema, extensions and pool.
 - **Qdrant**: collections and keys were not listed; the container has no HTTP client and listing needs the API key, which this task does not read. NOT_OBSERVED; the collection stays DEFERRED_FOR_MODEL_PROBE in any case.
-- **Telemetry**: the HOME Alloy config already uses OTLP ports 4317/4318 (default), 4319 (quality), 4320 (hermes), 4321 (openclaw) and 4322 (k8s). A Wiki receiver must take its own port and credential after a collision check (4323 is the next free number, not yet assigned) and must not borrow another consumer's receiver or token. The per-client pattern to copy is `infra/01-gateway/traefik/dynamic/{hermes,openclaw}-otlp.yml` (source allowlist, rate, body limit, bearer at Alloy).
+- **Telemetry**: the HOME Alloy config already uses OTLP ports 4317/4318 (default), 4319 (quality), 4320 (hermes), 4321 (openclaw), 4322 (k8s) and 4323 (blog-data Receiver run signal). A Wiki receiver must take its own port and credential after a collision check (4323 is assigned to the blog-data Receiver run signal by #1576; the Wiki port is chosen only after W-OPS is received, by an actual collision check) and must not borrow another consumer's receiver or token. The per-client pattern to copy is `infra/01-gateway/traefik/dynamic/{hermes,openclaw}-otlp.yml` (source allowlist, rate, body limit, bearer at Alloy).
 - **n8n Wiki dispatch**: `infra/07-workflow/n8n/workloads/wiki-dispatch/` holds the single 25-node workflow (`active: false`), `binding.json` and `dispatch_policy.py`; no Wiki workflow exists in the running n8n. It stays inactive until D-ACCEPT.
 
 ###### T03 Handoff to the Wiki owner (what Docker needs to issue)

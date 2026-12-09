@@ -1,6 +1,6 @@
 ---
 title: "연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송"
-version: "1.2.0"
+version: "1.3.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -105,11 +105,13 @@ W3 뒤의 n8n(정확한 이미지와 버전은 [n8n Compose](../../docker-compos
 | 4 | 원장 데이터베이스에 `ledger.sql` 적용, 두 채널 `enabled=false` | 표 생성, 행 없음 | 데이터베이스 삭제(발송 전이므로 영향 없음) |
 | 5 | 두 흐름을 비활성으로 import, SMTP·job별 bot·Postgres·`delivery_read` 자격 연결 | import 성공, `active:false` | workflow 삭제 |
 | 6 | Mailpit 수신자·시험 bot chat으로 수동 실행 각 1건 | 원장 `sent`, Mailpit 1건, 시험 chat 1건 | 시험 행 삭제, 수신자를 운영 값으로 바꾸기 전 상태 유지 |
-| 7 | Hermes 직접 발송 설정과 실제 수신자 대조, `email_destination`·`telegram_destination`에 운영 수신자 | 수신자 목록이 Hermes 설정과 같음 | 행 비활성 |
+| 7 | 소유자가 확인한 작업별 매핑(`job_id` → 수신 메일, `job_id` → bot·chat)을 `email_destination`·`telegram_destination`에 기록. 과거 Hermes 설정은 참고만 하고 동일성에 의존하지 않음 | 소유자 확인 기록과 행이 일치, 매핑 없는 작업은 `not_configured` | 행 비활성 |
 | 8 | 채널별 `last_seq`를 그 시점 최대 `delivery_seq`, `activated_at`을 그 시각으로 설정 | 다음 실행에서 과거 보고서 `backfill`만 생기고 발송 0 | 채널 `enabled=false` |
-| 9 | 활성화 승인 뒤 같은 시점에 Hermes 직접 발송 끄기와 n8n 두 흐름 활성화 | 다음 연구 회차 전 완료 | n8n 비활성화 후 Hermes 직접 발송 다시 켜기 |
-| 10 | 첫 운영 발송 확인 | 채널별 원장 `sent` 1건씩, 중복 0 | 9의 되돌리기 |
+| 9 | 활성화 승인 뒤 Hermes는 `deliver=local`과 대화·승인만 유지하고, 같은 시점에 n8n 두 흐름 활성화. n8n 발송에는 Telegram Trigger가 필요 없음 | 다음 연구 회차 전 완료 | 해당 채널 보류(채널 `enabled=false`, 흐름 비활성), 공급자 호출 차단, 원장의 `sent`·`unknown`과 공급자 결과 대조, n8n 복구 후 재개. Hermes 직접 발송은 다시 켜지 않음 |
+| 10 | 채널별 첫 자연 보고서 발송 확인 | 채널별 공급자 수락·실제 도착·원장 `sent` 1건, 중복 0 | 9의 되돌리기(해당 채널만) |
 | 11 | Hermes 발송 코드의 단계적 퇴역(Hermes workspace 소유) | 두 주기 이상 n8n 단독 발송 | Hermes 쪽 롤백 |
+
+Gmail 라벨 수신(`gmail-ingestion`)과 알림 메일 송신은 서로 다른 흐름과 자격이며, 발송 목적으로 Gmail이나 Publisher에 Gateway ingest를 추가하지 않습니다.
 
 원장 데이터베이스를 백업에서 복원했다면 두 채널의 `enabled`를 끄고, 사라진 `sent` 행과 실제 발송 기록을 대조한 뒤 켭니다. `unknown`은 자동으로 다시 보내지 않습니다.
 

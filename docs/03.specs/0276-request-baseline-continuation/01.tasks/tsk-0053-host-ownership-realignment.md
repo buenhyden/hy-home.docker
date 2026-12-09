@@ -1,6 +1,6 @@
 ---
 title: "Host Ownership Realignment Task"
-version: "0.3.1"
+version: "0.3.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -98,7 +98,7 @@ A provides only public facts, in one entry: `key_id` (`hermes-attester-1`), `alg
 
 ###### B: delivery cutover
 
-The 11-step cutover with a rollback per step is in the research-mail README (Selected Start). Each channel has one sender at a time: n8n is enabled only in the same window that turns Hermes direct sending off.
+The 11-step cutover with a rollback per step is in the research-mail README (Selected Start). Each channel has one sender at a time: n8n is enabled only in the same window that turns Hermes direct sending off. Recovery no longer turns Hermes direct sending back on (owner prompt, 2026-12-09): the default recovery holds the affected channel, blocks provider calls, reconciles the ledger and `unknown` results against the provider, and resumes once n8n is repaired. Hermes keeps `deliver=local` and conversation and approval only. Recipients come from the owner-confirmed per-job mapping, not from sameness with old Hermes settings. Gmail label intake and notification sending stay separate, and no Gateway ingest is added to Gmail or a Publisher for sending.
 
 ###### H: integrated observation
 
@@ -120,6 +120,10 @@ Owner answered "권장안대로" on 2026-12-09 (blog-data SPEC-0169 WU-0002). So
 ###### Rev 10 mapping (owner "진행한다.", 2026-12-09)
 
 Rev 10 continues the work units already here, so it is recorded in this Task (ownership, Schema 7, Publisher, observability) and in TSK-0046 (delivery) rather than in a new Task. Status: n8n delivery SOURCE_READY (hashes equal the #1574 merge, both flows `active=false`); restore-generation safety TESTED (TSK-0046 E21, E23–E28); Publisher VERIFIED absent on A (no unit or cron, only `hermes-attester`); Attester and Restic unchanged; Producer repository transfer, Receiver trust store, Windows account split and NotebookLM interface NOT_RUN; Schema 7 cutover, workflow activation, sends and credential changes OWNER_APPROVAL_REQUIRED. F, Schema 7: the exact #1367 commit passes blog-data's own Gateway tests, and a database written by the production code migrates on a copy to Schema 7 with the queue order kept and no `SEQUENCE_INVALID` (E21, E22). This is isolation evidence only; the production cutover still follows RUN-0008 (online backup, integrity check, copy migration, approval, switch, health, rollback).
+
+###### Rev 10 operator prompt, document unit (owner pasted prompt, 2026-12-09)
+
+Fixed: research-mail README steps 7, 9 and 10 (owner-confirmed per-job mapping, channel hold as the default recovery, first natural report per channel) and the TSK-0049 telemetry note (4323 is assigned to the blog-data Receiver run signal by #1576). Reused, not repeated: the #1367 Gateway and copy-migration checks and the renumbered `sent`/`unknown` ledger cases (E21, E22, TSK-0046 E28); Publisher absent on A and ingest Hermes-only since 13:38 KST (E04, rechecked earlier the same day). Still open: the next natural Hermes submission with a new 201 and `persisted:true`; the isolated Publisher refusal and Hermes-ingest Export/ACK refusal with isolated credentials (the route-producer offline tests cover both with synthetic tokens; a check against the deployed Gateway is NOT_RUN); the news automation duplicate inventory from the deployed n8n workflow IDs, triggers and credential aliases (NOT_RUN); the Producer public transfer under C with Hermes; Schema 7 cutover steps under RUN-0008, each with its own record.
 
 ###### Lifecycle Events
 
