@@ -42,14 +42,24 @@ class RouteMapTest(unittest.TestCase):
             if route["status"] == "active" and route["router"].startswith("blog-"):
                 self.assertIn(route["router"], routers, route["router"])
 
-    def test_every_route_is_allowed_and_only_ingest_admits_the_publisher(self):
+    def test_every_scope_admits_hermes_only_and_the_publisher_is_off(self):
+        # Owner 2026-12-09 (SPEC-0276 TSK-0053): ingest is Hermes only; the
+        # Publisher stays off until its own approval, route and credential.
         allowed = MAP["gateway_route_producers"]
         self.assertEqual(set(SCOPES), set(allowed))
         for scope, producers in allowed.items():
-            expected = {"hermes", "publisher"} if scope == "ingest" else {"hermes"}
-            self.assertEqual(expected, set(producers), scope)
+            self.assertEqual(["hermes"], producers, scope)
         for route in MAP["routes"]:
-            self.assertIn(route["producer"], allowed[route["scope"]], route["route"])
+            if route["status"] == "active":
+                self.assertIn(
+                    route["producer"], allowed[route["scope"]], route["route"]
+                )
+            else:
+                self.assertTrue(route["status"].startswith("disabled"), route["route"])
+                self.assertNotIn(
+                    route["producer"], allowed[route["scope"]], route["route"]
+                )
+                self.assertFalse(route["router"].startswith("blog-"), route["route"])
 
     def test_the_map_carries_no_secret(self):
         text = json.dumps(MAP).lower().replace("no token, digest or secret", "")
@@ -62,7 +72,8 @@ class RouteMapTest(unittest.TestCase):
     "set HYHOME_BLOGDATA_ROOT to a blog-data checkout at dev 95320feb or later",
 )
 class OfflineCrossProducerTest(unittest.TestCase):
-    # The planned HOME credential set: Hermes on every scope, the Publisher ingest only.
+    # The planned HOME credential set is Hermes on every scope. The Publisher
+    # token exists only as a stray credential the Gateway must refuse.
     TOKENS: ClassVar[dict] = {
         ("hermes", "ingest"): "synthetic-hermes-ingest",
         ("hermes", "read"): "synthetic-hermes-read-attest",
@@ -70,6 +81,7 @@ class OfflineCrossProducerTest(unittest.TestCase):
         ("hermes", "export_ack"): "synthetic-hermes-export-ack",
         ("publisher", "ingest"): "synthetic-publisher-ingest",
     }
+    PLANNED = ("hermes",)
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -133,7 +145,16 @@ class OfflineCrossProducerTest(unittest.TestCase):
         self.proc = None
 
     def planned(self):
-        return [self.credential(p, s, t) for (p, s), t in self.TOKENS.items()]
+        return [
+            self.credential(p, s, t)
+            for (p, s), t in self.TOKENS.items()
+            if p in self.PLANNED
+        ]
+
+    def stray_publisher(self):
+        return self.credential(
+            "publisher", "ingest", self.TOKENS[("publisher", "ingest")]
+        )
 
     def test_startup_refuses_a_publisher_credential_on_a_hermes_scope(self):
         for scope in ("read", "export_read", "export_ack"):
@@ -176,48 +197,46 @@ class OfflineCrossProducerTest(unittest.TestCase):
         payload["producer"] = producer
         return payload
 
-    def test_a_publisher_credential_cannot_use_a_hermes_route(self):
+    def test_startup_refuses_a_stray_publisher_ingest_credential(self):
+        # With ingest Hermes-only, any Publisher credential is a configuration
+        # error: the Gateway does not start, so a Publisher can never submit.
+        # Applying this map live therefore needs a config with no Publisher entry.
+        self.assertIsNone(self.serve([*self.planned(), self.stray_publisher()]))
+        self.assertNotEqual(0, self.proc.returncode)
+
+    def test_hermes_keeps_its_routes(self):
         self.assertIsNotNone(self.serve(self.planned()))
-        hermes = self.report("hermes", "hermes-run")
         status, receipt = self.call(
-            "POST", "/v1/ingestions", "hermes", "ingest", hermes
+            "POST", "/v1/ingestions", "hermes", "ingest", self.report("hermes", "run")
         )
         self.assertEqual(201, status)
         rid = receipt["id"]
-
-        # The Publisher may submit only as itself.
-        own = self.report("publisher", "publisher-run")
-        self.assertEqual(
-            201, self.call("POST", "/v1/ingestions", "publisher", "ingest", own)[0]
-        )
-        posing = self.report("hermes", "posing-run")
-        self.assertEqual(
-            403, self.call("POST", "/v1/ingestions", "publisher", "ingest", posing)[0]
-        )
-
-        # Every Hermes route refuses the Publisher's only credential.
-        refused = [
-            ("GET", "/v1/attestation-queue?limit=10&after=0", None),
-            ("GET", f"/v1/ingestions/{rid}/request", None),
-            ("POST", f"/v1/ingestions/{rid}/attestations", {}),
-            (
-                "POST",
-                f"/v1/ingestions/{rid}/deferrals",
-                {"retry_at": "2099-01-01T00:00:00.000Z"},
-            ),
-            ("GET", "/v1/exports?limit=10", None),
-            ("POST", f"/v1/exports/{rid}/acks", {}),
-        ]
-        for method, path, body in refused:
-            status, answer = self.call(method, path, "publisher", "ingest", body)
-            self.assertEqual((403, {"error": "FORBIDDEN"}), (status, answer), path)
-
-        # Hermes keeps its routes and sees only its own report in the queue.
         status, page = self.call(
             "GET", "/v1/attestation-queue?limit=10&after=0", "hermes", "read"
         )
         self.assertEqual(200, status)
         self.assertEqual([rid], [i["report_id"] for i in page["items"]])
+
+    def test_hermes_cannot_forge_another_producer_or_cross_routes(self):
+        self.assertIsNotNone(self.serve(self.planned()))
+        # The credential, never the request body, decides the producer.
+        forged = self.report("publisher", "forged-run")
+        self.assertEqual(
+            (403, {"error": "FORBIDDEN"}),
+            self.call("POST", "/v1/ingestions", "hermes", "ingest", forged),
+        )
+        rid = self.call(
+            "POST", "/v1/ingestions", "hermes", "ingest", self.report("hermes", "own")
+        )[1]["id"]
+        # The ingest credential holds no other scope.
+        for method, path, body in (
+            ("GET", "/v1/attestation-queue?limit=10&after=0", None),
+            ("GET", f"/v1/ingestions/{rid}/request", None),
+            ("GET", "/v1/exports?limit=10", None),
+            ("POST", f"/v1/exports/{rid}/acks", {}),
+        ):
+            status, _ = self.call(method, path, "hermes", "ingest", body)
+            self.assertIn(status, (401, 403), path)
 
 
 if __name__ == "__main__":

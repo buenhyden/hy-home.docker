@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Legacy Linux procedure: Hermes runs on Windows B since SPEC-0276 TSK-0036.
+# Kept only until the plugin source moves to the Hermes workspace (TSK-0053 C).
 # Install the research-report plugin of merged origin/main into this user's
 # Hermes, then restart hermes-gateway.service: cron runs inside it and keeps the
 # plugin it loaded at start.

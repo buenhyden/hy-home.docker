@@ -1,6 +1,6 @@
 ---
 title: "D-OBS Search Observation Task"
-version: "0.2.17"
+version: "0.2.18"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-07"
+updated: "2026-12-08"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0044"
 parent_ids:

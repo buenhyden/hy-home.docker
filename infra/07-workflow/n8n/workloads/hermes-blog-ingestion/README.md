@@ -1,13 +1,13 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.7.0"
+version: "1.8.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-06"
+updated: "2026-12-09"
 ---
 
 # Hermes 수집 전송 소스
@@ -41,7 +41,7 @@ updated: "2026-12-06"
 
 Hermes가 n8n Webhook에 직접 보고서를 제출하고, n8n Worker가 서버 A의 격리된 Blog-data 수집 Gateway에
 전달하는 경로의 소스입니다. Hermes와 research-report plugin은 서버 A에서 서버 B(native Windows)로 옮기며,
-attester와 Publisher는 서버 A에 남습니다(SPEC-0276 TSK-0036). plugin의 Windows 이식(저장소·지표·배포)은 별도 단계입니다.
+attester는 서버 A에 남습니다(SPEC-0276 TSK-0036). Publisher는 서버 A에 설치된 적이 없고 꺼져 있으며, `ingest`는 Hermes만 허용합니다(TSK-0053). Attester가 `publisher/` 모듈을 import하므로 이 폴더는 유지합니다. plugin 소스는 Hermes workspace로 옮길 예정이고(TSK-0053 C), 그때까지 이 저장소가 원본입니다.
 파일 기반 로컬 발행기와 영속 대기함은 직접 경로가 운영 검증될 때까지 복구 경로로
 보존합니다. Blog-data `dev` 커밋 `a6d0957ad380f179f73bdd2a60ff23792d53f7ae`의
 수집 API 계약과 합성 Fixture를 고정했고, Gateway 이미지는 원본 일일 보고서를 그대로 렌더링하는 Export(ADR-0097/ADR-0098)가 들어간
@@ -52,7 +52,7 @@ Blog-data `main`은 이미지·배포 기준으로 쓰지 않습니다. 영속 �
 | 구분 | 상태 | 확인 범위 |
 | --- | --- | --- |
 | P11 소스·격리 구현 | 진행 중 | collector-issued receipt, 직접 제출 기록·Attester replay 결손은 `SPEC-0212-TSK-0050`의 local/owned-isolation 범위에서 검증한다. |
-| 생산자 인증 | BLOCKED | 추적 Publisher 공개키 저장소가 비어 있다. 이는 독립 Attester 또는 Gateway 수신 기록으로 해제되지 않으며 새 서명 경로를 만들지 않는다. |
+| 생산자 인증 | LIVE_APPLIED | Gateway `route_producers`가 route마다 생산자를 고정한다(TSK-0052 E11). 소스 기준 `ingest`는 Hermes만, Publisher는 꺼짐(TSK-0053, 운영 반영은 소유자 단계). Publisher 공개키 저장소는 비어 있고 새 서명 경로를 만들지 않는다. |
 | 수집 출처 결속 | SOURCE_READY | 새 제출은 실행·항목·URL·원본 해시가 결속된 collector receipt를 요구한다. Hermes 도구와 receipt가 같은 UID이므로 이는 감사 결속일 뿐 생산자 인증·독립 Attestation이 아니다. 플랫폼 Call-ID 연계와 raw 원본 보존/소유/만료는 외부 SDK·data owner 인계다. |
 | 계약·흐름 합성 검증 | PASS | 고정 계약·fixture와 합성 응답의 역사적/격리 범위다. 실제 기사 수집 또는 운영 수신을 뜻하지 않는다. |
 | Queue·Worker 역사 수용 | REUSE_ACCEPTED | SPEC-0204의 기록된 날짜·버전·소비자 범위에서만 Queue·일정·Worker 수용을 재사용한다. 이번 P11은 Queue/Worker 실행을 수행하지 않았으며 P12 종단 검증에 인계한다. |
@@ -60,8 +60,8 @@ Blog-data `main`은 이미지·배포 기준으로 쓰지 않습니다. 영속 �
 | Attestation·Export·ACK 일회용 E2E | PASS | 합성 서명·`ready` Export·Manifest/파일 해시·합성 ACK의 격리 범위다. |
 | 독립 Attester 운영 기록 | REUSE_ACCEPTED | `SPEC-0204-TSK-0022`의 날짜·대상·계정 범위에서 host Attester timer 기록을 재사용한다. 현재 재기동이나 키 변경을 뜻하지 않는다. |
 | Export 1.0 Windows ACK | REUSE_ACCEPTED | `SPEC-0204-TSK-0022`의 두 실제 ACK는 Export 1.0의 역사적 수용이다. |
-| Export 2.0 및 실제 Windows 수신 | TEST_RESIDUAL | 현재 선택은 `bcefdc0c0bc4fced9c47d0624d6ca815ddbcaf48`, schema 5다. 새 항목의 Windows B 수신·ACK·예약·복원은 이번에 실행하지 않는다. |
-| 서버 A 운영 배치와 실제 수집 | NOT_RUN | 이번 로컬 작업은 서비스·route·자격·Cron을 변경하지 않는다. 기존 운영 기록은 `SPEC-0204-TSK-0022`에 보존한다. |
+| Export 2.0 및 실제 Windows 수신 | TEST_RESIDUAL | 운영 선택은 위 Gateway 이미지, schema 6이다(TSK-0052 E11). schema 7은 격리 사본에서만 시험했다(TSK-0046). 새 항목의 Windows B 수신·ACK·예약·복원은 이번에 실행하지 않는다. |
+| 서버 A 운영 배치와 실제 수집 | LIVE_APPLIED | Gateway·Attester·Webhook route가 서버 A에서 운영 중이다(TSK-0052 E11, TSK-0044 E24, TSK-0047 E07). 이전 기록은 `SPEC-0204-TSK-0022`에 보존한다. |
 
 역사적 운영 기록은 `SPEC-0204-TSK-0022`가 보존하고, 현재 P11 소스·격리 증거와
 잔여 인계는 `SPEC-0212-TSK-0050`이 소유합니다. 다섯 경계(직접 토큰, Publisher
@@ -87,7 +87,7 @@ Export 2.0 ACK와 2026-12-05 Windows B 제출 기록이 있으며, 현재 운영
 <!-- core-payload-level:4 -->
 
 - [workflow.json](workflow.json): 인증 수신, 입력 선별, 내부 Gateway 전달과 영속 수신 응답 확인을 담은 비활성 흐름입니다.
-- [hermes-webhook.yml](../../../../01-gateway/traefik/dynamic/hermes-webhook.yml): Hermes Webhook 정확한 경로 하나만 SSO 없이 허용하는 Traefik 경로입니다. 2026-11-01 운영 디렉터리에 적용했습니다.
+- [hermes-webhook.yml](../../../../01-gateway/traefik/dynamic/hermes-webhook.yml): Hermes Webhook 정확한 경로 하나만 SSO 없이 허용하는 Traefik 경로입니다. 2026-11-01 운영 디렉터리에 적용했고, 2026-12-07부터 B의 주소에서 오는 요청만 허용합니다(TSK-0047 E07).
 - [blog-export.yml](../../../../01-gateway/traefik/dynamic/blog-export.yml): Windows B의 Export 조회·ACK와 서버 A 호스트의 Attestation 세 요청 형태만 허용하는 Traefik 경로입니다. 2026-11-01 운영 디렉터리에 적용했습니다.
 - [publisher/](publisher/README.md): 제한된 파일 읽기, 로컬 대기함과 전송 상태 처리입니다.
 - [tests/](tests/README.md): 합성 시험과 소스 경계 검증입니다.
