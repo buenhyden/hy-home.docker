@@ -33,7 +33,9 @@ CREATE TABLE IF NOT EXISTS research_mail.email_channel (
     last_seq bigint NOT NULL CHECK (last_seq >= 0),
     from_address text NOT NULL,
     fallback_enabled boolean NOT NULL DEFAULT false,
-    updated_at timestamptz NOT NULL DEFAULT now()
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    -- Reports acknowledged before this time are backfill and never sent.
+    activated_at timestamptz NOT NULL DEFAULT now()
 );
 
 -- Per-job destination. A job without an enabled row is not_configured.
@@ -48,7 +50,8 @@ CREATE TABLE IF NOT EXISTS research_mail.telegram_channel (
     channel text PRIMARY KEY CHECK (channel = 'telegram'),
     enabled boolean NOT NULL DEFAULT false,
     last_seq bigint NOT NULL CHECK (last_seq >= 0),
-    updated_at timestamptz NOT NULL DEFAULT now()
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    activated_at timestamptz NOT NULL DEFAULT now()
 );
 
 -- Per-job Telegram chat. The bot is the job's own node credential in the
@@ -67,7 +70,7 @@ CREATE TABLE IF NOT EXISTS research_mail.delivery_ledger (
     delivery_seq bigint NOT NULL CHECK (delivery_seq > 0),
     job_id text NOT NULL,
     state text NOT NULL CHECK (state IN (
-        'claimed', 'not_configured', 'not_eligible', 'deferred',
+        'claimed', 'not_configured', 'not_eligible', 'backfill', 'deferred',
         'sending', 'sent', 'failed', 'unknown')),
     reason text CHECK (reason IS NULL OR reason ~ '^[a-z0-9_A-Z]{1,80}$'),
     attempts integer NOT NULL DEFAULT 0 CHECK (attempts >= 0),
