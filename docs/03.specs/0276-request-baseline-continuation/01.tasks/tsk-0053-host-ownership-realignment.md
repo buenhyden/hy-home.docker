@@ -1,6 +1,6 @@
 ---
 title: "Host Ownership Realignment Task"
-version: "0.6.0"
+version: "0.7.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-09"
+updated: "2026-12-10"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0053"
 parent_ids:
@@ -103,7 +103,7 @@ The 11-step cutover with a rollback per step is in the research-mail README (Sel
 
 ###### H: integrated observation
 
-Existing Prometheus and Grafana only, no new database or container: the Hermes submit (OTLP), Gateway persist and Attester results already carry `job_id`; the delivery ledger rows carry `job_id` and `report_id` per channel. The two-step alerts need a new signal: the Gateway exposes no metrics port and the Attester writes only its last run result, so the Attester would export the age of the oldest unsigned report and of the oldest unacknowledged Export from the queue it already reads (source and test first, Attester redeploy as an owner step). Next: export ledger state counts per channel and `job_id` through the existing PostgreSQL exporter or a Grafana PostgreSQL panel after the cutover, and the two-step alerts blog-data proposed (unsigned 30 minutes after submission, unacknowledged 30 minutes after signing) after schema 7.
+Existing Prometheus and Grafana only, no new database or container: the Hermes submit (OTLP), Gateway persist and Attester results already carry `job_id`; the delivery ledger rows carry `job_id` and `report_id` per channel. The two-step alerts need a new signal. Correction 2026-12-10 (E33): the schema 7 Gateway image already has a separate `GET /metrics` listener (`metrics.mjs`) with `blog_ingestion_unattested_oldest_age_seconds` and `blog_ingestion_unacknowledged_required_export_oldest_age_seconds` per producer, off in the live config; so no Attester change. Its `metrics.host` accepts only `127.0.0.1`, `::1` or `0.0.0.0`, and `0.0.0.0` would also open it on `n8n_blog_ingest_net` and `blog_export_net`, against the SPEC-0267 rule of a fixed `.2` on a consumer-only network. A asked blog-data to accept an IPv4 literal; then one PR adds `blog_ingestion_metrics_net` (`10.250.58.0/24`, Gateway `.2`, Prometheus only), the scrape job and the two alerts, and the config entry and Gateway recreate are an owner step. Next: export ledger state counts per channel and `job_id` through the existing PostgreSQL exporter or a Grafana PostgreSQL panel after the cutover, and the two-step alerts blog-data proposed (unsigned 30 minutes after submission, unacknowledged 30 minutes after signing) after schema 7.
 
 ###### G and C: handoffs
 
@@ -131,10 +131,10 @@ Fixed: research-mail README steps 7, 9 and 10 (owner-confirmed per-job mapping, 
 
 Read-only check at 00:48 KST on `main` `e7c11ba47` (pipeline behaviour equal to `36c91a74e`; #1528 changed only the Neo4j digest): `blog-ingestion` runs `hy-home/blog-ingestion:6a341ffbd1…` healthy (schema 7, E27; `delivery_read` route and two credentials, TSK-0046 E53); `n8n` and `n8n-worker` run `hyhome/n8n:2.49.7-local` (version 2.49.7); active workflows are `HermesBlogIngest` and `TaskRunnerWarmUp` only, and no workflow changed after 2026-11-14, so the E29 inventory (no news automation to merge) still holds (E31); Alloy healthy with `blog_receiver`. Sending owner: n8n for research email and per-job Telegram; Hermes keeps conversation and approval only, and recovery is channel hold, provider and ledger reconciliation, then n8n resume, never Hermes direct sending. Remaining, with owner and condition:
 
-- Natural Hermes submission 201 `persisted:true` and B install and ACK with signature check: A observes, B confirms; 2026-12-10 06:40 KST run.
+- Natural Hermes submission 201 `persisted:true` and B install and ACK with signature check: A observes, B confirms. The 2026-12-10 06:40, 07:00 and 07:20 KST runs sent nothing to A; the causes are on B (E32), so this moves to the first submission after Hermes repairs B.
 - W3 n8n 3.4.4 (#1492): A, owner approval given; G0–G2 in TSK-0042 and 2026-12-11 17:19 KST at the earliest.
 - Delivery steps 4–10 (ledger, inactive import, credentials, test sends, mapping, cursor, activation, first natural send per channel): A, owner approval given; after W3; the owner's per-job recipient mapping and the bot and SMTP credentials.
-- Two-step alerts: A; Attester age metrics (source, test, redeploy).
+- Two-step alerts: A; the Gateway's own age metrics (H, E33) after blog-data accepts an IPv4 `metrics.host`, then the config entry and Gateway recreate with owner approval.
 - Producer source move (C): Hermes and A; shared-file pin, release, CI and consumer switch in `hermes-producer-plugin`.
 - Wiki: Wiki owner; W-DATA, W-INDEX, W-OPS contracts received.
 
@@ -187,6 +187,8 @@ Read-only check at 00:48 KST on `main` `e7c11ba47` (pipeline behaviour equal to 
 | E29 | AC-0061 | W60 | automated | Public key `hermes-attester-1` as sent to blog-data (`MCowBQYDK2Vw…qCE=`), Python 3.12 `cryptography` in `.venv`; signed messages rebuilt by blog-data `6a341ffbd1` `recordAttestation` and `attestationMessage` from a private copy of the pre-switch backup (copy deleted after), 2026-12-10 | Python 3.12 cryptography, Node 26 | `load_der_public_key`; `public_bytes(DER, SubjectPublicKeyInfo)`; `Ed25519PublicKey.verify` over 90 stored signatures; one-bit tamper; a foreign synthetic key | 0 | PASS | Ed25519, DER 44 bytes, re-export byte-equal, fingerprint `0ddbbc9cacc4ba33f0e72b2bde7fa263372e85154089db9392502197e3bd3183` (equal to B's); 90 of 90 production signatures verify, all `key_id` `hermes-attester-1`; tampered message and foreign signature refused | true | - |
 | E30 | AC-0061 | W60 | observation | B Receiver with `signal_url` and `signal_token_file` `D:\blog-receiver\signal.bin` (owner-created, DPAPI CurrentUser), Prometheus on A, 2026-12-10 00:03–00:42 KST | Prometheus HTTP API | `blog_receiver_last_outcome`; `blog_receiver_last_success_timestamp_seconds`; `otelcol_receiver_accepted_metric_points_total` for `blog_receiver` | 0 | PASS | No series before B's first real run; at 00:42 KST outcome `1`, last success about 00:42:04 KST, 2 points accepted, 0 refused, labels only `service_name=blog-data-receiver`; proves B's token-bearing path, not only A's 401 and 403 | true | - |
 | E31 | AC-0061 | W60 | observation | Read-only on A, 2026-12-10 00:48 KST, `main` `e7c11ba47` | docker, psql (read-only transaction) | `docker inspect blog-ingestion n8n n8n-worker alloy`; `n8n --version`; `SELECT id, name, active, "updatedAt" FROM workflow_entity` | 0 | PASS | `blog-ingestion` `6a341ffbd1…` healthy; `n8n` and `n8n-worker` `hyhome/n8n:2.49.7-local` healthy, version 2.49.7; 12 workflows, active only `HermesBlogIngest` and `TaskRunnerWarmUp`, newest change 2026-11-14 (before TSK-0046 E29), so no new news automation or Telegram workflow to merge; Alloy healthy | true | - |
+| E32 | AC-0061 | W60 | observation | Read-only on A, 2026-12-10 07:34–07:43 KST, `main` `2ee8982c8`; Traefik access log kept from 2026-12-09 05:28Z; B's `research-host` and `hermes-agent` logs in A's Loki (report text and search terms not read) | docker logs, Loki and Prometheus HTTP API | `docker logs --since 2026-12-09T21:30:00Z` for traefik, searxng-gate, crawl4ai-gate, firecrawl-gate; Loki `query_range` on service `research-host` from 21:00Z to 22:45Z; Prometheus `ALERTS` and `hermes_research_last_success_timestamp_seconds` | 0 | PASS | From 06:30 to 07:43 KST no request on the submit router `hermes-blog-ingestion-webhook` and none from B on the search routers; the three gates logged 0 lines (last requests SearXNG 12-08 22:24 KST, Crawl4AI 12-09 07:22 KST). B traffic was OTLP 1,486, Export reads 6 and the Receiver signal (06:12 to 07:42 every 15 minutes), all 200. Causes in B's logs, before any request to A: 06:40 OpenAI `no credits remaining` then fallback, run ended after 35 s with no research tool; 07:00 local SearXNG `127.0.0.1:8889` refused (Errno 10061) and `collect_research_source` `source_unavailable` 7 times; 07:20 the same refusal and `submit_research_report` `report_path_not_allowed` twice; cron session IDs in `local-` form leave `cron_job_id` NULL. Not caused by the schema 7 switch or the Alloy recreate; the first schema 7 submission waits for B's repair (sent to Hermes and blog-data) | true | - |
+| E33 | AC-0061 | W60 | observation | Running Gateway `hy-home/blog-ingestion:6a341ffbd1…`, read-only, 2026-12-10 07:3x KST | docker exec, docker logs | read `scripts/lib/ingestion/metrics.mjs` and `config.mjs`; Gateway log event `listening` | 0 | PASS | `metricsText` serves `blog_ingestion_unattested_oldest_age_seconds`, `blog_ingestion_unacknowledged_required_export_oldest_age_seconds`, `blog_ingestion_deferred_reports`, `blog_ingestion_exports` and `blog_ingestion_restore_hold` with a producer label only, on a listener separate from the API that answers `GET /metrics` alone; config `metrics.host` enum `127.0.0.1`, `::1`, `0.0.0.0`; live `metrics_port` null. Corrects H: no Attester change is needed | true | - |
 
 ##### Resolution Links
 
