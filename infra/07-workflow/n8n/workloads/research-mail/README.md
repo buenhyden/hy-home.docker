@@ -1,6 +1,6 @@
 ---
 title: "연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송"
-version: "1.1.0"
+version: "1.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -64,7 +64,7 @@ updated: "2026-12-09"
 
 - [`gmail-ingestion.json`](gmail-ingestion.json): Gmail 라벨 수집 흐름(17 node, `active:false`).
 - [`research-email-delivery.json`](research-email-delivery.json): 보고서 이메일 발송 흐름(20 node, `active:false`).
-- [`research-telegram-delivery.json`](research-telegram-delivery.json): job별 Telegram 발송 흐름(23 node, `active:false`). 이메일과 같은 원장·자체 커서(`telegram_channel`)·job별 chat(`telegram_destination`)을 쓰고, job마다 그 job의 bot node로만 보냅니다(뉴스·DevOps·사업 아이디어, bot 자격은 import 때 연결). 평문만 보내며 4,096자 안에서 줄 단위로 자릅니다. ok → `sent`, 400·401·403·404 → `failed`, 429·연결 전 실패 → `deferred`(3회째 `failed`), timeout·5xx·연결 끊김 → `unknown`(자동 재발송 없음). 한 채널의 실패는 다른 채널의 행을 건드리지 않습니다.
+- [`research-telegram-delivery.json`](research-telegram-delivery.json): job별 Telegram 발송 흐름(23 node, `active:false`). 이메일과 같은 원장·자체 커서(`telegram_channel`)·job별 chat(`telegram_destination`)을 쓰고, job마다 그 job의 bot node로만 보냅니다(뉴스·DevOps·사업 아이디어, bot 자격은 import 때 연결). `parse_mode`는 HTML이고 제목·URL의 `&`·`<`·`>`를 escape합니다(n8n은 비워 두면 Markdown을 강제해 `_`·`*`가 든 제목이 거절됩니다). 4,096자 안에서 줄 단위로 자릅니다. ok → `sent`, 400·401·403·404 → `failed`, 429·연결 전 실패 → `deferred`(3회째 `failed`), timeout·5xx·연결 끊김 → `unknown`(자동 재발송 없음). 한 채널의 실패는 다른 채널의 행을 건드리지 않습니다.
 - [`ledger.sql`](ledger.sql): mng-pg 전용 데이터베이스의 `research_mail` 스키마. 메시지는 `SHA-256('gmail:'||ID)`, 발신자 허용 목록은 소문자 주소의 SHA-256만 둡니다.
 - [`test_n8n_research_mail.py`](../../../../../tests/validation/test_n8n_research_mail.py): 정적 계약·Code node 로직·격리 시험.
 
@@ -95,7 +95,7 @@ W3 뒤의 n8n(정확한 이미지와 버전은 [n8n Compose](../../docker-compos
 
 ##### Selected Start
 
-1. 원장 데이터베이스에 `ledger.sql`을 적용하고 `gmail_sender_allow`·`email_destination`·`email_channel`을 채웁니다. `email_channel.last_seq`는 그때의 최대 `delivery_seq`로 둬 과거 보고서를 보내지 않습니다.
+1. 원장 데이터베이스에 `ledger.sql`을 적용하고 `gmail_sender_allow`·`email_destination`·`email_channel`을 채웁니다. `email_channel`·`telegram_channel`의 `activated_at`(기본값: 행을 만든 시각)보다 먼저 ACK된 보고서는 `backfill`로 기록하고 보내지 않습니다. 복원한 Gateway는 모든 `delivery_seq`를 새로 매기므로 커서만으로는 과거 보고서를 막지 못합니다(격리 실행으로 확인). `last_seq`도 그때의 최대 `delivery_seq`로 둡니다.
 2. 두 흐름을 비활성으로 import하고 자격을 연결합니다.
 3. 시험 라벨의 시험 메일 1건, Mailpit 수신자로 수동 실행해 확인한 뒤 활성화합니다.
 

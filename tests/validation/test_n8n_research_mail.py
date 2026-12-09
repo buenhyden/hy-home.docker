@@ -253,9 +253,8 @@ class Contract(unittest.TestCase):
             self.assertEqual("continueErrorOutput", n["onError"])
             self.assertFalse(n["retryOnFail"])
             extra = n["parameters"]["additionalFields"]
-            self.assertNotIn(
-                "parse_mode", extra, "plain text: titles cannot inject markup"
-            )
+            # n8n sends Markdown when parse_mode is empty; HTML with escaped text is exact.
+            self.assertEqual("HTML", extra["parse_mode"])
             self.assertFalse(extra["appendAttribution"])
         self.assertEqual([("Route Job", len(BOTS))], p["No Bot"])
         self.assertEqual(
@@ -566,6 +565,18 @@ class DeliveryLogic(unittest.TestCase):
         )
 
     def test_list_stops_quietly_on_hold_and_refuses_bad_items(self):
+        good = {
+            "report_id": REPORT,
+            "delivery_seq": 3,
+            "job_id": "j",
+            "acknowledged_at": "2026-12-09T00:00:00.000Z",
+        }
+        out = run(
+            "research-email-delivery",
+            "Plan Deliveries",
+            [{"statusCode": 200, "body": {"items": [good]}}],
+        )["ok"]
+        self.assertEqual([good], out, "the acknowledgement time reaches the claim")
         self.assertEqual(
             [],
             run(
@@ -700,6 +711,22 @@ class DeliveryLogic(unittest.TestCase):
         self.assertTrue(
             out["text"].startswith("뉴스 연구 보고서 (2026-12-09)\n\n- 제목 0 ")
         )
+        body["items"] = [
+            {
+                "title": "<b>a_b*c</b> & [x]",
+                "source_url": "https://e.example.com/?a=1&b=2",
+            }
+        ]
+        out = run(
+            TG,
+            "Decide Send",
+            [{"statusCode": 200, "body": body}],
+            {"Claimed Deliveries": [{"report_id": REPORT}]},
+        )["ok"][0]
+        self.assertIn(
+            "- &lt;b&gt;a_b*c&lt;/b&gt; &amp; [x]\n  https://e.example.com/?a=1&amp;b=2",
+            out["text"],
+        )
 
     def test_send_result_classes_and_fallback_rule(self):
         sent = {"accepted": ["x"], "rejected": []}
@@ -800,7 +827,7 @@ class LedgerSql(unittest.TestCase):
                 time.sleep(1)
             m1, m2 = "18c0ffee0000aaaa", "18c0ffee0000bbbb"
             h1, h2 = sha("gmail:" + m1), sha("gmail:" + m2)
-            r1, r2, r3 = (str(uuid.uuid4()) for _ in range(3))
+            r1, r2, r3, r4 = (str(uuid.uuid4()) for _ in range(4))
             g, d = "gmail-ingestion", "research-email-delivery"
             script = "\\set ON_ERROR_STOP 1\n\\pset tuples_only on\n\\pset format unaligned\n"
             script += (DIR / "ledger.sql").read_text(encoding="utf-8")
@@ -811,14 +838,18 @@ class LedgerSql(unittest.TestCase):
                 "result", g, "Record Result", ["text", "text", "text", "text"]
             )
             script += prepared("advance", d, "Advance Cursor", [])
-            script += prepared("claimd", d, "Claim Delivery", ["text", "text", "text"])
+            script += prepared(
+                "claimd", d, "Claim Delivery", ["text", "text", "text", "text"]
+            )
             script += prepared(
                 "deferral", d, "Record Deferral", ["text", "text", "text"]
             )
             script += prepared("sending", d, "Mark Sending", ["text", "text"])
             script += prepared("recsend", d, "Record Send", ["text", "text", "text"])
             script += prepared("tadvance", TG, "Advance Cursor", [])
-            script += prepared("tclaim", TG, "Claim Delivery", ["text", "text", "text"])
+            script += prepared(
+                "tclaim", TG, "Claim Delivery", ["text", "text", "text", "text"]
+            )
             script += prepared("tsending", TG, "Mark Sending", ["text", "text"])
             script += prepared("trecsend", TG, "Record Send", ["text", "text", "text"])
             script += f"""
@@ -843,46 +874,48 @@ EXECUTE result('{h1}', 'persisted', '', '{r1}');
 \\echo @C8
 EXECUTE result('{h1}', 'unknown', 'x', '');
 \\echo @D1
-EXECUTE claimd('{r1}', '5', 'jobA');
+EXECUTE claimd('{r1}', '5', 'jobA', '2100-01-01T00:00:00Z');
 \\echo @D2
-EXECUTE claimd('{r2}', '6', 'jobB');
+EXECUTE claimd('{r2}', '6', 'jobB', '2100-01-01T00:00:00Z');
 \\echo @D3
-EXECUTE claimd('{r1}', '5', 'jobA');
+EXECUTE claimd('{r1}', '5', 'jobA', '2100-01-01T00:00:00Z');
 \\echo @D4
 EXECUTE deferral('{r1}', 'deferred', 'recheck_503');
 \\echo @D5
 EXECUTE advance;
 \\echo @D6
-EXECUTE claimd('{r1}', '5', 'jobA');
+EXECUTE claimd('{r1}', '5', 'jobA', '2100-01-01T00:00:00Z');
 \\echo @D7
 EXECUTE sending('{r1}', '{"c" * 64}');
 \\echo @D8
-EXECUTE claimd('{r1}', '5', 'jobA');
+EXECUTE claimd('{r1}', '5', 'jobA', '2100-01-01T00:00:00Z');
 \\echo @D9
 EXECUTE recsend('{r1}', 'sent', '');
 \\echo @D10
 EXECUTE advance;
 \\echo @D11
-EXECUTE claimd('{r3}', '7', 'jobA');
+EXECUTE claimd('{r3}', '7', 'jobA', '2100-01-01T00:00:00Z');
 EXECUTE deferral('{r3}', 'not_eligible', 'gateway_404');
 \\echo @D12
-EXECUTE claimd('{r3}', '7', 'jobA');
+EXECUTE claimd('{r3}', '7', 'jobA', '2100-01-01T00:00:00Z');
 \\echo @D13
-EXECUTE claimd('{r3}', '9', 'jobA');
+EXECUTE claimd('{r3}', '9', 'jobA', '2100-01-01T00:00:00Z');
 INSERT INTO research_mail.telegram_channel (channel, enabled, last_seq) VALUES ('telegram', true, 0);
 INSERT INTO research_mail.telegram_destination VALUES ('jobA', '-1001234567890', true);
 \\echo @T1
-EXECUTE tclaim('{r1}', '5', 'jobA');
+EXECUTE tclaim('{r1}', '5', 'jobA', '2100-01-01T00:00:00Z');
 \\echo @T2
 EXECUTE tsending('{r1}', '{"d" * 64}');
 \\echo @T3
 EXECUTE trecsend('{r1}', 'unknown', 'telegram_unknown');
 \\echo @T4
-EXECUTE tclaim('{r1}', '5', 'jobA');
+EXECUTE tclaim('{r1}', '5', 'jobA', '2100-01-01T00:00:00Z');
 \\echo @T5
 EXECUTE tadvance;
 \\echo @T6
 SELECT channel || '|' || state FROM research_mail.delivery_ledger WHERE report_id = '{r1}' ORDER BY channel;
+\\echo @B1
+EXECUTE claimd('{r4}', '10', 'jobA', '2000-01-01T00:00:00Z');
 \\echo @END
 """
             res = docker(
@@ -945,6 +978,11 @@ SELECT channel || '|' || state FROM research_mail.delivery_ledger WHERE report_i
                 ["email|sent", "telegram|unknown"],
                 out["T6"],
                 "channels are independent",
+            )
+            self.assertEqual(
+                [f"{r4}|backfill"],
+                out["B1"],
+                "acknowledged before activation: never sent, even after a renumbering restore",
             )
         finally:
             docker("rm", "-f", name)

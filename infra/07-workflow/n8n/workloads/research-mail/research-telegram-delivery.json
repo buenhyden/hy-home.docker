@@ -97,7 +97,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Only GET /v1/deliveries 200 lists work. RESTORE_HOLD (503) ends the run\n// quietly; any other answer is an error for the operator, and nothing is claimed.\nconst r = $input.first().json;\nif (r.statusCode === 503) return [];\nif (r.statusCode !== 200 || !Array.isArray(r.body?.items)) throw new Error(`DELIVERY_LIST_FAILED ${r.statusCode ?? 'none'}`);\nconst UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;\nreturn r.body.items.map((d) => {\n  if (!UUID.test(d?.report_id ?? '') || !Number.isSafeInteger(d.delivery_seq) || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(d.job_id ?? '')) {\n    throw new Error('DELIVERY_ITEM_INVALID');\n  }\n  return { json: { report_id: d.report_id, delivery_seq: d.delivery_seq, job_id: d.job_id } };\n});\n"
+        "jsCode": "// Only GET /v1/deliveries 200 lists work. RESTORE_HOLD (503) ends the run\n// quietly; any other answer is an error for the operator, and nothing is claimed.\nconst r = $input.first().json;\nif (r.statusCode === 503) return [];\nif (r.statusCode !== 200 || !Array.isArray(r.body?.items)) throw new Error(`DELIVERY_LIST_FAILED ${r.statusCode ?? 'none'}`);\nconst UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;\nreturn r.body.items.map((d) => {\n  if (!UUID.test(d?.report_id ?? '') || !Number.isSafeInteger(d.delivery_seq) || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(d.job_id ?? '')\n    || typeof d.acknowledged_at !== 'string' || Number.isNaN(Date.parse(d.acknowledged_at))) {\n    throw new Error('DELIVERY_ITEM_INVALID');\n  }\n  return { json: { report_id: d.report_id, delivery_seq: d.delivery_seq, job_id: d.job_id, acknowledged_at: d.acknowledged_at } };\n});\n"
       },
       "name": "Plan Deliveries",
       "type": "n8n-nodes-base.code",
@@ -111,9 +111,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- One row per (channel, report). A job without an enabled destination is\n-- recorded as not_configured and never sent; no default recipient exists.\n-- Re-claimed only when deferred, when a stale claim is over an hour old, or\n-- when a not_eligible report reappears with a larger delivery_seq.\nINSERT INTO research_mail.delivery_ledger AS l (channel, report_id, delivery_seq, job_id, state)\nVALUES ('telegram', $1::uuid, $2::bigint, $3,\n  CASE WHEN EXISTS (SELECT 1 FROM research_mail.telegram_destination d WHERE d.job_id = $3 AND d.enabled)\n       THEN 'claimed' ELSE 'not_configured' END)\nON CONFLICT (channel, report_id) DO UPDATE\n  SET state = 'claimed', reason = NULL, delivery_seq = GREATEST(l.delivery_seq, EXCLUDED.delivery_seq), updated_at = now()\n  WHERE EXCLUDED.state = 'claimed' AND (l.state = 'deferred'\n     OR (l.state = 'claimed' AND l.updated_at < now() - interval '1 hour')\n     OR (l.state = 'not_eligible' AND EXCLUDED.delivery_seq > l.delivery_seq))\nRETURNING l.report_id::text AS report_id, l.state;",
+        "query": "-- One row per (channel, report). A job without an enabled destination is\n-- recorded as not_configured and never sent; no default recipient exists.\n-- Re-claimed only when deferred, when a stale claim is over an hour old, or\n-- when a not_eligible report reappears with a larger delivery_seq. A report\n-- acknowledged before the channel was activated is backfill and never sent:\n-- a restored Gateway renumbers every delivery, so the cursor alone cannot\n-- keep old reports out (found by the isolated live run, 2026-12-09).\nINSERT INTO research_mail.delivery_ledger AS l (channel, report_id, delivery_seq, job_id, state)\nVALUES ('telegram', $1::uuid, $2::bigint, $3,\n  CASE WHEN $4::timestamptz < (SELECT c.activated_at FROM research_mail.telegram_channel c WHERE c.channel = 'telegram') THEN 'backfill'\n       WHEN EXISTS (SELECT 1 FROM research_mail.telegram_destination d WHERE d.job_id = $3 AND d.enabled)\n       THEN 'claimed' ELSE 'not_configured' END)\nON CONFLICT (channel, report_id) DO UPDATE\n  SET state = 'claimed', reason = NULL, delivery_seq = GREATEST(l.delivery_seq, EXCLUDED.delivery_seq), updated_at = now()\n  WHERE EXCLUDED.state = 'claimed' AND (l.state = 'deferred'\n     OR (l.state = 'claimed' AND l.updated_at < now() - interval '1 hour')\n     OR (l.state = 'not_eligible' AND EXCLUDED.delivery_seq > l.delivery_seq))\nRETURNING l.report_id::text AS report_id, l.state;",
         "options": {
-          "queryReplacement": "={{ $json.report_id }},{{ $json.delivery_seq }},{{ $json.job_id }}"
+          "queryReplacement": "={{ $json.report_id }},{{ $json.delivery_seq }},{{ $json.job_id }},{{ $json.acknowledged_at }}"
         }
       },
       "name": "Claim Delivery",
@@ -172,7 +172,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// The last check before a provider call: only 200 for this report may send.\n// 503 (restore), a failed or timed-out call and any other answer defer it\n// without a provider call; 404 (ACK lost or conflict) makes it not eligible\n// until it reappears with a larger delivery_seq.\nconst claims = $('Claimed Deliveries').all();\nconst JOBS = { '6eabd835f969': '뉴스', '25674fbc0bf3': 'DevOps', '8d0925bc571d': '사업 아이디어' };\nconst esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;');\nconst httpsUrl = (u) => {\n  try {\n    return typeof u === 'string' && new URL(u).protocol === 'https:' && u.length <= 2048;\n  } catch {\n    return false;\n  }\n};\nreturn $input.all().map((item, i) => {\n  const reportId = claims[i].json.report_id;\n  const r = item.json;\n  const d = r.body;\n  if (r.statusCode === 404) return { json: { report_id: reportId, action: 'not_eligible', reason: 'gateway_404' } };\n  if (r.statusCode !== 200 || d?.report_id !== reportId || !Array.isArray(d.items)) {\n    return { json: { report_id: reportId, action: 'deferred', reason: `recheck_${r.statusCode ?? 'no_response'}` } };\n  }\n  const label = JOBS[d.job_id] ?? '연구';\n  const items = d.items.filter((x) => typeof x?.title === 'string').slice(0, 50);\n  const subject = `[${label}] ${d.report_date} 연구 보고서 ${items.length}건`;\n  // Telegram takes 4,096 characters: keep whole lines and say how many were left out.\n  const head = [`${label} 연구 보고서 (${d.report_date})`, ''];\n  const lines = items.map((x) => `- ${x.title}${httpsUrl(x.source_url) ? `\\n  ${x.source_url}` : ''}`);\n  let kept = lines.length;\n  while (kept > 0 && [...head, ...lines.slice(0, kept), '… 외 000건'].join('\\n').length > 4000) kept -= 1;\n  const text = [...head, ...lines.slice(0, kept), ...(kept < lines.length ? [`… 외 ${lines.length - kept}건`] : [])].join('\\n');\n  const html = `<p>${esc(label)} 연구 보고서 (${esc(d.report_date)})</p><ul>${items\n    .map((x) => `<li>${esc(x.title)}${httpsUrl(x.source_url) ? `<br>${esc(x.source_url)}` : ''}</li>`)\n    .join('')}</ul>`;\n  return { json: { report_id: reportId, action: 'send', subject, text, html } };\n});\n"
+        "jsCode": "// The last check before a provider call: only 200 for this report may send.\n// 503 (restore), a failed or timed-out call and any other answer defer it\n// without a provider call; 404 (ACK lost or conflict) makes it not eligible\n// until it reappears with a larger delivery_seq.\nconst claims = $('Claimed Deliveries').all();\nconst JOBS = { '6eabd835f969': '뉴스', '25674fbc0bf3': 'DevOps', '8d0925bc571d': '사업 아이디어' };\nconst esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;');\nconst httpsUrl = (u) => {\n  try {\n    return typeof u === 'string' && new URL(u).protocol === 'https:' && u.length <= 2048;\n  } catch {\n    return false;\n  }\n};\nreturn $input.all().map((item, i) => {\n  const reportId = claims[i].json.report_id;\n  const r = item.json;\n  const d = r.body;\n  if (r.statusCode === 404) return { json: { report_id: reportId, action: 'not_eligible', reason: 'gateway_404' } };\n  if (r.statusCode !== 200 || d?.report_id !== reportId || !Array.isArray(d.items)) {\n    return { json: { report_id: reportId, action: 'deferred', reason: `recheck_${r.statusCode ?? 'no_response'}` } };\n  }\n  const label = JOBS[d.job_id] ?? '연구';\n  const items = d.items.filter((x) => typeof x?.title === 'string').slice(0, 50);\n  const subject = `[${label}] ${d.report_date} 연구 보고서 ${items.length}건`;\n  // Telegram takes 4,096 characters: keep whole lines and say how many were left out.\n  const head = [`${esc(label)} 연구 보고서 (${esc(d.report_date)})`, ''];\n  // n8n sends Markdown when parse_mode is empty, which breaks on '_' or '*' in a\n  // title; HTML with &, < and > escaped is exact.\n  const lines = items.map((x) => `- ${esc(x.title)}${httpsUrl(x.source_url) ? `\\n  ${esc(x.source_url)}` : ''}`);\n  let kept = lines.length;\n  while (kept > 0 && [...head, ...lines.slice(0, kept), '… 외 000건'].join('\\n').length > 4000) kept -= 1;\n  const text = [...head, ...lines.slice(0, kept), ...(kept < lines.length ? [`… 외 ${lines.length - kept}건`] : [])].join('\\n');\n  const html = `<p>${esc(label)} 연구 보고서 (${esc(d.report_date)})</p><ul>${items\n    .map((x) => `<li>${esc(x.title)}${httpsUrl(x.source_url) ? `<br>${esc(x.source_url)}` : ''}</li>`)\n    .join('')}</ul>`;\n  return { json: { report_id: reportId, action: 'send', subject, text, html } };\n});\n"
       },
       "name": "Decide Send",
       "type": "n8n-nodes-base.code",
@@ -380,7 +380,8 @@
         "text": "={{ $json.text }}",
         "additionalFields": {
           "appendAttribution": false,
-          "disable_web_page_preview": true
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
         }
       },
       "name": "Send Telegram (News)",
@@ -402,7 +403,8 @@
         "text": "={{ $json.text }}",
         "additionalFields": {
           "appendAttribution": false,
-          "disable_web_page_preview": true
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
         }
       },
       "name": "Send Telegram (DevOps)",
@@ -424,7 +426,8 @@
         "text": "={{ $json.text }}",
         "additionalFields": {
           "appendAttribution": false,
-          "disable_web_page_preview": true
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
         }
       },
       "name": "Send Telegram (Business)",
