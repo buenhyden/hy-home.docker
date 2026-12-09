@@ -2,7 +2,7 @@
   "schema": "hy-home route-producers/1",
   "note": "Which authenticated producer may use each route into the blog-data Gateway on HOME (SPEC-0276 TSK-0052 E03, blog-data SPEC-0167 WU-0002). gateway_route_producers is the Gateway route_producers setting to apply with the WU-0002 image; until then the Gateway runs without it, which keeps today's behaviour. No token, digest or secret belongs here.",
   "gateway_route_producers": {
-    "ingest": ["hermes", "publisher"],
+    "ingest": ["hermes"],
     "read": ["hermes"],
     "attest": ["hermes"],
     "export_read": ["hermes"],
@@ -65,12 +65,12 @@
     },
     {
       "route": "Publisher submission",
-      "router": "none until Publisher activation",
+      "router": "none: the Publisher is off by default (owner 2026-12-09, SPEC-0276 TSK-0053)",
       "method": "POST",
       "path": "/v1/ingestions",
       "producer": "publisher",
       "scope": "ingest",
-      "status": "planned: a separate route and credential, only after the offline cross-producer refusal passes"
+      "status": "disabled: no route, no credential, not in gateway_route_producers; enabling it needs its own approval, a separate route and credential"
     }
   ]
 }
