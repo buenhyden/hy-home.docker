@@ -1,6 +1,6 @@
 ---
 title: "연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송"
-version: "1.9.0"
+version: "1.10.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -118,6 +118,8 @@ Gmail 라벨 수신(`gmail-ingestion`)과 알림 메일 송신은 서로 다른 
 **복원: hold, drain, fence**
 
 복원(Gateway 또는 원장 데이터베이스)에는 외부 송신 차단(hold), 진행 중 작업 정리(drain), 이전 실행 세대의 재호출 차단(fence), 복원 세대 식별자, 독립 검토가 필요합니다. 채널 표의 `enabled=false`가 hold이고, `generation`이 세대 식별자입니다. 보고서를 claim하는 SQL은 채널이 `enabled`일 때만 행을 만들고, 행에 그 시점의 채널 세대를 기록해 실행에 돌려줍니다. 모든 제공자 호출 직전 단계인 `Mark Sending`은 채널이 `enabled`이고 실행이 받은 세대 = 행의 세대 = 채널의 세대일 때만 `claimed`→`sending`으로 바꿉니다. 대체 SMTP는 두 번째 제공자 호출이므로 `Fallback Intent`가 같은 조건(행이 `sending`, 실행의 세대 = 행의 세대 = 채널의 세대, 채널 `enabled`)을 다시 확인합니다. 어느 단계든 행이 없으면 흐름은 제공자 node에 닿지 않고(`Join Message`·`Join Fallback`이 그 단계가 바꾼 행만 통과시킴) 원장 행을 그대로 둡니다. 다만 `Fallback Intent`가 막은 행이 그 실행 자신의 세대 행이면 `sending`에 남기지 않고 `deferred`(사유 `fallback_held`)로 기록합니다. 기본 SMTP가 서버 수락 전에 확정 실패한 뒤이므로 재개 뒤 다시 claim해도 이중 발송이 아닙니다. 이전 세대의 `claimed` 행은 새 세대의 다음 실행이 목록에서 다시 만나는 즉시 새 세대로 다시 claim합니다. 한 실행은 보고서를 한 건씩(`Loop Over Items`, 배치 1) `Recheck`→`Mark Sending`→제공자 호출→원장 기록 순으로 처리하고, 앞 건의 기록이 끝나야 다음 건이 시작합니다. 그러므로 hold나 새 세대가 걸리면 아직 자기 `Mark Sending`에 닿지 않은 건은 호출되지 않고 `claimed`로 남으며, hold와 세대 증가만 한 경우 다음 실행이 목록에서 다시 만나는 즉시 새 세대로 다시 claim하고(세대를 올리지 않았다면 1시간이 지난 낡은 claim으로 다시 claim), 복원 절차의 4·5단계를 하면 닫혀서 6단계의 수동 목록으로 넘어갑니다(격리 시험: 첫 메일이 나가는 중에 hold를 걸자 첫 건만 한 번 보내졌고 나머지는 호출 0, 재개 뒤 한 번씩 보내졌습니다). 이 차단은 새 호출만 막습니다. 이미 제공자 호출에 들어간 그 한 건은 되돌릴 수 없으므로 아래 2단계로 그 호출과 기록이 끝나기를 기다립니다. 커서는 자기 뒤에 있는 `claimed`·`deferred` 행(다시 목록에 오르지 않는 행)에는 멈추지 않고, 열린 행이 없을 때 원장의 최대 `delivery_seq`까지 건너뛰는 것도 채널의 현재 세대 행으로만 합니다. 복원된 Gateway가 이전 세대 행보다 낮게 번호를 매겨도 이전 세대 행이 커서를 앞으로 보내지 못합니다. 그래서 세대를 올리면 반드시 4단계(커서 재설정)도 해야 합니다. 하지 않으면 이전 세대 행이 이미 가진 보고서가 다시 목록에 올라도 커서를 앞으로 보내지 못합니다. 목록은 한 번에 10건(`limit`)만 가져오므로 한 실행의 재확인(건당 20초 제한)은 최대 10×20=200초로 `executionTimeout` 300초 안에 들어갑니다. 제공자 호출은 각 클라이언트의 시간 제한을 따르므로 실행이 300초를 넘으면 중단되어 그 행이 `sending`에 남습니다.
+
+같은 흐름이 겹쳐 실행돼도 보고서·채널당 claim은 하나입니다. Mark Sending과 대체 SMTP 의도(Fallback Intent)는 채널 행과 그 보고서 job의 수신 행을 `FOR SHARE`로 잠근 채 `enabled`·`generation`·수신자(Fallback Intent는 `fallback_enabled`도)를 읽습니다. 그래서 hold, 세대 증가, job 수신 비활성화는 진행 중인 그 문장이 끝날 때까지 기다리거나 먼저 커밋되어 그 문장이 보게 됩니다. 보장 범위는 '커밋된 hold 뒤에는 Mark Sending·Fallback Intent가 발송 의도를 새로 주지 않는다'입니다. hold가 진행 중인 문장 뒤에 커밋되면 이미 의도를 받은 그 한 건의 제공자 호출은 hold 뒤에 시작될 수 있으므로, 2단계(drain)에서 끝나기를 기다립니다(겹친 실행 격리 시험, SPEC-0276 TSK-0046 E54–E57).
 
 아래 SQL은 채널마다 하나씩(`email`, 그리고 `email`을 `telegram`으로 바꾼 `telegram_channel` 문장) 실행합니다. `<RECORDED_GENERATION>`은 복원 전에 기록해 둔 그 채널의 마지막 `generation`이고, `<RECORDED_LAST_SEQ>`는 같은 시점에 기록한 `last_seq`입니다. `<GATEWAY_MAX_SEQ>`는 원장 데이터베이스만 복원했다면 지금 운영 중인 Gateway의 현재 최대 `delivery_seq`, Gateway를 복원했다면 복원된 Gateway의 최대 `delivery_seq`입니다(둘 다 채널의 `delivery_read` 목록에서 읽습니다).
 
