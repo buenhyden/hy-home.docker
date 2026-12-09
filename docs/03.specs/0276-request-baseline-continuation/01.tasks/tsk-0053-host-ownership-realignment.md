@@ -152,6 +152,8 @@ Owner answered "권장안대로" on 2026-12-09 (blog-data SPEC-0169 WU-0002). So
 | E15 | AC-0061 | W60 | automated | Branch `feat/blog-receiver-signal` from `main` `62fb9dc1d`, 2026-12-09, working tree before the commit | Python 3.12 metadata checker, markdownlint-cli2 0.23.0, ruff | `python3 scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main`; `markdownlint-cli2` on the changed documents; `ruff check` and `ruff format --check` on the two changed Python files | 0 | PASS | Metadata: selected=6, violations=0; markdownlint 0 errors on the five changed READMEs and operations documents and on this Task; ruff clean | true | - |
 | E16 | AC-0061 | W60 | automated | Same branch after adding `blog_receiver_signal_token` to the alloy secret list in `m0021-local-docker-service-consolidation.md` (owner: "추가 허용 (Recommended)") | Python 3.12 | `python3 scripts/validation/check-operations-catalog.py` | 0 | PASS | No `service-inventory-drift` | true | E12 |
 | E17 | AC-0061 | W60 | automated | Same branch after adding `blog-receiver-otlp` to the route table in `test_compose_baseline_gates.py` and to the GDE-0079 route table (owner: "추가 허용 (Recommended)", twice) | Python 3.12 unittest | `python3 -m unittest tests.validation.test_compose_baseline_gates.RouteAuthContractTests` | 0 | PASS | Route table and guide table name the new router with `collector-bearer-and-ip-allowlist` | true | E13 |
+| E18 | AC-0061 | W60 | automated | Branch `feat/blog-receiver-signal` at `72b61ee73` plus the owner's template row, 2026-12-09: OBS-020 in the secret catalog, the OBS-020 row added by the owner to `secrets/SENSITIVE_ENV_VARS.md.example` (owner: "둘 다 내가 수정 허용 (Recommended)"), and the `blog-receiver-otlp` probe in `b-acceptance.ps1` | Python 3.12 unittest (.venv) | `python3 -m unittest tests.validation.test_secret_metadata_sync.PublicSecretSchemaTests tests.validation.test_secret_catalog_contract.SecretCatalogContractTests.test_catalog_covers_issued_ids_without_renumbering_or_an_alias_value tests.validation.test_interface_policy tests.validation.test_blog_receiver_signal` | 0 | PASS | 42 tests OK; these are the three secret tests and the interface-policy test that failed in the first CI run of #1576 | true | - |
+| E19 | AC-0061 | W60 | automated | Branch `feat/blog-receiver-signal` at `72b61ee73` plus the owner's template row, 2026-12-09 | Python 3.12 unittest | `python3 -m unittest tests.validation.test_secret_catalog_contract` | 1 | FAIL | 12 of 13 pass; the one error is `ModuleNotFoundError: referencing` in this host's Python, the same gap as before the change (E14). CI installs `scripts/requirements.txt` and is the pass evidence for this suite | true | - |
 
 ##### Resolution Links
 
@@ -163,12 +165,12 @@ None: no earlier non-PASS row.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0061 | accept | pending | E01,E02,E03,E04,E16,E17 | #remaining-conditions | - | @buenhyden | - |
+| AC-0061 | accept | pending | E01,E02,E03,E04,E16,E17,E18 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
 - Done 2026-12-09 13:38 KST (E04): the route map is live; check the first Hermes submission at 2026-12-10 06:40 KST.
-- Receiver run signal (A source): the secret catalog entry for `blog_receiver_signal_token` (E14) is an owner follow-up: its ID must also be listed in `secrets/SENSITIVE_ENV_VARS.md.example`, which this change never edits. Live order: owner creates the secret file, recreates Alloy, the Traefik file is picked up, the token goes to blog-data after the Windows account split, then the receiver sets `signal_url` and `signal_token_file`.
+- Receiver run signal (A source): live order: owner creates the secret file, recreates Alloy, the Traefik file is picked up, the token goes to blog-data after the Windows account split, then the receiver sets `signal_url` and `signal_token_file`.
 - Plans recorded (E, F, B, H, G, C, J); each live step needs its owner approval. Remaining source work: the ledger metrics panel (H) and the catalog entries (J) at the cutover.
 
 #### Handoff
