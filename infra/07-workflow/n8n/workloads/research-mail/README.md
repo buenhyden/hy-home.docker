@@ -1,13 +1,13 @@
 ---
 title: "연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송"
-version: "1.8.0"
+version: "1.9.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-09"
+updated: "2026-12-10"
 ---
 
 # 연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송
@@ -57,7 +57,7 @@ updated: "2026-12-09"
 ###### Scope
 <!-- core-payload-level:4 -->
 
-정의·DDL·시험만 둡니다. 운영 import·활성화·자격 생성·Gateway 설정 변경은 n8n W3 업그레이드 뒤 소유자 승인으로 합니다.
+정의·DDL·시험만 둡니다. 연구 Email과 job별 Telegram의 송신 소유자는 n8n입니다(소유자 확정, 2026-12-09). 전환 2–3단계(Gateway 스키마 7, `delivery_read` 자격 둘)는 2026-12-09 23:32·23:35 KST에 운영에 적용됐습니다(SPEC-0276 TSK-0053 E27, TSK-0046 E53). 운영 import·활성화·원장·수신자 설정(4–10단계)은 n8n W3 업그레이드 뒤 소유자 승인으로 합니다.
 
 ###### Structure
 <!-- core-payload-level:4 -->
@@ -91,7 +91,9 @@ updated: "2026-12-09"
 
 ##### Prerequisites
 
-W3 뒤의 n8n(정확한 이미지와 버전은 [n8n Compose](../../docker-compose.yml) 선언이 소유), `GET /v1/deliveries`를 제공하는 Blog-data Gateway 스키마 7 이미지(검증 핀은 SPEC-0276 TSK-0046), 소유자 자격: Google OAuth2 API(`gmail.readonly`), Gateway `gmail` ingest 자격과 `route_producers.ingest`의 `gmail`, Gateway `delivery_read` 자격(이메일용·Telegram용 따로), job별 Telegram bot 자격, SMTP(선택: 대체 SMTP), 원장 데이터베이스의 Postgres 자격.
+W3 뒤의 n8n(정확한 이미지와 버전은 [n8n Compose](../../docker-compose.yml) 선언이 소유), `GET /v1/deliveries`를 제공하는 Blog-data Gateway 스키마 7 이미지(검증 핀은 SPEC-0276 TSK-0046), 소유자 자격: Gateway `delivery_read` 자격(이메일용·Telegram용 따로, 2026-12-09 운영 Gateway에 적용, SPEC-0276 TSK-0046 E53), job별 Telegram bot 자격, SMTP(선택: 대체 SMTP), 원장 데이터베이스의 Postgres 자격. Gmail 라벨 수집(`gmail-ingestion`)은 이 발송 전환에 들어가지 않습니다. 운영 Gateway의 `ingest`는 Hermes만 허용하므로(TSK-0053 E04) 수집을 켜려면 Google OAuth2 API(`gmail.readonly`), Gateway `gmail` ingest 자격, `route_producers.ingest`에 `gmail`을 더하는 별도 소유자 결정이 필요합니다. 연구 SMTP 발송에는 Gateway ingest 권한이 필요 없습니다.
+
+Telegram: 보고 흐름은 일정 trigger로만 시작하고 job별 bot의 `sendMessage`만 호출합니다. Telegram Trigger·webhook 등록·`getUpdates`가 없으므로 update를 소비하지 않습니다. update 소비자는 Hermes 대화 봇(대화·승인) 하나입니다. 보고 bot은 대화 봇과 분리하는 것이 기본이며, 같은 bot을 쓰더라도 n8n에서 그 bot에 Trigger를 만들지 않습니다(webhook이 생기면 Hermes의 polling이 끊김).
 
 ##### Selected Start
 
