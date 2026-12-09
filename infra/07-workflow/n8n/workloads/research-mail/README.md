@@ -1,0 +1,144 @@
+---
+title: "연구 메일: Gmail 라벨 수집과 보고서 이메일 발송"
+version: "1.0.1"
+type: "common/readme"
+status: "active"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+updated: "2026-12-09"
+---
+
+# 연구 메일: Gmail 라벨 수집과 보고서 이메일 발송
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+독자는 아래 역할 본문에서 이 문서가 제공하는 정보와 판단을 확인합니다.
+
+### 책임과 적용 범위
+
+적용 대상과 유지 책임은 frontmatter와 역할 본문의 범위 선언이 소유합니다.
+
+## 내용 계약
+
+### 입력과 전제
+
+실제 입력과 전제는 아래 역할 본문의 해당 항목을 따릅니다.
+
+### 본문과 규칙
+
+#### Service
+
+##### Purpose
+
+비활성 n8n 흐름 두 개와 원장 DDL입니다(SPEC-0276 TSK-0046 W59, 2026-12-09 소유자 결정).
+
+- **Gmail 라벨 수집**: 소유자가 직접 붙인 라벨(`hy-ingest-news`, `hy-ingest-devops`, `hy-ingest-business-idea`, `hy-ingest-infrastructure`)의 최근 2일 메일만 15분마다 읽어 Blog-data Gateway에 생산자 `gmail`로 제출합니다. 받은편지함 전체 조회·과거 소급은 없습니다. Gateway의 서명 대기열은 생산자별이라 이 보고서는 서명·Export 없이 검토 대기에서 멈춥니다. 메일만으로 게시 권한이 생기지 않습니다.
+- **보고서 이메일 발송**: 필수 Export가 모두 ACK된 보고서(`GET /v1/deliveries`, 스키마 7)를 job별로 소유자가 정한 수신자에게 등록된 SMTP로 보냅니다.
+
+| 결과 | Gmail 수집 처리 | 이메일 발송 처리 |
+|---|---|---|
+| 정상 | Gateway 200/201 `persisted:true` → `persisted` | SMTP 수락 → `sent` |
+| 일시 실패 | Gmail 429·5xx·무응답, Gateway `RESTORE_HOLD` → `released`, 다음 실행이 다시 처리 | 직전 재확인 503·무응답 → `deferred`. 제공자 호출 전 실패(연결·DNS·TLS·인증·4xx)는 대체 SMTP가 켜져 있으면 1회 시도, 아니면 `deferred`, 3회째 `failed` |
+| 확정 거절 | Gmail 404·크기 초과·본문 없음·허용 목록 밖 발신자, Gateway 4xx → `rejected` | SMTP 5xx → `failed`. Gateway 404 → `not_eligible`(더 큰 `delivery_seq`로 다시 나오면 다시 처리) |
+| 결과 불명 | Gateway 5xx·timeout → `unknown`, 자동 재전송 없음. 같은 멱등키라 수동 재전송은 안전 | timeout·DATA 뒤 연결 끊김 → `unknown`, 자동 재전송 없음 |
+| 미설정 | — | 활성 수신자가 없는 job → `not_configured`, 기본 수신자 없음·소급 발송 없음 |
+
+###### Audience
+<!-- core-payload-level:4 -->
+
+인프라 담당자, n8n 등록·활성화 승인자, Blog-data Gateway 설정 소유자입니다.
+
+###### Scope
+<!-- core-payload-level:4 -->
+
+정의·DDL·시험만 둡니다. 운영 import·활성화·자격 생성·Gateway 설정 변경은 n8n W3 업그레이드 뒤 소유자 승인으로 합니다.
+
+###### Structure
+<!-- core-payload-level:4 -->
+
+- [`gmail-ingestion.json`](gmail-ingestion.json): Gmail 라벨 수집 흐름(17 node, `active:false`).
+- [`research-email-delivery.json`](research-email-delivery.json): 보고서 이메일 발송 흐름(20 node, `active:false`).
+- [`ledger.sql`](ledger.sql): mng-pg 전용 데이터베이스의 `research_mail` 스키마. 메시지는 `SHA-256('gmail:'||ID)`, 발신자 허용 목록은 소문자 주소의 SHA-256만 둡니다.
+- [`test_n8n_research_mail.py`](../../../../../tests/validation/test_n8n_research_mail.py): 정적 계약·Code node 로직·격리 시험.
+
+##### Interfaces
+
+| Interface | Producer | Consumer | Contract | Failure |
+| --- | --- | --- | --- | --- |
+| Gmail API `users.messages.list`·`get` | 수집 흐름 | Gmail | `gmail.readonly` Google OAuth2 API credential. 첨부는 내려받지 않고 개수만 기록 | 위 표 |
+| `POST /v1/ingestions` | 수집 흐름 | Blog-data Gateway | `ingestion-v1`, 생산자 `gmail`, `run_id`=`gmail-`+메시지 해시 32자, 멱등키=`gmail-`+40자 | 위 표 |
+| `GET /v1/deliveries`, `GET /v1/deliveries/{id}` | 발송 흐름 | Blog-data Gateway | `delivery_read` 자격. 목록 다음 보고서별로 보내기 직전 다시 조회하고 200만 보냄 | 503은 실행 종료·`deferred`, 404는 `not_eligible` |
+| SMTP | 발송 흐름 | 등록된 SMTP, 선택적 대체 SMTP | 보고서 항목의 제목·HTTPS URL만, 모두 escape | 위 표 |
+
+###### Inputs and Outputs
+<!-- core-payload-level:4 -->
+
+공개 JSON에는 credential이 없습니다. 실행 데이터 저장은 성공·오류·수동 모두 끕니다. 메일 본문·발신자·수신자·토큰은 실행 기록·로그·원장에 남지 않습니다. 원장에는 해시·상태·사유 코드·Gateway ID만, 수신자와 발신 주소는 소유자가 넣은 원장 표에만 있습니다.
+
+###### Security Boundary
+<!-- core-payload-level:4 -->
+
+메일은 비신뢰 데이터입니다. From은 위조할 수 있으므로, 주소가 하나뿐이고 Gmail이 붙인 첫 `Authentication-Results`(`mx.google.com`)가 같은 도메인으로 `dmarc=pass`인 메일, 또는 이 계정이 직접 보낸 메일(`SENT`)만 허용 목록과 대조합니다. HTML의 script·style·head를 지우고 태그를 벗긴 평문만 씁니다. URL은 가져오지 않고, 사용자 정보·비표준 포트·IP·내부 도메인이 없는 첫 HTTPS URL만 출처로 둡니다. PostgreSQL 값은 모두 표현식마다 하나씩 묶는 bind 값이고, HTTP 요청은 고정 origin·20초 제한·redirect 없음·자동 재시도 없음입니다. Code node는 builtin·외부 module이 막힌 runner에서 돕니다.
+
+#### Usage
+
+##### Prerequisites
+
+W3 뒤의 n8n(정확한 이미지와 버전은 [n8n Compose](../../docker-compose.yml) 선언이 소유), `GET /v1/deliveries`를 제공하는 Blog-data Gateway 스키마 7 이미지(검증 핀은 SPEC-0276 TSK-0046), 소유자 자격: Google OAuth2 API(`gmail.readonly`), Gateway `gmail` ingest 자격과 `route_producers.ingest`의 `gmail`, Gateway `delivery_read` 자격, SMTP(선택: 대체 SMTP), 원장 데이터베이스의 Postgres 자격.
+
+##### Selected Start
+
+1. 원장 데이터베이스에 `ledger.sql`을 적용하고 `gmail_sender_allow`·`email_destination`·`email_channel`을 채웁니다. `email_channel.last_seq`는 그때의 최대 `delivery_seq`로 둬 과거 보고서를 보내지 않습니다.
+2. 두 흐름을 비활성으로 import하고 자격을 연결합니다.
+3. 시험 라벨의 시험 메일 1건, Mailpit 수신자로 수동 실행해 확인한 뒤 활성화합니다.
+
+되돌릴 때는 비활성화합니다. 원장 데이터베이스를 백업에서 복원한 뒤에는 `email_channel.enabled`를 끄고 `sent`가 사라진 보고서를 대조한 다음 켭니다.
+
+#### Checks
+
+##### Readiness
+
+```bash
+python3 -m unittest tests.validation.test_n8n_research_mail
+HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_research_mail
+```
+
+검사 통과는 정의가 맞다는 뜻입니다. 실제 Gmail OAuth·메일 수신·SMTP 도달·운영 활성화를 뜻하지 않습니다.
+
+##### Failure Handling
+
+###### Runbook Links
+<!-- core-payload-level:4 -->
+
+없음: 등록 전 정의이므로 runbook이 없습니다. n8n 자체는 RUN-0053이 소유합니다.
+
+###### Observability and Recovery
+<!-- core-payload-level:4 -->
+
+등록 전에는 관측 대상이 없습니다. 등록 뒤에는 원장의 `unknown`·`failed`·`not_configured` 행이 운영자 확인 대상입니다.
+
+## 적용과 확인
+
+### 적용 방법
+
+역할 본문이 제시한 절차나 읽기 순서를 따릅니다.
+
+### 확인 기준
+
+이 문서가 명시한 확인 기준과 한계만 적용하며 실행·검증·수용은 서로 구분합니다.
+
+## 관계와 출처
+
+### 관련 문서
+
+역할 본문은 현재 소유자와 의존 문서 참조를 유지합니다.
+
+### 외부 근거
+
+외부 근거와 그 한계는 역할 본문의 기술을 따르며, 인용은 권한을 부여하지 않습니다.

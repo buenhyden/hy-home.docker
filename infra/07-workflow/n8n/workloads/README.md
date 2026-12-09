@@ -1,13 +1,13 @@
 ---
 title: "n8n 독립 워크로드"
-version: "1.1.0"
+version: "1.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-30"
+updated: "2026-12-09"
 ---
 
 # n8n 독립 워크로드
@@ -58,13 +58,15 @@ Airflow의 P04가 소유하며, 실제 import·예약·자격 증명 작업은 T
   미리 띄우는 비활성 흐름입니다.
 - [LLM Wiki 작업 dispatch](wiki-dispatch/README.md): Wiki 원천 갱신 작업을 Wiki 작업 API에
   맡기는 비활성 흐름, binding, 응답별 판정 정책입니다.
+- [연구 메일](research-mail/README.md): 소유자가 라벨 붙인 Gmail을 Gateway에 생산자 `gmail`로
+  제출하는 흐름, ACK가 끝난 연구 보고서를 SMTP로 보내는 흐름, 두 흐름의 원장 DDL입니다(모두 비활성).
 
 ##### Interfaces
 
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-없음: 이 디렉터리 자체는 포트나 API를 노출하지 않으며, 워크로드별 입출력은 `hermes-blog-ingestion/`, `manifest-outbox-notifier/`, `task-runner-warmup/`, `wiki-dispatch/` 각 README를 따른다.
+없음: 이 디렉터리 자체는 포트나 API를 노출하지 않으며, 워크로드별 입출력은 `hermes-blog-ingestion/`, `manifest-outbox-notifier/`, `research-mail/`, `task-runner-warmup/`, `wiki-dispatch/` 각 README를 따른다.
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->
