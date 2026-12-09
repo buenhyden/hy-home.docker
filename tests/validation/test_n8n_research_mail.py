@@ -95,6 +95,8 @@ def message(
     frm="Owner <Owner@Example.com>",
     size=2000,
     attach=0,
+    auth="mx.google.com; dkim=pass header.i=@example.com; spf=pass; dmarc=pass (p=NONE) header.from=example.com",
+    labels=("INBOX",),
 ):
     parts = []
     if text is not None:
@@ -111,11 +113,13 @@ def message(
     ]
     return {
         "id": mid,
+        "labelIds": list(labels),
         "sizeEstimate": size,
         "internalDate": "1765230000000",
         "payload": {
             "mimeType": "multipart/mixed",
             "headers": [
+                *([{"name": "Authentication-Results", "value": auth}] if auth else []),
                 {"name": "From", "value": frm},
                 {"name": "Subject", "value": "  Weekly\tnotes  "},
             ],
@@ -277,6 +281,17 @@ class GmailLogic(unittest.TestCase):
         self.assertEqual("2025-12-08T21:40:00.000Z", out["received_at"])
         self.assertNotIn("headers", json.dumps(out))
 
+    def test_mail_sent_by_the_account_itself_needs_no_dmarc_header(self):
+        out = normalize(
+            {
+                "statusCode": 200,
+                "body": message(text="note", auth=None, labels=("SENT",)),
+            }
+        )
+        self.assertEqual(
+            ("screen", "owner@example.com"), (out["action"], out["sender"])
+        )
+
     def test_normalize_html_drops_script_and_markup(self):
         html = "<html><head><title>t</title></head><body><script>alert(1)</script><p>Hello &amp; welcome</p><div>line</div></body></html>"
         out = normalize({"statusCode": 200, "body": message(html=html)})
@@ -304,6 +319,51 @@ class GmailLogic(unittest.TestCase):
             (
                 {"statusCode": 200, "body": message(text="x", frm="no address")},
                 ("reject", "no_sender"),
+            ),
+            # A display name carrying the allowed address beside the real one.
+            (
+                {
+                    "statusCode": 200,
+                    "body": message(
+                        text="x", frm='"<owner@example.com>" <x@evil.example>'
+                    ),
+                },
+                ("reject", "sender_ambiguous"),
+            ),
+            # From is forgeable: without Gmail's DMARC pass for the same domain it is not trusted.
+            (
+                {"statusCode": 200, "body": message(text="x", auth=None)},
+                ("reject", "sender_unauthenticated"),
+            ),
+            (
+                {
+                    "statusCode": 200,
+                    "body": message(
+                        text="x",
+                        auth="mx.google.com; dmarc=fail header.from=example.com",
+                    ),
+                },
+                ("reject", "sender_unauthenticated"),
+            ),
+            (
+                {
+                    "statusCode": 200,
+                    "body": message(
+                        text="x",
+                        auth="mx.google.com; dmarc=pass header.from=evil.example",
+                    ),
+                },
+                ("reject", "sender_unauthenticated"),
+            ),
+            (
+                {
+                    "statusCode": 200,
+                    "body": message(
+                        text="x",
+                        auth="evil.example; dmarc=pass header.from=example.com",
+                    ),
+                },
+                ("reject", "sender_unauthenticated"),
             ),
         ]
         for response, want in cases:
