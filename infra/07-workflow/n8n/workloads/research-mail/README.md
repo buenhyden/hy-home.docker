@@ -1,6 +1,6 @@
 ---
 title: "연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송"
-version: "1.5.0"
+version: "1.6.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -115,11 +115,17 @@ Gmail 라벨 수신(`gmail-ingestion`)과 알림 메일 송신은 서로 다른 
 
 ##### Restore: hold, drain, fence
 
-복원(Gateway 또는 원장 데이터베이스)에는 외부 송신 차단(hold), 진행 중 작업 정리(drain), 이전 실행 세대의 재호출 차단(fence), 복원 세대 식별자, 독립 검토가 필요합니다. 채널 표의 `enabled=false`가 hold이고, `generation`이 세대 식별자입니다. 보고서를 claim하는 SQL은 채널이 `enabled`일 때만 행을 만들고, 행에 그 시점의 채널 세대를 기록해 실행에 돌려줍니다. 모든 제공자 호출 직전 단계인 `Mark Sending`은 채널이 `enabled`이고 실행이 받은 세대 = 행의 세대 = 채널의 세대일 때만 `claimed`→`sending`으로 바꿉니다. 대체 SMTP는 두 번째 제공자 호출이므로 `Fallback Intent`가 같은 조건(행이 `sending`, 실행의 세대 = 행의 세대 = 채널의 세대, 채널 `enabled`)을 다시 확인합니다. 어느 단계든 행이 없으면 흐름은 제공자 node에 닿지 않고(`Join Message`·`Join Fallback`이 그 단계가 바꾼 행만 통과시킴) 원장 행을 그대로 둡니다. 이전 세대의 `claimed` 행은 새 세대의 다음 실행이 목록에서 다시 만나는 즉시 새 세대로 다시 claim합니다. 이 차단은 새 제공자 호출만 막습니다. 이미 제공자 호출에 들어간 요청은 되돌릴 수 없으므로 아래 2단계로 끝나기를 기다립니다. 커서는 자기 뒤에 있는 `claimed`·`deferred` 행(다시 목록에 오르지 않는 행)에는 멈추지 않습니다.
+복원(Gateway 또는 원장 데이터베이스)에는 외부 송신 차단(hold), 진행 중 작업 정리(drain), 이전 실행 세대의 재호출 차단(fence), 복원 세대 식별자, 독립 검토가 필요합니다. 채널 표의 `enabled=false`가 hold이고, `generation`이 세대 식별자입니다. 보고서를 claim하는 SQL은 채널이 `enabled`일 때만 행을 만들고, 행에 그 시점의 채널 세대를 기록해 실행에 돌려줍니다. 모든 제공자 호출 직전 단계인 `Mark Sending`은 채널이 `enabled`이고 실행이 받은 세대 = 행의 세대 = 채널의 세대일 때만 `claimed`→`sending`으로 바꿉니다. 대체 SMTP는 두 번째 제공자 호출이므로 `Fallback Intent`가 같은 조건(행이 `sending`, 실행의 세대 = 행의 세대 = 채널의 세대, 채널 `enabled`)을 다시 확인합니다. 어느 단계든 행이 없으면 흐름은 제공자 node에 닿지 않고(`Join Message`·`Join Fallback`이 그 단계가 바꾼 행만 통과시킴) 원장 행을 그대로 둡니다. 다만 `Fallback Intent`가 막은 행이 그 실행 자신의 세대 행이면 `sending`에 남기지 않고 `deferred`(사유 `fallback_held`)로 기록합니다. 기본 SMTP가 서버 수락 전에 확정 실패한 뒤이므로 재개 뒤 다시 claim해도 이중 발송이 아닙니다. 이전 세대의 `claimed` 행은 새 세대의 다음 실행이 목록에서 다시 만나는 즉시 새 세대로 다시 claim합니다. 이 차단은 새 제공자 호출만 막습니다. 이미 제공자 호출에 들어간 요청은 되돌릴 수 없으므로 아래 2단계로 끝나기를 기다립니다. 커서는 자기 뒤에 있는 `claimed`·`deferred` 행(다시 목록에 오르지 않는 행)에는 멈추지 않습니다.
 
-아래 SQL은 채널마다 하나씩(`email`, 그리고 `email`을 `telegram`으로 바꾼 `telegram_channel` 문장) 실행합니다. `<RECORDED_GENERATION>`은 복원 전에 기록해 둔 그 채널의 마지막 `generation`이고, `<GATEWAY_MAX_SEQ>`는 복원된 Gateway의 현재 최대 `delivery_seq`입니다.
+아래 SQL은 채널마다 하나씩(`email`, 그리고 `email`을 `telegram`으로 바꾼 `telegram_channel` 문장) 실행합니다. `<RECORDED_GENERATION>`은 복원 전에 기록해 둔 그 채널의 마지막 `generation`이고, `<RECORDED_LAST_SEQ>`는 같은 시점에 기록한 `last_seq`입니다. `<GATEWAY_MAX_SEQ>`는 원장 데이터베이스만 복원했다면 지금 운영 중인 Gateway의 현재 최대 `delivery_seq`, Gateway를 복원했다면 복원된 Gateway의 최대 `delivery_seq`입니다(둘 다 채널의 `delivery_read` 목록에서 읽습니다).
 
-1. **hold와 세대 증가(한 문장)**. 복원 시작 때 실행합니다. 원장 데이터베이스를 복원하면 `generation`이 옛 값으로 돌아올 수 있으므로 복원된 값과 복원 전에 기록한 값 중 큰 쪽에 1을 더합니다.
+1. **기록 뒤 hold와 세대 증가**. 다른 어떤 작업보다 먼저 채널마다 `last_seq`·`generation`·시각을 읽어 복원 작업 기록에 적습니다(`RECORDED_LAST_SEQ`, `RECORDED_GENERATION`, 기록 시각). 값은 복원 전 운영 원장에서 읽습니다. 복원 뒤 원장은 옛 값으로 돌아가 있으므로 그 값을 기록으로 쓰지 않습니다. 복원 전에 읽지 못했다면 복원된 값을 최소값으로만 쓰고 6단계의 범위를 Gateway 목록 전체로 넓힙니다.
+
+   ```sql
+   SELECT channel, last_seq, generation, now() AS recorded_at FROM research_mail.email_channel;
+   ```
+
+   `telegram_channel`도 같은 문장으로 읽습니다. 이어서 hold와 세대 증가를 한 문장으로 실행합니다. 원장 데이터베이스를 복원하면 `generation`이 옛 값으로 돌아올 수 있으므로 복원된 값과 기록한 값 중 큰 쪽에 1을 더합니다.
 
    ```sql
    UPDATE research_mail.email_channel SET enabled = false, generation = GREATEST(generation, <RECORDED_GENERATION>) + 1, updated_at = now() WHERE channel = 'email';
@@ -139,25 +145,37 @@ Gmail 라벨 수신(`gmail-ingestion`)과 알림 메일 송신은 서로 다른 
    ```
 
    Telegram은 `email`을 `telegram`으로 바꿔 같은 문장을 실행합니다(`telegram_channel`).
-4. **커서와 활성 시각 재설정(복원마다 필수, 원장 복원이면 특히)**. 채널마다 `last_seq`를 복원된 Gateway의 현재 최대 `delivery_seq`로, `activated_at`을 지금으로 정합니다. 복원 전에 확인(ACK)된 모든 보고서는 `backfill`이 되어 다시 보내지 않습니다. 원장 복원에서 사라진 행(복원 지점 뒤에 `sent`·`sending`·`unknown`이던 보고서)도 이 문장으로 막힙니다. 막지 않으면 사라진 행은 새 보고서처럼 다시 claim되어 중복 발송됩니다.
+4. **커서와 활성 시각 재설정(복원마다 필수, 원장 복원이면 특히)**. 채널마다 `last_seq`를 `<GATEWAY_MAX_SEQ>`로, `activated_at`을 지금으로 정합니다. 복원 전에 확인(ACK)된 모든 보고서는 `backfill`이 되어 다시 보내지 않습니다. 원장 복원에서 사라진 행(복원 지점 뒤에 `sent`·`sending`·`unknown`이던 보고서)도 이 문장으로 막힙니다. 막지 않으면 사라진 행은 새 보고서처럼 다시 claim되어 중복 발송됩니다.
 
    ```sql
    UPDATE research_mail.email_channel SET last_seq = <GATEWAY_MAX_SEQ>, activated_at = now(), updated_at = now() WHERE channel = 'email';
    UPDATE research_mail.telegram_channel SET last_seq = <GATEWAY_MAX_SEQ>, activated_at = now(), updated_at = now() WHERE channel = 'telegram';
    ```
 
-5. **다시 목록에 오르지 않는 열린 행 닫기**. 4단계 뒤 `last_seq` 이하에 남은 이전 세대의 `claimed`·`deferred` 행은 다시 목록에 오르지 않으므로 `not_eligible`로 닫습니다(보낸 적 없는 행이고 결과가 아닙니다. `failed`·`backfill`로 바꾸지 않습니다). `last_seq`보다 큰 행은 닫지 않습니다. 아직 목록에 오를 수 있으므로 `deferred`는 그대로 다시 claim되고 이전 세대의 `claimed`도 새 세대로 다시 claim됩니다. 닫힌 행은 `activated_at` 이전에 확인된 보고서라 `backfill`로 판정되어 다시 claim되지 않습니다.
+5. **이전 세대의 열린 행 모두 닫기**. 4단계 뒤에는 이전 세대의 `claimed`·`deferred` 행이 모두 `activated_at` 이전에 확인된 보고서라 `backfill`로 판정되어 다시 claim되지 않습니다. 열린 채로 남기면 `last_seq`보다 큰 번호의 행이 `Advance Cursor`의 최솟값을 붙잡아 복원된 Gateway의 번호가 원장보다 낮을 때 목록 조회가 멈출 수 있으므로 `last_seq`와 상관없이 전부 `not_eligible`(사유 `restore_closed`)로 닫습니다(보낸 적 없는 행이고 결과가 아니므로 `failed`·`backfill`로 바꾸지 않습니다). 아직 목록에 오르는 보고서가 필요하면 6단계에서 수동으로 보냅니다.
 
    ```sql
    UPDATE research_mail.delivery_ledger l
    SET state = 'not_eligible', reason = 'restore_closed', updated_at = now()
    FROM research_mail.email_channel c
-   WHERE l.channel = 'email' AND c.channel = 'email' AND l.state IN ('claimed', 'deferred') AND l.generation < c.generation AND l.delivery_seq <= c.last_seq
+   WHERE l.channel = 'email' AND c.channel = 'email' AND l.state IN ('claimed', 'deferred') AND l.generation < c.generation
    RETURNING l.report_id::text AS report_id, l.state;
    ```
 
    Telegram은 같은 방식으로 `telegram`·`telegram_channel`로 실행합니다.
-6. **제공자 대조와 수동 재전송**. 원장 `sent`·`unknown` 행과 `backfill`로 막힌 보고서를 제공자 기록(SMTP 서버 수신 기록, Telegram 채팅)과 대조합니다. `unknown`마다, 그리고 원장 복원으로 사라진 행 가운데 실제로 보내지 못한 보고서는 소유자가 결과를 정하고 필요하면 수동으로 다시 보냅니다. 자동 재전송은 없습니다.
+6. **제공자 대조와 수동 재전송**. 수동으로 보낼 후보는 두 곳에서 모읍니다. 원장 쪽은 5단계에서 닫힌 행입니다.
+
+   ```sql
+   SELECT l.report_id::text AS report_id, l.delivery_seq, l.job_id FROM research_mail.delivery_ledger l WHERE l.channel = 'email' AND l.state = 'not_eligible' AND l.reason = 'restore_closed' ORDER BY l.delivery_seq;
+   ```
+
+   Gateway 쪽은 `delivery_seq`가 `(RECORDED_LAST_SEQ, GATEWAY_MAX_SEQ]`인 보고서 가운데 `sent`·`unknown` 원장 행이 없는 것입니다. Gateway 목록은 채널의 `delivery_read` 자격으로 `GET /v1/deliveries?after=<RECORDED_LAST_SEQ>`를 읽고, 원장에 이미 결과가 있는 보고서는 다음 문장으로 뺍니다.
+
+   ```sql
+   SELECT l.report_id::text AS report_id, l.delivery_seq FROM research_mail.delivery_ledger l WHERE l.channel = 'email' AND l.state IN ('sent', 'unknown') ORDER BY l.delivery_seq;
+   ```
+
+   Telegram은 `telegram`으로 바꿔 같은 방식으로 모읍니다. 원장 `sent`·`unknown` 행과 이 후보를 제공자 기록(SMTP 서버 수신 기록, Telegram 채팅)과 대조해, 실제로 보내지 못한 보고서는 소유자가 정하고 필요하면 수동으로 다시 보냅니다. `unknown`은 결과를 정한 뒤에만 보냅니다. 자동 재전송은 없습니다.
 7. **독립 검토 뒤 재개**. 재개 전에 위 대조 결과(채널별 `sent`·`unknown` 수, 복원 세대 값, `last_seq`·`activated_at`, 제공자 기록)를 복원 작업자가 아닌 검토자가 확인합니다. 이 저장소의 시험은 정의·격리 복원 시험이며 이 검토를 대신하지 않습니다. 끝나면 채널마다 `UPDATE research_mail.<채널>_channel SET enabled = true WHERE channel = '<채널>';`로 재개하고 흐름을 활성화합니다.
 
 원장 데이터베이스를 백업에서 복원했다면 행이 사라졌을 수 있으므로(복원 지점 이후의 `sent`·`sending`·`unknown` 행이 없습니다) 복원된 `enabled=true`·세대 값을 믿지 않고 1단계로 두 채널을 hold한 채 두고, 4단계를 끝내고 6단계의 제공자 대조를 마치기 전에는 재개하지 않습니다.

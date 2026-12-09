@@ -39,11 +39,14 @@ SET state = 'unknown', reason = 'restore_reconcile', updated_at = now()
 FROM research_mail.{ch}_channel c
 WHERE l.channel = '{ch}' AND c.channel = '{ch}' AND l.state = 'sending' AND l.generation < c.generation
 RETURNING l.report_id::text AS report_id, l.state"""
+RECORD = """SELECT channel, last_seq, generation, now() AS recorded_at FROM research_mail.{ch}_channel"""
+LIST_CLOSED = """SELECT l.report_id::text AS report_id, l.delivery_seq, l.job_id FROM research_mail.delivery_ledger l WHERE l.channel = '{ch}' AND l.state = 'not_eligible' AND l.reason = 'restore_closed' ORDER BY l.delivery_seq"""
+LIST_DONE = """SELECT l.report_id::text AS report_id, l.delivery_seq FROM research_mail.delivery_ledger l WHERE l.channel = '{ch}' AND l.state IN ('sent', 'unknown') ORDER BY l.delivery_seq"""
 RESET_CURSOR = """UPDATE research_mail.{ch}_channel SET last_seq = <GATEWAY_MAX_SEQ>, activated_at = now(), updated_at = now() WHERE channel = '{ch}'"""
 CLOSE_OPEN = """UPDATE research_mail.delivery_ledger l
 SET state = 'not_eligible', reason = 'restore_closed', updated_at = now()
 FROM research_mail.{ch}_channel c
-WHERE l.channel = '{ch}' AND c.channel = '{ch}' AND l.state IN ('claimed', 'deferred') AND l.generation < c.generation AND l.delivery_seq <= c.last_seq
+WHERE l.channel = '{ch}' AND c.channel = '{ch}' AND l.state IN ('claimed', 'deferred') AND l.generation < c.generation
 RETURNING l.report_id::text AS report_id, l.state"""
 
 
@@ -320,6 +323,8 @@ class Contract(unittest.TestCase):
             "c.enabled",
             "l.generation = $2::bigint AND l.generation = c.generation",
             "RETURNING",
+            "reason = 'fallback_held'",
+            "NOT EXISTS (SELECT 1 FROM ok)",
         ):
             self.assertIn(part, text)
         self.assertEqual(
@@ -376,6 +381,9 @@ class Contract(unittest.TestCase):
             (RESET_CURSOR, ("email", "telegram")),
             (RECONCILE, ("email",)),
             (CLOSE_OPEN, ("email",)),
+            (RECORD, ("email",)),
+            (LIST_CLOSED, ("email",)),
+            (LIST_DONE, ("email",)),
         ):
             for ch in channels:
                 self.assertIn(tpl.format(ch=ch) + ";", flat, (tpl[:40], ch))
@@ -1381,19 +1389,34 @@ EXECUTE sending('{rg}', '{h}', '1');
 EXECUTE sending('{rg}', '{h}', '2');
 \\echo @F1
 EXECUTE fbintent('{rg}', '1');
+\\echo @F1b
+{ROW.format(ch="email", r=rg)};
 \\echo @F2
 EXECUTE fbintent('{rg}', '2');
 \\echo @F3
 UPDATE research_mail.email_channel SET enabled = false;
 EXECUTE fbintent('{rg}', '2');
+\\echo @F3b
+SELECT state || '|' || generation || '|' || reason FROM research_mail.delivery_ledger WHERE report_id = '{rg}';
 \\echo @F4
-UPDATE research_mail.email_channel SET enabled = true, generation = 3;
+UPDATE research_mail.email_channel SET enabled = true;
+EXECUTE claimd('{rg}', '2', 'jobA', '{FUTURE}');
+EXECUTE sending('{rg}', '{h}', '2');
+UPDATE research_mail.email_channel SET generation = 3;
 EXECUTE fbintent('{rg}', '2');
+\\echo @F4b
+SELECT state || '|' || generation || '|' || reason FROM research_mail.delivery_ledger WHERE report_id = '{rg}';
 \\echo @F5
+EXECUTE claimd('{rg}', '2', 'jobA', '{FUTURE}');
+EXECUTE sending('{rg}', '{h}', '3');
+EXECUTE fbintent('{rg}', '2');
+\\echo @F5b
 {ROW.format(ch="email", r=rg)};
 \\echo @F6
 EXECUTE recsend('{rg}', 'unknown', 'smtp_unknown');
 EXECUTE fbintent('{rg}', '3');
+\\echo @F6b
+{ROW.format(ch="email", r=rg)};
 \\echo @M0
 UPDATE research_mail.email_channel SET last_seq = 12;
 INSERT INTO research_mail.delivery_ledger (channel, report_id, delivery_seq, job_id, state, generation) VALUES
@@ -1405,11 +1428,17 @@ INSERT INTO research_mail.delivery_ledger (channel, report_id, delivery_seq, job
   ('email', '{r30}', 30, 'jobA', 'deferred', 1);
 EXECUTE advance;
 \\echo @M2
+{restore_template(RESET_CURSOR, "email", gateway_max=25)};
 {restore_template(CLOSE_OPEN, "email")};
 \\echo @M3
 SELECT delivery_seq || '|' || state FROM research_mail.delivery_ledger WHERE delivery_seq IN (5, 30) ORDER BY delivery_seq;
 \\echo @M4
-EXECUTE claimd('{r30}', '30', 'jobA', '{FUTURE}');
+EXECUTE claimd('{r30}', '30', 'jobA', '2026-06-01T00:00:00Z');
+EXECUTE claimd('{r5}', '5', 'jobA', '2026-06-01T00:00:00Z');
+\\echo @M5
+{restore_template(LIST_CLOSED, "email")};
+\\echo @M6
+EXECUTE advance;
 """
         res, out = psql_markers(name, script)
         self.assertEqual(0, res.returncode, res.stderr[-800:])
@@ -1425,15 +1454,28 @@ EXECUTE claimd('{r30}', '30', 'jobA', '{FUTURE}');
         self.assertEqual(
             [], out["F1"], "fallback guard: a run of another generation gets no row"
         )
+        self.assertEqual(["sending|2"], out["F1b"], "and the row is left as it is")
         self.assertEqual([f"{rg}|to@example.com|from@example.com"], out["F2"])
         self.assertEqual([], out["F3"], "fallback guard: held channel")
-        self.assertEqual([], out["F4"], "fallback guard: the channel moved on")
-        self.assertEqual(["sending|2"], out["F5"], "the row is left sending")
         self.assertEqual(
-            [f"{rg}|unknown"],
-            out["F6"],
-            "fallback guard: a row that is not sending gets none",
+            ["deferred|2|fallback_held"],
+            out["F3b"],
+            "a held fallback is deferred, not stranded in sending",
         )
+        self.assertEqual(2, len(out["F4"]), "deferred is re-claimable, then sends")
+        self.assertEqual(f"{rg}|claimed|2", out["F4"][0])
+        self.assertEqual(
+            ["deferred|2|fallback_held"], out["F4b"], "the channel moved on"
+        )
+        self.assertEqual(2, len(out["F5"]), "re-claimed under 3, then marked sending")
+        self.assertEqual(f"{rg}|claimed|3", out["F5"][0])
+        self.assertEqual(
+            ["sending|3"], out["F5b"], "an older run never touches a newer row"
+        )
+        self.assertEqual(
+            [f"{rg}|unknown"], out["F6"], "a row that is not sending gets none"
+        )
+        self.assertEqual(["unknown|3"], out["F6b"])
         self.assertEqual(
             ["20"], out["M0"], "an open row behind the cursor holds nothing"
         )
@@ -1441,16 +1483,21 @@ EXECUTE claimd('{r30}', '30', 'jobA', '{FUTURE}');
             ["29"], out["M1"], "an open row ahead of the cursor still holds it"
         )
         self.assertEqual(
-            [f"{r5}|not_eligible"],
-            out["M2"],
-            "the close statement shuts only the unreachable old-generation row",
+            sorted([f"{r5}|not_eligible", f"{r30}|not_eligible"]),
+            sorted(out["M2"]),
+            "after the cursor reset, the close statement shuts every old-generation open row",
         )
-        self.assertEqual(["5|not_eligible", "30|deferred"], out["M3"])
+        self.assertEqual(["5|not_eligible", "30|not_eligible"], out["M3"])
         self.assertEqual(
-            [f"{r30}|claimed|3"],
+            [],
             out["M4"],
-            "a listable deferred row stays re-claimable",
+            "closed reports were acknowledged before the reset: backfill, never re-claimed",
         )
+        self.assertEqual(
+            [f"{r5}|5|jobA", f"{r30}|30|jobA"], out["M5"], "manual-send candidates"
+        )
+        # Residual: with nothing open, Advance Cursor still follows the ledger maximum.
+        self.assertEqual(["30"], out["M6"])
 
     def test_ledger_restore_with_lost_rows_is_backfill_not_resend(self):
         name = self.start_pg("lost")
@@ -1460,6 +1507,9 @@ EXECUTE claimd('{r30}', '30', 'jobA', '{FUTURE}');
         script += SETUP
         script += f"""
 UPDATE research_mail.email_channel SET last_seq = 10;
+\\echo @L00
+{restore_template(RECORD, "email")};
+\\echo @Lx
 EXECUTE claimd('{r1}', '11', 'jobA', '{ack}');
 EXECUTE sending('{r1}', '{"a" * 64}', '1');
 EXECUTE recsend('{r1}', 'sent', '');
@@ -1468,6 +1518,8 @@ EXECUTE sending('{r2}', '{"b" * 64}', '1');
 EXECUTE recsend('{r2}', 'sent', '');
 \\echo @L0
 SELECT count(*) FROM research_mail.delivery_ledger WHERE state = 'sent';
+\\echo @L01
+{restore_template(LIST_DONE, "email")};
 DELETE FROM research_mail.delivery_ledger;
 \\echo @L1
 EXECUTE claimd('{r1}', '11', 'jobA', '{ack}');
@@ -1490,7 +1542,10 @@ SELECT last_seq FROM research_mail.email_channel;
 """
         res, out = psql_markers(name, script)
         self.assertEqual(0, res.returncode, res.stderr[-800:])
+        self.assertEqual(1, len(out["L00"]))
+        self.assertTrue(out["L00"][0].startswith("email|10|1|"), out["L00"])
         self.assertEqual(["2"], out["L0"])
+        self.assertEqual([f"{r1}|11", f"{r2}|12"], out["L01"])
         self.assertEqual(
             [f"{r1}|claimed|1"],
             out["L1"],
