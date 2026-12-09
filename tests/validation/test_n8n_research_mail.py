@@ -32,6 +32,19 @@ N8N_IMAGE = "docker.n8n.io/n8nio/n8n:3.4.4@sha256:239af82b5092901ccf086942e1312a
 PG_IMAGE = "postgres:18.7-alpine"
 GATEWAY_IMAGE = "hy-home/blog-ingestion-verify:26fed33db3ebe2ccee5d0a0bc158e196d8c7bd86"
 INTEGRATION = os.environ.get("HYHOME_INTEGRATION") == "1"
+# The restore statements, exactly as the README gives them (placeholders in <>).
+HOLD = """UPDATE research_mail.{ch}_channel SET enabled = false, generation = GREATEST(generation, <RECORDED_GENERATION>) + 1, updated_at = now() WHERE channel = '{ch}'"""
+RECONCILE = """UPDATE research_mail.delivery_ledger l
+SET state = 'unknown', reason = 'restore_reconcile', updated_at = now()
+FROM research_mail.{ch}_channel c
+WHERE l.channel = '{ch}' AND c.channel = '{ch}' AND l.state = 'sending' AND l.generation < c.generation
+RETURNING l.report_id::text AS report_id, l.state"""
+RESET_CURSOR = """UPDATE research_mail.{ch}_channel SET last_seq = <GATEWAY_MAX_SEQ>, activated_at = now(), updated_at = now() WHERE channel = '{ch}'"""
+CLOSE_OPEN = """UPDATE research_mail.delivery_ledger l
+SET state = 'not_eligible', reason = 'restore_closed', updated_at = now()
+FROM research_mail.{ch}_channel c
+WHERE l.channel = '{ch}' AND c.channel = '{ch}' AND l.state IN ('claimed', 'deferred') AND l.generation < c.generation AND l.delivery_seq <= c.last_seq
+RETURNING l.report_id::text AS report_id, l.state"""
 
 
 def load(name):
@@ -231,7 +244,9 @@ class Contract(unittest.TestCase):
         p = preds("research-email-delivery")
         self.assertEqual([("Join Message", 0)], p["Send Email"])
         self.assertEqual([("Mark Sending", 0)], p["Join Message"])
-        self.assertEqual([("Use Fallback?", 0)], p["Send Email (Fallback)"])
+        self.assertEqual([("Join Fallback", 0)], p["Send Email (Fallback)"])
+        self.assertEqual([("Fallback Intent", 0)], p["Join Fallback"])
+        self.assertEqual([("Use Fallback?", 0)], p["Fallback Intent"])
         self.assertEqual([("Classify Send", 0)], p["Use Fallback?"])
         self.assertEqual(
             sorted([("Send Email", 0), ("Send Email", 1)]), sorted(p["Classify Send"])
@@ -278,38 +293,92 @@ class Contract(unittest.TestCase):
         for flow, ch in (("research-email-delivery", "email"), (TG, "telegram")):
             text = query(flow, "Mark Sending")
             self.assertIn(f"c.channel = '{ch}' AND c.enabled", text, flow)
-            self.assertIn("l.generation = c.generation", text, flow)
+            self.assertIn(
+                "l.generation = $3::bigint AND l.generation = c.generation", text, flow
+            )
+            self.assertEqual(
+                "={{ $json.report_id }},{{ $json.content_sha256 }},{{ $json.generation }}",
+                node(flow, "Mark Sending")["parameters"]["options"]["queryReplacement"],
+            )
             claim = query(flow, "Claim Delivery")
             self.assertIn(
-                f"(SELECT c.generation FROM research_mail.{ch}_channel", claim
+                f"FROM research_mail.{ch}_channel c WHERE c.channel = '{ch}' AND c.enabled",
+                claim,
             )
+            self.assertIn("c.generation\nFROM", claim)
             self.assertIn("generation = EXCLUDED.generation", claim)
             self.assertIn("l.generation < EXCLUDED.generation", claim)
+            self.assertIn("l.state, l.generation;", claim)
+            adv = query(flow, "Advance Cursor")
+            self.assertIn("l.delivery_seq > c.last_seq", adv)
 
-    def test_no_provider_node_is_reachable_without_mark_sending(self):
-        providers = {
-            "research-email-delivery": ["Send Email", "Send Email (Fallback)"],
-            TG: [send for send, _ in BOTS.values()],
+    def test_fallback_smtp_has_its_own_fence(self):
+        flow = "research-email-delivery"
+        text = query(flow, "Fallback Intent")
+        for part in (
+            "l.state = 'sending'",
+            "c.enabled",
+            "l.generation = $2::bigint AND l.generation = c.generation",
+            "RETURNING",
+        ):
+            self.assertIn(part, text)
+        self.assertEqual(
+            "={{ $json.report_id }},{{ $json.generation }}",
+            node(flow, "Fallback Intent")["parameters"]["options"]["queryReplacement"],
+        )
+        report = str(uuid.uuid4())
+        sent = {"report_id": report, "subject": "s", "generation": 2}
+        guard = {
+            "report_id": report,
+            "to_address": "a@example.com",
+            "from_address": "b@example.com",
         }
-        for flow, names in providers.items():
+        refs = {"Use Fallback?": [sent]}
+        out = run(flow, "Join Fallback", [guard, {"success": True}], refs)["ok"]
+        self.assertEqual(
+            [{**sent, "to_address": "a@example.com", "from_address": "b@example.com"}],
+            out,
+        )
+        self.assertEqual([], run(flow, "Join Fallback", [{}], refs)["ok"])
+
+    def test_no_provider_node_is_reachable_without_its_fence(self):
+        providers = {
+            "research-email-delivery": [
+                ("Send Email", "Mark Sending"),
+                ("Send Email (Fallback)", "Mark Sending"),
+                ("Send Email (Fallback)", "Fallback Intent"),
+            ],
+            TG: [(send, "Mark Sending") for send, _ in BOTS.values()],
+        }
+        for flow, pairs in providers.items():
             edges = {}
             for src, outs in load(flow)["connections"].items():
                 for targets in outs["main"]:
                     edges.setdefault(src, set()).update(t["node"] for t in targets)
-            seen, todo = set(), ["Every 10 Minutes"]
-            while todo:  # walk the graph as if Mark Sending answered nothing
-                cur = todo.pop()
-                if cur in seen or cur == "Mark Sending":
-                    continue
-                seen.add(cur)
-                todo.extend(edges.get(cur, ()))
-            self.assertIn("Record Deferral", seen, flow)
-            for name in names:
-                self.assertNotIn(name, seen, f"{flow}: {name} bypasses Mark Sending")
+            for name, cut in pairs:
+                seen, todo = set(), ["Every 10 Minutes"]
+                while todo:  # walk the graph as if the fence answered nothing
+                    cur = todo.pop()
+                    if cur in seen or cur == cut:
+                        continue
+                    seen.add(cur)
+                    todo.extend(edges.get(cur, ()))
+                self.assertIn("Record Deferral", seen, flow)
+                self.assertNotIn(name, seen, f"{flow}: {name} bypasses {cut}")
 
-    def test_readme_carries_the_exact_reconcile_statement(self):
+    def test_readme_carries_the_exact_restore_statements(self):
         readme = (DIR / "README.md").read_text(encoding="utf-8")
-        self.assertIn(RECONCILE.format(ch="email") + ";", readme.replace("\n   ", "\n"))
+        flat = readme.replace("\n   ", "\n")
+        # The README prints the email form of the two ledger statements and says
+        # to swap email for telegram; the other two it prints for both channels.
+        for tpl, channels in (
+            (HOLD, ("email", "telegram")),
+            (RESET_CURSOR, ("email", "telegram")),
+            (RECONCILE, ("email",)),
+            (CLOSE_OPEN, ("email",)),
+        ):
+            for ch in channels:
+                self.assertIn(tpl.format(ch=ch) + ";", flat, (tpl[:40], ch))
 
     def test_join_message_passes_only_rows_mark_sending_moved(self):
         email = {
@@ -684,7 +753,7 @@ class DeliveryLogic(unittest.TestCase):
             "fallback_enabled": fallback,
             "subject": "s",
         }
-        source = "Join Message" if name == "Classify Send" else "Use Fallback?"
+        source = "Join Message" if name == "Classify Send" else "Join Fallback"
         other = {
             "report_id": str(uuid.uuid4()),
             "attempts": 1,
@@ -915,13 +984,13 @@ class LedgerSql(unittest.TestCase):
             script += prepared(
                 "deferral", d, "Record Deferral", ["text", "text", "text"]
             )
-            script += prepared("sending", d, "Mark Sending", ["text", "text"])
+            script += prepared("sending", d, "Mark Sending", ["text", "text", "text"])
             script += prepared("recsend", d, "Record Send", ["text", "text", "text"])
             script += prepared("tadvance", TG, "Advance Cursor", [])
             script += prepared(
                 "tclaim", TG, "Claim Delivery", ["text", "text", "text", "text"]
             )
-            script += prepared("tsending", TG, "Mark Sending", ["text", "text"])
+            script += prepared("tsending", TG, "Mark Sending", ["text", "text", "text"])
             script += prepared("trecsend", TG, "Record Send", ["text", "text", "text"])
             script += f"""
 INSERT INTO research_mail.gmail_sender_allow VALUES ('{sha("owner@example.com")}');
@@ -957,7 +1026,7 @@ EXECUTE advance;
 \\echo @D6
 EXECUTE claimd('{r1}', '5', 'jobA', '2100-01-01T00:00:00Z');
 \\echo @D7
-EXECUTE sending('{r1}', '{"c" * 64}');
+EXECUTE sending('{r1}', '{"c" * 64}', '1');
 \\echo @D8
 EXECUTE claimd('{r1}', '5', 'jobA', '2100-01-01T00:00:00Z');
 \\echo @D9
@@ -976,7 +1045,7 @@ INSERT INTO research_mail.telegram_destination VALUES ('jobA', '-1001234567890',
 \\echo @T1
 EXECUTE tclaim('{r1}', '5', 'jobA', '2100-01-01T00:00:00Z');
 \\echo @T2
-EXECUTE tsending('{r1}', '{"d" * 64}');
+EXECUTE tsending('{r1}', '{"d" * 64}', '1');
 \\echo @T3
 EXECUTE trecsend('{r1}', 'unknown', 'telegram_unknown');
 \\echo @T4
@@ -1032,25 +1101,25 @@ EXECUTE advance;
             self.assertEqual([f"{h2}|devops|{m2}", f"{h2}|rejected"], out["C6"])
             self.assertEqual([f"{h1}|persisted"], out["C7"])
             self.assertEqual([], out["C8"])
-            self.assertEqual([f"{r1}|claimed"], out["D1"])
+            self.assertEqual([f"{r1}|claimed|1"], out["D1"])
             self.assertEqual(
-                [f"{r2}|not_configured"], out["D2"], "no default recipient"
+                [f"{r2}|not_configured|1"], out["D2"], "no default recipient"
             )
             self.assertEqual([], out["D3"])
             self.assertEqual([f"{r1}|deferred"], out["D4"])
             self.assertEqual(["4"], out["D5"], "a deferred delivery holds the cursor")
-            self.assertEqual([f"{r1}|claimed"], out["D6"])
-            self.assertEqual([f"{r1}|1|to@example.com|from@example.com|f"], out["D7"])
+            self.assertEqual([f"{r1}|claimed|1"], out["D6"])
+            self.assertEqual([f"{r1}|1|to@example.com|from@example.com|f|1"], out["D7"])
             self.assertEqual([], out["D8"], "sending is never claimed again")
             self.assertEqual([f"{r1}|sent"], out["D9"])
             self.assertEqual(["6"], out["D10"])
-            self.assertEqual([f"{r3}|claimed", f"{r3}|not_eligible"], out["D11"])
+            self.assertEqual([f"{r3}|claimed|1", f"{r3}|not_eligible"], out["D11"])
             self.assertEqual([], out["D12"])
             self.assertEqual(
-                [f"{r3}|claimed"], out["D13"], "reappears with a larger delivery_seq"
+                [f"{r3}|claimed|1"], out["D13"], "reappears with a larger delivery_seq"
             )
             self.assertEqual(
-                [f"{r1}|claimed"],
+                [f"{r1}|claimed|1"],
                 out["T1"],
                 "a report sent by email is still open on Telegram",
             )
@@ -1069,7 +1138,7 @@ EXECUTE advance;
             self.assertEqual([], out["R1"], "a sent report renumbered by a restore")
             self.assertEqual([], out["R2"], "an unknown report renumbered by a restore")
             self.assertEqual(
-                [f"{r4}|backfill"],
+                [f"{r4}|backfill|1"],
                 out["B1"],
                 "acknowledged before activation: never sent, even after a renumbering restore",
             )
@@ -1077,7 +1146,7 @@ EXECUTE advance;
             # the claim holds the cursor, so the report is listed again, and a
             # claim older than an hour is taken back; a fresh one is left alone.
             self.assertEqual(
-                [f"{r5}|claimed"], out["S1"], "a stale claim is reprocessed"
+                [f"{r5}|claimed|1"], out["S1"], "a stale claim is reprocessed"
             )
             self.assertEqual(
                 [], out["S2"], "a claim under an hour old is not taken twice"
@@ -1089,13 +1158,6 @@ EXECUTE advance;
             )
         finally:
             docker("rm", "-f", name)
-
-
-RECONCILE = """UPDATE research_mail.delivery_ledger l
-SET state = 'unknown', reason = 'restore_reconcile', updated_at = now()
-FROM research_mail.{ch}_channel c
-WHERE l.channel = '{ch}' AND c.channel = '{ch}' AND l.state = 'sending' AND l.generation < c.generation
-RETURNING l.report_id::text AS report_id, l.state"""
 
 
 def psql_markers(name, script):
@@ -1121,12 +1183,17 @@ def psql_markers(name, script):
     return res, out
 
 
-@unittest.skipUnless(INTEGRATION, "HYHOME_INTEGRATION=1 runs throwaway containers")
-class RestoreFenceSql(unittest.TestCase):
-    """Hold, fence and drain on the real ledger SQL; no provider exists here."""
+def restore_template(text, ch, recorded=1, gateway_max=0):
+    return (
+        text.format(ch=ch)
+        .replace("<RECORDED_GENERATION>", str(recorded))
+        .replace("<GATEWAY_MAX_SEQ>", str(gateway_max))
+    )
 
-    def test_hold_fence_drain_and_channel_independence(self):
-        name = f"rm-fence-{secrets.token_hex(4)}"
+
+class PgCase(unittest.TestCase):
+    def start_pg(self, prefix):
+        name = f"rm-{prefix}-{secrets.token_hex(4)}"
         started = docker(
             "run",
             "-d",
@@ -1150,79 +1217,101 @@ class RestoreFenceSql(unittest.TestCase):
             ):
                 break
             time.sleep(1)
+        return name
+
+    def preamble(self):
         d = "research-email-delivery"
-        ra, rb, rt = (str(uuid.uuid4()) for _ in range(3))
-        future = "2100-01-01T00:00:00Z"
         script = (
             "\\set ON_ERROR_STOP 1\n\\pset tuples_only on\n\\pset format unaligned\n"
         )
         script += (DIR / "ledger.sql").read_text(encoding="utf-8")
         script += prepared("advance", d, "Advance Cursor", [])
         script += prepared("claimd", d, "Claim Delivery", ["text"] * 4)
-        script += prepared("sending", d, "Mark Sending", ["text", "text"])
+        script += prepared("sending", d, "Mark Sending", ["text"] * 3)
         script += prepared("recsend", d, "Record Send", ["text"] * 3)
+        script += prepared("fbintent", d, "Fallback Intent", ["text"] * 2)
         script += prepared("tadvance", TG, "Advance Cursor", [])
         script += prepared("tclaim", TG, "Claim Delivery", ["text"] * 4)
-        script += prepared("tsending", TG, "Mark Sending", ["text", "text"])
-        row = "SELECT state || '|' || generation FROM research_mail.delivery_ledger WHERE channel = '{ch}' AND report_id = '{r}'"
-        script += f"""
-INSERT INTO research_mail.email_channel (channel, enabled, last_seq, from_address) VALUES ('email', true, 0, 'from@example.com');
+        script += prepared("tsending", TG, "Mark Sending", ["text"] * 3)
+        return script
+
+
+ROW = "SELECT state || '|' || generation FROM research_mail.delivery_ledger WHERE channel = '{ch}' AND report_id = '{r}'"
+SETUP = """
+INSERT INTO research_mail.email_channel (channel, enabled, last_seq, from_address, fallback_enabled, activated_at) VALUES ('email', true, 0, 'from@example.com', true, '2026-01-01T00:00:00Z');
 INSERT INTO research_mail.email_destination VALUES ('jobA', 'to@example.com', true);
-INSERT INTO research_mail.telegram_channel (channel, enabled, last_seq) VALUES ('telegram', true, 0);
+INSERT INTO research_mail.telegram_channel (channel, enabled, last_seq, activated_at) VALUES ('telegram', true, 0, '2026-01-01T00:00:00Z');
 INSERT INTO research_mail.telegram_destination VALUES ('jobA', '-1001234567890', true);
+"""
+FUTURE = "2100-01-01T00:00:00Z"
+
+
+@unittest.skipUnless(INTEGRATION, "HYHOME_INTEGRATION=1 runs throwaway containers")
+class RestoreFenceSql(PgCase):
+    """Hold, fence, drain and ledger restore on the real SQL; no provider exists here."""
+
+    def test_hold_fence_drain_and_channel_independence(self):
+        name = self.start_pg("fence")
+        ra, rb, rt = (str(uuid.uuid4()) for _ in range(3))
+        script = self.preamble()
+        script += SETUP
+        script += f"""
 \\echo @A1
-EXECUTE claimd('{ra}', '1', 'jobA', '{future}');
-EXECUTE tclaim('{rt}', '3', 'jobA', '{future}');
+EXECUTE claimd('{ra}', '1', 'jobA', '{FUTURE}');
+EXECUTE tclaim('{rt}', '3', 'jobA', '{FUTURE}');
 \\echo @A2
 UPDATE research_mail.email_channel SET enabled = false WHERE channel = 'email';
-EXECUTE sending('{ra}', '{"a" * 64}');
+EXECUTE sending('{ra}', '{"a" * 64}', '1');
 \\echo @A3
-{row.format(ch="email", r=ra)};
+{ROW.format(ch="email", r=ra)};
 \\echo @A4
 EXECUTE advance;
 \\echo @A5
 UPDATE research_mail.email_channel SET enabled = true WHERE channel = 'email';
-EXECUTE sending('{ra}', '{"a" * 64}');
+EXECUTE sending('{ra}', '{"a" * 64}', '1');
 \\echo @B1
-EXECUTE claimd('{rb}', '2', 'jobA', '{future}');
+EXECUTE claimd('{rb}', '2', 'jobA', '{FUTURE}');
 \\echo @B2
-UPDATE research_mail.email_channel SET enabled = true, generation = generation + 1 WHERE channel = 'email' RETURNING generation;
+{restore_template(HOLD, "email").replace("enabled = false", "enabled = true")} RETURNING generation;
 \\echo @B3
-EXECUTE sending('{rb}', '{"b" * 64}');
+EXECUTE sending('{rb}', '{"b" * 64}', '1');
 \\echo @B4
-{row.format(ch="email", r=rb)};
+{ROW.format(ch="email", r=rb)};
 \\echo @B5
-EXECUTE claimd('{rb}', '2', 'jobA', '{future}');
+EXECUTE claimd('{rb}', '2', 'jobA', '{FUTURE}');
 \\echo @B6
-{row.format(ch="email", r=rb)};
+{ROW.format(ch="email", r=rb)};
 \\echo @B7
-EXECUTE sending('{rb}', '{"b" * 64}');
+EXECUTE sending('{rb}', '{"b" * 64}', '2');
 \\echo @C1
-EXECUTE claimd('{ra}', '1', 'jobA', '{future}');
+EXECUTE claimd('{ra}', '1', 'jobA', '{FUTURE}');
 \\echo @C2
-{RECONCILE.format(ch="email")};
+{restore_template(RECONCILE, "email")};
 \\echo @C3
-{RECONCILE.format(ch="email")};
+{restore_template(RECONCILE, "email")};
 \\echo @C4
 EXECUTE recsend('{ra}', 'sent', '');
 \\echo @C5
 SELECT report_id::text || '|' || state || '|' || generation FROM research_mail.delivery_ledger WHERE channel = 'email' ORDER BY delivery_seq;
 \\echo @D1
-{row.format(ch="telegram", r=rt)};
+{ROW.format(ch="telegram", r=rt)};
 \\echo @D2
-EXECUTE tsending('{rt}', '{"d" * 64}');
+EXECUTE tsending('{rt}', '{"d" * 64}', '1');
 \\echo @D3
-{RECONCILE.format(ch="telegram")};
+{restore_template(RECONCILE, "telegram")};
 \\echo @D4
 SELECT channel || '|' || enabled || '|' || generation || '|' || last_seq FROM research_mail.email_channel UNION ALL
 SELECT channel || '|' || enabled || '|' || generation || '|' || last_seq FROM research_mail.telegram_channel ORDER BY 1;
 \\echo @D5
 EXECUTE tadvance;
-\\echo @E1
+\\echo @E0
 DEALLOCATE ALL;
 """
         script += (DIR / "ledger.sql").read_text(encoding="utf-8")
         script += """
+\\echo @E1
+SELECT count(*) FROM information_schema.columns WHERE table_schema = 'research_mail' AND column_name = 'generation';
+SELECT count(*) FROM pg_constraint WHERE conrelid::regclass::text LIKE 'research_mail.%' AND pg_get_constraintdef(oid) LIKE '%generation >= 1%';
 ALTER TABLE research_mail.email_channel DROP COLUMN generation;
 ALTER TABLE research_mail.telegram_channel DROP COLUMN generation;
 ALTER TABLE research_mail.delivery_ledger DROP COLUMN generation;
@@ -1262,16 +1351,162 @@ SELECT count(*) FROM pg_constraint WHERE conrelid::regclass::text LIKE 'research
         self.assertEqual(
             1, len(out["D2"]), "telegram still sends under its own generation"
         )
-        self.assertEqual(
-            [], out["D3"], "email reconcile never touches telegram; telegram has none"
-        )
+        self.assertEqual([], out["D3"], "email reconcile never touches telegram")
         self.assertEqual(["email|true|2|0", "telegram|true|1|0"], out["D4"])
         self.assertEqual(["3"], out["D5"], "telegram cursor moves on its own rows")
+        # One generation check per table; a re-run adds none (no duplicate CHECK).
+        self.assertEqual(["3", "3"], out["E1"], "the re-run adds no duplicate CHECK")
+        self.assertEqual(["3", "3"], out["E2"], "an older ledger gains the columns")
+
+    def test_run_generation_held_claim_fallback_guard_and_cursor(self):
+        name = self.start_pg("runfence")
+        rh, rg, r5, r30 = (str(uuid.uuid4()) for _ in range(4))
+        h = "e" * 64
+        script = self.preamble()
+        script += SETUP
+        script += f"""
+\\echo @H1
+UPDATE research_mail.email_channel SET enabled = false;
+EXECUTE claimd('{rh}', '1', 'jobA', '{FUTURE}');
+SELECT count(*) FROM research_mail.delivery_ledger;
+UPDATE research_mail.email_channel SET enabled = true;
+\\echo @G1
+EXECUTE claimd('{rg}', '2', 'jobA', '{FUTURE}');
+\\echo @G2
+UPDATE research_mail.email_channel SET generation = 2;
+EXECUTE claimd('{rg}', '2', 'jobA', '{FUTURE}');
+\\echo @G3
+EXECUTE sending('{rg}', '{h}', '1');
+\\echo @G4
+EXECUTE sending('{rg}', '{h}', '2');
+\\echo @F1
+EXECUTE fbintent('{rg}', '1');
+\\echo @F2
+EXECUTE fbintent('{rg}', '2');
+\\echo @F3
+UPDATE research_mail.email_channel SET enabled = false;
+EXECUTE fbintent('{rg}', '2');
+\\echo @F4
+UPDATE research_mail.email_channel SET enabled = true, generation = 3;
+EXECUTE fbintent('{rg}', '2');
+\\echo @F5
+{ROW.format(ch="email", r=rg)};
+\\echo @F6
+EXECUTE recsend('{rg}', 'unknown', 'smtp_unknown');
+EXECUTE fbintent('{rg}', '3');
+\\echo @M0
+UPDATE research_mail.email_channel SET last_seq = 12;
+INSERT INTO research_mail.delivery_ledger (channel, report_id, delivery_seq, job_id, state, generation) VALUES
+  ('email', '{r5}', 5, 'jobA', 'claimed', 1),
+  ('email', gen_random_uuid(), 20, 'jobA', 'sent', 2);
+EXECUTE advance;
+\\echo @M1
+INSERT INTO research_mail.delivery_ledger (channel, report_id, delivery_seq, job_id, state, generation) VALUES
+  ('email', '{r30}', 30, 'jobA', 'deferred', 1);
+EXECUTE advance;
+\\echo @M2
+{restore_template(CLOSE_OPEN, "email")};
+\\echo @M3
+SELECT delivery_seq || '|' || state FROM research_mail.delivery_ledger WHERE delivery_seq IN (5, 30) ORDER BY delivery_seq;
+\\echo @M4
+EXECUTE claimd('{r30}', '30', 'jobA', '{FUTURE}');
+"""
+        res, out = psql_markers(name, script)
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        self.assertEqual(["0"], out["H1"], "a held channel claims nothing")
+        self.assertEqual([f"{rg}|claimed|1"], out["G1"])
         self.assertEqual(
-            ["3", "3"],
-            out["E2"],
-            "the re-run adds the columns and constraints to an older ledger",
+            [f"{rg}|claimed|2"], out["G2"], "another run re-claims under generation 2"
         )
+        self.assertEqual(
+            [], out["G3"], "the older run never passes, though the row is now current"
+        )
+        self.assertEqual(1, len(out["G4"]), "the run of the current generation does")
+        self.assertEqual(
+            [], out["F1"], "fallback guard: a run of another generation gets no row"
+        )
+        self.assertEqual([f"{rg}|to@example.com|from@example.com"], out["F2"])
+        self.assertEqual([], out["F3"], "fallback guard: held channel")
+        self.assertEqual([], out["F4"], "fallback guard: the channel moved on")
+        self.assertEqual(["sending|2"], out["F5"], "the row is left sending")
+        self.assertEqual(
+            [f"{rg}|unknown"],
+            out["F6"],
+            "fallback guard: a row that is not sending gets none",
+        )
+        self.assertEqual(
+            ["20"], out["M0"], "an open row behind the cursor holds nothing"
+        )
+        self.assertEqual(
+            ["29"], out["M1"], "an open row ahead of the cursor still holds it"
+        )
+        self.assertEqual(
+            [f"{r5}|not_eligible"],
+            out["M2"],
+            "the close statement shuts only the unreachable old-generation row",
+        )
+        self.assertEqual(["5|not_eligible", "30|deferred"], out["M3"])
+        self.assertEqual(
+            [f"{r30}|claimed|3"],
+            out["M4"],
+            "a listable deferred row stays re-claimable",
+        )
+
+    def test_ledger_restore_with_lost_rows_is_backfill_not_resend(self):
+        name = self.start_pg("lost")
+        r1, r2, r3 = (str(uuid.uuid4()) for _ in range(3))
+        ack = "2026-06-01T00:00:00Z"
+        script = self.preamble()
+        script += SETUP
+        script += f"""
+UPDATE research_mail.email_channel SET last_seq = 10;
+EXECUTE claimd('{r1}', '11', 'jobA', '{ack}');
+EXECUTE sending('{r1}', '{"a" * 64}', '1');
+EXECUTE recsend('{r1}', 'sent', '');
+EXECUTE claimd('{r2}', '12', 'jobA', '{ack}');
+EXECUTE sending('{r2}', '{"b" * 64}', '1');
+EXECUTE recsend('{r2}', 'sent', '');
+\\echo @L0
+SELECT count(*) FROM research_mail.delivery_ledger WHERE state = 'sent';
+DELETE FROM research_mail.delivery_ledger;
+\\echo @L1
+EXECUTE claimd('{r1}', '11', 'jobA', '{ack}');
+DELETE FROM research_mail.delivery_ledger;
+\\echo @L2
+{restore_template(HOLD, "email", recorded=1)};
+{restore_template(RESET_CURSOR, "email", gateway_max=12)};
+EXECUTE claimd('{r1}', '11', 'jobA', '{ack}');
+\\echo @L3
+UPDATE research_mail.email_channel SET enabled = true;
+EXECUTE claimd('{r1}', '11', 'jobA', '{ack}');
+EXECUTE claimd('{r2}', '12', 'jobA', '{ack}');
+\\echo @L4
+EXECUTE sending('{r1}', '{"a" * 64}', '2');
+\\echo @L5
+EXECUTE claimd('{r3}', '13', 'jobA', '{FUTURE}');
+\\echo @L6
+SELECT count(*) FROM research_mail.delivery_ledger WHERE state IN ('sending', 'sent');
+SELECT last_seq FROM research_mail.email_channel;
+"""
+        res, out = psql_markers(name, script)
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        self.assertEqual(["2"], out["L0"])
+        self.assertEqual(
+            [f"{r1}|claimed|1"],
+            out["L1"],
+            "control: without the restore statements a lost row is sent again",
+        )
+        self.assertEqual([], out["L2"], "held after the restore: nothing is claimed")
+        self.assertEqual(
+            [f"{r1}|backfill|2", f"{r2}|backfill|2"],
+            out["L3"],
+            "reports acknowledged before the restore are backfill",
+        )
+        self.assertEqual([], out["L4"], "a backfill row never reaches a provider")
+        self.assertEqual(
+            [f"{r3}|claimed|2"], out["L5"], "a report acknowledged later is sent"
+        )
+        self.assertEqual(["0", "12"], out["L6"])
 
 
 @unittest.skipUnless(INTEGRATION, "HYHOME_INTEGRATION=1 runs throwaway containers")
