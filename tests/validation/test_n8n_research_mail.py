@@ -343,7 +343,8 @@ class Contract(unittest.TestCase):
         text = query(flow, "Fallback Intent")
         for part in (
             "l.state = 'sending'",
-            "WHERE channel = 'email' AND enabled FOR SHARE",
+            "WHERE channel = 'email' AND enabled AND fallback_enabled FOR SHARE",
+            "d.enabled FOR SHARE OF d",
             "l.generation = $2::bigint AND l.generation = c.generation",
             "RETURNING",
             "reason = 'fallback_held'",
@@ -1729,7 +1730,7 @@ class ConcurrentRunsSql(PgCase):
                 ["docker", "exec", "-i", self.pg, "psql", "-q", "-U", "postgres"],
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
                 text=True,
             )
             p.stdin.write(head + b.format(t0=t0))
@@ -1737,7 +1738,11 @@ class ConcurrentRunsSql(PgCase):
             procs.append(p)
         outs = [p.stdout.read() for p in procs]
         for p in procs:
-            p.wait(120)
+            err = p.stderr.read()
+            self.assertEqual(0, p.wait(120), err[-800:])
+            # A run that loses the claim gets no row (psql notes "no rows
+            # returned for \\gset"); any SQL error fails the case.
+            self.assertNotIn("ERROR:", err, err[-800:])
         return outs
 
     @staticmethod
@@ -1775,14 +1780,19 @@ class ConcurrentRunsSql(PgCase):
         outs = self.parallel([run_one("email", rd)] * 12)
         self.assertEqual(1, self.count(outs, "SENT"))
 
-    def hold_race(self, ch, prep, fenced):
+    def hold_race(self, prep, fenced, hold_sql):
+        """Locker holds the ledger row t0..t0+3, the fenced statement starts at
+        t0+1 and waits on it, the hold starts at t0+2. Returns whether the
+        fenced statement answered and the AT of fence and hold and the locker's
+        REL, printed just before its COMMIT releases the row."""
         r = str(uuid.uuid4())
         self.sql(prep.format(r=r))
         locker = (
             "SELECT pg_sleep(GREATEST(0, {t0} - extract(epoch FROM clock_timestamp())));\n"
             "BEGIN;\n"
             f"SELECT 1 FROM research_mail.delivery_ledger WHERE report_id = '{r}' FOR UPDATE;\n"
-            "SELECT pg_sleep(3);\nCOMMIT;\n"
+            "SELECT pg_sleep(3);\n"
+            "SELECT 'REL ' || extract(epoch FROM clock_timestamp());\nCOMMIT;\n"
         )
         fence = (
             "SELECT pg_sleep(GREATEST(0, {t0} + 1 - extract(epoch FROM clock_timestamp())));\n"
@@ -1792,41 +1802,77 @@ class ConcurrentRunsSql(PgCase):
         )
         hold = (
             "SELECT pg_sleep(GREATEST(0, {t0} + 2 - extract(epoch FROM clock_timestamp())));\n"
-            + restore_template(HOLD, ch).replace("{", "{{").replace("}", "}}")
+            + hold_sql.replace("{", "{{").replace("}", "}}")
             + ";\nSELECT 'AT ' || extract(epoch FROM clock_timestamp());\n"
         )
-        _, f_out, h_out = self.parallel([locker, fence, hold])
+        l_out, f_out, h_out = self.parallel([locker, fence, hold])
 
-        def at(o):
-            return float(o.split("AT ")[1].split()[0])
+        def at(o, tag="AT "):
+            return float(o.split(tag)[1].split()[0])
 
-        return "ANSWERED" in f_out, at(f_out) - at(h_out)
+        return "ANSWERED" in f_out, at(f_out), at(h_out), at(l_out, "REL ")
 
     def test_a_hold_is_never_passed_by_a_statement_waiting_on_the_row(self):
         claim = "EXECUTE claimd('{r}', '7', 'jobA', '" + FUTURE + "');"
+        email_hold = restore_template(HOLD, "email")
         cases = [
-            ("email", claim, "EXECUTE sending('{r}', '" + "a" * 64 + "', '1')"),
             (
-                "telegram",
+                "hold",
+                claim,
+                "EXECUTE sending('{r}', '" + "a" * 64 + "', '1')",
+                email_hold,
+            ),
+            (
+                "hold",
                 "EXECUTE tclaim('{r}', '7', 'jobA', '" + FUTURE + "');",
                 "EXECUTE tsending('{r}', '" + "b" * 64 + "', '1')",
+                restore_template(HOLD, "telegram"),
             ),
             (
-                "email",
+                "hold",
                 claim + " EXECUTE sending('{r}', '" + "c" * 64 + "', '1');",
                 "EXECUTE fbintent('{r}', '1')",
+                email_hold,
+            ),
+            (
+                "destination off",
+                claim,
+                "EXECUTE sending('{r}', '" + "e" * 64 + "', '1')",
+                "UPDATE research_mail.email_destination SET enabled = false WHERE job_id = 'jobA'",
             ),
         ]
-        for ch, prep, fenced in cases:
-            with self.subTest(fenced=fenced.split("(")[0]):
+        for kind, prep, fenced, hold_sql in cases:
+            with self.subTest(kind=kind, fenced=fenced.split("(")[0]):
                 self.sql(
                     "UPDATE research_mail.email_channel SET enabled = true, generation = 1;"
                     "UPDATE research_mail.telegram_channel SET enabled = true, generation = 1;"
+                    "UPDATE research_mail.email_destination SET enabled = true;"
                 )
-                answered, delta = self.hold_race(ch, prep, fenced)
-                self.assertFalse(
-                    answered and delta > 0, "answered after the hold had committed"
+                answered, fence_at, hold_at, rel = self.hold_race(
+                    prep, fenced, hold_sql
                 )
+                # The race happened: the fenced statement waited for the locker.
+                self.assertTrue(answered, "the fenced statement did not answer")
+                self.assertGreaterEqual(
+                    fence_at, rel, "the fenced statement did not wait"
+                )
+                # The hold did not commit while that statement was waiting.
+                self.assertGreaterEqual(
+                    hold_at, rel, "the hold committed under a waiting statement"
+                )
+
+    def test_fallback_switched_off_makes_no_fallback_call(self):
+        r = str(uuid.uuid4())
+        out = self.sql(
+            f"EXECUTE claimd('{r}', '7', 'jobA', '{FUTURE}');\n"
+            f"EXECUTE sending('{r}', '{'f' * 64}', '1');\n"
+            "UPDATE research_mail.email_channel SET fallback_enabled = false;\n"
+            f"\\echo @F\nEXECUTE fbintent('{r}', '1');\n"
+            "\\echo @S\nSELECT state || '|' || reason FROM research_mail.delivery_ledger "
+            f"WHERE channel = 'email' AND report_id = '{r}';"
+        )
+        self.assertEqual([], out["F"])
+        self.assertEqual(["deferred|fallback_held"], out["S"])
 
     def test_a_hold_during_the_provider_call_ends_the_row_and_sends_nothing_more(self):
         r = str(uuid.uuid4())
