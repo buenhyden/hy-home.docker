@@ -1,6 +1,6 @@
 ---
 title: "Host Ownership Realignment Task"
-version: "0.2.0"
+version: "0.2.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -134,6 +134,7 @@ Existing Prometheus and Grafana only, no new database or container: the Hermes s
 | E01 | AC-0061 | W60 | observation | HOME `main` `ce993b1ce`, 2026-12-09; Task, README, deploy and backup documents | read-only document audit; `systemctl list-unit-files`, `list-timers`, `crontab -l`, `pgrep`, `docker ps` | status classification above; Publisher runtime check | 0 | PASS | Only `hermes-attester` units exist; no Publisher unit, cron, process or container; five document contradictions found | true | - |
 | E02 | AC-0061 | W60 | automated | Branch `feat/host-ownership-realignment` | Python 3.12 (.venv) unittest | `python -m unittest discover -s tests -p 'test_*.py'` in the workload folder | 0 | PASS | Map test: every scope admits `hermes` only; the disabled Publisher route has no router and is not allowed; blog-data classes skipped without `HYHOME_BLOGDATA_ROOT` (NOT_RUN there) | true | - |
 | E03 | AC-0061 | W60 | automated | Same branch; blog-data `dev` `26fed33db3ebe2ccee5d0a0bc158e196d8c7bd86` checkout, locked `site/web` dependencies with install scripts off, loopback | Python 3.12 (.venv) unittest, node | `HYHOME_BLOGDATA_ROOT=<checkout> python -m unittest discover -s tests -p test_route_producers.py` | 0 | PASS | 7 tests OK: a stray Publisher ingest credential stops startup; a Publisher credential on a Hermes scope stops startup; a Hermes body naming `publisher` gets 403; the Hermes ingest token is refused on the queue, request, Export and ACK routes; Hermes keeps its routes. The live Gateway runs `95320feb`; this ran the schema 7 code | true | - |
+| E04 | AC-0061 | W60 | observation | HOME, 2026-12-09 13:37–13:39 KST; owner-run apply script (owner: "applying Hermes-only ingest to the production Gateway (NOT_RUN) 검토후 권장사항으로 진행") | sudo python (producer names only), docker compose, docker inspect, journalctl | pre-check, timestamped backup `config.json.bak-20261209T133757`, `route_producers.ingest` → `["hermes"]`, `docker compose up -d --no-deps --force-recreate blog-ingestion`; Attester run after it | 0 | PASS | Credential producers were `hermes` only; `ingest` was `hermes, publisher`, now `hermes`; every scope `hermes`. Gateway healthy from 13:38:25 KST with no `INVALID_CONFIGURATION`; the 13:38:31 Attester run succeeded. First real Hermes submission under it: 2026-12-10 06:40 KST. Rollback: copy the backup back and recreate | true | - |
 
 ##### Resolution Links
 
@@ -145,11 +146,11 @@ None: no earlier non-PASS row.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0061 | accept | pending | E01,E02,E03 | #remaining-conditions | - | @buenhyden | - |
+| AC-0061 | accept | pending | E01,E02,E03,E04 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Owner: apply the route map live with the pre-check and rollback above.
+- Done 2026-12-09 13:38 KST (E04): the route map is live; check the first Hermes submission at 2026-12-10 06:40 KST.
 - Plans recorded (E, F, B, H, G, C, J); each live step needs its owner approval. Remaining source work: the ledger metrics panel (H) and the catalog entries (J) at the cutover.
 
 #### Handoff
