@@ -250,3 +250,79 @@ tests:
   - eval_time: 10h
     alertname: BlogReceiverRunFailed
     exp_alerts: []
+
+# Two-step alerts (TSK-0053): an unsigned report ages past 30 minutes, then
+# 5 minutes more; a fresh report (age under 30 minutes) never fires.
+- interval: 5m
+  input_series:
+  - series: blog_ingestion_unattested_oldest_age_seconds{job="blog-ingestion",producer="hermes"}
+    values: 0+300x12
+  - series: blog_ingestion_unacknowledged_required_export_oldest_age_seconds{job="blog-ingestion",producer="hermes"}
+    values: 0 600 1200 0x9
+  - series: up{job="blog-ingestion"}
+    values: 1x12
+  alert_rule_test:
+  - eval_time: 30m
+    alertname: BlogIngestionReportUnsigned
+    exp_alerts: []
+  - eval_time: 40m
+    alertname: BlogIngestionReportUnsigned
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+        job: blog-ingestion
+        producer: hermes
+      exp_annotations:
+        summary: 'Gateway가 받은 보고서가 30분 넘게 서명되지 않음 (hermes)'
+        description: 'hermes 보고서 중 가장 오래된 미서명 보고서가 받은 지 30분이 넘었습니다. Attester 실행 결과(HermesAttesterFailing·HermesAttesterNotRunning)와, 출처 조회 일시 실패로 미룬 보고서(blog_ingestion_deferred_reports)를 확인하세요. 미룬 보고서는 최대 6시간 뒤 unverified로 서명됩니다.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+  - eval_time: 40m
+    alertname: BlogIngestionExportUnacknowledged
+    exp_alerts: []
+  - eval_time: 40m
+    alertname: BlogIngestionMetricsDown
+    exp_alerts: []
+
+# An unacknowledged required Export past 30 minutes fires; ACK clears it.
+- interval: 5m
+  input_series:
+  - series: blog_ingestion_unacknowledged_required_export_oldest_age_seconds{job="blog-ingestion",producer="hermes"}
+    values: 0+300x10 0x4
+  alert_rule_test:
+  - eval_time: 40m
+    alertname: BlogIngestionExportUnacknowledged
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+        job: blog-ingestion
+        producer: hermes
+      exp_annotations:
+        summary: '서명된 보고서의 필수 Export가 30분 넘게 ACK되지 않음 (hermes)'
+        description: 'hermes의 ACK 필수 Export 중 가장 오래된 미ACK 항목이 만들어진(서명된) 지 30분이 넘었습니다. 서버 B blog-data 수신기의 실행 신호(BlogReceiverRunStale·BlogReceiverRunFailed)와 수신기 기록을 확인하세요. 발송(research-mail)은 ACK가 끝난 보고서만 보내므로 이 동안 발송도 멈춥니다.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+  - eval_time: 65m
+    alertname: BlogIngestionExportUnacknowledged
+    exp_alerts: []
+
+# The scrape fails for 10 minutes: the ages would be silent, so alert.
+- interval: 5m
+  input_series:
+  - series: up{job="blog-ingestion"}
+    values: 1 0x6
+  alert_rule_test:
+  - eval_time: 10m
+    alertname: BlogIngestionMetricsDown
+    exp_alerts: []
+  - eval_time: 20m
+    alertname: BlogIngestionMetricsDown
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+        job: blog-ingestion
+      exp_annotations:
+        summary: 'Gateway 지표 수집이 10분 넘게 실패함'
+        description: 'Prometheus가 blog-ingestion-metrics:9464를 10분 넘게 수집하지 못했습니다. 그동안 BlogIngestionReportUnsigned·BlogIngestionExportUnacknowledged가 울리지 않습니다. blog-ingestion 상태와 설정의 metrics(10.250.58.2:9464)를 확인하세요.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'

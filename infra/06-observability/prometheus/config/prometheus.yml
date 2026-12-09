@@ -372,6 +372,16 @@ scrape_configs:
           namespace: "hy-home"
           domain: "quality"
 
+  # blog-data ingestion Gateway: unsigned and unacknowledged ages per producer
+  # (SPEC-0276 TSK-0053), on blog_ingestion_metrics_net only.
+  - job_name: "blog-ingestion"
+    static_configs:
+      - targets: ["blog-ingestion-metrics:9464"]
+        labels:
+          cluster: "hy-home"
+          namespace: "hy-home"
+          domain: "workflow"
+
   - job_name: "ollama-exporter"
     static_configs:
       - targets: ["ollama-exporter:8000"]

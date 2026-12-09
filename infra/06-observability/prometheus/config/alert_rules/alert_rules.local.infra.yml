@@ -291,6 +291,45 @@ groups:
           description: 'blog_receiver_last_outcome이 -1입니다. 서버 B에서 blog-data 수신기의 마지막 실행 기록을 확인하세요. 다음 실행이 1 또는 0을 보내면 해소됩니다.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
 
+      # [What] Two-step delivery alerts / 2단계 경보 (SPEC-0276 TSK-0053, blog-data
+      # proposal): the Gateway's own metrics listener on blog_ingestion_metrics_net
+      # reports, per producer, the age of the oldest received report without an
+      # attestation (from receipt) and of the oldest required Export not yet
+      # acknowledged (from its creation, which is the signing time). 0 means none.
+      - alert: BlogIngestionReportUnsigned
+        expr: blog_ingestion_unattested_oldest_age_seconds > 30 * 60
+        for: 5m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: 'Gateway가 받은 보고서가 30분 넘게 서명되지 않음 ({{ $labels.producer }})'
+          description: '{{ $labels.producer }} 보고서 중 가장 오래된 미서명 보고서가 받은 지 30분이 넘었습니다. Attester 실행 결과(HermesAttesterFailing·HermesAttesterNotRunning)와, 출처 조회 일시 실패로 미룬 보고서(blog_ingestion_deferred_reports)를 확인하세요. 미룬 보고서는 최대 6시간 뒤 unverified로 서명됩니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
+      - alert: BlogIngestionExportUnacknowledged
+        expr: blog_ingestion_unacknowledged_required_export_oldest_age_seconds > 30 * 60
+        for: 5m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: '서명된 보고서의 필수 Export가 30분 넘게 ACK되지 않음 ({{ $labels.producer }})'
+          description: '{{ $labels.producer }}의 ACK 필수 Export 중 가장 오래된 미ACK 항목이 만들어진(서명된) 지 30분이 넘었습니다. 서버 B blog-data 수신기의 실행 신호(BlogReceiverRunStale·BlogReceiverRunFailed)와 수신기 기록을 확인하세요. 발송(research-mail)은 ACK가 끝난 보고서만 보내므로 이 동안 발송도 멈춥니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
+      # Without a scrape the two ages above are silent, so a down target alerts too.
+      - alert: BlogIngestionMetricsDown
+        expr: up{job="blog-ingestion"} == 0
+        for: 10m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: 'Gateway 지표 수집이 10분 넘게 실패함'
+          description: 'Prometheus가 blog-ingestion-metrics:9464를 10분 넘게 수집하지 못했습니다. 그동안 BlogIngestionReportUnsigned·BlogIngestionExportUnacknowledged가 울리지 않습니다. blog-ingestion 상태와 설정의 metrics(10.250.58.2:9464)를 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
   # ============================================================================
   # [5] Host logrotate (SPEC-0204 TSK-0006 W6)
   # ============================================================================

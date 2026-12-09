@@ -520,6 +520,13 @@ services:
     networks:
       n8n_blog_ingest_net: {}
       blog_export_net: {}
+      # Metrics listener only: the owner-only config binds metrics.host to this
+      # address (deploy/gateway-metrics.json), never 0.0.0.0, so the other two
+      # networks do not reach it (SPEC-0267, TSK-0053).
+      blog_ingestion_metrics_net:
+        ipv4_address: 10.250.58.2
+        aliases:
+          - blog-ingestion-metrics
     healthcheck:
       # An unauthenticated summary request proves the listener answers: 401.
       test: [ 'CMD', 'node', '-e', "fetch('http://127.0.0.1:8787/v1/summary').then(r => process.exit(r.status === 401 ? 0 : 1), () => process.exit(1))" ]
