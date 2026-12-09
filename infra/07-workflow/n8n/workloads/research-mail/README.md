@@ -113,7 +113,7 @@ W3 뒤의 n8n(정확한 이미지와 버전은 [n8n Compose](../../docker-compos
 
 Gmail 라벨 수신(`gmail-ingestion`)과 알림 메일 송신은 서로 다른 흐름과 자격이며, 발송 목적으로 Gmail이나 Publisher에 Gateway ingest를 추가하지 않습니다.
 
-##### Restore: hold, drain, fence
+**복원: hold, drain, fence**
 
 복원(Gateway 또는 원장 데이터베이스)에는 외부 송신 차단(hold), 진행 중 작업 정리(drain), 이전 실행 세대의 재호출 차단(fence), 복원 세대 식별자, 독립 검토가 필요합니다. 채널 표의 `enabled=false`가 hold이고, `generation`이 세대 식별자입니다. 보고서를 claim하는 SQL은 채널이 `enabled`일 때만 행을 만들고, 행에 그 시점의 채널 세대를 기록해 실행에 돌려줍니다. 모든 제공자 호출 직전 단계인 `Mark Sending`은 채널이 `enabled`이고 실행이 받은 세대 = 행의 세대 = 채널의 세대일 때만 `claimed`→`sending`으로 바꿉니다. 대체 SMTP는 두 번째 제공자 호출이므로 `Fallback Intent`가 같은 조건(행이 `sending`, 실행의 세대 = 행의 세대 = 채널의 세대, 채널 `enabled`)을 다시 확인합니다. 어느 단계든 행이 없으면 흐름은 제공자 node에 닿지 않고(`Join Message`·`Join Fallback`이 그 단계가 바꾼 행만 통과시킴) 원장 행을 그대로 둡니다. 다만 `Fallback Intent`가 막은 행이 그 실행 자신의 세대 행이면 `sending`에 남기지 않고 `deferred`(사유 `fallback_held`)로 기록합니다. 기본 SMTP가 서버 수락 전에 확정 실패한 뒤이므로 재개 뒤 다시 claim해도 이중 발송이 아닙니다. 이전 세대의 `claimed` 행은 새 세대의 다음 실행이 목록에서 다시 만나는 즉시 새 세대로 다시 claim합니다. 이 차단은 새 제공자 호출만 막습니다. 이미 제공자 호출에 들어간 요청은 되돌릴 수 없으므로 아래 2단계로 끝나기를 기다립니다. 커서는 자기 뒤에 있는 `claimed`·`deferred` 행(다시 목록에 오르지 않는 행)에는 멈추지 않습니다.
 
