@@ -917,6 +917,10 @@ EXECUTE tclaim('{r1}', '5', 'jobA', '2100-01-01T00:00:00Z');
 EXECUTE tadvance;
 \\echo @T6
 SELECT channel || '|' || state FROM research_mail.delivery_ledger WHERE report_id = '{r1}' ORDER BY channel;
+\\echo @R1
+EXECUTE claimd('{r1}', '99', 'jobA', '2100-01-01T00:00:00Z');
+\\echo @R2
+EXECUTE tclaim('{r1}', '99', 'jobA', '2100-01-01T00:00:00Z');
 \\echo @B1
 EXECUTE claimd('{r4}', '10', 'jobA', '2000-01-01T00:00:00Z');
 INSERT INTO research_mail.delivery_ledger (channel, report_id, delivery_seq, job_id, state, updated_at)
@@ -991,6 +995,11 @@ EXECUTE advance;
                 out["T6"],
                 "channels are independent",
             )
+            # A restore renumbers every delivery (Rev 10 B): a report already
+            # sent, or left unknown, comes back with a larger delivery_seq
+            # and must not be claimed or sent again.
+            self.assertEqual([], out["R1"], "a sent report renumbered by a restore")
+            self.assertEqual([], out["R2"], "an unknown report renumbered by a restore")
             self.assertEqual(
                 [f"{r4}|backfill"],
                 out["B1"],
