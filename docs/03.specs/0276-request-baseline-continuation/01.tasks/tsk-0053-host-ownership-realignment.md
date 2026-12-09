@@ -154,6 +154,7 @@ Owner answered "권장안대로" on 2026-12-09 (blog-data SPEC-0169 WU-0002). So
 | E17 | AC-0061 | W60 | automated | Same branch after adding `blog-receiver-otlp` to the route table in `test_compose_baseline_gates.py` and to the GDE-0079 route table (owner: "추가 허용 (Recommended)", twice) | Python 3.12 unittest | `python3 -m unittest tests.validation.test_compose_baseline_gates.RouteAuthContractTests` | 0 | PASS | Route table and guide table name the new router with `collector-bearer-and-ip-allowlist` | true | E13 |
 | E18 | AC-0061 | W60 | automated | Branch `feat/blog-receiver-signal` at `72b61ee73` plus the owner's template row, 2026-12-09: OBS-020 in the secret catalog, the OBS-020 row added by the owner to `secrets/SENSITIVE_ENV_VARS.md.example` (owner: "둘 다 내가 수정 허용 (Recommended)"), and the `blog-receiver-otlp` probe in `b-acceptance.ps1` | Python 3.12 unittest (.venv) | `python3 -m unittest tests.validation.test_secret_metadata_sync.PublicSecretSchemaTests tests.validation.test_secret_catalog_contract.SecretCatalogContractTests.test_catalog_covers_issued_ids_without_renumbering_or_an_alias_value tests.validation.test_interface_policy tests.validation.test_blog_receiver_signal` | 0 | PASS | 42 tests OK; these are the three secret tests and the interface-policy test that failed in the first CI run of #1576 | true | - |
 | E19 | AC-0061 | W60 | automated | Branch `feat/blog-receiver-signal` at `72b61ee73` plus the owner's template row, 2026-12-09 | Python 3.12 unittest | `python3 -m unittest tests.validation.test_secret_catalog_contract` | 1 | FAIL | 12 of 13 pass; the one error is `ModuleNotFoundError: referencing` in this host's Python, the same gap as before the change (E14). CI installs `scripts/requirements.txt` and is the pass evidence for this suite | true | - |
+| E20 | AC-0061 | W60 | automated | Branch `feat/blog-receiver-signal` at `54d4519f3` plus the owner's corrected OBS-020 template row (date and purpose taken from the catalog after CI reported `catalog_public_source_drift`), 2026-12-09, with the declared `jsonschema` dependency installed in `.venv` | Python 3.12 unittest | `python3 -m unittest tests.validation.test_secret_catalog_contract` | 0 | PASS | Run together with `tests.lib.ops.test_openbao_consumer_migration` and the public secret schema tests: 67 tests OK, `load_catalog` finds no drift | true | E19 |
 
 ##### Resolution Links
 
@@ -165,7 +166,7 @@ None: no earlier non-PASS row.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0061 | accept | pending | E01,E02,E03,E04,E16,E17,E18 | #remaining-conditions | - | @buenhyden | - |
+| AC-0061 | accept | pending | E01,E02,E03,E04,E16,E17,E18,E20 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
