@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.2.3"
+version: "0.2.4"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -123,6 +123,10 @@ Design (`infra/07-workflow/n8n/workloads/research-mail/`, both `active:false`, n
 
 Production prerequisites, all after W3 and owner approval: the `gmail.readonly` credential; a Gateway `gmail` ingest credential and `route_producers.ingest` += `gmail`; a Gateway `delivery_read` credential and the schema 7 image (#1357 `26fed33d` or later); the ledger database and its Postgres credential; the SMTP credential (and an optional fallback SMTP); the allowlist, destinations and cursor rows; import, a one-mail and Mailpit test, then activation.
 
+###### Rev 10 restore-generation check (owner "진행한다.", 2026-12-09)
+
+Rev 10 B asks that a restore never resends. Already covered: `RESTORE_HOLD` 503 ends a run before any claim (E21), the detail GET before sending refuses on 404, 503, a dropped connection or a timeout (E23–E27), `sending` and `unknown` rows are never claimed again, reports acknowledged before `activated_at` are `backfill`, and only a `claimed` row older than an hour is taken back. Added: a report already `sent` by email, or `unknown` on Telegram, that a restore renumbers to a larger `delivery_seq` is not claimed again (ledger cases R1, R2; E28). No flow changed.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -174,6 +178,7 @@ Production prerequisites, all after W3 and owner approval: the `gmail.readonly` 
 | E25 | AC-0060 | W59 | automated | Same branch, new contract assertion before the flow change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_n8n_research_mail` | 1 | FAIL | Witnessed RED: the HTTP contract test fails while any HTTP node lacks `continueRegularOutput` | true | - |
 | E26 | AC-0060 | W59 | automated | Same branch after regenerating the three flows | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_n8n_research_mail` | 0 | PASS | All tests OK (3 integration classes skipped without the variable); the Gmail flow's Gateway call now records a network failure as `unknown` instead of leaving `admitted` | true | E25 |
 | E27 | AC-0060 | W59 | automated | Same branch; `postgres:18.7-alpine`, `--network none` (blog-data question, 2026-12-09: is a row left `claimed` by a dead run processed again) | Python 3.12 (.venv) unittest, docker | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_research_mail.LedgerSql` | 0 | PASS | A claim older than an hour is claimed again by the next run; a claim under an hour old is not taken twice; open claims hold the cursor below the lowest one, so the report is listed again | true | - |
+| E28 | AC-0060 | W59 | automated | Branch `feat/rev10-schema7-and-restore-checks` from `main` `827fb39f9`; `postgres:18.7-alpine` throwaway container (Rev 10 B: renumbered sent or unknown report) | Python 3.12 (.venv) unittest, docker | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_research_mail.LedgerSql` | 0 | PASS | R1 and R2 return no row: the sent and the unknown report are not claimed again after the renumbering; all earlier ledger cases still pass | true | - |
 
 ##### Resolution Links
 
@@ -186,7 +191,7 @@ None: no earlier non-PASS row.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0050 | accept | accepted | E01,E02,E03,E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
-| AC-0060 | accept | pending | E05,E06,E09,E10,E11,E13,E15,E17,E18,E19,E21,E22,E24,E26,E27 | #remaining-conditions | - | @buenhyden | - |
+| AC-0060 | accept | pending | E05,E06,E09,E10,E11,E13,E15,E17,E18,E19,E21,E22,E24,E26,E27,E28 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
