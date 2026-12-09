@@ -1,6 +1,6 @@
 ---
 title: "D-WIKI Shared Provision Intake Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -87,7 +87,7 @@ No item is RECEIVED or AMBIGUOUS, so nothing is issued or prepared as a draft (n
 
 ###### Owner prompt items 9 and 10 (2026-12-10)
 
-- Wiki: `buenhyden/hy-home.llm-wiki` re-read read-only on 2026-12-10: `main` is still `e549e706dc2a` ("Initial commit"), one branch, no pull request, so W-DATA, W-INDEX and W-OPS are still NOT_RECEIVED and nothing is allocated beyond the planned registration. The handoff for the Wiki owner is `_workspace/repo-support/analysis/wiki-handoff-20261209/HANDOFF_TO_WIKI_OWNER_20261209.md`; the prompt file `06-llm-wiki-prompt.ko.md` named in the owner prompt was not found on this host and is requested from the owner. Boundaries unchanged: n8n records the first dispatch intent and resubmits the same key and body only on an authoritative not-accepted 404; job state and retries after acceptance belong to the Wiki; the Wiki gets its own collection, generation and credentials and never blog-data's `vault-notes` key or source text; 4323 is the blog-data Receiver's and the Wiki port is chosen from the live port list when W-OPS arrives.
+- Wiki: `buenhyden/hy-home.llm-wiki` re-read read-only on 2026-12-10: `main` is still `e549e706dc2a` ("Initial commit"), one branch, no pull request, so W-DATA, W-INDEX and W-OPS are still NOT_RECEIVED and nothing is allocated beyond the planned registration. The handoff for the Wiki owner is `_workspace/repo-support/analysis/wiki-handoff-20261209/HANDOFF_TO_WIKI_OWNER_20261209.md`; the owner then supplied `06-llm-wiki-prompt.ko.md` (2026-12-10 02:3x KST); it is stored verbatim beside that handoff with A's verified facts (contract files, the `collection.py` publisher lock and fencing token, port 4323 taken, `vault-notes` not shared), for the owner to run in a `hy-home.llm-wiki` session; nothing was pushed to that repository. Boundaries unchanged: n8n records the first dispatch intent and resubmits the same key and body only on an authoritative not-accepted 404; job state and retries after acceptance belong to the Wiki; the Wiki gets its own collection, generation and credentials and never blog-data's `vault-notes` key or source text; 4323 is the blog-data Receiver's and the Wiki port is chosen from the live port list when W-OPS arrives.
 - NotebookLM: the operator's manual selection, upload and import stays the default, because no automation demand, business API account, licence, authenticated user, project or location has been confirmed. blog-data alone owns any export, transfer and retry adapter and its remote notebook and source IDs, duplicates, changes, withdrawals and deletes; this repository would run a pinned build of it, place its credential, schedule it and test it on synthetic data; n8n would only schedule and report status. A separate adapter repository is recorded only when it gains its own deployment, authentication or several consumers.
 
 ###### Lifecycle Events
