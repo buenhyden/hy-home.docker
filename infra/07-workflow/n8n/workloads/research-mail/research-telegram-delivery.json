@@ -25,7 +25,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- The cursor moves past every delivery with a final ledger state; a claimed\n-- or deferred row ahead of the cursor holds it, so a deferred report is listed\n-- again (an open row at or behind the cursor is never listed again and holds\n-- nothing; the restore procedure closes it). Only rows of the channel's\n-- current generation move it to the ledger maximum: a restored Gateway may\n-- number below the rows of an older generation. No row\n-- (channel missing or disabled) stops the run: there is no default channel.\nUPDATE research_mail.telegram_channel c\nSET last_seq = GREATEST(c.last_seq, COALESCE(\n      (SELECT min(l.delivery_seq) - 1 FROM research_mail.delivery_ledger l\n        WHERE l.channel = 'telegram' AND l.state IN ('claimed', 'deferred') AND l.delivery_seq > c.last_seq),\n      (SELECT max(l.delivery_seq) FROM research_mail.delivery_ledger l\n        WHERE l.channel = 'telegram' AND l.generation = c.generation),\n      c.last_seq)),\n    updated_at = now()\nWHERE c.channel = 'telegram' AND c.enabled\nRETURNING c.last_seq;",
+        "query": "-- The cursor moves past every delivery with a final ledger state; a claimed\n-- or deferred row ahead of the cursor holds it, so a deferred report is listed\n-- again (an open row at or behind the cursor is never listed again and holds\n-- nothing; the restore procedure closes it). Only rows of the channel's\n-- current generation move it to the ledger maximum: a restored Gateway may\n-- number below the rows of an older generation. A generation bump therefore\n-- always needs the cursor reset of the restore procedure (README step 4):\n-- without it, reports listed again that older-generation rows already hold\n-- cannot move the cursor. No row\n-- (channel missing or disabled) stops the run: there is no default channel.\nUPDATE research_mail.telegram_channel c\nSET last_seq = GREATEST(c.last_seq, COALESCE(\n      (SELECT min(l.delivery_seq) - 1 FROM research_mail.delivery_ledger l\n        WHERE l.channel = 'telegram' AND l.state IN ('claimed', 'deferred') AND l.delivery_seq > c.last_seq),\n      (SELECT max(l.delivery_seq) FROM research_mail.delivery_ledger l\n        WHERE l.channel = 'telegram' AND l.generation = c.generation),\n      c.last_seq)),\n    updated_at = now()\nWHERE c.channel = 'telegram' AND c.enabled\nRETURNING c.last_seq;",
         "options": {}
       },
       "name": "Advance Cursor",
@@ -65,7 +65,7 @@
             },
             {
               "name": "limit",
-              "value": "20"
+              "value": "10"
             }
           ]
         },

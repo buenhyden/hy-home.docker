@@ -42,6 +42,8 @@ RETURNING l.report_id::text AS report_id, l.state"""
 RECORD = """SELECT channel, last_seq, generation, now() AS recorded_at FROM research_mail.{ch}_channel"""
 LIST_CLOSED = """SELECT l.report_id::text AS report_id, l.delivery_seq, l.job_id FROM research_mail.delivery_ledger l WHERE l.channel = '{ch}' AND l.state = 'not_eligible' AND l.reason = 'restore_closed' ORDER BY l.delivery_seq"""
 LIST_DONE = """SELECT l.report_id::text AS report_id, l.delivery_seq FROM research_mail.delivery_ledger l WHERE l.channel = '{ch}' AND l.state IN ('sent', 'unknown') ORDER BY l.delivery_seq"""
+STALE_SENDING = """SELECT l.channel, l.report_id::text AS report_id, l.delivery_seq, l.intent_at FROM research_mail.delivery_ledger l WHERE l.state = 'sending' AND l.intent_at < now() - interval '300 seconds' ORDER BY l.intent_at"""
+STALE_UNKNOWN = """UPDATE research_mail.delivery_ledger l SET state = 'unknown', reason = 'execution_timeout', updated_at = now() WHERE l.state = 'sending' AND l.intent_at < now() - interval '300 seconds' RETURNING l.channel, l.report_id::text AS report_id, l.state"""
 RESET_CURSOR = """UPDATE research_mail.{ch}_channel SET last_seq = <GATEWAY_MAX_SEQ>, activated_at = now(), updated_at = now() WHERE channel = '{ch}'"""
 CLOSE_OPEN = """UPDATE research_mail.delivery_ledger l
 SET state = 'not_eligible', reason = 'restore_closed', updated_at = now()
@@ -317,6 +319,24 @@ class Contract(unittest.TestCase):
             self.assertIn("l.delivery_seq > c.last_seq", adv)
             self.assertIn(f"l.channel = '{ch}' AND l.generation = c.generation", adv)
 
+    def test_one_run_cannot_outlive_the_execution_timeout_on_rechecks(self):
+        for flow in ("research-email-delivery", TG):
+            params = node(flow, "List Deliveries")["parameters"]["queryParameters"][
+                "parameters"
+            ]
+            limit = int(next(p["value"] for p in params if p["name"] == "limit"))
+            timeout_ms = node(flow, "Recheck Delivery")["parameters"]["options"][
+                "timeout"
+            ]
+            budget = load(flow)["settings"]["executionTimeout"]
+            self.assertEqual(10, limit, flow)
+            self.assertLess(
+                limit * timeout_ms / 1000, budget, flow
+            )  # 10 x 20 s < 300 s
+            self.assertIn(
+                "README step 4", query(flow, "Advance Cursor"), "bump needs the reset"
+            )
+
     def test_fallback_smtp_has_its_own_fence(self):
         flow = "research-email-delivery"
         text = query(flow, "Fallback Intent")
@@ -455,6 +475,8 @@ class Contract(unittest.TestCase):
             (RECORD, ("email",)),
             (LIST_CLOSED, ("email",)),
             (LIST_DONE, ("email",)),
+            (STALE_SENDING, ("email",)),
+            (STALE_UNKNOWN, ("email",)),
         ):
             for ch in channels:
                 self.assertIn(tpl.format(ch=ch) + ";", flat, (tpl[:40], ch))
@@ -1439,7 +1461,7 @@ SELECT count(*) FROM pg_constraint WHERE conrelid::regclass::text LIKE 'research
 
     def test_run_generation_held_claim_fallback_guard_and_cursor(self):
         name = self.start_pg("runfence")
-        rh, rg, r5, r30 = (str(uuid.uuid4()) for _ in range(4))
+        rh, rg, r5, r30, rold = (str(uuid.uuid4()) for _ in range(5))
         h = "e" * 64
         script = self.preamble()
         script += SETUP
@@ -1514,9 +1536,24 @@ EXECUTE advance;
 INSERT INTO research_mail.delivery_ledger (channel, report_id, delivery_seq, job_id, state, generation)
   VALUES ('email', gen_random_uuid(), 27, 'jobA', 'sent', 3);
 EXECUTE advance;
+\\echo @N1
+INSERT INTO research_mail.delivery_ledger (channel, report_id, delivery_seq, job_id, state, generation, attempts, intent_at) VALUES
+  ('email', '{rold}', 40, 'jobA', 'sending', 3, 1, now() - interval '10 minutes'),
+  ('email', gen_random_uuid(), 41, 'jobA', 'sending', 3, 1, now());
+{restore_template(STALE_SENDING, "email")};
+\\echo @N2
+{restore_template(STALE_UNKNOWN, "email")};
+\\echo @N3
+SELECT delivery_seq || '|' || state FROM research_mail.delivery_ledger WHERE delivery_seq IN (40, 41) ORDER BY delivery_seq;
 """
         res, out = psql_markers(name, script)
         self.assertEqual(0, res.returncode, res.stderr[-800:])
+        self.assertEqual(
+            1, len(out["N1"]), "only the sending row older than the timeout"
+        )
+        self.assertTrue(out["N1"][0].startswith(f"email|{rold}|40|"), out["N1"])
+        self.assertEqual([f"email|{rold}|unknown"], out["N2"])
+        self.assertEqual(["40|unknown", "41|sending"], out["N3"])
         self.assertEqual(["0"], out["H1"], "a held channel claims nothing")
         self.assertEqual([f"{rg}|claimed|1"], out["G1"])
         self.assertEqual(
