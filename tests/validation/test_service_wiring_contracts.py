@@ -339,8 +339,15 @@ class BlogIngestionGatewayTests(unittest.TestCase):
         )
         self.assertEqual("never", gateway["pull_policy"])
         self.assertEqual(["blog-ingestion"], gateway["profiles"])
+        # The metrics network carries only the listener bound to its fixed
+        # address (TSK-0053); SecondaryListenerContractTests checks its members.
         self.assertEqual(
-            {"n8n_blog_ingest_net", "blog_export_net"}, set(gateway["networks"])
+            {"n8n_blog_ingest_net", "blog_export_net", "blog_ingestion_metrics_net"},
+            set(gateway["networks"]),
+        )
+        self.assertEqual(
+            "10.250.58.2",
+            gateway["networks"]["blog_ingestion_metrics_net"]["ipv4_address"],
         )
         for absent in ("ports", "secrets", "environment"):
             self.assertNotIn(absent, gateway)
