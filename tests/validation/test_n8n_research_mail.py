@@ -298,7 +298,8 @@ class Contract(unittest.TestCase):
     def test_mark_sending_is_the_restore_fence_and_late_hold(self):
         for flow, ch in (("research-email-delivery", "email"), (TG, "telegram")):
             text = query(flow, "Mark Sending")
-            self.assertIn(f"c.channel = '{ch}' AND c.enabled", text, flow)
+            # The channel row is locked FOR SHARE: a committed hold is never passed.
+            self.assertIn(f"WHERE channel = '{ch}' AND enabled FOR SHARE", text, flow)
             self.assertIn(
                 "l.generation = $3::bigint AND l.generation = c.generation", text, flow
             )
@@ -342,7 +343,7 @@ class Contract(unittest.TestCase):
         text = query(flow, "Fallback Intent")
         for part in (
             "l.state = 'sending'",
-            "c.enabled",
+            "WHERE channel = 'email' AND enabled FOR SHARE",
             "l.generation = $2::bigint AND l.generation = c.generation",
             "RETURNING",
             "reason = 'fallback_held'",
@@ -1678,6 +1679,167 @@ SELECT last_seq FROM research_mail.email_channel;
             [f"{r3}|claimed|2"], out["L5"], "a report acknowledged later is sent"
         )
         self.assertEqual(["0", "12"], out["L6"])
+
+
+def prepares():
+    d = "research-email-delivery"
+    return (
+        prepared("claimd", d, "Claim Delivery", ["text"] * 4)
+        + prepared("sending", d, "Mark Sending", ["text"] * 3)
+        + prepared("recsend", d, "Record Send", ["text"] * 3)
+        + prepared("deferral", d, "Record Deferral", ["text"] * 3)
+        + prepared("fbintent", d, "Fallback Intent", ["text"] * 2)
+        + prepared("tclaim", TG, "Claim Delivery", ["text"] * 4)
+        + prepared("tsending", TG, "Mark Sending", ["text"] * 3)
+    )
+
+
+def run_one(ch, r):
+    """One run as the flow does it: claim, then Mark Sending with the claimed
+    generation only when the claim answered. {t0} is the shared start epoch."""
+    claim, send = ("claimd", "sending") if ch == "email" else ("tclaim", "tsending")
+    return (
+        "SELECT pg_sleep(GREATEST(0, {t0} - extract(epoch FROM clock_timestamp())));\n"
+        f"EXECUTE {claim}('{r}', '7', 'jobA', '{FUTURE}') \\gset c_\n"
+        "\\if :{{?c_generation}}\n\\echo CLAIMED\n"
+        f"EXECUTE {send}('{r}', '{'f' * 64}', :'c_generation') \\gset s_\n"
+        "\\if :{{?s_report_id}}\n\\echo SENT\n\\endif\n\\endif\n"
+    )
+
+
+@unittest.skipUnless(INTEGRATION, "HYHOME_INTEGRATION=1 runs throwaway containers")
+class ConcurrentRunsSql(PgCase):
+    def setUp(self):
+        self.pg = self.start_pg("conc")
+        res, _ = psql_markers(self.pg, self.preamble() + SETUP)
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+
+    def sql(self, body):
+        head = "\\set ON_ERROR_STOP 1\n\\pset tuples_only on\n\\pset format unaligned\n"
+        res, out = psql_markers(self.pg, head + prepares() + body)
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        return out
+
+    def parallel(self, bodies, lead=3):
+        t0 = time.time() + lead
+        head = "\\pset tuples_only on\n\\pset format unaligned\n" + prepares()
+        procs = []
+        for b in bodies:
+            p = subprocess.Popen(
+                ["docker", "exec", "-i", self.pg, "psql", "-q", "-U", "postgres"],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                text=True,
+            )
+            p.stdin.write(head + b.format(t0=t0))
+            p.stdin.close()
+            procs.append(p)
+        outs = [p.stdout.read() for p in procs]
+        for p in procs:
+            p.wait(120)
+        return outs
+
+    @staticmethod
+    def count(outs, word):
+        return sum(o.split().count(word) for o in outs)
+
+    def test_overlapping_runs_send_once_per_channel(self):
+        r1, r2, rs, ru, rd = (str(uuid.uuid4()) for _ in range(5))
+        outs = self.parallel([run_one("email", r1)] * 12)
+        self.assertEqual(1, self.count(outs, "CLAIMED"))
+        self.assertEqual(1, self.count(outs, "SENT"))
+        self.sql(f"EXECUTE recsend('{r1}', 'sent', '');")
+        outs = self.parallel([run_one("email", r1)] * 12)
+        self.assertEqual(0, self.count(outs, "CLAIMED"))
+        outs = self.parallel([run_one("email", r2)] * 6 + [run_one("telegram", r2)] * 6)
+        self.assertEqual(1, self.count(outs[:6], "SENT"))
+        self.assertEqual(1, self.count(outs[6:], "SENT"))
+        self.sql(
+            "INSERT INTO research_mail.delivery_ledger (channel, report_id, delivery_seq, job_id, state, generation, updated_at, intent_at) VALUES "
+            f"('email', '{rs}', 7, 'jobA', 'claimed', 1, now() - interval '2 hours', NULL), "
+            f"('email', '{ru}', 7, 'jobA', 'sending', 1, now() - interval '10 minutes', now() - interval '10 minutes');"
+        )
+        outs = self.parallel([run_one("email", rs)] * 12)
+        self.assertEqual(1, self.count(outs, "CLAIMED"))
+        self.assertEqual(1, self.count(outs, "SENT"))
+        out = self.sql(f"\\echo @U\n{STALE_UNKNOWN};")
+        self.assertEqual([f"email|{ru}|unknown"], out["U"])
+        outs = self.parallel([run_one("email", ru)] * 12)
+        self.assertEqual(0, self.count(outs, "CLAIMED"))
+        out = self.sql(
+            f"EXECUTE claimd('{rd}', '7', 'jobA', '{FUTURE}');\n"
+            f"\\echo @D\nEXECUTE deferral('{rd}', 'deferred', 'recheck_503');"
+        )
+        self.assertEqual([f"{rd}|deferred"], out["D"])
+        outs = self.parallel([run_one("email", rd)] * 12)
+        self.assertEqual(1, self.count(outs, "SENT"))
+
+    def hold_race(self, ch, prep, fenced):
+        r = str(uuid.uuid4())
+        self.sql(prep.format(r=r))
+        locker = (
+            "SELECT pg_sleep(GREATEST(0, {t0} - extract(epoch FROM clock_timestamp())));\n"
+            "BEGIN;\n"
+            f"SELECT 1 FROM research_mail.delivery_ledger WHERE report_id = '{r}' FOR UPDATE;\n"
+            "SELECT pg_sleep(3);\nCOMMIT;\n"
+        )
+        fence = (
+            "SELECT pg_sleep(GREATEST(0, {t0} + 1 - extract(epoch FROM clock_timestamp())));\n"
+            + fenced.format(r=r)
+            + " \\gset s_\n\\if :{{?s_report_id}}\n\\echo ANSWERED\n\\endif\n"
+            "SELECT 'AT ' || extract(epoch FROM clock_timestamp());\n"
+        )
+        hold = (
+            "SELECT pg_sleep(GREATEST(0, {t0} + 2 - extract(epoch FROM clock_timestamp())));\n"
+            + restore_template(HOLD, ch).replace("{", "{{").replace("}", "}}")
+            + ";\nSELECT 'AT ' || extract(epoch FROM clock_timestamp());\n"
+        )
+        _, f_out, h_out = self.parallel([locker, fence, hold])
+
+        def at(o):
+            return float(o.split("AT ")[1].split()[0])
+
+        return "ANSWERED" in f_out, at(f_out) - at(h_out)
+
+    def test_a_hold_is_never_passed_by_a_statement_waiting_on_the_row(self):
+        claim = "EXECUTE claimd('{r}', '7', 'jobA', '" + FUTURE + "');"
+        cases = [
+            ("email", claim, "EXECUTE sending('{r}', '" + "a" * 64 + "', '1')"),
+            (
+                "telegram",
+                "EXECUTE tclaim('{r}', '7', 'jobA', '" + FUTURE + "');",
+                "EXECUTE tsending('{r}', '" + "b" * 64 + "', '1')",
+            ),
+            (
+                "email",
+                claim + " EXECUTE sending('{r}', '" + "c" * 64 + "', '1');",
+                "EXECUTE fbintent('{r}', '1')",
+            ),
+        ]
+        for ch, prep, fenced in cases:
+            with self.subTest(fenced=fenced.split("(")[0]):
+                self.sql(
+                    "UPDATE research_mail.email_channel SET enabled = true, generation = 1;"
+                    "UPDATE research_mail.telegram_channel SET enabled = true, generation = 1;"
+                )
+                answered, delta = self.hold_race(ch, prep, fenced)
+                self.assertFalse(
+                    answered and delta > 0, "answered after the hold had committed"
+                )
+
+    def test_a_hold_during_the_provider_call_ends_the_row_and_sends_nothing_more(self):
+        r = str(uuid.uuid4())
+        out = self.sql(
+            f"EXECUTE claimd('{r}', '7', 'jobA', '{FUTURE}');\n"
+            f"EXECUTE sending('{r}', '{'d' * 64}', '1');\n"
+            f"{restore_template(HOLD, 'email')};\n"
+            f"\\echo @R\nEXECUTE recsend('{r}', 'sent', '');\n"
+            "UPDATE research_mail.email_channel SET enabled = true;"
+        )
+        outs = self.parallel([run_one("email", r)] * 12)
+        self.assertEqual([f"{r}|sent"], out["R"])
+        self.assertEqual(0, self.count(outs, "CLAIMED"))
 
 
 @unittest.skipUnless(INTEGRATION, "HYHOME_INTEGRATION=1 runs throwaway containers")
