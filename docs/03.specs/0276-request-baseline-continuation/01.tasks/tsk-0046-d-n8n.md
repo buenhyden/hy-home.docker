@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.2.4"
+version: "0.2.5"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -126,6 +126,10 @@ Production prerequisites, all after W3 and owner approval: the `gmail.readonly` 
 ###### Rev 10 restore-generation check (owner "진행한다.", 2026-12-09)
 
 Rev 10 B asks that a restore never resends. Already covered: `RESTORE_HOLD` 503 ends a run before any claim (E21), the detail GET before sending refuses on 404, 503, a dropped connection or a timeout (E23–E27), `sending` and `unknown` rows are never claimed again, reports acknowledged before `activated_at` are `backfill`, and only a `claimed` row older than an hour is taken back. Added: a report already `sent` by email, or `unknown` on Telegram, that a restore renumbers to a larger `delivery_seq` is not claimed again (ledger cases R1, R2; E28). No flow changed.
+
+###### Rev 10 operator prompt: hold, drain, fence and restore generation (2026-12-09)
+
+Source re-checked against the #1574 merge: the email and Telegram delivery flows keep their hashes and `active=false`; delivery uses the channel-only `delivery_read` credential, one ledger row per `(channel, report_id)`, a cursor and `activated_at` per channel, a detail read just before sending (only 200 proceeds; 404 `not_eligible`; 503 or no answer `deferred`; zero provider calls), and `unknown` after a provider call is never sent again, including on the SMTP fallback. New evidence the prompt asks for is not produced yet and stays NOT_RUN: a hold that blocks every provider call when a restore starts, draining runs already in flight, a fence that stops an earlier run generation from calling a provider again, a restore generation identifier, and an isolated restore with work left just before a credential or provider call showing zero external calls and consistent ledger and cursor per channel; a restore point that lost ledger rows holds sending until provider results are reconciled. Independent review follows that run. The first natural report per channel (provider accepted, delivered, no duplicate) is recorded only after the research and delivery acceptance cards and the operator's approval; 12-11 17:19 KST is the earliest reported W3 time and does not activate anything by itself.
 
 ###### Lifecycle Events
 
