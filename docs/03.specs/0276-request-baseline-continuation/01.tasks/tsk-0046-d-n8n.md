@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.1.3"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-06"
+updated: "2026-12-09"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0046"
 parent_ids:
@@ -42,7 +42,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Objective and Parent
 
-Own AC-0050 and W49 in the [Spec](../spec.md) and [Plan](../plan.md): stage 1 of the v13 `docker/09_D-N8N` prompt, the general n8n integration of SearXNG, Firecrawl and Crawl4AI and reusable workflows.
+Own AC-0050 and W49 in the [Spec](../spec.md) and [Plan](../plan.md): stage 1 of the v13 `docker/09_D-N8N` prompt, the general n8n integration of SearXNG, Firecrawl and Crawl4AI and reusable workflows. Also own AC-0060 and W59: the v15 `docker/09_D-N8N` Gmail label ingestion and the research report email delivery.
 
 ##### Inputs and Authority
 
@@ -53,6 +53,15 @@ Owner decisions of 2026-12-06 in this chat:
 - "Firecrawl는 로컬에 구현된 self-hosted Firecrawl을 사용하도록 한다." — superseded the same day by:
 - "클라우드 API 키를 두되, 로컬 self-hosted Firecrawl을 우선하여 사용하도록 한다." The self-hosted gate is always called first with the `n8n` consumer token; a Firecrawl cloud credential may exist and is used only on a fallback branch after a self-hosted availability failure, never after an auth or policy refusal, a target failure, `UNKNOWN_OUTCOME` or 499, never for private content, and only within the free credits.
 - Decision K: one Firecrawl free-plan cloud API key, owned by the owner, is shared by all clients; n8n keeps its own local budget counter on the cloud fallback branch for its share of the free allowance, with a margin (`CLOUD_CREDIT_LIMIT` in the `Budget Check` node, counted in Data Table `firecrawl_cloud_usage`); the key enters n8n only as the owner-created credential `hyhome-firecrawl-cloud`.
+
+On 2026-12-09 (KST) the owner entered the v15 package prompt `prompts/docker/09_D-N8N.md` ("이번 입력은 docker/09_D-N8N.md의 업무 범위로 제한한다"). In v15 A is Linux .13 for Hermes and blog-data documents; this Task keeps its letters. Owner answers in this chat:
+
+- Input: "내가 라벨 붙인 메일만 (Recommended)" — only mail the owner labels.
+- Reading: "새 readonly credential (Recommended)" — a new Google OAuth2 API credential with `gmail.readonly` on the same Google account and OAuth app, polled by Schedule + HTTP Request instead of the Gmail Trigger.
+- Attachments: "처리 안 함 (Recommended)" — never downloaded; the count only.
+- Gateway producer: "새 생산자 gmail (Recommended)".
+- SMTP: "N8N에 SMTP를 등록했다. 이를 사용할 수 있도록 하고, 테스트 및 발송 실패시 대안을 고려한다.", used for "연구 보고서 이메일 발송" — the research report email delivery (the A n8n email channel of the Hermes handoff) over the registered SMTP, tested with Mailpit, with a fallback for a failed send.
+- CI registration: "추가 허용 (Recommended)".
 
 #### Execution Log
 
@@ -94,6 +103,25 @@ Owner prerequisites: SearXNG Basic user `n8n` (htpasswd, RUN-0110 step 6) and wh
 
 Consumer contract for D-CLIENT and D-WIKI: the gates, typed errors and timeouts above; diagnostic IDs for correlation; no automatic resend after `unknown`; the cloud fallback rule.
 
+###### Stage 2 entry (v15, 2026-12-09): Gmail and research mail (W59)
+
+Findings (read-only, HOME `main` `c63037b6a`, n8n 2.49.7; E05, E06):
+
+- The n8n credential `Gmail account` (`gmailOAuth2`, created 2026-10-31) exists; only an archived template workflow (Gmail Trigger 1) uses it. Its OAuth scopes are fixed by the credential type in both 2.49.7 and 3.4.4: `mail.google.com`, `gmail.modify`, `gmail.compose`, `gmail.labels` and two add-on scopes, so it cannot be least-privilege. The generic `Google OAuth2 API` credential takes an owner-set scope, and `users.messages.list`/`get` accept `gmail.readonly` (a Google restricted scope). Its OAuth status and refresh state are encrypted and were not read.
+- `SMTP account` (`smtp`, 2026-12-07) and `mailpit-internal-only` exist. `Hermes Blog Ingestion` is active with `versionId` `a291e3f5…` and `activeVersionId` `10fa35ec…`: the saved draft differs from the published version, recorded for the W3 version-preservation check, not changed.
+- n8n saves only error executions today (two Task Runner warm-up errors in the table), so a webhook 201 is visible only in Traefik.
+- Gmail Trigger polls; in queue mode timers and pollers run on main (leader only), while executions run on workers. Gmail push needs a Pub/Sub topic, a watch renewed at least every 7 days and `history.list` with a cursor that can expire (404 → full sync). Push is not adopted: labelled mail every 15 minutes needs no Pub/Sub resource.
+- The Code runner allows no Node built-in (`NODE_FUNCTION_ALLOW_BUILTIN` empty), so hashing runs in PostgreSQL (`sha256()`) and in the Crypto node.
+- The Gateway `ingestion-v1` schema needs `run_id` or `fire_id`; its Attester queue is per producer, so a `gmail` report is never signed or exported and stays for review.
+
+Design (`infra/07-workflow/n8n/workloads/research-mail/`, both `active:false`, no bound credential, no saved execution data):
+
+- Gmail label ingestion: every 15 minutes, labels `hy-ingest-news`, `hy-ingest-devops`, `hy-ingest-business-idea` and `hy-ingest-infrastructure` (the label sets the item kind), `newer_than:2d`, spam and trash excluded, at most 10 messages a run. A message is claimed in the ledger by `SHA-256('gmail:'||id)` before its body is read; Gmail 429/5xx releases it; the normalizer keeps plain text (HTML stripped of script, style and head), the subject and the first public HTTPS URL, rejects over 1 MiB or 32,768 characters, and counts attachments without downloading. The sender is checked against owner-kept SHA-256 digests in the ledger, then the payload goes to `POST /v1/ingestions` as producer `gmail` with `run_id` and idempotency key from the message hash. Gateway 200/201 `persisted` completes it; 4xx rejects; `RESTORE_HOLD` releases; 5xx, timeout or no answer is `unknown` and never resent automatically.
+- Research report email: every 10 minutes the cursor advances past final ledger rows, `GET /v1/deliveries` lists complete reports (503 ends the run), each is claimed once per `(channel, report_id)` or recorded `not_configured` when its job has no enabled destination (no default recipient, no backfill: the owner sets the cursor to the current maximum on enabling). `GET /v1/deliveries/{id}` is called again just before sending and only 200 sends; 404 marks it `not_eligible` until it reappears with a larger `delivery_seq`. The `sending` intent with content and destination digests is written before the SMTP call. Accepted → `sent`; SMTP 5xx → `failed`; a definite failure before the server took the message (connect, DNS, TLS, greeting, login, 4xx) tries the owner-enabled fallback SMTP once, otherwise `deferred` (failed after three attempts); a timeout or a dropped connection after DATA is `unknown`, never resent.
+- `ledger.sql`: schema `research_mail` in a dedicated mng-pg database (owner applies).
+
+Production prerequisites, all after W3 and owner approval: the `gmail.readonly` credential; a Gateway `gmail` ingest credential and `route_producers.ingest` += `gmail`; a Gateway `delivery_read` credential and the schema 7 image (#1357 `26fed33d` or later); the ledger database and its Postgres credential; the SMTP credential (and an optional fallback SMTP); the allowlist, destinations and cursor rows; import, a one-mail and Mailpit test, then activation.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -122,6 +150,13 @@ Consumer contract for D-CLIENT and D-WIKI: the gates, typed errors and timeouts 
 | E02 | AC-0050 | W49 | automated | Draft branch `feat/d-n8n-stage1` | Python 3.12 unittest, node | `python -m unittest tests.validation.test_n8n_search_tools` | 0 | PASS | 9 tests OK: hosts, call boundaries, cloud only from the fallback branch after the budget, fallback rules, budget stop, classifier | true | - |
 | E03 | AC-0050 | W49 | automated | Draft branch | official `n8nio/n8n:3.4.4` image (digest from #1492), no network, throwaway key | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_search_tools.IsolatedImport` | 0 | PASS | all four flows import and export inactive; no container left | true | - |
 | E04 | AC-0050 | W49 | automated | Draft branch | docker compose, hardening, metadata, links, markdownlint, ruff | `validate-docker-compose.sh`; `check-all-hardening.sh`; metadata check-changed; changed-document links; markdownlint; ruff; `tests.lib.test_surface_ownership` | 0 | PASS | 60 selections and 288 services valid; hardening passed; metadata 0 violations; links no failure; markdownlint 0; ruff clean; ownership OK | true | - |
+| E05 | AC-0060 | W59 | observation | HOME `main` `c63037b6a`, n8n 2.49.7, 2026-12-09 | psql read-only on the n8n database (no `data` column) | `credentials_entity` id, name, type, timestamps; `workflow_entity` active, `versionId`, `activeVersionId`, node types; `execution_entity` count | 0 | PASS | `Gmail account` `gmailOAuth2` used only by an archived template; `SMTP account` and `mailpit-internal-only` present; `Hermes Blog Ingestion` `versionId` ≠ `activeVersionId`; only error executions saved | true | - |
+| E06 | AC-0060 | W59 | observation | Official pages fetched 2026-12-09 (Gmail Trigger, Gmail node, Google credentials, queue mode, `users.watch`, push, `history.list`, scopes); `n8nio/n8n:2.49.7` and `3.4.4` (`239af82b…`) with no network | web fetch; `grep` of the installed `n8n-nodes-base` | credential scopes, node versions, Postgres `queryReplacement` handling, runner built-ins | 0 | PASS | `gmailOAuth2` scopes fixed and include `mail.google.com`; `googleOAuth2Api` scope owner-set; Gmail Trigger 1–1.4; Postgres 2.8+ binds one value per expression; no Node built-in in the Code runner | true | - |
+| E07 | AC-0060 | W59 | automated | Branch `feat/d-n8n-research-mail`, tests written with the workflows | Python 3.12 (.venv) unittest, node | `python -m unittest tests.validation.test_n8n_research_mail` | 1 | FAIL | `connect ECONNREFUSED 10.0.0.1:587` was read as an SMTP 5xx (the port matched the reply-code pattern) | true | - |
+| E08 | AC-0060 | W59 | automated | Same branch; `postgres:18.7-alpine`, `hy-home/blog-ingestion-verify:26fed33d…`, `n8nio/n8n:3.4.4@sha256:239af82b…`, all `--network none` | Python 3.12 (.venv) unittest, docker | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_research_mail.LedgerSql tests.validation.test_n8n_research_mail.GatewayContract tests.validation.test_n8n_research_mail.IsolatedImport` | 1 | FAIL | Ledger SQL and import passed; the Gateway refused the payload 400 `INVALID_REQUEST`: no `run_id` (schema `anyOf run_id/fire_id`, seen with the image's own validator) | true | - |
+| E09 | AC-0060 | W59 | automated | Same branch after the fixes: an SMTP reply code must open the message or follow ": " and be followed by a space or '-'; `run_id` = `gmail-` + 32 hex of the message hash | Python 3.12 (.venv) unittest, node | `python -m unittest tests.validation.test_n8n_research_mail` | 0 | PASS | 15 tests OK, 3 integration classes skipped without the variable (NOT_RUN there): fixed origins, 20 s timeouts, no redirect or retry, bound SQL values, Gateway call only after the sender screen and the source hash, provider call only after the intent, fallback only after the primary; label queries, the 10-message cap, the normalizer (HTML, URL filter, limits, no sender in failures), payload, Gateway classes, the send decision and escaping, SMTP classes and `pairedItem` matching | true | E07 |
+| E10 | AC-0060 | W59 | automated | Same branch; `postgres:18.7-alpine`, `hy-home/blog-ingestion-verify:26fed33d…`, `n8nio/n8n:3.4.4@sha256:239af82b…`, all `--network none`, removed after | Python 3.12 (.venv) unittest, docker | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_research_mail.LedgerSql tests.validation.test_n8n_research_mail.GatewayContract tests.validation.test_n8n_research_mail.IsolatedImport` | 0 | PASS | The workflow SQL on `ledger.sql`: claim once, release and reclaim, sender allow and reject, stale-state guards, `not_configured`, deferral holds the cursor, `sending` never reclaimed, `not_eligible` back with a larger sequence. The Gateway takes the payload as producer `gmail` (201 `persisted`, then 200 `duplicate`, same ID). Both flows import inactive with 17 and 20 nodes. No container left | true | E08 |
+| E11 | AC-0060 | W59 | automated | Same branch | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_github_workflow_contract tests.lib.test_surface_ownership` | 0 | PASS | 72 tests OK: the module is in the Compose baseline leaf, its three integration classes are optional runtime skips (34) and the changed-path selector routes the test and the workload folder | true | - |
 
 ##### Resolution Links
 
@@ -134,6 +169,7 @@ None: no earlier non-PASS row.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0050 | accept | accepted | E01,E02,E03,E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0060 | accept | pending | E05,E06,E09,E10,E11 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -141,12 +177,13 @@ None: no earlier non-PASS row.
 - The owner prerequisites in the acceptance plan.
 - Stage 2: registration, the acceptance matrix, Firecrawl crawl and map with bounded polling, the Assistant gap.
 - 2026-12-06: the owner accepted AC-0050; stage 2 follows W3 as listed above.
+- AC-0060 (W59): owner acceptance of the inactive candidates. Real Gmail OAuth, a labelled test mail, filter refusal, duplicate suppression, the durable receipt, recovery after a restart, Mailpit and SMTP delivery and the Hermes webhook regression are NOT_RUN until W3 and the owner's credentials (the production prerequisites in the stage 2 entry).
 
 #### Handoff
 
 ##### Promotion Receipt
 
-Draft PR #1508: n8n Compose wiring, the `search-tools` workload (four flows, binding, README) and `tests/validation/test_n8n_search_tools.py`.
+Draft PR #1508: n8n Compose wiring, the `search-tools` workload (four flows, binding, README) and `tests/validation/test_n8n_search_tools.py`. W59: the `research-mail` workload (two inactive flows, `ledger.sql`, README) and `tests/validation/test_n8n_research_mail.py`.
 
 ##### Next Owner
 

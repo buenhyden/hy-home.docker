@@ -1,0 +1,837 @@
+"""D-N8N research mail: Gmail label ingestion and report email delivery (SPEC-0276 TSK-0046 W59).
+
+Static safety contract, the Code-node logic run in node with fixtures, and,
+with HYHOME_INTEGRATION=1, the ledger SQL in a throwaway PostgreSQL, the
+ingest payload against the blog-data Gateway verify image and an isolated
+import into n8n 3.4.4. Nothing here reaches Gmail, an SMTP server or HOME.
+"""
+
+import base64
+import hashlib
+import json
+import os
+import secrets
+import subprocess
+import time
+import unittest
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DIR = ROOT / "infra/07-workflow/n8n/workloads/research-mail"
+FLOWS = ["gmail-ingestion", "research-email-delivery"]
+GMAIL = "https://gmail.googleapis.com/gmail/v1/users/me/messages"
+GATEWAY = "http://blog-ingestion:8787"
+N8N_IMAGE = "docker.n8n.io/n8nio/n8n:3.4.4@sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19"
+PG_IMAGE = "postgres:18.7-alpine"
+GATEWAY_IMAGE = "hy-home/blog-ingestion-verify:26fed33db3ebe2ccee5d0a0bc158e196d8c7bd86"
+INTEGRATION = os.environ.get("HYHOME_INTEGRATION") == "1"
+
+
+def load(name):
+    return json.loads((DIR / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def node(flow, name):
+    return next(n for n in load(flow)["nodes"] if n["name"] == name)
+
+
+def js(flow, name):
+    return node(flow, name)["parameters"]["jsCode"]
+
+
+def query(flow, name):
+    return node(flow, name)["parameters"]["query"]
+
+
+def preds(flow):
+    out = {}
+    for src, outs in load(flow)["connections"].items():
+        for index, targets in enumerate(outs["main"]):
+            for t in targets:
+                out.setdefault(t["node"], []).append((src, index))
+    return out
+
+
+RUNNER = r"""
+const [code, items, refs] = [process.argv[1], JSON.parse(process.argv[2]), JSON.parse(process.argv[3])];
+const wrap = (a) => a.map((x) => (x && Object.hasOwn(x, 'json') ? x : { json: x }));
+const $input = { all: () => wrap(items), first: () => wrap(items)[0] };
+const $ = (n) => ({ all: () => wrap(refs[n] ?? []) });
+try {
+  const out = new Function('$input', '$', code)($input, $);
+  process.stdout.write(JSON.stringify({ ok: out.map((o) => o.json) }));
+} catch (e) {
+  process.stdout.write(JSON.stringify({ error: e.message }));
+}
+"""
+
+
+def run(flow, name, items, refs=None):
+    res = subprocess.run(
+        [
+            "node",
+            "-e",
+            RUNNER,
+            js(flow, name),
+            json.dumps(items),
+            json.dumps(refs or {}),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return json.loads(res.stdout)
+
+
+def b64(text):
+    return base64.urlsafe_b64encode(text.encode()).decode().rstrip("=")
+
+
+def message(
+    mid="18c0ffee0000aaaa",
+    text=None,
+    html=None,
+    frm="Owner <Owner@Example.com>",
+    size=2000,
+    attach=0,
+):
+    parts = []
+    if text is not None:
+        parts.append({"mimeType": "text/plain", "body": {"data": b64(text)}})
+    if html is not None:
+        parts.append({"mimeType": "text/html", "body": {"data": b64(html)}})
+    parts += [
+        {
+            "mimeType": "application/zip",
+            "filename": f"a{i}.zip",
+            "body": {"attachmentId": "x"},
+        }
+        for i in range(attach)
+    ]
+    return {
+        "id": mid,
+        "sizeEstimate": size,
+        "internalDate": "1765230000000",
+        "payload": {
+            "mimeType": "multipart/mixed",
+            "headers": [
+                {"name": "From", "value": frm},
+                {"name": "Subject", "value": "  Weekly\tnotes  "},
+            ],
+            "parts": parts,
+        },
+    }
+
+
+CLAIM = {"message_id": "18c0ffee0000aaaa", "message_sha256": "a" * 64, "kind": "news"}
+
+
+def normalize(response):
+    return run(
+        "gmail-ingestion", "Normalize Mail", [response], {"Claimed Only": [CLAIM]}
+    )["ok"][0]
+
+
+class Contract(unittest.TestCase):
+    def test_inactive_without_credentials_or_saved_execution_data(self):
+        for name in FLOWS:
+            flow = load(name)
+            self.assertFalse(flow["active"], name)
+            self.assertEqual(16, len(flow["id"]))
+            s = flow["settings"]
+            self.assertEqual(
+                ("none", "none", False),
+                (
+                    s["saveDataSuccessExecution"],
+                    s["saveDataErrorExecution"],
+                    s["saveManualExecutions"],
+                ),
+            )
+            for n in flow["nodes"]:
+                self.assertNotIn("credentials", n, f"{name}: {n['name']}")
+                self.assertNotIn(
+                    n["type"],
+                    {
+                        "n8n-nodes-base.gmail",
+                        "n8n-nodes-base.gmailTrigger",
+                        "n8n-nodes-base.webhook",
+                    },
+                )
+
+    def test_http_calls_have_fixed_origins_and_no_redirect_or_retry(self):
+        allowed = {
+            ("GET", GMAIL, "googleOAuth2Api"),
+            ("GET", "=" + GMAIL + "/{{ $json.message_id }}", "googleOAuth2Api"),
+            ("POST", GATEWAY + "/v1/ingestions", "httpHeaderAuth"),
+            ("GET", GATEWAY + "/v1/deliveries", "httpHeaderAuth"),
+            (
+                "GET",
+                "=" + GATEWAY + "/v1/deliveries/{{ $json.report_id }}",
+                "httpHeaderAuth",
+            ),
+        }
+        seen = set()
+        for name in FLOWS:
+            text = (DIR / f"{name}.json").read_text(encoding="utf-8")
+            self.assertNotIn("/attachments", text, "attachments are never downloaded")
+            for n in load(name)["nodes"]:
+                if n["type"] != "n8n-nodes-base.httpRequest":
+                    continue
+                p = n["parameters"]
+                key = (
+                    p["method"],
+                    p["url"],
+                    p.get("nodeCredentialType") or p.get("genericAuthType"),
+                )
+                self.assertIn(key, allowed, n["name"])
+                seen.add(key)
+                o = p["options"]
+                self.assertEqual(20000, o["timeout"])
+                self.assertFalse(o["redirect"]["redirect"]["followRedirects"])
+                self.assertTrue(o["response"]["response"]["neverError"])
+                self.assertFalse(n.get("retryOnFail", False))
+        self.assertEqual(allowed, seen)
+
+    def test_postgres_values_are_bound_never_interpolated(self):
+        for name in FLOWS:
+            for n in load(name)["nodes"]:
+                if n["type"] == "n8n-nodes-base.postgres":
+                    self.assertGreaterEqual(
+                        n["typeVersion"], 2.8, "one bind value per expression"
+                    )
+                    self.assertNotIn("{{", n["parameters"]["query"], n["name"])
+
+    def test_gateway_post_only_after_sender_screen_and_source_hash(self):
+        p = preds("gmail-ingestion")
+        chain, cur = [], "Send to Gateway"
+        while cur in p:
+            self.assertEqual(1, len(p[cur]), cur)
+            cur, index = p[cur][0]
+            chain.append((cur, index))
+        names = [c for c, _ in chain]
+        self.assertLess(names.index("Hash Source"), names.index("Screen Sender"))
+        self.assertIn(("Screen?", 0), chain)
+        self.assertLess(names.index("Screen Sender"), names.index("Claim Message"))
+
+    def test_provider_calls_follow_durable_intent_and_fallback_only_after_primary(self):
+        p = preds("research-email-delivery")
+        self.assertEqual([("Join Message", 0)], p["Send Email"])
+        self.assertEqual([("Mark Sending", 0)], p["Join Message"])
+        self.assertEqual([("Use Fallback?", 0)], p["Send Email (Fallback)"])
+        self.assertEqual([("Classify Send", 0)], p["Use Fallback?"])
+        self.assertEqual(
+            sorted([("Send Email", 0), ("Send Email", 1)]), sorted(p["Classify Send"])
+        )
+        for name in ("Send Email", "Send Email (Fallback)"):
+            n = node("research-email-delivery", name)
+            self.assertEqual("continueErrorOutput", n["onError"])
+            self.assertFalse(n["retryOnFail"])
+
+
+class GmailLogic(unittest.TestCase):
+    def test_label_queries_cover_the_four_kinds_and_no_backfill(self):
+        out = run("gmail-ingestion", "Label Queries", [{}])["ok"]
+        self.assertEqual(
+            ["news", "devops", "business_idea", "infrastructure"],
+            [o["kind"] for o in out],
+        )
+        for o in out:
+            self.assertRegex(
+                o["q"], r"^label:hy-ingest-[a-z-]+ newer_than:2d -in:spam -in:trash$"
+            )
+
+    def test_pick_messages_caps_dedupes_and_refuses_bad_lists(self):
+        ids = [f"{i:016x}" for i in range(12)]
+        resp = [
+            {"statusCode": 200, "body": {"messages": [{"id": x} for x in ids]}},
+            {"statusCode": 200, "body": {"messages": [{"id": ids[0]}]}},
+        ]
+        refs = {"Label Queries": [{"kind": "news"}, {"kind": "devops"}]}
+        out = run("gmail-ingestion", "Pick Messages", resp, refs)["ok"]
+        self.assertEqual(10, len(out))
+        self.assertEqual({"news"}, {o["kind"] for o in out})
+        self.assertIn(
+            "GMAIL_LIST_FAILED",
+            run(
+                "gmail-ingestion",
+                "Pick Messages",
+                [{"statusCode": 401, "body": {}}],
+                refs,
+            )["error"],
+        )
+        bad = [{"statusCode": 200, "body": {"messages": [{"id": "../x"}]}}]
+        self.assertIn(
+            "GMAIL_LIST_INVALID",
+            run("gmail-ingestion", "Pick Messages", bad, refs)["error"],
+        )
+
+    def test_normalize_plain_text_keeps_only_safe_fields(self):
+        text = "See http://a.example.com https://10.0.0.1/x https://metadata.google.internal/ https://user:pw@b.example.com/ https://news.example.com/a?b=1 end"
+        out = normalize({"statusCode": 200, "body": message(text=text, attach=2)})
+        self.assertEqual("screen", out["action"])
+        self.assertEqual("owner@example.com", out["sender"])
+        self.assertEqual("Weekly notes", out["title"])
+        self.assertEqual("https://news.example.com/a?b=1", out["source_url"])
+        self.assertEqual(2, out["attachments"])
+        self.assertEqual("2025-12-08T21:40:00.000Z", out["received_at"])
+        self.assertNotIn("headers", json.dumps(out))
+
+    def test_normalize_html_drops_script_and_markup(self):
+        html = "<html><head><title>t</title></head><body><script>alert(1)</script><p>Hello &amp; welcome</p><div>line</div></body></html>"
+        out = normalize({"statusCode": 200, "body": message(html=html)})
+        self.assertEqual("Hello & welcome\nline", out["text"])
+
+    def test_normalize_failures(self):
+        cases = [
+            ({"statusCode": 429, "body": {}}, ("release", "gmail_429")),
+            ({"statusCode": 503, "body": {}}, ("release", "gmail_503")),
+            ({}, ("release", "gmail_none")),
+            ({"statusCode": 404, "body": {}}, ("reject", "gmail_404")),
+            (
+                {"statusCode": 200, "body": message(mid="ffffffffffffffff", text="x")},
+                ("reject", "gmail_id_mismatch"),
+            ),
+            (
+                {"statusCode": 200, "body": message(text="x", size=2_000_000)},
+                ("reject", "too_large"),
+            ),
+            (
+                {"statusCode": 200, "body": message(text="x" * 40000)},
+                ("reject", "body_too_large"),
+            ),
+            ({"statusCode": 200, "body": message(text="   ")}, ("reject", "empty")),
+            (
+                {"statusCode": 200, "body": message(text="x", frm="no address")},
+                ("reject", "no_sender"),
+            ),
+        ]
+        for response, want in cases:
+            out = normalize(response)
+            self.assertEqual(
+                want, (out["action"], out["reason"]), response.get("statusCode")
+            )
+            self.assertNotIn("sender", out)
+
+    def test_build_payload_uses_the_gmail_producer_and_stable_key(self):
+        mail = normalize(
+            {"statusCode": 200, "body": message(text="Body https://news.example.com/a")}
+        )
+        out = run(
+            "gmail-ingestion",
+            "Build Payload",
+            [
+                {"message_sha256": "a" * 64, "state": "admitted"},
+                {"message_sha256": "b" * 64, "state": "rejected"},
+            ],
+            {"Normalize Mail": [mail]},
+        )["ok"]
+        self.assertEqual(1, len(out))
+        p = out[0]["payload"]
+        self.assertEqual(
+            (
+                "gmail",
+                "news",
+                "gmail-label-news",
+                "gmail-" + "a" * 32,
+                "gmail-" + "a" * 40,
+            ),
+            (
+                p["producer"],
+                p["report_kind"],
+                p["job_id"],
+                p["run_id"],
+                p["idempotency_key"],
+            ),
+        )
+        self.assertEqual(
+            [
+                {
+                    "item_id": "mail-1",
+                    "kind": "news",
+                    "title": "Weekly notes",
+                    "body": "Body https://news.example.com/a",
+                    "source_url": "https://news.example.com/a",
+                }
+            ],
+            p["items"],
+        )
+        self.assertNotIn("sender", json.dumps(out))
+
+    def test_gateway_reply_classes(self):
+        rid = str(uuid.uuid4())
+        cases = [
+            (
+                {"statusCode": 201, "body": {"persisted": True, "id": rid}},
+                ("persisted", "", rid),
+            ),
+            (
+                {"statusCode": 200, "body": {"persisted": True, "id": rid}},
+                ("persisted", "duplicate", rid),
+            ),
+            (
+                {"statusCode": 201, "body": {"persisted": False, "id": rid}},
+                ("unknown", "gateway_201", ""),
+            ),
+            (
+                {"statusCode": 409, "body": {"error": "CONFLICT"}},
+                ("rejected", "gateway_409_CONFLICT", ""),
+            ),
+            (
+                {"statusCode": 503, "body": {"error": "RESTORE_HOLD"}},
+                ("released", "gateway_restore_hold", ""),
+            ),
+            ({"statusCode": 502, "body": {}}, ("unknown", "gateway_502", "")),
+            ({"statusCode": 429, "body": {}}, ("unknown", "gateway_429", "")),
+            ({}, ("unknown", "gateway_no_response", "")),
+        ]
+        for response, want in cases:
+            out = run(
+                "gmail-ingestion",
+                "Classify Gateway",
+                [response],
+                {"Finalize Payload": [{"message_sha256": "a" * 64}]},
+            )["ok"][0]
+            self.assertEqual(
+                want, (out["state"], out["reason"], out["ingestion_id"]), response
+            )
+
+
+REPORT = "0d9f6c1e-5a4b-4c3d-8e2f-1a2b3c4d5e6f"
+
+
+class DeliveryLogic(unittest.TestCase):
+    def decide(self, response):
+        return run(
+            "research-email-delivery",
+            "Decide Send",
+            [response],
+            {"Claimed Deliveries": [{"report_id": REPORT}]},
+        )["ok"][0]
+
+    def test_only_a_200_for_this_report_sends_and_html_is_escaped(self):
+        body = {
+            "report_id": REPORT,
+            "job_id": "8d0925bc571d",
+            "report_date": "2026-12-09",
+            "items": [
+                {
+                    "title": "<script>x</script> & co",
+                    "source_url": "https://a.example.com/",
+                },
+                {"title": "plain", "source_url": "javascript:alert(1)"},
+            ],
+        }
+        out = self.decide({"statusCode": 200, "body": body})
+        self.assertEqual("send", out["action"])
+        self.assertEqual("[사업 아이디어] 2026-12-09 연구 보고서 2건", out["subject"])
+        self.assertIn("&lt;script&gt;x&lt;/script&gt; &amp; co", out["html"])
+        self.assertNotIn("<script>", out["html"])
+        self.assertNotIn("javascript:", out["html"] + out["text"])
+        self.assertEqual(
+            ("deferred", "recheck_503"),
+            (lambda o: (o["action"], o["reason"]))(
+                self.decide({"statusCode": 503, "body": {"error": "RESTORE_HOLD"}})
+            ),
+        )
+        self.assertEqual(
+            ("not_eligible", "gateway_404"),
+            (lambda o: (o["action"], o["reason"]))(
+                self.decide({"statusCode": 404, "body": {}})
+            ),
+        )
+        self.assertEqual(
+            "deferred",
+            self.decide(
+                {"statusCode": 200, "body": {**body, "report_id": str(uuid.uuid4())}}
+            )["action"],
+        )
+        self.assertEqual(
+            ("deferred", "recheck_no_response"),
+            (lambda o: (o["action"], o["reason"]))(self.decide({})),
+        )
+
+    def test_list_stops_quietly_on_hold_and_refuses_bad_items(self):
+        self.assertEqual(
+            [],
+            run(
+                "research-email-delivery",
+                "Plan Deliveries",
+                [{"statusCode": 503, "body": {}}],
+            )["ok"],
+        )
+        self.assertIn(
+            "DELIVERY_LIST_FAILED",
+            run(
+                "research-email-delivery",
+                "Plan Deliveries",
+                [{"statusCode": 403, "body": {}}],
+            )["error"],
+        )
+        bad = [
+            {
+                "statusCode": 200,
+                "body": {
+                    "items": [{"report_id": "x", "delivery_seq": 1, "job_id": "j"}]
+                },
+            }
+        ]
+        self.assertIn(
+            "DELIVERY_ITEM_INVALID",
+            run("research-email-delivery", "Plan Deliveries", bad)["error"],
+        )
+
+    def classify(self, name, result, attempts=1, fallback=True, paired=0):
+        m = {
+            "report_id": REPORT,
+            "attempts": attempts,
+            "fallback_enabled": fallback,
+            "subject": "s",
+        }
+        source = "Join Message" if name == "Classify Send" else "Use Fallback?"
+        other = {
+            "report_id": str(uuid.uuid4()),
+            "attempts": 1,
+            "fallback_enabled": False,
+        }
+        refs = {source: [other, m] if paired else [m]}
+        return run(
+            "research-email-delivery",
+            name,
+            [{"json": result, "pairedItem": {"item": paired}}],
+            refs,
+        )["ok"][0]
+
+    def test_send_result_classes_and_fallback_rule(self):
+        sent = {"accepted": ["x"], "rejected": []}
+        self.assertEqual(
+            ("sent", "record"),
+            (lambda o: (o["state"], o["next"]))(self.classify("Classify Send", sent)),
+        )
+        o = self.classify(
+            "Classify Send", {"error": "connect ECONNREFUSED 10.0.0.1:587"}
+        )
+        self.assertEqual(
+            ("deferred", "smtp_definite", "fallback"),
+            (o["state"], o["reason"], o["next"]),
+        )
+        self.assertEqual("s", o["subject"], "the fallback branch carries the message")
+        o = self.classify(
+            "Classify Send", {"error": "Invalid login: 535 5.7.8"}, fallback=False
+        )
+        self.assertEqual(
+            ("failed", "smtp_5xx", "record"), (o["state"], o["reason"], o["next"])
+        )
+        o = self.classify(
+            "Classify Send",
+            {"error": "getaddrinfo ENOTFOUND smtp"},
+            attempts=3,
+            fallback=False,
+        )
+        self.assertEqual(("failed", "record"), (o["state"], o["next"]))
+        o = self.classify("Classify Send", {"error": "550 5.1.1 mailbox unavailable"})
+        self.assertEqual(("failed", "record"), (o["state"], o["next"]))
+        for err in ("Connection timeout", "ETIMEDOUT", "Unexpected socket close"):
+            o = self.classify("Classify Send", {"error": err})
+            self.assertEqual(("unknown", "record"), (o["state"], o["next"]), err)
+        o = self.classify("Classify Fallback", {"error": "connect ECONNREFUSED"})
+        self.assertEqual(
+            ("deferred", "fallback_smtp_definite", "record"),
+            (o["state"], o["reason"], o["next"]),
+        )
+        self.assertEqual(
+            ("sent", "fallback_smtp"),
+            (lambda o: (o["state"], o["reason"]))(
+                self.classify("Classify Fallback", sent)
+            ),
+        )
+        self.assertEqual(
+            REPORT,
+            self.classify("Classify Send", sent, paired=1)["report_id"],
+            "matched through pairedItem",
+        )
+
+
+def docker(*args, **kw):
+    return subprocess.run(
+        ["docker", *args],
+        capture_output=True,
+        text=True,
+        timeout=kw.pop("timeout", 300),
+        check=False,
+        **kw,
+    )
+
+
+def prepared(name, flow, node_name, types):
+    head = f"PREPARE {name}({','.join(types)})" if types else f"PREPARE {name}"
+    return f"{head} AS {query(flow, node_name).rstrip().rstrip(';')};\n"
+
+
+def sha(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+@unittest.skipUnless(INTEGRATION, "HYHOME_INTEGRATION=1 runs throwaway containers")
+class LedgerSql(unittest.TestCase):
+    def test_claims_screens_and_cursor_in_postgres(self):
+        name = f"rm-ledger-{secrets.token_hex(4)}"
+        started = docker(
+            "run",
+            "-d",
+            "--rm",
+            "--name",
+            name,
+            "--network",
+            "none",
+            "-e",
+            f"POSTGRES_PASSWORD={secrets.token_hex(12)}",
+            PG_IMAGE,
+        )
+        self.assertEqual(0, started.returncode, started.stderr)
+        try:
+            for _ in range(60):
+                if (
+                    docker(
+                        "exec", name, "pg_isready", "-U", "postgres", "-h", "127.0.0.1"
+                    ).returncode
+                    == 0
+                ):
+                    break
+                time.sleep(1)
+            m1, m2 = "18c0ffee0000aaaa", "18c0ffee0000bbbb"
+            h1, h2 = sha("gmail:" + m1), sha("gmail:" + m2)
+            r1, r2, r3 = (str(uuid.uuid4()) for _ in range(3))
+            g, d = "gmail-ingestion", "research-email-delivery"
+            script = "\\set ON_ERROR_STOP 1\n\\pset tuples_only on\n\\pset format unaligned\n"
+            script += (DIR / "ledger.sql").read_text(encoding="utf-8")
+            script += prepared("claim", g, "Claim Message", ["text", "text"])
+            script += prepared("outcome", g, "Record Outcome", ["text", "text", "text"])
+            script += prepared("screen", g, "Screen Sender", ["text", "text", "text"])
+            script += prepared(
+                "result", g, "Record Result", ["text", "text", "text", "text"]
+            )
+            script += prepared("advance", d, "Advance Cursor", [])
+            script += prepared("claimd", d, "Claim Delivery", ["text", "text", "text"])
+            script += prepared(
+                "deferral", d, "Record Deferral", ["text", "text", "text"]
+            )
+            script += prepared("sending", d, "Mark Sending", ["text", "text"])
+            script += prepared("recsend", d, "Record Send", ["text", "text", "text"])
+            script += f"""
+INSERT INTO research_mail.gmail_sender_allow VALUES ('{sha("owner@example.com")}');
+INSERT INTO research_mail.email_channel (channel, enabled, last_seq, from_address) VALUES ('email', true, 0, 'from@example.com');
+INSERT INTO research_mail.email_destination VALUES ('jobA', 'to@example.com', true);
+\\echo @C1
+EXECUTE claim('{m1}', 'news');
+\\echo @C2
+EXECUTE claim('{m1}', 'news');
+\\echo @C3
+EXECUTE outcome('{h1}', 'released', 'gmail_503');
+\\echo @C4
+EXECUTE claim('{m1}', 'news');
+\\echo @C5
+EXECUTE screen('{h1}', 'owner@example.com', '0');
+\\echo @C6
+EXECUTE claim('{m2}', 'devops');
+EXECUTE screen('{h2}', 'stranger@example.com', '2');
+\\echo @C7
+EXECUTE result('{h1}', 'persisted', '', '{r1}');
+\\echo @C8
+EXECUTE result('{h1}', 'unknown', 'x', '');
+\\echo @D1
+EXECUTE claimd('{r1}', '5', 'jobA');
+\\echo @D2
+EXECUTE claimd('{r2}', '6', 'jobB');
+\\echo @D3
+EXECUTE claimd('{r1}', '5', 'jobA');
+\\echo @D4
+EXECUTE deferral('{r1}', 'deferred', 'recheck_503');
+\\echo @D5
+EXECUTE advance;
+\\echo @D6
+EXECUTE claimd('{r1}', '5', 'jobA');
+\\echo @D7
+EXECUTE sending('{r1}', '{"c" * 64}');
+\\echo @D8
+EXECUTE claimd('{r1}', '5', 'jobA');
+\\echo @D9
+EXECUTE recsend('{r1}', 'sent', '');
+\\echo @D10
+EXECUTE advance;
+\\echo @D11
+EXECUTE claimd('{r3}', '7', 'jobA');
+EXECUTE deferral('{r3}', 'not_eligible', 'gateway_404');
+\\echo @D12
+EXECUTE claimd('{r3}', '7', 'jobA');
+\\echo @D13
+EXECUTE claimd('{r3}', '9', 'jobA');
+\\echo @END
+"""
+            res = docker(
+                "exec",
+                "-i",
+                name,
+                "psql",
+                "-q",
+                "-U",
+                "postgres",
+                "-v",
+                "ON_ERROR_STOP=1",
+                input=script,
+            )
+            self.assertEqual(0, res.returncode, res.stderr[-800:])
+            out, key = {}, None
+            for line in res.stdout.splitlines():
+                if line.startswith("@"):
+                    key = line[1:]
+                    out[key] = []
+                elif key and line.strip():
+                    out[key].append(line)
+            self.assertEqual([f"{h1}|news|{m1}"], out["C1"])
+            self.assertEqual([], out["C2"], "a handled message is not claimed again")
+            self.assertEqual([f"{h1}|released"], out["C3"])
+            self.assertEqual(
+                [f"{h1}|news|{m1}"], out["C4"], "a released message is claimed again"
+            )
+            self.assertEqual([f"{h1}|admitted"], out["C5"])
+            self.assertEqual([f"{h2}|devops|{m2}", f"{h2}|rejected"], out["C6"])
+            self.assertEqual([f"{h1}|persisted"], out["C7"])
+            self.assertEqual([], out["C8"])
+            self.assertEqual([f"{r1}|claimed"], out["D1"])
+            self.assertEqual(
+                [f"{r2}|not_configured"], out["D2"], "no default recipient"
+            )
+            self.assertEqual([], out["D3"])
+            self.assertEqual([f"{r1}|deferred"], out["D4"])
+            self.assertEqual(["4"], out["D5"], "a deferred delivery holds the cursor")
+            self.assertEqual([f"{r1}|claimed"], out["D6"])
+            self.assertEqual([f"{r1}|1|to@example.com|from@example.com|f"], out["D7"])
+            self.assertEqual([], out["D8"], "sending is never claimed again")
+            self.assertEqual([f"{r1}|sent"], out["D9"])
+            self.assertEqual(["6"], out["D10"])
+            self.assertEqual([f"{r3}|claimed", f"{r3}|not_eligible"], out["D11"])
+            self.assertEqual([], out["D12"])
+            self.assertEqual(
+                [f"{r3}|claimed"], out["D13"], "reappears with a larger delivery_seq"
+            )
+        finally:
+            docker("rm", "-f", name)
+
+
+@unittest.skipUnless(INTEGRATION, "HYHOME_INTEGRATION=1 runs throwaway containers")
+class GatewayContract(unittest.TestCase):
+    def test_payload_is_accepted_by_the_gateway_as_producer_gmail(self):
+        if docker("image", "inspect", GATEWAY_IMAGE).returncode != 0:
+            self.skipTest("blog-data Gateway verify image not built on this host")
+        mail = normalize(
+            {"statusCode": 200, "body": message(text="Body https://news.example.com/a")}
+        )
+        payload = run(
+            "gmail-ingestion",
+            "Build Payload",
+            [{"message_sha256": "a" * 64, "state": "admitted"}],
+            {"Normalize Mail": [mail]},
+        )["ok"][0]["payload"]
+        payload["source_sha256"] = sha(payload["source_text"])
+        token = secrets.token_hex(24)
+        config = {
+            "schema_version": "1.0",
+            "data_dir": "/data",
+            "host": "127.0.0.1",
+            "port": 8787,
+            "credentials": [
+                {"producer": "gmail", "token_sha256": sha(token), "scopes": ["ingest"]}
+            ],
+        }
+        name = f"rm-gateway-{secrets.token_hex(4)}"
+        boot = "while [ ! -f /run/config.json ]; do sleep 0.2; done; exec node scripts/ops/ingestion-gateway.mjs serve --config /run/config.json"
+        started = docker(
+            "run",
+            "-d",
+            "--rm",
+            "--name",
+            name,
+            "--network",
+            "none",
+            "--read-only",
+            "--cap-drop",
+            "ALL",
+            "--tmpfs",
+            "/data:uid=10001,gid=10001,mode=0700",
+            "--tmpfs",
+            "/run:uid=10001,gid=10001,mode=0700",
+            "--tmpfs",
+            "/tmp",
+            "--entrypoint",
+            "sh",
+            GATEWAY_IMAGE,
+            "-c",
+            boot,
+        )
+        self.assertEqual(0, started.returncode, started.stderr)
+        try:
+            docker(
+                "exec",
+                "-i",
+                name,
+                "sh",
+                "-c",
+                "umask 077; cat > /run/config.tmp && mv /run/config.tmp /run/config.json",
+                input=json.dumps(config),
+            )
+            probe = (
+                "const [t,b]=[process.argv[1],process.argv[2]];const go=()=>fetch('http://127.0.0.1:8787/v1/ingestions',"
+                "{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:b}).then(async r=>[r.status,await r.json()]);"
+                "(async()=>{for(let i=0;i<50;i++){try{const a=await go();const c=await go();console.log(JSON.stringify([a,c]));return}catch{await new Promise(r=>setTimeout(r,200))}}process.exit(2)})()"
+            )
+            res = docker("exec", name, "node", "-e", probe, token, json.dumps(payload))
+            self.assertEqual(
+                0,
+                res.returncode,
+                res.stderr[-500:] + docker("logs", name).stderr[-500:],
+            )
+            (s1, b1), (s2, b2) = json.loads(res.stdout.strip().splitlines()[-1])
+            self.assertEqual((201, True), (s1, b1.get("persisted")), b1)
+            self.assertEqual(
+                (200, True, b1["id"]), (s2, b2.get("duplicate"), b2.get("id")), b2
+            )
+        finally:
+            docker("rm", "-f", name)
+
+
+@unittest.skipUnless(INTEGRATION, "HYHOME_INTEGRATION=1 runs throwaway containers")
+class IsolatedImport(unittest.TestCase):
+    def test_both_flows_import_inactive_into_n8n_3_4_4(self):
+        script = (
+            "set -e; for f in "
+            + " ".join(FLOWS)
+            + "; do n8n import:workflow --input=/in/$f.json >/dev/null 2>&1; done; "
+            "n8n export:workflow --all --output=/tmp/x.json >/dev/null 2>&1; "
+            "node -e \"const w=require('/tmp/x.json');process.stdout.write(JSON.stringify(w.map(f=>[f.id,f.active,f.nodes.length])))\""
+        )
+        res = docker(
+            "run",
+            "--rm",
+            "--network",
+            "none",
+            "-v",
+            f"{DIR}:/in:ro",
+            "-e",
+            f"N8N_ENCRYPTION_KEY={secrets.token_hex(16)}",
+            "--entrypoint",
+            "sh",
+            N8N_IMAGE,
+            "-c",
+            script,
+            timeout=600,
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-500:])
+        got = {i: (a, n) for i, a, n in json.loads(res.stdout.strip().splitlines()[-1])}
+        self.assertEqual(
+            {load(f)["id"]: (False, len(load(f)["nodes"])) for f in FLOWS}, got
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
