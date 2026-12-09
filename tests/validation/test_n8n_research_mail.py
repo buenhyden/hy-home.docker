@@ -314,6 +314,7 @@ class Contract(unittest.TestCase):
             self.assertIn("l.state, l.generation;", claim)
             adv = query(flow, "Advance Cursor")
             self.assertIn("l.delivery_seq > c.last_seq", adv)
+            self.assertIn(f"l.channel = '{ch}' AND l.generation = c.generation", adv)
 
     def test_fallback_smtp_has_its_own_fence(self):
         flow = "research-email-delivery"
@@ -1421,7 +1422,7 @@ EXECUTE fbintent('{rg}', '3');
 UPDATE research_mail.email_channel SET last_seq = 12;
 INSERT INTO research_mail.delivery_ledger (channel, report_id, delivery_seq, job_id, state, generation) VALUES
   ('email', '{r5}', 5, 'jobA', 'claimed', 1),
-  ('email', gen_random_uuid(), 20, 'jobA', 'sent', 2);
+  ('email', gen_random_uuid(), 20, 'jobA', 'sent', 3);
 EXECUTE advance;
 \\echo @M1
 INSERT INTO research_mail.delivery_ledger (channel, report_id, delivery_seq, job_id, state, generation) VALUES
@@ -1438,6 +1439,10 @@ EXECUTE claimd('{r5}', '5', 'jobA', '2026-06-01T00:00:00Z');
 \\echo @M5
 {restore_template(LIST_CLOSED, "email")};
 \\echo @M6
+EXECUTE advance;
+\\echo @M7
+INSERT INTO research_mail.delivery_ledger (channel, report_id, delivery_seq, job_id, state, generation)
+  VALUES ('email', gen_random_uuid(), 27, 'jobA', 'sent', 3);
 EXECUTE advance;
 """
         res, out = psql_markers(name, script)
@@ -1496,8 +1501,12 @@ EXECUTE advance;
         self.assertEqual(
             [f"{r5}|5|jobA", f"{r30}|30|jobA"], out["M5"], "manual-send candidates"
         )
-        # Residual: with nothing open, Advance Cursor still follows the ledger maximum.
-        self.assertEqual(["30"], out["M6"])
+        # Rows numbered by an older generation (a restored Gateway numbers below
+        # them) never move the cursor; a row of the current generation does.
+        self.assertEqual(
+            ["25"], out["M6"], "an old-generation row at 30 cannot jump the cursor"
+        )
+        self.assertEqual(["27"], out["M7"], "a current-generation row moves it")
 
     def test_ledger_restore_with_lost_rows_is_backfill_not_resend(self):
         name = self.start_pg("lost")

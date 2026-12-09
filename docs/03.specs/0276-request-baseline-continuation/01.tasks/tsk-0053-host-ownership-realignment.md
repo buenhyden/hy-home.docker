@@ -1,6 +1,6 @@
 ---
 title: "Host Ownership Realignment Task"
-version: "0.3.3"
+version: "0.3.4"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -62,7 +62,7 @@ On 2026-12-09 (KST) the owner pasted "hy-home.docker — Infrastructure Ownershi
 | Gateway schema 7 (`26fed33d`) | NOT_RUN live; TESTED on copies | TSK-0046 E10, E21 |
 | Attester `e2349ab8`, systemd timer, queue cursor, deferral, textfile metrics | LIVE_APPLIED | TSK-0044 E22, E24; TSK-0052 E11 |
 | Publisher | NOT_RUN: never installed on A | `systemctl`, cron, processes and containers show none (E01); TSK-0036 E07 |
-| Research mail (email, Telegram, ledger) | TESTED, inactive; production NOT_RUN | TSK-0046 E10–E22; AC-0060 pending |
+| Research mail (email, Telegram, ledger) | TESTED, inactive; restore hold, drain and fence and a real dump restore TESTED in isolation; production NOT_RUN | TSK-0046 E10–E22, E30–E46; AC-0060 pending |
 | Backup of the Gateway copy, its config and Attester state | TESTED | TSK-0044 E19–E21, E25; snapshot `62443c72` holds all three (Hermes reply §7-2) |
 | Research and Attester alerts | LIVE_APPLIED, except `HermesResearchJobsMissing` (no reload recorded) | TSK-0044 E23–E29 |
 
@@ -119,7 +119,7 @@ Owner answered "권장안대로" on 2026-12-09 (blog-data SPEC-0169 WU-0002). So
 
 ###### Rev 10 mapping (owner "진행한다.", 2026-12-09)
 
-Rev 10 continues the work units already here, so it is recorded in this Task (ownership, Schema 7, Publisher, observability) and in TSK-0046 (delivery) rather than in a new Task. Status: n8n delivery SOURCE_READY (hashes equal the #1574 merge, both flows `active=false`); restore-generation safety TESTED (TSK-0046 E21, E23–E28); Publisher VERIFIED absent on A (no unit or cron, only `hermes-attester`); Attester and Restic unchanged; Producer repository transfer, Receiver trust store, Windows account split and NotebookLM interface NOT_RUN; Schema 7 cutover, workflow activation, sends and credential changes OWNER_APPROVAL_REQUIRED. F, Schema 7: the exact #1367 commit passes blog-data's own Gateway tests, and a database written by the production code migrates on a copy to Schema 7 with the queue order kept and no `SEQUENCE_INVALID` (E21, E22). This is isolation evidence only; the production cutover still follows RUN-0008 (online backup, integrity check, copy migration, approval, switch, health, rollback).
+Rev 10 continues the work units already here, so it is recorded in this Task (ownership, Schema 7, Publisher, observability) and in TSK-0046 (delivery) rather than in a new Task. Status: n8n delivery SOURCE_READY (hashes equal the #1574 merge, both flows `active=false`); restore-generation safety TESTED (TSK-0046 E21, E23–E28, E30–E46: hold, generation fence, ledger restore from a real dump, hold during calls in flight); Publisher VERIFIED absent on A (no unit or cron, only `hermes-attester`); Attester and Restic unchanged; Producer repository transfer, Receiver trust store, Windows account split and NotebookLM interface NOT_RUN; Schema 7 cutover, workflow activation, sends and credential changes OWNER_APPROVAL_REQUIRED. F, Schema 7: the exact #1367 commit passes blog-data's own Gateway tests, and a database written by the production code migrates on a copy to Schema 7 with the queue order kept and no `SEQUENCE_INVALID` (E21, E22). This is isolation evidence only; the production cutover still follows RUN-0008 (online backup, integrity check, copy migration, approval, switch, health, rollback).
 
 ###### Rev 10 operator prompt, document unit (owner pasted prompt, 2026-12-09)
 
