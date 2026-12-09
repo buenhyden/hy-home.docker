@@ -1,6 +1,6 @@
 ---
 title: "연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송"
-version: "1.1.1"
+version: "1.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -95,11 +95,23 @@ W3 뒤의 n8n(정확한 이미지와 버전은 [n8n Compose](../../docker-compos
 
 ##### Selected Start
 
-1. 원장 데이터베이스에 `ledger.sql`을 적용하고 `gmail_sender_allow`·`email_destination`·`email_channel`을 채웁니다. `email_channel`·`telegram_channel`의 `activated_at`(기본값: 행을 만든 시각)보다 먼저 ACK된 보고서는 `backfill`로 기록하고 보내지 않습니다. 복원한 Gateway는 모든 `delivery_seq`를 새로 매기므로 커서만으로는 과거 보고서를 막지 못합니다(격리 실행으로 확인). `last_seq`도 그때의 최대 `delivery_seq`로 둡니다.
-2. 두 흐름을 비활성으로 import하고 자격을 연결합니다.
-3. 시험 라벨의 시험 메일 1건, Mailpit 수신자로 수동 실행해 확인한 뒤 활성화합니다.
+보고서 발송(이메일·Telegram)의 운영 전환은 채널마다 발송 주체가 하나가 되도록 다음 순서를 지키며, 단계마다 소유자 승인과 아래 되돌리기를 둡니다(SPEC-0276 TSK-0053). Gmail 수집은 이 전환에 넣지 않습니다.
 
-되돌릴 때는 비활성화합니다. 원장 데이터베이스를 백업에서 복원한 뒤에는 `email_channel.enabled`를 끄고 `sent`가 사라진 보고서를 대조한 다음 켭니다.
+| 단계 | 내용 | 확인 | 되돌리기 |
+| --- | --- | --- | --- |
+| 1 | n8n W3 업그레이드 완료 확인(버전은 n8n Compose 선언이 소유) | main·worker 버전, 기존 workflow 정상 | W3의 롤백 절차 |
+| 2 | Gateway 스키마 7 전환(blog-data RUN-0008) | `user_version` 7, `SEQUENCE_INVALID` 없음, 기존 수집·서명·ACK 정상 | 전환 전 백업을 새 데이터 디렉터리에 복원하고 이전 이미지로 기동(되돌릴 수 없는 마이그레이션) |
+| 3 | `route_producers`에 `delivery_read: ["hermes"]`, 채널별 `delivery_read` 자격 두 개 | 자격 없음 401, 다른 권한 403, 목록 200 | 이전 설정 백업 복원 후 재생성 |
+| 4 | 원장 데이터베이스에 `ledger.sql` 적용, 두 채널 `enabled=false` | 표 생성, 행 없음 | 데이터베이스 삭제(발송 전이므로 영향 없음) |
+| 5 | 두 흐름을 비활성으로 import, SMTP·job별 bot·Postgres·`delivery_read` 자격 연결 | import 성공, `active:false` | workflow 삭제 |
+| 6 | Mailpit 수신자·시험 bot chat으로 수동 실행 각 1건 | 원장 `sent`, Mailpit 1건, 시험 chat 1건 | 시험 행 삭제, 수신자를 운영 값으로 바꾸기 전 상태 유지 |
+| 7 | Hermes 직접 발송 설정과 실제 수신자 대조, `email_destination`·`telegram_destination`에 운영 수신자 | 수신자 목록이 Hermes 설정과 같음 | 행 비활성 |
+| 8 | 채널별 `last_seq`를 그 시점 최대 `delivery_seq`, `activated_at`을 그 시각으로 설정 | 다음 실행에서 과거 보고서 `backfill`만 생기고 발송 0 | 채널 `enabled=false` |
+| 9 | 활성화 승인 뒤 같은 시점에 Hermes 직접 발송 끄기와 n8n 두 흐름 활성화 | 다음 연구 회차 전 완료 | n8n 비활성화 후 Hermes 직접 발송 다시 켜기 |
+| 10 | 첫 운영 발송 확인 | 채널별 원장 `sent` 1건씩, 중복 0 | 9의 되돌리기 |
+| 11 | Hermes 발송 코드의 단계적 퇴역(Hermes workspace 소유) | 두 주기 이상 n8n 단독 발송 | Hermes 쪽 롤백 |
+
+원장 데이터베이스를 백업에서 복원했다면 두 채널의 `enabled`를 끄고, 사라진 `sent` 행과 실제 발송 기록을 대조한 뒤 켭니다. `unknown`은 자동으로 다시 보내지 않습니다.
 
 #### Checks
 
