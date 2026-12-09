@@ -452,6 +452,8 @@ secrets:
     file: ./secrets/observability/alloy/quality_otlp_token.txt
   hermes_otlp_token:
     file: ./secrets/observability/alloy/hermes_otlp_token.txt
+  blog_receiver_signal_token:
+    file: ./secrets/observability/alloy/blog_receiver_signal_token.txt
   openclaw_otlp_token:
     file: ./secrets/observability/alloy/openclaw_otlp_token.txt
   k8s_otlp_token:

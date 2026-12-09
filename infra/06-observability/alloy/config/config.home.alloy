@@ -377,6 +377,108 @@ prometheus.relabel "hermes_metrics" {
   }
 }
 
+// The blog-data receiver on server B sends one OTLP/HTTP metrics request after
+// each run (blog-data SPEC-0169 WU-0002; SPEC-0276 TSK-0053) through the
+// Traefik route blog-receiver-otlp.<domain> (POST /v1/metrics from B only plus
+// this bearer). It has its own token, never Hermes's, and the receiver is
+// unpublished. The filter drops every resource that is not
+// service.name=blog-data-receiver and every metric except the two gauges
+// blog_receiver_last_success_timestamp_seconds (set only when a run completed)
+// and blog_receiver_last_outcome (1 completed, 0 completed with conflicts or
+// failures, -1 run failed). No datapoint attribute and no instance id survive,
+// so each gauge is one series that carries only service_name, and a receiver
+// restart cannot leave an old value beside the new one.
+local.file "blog_receiver_signal_token" {
+  filename  = "/run/secrets/blog_receiver_signal_token"
+  is_secret = true
+}
+
+otelcol.auth.bearer "blog_receiver" {
+  token = local.file.blog_receiver_signal_token.content
+}
+
+otelcol.receiver.otlp "blog_receiver" {
+  http {
+    endpoint = "0.0.0.0:4323"
+    auth     = otelcol.auth.bearer.blog_receiver.handler
+  }
+
+  output {
+    metrics = [otelcol.processor.filter.blog_receiver.input]
+  }
+}
+
+otelcol.processor.filter "blog_receiver" {
+  error_mode = "ignore"
+
+  metrics {
+    metric = [
+      `resource.attributes["service.name"] != "blog-data-receiver"`,
+      `name != "blog_receiver_last_success_timestamp_seconds" and name != "blog_receiver_last_outcome"`,
+    ]
+  }
+
+  output {
+    metrics = [otelcol.processor.transform.blog_receiver.input]
+  }
+}
+
+otelcol.processor.transform "blog_receiver" {
+  error_mode = "ignore"
+
+  metric_statements {
+    context = "resource"
+    statements = [
+      `keep_keys(attributes, ["service.name"])`,
+    ]
+  }
+
+  metric_statements {
+    context = "datapoint"
+    statements = [
+      `set(attributes["service_name"], resource.attributes["service.name"])`,
+      `keep_keys(attributes, ["service_name"])`,
+    ]
+  }
+
+  output {
+    metrics = [otelcol.processor.batch.blog_receiver.input]
+  }
+}
+
+otelcol.processor.batch "blog_receiver" {
+  timeout             = "1s"
+  send_batch_size     = 64
+  send_batch_max_size = 128
+
+  output {
+    metrics = [otelcol.exporter.prometheus.blog_receiver.input]
+  }
+}
+
+otelcol.exporter.prometheus "blog_receiver" {
+  include_scope_info   = false
+  include_scope_labels = false
+  include_target_info  = false
+  forward_to           = [prometheus.relabel.blog_receiver.receiver]
+}
+
+prometheus.relabel "blog_receiver" {
+  max_cache_size = 256
+  forward_to     = [prometheus.remote_write.local_prometheus.receiver]
+
+  rule {
+    action        = "keep"
+    source_labels = ["service_name"]
+    regex         = "blog-data-receiver"
+  }
+
+  rule {
+    action = "labelkeep"
+    regex  = "__name__|service_name|instance"
+  }
+}
+
 // OpenClaw on server B (192.168.0.22) exports traces, logs and metrics over
 // OTLP/HTTP protobuf to this authenticated receiver. It is not published on
 // the host: Traefik's openclaw-otlp route (TLS, source 192.168.0.22/32) reaches

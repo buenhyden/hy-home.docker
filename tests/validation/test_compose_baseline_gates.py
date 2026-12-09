@@ -6178,6 +6178,7 @@ ROUTES_WITHOUT_SSO = {
     "blog-attestation-read": "gateway-bearer-and-ip-allowlist",
     # OTLP/HTTP from server B to Alloy (traefik/dynamic/openclaw-otlp.yml)
     "openclaw-otlp": "collector-bearer-and-ip-allowlist",
+    "blog-receiver-otlp": "collector-bearer-and-ip-allowlist",
     "hermes-otlp": "collector-bearer-and-ip-allowlist",
     # Q07 crawl API: per-consumer bearer checked by crawl4ai-gate
     "crawl4ai-api": "gate-consumer-bearer",

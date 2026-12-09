@@ -63,6 +63,7 @@ $Cases = @(
   Case 'file/blog-export.yml/blog-export-ack' 'blog-export' "/v1/exports/$Uuid/acks" @(401) 'POST'
   Case 'file/openclaw-otlp.yml/openclaw-otlp' 'otlp' '/v1/traces' @(401) 'POST'
   Case 'file/hermes-otlp.yml/hermes-otlp' 'hermes-otlp' '/v1/traces' @(401) 'POST'
+  Case 'file/blog-receiver-otlp.yml/blog-receiver-otlp' 'blog-receiver-otlp' '/v1/metrics' @(401) 'POST'
   # Hermes runs on B (SPEC-0276 TSK-0036): its webhook passes the source allowlist
   # and stops at n8n header authentication.
   Case 'file/hermes-webhook.yml/hermes-blog-ingestion-webhook' 'n8n' '/webhook/hermes-blog-ingestion' @(401,403) 'POST'

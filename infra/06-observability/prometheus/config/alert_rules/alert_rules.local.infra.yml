@@ -253,6 +253,44 @@ groups:
           description: 'hermes_attester_last_run_timestamp_seconds가 30분 넘게 갱신되지 않았거나 없습니다. hermes-attester.timer 상태와 서비스의 ExecStopPost 결과 기록을 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
 
+      # [What] No completed run signal in 26 h / 26시간 동안 완료된 실행 신호 없음
+      # (SPEC-0276 TSK-0053; blog-data SPEC-0169 WU-0002). The blog-data
+      # receiver on server B sends one OTLP request after each run through the
+      # blog_receiver Alloy receiver (service_name blog-data-receiver). The
+      # success timestamp is sent only when a run completed, so a run that
+      # never completes leaves the series absent and the second branch fires;
+      # the first branch covers a stored timestamp older than 26 h. A missing
+      # measurement never becomes a value: absent_over_time is the only path
+      # for "no series". It also fires from install until the first completed
+      # run is signalled.
+      - alert: BlogReceiverRunStale
+        expr: |
+          time() - max(last_over_time(blog_receiver_last_success_timestamp_seconds[26h])) > 26 * 3600
+            or absent_over_time(blog_receiver_last_success_timestamp_seconds[26h])
+        for: 30m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: 'blog-data 수신기가 26시간 넘게 완료된 실행 신호를 보내지 않음'
+          description: 'blog_receiver_last_success_timestamp_seconds가 26시간 넘게 갱신되지 않았거나 없습니다. 서버 B에서 blog-data 수신기의 예약 실행과 최근 결과, signal_url과 token 파일 설정, Alloy blog_receiver 수신기의 401·403 여부를 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
+
+      # [What] Last run failed / 마지막 실행 실패
+      # blog_receiver_last_outcome is 1 (completed), 0 (completed with
+      # conflicts or failures) or -1 (run failed). The newest value of 26 h
+      # counts, so the next signalled run resolves it.
+      - alert: BlogReceiverRunFailed
+        expr: last_over_time(blog_receiver_last_outcome[26h]) == -1
+        for: 5m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: 'blog-data 수신기의 마지막 실행이 실패함'
+          description: 'blog_receiver_last_outcome이 -1입니다. 서버 B에서 blog-data 수신기의 마지막 실행 기록을 확인하세요. 다음 실행이 1 또는 0을 보내면 해소됩니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
+
   # ============================================================================
   # [5] Host logrotate (SPEC-0204 TSK-0006 W6)
   # ============================================================================
