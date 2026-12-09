@@ -93,7 +93,8 @@
         0
       ],
       "id": "list-deliveries",
-      "retryOnFail": false
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -168,7 +169,8 @@
         0
       ],
       "id": "recheck-delivery",
-      "retryOnFail": false
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {

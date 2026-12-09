@@ -78,7 +78,8 @@
         0
       ],
       "id": "list-labeled",
-      "retryOnFail": false
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -162,7 +163,8 @@
         0
       ],
       "id": "get-message",
-      "retryOnFail": false
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -321,7 +323,8 @@
         0
       ],
       "id": "send-to-gateway",
-      "retryOnFail": false
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {

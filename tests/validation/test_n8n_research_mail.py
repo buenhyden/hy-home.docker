@@ -201,6 +201,9 @@ class Contract(unittest.TestCase):
                 self.assertFalse(o["redirect"]["redirect"]["followRedirects"])
                 self.assertTrue(o["response"]["response"]["neverError"])
                 self.assertFalse(n.get("retryOnFail", False))
+                # A dropped connection or a timeout must reach the classifier
+                # as "no answer", not abort the run with a claim left behind.
+                self.assertEqual("continueRegularOutput", n.get("onError"), n["name"])
         self.assertEqual(allowed, seen)
 
     def test_postgres_values_are_bound_never_interpolated(self):
