@@ -1,6 +1,6 @@
 ---
 title: "Host Ownership Realignment Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -88,6 +88,31 @@ The GitHub repository owner and each component operator are separate roles; `.gi
 
 The Hermes ingestion README now names the live selection (`95320feb`, schema 6, `route_producers` applied), states that the Publisher was never installed on A and is off, and dates the B-only webhook route. TSK-0036 and AC-0038 still say the Publisher "stays on A"; this Task records the correction instead of editing them. `deploy/update-hermes-plugin.sh` targets a Linux Hermes and is kept only until C moves the plugin.
 
+###### E: Attester runtime ownership and contract
+
+The Attester stays on A and is not merged into the Gateway. hy-home.docker owns its deployed code (`hermes-blog-ingestion/publisher/`, installed by `deploy/install-attester.sh` into `/opt/hermes-attester/releases/<commit>` with the previous release kept), the systemd unit and 5-minute timer, the `hermes-attester` account, the signing key in `/etc/hermes-attester/` (owner-only, never backed up, never sent to B), its `state` and `evidence` directories (backed up nightly), the textfile metrics and alerts, the Gateway credential (`attest` + `read`) and reinstallation. blog-data owns `attestation/2` and the attestation API. A key change is an owner step: new key pair on A, new `export.attestation_keys` entry beside the old one, Gateway recreate, Attester switch, old key removed after every Export signed by it has been acknowledged.
+
+###### F: Receiver signature verification (blog-data implements)
+
+A provides only public facts, in one entry: `key_id` (`hermes-attester-1`), `algorithm` (Ed25519), `public_key` (raw 32 bytes, base64), the contract `attestation/2`, and a validity window. The source is the Gateway's `export.attestation_keys`, which the owner copies out without the rest of the configuration. Integrity does not rest on TLS: the owner reads the SHA-256 fingerprint of the entry on A and B and compares them out of band before B trusts it. The private key never leaves A. Rotation adds the new entry before the old one is retired; revocation removes it and makes the Receiver fail closed on any Export signed by it.
+
+###### B: delivery cutover
+
+The 11-step cutover with a rollback per step is in the research-mail README (Selected Start). Each channel has one sender at a time: n8n is enabled only in the same window that turns Hermes direct sending off.
+
+###### H: integrated observation
+
+Existing Prometheus and Grafana only, no new database or container: the Hermes submit (OTLP), Gateway persist and Attester results already carry `job_id`; the delivery ledger rows carry `job_id` and `report_id` per channel. Next: export ledger state counts per channel and `job_id` through the existing PostgreSQL exporter or a Grafana PostgreSQL panel after the cutover, and the two-step alerts blog-data proposed (unsigned 30 minutes after submission, unacknowledged 30 minutes after signing) after schema 7.
+
+###### G and C: handoffs
+
+- G (Windows accounts `HY-Owner`, `HermesResearch`, `BlogReceiverSvc`): A changes nothing on Windows. After the split, A's checks are: the Receiver credential reads and acknowledges Exports (`export_read`, `export_ack`), a Hermes credential is refused on those routes (the route map), the Gateway TLS chain verifies with the HOME root CA from B, and the Receiver ACK and recovery work. The Windows-side tests belong to Hermes and blog-data (RUN-0009).
+- C (producer source to `hermes-producer`): this repository stays canonical until a single switch. Producer-only files and prompts move; the shared modules keep one source on A with a pinned compatible release; `publisher/` is neither moved nor deleted; the deploy-script test and the CI path lists change in the same switch (Hermes reply §8-1).
+
+###### J: catalogs
+
+`infra/09-platform-ops/service-integration/interface-policy.json` and the route-auth documents do not yet list research mail; they gain it with the cutover, when its credentials and routes exist. `.github/CODEOWNERS` keeps its single owner rule.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -125,7 +150,7 @@ None: no earlier non-PASS row.
 ##### Remaining Conditions
 
 - Owner: apply the route map live with the pre-check and rollback above.
-- Next in this Task: Attester ownership and contract notes (E), the research delivery cutover runbook with per-step rollback (B), integrated metrics by `job_id` and `run_id` (H), research mail in the interface policy and route-auth documents (J), handoff plans for C, F and G.
+- Plans recorded (E, F, B, H, G, C, J); each live step needs its owner approval. Remaining source work: the ledger metrics panel (H) and the catalog entries (J) at the cutover.
 
 #### Handoff
 
