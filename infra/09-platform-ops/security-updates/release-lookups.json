@@ -63033,6 +63033,53 @@
           "next_action": "Run the SEC01 official-source review for this subject before any update or acceptance claim."
         }
       },
+      "firecrawl-metrics-proxy": {
+        "task": "SPEC-0212-TSK-0052",
+        "reviewed_at": "2026-11-10T21:47:20.284064+00:00",
+        "reviewed_subject": {
+          "declaration": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
+          "source_input_sha256": "024d28b2def837ffe45f03e4d57e3fec3177f34aa57c571e77662f6134e9fb8e",
+          "assessment_version": "python:3.15.2-alpine@sha256:a0f2e268f2ce8f3709611a90054ec6a8ae31f6251f5896b8648b9bb99835e30a",
+          "version_binding_note": "Same-tag registry digest refresh on 2026-11-24; the version-based assessment carries over and runtime contents were not newly inspected. Copied on 2026-12-06 (SPEC-0276 TSK-0044) for firecrawl-metrics-proxy on the same pinned python image as searxng-gate; the assessment carries over and no new lookup was made."
+        },
+        "security_applicability": "NOT_AFFECTED",
+        "bounded_research_applicability": "NOT_AFFECTED",
+        "source_action": "retain",
+        "security_decision": "not-affected",
+        "advisory_refs": [
+          "https://www.python.org/downloads/release/python-3152/"
+        ],
+        "concrete_advisory_refs": [
+          "https://www.python.org/downloads/release/python-3152/"
+        ],
+        "advisory_discovery": [],
+        "coverage_limits": [
+          "Scope: explicitly reviewed official advisories and bound direct/named components only; this is not full-image or transitive/OS vulnerability clearance.",
+          "No new image pull/build/scan, signature/provenance/SBOM execution, compatibility/recovery trial, deployment, credential or runtime operation occurred."
+        ],
+        "reason": "Selected CPython 3.15.2 contains the current official security fixes.",
+        "next_action": "Keep the digest; run exact-image SBOM/OS-package verification before a full-image claim.",
+        "lookup_ref": "release-lookups.json#/master_20261111_advisory_review/research_packets/data",
+        "latest_disposition": {
+          "action": "retain-current-version",
+          "target_retained": "3.15.2",
+          "observed_latest": "3.15.2",
+          "previous_gate_missing": [],
+          "reason": "Current submitted candidate matches the observed selected channel; separate security/artifact residuals remain.",
+          "next_action": "Keep the digest; run exact-image SBOM/OS-package verification before a full-image claim."
+        },
+        "operational_execution": "NOT_RUN",
+        "owner": "SPEC-0212-TSK-0052 W109; W110 exact artifacts, n8n full-image criterion60 remains TSK-0041",
+        "previous_security_fields": {
+          "reviewed_at": null,
+          "decision": null,
+          "affected_confirmed": null,
+          "reason": null,
+          "advisory_urls": [],
+          "current_version": null,
+          "candidate_version": null
+        }
+      },
       "firecrawl-nuq-postgres": {
         "reviewed_subject": {
           "declaration": "hyhome/firecrawl-nuq-postgres:2.11.162-local",
@@ -79413,6 +79460,28 @@
           "observed_at": "2026-11-30T11:35:33+00:00",
           "binding": "observation only; the row stays UNBOUND until a lookup receipt binds it"
         }
+      },
+      "firecrawl-metrics-proxy": {
+        "component": "cpython",
+        "current_version": "3.15.2",
+        "latest_version": "3.15.2",
+        "latest_published_at": "2026-10-25",
+        "release_url": "https://www.python.org/api/v2/downloads/release/?is_published=true",
+        "advisory_sources": [
+          "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
+          "https://www.python.org/api/v2/downloads/release/?is_published=true"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: python:3.15.2-alpine runs the latest CPython 3.15 release; python/cpython publishes no repository advisory affecting it. Alpine OS packages are not covered by this review.",
+        "previous_row_fields": {
+          "target_version": "3.15.2",
+          "latest_version": "3.15.2",
+          "checked_at": "2026-11-27T16:55:00+00:00",
+          "release_url": "https://www.python.org/downloads/release/python-3152/",
+          "current_declared": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
+          "decision": "not-affected"
+        }
       }
     },
     "artifact_evidence": {
@@ -79765,6 +79834,55 @@
           "latest_version": "1.16.0",
           "checked_at": "2026-11-30T11:35:33+00:00",
           "current_declared": "n8nio/n8n-sandbox-service-runner-dind:1.17.0@sha256:529655d68d9adc072d12c3b0d45ed5b171af515f49a6400d8cfbb9ca4872c8ed",
+          "decision": "not-affected"
+        }
+      }
+    }
+  },
+  "sec01_fresh_review_20261206_w1a": {
+    "task": "SPEC-0276-TSK-0042",
+    "reviewed_at": "2026-12-06T05:30:00+00:00",
+    "collected_at": "2026-12-06T05:30:00+00:00",
+    "meaning": "Official release and advisory lookups for the W1a wave (dozzle 11.6.0, mailpit 1.34.1), queried on 2026-12-06 from the GitHub releases and repository security advisories. Registry digests are the pinned index digests; signatures, SBOMs, scans and runtime compatibility are not covered.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "dozzle": {
+        "component": "dozzle",
+        "current_version": "11.6.0",
+        "latest_version": "11.6.1",
+        "latest_published_at": "2026-11-30T17:27:35Z",
+        "release_url": "https://github.com/amir20/dozzle/releases/tag/v11.6.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/amir20/dozzle/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 11.6.0 (v11.6.0, 2026-11-30T17:27:35Z) for the W1a wave (SPEC-0276 TSK-0042); none of 15 published repository advisories covers 11.6.0 (re-queried 2026-12-06). The source pin is held until its 168 h age passes.",
+        "previous_row_fields": {
+          "target_version": "11.6.0",
+          "latest_version": "11.5.0",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "amir20/dozzle:v11.6.0@sha256:1c9b6b9f6b020482ad79059733b78105dd4e66e349fe451e00e140e20462fc8c",
+          "decision": "not-affected"
+        }
+      },
+      "mailpit": {
+        "component": "mailpit",
+        "current_version": "1.34.1",
+        "latest_version": "1.34.1",
+        "latest_published_at": "2026-11-30T21:10:33Z",
+        "release_url": "https://github.com/axllent/mailpit/releases/tag/v1.34.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/axllent/mailpit/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 1.34.1 (v1.34.1, 2026-11-30T21:10:33Z) for the W1a wave (SPEC-0276 TSK-0042); none of 18 published repository advisories covers 1.34.1 (re-queried 2026-12-06). The source pin is held until its 168 h age passes.",
+        "previous_row_fields": {
+          "target_version": "1.34.1",
+          "latest_version": "1.34.0",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d",
           "decision": "not-affected"
         }
       }

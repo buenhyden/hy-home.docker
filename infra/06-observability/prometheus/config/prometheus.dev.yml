@@ -138,6 +138,34 @@ scrape_configs:
           namespace: "hy-home"
           domain: "ai"
 
+  # Firecrawl worker metrics through firecrawl-metrics-proxy on
+  # firecrawl_metrics_net (SPEC-0276 TSK-0044): 3006 NuQ worker, 3007 prefetch,
+  # 3008 concurrency-queue reconciler. The proxy forwards GET /metrics only;
+  # Prometheus shares no network with firecrawl-api.
+  - job_name: "firecrawl-nuq-worker"
+    static_configs:
+      - targets: ["firecrawl-metrics-proxy:3006"]
+        labels:
+          cluster: "hy-home"
+          namespace: "hy-home"
+          domain: "ai"
+
+  - job_name: "firecrawl-nuq-prefetch"
+    static_configs:
+      - targets: ["firecrawl-metrics-proxy:3007"]
+        labels:
+          cluster: "hy-home"
+          namespace: "hy-home"
+          domain: "ai"
+
+  - job_name: "firecrawl-reconciler"
+    static_configs:
+      - targets: ["firecrawl-metrics-proxy:3008"]
+        labels:
+          cluster: "hy-home"
+          namespace: "hy-home"
+          domain: "ai"
+
   - job_name: "gatus"
     metrics_path: /metrics
     static_configs:

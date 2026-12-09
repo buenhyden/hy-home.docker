@@ -146,6 +146,8 @@ services:
       traefik_metrics_net: {}
       kafbat_ui_metrics_net: {}
       mailpit_metrics_net: {}
+      # Firecrawl worker metrics through firecrawl-metrics-proxy (SPEC-0276 TSK-0044).
+      firecrawl_metrics_net: {}
       n8n_worker_metrics_net: {}
 
   loki:
@@ -156,6 +158,7 @@ services:
       file: ../common-optimizations.yml
       service: template-stateful-high
     image: hy/loki:3.7.10-seaweedfs
+    pull_policy: build
     build:
       context: ./loki
       dockerfile: Dockerfile
@@ -205,6 +208,7 @@ services:
     extends:
       file: ../common-optimizations.yml
       service: template-stateful-high
+    pull_policy: build
     build:
       context: ./tempo
       dockerfile: Dockerfile
@@ -297,6 +301,9 @@ services:
     # per-run k6 relays on quality_otlp_net reach it (SPEC-0214).
     # Authenticated Hermes receiver (4320) is unpublished: Traefik's
     # hermes-otlp route reaches it for server B only (hermes_otlp_token).
+    # Blog-data receiver signal (4323) is unpublished: Traefik's
+    # blog-receiver-otlp route reaches it for server B only
+    # (blog_receiver_signal_token, separate from Hermes's).
     # OpenClaw receiver (4321) is unpublished: Traefik's openclaw-otlp route
     # reaches it on alloy_ingress_net for server B only (openclaw_otlp_token).
     # Authenticated k8s receiver (4322) is published on the LAN address: the
@@ -304,6 +311,7 @@ services:
     secrets:
       - quality_otlp_token
       - hermes_otlp_token
+      - blog_receiver_signal_token
       - openclaw_otlp_token
       - k8s_otlp_token
     ports:
@@ -565,6 +573,9 @@ services:
     extends:
       file: ../common-optimizations.yml
       service: template-infra-readonly-low
+    # A scrape fans out to every collector at once; at the template's 0.50 CPU
+    # it was throttled 236 s in 110 min with 1.28 s scrapes (SPEC-0276-TSK-0045).
+    cpus: "1.00"
     image: quay.io/prometheus/node-exporter:v1.13.1@sha256:011e2d12c5bff759b90804bda642664775d7b4b127bf5148539bb82d3f590bb7
     container_name: node-exporter
     # The host network namespace makes the netdev, netstat, sockstat and
@@ -584,6 +595,13 @@ services:
       - '--collector.tcpstat'
       - '--collector.filesystem.mount-points-exclude=^/(dev|proc|sys|var/lib/docker/.+|var/lib/containers/storage/.+)($$|/)'
       - '--collector.textfile.directory=/textfile'
+      # netclass read sysfs files for each of ~260 interfaces (193 Docker veth)
+      # every scrape: ~0.27 s, the main cause of the throttling. Netlink and
+      # skipping veth, which dashboards already filter out, cut it to ~0.025 s
+      # and node_network_* from 9,359 to 2,411 series (SPEC-0276-TSK-0045).
+      - '--collector.netclass.netlink'
+      - '--collector.netclass.ignored-devices=^veth.*$$'
+      - '--collector.netdev.device-exclude=^veth.*$$'
 
     volumes:
       - '/:/host/root:ro,rslave'
@@ -677,6 +695,7 @@ services:
     extends:
       file: ../common-optimizations.yml
       service: template-stateful-low
+    pull_policy: build
     build:
       context: ./gatus
       dockerfile: Dockerfile

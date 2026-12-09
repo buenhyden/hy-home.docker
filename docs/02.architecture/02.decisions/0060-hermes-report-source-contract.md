@@ -1,13 +1,13 @@
 ---
 title: "Hermes Report Source Contract"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-07"
 layer: "architecture"
 artifact_id: "ADR-0060"
 parent_ids:
@@ -96,7 +96,7 @@ untracked draft, treated as data). On 2026-11-06 the owner answered "초안 작�
 
 - SPEC-0265 (retired; its capture contract lives in this decision and the workload README; version history)
 - [Workload README](../../../infra/07-workflow/n8n/workloads/hermes-blog-ingestion/README.md)
-- [SPEC-0212 TSK-0050](../../03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0050-hermes-provenance-trust-export.md)
+- SPEC-0212 TSK-0050 (Hermes provenance trust export; a Stage 03 Task, cited by ID)
 - [Home and Development Host Architecture](../01.descriptions/0031-home-development-host.md)
 
 ##### Decision Scope
@@ -150,8 +150,14 @@ outputs.
 
 ##### Chosen Option
 
-1. `source_text` is the finalized full daily report Markdown, exact UTF-8 bytes.
-   `source_sha256` is the SHA-256 of those bytes. `ingestion-v1` fields,
+1. `source_text` is the finalized full daily report Markdown, its exact UTF-8
+   bytes after one change: each CRLF becomes LF. A lone CR stays, and no other
+   newline or Unicode normalization is applied. `source_sha256` is the SHA-256
+   of those bytes. The change applies, from the plugin release that ships this
+   amendment, to a newly finalized report at the plugin's first store and
+   submit boundary only. Existing
+   reports, stored copies, Outbox entries, receipts, Exports and ACKs are not
+   normalized or re-hashed. `ingestion-v1` fields,
    attestation/2 and the export contract do not change.
 2. `source_ref` stays `hermes-source-set:<sha256 of the canonical receipt-set
    JSON>`. The plugin keeps that receipt-set JSON as an immutable private audit
@@ -206,6 +212,19 @@ On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
 options table under Trade-offs was derived from the options it records. The
 decision text is unchanged.
+
+On 2026-12-07 the owner, @buenhyden, directed a second in-place amendment,
+recorded by the minor version bump: Chosen Option 1 now converts CRLF to LF before the report is
+stored, hashed and submitted. Windows Hermes writes reports with CRLF, and the
+Blog-data receiver writes that text into the Vault note, where Obsidian saves
+it back with LF, so the note's source block drifted from `source_sha256`
+(Blog-data replies of 2026-12-07 22:40 and 22:45 KST). On Windows,
+`Path.write_text` writes CRLF by default, and `newline="\n"` writes LF but
+does not remove a CR already inside the string (Hermes observation, 2026-12-07),
+so the conversion belongs at the plugin's single store boundary rather than in
+each writer. Reports written with LF, including every Linux-era submission, are
+unchanged, and one stored byte string still feeds the Gateway, the email and
+the Telegram text.
 
 - Blog-data: a per-report exclusion or selection capability for
   `backfill-reports`, and its runbook correction (server A state is stale).

@@ -56,6 +56,11 @@ services:
       - /home/appuser/.crawl4ai:uid=999,gid=999,mode=0700
       - /home/appuser/.cache/url_seeder:uid=999,gid=999,mode=0700
       - /home/appuser/.gunicorn:uid=999,gid=999,mode=0700
+      # Chromium's crash handler keeps its database under ~/.config; on the
+      # read-only root full Chromium died at launch ("--database is required")
+      # and every cold start fell back to chrome-headless-shell after a wasted
+      # attempt of up to 39 s (SPEC-0276-TSK-0045).
+      - /home/appuser/.config:uid=999,gid=999,mode=0700
     secrets:
       - crawl4ai_api_token
     # Since 0.9.0 the server binds beyond loopback only with a token. The 0.9.6

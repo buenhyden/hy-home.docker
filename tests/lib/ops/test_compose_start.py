@@ -1024,9 +1024,28 @@ class ComposeStartTests(unittest.TestCase):
                 module, "execute_plan", side_effect=LabError("daemon unavailable")
             ),
         ):
-            # A failure before any claim exists is a structured BLOCKED.
+            # A failure before any claim exists is a structured BLOCKED; free
+            # text never leaves, only the exception class.
             self.assertEqual(module.main(["up", "--plan", "ignored"]), 2)
-        self.assertEqual('{"result": "BLOCKED"}', blocked.getvalue().strip())
+        self.assertEqual(
+            '{"reason": "LabError", "result": "BLOCKED"}', blocked.getvalue().strip()
+        )
+        coded = io.StringIO()
+        with (
+            contextlib.redirect_stdout(coded),
+            mock.patch.object(module, "load_plan", return_value={}),
+            mock.patch.object(
+                module,
+                "execute_plan",
+                side_effect=ValueError("cpus_budget_exceeded"),
+            ),
+        ):
+            # A fixed refusal code is named, so the operator knows which check.
+            self.assertEqual(module.main(["up", "--plan", "ignored"]), 2)
+        self.assertEqual(
+            '{"reason": "cpus_budget_exceeded", "result": "BLOCKED"}',
+            coded.getvalue().strip(),
+        )
         with (
             contextlib.redirect_stdout(io.StringIO()),
             mock.patch.object(
