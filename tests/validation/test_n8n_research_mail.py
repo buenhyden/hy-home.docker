@@ -201,6 +201,9 @@ class Contract(unittest.TestCase):
                 self.assertFalse(o["redirect"]["redirect"]["followRedirects"])
                 self.assertTrue(o["response"]["response"]["neverError"])
                 self.assertFalse(n.get("retryOnFail", False))
+                # A dropped connection or a timeout must reach the classifier
+                # as "no answer", not abort the run with a claim left behind.
+                self.assertEqual("continueRegularOutput", n.get("onError"), n["name"])
         self.assertEqual(allowed, seen)
 
     def test_postgres_values_are_bound_never_interpolated(self):
@@ -827,7 +830,7 @@ class LedgerSql(unittest.TestCase):
                 time.sleep(1)
             m1, m2 = "18c0ffee0000aaaa", "18c0ffee0000bbbb"
             h1, h2 = sha("gmail:" + m1), sha("gmail:" + m2)
-            r1, r2, r3, r4 = (str(uuid.uuid4()) for _ in range(4))
+            r1, r2, r3, r4, r5, r6 = (str(uuid.uuid4()) for _ in range(6))
             g, d = "gmail-ingestion", "research-email-delivery"
             script = "\\set ON_ERROR_STOP 1\n\\pset tuples_only on\n\\pset format unaligned\n"
             script += (DIR / "ledger.sql").read_text(encoding="utf-8")
@@ -916,6 +919,15 @@ EXECUTE tadvance;
 SELECT channel || '|' || state FROM research_mail.delivery_ledger WHERE report_id = '{r1}' ORDER BY channel;
 \\echo @B1
 EXECUTE claimd('{r4}', '10', 'jobA', '2000-01-01T00:00:00Z');
+INSERT INTO research_mail.delivery_ledger (channel, report_id, delivery_seq, job_id, state, updated_at)
+  VALUES ('email', '{r5}', 11, 'jobA', 'claimed', now() - interval '2 hours'),
+         ('email', '{r6}', 12, 'jobA', 'claimed', now());
+\\echo @S1
+EXECUTE claimd('{r5}', '11', 'jobA', '2100-01-01T00:00:00Z');
+\\echo @S2
+EXECUTE claimd('{r6}', '12', 'jobA', '2100-01-01T00:00:00Z');
+\\echo @S3
+EXECUTE advance;
 \\echo @END
 """
             res = docker(
@@ -983,6 +995,20 @@ EXECUTE claimd('{r4}', '10', 'jobA', '2000-01-01T00:00:00Z');
                 [f"{r4}|backfill"],
                 out["B1"],
                 "acknowledged before activation: never sent, even after a renumbering restore",
+            )
+            # A run that died after claiming (blog-data question, 2026-12-09):
+            # the claim holds the cursor, so the report is listed again, and a
+            # claim older than an hour is taken back; a fresh one is left alone.
+            self.assertEqual(
+                [f"{r5}|claimed"], out["S1"], "a stale claim is reprocessed"
+            )
+            self.assertEqual(
+                [], out["S2"], "a claim under an hour old is not taken twice"
+            )
+            self.assertEqual(
+                ["8"],
+                out["S3"],
+                "the lowest open claim (r3 at 9, from D13) holds the cursor",
             )
         finally:
             docker("rm", "-f", name)
