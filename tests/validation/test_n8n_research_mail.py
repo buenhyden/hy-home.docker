@@ -365,6 +365,20 @@ class GmailLogic(unittest.TestCase):
                 },
                 ("reject", "sender_unauthenticated"),
             ),
+            # Parser differential: a pass only in a comment, or header.from of another clause.
+            *(
+                (
+                    {"statusCode": 200, "body": message(text="x", auth=forged)},
+                    ("reject", "sender_unauthenticated"),
+                )
+                for forged in (
+                    "mx.google.com; dmarc=fail (dmarc=pass) header.from=example.com",
+                    "mx.google.com; dkim=pass header.from=example.com; dmarc=fail header.from=evil.example",
+                    "mx.google.com; dmarc=pass header.from=evil.example; x=1 header.from=example.com",
+                    "mx.google.com; dmarc=pass header.from=example.com; dmarc=fail header.from=example.com",
+                    "mx.google.com.evil.example; dmarc=pass header.from=example.com",
+                )
+            ),
         ]
         for response, want in cases:
             out = normalize(response)
