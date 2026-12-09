@@ -1,6 +1,6 @@
 ---
 title: "Host Ownership Realignment Task"
-version: "0.3.2"
+version: "0.3.3"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -123,7 +123,7 @@ Rev 10 continues the work units already here, so it is recorded in this Task (ow
 
 ###### Rev 10 operator prompt, document unit (owner pasted prompt, 2026-12-09)
 
-Fixed: research-mail README steps 7, 9 and 10 (owner-confirmed per-job mapping, channel hold as the default recovery, first natural report per channel) and the TSK-0049 telemetry note (4323 is assigned to the blog-data Receiver run signal by #1576). Reused, not repeated: the #1367 Gateway and copy-migration checks and the renumbered `sent`/`unknown` ledger cases (E21, E22, TSK-0046 E28); Publisher absent on A and ingest Hermes-only since 13:38 KST (E04, rechecked earlier the same day). Still open: the next natural Hermes submission with a new 201 and `persisted:true`; the isolated Publisher refusal and Hermes-ingest Export/ACK refusal with isolated credentials (the route-producer offline tests cover both with synthetic tokens; a check against the deployed Gateway is NOT_RUN); the news automation duplicate inventory from the deployed n8n workflow IDs, triggers and credential aliases (NOT_RUN); the Producer public transfer under C with Hermes; Schema 7 cutover steps under RUN-0008, each with its own record.
+Fixed: research-mail README steps 7, 9 and 10 (owner-confirmed per-job mapping, channel hold as the default recovery, first natural report per channel) and the TSK-0049 telemetry note (4323 is assigned to the blog-data Receiver run signal by #1576). Reused, not repeated: the #1367 Gateway and copy-migration checks and the renumbered `sent`/`unknown` ledger cases (E21, E22, TSK-0046 E28); Publisher absent on A and ingest Hermes-only since 13:38 KST (E04, rechecked earlier the same day). Still open: the next natural Hermes submission with a new 201 and `persisted:true`; the Publisher refusal and Hermes-ingest Export/ACK refusal now pass on the deployed image with isolated credentials (E23); the n8n inventory shows no news automation to migrate (TSK-0046 E29); the Producer public transfer under C with Hermes; Schema 7 cutover steps under RUN-0008, each with its own record.
 
 ###### Lifecycle Events
 
@@ -165,6 +165,7 @@ Fixed: research-mail README steps 7, 9 and 10 (owner-confirmed per-job mapping, 
 | E20 | AC-0061 | W60 | automated | Branch `feat/blog-receiver-signal` at `54d4519f3` plus the owner's corrected OBS-020 template row (date and purpose taken from the catalog after CI reported `catalog_public_source_drift`), 2026-12-09, with the declared `jsonschema` dependency installed in `.venv` | Python 3.12 unittest | `python3 -m unittest tests.validation.test_secret_catalog_contract` | 0 | PASS | Run together with `tests.lib.ops.test_openbao_consumer_migration` and the public secret schema tests: 67 tests OK, `load_catalog` finds no drift | true | E19 |
 | E21 | AC-0061 | W60 | automated | scratch checkouts of blog-data `95320feb` (production Gateway) and `b299890e3` (#1367 merge), locked `site/web` packages, loopback, synthetic credentials, 2026-12-09 | Node 26.13.1 `node --test` | `node --test tests/workspace/ingestion-*.test.mjs` (blog-data at `b299890e3`) | 0 | PASS | 106 tests, 0 fail, 0 skip; covers the 6 to 7 upgrade, the restore hold 503 and a cursor from before a restore | true | - |
 | E22 | AC-0061 | W60 | automated | scratch checkouts of blog-data `95320feb` (production Gateway) and `b299890e3` (#1367 merge), locked `site/web` packages, loopback, synthetic credentials, 2026-12-09; the new code opens only a copy of the directory the production code wrote | Python 3.12, Node 26.13.1 | `python3 -I schema7_copy_migration.py` (scratch) | 0 | PASS | 9/9: three reports stored by `95320feb`, DB Schema 6 and `integrity_check ok`; `b299890e3` on the copy lists the same queue in order, accepts a new report (201), stops without `SEQUENCE_INVALID`; copy Schema 7 and intact; original still Schema 6 | true | - |
+| E23 | AC-0061 | W60 | automated | Deployed Gateway image `sha256:ae3268b1c6d0` (tag `95320feb`, the image the live `blog-ingestion` runs, healthy since 13:38:25 KST) in two throwaway containers, `--network none`, read-only root, tmpfs data, synthetic credentials, the repository route map (`ingest: [hermes]`); the live Gateway and its config were not touched, 2026-12-09 | Python 3.12, docker | `python3 -I deployed_image_producer_check.py` (scratch) | 0 | PASS | 11/11: a stray Publisher ingest credential stops startup (exit 1); Hermes-only starts; Hermes ingest 201 with `persisted:true`; unknown Publisher token 401; Hermes token posing as Publisher 403; the Hermes ingest token gets 403 on `GET /v1/exports`, `GET /v1/exports/{id}`, `POST /v1/exports/{id}/acks` and `GET /v1/attestation-queue`; `export_read` control 200; no container left. Publisher still absent on A (only the `hermes-attester` unit and timer) | true | - |
 
 ##### Resolution Links
 
@@ -176,7 +177,7 @@ None: no earlier non-PASS row.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0061 | accept | pending | E01,E02,E03,E04,E16,E17,E18,E20,E21,E22 | #remaining-conditions | - | @buenhyden | - |
+| AC-0061 | accept | pending | E01,E02,E03,E04,E16,E17,E18,E20,E21,E22,E23 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
