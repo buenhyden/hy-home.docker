@@ -76,12 +76,12 @@ def preds(flow):
 
 
 RUNNER = r"""
-const [code, items, refs] = [process.argv[1], JSON.parse(process.argv[2]), JSON.parse(process.argv[3])];
+const [code, items, refs, $runIndex] = [process.argv[1], JSON.parse(process.argv[2]), JSON.parse(process.argv[3]), Number(process.argv[4])];
 const wrap = (a) => a.map((x) => (x && Object.hasOwn(x, 'json') ? x : { json: x }));
 const $input = { all: () => wrap(items), first: () => wrap(items)[0] };
-const $ = (n) => ({ all: () => wrap(refs[n] ?? []) });
+const $ = (n) => ({ all: () => wrap(refs[n] ?? []), last: () => wrap(refs[n] ?? []).at(-1), first: () => wrap(refs[n] ?? [])[0] });
 try {
-  const out = new Function('$input', '$', code)($input, $);
+  const out = new Function('$input', '$', '$runIndex', code)($input, $, $runIndex);
   process.stdout.write(JSON.stringify({ ok: out.map((o) => o.json) }));
 } catch (e) {
   process.stdout.write(JSON.stringify({ error: e.message }));
@@ -89,7 +89,7 @@ try {
 """
 
 
-def run(flow, name, items, refs=None):
+def run(flow, name, items, refs=None, run_index=0):
     res = subprocess.run(
         [
             "node",
@@ -98,6 +98,7 @@ def run(flow, name, items, refs=None):
             js(flow, name),
             json.dumps(items),
             json.dumps(refs or {}),
+            str(run_index),
         ],
         capture_output=True,
         text=True,
@@ -346,6 +347,75 @@ class Contract(unittest.TestCase):
             out,
         )
         self.assertEqual([], run(flow, "Join Fallback", [{}], refs)["ok"])
+
+    def test_one_delivery_at_a_time_and_the_next_starts_after_the_record(self):
+        for flow in ("research-email-delivery", TG):
+            wf = load(flow)
+            loop = next(n for n in wf["nodes"] if n["name"] == "Loop Over Items")
+            self.assertEqual("n8n-nodes-base.splitInBatches", loop["type"])
+            self.assertEqual(1, loop["parameters"]["batchSize"], flow)
+            p = preds(flow)
+            conn = wf["connections"]
+            # Claim stays outside the loop; the loop feeds Recheck only through its loop output.
+            self.assertEqual(
+                [("Claimed Deliveries", 0)],
+                [x for x in p["Loop Over Items"] if x[0] == "Claimed Deliveries"],
+            )
+            self.assertEqual([("Loop Over Items", 1)], p["Recheck Delivery"], flow)
+            self.assertEqual(
+                [], conn["Loop Over Items"]["main"][0], "done output is unused"
+            )
+            # The next row starts only when this row's ledger record (or deferral) finished.
+            self.assertEqual(
+                sorted(
+                    [
+                        ("Claimed Deliveries", 0),
+                        ("Record Send", 0),
+                        ("Record Deferral", 0),
+                    ]
+                ),
+                sorted(p["Loop Over Items"]),
+                flow,
+            )
+            for end in ("Record Send", "Record Deferral"):
+                self.assertEqual(
+                    [[{"node": "Loop Over Items", "type": "main", "index": 0}]],
+                    conn[end]["main"],
+                    (flow, end),
+                )
+            self.assertNotIn("Loop Over Items", p.get("Claim Delivery", []))
+
+    def test_decide_send_follows_the_run_index_of_the_loop(self):
+        a, b = str(uuid.uuid4()), str(uuid.uuid4())
+        claims = [
+            {"report_id": a, "generation": 4},
+            {"report_id": b, "generation": 5},
+        ]
+        body = {
+            "report_id": b,
+            "job_id": "8d0925bc571d",
+            "report_date": "2026-12-09",
+            "items": [],
+        }
+        out = run(
+            "research-email-delivery",
+            "Decide Send",
+            [{"statusCode": 200, "body": body}],
+            {"Claimed Deliveries": claims},
+            run_index=1,
+        )["ok"][0]
+        self.assertEqual(
+            (b, 5, "send"), (out["report_id"], out["generation"], out["action"])
+        )
+        # The answer of another report is never taken for this iteration.
+        out = run(
+            "research-email-delivery",
+            "Decide Send",
+            [{"statusCode": 200, "body": body}],
+            {"Claimed Deliveries": claims},
+            run_index=0,
+        )["ok"][0]
+        self.assertEqual((a, "deferred"), (out["report_id"], out["action"]))
 
     def test_no_provider_node_is_reachable_without_its_fence(self):
         providers = {
@@ -923,7 +993,7 @@ class DeliveryLogic(unittest.TestCase):
         self.assertEqual(
             REPORT,
             self.classify("Classify Send", sent, paired=1)["report_id"],
-            "matched through pairedItem",
+            "the latest item of the source, earlier iterations ignored",
         )
 
 
