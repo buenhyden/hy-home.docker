@@ -1,6 +1,6 @@
 ---
 title: "연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송"
-version: "1.6.0"
+version: "1.8.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -63,8 +63,8 @@ updated: "2026-12-09"
 <!-- core-payload-level:4 -->
 
 - [`gmail-ingestion.json`](gmail-ingestion.json): Gmail 라벨 수집 흐름(17 node, `active:false`).
-- [`research-email-delivery.json`](research-email-delivery.json): 보고서 이메일 발송 흐름(22 node, `active:false`).
-- [`research-telegram-delivery.json`](research-telegram-delivery.json): job별 Telegram 발송 흐름(23 node, `active:false`). 이메일과 같은 원장·자체 커서(`telegram_channel`)·job별 chat(`telegram_destination`)을 쓰고, job마다 그 job의 bot node로만 보냅니다(뉴스·DevOps·사업 아이디어, bot 자격은 import 때 연결). `parse_mode`는 HTML이고 제목·URL의 `&`·`<`·`>`를 escape합니다(n8n은 비워 두면 Markdown을 강제해 `_`·`*`가 든 제목이 거절됩니다). 4,096자 안에서 줄 단위로 자릅니다. ok → `sent`, 400·401·403·404 → `failed`, 429·연결 전 실패 → `deferred`(3회째 `failed`), timeout·5xx·연결 끊김 → `unknown`(자동 재발송 없음). 한 채널의 실패는 다른 채널의 행을 건드리지 않습니다.
+- [`research-email-delivery.json`](research-email-delivery.json): 보고서 이메일 발송 흐름(23 node, `active:false`).
+- [`research-telegram-delivery.json`](research-telegram-delivery.json): job별 Telegram 발송 흐름(24 node, `active:false`). 이메일과 같은 원장·자체 커서(`telegram_channel`)·job별 chat(`telegram_destination`)을 쓰고, job마다 그 job의 bot node로만 보냅니다(뉴스·DevOps·사업 아이디어, bot 자격은 import 때 연결). `parse_mode`는 HTML이고 제목·URL의 `&`·`<`·`>`를 escape합니다(n8n은 비워 두면 Markdown을 강제해 `_`·`*`가 든 제목이 거절됩니다). 4,096자 안에서 줄 단위로 자릅니다. ok → `sent`, 400·401·403·404 → `failed`, 429·연결 전 실패 → `deferred`(3회째 `failed`), timeout·5xx·연결 끊김 → `unknown`(자동 재발송 없음). 한 채널의 실패는 다른 채널의 행을 건드리지 않습니다.
 - [`ledger.sql`](ledger.sql): mng-pg 전용 데이터베이스의 `research_mail` 스키마. 메시지는 `SHA-256('gmail:'||ID)`, 발신자 허용 목록은 소문자 주소의 SHA-256만 둡니다.
 - [`test_n8n_research_mail.py`](../../../../../tests/validation/test_n8n_research_mail.py): 정적 계약·Code node 로직·격리 시험.
 
@@ -115,7 +115,7 @@ Gmail 라벨 수신(`gmail-ingestion`)과 알림 메일 송신은 서로 다른 
 
 **복원: hold, drain, fence**
 
-복원(Gateway 또는 원장 데이터베이스)에는 외부 송신 차단(hold), 진행 중 작업 정리(drain), 이전 실행 세대의 재호출 차단(fence), 복원 세대 식별자, 독립 검토가 필요합니다. 채널 표의 `enabled=false`가 hold이고, `generation`이 세대 식별자입니다. 보고서를 claim하는 SQL은 채널이 `enabled`일 때만 행을 만들고, 행에 그 시점의 채널 세대를 기록해 실행에 돌려줍니다. 모든 제공자 호출 직전 단계인 `Mark Sending`은 채널이 `enabled`이고 실행이 받은 세대 = 행의 세대 = 채널의 세대일 때만 `claimed`→`sending`으로 바꿉니다. 대체 SMTP는 두 번째 제공자 호출이므로 `Fallback Intent`가 같은 조건(행이 `sending`, 실행의 세대 = 행의 세대 = 채널의 세대, 채널 `enabled`)을 다시 확인합니다. 어느 단계든 행이 없으면 흐름은 제공자 node에 닿지 않고(`Join Message`·`Join Fallback`이 그 단계가 바꾼 행만 통과시킴) 원장 행을 그대로 둡니다. 다만 `Fallback Intent`가 막은 행이 그 실행 자신의 세대 행이면 `sending`에 남기지 않고 `deferred`(사유 `fallback_held`)로 기록합니다. 기본 SMTP가 서버 수락 전에 확정 실패한 뒤이므로 재개 뒤 다시 claim해도 이중 발송이 아닙니다. 이전 세대의 `claimed` 행은 새 세대의 다음 실행이 목록에서 다시 만나는 즉시 새 세대로 다시 claim합니다. 이 차단은 새 제공자 호출만 막습니다. 이미 제공자 호출에 들어간 요청은 되돌릴 수 없으므로 아래 2단계로 끝나기를 기다립니다. 커서는 자기 뒤에 있는 `claimed`·`deferred` 행(다시 목록에 오르지 않는 행)에는 멈추지 않습니다.
+복원(Gateway 또는 원장 데이터베이스)에는 외부 송신 차단(hold), 진행 중 작업 정리(drain), 이전 실행 세대의 재호출 차단(fence), 복원 세대 식별자, 독립 검토가 필요합니다. 채널 표의 `enabled=false`가 hold이고, `generation`이 세대 식별자입니다. 보고서를 claim하는 SQL은 채널이 `enabled`일 때만 행을 만들고, 행에 그 시점의 채널 세대를 기록해 실행에 돌려줍니다. 모든 제공자 호출 직전 단계인 `Mark Sending`은 채널이 `enabled`이고 실행이 받은 세대 = 행의 세대 = 채널의 세대일 때만 `claimed`→`sending`으로 바꿉니다. 대체 SMTP는 두 번째 제공자 호출이므로 `Fallback Intent`가 같은 조건(행이 `sending`, 실행의 세대 = 행의 세대 = 채널의 세대, 채널 `enabled`)을 다시 확인합니다. 어느 단계든 행이 없으면 흐름은 제공자 node에 닿지 않고(`Join Message`·`Join Fallback`이 그 단계가 바꾼 행만 통과시킴) 원장 행을 그대로 둡니다. 다만 `Fallback Intent`가 막은 행이 그 실행 자신의 세대 행이면 `sending`에 남기지 않고 `deferred`(사유 `fallback_held`)로 기록합니다. 기본 SMTP가 서버 수락 전에 확정 실패한 뒤이므로 재개 뒤 다시 claim해도 이중 발송이 아닙니다. 이전 세대의 `claimed` 행은 새 세대의 다음 실행이 목록에서 다시 만나는 즉시 새 세대로 다시 claim합니다. 한 실행은 보고서를 한 건씩(`Loop Over Items`, 배치 1) `Recheck`→`Mark Sending`→제공자 호출→원장 기록 순으로 처리하고, 앞 건의 기록이 끝나야 다음 건이 시작합니다. 그러므로 hold나 새 세대가 걸리면 아직 자기 `Mark Sending`에 닿지 않은 건은 호출되지 않고 `claimed`로 남으며, hold와 세대 증가만 한 경우 다음 실행이 목록에서 다시 만나는 즉시 새 세대로 다시 claim하고(세대를 올리지 않았다면 1시간이 지난 낡은 claim으로 다시 claim), 복원 절차의 4·5단계를 하면 닫혀서 6단계의 수동 목록으로 넘어갑니다(격리 시험: 첫 메일이 나가는 중에 hold를 걸자 첫 건만 한 번 보내졌고 나머지는 호출 0, 재개 뒤 한 번씩 보내졌습니다). 이 차단은 새 호출만 막습니다. 이미 제공자 호출에 들어간 그 한 건은 되돌릴 수 없으므로 아래 2단계로 그 호출과 기록이 끝나기를 기다립니다. 커서는 자기 뒤에 있는 `claimed`·`deferred` 행(다시 목록에 오르지 않는 행)에는 멈추지 않고, 열린 행이 없을 때 원장의 최대 `delivery_seq`까지 건너뛰는 것도 채널의 현재 세대 행으로만 합니다. 복원된 Gateway가 이전 세대 행보다 낮게 번호를 매겨도 이전 세대 행이 커서를 앞으로 보내지 못합니다. 그래서 세대를 올리면 반드시 4단계(커서 재설정)도 해야 합니다. 하지 않으면 이전 세대 행이 이미 가진 보고서가 다시 목록에 올라도 커서를 앞으로 보내지 못합니다. 목록은 한 번에 10건(`limit`)만 가져오므로 한 실행의 재확인(건당 20초 제한)은 최대 10×20=200초로 `executionTimeout` 300초 안에 들어갑니다. 제공자 호출은 각 클라이언트의 시간 제한을 따르므로 실행이 300초를 넘으면 중단되어 그 행이 `sending`에 남습니다.
 
 아래 SQL은 채널마다 하나씩(`email`, 그리고 `email`을 `telegram`으로 바꾼 `telegram_channel` 문장) 실행합니다. `<RECORDED_GENERATION>`은 복원 전에 기록해 둔 그 채널의 마지막 `generation`이고, `<RECORDED_LAST_SEQ>`는 같은 시점에 기록한 `last_seq`입니다. `<GATEWAY_MAX_SEQ>`는 원장 데이터베이스만 복원했다면 지금 운영 중인 Gateway의 현재 최대 `delivery_seq`, Gateway를 복원했다면 복원된 Gateway의 최대 `delivery_seq`입니다(둘 다 채널의 `delivery_read` 목록에서 읽습니다).
 
@@ -133,7 +133,7 @@ Gmail 라벨 수신(`gmail-ingestion`)과 알림 메일 송신은 서로 다른 
    ```
 
    흐름도 비활성화합니다. 실행 중이던 작업이 `Mark Sending`에 닿으면 차단되어 제공자 호출이 0입니다.
-2. **drain**. n8n 실행 중 목록이 비고 `executionTimeout`(300초)이 지날 때까지 기다립니다. 그 사이 `sending`이던 행은 제공자 결과가 도착해 `sent`·`failed`·`deferred`로 바뀔 수 있습니다.
+2. **drain**. hold 뒤 실행은 진행 중이던 한 건의 호출과 기록이 끝나면 멈춥니다. n8n 실행 중 목록이 비고 `executionTimeout`(300초)이 지날 때까지 기다립니다. 그 사이 `sending`이던 행은 제공자 결과가 도착해 `sent`·`failed`·`deferred`로 바뀔 수 있습니다.
 3. **이전 세대의 `sending` 정리(reconcile)**. 실행이 끝난 뒤에도 `sending`인 이전 세대 행은 제공자가 받았는지 알 수 없으므로 `unknown`으로 바꿉니다. 자동 재전송은 없습니다. 이메일:
 
    ```sql
@@ -145,7 +145,7 @@ Gmail 라벨 수신(`gmail-ingestion`)과 알림 메일 송신은 서로 다른 
    ```
 
    Telegram은 `email`을 `telegram`으로 바꿔 같은 문장을 실행합니다(`telegram_channel`).
-4. **커서와 활성 시각 재설정(복원마다 필수, 원장 복원이면 특히)**. 채널마다 `last_seq`를 `<GATEWAY_MAX_SEQ>`로, `activated_at`을 지금으로 정합니다. 복원 전에 확인(ACK)된 모든 보고서는 `backfill`이 되어 다시 보내지 않습니다. 원장 복원에서 사라진 행(복원 지점 뒤에 `sent`·`sending`·`unknown`이던 보고서)도 이 문장으로 막힙니다. 막지 않으면 사라진 행은 새 보고서처럼 다시 claim되어 중복 발송됩니다.
+4. **커서와 활성 시각 재설정(복원마다 필수, 원장 복원이면 특히)**. 채널마다 `last_seq`를 `<GATEWAY_MAX_SEQ>`로, `activated_at`을 지금으로 정합니다. 복원 전에 확인(ACK)된 모든 보고서는 `backfill`이 되어 다시 보내지 않습니다. 원장 복원이면 이 문장을 실행하기 전에 복원된 `last_seq`를 읽어 `RESTORED_LAST_SEQ`로 기록합니다(6단계에서 씁니다). 원장 복원에서 사라진 행(복원 지점 뒤에 `sent`·`sending`·`unknown`이던 보고서)도 이 문장으로 막힙니다. 막지 않으면 사라진 행은 새 보고서처럼 다시 claim되어 중복 발송됩니다.
 
    ```sql
    UPDATE research_mail.email_channel SET last_seq = <GATEWAY_MAX_SEQ>, activated_at = now(), updated_at = now() WHERE channel = 'email';
@@ -175,7 +175,7 @@ Gmail 라벨 수신(`gmail-ingestion`)과 알림 메일 송신은 서로 다른 
    SELECT l.report_id::text AS report_id, l.delivery_seq FROM research_mail.delivery_ledger l WHERE l.channel = 'email' AND l.state IN ('sent', 'unknown') ORDER BY l.delivery_seq;
    ```
 
-   Telegram은 `telegram`으로 바꿔 같은 방식으로 모읍니다. 원장 `sent`·`unknown` 행과 이 후보를 제공자 기록(SMTP 서버 수신 기록, Telegram 채팅)과 대조해, 실제로 보내지 못한 보고서는 소유자가 정하고 필요하면 수동으로 다시 보냅니다. `unknown`은 결과를 정한 뒤에만 보냅니다. 자동 재전송은 없습니다.
+   Telegram은 `telegram`으로 바꿔 같은 방식으로 모읍니다. 원장 `sent`·`unknown` 행과 이 후보를 제공자 기록(SMTP 서버 수신 기록, Telegram 채팅)과 대조해, 실제로 보내지 못한 보고서는 소유자가 정하고 필요하면 수동으로 다시 보냅니다. 원장 복원이면 `RESTORED_LAST_SEQ`보다 크고 `RECORDED_LAST_SEQ` 이하인 보고서는 복원 전에 처리됐지만 행이 사라진 것이므로 제공자 기록으로만 확인합니다(`RECORDED_LAST_SEQ`보다 큰 보고서는 이 시스템이 처리한 적이 없는 후보입니다). `unknown`은 결과를 정한 뒤에만 보냅니다. 자동 재전송은 없습니다.
 7. **독립 검토 뒤 재개**. 재개 전에 위 대조 결과(채널별 `sent`·`unknown` 수, 복원 세대 값, `last_seq`·`activated_at`, 제공자 기록)를 복원 작업자가 아닌 검토자가 확인합니다. 이 저장소의 시험은 정의·격리 복원 시험이며 이 검토를 대신하지 않습니다. 끝나면 채널마다 `UPDATE research_mail.<채널>_channel SET enabled = true WHERE channel = '<채널>';`로 재개하고 흐름을 활성화합니다.
 
 원장 데이터베이스를 백업에서 복원했다면 행이 사라졌을 수 있으므로(복원 지점 이후의 `sent`·`sending`·`unknown` 행이 없습니다) 복원된 `enabled=true`·세대 값을 믿지 않고 1단계로 두 채널을 hold한 채 두고, 4단계를 끝내고 6단계의 제공자 대조를 마치기 전에는 재개하지 않습니다.
@@ -201,7 +201,15 @@ HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_research_mail
 ###### Observability and Recovery
 <!-- core-payload-level:4 -->
 
-등록 전에는 관측 대상이 없습니다. 등록 뒤에는 원장의 `unknown`·`failed`·`not_configured` 행이 운영자 확인 대상입니다.
+등록 전에는 관측 대상이 없습니다. 등록 뒤에는 원장의 `unknown`·`failed`·`not_configured` 행이 운영자 확인 대상입니다. 세대를 올리지 않아도 `executionTimeout`(300초)보다 오래 `sending`인 행은 실행이 중단된 것이므로 주기적으로 찾아 제공자 기록과 대조한 뒤 `unknown`으로 바꿉니다. 자동 재전송은 없습니다.
+
+```sql
+SELECT l.channel, l.report_id::text AS report_id, l.delivery_seq, l.intent_at FROM research_mail.delivery_ledger l WHERE l.state = 'sending' AND l.intent_at < now() - interval '300 seconds' ORDER BY l.intent_at;
+```
+
+```sql
+UPDATE research_mail.delivery_ledger l SET state = 'unknown', reason = 'execution_timeout', updated_at = now() WHERE l.state = 'sending' AND l.intent_at < now() - interval '300 seconds' RETURNING l.channel, l.report_id::text AS report_id, l.state;
+```
 
 ## 적용과 확인
 

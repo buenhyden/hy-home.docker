@@ -42,6 +42,8 @@ RETURNING l.report_id::text AS report_id, l.state"""
 RECORD = """SELECT channel, last_seq, generation, now() AS recorded_at FROM research_mail.{ch}_channel"""
 LIST_CLOSED = """SELECT l.report_id::text AS report_id, l.delivery_seq, l.job_id FROM research_mail.delivery_ledger l WHERE l.channel = '{ch}' AND l.state = 'not_eligible' AND l.reason = 'restore_closed' ORDER BY l.delivery_seq"""
 LIST_DONE = """SELECT l.report_id::text AS report_id, l.delivery_seq FROM research_mail.delivery_ledger l WHERE l.channel = '{ch}' AND l.state IN ('sent', 'unknown') ORDER BY l.delivery_seq"""
+STALE_SENDING = """SELECT l.channel, l.report_id::text AS report_id, l.delivery_seq, l.intent_at FROM research_mail.delivery_ledger l WHERE l.state = 'sending' AND l.intent_at < now() - interval '300 seconds' ORDER BY l.intent_at"""
+STALE_UNKNOWN = """UPDATE research_mail.delivery_ledger l SET state = 'unknown', reason = 'execution_timeout', updated_at = now() WHERE l.state = 'sending' AND l.intent_at < now() - interval '300 seconds' RETURNING l.channel, l.report_id::text AS report_id, l.state"""
 RESET_CURSOR = """UPDATE research_mail.{ch}_channel SET last_seq = <GATEWAY_MAX_SEQ>, activated_at = now(), updated_at = now() WHERE channel = '{ch}'"""
 CLOSE_OPEN = """UPDATE research_mail.delivery_ledger l
 SET state = 'not_eligible', reason = 'restore_closed', updated_at = now()
@@ -76,12 +78,12 @@ def preds(flow):
 
 
 RUNNER = r"""
-const [code, items, refs] = [process.argv[1], JSON.parse(process.argv[2]), JSON.parse(process.argv[3])];
+const [code, items, refs, $runIndex] = [process.argv[1], JSON.parse(process.argv[2]), JSON.parse(process.argv[3]), Number(process.argv[4])];
 const wrap = (a) => a.map((x) => (x && Object.hasOwn(x, 'json') ? x : { json: x }));
 const $input = { all: () => wrap(items), first: () => wrap(items)[0] };
-const $ = (n) => ({ all: () => wrap(refs[n] ?? []) });
+const $ = (n) => ({ all: () => wrap(refs[n] ?? []), last: () => wrap(refs[n] ?? []).at(-1), first: () => wrap(refs[n] ?? [])[0] });
 try {
-  const out = new Function('$input', '$', code)($input, $);
+  const out = new Function('$input', '$', '$runIndex', code)($input, $, $runIndex);
   process.stdout.write(JSON.stringify({ ok: out.map((o) => o.json) }));
 } catch (e) {
   process.stdout.write(JSON.stringify({ error: e.message }));
@@ -89,7 +91,7 @@ try {
 """
 
 
-def run(flow, name, items, refs=None):
+def run(flow, name, items, refs=None, run_index=0):
     res = subprocess.run(
         [
             "node",
@@ -98,6 +100,7 @@ def run(flow, name, items, refs=None):
             js(flow, name),
             json.dumps(items),
             json.dumps(refs or {}),
+            str(run_index),
         ],
         capture_output=True,
         text=True,
@@ -314,6 +317,25 @@ class Contract(unittest.TestCase):
             self.assertIn("l.state, l.generation;", claim)
             adv = query(flow, "Advance Cursor")
             self.assertIn("l.delivery_seq > c.last_seq", adv)
+            self.assertIn(f"l.channel = '{ch}' AND l.generation = c.generation", adv)
+
+    def test_one_run_cannot_outlive_the_execution_timeout_on_rechecks(self):
+        for flow in ("research-email-delivery", TG):
+            params = node(flow, "List Deliveries")["parameters"]["queryParameters"][
+                "parameters"
+            ]
+            limit = int(next(p["value"] for p in params if p["name"] == "limit"))
+            timeout_ms = node(flow, "Recheck Delivery")["parameters"]["options"][
+                "timeout"
+            ]
+            budget = load(flow)["settings"]["executionTimeout"]
+            self.assertEqual(10, limit, flow)
+            self.assertLess(
+                limit * timeout_ms / 1000, budget, flow
+            )  # 10 x 20 s < 300 s
+            self.assertIn(
+                "README step 4", query(flow, "Advance Cursor"), "bump needs the reset"
+            )
 
     def test_fallback_smtp_has_its_own_fence(self):
         flow = "research-email-delivery"
@@ -345,6 +367,75 @@ class Contract(unittest.TestCase):
             out,
         )
         self.assertEqual([], run(flow, "Join Fallback", [{}], refs)["ok"])
+
+    def test_one_delivery_at_a_time_and_the_next_starts_after_the_record(self):
+        for flow in ("research-email-delivery", TG):
+            wf = load(flow)
+            loop = next(n for n in wf["nodes"] if n["name"] == "Loop Over Items")
+            self.assertEqual("n8n-nodes-base.splitInBatches", loop["type"])
+            self.assertEqual(1, loop["parameters"]["batchSize"], flow)
+            p = preds(flow)
+            conn = wf["connections"]
+            # Claim stays outside the loop; the loop feeds Recheck only through its loop output.
+            self.assertEqual(
+                [("Claimed Deliveries", 0)],
+                [x for x in p["Loop Over Items"] if x[0] == "Claimed Deliveries"],
+            )
+            self.assertEqual([("Loop Over Items", 1)], p["Recheck Delivery"], flow)
+            self.assertEqual(
+                [], conn["Loop Over Items"]["main"][0], "done output is unused"
+            )
+            # The next row starts only when this row's ledger record (or deferral) finished.
+            self.assertEqual(
+                sorted(
+                    [
+                        ("Claimed Deliveries", 0),
+                        ("Record Send", 0),
+                        ("Record Deferral", 0),
+                    ]
+                ),
+                sorted(p["Loop Over Items"]),
+                flow,
+            )
+            for end in ("Record Send", "Record Deferral"):
+                self.assertEqual(
+                    [[{"node": "Loop Over Items", "type": "main", "index": 0}]],
+                    conn[end]["main"],
+                    (flow, end),
+                )
+            self.assertNotIn("Loop Over Items", p.get("Claim Delivery", []))
+
+    def test_decide_send_follows_the_run_index_of_the_loop(self):
+        a, b = str(uuid.uuid4()), str(uuid.uuid4())
+        claims = [
+            {"report_id": a, "generation": 4},
+            {"report_id": b, "generation": 5},
+        ]
+        body = {
+            "report_id": b,
+            "job_id": "8d0925bc571d",
+            "report_date": "2026-12-09",
+            "items": [],
+        }
+        out = run(
+            "research-email-delivery",
+            "Decide Send",
+            [{"statusCode": 200, "body": body}],
+            {"Claimed Deliveries": claims},
+            run_index=1,
+        )["ok"][0]
+        self.assertEqual(
+            (b, 5, "send"), (out["report_id"], out["generation"], out["action"])
+        )
+        # The answer of another report is never taken for this iteration.
+        out = run(
+            "research-email-delivery",
+            "Decide Send",
+            [{"statusCode": 200, "body": body}],
+            {"Claimed Deliveries": claims},
+            run_index=0,
+        )["ok"][0]
+        self.assertEqual((a, "deferred"), (out["report_id"], out["action"]))
 
     def test_no_provider_node_is_reachable_without_its_fence(self):
         providers = {
@@ -384,6 +475,8 @@ class Contract(unittest.TestCase):
             (RECORD, ("email",)),
             (LIST_CLOSED, ("email",)),
             (LIST_DONE, ("email",)),
+            (STALE_SENDING, ("email",)),
+            (STALE_UNKNOWN, ("email",)),
         ):
             for ch in channels:
                 self.assertIn(tpl.format(ch=ch) + ";", flat, (tpl[:40], ch))
@@ -922,7 +1015,7 @@ class DeliveryLogic(unittest.TestCase):
         self.assertEqual(
             REPORT,
             self.classify("Classify Send", sent, paired=1)["report_id"],
-            "matched through pairedItem",
+            "the latest item of the source, earlier iterations ignored",
         )
 
 
@@ -1368,7 +1461,7 @@ SELECT count(*) FROM pg_constraint WHERE conrelid::regclass::text LIKE 'research
 
     def test_run_generation_held_claim_fallback_guard_and_cursor(self):
         name = self.start_pg("runfence")
-        rh, rg, r5, r30 = (str(uuid.uuid4()) for _ in range(4))
+        rh, rg, r5, r30, rold = (str(uuid.uuid4()) for _ in range(5))
         h = "e" * 64
         script = self.preamble()
         script += SETUP
@@ -1421,7 +1514,7 @@ EXECUTE fbintent('{rg}', '3');
 UPDATE research_mail.email_channel SET last_seq = 12;
 INSERT INTO research_mail.delivery_ledger (channel, report_id, delivery_seq, job_id, state, generation) VALUES
   ('email', '{r5}', 5, 'jobA', 'claimed', 1),
-  ('email', gen_random_uuid(), 20, 'jobA', 'sent', 2);
+  ('email', gen_random_uuid(), 20, 'jobA', 'sent', 3);
 EXECUTE advance;
 \\echo @M1
 INSERT INTO research_mail.delivery_ledger (channel, report_id, delivery_seq, job_id, state, generation) VALUES
@@ -1439,9 +1532,28 @@ EXECUTE claimd('{r5}', '5', 'jobA', '2026-06-01T00:00:00Z');
 {restore_template(LIST_CLOSED, "email")};
 \\echo @M6
 EXECUTE advance;
+\\echo @M7
+INSERT INTO research_mail.delivery_ledger (channel, report_id, delivery_seq, job_id, state, generation)
+  VALUES ('email', gen_random_uuid(), 27, 'jobA', 'sent', 3);
+EXECUTE advance;
+\\echo @N1
+INSERT INTO research_mail.delivery_ledger (channel, report_id, delivery_seq, job_id, state, generation, attempts, intent_at) VALUES
+  ('email', '{rold}', 40, 'jobA', 'sending', 3, 1, now() - interval '10 minutes'),
+  ('email', gen_random_uuid(), 41, 'jobA', 'sending', 3, 1, now());
+{restore_template(STALE_SENDING, "email")};
+\\echo @N2
+{restore_template(STALE_UNKNOWN, "email")};
+\\echo @N3
+SELECT delivery_seq || '|' || state FROM research_mail.delivery_ledger WHERE delivery_seq IN (40, 41) ORDER BY delivery_seq;
 """
         res, out = psql_markers(name, script)
         self.assertEqual(0, res.returncode, res.stderr[-800:])
+        self.assertEqual(
+            1, len(out["N1"]), "only the sending row older than the timeout"
+        )
+        self.assertTrue(out["N1"][0].startswith(f"email|{rold}|40|"), out["N1"])
+        self.assertEqual([f"email|{rold}|unknown"], out["N2"])
+        self.assertEqual(["40|unknown", "41|sending"], out["N3"])
         self.assertEqual(["0"], out["H1"], "a held channel claims nothing")
         self.assertEqual([f"{rg}|claimed|1"], out["G1"])
         self.assertEqual(
@@ -1496,8 +1608,12 @@ EXECUTE advance;
         self.assertEqual(
             [f"{r5}|5|jobA", f"{r30}|30|jobA"], out["M5"], "manual-send candidates"
         )
-        # Residual: with nothing open, Advance Cursor still follows the ledger maximum.
-        self.assertEqual(["30"], out["M6"])
+        # Rows numbered by an older generation (a restored Gateway numbers below
+        # them) never move the cursor; a row of the current generation does.
+        self.assertEqual(
+            ["25"], out["M6"], "an old-generation row at 30 cannot jump the cursor"
+        )
+        self.assertEqual(["27"], out["M7"], "a current-generation row moves it")
 
     def test_ledger_restore_with_lost_rows_is_backfill_not_resend(self):
         name = self.start_pg("lost")
