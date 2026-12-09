@@ -19,7 +19,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DIR = ROOT / "infra/07-workflow/n8n/workloads/research-mail"
-FLOWS = ["gmail-ingestion", "research-email-delivery"]
+FLOWS = ["gmail-ingestion", "research-email-delivery", "research-telegram-delivery"]
+TG = "research-telegram-delivery"
+BOTS = {
+    "6eabd835f969": ("Send Telegram (News)", "Classify Telegram (News)"),
+    "25674fbc0bf3": ("Send Telegram (DevOps)", "Classify Telegram (DevOps)"),
+    "8d0925bc571d": ("Send Telegram (Business)", "Classify Telegram (Business)"),
+}
 GMAIL = "https://gmail.googleapis.com/gmail/v1/users/me/messages"
 GATEWAY = "http://blog-ingestion:8787"
 N8N_IMAGE = "docker.n8n.io/n8nio/n8n:3.4.4@sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19"
@@ -231,6 +237,40 @@ class Contract(unittest.TestCase):
             n = node("research-email-delivery", name)
             self.assertEqual("continueErrorOutput", n["onError"])
             self.assertFalse(n["retryOnFail"])
+
+    def test_telegram_sends_only_after_intent_through_its_job_bot(self):
+        p = preds(TG)
+        self.assertEqual([("Mark Sending", 0)], p["Join Message"])
+        self.assertEqual([("Join Message", 0)], p["Route Job"])
+        rules = node(TG, "Route Job")["parameters"]["rules"]["values"]
+        for index, (job, (send, cls)) in enumerate(BOTS.items()):
+            self.assertEqual(
+                job, rules[index]["conditions"]["conditions"][0]["rightValue"]
+            )
+            self.assertEqual([("Route Job", index)], p[send])
+            self.assertEqual(sorted([(send, 0), (send, 1)]), sorted(p[cls]))
+            n = node(TG, send)
+            self.assertEqual("continueErrorOutput", n["onError"])
+            self.assertFalse(n["retryOnFail"])
+            extra = n["parameters"]["additionalFields"]
+            self.assertNotIn(
+                "parse_mode", extra, "plain text: titles cannot inject markup"
+            )
+            self.assertFalse(extra["appendAttribution"])
+        self.assertEqual([("Route Job", len(BOTS))], p["No Bot"])
+        self.assertEqual(
+            "extra", node(TG, "Route Job")["parameters"]["options"]["fallbackOutput"]
+        )
+        for q in (
+            "Advance Cursor",
+            "Claim Delivery",
+            "Mark Sending",
+            "Record Deferral",
+            "Record Send",
+        ):
+            text = query(TG, q)
+            self.assertNotIn("'email'", text, q)
+            self.assertNotIn("email_", text, q)
 
 
 class GmailLogic(unittest.TestCase):
@@ -576,6 +616,91 @@ class DeliveryLogic(unittest.TestCase):
             refs,
         )["ok"][0]
 
+    def tg_classify(self, job, result, attempts=1, paired=0):
+        mine = {"report_id": REPORT, "job_id": job, "attempts": attempts}
+        other_job = {
+            "report_id": str(uuid.uuid4()),
+            "job_id": "25674fbc0bf3",
+            "attempts": 1,
+        }
+        same_job = {"report_id": str(uuid.uuid4()), "job_id": job, "attempts": 1}
+        refs = {"Join Message": [other_job, same_job, mine] if paired else [mine]}
+        cls = BOTS[job][1]
+        return run(TG, cls, [{"json": result, "pairedItem": {"item": paired}}], refs)[
+            "ok"
+        ][0]
+
+    def test_telegram_result_classes(self):
+        job = "8d0925bc571d"
+        cases = [
+            ({"ok": True, "result": {"message_id": 7}}, 1, ("sent", "")),
+            (
+                {"error": "Bad Request: chat not found"},
+                1,
+                ("failed", "telegram_refused"),
+            ),
+            (
+                {"error": "Forbidden: bot was blocked by the user"},
+                1,
+                ("failed", "telegram_refused"),
+            ),
+            (
+                {"error": "Too Many Requests: retry after 5"},
+                1,
+                ("deferred", "telegram_429"),
+            ),
+            (
+                {"error": "Too Many Requests: retry after 5"},
+                3,
+                ("failed", "telegram_429"),
+            ),
+            (
+                {"error": "getaddrinfo ENOTFOUND api.telegram.org"},
+                1,
+                ("deferred", "telegram_definite"),
+            ),
+            ({"error": "ETIMEDOUT"}, 1, ("unknown", "telegram_unknown")),
+            ({"error": "Internal Server Error"}, 1, ("unknown", "telegram_unknown")),
+            ({"ok": True}, 1, ("unknown", "telegram_unknown")),
+        ]
+        for result, attempts, want in cases:
+            o = self.tg_classify(job, result, attempts)
+            self.assertEqual(want, (o["state"], o["reason"]), result)
+        self.assertEqual(
+            REPORT,
+            self.tg_classify(job, {"ok": True, "result": {"message_id": 1}}, paired=1)[
+                "report_id"
+            ],
+        )
+        out = run(TG, "No Bot", [{"report_id": REPORT, "job_id": "other"}])["ok"][0]
+        self.assertEqual(("failed", "no_bot_for_job"), (out["state"], out["reason"]))
+
+    def test_telegram_message_fits_the_4096_limit_by_whole_lines(self):
+        items = [
+            {
+                "title": f"제목 {i} " + "x" * 200,
+                "source_url": f"https://e.example.com/{i}",
+            }
+            for i in range(50)
+        ]
+        body = {
+            "report_id": REPORT,
+            "job_id": "6eabd835f969",
+            "report_date": "2026-12-09",
+            "items": items,
+        }
+        out = run(
+            TG,
+            "Decide Send",
+            [{"statusCode": 200, "body": body}],
+            {"Claimed Deliveries": [{"report_id": REPORT}]},
+        )["ok"][0]
+        self.assertLessEqual(len(out["text"]), 4000)
+        self.assertRegex(out["text"], r"\n… 외 \d+건$")
+        self.assertTrue(
+            out["text"].startswith("뉴스 연구 보고서 (2026-12-09)\n\n- 제목 0 ")
+        )
+
     def test_send_result_classes_and_fallback_rule(self):
         sent = {"accepted": ["x"], "rejected": []}
         self.assertEqual(
@@ -692,6 +817,10 @@ class LedgerSql(unittest.TestCase):
             )
             script += prepared("sending", d, "Mark Sending", ["text", "text"])
             script += prepared("recsend", d, "Record Send", ["text", "text", "text"])
+            script += prepared("tadvance", TG, "Advance Cursor", [])
+            script += prepared("tclaim", TG, "Claim Delivery", ["text", "text", "text"])
+            script += prepared("tsending", TG, "Mark Sending", ["text", "text"])
+            script += prepared("trecsend", TG, "Record Send", ["text", "text", "text"])
             script += f"""
 INSERT INTO research_mail.gmail_sender_allow VALUES ('{sha("owner@example.com")}');
 INSERT INTO research_mail.email_channel (channel, enabled, last_seq, from_address) VALUES ('email', true, 0, 'from@example.com');
@@ -740,6 +869,20 @@ EXECUTE deferral('{r3}', 'not_eligible', 'gateway_404');
 EXECUTE claimd('{r3}', '7', 'jobA');
 \\echo @D13
 EXECUTE claimd('{r3}', '9', 'jobA');
+INSERT INTO research_mail.telegram_channel (channel, enabled, last_seq) VALUES ('telegram', true, 0);
+INSERT INTO research_mail.telegram_destination VALUES ('jobA', '-1001234567890', true);
+\\echo @T1
+EXECUTE tclaim('{r1}', '5', 'jobA');
+\\echo @T2
+EXECUTE tsending('{r1}', '{"d" * 64}');
+\\echo @T3
+EXECUTE trecsend('{r1}', 'unknown', 'telegram_unknown');
+\\echo @T4
+EXECUTE tclaim('{r1}', '5', 'jobA');
+\\echo @T5
+EXECUTE tadvance;
+\\echo @T6
+SELECT channel || '|' || state FROM research_mail.delivery_ledger WHERE report_id = '{r1}' ORDER BY channel;
 \\echo @END
 """
             res = docker(
@@ -788,6 +931,20 @@ EXECUTE claimd('{r3}', '9', 'jobA');
             self.assertEqual([], out["D12"])
             self.assertEqual(
                 [f"{r3}|claimed"], out["D13"], "reappears with a larger delivery_seq"
+            )
+            self.assertEqual(
+                [f"{r1}|claimed"],
+                out["T1"],
+                "a report sent by email is still open on Telegram",
+            )
+            self.assertEqual([f"{r1}|1|jobA|-1001234567890"], out["T2"])
+            self.assertEqual([f"{r1}|unknown"], out["T3"])
+            self.assertEqual([], out["T4"], "unknown is never claimed again")
+            self.assertEqual(["5"], out["T5"])
+            self.assertEqual(
+                ["email|sent", "telegram|unknown"],
+                out["T6"],
+                "channels are independent",
             )
         finally:
             docker("rm", "-f", name)

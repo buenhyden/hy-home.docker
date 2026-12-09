@@ -1,6 +1,6 @@
 ---
-title: "연구 메일: Gmail 라벨 수집과 보고서 이메일 발송"
-version: "1.0.1"
+title: "연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -10,7 +10,7 @@ document_scope:
 updated: "2026-12-09"
 ---
 
-# 연구 메일: Gmail 라벨 수집과 보고서 이메일 발송
+# 연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송
 
 <!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
 
@@ -36,7 +36,7 @@ updated: "2026-12-09"
 
 ##### Purpose
 
-비활성 n8n 흐름 두 개와 원장 DDL입니다(SPEC-0276 TSK-0046 W59, 2026-12-09 소유자 결정).
+비활성 n8n 흐름 세 개와 원장 DDL입니다(SPEC-0276 TSK-0046 W59, 2026-12-09 소유자 결정).
 
 - **Gmail 라벨 수집**: 소유자가 직접 붙인 라벨(`hy-ingest-news`, `hy-ingest-devops`, `hy-ingest-business-idea`, `hy-ingest-infrastructure`)의 최근 2일 메일만 15분마다 읽어 Blog-data Gateway에 생산자 `gmail`로 제출합니다. 받은편지함 전체 조회·과거 소급은 없습니다. Gateway의 서명 대기열은 생산자별이라 이 보고서는 서명·Export 없이 검토 대기에서 멈춥니다. 메일만으로 게시 권한이 생기지 않습니다.
 - **보고서 이메일 발송**: 필수 Export가 모두 ACK된 보고서(`GET /v1/deliveries`, 스키마 7)를 job별로 소유자가 정한 수신자에게 등록된 SMTP로 보냅니다.
@@ -64,6 +64,7 @@ updated: "2026-12-09"
 
 - [`gmail-ingestion.json`](gmail-ingestion.json): Gmail 라벨 수집 흐름(17 node, `active:false`).
 - [`research-email-delivery.json`](research-email-delivery.json): 보고서 이메일 발송 흐름(20 node, `active:false`).
+- [`research-telegram-delivery.json`](research-telegram-delivery.json): job별 Telegram 발송 흐름(23 node, `active:false`). 이메일과 같은 원장·자체 커서(`telegram_channel`)·job별 chat(`telegram_destination`)을 쓰고, job마다 그 job의 bot node로만 보냅니다(뉴스·DevOps·사업 아이디어, bot 자격은 import 때 연결). 평문만 보내며 4,096자 안에서 줄 단위로 자릅니다. ok → `sent`, 400·401·403·404 → `failed`, 429·연결 전 실패 → `deferred`(3회째 `failed`), timeout·5xx·연결 끊김 → `unknown`(자동 재발송 없음). 한 채널의 실패는 다른 채널의 행을 건드리지 않습니다.
 - [`ledger.sql`](ledger.sql): mng-pg 전용 데이터베이스의 `research_mail` 스키마. 메시지는 `SHA-256('gmail:'||ID)`, 발신자 허용 목록은 소문자 주소의 SHA-256만 둡니다.
 - [`test_n8n_research_mail.py`](../../../../../tests/validation/test_n8n_research_mail.py): 정적 계약·Code node 로직·격리 시험.
 
@@ -90,7 +91,7 @@ updated: "2026-12-09"
 
 ##### Prerequisites
 
-W3 뒤의 n8n(정확한 이미지와 버전은 [n8n Compose](../../docker-compose.yml) 선언이 소유), `GET /v1/deliveries`를 제공하는 Blog-data Gateway 스키마 7 이미지(검증 핀은 SPEC-0276 TSK-0046), 소유자 자격: Google OAuth2 API(`gmail.readonly`), Gateway `gmail` ingest 자격과 `route_producers.ingest`의 `gmail`, Gateway `delivery_read` 자격, SMTP(선택: 대체 SMTP), 원장 데이터베이스의 Postgres 자격.
+W3 뒤의 n8n(정확한 이미지와 버전은 [n8n Compose](../../docker-compose.yml) 선언이 소유), `GET /v1/deliveries`를 제공하는 Blog-data Gateway 스키마 7 이미지(검증 핀은 SPEC-0276 TSK-0046), 소유자 자격: Google OAuth2 API(`gmail.readonly`), Gateway `gmail` ingest 자격과 `route_producers.ingest`의 `gmail`, Gateway `delivery_read` 자격(이메일용·Telegram용 따로), job별 Telegram bot 자격, SMTP(선택: 대체 SMTP), 원장 데이터베이스의 Postgres 자격.
 
 ##### Selected Start
 

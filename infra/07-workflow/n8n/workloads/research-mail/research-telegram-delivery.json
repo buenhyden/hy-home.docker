@@ -1,0 +1,804 @@
+{
+  "id": "ResearchTelgSend",
+  "name": "Research Mail: Report Telegram Delivery",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "name": "Every 10 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "every-10-minutes"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- The cursor moves past every delivery with a final ledger state; a claimed\n-- or deferred row holds it, so a deferred report is listed again. No row\n-- (channel missing or disabled) stops the run: there is no default channel.\nUPDATE research_mail.telegram_channel c\nSET last_seq = GREATEST(c.last_seq, COALESCE(\n      (SELECT min(l.delivery_seq) - 1 FROM research_mail.delivery_ledger l\n        WHERE l.channel = 'telegram' AND l.state IN ('claimed', 'deferred')),\n      (SELECT max(l.delivery_seq) FROM research_mail.delivery_ledger l WHERE l.channel = 'telegram'),\n      c.last_seq)),\n    updated_at = now()\nWHERE c.channel = 'telegram' AND c.enabled\nRETURNING c.last_seq;",
+        "options": {}
+      },
+      "name": "Advance Cursor",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        200,
+        0
+      ],
+      "id": "advance-cursor"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().filter((i) => Number.isSafeInteger(Number(i.json.last_seq)) && Number(i.json.last_seq) >= 0).slice(0, 1);\n"
+      },
+      "name": "Channel Enabled",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        0
+      ],
+      "id": "channel-enabled"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://blog-ingestion:8787/v1/deliveries",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "after",
+              "value": "={{ $json.last_seq }}"
+            },
+            {
+              "name": "limit",
+              "value": "20"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "name": "List Deliveries",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        600,
+        0
+      ],
+      "id": "list-deliveries",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// Only GET /v1/deliveries 200 lists work. RESTORE_HOLD (503) ends the run\n// quietly; any other answer is an error for the operator, and nothing is claimed.\nconst r = $input.first().json;\nif (r.statusCode === 503) return [];\nif (r.statusCode !== 200 || !Array.isArray(r.body?.items)) throw new Error(`DELIVERY_LIST_FAILED ${r.statusCode ?? 'none'}`);\nconst UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;\nreturn r.body.items.map((d) => {\n  if (!UUID.test(d?.report_id ?? '') || !Number.isSafeInteger(d.delivery_seq) || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(d.job_id ?? '')) {\n    throw new Error('DELIVERY_ITEM_INVALID');\n  }\n  return { json: { report_id: d.report_id, delivery_seq: d.delivery_seq, job_id: d.job_id } };\n});\n"
+      },
+      "name": "Plan Deliveries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "plan-deliveries"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- One row per (channel, report). A job without an enabled destination is\n-- recorded as not_configured and never sent; no default recipient exists.\n-- Re-claimed only when deferred, when a stale claim is over an hour old, or\n-- when a not_eligible report reappears with a larger delivery_seq.\nINSERT INTO research_mail.delivery_ledger AS l (channel, report_id, delivery_seq, job_id, state)\nVALUES ('telegram', $1::uuid, $2::bigint, $3,\n  CASE WHEN EXISTS (SELECT 1 FROM research_mail.telegram_destination d WHERE d.job_id = $3 AND d.enabled)\n       THEN 'claimed' ELSE 'not_configured' END)\nON CONFLICT (channel, report_id) DO UPDATE\n  SET state = 'claimed', reason = NULL, delivery_seq = GREATEST(l.delivery_seq, EXCLUDED.delivery_seq), updated_at = now()\n  WHERE EXCLUDED.state = 'claimed' AND (l.state = 'deferred'\n     OR (l.state = 'claimed' AND l.updated_at < now() - interval '1 hour')\n     OR (l.state = 'not_eligible' AND EXCLUDED.delivery_seq > l.delivery_seq))\nRETURNING l.report_id::text AS report_id, l.state;",
+        "options": {
+          "queryReplacement": "={{ $json.report_id }},{{ $json.delivery_seq }},{{ $json.job_id }}"
+        }
+      },
+      "name": "Claim Delivery",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1000,
+        0
+      ],
+      "id": "claim-delivery"
+    },
+    {
+      "parameters": {
+        "jsCode": "const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;\nreturn $input.all().filter((i) => i.json.state === 'claimed' && UUID.test(i.json.report_id ?? ''));\n"
+      },
+      "name": "Claimed Deliveries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "claimed-deliveries"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=http://blog-ingestion:8787/v1/deliveries/{{ $json.report_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "name": "Recheck Delivery",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1400,
+        0
+      ],
+      "id": "recheck-delivery",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// The last check before a provider call: only 200 for this report may send.\n// 503 (restore), a failed or timed-out call and any other answer defer it\n// without a provider call; 404 (ACK lost or conflict) makes it not eligible\n// until it reappears with a larger delivery_seq.\nconst claims = $('Claimed Deliveries').all();\nconst JOBS = { '6eabd835f969': '뉴스', '25674fbc0bf3': 'DevOps', '8d0925bc571d': '사업 아이디어' };\nconst esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;');\nconst httpsUrl = (u) => {\n  try {\n    return typeof u === 'string' && new URL(u).protocol === 'https:' && u.length <= 2048;\n  } catch {\n    return false;\n  }\n};\nreturn $input.all().map((item, i) => {\n  const reportId = claims[i].json.report_id;\n  const r = item.json;\n  const d = r.body;\n  if (r.statusCode === 404) return { json: { report_id: reportId, action: 'not_eligible', reason: 'gateway_404' } };\n  if (r.statusCode !== 200 || d?.report_id !== reportId || !Array.isArray(d.items)) {\n    return { json: { report_id: reportId, action: 'deferred', reason: `recheck_${r.statusCode ?? 'no_response'}` } };\n  }\n  const label = JOBS[d.job_id] ?? '연구';\n  const items = d.items.filter((x) => typeof x?.title === 'string').slice(0, 50);\n  const subject = `[${label}] ${d.report_date} 연구 보고서 ${items.length}건`;\n  // Telegram takes 4,096 characters: keep whole lines and say how many were left out.\n  const head = [`${label} 연구 보고서 (${d.report_date})`, ''];\n  const lines = items.map((x) => `- ${x.title}${httpsUrl(x.source_url) ? `\\n  ${x.source_url}` : ''}`);\n  let kept = lines.length;\n  while (kept > 0 && [...head, ...lines.slice(0, kept), '… 외 000건'].join('\\n').length > 4000) kept -= 1;\n  const text = [...head, ...lines.slice(0, kept), ...(kept < lines.length ? [`… 외 ${lines.length - kept}건`] : [])].join('\\n');\n  const html = `<p>${esc(label)} 연구 보고서 (${esc(d.report_date)})</p><ul>${items\n    .map((x) => `<li>${esc(x.title)}${httpsUrl(x.source_url) ? `<br>${esc(x.source_url)}` : ''}</li>`)\n    .join('')}</ul>`;\n  return { json: { report_id: reportId, action: 'send', subject, text, html } };\n});\n"
+      },
+      "name": "Decide Send",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        0
+      ],
+      "id": "decide-send"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "send",
+              "leftValue": "={{ $json.action === 'send' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "name": "Send?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1800,
+        0
+      ],
+      "id": "send"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE research_mail.delivery_ledger SET state = $2, reason = $3, updated_at = now()\nWHERE channel = 'telegram' AND report_id = $1::uuid AND state = 'claimed'\nRETURNING report_id::text AS report_id, state;",
+        "options": {
+          "queryReplacement": "={{ $json.report_id }},{{ $json.action }},{{ $json.reason }}"
+        }
+      },
+      "name": "Record Deferral",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        2000,
+        0
+      ],
+      "id": "record-deferral"
+    },
+    {
+      "parameters": {
+        "action": "hash",
+        "type": "SHA256",
+        "value": "={{ $json.text }}",
+        "dataPropertyName": "content_sha256",
+        "encoding": "hex"
+      },
+      "name": "Hash Content",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        0
+      ],
+      "id": "hash-content"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Durable intent before the provider call; `sending` is never claimed again.\nUPDATE research_mail.delivery_ledger l\nSET state = 'sending', attempts = l.attempts + 1, content_sha256 = $2,\n    destination_sha256 = encode(sha256(convert_to(d.chat_id, 'UTF8')), 'hex'),\n    intent_at = now(), updated_at = now()\nFROM research_mail.telegram_destination d, research_mail.telegram_channel c\nWHERE l.channel = 'telegram' AND l.report_id = $1::uuid AND l.state = 'claimed'\n  AND d.job_id = l.job_id AND d.enabled AND c.channel = 'telegram' AND c.enabled\nRETURNING l.report_id::text AS report_id, l.attempts, l.job_id, d.chat_id;",
+        "options": {
+          "queryReplacement": "={{ $json.report_id }},{{ $json.content_sha256 }}"
+        }
+      },
+      "name": "Mark Sending",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        2200,
+        0
+      ],
+      "id": "mark-sending"
+    },
+    {
+      "parameters": {
+        "jsCode": "const render = new Map($('Hash Content').all().map((i) => [i.json.report_id, i.json]));\nreturn $input.all().map((i) => {\n  const m = render.get(i.json.report_id);\n  if (!m) throw new Error('DELIVERY_RENDER_MISSING');\n  return { json: { report_id: m.report_id, text: m.text, chat_id: i.json.chat_id, job_id: i.json.job_id, attempts: i.json.attempts } };\n});\n"
+      },
+      "name": "Join Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        0
+      ],
+      "id": "join-message"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "job-news",
+                    "leftValue": "={{ $json.job_id }}",
+                    "rightValue": "6eabd835f969",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "news"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "job-devops",
+                    "leftValue": "={{ $json.job_id }}",
+                    "rightValue": "25674fbc0bf3",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "devops"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "job-business",
+                    "leftValue": "={{ $json.job_id }}",
+                    "rightValue": "8d0925bc571d",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "business"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "name": "Route Job",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2600,
+        0
+      ],
+      "id": "route-job"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "name": "Send Telegram (News)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2800,
+        0
+      ],
+      "id": "send-telegram--news",
+      "onError": "continueErrorOutput",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "name": "Send Telegram (DevOps)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2800,
+        0
+      ],
+      "id": "send-telegram--devops",
+      "onError": "continueErrorOutput",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "name": "Send Telegram (Business)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2800,
+        0
+      ],
+      "id": "send-telegram--business",
+      "onError": "continueErrorOutput",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// ok -> sent. Telegram refusing the request (400 chat not found, 401, 403\n// bot blocked, 404) is final. 429 and a failure before the connection\n// (connect, DNS, TLS) are definite: deferred to the next run, failed after\n// 3 attempts. A timeout, a 5xx or a dropped connection may have delivered\n// the message: unknown, never resent automatically. Success and error\n// outputs run this node separately; each result finds its message through\n// pairedItem among this job's messages.\nconst JOB = '6eabd835f969';\nconst msg = $('Join Message').all().filter((x) => x.json.job_id === JOB);\nconst at = (item, i) => (typeof item.pairedItem === 'number' ? item.pairedItem : item.pairedItem?.item) ?? i;\nreturn $input.all().map((item, i) => {\n  const m = msg[at(item, i)].json;\n  const r = item.json;\n  const e = typeof r.error === 'string' ? r.error : typeof r.error?.message === 'string' ? r.error.message : '';\n  let state;\n  let reason = '';\n  if (!e && r.ok === true && Number.isInteger(r.result?.message_id)) {\n    state = 'sent';\n  } else if (/Too Many Requests|retry after|\\b429\\b/i.test(e)) {\n    state = m.attempts >= 3 ? 'failed' : 'deferred';\n    reason = 'telegram_429';\n  } else if (/Bad Request|Unauthorized|Forbidden|Not Found|chat not found|bot was blocked|\\b40[0134]\\b/i.test(e)) {\n    state = 'failed';\n    reason = 'telegram_refused';\n  } else if (/ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|certificate|self[- ]signed/i.test(e)) {\n    state = m.attempts >= 3 ? 'failed' : 'deferred';\n    reason = 'telegram_definite';\n  } else {\n    state = 'unknown';\n    reason = 'telegram_unknown';\n  }\n  return { json: { report_id: m.report_id, state, reason } };\n});\n"
+      },
+      "name": "Classify Telegram (News)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3000,
+        0
+      ],
+      "id": "classify-telegram--news"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ok -> sent. Telegram refusing the request (400 chat not found, 401, 403\n// bot blocked, 404) is final. 429 and a failure before the connection\n// (connect, DNS, TLS) are definite: deferred to the next run, failed after\n// 3 attempts. A timeout, a 5xx or a dropped connection may have delivered\n// the message: unknown, never resent automatically. Success and error\n// outputs run this node separately; each result finds its message through\n// pairedItem among this job's messages.\nconst JOB = '25674fbc0bf3';\nconst msg = $('Join Message').all().filter((x) => x.json.job_id === JOB);\nconst at = (item, i) => (typeof item.pairedItem === 'number' ? item.pairedItem : item.pairedItem?.item) ?? i;\nreturn $input.all().map((item, i) => {\n  const m = msg[at(item, i)].json;\n  const r = item.json;\n  const e = typeof r.error === 'string' ? r.error : typeof r.error?.message === 'string' ? r.error.message : '';\n  let state;\n  let reason = '';\n  if (!e && r.ok === true && Number.isInteger(r.result?.message_id)) {\n    state = 'sent';\n  } else if (/Too Many Requests|retry after|\\b429\\b/i.test(e)) {\n    state = m.attempts >= 3 ? 'failed' : 'deferred';\n    reason = 'telegram_429';\n  } else if (/Bad Request|Unauthorized|Forbidden|Not Found|chat not found|bot was blocked|\\b40[0134]\\b/i.test(e)) {\n    state = 'failed';\n    reason = 'telegram_refused';\n  } else if (/ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|certificate|self[- ]signed/i.test(e)) {\n    state = m.attempts >= 3 ? 'failed' : 'deferred';\n    reason = 'telegram_definite';\n  } else {\n    state = 'unknown';\n    reason = 'telegram_unknown';\n  }\n  return { json: { report_id: m.report_id, state, reason } };\n});\n"
+      },
+      "name": "Classify Telegram (DevOps)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3000,
+        0
+      ],
+      "id": "classify-telegram--devops"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ok -> sent. Telegram refusing the request (400 chat not found, 401, 403\n// bot blocked, 404) is final. 429 and a failure before the connection\n// (connect, DNS, TLS) are definite: deferred to the next run, failed after\n// 3 attempts. A timeout, a 5xx or a dropped connection may have delivered\n// the message: unknown, never resent automatically. Success and error\n// outputs run this node separately; each result finds its message through\n// pairedItem among this job's messages.\nconst JOB = '8d0925bc571d';\nconst msg = $('Join Message').all().filter((x) => x.json.job_id === JOB);\nconst at = (item, i) => (typeof item.pairedItem === 'number' ? item.pairedItem : item.pairedItem?.item) ?? i;\nreturn $input.all().map((item, i) => {\n  const m = msg[at(item, i)].json;\n  const r = item.json;\n  const e = typeof r.error === 'string' ? r.error : typeof r.error?.message === 'string' ? r.error.message : '';\n  let state;\n  let reason = '';\n  if (!e && r.ok === true && Number.isInteger(r.result?.message_id)) {\n    state = 'sent';\n  } else if (/Too Many Requests|retry after|\\b429\\b/i.test(e)) {\n    state = m.attempts >= 3 ? 'failed' : 'deferred';\n    reason = 'telegram_429';\n  } else if (/Bad Request|Unauthorized|Forbidden|Not Found|chat not found|bot was blocked|\\b40[0134]\\b/i.test(e)) {\n    state = 'failed';\n    reason = 'telegram_refused';\n  } else if (/ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|certificate|self[- ]signed/i.test(e)) {\n    state = m.attempts >= 3 ? 'failed' : 'deferred';\n    reason = 'telegram_definite';\n  } else {\n    state = 'unknown';\n    reason = 'telegram_unknown';\n  }\n  return { json: { report_id: m.report_id, state, reason } };\n});\n"
+      },
+      "name": "Classify Telegram (Business)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3000,
+        0
+      ],
+      "id": "classify-telegram--business"
+    },
+    {
+      "parameters": {
+        "jsCode": "// A destination for a job that has no bot node: recorded, never sent.\nreturn $input.all().map((i) => ({ json: { report_id: i.json.report_id, state: 'failed', reason: 'no_bot_for_job' } }));\n"
+      },
+      "name": "No Bot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3000,
+        0
+      ],
+      "id": "no-bot"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE research_mail.delivery_ledger\nSET state = $2, reason = NULLIF($3, ''), sent_at = CASE WHEN $2 = 'sent' THEN now() END, updated_at = now()\nWHERE channel = 'telegram' AND report_id = $1::uuid AND state = 'sending'\nRETURNING report_id::text AS report_id, state;",
+        "options": {
+          "queryReplacement": "={{ $json.report_id }},{{ $json.state }},{{ $json.reason }}"
+        }
+      },
+      "name": "Record Send",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        3200,
+        0
+      ],
+      "id": "record-send"
+    }
+  ],
+  "connections": {
+    "Every 10 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Advance Cursor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Advance Cursor": {
+      "main": [
+        [
+          {
+            "node": "Channel Enabled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Channel Enabled": {
+      "main": [
+        [
+          {
+            "node": "List Deliveries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Deliveries": {
+      "main": [
+        [
+          {
+            "node": "Plan Deliveries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Deliveries": {
+      "main": [
+        [
+          {
+            "node": "Claim Delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Delivery": {
+      "main": [
+        [
+          {
+            "node": "Claimed Deliveries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claimed Deliveries": {
+      "main": [
+        [
+          {
+            "node": "Recheck Delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recheck Delivery": {
+      "main": [
+        [
+          {
+            "node": "Decide Send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide Send": {
+      "main": [
+        [
+          {
+            "node": "Send?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send?": {
+      "main": [
+        [
+          {
+            "node": "Hash Content",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Deferral",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash Content": {
+      "main": [
+        [
+          {
+            "node": "Mark Sending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Sending": {
+      "main": [
+        [
+          {
+            "node": "Join Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Join Message": {
+      "main": [
+        [
+          {
+            "node": "Route Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Job": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram (News)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Telegram (DevOps)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Telegram (Business)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Bot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram (News)": {
+      "main": [
+        [
+          {
+            "node": "Classify Telegram (News)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Telegram (News)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Telegram (News)": {
+      "main": [
+        [
+          {
+            "node": "Record Send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram (DevOps)": {
+      "main": [
+        [
+          {
+            "node": "Classify Telegram (DevOps)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Telegram (DevOps)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Telegram (DevOps)": {
+      "main": [
+        [
+          {
+            "node": "Record Send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram (Business)": {
+      "main": [
+        [
+          {
+            "node": "Classify Telegram (Business)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Telegram (Business)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Telegram (Business)": {
+      "main": [
+        [
+          {
+            "node": "Record Send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No Bot": {
+      "main": [
+        [
+          {
+            "node": "Record Send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 300,
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

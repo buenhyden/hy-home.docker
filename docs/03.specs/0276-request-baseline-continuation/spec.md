@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation'
-version: 0.62.0
+version: 0.63.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
@@ -139,7 +139,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 - **AC-0057**: D-UPGRADE v15 recheck: the running HOME services are joined again with the declared services and every running pin equals its declared reference; every target is rechecked against official releases published since the stage 1 selection, new releases become 7-day candidates without replacing a fixed target, and no security exception is created without a named vulnerability fix; every locally built service names a versioned local tag that `local_image_tags` checks against its Dockerfile base, including a build file chosen as `${VAR:-default}`, and the update ledger accepts an untagged build's first tag only at that version, marked unverified (C-57).
 - **AC-0058**: Research pipeline protection (owner 2026-12-08, widening D-OBS): the nightly backup holds a sound online copy of the blog-ingestion Gateway SQLite, proven by one restore drill on a copy; a research job with no outcome 90 minutes after its 07:00 KST run, and an Attester that keeps failing or stops running, each raise an alert through the existing Slack route
 - **AC-0059**: D-TUNE stage 2 (v15 `docker/08_D-TUNE`): each measured bottleneck gets a source change with its own evidence, the full HOME start fits the admission budget again, and every live apply follows a merged source and an owner approval, after the D-STORAGE t1 window; no service is tuned in the wave of its version change
-- **AC-0060**: D-N8N Gmail and research mail (v15 `docker/09_D-N8N`, owner decisions 2026-12-09): two inactive n8n workflows and a ledger DDL. The first reads only owner-labelled Gmail with a `gmail.readonly` credential and no attachment download, and submits each message once to the Gateway as producer `gmail`, which stops at review. The second sends a research report email over the registered SMTP only after a fresh 200 for that report from the delivery view, records its intent first, never resends an unknown outcome, and tries an owner-enabled fallback SMTP only after a definite failure. Both import inactive into n8n 3.4.4, and no production import, activation, credential or Gateway change precedes W3 and owner approval
+- **AC-0060**: D-N8N Gmail and research mail (v15 `docker/09_D-N8N`, owner decisions 2026-12-09): three inactive n8n workflows and a ledger DDL. The first reads only owner-labelled Gmail with a `gmail.readonly` credential and no attachment download, and submits each message once to the Gateway as producer `gmail`, which stops at review. The second sends a research report email over the registered SMTP only after a fresh 200 for that report from the delivery view, records its intent first, never resends an unknown outcome, and tries an owner-enabled fallback SMTP only after a definite failure. The third sends the same report to each job's Telegram chat through that job's bot, on the same ledger with its own channel row and cursor, as plain text, and never resends an unknown outcome. All three import inactive into n8n 3.4.4, and no production import, activation, credential or Gateway change precedes W3 and owner approval
 
 ##### Verification Strategy
 
