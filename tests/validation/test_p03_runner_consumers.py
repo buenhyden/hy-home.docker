@@ -56,6 +56,8 @@ class P03RunnerConsumerTests(unittest.TestCase):
                 "infra/07-workflow/n8n/workloads/research-mail/gmail-ingestion.json",
                 "infra/07-workflow/n8n/workloads/research-mail/"
                 "research-email-delivery.json",
+                "infra/07-workflow/n8n/workloads/research-mail/"
+                "research-telegram-delivery.json",
             },
             reviewed_paths,
         )

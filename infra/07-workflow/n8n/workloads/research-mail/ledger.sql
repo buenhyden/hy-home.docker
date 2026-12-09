@@ -43,6 +43,22 @@ CREATE TABLE IF NOT EXISTS research_mail.email_destination (
     enabled boolean NOT NULL DEFAULT false
 );
 
+-- Telegram channel: one row, its own cursor, set like email_channel.
+CREATE TABLE IF NOT EXISTS research_mail.telegram_channel (
+    channel text PRIMARY KEY CHECK (channel = 'telegram'),
+    enabled boolean NOT NULL DEFAULT false,
+    last_seq bigint NOT NULL CHECK (last_seq >= 0),
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- Per-job Telegram chat. The bot is the job's own node credential in the
+-- workflow; a job without an enabled row is not_configured.
+CREATE TABLE IF NOT EXISTS research_mail.telegram_destination (
+    job_id text PRIMARY KEY CHECK (job_id ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$'),
+    chat_id text NOT NULL CHECK (chat_id ~ '^(-?[0-9]{1,20}|@[A-Za-z0-9_]{5,32})$'),
+    enabled boolean NOT NULL DEFAULT false
+);
+
 -- Delivery ledger: one row per (channel, report). `sending` is the durable
 -- intent written before the provider call and is never claimed again.
 CREATE TABLE IF NOT EXISTS research_mail.delivery_ledger (

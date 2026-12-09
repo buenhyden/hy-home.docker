@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.61.0
+version: 0.62.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -122,7 +122,7 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W56 | Recheck D-UPGRADE for the v15 prompt: rejoin HOME with the declared services, recheck every target and the security exception against releases since the stage 1 selection, and give every locally built service a versioned local tag checked against its Dockerfile base (oauth2-proxy, k6) | W45 | TSK-0042 | `scripts/lib/supply_chain/local_image_tags.py`, `scripts/lib/supply_chain/ledger_rebind.py`, their tests, the oauth2-proxy and k6 Compose files, the update ledger, `infra/tech-stack.versions.json`, `01.tasks/tsk-0042-d-upgrade.md` | AC-0057 | C-57 |
 | W57 | Protect the research pipeline found in the 2026-12-08 analysis: add the Gateway's own online backup to `hyhome-backup.sh` with a host integrity check, let every Attester run leave its result for node-exporter, and alert on a job with no 07:00 KST outcome and on a failing or stopped Attester | W47 | TSK-0044 | `infra/09-platform-ops/restic/bin/hyhome-backup.sh`, `deploy/hermes-attester.service`, `alert_rules.local.infra.yml`, their tests and fixture, POL-0021, the restic and workload READMEs, `01.tasks/tsk-0044-d-obs.md` | AC-0058 | C-58 |
 | W58 | D-TUNE stage 2 for the v15 prompt: RabbitMQ one scheduler and a 60 s health check, NuQ PostgreSQL HDD planner values, the `airflow-dag-processor` reservation at its measured need; then per-service approved applies, the `dev-pg` values after W2, load profiles and the before/after comparison | W48 | TSK-0045 | `infra/08-ai/firecrawl/docker-compose.yml`, `infra/07-workflow/airflow/docker-compose.yml`, the update ledger, the service inventory, `tests/validation/test_compose_baseline_gates.py`, `01.tasks/tsk-0045-d-tune.md` | AC-0059 | C-59 |
-| W59 | D-N8N for the v15 prompt: an inactive Gmail label ingestion (`gmail.readonly`, producer `gmail`) and an inactive research report email delivery over the registered SMTP with a definite-failure fallback, their ledger DDL and tests; production steps after W3 | W49 | TSK-0046 | `infra/07-workflow/n8n/workloads/research-mail/`, `tests/validation/test_n8n_research_mail.py`, the workflow contract and its test, `01.tasks/tsk-0046-d-n8n.md` | AC-0060 | C-60 |
+| W59 | D-N8N for the v15 prompt: an inactive Gmail label ingestion (`gmail.readonly`, producer `gmail`) and an inactive research report email delivery over the registered SMTP with a definite-failure fallback, an inactive per-job Telegram delivery on the same ledger, their ledger DDL and tests; production steps after W3 | W49 | TSK-0046 | `infra/07-workflow/n8n/workloads/research-mail/`, `tests/validation/test_n8n_research_mail.py`, the workflow contract and its test, `01.tasks/tsk-0046-d-n8n.md` | AC-0060 | C-60 |
 
 ##### Dependency Edges
 
