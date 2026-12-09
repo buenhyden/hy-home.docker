@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.2.5"
+version: "0.2.6"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -183,6 +183,7 @@ Source re-checked against the #1574 merge: the email and Telegram delivery flows
 | E26 | AC-0060 | W59 | automated | Same branch after regenerating the three flows | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_n8n_research_mail` | 0 | PASS | All tests OK (3 integration classes skipped without the variable); the Gmail flow's Gateway call now records a network failure as `unknown` instead of leaving `admitted` | true | E25 |
 | E27 | AC-0060 | W59 | automated | Same branch; `postgres:18.7-alpine`, `--network none` (blog-data question, 2026-12-09: is a row left `claimed` by a dead run processed again) | Python 3.12 (.venv) unittest, docker | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_research_mail.LedgerSql` | 0 | PASS | A claim older than an hour is claimed again by the next run; a claim under an hour old is not taken twice; open claims hold the cursor below the lowest one, so the report is listed again | true | - |
 | E28 | AC-0060 | W59 | automated | Branch `feat/rev10-schema7-and-restore-checks` from `main` `827fb39f9`; `postgres:18.7-alpine` throwaway container (Rev 10 B: renumbered sent or unknown report) | Python 3.12 (.venv) unittest, docker | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_research_mail.LedgerSql` | 0 | PASS | R1 and R2 return no row: the sent and the unknown report are not claimed again after the renumbering; all earlier ledger cases still pass | true | - |
+| E29 | AC-0060 | W59 | observation | Running n8n on A, database `n8n` on `mng-pg`, one `BEGIN READ ONLY` transaction rolled back, 2026-12-09 (owner prompt item 1: news automation inventory) | psql (container) | `SELECT id, name, active, trigger node types, send node types, credential aliases FROM workflow_entity` | 0 | PASS | 12 workflows: 2 active (`HermesBlogIngest` webhook, `TaskRunnerWarmUp` schedule), 10 inactive templates and drafts; no news automation and no Telegram node exist, so no row qualifies for the migration table; the research-mail flows are not imported. Credential aliases were read, never values | true | - |
 
 ##### Resolution Links
 
@@ -195,7 +196,7 @@ None: no earlier non-PASS row.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0050 | accept | accepted | E01,E02,E03,E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
-| AC-0060 | accept | pending | E05,E06,E09,E10,E11,E13,E15,E17,E18,E19,E21,E22,E24,E26,E27,E28 | #remaining-conditions | - | @buenhyden | - |
+| AC-0060 | accept | pending | E05,E06,E09,E10,E11,E13,E15,E17,E18,E19,E21,E22,E24,E26,E27,E28,E29 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
