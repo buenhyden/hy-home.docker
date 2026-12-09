@@ -1,6 +1,6 @@
 ---
 title: "Host Ownership Realignment Task"
-version: "0.3.0"
+version: "0.3.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -117,6 +117,10 @@ Existing Prometheus and Grafana only, no new database or container: the Hermes s
 
 Owner answered "권장안대로" on 2026-12-09 (blog-data SPEC-0169 WU-0002). Source only, nothing applied live: a Traefik route `blog-receiver-otlp.<DEFAULT_URL>` (`POST /v1/metrics`, source `HERMES_OTLP_SOURCE_IP` because the receiver runs on the same host B, 30 requests per minute, 64 KiB) to a new Alloy receiver `blog_receiver` with its own bearer secret `blog_receiver_signal_token` (Compose and root secret declared, no value). Alloy drops every resource that is not `service.name=blog-data-receiver` and every metric except `blog_receiver_last_success_timestamp_seconds` and `blog_receiver_last_outcome`; the series keep only `service_name`. Alerts `BlogReceiverRunStale` (no completed run in 26 hours or series absent) and `BlogReceiverRunFailed` (last outcome -1) with promtool cases, the interface ledger row and handoff `BLOG-RECEIVER-SIGNAL-H01`, and a static test module `tests.validation.test_blog_receiver_signal`. The listener is `4323`, not `4321`: `4321` already belongs to the OpenClaw receiver. Live order (each step needs owner approval): the owner creates the secret file with a random token, recreate `alloy`, Traefik reads the dynamic file, the owner hands the token to blog-data through the owner channel after the Windows account split, blog-data sets `signal_url=https://blog-receiver-otlp.<DEFAULT_URL>/v1/metrics` and `signal_token_file` on B. Rollback: delete the route file and the receiver block, recreate `alloy`. Open: the secret catalog entry (OBS-020) and two catalog and test files outside this change's path list, see E12, E13 and E14.
 
+###### Rev 10 mapping (owner "진행한다.", 2026-12-09)
+
+Rev 10 continues the work units already here, so it is recorded in this Task (ownership, Schema 7, Publisher, observability) and in TSK-0046 (delivery) rather than in a new Task. Status: n8n delivery SOURCE_READY (hashes equal the #1574 merge, both flows `active=false`); restore-generation safety TESTED (TSK-0046 E21, E23–E28); Publisher VERIFIED absent on A (no unit or cron, only `hermes-attester`); Attester and Restic unchanged; Producer repository transfer, Receiver trust store, Windows account split and NotebookLM interface NOT_RUN; Schema 7 cutover, workflow activation, sends and credential changes OWNER_APPROVAL_REQUIRED. F, Schema 7: the exact #1367 commit passes blog-data's own Gateway tests, and a database written by the production code migrates on a copy to Schema 7 with the queue order kept and no `SEQUENCE_INVALID` (E21, E22). This is isolation evidence only; the production cutover still follows RUN-0008 (online backup, integrity check, copy migration, approval, switch, health, rollback).
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -155,6 +159,8 @@ Owner answered "권장안대로" on 2026-12-09 (blog-data SPEC-0169 WU-0002). So
 | E18 | AC-0061 | W60 | automated | Branch `feat/blog-receiver-signal` at `72b61ee73` plus the owner's template row, 2026-12-09: OBS-020 in the secret catalog, the OBS-020 row added by the owner to `secrets/SENSITIVE_ENV_VARS.md.example` (owner: "둘 다 내가 수정 허용 (Recommended)"), and the `blog-receiver-otlp` probe in `b-acceptance.ps1` | Python 3.12 unittest (.venv) | `python3 -m unittest tests.validation.test_secret_metadata_sync.PublicSecretSchemaTests tests.validation.test_secret_catalog_contract.SecretCatalogContractTests.test_catalog_covers_issued_ids_without_renumbering_or_an_alias_value tests.validation.test_interface_policy tests.validation.test_blog_receiver_signal` | 0 | PASS | 42 tests OK; these are the three secret tests and the interface-policy test that failed in the first CI run of #1576 | true | - |
 | E19 | AC-0061 | W60 | automated | Branch `feat/blog-receiver-signal` at `72b61ee73` plus the owner's template row, 2026-12-09 | Python 3.12 unittest | `python3 -m unittest tests.validation.test_secret_catalog_contract` | 1 | FAIL | 12 of 13 pass; the one error is `ModuleNotFoundError: referencing` in this host's Python, the same gap as before the change (E14). CI installs `scripts/requirements.txt` and is the pass evidence for this suite | true | - |
 | E20 | AC-0061 | W60 | automated | Branch `feat/blog-receiver-signal` at `54d4519f3` plus the owner's corrected OBS-020 template row (date and purpose taken from the catalog after CI reported `catalog_public_source_drift`), 2026-12-09, with the declared `jsonschema` dependency installed in `.venv` | Python 3.12 unittest | `python3 -m unittest tests.validation.test_secret_catalog_contract` | 0 | PASS | Run together with `tests.lib.ops.test_openbao_consumer_migration` and the public secret schema tests: 67 tests OK, `load_catalog` finds no drift | true | E19 |
+| E21 | AC-0061 | W60 | automated | scratch checkouts of blog-data `95320feb` (production Gateway) and `b299890e3` (#1367 merge), locked `site/web` packages, loopback, synthetic credentials, 2026-12-09 | Node 26.13.1 `node --test` | `node --test tests/workspace/ingestion-*.test.mjs` (blog-data at `b299890e3`) | 0 | PASS | 106 tests, 0 fail, 0 skip; covers the 6 to 7 upgrade, the restore hold 503 and a cursor from before a restore | true | - |
+| E22 | AC-0061 | W60 | automated | scratch checkouts of blog-data `95320feb` (production Gateway) and `b299890e3` (#1367 merge), locked `site/web` packages, loopback, synthetic credentials, 2026-12-09; the new code opens only a copy of the directory the production code wrote | Python 3.12, Node 26.13.1 | `python3 -I schema7_copy_migration.py` (scratch) | 0 | PASS | 9/9: three reports stored by `95320feb`, DB Schema 6 and `integrity_check ok`; `b299890e3` on the copy lists the same queue in order, accepts a new report (201), stops without `SEQUENCE_INVALID`; copy Schema 7 and intact; original still Schema 6 | true | - |
 
 ##### Resolution Links
 
@@ -166,7 +172,7 @@ None: no earlier non-PASS row.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0061 | accept | pending | E01,E02,E03,E04,E16,E17,E18,E20 | #remaining-conditions | - | @buenhyden | - |
+| AC-0061 | accept | pending | E01,E02,E03,E04,E16,E17,E18,E20,E21,E22 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
