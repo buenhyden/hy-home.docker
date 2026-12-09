@@ -301,6 +301,9 @@ services:
     # per-run k6 relays on quality_otlp_net reach it (SPEC-0214).
     # Authenticated Hermes receiver (4320) is unpublished: Traefik's
     # hermes-otlp route reaches it for server B only (hermes_otlp_token).
+    # Blog-data receiver signal (4323) is unpublished: Traefik's
+    # blog-receiver-otlp route reaches it for server B only
+    # (blog_receiver_signal_token, separate from Hermes's).
     # OpenClaw receiver (4321) is unpublished: Traefik's openclaw-otlp route
     # reaches it on alloy_ingress_net for server B only (openclaw_otlp_token).
     # Authenticated k8s receiver (4322) is published on the LAN address: the
@@ -308,6 +311,7 @@ services:
     secrets:
       - quality_otlp_token
       - hermes_otlp_token
+      - blog_receiver_signal_token
       - openclaw_otlp_token
       - k8s_otlp_token
     ports:

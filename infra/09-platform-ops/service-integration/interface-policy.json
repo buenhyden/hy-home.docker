@@ -609,6 +609,23 @@
    ]
   },
   {
+   "id": "file/blog-receiver-otlp.yml/blog-receiver-otlp",
+   "current": "lan-traefik-http",
+   "target": "lan-traefik-http",
+   "consumers": [
+    "blog-data receiver on server B (native Windows)"
+   ],
+   "auth": "Source allowlist HERMES_OTLP_SOURCE_IP/32 (same host B) plus the Alloy blog_receiver bearer (blog_receiver_signal_token, separate from Hermes's); POST /v1/metrics only on blog-receiver-otlp.<domain>",
+   "b_access": "One OTLP metrics request per run with service.name blog-data-receiver and two gauges (last success time, last outcome); other resources and metrics are dropped (SPEC-0276 TSK-0053)",
+   "status": "HANDOFF",
+   "handoff": [
+    "BLOG-RECEIVER-SIGNAL-H01"
+   ],
+   "upstream": [
+    "http://alloy:4323"
+   ]
+  },
+  {
    "id": "file/hermes-otlp.yml/hermes-otlp",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
@@ -2267,6 +2284,12 @@
    "owner": "D-OBS",
    "item": "Accept Firecrawl observation: harness /metrics on 3006 (NuQ worker), 3007 (prefetch) and 3008 (reconciler) inside firecrawl-api; firecrawl-gate logs one line per request (diagnostic ID, consumer, operation, status, error class) with no query, URL or token; the firecrawl_gate schema (receipts, jobs) and the NuQ queue are in firecrawl-nuq-postgres for backup and restore order.",
    "status": "open"
+  },
+  {
+   "id": "BLOG-RECEIVER-SIGNAL-H01",
+   "owner": "D-CLIENT",
+   "item": "Live order for the blog-data receiver run signal (blog-data SPEC-0169 WU-0002): the owner creates secrets/observability/alloy/blog_receiver_signal_token.txt with a random token, recreates alloy, Traefik loads the dynamic file, the owner hands the token to blog-data through the owner channel after the Windows account split, and blog-data sets signal_url=https://blog-receiver-otlp.<DEFAULT_URL>/v1/metrics and signal_token_file on B. Rollback: delete the route file and the receiver block, recreate alloy.",
+   "status": "open: source prepared, nothing applied live (SPEC-0276 TSK-0053)"
   },
   {
    "id": "HERMES-MOVE-H01",

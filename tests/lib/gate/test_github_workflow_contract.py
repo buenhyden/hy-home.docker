@@ -179,6 +179,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_p03_runner_boundaries",
                 "tests.validation.test_p03_runner_consumers",
                 "tests.validation.test_n8n_research_mail",
+                "tests.validation.test_blog_receiver_signal",
                 "tests.validation.test_p03_runner_isolation",
             ],
             arguments[1:boundary],
