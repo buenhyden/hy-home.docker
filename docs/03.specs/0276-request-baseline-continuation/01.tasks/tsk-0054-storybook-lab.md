@@ -1,6 +1,6 @@
 ---
 title: "D-STORYBOOK-LAB Storybook Move Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -60,7 +60,8 @@ On 2026-12-10 the owner wrote "Storybook stop and move labs" in this chat after 
 
 ###### T05 HOME stop
 
-- 2026-12-10 15:25:49 KST: `docker stop storybook storybook-mcp`; both exited (143 and 0). `storybook.hy.home.arpa` and `storybook-mcp.hy.home.arpa` then answered 404 through Traefik. The containers, images and `experience_ingress_net` were not removed; with `unless-stopped` a stopped container stays stopped after a daemon restart.
+- 2026-12-10 15:25:49 KST: `docker stop storybook storybook-mcp`; both exited (143 and 0). `storybook.hy.home.arpa` and `storybook-mcp.hy.home.arpa` then answered 404 through Traefik. With `unless-stopped` a stopped container stays stopped after a daemon restart.
+- 2026-12-10 18:18:07 KST, owner instruction "Leftovers delete": `docker rm storybook storybook-mcp`; `docker rmi` of all 20 local Storybook tags (five source revisions × two images × the local and `127.0.0.1:5000/` names, about 1.7 GB); `docker network disconnect experience_ingress_net traefik` and `docker network rm experience_ingress_net`. Traefik kept running (healthy; other routes answered as before). Copies stored inside the local registry were not deleted. A LAB start now needs `storybook_image.py build` first.
 
 ###### T02 to T04 Move, paths, CI and update policy
 
@@ -86,7 +87,7 @@ SPEC-0219 citations in the design export, its script and tests now name POL-0101
 ##### Blockers and Decisions
 
 - **Decision:** the HOME rows of the ledgers are kept as LAB history, not deleted.
-- **Not done here:** Traefik still holds the live `experience_ingress_net` until its next recreate, and the network, the two stopped containers and their images stay until a separate disposal decision. The LAB was not started.
+- **Not done here:** the LAB was not started, and the registry's stored Storybook copies stay.
 
 #### Verification Evidence
 
@@ -99,6 +100,7 @@ SPEC-0219 citations in the design export, its script and tests now name POL-0101
 | E03 | AC-0064 | W63 | automated | Branch `feat/storybook-lab` | Python 3.12, bash | `check-operations-catalog.py`; `check-interface-policy.py`; `check-supply-chain-policy.py --check`; `check-all-hardening.sh 13-experience` | 0 | PASS | catalog PASS; interfaces 150, 0 violations; supply chain pass; tier 13 all checks passed | true | - |
 | E04 | AC-0064 | W63 | automated | `labs/storybook/nextjs` on branch `feat/storybook-lab` | npm, Node 24 | `npm ci`; `npm run typecheck`; `npm run lint`; `npm run build-storybook` (UI build, static build, stamp, artifact and MCP tests) with `--prefix labs/storybook/nextjs` | 0 | PASS | static build at the new path; no server started; outputs ignored by git | true | - |
 | E05 | AC-0064 | W63 | automated | Branch `feat/storybook-lab` | bash, Python 3.12 | `check-storybook-contract.sh`; `check-document-metadata.py --mode check-changed` | 0 | PASS | contract check exit 0; metadata 0 violations | true | - |
+| E06 | AC-0064 | W63 | observation | HOME, 2026-12-10 18:18 KST | docker, curl | `docker ps -a`, `docker images`, `docker network ls` filtered for Storybook; HTTPS GET of `grafana` and `storybook` through Traefik | 0 | PASS | 0 containers, 0 image tags, no `experience_ingress_net`; Traefik healthy, `grafana` 302, `storybook` 404 | true | - |
 
 ##### Resolution Links
 
@@ -110,13 +112,12 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0064 | accept | pending | E01,E02,E03,E04,E05 | #remaining-conditions | - | @buenhyden | - |
+| AC-0064 | accept | accepted | E01,E02,E03,E04,E05,E06 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Owner acceptance of AC-0064.
+- 2026-12-10: the owner accepted AC-0064 in this chat ("Accept AC-0064").
 - The Windows client on 192.168.0.22 that auto-connected to `storybook-mcp` needs its MCP entry removed or repointed to a LAB HTTPS front (owner or Hermes).
-- Disposal of the stopped containers, their images and `experience_ingress_net` is a separate owner decision; Traefik drops the network on its next recreate.
 - D-TRAEFIK and D-ACCEPT consume only the rows changed here (four interfaces, FL-11, CL-AGENTS-B, one network), not a full re-census.
 
 #### Handoff
@@ -127,7 +128,7 @@ The Storybook LAB at `labs/storybook`, the HOME stop at 15:25:49 KST and the led
 
 ##### Next Owner
 
-@buenhyden for AC-0064 and the disposal decision; the .22 client owner for the MCP entry.
+The .22 client owner removes the `hyhome-storybook` / `hyhome_storybook` MCP entries (GDE-0101 shows the original settings).
 
 ## 적용과 확인
 
