@@ -2583,6 +2583,7 @@
     "callers": [
      "Hermes on .22",
      "OpenClaw on .22",
+     "Claude Code and Codex on Linux .13 and Windows .22 through the agent helper (D-AGENT step 2a; gate consumers claude-a, claude-b, codex-a, codex-b issued in SPEC-0276 TSK-0048 E14; native calls NOT_RUN except one claude-b curl IMPLEMENTED_UNVERIFIED)",
      "n8n worker (D-N8N #1508, open)"
     ]
    },
@@ -2639,6 +2640,7 @@
     "callers": [
      "Hermes on .22",
      "OpenClaw on .22",
+     "Claude Code and Codex on Linux .13 and Windows .22 through the agent helper (D-AGENT step 2a; gate consumers claude-a, claude-b, codex-a, codex-b issued in SPEC-0276 TSK-0048 E14; native calls NOT_RUN except one claude-b curl IMPLEMENTED_UNVERIFIED)",
      "n8n worker (D-N8N)"
     ]
    },
@@ -2960,16 +2962,15 @@
   {
    "id": "mng-pg.read",
    "interfaces": [
-    "mng-pg/port/127.0.0.1:${POSTGRES_HOST_PORT:-25432}:${POSTGRES_PORT:-5432}",
-    "dev-pg/port/127.0.0.1:${DEV_PG_HOST_PORT:-25433}:5432"
+    "mng-pg/port/127.0.0.1:${POSTGRES_HOST_PORT:-25432}:${POSTGRES_PORT:-5432}"
    ],
    "business": {
-    "capability": "read-only database inspection",
-    "operation": "SQL read",
-    "owner": "database owners on .13",
+    "capability": "read-only inspection of the operations databases",
+    "operation": "SQL SELECT",
+    "owner": "mng-pg owner on Linux .13 (RUN-0028)",
     "callers": [
-     "operator DBeaver on Windows .22 as win_ops_reader / win_opsflow_reader",
-     "operator tools on .13"
+     "operator DBeaver on Windows .22 as win_ops_reader (DB-A02, SPEC-0276 TSK-0040 E10, E22)",
+     "operator tools on Linux .13"
     ]
    },
    "deployment": {
@@ -2977,16 +2978,16 @@
     "owner": "hy-home.docker on Linux .13"
    },
    "endpoints": {
-    "windows-a-lan": "SSH tunnel by the owner to 127.0.0.1:25432 or 25433 on .13 (no LAN listener, no pg-router)",
-    "linux-b-host": "127.0.0.1:25432 (mng), 127.0.0.1:25433 (dev)"
+    "windows-a-lan": "owner SSH tunnel to 127.0.0.1:25432 on Linux .13 (no LAN listener, no pg-router)",
+    "linux-b-host": "127.0.0.1:25432"
    },
-   "protocol": "PostgreSQL wire",
+   "protocol": "PostgreSQL wire inside SSH (pg_stat_ssl false is expected: SSH carries the encryption)",
    "auth": {
-    "method": "SSH key to .13 plus a read-only database role",
-    "secret_ref": "secrets/db/mng-pg/win_ops_reader_password.txt (dev: secrets/db/dev-pg/win_opsflow_reader_password.txt)",
-    "manager": "owner on .13",
-    "scope": "read-only roles; keycloak refused",
-    "lifecycle": "role password rotation by the owner"
+    "method": "SSH key to Linux .13 plus the read-only role win_ops_reader (scram-sha-256)",
+    "secret_ref": "secrets/db/mng-pg/win_ops_reader_password.txt",
+    "manager": "owner on Linux .13; job mng-pg-windows-reader-provision (profile windows-db-readers)",
+    "scope": "pg_read_all_data and CONNECT on airflow, app_db, mlflow, n8n, pact_broker, sonarqube, superset only; keycloak refused; no write, DDL or TEMP; connection limit 10",
+    "lifecycle": "owner regenerates the secret file and reruns the provision job (RUN-0028; done 2026-12-06, TSK-0040 E22); revoke by dropping the login or emptying its CONNECT grants"
    },
    "data": {
     "class": "sensitive",
@@ -2995,15 +2996,63 @@
    },
    "execution": {
     "deadline_s": "UNVERIFIED",
-    "max_calls": "UNVERIFIED",
+    "max_calls": "connection limit 10 for the role; interactive use by the owner",
     "idempotency": "read",
     "retry": "operator",
-    "unknown": "none (read)"
+    "unknown": "none (read); pgJDBC defaults: connectTimeout 10 s, socketTimeout 0 (none); the operator's DBeaver settings are UNVERIFIED"
    },
    "operations": {
-    "health": "pg exporters, pg_up by db_scope",
+    "health": "mng-pg-exporter, pg_up{db_scope=\"mng\"}",
     "owner": "hy-home.docker D-OBS",
-    "revision": "SPEC-0276 TSK-0040 (DB-A01/A02)"
+    "revision": "SPEC-0276 TSK-0040 (DB-A02)"
+   }
+  },
+  {
+   "id": "dev-pg.read",
+   "interfaces": [
+    "dev-pg/port/127.0.0.1:${DEV_PG_HOST_PORT:-25433}:5432"
+   ],
+   "business": {
+    "capability": "read-only inspection of the project database",
+    "operation": "SQL SELECT",
+    "owner": "dev-pg owner on Linux .13 (RUN-0100)",
+    "callers": [
+     "operator DBeaver on Windows .22 as win_opsflow_reader on opsflow_dev (DB-A01, SPEC-0276 TSK-0040 E11, E12, E22)",
+     "developer tools on Linux .13"
+    ]
+   },
+   "deployment": {
+    "kind": "docker",
+    "owner": "hy-home.docker on Linux .13"
+   },
+   "endpoints": {
+    "windows-a-lan": "owner SSH tunnel to 127.0.0.1:25433 on Linux .13 (no LAN listener)",
+    "linux-b-host": "127.0.0.1:25433"
+   },
+   "protocol": "PostgreSQL wire inside SSH (pg_stat_ssl false is expected: SSH carries the encryption)",
+   "auth": {
+    "method": "SSH key to Linux .13 plus the read-only role win_opsflow_reader (scram-sha-256)",
+    "secret_ref": "secrets/db/dev-pg/win_opsflow_reader_password.txt",
+    "manager": "owner on Linux .13; job dev-pg-windows-reader-provision (profile windows-db-readers)",
+    "scope": "CONNECT on opsflow_dev, USAGE and SELECT on schema ops_flow tables and sequences (default privileges for later tables); no other database or schema, no write or TEMP; connection limit 5",
+    "lifecycle": "owner regenerates the secret file and reruns the provision job (RUN-0100; done 2026-12-06, TSK-0040 E22); revoke by dropping the login"
+   },
+   "data": {
+    "class": "sensitive",
+    "export": "query results to the operator only",
+    "retention": "none outside the databases"
+   },
+   "execution": {
+    "deadline_s": "UNVERIFIED",
+    "max_calls": "connection limit 5 for the role; interactive use by the owner",
+    "idempotency": "read",
+    "retry": "operator",
+    "unknown": "none (read); pgJDBC defaults: connectTimeout 10 s, socketTimeout 0 (none); the operator's DBeaver settings are UNVERIFIED"
+   },
+   "operations": {
+    "health": "dev-pg-exporter, pg_up{db_scope=\"dev\"}",
+    "owner": "hy-home.docker D-OBS",
+    "revision": "SPEC-0276 TSK-0040 (DB-A01)"
    }
   },
   {
