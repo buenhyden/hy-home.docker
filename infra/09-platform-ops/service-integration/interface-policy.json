@@ -2262,6 +2262,11 @@
    "note": "Not declared in this repository; recorded so the B host inventory is complete"
   },
   {
+   "listener": "192.168.0.13:6550 on B",
+   "owner": "hy-home.k8s (k3d API server; OpenBao reaches the cluster here, 0096-k8s-integration)",
+   "note": "Not a Docker Compose publication of this repository; found unlisted by the v19 D-WLAN listener census (SPEC-0276 TSK-0047 E19), added 2026-12-11"
+  },
+  {
    "listener": "0.0.0.0:22 and [::]:22 on B",
    "owner": "host operator (SSH)",
    "note": "Not a Compose interface"
