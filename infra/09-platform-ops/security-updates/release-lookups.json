@@ -79907,5 +79907,74 @@
         }
       }
     }
+  },
+  "sec01_fresh_review_20261206_w1b": {
+    "task": "SPEC-0276-TSK-0042",
+    "reviewed_at": "2026-12-06T05:30:00+00:00",
+    "collected_at": "2026-12-06T05:30:00+00:00",
+    "meaning": "Official release and advisory lookups for the W1b wave (kafka-exporter 1.12.0, pyroscope 2.5.1, registry 3.1.3, SearXNG 2026.12.4-e734a72f5), queried on 2026-12-06 from the GitHub releases, repository security advisories and, for SearXNG, the Docker Hub tag push time accepted by the owner's manual age review (POL-0086-R18/R19). Registry digests are the pinned index digests; signatures, SBOMs, scans and runtime compatibility are not covered. SearXNG was moved out of this wave on 2026-12-10 (not eligible until 2026-12-11 22:07 KST); its lookup returns with its own change.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "kafka-exporter": {
+        "component": "kafka_exporter",
+        "current_version": "1.12.0",
+        "latest_version": "1.12.0",
+        "latest_published_at": "2026-12-03T07:56:35Z",
+        "release_url": "https://github.com/danielqsj/kafka_exporter/releases/tag/v1.12.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/danielqsj/kafka_exporter/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 1.12.0 (v1.12.0, 2026-12-03T07:56:35Z) for the W1b wave (SPEC-0276 TSK-0042); none of 0 published repository advisories covers 1.12.0 (re-queried 2026-12-06). The source pin is held until its 168 h age passes.",
+        "previous_row_fields": {
+          "target_version": "1.12.0",
+          "latest_version": "1.11.0",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "danielqsj/kafka-exporter:v1.12.0@sha256:c3e9a1ee6bdaea3f912e59d6faf2acde71264fa6182823bdd4626dd67fbc3451",
+          "decision": "not-affected"
+        }
+      },
+      "pyroscope": {
+        "component": "pyroscope",
+        "current_version": "2.5.1",
+        "latest_version": "2.5.1",
+        "latest_published_at": "2026-12-03T18:54:07Z",
+        "release_url": "https://github.com/grafana/pyroscope/releases/tag/v2.5.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/grafana/pyroscope/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 2.5.1 (v2.5.1, 2026-12-03T18:54:07Z) for the W1b wave (SPEC-0276 TSK-0042); none of 0 published repository advisories covers 2.5.1 (re-queried 2026-12-06). The source pin is held until its 168 h age passes.",
+        "previous_row_fields": {
+          "target_version": "2.5.1",
+          "latest_version": "2.4.4",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "grafana/pyroscope:2.5.1@sha256:ffa320ec820b7d0b3c4f043d50c322172a7efad3c66a2eb3e2b3d18b9f58ecbd",
+          "decision": "not-affected"
+        }
+      },
+      "registry": {
+        "component": "distribution",
+        "current_version": "3.1.3",
+        "latest_version": "3.1.3",
+        "latest_published_at": "2026-12-03T19:17:43Z",
+        "release_url": "https://github.com/distribution/distribution/releases/tag/v3.1.3",
+        "advisory_sources": [
+          "https://api.github.com/repos/distribution/distribution/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 3.1.3 (v3.1.3, 2026-12-03T19:17:43Z) for the W1b wave (SPEC-0276 TSK-0042); none of 9 published repository advisories covers 3.1.3 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. No garbage collection runs in the same wave.",
+        "previous_row_fields": {
+          "target_version": "3.1.3",
+          "latest_version": "3.1.2",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "registry:3.1.3@sha256:29172d09b5bc18e830ee72cb587f969766f6305b479daacab52575e1bbc27469",
+          "decision": "not-affected"
+        }
+      }
+    }
   }
 }
