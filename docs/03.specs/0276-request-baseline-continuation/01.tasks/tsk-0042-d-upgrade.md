@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.7.0"
+version: "0.7.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -282,6 +282,13 @@ TSK-0035 (completed) holds the accepted 3.14.10 alignment; it is not reopened. v
 - T03, T04: NOT_RUN until a candidate is adopted. The lock is not regenerated without need; the cache stays disabled or keyed by OS, arch, patch and lock.
 - T05: resume on 2026-12-16 09:39 KST with 3.14.11 in one change across all jobs, its lock markers and hash install checked on the hosted runner; then the hosted run is the evidence. The application images, Airflow and LAB Python do not follow.
 - T06 to W-CI (Wiki): the applied runtime is 3.14.10; 3.14.11 is a candidate from 2026-12-16 09:39 KST and 3.15.3 a separate minor review; interpreter by absolute path, hash-pinned lock, no cross-patch cache. The Wiki checks its own declaration first and keeps its own runner type.
+
+###### W2/W1b window of 2026-12-11 (missed) and the next one
+
+- W2 #1496 merged at 03:48 KST (`d42a18b31`) after the nightly backup (success 03:35:54); source pins only, nothing recreated.
+- The W1b #1495 branch update at 04:18 KST failed with a merge conflict in the update ledger and release lookups (W2 had changed both), and the waiting script did not stop on that answer, so the 04:35–06:20 window passed with nothing applied. The running services keep their previous images; nothing starts Compose automatically, so the merged W2 pins do not apply by themselves.
+- The conflict was resolved at 07:2x KST (`ac3b2b619`): release lookups keep both review rounds; the update ledger takes main's rows plus W1b's kafka-exporter, pyroscope and registry rows and rebinds 16 rows. Merging main's rows matters: the merge script had first carried the branch's stale `loki` row over W2's updated one, which the rebind refused. #1495's title and body were corrected to its three-service diff (SearXNG is not part of it). #1495 then passed CI and merged at 07:3x KST (`1dadf0680`), again source pins only.
+- Next window, the recommended one with the same conditions (after the nightly backup, before the research window): 2026-12-12 04:35–06:20 KST, `w2w1b-apply.sh all` from a clean `main` checkout, one service at a time. The D-STORAGE t0 follows it.
 
 ###### Lifecycle Events
 
