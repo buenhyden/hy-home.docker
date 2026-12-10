@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation'
-version: 0.67.0
+version: 0.68.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
@@ -144,6 +144,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 - **AC-0062**: D-CLIENT stage 2 of task prompt package v18: one versioned search provider policy (`search-provider-policy.json`) holds the order SearXNG → self-hosted Firecrawl → cloud Firecrawl → Tavily → Exa → Parallel with its branch and stop conditions, the 90 % cap of each verified recurring free allowance in integer units with no paid usage, the Firecrawl cloud shares (Hermes 400, OpenClaw 200, n8n 150, agents pooled 50, 100 unallocated), the 50-second search budget, the `Retry-After` and ledger contracts; the helper and n8n consume it without a wider fallback; the Windows clients get a recovery work order for the 2026-12-10 failures; live Windows recovery, account verification and provider calls stay with their owners
 - **AC-0063**: D-AGENT under task prompt package v18: the agent helper is the policy's steps 2a and 2b; its budget file is the policy ledger (account, unit, policy version, billing period, request id, operation hash, maximum cost, state `RESERVED`/`CONFIRMED`/`UNKNOWN`, provider request id, settlement reference), written atomically before the call; a request is refunded only when it provably never left the host (refused connection, failed lookup, rejected certificate, or a 4xx refusal), every other transport error stays `UNKNOWN`; a corrupt or inconsistent ledger, a period mismatch or a clock behind the last entry refuses cloud calls; a cloud 429 persists a not-before time; Firecrawl search uses the 14-second step 2a and 8-second step 2b budgets.
 - **AC-0064**: D-STORYBOOK-LAB under task prompt package v18: the whole Storybook (app, `packages/ui`, docs MCP, Compose and documents) lives in the standalone LAB `labs/storybook` with its own project, network and `lab-storybook` profile, no gateway route and ports only on the LAB bind address; HOME has no Storybook include, service, route or `experience_ingress_net`; the two HOME containers are stopped; CI, update policy, ledgers and documents follow the move, and the ledgers keep the HOME rows as LAB history.
+- **AC-0065**: D-ACCEPT under task prompt package v18: one Docker status joins the current revision, the observed runtime and each owner Task's criteria; basic Docker acceptance and the external Wiki branch are separate; synthetic, isolated or earlier evidence is not counted as natural operation, and pending or not-run rows keep their owner and resume condition.
 
 ##### Verification Strategy
 
@@ -211,6 +212,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 | C-62 | The provider policy is one file and its invariants hold: order, branches, 50-second budget, 90 % integer caps and the Firecrawl shares; the helper's cloud fallback is not wider than step 2a | `tests.lib.ops.test_agent_service_call.SearchProviderPolicy` | Source only; real accounts, balances and Windows settings are verified on the consumer host | When the policy, the helper fallback or an allocation changes | Automated |
 | C-63 | The helper ledger, refund proof, rate-limit hold and step budgets match the policy | `tests.lib.ops.test_agent_service_call` (31 tests) | Source only; the owner's budget files on both hosts and real client calls are separate evidence | When the helper, the ledger fields or the policy steps change | Automated |
 | C-64 | Storybook is a LAB and absent from HOME | `test_lab_layout`, `test_lab_isolation`, `test_compose_baseline_gates.test_storybook_is_not_in_home`, `check-all-hardening.sh 13-experience` | Source only; the HOME stop is observed separately and the LAB is not started | When the Storybook LAB, the root include or the experience tier changes | Automated |
+| C-65 | The final status matches the merged revision, the runtime and the owner Tasks | `docker ps`, Storybook host probes, `n8n list:workflow`, criterion rows of Tasks 0030 to 0054 | Observation and review only; no operational change | When an owner Task, a window or the runtime changes | Manual |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 
