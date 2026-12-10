@@ -1,6 +1,6 @@
 ---
 title: "D-CLIENT Windows Client Task"
-version: "0.1.5"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-07"
+updated: "2026-12-10"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0047"
 parent_ids:
@@ -42,7 +42,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Objective and Parent
 
-Own AC-0051 and W50 in the [Spec](../spec.md) and [Plan](../plan.md): stage 1 of the v13 `docker/10_D-CLIENT` prompt for the Windows Hermes and OpenClaw clients.
+Own AC-0051 and W50 in the [Spec](../spec.md) and [Plan](../plan.md): stage 1 of the v13 `docker/10_D-CLIENT` prompt for the Windows Hermes and OpenClaw clients. Own AC-0062 and W61: stage 2, the v18 `docker/11_D-CLIENT` prompt (single provider policy, current client evidence, the Windows recovery work order).
 
 ##### Inputs and Authority
 
@@ -58,6 +58,8 @@ Owner decisions in this chat on 2026-12-06, in order:
 6. Owner statement: `FIRECRAWL_API_KEY`, `TAVILY_API_KEY`, `EXA_API_KEY` and `PARALLEL_API_KEY` are set in the Linux `.env` of this repository and the same way on the Windows Hermes host (values not read). No tracked Compose file or script references these names (`git grep`, 2026-12-06), so no Linux service consumes them and the gate never calls the cloud (POL-0113-R3/R6); they are also not in `.env.example` or the secret catalog.
 7. Decisions under the owner's standing instruction (2026-12-06): the free-credit guard stops at 80 % of each provider's free allowance; the shared Firecrawl cloud key is split Hermes 400, OpenClaw 200, n8n 150 and the agents pooled 50 credits a month (800 of 1,000, the 80 % line), each client's budget file `limit` set to its share.
 8. Owner statement (2026-12-06): the Linux Hermes leftovers `~/backups/metrics/hermes_research.prom` and `~/.config/systemd/user/hermes-gateway.service.d/` were deleted with a user `daemon-reload`; both were confirmed absent.
+
+Stage 2 authority: on 2026-12-10 (KST) the owner entered the v18 package prompt `prompts/docker/11_D-CLIENT.md` in this chat, after the eleven earlier prompts (00 to 10) were completed and merged. The v18 owner decision Q-02 (2026-12-09) supersedes decision 7 here: the guard stops at **90 %** of each verified recurring free allowance (not 80 %), paid usage stays forbidden, cloud Firecrawl and Exa are in the order, and the Firecrawl split 400/200/150/50 is kept with the extra 100 credits unallocated. This Task holds the policy (D-CLIENT owns provider order, amounts and request budgets); D-AGENT implements the helper, D-N8N the n8n adapter. Windows .22 work runs only through the Hermes agent and the owner.
 
 #### Execution Log
 
@@ -138,6 +140,38 @@ Windows and owner actions; none runs on A:
 - Investigate why the 2026-12-06 07:00 KST jobs completed without calling `submit_research_report`.
 - Retire the `hermes-report-structured-export` job (`84d3f689378b`): nothing reads its output, because the TSK-0022 Publisher was never installed and the current path is `submit_research_report` → n8n webhook → Gateway.
 
+###### Stage 2 (v18): single provider policy
+
+PLANNED_OUTPUT `infra/09-platform-ops/service-integration/search-provider-policy.json`, now created (policy version 1.0.0). It replaces the provider rules scattered in the work order above and in D-AGENT's text; the helper and n8n consume this one file. What it fixes:
+
+- Order and branches: 1 SearXNG, 2a self-hosted Firecrawl, 2b cloud Firecrawl only after a 2a availability failure, 3a Tavily basic, 3b Exa only through Tavily's free-budget branch, 4 Parallel basic once. One billable call in step 3 at most; success, `NO_RESULTS` and `PARTIAL_SUCCESS` end the query.
+- The availability set that may move on is the helper's existing `FALLBACK_OUTCOMES` (`TRANSIENT_NETWORK`, `UPSTREAM_UNAVAILABLE`, `UPSTREAM_ERROR`). 401, 403, policy, input, challenge, 429, 504 or timeout `UNKNOWN_OUTCOME`, private queries and payment demands stop the query. The test asserts the helper is not wider than step 2a.
+- `NOT_READY` only before a call, with evidence the provider was not called; a 402 counts as free-credit exhaustion only when unbilled exhaustion is shown, otherwise `PAYMENT_REQUIRED`.
+- Caps in integer units, `floor(allowance x 90 / 100)`: Firecrawl cloud 900 and Tavily 900 credits, Exa 9,000,000 and Parallel 4,500,000 micro-dollars; the real account, period, balance and card or overage state are UNVERIFIED from Linux, so every external step is `NOT_READY` until the consumer host verifies it.
+- Firecrawl cloud shares: Hermes 400, OpenClaw 200, n8n 150, agents pooled 50 (one pool across both hosts), 100 unallocated; 90 % is applied once at the account cap. The n8n draft (#1508) already uses 150, not 400.
+- Time: one absolute 50-second deadline, 12/14/8/8 (Tavily and Exa share 8)/6 seconds plus 2 for control; a step that cannot finish does not start; `DEADLINE_EXCEEDED` is not an availability failure. Collection keeps its own scrape 75-second gate and 80-second client deadline.
+- Retry: one logical call per step; `Retry-After` as seconds or an HTTP-date; the gate's internal wait cap is 3,600 seconds and a longer origin value is kept as a persisted not-before; a defaulted wait is marked estimated. The Hermes webhook submission may repeat the same bytes with the same idempotency key.
+- Ledger: `RESERVED`, `CONFIRMED`, `UNKNOWN` per request, account and real billing period, request and operation ids, maximum cost; UNKNOWN is never refunded or resent. These fields are PLANNED_OUTPUT for D-AGENT and D-N8N.
+
+Superseded in the stage 1 text above (kept as history): decision 7's 80 % line and the 800-of-1,000 framing; work order item 5's 15/10/10/10+5 split; item 6's blanket "no automatic retry" (now distinguishes the idempotent Hermes submission); item 7's optional cloud step after an upstream challenge or a 499 (never, per the helper set); item 8's 80 % guard and its plain 402 rule.
+
+###### Stage 2: Windows recovery work order (T01, for the Hermes agent and the owner on .22)
+
+The 2026-12-10 06:40, 07:00 and 07:20 KST runs sent nothing to Linux; the causes were on .22 (SPEC-0276 TSK-0053 E32). Hermes reported on 2026-12-10 that the news run stopped at its path and DACL precheck, DevOps at the search refusal and `source_unavailable`, and business at two `report_path_not_allowed` refusals; candidates `t_90fefe24` (paths and ACL, in QA) and `t_aa9fce9b` (cron run completion) are not applied. Recover the current installation, as the real Task Scheduler account, without waiting for the H-PRODUCER move:
+
+1. SearXNG local proxy `127.0.0.1:8889` is the adapter to `https://searxng.hy.home.arpa` (Basic user `hermes`): find why nothing listens and its credential file is missing; restore it under the run account; keep its contract. Linux saw no SearXNG request since 2026-12-08 22:24 KST.
+2. `collect_research_source` `source_unavailable` (0.01-0.02 s, before any network): find the branch (precheck, child process or transport) and fix the setting; Linux saw no Crawl4AI request after 2026-12-09 07:22 KST.
+3. `report_path_not_allowed`: compare `HERMES_HOME`, the allowed report root, the actual output path, owner, reparse points and hard links; do not widen the allow list or run elevated.
+4. cron session IDs in `local-` form leave `cron_job_id` NULL: restore the job and session correlation so a run's receipt names its job.
+5. Model credits: the OpenAI account reports no credits and the run falls back; check the configured fallback without printing secrets; changing the default model or paying needs the owner, and the three Wiki model roles are not an approval to change Hermes's provider.
+6. Acceptance: one natural scheduled run collects, writes inside the allowed root and submits with one idempotency key; Linux then reports the Gateway image and schema, HTTP status and `persisted`, the report id, the Attester signing time, the Export states and `delivery_seq` for that run.
+
+###### Stage 2: what stays open
+
+- T02 to T04 implementation: D-AGENT extends the helper ledger (planned fields, real periods, cross-host shares, atomic persistence, `Retry-After` HTTP-date and not-before) and D-N8N consumes the same policy in its Data Table; neither builds its own fallback.
+- T05: blocked until H-PRODUCER delivers the install-switch receipt and the move manifest; the producer files stay on Linux until then (TSK-0053 C).
+- Provider calls and account checks: none ran from Linux; the one real call per provider (decision L) runs only after the account is verified within the 90 % cap.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -147,7 +181,7 @@ Windows and owner actions; none runs on A:
 
 ##### Blockers and Decisions
 
-- **Owner approval:** merging draft PR #1506 (live webhook allowlist change).
+- **Owner approval:** merging draft PR #1506 (live webhook allowlist change); done 2026-12-07 (E07).
 - **Owner run:** done 2026-12-06: both Linux Hermes leftovers removed (decision 8).
 - **Owner decision:** whether the four unused fallback keys stay in the Linux `.env` (then they need registry and catalog rows) or are removed there; the guard margin and the Firecrawl split are decided (decision 7) and the live provider calls are fixed by decision L at one per provider.
 
@@ -164,6 +198,9 @@ Windows and owner actions; none runs on A:
 | E05 | AC-0051 | W50 | automated | Both branches | interface checker, unittest, metadata, markdownlint | `check-interface-policy.py`; `test_compose_baseline_gates`; `check-document-metadata.py --mode check-changed --base-ref origin/main`; markdownlint | 0 | PASS | 0 violations; OK; 0 violations; 0 errors | true | - |
 | E06 | AC-0051 | W50 | observation | Official provider pages, 2026-12-06 | curl | the five pages linked in the free-credit table | 0 | PASS | terms as tabled | true | - |
 | E07 | AC-0051 | W50 | observation | HOME, 2026-12-07 02:42Z, after the owner-approved merge of #1506 | Traefik log, curl | Traefik file-provider reload; one POST from 192.168.0.13 to the webhook route | 0 | PASS | #1506 merged as `f54d1d6cc`; Traefik reloaded without errors; `infra/01-gateway/traefik/dynamic/hermes-webhook.yml` allows `HERMES_WEBHOOK_SOURCE_IP/32` only; the POST from .13 got 403 | false | - |
+| E08 | AC-0062 | W61 | automated | Branch `feat/d-client-v18-policy` from `main` `057662f5e`, 2026-12-10 | Python 3.12 (.venv), ruff | `python -m unittest tests.lib.ops.test_agent_service_call` | 0 | PASS | 25 tests OK, 5 new in `SearchProviderPolicy`: order and branches, helper `FALLBACK_OUTCOMES` equal to step 2a and free of `UNKNOWN_OUTCOME` and `RATE_LIMITED`, 50-second budget, 90 % integer caps, Firecrawl shares 800 plus 100 unallocated equal to the 900 cap | true | - |
+| E09 | AC-0062 | W61 | automated | Same branch | Python 3.12 (.venv) | `check-interface-policy.py` | 0 | PASS | 0 violations after `CL-HERMES-B` webhook and Firecrawl uses moved from `NOT_RUN` to `VERIFIED` with TSK-0036 E32, E61, E66 and TSK-0053, and the 2026-12-10 Windows failure named in its program text | true | - |
+| E10 | AC-0062 | W61 | observation | Source at `main` `057662f5e` and draft branch `feat/d-n8n-stage1`, 2026-12-10, read-only | git | `git show` of the helper and of `search-tools/firecrawl-collect.json` | 0 | PASS | Helper `FALLBACK_OUTCOMES` is the three availability outcomes and its budget `limit` is the final share (no extra margin); the n8n draft sets `CLOUD_CREDIT_LIMIT = 150`, the n8n share, not 400 | false | - |
 
 ##### Resolution Links
 
@@ -176,16 +213,18 @@ None: no earlier non-PASS row.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0051 | accept | accepted | E01,E02,E03,E04,E05,E06 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0062 | accept | pending | E08,E09,E10 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
 - 2026-12-06: the owner accepted AC-0051 in this chat ("AC-0051(D-CLIENT 1단계) 수용"); the stage-2 items below stay open with their owners.
-- Draft PR #1506 merges only with owner approval; afterwards a POST from .13 gets 403 and the next .22 submission is accepted.
-- The Firecrawl authenticated retest 2026-12-07 05:00–05:10 UTC after the gate fix (#1499) is applied and B sets a ≥ 80 s header timeout; then `CL-HERMES-B` Firecrawl use can become `VERIFIED`.
+- Draft PR #1506: merged and applied 2026-12-07 (E07); a POST from .13 gets 403 and .22 submissions were accepted on 2026-12-08 and 2026-12-09 (TSK-0036 E61, E66; TSK-0053).
+- The Firecrawl authenticated retest passed 2026-12-07 05:01:36 UTC (TSK-0036 E32); `CL-HERMES-B` Firecrawl use is `VERIFIED` (E09).
 - The recommendations already sent to B (model re-pin, provider spend cap, DevOps-only 12-07 slot, the missing `submit_research_report` calls, retiring `hermes-report-structured-export`) come back as Windows evidence.
 - The Windows work order (items 1–13) is for the Hermes agent and the owner on .22; its results come back as evidence rows here.
 - Stage 2: the first eligible 07:00 KST submission matched end to end, the stub-test results from the Windows implementation, any owner-approved provider call, and the closure of HERMES-MOVE-H01.
 - 2026-12-07: #1506 is merged and applied (E07); HERMES-MOVE-H01's source allowlist item is closed. The next .22 submission is matched end to end in stage 2.
+- AC-0062 (stage 2): source done (E08 to E10). Open: the Windows recovery work order and the first natural submission after it; the helper and n8n ledger extension (D-AGENT, D-N8N); account verification before any external call; T05 after H-PRODUCER's receipt. The owner decides acceptance.
 
 #### Handoff
 
@@ -195,7 +234,7 @@ The interface ledger rows for the Windows clients and HERMES-MOVE-H01; draft PR 
 
 ##### Next Owner
 
-@buenhyden for #1506, the two file removals, the guard margin and AC-0051; the Hermes agent on .22 for the work order; D-AGENT, D-ACCEPT and the Wiki repository for any changed provider contract.
+@buenhyden for AC-0062 and account checks; the Hermes agent on .22 for the stage 2 recovery work order; D-AGENT for the helper ledger, D-N8N for the n8n adapter, H-PRODUCER for T05, D-ACCEPT and the Wiki repository for the policy version.
 
 ## 적용과 확인
 
