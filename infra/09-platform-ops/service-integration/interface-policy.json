@@ -1,25 +1,23 @@
 {
- "schema_version": 2,
+ "schema_version": 3,
  "observed_at": "2026-12-01",
  "policy": "POL-0111",
  "hosts": {
-  "A": "Linux Docker host, enp4s0 192.168.0.13/24 and 192.168.0.14/24 (the k8s router address, hy-home.k8s ADR-0043)",
-  "B": "Windows host 192.168.0.22"
+  "A": "HyHome, Windows host 192.168.0.22",
+  "B": "HyHomeLinux, Linux Docker host, enp4s0 192.168.0.13/24 and 192.168.0.14/24 (the k8s router address, hy-home.k8s ADR-0043)"
  },
  "host_identity": {
   "A": {
-   "host_id": "linux-192.168.0.13",
-   "display_name": "HyHomeLinux",
-   "ip": "192.168.0.13",
-   "os": "Linux",
-   "package_alias": "B"
-  },
-  "B": {
    "host_id": "windows-192.168.0.22",
    "display_name": "HyHome",
    "ip": "192.168.0.22",
-   "os": "Windows",
-   "package_alias": "A"
+   "os": "Windows"
+  },
+  "B": {
+   "host_id": "linux-192.168.0.13",
+   "display_name": "HyHomeLinux",
+   "ip": "192.168.0.13",
+   "os": "Linux"
   }
  },
  "scopes": [
@@ -52,21 +50,21 @@
     "declared peers on airflow_net, edge_net, mng_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "airflow-apiserver/router/airflow",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Airflow KeycloakAuthManager (Keycloak OIDC)",
-   "b_access": "Browser UI and authenticated REST API",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser UI and authenticated REST API"
   },
   {
    "id": "airflow-dag-processor/internal",
@@ -77,7 +75,7 @@
     "declared peers on airflow_net, mng_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "airflow-init/internal",
@@ -88,7 +86,7 @@
     "declared peers on airflow_net, mng_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "airflow-scheduler/internal",
@@ -99,7 +97,7 @@
     "declared peers on airflow_net, mng_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "airflow-statsd-exporter/internal",
@@ -110,7 +108,7 @@
     "declared peers on airflow_net, obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "airflow-triggerer/internal",
@@ -121,7 +119,7 @@
     "declared peers on airflow_net, mng_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "airflow-worker/internal",
@@ -132,7 +130,7 @@
     "declared peers on airflow_net, dev_data_net, mng_data_net, object_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "alertmanager/internal",
@@ -143,21 +141,21 @@
     "declared peers on alertmanager_ingress_net, obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "alertmanager/router/alertmanager",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Keycloak SSO: oauth2-proxy forwardAuth (sso-auth)",
-   "b_access": "Browser UI from server B after SSO login",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser UI from server A after SSO login"
   },
   {
    "id": "alloy/internal",
@@ -168,7 +166,7 @@
     "declared peers on alloy_ingress_net, grafana_pprof_net, obs_net, quality_otlp_net, seaweedfs_s3_metrics_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "alloy/port/${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_GRPC_HOST_PORT:-4317}:${ALLOY_OTLP_GRPC_PORT:-4317}",
@@ -178,15 +176,15 @@
     "hy-home.k8s Alloy/OTel collectors"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface, so only A's own addresses and the k3d networks reach it; the deny from B was observed (NET-W02-H02, NET-W04-H02)",
    "status": "NO_CHANGE",
    "handoff": [],
    "exception": {
     "reason": "LAN OTLP gRPC/HTTP for hy-home.k8s, which reaches HOME by host address (hy-home.k8s ADR-0046)",
-    "scope": "A host address; HYHOME-LAN-GUARD admits only A's own addresses and the k3d networks (NET-W02-H02)",
+    "scope": "B host address; HYHOME-LAN-GUARD admits only B's own addresses and the k3d networks (NET-W02-H02)",
     "lifetime": "while hy-home.k8s sends OTLP by host address",
     "alternative": "Traefik otlp route with source allowlist and bearer"
-   }
+   },
+   "a_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface, so only B's own addresses and the k3d networks reach it; the deny from A was observed (NET-W02-H02, NET-W04-H02)"
   },
   {
    "id": "alloy/port/${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_HTTP_HOST_PORT:-4318}:${ALLOY_OTLP_HTTP_PORT:-4318}",
@@ -196,15 +194,15 @@
     "hy-home.k8s Alloy/OTel collectors"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface, so only A's own addresses and the k3d networks reach it; the deny from B was observed (NET-W02-H02, NET-W04-H02)",
    "status": "NO_CHANGE",
    "handoff": [],
    "exception": {
     "reason": "LAN OTLP gRPC/HTTP for hy-home.k8s, which reaches HOME by host address (hy-home.k8s ADR-0046)",
-    "scope": "A host address; HYHOME-LAN-GUARD admits only A's own addresses and the k3d networks (NET-W02-H02)",
+    "scope": "B host address; HYHOME-LAN-GUARD admits only B's own addresses and the k3d networks (NET-W02-H02)",
     "lifetime": "while hy-home.k8s sends OTLP by host address",
     "alternative": "Traefik otlp route with source allowlist and bearer"
-   }
+   },
+   "a_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface, so only B's own addresses and the k3d networks reach it; the deny from A was observed (NET-W02-H02, NET-W04-H02)"
   },
   {
    "id": "alloy/port/${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_K8S_OTLP_HOST_PORT:-4322}:4322",
@@ -214,29 +212,29 @@
     "hy-home.k8s in-cluster Alloy"
    ],
    "auth": "service credential (bearer k8s_otlp_token)",
-   "b_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface and the port needs the k8s bearer; the deny from Windows .22 was observed (D-WLAN-H02, SPEC-0276 TSK-0038 E10)",
    "status": "NO_CHANGE",
    "handoff": [],
    "exception": {
     "reason": "Authenticated OTLP/HTTP for hy-home.k8s, which reaches HOME by host address (operator decision 2026-12-02, SPEC-0204 TSK-0029)",
-    "scope": "LAN address of A, bearer token required (401 without it)",
+    "scope": "LAN address of B, bearer token required (401 without it)",
     "lifetime": "while hy-home.k8s sends OTLP by host address",
     "alternative": "Traefik otlp route with source allowlist and bearer"
-   }
+   },
+   "a_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface and the port needs the k8s bearer; the deny from Windows .22 was observed (D-WLAN-H02, SPEC-0276 TSK-0038 E10)"
   },
   {
    "id": "alloy/router/alloy",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Keycloak SSO: oauth2-proxy forwardAuth (sso-auth)",
-   "b_access": "Browser UI from server B after SSO login",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser UI from server A after SSO login"
   },
   {
    "id": "backup-sqlite-export/internal",
@@ -247,7 +245,7 @@
     "declared peers on no network (network_mode none)"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "blog-ingestion/internal",
@@ -258,7 +256,7 @@
     "declared peers on blog_export_net, blog_ingestion_metrics_net, n8n_blog_ingest_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "cadvisor/internal",
@@ -269,21 +267,21 @@
     "declared peers on cadvisor_ingress_net, obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "cadvisor/router/cadvisor",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Keycloak SSO: oauth2-proxy forwardAuth (sso-auth)",
-   "b_access": "Browser UI from server B after SSO login",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser UI from server A after SSO login"
   },
   {
    "id": "conftest/internal",
@@ -294,7 +292,7 @@
     "declared peers on no network (network_mode none)"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "crawl4ai-egress/internal",
@@ -305,7 +303,7 @@
     "declared peers on crawl4ai_egress_net, crawl4ai_outbound_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "crawl4ai-gate/internal",
@@ -316,24 +314,24 @@
     "declared peers on crawl4ai_ingress_net, crawl4ai_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "crawl4ai-gate/router/crawl4ai-api",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "Hermes on B (native Windows, CL-HERMES-B)",
-    "OpenClaw on B (CL-OPENCLAW-B)",
+    "Hermes on A (native Windows, CL-HERMES-B)",
+    "OpenClaw on A (CL-OPENCLAW-B)",
     "n8n worker (D-N8N)"
    ],
    "auth": "Per-consumer bearer checked by crawl4ai-gate (SHA-256 list, revocable); POST /crawl only; gateway-machine-chain without retry; upstream crawl4ai_api_token held by the gate only",
-   "b_access": "Crawl API for programs on either host; monitor, token, UI, browser and raw 11235 stay unrouted",
    "status": "HANDOFF",
    "handoff": [
     "D-NET-H01",
     "D-NET-H02"
-   ]
+   ],
+   "a_access": "Crawl API for programs on either host; monitor, token, UI, browser and raw 11235 stay unrouted"
   },
   {
    "id": "crawl4ai/internal",
@@ -344,7 +342,7 @@
     "declared peers on crawl4ai_egress_net, crawl4ai_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "dcgm-exporter/internal",
@@ -355,7 +353,7 @@
     "declared peers on obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "dev-perf-provision/internal",
@@ -366,7 +364,7 @@
     "declared peers on dev_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "dev-pg-exporter/internal",
@@ -377,7 +375,7 @@
     "declared peers on dev_data_net, obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "dev-pg-monitor-provision/internal",
@@ -388,7 +386,7 @@
     "declared peers on dev_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "dev-pg-windows-reader-provision/internal",
@@ -399,7 +397,7 @@
     "declared peers on dev_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "dev-pg/internal",
@@ -410,27 +408,27 @@
     "declared peers on dev_data_net, opsflow_notifier_db_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "dev-pg/port/127.0.0.1:${DEV_PG_HOST_PORT:-25433}:5432",
    "current": "restricted-direct",
    "target": "restricted-direct",
    "consumers": [
-    "developer tools on A"
+    "developer tools on B"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "Windows .22 DBeaver over the owner's SSH tunnel to this loopback publication as read-only win_opsflow_reader on opsflow_dev (DB-A01 passed, SPEC-0276 TSK-0040); no LAN listener until a named app needs the D-WDB route (D-WLAN-H01)",
    "status": "HANDOFF",
    "handoff": [
     "D-WLAN-H01"
    ],
    "exception": {
     "reason": "Host-only development PostgreSQL (POL-0100)",
-    "scope": "loopback 127.0.0.1 on A",
+    "scope": "loopback 127.0.0.1 on B",
     "lifetime": "while development uses it",
     "alternative": "project registration contract endpoints"
-   }
+   },
+   "a_access": "Windows .22 DBeaver over the owner's SSH tunnel to this loopback publication as read-only win_opsflow_reader on opsflow_dev (DB-A01 passed, SPEC-0276 TSK-0040); no LAN listener until a named app needs the D-WDB route (D-WLAN-H01)"
   },
   {
    "id": "dev-platform-provision/internal",
@@ -441,7 +439,7 @@
     "declared peers on dev_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "dev-valkey-exporter/internal",
@@ -452,7 +450,7 @@
     "declared peers on dev_data_net, obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "dev-valkey/internal",
@@ -463,7 +461,7 @@
     "declared peers on dev_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "dozzle/internal",
@@ -474,173 +472,173 @@
     "declared peers on edge_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "dozzle/router/dozzle",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "IP allowlist dozzle-admin-ip (ADMIN_UI_ALLOWED_CIDRS, default includes 192.168.0.0/16) plus Dozzle Keycloak OIDC",
-   "b_access": "Browser log viewer if B is inside ADMIN_UI_ALLOWED_CIDRS",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W02-H01",
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser log viewer if A is inside ADMIN_UI_ALLOWED_CIDRS"
   },
   {
    "id": "file/blog-export.yml/blog-attestation",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "Linux attester on server A (hermes-attester.timer, publisher attest-queue)"
+    "Linux attester on server B (hermes-attester.timer, publisher attest-queue)"
    ],
    "auth": "Source allowlist HOST_LAN_BIND_IP/32 plus bearer",
-   "b_access": "None: server A host only",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
    ],
    "upstream": [
     "http://blog-ingestion:8787"
-   ]
+   ],
+   "a_access": "None: server B host only"
   },
   {
    "id": "file/blog-export.yml/blog-attestation-defer",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "Linux attester on server A (hermes-attester.timer, publisher attest-queue --queue-cursor)"
+    "Linux attester on server B (hermes-attester.timer, publisher attest-queue --queue-cursor)"
    ],
    "auth": "Source allowlist HOST_LAN_BIND_IP/32 plus bearer",
-   "b_access": "None: server A host only",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
    ],
    "upstream": [
     "http://blog-ingestion:8787"
-   ]
+   ],
+   "a_access": "None: server B host only"
   },
   {
    "id": "file/blog-export.yml/blog-attestation-read",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "Linux attester on server A (hermes-attester.timer, publisher attest-queue)"
+    "Linux attester on server B (hermes-attester.timer, publisher attest-queue)"
    ],
    "auth": "Source allowlist HOST_LAN_BIND_IP/32 plus bearer",
-   "b_access": "None: server A host only",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
    ],
    "upstream": [
     "http://blog-ingestion:8787"
-   ]
+   ],
+   "a_access": "None: server B host only"
   },
   {
    "id": "file/blog-export.yml/blog-export-ack",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "blog-data receiver on server B (Windows .22; BlogReceiverSvc after the account split)"
+    "blog-data receiver on server A (Windows .22; BlogReceiverSvc after the account split)"
    ],
    "auth": "Source allowlist BLOG_EXPORT_RECEIVER_IP/32 plus bearer; 16 KiB body",
-   "b_access": "Export ACK: server B only",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
    ],
    "upstream": [
     "http://blog-ingestion:8787"
-   ]
+   ],
+   "a_access": "Export ACK: server A only"
   },
   {
    "id": "file/blog-export.yml/blog-export-read",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "blog-data receiver on server B (Windows .22; BlogReceiverSvc after the account split)"
+    "blog-data receiver on server A (Windows .22; BlogReceiverSvc after the account split)"
    ],
    "auth": "Source allowlist BLOG_EXPORT_RECEIVER_IP/32 plus blog-ingestion bearer",
-   "b_access": "Export list and files: server B only",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
    ],
    "upstream": [
     "http://blog-ingestion:8787"
-   ]
+   ],
+   "a_access": "Export list and files: server A only"
   },
   {
    "id": "file/hermes-webhook.yml/hermes-blog-ingestion-webhook",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "Hermes on server B (native Windows, CL-HERMES-B)"
+    "Hermes on server A (native Windows, CL-HERMES-B)"
    ],
-   "auth": "Source allowlist HERMES_WEBHOOK_SOURCE_IP/32 (server B) plus n8n header auth; POST only. Host A's transitional HOST_LAN_BIND_IP/32 was removed by HERMES-MOVE-H01 (SPEC-0276 TSK-0047)",
-   "b_access": "Research-report webhook from Hermes on B (SPEC-0276 TSK-0036); no sender remains on A",
+   "auth": "Source allowlist HERMES_WEBHOOK_SOURCE_IP/32 (server A) plus n8n header auth; POST only. Host B's transitional HOST_LAN_BIND_IP/32 was removed by HERMES-MOVE-H01 (SPEC-0276 TSK-0047)",
    "status": "HANDOFF",
    "handoff": [
     "HERMES-MOVE-H01"
    ],
-   "upstream": []
+   "upstream": [],
+   "a_access": "Research-report webhook from Hermes on A (SPEC-0276 TSK-0036); no sender remains on B"
   },
   {
    "id": "file/openclaw-otlp.yml/openclaw-otlp",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "OpenClaw on server B"
+    "OpenClaw on server A"
    ],
    "auth": "Source allowlist OPENCLAW_OTLP_SOURCE_IP/32 plus Alloy bearer; POST to three signal paths",
-   "b_access": "OTLP export from OpenClaw on B (TSK-0028)",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
    ],
    "upstream": [
     "http://alloy:4321"
-   ]
+   ],
+   "a_access": "OTLP export from OpenClaw on A (TSK-0028)"
   },
   {
    "id": "file/blog-receiver-otlp.yml/blog-receiver-otlp",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "blog-data receiver on server B (native Windows)"
+    "blog-data receiver on server A (native Windows)"
    ],
-   "auth": "Source allowlist HERMES_OTLP_SOURCE_IP/32 (same host B) plus the Alloy blog_receiver bearer (blog_receiver_signal_token, separate from Hermes's); POST /v1/metrics only on blog-receiver-otlp.<domain>",
-   "b_access": "One OTLP metrics request per run with service.name blog-data-receiver and two gauges (last success time, last outcome); other resources and metrics are dropped (SPEC-0276 TSK-0053)",
+   "auth": "Source allowlist HERMES_OTLP_SOURCE_IP/32 (same host A) plus the Alloy blog_receiver bearer (blog_receiver_signal_token, separate from Hermes's); POST /v1/metrics only on blog-receiver-otlp.<domain>",
    "status": "HANDOFF",
    "handoff": [
     "BLOG-RECEIVER-SIGNAL-H01"
    ],
    "upstream": [
     "http://alloy:4323"
-   ]
+   ],
+   "a_access": "One OTLP metrics request per run with service.name blog-data-receiver and two gauges (last success time, last outcome); other resources and metrics are dropped (SPEC-0276 TSK-0053)"
   },
   {
    "id": "file/hermes-otlp.yml/hermes-otlp",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "Hermes on server B (native Windows, CL-HERMES-B)"
+    "Hermes on server A (native Windows, CL-HERMES-B)"
    ],
    "auth": "Source allowlist HERMES_OTLP_SOURCE_IP/32 plus the Alloy hermes bearer (hermes_otlp_token); POST to three signal paths on hermes-otlp.<domain>",
-   "b_access": "OTLP traces, metrics and logs from Hermes on B (SPEC-0276 TSK-0036); OpenClaw keeps otlp.<domain>",
    "status": "HANDOFF",
    "handoff": [
     "HERMES-MOVE-H01"
    ],
    "upstream": [
     "http://alloy:4320"
-   ]
+   ],
+   "a_access": "OTLP traces, metrics and logs from Hermes on A (SPEC-0276 TSK-0036); OpenClaw keeps otlp.<domain>"
   },
   {
    "id": "firecrawl-api/internal",
@@ -651,7 +649,7 @@
     "declared peers on firecrawl_browser_net, firecrawl_data_net, firecrawl_egress_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "firecrawl-egress/internal",
@@ -662,7 +660,7 @@
     "declared peers on firecrawl_egress_net, firecrawl_outbound_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "firecrawl-gate/internal",
@@ -673,25 +671,25 @@
     "declared peers on firecrawl_api_ingress_net, firecrawl_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "firecrawl-gate/router/firecrawl-api",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "Hermes on B (native Windows, CL-HERMES-B)",
-    "OpenClaw on B (CL-OPENCLAW-B)",
+    "Hermes on A (native Windows, CL-HERMES-B)",
+    "OpenClaw on A (CL-OPENCLAW-B)",
     "n8n worker (D-N8N)"
    ],
    "auth": "Per-consumer expiring bearer checked by firecrawl-gate (SHA-256 list, revocable); POST /v2/search, /v2/scrape, /v2/map, /v2/crawl and the caller's own GET/DELETE /v2/crawl/{id} only; crawl receipts and job owners in the firecrawl_gate schema; gateway-machine-chain without retry",
-   "b_access": "Firecrawl v2 API for programs on either host; v0/v1, admin, agent, browser, parse, batch and raw 3002 stay unrouted",
    "status": "HANDOFF",
    "handoff": [
     "D-FIRE-H01",
     "D-FIRE-H02",
     "D-FIRE-H03"
-   ]
+   ],
+   "a_access": "Firecrawl v2 API for programs on either host; v0/v1, admin, agent, browser, parse, batch and raw 3002 stay unrouted"
   },
   {
    "id": "firecrawl-metrics-proxy/internal",
@@ -702,7 +700,7 @@
     "declared peers on firecrawl_data_net, firecrawl_metrics_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "firecrawl-nuq-postgres/internal",
@@ -713,7 +711,7 @@
     "declared peers on firecrawl_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "firecrawl-playwright/internal",
@@ -724,7 +722,7 @@
     "declared peers on firecrawl_browser_net, firecrawl_egress_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "firecrawl-rabbitmq/internal",
@@ -735,7 +733,7 @@
     "declared peers on firecrawl_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "firecrawl-redis/internal",
@@ -746,7 +744,7 @@
     "declared peers on firecrawl_data_net, firecrawl_inspect_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "flower/internal",
@@ -757,21 +755,21 @@
     "declared peers on airflow_net, flower_ingress_net, mng_data_net, obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "flower/router/flower",
    "current": "inactive-optional",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Keycloak SSO: oauth2-proxy forwardAuth (sso-auth)",
-   "b_access": "Browser UI from server B after SSO login",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser UI from server A after SSO login"
   },
   {
    "id": "gatus/internal",
@@ -782,21 +780,21 @@
     "declared peers on edge_net, keycloak_management_net, mng_data_net, obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "gatus/router/gatus",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Gatus Keycloak OIDC (client home-gatus); /metrics excluded from the route",
-   "b_access": "Status page after OIDC login",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Status page after OIDC login"
   },
   {
    "id": "grafana-db-provision/internal",
@@ -807,7 +805,7 @@
     "declared peers on mng_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "grafana/internal",
@@ -818,22 +816,22 @@
     "declared peers on edge_net, grafana_pprof_net, mng_data_net, obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "grafana/router/grafana",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B",
+    "operator browser on B or A",
     "hy-home.k8s Grafana links"
    ],
    "auth": "Grafana login (Keycloak OIDC)",
-   "b_access": "Browser UI and API with a Grafana token",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser UI and API with a Grafana token"
   },
   {
    "id": "grafana/router/grafana-static",
@@ -843,11 +841,11 @@
     "browsers"
    ],
    "auth": "None for GET/HEAD of favicon and robots",
-   "b_access": "Static assets only",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Static assets only"
   },
   {
    "id": "grafana/router/grafana-static-deny",
@@ -857,11 +855,11 @@
     "none"
    ],
    "auth": "Denied (noop@internal) for other methods",
-   "b_access": "None: deny route",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "None: deny route"
   },
   {
    "id": "k6/internal",
@@ -872,7 +870,7 @@
     "declared peers on obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "kafbat-ui/internal",
@@ -883,21 +881,21 @@
     "declared peers on edge_net, kafbat_ui_metrics_net, kafka_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "kafbat-ui/router/kafka-ui",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Kafbat OAuth (Keycloak)",
-   "b_access": "Browser UI after OAuth login",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser UI after OAuth login"
   },
   {
    "id": "kafka-1/internal",
@@ -908,43 +906,43 @@
     "declared peers on kafka_net, obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "kafka-1/port/127.0.0.1:${KAFKA_EXTERNAL_1_HOST_PORT:-9092}:${KAFKA_EXTERNAL_PORT:-9092}",
    "current": "restricted-direct",
    "target": "restricted-direct",
    "consumers": [
-    "developer tools on A"
+    "developer tools on B"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none",
    "status": "NO_CHANGE",
    "handoff": [],
    "exception": {
     "reason": "Host-only Kafka listener and JMX exporter for local tools",
-    "scope": "loopback 127.0.0.1 on A",
+    "scope": "loopback 127.0.0.1 on B",
     "lifetime": "while local tools use it",
     "alternative": "kafbat-ui route"
-   }
+   },
+   "a_access": "none"
   },
   {
    "id": "kafka-1/port/127.0.0.1:${KAFKA_JMX_EXPORTER_1_HOST_PORT:-19404}:${KAFKA_JMX_EXPORTER_PORT:-9404}",
    "current": "restricted-direct",
    "target": "restricted-direct",
    "consumers": [
-    "developer tools on A"
+    "developer tools on B"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none",
    "status": "NO_CHANGE",
    "handoff": [],
    "exception": {
     "reason": "Host-only Kafka listener and JMX exporter for local tools",
-    "scope": "loopback 127.0.0.1 on A",
+    "scope": "loopback 127.0.0.1 on B",
     "lifetime": "while local tools use it",
     "alternative": "kafbat-ui route"
-   }
+   },
+   "a_access": "none"
   },
   {
    "id": "kafka-exporter/internal",
@@ -955,7 +953,7 @@
     "declared peers on kafka_net, obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "kafka-init/internal",
@@ -966,7 +964,7 @@
     "declared peers on kafka_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "keycloak/internal",
@@ -977,7 +975,7 @@
     "declared peers on edge_net, keycloak_management_net, mng_data_net, obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "keycloak/router/keycloak",
@@ -985,14 +983,14 @@
    "target": "lan-traefik-http",
    "consumers": [
     "every OIDC client",
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Keycloak itself (realm login, admin console)",
-   "b_access": "Login pages, OIDC endpoints and admin console",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Login pages, OIDC endpoints and admin console"
   },
   {
    "id": "loki/internal",
@@ -1003,7 +1001,7 @@
     "declared peers on loki_ingress_net, object_net, obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "loki/port/${HOST_LAN_BIND_IP:-192.168.0.13}:${LOKI_HOST_PORT:-3100}:${LOKI_PORT:-3100}",
@@ -1013,29 +1011,29 @@
     "hy-home.k8s"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface, so only A's own addresses and the k3d networks reach it; the deny from B was observed (NET-W02-H02, NET-W04-H02)",
    "status": "NO_CHANGE",
    "handoff": [],
    "exception": {
     "reason": "LAN Loki for hy-home.k8s log shipping and Grafana there (ADR-0046 there)",
-    "scope": "A host address; HYHOME-LAN-GUARD admits only A's own addresses and the k3d networks (NET-W02-H02)",
+    "scope": "B host address; HYHOME-LAN-GUARD admits only B's own addresses and the k3d networks (NET-W02-H02)",
     "lifetime": "while hy-home.k8s uses host addresses",
     "alternative": "loki route with SSO for browsers; a machine route would need its own credential"
-   }
+   },
+   "a_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface, so only B's own addresses and the k3d networks reach it; the deny from A was observed (NET-W02-H02, NET-W04-H02)"
   },
   {
    "id": "loki/router/loki",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Keycloak SSO: oauth2-proxy forwardAuth (sso-auth)",
-   "b_access": "Browser UI from server B after SSO login",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser UI from server A after SSO login"
   },
   {
    "id": "mailpit/internal",
@@ -1046,57 +1044,57 @@
     "declared peers on mail_net, mailpit_ingress_net, mailpit_metrics_net, opsflow_capture_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "mailpit/port/127.0.0.1:${MAILPIT_SMTP_HOST_PORT:-1025}:${MAILPIT_SMTP_PORT:-1025}",
    "current": "restricted-direct",
    "target": "restricted-direct",
    "consumers": [
-    "local SMTP clients on A"
+    "local SMTP clients on B"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none",
    "status": "NO_CHANGE",
    "handoff": [],
    "exception": {
     "reason": "Host-only SMTP capture and UI",
-    "scope": "loopback 127.0.0.1 on A",
+    "scope": "loopback 127.0.0.1 on B",
     "lifetime": "while local mail tests run",
     "alternative": "mailpit route with SSO"
-   }
+   },
+   "a_access": "none"
   },
   {
    "id": "mailpit/port/127.0.0.1:${MAILPIT_UI_HOST_PORT:-8025}:${MAILPIT_UI_PORT:-8025}",
    "current": "restricted-direct",
    "target": "restricted-direct",
    "consumers": [
-    "local SMTP clients on A"
+    "local SMTP clients on B"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none",
    "status": "NO_CHANGE",
    "handoff": [],
    "exception": {
     "reason": "Host-only SMTP capture and UI",
-    "scope": "loopback 127.0.0.1 on A",
+    "scope": "loopback 127.0.0.1 on B",
     "lifetime": "while local mail tests run",
     "alternative": "mailpit route with SSO"
-   }
+   },
+   "a_access": "none"
   },
   {
    "id": "mailpit/router/mailpit-ui",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Keycloak SSO: oauth2-proxy forwardAuth (sso-auth)",
-   "b_access": "Browser UI from server B after SSO login",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser UI from server A after SSO login"
   },
   {
    "id": "mlflow-db-provision/internal",
@@ -1107,7 +1105,7 @@
     "declared peers on mng_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "mlflow/internal",
@@ -1118,21 +1116,21 @@
     "declared peers on ai_net, mlflow_ingress_net, mng_data_net, object_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "mlflow/router/mlflow",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Keycloak SSO: oauth2-proxy forwardAuth (sso-auth)",
-   "b_access": "Browser UI from server B after SSO login",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser UI from server A after SSO login"
   },
   {
    "id": "mng-pg-exporter/internal",
@@ -1143,7 +1141,7 @@
     "declared peers on mng_data_net, obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "mng-pg-init/internal",
@@ -1154,7 +1152,7 @@
     "declared peers on mng_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "mng-pg-monitor-provision/internal",
@@ -1165,7 +1163,7 @@
     "declared peers on mng_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "mng-pg-windows-reader-provision/internal",
@@ -1176,7 +1174,7 @@
     "declared peers on mng_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "mng-pg/internal",
@@ -1187,27 +1185,27 @@
     "declared peers on mng_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "mng-pg/port/127.0.0.1:${POSTGRES_HOST_PORT:-25432}:${POSTGRES_PORT:-5432}",
    "current": "restricted-direct",
    "target": "restricted-direct",
    "consumers": [
-    "operator tools on A"
+    "operator tools on B"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "Windows .22 DBeaver over the owner's SSH tunnel to this loopback publication as read-only win_ops_reader on the operations databases, keycloak refused (DB-A02 passed, SPEC-0276 TSK-0040); no LAN listener until a named app needs the D-WDB route (D-WLAN-H01)",
    "status": "HANDOFF",
    "handoff": [
     "D-WLAN-H01"
    ],
    "exception": {
     "reason": "Host-only management PostgreSQL for operator tools and restore rehearsal",
-    "scope": "loopback 127.0.0.1 on A",
+    "scope": "loopback 127.0.0.1 on B",
     "lifetime": "standing",
     "alternative": "a D-WDB TLS endpoint for Windows .22 with per-database roles (D-WLAN-H01)"
-   }
+   },
+   "a_access": "Windows .22 DBeaver over the owner's SSH tunnel to this loopback publication as read-only win_ops_reader on the operations databases, keycloak refused (DB-A02 passed, SPEC-0276 TSK-0040); no LAN listener until a named app needs the D-WDB route (D-WLAN-H01)"
   },
   {
    "id": "mng-valkey-exporter/internal",
@@ -1218,7 +1216,7 @@
     "declared peers on mng_data_net, obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "mng-valkey/internal",
@@ -1229,7 +1227,7 @@
     "declared peers on mng_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "mng-valkey/port/${HOST_LAN_BIND_IP:-192.168.0.13}:${VALKEY_MNG_HOST_PORT:-26379}:${VALKEY_PORT:-6379}",
@@ -1240,15 +1238,15 @@
     "RedisInsight"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface, so only A's own addresses and the k3d networks reach it; the deny from B was observed (NET-W02-H02, NET-W04-H02)",
    "status": "NO_CHANGE",
    "handoff": [],
    "exception": {
     "reason": "LAN Valkey for hy-home.k8s valkey-external (ADR-0046 there); ACL users per client",
-    "scope": "A host address; HYHOME-LAN-GUARD admits only A's own addresses and the k3d networks (NET-W02-H02)",
+    "scope": "B host address; HYHOME-LAN-GUARD admits only B's own addresses and the k3d networks (NET-W02-H02)",
     "lifetime": "while hy-home.k8s uses host addresses",
     "alternative": "none for plain TCP; Traefik TCP with TLS SNI would need client TLS"
-   }
+   },
+   "a_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface, so only B's own addresses and the k3d networks reach it; the deny from A was observed (NET-W02-H02, NET-W04-H02)"
   },
   {
    "id": "n8n-sandbox-api/internal",
@@ -1259,7 +1257,7 @@
     "declared peers on n8n_sandbox_net, n8n_sandbox_runner_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "n8n-sandbox-certs/internal",
@@ -1270,7 +1268,7 @@
     "declared peers on no network (network_mode none)"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "n8n-sandbox-runner-1/internal",
@@ -1281,7 +1279,7 @@
     "declared peers on n8n_sandbox_outbound_net, n8n_sandbox_runner_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "n8n-task-runner-worker/internal",
@@ -1292,7 +1290,7 @@
     "declared peers on n8n_worker_runner_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "n8n-worker/internal",
@@ -1303,7 +1301,7 @@
     "declared peers on mng_data_net, n8n_blog_ingest_net, n8n_net, n8n_worker_metrics_net, n8n_worker_runner_net, obs_net, opsflow_capture_net, opsflow_notifier_db_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "n8n/internal",
@@ -1314,21 +1312,21 @@
     "declared peers on edge_net, mng_data_net, n8n_net, n8n_sandbox_net, obs_net, search_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "n8n/router/n8n",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "n8n login; /metrics and the Hermes webhook path excluded",
-   "b_access": "Browser editor and authenticated API; not the A-only Hermes webhook",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser editor and authenticated API; not the A-only Hermes webhook"
   },
   {
    "id": "neo4j/internal",
@@ -1339,21 +1337,21 @@
     "declared peers on edge_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "neo4j/router/neo4j",
    "current": "inactive-optional",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Neo4j login",
-   "b_access": "Browser UI when the graph profile runs",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser UI when the graph profile runs"
   },
   {
    "id": "node-exporter/internal",
@@ -1364,8 +1362,8 @@
     "declared peers on no network (network_mode host)"
    ],
    "auth": "service-level",
-   "b_access": "none",
-   "note": "host network mode; listener bound to the obs_net gateway 10.250.5.1:9100 (observed 2026-11-29)"
+   "note": "host network mode; listener bound to the obs_net gateway 10.250.5.1:9100 (observed 2026-11-29)",
+   "a_access": "none"
   },
   {
    "id": "oauth2-proxy/internal",
@@ -1376,7 +1374,7 @@
     "declared peers on edge_net, mng_data_net, oauth2_proxy_metrics_net, obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "oauth2-proxy/router/oauth2-proxy",
@@ -1386,11 +1384,11 @@
     "every sso-auth route"
    ],
    "auth": "oauth2-proxy sign-in flow (/oauth2)",
-   "b_access": "SSO sign-in and callback for every sso-auth route",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "SSO sign-in and callback for every sso-auth route"
   },
   {
    "id": "ollama-exporter/internal",
@@ -1401,7 +1399,7 @@
     "declared peers on obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "openbao-agent/internal",
@@ -1412,7 +1410,7 @@
     "declared peers on obs_net, secrets_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "openbao/internal",
@@ -1423,22 +1421,22 @@
     "declared peers on edge_net, obs_net, secrets_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "openbao/router/openbao",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B",
+    "operator browser on B or A",
     "hy-home.k8s External Secrets (ADR-0041 there)"
    ],
    "auth": "OpenBao token or OIDC login; backend TLS serverName openbao",
-   "b_access": "UI and API with an OpenBao token",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "UI and API with an OpenBao token"
   },
   {
    "id": "opentofu/internal",
@@ -1449,7 +1447,7 @@
     "declared peers on no network"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "pact-broker-db-provision/internal",
@@ -1460,7 +1458,7 @@
     "declared peers on mng_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "pact-broker/internal",
@@ -1471,25 +1469,25 @@
     "declared peers on mng_data_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "pact-broker/port/127.0.0.1:${PACT_BROKER_HOST_PORT:-19292}:9292",
    "current": "restricted-direct",
    "target": "restricted-direct",
    "consumers": [
-    "contract tests on A"
+    "contract tests on B"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none",
    "status": "NO_CHANGE",
    "handoff": [],
    "exception": {
     "reason": "Host-only Pact Broker",
-    "scope": "loopback 127.0.0.1 on A",
+    "scope": "loopback 127.0.0.1 on B",
     "lifetime": "while contract tests run",
     "alternative": "none"
-   }
+   },
+   "a_access": "none"
   },
   {
    "id": "prometheus/internal",
@@ -1500,21 +1498,21 @@
     "declared peers on blog_ingestion_metrics_net, firecrawl_metrics_net, kafbat_ui_metrics_net, keycloak_management_net, mailpit_metrics_net, n8n_worker_metrics_net, oauth2_proxy_metrics_net, obs_net, prometheus_ingress_net, seaweedfs_metrics_net, seaweedfs_s3_metrics_net, traefik_metrics_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "prometheus/router/prometheus",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Keycloak SSO: oauth2-proxy forwardAuth (sso-auth)",
-   "b_access": "Browser UI from server B after SSO login",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser UI from server A after SSO login"
   },
   {
    "id": "prometheus/router/prometheus-api",
@@ -1524,11 +1522,11 @@
     "hy-home.k8s (secret/platform/prometheus-api)"
    ],
    "auth": "Traefik basicAuth prometheus-api-auth, Basic header only, /api/v1/ only",
-   "b_access": "Query API with the prometheus-api credential",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Query API with the prometheus-api credential"
   },
   {
    "id": "pushgateway/internal",
@@ -1539,21 +1537,21 @@
     "declared peers on obs_net, pushgateway_ingress_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "pushgateway/router/pushgateway",
    "current": "inactive-optional",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Keycloak SSO: oauth2-proxy forwardAuth (sso-auth)",
-   "b_access": "Browser UI from server B after SSO login",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser UI from server A after SSO login"
   },
   {
    "id": "pyroscope/internal",
@@ -1564,39 +1562,39 @@
     "declared peers on obs_net, pyroscope_ingress_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "pyroscope/port/127.0.0.1:${PYROSCOPE_HOST_PORT:-4040}:${PYROSCOPE_PORT:-4040}",
    "current": "restricted-direct",
    "target": "restricted-direct",
    "consumers": [
-    "host programs on A"
+    "host programs on B"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none",
    "status": "NO_CHANGE",
    "handoff": [],
    "exception": {
     "reason": "Host-only profiling ingest for host programs",
-    "scope": "loopback 127.0.0.1 on A",
+    "scope": "loopback 127.0.0.1 on B",
     "lifetime": "while host programs push profiles",
     "alternative": "pyroscope route with SSO"
-   }
+   },
+   "a_access": "none"
   },
   {
    "id": "pyroscope/router/pyroscope",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Keycloak SSO: oauth2-proxy forwardAuth (sso-auth)",
-   "b_access": "Browser UI from server B after SSO login",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser UI from server A after SSO login"
   },
   {
    "id": "qdrant/internal",
@@ -1607,35 +1605,35 @@
     "declared peers on ai_net, edge_net, obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "qdrant/router/qdrant",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Keycloak SSO: oauth2-proxy forwardAuth (sso-auth)",
-   "b_access": "Browser UI from server B after SSO login",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser UI from server A after SSO login"
   },
   {
    "id": "qdrant/router/qdrant-api",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "blog-data on server B"
+    "blog-data on server A"
    ],
    "auth": "Traefik basicAuth qdrant-api-auth plus Qdrant JWT; vault-notes paths only",
-   "b_access": "vault-notes collection, index and point API for blog-data on B (TSK-0129)",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "vault-notes collection, index and point API for blog-data on A (TSK-0129)"
   },
   {
    "id": "redisinsight/internal",
@@ -1646,37 +1644,37 @@
     "declared peers on dev_data_net, firecrawl_inspect_net, mng_data_net, redisinsight_ingress_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "redisinsight/router/redisinsight",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Keycloak SSO: oauth2-proxy forwardAuth (sso-auth)",
-   "b_access": "Browser UI from server B after SSO login",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W02-H01",
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser UI from server A after SSO login"
   },
   {
    "id": "redisinsight/router/redisinsight-static",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Keycloak SSO: oauth2-proxy forwardAuth (sso-auth)",
-   "b_access": "Browser UI from server B after SSO login",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W02-H01",
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser UI from server A after SSO login"
   },
   {
    "id": "registry/internal",
@@ -1687,25 +1685,25 @@
     "declared peers on obs_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "registry/port/127.0.0.1:${REGISTRY_PORT:-5000}:5000",
    "current": "restricted-direct",
    "target": "restricted-direct",
    "consumers": [
-    "docker on A"
+    "docker on B"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none",
    "status": "NO_CHANGE",
    "handoff": [],
    "exception": {
     "reason": "Host-only image registry for local builds",
-    "scope": "loopback 127.0.0.1 on A",
+    "scope": "loopback 127.0.0.1 on B",
     "lifetime": "while local builds push",
     "alternative": "none"
-   }
+   },
+   "a_access": "none"
   },
   {
    "id": "renovate/internal",
@@ -1716,7 +1714,7 @@
     "declared peers on no network"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "restic-offsite/internal",
@@ -1727,7 +1725,7 @@
     "declared peers on restic_offsite_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "restic/internal",
@@ -1738,7 +1736,7 @@
     "declared peers on no network (network_mode none)"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "searxng/internal",
@@ -1749,21 +1747,21 @@
     "declared peers on obs_net, search_net, searxng_ingress_net, searxng_outbound_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "searxng/router/searxng",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Keycloak SSO: oauth2-proxy forwardAuth (sso-auth)",
-   "b_access": "Browser UI from server B after SSO login",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser UI from server A after SSO login"
   },
   {
    "id": "searxng-gate/internal",
@@ -1774,26 +1772,26 @@
     "declared peers on searxng_ingress_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "searxng-gate/router/searxng-api",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "Hermes on B (native Windows, CL-HERMES-B), Basic user hermes",
-    "OpenClaw on B (CL-OPENCLAW-B, Basic user openclaw)",
-    "Claude Code and Codex on A and B (Basic users claude-a, claude-b, codex-a, codex-b, one pooled agents share; D-AGENT J, #1512)",
-    "legacy shared Basic user searxng-api until the B switch to hermes is confirmed (gets the openclaw share)",
+    "Hermes on A (native Windows, CL-HERMES-B), Basic user hermes",
+    "OpenClaw on A (CL-OPENCLAW-B, Basic user openclaw)",
+    "Claude Code and Codex on B and A (Basic users claude-a, claude-b, codex-a, codex-b, one pooled agents share; D-AGENT J, #1512)",
+    "legacy shared Basic user searxng-api until the A switch to hermes is confirmed (gets the openclaw share)",
     "n8n worker only if D-N8N routes it here (D-SEARX-H02, #1508 open)"
    ],
    "auth": "Traefik basicAuth searxng-api-auth (htpasswd INFRA-008, one user per consumer: hermes, openclaw, claude-a, claude-b, codex-a, codex-b) names the consumer for searxng-gate; GET /search only; a global budget of 15/min, burst 6, 3 at once with per-consumer shares hermes 7/min, burst 3, 1 at once, openclaw 4/min, burst 2, 1 at once and the pooled agents 4/min, burst 2, 1 at once (searxng_gate.py, corrected 2026-12-10 v4 §9); a search over either budget waits up to 6 s (4 waiters) before 429 DEFERRED naming the limit (consumer_* or global_*); gateway-machine-chain without retry",
-   "b_access": "Search API for programs on either host; results carry search_status and engine failures by web-access-error/1",
    "status": "HANDOFF",
    "handoff": [
     "NET-W04-H01",
     "D-SEARX-H01"
-   ]
+   ],
+   "a_access": "Search API for programs on either host; results carry search_status and engine failures by web-access-error/1"
   },
   {
    "id": "seaweedfs-buckets/internal",
@@ -1804,7 +1802,7 @@
     "declared peers on object_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "seaweedfs-filer/internal",
@@ -1815,7 +1813,7 @@
     "declared peers on seaweed_internal, seaweedfs_metrics_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "seaweedfs-master/internal",
@@ -1826,7 +1824,7 @@
     "declared peers on seaweed_internal, seaweedfs_metrics_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "seaweedfs-s3/internal",
@@ -1837,7 +1835,7 @@
     "declared peers on edge_net, object_net, seaweed_internal, seaweedfs_s3_metrics_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "seaweedfs-s3/router/s3",
@@ -1848,11 +1846,11 @@
     "hy-home.k8s"
    ],
    "auth": "S3 SigV4 credentials (SeaweedFS identities)",
-   "b_access": "S3 API with a scoped identity",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "S3 API with a scoped identity"
   },
   {
    "id": "seaweedfs-volume/internal",
@@ -1863,7 +1861,7 @@
     "declared peers on seaweed_internal, seaweedfs_metrics_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "tempo/internal",
@@ -1874,7 +1872,7 @@
     "declared peers on object_net, obs_net, tempo_ingress_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "tempo/port/${HOST_LAN_BIND_IP:-192.168.0.13}:${TEMPO_HOST_PORT:-3200}:${TEMPO_PORT:-3200}",
@@ -1884,29 +1882,29 @@
     "hy-home.k8s"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface, so only A's own addresses and the k3d networks reach it; the deny from B was observed (NET-W02-H02, NET-W04-H02)",
    "status": "NO_CHANGE",
    "handoff": [],
    "exception": {
     "reason": "LAN Tempo for hy-home.k8s traces and Kiali (ADR-0009, ADR-0046 there)",
-    "scope": "A host address; HYHOME-LAN-GUARD admits only A's own addresses and the k3d networks (NET-W02-H02)",
+    "scope": "B host address; HYHOME-LAN-GUARD admits only B's own addresses and the k3d networks (NET-W02-H02)",
     "lifetime": "while hy-home.k8s uses host addresses",
     "alternative": "tempo route with SSO for browsers"
-   }
+   },
+   "a_access": "none: HYHOME-LAN-GUARD drops new connections arriving on the LAN interface, so only B's own addresses and the k3d networks reach it; the deny from A was observed (NET-W02-H02, NET-W04-H02)"
   },
   {
    "id": "tempo/router/tempo",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Keycloak SSO: oauth2-proxy forwardAuth (sso-auth)",
-   "b_access": "Browser UI from server B after SSO login",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Browser UI from server A after SSO login"
   },
   {
    "id": "traefik/internal",
@@ -1917,52 +1915,52 @@
     "declared peers on alertmanager_ingress_net, alloy_ingress_net, blog_export_net, cadvisor_ingress_net, crawl4ai_ingress_net, edge_net, flower_ingress_net, loki_ingress_net, mailpit_ingress_net, mlflow_ingress_net, obs_net, prometheus_ingress_net, pushgateway_ingress_net, pyroscope_ingress_net, redisinsight_ingress_net, searxng_ingress_net, tempo_ingress_net, traefik_metrics_net"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "traefik/port/${HOST_LAN_BIND_IP:-192.168.0.13}:${HTTPS_HOST_PORT:-443}:${HTTPS_PORT:-443}",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "browsers and programs on A and B"
+    "browsers and programs on B and A"
    ],
    "auth": "TLS entrypoint; per-route auth",
-   "b_access": "Gateway for every route",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W02-H01",
     "NET-W03-H03",
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Gateway for every route"
   },
   {
    "id": "traefik/port/${HOST_LAN_BIND_IP:-192.168.0.13}:${HTTP_HOST_PORT:-80}:${HTTP_PORT:-80}",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "browsers and programs on A and B"
+    "browsers and programs on B and A"
    ],
    "auth": "TLS entrypoint; per-route auth",
-   "b_access": "Gateway for every route",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W02-H01",
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Gateway for every route"
   },
   {
    "id": "traefik/router/dashboard",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "operator browser on A or B"
+    "operator browser on B or A"
    ],
    "auth": "Traefik basicAuth dashboard-auth",
-   "b_access": "Traefik dashboard (read-only API)",
    "status": "NOT_RUN",
    "handoff": [
     "NET-W04-H01"
-   ]
+   ],
+   "a_access": "Traefik dashboard (read-only API)"
   },
   {
    "id": "wiremock/internal",
@@ -1973,31 +1971,31 @@
     "declared peers on no network"
    ],
    "auth": "service-level",
-   "b_access": "none"
+   "a_access": "none"
   },
   {
    "id": "wiremock/port/127.0.0.1:${WIREMOCK_HOST_PORT:-18088}:8080",
    "current": "restricted-direct",
    "target": "restricted-direct",
    "consumers": [
-    "tests on A"
+    "tests on B"
    ],
    "auth": "service credential (ACL, bearer or none on loopback)",
-   "b_access": "none",
    "status": "NO_CHANGE",
    "handoff": [],
    "exception": {
     "reason": "Host-only HTTP mock for tests",
-    "scope": "loopback 127.0.0.1 on A",
+    "scope": "loopback 127.0.0.1 on B",
     "lifetime": "while tests run",
     "alternative": "none"
-   }
+   },
+   "a_access": "none"
   }
  ],
  "flows": [
   {
    "id": "FL-01",
-   "source": "browser on A or B",
+   "source": "browser on B or A",
    "destination": "traefik websecure 443",
    "protocol": "HTTPS",
    "purpose": "UI and API routes under hy.home.arpa",
@@ -2007,7 +2005,7 @@
   },
   {
    "id": "FL-02",
-   "source": "blog-data Gateway on B (BLOG_EXPORT_RECEIVER_IP)",
+   "source": "blog-data Gateway on A (BLOG_EXPORT_RECEIVER_IP)",
    "destination": "blog-ingestion:8787 via Traefik",
    "protocol": "HTTPS GET/POST",
    "purpose": "Export read and ACK",
@@ -2018,7 +2016,7 @@
   },
   {
    "id": "FL-03",
-   "source": "Host attester on A (HOST_LAN_BIND_IP; stays on A after the Hermes move)",
+   "source": "Host attester on B (HOST_LAN_BIND_IP; stays on B after the Hermes move)",
    "destination": "blog-ingestion via Traefik",
    "protocol": "HTTPS POST/GET",
    "purpose": "Attestation queue and attestations",
@@ -2030,7 +2028,7 @@
   },
   {
    "id": "FL-04",
-   "source": "OpenClaw on B (OPENCLAW_OTLP_SOURCE_IP)",
+   "source": "OpenClaw on A (OPENCLAW_OTLP_SOURCE_IP)",
    "destination": "alloy:4321 via Traefik",
    "protocol": "HTTPS POST OTLP/HTTP",
    "purpose": "Traces, metrics and logs",
@@ -2040,7 +2038,7 @@
   },
   {
    "id": "FL-05",
-   "source": "blog-data on B",
+   "source": "blog-data on A",
    "destination": "qdrant:6333 via Traefik",
    "protocol": "HTTPS",
    "purpose": "vault-notes index and query",
@@ -2050,7 +2048,7 @@
   },
   {
    "id": "FL-06",
-   "source": "hy-home.k8s on A (pods by host address)",
+   "source": "hy-home.k8s on B (pods by host address)",
    "destination": "loki, tempo, alloy OTLP, mng-valkey host ports; openbao, prometheus-api, grafana, s3 via 443",
    "protocol": "HTTP, gRPC, RESP, HTTPS",
    "purpose": "External platform services (hy-home.k8s ADR-0046, aligned by ADR-0049: Argo CD consumes mng-valkey only; dev-valkey stays internal; PostgreSQL is loopback or SSH tunnel with no pg-router or LAN proxy; OpenBao and Prometheus through Traefik 443)",
@@ -2066,8 +2064,8 @@
   },
   {
    "id": "FL-07",
-   "source": "n8n-worker, ollama-exporter, gatus, host programs on A",
-   "destination": "native Ollama on B 192.168.0.22:11434",
+   "source": "n8n-worker, ollama-exporter, gatus, host programs on B",
+   "destination": "native Ollama on A 192.168.0.22:11434",
    "protocol": "HTTP",
    "purpose": "Model inference and its metrics (SPEC-0271); no HOME ollama route",
    "interfaces": [
@@ -2101,7 +2099,7 @@
   },
   {
    "id": "FL-23",
-   "source": "Hermes on B (native Windows, 192.168.0.22)",
+   "source": "Hermes on A (native Windows, 192.168.0.22)",
    "destination": "n8n and Alloy via Traefik",
    "protocol": "HTTPS POST",
    "purpose": "Research-report webhook and Hermes telemetry after the move (SPEC-0276 TSK-0036)",
@@ -2115,14 +2113,14 @@
   {
    "id": "NET-W02-H01",
    "owner": "NET-W02",
-   "item": "B resolves every routed name under hy.home.arpa to A 192.168.0.13 and trusts the gateway CA; confirm the resolver location and that ADMIN_UI_ALLOWED_CIDRS admits B for dozzle, open-notebook and redisinsight",
-   "status": "done (TSK-0002 E09, TSK-0003 E07): LAN DNS on server A; server B default resolution goes through it"
+   "item": "A resolves every routed name under hy.home.arpa to B 192.168.0.13 and trusts the gateway CA; confirm the resolver location and that ADMIN_UI_ALLOWED_CIDRS admits A for dozzle, open-notebook and redisinsight",
+   "status": "done (TSK-0002 E09, TSK-0003 E07): LAN DNS on server B; server A default resolution goes through it"
   },
   {
    "id": "NET-W02-H02",
    "owner": "NET-W02",
-   "item": "Restrict the LAN host ports 3100, 3200, 4317, 4318 and 26379 to A's own addresses and the k3d networks with a DOCKER-USER rule (iptables backend observed), keeping 80 and 443 open to B; record the deny from B",
-   "status": "done (TSK-0002 E09, E10, E13): applied on server A; server B deny observed; the hy-home.k8s Docker-bridge path stays open (no live k8s consumer runs today)"
+   "item": "Restrict the LAN host ports 3100, 3200, 4317, 4318 and 26379 to B's own addresses and the k3d networks with a DOCKER-USER rule (iptables backend observed), keeping 80 and 443 open to A; record the deny from A",
+   "status": "done (TSK-0002 E09, E10, E13): applied on server B; server A deny observed; the hy-home.k8s Docker-bridge path stays open (no live k8s consumer runs today)"
   },
   {
    "id": "NET-W02-H03",
@@ -2140,49 +2138,49 @@
    "id": "NET-W02-H05",
    "owner": "NET-W02",
    "item": "Measure the peer address Traefik sees on each source-allowlisted route (HOST_LAN_BIND_IP, BLOG_EXPORT_RECEIVER_IP, OPENCLAW_OTLP_SOURCE_IP) and confirm the allowlist and rate limit",
-   "status": "closed NO_CHANGE (TSK-0002): access log 2026-11-26 to 2026-11-29 shows 192.168.0.22 on blog-export-read, openclaw-otlp, searxng-api, storybook-mcp and hermes-dashboard, 192.168.0.13 on blog-attestation-read, and the one A request to openclaw-otlp refused with 403; allowlists use the TCP peer (depth 0) and no forwarded headers are trusted"
+   "status": "closed NO_CHANGE (TSK-0002): access log 2026-11-26 to 2026-11-29 shows 192.168.0.22 on blog-export-read, openclaw-otlp, searxng-api, storybook-mcp and hermes-dashboard, 192.168.0.13 on blog-attestation-read, and the one B request to openclaw-otlp refused with 403; allowlists use the TCP peer (depth 0) and no forwarded headers are trusted"
   },
   {
    "id": "NET-W03-H01",
    "owner": "NET-W03",
-   "item": "Hermes on A: searxng loopback or API, ingestion webhook, attestation, alloy 4320 and the Hermes dashboard OIDC client; persist the CA and credential references",
-   "status": "closed NO_CHANGE (TSK-0003): Hermes on A uses loopback SearXNG, Alloy 4320 and crawl4ai, the blog-export attestation routes and its dashboard; TLS verifies through the OS store; no setting changed"
+   "item": "Hermes on B: searxng loopback or API, ingestion webhook, attestation, alloy 4320 and the Hermes dashboard OIDC client; persist the CA and credential references",
+   "status": "closed NO_CHANGE (TSK-0003): Hermes on B uses loopback SearXNG, Alloy 4320 and crawl4ai, the blog-export attestation routes and its dashboard; TLS verifies through the OS store; no setting changed"
   },
   {
    "id": "NET-W03-H02",
    "owner": "NET-W03",
-   "item": "Programs on B: OpenClaw OTLP and any search API use, blog-data export, ACK and qdrant-api; Windows CA trust and credential storage",
-   "status": "done (TSK-0003 E07 and E08, TSK-0004 E04, E06 and E11): OpenClaw OTLP and search, blog-data export and qdrant-api, and the MCP client work from server B with the HOME root CA and the LAN DNS"
+   "item": "Programs on A: OpenClaw OTLP and any search API use, blog-data export, ACK and qdrant-api; Windows CA trust and credential storage",
+   "status": "done (TSK-0003 E07 and E08, TSK-0004 E04, E06 and E11): OpenClaw OTLP and search, blog-data export and qdrant-api, and the MCP client work from server A with the HOME root CA and the LAN DNS"
   },
   {
    "id": "NET-W04-H01",
    "owner": "NET-W04",
-   "item": "From B, open each routed interface and record the expected UI or API answer, the SSO redirect where sso-auth applies, and the refusal of A-only routes",
-   "status": "done (TSK-0004 E05): b-acceptance.ps1 on server B, 63 PASS and 0 FAIL on 2026-11-30, matching the Traefik log"
+   "item": "From A, open each routed interface and record the expected UI or API answer, the SSO redirect where sso-auth applies, and the refusal of A-only routes",
+   "status": "done (TSK-0004 E05): b-acceptance.ps1 on server A, 63 PASS and 0 FAIL on 2026-11-30, matching the Traefik log"
   },
   {
    "id": "NET-W04-H02",
    "owner": "NET-W04",
-   "item": "After NET-W02-H02, record that B cannot reach the restricted direct ports and A-local consumers still can",
-   "status": "done (TSK-0004 E05): from server B only 80 and 443 answer among 16 probed ports"
+   "item": "After NET-W02-H02, record that A cannot reach the restricted direct ports and A-local consumers still can",
+   "status": "done (TSK-0004 E05): from server A only 80 and 443 answer among 16 probed ports"
   },
   {
    "id": "NET-W03-H03",
    "owner": "NET-W03",
-   "item": "Server B: add an NRPT rule sending .hy.home.arpa to 192.168.0.13 after RUN-0111 step 3, retire the per-name hosts lines, and trust the HOME mkcert root CA (SHA-256 25:32:26:DD:37:10:C0:FD:C5:07:E6:F5:28:AF:5A:40:8C:CA:E2:A8:98:89:A8:03:F3:0F:9A:D6:C1:F7:BF:FA, valid to 2036-09-16) per runtime; never copy rootCA-key.pem",
-   "status": "done (TSK-0003 E07): NRPT .hy.home.arpa to 192.168.0.13 on server B, root CA trusted in both Root stores with the recorded fingerprint, hosts lines removed; B resolves through the LAN DNS"
+   "item": "Server A: add an NRPT rule sending .hy.home.arpa to 192.168.0.13 after RUN-0111 step 3, retire the per-name hosts lines, and trust the HOME mkcert root CA (SHA-256 25:32:26:DD:37:10:C0:FD:C5:07:E6:F5:28:AF:5A:40:8C:CA:E2:A8:98:89:A8:03:F3:0F:9A:D6:C1:F7:BF:FA, valid to 2036-09-16) per runtime; never copy rootCA-key.pem",
+   "status": "done (TSK-0003 E07): NRPT .hy.home.arpa to 192.168.0.13 on server A, root CA trusted in both Root stores with the recorded fingerprint, hosts lines removed; A resolves through the LAN DNS"
   },
   {
    "id": "NET-W03-H04",
    "owner": "NET-W03",
-   "item": "OpenClaw on server B: web search did not reach searxng-api on 2026-11-30 after the owner set the provider; confirm the search provider and the RUN-0110 step 7 loopback proxy on B, then record one searxng-api 200 from 192.168.0.22",
+   "item": "OpenClaw on server A: web search did not reach searxng-api on 2026-11-30 after the owner set the provider; confirm the search provider and the RUN-0110 step 7 loopback proxy on A, then record one searxng-api 200 from 192.168.0.22",
    "status": "done (TSK-0004 E11): two OpenClaw searches from 192.168.0.22 got 200 from searxng-api at 02:27 KST on 2026-11-30"
   },
   {
    "id": "D-NET-H01",
    "owner": "D-CLIENT",
    "item": "Move Hermes (and OpenClaw if it crawls) from 127.0.0.1:11235 to https://crawl4ai.hy.home.arpa/crawl with its own gate bearer and verified TLS; after a successful call and a restart with no loopback consumer left, remove crawl4ai-loopback, its 127.0.0.1:11235 publication, crawl4ai_host_net and this row's exception, and update POL-0091. Rollback: restore the loopback service from this revision.",
-   "status": "done (SPEC-0276 TSK-0036): Hermes calls crawl4ai-api from server B; no loopback consumer on A (0 established connections, no forwarder log lines in 24 h, no hermes unit; CL-OPENCLAW-NODE-A uses none); crawl4ai-loopback, its 127.0.0.1:11235 publication and crawl4ai_host_net removed in source 2026-12-06 (SPEC-0276 TSK-0036, owner approval); live removal after 2026-12-07 10:08 KST"
+   "status": "done (SPEC-0276 TSK-0036): Hermes calls crawl4ai-api from server A; no loopback consumer on B (0 established connections, no forwarder log lines in 24 h, no hermes unit; CL-OPENCLAW-NODE-A uses none); crawl4ai-loopback, its 127.0.0.1:11235 publication and crawl4ai_host_net removed in source 2026-12-06 (SPEC-0276 TSK-0036, owner approval); live removal after 2026-12-07 10:08 KST"
   },
   {
    "id": "D-NET-H02",
@@ -2194,7 +2192,7 @@
    "id": "D-SEARX-H01",
    "owner": "D-CLIENT",
    "item": "Move Hermes from 127.0.0.1:8890 to searxng-api: base URL https://searxng.hy.home.arpa without /search, since Hermes appends /search itself; preemptive Basic with its own htpasswd user (the owner adds hermes and openclaw users to INFRA-008 so each has its own gate budget); HOME CA trusted; first-stage deadline 15 s. Consume search_status (SUCCEEDED, PARTIAL_SUCCESS, NO_RESULTS) and web-access-error/1: only upstream_engine failures and TRANSIENT_NETWORK may move to the next search stage; NO_RESULTS, AUTH_*, POLICY_DENIED and DEFERRED never do. After a successful call and a restart with no loopback consumer left, remove the 127.0.0.1:8890 publication and this row's exception and update POL-0110. Rollback: restore SEARXNG_URL=http://127.0.0.1:8890 while the publication remains.",
-   "status": "done (SPEC-0276 TSK-0043 E06, E07): Hermes uses searxng-api as user hermes and OpenClaw as openclaw from server B; the legacy searxng-api user was removed 2026-12-06 02:39 UTC; the 127.0.0.1:8890 publication is removed in source 2026-12-06 (SPEC-0276 TSK-0036, owner approval); live removal after 2026-12-07 10:08 KST"
+   "status": "done (SPEC-0276 TSK-0043 E06, E07): Hermes uses searxng-api as user hermes and OpenClaw as openclaw from server A; the legacy searxng-api user was removed 2026-12-06 02:39 UTC; the 127.0.0.1:8890 publication is removed in source 2026-12-06 (SPEC-0276 TSK-0036, owner approval); live removal after 2026-12-07 10:08 KST"
   },
   {
    "id": "D-SEARX-H02",
@@ -2229,48 +2227,48 @@
   {
    "id": "BLOG-RECEIVER-SIGNAL-H01",
    "owner": "D-CLIENT",
-   "item": "Live order for the blog-data receiver run signal (blog-data SPEC-0169 WU-0002): the owner creates secrets/observability/alloy/blog_receiver_signal_token.txt with a random token, recreates alloy, Traefik loads the dynamic file, the owner hands the token to blog-data through the owner channel after the Windows account split, and blog-data sets signal_url=https://blog-receiver-otlp.<DEFAULT_URL>/v1/metrics and signal_token_file on B. Rollback: delete the route file and the receiver block, recreate alloy.",
-   "status": "open: applied live on Linux .13 2026-12-09 (Alloy blog_receiver, Traefik blog-receiver-otlp) and B token placed by the owner; first signal 2026-12-10 00:42 KST (SPEC-0276 TSK-0053 E28, E30); a signal every 15 minutes observed (24 in the 6 hours to 2026-12-11 00:24 KST, SPEC-0276 TSK-0049 E06). Open: the token rotation at the BlogReceiverSvc switch and the first natural Export (blog-data)"
+   "item": "Live order for the blog-data receiver run signal (blog-data SPEC-0169 WU-0002): the owner creates secrets/observability/alloy/blog_receiver_signal_token.txt with a random token, recreates alloy, Traefik loads the dynamic file, the owner hands the token to blog-data through the owner channel after the Windows account split, and blog-data sets signal_url=https://blog-receiver-otlp.<DEFAULT_URL>/v1/metrics and signal_token_file on A. Rollback: delete the route file and the receiver block, recreate alloy.",
+   "status": "open: applied live on Linux .13 2026-12-09 (Alloy blog_receiver, Traefik blog-receiver-otlp) and A token placed by the owner; first signal 2026-12-10 00:42 KST (SPEC-0276 TSK-0053 E28, E30); a signal every 15 minutes observed (24 in the 6 hours to 2026-12-11 00:24 KST, SPEC-0276 TSK-0049 E06). Open: the token rotation at the BlogReceiverSvc switch and the first natural Export (blog-data)"
   },
   {
    "id": "HERMES-MOVE-H01",
    "owner": "D-CLIENT",
-   "item": "Cut Hermes over to CL-HERMES-B on native Windows: OTLP to https://hermes-otlp.hy.home.arpa with the Alloy hermes bearer; research webhook https://n8n.hy.home.arpa/webhook/hermes-blog-ingestion with its header secret and an address policy for 192.168.0.13; search via searxng-api, crawl via crawl4ai-api, Firecrawl via firecrawl-api with per-consumer credentials; HOME CA in the Python runtime. After a verified run, stop hermes-gateway on A, drain or move A's research-report outbox, remove HOST_LAN_BIND_IP from hermes-webhook-source, and remove the loopback publications 127.0.0.1:8890, 127.0.0.1:4320 and 127.0.0.1:11235 with their ledger rows and tests.",
-   "status": "open: only the HOST_LAN_BIND_IP removal from hermes-webhook-source remains, in draft PR #1506 (live on merge, owner approval; SPEC-0276 TSK-0047). Done: the loopback publications 127.0.0.1:8890, 127.0.0.1:4320 and 127.0.0.1:11235 are removed in source 2026-12-06 (SPEC-0276 TSK-0036, live after 2026-12-07 10:08 KST); A's frozen hermes_research.prom and the hermes-gateway drop-in were deleted by the owner 2026-12-06; A's outbox is empty (TSK-0036 E07)"
+   "item": "Cut Hermes over to CL-HERMES-B on native Windows: OTLP to https://hermes-otlp.hy.home.arpa with the Alloy hermes bearer; research webhook https://n8n.hy.home.arpa/webhook/hermes-blog-ingestion with its header secret and an address policy for 192.168.0.13; search via searxng-api, crawl via crawl4ai-api, Firecrawl via firecrawl-api with per-consumer credentials; HOME CA in the Python runtime. After a verified run, stop hermes-gateway on B, drain or move B's research-report outbox, remove HOST_LAN_BIND_IP from hermes-webhook-source, and remove the loopback publications 127.0.0.1:8890, 127.0.0.1:4320 and 127.0.0.1:11235 with their ledger rows and tests.",
+   "status": "open: only the HOST_LAN_BIND_IP removal from hermes-webhook-source remains, in draft PR #1506 (live on merge, owner approval; SPEC-0276 TSK-0047). Done: the loopback publications 127.0.0.1:8890, 127.0.0.1:4320 and 127.0.0.1:11235 are removed in source 2026-12-06 (SPEC-0276 TSK-0036, live after 2026-12-07 10:08 KST); B's frozen hermes_research.prom and the hermes-gateway drop-in were deleted by the owner 2026-12-06; B's outbox is empty (TSK-0036 E07)"
   },
   {
    "id": "HERMES-MOVE-H02",
    "owner": "D-CLIENT",
-   "item": "Retire the Hermes dashboard on A: stop and disable hyhome-hermes-dashboard, remove its systemd unit and EnvironmentFile entry, and delete its Keycloak OIDC client; the Traefik route hermes.yml is already removed (SPEC-0276 TSK-0036).",
-   "status": "done (SPEC-0276 TSK-0036 E05): the owner removed the dashboard unit and its Keycloak client; the unit and port 9119 are gone on A"
+   "item": "Retire the Hermes dashboard on B: stop and disable hyhome-hermes-dashboard, remove its systemd unit and EnvironmentFile entry, and delete its Keycloak OIDC client; the Traefik route hermes.yml is already removed (SPEC-0276 TSK-0036).",
+   "status": "done (SPEC-0276 TSK-0036 E05): the owner removed the dashboard unit and its Keycloak client; the unit and port 9119 are gone on B"
   },
   {
    "id": "D-WLAN-H01",
    "owner": "D-WDB",
-   "item": "Give Windows .22 TLS access to dev-pg (opsflow_dev) and mng-pg (airflow, app_db, keycloak, mlflow, n8n, pact_broker, sonarqube, superset) with roles per database and action, and accept real SQL (DB-A01, DB-A02). Observed 2026-12-05 on A: both publish only 127.0.0.1 (25433, 25432); ssl is off; pg_hba trusts only in-container loopback and uses scram-sha-256 for every other host; no LAN listener exists on 5432, 25432 or 25433. Do not put a TCP catch-all on 443; a dedicated entrypoint or publication needs its exact LAN IP, port, allowed source and guard position. Outcome 2026-12-06: the owner chose the SSH tunnel to the loopback publications for DBeaver; DB-A01 (dev-pg opsflow_dev) and DB-A02 (mng-pg operations databases, keycloak refused) passed with read-only logins win_opsflow_reader and win_ops_reader (SPEC-0276 TSK-0040 E10, E12; AC-0043 accepted). The LAN TCP database route stays unpublished until a named app needs it (TSK-0040)",
+   "item": "Give Windows .22 TLS access to dev-pg (opsflow_dev) and mng-pg (airflow, app_db, keycloak, mlflow, n8n, pact_broker, sonarqube, superset) with roles per database and action, and accept real SQL (DB-A01, DB-A02). Observed 2026-12-05 on B: both publish only 127.0.0.1 (25433, 25432); ssl is off; pg_hba trusts only in-container loopback and uses scram-sha-256 for every other host; no LAN listener exists on 5432, 25432 or 25433. Do not put a TCP catch-all on 443; a dedicated entrypoint or publication needs its exact LAN IP, port, allowed source and guard position. Outcome 2026-12-06: the owner chose the SSH tunnel to the loopback publications for DBeaver; DB-A01 (dev-pg opsflow_dev) and DB-A02 (mng-pg operations databases, keycloak refused) passed with read-only logins win_opsflow_reader and win_ops_reader (SPEC-0276 TSK-0040 E10, E12; AC-0043 accepted). The LAN TCP database route stays unpublished until a named app needs it (TSK-0040)",
    "status": "closed: DB-A01 and DB-A02 met over the owner's SSH tunnel; LAN TCP route deferred to named future apps"
   },
   {
    "id": "D-WLAN-H02",
    "owner": "NET-W04",
-   "item": "On Windows .22 with the current main: run b-acceptance.ps1 (route-matched refusals only), check that Resolve-DnsName answers each registered name with 192.168.0.13 and that the HOME root CA validates the served chain, and record that 4322 is refused from B like 3100, 3200, 4317, 4318 and 26379; positive work with real credentials stays with each consumer's track",
+   "item": "On Windows .22 with the current main: run b-acceptance.ps1 (route-matched refusals only), check that Resolve-DnsName answers each registered name with 192.168.0.13 and that the HOME root CA validates the served chain, and record that 4322 is refused from A like 3100, 3200, 4317, 4318 and 26379; positive work with real credentials stays with each consumer's track",
    "status": "done (SPEC-0276 TSK-0038 E10): the owner ran b-acceptance.ps1 of main e0091c5d7 on Windows .22, 70 PASS and 0 FAIL, including DNS answers, the served chain against the HOME root CA, route-matched refusals and the refused LAN ports 3100, 3200, 4317, 4318, 4322 and 26379"
   }
  ],
  "outside_owner": [
   {
-   "listener": "*:6443, *:10250, udp 0.0.0.0:8472 on A",
+   "listener": "*:6443, *:10250, udp 0.0.0.0:8472 on B",
    "owner": "hy-home.k8s (k3s/k3d API, kubelet, flannel VXLAN)",
-   "note": "Not declared in this repository; recorded so the A host inventory is complete"
+   "note": "Not declared in this repository; recorded so the B host inventory is complete"
   },
   {
-   "listener": "0.0.0.0:22 and [::]:22 on A",
+   "listener": "0.0.0.0:22 and [::]:22 on B",
    "owner": "host operator (SSH)",
    "note": "Not a Compose interface"
   },
   {
    "listener": "127.0.0.1:5353 (dnsmasq-hy-home, loopback) and 192.168.0.13:53 after RUN-0111 (dnsmasq-hy-home-lan)",
-   "owner": "server A host operator; configs in infra/01-gateway/lan-access",
+   "owner": "server B host operator; configs in infra/01-gateway/lan-access",
    "note": "Answers only hy.home.arpa"
   }
  ],
@@ -2278,25 +2276,25 @@
   {
    "id": "CL-HERMES-A",
    "program": "Hermes Agent v0.23.5 (stable)",
-   "host": "A",
+   "host": "B",
    "account": "hyunyoun",
-   "runtime": "Retired: Hermes runs on server B as CL-HERMES-B (SPEC-0276 TSK-0036). No hermes systemd user unit remains on A (checked 2026-12-06); the loopback publications it used (127.0.0.1:8890, 127.0.0.1:4320, 127.0.0.1:11235) are removed in source 2026-12-06 (SPEC-0276 TSK-0036, owner approval); live removal after 2026-12-07 10:08 KST",
+   "runtime": "Retired: Hermes runs on server A as CL-HERMES-B (SPEC-0276 TSK-0036). No hermes systemd user unit remains on B (checked 2026-12-06); the loopback publications it used (127.0.0.1:8890, 127.0.0.1:4320, 127.0.0.1:11235) are removed in source 2026-12-06 (SPEC-0276 TSK-0036, owner approval); live removal after 2026-12-07 10:08 KST",
    "trust": "OS store /etc/ssl/certs (mkcert root installed); verified by curl and the bundled Python 3.14 ssl",
    "dns": "/etc/hosts and the loopback dnsmasq on 127.0.0.1:5353",
    "credentials": "names only, in ~/.hermes/.env (not read): SearXNG, Alloy OTLP bearer, blog-ingestion bearers, dashboard OIDC client",
    "uses": [],
-   "external": "Model providers: default openai-api, fallbacks anthropic and nous (cloud, not changed); a custom provider at http://192.168.0.22:11434/v1 (native Ollama on B, OpenAI-compatible path, direct A to B per SPEC-0271): /api/tags and a gemma4:e2b chat answered; MCP servers: none configured",
+   "external": "Model providers: default openai-api, fallbacks anthropic and nous (cloud, not changed); a custom provider at http://192.168.0.22:11434/v1 (native Ollama on A, OpenAI-compatible path, direct B to A per SPEC-0271): /api/tags and a gemma4:e2b chat answered; MCP servers: none configured",
    "owner": "@buenhyden (host install); NET-W03-H01"
   },
   {
    "id": "CL-HERMES-B",
-   "program": "Hermes Agent with the research-report plugin (native Windows); running: OTLP and gate traffic observed on 2026-12-05/06 (SPEC-0276 TSK-0047); the 2026-12-10 research runs failed on the Windows host before reaching Linux (SPEC-0276 TSK-0053 E32), recovery in TSK-0047 stage 2; installed version not observed from A",
-   "host": "B",
+   "program": "Hermes Agent with the research-report plugin (native Windows); running: OTLP and gate traffic observed on 2026-12-05/06 (SPEC-0276 TSK-0047); the 2026-12-10 research runs failed on the Windows host before reaching Linux (SPEC-0276 TSK-0053 E32), recovery in TSK-0047 stage 2; installed version not observed from B",
+   "host": "A",
    "account": "not recorded",
    "runtime": "native Windows (SPEC-0276 TSK-0036); service manager not observed",
    "trust": "Windows Root store with the HOME root CA (NET-W03-H03); the Python runtime must use it",
    "dns": "NRPT .hy.home.arpa to 192.168.0.13 (NET-W03-H03)",
-   "credentials": "names only, on B (not read): Alloy hermes OTLP bearer, n8n research webhook header and address policy, SearXNG Basic user, crawl4ai and firecrawl gate bearers",
+   "credentials": "names only, on A (not read): Alloy hermes OTLP bearer, n8n research webhook header and address policy, SearXNG Basic user, crawl4ai and firecrawl gate bearers",
    "uses": [
     {
      "interface": "file/hermes-otlp.yml/hermes-otlp",
@@ -2329,36 +2327,36 @@
      "evidence": "owner-approved authenticated retest 2026-12-07 05:01:36 UTC: one request, HTTP 200, diagnostic 22d4b1e8f7354bf6b3661221ef147a9b matched on both sides (SPEC-0276 TSK-0036 E32)"
     }
    ],
-   "external": "Local Ollama on B at http://127.0.0.1:11434 (SPEC-0271), replacing the A-to-B call; MCP servers: none recorded"
+   "external": "Local Ollama on A at http://127.0.0.1:11434 (SPEC-0271), replacing the A-to-B call; MCP servers: none recorded"
   },
   {
    "id": "CL-OPENCLAW-NODE-A",
    "program": "OpenClaw 2026.11.5 node host",
-   "host": "A",
+   "host": "B",
    "account": "hyunyoun",
    "runtime": "systemd user unit openclaw-node: node run --host 127.0.0.1 --port 18789 --no-tls; gateway.mode remote",
    "trust": "NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt in the unit",
-   "dns": "as server A",
+   "dns": "as server B",
    "credentials": "gateway token in ~/.openclaw/openclaw.json (not printed)",
    "uses": [],
-   "external": "Ollama provider baseUrl http://192.168.0.22:11434 with api ollama (native /api/chat, no /v1, as OpenClaw documents); models gemma4:e2b and bonsai-2:9b-q2_0 present on B",
+   "external": "Ollama provider baseUrl http://192.168.0.22:11434 with api ollama (native /api/chat, no /v1, as OpenClaw documents); models gemma4:e2b and bonsai-2:9b-q2_0 present on A",
    "owner": "@buenhyden"
   },
   {
    "id": "CL-OPENCLAW-B",
-   "program": "OpenClaw gateway on server B",
-   "host": "B",
+   "program": "OpenClaw gateway on server A",
+   "host": "A",
    "account": "not observed",
    "runtime": "not observed (Windows native or WSL unknown)",
    "trust": "HOME root CA in CurrentUser and LocalMachine Root (SHA-1 D52C07158497B798CF8A84CF7826E47EA72B6D62)",
    "dns": "NRPT .hy.home.arpa to the LAN DNS 192.168.0.13 (2026-11-30); hosts lines removed",
-   "credentials": "OTLP bearer on B (not read)",
+   "credentials": "OTLP bearer on A (not read)",
    "uses": [
     {
      "interface": "file/openclaw-otlp.yml/openclaw-otlp",
      "function": "OTLP traces, metrics and logs to Alloy",
      "status": "VERIFIED",
-     "evidence": "980 x 200 and 101 x 401 from 192.168.0.22; one A request refused 403; Traefik access log 2026-11-26 to 2026-11-29 (TSK-0002 E03); Alloy receiver otlp.openclaw accepted about 4,268 spans in 24 h (2026-11-30)"
+     "evidence": "980 x 200 and 101 x 401 from 192.168.0.22; one B request refused 403; Traefik access log 2026-11-26 to 2026-11-29 (TSK-0002 E03); Alloy receiver otlp.openclaw accepted about 4,268 spans in 24 h (2026-11-30)"
     },
     {
      "interface": "searxng-gate/router/searxng-api",
@@ -2367,18 +2365,18 @@
      "evidence": "11 x 2xx from 192.168.0.22 on 2026-11-26 to 2026-11-29 (TSK-0002 E03); 2 x 200 for OpenClaw news searches at 02:27 KST on 2026-11-30 (TSK-0004 E11)"
     }
    ],
-   "external": "Local Ollama on B at http://127.0.0.1:11434 (SPEC-0271); not observable from A",
+   "external": "Local Ollama on A at http://127.0.0.1:11434 (SPEC-0271); not observable from B",
    "owner": "@buenhyden; client steps NET-W03-H02 to H04 done (TSK-0003, TSK-0004)"
   },
   {
    "id": "CL-BLOGDATA-B",
-   "program": "blog-data Gateway and Obsidian plugin on server B",
-   "host": "B",
+   "program": "blog-data Gateway and Obsidian plugin on server A",
+   "host": "A",
    "account": "not observed",
    "runtime": "not observed",
    "trust": "HOME root CA in CurrentUser and LocalMachine Root (SHA-1 D52C07158497B798CF8A84CF7826E47EA72B6D62)",
    "dns": "NRPT .hy.home.arpa to the LAN DNS 192.168.0.13 (2026-11-30); hosts lines removed",
-   "credentials": "blog-export bearer, qdrant-api Basic and vault-notes r and rw tokens on B (not read)",
+   "credentials": "blog-export bearer, qdrant-api Basic and vault-notes r and rw tokens on A (not read)",
    "uses": [
     {
      "interface": "file/blog-export.yml/blog-export-read",
@@ -2396,21 +2394,21 @@
      "interface": "qdrant/router/qdrant-api",
      "function": "vault-notes index and query",
      "status": "VERIFIED",
-     "evidence": "TSK-0129 E16 (wrong Basic 401, r token PUT 403, rw token PUT 200) on 2026-11-28; A refused 403 on 2026-11-30; index update from 192.168.0.22 on 2026-11-30: GET 200, POST 200 x15, PUT 200 x25 (TSK-0004 E06)"
+     "evidence": "TSK-0129 E16 (wrong Basic 401, r token PUT 403, rw token PUT 200) on 2026-11-28; B refused 403 on 2026-11-30; index update from 192.168.0.22 on 2026-11-30: GET 200, POST 200 x15, PUT 200 x25 (TSK-0004 E06)"
     }
    ],
-   "external": "Local Ollama on B for embeddings (SPEC-0271)",
+   "external": "Local Ollama on A for embeddings (SPEC-0271)",
    "owner": "@buenhyden"
   },
   {
    "id": "CL-CLAUDE-A",
-   "program": "Claude Code on server A (package lettering B)",
-   "host": "A",
+   "program": "Claude Code on server B",
+   "host": "B",
    "account": "not recorded",
    "runtime": "not observed",
-   "trust": "HOME root CA (OS store on A)",
+   "trust": "HOME root CA (OS store on B)",
    "dns": "/etc/hosts and the loopback dnsmasq on 127.0.0.1:5353",
-   "credentials": "names only, consumer `claude-b` (created 2026-12-07 03:18–03:19 UTC): SearXNG Basic user, Firecrawl and Crawl4AI gate bearers; $HOME/.config/hy-home/agent-credentials on A (not read)",
+   "credentials": "names only, consumer `claude-b` (created 2026-12-07 03:18–03:19 UTC): SearXNG Basic user, Firecrawl and Crawl4AI gate bearers; $HOME/.config/hy-home/agent-credentials on B (not read)",
    "uses": [
     {
      "interface": "searxng-gate/router/searxng-api",
@@ -2436,13 +2434,13 @@
   },
   {
    "id": "CL-CODEX-A",
-   "program": "Codex on server A (package lettering B)",
-   "host": "A",
+   "program": "Codex on server B",
+   "host": "B",
    "account": "not recorded",
    "runtime": "not observed",
-   "trust": "HOME root CA (OS store on A)",
+   "trust": "HOME root CA (OS store on B)",
    "dns": "/etc/hosts and the loopback dnsmasq on 127.0.0.1:5353",
-   "credentials": "names only, consumer `codex-b` (created 2026-12-07 03:18–03:19 UTC): SearXNG Basic user, Firecrawl and Crawl4AI gate bearers; $HOME/.config/hy-home/agent-credentials on A (not read)",
+   "credentials": "names only, consumer `codex-b` (created 2026-12-07 03:18–03:19 UTC): SearXNG Basic user, Firecrawl and Crawl4AI gate bearers; $HOME/.config/hy-home/agent-credentials on B (not read)",
    "uses": [
     {
      "interface": "searxng-gate/router/searxng-api",
@@ -2465,13 +2463,13 @@
   },
   {
    "id": "CL-CLAUDE-B",
-   "program": "Claude Code on server B (package lettering A)",
-   "host": "B",
+   "program": "Claude Code on server A",
+   "host": "A",
    "account": "not recorded",
    "runtime": "not observed",
    "trust": "HOME root CA (Windows Root store, NET-W03-H03)",
    "dns": ".hy.home.arpa through the LAN DNS on 192.168.0.13",
-   "credentials": "names only, consumer `claude-a` (created 2026-12-07 03:18–03:19 UTC): SearXNG Basic user, Firecrawl and Crawl4AI gate bearers; copied by the owner to a current-user-only folder on B by scp 2026-12-07, A copy deleted (SPEC-0276 TSK-0048 E15) (not read)",
+   "credentials": "names only, consumer `claude-a` (created 2026-12-07 03:18–03:19 UTC): SearXNG Basic user, Firecrawl and Crawl4AI gate bearers; copied by the owner to a current-user-only folder on A by scp 2026-12-07, B copy deleted (SPEC-0276 TSK-0048 E15) (not read)",
    "uses": [
     {
      "interface": "searxng-gate/router/searxng-api",
@@ -2494,13 +2492,13 @@
   },
   {
    "id": "CL-CODEX-B",
-   "program": "Codex on server B (package lettering A)",
-   "host": "B",
+   "program": "Codex on server A",
+   "host": "A",
    "account": "not recorded",
    "runtime": "not observed",
    "trust": "HOME root CA (Windows Root store, NET-W03-H03)",
    "dns": ".hy.home.arpa through the LAN DNS on 192.168.0.13",
-   "credentials": "names only, consumer `codex-a` (created 2026-12-07 03:18–03:19 UTC): SearXNG Basic user, Firecrawl and Crawl4AI gate bearers; copied by the owner to a current-user-only folder on B by scp 2026-12-07, A copy deleted (SPEC-0276 TSK-0048 E15) (not read)",
+   "credentials": "names only, consumer `codex-a` (created 2026-12-07 03:18–03:19 UTC): SearXNG Basic user, Firecrawl and Crawl4AI gate bearers; copied by the owner to a current-user-only folder on A by scp 2026-12-07, B copy deleted (SPEC-0276 TSK-0048 E15) (not read)",
    "uses": [
     {
      "interface": "searxng-gate/router/searxng-api",
@@ -2543,8 +2541,8 @@
     "owner": "hy-home.docker on Linux .13"
    },
    "endpoints": {
-    "windows-b-lan": "https://searxng.${DEFAULT_URL}/search (Traefik 443)",
-    "linux-a-host": "https://searxng.${DEFAULT_URL}/search via /etc/hosts to .13 (no container DNS)",
+    "windows-a-lan": "https://searxng.${DEFAULT_URL}/search (Traefik 443)",
+    "linux-b-host": "https://searxng.${DEFAULT_URL}/search via /etc/hosts to .13 (no container DNS)",
     "docker-internal": "none: peers on searxng_ingress_net cannot set the consumer header; n8n only through the route if D-N8N #1508 is applied"
    },
    "protocol": "HTTP API (JSON results with search_status, web-access-error/1)",
@@ -2593,8 +2591,8 @@
     "owner": "hy-home.docker on Linux .13"
    },
    "endpoints": {
-    "windows-b-lan": "https://firecrawl.${DEFAULT_URL}/v2/ (Traefik 443)",
-    "linux-a-host": "https://firecrawl.${DEFAULT_URL}/v2/ via /etc/hosts to .13",
+    "windows-a-lan": "https://firecrawl.${DEFAULT_URL}/v2/ (Traefik 443)",
+    "linux-b-host": "https://firecrawl.${DEFAULT_URL}/v2/ via /etc/hosts to .13",
     "docker-internal": "http://firecrawl-gate:8080 for peers on firecrawl_api_ingress_net only"
    },
    "protocol": "HTTP API (Firecrawl v2 subset)",
@@ -2649,8 +2647,8 @@
     "owner": "hy-home.docker on Linux .13"
    },
    "endpoints": {
-    "windows-b-lan": "https://crawl4ai.${DEFAULT_URL}/crawl (Traefik 443)",
-    "linux-a-host": "https://crawl4ai.${DEFAULT_URL}/crawl via /etc/hosts to .13",
+    "windows-a-lan": "https://crawl4ai.${DEFAULT_URL}/crawl (Traefik 443)",
+    "linux-b-host": "https://crawl4ai.${DEFAULT_URL}/crawl via /etc/hosts to .13",
     "docker-internal": "http://crawl4ai-gate:8080 for peers on crawl4ai_ingress_net only"
    },
    "protocol": "HTTP API",
@@ -2700,7 +2698,7 @@
     "owner": "hy-home.docker on Linux .13"
    },
    "endpoints": {
-    "windows-b-lan": "https://n8n.${DEFAULT_URL}/webhook/hermes-blog-ingestion (Traefik 443)"
+    "windows-a-lan": "https://n8n.${DEFAULT_URL}/webhook/hermes-blog-ingestion (Traefik 443)"
    },
    "protocol": "HTTP webhook (blog-data ingestion-v1)",
    "auth": {
@@ -2746,7 +2744,7 @@
     "owner": "hy-home.docker on Linux .13 (Gateway deployment and backup)"
    },
    "endpoints": {
-    "windows-b-lan": "https://blog-export.${DEFAULT_URL}/v1/exports (Traefik 443)"
+    "windows-a-lan": "https://blog-export.${DEFAULT_URL}/v1/exports (Traefik 443)"
    },
    "protocol": "HTTP API",
    "auth": {
@@ -2792,7 +2790,7 @@
     "owner": "hy-home.docker on Linux .13"
    },
    "endpoints": {
-    "windows-b-lan": "https://blog-export.${DEFAULT_URL}/v1/exports/{id}/acks (Traefik 443)"
+    "windows-a-lan": "https://blog-export.${DEFAULT_URL}/v1/exports/{id}/acks (Traefik 443)"
    },
    "protocol": "HTTP API",
    "auth": {
@@ -2838,7 +2836,7 @@
     "owner": "hy-home.docker on Linux .13"
    },
    "endpoints": {
-    "windows-b-lan": "https://blog-receiver-otlp.${DEFAULT_URL}/v1/metrics (Traefik 443 to alloy:4323)"
+    "windows-a-lan": "https://blog-receiver-otlp.${DEFAULT_URL}/v1/metrics (Traefik 443 to alloy:4323)"
    },
    "protocol": "OTLP/HTTP metrics",
    "auth": {
@@ -2884,7 +2882,7 @@
     "owner": "hy-home.docker on Linux .13"
    },
    "endpoints": {
-    "windows-b-lan": "https://qdrant.${DEFAULT_URL}/collections/vault-notes (Traefik 443)"
+    "windows-a-lan": "https://qdrant.${DEFAULT_URL}/collections/vault-notes (Traefik 443)"
    },
    "protocol": "HTTP API (Qdrant REST)",
    "auth": {
@@ -2931,7 +2929,7 @@
    },
    "endpoints": {
     "k8s-cluster": "valkey-external.platform.svc.cluster.local:6379 (EndpointSlice to 192.168.0.13:26379)",
-    "linux-a-host": "192.168.0.13:26379"
+    "linux-b-host": "192.168.0.13:26379"
    },
    "protocol": "RESP",
    "auth": {
@@ -2979,8 +2977,8 @@
     "owner": "hy-home.docker on Linux .13"
    },
    "endpoints": {
-    "windows-b-lan": "SSH tunnel by the owner to 127.0.0.1:25432 or 25433 on .13 (no LAN listener, no pg-router)",
-    "linux-a-host": "127.0.0.1:25432 (mng), 127.0.0.1:25433 (dev)"
+    "windows-a-lan": "SSH tunnel by the owner to 127.0.0.1:25432 or 25433 on .13 (no LAN listener, no pg-router)",
+    "linux-b-host": "127.0.0.1:25432 (mng), 127.0.0.1:25433 (dev)"
    },
    "protocol": "PostgreSQL wire",
    "auth": {
