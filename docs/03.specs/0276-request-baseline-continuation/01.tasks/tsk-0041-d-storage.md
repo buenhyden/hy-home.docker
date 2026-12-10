@@ -1,6 +1,6 @@
 ---
 title: "D-STORAGE Dataset Placement Task"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -216,6 +216,7 @@ E03 resolves E02 and E05 resolves E04 with the same suite after the change.
 - 2026-12-06: the owner approved AC-0045 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"). The criterion stays pending only because its required E08, the t0/t1 write-rate comparison, cannot run before 2026-12-07 10:08 KST (t0 retaken 2026-12-06 10:07:16 KST); the acceptance is recorded when E08 passes, without a new decision. E08 passed on 2026-12-07, so AC-0045 is accepted.
 - The t1 apply checklist is complete: step 7 W0b ran on 2026-12-07 (TSK-0042 E14, E15), step 8 `vm.swappiness` 10 is live and persisted (E12), and the Firecrawl metrics proxy is applied (TSK-0044 E18). W2 still waits for its date gate (2026-12-09 02:49 KST); D-TUNE proposals 3 and 4 use the HDD values (`random_page_cost` 4, `effective_io_concurrency` 16).
 - Stage 2 reviews moving `prometheus-data` and `tempo-data` (together 12.7 GB/day of the SSD's 28.9) to HDD, because the rated-TBW budget, not the wear indicator, binds.
+- 2026-12-10 (E16): `sdb` is also IOPS-bound, not only the SSD budget-bound. About 70 IOPS of small synchronous writes (top `pyroscope`, `k3d-hyhome-server-0`, `kafka-1`, `mng-pg`) kept it 55-100% busy and stalled builds, container removal and a `compose-start` run. Stage 2 therefore weighs both limits: moving `prometheus-data` and `tempo-data` to HDD would add to the saturated disk, so it needs a measured HDD IOPS headroom first; the first relief is at the source (the Pyroscope and k3d write rates), not a move to the SSD, which the 80 TBW budget rules out.
 - 2026-12-08 (v15 D-STORAGE T02): the write-rate collector is version 3 (E13–E15). Per-store writes are now counted per whole disk, so the stage-2 review of moving `prometheus-data` and `tempo-data` to HDD must use a v3 t0/t1 pair: the 12.7 GB/day in the line above is a v2 upper bound that counted dm-0 twice, and most SSD writes come from outside the containers (`user.slice`, k3s and unattributed kernel writeback). The next comparison takes `--rated-tbw-bytes 80000000000000` with the latest SMART values, and its `binding_basis` is the rated TBW.
 
 #### Handoff
