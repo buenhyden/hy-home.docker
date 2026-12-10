@@ -146,17 +146,25 @@ class AlertTests(unittest.TestCase):
             for rule in group["rules"]
             if "alert" in rule
         }
-        stale = rules["BlogReceiverRunStale"]["expr"]
+        # Q001/Q002 (llm-wiki v6.11, owner-approved 2026-12-10): no completed
+        # run for 3600 s, then 300 s pending. The Failed rule keeps 26 h and 5 m.
+        stale = rules["BlogReceiverRunStale"]
         self.assertIn(
-            "last_over_time(blog_receiver_last_success_timestamp_seconds[26h])", stale
+            "time() - max(last_over_time(blog_receiver_last_success_timestamp_seconds[1h])) > 3600",
+            stale["expr"],
         )
         self.assertIn(
-            "absent_over_time(blog_receiver_last_success_timestamp_seconds[26h])", stale
+            "absent_over_time(blog_receiver_last_success_timestamp_seconds[1h])",
+            stale["expr"],
         )
+        self.assertNotIn("26", stale["expr"])
+        self.assertEqual("5m", stale["for"])
+        failed = rules["BlogReceiverRunFailed"]
         self.assertEqual(
             "last_over_time(blog_receiver_last_outcome[26h]) == -1",
-            rules["BlogReceiverRunFailed"]["expr"].strip(),
+            failed["expr"].strip(),
         )
+        self.assertEqual("5m", failed["for"])
         for name in ("BlogReceiverRunStale", "BlogReceiverRunFailed"):
             self.assertEqual("warning", rules[name]["labels"]["severity"])
             self.assertEqual("apps", rules[name]["labels"]["domain"])
