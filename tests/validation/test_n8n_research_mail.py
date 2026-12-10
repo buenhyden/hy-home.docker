@@ -110,7 +110,11 @@ def run(flow, name, items, refs=None, run_index=0):
             # Decide Send reads the trigger time for its run budget; a run
             # started now is within it unless a test says otherwise.
             json.dumps(
-                {"Every 10 Minutes": [{"timestamp": NOW_ISO()}], **(refs or {})}
+                {
+                    "Every 10 Minutes": [{"timestamp": NOW_ISO()}],
+                    "Every 15 Minutes": [{"timestamp": NOW_ISO()}],
+                    **(refs or {}),
+                }
             ),
             str(run_index),
         ],
@@ -565,8 +569,9 @@ class GmailLogic(unittest.TestCase):
         ]
         refs = {"Label Queries": [{"kind": "news"}, {"kind": "devops"}]}
         out = run("gmail-ingestion", "Pick Messages", resp, refs)["ok"]
-        self.assertEqual(10, len(out))
-        self.assertEqual({"news"}, {o["kind"] for o in out})
+        # No cap here: Unseen Only drops handled mail, then Take Ten caps.
+        self.assertEqual(ids, [o["message_id"] for o in out])
+        self.assertEqual("news", out[0]["kind"], "a duplicate keeps its first label")
         self.assertIn(
             "GMAIL_LIST_FAILED",
             run(
@@ -581,6 +586,50 @@ class GmailLogic(unittest.TestCase):
             "GMAIL_LIST_INVALID",
             run("gmail-ingestion", "Pick Messages", bad, refs)["error"],
         )
+
+    def test_labels_are_interleaved_so_one_label_cannot_hide_another(self):
+        news = [f"{i:016x}" for i in range(12)]
+        devops = [f"{i + 100:016x}" for i in range(2)]
+        resp = [
+            {"statusCode": 200, "body": {"messages": [{"id": x} for x in news]}},
+            {"statusCode": 200, "body": {"messages": [{"id": x} for x in devops]}},
+        ]
+        refs = {"Label Queries": [{"kind": "news"}, {"kind": "devops"}]}
+        out = run("gmail-ingestion", "Pick Messages", resp, refs)["ok"]
+        self.assertEqual(
+            ["news", "devops", "news", "devops", "news"],
+            [o["kind"] for o in out[:5]],
+        )
+        self.assertEqual(
+            [("q", "={{ $json.q }}"), ("maxResults", "100")],
+            [
+                (q["name"], q["value"])
+                for q in node("gmail-ingestion", "List Labeled")["parameters"][
+                    "queryParameters"
+                ]["parameters"]
+            ],
+        )
+
+    def test_take_ten_caps_the_run_and_its_time_budget(self):
+        import datetime
+
+        items = [{"message_id": f"{i:016x}", "kind": "news"} for i in range(14)]
+        out = run("gmail-ingestion", "Take Ten", items)["ok"]
+        self.assertEqual(6, len(out), "6 x 40 s fit before 270 s of the 300 s run")
+        late = (
+            datetime.datetime.now(datetime.UTC) - datetime.timedelta(seconds=200)
+        ).isoformat()
+        out = run(
+            "gmail-ingestion",
+            "Take Ten",
+            items,
+            {"Every 15 Minutes": [{"timestamp": late}]},
+        )["ok"]
+        self.assertEqual(1, len(out), "a late run claims only what still fits")
+        p = preds("gmail-ingestion")
+        self.assertEqual([("Pick Messages", 0)], p["Unseen Only"])
+        self.assertEqual([("Unseen Only", 0)], p["Take Ten"])
+        self.assertEqual([("Take Ten", 0)], p["Claim Message"])
 
     def test_normalize_plain_text_keeps_only_safe_fields(self):
         text = "See http://a.example.com https://10.0.0.1/x https://metadata.google.internal/ https://user:pw@b.example.com/ https://news.example.com/a?b=1 end"
@@ -1852,6 +1901,40 @@ SELECT encode(sha256(convert_to('<id@mail.example>', 'UTF8')), 'hex');
         )
         self.assertNotEqual(
             0, bad.returncode, "a raw messageId never fits the receipt column"
+        )
+
+
+@unittest.skipUnless(INTEGRATION, "HYHOME_INTEGRATION=1 runs throwaway containers")
+class GmailCandidateSql(PgCase):
+    """v18 G-GMAIL T02: handled mail never hides a new message."""
+
+    def test_new_mail_behind_ten_handled_messages_is_found(self):
+        name = self.start_pg("gmail")
+        g = "gmail-ingestion"
+        handled = [f"{i:016x}" for i in range(10)]
+        new, released, stale = "a" * 16, "b" * 16, "c" * 16
+        script = (
+            "\\set ON_ERROR_STOP 1\n\\pset tuples_only on\n\\pset format unaligned\n"
+        )
+        script += (DIR / "ledger.sql").read_text(encoding="utf-8")
+        script += prepared("unseen", g, "Unseen Only", ["text"] * 2)
+        script += prepared("claimm", g, "Claim Message", ["text"] * 2)
+        for m in handled:
+            script += f"EXECUTE claimm('{m}', 'news');\n"
+        script += "UPDATE research_mail.gmail_ingest SET state = 'persisted';\n"
+        script += f"EXECUTE claimm('{released}', 'devops');\n"
+        script += f"UPDATE research_mail.gmail_ingest SET state = 'released' WHERE message_sha256 = encode(sha256(convert_to('gmail:{released}', 'UTF8')), 'hex');\n"
+        script += f"EXECUTE claimm('{stale}', 'devops');\n"
+        script += f"UPDATE research_mail.gmail_ingest SET updated_at = now() - interval '2 hours' WHERE message_sha256 = encode(sha256(convert_to('gmail:{stale}', 'UTF8')), 'hex');\n"
+        script += "\\echo @U\n"
+        for m in [*handled, new, released, stale]:
+            script += f"EXECUTE unseen('{m}', 'news');\n"
+        res, out = psql_markers(name, script)
+        self.assertEqual(0, res.returncode, res.stderr)
+        self.assertEqual(
+            [f"{new}|news", f"{released}|news", f"{stale}|news"],
+            out["U"],
+            "only what Claim Message could take survives",
         )
 
 

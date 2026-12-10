@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.9.0"
+version: "0.10.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -139,6 +139,12 @@ Source re-checked against the #1574 merge: the email and Telegram delivery flows
 - **Limit:** the Telegram wait is per report row, not per chat. Each job has its own bot and about one report a day, so a same-chat burst does not arise now; a per-destination hold is the upgrade if volume grows.
 - **Not done here:** T02, T04 and T05 (import, binding the owner-only destinations, test sends, cursor and activation) wait for W3; no flow was imported, activated or sent.
 
+###### v18 G-GMAIL T01 to T03 source (2026-12-10)
+
+- **T01:** the Schedule + HTTP Request + `gmail.readonly` flow, `research_mail.gmail_ingest`, the hashed sender allowlist and the Gateway contract are reused; four labels, two days, every 15 minutes, spam and trash excluded, no attachment download. One query per label is already the right boundary (a `labelIds[]` list would be an AND).
+- **T02 defect fixed:** `List Labeled` asked for 10 messages per label and `Pick Messages` filled its 10-a-run cap in label order before any ledger check, so ten handled messages of the first label hid new mail and the other labels. Now each label lists up to 100, labels are interleaved round-robin, `Unseen Only` (new SQL node, the same condition as `Claim Message`) drops handled mail, and `Take Ten` caps the run at 10 and at what fits the 300 s budget (40 s per message, before 270 s, so at most 6). A label with more than 100 messages in two days is outside the decided scope; its oldest messages are not read, and no page-token walk or wider window is added. The flow has 19 nodes.
+- **Not done here:** the real OAuth binding, label IDs on the account, the Gmail-only Gateway ingest credential and route, and activation wait for W3 and the Gateway step (T02 binding, T03 credential, T04). The Gmail producer never gets attest, export or delivery access.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -223,10 +229,13 @@ Source re-checked against the #1574 merge: the email and Telegram delivery flows
 | E58 | AC-0060 | W59 | automated | The new research-mail tests against `main` `af0222532` flows (throwaway worktree) | Python 3.12 unittest, node | `python -m unittest tests.validation.test_n8n_research_mail` | 1 | FAIL | Witnessed RED: 1 failure (429 at the third attempt failed) and 3 errors (no generator in the workload, no time budget, no receipt or retry fields) | true | - |
 | E59 | AC-0060 | W59 | automated | Branch `feat/delivery-receipts` | Python 3.12 unittest, node, ruff | `python -m unittest tests.validation.test_n8n_research_mail` | 0 | PASS | Unit and contract tests OK (11 integration skipped); generator output equals the committed JSON; Gmail flow byte for byte | true | E58 |
 | E60 | AC-0060 | W59 | automated | Same branch; `postgres:18.7-alpine` and n8n 3.4.4 throwaway containers | Python 3.12 unittest, docker | `HYHOME_INTEGRATION=1 python -m unittest` of `DueAndReceiptSql`, `LedgerSql`, `RestoreFenceSql`, `ConcurrentRunsSql`, `IsolatedImport` | 0 | PASS | 10 tests OK: a 429 waits at least retry_after and is not re-claimed before due, then claimed once and its wait cleared; receipts stored as `smtp:<sha256>` and `telegram:4711`, arrival unset; a raw messageId is refused by the CHECK; earlier fence, restore and concurrency tests unchanged | true | - |
+| E61 | AC-0060 | W59 | automated | The new Gmail tests against `main` `fd889e7cb` flows (throwaway worktree) | Python 3.12 unittest, node | `python -m unittest tests.validation.test_n8n_research_mail` | 1 | FAIL | Witnessed RED: 2 failures (the cap filled by one label; no interleaving) and 1 error (no `Take Ten`) | true | - |
+| E62 | AC-0060 | W59 | automated | Branch `feat/gmail-pick-unseen` | Python 3.12 unittest, node, ruff | `python -m unittest tests.validation.test_n8n_research_mail` | 0 | PASS | Unit and contract tests OK; generator output equals the JSON; email and Telegram flows byte for byte | true | E61 |
+| E63 | AC-0060 | W59 | automated | Same branch; `postgres:18.7-alpine` and n8n 3.4.4 throwaway containers | Python 3.12 unittest, docker | `HYHOME_INTEGRATION=1 python -m unittest` of `GmailCandidateSql` and `IsolatedImport` | 0 | PASS | 10 persisted messages are skipped and the new, released and stale-claim messages are found; the 19-node flow imports inactive into n8n 3.4.4 | true | - |
 
 ##### Resolution Links
 
-E56 resolves E54 and E55 with the same `ConcurrentRunsSql` class after the channel and destination locks; E59 resolves E58 with the same suite after the change.
+E56 resolves E54 and E55 with the same `ConcurrentRunsSql` class after the channel and destination locks; E59 resolves E58 and E62 resolves E61 with the same suite after the change.
 
 #### Acceptance Decision
 
@@ -235,7 +244,7 @@ E56 resolves E54 and E55 with the same `ConcurrentRunsSql` class after the chann
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0050 | accept | accepted | E01,E02,E03,E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
-| AC-0060 | accept | pending | E05,E06,E09,E10,E11,E13,E15,E17,E18,E19,E21,E22,E24,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40,E41,E42,E43,E44,E45,E46,E47,E48,E49,E50,E51,E52,E53,E54,E55,E56,E57,E58,E59,E60 | #remaining-conditions | - | @buenhyden | - |
+| AC-0060 | accept | pending | E05,E06,E09,E10,E11,E13,E15,E17,E18,E19,E21,E22,E24,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40,E41,E42,E43,E44,E45,E46,E47,E48,E49,E50,E51,E52,E53,E54,E55,E56,E57,E58,E59,E60,E61,E62,E63 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
