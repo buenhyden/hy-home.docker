@@ -1,6 +1,6 @@
 ---
 title: "D-CLIENT Windows Client Task"
-version: "0.2.1"
+version: "0.2.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -201,6 +201,9 @@ The 2026-12-10 06:40, 07:00 and 07:20 KST runs sent nothing to Linux; the causes
 | E08 | AC-0062 | W61 | automated | Branch `feat/d-client-v18-policy` from `main` `057662f5e`, 2026-12-10 | Python 3.12 (.venv), ruff | `python -m unittest tests.lib.ops.test_agent_service_call` | 0 | PASS | 25 tests OK, 5 new in `SearchProviderPolicy`: order and branches, helper `FALLBACK_OUTCOMES` equal to step 2a and free of `UNKNOWN_OUTCOME` and `RATE_LIMITED`, 50-second budget, 90 % integer caps, Firecrawl shares 800 plus 100 unallocated equal to the 900 cap | true | - |
 | E09 | AC-0062 | W61 | automated | Same branch | Python 3.12 (.venv) | `check-interface-policy.py` | 0 | PASS | 0 violations after `CL-HERMES-B` webhook and Firecrawl uses moved from `NOT_RUN` to `VERIFIED` with TSK-0036 E32, E61, E66 and TSK-0053, and the 2026-12-10 Windows failure named in its program text | true | - |
 | E10 | AC-0062 | W61 | observation | Source at `main` `057662f5e` and draft branch `feat/d-n8n-stage1`, 2026-12-10, read-only | git | `git show` of the helper and of `search-tools/firecrawl-collect.json` | 0 | PASS | Helper `FALLBACK_OUTCOMES` is the three availability outcomes and its budget `limit` is the final share (no extra margin); the n8n draft sets `CLOUD_CREDIT_LIMIT = 150`, the n8n share, not 400 | false | - |
+| E11 | AC-0062 | W61 | automated | Branch `feat/service-bindings` (v4 §5.1), test written before the checker change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_interface_policy` | 1 | FAIL | RED: the new binding test fails without `check_bindings` | true | - |
+| E12 | AC-0062 | W61 | automated | Same branch after the checker change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_interface_policy` | 0 | PASS | GREEN: duplicate ids, a non `<service>.<operation>` id, unknown interfaces, an unknown deployment kind or data class, missing endpoints or sections and a `secret_ref` that is not a `secrets/` path, `external:` owner or `none` are each reported | true | - |
+| E13 | AC-0062 | W61 | automated | Same branch; `interface-policy.json` schema 2 | Python 3.12 | `python scripts/validation/check-interface-policy.py` | 0 | PASS | 11 bindings (SearXNG search, Firecrawl v2, Crawl4AI crawl, Hermes ingest webhook, Export read and ACK, receiver signal, Qdrant vault-notes, mng-valkey for Argo CD, PostgreSQL read over SSH, research delivery) with endpoint profiles by caller; values not confirmed in this repository are `UNVERIFIED`. Corrected with them: the SearXNG row's budgets (hermes 7, openclaw 4, pooled agents 4 per minute, from `searxng_gate.py`) and consumers, and the Export read/ACK consumer (the blog-data receiver on .22, not a Gateway). Static only: no client call is observed by this | true | - |
 
 ##### Resolution Links
 

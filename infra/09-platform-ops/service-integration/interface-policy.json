@@ -1,5 +1,5 @@
 {
- "schema_version": 1,
+ "schema_version": 2,
  "observed_at": "2026-12-01",
  "policy": "POL-0111",
  "hosts": {
@@ -547,7 +547,7 @@
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "blog-data Gateway on server B"
+    "blog-data receiver on server B (Windows .22; BlogReceiverSvc after the account split)"
    ],
    "auth": "Source allowlist BLOG_EXPORT_RECEIVER_IP/32 plus bearer; 16 KiB body",
    "b_access": "Export ACK: server B only",
@@ -564,7 +564,7 @@
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "blog-data Gateway on server B"
+    "blog-data receiver on server B (Windows .22; BlogReceiverSvc after the account split)"
    ],
    "auth": "Source allowlist BLOG_EXPORT_RECEIVER_IP/32 plus blog-ingestion bearer",
    "b_access": "Export list and files: server B only",
@@ -1781,11 +1781,13 @@
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
    "consumers": [
-    "OpenClaw on B (CL-OPENCLAW-B, Basic user openclaw)",
     "Hermes on B (native Windows, CL-HERMES-B), Basic user hermes",
-    "n8n worker if D-N8N routes it here (D-SEARX-H02)"
+    "OpenClaw on B (CL-OPENCLAW-B, Basic user openclaw)",
+    "Claude Code and Codex on A and B (Basic users claude-a, claude-b, codex-a, codex-b, one pooled agents share; D-AGENT J, #1512)",
+    "legacy shared Basic user searxng-api until the B switch to hermes is confirmed (gets the openclaw share)",
+    "n8n worker only if D-N8N routes it here (D-SEARX-H02, #1508 open)"
    ],
-   "auth": "Traefik basicAuth searxng-api-auth (htpasswd INFRA-008, one user per consumer: hermes, openclaw) names the consumer for searxng-gate; GET /search only; a global budget of 15/min, burst 6, 3 at once with per-consumer shares hermes 9/min, burst 4, 2 at once and openclaw 6/min, burst 2, 1 at once; a search over either budget waits up to 6 s (4 waiters) before 429 DEFERRED naming the limit (consumer_* or global_*); gateway-machine-chain without retry",
+   "auth": "Traefik basicAuth searxng-api-auth (htpasswd INFRA-008, one user per consumer: hermes, openclaw, claude-a, claude-b, codex-a, codex-b) names the consumer for searxng-gate; GET /search only; a global budget of 15/min, burst 6, 3 at once with per-consumer shares hermes 7/min, burst 3, 1 at once, openclaw 4/min, burst 2, 1 at once and the pooled agents 4/min, burst 2, 1 at once (searxng_gate.py, corrected 2026-12-10 v4 §9); a search over either budget waits up to 6 s (4 waiters) before 429 DEFERRED naming the limit (consumer_* or global_*); gateway-machine-chain without retry",
    "b_access": "Search API for programs on either host; results carry search_status and engine failures by web-access-error/1",
    "status": "HANDOFF",
    "handoff": [
@@ -2518,6 +2520,537 @@
    ],
    "external": "none recorded",
    "owner": "@buenhyden"
+  }
+ ],
+ "bindings": [
+  {
+   "id": "searxng-gate.search",
+   "interfaces": [
+    "searxng-gate/router/searxng-api"
+   ],
+   "business": {
+    "capability": "public web search",
+    "operation": "GET /search",
+    "owner": "Hermes and OpenClaw products own their search order; this repository owns the gate",
+    "callers": [
+     "Hermes on Windows .22 (Basic user hermes)",
+     "OpenClaw on Windows .22 (openclaw)",
+     "Claude Code and Codex on .13 and .22 (claude-a, claude-b, codex-a, codex-b; one pooled agents share)"
+    ]
+   },
+   "deployment": {
+    "kind": "docker",
+    "owner": "hy-home.docker on Linux .13"
+   },
+   "endpoints": {
+    "windows-b-lan": "https://searxng.${DEFAULT_URL}/search (Traefik 443)",
+    "linux-a-host": "https://searxng.${DEFAULT_URL}/search via /etc/hosts to .13 (no container DNS)",
+    "docker-internal": "none: peers on searxng_ingress_net cannot set the consumer header; n8n only through the route if D-N8N #1508 is applied"
+   },
+   "protocol": "HTTP API (JSON results with search_status, web-access-error/1)",
+   "auth": {
+    "method": "Traefik basicAuth searxng-api-auth, one user per consumer",
+    "secret_ref": "secrets/auth/traefik/traefik_searxng_api_htpasswd.txt",
+    "manager": "owner on .13",
+    "scope": "GET /search only",
+    "lifecycle": "per-user removal from htpasswd; the legacy shared searxng-api user stays until the .22 switch to hermes is confirmed"
+   },
+   "data": {
+    "class": "public",
+    "export": "the query string to the configured public engines only; no Vault text, mail body, internal address or secret (search-provider-policy 1.0.0)",
+    "retention": "gate logs keep diagnostic ID, consumer, status and limit, not the query"
+   },
+   "execution": {
+    "deadline_s": 15,
+    "max_calls": "global 15/min, burst 6, 3 at once; hermes 7, openclaw 4, agents pool 4 per minute; up to 6 s admission wait, 4 waiters",
+    "idempotency": "read-only GET",
+    "retry": "no retry in the gateway-machine-chain; a 429 DEFERRED names the limit",
+    "unknown": "a timeout is DEADLINE_EXCEEDED, not an availability failure; the caller does not switch provider to evade a refusal"
+   },
+   "operations": {
+    "health": "compose healthcheck and the gate's own /healthz on the internal network",
+    "owner": "hy-home.docker D-NET/D-FIRE operators on .13",
+    "revision": "infra/08-ai/searxng/searxng_gate.py in this repository at the merged main revision"
+   }
+  },
+  {
+   "id": "firecrawl-gate.web",
+   "interfaces": [
+    "firecrawl-gate/router/firecrawl-api"
+   ],
+   "business": {
+    "capability": "self-hosted search, scrape, map and crawl",
+    "operation": "POST /v2/search, /v2/scrape, /v2/map, /v2/crawl; the caller's own GET/DELETE /v2/crawl/{id}",
+    "owner": "calling product owns its adapter; this repository owns the gate",
+    "callers": [
+     "Hermes on .22",
+     "OpenClaw on .22",
+     "n8n worker (D-N8N #1508, open)"
+    ]
+   },
+   "deployment": {
+    "kind": "docker",
+    "owner": "hy-home.docker on Linux .13"
+   },
+   "endpoints": {
+    "windows-b-lan": "https://firecrawl.${DEFAULT_URL}/v2/ (Traefik 443)",
+    "linux-a-host": "https://firecrawl.${DEFAULT_URL}/v2/ via /etc/hosts to .13",
+    "docker-internal": "http://firecrawl-gate:8080 for peers on firecrawl_api_ingress_net only"
+   },
+   "protocol": "HTTP API (Firecrawl v2 subset)",
+   "auth": {
+    "method": "per-consumer expiring bearer checked by the gate (SHA-256 list)",
+    "secret_ref": "secrets/tools/firecrawl/firecrawl_gate_consumers.json",
+    "manager": "owner on .13",
+    "scope": "the listed v2 operations; crawl status only for the caller's own job",
+    "lifecycle": "expiry per entry; revocation by removing the hash"
+   },
+   "data": {
+    "class": "public",
+    "export": "public URLs and queries only; SSRF guard refuses internal suffixes and addresses",
+    "retention": "crawl receipts and job owners in the firecrawl_gate schema; page content is not kept by the gate"
+   },
+   "execution": {
+    "deadline_s": {
+     "search": 12,
+     "scrape": 75,
+     "map": 35,
+     "crawl": 15,
+     "status": 10
+    },
+    "max_calls": "20 requests/min and 2 in flight per consumer; 4 in flight in total",
+    "idempotency": "search, scrape and map are reads; crawl creates a job owned by the caller",
+    "retry": "no retry in the gateway-machine-chain",
+    "unknown": "a lost crawl answer is reconciled through the caller's own job status, not a new crawl"
+   },
+   "operations": {
+    "health": "compose healthcheck and the gate's own /healthz on the internal network",
+    "owner": "hy-home.docker D-NET/D-FIRE operators on .13",
+    "revision": "infra/08-ai/firecrawl/firecrawl_gate.py in this repository at the merged main revision"
+   }
+  },
+  {
+   "id": "crawl4ai-gate.crawl",
+   "interfaces": [
+    "crawl4ai-gate/router/crawl4ai-api"
+   ],
+   "business": {
+    "capability": "browser page extraction",
+    "operation": "POST /crawl",
+    "owner": "calling product owns its adapter; this repository owns the gate",
+    "callers": [
+     "Hermes on .22",
+     "OpenClaw on .22",
+     "n8n worker (D-N8N)"
+    ]
+   },
+   "deployment": {
+    "kind": "docker",
+    "owner": "hy-home.docker on Linux .13"
+   },
+   "endpoints": {
+    "windows-b-lan": "https://crawl4ai.${DEFAULT_URL}/crawl (Traefik 443)",
+    "linux-a-host": "https://crawl4ai.${DEFAULT_URL}/crawl via /etc/hosts to .13",
+    "docker-internal": "http://crawl4ai-gate:8080 for peers on crawl4ai_ingress_net only"
+   },
+   "protocol": "HTTP API",
+   "auth": {
+    "method": "per-consumer bearer checked by the gate (SHA-256 list); the upstream crawl4ai_api_token stays with the gate",
+    "secret_ref": "secrets/tools/crawl4ai/crawl4ai_allowed_consumers.json (upstream: secrets/tools/crawl4ai/crawl4ai_api_token.txt)",
+    "manager": "owner on .13",
+    "scope": "POST /crawl, at most 5 URLs",
+    "lifecycle": "revocation by removing the hash"
+   },
+   "data": {
+    "class": "public",
+    "export": "public URLs only; SSRF guard refuses internal suffixes",
+    "retention": "none kept by the gate"
+   },
+   "execution": {
+    "deadline_s": {
+     "static": 30,
+     "dynamic": 45
+    },
+    "max_calls": "30 pages/min and 5 pages in flight per consumer; 10 in total",
+    "idempotency": "read",
+    "retry": "no retry in the chain; Retry-After 60 s default, at most 3600 s",
+    "unknown": "the caller may repeat a read after its own deadline"
+   },
+   "operations": {
+    "health": "compose healthcheck and the gate's own /healthz on the internal network",
+    "owner": "hy-home.docker D-NET/D-FIRE operators on .13",
+    "revision": "infra/08-ai/crawl4ai/crawl4ai_gate.py in this repository at the merged main revision"
+   }
+  },
+  {
+   "id": "n8n.hermes_ingest",
+   "interfaces": [
+    "file/hermes-webhook.yml/hermes-blog-ingestion-webhook"
+   ],
+   "business": {
+    "capability": "research report submission",
+    "operation": "POST /webhook/hermes-blog-ingestion",
+    "owner": "Hermes and hermes-producer-plugin produce; blog-data owns the report contract; n8n relays to the Gateway",
+    "callers": [
+     "Hermes on Windows .22"
+    ]
+   },
+   "deployment": {
+    "kind": "docker",
+    "owner": "hy-home.docker on Linux .13"
+   },
+   "endpoints": {
+    "windows-b-lan": "https://n8n.${DEFAULT_URL}/webhook/hermes-blog-ingestion (Traefik 443)"
+   },
+   "protocol": "HTTP webhook (blog-data ingestion-v1)",
+   "auth": {
+    "method": "source allowlist HERMES_WEBHOOK_SOURCE_IP/32 plus n8n header auth",
+    "secret_ref": "external:n8n credential store (header value with Hermes)",
+    "manager": "owner on .13 and the Hermes owner",
+    "scope": "POST only, Hermes producer",
+    "lifecycle": "rotate by replacing the n8n header credential and the Hermes copy together"
+   },
+   "data": {
+    "class": "internal",
+    "export": "the signed-for-later report payload of ingestion-v1; no Producer local files",
+    "retention": "Gateway SQLite with backup; blog-data owns Export retention"
+   },
+   "execution": {
+    "deadline_s": "UNVERIFIED",
+    "max_calls": "one submission per research run",
+    "idempotency": "same bytes with the same idempotency key may be repeated",
+    "retry": "Hermes repeats the identical submission only",
+    "unknown": "a lost answer is resolved by repeating the same bytes and key, never a new report"
+   },
+   "operations": {
+    "health": "Gateway healthcheck, BlogIngestionMetricsDown/Missing, HermesResearchNoResultToday",
+    "owner": "hy-home.docker operators; blog-data for the contract",
+    "revision": "Gateway image sha256:631b9f377a2d (blog-data b964d3142e)"
+   }
+  },
+  {
+   "id": "blog-ingestion.export_read",
+   "interfaces": [
+    "file/blog-export.yml/blog-export-read"
+   ],
+   "business": {
+    "capability": "signed Export delivery",
+    "operation": "GET /v1/exports and files",
+    "owner": "blog-data (Receiver code and Export contract)",
+    "callers": [
+     "blog-data receiver on Windows .22 (BlogReceiverSvc after the account split)"
+    ]
+   },
+   "deployment": {
+    "kind": "docker",
+    "owner": "hy-home.docker on Linux .13 (Gateway deployment and backup)"
+   },
+   "endpoints": {
+    "windows-b-lan": "https://blog-export.${DEFAULT_URL}/v1/exports (Traefik 443)"
+   },
+   "protocol": "HTTP API",
+   "auth": {
+    "method": "source allowlist BLOG_EXPORT_RECEIVER_IP/32 plus Gateway bearer with scope export_read",
+    "secret_ref": "external:Gateway config.json credential hashes; token values with blog-data",
+    "manager": "owner on .13 and the blog-data owner",
+    "scope": "export_read for producer hermes",
+    "lifecycle": "new credential added before the old one is removed after a first real report (E38)"
+   },
+   "data": {
+    "class": "internal",
+    "export": "signed Exports and their files to the receiver only",
+    "retention": "Gateway SQLite with backup"
+   },
+   "execution": {
+    "deadline_s": "UNVERIFIED",
+    "max_calls": "one listing per receiver run (every 15 minutes)",
+    "idempotency": "read",
+    "retry": "next scheduled run",
+    "unknown": "read again"
+   },
+   "operations": {
+    "health": "BlogIngestionExportUnacknowledged, BlogReceiverRunStale/Failed",
+    "owner": "blog-data for the receiver; hy-home.docker for the Gateway",
+    "revision": "Gateway image sha256:631b9f377a2d"
+   }
+  },
+  {
+   "id": "blog-ingestion.export_ack",
+   "interfaces": [
+    "file/blog-export.yml/blog-export-ack"
+   ],
+   "business": {
+    "capability": "Export acknowledgement",
+    "operation": "POST /v1/exports/{id}/acks",
+    "owner": "blog-data",
+    "callers": [
+     "blog-data receiver on Windows .22"
+    ]
+   },
+   "deployment": {
+    "kind": "docker",
+    "owner": "hy-home.docker on Linux .13"
+   },
+   "endpoints": {
+    "windows-b-lan": "https://blog-export.${DEFAULT_URL}/v1/exports/{id}/acks (Traefik 443)"
+   },
+   "protocol": "HTTP API",
+   "auth": {
+    "method": "source allowlist BLOG_EXPORT_RECEIVER_IP/32 plus Gateway bearer with scope export_ack",
+    "secret_ref": "external:Gateway config.json credential hashes; token values with blog-data",
+    "manager": "owner on .13 and the blog-data owner",
+    "scope": "export_ack for producer hermes, 16 KiB body",
+    "lifecycle": "as export_read"
+   },
+   "data": {
+    "class": "internal",
+    "export": "ACK record only",
+    "retention": "Gateway SQLite with backup"
+   },
+   "execution": {
+    "deadline_s": "UNVERIFIED",
+    "max_calls": "one ACK per Export",
+    "idempotency": "ACK of the same Export is idempotent at the Gateway",
+    "retry": "next receiver run",
+    "unknown": "ACK again; delivery (research-mail) waits for ACK"
+   },
+   "operations": {
+    "health": "BlogIngestionExportUnacknowledged",
+    "owner": "blog-data and hy-home.docker",
+    "revision": "Gateway image sha256:631b9f377a2d"
+   }
+  },
+  {
+   "id": "alloy.blog_receiver_signal",
+   "interfaces": [
+    "file/blog-receiver-otlp.yml/blog-receiver-otlp"
+   ],
+   "business": {
+    "capability": "receiver run signal",
+    "operation": "POST /v1/metrics",
+    "owner": "blog-data sends; hy-home.docker observes",
+    "callers": [
+     "blog-data receiver on Windows .22"
+    ]
+   },
+   "deployment": {
+    "kind": "docker",
+    "owner": "hy-home.docker on Linux .13"
+   },
+   "endpoints": {
+    "windows-b-lan": "https://blog-receiver-otlp.${DEFAULT_URL}/v1/metrics (Traefik 443 to alloy:4323)"
+   },
+   "protocol": "OTLP/HTTP metrics",
+   "auth": {
+    "method": "source allowlist plus Alloy bearer",
+    "secret_ref": "secrets/observability/alloy/blog_receiver_signal_token.txt",
+    "manager": "owner on .13",
+    "scope": "two gauges with service.name blog-data-receiver",
+    "lifecycle": "replaced at the stage-B account switch (owner-run)"
+   },
+   "data": {
+    "class": "internal",
+    "export": "last success time and last outcome only",
+    "retention": "Prometheus retention"
+   },
+   "execution": {
+    "deadline_s": "UNVERIFIED",
+    "max_calls": "one per receiver run",
+    "idempotency": "gauge overwrite",
+    "retry": "next run",
+    "unknown": "BlogReceiverRunStale fires on absence"
+   },
+   "operations": {
+    "health": "BlogReceiverRunStale/Failed",
+    "owner": "hy-home.docker D-OBS",
+    "revision": "infra/06-observability/alloy/config/config.home.alloy at the merged main revision"
+   }
+  },
+  {
+   "id": "qdrant.vault_notes",
+   "interfaces": [
+    "qdrant/router/qdrant-api"
+   ],
+   "business": {
+    "capability": "Vault note vectors",
+    "operation": "vault-notes collection, index and point API",
+    "owner": "blog-data owns index and payload; vault-related-notes reads",
+    "callers": [
+     "blog-data on Windows .22"
+    ]
+   },
+   "deployment": {
+    "kind": "docker",
+    "owner": "hy-home.docker on Linux .13"
+   },
+   "endpoints": {
+    "windows-b-lan": "https://qdrant.${DEFAULT_URL}/collections/vault-notes (Traefik 443)"
+   },
+   "protocol": "HTTP API (Qdrant REST)",
+   "auth": {
+    "method": "Traefik basicAuth qdrant-api-auth (header removed) plus the Qdrant api-key header",
+    "secret_ref": "secrets/auth/traefik/traefik_qdrant_api_htpasswd.txt (Qdrant key: secrets/data/qdrant/qdrant_api_key.txt)",
+    "manager": "owner on .13",
+    "scope": "vault-notes paths only; never shared with the Wiki automatically",
+    "lifecycle": "UNVERIFIED"
+   },
+   "data": {
+    "class": "sensitive",
+    "export": "embeddings and the payload fields blog-data chooses; no Wiki access",
+    "retention": "Qdrant volume backup"
+   },
+   "execution": {
+    "deadline_s": "UNVERIFIED",
+    "max_calls": "UNVERIFIED",
+    "idempotency": "point upsert by id",
+    "retry": "blog-data adapter",
+    "unknown": "re-upsert the same ids"
+   },
+   "operations": {
+    "health": "Qdrant healthcheck",
+    "owner": "hy-home.docker for the service; blog-data for the data",
+    "revision": "UNVERIFIED"
+   }
+  },
+  {
+   "id": "mng-valkey.argocd",
+   "interfaces": [
+    "mng-valkey/port/${HOST_LAN_BIND_IP:-192.168.0.13}:${VALKEY_MNG_HOST_PORT:-26379}:${VALKEY_PORT:-6379}"
+   ],
+   "business": {
+    "capability": "Argo CD cache",
+    "operation": "RESP",
+    "owner": "hy-home.k8s (ADR-0049)",
+    "callers": [
+     "Argo CD in hy-home.k8s through platform/valkey-external"
+    ]
+   },
+   "deployment": {
+    "kind": "docker",
+    "owner": "hy-home.docker on Linux .13"
+   },
+   "endpoints": {
+    "k8s-cluster": "valkey-external.platform.svc.cluster.local:6379 (EndpointSlice to 192.168.0.13:26379)",
+    "linux-a-host": "192.168.0.13:26379"
+   },
+   "protocol": "RESP",
+   "auth": {
+    "method": "Valkey ACL user per client",
+    "secret_ref": "external:OpenBao and External Secrets in hy-home.k8s; secrets/ on .13 for the ACL file",
+    "manager": "owner on .13 and the hy-home.k8s owner",
+    "scope": "Argo CD ACL user only; dev-valkey stays internal",
+    "lifecycle": "ACL rotation through OpenBao/ESO"
+   },
+   "data": {
+    "class": "internal",
+    "export": "Argo CD cache keys",
+    "retention": "cache"
+   },
+   "execution": {
+    "deadline_s": "UNVERIFIED",
+    "max_calls": "UNVERIFIED",
+    "idempotency": "cache",
+    "retry": "Argo CD client",
+    "unknown": "cache miss"
+   },
+   "operations": {
+    "health": "mng-valkey-exporter, redis_up{db_scope=\"mng\"}",
+    "owner": "hy-home.docker D-OBS",
+    "revision": "hy-home.k8s ADR-0049 at 69f1255ff7c1"
+   }
+  },
+  {
+   "id": "mng-pg.read",
+   "interfaces": [
+    "mng-pg/port/127.0.0.1:${POSTGRES_HOST_PORT:-25432}:${POSTGRES_PORT:-5432}",
+    "dev-pg/port/127.0.0.1:${DEV_PG_HOST_PORT:-25433}:5432"
+   ],
+   "business": {
+    "capability": "read-only database inspection",
+    "operation": "SQL read",
+    "owner": "database owners on .13",
+    "callers": [
+     "operator DBeaver on Windows .22 as win_ops_reader / win_opsflow_reader",
+     "operator tools on .13"
+    ]
+   },
+   "deployment": {
+    "kind": "docker",
+    "owner": "hy-home.docker on Linux .13"
+   },
+   "endpoints": {
+    "windows-b-lan": "SSH tunnel by the owner to 127.0.0.1:25432 or 25433 on .13 (no LAN listener, no pg-router)",
+    "linux-a-host": "127.0.0.1:25432 (mng), 127.0.0.1:25433 (dev)"
+   },
+   "protocol": "PostgreSQL wire",
+   "auth": {
+    "method": "SSH key to .13 plus a read-only database role",
+    "secret_ref": "secrets/db/mng-pg/win_ops_reader_password.txt (dev: secrets/db/dev-pg/win_opsflow_reader_password.txt)",
+    "manager": "owner on .13",
+    "scope": "read-only roles; keycloak refused",
+    "lifecycle": "role password rotation by the owner"
+   },
+   "data": {
+    "class": "sensitive",
+    "export": "query results to the operator only",
+    "retention": "none outside the databases"
+   },
+   "execution": {
+    "deadline_s": "UNVERIFIED",
+    "max_calls": "UNVERIFIED",
+    "idempotency": "read",
+    "retry": "operator",
+    "unknown": "none (read)"
+   },
+   "operations": {
+    "health": "pg exporters, pg_up by db_scope",
+    "owner": "hy-home.docker D-OBS",
+    "revision": "SPEC-0276 TSK-0040 (DB-A01/A02)"
+   }
+  },
+  {
+   "id": "n8n.research_delivery",
+   "interfaces": [],
+   "business": {
+    "capability": "research report Email and Telegram",
+    "operation": "send one message per report and channel",
+    "owner": "n8n in this repository (ledger, recipients, retry, receipts)",
+    "callers": [
+     "n8n research-email-delivery and research-telegram-delivery (inactive until W3 and the D-DELIVERY steps)"
+    ]
+   },
+   "deployment": {
+    "kind": "external",
+    "owner": "SMTP provider and Telegram Bot API (outside); n8n on .13 calls them"
+   },
+   "endpoints": {
+    "docker-internal": "n8n worker egress to the SMTP host and api.telegram.org; Gateway delivery_read on n8n_blog_ingest_net"
+   },
+   "protocol": "SMTP (Nodemailer in n8n 3.4.4 after W3), HTTPS Bot API",
+   "auth": {
+    "method": "n8n SMTP and Telegram credentials; Gateway delivery_read bearer per channel",
+    "secret_ref": "external:n8n credential store",
+    "manager": "owner on .13",
+    "scope": "one owner address; each job's bot to the owner DM",
+    "lifecycle": "replace the n8n credential; revoke the bot token at Telegram"
+   },
+   "data": {
+    "class": "internal",
+    "export": "report title list and HTTPS source URLs only, with exact counts; no report body",
+    "retention": "research_mail ledger (receipt hash, not the message)"
+   },
+   "execution": {
+    "deadline_s": 180,
+    "max_calls": "one send per report and channel; 50 items per message",
+    "idempotency": "ledger claim per report and channel, generation-checked Record Send",
+    "retry": "deferred with next_attempt_at; Telegram retry_after kept as given",
+    "unknown": "sending at timeout or an unclear answer becomes unknown and is reconciled, never resent automatically"
+   },
+   "operations": {
+    "health": "research_mail ledger states, n8n execution log",
+    "owner": "hy-home.docker D-N8N",
+    "revision": "generate_flows.py at main 32985e220 (PR #1608)"
+   }
   }
  ]
 }

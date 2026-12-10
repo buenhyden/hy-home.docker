@@ -198,6 +198,63 @@ class InterfacePolicyTests(unittest.TestCase):
         missing = sorted(i for i in required if f"'{i}'" not in script)
         self.assertEqual(missing, [])
 
+    def test_bindings_need_every_section_and_known_interfaces(self):
+        good = {
+            "id": "web.search",
+            "interfaces": ["web/router/web"],
+            "business": {
+                "capability": "c",
+                "operation": "search",
+                "owner": "o",
+                "callers": ["x"],
+            },
+            "deployment": {"kind": "docker", "owner": "o"},
+            "endpoints": {"windows-b-lan": "https://web.example/search"},
+            "protocol": "HTTP API",
+            "auth": {
+                "method": "m",
+                "secret_ref": "secrets/x.txt",
+                "manager": "o",
+                "scope": "s",
+                "lifecycle": "l",
+            },
+            "data": {"class": "public", "export": "e", "retention": "r"},
+            "execution": {
+                "deadline_s": 15,
+                "max_calls": "1",
+                "idempotency": "i",
+                "retry": "r",
+                "unknown": "u",
+            },
+            "operations": {"health": "h", "owner": "o", "revision": "r"},
+        }
+        ledger = _ledger()
+        ledger["bindings"] = [good]
+        self.assertEqual(checker.check(ledger, self.found), [])
+        bad = dict(
+            good,
+            id="web",
+            interfaces=["nope"],
+            deployment={"kind": "cloud", "owner": "o"},
+            data={"class": "secret", "export": "e", "retention": "r"},
+            endpoints={},
+            auth=dict(good["auth"], secret_ref="hunter2"),
+        )
+        del bad["operations"]
+        ledger["bindings"] = [good, bad, good]
+        errors = "\n".join(checker.check(ledger, self.found))
+        for part in (
+            "duplicate binding id: web.search",
+            "binding web: id must be",
+            "unknown interface nope",
+            "deployment kind",
+            "data class",
+            "needs endpoints",
+            "secret_ref",
+            "lacks operations",
+        ):
+            self.assertIn(part, errors)
+
     def test_repository_ledger_matches_source(self):
         self.assertEqual(checker.main([]), 0)
 
