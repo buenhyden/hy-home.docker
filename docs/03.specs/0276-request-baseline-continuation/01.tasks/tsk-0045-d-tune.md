@@ -1,6 +1,6 @@
 ---
 title: "D-TUNE Service Settings Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-09"
+updated: "2026-12-10"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0045"
 parent_ids:
@@ -249,6 +249,8 @@ None: no earlier non-PASS row.
 
 ##### Remaining Conditions
 
+- 2026-12-10 (v18 priority): the 24-hour comparison after the E18 apply uses **each service's own last restart or counter reset** as its window start. The 09:50–09:55 KST HOME recreate (Prometheus, the Airflow apiserver, triggerer, scheduler and worker; TSK-0053 E36) breaks the window that began at 02:57 for those services; averages of counter ratios are not reported as p95 or p99.
+- 2026-12-10 (v18 priority): a service's version change and its settings change never share one step. The Pyroscope flush change (#1594, `-segment-writer.segment-duration=10s`, `-async-ingest=true`) waits until W1b's Pyroscope 2.5.1 is applied and a 2.5.1 baseline of its sdb writes and IOPS exists, then gets its own window and comparison.
 - 2026-12-06: the owner accepted AC-0049 (stage 1) in this chat ("AC-0049(D-TUNE 1단계) 수용").
 - 2026-12-06: the owner decided that the gated proposals (`dev-pg` and `firecrawl-nuq-postgres` `random_page_cost` / `effective_io_concurrency`, and the Crawl4AI `static` deadline) proceed only after the D-STORAGE placement decision, which follows the t1 comparison after 2026-12-07 10:08 KST.
 - 2026-12-06: the owner adopted the recommendations ("a는 권장안대로, E, F, J, K, L: 권장안대로 진행"):
