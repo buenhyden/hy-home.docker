@@ -2583,6 +2583,7 @@
     "callers": [
      "Hermes on .22",
      "OpenClaw on .22",
+     "Claude Code and Codex on Linux .13 and Windows .22 through the agent helper (D-AGENT step 2a; gate consumers claude-a, claude-b, codex-a, codex-b issued in SPEC-0276 TSK-0048 E14; native calls NOT_RUN except one claude-b curl IMPLEMENTED_UNVERIFIED)",
      "n8n worker (D-N8N #1508, open)"
     ]
    },
@@ -2639,6 +2640,7 @@
     "callers": [
      "Hermes on .22",
      "OpenClaw on .22",
+     "Claude Code and Codex on Linux .13 and Windows .22 through the agent helper (D-AGENT step 2a; gate consumers claude-a, claude-b, codex-a, codex-b issued in SPEC-0276 TSK-0048 E14; native calls NOT_RUN except one claude-b curl IMPLEMENTED_UNVERIFIED)",
      "n8n worker (D-N8N)"
     ]
    },
