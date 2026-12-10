@@ -52,6 +52,9 @@
       "max_ttl_hours": 24,
       "observed_leeway_seconds": "about 30 to 59 (SPEC-0274 TSK-0002)",
       "forbidden_collections": ["vault-notes"],
+      "access_claim_required": true,
+      "app_forbidden_grants": ["manage", "create_collection", "alias"],
+      "global_read_only_key": "qdrant_read_only_api_key reads every collection; it is the Prometheus scrape key and never a Wiki credential (v18 R17-W01)",
       "revocation": "short exp; rotating qdrant_api_key revokes every token at once and also affects blog-data"
     },
     "historical": "the vault-notes tokens without exp are the SPEC-0212 TSK-0129 acceptance for blog-data and are not a pattern for Wiki tokens"

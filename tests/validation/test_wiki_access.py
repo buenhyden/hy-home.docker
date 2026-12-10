@@ -122,6 +122,17 @@ class AccessPolicyTests(unittest.TestCase):
             lambda p: p["token_rules"]["qdrant"].update(exp_required=False),
             "Qdrant tokens must carry exp",
         )
+        # v18 R17-W01: an explicit per-collection access claim, never manage.
+        self.assertRefused(
+            lambda p: p["token_rules"]["qdrant"].update(access_claim_required=False),
+            "Qdrant tokens must carry an explicit access claim",
+        )
+        self.assertRefused(
+            lambda p: p["token_rules"]["qdrant"].update(
+                app_forbidden_grants=["manage"]
+            ),
+            "the app never gets manage, create-collection or alias",
+        )
 
     def test_openbao_policy_must_stay_read_only(self):
         with tempfile.TemporaryDirectory() as folder:
