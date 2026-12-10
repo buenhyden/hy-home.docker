@@ -1,13 +1,13 @@
 ---
 title: 'Request Baseline Continuation'
-version: 0.64.0
+version: 0.65.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-12-09'
+updated: '2026-12-10'
 layer: specs
 artifact_id: 'SPEC-0276'
 parent_ids:
@@ -141,6 +141,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 - **AC-0059**: D-TUNE stage 2 (v15 `docker/08_D-TUNE`): each measured bottleneck gets a source change with its own evidence, the full HOME start fits the admission budget again, and every live apply follows a merged source and an owner approval, after the D-STORAGE t1 window; no service is tuned in the wave of its version change
 - **AC-0060**: D-N8N Gmail and research mail (v15 `docker/09_D-N8N`, owner decisions 2026-12-09): three inactive n8n workflows and a ledger DDL. The first reads only owner-labelled Gmail with a `gmail.readonly` credential and no attachment download, and submits each message once to the Gateway as producer `gmail`, which stops at review. The second sends a research report email over the registered SMTP only after a fresh 200 for that report from the delivery view, records its intent first, never resends an unknown outcome, and tries an owner-enabled fallback SMTP only after a definite failure. The third sends the same report to each job's Telegram chat through that job's bot, on the same ledger with its own channel row and cursor, as plain text, and never resends an unknown outcome. All three import inactive into n8n 3.4.4, and no production import, activation, credential or Gateway change precedes W3 and owner approval
 - **AC-0061**: Host ownership realignment (owner 2026-12-09, work A to J): a read-only status audit classifies every pipeline component on A, an ownership matrix separates source owners from runtime operators, the Gateway route map admits only Hermes on every scope with the Publisher off by default and enforced at Gateway startup, contradicting documents are corrected, and every live step (route map, credentials, activation, Windows accounts) stays an owner step with its own rollback
+- **AC-0062**: D-CLIENT stage 2 of task prompt package v18: one versioned search provider policy (`search-provider-policy.json`) holds the order SearXNG → self-hosted Firecrawl → cloud Firecrawl → Tavily → Exa → Parallel with its branch and stop conditions, the 90 % cap of each verified recurring free allowance in integer units with no paid usage, the Firecrawl cloud shares (Hermes 400, OpenClaw 200, n8n 150, agents pooled 50, 100 unallocated), the 50-second search budget, the `Retry-After` and ledger contracts; the helper and n8n consume it without a wider fallback; the Windows clients get a recovery work order for the 2026-12-10 failures; live Windows recovery, account verification and provider calls stay with their owners
 
 ##### Verification Strategy
 
@@ -205,6 +206,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 | C-59 | Tuning follows measurement: the RabbitMQ throttling, the NuQ planner values and the over-sized `airflow-dag-processor` reservation are each changed for a measured cause | `tests.validation.test_compose_baseline_gates.DTuneStageTwoTests`, compose validation, hardening, `sync-update-ledger.sh`, the operations catalog; throwaway-container checks; read-only admission recomputation | Source only; recreates of `firecrawl-rabbitmq` and `firecrawl-nuq-postgres` need owner approval after 2026-12-09 02:45 KST; `dev-pg` waits for W2 | When a tuned service, its version or the admission budget changes | Automated |
 | C-60 | Mail is untrusted input and a send happens at most once: a message, a sender and a report each have one ledger row, and no unknown outcome is retried automatically | `tests.validation.test_n8n_research_mail` (contract and Code-node logic); with `HYHOME_INTEGRATION=1` the ledger SQL in a throwaway PostgreSQL, the payload against the blog-data Gateway verify image and the n8n 3.4.4 import | Fixtures only; no Gmail, SMTP or HOME contact. Real OAuth, mail and SMTP delivery need the owner's credentials after W3 | When the Gateway contract, the n8n version or a mail decision changes | Automated |
 | C-61 | Ownership and producer rules are shown with data, not assumed: the audit cites evidence rows, and the producer rules run against the blog-data Gateway code | read-only audit; the workload `test_route_producers` with `HYHOME_BLOGDATA_ROOT` | Source and documents; applying the map live needs the owner and a config without a Publisher credential | When a producer, route or host ownership changes | Automated |
+| C-62 | The provider policy is one file and its invariants hold: order, branches, 50-second budget, 90 % integer caps and the Firecrawl shares; the helper's cloud fallback is not wider than step 2a | `tests.lib.ops.test_agent_service_call.SearchProviderPolicy` | Source only; real accounts, balances and Windows settings are verified on the consumer host | When the policy, the helper fallback or an allocation changes | Automated |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 
