@@ -101,6 +101,7 @@ SPEC-0219 citations in the design export, its script and tests now name POL-0101
 | E04 | AC-0064 | W63 | automated | `labs/storybook/nextjs` on branch `feat/storybook-lab` | npm, Node 24 | `npm ci`; `npm run typecheck`; `npm run lint`; `npm run build-storybook` (UI build, static build, stamp, artifact and MCP tests) with `--prefix labs/storybook/nextjs` | 0 | PASS | static build at the new path; no server started; outputs ignored by git | true | - |
 | E05 | AC-0064 | W63 | automated | Branch `feat/storybook-lab` | bash, Python 3.12 | `check-storybook-contract.sh`; `check-document-metadata.py --mode check-changed` | 0 | PASS | contract check exit 0; metadata 0 violations | true | - |
 | E06 | AC-0064 | W63 | observation | HOME, 2026-12-10 18:18 KST | docker, curl | `docker ps -a`, `docker images`, `docker network ls` filtered for Storybook; HTTPS GET of `grafana` and `storybook` through Traefik | 0 | PASS | 0 containers, 0 image tags, no `experience_ingress_net`; Traefik healthy, `grafana` 302, `storybook` 404 | true | - |
+| E07 | AC-0064 | W63 | automated | `labs/storybook/nextjs` at `9cf347278` | npm 11, Node 24 | `npm audit`; `npm ci`; `npm run typecheck`; `npm run lint`; `npm run build-storybook` | 0 | PASS | CI's dependency audit flagged cross-spawn (critical), ws (high) and minimatch (low) once the lockfile path changed; `npm audit fix` and a `cross-spawn` override (`^7.1.2`, released 2026-11-29) leave 0 vulnerabilities and the build passes; LAB image pins and the tech stack registry now name `9cf347278` | true | - |
 
 ##### Resolution Links
 
@@ -112,7 +113,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0064 | accept | accepted | E01,E02,E03,E04,E05,E06 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0064 | accept | accepted | E01,E02,E03,E04,E05,E06,E07 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 

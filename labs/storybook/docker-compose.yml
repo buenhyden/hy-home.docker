@@ -21,7 +21,7 @@ services:
     extends:
       file: ../../infra/common-optimizations.yml
       service: template-infra-readonly-low
-    image: hy-home/storybook:6c63490790d65337847fb0e47eb9a806070783f0
+    image: hy-home/storybook:9cf347278cdb4348379a99748e3d03979b93fa06
     container_name: lab-storybook
     hostname: storybook
     pull_policy: never
@@ -50,7 +50,7 @@ services:
     extends:
       file: ../../infra/common-optimizations.yml
       service: template-infra-readonly-low
-    image: hy-home/storybook-mcp:6c63490790d65337847fb0e47eb9a806070783f0
+    image: hy-home/storybook-mcp:9cf347278cdb4348379a99748e3d03979b93fa06
     container_name: lab-storybook-mcp
     hostname: storybook-mcp
     pull_policy: never
