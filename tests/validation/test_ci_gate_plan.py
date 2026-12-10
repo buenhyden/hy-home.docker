@@ -1407,8 +1407,9 @@ class CiGateRunnerContractTests(unittest.TestCase):
             requirements(("README.md",)),
         )
         self.assertEqual(
-            runner.SelectedPrerequisites(node=True, docker=False),
-            requirements(("projects/storybook/nextjs/package.json",)),
+            # A LAB path also renders its Compose (labs/ prefix, TSK-0054).
+            runner.SelectedPrerequisites(node=True, docker=True, compose=True),
+            requirements(("labs/storybook/nextjs/package.json",)),
         )
         self.assertEqual(
             runner.SelectedPrerequisites(node=True, docker=True, compose=True),
@@ -1478,7 +1479,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
             document, ".github/workflow-contract.yml"
         )
         public = contract.parse_public_gate_contract(document)
-        paths = ("projects/storybook/nextjs/package-lock.json",)
+        paths = ("labs/storybook/nextjs/package-lock.json",)
         selected = contract.select_public_suites(public, "changed", paths)
         plan = runner.build_public_validation_plan(
             registry,

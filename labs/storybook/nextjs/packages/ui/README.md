@@ -32,7 +32,7 @@ React 19 peer dependency와 TypeScript 6 빌드를 사용합니다. 실제 버�
 
 ## Configuration
 
-상위 `projects/storybook/nextjs/package-lock.json`이 workspace 설치를 소유합니다. 소비자는 `Button`을 패키지에서 import하고 CSS를 한 번 별도로 import해야 합니다.
+상위 `labs/storybook/nextjs/package-lock.json`이 workspace 설치를 소유합니다. 소비자는 `Button`을 패키지에서 import하고 CSS를 한 번 별도로 import해야 합니다.
 
 ```tsx
 import { Button } from '@hy-home/storybook-ui';

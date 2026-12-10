@@ -73,6 +73,7 @@ layer: "operations"
 | `0090-dbt.md` | 독립 LAB `labs/dbt/docker-compose.yml`의 command-line 변환 작업이다. HOME dev-pg는 필수 LAB 입력 endpoint로만 지정하며 승인 전에는 렌더링 전용이다. |
 | `0094-lakehouse.md` | 독립 LAB `labs/lakehouse/docker-compose.yml`의 Iceberg 엔진(Spark·Trino·Flink·Great Expectations)과 table bucket 작업이다. HOME SeaweedFS S3·REST catalog는 필수 LAB 입력 endpoint로만 지정한다. |
 | `0097-superset.md` | 독립 LAB `labs/superset/docker-compose.yml`의 BI 웹 애플리케이션이다. gateway route 없이 loopback port로 게시하며 HOME mng-pg와 Keycloak은 LAB 입력으로만 찾는다. |
+| `0101-storybook.md` | 공유 Storybook은 `labs/storybook/nextjs`의 UI story와 문서를 읽기 전용 정적 origin(`storybook`)과 문서 MCP(`storybook-mcp`)로 제공하는 독립 LAB이다(2026-12-10 HOME에서 이전).  |
 | `0108-kafka-cluster.md` | 독립 LAB의 세 broker KRaft cluster와 Schema Registry·Connect 사용 전제다. HOME 단일 broker는 유지한다. |
 | `0109-opensearch-cluster.md` | 독립 LAB의 세 node cluster와 Dashboards 사용 전제다. HOME 단일 node는 2026-12-05 퇴역했다. |
 
@@ -97,6 +98,7 @@ layer: "operations"
 | [dbt Usage Guide](0090-dbt.md) | `GDE-0090` | 독립 LAB `labs/dbt/docker-compose.yml`의 command-line 변환 작업이다. HOME dev-pg는 필수 LAB 입력 endpoint로만 지정하며 승인 전에는 렌더링 전용이다. |
 | [Lakehouse Usage Guide](0094-lakehouse.md) | `GDE-0094` | 독립 LAB `labs/lakehouse/docker-compose.yml`의 Iceberg 엔진(Spark·Trino·Flink·Great Expectations)과 table bucket 작업이다. HOME SeaweedFS S3·REST catalog는 필수 LAB 입력 endpoint로만 지정한다. |
 | [Superset Usage Guide](0097-superset.md) | `GDE-0097` | 독립 LAB `labs/superset/docker-compose.yml`의 BI 웹 애플리케이션이다. gateway route 없이 loopback port로 게시하며 HOME mng-pg와 Keycloak은 LAB 입력으로만 찾는다. |
+| [Shared Storybook Usage Guide](0101-storybook.md) | `GDE-0101` | 공유 Storybook은 `labs/storybook/nextjs`의 UI story와 문서를 읽기 전용 정적 origin(`storybook`)과 문서 MCP(`storybook-mcp`)로 제공하는 독립 LAB이다(2026-12-10 HOME에서 이전).  |
 | [Kafka Cluster LAB Usage Guide](0108-kafka-cluster.md) | `GDE-0108` | 독립 LAB의 세 broker KRaft cluster와 Schema Registry·Connect 사용 전제다. HOME 단일 broker는 유지한다. |
 | [OpenSearch Cluster LAB Usage Guide](0109-opensearch-cluster.md) | `GDE-0109` | 독립 LAB의 세 node cluster와 Dashboards 사용 전제다. HOME 단일 node는 2026-12-05 퇴역했다. |
 

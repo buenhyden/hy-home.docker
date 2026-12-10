@@ -73,7 +73,7 @@ Compose, Dockerfile 및 인라인 빌드 소스, derived registry, Renovate, 현
 | POL-0086-R2 | OpenTofu 인라인 Dockerfile 변경 시 | 필수: Renovate custom manager가 좁게 선언된 소스 패턴으로만 갱신한다 | none | none |
 | POL-0086-R3 | GitHub Actions `uses` 참조 변경 시 | 필수: Renovate patch/minor 그룹으로 갱신하고 SHA를 올리는 PR은 같은 PR에서 `.github/workflow-contract.yml`의 승인된 action 기록도 갱신한다 | none | none |
 | POL-0086-R4 | CI toolchain `uses-with` 입력 변경 시 | 필수: 수동으로 하나의 PR에서 uv lock과 함께 변경하고 workflow-contract 테스트와 gate 증거로 검토한다 | workflow-contract 테스트 | gate 증거 |
-| POL-0086-R5 | Storybook npm 변경 시 | 필수: Renovate `npm`이 `projects/storybook/nextjs`(workspace 포함)만 minor/patch 그룹으로 갱신하고 TypeScript 7 미만을 유지한다 | none | none |
+| POL-0086-R5 | Storybook npm 변경 시 | 필수: Renovate `npm`이 `labs/storybook/nextjs`(workspace 포함)만 minor/patch 그룹으로 갱신하고 TypeScript 7 미만을 유지한다 | none | none |
 | POL-0086-R6 | Storybook npm major 업데이트 | 필수: Dashboard 승인을 받는다 | none | none |
 | POL-0086-R7 | Storybook npm 업데이트 | 금지: automerge | none | none |
 | POL-0086-R8 | OpsflowSmtp npm 변경 시 | 필수: Renovate `npm`이 n8n 노드 `package.json` 하나만 갱신하고 `n8n-workflow`는 갱신에서 제외한 채 n8n과 함께 수동 변경한다 | none | none |
@@ -138,7 +138,7 @@ Compose, Dockerfile 및 인라인 빌드 소스, derived registry, Renovate, 현
 | OpenTofu 인라인 Dockerfile | Renovate custom manager | 좁게 선언된 소스 패턴, 임의의 regex 범위 없음 |
 | GitHub Actions `uses` 참조 | Renovate | patch/minor 그룹; SHA를 올리는 PR은 같은 PR에서 `.github/workflow-contract.yml`의 승인된 action 기록도 갱신(선례 #898) |
 | CI toolchain `uses-with` 입력(`python-version`, setup-uv `version`/체크섬, `node-version`) | 수동 | Renovate 비활성; workflow-contract 테스트, gate 증거, uv lock과 함께 고정되므로 하나의 수동 PR로 변경 |
-| Storybook npm | Renovate `npm` | `projects/storybook/nextjs`(workspace 포함)만; minor/patch 그룹, TypeScript 7 미만(typescript-eslint가 TypeScript 7을 거부), major Dashboard 승인, automerge 금지 |
+| Storybook npm | Renovate `npm` | `labs/storybook/nextjs`(workspace 포함)만; minor/patch 그룹, TypeScript 7 미만(typescript-eslint가 TypeScript 7을 거부), major Dashboard 승인, automerge 금지 |
 | OpsflowSmtp npm | Renovate `npm` | n8n 노드 `package.json` 하나만; `n8n-workflow`는 n8n 이미지가 번들한 버전과 같아야 하므로 갱신 제외하고 n8n과 함께 수동 변경 |
 | OpenTofu provider/module 의존성 | operator가 검토하는 workspace owner | tooling 패키지에 현재 추적되는 provider/module manifest가 없음; 그런 manifest가 처음 생길 때 범위가 제한된 manager를 활성화 |
 | 이미지 내부 `infra/**/requirements.txt` | Renovate `pip_requirements` | 설정된 좁은 경로만; major Dashboard 승인, automerge 금지 |

@@ -722,7 +722,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
                     ["git", "-C", str(root), "add", "scripts", ".github", "tests"],
                     check=True,
                 )
-                project = root / "projects/storybook/nextjs"
+                project = root / "labs/storybook/nextjs"
                 project.mkdir(parents=True)
                 for name in (
                     "package.json",
@@ -732,7 +732,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 ):
                     target = project / name
                     target.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(ROOT / "projects/storybook/nextjs" / name, target)
+                    shutil.copy2(ROOT / "labs/storybook/nextjs" / name, target)
                 command = [
                     "bash",
                     str(root / "scripts/validation/check-storybook-contract.sh"),
@@ -918,8 +918,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
         installers = [
             nodes[key]
             for key in selected
-            if nodes[key].argv
-            == ("run-npm", "ci", "--prefix", "projects/storybook/nextjs")
+            if nodes[key].argv == ("run-npm", "ci", "--prefix", "labs/storybook/nextjs")
         ]
         self.assertEqual(1, len(installers))
 

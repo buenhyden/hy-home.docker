@@ -90,8 +90,6 @@
     "seaweedfs-master",
     "seaweedfs-s3",
     "seaweedfs-volume",
-    "storybook",
-    "storybook-mcp",
     "tempo",
     "traefik",
     "wiremock"
@@ -216,10 +214,6 @@
     {
       "path": "infra/11-quality/wiremock/docker-compose.yml",
       "sha256": "2db0e30ac05c10278f8d949a45cc5fdc208c54cc901cb4f6154b6775e2999445"
-    },
-    {
-      "path": "infra/13-experience/storybook/docker-compose.yml",
-      "sha256": "6527114dd8f9ef2dac5436f2a5828d5ddfb12c88df665ad6d17135c6fedd258f"
     }
   ],
   "runtime_collection": {
@@ -26428,578 +26422,6 @@
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/seaweedfs-volume"
-      }
-    },
-    {
-      "service": "storybook",
-      "scope": "root",
-      "compose_file": "infra/13-experience/storybook/docker-compose.yml",
-      "current_declared": "hy-home/storybook:6c63490790d65337847fb0e47eb9a806070783f0",
-      "profiles_declared": [
-        "experience"
-      ],
-      "build_source": null,
-      "current_running": [
-        {
-          "project": "hy-home-infra",
-          "service": "storybook",
-          "image_reference": "hy-home/storybook:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
-          "image_id": "sha256:46710e1934a22909ae6a20e6ee404a7a79184a2936cfbdbad35055904ae8f31c",
-          "state": "running",
-          "platform": "linux",
-          "repo_digests": [
-            "127.0.0.1:5000/hy-home/storybook@sha256:46710e1934a22909ae6a20e6ee404a7a79184a2936cfbdbad35055904ae8f31c",
-            "hy-home/storybook@sha256:46710e1934a22909ae6a20e6ee404a7a79184a2936cfbdbad35055904ae8f31c"
-          ],
-          "os": "linux",
-          "architecture": "amd64"
-        }
-      ],
-      "runtime_presence": "OBSERVED",
-      "latest_version": "10.6.9",
-      "target_version": "UNKNOWN",
-      "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
-      "release_url": "https://github.com/storybookjs/storybook/releases/tag/v10.6.9",
-      "target_index_digest": "UNKNOWN",
-      "target_manifest_digest": "UNKNOWN",
-      "target_config_digest": "UNKNOWN",
-      "platform": "UNKNOWN",
-      "source_release_date": "2026-11-25",
-      "advisory_urls": [
-        "https://github.com/storybookjs/storybook/security/advisories/GHSA-8452-54wp-rmv6",
-        "https://github.com/storybookjs/storybook/security/advisories/GHSA-f2ph-cmg5-wxc8",
-        "https://github.com/storybookjs/storybook/security/advisories/GHSA-mjf5-7g4m-gx5w",
-        "https://github.com/storybookjs/storybook/security/advisories/GHSA-px85-f4q5-jh77",
-        "https://nextjs.org/blog/nextjs-security-update-october-14-2026",
-        "https://api.github.com/repos/storybookjs/storybook/security-advisories?per_page=100&state=published",
-        "https://api.github.com/advisories?ecosystem=npm&affects=storybook&per_page=100"
-      ],
-      "applicability": "UNKNOWN",
-      "support_end": "UNKNOWN",
-      "compatibility": "NOT_RUN",
-      "backup": "NOT_RUN",
-      "rollback": "NOT_RUN",
-      "native_test": "NOT_RUN",
-      "deployment": "NOT_RUN",
-      "signature": "NOT_RUN",
-      "sbom_scan": "NOT_RUN",
-      "disposition": "BLOCKED",
-      "blocker": {
-        "owner": "SEC01",
-        "discovered_at": "2026-11-27T16:00:00+00:00",
-        "next_validation_due": "2026-12-04T16:00:00+00:00",
-        "reason": "Local build from commit 6c634907 (494d16fe plus the minimatch 11.0.9 and glob 14.0.6 overrides; Node 26.13.1, Storybook 10.6.7, next 16.4.6) through storybook_image.py with SBOM and provenance attestations, pushed to the local registry and verified there by index digest; no publisher signature, scan, compatibility or recovery result.",
-        "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
-        "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
-        "service_owner_role": "Existing service owner named by current_public_assessment"
-      },
-      "source_owner_repository": "UNKNOWN",
-      "current_repo_digests": [
-        "127.0.0.1:5000/hy-home/storybook@sha256:46710e1934a22909ae6a20e6ee404a7a79184a2936cfbdbad35055904ae8f31c",
-        "hy-home/storybook@sha256:46710e1934a22909ae6a20e6ee404a7a79184a2936cfbdbad35055904ae8f31c"
-      ],
-      "current_image_ids": [
-        "sha256:46710e1934a22909ae6a20e6ee404a7a79184a2936cfbdbad35055904ae8f31c"
-      ],
-      "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
-      "next_fact_command": [
-        "docker",
-        "buildx",
-        "imagetools",
-        "inspect",
-        "hy-home/storybook:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
-        "--format",
-        "{{json (index .Image \"linux/amd64\").Config.Labels}}"
-      ],
-      "source_refreshed_at": "2026-11-27T16:00:00+00:00",
-      "source_input_sha256": "6527114dd8f9ef2dac5436f2a5828d5ddfb12c88df665ad6d17135c6fedd258f",
-      "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
-      "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
-      "official_supplier_lookup_refs": [],
-      "supplier_lookup_blocker": "Internal commit-tag image needs source-owner build receipt/immutable dependency manifest; vendor semantic latest inapplicable.",
-      "official_supplier_observation_scope": "release-lookups.json#/root_official_refresh; candidate observations only. Stable/target/security/runtime fields retain their separate dated evidence.",
-      "official_release_assessment": {
-        "assessed_at": "2026-10-15T19:11:19.381778+00:00",
-        "release_status": "INTERNAL_BUILD_PROVENANCE",
-        "release_fact_refs": [],
-        "remaining_barrier": "Internal commit-tag image needs source-owner build receipt/immutable dependency manifest; vendor semantic latest inapplicable.",
-        "next_owner": "SEC01 release/artifact evidence owner and storybook service build/migration/recovery owner",
-        "source_target_security_native_deployment": "UNCHANGED",
-        "legacy_supplier_lookup_blocker": "Historical source-only interpretation preserved verbatim; current dated remaining_barrier supersedes its release-channel assessment only."
-      },
-      "current_public_assessment": {
-        "supplier_group": "UNBOUND",
-        "owner": "SEC01 and existing service owner",
-        "review_at": "2026-10-27",
-        "source_implementation": "CURRENT_SOURCE_RETAINED; see specific disposition",
-        "runtime_security_delivery": "NOT_RUN; no acceptance promotion",
-        "rollback": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
-        "candidate": "UNKNOWN",
-        "decision": "BLOCKED_SELECTED_IMAGE_PRODUCER_RECEIPT",
-        "reason": "The two selected internal revision-tagged images have no exact producer/build-material/artifact receipt binding. A known local Dockerfile does not prove it produced the chosen image.",
-        "exit_condition": "Owner supplies exact selected producer revision, build materials, OCI identity and matching receipt; do not rebuild or invent provenance.",
-        "evidence_refs": [
-          "existing selected-source rows",
-          "existing SEC01 internal source receipt blockers"
-        ],
-        "service": "storybook",
-        "compose_file": "infra/13-experience/storybook/docker-compose.yml",
-        "current_declared": "hy-home/storybook:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
-        "resolved_source": {
-          "image": "hy-home/storybook:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
-          "build": null,
-          "chain": [
-            "infra/13-experience/storybook/docker-compose.yml#storybook",
-            "infra/common-optimizations.yml#template-infra-readonly-low"
-          ]
-        },
-        "existing_target_version": "UNKNOWN",
-        "assessed_at": "2026-10-26T10:32:14.784990+00:00"
-      },
-      "master_20261110_public_refresh": {
-        "task": "SPEC-0212-TSK-0052",
-        "retrieved_at": "2026-11-10T13:47:09.345Z",
-        "declared_source_retained": true,
-        "result": "LOCAL_PRODUCER_SOURCE_LOCATED",
-        "producer": "scripts/operations/storybook_image.py",
-        "selected_source_revision": "9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
-        "verification": "NOT_RUN; build/verify uses Docker and was not invoked",
-        "remaining": "Exact built index, trusted publisher identity, signature and per-subject SBOM/provenance receipts",
-        "artifact_boundary": {
-          "declared_subject": "hy-home/storybook:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
-          "declared_digest": null,
-          "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
-          "signature": "NOT_RUN",
-          "provenance": "NOT_RUN",
-          "sbom": "NOT_RUN",
-          "upstream_metadata_proves_custom_image": false,
-          "next_owner": "SPEC-0212-TSK-0052 criterion105"
-        }
-      },
-      "master_20261111_public_refresh": {
-        "task": "SPEC-0212-TSK-0052",
-        "assessed_at": "2026-11-10T21:08:37.550397+00:00",
-        "previously_missing_fresh_lookup": true,
-        "lookup_ref": "release-lookups.json#/master_20261111_public_refresh/channel_research/exceptions",
-        "previous_lookup_fields": {
-          "latest_version": "UNKNOWN",
-          "channel": "UNKNOWN",
-          "checked_at": null,
-          "release_url": null
-        },
-        "channel_rationale": "The producer is identified, but there is no tracked build receipt proving images for current source revision e35e62e. Runtime verify and registry attestation checks were not run. Treat both rows as explicit internal-producer residuals rather than UNKNOWN external releases.",
-        "target_version_retained": "UNKNOWN",
-        "declared_source_retained": true,
-        "security_applicability_review": "NOT_RUN; release/channel research does not renew reviewed_at or supply an applicability decision.",
-        "artifact_boundary": {
-          "declared_subject": "hy-home/storybook:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
-          "declared_digest": null,
-          "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
-          "signature": "NOT_RUN",
-          "provenance": "NOT_RUN",
-          "sbom": "NOT_RUN",
-          "upstream_metadata_proves_custom_image": false,
-          "next_owner": "SPEC-0212-TSK-0052 criterion105"
-        },
-        "latest_gate_missing": [
-          "latest_unresolved",
-          "stable_channel",
-          "fresh_lookup",
-          "primary_release_reference"
-        ],
-        "security_gate_missing": [
-          "fresh_review",
-          "primary_advisory",
-          "reviewed_decision"
-        ],
-        "remaining_latest_actions": [
-          "W109: resolve the supplier channel/binding limitation recorded above; published-final alone is insufficient.",
-          "W109: obtain an exact selected-subject version/build receipt from its local or external producer; no upstream substitution.",
-          "W109: internal/external producer evidence remains unavailable; local ownership inspection is not a fresh public release lookup."
-        ],
-        "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
-      },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
-      "decision": "not-affected",
-      "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: Local build from commit 6c634907: Storybook 10.6.7 and next 16.4.6 are above every fixed version of their advisories (storybook GHSA-mjf5-7g4m-gx5w fixed in 10.2.10; next fixes at 16.4.1 and earlier), Node 26.13.1 is the latest security release, and npm audit of the lock reports 0 vulnerabilities.",
-      "master_20261111_advisory_review": {
-        "task": "SPEC-0212-TSK-0052",
-        "reviewed_at": "2026-11-26T22:56:55.343840+00:00",
-        "reviewed_subject": {
-          "declaration": "hy-home/storybook:6c63490790d65337847fb0e47eb9a806070783f0",
-          "source_input_sha256": "6527114dd8f9ef2dac5436f2a5828d5ddfb12c88df665ad6d17135c6fedd258f",
-          "assessment_version": "9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
-          "version_binding_note": "Rebuilt on 2026-11-26 from commit 494d16fe, which moves the Node base from 24.21.0 to 26.13.1 and Storybook and next to their current releases; the NGINX static stage is unchanged."
-        },
-        "security_applicability": "UNKNOWN",
-        "bounded_research_applicability": "UNKNOWN",
-        "source_action": "defer",
-        "security_decision": "defer",
-        "advisory_refs": [
-          "https://github.com/storybookjs/storybook/security/advisories/GHSA-8452-54wp-rmv6",
-          "https://github.com/storybookjs/storybook/security/advisories/GHSA-f2ph-cmg5-wxc8",
-          "https://github.com/storybookjs/storybook/security/advisories/GHSA-mjf5-7g4m-gx5w",
-          "https://github.com/storybookjs/storybook/security/advisories/GHSA-px85-f4q5-jh77",
-          "https://nextjs.org/blog/nextjs-security-update-october-14-2026"
-        ],
-        "concrete_advisory_refs": [
-          "https://github.com/storybookjs/storybook/security/advisories/GHSA-8452-54wp-rmv6",
-          "https://github.com/storybookjs/storybook/security/advisories/GHSA-f2ph-cmg5-wxc8",
-          "https://github.com/storybookjs/storybook/security/advisories/GHSA-mjf5-7g4m-gx5w",
-          "https://github.com/storybookjs/storybook/security/advisories/GHSA-px85-f4q5-jh77",
-          "https://nextjs.org/blog/nextjs-security-update-october-14-2026"
-        ],
-        "advisory_discovery": [],
-        "coverage_limits": [
-          "Scope: explicitly reviewed official advisories and bound direct/named components only; this is not full-image or transitive/OS vulnerability clearance.",
-          "No new image pull/build/scan, signature/provenance/SBOM execution, compatibility/recovery trial, deployment, credential or runtime operation occurred."
-        ],
-        "reason": "The reviewed Storybook/Next server issues do not affect the declared static architecture, but NGINX/base packages and selected artifact contents are unverified.",
-        "next_action": "Keep current declaration; prepare a producer-owned replacement from the reviewed source after checking current dependency fixes, then obtain exact build/SBOM/signature and isolated static-output evidence before a separate operational decision.",
-        "lookup_ref": "release-lookups.json#/master_20261111_advisory_review/research_packets/local",
-        "latest_disposition": {
-          "action": "rebuild-and-bind-internal-source",
-          "target_retained": "UNKNOWN",
-          "observed_latest": "UNKNOWN",
-          "previous_gate_missing": [
-            "latest_unresolved",
-            "stable_channel",
-            "fresh_lookup",
-            "primary_release_reference"
-          ],
-          "reason": "Selected9cd150b versus latest producer source e35e62e; source currency is not a built-image receipt.",
-          "next_action": "Keep current declaration; prepare a producer-owned replacement from the reviewed source after checking current dependency fixes, then obtain exact build/SBOM/signature and isolated static-output evidence before a separate operational decision."
-        },
-        "operational_execution": "NOT_RUN",
-        "owner": "SPEC-0212-TSK-0052 W109; W110 exact artifacts, n8n full-image criterion60 remains TSK-0041",
-        "previous_security_fields": {
-          "reviewed_at": null,
-          "decision": null,
-          "affected_confirmed": null,
-          "reason": null,
-          "advisory_urls": [],
-          "current_version": null,
-          "candidate_version": null
-        }
-      },
-      "master_20261111_artifact_review": {
-        "latest_ref": "release-lookups.json#/master_20261111_artifact_review/latest/storybook",
-        "security_ref": "release-lookups.json#/master_20261111_artifact_review/defer_resolved/storybook"
-      },
-      "target_declared_digest": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-      "upstream_reported_tag": "UNKNOWN",
-      "target_source_image": "hy-home/storybook:6c63490790d65337847fb0e47eb9a806070783f0",
-      "target_digest_evidence": "sha256:6711304bea7d19e6b87da5c710a90121c8b7fb86a3a7df12b2a474399fabb20e: Local build from commit 6c634907 (494d16fe plus the minimatch 11.0.9 and glob 14.0.6 overrides; Node 26.13.1, Storybook 10.6.7, next 16.4.6) through storybook_image.py with SBOM and provenance attestations, pushed to the local registry and verified there by index digest; no publisher signature, scan, compatibility or recovery result.",
-      "candidate_evidence_scope": "Local build from commit 6c634907 (494d16fe plus the minimatch 11.0.9 and glob 14.0.6 overrides; Node 26.13.1, Storybook 10.6.7, next 16.4.6) through storybook_image.py with SBOM and provenance attestations, pushed to the local registry and verified there by index digest; no publisher signature, scan, compatibility or recovery result.",
-      "current_target_artifact_binding": {
-        "source_version": "UNKNOWN",
-        "source_image": "hy-home/storybook:6c63490790d65337847fb0e47eb9a806070783f0",
-        "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Local build from commit 6c634907 (494d16fe plus the minimatch 11.0.9 and glob 14.0.6 overrides; Node 26.13.1, Storybook 10.6.7, next 16.4.6) through storybook_image.py with SBOM and provenance attestations, pushed to the local registry and verified there by index digest; no publisher signature, scan, compatibility or recovery result; do not reuse historical artifact, build or native results."
-      },
-      "sec01_fresh_review_20261127": {
-        "review_ref": "release-lookups.json#/sec01_fresh_review_20261127/services/storybook"
-      },
-      "sec01_fresh_review_20261130": {
-        "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/storybook"
-      }
-    },
-    {
-      "service": "storybook-mcp",
-      "scope": "root",
-      "compose_file": "infra/13-experience/storybook/docker-compose.yml",
-      "current_declared": "hy-home/storybook-mcp:6c63490790d65337847fb0e47eb9a806070783f0",
-      "profiles_declared": [
-        "experience"
-      ],
-      "build_source": null,
-      "current_running": [
-        {
-          "project": "hy-home-infra",
-          "service": "storybook-mcp",
-          "image_reference": "hy-home/storybook-mcp:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
-          "image_id": "sha256:df54b9fd2ec3c7fbdbc3cc589291ebf307e35cf6db2524d15f49e8448d654897",
-          "state": "running",
-          "platform": "linux",
-          "repo_digests": [
-            "127.0.0.1:5000/hy-home/storybook-mcp@sha256:df54b9fd2ec3c7fbdbc3cc589291ebf307e35cf6db2524d15f49e8448d654897",
-            "hy-home/storybook-mcp@sha256:df54b9fd2ec3c7fbdbc3cc589291ebf307e35cf6db2524d15f49e8448d654897"
-          ],
-          "os": "linux",
-          "architecture": "amd64"
-        }
-      ],
-      "runtime_presence": "OBSERVED",
-      "latest_version": "26.13.1",
-      "target_version": "UNKNOWN",
-      "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
-      "release_url": "https://nodejs.org/dist/index.json",
-      "target_index_digest": "UNKNOWN",
-      "target_manifest_digest": "UNKNOWN",
-      "target_config_digest": "UNKNOWN",
-      "platform": "UNKNOWN",
-      "source_release_date": "2026-11-10",
-      "advisory_urls": [
-        "https://github.com/storybookjs/storybook/security/advisories/GHSA-8452-54wp-rmv6",
-        "https://github.com/storybookjs/storybook/security/advisories/GHSA-f2ph-cmg5-wxc8",
-        "https://github.com/storybookjs/storybook/security/advisories/GHSA-mjf5-7g4m-gx5w",
-        "https://github.com/storybookjs/storybook/security/advisories/GHSA-px85-f4q5-jh77",
-        "https://nextjs.org/blog/nextjs-security-update-october-14-2026",
-        "https://nodejs.org/en/blog/vulnerability/october-2026-security-releases",
-        "https://nodejs.org/en/blog/vulnerability/november-2026-security-releases",
-        "https://nodejs.org/dist/index.json"
-      ],
-      "applicability": "UNKNOWN",
-      "support_end": "UNKNOWN",
-      "compatibility": "NOT_RUN",
-      "backup": "NOT_RUN",
-      "rollback": "NOT_RUN",
-      "native_test": "NOT_RUN",
-      "deployment": "NOT_RUN",
-      "signature": "NOT_RUN",
-      "sbom_scan": "NOT_RUN",
-      "disposition": "BLOCKED",
-      "blocker": {
-        "owner": "SEC01",
-        "discovered_at": "2026-11-27T16:00:00+00:00",
-        "next_validation_due": "2026-12-04T16:00:00+00:00",
-        "reason": "Local build from commit 6c634907 (494d16fe plus the minimatch 11.0.9 and glob 14.0.6 overrides; Node 26.13.1, Storybook 10.6.7, next 16.4.6) through storybook_image.py with SBOM and provenance attestations, pushed to the local registry and verified there by index digest; no publisher signature, scan, compatibility or recovery result.",
-        "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
-        "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
-        "service_owner_role": "Existing service owner named by current_public_assessment"
-      },
-      "source_owner_repository": "UNKNOWN",
-      "current_repo_digests": [
-        "127.0.0.1:5000/hy-home/storybook-mcp@sha256:df54b9fd2ec3c7fbdbc3cc589291ebf307e35cf6db2524d15f49e8448d654897",
-        "hy-home/storybook-mcp@sha256:df54b9fd2ec3c7fbdbc3cc589291ebf307e35cf6db2524d15f49e8448d654897"
-      ],
-      "current_image_ids": [
-        "sha256:df54b9fd2ec3c7fbdbc3cc589291ebf307e35cf6db2524d15f49e8448d654897"
-      ],
-      "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
-      "next_fact_command": [
-        "docker",
-        "buildx",
-        "imagetools",
-        "inspect",
-        "hy-home/storybook-mcp:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
-        "--format",
-        "{{json (index .Image \"linux/amd64\").Config.Labels}}"
-      ],
-      "source_refreshed_at": "2026-11-27T16:00:00+00:00",
-      "source_input_sha256": "6527114dd8f9ef2dac5436f2a5828d5ddfb12c88df665ad6d17135c6fedd258f",
-      "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
-      "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
-      "official_supplier_lookup_refs": [],
-      "supplier_lookup_blocker": "Internal commit-tag image needs source-owner build receipt/immutable dependency manifest; vendor semantic latest inapplicable.",
-      "official_supplier_observation_scope": "release-lookups.json#/root_official_refresh; candidate observations only. Stable/target/security/runtime fields retain their separate dated evidence.",
-      "official_release_assessment": {
-        "assessed_at": "2026-10-15T19:11:19.381778+00:00",
-        "release_status": "INTERNAL_BUILD_PROVENANCE",
-        "release_fact_refs": [],
-        "remaining_barrier": "Internal commit-tag image needs source-owner build receipt/immutable dependency manifest; vendor semantic latest inapplicable.",
-        "next_owner": "SEC01 release/artifact evidence owner and storybook-mcp service build/migration/recovery owner",
-        "source_target_security_native_deployment": "UNCHANGED",
-        "legacy_supplier_lookup_blocker": "Historical source-only interpretation preserved verbatim; current dated remaining_barrier supersedes its release-channel assessment only."
-      },
-      "current_public_assessment": {
-        "supplier_group": "UNBOUND",
-        "owner": "SEC01 and existing service owner",
-        "review_at": "2026-10-27",
-        "source_implementation": "CURRENT_SOURCE_RETAINED; see specific disposition",
-        "runtime_security_delivery": "NOT_RUN; no acceptance promotion",
-        "rollback": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
-        "candidate": "UNKNOWN",
-        "decision": "BLOCKED_SELECTED_IMAGE_PRODUCER_RECEIPT",
-        "reason": "The two selected internal revision-tagged images have no exact producer/build-material/artifact receipt binding. A known local Dockerfile does not prove it produced the chosen image.",
-        "exit_condition": "Owner supplies exact selected producer revision, build materials, OCI identity and matching receipt; do not rebuild or invent provenance.",
-        "evidence_refs": [
-          "existing selected-source rows",
-          "existing SEC01 internal source receipt blockers"
-        ],
-        "service": "storybook-mcp",
-        "compose_file": "infra/13-experience/storybook/docker-compose.yml",
-        "current_declared": "hy-home/storybook-mcp:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
-        "resolved_source": {
-          "image": "hy-home/storybook-mcp:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
-          "build": null,
-          "chain": [
-            "infra/13-experience/storybook/docker-compose.yml#storybook-mcp",
-            "infra/common-optimizations.yml#template-infra-readonly-low"
-          ]
-        },
-        "existing_target_version": "UNKNOWN",
-        "assessed_at": "2026-10-26T10:32:14.784990+00:00"
-      },
-      "master_20261110_public_refresh": {
-        "task": "SPEC-0212-TSK-0052",
-        "retrieved_at": "2026-11-10T13:47:09.345Z",
-        "declared_source_retained": true,
-        "result": "LOCAL_PRODUCER_SOURCE_LOCATED",
-        "producer": "scripts/operations/storybook_image.py",
-        "selected_source_revision": "9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
-        "verification": "NOT_RUN; build/verify uses Docker and was not invoked",
-        "remaining": "Exact built index, trusted publisher identity, signature and per-subject SBOM/provenance receipts",
-        "artifact_boundary": {
-          "declared_subject": "hy-home/storybook-mcp:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
-          "declared_digest": null,
-          "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
-          "signature": "NOT_RUN",
-          "provenance": "NOT_RUN",
-          "sbom": "NOT_RUN",
-          "upstream_metadata_proves_custom_image": false,
-          "next_owner": "SPEC-0212-TSK-0052 criterion105"
-        }
-      },
-      "master_20261111_public_refresh": {
-        "task": "SPEC-0212-TSK-0052",
-        "assessed_at": "2026-11-10T21:08:37.550397+00:00",
-        "previously_missing_fresh_lookup": true,
-        "lookup_ref": "release-lookups.json#/master_20261111_public_refresh/channel_research/exceptions",
-        "previous_lookup_fields": {
-          "latest_version": "UNKNOWN",
-          "channel": "UNKNOWN",
-          "checked_at": null,
-          "release_url": null
-        },
-        "channel_rationale": "The producer is identified, but there is no tracked build receipt proving images for current source revision e35e62e. Runtime verify and registry attestation checks were not run. Treat both rows as explicit internal-producer residuals rather than UNKNOWN external releases.",
-        "target_version_retained": "UNKNOWN",
-        "declared_source_retained": true,
-        "security_applicability_review": "NOT_RUN; release/channel research does not renew reviewed_at or supply an applicability decision.",
-        "artifact_boundary": {
-          "declared_subject": "hy-home/storybook-mcp:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
-          "declared_digest": null,
-          "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
-          "signature": "NOT_RUN",
-          "provenance": "NOT_RUN",
-          "sbom": "NOT_RUN",
-          "upstream_metadata_proves_custom_image": false,
-          "next_owner": "SPEC-0212-TSK-0052 criterion105"
-        },
-        "latest_gate_missing": [
-          "latest_unresolved",
-          "stable_channel",
-          "fresh_lookup",
-          "primary_release_reference"
-        ],
-        "security_gate_missing": [
-          "fresh_review",
-          "primary_advisory",
-          "reviewed_decision"
-        ],
-        "remaining_latest_actions": [
-          "W109: resolve the supplier channel/binding limitation recorded above; published-final alone is insufficient.",
-          "W109: obtain an exact selected-subject version/build receipt from its local or external producer; no upstream substitution.",
-          "W109: internal/external producer evidence remains unavailable; local ownership inspection is not a fresh public release lookup."
-        ],
-        "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
-      },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
-      "decision": "not-affected",
-      "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: Local build from commit 6c634907 on Node 26.13.1, the latest Node 26 security release; npm audit of the lock reports 0 vulnerabilities.",
-      "current_version": "24.21.0",
-      "candidate_version": "24.22.1",
-      "master_20261111_advisory_review": {
-        "task": "SPEC-0212-TSK-0052",
-        "reviewed_at": "2026-11-26T22:56:55.343840+00:00",
-        "reviewed_subject": {
-          "declaration": "hy-home/storybook-mcp:6c63490790d65337847fb0e47eb9a806070783f0",
-          "source_input_sha256": "6527114dd8f9ef2dac5436f2a5828d5ddfb12c88df665ad6d17135c6fedd258f",
-          "assessment_version": "9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
-          "version_binding_note": "Rebuilt on 2026-11-26 from commit 494d16fe, which moves the Node base from 24.21.0 to 26.13.1 and Storybook and next to their current releases; the NGINX static stage is unchanged."
-        },
-        "security_applicability": "NOT_AFFECTED",
-        "bounded_research_applicability": "NOT_AFFECTED",
-        "source_action": "retain",
-        "security_decision": "not-affected",
-        "advisory_refs": [
-          "https://github.com/storybookjs/storybook/security/advisories/GHSA-8452-54wp-rmv6",
-          "https://github.com/storybookjs/storybook/security/advisories/GHSA-f2ph-cmg5-wxc8",
-          "https://github.com/storybookjs/storybook/security/advisories/GHSA-mjf5-7g4m-gx5w",
-          "https://github.com/storybookjs/storybook/security/advisories/GHSA-px85-f4q5-jh77",
-          "https://nextjs.org/blog/nextjs-security-update-october-14-2026",
-          "https://nodejs.org/en/blog/vulnerability/october-2026-security-releases",
-          "https://nodejs.org/en/blog/vulnerability/november-2026-security-releases",
-          "https://nodejs.org/dist/index.json"
-        ],
-        "concrete_advisory_refs": [
-          "https://nodejs.org/en/blog/vulnerability/october-2026-security-releases",
-          "https://nodejs.org/en/blog/vulnerability/november-2026-security-releases",
-          "https://nodejs.org/dist/index.json"
-        ],
-        "advisory_discovery": [],
-        "coverage_limits": [
-          "Scope: explicitly reviewed official advisories and bound direct/named components only; this is not full-image or transitive/OS vulnerability clearance.",
-          "No new image pull/build/scan, signature/provenance/SBOM execution, compatibility/recovery trial, deployment, credential or runtime operation occurred."
-        ],
-        "reason": "Selected Node 26.13.1 base is the November 2026 security release, newer than 26.12.1, which the October 2026 batch shipped with the CVE-2026-111497 fix (24.22.1 on the 24.x line), re-checked on 2026-11-26; the image-level Alpine and package status remains unverified without a scan.",
-        "next_action": "Keep the Node 26.13.1 build; scan the final image and review its Alpine zlib finding.",
-        "lookup_ref": "release-lookups.json#/master_20261111_advisory_review/research_packets/local",
-        "latest_disposition": {
-          "action": "retain-current-version",
-          "target_retained": "UNKNOWN",
-          "observed_latest": "UNKNOWN",
-          "previous_gate_missing": [
-            "latest_unresolved",
-            "stable_channel",
-            "fresh_lookup",
-            "primary_release_reference"
-          ],
-          "reason": "Selected Node 26.13.1 base is the November 2026 security release, newer than 26.12.1, which the October 2026 batch shipped with the CVE-2026-111497 fix (24.22.1 on the 24.x line), re-checked on 2026-11-26; the image-level Alpine and package status remains unverified without a scan.",
-          "next_action": "Keep the Node 26.13.1 build; scan the final image and review its Alpine zlib finding."
-        },
-        "operational_execution": "NOT_RUN",
-        "owner": "SPEC-0212-TSK-0052 W109; W110 exact artifacts, n8n full-image criterion60 remains TSK-0041",
-        "previous_security_fields": {
-          "reviewed_at": null,
-          "decision": null,
-          "affected_confirmed": null,
-          "reason": null,
-          "advisory_urls": [],
-          "current_version": null,
-          "candidate_version": null
-        },
-        "patch_component": {
-          "name": "Node.js runtime base",
-          "current_version": "26.13.1",
-          "candidate_version": "26.13.1",
-          "evidence_refs": [
-            "https://github.com/storybookjs/storybook/security/advisories/GHSA-8452-54wp-rmv6",
-            "https://github.com/storybookjs/storybook/security/advisories/GHSA-f2ph-cmg5-wxc8",
-            "https://github.com/storybookjs/storybook/security/advisories/GHSA-mjf5-7g4m-gx5w",
-            "https://github.com/storybookjs/storybook/security/advisories/GHSA-px85-f4q5-jh77",
-            "https://nextjs.org/blog/nextjs-security-update-october-14-2026",
-            "https://nodejs.org/en/blog/vulnerability/october-2026-security-releases",
-            "https://nodejs.org/en/blog/vulnerability/november-2026-security-releases",
-            "https://nodejs.org/dist/index.json"
-          ],
-          "scope": "Source-only upstream component proposal; no new complete image/artifact was selected or verified."
-        }
-      },
-      "master_20261111_artifact_review": {
-        "latest_ref": "release-lookups.json#/master_20261111_artifact_review/latest/storybook-mcp",
-        "security_ref": "release-lookups.json#/master_20261111_artifact_review/patch_resolved/storybook-mcp"
-      },
-      "target_declared_digest": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-      "upstream_reported_tag": "UNKNOWN",
-      "target_source_image": "hy-home/storybook-mcp:6c63490790d65337847fb0e47eb9a806070783f0",
-      "target_digest_evidence": "sha256:03df741acde2fc6bc680a5e8160fd43c82ea6145ca5303c6ae7f444ba658f375: Local build from commit 6c634907 (494d16fe plus the minimatch 11.0.9 and glob 14.0.6 overrides; Node 26.13.1, Storybook 10.6.7, next 16.4.6) through storybook_image.py with SBOM and provenance attestations, pushed to the local registry and verified there by index digest; no publisher signature, scan, compatibility or recovery result.",
-      "candidate_evidence_scope": "Local build from commit 6c634907 (494d16fe plus the minimatch 11.0.9 and glob 14.0.6 overrides; Node 26.13.1, Storybook 10.6.7, next 16.4.6) through storybook_image.py with SBOM and provenance attestations, pushed to the local registry and verified there by index digest; no publisher signature, scan, compatibility or recovery result.",
-      "current_target_artifact_binding": {
-        "source_version": "UNKNOWN",
-        "source_image": "hy-home/storybook-mcp:6c63490790d65337847fb0e47eb9a806070783f0",
-        "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Local build from commit 6c634907 (494d16fe plus the minimatch 11.0.9 and glob 14.0.6 overrides; Node 26.13.1, Storybook 10.6.7, next 16.4.6) through storybook_image.py with SBOM and provenance attestations, pushed to the local registry and verified there by index digest; no publisher signature, scan, compatibility or recovery result; do not reuse historical artifact, build or native results."
-      },
-      "sec01_fresh_review_20261127": {
-        "review_ref": "release-lookups.json#/sec01_fresh_review_20261127/services/storybook-mcp"
-      },
-      "sec01_fresh_review_20261130": {
-        "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/storybook-mcp"
       }
     },
     {
@@ -79185,6 +78607,590 @@
         },
         "sec01_fresh_review_20261130": {
           "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/surrealdb"
+        }
+      }
+    },
+    {
+      "service": "storybook",
+      "current_scope": "lab",
+      "current_compose_file": "labs/storybook/docker-compose.yml",
+      "disposition": "OUT_OF_SCOPE",
+      "original_root_row": {
+        "service": "storybook",
+        "scope": "root",
+        "compose_file": "infra/13-experience/storybook/docker-compose.yml",
+        "current_declared": "hy-home/storybook:6c63490790d65337847fb0e47eb9a806070783f0",
+        "profiles_declared": [
+          "experience"
+        ],
+        "build_source": null,
+        "current_running": [
+          {
+            "project": "hy-home-infra",
+            "service": "storybook",
+            "image_reference": "hy-home/storybook:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
+            "image_id": "sha256:46710e1934a22909ae6a20e6ee404a7a79184a2936cfbdbad35055904ae8f31c",
+            "state": "running",
+            "platform": "linux",
+            "repo_digests": [
+              "127.0.0.1:5000/hy-home/storybook@sha256:46710e1934a22909ae6a20e6ee404a7a79184a2936cfbdbad35055904ae8f31c",
+              "hy-home/storybook@sha256:46710e1934a22909ae6a20e6ee404a7a79184a2936cfbdbad35055904ae8f31c"
+            ],
+            "os": "linux",
+            "architecture": "amd64"
+          }
+        ],
+        "runtime_presence": "OBSERVED",
+        "latest_version": "10.6.9",
+        "target_version": "UNKNOWN",
+        "channel": "stable",
+        "checked_at": "2026-11-30T11:35:33+00:00",
+        "release_url": "https://github.com/storybookjs/storybook/releases/tag/v10.6.9",
+        "target_index_digest": "UNKNOWN",
+        "target_manifest_digest": "UNKNOWN",
+        "target_config_digest": "UNKNOWN",
+        "platform": "UNKNOWN",
+        "source_release_date": "2026-11-25",
+        "advisory_urls": [
+          "https://github.com/storybookjs/storybook/security/advisories/GHSA-8452-54wp-rmv6",
+          "https://github.com/storybookjs/storybook/security/advisories/GHSA-f2ph-cmg5-wxc8",
+          "https://github.com/storybookjs/storybook/security/advisories/GHSA-mjf5-7g4m-gx5w",
+          "https://github.com/storybookjs/storybook/security/advisories/GHSA-px85-f4q5-jh77",
+          "https://nextjs.org/blog/nextjs-security-update-october-14-2026",
+          "https://api.github.com/repos/storybookjs/storybook/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=npm&affects=storybook&per_page=100"
+        ],
+        "applicability": "UNKNOWN",
+        "support_end": "UNKNOWN",
+        "compatibility": "NOT_RUN",
+        "backup": "NOT_RUN",
+        "rollback": "NOT_RUN",
+        "native_test": "NOT_RUN",
+        "deployment": "NOT_RUN",
+        "signature": "NOT_RUN",
+        "sbom_scan": "NOT_RUN",
+        "disposition": "BLOCKED",
+        "blocker": {
+          "owner": "SEC01",
+          "discovered_at": "2026-11-27T16:00:00+00:00",
+          "next_validation_due": "2026-12-04T16:00:00+00:00",
+          "reason": "Local build from commit 6c634907 (494d16fe plus the minimatch 11.0.9 and glob 14.0.6 overrides; Node 26.13.1, Storybook 10.6.7, next 16.4.6) through storybook_image.py with SBOM and provenance attestations, pushed to the local registry and verified there by index digest; no publisher signature, scan, compatibility or recovery result.",
+          "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+          "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+          "service_owner_role": "Existing service owner named by current_public_assessment"
+        },
+        "source_owner_repository": "UNKNOWN",
+        "current_repo_digests": [
+          "127.0.0.1:5000/hy-home/storybook@sha256:46710e1934a22909ae6a20e6ee404a7a79184a2936cfbdbad35055904ae8f31c",
+          "hy-home/storybook@sha256:46710e1934a22909ae6a20e6ee404a7a79184a2936cfbdbad35055904ae8f31c"
+        ],
+        "current_image_ids": [
+          "sha256:46710e1934a22909ae6a20e6ee404a7a79184a2936cfbdbad35055904ae8f31c"
+        ],
+        "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
+        "next_fact_command": [
+          "docker",
+          "buildx",
+          "imagetools",
+          "inspect",
+          "hy-home/storybook:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
+          "--format",
+          "{{json (index .Image \"linux/amd64\").Config.Labels}}"
+        ],
+        "source_refreshed_at": "2026-11-27T16:00:00+00:00",
+        "source_input_sha256": "6527114dd8f9ef2dac5436f2a5828d5ddfb12c88df665ad6d17135c6fedd258f",
+        "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
+        "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
+        "official_supplier_lookup_refs": [],
+        "supplier_lookup_blocker": "Internal commit-tag image needs source-owner build receipt/immutable dependency manifest; vendor semantic latest inapplicable.",
+        "official_supplier_observation_scope": "release-lookups.json#/root_official_refresh; candidate observations only. Stable/target/security/runtime fields retain their separate dated evidence.",
+        "official_release_assessment": {
+          "assessed_at": "2026-10-15T19:11:19.381778+00:00",
+          "release_status": "INTERNAL_BUILD_PROVENANCE",
+          "release_fact_refs": [],
+          "remaining_barrier": "Internal commit-tag image needs source-owner build receipt/immutable dependency manifest; vendor semantic latest inapplicable.",
+          "next_owner": "SEC01 release/artifact evidence owner and storybook service build/migration/recovery owner",
+          "source_target_security_native_deployment": "UNCHANGED",
+          "legacy_supplier_lookup_blocker": "Historical source-only interpretation preserved verbatim; current dated remaining_barrier supersedes its release-channel assessment only."
+        },
+        "current_public_assessment": {
+          "supplier_group": "UNBOUND",
+          "owner": "SEC01 and existing service owner",
+          "review_at": "2026-10-27",
+          "source_implementation": "CURRENT_SOURCE_RETAINED; see specific disposition",
+          "runtime_security_delivery": "NOT_RUN; no acceptance promotion",
+          "rollback": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+          "candidate": "UNKNOWN",
+          "decision": "BLOCKED_SELECTED_IMAGE_PRODUCER_RECEIPT",
+          "reason": "The two selected internal revision-tagged images have no exact producer/build-material/artifact receipt binding. A known local Dockerfile does not prove it produced the chosen image.",
+          "exit_condition": "Owner supplies exact selected producer revision, build materials, OCI identity and matching receipt; do not rebuild or invent provenance.",
+          "evidence_refs": [
+            "existing selected-source rows",
+            "existing SEC01 internal source receipt blockers"
+          ],
+          "service": "storybook",
+          "compose_file": "infra/13-experience/storybook/docker-compose.yml",
+          "current_declared": "hy-home/storybook:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
+          "resolved_source": {
+            "image": "hy-home/storybook:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
+            "build": null,
+            "chain": [
+              "infra/13-experience/storybook/docker-compose.yml#storybook",
+              "infra/common-optimizations.yml#template-infra-readonly-low"
+            ]
+          },
+          "existing_target_version": "UNKNOWN",
+          "assessed_at": "2026-10-26T10:32:14.784990+00:00"
+        },
+        "master_20261110_public_refresh": {
+          "task": "SPEC-0212-TSK-0052",
+          "retrieved_at": "2026-11-10T13:47:09.345Z",
+          "declared_source_retained": true,
+          "result": "LOCAL_PRODUCER_SOURCE_LOCATED",
+          "producer": "scripts/operations/storybook_image.py",
+          "selected_source_revision": "9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
+          "verification": "NOT_RUN; build/verify uses Docker and was not invoked",
+          "remaining": "Exact built index, trusted publisher identity, signature and per-subject SBOM/provenance receipts",
+          "artifact_boundary": {
+            "declared_subject": "hy-home/storybook:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
+            "declared_digest": null,
+            "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
+            "signature": "NOT_RUN",
+            "provenance": "NOT_RUN",
+            "sbom": "NOT_RUN",
+            "upstream_metadata_proves_custom_image": false,
+            "next_owner": "SPEC-0212-TSK-0052 criterion105"
+          }
+        },
+        "master_20261111_public_refresh": {
+          "task": "SPEC-0212-TSK-0052",
+          "assessed_at": "2026-11-10T21:08:37.550397+00:00",
+          "previously_missing_fresh_lookup": true,
+          "lookup_ref": "release-lookups.json#/master_20261111_public_refresh/channel_research/exceptions",
+          "previous_lookup_fields": {
+            "latest_version": "UNKNOWN",
+            "channel": "UNKNOWN",
+            "checked_at": null,
+            "release_url": null
+          },
+          "channel_rationale": "The producer is identified, but there is no tracked build receipt proving images for current source revision e35e62e. Runtime verify and registry attestation checks were not run. Treat both rows as explicit internal-producer residuals rather than UNKNOWN external releases.",
+          "target_version_retained": "UNKNOWN",
+          "declared_source_retained": true,
+          "security_applicability_review": "NOT_RUN; release/channel research does not renew reviewed_at or supply an applicability decision.",
+          "artifact_boundary": {
+            "declared_subject": "hy-home/storybook:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
+            "declared_digest": null,
+            "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
+            "signature": "NOT_RUN",
+            "provenance": "NOT_RUN",
+            "sbom": "NOT_RUN",
+            "upstream_metadata_proves_custom_image": false,
+            "next_owner": "SPEC-0212-TSK-0052 criterion105"
+          },
+          "latest_gate_missing": [
+            "latest_unresolved",
+            "stable_channel",
+            "fresh_lookup",
+            "primary_release_reference"
+          ],
+          "security_gate_missing": [
+            "fresh_review",
+            "primary_advisory",
+            "reviewed_decision"
+          ],
+          "remaining_latest_actions": [
+            "W109: resolve the supplier channel/binding limitation recorded above; published-final alone is insufficient.",
+            "W109: obtain an exact selected-subject version/build receipt from its local or external producer; no upstream substitution.",
+            "W109: internal/external producer evidence remains unavailable; local ownership inspection is not a fresh public release lookup."
+          ],
+          "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
+        },
+        "reviewed_at": "2026-11-30T11:35:33+00:00",
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: Local build from commit 6c634907: Storybook 10.6.7 and next 16.4.6 are above every fixed version of their advisories (storybook GHSA-mjf5-7g4m-gx5w fixed in 10.2.10; next fixes at 16.4.1 and earlier), Node 26.13.1 is the latest security release, and npm audit of the lock reports 0 vulnerabilities.",
+        "master_20261111_advisory_review": {
+          "task": "SPEC-0212-TSK-0052",
+          "reviewed_at": "2026-11-26T22:56:55.343840+00:00",
+          "reviewed_subject": {
+            "declaration": "hy-home/storybook:6c63490790d65337847fb0e47eb9a806070783f0",
+            "source_input_sha256": "6527114dd8f9ef2dac5436f2a5828d5ddfb12c88df665ad6d17135c6fedd258f",
+            "assessment_version": "9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
+            "version_binding_note": "Rebuilt on 2026-11-26 from commit 494d16fe, which moves the Node base from 24.21.0 to 26.13.1 and Storybook and next to their current releases; the NGINX static stage is unchanged."
+          },
+          "security_applicability": "UNKNOWN",
+          "bounded_research_applicability": "UNKNOWN",
+          "source_action": "defer",
+          "security_decision": "defer",
+          "advisory_refs": [
+            "https://github.com/storybookjs/storybook/security/advisories/GHSA-8452-54wp-rmv6",
+            "https://github.com/storybookjs/storybook/security/advisories/GHSA-f2ph-cmg5-wxc8",
+            "https://github.com/storybookjs/storybook/security/advisories/GHSA-mjf5-7g4m-gx5w",
+            "https://github.com/storybookjs/storybook/security/advisories/GHSA-px85-f4q5-jh77",
+            "https://nextjs.org/blog/nextjs-security-update-october-14-2026"
+          ],
+          "concrete_advisory_refs": [
+            "https://github.com/storybookjs/storybook/security/advisories/GHSA-8452-54wp-rmv6",
+            "https://github.com/storybookjs/storybook/security/advisories/GHSA-f2ph-cmg5-wxc8",
+            "https://github.com/storybookjs/storybook/security/advisories/GHSA-mjf5-7g4m-gx5w",
+            "https://github.com/storybookjs/storybook/security/advisories/GHSA-px85-f4q5-jh77",
+            "https://nextjs.org/blog/nextjs-security-update-october-14-2026"
+          ],
+          "advisory_discovery": [],
+          "coverage_limits": [
+            "Scope: explicitly reviewed official advisories and bound direct/named components only; this is not full-image or transitive/OS vulnerability clearance.",
+            "No new image pull/build/scan, signature/provenance/SBOM execution, compatibility/recovery trial, deployment, credential or runtime operation occurred."
+          ],
+          "reason": "The reviewed Storybook/Next server issues do not affect the declared static architecture, but NGINX/base packages and selected artifact contents are unverified.",
+          "next_action": "Keep current declaration; prepare a producer-owned replacement from the reviewed source after checking current dependency fixes, then obtain exact build/SBOM/signature and isolated static-output evidence before a separate operational decision.",
+          "lookup_ref": "release-lookups.json#/master_20261111_advisory_review/research_packets/local",
+          "latest_disposition": {
+            "action": "rebuild-and-bind-internal-source",
+            "target_retained": "UNKNOWN",
+            "observed_latest": "UNKNOWN",
+            "previous_gate_missing": [
+              "latest_unresolved",
+              "stable_channel",
+              "fresh_lookup",
+              "primary_release_reference"
+            ],
+            "reason": "Selected9cd150b versus latest producer source e35e62e; source currency is not a built-image receipt.",
+            "next_action": "Keep current declaration; prepare a producer-owned replacement from the reviewed source after checking current dependency fixes, then obtain exact build/SBOM/signature and isolated static-output evidence before a separate operational decision."
+          },
+          "operational_execution": "NOT_RUN",
+          "owner": "SPEC-0212-TSK-0052 W109; W110 exact artifacts, n8n full-image criterion60 remains TSK-0041",
+          "previous_security_fields": {
+            "reviewed_at": null,
+            "decision": null,
+            "affected_confirmed": null,
+            "reason": null,
+            "advisory_urls": [],
+            "current_version": null,
+            "candidate_version": null
+          }
+        },
+        "master_20261111_artifact_review": {
+          "latest_ref": "release-lookups.json#/master_20261111_artifact_review/latest/storybook",
+          "security_ref": "release-lookups.json#/master_20261111_artifact_review/defer_resolved/storybook"
+        },
+        "target_declared_digest": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "upstream_reported_tag": "UNKNOWN",
+        "target_source_image": "hy-home/storybook:6c63490790d65337847fb0e47eb9a806070783f0",
+        "target_digest_evidence": "sha256:6711304bea7d19e6b87da5c710a90121c8b7fb86a3a7df12b2a474399fabb20e: Local build from commit 6c634907 (494d16fe plus the minimatch 11.0.9 and glob 14.0.6 overrides; Node 26.13.1, Storybook 10.6.7, next 16.4.6) through storybook_image.py with SBOM and provenance attestations, pushed to the local registry and verified there by index digest; no publisher signature, scan, compatibility or recovery result.",
+        "candidate_evidence_scope": "Local build from commit 6c634907 (494d16fe plus the minimatch 11.0.9 and glob 14.0.6 overrides; Node 26.13.1, Storybook 10.6.7, next 16.4.6) through storybook_image.py with SBOM and provenance attestations, pushed to the local registry and verified there by index digest; no publisher signature, scan, compatibility or recovery result.",
+        "current_target_artifact_binding": {
+          "source_version": "UNKNOWN",
+          "source_image": "hy-home/storybook:6c63490790d65337847fb0e47eb9a806070783f0",
+          "status": "UNBOUND_CURRENT_TARGET",
+          "reason": "Local build from commit 6c634907 (494d16fe plus the minimatch 11.0.9 and glob 14.0.6 overrides; Node 26.13.1, Storybook 10.6.7, next 16.4.6) through storybook_image.py with SBOM and provenance attestations, pushed to the local registry and verified there by index digest; no publisher signature, scan, compatibility or recovery result; do not reuse historical artifact, build or native results."
+        },
+        "sec01_fresh_review_20261127": {
+          "review_ref": "release-lookups.json#/sec01_fresh_review_20261127/services/storybook"
+        },
+        "sec01_fresh_review_20261130": {
+          "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/storybook"
+        }
+      }
+    },
+    {
+      "service": "storybook-mcp",
+      "current_scope": "lab",
+      "current_compose_file": "labs/storybook/docker-compose.yml",
+      "disposition": "OUT_OF_SCOPE",
+      "original_root_row": {
+        "service": "storybook-mcp",
+        "scope": "root",
+        "compose_file": "infra/13-experience/storybook/docker-compose.yml",
+        "current_declared": "hy-home/storybook-mcp:6c63490790d65337847fb0e47eb9a806070783f0",
+        "profiles_declared": [
+          "experience"
+        ],
+        "build_source": null,
+        "current_running": [
+          {
+            "project": "hy-home-infra",
+            "service": "storybook-mcp",
+            "image_reference": "hy-home/storybook-mcp:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
+            "image_id": "sha256:df54b9fd2ec3c7fbdbc3cc589291ebf307e35cf6db2524d15f49e8448d654897",
+            "state": "running",
+            "platform": "linux",
+            "repo_digests": [
+              "127.0.0.1:5000/hy-home/storybook-mcp@sha256:df54b9fd2ec3c7fbdbc3cc589291ebf307e35cf6db2524d15f49e8448d654897",
+              "hy-home/storybook-mcp@sha256:df54b9fd2ec3c7fbdbc3cc589291ebf307e35cf6db2524d15f49e8448d654897"
+            ],
+            "os": "linux",
+            "architecture": "amd64"
+          }
+        ],
+        "runtime_presence": "OBSERVED",
+        "latest_version": "26.13.1",
+        "target_version": "UNKNOWN",
+        "channel": "stable",
+        "checked_at": "2026-11-30T11:35:33+00:00",
+        "release_url": "https://nodejs.org/dist/index.json",
+        "target_index_digest": "UNKNOWN",
+        "target_manifest_digest": "UNKNOWN",
+        "target_config_digest": "UNKNOWN",
+        "platform": "UNKNOWN",
+        "source_release_date": "2026-11-10",
+        "advisory_urls": [
+          "https://github.com/storybookjs/storybook/security/advisories/GHSA-8452-54wp-rmv6",
+          "https://github.com/storybookjs/storybook/security/advisories/GHSA-f2ph-cmg5-wxc8",
+          "https://github.com/storybookjs/storybook/security/advisories/GHSA-mjf5-7g4m-gx5w",
+          "https://github.com/storybookjs/storybook/security/advisories/GHSA-px85-f4q5-jh77",
+          "https://nextjs.org/blog/nextjs-security-update-october-14-2026",
+          "https://nodejs.org/en/blog/vulnerability/october-2026-security-releases",
+          "https://nodejs.org/en/blog/vulnerability/november-2026-security-releases",
+          "https://nodejs.org/dist/index.json"
+        ],
+        "applicability": "UNKNOWN",
+        "support_end": "UNKNOWN",
+        "compatibility": "NOT_RUN",
+        "backup": "NOT_RUN",
+        "rollback": "NOT_RUN",
+        "native_test": "NOT_RUN",
+        "deployment": "NOT_RUN",
+        "signature": "NOT_RUN",
+        "sbom_scan": "NOT_RUN",
+        "disposition": "BLOCKED",
+        "blocker": {
+          "owner": "SEC01",
+          "discovered_at": "2026-11-27T16:00:00+00:00",
+          "next_validation_due": "2026-12-04T16:00:00+00:00",
+          "reason": "Local build from commit 6c634907 (494d16fe plus the minimatch 11.0.9 and glob 14.0.6 overrides; Node 26.13.1, Storybook 10.6.7, next 16.4.6) through storybook_image.py with SBOM and provenance attestations, pushed to the local registry and verified there by index digest; no publisher signature, scan, compatibility or recovery result.",
+          "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+          "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+          "service_owner_role": "Existing service owner named by current_public_assessment"
+        },
+        "source_owner_repository": "UNKNOWN",
+        "current_repo_digests": [
+          "127.0.0.1:5000/hy-home/storybook-mcp@sha256:df54b9fd2ec3c7fbdbc3cc589291ebf307e35cf6db2524d15f49e8448d654897",
+          "hy-home/storybook-mcp@sha256:df54b9fd2ec3c7fbdbc3cc589291ebf307e35cf6db2524d15f49e8448d654897"
+        ],
+        "current_image_ids": [
+          "sha256:df54b9fd2ec3c7fbdbc3cc589291ebf307e35cf6db2524d15f49e8448d654897"
+        ],
+        "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
+        "next_fact_command": [
+          "docker",
+          "buildx",
+          "imagetools",
+          "inspect",
+          "hy-home/storybook-mcp:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
+          "--format",
+          "{{json (index .Image \"linux/amd64\").Config.Labels}}"
+        ],
+        "source_refreshed_at": "2026-11-27T16:00:00+00:00",
+        "source_input_sha256": "6527114dd8f9ef2dac5436f2a5828d5ddfb12c88df665ad6d17135c6fedd258f",
+        "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
+        "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
+        "official_supplier_lookup_refs": [],
+        "supplier_lookup_blocker": "Internal commit-tag image needs source-owner build receipt/immutable dependency manifest; vendor semantic latest inapplicable.",
+        "official_supplier_observation_scope": "release-lookups.json#/root_official_refresh; candidate observations only. Stable/target/security/runtime fields retain their separate dated evidence.",
+        "official_release_assessment": {
+          "assessed_at": "2026-10-15T19:11:19.381778+00:00",
+          "release_status": "INTERNAL_BUILD_PROVENANCE",
+          "release_fact_refs": [],
+          "remaining_barrier": "Internal commit-tag image needs source-owner build receipt/immutable dependency manifest; vendor semantic latest inapplicable.",
+          "next_owner": "SEC01 release/artifact evidence owner and storybook-mcp service build/migration/recovery owner",
+          "source_target_security_native_deployment": "UNCHANGED",
+          "legacy_supplier_lookup_blocker": "Historical source-only interpretation preserved verbatim; current dated remaining_barrier supersedes its release-channel assessment only."
+        },
+        "current_public_assessment": {
+          "supplier_group": "UNBOUND",
+          "owner": "SEC01 and existing service owner",
+          "review_at": "2026-10-27",
+          "source_implementation": "CURRENT_SOURCE_RETAINED; see specific disposition",
+          "runtime_security_delivery": "NOT_RUN; no acceptance promotion",
+          "rollback": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+          "candidate": "UNKNOWN",
+          "decision": "BLOCKED_SELECTED_IMAGE_PRODUCER_RECEIPT",
+          "reason": "The two selected internal revision-tagged images have no exact producer/build-material/artifact receipt binding. A known local Dockerfile does not prove it produced the chosen image.",
+          "exit_condition": "Owner supplies exact selected producer revision, build materials, OCI identity and matching receipt; do not rebuild or invent provenance.",
+          "evidence_refs": [
+            "existing selected-source rows",
+            "existing SEC01 internal source receipt blockers"
+          ],
+          "service": "storybook-mcp",
+          "compose_file": "infra/13-experience/storybook/docker-compose.yml",
+          "current_declared": "hy-home/storybook-mcp:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
+          "resolved_source": {
+            "image": "hy-home/storybook-mcp:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
+            "build": null,
+            "chain": [
+              "infra/13-experience/storybook/docker-compose.yml#storybook-mcp",
+              "infra/common-optimizations.yml#template-infra-readonly-low"
+            ]
+          },
+          "existing_target_version": "UNKNOWN",
+          "assessed_at": "2026-10-26T10:32:14.784990+00:00"
+        },
+        "master_20261110_public_refresh": {
+          "task": "SPEC-0212-TSK-0052",
+          "retrieved_at": "2026-11-10T13:47:09.345Z",
+          "declared_source_retained": true,
+          "result": "LOCAL_PRODUCER_SOURCE_LOCATED",
+          "producer": "scripts/operations/storybook_image.py",
+          "selected_source_revision": "9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
+          "verification": "NOT_RUN; build/verify uses Docker and was not invoked",
+          "remaining": "Exact built index, trusted publisher identity, signature and per-subject SBOM/provenance receipts",
+          "artifact_boundary": {
+            "declared_subject": "hy-home/storybook-mcp:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
+            "declared_digest": null,
+            "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
+            "signature": "NOT_RUN",
+            "provenance": "NOT_RUN",
+            "sbom": "NOT_RUN",
+            "upstream_metadata_proves_custom_image": false,
+            "next_owner": "SPEC-0212-TSK-0052 criterion105"
+          }
+        },
+        "master_20261111_public_refresh": {
+          "task": "SPEC-0212-TSK-0052",
+          "assessed_at": "2026-11-10T21:08:37.550397+00:00",
+          "previously_missing_fresh_lookup": true,
+          "lookup_ref": "release-lookups.json#/master_20261111_public_refresh/channel_research/exceptions",
+          "previous_lookup_fields": {
+            "latest_version": "UNKNOWN",
+            "channel": "UNKNOWN",
+            "checked_at": null,
+            "release_url": null
+          },
+          "channel_rationale": "The producer is identified, but there is no tracked build receipt proving images for current source revision e35e62e. Runtime verify and registry attestation checks were not run. Treat both rows as explicit internal-producer residuals rather than UNKNOWN external releases.",
+          "target_version_retained": "UNKNOWN",
+          "declared_source_retained": true,
+          "security_applicability_review": "NOT_RUN; release/channel research does not renew reviewed_at or supply an applicability decision.",
+          "artifact_boundary": {
+            "declared_subject": "hy-home/storybook-mcp:9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
+            "declared_digest": null,
+            "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
+            "signature": "NOT_RUN",
+            "provenance": "NOT_RUN",
+            "sbom": "NOT_RUN",
+            "upstream_metadata_proves_custom_image": false,
+            "next_owner": "SPEC-0212-TSK-0052 criterion105"
+          },
+          "latest_gate_missing": [
+            "latest_unresolved",
+            "stable_channel",
+            "fresh_lookup",
+            "primary_release_reference"
+          ],
+          "security_gate_missing": [
+            "fresh_review",
+            "primary_advisory",
+            "reviewed_decision"
+          ],
+          "remaining_latest_actions": [
+            "W109: resolve the supplier channel/binding limitation recorded above; published-final alone is insufficient.",
+            "W109: obtain an exact selected-subject version/build receipt from its local or external producer; no upstream substitution.",
+            "W109: internal/external producer evidence remains unavailable; local ownership inspection is not a fresh public release lookup."
+          ],
+          "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
+        },
+        "reviewed_at": "2026-11-30T11:35:33+00:00",
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: Local build from commit 6c634907 on Node 26.13.1, the latest Node 26 security release; npm audit of the lock reports 0 vulnerabilities.",
+        "current_version": "24.21.0",
+        "candidate_version": "24.22.1",
+        "master_20261111_advisory_review": {
+          "task": "SPEC-0212-TSK-0052",
+          "reviewed_at": "2026-11-26T22:56:55.343840+00:00",
+          "reviewed_subject": {
+            "declaration": "hy-home/storybook-mcp:6c63490790d65337847fb0e47eb9a806070783f0",
+            "source_input_sha256": "6527114dd8f9ef2dac5436f2a5828d5ddfb12c88df665ad6d17135c6fedd258f",
+            "assessment_version": "9cd150bfce074a8beaa8e252e01c6d8ba6f2cec1",
+            "version_binding_note": "Rebuilt on 2026-11-26 from commit 494d16fe, which moves the Node base from 24.21.0 to 26.13.1 and Storybook and next to their current releases; the NGINX static stage is unchanged."
+          },
+          "security_applicability": "NOT_AFFECTED",
+          "bounded_research_applicability": "NOT_AFFECTED",
+          "source_action": "retain",
+          "security_decision": "not-affected",
+          "advisory_refs": [
+            "https://github.com/storybookjs/storybook/security/advisories/GHSA-8452-54wp-rmv6",
+            "https://github.com/storybookjs/storybook/security/advisories/GHSA-f2ph-cmg5-wxc8",
+            "https://github.com/storybookjs/storybook/security/advisories/GHSA-mjf5-7g4m-gx5w",
+            "https://github.com/storybookjs/storybook/security/advisories/GHSA-px85-f4q5-jh77",
+            "https://nextjs.org/blog/nextjs-security-update-october-14-2026",
+            "https://nodejs.org/en/blog/vulnerability/october-2026-security-releases",
+            "https://nodejs.org/en/blog/vulnerability/november-2026-security-releases",
+            "https://nodejs.org/dist/index.json"
+          ],
+          "concrete_advisory_refs": [
+            "https://nodejs.org/en/blog/vulnerability/october-2026-security-releases",
+            "https://nodejs.org/en/blog/vulnerability/november-2026-security-releases",
+            "https://nodejs.org/dist/index.json"
+          ],
+          "advisory_discovery": [],
+          "coverage_limits": [
+            "Scope: explicitly reviewed official advisories and bound direct/named components only; this is not full-image or transitive/OS vulnerability clearance.",
+            "No new image pull/build/scan, signature/provenance/SBOM execution, compatibility/recovery trial, deployment, credential or runtime operation occurred."
+          ],
+          "reason": "Selected Node 26.13.1 base is the November 2026 security release, newer than 26.12.1, which the October 2026 batch shipped with the CVE-2026-111497 fix (24.22.1 on the 24.x line), re-checked on 2026-11-26; the image-level Alpine and package status remains unverified without a scan.",
+          "next_action": "Keep the Node 26.13.1 build; scan the final image and review its Alpine zlib finding.",
+          "lookup_ref": "release-lookups.json#/master_20261111_advisory_review/research_packets/local",
+          "latest_disposition": {
+            "action": "retain-current-version",
+            "target_retained": "UNKNOWN",
+            "observed_latest": "UNKNOWN",
+            "previous_gate_missing": [
+              "latest_unresolved",
+              "stable_channel",
+              "fresh_lookup",
+              "primary_release_reference"
+            ],
+            "reason": "Selected Node 26.13.1 base is the November 2026 security release, newer than 26.12.1, which the October 2026 batch shipped with the CVE-2026-111497 fix (24.22.1 on the 24.x line), re-checked on 2026-11-26; the image-level Alpine and package status remains unverified without a scan.",
+            "next_action": "Keep the Node 26.13.1 build; scan the final image and review its Alpine zlib finding."
+          },
+          "operational_execution": "NOT_RUN",
+          "owner": "SPEC-0212-TSK-0052 W109; W110 exact artifacts, n8n full-image criterion60 remains TSK-0041",
+          "previous_security_fields": {
+            "reviewed_at": null,
+            "decision": null,
+            "affected_confirmed": null,
+            "reason": null,
+            "advisory_urls": [],
+            "current_version": null,
+            "candidate_version": null
+          },
+          "patch_component": {
+            "name": "Node.js runtime base",
+            "current_version": "26.13.1",
+            "candidate_version": "26.13.1",
+            "evidence_refs": [
+              "https://github.com/storybookjs/storybook/security/advisories/GHSA-8452-54wp-rmv6",
+              "https://github.com/storybookjs/storybook/security/advisories/GHSA-f2ph-cmg5-wxc8",
+              "https://github.com/storybookjs/storybook/security/advisories/GHSA-mjf5-7g4m-gx5w",
+              "https://github.com/storybookjs/storybook/security/advisories/GHSA-px85-f4q5-jh77",
+              "https://nextjs.org/blog/nextjs-security-update-october-14-2026",
+              "https://nodejs.org/en/blog/vulnerability/october-2026-security-releases",
+              "https://nodejs.org/en/blog/vulnerability/november-2026-security-releases",
+              "https://nodejs.org/dist/index.json"
+            ],
+            "scope": "Source-only upstream component proposal; no new complete image/artifact was selected or verified."
+          }
+        },
+        "master_20261111_artifact_review": {
+          "latest_ref": "release-lookups.json#/master_20261111_artifact_review/latest/storybook-mcp",
+          "security_ref": "release-lookups.json#/master_20261111_artifact_review/patch_resolved/storybook-mcp"
+        },
+        "target_declared_digest": "UNKNOWN: Local tag renamed to its Dockerfile base version: the rebuilt image has no registry digest, and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "upstream_reported_tag": "UNKNOWN",
+        "target_source_image": "hy-home/storybook-mcp:6c63490790d65337847fb0e47eb9a806070783f0",
+        "target_digest_evidence": "sha256:03df741acde2fc6bc680a5e8160fd43c82ea6145ca5303c6ae7f444ba658f375: Local build from commit 6c634907 (494d16fe plus the minimatch 11.0.9 and glob 14.0.6 overrides; Node 26.13.1, Storybook 10.6.7, next 16.4.6) through storybook_image.py with SBOM and provenance attestations, pushed to the local registry and verified there by index digest; no publisher signature, scan, compatibility or recovery result.",
+        "candidate_evidence_scope": "Local build from commit 6c634907 (494d16fe plus the minimatch 11.0.9 and glob 14.0.6 overrides; Node 26.13.1, Storybook 10.6.7, next 16.4.6) through storybook_image.py with SBOM and provenance attestations, pushed to the local registry and verified there by index digest; no publisher signature, scan, compatibility or recovery result.",
+        "current_target_artifact_binding": {
+          "source_version": "UNKNOWN",
+          "source_image": "hy-home/storybook-mcp:6c63490790d65337847fb0e47eb9a806070783f0",
+          "status": "UNBOUND_CURRENT_TARGET",
+          "reason": "Local build from commit 6c634907 (494d16fe plus the minimatch 11.0.9 and glob 14.0.6 overrides; Node 26.13.1, Storybook 10.6.7, next 16.4.6) through storybook_image.py with SBOM and provenance attestations, pushed to the local registry and verified there by index digest; no publisher signature, scan, compatibility or recovery result; do not reuse historical artifact, build or native results."
+        },
+        "sec01_fresh_review_20261127": {
+          "review_ref": "release-lookups.json#/sec01_fresh_review_20261127/services/storybook-mcp"
+        },
+        "sec01_fresh_review_20261130": {
+          "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/storybook-mcp"
         }
       }
     }

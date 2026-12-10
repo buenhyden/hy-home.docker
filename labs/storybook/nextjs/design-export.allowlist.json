@@ -1,0 +1,14 @@
+{
+  "description": "The only files exported for Claude Design /design-sync (SPEC-0219). Bundle path -> repository path; no globs.",
+  "files": {
+    "package.json": "labs/storybook/nextjs/packages/ui/package.json",
+    "src/AsyncState.tsx": "labs/storybook/nextjs/packages/ui/src/AsyncState.tsx",
+    "src/Button.tsx": "labs/storybook/nextjs/packages/ui/src/Button.tsx",
+    "src/index.ts": "labs/storybook/nextjs/packages/ui/src/index.ts",
+    "src/styles.css": "labs/storybook/nextjs/packages/ui/src/styles.css",
+    "stories/AsyncState.stories.tsx": "labs/storybook/nextjs/src/stories/AsyncState.stories.tsx",
+    "stories/Button.stories.ts": "labs/storybook/nextjs/src/stories/Button.stories.ts",
+    "stories/Introduction.mdx": "labs/storybook/nextjs/src/stories/Introduction.mdx",
+    "tsconfig.json": "labs/storybook/nextjs/packages/ui/tsconfig.json"
+  }
+}

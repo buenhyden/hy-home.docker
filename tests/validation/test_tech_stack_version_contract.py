@@ -31,7 +31,7 @@ RENOVATE_CONFIG = ROOT / "renovate.json5"
 RENOVATE_GLOBAL_CONFIG = ROOT / "infra/09-platform-ops/renovate/config/config.js"
 DEPENDABOT_CONFIG = ".github/dependabot.yml"
 NPM_TARGETS = (
-    "projects/storybook/nextjs",
+    "labs/storybook/nextjs",
     "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp",
 )
 NPM_FILE_PATTERNS = [
@@ -122,7 +122,7 @@ def updater_contract_findings(
     if not any(
         rule.get("groupName") == "storybook-nextjs-minor-patch"
         and rule.get("matchUpdateTypes") == ["minor", "patch"]
-        and rule.get("matchFileNames") == ["projects/storybook/nextjs/**"]
+        and rule.get("matchFileNames") == ["labs/storybook/nextjs/**"]
         and "automerge" not in rule
         for rule in npm_rules
     ):
@@ -130,7 +130,7 @@ def updater_contract_findings(
     if not any(
         rule.get("matchPackageNames") == ["typescript"]
         and rule.get("allowedVersions") == "<7.0.0"
-        and rule.get("matchFileNames") == ["projects/storybook/nextjs/**"]
+        and rule.get("matchFileNames") == ["labs/storybook/nextjs/**"]
         for rule in npm_rules
     ):
         findings.append("Storybook TypeScript must stay below 7.0.0")

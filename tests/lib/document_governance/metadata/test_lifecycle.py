@@ -845,7 +845,7 @@ class VersionChangeTests(unittest.TestCase):
 class ProductVersionTests(unittest.TestCase):
     """The inventoried product version fields against the merge base."""
 
-    NODE = "projects/storybook/nextjs/package.json"
+    NODE = "labs/storybook/nextjs/package.json"
     PYTHON = "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/pyproject.toml"
 
     @staticmethod
@@ -890,7 +890,7 @@ class ProductVersionTests(unittest.TestCase):
                 "OpsflowSmtp/package.json",
                 self.PYTHON,
                 self.NODE,
-                "projects/storybook/nextjs/packages/ui/package.json",
+                "labs/storybook/nextjs/packages/ui/package.json",
             },
             set(version_module.PRODUCT_VERSION_FILES),
         )

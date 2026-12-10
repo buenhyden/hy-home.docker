@@ -1697,11 +1697,11 @@
         "hy-home/storybook:6c63490790d65337847fb0e47eb9a806070783f0"
       ],
       "compose_files": [
-        "infra/13-experience/storybook/docker-compose.yml"
+        "labs/storybook/docker-compose.yml"
       ],
       "sources": [
         {
-          "compose_file": "infra/13-experience/storybook/docker-compose.yml",
+          "compose_file": "labs/storybook/docker-compose.yml",
           "images": [
             "hy-home/storybook:6c63490790d65337847fb0e47eb9a806070783f0"
           ]
@@ -1719,11 +1719,11 @@
         "hy-home/storybook-mcp:6c63490790d65337847fb0e47eb9a806070783f0"
       ],
       "compose_files": [
-        "infra/13-experience/storybook/docker-compose.yml"
+        "labs/storybook/docker-compose.yml"
       ],
       "sources": [
         {
-          "compose_file": "infra/13-experience/storybook/docker-compose.yml",
+          "compose_file": "labs/storybook/docker-compose.yml",
           "images": [
             "hy-home/storybook-mcp:6c63490790d65337847fb0e47eb9a806070783f0"
           ]

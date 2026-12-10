@@ -52,7 +52,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - **Selection:** both services use the `experience` profile and carry the
   `hy-home.tier: experience` label.
 - **Non-goals:** component code, stories and the static build belong to
-  `projects/storybook/nextjs`; this tier owns no business application, and
+  `labs/storybook/nextjs`; this tier owns no business application, and
   Compose validation proves no running service, login or HOME activation.
 
 ###### Purpose and Readers
@@ -60,14 +60,14 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 The `13-experience` tier owns the shared Storybook delivery: a static
 documentation origin and a remote docs MCP, both built from one commit of
-`projects/storybook/nextjs`. Stakeholders are UI developers, design reviewers
+`labs/storybook/nextjs`. Stakeholders are UI developers, design reviewers
 and infrastructure operators. The tier is optional and outside the default HOME
 selection.
 
 ###### Context
 <!-- core-payload-level:4 -->
 
-UI developers and design reviewers reach Storybook through Traefik with `sso-auth`, while other workspaces call `storybook-mcp` with a Keycloak bearer token. The tier depends on Keycloak and the `projects/storybook/nextjs` build.
+UI developers and design reviewers reach Storybook through Traefik with `sso-auth`, while other workspaces call `storybook-mcp` with a Keycloak bearer token. The tier depends on Keycloak and the `labs/storybook/nextjs` build.
 
 ##### Constraints
 
@@ -90,8 +90,8 @@ flowchart LR
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| `storybook.${DEFAULT_URL}` static origin | `storybook` on `experience_ingress_net` | Administrators through Traefik | `req-rate-limit`, `gateway-standard-chain` and `sso-auth`; [Storybook policy](../../05.operations/02.policies/14.design-system/0101-storybook.md) | Both images use `pull_policy: never`, so a missing image fails the start. |
-| `storybook-mcp` `/mcp` and protected-resource metadata path | `storybook-mcp` on `edge_net` | Other workspaces with Keycloak bearer tokens from the `/admins` group | [Storybook policy](../../05.operations/02.policies/14.design-system/0101-storybook.md) | The MCP rejects a token with the wrong signature, issuer, audience, lifetime or group. |
+| `storybook.${DEFAULT_URL}` static origin | `storybook` on `experience_ingress_net` | Administrators through Traefik | `req-rate-limit`, `gateway-standard-chain` and `sso-auth`; [Storybook policy](../../05.operations/02.policies/15.labs/0101-storybook.md) | Both images use `pull_policy: never`, so a missing image fails the start. |
+| `storybook-mcp` `/mcp` and protected-resource metadata path | `storybook-mcp` on `edge_net` | Other workspaces with Keycloak bearer tokens from the `/admins` group | [Storybook policy](../../05.operations/02.policies/15.labs/0101-storybook.md) | The MCP rejects a token with the wrong signature, issuer, audience, lifetime or group. |
 | Keycloak token verification | Keycloak | `storybook-mcp` | The description links no contract for this interface. | The description records no failure handling for this interface. |
 
 - `storybook.${DEFAULT_URL}` is served through `req-rate-limit`, `gateway-standard-chain` and `sso-auth`.
@@ -167,9 +167,9 @@ No ADR is linked to this description. POL-0101 and its operations documents, lin
 <!-- core-payload-level:4 -->
 
 - SPEC-0219 (retired; version history)
-- [Storybook guide](../../05.operations/01.guides/14.design-system/0101-storybook.md)
-- [Storybook policy](../../05.operations/02.policies/14.design-system/0101-storybook.md)
-- [Storybook runbook](../../05.operations/03.runbooks/14.design-system/0101-storybook.md)
+- [Storybook guide](../../05.operations/01.guides/15.labs/0101-storybook.md)
+- [Storybook policy](../../05.operations/02.policies/15.labs/0101-storybook.md)
+- [Storybook runbook](../../05.operations/03.runbooks/15.labs/0101-storybook.md)
 - [Experience tier packages](../../../infra/13-experience/README.md)
 - [AD-0031](0031-home-development-host.md)
 

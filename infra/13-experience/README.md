@@ -1,13 +1,13 @@
 ---
 title: "13 경험 자산"
-version: "2.0.0"
+version: "3.0.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-10"
 created: "2026-10-03"
 ---
 
@@ -37,89 +37,80 @@ created: "2026-10-03"
 
 ##### Purpose
 
-공유 UI 구성요소를 검토하는 정적 Storybook origin을 소유한다. 폴더 번호는
-기동 순서가 아니며 새 업무 앱의 저장 위치도 아니다.
+이 tier에는 현재 root Compose가 include하는 패키지가 없다. 정적 Storybook,
+`packages/ui`, 원격 문서 MCP는 2026-12-10 소유자 결정으로 독립
+[Storybook LAB](../../labs/storybook/README.md)으로 옮겼다(SPEC-0276 TSK-0054).
+HOME `storybook.${DEFAULT_URL}`·`storybook-mcp.${DEFAULT_URL}` 라우트와
+`experience_ingress_net`은 더 이상 없다.
 
 ###### Audience
 <!-- core-payload-level:4 -->
 
-UI 개발자, 디자인 검토자와 인프라 운영자를 위한 인덱스다.
+디자인 시스템 개발자와 인프라 담당자.
 
 ###### Scope
 <!-- core-payload-level:4 -->
 
-선택형 `storybook` 서비스의 Compose 선언과 운영 설명을 포함한다.
-컴포넌트 코드·story·정적 빌드는 기존 `projects/storybook/nextjs`가 소유한다.
-로컬 문서 MCP와 외부 업무 앱은 이 tier의 서비스가 아니다.
+ADR-0062 capability tier 이름과 Storybook LAB 안내만 유지한다. 컴포넌트 코드,
+story, 빌드는 LAB 패키지가 소유한다.
 
 ###### Structure
 <!-- core-payload-level:4 -->
 
-| Package | 역할 | 분류·profile | 의존성 |
-| --- | --- | --- | --- |
-| [storybook](storybook/README.md) | 정적 Storybook 문서 origin | OPTIONAL / `experience` | Traefik·OAuth2 Proxy·Keycloak은 브라우저 접근 시 별도 선택 |
+| 대상 | 위치 | 운영 소유자 |
+| --- | --- | --- |
+| Storybook LAB | [labs/storybook/docker-compose.yml](../../labs/storybook/docker-compose.yml), [LAB README](../../labs/storybook/README.md) | `GDE-0101`, `POL-0101`, `RUN-0101` (`docs/05.operations/*/15.labs/`) |
 
 ##### Interfaces
-
-| Interface | Producer | Consumer | Contract | Failure |
-| --- | --- | --- | --- | --- |
-| Storybook Traefik 라우트(`DEFAULT_URL`의 기존 공개 route 이름) | `storybook` static origin | 관리자 `/admins` 브라우저 | 라우트는 `sso-auth@file`을 거치고 `experience_ingress_net`이 Storybook과 Traefik만 연결하며 host port는 없다. | 운영과 복구는 RUN-0101 Storybook Runbook을 따른다. |
 
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-root [Compose](../../docker-compose.yml)가 leaf를 include하고 전용망을 선언한다.
-`experience`는 HOME 선택에 포함되지 않는다. static origin에는 secret,
-영속 volume, host port가 없다. `DEFAULT_URL`은 기존 공개 route 이름만
-제공한다. 이미지 빌드 소스·revision과 MCP는
-[Storybook 프로젝트](../../projects/storybook/nextjs/README.md)를 따른다.
+없음: 이 tier는 입출력을 제공하지 않는다. Storybook LAB은 HOME network와 gateway route 없이 LAB bind 주소에만 게시한다.
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->
 
-static origin에는 secret, 영속 volume, host port가 없고 Traefik 라우트는 `sso-auth@file`을 거친다. `experience` profile은 HOME 선택에 포함되지 않는다.
+없음: 이 tier에는 실행 서비스가 없다. LAB의 MCP는 https resource host와 Keycloak issuer를 LAB 입력으로 받고 `/admins` bearer token만 허용한다.
 
 #### Usage
 
 ##### Prerequisites
 
-| Category | Technology | Notes |
-| --- | --- | --- |
-| 정적 origin | 비특권 NGINX image | 정확한 image는 [Storybook 패키지 문서](storybook/README.md)에서 연결한 Compose가 소유 |
-| 브라우저 ingress | 기존 Traefik + OAuth2 Proxy | 관리자 `/admins`만 허용 |
-| 내부 연결 | `experience_ingress_net` | Storybook과 Traefik만 연결하는 internal network |
+없음: 이 tier에는 root Compose가 include하는 패키지가 없어 지원 런타임이 없다.
 
 ##### Selected Start
 
-1. 소스 revision과 image label·manifest revision을 대조한다.
-2. root와 Traefik의 전용망 연결, `sso-auth@file` 및 profile 분류를 함께 검토한다.
-3. 실제 기동·재시작은 별도 운영 승인 이후에만 수행한다.
+1. Storybook은 `scripts/operations/lab.py`로 `labs/storybook/docker-compose.yml`을
+   선택해 기동한다. 기본은 정지 상태다.
+2. 승격은 [promotion manifest](../../labs/storybook/promotion.yaml)의 `kind: add`가
+   이 tier의 `storybook/` 폴더와 `experience` profile로 되돌린다.
 
 #### Checks
 
 ##### Readiness
 
+저장소 루트에서 실행한다.
+
 ```bash
-docker compose --env-file .env.example --profile experience config --quiet
-python3 scripts/validation/check-operations-catalog.py
+bash scripts/hardening/check-all-hardening.sh 13-experience
 ```
 
-정적 render는 HOME 기동, DNS/TLS, 로그인이나 브라우저 사용성을 증명하지 않는다.
+정적 통과는 LAB 실행이나 브라우저·MCP 클라이언트 수용의 증거가 아니다.
 
 ##### Failure Handling
 
 ###### Runbook Links
 <!-- core-payload-level:4 -->
 
-- [상위 인프라](../README.md)
-- [서비스 패키지](storybook/README.md)
-- [문서 진입점](../../docs/README.md)에서 GDE-0101, POL-0101, RUN-0101 확인
-- [14-design-system runbooks](../../docs/05.operations/03.runbooks/14.design-system/README.md): RUN-0101 storybook
+- [LAB source](../../labs/README.md)
+- [Infrastructure index](../README.md)
+- [15-labs runbooks](../../docs/05.operations/03.runbooks/15.labs/README.md): RUN-0101 storybook
 
 ###### Observability and Recovery
 <!-- core-payload-level:4 -->
 
-운영과 복구는 [14-design-system runbooks](../../docs/05.operations/03.runbooks/14.design-system/README.md)의 RUN-0101 Storybook Runbook을 따른다. 정적 render는 HOME 기동을 증명하지 않으며 실제 기동·재시작은 별도 운영 승인 대상이다.
+없음: 이 tier에는 실행 서비스가 없다. Storybook LAB 운영은 [LAB README](../../labs/storybook/README.md)와 RUN-0101을 따른다.
 
 ## 적용과 확인
 

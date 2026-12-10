@@ -57,14 +57,12 @@ layer: "operations"
 
 | Path | Purpose |
 | --- | --- |
-| `0101-storybook.md` | 공유 Storybook 정적 origin과 문서 MCP의 빌드, 기동, 검증, 복구를 다루는 런북이다. |
 
 ###### Current Items
 <!-- core-payload-level:4 -->
 
 | 문서 | 식별자 | 한 줄 역할 |
 | --- | --- | --- |
-| [Shared Storybook Source Preflight Runbook](0101-storybook.md) | `RUN-0101` | 공유 Storybook 정적 origin과 문서 MCP의 빌드, 기동, 검증, 복구를 다루는 런북이다. |
 
 ###### Classification
 <!-- core-payload-level:4 -->

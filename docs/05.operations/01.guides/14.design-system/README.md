@@ -57,14 +57,12 @@ layer: "operations"
 
 | Path | Purpose |
 | --- | --- |
-| `0101-storybook.md` | 공유 Storybook은 `projects/storybook/nextjs`의 UI story와 문서를 읽기 전용 정적 origin(`storybook`)과 문서 MCP(`storybook-mcp`)로 제공하는 선택형 `experience` 서비스다.  |
 
 ###### Current Items
 <!-- core-payload-level:4 -->
 
 | 문서 | 식별자 | 한 줄 역할 |
 | --- | --- | --- |
-| [Shared Storybook Usage Guide](0101-storybook.md) | `GDE-0101` | 공유 Storybook은 `projects/storybook/nextjs`의 UI story와 문서를 읽기 전용 정적 origin(`storybook`)과 문서 MCP(`storybook-mcp`)로 제공하는 선택형 `experience` 서비스다.  |
 
 ###### Classification
 <!-- core-payload-level:4 -->

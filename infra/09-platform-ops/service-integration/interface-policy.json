@@ -1864,56 +1864,6 @@
    "b_access": "none"
   },
   {
-   "id": "storybook-mcp/internal",
-   "current": "internal-only",
-   "target": "internal-only",
-   "status": "NO_CHANGE",
-   "consumers": [
-    "declared peers on edge_net"
-   ],
-   "auth": "service-level",
-   "b_access": "none"
-  },
-  {
-   "id": "storybook-mcp/router/storybook-mcp",
-   "current": "lan-traefik-http",
-   "target": "lan-traefik-http",
-   "consumers": [
-    "agents in other workspaces on A or B"
-   ],
-   "auth": "OAuth protected resource (Keycloak JWT); /mcp and well-known only",
-   "b_access": "MCP endpoint for Codex or Claude Code in other workspaces",
-   "status": "NOT_RUN",
-   "handoff": [
-    "NET-W04-H01"
-   ]
-  },
-  {
-   "id": "storybook/internal",
-   "current": "internal-only",
-   "target": "internal-only",
-   "status": "NO_CHANGE",
-   "consumers": [
-    "declared peers on experience_ingress_net"
-   ],
-   "auth": "service-level",
-   "b_access": "none"
-  },
-  {
-   "id": "storybook/router/storybook",
-   "current": "lan-traefik-http",
-   "target": "lan-traefik-http",
-   "consumers": [
-    "operator browser on A or B"
-   ],
-   "auth": "Keycloak SSO: oauth2-proxy forwardAuth (sso-auth)",
-   "b_access": "Browser UI from server B after SSO login",
-   "status": "NOT_RUN",
-   "handoff": [
-    "NET-W04-H01"
-   ]
-  },
-  {
    "id": "tempo/internal",
    "current": "internal-only",
    "target": "internal-only",
@@ -1962,7 +1912,7 @@
    "target": "internal-only",
    "status": "NO_CHANGE",
    "consumers": [
-    "declared peers on alertmanager_ingress_net, alloy_ingress_net, blog_export_net, cadvisor_ingress_net, crawl4ai_ingress_net, edge_net, experience_ingress_net, flower_ingress_net, loki_ingress_net, mailpit_ingress_net, mlflow_ingress_net, obs_net, prometheus_ingress_net, pushgateway_ingress_net, pyroscope_ingress_net, redisinsight_ingress_net, searxng_ingress_net, tempo_ingress_net, traefik_metrics_net"
+    "declared peers on alertmanager_ingress_net, alloy_ingress_net, blog_export_net, cadvisor_ingress_net, crawl4ai_ingress_net, edge_net, flower_ingress_net, loki_ingress_net, mailpit_ingress_net, mlflow_ingress_net, obs_net, prometheus_ingress_net, pushgateway_ingress_net, pyroscope_ingress_net, redisinsight_ingress_net, searxng_ingress_net, tempo_ingress_net, traefik_metrics_net"
    ],
    "auth": "service-level",
    "b_access": "none"
@@ -2135,17 +2085,6 @@
     "crawl4ai-egress/internal",
     "n8n-sandbox-runner-1/internal",
     "restic-offsite/internal"
-   ]
-  },
-  {
-   "id": "FL-11",
-   "source": "storybook-mcp",
-   "destination": "keycloak via edge_net",
-   "protocol": "HTTPS",
-   "purpose": "OIDC discovery and JWKS for MCP tokens",
-   "interfaces": [
-    "storybook-mcp/internal",
-    "keycloak/router/keycloak"
    ]
   },
   {
@@ -2459,26 +2398,6 @@
     }
    ],
    "external": "Local Ollama on B for embeddings (SPEC-0271)",
-   "owner": "@buenhyden"
-  },
-  {
-   "id": "CL-AGENTS-B",
-   "program": "Codex or Claude Code on server B (storybook-mcp)",
-   "host": "B",
-   "account": "not observed",
-   "runtime": "not observed",
-   "trust": "HOME root CA in CurrentUser and LocalMachine Root (SHA-1 D52C07158497B798CF8A84CF7826E47EA72B6D62)",
-   "dns": "NRPT .hy.home.arpa to the LAN DNS 192.168.0.13 (2026-11-30); hosts lines removed",
-   "credentials": "Keycloak OAuth for the MCP resource",
-   "uses": [
-    {
-     "interface": "storybook-mcp/router/storybook-mcp",
-     "function": "remote MCP over HTTP at /mcp",
-     "status": "VERIFIED",
-     "evidence": "15 x 2xx and 19 x 4xx (OAuth challenges) from 192.168.0.22; Traefik access log 2026-11-26 to 2026-11-29 (TSK-0002 E03); 2026-11-30 session: POST 200 x11, 202 x4, GET 200 x7, DELETE 200 x2 after OAuth 401 challenges (TSK-0004 E06)"
-    }
-   ],
-   "external": "none",
    "owner": "@buenhyden"
   },
   {

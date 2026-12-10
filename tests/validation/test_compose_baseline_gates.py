@@ -3589,198 +3589,6 @@ print(json.dumps(out))
 
 
 @unittest.skipUnless(
-    os.environ.get("HYHOME_STORYBOOK_REHEARSAL") == "1",
-    "set HYHOME_STORYBOOK_REHEARSAL=1 to run the disposable Storybook ingress rehearsal (needs Docker and the pinned image)",
-)
-class StorybookIngressRehearsalTests(SsoStack, unittest.TestCase):
-    """The pinned Storybook image behind the router its Compose labels declare,
-    on the SSO stack: anonymous, admin and non-admin results (SPEC-0219)."""
-
-    COMPOSE = "infra/13-experience/storybook/docker-compose.yml"
-    TLS_ISSUER = True
-
-    @staticmethod
-    def router(labels, name, backend):
-        import yaml
-
-        prefix = f"traefik.http.routers.{name}."
-        port = labels[f"traefik.http.services.{name}.loadbalancer.server.port"]
-        return yaml.safe_dump({"http": {
-            "routers": {name: {
-                "rule": labels[prefix + "rule"].replace("${DEFAULT_URL}", "hy.test"),
-                "entryPoints": [labels[prefix + "entrypoints"]],
-                "tls": {} if labels[prefix + "tls"] == "true" else None,
-                "middlewares": labels[prefix + "middlewares"].split(","),
-                "service": f"{name}-svc",
-            }},
-            "services": {f"{name}-svc": {"loadBalancer": {
-                "servers": [{"url": f"http://{backend}:{port}"}]}}},
-        }})  # fmt: skip
-
-    @classmethod
-    def setUpClass(cls):
-        service = _compose_service(cls.COMPOSE, "storybook")
-        mcp = _compose_service(cls.COMPOSE, "storybook-mcp")
-        cls.image, cls.mcp_image = service["image"], mcp["image"]
-        for image in (cls.image, cls.mcp_image):
-            if _sso_docker("image", "inspect", image, check=False).returncode != 0:
-                raise AssertionError(
-                    f"{image} is not loaded; build it with "
-                    "python3 scripts/operations/storybook_image.py build"
-                )
-        cls.EXTRA_DYNAMIC = {
-            "storybook.yml": cls.router(service["labels"], "storybook", "storybook"),
-            "storybook-mcp.yml": cls.router(
-                mcp["labels"], "storybook-mcp", "storybook-mcp"
-            ),
-            # Keycloak behind Traefik, as keycloak.${DEFAULT_URL} on HOME.
-            "keycloak.yml": (
-                "http:\n  routers:\n    keycloak:\n      rule: Host(`keycloak.hy.test`)\n"
-                "      entryPoints: [websecure]\n      tls: {}\n      service: keycloak-svc\n"
-                "  services:\n    keycloak-svc:\n      loadBalancer:\n"
-                "        servers:\n          - url: http://keycloak:8080\n"
-            ),
-        }
-        super().setUpClass()
-        # The Compose runtime controls: unprivileged, read-only, tmpfs only.
-        _sso_docker("run", "-d", "--name", f"{cls.tag}-storybook", "--network", cls.tag,
-                    "--network-alias", "storybook", "--pull=never",
-                    "--label", "hyhome.test-scope=p02-sso",
-                    "--label", f"hyhome.test-run={cls.run_id}", "--read-only",
-                    "--tmpfs", "/tmp", "--tmpfs", "/run", "--user", service["user"],
-                    "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
-                    cls.image)  # fmt: skip
-        cls.wait(cls.fetch_ok("http://storybook:8080/"), "storybook", tries=30)
-        assets = _sso_docker("exec", f"{cls.tag}-storybook", "ls",
-                             "/usr/share/nginx/html/assets").stdout.split()  # fmt: skip
-        cls.js = next(name for name in assets if name.endswith(".js"))
-        cls.css = next(name for name in assets if name.endswith(".css"))
-        cls.start_mcp(mcp)
-        cls.paths = ["/", "/iframe.html", f"/assets/{cls.js}", f"/assets/{cls.css}",
-                     "/manifests/components.json", "/manifests/docs.json",
-                     "/revision.json"]  # fmt: skip
-
-    @classmethod
-    def start_mcp(cls, mcp):
-        environment = mcp["environment"]
-        cls.resource = environment["STORYBOOK_MCP_RESOURCE"].replace(
-            "${DEFAULT_URL}", "hy.test"
-        )
-        scope, group = (
-            environment["STORYBOOK_MCP_SCOPE"],
-            environment["STORYBOOK_MCP_READER_GROUP"],
-        )
-        # The optional scope puts this resource in aud and group paths in the token.
-        script = (
-            "cd /tmp && export HOME=/tmp && K=/opt/keycloak/bin/kcadm.sh && "
-            "$K config credentials --server http://localhost:8080 --realm master "
-            "--user admin --password synthetic-admin >/dev/null && "
-            f"S=$($K create client-scopes -r r -s name={scope} -s protocol=openid-connect -i) && "
-            "$K create client-scopes/$S/protocol-mappers/models -r r -s name=aud -s protocol=openid-connect "
-            "-s protocolMapper=oidc-audience-mapper "
-            f"-s 'config.\"included.custom.audience\"={cls.resource}' "
-            "-s 'config.\"access.token.claim\"=true' >/dev/null && "
-            "$K create client-scopes/$S/protocol-mappers/models -r r -s name=groups -s protocol=openid-connect "
-            "-s protocolMapper=oidc-group-membership-mapper -s 'config.\"full.path\"=true' "
-            "-s 'config.\"access.token.claim\"=true' -s 'config.\"claim.name\"=groups' >/dev/null && "
-            "C=$($K create clients -r r -s clientId=mcp-test -s publicClient=true "
-            "-s directAccessGrantsEnabled=true -s standardFlowEnabled=false -i) && "
-            "$K update clients/$C/optional-client-scopes/$S -r r"
-        )
-        _sso_docker("exec", f"{cls.tag}-keycloak", "bash", "-c", script)
-        _sso_docker("run", "-d", "--name", f"{cls.tag}-storybook-mcp", "--network", cls.tag,
-                    "--network-alias", "storybook-mcp", "--pull=never",
-                    "--label", "hyhome.test-scope=p02-sso",
-                    "--label", f"hyhome.test-run={cls.run_id}", "--read-only",
-                    "--tmpfs", "/tmp", "--user", mcp["user"], "--cap-drop", "ALL",
-                    "--security-opt", "no-new-privileges:true",
-                    "-e", f"STORYBOOK_MCP_RESOURCE={cls.resource}",
-                    "-e", f"STORYBOOK_MCP_ISSUER={cls.issuer}",
-                    "-e", f"STORYBOOK_MCP_SCOPE={scope}",
-                    "-e", f"STORYBOOK_MCP_READER_GROUP={group}",
-                    "-e", "NODE_EXTRA_CA_CERTS=/tls/ca.pem",
-                    "-v", f"{cls.tmp}/tls/ca.pem:/tls/ca.pem:ro", cls.mcp_image)  # fmt: skip
-        cls.wait(lambda: "listening" in _sso_docker(
-            "logs", f"{cls.tag}-storybook-mcp", check=False).stdout, "storybook-mcp", tries=30)  # fmt: skip
-
-    def test_remote_mcp_serves_readers_with_a_token_for_its_url_only(self):
-        out = _sso_docker("exec", f"{self.tag}-client", "python", "-c", STORYBOOK_MCP_CLIENT,
-                          self.issuer, self.resource, check=False, timeout=120)  # fmt: skip
-        self.assertEqual(0, out.returncode, out.stderr[-2000:])
-        result = json.loads(out.stdout)
-        print("storybook-mcp", json.dumps({k: v["status"] for k, v in result.items()}))
-        metadata_url = (
-            "https://storybook-mcp.hy.test/.well-known/oauth-protected-resource/mcp"
-        )
-        self.assertEqual(401, result["anonymous"]["status"])
-        self.assertIn(
-            f'resource_metadata="{metadata_url}"', result["anonymous"]["challenge"]
-        )
-        self.assertEqual(
-            ["docs-list", "docs-show", "docs-show-story"],
-            sorted(tool["name"] for tool in result["reader"]["result"]["tools"]),
-        )
-        self.assertIn(
-            "ui-button", result["reader_docs"]["result"]["content"][0]["text"]
-        )
-        # A token without this resource in aud is refused even for a reader.
-        self.assertEqual(401, result["no_audience"]["status"])
-        self.assertEqual(403, result["non_reader"]["status"])
-        self.assertIn("insufficient_scope", result["non_reader"]["challenge"])
-        self.assertEqual(200, result["metadata"]["status"])
-        self.assertEqual(
-            {"resource": self.resource, "authorization_servers": [self.issuer],
-             "scopes_supported": ["storybook-mcp"], "bearer_methods_supported": ["header"]},
-            result["metadata"]["result"],
-        )  # fmt: skip
-        # The route carries only /mcp and the metadata; nothing else reaches the server.
-        self.assertEqual(404, result["outside_route"]["status"])
-
-    def assert_refused(self, out):
-        for key, result in out.items():
-            if key == "callback":
-                continue
-            with self.subTest(key):
-                # Never the content and never a login page with a 200.
-                self.assertNotEqual(200, result["status"], result)
-                self.assertFalse(result["login_page"], result)
-                if key.endswith(" application/json"):
-                    self.assertEqual(401, result["status"])
-                else:
-                    self.assertEqual(302, result["status"])
-                    self.assertTrue(
-                        result["location"].endswith("/protocol/openid-connect/auth")
-                    )
-
-    def test_anonymous_requests_get_no_content_and_no_login_page(self):
-        self.assert_refused(self.browse("storybook", *self.paths))
-
-    def test_admin_reads_index_iframe_assets_and_manifests(self):
-        out = self.browse("storybook:alice", *self.paths, "/no-such-page")
-        types = {"/": "text/html", "/iframe.html": "text/html",
-                 f"/assets/{self.js}": "application/javascript",
-                 f"/assets/{self.css}": "text/css",
-                 "/manifests/components.json": "application/json",
-                 "/manifests/docs.json": "application/json",
-                 "/revision.json": "application/json"}  # fmt: skip
-        for path, kind in types.items():
-            result = out[f"{path} text/html"]
-            with self.subTest(path):
-                self.assertEqual(200, result["status"], result)
-                self.assertEqual(kind, result["type"])
-                self.assertEqual("no-store", result["cache"])
-                self.assertIn("frame-ancestors 'self'", result["csp"])
-        revision = json.loads(out["/revision.json text/html"]["body"])
-        self.assertEqual(self.image.rsplit(":", 1)[1], revision["sourceRevision"])
-        self.assertEqual(404, out["/no-such-page text/html"]["status"])
-
-    def test_non_admin_never_reaches_the_origin(self):
-        out = self.browse("storybook:bob", *self.paths)
-        self.assertEqual(403, out["callback"])
-        self.assert_refused(out)
-
-
-@unittest.skipUnless(
     os.environ.get("HYHOME_BACKUP_REHEARSAL") == "1",
     "set HYHOME_BACKUP_REHEARSAL=1 to run the disposable backup rehearsal (needs Docker)",
 )
@@ -5256,34 +5064,21 @@ class NetworkSegmentationContractTests(unittest.TestCase):
         ]
         self.assertEqual([], missing)
 
-    def test_storybook_uses_only_dedicated_internal_ingress(self) -> None:
+    def test_storybook_is_not_in_home(self) -> None:
+        # Moved to labs/storybook on 2026-12-10 (SPEC-0276 TSK-0054): the HOME
+        # render has no Storybook service, route or ingress network.
         import yaml
 
         services = self._services()
-        storybook = services["storybook"]
-        self.assertEqual({"experience_ingress_net"}, set(storybook["networks"]))
-        self.assertIn("experience_ingress_net", services["traefik"]["networks"])
-        self.assertEqual(
-            {"storybook", "traefik"},
-            {
-                name
-                for name, service in services.items()
-                if "experience_ingress_net" in (service.get("networks") or {})
-            },
-        )
+        self.assertFalse({"storybook", "storybook-mcp"} & set(services))
+        self.assertNotIn("experience_ingress_net", services["traefik"]["networks"])
         root = yaml.load(
             (ROOT / "docker-compose.yml").read_text(encoding="utf-8"),
             Loader=_ComposeLoader,
         )
-        self.assertTrue(root["networks"]["experience_ingress_net"]["internal"])
-        self.assertFalse(storybook.get("ports"))
-        self.assertEqual(
-            "experience_ingress_net",
-            storybook["labels"]["traefik.docker.network"],
-        )
-        self.assertEqual(
-            "req-rate-limit@file,gateway-standard-chain@file,sso-auth@file",
-            storybook["labels"]["traefik.http.routers.storybook.middlewares"],
+        self.assertNotIn("experience_ingress_net", root["networks"])
+        self.assertFalse(
+            [i for i in root["include"] if "storybook" in str(i)], root["include"]
         )
 
     def test_redisinsight_listens_only_on_its_traefik_ingress(self) -> None:
@@ -5335,61 +5130,45 @@ class NetworkSegmentationContractTests(unittest.TestCase):
         self.assertNotIn("RI_REDIS_PASSWORD1", insight["environment"])
         self.assertNotIn("RI_ENCRYPTION_KEY", insight["environment"])
 
-    def test_storybook_is_optional_pinned_and_never_pulled(self) -> None:
-        storybook = self._services()["storybook"]
-        # A locally built image named by its source commit (SPEC-0219); a
-        # missing image fails the start instead of pulling another one.
+    def test_storybook_lab_is_pinned_never_pulled_and_off_home(self) -> None:
+        # The Storybook LAB (SPEC-0276 TSK-0054): locally built images named by
+        # their source commit (SPEC-0219), no pull, its own network and profile,
+        # no gateway route; ports only on the LAB bind address.
+        compose = "labs/storybook/docker-compose.yml"
+        storybook = _compose_service(compose, "storybook")
+        mcp = _compose_service(compose, "storybook-mcp")
         self.assertRegex(storybook["image"], r"^hy-home/storybook:[0-9a-f]{40}$")
-        self.assertEqual("never", storybook["pull_policy"])
-        self.assertEqual(["experience"], storybook["profiles"])
-        home = re.search(
-            r"^\| HOME \| (.+?) \|",
-            (
-                ROOT
-                / "docs/05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md"
-            ).read_text(encoding="utf-8"),
-            re.M,
-        )
-        self.assertNotIn("experience", re.findall(r"`([a-z-]+)`", home.group(1)))
-        for absent in ("secrets", "volumes", "ports", "environment"):
-            self.assertNotIn(absent, storybook)
-
-    def test_remote_storybook_mcp_takes_only_keycloak_tokens_for_its_url(self) -> None:
-        services = self._services()
-        mcp, storybook = services["storybook-mcp"], services["storybook"]
-        # Built from the same commit as the static origin, never pulled.
         self.assertRegex(mcp["image"], r"^hy-home/storybook-mcp:[0-9a-f]{40}$")
         self.assertEqual(
             storybook["image"].rsplit(":", 1)[1], mcp["image"].rsplit(":", 1)[1]
         )
-        self.assertEqual("never", mcp["pull_policy"])
-        self.assertEqual(["experience"], mcp["profiles"])
-        self.assertEqual({"edge_net"}, set(mcp["networks"]))
-        env = mcp["environment"]
+        for service in (storybook, mcp):
+            self.assertEqual("never", service["pull_policy"])
+            self.assertEqual(["lab-storybook"], service["profiles"])
+            self.assertEqual({"lab_storybook_net"}, set(service["networks"]))
+            self.assertEqual("false", service["labels"]["traefik.enable"])
+            self.assertFalse(
+                [k for k in service["labels"] if k.startswith("traefik.http.")]
+            )
+            for port in service["ports"]:
+                self.assertTrue(port.startswith("${LAB_HOST_BIND_IP:-127.0.0.1}:"))
+        for absent in ("secrets", "volumes", "environment"):
+            self.assertNotIn(absent, storybook)
+
+    def test_storybook_lab_mcp_takes_only_keycloak_tokens_for_its_url(self) -> None:
+        env = _compose_service("labs/storybook/docker-compose.yml", "storybook-mcp")[
+            "environment"
+        ]
+        # The server refuses a non-https resource or issuer (mcp/server.ts).
         self.assertEqual(
-            "https://storybook-mcp.${DEFAULT_URL}/mcp", env["STORYBOOK_MCP_RESOURCE"]
+            "https://${LAB_STORYBOOK_MCP_HOST:?set the MCP resource host}/mcp",
+            env["STORYBOOK_MCP_RESOURCE"],
         )
-        self.assertEqual(
-            "https://keycloak.${DEFAULT_URL}/realms/hy-home.realm",
-            env["STORYBOOK_MCP_ISSUER"],
+        self.assertTrue(
+            env["STORYBOOK_MCP_ISSUER"].startswith("${LAB_STORYBOOK_MCP_ISSUER:?")
         )
+        self.assertEqual("storybook-mcp", env["STORYBOOK_MCP_SCOPE"])
         self.assertEqual("/admins", env["STORYBOOK_MCP_READER_GROUP"])
-        labels = mcp["labels"]
-        router = "traefik.http.routers.storybook-mcp."
-        self.assertEqual(
-            "Host(`storybook-mcp.${DEFAULT_URL}`) && (Path(`/mcp`) || "
-            "PathPrefix(`/.well-known/oauth-protected-resource`))",
-            labels[router + "rule"],
-        )
-        self.assertEqual("websecure", labels[router + "entrypoints"])
-        self.assertEqual("true", labels[router + "tls"])
-        # The server checks bearer tokens; a browser cookie never authorizes it.
-        self.assertEqual(
-            "req-rate-limit@file,gateway-standard-chain@file",
-            labels[router + "middlewares"],
-        )
-        for absent in ("secrets", "ports"):
-            self.assertNotIn(absent, mcp)
 
     def test_prometheus_scrape_targets_are_services_on_obs_net(self) -> None:
         services = self._services()

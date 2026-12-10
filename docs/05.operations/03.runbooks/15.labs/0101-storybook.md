@@ -50,9 +50,9 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 - Artifact: `RUN-0101`; parent guide: `GDE-0101`.
 - 역사적 source/static 완료 근거: `SPEC-0206`. 런타임 선언:
-  [Storybook Compose](../../../../infra/13-experience/storybook/docker-compose.yml).
-- [Shared Storybook guide](../../01.guides/14.design-system/0101-storybook.md)
-- [Shared Storybook policy](../../02.policies/14.design-system/0101-storybook.md)
+  [Storybook Compose](../../../../labs/storybook/docker-compose.yml).
+- [Shared Storybook guide](../../01.guides/15.labs/0101-storybook.md)
+- [Shared Storybook policy](../../02.policies/15.labs/0101-storybook.md)
 - [Traefik runbook](../02.gateway-and-networking/0013-traefik.md)
 
 #### Preflight
@@ -111,7 +111,7 @@ HOME 배포·정지·재시작, DNS/TLS 수정, 검토자 권한 변경과 원�
    python3 scripts/operations/storybook_image.py verify --registry
    ```
 
-   `build`는 `git archive`로 커밋된 `projects/storybook/nextjs`만 context로
+   `build`는 `git archive`로 커밋된 `labs/storybook/nextjs`만 context로
    내보내고, lockfile 기준 `npm ci`로 `hy-home/storybook:<commit>`을 SBOM·max
    provenance attestation과 함께 만든다. `--push`는 같은 image를
    `127.0.0.1:${REGISTRY_PORT}/hy-home/storybook:<commit>`에도 올린다.
@@ -151,7 +151,7 @@ HOME 배포·정지·재시작, DNS/TLS 수정, 검토자 권한 변경과 원�
    python3 scripts/operations/storybook_design_export.py <빈 디렉터리>
    ```
 
-   bundle은 `projects/storybook/nextjs/design-export.allowlist.json`의 파일과
+   bundle은 `labs/storybook/nextjs/design-export.allowlist.json`의 파일과
    `export-manifest.json`만 담는다. 계정 로그인과 업로드는 담당자가 수행한다.
 
 ##### Stop Conditions

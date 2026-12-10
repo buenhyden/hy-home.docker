@@ -13,7 +13,7 @@ artifact_id: "GDE-0101"
 parent_ids:
 - "POL-0101"
 implementation_services:
-  infra/13-experience/storybook/docker-compose.yml:
+  labs/storybook/docker-compose.yml:
   - "storybook"
   - "storybook-mcp"
 created: "2026-10-03"
@@ -50,7 +50,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Outcome
 
-공유 Storybook은 `projects/storybook/nextjs`의 UI story와 문서를 읽기 전용 정적 origin(`storybook`)과 문서 MCP(`storybook-mcp`)로 제공하는 선택형 `experience` 서비스다. HOME 기본 선택에는 포함되지 않는다.
+공유 Storybook은 `labs/storybook/nextjs`의 UI story와 문서를 읽기 전용 정적 origin(`storybook`)과 문서 MCP(`storybook-mcp`)로 제공하는 선택형 `experience` 서비스다. HOME 기본 선택에는 포함되지 않는다.
 
 공유 Storybook과 문서 MCP를 운영하거나 다른 워크스페이스에서 소비하는 운영자와 개발자를 위한 문서다. 빌드, 접근 경로, 소비 워크스페이스 설정과 점검 방법을 이해하는 것이 목표다.
 
@@ -59,21 +59,21 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 - Artifact: `GDE-0101`; governing policy: `POL-0101`.
 - 역사적 source/static 완료 근거: `SPEC-0206`. 승인된 [System Operations Guide](../01.common/0099-system-operations.md)이 아키텍처를 소유한다. HOME 배포에는 별도의 승인과 실행 증거가 필요하다.
-- Runtime declaration: `infra/13-experience/storybook/docker-compose.yml`.
+- Runtime declaration: `labs/storybook/docker-compose.yml`.
 
 ###### Related Documents
 <!-- core-payload-level:4 -->
 
-- [Shared Storybook policy](../../02.policies/14.design-system/0101-storybook.md)
-- [Shared Storybook runbook](../../03.runbooks/14.design-system/0101-storybook.md)
-- [Storybook source package](../../../../projects/storybook/nextjs/README.md)
+- [Shared Storybook policy](../../02.policies/15.labs/0101-storybook.md)
+- [Shared Storybook runbook](../../03.runbooks/15.labs/0101-storybook.md)
+- [Storybook source package](../../../../labs/storybook/nextjs/README.md)
 - [Traefik guide](../02.gateway-and-networking/0013-traefik.md)
 
 #### Prerequisites
 
 ##### Environment
 
-`projects/storybook/nextjs`는 공유 UI 구성요소의 story와 문서를 소유한다.
+`labs/storybook/nextjs`는 공유 UI 구성요소의 story와 문서를 소유한다.
 `storybook`은 그 빌드 결과를 읽기 전용으로 제공하는 선택형 정적 origin이다.
 Traefik이 HTTPS를 종료하고 `req-rate-limit@file`,
 `gateway-standard-chain@file`, `sso-auth@file` 순서로 요청 제한·기본 게이트웨이
@@ -90,8 +90,8 @@ volume과 secret을 소비하지 않는다. 두 image는 `scripts/operations/sto
 커밋의 `git archive` context로 만든 `hy-home/storybook:<commit>`과 `hy-home/storybook-mcp:<commit>`이고,
 Compose는 이를 `pull_policy: never`로 고정한다. image, 내부 port,
 healthcheck, resource 및 security 선언은
-[Compose](../../../../infra/13-experience/storybook/docker-compose.yml)와
-[Dockerfile](../../../../projects/storybook/nextjs/Dockerfile)이 소유한다.
+[Compose](../../../../labs/storybook/docker-compose.yml)와
+[Dockerfile](../../../../labs/storybook/nextjs/Dockerfile)이 소유한다.
 현재 route의 브라우저 검토자는 관리자뿐이다. `sso-errors@file`은 연결하지 않는다.
 비인증 브라우저 요청(`Accept: text/html` 또는 `*/*`)은 index·iframe·asset·manifest
 모두 OAuth2 Proxy가 정한 Keycloak 인가 URL로 302를 받고, `Accept:
@@ -133,7 +133,7 @@ HOME DNS/TLS와 실제 관리자 세션은 별도 관찰 대상이다.
 ###### 코드 재사용과 문서
 <!-- core-payload-level:4 -->
 
-공유 구성요소는 [UI package](../../../../projects/storybook/nextjs/packages/ui/package.json)의
+공유 구성요소는 [UI package](../../../../labs/storybook/nextjs/packages/ui/package.json)의
 exports·TypeScript 타입·CSS·React peer와 version을 확인해 내부 프로젝트에서
 소비한다. Storybook URL과 `components.json`/`docs.json` manifest는 코드 패키지
 배포가 아니다. 새 외부 프로젝트는 승인된 패키지 계약을 소비하며 원본 파일을
@@ -149,7 +149,7 @@ MCP는 별도 `storybook-mcp` 서비스이며 아래 절의 Keycloak bearer toke
 아니다.
 
 UI 패키지의 소비 절차와 호환되지 않는 변경은
-[UI 패키지 README](../../../../projects/storybook/nextjs/packages/ui/README.md)가 소유한다.
+[UI 패키지 README](../../../../labs/storybook/nextjs/packages/ui/README.md)가 소유한다.
 
 ###### 다른 워크스페이스에서 쓰는 Storybook과 문서 MCP
 <!-- core-payload-level:4 -->
@@ -357,7 +357,7 @@ python3 scripts/operations/storybook_design_export.py <빈 디렉터리>
 cd <빈 디렉터리> && claude   # /design-login 후 /design-sync "hy-home shared UI"
 ```
 
-bundle은 `projects/storybook/nextjs/design-export.allowlist.json`이 이름 붙인
+bundle은 `labs/storybook/nextjs/design-export.allowlist.json`이 이름 붙인
 커밋된 파일(UI 패키지 소스·CSS 토큰, 상태별 story, 소개 문서)과
 그 SHA-256 `export-manifest.json`만 담는다. glob, 상위 경로, `.env`·secret·key
 파일, secret 형태의 내용이 있으면 내보내지 않는다. 내부 URL, cookie, 사용자
@@ -391,8 +391,8 @@ python3 scripts/validation/check-operations-catalog.py
 
 이 검사는 브라우저 TLS/SSO, 실제 이미지 health, package 소비, MCP protocol,
 Claude Design 계정 연동을 증명하지 않는다. image와 격리 인증 검사는
-[RUN-0101](../../03.runbooks/14.design-system/0101-storybook.md)의 `storybook_image.py`와 rehearsal이 맡는다. 해당 증거와 승인 경계는
-[RUN-0101](../../03.runbooks/14.design-system/0101-storybook.md)과 승인된 운영 Task에서 구분한다.
+[RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)의 `storybook_image.py`와 rehearsal이 맡는다. 해당 증거와 승인 경계는
+[RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)과 승인된 운영 Task에서 구분한다.
 
 #### Troubleshooting
 
@@ -400,19 +400,19 @@ Claude Design 계정 연동을 증명하지 않는다. image와 격리 인증 �
 
 - 브라우저가 Storybook 내용 대신 Keycloak으로 302를 받으면 정상이다. 로그인 뒤 403이면 계정이 `/admins` 그룹에 없다.
 - 문서 MCP의 401·403·redirect URI·metadata discovery 오류는 위 [소비 워크스페이스 연결 확인](#소비-워크스페이스-연결-확인)의 결과 해석을 따른다.
-- image가 없어 기동이 실패하면 [RUN-0101](../../03.runbooks/14.design-system/0101-storybook.md)의 `storybook_image.py build`로 같은 커밋의 image를 만든다.
+- image가 없어 기동이 실패하면 [RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)의 `storybook_image.py build`로 같은 커밋의 image를 만든다.
 
 ###### Runbook Handoff
 <!-- core-payload-level:4 -->
 
 이미지 빌드·격리 HTTP 검사·HOME 실행 사전 점검과 rollback 순서는
-[RUN-0101](../../03.runbooks/14.design-system/0101-storybook.md)을 따른다. 운영 follow-up 소유자는
+[RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)을 따른다. 운영 follow-up 소유자는
 GDE/POL/RUN-0101이며 trigger는 HOME route 활성화, 검토자 그룹 승인, 원격 MCP
 OIDC 승인, 외부 디자인 계정 사용 승인 또는 DNS/TLS 관찰 요청이다.
 
 ##### Next Action
 
-증상이 계속되면 [RUN-0101](../../03.runbooks/14.design-system/0101-storybook.md)의 이미지 빌드, 격리 HTTP 검사, HOME 실행 사전 점검과 rollback 순서를 따른다. 운영 follow-up 소유자는 GDE/POL/RUN-0101이며, Keycloak scope와 client 변경은 RUN-0014 절차와 별도 승인을 따른다.
+증상이 계속되면 [RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)의 이미지 빌드, 격리 HTTP 검사, HOME 실행 사전 점검과 rollback 순서를 따른다. 운영 follow-up 소유자는 GDE/POL/RUN-0101이며, Keycloak scope와 client 변경은 RUN-0014 절차와 별도 승인을 따른다.
 
 ## 적용과 확인
 

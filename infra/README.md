@@ -182,7 +182,7 @@ AppRole provisioning, bind directory 권한, GPU 준비, 데이터 백업을 먼
 | **10** | **Communication** | 없음; Stalwart는 [LAB](../labs/README.md)으로 이동(SPEC-0262) | root 패키지 없음 |
 | **11** | **Quality** | [k6](./11-quality/k6), [WireMock](./11-quality/wiremock), [Pact Broker](./11-quality/pact-broker), [Conftest](./11-quality/conftest), [Mailpit](./11-quality/mailpit) | DEV / 명시적 검증 |
 | **12** | **Analytics** | 없음; Lakehouse·dbt·Superset·JupyterLab은 [LAB](../labs/README.md)으로 이동(SPEC-0262) | root 패키지 없음 |
-| **13** | **Experience** | [Storybook](./13-experience/storybook) | OPTIONAL / `experience`; HOME 제외 |
+| **13** | **Experience** | 없음; Storybook은 [LAB](../labs/storybook/README.md)(2026-12-10) | - |
 
 ```text
 infra/
