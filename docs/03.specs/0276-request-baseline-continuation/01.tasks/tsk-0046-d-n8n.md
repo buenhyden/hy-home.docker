@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.7.0"
+version: "0.8.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -228,6 +228,7 @@ None: no earlier non-PASS row.
 
 ##### Remaining Conditions
 
+- 2026-12-10 (v18 priority): the switchover steps 4 to 10 (ledger database, inactive import, credential binding, test sends, destinations, cursor, activation) run under the v18 D-DELIVERY prompt (15), not automatically after W3; the step 4 script and the decided destinations are ready (values outside Git), and W3 readiness, the owner-only values and each bot's `/start` (done 2026-12-10) are its gates.
 - Merge #1508 after W3 (n8n 3.4.4) with owner approval, then recreate `n8n` and `n8n-worker` at the merged SHA.
 - The owner prerequisites in the acceptance plan.
 - Stage 2: registration, the acceptance matrix, Firecrawl crawl and map with bounded polling, the Assistant gap.

@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.5.0"
+version: "0.6.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -340,6 +340,9 @@ E04 resolves E03 with the same suite after the change. E02 stays a recorded non-
 
 ##### Remaining Conditions
 
+- 2026-12-10 (v18 priority, owner "v18 프롬프트에 작성된 내용들을 우선시"): **Neo4j** `5.26.34-community` with the new digest `0bf0ec1c…` from Renovate #1528 is UNBOUND_CURRENT_TARGET and BLOCKED for deployment until the exact artifact is verified; the earlier digest's evidence is not carried over. No `neo4j` container exists on HOME, so nothing runs the new digest; do not start or recreate it before that verification.
+- 2026-12-10: **W2** (#1496) stays draft until its window; the owner set it ("권장안대로") to 2026-12-11 04:35–06:20 KST after the nightly backup, one service at a time with its own backup and rollback. The 168-hour wait alone never merges it. **W1b** (#1495) carries kafka-exporter, pyroscope and registry in the same window; SearXNG left W1b and gets its own change after 2026-12-11 22:07 KST.
+- 2026-12-10: **W3** stays the n8n activation gate only: from 2026-12-11 17:19 KST, with a fresh backup, compatibility checks and the existing approval; a newer n8n release does not replace the approved 3.4.4 candidate.
 - n8n 3.4.4 (W3) waits until 12-11 17:19 KST and SearXNG until 12-11 22:07 KST.
 - W4 and W0a are applied (E07, E08). The next gate G0 is t1 at or after 2026-12-07 10:08 KST.
 - W3 isolated migration on real data ran with a `pg_dump` copy (E12): schema migration and workflow data PASS; start-up stops at the deployment-key check under a throwaway key, so readiness and credentials are confirmed only at the W3 live apply with the production key, after the n8n logical backup. Owner: remove the leftover volume with `docker volume rm dupg-mig-pgdata`.
