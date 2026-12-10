@@ -196,23 +196,59 @@ return Object.entries(LABELS).map(([kind, label]) => ({
 """
 
 PICK_MESSAGES = r"""
-// At most 10 messages a run across the labels. A failed list stops the run
-// before anything is claimed; the next run repeats the same query.
+// Candidates across the four labels, newest first per label, interleaved
+// round-robin so one label's already-processed mail never hides another
+// label's new mail (v18 G-GMAIL T02). The 10-a-run cap is applied only after
+// Unseen Only drops what the ledger already handled. A failed list stops the
+// run before anything is claimed; the next run repeats the same query.
 const queries = $('Label Queries').all();
-const out = [];
+const perLabel = [];
 $input.all().forEach((item, i) => {
   const r = item.json;
   if (r.statusCode !== 200 || !r.body || typeof r.body !== 'object') {
     throw new Error(`GMAIL_LIST_FAILED ${r.statusCode ?? 'none'}`);
   }
+  const ids = [];
   for (const m of r.body.messages ?? []) {
     if (typeof m?.id !== 'string' || !/^[0-9a-f]{8,32}$/.test(m.id)) throw new Error('GMAIL_LIST_INVALID');
-    if (out.length < 10 && !out.some((o) => o.json.message_id === m.id)) {
-      out.push({ json: { kind: queries[i].json.kind, message_id: m.id } });
+    ids.push({ kind: queries[i].json.kind, message_id: m.id });
+  }
+  perLabel.push(ids);
+});
+const out = [];
+const seen = new Set();
+for (let k = 0; perLabel.some((ids) => k < ids.length); k += 1) {
+  for (const ids of perLabel) {
+    const c = ids[k];
+    if (c && !seen.has(c.message_id)) {
+      seen.add(c.message_id);
+      out.push({ json: c });
     }
   }
-});
+}
 return out;
+"""
+
+UNSEEN_ONLY = r"""
+-- Keeps a candidate only when Claim Message could take it: new, released, or a
+-- claim left by a run that died over an hour ago (the same condition).
+SELECT $1::text AS message_id, $2::text AS kind
+WHERE NOT EXISTS (
+  SELECT 1 FROM research_mail.gmail_ingest g
+  WHERE g.message_sha256 = encode(sha256(convert_to('gmail:' || $1, 'UTF8')), 'hex')
+    AND NOT (g.state = 'released' OR (g.state = 'claimed' AND g.updated_at < now() - interval '1 hour'))
+);
+"""
+
+TAKE_TEN = r"""
+// At most 10 new messages a run, fewer when the 300 s execution budget cannot
+// hold them: each message may take a 20 s Gmail get and a 20 s Gateway submit,
+// so a run claims only what fits before 270 s (v18 G-GMAIL T02).
+const PER_MESSAGE_S = 40;
+const started = Date.parse($('Every 15 Minutes').first().json.timestamp ?? '');
+const elapsed = Number.isFinite(started) ? (Date.now() - started) / 1000 : 0;
+const fit = Math.max(0, Math.floor((270 - elapsed) / PER_MESSAGE_S));
+return $input.all().slice(0, Math.min(10, fit));
 """
 
 CLAIM_MESSAGE = r"""
@@ -454,9 +490,11 @@ g_nodes = [
         "GET",
         GMAIL,
         "google",
-        query=[("q", "={{ $json.q }}"), ("maxResults", "10")],
+        query=[("q", "={{ $json.q }}"), ("maxResults", "100")],
     ),
     code("Pick Messages", 600, PICK_MESSAGES),
+    sql("Unseen Only", 600, UNSEEN_ONLY, "={{ $json.message_id }},{{ $json.kind }}"),
+    code("Take Ten", 700, TAKE_TEN),
     sql(
         "Claim Message", 800, CLAIM_MESSAGE, "={{ $json.message_id }},{{ $json.kind }}"
     ),
@@ -520,6 +558,8 @@ g_conn = chain(
     "Label Queries",
     "List Labeled",
     "Pick Messages",
+    "Unseen Only",
+    "Take Ten",
     "Claim Message",
     "Claimed Only",
     "Get Message",
