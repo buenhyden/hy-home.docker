@@ -200,6 +200,14 @@ TSK-0038 and TSK-0051 are completed and reused (Windows 70 PASS rows, DNS, CA, t
 - T03: Linux .13 Claude/Codex and Windows .22 program needs stay separate rows in `clients`; the 16 native rows stay `NOT_RUN` (D-AGENT). Natural Hermes runs and report paths stay with D-CLIENT and the producer owner; a consumer error that never reaches .13 is not a Traefik fault.
 - T04 handoff to D-TRAEFIK (the single writer of the network policy): add `192.168.0.13:6550` (k3d API used by OpenBao, hy-home.k8s, `0096-k8s-integration`) to `outside_owner`; replace the POL-0111 counts (91 services, 36 label routers, 7 file routers, 152 interfaces) with the current 89, 34, 9 and 150 or with the checker's own report; the BLOG-RECEIVER-SIGNAL-H01 row is already live (`8ae45e77a`), with the token rotation at the BlogReceiverSvc switch and the first natural Export remaining.
 
+###### v19 D-WDB recheck (2026-12-11)
+
+TSK-0040 is completed and reused: DB-A01 (`win_opsflow_reader` on dev-pg `opsflow_dev`, schema `ops_flow`) and DB-A02 (`win_ops_reader` on seven mng-pg databases, `keycloak` refused) over the owner's SSH tunnel, the PUBLIC and TEMP revokes, connection limits 10 and 5, and the 2026-12-06 rotation (E10 to E13, E22, E24). No new program needs a database, so T03 does not open (E20).
+
+- T01: CHANGE. The `mng-pg.read` binding named both servers. It is split into `mng-pg.read` (127.0.0.1:25432, `win_ops_reader`, its seven databases) and `dev-pg.read` (127.0.0.1:25433, `win_opsflow_reader`, `opsflow_dev`/`ops_flow`), each with its own secret path, provision job, rotation runbook (RUN-0028, RUN-0100), connection limit and refusal scope. The `mng-pg.read` id is kept for the management server, so no consumer id breaks.
+- T02: `pg_stat_ssl` false over the tunnel is expected (SSH carries the encryption). `deadline_s` stays `UNVERIFIED`: the pgJDBC defaults are a 10-second connect timeout and no socket timeout, and the operator's DBeaver settings were not read. No grant is widened and no account is issued.
+- T04: the network texts that still ask for a database TCP exposure go to D-TRAEFIK with the SSH decision.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -238,6 +246,7 @@ TSK-0038 and TSK-0051 are completed and reused (Windows 70 PASS rows, DNS, CA, t
 | E17 | AC-0062 | W61 | observation | `main` `62942ce65`, Linux .13, 2026-12-11 02:00 KST, read-only | docker inspect; grep of `firecrawl_gate.py` | `docker inspect firecrawl-api firecrawl-gate`; gate constants `OPERATIONS`, `FORMATS`, `DEADLINES`, the `proxy` choice | 0 | PASS | Images as recorded; routed operations, formats, proxy choices and deadlines match the binding; cloud-only stealth, screenshots and actions are refused at input | true | - |
 | E18 | AC-0062 | W61 | automated | Branch `fix/v19-d-fire-bindings` | Python 3.12 | `python scripts/validation/check-interface-policy.py`; `python -m unittest tests.validation.test_interface_policy` | 0 | PASS | Agent callers added to two bindings; 0 violations; tests OK. Static only | true | - |
 | E19 | AC-0062 | W61 | observation | Linux .13, 2026-12-11 02:10 KST, read-only | ss; git grep | `ss -Hltn` (LAN and wildcard listeners); policy `/port/` interfaces and `outside_owner` | 0 | PASS | All LAN listeners map to a policy row except `192.168.0.13:6550` (k3d API), handed to D-TRAEFIK; no Windows row retested because nothing they depend on changed | true | - |
+| E20 | AC-0062 | W61 | automated | Branch `fix/v19-d-fire-bindings` | Python 3.12 | `python scripts/validation/check-interface-policy.py`; `python -m unittest tests.validation.test_interface_policy` | 0 | PASS | 12 bindings, `mng-pg.read` and `dev-pg.read` separate; 0 violations; tests OK. Static only: no database or tunnel touched | true | - |
 
 ##### Resolution Links
 
