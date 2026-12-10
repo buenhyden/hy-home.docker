@@ -2349,7 +2349,7 @@
   },
   {
    "id": "CL-HERMES-B",
-   "program": "Hermes Agent with the research-report plugin (native Windows); running: OTLP and gate traffic observed on 2026-12-05/06 (SPEC-0276 TSK-0047); installed version not observed from A",
+   "program": "Hermes Agent with the research-report plugin (native Windows); running: OTLP and gate traffic observed on 2026-12-05/06 (SPEC-0276 TSK-0047); the 2026-12-10 research runs failed on the Windows host before reaching Linux (SPEC-0276 TSK-0053 E32), recovery in TSK-0047 stage 2; installed version not observed from A",
    "host": "B",
    "account": "not recorded",
    "runtime": "native Windows (SPEC-0276 TSK-0036); service manager not observed",
@@ -2366,7 +2366,8 @@
     {
      "interface": "file/hermes-webhook.yml/hermes-blog-ingestion-webhook",
      "function": "research-report plugin ingestion webhook to n8n",
-     "status": "NOT_RUN"
+     "status": "VERIFIED",
+     "evidence": "natural 07:00 KST run of 2026-12-08: webhook accepted and the Gateway persisted report c9d44d94 (SPEC-0276 TSK-0036 E61, E66); 2026-12-09 07:20 and 08:09 KST runs 201 (SPEC-0276 TSK-0053)"
     },
     {
      "interface": "searxng-gate/router/searxng-api",
@@ -2382,8 +2383,9 @@
     },
     {
      "interface": "firecrawl-gate/router/firecrawl-api",
-     "function": "second search stage and scrape (D-FIRE-H01); auth passed 2026-12-06 04:19 UTC but the client closed at 20 s (499) before the reply; retest 2026-12-07 05:00 UTC after the gate fix (TSK-0047)",
-     "status": "NOT_RUN"
+     "function": "second search stage and scrape (D-FIRE-H01) through the gate with the hermes bearer",
+     "status": "VERIFIED",
+     "evidence": "owner-approved authenticated retest 2026-12-07 05:01:36 UTC: one request, HTTP 200, diagnostic 22d4b1e8f7354bf6b3661221ef147a9b matched on both sides (SPEC-0276 TSK-0036 E32)"
     }
    ],
    "external": "Local Ollama on B at http://127.0.0.1:11434 (SPEC-0271), replacing the A-to-B call; MCP servers: none recorded"
