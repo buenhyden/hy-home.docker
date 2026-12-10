@@ -1,13 +1,13 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.7.2"
+version: "2.8.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-10"
 created: "2026-01-12"
 ---
 
@@ -196,7 +196,7 @@ grafana/
 | 07-workflow | `airflow-statsd-exporter` | `airflow-monitor` | `Applications/airflow`, `Infrastructure/containers` |  |
 | 07-workflow | `airflow-triggerer` | `airflow-monitor` | `Applications/airflow`, `Infrastructure/containers` |  |
 | 07-workflow | `airflow-worker` | `airflow-monitor` | `Applications/airflow`, `Infrastructure/containers` |  |
-| 07-workflow | `blog-ingestion` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | own `blog-ingestion` profile; container metrics and logs only, receipt counts via Gateway `/v1/summary` |
+| 07-workflow | `blog-ingestion` | `blog-ingestion` | `Infrastructure/containers`, `Infrastructure/service-logs` | own `blog-ingestion` profile; Gateway metrics listener bound to `blog_ingestion_metrics_net` (`10.250.58.2:9464`, SPEC-0276 TSK-0053) gives per-producer unsigned and unacknowledged ages for the two-step alerts; no dashboard yet |
 | 07-workflow | `flower` | `flower` | `Applications/flower`, `Infrastructure/containers` | opt-in `airflow-flower`; job `expected_state` is `off` until started |
 | 07-workflow | `n8n` | `n8n-monitor` | `Applications/n8n-system-health`, `Applications/n8n-workflow-analytics`, `Applications/hermes-research`, `Infrastructure/containers` | `Applications/hermes-research`는 Hermes 플러그인이 node-exporter textfile로 쓰는 지표(SPEC-0265) |
 | 07-workflow | `n8n-task-runner-worker` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; its isolated runner network keeps Gatus out |
