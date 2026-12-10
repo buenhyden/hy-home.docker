@@ -2051,7 +2051,7 @@
    "source": "hy-home.k8s on A (pods by host address)",
    "destination": "loki, tempo, alloy OTLP, mng-valkey host ports; openbao, prometheus-api, grafana, s3 via 443",
    "protocol": "HTTP, gRPC, RESP, HTTPS",
-   "purpose": "External platform services (hy-home.k8s ADR-0046)",
+   "purpose": "External platform services (hy-home.k8s ADR-0046, aligned by ADR-0049: Argo CD consumes mng-valkey only; dev-valkey stays internal; PostgreSQL is loopback or SSH tunnel with no pg-router or LAN proxy; OpenBao and Prometheus through Traefik 443)",
    "interfaces": [
     "loki/port/${HOST_LAN_BIND_IP:-192.168.0.13}:${LOKI_HOST_PORT:-3100}:${LOKI_PORT:-3100}",
     "tempo/port/${HOST_LAN_BIND_IP:-192.168.0.13}:${TEMPO_HOST_PORT:-3200}:${TEMPO_PORT:-3200}",

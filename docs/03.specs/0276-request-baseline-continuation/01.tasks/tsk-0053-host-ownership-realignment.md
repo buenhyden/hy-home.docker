@@ -1,6 +1,6 @@
 ---
 title: "Host Ownership Realignment Task"
-version: "0.9.0"
+version: "0.9.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -109,6 +109,7 @@ Existing Prometheus and Grafana only, no new database or container: the Hermes s
 
 - G (Windows accounts `HY-Owner`, `HermesResearch`, `BlogReceiverSvc`): A changes nothing on Windows. After the split, A's checks are: the Receiver credential reads and acknowledges Exports (`export_read`, `export_ack`), a Hermes credential is refused on those routes (the route map), the Gateway TLS chain verifies with the HOME root CA from B, and the Receiver ACK and recovery work. The Windows-side tests belong to Hermes and blog-data (RUN-0009).
 - C move manifest (2026-12-10; the owner now names `buenhyden/hermes-producer-plugin`, public, template only at `7d5f60249`, no release): the plugin imports nothing from `publisher/` and the Attester imports nothing from the plugin, so no code module is shared; the shared parts are the blog-data `ingestion-v1` contract and fixtures (pinned in both repositories to the same blog-data commit) and the route map. Move with history: `hermes-plugin/` (8 files), `deploy/update-hermes-plugin.sh`, `deploy/update-cron-prompts.sh`, `deploy/research-submission-prompt.txt`, `tests/test_research_report_plugin.py`, `tests/test_plugin_bundle.py`, `tests/e2e_collect_harness.py`, `tests/windows/`, and the plugin cases of `tests/test_deploy_scripts.py`. Stay on A: `publisher/`, `deploy/install-attester.sh`, the Attester unit and timer, `deploy/route-producers.json`, `workflow.json` and the Attester and Gateway tests. Switch in order: (1) the new repository imports the files with history and tags the release equal to the installed plugin (0.4.8) with CI running the plugin and Windows suites; (2) B's install takes that tag; (3) one PR here deletes the moved files, removes the two `hermes-plugin/` paths from `.github/workflow-contract.yml` (lines 2390–2391 and 2931–2932 at `e7c11ba47`), splits `test_deploy_scripts.py` and points the README to the new repository. Rollback: revert that PR; the release tag stays. The move adds no Publisher credential and no ingest producer.
+- C current state (2026-12-10 21:00 KST, v4 §6): the "no shared code, 8 files" manifest above does not match the current 19-file assembly (8 shared modules, 11 Producer-only). Product PR #2 merged at `d818aae5f102`; its source-lock is `local_review_only` and pins Docker `ce993b1ce109`, whose `publisher/winfs.py` equals the current file. No promotion receipt, Windows install receipt or Docker-side acceptance of the product's local-admin patch exists, so nothing here is removed yet; the product owner supplies the final manifest (source repository/path/revision/hash, converted hash, consumers, install path).
 - C (producer source to `hermes-producer`): this repository stays canonical until a single switch. Producer-only files and prompts move; the shared modules keep one source on A with a pinned compatible release; `publisher/` is neither moved nor deleted; the deploy-script test and the CI path lists change in the same switch (Hermes reply §8-1).
 
 ###### J: catalogs
@@ -134,9 +135,9 @@ Read-only check at 00:48 KST on `main` `e7c11ba47` (pipeline behaviour equal to 
 - Natural Hermes submission 201 `persisted:true` and B install and ACK with signature check: A observes, B confirms. The 2026-12-10 06:40, 07:00 and 07:20 KST runs sent nothing to A; the causes are on B (E32), so this moves to the first submission after Hermes repairs B.
 - W3 n8n 3.4.4 (#1492): A, owner approval given; G0–G2 in TSK-0042 and 2026-12-11 17:19 KST at the earliest.
 - Delivery steps 4–10 (ledger, inactive import, credentials, test sends, mapping, cursor, activation, first natural send per channel): A, owner approval given; after W3; the owner's per-job recipient mapping and the bot and SMTP credentials.
-- Two-step alerts: A; live since 2026-12-10 09:53 KST (E36): Gateway `b964d3142e` with metrics on 10.250.58.2:9464, Prometheus scraping it, three rules loaded. Remaining: report to blog-data (image ID, bind, first scrape) and a dashboard if wanted.
+- Two-step alerts: A; live since 2026-12-10 09:53 KST (E36): Gateway `b964d3142e` with metrics on 10.250.58.2:9464, Prometheus scraping it, three rules loaded. Remaining: report to blog-data (image ID, bind, first scrape) and a dashboard if wanted; no blog-data receipt is recorded yet (v4 §7), and the isolated POST/API 404 checks are not this operating scrape.
 - Producer source move (C): Hermes and A; shared-file pin, release, CI and consumer switch in `hermes-producer-plugin`.
-- Wiki: Wiki owner; W-DATA, W-INDEX, W-OPS contracts received.
+- Wiki: Wiki owner; W-DATA, W-INDEX, W-OPS contracts received (corrected 2026-12-10, v4 §8: all three are `NOT_RECEIVED` in TSK-0049; the 10 registered resources are null and nothing is issued before each contract's files, revision, digest and model probe arrive).
 
 ###### Lifecycle Events
 

@@ -1,6 +1,6 @@
 ---
 title: "D-ACCEPT Final Docker Acceptance Task"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -87,7 +87,7 @@ The Wiki repository is still `e549e706dc2a` (initial commit): W-DATA, W-INDEX an
 
 ###### T05 Git and hand-off
 
-Repository changes of the v18 run are merged (#1596 to #1604). Open draft PRs #1492 (W3), #1494 (Pyroscope flush), #1495 (W1b) and #1496 (W2) keep their worktrees until they merge or close. Hand-off: blog-data (backup counts, B-CONTRACT), Hermes (Windows recovery remainder), the Wiki owner (W-BOOT onward).
+Repository changes of the v18 run are merged (#1596 to #1604). Open draft PRs #1492 (W3), #1594 (Pyroscope flush; corrected 2026-12-10, #1494 is the completed W1a), #1495 (W1b) and #1496 (W2) keep their worktrees until they merge or close. Hand-off: blog-data (backup counts, B-CONTRACT), Hermes (Windows recovery remainder), the Wiki owner (W-BOOT onward).
 
 ###### Lifecycle Events
 

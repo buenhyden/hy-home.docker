@@ -1,6 +1,6 @@
 ---
 title: "D-CLIENT Windows Client Task"
-version: "0.2.0"
+version: "0.2.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -151,7 +151,7 @@ PLANNED_OUTPUT `infra/09-platform-ops/service-integration/search-provider-policy
 - Firecrawl cloud shares: Hermes 400, OpenClaw 200, n8n 150, agents pooled 50 (one pool across both hosts), 100 unallocated; 90 % is applied once at the account cap. The n8n draft (#1508) already uses 150, not 400.
 - Time: one absolute 50-second deadline, 12/14/8/8 (Tavily and Exa share 8)/6 seconds plus 2 for control; a step that cannot finish does not start; `DEADLINE_EXCEEDED` is not an availability failure. Collection keeps its own scrape 75-second gate and 80-second client deadline.
 - Retry: one logical call per step; `Retry-After` as seconds or an HTTP-date; the gate's internal wait cap is 3,600 seconds and a longer origin value is kept as a persisted not-before; a defaulted wait is marked estimated. The Hermes webhook submission may repeat the same bytes with the same idempotency key.
-- Ledger: `RESERVED`, `CONFIRMED`, `UNKNOWN` per request, account and real billing period, request and operation ids, maximum cost; UNKNOWN is never refunded or resent. These fields are PLANNED_OUTPUT for D-AGENT and D-N8N.
+- Ledger: `RESERVED`, `CONFIRMED`, `UNKNOWN` per request, account and real billing period, request and operation ids, maximum cost; UNKNOWN is never refunded or resent. These fields were PLANNED_OUTPUT for D-AGENT and D-N8N. Current state (2026-12-10, v4 §9): the D-AGENT helper ledger is done (#1599, Firecrawl 2a/2b only: atomic reserve, settle and `UNKNOWN`); the n8n Data Table ledger and the #1508 consumer path stay open under D-N8N; handing the old budget file over to the new format and checking the real account stay open.
 
 Superseded in the stage 1 text above (kept as history): decision 7's 80 % line and the 800-of-1,000 framing; work order item 5's 15/10/10/10+5 split; item 6's blanket "no automatic retry" (now distinguishes the idempotent Hermes submission); item 7's optional cloud step after an upstream challenge or a 499 (never, per the helper set); item 8's 80 % guard and its plain 402 rule.
 
