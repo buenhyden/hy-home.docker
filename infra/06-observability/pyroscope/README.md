@@ -1,13 +1,13 @@
 ---
 title: "Pyroscope Continuous Profiling"
-version: "2.0.0"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-10"
 created: "2026-03-19"
 ---
 
@@ -89,6 +89,7 @@ pyroscope/
 - **Storage**: 로컬 파일시스템 백엔드(`/var/lib/pyroscope`). 데이터는 Compose 볼륨 `pyroscope-data`/`pyroscope-metastore`가 호스트 폴더 `${DEFAULT_OBSERVABILITY_DIR}/pyroscope`·`pyroscope-metastore`(HDD)로 bind되어 있습니다. Docker named volume이 아니라 이미 호스트 폴더입니다.
 - **Retention**: `limits.retention_period: 168h`(7일). 2026-11-10 측정에서 30초 scrape 기준 하루 약 0.12 GB가 쌓였고(2026-10-16/17에 2.7 GB 급증이 있어 총 5.2 GB), 기본값 31일은 개인 PC HDD에 비해 길어서 7일로 줄였습니다. v2 저장소는 block 안의 모든 데이터가 기간을 넘기고 `cleanup_grace_period`(6h)가 지난 뒤 block 단위로 지우므로 용량은 적용 뒤 점진적으로 줄어듭니다(첫 정리 시점은 미검증). 근거: [Configuration parameters](https://grafana.com/docs/pyroscope/latest/configure-server/reference-configuration-parameters/)(핀된 Pyroscope 버전의 문서).
 - **Scrape cost**: Alloy는 60초 간격으로 가져오고 block/mutex profile을 끕니다(CPU·memory·goroutine만). 두 profile은 서비스가 sampling rate를 켠 경우(tempo, alloy, pyroscope, grafana)에만 값이 있어 가치가 낮습니다.
+- **Write churn**: v2 저장소의 segment writer는 기본 500ms마다 segment를 디스크에 flush해, HDD에 하루 약 12 GB의 작은 동기 쓰기를 만들었습니다(SPEC-0276 TSK-0041 E16·E17). `-segment-writer.segment-duration=10s`로 flush를 1/20로 줄이고, 더 긴 segment에서 Alloy push가 timeout에 걸리지 않도록 `-async-ingest=true`로 flush 전에 응답합니다. 대가는 비정상 종료 때 마지막 10초분 profile 유실이며, 관측 데이터이므로 수용합니다. 적용 전후 `sdb`의 Pyroscope 쓰기량과 IOPS로 효과를 확인합니다.
 - **Grafana**: 데이터소스 UID `Pyroscope`, Drilldown > Profiles 앱(`grafana-pyroscope-app`), `Observability/pyroscope` 대시보드(서비스별 시계열과 flamegraph). Tempo `tracesToProfiles`는 서비스 단위 시간창으로 연결됩니다(span ID 라벨이 없어 span 단위는 아님).
 
 ###### Security Boundary
