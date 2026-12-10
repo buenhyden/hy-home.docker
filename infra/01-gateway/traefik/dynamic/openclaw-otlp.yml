@@ -11,7 +11,7 @@ http:
       tls: {}
       middlewares:
         - openclaw-otlp-source
-        - gateway-standard-chain@file
+        - gateway-machine-chain@file  # no breaker/retry (TSK-0044)
         - openclaw-otlp-rate
         - openclaw-otlp-body
       service: openclaw-otlp

@@ -1,6 +1,6 @@
 ---
 title: "Compose Profile Vocabulary Policy"
-version: "2.4.1"
+version: "2.4.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -98,7 +98,7 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | `dev` | baseline | 개발 접근·관측·메일 캡처; HOME 최소 선택과 다름 | `traefik`, `keycloak`, `oauth2-proxy`, `openbao`, `openbao-agent`, `mng-valkey`, `mng-valkey-exporter`, `mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`, `prometheus`, `grafana`, `grafana-db-provision`, `node-exporter`, `cadvisor`, `gatus`, `mailpit` | No | initialization: mng-pg-init, mng-pg-monitor-provision, grafana-db-provision | current |
 | `dev-data` | capability | 단일 개발 PG·Valkey와 그 지표 exporter를 명시적으로 선택 | `dev-pg`, `dev-pg-monitor-provision`, `dev-pg-exporter`, `dev-valkey`, `dev-valkey-exporter` | No | 새 개발 저장소 기동; 관리 DB·Valkey와 상태 분리; initialization: dev-pg-monitor-provision | current |
 | `experience` | capability | 관리자 전용 공유 Storybook 정적 UI 검토와 원격 문서 MCP | `storybook`, `storybook-mcp` | No | 정적 origin startup; `unless-stopped` 재시작 정책은 명시적 중지 전 reboot에도 유지 | current |
-| `firecrawl` | capability | 자체 호스팅 Firecrawl: API·Playwright·전용 NuQ PostgreSQL·valkey·RabbitMQ와 `firecrawl-egress`; host 포트 없음, 소비자는 `firecrawl-gate` 뒤(POL-0113) | `firecrawl-api`, `firecrawl-egress`, `firecrawl-gate`, `firecrawl-nuq-postgres`, `firecrawl-playwright`, `firecrawl-rabbitmq`, `firecrawl-redis` | No | normal service startup | current |
+| `firecrawl` | capability | 자체 호스팅 Firecrawl: API·Playwright·전용 NuQ PostgreSQL·valkey·RabbitMQ와 `firecrawl-egress`; host 포트 없음, 소비자는 `firecrawl-gate` 뒤(POL-0113) | `firecrawl-api`, `firecrawl-egress`, `firecrawl-gate`, `firecrawl-metrics-proxy`, `firecrawl-nuq-postgres`, `firecrawl-playwright`, `firecrawl-rabbitmq`, `firecrawl-redis` | No | normal service startup | current |
 | `graph` | role | 그래프 데이터 저장 | `neo4j` | No | normal service startup | current |
 | `iac` | automation | OpenTofu IaC 작업; apply는 별도 승인; Terrakube는 LAB `lab-terrakube`(ADR-0062 개정 2026-11-26) | `opentofu` | No | operator IaC execution | current |
 | `jupyterlab` | topology | 독립 LAB `labs/jupyterlab/docker-compose.yml`의 token 보호 단일 사용자 notebook(SPEC-0262) | `jupyterlab` | No | `${LAB_DATA_DIR}/jupyterlab/work` bind; host port는 `LAB_HOST_BIND_IP`에만; MLflow endpoint는 선택 입력 | current |

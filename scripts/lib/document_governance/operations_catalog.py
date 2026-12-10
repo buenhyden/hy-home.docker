@@ -3065,6 +3065,34 @@ def render_service_inventory(root: pathlib.Path) -> str:
     return "\n".join((*output, _INVENTORY_END)) + "\n"
 
 
+_MEMORY_SIZE = re.compile(r"(?i)\s*(\d+(?:\.\d+)?)\s*([bkmg]?)b?\s*")
+
+
+def _memory_bytes(value: object) -> int | None:
+    if isinstance(value, int) and not isinstance(value, bool):
+        return value
+    match = _MEMORY_SIZE.fullmatch(str(value))
+    if not match:
+        return None
+    unit = "bkmg".index((match[2] or "b").lower())
+    return int(float(match[1]) * 1024**unit)
+
+
+def _inventory_memory(service: Mapping[str, object]) -> tuple[int | None, int | None]:
+    """Return the resolved (reservation, limit) in bytes, None when undeclared."""
+    deploy = service.get("deploy")
+    resources = deploy.get("resources") if isinstance(deploy, Mapping) else None
+    resources = resources if isinstance(resources, Mapping) else {}
+
+    def pick(section: str, scalar: str) -> int | None:
+        block = resources.get(section)
+        value = block.get("memory") if isinstance(block, Mapping) else None
+        value = service.get(scalar) if value is None else value
+        return None if value is None else _memory_bytes(value)
+
+    return pick("reservations", "mem_reservation"), pick("limits", "mem_limit")
+
+
 def validate_service_inventory(root: pathlib.Path) -> tuple[CatalogFinding, ...]:
     paths = _tracked_paths(root, MAX_TRACKED_FILES)
     services = _inventory_sources(root, paths)
@@ -3114,6 +3142,23 @@ def validate_service_inventory(root: pathlib.Path) -> tuple[CatalogFinding, ...]
             )
         if identity not in services:
             continue
+        reservation, limit = _inventory_memory(
+            _inventory_inherited(
+                root,
+                pathlib.PurePosixPath(identity[0]),
+                services[identity],
+                frozenset(paths),
+            )
+        )
+        if reservation is not None and limit is not None and reservation > limit:
+            findings.append(
+                _finding(
+                    "service-inventory-memory-reservation",
+                    SERVICE_INVENTORY_PATH,
+                    f"{identity}: memory reservation exceeds mem_limit;"
+                    " Docker refuses to start the container",
+                )
+            )
         expected = _inventory_projection(
             root, identity, services[identity], owners, frozenset(paths)
         )

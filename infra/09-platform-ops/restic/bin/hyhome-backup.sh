@@ -174,6 +174,24 @@ else
     echo "dev-valkey not running: RDB export skipped"
 fi
 
+# Firecrawl NuQ queue and gate ledger (SPEC-0276 TSK-0044): the `nuq` and
+# `firecrawl_gate` schemas of the `postgres` database, as a bounded custom-format
+# dump. pg_cron jobs are recreated by the image init and are not kept. Firecrawl
+# is an optional profile, so a stopped Firecrawl is not a backup failure; a
+# failed or partial dump is dropped and fails the run.
+rm -f "$staging/firecrawl-nuq.dump"
+if running firecrawl-nuq-postgres; then
+    docker exec firecrawl-nuq-postgres sh -c \
+        'exec timeout 300 pg_dump -U postgres -d postgres -Fc -n nuq -n firecrawl_gate' \
+        >"$staging/firecrawl-nuq.dump" || {
+        echo "firecrawl-nuq-postgres export failed or timed out; export dropped" >&2
+        rm -f "$staging/firecrawl-nuq.dump"
+        status=1
+    }
+else
+    echo "firecrawl-nuq-postgres not running: NuQ export skipped"
+fi
+
 # OpenBao Raft snapshot. The scoped token (policy backup-snapshot: read on
 # sys/storage/raft/snapshot only) goes in on stdin, never in argv. It is a
 # periodic token, renewed by each run, so it lapses only if runs stop for a
@@ -199,6 +217,30 @@ elif ! docker exec -i openbao sh -ec \
 fi
 
 "${compose[@]}" run --rm --no-deps backup-sqlite-export || status=1
+
+# Blog ingestion Gateway: the Gateway's own online backup (RUN-0053 row 65)
+# into a private folder in the container's tmpfs, streamed out; the host opens
+# the copy read-only for an integrity check. A stopped Gateway is skipped; a
+# failed, empty or corrupt copy is dropped and fails the run (SPEC-0276 W57).
+rm -f "$staging/blog-ingestion.sqlite3"
+if running blog-ingestion; then
+    if ! docker exec blog-ingestion sh -ec \
+        'd="$(mktemp -d)"; trap "rm -rf \"$d\"" EXIT
+         timeout 300 node scripts/ops/ingestion-gateway.mjs backup \
+             --config /run/config.json --output "$d/b.sqlite3" >/dev/null
+         cat "$d/b.sqlite3"' >"$staging/blog-ingestion.sqlite3" ||
+        [[ ! -s "$staging/blog-ingestion.sqlite3" ]] ||
+        ! python3 -c 'import sqlite3, sys
+db = sqlite3.connect("file:" + sys.argv[1] + "?mode=ro", uri=True)
+sys.exit(db.execute("pragma integrity_check").fetchone()[0] != "ok")' \
+            "$staging/blog-ingestion.sqlite3" 2>/dev/null; then
+        echo "blog-ingestion Gateway backup failed; copy dropped" >&2
+        rm -f "$staging/blog-ingestion.sqlite3"
+        status=1
+    fi
+else
+    echo "blog-ingestion not running: Gateway backup skipped"
+fi
 
 # SeaweedFS: needles are append-only, so filer metadata saved before Restic
 # reads the volume files refers to bytes the snapshot contains, except objects

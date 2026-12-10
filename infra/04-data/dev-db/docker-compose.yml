@@ -24,6 +24,7 @@ services:
       service: template-stateful-db-med
     image: hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1
     platform: linux/amd64
+    pull_policy: build
     build:
       context: ./pg
       dockerfile: Dockerfile

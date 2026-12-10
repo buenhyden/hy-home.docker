@@ -1,13 +1,13 @@
 ---
 title: "Alloy Usage Guide"
-version: "2.3.2"
+version: "2.4.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-04"
+updated: "2026-12-09"
 layer: "operations"
 artifact_id: "GDE-0040"
 parent_ids:
@@ -118,6 +118,7 @@ Docker socket 접근은 민감하며, Hermes 수신기는 `Authorization: Bearer
 
 - 애플리케이션 instrumentation은 가능한 OTLP endpoint를 쓴다. gRPC는 `alloy:4317`, HTTP는 `alloy:4318`이다. 현재 선언된 내부 송신자는 n8n main과 `n8n-worker`(OTLP/HTTP `alloy:4318`, `obs_net`)다.
 - Hermes agent는 서버 B(`192.168.0.22`, native Windows)에서 돈다(SPEC-0276 TSK-0036). Traefik `hermes-otlp`(`https://hermes-otlp.hy.home.arpa`, 출발지 `HERMES_OTLP_SOURCE_IP`)를 거쳐 `config.home.alloy`의 인증 수신기 `hermes`(4320)로 trace·log·metric을 보낸다. Hermes 설정 `monitoring.export.otlp`의 endpoint를 이 주소로 두고 `Authorization: Bearer` 값을 B의 token 파일에서 읽게 한다. 그 값은 서버 A `secrets/observability/alloy/hermes_otlp_token.txt`와 같다. `monitoring.gateway_health_export`도 같은 endpoint를 쓴다. research-report plugin은 `service.name=hermes-research`로 research 지표를 `/v1/metrics`에 보낸다(`RESEARCH_OTLP_METRICS_URL`, token 파일 `secrets/hermes-otlp.token`). Metric은 누적(cumulative) temporality로 export해야 하며, 로그는 `{service_name=~"hermes-(agent|gateway)"}`, trace는 `service.name =~ "hermes-(agent|gateway)"`로 Grafana `Applications/hermes-agent`에서 본다. 서버 A의 Hermes용 loopback `127.0.0.1:4320` 게시는 전환 뒤 없앴다(SPEC-0276 TSK-0036). token 값은 어디에도 쓰지 않는다.
+- 서버 B의 blog-data 수신기는 실행이 끝날 때마다 OTLP/HTTP metric 요청을 한 번 보낸다(blog-data SPEC-0169 WU-0002, SPEC-0276 TSK-0053). Traefik `blog-receiver-otlp`(`https://blog-receiver-otlp.${DEFAULT_URL}`, `POST /v1/metrics`만, 출발지는 같은 서버 B이므로 `HERMES_OTLP_SOURCE_IP`)를 거쳐 `config.home.alloy`의 인증 수신기 `blog_receiver`(4323, host 비공개, secret `blog_receiver_signal_token`, Hermes와 별도 token)로 간다. `service.name=blog-data-receiver`이고 gauge `blog_receiver_last_success_timestamp_seconds`(실행이 완료됐을 때만)와 `blog_receiver_last_outcome`(1 완료, 0 충돌·실패와 함께 완료, -1 실행 실패) 둘만 통과하며 나머지는 버린다. Export·경로·보고서 내용은 보내지 않는다. 경보 `BlogReceiverRunStale`(26시간 넘게 완료 신호 없음)과 `BlogReceiverRunFailed`(마지막 결과 -1)가 이 값을 본다. 서버 B 설정은 blog-data 쪽이 소유하며 이 저장소는 source만 준비했다. 적용 순서는 [RUN-0040](../../03.runbooks/07.observability/0040-alloy.md)에 있다.
 - 서버 B의 OpenClaw gateway는 Traefik route `openclaw-otlp`(`https://otlp.${DEFAULT_URL}`, 출발지 `192.168.0.22`/32)를 거쳐 `config.home.alloy`의 인증 수신기 `openclaw`(4321, host 비공개, secret `openclaw_otlp_token`)로 trace·metric·log를 보낸다. 서버 B 설정 항목은 [RUN-0040](../../03.runbooks/07.observability/0040-alloy.md) 5단계에 있다.
 - hy-home.k8s의 in-cluster Alloy는 LAN `${HOST_LAN_BIND_IP}:4322`의 인증 수신기 `k8s`(secret `k8s_otlp_token`)로 trace와 log를 보낸다. metric은 기존 Prometheus remote_write(Traefik, Basic Auth)에 남는다(hy-home.k8s 2026-12-03). 모든 신호에 `cluster="hy-k8s"`가 붙고, log는 k8s resource attribute를 `namespace`·`pod`·`container`·`node`·`app`·`env` label로 바꾸며 event stream에는 `job="kubernetes-events"`가 붙는다. k8s 쪽 설정은 hy-home.k8s의 ADR이 소유한다.
 - Pipeline debugging은 Alloy UI `https://alloy.${DEFAULT_URL}`에서 한다. **Graph View**에서 component 연결과 error state를, **Component Details**에서 target, receiver, exporter 상태를 본다.
@@ -153,6 +154,7 @@ Docker socket 접근은 민감하며, Hermes 수신기는 `Authorization: Bearer
 - Pipeline 경계: `rg -n 'discovery.docker|hy-home-infra|loki.source.docker|loki.write|pyroscope.scrape|otelcol.receiver.otlp|otelcol.processor.batch|otelcol.exporter.otlp|pyroscope.write' infra/06-observability/alloy/config/config.alloy infra/06-observability/alloy/config/config.home.alloy`
 - 품질 metric 수신기: `rg -n 'quality_otlp_token|otelcol.auth.bearer|0.0.0.0:4319|labelkeep' infra/06-observability/alloy/config/config.home.alloy`
 - Hermes 수신기: `rg -n 'hermes_otlp_token|otelcol.receiver.otlp "hermes"|0.0.0.0:4320' infra/06-observability/alloy/config/config.home.alloy infra/06-observability/docker-compose.yml`
+- blog-data 수신기 신호: `rg -n 'blog_receiver_signal_token|otelcol.receiver.otlp "blog_receiver"|0.0.0.0:4323' infra/06-observability/alloy/config/config.home.alloy infra/06-observability/docker-compose.yml`
 
 #### Troubleshooting
 

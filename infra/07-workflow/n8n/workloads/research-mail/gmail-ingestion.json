@@ -1,0 +1,545 @@
+{
+  "id": "ResearchMailRecv",
+  "name": "Research Mail: Gmail Label Ingestion",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "name": "Every 15 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "every-15-minutes"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Owner decision 2026-12-09: only mail the owner labels, one label per item kind.\n// No inbox-wide query and no backfill: the last two days, spam and trash excluded.\nconst LABELS = {\n  news: 'hy-ingest-news',\n  devops: 'hy-ingest-devops',\n  business_idea: 'hy-ingest-business-idea',\n  infrastructure: 'hy-ingest-infrastructure',\n};\nreturn Object.entries(LABELS).map(([kind, label]) => ({\n  json: { kind, q: `label:${label} newer_than:2d -in:spam -in:trash` },\n}));\n"
+      },
+      "name": "Label Queries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        200,
+        0
+      ],
+      "id": "label-queries"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.q }}"
+            },
+            {
+              "name": "maxResults",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "name": "List Labeled",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        400,
+        0
+      ],
+      "id": "list-labeled",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// At most 10 messages a run across the labels. A failed list stops the run\n// before anything is claimed; the next run repeats the same query.\nconst queries = $('Label Queries').all();\nconst out = [];\n$input.all().forEach((item, i) => {\n  const r = item.json;\n  if (r.statusCode !== 200 || !r.body || typeof r.body !== 'object') {\n    throw new Error(`GMAIL_LIST_FAILED ${r.statusCode ?? 'none'}`);\n  }\n  for (const m of r.body.messages ?? []) {\n    if (typeof m?.id !== 'string' || !/^[0-9a-f]{8,32}$/.test(m.id)) throw new Error('GMAIL_LIST_INVALID');\n    if (out.length < 10 && !out.some((o) => o.json.message_id === m.id)) {\n      out.push({ json: { kind: queries[i].json.kind, message_id: m.id } });\n    }\n  }\n});\nreturn out;\n"
+      },
+      "name": "Pick Messages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        600,
+        0
+      ],
+      "id": "pick-messages"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- New message, or one released after a transient Gmail failure, or a claim\n-- left by a run that died over an hour ago. Anything else is already handled.\nINSERT INTO research_mail.gmail_ingest AS g (message_sha256, kind, state)\nVALUES (encode(sha256(convert_to('gmail:' || $1, 'UTF8')), 'hex'), $2, 'claimed')\nON CONFLICT (message_sha256) DO UPDATE SET state = 'claimed', reason = NULL, updated_at = now()\n  WHERE g.state = 'released' OR (g.state = 'claimed' AND g.updated_at < now() - interval '1 hour')\nRETURNING g.message_sha256, g.kind, $1::text AS message_id;",
+        "options": {
+          "queryReplacement": "={{ $json.message_id }},{{ $json.kind }}"
+        }
+      },
+      "name": "Claim Message",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        800,
+        0
+      ],
+      "id": "claim-message"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().filter((i) =>\n  /^[0-9a-f]{64}$/.test(i.json.message_sha256 ?? '') && /^[0-9a-f]{8,32}$/.test(i.json.message_id ?? ''),\n);\n"
+      },
+      "name": "Claimed Only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        0
+      ],
+      "id": "claimed-only"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://gmail.googleapis.com/gmail/v1/users/me/messages/{{ $json.message_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "format",
+              "value": "full"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "name": "Get Message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "get-message",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mail is untrusted data. Attachments are never downloaded (owner decision\n// 2026-12-09): only their count is kept. No address, header or body leaves\n// this node except the subject, the plain text, the first public https URL\n// and the sender, which the next node hashes and drops.\nconst claims = $('Claimed Only').all();\nconst MAX_BODY = 32768;\nconst MAX_SIZE = 1048576;\nconst b64 = (s) => {\n  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));\n  return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));\n};\nconst header = (h, n) => (h ?? []).find((x) => typeof x?.name === 'string' && x.name.toLowerCase() === n)?.value;\nconst htmlText = (s) => s\n  .replace(/<(script|style|head|title)\\b[\\s\\S]*?<\\/\\1\\s*>/gi, ' ')\n  .replace(/<br\\s*\\/?>|<\\/(p|div|li|tr|h[1-6])\\s*>/gi, '\\n')\n  .replace(/<[^>]*>/g, ' ')\n  .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>')\n  .replace(/&quot;/g, '\"').replace(/&#39;/g, \"'\").replace(/&amp;/g, '&');\nconst clean = (s) => s\n  .replace(/\\r\\n?/g, '\\n')\n  .replace(/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f​-‏‪-‮⁦-⁩]/g, '')\n  .replace(/[ \\t]+/g, ' ')\n  .replace(/ *\\n */g, '\\n')\n  .replace(/\\n{3,}/g, '\\n\\n')\n  .trim();\nconst LOCAL = /(^|\\.)(localhost|local|internal|arpa|home|lan|corp|intranet)$/i;\nconst publicUrl = (u) => {\n  try {\n    const x = new URL(u);\n    return x.protocol === 'https:' && !x.username && !x.password && (x.port === '' || x.port === '443')\n      && /^[a-z0-9.-]+\\.[a-z]{2,}$/i.test(x.hostname) && !LOCAL.test(x.hostname) && u.length <= 2048;\n  } catch {\n    return false;\n  }\n};\nconst walk = (p, acc) => {\n  if (!p) return acc;\n  if (p.filename) acc.attachments += 1;\n  else if (p.mimeType === 'text/plain' && p.body?.data) acc.plain.push(p.body.data);\n  else if (p.mimeType === 'text/html' && p.body?.data) acc.html.push(p.body.data);\n  for (const c of p.parts ?? []) walk(c, acc);\n  return acc;\n};\nreturn $input.all().map((item, i) => {\n  const claim = claims[i].json;\n  const r = item.json;\n  const base = { message_id: claim.message_id, message_sha256: claim.message_sha256, kind: claim.kind };\n  const stop = (action, reason) => ({ json: { ...base, action, reason } });\n  if (!Number.isInteger(r.statusCode) || r.statusCode === 429 || r.statusCode >= 500) {\n    return stop('release', `gmail_${r.statusCode ?? 'none'}`);\n  }\n  if (r.statusCode !== 200 || !r.body || typeof r.body !== 'object') return stop('reject', `gmail_${r.statusCode}`);\n  const m = r.body;\n  if (m.id !== claim.message_id) return stop('reject', 'gmail_id_mismatch');\n  if (!(m.sizeEstimate <= MAX_SIZE)) return stop('reject', 'too_large');\n  const acc = walk(m.payload, { plain: [], html: [], attachments: 0 });\n  let text;\n  try {\n    text = acc.plain.length ? acc.plain.map(b64).join('\\n') : acc.html.map(b64).map(htmlText).join('\\n');\n  } catch {\n    return stop('reject', 'undecodable');\n  }\n  text = clean(text);\n  if (!text) return stop('reject', 'empty');\n  if (text.length > MAX_BODY) return stop('reject', 'body_too_large');\n  const from = String(header(m.payload?.headers, 'from') ?? '');\n  const addr = (from.match(/<([^<>\\s,\"]+@[^<>\\s,\"]+)>/) ?? from.match(/([^<>\\s,\"]+@[^<>\\s,\"]+)/) ?? [])[1];\n  if (!addr) return stop('reject', 'no_sender');\n  // One mailbox only: a display name can carry a second, quoted address.\n  if ((from.match(/@/g) ?? []).length !== 1) return stop('reject', 'sender_ambiguous');\n  // From is forgeable, so the allowlist trusts it only when Gmail's own\n  // Authentication-Results (the first one, added by mx.google.com above any\n  // forged copy) shows DMARC pass for the same domain, or when this account\n  // sent the message itself (label SENT).\n  const domain = addr.split('@')[1].toLowerCase();\n  // Parsed by clause: comments removed, the authserv-id must be exactly\n  // mx.google.com, and the one dmarc clause must pass with its own header.from.\n  const ar = (m.payload?.headers ?? []).find((h) => /^authentication-results$/i.test(h?.name ?? ''));\n  const clauses = String(ar?.value ?? '').replace(/\\([^()]*\\)/g, ' ').split(';').map((c) => c.trim());\n  const dmarc = clauses.slice(1).filter((c) => /^dmarc\\s*=/i.test(c));\n  const dm = dmarc.length === 1 ? dmarc[0].match(/^dmarc\\s*=\\s*pass\\s[\\s\\S]*?\\bheader\\.from\\s*=\\s*([a-z0-9.-]+)\\s*$/i) : null;\n  const aligned = clauses[0].toLowerCase() === 'mx.google.com' && !!dm && dm[1].toLowerCase() === domain;\n  const self = Array.isArray(m.labelIds) && m.labelIds.includes('SENT');\n  if (!aligned && !self) return stop('reject', 'sender_unauthenticated');\n  const at = new Date(Number(m.internalDate));\n  if (Number.isNaN(at.getTime())) return stop('reject', 'no_date');\n  const title = clean(String(header(m.payload?.headers, 'subject') ?? '')).slice(0, 300) || '(no subject)';\n  const url = (text.match(/https:\\/\\/[^\\s<>\"')\\]]+/g) ?? []).find(publicUrl) ?? null;\n  return {\n    json: {\n      ...base,\n      action: 'screen',\n      sender: addr.toLowerCase(),\n      received_at: at.toISOString(),\n      attachments: acc.attachments,\n      title,\n      text,\n      source_url: url,\n    },\n  };\n});\n"
+      },
+      "name": "Normalize Mail",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        0
+      ],
+      "id": "normalize-mail"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "screen",
+              "leftValue": "={{ $json.action === 'screen' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "name": "Screen?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1600,
+        0
+      ],
+      "id": "screen"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- The allowlist holds SHA-256 digests of lower-case sender addresses, kept by\n-- the owner in the ledger database, never in this workflow or the repository.\nWITH s AS (\n  SELECT EXISTS (\n    SELECT 1 FROM research_mail.gmail_sender_allow a\n    WHERE a.sender_sha256 = encode(sha256(convert_to($2, 'UTF8')), 'hex')\n  ) AS ok\n)\nUPDATE research_mail.gmail_ingest g\nSET state = CASE WHEN s.ok THEN 'admitted' ELSE 'rejected' END,\n    reason = CASE WHEN s.ok THEN NULL ELSE 'sender_not_allowed' END,\n    attachments = $3::int, updated_at = now()\nFROM s\nWHERE g.message_sha256 = $1 AND g.state = 'claimed'\nRETURNING g.message_sha256, g.state;",
+        "options": {
+          "queryReplacement": "={{ $json.message_sha256 }},{{ $json.sender }},{{ $json.attachments }}"
+        }
+      },
+      "name": "Screen Sender",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1800,
+        0
+      ],
+      "id": "screen-sender"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE research_mail.gmail_ingest SET state = $2, reason = $3, updated_at = now()\nWHERE message_sha256 = $1 AND state = 'claimed'\nRETURNING message_sha256, state;",
+        "options": {
+          "queryReplacement": "={{ $json.message_sha256 }},{{ $json.action === 'release' ? 'released' : 'rejected' }},{{ $json.reason }}"
+        }
+      },
+      "name": "Record Outcome",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1800,
+        0
+      ],
+      "id": "record-outcome"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Producer `gmail` (owner decision 2026-12-09): the Gateway keeps these\n// reports for review; the Attester queue is per producer, so they are never\n// signed or exported from mail alone.\nconst mail = new Map($('Normalize Mail').all().map((i) => [i.json.message_sha256, i.json]));\nconst REPORT_KIND = { news: 'news', devops: 'devops', business_idea: 'business_ideas', infrastructure: 'infrastructure' };\nreturn $input.all().filter((i) => i.json.state === 'admitted').map((i) => {\n  const m = mail.get(i.json.message_sha256);\n  if (!m || !REPORT_KIND[m.kind]) throw new Error('GMAIL_PAYLOAD_INVALID');\n  const item = { item_id: 'mail-1', kind: m.kind, title: m.title, body: m.text };\n  if (m.source_url) item.source_url = m.source_url;\n  return {\n    json: {\n      message_sha256: m.message_sha256,\n      payload: {\n        schema_version: '1.0',\n        producer: 'gmail',\n        job_id: `gmail-label-${m.kind.replace('_', '-')}`,\n        // The schema needs run_id or fire_id; one message is one run.\n        run_id: `gmail-${m.message_sha256.slice(0, 32)}`,\n        report_kind: REPORT_KIND[m.kind],\n        scheduled_at: m.received_at,\n        generated_at: m.received_at,\n        collected_at: m.received_at,\n        source_ref: `gmail:${m.message_sha256}`,\n        source_text: `${m.title}\\n\\n${m.text}`,\n        idempotency_key: `gmail-${m.message_sha256.slice(0, 40)}`,\n        items: [item],\n      },\n    },\n  };\n});\n"
+      },
+      "name": "Build Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        0
+      ],
+      "id": "build-payload"
+    },
+    {
+      "parameters": {
+        "action": "hash",
+        "type": "SHA256",
+        "value": "={{ $json.payload.source_text }}",
+        "dataPropertyName": "source_sha256",
+        "encoding": "hex"
+      },
+      "name": "Hash Source",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        0
+      ],
+      "id": "hash-source"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((i) => {\n  if (!/^[0-9a-f]{64}$/.test(i.json.source_sha256 ?? '')) throw new Error('GMAIL_SOURCE_HASH_MISSING');\n  return { json: { message_sha256: i.json.message_sha256, payload: { ...i.json.payload, source_sha256: i.json.source_sha256 } } };\n});\n"
+      },
+      "name": "Finalize Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        0
+      ],
+      "id": "finalize-payload"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://blog-ingestion:8787/v1/ingestions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "name": "Send to Gateway",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2600,
+        0
+      ],
+      "id": "send-to-gateway",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Only 200/201 with persisted:true completes a message. A 4xx is a definite\n// refusal. RESTORE_HOLD refuses before any write, so the claim is released.\n// Anything else (5xx, timeout, no answer) is unknown and is never resent\n// automatically: the same idempotency key makes a manual resend safe.\nconst sent = $('Finalize Payload').all();\nreturn $input.all().map((item, i) => {\n  const r = item.json;\n  const b = r.body && typeof r.body === 'object' ? r.body : {};\n  const code = Number.isInteger(r.statusCode) ? r.statusCode : null;\n  const error = typeof b.error === 'string' && /^[A-Z_]{1,40}$/.test(b.error) ? b.error : 'UNKNOWN';\n  let state;\n  let reason = '';\n  let id = '';\n  if ((code === 200 || code === 201) && b.persisted === true && /^[0-9a-f-]{36}$/.test(b.id ?? '')) {\n    state = 'persisted';\n    id = b.id;\n    reason = code === 200 ? 'duplicate' : '';\n  } else if (code === 503 && error === 'RESTORE_HOLD') {\n    state = 'released';\n    reason = 'gateway_restore_hold';\n  } else if (code !== null && code >= 400 && code < 500 && code !== 408 && code !== 429) {\n    state = 'rejected';\n    reason = `gateway_${code}_${error}`;\n  } else {\n    state = 'unknown';\n    reason = `gateway_${code ?? 'no_response'}`;\n  }\n  return { json: { message_sha256: sent[i].json.message_sha256, state, reason, ingestion_id: id } };\n});\n"
+      },
+      "name": "Classify Gateway",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2800,
+        0
+      ],
+      "id": "classify-gateway"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE research_mail.gmail_ingest\nSET state = $2, reason = NULLIF($3, ''), ingestion_id = NULLIF($4, '')::uuid, updated_at = now()\nWHERE message_sha256 = $1 AND state = 'admitted'\nRETURNING message_sha256, state;",
+        "options": {
+          "queryReplacement": "={{ $json.message_sha256 }},{{ $json.state }},{{ $json.reason }},{{ $json.ingestion_id }}"
+        }
+      },
+      "name": "Record Result",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        3000,
+        0
+      ],
+      "id": "record-result"
+    }
+  ],
+  "connections": {
+    "Every 15 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Label Queries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label Queries": {
+      "main": [
+        [
+          {
+            "node": "List Labeled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Labeled": {
+      "main": [
+        [
+          {
+            "node": "Pick Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Messages": {
+      "main": [
+        [
+          {
+            "node": "Claim Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Message": {
+      "main": [
+        [
+          {
+            "node": "Claimed Only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claimed Only": {
+      "main": [
+        [
+          {
+            "node": "Get Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Message": {
+      "main": [
+        [
+          {
+            "node": "Normalize Mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Mail": {
+      "main": [
+        [
+          {
+            "node": "Screen?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Screen?": {
+      "main": [
+        [
+          {
+            "node": "Screen Sender",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Screen Sender": {
+      "main": [
+        [
+          {
+            "node": "Build Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Payload": {
+      "main": [
+        [
+          {
+            "node": "Hash Source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash Source": {
+      "main": [
+        [
+          {
+            "node": "Finalize Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finalize Payload": {
+      "main": [
+        [
+          {
+            "node": "Send to Gateway",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to Gateway": {
+      "main": [
+        [
+          {
+            "node": "Classify Gateway",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Gateway": {
+      "main": [
+        [
+          {
+            "node": "Record Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 300,
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

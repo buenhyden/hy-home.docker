@@ -89,6 +89,23 @@ def refused(test, url, reason, transient=False, **kw):
 
 
 class GuardTests(unittest.TestCase):
+    def test_multicast_addresses_are_refused_before_connection(self):
+        for address in ("224.0.0.1", "ff02::1", "ff0e::1", "::ffff:224.0.0.1"):
+            host = f"[{address}]" if ":" in address else address
+            with self.subTest(address=address):
+                connect, calls = connector()
+                refused(self, f"https://{host}/", "address", connect=connect)
+                self.assertEqual(calls, [])
+                connect, calls = connector()
+                refused(
+                    self,
+                    "https://example.com/",
+                    "address",
+                    resolve=resolver(default=(PUBLIC, address)),
+                    connect=connect,
+                )
+                self.assertEqual(calls, [])
+
     def test_rejects_non_https(self):
         connect, calls = connector()
         refused(
@@ -150,6 +167,13 @@ class GuardTests(unittest.TestCase):
 
 
 class RedirectTests(unittest.TestCase):
+    def test_redirect_to_multicast_is_refused(self):
+        connect, calls = connector(http(302, Location="https://[ff02::1]/"))
+        refused(
+            self, "https://example.com/", "address", resolve=resolver(), connect=connect
+        )
+        self.assertEqual(len(calls), 1)
+
     def test_redirect_hop_to_private_is_refused(self):
         connect, calls = connector(http(302, Location="https://10.1.2.3/"))
         refused(
@@ -487,3 +511,41 @@ class InternalZoneTests(unittest.TestCase):
 
     def test_zone_defaults_to_this_site(self):
         self.assertEqual("hy.home.arpa", self.zone())
+
+
+class RealSocketCloseTests(unittest.TestCase):
+    """http.client hands a Connection: close socket to the response; keep it open."""
+
+    def test_chunked_body_after_connection_close_is_read_in_full(self):
+        import threading
+
+        body = b"<html>" + b"x" * 200_000 + b"</html>"
+        size = 50_000
+        chunks = b"".join(
+            b"%x\r\n" % len(body[i : i + size]) + body[i : i + size] + b"\r\n"
+            for i in range(0, len(body), size)
+        )
+        response = (
+            b"HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n"
+            b"Transfer-Encoding: chunked\r\nConnection: close\r\n\r\n"
+            + chunks
+            + b"0\r\n\r\n"
+        )
+        client, server = socket.socketpair()
+        self.addCleanup(server.close)
+
+        def serve():
+            server.recv(65536)
+            server.sendall(response)
+            server.shutdown(socket.SHUT_WR)
+
+        thread = threading.Thread(target=serve, daemon=True)
+        thread.start()
+        result = fetch(
+            "https://example.com/page",
+            resolve=resolver(),
+            connect=lambda ip, port, host, timeout: client,
+        )
+        thread.join(5)
+        self.assertEqual(200, result.status)
+        self.assertEqual(hashlib.sha256(body).hexdigest(), result.sha256)

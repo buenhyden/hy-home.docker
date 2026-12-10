@@ -135,6 +135,7 @@ services:
     # The plain PostgreSQL image plus pgBackRest (./pg/backup/Dockerfile), so
     # archive_command runs inside the server as the postgres user.
     image: hy-home/mng-pg:18.7-pgbackrest2.60.1
+    pull_policy: build
     build:
       context: ./pg/backup
       dockerfile: Dockerfile

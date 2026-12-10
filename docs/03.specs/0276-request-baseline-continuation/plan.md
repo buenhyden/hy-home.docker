@@ -1,13 +1,13 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.53.0
+version: 0.63.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-12-06'
+updated: '2026-12-09'
 layer: specs
 artifact_id: 'SPEC-0276-PLAN-0001'
 parent_ids:
@@ -113,8 +113,17 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W47 | Observe the search services from their real surfaces: gate log metrics, search and host rules, dashboard, isolated NuQ restore; no network shared with the Firecrawl API | None | TSK-0044 | rule files, Alloy configs, dashboard, Grafana README, Firecrawl stack test | AC-0048 | C-48 |
 | W48 | D-TUNE stage 1: reconcile the service population, compare declared and running limits, take a read-only baseline, decide each running service, and prepare a draft PR of measured CPU-limit changes | None | TSK-0045 | TSK-0045; draft PR #1504 (airflow and observability Compose files) | AC-0049 | C-49 |
 | W49 | Wire n8n main and worker to the three gates and add reusable search and collect workflows with a guarded Firecrawl cloud fallback | W45 | TSK-0046 | `infra/07-workflow/n8n/docker-compose.yml`, `infra/07-workflow/n8n/workloads/search-tools/`, `tests/validation/test_n8n_search_tools.py` | AC-0050 | C-50 |
+| W50 | Reconcile the Windows client ledger, prepare the HERMES-MOVE-H01 webhook cleanup, and write the Windows work order with the free-credit fallback guards (D-CLIENT stage 1) | None | TSK-0047 | interface ledger; draft PR #1506 (Hermes webhook route, ingress test, workload README) | AC-0051 | C-51 |
 | W51 | Classify the 16 Claude Code and Codex access rows, add the fixed-origin agent helper with the self-hosted-first Firecrawl fallback and its budget guard, and design the per-consumer credentials and the agent-to-n8n boundary (D-AGENT stage 1) | None | TSK-0048 | `scripts/lib/ops/agent_service_call.py`, `scripts/operations/agent-service-call.py`, tests, script manifest, workflow contract | AC-0052 | C-52 |
 | W52 | Take in the Wiki consumer contracts, confirm the existing Docker-side Wiki base read-only and hand the missing contract fields to the Wiki owner (D-WIKI stage 1) | None | TSK-0049 | `01.tasks/tsk-0049-d-wiki.md` | AC-0053 | C-53 |
+| W53 | Recheck the running Firecrawl against `main` for the v15 D-FIRE prompt: services, images, pin, egress refusals and handoffs, with no new acceptance claim | W38 | TSK-0050 | `01.tasks/tsk-0050-d-fire-v15-recheck.md` | AC-0054 | C-54 |
+| W54 | Recheck Windows .22 access to Linux .13 against `main` for the v15 D-WLAN prompt: ledger diff, census, host-name probe, listeners and handoffs, with no route change | W40 | TSK-0051 | `01.tasks/tsk-0051-d-wlan-v15-recheck.md` | AC-0055 | C-55 |
+| W55 | Give the Attester a persistent cursor with resume against blog-data's queue contract, and map each route to its authenticated producer with an offline cross-credential refusal before any Publisher activation (joint agreement with Hermes and blog-data) | W54 | TSK-0052 | `01.tasks/tsk-0052-attester-queue-fairness-producer-auth.md` | AC-0056 | C-56 |
+| W56 | Recheck D-UPGRADE for the v15 prompt: rejoin HOME with the declared services, recheck every target and the security exception against releases since the stage 1 selection, and give every locally built service a versioned local tag checked against its Dockerfile base (oauth2-proxy, k6) | W45 | TSK-0042 | `scripts/lib/supply_chain/local_image_tags.py`, `scripts/lib/supply_chain/ledger_rebind.py`, their tests, the oauth2-proxy and k6 Compose files, the update ledger, `infra/tech-stack.versions.json`, `01.tasks/tsk-0042-d-upgrade.md` | AC-0057 | C-57 |
+| W57 | Protect the research pipeline found in the 2026-12-08 analysis: add the Gateway's own online backup to `hyhome-backup.sh` with a host integrity check, let every Attester run leave its result for node-exporter, and alert on a job with no 07:00 KST outcome and on a failing or stopped Attester | W47 | TSK-0044 | `infra/09-platform-ops/restic/bin/hyhome-backup.sh`, `deploy/hermes-attester.service`, `alert_rules.local.infra.yml`, their tests and fixture, POL-0021, the restic and workload READMEs, `01.tasks/tsk-0044-d-obs.md` | AC-0058 | C-58 |
+| W58 | D-TUNE stage 2 for the v15 prompt: RabbitMQ one scheduler and a 60 s health check, NuQ PostgreSQL HDD planner values, the `airflow-dag-processor` reservation at its measured need; then per-service approved applies, the `dev-pg` values after W2, load profiles and the before/after comparison | W48 | TSK-0045 | `infra/08-ai/firecrawl/docker-compose.yml`, `infra/07-workflow/airflow/docker-compose.yml`, the update ledger, the service inventory, `tests/validation/test_compose_baseline_gates.py`, `01.tasks/tsk-0045-d-tune.md` | AC-0059 | C-59 |
+| W59 | D-N8N for the v15 prompt: an inactive Gmail label ingestion (`gmail.readonly`, producer `gmail`) and an inactive research report email delivery over the registered SMTP with a definite-failure fallback, an inactive per-job Telegram delivery on the same ledger, their ledger DDL and tests; production steps after W3 | W49 | TSK-0046 | `infra/07-workflow/n8n/workloads/research-mail/`, `tests/validation/test_n8n_research_mail.py`, the workflow contract and its test, `01.tasks/tsk-0046-d-n8n.md` | AC-0060 | C-60 |
+| W60 | Host ownership realignment: status audit, ownership matrix, Hermes-only ingest with the Publisher off, document corrections; then Attester notes, delivery cutover runbook, integrated metrics and handoffs | W55, W59 | TSK-0053 | `hermes-blog-ingestion/deploy/route-producers.json`, its `test_route_producers.py` and README, `deploy/update-hermes-plugin.sh`, `01.tasks/tsk-0053-host-ownership-realignment.md` | AC-0061 | C-61 |
 
 ##### Dependency Edges
 

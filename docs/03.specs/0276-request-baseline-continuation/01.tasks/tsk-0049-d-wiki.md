@@ -1,6 +1,6 @@
 ---
 title: "D-WIKI Shared Provision Intake Task"
-version: "0.1.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-06"
+updated: "2026-12-09"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0049"
 parent_ids:
@@ -75,7 +75,7 @@ No item is RECEIVED or AMBIGUOUS, so nothing is issued or prepared as a draft (n
 - **Validators**: `check-wiki-consumer.py`, `check-wiki-access.py` and `check-wiki-dispatch.py` all exit 0 at `7735eced0`.
 - **DB**: the dev-pg project manifest `infra/04-data/dev-db/pg/provision/hy-home-llm-wiki.json` (database `hy_home_llm_wiki_db`, schema `llm_wiki`, roles `hy_home_llm_wiki_{owner,migrator,runtime,reader}`, three password secret names) already exists and passed the isolated run (SPEC-0274 TSK-0002). A read-only catalog query on dev-pg found no database and no role matching `wiki`: nothing was issued. The project engine (`project.py`) and `scripts/operations/app-db-account.py` are the issue path once W-DATA confirms schema, extensions and pool.
 - **Qdrant**: collections and keys were not listed; the container has no HTTP client and listing needs the API key, which this task does not read. NOT_OBSERVED; the collection stays DEFERRED_FOR_MODEL_PROBE in any case.
-- **Telemetry**: the HOME Alloy config already uses OTLP ports 4317/4318 (default), 4319 (quality), 4320 (hermes), 4321 (openclaw) and 4322 (k8s). A Wiki receiver must take its own port and credential after a collision check (4323 is the next free number, not yet assigned) and must not borrow another consumer's receiver or token. The per-client pattern to copy is `infra/01-gateway/traefik/dynamic/{hermes,openclaw}-otlp.yml` (source allowlist, rate, body limit, bearer at Alloy).
+- **Telemetry**: the HOME Alloy config already uses OTLP ports 4317/4318 (default), 4319 (quality), 4320 (hermes), 4321 (openclaw), 4322 (k8s) and 4323 (blog-data Receiver run signal). A Wiki receiver must take its own port and credential after a collision check (4323 is assigned to the blog-data Receiver run signal by #1576; the Wiki port is chosen only after W-OPS is received, by an actual collision check) and must not borrow another consumer's receiver or token. The per-client pattern to copy is `infra/01-gateway/traefik/dynamic/{hermes,openclaw}-otlp.yml` (source allowlist, rate, body limit, bearer at Alloy).
 - **n8n Wiki dispatch**: `infra/07-workflow/n8n/workloads/wiki-dispatch/` holds the single 25-node workflow (`active: false`), `binding.json` and `dispatch_policy.py`; no Wiki workflow exists in the running n8n. It stays inactive until D-ACCEPT.
 
 ###### T03 Handoff to the Wiki owner (what Docker needs to issue)
@@ -84,6 +84,11 @@ No item is RECEIVED or AMBIGUOUS, so nothing is issued or prepared as a draft (n
 - **W-INDEX**: model probe receipt (`/api/tags`, `/api/show` digest, capability, embedding dimension), collection and alias names and settings, generation and fence semantics, restore needs.
 - **W-OPS**: image digests and app Compose, service names and signals (traces, metrics, logs), bounded label set, API, worker and migrator resource requests, restore receipt format, RPO/RTO proposal.
 - **Identity**: API, worker and migrator principals and scopes; UI through Keycloak SSO.
+
+###### Owner prompt items 9 and 10 (2026-12-10)
+
+- Wiki: `buenhyden/hy-home.llm-wiki` re-read read-only on 2026-12-10: `main` is still `e549e706dc2a` ("Initial commit"), one branch, no pull request, so W-DATA, W-INDEX and W-OPS are still NOT_RECEIVED and nothing is allocated beyond the planned registration. The handoff for the Wiki owner is `_workspace/repo-support/analysis/wiki-handoff-20261209/HANDOFF_TO_WIKI_OWNER_20261209.md`; the owner then supplied `06-llm-wiki-prompt.ko.md` (2026-12-10 02:3x KST); it is stored verbatim beside that handoff with A's verified facts (contract files, the `collection.py` publisher lock and fencing token, port 4323 taken, `vault-notes` not shared), for the owner to run in a `hy-home.llm-wiki` session; nothing was pushed to that repository. Boundaries unchanged: n8n records the first dispatch intent and resubmits the same key and body only on an authoritative not-accepted 404; job state and retries after acceptance belong to the Wiki; the Wiki gets its own collection, generation and credentials and never blog-data's `vault-notes` key or source text; 4323 is the blog-data Receiver's and the Wiki port is chosen from the live port list when W-OPS arrives.
+- NotebookLM: the operator's manual selection, upload and import stays the default, because no automation demand, business API account, licence, authenticated user, project or location has been confirmed. blog-data alone owns any export, transfer and retry adapter and its remote notebook and source IDs, duplicates, changes, withdrawals and deletes; this repository would run a pinned build of it, place its credential, schedule it and test it on synthetic data; n8n would only schedule and report status. A separate adapter repository is recorded only when it gains its own deployment, authentication or several consumers.
 
 ###### Lifecycle Events
 
@@ -117,13 +122,13 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0053 | accept | pending | E01,E02,E03 | #remaining-conditions | - | @buenhyden | - |
+| AC-0053 | accept | accepted | E01,E02,E03 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
 - The Wiki owner sends the W-DATA, W-INDEX and W-OPS contracts listed in T03; D-WIKI stage 2 then issues only the received items (DB first, collection after the probe receipt).
 - Issued resources get the correct, wrong-credential, other-schema or collection, and stale lease or fence refusal tests before the registration replaces its null values.
-- Owner acceptance of AC-0053.
+- 2026-12-06: the owner accepted AC-0053 (direct message, "AC-0053 수용"); stage-2 items stay as listed above.
 
 #### Handoff
 

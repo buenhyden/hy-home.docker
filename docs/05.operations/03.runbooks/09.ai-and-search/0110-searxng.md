@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Recovery Runbook"
-version: "2.8.0"
+version: "2.8.1"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -137,7 +137,7 @@ n8n 재생성이 함께 필요하다.
    소비자(`search_net` 합류)를 먼저 해제한 뒤 include와 문서를 정리한다.
 6. `/search` API 자격은 소비자별 사용자 `hermes`(`AI-023`)와 `openclaw`(`AI-024`)이고, Traefik hash
    (`INFRA-008`)에는 그 두 줄만 있다(소유자 결정 2026-12-06; gate는 사용자 이름으로 예산을 나눈다:
-   `hermes` 분당 9회, `openclaw` 6회, 합계 15회). 세 값 모두 owner가 만들며 `gen-secrets.sh`는 만들거나
+   `hermes` 분당 7회, `openclaw` 4회, 에이전트 풀 4회, 합계 15회; D-AGENT 결정 J, SPEC-0276 TSK-0048). 세 값 모두 owner가 만들며 `gen-secrets.sh`는 만들거나
    다시 계산하지 않는다. 기존 공용 사용자(`AI-010`·`AI-011`)는 2026-12-06 02:39 UTC에 htpasswd에서
    지웠고 catalog와 registry에서도 퇴역했다. 사용자를 추가하거나 회전할 때는 새 값을 파일에 쓰고
    bcrypt hash를 표준입력으로 다시 만든 뒤 Traefik만 재생성한다(모든 route가 몇 초 끊긴다). 값은

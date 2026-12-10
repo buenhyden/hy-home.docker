@@ -2058,6 +2058,8 @@ class BackupContractTests(unittest.TestCase):
             "ai/comfyui/models",
             "workflow/airflow/logs",
             "workflow/airflow/airflow-valkey",
+            # The live Gateway SQLite comes from its online backup (W57).
+            "workflow/blog-ingestion/data",
         )
         # SeaweedFS needle and master trees are read live on purpose: needles
         # are append-only and the filer metadata export is taken first (S06).
@@ -2182,6 +2184,21 @@ class BackupContractTests(unittest.TestCase):
         self.assertIn("timeout 300 valkey-cli --no-auth-warning", dev)
         self.assertIn('rm -f "$staging/dev-valkey.rdb"', dev)
         self.assertIn("status=1", dev)
+        # Firecrawl NuQ: only the nuq and firecrawl_gate schemas, bounded in the
+        # container; a stopped optional profile is skipped, a failed or partial
+        # dump is dropped and fails the run (SPEC-0276 TSK-0044).
+        nuq = script[
+            script.index("if running firecrawl-nuq-postgres; then") : script.index(
+                "# OpenBao Raft snapshot"
+            )
+        ]
+        self.assertIn(
+            "exec timeout 300 pg_dump -U postgres -d postgres -Fc -n nuq -n firecrawl_gate",
+            nuq,
+        )
+        self.assertIn('rm -f "$staging/firecrawl-nuq.dump"', nuq)
+        self.assertIn("status=1", nuq)
+        self.assertNotIn("status=1", nuq[nuq.index("else") :])
         # OpenBao: a snapshot-only token on stdin (never argv), renewed each
         # run; a failed or empty snapshot is dropped and fails the run.
         bao = script[
@@ -2265,6 +2282,29 @@ class BackupContractTests(unittest.TestCase):
             self.assertTrue(
                 root["secrets"][name]["file"].startswith("./secrets/backup/"), name
             )
+
+    def test_state_set_carries_the_gateway_config_and_attester_state(self) -> None:
+        # SPEC-0276 TSK-0044 W57 (blog-data RUN-0008): the Gateway config and
+        # the Attester cursor and evidence are kept with the same night's
+        # Gateway copy. The Attester signing key stays outside the backup.
+        include = (ROOT / RESTIC_DIR / "sets/state-include.txt").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("\nworkflow/blog-ingestion/config.json\n", include)
+        service = _compose_service(RESTIC_COMPOSE, "restic")
+        mount = [
+            volume
+            for volume in service["volumes"]
+            if isinstance(volume, dict)
+            and volume["target"] == "/src/state/hermes-attester"
+        ]
+        self.assertEqual(1, len(mount))
+        self.assertEqual("/var/lib/hermes-attester", mount[0]["source"])
+        self.assertIs(True, mount[0]["read_only"])
+        self.assertIs(False, mount[0]["bind"]["create_host_path"])
+        script = (ROOT / RESTIC_DIR / "backup.sh").read_text(encoding="utf-8")
+        self.assertIn('echo /src/state/hermes-attester >>"$list"', script)
+        self.assertNotIn("/etc/hermes-attester", script)
 
     def test_state_set_carries_the_pgbackrest_repository_offsite(self) -> None:
         # Owner decision 2026-09-25: pgBackRest reaches R2 inside the state
@@ -5379,6 +5419,10 @@ class NetworkSegmentationContractTests(unittest.TestCase):
             "n8n-worker": "n8n_worker_metrics_net",
             "kafbat-ui": "kafbat_ui_metrics_net",
             "mailpit": "mailpit_metrics_net",
+            "blog-ingestion": "blog_ingestion_metrics_net",
+            # Firecrawl worker ports 3006-3008 through the GET-/metrics-only
+            # proxy; firecrawl-api never joins (SPEC-0276 TSK-0044).
+            "firecrawl-metrics-proxy": "firecrawl_metrics_net",
             "seaweedfs-master": "seaweedfs_metrics_net",
             "seaweedfs-volume": "seaweedfs_metrics_net",
             "seaweedfs-filer": "seaweedfs_metrics_net",
@@ -6131,9 +6175,11 @@ ROUTES_WITHOUT_SSO = {
     "blog-export-read": "gateway-bearer-and-ip-allowlist",
     "blog-export-ack": "gateway-bearer-and-ip-allowlist",
     "blog-attestation": "gateway-bearer-and-ip-allowlist",
+    "blog-attestation-defer": "gateway-bearer-and-ip-allowlist",
     "blog-attestation-read": "gateway-bearer-and-ip-allowlist",
     # OTLP/HTTP from server B to Alloy (traefik/dynamic/openclaw-otlp.yml)
     "openclaw-otlp": "collector-bearer-and-ip-allowlist",
+    "blog-receiver-otlp": "collector-bearer-and-ip-allowlist",
     "hermes-otlp": "collector-bearer-and-ip-allowlist",
     # Q07 crawl API: per-consumer bearer checked by crawl4ai-gate
     "crawl4ai-api": "gate-consumer-bearer",
@@ -6429,6 +6475,10 @@ class BackupAndHostAlertingContractTests(unittest.TestCase):
         self.assertIn('mountpoint="/"', disk["expr"])
         self.assertIn("< 25 * 1024 * 1024 * 1024", disk["expr"])
         self.assertEqual("15m", disk["for"])
+        hdd = by_name["HostStorageDiskLow"]
+        self.assertIn('mountpoint="/home/hyunyoun/storage"', hdd["expr"])
+        self.assertIn("< 0.15", hdd["expr"])
+        self.assertEqual("15m", hdd["for"])
 
     def test_health_checks_stay_cheap_under_fractional_cpu_limits(self) -> None:
         import yaml
@@ -6438,9 +6488,19 @@ class BackupAndHostAlertingContractTests(unittest.TestCase):
                 encoding="utf-8"
             )
         )["services"]
-        # `airflow jobs check` costs about 6 CPU-seconds per run.
-        for name in ("airflow-triggerer", "airflow-dag-processor"):
-            self.assertEqual("60s", airflow[name]["healthcheck"]["interval"], name)
+        # Measured 2026-12-08 (TSK-0045): `airflow jobs check` costs about
+        # 4.4 CPU-s and a celery ping about 6 CPU-s per run, most of the idle
+        # CPU of these services; startup still polls every 5 s.
+        expected = {
+            "airflow-worker": ("120s", 3),
+            "airflow-triggerer": ("300s", 2),
+            "airflow-dag-processor": ("300s", 2),
+        }
+        for name, (interval, retries) in expected.items():
+            check = airflow[name]["healthcheck"]
+            self.assertEqual(interval, check["interval"], name)
+            self.assertEqual(retries, check["retries"], name)
+            self.assertEqual("5s", check["start_interval"], name)
         node = yaml.safe_load(
             (ROOT / "infra/06-observability/docker-compose.yml").read_text(
                 encoding="utf-8"
@@ -6710,7 +6770,11 @@ class ContainerThrottleAlertNativeTests(unittest.TestCase):
             / "infra/06-observability/prometheus/config/alert_rules"
             / "alert_rules.local.infra.yml"
         )
-        for name in ("container-throttle-alerts", "logrotate-alerts"):
+        for name in (
+            "container-throttle-alerts",
+            "logrotate-alerts",
+            "hermes-pipeline-alerts",
+        ):
             with self.subTest(cases=name):
                 self._promtool(
                     image, rules, ROOT / f"tests/validation/fixtures/{name}.test.yml"
@@ -6745,6 +6809,64 @@ class ContainerThrottleAlertNativeTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+
+class DTuneStageTwoTests(unittest.TestCase):
+    """SPEC-0276 TSK-0045 stage 2: measured tuning decisions stay in source."""
+
+    def test_rabbitmq_schedulers_and_health_check_cost(self) -> None:
+        # One rabbitmq-diagnostics run boots an Erlang VM (about 1.5 CPU-s),
+        # which at 15 s throttled the 1.0 CPU broker on its own.
+        service = _compose_service(
+            "infra/08-ai/firecrawl/docker-compose.yml", "firecrawl-rabbitmq"
+        )
+        self.assertEqual(
+            "+S 1:1", service["environment"]["RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS"]
+        )
+        self.assertEqual("+S 1:1", service["environment"]["RABBITMQ_CTL_ERL_ARGS"])
+        check = service["healthcheck"]
+        self.assertEqual(
+            ["CMD", "rabbitmq-diagnostics", "-q", "check_running"], check["test"]
+        )
+        self.assertEqual("60s", check["interval"])
+        self.assertEqual("5s", check["start_interval"])
+        self.assertEqual("60s", check["start_period"])
+
+    def test_nuq_postgres_uses_the_hdd_planner_values(self) -> None:
+        command = _compose_service(
+            "infra/08-ai/firecrawl/docker-compose.yml", "firecrawl-nuq-postgres"
+        )["command"]
+        self.assertIn("random_page_cost=4", command)
+        self.assertIn("effective_io_concurrency=16", command)
+
+    def test_dag_processor_reserves_its_measured_need(self) -> None:
+        # Owner 2026-12-08: the 2.0 reservation (a 1.65 CPU peak in 2026-11)
+        # became 1.0 against a 0.67 7-day maximum; the CPU limit is unchanged.
+        service = _compose_service(
+            "infra/07-workflow/airflow/docker-compose.yml", "airflow-dag-processor"
+        )
+        self.assertEqual(
+            "1.00", str(service["deploy"]["resources"]["reservations"]["cpus"])
+        )
+
+    def test_node_exporter_skips_unused_veth_interfaces(self) -> None:
+        # Owner 2026-12-08: netclass over sysfs for ~193 veth devices made each
+        # scrape burst past the 1.0 CPU limit; dashboards filter veth anyway.
+        command = _compose_service(
+            "infra/06-observability/docker-compose.yml", "node-exporter"
+        )["command"]
+        self.assertIn("--collector.netclass.netlink", command)
+        # Source form: Compose turns $$ into the regex end anchor $.
+        self.assertIn("--collector.netclass.ignored-devices=^veth.*$$", command)
+        self.assertIn("--collector.netdev.device-exclude=^veth.*$$", command)
+
+    def test_crawl4ai_chromium_has_a_writable_config_home(self) -> None:
+        # Owner 2026-12-08: without it full Chromium's crash handler exits
+        # ("--database is required") and every cold start pays a failed launch.
+        tmpfs = _compose_service("infra/08-ai/crawl4ai/docker-compose.yml", "crawl4ai")[
+            "tmpfs"
+        ]
+        self.assertIn("/home/appuser/.config:uid=999,gid=999,mode=0700", tmpfs)
 
 
 if __name__ == "__main__":
