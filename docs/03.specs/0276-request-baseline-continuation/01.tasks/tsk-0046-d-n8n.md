@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.10.0"
+version: "0.11.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -244,7 +244,7 @@ E56 resolves E54 and E55 with the same `ConcurrentRunsSql` class after the chann
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0050 | accept | accepted | E01,E02,E03,E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
-| AC-0060 | accept | pending | E05,E06,E09,E10,E11,E13,E15,E17,E18,E19,E21,E22,E24,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40,E41,E42,E43,E44,E45,E46,E47,E48,E49,E50,E51,E52,E53,E54,E55,E56,E57,E58,E59,E60,E61,E62,E63 | #remaining-conditions | - | @buenhyden | - |
+| AC-0060 | accept | accepted | E05,E06,E09,E10,E11,E13,E15,E17,E18,E19,E21,E22,E24,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40,E41,E42,E43,E44,E45,E46,E47,E48,E49,E50,E51,E52,E53,E54,E55,E56,E57,E58,E59,E60,E61,E62,E63 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -254,6 +254,7 @@ E56 resolves E54 and E55 with the same `ConcurrentRunsSql` class after the chann
 - Stage 2: registration, the acceptance matrix, Firecrawl crawl and map with bounded polling, the Assistant gap.
 - 2026-12-06: the owner accepted AC-0050; stage 2 follows W3 as listed above.
 - 2026-12-10: the owner decided the switchover step 7 mapping in this chat: the three research jobs (`6eabd835f969`, `25674fbc0bf3`, `8d0925bc571d`) send email to one owner address and Telegram to the owner's own chat (bot DMs) through `HyDailyNewsBot`, `HyDevDailyBot` and `HyBizIdeaBot`; the n8n credentials `SMTP account`, `mailpit-internal-only` and the three bots exist (names read only). The values stay outside Git in an owner-only file and enter `email_destination` and `telegram_destination` at step 7, after W3 and the step 6 test sends; each bot needs one `/start` from the owner first.
+- 2026-12-10: the owner accepted AC-0060 in this chat ("AC-0060 acceptance"): the inactive research-mail candidates (Gmail ingestion, email and Telegram delivery, ledger, generator) with their source, isolated and integration evidence through E63. This is not operational acceptance: import, credential and destination binding, test sends, activation and the first natural run stay after W3 as listed here.
 - AC-0060 (W59): owner acceptance of the inactive candidates. Real Gmail OAuth, a labelled test mail, filter refusal, duplicate suppression, the durable receipt, recovery after a restart, Mailpit and SMTP delivery and the Hermes webhook regression are NOT_RUN until W3 and the owner's credentials (the production prerequisites in the stage 2 entry). Status 2026-12-10: research delivery cutover steps 2–3 are live (Gateway schema 7, SPEC-0276 TSK-0053 E27; the two `delivery_read` credentials and route, E53); the delivery flows passed isolated per-row, fence, cursor and restore checks at the current revision (E47–E51) and stay inactive. Remaining for delivery, after W3: steps 4–10 of the research-mail README (ledger, inactive import, credentials, Mailpit and test-bot sends, owner-confirmed per-job mapping, cursor and `activated_at`, activation, first natural report per channel). Gmail label intake is outside this cutover; it needs a separate owner decision to add `gmail` to `route_producers.ingest`, which is Hermes-only today.
 
 #### Handoff
