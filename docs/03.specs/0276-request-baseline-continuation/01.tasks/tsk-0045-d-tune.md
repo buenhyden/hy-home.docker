@@ -1,6 +1,6 @@
 ---
 title: "D-TUNE Service Settings Task"
-version: "0.5.0"
+version: "0.5.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -208,6 +208,15 @@ Read-only Prometheus comparison against the E17 baseline, each window from the c
 
 Natural cold start, bounded load and the n8n worker limit stay open, as do the Pyroscope flush (#1594) and the node-exporter collector (#1606) as separate measured changes.
 
+###### v19 D-TUNE read-only findings (2026-12-11)
+
+v19 prompt 09; the seven recreates and the 24-hour comparison above are reused (E20).
+
+- T05 n8n: the running worker (`hyhome/n8n:2.49.7-local`, `command: worker`) logs `Concurrency: 10`, the CLI default; neither `--concurrency` nor `N8N_CONCURRENCY_PRODUCTION_LIMIT` is set. The runner's `N8N_RUNNERS_MAX_CONCURRENCY=1` bounds only Code-node tasks (task timeout 300 s), so up to ten workflows can run while their Code steps queue at one runner slot; runner 1 is not a workflow limit. An explicit worker limit is the recommendation, set after W3: the 3.4.4 worker source must show the same contract first, and the delivery and search flows change the load. Code writers stay D-N8N and D-DELIVERY.
+- T02 journald (systemd 255): only `ForwardToSyslog=yes` is set (rsyslog inactive, so no second disk copy is shown); sync interval, storage and size limits are defaults. Nothing is weakened without evidence; the processes-collector denials leave with #1606 after W2/W1b.
+- T03 SearXNG time: the search policy gives the SearXNG step 12 s and the gate allows 15 s. This is an intended difference: the gate also serves consumers outside the 50 s pipeline, and policy callers cancel at 12 s on their side; neither value changes. Quality and throughput sets (relevance, p50/p95, engine failures, 429) need an agreed public query set and window.
+- T04: the Crawl4AI `~/.config` tmpfs (E18) waits for a natural cold start to show the crashpad result; no cache drop or forced recreate is done to provoke it. Bounded multi-page Firecrawl load waits for its own window.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -246,6 +255,7 @@ Natural cold start, bounded load and the n8n worker limit stay open, as do the P
 | E17 | AC-0059 | W58 | observation | HOME `main` `aa6b94b78`, 2026-12-09 00:36–00:38 KST, read-only | `rabbitmqctl list_queues`, `psql` on NuQ, SQLAlchemy in `airflow-scheduler`, `docker logs crawl4ai-gate`, docker compose, Prometheus (cAdvisor, `sum by (name)`) | `docker compose up --dry-run -d --no-deps` for the seven services; `increase(container_cpu_cfs_throttled_periods_total[24h])`; 6 h average CPU-s/h | 0 | PASS | All idle checks pass; the dry run recreates exactly the seven and running containers keep their start times; baseline in "Apply" under Stage 2. Pre-apply only: no recreate yet | true | - |
 | E18 | AC-0059 | W58 | observation | HOME `main` `2bd527921`, the owner-approved apply script run at 2026-12-10 02:46:18–02:57:15 KST (scheduled 2026-12-09), one service at a time in the planned order | bash, docker compose, docker inspect, `rabbitmqctl eval` | `d-tune-apply.sh` (scratch); per-service `docker inspect` of start time, health, restart count, command, health interval and tmpfs | 0 | PASS | All seven recreated and healthy, restarts 0; each idle check passed before its recreate (Firecrawl queue 0 and NuQ jobs 0, Airflow active tasks 0, Crawl4AI gate requests in 120 s 0); the local `firecrawl-nuq-postgres` and Airflow images rebuilt from cache only. Live settings: RabbitMQ `+S 1:1` with 1 scheduler online; node-exporter `--collector.netclass.netlink` and `ignored-devices=^veth.*$`; Airflow health intervals worker 2 m, triggerer 5 m, dag-processor 5 m; Crawl4AI `/home/appuser/.config` tmpfs. The log's last line `exit=` is empty because that shell did not keep `PIPESTATUS`, but the script reached `DONE`. Still open: the Crawl4AI cold start on the next natural request, and throttled periods and CPU-s/h after 24 h against E17 | true | - |
 | E19 | AC-0059 | W58 | observation | HOME `main` `b92ea5a5c`, 2026-12-11 03:00 KST, read-only; each window from the container start (24 h, or 17.1 h for `airflow-worker` and `airflow-triggerer`) | Prometheus (cAdvisor), docker inspect | `sum(increase(container_cpu_cfs_throttled_periods_total{name=...}[w]))`; `sum(rate(container_cpu_usage_seconds_total{name=...}[w]))*3600`; start time and restart count | 0 | PASS | Restarts 0 for all seven. Throttled periods and CPU-s/h: rabbitmq 15,078 / 83, node-exporter 3,795 / 48, nuq-postgres 1,680 / 74, airflow-worker 10 / 119, airflow-triggerer 3,179 / 122 (17.1 h), airflow-dag-processor 39,375 / 2,057, crawl4ai 0 / 23 | true | - |
+| E20 | AC-0059 | W58 | observation | HOME, 2026-12-11 07:4x KST, read-only | docker logs and inspect, systemd-analyze | `docker logs n8n-worker` (concurrency line); worker environment names (values of secrets not read); `systemd-analyze cat-config systemd/journald.conf` | 0 | PASS | Worker concurrency 10 (default), no production limit set, runner limit 1 applies to Code tasks only; journald sets only `ForwardToSyslog=yes` | true | - |
 
 ##### Resolution Links
 
