@@ -353,5 +353,79 @@ class Cli(unittest.TestCase):
         self.assertNotIn(TOKEN, done.stdout + done.stderr)
 
 
+POLICY = (
+    Path(__file__).resolve().parents[3]
+    / "infra/09-platform-ops/service-integration/search-provider-policy.json"
+)
+
+
+class SearchProviderPolicy(unittest.TestCase):
+    """The single provider policy (TSK-0047, v18) the helper and n8n consume."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.policy = json.loads(POLICY.read_text())
+        cls.steps = {s["id"]: s for s in cls.policy["steps"]}
+
+    def test_order_and_branches(self):
+        self.assertEqual(
+            ["1", "2a", "2b", "3a", "3b", "4"], [s["id"] for s in self.policy["steps"]]
+        )
+        self.assertEqual(
+            [
+                "searxng",
+                "firecrawl-self",
+                "firecrawl-cloud",
+                "tavily",
+                "exa",
+                "parallel",
+            ],
+            [s["provider"] for s in self.policy["steps"]],
+        )
+        # Exa is reached only through Tavily's free-budget branch.
+        self.assertNotIn("TRANSIENT_NETWORK", self.steps["3a"]["to_3b_on"])
+        self.assertIsNone(self.steps["4"]["next"])
+
+    def test_helper_cloud_fallback_matches_the_policy(self):
+        # The helper's self-hosted -> cloud switch must not be wider than step 2a.
+        self.assertEqual(
+            set(svc.FALLBACK_OUTCOMES), set(self.steps["2a"]["to_next_on"])
+        )
+        for unsafe in ("UNKNOWN_OUTCOME", "RATE_LIMITED", "AUTH_REQUIRED", "FORBIDDEN"):
+            self.assertNotIn(unsafe, svc.FALLBACK_OUTCOMES)
+            self.assertIn(unsafe, self.policy["stop_outcomes"])
+
+    def test_time_budget_is_fifty_seconds(self):
+        step3 = self.steps["3a"]["budget_seconds"]
+        self.assertEqual(step3, self.steps["3b"]["budget_seconds"])  # shared
+        total = sum(
+            s["budget_seconds"] for s in self.policy["steps"] if s["id"] != "3b"
+        )
+        self.assertEqual(
+            self.policy["total_deadline_seconds"],
+            total + self.policy["control_seconds"],
+        )
+        self.assertEqual(50, self.policy["total_deadline_seconds"])
+
+    def test_caps_are_ninety_percent_in_integer_units(self):
+        for name, p in self.policy["free_allowances"]["providers"].items():
+            with self.subTest(provider=name):
+                self.assertIsInstance(p["published_recurring_free"], int)
+                self.assertEqual(
+                    p["published_recurring_free"] * 90 // 100, p["account_cap"]
+                )
+
+    def test_firecrawl_shares_stay_within_the_cap(self):
+        shares = self.policy["allocations"]["firecrawl-cloud"]
+        cap = self.policy["free_allowances"]["providers"]["firecrawl-cloud"][
+            "account_cap"
+        ]
+        assigned = {k: v for k, v in shares.items() if k not in ("unallocated", "rule")}
+        self.assertEqual(
+            {"hermes": 400, "openclaw": 200, "n8n": 150, "agents_pooled": 50}, assigned
+        )
+        self.assertEqual(cap, sum(assigned.values()) + shares["unallocated"])
+
+
 if __name__ == "__main__":
     unittest.main()
