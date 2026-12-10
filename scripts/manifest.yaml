@@ -1448,22 +1448,22 @@ files:
   - tests/lib/ops/test_storage_write_rate.py
 - path: scripts/operations/storybook_design_export.py
   kind: operations
-  authority: docs/05.operations/03.runbooks/14.design-system/0101-storybook.md
+  authority: docs/05.operations/03.runbooks/15.labs/0101-storybook.md
   lifecycle: active
   mutation: none
   consumers:
-  - docs/05.operations/03.runbooks/14.design-system/0101-storybook.md
+  - docs/05.operations/03.runbooks/15.labs/0101-storybook.md
   disposition: retain
   successor: null
   tests:
   - tests/validation/test_storybook_image.py
 - path: scripts/operations/storybook_image.py
   kind: operations
-  authority: docs/05.operations/03.runbooks/14.design-system/0101-storybook.md
+  authority: docs/05.operations/03.runbooks/15.labs/0101-storybook.md
   lifecycle: active
   mutation: runtime
   consumers:
-  - docs/05.operations/03.runbooks/14.design-system/0101-storybook.md
+  - docs/05.operations/03.runbooks/15.labs/0101-storybook.md
   disposition: retain
   successor: null
   tests:

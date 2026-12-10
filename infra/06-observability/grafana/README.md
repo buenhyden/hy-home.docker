@@ -1,6 +1,6 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.8.0"
+version: "2.9.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -162,8 +162,6 @@ grafana/
 | 04-data | `seaweedfs-master` | `seaweedfs-master` | `Infrastructure/seaweedfs`, `Infrastructure/containers` | scraped over `seaweedfs_metrics_net` |
 | 04-data | `seaweedfs-s3` | `seaweedfs-s3` | `Infrastructure/seaweedfs`, `Infrastructure/containers` |  |
 | 04-data | `seaweedfs-volume` | `seaweedfs-volume` | `Infrastructure/seaweedfs`, `Infrastructure/containers` | scraped over `seaweedfs_metrics_net` |
-| 13-experience | `storybook` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | 소스 선언만; 지표 scrape 미정의 |
-| 13-experience | `storybook-mcp` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | 소스 선언만; 지표 scrape 미정의 |
 | 04-data | `dev-pg` | `dev-pg-exporter` | `Infrastructure/postgresql`, `Infrastructure/containers` | statistics-and-settings-only `dev_pg_monitor` role |
 | 04-data | `dev-pg-exporter` | `dev-pg-exporter` | `Infrastructure/postgresql`, `Infrastructure/containers` |  |
 | 04-data | `dev-pg-monitor-provision` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |

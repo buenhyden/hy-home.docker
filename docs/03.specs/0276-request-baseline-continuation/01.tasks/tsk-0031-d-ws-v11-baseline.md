@@ -1,6 +1,6 @@
 ---
 title: "D-WS v11 Workspace Baseline Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-03"
+updated: "2026-12-10"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0031"
 parent_ids:
@@ -95,6 +95,24 @@ No case selected `full`; VALIDATION-ROUTING R114, R115 and R121 already forbid i
 
 ENVIRONMENT-CONSTRAINTS R169 to R172 and the end-of-work cleanup in the harness maintenance guide already own the rule. The staging README still said leaving or deleting output were both fine, which contradicted R170; its first-use steps now record the path, owner and end condition and remove only the Task's own output after promotion.
 
+###### v18 D-BASELINE reconciliation (2026-12-10)
+
+The owner entered the v18 package run prompt (rules 1 to 16) on 2026-12-10. Repository `buenhyden/hy-home.docker`, branch `docs/v18-baseline-gaps` from `origin/main` `52b6636e9`; the v18 pin is `057662f5e`, and main since then adds only #1596 (D-CLIENT single search provider policy) and #1597 (schedule aligned with v18). Prompts 00 to 10 are not rerun; this table reconciles their recorded evidence with v18 `CHANGE_RECONCILIATION.csv` (53 findings).
+
+- D-CI (TSK-0035): completed; runtime observed: n/a. Remaining: Upper Python patch only when D-CI-T02 accepts it. Resumes on: A newer accepted patch.
+- D-FIRE (TSK-0034, TSK-0050): completed; runtime observed: yes. Remaining: None new. Resumes on: -.
+- D-WLAN (TSK-0038, TSK-0051): completed; runtime observed: yes. Remaining: None new. Resumes on: -.
+- D-WDB (TSK-0040): completed (SSH tunnel); runtime observed: yes. Remaining: Branch only if a non-SSH program needs a DB. Resumes on: A concrete program.
+- D-STORAGE (TSK-0041 E16 to E18): in-progress; runtime observed: yes. Remaining: 14 DEFER rows and post-recreate rows (v4); journald and `/tmp` attribution (V18-F03); no SSD move at 80 TBW (V17-F47). Resumes on: v4 window after the W2/W1b recreates.
+- D-UPGRADE (TSK-0042 0.6.0): in-progress; runtime observed: yes. Remaining: W2/W1b in the 2026-12-11 04:35 window; W3 after 17:19; Neo4j digest from #1528 BLOCKED until the exact artifact is verified or the source reverted (V17-F05). Resumes on: Window opens; Neo4j verification.
+- D-OBS (TSK-0044, TSK-0053 E34 to E36): in-progress; runtime observed: yes (Gateway metrics live). Remaining: Backup counts to blog-data after the next nightly backup (V17-F45). Resumes on: Next nightly backup.
+- D-TRAEFIK (TSK-0032, TSK-0033 (D-NET)): partial; runtime observed: yes. Remaining: 543-item census differential (D-TRAEFIK-T01 to T06) not started under the v18 name. Resumes on: Its own prompt entry.
+- D-TUNE (TSK-0045 0.4.0): in-progress; runtime observed: yes. Remaining: Per-service 24 h windows from each restart (V17-F02); Pyroscope flush after a 2.5.1 baseline. Resumes on: 2026-12-11 03:00 comparison.
+- D-N8N (TSK-0046 0.8.0): in-progress; runtime observed: yes. Remaining: W3, then delivery steps 4 to 10 under the D-DELIVERY prompt; recipients decided outside Git (V18-F04). Resumes on: W3 merge and apply.
+- D-CLIENT (TSK-0047 0.2.0): in-progress; runtime observed: partial. Remaining: Windows recovery on .22 (V17-F13), AC-0062 acceptance. Resumes on: Hermes recovery report.
+
+Two status-less Tasks named by v18 `SPEC_REVIEW` (SPEC-0212 TSK-0007 and TSK-0049) are multi-item Tasks: the metadata validator refuses a frontmatter `status` on them (`item-mode-status`), and their Lifecycle Events already end at `completed`. They are not defects and were left unchanged. The Wiki handoff named in TSK-0049 was a local working note; that Task now names SPEC-0274 and `wiki-consumer/` as the lasting contract and keeps the note digests only.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -116,6 +134,7 @@ ENVIRONMENT-CONSTRAINTS R169 to R172 and the end-of-work cleanup in the harness 
 | E02 | AC-0032 | W31 | automated | Four representative diffs in a throwaway worktree of `73bffbdda` | Python 3.12 | `python3 scripts/validation/run-ci-gate.py --profile changed --explain` | 0 | PASS | Each selected only its leaves as listed above; no `full` | true | - |
 | E03 | AC-0032 | W31 | review | `.github/workflows/ci-quality.yml` | Read | Trigger and `candidate-quality` read | 0 | PASS | No path filter; aggregate requires success or unselected skip | true | - |
 | E04 | AC-0032 | W31 | automated | Candidate on `docs/d-ws-v11-baseline` | Python 3.12 (.venv) | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-corpus-lifecycle.py`; `check-document-links.py` alignment, commands and `all --changed`; `unittest tests.lib.test_surface_ownership` | 0 | PASS | Metadata 0 violations; lifecycle 0; links 0 failures, six pre-existing references stay PENDING_DISPOSITION until P17; staging tracking 8 tests OK | true | - |
+| E05 | AC-0032 | W31 | review | v18 `CHANGE_RECONCILIATION.csv`, `SPEC_REVIEW.json`, Tasks 0031 to 0053 | Python 3.12 | Reconciliation script; `check-document-metadata.py --mode check-changed` on a trial status edit | 0 | PASS | v18 table above; trial edit refused (`item-mode-status`) and reverted | true | - |
 
 ##### Resolution Links
 
@@ -127,7 +146,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0032 | accept | pending | E01,E02,E03,E04 | #remaining-conditions | - | @buenhyden | - |
+| AC-0032 | accept | pending | E01,E02,E03,E04,E05 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

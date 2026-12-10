@@ -86,8 +86,8 @@ infra/05-messaging/kafka/kafbat-ui/dynamic_config.yaml
 # 10-communication
 
 # projects
-projects/storybook/nextjs/node_modules
-projects/storybook/react-ts/node_modules
+labs/storybook/nextjs/node_modules
+labs/storybook/react-ts/node_modules
 # Secrets are private by default. Track only the public contract and directory markers.
 /secrets/**
 !/secrets/
