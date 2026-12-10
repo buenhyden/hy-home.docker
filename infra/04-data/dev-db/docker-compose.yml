@@ -22,7 +22,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-stateful-db-med
-    image: hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1
+    image: hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1
     platform: linux/amd64
     pull_policy: build
     build:
@@ -116,7 +116,7 @@ services:
       file: ../../common-optimizations.yml
       service: template-job-med
     restart: 'no'
-    image: hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1
+    image: hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1
     container_name: dev-platform-provision
     hostname: dev-platform-provision
     group_add:
@@ -151,7 +151,7 @@ services:
       file: ../../common-optimizations.yml
       service: template-job-low
     restart: 'no'
-    image: hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1
+    image: hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1
     container_name: dev-perf-provision
     hostname: dev-perf-provision
     group_add:
@@ -180,7 +180,7 @@ services:
       file: ../../common-optimizations.yml
       service: template-job-low
     restart: 'no'
-    image: hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1
+    image: hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1
     container_name: dev-pg-monitor-provision
     hostname: dev-pg-monitor-provision
     group_add:
@@ -214,7 +214,7 @@ services:
       file: ../../common-optimizations.yml
       service: template-job-low
     restart: 'no'
-    image: hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1
+    image: hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1
     container_name: dev-pg-windows-reader-provision
     hostname: dev-pg-windows-reader-provision
     group_add:

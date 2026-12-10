@@ -722,14 +722,14 @@ class CiGateAdapterTests(unittest.TestCase):
                 "audit",
                 "--audit-level=high",
                 "--prefix",
-                "projects/storybook/nextjs",
+                "labs/storybook/nextjs",
             ),
-            ("ci", "--prefix", "projects/storybook/nextjs"),
+            ("ci", "--prefix", "labs/storybook/nextjs"),
             (
                 "run",
                 "build-storybook",
                 "--prefix",
-                "projects/storybook/nextjs",
+                "labs/storybook/nextjs",
             ),
         )
         for command in commands:
@@ -1289,7 +1289,7 @@ class CiGateAdapterTests(unittest.TestCase):
             (
                 "npx",
                 "--prefix",
-                "projects/storybook/nextjs",
+                "labs/storybook/nextjs",
                 "playwright",
                 "install",
                 "chromium",
@@ -1700,7 +1700,7 @@ class CiGateAdapterTests(unittest.TestCase):
                     "run-npm",
                     "publish",
                     "--prefix",
-                    "projects/storybook/nextjs",
+                    "labs/storybook/nextjs",
                 ),
                 {"PATH": "/usr/bin"},
                 "ci-gate-adapter-arguments",

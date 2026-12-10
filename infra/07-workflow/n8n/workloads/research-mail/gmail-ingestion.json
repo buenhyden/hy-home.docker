@@ -50,7 +50,7 @@
             },
             {
               "name": "maxResults",
-              "value": "10"
+              "value": "100"
             }
           ]
         },
@@ -83,7 +83,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// At most 10 messages a run across the labels. A failed list stops the run\n// before anything is claimed; the next run repeats the same query.\nconst queries = $('Label Queries').all();\nconst out = [];\n$input.all().forEach((item, i) => {\n  const r = item.json;\n  if (r.statusCode !== 200 || !r.body || typeof r.body !== 'object') {\n    throw new Error(`GMAIL_LIST_FAILED ${r.statusCode ?? 'none'}`);\n  }\n  for (const m of r.body.messages ?? []) {\n    if (typeof m?.id !== 'string' || !/^[0-9a-f]{8,32}$/.test(m.id)) throw new Error('GMAIL_LIST_INVALID');\n    if (out.length < 10 && !out.some((o) => o.json.message_id === m.id)) {\n      out.push({ json: { kind: queries[i].json.kind, message_id: m.id } });\n    }\n  }\n});\nreturn out;\n"
+        "jsCode": "// Candidates across the four labels, newest first per label, interleaved\n// round-robin so one label's already-processed mail never hides another\n// label's new mail (v18 G-GMAIL T02). The 10-a-run cap is applied only after\n// Unseen Only drops what the ledger already handled. A failed list stops the\n// run before anything is claimed; the next run repeats the same query.\nconst queries = $('Label Queries').all();\nconst perLabel = [];\n$input.all().forEach((item, i) => {\n  const r = item.json;\n  if (r.statusCode !== 200 || !r.body || typeof r.body !== 'object') {\n    throw new Error(`GMAIL_LIST_FAILED ${r.statusCode ?? 'none'}`);\n  }\n  const ids = [];\n  for (const m of r.body.messages ?? []) {\n    if (typeof m?.id !== 'string' || !/^[0-9a-f]{8,32}$/.test(m.id)) throw new Error('GMAIL_LIST_INVALID');\n    ids.push({ kind: queries[i].json.kind, message_id: m.id });\n  }\n  perLabel.push(ids);\n});\nconst out = [];\nconst seen = new Set();\nfor (let k = 0; perLabel.some((ids) => k < ids.length); k += 1) {\n  for (const ids of perLabel) {\n    const c = ids[k];\n    if (c && !seen.has(c.message_id)) {\n      seen.add(c.message_id);\n      out.push({ json: c });\n    }\n  }\n}\nreturn out;\n"
       },
       "name": "Pick Messages",
       "type": "n8n-nodes-base.code",
@@ -93,6 +93,36 @@
         0
       ],
       "id": "pick-messages"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Keeps a candidate only when Claim Message could take it: new, released, or a\n-- claim left by a run that died over an hour ago (the same condition).\nSELECT $1::text AS message_id, $2::text AS kind\nWHERE NOT EXISTS (\n  SELECT 1 FROM research_mail.gmail_ingest g\n  WHERE g.message_sha256 = encode(sha256(convert_to('gmail:' || $1, 'UTF8')), 'hex')\n    AND NOT (g.state = 'released' OR (g.state = 'claimed' AND g.updated_at < now() - interval '1 hour'))\n);",
+        "options": {
+          "queryReplacement": "={{ $json.message_id }},{{ $json.kind }}"
+        }
+      },
+      "name": "Unseen Only",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        600,
+        0
+      ],
+      "id": "unseen-only"
+    },
+    {
+      "parameters": {
+        "jsCode": "// At most 10 new messages a run, fewer when the 300 s execution budget cannot\n// hold them: each message may take a 20 s Gmail get and a 20 s Gateway submit,\n// so a run claims only what fits before 270 s (v18 G-GMAIL T02).\nconst PER_MESSAGE_S = 40;\nconst started = Date.parse($('Every 15 Minutes').first().json.timestamp ?? '');\nconst elapsed = Number.isFinite(started) ? (Date.now() - started) / 1000 : 0;\nconst fit = Math.max(0, Math.floor((270 - elapsed) / PER_MESSAGE_S));\nreturn $input.all().slice(0, Math.min(10, fit));\n"
+      },
+      "name": "Take Ten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        0
+      ],
+      "id": "take-ten"
     },
     {
       "parameters": {
@@ -392,6 +422,28 @@
       ]
     },
     "Pick Messages": {
+      "main": [
+        [
+          {
+            "node": "Unseen Only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unseen Only": {
+      "main": [
+        [
+          {
+            "node": "Take Ten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Take Ten": {
       "main": [
         [
           {

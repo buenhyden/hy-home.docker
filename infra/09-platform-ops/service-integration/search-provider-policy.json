@@ -1,0 +1,177 @@
+{
+  "policy_id": "search-provider-policy",
+  "policy_version": "1.0.0",
+  "effective": "2026-12-10",
+  "owner": "SPEC-0276 TSK-0047 (D-CLIENT)",
+  "authority": "Owner decision Q-02 (2026-12-09): keep the existing tool order, add cloud Firecrawl and Exa, stop at 90 % of the verified recurring free allowance, never exceed into paid usage. Supersedes the 80 % guard (TSK-0047 decision 7) and any 'one external provider only' rule.",
+  "consumers": {
+    "helper": "scripts/lib/ops/agent_service_call.py (D-AGENT, TSK-0048)",
+    "n8n": "infra/07-workflow/n8n/workloads/search-tools (D-N8N, TSK-0046, draft #1508)",
+    "windows_clients": "Hermes and OpenClaw on Windows 192.168.0.22 (CL-HERMES-B, CL-OPENCLAW-B)"
+  },
+  "scope": "Public web search only. Private Wiki content, mail bodies, internal addresses, paths, source text and secrets never leave at any step.",
+  "steps": [
+    {
+      "id": "1",
+      "provider": "searxng",
+      "role": "default public web search through searxng-gate",
+      "billable": false,
+      "budget_seconds": 12,
+      "to_next_on": ["TRANSIENT_NETWORK", "UPSTREAM_UNAVAILABLE", "UPSTREAM_ERROR"],
+      "next": "2a"
+    },
+    {
+      "id": "2a",
+      "provider": "firecrawl-self",
+      "role": "independent search through firecrawl-gate (its own engine, never calls SearXNG back)",
+      "billable": false,
+      "budget_seconds": 14,
+      "to_next_on": ["TRANSIENT_NETWORK", "UPSTREAM_UNAVAILABLE", "UPSTREAM_ERROR"],
+      "next": "2b"
+    },
+    {
+      "id": "2b",
+      "provider": "firecrawl-cloud",
+      "role": "availability fallback of 2a only, same API family; search without scrapeOptions",
+      "billable": true,
+      "budget_seconds": 8,
+      "requires": ["public query", "allowed operation", "free budget reserved", "time left"],
+      "to_next_on": ["TRANSIENT_NETWORK", "UPSTREAM_UNAVAILABLE", "UPSTREAM_ERROR", "FREE_LIMIT_REACHED", "NOT_READY"],
+      "next": "3a"
+    },
+    {
+      "id": "3a",
+      "provider": "tavily",
+      "role": "external step 3, search_depth=basic, auto_parameters=false",
+      "billable": true,
+      "budget_seconds": 8,
+      "budget_shared_with": "3b",
+      "to_3b_on": ["FREE_LIMIT_REACHED", "NOT_READY", "FREE_CREDIT_EXHAUSTED"],
+      "to_4_on": ["TRANSIENT_NETWORK", "UPSTREAM_UNAVAILABLE", "UPSTREAM_ERROR"],
+      "note": "A Tavily call that was sent and then failed never also bills Exa; at most one billable call in step 3."
+    },
+    {
+      "id": "3b",
+      "provider": "exa",
+      "role": "free-budget branch of 3a only",
+      "billable": true,
+      "budget_seconds": 8,
+      "budget_shared_with": "3a",
+      "to_next_on": ["TRANSIENT_NETWORK", "UPSTREAM_UNAVAILABLE", "UPSTREAM_ERROR", "FREE_LIMIT_REACHED", "NOT_READY"],
+      "next": "4"
+    },
+    {
+      "id": "4",
+      "provider": "parallel",
+      "role": "last fallback, /v1/search basic, at most 10 results, at most one call per query",
+      "billable": true,
+      "budget_seconds": 6,
+      "next": null
+    }
+  ],
+  "control_seconds": 2,
+  "total_deadline_seconds": 50,
+  "deadline_rule": "Each step gets min(step budget, time left on one absolute deadline); connect, queue, read, cancel and backoff count against it. A step that cannot finish in time does not start; DEADLINE_EXCEEDED ends the query and is never an availability failure.",
+  "stop_outcomes": [
+    "SUCCEEDED",
+    "NO_RESULTS",
+    "PARTIAL_SUCCESS",
+    "AUTH_REQUIRED",
+    "FORBIDDEN",
+    "POLICY_DENIED",
+    "INVALID_INPUT",
+    "CHALLENGE",
+    "RATE_LIMITED",
+    "UNKNOWN_OUTCOME",
+    "PAYMENT_REQUIRED",
+    "PRIVATE_QUERY",
+    "DEADLINE_EXCEEDED"
+  ],
+  "outcome_rules": {
+    "NOT_READY": "Only before a call: key missing, free entitlement or balance unverified, or a policy input missing, with evidence that the provider was not called. A real 401/403, a remote payment refusal or an UNKNOWN after sending is never NOT_READY. Local SearXNG or self-hosted Firecrawl auth/config errors are not NOT_READY.",
+    "HTTP_402": "FREE_CREDIT_EXHAUSTED only when the provider contract and response show an unbilled free-credit exhaustion; any other 402 is PAYMENT_REQUIRED and ends the query.",
+    "UNKNOWN": "Sent or billed state unknown: keep the reservation and request id, never refund, never resend to another provider. An exception name alone (URLError) does not prove the request was not sent.",
+    "RATE_LIMITED": "Honour the origin Retry-After and a persisted not-before; never switch key, provider or proxy to avoid it. FREE_LIMIT_REACHED from the budget check is a different outcome."
+  },
+  "retry": {
+    "search_and_provider_calls": "one logical call per step; no SDK or transport retry",
+    "retry_after_formats": ["delta-seconds", "HTTP-date"],
+    "gate_internal_wait_cap_seconds": 3600,
+    "longer_retry_after": "persist as a not-before time (or the equivalent hold) and do not call earlier because the gate's internal cap ended",
+    "defaulted_wait": "a wait applied without an origin value is recorded as estimated",
+    "hermes_submission": "the Hermes webhook submission may be retried with the same bytes and the same idempotency key; this is not a search or delivery retry"
+  },
+  "collection_deadlines": {
+    "firecrawl_scrape_gate_seconds": 75,
+    "firecrawl_scrape_client_min_seconds": 80,
+    "note": "Independent collection keeps its own deadline and is never hidden behind the 50-second search."
+  },
+  "free_allowances": {
+    "cap_rule": "account_cap = floor(verified_recurring_free_allowance * 90 / 100), in integer units; the smaller of this, the user maximum and the verified remaining free balance applies; one-time bonuses, trials and bought credits are excluded",
+    "providers": {
+      "firecrawl-cloud": {
+        "unit": "credits",
+        "published_recurring_free": 1000,
+        "account_cap": 900,
+        "cost": "search 2 credits per started 10 results; scrape, map and crawl draw from the same balance; free plan concurrency 2 shared by the account"
+      },
+      "tavily": {
+        "unit": "credits",
+        "published_recurring_free": 1000,
+        "account_cap": 900,
+        "cost": "search_depth=basic 1 credit"
+      },
+      "exa": {
+        "unit": "usd_micros",
+        "published_recurring_free": 10000000,
+        "account_cap": 9000000,
+        "cost": "lite search USD 4 per 1,000; other modes, more results and contents cost extra"
+      },
+      "parallel": {
+        "unit": "usd_micros",
+        "published_recurring_free": 5000000,
+        "account_cap": 4500000,
+        "cost": "basic, at most 10 results, USD 0.005 per call; needs a card on file, above the allowance is billed"
+      }
+    },
+    "account_status": "UNVERIFIED: the real plan, balance, period and card or overage state of each account were not checked from Linux; each external step stays NOT_READY until verified on the consumer host"
+  },
+  "allocations": {
+    "firecrawl-cloud": {
+      "hermes": 400,
+      "openclaw": 200,
+      "n8n": 150,
+      "agents_pooled": 50,
+      "unallocated": 100,
+      "rule": "Shares sum to the account cap; the 50 agent credits are one pool across both hosts, never copied per host; 90 % is applied once at the account cap, never again per share; the helper's limit is the final share"
+    },
+    "tavily": "UNALLOCATED until the account and its consumers are verified",
+    "exa": "UNALLOCATED until the account and its consumers are verified",
+    "parallel": "UNALLOCATED until the account and its consumers are verified"
+  },
+  "ledger": {
+    "existing": "helper budget JSON with account, unit, policy_version, period_start, period_end, limit, used, exhausted, calls (and not_before after a 429); reserve before the call under a directory lock, atomic replace",
+    "planned_fields": [
+      "account",
+      "unit",
+      "policy_version",
+      "period_start",
+      "period_end",
+      "request_id",
+      "operation_hash",
+      "max_cost",
+      "state",
+      "provider_request_id",
+      "settlement_ref"
+    ],
+    "states": ["RESERVED", "CONFIRMED", "UNKNOWN"],
+    "rules": [
+      "reserve atomically and durably before the call; refund only an unbilled request",
+      "one logical ledger across hosts, or fixed allocations or leases whose sum stays within the account cap",
+      "period boundaries follow the provider's real billing cycle, never local midnight; an earlier period's UNKNOWN keeps its settlement duty",
+      "detect corrupt files, wrong types, negative values, period mismatch and time going backwards, and then refuse new external calls",
+      "never record the query text, a secret or a mail body"
+    ],
+    "status": "Helper (D-AGENT, TSK-0048): implemented in agent_service_call.Budget for the Firecrawl cloud share; owners recreate their budget files in this format. n8n Data Table (D-N8N): PLANNED_OUTPUT."
+  }
+}

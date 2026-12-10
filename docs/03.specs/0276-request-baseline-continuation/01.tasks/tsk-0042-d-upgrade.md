@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.6.0"
+version: "0.7.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-10"
+updated: "2026-12-11"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0042"
 parent_ids:
@@ -273,6 +273,23 @@ These are named only; nothing is implemented for another owner:
 - **D-ACCEPT:** each wave's receipt.
 - **Wiki (separate repository):** the Docker side keeps Qdrant 1.20.x, PostgreSQL 18.7, SeaweedFS S3 and the TLS and network contract. Endpoints, roles and secret references do not change in any wave. No app schema, API or worker work is planned here.
 
+###### v19 D-CI: hosted Python candidates (2026-12-11)
+
+TSK-0035 (completed) holds the accepted 3.14.10 alignment; it is not reopened. v19 prompt 01 is recorded here as the update owner (E29, E30):
+
+- T01 drift: NO_CHANGE. All five `python-version` declarations in `.github/workflows` are `3.14.10`; the trusted jobs still call the interpreter by the absolute `TRUSTED_PYTHON_PATH`; no workflow changed since `45bd10605`. The four executed jobs and the static publish job stay as recorded in TSK-0035.
+- T02 candidates: the `actions/python-versions` manifest (last commit `b401df7cfbd4`, 2026-12-09 04:34 UTC) lists 3.14.11 and 3.15.3 as stable with Linux x64 artifacts for Ubuntu 22.04, 24.04 and 26.04; the Docker jobs declare `ubuntu-latest` and ran on 26.04. Hosted releases `3.14.11-48195171397` and `3.15.3-48195386273` were published 2026-12-09 00:39:26 and 00:44:26 UTC, so the 168-hour wait ends 2026-12-16 09:39:26 and 09:44:26 KST (the earlier values still hold). An artifact is not a job run. No POL-0086 emergency exception is recorded, so neither is adopted before then. 3.15.3 is a minor-line change and needs its own compatibility review; it is not promoted automatically.
+- T03, T04: NOT_RUN until a candidate is adopted. The lock is not regenerated without need; the cache stays disabled or keyed by OS, arch, patch and lock.
+- T05: resume on 2026-12-16 09:39 KST with 3.14.11 in one change across all jobs, its lock markers and hash install checked on the hosted runner; then the hosted run is the evidence. The application images, Airflow and LAB Python do not follow.
+- T06 to W-CI (Wiki): the applied runtime is 3.14.10; 3.14.11 is a candidate from 2026-12-16 09:39 KST and 3.15.3 a separate minor review; interpreter by absolute path, hash-pinned lock, no cross-patch cache. The Wiki checks its own declaration first and keeps its own runner type.
+
+###### W2/W1b window of 2026-12-11 (missed) and the next one
+
+- W2 #1496 merged at 03:48 KST (`d42a18b31`) after the nightly backup (success 03:35:54); source pins only, nothing recreated.
+- The W1b #1495 branch update at 04:18 KST failed with a merge conflict in the update ledger and release lookups (W2 had changed both), and the waiting script did not stop on that answer, so the 04:35–06:20 window passed with nothing applied. The running services keep their previous images; nothing starts Compose automatically, so the merged W2 pins do not apply by themselves.
+- The conflict was resolved at 07:2x KST (`ac3b2b619`): release lookups keep both review rounds; the update ledger takes main's rows plus W1b's kafka-exporter, pyroscope and registry rows and rebinds 16 rows. Merging main's rows matters: the merge script had first carried the branch's stale `loki` row over W2's updated one, which the rebind refused. #1495's title and body were corrected to its three-service diff (SearXNG is not part of it). #1495 then passed CI and merged at 07:3x KST (`1dadf0680`), again source pins only.
+- Next window, the recommended one with the same conditions (after the nightly backup, before the research window): 2026-12-12 04:35–06:20 KST, `w2w1b-apply.sh all` from a clean `main` checkout, one service at a time. The D-STORAGE t0 follows it.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -325,10 +342,12 @@ These are named only; nothing is implemented for another owner:
 | E26 | AC-0057 | W56 | automated | Throwaway worktree at `origin/main` `706c41a1f` with the new test copied in | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.supply_chain.test_local_image_tags` | 1 | FAIL | Witnessed RED: `test_every_repository_build_is_never_pulled_from_a_registry` lists the 20 build services without `pull_policy: build` | true | - |
 | E27 | AC-0057 | W56 | automated | Branch `feat/upgrade-local-pull-policy` | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.supply_chain.test_local_image_tags` | 0 | PASS | 11 tests OK; the Compose model shows 22 builds, all `pull_policy: build`; ledger re-bound; supply-chain, version-contract, runtime-compatibility, Compose baseline, wiring and operations-catalog suites pass (counts in the PR) | true | E26 |
 | E28 | AC-0046 | W45 | automated | Draft PR #1496 (W2), 279 commits behind `main`, merged with `origin/main` `8be38821f` on 2026-12-10 into `b0aa7f8d0` in a separate worktree, no force-push | git, Python 3.12 (.venv), `ledger_rebind`, `check-supply-chain-policy.py` | `git merge origin/main`; three-way merge of the W2 ledger rows; `ledger_rebind --write` (hashes only); `check-supply-chain-policy.py --check`; `python -m unittest tests.validation.test_service_wiring_contracts tests.lib.supply_chain.test_ledger_rebind` | 0 | PASS | Conflicts resolved: Loki keeps 3.7.11 with main's `pull_policy: build`; `release-lookups.json` keeps main and adds `sec01_fresh_review_20261206_w2`; the ledger starts from main and takes the fields the branch changed in the qdrant, loki and dev-pg family rows, so the 12-06 W2 review stays instead of the unverified `--accept-image-updates` mode; 21 rows and 3 include inputs re-bound; policy pass; 26 tests OK. Kept draft: a merged pin would be recreated by the next HOME `compose-start` without a plan, so it merges only at its approved, per-service apply time, scheduled off the `sdb` load (TSK-0041 E16) | true | - |
-| E29 | AC-0046 | W45 | observation | n8n sandbox 1.17.0 images (`n8n-sandbox-service-api`, `-runner-dind`, `-sandbox`) with their pinned index digests; official release `service/v1.17.0` published 2026-11-30T13:14:28Z (GitHub releases, re-queried 2026-12-06); Docker Hub tag push 13:04:51–13:13:15Z | Python 3.12 | `python -m scripts.lib.supply_chain.release_age_gate --candidate <candidate>` at 2026-12-06T10:49Z and with `--now 2026-12-07T13:14:29Z` | 0 | PASS | All three WAIT now and PASS after the soak, `eligible_after` 2026-12-07T13:14:28Z (22:14 KST), matching the W3 wave row. The `latest_published_at` 2026-12-04T08:17:34Z in `release-lookups.json` belongs to the newer `service/v1.18.0`, not to the 1.17.0 target, so it does not move the sandbox gate to 12-11; the record is correct and unchanged | false | - |
-| E30 | AC-0046 | W45 | automated | Branch `feat/n8n-3.4.4-bundle` after merging `main` `17f02446d` (merge `99d26c369`, ledger rebind `9523fe49e`), 2026-12-09 | Python 3.12 (.venv) | `python3 scripts/validation/check-operations-catalog.py` | 1 | FAIL | `service-inventory-drift`: the n8n and n8n-worker Env cells of `m0021-local-docker-service-consolidation.md` still list `OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS`, which the 3.4.4 bundle removed | true | - |
-| E31 | AC-0046 | W45 | automated | Same branch after dropping that name from the two Env cells (owner: "추가 허용 (Recommended)") | Python 3.12 (.venv) | `python3 scripts/validation/check-operations-catalog.py` | 0 | PASS | operations-catalog PASS; `validate-docker-compose.sh`, `check-all-hardening.sh`, `check-supply-chain-policy.py --check` and `check-interface-policy.py` also exit 0 | true | E30 |
-| E32 | AC-0046 | W45 | automated | Same branch; `sync-update-ledger.sh --write` re-bound 7 rows (hash-only); upstream `n8nio/n8n:3.4.4` pinned by digest, throwaway containers | Python 3.12 (.venv) unittest, docker | `python3 -m unittest tests.lib.supply_chain.test_ledger_rebind tests.lib.supply_chain.test_update_gates tests.validation.test_sec01_version_contract tests.lib.supply_chain.test_local_image_tags tests.validation.test_n8n_research_mail tests.lib.gate.test_github_workflow_contract tests.lib.test_surface_ownership`; then `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_research_mail.IsolatedImport` | 0 | PASS | 173 tests OK (3 integration-only skipped), then the research-mail flows import inactive into n8n 3.4.4 | true | - |
+| E29 | AC-0057 | W56 | automated | `main` `1f0d0a3fc`, 2026-12-11 | git grep | `git grep -n -E "python-version" -- .github/workflows`; `git log -- .github/workflows` | 0 | PASS | Five declarations, all `3.14.10`; `TRUSTED_PYTHON_PATH` used by the trusted jobs; last workflow change `45bd10605` | true | - |
+| E30 | AC-0057 | W56 | observation | GitHub `actions/python-versions`, 2026-12-11 KST, read-only | gh api | `versions-manifest.json` (Linux x64 entries); `releases` tags `3.14.11-*` and `3.15.3-*` | 0 | PASS | Manifest commit `b401df7cfbd4`; 3.14.11 and 3.15.3 stable with 22.04/24.04/26.04 x64 artifacts; published 2026-12-09 00:39:26 and 00:44:26 UTC; 168 h ends 2026-12-16 09:39:26 and 09:44:26 KST. Not adopted; no hosted job run on them | true | - |
+| E31 | AC-0046 | W45 | observation | n8n sandbox 1.17.0 images (`n8n-sandbox-service-api`, `-runner-dind`, `-sandbox`) with their pinned index digests; official release `service/v1.17.0` published 2026-11-30T13:14:28Z (GitHub releases, re-queried 2026-12-06); Docker Hub tag push 13:04:51–13:13:15Z | Python 3.12 | `python -m scripts.lib.supply_chain.release_age_gate --candidate <candidate>` at 2026-12-06T10:49Z and with `--now 2026-12-07T13:14:29Z` | 0 | PASS | All three WAIT now and PASS after the soak, `eligible_after` 2026-12-07T13:14:28Z (22:14 KST), matching the W3 wave row. The `latest_published_at` 2026-12-04T08:17:34Z in `release-lookups.json` belongs to the newer `service/v1.18.0`, not to the 1.17.0 target, so it does not move the sandbox gate to 12-11; the record is correct and unchanged | false | - |
+| E32 | AC-0046 | W45 | automated | Branch `feat/n8n-3.4.4-bundle` after merging `main` `17f02446d` (merge `99d26c369`, ledger rebind `9523fe49e`), 2026-12-09 | Python 3.12 (.venv) | `python3 scripts/validation/check-operations-catalog.py` | 1 | FAIL | `service-inventory-drift`: the n8n and n8n-worker Env cells of `m0021-local-docker-service-consolidation.md` still list `OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS`, which the 3.4.4 bundle removed | true | - |
+| E33 | AC-0046 | W45 | automated | Same branch after dropping that name from the two Env cells (owner: "추가 허용 (Recommended)") | Python 3.12 (.venv) | `python3 scripts/validation/check-operations-catalog.py` | 0 | PASS | operations-catalog PASS; `validate-docker-compose.sh`, `check-all-hardening.sh`, `check-supply-chain-policy.py --check` and `check-interface-policy.py` also exit 0 | true | E32 |
+| E34 | AC-0046 | W45 | automated | Same branch; `sync-update-ledger.sh --write` re-bound 7 rows (hash-only); upstream `n8nio/n8n:3.4.4` pinned by digest, throwaway containers | Python 3.12 (.venv) unittest, docker | `python3 -m unittest tests.lib.supply_chain.test_ledger_rebind tests.lib.supply_chain.test_update_gates tests.validation.test_sec01_version_contract tests.lib.supply_chain.test_local_image_tags tests.validation.test_n8n_research_mail tests.lib.gate.test_github_workflow_contract tests.lib.test_surface_ownership`; then `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_research_mail.IsolatedImport` | 0 | PASS | 173 tests OK (3 integration-only skipped), then the research-mail flows import inactive into n8n 3.4.4 | true | - |
 
 ##### Resolution Links
 
@@ -345,6 +364,9 @@ E04 resolves E03 with the same suite after the change. E02 stays a recorded non-
 
 ##### Remaining Conditions
 
+- 2026-12-10 (v18 priority, owner "v18 프롬프트에 작성된 내용들을 우선시"): **Neo4j** `5.26.34-community` with the new digest `0bf0ec1c…` from Renovate #1528 is UNBOUND_CURRENT_TARGET and BLOCKED for deployment until the exact artifact is verified; the earlier digest's evidence is not carried over. No `neo4j` container exists on HOME, so nothing runs the new digest; do not start or recreate it before that verification.
+- 2026-12-10: **W2** (#1496) stays draft until its window; the owner set it ("권장안대로") to 2026-12-11 04:35–06:20 KST after the nightly backup, one service at a time with its own backup and rollback. The 168-hour wait alone never merges it. **W1b** (#1495) carries kafka-exporter, pyroscope and registry in the same window; SearXNG left W1b and gets its own change after 2026-12-11 22:07 KST.
+- 2026-12-10: **W3** stays the n8n activation gate only: from 2026-12-11 17:19 KST, with a fresh backup, compatibility checks and the existing approval; a newer n8n release does not replace the approved 3.4.4 candidate.
 - n8n 3.4.4 (W3) waits until 12-11 17:19 KST and SearXNG until 12-11 22:07 KST.
 - W4 and W0a are applied (E07, E08). The next gate G0 is t1 at or after 2026-12-07 10:08 KST.
 - W3 isolated migration on real data ran with a `pg_dump` copy (E12): schema migration and workflow data PASS; start-up stops at the deployment-key check under a throwaway key, so readiness and credentials are confirmed only at the W3 live apply with the production key, after the n8n logical backup. Owner: remove the leftover volume with `docker volume rm dupg-mig-pgdata`.

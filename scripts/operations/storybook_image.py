@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build and verify the Storybook images from one committed revision.
 
-build   exports projects/storybook/nextjs at a commit with git archive, so the
+build   exports labs/storybook/nextjs at a commit with git archive, so the
         context holds committed files only, and builds the static origin
         hy-home/storybook:<commit> and the remote docs MCP
         hy-home/storybook-mcp:<commit> from that one context, with SBOM and max
@@ -31,7 +31,7 @@ import tarfile
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SOURCE = "projects/storybook/nextjs"
+SOURCE = "labs/storybook/nextjs"
 IMAGE = "hy-home/storybook"
 # Dockerfile target per image; None is the final (static) stage.
 IMAGES = {IMAGE: None, "hy-home/storybook-mcp": "mcp"}

@@ -685,6 +685,7 @@ parent_ids:
                     root,
                     "rev-list",
                     "--first-parent",
+                    f"--max-count={module.MAX_TOTAL_ENTRIES}",
                     git("rev-parse", "HEAD"),
                     byte_limit=module.MAX_TOTAL_ENTRIES * 65,
                 ),

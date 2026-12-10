@@ -1,13 +1,13 @@
 ---
 title: "독립 LAB 문서 정책"
-version: "1.2.0"
+version: "1.3.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-10"
 layer: "operations"
 ---
 
@@ -74,6 +74,7 @@ layer: "operations"
 | `0094-lakehouse.md` | lakehouse LAB 엔진의 identity 범위, 파괴적 유지보수, 테스트 데이터 분리와 HOME catalog endpoint 승인을 통제한다. |
 | `0097-superset.md` | Superset LAB의 native OIDC 로그인, role 부여, 자격 증명 처리와 HOME mng-pg endpoint 승인을 통제한다. |
 | `0107-lab-promotion.md` | LAB 구조, 승격 manifest, secret, 목적지 규칙, readiness 규칙과 host reserve를 정한다. |
+| `0101-storybook.md` | 공유 Storybook은 검토된 UI 구성요소의 정적 문서 origin이고, `storybook-mcp`는 같은 빌드의 manifest를 다른 워크스페이스의 Codex·Claude Code에 제공하는 원격 문서 MCP다. 소비자는 hy-home.doc |
 | `0108-kafka-cluster.md` | Kafka LAB의 cluster ID 분리, internal network, 데이터 경로와 승격 경계를 통제한다. |
 | `0109-opensearch-cluster.md` | OpenSearch LAB의 LAB secret·인증서, internal network, 데이터 경로와 승격 경계를 통제한다. |
 
@@ -99,6 +100,7 @@ layer: "operations"
 | [Lakehouse Operations Policy](0094-lakehouse.md) | `POL-0094` | lakehouse LAB 엔진의 identity 범위, 파괴적 유지보수, 테스트 데이터 분리와 HOME catalog endpoint 승인을 통제한다. |
 | [Superset Operations Policy](0097-superset.md) | `POL-0097` | Superset LAB의 native OIDC 로그인, role 부여, 자격 증명 처리와 HOME mng-pg endpoint 승인을 통제한다. |
 | [LAB Promotion Policy](0107-lab-promotion.md) | `POL-0107` | LAB 구조, 승격 manifest, secret, 목적지 규칙, readiness 규칙과 host reserve를 정한다. |
+| [Storybook LAB Operations Policy](0101-storybook.md) | `POL-0101` | 공유 Storybook은 검토된 UI 구성요소의 정적 문서 origin이고, `storybook-mcp`는 같은 빌드의 manifest를 다른 워크스페이스의 Codex·Claude Code에 제공하는 원격 문서 MCP다. 소비자는 hy-home.doc |
 | [Kafka Cluster LAB Operations Policy](0108-kafka-cluster.md) | `POL-0108` | Kafka LAB의 cluster ID 분리, internal network, 데이터 경로와 승격 경계를 통제한다. |
 | [OpenSearch Cluster LAB Operations Policy](0109-opensearch-cluster.md) | `POL-0109` | OpenSearch LAB의 LAB secret·인증서, internal network, 데이터 경로와 승격 경계를 통제한다. |
 

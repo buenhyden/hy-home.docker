@@ -28,9 +28,8 @@
   },
 
   "npm": {
-    "description": "Only the Storybook project (root and workspaces, lock at projects/storybook/nextjs/package-lock.json) and the OpsflowSmtp n8n node belong to Renovate npm; labs/** stays ignored",
+    "description": "Only the OpsflowSmtp n8n node belongs to Renovate npm; labs/** stays ignored, so the Storybook LAB (labs/storybook/nextjs, moved 2026-12-10) gets no automatic updates",
     "managerFilePatterns": [
-      "/^projects\\/storybook\\/nextjs\\/(?:packages\\/[^/]+\\/)?package\\.json$/",
       "/^infra\\/07-workflow\\/n8n\\/workloads\\/manifest-outbox-notifier\\/nodes\\/OpsflowSmtp\\/package\\.json$/"
     ]
   },
@@ -177,20 +176,6 @@
       "description": "Never automerge npm packages",
       "matchManagers": ["npm"],
       "automerge": false
-    },
-    {
-      "description": "Storybook: group minor and patch updates",
-      "matchManagers": ["npm"],
-      "matchFileNames": ["projects/storybook/nextjs/**"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "storybook-nextjs-minor-patch"
-    },
-    {
-      "description": "Storybook: typescript-eslint (via eslint-config-next) rejects TypeScript 7; the 7.0.2 bump broke the frontend lint twice. Lift once typescript-eslint supports it (typescript-eslint/typescript-eslint#10940)",
-      "matchManagers": ["npm"],
-      "matchFileNames": ["projects/storybook/nextjs/**"],
-      "matchPackageNames": ["typescript"],
-      "allowedVersions": "<7.0.0"
     },
     {
       "description": "OpsflowSmtp n8n-workflow must equal what the n8n image bundles, so it changes manually together with n8n",

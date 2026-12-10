@@ -1,6 +1,6 @@
 ---
 title: "연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송"
-version: "1.10.0"
+version: "1.13.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -38,7 +38,7 @@ updated: "2026-12-10"
 
 비활성 n8n 흐름 세 개와 원장 DDL입니다(SPEC-0276 TSK-0046 W59, 2026-12-09 소유자 결정).
 
-- **Gmail 라벨 수집**: 소유자가 직접 붙인 라벨(`hy-ingest-news`, `hy-ingest-devops`, `hy-ingest-business-idea`, `hy-ingest-infrastructure`)의 최근 2일 메일만 15분마다 읽어 Blog-data Gateway에 생산자 `gmail`로 제출합니다. 받은편지함 전체 조회·과거 소급은 없습니다. Gateway의 서명 대기열은 생산자별이라 이 보고서는 서명·Export 없이 검토 대기에서 멈춥니다. 메일만으로 게시 권한이 생기지 않습니다.
+- **Gmail 라벨 수집**(2026-12-10 소유자가 별도 업무로 확정, v18 G-GMAIL; 감사 당시의 Hermes 전용 접수와 별개인 Gmail 전용 생산자): 소유자가 직접 붙인 라벨(`hy-ingest-news`, `hy-ingest-devops`, `hy-ingest-business-idea`, `hy-ingest-infrastructure`)의 최근 2일 메일만 15분마다 읽어 Blog-data Gateway에 생산자 `gmail`로 제출합니다. 받은편지함 전체 조회·과거 소급은 없습니다. Gateway의 서명 대기열은 생산자별이라 이 보고서는 서명·Export 없이 검토 대기에서 멈춥니다. 메일만으로 게시 권한이 생기지 않습니다.
 - **보고서 이메일 발송**: 필수 Export가 모두 ACK된 보고서(`GET /v1/deliveries`, 스키마 7)를 job별로 소유자가 정한 수신자에게 등록된 SMTP로 보냅니다.
 
 | 결과 | Gmail 수집 처리 | 이메일 발송 처리 |
@@ -62,10 +62,11 @@ updated: "2026-12-10"
 ###### Structure
 <!-- core-payload-level:4 -->
 
-- [`gmail-ingestion.json`](gmail-ingestion.json): Gmail 라벨 수집 흐름(17 node, `active:false`).
+- [`gmail-ingestion.json`](gmail-ingestion.json): Gmail 라벨 수집 흐름(19 node, `active:false`). 라벨마다 최근 2일 메일 최대 100개를 목록으로 받아 라벨을 번갈아 섞고(round-robin), 원장이 이미 처리한 메일을 먼저 빼고(`Unseen Only`, Claim과 같은 조건) 남은 신규만 회차당 최대 10개, 300초 실행 예산 안에 들어가는 만큼(메일당 40초, 270초 전) claim합니다. 처리된 상위 메일이나 한 라벨의 메일이 다른 라벨의 신규 메일을 가리지 않습니다(v18 G-GMAIL). 라벨당 2일 안에 100개를 넘는 메일은 범위 밖이며 이 경우 오래된 쪽은 읽지 않습니다.
 - [`research-email-delivery.json`](research-email-delivery.json): 보고서 이메일 발송 흐름(23 node, `active:false`).
-- [`research-telegram-delivery.json`](research-telegram-delivery.json): job별 Telegram 발송 흐름(24 node, `active:false`). 이메일과 같은 원장·자체 커서(`telegram_channel`)·job별 chat(`telegram_destination`)을 쓰고, job마다 그 job의 bot node로만 보냅니다(뉴스·DevOps·사업 아이디어, bot 자격은 import 때 연결). `parse_mode`는 HTML이고 제목·URL의 `&`·`<`·`>`를 escape합니다(n8n은 비워 두면 Markdown을 강제해 `_`·`*`가 든 제목이 거절됩니다). 4,096자 안에서 줄 단위로 자릅니다. ok → `sent`, 400·401·403·404 → `failed`, 429·연결 전 실패 → `deferred`(3회째 `failed`), timeout·5xx·연결 끊김 → `unknown`(자동 재발송 없음). 한 채널의 실패는 다른 채널의 행을 건드리지 않습니다.
-- [`ledger.sql`](ledger.sql): mng-pg 전용 데이터베이스의 `research_mail` 스키마. 메시지는 `SHA-256('gmail:'||ID)`, 발신자 허용 목록은 소문자 주소의 SHA-256만 둡니다.
+- [`research-telegram-delivery.json`](research-telegram-delivery.json): job별 Telegram 발송 흐름(24 node, `active:false`). 이메일과 같은 원장·자체 커서(`telegram_channel`)·job별 chat(`telegram_destination`)을 쓰고, job마다 그 job의 bot node로만 보냅니다(뉴스·DevOps·사업 아이디어, bot 자격은 import 때 연결). `parse_mode`는 HTML이고 제목·URL의 `&`·`<`·`>`를 escape합니다(n8n은 비워 두면 Markdown을 강제해 `_`·`*`가 든 제목이 거절됩니다). 4,096자 안에서 줄 단위로 자르고, 끝 줄에 `전체 N건 중 M건 표시: K건 생략, E건 제외(제목 없음)`을 정확한 수로 적습니다(이메일은 50건 상한에 같은 형식). ok → `sent`(영수증 `telegram:<message_id>`), 400·401·403·404 → `failed`, 429 → `deferred`이고 Telegram이 알려 준 `retry after N`초를 줄이지 않고 그대로 `next_attempt_at`에 저장(값이 없을 때만 600초, 사유 `telegram_429_estimated`; 시도 실패로 세지 않음), 연결 전 실패 → `deferred`(3회째 `failed`), timeout·5xx·연결 끊김 → `unknown`(자동 재발송 없음). `migrate_to_chat_id`가 와도 허용 chat을 자동으로 바꾸지 않고(400 → `failed`), `allow_paid_broadcast`는 보내지 않습니다. 한 채널의 실패는 다른 채널의 행을 건드리지 않습니다.
+- [`ledger.sql`](ledger.sql): mng-pg 전용 데이터베이스의 `research_mail` 스키마. 메시지는 `SHA-256('gmail:'||ID)`, 발신자 허용 목록은 소문자 주소의 SHA-256만 둡니다. 발송 원장의 `sent_at`은 제공자 **수락** 시각이고, `provider_receipt_ref`(`smtp:<messageId의 SHA-256>` 또는 `telegram:<message_id>`), `next_attempt_at`(deferred의 가장 이른 재시도), `delivery_confirmed_at`·`delivery_evidence_ref`(운영자 대사로만 기록하는 실제 도착)가 있습니다(v18 D-DELIVERY, 추가형 이행; 이전 행은 NULL로 둠).
+- [`generate_flows.py`](generate_flows.py): 세 JSON의 유일한 원본. JSON을 직접 고치지 않고 `python3 generate_flows.py`로 다시 만듭니다. 시험이 커밋된 JSON과 생성 결과의 바이트 일치를 확인합니다.
 - [`test_n8n_research_mail.py`](../../../../../tests/validation/test_n8n_research_mail.py): 정적 계약·Code node 로직·격리 시험.
 
 ##### Interfaces
@@ -205,7 +206,7 @@ HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_research_mail
 ###### Observability and Recovery
 <!-- core-payload-level:4 -->
 
-등록 전에는 관측 대상이 없습니다. 등록 뒤에는 원장의 `unknown`·`failed`·`not_configured` 행이 운영자 확인 대상입니다. 세대를 올리지 않아도 `executionTimeout`(300초)보다 오래 `sending`인 행은 실행이 중단된 것이므로 주기적으로 찾아 제공자 기록과 대조한 뒤 `unknown`으로 바꿉니다. 자동 재전송은 없습니다.
+등록 전에는 관측 대상이 없습니다. 등록 뒤에는 원장의 `unknown`·`failed`·`not_configured` 행과 `next_attempt_at`이 먼 `deferred` 행이 운영자 확인 대상입니다. 실행은 300초 제한 안에서 180초가 지나면 새 발송을 시작하지 않고 남은 건을 다음 실행으로 미룹니다(`time_budget`). n8n 3.4.4의 Nodemailer 10.1.4는 자체 제한(연결 120초·인사 30초·소켓 600초)을 쓰므로 실행 제한에 걸린 발송은 미발송으로 보지 않고 아래처럼 `unknown`으로 대사합니다. 세대를 올리지 않아도 `executionTimeout`(300초)보다 오래 `sending`인 행은 실행이 중단된 것이므로 주기적으로 찾아 제공자 기록과 대조한 뒤 `unknown`으로 바꿉니다. 자동 재전송은 없습니다.
 
 ```sql
 SELECT l.channel, l.report_id::text AS report_id, l.delivery_seq, l.intent_at FROM research_mail.delivery_ledger l WHERE l.state = 'sending' AND l.intent_at < now() - interval '300 seconds' ORDER BY l.intent_at;
@@ -213,6 +214,14 @@ SELECT l.channel, l.report_id::text AS report_id, l.delivery_seq, l.intent_at FR
 
 ```sql
 UPDATE research_mail.delivery_ledger l SET state = 'unknown', reason = 'execution_timeout', updated_at = now() WHERE l.state = 'sending' AND l.intent_at < now() - interval '300 seconds' RETURNING l.channel, l.report_id::text AS report_id, l.state;
+```
+
+다음 재시도가 미래인 `deferred` 행은 커서를 잡지 않으므로, 대기 행 10개가 Gateway 첫 페이지를 채워 새 보고서를 가리지 않습니다. 커서 뒤로 지나간 그런 행은 기한이 되면 원장에서 직접 회차당 최대 5건 다시 가져와 Gateway 재확인을 거칩니다. `Record Send`는 그 행을 `sending`으로 바꾼 실행의 generation일 때만 기록하므로, 복원 뒤 이전 세대 실행의 늦은 응답이 새 실행의 행을 덮어쓰지 않습니다.
+
+실제 도착은 자동으로 기록하지 않습니다. 운영자가 수신을 확인한 경우에만 그 근거 참조(본문·주소 없이)와 함께 적습니다.
+
+```sql
+UPDATE research_mail.delivery_ledger SET delivery_confirmed_at = now(), delivery_evidence_ref = '<evidence-ref>', updated_at = now() WHERE channel = '<email|telegram>' AND report_id = '<report_id>' AND state = 'sent' RETURNING channel, report_id::text, provider_receipt_ref;
 ```
 
 ## 적용과 확인

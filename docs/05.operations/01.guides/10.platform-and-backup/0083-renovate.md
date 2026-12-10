@@ -1,13 +1,13 @@
 ---
 title: "Renovate Guide"
-version: "1.0.1"
+version: "1.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-10"
 layer: "operations"
 artifact_id: "GDE-0083"
 parent_ids:
@@ -90,7 +90,7 @@ request를 생성하거나 갱신할 수 있다.
 
 `renovate.json5`는 `docker-compose`, `dockerfile`, `github-actions`, `custom.regex`, `pip_requirements`, `npm` manager만 켠다.
 `docker-compose` manager는 `infra/` 아래의 모든 `docker-compose*.yml`·`compose*.yml`을, `pip_requirements`는 `infra/` 아래의
-`requirements.txt`만, `npm`은 Storybook 프로젝트(`projects/storybook/nextjs`와 workspace)와 OpsflowSmtp 노드 `package.json`만 추적하며 `labs/**`, `docs/98.archive/**`, `**/fixtures/**`는 `ignorePaths`로 제외한다. 추적 목록은
+`requirements.txt`만, `npm`은 OpsflowSmtp 노드 `package.json`만 추적하며(Storybook은 2026-12-10 LAB `labs/storybook`으로 옮겨 자동 업데이트 대상이 아니다) `labs/**`, `docs/98.archive/**`, `**/fixtures/**`는 `ignorePaths`로 제외한다. 추적 목록은
 [renovate.json5](../../../../renovate.json5)가 소유한다.
 
 `POL-0086`은 manager, release age, security update, automerge, updater
