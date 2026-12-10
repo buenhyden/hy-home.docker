@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.64.0
+version: 0.65.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -125,6 +125,7 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W59 | D-N8N for the v15 prompt: an inactive Gmail label ingestion (`gmail.readonly`, producer `gmail`) and an inactive research report email delivery over the registered SMTP with a definite-failure fallback, an inactive per-job Telegram delivery on the same ledger, their ledger DDL and tests; production steps after W3 | W49 | TSK-0046 | `infra/07-workflow/n8n/workloads/research-mail/`, `tests/validation/test_n8n_research_mail.py`, the workflow contract and its test, `01.tasks/tsk-0046-d-n8n.md` | AC-0060 | C-60 |
 | W60 | Host ownership realignment: status audit, ownership matrix, Hermes-only ingest with the Publisher off, document corrections; then Attester notes, delivery cutover runbook, integrated metrics and handoffs | W55, W59 | TSK-0053 | `hermes-blog-ingestion/deploy/route-producers.json`, its `test_route_producers.py` and README, `deploy/update-hermes-plugin.sh`, `01.tasks/tsk-0053-host-ownership-realignment.md` | AC-0061 | C-61 |
 | W61 | D-CLIENT stage 2 (v18): single search provider policy with invariant tests, the Windows client ledger brought to current evidence, and the Windows recovery work order for the 2026-12-10 failures | W50, W60 | TSK-0047 | `infra/09-platform-ops/service-integration/search-provider-policy.json`, `interface-policy.json`, `tests/lib/ops/test_agent_service_call.py`, `01.tasks/tsk-0047-d-client.md` | AC-0062 | C-62 |
+| W62 | D-AGENT (v18): the helper consumes the search provider policy: ledger planned fields and states, refund only on proof of no send, rate-limit hold, step 2a/2b budgets | W51, W61 | TSK-0048 | `scripts/lib/ops/agent_service_call.py`, `tests/lib/ops/test_agent_service_call.py`, `search-provider-policy.json`, `01.tasks/tsk-0048-d-agent.md` | AC-0063 | C-63 |
 
 ##### Dependency Edges
 

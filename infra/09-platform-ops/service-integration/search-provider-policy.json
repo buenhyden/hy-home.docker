@@ -150,7 +150,7 @@
     "parallel": "UNALLOCATED until the account and its consumers are verified"
   },
   "ledger": {
-    "existing": "helper budget JSON with limit, used, exhausted, calls; reserve before the call under a directory lock",
+    "existing": "helper budget JSON with account, unit, policy_version, period_start, period_end, limit, used, exhausted, calls (and not_before after a 429); reserve before the call under a directory lock, atomic replace",
     "planned_fields": [
       "account",
       "unit",
@@ -172,6 +172,6 @@
       "detect corrupt files, wrong types, negative values, period mismatch and time going backwards, and then refuse new external calls",
       "never record the query text, a secret or a mail body"
     ],
-    "status": "PLANNED_OUTPUT for D-AGENT (helper) and D-N8N (Data Table); the fields do not exist yet"
+    "status": "Helper (D-AGENT, TSK-0048): implemented in agent_service_call.Budget for the Firecrawl cloud share; owners recreate their budget files in this format. n8n Data Table (D-N8N): PLANNED_OUTPUT."
   }
 }
