@@ -58198,9 +58198,9 @@
         "task": "SPEC-0212-TSK-0052",
         "reviewed_at": "2026-11-27T12:45:00+00:00",
         "reviewed_subject": {
-          "declaration": "hy/loki:3.7.10-seaweedfs",
-          "source_input_sha256": "9c0e2e2a44b5c56d3be7ea3e73f3da34d10cd163e47571245848c9f6899f7eba",
-          "assessment_version": "3.7.10",
+          "declaration": "hy/loki:3.7.11-seaweedfs",
+          "source_input_sha256": "8fc79733f14ae63186a9c6a34540399999b87cd9c63ae988b7fa0fca4dda0945",
+          "assessment_version": "3.7.11",
           "version_binding_note": "Use this named component/source binding, not an unrelated candidate or base-image receipt; runtime contents were not newly inspected."
         },
         "security_applicability": "NOT_AFFECTED",
