@@ -1,6 +1,6 @@
 ---
 title: "D-CLIENT Windows Client Task"
-version: "0.2.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-10"
+updated: "2026-12-11"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0047"
 parent_ids:
@@ -151,7 +151,7 @@ PLANNED_OUTPUT `infra/09-platform-ops/service-integration/search-provider-policy
 - Firecrawl cloud shares: Hermes 400, OpenClaw 200, n8n 150, agents pooled 50 (one pool across both hosts), 100 unallocated; 90 % is applied once at the account cap. The n8n draft (#1508) already uses 150, not 400.
 - Time: one absolute 50-second deadline, 12/14/8/8 (Tavily and Exa share 8)/6 seconds plus 2 for control; a step that cannot finish does not start; `DEADLINE_EXCEEDED` is not an availability failure. Collection keeps its own scrape 75-second gate and 80-second client deadline.
 - Retry: one logical call per step; `Retry-After` as seconds or an HTTP-date; the gate's internal wait cap is 3,600 seconds and a longer origin value is kept as a persisted not-before; a defaulted wait is marked estimated. The Hermes webhook submission may repeat the same bytes with the same idempotency key.
-- Ledger: `RESERVED`, `CONFIRMED`, `UNKNOWN` per request, account and real billing period, request and operation ids, maximum cost; UNKNOWN is never refunded or resent. These fields are PLANNED_OUTPUT for D-AGENT and D-N8N.
+- Ledger: `RESERVED`, `CONFIRMED`, `UNKNOWN` per request, account and real billing period, request and operation ids, maximum cost; UNKNOWN is never refunded or resent. These fields were PLANNED_OUTPUT for D-AGENT and D-N8N. Current state (2026-12-10, v4 §9): the D-AGENT helper ledger is done (#1599, Firecrawl 2a/2b only: atomic reserve, settle and `UNKNOWN`); the n8n Data Table ledger and the #1508 consumer path stay open under D-N8N; handing the old budget file over to the new format and checking the real account stay open.
 
 Superseded in the stage 1 text above (kept as history): decision 7's 80 % line and the 800-of-1,000 framing; work order item 5's 15/10/10/10+5 split; item 6's blanket "no automatic retry" (now distinguishes the idempotent Hermes submission); item 7's optional cloud step after an upstream challenge or a 499 (never, per the helper set); item 8's 80 % guard and its plain 402 rule.
 
@@ -171,6 +171,42 @@ The 2026-12-10 06:40, 07:00 and 07:20 KST runs sent nothing to Linux; the causes
 - T02 to T04 implementation: D-AGENT extends the helper ledger (planned fields, real periods, cross-host shares, atomic persistence, `Retry-After` HTTP-date and not-before) and D-N8N consumes the same policy in its Data Table; neither builds its own fallback.
 - T05: blocked until H-PRODUCER delivers the install-switch receipt and the move manifest; the producer files stay on Linux until then (TSK-0053 C).
 - Provider calls and account checks: none ran from Linux; the one real call per provider (decision L) runs only after the account is verified within the 90 % cap.
+
+###### Host naming phase 1 (llm-wiki v6.11 P12-T05, D11, 2026-12-11)
+
+The owner-approved names are A = HyHome Windows .22 and B = HyHomeLinux Linux .13 (D11; the reverse `package_alias` mapping is retired). Phase 1 changes the machine policies, their checkers and the policy that defines the vocabulary, in one revision (E14–E16):
+
+- `interface-policy.json` schema 3: `hosts` and `host_identity` use the canonical keys without `package_alias`; every standalone host letter in its text is swapped by meaning (the file used A = Linux .13 throughout); `b_access` is renamed `a_access`; client host fields follow; client IDs (`CL-HERMES-B` active on A, `CL-HERMES-A` retired on B), principals, secret references, endpoints, IPs and ports do not change. Binding profiles become `windows-a-lan` and `linux-b-host`.
+- The Wiki `access-policy.json`: route `from` and principal `hosts` swap by meaning (the provisioner and Wiki services on B, Hermes and OpenClaw principals on A); `client-hermes-a` keeps its name.
+- `check-interface-policy.py` requires A = `windows-192.168.0.22` and B = `linux-192.168.0.13` and refuses `package_alias`; `check-wiki-access.py` keeps its rules with the letters swapped (A principals read only, jobs and admin stay B-only, only the provisioner on B manages).
+- POL-0111 and the service-integration README follow, with a legend; `b-acceptance.ps1` keeps its file name until its Windows user renames it.
+
+Not in phase 1: phase 2, the current operations documents and READMEs outside this policy (about 250 mentions in about 80 files, by meaning); phase 3, consumers in other repositories (Blog, k8s, the Wiki) and the Windows script name, by their owners. Task history keeps its original lettering.
+
+###### v19 D-FIRE recheck (2026-12-11)
+
+TSK-0034 and TSK-0050 are completed and reused; only the differences found against v19 prompt 02 are recorded here (E17, E18):
+
+- T01, T02: NO_CHANGE. `firecrawl-api` and `firecrawl-gate` run `2.11.162-local` (image IDs `561df409d658`, `aeecba69b8d7`) as recorded. The gate routes only search, scrape, map and crawl plus the caller's own crawl status and delete; it limits formats to markdown, html, rawHtml and links (no screenshots or actions), allows `proxy` only `auto` or `basic` (no stealth), forces TLS verification and no cache. The binding's operations and deadlines (search 12, scrape 75, map 35, crawl 15, status 10 s) match the code.
+- T03: CHANGE. The `firecrawl-gate.web` and `crawl4ai-gate.crawl` bindings named Hermes, OpenClaw and n8n but not the four agent consumers that hold gate credentials (TSK-0048 E14). They are added as callers with their real state (native calls `NOT_RUN`, one curl `IMPLEMENTED_UNVERIFIED`); listing them is not credential delivery or acceptance.
+- T04 to T06: NO_CHANGE here. Search-quality fixtures and the provider chain stay with D-CLIENT and the search policy 1.0.0; throughput and resource settings stay with D-TUNE (seven recreates in TSK-0045 E18 reused); the error classes and receipt reconciliation are as accepted in TSK-0050 (E26 resolution kept).
+- T07: bounded multi-page load and test cleanup to D-TUNE; local image scan to D-UPGRADE. The binding change is announced to D-N8N, D-AGENT and D-OBS through this ledger.
+
+###### v19 D-WLAN recheck (2026-12-11)
+
+TSK-0038 and TSK-0051 are completed and reused (Windows 70 PASS rows, DNS, CA, the Receiver signal of TSK-0053 E30, the `hermes` 8889 status 200 after the E32 refusal). No route, CA or credential changed since, so no row is retested (E19):
+
+- T01: the LAN listeners on Linux .13 are Traefik 80/443 (also on .14), Loki 3100, Tempo 3200, Alloy 4317, 4318 and 4322, `mng-valkey` 26379, the LAN DNS 53, SSH 22, and hy-home.k8s 6443, 10250 and 6550. Every one but 6550 is a policy interface or an `outside_owner` row. LAB not running is not a fault.
+- T03: Linux .13 Claude/Codex and Windows .22 program needs stay separate rows in `clients`; the 16 native rows stay `NOT_RUN` (D-AGENT). Natural Hermes runs and report paths stay with D-CLIENT and the producer owner; a consumer error that never reaches .13 is not a Traefik fault.
+- T04 handoff to D-TRAEFIK (the single writer of the network policy): add `192.168.0.13:6550` (k3d API used by OpenBao, hy-home.k8s, `0096-k8s-integration`) to `outside_owner`; replace the POL-0111 counts (91 services, 36 label routers, 7 file routers, 152 interfaces) with the current 89, 34, 9 and 150 or with the checker's own report; the BLOG-RECEIVER-SIGNAL-H01 row is already live (`8ae45e77a`), with the token rotation at the BlogReceiverSvc switch and the first natural Export remaining.
+
+###### v19 D-WDB recheck (2026-12-11)
+
+TSK-0040 is completed and reused: DB-A01 (`win_opsflow_reader` on dev-pg `opsflow_dev`, schema `ops_flow`) and DB-A02 (`win_ops_reader` on seven mng-pg databases, `keycloak` refused) over the owner's SSH tunnel, the PUBLIC and TEMP revokes, connection limits 10 and 5, and the 2026-12-06 rotation (E10 to E13, E22, E24). No new program needs a database, so T03 does not open (E20).
+
+- T01: CHANGE. The `mng-pg.read` binding named both servers. It is split into `mng-pg.read` (127.0.0.1:25432, `win_ops_reader`, its seven databases) and `dev-pg.read` (127.0.0.1:25433, `win_opsflow_reader`, `opsflow_dev`/`ops_flow`), each with its own secret path, provision job, rotation runbook (RUN-0028, RUN-0100), connection limit and refusal scope. The `mng-pg.read` id is kept for the management server, so no consumer id breaks.
+- T02: `pg_stat_ssl` false over the tunnel is expected (SSH carries the encryption). `deadline_s` stays `UNVERIFIED`: the pgJDBC defaults are a 10-second connect timeout and no socket timeout, and the operator's DBeaver settings were not read. No grant is widened and no account is issued.
+- T04: the network texts that still ask for a database TCP exposure go to D-TRAEFIK with the SSH decision.
 
 ###### Lifecycle Events
 
@@ -201,6 +237,16 @@ The 2026-12-10 06:40, 07:00 and 07:20 KST runs sent nothing to Linux; the causes
 | E08 | AC-0062 | W61 | automated | Branch `feat/d-client-v18-policy` from `main` `057662f5e`, 2026-12-10 | Python 3.12 (.venv), ruff | `python -m unittest tests.lib.ops.test_agent_service_call` | 0 | PASS | 25 tests OK, 5 new in `SearchProviderPolicy`: order and branches, helper `FALLBACK_OUTCOMES` equal to step 2a and free of `UNKNOWN_OUTCOME` and `RATE_LIMITED`, 50-second budget, 90 % integer caps, Firecrawl shares 800 plus 100 unallocated equal to the 900 cap | true | - |
 | E09 | AC-0062 | W61 | automated | Same branch | Python 3.12 (.venv) | `check-interface-policy.py` | 0 | PASS | 0 violations after `CL-HERMES-B` webhook and Firecrawl uses moved from `NOT_RUN` to `VERIFIED` with TSK-0036 E32, E61, E66 and TSK-0053, and the 2026-12-10 Windows failure named in its program text | true | - |
 | E10 | AC-0062 | W61 | observation | Source at `main` `057662f5e` and draft branch `feat/d-n8n-stage1`, 2026-12-10, read-only | git | `git show` of the helper and of `search-tools/firecrawl-collect.json` | 0 | PASS | Helper `FALLBACK_OUTCOMES` is the three availability outcomes and its budget `limit` is the final share (no extra margin); the n8n draft sets `CLOUD_CREDIT_LIMIT = 150`, the n8n share, not 400 | false | - |
+| E11 | AC-0062 | W61 | automated | Branch `feat/service-bindings` (v4 §5.1), test written before the checker change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_interface_policy` | 1 | FAIL | RED: the new binding test fails without `check_bindings` | true | - |
+| E12 | AC-0062 | W61 | automated | Same branch after the checker change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_interface_policy` | 0 | PASS | GREEN: duplicate ids, a non `<service>.<operation>` id, unknown interfaces, an unknown deployment kind or data class, missing endpoints or sections and a `secret_ref` that is not a `secrets/` path, `external:` owner or `none` are each reported | true | - |
+| E13 | AC-0062 | W61 | automated | Same branch; `interface-policy.json` schema 2 | Python 3.12 | `python scripts/validation/check-interface-policy.py` | 0 | PASS | 11 bindings (SearXNG search, Firecrawl v2, Crawl4AI crawl, Hermes ingest webhook, Export read and ACK, receiver signal, Qdrant vault-notes, mng-valkey for Argo CD, PostgreSQL read over SSH, research delivery) with endpoint profiles by caller; values not confirmed in this repository are `UNVERIFIED`. Corrected with them: the SearXNG row's budgets (hermes 7, openclaw 4, pooled agents 4 per minute, from `searxng_gate.py`) and consumers, and the Export read/ACK consumer (the blog-data receiver on .22, not a Gateway). Static only: no client call is observed by this | true | - |
+| E14 | AC-0062 | W61 | automated | Branch `feat/host-canonical-names`, tests written before the checker and data change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_interface_policy tests.validation.test_wiki_access` | 1 | FAIL | RED: 6 failures and 1 error (canonical identity, `a_access`, swapped Wiki letters) | true | - |
+| E15 | AC-0062 | W61 | automated | Same branch after the change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_interface_policy tests.validation.test_wiki_access` | 0 | PASS | GREEN, including the stable-identifier test (client IDs keep their letters; `CL-HERMES-B` on A, `CL-HERMES-A` on B; no `b_access` left) | true | E14 |
+| E16 | AC-0062 | W61 | automated | Same branch | Python 3.12; the Wiki and interface suites | `check-interface-policy.py`; `check-wiki-access.py`; `check-wiki-consumer.py`; `python -m unittest` of the eight `test_wiki_*`, `test_interface_policy` and `test_opsflow_e2e_acceptance` modules | 0 | PASS | 0 violations in each checker; 114 tests OK (15 skipped). Static only: no endpoint, credential or service changes, so nothing runs differently | true | - |
+| E17 | AC-0062 | W61 | observation | `main` `62942ce65`, Linux .13, 2026-12-11 02:00 KST, read-only | docker inspect; grep of `firecrawl_gate.py` | `docker inspect firecrawl-api firecrawl-gate`; gate constants `OPERATIONS`, `FORMATS`, `DEADLINES`, the `proxy` choice | 0 | PASS | Images as recorded; routed operations, formats, proxy choices and deadlines match the binding; cloud-only stealth, screenshots and actions are refused at input | true | - |
+| E18 | AC-0062 | W61 | automated | Branch `fix/v19-d-fire-bindings` | Python 3.12 | `python scripts/validation/check-interface-policy.py`; `python -m unittest tests.validation.test_interface_policy` | 0 | PASS | Agent callers added to two bindings; 0 violations; tests OK. Static only | true | - |
+| E19 | AC-0062 | W61 | observation | Linux .13, 2026-12-11 02:10 KST, read-only | ss; git grep | `ss -Hltn` (LAN and wildcard listeners); policy `/port/` interfaces and `outside_owner` | 0 | PASS | All LAN listeners map to a policy row except `192.168.0.13:6550` (k3d API), handed to D-TRAEFIK; no Windows row retested because nothing they depend on changed | true | - |
+| E20 | AC-0062 | W61 | automated | Branch `fix/v19-d-fire-bindings` | Python 3.12 | `python scripts/validation/check-interface-policy.py`; `python -m unittest tests.validation.test_interface_policy` | 0 | PASS | 12 bindings, `mng-pg.read` and `dev-pg.read` separate; 0 violations; tests OK. Static only: no database or tunnel touched | true | - |
 
 ##### Resolution Links
 

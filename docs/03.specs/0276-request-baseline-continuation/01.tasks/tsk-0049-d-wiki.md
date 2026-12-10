@@ -1,6 +1,6 @@
 ---
 title: "D-WIKI Shared Provision Intake Task"
-version: "0.5.0"
+version: "0.6.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-10"
+updated: "2026-12-11"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0049"
 parent_ids:
@@ -96,6 +96,21 @@ No item is RECEIVED or AMBIGUOUS, so nothing is issued or prepared as a draft (n
 - **Qdrant token guards (T03, v18 R17-W01):** Qdrant `v1.20.2` runs with `QDRANT__SERVICE__JWT_RBAC=true`. The access policy now also requires an explicit access claim on every Wiki token, lists `manage`, `create_collection` and `alias` as grants the app never gets, and names `qdrant_read_only_api_key` as the global Prometheus scrape key that reads every collection and is never a Wiki credential. `check-wiki-access.py` refuses a policy that drops either rule. The existing principal check already limits grants to `r` on the alias and `rw` on the generation collection; tokens are minted by the owner on server A, so no minting code changed.
 - **Not done here (by design):** no DB, role, key or collection is issued, no route or dispatch is enabled, and NotebookLM stays manual.
 
+###### llm-wiki v6.11 P12-T01 delta (2026-12-11)
+
+Package `llm-wiki-v6_11` P12-T01 6.11.0 (audit `af952b637`) against `main` `bab9b0033` on Linux .13. The accepted survey (SPEC-0274 TSK-0010, completed) is reused and not edited; only the change since it is recorded here (E06).
+
+- Preparation schemas and helpers: REUSE_ACCEPTED. 33 tests pass again; Wiki access and consumer checks report 0 violations. This is preparation, not a Wiki app or service.
+- W-DATA, W-INDEX, W-OPS: NO_CHANGE, blocked on the Wiki owner. `NOT_RECEIVED`; 10 resources (3 confirmed), 17 planned outputs; nothing issued.
+- Receiver run signal ledger row: CHANGE. `BLOG-RECEIVER-SIGNAL-H01` in `interface-policy.json` still said nothing was applied; the signal is live since 2026-12-10 00:42 KST (TSK-0053 E28, E30) and arrives every 15 minutes (E06). The row is corrected without redeploying anything. It is the Receiver signal, not a Wiki signal or a natural Export.
+- Receiver stale alert: CHANGE handed to P12-T04. The rule is 26 h with `for: 30m`; Q001 and Q002 approve 1 h and 5 m. The rule, its tests and the operations text change together there.
+- OTLP ports 4317–4323: NO_CHANGE. 4317/4318 general OTLP, 4319 k6, 4320 Hermes, 4321 OpenClaw, 4322 hy-home.k8s, 4323 Receiver. 4324 is unused and not reserved; a Wiki path follows W-OPS through NET-W01/02.
+- Host naming: NO_CHANGE here. `hosts.A` is Linux .13 and `hosts.B` Windows .22 with `package_alias` reversed; the owner's names are A = Windows .22 and B = Linux .13. The checker keeps checking alias permutation, keys and IPs. The approved naming migration stays with NET-W01 and renames no `CL-HERMES-B`, `CL-HERMES-A` (retired) or `client-hermes-a`.
+- Shared stores: REUSE_ACCEPTED. `mng-pg` and `dev-pg` 18.7, Qdrant 1.20.2, Valkey 9.2.1, `kafka-1` cp-kafka 8.4.1 as one KRaft broker and controller with replication 1 and PLAINTEXT listeners, Kafbat UI 1.5.1. No Memgraph source or container exists (not built). Kafka stays `NOT_SELECTED`.
+- Storage and scratch: NO_CHANGE. Host `/tmp` is a 6 GiB tmpfs (TSK-0041 E19); container `/tmp` is per service (Qdrant has its own tmpfs, n8n none), so a Wiki scratch limit is a W-OPS input. HDD `sdb` limits and KEEP_HDD stay.
+- Public search: REUSE_ACCEPTED. `search-provider-policy.json` 1.0.0 and the Firecrawl ledger (#1599) are the single path; external accounts are `UNVERIFIED`, so external steps are `NOT_READY`; not applied to Claude or Codex model APIs. The SearXNG step is 12 s in the policy and 15 s in the gate: open with D-TUNE and NET-W01 (package G611-05).
+- Storybook: REUSE_ACCEPTED. HOME retired and LAB stopped (#1601, AC-0064); a Wiki Next.js UI does not restore the HOME route or the deleted MCP client.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -119,6 +134,7 @@ No item is RECEIVED or AMBIGUOUS, so nothing is issued or prepared as a draft (n
 | E03 | AC-0053 | W52 | observation | HOME dev-pg, Alloy config, n8n DB, 2026-12-06 | psql (read-only), grep | `select datname … like '%wiki%'`; `select rolname … like '%wiki%'`; receiver ports in `config.home.alloy`; `select name, active from workflow_entity where name ilike '%wiki%'` | 0 | PASS | no Wiki DB, role or running workflow; OTLP ports 4317–4322 in use | true | - |
 | E04 | AC-0053 | W52 | automated | The two new token-rule tests against `main` (`336b2c6ca`) | Python 3.12 unittest | `python -m unittest tests.validation.test_wiki_access` | 1 | FAIL | Witnessed RED: the access-claim and forbidden-grant refusals were not raised | true | - |
 | E05 | AC-0053 | W52 | automated | Branch `feat/d-wiki-v18-qdrant-claims` | Python 3.12 unittest | `python -m unittest tests.validation.test_wiki_access` | 0 | PASS | Tests OK (1 skipped as before); `check-wiki-access.py` 9 principals, 0 violations; `check-wiki-consumer.py` 10 resources, 17 planned outputs, 0 violations | true | E04 |
+| E06 | AC-0053 | W52 | observation | `main` `bab9b0033`, Linux .13, 2026-12-11 00:10–00:30 KST, read-only | Python 3 (.venv) unittest and checkers; Prometheus query API; docker ps, inspect, port; git grep | `python -m unittest tests.lib.ops.test_wiki_preparation tests.validation.test_wiki_preparation_contracts`; `check-wiki-access.py`; `check-wiki-consumer.py`; `count_over_time(blog_receiver_last_outcome[1h])` and `[6h]`; `max(last_over_time(blog_receiver_last_success_timestamp_seconds[3d]))` | 0 | PASS | 33 tests OK; access 0 and consumer 0 violations; receiver samples 4 in 1 h and 24 in 6 h, last success 00:12:02 KST; ports and stores as listed in the v6.11 delta. Observed and static only: no Wiki app, allocation or synthetic job | true | - |
 
 ##### Resolution Links
 

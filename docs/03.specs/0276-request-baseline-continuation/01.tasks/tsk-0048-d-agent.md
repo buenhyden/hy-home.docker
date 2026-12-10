@@ -1,6 +1,6 @@
 ---
 title: "D-AGENT Claude Code and Codex Access Task"
-version: "0.2.0"
+version: "0.2.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -270,7 +270,7 @@ Windows work order (owner and the Windows agent):
 ##### Blockers and Decisions
 
 - **Decided (J):** the SearXNG agent pool, 7:4:4; apply PR #1512 after 2026-12-07 10:08 KST with owner approval; tell Hermes first.
-- **Decided (K):** one shared Firecrawl free-plan key, 150 credits per client budget, monthly owner reset.
+- **Decided (K):** one shared Firecrawl free-plan key, 150 credits per client budget, monthly owner reset. Corrected 2026-12-10 (v4 §9, TSK-0047 decision 7): 150 is the n8n share only; the agents on both hosts share one pooled 50 (never 50 per host, never 150 per client), Hermes 400 and OpenClaw 200. Per `search-provider-policy.json` 1.0.0 the cloud keys have no Compose consumer; the helper implements Firecrawl 2a/2b, n8n's search workflow is #1508 (open), and the Windows search order belongs to the installed Hermes/OpenClaw extension points, so the earlier "Tavily/Exa/Parallel are n8n orchestration" and "Windows-only credential" wording is history.
 - **Fallback key handling (2026-12-06):** the owner obtained the Firecrawl cloud, Tavily, Exa and Parallel API keys; their values were never read here. No Compose service uses them and the self-hosted gate never calls the cloud (POL-0113-R3/R6), so they stay out of `.env`, `.env.example` and `secrets/`; the owner stated they were removed from `.env` on Linux the same day. They are client-held credentials, like the agent credentials above and the Hermes Firecrawl token (only the gate's hash list, AI-021, is cataloged), so the secret catalog and the public registry get no rows: the catalog mirrors this host's `secrets/` and `.env` metadata only. On Linux only the Firecrawl cloud key returns: in the agent credential file `$HOME/.config/hy-home/agent-credentials/firecrawl-cloud.key` (mode 0600, read through `--cloud-credential-file`, created after the D-STORAGE t1 with the other stage-2 credentials) and as an owner-created n8n credential (D-N8N stage 2). Tavily, Exa and Parallel are Windows-only: Hermes and OpenClaw hold them in their own credential store (D-CLIENT).
 - **Owner decision:** Firecrawl and Crawl4AI scopes for agents (proposal: Firecrawl `search`, `scrape`, `map`, no crawl jobs; Crawl4AI `static` only).
 - **Owner run:** the stage-2 credential commands and Windows delivery.

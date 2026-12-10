@@ -1,6 +1,6 @@
 ---
 title: "D-STORAGE Dataset Placement Task"
-version: "0.7.0"
+version: "0.9.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-10"
+updated: "2026-12-11"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0041"
 parent_ids:
@@ -158,6 +158,20 @@ Steps 0 to 6 of the checklist ran on 2026-12-07 with the owner's approval of the
 - **Consequences:** the W2 placement gate is satisfied; its date gate (2026-12-09 02:49 KST) remains. D-TUNE proposals 3 and 4 proceed with the HDD values `random_page_cost` 4 and `effective_io_concurrency` 16 (TSK-0045).
 - **Steps 3 to 6** are recorded in TSK-0036, TSK-0043, TSK-0045 and TSK-0047.
 
+###### v18 V18-F03 journald and `/tmp` attribution (2026-12-10 21:00–22:00 KST)
+
+- **journald:** defaults plus `ForwardToSyslog=yes` with rsyslog inactive, so nothing is written twice; 2.5 GB of journals; about 1,950 lines an hour. That volume cannot carry the 2.47 GB/day measured for journald (E18), which therefore comes from journal file and index writes rather than message text; a direct byte measurement belongs to the v4 window.
+- **Largest line source:** 1,200 lines an hour (62 %) were AppArmor `ptrace` denials of `node_exporter` under `docker-default`. An isolated run of the live image proved the `processes` collector alone causes them (20 denials in 6 scrapes; 0 without it) while its counts still came through. Owner decision: drop the collector (draft PR #1606, merged after the W2/W1b window, then node-exporter alone is recreated).
+- **`/tmp`:** 9.4 GB on the SSD root, 8.6 GB of it agent scratch (one-off Gateway source copies). Owner decision: `/tmp` as tmpfs, `size=6G`, through `tmp.mount` with a drop-in; the owner enabled it (it mounted on the live system), cleared the hidden old `/tmp` through a bind mount (SSD 112 to 103 GB used) and enabled the unit. Scripts still needed for the 2026-12-11 windows were rebuilt into `~/.local/state/hy-home/scripts/` (outside `/tmp`).
+
+###### v19 D-STORAGE recheck (2026-12-11 03:20 KST)
+
+Read-only (E20). Devices: `sda` Crucial CT275MX300 (SSD, SATA), `sdb` Toshiba DT01ACA300 2.7 TB (HDD); Docker data root `/home/hyunyoun/storage/docker-root/docker`. `/tmp` is the 6 GiB tmpfs from E19 (`tmp.mount` enabled, 76 MB and 1 % of inodes used); it is not reinstalled, emptied or forced to `noswap`. Memory pressure is 0; swap holds 5.3 of 8 GiB (cold pages, `vm.swappiness` 10 from E12), noted for D-TUNE. `/proc/pressure/io` reads some 12 % and full 8.4 % over 300 s, the known HDD contention.
+
+- KEEP stays for the 56 rows of the v3 window (E17); `prometheus-data` and `tempo-data` stay on the SSD (E17 decision). No MOVE is approved, so T06 is `N/A`.
+- Next window: the same collector (version 3, `scripts/operations/storage-write-rate.py collect`) takes t0 once the W2/W1b recreates of 2026-12-11 (04:35–06:20 KST) have finished, and t1 at least 24 h later; it is labelled a v4 window but no collector version 4 exists. Only the 14 DEFER rows and the services recreated by W2/W1b, the D-TUNE recreates (TSK-0045 E18) and `/tmp` are compared; the 56 KEEP rows are not remeasured.
+- SMART for the rated-TBW check (`rated-tbw-bytes` 80000000000000 for the 275 GB MX300) needs sudo and is owner-run with t1. A future t1 is not recorded as observed.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -195,6 +209,8 @@ Steps 0 to 6 of the checklist ran on 2026-12-07 with the owner's approval of the
 | E16 | AC-0045 | W44 | observation | HOME, 2026-12-10 08:2x–10:1x KST, read-only (`/proc/diskstats`, `/proc/pressure/io`, cgroup v2 `io.stat` for `8:16`, `vmstat`) | procfs, cgroup v2, `findmnt` | Busy share of `sdb` over 5 s; per-cgroup `8:16` I/O deltas over 10 s (08:4x) and 30 s (10:1x) | 0 | PASS | Docker's data root `/home/hyunyoun/storage/docker-root` sits on `sdb` (ext4, rotational). At 08:4x `sdb` was 100% busy with I/O wait 29–34%, a `flush-8:16` kworker and two `postgres` processes in D state; the 10 s top writers were `k3d-hyhome-server-0` (531 ops), `kafka-1`, `mng-pg`, `firecrawl-nuq-postgres`, `pyroscope`. At 10:1x 55% busy, I/O pressure `some` avg300 14%; 30 s rates `pyroscope` 22 IOPS (3.7 MB), `k3d-hyhome-server-0` 15 (7.9 MB), `kafka-1` 10, `mng-pg` 8, about 70 IOPS in all. Small synchronous writes at that rate saturate the HDD. Effect: an image build stalled, container removal hung for minutes, and a `compose-start` run hit its time limit (SPEC-0276 TSK-0053 E35, E36). Input for the D-STORAGE choice of medium and for scheduling data-heavy waves (TSK-0042 W2) | false | - |
 | E17 | AC-0045 | W44 | automated | v3 t0 2026-12-08 02:11:54 KST and t1 2026-12-10 02:02:45 KST (47.8 h) in `~/.local/state/hy-home/storage-write-rate/2026-12-08-v3`; SMART of sda read by the owner with sudo on 2026-12-10 (26% used, host bytes 44,916,577,409,536) | Python 3.12, owner-run `smartctl -A /dev/sda` | `storage-write-rate.py compare … --smart-used-percent 26 --smart-host-bytes 44916577409536 --rated-tbw-bytes 80000000000000` | 0 | PASS | Receipts verified. sda 28.04 GB/day, sdb 100.72 GB/day. SSD years: rated TBW 3.43 (binding, under the 5-year budget), wear indicator 12.48. SSD writes are mostly host-level (`system.slice` 13.5, `user.slice` 7.7, unattributed 6.9 GB/day; containers 2.1); the largest container SSD writer is tempo at 1.38 GB/day, whose move to HDD would only lift the rated-TBW years to 3.60. HDD writers: pyroscope 11.96, mng-pg 7.75, loki 2.19, seaweedfs-volume 1.77, firecrawl NuQ PostgreSQL 1.67 GB/day. Dispositions: 56 `KEEP_HDD`, 14 `DEFER` because a recreate reset their counters (prometheus, blog-ingestion, the k3d nodes, alloy and the optional UIs) | true | - |
 | E18 | AC-0045 | W44 | observation | HOME, 2026-12-10 12:22–12:32 KST, read-only: cgroup v2 `io.stat` for `8:0` (sda) over 10 min, scaled to a day; `/proc/<pid>/io` `write_bytes` for uid 1000 over 60 s (all disks); `docker info`, `journalctl` | procfs, cgroup v2, journalctl | Two `io.stat` snapshots; per-process `write_bytes` deltas; log driver and journal source counts | 0 | PASS | SSD total 29.1 GB/day (E17: 28.0). `user.slice` 12.3 GB/day: mostly AI agent sessions and short-lived build and test processes (sampled `codex` 1.17, `claude` 0.65 GB/day on all disks; most writes come from processes too short-lived to sample; `/tmp` is on the SSD). `system.slice` 11.2 GB/day: containerd 2.72, systemd-journald 2.47, prometheus 2.31, k3s 2.07, tempo 1.57. Container logs use the `json-file` driver, and the journal took about 800 lines per 10 min (2.4 GB on disk), so the journald writes look like sync and file churn rather than log volume. Stage-2 candidates: the journald write churn, the agent and build scratch on `/tmp`, and the Pyroscope flush interval on the HDD (draft #1594) | false | - |
+| E19 | AC-0045 | W44 | observation | HOME, 2026-12-10 21:00–22:00 KST | journalctl, systemd-analyze, du, findmnt, docker (isolated node-exporter runs) | `journalctl --disk-usage`; journal line sources for one hour; isolated node-exporter with and without `--collector.processes`; `findmnt /tmp`; `systemctl is-enabled tmp.mount`; `df -h /` | 0 | PASS | as in the V18-F03 section; `/tmp` tmpfs 6 GiB enabled and active; SSD 103 GB used | true | - |
+| E20 | AC-0045 | W44 | observation | Linux .13, 2026-12-11 03:20 KST, read-only | lsblk, findmnt, df -i, free, `/proc/pressure`, docker info, systemctl | Devices; `/tmp` mount and inodes; memory, swap and I/O pressure; Docker data root; `tmp.mount` state | 0 | PASS | SSD `sda` CT275MX300, HDD `sdb` DT01ACA300; `/tmp` tmpfs 6 GiB enabled, 76 MB used; memory pressure 0, swap 5.3 of 8 GiB; I/O some 12 % and full 8.4 %. No snapshot taken: the next t0 follows the W2/W1b recreates | true | - |
 
 ##### Resolution Links
 

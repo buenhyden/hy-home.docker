@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.6.0"
+version: "0.7.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-10"
+updated: "2026-12-11"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0042"
 parent_ids:
@@ -273,6 +273,16 @@ These are named only; nothing is implemented for another owner:
 - **D-ACCEPT:** each wave's receipt.
 - **Wiki (separate repository):** the Docker side keeps Qdrant 1.20.x, PostgreSQL 18.7, SeaweedFS S3 and the TLS and network contract. Endpoints, roles and secret references do not change in any wave. No app schema, API or worker work is planned here.
 
+###### v19 D-CI: hosted Python candidates (2026-12-11)
+
+TSK-0035 (completed) holds the accepted 3.14.10 alignment; it is not reopened. v19 prompt 01 is recorded here as the update owner (E29, E30):
+
+- T01 drift: NO_CHANGE. All five `python-version` declarations in `.github/workflows` are `3.14.10`; the trusted jobs still call the interpreter by the absolute `TRUSTED_PYTHON_PATH`; no workflow changed since `45bd10605`. The four executed jobs and the static publish job stay as recorded in TSK-0035.
+- T02 candidates: the `actions/python-versions` manifest (last commit `b401df7cfbd4`, 2026-12-09 04:34 UTC) lists 3.14.11 and 3.15.3 as stable with Linux x64 artifacts for Ubuntu 22.04, 24.04 and 26.04; the Docker jobs declare `ubuntu-latest` and ran on 26.04. Hosted releases `3.14.11-48195171397` and `3.15.3-48195386273` were published 2026-12-09 00:39:26 and 00:44:26 UTC, so the 168-hour wait ends 2026-12-16 09:39:26 and 09:44:26 KST (the earlier values still hold). An artifact is not a job run. No POL-0086 emergency exception is recorded, so neither is adopted before then. 3.15.3 is a minor-line change and needs its own compatibility review; it is not promoted automatically.
+- T03, T04: NOT_RUN until a candidate is adopted. The lock is not regenerated without need; the cache stays disabled or keyed by OS, arch, patch and lock.
+- T05: resume on 2026-12-16 09:39 KST with 3.14.11 in one change across all jobs, its lock markers and hash install checked on the hosted runner; then the hosted run is the evidence. The application images, Airflow and LAB Python do not follow.
+- T06 to W-CI (Wiki): the applied runtime is 3.14.10; 3.14.11 is a candidate from 2026-12-16 09:39 KST and 3.15.3 a separate minor review; interpreter by absolute path, hash-pinned lock, no cross-patch cache. The Wiki checks its own declaration first and keeps its own runner type.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -324,6 +334,8 @@ These are named only; nothing is implemented for another owner:
 | E26 | AC-0057 | W56 | automated | Throwaway worktree at `origin/main` `706c41a1f` with the new test copied in | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.supply_chain.test_local_image_tags` | 1 | FAIL | Witnessed RED: `test_every_repository_build_is_never_pulled_from_a_registry` lists the 20 build services without `pull_policy: build` | true | - |
 | E27 | AC-0057 | W56 | automated | Branch `feat/upgrade-local-pull-policy` | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.supply_chain.test_local_image_tags` | 0 | PASS | 11 tests OK; the Compose model shows 22 builds, all `pull_policy: build`; ledger re-bound; supply-chain, version-contract, runtime-compatibility, Compose baseline, wiring and operations-catalog suites pass (counts in the PR) | true | E26 |
 | E28 | AC-0046 | W45 | automated | Draft PR #1496 (W2), 279 commits behind `main`, merged with `origin/main` `8be38821f` on 2026-12-10 into `b0aa7f8d0` in a separate worktree, no force-push | git, Python 3.12 (.venv), `ledger_rebind`, `check-supply-chain-policy.py` | `git merge origin/main`; three-way merge of the W2 ledger rows; `ledger_rebind --write` (hashes only); `check-supply-chain-policy.py --check`; `python -m unittest tests.validation.test_service_wiring_contracts tests.lib.supply_chain.test_ledger_rebind` | 0 | PASS | Conflicts resolved: Loki keeps 3.7.11 with main's `pull_policy: build`; `release-lookups.json` keeps main and adds `sec01_fresh_review_20261206_w2`; the ledger starts from main and takes the fields the branch changed in the qdrant, loki and dev-pg family rows, so the 12-06 W2 review stays instead of the unverified `--accept-image-updates` mode; 21 rows and 3 include inputs re-bound; policy pass; 26 tests OK. Kept draft: a merged pin would be recreated by the next HOME `compose-start` without a plan, so it merges only at its approved, per-service apply time, scheduled off the `sdb` load (TSK-0041 E16) | true | - |
+| E29 | AC-0057 | W56 | automated | `main` `1f0d0a3fc`, 2026-12-11 | git grep | `git grep -n -E "python-version" -- .github/workflows`; `git log -- .github/workflows` | 0 | PASS | Five declarations, all `3.14.10`; `TRUSTED_PYTHON_PATH` used by the trusted jobs; last workflow change `45bd10605` | true | - |
+| E30 | AC-0057 | W56 | observation | GitHub `actions/python-versions`, 2026-12-11 KST, read-only | gh api | `versions-manifest.json` (Linux x64 entries); `releases` tags `3.14.11-*` and `3.15.3-*` | 0 | PASS | Manifest commit `b401df7cfbd4`; 3.14.11 and 3.15.3 stable with 22.04/24.04/26.04 x64 artifacts; published 2026-12-09 00:39:26 and 00:44:26 UTC; 168 h ends 2026-12-16 09:39:26 and 09:44:26 KST. Not adopted; no hosted job run on them | true | - |
 
 ##### Resolution Links
 

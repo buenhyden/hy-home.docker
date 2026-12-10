@@ -3528,20 +3528,7 @@ def previous_generation_revision(
         key = (root, head, generation)
         if (revision := context._generation_sources.get(key)) is not None:
             return revision
-    revisions = (
-        _bounded_git(
-            root,
-            "rev-list",
-            "--first-parent",
-            head,
-            byte_limit=MAX_TOTAL_ENTRIES * 65,
-        )
-        .decode("ascii")
-        .splitlines()
-    )
-    if len(revisions) > MAX_TOTAL_ENTRIES:
-        raise SpecPackageError("Registry generation history exceeds the entry limit")
-    for revision in revisions:
+    for revision in _first_parent_history(root, head):
         raw = load_registry_document_at_revision(revision, root=root)
         common = raw.get("common")
         if isinstance(common, Mapping) and _corpus(common) == generation - 1:
@@ -4579,6 +4566,7 @@ def _generation_integration(
         "rev-list",
         "--first-parent",
         "--merges",
+        f"--max-count={MAX_TOTAL_ENTRIES}",
         "HEAD",
         byte_limit=MAX_TOTAL_ENTRIES * 41,
     )
@@ -5374,11 +5362,15 @@ def _require_integration_boundary(
 
 
 def _first_parent_history(root: pathlib.Path, revision: str) -> tuple[str, ...]:
+    # The newest MAX_TOTAL_ENTRIES first-parent commits: a longer branch stays
+    # usable, and an ancestor older than that is reported unavailable by the
+    # caller rather than failing every check (main passed 4096 in 2026-12).
     revisions = tuple(
         _bounded_git(
             root,
             "rev-list",
             "--first-parent",
+            f"--max-count={MAX_TOTAL_ENTRIES}",
             revision,
             byte_limit=MAX_TOTAL_ENTRIES * 65,
         )
