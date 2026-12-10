@@ -326,3 +326,61 @@ tests:
         summary: 'Gateway 지표 수집이 10분 넘게 실패함'
         description: 'Prometheus가 blog-ingestion-metrics:9464를 10분 넘게 수집하지 못했습니다. 그동안 BlogIngestionReportUnsigned·BlogIngestionExportUnacknowledged가 울리지 않습니다. blog-ingestion 상태와 설정의 metrics(10.250.58.2:9464)를 확인하세요.'
         runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
+# Healthy: the target is up with both age families (expected_state="off" as
+# the HOME start renders it): silent.
+- interval: 5m
+  input_series:
+  - series: up{job="blog-ingestion",expected_state="off"}
+    values: 1x10
+  - series: blog_ingestion_unattested_oldest_age_seconds{job="blog-ingestion",producer="hermes"}
+    values: 0x10
+  - series: blog_ingestion_unacknowledged_required_export_oldest_age_seconds{job="blog-ingestion",producer="hermes"}
+    values: 0x10
+  alert_rule_test:
+  - eval_time: 40m
+    alertname: BlogIngestionMetricsMissing
+    exp_alerts: []
+
+# The job is gone from the loaded configuration: fire after 15 minutes.
+- interval: 5m
+  input_series:
+  - series: up{job="node-exporter"}
+    values: 1x10
+  alert_rule_test:
+  - eval_time: 10m
+    alertname: BlogIngestionMetricsMissing
+    exp_alerts: []
+  - eval_time: 20m
+    alertname: BlogIngestionMetricsMissing
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+        job: blog-ingestion
+      exp_annotations:
+        summary: 'Gateway 지표가 15분 넘게 없음'
+        description: 'blog-ingestion 수집 대상이 Prometheus 설정에 없거나, 수집은 되는데 미서명·미ACK 나이 지표가 없습니다. 그동안 BlogIngestionReportUnsigned·BlogIngestionExportUnacknowledged가 울리지 않습니다. 로드된 설정의 blog-ingestion job과 Gateway의 metrics 응답을 확인하세요. 계획된 정지는 Alertmanager silence로 처리합니다.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
+# Scraped, but the Export age family is missing: fire. The target being down
+# is BlogIngestionMetricsDown's case, not this one.
+- interval: 5m
+  input_series:
+  - series: up{job="blog-ingestion",expected_state="off"}
+    values: 1x10
+  - series: blog_ingestion_unattested_oldest_age_seconds{job="blog-ingestion",producer="hermes"}
+    values: 0x10
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: BlogIngestionMetricsMissing
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+        job: blog-ingestion
+        expected_state: "off"
+      exp_annotations:
+        summary: 'Gateway 지표가 15분 넘게 없음'
+        description: 'blog-ingestion 수집 대상이 Prometheus 설정에 없거나, 수집은 되는데 미서명·미ACK 나이 지표가 없습니다. 그동안 BlogIngestionReportUnsigned·BlogIngestionExportUnacknowledged가 울리지 않습니다. 로드된 설정의 blog-ingestion job과 Gateway의 metrics 응답을 확인하세요. 계획된 정지는 Alertmanager silence로 처리합니다.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
