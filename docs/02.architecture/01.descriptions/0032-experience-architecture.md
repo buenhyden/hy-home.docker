@@ -1,13 +1,13 @@
 ---
 title: "Experience Tier Architecture Description"
-version: "1.0.0"
+version: "2.0.0"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-10"
 layer: "architecture"
 artifact_id: "AD-0032"
 parent_ids:
@@ -41,37 +41,44 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### System Boundary
 
-- **storybook:** an unprivileged, read-only static origin on the internal
-  `experience_ingress_net`, with no secret, persistent volume or host port.
-  Traefik serves `storybook.${DEFAULT_URL}` behind `req-rate-limit`,
-  `gateway-standard-chain` and `sso-auth`.
-- **storybook-mcp:** a read-only remote docs MCP on `edge_net` that serves the
-  manifests of the same build. It accepts only Keycloak bearer tokens for its
-  own URL from the `/admins` group; Traefik forwards only `/mcp` and the
-  protected-resource metadata path, and no cookie-based `sso-auth` applies.
-- **Selection:** both services use the `experience` profile and carry the
-  `hy-home.tier: experience` label.
-- **Non-goals:** component code, stories and the static build belong to
-  `labs/storybook/nextjs`; this tier owns no business application, and
-  Compose validation proves no running service, login or HOME activation.
+- **Since 2026-12-10 the tier runs nothing in HOME.** The owner moved the whole
+  Storybook (static origin, `packages/ui`, docs MCP, Compose and documents) to
+  the standalone LAB `labs/storybook` (SPEC-0276 TSK-0054). The root include,
+  both HOME routes and `experience_ingress_net` are gone.
+- **storybook (LAB):** an unprivileged, read-only static origin on the LAB's own
+  `lab_storybook_net`, published only on `LAB_HOST_BIND_IP`, with no gateway
+  route, secret or persistent volume.
+- **storybook-mcp (LAB):** a read-only docs MCP over the manifests of the same
+  build, on the same LAB network and bind address. It accepts only Keycloak
+  bearer tokens for its own https resource URL from the `/admins` group; the
+  resource host, issuer and CA file are LAB inputs, and an HTTPS front for
+  remote clients is the operator's.
+- **Selection:** both services use the `lab-storybook` profile and the
+  `hy-home.tier: lab` label; `scripts/operations/lab.py` starts them on request.
+- **Non-goals:** this tier owns no business application, and static validation
+  proves no running service, login or client acceptance.
 
 ###### Purpose and Readers
 <!-- core-payload-level:4 -->
 
-The `13-experience` tier owns the shared Storybook delivery: a static
-documentation origin and a remote docs MCP, both built from one commit of
-`labs/storybook/nextjs`. Stakeholders are UI developers, design reviewers
-and infrastructure operators. The tier is optional and outside the default HOME
-selection.
+The `13-experience` tier name stays as the promotion target of the Storybook
+LAB ([promotion manifest](../../../labs/storybook/promotion.yaml), `kind: add`).
+Stakeholders are UI developers, design reviewers and infrastructure operators.
 
 ###### Context
 <!-- core-payload-level:4 -->
 
-UI developers and design reviewers reach Storybook through Traefik with `sso-auth`, while other workspaces call `storybook-mcp` with a Keycloak bearer token. The tier depends on Keycloak and the `labs/storybook/nextjs` build.
+LAB operators reach the static origin on the LAB bind address; other workspaces
+call `storybook-mcp` through an operator-provided HTTPS front with a Keycloak
+bearer token. The LAB depends on Keycloak only for MCP token verification.
 
 ##### Constraints
 
-The tier is optional and outside the default HOME selection. Both images are pinned to one commit, the static origin serves only administrators, the MCP authorizes by token alone, and static validation infers no runtime, TLS or browser result.
+Both images are pinned to one commit with `pull_policy: never`; the static
+origin has no SSO, so the bind address is its access control; the MCP
+authorizes by token alone; and static validation infers no runtime, TLS or
+browser result. A promotion back to HOME restores the gateway route contract
+of [POL-0101](../../05.operations/02.policies/15.labs/0101-storybook.md) R7 to R12.
 
 #### Structure
 
@@ -79,10 +86,8 @@ The tier is optional and outside the default HOME selection. Both images are pin
 
 ```mermaid
 flowchart LR
-  Admin --> Traefik
-  Traefik -->|sso-auth| Storybook[storybook static origin]
-  Client[Other workspace] -->|Keycloak bearer| Traefik
-  Traefik -->|/mcp| MCP[storybook-mcp]
+  Operator -->|LAB bind address| Storybook[storybook static origin]
+  Client[Other workspace] -->|HTTPS front, Keycloak bearer| MCP[storybook-mcp]
   MCP --> Keycloak
 ```
 
@@ -90,13 +95,12 @@ flowchart LR
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| `storybook.${DEFAULT_URL}` static origin | `storybook` on `experience_ingress_net` | Administrators through Traefik | `req-rate-limit`, `gateway-standard-chain` and `sso-auth`; [Storybook policy](../../05.operations/02.policies/15.labs/0101-storybook.md) | Both images use `pull_policy: never`, so a missing image fails the start. |
-| `storybook-mcp` `/mcp` and protected-resource metadata path | `storybook-mcp` on `edge_net` | Other workspaces with Keycloak bearer tokens from the `/admins` group | [Storybook policy](../../05.operations/02.policies/15.labs/0101-storybook.md) | The MCP rejects a token with the wrong signature, issuer, audience, lifetime or group. |
+| `${LAB_HOST_BIND_IP}:${LAB_STORYBOOK_HOST_PORT}` static origin | `storybook` on `lab_storybook_net` | LAB operators | [Storybook policy](../../05.operations/02.policies/15.labs/0101-storybook.md) | Both images use `pull_policy: never`, so a missing image fails the start. |
+| `storybook-mcp` `/mcp` and protected-resource metadata path | `storybook-mcp` on `lab_storybook_net` | Other workspaces with Keycloak bearer tokens from the `/admins` group | [Storybook policy](../../05.operations/02.policies/15.labs/0101-storybook.md) | The MCP rejects a token with the wrong signature, issuer, audience, lifetime or group, and any other Host. |
 | Keycloak token verification | Keycloak | `storybook-mcp` | The description links no contract for this interface. | The description records no failure handling for this interface. |
 
-- `storybook.${DEFAULT_URL}` is served through `req-rate-limit`, `gateway-standard-chain` and `sso-auth`.
-- `storybook-mcp` serves `docs-list`, `docs-show` and `docs-show-story` on `/mcp` and the protected-resource metadata path, for Keycloak bearer tokens from the `/admins` group.
-- Both services use the `experience` profile.
+- `storybook-mcp` serves `docs-list`, `docs-show` and `docs-show-story`.
+- Both services use the `lab-storybook` profile.
 
 #### Runtime Behavior
 
@@ -105,22 +109,21 @@ flowchart LR
 ###### Runtime View
 <!-- core-payload-level:4 -->
 
-Administrators reach the static origin after the gateway and ForwardAuth
-checks. Other workspaces call `storybook-mcp` with a Keycloak token; the server
-verifies the signature, issuer, audience, lifetime and group before it returns
-`docs-list`, `docs-show` or `docs-show-story` results.
+The LAB is stopped by default. When started, operators read the static origin on
+the LAB bind address, and other workspaces call `storybook-mcp` with a Keycloak
+token; the server verifies the signature, issuer, audience, lifetime and group
+before it returns results.
 
 ###### Deployment View
 <!-- core-payload-level:4 -->
 
-The root Compose project includes the `infra/13-experience/storybook` leaf.
-Both images are pinned to the same commit with `pull_policy: never`, so a
-missing image fails the start. The `experience` profile is selected only on
-request.
+`labs/storybook/docker-compose.yml` is a separate Compose project
+(`hy-home-lab-storybook`) never included by the root. Both images are pinned to
+the same commit with `pull_policy: never`.
 
 ##### Failure and Recovery
 
-Both images use `pull_policy: never`, so a missing image fails the start. The MCP rejects a token with the wrong signature, issuer, audience, lifetime or group, and no cookie-based `sso-auth` applies to the MCP.
+A missing image fails the start. The MCP rejects a bad token and any other Host. Recovery is stopping the LAB and returning to the earlier image tag; HOME is restored only by a promotion.
 
 #### Quality Scenarios
 

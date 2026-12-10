@@ -1,13 +1,13 @@
 ---
 title: "01-Gateway Traefik Usage Guide"
-version: "2.1.0"
+version: "2.2.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-10"
 layer: "operations"
 artifact_id: "GDE-0013"
 parent_ids:

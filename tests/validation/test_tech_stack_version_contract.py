@@ -31,11 +31,9 @@ RENOVATE_CONFIG = ROOT / "renovate.json5"
 RENOVATE_GLOBAL_CONFIG = ROOT / "infra/09-platform-ops/renovate/config/config.js"
 DEPENDABOT_CONFIG = ".github/dependabot.yml"
 NPM_TARGETS = (
-    "labs/storybook/nextjs",
     "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp",
 )
 NPM_FILE_PATTERNS = [
-    r"/^projects\/storybook\/nextjs\/(?:packages\/[^/]+\/)?package\.json$/",
     r"/^infra\/07-workflow\/n8n\/workloads\/manifest-outbox-notifier"
     r"\/nodes\/OpsflowSmtp\/package\.json$/",
 ]
@@ -106,7 +104,7 @@ def updater_contract_findings(
 
     npm = renovate.get("npm")
     if not isinstance(npm, dict) or npm.get("managerFilePatterns") != NPM_FILE_PATTERNS:
-        findings.append("npm ownership must stay limited to Storybook and OpsflowSmtp")
+        findings.append("npm ownership must stay limited to OpsflowSmtp")
     package_rules = [
         rule for rule in renovate.get("packageRules") or [] if isinstance(rule, dict)
     ]
@@ -119,21 +117,10 @@ def updater_contract_findings(
         for rule in npm_rules
     ):
         findings.append("npm major updates need Dashboard approval")
-    if not any(
-        rule.get("groupName") == "storybook-nextjs-minor-patch"
-        and rule.get("matchUpdateTypes") == ["minor", "patch"]
-        and rule.get("matchFileNames") == ["labs/storybook/nextjs/**"]
-        and "automerge" not in rule
-        for rule in npm_rules
-    ):
-        findings.append("Storybook minor and patch grouping drift")
-    if not any(
-        rule.get("matchPackageNames") == ["typescript"]
-        and rule.get("allowedVersions") == "<7.0.0"
-        and rule.get("matchFileNames") == ["labs/storybook/nextjs/**"]
-        for rule in npm_rules
-    ):
-        findings.append("Storybook TypeScript must stay below 7.0.0")
+    # The Storybook LAB (labs/storybook, TSK-0054) follows the LAB policy:
+    # Renovate never targets it.
+    if any("storybook" in str(rule.get("matchFileNames", "")) for rule in npm_rules):
+        findings.append("Storybook LAB must not be a Renovate npm target")
     if not any(
         rule.get("matchPackageNames") == ["n8n-workflow"]
         and rule.get("enabled") is False
@@ -312,7 +299,7 @@ class UpdaterOwnershipContractTests(unittest.TestCase):
 
     def test_broad_npm_ownership_mutation_is_detected(self) -> None:
         self.assertIn(
-            "npm ownership must stay limited to Storybook and OpsflowSmtp",
+            "npm ownership must stay limited to OpsflowSmtp",
             self.mutated(lambda r: r["npm"].update(managerFilePatterns=["/.*/"])),
         )
 
@@ -339,16 +326,17 @@ class UpdaterOwnershipContractTests(unittest.TestCase):
 
         return self.mutated(mutate)
 
-    def test_storybook_typescript_constraint_mutation_is_detected(self) -> None:
-        self.assertIn(
-            "Storybook TypeScript must stay below 7.0.0",
-            self.drop_rule("allowedVersions", "<7.0.0"),
-        )
+    def test_storybook_lab_target_mutation_is_detected(self) -> None:
+        def mutate(renovate):
+            renovate["packageRules"].append(
+                {
+                    "matchManagers": ["npm"],
+                    "matchFileNames": ["labs/storybook/nextjs/**"],
+                }
+            )
 
-    def test_storybook_grouping_mutation_is_detected(self) -> None:
         self.assertIn(
-            "Storybook minor and patch grouping drift",
-            self.drop_rule("groupName", "storybook-nextjs-minor-patch"),
+            "Storybook LAB must not be a Renovate npm target", self.mutated(mutate)
         )
 
     def test_n8n_workflow_exclusion_mutation_is_detected(self) -> None:

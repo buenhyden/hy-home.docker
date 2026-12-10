@@ -1,6 +1,6 @@
 ---
 title: "Compose Network Segmentation Architecture Description"
-version: "2.4.0"
+version: "2.5.0"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"

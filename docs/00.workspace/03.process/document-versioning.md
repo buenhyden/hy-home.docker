@@ -1,13 +1,13 @@
 ---
 title: "Document Versioning"
-version: "1.1.0"
+version: "1.2.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-02"
+updated: "2026-12-10"
 created: "2026-12-01"
 ---
 

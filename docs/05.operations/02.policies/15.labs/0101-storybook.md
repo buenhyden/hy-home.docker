@@ -16,7 +16,7 @@ created: "2026-10-03"
 next_review_at: "2027-05-13"
 ---
 
-# Shared Storybook Operations Policy
+# Storybook LAB Operations Policy
 
 <!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
 

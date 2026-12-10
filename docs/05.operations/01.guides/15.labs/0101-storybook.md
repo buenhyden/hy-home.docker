@@ -1,13 +1,13 @@
 ---
-title: "Shared Storybook Usage Guide"
-version: "2.0.1"
+title: "Storybook LAB Usage Guide"
+version: "3.0.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-10"
 layer: "operations"
 artifact_id: "GDE-0101"
 parent_ids:
@@ -20,7 +20,7 @@ created: "2026-10-03"
 next_review_at: "2027-05-13"
 ---
 
-# Shared Storybook Usage Guide
+# Storybook LAB Usage Guide
 
 <!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
 
@@ -50,7 +50,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Outcome
 
-공유 Storybook은 `labs/storybook/nextjs`의 UI story와 문서를 읽기 전용 정적 origin(`storybook`)과 문서 MCP(`storybook-mcp`)로 제공하는 선택형 `experience` 서비스다. HOME 기본 선택에는 포함되지 않는다.
+Storybook LAB은 `labs/storybook/nextjs`의 UI story와 문서를 읽기 전용 정적 origin(`storybook`)과 문서 MCP(`storybook-mcp`)로 제공하는 독립 LAB이다. 2026-12-10 소유자 결정으로 HOME `experience` 서비스에서 LAB으로 옮겼고(SPEC-0276 TSK-0054), HOME에는 route·전용망·실행 인스턴스가 없다. LAB은 기본 정지 상태다.
 
 공유 Storybook과 문서 MCP를 운영하거나 다른 워크스페이스에서 소비하는 운영자와 개발자를 위한 문서다. 빌드, 접근 경로, 소비 워크스페이스 설정과 점검 방법을 이해하는 것이 목표다.
 
@@ -74,38 +74,28 @@ Actual inputs and preconditions are those declared by the role payload below.
 ##### Environment
 
 `labs/storybook/nextjs`는 공유 UI 구성요소의 story와 문서를 소유한다.
-`storybook`은 그 빌드 결과를 읽기 전용으로 제공하는 선택형 정적 origin이다.
-Traefik이 HTTPS를 종료하고 `req-rate-limit@file`,
-`gateway-standard-chain@file`, `sso-auth@file` 순서로 요청 제한·기본 게이트웨이
-보호·ForwardAuth를 적용한다. OAuth2 Proxy의 Keycloak `/admins` 접근 제한은
-그대로 유지한다. `experience` profile은 HOME 기본 선택에 포함되지 않는다.
-
-정적 origin은 `internal: true`인 `experience_ingress_net`에만 연결되고
-host port를 열지 않는다. Traefik은 그 망과 기존 `edge_net`에 함께 연결하고
-`traefik.docker.network`로 Storybook backend 망을 지정한다. 공유 `edge_net`의
-다른 container는 정적 origin에 직접 닿지 않는다. Docker daemon 권한으로 전용망에
-container를 연결할 수 있는 운영자는 별도 신뢰 경계이며, origin 자체에는 peer
-인증이 없다. 비특권 내부 HTTP 서버는 정적 파일만 제공하고 업무 API, 사용자 데이터, 영속
-volume과 secret을 소비하지 않는다. 두 image는 `scripts/operations/storybook_image.py build`가 Storybook 소스를 마지막으로 바꾼
-커밋의 `git archive` context로 만든 `hy-home/storybook:<commit>`과 `hy-home/storybook-mcp:<commit>`이고,
-Compose는 이를 `pull_policy: never`로 고정한다. image, 내부 port,
-healthcheck, resource 및 security 선언은
+`storybook`은 그 빌드 결과를 읽기 전용으로 제공하는 정적 origin이고, 두 서비스는
+[LAB Compose](../../../../labs/storybook/docker-compose.yml)의 `lab-storybook`
+profile로 `scripts/operations/lab.py`가 선택할 때만 기동한다. 두 서비스는 자체
+`lab_storybook_net`에만 연결되고 gateway route가 없으며, host port는
+`LAB_HOST_BIND_IP`의 `LAB_STORYBOOK_HOST_PORT`(18100)와
+`LAB_STORYBOOK_MCP_HOST_PORT`(18101)에만 게시한다. 정적 origin에는 SSO가 없으므로
+bind 주소 선택이 접근 통제다. 비특권 내부 HTTP 서버는 정적 파일만 제공하고 업무 API,
+사용자 데이터, 영속 volume과 secret을 소비하지 않는다. 두 image는
+`scripts/operations/storybook_image.py build`가 Storybook 소스를 마지막으로 바꾼
+커밋의 `git archive` context로 만든 `hy-home/storybook:<commit>`과
+`hy-home/storybook-mcp:<commit>`이고, Compose는 이를 `pull_policy: never`로 고정한다.
+image, 내부 port, healthcheck, resource 및 security 선언은
 [Compose](../../../../labs/storybook/docker-compose.yml)와
 [Dockerfile](../../../../labs/storybook/nextjs/Dockerfile)이 소유한다.
-현재 route의 브라우저 검토자는 관리자뿐이다. `sso-errors@file`은 연결하지 않는다.
-비인증 브라우저 요청(`Accept: text/html` 또는 `*/*`)은 index·iframe·asset·manifest
-모두 OAuth2 Proxy가 정한 Keycloak 인가 URL로 302를 받고, `Accept:
-application/json` 요청은 401을 받는다. 어느 경우에도 Storybook 내용이나 로그인
-HTML이 200으로 오지 않는다. 브라우저 탐색은 302를 따라 Keycloak 로그인으로
-진입하며, 수동 진입점은 `https://auth.${DEFAULT_URL}/oauth2/start?rd=<URL-encoded https://storybook.${DEFAULT_URL}/>`이다.
-로그인 후 `.${DEFAULT_URL}` 범위의 `__Secure-sso-cookie`(Secure, HttpOnly)가
-세션을 전달한다. `/admins`가 아닌 사용자는 callback에서 403을 받아 cookie가
-만들어지지 않는다. 정적 origin은 모든 응답에 `Cache-Control: no-store`와
-`Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'`를
-붙여 인증된 내용이 공유 cache에 남지 않고 다른 origin에 frame으로 들어가지
-않게 한다. 이 결과는 Compose label에서 만든 router와 실제 Traefik·OAuth2 Proxy·
-Keycloak을 쓰는 격리 rehearsal(`HYHOME_STORYBOOK_REHEARSAL=1`)이 검사한다.
-HOME DNS/TLS와 실제 관리자 세션은 별도 관찰 대상이다.
+
+HOME이었던 동안(2026-12-10까지)의 브라우저 경로는 Traefik이 HTTPS를 종료하고
+`req-rate-limit@file`, `gateway-standard-chain@file`, `sso-auth@file` 순서와
+OAuth2 Proxy의 Keycloak `/admins` 제한을 적용했다. 비인증 브라우저 요청은 Keycloak
+인가 URL로 302, `Accept: application/json`은 401을 받았고 정적 origin은
+`Cache-Control: no-store`와 `frame-ancestors 'self'` CSP를 붙였다. 승격으로 HOME
+경로를 다시 만들 때 이 계약은 [POL-0101](../../02.policies/15.labs/0101-storybook.md)
+R7~R12가 요구하며 승격 Task가 다시 검사한다.
 
 ##### Authority
 
@@ -155,7 +145,10 @@ UI 패키지의 소비 절차와 호환되지 않는 변경은
 <!-- core-payload-level:4 -->
 
 Storybook과 문서 MCP의 소비자는 hy-home.docker가 아니라 다른 워크스페이스다.
-같은 HOME 호스트의 프로젝트와 다른 기기의 Codex·Claude Code가 같은 경로를 쓴다.
+아래 주소와 클라이언트 설정은 HOME이었던 2026-12-10까지의 경로이며 지금은 응답하지
+않는다(404). LAB에서는 `LAB_STORYBOOK_MCP_HOST`와 운영자가 둔 HTTPS 앞단이 같은
+역할을 하므로 클라이언트의 URL을 그 host로 바꾸고, 쓰지 않는 기존 연결은 클라이언트
+설정에서 지운다.
 
 | 대상 | 주소 | 인증 |
 | --- | --- | --- |
@@ -233,9 +226,9 @@ callback_port = 33419
 그 뒤 `codex mcp login hyhome_storybook`으로 로그인한다. 두 예시는
 [Claude Code MCP](https://code.claude.com/docs/en/mcp)와
 [Codex MCP](https://learn.chatgpt.com/docs/extend/mcp) 문서의 키를 따른 것이며,
-HOME에는 Keycloak client와 scope가 만들어져 있고 `experience`가 기동돼 있다.
-관리자 브라우저 로그인은 확인했지만, 다른 워크스페이스의 실제 로그인과 tool
-호출은 아직 확인하지 않았다.
+Keycloak client와 scope는 HOME에 남아 있다. HOME `experience` 인스턴스는
+2026-12-10 15:25 KST에 정지했고 route는 404다. LAB에서의 다른 워크스페이스 로그인과
+tool 호출은 확인하지 않았다.
 
 ###### 소비 워크스페이스 연결 확인
 <!-- core-payload-level:5 -->
@@ -382,16 +375,17 @@ bundle은 `labs/storybook/nextjs/design-export.allowlist.json`이 이름 붙인
 
 ##### Expected Results
 
-저장소 root에서 공개 예제 환경으로 선택형 서비스 선언만 정적 확인한다.
+저장소 root에서 LAB 선언과 HOME 제외를 정적 확인한다.
 
 ```bash
-docker compose --env-file .env.example --profile experience config --quiet
+python3 -m unittest tests.validation.test_lab_layout tests.validation.test_lab_isolation
+bash scripts/hardening/check-all-hardening.sh 13-experience
 python3 scripts/validation/check-operations-catalog.py
 ```
 
 이 검사는 브라우저 TLS/SSO, 실제 이미지 health, package 소비, MCP protocol,
 Claude Design 계정 연동을 증명하지 않는다. image와 격리 인증 검사는
-[RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)의 `storybook_image.py`와 rehearsal이 맡는다. 해당 증거와 승인 경계는
+[RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)의 `storybook_image.py`가 맡는다. HOME 경로의 격리 rehearsal은 HOME route와 함께 퇴역했다. 해당 증거와 승인 경계는
 [RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)과 승인된 운영 Task에서 구분한다.
 
 #### Troubleshooting
@@ -405,14 +399,14 @@ Claude Design 계정 연동을 증명하지 않는다. image와 격리 인증 �
 ###### Runbook Handoff
 <!-- core-payload-level:4 -->
 
-이미지 빌드·격리 HTTP 검사·HOME 실행 사전 점검과 rollback 순서는
+이미지 빌드·LAB 실행 사전 점검과 rollback 순서는
 [RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)을 따른다. 운영 follow-up 소유자는
-GDE/POL/RUN-0101이며 trigger는 HOME route 활성화, 검토자 그룹 승인, 원격 MCP
+GDE/POL/RUN-0101이며 trigger는 HOME 승격, 검토자 그룹 승인, 원격 MCP
 OIDC 승인, 외부 디자인 계정 사용 승인 또는 DNS/TLS 관찰 요청이다.
 
 ##### Next Action
 
-증상이 계속되면 [RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)의 이미지 빌드, 격리 HTTP 검사, HOME 실행 사전 점검과 rollback 순서를 따른다. 운영 follow-up 소유자는 GDE/POL/RUN-0101이며, Keycloak scope와 client 변경은 RUN-0014 절차와 별도 승인을 따른다.
+증상이 계속되면 [RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)의 이미지 빌드, LAB 실행 사전 점검과 rollback 순서를 따른다. 운영 follow-up 소유자는 GDE/POL/RUN-0101이며, Keycloak scope와 client 변경은 RUN-0014 절차와 별도 승인을 따른다.
 
 ## 적용과 확인
 

@@ -5132,7 +5132,7 @@ class NetworkSegmentationContractTests(unittest.TestCase):
 
     def test_storybook_lab_is_pinned_never_pulled_and_off_home(self) -> None:
         # The Storybook LAB (SPEC-0276 TSK-0054): locally built images named by
-        # their source commit (SPEC-0219), no pull, its own network and profile,
+        # their source commit (POL-0101; history SPEC-0219), no pull, its own network and profile,
         # no gateway route; ports only on the LAB bind address.
         compose = "labs/storybook/docker-compose.yml"
         storybook = _compose_service(compose, "storybook")
@@ -5944,7 +5944,7 @@ ROUTES_WITHOUT_SSO = {
     "qdrant-api": "gateway-basic-auth",
     # Signed machine API
     "s3": "sigv4",
-    # MCP resource server: Keycloak bearer tokens for its own URL (SPEC-0219)
+    # MCP resource server: Keycloak bearer tokens for its own URL (POL-0101; history SPEC-0219)
     "storybook-mcp": "oauth-bearer",
     # Two static files (favicon, robots.txt)
     "grafana-static": "static-only",

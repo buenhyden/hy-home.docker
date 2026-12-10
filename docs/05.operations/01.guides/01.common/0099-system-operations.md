@@ -1,13 +1,13 @@
 ---
 title: "System Operations Guide"
-version: "1.4.0"
+version: "1.5.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-10"
 layer: "operations"
 artifact_id: "GDE-0099"
 parent_ids:

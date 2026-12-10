@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the reviewed design system for Claude Design (SPEC-0219).
+"""Export the reviewed design system for Claude Design (POL-0101; history SPEC-0219).
 
 /design-sync uploads the repository it runs in, so it runs in this bundle and
 never in the repository: the bundle holds only the committed files named in
