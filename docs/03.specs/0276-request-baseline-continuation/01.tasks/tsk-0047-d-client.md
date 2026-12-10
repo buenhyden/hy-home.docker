@@ -1,6 +1,6 @@
 ---
 title: "D-CLIENT Windows Client Task"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -208,6 +208,16 @@ TSK-0040 is completed and reused: DB-A01 (`win_opsflow_reader` on dev-pg `opsflo
 - T02: `pg_stat_ssl` false over the tunnel is expected (SSH carries the encryption). `deadline_s` stays `UNVERIFIED`: the pgJDBC defaults are a 10-second connect timeout and no socket timeout, and the operator's DBeaver settings were not read. No grant is widened and no account is issued.
 - T04: the network texts that still ask for a database TCP exposure go to D-TRAEFIK with the SSH decision.
 
+###### v19 D-TRAEFIK part 1 (2026-12-11)
+
+Concrete items of v19 prompt 08, each tested against the pinned `traefik:v3.8.0@sha256:00c9734983e7` in an isolated container (E21 to E23). The full per-leaf census of the 528 settings (T01, T06 table) is not done in this part.
+
+- T06 access log: CHANGE. With the current `accessLog: {}` the default text log keeps query strings: an isolated request `GET /ping?MARKERQ=synthetic-value` was logged with the query under `keep` and as `GET /ping` under `queryParameters.defaultMode: drop` (E22). Search terms sent as query strings (for example `GET /search?q=`) are therefore in today's Traefik access log and its Loki stream. `traefik.yml` now sets `drop`; headers already default to `drop` in 3.8, and the line format is unchanged, so the Alloy parser needs no change.
+- T02 entry points: CHANGE. `websecure` gets `asDefault: true`, so a future router that names no entry point lands on 443 and never on `web` or `metrics`; existing routers keep naming `websecure`. The loaded 3.8.0 defaults are `readTimeout` 60 s, `idleTimeout` 3 m and no `writeTimeout`, so long responses and streams are not cut; no timeout is changed.
+- T06 tracing: the comment calling `insecure: true` to `tempo:4317` mandatory now calls it the current design choice; no behaviour change.
+- T04 policy: `outside_owner` gains `192.168.0.13:6550` (k3d API, hy-home.k8s), the listener the D-WLAN census found unlisted; POL-0111 points its totals to the checker output (2026-12-11: 89 services, 34 label routers, 9 file routers, 18 host publications, 150 interfaces) and keeps the 2026-12-07 values as history; its loopback row now counts 10 publications (the SearXNG one was removed).
+- Apply: `traefik.yml` is a single-file read-only bind from the main checkout and static settings load only at start, so a merge changes nothing at runtime. The apply is one Traefik recreate (`docker compose up -d --no-deps --force-recreate traefik`, a short interruption of every route) in an agreed window, then a synthetic query request to confirm the log line. Not run here.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -247,6 +257,9 @@ TSK-0040 is completed and reused: DB-A01 (`win_opsflow_reader` on dev-pg `opsflo
 | E18 | AC-0062 | W61 | automated | Branch `fix/v19-d-fire-bindings` | Python 3.12 | `python scripts/validation/check-interface-policy.py`; `python -m unittest tests.validation.test_interface_policy` | 0 | PASS | Agent callers added to two bindings; 0 violations; tests OK. Static only | true | - |
 | E19 | AC-0062 | W61 | observation | Linux .13, 2026-12-11 02:10 KST, read-only | ss; git grep | `ss -Hltn` (LAN and wildcard listeners); policy `/port/` interfaces and `outside_owner` | 0 | PASS | All LAN listeners map to a policy row except `192.168.0.13:6550` (k3d API), handed to D-TRAEFIK; no Windows row retested because nothing they depend on changed | true | - |
 | E20 | AC-0062 | W61 | automated | Branch `fix/v19-d-fire-bindings` | Python 3.12 | `python scripts/validation/check-interface-policy.py`; `python -m unittest tests.validation.test_interface_policy` | 0 | PASS | 12 bindings, `mng-pg.read` and `dev-pg.read` separate; 0 violations; tests OK. Static only: no database or tunnel touched | true | - |
+| E21 | AC-0062 | W61 | automated | Branch `feat/v19-d-traefik`; pinned Traefik 3.8.0 in `--network none` containers | docker, Traefik 3.8.0 | `traefik --configFile` with the candidate keys, with a bogus key, and with the full edited `traefik.yml` | 0 | PASS | `asDefault` and `queryParameters.defaultMode` load and show in the static configuration; a bogus key is refused (`field not found`); the full file parses (the only error is the fixed metrics address, which cannot bind in isolation) | true | - |
+| E22 | AC-0062 | W61 | automated | Same image, one entry point with `ping` and `accessLog.addInternals`, writable `/tmp` | docker, Traefik 3.8.0, wget | One request `GET /ping?MARKERQ=synthetic-value` under `keep` and under `drop` | 0 | PASS | `keep` logs `"GET /ping?MARKERQ=synthetic-value HTTP/1.1"`; `drop` logs `"GET /ping HTTP/1.1"` | true | - |
+| E23 | AC-0062 | W61 | automated | Branch `feat/v19-d-traefik` | Python 3.12 (.venv) | `check-interface-policy.py`; `python -m unittest tests.validation.test_p02_service_contracts tests.validation.test_interface_policy` | 0 | PASS | 0 violations with the new `outside_owner` row; 60 tests OK. Static only: Traefik not restarted | true | - |
 
 ##### Resolution Links
 

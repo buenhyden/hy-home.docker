@@ -1,6 +1,6 @@
 ---
 title: 'Service Interface Network Policy'
-version: "0.6.0"
+version: "0.6.1"
 type: operation/policy
 status: draft
 owner: '@buenhyden'
@@ -49,7 +49,7 @@ next_review_at: '2027-05-27'
 
 ##### Applies To
 
-- 대상: root include closure의 서비스 91개, Docker label router 36개, file provider router 7개, host publication 18개(interface 152행). 2026-12-05 OpenSearch 퇴역과 Open Notebook·SurrealDB의 LAB 이동을 반영했고, 2026-12-07 기준으로 내부 전용 `firecrawl-metrics-proxy`(#1522·#1531), `dev-pg-windows-reader-provision`, `mng-pg-windows-reader-provision`(D-WDB)이 늘고 `crawl4ai-loopback` 서비스와 `127.0.0.1:11235`, Alloy `127.0.0.1:4320`, SearXNG `127.0.0.1:8890` 게시가 빠졌다(HERMES-MOVE-H01 종료). 서버 B(Linux, `enp4s0` `192.168.0.13/24`·`192.168.0.14/24`)와 서버 A(Windows `192.168.0.22`)의 LAN 사용이다.
+- 대상: root include closure의 모든 서비스·router·host publication. 현재 수는 `check-interface-policy.py` 출력이 정본이다(2026-12-11: 서비스 89개, Docker label router 34개, file provider router 9개, host publication 18개, interface 150행; 2026-12-07에는 91·36·7·18·152였다). 2026-12-05 OpenSearch 퇴역과 Open Notebook·SurrealDB의 LAB 이동을 반영했고, 2026-12-07 기준으로 내부 전용 `firecrawl-metrics-proxy`(#1522·#1531), `dev-pg-windows-reader-provision`, `mng-pg-windows-reader-provision`(D-WDB)이 늘고 `crawl4ai-loopback` 서비스와 `127.0.0.1:11235`, Alloy `127.0.0.1:4320`, SearXNG `127.0.0.1:8890` 게시가 빠졌다(HERMES-MOVE-H01 종료). 서버 B(Linux, `enp4s0` `192.168.0.13/24`·`192.168.0.14/24`)와 서버 A(Windows `192.168.0.22`)의 LAN 사용이다.
 - 제외: 독립 LAB, `extends` 전용 템플릿, 예제와 합성 fixture는 원장 `scopes`에서 `excluded-docs-only`로만 기록한다. 인터넷 공개, WAN 인바운드, 포트 포워딩, 공용 DNS는 이 정책의 범위가 아니다.
 - `hy-home.k8s`가 소유한 B의 `*:6443`, `*:10250`, UDP `8472`와 호스트 SSH는 원장 `outside_owner`에 소유자와 함께 적는다.
 
@@ -103,7 +103,7 @@ next_review_at: '2027-05-27'
 | 예외 | 담당 | 위험 | 종료 조건 |
 | --- | --- | --- | --- |
 | Loki 3100, Tempo 3200, Alloy 4317·4318·4322, mng-valkey 26379의 B LAN 주소 publication | @buenhyden | `HYHOME-LAN-GUARD`가 LAN으로 들어오는 새 연결을 막아 B 자신과 k3d만 닿는다. A 거부는 4322를 뺀 다섯 포트에서 관찰했다(NET-W02-H02, NET-W04-H02; 4322는 D-WLAN-H02) | `hy-home.k8s`가 host 주소 방식(그쪽 ADR-0046)을 그만둘 때 |
-| loopback host publication 13개(dev-pg, mng-pg, searxng 등) | @buenhyden | 같은 호스트 프로세스만 닿는다 | 해당 호스트 소비자가 없어질 때. dev-pg·mng-pg는 Windows .22 접속이 필수(사용자 결정 Q13-DB-SCOPE)라 D-WDB가 TLS 경로를 따로 만든다(D-WLAN-H01) |
+| loopback host publication 10개(2026-12-11: dev-pg, mng-pg, kafka-1 2개, mailpit 2개, pact-broker, pyroscope, registry, wiremock; searxng 게시는 HERMES-MOVE-H01로 제거) | @buenhyden | 같은 호스트 프로세스만 닿는다 | 해당 호스트 소비자가 없어질 때. dev-pg·mng-pg는 Windows .22 접속이 필수(사용자 결정 Q13-DB-SCOPE)라 D-WDB가 TLS 경로를 따로 만든다(D-WLAN-H01) |
 
 #### Enforcement
 

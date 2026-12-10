@@ -17,6 +17,9 @@ entryPoints:
           permanent: true
   websecure:
     address: ":443"
+    # A router that names no entryPoint lands here, never on web or metrics
+    # (Traefik v3 asDefault; existing routers still name websecure).
+    asDefault: true
     http:
       aliasHeadersStrategy: delete
       tls: true
@@ -45,7 +48,12 @@ api:
 log:
   level: INFO
 
-accessLog: {}
+# Query strings can carry search terms or identifiers: drop them from the
+# access log (headers are already dropped by default in v3.8).
+accessLog:
+  fields:
+    queryParameters:
+      defaultMode: drop
 
 ping:
   entryPoint: metrics
@@ -63,7 +71,7 @@ tracing:
     # Grafana Tempo (또는 Alloy)가 gRPC를 수신하는 주소
     grpc:
       endpoint: "tempo:4317" # Docker Service Name:Port
-      insecure: true # 내부 통신이므로 TLS 비활성화 (필수)
+      insecure: true # 내부 tempo:4317 전송은 현재 TLS 없이 보낸다(설계 선택, 필수 조건 아님)
 
 
     # [선택사항] 샘플링 비율 (0.0 ~ 1.0)
