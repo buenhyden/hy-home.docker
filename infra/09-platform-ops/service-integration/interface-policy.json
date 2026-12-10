@@ -255,7 +255,7 @@
    "target": "internal-only",
    "status": "NO_CHANGE",
    "consumers": [
-    "declared peers on blog_export_net, n8n_blog_ingest_net"
+    "declared peers on blog_export_net, blog_ingestion_metrics_net, n8n_blog_ingest_net"
    ],
    "auth": "service-level",
    "b_access": "none"
@@ -509,6 +509,23 @@
    ]
   },
   {
+   "id": "file/blog-export.yml/blog-attestation-defer",
+   "current": "lan-traefik-http",
+   "target": "lan-traefik-http",
+   "consumers": [
+    "Linux attester on server A (hermes-attester.timer, publisher attest-queue --queue-cursor)"
+   ],
+   "auth": "Source allowlist HOST_LAN_BIND_IP/32 plus bearer",
+   "b_access": "None: server A host only",
+   "status": "NOT_RUN",
+   "handoff": [
+    "NET-W04-H01"
+   ],
+   "upstream": [
+    "http://blog-ingestion:8787"
+   ]
+  },
+  {
    "id": "file/blog-export.yml/blog-attestation-read",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
@@ -566,8 +583,8 @@
    "consumers": [
     "Hermes on server B (native Windows, CL-HERMES-B)"
    ],
-   "auth": "Source allowlist HERMES_WEBHOOK_SOURCE_IP/32 (server B) and, until the cutover, HOST_LAN_BIND_IP/32 (server A), plus n8n header auth; POST only",
-   "b_access": "Research-report webhook from Hermes on B (SPEC-0276 TSK-0036); host processes on A stay admitted only until the cutover",
+   "auth": "Source allowlist HERMES_WEBHOOK_SOURCE_IP/32 (server B) plus n8n header auth; POST only. Host A's transitional HOST_LAN_BIND_IP/32 was removed by HERMES-MOVE-H01 (SPEC-0276 TSK-0047)",
+   "b_access": "Research-report webhook from Hermes on B (SPEC-0276 TSK-0036); no sender remains on A",
    "status": "HANDOFF",
    "handoff": [
     "HERMES-MOVE-H01"
@@ -589,6 +606,23 @@
    ],
    "upstream": [
     "http://alloy:4321"
+   ]
+  },
+  {
+   "id": "file/blog-receiver-otlp.yml/blog-receiver-otlp",
+   "current": "lan-traefik-http",
+   "target": "lan-traefik-http",
+   "consumers": [
+    "blog-data receiver on server B (native Windows)"
+   ],
+   "auth": "Source allowlist HERMES_OTLP_SOURCE_IP/32 (same host B) plus the Alloy blog_receiver bearer (blog_receiver_signal_token, separate from Hermes's); POST /v1/metrics only on blog-receiver-otlp.<domain>",
+   "b_access": "One OTLP metrics request per run with service.name blog-data-receiver and two gauges (last success time, last outcome); other resources and metrics are dropped (SPEC-0276 TSK-0053)",
+   "status": "HANDOFF",
+   "handoff": [
+    "BLOG-RECEIVER-SIGNAL-H01"
+   ],
+   "upstream": [
+    "http://alloy:4323"
    ]
   },
   {
@@ -658,6 +692,17 @@
     "D-FIRE-H02",
     "D-FIRE-H03"
    ]
+  },
+  {
+   "id": "firecrawl-metrics-proxy/internal",
+   "current": "internal-only",
+   "target": "internal-only",
+   "status": "NO_CHANGE",
+   "consumers": [
+    "declared peers on firecrawl_data_net, firecrawl_metrics_net"
+   ],
+   "auth": "service-level",
+   "b_access": "none"
   },
   {
    "id": "firecrawl-nuq-postgres/internal",
@@ -1452,7 +1497,7 @@
    "target": "internal-only",
    "status": "NO_CHANGE",
    "consumers": [
-    "declared peers on kafbat_ui_metrics_net, keycloak_management_net, mailpit_metrics_net, n8n_worker_metrics_net, oauth2_proxy_metrics_net, obs_net, prometheus_ingress_net, seaweedfs_metrics_net, seaweedfs_s3_metrics_net, traefik_metrics_net"
+    "declared peers on blog_ingestion_metrics_net, firecrawl_metrics_net, kafbat_ui_metrics_net, keycloak_management_net, mailpit_metrics_net, n8n_worker_metrics_net, oauth2_proxy_metrics_net, obs_net, prometheus_ingress_net, seaweedfs_metrics_net, seaweedfs_s3_metrics_net, traefik_metrics_net"
    ],
    "auth": "service-level",
    "b_access": "none"
@@ -2027,6 +2072,7 @@
    "purpose": "Attestation queue and attestations",
    "interfaces": [
     "file/blog-export.yml/blog-attestation",
+    "file/blog-export.yml/blog-attestation-defer",
     "file/blog-export.yml/blog-attestation-read"
    ]
   },
@@ -2240,6 +2286,12 @@
    "status": "open"
   },
   {
+   "id": "BLOG-RECEIVER-SIGNAL-H01",
+   "owner": "D-CLIENT",
+   "item": "Live order for the blog-data receiver run signal (blog-data SPEC-0169 WU-0002): the owner creates secrets/observability/alloy/blog_receiver_signal_token.txt with a random token, recreates alloy, Traefik loads the dynamic file, the owner hands the token to blog-data through the owner channel after the Windows account split, and blog-data sets signal_url=https://blog-receiver-otlp.<DEFAULT_URL>/v1/metrics and signal_token_file on B. Rollback: delete the route file and the receiver block, recreate alloy.",
+   "status": "open: source prepared, nothing applied live (SPEC-0276 TSK-0053)"
+  },
+  {
    "id": "HERMES-MOVE-H01",
    "owner": "D-CLIENT",
    "item": "Cut Hermes over to CL-HERMES-B on native Windows: OTLP to https://hermes-otlp.hy.home.arpa with the Alloy hermes bearer; research webhook https://n8n.hy.home.arpa/webhook/hermes-blog-ingestion with its header secret and an address policy for 192.168.0.13; search via searxng-api, crawl via crawl4ai-api, Firecrawl via firecrawl-api with per-consumer credentials; HOME CA in the Python runtime. After a verified run, stop hermes-gateway on A, drain or move A's research-report outbox, remove HOST_LAN_BIND_IP from hermes-webhook-source, and remove the loopback publications 127.0.0.1:8890, 127.0.0.1:4320 and 127.0.0.1:11235 with their ledger rows and tests.",
@@ -2425,6 +2477,125 @@
     }
    ],
    "external": "none",
+   "owner": "@buenhyden"
+  },
+  {
+   "id": "CL-CLAUDE-A",
+   "program": "Claude Code on server A (package lettering B)",
+   "host": "A",
+   "account": "not recorded",
+   "runtime": "not observed",
+   "trust": "HOME root CA (OS store on A)",
+   "dns": "/etc/hosts and the loopback dnsmasq on 127.0.0.1:5353",
+   "credentials": "names only, consumer `claude-b` (created 2026-12-07 03:18–03:19 UTC): SearXNG Basic user, Firecrawl and Crawl4AI gate bearers; $HOME/.config/hy-home/agent-credentials on A (not read)",
+   "uses": [
+    {
+     "interface": "searxng-gate/router/searxng-api",
+     "function": "web search through the gate, pooled agents share",
+     "status": "IMPLEMENTED_UNVERIFIED",
+     "evidence": "claude-b Basic user 200, 78 results, diagnostic 527e865f93004bcdb308cd2a10122927; owner curl probe 2026-12-07 03:25:44 UTC, not a run by the client itself (SPEC-0276 TSK-0048)"
+    },
+    {
+     "interface": "firecrawl-gate/router/firecrawl-api",
+     "function": "search, scrape and map through the gate (expiry 2027-03-06)",
+     "status": "IMPLEMENTED_UNVERIFIED",
+     "evidence": "claude-b bearer /v2/scrape 200 success, diagnostic 6dc5bc95dada48708804affa63f399b6; owner curl probe 2026-12-07 03:25:44 UTC, not a run by the client itself (SPEC-0276 TSK-0048)"
+    },
+    {
+     "interface": "crawl4ai-gate/router/crawl4ai-api",
+     "function": "crawl through the gate, profile static",
+     "status": "IMPLEMENTED_UNVERIFIED",
+     "evidence": "claude-b bearer /crawl static 200, diagnostic 663ba48a2c6946a1b954ffc67bcfe0ed; owner curl probe 2026-12-07 03:25:44 UTC, not a run by the client itself (SPEC-0276 TSK-0048)"
+    }
+   ],
+   "external": "none recorded",
+   "owner": "@buenhyden"
+  },
+  {
+   "id": "CL-CODEX-A",
+   "program": "Codex on server A (package lettering B)",
+   "host": "A",
+   "account": "not recorded",
+   "runtime": "not observed",
+   "trust": "HOME root CA (OS store on A)",
+   "dns": "/etc/hosts and the loopback dnsmasq on 127.0.0.1:5353",
+   "credentials": "names only, consumer `codex-b` (created 2026-12-07 03:18–03:19 UTC): SearXNG Basic user, Firecrawl and Crawl4AI gate bearers; $HOME/.config/hy-home/agent-credentials on A (not read)",
+   "uses": [
+    {
+     "interface": "searxng-gate/router/searxng-api",
+     "function": "web search through the gate, pooled agents share",
+     "status": "NOT_RUN"
+    },
+    {
+     "interface": "firecrawl-gate/router/firecrawl-api",
+     "function": "search, scrape and map through the gate (expiry 2027-03-06)",
+     "status": "NOT_RUN"
+    },
+    {
+     "interface": "crawl4ai-gate/router/crawl4ai-api",
+     "function": "crawl through the gate, profile static",
+     "status": "NOT_RUN"
+    }
+   ],
+   "external": "none recorded",
+   "owner": "@buenhyden"
+  },
+  {
+   "id": "CL-CLAUDE-B",
+   "program": "Claude Code on server B (package lettering A)",
+   "host": "B",
+   "account": "not recorded",
+   "runtime": "not observed",
+   "trust": "HOME root CA (Windows Root store, NET-W03-H03)",
+   "dns": ".hy.home.arpa through the LAN DNS on 192.168.0.13",
+   "credentials": "names only, consumer `claude-a` (created 2026-12-07 03:18–03:19 UTC): SearXNG Basic user, Firecrawl and Crawl4AI gate bearers; copied by the owner to a current-user-only folder on B by scp 2026-12-07, A copy deleted (SPEC-0276 TSK-0048 E15) (not read)",
+   "uses": [
+    {
+     "interface": "searxng-gate/router/searxng-api",
+     "function": "web search through the gate, pooled agents share",
+     "status": "NOT_RUN"
+    },
+    {
+     "interface": "firecrawl-gate/router/firecrawl-api",
+     "function": "search, scrape and map through the gate (expiry 2027-03-06)",
+     "status": "NOT_RUN"
+    },
+    {
+     "interface": "crawl4ai-gate/router/crawl4ai-api",
+     "function": "crawl through the gate, profile static",
+     "status": "NOT_RUN"
+    }
+   ],
+   "external": "none recorded",
+   "owner": "@buenhyden"
+  },
+  {
+   "id": "CL-CODEX-B",
+   "program": "Codex on server B (package lettering A)",
+   "host": "B",
+   "account": "not recorded",
+   "runtime": "not observed",
+   "trust": "HOME root CA (Windows Root store, NET-W03-H03)",
+   "dns": ".hy.home.arpa through the LAN DNS on 192.168.0.13",
+   "credentials": "names only, consumer `codex-a` (created 2026-12-07 03:18–03:19 UTC): SearXNG Basic user, Firecrawl and Crawl4AI gate bearers; copied by the owner to a current-user-only folder on B by scp 2026-12-07, A copy deleted (SPEC-0276 TSK-0048 E15) (not read)",
+   "uses": [
+    {
+     "interface": "searxng-gate/router/searxng-api",
+     "function": "web search through the gate, pooled agents share",
+     "status": "NOT_RUN"
+    },
+    {
+     "interface": "firecrawl-gate/router/firecrawl-api",
+     "function": "search, scrape and map through the gate (expiry 2027-03-06)",
+     "status": "NOT_RUN"
+    },
+    {
+     "interface": "crawl4ai-gate/router/crawl4ai-api",
+     "function": "crawl through the gate, profile static",
+     "status": "NOT_RUN"
+    }
+   ],
+   "external": "none recorded",
    "owner": "@buenhyden"
   }
  ]

@@ -52,12 +52,15 @@ DEADLINE_SECONDS = 15.0
 MAX_RESPONSE = 4 * 1024 * 1024
 # Budgets are (searches a minute, burst, concurrency). TOTAL is the global
 # budget every consumer shares; a search spends one token from it and one
-# from its consumer's share. Owner decision 2026-12-06: hermes:openclaw 6:4
-# inside 15 a minute, below the about 20 a minute at which Google CSE
-# answered 429 from HOME on 2026-12-03. TOTAL is the one value to change;
-# (10, 5, 2) gives the pre-split total split 6:4 (6/3/1 and 4/2/1).
+# from its consumer's share. Owner decisions 2026-12-06: 15 a minute, below
+# the about 20 a minute at which Google CSE answered 429 from HOME on
+# 2026-12-03, split hermes 7, openclaw 4 and one agent pool of 4 (D-AGENT J).
+# TOTAL is the one value to change; (10, 5, 2) gives 5/2/1, 3/1/1 and 3/1/1.
 TOTAL = (15, 6, 3)
-SHARES = {"hermes": 0.6, "openclaw": 0.4}
+SHARES = {"hermes": 7 / 15, "openclaw": 4 / 15, "agents": 4 / 15}
+# Basic users that spend one shared share: each Claude Code and Codex client
+# keeps its own credential (revocable alone) but the four draw on one bucket.
+POOLS = {name: "agents" for name in ("claude-a", "claude-b", "codex-a", "codex-b")}
 # Every other Basic user, including the legacy shared `searxng-api` kept until
 # the Windows host has switched to `hermes`, gets the openclaw share; the
 # global budget still caps the sum.
@@ -227,6 +230,7 @@ def admit(consumer):
     ``detail`` names the limit: ``consumer_rate``, ``consumer_concurrency``,
     ``global_rate``, ``global_concurrency`` or ``admission_queue_full``.
     """
+    share = POOLS.get(consumer, consumer)
     started = time.monotonic()
     deadline = started + ADMIT_WAIT_SECONDS
     queued = False
@@ -235,7 +239,7 @@ def admit(consumer):
             while True:
                 now = time.monotonic()
                 limit = refill = None
-                for key, name in ((consumer, "consumer"), (GLOBAL, "global")):
+                for key, name in ((share, "consumer"), (GLOBAL, "global")):
                     rate, _, concurrency = _limits(key)
                     tokens = _refill(key, now)
                     if tokens < 1.0:
@@ -246,7 +250,7 @@ def admit(consumer):
                         limit = f"{name}_concurrency"
                         break
                 if limit is None:
-                    for key in (consumer, GLOBAL):
+                    for key in (share, GLOBAL):
                         _buckets[key][0] -= 1.0
                         _in_flight[key] = _in_flight.get(key, 0) + 1
                     return now - started
@@ -273,7 +277,7 @@ def admit(consumer):
 
 def release(consumer):
     with _cond:
-        for key in (consumer, GLOBAL):
+        for key in (POOLS.get(consumer, consumer), GLOBAL):
             count = _in_flight.get(key, 1) - 1
             if count > 0:
                 _in_flight[key] = count

@@ -214,6 +214,7 @@ def _attest_queue(args):
         key=key,
         state_dir=args.state_dir,
         evidence_dir=args.evidence_dir,
+        cursor=args.queue_cursor,
     )
 
 
@@ -240,6 +241,8 @@ def main(argv=None):
     queue.add_argument("--key-id", required=True)
     queue.add_argument("--state-dir", type=Path, required=True)
     queue.add_argument("--evidence-dir", type=Path, required=True)
+    # Off until the Gateway serves the blog-data SPEC-0167 queue (TSK-0052).
+    queue.add_argument("--queue-cursor", action="store_true")
     sub.add_parser("verify-install")
     args = parser.parse_args(argv)
     if args.command == "verify-install":
