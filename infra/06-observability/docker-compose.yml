@@ -587,13 +587,16 @@ services:
     # network can reach it. obs_net must exist first (SPEC-0225).
     network_mode: host
     pid: host
+    # No processes collector: under docker-default AppArmor it was denied a read
+    # ptrace of every unconfined host process, 20 kernel audit lines a scrape
+    # (1,200 an hour), while the counts still came through. The Grafana
+    # process and thread panels stay empty (owner decision 2026-12-10, v18 V18-F03).
     command:
       - '--path.rootfs=/host/root'
       - '--path.procfs=/host/proc'
       - '--path.sysfs=/host/sys'
       - '--web.listen-address=10.250.5.1:9100'
       - '--no-collector.timex'
-      - '--collector.processes'
       - '--collector.tcpstat'
       - '--collector.filesystem.mount-points-exclude=^/(dev|proc|sys|var/lib/docker/.+|var/lib/containers/storage/.+)($$|/)'
       - '--collector.textfile.directory=/textfile'
