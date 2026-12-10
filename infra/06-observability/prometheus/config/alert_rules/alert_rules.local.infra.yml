@@ -330,6 +330,26 @@ groups:
           description: 'Prometheus가 blog-ingestion-metrics:9464를 10분 넘게 수집하지 못했습니다. 그동안 BlogIngestionReportUnsigned·BlogIngestionExportUnacknowledged가 울리지 않습니다. blog-ingestion 상태와 설정의 metrics(10.250.58.2:9464)를 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
 
+      # The target or the ages may be missing rather than down (v4 §7): the job
+      # left the loaded configuration, or the Gateway answers without an age
+      # family. The HOME start labels this target expected_state="off" because
+      # the Gateway runs in its own profile, so ObservationSamplesStale does not
+      # cover it and this rule ignores that label. A planned Gateway stop is
+      # silenced in Alertmanager, not by this expression.
+      - alert: BlogIngestionMetricsMissing
+        expr: |
+          absent(up{job="blog-ingestion"})
+          or (up{job="blog-ingestion"} == 1 unless on(job) count by (job) (blog_ingestion_unattested_oldest_age_seconds{job="blog-ingestion"}))
+          or (up{job="blog-ingestion"} == 1 unless on(job) count by (job) (blog_ingestion_unacknowledged_required_export_oldest_age_seconds{job="blog-ingestion"}))
+        for: 15m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: 'Gateway 지표가 15분 넘게 없음'
+          description: 'blog-ingestion 수집 대상이 Prometheus 설정에 없거나, 수집은 되는데 미서명·미ACK 나이 지표가 없습니다. 그동안 BlogIngestionReportUnsigned·BlogIngestionExportUnacknowledged가 울리지 않습니다. 로드된 설정의 blog-ingestion job과 Gateway의 metrics 응답을 확인하세요. 계획된 정지는 Alertmanager silence로 처리합니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
   # ============================================================================
   # [5] Host logrotate (SPEC-0204 TSK-0006 W6)
   # ============================================================================
