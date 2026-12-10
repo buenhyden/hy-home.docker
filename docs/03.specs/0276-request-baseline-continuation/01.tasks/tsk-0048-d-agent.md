@@ -1,6 +1,6 @@
 ---
 title: "D-AGENT Claude Code and Codex Access Task"
-version: "0.2.1"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-10"
+updated: "2026-12-11"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0048"
 parent_ids:
@@ -260,6 +260,16 @@ Windows work order (owner and the Windows agent):
 5. For an optional Firecrawl cloud fallback: put the cloud key in a file, and a budget file `{"account": "firecrawl-cloud:agents", "unit": "credits", "policy_version": "1.0.0", "period_start": "<billing cycle start, ISO 8601 with offset>", "period_end": "<next cycle start>", "limit": <this host's lease; both hosts together at most 50>, "used": 0, "exhausted": false, "calls": []}` (v18 ledger, T02). Pass `--cloud-credential-file`, `--cloud-budget-file` and `--public` only for public content.
 6. Run the 16-row checks above, one call per check, and report UTC, client version, consumer, operation, outcome and diagnostic id.
 
+###### v19 native rows: Linux .13 Claude Code (2026-12-11)
+
+v19 prompts 11 and 12. These are real calls made by a Claude Code session on Linux .13 (user `hyunyoun`) through the single helper `scripts/operations/agent-service-call.py`, with this client's own `claude-b` credentials from `~/.config/hy-home/agent-credentials/` (0700, values not printed) and the public HOME root CA; no cloud fallback was offered (no `--public`, no budget file). Public fixtures only (E18):
+
+- SearXNG `search` (`q` "example domain iana"): `OK`, HTTP 200, 44 results, `search_status` `PARTIAL_SUCCESS` (some engines failed), diagnostic `b651ecb383bb4fd6a2be2af425ff1f6b`. PASS for this row.
+- Firecrawl `scrape` (`https://example.com/`): `OK`, HTTP 200 through the self-hosted gate, diagnostic `694cb00293624b3fb8ce8c7b46ec6bea`. PASS for this row.
+- Crawl4AI `crawl` (`https://example.com/`, `profile_id` `static`): two calls, both HTTP 504 `UNKNOWN_OUTCOME` at the 30 s gate deadline (gate log `59a4e0f4…` 30,326 ms and `29ddaaa2…` 30,032 ms). The first started a cold-pool browser at request time; the second reached that browser after 3 s and still did not finish, while the egress proxy allowed the page and Chromium's background connections. FAIL for this row; the cause (page load past the remaining time) goes to D-TUNE, and the 30 s deadline the owner kept is not raised. Not retried automatically.
+- Three earlier attempts were refused locally before sending (no CA file; payload keys `query` and `profile` instead of `q` and `profile_id`): helper validation, not service faults.
+- Codex on Linux .13 and both clients on Windows .22 stay `NOT_RUN`: they need their own native client, so the `codex-b` credential was not used from this session. The n8n rows wait for W3.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -297,6 +307,7 @@ Windows work order (owner and the Windows agent):
 | E15 | AC-0052 | W51 | observation | Windows .22 and HOME, 2026-12-07 about 12:3x KST, owner-run delivery; sizes only, no content read | scp, file sizes | Owner `scp` of the claude-a and codex-a sets from A into a current-user-only folder on B; deletion of the A originals | 0 | PASS | Sizes on B: Firecrawl and Crawl4AI tokens 64 B each (claude-a, codex-a); SearXNG passwords 48 B each; Basic files 57 B (claude-a) and 56 B (codex-a), equal to user length + 1 + 48. The claude-a and codex-a originals are deleted on A, whose folder now holds only the eight claude-b and codex-b files | false | - |
 | E16 | AC-0063 | W62 | automated | The new helper tests against `main`'s helper (`c0de929a9`) | Python 3.12 unittest | `python -m unittest tests.lib.ops.test_agent_service_call` | 1 | FAIL | Witnessed RED: 1 failure (transport outcomes) and 14 errors (new ledger API, policy version, step budgets) | true | - |
 | E17 | AC-0063 | W62 | automated | Branch `feat/d-agent-v18-ledger` | Python 3.12 unittest | `python -m unittest tests.lib.ops.test_agent_service_call` | 0 | PASS | 31 tests OK: refund proof, UNKNOWN on send-phase and answer-phase errors, ledger states and fields, refusals, period and clock guard, reservation before the call, 429 hold, step budgets, policy version | true | E16 |
+| E18 | AC-0063 | W62 | observation | Linux .13, 2026-12-11 08:33–08:37 KST; Claude Code session, consumer `claude-b`, public fixtures, no cloud fallback | `scripts/operations/agent-service-call.py` with `--ca-file` (HOME root CA); gate logs | `searxng search`; `firecrawl scrape`; `crawl4ai crawl` twice | 1 | FAIL | SearXNG OK 200 (44 results, PARTIAL_SUCCESS, `b651ecb3…`); Firecrawl OK 200 (`694cb002…`); Crawl4AI 504 UNKNOWN_OUTCOME twice at the 30 s deadline (`59a4e0f4…`, `29ddaaa2…`) | true | - |
 
 ##### Resolution Links
 
