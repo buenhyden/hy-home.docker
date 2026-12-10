@@ -253,27 +253,33 @@ groups:
           description: 'hermes_attester_last_run_timestamp_seconds가 30분 넘게 갱신되지 않았거나 없습니다. hermes-attester.timer 상태와 서비스의 ExecStopPost 결과 기록을 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
 
-      # [What] No completed run signal in 26 h / 26시간 동안 완료된 실행 신호 없음
+      # [What] No completed run signal in 1 h / 1시간 동안 완료된 실행 신호 없음
       # (SPEC-0276 TSK-0053; blog-data SPEC-0169 WU-0002). The blog-data
-      # receiver on server B sends one OTLP request after each run through the
-      # blog_receiver Alloy receiver (service_name blog-data-receiver). The
-      # success timestamp is sent only when a run completed, so a run that
-      # never completes leaves the series absent and the second branch fires;
-      # the first branch covers a stored timestamp older than 26 h. A missing
-      # measurement never becomes a value: absent_over_time is the only path
-      # for "no series". It also fires from install until the first completed
-      # run is signalled.
+      # receiver on Windows .22 sends one OTLP request after each 15-minute run
+      # through the blog_receiver Alloy receiver (service_name
+      # blog-data-receiver). Threshold 3600 s (owner Q001) and pending 5 m
+      # (owner Q002), llm-wiki v6.11, 2026-12-10; it was 26 h and 30 m. It fires
+      # about 65 minutes after the last completed run, plus evaluation and
+      # notification delay. The success timestamp is sent only when a run
+      # completed: a stored timestamp older than 1 h (runs still signalling
+      # but failing) takes the first branch, no sample for 1 h (runs stopped,
+      # scrape or route broken) the second. A missing measurement never
+      # becomes a value. There is no start-up grace: a series that never
+      # existed (fresh install, lost TSDB) fires after 5 m, and a planned first
+      # activation is an Alertmanager silence; a reload keeps TSDB samples, so
+      # it does not reset the window. BlogReceiverRunFailed below keeps its
+      # own 26 h window and 5 m.
       - alert: BlogReceiverRunStale
         expr: |
-          time() - max(last_over_time(blog_receiver_last_success_timestamp_seconds[26h])) > 26 * 3600
-            or absent_over_time(blog_receiver_last_success_timestamp_seconds[26h])
-        for: 30m
+          time() - max(last_over_time(blog_receiver_last_success_timestamp_seconds[1h])) > 3600
+            or absent_over_time(blog_receiver_last_success_timestamp_seconds[1h])
+        for: 5m
         labels:
           severity: warning
           domain: apps
         annotations:
-          summary: 'blog-data 수신기가 26시간 넘게 완료된 실행 신호를 보내지 않음'
-          description: 'blog_receiver_last_success_timestamp_seconds가 26시간 넘게 갱신되지 않았거나 없습니다. 서버 B에서 blog-data 수신기의 예약 실행과 최근 결과, signal_url과 token 파일 설정, Alloy blog_receiver 수신기의 401·403 여부를 확인하세요.'
+          summary: 'blog-data 수신기가 1시간 넘게 완료된 실행 신호를 보내지 않음'
+          description: 'blog_receiver_last_success_timestamp_seconds가 1시간 넘게 갱신되지 않았거나 없고 그 상태가 5분 더 이어졌습니다(마지막 완료 신호 후 약 65분, 평가·전달 지연 별도). 15분 주기 실행이 약 네 번 완료되지 않은 것입니다. Windows .22에서 blog-data 수신기의 예약 실행과 최근 결과, signal_url과 token 파일 설정, Alloy blog_receiver 수신기의 401·403 여부를 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
 
       # [What] Last run failed / 마지막 실행 실패

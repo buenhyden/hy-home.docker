@@ -1,13 +1,13 @@
 ---
 title: "Alloy Readiness and Pipeline Recovery Runbook"
-version: "2.3.0"
+version: "2.3.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-09"
+updated: "2026-12-11"
 layer: "operations"
 artifact_id: "RUN-0040"
 parent_ids:
@@ -198,7 +198,7 @@ log를 보존하기 전에 payload, credential, header/cookie, private path를 �
 
    되돌리려면 route 파일 `blog-receiver-otlp.yml`과 `config.home.alloy`의 `blog_receiver` 블록을 지우고
    `alloy`를 재생성한다. 401이면 bearer가 틀렸고, 403이면 출발지가 `HERMES_OTLP_SOURCE_IP`가 아니다.
-   첫 완료 신호 전에는 `BlogReceiverRunStale`이 울릴 수 있다. token 파일은 비어 있지 않은지만 확인하고
+   첫 완료 신호 전에는 `BlogReceiverRunStale`이 5분 뒤 울릴 수 있으므로 계획된 첫 활성화는 silence로 처리한다. 운영 중에는 마지막 완료 신호 후 약 65분에 울린다. token 파일은 비어 있지 않은지만 확인하고
    값은 출력하지 않는다.
 
    ```bash

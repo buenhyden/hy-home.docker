@@ -149,82 +149,114 @@ tests:
         description: '최근 26시간 동안 hermes_research_last_outcome_timestamp_seconds 지표가 들어온 연구 job이 3개(news, devops, business_ideas)보다 적거나 하나도 없습니다. 빠진 job은 다른 연구 경보에서도 사라지므로 서버 B의 job 구성과 플러그인 OTLP 전송을 확인하세요. 오래된 결과 값은 HermesResearchNoResultToday가 다룹니다.'
         runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
 
-# Blog-data receiver run signal (SPEC-0276 TSK-0053). Healthy: each hourly
-# sample carries its own time as the success time and outcome 1, so nothing
-# fires.
-- interval: 1h
+# Blog-data receiver run signal (SPEC-0276 TSK-0053), 15-minute runs.
+# Q001/Q002 (llm-wiki v6.11): no completed run for 3600 s, then 5 m pending.
+# Healthy: each sample carries its own time as the success time; a receiver
+# clock 2 minutes ahead does not fire either.
+- interval: 15m
   input_series:
   - series: blog_receiver_last_success_timestamp_seconds{service_name="blog-data-receiver"}
-    values: 0+3600x80
+    values: 120+900x40
   - series: blog_receiver_last_outcome{service_name="blog-data-receiver"}
-    values: 1x80
+    values: 1x40
   alert_rule_test:
-  - eval_time: 60h
+  - eval_time: 9h
     alertname: BlogReceiverRunStale
     exp_alerts: []
-  - eval_time: 60h
+  - eval_time: 9h
     alertname: BlogReceiverRunFailed
     exp_alerts: []
 
-# Stale: signals keep arriving but the stored success time stays at the epoch
-# (a later run failed), so after 26 hours plus 30 minutes it fires.
-- interval: 1h
+# Stale but still signalling: runs keep sending the epoch success time (they
+# fail), duplicates included. Not at 59 m nor right after the threshold
+# (pending from 61 m); firing after the 5 minutes.
+- interval: 15m
   input_series:
   - series: blog_receiver_last_success_timestamp_seconds{service_name="blog-data-receiver"}
-    values: 0x80
+    values: 0x20
   - series: blog_receiver_last_outcome{service_name="blog-data-receiver"}
-    values: 1 0x80
+    values: 1 0x20
   alert_rule_test:
-  - eval_time: 26h
+  - eval_time: 59m
     alertname: BlogReceiverRunStale
     exp_alerts: []
-  - eval_time: 28h
+  - eval_time: 62m
+    alertname: BlogReceiverRunStale
+    exp_alerts: []
+  - eval_time: 67m
     alertname: BlogReceiverRunStale
     exp_alerts:
     - exp_labels:
         severity: warning
         domain: apps
       exp_annotations:
-        summary: 'blog-data 수신기가 26시간 넘게 완료된 실행 신호를 보내지 않음'
-        description: 'blog_receiver_last_success_timestamp_seconds가 26시간 넘게 갱신되지 않았거나 없습니다. 서버 B에서 blog-data 수신기의 예약 실행과 최근 결과, signal_url과 token 파일 설정, Alloy blog_receiver 수신기의 401·403 여부를 확인하세요.'
+        summary: 'blog-data 수신기가 1시간 넘게 완료된 실행 신호를 보내지 않음'
+        description: 'blog_receiver_last_success_timestamp_seconds가 1시간 넘게 갱신되지 않았거나 없고 그 상태가 5분 더 이어졌습니다(마지막 완료 신호 후 약 65분, 평가·전달 지연 별도). 15분 주기 실행이 약 네 번 완료되지 않은 것입니다. Windows .22에서 blog-data 수신기의 예약 실행과 최근 결과, signal_url과 token 파일 설정, Alloy blog_receiver 수신기의 401·403 여부를 확인하세요.'
         runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
 
-# Absent: the success series stops (runs do not complete); after 26 hours of
-# silence plus 30 minutes the absent branch fires. Nothing fires before.
-- interval: 1h
+# Absent: the last completed run is at 0 and no sample follows (runs stopped
+# or the route broke). The absent branch takes over after 1 h: same timing.
+- interval: 15m
   input_series:
   - series: blog_receiver_last_success_timestamp_seconds{service_name="blog-data-receiver"}
-    values: 0 _x80
+    values: 0 _x20
   alert_rule_test:
-  - eval_time: 20h
+  - eval_time: 59m
     alertname: BlogReceiverRunStale
     exp_alerts: []
-  - eval_time: 30h
+  - eval_time: 64m
+    alertname: BlogReceiverRunStale
+    exp_alerts: []
+  - eval_time: 67m
     alertname: BlogReceiverRunStale
     exp_alerts:
     - exp_labels:
         severity: warning
         domain: apps
       exp_annotations:
-        summary: 'blog-data 수신기가 26시간 넘게 완료된 실행 신호를 보내지 않음'
-        description: 'blog_receiver_last_success_timestamp_seconds가 26시간 넘게 갱신되지 않았거나 없습니다. 서버 B에서 blog-data 수신기의 예약 실행과 최근 결과, signal_url과 token 파일 설정, Alloy blog_receiver 수신기의 401·403 여부를 확인하세요.'
+        summary: 'blog-data 수신기가 1시간 넘게 완료된 실행 신호를 보내지 않음'
+        description: 'blog_receiver_last_success_timestamp_seconds가 1시간 넘게 갱신되지 않았거나 없고 그 상태가 5분 더 이어졌습니다(마지막 완료 신호 후 약 65분, 평가·전달 지연 별도). 15분 주기 실행이 약 네 번 완료되지 않은 것입니다. Windows .22에서 blog-data 수신기의 예약 실행과 최근 결과, signal_url과 token 파일 설정, Alloy blog_receiver 수신기의 401·403 여부를 확인하세요.'
         runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
 
-# No blog-receiver series at all fires too: a missing measurement is not a value.
-- interval: 1h
+# Resume: stale and firing, then a completed run at 105 m resolves it.
+- interval: 15m
+  input_series:
+  - series: blog_receiver_last_success_timestamp_seconds{service_name="blog-data-receiver"}
+    values: 0x6 6300+900x10
+  alert_rule_test:
+  - eval_time: 100m
+    alertname: BlogReceiverRunStale
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+      exp_annotations:
+        summary: 'blog-data 수신기가 1시간 넘게 완료된 실행 신호를 보내지 않음'
+        description: 'blog_receiver_last_success_timestamp_seconds가 1시간 넘게 갱신되지 않았거나 없고 그 상태가 5분 더 이어졌습니다(마지막 완료 신호 후 약 65분, 평가·전달 지연 별도). 15분 주기 실행이 약 네 번 완료되지 않은 것입니다. Windows .22에서 blog-data 수신기의 예약 실행과 최근 결과, signal_url과 token 파일 설정, Alloy blog_receiver 수신기의 401·403 여부를 확인하세요.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
+  - eval_time: 110m
+    alertname: BlogReceiverRunStale
+    exp_alerts: []
+
+# No blog-receiver series ever (fresh install, lost TSDB): no start-up grace,
+# it fires after the 5 minutes; a planned first activation is silenced.
+- interval: 15m
   input_series:
   - series: up{job="node-exporter"}
-    values: 1x40
+    values: 1x10
   alert_rule_test:
-  - eval_time: 28h
+  - eval_time: 4m
+    alertname: BlogReceiverRunStale
+    exp_alerts: []
+  - eval_time: 6m
     alertname: BlogReceiverRunStale
     exp_alerts:
     - exp_labels:
         severity: warning
         domain: apps
       exp_annotations:
-        summary: 'blog-data 수신기가 26시간 넘게 완료된 실행 신호를 보내지 않음'
-        description: 'blog_receiver_last_success_timestamp_seconds가 26시간 넘게 갱신되지 않았거나 없습니다. 서버 B에서 blog-data 수신기의 예약 실행과 최근 결과, signal_url과 token 파일 설정, Alloy blog_receiver 수신기의 401·403 여부를 확인하세요.'
+        summary: 'blog-data 수신기가 1시간 넘게 완료된 실행 신호를 보내지 않음'
+        description: 'blog_receiver_last_success_timestamp_seconds가 1시간 넘게 갱신되지 않았거나 없고 그 상태가 5분 더 이어졌습니다(마지막 완료 신호 후 약 65분, 평가·전달 지연 별도). 15분 주기 실행이 약 네 번 완료되지 않은 것입니다. Windows .22에서 blog-data 수신기의 예약 실행과 최근 결과, signal_url과 token 파일 설정, Alloy blog_receiver 수신기의 401·403 여부를 확인하세요.'
         runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
 
 # Failed: the newest outcome is -1, so it fires after 5 minutes; a later
