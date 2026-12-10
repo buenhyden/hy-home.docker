@@ -1,6 +1,6 @@
 ---
 title: "D-WS v11 Workspace Baseline Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-10"
+updated: "2026-12-11"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0031"
 parent_ids:
@@ -113,6 +113,32 @@ The owner entered the v18 package run prompt (rules 1 to 16) on 2026-12-10. Repo
 
 Two status-less Tasks named by v18 `SPEC_REVIEW` (SPEC-0212 TSK-0007 and TSK-0049) are multi-item Tasks: the metadata validator refuses a frontmatter `status` on them (`item-mode-status`), and their Lifecycle Events already end at `completed`. They are not defects and were left unchanged. The Wiki handoff named in TSK-0049 was a local working note; that Task now names SPEC-0274 and `wiki-consumer/` as the lasting contract and keeps the note digests only.
 
+###### v19 D-BASELINE reconciliation (2026-12-11)
+
+The owner entered the v19 package (`workspace_task_prompts_20261211_v19`, audit pin `03db51dde`) on 2026-12-11. Workspace: `/home/hyunyoun/data/hy-home.docker`, origin `buenhyden/hy-home.docker`, branch `main` at `1f0d0a3fc`, clean; since the pin only #1614 (canonical host names, llm-wiki v6.11 D11) landed. Open drafts: #1492 (W3), #1495 (W1b), #1496 (W2), #1508 and #1521 (n8n search tools), #1594 (Pyroscope flush), #1606 (node-exporter processes collector); their worktrees stay (E06).
+
+The owner reports that v18 D01 to D17 were run (DEC-15). Each is mapped by file and task name; the five states are kept apart, so the report does not turn a remaining operation into acceptance:
+
+- D01 D-CI (TSK-0035): source merged; applied in hosted CI; accepted (AC-0036). Remaining: 3.14.11 and 3.15.3 as new candidates (v19 01).
+- D02 D-FIRE (TSK-0034, TSK-0050): merged; applied; consumed by n8n drafts and Windows clients only partly; accepted for the gate. Remaining: operations the binding names against the supported self-hosted set (v19 02).
+- D03 D-WLAN (TSK-0038, TSK-0051): merged; applied; consumed (Windows 70 PASS, 8889 status 200); accepted. Remaining: stale policy addresses and the 11 bindings by native calls (v19 03).
+- D04 D-WDB (TSK-0040): merged; applied; consumed (DB-A01/A02 SQL); accepted. Remaining: the `mng-pg.read` binding names both databases and must be split by target, role and credential life (v19 04).
+- D05 D-STORAGE (TSK-0041): merged; `/tmp` tmpfs applied; no data move; partial. Remaining: affected rows in the next window, RAM/swap, inode and long writes (v19 05).
+- D06 D-UPGRADE (TSK-0042): W2, W1b and W3 are open drafts, not applied. Remaining: window gates (W2/W1b from 04:35, W3 after 17:19), the #1495 body against its diff (v19 06).
+- D07 D-OBS (TSK-0044, TSK-0053): merged (#1609, #1613); Receiver signal live and consumed; the two new rules are not loaded (no reload). Remaining: reload with firing and resolve, nightly backup counts, natural runs (v19 07).
+- D08 D-TRAEFIK (TSK-0032, TSK-0033): census of 528 settings not run. Remaining: the whole v19 08.
+- D09 D-TUNE (TSK-0045): seven recreates applied; comparison due 2026-12-11 03:00. Remaining: measurement windows; #1594 and #1606 as separate measured changes (v19 09).
+- D10 D-N8N (TSK-0046): search tools are drafts #1508/#1521; mail flows merged and inactive. Remaining: SearXNG n8n bucket, provider budget, import after W3 (v19 10).
+- D11 D-CLIENT (TSK-0047): merged; Windows 8889 consumed; the morning natural research runs were `NOT_SUBMITTED`. Remaining: natural submission, 90 % caps, cross-host shares (v19 11).
+- D12 D-AGENT (TSK-0048): helper ledger merged (#1599); the 16 native Claude/Codex rows are `NOT_RUN`. Remaining: v19 12.
+- D13 D-WIKI (TSK-0049): Qdrant claim checks merged (#1600); W-DATA/W-INDEX/W-OPS `NOT_RECEIVED`. Remaining: staged issue on receipt (v19 13).
+- D14 D-STORYBOOK-LAB (TSK-0054): merged; applied; accepted (AC-0064). Remaining: the Windows MCP client entry only (v19 14).
+- D15 D-DELIVERY (TSK-0046): merged (#1602, #1608); not imported. Remaining: after W3 (v19 15).
+- D16 G-GMAIL (TSK-0046): merged (#1603), inactive. Remaining: DEC-18 paging and DEC-19 identity and content hash (v19 16).
+- D17 D-ACCEPT (TSK-0055): records merged (#1605); acceptance per criterion still pending (v19 17).
+
+Decisions DEC-01 to DEC-19 are applied without asking again. DEC-01 asks for IP and OS rather than letters; #1614 kept IP and OS as the stable identity, and later text names hosts as Linux .13 and Windows .22. The SPEC-0212 multi-item Tasks keep no frontmatter `status`, as recorded above. The v19 order is followed with only these differences; nothing complete is rebuilt.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -135,6 +161,7 @@ Two status-less Tasks named by v18 `SPEC_REVIEW` (SPEC-0212 TSK-0007 and TSK-004
 | E03 | AC-0032 | W31 | review | `.github/workflows/ci-quality.yml` | Read | Trigger and `candidate-quality` read | 0 | PASS | No path filter; aggregate requires success or unselected skip | true | - |
 | E04 | AC-0032 | W31 | automated | Candidate on `docs/d-ws-v11-baseline` | Python 3.12 (.venv) | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-corpus-lifecycle.py`; `check-document-links.py` alignment, commands and `all --changed`; `unittest tests.lib.test_surface_ownership` | 0 | PASS | Metadata 0 violations; lifecycle 0; links 0 failures, six pre-existing references stay PENDING_DISPOSITION until P17; staging tracking 8 tests OK | true | - |
 | E05 | AC-0032 | W31 | review | v18 `CHANGE_RECONCILIATION.csv`, `SPEC_REVIEW.json`, Tasks 0031 to 0053 | Python 3.12 | Reconciliation script; `check-document-metadata.py --mode check-changed` on a trial status edit | 0 | PASS | v18 table above; trial edit refused (`item-mode-status`) and reverted | true | - |
+| E06 | AC-0032 | W31 | observation | Workspace `main` `1f0d0a3fc`, 2026-12-11, read-only | git, gh | `git rev-parse --show-toplevel HEAD`; `git status --short`; `git log bab9b0033..HEAD`; `gh pr list --state open`; `git worktree list` | 0 | PASS | Clean tree; one change (#1614) since the v19 pin `03db51dde`; seven open drafts and their four worktrees; D01 to D17 mapped as above | true | - |
 
 ##### Resolution Links
 
