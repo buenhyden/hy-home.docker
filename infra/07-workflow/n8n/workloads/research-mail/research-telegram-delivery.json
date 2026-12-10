@@ -25,7 +25,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- The cursor moves past every delivery with a final ledger state; a claimed\n-- or deferred row holds it, so a deferred report is listed again. No row\n-- (channel missing or disabled) stops the run: there is no default channel.\nUPDATE research_mail.telegram_channel c\nSET last_seq = GREATEST(c.last_seq, COALESCE(\n      (SELECT min(l.delivery_seq) - 1 FROM research_mail.delivery_ledger l\n        WHERE l.channel = 'telegram' AND l.state IN ('claimed', 'deferred')),\n      (SELECT max(l.delivery_seq) FROM research_mail.delivery_ledger l WHERE l.channel = 'telegram'),\n      c.last_seq)),\n    updated_at = now()\nWHERE c.channel = 'telegram' AND c.enabled\nRETURNING c.last_seq;",
+        "query": "-- The cursor moves past every delivery with a final ledger state; a claimed\n-- or deferred row ahead of the cursor holds it, so a deferred report is listed\n-- again (an open row at or behind the cursor is never listed again and holds\n-- nothing; the restore procedure closes it). Only rows of the channel's\n-- current generation move it to the ledger maximum: a restored Gateway may\n-- number below the rows of an older generation. A generation bump therefore\n-- always needs the cursor reset of the restore procedure (README step 4):\n-- without it, reports listed again that older-generation rows already hold\n-- cannot move the cursor. No row\n-- (channel missing or disabled) stops the run: there is no default channel.\nUPDATE research_mail.telegram_channel c\nSET last_seq = GREATEST(c.last_seq, COALESCE(\n      (SELECT min(l.delivery_seq) - 1 FROM research_mail.delivery_ledger l\n        WHERE l.channel = 'telegram' AND l.state IN ('claimed', 'deferred') AND l.delivery_seq > c.last_seq),\n      (SELECT max(l.delivery_seq) FROM research_mail.delivery_ledger l\n        WHERE l.channel = 'telegram' AND l.generation = c.generation),\n      c.last_seq)),\n    updated_at = now()\nWHERE c.channel = 'telegram' AND c.enabled\nRETURNING c.last_seq;",
         "options": {}
       },
       "name": "Advance Cursor",
@@ -65,7 +65,7 @@
             },
             {
               "name": "limit",
-              "value": "20"
+              "value": "10"
             }
           ]
         },
@@ -112,7 +112,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- One row per (channel, report). A job without an enabled destination is\n-- recorded as not_configured and never sent; no default recipient exists.\n-- Re-claimed only when deferred, when a stale claim is over an hour old, or\n-- when a not_eligible report reappears with a larger delivery_seq. A report\n-- acknowledged before the channel was activated is backfill and never sent:\n-- a restored Gateway renumbers every delivery, so the cursor alone cannot\n-- keep old reports out (found by the isolated live run, 2026-12-09).\nINSERT INTO research_mail.delivery_ledger AS l (channel, report_id, delivery_seq, job_id, state)\nVALUES ('telegram', $1::uuid, $2::bigint, $3,\n  CASE WHEN $4::timestamptz < (SELECT c.activated_at FROM research_mail.telegram_channel c WHERE c.channel = 'telegram') THEN 'backfill'\n       WHEN EXISTS (SELECT 1 FROM research_mail.telegram_destination d WHERE d.job_id = $3 AND d.enabled)\n       THEN 'claimed' ELSE 'not_configured' END)\nON CONFLICT (channel, report_id) DO UPDATE\n  SET state = 'claimed', reason = NULL, delivery_seq = GREATEST(l.delivery_seq, EXCLUDED.delivery_seq), updated_at = now()\n  WHERE EXCLUDED.state = 'claimed' AND (l.state = 'deferred'\n     OR (l.state = 'claimed' AND l.updated_at < now() - interval '1 hour')\n     OR (l.state = 'not_eligible' AND EXCLUDED.delivery_seq > l.delivery_seq))\nRETURNING l.report_id::text AS report_id, l.state;",
+        "query": "-- One row per (channel, report). A job without an enabled destination is\n-- recorded as not_configured and never sent; no default recipient exists.\n-- Re-claimed only when deferred, when a stale claim is over an hour old, or\n-- when a not_eligible report reappears with a larger delivery_seq. A report\n-- acknowledged before the channel was activated is backfill and never sent:\n-- a restored Gateway renumbers every delivery, so the cursor alone cannot\n-- keep old reports out (found by the isolated live run, 2026-12-09).\n-- The row records the channel generation it is claimed under; a claimed row\n-- of an older generation (restore fence) is taken back at once, and a re-claim\n-- refreshes the generation.\n-- A held (disabled) channel claims nothing. The answer carries the generation\n-- the run works under; Mark Sending binds it.\nINSERT INTO research_mail.delivery_ledger AS l (channel, report_id, delivery_seq, job_id, state, generation)\nSELECT 'telegram', $1::uuid, $2::bigint, $3,\n  CASE WHEN $4::timestamptz < c.activated_at THEN 'backfill'\n       WHEN EXISTS (SELECT 1 FROM research_mail.telegram_destination d WHERE d.job_id = $3 AND d.enabled)\n       THEN 'claimed' ELSE 'not_configured' END,\n  c.generation\nFROM research_mail.telegram_channel c WHERE c.channel = 'telegram' AND c.enabled\nON CONFLICT (channel, report_id) DO UPDATE\n  SET state = 'claimed', reason = NULL, delivery_seq = GREATEST(l.delivery_seq, EXCLUDED.delivery_seq),\n      generation = EXCLUDED.generation, updated_at = now()\n  WHERE EXCLUDED.state = 'claimed' AND (l.state = 'deferred'\n     OR (l.state = 'claimed' AND (l.updated_at < now() - interval '1 hour' OR l.generation < EXCLUDED.generation))\n     OR (l.state = 'not_eligible' AND EXCLUDED.delivery_seq > l.delivery_seq))\nRETURNING l.report_id::text AS report_id, l.state, l.generation;",
         "options": {
           "queryReplacement": "={{ $json.report_id }},{{ $json.delivery_seq }},{{ $json.job_id }},{{ $json.acknowledged_at }}"
         }
@@ -141,6 +141,20 @@
     },
     {
       "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1400,
+        0
+      ],
+      "id": "loop-over-items"
+    },
+    {
+      "parameters": {
         "method": "GET",
         "url": "=http://blog-ingestion:8787/v1/deliveries/{{ $json.report_id }}",
         "authentication": "genericCredentialType",
@@ -165,7 +179,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1400,
+        1600,
         0
       ],
       "id": "recheck-delivery",
@@ -174,13 +188,13 @@
     },
     {
       "parameters": {
-        "jsCode": "// The last check before a provider call: only 200 for this report may send.\n// 503 (restore), a failed or timed-out call and any other answer defer it\n// without a provider call; 404 (ACK lost or conflict) makes it not eligible\n// until it reappears with a larger delivery_seq.\nconst claims = $('Claimed Deliveries').all();\nconst JOBS = { '6eabd835f969': '뉴스', '25674fbc0bf3': 'DevOps', '8d0925bc571d': '사업 아이디어' };\nconst esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;');\nconst httpsUrl = (u) => {\n  try {\n    return typeof u === 'string' && new URL(u).protocol === 'https:' && u.length <= 2048;\n  } catch {\n    return false;\n  }\n};\nreturn $input.all().map((item, i) => {\n  const reportId = claims[i].json.report_id;\n  const r = item.json;\n  const d = r.body;\n  if (r.statusCode === 404) return { json: { report_id: reportId, action: 'not_eligible', reason: 'gateway_404' } };\n  if (r.statusCode !== 200 || d?.report_id !== reportId || !Array.isArray(d.items)) {\n    return { json: { report_id: reportId, action: 'deferred', reason: `recheck_${r.statusCode ?? 'no_response'}` } };\n  }\n  const label = JOBS[d.job_id] ?? '연구';\n  const items = d.items.filter((x) => typeof x?.title === 'string').slice(0, 50);\n  const subject = `[${label}] ${d.report_date} 연구 보고서 ${items.length}건`;\n  // Telegram takes 4,096 characters: keep whole lines and say how many were left out.\n  const head = [`${esc(label)} 연구 보고서 (${esc(d.report_date)})`, ''];\n  // n8n sends Markdown when parse_mode is empty, which breaks on '_' or '*' in a\n  // title; HTML with &, < and > escaped is exact.\n  const lines = items.map((x) => `- ${esc(x.title)}${httpsUrl(x.source_url) ? `\\n  ${esc(x.source_url)}` : ''}`);\n  let kept = lines.length;\n  while (kept > 0 && [...head, ...lines.slice(0, kept), '… 외 000건'].join('\\n').length > 4000) kept -= 1;\n  const text = [...head, ...lines.slice(0, kept), ...(kept < lines.length ? [`… 외 ${lines.length - kept}건`] : [])].join('\\n');\n  const html = `<p>${esc(label)} 연구 보고서 (${esc(d.report_date)})</p><ul>${items\n    .map((x) => `<li>${esc(x.title)}${httpsUrl(x.source_url) ? `<br>${esc(x.source_url)}` : ''}</li>`)\n    .join('')}</ul>`;\n  return { json: { report_id: reportId, action: 'send', subject, text, html } };\n});\n"
+        "jsCode": "// The last check before a provider call: only 200 for this report may send.\n// 503 (restore), a failed or timed-out call and any other answer defer it\n// without a provider call; 404 (ACK lost or conflict) makes it not eligible\n// until it reappears with a larger delivery_seq.\nconst claims = $('Claimed Deliveries').all();\nconst JOBS = { '6eabd835f969': '뉴스', '25674fbc0bf3': 'DevOps', '8d0925bc571d': '사업 아이디어' };\nconst esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;');\nconst httpsUrl = (u) => {\n  try {\n    return typeof u === 'string' && new URL(u).protocol === 'https:' && u.length <= 2048;\n  } catch {\n    return false;\n  }\n};\nreturn $input.all().map((item, i) => {\n  // One delivery per loop iteration: the claim of this iteration is the one at\n  // this node's run index (a run answers exactly one claimed report).\n  const claim = claims[$runIndex + i].json;\n  const reportId = claim.report_id;\n  const r = item.json;\n  const d = r.body;\n  const generation = claim.generation;\n  if (r.statusCode === 404) return { json: { report_id: reportId, action: 'not_eligible', reason: 'gateway_404' } };\n  if (r.statusCode !== 200 || d?.report_id !== reportId || !Array.isArray(d.items)) {\n    return { json: { report_id: reportId, action: 'deferred', reason: `recheck_${r.statusCode ?? 'no_response'}` } };\n  }\n  const label = JOBS[d.job_id] ?? '연구';\n  const items = d.items.filter((x) => typeof x?.title === 'string').slice(0, 50);\n  const subject = `[${label}] ${d.report_date} 연구 보고서 ${items.length}건`;\n  // Telegram takes 4,096 characters: keep whole lines and say how many were left out.\n  const head = [`${esc(label)} 연구 보고서 (${esc(d.report_date)})`, ''];\n  // n8n sends Markdown when parse_mode is empty, which breaks on '_' or '*' in a\n  // title; HTML with &, < and > escaped is exact.\n  const lines = items.map((x) => `- ${esc(x.title)}${httpsUrl(x.source_url) ? `\\n  ${esc(x.source_url)}` : ''}`);\n  let kept = lines.length;\n  while (kept > 0 && [...head, ...lines.slice(0, kept), '… 외 000건'].join('\\n').length > 4000) kept -= 1;\n  const text = [...head, ...lines.slice(0, kept), ...(kept < lines.length ? [`… 외 ${lines.length - kept}건`] : [])].join('\\n');\n  const html = `<p>${esc(label)} 연구 보고서 (${esc(d.report_date)})</p><ul>${items\n    .map((x) => `<li>${esc(x.title)}${httpsUrl(x.source_url) ? `<br>${esc(x.source_url)}` : ''}</li>`)\n    .join('')}</ul>`;\n  return { json: { report_id: reportId, generation, action: 'send', subject, text, html } };\n});\n"
       },
       "name": "Decide Send",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1600,
+        1800,
         0
       ],
       "id": "decide-send"
@@ -214,7 +228,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1800,
+        2000,
         0
       ],
       "id": "send"
@@ -231,7 +245,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        2000,
+        2200,
         0
       ],
       "id": "record-deferral"
@@ -248,7 +262,7 @@
       "type": "n8n-nodes-base.crypto",
       "typeVersion": 2,
       "position": [
-        2000,
+        2200,
         0
       ],
       "id": "hash-content"
@@ -256,29 +270,29 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Durable intent before the provider call; `sending` is never claimed again.\nUPDATE research_mail.delivery_ledger l\nSET state = 'sending', attempts = l.attempts + 1, content_sha256 = $2,\n    destination_sha256 = encode(sha256(convert_to(d.chat_id, 'UTF8')), 'hex'),\n    intent_at = now(), updated_at = now()\nFROM research_mail.telegram_destination d, research_mail.telegram_channel c\nWHERE l.channel = 'telegram' AND l.report_id = $1::uuid AND l.state = 'claimed'\n  AND d.job_id = l.job_id AND d.enabled AND c.channel = 'telegram' AND c.enabled\nRETURNING l.report_id::text AS report_id, l.attempts, l.job_id, d.chat_id;",
+        "query": "-- Durable intent before the provider call; `sending` is never claimed again.\n-- Restore fence and late hold: no row means no provider call (see email flow).\n-- The channel row and this report's destination row are read FOR SHARE, so a\n-- committed channel hold or destination disable is never passed.\nWITH c AS (\n  SELECT generation FROM research_mail.telegram_channel\n  WHERE channel = 'telegram' AND enabled FOR SHARE\n), dst AS (\n  SELECT d.job_id, d.chat_id FROM research_mail.telegram_destination d\n  JOIN research_mail.delivery_ledger l0 ON l0.job_id = d.job_id\n  WHERE l0.channel = 'telegram' AND l0.report_id = $1::uuid AND d.enabled FOR SHARE OF d\n)\nUPDATE research_mail.delivery_ledger l\nSET state = 'sending', attempts = l.attempts + 1, content_sha256 = $2,\n    destination_sha256 = encode(sha256(convert_to(d.chat_id, 'UTF8')), 'hex'),\n    intent_at = now(), updated_at = now()\nFROM dst d, c\nWHERE l.channel = 'telegram' AND l.report_id = $1::uuid AND l.state = 'claimed'\n  AND d.job_id = l.job_id\n  AND l.generation = $3::bigint AND l.generation = c.generation\nRETURNING l.report_id::text AS report_id, l.attempts, l.job_id, d.chat_id;",
         "options": {
-          "queryReplacement": "={{ $json.report_id }},{{ $json.content_sha256 }}"
+          "queryReplacement": "={{ $json.report_id }},{{ $json.content_sha256 }},{{ $json.generation }}"
         }
       },
       "name": "Mark Sending",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        2200,
+        2400,
         0
       ],
       "id": "mark-sending"
     },
     {
       "parameters": {
-        "jsCode": "const render = new Map($('Hash Content').all().map((i) => [i.json.report_id, i.json]));\nreturn $input.all().map((i) => {\n  const m = render.get(i.json.report_id);\n  if (!m) throw new Error('DELIVERY_RENDER_MISSING');\n  return { json: { report_id: m.report_id, text: m.text, chat_id: i.json.chat_id, job_id: i.json.job_id, attempts: i.json.attempts } };\n});\n"
+        "jsCode": "// Mark Sending answers only for a row it moved to `sending`. Anything else\n// (held channel, older generation) reaches no provider node.\nconst UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;\nconst render = new Map($('Hash Content').all().map((i) => [i.json.report_id, i.json]));\nreturn $input.all().filter((i) => UUID.test(i.json.report_id ?? '') && Number.isInteger(i.json.attempts) && i.json.attempts >= 1).map((i) => {\n  const m = render.get(i.json.report_id);\n  if (!m) throw new Error('DELIVERY_RENDER_MISSING');\n  return { json: { report_id: m.report_id, text: m.text, chat_id: i.json.chat_id, job_id: i.json.job_id, attempts: i.json.attempts } };\n});\n"
       },
       "name": "Join Message",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2400,
+        2600,
         0
       ],
       "id": "join-message"
@@ -369,7 +383,7 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        2600,
+        2800,
         0
       ],
       "id": "route-job"
@@ -390,7 +404,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2800,
+        3000,
         0
       ],
       "id": "send-telegram--news",
@@ -413,7 +427,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2800,
+        3000,
         0
       ],
       "id": "send-telegram--devops",
@@ -436,7 +450,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2800,
+        3000,
         0
       ],
       "id": "send-telegram--business",
@@ -445,39 +459,39 @@
     },
     {
       "parameters": {
-        "jsCode": "// ok -> sent. Telegram refusing the request (400 chat not found, 401, 403\n// bot blocked, 404) is final. 429 and a failure before the connection\n// (connect, DNS, TLS) are definite: deferred to the next run, failed after\n// 3 attempts. A timeout, a 5xx or a dropped connection may have delivered\n// the message: unknown, never resent automatically. Success and error\n// outputs run this node separately; each result finds its message through\n// pairedItem among this job's messages.\nconst JOB = '6eabd835f969';\nconst msg = $('Join Message').all().filter((x) => x.json.job_id === JOB);\nconst at = (item, i) => (typeof item.pairedItem === 'number' ? item.pairedItem : item.pairedItem?.item) ?? i;\nreturn $input.all().map((item, i) => {\n  const m = msg[at(item, i)].json;\n  const r = item.json;\n  const e = typeof r.error === 'string' ? r.error : typeof r.error?.message === 'string' ? r.error.message : '';\n  let state;\n  let reason = '';\n  if (!e && r.ok === true && Number.isInteger(r.result?.message_id)) {\n    state = 'sent';\n  } else if (/Too Many Requests|retry after|\\b429\\b/i.test(e)) {\n    state = m.attempts >= 3 ? 'failed' : 'deferred';\n    reason = 'telegram_429';\n  } else if (/Bad Request|Unauthorized|Forbidden|Not Found|chat not found|bot was blocked|\\b40[0134]\\b/i.test(e)) {\n    state = 'failed';\n    reason = 'telegram_refused';\n  } else if (/ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|certificate|self[- ]signed/i.test(e)) {\n    state = m.attempts >= 3 ? 'failed' : 'deferred';\n    reason = 'telegram_definite';\n  } else {\n    state = 'unknown';\n    reason = 'telegram_unknown';\n  }\n  return { json: { report_id: m.report_id, state, reason } };\n});\n"
+        "jsCode": "// ok -> sent. Telegram refusing the request (400 chat not found, 401, 403\n// bot blocked, 404) is final. 429 and a failure before the connection\n// (connect, DNS, TLS) are definite: deferred to the next run, failed after\n// 3 attempts. A timeout, a 5xx or a dropped connection may have delivered\n// the message: unknown, never resent automatically. Success and error\n// outputs run this node separately; the loop handles one delivery at a time,\n// so the message is Join Message's latest item.\nreturn $input.all().map((item) => {\n  const m = $('Join Message').last().json;\n  const r = item.json;\n  const e = typeof r.error === 'string' ? r.error : typeof r.error?.message === 'string' ? r.error.message : '';\n  let state;\n  let reason = '';\n  if (!e && r.ok === true && Number.isInteger(r.result?.message_id)) {\n    state = 'sent';\n  } else if (/Too Many Requests|retry after|\\b429\\b/i.test(e)) {\n    state = m.attempts >= 3 ? 'failed' : 'deferred';\n    reason = 'telegram_429';\n  } else if (/Bad Request|Unauthorized|Forbidden|Not Found|chat not found|bot was blocked|\\b40[0134]\\b/i.test(e)) {\n    state = 'failed';\n    reason = 'telegram_refused';\n  } else if (/ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|certificate|self[- ]signed/i.test(e)) {\n    state = m.attempts >= 3 ? 'failed' : 'deferred';\n    reason = 'telegram_definite';\n  } else {\n    state = 'unknown';\n    reason = 'telegram_unknown';\n  }\n  return { json: { report_id: m.report_id, state, reason } };\n});\n"
       },
       "name": "Classify Telegram (News)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3000,
+        3200,
         0
       ],
       "id": "classify-telegram--news"
     },
     {
       "parameters": {
-        "jsCode": "// ok -> sent. Telegram refusing the request (400 chat not found, 401, 403\n// bot blocked, 404) is final. 429 and a failure before the connection\n// (connect, DNS, TLS) are definite: deferred to the next run, failed after\n// 3 attempts. A timeout, a 5xx or a dropped connection may have delivered\n// the message: unknown, never resent automatically. Success and error\n// outputs run this node separately; each result finds its message through\n// pairedItem among this job's messages.\nconst JOB = '25674fbc0bf3';\nconst msg = $('Join Message').all().filter((x) => x.json.job_id === JOB);\nconst at = (item, i) => (typeof item.pairedItem === 'number' ? item.pairedItem : item.pairedItem?.item) ?? i;\nreturn $input.all().map((item, i) => {\n  const m = msg[at(item, i)].json;\n  const r = item.json;\n  const e = typeof r.error === 'string' ? r.error : typeof r.error?.message === 'string' ? r.error.message : '';\n  let state;\n  let reason = '';\n  if (!e && r.ok === true && Number.isInteger(r.result?.message_id)) {\n    state = 'sent';\n  } else if (/Too Many Requests|retry after|\\b429\\b/i.test(e)) {\n    state = m.attempts >= 3 ? 'failed' : 'deferred';\n    reason = 'telegram_429';\n  } else if (/Bad Request|Unauthorized|Forbidden|Not Found|chat not found|bot was blocked|\\b40[0134]\\b/i.test(e)) {\n    state = 'failed';\n    reason = 'telegram_refused';\n  } else if (/ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|certificate|self[- ]signed/i.test(e)) {\n    state = m.attempts >= 3 ? 'failed' : 'deferred';\n    reason = 'telegram_definite';\n  } else {\n    state = 'unknown';\n    reason = 'telegram_unknown';\n  }\n  return { json: { report_id: m.report_id, state, reason } };\n});\n"
+        "jsCode": "// ok -> sent. Telegram refusing the request (400 chat not found, 401, 403\n// bot blocked, 404) is final. 429 and a failure before the connection\n// (connect, DNS, TLS) are definite: deferred to the next run, failed after\n// 3 attempts. A timeout, a 5xx or a dropped connection may have delivered\n// the message: unknown, never resent automatically. Success and error\n// outputs run this node separately; the loop handles one delivery at a time,\n// so the message is Join Message's latest item.\nreturn $input.all().map((item) => {\n  const m = $('Join Message').last().json;\n  const r = item.json;\n  const e = typeof r.error === 'string' ? r.error : typeof r.error?.message === 'string' ? r.error.message : '';\n  let state;\n  let reason = '';\n  if (!e && r.ok === true && Number.isInteger(r.result?.message_id)) {\n    state = 'sent';\n  } else if (/Too Many Requests|retry after|\\b429\\b/i.test(e)) {\n    state = m.attempts >= 3 ? 'failed' : 'deferred';\n    reason = 'telegram_429';\n  } else if (/Bad Request|Unauthorized|Forbidden|Not Found|chat not found|bot was blocked|\\b40[0134]\\b/i.test(e)) {\n    state = 'failed';\n    reason = 'telegram_refused';\n  } else if (/ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|certificate|self[- ]signed/i.test(e)) {\n    state = m.attempts >= 3 ? 'failed' : 'deferred';\n    reason = 'telegram_definite';\n  } else {\n    state = 'unknown';\n    reason = 'telegram_unknown';\n  }\n  return { json: { report_id: m.report_id, state, reason } };\n});\n"
       },
       "name": "Classify Telegram (DevOps)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3000,
+        3200,
         0
       ],
       "id": "classify-telegram--devops"
     },
     {
       "parameters": {
-        "jsCode": "// ok -> sent. Telegram refusing the request (400 chat not found, 401, 403\n// bot blocked, 404) is final. 429 and a failure before the connection\n// (connect, DNS, TLS) are definite: deferred to the next run, failed after\n// 3 attempts. A timeout, a 5xx or a dropped connection may have delivered\n// the message: unknown, never resent automatically. Success and error\n// outputs run this node separately; each result finds its message through\n// pairedItem among this job's messages.\nconst JOB = '8d0925bc571d';\nconst msg = $('Join Message').all().filter((x) => x.json.job_id === JOB);\nconst at = (item, i) => (typeof item.pairedItem === 'number' ? item.pairedItem : item.pairedItem?.item) ?? i;\nreturn $input.all().map((item, i) => {\n  const m = msg[at(item, i)].json;\n  const r = item.json;\n  const e = typeof r.error === 'string' ? r.error : typeof r.error?.message === 'string' ? r.error.message : '';\n  let state;\n  let reason = '';\n  if (!e && r.ok === true && Number.isInteger(r.result?.message_id)) {\n    state = 'sent';\n  } else if (/Too Many Requests|retry after|\\b429\\b/i.test(e)) {\n    state = m.attempts >= 3 ? 'failed' : 'deferred';\n    reason = 'telegram_429';\n  } else if (/Bad Request|Unauthorized|Forbidden|Not Found|chat not found|bot was blocked|\\b40[0134]\\b/i.test(e)) {\n    state = 'failed';\n    reason = 'telegram_refused';\n  } else if (/ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|certificate|self[- ]signed/i.test(e)) {\n    state = m.attempts >= 3 ? 'failed' : 'deferred';\n    reason = 'telegram_definite';\n  } else {\n    state = 'unknown';\n    reason = 'telegram_unknown';\n  }\n  return { json: { report_id: m.report_id, state, reason } };\n});\n"
+        "jsCode": "// ok -> sent. Telegram refusing the request (400 chat not found, 401, 403\n// bot blocked, 404) is final. 429 and a failure before the connection\n// (connect, DNS, TLS) are definite: deferred to the next run, failed after\n// 3 attempts. A timeout, a 5xx or a dropped connection may have delivered\n// the message: unknown, never resent automatically. Success and error\n// outputs run this node separately; the loop handles one delivery at a time,\n// so the message is Join Message's latest item.\nreturn $input.all().map((item) => {\n  const m = $('Join Message').last().json;\n  const r = item.json;\n  const e = typeof r.error === 'string' ? r.error : typeof r.error?.message === 'string' ? r.error.message : '';\n  let state;\n  let reason = '';\n  if (!e && r.ok === true && Number.isInteger(r.result?.message_id)) {\n    state = 'sent';\n  } else if (/Too Many Requests|retry after|\\b429\\b/i.test(e)) {\n    state = m.attempts >= 3 ? 'failed' : 'deferred';\n    reason = 'telegram_429';\n  } else if (/Bad Request|Unauthorized|Forbidden|Not Found|chat not found|bot was blocked|\\b40[0134]\\b/i.test(e)) {\n    state = 'failed';\n    reason = 'telegram_refused';\n  } else if (/ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|certificate|self[- ]signed/i.test(e)) {\n    state = m.attempts >= 3 ? 'failed' : 'deferred';\n    reason = 'telegram_definite';\n  } else {\n    state = 'unknown';\n    reason = 'telegram_unknown';\n  }\n  return { json: { report_id: m.report_id, state, reason } };\n});\n"
       },
       "name": "Classify Telegram (Business)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3000,
+        3200,
         0
       ],
       "id": "classify-telegram--business"
@@ -490,7 +504,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3000,
+        3200,
         0
       ],
       "id": "no-bot"
@@ -507,7 +521,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        3200,
+        3400,
         0
       ],
       "id": "record-send"
@@ -582,6 +596,18 @@
     },
     "Claimed Deliveries": {
       "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
         [
           {
             "node": "Recheck Delivery",
@@ -788,6 +814,28 @@
         [
           {
             "node": "Record Send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Send": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Deferral": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
             "type": "main",
             "index": 0
           }

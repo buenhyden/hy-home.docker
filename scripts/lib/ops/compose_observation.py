@@ -74,6 +74,7 @@ def _seconds(value):
 # Network-scoped aliases of bound secondary listeners (SPEC-0267). The render
 # test SecondaryListenerContractTests checks this table against Compose.
 TARGET_ALIASES = {
+    "blog-ingestion-metrics": "blog-ingestion",
     "grafana-pprof": "grafana",
     "kafbat-ui-metrics": "kafbat-ui",
     "keycloak-management": "keycloak",

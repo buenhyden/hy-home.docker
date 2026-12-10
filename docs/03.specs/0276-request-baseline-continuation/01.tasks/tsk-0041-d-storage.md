@@ -1,6 +1,6 @@
 ---
 title: "D-STORAGE Dataset Placement Task"
-version: "0.3.6"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-08"
+updated: "2026-12-10"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0041"
 parent_ids:
@@ -192,6 +192,7 @@ Steps 0 to 6 of the checklist ran on 2026-12-07 with the owner's approval of the
 | E13 | AC-0045 | W44 | automated | Worktree `feat/storage-write-rate-v3` before the v3 code | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.ops.test_storage_write_rate` | 1 | FAIL | Witnessed RED: the 11 new collector v3 tests failed (1 failure, 9 errors; `block_roles`, per-device fields, host attribution and `rated_tbw_bytes` missing) | false | - |
 | E14 | AC-0045 | W44 | automated | Worktree `feat/storage-write-rate-v3` with collector v3 | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.ops.test_storage_write_rate` | 0 | PASS | 35 tests OK (ruff format and check clean on the three files): dm line not added to its disk, per-store SSD/HDD split, unclassified device marks an upper bound, host cgroup attribution with derived unattributed and `system.slice other` remainders, host rows invalid after a reboot, rated-TBW years with and without a store, wear indicator binds when no rated TBW, rated TBW needs host bytes, a v2/v3 mix keeps v2 accounting, an edited devices file is rejected, sysfs roles (partition and dm slaves to the disk, rotational), CLI reads v3 files with `--rated-tbw-bytes`; the existing v2 tests are unchanged | false | E13 |
 | E15 | AC-0045 | W44 | observation | HOME, 2026-12-08 about 01:45 KST, uptime 207 h (read-only cgroup `io.stat` and sysfs) | cgroup v2 `io.stat`, `/sys/class/block` | Per-device written bytes by cgroup; a v3 `collect` into a throwaway folder, then removed | 0 | PASS | The v2 per-store figures summed `8:0` and `252:0` (dm-0 on sda3), so SSD writers counted twice: prometheus about 2.4 GB on `8:0` in about 21 h and tempo about 2.3 GB in about 49 h, against the 12-07 upper bounds of 10.03 and 2.66 GB/day. Since boot, SSD `8:0` writes were root 405.0 GB, `user.slice` 153.9 GB, `system.slice` 123.8 GB (k3s 16.7, containerd 6.2, journald 3.8, Docker scopes 9.0 with counters reset by recreated containers), about 127 GB not attributed to a child. The v3 collect mapped dm-0 and sda1–3 to `8:0`, sdb rotational, and recorded 70 containers and 24 host cgroups; its receipt covers the devices file | false | - |
+| E16 | AC-0045 | W44 | observation | HOME, 2026-12-10 08:2x–10:1x KST, read-only (`/proc/diskstats`, `/proc/pressure/io`, cgroup v2 `io.stat` for `8:16`, `vmstat`) | procfs, cgroup v2, `findmnt` | Busy share of `sdb` over 5 s; per-cgroup `8:16` I/O deltas over 10 s (08:4x) and 30 s (10:1x) | 0 | PASS | Docker's data root `/home/hyunyoun/storage/docker-root` sits on `sdb` (ext4, rotational). At 08:4x `sdb` was 100% busy with I/O wait 29–34%, a `flush-8:16` kworker and two `postgres` processes in D state; the 10 s top writers were `k3d-hyhome-server-0` (531 ops), `kafka-1`, `mng-pg`, `firecrawl-nuq-postgres`, `pyroscope`. At 10:1x 55% busy, I/O pressure `some` avg300 14%; 30 s rates `pyroscope` 22 IOPS (3.7 MB), `k3d-hyhome-server-0` 15 (7.9 MB), `kafka-1` 10, `mng-pg` 8, about 70 IOPS in all. Small synchronous writes at that rate saturate the HDD. Effect: an image build stalled, container removal hung for minutes, and a `compose-start` run hit its time limit (SPEC-0276 TSK-0053 E35, E36). Input for the D-STORAGE choice of medium and for scheduling data-heavy waves (TSK-0042 W2) | false | - |
 
 ##### Resolution Links
 

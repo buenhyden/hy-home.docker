@@ -149,6 +149,8 @@ services:
       # Firecrawl worker metrics through firecrawl-metrics-proxy (SPEC-0276 TSK-0044).
       firecrawl_metrics_net: {}
       n8n_worker_metrics_net: {}
+      # Gateway metrics listener bound to 10.250.58.2 (SPEC-0276 TSK-0053).
+      blog_ingestion_metrics_net: {}
 
   loki:
     profiles:

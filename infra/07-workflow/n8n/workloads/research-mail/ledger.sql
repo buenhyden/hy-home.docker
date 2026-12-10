@@ -27,12 +27,17 @@ CREATE TABLE IF NOT EXISTS research_mail.gmail_sender_allow (
 
 -- Email channel: one row. last_seq is the Gateway delivery cursor; set it to
 -- the current maximum delivery_seq when enabling, so no past report is sent.
+-- enabled=false is the hold: no new send starts. generation is the restore
+-- fence: a restore sets enabled=false and generation = generation + 1 in one
+-- statement, and a ledger row claimed under an older generation never reaches
+-- the provider (see README, restore procedure).
 CREATE TABLE IF NOT EXISTS research_mail.email_channel (
     channel text PRIMARY KEY CHECK (channel = 'email'),
     enabled boolean NOT NULL DEFAULT false,
     last_seq bigint NOT NULL CHECK (last_seq >= 0),
     from_address text NOT NULL,
     fallback_enabled boolean NOT NULL DEFAULT false,
+    generation bigint NOT NULL DEFAULT 1 CHECK (generation >= 1),
     updated_at timestamptz NOT NULL DEFAULT now(),
     -- Reports acknowledged before this time are backfill and never sent.
     activated_at timestamptz NOT NULL DEFAULT now()
@@ -50,6 +55,7 @@ CREATE TABLE IF NOT EXISTS research_mail.telegram_channel (
     channel text PRIMARY KEY CHECK (channel = 'telegram'),
     enabled boolean NOT NULL DEFAULT false,
     last_seq bigint NOT NULL CHECK (last_seq >= 0),
+    generation bigint NOT NULL DEFAULT 1 CHECK (generation >= 1),
     updated_at timestamptz NOT NULL DEFAULT now(),
     activated_at timestamptz NOT NULL DEFAULT now()
 );
@@ -76,6 +82,8 @@ CREATE TABLE IF NOT EXISTS research_mail.delivery_ledger (
     attempts integer NOT NULL DEFAULT 0 CHECK (attempts >= 0),
     content_sha256 text CHECK (content_sha256 IS NULL OR content_sha256 ~ '^[0-9a-f]{64}$'),
     destination_sha256 text CHECK (destination_sha256 IS NULL OR destination_sha256 ~ '^[0-9a-f]{64}$'),
+    -- The channel generation this row was claimed under (restore fence).
+    generation bigint NOT NULL DEFAULT 1 CHECK (generation >= 1),
     intent_at timestamptz,
     sent_at timestamptz,
     created_at timestamptz NOT NULL DEFAULT now(),
@@ -85,3 +93,8 @@ CREATE TABLE IF NOT EXISTS research_mail.delivery_ledger (
 CREATE INDEX IF NOT EXISTS delivery_ledger_open
     ON research_mail.delivery_ledger (channel, delivery_seq)
     WHERE state IN ('claimed', 'deferred');
+
+-- Re-run on a ledger created before the restore fence existed.
+ALTER TABLE research_mail.email_channel ADD COLUMN IF NOT EXISTS generation bigint NOT NULL DEFAULT 1 CHECK (generation >= 1);
+ALTER TABLE research_mail.telegram_channel ADD COLUMN IF NOT EXISTS generation bigint NOT NULL DEFAULT 1 CHECK (generation >= 1);
+ALTER TABLE research_mail.delivery_ledger ADD COLUMN IF NOT EXISTS generation bigint NOT NULL DEFAULT 1 CHECK (generation >= 1);
