@@ -595,13 +595,24 @@ ADVANCE_CURSOR = r"""
 UPDATE research_mail.email_channel c
 SET last_seq = GREATEST(c.last_seq, COALESCE(
       (SELECT min(l.delivery_seq) - 1 FROM research_mail.delivery_ledger l
-        WHERE l.channel = 'email' AND l.state IN ('claimed', 'deferred') AND l.delivery_seq > c.last_seq),
+        WHERE l.channel = 'email' AND l.delivery_seq > c.last_seq
+          AND (l.state = 'claimed'
+            OR (l.state = 'deferred' AND (l.next_attempt_at IS NULL OR l.next_attempt_at <= now())))),
       (SELECT max(l.delivery_seq) FROM research_mail.delivery_ledger l
         WHERE l.channel = 'email' AND l.generation = c.generation),
       c.last_seq)),
     updated_at = now()
 WHERE c.channel = 'email' AND c.enabled
-RETURNING c.last_seq;
+RETURNING c.last_seq, c.activated_at,
+  -- Deferred rows the cursor already passed (a future retry no longer holds
+  -- it, so ten waiting rows cannot fill the first Gateway page and hide newer
+  -- reports) come back from the ledger once due, at most 5 a run (v4 §4.2).
+  (SELECT COALESCE(json_agg(json_build_object('report_id', d.report_id::text,
+      'delivery_seq', d.delivery_seq, 'job_id', d.job_id) ORDER BY d.delivery_seq), '[]'::json)
+   FROM (SELECT d0.report_id, d0.delivery_seq, d0.job_id FROM research_mail.delivery_ledger d0
+         WHERE d0.channel = 'email' AND d0.state = 'deferred' AND d0.next_attempt_at <= now()
+           AND d0.delivery_seq <= c.last_seq
+         ORDER BY d0.delivery_seq LIMIT 5) d) AS due_rows;
 """
 
 CHANNEL_ENABLED = r"""
@@ -615,13 +626,22 @@ const r = $input.first().json;
 if (r.statusCode === 503) return [];
 if (r.statusCode !== 200 || !Array.isArray(r.body?.items)) throw new Error(`DELIVERY_LIST_FAILED ${r.statusCode ?? 'none'}`);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-return r.body.items.map((d) => {
+const listed = r.body.items.map((d) => {
   if (!UUID.test(d?.report_id ?? '') || !Number.isSafeInteger(d.delivery_seq) || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(d.job_id ?? '')
     || typeof d.acknowledged_at !== 'string' || Number.isNaN(Date.parse(d.acknowledged_at))) {
     throw new Error('DELIVERY_ITEM_INVALID');
   }
   return { json: { report_id: d.report_id, delivery_seq: d.delivery_seq, job_id: d.job_id, acknowledged_at: d.acknowledged_at } };
 });
+// Due deferred rows behind the cursor, from the ledger. They were claimed
+// after activation, so the activation time keeps them out of backfill; the
+// Gateway recheck before any send still decides whether they may be sent.
+const cur = $('Advance Cursor').first().json;
+const seen = new Set(listed.map((i) => i.json.report_id));
+const due = (Array.isArray(cur.due_rows) ? cur.due_rows : []).filter((d) =>
+  UUID.test(d?.report_id ?? '') && Number.isSafeInteger(d.delivery_seq) && typeof d.job_id === 'string' && !seen.has(d.report_id));
+return [...listed, ...due.map((d) => ({ json: { report_id: d.report_id, delivery_seq: d.delivery_seq, job_id: d.job_id,
+  acknowledged_at: new Date(cur.activated_at).toISOString() } }))];
 """
 
 CLAIM_DELIVERY = r"""
@@ -697,17 +717,26 @@ return $input.all().map((item, i) => {
     return { json: { report_id: reportId, action: 'deferred', reason: `recheck_${r.statusCode ?? 'no_response'}` } };
   }
   const label = JOBS[d.job_id] ?? '연구';
-  const items = d.items.filter((x) => typeof x?.title === 'string').slice(0, 50);
-  const subject = `[${label}] ${d.report_date} 연구 보고서 ${items.length}건`;
+  // Count contract (v4 §4.1): every valid item is counted; the message says how
+  // many are shown and how many were left out by the 50-item cap (and, for
+  // Telegram, the 4,096-character limit) or excluded for an empty title.
+  const valid = d.items.filter((x) => typeof x?.title === 'string' && x.title.trim() !== '');
+  const excluded = d.items.length - valid.length;
+  const items = valid.slice(0, 50);
+  const capped = valid.length - items.length;
+  const subject = `[${label}] ${d.report_date} 연구 보고서 ${valid.length}건`;
+  const note = [capped ? `${capped}건 생략(상한 50)` : '', excluded ? `${excluded}건 제외(제목 없음)` : ''].filter(Boolean).join(', ');
   const text = [
     `${label} 연구 보고서 (${d.report_date})`,
     '',
     ...items.map((x) => `- ${x.title}${httpsUrl(x.source_url) ? `\n  ${x.source_url}` : ''}`),
+    ...(note ? ['', `전체 ${valid.length}건 중 ${items.length}건 표시: ${note}`] : []),
   ].join('\n');
   const html = `<p>${esc(label)} 연구 보고서 (${esc(d.report_date)})</p><ul>${items
     .map((x) => `<li>${esc(x.title)}${httpsUrl(x.source_url) ? `<br>${esc(x.source_url)}` : ''}</li>`)
-    .join('')}</ul>`;
-  return { json: { report_id: reportId, generation, action: 'send', subject, text, html } };
+    .join('')}</ul>${note ? `<p>전체 ${valid.length}건 중 ${items.length}건 표시: ${esc(note)}</p>` : ''}`;
+  return { json: { report_id: reportId, generation, action: 'send', subject, text, html,
+    items_total: d.items.length, items_valid: valid.length, items_shown: items.length, items_excluded: excluded, items_omitted: capped } };
 });
 """
 
@@ -797,7 +826,7 @@ return $input.all().map((item) => {
     reason = FALLBACK ? 'fallback_smtp_unknown' : 'smtp_unknown';
   }
   const next = !FALLBACK && reason === 'smtp_definite' && m.fallback_enabled === true ? 'fallback' : 'record';
-  return { json: { ...(next === 'fallback' ? m : {}), report_id: m.report_id, state, reason, next, receipt, retry_after: '' } };
+  return { json: { ...(next === 'fallback' ? m : {}), report_id: m.report_id, generation: m.generation, state, reason, next, receipt, retry_after: '' } };
 });
 """
 
@@ -812,6 +841,9 @@ SET state = $2, reason = NULLIF($3, ''), sent_at = CASE WHEN $2 = 'sent' THEN no
     next_attempt_at = CASE WHEN $2 = 'deferred' THEN now() + make_interval(secs => COALESCE(NULLIF($5, '')::integer, 0)) END,
     updated_at = now()
 WHERE channel = 'email' AND report_id = $1::uuid AND state = 'sending'
+  -- Only the run that moved the row to sending records it: after a restore a
+  -- late answer of an older-generation run cannot land on a newer run's row.
+  AND generation = $6::bigint
 RETURNING report_id::text AS report_id, state;
 """
 EMAIL_RECORD_SEND = RECORD_SEND.replace(
@@ -972,7 +1004,7 @@ d_nodes = [
         "Record Send",
         4000,
         EMAIL_RECORD_SEND,
-        "={{ $json.report_id }},{{ $json.state }},{{ $json.reason }},{{ $json.receipt || '' }},{{ $json.retry_after || '' }}",
+        "={{ $json.report_id }},{{ $json.state }},{{ $json.reason }},{{ $json.receipt || '' }},{{ $json.retry_after || '' }},{{ $json.generation }}",
     ),
 ]
 d_conn = chain(
@@ -1026,19 +1058,31 @@ def tg(query):
 
 
 TG_DECIDE = DECIDE_SEND.replace(
-    """  const text = [
+    """  const note = [capped ? `${capped}건 생략(상한 50)` : '', excluded ? `${excluded}건 제외(제목 없음)` : ''].filter(Boolean).join(', ');
+  const text = [
     `${label} 연구 보고서 (${d.report_date})`,
     '',
     ...items.map((x) => `- ${x.title}${httpsUrl(x.source_url) ? `\\n  ${x.source_url}` : ''}`),
+    ...(note ? ['', `전체 ${valid.length}건 중 ${items.length}건 표시: ${note}`] : []),
   ].join('\\n');""",
-    """  // Telegram takes 4,096 characters: keep whole lines and say how many were left out.
+    """  // Telegram takes 4,096 characters: keep whole lines and say exactly how many
+  // valid items are shown and how many the cap or the length left out.
   const head = [`${esc(label)} 연구 보고서 (${esc(d.report_date)})`, ''];
   // n8n sends Markdown when parse_mode is empty, which breaks on '_' or '*' in a
   // title; HTML with &, < and > escaped is exact.
   const lines = items.map((x) => `- ${esc(x.title)}${httpsUrl(x.source_url) ? `\\n  ${esc(x.source_url)}` : ''}`);
+  const tail = (k) => {
+    const omitted = capped + (lines.length - k);
+    const parts = [omitted ? `${omitted}건 생략` : '', excluded ? `${excluded}건 제외(제목 없음)` : ''].filter(Boolean);
+    return parts.length ? ['', `전체 ${valid.length}건 중 ${k}건 표시: ${parts.join(', ')}`] : [];
+  };
   let kept = lines.length;
-  while (kept > 0 && [...head, ...lines.slice(0, kept), '… 외 000건'].join('\\n').length > 4000) kept -= 1;
-  const text = [...head, ...lines.slice(0, kept), ...(kept < lines.length ? [`… 외 ${lines.length - kept}건`] : [])].join('\\n');""",
+  while (kept > 0 && [...head, ...lines.slice(0, kept), ...tail(kept)].join('\\n').length > 4000) kept -= 1;
+  const note = tail(kept).join('');
+  const text = [...head, ...lines.slice(0, kept), ...tail(kept)].join('\\n');""",
+).replace(
+    "items_shown: items.length, items_excluded: excluded, items_omitted: capped",
+    "items_shown: kept, items_excluded: excluded, items_omitted: capped + (lines.length - kept)",
 )
 assert TG_DECIDE != DECIDE_SEND
 
@@ -1063,7 +1107,7 @@ FROM dst d, c
 WHERE l.channel = 'telegram' AND l.report_id = $1::uuid AND l.state = 'claimed'
   AND d.job_id = l.job_id
   AND l.generation = $3::bigint AND l.generation = c.generation
-RETURNING l.report_id::text AS report_id, l.attempts, l.job_id, d.chat_id;
+RETURNING l.report_id::text AS report_id, l.attempts, l.job_id, d.chat_id, l.generation;
 """
 
 TG_JOIN = r"""
@@ -1074,7 +1118,7 @@ const render = new Map($('Hash Content').all().map((i) => [i.json.report_id, i.j
 return $input.all().filter((i) => UUID.test(i.json.report_id ?? '') && Number.isInteger(i.json.attempts) && i.json.attempts >= 1).map((i) => {
   const m = render.get(i.json.report_id);
   if (!m) throw new Error('DELIVERY_RENDER_MISSING');
-  return { json: { report_id: m.report_id, text: m.text, chat_id: i.json.chat_id, job_id: i.json.job_id, attempts: i.json.attempts } };
+  return { json: { report_id: m.report_id, text: m.text, chat_id: i.json.chat_id, job_id: i.json.job_id, attempts: i.json.attempts, generation: i.json.generation } };
 });
 """
 
@@ -1103,10 +1147,11 @@ return $input.all().map((item) => {
     // not an attempt failure; without a usable N a conservative 600 s is used
     // and marked estimated. Never sooner than Telegram asked.
     const n = Number((e.match(/retry after (\d+)/i) ?? [])[1]);
-    const known = Number.isInteger(n) && n > 0 && n <= 2592000;
+    // A known positive wait is kept as given (never shortened to the estimate).
+    const known = Number.isInteger(n) && n > 0;
     state = 'deferred';
     reason = known ? 'telegram_429' : 'telegram_429_estimated';
-    retryAfter = String(known ? n : 600);
+    retryAfter = String(known ? Math.min(n, 2147483647) : 600);
   } else if (/Bad Request|Unauthorized|Forbidden|Not Found|chat not found|bot was blocked|\b40[0134]\b/i.test(e)) {
     state = 'failed';
     reason = 'telegram_refused';
@@ -1117,13 +1162,13 @@ return $input.all().map((item) => {
     state = 'unknown';
     reason = 'telegram_unknown';
   }
-  return { json: { report_id: m.report_id, state, reason, receipt, retry_after: retryAfter } };
+  return { json: { report_id: m.report_id, generation: m.generation, state, reason, receipt, retry_after: retryAfter } };
 });
 """
 
 TG_NO_BOT = r"""
 // A destination for a job that has no bot node: recorded, never sent.
-return $input.all().map((i) => ({ json: { report_id: i.json.report_id, state: 'failed', reason: 'no_bot_for_job' } }));
+return $input.all().map((i) => ({ json: { report_id: i.json.report_id, generation: i.json.generation, state: 'failed', reason: 'no_bot_for_job' } }));
 """
 
 
@@ -1258,7 +1303,7 @@ t_nodes = [
         "Record Send",
         3200,
         tg(TG_RECORD_SEND),
-        "={{ $json.report_id }},{{ $json.state }},{{ $json.reason }},{{ $json.receipt || '' }},{{ $json.retry_after || '' }}",
+        "={{ $json.report_id }},{{ $json.state }},{{ $json.reason }},{{ $json.receipt || '' }},{{ $json.retry_after || '' }},{{ $json.generation }}",
     ),
 ]
 t_conn = chain(
