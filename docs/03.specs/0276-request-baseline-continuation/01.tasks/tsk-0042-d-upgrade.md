@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-08"
+updated: "2026-12-10"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0042"
 parent_ids:
@@ -323,6 +323,7 @@ These are named only; nothing is implemented for another owner:
 | E25 | AC-0057 | W56 | observation | HOME, owner-approved ("Apply the oauth2-proxy rename"), 2026-12-08 01:43:53–01:45:38 UTC at `706c41a1f` | Compose 5.8.1, docker CLI, curl | `docker compose up -d --no-deps oauth2-proxy`; health wait; `oauth2-proxy --version`; `docker events` for the container; an SSO-protected route before and after; logs since 01:45Z | 0 | PASS | Before: image `hy-home-infra-oauth2-proxy` `sha256:8528e8ea…`, healthy, route 302 to the Keycloak authorization endpoint. Build about 90 s; container stopped to started about 11 s. After: image `hy-home/oauth2-proxy:7.15.6-local` `sha256:c4fd23f3…`, `oauth2-proxy v7.15.6 (built with go1.26.10)`, healthy at 01:45:38Z, route 302 to Keycloak again, no error in the log. The old image stays on disk as the rollback | true | - |
 | E26 | AC-0057 | W56 | automated | Throwaway worktree at `origin/main` `706c41a1f` with the new test copied in | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.supply_chain.test_local_image_tags` | 1 | FAIL | Witnessed RED: `test_every_repository_build_is_never_pulled_from_a_registry` lists the 20 build services without `pull_policy: build` | true | - |
 | E27 | AC-0057 | W56 | automated | Branch `feat/upgrade-local-pull-policy` | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.supply_chain.test_local_image_tags` | 0 | PASS | 11 tests OK; the Compose model shows 22 builds, all `pull_policy: build`; ledger re-bound; supply-chain, version-contract, runtime-compatibility, Compose baseline, wiring and operations-catalog suites pass (counts in the PR) | true | E26 |
+| E28 | AC-0046 | W45 | automated | Draft PR #1496 (W2), 279 commits behind `main`, merged with `origin/main` `8be38821f` on 2026-12-10 into `b0aa7f8d0` in a separate worktree, no force-push | git, Python 3.12 (.venv), `ledger_rebind`, `check-supply-chain-policy.py` | `git merge origin/main`; three-way merge of the W2 ledger rows; `ledger_rebind --write` (hashes only); `check-supply-chain-policy.py --check`; `python -m unittest tests.validation.test_service_wiring_contracts tests.lib.supply_chain.test_ledger_rebind` | 0 | PASS | Conflicts resolved: Loki keeps 3.7.11 with main's `pull_policy: build`; `release-lookups.json` keeps main and adds `sec01_fresh_review_20261206_w2`; the ledger starts from main and takes the fields the branch changed in the qdrant, loki and dev-pg family rows, so the 12-06 W2 review stays instead of the unverified `--accept-image-updates` mode; 21 rows and 3 include inputs re-bound; policy pass; 26 tests OK. Kept draft: a merged pin would be recreated by the next HOME `compose-start` without a plan, so it merges only at its approved, per-service apply time, scheduled off the `sdb` load (TSK-0041 E16) | true | - |
 
 ##### Resolution Links
 
