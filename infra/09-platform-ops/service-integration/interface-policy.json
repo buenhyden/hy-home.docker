@@ -2230,7 +2230,7 @@
    "id": "BLOG-RECEIVER-SIGNAL-H01",
    "owner": "D-CLIENT",
    "item": "Live order for the blog-data receiver run signal (blog-data SPEC-0169 WU-0002): the owner creates secrets/observability/alloy/blog_receiver_signal_token.txt with a random token, recreates alloy, Traefik loads the dynamic file, the owner hands the token to blog-data through the owner channel after the Windows account split, and blog-data sets signal_url=https://blog-receiver-otlp.<DEFAULT_URL>/v1/metrics and signal_token_file on B. Rollback: delete the route file and the receiver block, recreate alloy.",
-   "status": "open: source prepared, nothing applied live (SPEC-0276 TSK-0053)"
+   "status": "open: applied live on Linux .13 2026-12-09 (Alloy blog_receiver, Traefik blog-receiver-otlp) and B token placed by the owner; first signal 2026-12-10 00:42 KST (SPEC-0276 TSK-0053 E28, E30); a signal every 15 minutes observed (24 in the 6 hours to 2026-12-11 00:24 KST, SPEC-0276 TSK-0049 E06). Open: the token rotation at the BlogReceiverSvc switch and the first natural Export (blog-data)"
   },
   {
    "id": "HERMES-MOVE-H01",
