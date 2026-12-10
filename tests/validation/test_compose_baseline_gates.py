@@ -5944,8 +5944,6 @@ ROUTES_WITHOUT_SSO = {
     "qdrant-api": "gateway-basic-auth",
     # Signed machine API
     "s3": "sigv4",
-    # MCP resource server: Keycloak bearer tokens for its own URL (POL-0101; history SPEC-0219)
-    "storybook-mcp": "oauth-bearer",
     # Two static files (favicon, robots.txt)
     "grafana-static": "static-only",
     "grafana-static-deny": "terminal-method-denial",
