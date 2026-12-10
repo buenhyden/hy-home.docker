@@ -1,6 +1,6 @@
 ---
 title: "Reference: Local Docker Service Consolidation"
-version: "0.16.0"
+version: "0.16.1"
 type: "reference/research"
 status: "draft"
 owner: "@buenhyden"
