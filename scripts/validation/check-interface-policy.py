@@ -45,6 +45,21 @@ CLIENT_STATUSES = {
 }
 ROUTER_LABEL = re.compile(r"traefik\.(http|tcp|udp)\.routers\.([^.]+)\.rule$")
 EXCEPTION_KEYS = {"reason", "scope", "lifetime", "alternative"}
+# service_id + operation bindings (v4 §5.1): one versioned record per operation
+# a product calls, resolving to endpoint profiles by caller environment.
+BINDING_ID = re.compile(r"[a-z0-9-]+\.[a-z0-9_-]+")
+BINDING_SECTIONS = {
+    "business": {"capability", "operation", "owner", "callers"},
+    "deployment": {"kind", "owner"},
+    "auth": {"method", "secret_ref", "manager", "scope", "lifecycle"},
+    "data": {"class", "export", "retention"},
+    "execution": {"deadline_s", "max_calls", "idempotency", "retry", "unknown"},
+    "operations": {"health", "owner", "revision"},
+}
+DEPLOYMENT_KINDS = {"docker", "k8s", "host", "external"}
+DATA_CLASSES = {"public", "internal", "sensitive"}
+# A secret is named by its file or owner reference, never given as a value.
+SECRET_REF = re.compile(r"(secrets/\S+( \(.*\))?|external:\S.*|none(\b.*)?)")
 
 
 def _labels(service):
@@ -182,6 +197,7 @@ def check(ledger: dict, found: dict) -> list[str]:
                 errors.append(f"client {cid}: status is not in the vocabulary")
             if use.get("status") == "VERIFIED" and not use.get("evidence"):
                 errors.append(f"client {cid}: VERIFIED needs evidence")
+    errors.extend(check_bindings(ledger.get("bindings", []), declared))
     hosts, identity = ledger.get("hosts", {}), ledger.get("host_identity")
     if identity is not None:
         # Repository A/B and the v6.1 package's A/B name the hosts in reverse;
@@ -203,6 +219,51 @@ def check(ledger: dict, found: dict) -> list[str]:
         if handoff.get("owner") not in OWNERS:
             errors.append(
                 f"handoff {handoff.get('id')}: owner must be one of {sorted(OWNERS)}"
+            )
+    return errors
+
+
+def check_bindings(bindings: list, declared: set) -> list[str]:
+    """Each binding names known interfaces and carries every contract section."""
+    errors = []
+    ids = [b.get("id") for b in bindings]
+    for ident in sorted({i for i in ids if ids.count(i) > 1}):
+        errors.append(f"duplicate binding id: {ident}")
+    for b in bindings:
+        bid = b.get("id")
+        if not BINDING_ID.fullmatch(str(bid)):
+            errors.append(f"binding {bid}: id must be <service_id>.<operation>")
+        for ref in b.get("interfaces", []):
+            if ref not in declared:
+                errors.append(f"binding {bid}: unknown interface {ref}")
+        if not b.get("endpoints") or not all(b["endpoints"].values()):
+            errors.append(f"binding {bid}: needs endpoints by caller profile")
+        if not b.get("protocol"):
+            errors.append(f"binding {bid}: needs protocol")
+        for section, keys in BINDING_SECTIONS.items():
+            value = b.get(section)
+            if not isinstance(value, dict):
+                errors.append(f"binding {bid}: lacks {section}")
+                continue
+            missing = sorted(
+                k for k in keys if value.get(k) in (None, "", []) and k != "deadline_s"
+            )
+            if "deadline_s" in keys and "deadline_s" not in value:
+                missing.append("deadline_s")
+            if missing:
+                errors.append(f"binding {bid}: {section} lacks {missing}")
+        if b.get("deployment", {}).get("kind") not in DEPLOYMENT_KINDS:
+            errors.append(
+                f"binding {bid}: deployment kind must be one of {sorted(DEPLOYMENT_KINDS)}"
+            )
+        if b.get("data", {}).get("class") not in DATA_CLASSES:
+            errors.append(
+                f"binding {bid}: data class must be one of {sorted(DATA_CLASSES)}"
+            )
+        ref = str(b.get("auth", {}).get("secret_ref", ""))
+        if ref and not SECRET_REF.fullmatch(ref):
+            errors.append(
+                f"binding {bid}: secret_ref must be a secrets/ path, external:<owner> or none"
             )
     return errors
 
