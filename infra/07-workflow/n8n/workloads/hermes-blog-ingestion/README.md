@@ -1,13 +1,13 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.9.0"
+version: "1.10.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-09"
+updated: "2026-12-10"
 ---
 
 # Hermes 수집 전송 소스
@@ -45,7 +45,7 @@ attester는 서버 A에 남습니다(SPEC-0276 TSK-0036). Publisher는 서버 A�
 파일 기반 로컬 발행기와 영속 대기함은 직접 경로가 운영 검증될 때까지 복구 경로로
 보존합니다. Blog-data `dev` 커밋 `a6d0957ad380f179f73bdd2a60ff23792d53f7ae`의
 수집 API 계약과 합성 Fixture를 고정했고, Gateway 이미지는 원본 일일 보고서를 그대로 렌더링하는 Export(ADR-0097/ADR-0098)가 들어간
-Blog-data `dev` `6a341ffbd1681423ecb56d96f08485fd723f2ed1`(attestation/2, schema 7, 보고서 Export, SPEC-0167 대기열 순번·deferral·`RESTORE_HOLD`·`route_producers`, 발송 목록과 `delivery_read` 범위)에서 로컬 빌드합니다. schema 6→7 전환은 첫 기동에서 한 번 일어나며 되돌릴 수 없어, 롤백은 전환 전 백업을 새 데이터 디렉터리에 복원하고 `95320feb8f0022c34a7080497dca50e7acc82eb6` 이미지로 띄우는 것입니다(SPEC-0276 TSK-0053).
+Blog-data `dev` `b964d3142e2ed50558ec89a0d02cc401c06dc4fb`(attestation/2, schema 7, 보고서 Export, SPEC-0167 대기열 순번·deferral·`RESTORE_HOLD`·`route_producers`, 발송 목록과 `delivery_read` 범위, 고정 IPv4 `metrics.host`)에서 로컬 빌드합니다. schema 6→7 전환은 첫 기동에서 한 번 일어나며 되돌릴 수 없어, 스키마 6으로 되돌리는 롤백은 전환 전 백업을 새 데이터 디렉터리에 복원하고 `95320feb8f0022c34a7080497dca50e7acc82eb6` 이미지로 띄우는 것입니다(SPEC-0276 TSK-0053). `6a341ffbd1681423ecb56d96f08485fd723f2ed1`에서 이 핀으로 바뀐 것은 설정의 `metrics.host` 검사와 두 의존성 보안 갱신뿐이고 스키마는 7 그대로라, 이 핀의 롤백은 설정에서 `metrics`를 빼고 `6a341ffbd1` 이미지로 재생성하는 것입니다(IPv4 `metrics.host`는 이전 이미지가 거부함).
 Blog-data `main`은 이미지·배포 기준으로 쓰지 않습니다. 영속 수신 뒤에는 별도 호스트
 서명자가 Attestation을 제출하고, Windows B가 HTTPS로 Export를 가져가 ACK합니다.
 
@@ -106,6 +106,7 @@ Export 2.0 ACK와 2026-12-05 Windows B 제출 기록이 있으며, 현재 운영
 | Export 조회·ACK `https://blog-export.<DEFAULT_URL>` | `blog-ingestion` Gateway (`blog_export_net`) | Windows B 수신기 `scripts/ops/receive-hermes-exports.mjs` | Resource Export 2.0을 `export_read`·`export_ack` Bearer 토큰과 출발지 `<BLOG_EXPORT_RECEIVER_IP>/32`로 제공한다. | 수신기는 1.0 Manifest를 `UNSAFE_MANIFEST`로 거부하고 ACK 409는 `conflict`로 기록한다. |
 | `~/backups/metrics/hermes_research.prom` | Hermes 플러그인 | node-exporter textfile collector | 실행마다 원자 교체되는 0644 파일이며 label 값은 고정 enum뿐이다. | 지표 실패는 도구 결과를 바꾸지 않고 디렉터리가 없으면 쓰지 않는다. |
 | `~/backups/metrics/hermes_attester.prom` | `hermes-attester.service`의 `ExecStopPost=+` | node-exporter textfile collector | 실행마다 `hermes_attester_last_run_success`(1/0)와 `hermes_attester_last_run_timestamp_seconds`를 원자 교체하는 0644 파일이다. | 경보 `HermesAttesterFailing`(30분 연속 실패), `HermesAttesterNotRunning`(30분 넘게 기록 없음 또는 없음) |
+| Gateway `GET /metrics` `blog-ingestion-metrics:9464` | `blog-ingestion` Gateway(API와 분리된 listener) | Prometheus job `blog-ingestion`(`blog_ingestion_metrics_net`만) | producer 라벨만 붙은 `blog_ingestion_unattested_oldest_age_seconds`, `blog_ingestion_unacknowledged_required_export_oldest_age_seconds`, `blog_ingestion_deferred_reports`, `blog_ingestion_exports{state}`, `blog_ingestion_restore_hold`. 소유자가 `deploy/gateway-metrics.json`의 `metrics`(`10.250.58.2:9464`)를 운영 설정에 넣어야 켜지며, IPv4 주소 bind는 blog-data #1392 이후 이미지가 필요하다. | 경보 `BlogIngestionReportUnsigned`(받은 뒤 30분 미서명), `BlogIngestionExportUnacknowledged`(서명 뒤 30분 미ACK), `BlogIngestionMetricsDown`(10분 수집 실패) |
 | OTLP/HTTP `POST https://hermes-otlp.hy.home.arpa/v1/metrics` | Hermes 플러그인 | Alloy `hermes` 수신기 → Prometheus | 같은 네 series를 OTLP JSON(gauge, counter는 누적 단조 sum, 단위 없음)으로 `service.name=hermes-research`와 `Authorization: Bearer`(`secrets/hermes-otlp.token`)를 붙여 한 번 보낸다. | 토큰 파일이 없거나 비공개가 아니면 보내지 않으며 실패는 도구 결과를 바꾸지 않고 재시도·로그가 없다. |
 | Crawl4AI gate `POST https://crawl4ai.hy.home.arpa/crawl` | `crawl4ai-gate` | `collect_research_source`의 open-web 대체 수집 | 본문은 `{"urls": [url], "profile_id": "static"}`뿐이고 `Authorization: Bearer`(`secrets/crawl4ai-gate.token`)로 `crawl4ai-gate-result/1`을 받는다. | 재시도하지 않으며 gate 오류(`web-access-error/1`)나 `FAILED` 결과는 원래 직접 수집 실패로 보고한다. |
 
@@ -660,7 +661,7 @@ Runner를 거쳐 가짜 Gateway의 `201`·합성 영속 수신을 확인했습�
 바꾸지 않습니다. 인증·인증서·시간 초과의 합성 분류는 실제 통신 시험과 구분합니다.
 
 `dispatch` 출력은 결과별 개수와 거부 이유 코드별 개수를 담습니다. 이를 기존
-관측 체계에 연결하는 일과 가장 오래된 대기 시간 지표는 설계만 있습니다. 보고서 식별자·제목·본문·비밀값을
+관측 체계에 연결하는 일은 설계만 있습니다. 가장 오래된 미서명·미ACK 대기 시간은 Gateway 자체 지표로 수집합니다(위 인터페이스 표). 보고서 식별자·제목·본문·비밀값을
 지표 표지로 사용하지 않습니다. 알림 기준은 운영 주기 확인과 승인 후 정합니다.
 조회 전용 후속 도구는 안정적인 HTTP 전송 후 별도 설계로 진행합니다.
 

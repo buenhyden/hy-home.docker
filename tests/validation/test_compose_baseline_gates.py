@@ -5419,6 +5419,7 @@ class NetworkSegmentationContractTests(unittest.TestCase):
             "n8n-worker": "n8n_worker_metrics_net",
             "kafbat-ui": "kafbat_ui_metrics_net",
             "mailpit": "mailpit_metrics_net",
+            "blog-ingestion": "blog_ingestion_metrics_net",
             # Firecrawl worker ports 3006-3008 through the GET-/metrics-only
             # proxy; firecrawl-api never joins (SPEC-0276 TSK-0044).
             "firecrawl-metrics-proxy": "firecrawl_metrics_net",
