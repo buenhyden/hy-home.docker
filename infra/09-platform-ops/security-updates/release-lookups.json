@@ -58198,9 +58198,9 @@
         "task": "SPEC-0212-TSK-0052",
         "reviewed_at": "2026-11-27T12:45:00+00:00",
         "reviewed_subject": {
-          "declaration": "hy/loki:3.7.10-seaweedfs",
-          "source_input_sha256": "9c0e2e2a44b5c56d3be7ea3e73f3da34d10cd163e47571245848c9f6899f7eba",
-          "assessment_version": "3.7.10",
+          "declaration": "hy/loki:3.7.11-seaweedfs",
+          "source_input_sha256": "8fc79733f14ae63186a9c6a34540399999b87cd9c63ae988b7fa0fca4dda0945",
+          "assessment_version": "3.7.11",
           "version_binding_note": "Use this named component/source binding, not an unrelated candidate or base-image receipt; runtime contents were not newly inspected."
         },
         "security_applicability": "NOT_AFFECTED",
@@ -79754,6 +79754,155 @@
           "latest_version": "1.34.0",
           "checked_at": "2026-11-30T11:35:33+00:00",
           "current_declared": "axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d",
+          "decision": "not-affected"
+        }
+      }
+    }
+  },
+  "sec01_fresh_review_20261206_w2": {
+    "task": "SPEC-0276-TSK-0042",
+    "reviewed_at": "2026-12-06T05:30:00+00:00",
+    "collected_at": "2026-12-06T05:30:00+00:00",
+    "meaning": "Official release and advisory lookups for the W2 data wave (qdrant 1.20.3, the Loki 3.7.11 rebuild that keeps the SeaweedFS patch, and the dev-pg TimescaleDB 2.32.2 base on PostgreSQL 18.7), queried on 2026-12-06 from the GitHub releases and repository security advisories. Registry digests are the pinned index digests; signatures, SBOMs, scans, the rebuilt local images and runtime compatibility are not covered.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "qdrant": {
+        "component": "qdrant",
+        "current_version": "1.20.3",
+        "latest_version": "1.20.3",
+        "latest_published_at": "2026-12-01T12:51:01Z",
+        "release_url": "https://github.com/qdrant/qdrant/releases/tag/v1.20.3",
+        "advisory_sources": [
+          "https://api.github.com/repos/qdrant/qdrant/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 1.20.3 (v1.20.3, 2026-12-01T12:51:01Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 3 published repository advisories covers 1.20.3 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. A collection snapshot is copied off the volume before the apply.",
+        "previous_row_fields": {
+          "target_version": "1.20.3",
+          "latest_version": "1.20.2",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "qdrant/qdrant:v1.20.3-unprivileged@sha256:0a1e0b01002a7d5d4f5f4d8a6e04ab2df7ae42f796ff1483e2dfc4b8c2aa0dc3",
+          "decision": "not-affected"
+        }
+      },
+      "loki": {
+        "component": "loki",
+        "current_version": "3.7.11",
+        "latest_version": "3.7.11",
+        "latest_published_at": "2026-11-27T15:03:37Z",
+        "release_url": "https://github.com/grafana/loki/releases/tag/v3.7.11",
+        "advisory_sources": [
+          "https://api.github.com/repos/grafana/loki/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 3.7.11 (v3.7.11, 2026-11-27T15:03:37Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 0 published repository advisories covers 3.7.11 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. The local image is rebuilt from the new base with the SeaweedFS patch kept.",
+        "previous_row_fields": {
+          "target_version": "3.7.11",
+          "latest_version": "3.7.11",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "hy/loki:3.7.11-seaweedfs",
+          "decision": "not-affected"
+        }
+      },
+      "dev-pg": {
+        "component": "postgresql",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-12-01T17:49:19Z",
+        "release_url": "https://github.com/timescale/timescaledb/releases/tag/2.32.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/timescale/timescaledb/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 18.7 (timescaledb 2.32.2-pg18, 2026-12-01T17:49:19Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 4 published repository advisories covers 18.7 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. PostgreSQL stays 18.7; only the TimescaleDB base moves 2.32.1 to 2.32.2, and the extension update (ALTER EXTENSION timescaledb UPDATE) runs after a pgBackRest full backup at apply time.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
+          "decision": "not-affected"
+        }
+      },
+      "dev-perf-provision": {
+        "component": "postgresql",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-12-01T17:49:19Z",
+        "release_url": "https://github.com/timescale/timescaledb/releases/tag/2.32.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/timescale/timescaledb/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 18.7 (timescaledb 2.32.2-pg18, 2026-12-01T17:49:19Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 4 published repository advisories covers 18.7 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. PostgreSQL stays 18.7; only the TimescaleDB base moves 2.32.1 to 2.32.2, and the extension update (ALTER EXTENSION timescaledb UPDATE) runs after a pgBackRest full backup at apply time.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
+          "decision": "not-affected"
+        }
+      },
+      "dev-pg-monitor-provision": {
+        "component": "postgresql",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-12-01T17:49:19Z",
+        "release_url": "https://github.com/timescale/timescaledb/releases/tag/2.32.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/timescale/timescaledb/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 18.7 (timescaledb 2.32.2-pg18, 2026-12-01T17:49:19Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 4 published repository advisories covers 18.7 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. PostgreSQL stays 18.7; only the TimescaleDB base moves 2.32.1 to 2.32.2, and the extension update (ALTER EXTENSION timescaledb UPDATE) runs after a pgBackRest full backup at apply time.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
+          "decision": "not-affected"
+        }
+      },
+      "dev-pg-windows-reader-provision": {
+        "component": "postgresql",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-12-01T17:49:19Z",
+        "release_url": "https://github.com/timescale/timescaledb/releases/tag/2.32.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/timescale/timescaledb/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 18.7 (timescaledb 2.32.2-pg18, 2026-12-01T17:49:19Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 4 published repository advisories covers 18.7 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. PostgreSQL stays 18.7; only the TimescaleDB base moves 2.32.1 to 2.32.2, and the extension update (ALTER EXTENSION timescaledb UPDATE) runs after a pgBackRest full backup at apply time.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
+          "decision": "not-affected"
+        }
+      },
+      "dev-platform-provision": {
+        "component": "postgresql",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-12-01T17:49:19Z",
+        "release_url": "https://github.com/timescale/timescaledb/releases/tag/2.32.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/timescale/timescaledb/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 18.7 (timescaledb 2.32.2-pg18, 2026-12-01T17:49:19Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 4 published repository advisories covers 18.7 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. PostgreSQL stays 18.7; only the TimescaleDB base moves 2.32.1 to 2.32.2, and the extension update (ALTER EXTENSION timescaledb UPDATE) runs after a pgBackRest full backup at apply time.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
           "decision": "not-affected"
         }
       }
