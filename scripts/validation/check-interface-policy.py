@@ -45,6 +45,11 @@ CLIENT_STATUSES = {
 }
 ROUTER_LABEL = re.compile(r"traefik\.(http|tcp|udp)\.routers\.([^.]+)\.rule$")
 EXCEPTION_KEYS = {"reason", "scope", "lifetime", "alternative"}
+# The owner's canonical host names (llm-wiki v6.11 D11).
+CANONICAL_HOSTS = {
+    "A": ("windows-192.168.0.22", "Windows", "192.168.0.22"),
+    "B": ("linux-192.168.0.13", "Linux", "192.168.0.13"),
+}
 # service_id + operation bindings (v4 §5.1): one versioned record per operation
 # a product calls, resolving to endpoint profiles by caller environment.
 BINDING_ID = re.compile(r"[a-z0-9-]+\.[a-z0-9_-]+")
@@ -163,16 +168,16 @@ def check(ledger: dict, found: dict) -> list[str]:
             if ref not in handoffs:
                 errors.append(f"{ident}: unknown handoff {ref}")
         # "reachable until <handoff>" goes stale once that handoff is finished.
-        for ref in re.findall(r"until ([A-Z][A-Z0-9-]+-H\d+)", row.get("b_access", "")):
+        for ref in re.findall(r"until ([A-Z][A-Z0-9-]+-H\d+)", row.get("a_access", "")):
             if ref in finished:
-                errors.append(f"{ident}: b_access waits on finished handoff {ref}")
+                errors.append(f"{ident}: a_access waits on finished handoff {ref}")
         fact = found.get(ident)
         if fact is None:
             continue
         if fact["kind"] in {"router", "file-router"}:
             if row.get("current") not in ROUTED:
                 errors.append(f"{ident}: a router needs a routed or inactive class")
-            for field in ("auth", "b_access"):
+            for field in ("auth", "a_access"):
                 if not row.get(field):
                     errors.append(f"{ident}: a router needs {field}")
         if fact["kind"] == "host-port" and not ident.startswith("traefik/"):
@@ -200,8 +205,9 @@ def check(ledger: dict, found: dict) -> list[str]:
     errors.extend(check_bindings(ledger.get("bindings", []), declared))
     hosts, identity = ledger.get("hosts", {}), ledger.get("host_identity")
     if identity is not None:
-        # Repository A/B and the v6.1 package's A/B name the hosts in reverse;
-        # IP and OS are the stable identity (SPEC-0274 TSK-0010).
+        # D11 (llm-wiki v6.11): the owner's names are canonical, A = HyHome
+        # Windows .22 and B = HyHomeLinux Linux .13; IP and OS stay the stable
+        # identity and the reverse package_alias mapping is retired.
         if set(identity) != set(hosts):
             errors.append("host_identity: keys must equal the hosts keys")
         for key, row in identity.items():
@@ -209,12 +215,13 @@ def check(ledger: dict, found: dict) -> list[str]:
                 errors.append(
                     f"host_identity {key}: ip {row.get('ip')} is not in hosts.{key}"
                 )
-        if sorted(r.get("package_alias") for r in identity.values()) != sorted(
-            identity
-        ):
-            errors.append(
-                "host_identity: package aliases must be a permutation of the hosts"
-            )
+            if "package_alias" in row:
+                errors.append(f"host_identity {key}: package_alias is retired (D11)")
+            want = CANONICAL_HOSTS.get(key)
+            if want and (row.get("host_id"), row.get("os"), row.get("ip")) != want:
+                errors.append(
+                    f"host_identity {key}: must be {want[0]} ({want[1]} {want[2]})"
+                )
     for handoff in ledger.get("handoffs", []):
         if handoff.get("owner") not in OWNERS:
             errors.append(
@@ -282,7 +289,7 @@ def report(ledger: dict, found: dict) -> str:
             row.get("target", ""),
             ", ".join(row.get("consumers", [])),
             row.get("auth", ""),
-            row.get("b_access", ""),
+            row.get("a_access", ""),
             row.get("status", ""),
             ", ".join(row.get("handoff", [])),
         ]

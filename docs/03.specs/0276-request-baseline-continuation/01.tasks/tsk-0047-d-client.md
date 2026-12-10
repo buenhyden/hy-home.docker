@@ -1,6 +1,6 @@
 ---
 title: "D-CLIENT Windows Client Task"
-version: "0.2.2"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-10"
+updated: "2026-12-11"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0047"
 parent_ids:
@@ -172,6 +172,17 @@ The 2026-12-10 06:40, 07:00 and 07:20 KST runs sent nothing to Linux; the causes
 - T05: blocked until H-PRODUCER delivers the install-switch receipt and the move manifest; the producer files stay on Linux until then (TSK-0053 C).
 - Provider calls and account checks: none ran from Linux; the one real call per provider (decision L) runs only after the account is verified within the 90 % cap.
 
+###### Host naming phase 1 (llm-wiki v6.11 P12-T05, D11, 2026-12-11)
+
+The owner-approved names are A = HyHome Windows .22 and B = HyHomeLinux Linux .13 (D11; the reverse `package_alias` mapping is retired). Phase 1 changes the machine policies, their checkers and the policy that defines the vocabulary, in one revision (E14–E16):
+
+- `interface-policy.json` schema 3: `hosts` and `host_identity` use the canonical keys without `package_alias`; every standalone host letter in its text is swapped by meaning (the file used A = Linux .13 throughout); `b_access` is renamed `a_access`; client host fields follow; client IDs (`CL-HERMES-B` active on A, `CL-HERMES-A` retired on B), principals, secret references, endpoints, IPs and ports do not change. Binding profiles become `windows-a-lan` and `linux-b-host`.
+- The Wiki `access-policy.json`: route `from` and principal `hosts` swap by meaning (the provisioner and Wiki services on B, Hermes and OpenClaw principals on A); `client-hermes-a` keeps its name.
+- `check-interface-policy.py` requires A = `windows-192.168.0.22` and B = `linux-192.168.0.13` and refuses `package_alias`; `check-wiki-access.py` keeps its rules with the letters swapped (A principals read only, jobs and admin stay B-only, only the provisioner on B manages).
+- POL-0111 and the service-integration README follow, with a legend; `b-acceptance.ps1` keeps its file name until its Windows user renames it.
+
+Not in phase 1: phase 2, the current operations documents and READMEs outside this policy (about 250 mentions in about 80 files, by meaning); phase 3, consumers in other repositories (Blog, k8s, the Wiki) and the Windows script name, by their owners. Task history keeps its original lettering.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -204,6 +215,9 @@ The 2026-12-10 06:40, 07:00 and 07:20 KST runs sent nothing to Linux; the causes
 | E11 | AC-0062 | W61 | automated | Branch `feat/service-bindings` (v4 §5.1), test written before the checker change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_interface_policy` | 1 | FAIL | RED: the new binding test fails without `check_bindings` | true | - |
 | E12 | AC-0062 | W61 | automated | Same branch after the checker change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_interface_policy` | 0 | PASS | GREEN: duplicate ids, a non `<service>.<operation>` id, unknown interfaces, an unknown deployment kind or data class, missing endpoints or sections and a `secret_ref` that is not a `secrets/` path, `external:` owner or `none` are each reported | true | - |
 | E13 | AC-0062 | W61 | automated | Same branch; `interface-policy.json` schema 2 | Python 3.12 | `python scripts/validation/check-interface-policy.py` | 0 | PASS | 11 bindings (SearXNG search, Firecrawl v2, Crawl4AI crawl, Hermes ingest webhook, Export read and ACK, receiver signal, Qdrant vault-notes, mng-valkey for Argo CD, PostgreSQL read over SSH, research delivery) with endpoint profiles by caller; values not confirmed in this repository are `UNVERIFIED`. Corrected with them: the SearXNG row's budgets (hermes 7, openclaw 4, pooled agents 4 per minute, from `searxng_gate.py`) and consumers, and the Export read/ACK consumer (the blog-data receiver on .22, not a Gateway). Static only: no client call is observed by this | true | - |
+| E14 | AC-0062 | W61 | automated | Branch `feat/host-canonical-names`, tests written before the checker and data change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_interface_policy tests.validation.test_wiki_access` | 1 | FAIL | RED: 6 failures and 1 error (canonical identity, `a_access`, swapped Wiki letters) | true | - |
+| E15 | AC-0062 | W61 | automated | Same branch after the change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_interface_policy tests.validation.test_wiki_access` | 0 | PASS | GREEN, including the stable-identifier test (client IDs keep their letters; `CL-HERMES-B` on A, `CL-HERMES-A` on B; no `b_access` left) | true | E14 |
+| E16 | AC-0062 | W61 | automated | Same branch | Python 3.12; the Wiki and interface suites | `check-interface-policy.py`; `check-wiki-access.py`; `check-wiki-consumer.py`; `python -m unittest` of the eight `test_wiki_*`, `test_interface_policy` and `test_opsflow_e2e_acceptance` modules | 0 | PASS | 0 violations in each checker; 114 tests OK (15 skipped). Static only: no endpoint, credential or service changes, so nothing runs differently | true | - |
 
 ##### Resolution Links
 
