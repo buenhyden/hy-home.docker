@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.6.0"
+version: "0.7.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-09"
+updated: "2026-12-10"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0046"
 parent_ids:
@@ -232,6 +232,7 @@ None: no earlier non-PASS row.
 - The owner prerequisites in the acceptance plan.
 - Stage 2: registration, the acceptance matrix, Firecrawl crawl and map with bounded polling, the Assistant gap.
 - 2026-12-06: the owner accepted AC-0050; stage 2 follows W3 as listed above.
+- 2026-12-10: the owner decided the switchover step 7 mapping in this chat: the three research jobs (`6eabd835f969`, `25674fbc0bf3`, `8d0925bc571d`) send email to one owner address and Telegram to the owner's own chat (bot DMs) through `HyDailyNewsBot`, `HyDevDailyBot` and `HyBizIdeaBot`; the n8n credentials `SMTP account`, `mailpit-internal-only` and the three bots exist (names read only). The values stay outside Git in an owner-only file and enter `email_destination` and `telegram_destination` at step 7, after W3 and the step 6 test sends; each bot needs one `/start` from the owner first.
 - AC-0060 (W59): owner acceptance of the inactive candidates. Real Gmail OAuth, a labelled test mail, filter refusal, duplicate suppression, the durable receipt, recovery after a restart, Mailpit and SMTP delivery and the Hermes webhook regression are NOT_RUN until W3 and the owner's credentials (the production prerequisites in the stage 2 entry). Status 2026-12-10: research delivery cutover steps 2–3 are live (Gateway schema 7, SPEC-0276 TSK-0053 E27; the two `delivery_read` credentials and route, E53); the delivery flows passed isolated per-row, fence, cursor and restore checks at the current revision (E47–E51) and stay inactive. Remaining for delivery, after W3: steps 4–10 of the research-mail README (ledger, inactive import, credentials, Mailpit and test-bot sends, owner-confirmed per-job mapping, cursor and `activated_at`, activation, first natural report per channel). Gmail label intake is outside this cutover; it needs a separate owner decision to add `gmail` to `route_producers.ingest`, which is Hermes-only today.
 
 #### Handoff
