@@ -192,6 +192,14 @@ TSK-0034 and TSK-0050 are completed and reused; only the differences found again
 - T04 to T06: NO_CHANGE here. Search-quality fixtures and the provider chain stay with D-CLIENT and the search policy 1.0.0; throughput and resource settings stay with D-TUNE (seven recreates in TSK-0045 E18 reused); the error classes and receipt reconciliation are as accepted in TSK-0050 (E26 resolution kept).
 - T07: bounded multi-page load and test cleanup to D-TUNE; local image scan to D-UPGRADE. The binding change is announced to D-N8N, D-AGENT and D-OBS through this ledger.
 
+###### v19 D-WLAN recheck (2026-12-11)
+
+TSK-0038 and TSK-0051 are completed and reused (Windows 70 PASS rows, DNS, CA, the Receiver signal of TSK-0053 E30, the `hermes` 8889 status 200 after the E32 refusal). No route, CA or credential changed since, so no row is retested (E19):
+
+- T01: the LAN listeners on Linux .13 are Traefik 80/443 (also on .14), Loki 3100, Tempo 3200, Alloy 4317, 4318 and 4322, `mng-valkey` 26379, the LAN DNS 53, SSH 22, and hy-home.k8s 6443, 10250 and 6550. Every one but 6550 is a policy interface or an `outside_owner` row. LAB not running is not a fault.
+- T03: Linux .13 Claude/Codex and Windows .22 program needs stay separate rows in `clients`; the 16 native rows stay `NOT_RUN` (D-AGENT). Natural Hermes runs and report paths stay with D-CLIENT and the producer owner; a consumer error that never reaches .13 is not a Traefik fault.
+- T04 handoff to D-TRAEFIK (the single writer of the network policy): add `192.168.0.13:6550` (k3d API used by OpenBao, hy-home.k8s, `0096-k8s-integration`) to `outside_owner`; replace the POL-0111 counts (91 services, 36 label routers, 7 file routers, 152 interfaces) with the current 89, 34, 9 and 150 or with the checker's own report; the BLOG-RECEIVER-SIGNAL-H01 row is already live (`8ae45e77a`), with the token rotation at the BlogReceiverSvc switch and the first natural Export remaining.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -229,6 +237,7 @@ TSK-0034 and TSK-0050 are completed and reused; only the differences found again
 | E16 | AC-0062 | W61 | automated | Same branch | Python 3.12; the Wiki and interface suites | `check-interface-policy.py`; `check-wiki-access.py`; `check-wiki-consumer.py`; `python -m unittest` of the eight `test_wiki_*`, `test_interface_policy` and `test_opsflow_e2e_acceptance` modules | 0 | PASS | 0 violations in each checker; 114 tests OK (15 skipped). Static only: no endpoint, credential or service changes, so nothing runs differently | true | - |
 | E17 | AC-0062 | W61 | observation | `main` `62942ce65`, Linux .13, 2026-12-11 02:00 KST, read-only | docker inspect; grep of `firecrawl_gate.py` | `docker inspect firecrawl-api firecrawl-gate`; gate constants `OPERATIONS`, `FORMATS`, `DEADLINES`, the `proxy` choice | 0 | PASS | Images as recorded; routed operations, formats, proxy choices and deadlines match the binding; cloud-only stealth, screenshots and actions are refused at input | true | - |
 | E18 | AC-0062 | W61 | automated | Branch `fix/v19-d-fire-bindings` | Python 3.12 | `python scripts/validation/check-interface-policy.py`; `python -m unittest tests.validation.test_interface_policy` | 0 | PASS | Agent callers added to two bindings; 0 violations; tests OK. Static only | true | - |
+| E19 | AC-0062 | W61 | observation | Linux .13, 2026-12-11 02:10 KST, read-only | ss; git grep | `ss -Hltn` (LAN and wildcard listeners); policy `/port/` interfaces and `outside_owner` | 0 | PASS | All LAN listeners map to a policy row except `192.168.0.13:6550` (k3d API), handed to D-TRAEFIK; no Windows row retested because nothing they depend on changed | true | - |
 
 ##### Resolution Links
 
