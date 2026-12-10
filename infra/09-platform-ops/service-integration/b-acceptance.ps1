@@ -18,7 +18,7 @@ function Case($Id, $HostName, $Path, $Expect, $Method = 'GET', $Location = '', $
 
 $Cases = @(
   # SSO-only UIs: unauthenticated request is redirected to Keycloak.
-  foreach ($h in 'qdrant','redisinsight','prometheus','loki','tempo','alloy','cadvisor','pyroscope','alertmanager','mlflow','searxng','mailpit','storybook') {
+  foreach ($h in 'qdrant','redisinsight','prometheus','loki','tempo','alloy','cadvisor','pyroscope','alertmanager','mlflow','searxng','mailpit') {
     Case "$h/sso" $h '/' @(302) 'GET' $Sso
   }
   Case 'redisinsight/router/redisinsight-static' 'redisinsight' '/favicon.ico' @(302) 'GET' $Sso
@@ -36,7 +36,9 @@ $Cases = @(
   Case 'dozzle/router/dozzle' 'dozzle' '/' @(307)
   Case 'airflow-apiserver/router/airflow' 'airflow' '/' @(200)
   Case 'n8n/router/n8n' 'n8n' '/' @(200)
-  Case 'storybook-mcp/router/storybook-mcp' 'storybook-mcp' '/mcp' @(401)
+  # Storybook and its docs MCP moved to a LAB; HOME routes are gone (SPEC-0276 TSK-0054).
+  Case 'storybook/retired' 'storybook' '/' @(404)
+  Case 'storybook-mcp/retired' 'storybook-mcp' '/mcp' @(404)
   # The Hermes dashboard and its route are retired (SPEC-0276 TSK-0036).
   Case 'hermes/dashboard-retired' 'hermes' '/' @(404)
   # Optional profiles that do not run on HOME today.

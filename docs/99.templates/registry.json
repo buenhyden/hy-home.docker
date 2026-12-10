@@ -3824,8 +3824,6 @@
         "labs/kafka-cluster/README.md",
         "labs/mongodb/README.md",
         "labs/opensearch-cluster/README.md",
-        "projects/storybook/README.md",
-        "projects/storybook/nextjs/README.md",
         "tests/fixtures/README.md",
         "tests/fixtures/document_governance/README.md",
         "tests/fixtures/document_governance/operations-moves/README.md",
@@ -3857,7 +3855,10 @@
         "labs/open-webui/README.md",
         "labs/terrakube/README.md",
         "labs/open-notebook/README.md",
-        "labs/open-notebook/surrealdb/README.md"
+        "labs/open-notebook/surrealdb/README.md",
+        "labs/storybook/README.md",
+        "labs/storybook/nextjs/README.md",
+        "labs/storybook/nextjs/packages/ui/README.md"
       ],
       "artifact_id_pattern": null,
       "identity_relation": "none",
