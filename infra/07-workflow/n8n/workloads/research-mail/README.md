@@ -1,6 +1,6 @@
 ---
 title: "연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송"
-version: "1.10.0"
+version: "1.11.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -64,8 +64,9 @@ updated: "2026-12-10"
 
 - [`gmail-ingestion.json`](gmail-ingestion.json): Gmail 라벨 수집 흐름(17 node, `active:false`).
 - [`research-email-delivery.json`](research-email-delivery.json): 보고서 이메일 발송 흐름(23 node, `active:false`).
-- [`research-telegram-delivery.json`](research-telegram-delivery.json): job별 Telegram 발송 흐름(24 node, `active:false`). 이메일과 같은 원장·자체 커서(`telegram_channel`)·job별 chat(`telegram_destination`)을 쓰고, job마다 그 job의 bot node로만 보냅니다(뉴스·DevOps·사업 아이디어, bot 자격은 import 때 연결). `parse_mode`는 HTML이고 제목·URL의 `&`·`<`·`>`를 escape합니다(n8n은 비워 두면 Markdown을 강제해 `_`·`*`가 든 제목이 거절됩니다). 4,096자 안에서 줄 단위로 자릅니다. ok → `sent`, 400·401·403·404 → `failed`, 429·연결 전 실패 → `deferred`(3회째 `failed`), timeout·5xx·연결 끊김 → `unknown`(자동 재발송 없음). 한 채널의 실패는 다른 채널의 행을 건드리지 않습니다.
-- [`ledger.sql`](ledger.sql): mng-pg 전용 데이터베이스의 `research_mail` 스키마. 메시지는 `SHA-256('gmail:'||ID)`, 발신자 허용 목록은 소문자 주소의 SHA-256만 둡니다.
+- [`research-telegram-delivery.json`](research-telegram-delivery.json): job별 Telegram 발송 흐름(24 node, `active:false`). 이메일과 같은 원장·자체 커서(`telegram_channel`)·job별 chat(`telegram_destination`)을 쓰고, job마다 그 job의 bot node로만 보냅니다(뉴스·DevOps·사업 아이디어, bot 자격은 import 때 연결). `parse_mode`는 HTML이고 제목·URL의 `&`·`<`·`>`를 escape합니다(n8n은 비워 두면 Markdown을 강제해 `_`·`*`가 든 제목이 거절됩니다). 4,096자 안에서 줄 단위로 자릅니다. ok → `sent`(영수증 `telegram:<message_id>`), 400·401·403·404 → `failed`, 429 → `deferred`이고 Telegram이 알려 준 `retry after N`초를 `next_attempt_at`에 저장(값이 없으면 600초, 사유 `telegram_429_estimated`; 시도 실패로 세지 않음), 연결 전 실패 → `deferred`(3회째 `failed`), timeout·5xx·연결 끊김 → `unknown`(자동 재발송 없음). `migrate_to_chat_id`가 와도 허용 chat을 자동으로 바꾸지 않고(400 → `failed`), `allow_paid_broadcast`는 보내지 않습니다. 한 채널의 실패는 다른 채널의 행을 건드리지 않습니다.
+- [`ledger.sql`](ledger.sql): mng-pg 전용 데이터베이스의 `research_mail` 스키마. 메시지는 `SHA-256('gmail:'||ID)`, 발신자 허용 목록은 소문자 주소의 SHA-256만 둡니다. 발송 원장의 `sent_at`은 제공자 **수락** 시각이고, `provider_receipt_ref`(`smtp:<messageId의 SHA-256>` 또는 `telegram:<message_id>`), `next_attempt_at`(deferred의 가장 이른 재시도), `delivery_confirmed_at`·`delivery_evidence_ref`(운영자 대사로만 기록하는 실제 도착)가 있습니다(v18 D-DELIVERY, 추가형 이행; 이전 행은 NULL로 둠).
+- [`generate_flows.py`](generate_flows.py): 세 JSON의 유일한 원본. JSON을 직접 고치지 않고 `python3 generate_flows.py`로 다시 만듭니다. 시험이 커밋된 JSON과 생성 결과의 바이트 일치를 확인합니다.
 - [`test_n8n_research_mail.py`](../../../../../tests/validation/test_n8n_research_mail.py): 정적 계약·Code node 로직·격리 시험.
 
 ##### Interfaces
@@ -205,7 +206,7 @@ HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_research_mail
 ###### Observability and Recovery
 <!-- core-payload-level:4 -->
 
-등록 전에는 관측 대상이 없습니다. 등록 뒤에는 원장의 `unknown`·`failed`·`not_configured` 행이 운영자 확인 대상입니다. 세대를 올리지 않아도 `executionTimeout`(300초)보다 오래 `sending`인 행은 실행이 중단된 것이므로 주기적으로 찾아 제공자 기록과 대조한 뒤 `unknown`으로 바꿉니다. 자동 재전송은 없습니다.
+등록 전에는 관측 대상이 없습니다. 등록 뒤에는 원장의 `unknown`·`failed`·`not_configured` 행과 `next_attempt_at`이 먼 `deferred` 행이 운영자 확인 대상입니다. 실행은 300초 제한 안에서 180초가 지나면 새 발송을 시작하지 않고 남은 건을 다음 실행으로 미룹니다(`time_budget`). n8n 3.4.4의 Nodemailer 10.1.4는 자체 제한(연결 120초·인사 30초·소켓 600초)을 쓰므로 실행 제한에 걸린 발송은 미발송으로 보지 않고 아래처럼 `unknown`으로 대사합니다. 세대를 올리지 않아도 `executionTimeout`(300초)보다 오래 `sending`인 행은 실행이 중단된 것이므로 주기적으로 찾아 제공자 기록과 대조한 뒤 `unknown`으로 바꿉니다. 자동 재전송은 없습니다.
 
 ```sql
 SELECT l.channel, l.report_id::text AS report_id, l.delivery_seq, l.intent_at FROM research_mail.delivery_ledger l WHERE l.state = 'sending' AND l.intent_at < now() - interval '300 seconds' ORDER BY l.intent_at;
@@ -213,6 +214,12 @@ SELECT l.channel, l.report_id::text AS report_id, l.delivery_seq, l.intent_at FR
 
 ```sql
 UPDATE research_mail.delivery_ledger l SET state = 'unknown', reason = 'execution_timeout', updated_at = now() WHERE l.state = 'sending' AND l.intent_at < now() - interval '300 seconds' RETURNING l.channel, l.report_id::text AS report_id, l.state;
+```
+
+실제 도착은 자동으로 기록하지 않습니다. 운영자가 수신을 확인한 경우에만 그 근거 참조(본문·주소 없이)와 함께 적습니다.
+
+```sql
+UPDATE research_mail.delivery_ledger SET delivery_confirmed_at = now(), delivery_evidence_ref = '<evidence-ref>', updated_at = now() WHERE channel = '<email|telegram>' AND report_id = '<report_id>' AND state = 'sent' RETURNING channel, report_id::text, provider_receipt_ref;
 ```
 
 ## 적용과 확인
