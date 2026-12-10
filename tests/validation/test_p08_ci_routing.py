@@ -54,10 +54,12 @@ class P08RoutingTests(unittest.TestCase):
                 self.assertIn("leaf.repository-integrity-regressions", roots)
 
     def test_storybook_lock_selects_clean_install_and_frontend_contracts(self):
-        changed = ("projects/storybook/nextjs/package-lock.json",)
+        changed = ("labs/storybook/nextjs/package-lock.json",)
         suites = select_public_suites(self.public, "changed", changed)
         roots = public_root_gate_ids(self.public, suites, changed_paths=changed)
-        self.assertEqual(("repository-integrity",), suites)
+        # Under labs/ the LAB and document suites run too (TSK-0054).
+        self.assertIn("repository-integrity", suites)
+        self.assertIn("operations", suites)
         for gate_id in (
             "ci.dependency-vulnerability-audit",
             "ci.frontend-quality",

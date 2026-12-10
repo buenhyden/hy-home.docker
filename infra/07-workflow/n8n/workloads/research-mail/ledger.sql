@@ -98,3 +98,19 @@ CREATE INDEX IF NOT EXISTS delivery_ledger_open
 ALTER TABLE research_mail.email_channel ADD COLUMN IF NOT EXISTS generation bigint NOT NULL DEFAULT 1 CHECK (generation >= 1);
 ALTER TABLE research_mail.telegram_channel ADD COLUMN IF NOT EXISTS generation bigint NOT NULL DEFAULT 1 CHECK (generation >= 1);
 ALTER TABLE research_mail.delivery_ledger ADD COLUMN IF NOT EXISTS generation bigint NOT NULL DEFAULT 1 CHECK (generation >= 1);
+
+-- D-DELIVERY T03 (v18, additive; re-runnable). sent_at keeps its meaning and
+-- is the provider acceptance time; no second acceptance column is added.
+-- next_attempt_at: earliest retry of a deferred row. Rows deferred before this
+-- column existed keep NULL, which is due at once (their policy was "next run").
+-- provider_receipt_ref: bounded secret-free receipt (smtp:<sha256 of messageId>
+-- or telegram:<message_id>); NULL for older sent rows, never back-filled.
+-- delivery_confirmed_at / delivery_evidence_ref: final arrival, set only by an
+-- operator reconciliation with its evidence reference; never derived from sent.
+ALTER TABLE research_mail.delivery_ledger ADD COLUMN IF NOT EXISTS next_attempt_at timestamptz;
+ALTER TABLE research_mail.delivery_ledger ADD COLUMN IF NOT EXISTS provider_receipt_ref text
+    CHECK (provider_receipt_ref IS NULL OR provider_receipt_ref ~ '^(smtp:[0-9a-f]{64}|telegram:[0-9]{1,19})$');
+ALTER TABLE research_mail.delivery_ledger ADD COLUMN IF NOT EXISTS delivery_confirmed_at timestamptz;
+ALTER TABLE research_mail.delivery_ledger ADD COLUMN IF NOT EXISTS delivery_evidence_ref text
+    CHECK (delivery_evidence_ref IS NULL OR delivery_evidence_ref ~ '^[A-Za-z0-9_.:/#-]{1,200}$');
+COMMENT ON COLUMN research_mail.delivery_ledger.sent_at IS 'provider acceptance time (SMTP accepted / Telegram ok); not arrival';

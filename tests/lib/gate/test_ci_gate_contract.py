@@ -32,7 +32,7 @@ class RetiredNpmAuditAcceptanceTests(unittest.TestCase):
                 "audit",
                 "--audit-level=high",
                 "--prefix",
-                "projects/storybook/nextjs",
+                "labs/storybook/nextjs",
             ],
             leaf["argv"],
         )
@@ -388,11 +388,12 @@ class PublicSuiteRegistryTests(unittest.TestCase):
                 )
 
         cases = {
-            "projects/storybook/nextjs/package-lock.json": frontend
+            # Under labs/ the LAB regressions also run (TSK-0054).
+            "labs/storybook/nextjs/package-lock.json": frontend
             | dependency
-            | {"leaf.storybook-contract"},
-            "projects/storybook/nextjs/src/app/page.tsx": frontend
-            | {"leaf.storybook-contract"},
+            | {"leaf.storybook-contract", "leaf.execution-environment-regressions"},
+            "labs/storybook/nextjs/src/app/page.tsx": frontend
+            | {"leaf.storybook-contract", "leaf.execution-environment-regressions"},
             "scripts/lib/document_governance/spec_packages.py": document,
             "docs/05.operations/01.guides/0001-example.md": catalog,
             "scripts/lib/document_governance/operations_catalog.py": document | catalog,

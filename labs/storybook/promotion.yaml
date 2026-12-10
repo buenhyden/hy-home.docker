@@ -1,0 +1,37 @@
+# SPEC-0263 promotion manifest for the storybook LAB.
+# resources.services copies the rendered per-container limits and
+# reservations; disk_gib is an estimate.
+# Moved out of HOME on 2026-12-10 (owner decision, SPEC-0276 TSK-0054); a
+# promotion adds it back to the experience tier.
+kind: add
+target:
+  folder: infra/13-experience/storybook/
+  profile: experience
+integrations:
+- kind: gateway-route
+  owner: infra/01-gateway/traefik/
+- kind: oidc-client
+  owner: infra/02-auth/keycloak/
+secrets: []
+documents:
+  guide: docs/05.operations/01.guides/15.labs/0101-storybook.md
+  runbook: docs/05.operations/03.runbooks/15.labs/0101-storybook.md
+  guide_target: docs/05.operations/01.guides/14.design-system/
+  runbook_target: docs/05.operations/03.runbooks/14.design-system/
+resources:
+  services:
+    storybook:
+      cpus: 0.5
+      memory_mib: 256
+      reservations:
+        cpus: 0.05
+        memory_mib: 128
+    storybook-mcp:
+      cpus: 0.5
+      memory_mib: 256
+      reservations:
+        cpus: 0.05
+        memory_mib: 128
+  disk_gib:
+    data: 0
+    images: 1

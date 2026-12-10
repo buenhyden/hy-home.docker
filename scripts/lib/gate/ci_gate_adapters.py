@@ -39,7 +39,7 @@ SUBCOMMANDS = (
     "install-playwright",
     "run-zizmor-sarif",
 )
-_NPM_PREFIX = ("--prefix", "projects/storybook/nextjs")
+_NPM_PREFIX = ("--prefix", "labs/storybook/nextjs")
 _NPM_SCRIPTS = {"lint", "typecheck", "build", "build-storybook", "coverage"}
 _OPSFLOW_SMTP_COMPONENTS = (
     "infra",
@@ -442,7 +442,7 @@ def _dispatch_adapter(
                 (
                     "npx",
                     "--prefix",
-                    "projects/storybook/nextjs",
+                    "labs/storybook/nextjs",
                     "playwright",
                     "install",
                     "chromium",

@@ -1,6 +1,6 @@
 ---
 title: "D-AGENT Claude Code and Codex Access Task"
-version: "0.1.5"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-07"
+updated: "2026-12-10"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0048"
 parent_ids:
@@ -112,7 +112,7 @@ On B the gate host names resolve to 192.168.0.13, and the HOME mkcert root is in
 - **Transport:**
   - TLS is verified against the HOME CA file alone (public CAs only for the cloud fallback).
   - No redirect, no proxy, one attempt.
-  - Timeouts exceed the gate deadlines: Firecrawl search 20 s, scrape 80 s, map 40 s, crawl 20 s, status 15 s; Crawl4AI static 35 s, render 50 s; SearXNG 20 s.
+  - Timeouts exceed the gate deadlines: Firecrawl search 14 s (policy step 2a; the gate stops at 12 s; 20 s before v18), cloud search 8 s (step 2b), scrape 80 s, map 40 s, crawl 20 s, status 15 s; Crawl4AI static 35 s, render 50 s; SearXNG 20 s.
   - Request bodies are capped at 32 KiB and responses at 4 MiB.
   - Crawl POSTs carry an `Idempotency-Key`.
 - **Credentials:** read from files the owner provides. They never appear in argv, output or the budget record.
@@ -122,6 +122,19 @@ On B the gate host names resolve to 192.168.0.13, and the HOME mkcert root is in
   - Payload passthrough: Firecrawl payloads were forwarded with any keys (`webhook`, `headers`, `actions`, private or `*.hy.home.arpa` URLs). Each operation now rebuilds its payload from an allowlist: search `query`, `limit` 1..10; scrape `url`, `formats`, `onlyMainContent`; map `url`, `limit` 1..100; crawl `url`, `limit` 1..10; Crawl4AI 1..5 `urls` and `profile_id`. Every target URL must pass a mirror of the gate's `check_url`, which also keeps internal URLs off the cloud route.
   - Budget bypass: `limit` was trusted and credits were counted after the call. Now credits come from the validated payload (at least 1), are reserved under a lock before the call, and are refunded only when the call surely did not run (connection or TLS failure, or a 4xx refusal including 402). A 504, a timeout or a 200 stays spent.
   - CodeQL (PR #1507) flagged the test's `startswith` URL checks as incomplete URL substring sanitization (high, test code only). The test now compares the parsed scheme, host and path exactly (`6d323f388`); the helper is unchanged.
+
+###### T02 v18: the helper consumes the search provider policy
+
+v18 D-AGENT-T02 makes this Task the single writer of the helper code that consumes `search-provider-policy.json` (TSK-0047). The policy declared the ledger fields as `PLANNED_OUTPUT` for this helper; they now exist in `agent_service_call.Budget`:
+
+- **Ledger:** the budget file carries `account`, `unit` (`credits`), `policy_version` (`1.0.0`), `period_start` and `period_end` (the provider's billing cycle with an offset, never local midnight), `limit` (this host's lease of the pooled agents share of 50; the leases on .13 and .22 sum to at most 50), `used`, `exhausted` and `calls`. Each call entry has `request_id`, `at`, `operation`, `operation_hash` (SHA-256 of the validated payload, never the query text), `max_cost`, `state`, then `outcome`, `cost`, `provider_request_id` and `settlement_ref` on settlement.
+- **States:** an entry is written as `RESERVED` under the directory lock and atomically replaced (`fsync`, `os.replace`) before the request leaves. It settles as `CONFIRMED` (cost 0 when provably unbilled, the reserved cost on `OK`) or `UNKNOWN` (cost kept, never refunded or resent elsewhere). A process that dies after reserving leaves `RESERVED`, which counts as spent.
+- **Refund proof (investigated):** `urllib` wraps every `OSError` raised while connecting or sending the request in `URLError`, so a timeout or reset during the send was refunded as if nothing had been sent; errors from reading the answer (`RemoteDisconnected`, `IncompleteRead`) escaped the helper entirely. Now only a refused connection, a failed name lookup or a rejected certificate (`SSLCertVerificationError`) count as unsent; every other transport error is `UNKNOWN_OUTCOME`, as the policy's `outcome_rules.UNKNOWN` requires. The self-hosted gate's connect timeout therefore no longer triggers the cloud fallback.
+- **Refusals before a call:** a corrupt or unreadable file, a wrong type (a boolean is not a number), `used` outside `0..limit`, a unit or policy version mismatch, calls that do not add up to `used`, an unknown state, a time outside the billing period or a clock behind the last entry all return `SKIPPED_LEDGER` with no external call. The old three-key format is refused the same way, so an owner's existing budget file has to be recreated in the new format before the cloud fallback works again.
+- **Rate limit:** a cloud 429 is refunded and stores `not_before` from `Retry-After` (seconds or HTTP date) or, without one, 60 s marked `not_before_estimated`; until then the helper returns `SKIPPED_RATE_LIMITED`.
+- **Budgets:** Firecrawl search uses the step 2a budget (14 s, above the gate's 12 s deadline) and the cloud search the step 2b budget (8 s); with these the helper's two steps stay inside the 50-second total. The 90 % cap is applied once at the account (900 credits) and the 50-credit agents share is the final cap; the helper adds no margin.
+- **Not in the helper:** Tavily, Exa and Parallel (steps 3a, 3b and 4) and the Tavily → Exa guard belong to the n8n orchestration (D-N8N); the helper never calls them. SearXNG (step 1) is a separate operation the agent chooses; the SearXNG gate's own 15-second deadline is above the policy's 12-second step budget, which is a difference for the D-TUNE or SearXNG gate owner, not changed here.
+- **Not implemented:** one logical ledger shared across hosts. The policy allows fixed leases instead, and each host's file holds its lease; the owner keeps the two leases within 50.
 
 Native settings are proposed, not applied (provider adapter rule: no user-global or ignored local settings changes):
 
@@ -244,7 +257,7 @@ Windows work order (owner and the Windows agent):
 2. Copy the HOME root CA (`rootCA.pem`, SHA-256 `25:32:26:DD:…:C1:F7:BF:FA`) to a current-user-only path. Check that `*.hy.home.arpa` resolves to 192.168.0.13 (NRPT).
 3. Pull the helper files from the merged commit. Pull the `-a` credentials by scp into the current-user-only folder. Set no credential in argv or the environment.
 4. Allow only the helper command in each client's permission settings. Do not change sandbox or full-access settings beyond what the installed version supports for the four host names on 443.
-5. For an optional Firecrawl cloud fallback: put the cloud key in a file, and a budget file `{"limit": <free credits from Firecrawl's current terms>, "used": 0, "exhausted": false}`. Pass `--cloud-credential-file`, `--cloud-budget-file` and `--public` only for public content.
+5. For an optional Firecrawl cloud fallback: put the cloud key in a file, and a budget file `{"account": "firecrawl-cloud:agents", "unit": "credits", "policy_version": "1.0.0", "period_start": "<billing cycle start, ISO 8601 with offset>", "period_end": "<next cycle start>", "limit": <this host's lease; both hosts together at most 50>, "used": 0, "exhausted": false, "calls": []}` (v18 ledger, T02). Pass `--cloud-credential-file`, `--cloud-budget-file` and `--public` only for public content.
 6. Run the 16-row checks above, one call per check, and report UTC, client version, consumer, operation, outcome and diagnostic id.
 
 ###### Lifecycle Events
@@ -282,10 +295,12 @@ Windows work order (owner and the Windows agent):
 | E13 | AC-0052 | W51 | automated | `fix/agent-helper-budget-margin`, branch head | Python 3.12 unittest, ruff | `python -m unittest tests.lib.ops.test_agent_service_call` | 0 | PASS | 20 tests OK: the budget file limit is the final cap (50 of 50 allowed, the 51st refused), concurrent reservations still cannot overrun, 402 still stops the cloud path; ruff clean | true | E12 |
 | E14 | AC-0052 | W51 | observation | HOME, 2026-12-07 03:18–03:25 UTC, owner-run T03 commands; verification with the claude-b credential passed by curl stdin config, never printed | docker CLI, curl, gate logs | T03 owner commands; `docker compose --profile core up -d --no-deps --force-recreate traefik`; unauthenticated, wrong-Basic and claude-b requests to each gate | 0 | PASS | Backups `firecrawl_gate_consumers.json.bak-20261207T031800Z`, `crawl4ai_allowed_consumers.json.bak-20261207T031825Z`, `traefik_searxng_api_htpasswd.txt.bak-20261207T031849Z`. Firecrawl rows claude-b, codex-b, claude-a, codex-a active, expiry 2027-03-06, operations search, scrape, map; Crawl4AI rows the same four active, operation crawl, profile static; htpasswd users hermes, openclaw and the four. Traefik: old container `c19918df5f2b` did not stop in 10 s (SIGKILL 03:19:39Z) and stayed Dead; new container `8d8ecb296e51` started 03:21:21Z healthy; ingress outage about 03:19:29–03:21:21Z (about 2 min); afterwards Hermes OTLP 56 x 200 and OpenClaw 9 x 200. At 03:25:44Z no credential or wrong Basic: searxng 401, crawl4ai 401, firecrawl 401 (gate lines AUTH_REQUIRED); claude-b: searxng 200 (78 results, diagnostic `527e865f93004bcdb308cd2a10122927`), crawl4ai `/crawl` static example.com 200 (`663ba48a2c6946a1b954ffc67bcfe0ed`), firecrawl `/v2/scrape` 200 success (`6dc5bc95dada48708804affa63f399b6`) | false | - |
 | E15 | AC-0052 | W51 | observation | Windows .22 and HOME, 2026-12-07 about 12:3x KST, owner-run delivery; sizes only, no content read | scp, file sizes | Owner `scp` of the claude-a and codex-a sets from A into a current-user-only folder on B; deletion of the A originals | 0 | PASS | Sizes on B: Firecrawl and Crawl4AI tokens 64 B each (claude-a, codex-a); SearXNG passwords 48 B each; Basic files 57 B (claude-a) and 56 B (codex-a), equal to user length + 1 + 48. The claude-a and codex-a originals are deleted on A, whose folder now holds only the eight claude-b and codex-b files | false | - |
+| E16 | AC-0063 | W62 | automated | The new helper tests against `main`'s helper (`c0de929a9`) | Python 3.12 unittest | `python -m unittest tests.lib.ops.test_agent_service_call` | 1 | FAIL | Witnessed RED: 1 failure (transport outcomes) and 14 errors (new ledger API, policy version, step budgets) | true | - |
+| E17 | AC-0063 | W62 | automated | Branch `feat/d-agent-v18-ledger` | Python 3.12 unittest | `python -m unittest tests.lib.ops.test_agent_service_call` | 0 | PASS | 31 tests OK: refund proof, UNKNOWN on send-phase and answer-phase errors, ledger states and fields, refusals, period and clock guard, reservation before the call, 429 hold, step budgets, policy version | true | E16 |
 
 ##### Resolution Links
 
-E03 resolves E02, E06 resolves E05, E08 resolves E07 and E13 resolves E12, each with the same suite after the change.
+E03 resolves E02, E06 resolves E05, E08 resolves E07, E13 resolves E12 and E17 resolves E16, each with the same suite after the change.
 
 #### Acceptance Decision
 
@@ -294,6 +309,7 @@ E03 resolves E02, E06 resolves E05, E08 resolves E07 and E13 resolves E12, each 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0052 | accept | accepted | E01,E03,E04,E06 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0063 | accept | pending | E17 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -306,6 +322,7 @@ E03 resolves E02, E06 resolves E05, E08 resolves E07 and E13 resolves E12, each 
   - The consumer rows are added to the interface ledger.
 - 2026-12-06: the owner accepted AC-0052 (direct message, "AC-0052 수용"); stage-2 items stay as listed above.
 - 2026-12-07: the four consumers exist and claude-b passed the gate probes (E14); the interface ledger now carries `CL-CLAUDE-A`, `CL-CODEX-A`, `CL-CLAUDE-B` and `CL-CODEX-B` (repository lettering; consumers claude-b, codex-b, claude-a and codex-a). The claude-a and codex-a sets are on Windows and deleted on Linux (E15). Open: Windows use of the claude-a and codex-a credentials and codex-b are not yet exercised; each matrix row still passes only when the real Claude Code or Codex runs the helper and its diagnostic ID matches the gate log.
+- 2026-12-10 (v18 D-AGENT): AC-0063 is pending owner acceptance. Before the cloud fallback is used again, each host owner recreates its budget file in the v18 format (step 5); the old format is refused (`SKIPPED_LEDGER`), which only stops the cloud fallback. The 16 rows are unchanged: no Claude Code or Codex native tool call has been recorded yet with a matching diagnostic ID; claude-b's gate probes (E14) were owner-run curl. The B rows need the owner to run the helper from Claude Code and Codex on .13 with the B credential paths (Claude does not read credential files); the A rows need the Windows work order after the D-CLIENT recovery on .22; the n8n rows wait for W3 and the T04 gateway (D-N8N).
 
 #### Handoff
 

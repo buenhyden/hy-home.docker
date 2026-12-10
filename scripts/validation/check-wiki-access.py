@@ -159,6 +159,15 @@ def check_access(
                 )
     if not policy["token_rules"]["qdrant"]["exp_required"]:
         errors.append("token rules: Qdrant tokens must carry exp")
+    rules = policy["token_rules"]["qdrant"]
+    if rules.get("access_claim_required") is not True:
+        errors.append("token rules: Qdrant tokens must carry an explicit access claim")
+    if not {"manage", "create_collection", "alias"} <= set(
+        rules.get("app_forbidden_grants", [])
+    ):
+        errors.append(
+            "token rules: the app never gets manage, create-collection or alias"
+        )
     return errors
 
 
