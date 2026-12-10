@@ -1,6 +1,6 @@
 ---
 title: "D-WS v11 Workspace Baseline Task"
-version: "0.3.0"
+version: "0.3.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -139,6 +139,10 @@ The owner reports that v18 D01 to D17 were run (DEC-15). Each is mapped by file 
 
 Decisions DEC-01 to DEC-19 are applied without asking again. DEC-01 asks for IP and OS rather than letters; #1614 kept IP and OS as the stable identity, and later text names hosts as Linux .13 and Windows .22. The SPEC-0212 multi-item Tasks keep no frontmatter `status`, as recorded above. The v19 order is followed with only these differences; nothing complete is rebuilt.
 
+###### Spec Package history bound (2026-12-11)
+
+Found while running v19 prompt 04: `main` reached 4,095 first-parent commits, and three Spec Package walks (`_registry_generation_source`, the generation-integration merges walk and `_first_parent_history` in `spec_packages.py`) read the whole first-parent history and refused it above `MAX_TOTAL_ENTRIES` (4,096). A branch over that limit failed `check-document-metadata.py` with "Registry generation history exceeds the entry limit" for every changed Spec document, in CI as well. The walks now read the newest `MAX_TOTAL_ENTRIES` first-parent commits through one helper (`--max-count`); an ancestor older than that is reported unavailable by the caller as before (E07 to E10).
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -162,6 +166,10 @@ Decisions DEC-01 to DEC-19 are applied without asking again. DEC-01 asks for IP 
 | E04 | AC-0032 | W31 | automated | Candidate on `docs/d-ws-v11-baseline` | Python 3.12 (.venv) | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-corpus-lifecycle.py`; `check-document-links.py` alignment, commands and `all --changed`; `unittest tests.lib.test_surface_ownership` | 0 | PASS | Metadata 0 violations; lifecycle 0; links 0 failures, six pre-existing references stay PENDING_DISPOSITION until P17; staging tracking 8 tests OK | true | - |
 | E05 | AC-0032 | W31 | review | v18 `CHANGE_RECONCILIATION.csv`, `SPEC_REVIEW.json`, Tasks 0031 to 0053 | Python 3.12 | Reconciliation script; `check-document-metadata.py --mode check-changed` on a trial status edit | 0 | PASS | v18 table above; trial edit refused (`item-mode-status`) and reverted | true | - |
 | E06 | AC-0032 | W31 | observation | Workspace `main` `1f0d0a3fc`, 2026-12-11, read-only | git, gh | `git rev-parse --show-toplevel HEAD`; `git status --short`; `git log bab9b0033..HEAD`; `gh pr list --state open`; `git worktree list` | 0 | PASS | Clean tree; one change (#1614) since the v19 pin `03db51dde`; seven open drafts and their four worktrees; D01 to D17 mapped as above | true | - |
+| E07 | AC-0032 | W31 | automated | Branch `fix/spec-history-bound`, test written before the change | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.document_governance.test_spec_packages.FirstParentHistoryBoundTests` | 1 | FAIL | RED: eight commits with the limit patched to 5 are refused (`exceeds the byte budget`) instead of returning the newest five | true | - |
+| E08 | AC-0032 | W31 | automated | Same branch after the change | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.document_governance.test_spec_packages.FirstParentHistoryBoundTests` | 0 | PASS | GREEN: the newest five first-parent commits are returned | true | E07 |
+| E09 | AC-0032 | W31 | automated | Same branch | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.document_governance.test_spec_packages tests.lib.document_governance.test_generation6 tests.lib.document_governance.test_generation7 tests.lib.document_governance.test_identity_history` | 0 | PASS | 267 tests OK after the one generation-7 test that pins the exact `rev-list` call was updated for `--max-count` (it failed on that pin before the update) | true | - |
+| E10 | AC-0032 | W31 | automated | Branch `fix/v19-d-fire-bindings` at 4,098 first-parent commits with the fixed module copied in for one run, then restored | Python 3.12 | `python scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main` | 0 | PASS | 0 violations where the unfixed module reported "Registry generation history exceeds the entry limit" | true | - |
 
 ##### Resolution Links
 
