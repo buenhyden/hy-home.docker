@@ -1,6 +1,6 @@
 ---
 title: "Storybook LAB Usage Guide"
-version: "3.0.0"
+version: "3.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -226,7 +226,7 @@ callback_port = 33419
 그 뒤 `codex mcp login hyhome_storybook`으로 로그인한다. 두 예시는
 [Claude Code MCP](https://code.claude.com/docs/en/mcp)와
 [Codex MCP](https://learn.chatgpt.com/docs/extend/mcp) 문서의 키를 따른 것이며,
-Keycloak client와 scope는 HOME에 남아 있다. HOME `experience` 인스턴스는
+Keycloak client `storybook-mcp-client`와 scope `storybook-mcp`는 2026-12-10 소유자 결정으로 삭제했으므로 LAB에서 MCP를 쓰려면 위 1·2단계로 다시 만든다. HOME `experience` 인스턴스는
 2026-12-10 15:25 KST에 정지했고 route는 404다. LAB에서의 다른 워크스페이스 로그인과
 tool 호출은 확인하지 않았다.
 

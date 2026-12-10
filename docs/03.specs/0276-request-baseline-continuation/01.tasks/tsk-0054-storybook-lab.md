@@ -1,6 +1,6 @@
 ---
 title: "D-STORYBOOK-LAB Storybook Move Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -62,6 +62,7 @@ On 2026-12-10 the owner wrote "Storybook stop and move labs" in this chat after 
 
 - 2026-12-10 15:25:49 KST: `docker stop storybook storybook-mcp`; both exited (143 and 0). `storybook.hy.home.arpa` and `storybook-mcp.hy.home.arpa` then answered 404 through Traefik. With `unless-stopped` a stopped container stays stopped after a daemon restart.
 - 2026-12-10 18:18:07 KST, owner instruction "Leftovers delete": `docker rm storybook storybook-mcp`; `docker rmi` of all 20 local Storybook tags (five source revisions × two images × the local and `127.0.0.1:5000/` names, about 1.7 GB); `docker network disconnect experience_ingress_net traefik` and `docker network rm experience_ingress_net`. Traefik kept running (healthy; other routes answered as before). Copies stored inside the local registry were not deleted. A LAB start now needs `storybook_image.py build` first.
+- 2026-12-10 evening, owner instruction "The Keycloak client storybook-mcp-client and scope storybook-mcp DELETE": the owner ran two scratch scripts (`kcadm.sh` inside the `keycloak` container, admin password read from its mounted file and never printed). Client `storybook-mcp-client` (`aba85a82-2617-4915-9587-dc35997463fa`) and client scope `storybook-mcp` (`4f326706-8196-44ce-8e6d-3ff2403b3f53`) were deleted from `hy-home.realm`; the first run stopped before the scope because the container has no `awk`, and a follow-up checked the name before deleting by id. A LAB MCP would need both re-created (GDE-0101 steps 1 and 2) and an HTTPS front.
 
 ###### T02 to T04 Move, paths, CI and update policy
 
@@ -102,6 +103,7 @@ SPEC-0219 citations in the design export, its script and tests now name POL-0101
 | E05 | AC-0064 | W63 | automated | Branch `feat/storybook-lab` | bash, Python 3.12 | `check-storybook-contract.sh`; `check-document-metadata.py --mode check-changed` | 0 | PASS | contract check exit 0; metadata 0 violations | true | - |
 | E06 | AC-0064 | W63 | observation | HOME, 2026-12-10 18:18 KST | docker, curl | `docker ps -a`, `docker images`, `docker network ls` filtered for Storybook; HTTPS GET of `grafana` and `storybook` through Traefik | 0 | PASS | 0 containers, 0 image tags, no `experience_ingress_net`; Traefik healthy, `grafana` 302, `storybook` 404 | true | - |
 | E07 | AC-0064 | W63 | automated | `labs/storybook/nextjs` at `9cf347278` | npm 11, Node 24 | `npm audit`; `npm ci`; `npm run typecheck`; `npm run lint`; `npm run build-storybook` | 0 | PASS | CI's dependency audit flagged cross-spawn (critical), ws (high) and minimatch (low) once the lockfile path changed; `npm audit fix` and a `cross-spawn` override (`^7.1.2`, released 2026-11-29) leave 0 vulnerabilities and the build passes; LAB image pins and the tech stack registry now name `9cf347278` | true | - |
+| E08 | AC-0064 | W63 | observation | `hy-home.realm`, 2026-12-10 evening, owner-run | kcadm.sh in the `keycloak` container | get, delete and re-read of client `storybook-mcp-client` and client scope `storybook-mcp` | 0 | PASS | client query empty; no `storybook-mcp` scope | true | - |
 
 ##### Resolution Links
 
@@ -113,7 +115,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0064 | accept | accepted | E01,E02,E03,E04,E05,E06,E07 | #criterion-decisions | @buenhyden | @buenhyden | - |
+| AC-0064 | accept | accepted | E01,E02,E03,E04,E05,E06,E07,E08 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
