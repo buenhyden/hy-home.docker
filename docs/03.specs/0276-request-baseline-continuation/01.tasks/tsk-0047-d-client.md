@@ -1,6 +1,6 @@
 ---
 title: "D-CLIENT Windows Client Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -183,6 +183,31 @@ The owner-approved names are A = HyHome Windows .22 and B = HyHomeLinux Linux .1
 
 Not in phase 1: phase 2, the current operations documents and READMEs outside this policy (about 250 mentions in about 80 files, by meaning); phase 3, consumers in other repositories (Blog, k8s, the Wiki) and the Windows script name, by their owners. Task history keeps its original lettering.
 
+###### v19 D-FIRE recheck (2026-12-11)
+
+TSK-0034 and TSK-0050 are completed and reused; only the differences found against v19 prompt 02 are recorded here (E17, E18):
+
+- T01, T02: NO_CHANGE. `firecrawl-api` and `firecrawl-gate` run `2.11.162-local` (image IDs `561df409d658`, `aeecba69b8d7`) as recorded. The gate routes only search, scrape, map and crawl plus the caller's own crawl status and delete; it limits formats to markdown, html, rawHtml and links (no screenshots or actions), allows `proxy` only `auto` or `basic` (no stealth), forces TLS verification and no cache. The binding's operations and deadlines (search 12, scrape 75, map 35, crawl 15, status 10 s) match the code.
+- T03: CHANGE. The `firecrawl-gate.web` and `crawl4ai-gate.crawl` bindings named Hermes, OpenClaw and n8n but not the four agent consumers that hold gate credentials (TSK-0048 E14). They are added as callers with their real state (native calls `NOT_RUN`, one curl `IMPLEMENTED_UNVERIFIED`); listing them is not credential delivery or acceptance.
+- T04 to T06: NO_CHANGE here. Search-quality fixtures and the provider chain stay with D-CLIENT and the search policy 1.0.0; throughput and resource settings stay with D-TUNE (seven recreates in TSK-0045 E18 reused); the error classes and receipt reconciliation are as accepted in TSK-0050 (E26 resolution kept).
+- T07: bounded multi-page load and test cleanup to D-TUNE; local image scan to D-UPGRADE. The binding change is announced to D-N8N, D-AGENT and D-OBS through this ledger.
+
+###### v19 D-WLAN recheck (2026-12-11)
+
+TSK-0038 and TSK-0051 are completed and reused (Windows 70 PASS rows, DNS, CA, the Receiver signal of TSK-0053 E30, the `hermes` 8889 status 200 after the E32 refusal). No route, CA or credential changed since, so no row is retested (E19):
+
+- T01: the LAN listeners on Linux .13 are Traefik 80/443 (also on .14), Loki 3100, Tempo 3200, Alloy 4317, 4318 and 4322, `mng-valkey` 26379, the LAN DNS 53, SSH 22, and hy-home.k8s 6443, 10250 and 6550. Every one but 6550 is a policy interface or an `outside_owner` row. LAB not running is not a fault.
+- T03: Linux .13 Claude/Codex and Windows .22 program needs stay separate rows in `clients`; the 16 native rows stay `NOT_RUN` (D-AGENT). Natural Hermes runs and report paths stay with D-CLIENT and the producer owner; a consumer error that never reaches .13 is not a Traefik fault.
+- T04 handoff to D-TRAEFIK (the single writer of the network policy): add `192.168.0.13:6550` (k3d API used by OpenBao, hy-home.k8s, `0096-k8s-integration`) to `outside_owner`; replace the POL-0111 counts (91 services, 36 label routers, 7 file routers, 152 interfaces) with the current 89, 34, 9 and 150 or with the checker's own report; the BLOG-RECEIVER-SIGNAL-H01 row is already live (`8ae45e77a`), with the token rotation at the BlogReceiverSvc switch and the first natural Export remaining.
+
+###### v19 D-WDB recheck (2026-12-11)
+
+TSK-0040 is completed and reused: DB-A01 (`win_opsflow_reader` on dev-pg `opsflow_dev`, schema `ops_flow`) and DB-A02 (`win_ops_reader` on seven mng-pg databases, `keycloak` refused) over the owner's SSH tunnel, the PUBLIC and TEMP revokes, connection limits 10 and 5, and the 2026-12-06 rotation (E10 to E13, E22, E24). No new program needs a database, so T03 does not open (E20).
+
+- T01: CHANGE. The `mng-pg.read` binding named both servers. It is split into `mng-pg.read` (127.0.0.1:25432, `win_ops_reader`, its seven databases) and `dev-pg.read` (127.0.0.1:25433, `win_opsflow_reader`, `opsflow_dev`/`ops_flow`), each with its own secret path, provision job, rotation runbook (RUN-0028, RUN-0100), connection limit and refusal scope. The `mng-pg.read` id is kept for the management server, so no consumer id breaks.
+- T02: `pg_stat_ssl` false over the tunnel is expected (SSH carries the encryption). `deadline_s` stays `UNVERIFIED`: the pgJDBC defaults are a 10-second connect timeout and no socket timeout, and the operator's DBeaver settings were not read. No grant is widened and no account is issued.
+- T04: the network texts that still ask for a database TCP exposure go to D-TRAEFIK with the SSH decision.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -218,6 +243,10 @@ Not in phase 1: phase 2, the current operations documents and READMEs outside th
 | E14 | AC-0062 | W61 | automated | Branch `feat/host-canonical-names`, tests written before the checker and data change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_interface_policy tests.validation.test_wiki_access` | 1 | FAIL | RED: 6 failures and 1 error (canonical identity, `a_access`, swapped Wiki letters) | true | - |
 | E15 | AC-0062 | W61 | automated | Same branch after the change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_interface_policy tests.validation.test_wiki_access` | 0 | PASS | GREEN, including the stable-identifier test (client IDs keep their letters; `CL-HERMES-B` on A, `CL-HERMES-A` on B; no `b_access` left) | true | E14 |
 | E16 | AC-0062 | W61 | automated | Same branch | Python 3.12; the Wiki and interface suites | `check-interface-policy.py`; `check-wiki-access.py`; `check-wiki-consumer.py`; `python -m unittest` of the eight `test_wiki_*`, `test_interface_policy` and `test_opsflow_e2e_acceptance` modules | 0 | PASS | 0 violations in each checker; 114 tests OK (15 skipped). Static only: no endpoint, credential or service changes, so nothing runs differently | true | - |
+| E17 | AC-0062 | W61 | observation | `main` `62942ce65`, Linux .13, 2026-12-11 02:00 KST, read-only | docker inspect; grep of `firecrawl_gate.py` | `docker inspect firecrawl-api firecrawl-gate`; gate constants `OPERATIONS`, `FORMATS`, `DEADLINES`, the `proxy` choice | 0 | PASS | Images as recorded; routed operations, formats, proxy choices and deadlines match the binding; cloud-only stealth, screenshots and actions are refused at input | true | - |
+| E18 | AC-0062 | W61 | automated | Branch `fix/v19-d-fire-bindings` | Python 3.12 | `python scripts/validation/check-interface-policy.py`; `python -m unittest tests.validation.test_interface_policy` | 0 | PASS | Agent callers added to two bindings; 0 violations; tests OK. Static only | true | - |
+| E19 | AC-0062 | W61 | observation | Linux .13, 2026-12-11 02:10 KST, read-only | ss; git grep | `ss -Hltn` (LAN and wildcard listeners); policy `/port/` interfaces and `outside_owner` | 0 | PASS | All LAN listeners map to a policy row except `192.168.0.13:6550` (k3d API), handed to D-TRAEFIK; no Windows row retested because nothing they depend on changed | true | - |
+| E20 | AC-0062 | W61 | automated | Branch `fix/v19-d-fire-bindings` | Python 3.12 | `python scripts/validation/check-interface-policy.py`; `python -m unittest tests.validation.test_interface_policy` | 0 | PASS | 12 bindings, `mng-pg.read` and `dev-pg.read` separate; 0 violations; tests OK. Static only: no database or tunnel touched | true | - |
 
 ##### Resolution Links
 
