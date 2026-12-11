@@ -172,12 +172,12 @@ Compose-only keys (profiles, extends, ports, volumes, healthcheck, networks, sec
 | `middleware.yml`: `sso-errors` (`status 403`, `service`, `query`) | 3 | KEEP | Only a refused session gets the sign-in page; 401 stays 401 for machine clients | P22 | done / NOT_RUN / UNKNOWN | R-file |
 | `middleware.yml`: `sso-protected-chain` (3 members) | 3 | DEFER | No live router uses it (labels list the same three middlewares directly); only a test fixture in `test_compose_baseline_gates.py` does. Owner decides adopt or retire | P24 | done / NOT_RUN / not referenced live | R-file |
 | `middleware.yml`: `dashboard-auth`, `prometheus-api-auth`, `searxng-api-auth` (`usersFile`, `headerField`, `removeHeader`), `qdrant-api-auth` (`usersFile`, `removeHeader`) | 7 | KEEP | Separate credentials per machine API; SearXNG passes only the verified user name | P23 | done / NOT_RUN / UNKNOWN | R-file |
-| `middleware.yml`: `large-body` (`maxRequestBodyBytes 104857600`) | 1 | CHANGE | Referenced by no router or test; a 100 MiB buffer must not be attached by accident. Recommend removal | P17 | done / NOT_RUN / not referenced live | R-file |
+| `middleware.yml`: `large-body` (`maxRequestBodyBytes 104857600`) | 1 | CHANGE | Referenced by no router or test; a 100 MiB buffer must not be attached by accident. Removed in source on the owner's decision (2026-12-11) | P17 | done / NOT_RUN / not referenced live | R-file |
 | `middleware.yml`: `req-rate-limit` (`average 100`, `period 1s`, `burst 200`, `sourceCriterion.ipStrategy.depth 0`) | 4 | KEEP | Per router and TCP peer; never trusts X-Forwarded-For | P18 | done / NOT_RUN / UNKNOWN | R-file |
 | `middleware.yml`: `req-retry` (`attempts 2`, `initialInterval 100ms`) | 2 | DEFER | Retry judgment below: semantics are safe, but the implicit 2 MB `maxRequestBodyBytes` on upload routes is unverified | P19 | done / NOT_RUN / UNKNOWN | R-file |
 | `middleware.yml`: `req-circuit-breaker` (`NetworkErrorRatio() > 0.30`) | 1 | KEEP | On UI and standard routes only; machine routes left it after a gate 504 opened it (TSK-0044) | P20 | done / NOT_RUN / UNKNOWN | R-file |
 | `middleware.yml`: `gateway-standard-chain` (3), `gateway-machine-chain` (1) | 4 | KEEP | Machine chain is rate limit only, so no retry or breaker sits in front of non-idempotent gate calls | P24 | done / NOT_RUN / UNKNOWN | R-file |
-| `middleware.yml`: `openclaw-secure-headers` (6 header options) | 6 | CHANGE | Referenced by no router or test. Recommend removal, or attaching it to a named browser route by the owner's choice | P25 | done / NOT_RUN / not referenced live | R-file |
+| `middleware.yml`: `openclaw-secure-headers` (6 header options) | 6 | CHANGE | Referenced by no router or test. Removed in source on the owner's decision (2026-12-11) | P25 | done / NOT_RUN / not referenced live | R-file |
 | `tls.yaml`: certificate (`certFile`, `keyFile`, `stores`), default store certificate (2), `openbao-tls` (`serverName`, `rootCAs`) | 7 | KEEP | Local CA certificate as default; OpenBao upstream verified by exact CA and server name, no `insecureSkipVerify` | P14, P15 | done / NOT_RUN / UNKNOWN | R-file |
 
 ###### Service labels (255 leaves)
@@ -236,7 +236,7 @@ Rows reviewed: 529 of 529 (source). Rows with an isolated test: 2. Rows confirme
 
 ##### Blockers and Decisions
 
-- No Traefik setting changed. The owner decides the two removals (`large-body`, `openclaw-secure-headers`) and `sso-protected-chain`.
+- The owner chose on 2026-12-11 to remove the two unused middlewares (`large-body`, `openclaw-secure-headers`); they are removed from `middleware.yml` in this change. The file provider watches the main checkout, so the removal takes effect when main is pulled; no router used either, so no route changes. 176 tests of `test_compose_baseline_gates` and `test_quality_observability` pass (25 opt-in skips). `sso-protected-chain` stays DEFER. No other setting changed.
 - The 2026-12-12 04:35 KST recreate applies `asDefault` and the query drop; the live check of both belongs to that window (D-TRAEFIK T05).
 
 #### Verification Evidence
