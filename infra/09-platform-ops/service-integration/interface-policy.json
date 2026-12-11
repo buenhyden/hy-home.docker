@@ -3004,7 +3004,7 @@
     "max_calls": "connection limit 10 for the role; interactive use by the owner",
     "idempotency": "read",
     "retry": "operator",
-    "unknown": "none (read); a query is cut at 60 s by the role's server statement_timeout (default_transaction_read_only on); the owner's DBeaver (2026-12-11): connectTimeout 20 s, loginTimeout 20 s, socketTimeout 0 (none, so the server limit governs)"
+    "unknown": "none (read); a query is cut at 60 s by the role's server statement_timeout (default_transaction_read_only on); the owner's DBeaver (2026-12-11): connectTimeout 20 s, loginTimeout 20 s, socketTimeout 0 (none, so the server limit governs); SSH keep-alive interval 0 (off), SSH tunnel connect timeout 0 (no client limit), SQL statement timeout 0 and off"
    },
    "operations": {
     "health": "mng-pg-exporter, pg_up{db_scope=\"mng\"}",
@@ -3052,7 +3052,7 @@
     "max_calls": "connection limit 5 for the role; interactive use by the owner",
     "idempotency": "read",
     "retry": "operator",
-    "unknown": "none (read); a query is cut at 60 s by the role's server statement_timeout (default_transaction_read_only on); the owner's DBeaver (2026-12-11): connectTimeout 20 s, loginTimeout 20 s, socketTimeout 0 (none, so the server limit governs)"
+    "unknown": "none (read); a query is cut at 60 s by the role's server statement_timeout (default_transaction_read_only on); the owner's DBeaver (2026-12-11): connectTimeout 20 s, loginTimeout 20 s, socketTimeout 0 (none, so the server limit governs); SSH keep-alive interval 0 (off), SSH tunnel connect timeout 0 (no client limit), SQL statement timeout 0 and off"
    },
    "operations": {
     "health": "dev-pg-exporter, pg_up{db_scope=\"dev\"}",
