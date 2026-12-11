@@ -1,6 +1,6 @@
 ---
 title: "D-STORAGE Dataset Placement Task"
-version: "0.9.0"
+version: "0.9.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -169,7 +169,7 @@ Steps 0 to 6 of the checklist ran on 2026-12-07 with the owner's approval of the
 Read-only (E20). Devices: `sda` Crucial CT275MX300 (SSD, SATA), `sdb` Toshiba DT01ACA300 2.7 TB (HDD); Docker data root `/home/hyunyoun/storage/docker-root/docker`. `/tmp` is the 6 GiB tmpfs from E19 (`tmp.mount` enabled, 76 MB and 1 % of inodes used); it is not reinstalled, emptied or forced to `noswap`. Memory pressure is 0; swap holds 5.3 of 8 GiB (cold pages, `vm.swappiness` 10 from E12), noted for D-TUNE. `/proc/pressure/io` reads some 12 % and full 8.4 % over 300 s, the known HDD contention.
 
 - KEEP stays for the 56 rows of the v3 window (E17); `prometheus-data` and `tempo-data` stay on the SSD (E17 decision). No MOVE is approved, so T06 is `N/A`.
-- Next window: the same collector (version 3, `scripts/operations/storage-write-rate.py collect`) takes t0 once the W2/W1b recreates of 2026-12-11 (04:35–06:20 KST) have finished, and t1 at least 24 h later; it is labelled a v4 window but no collector version 4 exists. Only the 14 DEFER rows and the services recreated by W2/W1b, the D-TUNE recreates (TSK-0045 E18) and `/tmp` are compared; the 56 KEEP rows are not remeasured.
+- Next window: the same collector (version 3, `scripts/operations/storage-write-rate.py collect`) takes t0 once the W2/W1b recreates have actually finished, and t1 at least 24 h later. The 2026-12-11 04:35 window was missed (TSK-0042), so the plan is the 2026-12-12 04:35 KST window and t0 is set by the recorded apply, never by the plan; it is labelled a v4 window but no collector version 4 exists. Only the 14 DEFER rows and the services recreated by W2/W1b, the D-TUNE recreates (TSK-0045 E18) and `/tmp` are compared; the 56 KEEP rows are not remeasured.
 - SMART for the rated-TBW check (`rated-tbw-bytes` 80000000000000 for the 275 GB MX300) needs sudo and is owner-run with t1. A future t1 is not recorded as observed.
 
 ###### Lifecycle Events
@@ -211,6 +211,7 @@ Read-only (E20). Devices: `sda` Crucial CT275MX300 (SSD, SATA), `sdb` Toshiba DT
 | E18 | AC-0045 | W44 | observation | HOME, 2026-12-10 12:22–12:32 KST, read-only: cgroup v2 `io.stat` for `8:0` (sda) over 10 min, scaled to a day; `/proc/<pid>/io` `write_bytes` for uid 1000 over 60 s (all disks); `docker info`, `journalctl` | procfs, cgroup v2, journalctl | Two `io.stat` snapshots; per-process `write_bytes` deltas; log driver and journal source counts | 0 | PASS | SSD total 29.1 GB/day (E17: 28.0). `user.slice` 12.3 GB/day: mostly AI agent sessions and short-lived build and test processes (sampled `codex` 1.17, `claude` 0.65 GB/day on all disks; most writes come from processes too short-lived to sample; `/tmp` is on the SSD). `system.slice` 11.2 GB/day: containerd 2.72, systemd-journald 2.47, prometheus 2.31, k3s 2.07, tempo 1.57. Container logs use the `json-file` driver, and the journal took about 800 lines per 10 min (2.4 GB on disk), so the journald writes look like sync and file churn rather than log volume. Stage-2 candidates: the journald write churn, the agent and build scratch on `/tmp`, and the Pyroscope flush interval on the HDD (draft #1594) | false | - |
 | E19 | AC-0045 | W44 | observation | HOME, 2026-12-10 21:00–22:00 KST | journalctl, systemd-analyze, du, findmnt, docker (isolated node-exporter runs) | `journalctl --disk-usage`; journal line sources for one hour; isolated node-exporter with and without `--collector.processes`; `findmnt /tmp`; `systemctl is-enabled tmp.mount`; `df -h /` | 0 | PASS | as in the V18-F03 section; `/tmp` tmpfs 6 GiB enabled and active; SSD 103 GB used | true | - |
 | E20 | AC-0045 | W44 | observation | Linux .13, 2026-12-11 03:20 KST, read-only | lsblk, findmnt, df -i, free, `/proc/pressure`, docker info, systemctl | Devices; `/tmp` mount and inodes; memory, swap and I/O pressure; Docker data root; `tmp.mount` state | 0 | PASS | SSD `sda` CT275MX300, HDD `sdb` DT01ACA300; `/tmp` tmpfs 6 GiB enabled, 76 MB used; memory pressure 0, swap 5.3 of 8 GiB; I/O some 12 % and full 8.4 %. No snapshot taken: the next t0 follows the W2/W1b recreates | true | - |
+| E21 | AC-0045 | W44 | observation | Linux .13, 2026-12-11 KST, read-only | findmnt, df, df -i, free, `/proc/pressure/memory`, systemctl | `findmnt /tmp`; `df -h /tmp`; `df -i /tmp`; `free -m`; `systemctl is-enabled tmp.mount`; `systemctl is-active tmp.mount` | 0 | PASS | `/tmp` tmpfs 6 GiB, 3 % used, 2 % of 1,048,576 inodes; enabled and active; memory pressure 0; swap 5.2 of 8 GiB in use, recorded for the next window, not acted on; no data move (all rows KEEP or DEFER) | true | - |
 
 ##### Resolution Links
 
