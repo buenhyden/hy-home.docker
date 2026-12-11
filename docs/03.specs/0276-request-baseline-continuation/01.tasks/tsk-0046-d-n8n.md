@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.21.0"
+version: "0.22.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -233,6 +233,10 @@ The owner ran the secret-touching steps and the agent imported and checked witho
 - Rolled-back function checks: `search_budget.reserve` as `n8n_search_budget` returned `RESERVED`, and the role cannot read the tables. `general_mail.submit` under the producer session returned `queued`/`accepted` with subject `[hy-home] test`; an undeclared variable was refused and an unregistered purpose returned `needs_approval`; `admit_research` returned true. A first submit under `SET ROLE` returned `producer_not_allowed`, because the ledger checks `session_user`; that was the test method, not a defect.
 - Not yet: the running n8n cannot reach the gates (SearXNG `UNABLE_TO_VERIFY_LEAF_SIGNATURE`, Firecrawl and Crawl4AI `EAI_AGAIN`). The Compose file already carries the HOME CA and gate hosts; the containers predate it, so n8n is recreated with `--no-build` in the 04:35 KST window. Real calls, the Mailpit test send and activation follow that.
 
+###### Integration tests: throwaway PostgreSQL readiness (2026-12-11)
+
+A full `HYHOME_INTEGRATION=1` run of the search-tools suite failed three `SearchBudgetSql` tests and one import test after 1,174 s. The budget failures were `psql: … socket … No such file or directory`: the shared `PgCase.start_pg` in `test_n8n_research_mail.py`, used by five n8n suites, waited at most 60 s for the throwaway server and then carried on without failing. Host IO pressure was 40–47 % at the time, so `initdb` outran that wait. One helper `wait_pg_ready` now waits up to 300 s for the image's final server (TCP, which only it opens) and fails with the container name otherwise; the second copy of the loop in the same file uses it too. The import test passed alone (310 s), so it was load, not the flows. Production code is unchanged.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -343,6 +347,7 @@ The owner ran the secret-touching steps and the agent imported and checked witho
 | E84 | AC-0060 | W59 | observation | HOME, 2026-12-11 21:31 KST | psql (read-only) | `workflow_entity` active and version fields | 0 | PASS | `ResearchMailSend` and `ResearchTelgSend` active, published version equals saved; no send yet (no new report) | true | - |
 | E85 | AC-0060 | W59 | observation | mng-pg n8n and research_mail, read-only plus rolled-back transactions; n8n CLI import, 2026-12-11 KST | psql, n8n | `import:workflow` per flow; `search_budget.reserve` and `general_mail.submit` in `BEGIN … ROLLBACK`; node credential join on `credentials_entity` | 0 | PASS | Six flows imported inactive (4/12 active); search nodes 11/12 bound; reserve RESERVED; submit accepted, extra variable refused, unregistered purpose needs_approval | true | - |
 | E86 | AC-0060 | W59 | observation | Gate probes from host and from the running n8n container, 2026-12-11 KST | curl, node fetch | unauthenticated and wrong-Bearer POST to each gate; `fetch` of each gate host inside `n8n` | 0 | PASS | Gates 401/401 (Firecrawl, Crawl4AI), SearXNG 302; from n8n: CA failure and two EAI_AGAIN, so the n8n recreate is required | true | - |
+| E87 | AC-0060 | W59 | automated | Linux .13, throwaway containers, 2026-12-11 KST | python unittest | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_search_tools.SearchBudgetSql`; `…IsolatedImport`; `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_general_mail`; `python -m unittest tests.validation.test_n8n_research_mail tests.validation.test_n8n_search_tools` | 0 | PASS | Before the fix the budget class failed 3 of 4 on a missing socket; after it 4 of 4 OK in 265 s; import OK alone in 310 s; general-mail suite 15 of 15 OK in 708 s (it had failed in the first run too); unit suites 73 OK | true | - |
 
 ##### Resolution Links
 

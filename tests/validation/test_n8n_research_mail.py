@@ -1571,15 +1571,7 @@ class LedgerSql(unittest.TestCase):
         )
         self.assertEqual(0, started.returncode, started.stderr)
         try:
-            for _ in range(60):
-                if (
-                    docker(
-                        "exec", name, "pg_isready", "-U", "postgres", "-h", "127.0.0.1"
-                    ).returncode
-                    == 0
-                ):
-                    break
-                time.sleep(1)
+            wait_pg_ready(self, name)
             m1, m2 = "18c0ffee0000aaaa", "18c0ffee0000bbbb"
             h1, h2 = sha("gmail:" + m1), sha("gmail:" + m2)
             r1, r2, r3, r4, r5, r6 = (str(uuid.uuid4()) for _ in range(6))
@@ -1821,6 +1813,21 @@ def restore_template(text, ch, recorded=1, gateway_max=0):
     )
 
 
+def wait_pg_ready(case, name, deadline=300):
+    """Wait for the image's final server (TCP), and fail instead of running on.
+
+    The entrypoint's init server listens on the socket only, so a TCP answer
+    means init is over. initdb can take minutes on a saturated disk.
+    """
+    end = time.monotonic() + deadline
+    while time.monotonic() < end:
+        probe = ("exec", name, "pg_isready", "-U", "postgres", "-h", "127.0.0.1")
+        if docker(*probe).returncode == 0:
+            return
+        time.sleep(1)
+    case.fail(f"throwaway PostgreSQL {name} not ready within {deadline} s")
+
+
 class PgCase(unittest.TestCase):
     def start_pg(self, prefix):
         name = f"rm-{prefix}-{secrets.token_hex(4)}"
@@ -1838,15 +1845,7 @@ class PgCase(unittest.TestCase):
         )
         self.assertEqual(0, started.returncode, started.stderr)
         self.addCleanup(docker, "rm", "-f", name)
-        for _ in range(60):
-            if (
-                docker(
-                    "exec", name, "pg_isready", "-U", "postgres", "-h", "127.0.0.1"
-                ).returncode
-                == 0
-            ):
-                break
-            time.sleep(1)
+        wait_pg_ready(self, name)
         return name
 
     def preamble(self):
