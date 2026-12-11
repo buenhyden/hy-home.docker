@@ -1,14 +1,14 @@
 ---
 title: "D-STORYBOOK-LAB Storybook Move Task"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-10"
+updated: "2026-12-11"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0054"
 parent_ids:
@@ -80,7 +80,7 @@ SPEC-0219 citations in the design export, its script and tests now name POL-0101
 
 ###### v19 and v20 D-STORYBOOK-LAB recheck (2026-12-11)
 
-The move is reused as accepted (AC-0064). HOME has no Storybook container, no service in the root render and no gateway reference; the LAB file keeps `traefik.enable: 'false'`, its profiles, the loopback `${LAB_HOST_BIND_IP:-127.0.0.1}` port and `pull_policy: never` (E09). No LAB service was started. The single remaining item is the Windows .22 MCP client entry for Storybook: `HOST_PENDING` until the owner removes it on that host, so this Task stays in progress; AC-0064 is not reopened.
+The move is reused as accepted (AC-0064). HOME has no Storybook container, no service in the root render and no gateway reference; the LAB file keeps `traefik.enable: 'false'`, its profiles, the loopback `${LAB_HOST_BIND_IP:-127.0.0.1}` port and `pull_policy: never` (E09). No LAB service was started. The single remaining item was the Windows .22 MCP client entry for Storybook. On 2026-12-11 the owner reported it removed from that host's MCP client configuration (E10); no repository surface still names Storybook as a HOME service, so this Task is complete. AC-0064 is not reopened.
 
 ###### Lifecycle Events
 
@@ -88,6 +88,7 @@ The move is reused as accepted (AC-0064). HOME has no Storybook container, no se
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0054 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0054 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0054 | in-progress | completed | #work-performed |
 
 ##### Blockers and Decisions
 
@@ -109,6 +110,7 @@ The move is reused as accepted (AC-0064). HOME has no Storybook container, no se
 | E07 | AC-0064 | W63 | automated | `labs/storybook/nextjs` at `9cf347278` | npm 11, Node 24 | `npm audit`; `npm ci`; `npm run typecheck`; `npm run lint`; `npm run build-storybook` | 0 | PASS | CI's dependency audit flagged cross-spawn (critical), ws (high) and minimatch (low) once the lockfile path changed; `npm audit fix` and a `cross-spawn` override (`^7.1.2`, released 2026-11-29) leave 0 vulnerabilities and the build passes; LAB image pins and the tech stack registry now name `9cf347278` | true | - |
 | E08 | AC-0064 | W63 | observation | `hy-home.realm`, 2026-12-10 evening, owner-run | kcadm.sh in the `keycloak` container | get, delete and re-read of client `storybook-mcp-client` and client scope `storybook-mcp` | 0 | PASS | client query empty; no `storybook-mcp` scope | true | - |
 | E09 | AC-0064 | W63 | observation | Linux .13, 2026-12-11 KST, read-only | docker, git grep | `docker ps -a` filtered for storybook; `docker compose config --services`; `git grep storybook` over the root and gateway Compose; the LAB Compose `profiles`, `traefik.enable`, port and `pull_policy` lines | 0 | PASS | Containers 0; root services 0; gateway references 0; LAB defaults intact | true | - |
+| E10 | AC-0064 | W63 | observation | Owner report, Windows .22, 2026-12-11 KST | n/a | Owner report | 0 | PASS | Storybook MCP client entry removed on Windows .22; other MCP servers and credentials kept | true | - |
 
 ##### Resolution Links
 
