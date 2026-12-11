@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.12.0"
+version: "0.13.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -152,6 +152,12 @@ v19 prompt 15E. PLANNED_OUTPUT, now created: `infra/07-workflow/n8n/workloads/ge
 - `general_mail.submit` computes the canonical payload hash on the server (producer, purpose, recipient ref, sender profile, template id and version, subject, body, schedule, expiry, options) and accepts a registered combination (DEC-17) or a payload whose hash has a live approval; anything else answers `needs_approval` with the hash. Same key and payload returns the original request; a different payload is `idempotency_conflict`. Subject line breaks, bodies over 100,000 bytes, expired requests and unknown or disabled recipients and senders are refused. Callers cannot name an SMTP host, port, credential or From address. After the automated security review: the three functions run as their owner (`SECURITY DEFINER`, fixed `search_path`), PUBLIC access to the tables and functions is revoked, and the producer is checked against `producer_role` for the session role (`producer_not_allowed` otherwise); research sends count by `sent_at` where known. After the automated security review: the three functions run as their owner (`SECURITY DEFINER`, fixed `search_path`), PUBLIC access to the tables and functions is revoked, and the producer is checked against `producer_role` for the session role (`producer_not_allowed` otherwise); research sends count by `sent_at` where known.
 - `general_mail.claim` serializes each account with an advisory lock and counts, in a rolling window, general requests and research Email deliveries from the same From address that are sending, sent or unknown; with no budget set (`max_messages` NULL) nothing is claimed. `general_mail.record` accepts only the generation that claimed the row, needs an SMTP receipt hash for `sent`, and keeps `unknown` without resending.
 - Not in stage 1: the n8n sending flow (after W3, for the installed node versions), the operating database, the recipient, sender and registration rows, the account budget (owner input) and any send. Known limit: the research Email flow does not take the account lock yet, so a research send and a general claim can still race for the last slot; stage 2 adds the lock to the research claim.
+
+###### Owner decisions for general email activation (2026-12-11)
+
+- Account limit: 50 messages per rolling 24 hours on the shared Gmail sending account, research Email and general email together (`general_mail.account_budget.max_messages` 50, window 86,400 s).
+- Automatic sending: only the owner's own address (the research mail recipient) for the `ops-notice` template version 1 from producer `n8n-ops` with the main sender profile; every other recipient or template needs a payload-bound approval.
+- Applied with general mail after W3: the recipient and sender rows carry addresses that stay outside Git, entered by the owner on the operating database; until then nothing is sent.
 
 ###### Lifecycle Events
 

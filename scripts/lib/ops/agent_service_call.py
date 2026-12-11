@@ -73,7 +73,7 @@ JOB_ID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 # Cloud fallback: single-request operations only (jobs stay with the gate).
 CLOUD_OPERATIONS = {"search", "scrape", "map"}
 CLOUD_SEARCH_SECONDS = 8  # policy step 2b; 2a (14) + 2b stays inside the 50 s
-POLICY_VERSION = "1.0.0"  # search-provider-policy.json this ledger follows
+POLICY_VERSION = "1.1.0"  # search-provider-policy.json this ledger follows
 LEDGER_STATES = {"RESERVED", "CONFIRMED", "UNKNOWN"}
 LEDGER_FIELDS = {
     "account": str,
