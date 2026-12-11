@@ -223,7 +223,7 @@ The two Crawl4AI 504s of TSK-0048 E18 (static, 30 s gate deadline, 08:34–08:37
 
 Handed on, without raising the 30 s deadline: D-STORAGE, a narrow placement review of the Crawl4AI browser layers or cache off the saturated HDD, measured in its next window; D-TUNE, scheduling the morning IO-heavy jobs apart from interactive crawling and checking whether `page_timeout` covers browser start; the gate's cancellation gap stays recorded until a supported cancel path is confirmed on the installed Crawl4AI 0.9.6.
 
-SearXNG: the gate has no `n8n` share. An unknown Basic user falls back to the OpenClaw share (4 a minute, burst 2, concurrency 1) in its own bucket under the global 15 a minute, not 6 a minute as TSK-0046 said; that line is corrected. Owner decision pending: an explicit `n8n` share, or keeping the fallback (QUESTION-N8N-SHARE).
+SearXNG: the gate has no `n8n` share. An unknown Basic user falls back to the OpenClaw share (4 a minute, burst 2, concurrency 1) in its own bucket under the global 15 a minute, not 6 a minute as TSK-0046 said; that line is corrected. The owner chose on 2026-12-11 an explicit `n8n` share equal to the fallback (4 a minute, burst 2, concurrency 1, own bucket); `searxng_gate.py` names it and a test pins it (RED before, 27 tests GREEN after). It applies with the next `searxng-gate` recreate, planned for the 2026-12-12 04:35 KST window. The SearXNG README no longer calls Hermes a host process.
 
 ###### Lifecycle Events
 

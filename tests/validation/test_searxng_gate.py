@@ -354,6 +354,12 @@ class GateTests(unittest.TestCase):
             limits["hermes"][0] + limits["openclaw"][0] + limits["agents"][0],
         )
 
+    def test_n8n_has_an_explicit_share(self):
+        # Owner decision 2026-12-11 (v20 D-TUNE): n8n gets its own named share
+        # equal to the former fallback, still capped by the global bucket.
+        self.assertEqual((4, 2, 1), self.gate.LIMITS["n8n"])
+        self.assertIn("n8n", self.gate.SHARES)
+
     def test_agent_users_share_one_pool(self):
         # claude-a/b and codex-a/b are separate Basic users but one budget.
         self.assertEqual(
