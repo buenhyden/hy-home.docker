@@ -1,6 +1,6 @@
 ---
 title: "D-WIKI Shared Provision Intake Task"
-version: "0.6.0"
+version: "0.7.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -111,6 +111,10 @@ Package `llm-wiki-v6_11` P12-T01 6.11.0 (audit `af952b637`) against `main` `bab9
 - Public search: REUSE_ACCEPTED. `search-provider-policy.json` 1.0.0 and the Firecrawl ledger (#1599) are the single path; external accounts are `UNVERIFIED`, so external steps are `NOT_READY`; not applied to Claude or Codex model APIs. The SearXNG step is 12 s in the policy and 15 s in the gate: open with D-TUNE and NET-W01 (package G611-05).
 - Storybook: REUSE_ACCEPTED. HOME retired and LAB stopped (#1601, AC-0064); a Wiki Next.js UI does not restore the HOME route or the deleted MCP client.
 
+###### v19 and v20 D-WIKI recheck (2026-12-11)
+
+The Wiki repository `buenhyden/hy-home.llm-wiki` is still at its initial template commit `e549e706` (2026-11-30) with no open pull request, so the W-DATA, W-INDEX and W-OPS contracts are `NOT_RECEIVED` and no database, role, vector or object resource is issued; the three allocations in `wiki-consumer.json` stay unset, the routes and the dispatch stay inactive, and Kafka stays `NOT_SELECTED`. The Docker readiness checks still pass on the current tree (E07). Each resource is issued on its own contract when it arrives (DB and roles on W-DATA, vectors on the W-INDEX dimension probe, routes on W-OPS readiness); no OTLP port is reserved for the Wiki until W-OPS states its need. The LLM Wiki prompts of the v20 package produce those contracts.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -135,6 +139,7 @@ Package `llm-wiki-v6_11` P12-T01 6.11.0 (audit `af952b637`) against `main` `bab9
 | E04 | AC-0053 | W52 | automated | The two new token-rule tests against `main` (`336b2c6ca`) | Python 3.12 unittest | `python -m unittest tests.validation.test_wiki_access` | 1 | FAIL | Witnessed RED: the access-claim and forbidden-grant refusals were not raised | true | - |
 | E05 | AC-0053 | W52 | automated | Branch `feat/d-wiki-v18-qdrant-claims` | Python 3.12 unittest | `python -m unittest tests.validation.test_wiki_access` | 0 | PASS | Tests OK (1 skipped as before); `check-wiki-access.py` 9 principals, 0 violations; `check-wiki-consumer.py` 10 resources, 17 planned outputs, 0 violations | true | E04 |
 | E06 | AC-0053 | W52 | observation | `main` `bab9b0033`, Linux .13, 2026-12-11 00:10–00:30 KST, read-only | Python 3 (.venv) unittest and checkers; Prometheus query API; docker ps, inspect, port; git grep | `python -m unittest tests.lib.ops.test_wiki_preparation tests.validation.test_wiki_preparation_contracts`; `check-wiki-access.py`; `check-wiki-consumer.py`; `count_over_time(blog_receiver_last_outcome[1h])` and `[6h]`; `max(last_over_time(blog_receiver_last_success_timestamp_seconds[3d]))` | 0 | PASS | 33 tests OK; access 0 and consumer 0 violations; receiver samples 4 in 1 h and 24 in 6 h, last success 00:12:02 KST; ports and stores as listed in the v6.11 delta. Observed and static only: no Wiki app, allocation or synthetic job | true | - |
+| E07 | AC-0053 | W52 | observation | `main`, 2026-12-11 12:5x KST, read-only | gh; Python 3.12 | `gh api repos/buenhyden/hy-home.llm-wiki/commits/main`; open pull requests; `python3 scripts/validation/check-wiki-access.py`; allocation fields of `wiki-consumer.json` | 0 | PASS | Wiki HEAD `e549e706` Initial commit, no open PR; wiki access routes 5, principals 9, retrieval cases 19, violations 0; allocations unset | true | - |
 
 ##### Resolution Links
 

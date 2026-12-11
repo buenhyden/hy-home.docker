@@ -21,6 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DIR = ROOT / "infra/07-workflow/n8n/workloads/research-mail"
+GENERAL_SQL = ROOT / "infra/07-workflow/n8n/workloads/general-mail/ledger.sql"
 FLOWS = ["gmail-ingestion", "research-email-delivery", "research-telegram-delivery"]
 TG = "research-telegram-delivery"
 BOTS = {
@@ -1306,6 +1307,7 @@ class LedgerSql(unittest.TestCase):
             g, d = "gmail-ingestion", "research-email-delivery"
             script = "\\set ON_ERROR_STOP 1\n\\pset tuples_only on\n\\pset format unaligned\n"
             script += (DIR / "ledger.sql").read_text(encoding="utf-8")
+            script += GENERAL_SQL.read_text(encoding="utf-8")
             script += prepared("claim", g, "Claim Message", ["text", "text"])
             script += prepared("outcome", g, "Record Outcome", ["text", "text", "text"])
             script += prepared("screen", g, "Screen Sender", ["text", "text", "text"])
@@ -1569,6 +1571,8 @@ class PgCase(unittest.TestCase):
             "\\set ON_ERROR_STOP 1\n\\pset tuples_only on\n\\pset format unaligned\n"
         )
         script += (DIR / "ledger.sql").read_text(encoding="utf-8")
+        # Mark Sending admits through the shared account budget.
+        script += GENERAL_SQL.read_text(encoding="utf-8")
         script += prepared("advance", d, "Advance Cursor", [])
         script += prepared("claimd", d, "Claim Delivery", ["text"] * 4)
         script += prepared("sending", d, "Mark Sending", ["text"] * 3)

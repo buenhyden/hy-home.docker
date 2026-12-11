@@ -1,6 +1,6 @@
 ---
 title: "D-CLIENT Windows Client Task"
-version: "0.5.0"
+version: "0.7.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -218,6 +218,25 @@ Concrete items of v19 prompt 08, each tested against the pinned `traefik:v3.8.0@
 - T04 policy: `outside_owner` gains `192.168.0.13:6550` (k3d API, hy-home.k8s), the listener the D-WLAN census found unlisted; POL-0111 points its totals to the checker output (2026-12-11: 89 services, 34 label routers, 9 file routers, 18 host publications, 150 interfaces) and keeps the 2026-12-07 values as history; its loopback row now counts 10 publications (the SearXNG one was removed).
 - Apply: `traefik.yml` is a single-file read-only bind from the main checkout and static settings load only at start, so a merge changes nothing at runtime. The apply is one Traefik recreate (`docker compose up -d --no-deps --force-recreate traefik`, a short interruption of every route) in an agreed window, then a synthetic query request to confirm the log line. Not run here.
 
+###### v20 D-FIRE reuse and caller status (2026-12-11)
+
+The running Firecrawl API, gate, Playwright and NuQ PostgreSQL images are the `2.11.162-local` builds E17 recorded, so the E17 operation, format, proxy and deadline reconciliation is reused and no install check is rebuilt (`NO_CHANGE` for the gate and its resources). The one stale item was the agent caller status: the `claude-b` uses and the Firecrawl and Crawl4AI caller lines still described only the 2026-12-07 owner curl probe. They now carry the native Claude Code run of TSK-0048 E18: SearXNG and Firecrawl `VERIFIED`, Crawl4AI `BLOCKED` on the 30 s 504 that D-TUNE owns; the other three agent consumers stay `NOT_RUN` (D-AGENT owns their runs). Throughput and bounded load tests stay with D-TUNE and the local image scan with D-UPGRADE.
+
+###### v20 D-WLAN and D-WDB reuse and handoff (2026-12-11)
+
+D-WLAN: the DNS, CA, Windows trust and 70 accepted rows (TSK-0038 E10, TSK-0051) and the 12 bindings are reused; no source or certificate behind them changed. The Traefik query drop and `websecure.asDefault` (#1621) are merged but not applied: the recreate is in the 2026-12-12 04:35 window, and the consumer regression of the changed routes follows it there. The native agent results of TSK-0048 E18 are taken per program (E24); they do not stand for other clients or hosts. Stale network text handed to D-TRAEFIK, which owns the policy:
+
+1. HERMES-MOVE-H01 still reads "open … draft PR #1506"; #1506 merged on 2026-12-07.
+2. POL-0111-R4 still waits for the HERMES-MOVE-H01 move.
+3. The `dev-pg` and `mng-pg` loopback exceptions (the POL-0111 loopback row and the policy `alternative`) still name a D-WDB TLS route; D-WLAN-H01 closed on the accepted SSH tunnel.
+4. The `deadline_s` and `lifecycle` fields marked `UNVERIFIED` need their owners' evidence, not defaults.
+
+D-WDB: `mng-pg.read` (`127.0.0.1:25432`, `win_ops_reader`) and `dev-pg.read` (`127.0.0.1:25433`, `win_opsflow_reader`) stay as accepted (TSK-0040, #1617); no new non-SSH program exists, so no LAN route is designed. GDE-0100 no longer says Windows uses SSH "until a LAN route is published": the SSH tunnel is the route, and a LAN route is designed only for a named program that cannot use SSH. The two `deadline_s` stay `UNVERIFIED` until the owner reports the DBeaver connect, socket and query timeouts; pgJDBC defaults are not taken as the operator's settings.
+
+###### v20 D-TRAEFIK part 2: stale policy text (2026-12-11)
+
+The four items D-WLAN handed over are corrected in the network policy owner, with the history kept in place: HERMES-MOVE-H01 is closed (#1506 merged on 2026-12-07); POL-0111-R4 states that the Linux .13 transitional allowance is removed; the POL-0111 loopback row and the `mng-pg` exception `alternative` name the accepted SSH tunnel and allow a LAN TLS route only for a named program that cannot use SSH; the search export clause cites search-provider-policy 1.1.0. The `deadline_s` and `lifecycle` fields marked `UNVERIFIED` stay so until their owners report (the DBeaver timeouts from the owner, the agent fields from D-AGENT). The per-leaf Traefik audit is TSK-0056; the live recreate and its consumer regression are in the 2026-12-12 04:35 KST window.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -260,6 +279,9 @@ Concrete items of v19 prompt 08, each tested against the pinned `traefik:v3.8.0@
 | E21 | AC-0062 | W61 | automated | Branch `feat/v19-d-traefik`; pinned Traefik 3.8.0 in `--network none` containers | docker, Traefik 3.8.0 | `traefik --configFile` with the candidate keys, with a bogus key, and with the full edited `traefik.yml` | 0 | PASS | `asDefault` and `queryParameters.defaultMode` load and show in the static configuration; a bogus key is refused (`field not found`); the full file parses (the only error is the fixed metrics address, which cannot bind in isolation) | true | - |
 | E22 | AC-0062 | W61 | automated | Same image, one entry point with `ping` and `accessLog.addInternals`, writable `/tmp` | docker, Traefik 3.8.0, wget | One request `GET /ping?MARKERQ=synthetic-value` under `keep` and under `drop` | 0 | PASS | `keep` logs `"GET /ping?MARKERQ=synthetic-value HTTP/1.1"`; `drop` logs `"GET /ping HTTP/1.1"` | true | - |
 | E23 | AC-0062 | W61 | automated | Branch `feat/v19-d-traefik` | Python 3.12 (.venv) | `check-interface-policy.py`; `python -m unittest tests.validation.test_p02_service_contracts tests.validation.test_interface_policy` | 0 | PASS | 0 violations with the new `outside_owner` row; 60 tests OK. Static only: Traefik not restarted | true | - |
+| E24 | AC-0062 | W61 | automated | Branch `fix/v20-d-fire-callers`; Linux .13 `docker inspect` of the Firecrawl containers, read-only | Python 3.12 (.venv) unittest; docker | `docker inspect` of the Firecrawl containers (image name and ID); `python3 scripts/validation/check-interface-policy.py`; `python -m unittest tests.validation.test_lan_access tests.validation.test_interface_policy` | 0 | PASS | Images `2.11.162-local` as E17; policy violations 0; 20 tests OK on three runs (a first run showed one error that did not recur and was not captured) | true | - |
+| E25 | AC-0062 | W61 | review | `main` `ef86be400`; interface policy, POL-0111, GDE-0100 and the DB READMEs, read-only | grep; gh | `grep` for HERMES-MOVE-H01, #1506, TLS route and `UNVERIFIED` wording; `gh pr view 1506` | 0 | PASS | Four stale network items listed for D-TRAEFIK; #1506 merged 2026-12-07; GDE-0100 wording corrected; DB bindings unchanged | true | - |
+| E26 | AC-0062 | W61 | automated | Branch `fix/v20-d-traefik-policy-text` | Python 3.12 | `python3 scripts/validation/check-interface-policy.py`; `grep -c 'a D-WDB TLS endpoint'` on the policy | 0 | PASS | Policy violations 0; no stale TLS-route alternative left; HERMES-MOVE-H01 closed; POL-0111-R4 and the loopback row corrected | true | - |
 
 ##### Resolution Links
 

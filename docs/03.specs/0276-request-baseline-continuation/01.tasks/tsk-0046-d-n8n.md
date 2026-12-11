@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.11.1"
+version: "0.16.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-10"
+updated: "2026-12-11"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0046"
 parent_ids:
@@ -145,6 +145,36 @@ Source re-checked against the #1574 merge: the email and Telegram delivery flows
 - **T02 defect fixed:** `List Labeled` asked for 10 messages per label and `Pick Messages` filled its 10-a-run cap in label order before any ledger check, so ten handled messages of the first label hid new mail and the other labels. Now each label lists up to 100, labels are interleaved round-robin, `Unseen Only` (new SQL node, the same condition as `Claim Message`) drops handled mail, and `Take Ten` caps the run at 10 and at what fits the 300 s budget (40 s per message, before 270 s, so at most 6). A label with more than 100 messages in two days is outside the decided scope; its oldest messages are not read, and no page-token walk or wider window is added. The flow has 19 nodes.
 - **Not done here:** the real OAuth binding, label IDs on the account, the Gmail-only Gateway ingest credential and route, and activation wait for W3 and the Gateway step (T02 binding, T03 credential, T04). The Gmail producer never gets attest, export or delivery access.
 
+###### v19 E-EMAIL stage 1: general email contract (2026-12-11)
+
+v19 prompt 15E. PLANNED_OUTPUT, now created: `infra/07-workflow/n8n/workloads/general-mail/ledger.sql` and `README.md`, and `tests/validation/test_n8n_general_mail.py`. General email is a separate request ledger (`general_mail`), never a fake `report_id` in the research ledger:
+
+- `general_mail.submit` computes the canonical payload hash on the server (producer, purpose, recipient ref, sender profile, template id and version, subject, body, schedule, expiry, options) and accepts a registered combination (DEC-17) or a payload whose hash has a live approval; anything else answers `needs_approval` with the hash. Same key and payload returns the original request; a different payload is `idempotency_conflict`. Subject line breaks, bodies over 100,000 bytes, expired requests and unknown or disabled recipients and senders are refused. Callers cannot name an SMTP host, port, credential or From address. After the automated security review: the three functions run as their owner (`SECURITY DEFINER`, fixed `search_path`), PUBLIC access to the tables and functions is revoked, and the producer is checked against `producer_role` for the session role (`producer_not_allowed` otherwise); research sends count by `sent_at` where known. After the automated security review: the three functions run as their owner (`SECURITY DEFINER`, fixed `search_path`), PUBLIC access to the tables and functions is revoked, and the producer is checked against `producer_role` for the session role (`producer_not_allowed` otherwise); research sends count by `sent_at` where known.
+- `general_mail.claim` serializes each account with an advisory lock and counts, in a rolling window, general requests and research Email deliveries from the same From address that are sending, sent or unknown; with no budget set (`max_messages` NULL) nothing is claimed. `general_mail.record` accepts only the generation that claimed the row, needs an SMTP receipt hash for `sent`, and keeps `unknown` without resending.
+- Not in stage 1: the n8n sending flow (after W3, for the installed node versions), the operating database, the recipient, sender and registration rows, the account budget (owner input) and any send. Known limit: the research Email flow does not take the account lock yet, so a research send and a general claim can still race for the last slot; stage 2 adds the lock to the research claim.
+
+###### Owner decisions for general email activation (2026-12-11)
+
+- Account limit: 50 messages per rolling 24 hours on the shared Gmail sending account, research Email and general email together (`general_mail.account_budget.max_messages` 50, window 86,400 s).
+- Automatic sending: only the owner's own address (the research mail recipient) for the `ops-notice` template version 1 from producer `n8n-ops` with the main sender profile; every other recipient or template needs a payload-bound approval.
+- Applied with general mail after W3: the recipient and sender rows carry addresses that stay outside Git, entered by the owner on the operating database; until then nothing is sent.
+
+###### v19 G-GMAIL part A: page cursor and identity keys (2026-12-11)
+
+v19 prompt 16, owner decisions DEC-18 and DEC-19. The research-mail ledger gains, without changing any existing row:
+
+- `research_mail.gmail_label_cursor` and `gmail_cursor_lease`, `gmail_cursor_save_page`, `gmail_cursor_done`, `gmail_cursor_finish`: each label walks its result pages inside the same two-day query. A fetched page is stored as pending IDs first, and its `nextPageToken` is used only after every pending ID is decided, so the rest of a half-read page is never skipped. A lease and a scan generation keep two runs off one label; a changed query or policy starts a new scan; a token Gmail refuses is dropped (`RESET_TOKEN_EXPIRED`) and a fresh listing finds the pending messages again, the ledger skipping what is handled. Outcomes are `COMPLETE` or `DEFERRED_WITH_CURSOR`, never "all collected" while a page or token remains.
+- `gmail_identity` (account plus message ID) and `gmail_seen`: the duplicate key is the identity; the old `SHA-256('gmail:' || id)` key stays a valid alias, so mail handled before is not submitted again under the new key. `content_sha256` holds the cleaned-body hash separately (DEC-19, no RAW download, no attachments).
+- Part B, after W3 with the delivery flows: the generator calls these functions (lease per label, list with the page token, save the page, decide each pending ID, finish), drops pending IDs older than two days as `EXPIRED_OUT_OF_WINDOW`, and adds the body cleaning of T03; the mail contract version comes from B-CONTRACT.
+
+###### v20 E-EMAIL stage 2: shared account lock (2026-12-11)
+
+Owner decision: 50 messages per rolling 86,400 s on the shared Gmail account. General mail and research Email now share one account lock and one budget, so two runs from either path cannot both take the last slot:
+
+- `general_mail.admit_research(from)` (plpgsql, `SECURITY DEFINER`, fixed `search_path`) takes the account advisory lock and then reads the budget and `account_used` in separate statements, so the count is taken after the lock. No budget row means the owner default of 50 per 86,400 s; `max_messages` NULL means no sending. `general_mail.claim` admits through the same function. PUBLIC is revoked; the research sending role gets schema USAGE and EXECUTE on `admit_research` at apply time.
+- The research `Mark Sending` moves its claimed row to `sending` only when `admit_research` answers true, inside the existing generation and FOR SHARE fences; otherwise the row becomes `deferred` (`account_budget`, `next_attempt_at` 30 minutes later) and no row reaches a provider node. `Fallback Intent` takes no new lock, because the row is already counted. The research Email database therefore needs `general-mail/ledger.sql` applied after its own ledger.
+- Not done: any operating database change, grant or n8n import.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -157,7 +187,7 @@ Source re-checked against the #1574 merge: the email and Telegram delivery flows
 - **Gap (D-SEARX/D-N8N):** the main Assistant reaches SearXNG directly on `search_net`, outside the gate and its per-user budget. Moving it behind the gate needs an n8n Basic user and a supported Assistant setting; stage 2.
 - **Owner:** the prerequisites above; #1508 stays a draft until W3.
 - **Decisions 2026-12-06** (owner's standing instruction "결정이 필요한 것에 대해서는 검토하여 권장사항으로 진행", recommendations adopted):
-  - SearXNG for n8n: a Basic user `n8n` is created in stage 2 and uses the gate's default share (6/min) under the global 15/min cap; no separate share, since the global bucket keeps the upstream total at 15.
+  - SearXNG for n8n: a Basic user `n8n` is created in stage 2 and falls back to the OpenClaw share (4/min, burst 2, concurrency 1, its own bucket) under the global 15/min cap; the earlier "6/min" was wrong (TSK-0045 v20). On 2026-12-11 the owner chose an explicit `n8n` share of the same size (TSK-0045 v20).
   - Firecrawl cloud: `CLOUD_CREDIT_LIMIT` for n8n is 150 credits a month (decision K split, unchanged by the final split Hermes 400, OpenClaw 200, n8n 150, agents pooled 50 under the 80 % guard; SPEC-0276 TSK-0047 decision 7).
   - The main Assistant's direct SearXNG call on `search_net` stays an open condition until stage 2 routes it through the gate as user `n8n`.
   - Stage-2 owner prerequisites, after W3 (n8n 3.4.4): htpasswd user `n8n`; n8n credentials for the Firecrawl `n8n` token, the Crawl4AI `n8n` token and the cloud key `hyhome-firecrawl-cloud`; Data Table `firecrawl_cloud_usage`; then merge #1508 and recreate n8n main and worker with approval.
@@ -234,6 +264,11 @@ Source re-checked against the #1574 merge: the email and Telegram delivery flows
 | E63 | AC-0060 | W59 | automated | Same branch; `postgres:18.7-alpine` and n8n 3.4.4 throwaway containers | Python 3.12 unittest, docker | `HYHOME_INTEGRATION=1 python -m unittest` of `GmailCandidateSql` and `IsolatedImport` | 0 | PASS | 10 persisted messages are skipped and the new, released and stale-claim messages are found; the 19-node flow imports inactive into n8n 3.4.4 | true | - |
 | E64 | AC-0060 | W59 | automated | Branch `fix/delivery-v4-gaps` (v4 §4.1–4.2) | Python 3.12 (.venv) unittest, node | `python -m unittest tests.validation.test_n8n_research_mail tests.lib.gate.test_github_workflow_contract` | 0 | PASS | Exact counts (valid, shown, excluded empty titles, omitted by the 50 cap or the Telegram length) in both channels for 55 items with 2 empty titles and HTML-escaped titles; a known long Telegram `retry after` is kept, not cut to the 600 s estimate; due ledger rows join the Gateway page once; `Record Send` checks the run generation (13 integration tests skipped here) | true | - |
 | E65 | AC-0060 | W59 | automated | Same branch; `postgres:18.7-alpine` and n8n 3.4.4 throwaway containers | Python 3.12 unittest, docker | `HYHOME_INTEGRATION=1 python -m unittest` of `CursorAndGenerationSql`, `DueAndReceiptSql`, `LedgerSql`, `RestoreFenceSql`, `ConcurrentRunsSql`, `GmailCandidateSql`, `IsolatedImport` | 0 | PASS | Ten future retries no longer hold the cursor and a due one returns from the ledger; an older generation's late answer leaves the newer `sending` row untouched; the earlier ledger, fence and concurrency cases still pass after the column change (first run: 3 assertion-shape failures from the new `RETURNING` columns and one call that used generation 1 for a generation-3 row, fixed in the tests) | true | - |
+| E66 | AC-0060 | W59 | automated | Branch `feat/general-mail-contract`; `postgres:18.7-alpine` throwaway containers, no network | Python 3.12 (.venv) unittest, docker | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_general_mail` | 0 | PASS | 4 tests: registered accept, duplicate, conflict, needs approval, approved, tampered payload refused, header injection refused, expired, unknown recipient; no budget claims nothing, a research send counts, budget 2 reached, other generation ignored, sent needs a receipt, unknown not resent; four concurrent claims for one slot give one. an impostor producer is refused. an impostor producer is refused. New contract: no earlier implementation to fail first | true | - |
+| E67 | AC-0060 | W59 | automated | Same branch | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_github_workflow_contract tests.lib.test_surface_ownership` | 0 | PASS | The module and its integration selector are registered (optional runtime selectors 39) | true | - |
+| E68 | AC-0060 | W59 | automated | Branch `feat/gmail-page-cursor`; `postgres:18.7-alpine` throwaway containers, no network; synthetic message IDs | Python 3.12 (.venv) unittest, docker | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_gmail_cursor` | 0 | PASS | 3 tests: a 100-ID page with 10 done defers and the next run gets the other 90 before the next token; a held label is not leased twice; an older generation cannot touch the cursor; completion restarts from the first page; a query change and a refused token reset the scan; labels are independent; a message handled under the old key is seen, identity includes the account | true | - |
+| E69 | AC-0060 | W59 | automated | Branch `feat/mail-account-lock`; `postgres:18.7-alpine` throwaway containers, no network; synthetic example.com addresses | Python 3.12 (.venv) unittest, docker | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_general_mail.SharedAccountSql` | 0 | PASS | 4 tests: budget 1 used by a sent general request defers the research row (`account_budget`, 30 minutes) with no Mark Sending row; a concurrent general claim and research Mark Sending for the last slot give exactly one; no budget row allows the 50th message and refuses the 51st on both paths; `max_messages` NULL stops both. RED before the change: 4 failures (research sent past the budget, both racers won, no-row general claim skipped) | true | - |
+| E70 | AC-0060 | W59 | automated | Same branch | Python 3.12 (.venv) unittest, docker, n8n 3.4.4 and Gateway verify images | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_general_mail tests.validation.test_n8n_research_mail` | 0 | PASS | 55 tests, none skipped: the research fence, restore, concurrency and import cases pass with the general-mail ledger loaded for Mark Sending; the committed JSON equals the generator output; the stage-1 no-budget case now sets `max_messages` NULL | true | - |
 
 ##### Resolution Links
 
