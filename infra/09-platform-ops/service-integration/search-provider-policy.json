@@ -1,7 +1,7 @@
 {
   "policy_id": "search-provider-policy",
-  "policy_version": "1.0.0",
-  "effective": "2026-12-10",
+  "policy_version": "1.1.0",
+  "effective": "2026-12-11",
   "owner": "SPEC-0276 TSK-0047 (D-CLIENT)",
   "authority": "Owner decision Q-02 (2026-12-09): keep the existing tool order, add cloud Firecrawl and Exa, stop at 90 % of the verified recurring free allowance, never exceed into paid usage. Supersedes the 80 % guard (TSK-0047 decision 7) and any 'one external provider only' rule.",
   "consumers": {
@@ -142,6 +142,11 @@
       "openclaw": 200,
       "n8n": 150,
       "agents_pooled": 50,
+      "agents_host_leases": {
+        "linux-192.168.0.13": 25,
+        "windows-192.168.0.22": 25,
+        "decision": "Owner 2026-12-11: the pooled 50 split 25/25; each host helper's budget limit is its lease, and the leases never sum above agents_pooled"
+      },
       "unallocated": 100,
       "rule": "Shares sum to the account cap; the 50 agent credits are one pool across both hosts, never copied per host; 90 % is applied once at the account cap, never again per share; the helper's limit is the final share"
     },

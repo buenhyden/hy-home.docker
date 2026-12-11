@@ -1,6 +1,6 @@
 ---
 title: "D-AGENT Claude Code and Codex Access Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -127,7 +127,7 @@ On B the gate host names resolve to 192.168.0.13, and the HOME mkcert root is in
 
 v18 D-AGENT-T02 makes this Task the single writer of the helper code that consumes `search-provider-policy.json` (TSK-0047). The policy declared the ledger fields as `PLANNED_OUTPUT` for this helper; they now exist in `agent_service_call.Budget`:
 
-- **Ledger:** the budget file carries `account`, `unit` (`credits`), `policy_version` (`1.0.0`), `period_start` and `period_end` (the provider's billing cycle with an offset, never local midnight), `limit` (this host's lease of the pooled agents share of 50; the leases on .13 and .22 sum to at most 50), `used`, `exhausted` and `calls`. Each call entry has `request_id`, `at`, `operation`, `operation_hash` (SHA-256 of the validated payload, never the query text), `max_cost`, `state`, then `outcome`, `cost`, `provider_request_id` and `settlement_ref` on settlement.
+- **Ledger:** the budget file carries `account`, `unit` (`credits`), `policy_version` (`1.1.0` since 2026-12-11), `period_start` and `period_end` (the provider's billing cycle with an offset, never local midnight), `limit` (this host's lease of the pooled agents share of 50; the leases on .13 and .22 sum to at most 50), `used`, `exhausted` and `calls`. Each call entry has `request_id`, `at`, `operation`, `operation_hash` (SHA-256 of the validated payload, never the query text), `max_cost`, `state`, then `outcome`, `cost`, `provider_request_id` and `settlement_ref` on settlement.
 - **States:** an entry is written as `RESERVED` under the directory lock and atomically replaced (`fsync`, `os.replace`) before the request leaves. It settles as `CONFIRMED` (cost 0 when provably unbilled, the reserved cost on `OK`) or `UNKNOWN` (cost kept, never refunded or resent elsewhere). A process that dies after reserving leaves `RESERVED`, which counts as spent.
 - **Refund proof (investigated):** `urllib` wraps every `OSError` raised while connecting or sending the request in `URLError`, so a timeout or reset during the send was refunded as if nothing had been sent; errors from reading the answer (`RemoteDisconnected`, `IncompleteRead`) escaped the helper entirely. Now only a refused connection, a failed name lookup or a rejected certificate (`SSLCertVerificationError`) count as unsent; every other transport error is `UNKNOWN_OUTCOME`, as the policy's `outcome_rules.UNKNOWN` requires. The self-hosted gate's connect timeout therefore no longer triggers the cloud fallback.
 - **Refusals before a call:** a corrupt or unreadable file, a wrong type (a boolean is not a number), `used` outside `0..limit`, a unit or policy version mismatch, calls that do not add up to `used`, an unknown state, a time outside the billing period or a clock behind the last entry all return `SKIPPED_LEDGER` with no external call. The old three-key format is refused the same way, so an owner's existing budget file has to be recreated in the new format before the cloud fallback works again.
@@ -257,7 +257,7 @@ Windows work order (owner and the Windows agent):
 2. Copy the HOME root CA (`rootCA.pem`, SHA-256 `25:32:26:DD:…:C1:F7:BF:FA`) to a current-user-only path. Check that `*.hy.home.arpa` resolves to 192.168.0.13 (NRPT).
 3. Pull the helper files from the merged commit. Pull the `-a` credentials by scp into the current-user-only folder. Set no credential in argv or the environment.
 4. Allow only the helper command in each client's permission settings. Do not change sandbox or full-access settings beyond what the installed version supports for the four host names on 443.
-5. For an optional Firecrawl cloud fallback: put the cloud key in a file, and a budget file `{"account": "firecrawl-cloud:agents", "unit": "credits", "policy_version": "1.0.0", "period_start": "<billing cycle start, ISO 8601 with offset>", "period_end": "<next cycle start>", "limit": <this host's lease; both hosts together at most 50>, "used": 0, "exhausted": false, "calls": []}` (v18 ledger, T02). Pass `--cloud-credential-file`, `--cloud-budget-file` and `--public` only for public content.
+5. For an optional Firecrawl cloud fallback: put the cloud key in a file, and a budget file `{"account": "firecrawl-cloud:agents", "unit": "credits", "policy_version": "1.1.0", "period_start": "<billing cycle start, ISO 8601 with offset>", "period_end": "<next cycle start>", "limit": 25 (this host's lease, owner decision 2026-12-11), "used": 0, "exhausted": false, "calls": []}` (v18 ledger, T02). Pass `--cloud-credential-file`, `--cloud-budget-file` and `--public` only for public content.
 6. Run the 16-row checks above, one call per check, and report UTC, client version, consumer, operation, outcome and diagnostic id.
 
 ###### v19 native rows: Linux .13 Claude Code (2026-12-11)
@@ -269,6 +269,10 @@ v19 prompts 11 and 12. These are real calls made by a Claude Code session on Lin
 - Crawl4AI `crawl` (`https://example.com/`, `profile_id` `static`): two calls, both HTTP 504 `UNKNOWN_OUTCOME` at the 30 s gate deadline (gate log `59a4e0f4…` 30,326 ms and `29ddaaa2…` 30,032 ms). The first started a cold-pool browser at request time; the second reached that browser after 3 s and still did not finish, while the egress proxy allowed the page and Chromium's background connections. FAIL for this row; the cause (page load past the remaining time) goes to D-TUNE, and the 30 s deadline the owner kept is not raised. Not retried automatically.
 - Three earlier attempts were refused locally before sending (no CA file; payload keys `query` and `profile` instead of `q` and `profile_id`): helper validation, not service faults.
 - Codex on Linux .13 and both clients on Windows .22 stay `NOT_RUN`: they need their own native client, so the `codex-b` credential was not used from this session. The n8n rows wait for W3.
+
+###### Owner decision: agent Firecrawl leases (2026-12-11)
+
+The owner split the pooled 50 Firecrawl cloud credits of the four agents 25/25: Linux .13 (`claude-b`, `codex-b`) 25 and Windows .22 (`claude-a`, `codex-a`) 25. `search-provider-policy.json` 1.1.0 records them as `agents_host_leases`, the helper pins `POLICY_VERSION` 1.1.0, and a test keeps the leases within `agents_pooled`. Each host's budget file holds `limit` 25. No budget or cloud key file existed when the version moved (none on Linux .13), so no ledger was stranded. Cloud calls stay `NOT_READY` until the real account, allowance and billing period are verified.
 
 ###### Lifecycle Events
 

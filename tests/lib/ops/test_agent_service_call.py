@@ -572,11 +572,24 @@ class SearchProviderPolicy(unittest.TestCase):
         cap = self.policy["free_allowances"]["providers"]["firecrawl-cloud"][
             "account_cap"
         ]
-        assigned = {k: v for k, v in shares.items() if k not in ("unallocated", "rule")}
+        assigned = {
+            k: v
+            for k, v in shares.items()
+            if k not in ("unallocated", "rule", "agents_host_leases")
+        }
         self.assertEqual(
             {"hermes": 400, "openclaw": 200, "n8n": 150, "agents_pooled": 50}, assigned
         )
         self.assertEqual(cap, sum(assigned.values()) + shares["unallocated"])
+
+    def test_agent_host_leases_fit_the_pool(self):
+        # Owner 2026-12-11: 25/25 between Linux .13 and Windows .22, never copied.
+        shares = self.policy["allocations"]["firecrawl-cloud"]
+        leases = {
+            k: v for k, v in shares["agents_host_leases"].items() if isinstance(v, int)
+        }
+        self.assertEqual({"linux-192.168.0.13": 25, "windows-192.168.0.22": 25}, leases)
+        self.assertLessEqual(sum(leases.values()), shares["agents_pooled"])
 
 
 if __name__ == "__main__":
