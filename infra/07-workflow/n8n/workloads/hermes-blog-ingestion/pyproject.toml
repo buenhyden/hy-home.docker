@@ -4,7 +4,7 @@ version = "1.0.0"
 description = "Hermes candidate Outbox and Blog-data Gateway publisher"
 requires-python = ">=3.12"
 # Exact versions and hashes live in requirements.lock; install.py consumes only the lock.
-dependencies = ["cryptography>=44,<47"]
+dependencies = ["cryptography>=50.0.2,<51"]
 
 [tool.setuptools]
 packages = ["publisher"]

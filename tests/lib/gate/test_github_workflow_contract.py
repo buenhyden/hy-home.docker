@@ -123,6 +123,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_searxng_gate",
                 "tests.validation.test_firecrawl_stack",
                 "tests.validation.test_firecrawl_gate",
+                "tests.validation.test_firecrawl_metrics_proxy",
                 "tests.validation.test_mng_valkey_acl",
                 "tests.validation.test_redisinsight_rehearsal",
                 "tests.validation.test_datastore_observation_rehearsal",
@@ -177,14 +178,18 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_p02_oauth_native",
                 "tests.validation.test_p03_runner_boundaries",
                 "tests.validation.test_p03_runner_consumers",
+                "tests.validation.test_n8n_research_mail",
+                "tests.validation.test_n8n_gmail_cursor",
+                "tests.validation.test_n8n_general_mail",
+                "tests.validation.test_blog_receiver_signal",
                 "tests.validation.test_n8n_search_tools",
                 "tests.validation.test_p03_runner_isolation",
             ],
             arguments[1:boundary],
         )
         optional = arguments[boundary + 1 : -1]
-        # D-N8N added the isolated n8n search-tools import (32).
-        self.assertEqual(32, len(optional))
+        # D-N8N added the isolated n8n search-tools import.
+        self.assertEqual(42, len(optional))
         self.assertEqual(len(optional), len(set(optional)))
         self.assertTrue(
             all(scope.rsplit(".", 1)[0] in arguments[1:boundary] for scope in optional)
@@ -385,7 +390,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
         boundary = compose_arguments.index("--optional-runtime-skips")
         optional = compose_arguments[boundary + 1 : -1]
         self.assertNotIn(module, optional)
-        self.assertEqual(32, len(optional))
+        self.assertEqual(42, len(optional))
         # C07 (D-05): the wiki consumer tests left the Compose bundle for their
         # own leaf, required there with their native classes optional; C10 added
         # the isolated API-stub and runner classes (eight in all).
@@ -721,7 +726,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
                     ["git", "-C", str(root), "add", "scripts", ".github", "tests"],
                     check=True,
                 )
-                project = root / "projects/storybook/nextjs"
+                project = root / "labs/storybook/nextjs"
                 project.mkdir(parents=True)
                 for name in (
                     "package.json",
@@ -731,7 +736,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 ):
                     target = project / name
                     target.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(ROOT / "projects/storybook/nextjs" / name, target)
+                    shutil.copy2(ROOT / "labs/storybook/nextjs" / name, target)
                 command = [
                     "bash",
                     str(root / "scripts/validation/check-storybook-contract.sh"),
@@ -917,8 +922,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
         installers = [
             nodes[key]
             for key in selected
-            if nodes[key].argv
-            == ("run-npm", "ci", "--prefix", "projects/storybook/nextjs")
+            if nodes[key].argv == ("run-npm", "ci", "--prefix", "labs/storybook/nextjs")
         ]
         self.assertEqual(1, len(installers))
 

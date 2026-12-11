@@ -1,13 +1,13 @@
 ---
 title: "Application Authentication Integration Guide"
-version: "1.5.0"
+version: "1.7.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-10"
 layer: "operations"
 artifact_id: "GDE-0079"
 parent_ids:
@@ -428,13 +428,14 @@ TCP router는 두지 않는다.
 | `n8n` | n8n 자체 로그인과 API 인증(owner 결정 2026-11-09, `gateway-standard-chain@file`만 사용); 요청 본문은 `N8N_PAYLOAD_SIZE_MAX`로 제한 |
 | `keycloak`, `oauth2-proxy` | identity provider와 ForwardAuth 서비스 자체 |
 | `neo4j` | application 관리자 credential |
-| `storybook-mcp` | 자체 URL용 Keycloak bearer token(MCP resource server, SPEC-0219) |
 | `dashboard`(Traefik), `prometheus-api`, `searxng-api`, `qdrant-api` | Traefik basic auth(`prometheus-api`, `searxng-api`, `qdrant-api`는 `Authorization: Basic` 헤더가 있는 요청만 받고, 헤더 없는 요청은 SSO router로 간다. `qdrant-api`는 서버 B만 받고 Qdrant `api-key`도 필요하다. `searxng-api`는 `searxng-gate`로 가며 htpasswd 사용자 이름별 예산(분당 10회, burst 5, 동시 2)과 retry 없는 `gateway-machine-chain@file`을 쓴다(POL-0110-R12~R15)) |
 | `s3` | S3 SigV4 identity |
 | `hermes-blog-ingestion-webhook` | n8n 헤더 인증; `POST /webhook/hermes-blog-ingestion` 정확한 경로만, 출발지 `HERMES_WEBHOOK_SOURCE_IP`(서버 B `192.168.0.22/32`, SPEC-0276 TSK-0036) |
+| `blog-receiver-otlp` | Alloy `blog_receiver` 수신기의 Bearer(`blog_receiver_signal_token`, 수신기 전용, Hermes 토큰과 별개); `blog-receiver-otlp.<domain>`의 `POST /v1/metrics`만, 출발지 `HERMES_OTLP_SOURCE_IP`(서버 B의 수신기, Hermes와 같은 호스트) |
 | `hermes-otlp` | Alloy `hermes` 수신기의 Bearer(`hermes_otlp_token`); `hermes-otlp.<domain>`의 `POST /v1/traces`·`/v1/metrics`·`/v1/logs`만, 출발지 `HERMES_OTLP_SOURCE_IP`(서버 B Hermes) |
 | `blog-export-read`, `blog-export-ack`, `blog-attestation` | Blog-data Gateway 단일 범위 Bearer(`export_read`, `export_ack`, `attest`); 정확한 경로·메서드만, 출발지 `192.168.0.22/32`(Export)와 `192.168.0.13/32`(Attestation) |
 | `blog-attestation-read` | Blog-data Gateway Bearer(`attest` 범위 credential이 읽기도 겸함); `GET /v1/attestation-queue`와 `GET /v1/ingestions/{uuid}/request` 정확한 경로만, 출발지 `192.168.0.13/32` |
+| `blog-attestation-defer` | Blog-data Gateway Bearer(`attest`); `POST /v1/ingestions/{uuid}/deferrals` 정확한 경로만(SPEC-0167 재시도 미룸), 출발지 `192.168.0.13/32` |
 | `openclaw-otlp` | Alloy `openclaw` 수신기의 Bearer(`openclaw_otlp_token`); `POST /v1/traces`·`/v1/metrics`·`/v1/logs`만, 출발지 `192.168.0.22/32`(서버 B OpenClaw gateway) |
 | `crawl4ai-api` | `crawl4ai-gate`가 확인하는 소비자별 Bearer(SHA-256 목록, 폐기 가능); `POST /crawl`만, retry 없는 `gateway-machine-chain@file`(POL-0091-R26~R28) |
 | `firecrawl-api` | `firecrawl-gate`가 확인하는 소비자별 만료 Bearer(SHA-256 목록, 폐기 가능); v2 search·scrape·map·crawl과 자기 crawl 상태·취소만, retry 없는 `gateway-machine-chain@file`(POL-0113) |

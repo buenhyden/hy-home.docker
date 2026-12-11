@@ -481,7 +481,7 @@
         "audit",
         "--audit-level=high",
         "--prefix",
-        "projects/storybook/nextjs"
+        "labs/storybook/nextjs"
       ],
       "cwd": ".",
       "allowed_env_keys": [],
@@ -551,7 +551,7 @@
         "run",
         "build",
         "--prefix",
-        "projects/storybook/nextjs"
+        "labs/storybook/nextjs"
       ],
       "cwd": ".",
       "allowed_env_keys": [],
@@ -570,7 +570,7 @@
         "run",
         "lint",
         "--prefix",
-        "projects/storybook/nextjs"
+        "labs/storybook/nextjs"
       ],
       "cwd": ".",
       "allowed_env_keys": [],
@@ -589,7 +589,7 @@
         "run",
         "build-storybook",
         "--prefix",
-        "projects/storybook/nextjs"
+        "labs/storybook/nextjs"
       ],
       "cwd": ".",
       "allowed_env_keys": [],
@@ -608,7 +608,7 @@
         "run",
         "typecheck",
         "--prefix",
-        "projects/storybook/nextjs"
+        "labs/storybook/nextjs"
       ],
       "cwd": ".",
       "allowed_env_keys": [],
@@ -909,6 +909,7 @@
         "tests.validation.test_searxng_gate",
         "tests.validation.test_firecrawl_stack",
         "tests.validation.test_firecrawl_gate",
+        "tests.validation.test_firecrawl_metrics_proxy",
         "tests.validation.test_mng_valkey_acl",
         "tests.validation.test_redisinsight_rehearsal",
         "tests.validation.test_datastore_observation_rehearsal",
@@ -963,6 +964,10 @@
         "tests.validation.test_p02_oauth_native",
         "tests.validation.test_p03_runner_boundaries",
         "tests.validation.test_p03_runner_consumers",
+        "tests.validation.test_n8n_research_mail",
+        "tests.validation.test_n8n_gmail_cursor",
+        "tests.validation.test_n8n_general_mail",
+        "tests.validation.test_blog_receiver_signal",
         "tests.validation.test_n8n_search_tools",
         "tests.validation.test_p03_runner_isolation",
         "--optional-runtime-skips",
@@ -972,9 +977,19 @@
         "tests.validation.test_compose_baseline_gates.StalwartRehearsalTests",
         "tests.validation.test_compose_baseline_gates.SsoRehearsalTests",
         "tests.validation.test_compose_baseline_gates.SsoInterruptionCleanupNativeTests",
-        "tests.validation.test_compose_baseline_gates.StorybookIngressRehearsalTests",
         "tests.validation.test_compose_baseline_gates.ContainerThrottleAlertNativeTests",
         "tests.validation.test_crawl4ai_egress.Crawl4AIEgressRehearsalTests",
+        "tests.validation.test_n8n_research_mail.LedgerSql",
+        "tests.validation.test_n8n_research_mail.GatewayContract",
+        "tests.validation.test_n8n_research_mail.IsolatedImport",
+        "tests.validation.test_n8n_research_mail.RestoreFenceSql",
+        "tests.validation.test_n8n_research_mail.ConcurrentRunsSql",
+        "tests.validation.test_n8n_research_mail.DueAndReceiptSql",
+        "tests.validation.test_n8n_research_mail.GmailCandidateSql",
+        "tests.validation.test_n8n_research_mail.CursorAndGenerationSql",
+        "tests.validation.test_n8n_gmail_cursor.GmailCursorSql",
+        "tests.validation.test_n8n_general_mail.SharedAccountSql",
+        "tests.validation.test_n8n_general_mail.GeneralMailSql",
         "tests.validation.test_n8n_search_tools.IsolatedImport",
         "tests.validation.test_mng_valkey_acl.MngValkeyAclNativeTests",
         "tests.validation.test_mng_pg_init_sql.MngPgInitSqlTests",
@@ -1261,7 +1276,7 @@
         "run",
         "coverage",
         "--prefix",
-        "projects/storybook/nextjs"
+        "labs/storybook/nextjs"
       ],
       "cwd": ".",
       "allowed_env_keys": [],
@@ -1474,7 +1489,7 @@
         "run-npm",
         "ci",
         "--prefix",
-        "projects/storybook/nextjs"
+        "labs/storybook/nextjs"
       ],
       "cwd": ".",
       "allowed_env_keys": [],
@@ -2058,6 +2073,7 @@
           "tests/validation/test_searxng_gate.py",
           "tests/validation/test_firecrawl_stack.py",
           "tests/validation/test_firecrawl_gate.py",
+          "tests/validation/test_firecrawl_metrics_proxy.py",
           "tests/validation/test_openbao_tls_material.py",
           "tests/validation/test_opsflow_database_rehearsal.py",
           "tests/validation/test_p02_native_contracts.py",
@@ -2149,6 +2165,13 @@
           "tests/validation/test_wiki_dispatch.py",
           "scripts/validation/check-wiki-dispatch.py",
           "infra/07-workflow/n8n/workloads/wiki-dispatch/",
+          "tests/validation/test_n8n_research_mail.py",
+          "tests/validation/test_n8n_gmail_cursor.py",
+          "tests/validation/test_n8n_general_mail.py",
+          "infra/07-workflow/n8n/workloads/general-mail/ledger.sql",
+          "infra/07-workflow/n8n/workloads/research-mail/",
+          "tests/validation/test_blog_receiver_signal.py",
+          "infra/01-gateway/traefik/dynamic/blog-receiver-otlp.yml",
           "tests/validation/test_n8n_search_tools.py",
           "infra/07-workflow/n8n/workloads/search-tools/",
           "tests/validation/test_wiki_access.py",
@@ -2543,8 +2566,8 @@
       },
       {
         "prefixes": [
-          "projects/storybook/nextjs/package.json",
-          "projects/storybook/nextjs/packages/ui/package.json"
+          "labs/storybook/nextjs/package.json",
+          "labs/storybook/nextjs/packages/ui/package.json"
         ],
         "suites": [
           "document-contract"
@@ -2584,7 +2607,7 @@
       {
         "prefixes": [
           "package-lock.json",
-          "projects/storybook/nextjs/package-lock.json"
+          "labs/storybook/nextjs/package-lock.json"
         ],
         "root_gate_ids": [
           "ci.dependency-vulnerability-audit"
@@ -2592,7 +2615,7 @@
       },
       {
         "prefixes": [
-          "projects/storybook/nextjs/"
+          "labs/storybook/nextjs/"
         ],
         "root_gate_ids": [
           "ci.frontend-quality",

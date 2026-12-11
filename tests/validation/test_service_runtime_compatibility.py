@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import sqlite3
 import subprocess
 import tempfile
 import unittest
@@ -309,6 +310,59 @@ class RuntimeCompatibilityTests(unittest.TestCase):
             )
             self.assertNotEqual(0, result.returncode)
             self.assertFalse(stale.exists())
+
+    def test_gateway_backup_keeps_only_a_sound_copy(self):
+        # SPEC-0276 TSK-0044 W57: the Gateway's online backup is streamed into
+        # staging; a failed, empty or corrupt copy is dropped and fails the run,
+        # a stopped Gateway is skipped without failing it.
+        source = (
+            ROOT / "infra/09-platform-ops/restic/bin/hyhome-backup.sh"
+        ).read_text()
+        block = source[
+            source.index("# Blog ingestion Gateway") : source.index("# SeaweedFS:")
+        ]
+        summary = (
+            '{"integrity":"ok","reports":91,"exports":{"held":123},'
+            '"note":"free text never logged"}'
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            good = Path(directory) / "good.sqlite3"
+            with sqlite3.connect(good) as db:
+                db.execute("create table t(x)")
+            cases = {
+                "sound": (f"cat {good}; echo '{summary}' >&2", "true", 0, True),
+                "failed": ("return 1", "true", 1, False),
+                "corrupt": ("echo not-a-database", "true", 1, False),
+                "empty": ("true", "true", 1, False),
+                "stopped": ("return 1", "false", 0, False),
+            }
+            for name, (fake, up, code, kept) in cases.items():
+                with self.subTest(name):
+                    staging = Path(directory) / name
+                    staging.mkdir()
+                    (staging / "blog-ingestion.sqlite3").write_text("stale")
+                    script = (
+                        f"docker() {{ {fake}; }}\nrunning() {{ {up}; }}\n"
+                        + block
+                        + "exit $status\n"
+                    )
+                    result = subprocess.run(
+                        ["bash", "-c", script],
+                        env={**os.environ, "staging": str(staging), "status": "0"},
+                        capture_output=True,
+                        check=False,
+                    )
+                    self.assertEqual(code, result.returncode, result.stderr)
+                    self.assertEqual(
+                        kept, (staging / "blog-ingestion.sqlite3").exists()
+                    )
+                    # TSK-0044 v20: the nightly summary reaches the journal
+                    # with counts and integrity only, and nothing is left
+                    # beside the copy.
+                    logged = "integrity=ok reports=91 exports.held=123"
+                    self.assertEqual(name == "sound", logged in result.stdout.decode())
+                    self.assertNotIn(b"free text", result.stdout + result.stderr)
+                    self.assertFalse((staging / "blog-ingestion.summary").exists())
 
     def test_n8n_instances_and_runners_share_version_and_supported_timeout(self):
         services = compose("infra/07-workflow/n8n/docker-compose.yml")["services"]

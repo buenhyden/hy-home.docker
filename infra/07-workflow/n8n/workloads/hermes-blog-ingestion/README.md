@@ -1,13 +1,13 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.4.0"
+version: "1.10.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-04"
+updated: "2026-12-10"
 ---
 
 # Hermes 수집 전송 소스
@@ -41,18 +41,18 @@ updated: "2026-12-04"
 
 Hermes가 n8n Webhook에 직접 보고서를 제출하고, n8n Worker가 서버 A의 격리된 Blog-data 수집 Gateway에
 전달하는 경로의 소스입니다. Hermes와 research-report plugin은 서버 A에서 서버 B(native Windows)로 옮기며,
-attester와 Publisher는 서버 A에 남습니다(SPEC-0276 TSK-0036). plugin의 Windows 이식(저장소·지표·배포)은 별도 단계입니다.
+attester는 서버 A에 남습니다(SPEC-0276 TSK-0036). Publisher는 서버 A에 설치된 적이 없고 꺼져 있으며, `ingest`는 Hermes만 허용합니다(TSK-0053). Attester가 `publisher/` 모듈을 import하므로 이 폴더는 유지합니다. plugin 소스는 Hermes workspace로 옮길 예정이고(TSK-0053 C), 그때까지 이 저장소가 원본입니다.
 파일 기반 로컬 발행기와 영속 대기함은 직접 경로가 운영 검증될 때까지 복구 경로로
 보존합니다. Blog-data `dev` 커밋 `a6d0957ad380f179f73bdd2a60ff23792d53f7ae`의
 수집 API 계약과 합성 Fixture를 고정했고, Gateway 이미지는 원본 일일 보고서를 그대로 렌더링하는 Export(ADR-0097/ADR-0098)가 들어간
-Blog-data `dev` `bcefdc0c0bc4fced9c47d0624d6ca815ddbcaf48`(attestation/2, schema 5, 보고서 Export)에서 로컬 빌드합니다.
+Blog-data `dev` `b964d3142e2ed50558ec89a0d02cc401c06dc4fb`(attestation/2, schema 7, 보고서 Export, SPEC-0167 대기열 순번·deferral·`RESTORE_HOLD`·`route_producers`, 발송 목록과 `delivery_read` 범위, 고정 IPv4 `metrics.host`)에서 로컬 빌드합니다. schema 6→7 전환은 첫 기동에서 한 번 일어나며 되돌릴 수 없어, 스키마 6으로 되돌리는 롤백은 전환 전 백업을 새 데이터 디렉터리에 복원하고 `95320feb8f0022c34a7080497dca50e7acc82eb6` 이미지로 띄우는 것입니다(SPEC-0276 TSK-0053). `6a341ffbd1681423ecb56d96f08485fd723f2ed1`에서 이 핀으로 바뀐 것은 설정의 `metrics.host` 검사와 두 의존성 보안 갱신뿐이고 스키마는 7 그대로라, 이 핀의 롤백은 설정에서 `metrics`를 빼고 `6a341ffbd1` 이미지로 재생성하는 것입니다(IPv4 `metrics.host`는 이전 이미지가 거부함).
 Blog-data `main`은 이미지·배포 기준으로 쓰지 않습니다. 영속 수신 뒤에는 별도 호스트
 서명자가 Attestation을 제출하고, Windows B가 HTTPS로 Export를 가져가 ACK합니다.
 
 | 구분 | 상태 | 확인 범위 |
 | --- | --- | --- |
 | P11 소스·격리 구현 | 진행 중 | collector-issued receipt, 직접 제출 기록·Attester replay 결손은 `SPEC-0212-TSK-0050`의 local/owned-isolation 범위에서 검증한다. |
-| 생산자 인증 | BLOCKED | 추적 Publisher 공개키 저장소가 비어 있다. 이는 독립 Attester 또는 Gateway 수신 기록으로 해제되지 않으며 새 서명 경로를 만들지 않는다. |
+| 생산자 인증 | LIVE_APPLIED | Gateway `route_producers`가 route마다 생산자를 고정한다(TSK-0052 E11). 소스 기준 `ingest`는 Hermes만, Publisher는 꺼짐(TSK-0053, 운영 반영은 소유자 단계). Publisher 공개키 저장소는 비어 있고 새 서명 경로를 만들지 않는다. |
 | 수집 출처 결속 | SOURCE_READY | 새 제출은 실행·항목·URL·원본 해시가 결속된 collector receipt를 요구한다. Hermes 도구와 receipt가 같은 UID이므로 이는 감사 결속일 뿐 생산자 인증·독립 Attestation이 아니다. 플랫폼 Call-ID 연계와 raw 원본 보존/소유/만료는 외부 SDK·data owner 인계다. |
 | 계약·흐름 합성 검증 | PASS | 고정 계약·fixture와 합성 응답의 역사적/격리 범위다. 실제 기사 수집 또는 운영 수신을 뜻하지 않는다. |
 | Queue·Worker 역사 수용 | REUSE_ACCEPTED | SPEC-0204의 기록된 날짜·버전·소비자 범위에서만 Queue·일정·Worker 수용을 재사용한다. 이번 P11은 Queue/Worker 실행을 수행하지 않았으며 P12 종단 검증에 인계한다. |
@@ -60,12 +60,15 @@ Blog-data `main`은 이미지·배포 기준으로 쓰지 않습니다. 영속 �
 | Attestation·Export·ACK 일회용 E2E | PASS | 합성 서명·`ready` Export·Manifest/파일 해시·합성 ACK의 격리 범위다. |
 | 독립 Attester 운영 기록 | REUSE_ACCEPTED | `SPEC-0204-TSK-0022`의 날짜·대상·계정 범위에서 host Attester timer 기록을 재사용한다. 현재 재기동이나 키 변경을 뜻하지 않는다. |
 | Export 1.0 Windows ACK | REUSE_ACCEPTED | `SPEC-0204-TSK-0022`의 두 실제 ACK는 Export 1.0의 역사적 수용이다. |
-| Export 2.0 및 실제 Windows 수신 | TEST_RESIDUAL | 현재 선택은 `bcefdc0c0bc4fced9c47d0624d6ca815ddbcaf48`, schema 5다. 새 항목의 Windows B 수신·ACK·예약·복원은 이번에 실행하지 않는다. |
-| 서버 A 운영 배치와 실제 수집 | NOT_RUN | 이번 로컬 작업은 서비스·route·자격·Cron을 변경하지 않는다. 기존 운영 기록은 `SPEC-0204-TSK-0022`에 보존한다. |
+| Export 2.0 및 실제 Windows 수신 | TEST_RESIDUAL | 운영 선택은 위 Gateway 이미지, schema 6이다(TSK-0052 E11). schema 7은 격리 사본에서만 시험했다(TSK-0046). 새 항목의 Windows B 수신·ACK·예약·복원은 이번에 실행하지 않는다. |
+| 서버 A 운영 배치와 실제 수집 | LIVE_APPLIED | Gateway·Attester·Webhook route가 서버 A에서 운영 중이다(TSK-0052 E11, TSK-0044 E24, TSK-0047 E07). 이전 기록은 `SPEC-0204-TSK-0022`에 보존한다. |
 
 역사적 운영 기록은 `SPEC-0204-TSK-0022`가 보존하고, 현재 P11 소스·격리 증거와
 잔여 인계는 `SPEC-0212-TSK-0050`이 소유합니다. 다섯 경계(직접 토큰, Publisher
 서명, 독립 Attester, Gateway durable receipt, Windows ACK)는 서로 대신할 수 없습니다.
+위 표의 미실행 항목은 해당 검증 당시의 범위입니다. 후속 작업에는 2026-11-25의
+Export 2.0 ACK와 2026-12-05 Windows B 제출 기록이 있으며, 현재 운영 상태나 이
+변경의 배포를 증명하지는 않습니다.
 
 ###### Scope
 <!-- core-payload-level:4 -->
@@ -84,7 +87,7 @@ Blog-data `main`은 이미지·배포 기준으로 쓰지 않습니다. 영속 �
 <!-- core-payload-level:4 -->
 
 - [workflow.json](workflow.json): 인증 수신, 입력 선별, 내부 Gateway 전달과 영속 수신 응답 확인을 담은 비활성 흐름입니다.
-- [hermes-webhook.yml](../../../../01-gateway/traefik/dynamic/hermes-webhook.yml): Hermes Webhook 정확한 경로 하나만 SSO 없이 허용하는 Traefik 경로입니다. 2026-11-01 운영 디렉터리에 적용했습니다.
+- [hermes-webhook.yml](../../../../01-gateway/traefik/dynamic/hermes-webhook.yml): Hermes Webhook 정확한 경로 하나만 SSO 없이 허용하는 Traefik 경로입니다. 2026-11-01 운영 디렉터리에 적용했고, 2026-12-07부터 B의 주소에서 오는 요청만 허용합니다(TSK-0047 E07).
 - [blog-export.yml](../../../../01-gateway/traefik/dynamic/blog-export.yml): Windows B의 Export 조회·ACK와 서버 A 호스트의 Attestation 세 요청 형태만 허용하는 Traefik 경로입니다. 2026-11-01 운영 디렉터리에 적용했습니다.
 - [publisher/](publisher/README.md): 제한된 파일 읽기, 로컬 대기함과 전송 상태 처리입니다.
 - [tests/](tests/README.md): 합성 시험과 소스 경계 검증입니다.
@@ -97,13 +100,62 @@ Blog-data `main`은 이미지·배포 기준으로 쓰지 않습니다. 영속 �
 | --- | --- | --- | --- | --- |
 | `collect_research_source({item_id, source_url})` | Hermes 플러그인 | Hermes 에이전트 | 허용된 scheduler 실행에서 `receipt_id`, `source_url`, `fetched_at`, `body_sha256`, `collection_call_id`, `normalized_text`를 반환한다. | 실행 식별자가 없으면 네트워크 호출 전에 거부하고 같은 item의 다른 URL은 충돌로 거부한다. |
 | `submit_research_report` (도구 계약 v3) | Hermes 플러그인 | Hermes 에이전트 | `payload`, `report_path`, 선택 `source_receipts`만 받고 보고서를 먼저 저장한 뒤 Webhook에 제출한다. | 경로·크기·UTF-8·길이 위반은 `BLOCKED`로 거부하고 전송 실패는 같은 바이트로 최대 3회 재시도한다. |
-| n8n Webhook `POST /webhook/hermes-blog-ingestion` | Traefik 정확한 경로와 n8n | Hermes `submit_research_report`와 복구용 Publisher `dispatch` | `X-Hermes-Ingest-Token` headerAuth, 출발지 `192.168.0.13/32`, 본문 1 MiB, 분당 6회로 제한한다. | 재시도는 제출자만 하며 400·401·403·409·413·422는 다시 보내지 않고 404는 흐름 미게시 상태다. |
+| n8n Webhook `POST /webhook/hermes-blog-ingestion` | Traefik 정확한 경로와 n8n | Hermes `submit_research_report`와 복구용 Publisher `dispatch` | `X-Hermes-Ingest-Token` headerAuth, 출발지 `HERMES_WEBHOOK_SOURCE_IP`(서버 B `192.168.0.22/32`), 본문 1 MiB, 분당 6회로 제한한다. | 재시도는 제출자만 하며 400·401·403·409·413·422는 다시 보내지 않고 404는 흐름 미게시 상태다. |
 | Gateway `http://blog-ingestion:8787/v1/ingestions` | `blog-ingestion` Gateway | `n8n-worker` | `n8n_blog_ingest_net` 평문 HTTP와 `Authorization: Bearer` 수집 전용 Token을 쓰고 200·201 영속 수신을 반환한다. | 영속 수신 증거를 확인하기 전에는 성공을 반환하지 않으며 흐름에는 재시도가 없다. |
 | Attestation `POST /v1/ingestions/{id}/attestations`와 `GET /v1/attestation-queue` | `blog-ingestion` Gateway | `hermes-attester` 계정의 `attest-queue` | `blog-data-attestation/2` Ed25519 서명을 `attest`+`read` Token으로 제출한다. | 일시 실패는 6시간까지 재시도하고 409 `REPORT_QUARANTINED`는 건너뛰며 `rejected`가 있으면 종료 코드 1이다. |
 | Export 조회·ACK `https://blog-export.<DEFAULT_URL>` | `blog-ingestion` Gateway (`blog_export_net`) | Windows B 수신기 `scripts/ops/receive-hermes-exports.mjs` | Resource Export 2.0을 `export_read`·`export_ack` Bearer 토큰과 출발지 `<BLOG_EXPORT_RECEIVER_IP>/32`로 제공한다. | 수신기는 1.0 Manifest를 `UNSAFE_MANIFEST`로 거부하고 ACK 409는 `conflict`로 기록한다. |
 | `~/backups/metrics/hermes_research.prom` | Hermes 플러그인 | node-exporter textfile collector | 실행마다 원자 교체되는 0644 파일이며 label 값은 고정 enum뿐이다. | 지표 실패는 도구 결과를 바꾸지 않고 디렉터리가 없으면 쓰지 않는다. |
+| `~/backups/metrics/hermes_attester.prom` | `hermes-attester.service`의 `ExecStopPost=+` | node-exporter textfile collector | 실행마다 `hermes_attester_last_run_success`(1/0)와 `hermes_attester_last_run_timestamp_seconds`를 원자 교체하는 0644 파일이다. | 경보 `HermesAttesterFailing`(30분 연속 실패), `HermesAttesterNotRunning`(30분 넘게 기록 없음 또는 없음) |
+| Gateway `GET /metrics` `blog-ingestion-metrics:9464` | `blog-ingestion` Gateway(API와 분리된 listener) | Prometheus job `blog-ingestion`(`blog_ingestion_metrics_net`만) | producer 라벨만 붙은 `blog_ingestion_unattested_oldest_age_seconds`, `blog_ingestion_unacknowledged_required_export_oldest_age_seconds`, `blog_ingestion_deferred_reports`, `blog_ingestion_exports{state}`, `blog_ingestion_restore_hold`. 소유자가 `deploy/gateway-metrics.json`의 `metrics`(`10.250.58.2:9464`)를 운영 설정에 넣어야 켜지며, IPv4 주소 bind는 blog-data #1392 이후 이미지가 필요하다. | 경보 `BlogIngestionReportUnsigned`(받은 뒤 30분 미서명), `BlogIngestionExportUnacknowledged`(서명 뒤 30분 미ACK), `BlogIngestionMetricsDown`(10분 수집 실패) |
 | OTLP/HTTP `POST https://hermes-otlp.hy.home.arpa/v1/metrics` | Hermes 플러그인 | Alloy `hermes` 수신기 → Prometheus | 같은 네 series를 OTLP JSON(gauge, counter는 누적 단조 sum, 단위 없음)으로 `service.name=hermes-research`와 `Authorization: Bearer`(`secrets/hermes-otlp.token`)를 붙여 한 번 보낸다. | 토큰 파일이 없거나 비공개가 아니면 보내지 않으며 실패는 도구 결과를 바꾸지 않고 재시도·로그가 없다. |
 | Crawl4AI gate `POST https://crawl4ai.hy.home.arpa/crawl` | `crawl4ai-gate` | `collect_research_source`의 open-web 대체 수집 | 본문은 `{"urls": [url], "profile_id": "static"}`뿐이고 `Authorization: Bearer`(`secrets/crawl4ai-gate.token`)로 `crawl4ai-gate-result/1`을 받는다. | 재시도하지 않으며 gate 오류(`web-access-error/1`)나 `FAILED` 결과는 원래 직접 수집 실패로 보고한다. |
+
+플러그인은 실행별 수집 잠금 대기와 자식 프로세스의 직접·대체 수집에 같은 90초 예산을
+적용합니다. 남은 예산이 없으면 수집을 시작하지 않고, 자식이 시간 안에 끝나지 않으면
+종료·회수합니다. 잠금을 얻지 못하면 시도 횟수는 늘리지 않고, 기록 후 실패한 시도는
+원장에 남깁니다. 결과 크기와 원본 해시도 다시 검증합니다. 잠금 확인 주기와 프로세스
+생성·종료 등 운영체제 동작은 절대적인 전체 실행 시간 상한을 보장하지 않습니다.
+이 제한은 A Attester의 별도 DNS 조회에는 적용되지 않습니다. A Attester의 DNS는
+조회마다 별도 자식으로 최대 5초를 기다립니다. Windows Job의 실제 종료 동작은 별도
+네이티브 검증이 필요합니다.
+
+###### 이메일 소비자 격리 설계와 합성 검증
+<!-- core-payload-level:4 -->
+
+이 설계는 기존 수집 workflow와 분리된 비활성 소비자를 위한 제안입니다. Gateway의
+영속 수신과 독립 Vault ACK가 같은 `job_id`, `run_id`, `source_sha256`에 결속된
+경우만 발송 후보로 삼습니다. 보고서 단위 ACK와 증거 형식은 합성 모델의 가정이며
+Blog-data의 버전 있는 읽기 전용 증거 계약과 여러 Export의 ACK 충족 기준은 미확정입니다.
+이 계약 없이는 실제 후보를 생성하거나 활성화하지 않습니다.
+
+합의에 앞선 합성 판정은 필수 보고서 Export와 발송 본문에서 사용하는 참고 Export의
+ID 집합을 별도로 받습니다. 성공적으로 완료된 조회에서 필수 ACK가 빠지면 `waiting`,
+명시적 보류는 `held`, 식별자·해시 또는 중복 증거 충돌은 `conflict`, 필수 목록이나
+조회·보류 상태를 확인할 수 없으면 `unobserved`로 구분합니다. 필수 항목이 모두 일치할
+때만 합성 `ready`입니다. 보고서 원본 SHA와 각 Export의 파일 SHA는 서로 다른 값입니다.
+상태 우선순위, 필수 목록의 발급자, 증거 인증·최신성과 조회의 완전성은 Blog-data와
+합의해야 합니다. 이 판정 함수는 버전별 필수 목록을 모의한 합성 예약 경로에만
+연결됩니다. 기존 단일 ACK 시험은 별도로 남으며 실제 발송 허용 판정이나 실서비스
+API가 아닙니다.
+
+Windows Vault의 연월별 경로는 수신기 내부 경로이며 Export 형식 변경이 아닙니다.
+`export_read`와 `export_ack`를 분리하고 현재 사용자 범위 DPAPI를 유지합니다. 예약
+실행 계정을 바꿀 때는 새 계정의 복호화 가능성을 Windows에서 별도로 확인해야 합니다.
+
+독립 발송 원장은 동일 발송 키의 원자적 claim과 발송 전 영속 예약을 보장하고,
+원문 SHA와 발송 본문 SHA를 따로 보존합니다. 발송 수락 뒤 ACK 실패, 응답 유실,
+중단 또는 복원 중 불명확한 결과는 `unknown`으로 격리해 자동 재발송하지 않습니다.
+복원 전에 이전 발송자의 종료를 외부에서 확인해야 하며 원장만으로 이를 증명하지
+않습니다. 발송 예약 이전의 오래된 백업에는 발송 이력이 없으므로, 복원 시에는
+롤백되지 않는 외부 이력과 대조하기 전까지 재개하지 않습니다. 합성 모델은 이
+외부 대조나 발송자 차단을 구현하지 않습니다. 수신처는 별도 승인된 고정 route로만 정하고 원문·모델·Gateway 응답에서
+가져오지 않습니다. 기존 DEV notifier의 DB·자격·노드를 전용하지 않습니다.
+
+`tests/email_consumer_model.py`와 시험은 임시 SQLite와 가짜 발송 대상만 쓰는 합성
+모델입니다. 실제 Gateway/Windows ACK, n8n Worker 권한·peer 거부, Gmail 권한·배달,
+운영 복원이나 정확히 한 번의 외부 배달을 증명하지 않습니다. 연구 데이터 소유자,
+독립 QA, 저장소·권한·고정 route와 실제 연결은 별도 결정과 검증이 필요합니다.
+두 합성 입력의 값 일치도 ACK 발급자의 독립성이나 인증을 증명하지 않습니다.
 
 ###### 운영자 파일
 <!-- core-payload-level:4 -->
@@ -120,8 +172,12 @@ Hermes는 새 토큰 파일 두 개를 준비해야 합니다.
 | `config/research-webhook-allowed-cidrs` | Webhook 목적지 주소 정책(기존) | 기존과 같음 | 제출하지 않음 |
 
 토큰 파일은 한 줄이며 4 KiB 이하입니다. Windows에서 상속된 다른 계정 읽기 권한
-(예: `CodexSandboxUsers`)이 남아 있으면 비공개가 아니므로 쓰지 않습니다. gate 주소는
-`CRAWL4AI_GATE_URL`(HTTPS만)로 바꿀 수 있습니다. 대체 수집은 예전 loopback 호출과 같은
+(예: `CodexSandboxUsers`)이 남아 있으면 비공개가 아니므로 쓰지 않습니다. 게이트 주소는
+`https://crawl4ai.hy.home.arpa/crawl`로 고정합니다. 기존
+`CRAWL4AI_GATE_URL`이 비어 있거나 이 주소와 정확히 같으면 기본 동작을 유지하며,
+다른 값은 토큰을 읽기 전에 거부합니다. 변경된 주소를 사용하던 Windows 설정은 배포
+전에 확인해야 합니다. 이 주소 제한은 DNS나 CA 설정 변경까지 방어하지 않습니다.
+대체 수집은 예전 loopback 호출과 같은
 대기(`domcontentloaded`, cache bypass)인 `static` profile을 쓰며 페이지 제한은 gate의 20초입니다.
 예전 `127.0.0.1:11235`와 `.env`의 `CRAWL4AI_API_TOKEN`은 더 읽지 않습니다.
 
@@ -197,8 +253,12 @@ legacy/mixed Attester 기록은 자동 재전송하지 않습니다. 같은 UID�
 <!-- core-payload-level:4 -->
 
 `ingestion-v1` 필드는 바뀌지 않고 의미만 정해집니다. `source_text`는 에이전트가
-확정한 전체 일일 보고서 Markdown의 정확한 UTF-8 바이트이고 `source_sha256`은 그
-바이트의 SHA-256입니다. 플러그인은 개행·Unicode 정규화를 하지 않습니다. `source_ref`는
+확정한 전체 일일 보고서 Markdown의 UTF-8 바이트에서 CRLF만 LF로 바꾼 바이트이고
+`source_sha256`은 그 바이트의 SHA-256입니다(ADR-0060 1.1.0, 플러그인 0.4.7부터).
+단독 CR은 그대로 두며 다른 개행·Unicode 정규화는 하지 않습니다. 이 변환은 새로
+확정된 보고서를 처음 저장·제출할 때만 하며, 이미 저장된 사본(재시도 경로)·Outbox·
+receipt·Export·ACK는 다시 정규화하거나 해시하지 않습니다. 에이전트의 원본 파일도
+바꾸지 않습니다. `source_ref`는
 `hermes-source-set:<receipt 집합 정본 JSON의 SHA-256>`으로 유지되며, 그 JSON 바이트는
 실행별 비공개 기록 `source-set.json`으로 남아 Source Receipt 검증과 증거를 잇습니다.
 0.3.0까지는 이 receipt 집합 JSON이 `source_text`였고, Blog-data ADR-0097은 이를 원본
@@ -336,10 +396,9 @@ Hermes(호스트) ─HTTPS─▶ Traefik 정확한 경로 ─▶ n8n ─Queue─
 - 진입: 기존 `n8n` 라우터와 SSO는 그대로 둡니다. [운영 경로](../../../../01-gateway/traefik/dynamic/hermes-webhook.yml)는
   `Host` + 정확한 `Path(/webhook/hermes-blog-ingestion)` + `POST`만 일치시키고,
   출발지 `HERMES_WEBHOOK_SOURCE_IP`(서버 B `192.168.0.22/32`; Hermes는 native Windows로 이전, SPEC-0276
-  TSK-0036)와 전환 확인 전까지 `HOST_LAN_BIND_IP`(`192.168.0.13/32`), 본문 1 MiB, 분당 6회로 제한합니다. 운영 Traefik 접근
-  기록에서 호스트 프로세스가 `192.168.0.13:443`으로 보낸 요청은 `192.168.0.13`으로
-  보였고 LAN 클라이언트는 자기 주소를 유지합니다. 이 값은 A의 모든 호스트 프로세스를
-  뜻하며, `edge_net` 컨테이너는 n8n 컨테이너에 직접 닿을 수 있으므로 실제 인증
+  TSK-0036)만 허용하고(A의 과도기 허용은 HERMES-MOVE-H01에서 제거, SPEC-0276 TSK-0047), 본문 1 MiB, 분당 6회로 제한합니다. Traefik은 LAN
+  클라이언트의 자기 주소를 봅니다. Hermes, OpenClaw, blog-data가 모두 `192.168.0.22`에서
+  보내고 `edge_net` 컨테이너는 n8n 컨테이너에 직접 닿을 수 있으므로 실제 인증
   경계는 출발지 제한이 아니라 n8n `headerAuth`입니다. 같은
   경로의 GET, 다른 Webhook 경로, n8n 화면은 SSO 라우터로, LAN 출발지는 403으로
   남습니다. `/webhook/*` 전체를 열지 않습니다. 운영 `dynamic/` 반영은 승인 단위입니다.
@@ -404,14 +463,24 @@ python3 -I -m publisher.cli attest-queue \
 
 - 원본 가져오기는 SSRF 방어를 거칩니다. https만, 사용자 정보와 홈 영역 이름 금지,
   해석된 주소가 모두 전역 라우팅 가능해야 하며 검증한 IP로만 연결합니다. 크기 2 MiB,
-  리다이렉트 5회, 전체 20초로 제한하고 끌 수 있는 스위치는 없습니다.
+  리다이렉트 5회와 HTTP 입출력 20초를 적용하고 끌 수 있는 스위치는 없습니다.
+  Linux Attester의 DNS 자식은 조회당 5초로 제한하고 실패를 일시적인 `dns`로
+  처리합니다. DNS는 HTTP 기한의 잔여 시간과 결속하지 않으므로 마지막 조회가
+  기한을 최대 5초 넘길 수 있고 프로세스 생성·종료·회수는 OS 조건에 좌우됩니다.
+  한 조회의 주소가 128개 또는 응답이 16 KiB를 넘으면 전체 조회를 거부합니다.
+  IPv4·IPv6 멀티캐스트도 직접 주소, DNS 응답과 리다이렉트에서 거부합니다.
 - 검사는 필수 필드, `source_quotes` 1~3개(정규화 후 20자 이상)가 페이지 본문에 있는지,
   제목·본문의 숫자와 고유명이 원본에 있는지입니다. 하나라도 실패한 항목은 `held`
   (`SOURCE_UNVERIFIED`)이며 승인되지 않은 작업은 항목 전부가 보류됩니다.
 - 일시 실패(통신·5xx 등)는 최초 시도 후 6시간까지 다음 실행에서 재시도하고 그 뒤
   미확인으로 확정합니다. 서명한 본문은 전송 전에 저장하므로 응답을 잃어도 같은
-  바이트를 다시 보내며 Gateway는 200 중복으로 응답합니다. 격리된 보고서(409
-  `REPORT_QUARANTINED`)는 건너뜁니다.
+  바이트를 다시 보내며 Gateway는 200 중복으로 응답합니다. 격리된 보고서는 상태가
+  409이고 본문의 JSON 객체가 `{"error":"REPORT_QUARANTINED"}`와 같은 경우에만 건너뜁니다. 이는 고정
+  응답 스키마 기준이며 실제 운영 Gateway의 해당 응답은 별도 확인이 필요합니다.
+- 대기열은 실행마다 처음부터 최대 10페이지를 읽습니다. 앞쪽의 로컬 종결 항목이
+  계속 남으면 뒤의 보고서가 밀릴 수 있고, 격리 해제된 항목의 로컬 `skipped` 상태도
+  자동으로 해제되지 않습니다. 안정적인 순번·종결 처리·재시도·격리 해제와 복원
+  계약은 Blog-data와 정해야 합니다. 현재 페이지 커서를 장기 저장하지 않습니다.
 - 증거(항목별 결과·코드·응답 SHA-256·확인 시각)는 보고서마다 `--evidence-dir`에,
   진행 상태는 `--state-dir`에 0600 파일로 둡니다.
 - 실행 단위는 `deploy/hermes-attester.service`(oneshot)와 `.timer`입니다. 비밀은
@@ -592,7 +661,7 @@ Runner를 거쳐 가짜 Gateway의 `201`·합성 영속 수신을 확인했습�
 바꾸지 않습니다. 인증·인증서·시간 초과의 합성 분류는 실제 통신 시험과 구분합니다.
 
 `dispatch` 출력은 결과별 개수와 거부 이유 코드별 개수를 담습니다. 이를 기존
-관측 체계에 연결하는 일과 가장 오래된 대기 시간 지표는 설계만 있습니다. 보고서 식별자·제목·본문·비밀값을
+관측 체계에 연결하는 일은 설계만 있습니다. 가장 오래된 미서명·미ACK 대기 시간은 Gateway 자체 지표로 수집합니다(위 인터페이스 표). 보고서 식별자·제목·본문·비밀값을
 지표 표지로 사용하지 않습니다. 알림 기준은 운영 주기 확인과 승인 후 정합니다.
 조회 전용 후속 도구는 안정적인 HTTP 전송 후 별도 설계로 진행합니다.
 

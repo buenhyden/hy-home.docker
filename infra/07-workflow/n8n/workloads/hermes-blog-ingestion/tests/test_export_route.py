@@ -48,12 +48,13 @@ class ExportRouteTests(unittest.TestCase):
         for name in names:
             self.assertEqual(f"${{{name}", str(environment[name])[: len(name) + 2])
 
-    def test_exactly_four_routes_to_the_gateway_over_tls(self):
+    def test_exactly_five_routes_to_the_gateway_over_tls(self):
         self.assertEqual(
             {
                 "blog-export-read",
                 "blog-export-ack",
                 "blog-attestation",
+                "blog-attestation-defer",
                 "blog-attestation-read",
             },
             set(self.routers),

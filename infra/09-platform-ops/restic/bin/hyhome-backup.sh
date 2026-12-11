@@ -218,6 +218,55 @@ fi
 
 "${compose[@]}" run --rm --no-deps backup-sqlite-export || status=1
 
+# Blog ingestion Gateway: the Gateway's own online backup (RUN-0053 row 65)
+# into a private folder in the container's tmpfs, streamed out; the host opens
+# the copy read-only for an integrity check. A stopped Gateway is skipped; a
+# failed, empty or corrupt copy is dropped and fails the run (SPEC-0276 W57).
+# The command's JSON summary travels on stderr, apart from the copy on stdout,
+# and a sound run logs only its integer counts and integrity (TSK-0044 v20).
+rm -f "$staging/blog-ingestion.sqlite3" "$staging/blog-ingestion.summary"
+if running blog-ingestion; then
+    if ! docker exec blog-ingestion sh -ec \
+        'd="$(mktemp -d)"; trap "rm -rf \"$d\"" EXIT
+         timeout 300 node scripts/ops/ingestion-gateway.mjs backup \
+             --config /run/config.json --output "$d/b.sqlite3" >&2
+         cat "$d/b.sqlite3"' >"$staging/blog-ingestion.sqlite3" \
+        2>"$staging/blog-ingestion.summary" ||
+        [[ ! -s "$staging/blog-ingestion.sqlite3" ]] ||
+        ! python3 -c 'import sqlite3, sys
+db = sqlite3.connect("file:" + sys.argv[1] + "?mode=ro", uri=True)
+sys.exit(db.execute("pragma integrity_check").fetchone()[0] != "ok")' \
+            "$staging/blog-ingestion.sqlite3" 2>/dev/null; then
+        echo "blog-ingestion Gateway backup failed; copy dropped" >&2
+        rm -f "$staging/blog-ingestion.sqlite3"
+        status=1
+    else
+        python3 - "$staging/blog-ingestion.summary" <<'PY' || true
+import json, sys
+def flat(value, prefix=""):
+    for key, item in value.items():
+        name = prefix + str(key)
+        if isinstance(item, dict):
+            yield from flat(item, name + ".")
+        elif isinstance(item, int) and not isinstance(item, bool):
+            yield f"{name}={item}"
+        elif name == "integrity" and item == "ok":
+            yield "integrity=ok"
+for line in reversed(open(sys.argv[1], encoding="utf-8").read().splitlines()):
+    try:
+        summary = json.loads(line)
+    except ValueError:
+        continue
+    if isinstance(summary, dict):
+        print("blog-ingestion Gateway backup summary:", " ".join(flat(summary)))
+        break
+PY
+    fi
+    rm -f "$staging/blog-ingestion.summary"
+else
+    echo "blog-ingestion not running: Gateway backup skipped"
+fi
+
 # SeaweedFS: needles are append-only, so filer metadata saved before Restic
 # reads the volume files refers to bytes the snapshot contains, except objects
 # overwritten or deleted inside the Restic window (RUN-0024). Vacuum, which

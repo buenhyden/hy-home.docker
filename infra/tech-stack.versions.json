@@ -153,7 +153,7 @@
       "images": [
         "valkey/valkey:9.1.2-alpine",
         "valkey/valkey:9.1.3-alpine@sha256:bf09d58e96d6b4524a15396b65b242bbe18beebbcc15a04d8ee75ddac62fae0b",
-        "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742"
+        "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a"
       ],
       "compose_files": [
         "infra/04-data/dev-db/docker-compose.yml",
@@ -166,19 +166,19 @@
         {
           "compose_file": "infra/04-data/dev-db/docker-compose.yml",
           "images": [
-            "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742"
+            "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a"
           ]
         },
         {
           "compose_file": "infra/04-data/mng-db/docker-compose.yml",
           "images": [
-            "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742"
+            "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a"
           ]
         },
         {
           "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
           "images": [
-            "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742"
+            "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a"
           ]
         },
         {
@@ -299,7 +299,7 @@
         "hy/loki": "local-custom"
       },
       "images": [
-        "hy/loki:3.7.10-seaweedfs"
+        "hy/loki:3.7.11-seaweedfs"
       ],
       "compose_files": [
         "infra/06-observability/docker-compose.yml"
@@ -308,7 +308,7 @@
         {
           "compose_file": "infra/06-observability/docker-compose.yml",
           "images": [
-            "hy/loki:3.7.10-seaweedfs"
+            "hy/loki:3.7.11-seaweedfs"
           ]
         }
       ]
@@ -388,8 +388,8 @@
         "n8nio/runners": "external"
       },
       "images": [
-        "hyhome/n8n:2.49.7-local",
-        "n8nio/runners:2.49.7@sha256:be8031ab2badedb7af0ceb68ea46ac5317bb941c06f97b3f0e9bc3bc2b67050e"
+        "hyhome/n8n:3.4.4-local",
+        "n8nio/runners:3.4.4@sha256:0846ef45c5d45fb24d75cc30d501c50b6d4afbbc1acbb29d3c6ae73e091e1981"
       ],
       "compose_files": [
         "infra/07-workflow/n8n/docker-compose.yml"
@@ -398,13 +398,13 @@
         {
           "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
           "images": [
-            "hyhome/n8n:2.49.7-local"
+            "hyhome/n8n:3.4.4-local"
           ]
         },
         {
           "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
           "images": [
-            "n8nio/runners:2.49.7@sha256:be8031ab2badedb7af0ceb68ea46ac5317bb941c06f97b3f0e9bc3bc2b67050e"
+            "n8nio/runners:3.4.4@sha256:0846ef45c5d45fb24d75cc30d501c50b6d4afbbc1acbb29d3c6ae73e091e1981"
           ]
         }
       ]
@@ -439,7 +439,7 @@
         "amir20/dozzle": "external"
       },
       "images": [
-        "amir20/dozzle:v11.5.0@sha256:74600d62dd73a72a5d36fbd0c98af649203df921d74310b7ed383ef63392358e"
+        "amir20/dozzle:v11.6.0@sha256:1c9b6b9f6b020482ad79059733b78105dd4e66e349fe451e00e140e20462fc8c"
       ],
       "compose_files": [
         "infra/06-observability/dozzle/docker-compose.yml"
@@ -448,7 +448,7 @@
         {
           "compose_file": "infra/06-observability/dozzle/docker-compose.yml",
           "images": [
-            "amir20/dozzle:v11.5.0@sha256:74600d62dd73a72a5d36fbd0c98af649203df921d74310b7ed383ef63392358e"
+            "amir20/dozzle:v11.6.0@sha256:1c9b6b9f6b020482ad79059733b78105dd4e66e349fe451e00e140e20462fc8c"
           ]
         }
       ]
@@ -571,7 +571,7 @@
         "axllent/mailpit": "external"
       },
       "images": [
-        "axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e"
+        "axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d"
       ],
       "compose_files": [
         "infra/11-quality/mailpit/docker-compose.yml"
@@ -580,7 +580,7 @@
         {
           "compose_file": "infra/11-quality/mailpit/docker-compose.yml",
           "images": [
-            "axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e"
+            "axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d"
           ]
         }
       ]
@@ -593,7 +593,7 @@
         "qdrant/qdrant": "external"
       },
       "images": [
-        "qdrant/qdrant:v1.20.2-unprivileged@sha256:f60765106f26981dabc593d88fe4d0c8138893442c7c59d62257390891b65277"
+        "qdrant/qdrant:v1.20.3-unprivileged@sha256:0a1e0b01002a7d5d4f5f4d8a6e04ab2df7ae42f796ff1483e2dfc4b8c2aa0dc3"
       ],
       "compose_files": [
         "infra/04-data/qdrant/docker-compose.yml"
@@ -602,7 +602,7 @@
         {
           "compose_file": "infra/04-data/qdrant/docker-compose.yml",
           "images": [
-            "qdrant/qdrant:v1.20.2-unprivileged@sha256:f60765106f26981dabc593d88fe4d0c8138893442c7c59d62257390891b65277"
+            "qdrant/qdrant:v1.20.3-unprivileged@sha256:0a1e0b01002a7d5d4f5f4d8a6e04ab2df7ae42f796ff1483e2dfc4b8c2aa0dc3"
           ]
         }
       ]
@@ -615,7 +615,7 @@
         "grafana/pyroscope": "external"
       },
       "images": [
-        "grafana/pyroscope:2.4.4@sha256:288da0b9b73193b5aee0843b6f1f5d033ee697d4afa280efb95de338d1409870"
+        "grafana/pyroscope:2.5.1@sha256:ffa320ec820b7d0b3c4f043d50c322172a7efad3c66a2eb3e2b3d18b9f58ecbd"
       ],
       "compose_files": [
         "infra/06-observability/docker-compose.yml"
@@ -624,7 +624,7 @@
         {
           "compose_file": "infra/06-observability/docker-compose.yml",
           "images": [
-            "grafana/pyroscope:2.4.4@sha256:288da0b9b73193b5aee0843b6f1f5d033ee697d4afa280efb95de338d1409870"
+            "grafana/pyroscope:2.5.1@sha256:ffa320ec820b7d0b3c4f043d50c322172a7efad3c66a2eb3e2b3d18b9f58ecbd"
           ]
         }
       ]
@@ -917,7 +917,7 @@
       },
       "images": [
         "danielqsj/kafka-exporter:v1.10.0",
-        "danielqsj/kafka-exporter:v1.11.0@sha256:54d4296c5b8ce01232f6762e06cbc3eec25887c0b5c5940ccb9e891ac7fc51d8"
+        "danielqsj/kafka-exporter:v1.12.0@sha256:c3e9a1ee6bdaea3f912e59d6faf2acde71264fa6182823bdd4626dd67fbc3451"
       ],
       "compose_files": [
         "infra/05-messaging/kafka/docker-compose.yml",
@@ -927,7 +927,7 @@
         {
           "compose_file": "infra/05-messaging/kafka/docker-compose.yml",
           "images": [
-            "danielqsj/kafka-exporter:v1.11.0@sha256:54d4296c5b8ce01232f6762e06cbc3eec25887c0b5c5940ccb9e891ac7fc51d8"
+            "danielqsj/kafka-exporter:v1.12.0@sha256:c3e9a1ee6bdaea3f912e59d6faf2acde71264fa6182823bdd4626dd67fbc3451"
           ]
         },
         {
@@ -1056,7 +1056,7 @@
         "neo4j": "external"
       },
       "images": [
-        "neo4j:5.26.34-community@sha256:2c48628bc28c68d7e2787f76262dfc9d7c21a8f7f290e30da901c489aa7fe50d"
+        "neo4j:5.26.34-community@sha256:0bf0ec1c55ca60ea3841fe33615921909b3dd355cd77c1f37ef121fb7192cc88"
       ],
       "compose_files": [
         "infra/04-data/neo4j/docker-compose.yml"
@@ -1065,7 +1065,7 @@
         {
           "compose_file": "infra/04-data/neo4j/docker-compose.yml",
           "images": [
-            "neo4j:5.26.34-community@sha256:2c48628bc28c68d7e2787f76262dfc9d7c21a8f7f290e30da901c489aa7fe50d"
+            "neo4j:5.26.34-community@sha256:0bf0ec1c55ca60ea3841fe33615921909b3dd355cd77c1f37ef121fb7192cc88"
           ]
         }
       ]
@@ -1181,7 +1181,7 @@
         "registry": "external"
       },
       "images": [
-        "registry:3.1.2@sha256:82f6ff4a7f982960c8aa51617fea3aabc485df6e55cce80d22deb1de36f1bc3c"
+        "registry:3.1.3@sha256:29172d09b5bc18e830ee72cb587f969766f6305b479daacab52575e1bbc27469"
       ],
       "compose_files": [
         "infra/09-platform-ops/registry/docker-compose.yml"
@@ -1190,7 +1190,7 @@
         {
           "compose_file": "infra/09-platform-ops/registry/docker-compose.yml",
           "images": [
-            "registry:3.1.2@sha256:82f6ff4a7f982960c8aa51617fea3aabc485df6e55cce80d22deb1de36f1bc3c"
+            "registry:3.1.3@sha256:29172d09b5bc18e830ee72cb587f969766f6305b479daacab52575e1bbc27469"
           ]
         }
       ]
@@ -1672,7 +1672,7 @@
         "hy-home/dev-pg": "local-custom"
       },
       "images": [
-        "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1"
+        "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1"
       ],
       "compose_files": [
         "infra/04-data/dev-db/docker-compose.yml"
@@ -1681,7 +1681,7 @@
         {
           "compose_file": "infra/04-data/dev-db/docker-compose.yml",
           "images": [
-            "hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1"
+            "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1"
           ]
         }
       ]
@@ -1694,16 +1694,16 @@
         "hy-home/storybook": "local-custom"
       },
       "images": [
-        "hy-home/storybook:6c63490790d65337847fb0e47eb9a806070783f0"
+        "hy-home/storybook:9cf347278cdb4348379a99748e3d03979b93fa06"
       ],
       "compose_files": [
-        "infra/13-experience/storybook/docker-compose.yml"
+        "labs/storybook/docker-compose.yml"
       ],
       "sources": [
         {
-          "compose_file": "infra/13-experience/storybook/docker-compose.yml",
+          "compose_file": "labs/storybook/docker-compose.yml",
           "images": [
-            "hy-home/storybook:6c63490790d65337847fb0e47eb9a806070783f0"
+            "hy-home/storybook:9cf347278cdb4348379a99748e3d03979b93fa06"
           ]
         }
       ]
@@ -1716,16 +1716,16 @@
         "hy-home/storybook-mcp": "local-custom"
       },
       "images": [
-        "hy-home/storybook-mcp:6c63490790d65337847fb0e47eb9a806070783f0"
+        "hy-home/storybook-mcp:9cf347278cdb4348379a99748e3d03979b93fa06"
       ],
       "compose_files": [
-        "infra/13-experience/storybook/docker-compose.yml"
+        "labs/storybook/docker-compose.yml"
       ],
       "sources": [
         {
-          "compose_file": "infra/13-experience/storybook/docker-compose.yml",
+          "compose_file": "labs/storybook/docker-compose.yml",
           "images": [
-            "hy-home/storybook-mcp:6c63490790d65337847fb0e47eb9a806070783f0"
+            "hy-home/storybook-mcp:9cf347278cdb4348379a99748e3d03979b93fa06"
           ]
         }
       ]
@@ -1760,7 +1760,7 @@
         "hy-home/blog-ingestion": "local-custom"
       },
       "images": [
-        "hy-home/blog-ingestion:bcefdc0c0bc4fced9c47d0624d6ca815ddbcaf48"
+        "hy-home/blog-ingestion:b964d3142e2ed50558ec89a0d02cc401c06dc4fb"
       ],
       "compose_files": [
         "infra/07-workflow/n8n/docker-compose.yml"
@@ -1769,7 +1769,7 @@
         {
           "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
           "images": [
-            "hy-home/blog-ingestion:bcefdc0c0bc4fced9c47d0624d6ca815ddbcaf48"
+            "hy-home/blog-ingestion:b964d3142e2ed50558ec89a0d02cc401c06dc4fb"
           ]
         }
       ]
@@ -1782,7 +1782,7 @@
         "n8nio/n8n-sandbox-service-api": "external"
       },
       "images": [
-        "n8nio/n8n-sandbox-service-api:1.16.0@sha256:334724118cbc5235a73a69efa71cde50f85d1ac3b72c16785dd930d500d00a32"
+        "n8nio/n8n-sandbox-service-api:1.17.0@sha256:0c94af9268ae39733de2f384c2cd2b40b39f04ed2fbbcbb3db3894c23aba1f7e"
       ],
       "compose_files": [
         "infra/07-workflow/n8n/docker-compose.yml"
@@ -1791,7 +1791,7 @@
         {
           "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
           "images": [
-            "n8nio/n8n-sandbox-service-api:1.16.0@sha256:334724118cbc5235a73a69efa71cde50f85d1ac3b72c16785dd930d500d00a32"
+            "n8nio/n8n-sandbox-service-api:1.17.0@sha256:0c94af9268ae39733de2f384c2cd2b40b39f04ed2fbbcbb3db3894c23aba1f7e"
           ]
         }
       ]
@@ -1804,7 +1804,7 @@
         "n8nio/n8n-sandbox-service-runner-dind": "external"
       },
       "images": [
-        "n8nio/n8n-sandbox-service-runner-dind:1.16.0@sha256:e03ae162f9503d8c68180a1dc0539f82ba425a5d79d033e45d90f350cd6ca732"
+        "n8nio/n8n-sandbox-service-runner-dind:1.17.0@sha256:529655d68d9adc072d12c3b0d45ed5b171af515f49a6400d8cfbb9ca4872c8ed"
       ],
       "compose_files": [
         "infra/07-workflow/n8n/docker-compose.yml"
@@ -1813,7 +1813,7 @@
         {
           "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
           "images": [
-            "n8nio/n8n-sandbox-service-runner-dind:1.16.0@sha256:e03ae162f9503d8c68180a1dc0539f82ba425a5d79d033e45d90f350cd6ca732"
+            "n8nio/n8n-sandbox-service-runner-dind:1.17.0@sha256:529655d68d9adc072d12c3b0d45ed5b171af515f49a6400d8cfbb9ca4872c8ed"
           ]
         }
       ]
@@ -1968,6 +1968,50 @@
           "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
           "images": [
             "hyhome/firecrawl-gate:2.11.162-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy-home/k6",
+      "tier": "11-quality",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/k6": "local-custom"
+      },
+      "images": [
+        "hy-home/k6:2.4.0-local"
+      ],
+      "compose_files": [
+        "infra/11-quality/k6/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/11-quality/k6/docker-compose.yml",
+          "images": [
+            "hy-home/k6:2.4.0-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy-home/oauth2-proxy",
+      "tier": "02-auth",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/oauth2-proxy": "local-custom"
+      },
+      "images": [
+        "hy-home/oauth2-proxy:7.15.6-local"
+      ],
+      "compose_files": [
+        "infra/02-auth/oauth2-proxy/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "images": [
+            "hy-home/oauth2-proxy:7.15.6-local"
           ]
         }
       ]
