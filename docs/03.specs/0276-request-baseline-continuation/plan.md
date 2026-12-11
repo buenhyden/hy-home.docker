@@ -1,13 +1,13 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.67.0
+version: 0.68.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-12-10'
+updated: '2026-12-11'
 layer: specs
 artifact_id: 'SPEC-0276-PLAN-0001'
 parent_ids:
@@ -128,6 +128,7 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W62 | D-AGENT (v18): the helper consumes the search provider policy: ledger planned fields and states, refund only on proof of no send, rate-limit hold, step 2a/2b budgets | W51, W61 | TSK-0048 | `scripts/lib/ops/agent_service_call.py`, `tests/lib/ops/test_agent_service_call.py`, `search-provider-policy.json`, `01.tasks/tsk-0048-d-agent.md` | AC-0063 | C-63 |
 | W63 | D-STORYBOOK-LAB (v18): move Storybook to `labs/storybook`, stop the HOME instance, and align CI, update policy, ledgers and documents | W62 | TSK-0054 | `labs/storybook/`, root `docker-compose.yml`, `infra/13-experience/README.md`, ledgers, GDE/POL/RUN-0101, `01.tasks/tsk-0054-storybook-lab.md` | AC-0064 | C-64 |
 | W64 | D-ACCEPT (v18): final Docker status, Wiki branch, pending criteria and hand-off | W63 | TSK-0055 | `01.tasks/tsk-0055-d-accept.md` | AC-0065 | C-65 |
+| W65 | D-TRAEFIK T06 (v20): per-leaf audit of every current Traefik setting (static, Compose, file provider, labels) with disposition, v3.8 source, verification state and recovery; no setting changed | W61 | TSK-0056 | `01.tasks/tsk-0056-d-traefik-config-audit.md` | AC-0066 | C-66 |
 
 ##### Dependency Edges
 

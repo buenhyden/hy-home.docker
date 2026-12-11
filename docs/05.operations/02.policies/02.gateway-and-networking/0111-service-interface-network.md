@@ -1,6 +1,6 @@
 ---
 title: 'Service Interface Network Policy'
-version: "0.6.1"
+version: "0.6.2"
 type: operation/policy
 status: draft
 owner: '@buenhyden'
@@ -62,7 +62,7 @@ next_review_at: '2027-05-27'
 | POL-0111-R1 | 서비스·router·host publication·file router가 있을 때 | Required: 원장에 정확히 한 interface 행을 두고 현재·목표 분류를 기록한다 | `check-interface-policy.py` | SPEC-0273 TSK-0001 |
 | POL-0111-R2 | 분류를 정할 때 | Required: 아래 여섯 분류 중 하나를 쓴다 | `check-interface-policy.py` | none |
 | POL-0111-R3 | Traefik router일 때 | Required: 인증 방식과 서버 A가 쓸 수 있는 기능을 구체적으로 적는다 | `check-interface-policy.py` | none |
-| POL-0111-R4 | 서버 A 접근을 정할 때 | Forbidden: B 전용 attestation 같은 경로별 source·method·path·scope를 A에게 넓히는 것. Hermes webhook은 A의 source와 HeaderAuth로 받고, B의 허용은 HERMES-MOVE-H01 전환이 끝날 때까지만 둔다 | manual | SPEC-0276 TSK-0036 |
+| POL-0111-R4 | 서버 A 접근을 정할 때 | Forbidden: B 전용 attestation 같은 경로별 source·method·path·scope를 A에게 넓히는 것. Hermes webhook은 A의 source와 HeaderAuth로만 받는다. Linux .13의 임시 허용은 HERMES-MOVE-H01로 2026-12-07에 제거됐다(#1506) | manual | SPEC-0276 TSK-0036 |
 | POL-0111-R5 | host publication일 때 | Required: `restricted-direct`로 두고 이유·범위·수명·대체 경로를 적는다 | `check-interface-policy.py` | none |
 | POL-0111-R6 | 실제 소비자와 프로토콜 근거가 없을 때 | Forbidden: 새 router나 host publication을 추가하는 것 | manual | none |
 | POL-0111-R7 | SSO에만 의존하는 backend일 때 | Required: ADR-0061의 전용 ingress network를 쓰고 공통 `edge_net`으로 합치지 않는다 | manual | none |
@@ -103,7 +103,7 @@ next_review_at: '2027-05-27'
 | 예외 | 담당 | 위험 | 종료 조건 |
 | --- | --- | --- | --- |
 | Loki 3100, Tempo 3200, Alloy 4317·4318·4322, mng-valkey 26379의 B LAN 주소 publication | @buenhyden | `HYHOME-LAN-GUARD`가 LAN으로 들어오는 새 연결을 막아 B 자신과 k3d만 닿는다. A 거부는 4322를 뺀 다섯 포트에서 관찰했다(NET-W02-H02, NET-W04-H02; 4322는 D-WLAN-H02) | `hy-home.k8s`가 host 주소 방식(그쪽 ADR-0046)을 그만둘 때 |
-| loopback host publication 10개(2026-12-11: dev-pg, mng-pg, kafka-1 2개, mailpit 2개, pact-broker, pyroscope, registry, wiremock; searxng 게시는 HERMES-MOVE-H01로 제거) | @buenhyden | 같은 호스트 프로세스만 닿는다 | 해당 호스트 소비자가 없어질 때. dev-pg·mng-pg는 Windows .22 접속이 필수(사용자 결정 Q13-DB-SCOPE)라 D-WDB가 TLS 경로를 따로 만든다(D-WLAN-H01) |
+| loopback host publication 10개(2026-12-11: dev-pg, mng-pg, kafka-1 2개, mailpit 2개, pact-broker, pyroscope, registry, wiremock; searxng 게시는 HERMES-MOVE-H01로 제거) | @buenhyden | 같은 호스트 프로세스만 닿는다 | 해당 호스트 소비자가 없어질 때. dev-pg·mng-pg의 Windows .22 접속(사용자 결정 Q13-DB-SCOPE)은 수용된 SSH 터널로 이 loopback 게시에 붙는다(D-WLAN-H01 종료). SSH를 쓸 수 없는 이름 있는 프로그램이 확인될 때만 LAN TLS 경로를 따로 설계한다 |
 
 #### Enforcement
 
