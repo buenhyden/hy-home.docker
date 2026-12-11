@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.14.0"
+version: "0.15.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -179,7 +179,7 @@ v19 prompt 16, owner decisions DEC-18 and DEC-19. The research-mail ledger gains
 - **Gap (D-SEARX/D-N8N):** the main Assistant reaches SearXNG directly on `search_net`, outside the gate and its per-user budget. Moving it behind the gate needs an n8n Basic user and a supported Assistant setting; stage 2.
 - **Owner:** the prerequisites above; #1508 stays a draft until W3.
 - **Decisions 2026-12-06** (owner's standing instruction "결정이 필요한 것에 대해서는 검토하여 권장사항으로 진행", recommendations adopted):
-  - SearXNG for n8n: a Basic user `n8n` is created in stage 2 and uses the gate's default share (6/min) under the global 15/min cap; no separate share, since the global bucket keeps the upstream total at 15.
+  - SearXNG for n8n: a Basic user `n8n` is created in stage 2 and falls back to the OpenClaw share (4/min, burst 2, concurrency 1, its own bucket) under the global 15/min cap; the earlier "6/min" was wrong (TSK-0045 v20). Whether n8n gets an explicit share is an owner decision.
   - Firecrawl cloud: `CLOUD_CREDIT_LIMIT` for n8n is 150 credits a month (decision K split, unchanged by the final split Hermes 400, OpenClaw 200, n8n 150, agents pooled 50 under the 80 % guard; SPEC-0276 TSK-0047 decision 7).
   - The main Assistant's direct SearXNG call on `search_net` stays an open condition until stage 2 routes it through the gate as user `n8n`.
   - Stage-2 owner prerequisites, after W3 (n8n 3.4.4): htpasswd user `n8n`; n8n credentials for the Firecrawl `n8n` token, the Crawl4AI `n8n` token and the cloud key `hyhome-firecrawl-cloud`; Data Table `firecrawl_cloud_usage`; then merge #1508 and recreate n8n main and worker with approval.

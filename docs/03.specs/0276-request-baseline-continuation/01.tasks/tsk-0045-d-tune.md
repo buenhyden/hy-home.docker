@@ -1,6 +1,6 @@
 ---
 title: "D-TUNE Service Settings Task"
-version: "0.5.1"
+version: "0.6.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -217,6 +217,14 @@ v19 prompt 09; the seven recreates and the 24-hour comparison above are reused (
 - T03 SearXNG time: the search policy gives the SearXNG step 12 s and the gate allows 15 s. This is an intended difference: the gate also serves consumers outside the 50 s pipeline, and policy callers cancel at 12 s on their side; neither value changes. Quality and throughput sets (relevance, p50/p95, engine failures, 429) need an agreed public query set and window.
 - T04: the Crawl4AI `~/.config` tmpfs (E18) waits for a natural cold start to show the crashpad result; no cache drop or forced recreate is done to provoke it. Bounded multi-page Firecrawl load waits for its own window.
 
+###### v20 D-TUNE: Crawl4AI timeouts and the SearXNG n8n share (2026-12-11)
+
+The two Crawl4AI 504s of TSK-0048 E18 (static, 30 s gate deadline, 08:34–08:37 KST) are broken down from the gate and Crawl4AI logs and Prometheus (E21). Egress is not the cause: three proxied fetches of the same public page from the Crawl4AI container took 0.35–0.47 s. The time was in the browser: the first request waited about 91 s for a new cold-pool browser and each fetch then took 43–46 s, although the static profile sets `page_timeout` 20 s with `domcontentloaded`. At that time the HDD `sdb` was 98.9 % busy and the host spent 25 % of the time fully stalled on IO; the Docker data root, and so the browser's image layers, is on that HDD. The same request at 12:16 KST, with `sdb` at 61.5 % and full stall at 8 %, completed in about 2 s including a new browser (gate 200). The slowness therefore follows host IO contention, not the deadline or the profile. Both crawls also ran to completion after the gate had answered 504, so cancellation does not reach Crawl4AI and the work is not reclaimed.
+
+Handed on, without raising the 30 s deadline: D-STORAGE, a narrow placement review of the Crawl4AI browser layers or cache off the saturated HDD, measured in its next window; D-TUNE, scheduling the morning IO-heavy jobs apart from interactive crawling and checking whether `page_timeout` covers browser start; the gate's cancellation gap stays recorded until a supported cancel path is confirmed on the installed Crawl4AI 0.9.6.
+
+SearXNG: the gate has no `n8n` share. An unknown Basic user falls back to the OpenClaw share (4 a minute, burst 2, concurrency 1) in its own bucket under the global 15 a minute, not 6 a minute as TSK-0046 said; that line is corrected. Owner decision pending: an explicit `n8n` share, or keeping the fallback (QUESTION-N8N-SHARE).
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -256,6 +264,7 @@ v19 prompt 09; the seven recreates and the 24-hour comparison above are reused (
 | E18 | AC-0059 | W58 | observation | HOME `main` `2bd527921`, the owner-approved apply script run at 2026-12-10 02:46:18–02:57:15 KST (scheduled 2026-12-09), one service at a time in the planned order | bash, docker compose, docker inspect, `rabbitmqctl eval` | `d-tune-apply.sh` (scratch); per-service `docker inspect` of start time, health, restart count, command, health interval and tmpfs | 0 | PASS | All seven recreated and healthy, restarts 0; each idle check passed before its recreate (Firecrawl queue 0 and NuQ jobs 0, Airflow active tasks 0, Crawl4AI gate requests in 120 s 0); the local `firecrawl-nuq-postgres` and Airflow images rebuilt from cache only. Live settings: RabbitMQ `+S 1:1` with 1 scheduler online; node-exporter `--collector.netclass.netlink` and `ignored-devices=^veth.*$`; Airflow health intervals worker 2 m, triggerer 5 m, dag-processor 5 m; Crawl4AI `/home/appuser/.config` tmpfs. The log's last line `exit=` is empty because that shell did not keep `PIPESTATUS`, but the script reached `DONE`. Still open: the Crawl4AI cold start on the next natural request, and throttled periods and CPU-s/h after 24 h against E17 | true | - |
 | E19 | AC-0059 | W58 | observation | HOME `main` `b92ea5a5c`, 2026-12-11 03:00 KST, read-only; each window from the container start (24 h, or 17.1 h for `airflow-worker` and `airflow-triggerer`) | Prometheus (cAdvisor), docker inspect | `sum(increase(container_cpu_cfs_throttled_periods_total{name=...}[w]))`; `sum(rate(container_cpu_usage_seconds_total{name=...}[w]))*3600`; start time and restart count | 0 | PASS | Restarts 0 for all seven. Throttled periods and CPU-s/h: rabbitmq 15,078 / 83, node-exporter 3,795 / 48, nuq-postgres 1,680 / 74, airflow-worker 10 / 119, airflow-triggerer 3,179 / 122 (17.1 h), airflow-dag-processor 39,375 / 2,057, crawl4ai 0 / 23 | true | - |
 | E20 | AC-0059 | W58 | observation | HOME, 2026-12-11 07:4x KST, read-only | docker logs and inspect, systemd-analyze | `docker logs n8n-worker` (concurrency line); worker environment names (values of secrets not read); `systemd-analyze cat-config systemd/journald.conf` | 0 | PASS | Worker concurrency 10 (default), no production limit set, runner limit 1 applies to Code tasks only; journald sets only `ForwardToSyslog=yes` | true | - |
+| E21 | AC-0059 | W58 | observation | Linux .13, 2026-12-11 12:14–12:20 KST; consumer `claude-b`, public fixture, no cloud fallback | docker logs, `docker exec` urllib through the egress proxy, Prometheus query API, `agent-service-call.py` | Gate and Crawl4AI logs 08:30–08:40 KST; three proxied fetches; one `crawl4ai crawl` static; `node_pressure_io_*` and `node_disk_io_time_seconds_total` at 08:36 and 12:16 KST | 0 | PASS | 08:34: cold browser about 91 s, fetch 43–46 s, both finished after the 504; proxy 0.35–0.47 s; 12:16: crawl about 2 s, gate 200 (`a26cf2bf…`); `sdb` busy 98.9 % vs 61.5 %, IO full stall 25 % vs 8 %; Docker data root on `sdb` | true | - |
 
 ##### Resolution Links
 
