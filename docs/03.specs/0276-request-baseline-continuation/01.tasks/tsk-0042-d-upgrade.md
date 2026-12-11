@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.11.0"
+version: "0.12.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -313,6 +313,21 @@ Apply plan: per service, `BGSAVE` and a copy of the RDB, recreate with `--no-dep
 
 The owner directed at 23:5x KST that the D-CI candidate be adopted now rather than at the end of its 168-hour wait (2026-12-16 09:39:26 KST), and chose 3.14.11 alone; 3.15.3 stays a separate minor review. This is an owner exception, not a POL-0086-R61 security exception: R61 limits that route to urgent or serious security fixes, and no such need was claimed. `actions/python-versions` publishes `3.14.11` for Linux x64 on Ubuntu 22.04, 24.04 and 26.04 (release `2026-12-09T00:39:26Z`). The five hosted declarations (`ci-quality.yml` four, `publish-release.yml` one) and the workflow contract test move from 3.14.10 to 3.14.11 together; the contract's other-patch drift case now derives 3.14.9 from the new pin. TSK-0035 is terminal and is not edited; the pull request's own hosted run is the runtime evidence, and no release is published by this change.
 
+###### Owner exception: Grafana, registry and MLflow before their wait (2026-12-11)
+
+The owner directed at 23:5x KST that the three v20 T02 candidates be adopted now rather than at the end of their 168-hour wait. This is an owner exception, not a POL-0086-R61 security exception: R61 limits that route to urgent or serious security fixes and none was claimed. The gate still applies its other checks; each exception record names one service, the exact target and digest, the official release page as `advisory`, approval by @buenhyden at 2026-12-11T14:50:00Z, `not_before` now and `expires_at` 2026-12-16T15:00:00Z, and is consumed by its live apply. The gate labels any exception pass `security_exception`; the label is the gate's, the reason here is the owner's direction.
+
+| Service | Current pin | Target and index digest | Published (gate input) | Gate without / with exception |
+| --- | --- | --- | --- | --- |
+| `grafana` | 13.3.2 | 13.4.0 `sha256:0dcf4655…0d68b2` | release 2026-12-08T15:30:18Z (Docker Hub push 10:11:53Z) | WAIT until 2026-12-15T15:30:18Z / PASS |
+| `registry` | 3.1.3 (runtime 3.1.2) | 3.1.4 `sha256:638d463b…5df1e7` | image push 2026-12-09T20:38:39Z (release 2026-12-08T23:32:37Z) | WAIT until 2026-12-16T20:38:39Z / PASS |
+| `mlflow` | base v3.18.0, tag `3.18.0-local` | base v3.18.1 `sha256:1e80413d…180607`, tag `3.18.1-local` | image built 2026-12-09T06:47:15Z (release 06:45:37Z) | WAIT until 2026-12-16T06:47:15Z / PASS |
+
+- Advisories: the four high registry advisories (GHSA-pww6-g7jw-m9xp, GHSA-25cg-9hf8-v4m6, GHSA-gc9g-7q8j-mr8f, GHSA-4w35-5628-h8rf) affect 3.1.2 and earlier; the running registry is still 3.1.2 because W1b's 3.1.3 apply waits for the 04:35 window, so this update also closes them at runtime. Grafana and MLflow published no repository advisory after 2026-11-20.
+- Compatibility: Grafana 13.4.0 drops the deprecated `alertId` annotations query parameter; no provisioning file here uses it. MLflow 3.18.1's notes name no schema migration.
+- Records: review round `sec01_fresh_review_20261211_owner_exception` in `release-lookups.json`; the ledger rows are re-bound (`ledger_rebind --accept-image-updates`) and aligned to the round; the MLflow local-tag review names 3.18.1 on both sides; `sync-tech-stack-versions.sh --write` moved the local tag.
+- Apply (live, separate step): Grafana with a `grafana-data` volume copy, MLflow with a `pg_dump` of its database, registry in the W2/W1b window with the window script's pin moved from 3.1.3 to 3.1.4.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -378,6 +393,8 @@ The owner directed at 23:5x KST that the D-CI candidate be adopted now rather th
 | E39 | AC-0057 | W56 | observation | HOME, 2026-12-11 14:56 and 17:28 KST | docker | `docker stop`; `docker cp <service>:/data`; `docker compose up -d --no-deps <service>`; health; `valkey-server --version` | 0 | PASS | `dev-valkey`, `firecrawl-redis`, `mng-valkey` healthy on v=9.2.2 at `ae04a502…`; backups 24K, 3.8M, 62M; Firecrawl workers reconnected; the authenticated probe was not run (owner) | true | - |
 | E40 | AC-0057 | W56 | observation | GitHub `actions/python-versions` and `.github/workflows`, 2026-12-11 KST, read-only | gh, git | `versions-manifest.json`; releases `3.14.11-*`, `3.15.3-*`; `git log 45bd10605..origin/main -- .github/workflows`; `git grep python-version` | 0 | PASS | Manifest commit `b401df7cfbd4`; same tags and publish times; arm64 added; no workflow change; five declarations 3.14.10 | true | - |
 | E41 | AC-0057 | W56 | automated | Branch `feat/ci-python-3.14.11`; `actions/python-versions` manifest, 2026-12-11 KST | Python 3.12 (.venv) unittest, gh api | `python -m unittest tests.lib.gate.test_github_workflow_contract tests.lib.gate.test_ci_gate_evidence`; `versions-manifest.json` entry 3.14.11 | 0 | PASS | 94 tests OK after the other-patch case was corrected (it produced no change from 3.14.11 and failed once); 3.14.11 Linux x64 for Ubuntu 22.04, 24.04 and 26.04 | true | - |
+| E42 | AC-0057 | W56 | automated | Branch `feat/owner-exception-image-updates`; candidate and exception records per service | Python 3.12 | `python -m scripts.lib.supply_chain.release_age_gate --candidate <svc>` with and without `--exception <svc>` for grafana, registry, mlflow | 0 | PASS | Each WAIT without the exception and PASS with it; eligible_after 2026-12-15T15:30:18Z, 2026-12-16T20:38:39Z, 2026-12-16T06:47:15Z | true | - |
+| E43 | AC-0057 | W56 | automated | Same branch | Python 3.12 (.venv) unittest, shell | `python -m unittest discover -s tests/lib/supply_chain -t .`; `python -m unittest tests.validation.test_service_runtime_compatibility`; `bash scripts/validation/validate-docker-compose.sh`; `bash scripts/operations/sync-tech-stack-versions.sh --check` | 0 | PASS | 127 OK (four advisory-coverage failures before the review round and the MLflow assessment version were added); 27 OK; Compose valid; tech-stack in sync | true | - |
 
 ##### Resolution Links
 
