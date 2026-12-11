@@ -58363,7 +58363,7 @@
         "reviewed_subject": {
           "declaration": "hy-home/mlflow:3.18.0-local",
           "source_input_sha256": "caed97453a7510cb474b3aaaac60ab9bf53ffc52eaace0acd43e178bcb39d47f",
-          "assessment_version": "3.18.0",
+          "assessment_version": "3.18.1",
           "version_binding_note": "Use this named component/source binding, not an unrelated candidate or base-image receipt; runtime contents were not newly inspected."
         },
         "security_applicability": "NOT_AFFECTED",
@@ -80194,6 +80194,79 @@
           "latest_version": "9.2.1",
           "checked_at": "2026-11-30T11:35:33+00:00",
           "current_declared": "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a",
+          "decision": "not-affected"
+        }
+      }
+    }
+  },
+  "sec01_fresh_review_20261211_owner_exception": {
+    "task": "SPEC-0276-TSK-0042",
+    "reviewed_at": "2026-12-11T15:05:00+00:00",
+    "collected_at": "2026-12-11T15:05:00+00:00",
+    "meaning": "Official release and advisory lookups for Grafana 13.4.0, registry 3.1.4 and MLflow 3.18.1, adopted before their 168-hour wait by the owner's direct exception of 2026-12-11 (not a POL-0086-R61 security exception), queried from the GitHub releases, the repository security advisories and the image registries.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "grafana": {
+        "component": "grafana",
+        "current_version": "13.4.0",
+        "latest_version": "13.4.0",
+        "latest_published_at": "2026-12-08T15:30:18Z",
+        "release_url": "https://github.com/grafana/grafana/releases/tag/v13.4.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/grafana/grafana/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Owner exception to the 168-hour wait (2026-12-11, not a security exception): target 13.4.0 (release 2026-12-08T15:30:18Z, Docker Hub push 10:11:53Z), a minor step from 13.3.2; no repository advisory was published after 2026-11-20.",
+        "previous_row_fields": {
+          "target_version": "13.4.0",
+          "latest_version": "13.3.2",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2",
+          "decision": "not-affected"
+        }
+      },
+      "registry": {
+        "component": "distribution",
+        "current_version": "3.1.4",
+        "latest_version": "3.1.4",
+        "latest_published_at": "2026-12-09T20:38:39Z",
+        "release_url": "https://github.com/distribution/distribution/releases/tag/v3.1.4",
+        "advisory_sources": [
+          "https://api.github.com/repos/distribution/distribution/security-advisories?state=published&per_page=100",
+          "https://github.com/distribution/distribution/security/advisories/GHSA-pww6-g7jw-m9xp",
+          "https://github.com/distribution/distribution/security/advisories/GHSA-25cg-9hf8-v4m6",
+          "https://github.com/distribution/distribution/security/advisories/GHSA-gc9g-7q8j-mr8f",
+          "https://github.com/distribution/distribution/security/advisories/GHSA-4w35-5628-h8rf"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Owner exception to the 168-hour wait (2026-12-11, not a security exception): target 3.1.4 (release 2026-12-08T23:32:37Z, library image push 2026-12-09T20:38:39Z). The four high advisories published 2026-12-03 and 2026-12-08 (GHSA-pww6-g7jw-m9xp, GHSA-25cg-9hf8-v4m6, GHSA-gc9g-7q8j-mr8f, GHSA-4w35-5628-h8rf) affect 3.1.2 and earlier, so neither the current 3.1.3 nor the target is affected.",
+        "previous_row_fields": {
+          "target_version": "3.1.4",
+          "latest_version": "3.1.3",
+          "checked_at": "2026-12-06T05:30:00+00:00",
+          "current_declared": "registry:3.1.4@sha256:638d463b27fba27db23aede408d3460dbf887a5062d5035d05cfeea5505df1e7",
+          "decision": "not-affected"
+        }
+      },
+      "mlflow": {
+        "component": "mlflow",
+        "current_version": "3.18.1",
+        "latest_version": "3.18.1",
+        "latest_published_at": "2026-12-09T06:47:15Z",
+        "release_url": "https://github.com/mlflow/mlflow/releases/tag/v3.18.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/mlflow/mlflow/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Owner exception to the 168-hour wait (2026-12-11, not a security exception): base image ghcr.io/mlflow/mlflow v3.18.1 (release 2026-12-09T06:45:37Z, image built 06:47:15Z), a patch step from 3.18.0; the local tag follows it as 3.18.1-local; no repository advisory was published after 2026-11-20.",
+        "previous_row_fields": {
+          "target_version": "3.18.1",
+          "latest_version": "3.18.0",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "hy-home/mlflow:3.18.1-local",
           "decision": "not-affected"
         }
       }
