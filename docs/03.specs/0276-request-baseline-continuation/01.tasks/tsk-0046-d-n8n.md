@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.13.0"
+version: "0.14.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -159,6 +159,14 @@ v19 prompt 15E. PLANNED_OUTPUT, now created: `infra/07-workflow/n8n/workloads/ge
 - Automatic sending: only the owner's own address (the research mail recipient) for the `ops-notice` template version 1 from producer `n8n-ops` with the main sender profile; every other recipient or template needs a payload-bound approval.
 - Applied with general mail after W3: the recipient and sender rows carry addresses that stay outside Git, entered by the owner on the operating database; until then nothing is sent.
 
+###### v19 G-GMAIL part A: page cursor and identity keys (2026-12-11)
+
+v19 prompt 16, owner decisions DEC-18 and DEC-19. The research-mail ledger gains, without changing any existing row:
+
+- `research_mail.gmail_label_cursor` and `gmail_cursor_lease`, `gmail_cursor_save_page`, `gmail_cursor_done`, `gmail_cursor_finish`: each label walks its result pages inside the same two-day query. A fetched page is stored as pending IDs first, and its `nextPageToken` is used only after every pending ID is decided, so the rest of a half-read page is never skipped. A lease and a scan generation keep two runs off one label; a changed query or policy starts a new scan; a token Gmail refuses is dropped (`RESET_TOKEN_EXPIRED`) and a fresh listing finds the pending messages again, the ledger skipping what is handled. Outcomes are `COMPLETE` or `DEFERRED_WITH_CURSOR`, never "all collected" while a page or token remains.
+- `gmail_identity` (account plus message ID) and `gmail_seen`: the duplicate key is the identity; the old `SHA-256('gmail:' || id)` key stays a valid alias, so mail handled before is not submitted again under the new key. `content_sha256` holds the cleaned-body hash separately (DEC-19, no RAW download, no attachments).
+- Part B, after W3 with the delivery flows: the generator calls these functions (lease per label, list with the page token, save the page, decide each pending ID, finish), drops pending IDs older than two days as `EXPIRED_OUT_OF_WINDOW`, and adds the body cleaning of T03; the mail contract version comes from B-CONTRACT.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -250,6 +258,7 @@ v19 prompt 15E. PLANNED_OUTPUT, now created: `infra/07-workflow/n8n/workloads/ge
 | E65 | AC-0060 | W59 | automated | Same branch; `postgres:18.7-alpine` and n8n 3.4.4 throwaway containers | Python 3.12 unittest, docker | `HYHOME_INTEGRATION=1 python -m unittest` of `CursorAndGenerationSql`, `DueAndReceiptSql`, `LedgerSql`, `RestoreFenceSql`, `ConcurrentRunsSql`, `GmailCandidateSql`, `IsolatedImport` | 0 | PASS | Ten future retries no longer hold the cursor and a due one returns from the ledger; an older generation's late answer leaves the newer `sending` row untouched; the earlier ledger, fence and concurrency cases still pass after the column change (first run: 3 assertion-shape failures from the new `RETURNING` columns and one call that used generation 1 for a generation-3 row, fixed in the tests) | true | - |
 | E66 | AC-0060 | W59 | automated | Branch `feat/general-mail-contract`; `postgres:18.7-alpine` throwaway containers, no network | Python 3.12 (.venv) unittest, docker | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_general_mail` | 0 | PASS | 4 tests: registered accept, duplicate, conflict, needs approval, approved, tampered payload refused, header injection refused, expired, unknown recipient; no budget claims nothing, a research send counts, budget 2 reached, other generation ignored, sent needs a receipt, unknown not resent; four concurrent claims for one slot give one. an impostor producer is refused. an impostor producer is refused. New contract: no earlier implementation to fail first | true | - |
 | E67 | AC-0060 | W59 | automated | Same branch | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_github_workflow_contract tests.lib.test_surface_ownership` | 0 | PASS | The module and its integration selector are registered (optional runtime selectors 39) | true | - |
+| E68 | AC-0060 | W59 | automated | Branch `feat/gmail-page-cursor`; `postgres:18.7-alpine` throwaway containers, no network; synthetic message IDs | Python 3.12 (.venv) unittest, docker | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_gmail_cursor` | 0 | PASS | 3 tests: a 100-ID page with 10 done defers and the next run gets the other 90 before the next token; a held label is not leased twice; an older generation cannot touch the cursor; completion restarts from the first page; a query change and a refused token reset the scan; labels are independent; a message handled under the old key is seen, identity includes the account | true | - |
 
 ##### Resolution Links
 
