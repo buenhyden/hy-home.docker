@@ -1,6 +1,6 @@
 ---
 title: "D-OBS Search Observation Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -117,6 +117,7 @@ v19 prompt 07, reusing the accepted surface (Gateway metrics E35/E36 of TSK-0053
 - `HermesResearchJobsMissing` was already loaded and is firing correctly: the newest research outcome per job is business_ideas and devops `submitted` 2026-12-09 and news `submitted` 2026-12-04; nothing arrived from the 2026-12-10 and 2026-12-11 Windows runs. This is the natural-run gap of D-CLIENT and the Hermes owner, not a Docker fault.
 - Backup for AC-0058: tonight's `hyhome-backup` succeeded at 03:35:54 KST; Restic check found no errors over 26 snapshots; snapshot `aad7476f` holds `workflow/blog-ingestion/config.json`, `hermes-attester` and the staged exports, as `62443c72` did on 2026-12-09 (TSK-0053). The remaining condition below is therefore met; the owner decides AC-0058.
 - Backup counts for blog-data (B-CONTRACT-T04, Blog SPEC-0169 AC0004): the nightly step discards the Gateway's `backup` summary (stdout to `/dev/null`), so the same online backup was run once at 07:17 KST into a container tmpfs copy that was deleted: integrity ok, reports 91, candidates 646, attestations 90, exports ready 0, held 123, acknowledged 585, conflict 0. Keeping that summary in the nightly log is a small follow-up for the backup script owner.
+- v20 D-OBS T05 (2026-12-11): the nightly step now keeps that summary. The Gateway's `backup` writes its JSON to stderr, apart from the copy on stdout; on a sound copy the journal of `hyhome-backup.service` gets one line `blog-ingestion Gateway backup summary:` with the integer counts and `integrity=ok` only, and the staging file is removed. Exit codes and the dropped-copy rule are unchanged (E32). Remaining: the next nightly run shows the line in the journal (natural observation, 2026-12-12 03:30 KST or later).
 
 ###### Lifecycle Events
 
@@ -168,6 +169,7 @@ v19 prompt 07, reusing the accepted surface (Gateway metrics E35/E36 of TSK-0053
 | E29 | AC-0058 | W57 | automated | Branch `feat/hermes-jobs-missing-alert` from `d0bd6396e`; owner "등에 대해 검토하고 진행한다" on the recommended job-set alert (the profile label waits for Hermes's attribute name); fixture cases written first and run RED | promtool (cached image), Prometheus query API | `python -m unittest tests.validation.test_compose_baseline_gates.ContainerThrottleAlertNativeTests`; the expression on live data | 0 | PASS | `HermesResearchJobsMissing` is silent while series of three jobs arrive within 26 hours and fires 30 minutes after one stops, or when none arrive. Live: 3, because each plugin send carries every job's stored series; stale values stay with `HermesResearchNoResultToday` | true | - |
 | E30 | AC-0058 | W57 | observation | HOME `main` `0ab168b52`, 2026-12-11 07:2x KST | Prometheus rules and runtime API, promtool in the container | `promtool check rules` of the mounted file; `POST /-/reload` at 07:24:17 KST; rules read before and after | 0 | PASS | Before: Stale `[1d2h]`/`30m`, Metrics Missing not loaded. After: `reloadConfigSuccess` true; Stale `[1h]`, `> 3600`, `for: 5m` inactive; Metrics Missing inactive; Failed unchanged; HermesResearchJobsMissing firing (no research outcome since 2026-12-09 08:12 KST) | true | - |
 | E31 | AC-0058 | W57 | observation | HOME, 2026-12-11 03:31–07:18 KST, read-only except one online backup into a deleted tmpfs copy | journalctl, the Gateway's `ingestion-gateway.mjs backup --config` | `journalctl -u hyhome-backup.service`; one `backup` into the container tmpfs | 0 | PASS | Backup success 03:35:54, Restic check no errors (26 snapshots), snapshot `aad7476f` with the Gateway config and Attester state; Gateway summary integrity ok, reports 91, attestations 90, exports held 123, acknowledged 585, ready 0, conflict 0 | true | - |
+| E32 | AC-0058 | W57 | automated | Branch `fix/v20-d-obs-backup-summary`; the Gateway block run in bash with a stubbed `docker` | Python 3.12 (.venv) unittest; bash | `python -m unittest tests.validation.test_service_runtime_compatibility` (RED before the change on `test_gateway_backup_keeps_only_a_sound_copy`, then GREEN); `bash -n hyhome-backup.sh`; `shellcheck` | 0 | PASS | RED: summary not logged. GREEN 27 tests: a sound copy logs `integrity=ok reports=91 exports.held=123`, a text field is never printed, failed, corrupt, empty and stopped cases keep their exit codes and log no summary, no summary file is left | true | - |
 
 ##### Resolution Links
 
