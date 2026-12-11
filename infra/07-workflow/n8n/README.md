@@ -1,13 +1,13 @@
 ---
 title: "n8n 워크플로 자동화"
-version: "2.3.0"
+version: "2.4.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-10"
+updated: "2026-12-11"
 created: "2025-11-12"
 ---
 
@@ -121,6 +121,7 @@ n8n Runbook 「선택형 공유 Valkey 계정과 Local Ollama」 절이 소유�
 | Queue broker `${N8N_VALKEY_HOST:-mng-valkey}` | `n8n` main(Valkey 큐에 작업 분배) | `n8n-worker` | `N8N_VALKEY_HOST`와 `N8N_VALKEY_SECRET`의 지원 쌍만 허용하는 queue 모드 Bull queue이다 | 두 entrypoint가 Host/User/Secret/DB 혼합 입력을 거부한다 |
 | OTLP 추적 `http://alloy:4318` | `n8n`, `n8n-worker` | Alloy | `N8N_OTEL_EXPORTER_OTLP_ENDPOINT`로 workflow·node span을 보내며 credential과 실행 payload는 넣지 않는다 | Alloy가 없으면 시작 연결 확인 오류를 로그에 남기고 추적만 건너뛴다 |
 | 공유 웹 검색 `searxng` (`N8N_INSTANCE_AI_SEARXNG_URL`) | `searxng`(`infra/08-ai/searxng`, OPS-0110) | n8n Assistant(`n8n` main) | `n8n` main만 internal `search_net`에 합류한다. worker·task runner·sandbox는 합류하지 않는다(POL-0110) | SearXNG가 없으면 Assistant 웹 검색만 실패한다 |
+| 검색 gate `searxng`·`firecrawl`·`crawl4ai`.`${DEFAULT_URL}` (Traefik 443) | 각 gate(`infra/08-ai/`) | `workloads/search-tools/` 흐름(`n8n` main·`n8n-worker`) | `extra_hosts`가 세 이름만 Traefik LAN 주소로 묶고 `NODE_EXTRA_CA_CERTS`가 HOME root CA를 더하며 인증서 검사는 켠다. 자격은 n8n credential 이름으로만 참조한다 | gate 거부·429·시간 초과·UNKNOWN은 다음 provider로 넘기지 않고 typed 결과로 끝낸다 |
 | `blog-ingestion` `/v1/summary` | `blog-ingestion` | Traefik(내부·격리 `blog_export_net` 공유) | 인증 없는 `/v1/summary` 요청은 401을 반환한다 | Compose healthcheck가 인증 없는 `/v1/summary`의 401로 상태를 확인한다 |
 
 ###### Inputs and Outputs
