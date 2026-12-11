@@ -1,6 +1,6 @@
 ---
 title: "D-CLIENT Windows Client Task"
-version: "0.7.0"
+version: "0.8.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -237,6 +237,10 @@ D-WDB: `mng-pg.read` (`127.0.0.1:25432`, `win_ops_reader`) and `dev-pg.read` (`1
 
 The four items D-WLAN handed over are corrected in the network policy owner, with the history kept in place: HERMES-MOVE-H01 is closed (#1506 merged on 2026-12-07); POL-0111-R4 states that the Linux .13 transitional allowance is removed; the POL-0111 loopback row and the `mng-pg` exception `alternative` name the accepted SSH tunnel and allow a LAN TLS route only for a named program that cannot use SSH; the search export clause cites search-provider-policy 1.1.0. The `deadline_s` and `lifecycle` fields marked `UNVERIFIED` stay so until their owners report (the DBeaver timeouts from the owner, the agent fields from D-AGENT). The per-leaf Traefik audit is TSK-0056; the live recreate and its consumer regression are in the 2026-12-12 04:35 KST window.
 
+###### DB binding deadlines from the owner's DBeaver (2026-12-11)
+
+The owner reported the Windows DBeaver driver properties for the two DB connections: `connectTimeout` 20 s, `loginTimeout` 20 s, `socketTimeout` 0 (no read limit). Both reader roles carry `statement_timeout=60s` and `default_transaction_read_only=on` on the server, so a query is cut at 60 s whatever the client waits. The `mng-pg.read` and `dev-pg.read` bindings now state `deadline_s` 60 with these values in place of `UNVERIFIED`. The SSH-tunnel and DBeaver query timeouts were not reported and stay unstated.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -282,6 +286,7 @@ The four items D-WLAN handed over are corrected in the network policy owner, wit
 | E24 | AC-0062 | W61 | automated | Branch `fix/v20-d-fire-callers`; Linux .13 `docker inspect` of the Firecrawl containers, read-only | Python 3.12 (.venv) unittest; docker | `docker inspect` of the Firecrawl containers (image name and ID); `python3 scripts/validation/check-interface-policy.py`; `python -m unittest tests.validation.test_lan_access tests.validation.test_interface_policy` | 0 | PASS | Images `2.11.162-local` as E17; policy violations 0; 20 tests OK on three runs (a first run showed one error that did not recur and was not captured) | true | - |
 | E25 | AC-0062 | W61 | review | `main` `ef86be400`; interface policy, POL-0111, GDE-0100 and the DB READMEs, read-only | grep; gh | `grep` for HERMES-MOVE-H01, #1506, TLS route and `UNVERIFIED` wording; `gh pr view 1506` | 0 | PASS | Four stale network items listed for D-TRAEFIK; #1506 merged 2026-12-07; GDE-0100 wording corrected; DB bindings unchanged | true | - |
 | E26 | AC-0062 | W61 | automated | Branch `fix/v20-d-traefik-policy-text` | Python 3.12 | `python3 scripts/validation/check-interface-policy.py`; `grep -c 'a D-WDB TLS endpoint'` on the policy | 0 | PASS | Policy violations 0; no stale TLS-route alternative left; HERMES-MOVE-H01 closed; POL-0111-R4 and the loopback row corrected | true | - |
+| E27 | AC-0062 | W61 | observation | Owner report of the Windows DBeaver driver properties, 2026-12-11; `pg_roles` read-only on mng-pg and dev-pg | psql | `SELECT rolname, rolconfig FROM pg_roles` for `win_ops_reader` and `win_opsflow_reader`; `python3 scripts/validation/check-interface-policy.py` | 0 | PASS | Client connect and login 20 s, socket none; server `statement_timeout=60s`, read-only; both bindings `deadline_s` 60; policy violations 0 | true | - |
 
 ##### Resolution Links
 
