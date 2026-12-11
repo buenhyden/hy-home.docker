@@ -22,8 +22,9 @@ CREATE TABLE IF NOT EXISTS general_mail.sender_profile (
   enabled boolean NOT NULL DEFAULT true
 );
 
--- One row per sending account (its From address). max_messages NULL means no
--- budget has been set, and then nothing is sent (E-EMAIL-T04).
+-- One row per sending account (its From address). An account without a row
+-- has the owner default of 50 messages per rolling 86,400 s (v20 DEC); a row
+-- with max_messages NULL stops all sending from it (E-EMAIL-T04).
 CREATE TABLE IF NOT EXISTS general_mail.account_budget (
   from_address text PRIMARY KEY,
   window_seconds integer NOT NULL DEFAULT 86400 CHECK (window_seconds > 0),
@@ -194,16 +195,40 @@ RETURNS bigint LANGUAGE sql STABLE AS $$
              AND COALESCE(l.sent_at, l.updated_at) > now() - make_interval(secs => p_window))
 $$;
 
+-- Admit one more message from an account, for general mail and research Email
+-- alike: both send from the same Gmail account and share one lock and one
+-- budget. The advisory lock serializes every admission for the account until
+-- the caller's transaction ends; the budget and account_used are then read in
+-- separate statements, so the count is taken after the lock and sees a
+-- competitor's committed slot (one SQL statement would keep its older view).
+-- No budget row: the owner default, 50 per 86,400 s. max_messages NULL: false.
+CREATE OR REPLACE FUNCTION general_mail.admit_research(p_from text)
+RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, general_mail AS $$
+DECLARE
+  budget general_mail.account_budget;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtext('general_mail:' || p_from));
+  SELECT * INTO budget FROM general_mail.account_budget b WHERE b.from_address = p_from;
+  IF NOT FOUND THEN
+    budget.window_seconds := 86400;
+    budget.max_messages := 50;
+  END IF;
+  RETURN budget.max_messages IS NOT NULL
+     AND general_mail.account_used(p_from, budget.window_seconds) < budget.max_messages;
+END
+$$;
+
 -- Claim the oldest due request for one run of generation p_generation and
--- mark it sending, inside the account budget. Accounts are serialized by an
--- advisory lock, so two runs cannot both take the last slot. Returns the
+-- mark it sending, inside the account budget. Accounts are serialized by the
+-- advisory lock admit_research takes, so two runs, general or research, cannot
+-- both take the last slot. Returns the
 -- addresses only to the sending run. Expired requests are closed here.
 CREATE OR REPLACE FUNCTION general_mail.claim(p_generation bigint)
 RETURNS TABLE (request_id uuid, to_address text, from_address text, subject text, body_text text, attempts integer)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, general_mail AS $$
 DECLARE
   cand record;
-  budget general_mail.account_budget;
 BEGIN
   UPDATE general_mail.request r SET state = 'expired', reason = 'expired', updated_at = now()
    WHERE r.state IN ('queued', 'deferred') AND r.expires_at <= now();
@@ -215,10 +240,7 @@ BEGIN
        AND (r.next_attempt_at IS NULL OR r.next_attempt_at <= now())
      ORDER BY r.created_at
   LOOP
-    PERFORM pg_advisory_xact_lock(hashtext('general_mail:' || cand.from_address));
-    SELECT * INTO budget FROM general_mail.account_budget b WHERE b.from_address = cand.from_address;
-    CONTINUE WHEN NOT FOUND OR budget.max_messages IS NULL
-      OR general_mail.account_used(cand.from_address, budget.window_seconds) >= budget.max_messages;
+    CONTINUE WHEN NOT general_mail.admit_research(cand.from_address);
     RETURN QUERY
     UPDATE general_mail.request r
        SET state = 'sending', attempts = r.attempts + 1, generation = p_generation,
@@ -256,11 +278,14 @@ $$;
 -- Privilege separation: nobody uses the tables directly. The functions run as
 -- their owner (SECURITY DEFINER, fixed search_path). At apply time the owner
 -- grants EXECUTE on submit to producer roles (each mapped in producer_role)
--- and on claim and record to the sending role only; approval, registration,
+-- and on claim and record to the sending role only. The research Email
+-- sending role (the n8n Postgres credential of research-email-delivery) gets
+-- USAGE on the schema and EXECUTE on admit_research only; approval, registration,
 -- recipient, sender and budget rows are written by the owner or an approver
 -- role, never by n8n.
 REVOKE ALL ON ALL TABLES IN SCHEMA general_mail FROM PUBLIC;
 REVOKE ALL ON SCHEMA general_mail FROM PUBLIC;
 REVOKE ALL ON FUNCTION general_mail.submit(text, text, text, text, text, text, integer, text, text, timestamptz, timestamptz, uuid),
+  general_mail.admit_research(text),
   general_mail.claim(bigint),
   general_mail.record(uuid, bigint, text, text, text, integer) FROM PUBLIC;
