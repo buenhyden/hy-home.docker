@@ -1203,7 +1203,7 @@
     "reason": "Host-only management PostgreSQL for operator tools and restore rehearsal",
     "scope": "loopback 127.0.0.1 on B",
     "lifetime": "standing",
-    "alternative": "a D-WDB TLS endpoint for Windows .22 with per-database roles (D-WLAN-H01)"
+    "alternative": "the accepted owner SSH tunnel to this loopback publication (D-WLAN-H01 closed); a LAN TLS route only when a named program that cannot use SSH needs one"
    },
    "a_access": "Windows .22 DBeaver over the owner's SSH tunnel to this loopback publication as read-only win_ops_reader on the operations databases, keycloak refused (DB-A02 passed, SPEC-0276 TSK-0040); no LAN listener until a named app needs the D-WDB route (D-WLAN-H01)"
   },
@@ -2234,7 +2234,7 @@
    "id": "HERMES-MOVE-H01",
    "owner": "D-CLIENT",
    "item": "Cut Hermes over to CL-HERMES-B on native Windows: OTLP to https://hermes-otlp.hy.home.arpa with the Alloy hermes bearer; research webhook https://n8n.hy.home.arpa/webhook/hermes-blog-ingestion with its header secret and an address policy for 192.168.0.13; search via searxng-api, crawl via crawl4ai-api, Firecrawl via firecrawl-api with per-consumer credentials; HOME CA in the Python runtime. After a verified run, stop hermes-gateway on B, drain or move B's research-report outbox, remove HOST_LAN_BIND_IP from hermes-webhook-source, and remove the loopback publications 127.0.0.1:8890, 127.0.0.1:4320 and 127.0.0.1:11235 with their ledger rows and tests.",
-   "status": "open: only the HOST_LAN_BIND_IP removal from hermes-webhook-source remains, in draft PR #1506 (live on merge, owner approval; SPEC-0276 TSK-0047). Done: the loopback publications 127.0.0.1:8890, 127.0.0.1:4320 and 127.0.0.1:11235 are removed in source 2026-12-06 (SPEC-0276 TSK-0036, live after 2026-12-07 10:08 KST); B's frozen hermes_research.prom and the hermes-gateway drop-in were deleted by the owner 2026-12-06; B's outbox is empty (TSK-0036 E07)"
+   "status": "closed: the HOST_LAN_BIND_IP removal from hermes-webhook-source merged in #1506 on 2026-12-07 (owner approval; SPEC-0276 TSK-0047). Also done: the loopback publications 127.0.0.1:8890, 127.0.0.1:4320 and 127.0.0.1:11235 are removed in source 2026-12-06 (SPEC-0276 TSK-0036, live after 2026-12-07 10:08 KST); B's frozen hermes_research.prom and the hermes-gateway drop-in were deleted by the owner 2026-12-06; B's outbox is empty (TSK-0036 E07)"
   },
   {
    "id": "HERMES-MOVE-H02",
@@ -2430,8 +2430,8 @@
     {
      "interface": "crawl4ai-gate/router/crawl4ai-api",
      "function": "crawl through the gate, profile static",
-     "status": "BLOCKED",
-     "evidence": "native Claude Code client run on Linux .13, 2026-12-11 08:33–08:37 KST (SPEC-0276 TSK-0048 E18): crawl 504 UNKNOWN_OUTCOME twice at the 30 s deadline (diagnostics 59a4e0f4, 29ddaaa2); D-TUNE owns the latency; earlier owner curl probe 2026-12-07: claude-b bearer /crawl static 200, diagnostic 663ba48a2c6946a1b954ffc67bcfe0ed; owner curl probe 2026-12-07 03:25:44 UTC, not a run by the client itself (SPEC-0276 TSK-0048)"
+     "status": "VERIFIED",
+     "evidence": "native Claude Code client run on Linux .13, 2026-12-11 12:16 KST (SPEC-0276 TSK-0048 E19): crawl static 200, diagnostic a26cf2bf; earlier the same day 08:33–08:37 (E18): 504 UNKNOWN_OUTCOME twice at the 30 s deadline (diagnostics 59a4e0f4, 29ddaaa2), traced to HDD contention (TSK-0045 E21); earlier owner curl probe 2026-12-07: claude-b bearer /crawl static 200, diagnostic 663ba48a2c6946a1b954ffc67bcfe0ed; owner curl probe 2026-12-07 03:25:44 UTC, not a run by the client itself (SPEC-0276 TSK-0048)"
     }
    ],
    "external": "none recorded",
@@ -2560,7 +2560,7 @@
    },
    "data": {
     "class": "public",
-    "export": "the query string to the configured public engines only; no Vault text, mail body, internal address or secret (search-provider-policy 1.0.0)",
+    "export": "the query string to the configured public engines only; no Vault text, mail body, internal address or secret (search-provider-policy 1.1.0)",
     "retention": "gate logs keep diagnostic ID, consumer, status and limit, not the query"
    },
    "execution": {
@@ -2588,7 +2588,7 @@
     "callers": [
      "Hermes on .22",
      "OpenClaw on .22",
-     "Claude Code and Codex on Linux .13 and Windows .22 through the agent helper (D-AGENT step 2a; gate consumers claude-a, claude-b, codex-a, codex-b issued in SPEC-0276 TSK-0048 E14; native calls: claude-b on Linux .13 per TSK-0048 E18, the other three NOT_RUN)",
+     "Claude Code and Codex on Linux .13 and Windows .22 through the agent helper (D-AGENT step 2a; gate consumers claude-a, claude-b, codex-a, codex-b issued in SPEC-0276 TSK-0048 E14; native calls: claude-b on Linux .13 PASS per TSK-0048 E18/E19, the other three NOT_RUN)",
      "n8n worker (D-N8N #1508, open)"
     ]
    },
@@ -2645,7 +2645,7 @@
     "callers": [
      "Hermes on .22",
      "OpenClaw on .22",
-     "Claude Code and Codex on Linux .13 and Windows .22 through the agent helper (D-AGENT step 2a; gate consumers claude-a, claude-b, codex-a, codex-b issued in SPEC-0276 TSK-0048 E14; native calls: claude-b on Linux .13 per TSK-0048 E18, the other three NOT_RUN)",
+     "Claude Code and Codex on Linux .13 and Windows .22 through the agent helper (D-AGENT step 2a; gate consumers claude-a, claude-b, codex-a, codex-b issued in SPEC-0276 TSK-0048 E14; native calls: claude-b on Linux .13 PASS per TSK-0048 E18/E19, the other three NOT_RUN)",
      "n8n worker (D-N8N)"
     ]
    },

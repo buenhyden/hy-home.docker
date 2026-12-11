@@ -1,6 +1,6 @@
 ---
 title: "D-ACCEPT Final Docker Acceptance Task"
-version: "0.1.1"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -67,7 +67,7 @@ The Wiki repository is still `e549e706dc2a` (initial commit): W-DATA, W-INDEX an
 
 - Search and crawl gates (D-NET, D-SEARX, D-FIRE): accepted (AC-0033, AC-0035, AC-0037, AC-0039, AC-0054); SearXNG gate AC-0034 pending owner; Hermes 8889 credential handed over and observed 200 on 12-10.
 - Windows access and databases (D-WLAN, D-WDB): accepted (AC-0041, AC-0043, AC-0044, AC-0055); SSH tunnel paths for dev-pg and mng-pg.
-- Agent tools, 16 rows (D-AGENT): helper and ledger accepted at source level (AC-0052); AC-0063 pending; no row has a native Claude Code or Codex call matched to a gate diagnostic ID (claude-b probes were owner-run curl), so the 16 rows are `NOT_RUN`.
+- Agent tools, 16 rows (D-AGENT): helper and ledger accepted at source level (AC-0052); AC-0063 pending; as of v20 (2026-12-11) three rows pass with native Claude Code calls on Linux .13 matched to gate diagnostic IDs (SearXNG and Firecrawl TSK-0048 E18; Crawl4AI E19 after two 504s that TSK-0045 E21 traces to HDD contention); Codex on Linux .13 and the Windows .22 clients are `NOT_RUN` (6 + 3 rows), and the 4 n8n rows wait for W3. Earlier claude-b probes were owner-run curl.
 - Windows clients (D-CLIENT): AC-0051 accepted; AC-0062 pending; Windows recovery of research runs is Hermes's (8889 done; cron, ACL, report path and model credit open on B).
 - Storage (D-STORAGE): AC-0045 accepted; v4 window and journald/`/tmp` attribution open; no SSD move.
 - Upgrades (D-UPGRADE): AC-0046 and AC-0057 accepted; W2/W1b in the 2026-12-11 04:35 window, W3 after 17:19; Neo4j digest blocked until verified.
