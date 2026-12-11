@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.20.0"
+version: "0.21.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -222,6 +222,17 @@ Selected Start of the research-mail README, run with the owner after W3. No addr
 - Step 9 (owner): Hermes `deliver=local` on Windows .22, then both workflows activated; published version equals the saved one (E84).
 - Step 10 waits for the first natural report: Hermes has submitted nothing since 2026-12-09 and its research alerts fire, so the first n8n send follows the Hermes recovery (owner, D-CLIENT). Two inactive duplicate copies imported through the UI (`xxF2pKOotDmguV9e`, `xDX68I4zz7F1z3Iz`) are left for the owner to delete; the ledger's one claim per report and channel prevents a double send even if one were activated.
 
+###### n8n live apply: search tools, general mail and gateway import (2026-12-11)
+
+The owner ran the secret-touching steps and the agent imported and checked without reading a value.
+
+- Search budget: `budget.sql` applied in the n8n database; role `n8n_search_budget` created. Its first credential test failed with `permission denied for database "n8n"` because the database revokes CONNECT from PUBLIC and the procedure granted only schema and function rights; `GRANT CONNECT ON DATABASE n8n` fixed it (the same grant was added for `n8n_agent_gateway`). One billing-period row exists.
+- Credentials (owner): `hyhome-n8n-search-budget`, `hyhome-searxng-n8n` (the SearXNG htpasswd already holds user `n8n`), `hyhome-firecrawl-n8n` and `hyhome-crawl4ai-n8n`. The Crawl4AI `n8n` consumer token was reissued: only its hash was kept, and `crawl4ai_api_token.txt` is the gate's upstream token, not a consumer token. The owner replaced the `n8n` entry's `token_sha256` in place; the gate kept answering 401 (not 503) to unauthenticated and wrong tokens, so the file still parses.
+- Imports (inactive): `hyhSearxngSrch01`, `hyhCrawl4aiColl1`, `hyhFirecrawlCol1`, `hyhSearchCollect`, `GeneralMailSend1` and `hyhAgentGateway1`; 4 of 12 workflows active, unchanged. The generated flows carry no credential reference by design, so the owner bound them in the UI: 11 of 12 search-tool nodes as listed in `binding.json`; `Cloud Scrape` and `Cloud Map` stay unbound (no cloud key). `Cloud Search` is bound to an empty `Header Auth account` the UI created; the owner was asked to delete it so that node is unbound like the other two.
+- General mail: the owner inserted the recipient, sender profile, account budget (50 per 86,400 s), template `ops-notice` version 1, registration and producer mapping.
+- Rolled-back function checks: `search_budget.reserve` as `n8n_search_budget` returned `RESERVED`, and the role cannot read the tables. `general_mail.submit` under the producer session returned `queued`/`accepted` with subject `[hy-home] test`; an undeclared variable was refused and an unregistered purpose returned `needs_approval`; `admit_research` returned true. A first submit under `SET ROLE` returned `producer_not_allowed`, because the ledger checks `session_user`; that was the test method, not a defect.
+- Not yet: the running n8n cannot reach the gates (SearXNG `UNABLE_TO_VERIFY_LEAF_SIGNATURE`, Firecrawl and Crawl4AI `EAI_AGAIN`). The Compose file already carries the HOME CA and gate hosts; the containers predate it, so n8n is recreated with `--no-build` in the 04:35 KST window. Real calls, the Mailpit test send and activation follow that.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -330,6 +341,8 @@ Selected Start of the research-mail README, run with the owner after W3. No addr
 | E82 | AC-0060 | W59 | observation | HOME, 2026-12-11 21:15–21:25 KST, test report `delivery_seq` `1796826739011` | psql, n8n manual runs, Mailpit, Telegram | Whole-workflow manual runs of both flows; ledger rows | 0 | PASS | Email `sent` (one attempt, receipt, Mailpit delivered); Telegram first `failed` `telegram_refused` (bot ID entered, not retried), then `sent` with the owner's ID (one attempt, receipt, delivered); test rows removed afterwards | true | - |
 | E83 | AC-0060 | W59 | observation | HOME, 2026-12-11 21:29 KST | psql, Gateway read-only SQLite query | Destination rows by shape only; Gateway `max(seq)`; cursor update | 0 | PASS | Three jobs enabled per channel, one address and one numeric ID; cursors `1796826739011`, `activated_at` 12:29:26 UTC, channels enabled; no ledger row | true | - |
 | E84 | AC-0060 | W59 | observation | HOME, 2026-12-11 21:31 KST | psql (read-only) | `workflow_entity` active and version fields | 0 | PASS | `ResearchMailSend` and `ResearchTelgSend` active, published version equals saved; no send yet (no new report) | true | - |
+| E85 | AC-0060 | W59 | observation | mng-pg n8n and research_mail, read-only plus rolled-back transactions; n8n CLI import, 2026-12-11 KST | psql, n8n | `import:workflow` per flow; `search_budget.reserve` and `general_mail.submit` in `BEGIN … ROLLBACK`; node credential join on `credentials_entity` | 0 | PASS | Six flows imported inactive (4/12 active); search nodes 11/12 bound; reserve RESERVED; submit accepted, extra variable refused, unregistered purpose needs_approval | true | - |
+| E86 | AC-0060 | W59 | observation | Gate probes from host and from the running n8n container, 2026-12-11 KST | curl, node fetch | unauthenticated and wrong-Bearer POST to each gate; `fetch` of each gate host inside `n8n` | 0 | PASS | Gates 401/401 (Firecrawl, Crawl4AI), SearXNG 302; from n8n: CA failure and two EAI_AGAIN, so the n8n recreate is required | true | - |
 
 ##### Resolution Links
 

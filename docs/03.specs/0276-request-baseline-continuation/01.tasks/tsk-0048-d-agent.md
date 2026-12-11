@@ -1,6 +1,6 @@
 ---
 title: "D-AGENT Claude Code and Codex Access Task"
-version: "0.6.0"
+version: "0.7.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -299,6 +299,12 @@ The gateway draft was rebuilt on the merged D-N8N stage 1 (PR #1508, main `1074f
   - the live apply of `agent-gateway.sql` (and `budget.sql`) in the n8n database, with the role password from a secret file;
   - activation after review, and the native n8n calls from Claude Code and Codex for the 4 n8n rows of the 16-row plan.
 
+###### Owner decision: defer the agent gateway credentials (2026-12-11)
+
+Asked whether the four Header Auth credentials `hyhome-agent-claude-a`, `-claude-b`, `-codex-a` and `-codex-b` are needed now, the owner chose to defer them. They are required by T04 and the four n8n rows of T05, but nothing can call the gateway yet: `agent-service-call.py` supports only SearXNG, Firecrawl and Crawl4AI, no client is configured for the `hyhome-agent/<consumer>` webhooks, and the agent machine origin is still PLANNED. The gateway also adds no capability the agents lack: its two operations are the SearXNG search and search-and-collect they can already reach directly. Creating the values now would only add unused secrets to keep and rotate.
+
+`hyhAgentGateway1` was imported inactive and `hyhome-agent-gateway-pg` exists (role `n8n_agent_gateway` with database CONNECT). The four n8n rows stay DEFERRED; the four credentials are created, bound and handed to their clients when the machine origin and a caller exist, and those rows run then.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -346,6 +352,7 @@ The gateway draft was rebuilt on the merged D-N8N stage 1 (PR #1508, main `1074f
 | E23 | AC-0063 | W62 | automated | New gateway tests on `be21b3031` (merge of main `1074f4262`) before the change | Python 3.12 unittest | `python -m unittest tests.validation.test_n8n_agent_gateway` | 1 | FAIL | Witnessed RED: 19 tests, 6 failures and 5 errors (no generator output, no `status` op or settlement, no SECURITY DEFINER functions, postgres typeVersion 2.6, `$json` in Typed Error), 5 skipped | true | - |
 | E24 | AC-0063 | W62 | automated | Branch `feat/d-agent-gateway` worktree on `be21b3031` with the change placed, generator run | Python 3.12 unittest, node | `python -m unittest tests.validation.test_n8n_agent_gateway` | 0 | PASS | GREEN on the same check: 19 tests OK, 5 skipped (Docker classes). With `test_n8n_search_tools`, `test_p03_runner_consumers`, `test_github_workflow_contract` and `test_surface_ownership` also run: 111 tests OK, 10 skipped | true | E23 |
 | E25 | AC-0063 | W62 | automated | Same copy; throwaway PostgreSQL from the research-mail test image and `hyhome/n8n:3.4.4-local`, `--network none`, throwaway encryption key | Python 3.12 unittest, Docker | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_agent_gateway.GatewayLedgerSql tests.validation.test_n8n_agent_gateway.IsolatedImport` | 0 | PASS | 5 tests OK in 308 s: one execution per caller key, another consumer's key separate, the same key with another request a conflict, UNKNOWN never overwritten, status by the caller only, an expired ACCEPTED row UNKNOWN without a re-run, no table access or reconcile for the gateway role, one winner of two concurrent accepts; the five flows import inactive into the n8n image; no container left | true | - |
+| E26 | AC-0063 | W62 | observation | Owner answer in this session, 2026-12-11 KST; n8n CLI import | n8n | `import:workflow` of `agent-gateway.json`; `SELECT id, active FROM workflow_entity` | 0 | PASS | Gateway imported inactive; four agent Header Auth credentials deferred by the owner; n8n rows DEFERRED until a caller and the machine origin exist | true | - |
 
 ##### Resolution Links
 
