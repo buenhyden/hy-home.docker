@@ -108,13 +108,13 @@ Source merged, applied, consumed and accepted are separate columns; a merge or a
 | D-N8N | #1508, #1640 (TSK-0046 E74-E78) | Not applied | Flows import inactive into 3.4.4 (isolated) | Import, credentials, `budget.sql` apply and period row; owner |
 | D-CLIENT | #1640 | n/a | Policy 1.1.0 consumed | Hermes natural runs on Windows .22; owner |
 | D-AGENT | #1635, #1521 (TSK-0048 E19, E23-E25) | Not applied | 3 of 16 native rows PASS (Linux Claude Code) | 9 rows `NOT_RUN` (Codex, Windows), 4 n8n rows after import; gateway role, credentials and SQL apply; owner |
-| D-WIKI | #1636 (TSK-0049 E07) | n/a | Contracts `NOT_RECEIVED` | W-DATA, W-INDEX, W-OPS from the Wiki product |
+| D-WIKI | #1636 (TSK-0049 E07) | n/a | Contracts `NOT_RECEIVED` | W-DATA, W-INDEX, W-OPS from the Wiki product; the Wiki track is on hold (owner, 2026-12-11) |
 | D-STORYBOOK-LAB | #1636 (TSK-0054 E09) | HOME absent | AC-0064 kept | Windows MCP entry; owner (`HOST_PENDING`) |
 | D-DELIVERY | earlier (#1602, #1608), lock #1637 | Not applied | n/a | Step 4 (with the general-mail ledger line) to step 10, `deliver=local`; owner |
 | E-EMAIL | #1624, #1625, #1637, #1641 (TSK-0046 E66, E67, E69, E70, E79, E80) | Not applied | Isolated SQL and import tests | Apply, registration rows, one approved send; owner |
 | G-GMAIL | #1626, #1638 (TSK-0046 E68, E71-E73) | Not applied | Isolated SQL and import tests | Import, OAuth binding, B-CONTRACT wire version, first natural polling; owner and B-CONTRACT |
 
-The basic Docker acceptance does not wait for the Wiki contracts (T02); they stay an external branch. The LLM Wiki prompts need a session that can write to the Wiki repository; this one cannot (owner choice pending).
+The basic Docker acceptance does not wait for the Wiki contracts (T02); they stay an external branch. The LLM Wiki prompts (W-BOOT to W-ACCEPT) are on hold by the owner's decision of 2026-12-11; they resume in a session that can write to the Wiki repository.
 
 ###### Lifecycle Events
 
