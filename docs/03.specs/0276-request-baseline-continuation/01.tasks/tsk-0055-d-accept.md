@@ -1,6 +1,6 @@
 ---
 title: "D-ACCEPT Final Docker Acceptance Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -89,6 +89,33 @@ The Wiki repository is still `e549e706dc2a` (initial commit): W-DATA, W-INDEX an
 
 Repository changes of the v18 run are merged (#1596 to #1604). Open draft PRs #1492 (W3), #1594 (Pyroscope flush; corrected 2026-12-10, #1494 is the completed W1a), #1495 (W1b) and #1496 (W2) keep their worktrees until they merge or close. Hand-off: blog-data (backup counts, B-CONTRACT), Hermes (Windows recovery remainder), the Wiki owner (W-BOOT onward).
 
+###### v20 interim acceptance by prompt (2026-12-11 20:1x KST, before the 2026-12-12 04:35 window)
+
+Source merged, applied, consumed and accepted are separate columns; a merge or a healthy container is not acceptance. `main` is `6f04fd0b1`. Rows that wait for the 04:35 window are updated after it; nothing below is closed early.
+
+| Prompt | Source merged | Applied | Consumed / accepted | Remaining and owner |
+| --- | --- | --- | --- | --- |
+| D-BASELINE | #1627 (TSK-0031 E11) | n/a | Reconciled | None |
+| D-CI | NO_CHANGE (TSK-0042 E29, E30, E40) | 3.14.10 in CI | Hosted CI passes | 3.14.11 / 3.15.3 eligible 2026-12-16; D-CI |
+| D-FIRE | #1628 (TSK-0047 E24) | Images unchanged since E17 | Linux Claude Code scrape 200 (TSK-0048 E18) | None for the gate |
+| D-WLAN | #1628 (E25) | Earlier routes reused | 70 Windows rows (TSK-0038, TSK-0051) | Consumer regression after the Traefik recreate (04:35) |
+| D-WDB | #1628 | SSH tunnel accepted (TSK-0040) | DB-A01/A02 | DBeaver connect/socket/query timeouts; owner |
+| D-STORAGE | #1629 (TSK-0041 E21) | `/tmp` tmpfs | All rows KEEP or DEFER | Collector v3 t0 after the W2/W1b apply, t1 24 h later; D-STORAGE |
+| D-UPGRADE | #1634, #1639 (TSK-0042 E31-E40), W3 #1492 | W3 n8n 3.4.4 applied; Valkey 9.2.2 on three instances | Health, activation and version checks (E37-E39) | W2/W1b at 04:35; Grafana, registry, MLflow after 2026-12-16; local image scan `NOT_RUN` (owner decision) |
+| D-OBS | #1630 (TSK-0044 E32) | Main checkout pulled | Nightly summary line: first natural run 2026-12-12 03:30 | Check the journal line; Hermes research alerts firing (owner) |
+| D-TRAEFIK | #1631, #1633 (TSK-0047 E26, TSK-0056) | Unused middlewares removed live (file provider) | 529 leaves audited | Static recreate and query-log check at 04:35 |
+| D-TUNE | #1632 (TSK-0045 E21) | n/a | Crawl4AI timeouts traced to HDD | `searxng-gate` recreate for the n8n share at 04:35; D-STORAGE placement review |
+| D-N8N | #1508, #1640 (TSK-0046 E74-E78) | Not applied | Flows import inactive into 3.4.4 (isolated) | Import, credentials, `budget.sql` apply and period row; owner |
+| D-CLIENT | #1640 | n/a | Policy 1.1.0 consumed | Hermes natural runs on Windows .22; owner |
+| D-AGENT | #1635, #1521 (TSK-0048 E19, E23-E25) | Not applied | 3 of 16 native rows PASS (Linux Claude Code) | 9 rows `NOT_RUN` (Codex, Windows), 4 n8n rows after import; gateway role, credentials and SQL apply; owner |
+| D-WIKI | #1636 (TSK-0049 E07) | n/a | Contracts `NOT_RECEIVED` | W-DATA, W-INDEX, W-OPS from the Wiki product; the Wiki track is on hold (owner, 2026-12-11) |
+| D-STORYBOOK-LAB | #1636 (TSK-0054 E09) | HOME absent | AC-0064 kept | Windows MCP entry; owner (`HOST_PENDING`) |
+| D-DELIVERY | earlier (#1602, #1608), lock #1637 | Not applied | n/a | Step 4 (with the general-mail ledger line) to step 10, `deliver=local`; owner |
+| E-EMAIL | #1624, #1625, #1637, #1641 (TSK-0046 E66, E67, E69, E70, E79, E80) | Not applied | Isolated SQL and import tests | Apply, registration rows, one approved send; owner |
+| G-GMAIL | #1626, #1638 (TSK-0046 E68, E71-E73) | Not applied | Isolated SQL and import tests | Import, OAuth binding, B-CONTRACT wire version, first natural polling; owner and B-CONTRACT |
+
+The basic Docker acceptance does not wait for the Wiki contracts (T02); they stay an external branch. The LLM Wiki prompts (W-BOOT to W-ACCEPT) are on hold by the owner's decision of 2026-12-11; they resume in a session that can write to the Wiki repository.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -108,6 +135,7 @@ Repository changes of the v18 run are merged (#1596 to #1604). Open draft PRs #1
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | E01 | AC-0065 | W64 | observation | HOME, 2026-12-10 20:45 KST, `main` `f444b0798` | docker, curl, n8n CLI, gate log | `docker ps` image list; HTTPS GET of both Storybook hosts; `n8n list:workflow` filtered for research and Gmail; `searxng-gate` log count for `consumer=hermes status=200` | 0 | PASS | as in T01 | true | - |
 | E02 | AC-0065 | W64 | review | SPEC-0276 Tasks 0030 to 0054 | grep of criterion rows | criterion state per Task | 0 | PASS | as in T03 and T04 | true | - |
+| E03 | AC-0065 | W64 | review | `main` `6f04fd0b1`, 2026-12-11 20:1x KST, read-only | git, gh | `git log` of the v20 merges; `gh pr view` of #1627 to #1641, #1492, #1508, #1521; the Task evidence rows cited in the table | 0 | PASS | Every v20 prompt has its merged source and evidence row; applied, consumed and accepted are kept apart; 04:35-window and owner items listed as remaining | true | - |
 
 ##### Resolution Links
 
