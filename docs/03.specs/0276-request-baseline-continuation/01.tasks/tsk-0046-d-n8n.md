@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.19.0"
+version: "0.20.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -210,6 +210,18 @@ Source items of E-EMAIL T02 to T04 on branch `feat/general-mail-sender`:
 - Grants: the comment in `ledger.sql` names producer roles EXECUTE on `submit` only, the sending role on `claim` and `record` only, and template rows owner-written; PUBLIC stays revoked, `render` included.
 - Remaining for the owner: apply the SQL and grants on the operating database, import the flow inactive and bind the research Email SMTP credential and the sending role's Postgres credential, register the recipient, sender `main`, template `ops-notice` version 1 and the `n8n-ops` combination outside Git, then one approved real send and its receipt before activation.
 
+###### Research report delivery switchover, steps 4 to 9 (2026-12-11)
+
+Selected Start of the research-mail README, run with the owner after W3. No address, chat ID or secret value is recorded here; the values live only in the ledger database and the n8n credential store.
+
+- Step 4 (owner): the owner script created the `research_mail` database and role and applied `research-mail/ledger.sql`, then `general-mail/ledger.sql`, which Mark Sending now needs (`general_mail.admit_research`); both schemas have 8 tables and every function is owned by `research_mail` (E81).
+- Step 5: `ResearchMailSend` (23 nodes) and `ResearchTelgSend` (24 nodes) imported inactive into n8n 3.4.4; the owner bound the Postgres ledger credential, one `delivery_read` Header Auth per channel, `SMTP`, and the three job bots (E81).
+- Step 6: one past report (DevOps, `delivery_seq` `1796826739011`) re-sent as the test, cursor one below it. Email through `mailpit-internal-only`: `sent`, one attempt, receipt, Mailpit delivered. Telegram: the first owner entry was the bot's own ID, refused by Telegram (`telegram_refused`, `failed`, not retried, as designed); with the owner's user ID it was `sent`, one attempt, receipt, delivered. An earlier email run made with "Execute step" left the row `sending` (Record Send never ran); it was removed and the whole workflow re-run. The test rows were then deleted and both channels disabled (E82).
+- Step 7 (owner): three jobs map to one owner email and one owner Telegram ID, one bot per job in the workflow; the sender address is the SMTP account's (E83).
+- Step 8: both cursors set to the Gateway maximum `delivery_seq` `1796826739011` and `activated_at` to 2026-12-11 12:29:26 UTC, channels enabled; the 74 earlier deliveries are backfill and never sent (E83).
+- Step 9 (owner): Hermes `deliver=local` on Windows .22, then both workflows activated; published version equals the saved one (E84).
+- Step 10 waits for the first natural report: Hermes has submitted nothing since 2026-12-09 and its research alerts fire, so the first n8n send follows the Hermes recovery (owner, D-CLIENT). Two inactive duplicate copies imported through the UI (`xxF2pKOotDmguV9e`, `xDX68I4zz7F1z3Iz`) are left for the owner to delete; the ledger's one claim per report and channel prevents a double send even if one were activated.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -314,6 +326,10 @@ Source items of E-EMAIL T02 to T04 on branch `feat/general-mail-sender`:
 | E78 | AC-0060 | W59 | automated | Merge commit `0013683ee` | Python 3.12 (.venv) | `python -m scripts.lib.supply_chain.ledger_rebind --write --source-revision 7d046d4c7` | 0 | PASS | Re-bound 7 rows (blog-ingestion, n8n, n8n-sandbox-api, n8n-sandbox-certs, n8n-sandbox-runner-1, n8n-task-runner-worker, n8n-worker), the Compose include and the n8n source binding; hashes only | true | - |
 | E79 | AC-0060 | W59 | automated | Branch `feat/general-mail-sender`; `postgres:18.7-alpine` and `hyhome/n8n:3.4.4-local` throwaway containers, no network; synthetic example.com addresses | Python 3.12 (.venv) unittest, docker, node | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_general_mail` | 0 | PASS | 15 tests OK: a registered request is accepted only as its template rendering (given or server-rendered); another body, an extra variable, unfilled placeholders and a variable value holding a placeholder are `template_mismatch`; an approval of that payload hash still covers it; one payload hashes the same under `UTC` and `Asia/Seoul` and resubmits as `duplicate`; a send left `sending` 600 s becomes `unknown` and keeps its slot; the committed JSON equals the generator output; the flow imports inactive into n8n 3.4.4; the classifier keeps a timeout, a dropped connection and a receipt-less acceptance `unknown`; the earlier submit, budget, race and shared-account cases pass. RED before the change: the hash differed between the two TimeZones, the interrupted send stayed `sending`, `submit` had no variables, the flow and generator did not exist | true | - |
 | E80 | AC-0060 | W59 | automated | Same branch | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_github_workflow_contract tests.lib.test_surface_ownership` | 0 | PASS | 72 tests OK; the new tests sit in the already registered `GeneralMailSql` integration class, so the optional runtime selectors are unchanged | true | - |
+| E81 | AC-0060 | W59 | observation | HOME, 2026-12-11 20:2x–20:4x KST, read-only checks after the owner steps | psql (read-only), n8n CLI | Ledger schema and function owners; `n8n import:workflow` of the two delivery flows; node credential names (no values) | 0 | PASS | `research_mail` and `general_mail` 8 tables each, functions owned by `research_mail`; both flows inactive with every Postgres, HTTP, SMTP and Telegram node bound to the intended credential | true | - |
+| E82 | AC-0060 | W59 | observation | HOME, 2026-12-11 21:15–21:25 KST, test report `delivery_seq` `1796826739011` | psql, n8n manual runs, Mailpit, Telegram | Whole-workflow manual runs of both flows; ledger rows | 0 | PASS | Email `sent` (one attempt, receipt, Mailpit delivered); Telegram first `failed` `telegram_refused` (bot ID entered, not retried), then `sent` with the owner's ID (one attempt, receipt, delivered); test rows removed afterwards | true | - |
+| E83 | AC-0060 | W59 | observation | HOME, 2026-12-11 21:29 KST | psql, Gateway read-only SQLite query | Destination rows by shape only; Gateway `max(seq)`; cursor update | 0 | PASS | Three jobs enabled per channel, one address and one numeric ID; cursors `1796826739011`, `activated_at` 12:29:26 UTC, channels enabled; no ledger row | true | - |
+| E84 | AC-0060 | W59 | observation | HOME, 2026-12-11 21:31 KST | psql (read-only) | `workflow_entity` active and version fields | 0 | PASS | `ResearchMailSend` and `ResearchTelgSend` active, published version equals saved; no send yet (no new report) | true | - |
 
 ##### Resolution Links
 
