@@ -31,6 +31,12 @@ BOTS = {
 }
 GMAIL = "https://gmail.googleapis.com/gmail/v1/users/me/messages"
 GATEWAY = "http://blog-ingestion:8787"
+# One page of one label: the exact query, and the stored pageToken when the
+# cursor has one (v20 G-GMAIL Part B). No labelIds array: it would mean AND.
+LIST_URL = (
+    "=" + GMAIL + "?q={{ encodeURIComponent($json.q) }}&maxResults=100"
+    "{{ $json.page_token ? '&pageToken=' + encodeURIComponent($json.page_token) : '' }}"
+)
 N8N_IMAGE = "docker.n8n.io/n8nio/n8n:3.4.4@sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19"
 PG_IMAGE = "postgres:18.7-alpine"
 GATEWAY_IMAGE = "hy-home/blog-ingestion-verify:26fed33db3ebe2ccee5d0a0bc158e196d8c7bd86"
@@ -81,7 +87,8 @@ def preds(flow):
 
 
 RUNNER = r"""
-const [code, items, refs, $runIndex] = [process.argv[1], JSON.parse(process.argv[2]), JSON.parse(process.argv[3]), Number(process.argv[4])];
+// Items come on stdin: one argument is capped at 128 KiB on Linux.
+const [code, items, refs, $runIndex] = [process.argv[1], JSON.parse(require('fs').readFileSync(0, 'utf8')), JSON.parse(process.argv[2]), Number(process.argv[3])];
 const wrap = (a) => a.map((x) => (x && Object.hasOwn(x, 'json') ? x : { json: x }));
 const $input = { all: () => wrap(items), first: () => wrap(items)[0] };
 const $ = (n) => ({ all: () => wrap(refs[n] ?? []), last: () => wrap(refs[n] ?? []).at(-1), first: () => wrap(refs[n] ?? [])[0] });
@@ -92,6 +99,16 @@ try {
   process.stdout.write(JSON.stringify({ error: e.message }));
 }
 """
+
+
+def datetime_iso(ms):
+    import datetime
+
+    return (
+        datetime.datetime.fromtimestamp(ms / 1000, datetime.UTC)
+        .isoformat(timespec="milliseconds")
+        .replace("+00:00", "Z")
+    )
 
 
 def NOW_ISO():
@@ -107,7 +124,6 @@ def run(flow, name, items, refs=None, run_index=0):
             "-e",
             RUNNER,
             js(flow, name),
-            json.dumps(items),
             # Decide Send reads the trigger time for its run budget; a run
             # started now is within it unless a test says otherwise.
             json.dumps(
@@ -126,6 +142,7 @@ def run(flow, name, items, refs=None, run_index=0):
             ),
             str(run_index),
         ],
+        input=json.dumps(items),
         capture_output=True,
         text=True,
         check=True,
@@ -146,8 +163,12 @@ def message(
     attach=0,
     auth="mx.google.com; dkim=pass header.i=@example.com; spf=pass; dmarc=pass (p=NONE) header.from=example.com",
     labels=("INBOX",),
+    internal=None,
+    parts=None,
 ):
-    parts = []
+    # A message received an hour ago is inside the two-day window.
+    internal = internal or str(int((time.time() - 3600) * 1000))
+    parts = list(parts or [])
     if text is not None:
         parts.append({"mimeType": "text/plain", "body": {"data": b64(text)}})
     if html is not None:
@@ -164,7 +185,7 @@ def message(
         "id": mid,
         "labelIds": list(labels),
         "sizeEstimate": size,
-        "internalDate": "1765230000000",
+        "internalDate": internal,
         "payload": {
             "mimeType": "multipart/mixed",
             "headers": [
@@ -232,7 +253,7 @@ class Contract(unittest.TestCase):
 
     def test_http_calls_have_fixed_origins_and_no_redirect_or_retry(self):
         allowed = {
-            ("GET", GMAIL, "googleOAuth2Api"),
+            ("GET", LIST_URL, "googleOAuth2Api"),
             ("GET", "=" + GMAIL + "/{{ $json.message_id }}", "googleOAuth2Api"),
             ("POST", GATEWAY + "/v1/ingestions", "httpHeaderAuth"),
             ("GET", GATEWAY + "/v1/deliveries", "httpHeaderAuth"),
@@ -568,54 +589,176 @@ class GmailLogic(unittest.TestCase):
             self.assertRegex(
                 o["q"], r"^label:hy-ingest-[a-z-]+ newer_than:2d -in:spam -in:trash$"
             )
+            # One approved account by reference name, never an address.
+            self.assertRegex(o["account_ref"], r"^[a-z0-9-]+$")
+            self.assertTrue(o["policy"])
 
-    def test_pick_messages_caps_dedupes_and_refuses_bad_lists(self):
-        ids = [f"{i:016x}" for i in range(12)]
-        resp = [
-            {"statusCode": 200, "body": {"messages": [{"id": x} for x in ids]}},
-            {"statusCode": 200, "body": {"messages": [{"id": ids[0]}]}},
-        ]
-        refs = {"Label Queries": [{"kind": "news"}, {"kind": "devops"}]}
-        out = run("gmail-ingestion", "Pick Messages", resp, refs)["ok"]
-        # No cap here: Unseen Only drops handled mail, then Take Ten caps.
-        self.assertEqual(ids, [o["message_id"] for o in out])
-        self.assertEqual("news", out[0]["kind"], "a duplicate keeps its first label")
+    def test_query_is_stable_across_runs_so_a_scan_resumes(self):
+        # No per-run epoch in the query or the fingerprint input: a later run
+        # leases the same cursor fingerprint and resumes its pending page.
+        early = run(
+            "gmail-ingestion",
+            "Label Queries",
+            [{}],
+            {"Every 15 Minutes": [{"timestamp": "2026-12-11T00:00:00Z"}]},
+        )["ok"]
+        late = run(
+            "gmail-ingestion",
+            "Label Queries",
+            [{}],
+            {"Every 15 Minutes": [{"timestamp": "2026-12-11T05:15:00Z"}]},
+        )["ok"]
+        self.assertEqual(early, late)
+        lease = query("gmail-ingestion", "Lease Label")
         self.assertIn(
-            "GMAIL_LIST_FAILED",
+            "'gmail-query:v1:' || $3 || ':' || $2",
+            lease,
+            "the fingerprint binds the account and the exact query",
+        )
+        self.assertNotIn("now()", lease, "no per-run epoch")
+
+    def test_only_listing_labels_call_gmail_with_their_stored_token(self):
+        leases = [
+            {
+                "kind": "news",
+                "scan_generation": "3",
+                "action": "pending",
+                "page_token": "t1",
+                "q": "q1",
+            },
+            {
+                "kind": "devops",
+                "scan_generation": "4",
+                "action": "list",
+                "page_token": "t2",
+                "q": "q2",
+            },
+            {
+                "kind": "business_idea",
+                "scan_generation": "5",
+                "action": "list",
+                "page_token": None,
+                "q": "q3",
+            },
+        ]
+        out = run("gmail-ingestion", "Lists To Make", leases)["ok"]
+        self.assertEqual(["devops", "business_idea"], [o["kind"] for o in out])
+        p = node("gmail-ingestion", "List Page")["parameters"]
+        self.assertEqual(LIST_URL, p["url"])
+        self.assertNotIn("labelIds", p["url"])
+        self.assertNotIn("format=raw", json.dumps(load("gmail-ingestion")).lower())
+
+    def test_check_page_keeps_ids_and_token_and_spots_a_refused_token(self):
+        ids = [f"{i:016x}" for i in range(5)]
+        asked = {
+            "Lists To Make": [
+                {"kind": "news", "scan_generation": "7", "page_token": None},
+                {"kind": "devops", "scan_generation": "8", "page_token": "tok-old"},
+            ]
+        }
+        ok = {
+            "statusCode": 200,
+            "body": {
+                "messages": [{"id": x} for x in ids + ids[:1]],
+                "nextPageToken": "tok-2",
+            },
+        }
+        refused = {
+            "statusCode": 400,
+            "body": {"error": {"message": "Invalid pageToken"}},
+        }
+        out = run("gmail-ingestion", "Check Page", [ok, refused], asked)["ok"]
+        self.assertEqual(
+            {
+                "kind": "news",
+                "scan_generation": "7",
+                "ids": ",".join(ids),
+                "next_page_token": "tok-2",
+                "token_refused": False,
+            },
+            out[0],
+        )
+        self.assertEqual(
+            {
+                "kind": "devops",
+                "scan_generation": "8",
+                "ids": "",
+                "next_page_token": "",
+                "token_refused": True,
+            },
+            out[1],
+        )
+        last = run(
+            "gmail-ingestion", "Check Page", [{"statusCode": 200, "body": {}}], asked
+        )["ok"]
+        self.assertEqual(("", ""), (last[0]["ids"], last[0]["next_page_token"]))
+        for bad, word in (
+            ({"statusCode": 400, "body": {}}, "GMAIL_LIST_FAILED 400"),  # no token sent
+            ({"statusCode": 503, "body": {}}, "GMAIL_LIST_FAILED 503"),
+            ({}, "GMAIL_LIST_FAILED none"),
+            (
+                {"statusCode": 200, "body": {"messages": [{"id": "../x"}]}},
+                "GMAIL_LIST_INVALID",
+            ),
+        ):
+            self.assertIn(
+                word, run("gmail-ingestion", "Check Page", [bad], asked)["error"]
+            )
+
+    def test_labels_are_interleaved_and_the_first_label_rotates(self):
+        rows = [
+            {"kind": "news", "message_id": f"{i:016x}", "account_ref": "a"}
+            for i in range(12)
+        ]
+        rows += [
+            {"kind": "devops", "message_id": f"{i + 100:016x}", "account_ref": "a"}
+            for i in range(2)
+        ]
+        rows += [
+            {
+                "kind": "business_idea",
+                "message_id": f"{i + 200:016x}",
+                "account_ref": "a",
+            }
+            for i in range(3)
+        ]
+        rows += [
+            {
+                "kind": "infrastructure",
+                "message_id": f"{i + 300:016x}",
+                "account_ref": "a",
+            }
+            for i in range(3)
+        ]
+        rows.append({"kind": "devops", "message_id": f"{0:016x}", "account_ref": "a"})
+
+        def pick(ts):
+            return run(
+                "gmail-ingestion",
+                "Pick Messages",
+                rows,
+                {"Every 15 Minutes": [{"timestamp": ts}]},
+            )["ok"]
+
+        first = pick("2026-12-11T00:00:00Z")
+        self.assertEqual(
+            ["news", "devops", "business_idea", "infrastructure"] * 2,
+            [o["kind"] for o in first[:8]],
+        )
+        self.assertEqual(20, len(first), "a message in two labels is taken once")
+        nxt = pick("2026-12-11T00:15:00Z")
+        self.assertEqual(
+            ["devops", "business_idea", "infrastructure", "news"],
+            [o["kind"] for o in nxt[:4]],
+            "the next run starts at the next label",
+        )
+        self.assertIn(
+            "GMAIL_LIST_INVALID",
             run(
                 "gmail-ingestion",
                 "Pick Messages",
-                [{"statusCode": 401, "body": {}}],
-                refs,
+                [{"kind": "news", "message_id": "../x"}],
             )["error"],
-        )
-        bad = [{"statusCode": 200, "body": {"messages": [{"id": "../x"}]}}]
-        self.assertIn(
-            "GMAIL_LIST_INVALID",
-            run("gmail-ingestion", "Pick Messages", bad, refs)["error"],
-        )
-
-    def test_labels_are_interleaved_so_one_label_cannot_hide_another(self):
-        news = [f"{i:016x}" for i in range(12)]
-        devops = [f"{i + 100:016x}" for i in range(2)]
-        resp = [
-            {"statusCode": 200, "body": {"messages": [{"id": x} for x in news]}},
-            {"statusCode": 200, "body": {"messages": [{"id": x} for x in devops]}},
-        ]
-        refs = {"Label Queries": [{"kind": "news"}, {"kind": "devops"}]}
-        out = run("gmail-ingestion", "Pick Messages", resp, refs)["ok"]
-        self.assertEqual(
-            ["news", "devops", "news", "devops", "news"],
-            [o["kind"] for o in out[:5]],
-        )
-        self.assertEqual(
-            [("q", "={{ $json.q }}"), ("maxResults", "100")],
-            [
-                (q["name"], q["value"])
-                for q in node("gmail-ingestion", "List Labeled")["parameters"][
-                    "queryParameters"
-                ]["parameters"]
-            ],
         )
 
     def test_take_ten_caps_the_run_and_its_time_budget(self):
@@ -635,20 +778,142 @@ class GmailLogic(unittest.TestCase):
         )["ok"]
         self.assertEqual(1, len(out), "a late run claims only what still fits")
         p = preds("gmail-ingestion")
-        self.assertEqual([("Pick Messages", 0)], p["Unseen Only"])
-        self.assertEqual([("Unseen Only", 0)], p["Take Ten"])
+        self.assertEqual([("Load Pending", 0)], p["Pick Messages"])
+        self.assertEqual([("Pick Messages", 0)], p["Take Ten"])
         self.assertEqual([("Take Ten", 0)], p["Claim Message"])
+
+    def test_cursor_is_closed_after_every_decision_and_only_while_leased(self):
+        flow = load("gmail-ingestion")
+        p = preds("gmail-ingestion")
+        self.assertEqual([("Lease Label", 0)], p["Lists To Make"])
+        self.assertEqual([("Lease Label", 0)], p["Load Pending"])
+        self.assertEqual([("Lease Label", 0)], p["Settle Pending"])
+        self.assertEqual([("Settle Pending", 0)], p["Finish Label"])
+        self.assertEqual([("Check Page", 0)], p["Save Page"])
+        # Execution order v1 runs a node's branches one after another, top to
+        # bottom on the canvas: pages are saved, then decided, then closed.
+        kids = [t["node"] for t in flow["connections"]["Lease Label"]["main"][0]]
+        self.assertEqual(["Lists To Make", "Load Pending", "Settle Pending"], kids)
+        y = {n["name"]: n["position"][1] for n in flow["nodes"]}
+        self.assertLess(y["Lists To Make"], y["Load Pending"])
+        self.assertLess(y["Load Pending"], y["Settle Pending"])
+        self.assertEqual("v1", flow["settings"]["executionOrder"])
+        self.assertNotIn(
+            "Finish Label", flow["connections"], "nothing runs after finish"
+        )
+        callers = {
+            fn: sorted(
+                n["name"]
+                for n in flow["nodes"]
+                if fn in n["parameters"].get("query", "")
+            )
+            for fn in (
+                "gmail_cursor_done",
+                "gmail_cursor_finish",
+                "gmail_cursor_save_page",
+            )
+        }
+        self.assertEqual(
+            {
+                "gmail_cursor_done": ["Settle Pending"],
+                "gmail_cursor_finish": ["Finish Label", "Save Page"],
+                "gmail_cursor_save_page": ["Save Page"],
+            },
+            callers,
+        )
+        for name in ("Settle Pending", "Finish Label", "Load Pending"):
+            self.assertIn("lease_until > now()", query("gmail-ingestion", name), name)
 
     def test_normalize_plain_text_keeps_only_safe_fields(self):
         text = "See http://a.example.com https://10.0.0.1/x https://metadata.google.internal/ https://user:pw@b.example.com/ https://news.example.com/a?b=1 end"
-        out = normalize({"statusCode": 200, "body": message(text=text, attach=2)})
+        internal = str(int((time.time() - 7200) * 1000))
+        out = normalize(
+            {"statusCode": 200, "body": message(text=text, attach=2, internal=internal)}
+        )
         self.assertEqual("screen", out["action"])
         self.assertEqual("owner@example.com", out["sender"])
         self.assertEqual("Weekly notes", out["title"])
-        self.assertEqual("https://news.example.com/a?b=1", out["source_url"])
+        self.assertEqual("https://news.example.com/a", out["source_url"])
         self.assertEqual(2, out["attachments"])
-        self.assertEqual("2025-12-08T21:40:00.000Z", out["received_at"])
+        self.assertEqual(datetime_iso(int(internal)), out["received_at"])
         self.assertNotIn("headers", json.dumps(out))
+
+    def test_mail_older_than_two_days_expires_without_reading_its_body(self):
+        old = str(int((time.time() - 2 * 86400 - 60) * 1000))
+        body = message(text="x", internal=old)
+        body["payload"]["parts"][0]["body"]["data"] = "!!not base64!!"
+        out = normalize({"statusCode": 200, "body": body})
+        self.assertEqual(
+            ("reject", "EXPIRED_OUT_OF_WINDOW"), (out["action"], out["reason"])
+        )
+        self.assertNotIn("text", out)
+
+    def test_body_cleaning_removes_personal_data_and_the_signature(self):
+        text = (
+            "Hello team,\r\n"
+            "Mail jane.doe@example.com or call +1 555-010-0199 / (555) 010-0123 / 010-5555-0100.\r\n"
+            "Read https://news.example.com/post?utm_source=x&id=1#frag today.\r\n"
+            "Release 2026-12-11 at 10.0.0.1\r\n"
+            "-- \r\nJane Doe\r\nCEO, example.com\r\n+1 555-010-0100\r\n"
+        )
+        out = normalize({"statusCode": 200, "body": message(text=text)})
+        self.assertEqual(
+            "Hello team,\nMail [email] or call [phone] / [phone] / [phone].\n"
+            "Read https://news.example.com/post today.\nRelease 2026-12-11 at 10.0.0.1",
+            out["text"],
+        )
+        self.assertEqual("https://news.example.com/post", out["source_url"])
+        html = (
+            "<html><head><style>p{}</style></head><body><p>Hi <b>there</b></p>"
+            '<img src="https://track.example.com/open.gif?u=1" width="1" height="1">'
+            "<p>Contact ops@example.com</p></body></html>"
+        )
+        out = normalize({"statusCode": 200, "body": message(html=html)})
+        self.assertEqual("Hi there\nContact [email]", out["text"])
+
+    def test_attachment_parts_are_never_the_body_and_detached_text_is_held(self):
+        att = {
+            "mimeType": "text/plain",
+            "filename": "notes.txt",
+            "headers": [
+                {
+                    "name": "Content-Disposition",
+                    "value": "attachment; filename=notes.txt",
+                }
+            ],
+            "body": {"data": b64("ATTACHMENT TEXT")},
+        }
+        disp = {
+            "mimeType": "text/plain",
+            "headers": [{"name": "Content-Disposition", "value": "attachment"}],
+            "body": {"data": b64("DISPOSITION TEXT")},
+        }
+        out = normalize(
+            {"statusCode": 200, "body": message(text="real body", parts=[att, disp])}
+        )
+        self.assertEqual(
+            ("screen", "real body", 2), (out["action"], out["text"], out["attachments"])
+        )
+        # A large body Gmail moved behind an attachmentId is not downloaded.
+        detached = {
+            "mimeType": "text/plain",
+            "body": {"attachmentId": "ANGjdJ8", "size": 90000},
+        }
+        out = normalize({"statusCode": 200, "body": message(parts=[detached])})
+        self.assertEqual(
+            ("reject", "HELD_BODY_INSUFFICIENT"), (out["action"], out["reason"])
+        )
+        only_att = normalize({"statusCode": 200, "body": message(parts=[att])})
+        self.assertEqual(
+            ("reject", "HELD_BODY_INSUFFICIENT"),
+            (only_att["action"], only_att["reason"]),
+        )
+
+    def test_base64url_decode_size_is_capped(self):
+        out = normalize(
+            {"statusCode": 200, "body": message(text="y" * 1_100_000, size=900)}
+        )
+        self.assertEqual(("reject", "too_large"), (out["action"], out["reason"]))
 
     def test_mail_sent_by_the_account_itself_needs_no_dmarc_header(self):
         out = normalize(
@@ -838,6 +1103,20 @@ class GmailLogic(unittest.TestCase):
             self.assertEqual(
                 want, (out["state"], out["reason"], out["ingestion_id"]), response
             )
+
+    def test_the_submitted_source_hash_is_recorded_as_content(self):
+        out = run(
+            "gmail-ingestion",
+            "Classify Gateway",
+            [{"statusCode": 201, "body": {"persisted": True, "id": str(uuid.uuid4())}}],
+            {
+                "Finalize Payload": [
+                    {"message_sha256": "a" * 64, "payload": {"source_sha256": "c" * 64}}
+                ]
+            },
+        )["ok"][0]
+        self.assertEqual("c" * 64, out["content_sha256"])
+        self.assertIn("content_sha256", query("gmail-ingestion", "Record Result"))
 
 
 REPORT = "0d9f6c1e-5a4b-4c3d-8e2f-1a2b3c4d5e6f"
@@ -1308,12 +1587,10 @@ class LedgerSql(unittest.TestCase):
             script = "\\set ON_ERROR_STOP 1\n\\pset tuples_only on\n\\pset format unaligned\n"
             script += (DIR / "ledger.sql").read_text(encoding="utf-8")
             script += GENERAL_SQL.read_text(encoding="utf-8")
-            script += prepared("claim", g, "Claim Message", ["text", "text"])
+            script += prepared("claim", g, "Claim Message", ["text", "text", "text"])
             script += prepared("outcome", g, "Record Outcome", ["text", "text", "text"])
             script += prepared("screen", g, "Screen Sender", ["text", "text", "text"])
-            script += prepared(
-                "result", g, "Record Result", ["text", "text", "text", "text"]
-            )
+            script += prepared("result", g, "Record Result", ["text"] * 5)
             script += prepared("advance", d, "Advance Cursor", [])
             script += prepared(
                 "claimd", d, "Claim Delivery", ["text", "text", "text", "text"]
@@ -1334,22 +1611,24 @@ INSERT INTO research_mail.gmail_sender_allow VALUES ('{sha("owner@example.com")}
 INSERT INTO research_mail.email_channel (channel, enabled, last_seq, from_address) VALUES ('email', true, 0, 'from@example.com');
 INSERT INTO research_mail.email_destination VALUES ('jobA', 'to@example.com', true);
 \\echo @C1
-EXECUTE claim('{m1}', 'news');
+EXECUTE claim('{m1}', 'news', 'acct-1');
 \\echo @C2
-EXECUTE claim('{m1}', 'news');
+EXECUTE claim('{m1}', 'news', 'acct-1');
 \\echo @C3
 EXECUTE outcome('{h1}', 'released', 'gmail_503');
 \\echo @C4
-EXECUTE claim('{m1}', 'news');
+EXECUTE claim('{m1}', 'news', 'acct-1');
 \\echo @C5
 EXECUTE screen('{h1}', 'owner@example.com', '0');
 \\echo @C6
-EXECUTE claim('{m2}', 'devops');
+EXECUTE claim('{m2}', 'devops', 'acct-1');
 EXECUTE screen('{h2}', 'stranger@example.com', '2');
 \\echo @C7
-EXECUTE result('{h1}', 'persisted', '', '{r1}');
+EXECUTE result('{h1}', 'persisted', '', '{r1}', '{"c" * 64}');
 \\echo @C8
-EXECUTE result('{h1}', 'unknown', 'x', '');
+EXECUTE result('{h1}', 'unknown', 'x', '', '');
+\\echo @C9
+SELECT account_ref || '|' || (identity_sha256 = research_mail.gmail_identity('acct-1', '{m1}')) || '|' || content_sha256 FROM research_mail.gmail_ingest WHERE message_sha256 = '{h1}';
 \\echo @D1
 EXECUTE claimd('{r1}', '5', 'jobA', '2100-01-01T00:00:00Z');
 \\echo @D2
@@ -1438,6 +1717,11 @@ EXECUTE advance;
             self.assertEqual([f"{h2}|devops|{m2}", f"{h2}|rejected"], out["C6"])
             self.assertEqual([f"{h1}|persisted"], out["C7"])
             self.assertEqual([], out["C8"])
+            self.assertEqual(
+                [f"acct-1|true|{'c' * 64}"],
+                out["C9"],
+                "claim fills account and identity, submit the content hash; the legacy key stays the row key",
+            )
             self.assertEqual([f"{r1}|claimed|1"], out["D1"])
             self.assertEqual(
                 [f"{r2}|not_configured|1"], out["D2"], "no default recipient"
@@ -2041,33 +2325,36 @@ class CursorAndGenerationSql(PgCase):
 
 @unittest.skipUnless(INTEGRATION, "HYHOME_INTEGRATION=1 runs throwaway containers")
 class GmailCandidateSql(PgCase):
-    """v18 G-GMAIL T02: handled mail never hides a new message."""
+    """v18 G-GMAIL T02, v20 Part B: handled mail never hides a new message."""
 
     def test_new_mail_behind_ten_handled_messages_is_found(self):
         name = self.start_pg("gmail")
         g = "gmail-ingestion"
         handled = [f"{i:016x}" for i in range(10)]
         new, released, stale = "a" * 16, "b" * 16, "c" * 16
+        page = [*handled, new, released, stale]
         script = (
             "\\set ON_ERROR_STOP 1\n\\pset tuples_only on\n\\pset format unaligned\n"
         )
         script += (DIR / "ledger.sql").read_text(encoding="utf-8")
-        script += prepared("unseen", g, "Unseen Only", ["text"] * 2)
-        script += prepared("claimm", g, "Claim Message", ["text"] * 2)
+        script += prepared("lease", g, "Lease Label", ["text"] * 4)
+        script += prepared("save", g, "Save Page", ["text"] * 5)
+        script += prepared("pending", g, "Load Pending", ["text"] * 3)
+        script += prepared("claimm", g, "Claim Message", ["text"] * 3)
         for m in handled:
-            script += f"EXECUTE claimm('{m}', 'news');\n"
+            script += f"EXECUTE claimm('{m}', 'news', 'acct-1');\n"
         script += "UPDATE research_mail.gmail_ingest SET state = 'persisted';\n"
-        script += f"EXECUTE claimm('{released}', 'devops');\n"
+        script += f"EXECUTE claimm('{released}', 'devops', 'acct-1');\n"
         script += f"UPDATE research_mail.gmail_ingest SET state = 'released' WHERE message_sha256 = encode(sha256(convert_to('gmail:{released}', 'UTF8')), 'hex');\n"
-        script += f"EXECUTE claimm('{stale}', 'devops');\n"
+        script += f"EXECUTE claimm('{stale}', 'devops', 'acct-1');\n"
         script += f"UPDATE research_mail.gmail_ingest SET updated_at = now() - interval '2 hours' WHERE message_sha256 = encode(sha256(convert_to('gmail:{stale}', 'UTF8')), 'hex');\n"
-        script += "\\echo @U\n"
-        for m in [*handled, new, released, stale]:
-            script += f"EXECUTE unseen('{m}', 'news');\n"
+        script += "EXECUTE lease('news', 'q', 'acct-1', 'p');\n"
+        script += f"EXECUTE save('news', '1', '{','.join(page)}', '', 'false');\n"
+        script += "\\echo @U\nEXECUTE pending('news', '1', 'acct-1');\n"
         res, out = psql_markers(name, script)
         self.assertEqual(0, res.returncode, res.stderr)
         self.assertEqual(
-            [f"{new}|news", f"{released}|news", f"{stale}|news"],
+            [f"news|{new}|acct-1", f"news|{released}|acct-1", f"news|{stale}|acct-1"],
             out["U"],
             "only what Claim Message could take survives",
         )

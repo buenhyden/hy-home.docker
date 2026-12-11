@@ -1,6 +1,6 @@
 ---
 title: "n8n 독립 워크로드"
-version: "1.3.1"
+version: "1.5.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -61,13 +61,15 @@ Airflow의 P04가 소유하며, 실제 import·예약·자격 증명 작업은 T
   맡기는 비활성 흐름, binding, 응답별 판정 정책입니다.
 - [연구 메일](research-mail/README.md): 소유자가 라벨 붙인 Gmail을 Gateway에 생산자 `gmail`로
   제출하는 흐름, ACK가 끝난 연구 보고서를 SMTP와 job별 Telegram으로 보내는 흐름, 두 흐름의 원장 DDL입니다(모두 비활성).
+- [검색·수집 도구](search-tools/README.md): 검색 정책 1.1.0을 따라 SearXNG·Firecrawl·Crawl4AI gate를
+  부르는 재사용 비활성 흐름 네 개, generator, binding, Firecrawl cloud 예산 원장 DDL입니다.
 
 ##### Interfaces
 
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-없음: 이 디렉터리 자체는 포트나 API를 노출하지 않으며, 워크로드별 입출력은 `general-mail/`, `hermes-blog-ingestion/`, `manifest-outbox-notifier/`, `research-mail/`, `task-runner-warmup/`, `wiki-dispatch/` 각 README를 따른다.
+없음: 이 디렉터리 자체는 포트나 API를 노출하지 않으며, 워크로드별 입출력은 `general-mail/`, `hermes-blog-ingestion/`, `manifest-outbox-notifier/`, `research-mail/`, `search-tools/`, `task-runner-warmup/`, `wiki-dispatch/` 각 README를 따른다.
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->

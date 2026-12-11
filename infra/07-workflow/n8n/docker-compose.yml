@@ -45,6 +45,19 @@ x-n8n-common-env: &n8n-common-env
   N8N_OTEL_ENABLED: true
   N8N_OTEL_EXPORTER_OTLP_ENDPOINT: http://alloy:${ALLOY_OTLP_HTTP_PORT:-4318}
 
+  # D-N8N: HTTP Request nodes call the SearXNG, Firecrawl and Crawl4AI gates
+  # through Traefik HTTPS like any other consumer. Node adds the public HOME
+  # root CA to its default trust; certificate checks stay on.
+  NODE_EXTRA_CA_CERTS: /etc/ssl/certs/hy-home-rootCA.pem
+
+# The gate hostnames resolve on the host through /etc/hosts and the LAN
+# dnsmasq, which Docker's embedded DNS does not consult. Map only these three
+# names to Traefik's LAN address; the gates stay off n8n's networks.
+x-n8n-gate-hosts: &n8n-gate-hosts
+  - 'searxng.${DEFAULT_URL}:${HOST_LAN_BIND_IP}'
+  - 'firecrawl.${DEFAULT_URL}:${HOST_LAN_BIND_IP}'
+  - 'crawl4ai.${DEFAULT_URL}:${HOST_LAN_BIND_IP}'
+
 volumes:
   n8n-data:
     driver: local
@@ -119,6 +132,8 @@ services:
     volumes:
       - n8n-data:/home/node/.n8n:rw
       - ./custom:/home/node/.n8n/custom:ro
+      - ${DEFAULT_CERT_DIR}/rootCA.pem:/etc/ssl/certs/hy-home-rootCA.pem:ro
+    extra_hosts: *n8n-gate-hosts
     environment:
       <<: *n8n-common-env
       N8N_OTEL_EXPORTER_SERVICE_NAME: n8n
@@ -198,6 +213,8 @@ services:
     volumes:
       - n8n-data:/home/node/.n8n:rw
       - ./custom:/home/node/.n8n/custom:ro
+      - ${DEFAULT_CERT_DIR}/rootCA.pem:/etc/ssl/certs/hy-home-rootCA.pem:ro
+    extra_hosts: *n8n-gate-hosts
     environment:
       <<: *n8n-common-env
       # The broker listens on n8n_worker_runner_net only (SPEC-0267).

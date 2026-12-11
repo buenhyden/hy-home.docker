@@ -110,7 +110,6 @@ class SenderFlow(unittest.TestCase):
                 "-e",
                 RUNNER,
                 flow_node("Classify Send")["parameters"]["jsCode"],
-                json.dumps([item]),
                 json.dumps(
                     {
                         "Claimed Request": [
@@ -120,6 +119,9 @@ class SenderFlow(unittest.TestCase):
                 ),
                 "0",
             ],
+            # The shared RUNNER reads the items on stdin (one argument is
+            # capped at 128 KiB on Linux).
+            input=json.dumps([item]),
             capture_output=True,
             text=True,
             check=True,
