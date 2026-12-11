@@ -366,6 +366,13 @@ SECONDARY_LISTENERS = (
         "mailpit-metrics",
         {"prometheus"},
     ),
+    (
+        "blog-ingestion",
+        "blog_ingestion_metrics_net",
+        "10.250.58.2",
+        "blog-ingestion-metrics",
+        {"prometheus"},
+    ),
 )
 
 # Consumer configuration that must name the network-scoped alias.
@@ -376,6 +383,7 @@ LISTENER_REFERENCES = {
         ("n8n-worker-metrics:5678", "n8n-worker:5678"),
         ("kafbat-ui-metrics:8081", "kafbat-ui:8080"),
         ("mailpit-metrics:9090", "mailpit:8025"),
+        ("blog-ingestion-metrics:9464", "blog-ingestion:9464"),
     ),
     "infra/06-observability/prometheus/config/prometheus.dev.yml": (
         ("traefik-metrics:8082", "traefik:8082"),
@@ -383,6 +391,7 @@ LISTENER_REFERENCES = {
         ("n8n-worker-metrics:5678", "n8n-worker:5678"),
         ("kafbat-ui-metrics:8081", "kafbat-ui:8080"),
         ("mailpit-metrics:9090", "mailpit:8025"),
+        ("blog-ingestion-metrics:9464", "blog-ingestion:9464"),
     ),
     "infra/06-observability/prometheus/scripts/start.sh": (
         ("keycloak-management:$keycloak_port", "keycloak:$keycloak_port"),
@@ -419,6 +428,19 @@ class SecondaryListenerContractTests(unittest.TestCase):
         if name == "seaweedfs-s3":
             flags = [arg for arg in service["command"] if arg.startswith("-metricsIp=")]
             return flags[0].split("=", 1)[1] if flags else ""
+        if name == "blog-ingestion":
+            # The bind lives in the owner-only Gateway config; the tracked
+            # fragment the owner merges into it carries the address.
+            import json
+
+            fragment = json.loads(
+                (
+                    ROOT
+                    / "infra/07-workflow/n8n/workloads/hermes-blog-ingestion"
+                    / "deploy/gateway-metrics.json"
+                ).read_text()
+            )
+            return fragment["metrics"]["host"]
         if name == "traefik":
             import yaml
 
@@ -1251,7 +1273,7 @@ class N8nCodeSandboxContractTests(unittest.TestCase):
         ]
         for ref in refs:
             self.assertRegex(
-                ref, r"^n8nio/n8n-sandbox-service-[a-z-]+:1\.16\.0@sha256:[0-9a-f]{64}$"
+                ref, r"^n8nio/n8n-sandbox-service-[a-z-]+:1\.17\.0@sha256:[0-9a-f]{64}$"
             )
 
     def test_keys_come_from_secret_files_not_environment_values(self) -> None:

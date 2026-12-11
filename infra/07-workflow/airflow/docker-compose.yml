@@ -40,6 +40,7 @@ x-airflow-common: &airflow-common
   profiles:
     - workflow
     - workflow-airflow
+  pull_policy: build
   build:
     context: ../../..
     dockerfile: infra/07-workflow/airflow/Dockerfile
@@ -237,12 +238,13 @@ services:
     <<: *airflow-common
     container_name: airflow-dag-processor
     hostname: airflow-dag-processor
-    # Its own reservation: DAG parsing peaked at 1.65 CPU and 329 MiB, far
-    # above the other x-resource-db members (owner decision, 2026-11-06).
+    # Its own reservation: DAG parsing peaked at 1.65 CPU and 329 MiB in
+    # 2026-11 (owner decision, 2026-11-06); against a 0.67 CPU 7-day maximum
+    # the owner set 1.0 on 2026-12-08, keeping the limit for parse bursts.
     deploy:
       resources:
         reservations:
-          cpus: "2.00"
+          cpus: "1.00"
           memory: 512M
     volumes:
       - airflow-dags:/opt/airflow/dags
@@ -268,13 +270,15 @@ services:
     networks:
       airflow_net: {}
       mng_data_net: {}
+    # `airflow jobs check` costs about 4.4 CPU-s: every 300 s.
     healthcheck:
       test: [ 'CMD-SHELL', 'airflow jobs check --job-type DagProcessorJob --hostname "$${HOSTNAME}"' ]
       # `airflow jobs check` costs about 6 CPU-seconds per run.
-      interval: 60s
+      interval: 300s
       timeout: 30s
-      retries: 5
-      start_period: 15s
+      retries: 2
+      start_period: 120s
+      start_interval: 5s
     restart: unless-stopped
     depends_on:
       airflow-init:
@@ -322,12 +326,14 @@ services:
     environment:
       <<: *airflow-common-env
       DUMB_INIT_SETSID: '0'
+    # A celery ping costs about 6 CPU-s (TSK-0045, 2026-12-08): every 120 s.
     healthcheck:
       test: [ 'CMD-SHELL', 'celery --app airflow.providers.celery.executors.celery_executor.app inspect ping -d "celery@$${HOSTNAME}" || celery --app airflow.executors.celery_executor.app inspect ping -d "celery@$${HOSTNAME}"' ]
-      interval: 15s
+      interval: 120s
       timeout: 30s
-      retries: 5
-      start_period: 15s
+      retries: 3
+      start_period: 120s
+      start_interval: 5s
     restart: unless-stopped
     depends_on:
       airflow-apiserver:
@@ -361,6 +367,10 @@ services:
     group_add:
       - '${SECRETS_GID:-1000}'
     mem_limit: 384m
+    # The minute `airflow jobs check` health probe imports the CLI inside this
+    # cgroup; at the template's 0.50 CPU it was throttled 500 s in 110 min
+    # (SPEC-0276-TSK-0045). The limit is raised; the reservation stays.
+    cpus: "1.00"
     # Reservation (measured; capped at the limit; SPEC-0263-TSK-0002 Measurements).
     deploy:
       resources:
@@ -372,13 +382,15 @@ services:
     networks:
       airflow_net: {}
       mng_data_net: {}
+    # `airflow jobs check` costs about 4.4 CPU-s, 87% of this idle service: every 300 s.
     healthcheck:
       test: [ 'CMD-SHELL', 'airflow jobs check --job-type TriggererJob --hostname "$${HOSTNAME}"' ]
       # `airflow jobs check` costs about 6 CPU-seconds per run.
-      interval: 60s
+      interval: 300s
       timeout: 30s
-      retries: 5
-      start_period: 15s
+      retries: 2
+      start_period: 120s
+      start_interval: 5s
     restart: unless-stopped
     depends_on:
       airflow-init:

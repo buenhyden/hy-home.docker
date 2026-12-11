@@ -1,13 +1,13 @@
 ---
 title: "Compose Network Segmentation Architecture Description"
-version: "2.3.1"
+version: "2.5.0"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-10"
 layer: "architecture"
 artifact_id: "AD-0026"
 parent_ids:
@@ -95,7 +95,6 @@ networks beside it, then it left the services and the root.
 | `mail_net` | 10.250.14.0/24 | Mailpit; no other root service joins it | SMTP capture on Mailpit 1025 |
 | `quality_otlp_net` | 10.250.17.0/24, internal | Alloy and the per-run k6 metrics relays that `metrics_relay.py` attaches | relay → authenticated Alloy OTLP receiver 4319 (SPEC-0214) |
 | `dev_data_net` | 10.250.15.0/24 | `dev-pg`, `dev-valkey`, their exporters and provision jobs, RedisInsight | development client → dev PostgreSQL/Valkey |
-| `experience_ingress_net` | 10.250.16.0/24, internal | Traefik and Storybook | gateway → Storybook only |
 | `redisinsight_ingress_net` | 10.250.18.0/24, internal, isolated, dynamic from .128/25 | Traefik and RedisInsight (fixed .3) | gateway → RedisInsight only; no host address |
 | `<service>_ingress_net` (15) | 10.250.24.0/24–10.250.40.0/24 and 10.250.50.0/24 (`searxng_ingress_net`), internal, isolated, dynamic from .128/25 | Traefik and one SSO-only backend each (SPEC-0266, ADR-0061) | gateway → that backend only |
 | `seaweedfs_s3_metrics_net` | 10.250.41.0/24, internal, isolated, dynamic from .128/25 | `seaweedfs-s3` (metrics listener bound to fixed .2), Prometheus, Alloy | metrics/pprof scrape of `seaweedfs-s3:9327`; reaches no master/volume/filer API |
@@ -106,6 +105,7 @@ networks beside it, then it left the services and the root.
 | `kafbat_ui_metrics_net` | 10.250.51.0/24, internal, isolated, dynamic from .128/25 | Kafbat UI (management port bound to fixed .2, alias `kafbat-ui-metrics`) and Prometheus | health and metrics on 8081 only (SPEC-0267) |
 | `mailpit_metrics_net` | 10.250.52.0/24, internal, isolated, dynamic from .128/25 | Mailpit (metrics listener bound to fixed .2, alias `mailpit-metrics`) and Prometheus | metrics scrape of 9090 only (SPEC-0267) |
 | `n8n_worker_metrics_net` | 10.250.53.0/24, internal, isolated, dynamic from .128/25 | `n8n-worker` (worker server bound to fixed .2, alias `n8n-worker-metrics`) and Prometheus | health and metrics on 5678 only (SPEC-0267) |
+| `blog_ingestion_metrics_net` | 10.250.58.0/24, internal, isolated, dynamic from .128/25 | `blog-ingestion` (Gateway metrics listener bound to fixed .2 through its owner-only config, alias `blog-ingestion-metrics`) and Prometheus | `GET /metrics` on 9464 only (SPEC-0276 TSK-0053) |
 | `seaweedfs_metrics_net` | 10.250.19.0/24, internal, isolated | Prometheus and the SeaweedFS master, volume and filer | metrics scrape only |
 | `n8n_blog_ingest_net` | 10.250.20.0/24, internal, isolated | `n8n-worker` and `blog-ingestion` | worker → Blog-data ingestion Gateway |
 | `blog_export_net` | 10.250.21.0/24, internal, isolated | Traefik and `blog-ingestion` | exact-path Traefik routes → Gateway; no published port |
@@ -176,7 +176,7 @@ consumer-only metrics or management network: `seaweedfs_s3_metrics_net`
 `oauth2_proxy_metrics_net` (10.250.43.2), `keycloak_management_net`
 (10.250.44.2), `grafana_pprof_net` (10.250.45.2), `traefik_metrics_net`
 (10.250.46.2), `kafbat_ui_metrics_net` (10.250.51.2), `mailpit_metrics_net`
-(10.250.52.2) and `n8n_worker_metrics_net` (10.250.53.2). 10.250.9.0/24 is no longer allocated in the root. A
+(10.250.52.2), `n8n_worker_metrics_net` (10.250.53.2) and `blog_ingestion_metrics_net` (10.250.58.2). 10.250.9.0/24 is no longer allocated in the root. A
 multi-homed server listens on `0.0.0.0`, never on the address its own name
 resolves to, because that resolves on only one of its networks. The exception
 is a listener without its own authentication: it binds only to its fixed `.2`

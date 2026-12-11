@@ -4,54 +4,57 @@
   "audience": "hy-home-llm-wiki-api",
   "status": "PLANNED_OUTPUT: routes and paths are this workspace's proposal to the Wiki app; nothing is issued or routed yet",
   "routes": [
-    {"id": "ui", "paths": ["/"], "methods": ["GET"], "auth": "keycloak-sso", "kind": "browser", "from": ["A", "B"], "scopes": []},
-    {"id": "mcp", "paths": ["/mcp"], "methods": ["GET", "POST", "DELETE"], "auth": "bearer", "kind": "machine", "from": ["A", "B"], "scopes": ["wiki:search", "wiki:evidence"]},
-    {"id": "retrieval", "paths": ["/v1/search", "/v1/evidence"], "methods": ["GET", "POST"], "auth": "bearer", "kind": "machine", "from": ["A", "B"], "scopes": ["wiki:search", "wiki:evidence"]},
-    {"id": "jobs", "paths": ["/v1/jobs"], "methods": ["GET", "POST"], "auth": "bearer", "kind": "machine", "from": ["A"], "scopes": ["wiki:jobs"]},
-    {"id": "admin", "paths": ["/v1/admin"], "methods": ["GET", "POST", "DELETE"], "auth": "keycloak-sso", "kind": "browser", "from": ["A"], "scopes": ["wiki:admin"]}
+    {"id": "ui", "paths": ["/"], "methods": ["GET"], "auth": "keycloak-sso", "kind": "browser", "from": ["B", "A"], "scopes": []},
+    {"id": "mcp", "paths": ["/mcp"], "methods": ["GET", "POST", "DELETE"], "auth": "bearer", "kind": "machine", "from": ["B", "A"], "scopes": ["wiki:search", "wiki:evidence"]},
+    {"id": "retrieval", "paths": ["/v1/search", "/v1/evidence"], "methods": ["GET", "POST"], "auth": "bearer", "kind": "machine", "from": ["B", "A"], "scopes": ["wiki:search", "wiki:evidence"]},
+    {"id": "jobs", "paths": ["/v1/jobs"], "methods": ["GET", "POST"], "auth": "bearer", "kind": "machine", "from": ["B"], "scopes": ["wiki:jobs"]},
+    {"id": "admin", "paths": ["/v1/admin"], "methods": ["GET", "POST", "DELETE"], "auth": "keycloak-sso", "kind": "browser", "from": ["B"], "scopes": ["wiki:admin"]}
   ],
   "principals": [
-    {"id": "user-ui", "kind": "user", "auth": "keycloak-sso", "hosts": ["A", "B"], "routes": ["ui"], "scopes": [], "grants": {"documents": ["read"]}},
-    {"id": "operator", "kind": "user", "auth": "keycloak-sso", "hosts": ["A"], "routes": ["ui", "admin"], "scopes": ["wiki:admin"], "grants": {"documents": ["read"], "sources": ["read", "write"], "jobs": ["read", "write"]}},
+    {"id": "user-ui", "kind": "user", "auth": "keycloak-sso", "hosts": ["B", "A"], "routes": ["ui"], "scopes": [], "grants": {"documents": ["read"]}},
+    {"id": "operator", "kind": "user", "auth": "keycloak-sso", "hosts": ["B"], "routes": ["ui", "admin"], "scopes": ["wiki:admin"], "grants": {"documents": ["read"], "sources": ["read", "write"], "jobs": ["read", "write"]}},
     {
-      "id": "client-hermes-a", "kind": "machine", "client": "CL-HERMES-B", "auth": "bearer", "hosts": ["B"], "routes": ["mcp", "retrieval"],
+      "id": "client-hermes-a", "kind": "machine", "client": "CL-HERMES-B", "auth": "bearer", "hosts": ["A"], "routes": ["mcp", "retrieval"],
       "scopes": ["wiki:search", "wiki:evidence"], "grants": {"documents": ["read"]},
       "credential": {"ref": "secret/data/projects/hy-home-llm-wiki/clients/hermes-a", "ttl_days": 90, "rotation": "issue a second token, switch the Hermes MCP header, then delete the old hash", "revocation": "delete its hash from client-token-hashes; the API refuses it on the next request"}
     },
     {
-      "id": "client-openclaw-b", "kind": "machine", "client": "CL-OPENCLAW-B", "auth": "bearer", "hosts": ["B"], "routes": ["mcp", "retrieval"],
+      "id": "client-openclaw-b", "kind": "machine", "client": "CL-OPENCLAW-B", "auth": "bearer", "hosts": ["A"], "routes": ["mcp", "retrieval"],
       "scopes": ["wiki:search", "wiki:evidence"], "grants": {"documents": ["read"]},
-      "credential": {"ref": "secret/data/projects/hy-home-llm-wiki/clients/openclaw-b", "ttl_days": 90, "rotation": "issue a second token, the owner switches the OpenClaw MCP header on server B, then delete the old hash", "revocation": "delete its hash from client-token-hashes; the API refuses it on the next request"}
+      "credential": {"ref": "secret/data/projects/hy-home-llm-wiki/clients/openclaw-b", "ttl_days": 90, "rotation": "issue a second token, the owner switches the OpenClaw MCP header on server A, then delete the old hash", "revocation": "delete its hash from client-token-hashes; the API refuses it on the next request"}
     },
     {
-      "id": "wiki-dispatch", "kind": "machine", "auth": "bearer", "hosts": ["A"], "routes": ["jobs"],
+      "id": "wiki-dispatch", "kind": "machine", "auth": "bearer", "hosts": ["B"], "routes": ["jobs"],
       "scopes": ["wiki:jobs"], "grants": {"jobs": ["read", "write"]},
       "credential": {"ref": "secret/data/projects/hy-home-llm-wiki/clients/wiki-dispatch", "ttl_days": 90, "rotation": "issue a second token, update the n8n wiki-dispatch-api credential, then delete the old hash", "revocation": "delete its hash from client-token-hashes"}
     },
     {
-      "id": "wiki-api", "kind": "service", "auth": "openbao-approle", "policy": "wiki-api", "hosts": ["A"], "routes": [], "scopes": [], "verifies_clients": true,
+      "id": "wiki-api", "kind": "service", "auth": "openbao-approle", "policy": "wiki-api", "hosts": ["B"], "routes": [], "scopes": [], "verifies_clients": true,
       "grants": {"documents": ["read"], "collection": ["read"]},
       "stores": {"pg_role": "runtime", "qdrant": {"name": "alias", "access": "r", "max_ttl_hours": 24}}
     },
     {
-      "id": "wiki-worker", "kind": "service", "auth": "openbao-approle", "policy": "wiki-worker", "hosts": ["A"], "routes": [], "scopes": [],
+      "id": "wiki-worker", "kind": "service", "auth": "openbao-approle", "policy": "wiki-worker", "hosts": ["B"], "routes": [], "scopes": [],
       "grants": {"documents": ["read", "write"], "collection": ["read", "write"], "jobs": ["read", "write"]},
       "stores": {"pg_role": "runtime", "qdrant": {"name": "collection", "access": "rw", "max_ttl_hours": 2}}
     },
     {
-      "id": "wiki-migrator", "kind": "migration-job", "auth": "openbao-approle", "policy": "wiki-migrator", "hosts": ["A"], "routes": [], "scopes": [],
+      "id": "wiki-migrator", "kind": "migration-job", "auth": "openbao-approle", "policy": "wiki-migrator", "hosts": ["B"], "routes": [], "scopes": [],
       "grants": {"database": ["migrate"]},
       "stores": {"pg_role": "migrator"}
     },
-    {"id": "provisioner", "kind": "operator-tool", "auth": "management-key", "hosts": ["A"], "routes": [], "scopes": [], "grants": {"collection": ["manage"], "database": ["manage"]}}
+    {"id": "provisioner", "kind": "operator-tool", "auth": "management-key", "hosts": ["B"], "routes": [], "scopes": [], "grants": {"collection": ["manage"], "database": ["manage"]}}
   ],
   "token_rules": {
     "qdrant": {
-      "issuer": "HS256 with qdrant_api_key, minted on server A only",
+      "issuer": "HS256 with qdrant_api_key, minted on server B only",
       "exp_required": true,
       "max_ttl_hours": 24,
       "observed_leeway_seconds": "about 30 to 59 (SPEC-0274 TSK-0002)",
       "forbidden_collections": ["vault-notes"],
+      "access_claim_required": true,
+      "app_forbidden_grants": ["manage", "create_collection", "alias"],
+      "global_read_only_key": "qdrant_read_only_api_key reads every collection; it is the Prometheus scrape key and never a Wiki credential (v18 R17-W01)",
       "revocation": "short exp; rotating qdrant_api_key revokes every token at once and also affects blog-data"
     },
     "historical": "the vault-notes tokens without exp are the SPEC-0212 TSK-0129 acceptance for blog-data and are not a pattern for Wiki tokens"

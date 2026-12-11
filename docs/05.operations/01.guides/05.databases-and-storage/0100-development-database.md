@@ -1,13 +1,13 @@
 ---
 title: "Development Database Usage Guide"
-version: "1.2.0"
+version: "1.2.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-06"
+updated: "2026-12-11"
 layer: "operations"
 artifact_id: "GDE-0100"
 parent_ids:
@@ -162,7 +162,7 @@ python3 scripts/operations/app-db-account.py plan --project-id hyhome-<앱> --cl
 | 앱 이름 | `project_id`만 정하면 DB·역할·비밀 이름이 모두 거기서 나온다. 이름이 바뀌면 계획을 다시 출력한다. |
 | 대상 클러스터 | 개발 중인 앱은 `dev`(dev-pg)가 기본이다. `mng`는 project 엔진이 없어 manifest 대신 수동 경로를 출력하며, 그 경우 소유자가 승인한 별도 SQL과 job이 필요하다([GDE-0028](0028-management-database.md)). |
 | 필요한 계정 | 네 역할이 기본이다. 쓰지 않는 역할도 만들어 두고 비밀번호만 보관한다. 역할을 빼거나 더하려면 엔진 변경이 먼저다. |
-| 실행 위치 | `docker`는 `dev_data_net`에 붙여 `dev-pg:5432`로 접속한다. `windows`는 LAN 경로가 게시될 때까지 SSH 터널로만 접속한다. `undecided`면 계정까지만 만든다. |
+| 실행 위치 | `docker`는 `dev_data_net`에 붙여 `dev-pg:5432`로 접속한다. `windows`는 수용된 SSH 터널로 접속한다. SSH를 쓸 수 없는 이름 있는 프로그램이 확인될 때만 별도 LAN 경로를 설계한다. `undecided`면 계정까지만 만든다. |
 
 실제 계정을 만드는 순서는 [RUN-0100](../../03.runbooks/05.databases-and-storage/0100-development-database.md#steps)이 소유한다. 비밀 파일과 공개 registry 행은 소유자가 만들고, 계정 생성은 운영 DB 변경이므로 소유자 승인 뒤 소유자가 job을 실행한다.
 

@@ -13,23 +13,33 @@ content public, the gate was unavailable (request never delivered, 502/503 or
 another 5xx except 504), and a local free-credit budget reserves the cost
 first. Auth or policy refusals, 429, 504 and an unanswered request never fall
 back. Credentials come from files the owner provides and are never echoed.
+
+v18 single search provider policy (search-provider-policy.json, TSK-0047):
+the helper is steps 2a (self-hosted Firecrawl) and 2b (Firecrawl cloud). Its
+budget file is the policy's ledger: a reservation is written durably before
+the call, settles as CONFIRMED or UNKNOWN, and is refunded only when the
+request provably never left this host.
 """
 
 from __future__ import annotations
 
 import base64
 import datetime
+import email.utils
+import hashlib
 import ipaddress
 import json
 import math
 import os
 import re
+import socket
 import ssl
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+from http.client import HTTPException
 
 MAX_BODY = 32 * 1024
 MAX_RESPONSE = 4 * 1024 * 1024
@@ -48,7 +58,7 @@ ALLOWED_ORIGINS = {origin for origin, _ in ORIGINS.values()} | {CLOUD_ORIGIN}
 # gate's deadline (RUN-0113 step 8, crawl4ai profiles).
 OPERATIONS = {
     ("searxng", "search"): ("GET", "/search", 20),
-    ("firecrawl", "search"): ("POST", "/v2/search", 20),
+    ("firecrawl", "search"): ("POST", "/v2/search", 14),  # policy step 2a
     ("firecrawl", "scrape"): ("POST", "/v2/scrape", 80),
     ("firecrawl", "map"): ("POST", "/v2/map", 40),
     ("firecrawl", "crawl"): ("POST", "/v2/crawl", 20),
@@ -62,6 +72,21 @@ JOB_ID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 
 # Cloud fallback: single-request operations only (jobs stay with the gate).
 CLOUD_OPERATIONS = {"search", "scrape", "map"}
+CLOUD_SEARCH_SECONDS = 8  # policy step 2b; 2a (14) + 2b stays inside the 50 s
+POLICY_VERSION = "1.1.0"  # search-provider-policy.json this ledger follows
+LEDGER_STATES = {"RESERVED", "CONFIRMED", "UNKNOWN"}
+LEDGER_FIELDS = {
+    "account": str,
+    "unit": str,
+    "policy_version": str,
+    "period_start": str,
+    "period_end": str,
+    "limit": int,
+    "used": int,
+    "exhausted": bool,
+    "calls": list,
+}
+DEFAULT_RETRY_AFTER = 60  # applied, and marked estimated, when none is given
 FALLBACK_OUTCOMES = {"TRANSIENT_NETWORK", "UPSTREAM_UNAVAILABLE", "UPSTREAM_ERROR"}
 # A cloud call that definitely did not run is refunded; anything else stays spent.
 NOT_BILLED = {
@@ -77,6 +102,10 @@ NOT_BILLED = {
 
 class CallError(ValueError):
     """The request was refused before anything was sent."""
+
+
+class LedgerError(CallError):
+    """The budget ledger is unusable, so no external call is made."""
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -271,8 +300,10 @@ def classify(status, sent, tls=False):
 
 
 def send(request, timeout, http) -> dict:
-    """One attempt. A URLError means the request was not delivered (connect or
-    send failed); a timeout while waiting for the answer is UNKNOWN_OUTCOME."""
+    """One attempt. Only a refused connection, a failed name lookup or a rejected
+    certificate proves nothing was sent (TRANSIENT_NETWORK, TLS_REFUSED). Any
+    other transport error may follow the send and is UNKNOWN_OUTCOME: a URLError
+    alone is no proof (policy outcome_rules.UNKNOWN)."""
     status, headers, body, sent, tls = None, {}, None, True, False
     try:
         response = http.open(request, timeout=timeout)
@@ -282,9 +313,12 @@ def send(request, timeout, http) -> dict:
         status, headers = exc.code, dict(exc.headers or {})
         body = exc.read(MAX_RESPONSE + 1) if exc.fp else b""
     except urllib.error.URLError as exc:
-        sent, tls = False, isinstance(exc.reason, ssl.SSLError)
-    except TimeoutError:
-        pass
+        tls = isinstance(exc.reason, ssl.SSLCertVerificationError)
+        sent = not (
+            tls or isinstance(exc.reason, (ConnectionRefusedError, socket.gaierror))
+        )
+    except (OSError, HTTPException):
+        pass  # timeout, reset or a broken answer after sending
     lower = {k.lower(): v for k, v in headers.items()}
     result = {
         "outcome": classify(status, sent, tls),
@@ -309,17 +343,81 @@ def cloud_credits(operation, clean) -> int:
     return 1
 
 
-class Budget:
-    """Local free-credit guard backed by an owner-chosen JSON file.
+def _when(value) -> datetime.datetime:
+    moment = datetime.datetime.fromisoformat(value)
+    if moment.tzinfo is None:
+        raise ValueError("naive time")
+    return moment
 
-    File: {"limit": <free credits>, "used": <n>, "exhausted": false, "calls": []}.
-    The owner sets ``limit`` from the provider's current free-credit terms.
-    Credits are reserved under a lock before the call, so concurrent helpers
-    cannot overrun the cap, and refunded only when the call surely did not run.
+
+def _not_before(retry_after, now):
+    """Retry-After (delta-seconds or HTTP-date) -> (time, estimated)."""
+    if retry_after is not None:
+        value = str(retry_after).strip()
+        if value.isdigit():
+            return now + datetime.timedelta(seconds=int(value)), False
+        try:
+            moment = email.utils.parsedate_to_datetime(value)
+        except (TypeError, ValueError):
+            moment = None
+        if moment is not None and moment.tzinfo is not None:
+            return moment, False
+    return now + datetime.timedelta(seconds=DEFAULT_RETRY_AFTER), True
+
+
+class Budget:
+    """This host's share of the Firecrawl cloud free allowance (policy ledger).
+
+    File (owner-created): {"account", "unit": "credits", "policy_version",
+    "period_start", "period_end" (the provider's billing cycle, ISO 8601 with
+    offset), "limit" (this host's lease of the pooled agents share; leases on
+    both hosts sum to at most that share), "used", "exhausted", "calls": []}.
+    Each call is reserved durably under a lock before it is sent and settles as
+    CONFIRMED (cost 0 when provably unbilled) or UNKNOWN (cost kept, settlement
+    duty stays). A corrupt or inconsistent file, a period mismatch or a clock
+    that went backwards refuses every new external call. No query text,
+    secret or body is stored; ``operation_hash`` is a SHA-256 of the payload.
     """
 
-    def __init__(self, path):
+    def __init__(self, path, now=None):
         self.path = path
+        self.now = now or (lambda: datetime.datetime.now(datetime.UTC))
+
+    @staticmethod
+    def _charge(entry) -> int:
+        return entry["cost"] if entry["state"] == "CONFIRMED" else entry["max_cost"]
+
+    def _check(self, state, now):
+        if not isinstance(state, dict):
+            raise LedgerError("ledger is not an object")
+        for key, kind in LEDGER_FIELDS.items():
+            value = state.get(key)
+            if type(value) is not kind:  # bool is not accepted as int
+                raise LedgerError(
+                    f"ledger field {key} is missing or not {kind.__name__}"
+                )
+        if state["unit"] != "credits" or state["policy_version"] != POLICY_VERSION:
+            raise LedgerError("ledger unit or policy version does not match")
+        if not 0 <= state["used"] <= state["limit"]:
+            raise LedgerError("ledger used is outside 0..limit")
+        try:
+            start, end = _when(state["period_start"]), _when(state["period_end"])
+            times = [_when(c["at"]) for c in state["calls"]]
+            charged = sum(self._charge(c) for c in state["calls"])
+            charges = [self._charge(c) for c in state["calls"]]
+            if any(type(x) is not int or x < 0 for x in charges):
+                raise ValueError("negative or non-integer cost")
+            states = {c["state"] for c in state["calls"]}
+            if "not_before" in state:
+                _when(state["not_before"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise LedgerError("ledger has a malformed call or time") from exc
+        if not start <= now < end:
+            raise LedgerError("now is outside the ledger's billing period")
+        if times and max(times) > now:
+            raise LedgerError("clock is behind the last ledger entry")
+        if not states <= LEDGER_STATES or charged != state["used"]:
+            raise LedgerError("ledger calls do not add up to used")
 
     def _locked(self, update):
         lock = self.path + ".lock"
@@ -330,46 +428,72 @@ class Budget:
             except FileExistsError:
                 time.sleep(0.05)
         else:
-            raise CallError("budget file is locked")
+            raise LedgerError("budget file is locked")
         try:
-            with open(self.path, encoding="utf-8") as handle:
-                state = json.load(handle)
-            result = update(state)
-            with open(self.path, "w", encoding="utf-8") as handle:
+            now = self.now()
+            try:
+                with open(self.path, encoding="utf-8") as handle:
+                    state = json.load(handle)
+            except (OSError, ValueError) as exc:
+                raise LedgerError("ledger cannot be read") from exc
+            self._check(state, now)
+            result = update(state, now)
+            tmp = self.path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as handle:
                 json.dump(state, handle, indent=1)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(tmp, self.path)  # atomic: the old or the new ledger, never half
             return result
         finally:
             os.rmdir(lock)
 
-    def reserve(self, credits) -> bool:
-        def update(state):
-            if state.get("exhausted") or credits < 1:
-                return False
-            # The owner-set share is the cap; the split already holds the 80 % guard.
-            if state["used"] + credits > state["limit"]:
-                return False
+    def reserve(self, request_id, operation, operation_hash, credits):
+        """Write a RESERVED entry; return None, or why nothing was reserved."""
+
+        def update(state, now):
+            if state["exhausted"]:
+                return "SKIPPED_BUDGET"
+            if "not_before" in state and now < _when(state["not_before"]):
+                return "SKIPPED_RATE_LIMITED"
+            # The owner-set lease is the final cap; 90 % is already applied once.
+            if credits < 1 or state["used"] + credits > state["limit"]:
+                return "SKIPPED_BUDGET"
             state["used"] += credits
-            return True
+            state["calls"].append(
+                {
+                    "request_id": request_id,
+                    "at": now.isoformat(timespec="seconds"),
+                    "operation": operation,
+                    "operation_hash": operation_hash,
+                    "max_cost": credits,
+                    "state": "RESERVED",
+                }
+            )
+            return None
 
         return self._locked(update)
 
-    def settle(self, operation, credits, outcome):
-        def update(state):
-            refund = outcome in NOT_BILLED
-            if refund:
-                state["used"] -= credits
+    def settle(self, request_id, outcome, retry_after=None, provider_request_id=None):
+        def update(state, now):
+            entry = next(c for c in state["calls"] if c["request_id"] == request_id)
+            entry["outcome"] = outcome
+            if isinstance(provider_request_id, str):
+                entry["provider_request_id"] = provider_request_id[:128]
+            entry["settlement_ref"] = None  # set by the owner's billing reconciliation
+            if outcome in NOT_BILLED:
+                entry["state"], entry["cost"] = "CONFIRMED", 0
+                state["used"] -= entry["max_cost"]
+            elif outcome == "OK":
+                entry["state"], entry["cost"] = "CONFIRMED", entry["max_cost"]
+            else:
+                entry["state"] = "UNKNOWN"  # never refunded, never resent elsewhere
             if outcome == "PAYMENT_REQUIRED":
                 state["exhausted"] = True
-            state.setdefault("calls", []).append(
-                {
-                    "at": datetime.datetime.now(datetime.UTC).isoformat(
-                        timespec="seconds"
-                    ),
-                    "operation": operation,
-                    "credits": 0 if refund else credits,
-                    "outcome": outcome,
-                }
-            )
+            if outcome == "RATE_LIMITED":
+                moment, estimated = _not_before(retry_after, now)
+                state["not_before"] = moment.isoformat(timespec="seconds")
+                state["not_before_estimated"] = estimated
 
         self._locked(update)
 
@@ -393,12 +517,30 @@ def call(service, operation, payload, credential, http, *, cloud=None) -> dict:
     request, timeout, _ = build(
         service, operation, clean, cloud_credential, origin=CLOUD_ORIGIN
     )
+    if operation == "search":
+        timeout = min(timeout, CLOUD_SEARCH_SECONDS)
     credits = cloud_credits(operation, clean)
-    if not budget.reserve(credits):
-        result["cloud"] = "SKIPPED_BUDGET"
+    request_id = str(uuid.uuid4())
+    digest = hashlib.sha256(json.dumps(clean, sort_keys=True).encode()).hexdigest()
+    try:
+        skipped = budget.reserve(request_id, operation, digest, credits)
+    except LedgerError as exc:
+        result["cloud"], result["ledger_error"] = "SKIPPED_LEDGER", str(exc)
+        return result
+    if skipped:
+        result["cloud"] = skipped
         return result
     fallback = send(request, timeout, cloud_http)
-    budget.settle(operation, credits, fallback["outcome"])
+    body = fallback.get("body")
+    try:
+        budget.settle(
+            request_id,
+            fallback["outcome"],
+            fallback["retry_after"],
+            body.get("id") if isinstance(body, dict) else None,
+        )
+    except (LedgerError, StopIteration):
+        fallback["ledger"] = "SETTLE_FAILED"  # the entry stays RESERVED (spent)
     return {
         "service": service,
         "operation": operation,

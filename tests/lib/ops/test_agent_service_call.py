@@ -1,6 +1,8 @@
+import datetime
 import io
 import json
 import os
+import socket
 import ssl
 import subprocess
 import sys
@@ -9,6 +11,7 @@ import unittest
 import urllib.error
 import urllib.parse
 from email.message import Message
+from http.client import IncompleteRead, RemoteDisconnected
 from pathlib import Path
 
 from scripts.lib.ops import agent_service_call as svc
@@ -51,11 +54,42 @@ class Opener:
         return outcome
 
 
-def budget(limit=10, used=0):
+NOW = datetime.datetime(2026, 12, 10, 12, 0, tzinfo=datetime.UTC)
+
+
+def ledger(limit=10, used=0, **extra):
+    calls = []
+    if used:  # an earlier confirmed call holds the used credits
+        calls.append(
+            {
+                "request_id": "earlier",
+                "at": "2026-12-01T00:00:00+00:00",
+                "operation": "scrape",
+                "operation_hash": "0" * 64,
+                "max_cost": used,
+                "state": "CONFIRMED",
+                "cost": used,
+            }
+        )
+    return {
+        "account": "firecrawl-cloud:agents",
+        "unit": "credits",
+        "policy_version": svc.POLICY_VERSION,
+        "period_start": "2026-12-01T00:00:00+00:00",
+        "period_end": "2027-01-01T00:00:00+00:00",
+        "limit": limit,
+        "used": used,
+        "exhausted": False,
+        "calls": calls,
+        **extra,
+    }
+
+
+def budget(limit=10, used=0, now=NOW, **extra):
     handle = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
-    json.dump({"limit": limit, "used": used, "exhausted": False}, handle)
+    json.dump(ledger(limit, used, **extra), handle)
     handle.close()
-    return svc.Budget(handle.name)
+    return svc.Budget(handle.name, now=lambda: now)
 
 
 def where(request):
@@ -169,7 +203,17 @@ class Call(unittest.TestCase):
             (Response(504), "UNKNOWN_OUTCOME"),
             (TimeoutError(), "UNKNOWN_OUTCOME"),
             (urllib.error.URLError(ConnectionRefusedError()), "TRANSIENT_NETWORK"),
-            (urllib.error.URLError(ssl.SSLError("bad ca")), "TLS_REFUSED"),
+            (
+                urllib.error.URLError(ssl.SSLCertVerificationError("bad ca")),
+                "TLS_REFUSED",
+            ),
+            (urllib.error.URLError(socket.gaierror()), "TRANSIENT_NETWORK"),
+            # Not proof that nothing was sent (policy outcome_rules.UNKNOWN).
+            (urllib.error.URLError(TimeoutError()), "UNKNOWN_OUTCOME"),
+            (urllib.error.URLError(ConnectionResetError()), "UNKNOWN_OUTCOME"),
+            (urllib.error.URLError(ssl.SSLEOFError()), "UNKNOWN_OUTCOME"),
+            (RemoteDisconnected(), "UNKNOWN_OUTCOME"),
+            (IncompleteRead(b""), "UNKNOWN_OUTCOME"),
         ]
         for outcome, expected in cases:
             http = Opener(outcome)
@@ -267,29 +311,37 @@ class CloudFallback(unittest.TestCase):
         )
         self.assertEqual((result["cloud"], cloud.requests), ("SKIPPED_BUDGET", []))
         b = budget(limit=10)
-        self.assertTrue(b.reserve(4))
-        self.assertTrue(b.reserve(4))
-        self.assertFalse(b.reserve(4))  # a second concurrent caller cannot overrun
-        self.assertFalse(b.reserve(0))
+        self.assertIsNone(b.reserve("r1", "scrape", "h", 4))
+        self.assertIsNone(b.reserve("r2", "scrape", "h", 4))
+        # a second concurrent caller cannot overrun
+        self.assertEqual(b.reserve("r3", "scrape", "h", 4), "SKIPPED_BUDGET")
+        self.assertEqual(b.reserve("r4", "scrape", "h", 0), "SKIPPED_BUDGET")
         self.assertEqual(state(b)["used"], 8)
+        self.assertEqual({c["state"] for c in state(b)["calls"]}, {"RESERVED"})
 
     def test_budget_limit_is_the_final_cap(self):
-        b = budget(limit=50)  # the owner split already holds the 80 % guard
-        self.assertTrue(b.reserve(50))
-        self.assertFalse(b.reserve(1))
+        b = budget(limit=50)  # the owner lease; 90 % is applied once at the account
+        self.assertIsNone(b.reserve("r1", "scrape", "h", 50))
+        self.assertEqual(b.reserve("r2", "scrape", "h", 1), "SKIPPED_BUDGET")
         self.assertEqual(state(b)["used"], 50)
 
     def test_refund_only_when_not_billed(self):
-        for outcome, used in [
-            (Response(401), 0),
-            (Response(400), 0),
-            (TimeoutError(), 1),
-            (Response(504), 1),
-            (Response(200), 1),
+        for outcome in [
+            (Response(401), 0, "CONFIRMED"),
+            (Response(400), 0, "CONFIRMED"),
+            (urllib.error.URLError(ConnectionRefusedError()), 0, "CONFIRMED"),
+            (urllib.error.URLError(TimeoutError()), 1, "UNKNOWN"),
+            (TimeoutError(), 1, "UNKNOWN"),
+            (Response(504), 1, "UNKNOWN"),
+            (Response(200, b'{"id": "fc-1"}'), 1, "CONFIRMED"),
         ]:
             b = budget(limit=100)
-            self.scrape(Opener(Response(503)), self.cloud(Opener(outcome), b=b))
-            self.assertEqual(state(b)["used"], used, outcome)
+            self.scrape(Opener(Response(503)), self.cloud(Opener(outcome[0]), b=b))
+            entry = state(b)["calls"][-1]
+            self.assertEqual(
+                (state(b)["used"], entry["state"]), outcome[1:], outcome[0]
+            )
+        self.assertEqual(entry["provider_request_id"], "fc-1")
 
     def test_payment_required_stops_further_calls(self):
         b = budget(limit=100)
@@ -314,6 +366,97 @@ class CloudFallback(unittest.TestCase):
         )
         self.assertEqual(state(b)["used"], 2)
         self.assertNotIn("secret topic", json.dumps(state(b)))
+
+    def test_cloud_search_gets_the_step_2b_budget(self):
+        cloud = Opener(Response(200))
+        svc.call(
+            "firecrawl",
+            "search",
+            {"query": "q"},
+            TOKEN,
+            Opener(Response(503)),
+            cloud=self.cloud(cloud, b=budget(limit=100)),
+        )
+        self.assertEqual(cloud.requests[0][1], svc.CLOUD_SEARCH_SECONDS)
+
+    def test_rate_limit_persists_a_not_before(self):
+        b = budget(limit=100)
+        self.scrape(
+            Opener(Response(503)),
+            self.cloud(Opener(Response(429, headers={"Retry-After": "120"})), b=b),
+        )
+        self.assertEqual(state(b)["used"], 0)
+        self.assertEqual(state(b)["not_before"], "2026-12-10T12:02:00+00:00")
+        self.assertFalse(state(b)["not_before_estimated"])
+        cloud = Opener()
+        result = self.scrape(Opener(Response(503)), self.cloud(cloud, b=b))
+        self.assertEqual(
+            (result["cloud"], cloud.requests), ("SKIPPED_RATE_LIMITED", [])
+        )
+        later = svc.Budget(b.path, now=lambda: NOW + datetime.timedelta(minutes=3))
+        self.assertIsNone(later.reserve("r", "scrape", "h", 1))
+        b = budget(limit=100)
+        self.scrape(Opener(Response(503)), self.cloud(Opener(Response(429)), b=b))
+        self.assertTrue(state(b)["not_before_estimated"])
+
+    def test_unusable_ledger_refuses_every_cloud_call(self):
+        cases = {
+            "legacy": {"limit": 10, "used": 0, "exhausted": False},
+            "bool limit": ledger(limit=True),
+            "negative": ledger(used=-1),
+            "over": ledger(limit=1, used=2),
+            "unit": ledger(unit="usd_micros"),
+            "version": ledger(policy_version="0.9.0"),
+            "mismatch": {**ledger(used=3), "used": 1},
+            "negative cost": {
+                **ledger(),
+                "calls": [{**ledger(used=1)["calls"][0], "cost": -1}],
+                "used": 0,
+            },
+            "state": {
+                **ledger(used=1),
+                "calls": [{**ledger(used=1)["calls"][0], "state": "DONE"}],
+            },
+        }
+        for name, content in cases.items():
+            b = budget()
+            with open(b.path, "w", encoding="utf-8") as handle:
+                json.dump(content, handle)
+            cloud = Opener()
+            result = self.scrape(Opener(Response(503)), self.cloud(cloud, b=b))
+            self.assertEqual(
+                (result["cloud"], cloud.requests), ("SKIPPED_LEDGER", []), name
+            )
+        with open(b.path, "w", encoding="utf-8") as handle:
+            handle.write("{not json")
+        self.assertEqual(
+            self.scrape(Opener(Response(503)), self.cloud(Opener(), b=b))["cloud"],
+            "SKIPPED_LEDGER",
+        )
+
+    def test_period_and_clock_guard(self):
+        for now in [
+            datetime.datetime(2027, 1, 1, tzinfo=datetime.UTC),  # next period
+            datetime.datetime(2026, 11, 30, tzinfo=datetime.UTC),  # before it
+        ]:
+            with self.assertRaises(svc.LedgerError):
+                budget(now=now).reserve("r", "scrape", "h", 1)
+        b = budget(used=1, now=datetime.datetime(2026, 11, 30, 23, tzinfo=datetime.UTC))
+        with self.assertRaises(svc.LedgerError):  # clock went back past an entry
+            b.reserve("r", "scrape", "h", 1)
+
+    def test_reservation_is_written_before_the_call(self):
+        b = budget(limit=100)
+
+        class Peek(Opener):
+            def open(self, request, timeout):
+                self.seen = state(b)["calls"][-1]["state"]
+                return super().open(request, timeout)
+
+        cloud = Peek(Response(200))
+        self.scrape(Opener(Response(503)), self.cloud(cloud, b=b))
+        self.assertEqual(cloud.seen, "RESERVED")
+        self.assertFalse(os.path.exists(b.path + ".tmp"))
 
 
 class Cli(unittest.TestCase):
@@ -351,6 +494,102 @@ class Cli(unittest.TestCase):
         done = self.run_cli("firecrawl", "admin", "--ca-file", "/nonexistent")
         self.assertEqual(done.returncode, 2)
         self.assertNotIn(TOKEN, done.stdout + done.stderr)
+
+
+POLICY = (
+    Path(__file__).resolve().parents[3]
+    / "infra/09-platform-ops/service-integration/search-provider-policy.json"
+)
+
+
+class SearchProviderPolicy(unittest.TestCase):
+    """The single provider policy (TSK-0047, v18) the helper and n8n consume."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.policy = json.loads(POLICY.read_text())
+        cls.steps = {s["id"]: s for s in cls.policy["steps"]}
+
+    def test_order_and_branches(self):
+        self.assertEqual(
+            ["1", "2a", "2b", "3a", "3b", "4"], [s["id"] for s in self.policy["steps"]]
+        )
+        self.assertEqual(
+            [
+                "searxng",
+                "firecrawl-self",
+                "firecrawl-cloud",
+                "tavily",
+                "exa",
+                "parallel",
+            ],
+            [s["provider"] for s in self.policy["steps"]],
+        )
+        # Exa is reached only through Tavily's free-budget branch.
+        self.assertNotIn("TRANSIENT_NETWORK", self.steps["3a"]["to_3b_on"])
+        self.assertIsNone(self.steps["4"]["next"])
+
+    def test_helper_follows_policy_version_and_step_budgets(self):
+        self.assertEqual(svc.POLICY_VERSION, self.policy["policy_version"])
+        self.assertEqual(
+            svc.OPERATIONS[("firecrawl", "search")][2],
+            self.steps["2a"]["budget_seconds"],
+        )
+        self.assertEqual(svc.CLOUD_SEARCH_SECONDS, self.steps["2b"]["budget_seconds"])
+        self.assertEqual(set(self.policy["ledger"]["states"]), svc.LEDGER_STATES)
+
+    def test_helper_cloud_fallback_matches_the_policy(self):
+        # The helper's self-hosted -> cloud switch must not be wider than step 2a.
+        self.assertEqual(
+            set(svc.FALLBACK_OUTCOMES), set(self.steps["2a"]["to_next_on"])
+        )
+        for unsafe in ("UNKNOWN_OUTCOME", "RATE_LIMITED", "AUTH_REQUIRED", "FORBIDDEN"):
+            self.assertNotIn(unsafe, svc.FALLBACK_OUTCOMES)
+            self.assertIn(unsafe, self.policy["stop_outcomes"])
+
+    def test_time_budget_is_fifty_seconds(self):
+        step3 = self.steps["3a"]["budget_seconds"]
+        self.assertEqual(step3, self.steps["3b"]["budget_seconds"])  # shared
+        total = sum(
+            s["budget_seconds"] for s in self.policy["steps"] if s["id"] != "3b"
+        )
+        self.assertEqual(
+            self.policy["total_deadline_seconds"],
+            total + self.policy["control_seconds"],
+        )
+        self.assertEqual(50, self.policy["total_deadline_seconds"])
+
+    def test_caps_are_ninety_percent_in_integer_units(self):
+        for name, p in self.policy["free_allowances"]["providers"].items():
+            with self.subTest(provider=name):
+                self.assertIsInstance(p["published_recurring_free"], int)
+                self.assertEqual(
+                    p["published_recurring_free"] * 90 // 100, p["account_cap"]
+                )
+
+    def test_firecrawl_shares_stay_within_the_cap(self):
+        shares = self.policy["allocations"]["firecrawl-cloud"]
+        cap = self.policy["free_allowances"]["providers"]["firecrawl-cloud"][
+            "account_cap"
+        ]
+        assigned = {
+            k: v
+            for k, v in shares.items()
+            if k not in ("unallocated", "rule", "agents_host_leases")
+        }
+        self.assertEqual(
+            {"hermes": 400, "openclaw": 200, "n8n": 150, "agents_pooled": 50}, assigned
+        )
+        self.assertEqual(cap, sum(assigned.values()) + shares["unallocated"])
+
+    def test_agent_host_leases_fit_the_pool(self):
+        # Owner 2026-12-11: 25/25 between Linux .13 and Windows .22, never copied.
+        shares = self.policy["allocations"]["firecrawl-cloud"]
+        leases = {
+            k: v for k, v in shares["agents_host_leases"].items() if isinstance(v, int)
+        }
+        self.assertEqual({"linux-192.168.0.13": 25, "windows-192.168.0.22": 25}, leases)
+        self.assertLessEqual(sum(leases.values()), shares["agents_pooled"])
 
 
 if __name__ == "__main__":

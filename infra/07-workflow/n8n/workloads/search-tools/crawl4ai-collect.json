@@ -1,7 +1,6 @@
 {
   "id": "hyhCrawl4aiColl1",
   "name": "Search Tools: Crawl4AI Crawl",
-  "active": false,
   "nodes": [
     {
       "parameters": {
@@ -12,20 +11,20 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        0,
+        220,
         0
       ],
       "id": "called-by-workflow"
     },
     {
       "parameters": {
-        "jsCode": "const raw = $input.first().json.urls ?? [$input.first().json.url];\nconst urls = (Array.isArray(raw) ? raw : [raw]).map(u => String(u ?? '').trim()).filter(Boolean);\nif (urls.length < 1 || urls.length > 5) throw new Error(`1..${5} URLs required`);\nfor (const u of urls) {\n  let p; try { p = new URL(u); } catch (e) { throw new Error('invalid URL'); }\n  if (!['http:', 'https:'].includes(p.protocol) || u.length > 2048) throw new Error('only public http(s) URLs');\n}\nreturn [{ json: { urls } }];"
+        "jsCode": "const BLOCKED = ['.arpa', '.local', '.internal', '.localhost', '.home', '.lan'];\nconst pub = (u) => {\n  const s = String(u ?? '').trim();\n  let p; try { p = new URL(s); } catch (e) { throw new Error('invalid URL'); }\n  const h = p.hostname.toLowerCase();\n  if (!['http:', 'https:'].includes(p.protocol) || s.length > 2048 || p.username || p.password\n      || (p.port && !['80', '443'].includes(p.port)) || !h.includes('.') || h.startsWith('[')\n      || /^[0-9.]+$/.test(h) || BLOCKED.some((b) => h.endsWith(b))) {\n    throw new Error('only public http(s) URLs');\n  }\n  return s;\n};\n\nconst raw = $input.first().json.urls ?? [$input.first().json.url];\nconst urls = (Array.isArray(raw) ? raw : [raw]).map((u) => String(u ?? '').trim()).filter(Boolean);\nif (urls.length < 1 || urls.length > 5) throw new Error('1..5 URLs required');\nreturn [{ json: { urls: urls.map(pub) } }];\n"
       },
       "name": "Validate URLs",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        220,
+        440,
         0
       ],
       "id": "validate-urls"
@@ -59,35 +58,35 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        440,
+        660,
         0
       ],
       "id": "crawl4ai-gate",
       "retryOnFail": false,
-      "alwaysOutputData": false
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "jsCode": "const r = $input.first().json;\nconst status = Number(r.statusCode ?? 0);\nconst h = r.headers || {};\nlet body = r.body;\nif (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }\nbody = body || {};\nconst ra = Number(h['retry-after']);\nconst base = {\n  provider: 'crawl4ai',\n  http_status: status,\n  diagnostic_id: h['x-diagnostic-id'] || body.diagnostic_id || null,\n  error_origin: body.error_origin ?? null,\n  failure_class: body.failure_class ?? null,\n  retry_after_seconds: Number.isFinite(ra) ? ra : (body.retry_after_seconds ?? null),\n};\nlet outcome = 'failed';\nif (status >= 200 && status < 300) outcome = 'ok';\nelse if (status === 429) outcome = 'deferred';\nelse if (status === 401 || status === 403) outcome = 'refused';\nelse if (status === 0 || status === 499 || status === 504) outcome = 'unknown';\nreturn [{ json: { ...base, outcome, body: outcome === 'ok' ? body : undefined } }];"
+        "jsCode": "const PROVIDER = \"crawl4ai\";\nconst r = $input.first().json;\nconst h = r.headers || {};\nlet body = r.body;\nif (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }\nbody = body || {};\nconst status = r.error ? 0 : Number(r.statusCode ?? 0);\nconst code = String(r.error?.code ?? r.error?.cause?.code ?? '');\nconst fc = body.failure_class ?? null;\nlet outcome;\nif (!status) outcome = ['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'EHOSTUNREACH'].includes(code) ? 'TRANSIENT_NETWORK' : 'UNKNOWN_OUTCOME';\nelse if (status >= 200 && status < 300) outcome = 'SUCCEEDED';\nelse if (status < 400) outcome = 'POLICY_DENIED'; // a redirect (an SSO page) is never followed\nelse if (status === 401) outcome = 'AUTH_REQUIRED';\nelse if (status === 402) outcome = 'PAYMENT_REQUIRED';\nelse if (status === 403) outcome = fc === 'POLICY_DENIED' ? 'POLICY_DENIED' : 'FORBIDDEN';\nelse if (status === 429) outcome = 'RATE_LIMITED';\nelse if (status === 499 || status === 504) outcome = 'UNKNOWN_OUTCOME';\nelse if (status < 500) outcome = fc === 'POLICY_DENIED' ? 'POLICY_DENIED' : 'INVALID_INPUT';\nelse if (body.error_origin === 'upstream_target') outcome = 'TARGET_FAILED';\nelse if (fc === 'POLICY_DENIED') outcome = 'POLICY_DENIED';\nelse if (status === 502 || status === 503) outcome = 'UPSTREAM_UNAVAILABLE';\nelse outcome = 'UPSTREAM_ERROR';\nconst raw = h['retry-after'];\nlet retry = null;\nif (raw !== undefined) {\n  const n = Number(raw);\n  retry = Number.isFinite(n) ? n : Math.max(0, Math.ceil((Date.parse(raw) - Date.now()) / 1000)) || null;\n}\nreturn [{ json: {\n  provider: PROVIDER, outcome, http_status: status,\n  diagnostic_id: h['x-diagnostic-id'] || body.diagnostic_id || null,\n  error_origin: body.error_origin ?? null, failure_class: fc,\n  retry_after_seconds: retry ?? body.retry_after_seconds ?? null,\n  body: outcome === 'SUCCEEDED' ? body : undefined,\n} }];\n"
       },
       "name": "Classify Reply",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        660,
+        880,
         0
       ],
       "id": "classify-reply"
     },
     {
       "parameters": {
-        "jsCode": "const r = $input.first().json;\nif (r.outcome !== 'ok') return [{ json: r }];\n// Outer 200 is not success: check every result.\nconst pages = (r.body.results || []).map(x => ({\n  url: x.url, ok: x.success === true && Number(x.status_code) < 400,\n  status_code: x.status_code ?? null,\n  content: x.success === true ? ((x.markdown && (x.markdown.raw_markdown ?? x.markdown)) || '') : '',\n  error: x.success === true ? null : (x.error_message ?? 'failed'),\n}));\nreturn [{ json: { provider: r.provider, outcome: pages.some(p => p.ok) ? 'ok' : 'failed', diagnostic_id: r.diagnostic_id,\n  pages, collected_at: new Date().toISOString() } }];"
+        "jsCode": "const r = $input.first().json;\nconst { body, ...rest } = r;\nif (r.outcome !== 'SUCCEEDED') return [{ json: rest }];\n// Outer 200 is not success: check every result.\nconst pages = (body.results || []).map((x) => ({\n  url: x.url, ok: x.success === true && Number(x.status_code) < 400,\n  status_code: x.status_code ?? null,\n  content: x.success === true ? ((x.markdown && (x.markdown.raw_markdown ?? x.markdown)) || '') : '',\n  error: x.success === true ? null : (x.error_message ?? 'failed'),\n}));\nreturn [{ json: { ...rest, outcome: pages.some((p) => p.ok) ? 'SUCCEEDED' : 'TARGET_FAILED', pages,\n  collected_at: new Date().toISOString() } }];\n"
       },
       "name": "Normalize Pages",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        880,
+        1100,
         0
       ],
       "id": "normalize-pages"
@@ -124,6 +123,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Classify Reply",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -139,14 +145,15 @@
       ]
     }
   },
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "saveExecutionProgress": false,
     "saveManualExecutions": false,
     "saveDataErrorExecution": "none",
     "saveDataSuccessExecution": "none",
-    "executionTimeout": 45,
-    "callerPolicy": "workflowsFromSameOwner"
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": 45
   },
   "tags": [
     {

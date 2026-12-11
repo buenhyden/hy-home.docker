@@ -28,7 +28,13 @@ MODULES = (
 )  # fmt: skip
 # The attester runs as its own account from its own prefix; only its release
 # carries the signing and source-fetching modules.
-ATTESTER_MODULES = ("attestation", "attester", "source_check", "source_fetch")
+ATTESTER_MODULES = (
+    "attestation",
+    "attester",
+    "dns_resolver",
+    "source_check",
+    "source_fetch",
+)
 PREFIX = {
     "publisher": Path("/opt/hermes-publisher"),
     "attester": Path("/opt/hermes-attester"),

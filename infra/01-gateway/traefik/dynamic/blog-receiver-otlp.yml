@@ -1,0 +1,45 @@
+# The blog-data receiver on server B (native Windows, 192.168.0.22) sends ONE
+# OTLP/HTTP metrics request after each run (blog-data SPEC-0169 WU-0002;
+# SPEC-0276 TSK-0053): last success time and last outcome, nothing else. It
+# has its own host and bearer (blog_receiver_signal_token, never Hermes's), so
+# only POST /v1/metrics from B matches and Alloy's blog_receiver receiver
+# checks the token and keeps only service.name=blog-data-receiver. The
+# receiver runs on the same host B as Hermes, so the allowlist reuses
+# HERMES_OTLP_SOURCE_IP instead of adding a variable. Deleting this file is the
+# rollback.
+http:
+  routers:
+    blog-receiver-otlp:
+      rule: Host(`blog-receiver-otlp.{{ env "DEFAULT_URL" }}`) && Method(`POST`) && Path(`/v1/metrics`)
+      entryPoints:
+        - websecure
+      tls: {}
+      middlewares:
+        - blog-receiver-otlp-source
+        - gateway-machine-chain@file  # no breaker/retry (TSK-0044)
+        - blog-receiver-otlp-rate
+        - blog-receiver-otlp-body
+      service: blog-receiver-otlp
+
+  middlewares:
+    blog-receiver-otlp-source:
+      ipAllowList:
+        sourceRange:
+          - '{{ env "HERMES_OTLP_SOURCE_IP" }}/32'
+        ipStrategy:
+          depth: 0
+    # One request per run.
+    blog-receiver-otlp-rate:
+      rateLimit:
+        average: 30
+        period: 1m
+        burst: 10
+    blog-receiver-otlp-body:
+      buffering:
+        maxRequestBodyBytes: 65536
+
+  services:
+    blog-receiver-otlp:
+      loadBalancer:
+        servers:
+          - url: http://alloy:4323
