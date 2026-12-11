@@ -1,6 +1,6 @@
 ---
 title: "D-CLIENT Windows Client Task"
-version: "0.5.0"
+version: "0.6.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -218,6 +218,10 @@ Concrete items of v19 prompt 08, each tested against the pinned `traefik:v3.8.0@
 - T04 policy: `outside_owner` gains `192.168.0.13:6550` (k3d API, hy-home.k8s), the listener the D-WLAN census found unlisted; POL-0111 points its totals to the checker output (2026-12-11: 89 services, 34 label routers, 9 file routers, 18 host publications, 150 interfaces) and keeps the 2026-12-07 values as history; its loopback row now counts 10 publications (the SearXNG one was removed).
 - Apply: `traefik.yml` is a single-file read-only bind from the main checkout and static settings load only at start, so a merge changes nothing at runtime. The apply is one Traefik recreate (`docker compose up -d --no-deps --force-recreate traefik`, a short interruption of every route) in an agreed window, then a synthetic query request to confirm the log line. Not run here.
 
+###### v20 D-FIRE reuse and caller status (2026-12-11)
+
+The running Firecrawl API, gate, Playwright and NuQ PostgreSQL images are the `2.11.162-local` builds E17 recorded, so the E17 operation, format, proxy and deadline reconciliation is reused and no install check is rebuilt (`NO_CHANGE` for the gate and its resources). The one stale item was the agent caller status: the `claude-b` uses and the Firecrawl and Crawl4AI caller lines still described only the 2026-12-07 owner curl probe. They now carry the native Claude Code run of TSK-0048 E18: SearXNG and Firecrawl `VERIFIED`, Crawl4AI `BLOCKED` on the 30 s 504 that D-TUNE owns; the other three agent consumers stay `NOT_RUN` (D-AGENT owns their runs). Throughput and bounded load tests stay with D-TUNE and the local image scan with D-UPGRADE.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -260,6 +264,7 @@ Concrete items of v19 prompt 08, each tested against the pinned `traefik:v3.8.0@
 | E21 | AC-0062 | W61 | automated | Branch `feat/v19-d-traefik`; pinned Traefik 3.8.0 in `--network none` containers | docker, Traefik 3.8.0 | `traefik --configFile` with the candidate keys, with a bogus key, and with the full edited `traefik.yml` | 0 | PASS | `asDefault` and `queryParameters.defaultMode` load and show in the static configuration; a bogus key is refused (`field not found`); the full file parses (the only error is the fixed metrics address, which cannot bind in isolation) | true | - |
 | E22 | AC-0062 | W61 | automated | Same image, one entry point with `ping` and `accessLog.addInternals`, writable `/tmp` | docker, Traefik 3.8.0, wget | One request `GET /ping?MARKERQ=synthetic-value` under `keep` and under `drop` | 0 | PASS | `keep` logs `"GET /ping?MARKERQ=synthetic-value HTTP/1.1"`; `drop` logs `"GET /ping HTTP/1.1"` | true | - |
 | E23 | AC-0062 | W61 | automated | Branch `feat/v19-d-traefik` | Python 3.12 (.venv) | `check-interface-policy.py`; `python -m unittest tests.validation.test_p02_service_contracts tests.validation.test_interface_policy` | 0 | PASS | 0 violations with the new `outside_owner` row; 60 tests OK. Static only: Traefik not restarted | true | - |
+| E24 | AC-0062 | W61 | automated | Branch `fix/v20-d-fire-callers`; Linux .13 `docker inspect` of the Firecrawl containers, read-only | Python 3.12 (.venv) unittest; docker | `docker inspect` of the Firecrawl containers (image name and ID); `python3 scripts/validation/check-interface-policy.py`; `python -m unittest tests.validation.test_lan_access tests.validation.test_interface_policy` | 0 | PASS | Images `2.11.162-local` as E17; policy violations 0; 20 tests OK on three runs (a first run showed one error that did not recur and was not captured) | true | - |
 
 ##### Resolution Links
 
