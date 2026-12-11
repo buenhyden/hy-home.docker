@@ -1,6 +1,6 @@
 ---
 title: "D-STORYBOOK-LAB Storybook Move Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -78,6 +78,10 @@ On 2026-12-10 the owner wrote "Storybook stop and move labs" in this chat after 
 
 SPEC-0219 citations in the design export, its script and tests now name POL-0101 with SPEC-0219 as history; source comments inside the image context stay unchanged so the moved source matches the pinned image. The Windows acceptance script expects 404 for both retired hosts. The UI package README now follows the package README contract and is registered with the LAB READMEs in the Stage 99 registry. GDE/POL/RUN-0101 moved to `15.labs` and describe the LAB; the HOME browser route contract stays as POL-0101 R7 to R12 for a promotion. ADR-0062 membership, the architecture description 0032, the network description 0026, POL-0078 (`lab-storybook` replaces `experience`), the Traefik guide and README, the infra, labs, projects and tier READMEs, the Grafana README, the m0021 service inventory and the role indexes were updated. Stage 03 and Stage 90 history was not rewritten.
 
+###### v19 and v20 D-STORYBOOK-LAB recheck (2026-12-11)
+
+The move is reused as accepted (AC-0064). HOME has no Storybook container, no service in the root render and no gateway reference; the LAB file keeps `traefik.enable: 'false'`, its profiles, the loopback `${LAB_HOST_BIND_IP:-127.0.0.1}` port and `pull_policy: never` (E09). No LAB service was started. The single remaining item is the Windows .22 MCP client entry for Storybook: `HOST_PENDING` until the owner removes it on that host, so this Task stays in progress; AC-0064 is not reopened.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -104,6 +108,7 @@ SPEC-0219 citations in the design export, its script and tests now name POL-0101
 | E06 | AC-0064 | W63 | observation | HOME, 2026-12-10 18:18 KST | docker, curl | `docker ps -a`, `docker images`, `docker network ls` filtered for Storybook; HTTPS GET of `grafana` and `storybook` through Traefik | 0 | PASS | 0 containers, 0 image tags, no `experience_ingress_net`; Traefik healthy, `grafana` 302, `storybook` 404 | true | - |
 | E07 | AC-0064 | W63 | automated | `labs/storybook/nextjs` at `9cf347278` | npm 11, Node 24 | `npm audit`; `npm ci`; `npm run typecheck`; `npm run lint`; `npm run build-storybook` | 0 | PASS | CI's dependency audit flagged cross-spawn (critical), ws (high) and minimatch (low) once the lockfile path changed; `npm audit fix` and a `cross-spawn` override (`^7.1.2`, released 2026-11-29) leave 0 vulnerabilities and the build passes; LAB image pins and the tech stack registry now name `9cf347278` | true | - |
 | E08 | AC-0064 | W63 | observation | `hy-home.realm`, 2026-12-10 evening, owner-run | kcadm.sh in the `keycloak` container | get, delete and re-read of client `storybook-mcp-client` and client scope `storybook-mcp` | 0 | PASS | client query empty; no `storybook-mcp` scope | true | - |
+| E09 | AC-0064 | W63 | observation | Linux .13, 2026-12-11 KST, read-only | docker, git grep | `docker ps -a` filtered for storybook; `docker compose config --services`; `git grep storybook` over the root and gateway Compose; the LAB Compose `profiles`, `traefik.enable`, port and `pull_policy` lines | 0 | PASS | Containers 0; root services 0; gateway references 0; LAB defaults intact | true | - |
 
 ##### Resolution Links
 
