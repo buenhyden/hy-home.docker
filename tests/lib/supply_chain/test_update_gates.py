@@ -639,14 +639,15 @@ class UpdateEvidencePackageTests(unittest.TestCase):
         )
         by_name = {row["service"]: row for row in ledger["entries"]}
         groups = (
-            # Valkey moved to 9.1.4 on 2026-11-26 for GHSA-3885-pq5f-788j and to
-            # 9.2.1 on the same line by the 2026-11-30 round; the 2026-11-11
-            # refresh keeps the 9.1.3 it retained then.
+            # Valkey moved to 9.1.4 on 2026-11-26 for GHSA-3885-pq5f-788j, to
+            # 9.2.1 on the same line by the 2026-11-30 round and to 9.2.2 on
+            # 2026-12-11 for GHSA-p238-8569-w725 and seven more (security
+            # exception); the 2026-11-11 refresh keeps the 9.1.3 it retained then.
             (
                 ["dev-valkey", "mng-valkey"],
-                "9.2.1",
+                "9.2.2",
                 "9.1.3",
-                "GHSA-f4q9-j22m-xqq9",
+                "GHSA-p238-8569-w725",
             ),
             # n8n moved to 2.49.7 on 2026-11-27 for GHSA-w6f8-8qh4-h3j4 and seven
             # more (security fast path); the 2026-11-11 refresh kept 2.46.6.
