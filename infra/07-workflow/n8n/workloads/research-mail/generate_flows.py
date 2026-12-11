@@ -167,6 +167,11 @@ def with_loop(nodes):
     return out
 
 
+def at(n, y):
+    n["position"][1] = y
+    return n
+
+
 def flow(wid, name, nodes, connections):
     return {
         "id": wid,
@@ -181,9 +186,20 @@ def flow(wid, name, nodes, connections):
 
 # --- Gmail label ingestion -------------------------------------------------
 
+# v20 G-GMAIL Part B (DEC-18/DEC-19). The one approved Gmail account, by a
+# reference name only (never an address); its credential is bound at import.
+ACCOUNT_REF = "research-mail-gmail"
+# Bumping it starts every label's scan again from the first page.
+CURSOR_POLICY = "g-gmail-b1:2d:p100"
+# A lease outlives the 300 s execution timeout plus one 20 s request, so no
+# node of a run still holding it can act after it lapses.
+LEASE_SECONDS = 360
+
 LABEL_QUERIES = r"""
 // Owner decision 2026-12-09: only mail the owner labels, one label per item kind.
 // No inbox-wide query and no backfill: the last two days, spam and trash excluded.
+// Each label is its own query and cursor: a labelIds array would mean AND.
+// The query has no per-run epoch, so a scan in progress resumes next run.
 const LABELS = {
   news: 'hy-ingest-news',
   devops: 'hy-ingest-devops',
@@ -191,34 +207,96 @@ const LABELS = {
   infrastructure: 'hy-ingest-infrastructure',
 };
 return Object.entries(LABELS).map(([kind, label]) => ({
-  json: { kind, q: `label:${label} newer_than:2d -in:spam -in:trash` },
+  json: { kind, q: `label:${label} newer_than:2d -in:spam -in:trash`, account_ref: '@ACCOUNT_REF@', policy: '@CURSOR_POLICY@' },
 }));
+""".replace("@ACCOUNT_REF@", ACCOUNT_REF).replace("@CURSOR_POLICY@", CURSOR_POLICY)
+
+LEASE_LABEL = r"""
+-- One lease per label and run; a label another run holds returns no row.
+-- The fingerprint binds the account reference and the exact query.
+SELECT $1::text AS kind, $2::text AS q, $3::text AS account_ref,
+       l.scan_generation, l.action, l.page_token
+FROM research_mail.gmail_cursor_lease(
+  $1, encode(sha256(convert_to('gmail-query:v1:' || $3 || ':' || $2, 'UTF8')), 'hex'),
+  $4, @LEASE_SECONDS@) l;
+""".replace("@LEASE_SECONDS@", str(LEASE_SECONDS))
+
+LISTS_TO_MAKE = r"""
+// At most one list call per label and run (four a run): a label with pending
+// IDs decides them first and lists nothing; its next token waits behind them.
+return $input.all().filter((i) => i.json.action === 'list');
 """
 
-PICK_MESSAGES = r"""
-// Candidates across the four labels, newest first per label, interleaved
-// round-robin so one label's already-processed mail never hides another
-// label's new mail (v18 G-GMAIL T02). The 10-a-run cap is applied only after
-// Unseen Only drops what the ledger already handled. A failed list stops the
-// run before anything is claimed; the next run repeats the same query.
-const queries = $('Label Queries').all();
-const perLabel = [];
-$input.all().forEach((item, i) => {
+CHECK_PAGE = r"""
+// One page per listed label. A pageToken Gmail refuses (400) resets that
+// label; any other failure stops the run before anything is saved or claimed,
+// so the cursor keeps its page and the lease lapses.
+const asked = $('Lists To Make').all();
+return $input.all().map((item, i) => {
+  const a = asked[i].json;
   const r = item.json;
+  const base = { kind: a.kind, scan_generation: a.scan_generation };
+  if (a.page_token && r.statusCode === 400) {
+    return { json: { ...base, ids: '', next_page_token: '', token_refused: true } };
+  }
   if (r.statusCode !== 200 || !r.body || typeof r.body !== 'object') {
     throw new Error(`GMAIL_LIST_FAILED ${r.statusCode ?? 'none'}`);
   }
   const ids = [];
   for (const m of r.body.messages ?? []) {
     if (typeof m?.id !== 'string' || !/^[0-9a-f]{8,32}$/.test(m.id)) throw new Error('GMAIL_LIST_INVALID');
-    ids.push({ kind: queries[i].json.kind, message_id: m.id });
+    if (!ids.includes(m.id)) ids.push(m.id);
   }
-  perLabel.push(ids);
+  const next = r.body.nextPageToken ?? '';
+  if (ids.length > 100 || typeof next !== 'string' || !/^[\x21-\x7e]{0,1024}$/.test(next)) {
+    throw new Error('GMAIL_LIST_INVALID');
+  }
+  return { json: { ...base, ids: ids.join(','), next_page_token: next, token_refused: false } };
 });
+"""
+
+SAVE_PAGE = r"""
+-- The page becomes the label's pending IDs before any is decided; a refused
+-- token ends the label's scan instead (RESET_TOKEN_EXPIRED).
+SELECT $1::text AS kind,
+       CASE WHEN $5::boolean
+         THEN (SELECT f.outcome FROM research_mail.gmail_cursor_finish($1, $2::bigint, true) f)
+         ELSE (SELECT s.pending::text FROM research_mail.gmail_cursor_save_page(
+                 $1, $2::bigint, string_to_array(NULLIF($3, ''), ','), NULLIF($4, '')) s)
+       END AS result;
+"""
+
+LOAD_PENDING = r"""
+-- The leased label's pending IDs in page order, minus what the ledger has
+-- already seen under either key (identity or legacy alias).
+SELECT x.kind, u.id AS message_id, $3::text AS account_ref
+FROM research_mail.gmail_label_cursor x
+CROSS JOIN LATERAL unnest(x.pending_ids) WITH ORDINALITY AS u(id, ord)
+WHERE x.kind = $1 AND x.scan_generation = $2::bigint AND x.lease_until > now()
+  AND NOT research_mail.gmail_seen($3, u.id)
+ORDER BY u.ord;
+"""
+
+PICK_MESSAGES = r"""
+// Unseen pending IDs across the four labels, page order per label, interleaved
+// round-robin so one label's backlog never hides another label's new mail
+// (v18 G-GMAIL T02). The first label rotates every 15-minute slot so the
+// labels share the run cap evenly. Take Ten applies the cap.
+const perLabel = new Map();
+for (const { json: r } of $input.all()) {
+  if (typeof r.message_id !== 'string' || !/^[0-9a-f]{8,32}$/.test(r.message_id)) throw new Error('GMAIL_LIST_INVALID');
+  if (!perLabel.has(r.kind)) perLabel.set(r.kind, []);
+  perLabel.get(r.kind).push({ kind: r.kind, message_id: r.message_id, account_ref: r.account_ref });
+}
+const lists = [...perLabel.values()];
+const t = Date.parse($('Every 15 Minutes').first().json.timestamp ?? '');
+const slot = Number.isFinite(t) ? Math.floor(t / 900000) : 0;
+const turn = lists.length ? slot % lists.length : 0;
+const order = [...lists.slice(turn), ...lists.slice(0, turn)];
 const out = [];
 const seen = new Set();
-for (let k = 0; perLabel.some((ids) => k < ids.length); k += 1) {
-  for (const ids of perLabel) {
+for (let k = 0; order.some((ids) => k < ids.length); k += 1) {
+  for (const ids of order) {
     const c = ids[k];
     if (c && !seen.has(c.message_id)) {
       seen.add(c.message_id);
@@ -227,17 +305,6 @@ for (let k = 0; perLabel.some((ids) => k < ids.length); k += 1) {
   }
 }
 return out;
-"""
-
-UNSEEN_ONLY = r"""
--- Keeps a candidate only when Claim Message could take it: new, released, or a
--- claim left by a run that died over an hour ago (the same condition).
-SELECT $1::text AS message_id, $2::text AS kind
-WHERE NOT EXISTS (
-  SELECT 1 FROM research_mail.gmail_ingest g
-  WHERE g.message_sha256 = encode(sha256(convert_to('gmail:' || $1, 'UTF8')), 'hex')
-    AND NOT (g.state = 'released' OR (g.state = 'claimed' AND g.updated_at < now() - interval '1 hour'))
-);
 """
 
 TAKE_TEN = r"""
@@ -254,9 +321,16 @@ return $input.all().slice(0, Math.min(10, fit));
 CLAIM_MESSAGE = r"""
 -- New message, or one released after a transient Gmail failure, or a claim
 -- left by a run that died over an hour ago. Anything else is already handled.
-INSERT INTO research_mail.gmail_ingest AS g (message_sha256, kind, state)
-VALUES (encode(sha256(convert_to('gmail:' || $1, 'UTF8')), 'hex'), $2, 'claimed')
-ON CONFLICT (message_sha256) DO UPDATE SET state = 'claimed', reason = NULL, updated_at = now()
+-- The row key stays the legacy SHA-256('gmail:' || ID), so rows and aliases
+-- from before DEC-19 still dedupe and nothing is resent under a new key; the
+-- claim also records the account and its identity key (DEC-19).
+INSERT INTO research_mail.gmail_ingest AS g (message_sha256, kind, state, account_ref, identity_sha256)
+SELECT encode(sha256(convert_to('gmail:' || $1, 'UTF8')), 'hex'), $2, 'claimed', $3,
+       research_mail.gmail_identity($3, $1)
+WHERE NOT research_mail.gmail_seen($3, $1)
+ON CONFLICT (message_sha256) DO UPDATE SET state = 'claimed', reason = NULL, updated_at = now(),
+  account_ref = COALESCE(g.account_ref, EXCLUDED.account_ref),
+  identity_sha256 = COALESCE(g.identity_sha256, EXCLUDED.identity_sha256)
   WHERE g.state = 'released' OR (g.state = 'claimed' AND g.updated_at < now() - interval '1 hour')
 RETURNING g.message_sha256, g.kind, $1::text AS message_id;
 """
@@ -270,18 +344,24 @@ return $input.all().filter((i) =>
 NORMALIZE_MAIL = r"""
 // Mail is untrusted data. Attachments are never downloaded (owner decision
 // 2026-12-09): only their count is kept. No address, header or body leaves
-// this node except the subject, the plain text, the first public https URL
+// this node except the subject, the cleaned text, the first public https URL
 // and the sender, which the next node hashes and drops.
 const claims = $('Claimed Only').all();
 const MAX_BODY = 32768;
 const MAX_SIZE = 1048576;
+// base64url characters decoded per message (about 1 MiB of bytes).
+const MAX_B64 = 1400000;
+const WINDOW_MS = 2 * 86400000;
 const b64 = (s) => {
   const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
   return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
 };
 const header = (h, n) => (h ?? []).find((x) => typeof x?.name === 'string' && x.name.toLowerCase() === n)?.value;
+// Images (tracking pixels included) go with every other tag; URLs in them
+// are never fetched.
 const htmlText = (s) => s
   .replace(/<(script|style|head|title)\b[\s\S]*?<\/\1\s*>/gi, ' ')
+  .replace(/<img\b[^>]*>/gi, ' ')
   .replace(/<br\s*\/?>|<\/(p|div|li|tr|h[1-6])\s*>/gi, '\n')
   .replace(/<[^>]*>/g, ' ')
   .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
@@ -293,6 +373,17 @@ const clean = (s) => s
   .replace(/ *\n */g, '\n')
   .replace(/\n{3,}/g, '\n\n')
   .trim();
+// v20 G-GMAIL T03: the trailing signature (RFC 3676 "-- " line), URL query
+// strings and fragments, email addresses and phone numbers are removed.
+const scrub = (s) => {
+  let t = s.replace(/\r\n?/g, '\n');
+  const sig = t.lastIndexOf('\n-- \n');
+  if (sig >= 0) t = t.slice(0, sig);
+  return redact(t.replace(/(https?:\/\/[^\s<>"'?#]+)[?#][^\s<>"']*/g, '$1'));
+};
+const redact = (s) => s
+  .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g, '[email]')
+  .replace(/(?<![\w+])(?:\+\d{1,3}[ .-]?)?(?:\(\d{2,4}\)[ .-]?|\d{2,4}[ .-])\d{3,4}[ .-]\d{4}(?!\w)/g, '[phone]');
 const LOCAL = /(^|\.)(localhost|local|internal|arpa|home|lan|corp|intranet)$/i;
 const publicUrl = (u) => {
   try {
@@ -303,11 +394,19 @@ const publicUrl = (u) => {
     return false;
   }
 };
+// A part with a filename, a Content-Disposition of attachment or only an
+// attachmentId is never the body. A text part Gmail moved behind an
+// attachmentId (a large body) is counted as detached: it is not downloaded.
 const walk = (p, acc) => {
   if (!p) return acc;
-  if (p.filename) acc.attachments += 1;
-  else if (p.mimeType === 'text/plain' && p.body?.data) acc.plain.push(p.body.data);
-  else if (p.mimeType === 'text/html' && p.body?.data) acc.html.push(p.body.data);
+  if (p.filename || /^\s*attachment\b/i.test(String(header(p.headers, 'content-disposition') ?? ''))) {
+    acc.attachments += 1;
+    return acc;
+  }
+  const text = p.mimeType === 'text/plain' ? acc.plain : p.mimeType === 'text/html' ? acc.html : null;
+  if (text && typeof p.body?.data === 'string' && p.body.data) text.push(p.body.data);
+  else if (text && p.body?.attachmentId) acc.detached += 1;
+  else if (p.body?.attachmentId) acc.attachments += 1;
   for (const c of p.parts ?? []) walk(c, acc);
   return acc;
 };
@@ -322,15 +421,23 @@ return $input.all().map((item, i) => {
   if (r.statusCode !== 200 || !r.body || typeof r.body !== 'object') return stop('reject', `gmail_${r.statusCode}`);
   const m = r.body;
   if (m.id !== claim.message_id) return stop('reject', 'gmail_id_mismatch');
+  // The two-day window is checked again now, before any body is read: an ID
+  // from an older page may have aged out since it was listed.
+  const at = new Date(Number(m.internalDate));
+  if (Number.isNaN(at.getTime())) return stop('reject', 'no_date');
+  if (at.getTime() < Date.now() - WINDOW_MS) return stop('reject', 'EXPIRED_OUT_OF_WINDOW');
   if (!(m.sizeEstimate <= MAX_SIZE)) return stop('reject', 'too_large');
-  const acc = walk(m.payload, { plain: [], html: [], attachments: 0 });
+  const acc = walk(m.payload, { plain: [], html: [], attachments: 0, detached: 0 });
+  const parts = acc.plain.length ? acc.plain : acc.html;
+  if (!parts.length) return stop('reject', acc.detached || acc.attachments ? 'HELD_BODY_INSUFFICIENT' : 'empty');
+  if (parts.reduce((n, d) => n + d.length, 0) > MAX_B64) return stop('reject', 'too_large');
   let text;
   try {
-    text = acc.plain.length ? acc.plain.map(b64).join('\n') : acc.html.map(b64).map(htmlText).join('\n');
+    text = acc.plain.length ? parts.map(b64).join('\n') : parts.map(b64).map(htmlText).join('\n');
   } catch {
     return stop('reject', 'undecodable');
   }
-  text = clean(text);
+  text = clean(scrub(text));
   if (!text) return stop('reject', 'empty');
   if (text.length > MAX_BODY) return stop('reject', 'body_too_large');
   const from = String(header(m.payload?.headers, 'from') ?? '');
@@ -352,9 +459,7 @@ return $input.all().map((item, i) => {
   const aligned = clauses[0].toLowerCase() === 'mx.google.com' && !!dm && dm[1].toLowerCase() === domain;
   const self = Array.isArray(m.labelIds) && m.labelIds.includes('SENT');
   if (!aligned && !self) return stop('reject', 'sender_unauthenticated');
-  const at = new Date(Number(m.internalDate));
-  if (Number.isNaN(at.getTime())) return stop('reject', 'no_date');
-  const title = clean(String(header(m.payload?.headers, 'subject') ?? '')).slice(0, 300) || '(no subject)';
+  const title = clean(redact(String(header(m.payload?.headers, 'subject') ?? ''))).slice(0, 300) || '(no subject)';
   const url = (text.match(/https:\/\/[^\s<>"')\]]+/g) ?? []).find(publicUrl) ?? null;
   return {
     json: {
@@ -464,13 +569,45 @@ return $input.all().map((item, i) => {
     state = 'unknown';
     reason = `gateway_${code ?? 'no_response'}`;
   }
-  return { json: { message_sha256: sent[i].json.message_sha256, state, reason, ingestion_id: id } };
+  // The submitted source_text hash (exact UTF-8) is the row's content hash.
+  const content = sent[i].json.payload?.source_sha256 ?? '';
+  return { json: { message_sha256: sent[i].json.message_sha256, state, reason, ingestion_id: id, content_sha256: content } };
 });
+"""
+
+# v20 G-GMAIL Part B fence: done and finish check the scan generation, not the
+# lease. Only these two nodes call them for a decided ID, and both act only
+# while this run's lease is live, so a close after finish (lease cleared) or
+# after the lease lapsed changes nothing; a newer lease has a new generation.
+SETTLE_PENDING = r"""
+-- Every pending ID the ledger now holds as seen (processed, rejected, expired
+-- or unknown) is done; released or untaken IDs stay pending for the next run.
+WITH s AS MATERIALIZED (
+  SELECT x.kind, x.scan_generation, u.id
+  FROM research_mail.gmail_label_cursor x
+  CROSS JOIN LATERAL unnest(x.pending_ids) AS u(id)
+  WHERE x.kind = $1 AND x.scan_generation = $2::bigint AND x.lease_until > now()
+    AND research_mail.gmail_seen($3, u.id)
+)
+SELECT $1::text AS kind, $2::text AS scan_generation, count(d.pending) AS settled
+FROM s CROSS JOIN LATERAL research_mail.gmail_cursor_done(s.kind, s.scan_generation, s.id) d;
+"""
+
+FINISH_LABEL = r"""
+-- COMPLETE only when no ID is pending and no page is left; a cap, the time
+-- budget or a released ID leaves DEFERRED_WITH_CURSOR.
+SELECT $1::text AS kind,
+       CASE WHEN EXISTS (
+         SELECT 1 FROM research_mail.gmail_label_cursor x
+         WHERE x.kind = $1 AND x.scan_generation = $2::bigint AND x.lease_until > now())
+       THEN (SELECT f.outcome FROM research_mail.gmail_cursor_finish($1, $2::bigint, false) f)
+       ELSE 'NOT_LEASED' END AS outcome;
 """
 
 RECORD_RESULT = r"""
 UPDATE research_mail.gmail_ingest
-SET state = $2, reason = NULLIF($3, ''), ingestion_id = NULLIF($4, '')::uuid, updated_at = now()
+SET state = $2, reason = NULLIF($3, ''), ingestion_id = NULLIF($4, '')::uuid,
+    content_sha256 = COALESCE(NULLIF($5, ''), content_sha256), updated_at = now()
 WHERE message_sha256 = $1 AND state = 'admitted'
 RETURNING message_sha256, state;
 """
@@ -484,19 +621,50 @@ g_nodes = [
         {"rule": {"interval": [{"field": "minutes", "minutesInterval": 15}]}},
     ),
     code("Label Queries", 200, LABEL_QUERIES),
-    http(
-        "List Labeled",
+    sql(
+        "Lease Label",
+        300,
+        LEASE_LABEL,
+        "={{ $json.kind }},{{ $json.q }},{{ $json.account_ref }},{{ $json.policy }}",
+    ),
+    # Execution order v1 runs Lease Label's three branches one after another,
+    # top to bottom: save the listed pages, decide, then settle and finish.
+    at(code("Lists To Make", 400, LISTS_TO_MAKE), -300),
+    at(
+        http(
+            "List Page",
+            500,
+            "GET",
+            "=" + GMAIL + "?q={{ encodeURIComponent($json.q) }}&maxResults=100"
+            "{{ $json.page_token ? '&pageToken=' + encodeURIComponent($json.page_token) : '' }}",
+            "google",
+        ),
+        -300,
+    ),
+    at(code("Check Page", 600, CHECK_PAGE), -300),
+    at(
+        sql(
+            "Save Page",
+            700,
+            SAVE_PAGE,
+            "={{ $json.kind }},{{ $json.scan_generation }},{{ $json.ids }},"
+            "{{ $json.next_page_token }},{{ $json.token_refused }}",
+        ),
+        -300,
+    ),
+    sql(
+        "Load Pending",
         400,
-        "GET",
-        GMAIL,
-        "google",
-        query=[("q", "={{ $json.q }}"), ("maxResults", "100")],
+        LOAD_PENDING,
+        "={{ $json.kind }},{{ $json.scan_generation }},{{ $json.account_ref }}",
     ),
     code("Pick Messages", 600, PICK_MESSAGES),
-    sql("Unseen Only", 600, UNSEEN_ONLY, "={{ $json.message_id }},{{ $json.kind }}"),
     code("Take Ten", 700, TAKE_TEN),
     sql(
-        "Claim Message", 800, CLAIM_MESSAGE, "={{ $json.message_id }},{{ $json.kind }}"
+        "Claim Message",
+        800,
+        CLAIM_MESSAGE,
+        "={{ $json.message_id }},{{ $json.kind }},{{ $json.account_ref }}",
     ),
     code("Claimed Only", 1000, CLAIMED_ONLY),
     http(
@@ -549,16 +717,44 @@ g_nodes = [
         "Record Result",
         3000,
         RECORD_RESULT,
-        "={{ $json.message_sha256 }},{{ $json.state }},{{ $json.reason }},{{ $json.ingestion_id }}",
+        "={{ $json.message_sha256 }},{{ $json.state }},{{ $json.reason }},"
+        "{{ $json.ingestion_id }},{{ $json.content_sha256 }}",
+    ),
+    at(
+        sql(
+            "Settle Pending",
+            400,
+            SETTLE_PENDING,
+            "={{ $json.kind }},{{ $json.scan_generation }},{{ $json.account_ref }}",
+        ),
+        300,
+    ),
+    at(
+        sql(
+            "Finish Label",
+            600,
+            FINISH_LABEL,
+            "={{ $json.kind }},{{ $json.scan_generation }}",
+        ),
+        300,
     ),
 ]
 g_conn = chain(
     {},
     "Every 15 Minutes",
     "Label Queries",
-    "List Labeled",
+    "Lease Label",
+    "Lists To Make",
+    "List Page",
+    "Check Page",
+    "Save Page",
+)
+chain(g_conn, "Lease Label", "Load Pending")
+chain(g_conn, "Lease Label", "Settle Pending", "Finish Label")
+chain(
+    g_conn,
+    "Load Pending",
     "Pick Messages",
-    "Unseen Only",
     "Take Ten",
     "Claim Message",
     "Claimed Only",
