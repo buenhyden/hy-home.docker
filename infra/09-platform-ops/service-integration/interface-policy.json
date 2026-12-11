@@ -2418,20 +2418,20 @@
     {
      "interface": "searxng-gate/router/searxng-api",
      "function": "web search through the gate, pooled agents share",
-     "status": "IMPLEMENTED_UNVERIFIED",
-     "evidence": "claude-b Basic user 200, 78 results, diagnostic 527e865f93004bcdb308cd2a10122927; owner curl probe 2026-12-07 03:25:44 UTC, not a run by the client itself (SPEC-0276 TSK-0048)"
+     "status": "VERIFIED",
+     "evidence": "native Claude Code client run on Linux .13, 2026-12-11 08:33–08:37 KST (SPEC-0276 TSK-0048 E18): 200, 44 results, PARTIAL_SUCCESS, diagnostic b651ecb3; earlier owner curl probe 2026-12-07: claude-b Basic user 200, 78 results, diagnostic 527e865f93004bcdb308cd2a10122927; owner curl probe 2026-12-07 03:25:44 UTC, not a run by the client itself (SPEC-0276 TSK-0048)"
     },
     {
      "interface": "firecrawl-gate/router/firecrawl-api",
      "function": "search, scrape and map through the gate (expiry 2027-03-06)",
-     "status": "IMPLEMENTED_UNVERIFIED",
-     "evidence": "claude-b bearer /v2/scrape 200 success, diagnostic 6dc5bc95dada48708804affa63f399b6; owner curl probe 2026-12-07 03:25:44 UTC, not a run by the client itself (SPEC-0276 TSK-0048)"
+     "status": "VERIFIED",
+     "evidence": "native Claude Code client run on Linux .13, 2026-12-11 08:33–08:37 KST (SPEC-0276 TSK-0048 E18): scrape 200, diagnostic 694cb002; earlier owner curl probe 2026-12-07: claude-b bearer /v2/scrape 200 success, diagnostic 6dc5bc95dada48708804affa63f399b6; owner curl probe 2026-12-07 03:25:44 UTC, not a run by the client itself (SPEC-0276 TSK-0048)"
     },
     {
      "interface": "crawl4ai-gate/router/crawl4ai-api",
      "function": "crawl through the gate, profile static",
-     "status": "IMPLEMENTED_UNVERIFIED",
-     "evidence": "claude-b bearer /crawl static 200, diagnostic 663ba48a2c6946a1b954ffc67bcfe0ed; owner curl probe 2026-12-07 03:25:44 UTC, not a run by the client itself (SPEC-0276 TSK-0048)"
+     "status": "BLOCKED",
+     "evidence": "native Claude Code client run on Linux .13, 2026-12-11 08:33–08:37 KST (SPEC-0276 TSK-0048 E18): crawl 504 UNKNOWN_OUTCOME twice at the 30 s deadline (diagnostics 59a4e0f4, 29ddaaa2); D-TUNE owns the latency; earlier owner curl probe 2026-12-07: claude-b bearer /crawl static 200, diagnostic 663ba48a2c6946a1b954ffc67bcfe0ed; owner curl probe 2026-12-07 03:25:44 UTC, not a run by the client itself (SPEC-0276 TSK-0048)"
     }
    ],
    "external": "none recorded",
@@ -2588,7 +2588,7 @@
     "callers": [
      "Hermes on .22",
      "OpenClaw on .22",
-     "Claude Code and Codex on Linux .13 and Windows .22 through the agent helper (D-AGENT step 2a; gate consumers claude-a, claude-b, codex-a, codex-b issued in SPEC-0276 TSK-0048 E14; native calls NOT_RUN except one claude-b curl IMPLEMENTED_UNVERIFIED)",
+     "Claude Code and Codex on Linux .13 and Windows .22 through the agent helper (D-AGENT step 2a; gate consumers claude-a, claude-b, codex-a, codex-b issued in SPEC-0276 TSK-0048 E14; native calls: claude-b on Linux .13 per TSK-0048 E18, the other three NOT_RUN)",
      "n8n worker (D-N8N #1508, open)"
     ]
    },
@@ -2645,7 +2645,7 @@
     "callers": [
      "Hermes on .22",
      "OpenClaw on .22",
-     "Claude Code and Codex on Linux .13 and Windows .22 through the agent helper (D-AGENT step 2a; gate consumers claude-a, claude-b, codex-a, codex-b issued in SPEC-0276 TSK-0048 E14; native calls NOT_RUN except one claude-b curl IMPLEMENTED_UNVERIFIED)",
+     "Claude Code and Codex on Linux .13 and Windows .22 through the agent helper (D-AGENT step 2a; gate consumers claude-a, claude-b, codex-a, codex-b issued in SPEC-0276 TSK-0048 E14; native calls: claude-b on Linux .13 per TSK-0048 E18, the other three NOT_RUN)",
      "n8n worker (D-N8N)"
     ]
    },
