@@ -179,6 +179,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_p03_runner_boundaries",
                 "tests.validation.test_p03_runner_consumers",
                 "tests.validation.test_n8n_research_mail",
+                "tests.validation.test_n8n_gmail_cursor",
                 "tests.validation.test_n8n_general_mail",
                 "tests.validation.test_blog_receiver_signal",
                 "tests.validation.test_p03_runner_isolation",
@@ -186,7 +187,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
             arguments[1:boundary],
         )
         optional = arguments[boundary + 1 : -1]
-        self.assertEqual(39, len(optional))
+        self.assertEqual(40, len(optional))
         self.assertEqual(len(optional), len(set(optional)))
         self.assertTrue(
             all(scope.rsplit(".", 1)[0] in arguments[1:boundary] for scope in optional)
@@ -387,7 +388,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
         boundary = compose_arguments.index("--optional-runtime-skips")
         optional = compose_arguments[boundary + 1 : -1]
         self.assertNotIn(module, optional)
-        self.assertEqual(39, len(optional))
+        self.assertEqual(40, len(optional))
         # C07 (D-05): the wiki consumer tests left the Compose bundle for their
         # own leaf, required there with their native classes optional; C10 added
         # the isolated API-stub and runner classes (eight in all).
