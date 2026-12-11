@@ -57,7 +57,10 @@ MAX_RESPONSE = 4 * 1024 * 1024
 # 2026-12-03, split hermes 7, openclaw 4 and one agent pool of 4 (D-AGENT J).
 # TOTAL is the one value to change; (10, 5, 2) gives 5/2/1, 3/1/1 and 3/1/1.
 TOTAL = (15, 6, 3)
-SHARES = {"hermes": 7 / 15, "openclaw": 4 / 15, "agents": 4 / 15}
+# Owner decision 2026-12-11 (v20 D-TUNE): n8n gets a named share equal to the
+# former fallback; the shares may sum above TOTAL because the global bucket
+# still caps the upstream rate at 15 a minute.
+SHARES = {"hermes": 7 / 15, "openclaw": 4 / 15, "agents": 4 / 15, "n8n": 4 / 15}
 # Basic users that spend one shared share: each Claude Code and Codex client
 # keeps its own credential (revocable alone) but the four draw on one bucket.
 POOLS = {name: "agents" for name in ("claude-a", "claude-b", "codex-a", "codex-b")}
