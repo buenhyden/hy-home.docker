@@ -758,6 +758,11 @@ MARK_SENDING = r"""
 -- or, if it committed first, this statement sees it. Without
 -- the lock a statement waiting on the ledger row lock of an overlapping run
 -- kept its older view of the channel and passed a hold that had committed.
+-- Account budget (v20 E-EMAIL stage 2): general mail sends from the same Gmail
+-- account, so the row goes to `sending` only when general_mail.admit_research
+-- admits one more message under the shared account lock, which is held until
+-- this statement commits. Otherwise this run's own row is deferred
+-- (account_budget) for 30 minutes and no row is returned: no provider call.
 WITH c AS (
   SELECT generation, from_address, fallback_enabled FROM research_mail.email_channel
   WHERE channel = 'email' AND enabled FOR SHARE
@@ -765,15 +770,28 @@ WITH c AS (
   SELECT d.job_id, d.to_address FROM research_mail.email_destination d
   JOIN research_mail.delivery_ledger l0 ON l0.job_id = d.job_id
   WHERE l0.channel = 'email' AND l0.report_id = $1::uuid AND d.enabled FOR SHARE OF d
+), own AS (
+  SELECT l.report_id, l.job_id FROM research_mail.delivery_ledger l, dst d, c
+  WHERE l.channel = 'email' AND l.report_id = $1::uuid AND l.state = 'claimed'
+    AND d.job_id = l.job_id
+    AND l.generation = $3::bigint AND l.generation = c.generation
+  FOR UPDATE OF l
+), adm AS (
+  SELECT own.report_id, own.job_id, general_mail.admit_research(c.from_address) AS ok FROM own, c
+), held AS (
+  UPDATE research_mail.delivery_ledger l
+  SET state = 'deferred', reason = 'account_budget',
+      next_attempt_at = now() + interval '30 minutes', updated_at = now()
+  FROM adm
+  WHERE NOT adm.ok AND l.channel = 'email' AND l.report_id = adm.report_id AND l.state = 'claimed'
 )
 UPDATE research_mail.delivery_ledger l
 SET state = 'sending', attempts = l.attempts + 1, content_sha256 = $2,
     destination_sha256 = encode(sha256(convert_to(d.to_address, 'UTF8')), 'hex'),
     intent_at = now(), updated_at = now()
-FROM dst d, c
-WHERE l.channel = 'email' AND l.report_id = $1::uuid AND l.state = 'claimed'
-  AND d.job_id = l.job_id
-  AND l.generation = $3::bigint AND l.generation = c.generation
+FROM dst d, c, adm
+WHERE adm.ok AND l.channel = 'email' AND l.report_id = adm.report_id AND l.state = 'claimed'
+  AND d.job_id = adm.job_id
 RETURNING l.report_id::text AS report_id, l.attempts, d.to_address, c.from_address, c.fallback_enabled, l.generation;
 """
 

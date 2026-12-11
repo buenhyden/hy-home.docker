@@ -1,6 +1,6 @@
 ---
 title: "일반 이메일 발송 계약"
-version: "1.0.1"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -53,7 +53,7 @@ updated: "2026-12-11"
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | `general_mail.submit(...)` | 허용된 생산자(n8n 하위 workflow 등) | 이 원장 | 서버가 정규 payload hash를 계산하고 등록 조합이면 `accepted`, 아니면 같은 hash의 유효 승인이 있어야 `accepted` | `needs_approval`, `idempotency_conflict`, `invalid_subject`, `invalid_body`, `expired`, `recipient_not_allowed`, `sender_not_allowed` |
-| `general_mail.claim(generation)` | 2단계 발송 workflow | SMTP 발송 | 계정별 advisory lock 아래 이동 24시간 예산 안에서 가장 오래된 기한 도래 요청 하나를 `sending`으로 바꾸고 그 실행에만 주소를 돌려준다 | 예산 미설정(NULL)·초과면 아무것도 돌려주지 않는다 |
+| `general_mail.claim(generation)` | 2단계 발송 workflow | SMTP 발송 | 계정별 advisory lock 아래 이동 24시간 예산 안에서 가장 오래된 기한 도래 요청 하나를 `sending`으로 바꾸고 그 실행에만 주소를 돌려준다 | 예산 `max_messages`가 NULL이거나 초과면 아무것도 돌려주지 않는다 |
 | `general_mail.record(...)` | 2단계 발송 workflow | 이 원장 | 그 요청을 `sending`으로 바꾼 실행 세대만 `sent`(SMTP 영수증 hash 필수)·`deferred`·`failed`·`unknown`을 기록한다 | 다른 세대의 늦은 응답은 바꾸지 않는다; `unknown`은 자동 재발송하지 않는다 |
 
 ###### Inputs and Outputs
@@ -70,7 +70,7 @@ updated: "2026-12-11"
 
 ##### Prerequisites
 
-운영 적용 전에 소유자가 계정 예산(`account_budget.max_messages`), 수신처, 발신 프로필, 등록 조합을 정합니다. 예산이 없으면 발송하지 않습니다. 소유자 결정(2026-12-11): 계정 한도는 연구·일반 메일을 합쳐 이동 24시간 50건이고, 자동 발송은 소유자 본인 주소(연구 메일 수신처)에 대한 `n8n-ops`의 `ops-notice` 템플릿 1판만입니다. 주소는 Git 밖에서 운영 DB에 입력합니다.
+운영 적용 전에 소유자가 계정 예산(`account_budget.max_messages`), 수신처, 발신 프로필, 등록 조합을 정합니다. 예산 행이 없으면 소유자 기본값(이동 86,400초 50건)을, `max_messages`가 NULL이면 발송 중지를 뜻합니다(v20 E-EMAIL 2단계). 연구 Email의 `Mark Sending`도 `general_mail.admit_research`로 같은 계정 잠금과 예산을 거치므로, 두 경로가 마지막 한 자리를 함께 가져가지 못합니다. 적용 시 연구 Email 발송 role에는 schema USAGE와 `admit_research` EXECUTE만 줍니다. 소유자 결정(2026-12-11): 계정 한도는 연구·일반 메일을 합쳐 이동 24시간 50건이고, 자동 발송은 소유자 본인 주소(연구 메일 수신처)에 대한 `n8n-ops`의 `ops-notice` 템플릿 1판만입니다. 주소는 Git 밖에서 운영 DB에 입력합니다.
 
 ##### Selected Start
 
