@@ -6094,11 +6094,11 @@
       "build_source": null,
       "current_running": [],
       "runtime_presence": "NOT_OBSERVED",
-      "latest_version": "9.2.1",
+      "latest_version": "9.2.2",
       "target_version": "9.2.2",
       "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
-      "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.1",
+      "checked_at": "2026-12-11T03:32:26+00:00",
+      "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.2",
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
       "target_config_digest": "UNKNOWN",
@@ -6109,7 +6109,15 @@
         "https://github.com/valkey-io/valkey/security/advisories/GHSA-3885-pq5f-788j",
         "https://github.com/valkey-io/valkey/security/advisories/GHSA-f4q9-j22m-xqq9",
         "https://api.github.com/repos/valkey-io/valkey/security-advisories?per_page=100&state=published",
-        "https://api.github.com/repos/valkey-io/valkey/security-advisories?state=published&per_page=100"
+        "https://api.github.com/repos/valkey-io/valkey/security-advisories?state=published&per_page=100",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-p238-8569-w725",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-v7j2-rvg8-x4j5",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-7vjv-4h8c-pg64",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-wf58-8gqv-r8gc",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-qmf5-f772-56r5",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-3w5p-w7w2-4553",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-5743-mfmx-4p8g",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-3cf8-frp8-89wv"
       ],
       "applicability": "UNKNOWN",
       "support_end": "UNKNOWN",
@@ -6379,10 +6387,10 @@
         "remaining_latest_actions": [],
         "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
       },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
+      "reviewed_at": "2026-12-11T03:32:26+00:00",
       "decision": "not-affected",
       "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. GHSA-3885-pq5f-788j and GHSA-f4q9-j22m-xqq9 are fixed in 9.2.0; 9.2.1 is above every fixed version in the repository advisories.",
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261211_valkey; full-image, base and transitive status remains unverified. Target 9.2.2 (2026-12-09T02:45:35Z; 9.2.2-alpine index pushed 08:18:05Z) fixes eight published advisories rated high (GHSA-p238-8569-w725, GHSA-v7j2-rvg8-x4j5, GHSA-7vjv-4h8c-pg64, GHSA-wf58-8gqv-r8gc, GHSA-qmf5-f772-56r5, GHSA-3w5p-w7w2-4553, GHSA-5743-mfmx-4p8g, GHSA-3cf8-frp8-89wv) that affect 9.2.1 and not the target: script debugger, RESTORE, FUNCTION RESTORE, HSETEX, Lua state and Sentinel. Each needs an authenticated client; Sentinel is not used. Owner chose the POL-0086-R61 security exception on 2026-12-11 (SPEC-0276 TSK-0042).",
       "master_20261111_advisory_review": {
         "task": "SPEC-0212-TSK-0052",
         "reviewed_at": "2026-11-26T15:26:43.002684+00:00",
@@ -6451,6 +6459,9 @@
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/firecrawl-redis"
+      },
+      "sec01_fresh_review_20261211_valkey": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261211_valkey/services/firecrawl-redis"
       }
     },
     {
@@ -8808,11 +8819,11 @@
         }
       ],
       "runtime_presence": "OBSERVED",
-      "latest_version": "9.2.1",
+      "latest_version": "9.2.2",
       "target_version": "9.2.2",
       "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
-      "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.1",
+      "checked_at": "2026-12-11T03:32:26+00:00",
+      "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.2",
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
       "target_config_digest": "UNKNOWN",
@@ -8823,7 +8834,15 @@
         "https://github.com/valkey-io/valkey/security/advisories/GHSA-3885-pq5f-788j",
         "https://github.com/valkey-io/valkey/security/advisories/GHSA-f4q9-j22m-xqq9",
         "https://api.github.com/repos/valkey-io/valkey/security-advisories?per_page=100&state=published",
-        "https://api.github.com/repos/valkey-io/valkey/security-advisories?state=published&per_page=100"
+        "https://api.github.com/repos/valkey-io/valkey/security-advisories?state=published&per_page=100",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-p238-8569-w725",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-v7j2-rvg8-x4j5",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-7vjv-4h8c-pg64",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-wf58-8gqv-r8gc",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-qmf5-f772-56r5",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-3w5p-w7w2-4553",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-5743-mfmx-4p8g",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-3cf8-frp8-89wv"
       ],
       "applicability": "UNKNOWN",
       "support_end": "UNKNOWN",
@@ -9093,10 +9112,10 @@
         "remaining_latest_actions": [],
         "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
       },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
+      "reviewed_at": "2026-12-11T03:32:26+00:00",
       "decision": "not-affected",
       "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. GHSA-3885-pq5f-788j and GHSA-f4q9-j22m-xqq9 are fixed in 9.2.0; 9.2.1 is above every fixed version in the repository advisories.",
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261211_valkey; full-image, base and transitive status remains unverified. Target 9.2.2 (2026-12-09T02:45:35Z; 9.2.2-alpine index pushed 08:18:05Z) fixes eight published advisories rated high (GHSA-p238-8569-w725, GHSA-v7j2-rvg8-x4j5, GHSA-7vjv-4h8c-pg64, GHSA-wf58-8gqv-r8gc, GHSA-qmf5-f772-56r5, GHSA-3w5p-w7w2-4553, GHSA-5743-mfmx-4p8g, GHSA-3cf8-frp8-89wv) that affect 9.2.1 and not the target: script debugger, RESTORE, FUNCTION RESTORE, HSETEX, Lua state and Sentinel. Each needs an authenticated client; Sentinel is not used. Owner chose the POL-0086-R61 security exception on 2026-12-11 (SPEC-0276 TSK-0042).",
       "master_20261111_advisory_review": {
         "task": "SPEC-0212-TSK-0052",
         "reviewed_at": "2026-11-26T15:26:42.348348+00:00",
@@ -9165,6 +9184,9 @@
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/dev-valkey"
+      },
+      "sec01_fresh_review_20261211_valkey": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261211_valkey/services/dev-valkey"
       }
     },
     {
@@ -15835,11 +15857,11 @@
         }
       ],
       "runtime_presence": "OBSERVED",
-      "latest_version": "9.2.1",
+      "latest_version": "9.2.2",
       "target_version": "9.2.2",
       "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
-      "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.1",
+      "checked_at": "2026-12-11T03:32:26+00:00",
+      "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.2",
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
       "target_config_digest": "UNKNOWN",
@@ -15850,7 +15872,15 @@
         "https://github.com/valkey-io/valkey/security/advisories/GHSA-3885-pq5f-788j",
         "https://github.com/valkey-io/valkey/security/advisories/GHSA-f4q9-j22m-xqq9",
         "https://api.github.com/repos/valkey-io/valkey/security-advisories?per_page=100&state=published",
-        "https://api.github.com/repos/valkey-io/valkey/security-advisories?state=published&per_page=100"
+        "https://api.github.com/repos/valkey-io/valkey/security-advisories?state=published&per_page=100",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-p238-8569-w725",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-v7j2-rvg8-x4j5",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-7vjv-4h8c-pg64",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-wf58-8gqv-r8gc",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-qmf5-f772-56r5",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-3w5p-w7w2-4553",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-5743-mfmx-4p8g",
+        "https://github.com/valkey-io/valkey/security/advisories/GHSA-3cf8-frp8-89wv"
       ],
       "applicability": "UNKNOWN",
       "support_end": "UNKNOWN",
@@ -16120,10 +16150,10 @@
         "remaining_latest_actions": [],
         "next_evidence_owner": "SPEC-0212-TSK-0052 W109; W110 criterion105 for exact artifacts (n8n full image criterion60 remains TSK-0041)"
       },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
+      "reviewed_at": "2026-12-11T03:32:26+00:00",
       "decision": "not-affected",
       "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. GHSA-3885-pq5f-788j and GHSA-f4q9-j22m-xqq9 are fixed in 9.2.0; 9.2.1 is above every fixed version in the repository advisories.",
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261211_valkey; full-image, base and transitive status remains unverified. Target 9.2.2 (2026-12-09T02:45:35Z; 9.2.2-alpine index pushed 08:18:05Z) fixes eight published advisories rated high (GHSA-p238-8569-w725, GHSA-v7j2-rvg8-x4j5, GHSA-7vjv-4h8c-pg64, GHSA-wf58-8gqv-r8gc, GHSA-qmf5-f772-56r5, GHSA-3w5p-w7w2-4553, GHSA-5743-mfmx-4p8g, GHSA-3cf8-frp8-89wv) that affect 9.2.1 and not the target: script debugger, RESTORE, FUNCTION RESTORE, HSETEX, Lua state and Sentinel. Each needs an authenticated client; Sentinel is not used. Owner chose the POL-0086-R61 security exception on 2026-12-11 (SPEC-0276 TSK-0042).",
       "master_20261111_advisory_review": {
         "task": "SPEC-0212-TSK-0052",
         "reviewed_at": "2026-11-26T15:26:43.002684+00:00",
@@ -16192,6 +16222,9 @@
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/mng-valkey"
+      },
+      "sec01_fresh_review_20261211_valkey": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261211_valkey/services/mng-valkey"
       }
     },
     {
