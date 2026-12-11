@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.10.0"
+version: "0.11.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -309,6 +309,10 @@ Apply plan: per service, `BGSAVE` and a copy of the RDB, recreate with `--no-dep
 - **Local image scan (T04, handed from D-FIRE):** no registered route scans a local service image; the only Grype route is the sample-service rehearsal. Owner decision 2026-12-11: leave it `NOT_RUN`.
 - **Still open:** W2/W1b and the Traefik and `searxng-gate` recreates in the 2026-12-12 04:35 KST window.
 
+###### Owner exception: hosted Python 3.14.11 before its wait (2026-12-11)
+
+The owner directed at 23:5x KST that the D-CI candidate be adopted now rather than at the end of its 168-hour wait (2026-12-16 09:39:26 KST), and chose 3.14.11 alone; 3.15.3 stays a separate minor review. This is an owner exception, not a POL-0086-R61 security exception: R61 limits that route to urgent or serious security fixes, and no such need was claimed. `actions/python-versions` publishes `3.14.11` for Linux x64 on Ubuntu 22.04, 24.04 and 26.04 (release `2026-12-09T00:39:26Z`). The five hosted declarations (`ci-quality.yml` four, `publish-release.yml` one) and the workflow contract test move from 3.14.10 to 3.14.11 together; the contract's other-patch drift case now derives 3.14.9 from the new pin. TSK-0035 is terminal and is not edited; the pull request's own hosted run is the runtime evidence, and no release is published by this change.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -373,6 +377,7 @@ Apply plan: per service, `BGSAVE` and a copy of the RDB, recreate with `--no-dep
 | E38 | AC-0046 | W45 | observation | HOME, 2026-12-11 17:37–17:5x KST | docker | `docker inspect` of the image ID of n8n and n8n-worker; `docker compose up -d --no-deps --no-build n8n`; the same inspect | 0 | PASS | Before: main `280e92c6eb33`, worker `538c405bf152`, both n8n 3.4.4; after: both `538c405bf152`; main healthy at 17:58:47 KST, 11.5 min after start, under HDD IO pressure (`sdb` writeback, IO some 73 %); 2/12 active and `activeVersionId` unchanged after the restart | true | - |
 | E39 | AC-0057 | W56 | observation | HOME, 2026-12-11 14:56 and 17:28 KST | docker | `docker stop`; `docker cp <service>:/data`; `docker compose up -d --no-deps <service>`; health; `valkey-server --version` | 0 | PASS | `dev-valkey`, `firecrawl-redis`, `mng-valkey` healthy on v=9.2.2 at `ae04a502…`; backups 24K, 3.8M, 62M; Firecrawl workers reconnected; the authenticated probe was not run (owner) | true | - |
 | E40 | AC-0057 | W56 | observation | GitHub `actions/python-versions` and `.github/workflows`, 2026-12-11 KST, read-only | gh, git | `versions-manifest.json`; releases `3.14.11-*`, `3.15.3-*`; `git log 45bd10605..origin/main -- .github/workflows`; `git grep python-version` | 0 | PASS | Manifest commit `b401df7cfbd4`; same tags and publish times; arm64 added; no workflow change; five declarations 3.14.10 | true | - |
+| E41 | AC-0057 | W56 | automated | Branch `feat/ci-python-3.14.11`; `actions/python-versions` manifest, 2026-12-11 KST | Python 3.12 (.venv) unittest, gh api | `python -m unittest tests.lib.gate.test_github_workflow_contract tests.lib.gate.test_ci_gate_evidence`; `versions-manifest.json` entry 3.14.11 | 0 | PASS | 94 tests OK after the other-patch case was corrected (it produced no change from 3.14.11 and failed once); 3.14.11 Linux x64 for Ubuntu 22.04, 24.04 and 26.04 | true | - |
 
 ##### Resolution Links
 
