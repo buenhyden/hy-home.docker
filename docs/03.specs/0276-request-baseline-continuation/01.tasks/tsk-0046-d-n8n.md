@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.15.0"
+version: "0.16.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
