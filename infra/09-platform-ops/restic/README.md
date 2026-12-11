@@ -1,13 +1,13 @@
 ---
 title: "Restic Backup Jobs"
-version: "2.0.6"
+version: "2.0.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-11"
 ---
 
 # Restic Backup Jobs
@@ -51,7 +51,7 @@ HOME 상태를 서로 다른 물리 디스크에 있는 두 개의 암호화된 
 
 범위 내: [`sets/state-include.txt`](sets/state-include.txt)에 allowlist로
 등록된 파일 안전 data-disk 트리, 일관된 내보내기 결과(PostgreSQL globals,
-Valkey RDB, SQLite 데이터베이스 세 개와 blog-ingestion Gateway의 online backup, Firecrawl NuQ의 `nuq`·`firecrawl_gate` schema dump),
+Valkey RDB, SQLite 데이터베이스 세 개와 blog-ingestion Gateway의 online backup(정상 사본이면 정수 수량과 `integrity=ok`만 journal에 한 줄로 남김), Firecrawl NuQ의 `nuq`·`firecrawl_gate` schema dump),
 `secrets/`와 `.env`.
 범위 외: allowlist에 없는 모든 것, 특히 POL-0021에 별도 방식이 정의된 live
 엔진 디렉터리. pgBackRest 저장소는 state Restic 저장소에 담겨 R2로 갑니다
