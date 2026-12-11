@@ -37,7 +37,6 @@ x-n8n-common-env: &n8n-common-env
   N8N_ENCRYPTION_KEY_FILE: /run/secrets/n8n_encryption_key
   N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: true
   N8N_BLOCK_ENV_ACCESS_IN_NODE: true
-  OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS: true
 
   # Workflow tracing to Alloy's OTLP/HTTP receiver, then Tempo. Main and worker
   # each export their own spans, so both get the same endpoint; the service
@@ -101,8 +100,8 @@ services:
       context: .
       dockerfile: ${N8N_DOCKERFILE:-dev.Dockerfile}
       args:
-        N8N_VERSION: 2.49.7
-    image: hyhome/n8n:2.49.7-local
+        N8N_VERSION: 3.4.4
+    image: hyhome/n8n:3.4.4-local
     container_name: n8n
     hostname: n8n
     group_add:
@@ -184,8 +183,8 @@ services:
       context: .
       dockerfile: ${N8N_DOCKERFILE:-dev.Dockerfile}
       args:
-        N8N_VERSION: 2.49.7
-    image: hyhome/n8n:2.49.7-local
+        N8N_VERSION: 3.4.4
+    image: hyhome/n8n:3.4.4-local
     container_name: n8n-worker
     hostname: n8n-worker
     group_add:
@@ -250,7 +249,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-stateful-low
-    image: n8nio/runners:2.49.7@sha256:be8031ab2badedb7af0ceb68ea46ac5317bb941c06f97b3f0e9bc3bc2b67050e
+    image: n8nio/runners:3.4.4@sha256:0846ef45c5d45fb24d75cc30d501c50b6d4afbbc1acbb29d3c6ae73e091e1981
     container_name: n8n-task-runner-worker
     hostname: n8n-task-runner-worker
     user: '1000:1000'
@@ -311,7 +310,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-job-low
-    image: n8nio/n8n-sandbox-service-api:1.16.0@sha256:334724118cbc5235a73a69efa71cde50f85d1ac3b72c16785dd930d500d00a32
+    image: n8nio/n8n-sandbox-service-api:1.17.0@sha256:0c94af9268ae39733de2f384c2cd2b40b39f04ed2fbbcbb3db3894c23aba1f7e
     container_name: n8n-sandbox-certs
     hostname: n8n-sandbox-certs
     user: '0:0'
@@ -340,7 +339,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-infra-readonly-low
-    image: n8nio/n8n-sandbox-service-api:1.16.0@sha256:334724118cbc5235a73a69efa71cde50f85d1ac3b72c16785dd930d500d00a32
+    image: n8nio/n8n-sandbox-service-api:1.17.0@sha256:0c94af9268ae39733de2f384c2cd2b40b39f04ed2fbbcbb3db3894c23aba1f7e
     container_name: n8n-sandbox-api
     hostname: n8n-sandbox-api
     group_add:
@@ -406,7 +405,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-infra-high
-    image: n8nio/n8n-sandbox-service-runner-dind:1.16.0@sha256:e03ae162f9503d8c68180a1dc0539f82ba425a5d79d033e45d90f350cd6ca732
+    image: n8nio/n8n-sandbox-service-runner-dind:1.17.0@sha256:529655d68d9adc072d12c3b0d45ed5b171af515f49a6400d8cfbb9ca4872c8ed
     container_name: n8n-sandbox-runner-1
     hostname: n8n-sandbox-runner-1
     # Exception: infra/common-optimizations.exceptions.json (owner, 2026-11-09).
@@ -448,7 +447,7 @@ services:
       # The host kernel has overlay.redirect_dir off, so npm cannot rename image-layer
       # directories (EXDEV) and the workspace install times out; vfs has no such layer.
       SANDBOX_RUNNER_DOCKER_STORAGE_DRIVER: vfs
-      SANDBOX_RUNNER_DOCKER_SANDBOX_IMAGE: n8nio/n8n-sandbox-service-sandbox:1.16.0@sha256:4b48ced73cc65df87bffcfde7a5a36a8739989d39afe6859eb5a12442ff18535
+      SANDBOX_RUNNER_DOCKER_SANDBOX_IMAGE: n8nio/n8n-sandbox-service-sandbox:1.17.0@sha256:16ba27f1eaa95d7646f945c14b1cbec3e8046713c3818ea31244b6f23e453985
       SANDBOX_RUNNER_REGISTRATION_GRPC_CA_FILE: /tls/runner/ca.crt
       SANDBOX_RUNNER_REGISTRATION_GRPC_CERT_FILE: /tls/runner/grpc-client.crt
       SANDBOX_RUNNER_REGISTRATION_GRPC_KEY_FILE: /tls/runner/grpc-client.key
