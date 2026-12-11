@@ -1,6 +1,6 @@
 ---
 title: "n8n 독립 워크로드"
-version: "1.4.0"
+version: "1.5.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -54,7 +54,7 @@ Airflow의 P04가 소유하며, 실제 import·예약·자격 증명 작업은 T
   제한된 SMTP node와 합성 시험입니다.
 - [Hermes 수집 전송](hermes-blog-ingestion/README.md): Hermes 호스트의 직접 제출을
   서버 A의 Blog-data Gateway로 전달하는 비활성 흐름과 복구용 로컬 영속 대기함입니다.
-- [일반 이메일](general-mail/README.md): 연구 보고서가 아닌 일반 이메일의 제출·인가·중복 방지·계정 한도를 PostgreSQL 함수로 강제하는 계약(1단계, 비활성).
+- [일반 이메일](general-mail/README.md): 연구 보고서가 아닌 일반 이메일의 제출·인가·중복 방지·계정 한도·템플릿 일치를 PostgreSQL 함수로 강제하는 계약과 비활성 발송 workflow(2단계 소스, 운영 미적용).
 - [Task Runner 예열](task-runner-warmup/README.md): Hermes 정기 실행 전에 JS runner를
   미리 띄우는 비활성 흐름입니다.
 - [LLM Wiki 작업 dispatch](wiki-dispatch/README.md): Wiki 원천 갱신 작업을 Wiki 작업 API에

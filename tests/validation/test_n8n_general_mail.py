@@ -6,7 +6,11 @@ research-mail ledger it reads for the shared account budget, into a throwaway
 PostgreSQL with no network; no SMTP server exists here.
 """
 
+import json
 import pathlib
+import subprocess
+import sys
+import tempfile
 import threading
 import time
 import unittest
@@ -14,6 +18,7 @@ import uuid
 
 from tests.validation.test_n8n_research_mail import (
     INTEGRATION,
+    RUNNER,
     PgCase,
     docker,
     prepared,
@@ -22,7 +27,10 @@ from tests.validation.test_n8n_research_mail import (
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 WORKLOADS = ROOT / "infra/07-workflow/n8n/workloads"
-SQL = WORKLOADS / "general-mail/ledger.sql"
+GM = WORKLOADS / "general-mail"
+SQL = GM / "ledger.sql"
+FLOW = GM / "general-mail-send.json"
+N8N_IMAGE = "hyhome/n8n:3.4.4-local"
 FUTURE = "2100-01-01T00:00:00Z"
 
 
@@ -31,6 +39,7 @@ class ContractText(unittest.TestCase):
         text = SQL.read_text(encoding="utf-8")
         for fn in (
             "payload_hash",
+            "render",
             "submit",
             "account_used",
             "admit_research",
@@ -42,6 +51,108 @@ class ContractText(unittest.TestCase):
         self.assertIn("research_mail.delivery_ledger", text)
 
 
+def flow_node(name):
+    return next(
+        n
+        for n in json.loads(FLOW.read_text(encoding="utf-8"))["nodes"]
+        if n["name"] == name
+    )
+
+
+class SenderFlow(unittest.TestCase):
+    def test_committed_flow_is_the_generator_output(self):
+        with tempfile.TemporaryDirectory() as out:
+            subprocess.run(
+                [sys.executable, str(GM / "generate_flow.py"), out],
+                check=True,
+                capture_output=True,
+            )
+            self.assertEqual(
+                FLOW.read_bytes(), (pathlib.Path(out) / FLOW.name).read_bytes()
+            )
+
+    def test_inactive_bounded_text_only_single_recipient(self):
+        flow = json.loads(FLOW.read_text(encoding="utf-8"))
+        self.assertFalse(flow["active"])
+        self.assertEqual(300, flow["settings"]["executionTimeout"])
+        self.assertEqual("none", flow["settings"]["saveDataSuccessExecution"])
+        types = {n["type"] for n in flow["nodes"]}
+        self.assertEqual(
+            {
+                "n8n-nodes-base.scheduleTrigger",
+                "n8n-nodes-base.postgres",
+                "n8n-nodes-base.code",
+                "n8n-nodes-base.emailSend",
+            },
+            types,
+            "no Telegram, sub-workflow or HTTP node",
+        )
+        for n in flow["nodes"]:
+            self.assertNotIn("credentials", n, n["name"])
+        send = flow_node("Send Email")
+        p = send["parameters"]
+        self.assertEqual("text", p["emailFormat"])
+        self.assertEqual("={{ $json.to_address }}", p["toEmail"])
+        self.assertEqual(
+            {"appendAttribution": False, "allowUnauthorizedCerts": False},
+            p["options"],
+            "no CC/BCC/attachments; TLS verification kept",
+        )
+        self.assertFalse(send["retryOnFail"])
+        self.assertEqual("continueErrorOutput", send["onError"])
+        for name in ("Claim Request", "Record Result"):
+            self.assertIn("general_mail.", flow_node(name)["parameters"]["query"])
+
+    def classify(self, item):
+        res = subprocess.run(
+            [
+                "node",
+                "-e",
+                RUNNER,
+                flow_node("Classify Send")["parameters"]["jsCode"],
+                json.dumps(
+                    {
+                        "Claimed Request": [
+                            {"request_id": "r1", "generation": "7", "attempts": 1}
+                        ]
+                    }
+                ),
+                "0",
+            ],
+            # The shared RUNNER reads the items on stdin (one argument is
+            # capped at 128 KiB on Linux).
+            input=json.dumps([item]),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return json.loads(res.stdout)["ok"][0]
+
+    def test_classifier_keeps_unclear_answers_unknown(self):
+        ok = self.classify(
+            {"accepted": ["to@example.com"], "rejected": [], "messageId": "<m@x>"}
+        )
+        self.assertEqual(
+            ("sent", "<m@x>", "7"), (ok["state"], ok["receipt"], ok["generation"])
+        )
+        cases = {
+            "ETIMEDOUT": "unknown",
+            "Connection closed unexpectedly": "unknown",
+            "Greeting never received": "deferred",
+            "Invalid login: 535 5.7.8 rejected": "failed",
+            "550 5.1.1 no such user": "failed",
+            "421 4.7.0 try later": "deferred",
+        }
+        for error, state in cases.items():
+            with self.subTest(error=error):
+                self.assertEqual(state, self.classify({"error": error})["state"])
+        self.assertEqual(
+            "unknown",
+            self.classify({"accepted": ["to@example.com"], "rejected": []})["state"],
+            "accepted without a receipt is not recorded as sent",
+        )
+
+
 def submit(
     key,
     recipient="owner",
@@ -50,11 +161,16 @@ def submit(
     approval="NULL",
     producer="n8n-ops",
     expires=FUTURE,
+    vars=None,
+    not_before="NULL",
 ):
+    lit = lambda v, q: "NULL" if v is None else f"${q}${v}${q}$"  # noqa: E731
+    extra = "" if vars is None else f", '{json.dumps(vars)}'::jsonb"
     return (
         "SELECT coalesce(request_id::text, '-') || '|' || coalesce(state, '-') || '|' || outcome "
         f"FROM general_mail.submit('{producer}', '{key}', 'ops-notice', '{recipient}', 'main', "
-        f"'ops-notice', 1, $s${subject}$s$, $b${body}$b$, NULL, '{expires}', {approval});\n"
+        f"'ops-notice', 1, {lit(subject, 's')}, {lit(body, 'b')}, {not_before}, '{expires}', "
+        f"{approval}{extra});\n"
     )
 
 
@@ -65,7 +181,13 @@ INSERT INTO general_mail.recipient VALUES ('owner', 'to@example.com', true), ('o
 INSERT INTO general_mail.sender_profile VALUES ('main', 'from@example.com', true);
 INSERT INTO general_mail.registration VALUES ('n8n-ops', 'ops-notice', 'owner', 'main', 'ops-notice', 1, true);
 INSERT INTO general_mail.producer_role VALUES ('postgres', 'n8n-ops');
+INSERT INTO general_mail.template VALUES ('ops-notice', 1, 'Ops notice', 'body', '{}');
 """
+TEMPLATED = (
+    "UPDATE general_mail.template SET subject_template = 'Ops: {{service}}', "
+    "body_template = 'Service {{service}} is {{status}}.', allowed_vars = '{service,status}';\n"
+)
+VARS = {"service": "n8n", "status": "down"}
 
 
 @unittest.skipUnless(INTEGRATION, "HYHOME_INTEGRATION=1 runs throwaway containers")
@@ -151,6 +273,147 @@ class GeneralMailSql(PgCase):
         )
         self.assertEqual(["2"], out["ROWS"])
 
+    def test_registered_request_must_be_the_template_rendering(self):
+        name = self.start_pg("gm-tpl")
+        approval = str(uuid.uuid4())
+        evil = "Click https://evil.example.com"
+        approve = (
+            f"INSERT INTO general_mail.approval SELECT '{approval}', general_mail.payload_hash("
+            f"'n8n-ops', 'ops-notice', 'owner', 'main', 'ops-notice', 1, 'Ops: n8n', '{evil}', NULL, "
+            f"'{FUTURE}'), 'owner', now() + interval '1 hour';\n"
+        )
+        res, out = self.load(
+            name,
+            TEMPLATED
+            + "\\echo @MATCH\n"
+            + submit(
+                "key-tpl-0001",
+                subject="Ops: n8n",
+                body="Service n8n is down.",
+                vars=VARS,
+            )
+            + "\\echo @RENDERED\n"
+            + submit("key-tpl-0002", subject=None, body=None, vars=VARS)
+            + "\\echo @STORED\nSELECT subject || '|' || body_text FROM general_mail.request"
+            " WHERE idempotency_key = 'key-tpl-0002';\n"
+            + "\\echo @MISMATCH\n"
+            + submit("key-tpl-0003", subject="Ops: n8n", body=evil, vars=VARS)
+            + "\\echo @EXTRAVAR\n"
+            + submit(
+                "key-tpl-0004",
+                subject="Ops: n8n",
+                body="Service n8n is down.",
+                vars={**VARS, "url": "https://evil.example.com"},
+            )
+            + "\\echo @NOVARS\n"
+            + submit(
+                "key-tpl-0005",
+                subject="Ops: {{service}}",
+                body="Service {{service}} is {{status}}.",
+            )
+            + "\\echo @INJECT\n"
+            + submit(
+                "key-tpl-0006",
+                subject="Ops: x",
+                body="Service x is x.",
+                vars={"service": "{{status}}", "status": "x"},
+            )
+            + approve
+            + "\\echo @APPROVED\n"
+            + submit(
+                "key-tpl-0007",
+                subject="Ops: n8n",
+                body=evil,
+                vars=VARS,
+                approval=f"'{approval}'",
+            )
+            + "\\echo @ROWS\nSELECT authorized_by || ':' || count(*) FROM general_mail.request"
+            " GROUP BY authorized_by ORDER BY 1;\n",
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        self.assertTrue(out["MATCH"][0].endswith("|queued|accepted"), out["MATCH"])
+        self.assertTrue(
+            out["RENDERED"][0].endswith("|queued|accepted"), out["RENDERED"]
+        )
+        self.assertEqual(["Ops: n8n|Service n8n is down."], out["STORED"])
+        for key in ("MISMATCH", "EXTRAVAR", "NOVARS", "INJECT"):
+            with self.subTest(case=key):
+                self.assertEqual(["-|-|template_mismatch"], out[key])
+        self.assertTrue(
+            out["APPROVED"][0].endswith("|queued|accepted"),
+            "an approval bound to the payload still covers a non-template body",
+        )
+        self.assertEqual(["approved:1", "registered:2"], out["ROWS"])
+
+    def test_payload_hash_ignores_the_session_time_zone(self):
+        name = self.start_pg("gm-tz")
+        nb = "'2099-06-01T12:00:00Z'"
+        h = (
+            "SELECT general_mail.payload_hash('n8n-ops', 'ops-notice', 'owner', 'main', "
+            f"'ops-notice', 1, 'Ops notice', 'body', {nb}, '{FUTURE}');\n"
+        )
+        res, out = self.load(
+            name,
+            "SET TimeZone = 'UTC';\n"
+            + submit("key-tz-0001", not_before=nb)
+            + "\\echo @UTC\n"
+            + h
+            + "SET TimeZone = 'Asia/Seoul';\n\\echo @SEOUL\n"
+            + h
+            + "\\echo @AGAIN\n"
+            + submit("key-tz-0001", not_before=nb),
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        self.assertEqual(out["UTC"], out["SEOUL"])
+        self.assertTrue(out["AGAIN"][0].endswith("|queued|duplicate"), out["AGAIN"])
+
+    def test_interrupted_send_becomes_unknown_and_keeps_its_slot(self):
+        name = self.start_pg("gm-stale")
+        res, out = self.load(
+            name,
+            submit("key-stl-0001")
+            + submit("key-stl-0002")
+            + "INSERT INTO general_mail.account_budget VALUES ('from@example.com', 86400, 1);\n"
+            + "SELECT request_id FROM general_mail.claim(1);\n"
+            + "UPDATE general_mail.request SET sending_at = now() - interval '601 seconds'"
+            " WHERE state = 'sending';\n"
+            + "\\echo @NEXT\nSELECT request_id FROM general_mail.claim(2);\n"
+            + "\\echo @STATES\nSELECT state || ':' || coalesce(reason, '-') FROM general_mail.request"
+            " ORDER BY created_at;\n",
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        self.assertEqual([], out.get("NEXT", []), "the unknown still uses the budget")
+        self.assertEqual(["unknown:execution_timeout", "queued:-"], out["STATES"])
+
+    def test_flow_imports_inactive_into_n8n_3_4_4(self):
+        script = (
+            "set -e; n8n import:workflow --input=/in/general-mail-send.json >/dev/null 2>&1; "
+            "n8n export:workflow --all --output=/tmp/x.json >/dev/null 2>&1; "
+            "node -e \"const w=require('/tmp/x.json');process.stdout.write(JSON.stringify(w.map(f=>[f.id,f.active,f.nodes.length])))\""
+        )
+        res = docker(
+            "run",
+            "--rm",
+            "--network",
+            "none",
+            "-v",
+            f"{GM}:/in:ro",
+            "-e",
+            f"N8N_ENCRYPTION_KEY={uuid.uuid4().hex}",
+            "--entrypoint",
+            "sh",
+            N8N_IMAGE,
+            "-c",
+            script,
+            timeout=600,
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-500:])
+        flow = json.loads(FLOW.read_text(encoding="utf-8"))
+        self.assertEqual(
+            [[flow["id"], False, len(flow["nodes"])]],
+            json.loads(res.stdout.strip().splitlines()[-1]),
+        )
+
     def test_budget_generation_and_unknown(self):
         name = self.start_pg("gm-claim")
         claim = "SELECT request_id || '|' || to_address || '|' || attempts FROM general_mail.claim({g});\n"
@@ -160,8 +423,8 @@ class GeneralMailSql(PgCase):
         res, out = self.load(
             name,
             submit("key-bud-0001")
-            + submit("key-bud-0002", subject="Second")
-            + submit("key-bud-0003", subject="Third")
+            + submit("key-bud-0002")
+            + submit("key-bud-0003")
             + "INSERT INTO general_mail.account_budget VALUES ('from@example.com', 86400, NULL);\n"
             + "\\echo @NOBUDGET\n"
             + claim.format(g=1)
@@ -203,7 +466,7 @@ class GeneralMailSql(PgCase):
         res, _ = self.load(
             name,
             submit("key-race-0001")
-            + submit("key-race-0002", subject="Second")
+            + submit("key-race-0002")
             + "INSERT INTO general_mail.account_budget VALUES ('from@example.com', 86400, 1);\n",
         )
         self.assertEqual(0, res.returncode, res.stderr[-800:])
@@ -334,7 +597,7 @@ class SharedAccountSql(PgCase):
             self.DEST
             + SENT_RESEARCH.format(n=49)
             + submit("key-shr-0003")
-            + submit("key-shr-0004", subject="Second")
+            + submit("key-shr-0004")
             + "\\echo @GENERAL50\n"
             + CLAIM_GENERAL
             + "\\echo @GENERAL51\n"

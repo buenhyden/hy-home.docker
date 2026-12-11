@@ -42,6 +42,18 @@ CREATE TABLE IF NOT EXISTS general_mail.registration (
   PRIMARY KEY (producer_id, purpose, recipient_ref, sender_profile, template_id, template_version)
 );
 
+-- A registered (automatic) request must be exactly the rendering of its
+-- registered template version: {{name}} placeholders filled from the caller's
+-- variables, only names in allowed_vars. Written by the owner only.
+CREATE TABLE IF NOT EXISTS general_mail.template (
+  template_id text NOT NULL,
+  template_version integer NOT NULL CHECK (template_version >= 1),
+  subject_template text NOT NULL,
+  body_template text NOT NULL,
+  allowed_vars text[] NOT NULL DEFAULT '{}',
+  PRIMARY KEY (template_id, template_version)
+);
+
 -- Which database role may submit as which producer. submit trusts this map,
 -- not the producer name a caller passes.
 CREATE TABLE IF NOT EXISTS general_mail.producer_role (
@@ -92,7 +104,9 @@ CREATE INDEX IF NOT EXISTS request_due ON general_mail.request (created_at)
   WHERE state IN ('queued', 'deferred');
 
 -- The canonical payload hash: every field that decides what is sent, to whom
--- and from where. jsonb orders its keys, so the text form is stable.
+-- and from where. jsonb orders its keys, so the text form is stable. The
+-- times are written in UTC: a timestamptz in jsonb follows the session
+-- TimeZone, which changed the hash of one payload between sessions.
 CREATE OR REPLACE FUNCTION general_mail.payload_hash(
   p_producer text, p_purpose text, p_recipient text, p_sender text,
   p_template_id text, p_template_version integer, p_subject text, p_body text,
@@ -102,27 +116,70 @@ CREATE OR REPLACE FUNCTION general_mail.payload_hash(
     'producer', p_producer, 'purpose', p_purpose, 'recipient', p_recipient,
     'sender', p_sender, 'template_id', p_template_id,
     'template_version', p_template_version, 'subject', p_subject, 'body', p_body,
-    'not_before', p_not_before, 'expires_at', p_expires_at,
+    'not_before', to_char(p_not_before AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
+    'expires_at', to_char(p_expires_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
     'options', '{}'::jsonb)::text, 'UTF8')), 'hex')
+$$;
+
+-- The one renderer: fill {{name}} from p_vars. NULL (no match possible) when
+-- a variable is not allowed, a value is NULL or itself holds '{{', or a
+-- placeholder is left unfilled.
+CREATE OR REPLACE FUNCTION general_mail.render(p_tpl text, p_vars jsonb, p_allowed text[])
+RETURNS text LANGUAGE plpgsql IMMUTABLE AS $$
+DECLARE
+  out text := p_tpl;
+  kv record;
+BEGIN
+  IF jsonb_typeof(p_vars) IS DISTINCT FROM 'object' THEN RETURN NULL; END IF;
+  FOR kv IN SELECT key, value FROM jsonb_each_text(p_vars) LOOP
+    IF NOT kv.key = ANY (p_allowed) OR kv.value IS NULL OR strpos(kv.value, '{{') > 0 THEN
+      RETURN NULL;
+    END IF;
+    out := replace(out, '{{' || kv.key || '}}', kv.value);
+  END LOOP;
+  RETURN CASE WHEN out ~ '\{\{[^}]*\}\}' THEN NULL ELSE out END;
+END
 $$;
 
 -- Submit one request. outcome: accepted | duplicate (same key and payload:
 -- the original request) | idempotency_conflict (same key, other payload) |
--- needs_approval (payload_hash returned for the approver) | invalid_subject |
+-- needs_approval (payload_hash returned for the approver) | template_mismatch
+-- (a registered combination whose subject or body is not the rendering of its
+-- template with p_vars; an approval of that payload hash still covers it) |
+-- invalid_subject |
 -- invalid_body | expired | recipient_not_allowed | sender_not_allowed |
 -- producer_not_allowed (the session role is not mapped to that producer).
+-- A NULL subject or body is taken from the template rendering, so a producer
+-- needs no renderer of its own; the hash covers the final text either way.
+DROP FUNCTION IF EXISTS general_mail.submit(text, text, text, text, text, text, integer,
+  text, text, timestamptz, timestamptz, uuid);
 CREATE OR REPLACE FUNCTION general_mail.submit(
   p_producer text, p_key text, p_purpose text, p_recipient text, p_sender text,
   p_template_id text, p_template_version integer, p_subject text, p_body text,
-  p_not_before timestamptz, p_expires_at timestamptz, p_approval uuid
+  p_not_before timestamptz, p_expires_at timestamptz, p_approval uuid,
+  p_vars jsonb DEFAULT NULL
 ) RETURNS TABLE (request_id uuid, state text, outcome text, payload_hash text)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, general_mail AS $$
 DECLARE
-  h text := general_mail.payload_hash(p_producer, p_purpose, p_recipient, p_sender,
-    p_template_id, p_template_version, p_subject, p_body, p_not_before, p_expires_at);
+  tpl general_mail.template;
+  r_subject text;
+  r_body text;
+  v_subject text;
+  v_body text;
+  h text;
   existing general_mail.request;
   auth text;
 BEGIN
+  SELECT * INTO tpl FROM general_mail.template t
+   WHERE t.template_id = p_template_id AND t.template_version = p_template_version;
+  IF FOUND THEN
+    r_subject := general_mail.render(tpl.subject_template, COALESCE(p_vars, '{}'), tpl.allowed_vars);
+    r_body := general_mail.render(tpl.body_template, COALESCE(p_vars, '{}'), tpl.allowed_vars);
+  END IF;
+  v_subject := COALESCE(p_subject, r_subject);
+  v_body := COALESCE(p_body, r_body);
+  h := general_mail.payload_hash(p_producer, p_purpose, p_recipient, p_sender,
+    p_template_id, p_template_version, v_subject, v_body, p_not_before, p_expires_at);
   IF NOT EXISTS (SELECT 1 FROM general_mail.producer_role m
                   WHERE m.role_name = session_user AND m.producer_id = p_producer) THEN
     RETURN QUERY SELECT NULL::uuid, NULL::text, 'producer_not_allowed'::text, h; RETURN;
@@ -134,10 +191,10 @@ BEGIN
       CASE WHEN existing.payload_hash = h THEN 'duplicate' ELSE 'idempotency_conflict' END, h;
     RETURN;
   END IF;
-  IF p_subject IS NULL OR p_subject ~ '[\r\n]' OR length(p_subject) NOT BETWEEN 1 AND 200 THEN
+  IF v_subject IS NULL OR v_subject ~ '[\r\n]' OR length(v_subject) NOT BETWEEN 1 AND 200 THEN
     RETURN QUERY SELECT NULL::uuid, NULL::text, 'invalid_subject'::text, h; RETURN;
   END IF;
-  IF p_body IS NULL OR octet_length(p_body) NOT BETWEEN 1 AND 100000 THEN
+  IF v_body IS NULL OR octet_length(v_body) NOT BETWEEN 1 AND 100000 THEN
     RETURN QUERY SELECT NULL::uuid, NULL::text, 'invalid_body'::text, h; RETURN;
   END IF;
   IF p_expires_at IS NULL OR p_expires_at <= now() THEN
@@ -152,12 +209,19 @@ BEGIN
   IF EXISTS (SELECT 1 FROM general_mail.registration g
               WHERE g.enabled AND g.producer_id = p_producer AND g.purpose = p_purpose
                 AND g.recipient_ref = p_recipient AND g.sender_profile = p_sender
-                AND g.template_id = p_template_id AND g.template_version = p_template_version) THEN
+                AND g.template_id = p_template_id AND g.template_version = p_template_version)
+     AND r_subject IS NOT NULL AND r_body IS NOT NULL
+     AND v_subject = r_subject AND v_body = r_body THEN
     auth := 'registered';
   ELSIF p_approval IS NOT NULL AND EXISTS (
           SELECT 1 FROM general_mail.approval a
            WHERE a.approval_ref = p_approval AND a.payload_hash = h AND a.expires_at > now()) THEN
     auth := 'approved';
+  ELSIF EXISTS (SELECT 1 FROM general_mail.registration g
+                 WHERE g.enabled AND g.producer_id = p_producer AND g.purpose = p_purpose
+                   AND g.recipient_ref = p_recipient AND g.sender_profile = p_sender
+                   AND g.template_id = p_template_id AND g.template_version = p_template_version) THEN
+    RETURN QUERY SELECT NULL::uuid, NULL::text, 'template_mismatch'::text, h; RETURN;
   ELSE
     RETURN QUERY SELECT NULL::uuid, NULL::text, 'needs_approval'::text, h; RETURN;
   END IF;
@@ -166,7 +230,7 @@ BEGIN
       recipient_ref, sender_profile, template_id, template_version, subject, body_text,
       not_before, expires_at, authorized_by, approval_ref)
   VALUES (p_producer, p_key, h, p_purpose, p_recipient, p_sender, p_template_id,
-      p_template_version, p_subject, p_body, p_not_before, p_expires_at, auth,
+      p_template_version, v_subject, v_body, p_not_before, p_expires_at, auth,
       CASE WHEN auth = 'approved' THEN p_approval END)
   ON CONFLICT (producer_id, idempotency_key) DO NOTHING
   RETURNING r.request_id, r.state, 'accepted'::text, h;
@@ -223,7 +287,10 @@ $$;
 -- mark it sending, inside the account budget. Accounts are serialized by the
 -- advisory lock admit_research takes, so two runs, general or research, cannot
 -- both take the last slot. Returns the
--- addresses only to the sending run. Expired requests are closed here.
+-- addresses only to the sending run. Expired requests are closed here, and a
+-- request left `sending` for 600 s (the sender flow's run is cut off at 300 s)
+-- becomes unknown (execution_timeout): it keeps its budget slot and is never
+-- resent automatically.
 CREATE OR REPLACE FUNCTION general_mail.claim(p_generation bigint)
 RETURNS TABLE (request_id uuid, to_address text, from_address text, subject text, body_text text, attempts integer)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, general_mail AS $$
@@ -232,6 +299,8 @@ DECLARE
 BEGIN
   UPDATE general_mail.request r SET state = 'expired', reason = 'expired', updated_at = now()
    WHERE r.state IN ('queued', 'deferred') AND r.expires_at <= now();
+  UPDATE general_mail.request r SET state = 'unknown', reason = 'execution_timeout', updated_at = now()
+   WHERE r.state = 'sending' AND r.sending_at < now() - interval '600 seconds';
   FOR cand IN
     SELECT r.request_id, s.from_address
       FROM general_mail.request r JOIN general_mail.sender_profile s USING (sender_profile)
@@ -277,15 +346,19 @@ $$;
 
 -- Privilege separation: nobody uses the tables directly. The functions run as
 -- their owner (SECURITY DEFINER, fixed search_path). At apply time the owner
--- grants EXECUTE on submit to producer roles (each mapped in producer_role)
--- and on claim and record to the sending role only. The research Email
--- sending role (the n8n Postgres credential of research-email-delivery) gets
--- USAGE on the schema and EXECUTE on admit_research only; approval, registration,
+-- grants schema USAGE and:
+--   - each producer role (mapped in producer_role): EXECUTE on submit only;
+--   - the general-mail sending role (the Postgres credential of
+--     general-mail-send): EXECUTE on claim and record only;
+--   - the research Email sending role (research-email-delivery): EXECUTE on
+--     admit_research only.
+-- Template rows are written by the owner only. Approval, registration,
 -- recipient, sender and budget rows are written by the owner or an approver
 -- role, never by n8n.
 REVOKE ALL ON ALL TABLES IN SCHEMA general_mail FROM PUBLIC;
 REVOKE ALL ON SCHEMA general_mail FROM PUBLIC;
-REVOKE ALL ON FUNCTION general_mail.submit(text, text, text, text, text, text, integer, text, text, timestamptz, timestamptz, uuid),
+REVOKE ALL ON FUNCTION general_mail.submit(text, text, text, text, text, text, integer, text, text, timestamptz, timestamptz, uuid, jsonb),
+  general_mail.render(text, jsonb, text[]),
   general_mail.admit_research(text),
   general_mail.claim(bigint),
   general_mail.record(uuid, bigint, text, text, text, integer) FROM PUBLIC;

@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.18.0"
+version: "0.19.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -200,6 +200,16 @@ T02/T03 against search-provider-policy 1.1.0 and interface-policy schema 3:
 - T02 Assistant gap stays open: the n8n 3.4.4 `searxngSearch` (`@n8n/ai-utilities`) sends only an `Accept` header to `N8N_INSTANCE_AI_SEARXNG_URL` and has no auth option, so the installed release cannot reach the gate as user `n8n`; the setting stays on `search_net` until an adapter is specified.
 - Not done: n8n import and credential binding, applying `budget.sql` with its grants and the period row, and real calls from main and worker. The policy's ledger status line ("n8n Data Table: PLANNED_OUTPUT") belongs to D-CLIENT and is not changed here.
 
+###### v20 E-EMAIL stage 2: sender flow and template check (2026-12-11)
+
+Source items of E-EMAIL T02 to T04 on branch `feat/general-mail-sender`:
+
+- Template check (T02): before this change `submit` accepted any subject and body for a registered combination, so another body under the same template name was sent automatically. The owner-written `general_mail.template(template_id, template_version, subject_template, body_template, allowed_vars)` and one renderer, `general_mail.render`, now decide it inside `submit`: a registered request is `registered` only when its subject and body equal the rendering of that template version with the caller's `p_vars` (only allowed names, no value holding a placeholder); a NULL subject or body is taken from the rendering. Anything else is `template_mismatch`, unless an approval of that exact payload hash covers it; the approval path is unchanged.
+- TimeZone (T02): reproduced in PostgreSQL 18.7: the same payload hashed differently under `UTC` and `Asia/Seoul`, because a timestamptz in jsonb follows the session TimeZone. `payload_hash` now writes `not_before` and `expires_at` as UTC text. No operating row exists, so no earlier hash needs to stay valid.
+- Sender flow (T03/T04): `general-mail/generate_flow.py` writes `general-mail-send.json` (inactive, no credential, no saved execution data, 300 s execution timeout): schedule, `general_mail.claim(execution id)`, Send Email 2.1 (text only, one recipient, no CC/BCC or attachments, `allowUnauthorizedCerts` false), a classifier and `general_mail.record`. A timeout, a dropped connection or an acceptance without a receipt is `unknown`, never resent and never handed to Telegram; a request left `sending` for 600 s is closed as `unknown` (`execution_timeout`) by the next claim and keeps its budget slot. Only n8n 3.4.4 node types and versions already used by the research flows; no Execute Sub-workflow node.
+- Grants: the comment in `ledger.sql` names producer roles EXECUTE on `submit` only, the sending role on `claim` and `record` only, and template rows owner-written; PUBLIC stays revoked, `render` included.
+- Remaining for the owner: apply the SQL and grants on the operating database, import the flow inactive and bind the research Email SMTP credential and the sending role's Postgres credential, register the recipient, sender `main`, template `ops-notice` version 1 and the `n8n-ops` combination outside Git, then one approved real send and its receipt before activation.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -302,6 +312,8 @@ T02/T03 against search-provider-policy 1.1.0 and interface-policy schema 3:
 | E76 | AC-0060 | W59 | automated | Same branch; image `hyhome/n8n:3.4.4-local`, `--network none` | Python 3.12 (.venv) unittest, docker | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_search_tools.IsolatedImport` | 0 | PASS | The four generated flows import into n8n 3.4.4 and export inactive with their fixed IDs | true | - |
 | E77 | AC-0060 | W59 | automated | Same branch | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_n8n_search_tools tests.validation.test_p03_runner_consumers tests.lib.gate.test_github_workflow_contract tests.lib.test_surface_ownership` | 0 | PASS | 92 tests OK, 5 skipped (integration); the optional runtime classes count 43 with `SearchBudgetSql` added | true | - |
 | E78 | AC-0060 | W59 | automated | Merge commit `0013683ee` | Python 3.12 (.venv) | `python -m scripts.lib.supply_chain.ledger_rebind --write --source-revision 7d046d4c7` | 0 | PASS | Re-bound 7 rows (blog-ingestion, n8n, n8n-sandbox-api, n8n-sandbox-certs, n8n-sandbox-runner-1, n8n-task-runner-worker, n8n-worker), the Compose include and the n8n source binding; hashes only | true | - |
+| E79 | AC-0060 | W59 | automated | Branch `feat/general-mail-sender`; `postgres:18.7-alpine` and `hyhome/n8n:3.4.4-local` throwaway containers, no network; synthetic example.com addresses | Python 3.12 (.venv) unittest, docker, node | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_general_mail` | 0 | PASS | 15 tests OK: a registered request is accepted only as its template rendering (given or server-rendered); another body, an extra variable, unfilled placeholders and a variable value holding a placeholder are `template_mismatch`; an approval of that payload hash still covers it; one payload hashes the same under `UTC` and `Asia/Seoul` and resubmits as `duplicate`; a send left `sending` 600 s becomes `unknown` and keeps its slot; the committed JSON equals the generator output; the flow imports inactive into n8n 3.4.4; the classifier keeps a timeout, a dropped connection and a receipt-less acceptance `unknown`; the earlier submit, budget, race and shared-account cases pass. RED before the change: the hash differed between the two TimeZones, the interrupted send stayed `sending`, `submit` had no variables, the flow and generator did not exist | true | - |
+| E80 | AC-0060 | W59 | automated | Same branch | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.gate.test_github_workflow_contract tests.lib.test_surface_ownership` | 0 | PASS | 72 tests OK; the new tests sit in the already registered `GeneralMailSql` integration class, so the optional runtime selectors are unchanged | true | - |
 
 ##### Resolution Links
 
