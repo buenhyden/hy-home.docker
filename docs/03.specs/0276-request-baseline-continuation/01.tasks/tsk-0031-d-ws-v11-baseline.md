@@ -1,6 +1,6 @@
 ---
 title: "D-WS v11 Workspace Baseline Task"
-version: "0.3.1"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -143,6 +143,20 @@ Decisions DEC-01 to DEC-19 are applied without asking again. DEC-01 asks for IP 
 
 Found while running v19 prompt 04: `main` reached 4,095 first-parent commits, and three Spec Package walks (`_registry_generation_source`, the generation-integration merges walk and `_first_parent_history` in `spec_packages.py`) read the whole first-parent history and refused it above `MAX_TOTAL_ENTRIES` (4,096). A branch over that limit failed `check-document-metadata.py` with "Registry generation history exceeds the entry limit" for every changed Spec document, in CI as well. The walks now read the newest `MAX_TOTAL_ENTRIES` first-parent commits through one helper (`--max-count`); an ancestor older than that is reported unavailable by the caller as before (E07 to E10).
 
+###### v20 D-BASELINE intake (2026-12-11)
+
+The owner entered the v20 package (`workspace_task_prompts_20261211_v20`, audit pin `576580c09`) on 2026-12-11. The workspace `main` is that same commit and clean, so v20 adds no source change beyond what v19 work already merged (#1615 to #1626). Open drafts are now five: #1492 (W3, window after 17:19 today), #1508 and #1521 (n8n search tools), #1594 (Pyroscope flush) and #1606 (node-exporter processes collector); #1495 (W1b) and #1496 (W2) are merged as source and wait for the 2026-12-12 04:35 apply window. Their worktrees stay (E11).
+
+v20 keeps the v19 prompt list and changes only what the closing delta found:
+
+- Service bindings are 12, not 11, after #1617 split `mng-pg.read` from `dev-pg.read` (D-WDB reuse).
+- G-GMAIL Part A (#1626, TSK-0046 E68) is reused: cursor, lease, generation and identity SQL. Part B (generator wiring, two-day expiry, body cleaning, contract version) stays with G-GMAIL after W3.
+- General email stage 1 (#1624) and the owner decisions (#1625: Firecrawl agent leases 25/25, 50 messages per rolling 24 h, owner-only automatic sending) are reused; E-EMAIL stage 2 is the shared account lock, renderer, workflow and live registration.
+- D-TRAEFIK source fixes (#1621) are merged and wait for the 04:35 recreate; D-OBS E30/E31 (#1620) are reused.
+- The LLM Wiki, Hermes producer and Blog-data prompts are handoffs for their own repositories; this repository changes only its side of each contract.
+
+Decisions DEC-01 to DEC-19 and the owner answers above are not asked again. The v20 Docker order is followed from D-CI; nothing complete is rebuilt.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -170,6 +184,7 @@ Found while running v19 prompt 04: `main` reached 4,095 first-parent commits, an
 | E08 | AC-0032 | W31 | automated | Same branch after the change | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.document_governance.test_spec_packages.FirstParentHistoryBoundTests` | 0 | PASS | GREEN: the newest five first-parent commits are returned | true | E07 |
 | E09 | AC-0032 | W31 | automated | Same branch | Python 3.12 (.venv) unittest | `python -m unittest tests.lib.document_governance.test_spec_packages tests.lib.document_governance.test_generation6 tests.lib.document_governance.test_generation7 tests.lib.document_governance.test_identity_history` | 0 | PASS | 267 tests OK after the one generation-7 test that pins the exact `rev-list` call was updated for `--max-count` (it failed on that pin before the update) | true | - |
 | E10 | AC-0032 | W31 | automated | Branch `fix/v19-d-fire-bindings` at 4,098 first-parent commits with the fixed module copied in for one run, then restored | Python 3.12 | `python scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main` | 0 | PASS | 0 violations where the unfixed module reported "Registry generation history exceeds the entry limit" | true | - |
+| E11 | AC-0032 | W31 | observation | Workspace `main` `576580c09`, 2026-12-11, read-only | git, gh | `git rev-parse HEAD origin/main`; `git status -sb`; `gh pr list --state open`; `git worktree list` | 0 | PASS | Clean tree equal to the v20 pin; five open drafts (#1492, #1508, #1521, #1594, #1606) and two worktrees (n8n-344, pyro); v20 delta mapped as above | true | - |
 
 ##### Resolution Links
 
