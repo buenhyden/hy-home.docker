@@ -1,6 +1,6 @@
 ---
 title: "D-AGENT Claude Code and Codex Access Task"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -269,6 +269,7 @@ v19 prompts 11 and 12. These are real calls made by a Claude Code session on Lin
 - Crawl4AI `crawl` (`https://example.com/`, `profile_id` `static`): two calls, both HTTP 504 `UNKNOWN_OUTCOME` at the 30 s gate deadline (gate log `59a4e0f4…` 30,326 ms and `29ddaaa2…` 30,032 ms). The first started a cold-pool browser at request time; the second reached that browser after 3 s and still did not finish, while the egress proxy allowed the page and Chromium's background connections. FAIL for this row; the cause (page load past the remaining time) goes to D-TUNE, and the 30 s deadline the owner kept is not raised. Not retried automatically.
 - Three earlier attempts were refused locally before sending (no CA file; payload keys `query` and `profile` instead of `q` and `profile_id`): helper validation, not service faults.
 - Codex on Linux .13 and both clients on Windows .22 stay `NOT_RUN`: they need their own native client, so the `codex-b` credential was not used from this session. The n8n rows wait for W3.
+- v20 (2026-12-11 12:16 KST): the Crawl4AI `static` row was run again by the same native Claude Code client and consumer: `OK`, HTTP 200, gate diagnostic `a26cf2bf62564ec4bd9257276ff52aa0`, about 2 s including a new browser (E19). The 08:34 failures are kept; TSK-0045 E21 traces them to a saturated HDD at that hour, not to the client, the gate or egress. Linux .13 Claude Code is now PASS for SearXNG, Firecrawl and Crawl4AI (3 of 16 rows); Codex on Linux .13 (`codex-cli` 0.173.0 is installed) and both clients on Windows .22 stay `NOT_RUN` until the owner runs them in their own sessions; the 4 n8n rows wait for W3.
 
 ###### Owner decision: agent Firecrawl leases (2026-12-11)
 
@@ -312,6 +313,7 @@ The owner split the pooled 50 Firecrawl cloud credits of the four agents 25/25: 
 | E16 | AC-0063 | W62 | automated | The new helper tests against `main`'s helper (`c0de929a9`) | Python 3.12 unittest | `python -m unittest tests.lib.ops.test_agent_service_call` | 1 | FAIL | Witnessed RED: 1 failure (transport outcomes) and 14 errors (new ledger API, policy version, step budgets) | true | - |
 | E17 | AC-0063 | W62 | automated | Branch `feat/d-agent-v18-ledger` | Python 3.12 unittest | `python -m unittest tests.lib.ops.test_agent_service_call` | 0 | PASS | 31 tests OK: refund proof, UNKNOWN on send-phase and answer-phase errors, ledger states and fields, refusals, period and clock guard, reservation before the call, 429 hold, step budgets, policy version | true | E16 |
 | E18 | AC-0063 | W62 | observation | Linux .13, 2026-12-11 08:33–08:37 KST; Claude Code session, consumer `claude-b`, public fixtures, no cloud fallback | `scripts/operations/agent-service-call.py` with `--ca-file` (HOME root CA); gate logs | `searxng search`; `firecrawl scrape`; `crawl4ai crawl` twice | 1 | FAIL | SearXNG OK 200 (44 results, PARTIAL_SUCCESS, `b651ecb3…`); Firecrawl OK 200 (`694cb002…`); Crawl4AI 504 UNKNOWN_OUTCOME twice at the 30 s deadline (`59a4e0f4…`, `29ddaaa2…`) | true | - |
+| E19 | AC-0063 | W62 | observation | Linux .13, 2026-12-11 12:16 KST; Claude Code session, consumer `claude-b`, public fixture, no cloud fallback | `scripts/operations/agent-service-call.py` with `--ca-file`; gate and Crawl4AI logs | `crawl4ai crawl` (`https://example.com/`, `profile_id` `static`) | 0 | PASS | `OK` 200, gate `a26cf2bf…` `results=SUCCEEDED`; Crawl4AI new cold-pool browser, fetch 1.06 s | true | - |
 
 ##### Resolution Links
 
