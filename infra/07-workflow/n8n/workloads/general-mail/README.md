@@ -64,7 +64,7 @@ updated: "2026-12-11"
 ###### Security Boundary
 <!-- core-payload-level:4 -->
 
-입력은 SMTP host·포트·자격·From 주소·파일 경로를 지정할 수 없습니다. 실제 주소는 `recipient`·`sender_profile` 표에만 있고 요청 원장·로그·지표에 복제하지 않습니다. 제목의 줄바꿈과 100,000바이트를 넘는 본문은 거부합니다. CC/BCC·첨부는 지원하지 않습니다.
+입력은 SMTP host·포트·자격·From 주소·파일 경로를 지정할 수 없습니다. 실제 주소는 `recipient`·`sender_profile` 표에만 있고 요청 원장·로그·지표에 복제하지 않습니다. 제목의 줄바꿈과 100,000바이트를 넘는 본문은 거부합니다. CC/BCC·첨부는 지원하지 않습니다. 세 함수는 소유자 권한(`SECURITY DEFINER`, 고정 `search_path`)으로 실행되고 표와 함수의 PUBLIC 권한은 회수합니다. 적용 시 생산자 role에는 `submit`만, 발송 role에는 `claim`·`record`만 EXECUTE를 주며, 생산자는 인자가 아니라 `producer_role`에 등록된 세션 role로 확인합니다(다르면 `producer_not_allowed`). 승인·등록·수신처·예산은 소유자나 승인자 role만 씁니다. 세 함수는 소유자 권한(`SECURITY DEFINER`, 고정 `search_path`)으로 실행되고 표와 함수의 PUBLIC 권한은 회수합니다. 적용 시 생산자 role에는 `submit`만, 발송 role에는 `claim`·`record`만 EXECUTE를 주며, 생산자는 인자가 아니라 `producer_role`에 등록된 세션 role로 확인합니다(다르면 `producer_not_allowed`). 승인·등록·수신처·예산은 소유자나 승인자 role만 씁니다.
 
 #### Usage
 

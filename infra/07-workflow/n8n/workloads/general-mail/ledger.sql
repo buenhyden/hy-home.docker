@@ -41,6 +41,14 @@ CREATE TABLE IF NOT EXISTS general_mail.registration (
   PRIMARY KEY (producer_id, purpose, recipient_ref, sender_profile, template_id, template_version)
 );
 
+-- Which database role may submit as which producer. submit trusts this map,
+-- not the producer name a caller passes.
+CREATE TABLE IF NOT EXISTS general_mail.producer_role (
+  role_name text NOT NULL,
+  producer_id text NOT NULL,
+  PRIMARY KEY (role_name, producer_id)
+);
+
 -- An approval covers exactly one canonical payload until it expires.
 CREATE TABLE IF NOT EXISTS general_mail.approval (
   approval_ref uuid PRIMARY KEY,
@@ -100,19 +108,24 @@ $$;
 -- Submit one request. outcome: accepted | duplicate (same key and payload:
 -- the original request) | idempotency_conflict (same key, other payload) |
 -- needs_approval (payload_hash returned for the approver) | invalid_subject |
--- invalid_body | expired | recipient_not_allowed | sender_not_allowed.
+-- invalid_body | expired | recipient_not_allowed | sender_not_allowed |
+-- producer_not_allowed (the session role is not mapped to that producer).
 CREATE OR REPLACE FUNCTION general_mail.submit(
   p_producer text, p_key text, p_purpose text, p_recipient text, p_sender text,
   p_template_id text, p_template_version integer, p_subject text, p_body text,
   p_not_before timestamptz, p_expires_at timestamptz, p_approval uuid
 ) RETURNS TABLE (request_id uuid, state text, outcome text, payload_hash text)
-LANGUAGE plpgsql AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, general_mail AS $$
 DECLARE
   h text := general_mail.payload_hash(p_producer, p_purpose, p_recipient, p_sender,
     p_template_id, p_template_version, p_subject, p_body, p_not_before, p_expires_at);
   existing general_mail.request;
   auth text;
 BEGIN
+  IF NOT EXISTS (SELECT 1 FROM general_mail.producer_role m
+                  WHERE m.role_name = session_user AND m.producer_id = p_producer) THEN
+    RETURN QUERY SELECT NULL::uuid, NULL::text, 'producer_not_allowed'::text, h; RETURN;
+  END IF;
   SELECT * INTO existing FROM general_mail.request r
    WHERE r.producer_id = p_producer AND r.idempotency_key = p_key;
   IF FOUND THEN
@@ -178,7 +191,7 @@ RETURNS bigint LANGUAGE sql STABLE AS $$
             JOIN research_mail.email_channel c ON c.channel = l.channel
            WHERE l.channel = 'email' AND c.from_address = p_from
              AND l.state IN ('sending', 'sent', 'unknown')
-             AND l.updated_at > now() - make_interval(secs => p_window))
+             AND COALESCE(l.sent_at, l.updated_at) > now() - make_interval(secs => p_window))
 $$;
 
 -- Claim the oldest due request for one run of generation p_generation and
@@ -187,7 +200,7 @@ $$;
 -- addresses only to the sending run. Expired requests are closed here.
 CREATE OR REPLACE FUNCTION general_mail.claim(p_generation bigint)
 RETURNS TABLE (request_id uuid, to_address text, from_address text, subject text, body_text text, attempts integer)
-LANGUAGE plpgsql AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, general_mail AS $$
 DECLARE
   cand record;
   budget general_mail.account_budget;
@@ -227,7 +240,7 @@ CREATE OR REPLACE FUNCTION general_mail.record(
   p_request uuid, p_generation bigint, p_state text, p_reason text,
   p_receipt text, p_retry_after_seconds integer
 ) RETURNS TABLE (request_id uuid, state text)
-LANGUAGE sql AS $$
+LANGUAGE sql SECURITY DEFINER SET search_path = pg_catalog, general_mail AS $$
   UPDATE general_mail.request r
      SET state = p_state, reason = NULLIF(p_reason, ''),
          provider_receipt_ref = CASE WHEN p_state = 'sent' THEN p_receipt END,
@@ -239,3 +252,15 @@ LANGUAGE sql AS $$
      AND (p_state <> 'sent' OR p_receipt ~ '^smtp:[0-9a-f]{64}$')
   RETURNING r.request_id, r.state
 $$;
+
+-- Privilege separation: nobody uses the tables directly. The functions run as
+-- their owner (SECURITY DEFINER, fixed search_path). At apply time the owner
+-- grants EXECUTE on submit to producer roles (each mapped in producer_role)
+-- and on claim and record to the sending role only; approval, registration,
+-- recipient, sender and budget rows are written by the owner or an approver
+-- role, never by n8n.
+REVOKE ALL ON ALL TABLES IN SCHEMA general_mail FROM PUBLIC;
+REVOKE ALL ON SCHEMA general_mail FROM PUBLIC;
+REVOKE ALL ON FUNCTION general_mail.submit(text, text, text, text, text, text, integer, text, text, timestamptz, timestamptz, uuid),
+  general_mail.claim(bigint),
+  general_mail.record(uuid, bigint, text, text, text, integer) FROM PUBLIC;

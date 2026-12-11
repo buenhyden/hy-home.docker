@@ -55,6 +55,7 @@ INSERT INTO research_mail.email_channel (channel, enabled, last_seq, from_addres
 INSERT INTO general_mail.recipient VALUES ('owner', 'to@example.com', true), ('other', 'other@example.com', true);
 INSERT INTO general_mail.sender_profile VALUES ('main', 'from@example.com', true);
 INSERT INTO general_mail.registration VALUES ('n8n-ops', 'ops-notice', 'owner', 'main', 'ops-notice', 1, true);
+INSERT INTO general_mail.producer_role VALUES ('postgres', 'n8n-ops');
 """
 
 
@@ -103,6 +104,8 @@ class GeneralMailSql(PgCase):
             + submit("key-exp-0001", expires="2000-01-01T00:00:00Z")
             + "\\echo @UNKNOWNRCPT\n"
             + submit("key-unk-0001", recipient="nobody")
+            + "\\echo @IMPOSTOR\n"
+            + submit("key-imp-0001", producer="other-producer")
             + "\\echo @ROWS\nSELECT count(*) FROM general_mail.request;\n",
         )
         self.assertEqual(0, res.returncode, res.stderr[-800:])
@@ -132,6 +135,11 @@ class GeneralMailSql(PgCase):
         )
         self.assertEqual(["-|-|expired"], out["EXPIRED"])
         self.assertEqual(["-|-|recipient_not_allowed"], out["UNKNOWNRCPT"])
+        self.assertEqual(
+            ["-|-|producer_not_allowed"],
+            out["IMPOSTOR"],
+            "producer comes from the session role map",
+        )
         self.assertEqual(["2"], out["ROWS"])
 
     def test_budget_generation_and_unknown(self):
