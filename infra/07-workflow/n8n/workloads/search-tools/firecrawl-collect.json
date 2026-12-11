@@ -1,34 +1,230 @@
 {
   "id": "hyhFirecrawlCol1",
-  "name": "Search Tools: Firecrawl Scrape",
-  "active": false,
+  "name": "Search Tools: Firecrawl",
   "nodes": [
     {
       "parameters": {
         "inputSource": "jsonExample",
-        "jsonExample": "{\"url\": \"https://example.com/\", \"allow_cloud\": false}"
+        "jsonExample": "{\"operation\": \"scrape\", \"url\": \"https://example.com/\", \"allow_cloud\": false}"
       },
       "name": "Called By Workflow",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        0,
+        220,
         0
       ],
       "id": "called-by-workflow"
     },
     {
       "parameters": {
-        "jsCode": "const raw = $input.first().json.urls ?? [$input.first().json.url];\nconst urls = (Array.isArray(raw) ? raw : [raw]).map(u => String(u ?? '').trim()).filter(Boolean);\nif (urls.length < 1 || urls.length > 1) throw new Error(`1..${1} URLs required`);\nfor (const u of urls) {\n  let p; try { p = new URL(u); } catch (e) { throw new Error('invalid URL'); }\n  if (!['http:', 'https:'].includes(p.protocol) || u.length > 2048) throw new Error('only public http(s) URLs');\n}\nreturn [{ json: { urls } }];"
+        "jsCode": "const P = {\"operations\": [\"search\", \"scrape\", \"map\", \"crawl\", \"status\", \"cancel\"], \"cloud_operations\": [\"search\", \"scrape\", \"map\"], \"deadline_ms\": 48000};\nconst BLOCKED = ['.arpa', '.local', '.internal', '.localhost', '.home', '.lan'];\nconst pub = (u) => {\n  const s = String(u ?? '').trim();\n  let p; try { p = new URL(s); } catch (e) { throw new Error('invalid URL'); }\n  const h = p.hostname.toLowerCase();\n  if (!['http:', 'https:'].includes(p.protocol) || s.length > 2048 || p.username || p.password\n      || (p.port && !['80', '443'].includes(p.port)) || !h.includes('.') || h.startsWith('[')\n      || /^[0-9.]+$/.test(h) || BLOCKED.some((b) => h.endsWith(b))) {\n    throw new Error('only public http(s) URLs');\n  }\n  return s;\n};\n\nconst i = $input.first().json;\nconst op = String(i.operation ?? 'scrape');\nif (!P.operations.includes(op)) throw new Error('operation must be one of ' + P.operations.join(','));\nconst int = (v, lo, hi, d) => {\n  const n = v === undefined ? d : Number(v);\n  if (!Number.isInteger(n) || n < lo || n > hi) throw new Error(`limit must be ${lo}..${hi}`);\n  return n;\n};\nlet body = null, job_id = null, idempotency_key = null;\nif (op === 'search') {\n  const q = String(i.query ?? '').trim();\n  if (!q || q.length > 400) throw new Error('query must be 1..400 characters');\n  body = { query: q, limit: int(i.limit, 1, 10, 5) }; // never scrapeOptions\n} else if (op === 'scrape') {\n  body = { url: pub(i.url), formats: ['markdown'] };\n} else if (op === 'map') {\n  body = { url: pub(i.url), limit: int(i.limit, 1, 100, 100) };\n} else if (op === 'crawl') {\n  // Bounded: at most 10 pages. The key makes a repeated POST the same job.\n  idempotency_key = String(i.idempotency_key ?? '');\n  if (!/^[A-Za-z0-9._:-]{8,128}$/.test(idempotency_key)) throw new Error('crawl needs an idempotency_key');\n  body = { url: pub(i.url), limit: int(i.limit, 1, 10, 10) };\n} else {\n  // status and cancel: the gate answers only for n8n's own job.\n  job_id = String(i.job_id ?? '');\n  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(job_id)) throw new Error('job_id must be a Firecrawl job UUID');\n}\nconst cloud_units = op === 'search' ? Math.max(1, 2 * Math.ceil(body.limit / 10)) : 1;\nconst deadline_at = op !== 'search' ? null\n  : (Number.isFinite(i.deadline_at) ? i.deadline_at : Date.now() + P.deadline_ms);\nreturn [{ json: { operation: op, body, job_id, idempotency_key, allow_cloud: i.allow_cloud === true, cloud_units, deadline_at } }];\n"
       },
-      "name": "Validate URLs",
+      "name": "Validate Request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        220,
+        440,
         0
       ],
-      "id": "validate-urls"
+      "id": "validate-request"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "search",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "search",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "search"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "scrape",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "scrape",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "scrape"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "map",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "map",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "map"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "crawl",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "crawl",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "crawl"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "status",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "status",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "status"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cancel",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "cancel",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cancel"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Operation",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        660,
+        0
+      ],
+      "id": "operation"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://firecrawl.hy.home.arpa/v2/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 14000,
+          "allowUnauthorizedCerts": false,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Validate Request').first().json.body) }}"
+      },
+      "name": "Firecrawl Search",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "firecrawl-search",
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -53,55 +249,188 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ url: $json.urls[0], formats: ['markdown'] }) }}"
+        "jsonBody": "={{ JSON.stringify($('Validate Request').first().json.body) }}"
       },
-      "name": "Firecrawl Gate",
+      "name": "Firecrawl Scrape",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        440,
-        0
+        880,
+        160
       ],
-      "id": "firecrawl-gate",
+      "id": "firecrawl-scrape",
       "retryOnFail": false,
-      "alwaysOutputData": false,
       "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "jsCode": "const r = $input.first().json;\nconst status = Number(r.statusCode ?? 0);\nconst h = r.headers || {};\nlet body = r.body;\nif (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }\nbody = body || {};\nconst ra = Number(h['retry-after']);\nconst base = {\n  provider: 'firecrawl',\n  http_status: status,\n  diagnostic_id: h['x-diagnostic-id'] || body.diagnostic_id || null,\n  error_origin: body.error_origin ?? null,\n  failure_class: body.failure_class ?? null,\n  retry_after_seconds: Number.isFinite(ra) ? ra : (body.retry_after_seconds ?? null),\n};\nlet outcome = 'failed';\nif (status >= 200 && status < 300) outcome = 'ok';\nelse if (status === 429) outcome = 'deferred';\nelse if (status === 401 || status === 403) outcome = 'refused';\nelse if (status === 0 || status === 499 || status === 504) outcome = 'unknown';\nreturn [{ json: { ...base, outcome, body: outcome === 'ok' ? body : undefined } }];"
+        "method": "POST",
+        "url": "https://firecrawl.hy.home.arpa/v2/map",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 40000,
+          "allowUnauthorizedCerts": false,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Validate Request').first().json.body) }}"
+      },
+      "name": "Firecrawl Map",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        320
+      ],
+      "id": "firecrawl-map",
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://firecrawl.hy.home.arpa/v2/crawl",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000,
+          "allowUnauthorizedCerts": false,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $('Validate Request').first().json.idempotency_key }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Validate Request').first().json.body) }}"
+      },
+      "name": "Firecrawl Crawl",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        480
+      ],
+      "id": "firecrawl-crawl",
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://firecrawl.hy.home.arpa/v2/crawl/' + $json.job_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000,
+          "allowUnauthorizedCerts": false,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "name": "Firecrawl Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        640
+      ],
+      "id": "firecrawl-status",
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "={{ 'https://firecrawl.hy.home.arpa/v2/crawl/' + $json.job_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000,
+          "allowUnauthorizedCerts": false,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "name": "Firecrawl Cancel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        800
+      ],
+      "id": "firecrawl-cancel",
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const PROVIDER = \"firecrawl\";\nconst r = $input.first().json;\nconst h = r.headers || {};\nlet body = r.body;\nif (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }\nbody = body || {};\nconst status = r.error ? 0 : Number(r.statusCode ?? 0);\nconst code = String(r.error?.code ?? r.error?.cause?.code ?? '');\nconst fc = body.failure_class ?? null;\nlet outcome;\nif (!status) outcome = ['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'EHOSTUNREACH'].includes(code) ? 'TRANSIENT_NETWORK' : 'UNKNOWN_OUTCOME';\nelse if (status >= 200 && status < 300) outcome = 'SUCCEEDED';\nelse if (status < 400) outcome = 'POLICY_DENIED'; // a redirect (an SSO page) is never followed\nelse if (status === 401) outcome = 'AUTH_REQUIRED';\nelse if (status === 402) outcome = 'PAYMENT_REQUIRED';\nelse if (status === 403) outcome = fc === 'POLICY_DENIED' ? 'POLICY_DENIED' : 'FORBIDDEN';\nelse if (status === 429) outcome = 'RATE_LIMITED';\nelse if (status === 499 || status === 504) outcome = 'UNKNOWN_OUTCOME';\nelse if (status < 500) outcome = fc === 'POLICY_DENIED' ? 'POLICY_DENIED' : 'INVALID_INPUT';\nelse if (body.error_origin === 'upstream_target') outcome = 'TARGET_FAILED';\nelse if (fc === 'POLICY_DENIED') outcome = 'POLICY_DENIED';\nelse if (status === 502 || status === 503) outcome = 'UPSTREAM_UNAVAILABLE';\nelse outcome = 'UPSTREAM_ERROR';\nconst raw = h['retry-after'];\nlet retry = null;\nif (raw !== undefined) {\n  const n = Number(raw);\n  retry = Number.isFinite(n) ? n : Math.max(0, Math.ceil((Date.parse(raw) - Date.now()) / 1000)) || null;\n}\nreturn [{ json: {\n  provider: PROVIDER, outcome, http_status: status,\n  diagnostic_id: h['x-diagnostic-id'] || body.diagnostic_id || null,\n  error_origin: body.error_origin ?? null, failure_class: fc,\n  retry_after_seconds: retry ?? body.retry_after_seconds ?? null,\n  body: outcome === 'SUCCEEDED' ? body : undefined,\n} }];\n"
       },
       "name": "Classify Reply",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        660,
+        1100,
         0
       ],
       "id": "classify-reply"
     },
     {
       "parameters": {
-        "jsCode": "// The gate request itself failed. Only \"nothing was sent\" errors count as the\n// self-hosted service being unavailable; a timeout or reset may have reached it.\nconst e = $input.first().json.error || {};\nconst code = String(e.code ?? e.cause?.code ?? '');\nconst unsent = ['ECONNREFUSED', 'ENOTFOUND', 'EHOSTUNREACH', 'EAI_AGAIN'].includes(code);\nreturn [{ json: { provider: 'firecrawl', http_status: 0, diagnostic_id: null, error_origin: 'network',\n  failure_class: unsent ? 'GATE_UNAVAILABLE' : 'UNKNOWN_OUTCOME', retry_after_seconds: null,\n  outcome: unsent ? 'unavailable' : 'unknown' } }];"
-      },
-      "name": "Gate Error",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        660,
-        200
-      ],
-      "id": "gate-error"
-    },
-    {
-      "parameters": {
-        "jsCode": "const r = $input.first().json;\nconst allow = $('Called By Workflow').first().json.allow_cloud === true;\nconst local5xx = [500, 502, 503].includes(r.http_status)\n  && !['upstream_target', 'upstream_engine', 'ingress_auth', 'local_policy'].includes(r.error_origin)\n  && r.failure_class !== 'UNKNOWN_OUTCOME';\nconst use_cloud = allow && (r.outcome === 'unavailable' || (r.outcome === 'failed' && local5xx));\nreturn [{ json: { ...r, use_cloud } }];"
+        "jsCode": "const P = {\"policy_version\": \"1.1.0\", \"to_next_on\": [\"TRANSIENT_NETWORK\", \"UPSTREAM_UNAVAILABLE\", \"UPSTREAM_ERROR\"], \"next_budget_ms\": 8000, \"cloud_operations\": [\"search\", \"scrape\", \"map\"]};\n// Policy step 2b: the cloud only for a public request (allow_cloud), a\n// single-request operation, an availability failure of 2a and time left.\nconst r = $input.first().json;\nconst req = $('Validate Request').first().json;\nlet outcome = r.outcome;\nlet use_cloud = req.allow_cloud === true && P.cloud_operations.includes(req.operation)\n  && P.to_next_on.includes(outcome);\nif (use_cloud && Number.isFinite(req.deadline_at) && req.deadline_at - Date.now() < P.next_budget_ms) {\n  use_cloud = false;\n  outcome = 'DEADLINE_EXCEEDED';\n}\nreturn [{ json: { ...r, outcome, self_hosted_outcome: r.outcome, use_cloud, units: req.cloud_units,\n  policy_version: P.policy_version } }];\n"
       },
       "name": "Fallback Decision",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        880,
+        1320,
         0
       ],
       "id": "fallback-decision"
@@ -116,7 +445,7 @@
           },
           "conditions": [
             {
-              "id": "use cloud",
+              "id": "Use Cloud",
               "leftValue": "={{ $json.use_cloud }}",
               "rightValue": true,
               "operator": {
@@ -134,93 +463,197 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1100,
+        1540,
         0
       ],
       "id": "use-cloud"
     },
     {
       "parameters": {
-        "resource": "row",
-        "operation": "get",
-        "dataTableId": {
-          "__rl": true,
-          "mode": "name",
-          "value": "firecrawl_cloud_usage"
-        },
-        "matchType": "allConditions",
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "key",
-              "condition": "eq",
-              "keyValue": "credits"
-            }
-          ]
-        },
-        "limit": 1
+        "operation": "executeQuery",
+        "query": "-- Atomic reservation of n8n's own share (search-provider-policy allocations,\n-- firecrawl-cloud n8n) in budget.sql; several workers cannot both take the\n-- last credit. Only the payload's SHA-256 is stored.\nSELECT state, request_id, units FROM search_budget.reserve('firecrawl-cloud', 'n8n', 150, $1, $2, $3::integer);",
+        "options": {
+          "queryReplacement": "={{ $('Validate Request').first().json.operation }},{{ JSON.stringify($('Validate Request').first().json.body) }},{{ $json.units }}"
+        }
       },
-      "name": "Read Cloud Usage",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
+      "name": "Reserve Budget",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
       "position": [
-        1320,
+        1760,
         200
       ],
-      "id": "read-cloud-usage",
-      "alwaysOutputData": true
+      "id": "reserve-budget"
     },
     {
       "parameters": {
-        "jsCode": "const CLOUD_CREDIT_LIMIT = 150;\nconst row = $input.first().json || {};\nconst used = Number(row.used ?? 0);\nif (row.exhausted === true || used >= CLOUD_CREDIT_LIMIT) {\n  throw new Error(`CLOUD_BUDGET_EXHAUSTED used=${used} limit=${CLOUD_CREDIT_LIMIT}`);\n}\nreturn [{ json: { used_after: used + 1, urls: $('Validate URLs').first().json.urls } }];"
-      },
-      "name": "Budget Check",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        1540,
-        200
-      ],
-      "id": "budget-check"
-    },
-    {
-      "parameters": {
-        "resource": "row",
-        "operation": "upsert",
-        "dataTableId": {
-          "__rl": true,
-          "mode": "name",
-          "value": "firecrawl_cloud_usage"
-        },
-        "matchType": "allConditions",
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "key",
-              "condition": "eq",
-              "keyValue": "credits"
-            }
-          ]
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "key": "credits",
-            "used": "={{ $json.used_after }}"
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
           },
-          "matchingColumns": [],
-          "schema": []
+          "conditions": [
+            {
+              "id": "Budget Reserved",
+              "leftValue": "={{ $json.state }}",
+              "rightValue": "RESERVED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
         },
         "options": {}
       },
-      "name": "Reserve Cloud Credit",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
+      "name": "Budget Reserved",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
       "position": [
-        1650,
+        1980,
         200
       ],
-      "id": "reserve-cloud-credit"
+      "id": "budget-reserved"
+    },
+    {
+      "parameters": {
+        "jsCode": "// No reservation: no cloud call. FREE_LIMIT_REACHED or NOT_READY would move\n// to policy step 3a, which n8n does not have, so the query ends here.\nconst st = $input.first().json.state;\nreturn [{ json: { ...$('Fallback Decision').first().json, provider: 'firecrawl-cloud',\n  outcome: st === 'NOT_READY' ? 'NOT_READY' : 'FREE_LIMIT_REACHED', ledger_state: st } }];\n"
+      },
+      "name": "Budget Refused",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        400
+      ],
+      "id": "budget-refused"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "search",
+                    "leftValue": "={{ $('Validate Request').first().json.operation }}",
+                    "rightValue": "search",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "search"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "scrape",
+                    "leftValue": "={{ $('Validate Request').first().json.operation }}",
+                    "rightValue": "scrape",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "scrape"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "map",
+                    "leftValue": "={{ $('Validate Request').first().json.operation }}",
+                    "rightValue": "map",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "map"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Cloud Operation",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2200,
+        200
+      ],
+      "id": "cloud-operation"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.firecrawl.dev/v2/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 8000,
+          "allowUnauthorizedCerts": false,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Validate Request').first().json.body) }}"
+      },
+      "name": "Cloud Search",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        200
+      ],
+      "id": "cloud-search",
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -245,115 +678,362 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ url: $('Validate URLs').first().json.urls[0], formats: ['markdown'] }) }}"
+        "jsonBody": "={{ JSON.stringify($('Validate Request').first().json.body) }}"
       },
-      "name": "Firecrawl Cloud",
+      "name": "Cloud Scrape",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1760,
-        200
+        2420,
+        360
       ],
-      "id": "firecrawl-cloud",
+      "id": "cloud-scrape",
       "retryOnFail": false,
-      "alwaysOutputData": false
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "jsCode": "const r = $input.first().json;\nconst status = Number(r.statusCode ?? 0);\nconst h = r.headers || {};\nlet body = r.body;\nif (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }\nbody = body || {};\nconst ra = Number(h['retry-after']);\nconst base = {\n  provider: 'firecrawl-cloud',\n  http_status: status,\n  diagnostic_id: h['x-diagnostic-id'] || body.diagnostic_id || null,\n  error_origin: body.error_origin ?? null,\n  failure_class: body.failure_class ?? null,\n  retry_after_seconds: Number.isFinite(ra) ? ra : (body.retry_after_seconds ?? null),\n};\nlet outcome = 'failed';\nif (status >= 200 && status < 300) outcome = 'ok';\nelse if (status === 429) outcome = 'deferred';\nelse if (status === 401 || status === 403) outcome = 'refused';\nelse if (status === 0 || status === 499 || status === 504) outcome = 'unknown';\nreturn [{ json: { ...base, outcome, body: outcome === 'ok' ? body : undefined } }];"
+        "method": "POST",
+        "url": "https://api.firecrawl.dev/v2/map",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 40000,
+          "allowUnauthorizedCerts": false,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Validate Request').first().json.body) }}"
+      },
+      "name": "Cloud Map",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        520
+      ],
+      "id": "cloud-map",
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const PROVIDER = \"firecrawl-cloud\";\nconst r = $input.first().json;\nconst h = r.headers || {};\nlet body = r.body;\nif (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }\nbody = body || {};\nconst status = r.error ? 0 : Number(r.statusCode ?? 0);\nconst code = String(r.error?.code ?? r.error?.cause?.code ?? '');\nconst fc = body.failure_class ?? null;\nlet outcome;\nif (!status) outcome = ['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'EHOSTUNREACH'].includes(code) ? 'TRANSIENT_NETWORK' : 'UNKNOWN_OUTCOME';\nelse if (status >= 200 && status < 300) outcome = 'SUCCEEDED';\nelse if (status < 400) outcome = 'POLICY_DENIED'; // a redirect (an SSO page) is never followed\nelse if (status === 401) outcome = 'AUTH_REQUIRED';\nelse if (status === 402) outcome = 'PAYMENT_REQUIRED';\nelse if (status === 403) outcome = fc === 'POLICY_DENIED' ? 'POLICY_DENIED' : 'FORBIDDEN';\nelse if (status === 429) outcome = 'RATE_LIMITED';\nelse if (status === 499 || status === 504) outcome = 'UNKNOWN_OUTCOME';\nelse if (status < 500) outcome = fc === 'POLICY_DENIED' ? 'POLICY_DENIED' : 'INVALID_INPUT';\nelse if (body.error_origin === 'upstream_target') outcome = 'TARGET_FAILED';\nelse if (fc === 'POLICY_DENIED') outcome = 'POLICY_DENIED';\nelse if (status === 502 || status === 503) outcome = 'UPSTREAM_UNAVAILABLE';\nelse outcome = 'UPSTREAM_ERROR';\nconst raw = h['retry-after'];\nlet retry = null;\nif (raw !== undefined) {\n  const n = Number(raw);\n  retry = Number.isFinite(n) ? n : Math.max(0, Math.ceil((Date.parse(raw) - Date.now()) / 1000)) || null;\n}\nreturn [{ json: {\n  provider: PROVIDER, outcome, http_status: status,\n  diagnostic_id: h['x-diagnostic-id'] || body.diagnostic_id || null,\n  error_origin: body.error_origin ?? null, failure_class: fc,\n  retry_after_seconds: retry ?? body.retry_after_seconds ?? null,\n  body: outcome === 'SUCCEEDED' ? body : undefined,\n} }];\n"
       },
       "name": "Classify Cloud Reply",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1980,
+        2640,
         200
       ],
       "id": "classify-cloud-reply"
     },
     {
       "parameters": {
-        "jsCode": "const r = $input.first().json;\n// 402 Payment Required means the free credits are gone: stop using the cloud.\nreturn [{ json: { ...r, exhausted: r.http_status === 402 } }];"
+        "jsCode": "// Refund only what provably was not billed; an unknown result stays reserved.\nconst RELEASE = ['TRANSIENT_NETWORK', 'AUTH_REQUIRED', 'FORBIDDEN', 'PAYMENT_REQUIRED', 'RATE_LIMITED',\n  'POLICY_DENIED', 'INVALID_INPUT'];\nconst r = $input.first().json;\nconst settle = r.outcome === 'UNKNOWN_OUTCOME' ? 'UNKNOWN' : RELEASE.includes(r.outcome) ? 'RELEASED' : 'CONFIRMED';\nreturn [{ json: { ...r, request_id: $('Reserve Budget').first().json.request_id, settle,\n  exhausted: r.outcome === 'PAYMENT_REQUIRED' } }];\n"
       },
-      "name": "Cloud Exhausted",
+      "name": "Settle Plan",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2200,
+        2860,
         200
       ],
-      "id": "cloud-exhausted"
+      "id": "settle-plan"
     },
     {
       "parameters": {
-        "resource": "row",
-        "operation": "upsert",
-        "dataTableId": {
-          "__rl": true,
-          "mode": "name",
-          "value": "firecrawl_cloud_usage"
-        },
-        "matchType": "allConditions",
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "key",
-              "condition": "eq",
-              "keyValue": "credits"
-            }
-          ]
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "key": "credits",
-            "exhausted": "={{ $json.exhausted }}"
-          },
-          "matchingColumns": [],
-          "schema": []
-        },
-        "options": {}
+        "operation": "executeQuery",
+        "query": "SELECT CASE $2\n  WHEN 'CONFIRMED' THEN search_budget.confirm($1::uuid)\n  WHEN 'UNKNOWN' THEN search_budget.mark_unknown($1::uuid)\n  ELSE search_budget.release($1::uuid, $3::boolean)\nEND AS settled;",
+        "options": {
+          "queryReplacement": "={{ $json.request_id }},{{ $json.settle }},{{ $json.exhausted }}"
+        }
       },
-      "name": "Record Exhausted",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
+      "name": "Settle Budget",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
       "position": [
-        2420,
-        300
+        3080,
+        200
       ],
-      "id": "record-exhausted"
+      "id": "settle-budget"
     },
     {
       "parameters": {
-        "jsCode": "const r = $input.first().json;\nif (r.outcome !== 'ok') return [{ json: r }];\nconst d = r.body.data || {};\nconst md = d.markdown ?? '';\nreturn [{ json: { provider: r.provider, outcome: md ? 'ok' : 'empty', diagnostic_id: r.diagnostic_id,\n  url: (d.metadata || {}).sourceURL ?? $('Validate URLs').first().json.urls[0],\n  status_code: (d.metadata || {}).statusCode ?? null, content: md, collected_at: new Date().toISOString() } }];"
+        "jsCode": "const P = {\"to_next_on\": [\"TRANSIENT_NETWORK\", \"UPSTREAM_UNAVAILABLE\", \"UPSTREAM_ERROR\", \"FREE_LIMIT_REACHED\", \"NOT_READY\"], \"next\": \"3a\"};\nlet r = $input.first().json;\nif ('settled' in r) r = { ...$('Settle Plan').first().json, ledger_state: r.settled };\nconst req = $('Validate Request').first().json;\nconst out = { provider: r.provider, operation: req.operation, outcome: r.outcome,\n  self_hosted_outcome: r.self_hosted_outcome ?? r.outcome, http_status: r.http_status ?? null,\n  diagnostic_id: r.diagnostic_id ?? null, error_origin: r.error_origin ?? null,\n  failure_class: r.failure_class ?? null, retry_after_seconds: r.retry_after_seconds ?? null,\n  ledger_state: r.ledger_state ?? null, next_step: null, next_called: false };\n// After 2b the policy would try 3a; n8n has no step-3 provider, so it is named, never called.\nif (r.provider === 'firecrawl-cloud' && P.to_next_on.includes(r.outcome)) out.next_step = P.next;\nif (r.outcome === 'SUCCEEDED') {\n  const b = r.body || {};\n  const d = b.data;\n  if (req.operation === 'search') {\n    out.results = (Array.isArray(d) ? d : (d?.web ?? [])).slice(0, req.body.limit)\n      .map((x) => ({ url: x.url, title: x.title ?? '', snippet: x.description ?? x.snippet ?? '' }));\n    if (!out.results.length) out.outcome = 'NO_RESULTS';\n  } else if (req.operation === 'scrape') {\n    out.url = d?.metadata?.sourceURL ?? req.body.url;\n    out.status_code = d?.metadata?.statusCode ?? null;\n    out.content = d?.markdown ?? '';\n    if (!out.content) out.outcome = 'NO_RESULTS';\n  } else if (req.operation === 'map') {\n    out.links = (b.links || []).map((l) => (typeof l === 'string' ? l : l.url)).filter(Boolean);\n    if (!out.links.length) out.outcome = 'NO_RESULTS';\n  } else if (req.operation === 'crawl') {\n    out.job_id = b.id ?? null;\n    out.replayed = b.replayed === true;\n  } else {\n    out.job_id = req.job_id;\n    out.status = b.status ?? null;\n    out.completed = b.completed ?? null;\n    out.total = b.total ?? null;\n    out.pages = (b.data || []).map((p) => ({ url: p.metadata?.sourceURL ?? null, content: p.markdown ?? '' }));\n  }\n}\nout.collected_at = new Date().toISOString();\nreturn [{ json: out }];\n"
       },
-      "name": "Normalize Page",
+      "name": "Result",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2640,
+        3300,
         0
       ],
-      "id": "normalize-page"
+      "id": "result"
     }
   ],
   "connections": {
-    "Called By Workflow": {
+    "Operation": {
       "main": [
         [
           {
-            "node": "Validate URLs",
+            "node": "Firecrawl Search",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Firecrawl Scrape",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Firecrawl Map",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Firecrawl Crawl",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Firecrawl Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Firecrawl Cancel",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Validate URLs": {
+    "Firecrawl Search": {
       "main": [
         [
           {
-            "node": "Firecrawl Gate",
+            "node": "Classify Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Firecrawl Scrape": {
+      "main": [
+        [
+          {
+            "node": "Classify Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Firecrawl Map": {
+      "main": [
+        [
+          {
+            "node": "Classify Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Firecrawl Crawl": {
+      "main": [
+        [
+          {
+            "node": "Classify Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Firecrawl Status": {
+      "main": [
+        [
+          {
+            "node": "Classify Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Firecrawl Cancel": {
+      "main": [
+        [
+          {
+            "node": "Classify Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cloud Operation": {
+      "main": [
+        [
+          {
+            "node": "Cloud Search",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cloud Scrape",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cloud Map",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cloud Search": {
+      "main": [
+        [
+          {
+            "node": "Classify Cloud Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Cloud Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cloud Scrape": {
+      "main": [
+        [
+          {
+            "node": "Classify Cloud Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Cloud Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cloud Map": {
+      "main": [
+        [
+          {
+            "node": "Classify Cloud Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Cloud Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called By Workflow": {
+      "main": [
+        [
+          {
+            "node": "Validate Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Request": {
+      "main": [
+        [
+          {
+            "node": "Operation",
             "type": "main",
             "index": 0
           }
@@ -361,17 +1041,6 @@
       ]
     },
     "Classify Reply": {
-      "main": [
-        [
-          {
-            "node": "Fallback Decision",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Gate Error": {
       "main": [
         [
           {
@@ -393,44 +1062,58 @@
         ]
       ]
     },
-    "Read Cloud Usage": {
+    "Use Cloud": {
       "main": [
         [
           {
-            "node": "Budget Check",
+            "node": "Reserve Budget",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Result",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Budget Check": {
+    "Reserve Budget": {
       "main": [
         [
           {
-            "node": "Reserve Cloud Credit",
+            "node": "Budget Reserved",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Reserve Cloud Credit": {
+    "Budget Reserved": {
       "main": [
         [
           {
-            "node": "Firecrawl Cloud",
+            "node": "Cloud Operation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Budget Refused",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Firecrawl Cloud": {
+    "Budget Refused": {
       "main": [
         [
           {
-            "node": "Classify Cloud Reply",
+            "node": "Result",
             "type": "main",
             "index": 0
           }
@@ -441,59 +1124,29 @@
       "main": [
         [
           {
-            "node": "Cloud Exhausted",
+            "node": "Settle Plan",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Cloud Exhausted": {
+    "Settle Plan": {
       "main": [
         [
           {
-            "node": "Normalize Page",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Record Exhausted",
+            "node": "Settle Budget",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Firecrawl Gate": {
+    "Settle Budget": {
       "main": [
         [
           {
-            "node": "Classify Reply",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Gate Error",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Use Cloud": {
-      "main": [
-        [
-          {
-            "node": "Read Cloud Usage",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Normalize Page",
+            "node": "Result",
             "type": "main",
             "index": 0
           }
@@ -501,14 +1154,15 @@
       ]
     }
   },
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "saveExecutionProgress": false,
     "saveManualExecutions": false,
     "saveDataErrorExecution": "none",
     "saveDataSuccessExecution": "none",
-    "executionTimeout": 180,
-    "callerPolicy": "workflowsFromSameOwner"
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": 180
   },
   "tags": [
     {

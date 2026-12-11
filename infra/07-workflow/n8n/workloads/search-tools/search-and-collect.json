@@ -1,7 +1,6 @@
 {
   "id": "hyhSearchCollect",
   "name": "Search Tools: Search And Collect",
-  "active": false,
   "nodes": [
     {
       "parameters": {
@@ -12,10 +11,23 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        0,
+        220,
         0
       ],
       "id": "called-by-workflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "const i = $input.first().json;\nreturn [{ json: { query: i.query, limit: 10, allow_cloud: i.allow_cloud === true } }];\n"
+      },
+      "name": "Search Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "id": "search-input"
     },
     {
       "parameters": {
@@ -34,33 +46,33 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        220,
+        660,
         0
       ],
       "id": "search"
     },
     {
       "parameters": {
-        "jsCode": "const s = $input.first().json;\n// A failed search stops here with its typed reason; it is never read as \"0 results\".\nif (s.outcome !== 'ok') throw new Error(`search ${s.outcome} ${s.failure_class ?? ''} ${s.diagnostic_id ?? ''}`.trim());\nconst max = Math.min(Math.max(Number($('Called By Workflow').first().json.max_urls ?? 3) || 3, 1), 3);\nconst seen = new Set();\nconst urls = [];\nfor (const r of s.results) {\n  try { const p = new URL(r.url); if (!['http:', 'https:'].includes(p.protocol) || seen.has(p.hostname)) continue; seen.add(p.hostname); urls.push(r.url); } catch (e) { continue; }\n  if (urls.length >= max) break;\n}\nreturn urls.map(url => ({ json: { url, urls: [url] } }));"
+        "jsCode": "const s = $input.first().json;\n// A failed search stops here with its typed reason; it is never read as \"0 results\".\nif (s.outcome !== 'SUCCEEDED') throw new Error(`search ${s.outcome} ${s.diagnostic_id ?? ''}`.trim());\nconst max = Math.min(Math.max(Number($('Called By Workflow').first().json.max_urls ?? 3) || 3, 1), 3);\nconst seen = new Set();\nconst urls = [];\nfor (const r of s.results) {\n  try {\n    const p = new URL(r.url);\n    if (!['http:', 'https:'].includes(p.protocol) || seen.has(p.hostname)) continue;\n    seen.add(p.hostname);\n    urls.push(r.url);\n  } catch (e) { continue; }\n  if (urls.length >= max) break;\n}\nreturn urls.map((url) => ({ json: { url } }));\n"
       },
       "name": "Pick URLs",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        440,
+        880,
         0
       ],
       "id": "pick-urls"
     },
     {
       "parameters": {
-        "jsCode": "const c = String($('Called By Workflow').first().json.crawler ?? 'crawl4ai');\nif (!['crawl4ai', 'firecrawl'].includes(c)) throw new Error('crawler must be crawl4ai or firecrawl');\nconst allow_cloud = $('Called By Workflow').first().json.allow_cloud === true;\nreturn $input.all().map(i => ({ json: { ...i.json, crawler: c, allow_cloud } }));"
+        "jsCode": "const t = $('Called By Workflow').first().json;\nconst c = String(t.crawler ?? 'crawl4ai');\nif (!['crawl4ai', 'firecrawl'].includes(c)) throw new Error('crawler must be crawl4ai or firecrawl');\nreturn $input.all().map((i) => ({ json: { crawler: c, operation: 'scrape', url: i.json.url, urls: [i.json.url],\n  allow_cloud: t.allow_cloud === true } }));\n"
       },
       "name": "Route",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        660,
+        1100,
         0
       ],
       "id": "route"
@@ -75,7 +87,7 @@
           },
           "conditions": [
             {
-              "id": "crawler",
+              "id": "Choose Crawler",
               "leftValue": "={{ $json.crawler }}",
               "rightValue": "firecrawl",
               "operator": {
@@ -92,7 +104,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        880,
+        1320,
         0
       ],
       "id": "choose-crawler"
@@ -114,8 +126,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        1100,
-        -120
+        1540,
+        0
       ],
       "id": "firecrawl"
     },
@@ -136,14 +148,25 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        1100,
-        120
+        1540,
+        200
       ],
       "id": "crawl4ai"
     }
   ],
   "connections": {
     "Called By Workflow": {
+      "main": [
+        [
+          {
+            "node": "Search Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Input": {
       "main": [
         [
           {
@@ -206,14 +229,15 @@
       ]
     }
   },
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "saveExecutionProgress": false,
     "saveManualExecutions": false,
     "saveDataErrorExecution": "none",
     "saveDataSuccessExecution": "none",
-    "executionTimeout": 300,
-    "callerPolicy": "workflowsFromSameOwner"
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": 300
   },
   "tags": [
     {
