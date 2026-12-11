@@ -1,7 +1,8 @@
 """Generate the n8n search-tools workflows (D-N8N, SPEC-0276 TSK-0046).
 
-Usage: python3 generate.py [OUT_DIR]  (default: this folder). The four JSON
-files are generated; edit this file, never the JSON.
+Usage: python3 generate.py [OUT_DIR]  (default: this folder). The five JSON
+files (four search flows and the D-AGENT gateway) are generated; edit this
+file, never the JSON.
 
 Every provider rule comes from the policies, not from a copy here:
 search-provider-policy.json gives the step order, the outcomes that may move to
@@ -208,7 +209,7 @@ def switch(f, name, left, keys, y=0):
     return f.add(name, "switch", 3.2, {"rules": {"values": rules}, "options": {}}, y)
 
 
-def sql(f, name, query, params, y=0):
+def sql(f, name, query, params, y=0, **extra):
     # 2.8+: each {{ }} is one bind value, so commas in data never split it.
     return f.add(
         name,
@@ -220,10 +221,11 @@ def sql(f, name, query, params, y=0):
             "options": {"queryReplacement": params},
         },
         y,
+        **extra,
     )
 
 
-def sub(f, name, wid, y=0):
+def sub(f, name, wid, y=0, **extra):
     return f.add(
         name,
         "executeWorkflow",
@@ -235,6 +237,7 @@ def sub(f, name, wid, y=0):
             "options": {"waitForSubWorkflow": True},
         },
         y,
+        **extra,
     )
 
 
@@ -712,6 +715,267 @@ a.chain("Called By Workflow", "Search Input", "Search", "Pick URLs", "Route")
 a.chain("Route", "Choose Crawler", "Firecrawl")
 a.link("Choose Crawler", "Crawl4AI", 1)
 
+# --- Agent gateway (D-AGENT T04): webhook -> acceptance ledger -> search flow --
+# Each agent consumer has its own webhook and HeaderAuth credential, never the
+# n8n admin API key. Only the two approved search flows run, never the cloud
+# (allow_cloud is always false, so there is no second budget). Every request is
+# accepted in agent-gateway.sql before it runs and settled after; a re-request
+# with the same key gets the recorded state and never runs again.
+
+CONSUMERS = ["claude-a", "claude-b", "codex-a", "codex-b"]
+GV = "$('Validate').first().json"
+
+
+def reply(f, name, code_, body, y=0):
+    return f.add(
+        name,
+        "respondToWebhook",
+        1.1,
+        {
+            "respondWith": "json",
+            "responseBody": body,
+            "options": {"responseCode": code_},
+        },
+        y,
+    )
+
+
+g = Flow()
+for i, consumer in enumerate(CONSUMERS):
+    g.add(
+        f"Webhook {consumer}",
+        "webhook",
+        2,
+        {
+            "httpMethod": "POST",
+            "path": f"hyhome-agent/{consumer}",
+            "authentication": "headerAuth",
+            "responseMode": "responseNode",
+            "options": {},
+        },
+        i * 160,
+        webhookId=f"hyhome-agent-{consumer}",
+    )
+    g.x -= 220
+    g.link(f"Webhook {consumer}", "Validate")
+g.x += 220
+g.add(
+    "Validate",
+    "code",
+    2,
+    {
+        "jsCode": f"const P = {json.dumps({'consumers': CONSUMERS})};\n"
+        + r"""
+// Agent request boundary. Only these keys, ops and sizes pass.
+const item = $input.first().json;
+const consumer = String(item.webhookUrl ?? '').split('/').pop();
+const fail = (code) => { throw new Error(`INVALID_REQUEST ${code}`); };
+if (!P.consumers.includes(consumer)) fail('consumer');
+const b = item.body;
+if (!b || typeof b !== 'object' || Array.isArray(b)) fail('body');
+const ALLOWED = ['op', 'query', 'crawler', 'max_urls', 'idempotency_key'];
+for (const k of Object.keys(b)) if (!ALLOWED.includes(k)) fail(`key:${k}`);
+if (!['search', 'search_and_collect', 'status'].includes(b.op)) fail('op');
+if (typeof b.idempotency_key !== 'string' || !/^[A-Za-z0-9._:-]{8,128}$/.test(b.idempotency_key)) fail('idempotency_key');
+const out = { consumer, op: b.op, idempotency_key: b.idempotency_key };
+if (b.op === 'status') {
+  if (Object.keys(b).some((k) => !['op', 'idempotency_key'].includes(k))) fail('status_keys');
+  return [{ json: out }];
+}
+if (typeof b.query !== 'string' || b.query.trim().length < 1 || b.query.length > 256 || /[\u0000-\u001f]/.test(b.query)) fail('query');
+const req = { op: b.op, query: b.query.trim() };
+if (b.op === 'search_and_collect') {
+  const crawler = b.crawler ?? 'crawl4ai';
+  if (!['crawl4ai', 'firecrawl'].includes(crawler)) fail('crawler');
+  const n = b.max_urls ?? 3;
+  if (!Number.isInteger(n) || n < 1 || n > 3) fail('max_urls');
+  Object.assign(req, { crawler, max_urls: n });
+} else if (b.crawler !== undefined || b.max_urls !== undefined) fail('search_keys');
+// The ledger stores only this canonical request's SHA-256.
+return [{ json: { ...out, ...req, payload: JSON.stringify(req) } }];
+""".lstrip()
+    },
+    onError="continueErrorOutput",
+)
+reply(
+    g,
+    "Reply 400",
+    400,
+    "={{ JSON.stringify({ outcome: 'error', failure_class: 'INVALID_REQUEST', "
+    "detail: String($json.error?.message ?? '').replace(/^.*INVALID_REQUEST\\s*/, '') }) }}",
+    y=400,
+)
+g.x -= 220
+if_true(g, "Is Status?", "={{ $json.op }}", equals="status")
+sql(
+    g,
+    "Lookup Status",
+    """
+-- Only the caller's own key: the consumer is the authenticated webhook's.
+SELECT state, outcome, diagnostic_ids, op, created_at, settled_at FROM agent_gateway.status($1, $2);
+""",
+    f"={{{{ {GV}.consumer }}}},{{{{ {GV}.idempotency_key }}}}",
+    y=-200,
+    alwaysOutputData=True,
+)
+if_true(g, "Status Found?", "={{ typeof $json.state === 'string' }}", y=-200)
+reply(
+    g,
+    "Reply Status",
+    200,
+    "={{ JSON.stringify({ outcome: 'ok', state: $json.state, result_outcome: $json.outcome ?? null, "
+    "op: $json.op, diagnostic_ids: String($json.diagnostic_ids ?? '').split(',').filter(Boolean), "
+    "created_at: $json.created_at, settled_at: $json.settled_at ?? null }) }}",
+    y=-200,
+)
+g.x -= 220
+reply(
+    g,
+    "Reply 404",
+    404,
+    "={{ JSON.stringify({ outcome: 'error', failure_class: 'NOT_FOUND' }) }}",
+    y=-360,
+)
+g.x -= 440
+sql(
+    g,
+    "Accept Request",
+    """
+-- One row per caller key, inserted before anything runs (agent-gateway.sql).
+SELECT accepted, state, same_request, outcome, diagnostic_ids FROM agent_gateway.accept($1, $2, $3, $4);
+""",
+    f"={{{{ {GV}.consumer }}}},{{{{ {GV}.idempotency_key }}}},{{{{ {GV}.op }}}},"
+    f"{{{{ {GV}.payload }}}}",
+)
+if_true(g, "Accepted?", "={{ $json.accepted }}")
+reply(
+    g,
+    "Reply 409",
+    409,
+    "={{ JSON.stringify({ outcome: 'error', failure_class: $json.same_request ? "
+    "'DUPLICATE_REQUEST' : 'IDEMPOTENCY_KEY_REUSED', state: $json.state, "
+    "result_outcome: $json.outcome ?? null, "
+    "diagnostic_ids: String($json.diagnostic_ids ?? '').split(',').filter(Boolean) }) }}",
+    y=-160,
+)
+g.x -= 220
+if_true(g, "Search Only?", f"={{{{ {GV}.op }}}}", equals="search")
+code(
+    g,
+    "Search Input",
+    f"const v = {GV};\n"
+    "return [{ json: { query: v.query, limit: 5, allow_cloud: false } }];",
+)
+sub(
+    g,
+    "Search",
+    "hyhSearxngSrch01",
+    onError="continueErrorOutput",
+    alwaysOutputData=True,
+)
+g.x -= 440
+code(
+    g,
+    "Collect Input",
+    f"const v = {GV};\n"
+    "return [{ json: { query: v.query, crawler: v.crawler, max_urls: v.max_urls, "
+    "allow_cloud: false } }];",
+    y=200,
+)
+sub(
+    g,
+    "Search And Collect",
+    "hyhSearchCollect",
+    y=200,
+    onError="continueErrorOutput",
+    alwaysOutputData=True,
+)
+code(
+    g,
+    "Shape Reply",
+    r"""
+// The child's typed outcomes decide the recorded state; never headers, tokens or credentials.
+const rows = $input.all().map((i) => i.json).filter((r) => Object.keys(r).length);
+const OK = ['SUCCEEDED', 'NO_RESULTS'];
+const outcomes = rows.map((r) => r.outcome ?? 'UNKNOWN_OUTCOME');
+let state = 'SUCCEEDED';
+let result_outcome = outcomes.includes('SUCCEEDED') ? 'SUCCEEDED' : 'NO_RESULTS';
+const bad = outcomes.find((o) => !OK.includes(o));
+if (outcomes.includes('UNKNOWN_OUTCOME')) { state = 'UNKNOWN'; result_outcome = 'UNKNOWN_OUTCOME'; }
+else if (bad && !outcomes.includes('SUCCEEDED')) { state = 'FAILED'; result_outcome = bad; }
+const strip = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => !/token|authorization|cookie|secret|key$/i.test(k)));
+const results = rows.filter((r) => OK.includes(r.outcome))
+  .flatMap((r) => (Array.isArray(r.results) ? r.results : Array.isArray(r.pages) ? r.pages : [r]))
+  .map(strip).slice(0, 20);
+const v = $('Validate').first().json;
+const ids = [...new Set(rows.map((r) => r.diagnostic_id).filter(Boolean))];
+return [{ json: { outcome: state === 'SUCCEEDED' ? 'ok' : 'error', state, result_outcome,
+  consumer: v.consumer, idempotency_key: v.idempotency_key, diagnostic_ids: ids, results } }];
+""",
+)
+SETTLE = """
+-- Only an ACCEPTED row moves; an UNKNOWN or expired one stays UNKNOWN.
+SELECT agent_gateway.settle($1, $2, $3, $4, $5) AS settled;
+"""
+sql(
+    g,
+    "Settle Result",
+    SETTLE,
+    f"={{{{ {GV}.consumer }}}},{{{{ {GV}.idempotency_key }}}},{{{{ $json.state }}}},"
+    "{{ $json.result_outcome }},{{ $json.diagnostic_ids.join(',') }}",
+)
+reply(
+    g,
+    "Reply 200",
+    200,
+    "={{ JSON.stringify({ ...$('Shape Reply').first().json, recorded_state: $json.settled }) }}",
+)
+g.x -= 660
+code(
+    g,
+    "Typed Error",
+    r"""
+// The child failed: keep the typed reason and the gate diagnostic id. Only a
+// typed failure proves the child stopped; anything else may have run.
+const e = $input.first().json;
+const m = String(e.error?.message ?? e.message ?? 'UNCLASSIFIED');
+const id = (m.match(/[0-9a-f]{32}/) || [null])[0];
+const cls = (m.match(/\b[A-Z][A-Z_]{3,}\b/) || ['UNCLASSIFIED'])[0];
+const state = ['UNKNOWN_OUTCOME', 'UNCLASSIFIED'].includes(cls) ? 'UNKNOWN' : 'FAILED';
+return [{ json: { outcome: 'error', state, failure_class: cls, diagnostic_id: id } }];
+""",
+    y=400,
+)
+sql(
+    g,
+    "Settle Error",
+    SETTLE,
+    f"={{{{ {GV}.consumer }}}},{{{{ {GV}.idempotency_key }}}},{{{{ $json.state }}}},"
+    "{{ $json.failure_class }},{{ $json.diagnostic_id ?? '' }}",
+    y=400,
+)
+reply(
+    g,
+    "Reply 502",
+    502,
+    "={{ JSON.stringify({ ...$('Typed Error').first().json, recorded_state: $json.settled }) }}",
+    y=400,
+)
+g.link("Validate", "Is Status?")
+g.link("Validate", "Reply 400", 1)
+g.chain("Is Status?", "Lookup Status", "Status Found?", "Reply Status")
+g.link("Status Found?", "Reply 404", 1)
+g.link("Is Status?", "Accept Request", 1)
+g.chain("Accept Request", "Accepted?", "Search Only?", "Search Input", "Search")
+g.link("Accepted?", "Reply 409", 1)
+g.link("Search Only?", "Collect Input", 1)
+g.link("Collect Input", "Search And Collect")
+for child in ("Search", "Search And Collect"):
+    g.link(child, "Shape Reply")
+    g.link(child, "Typed Error", 1)
+g.chain("Shape Reply", "Settle Result", "Reply 200")
+g.chain("Typed Error", "Settle Error", "Reply 502")
+
 for fname, flow in (
     ("searxng-search.json", s.dump("hyhSearxngSrch01", "Search Tools: Web Search", 60)),
     (
@@ -725,6 +989,12 @@ for fname, flow in (
     (
         "search-and-collect.json",
         a.dump("hyhSearchCollect", "Search Tools: Search And Collect", 300),
+    ),
+    # 170 s, shorter than the child's 300 s: an unsettled row turns UNKNOWN
+    # after 15 minutes in agent-gateway.sql and is never run again.
+    (
+        "agent-gateway.json",
+        g.dump("hyhAgentGateway1", "Search Tools: Agent Gateway", 170),
     ),
 ):
     (OUT / fname).write_text(

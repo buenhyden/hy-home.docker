@@ -1,6 +1,6 @@
 ---
 title: "n8n 검색·수집 도구 흐름"
-version: "0.2.0"
+version: "0.3.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -53,14 +53,14 @@ n8n workflow 작성자, 자격 등록·활성화 승인자입니다.
 
 | 파일 | 내용 |
 |---|---|
-| [`generate.py`](generate.py) | 아래 JSON 네 개를 정책 두 개에서 만듭니다. JSON을 직접 고치지 않습니다 |
+| [`generate.py`](generate.py) | 아래 JSON 다섯 개(검색 흐름 네 개와 agent gateway)를 만듭니다. JSON을 직접 고치지 않습니다 |
 | [`searxng-search.json`](searxng-search.json) | 정책 1단계 SearXNG(`GET /search`, Basic 사용자 `n8n`), 가용성 실패면 2a·2b를 Firecrawl 흐름에 맡김 |
 | [`firecrawl-collect.json`](firecrawl-collect.json) | binding이 허용한 `search`·`scrape`·`map`·`crawl`(10쪽 이하, `Idempotency-Key` 필수)·자기 job의 `status`·`cancel`, 조건부 cloud(2b) |
 | [`crawl4ai-collect.json`](crawl4ai-collect.json) | `POST /crawl`(profile `static`, URL 5개 이하) |
 | [`search-and-collect.json`](search-and-collect.json) | 검색 → 서로 다른 host의 공개 URL 최대 3개 → 고른 crawler 하나 |
 | [`budget.sql`](budget.sql) | n8n DB의 `search_budget` 원장: 예약·확정·환급·UNKNOWN |
-| [`agent-gateway.json`](agent-gateway.json) | 에이전트 gateway(D-AGENT): 에이전트별 webhook `hyhome-agent/<consumer>`(HeaderAuth) → 승인된 하위 흐름 두 개만 호출 |
-| [`agent-gateway.sql`](agent-gateway.sql) | gateway 접수 원장(`agent_gateway`): 호출자 키별 원자 claim |
+| [`agent-gateway.json`](agent-gateway.json) | 에이전트 gateway(D-AGENT): 에이전트별 webhook `hyhome-agent/<consumer>`(HeaderAuth) → 접수 기록 → 승인된 하위 흐름 두 개만 호출(cloud 없음) → 결과 상태 기록. `op: status`는 호출자 자신의 키만 조회 |
+| [`agent-gateway.sql`](agent-gateway.sql) | gateway 접수 원장(`agent_gateway`): 호출자 키별 1회 실행, 같은 키의 다른 요청은 충돌, `UNKNOWN` 유지, 15분 넘게 미정산이면 `UNKNOWN`, 대사는 owner만 |
 | [`binding.json`](binding.json) | 흐름 ID, credential 이름, 원장, 등록 상태 |
 
 ##### Interfaces

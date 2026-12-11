@@ -1,6 +1,6 @@
 ---
 title: "D-AGENT Claude Code and Codex Access Task"
-version: "0.5.0"
+version: "0.6.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -281,6 +281,24 @@ v19 prompts 11 and 12. These are real calls made by a Claude Code session on Lin
 
 The owner split the pooled 50 Firecrawl cloud credits of the four agents 25/25: Linux .13 (`claude-b`, `codex-b`) 25 and Windows .22 (`claude-a`, `codex-a`) 25. `search-provider-policy.json` 1.1.0 records them as `agents_host_leases`, the helper pins `POLICY_VERSION` 1.1.0, and a test keeps the leases within `agents_pooled`. Each host's budget file holds `limit` 25. No budget or cloud key file existed when the version moved (none on Linux .13), so no ledger was stranded. Cloud calls stay `NOT_READY` until the real account, allowance and billing period are verified.
 
+###### v20 D-AGENT T04: n8n gateway on 3.4.4 (2026-12-11)
+
+The gateway draft was rebuilt on the merged D-N8N stage 1 (PR #1508, main `1074f4262`): the n8n upgrade (W3), the current search-provider policy and the PostgreSQL `search_budget` ledger.
+
+- **One generator:** `search-tools/generate.py` now also writes `agent-gateway.json`, and a stale-file test fails when the committed JSON differs from its output. Its Postgres nodes use the generator's node version and form (one bind value per expression).
+- **Approved workflows only:** the gateway runs only `hyhSearxngSrch01` and `hyhSearchCollect`, with `allow_cloud` always false. It has no HTTP Request node, no Data Table and no second budget; any Firecrawl cloud use stays inside the search flows and their `search_budget` reservation.
+- **Credentials:** each consumer authenticates to its own webhook with its own HeaderAuth credential `hyhome-agent-<consumer>`, named only in `binding.json`. The n8n admin API key, backend gate tokens and the SMTP, Telegram and Gmail credentials are never bound or returned; the reply drops any token, authorization, cookie, secret or key field. The workflow stays inactive and no delivery workflow is activated for tool acceptance.
+- **Acceptance ledger (`agent-gateway.sql`):** schema `agent_gateway`, one row per consumer and idempotency key with the request's SHA-256 (never the query) and a state of `ACCEPTED`, `SUCCEEDED`, `FAILED` or `UNKNOWN`.
+  - `accept`, `settle`, `status`, `reconcile` and `expire` are SECURITY DEFINER with a fixed `search_path`. PUBLIC is revoked on the schema, the table and every function. Role `n8n_agent_gateway` gets schema USAGE and EXECUTE on `accept`, `settle` and `status` only, with no table privilege; `reconcile` stays with the owner.
+  - A request runs only when `accept` inserted its row. A lost response, slow worker, cancel or re-request with the same key and request gets 409 `DUPLICATE_REQUEST` with the recorded state and is never run again; the same key with another request gets 409 `IDEMPOTENCY_KEY_REUSED`.
+  - `settle` moves only an `ACCEPTED` row, so `UNKNOWN` is never overwritten. The gateway waits 170 s while the collect child may run 300 s; an `ACCEPTED` row unsettled after 15 minutes turns `UNKNOWN` and is never resent.
+- **Result and status:** the recorded state comes from the child's typed outcomes. `SUCCEEDED` and `NO_RESULTS` give `SUCCEEDED`; any `UNKNOWN_OUTCOME` gives `UNKNOWN`; another typed failure gives `FAILED`. A thrown child error is `FAILED` only with a typed class, otherwise `UNKNOWN`. The new `op: status` with the idempotency key returns the caller's own row; the consumer is the authenticated webhook's, so no other consumer's request is visible (404 `NOT_FOUND`).
+- **Stays with the owner:**
+  - importing the five flows inactive;
+  - creating the four agent gateway credentials and `hyhome-agent-gateway-pg`;
+  - the live apply of `agent-gateway.sql` (and `budget.sql`) in the n8n database, with the role password from a secret file;
+  - activation after review, and the native n8n calls from Claude Code and Codex for the 4 n8n rows of the 16-row plan.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -325,10 +343,13 @@ The owner split the pooled 50 Firecrawl cloud credits of the four agents 25/25: 
 | E20 | AC-0052 | W51 | automated | New atomic-claim test against the previous `agent-gateway.json` (HEAD before the change) | Python 3.12 unittest | `python -m unittest tests.validation.test_n8n_agent_gateway` | 1 | FAIL | Witnessed RED: `test_idempotency_is_one_atomic_postgres_claim` found `n8n-nodes-base.dataTable` in the gateway | true | - |
 | E21 | AC-0052 | W51 | automated | Branch `feat/d-agent-gateway` with the Postgres claim | Python 3.12 unittest; `HYHOME_INTEGRATION=1` isolated import (official n8n 3.4.4, `--network none`) | `python -m unittest tests.validation.test_n8n_agent_gateway` | 0 | PASS | 8 tests OK (1 Docker-only skipped), then `IsolatedImport` OK: all five flows import inactive; no `agw` container left | true | E20 |
 | E22 | AC-0052 | W51 | observation | Throwaway `agw2-pg` from the mng-pg image `hy-home/mng-pg:18.7-pgbackrest2.60.1`, `--network none`, 2026-12-06 | psql 18 | `agent-gateway.sql` applied twice; session A `BEGIN; <claim>; pg_sleep(3); COMMIT` as `n8n_agent_gateway`, session B the same claim 0.5 s later | 0 | PASS | DDL idempotent (second run only NOTICEs); A returned `claimed=1`; B blocked about 2.7 s until A committed and returned 0 rows; one row per key; `UPDATE` as the role was refused (permission denied); container removed | true | - |
+| E23 | AC-0063 | W62 | automated | New gateway tests on `be21b3031` (merge of main `1074f4262`) before the change | Python 3.12 unittest | `python -m unittest tests.validation.test_n8n_agent_gateway` | 1 | FAIL | Witnessed RED: 19 tests, 6 failures and 5 errors (no generator output, no `status` op or settlement, no SECURITY DEFINER functions, postgres typeVersion 2.6, `$json` in Typed Error), 5 skipped | true | - |
+| E24 | AC-0063 | W62 | automated | Branch `feat/d-agent-gateway` worktree on `be21b3031` with the change placed, generator run | Python 3.12 unittest, node | `python -m unittest tests.validation.test_n8n_agent_gateway` | 0 | PASS | GREEN on the same check: 19 tests OK, 5 skipped (Docker classes). With `test_n8n_search_tools`, `test_p03_runner_consumers`, `test_github_workflow_contract` and `test_surface_ownership` also run: 111 tests OK, 10 skipped | true | E23 |
+| E25 | AC-0063 | W62 | automated | Same copy; throwaway PostgreSQL from the research-mail test image and `hyhome/n8n:3.4.4-local`, `--network none`, throwaway encryption key | Python 3.12 unittest, Docker | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_agent_gateway.GatewayLedgerSql tests.validation.test_n8n_agent_gateway.IsolatedImport` | 0 | PASS | 5 tests OK in 308 s: one execution per caller key, another consumer's key separate, the same key with another request a conflict, UNKNOWN never overwritten, status by the caller only, an expired ACCEPTED row UNKNOWN without a re-run, no table access or reconcile for the gateway role, one winner of two concurrent accepts; the five flows import inactive into the n8n image; no container left | true | - |
 
 ##### Resolution Links
 
-E03 resolves E02, E06 resolves E05, E08 resolves E07, E13 resolves E12, E17 resolves E16 and E21 resolves E20, each with the same suite after the change.
+E03 resolves E02, E06 resolves E05, E08 resolves E07, E13 resolves E12, E17 resolves E16, E21 resolves E20 and E24 resolves E23, each with the same suite after the change.
 
 #### Acceptance Decision
 

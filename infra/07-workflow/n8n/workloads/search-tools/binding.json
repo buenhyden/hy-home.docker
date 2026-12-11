@@ -22,9 +22,9 @@
     {"name": "hyhome-agent-claude-b", "kind": "httpHeaderAuth", "header": "X-Hyhome-Agent-Token", "status": "OWNER_PENDING", "note": "webhook header auth for agent consumer claude-b; token value owner-held; revoke by deleting this credential"},
     {"name": "hyhome-agent-codex-a", "kind": "httpHeaderAuth", "header": "X-Hyhome-Agent-Token", "status": "OWNER_PENDING", "note": "webhook header auth for agent consumer codex-a; token value owner-held; revoke by deleting this credential"},
     {"name": "hyhome-agent-codex-b", "kind": "httpHeaderAuth", "header": "X-Hyhome-Agent-Token", "status": "OWNER_PENDING", "note": "webhook header auth for agent consumer codex-b; token value owner-held; revoke by deleting this credential"},
-    {"name": "hyhome-agent-gateway-pg", "kind": "postgres", "status": "OWNER_PENDING", "note": "n8n Postgres credential for role n8n_agent_gateway (INSERT/SELECT on agent_gateway.requests only); password owner-held"}
+    {"name": "hyhome-agent-gateway-pg", "kind": "postgres", "status": "OWNER_PENDING", "note": "n8n Postgres credential for role n8n_agent_gateway: USAGE on schema agent_gateway and EXECUTE on accept, settle and status only, no table privilege; password owner-held"}
   ],
   "budget_ledger": {"file": "budget.sql", "schema": "search_budget", "account": "firecrawl-cloud", "consumer": "n8n", "share": 150, "period_rows": "owner-inserted from the provider's real billing cycle"},
-  "agent_gateway_ledger": {"file": "agent-gateway.sql", "schema": "agent_gateway", "database": "n8n on mng-pg", "role": "n8n_agent_gateway", "credential_ref": "hyhome-agent-gateway-pg"},
+  "agent_gateway_ledger": {"file": "agent-gateway.sql", "schema": "agent_gateway", "database": "n8n on mng-pg", "role": "n8n_agent_gateway", "credential_ref": "hyhome-agent-gateway-pg", "states": ["ACCEPTED", "SUCCEEDED", "FAILED", "UNKNOWN"], "unsettled_to_unknown_minutes": 15, "reconcile": "owner-only"},
   "rollback": "deactivate and delete the registered copies; these public JSON files stay the source; budget.sql rows stay as spend evidence"
 }

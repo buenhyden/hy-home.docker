@@ -190,8 +190,8 @@ class GithubWorkflowContractTests(unittest.TestCase):
         )
         optional = arguments[boundary + 1 : -1]
         # D-N8N added the search-tools budget SQL and isolated import; D-AGENT
-        # the isolated agent-gateway import (44).
-        self.assertEqual(44, len(optional))
+        # its ledger SQL and isolated import (45).
+        self.assertEqual(45, len(optional))
         self.assertEqual(len(optional), len(set(optional)))
         self.assertTrue(
             all(scope.rsplit(".", 1)[0] in arguments[1:boundary] for scope in optional)
@@ -392,7 +392,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
         boundary = compose_arguments.index("--optional-runtime-skips")
         optional = compose_arguments[boundary + 1 : -1]
         self.assertNotIn(module, optional)
-        self.assertEqual(44, len(optional))
+        self.assertEqual(45, len(optional))
         # C07 (D-05): the wiki consumer tests left the Compose bundle for their
         # own leaf, required there with their native classes optional; C10 added
         # the isolated API-stub and runner classes (eight in all).
