@@ -117,11 +117,11 @@
     },
     {
       "path": "infra/04-data/dev-db/docker-compose.yml",
-      "sha256": "ed8c0bf9d013239ed34a7bf024bdc872a369fba9aac3c6c3e32d5c9caf996929"
+      "sha256": "9702a1fd9bc53dfdb288d50bf40a19dfebbbf780fb01cbf2ff6ab8ea3b1245a2"
     },
     {
       "path": "infra/04-data/mng-db/docker-compose.yml",
-      "sha256": "647204ffca12f82b81f59e4554096ae91b149bb94a9cfa8c3b2b08804fd4e077"
+      "sha256": "1c6610bed0311722454a5d415cc774c92041e70f48b6da08ca670575dcc882a7"
     },
     {
       "path": "infra/04-data/neo4j/docker-compose.yml",
@@ -165,7 +165,7 @@
     },
     {
       "path": "infra/08-ai/firecrawl/docker-compose.yml",
-      "sha256": "5e5eb3a7c4152790cf4c4f6cc82b97196fc9bdcb77e0c0c27406152a4d9ccaf3"
+      "sha256": "2daad30446316d9e62a4e1e2476cf3a6d4cd38b7a656a295345bd615747b1952"
     },
     {
       "path": "infra/08-ai/mlflow/docker-compose.yml",
@@ -4576,7 +4576,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view v2.11.162 --repo firecrawl/firecrawl --json tagName,publishedAt,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "5e5eb3a7c4152790cf4c4f6cc82b97196fc9bdcb77e0c0c27406152a4d9ccaf3",
+      "source_input_sha256": "2daad30446316d9e62a4e1e2476cf3a6d4cd38b7a656a295345bd615747b1952",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -4805,7 +4805,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-24T16:42:44+09:00",
-      "source_input_sha256": "5e5eb3a7c4152790cf4c4f6cc82b97196fc9bdcb77e0c0c27406152a4d9ccaf3",
+      "source_input_sha256": "2daad30446316d9e62a4e1e2476cf3a6d4cd38b7a656a295345bd615747b1952",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -5064,7 +5064,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "curl -fsS https://pypi.org/pypi/pg8000/json",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "5e5eb3a7c4152790cf4c4f6cc82b97196fc9bdcb77e0c0c27406152a4d9ccaf3",
+      "source_input_sha256": "2daad30446316d9e62a4e1e2476cf3a6d4cd38b7a656a295345bd615747b1952",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -5282,7 +5282,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "BLOCKED: no release lookup or artifact inspection has been run for this service",
       "source_refreshed_at": "2026-11-24T16:42:44+09:00",
-      "source_input_sha256": "5e5eb3a7c4152790cf4c4f6cc82b97196fc9bdcb77e0c0c27406152a4d9ccaf3",
+      "source_input_sha256": "2daad30446316d9e62a4e1e2476cf3a6d4cd38b7a656a295345bd615747b1952",
       "runtime_observed_at": null,
       "runtime_refresh": "NOT_RUN",
       "official_supplier_lookup_refs": [],
@@ -5471,7 +5471,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view v2.11.162 --repo firecrawl/firecrawl --json tagName,publishedAt,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "5e5eb3a7c4152790cf4c4f6cc82b97196fc9bdcb77e0c0c27406152a4d9ccaf3",
+      "source_input_sha256": "2daad30446316d9e62a4e1e2476cf3a6d4cd38b7a656a295345bd615747b1952",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -5692,7 +5692,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view v2.11.162 --repo firecrawl/firecrawl --json tagName,publishedAt,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "5e5eb3a7c4152790cf4c4f6cc82b97196fc9bdcb77e0c0c27406152a4d9ccaf3",
+      "source_input_sha256": "2daad30446316d9e62a4e1e2476cf3a6d4cd38b7a656a295345bd615747b1952",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -5909,7 +5909,7 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "next_fact_command": "gh release list --repo rabbitmq/rabbitmq-server --limit 5",
       "source_refreshed_at": "2026-11-24T16:42:44+09:00",
-      "source_input_sha256": "5e5eb3a7c4152790cf4c4f6cc82b97196fc9bdcb77e0c0c27406152a4d9ccaf3",
+      "source_input_sha256": "2daad30446316d9e62a4e1e2476cf3a6d4cd38b7a656a295345bd615747b1952",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -6087,7 +6087,7 @@
       "service": "firecrawl-redis",
       "scope": "root",
       "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
-      "current_declared": "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742",
+      "current_declared": "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a",
       "profiles_declared": [
         "firecrawl"
       ],
@@ -6095,7 +6095,7 @@
       "current_running": [],
       "runtime_presence": "NOT_OBSERVED",
       "latest_version": "9.2.1",
-      "target_version": "9.2.1",
+      "target_version": "9.2.2",
       "channel": "stable",
       "checked_at": "2026-11-30T11:35:33+00:00",
       "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.1",
@@ -6123,8 +6123,8 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-30T20:13:18+09:00",
-        "next_validation_due": "2026-12-07T20:13:18+09:00",
+        "discovered_at": "2026-12-11T03:31:48.295303+00:00",
+        "next_validation_due": "2026-12-18T03:31:48.295303+00:00",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Restore prior verified image and independently restored state; tag downgrade alone cannot prove state compatibility.",
@@ -6140,8 +6140,8 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo valkey-io/valkey --json tagName,publishedAt,isPrerelease,url",
-      "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "5e5eb3a7c4152790cf4c4f6cc82b97196fc9bdcb77e0c0c27406152a4d9ccaf3",
+      "source_refreshed_at": "2026-12-11T03:31:48.295303+00:00",
+      "source_input_sha256": "2daad30446316d9e62a4e1e2476cf3a6d4cd38b7a656a295345bd615747b1952",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -6186,13 +6186,13 @@
         },
         "meaning": "Previous candidate metadata preserved. It does not bind the current target version/source; associated historical Native/build receipts are not promoted."
       },
-      "target_source_image": "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742",
+      "target_source_image": "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a",
       "target_declared_digest": "UNKNOWN",
       "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
-        "source_version": "9.2.1",
-        "source_image": "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742",
+        "source_version": "9.2.2",
+        "source_image": "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a",
         "status": "UNBOUND_CURRENT_TARGET",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
@@ -6978,7 +6978,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00",
-      "source_input_sha256": "ed8c0bf9d013239ed34a7bf024bdc872a369fba9aac3c6c3e32d5c9caf996929",
+      "source_input_sha256": "9702a1fd9bc53dfdb288d50bf40a19dfebbbf780fb01cbf2ff6ab8ea3b1245a2",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -7311,7 +7311,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00",
-      "source_input_sha256": "ed8c0bf9d013239ed34a7bf024bdc872a369fba9aac3c6c3e32d5c9caf996929",
+      "source_input_sha256": "9702a1fd9bc53dfdb288d50bf40a19dfebbbf780fb01cbf2ff6ab8ea3b1245a2",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -7625,7 +7625,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-27T00:00:25+09:00",
-      "source_input_sha256": "ed8c0bf9d013239ed34a7bf024bdc872a369fba9aac3c6c3e32d5c9caf996929",
+      "source_input_sha256": "9702a1fd9bc53dfdb288d50bf40a19dfebbbf780fb01cbf2ff6ab8ea3b1245a2",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -7915,7 +7915,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00",
-      "source_input_sha256": "ed8c0bf9d013239ed34a7bf024bdc872a369fba9aac3c6c3e32d5c9caf996929",
+      "source_input_sha256": "9702a1fd9bc53dfdb288d50bf40a19dfebbbf780fb01cbf2ff6ab8ea3b1245a2",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -8231,7 +8231,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00",
-      "source_input_sha256": "ed8c0bf9d013239ed34a7bf024bdc872a369fba9aac3c6c3e32d5c9caf996929",
+      "source_input_sha256": "9702a1fd9bc53dfdb288d50bf40a19dfebbbf780fb01cbf2ff6ab8ea3b1245a2",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -8541,7 +8541,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00",
-      "source_input_sha256": "ed8c0bf9d013239ed34a7bf024bdc872a369fba9aac3c6c3e32d5c9caf996929",
+      "source_input_sha256": "9702a1fd9bc53dfdb288d50bf40a19dfebbbf780fb01cbf2ff6ab8ea3b1245a2",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -8787,7 +8787,7 @@
       "service": "dev-valkey",
       "scope": "root",
       "compose_file": "infra/04-data/dev-db/docker-compose.yml",
-      "current_declared": "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742",
+      "current_declared": "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a",
       "profiles_declared": [
         "dev-data"
       ],
@@ -8809,7 +8809,7 @@
       ],
       "runtime_presence": "OBSERVED",
       "latest_version": "9.2.1",
-      "target_version": "9.2.1",
+      "target_version": "9.2.2",
       "channel": "stable",
       "checked_at": "2026-11-30T11:35:33+00:00",
       "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.1",
@@ -8837,8 +8837,8 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-30T20:13:18+09:00",
-        "next_validation_due": "2026-12-07T20:13:18+09:00",
+        "discovered_at": "2026-12-11T03:31:48.295303+00:00",
+        "next_validation_due": "2026-12-18T03:31:48.295303+00:00",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Restore prior verified image and independently restored state; tag downgrade alone cannot prove state compatibility.",
@@ -8854,8 +8854,8 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo valkey-io/valkey --json tagName,publishedAt,isPrerelease,url",
-      "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "ed8c0bf9d013239ed34a7bf024bdc872a369fba9aac3c6c3e32d5c9caf996929",
+      "source_refreshed_at": "2026-12-11T03:31:48.295303+00:00",
+      "source_input_sha256": "9702a1fd9bc53dfdb288d50bf40a19dfebbbf780fb01cbf2ff6ab8ea3b1245a2",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -8900,13 +8900,13 @@
         },
         "meaning": "Previous candidate metadata preserved. It does not bind the current target version/source; associated historical Native/build receipts are not promoted."
       },
-      "target_source_image": "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742",
+      "target_source_image": "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a",
       "target_declared_digest": "UNKNOWN",
       "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
-        "source_version": "9.2.1",
-        "source_image": "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742",
+        "source_version": "9.2.2",
+        "source_image": "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a",
         "status": "UNBOUND_CURRENT_TARGET",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
@@ -9238,7 +9238,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo oliver006/redis_exporter --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "ed8c0bf9d013239ed34a7bf024bdc872a369fba9aac3c6c3e32d5c9caf996929",
+      "source_input_sha256": "9702a1fd9bc53dfdb288d50bf40a19dfebbbf780fb01cbf2ff6ab8ea3b1245a2",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: prior running observations retained; current SOURCE does not prove HOME rollout",
       "target_source_image": "oliver006/redis_exporter:v1.99.0-alpine@sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e",
@@ -14504,7 +14504,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "647204ffca12f82b81f59e4554096ae91b149bb94a9cfa8c3b2b08804fd4e077",
+      "source_input_sha256": "1c6610bed0311722454a5d415cc774c92041e70f48b6da08ca670575dcc882a7",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -14797,7 +14797,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-27T00:00:25+09:00",
-      "source_input_sha256": "647204ffca12f82b81f59e4554096ae91b149bb94a9cfa8c3b2b08804fd4e077",
+      "source_input_sha256": "1c6610bed0311722454a5d415cc774c92041e70f48b6da08ca670575dcc882a7",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -15083,7 +15083,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "647204ffca12f82b81f59e4554096ae91b149bb94a9cfa8c3b2b08804fd4e077",
+      "source_input_sha256": "1c6610bed0311722454a5d415cc774c92041e70f48b6da08ca670575dcc882a7",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -15357,7 +15357,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "647204ffca12f82b81f59e4554096ae91b149bb94a9cfa8c3b2b08804fd4e077",
+      "source_input_sha256": "1c6610bed0311722454a5d415cc774c92041e70f48b6da08ca670575dcc882a7",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -15617,7 +15617,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "647204ffca12f82b81f59e4554096ae91b149bb94a9cfa8c3b2b08804fd4e077",
+      "source_input_sha256": "1c6610bed0311722454a5d415cc774c92041e70f48b6da08ca670575dcc882a7",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -15811,7 +15811,7 @@
       "service": "mng-valkey",
       "scope": "root",
       "compose_file": "infra/04-data/mng-db/docker-compose.yml",
-      "current_declared": "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742",
+      "current_declared": "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a",
       "profiles_declared": [
         "mng",
         "core",
@@ -15836,7 +15836,7 @@
       ],
       "runtime_presence": "OBSERVED",
       "latest_version": "9.2.1",
-      "target_version": "9.2.1",
+      "target_version": "9.2.2",
       "channel": "stable",
       "checked_at": "2026-11-30T11:35:33+00:00",
       "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.1",
@@ -15864,8 +15864,8 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-30T20:13:18+09:00",
-        "next_validation_due": "2026-12-07T20:13:18+09:00",
+        "discovered_at": "2026-12-11T03:31:48.295303+00:00",
+        "next_validation_due": "2026-12-18T03:31:48.295303+00:00",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Restore prior verified image and independently restored state; tag downgrade alone cannot prove state compatibility.",
@@ -15881,8 +15881,8 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo valkey-io/valkey --json tagName,publishedAt,isPrerelease,url",
-      "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "647204ffca12f82b81f59e4554096ae91b149bb94a9cfa8c3b2b08804fd4e077",
+      "source_refreshed_at": "2026-12-11T03:31:48.295303+00:00",
+      "source_input_sha256": "1c6610bed0311722454a5d415cc774c92041e70f48b6da08ca670575dcc882a7",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -15927,13 +15927,13 @@
         },
         "meaning": "Previous candidate metadata preserved. It does not bind the current target version/source; associated historical Native/build receipts are not promoted."
       },
-      "target_source_image": "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742",
+      "target_source_image": "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a",
       "target_declared_digest": "UNKNOWN",
       "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
-        "source_version": "9.2.1",
-        "source_image": "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742",
+        "source_version": "9.2.2",
+        "source_image": "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a",
         "status": "UNBOUND_CURRENT_TARGET",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
@@ -16268,7 +16268,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo oliver006/redis_exporter --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "647204ffca12f82b81f59e4554096ae91b149bb94a9cfa8c3b2b08804fd4e077",
+      "source_input_sha256": "1c6610bed0311722454a5d415cc774c92041e70f48b6da08ca670575dcc882a7",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: prior running observations retained; current SOURCE does not prove HOME rollout",
       "target_source_image": "oliver006/redis_exporter:v1.99.0-alpine@sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e",
@@ -71167,6 +71167,372 @@
         }
       ],
       "meaning": "3 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 16 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance."
+    },
+    {
+      "source_revision": "b9ae33e960966eb3dc9fd217f2f857b2201eb5b1",
+      "refreshed_at": "2026-12-11T03:31:48.295303+00:00",
+      "revision_scope": "Renovate-proposed image pins and Compose file hash re-binding",
+      "input_manifest_sha256": "9bb4354a32f96af2a9b7de47a0ecd044f0f914b3b0fcd23101bbc9241120356c",
+      "previous_include_inputs": [
+        {
+          "path": "docker-compose.yml",
+          "sha256": "0b5eaa7567bbcf85517bfb35d368cc0ee338814322bc599f4658b5938e01f574"
+        },
+        {
+          "path": "infra/01-gateway/traefik/docker-compose.yml",
+          "sha256": "15d7f10c65e0c8d205b615c26b6e28ad8973559207d99b658733efecb4b6788f"
+        },
+        {
+          "path": "infra/02-auth/keycloak/docker-compose.yml",
+          "sha256": "73d5754c0a0d6419bb8399a35104a2e06b59965a18256e1dcbf0ec2b6d00654a"
+        },
+        {
+          "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "sha256": "17686d9277286726c96ba634561d0067e3ac2d8adc34ebffa0f72d150c6bac49"
+        },
+        {
+          "path": "infra/03-security/openbao/docker-compose.yml",
+          "sha256": "38315da1ec4221642f71fa715ffd4babfb9b1cabbd5876b8c49cddbe59af9344"
+        },
+        {
+          "path": "infra/04-data/dev-db/docker-compose.yml",
+          "sha256": "ed8c0bf9d013239ed34a7bf024bdc872a369fba9aac3c6c3e32d5c9caf996929"
+        },
+        {
+          "path": "infra/04-data/mng-db/docker-compose.yml",
+          "sha256": "647204ffca12f82b81f59e4554096ae91b149bb94a9cfa8c3b2b08804fd4e077"
+        },
+        {
+          "path": "infra/04-data/neo4j/docker-compose.yml",
+          "sha256": "d14b4a6bbb0b16784483088eed48b302aaf64f191a4f2a8abd7eecd017ff520b"
+        },
+        {
+          "path": "infra/04-data/qdrant/docker-compose.yml",
+          "sha256": "2dbef9df704e9298d40213f33e28fce4c8cefa6d7fc4ea26dc14c246b8644576"
+        },
+        {
+          "path": "infra/04-data/redisinsight/docker-compose.yml",
+          "sha256": "e412758d283dde8c971019118c30e416054e40b142e13f99a6e9b61f2f12386f"
+        },
+        {
+          "path": "infra/04-data/seaweedfs/docker-compose.yml",
+          "sha256": "e10d2e3da71f1284dfaca69bd3a80fd26b2d9b6ebddad0f70f9c463251ff9437"
+        },
+        {
+          "path": "infra/05-messaging/kafka/docker-compose.yml",
+          "sha256": "66c7408901164aeec15e32289bbc418eb703ca7e21a1300019a1b4b0a8d658e2"
+        },
+        {
+          "path": "infra/06-observability/docker-compose.yml",
+          "sha256": "e3a6479fbca57e171f636145aec1b7de28f61dcc1775ba25513e6522e8750b89"
+        },
+        {
+          "path": "infra/06-observability/dozzle/docker-compose.yml",
+          "sha256": "c59242e6ef1f367d27dac7cf32cce1e380375139481475477aa28cf3aedebecc"
+        },
+        {
+          "path": "infra/07-workflow/airflow/docker-compose.yml",
+          "sha256": "188463d2c9ab49d496d80a8db6a613dc5882d02024a77fc9aaa2a20c85fff27a"
+        },
+        {
+          "path": "infra/07-workflow/n8n/docker-compose.yml",
+          "sha256": "17719f24538e4d9ec58dc0859bd89cb5a249c581c1305409080af76b15822180"
+        },
+        {
+          "path": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "sha256": "b009fc15ee6b8d6370919d91be969f2183bc2d52323e6cf0875330a80dabdc16"
+        },
+        {
+          "path": "infra/08-ai/firecrawl/docker-compose.yml",
+          "sha256": "5e5eb3a7c4152790cf4c4f6cc82b97196fc9bdcb77e0c0c27406152a4d9ccaf3"
+        },
+        {
+          "path": "infra/08-ai/mlflow/docker-compose.yml",
+          "sha256": "5417e788212925241fdb12005ee1117afcd22e1de45c4f43d0fcbb5a7b72f451"
+        },
+        {
+          "path": "infra/08-ai/ollama/docker-compose.yml",
+          "sha256": "9a4e7ecac13680d6b37db4617ea29919374e32559b5403ffa2ea56be2f12d51f"
+        },
+        {
+          "path": "infra/08-ai/searxng/docker-compose.yml",
+          "sha256": "255edbf1cc6fc5b432017d615881a72408080fe4582bebc4928083f90d6b9ecb"
+        },
+        {
+          "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "sha256": "1fad76afccf561d2092a7b88c5ac6465f2eb01a61d626fd3397e0de350d7b8a5"
+        },
+        {
+          "path": "infra/09-platform-ops/registry/docker-compose.yml",
+          "sha256": "498d608127d0cec3c8953f209ff45bac101260c83da56a3f79d274b3e546f011"
+        },
+        {
+          "path": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "sha256": "61701c93f2e2241805cfd5cb9680864277a4373551e95785513d2a5035d85c30"
+        },
+        {
+          "path": "infra/09-platform-ops/restic/docker-compose.yml",
+          "sha256": "104ed8ebc6b216d63cd94120d55a25e67588c8d37fd22ee225c47c28582f7bea"
+        },
+        {
+          "path": "infra/11-quality/conftest/docker-compose.yml",
+          "sha256": "e4f83ff4965bd09fe580bf0651b7e81ced7924e31336e59d19e4e65d2e0c7da7"
+        },
+        {
+          "path": "infra/11-quality/k6/docker-compose.yml",
+          "sha256": "a87408f58b8dcaa68f2862ae6f1dcbb0733e153263a31d50aba36069c0fae6fb"
+        },
+        {
+          "path": "infra/11-quality/mailpit/docker-compose.yml",
+          "sha256": "56c00c37d9c4688f510e135808459e41fea4169316c17ae1186537d8245b471a"
+        },
+        {
+          "path": "infra/11-quality/pact-broker/docker-compose.yml",
+          "sha256": "4b8cbc3dd32d0ec322fff6b08367ce9bed54465e60d9fa02707ec8f01f33023d"
+        },
+        {
+          "path": "infra/11-quality/wiremock/docker-compose.yml",
+          "sha256": "2db0e30ac05c10278f8d949a45cc5fdc208c54cc901cb4f6154b6775e2999445"
+        }
+      ],
+      "changed_inputs": [
+        "infra/04-data/dev-db/docker-compose.yml",
+        "infra/04-data/mng-db/docker-compose.yml",
+        "infra/08-ai/firecrawl/docker-compose.yml"
+      ],
+      "previous_service_source_bindings": [
+        {
+          "service": "dev-perf-provision",
+          "source_input_sha256": "ed8c0bf9d013239ed34a7bf024bdc872a369fba9aac3c6c3e32d5c9caf996929",
+          "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00"
+        },
+        {
+          "service": "dev-pg",
+          "source_input_sha256": "ed8c0bf9d013239ed34a7bf024bdc872a369fba9aac3c6c3e32d5c9caf996929",
+          "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00"
+        },
+        {
+          "service": "dev-pg-exporter",
+          "source_input_sha256": "ed8c0bf9d013239ed34a7bf024bdc872a369fba9aac3c6c3e32d5c9caf996929",
+          "source_refreshed_at": "2026-11-27T00:00:25+09:00"
+        },
+        {
+          "service": "dev-pg-monitor-provision",
+          "source_input_sha256": "ed8c0bf9d013239ed34a7bf024bdc872a369fba9aac3c6c3e32d5c9caf996929",
+          "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00"
+        },
+        {
+          "service": "dev-pg-windows-reader-provision",
+          "source_input_sha256": "ed8c0bf9d013239ed34a7bf024bdc872a369fba9aac3c6c3e32d5c9caf996929",
+          "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00"
+        },
+        {
+          "service": "dev-platform-provision",
+          "source_input_sha256": "ed8c0bf9d013239ed34a7bf024bdc872a369fba9aac3c6c3e32d5c9caf996929",
+          "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00"
+        },
+        {
+          "service": "dev-valkey",
+          "source_input_sha256": "ed8c0bf9d013239ed34a7bf024bdc872a369fba9aac3c6c3e32d5c9caf996929",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "dev-valkey-exporter",
+          "source_input_sha256": "ed8c0bf9d013239ed34a7bf024bdc872a369fba9aac3c6c3e32d5c9caf996929",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "firecrawl-api",
+          "source_input_sha256": "5e5eb3a7c4152790cf4c4f6cc82b97196fc9bdcb77e0c0c27406152a4d9ccaf3",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        },
+        {
+          "service": "firecrawl-egress",
+          "source_input_sha256": "5e5eb3a7c4152790cf4c4f6cc82b97196fc9bdcb77e0c0c27406152a4d9ccaf3",
+          "source_refreshed_at": "2026-11-24T16:42:44+09:00"
+        },
+        {
+          "service": "firecrawl-gate",
+          "source_input_sha256": "5e5eb3a7c4152790cf4c4f6cc82b97196fc9bdcb77e0c0c27406152a4d9ccaf3",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        },
+        {
+          "service": "firecrawl-metrics-proxy",
+          "source_input_sha256": "5e5eb3a7c4152790cf4c4f6cc82b97196fc9bdcb77e0c0c27406152a4d9ccaf3",
+          "source_refreshed_at": "2026-11-24T16:42:44+09:00"
+        },
+        {
+          "service": "firecrawl-nuq-postgres",
+          "source_input_sha256": "5e5eb3a7c4152790cf4c4f6cc82b97196fc9bdcb77e0c0c27406152a4d9ccaf3",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        },
+        {
+          "service": "firecrawl-playwright",
+          "source_input_sha256": "5e5eb3a7c4152790cf4c4f6cc82b97196fc9bdcb77e0c0c27406152a4d9ccaf3",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        },
+        {
+          "service": "firecrawl-rabbitmq",
+          "source_input_sha256": "5e5eb3a7c4152790cf4c4f6cc82b97196fc9bdcb77e0c0c27406152a4d9ccaf3",
+          "source_refreshed_at": "2026-11-24T16:42:44+09:00"
+        },
+        {
+          "service": "firecrawl-redis",
+          "source_input_sha256": "5e5eb3a7c4152790cf4c4f6cc82b97196fc9bdcb77e0c0c27406152a4d9ccaf3",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "mng-pg",
+          "source_input_sha256": "647204ffca12f82b81f59e4554096ae91b149bb94a9cfa8c3b2b08804fd4e077",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "mng-pg-exporter",
+          "source_input_sha256": "647204ffca12f82b81f59e4554096ae91b149bb94a9cfa8c3b2b08804fd4e077",
+          "source_refreshed_at": "2026-11-27T00:00:25+09:00"
+        },
+        {
+          "service": "mng-pg-init",
+          "source_input_sha256": "647204ffca12f82b81f59e4554096ae91b149bb94a9cfa8c3b2b08804fd4e077",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "mng-pg-monitor-provision",
+          "source_input_sha256": "647204ffca12f82b81f59e4554096ae91b149bb94a9cfa8c3b2b08804fd4e077",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "mng-pg-windows-reader-provision",
+          "source_input_sha256": "647204ffca12f82b81f59e4554096ae91b149bb94a9cfa8c3b2b08804fd4e077",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "mng-valkey",
+          "source_input_sha256": "647204ffca12f82b81f59e4554096ae91b149bb94a9cfa8c3b2b08804fd4e077",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "mng-valkey-exporter",
+          "source_input_sha256": "647204ffca12f82b81f59e4554096ae91b149bb94a9cfa8c3b2b08804fd4e077",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        }
+      ],
+      "meaning": "3 rows now declare a Renovate-proposed image (a full name:tag@sha256 reference of the same repository, or a locally built tag renamed to its Dockerfile base version). The digest was not verified against a registry and the signature and provenance were not verified: their target digests are UNKNOWN, review, scan and acceptance fields are NOT_RUN and the previous values are kept in previous_service_images. Include hashes and the source_input_sha256 of 23 rows were re-bound. No vendor lookup, SBOM, scan, native, deployment or recovery acceptance.",
+      "updated_services": [
+        "dev-valkey",
+        "firecrawl-redis",
+        "mng-valkey"
+      ],
+      "previous_service_images": [
+        {
+          "service": "dev-valkey",
+          "current_declared": "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742",
+          "proposed_declared": "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a",
+          "previous_fields": {
+            "target_version": "9.2.1",
+            "target_source_image": "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742",
+            "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-30T20:13:18+09:00",
+              "next_validation_due": "2026-12-07T20:13:18+09:00",
+              "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Restore prior verified image and independently restored state; tag downgrade alone cannot prove state compatibility.",
+              "service_owner_role": "Valkey/P02 owner"
+            },
+            "source_refreshed_at": "2026-11-30T20:13:18+09:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "firecrawl-redis",
+          "current_declared": "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742",
+          "proposed_declared": "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a",
+          "previous_fields": {
+            "target_version": "9.2.1",
+            "target_source_image": "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742",
+            "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-30T20:13:18+09:00",
+              "next_validation_due": "2026-12-07T20:13:18+09:00",
+              "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Restore prior verified image and independently restored state; tag downgrade alone cannot prove state compatibility.",
+              "service_owner_role": "Valkey/P02 owner"
+            },
+            "source_refreshed_at": "2026-11-30T20:13:18+09:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "mng-valkey",
+          "current_declared": "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742",
+          "proposed_declared": "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a",
+          "previous_fields": {
+            "target_version": "9.2.1",
+            "target_source_image": "valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742",
+            "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-30T20:13:18+09:00",
+              "next_validation_due": "2026-12-07T20:13:18+09:00",
+              "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Restore prior verified image and independently restored state; tag downgrade alone cannot prove state compatibility.",
+              "service_owner_role": "Valkey/P02 owner"
+            },
+            "source_refreshed_at": "2026-11-30T20:13:18+09:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        }
+      ]
     }
   ],
   "delivery_preconditions": {
