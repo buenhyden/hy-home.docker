@@ -388,8 +388,8 @@
         "n8nio/runners": "external"
       },
       "images": [
-        "hyhome/n8n:2.49.7-local",
-        "n8nio/runners:2.49.7@sha256:be8031ab2badedb7af0ceb68ea46ac5317bb941c06f97b3f0e9bc3bc2b67050e"
+        "hyhome/n8n:3.4.4-local",
+        "n8nio/runners:3.4.4@sha256:0846ef45c5d45fb24d75cc30d501c50b6d4afbbc1acbb29d3c6ae73e091e1981"
       ],
       "compose_files": [
         "infra/07-workflow/n8n/docker-compose.yml"
@@ -398,13 +398,13 @@
         {
           "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
           "images": [
-            "hyhome/n8n:2.49.7-local"
+            "hyhome/n8n:3.4.4-local"
           ]
         },
         {
           "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
           "images": [
-            "n8nio/runners:2.49.7@sha256:be8031ab2badedb7af0ceb68ea46ac5317bb941c06f97b3f0e9bc3bc2b67050e"
+            "n8nio/runners:3.4.4@sha256:0846ef45c5d45fb24d75cc30d501c50b6d4afbbc1acbb29d3c6ae73e091e1981"
           ]
         }
       ]
@@ -1782,7 +1782,7 @@
         "n8nio/n8n-sandbox-service-api": "external"
       },
       "images": [
-        "n8nio/n8n-sandbox-service-api:1.16.0@sha256:334724118cbc5235a73a69efa71cde50f85d1ac3b72c16785dd930d500d00a32"
+        "n8nio/n8n-sandbox-service-api:1.17.0@sha256:0c94af9268ae39733de2f384c2cd2b40b39f04ed2fbbcbb3db3894c23aba1f7e"
       ],
       "compose_files": [
         "infra/07-workflow/n8n/docker-compose.yml"
@@ -1791,7 +1791,7 @@
         {
           "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
           "images": [
-            "n8nio/n8n-sandbox-service-api:1.16.0@sha256:334724118cbc5235a73a69efa71cde50f85d1ac3b72c16785dd930d500d00a32"
+            "n8nio/n8n-sandbox-service-api:1.17.0@sha256:0c94af9268ae39733de2f384c2cd2b40b39f04ed2fbbcbb3db3894c23aba1f7e"
           ]
         }
       ]
@@ -1804,7 +1804,7 @@
         "n8nio/n8n-sandbox-service-runner-dind": "external"
       },
       "images": [
-        "n8nio/n8n-sandbox-service-runner-dind:1.16.0@sha256:e03ae162f9503d8c68180a1dc0539f82ba425a5d79d033e45d90f350cd6ca732"
+        "n8nio/n8n-sandbox-service-runner-dind:1.17.0@sha256:529655d68d9adc072d12c3b0d45ed5b171af515f49a6400d8cfbb9ca4872c8ed"
       ],
       "compose_files": [
         "infra/07-workflow/n8n/docker-compose.yml"
@@ -1813,7 +1813,7 @@
         {
           "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
           "images": [
-            "n8nio/n8n-sandbox-service-runner-dind:1.16.0@sha256:e03ae162f9503d8c68180a1dc0539f82ba425a5d79d033e45d90f350cd6ca732"
+            "n8nio/n8n-sandbox-service-runner-dind:1.17.0@sha256:529655d68d9adc072d12c3b0d45ed5b171af515f49a6400d8cfbb9ca4872c8ed"
           ]
         }
       ]
