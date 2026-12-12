@@ -1,13 +1,13 @@
 ---
 title: "07-Workflow Optimization Hardening Runbook"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "RUN-0054"
 parent_ids:
@@ -115,8 +115,10 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
      - Airflow의 승인된 native Keycloak SSO와 `gateway-standard-chain@file`을 복원한다. Flower에는 `gateway-standard-chain@file,sso-errors@file,sso-auth@file`을, n8n에는 `gateway-standard-chain@file`만 복원한다(n8n 자체 로그인, owner 결정 2026-11-09). 로그인·권한 검증 전 정상으로 선언하지 않는다.
    - Airflow startup race:
      - shared `mng-valkey` broker 경계와 validation evidence 확인
+     - `airflow-init`은 일회성 job이다. scheduler·dag-processor·worker·triggerer·statsd-exporter와 apiserver는 그 정상 종료(`service_completed_successfully`)를 기다리고, worker와 Flower는 추가로 `airflow-apiserver` health를 기다린다. init이 0이 아닌 코드로 끝났으면 daemon healthcheck가 아니라 init 로그와 DB/broker readiness를 먼저 확인한다. init 종료 상태는 daemon health가 아니며 daemon `healthy`는 작업 실행 성공이 아니다.
    - n8n worker/task-runner 이상:
      - healthcheck/depends_on 계약 복원
+     - 의존 순서는 `n8n`(main, `/healthz/readiness`) → `n8n-worker`(`10.250.23.2:5679/healthz`의 runner broker) → `n8n-task-runner-worker`(`localhost:5680/healthz`)다. runner가 unhealthy이면 먼저 worker health와 broker listener를, worker가 unhealthy이면 main readiness와 DB·`mng-valkey` 연결을 확인한다. main 전용 runner를 다시 추가해 우회하지 않는다.
    - n8n image drift:
      - compose custom image 설정 복원
      - 선택된 dev.Dockerfile/production Dockerfile의 non-root USER와 matching entrypoint를 복원한다. 두 entrypoint는 지원 broker 조합과 선택된 secret 파일을 검사하지만 broker 인증 성공을 증명하지 않는다; [RUN-0053](0053-n8n.md) preflight를 따른다.

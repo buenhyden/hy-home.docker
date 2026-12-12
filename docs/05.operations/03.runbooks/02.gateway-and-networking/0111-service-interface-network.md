@@ -1,13 +1,13 @@
 ---
 title: 'Service Interface Network Runbook'
-version: 0.5.0
+version: 0.6.0
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: '2026-12-05'
+updated: '2026-12-13'
 layer: operations
 artifact_id: RUN-0111
 created: '2026-11-29'
@@ -41,6 +41,8 @@ next_review_at: '2027-05-27'
 ##### Trigger
 
 서버 B가 `<서비스>.hy.home.arpa`를 LAN DNS로 풀게 하거나, `restricted-direct` LAN 포트(Loki 3100, Tempo 3200, Alloy OTLP 4317·4318·4322, mng-valkey 26379)를 서버 A 안의 소비자만 쓰게 제한할 때 쓴다. 끝나면 B는 A의 DNS에서 `hy.home.arpa` 이름만 받고, LAN의 다른 호스트는 위 포트에 새 연결을 맺지 못한다.
+
+SSO에만 의존하는 routed backend의 ingress network나 backend binding을 추가·변경·복구할 때도 아래 "SSO 전용 backend ingress 변경" 절을 쓴다.
 
 ##### Targets
 
@@ -157,6 +159,31 @@ Node 프로그램(OpenClaw, MCP client)은 시작 환경에 `NODE_EXTRA_CA_CERTS
 12단계 전에는 hosts 파일이 NRPT보다 먼저 답한다. `Resolve-DnsName`이 한 hosts 줄의 이름들을 CNAME으로 보여 주면 아직 hosts에서 온 답이다. 11단계: OpenClaw OTLP는 Alloy `otlp.openclaw` 수신 지표, blog-data는 export 조회 200과 qdrant-api 결과, MCP client는 `/mcp` 초기화로 본다. 서버 A의 Traefik 접근 로그에서 출발지 `192.168.0.22`의 해당 router 응답 코드로 함께 확인한다.
 
 13단계(수용 확인): 서버 B의 PowerShell 7에서 `infra/09-platform-ops/service-integration/b-acceptance.ps1`을 실행한다. 실제 자격 없이 routed FQDN마다 LAN DNS 응답·TLS 검증·기대 상태를, 그리고 틀린 자격·A 전용 경로·위조 전달 헤더·AAAA·재귀·직접 포트 16개를 확인하고 `N PASS, M FAIL`과 `hy-home-b-acceptance.csv`를 남긴다. 서버 A의 Traefik 접근 로그에서 같은 시각의 출발지 `192.168.0.22` 응답 코드로 대조한다.
+
+###### SSO 전용 backend ingress 변경
+<!-- core-payload-level:4 -->
+
+`sso-auth@file`만으로 보호되는 backend의 network 연결을 바꿀 때 쓴다. 자체 login·native OIDC·API
+credential이 있는 backend는 `edge_net`에 남으므로 이 절의 대상이 아니다.
+
+1. 루트 `docker-compose.yml`에 `<service>_ingress_net`을 `internal: true`와 사용하지 않은 명시
+   `10.250.<n>.0/24` subnet으로 선언한다(`10.250.0.0/24`는 예약).
+2. Traefik과 그 backend만 이 network에 붙이고 backend label에 `traefik.docker.network: <service>_ingress_net`을
+   둔다. backend를 `edge_net`에서 뗀다. backend가 자기 outbound 호출에 다른 peer가 필요하면 그 흐름만 담은
+   network를 따로 붙인다.
+3. 같은 변경에서 [GDE-0077](../../01.guides/02.gateway-and-networking/0077-ip-address-management.md)의 현재 network map과
+   `infra/09-platform-ops/service-integration/interface-policy.json`의 해당 행·flow를 갱신한다.
+4. 정적 확인: `bash scripts/validation/validate-docker-compose.sh`,
+   `python3 -m unittest tests.validation.test_compose_baseline_gates.NetworkSegmentationContractTests`,
+   `python3 scripts/validation/check-interface-policy.py`가 모두 통과한다.
+5. runtime 반영은 대상 Traefik·backend 재생성에 대한 별도 승인 뒤에만 한다. 반영 뒤 쿠키 없는 브라우저 요청이
+   Keycloak authorization endpoint로 가고 upstream 내용이 노출되지 않는지, Prometheus scrape처럼 그 backend에
+   필요한 다른 흐름이 유지되는지 확인한다.
+6. 실패하면 변경한 Compose·원장·GDE-0077 행을 직전 커밋으로 되돌리고 같은 승인 범위에서 대상만 다시 만든다.
+   network를 지우는 것은 사용 서비스가 모두 떠난 뒤 별도 승인으로 한다.
+
+Compose profile이나 read-only Docker socket mount는 보안 경계가 아니다. 경계는 peer별 network membership과
+router 인증이다.
 
 ##### Stop Conditions
 

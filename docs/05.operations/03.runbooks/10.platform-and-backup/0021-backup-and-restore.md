@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.4.0"
+version: "2.5.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-02"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "RUN-0021"
 parent_ids:
@@ -754,6 +754,12 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 command, exit status, pgBackRest backup label, Restic snapshot ID, 복원된 row
 count 또는 file hash, 소요 시간을 기록한다. key 값, dump 내용, rendered
 configuration은 절대 기록하지 않는다.
+
+원격 정리(8.5의 `forget-prune`·`prune`·`trim`과 그 하위 절의 예전 export 사본 제거)는 owner가 실행하며, 실행 날짜, 대상 snapshot 개수,
+전후 `R2 repository size`, 로컬 budget 크기, `restic-offsite check` 결과가 소유 Task에 기록될 때만 완료다.
+lock 해제 날짜가 지났거나 계획·문서가 생긴 것은 완료 증거가 아니다. 매일 실행은 아무것도 지우지 않고,
+`trim`은 로컬과 R2에 같은 날짜로 실행하며, [POL-0021](../../02.policies/10.platform-and-backup/0021-backup-and-restore.md)의 R2 상한·업로드 거부 기준과 30일 lock은
+정리를 이유로 완화하지 않는다.
 
 ##### Unverified Conditions
 

@@ -1,13 +1,13 @@
 ---
 title: "05-Messaging Optimization Hardening Operations Policy"
-version: "3.0.1"
+version: "3.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0037"
 parent_ids:
@@ -47,14 +47,20 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Authority
 <!-- core-payload-level:4 -->
 
-- Artifact: `POL-0037`; parent: `AD-0005`.
+- Artifact: `POL-0037`; parent: `REQ-0006`.
 - Runtime authority는 연결된 Compose/source file에 남는다; exact pin은
   그곳에 유지된다.
 
 ##### Applies To
 
 이 정책은 현재 optional Kafka-family 소스와 그 static hardening contract에
-적용된다.
+적용된다. HOME `messaging`은 `kafka-1`, `kafbat-ui`, `kafka-exporter`,
+`kafka-init` 네 서비스를 선택하며 REST proxy와 CDC 서비스를 선언하지 않는다.
+LAB `lab-kafka`는 `lab_kafka_net`에서 broker 3개, exporter, init, Schema
+Registry, Connect를 선언하고 HOME gateway route가 없으며, Connect에는 source
+connector가 구성되어 있지 않다. 대규모 문서 세트를 매번 새로 만들 의무는 없고,
+실질적인 메시징 변경 시 영향받는 leaf source와 이 정책·연결 Guide/Runbook만
+검증한다.
 
 ###### Exclusions
 <!-- core-payload-level:4 -->
@@ -79,7 +85,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0037-R10 | Kafbat route | 금지: forward-auth header trust | none | none |
 | POL-0037-R11 | administrative endpoint/host-published listener | 필수: 명시된 trusted boundary 안에 유지하고 host-published listener는 `127.0.0.1`에만 게시한다 | none | none |
 | POL-0037-R12 | evidence | 필수: token/client secret/record payload를 생략한다 | none | none |
-| POL-0037-R13 | 정상 broker | 필수: topic/bootstrap과 Connect internal topic의 replication factor를 1로 한다 | none | none |
+| POL-0037-R13 | 정상 broker | 필수: topic/bootstrap과 internal topic의 replication factor를 1로 한다 | none | none |
 | POL-0037-R14 | replication factor 3 | 필수: `lab-kafka`만의 topic/bootstrap contract로 한정하고 healthy LAB broker 3개를 요구한다 | none | none |
 | POL-0037-R15 | same-host replication | 금지: host availability로 취급 | none | none |
 | POL-0037-R16 | 새 workload | 필수: retention/partition/replication/capacity/producer·consumer ownership/RPO·RTO/replay source를 정의한다 | none | none |
@@ -117,11 +123,11 @@ project·network·cluster ID·data directory를 보존하며 root에 포함하�
 - Kafbat은 OIDC와 group RBAC로 native하게 인증한다. secret은 Docker
   secret으로 유지되고, local CA는 read-only로 마운트되며, route는 표준
   gateway chain을 사용한다. 이 route에서는 forward-auth header trust를
-  금지한다.
+  금지한다. Kafbat image는 tag와 digest로 고정하며 floating tag를 쓰지 않는다.
 - Administrative endpoint와 host-published listener(`127.0.0.1`에만 게시)는
   명시된 trusted boundary 안에 유지한다. evidence는 token, client secret,
   record payload를 생략해야 한다.
-- 정상 broker의 topic/bootstrap과 Connect internal topic은 replication factor
+- 정상 broker의 topic/bootstrap과 internal topic은 replication factor
   1이다. replication factor 3은 `lab-kafka`만의 topic/bootstrap contract이며
   healthy LAB broker 3개가 필요하다.
 

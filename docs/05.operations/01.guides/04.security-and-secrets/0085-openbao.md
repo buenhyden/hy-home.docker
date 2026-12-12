@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Guide"
-version: "1.0.1"
+version: "1.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0085"
 parent_ids:
@@ -98,6 +98,22 @@ Raft data, AppRole bootstrap material, 렌더링된 출력은 별도의 bind vol
 <!-- core-payload-level:4 -->
 
 정상 사용 절차는 아래 항목에 정리한다.
+
+###### Control-plane structure
+<!-- core-payload-level:4 -->
+
+현재 구조는 세 경로로 나뉜다. 사람은 Keycloak 기반 native OIDC로 OpenBao에 로그인하고,
+`openbao-agent`는 AppRole로 인증해 승인 template를 소비자 출력 volume에 렌더하며, 소비자는 그
+파일만 읽는다. 백업 경로는 인증된 Raft snapshot API(`sys/storage/raft/snapshot`,
+[`backup-snapshot.hcl`](../../../../infra/03-security/openbao/config/policies/backup-snapshot.hcl)의
+`read`)에서 보호된 운영자 custody로 간다. unseal share는 별도 경로로 다루며 snapshot에 들어가지
+않는다. snapshot은 캡처 시점의 token 상태를 담으므로 복원 뒤 복구된 root token을 다시 확인해야 한다.
+
+단일 node Raft라 HA가 아니다. OpenBao가 멈추거나 sealed이면 새 render가 멈추고 이미 렌더된
+값만 남으며, sealed 재시작에는 독립 unseal custody가 필요하다. 인증·seal·CA 실패에는 fail-closed로
+멈추고 TLS 검증을 끄지 않는다. 다중 node HA, auto-unseal, 자동 credential 생성은 현재 구성이 아니다.
+원 secret·렌더 결과·운영 비밀의 경계와 seal 재검토 조건은
+[Policy](../../02.policies/04.security-and-secrets/0085-openbao.md#topology-and-secret-layers)가 소유한다.
 
 ###### Service behavior and persistent inputs
 <!-- core-payload-level:4 -->

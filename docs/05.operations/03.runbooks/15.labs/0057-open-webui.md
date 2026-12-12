@@ -1,13 +1,13 @@
 ---
 title: "Open WebUI Runbook"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "RUN-0057"
 parent_ids:
@@ -136,6 +136,13 @@ health는 로그인·RAG의 증거가 아니다. 승인된 lease 안에서 Keycl
 LAB data root는 HOME Restic 범위 밖이다. 보존할 실험 data가 있으면 쓰기를 멈추고 LAB을 정지한 뒤
 `${LAB_DATA_DIR}/open-webui/data` 전체(SQLite·upload·로컬 vector·`.webui_secret_key`)를 같은 시점으로
 복사한다. 실행 중인 SQLite를 복사하지 않는다. 임베딩 모델을 바꾸면 재색인한다.
+
+복구는 HOME data와 겹치지 않는 별도 `LAB_DATA_DIR`(격리 data root)에서 먼저 한다. LAB을 정지한
+상태에서 같은 시점의 copy 전체(SQLite·upload·로컬 vector·`.webui_secret_key`)를 그 root의
+`open-webui/data`에 두고, 같은 LAB 전용 OIDC client
+secret으로 lease 안에서 기동한 뒤 container-internal health, 로그인, 통제된 RAG 질의를 따로
+확인한다. 확인 전에는 원래 LAB data root를 덮어쓰지 않는다. HOME volume을 LAB data root로 지정하지
+않는다.
 
 ###### HOME retirement steps
 <!-- core-payload-level:4 -->

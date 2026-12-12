@@ -1,13 +1,13 @@
 ---
 title: "Kafka Cluster LAB Usage Guide"
-version: "1.0.1"
+version: "1.1.0"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0108"
 parent_ids:
@@ -106,8 +106,11 @@ include하지 않는다. 세 broker가 한 host를 공유하므로 host 장애 �
   Schema Registry와 Connect는 이 LAB network 안에서만 도달한다. PLAINTEXT 접근은 LAB network 안에 한정한다.
 - Schema Registry와 Connect는 2026-11-10 owner 결정(ADR-0062 개정)으로 HOME `05-messaging`에서 옮겼다.
   HOME에서는 connector 0개, subject 0개였고 CDC 원천 DB `platform_dev`도 없었다. 이 LAB에는 connector,
-  원천 DB, credential, gateway route가 없어 connector 등록은 운영자 승인 단계다. 이전 Debezium
-  connector 예시, 복제 role provisioning SQL과 secret renderer는 제거했으며 Git 이력이 보존한다.
+  원천 DB, credential, gateway route가 없어 connector 등록은 운영자 승인 단계다. 현재 소스에는
+  Debezium PostgreSQL plugin을 담은 Connect image build(`labs/kafka-cluster/connect/Dockerfile`)만
+  있다. connector 정의나 예시, CDC용 복제 role provisioning SQL, Connect secret renderer는 어디에도
+  선언되어 있지 않으므로 connector를 쓰려면 그 정의, 원천 DB 권한, credential을 새로 검토하고
+  승인받아야 한다.
   Connect 상태(`_connect-*` topic)는 broker에 있고 별도 data volume이 없다.
 
 ##### Authority

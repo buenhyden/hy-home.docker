@@ -1,13 +1,13 @@
 ---
 title: "Terrakube Recovery Runbook"
-version: "3.0.0"
+version: "3.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "RUN-0069"
 parent_ids:
@@ -147,6 +147,17 @@ DB/state 롤백 없이 image만 되돌리는 것은 안전하지 않다. state �
 <!-- core-payload-level:4 -->
 
 인증 오류를 우회하거나 실제 plan/apply를 재시도하지 말고 `@buenhyden`에게 보고한다. 제한의 배경은 [Guide](../../01.guides/15.labs/0069-terrakube.md#구현과-데이터-흐름)를 따른다.
+
+###### HOME 잔존 계정·데이터·DNS 처분
+<!-- core-payload-level:4 -->
+
+현재 소스는 HOME Terrakube를 선언하지 않는다. root include, HOME Compose, gateway
+route가 없고 OpenBao secret catalog에는 `secrets/labs/terrakube/` 아래 LAB 항목만
+있다. HOME에서 이전에 만들어졌을 수 있는 PostgreSQL role과 database, `tfstate`
+bucket과 S3 identity, Keycloak client, DNS 항목은 소스로 존재가 확인되지 않는다.
+이들의 조회와 삭제는 각각 정확한 대상을 지정한 별도 승인 runtime 작업이며, LAB의
+자체 PostgreSQL·Valkey·state 디렉터리와 혼동하지 않는다. 대상이 LAB 자원인지 HOME
+잔존 자원인지 불명확하면 중단한다.
 
 ##### Stop Conditions
 

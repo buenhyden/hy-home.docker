@@ -1,13 +1,13 @@
 ---
 title: "07-Workflow Optimization Hardening Usage Guide"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0054"
 parent_ids:
@@ -81,6 +81,17 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 - Docker / Docker Compose 실행 환경
 - Traefik middleware(`gateway-standard-chain`, `sso-errors`, `sso-auth`) 준비
+
+###### 현재 실행 구조와 상태 흐름
+<!-- core-payload-level:4 -->
+
+- **Airflow**: `CeleryExecutor`를 쓴다. `airflow-apiserver`, `airflow-scheduler`, `airflow-dag-processor`, `airflow-worker`, `airflow-triggerer`, 일회성 `airflow-init`, `airflow-statsd-exporter`는 `workflow`/`workflow-airflow` profile이다. `flower`는 opt-in `airflow-flower` profile에만 속하며 `workflow`가 선택하지 않는다.
+- **n8n**: `n8n`(main), `n8n-worker`, `n8n-task-runner-worker`는 `workflow`/`workflow-n8n` profile이며 `EXECUTIONS_MODE: queue`와 `N8N_RUNNERS_MODE: external`로 동작한다. Task runner는 worker가 `n8n_worker_runner_net`의 `10.250.23.2`에 연 runner broker에만 붙고 worker healthy 이후 시작한다. main은 runner broker를 열지 않는다.
+- **별도 profile**: Assistant code sandbox(`n8n-sandbox-certs`, `n8n-sandbox-api`, `n8n-sandbox-runner-1`)는 `n8n-sandbox`, Hermes 보고서 Gateway `blog-ingestion`은 `blog-ingestion` capability profile이다. `blog-ingestion`은 `n8n_blog_ingest_net`(n8n-worker), `blog_export_net`(Traefik), `blog_ingestion_metrics_net`(Prometheus)에만 붙는다.
+- **Broker**: 두 엔진 모두 `${AIRFLOW_VALKEY_HOST:-mng-valkey}`, `${N8N_VALKEY_HOST:-mng-valkey}`로 공유 `mng-valkey`를 쓴다. Compose에는 앱별 Valkey 서비스나 `dedicated-valkey` profile이 없으며 이를 다시 만들지 않는다. OAuth2 Proxy 세션도 `mng-valkey`에 있으므로 `mng-valkey` 중단은 두 엔진의 대기 작업을 함께 멈추고 Flower 앞단 ForwardAuth의 세션 저장소에도 영향을 준다.
+- **Metadata와 복구 권위**: Airflow metadata와 Celery result backend는 `mng-pg`의 Airflow DB, n8n 실행·credential metadata는 `POSTGRES_MNG_HOSTNAME`(예시 기본값 `mng-pg`)의 n8n DB에 있다. 영속 복구 권위는 PostgreSQL metadata와 각 앱의 암호화 키(`airflow_fernet_key`, `n8n_encryption_key`)다. Valkey queue는 진행 중 작업 조율일 뿐 복구 기록이 아니다.
+- **인증 경계**: Airflow는 native Keycloak Auth Manager, n8n은 자체 로그인, Flower는 ForwardAuth를 쓴다(Step 2).
+- **목적 구분**: Airflow DAG와 n8n workflow는 사용자 제품 자동화다. agent의 native 병렬 실행과 목적이 다르므로 서로 대체하지 않는다. `n8n-sandbox`는 n8n 제품의 code sandbox이므로 agent 실행 환경이 아니라는 이유로 제거하지 않는다.
 
 ##### Authority
 

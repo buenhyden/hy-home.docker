@@ -1,13 +1,13 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.11.0"
+version: "1.12.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-12"
+updated: "2026-12-13"
 ---
 
 # Hermes 수집 전송 소스
@@ -45,7 +45,7 @@ attester는 서버 A에 남습니다(SPEC-0276 TSK-0036). Publisher는 서버 A�
 파일 기반 로컬 발행기와 영속 대기함은 직접 경로가 운영 검증될 때까지 복구 경로로
 보존합니다. Blog-data `dev` 커밋 `a6d0957ad380f179f73bdd2a60ff23792d53f7ae`의
 수집 API 계약과 합성 Fixture를 고정했고, Gateway 이미지는 원본 일일 보고서를 그대로 렌더링하는 Export(ADR-0097/ADR-0098)가 들어간
-Blog-data `dev` `8830163cb0739d24fbce6ae78d1a45091daf4aee`(attestation/2, schema 7, 보고서 Export, SPEC-0167 대기열 순번·deferral·`RESTORE_HOLD`·`route_producers`, 발송 목록과 `delivery_read` 범위, 고정 IPv4 `metrics.host`, producer `gmail`의 검토 전용 `mail` 종류, 온라인 백업 부산물 정리, 대기 중인 `mail` 후보의 최종 kept/dismissed 결정을 받는 SPEC-0175 `triage` 범위)에서 로컬 빌드합니다. 이 핀의 배포와 운영 `triage`·`read` 자격 증명, `route_producers` 변경은 소유자 승인을 기다리며, 롤백은 Gmail flow를 먼저 멈추고 설정에서 `triage` 자격 증명과 `route_producers.triage`를 뺀 뒤(이전 이미지는 `triage` 범위를 `INVALID_CONFIGURATION`으로 거부함) `593d5118550d3ba24f75aca168d89ebbc7b5e4d7` 이미지로 재생성하는 것입니다(TSK-0053). schema 6→7 전환은 첫 기동에서 한 번 일어나며 되돌릴 수 없어, 스키마 6으로 되돌리는 롤백은 전환 전 백업을 새 데이터 디렉터리에 복원하고 `95320feb8f0022c34a7080497dca50e7acc82eb6` 이미지로 띄우는 것입니다(SPEC-0276 TSK-0053). `6a341ffbd1681423ecb56d96f08485fd723f2ed1`에서 이 핀으로 바뀐 것은 설정의 `metrics.host` 검사와 두 의존성 보안 갱신뿐이고 스키마는 7 그대로라, 이 핀의 롤백은 설정에서 `metrics`를 빼고 `6a341ffbd1` 이미지로 재생성하는 것입니다(IPv4 `metrics.host`는 이전 이미지가 거부함).
+Blog-data `dev` `8830163cb0739d24fbce6ae78d1a45091daf4aee`(attestation/2, schema 7, 보고서 Export, SPEC-0167 대기열 순번·deferral·`RESTORE_HOLD`·`route_producers`, 발송 목록과 `delivery_read` 범위, 고정 IPv4 `metrics.host`, producer `gmail`의 검토 전용 `mail` 종류, 온라인 백업 부산물 정리, 대기 중인 `mail` 후보의 최종 kept/dismissed 결정을 받는 SPEC-0175 `triage` 범위)에서 로컬 빌드합니다. 이 핀은 2026-12-12부터 운영 Gateway에서 돌고 `gmail`의 `read`·`triage` 자격 증명과 `route_producers` 변경도 소유자 단계로 적용되었으며, 롤백은 Gmail flow를 먼저 멈추고 설정에서 `triage` 자격 증명과 `route_producers.triage`를 뺀 뒤(이전 이미지는 `triage` 범위를 `INVALID_CONFIGURATION`으로 거부함) `593d5118550d3ba24f75aca168d89ebbc7b5e4d7` 이미지로 재생성하는 것입니다(TSK-0053). schema 6→7 전환은 첫 기동에서 한 번 일어나며 되돌릴 수 없어, 스키마 6으로 되돌리는 롤백은 전환 전 백업을 새 데이터 디렉터리에 복원하고 `95320feb8f0022c34a7080497dca50e7acc82eb6` 이미지로 띄우는 것입니다(SPEC-0276 TSK-0053). `6a341ffbd1681423ecb56d96f08485fd723f2ed1`에서 이 핀으로 바뀐 것은 설정의 `metrics.host` 검사와 두 의존성 보안 갱신뿐이고 스키마는 7 그대로라, 이 핀의 롤백은 설정에서 `metrics`를 빼고 `6a341ffbd1` 이미지로 재생성하는 것입니다(IPv4 `metrics.host`는 이전 이미지가 거부함).
 Blog-data `main`은 이미지·배포 기준으로 쓰지 않습니다. 영속 수신 뒤에는 별도 호스트
 서명자가 Attestation을 제출하고, Windows B가 HTTPS로 Export를 가져가 ACK합니다.
 
@@ -60,7 +60,7 @@ Blog-data `main`은 이미지·배포 기준으로 쓰지 않습니다. 영속 �
 | Attestation·Export·ACK 일회용 E2E | PASS | 합성 서명·`ready` Export·Manifest/파일 해시·합성 ACK의 격리 범위다. |
 | 독립 Attester 운영 기록 | REUSE_ACCEPTED | `SPEC-0204-TSK-0022`의 날짜·대상·계정 범위에서 host Attester timer 기록을 재사용한다. 현재 재기동이나 키 변경을 뜻하지 않는다. |
 | Export 1.0 Windows ACK | REUSE_ACCEPTED | `SPEC-0204-TSK-0022`의 두 실제 ACK는 Export 1.0의 역사적 수용이다. |
-| Export 2.0 및 실제 Windows 수신 | TEST_RESIDUAL | 운영 선택은 위 Gateway 이미지, schema 6이다(TSK-0052 E11). schema 7은 격리 사본에서만 시험했다(TSK-0046). 새 항목의 Windows B 수신·ACK·예약·복원은 이번에 실행하지 않는다. |
+| Export 2.0 및 실제 Windows 수신 | TEST_RESIDUAL | 운영 Gateway는 2026-12-09부터 schema 7이며 `delivery_read` 범위와 두 발송 채널(이메일·Telegram)의 자격 증명이 적용되어 있다. 전환 전 schema 6 백업과 `95320feb` 이미지가 rollback 지점이다. 새 항목의 Windows B 수신·ACK·예약·복원은 이번에 실행하지 않는다. |
 | 서버 A 운영 배치와 실제 수집 | LIVE_APPLIED | Gateway·Attester·Webhook route가 서버 A에서 운영 중이다(TSK-0052 E11, TSK-0044 E24, TSK-0047 E07). 이전 기록은 `SPEC-0204-TSK-0022`에 보존한다. |
 
 역사적 운영 기록은 `SPEC-0204-TSK-0022`가 보존하고, 현재 P11 소스·격리 증거와
@@ -69,6 +69,17 @@ Blog-data `main`은 이미지·배포 기준으로 쓰지 않습니다. 영속 �
 위 표의 미실행 항목은 해당 검증 당시의 범위입니다. 후속 작업에는 2026-11-25의
 Export 2.0 ACK와 2026-12-05 Windows B 제출 기록이 있으며, 현재 운영 상태나 이
 변경의 배포를 증명하지는 않습니다.
+
+호스트 소유: Hermes(플러그인·프롬프트·cron)와 Blog-data Receiver·Vault는 서버 B에서 돌고,
+Gateway·Attester·n8n(Webhook·발송)·Traefik route·Alloy·Prometheus는 서버 A가 운영합니다.
+Gateway 설정과 자격 증명, Attester 서명 키 보관은 이 저장소 소유입니다. 아직 남은 인수는
+다음과 같습니다.
+
+| 항목 | 현재 상태 | 담당과 재개 조건 |
+| --- | --- | --- |
+| 서버 B 플러그인 설치 | 소스 시험만 있고 서버 B 설치 기록이 없음 | Hermes 담당이 서버 B에 설치하고 다음 자연 제출의 201·`persisted:true`를 확인 |
+| 연구 메일 발송(이메일·Telegram·원장) | schema 7·`delivery_read` 자격 증명은 적용, n8n 발송 flow는 시험만 되고 비활성 | import·원장·수신처·활성화 단계마다 @buenhyden 승인 |
+| 플러그인 소스 이전 | 이 저장소가 원본 | Hermes workspace로 옮긴 뒤 이 폴더는 Attester가 쓰는 `publisher/`만 유지 |
 
 ###### Scope
 <!-- core-payload-level:4 -->
@@ -262,7 +273,9 @@ receipt·Export·ACK는 다시 정규화하거나 해시하지 않습니다. 에
 `hermes-source-set:<receipt 집합 정본 JSON의 SHA-256>`으로 유지되며, 그 JSON 바이트는
 실행별 비공개 기록 `source-set.json`으로 남아 Source Receipt 검증과 증거를 잇습니다.
 0.3.0까지는 이 receipt 집합 JSON이 `source_text`였고, Blog-data ADR-0097은 이를 원본
-보고서로 그대로 렌더링하므로 0.4.0 설치 전에는 Gateway schema 5로 넘어가지 않습니다.
+보고서로 그대로 렌더링합니다. 운영 Gateway는 이미 schema 7이므로 0.4.0 이전 플러그인을
+이 Gateway에 다시 붙이지 않습니다. 이 계약 이전에 수집된 기존 16개 보고서는 backfill에서
+제외되어 저장된 바이트와 해시를 그대로 유지합니다.
 
 - 저장 먼저: 도구는 보고서를 검증한 뒤 cron 실행을 확인하고, Gateway 경로보다 먼저
   `~/.hermes/data/research-report-store/<job_id>-<execution_id>/`(0700)에 `report.md`
@@ -319,10 +332,10 @@ receipt·Export·ACK는 다시 정규화하거나 해시하지 않습니다. 에
   `RESEARCH_OTLP_METRICS_URL`로 바꿀 수 있으며 HTTPS 또는 loopback HTTP만 씁니다. 잠금 밖에서
   5초 제한으로 한 번만 보내고 실패는 무시합니다. textfile과 OTLP가 한 호스트에서 함께 돌면
   같은 series가 두 경로로 들어오므로 전환 기간에는 서버 A에 OTLP 토큰 파일을 두지 않습니다.
-- Rollback: 플러그인과 프롬프트를 0.3.0과 이전 블록으로 되돌립니다(아래 플러그인
-  rollback 절차). Gateway는 `bcefdc0c0b`(schema 5)로 전환되어 있으므로 0.3.0으로 되돌리기 전에 전환 전
-  schema 4 백업을 복원하고 `c05e5b88` 이미지를 다시 붙여야 하며, `c05e5b88` 이미지를
-  schema 5 DB에 붙이지 않습니다. 저장된 보고서 디렉터리는 지우지 않습니다.
+- Rollback: 플러그인과 프롬프트는 직전 0.4.x 판과 그 블록으로만 되돌립니다(아래 플러그인
+  rollback 절차). receipt JSON을 `source_text`로 보내던 0.3.0 이하로는 되돌리지 않습니다.
+  Gateway schema 되돌리기는 위 Overview의 전환 전 백업 복원 절차를 따르며, 더 높은 schema DB에
+  이전 이미지를 붙이지 않습니다. 저장된 보고서 디렉터리는 지우지 않습니다.
 
 `deploy/update-cron-prompts.sh`는 각 작업 프롬프트에 `DIRECT RESEARCH SUBMISSION`
 표지가 정확히 한 번 있어야 진행하고, 아니면 작업 ID와 개수를 출력하고 아무 작업도

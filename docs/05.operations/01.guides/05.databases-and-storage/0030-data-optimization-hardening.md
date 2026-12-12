@@ -1,13 +1,13 @@
 ---
 title: "04-Data Optimization Hardening Usage Guide"
-version: "2.1.0"
+version: "2.2.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0030"
 parent_ids:
@@ -71,6 +71,31 @@ Actual inputs and preconditions are those declared by the role payload below.
 ##### Environment
 
 이 가이드가 전제하는 구현과 환경 사실은 아래 항목에 정리한다.
+
+###### Current composition
+<!-- core-payload-level:4 -->
+
+root Compose는 `infra/04-data`의 여섯 package를 모두 include하고 profile이 선택한다.
+
+| Package | 역할 | 선택 profile |
+| --- | --- | --- |
+| `mng-db` | 서비스 metadata용 단일 PostgreSQL(`mng-pg`, 일반 PostgreSQL)과 Valkey(`mng-valkey`), provision job과 exporter | `mng`, `core`, `dev`, `local`(`mng-pg`는 `mlops`, `data-science`, `contract-testing`, `bi`에서도) |
+| `dev-db` | 개발용 단일 TimescaleDB Community PostgreSQL(`dev-pg`)과 Valkey(`dev-valkey`), 프로젝트별 DB·role·ACL | `dev-data`, `analytics-engineering`, `quality-results` |
+| `seaweedfs` | 공유 S3 저장소와 Iceberg REST catalog | `seaweedfs`, `storage`, 관측 저장 profile, `mlops`, `data-science`, `lakehouse` |
+| `qdrant` | AI 소비자용 vector 저장소 | `ai`, `ai-llm`, `qdrant` |
+| `neo4j` | 선택형 단일 node graph 저장소 | `graph` |
+| `redisinsight` | Redis/Valkey 관리 UI와 그 연결·설정 metadata | `admin`, `admin-data` |
+
+모두 한 host 위의 단일 instance이며 HA가 아니다. `mng-pg`는 Keycloak, n8n, Airflow 등 여러 HOME
+서비스의 metadata를 함께 담으므로 그 장애는 이 소비자들에 함께 영향을 준다(Grafana는 현재
+`mng-pg`에 연결되어 있지 않다). PostgreSQL HA, Valkey cluster,
+OpenSearch cluster, Cassandra, CouchDB, MongoDB는 `labs/` 아래 독립 LAB entrypoint이며 root
+`--profile '*'`에도 들어가지 않는다. Open Notebook과 SurrealDB는 2026-12-05 독립 LAB
+`labs/open-notebook`으로 옮겼다. HOME에 남은 그 data의 삭제는 이 이동과 별개로 따로 승인한다.
+Neo4j는 아직 root에 OPTIONAL로 선언되어 있으며, Pact Broker와 WireMock도 아직 root include다.
+이들의 LAB 이동 예정은 현재 구성이 아니다. RedisInsight는 자기 metadata만 소유하고 대상 엔진의
+data 백업은 각 엔진 package가 소유한다. Data가 모든 영속 파일을 소유하지는 않는다. 분석
+checkpoint, 애플리케이션 metadata, package 내부 저장소는 각 소비자에 남는다.
 
 ###### Root validation
 <!-- core-payload-level:4 -->

@@ -1,13 +1,13 @@
 ---
 title: "Kafka Usage Guide"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0036"
 parent_ids:
@@ -52,7 +52,7 @@ Kafka family를 켜거나 변경하는 운영자와 개발자. 서비스별 prof
 
 ##### Outcome
 
-이 가이드는 OPTIONAL 이벤트 스트리밍 기능인 Kafka family의 구성, 프로파일, 접근 경계를 설명한다. 정상 root는 단일 KRaft broker와 Kafbat UI, exporter, init job을 정의한다. Schema Registry와 Debezium Connect(CDC)는 2026-11-10 owner 결정(ADR-0062 개정)으로 LAB `labs/kafka-cluster`로 옮겼고, 다중 broker 학습도 독립 LAB이다.
+이 가이드는 OPTIONAL 이벤트 스트리밍 기능인 Kafka family의 구성, 프로파일, 접근 경계를 설명한다. 정상 root는 단일 KRaft broker와 Kafbat UI, exporter, init job을 정의한다. Schema Registry와 Debezium Connect(CDC)는 LAB `labs/kafka-cluster`에만 있고, 다중 broker 학습도 독립 LAB이다. HOME 메시징 broker는 Kafka 하나이며 RabbitMQ, REST proxy, HOME Schema Registry는 선언되어 있지 않다.
 
 대상 독자는 Kafka family를 켜거나 변경하는 운영자와 개발자다. 목표는 어떤 서비스가 어느 profile에서 선택되는지, 어디까지 보호되는지, 복구가 무엇을 포함하는지 확인하는 것이다. 실행 절차는 [RUN-0036](../../03.runbooks/06.messaging-and-cdc/0036-kafka.md)이 소유한다.
 
@@ -78,7 +78,8 @@ Kafka family를 켜거나 변경하는 운영자와 개발자. 서비스별 prof
 
 Kafka는 OPTIONAL 이벤트 스트리밍 기능이다. 정상 root에는 단일
 `kafka-1`만 있고, 다중 broker 학습은 독립 LAB 진입점의 `lab-kafka`
-프로파일로 분리했다. 세 LAB broker도 한 Docker host를 공유하므로 host
+프로파일로 분리했다. 정상 `kafka-1` 하나와 RF1은 broker 중복성을 제공하지
+않는다. 세 LAB broker와 RF3도 한 Docker host를 공유하므로 host
 가용성을 증명하지 않는다. 정상 서비스를 지속 실행해야 한다는 HOME consumer는
 현재 확인되지 않았다.
 
@@ -166,13 +167,12 @@ LAB `lab-kafka-init`은 RF3이다. LAB의 `LAB_KAFKA_CLUSTER_ID`는 정상
 ###### Change data capture (LAB)
 <!-- core-payload-level:4 -->
 
-CDC 경로(Debezium Connect와 Schema Registry)는 HOME에서 `labs/kafka-cluster`로 옮겼다
-([LAB 안내](../../../../labs/kafka-cluster/README.md), ADR-0062 개정 2026-11-10). 근거는 HOME에서
-Connect connector 0개, Schema Registry subject 0개, consumer group 0개, `application-logs`·`infra-events`
-메시지 0건이었고 CDC 원천 DB `platform_dev`가 없었다는 점이다. `cdc`, `messaging-schema`,
-`messaging-connect` profile은 폐기했고 `debezium-db-provision`, 커넥터 샘플(`postgres-connector.json`),
-기능 SQL과 secret renderer는 제거했다(Git 이력이 보존한다). HOME에서 CDC를 다시 쓰려면 POL-0107
-승격 또는 새 결정이 필요하며, 이때 slot·publication·topic은 새 원천에서 새로 만든다.
+CDC 경로(Debezium Connect와 Schema Registry)는 `labs/kafka-cluster`에만 있다
+([LAB 안내](../../../../labs/kafka-cluster/README.md)). HOME Kafka Compose에는 Connect·Schema Registry
+서비스와 `cdc`, `messaging-schema`, `messaging-connect` profile이 없다. Debezium DB provision job,
+커넥터 샘플, CDC용 SQL과 secret renderer도 현재 저장소에 선언되어 있지 않으며, 다시 필요하면 새로
+작성하고 승인받는다. HOME에서 CDC를 다시 쓰려면 POL-0107 승격 또는 새 결정이 필요하며, 이때
+slot·publication·topic은 새 원천에서 새로 만든다.
 
 LAB의 Connect worker에는 connector, 원천 DB, credential이 선언되어 있지 않다. 등록은 별도 승인이며
 상태별 증거는 다음과 같다.

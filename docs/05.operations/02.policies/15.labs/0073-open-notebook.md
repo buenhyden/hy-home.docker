@@ -1,13 +1,13 @@
 ---
 title: "Open Notebook LAB Operations Policy"
-version: "3.0.0"
+version: "3.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0073"
 parent_ids:
@@ -68,7 +68,7 @@ provider 자격 증명, 암호화 키가 하나의 복구 경계를 이룬다.
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
-| POL-0073-R1 | 항상 | 필수: `notebook` profile로만 선택한다 | 수동 | none |
+| POL-0073-R1 | 항상 | 필수: LAB profile `lab-open-notebook`으로만 선택한다(`notebook`은 승격 대상 profile이다) | 수동 | none |
 | POL-0073-R2 | 항상 | 금지: `admin`이 이를 선택 | 수동 | none |
 | POL-0073-R3 | 항상 | 필수: HOME 밖에 유지한다 | none | none |
 | POL-0073-R4 | upstream이 v3를 명시 지원·검증하기 전 | 금지: SurrealDB v3 이상으로의 업그레이드 | 수동 | none |
@@ -93,8 +93,24 @@ provider 자격 증명, 암호화 키가 하나의 복구 경계를 이룬다.
 | POL-0073-R23 | 저장된 모델 등록 | 필수: 지원되는 product UI/API를 사용한다 | Mechanisms의 저장된 연결·terminal embedding job·재시작 후 보존 검증 | none |
 | POL-0073-R24 | 저장된 모델·provider·embedding 기능 수용 | 금지: 환경 fallback, healthcheck, DB online 또는 디렉터리 존재를 근거로 수용 | Mechanisms의 저장된 연결·terminal embedding job·재시작 후 보존 검증 | none |
 | POL-0073-R25 | 다른 credential과 충돌하는 동명 등록 | 필수: 등록을 보존하고 거부한다 | none | none |
+| POL-0073-R26 | 항상 | 필수: SurrealDB는 host port 없이 LAB network `lab_open_notebook_net`에만 둔다 | none | none |
+| POL-0073-R27 | 항상 | 필수: LAB 전용 secret 사본(`${LAB_SECRET_DIR}/open-notebook/`)만 사용하고 root secret 값을 공유하지 않는다 | none | none |
+| POL-0073-R28 | 항상 | 금지: 이 LAB을 agent sandbox나 HOME 공용 서비스로 취급 | none | none |
 
-- `notebook`만 사용한다. `admin`은 이를 선택해서는 안 된다. HOME 밖에 유지한다.
+- LAB profile `lab-open-notebook`만 사용한다. `admin`은 이를 선택해서는 안 된다. HOME 밖에 유지한다.
+- **LAB boundary:** Open Notebook과 자체 SurrealDB는 독립 LAB
+  `labs/open-notebook/docker-compose.yml`(project `hy-home-lab-open-notebook`)이며
+  root에 포함되지 않는다. HOME network에 합류하지 않고 gateway route가 없다.
+  UI(8502)와 API(5055)는 `${LAB_HOST_BIND_IP:-127.0.0.1}`의
+  `LAB_OPEN_NOTEBOOK_HOST_PORT`/`LAB_OPEN_NOTEBOOK_API_HOST_PORT`로만 게시된다.
+  SurrealDB는 host port 없이 `lab_open_notebook_net`(Docker 이름
+  `hy-home-lab-open-notebook`)에서만 도달된다. 앱 데이터는
+  `${LAB_DATA_DIR}/open-notebook/data`(`/app/data`), DB 데이터는
+  `${LAB_DATA_DIR}/open-notebook/surrealdb`(`/mydata`) bind에 있다. 비밀번호,
+  SurrealDB 비밀번호, 암호화 키는 LAB 전용 secret 사본에서만 마운트된다.
+  provider/API egress는 별개의 승인 경계이며, Ollama endpoint
+  (`LAB_OPEN_NOTEBOOK_OLLAMA_BASE_URL`)는 필수 LAB 입력이다. 이 LAB은 agent sandbox가
+  아니다.
 - Open Notebook upstream은 SurrealDB v2를 요구한다. upstream Open Notebook이
   v3를 명시적으로 지원하고 검증하기 전까지는 SurrealDB v3 이상으로의
   업그레이드가 금지된다.
@@ -158,6 +174,7 @@ UI/앱 인증, API 경계, DB 준비 상태, 키 복호화, 하나의 합성 노
 - 승격과 제거(POL-0073): R17은 수동 검토나 승인에 의존한다; R18-R20에는 정책이 지정한 검사가 없다.
 - provider 경로(POL-0073): R21-R22은 수동 검토나 승인에 의존한다.
 - 모델 등록(POL-0073): R25에는 정책이 지정한 검사가 없다.
+- LAB 경계(POL-0073): R26-R28에는 정책이 지정한 검사가 없다.
 - Mechanisms는 UI/앱 인증, API 경계, DB 준비, 키 복호화, 합성 노트북 검증을 요구하나 명령이나 스크립트를 지정하지 않는다.
 - 백업/복구 리허설, 암호화 키 보호, 마이그레이션·자격 증명 복호화 테스트는 수행 기록 없이는 입증되지 않는다.
 - provider 접근은 별도 승인된 경우에만 검증되며, 모델 기능(저장 연결, embedding job, 재시작 후 보존)은 별도 검증이 필요하다.

@@ -1,13 +1,13 @@
 ---
 title: "Admin and Experiment Tools Hardening Usage Guide"
-version: "2.1.0"
+version: "2.2.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0074"
 parent_ids:
@@ -80,6 +80,21 @@ open-notebook, mlflow, jupyterlab)의 최적화·하드닝 변경을 재현 가�
 
 - Docker와 Docker Compose 실행 환경
 - Traefik middleware(`gateway-standard-chain`, `sso-errors`, `sso-auth`) 준비
+
+###### 도구별 흐름과 경계
+<!-- core-payload-level:4 -->
+
+네 도구의 흐름은 서로 독립이며, 한 도구의 좁은 profile을 고른다고 다른 도구의 대상이나 API 접근이
+생기지 않는다. 옛 Laboratory 통합 계층은 다시 만들지 않는다.
+
+| 도구 | 위치·선택 | 흐름 | 상태와 복구 경계 |
+| --- | --- | --- | --- |
+| Dozzle | `infra/06-observability/dozzle`, `admin`/`admin-logs` | read-only Docker socket으로 log stream을 읽는다. gateway allowlist와 native OIDC | 설정은 `/data`. socket `:ro`는 Docker API 읽기 범위를 줄이지 않는다. 설정은 운영 Docker socket 없이 복원한다 |
+| RedisInsight | `infra/04-data/redisinsight`, `admin`/`admin-data` | 운영자가 정한 Redis/Valkey 대상에 연결한다. allowlist와 ForwardAuth | `/data`는 연결·설정 metadata만 담고 `RI_ENCRYPTION_KEY`는 선언되어 있지 않다. 대상 data는 각 대상 엔진이 소유하며 따로 복구한다 |
+| Open Notebook + SurrealDB | 독립 LAB `labs/open-notebook`, `lab-open-notebook` | gateway route 없이 LAB bind 주소에만 게시하고 앱 비밀번호로 보호한다. 승인된 model/provider API를 호출한다 | 앱 data, SurrealDB(`/mydata`, host 게시 없음), 맞는 encryption key를 한 복구 지점에서 함께 복구한다. key를 잃으면 provider secret을 읽지 못할 수 있다. provider egress는 별도 인가 경계다 |
+| MLflow | `infra/08-ai/mlflow`, `mlops`/`data-science` | browser route는 ForwardAuth. 선언된 네 network의 직접 SDK 접근에는 같은 인증이 없다 | PostgreSQL metadata와 SeaweedFS artifact를 함께 복구한다 |
+
+host나 운영 daemon을 공유하는 LAB은 agent sandbox가 아니며, agent 요구만으로 LAB을 새로 만들지 않는다.
 
 ##### Authority
 

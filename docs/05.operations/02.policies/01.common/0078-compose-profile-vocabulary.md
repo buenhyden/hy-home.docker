@@ -1,13 +1,13 @@
 ---
 title: "Compose Profile Vocabulary Policy"
-version: "2.5.0"
+version: "2.6.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-10"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0078"
 created: "2026-09-04"
@@ -296,6 +296,9 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | POL-0078-R134 | 현재 선언과 목표를 읽을 때 | 필수: 2026-10-08 관찰과 구분한다 | none | none |
 | POL-0078-R135 | 서비스 퇴역 | 필수: 소비자 부재를 다시 확인한 별도 변경에서 source/문서/secret을 함께 제거한다 | 수동 | none |
 | POL-0078-R136 | Optional service disposition 표 | 금지: 이 표로 서비스를 삭제한다 | none | none |
+| POL-0078-R137 | 독립 LAB 이동이 예정된 root 서비스(Neo4j `graph`, Pact Broker `contract-testing`, WireMock `api-mock`) | 필수: `labs/<name>/`로 옮기는 각자의 변경이 들어오기 전까지 현재 root 소속과 profile로 다룬다. 문서·거버넌스 정리 변경으로 이동을 수행하거나 완료로 기록하지 않는다 | none | none |
+| POL-0078-R138 | quality 책임 구분 | 필수: `infra/11-quality`(k6, WireMock, Pact Broker, Conftest, Mailpit)는 소프트웨어 검증을, 데이터 품질 검사는 LAB `lab-lakehouse`를 담당하게 하고 두 책임을 한 profile로 합치지 않는다 | none | none |
+| POL-0078-R139 | Restic `backup` | 필수: `infra/09-platform-ops/restic`의 backup orchestration으로 유지하고, 추적된 host unit source 변경 뒤 설치된 unit 갱신은 별도 승인된 운영 handoff로 한다 | 수동 | none |
 
 `Default? = No`는 직접 service target, CLI profile, `COMPOSE_PROFILES` 활성화가
 없는 기동에서는 자동 선택되지 않는다는 뜻이다. 직접 지정한 service는 profile을
@@ -544,6 +547,13 @@ exporter는 퇴역했다(SPEC-0215).
 이 표는 서비스를 삭제하지 않는다. 퇴역은 소비자 부재를 다시 확인한 별도 변경에서
 source·문서·secret을 함께 제거한다.
 
+Neo4j, Pact Broker, WireMock의 LAB 이동은 예정 의무이며 현재 상태가 아니다. 각 이동은 `labs/<name>/`에
+들어오는 자기 변경으로만 끝나고, 그 전까지는 root include와 위 profile이 정본이다. 이동 뒤에도 HOME에
+남은 데이터의 보존·삭제는 소유자 결정 전까지 지우지 않는다. quality 책임은 나눈다:
+`infra/11-quality`는 소프트웨어 검증(k6, WireMock, Pact Broker, Conftest, Mailpit)을, 데이터 품질 검사는
+LAB `lab-lakehouse`를 맡는다. Restic은 `infra/09-platform-ops/restic`의 backup orchestration이며, 추적된
+host unit source를 바꿔도 설치된 unit 갱신은 별도 승인된 운영 handoff다.
+
 ##### Exceptions
 
 ###### Exception Conditions
@@ -606,6 +616,7 @@ category와 필수 dependency 폐포를 검사한다.
 - 선택 제약: 명명된 검사 없음 R75~R79, R82~R86, R88~R100, R102~R110; 수동 검토 R80, R81, R87, R101 (`POL-0078-` 접두)
 - LAB 수명/예산: 명명된 검사 없음 R112, R122~R124, R126~R128; 수동 검토 R120, R121, R125, R129 (`POL-0078-` 접두)
 - 서비스 disposition: 명명된 검사 없음 R131~R134, R136; 수동 검토 R135 (`POL-0078-` 접두)
+- 예정 이동·책임 구분: 명명된 검사 없음 R137, R138; 수동 검토 R139 (`POL-0078-` 접두)
 - 선택 closure 성공은 optional dependency의 앱 endpoint나 provisioning 완료를 보장하지 않고 config 성공은 무인 재기동이나 live readiness를 증명하지 않는다.
 - Overlay 분류 성공만으로 공급자 이미지/설치 dependency/DB/S3 grant/private 파일 전달/DEV·HOME 실행·복구가 검증되지는 않는다.
 - 2026-10-08 host 관찰과 비용은 그 시점 값이며 현재 상태를 보장하지 않는다.

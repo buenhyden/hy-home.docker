@@ -1,13 +1,13 @@
 ---
 title: "Application Authentication Integration Guide"
-version: "1.9.0"
+version: "1.10.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-10"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0079"
 parent_ids:
@@ -185,6 +185,32 @@ Airflow, Dozzle, Grafana, Kafbat UI, OpenBao, Gatus가 이 경로를 사용한�
 Keycloak에 이미 로그인했다면 비밀번호 입력이 생략될 수 있지만, 애플리케이션별
 callback 처리와 세션·권한 생성은 여전히 필요하다. OpenBao의 OIDC 로그인은
 게이트웨이 쿠키나 AppRole 토큰으로 대체되지 않는다.
+
+###### 현재 route별 인증 경로
+<!-- core-payload-level:4 -->
+
+Keycloak(`hy-home.realm`)이 유일한 identity source이고 프로토콜은 OIDC다. 경로는 서비스마다
+선택하며, 모든 서비스에 같은 ForwardAuth를 부과하지 않는다. 아래 분류는 현재 Compose
+router label 기준이다.
+
+| 경로 | 현재 router(Compose label) | 인증·권한 소유 |
+| --- | --- | --- |
+| Gateway ForwardAuth(`gateway-standard-chain@file,sso-errors@file,sso-auth@file`) | `alertmanager`, `alloy`, `cadvisor`, `flower`, `loki`, `mailpit-ui`, `mlflow`, `prometheus`, `pushgateway`, `pyroscope`, `qdrant`, `redisinsight`, `redisinsight-static`, `searxng`, `tempo` | OAuth2 Proxy session과 `/admins` 허용 조건; 일부 route는 allowlist를 더한다 |
+| HOME native OIDC(`gateway-standard-chain@file`만) | `airflow`(`KeycloakAuthManager`), `kafka-ui`, `grafana`, `gatus`, `openbao`, `dozzle`(`dozzle-admin-ip@docker` 추가) | 각 앱의 client·role mapping·RBAC |
+| Application login | `n8n`(`gateway-standard-chain@file`만) | n8n 자체 login |
+| 독립 LAB native OIDC | Open WebUI 등 LAB 서비스(gateway router 없음) | LAB 앱 자체 |
+
+Keycloak의 realm·user·session 상태는 `mng-pg`, OAuth2 Proxy session은 공유 `mng-valkey`에
+있다. 두 서비스는 `core`/`auth`/`dev`/`local` profile이 선택한다. Compose가 주입하는 client·cookie·DB
+secret은 `/run/secrets`의 파일로만 읽는다. OpenBao는 Keycloak group `/openbao-admins`를 OIDC role
+`home-admin`에 매핑하고, 이 role이 `hy-home-operator` policy token을 발급한다. Keycloak group과
+OpenBao role·policy는 서로 다른 객체다.
+
+장애 귀속은 다음과 같다. Keycloak이나 단일 `mng-pg`가 멈추면 Keycloak에 의존하는 신규 로그인이
+막힌다. ForwardAuth route에서 middleware label이 빠지면 그 route는 gateway 보호를 잃는다.
+Keycloak·Valkey·PostgreSQL health는 각 앱의 로그인 흐름과 따로 확인하고, 실패는 Keycloak,
+OAuth2 Proxy, 앱 중 어디의 로그인지로 구분한다. 설정이 존재한다는 사실은 인증 변경의 수용
+증거가 아니며, 앱별 실제 로그인·거부 확인은 아래 SSO Behavioural Matrix로 따로 기록한다.
 
 ###### Keycloak Client Matrix
 <!-- core-payload-level:4 -->

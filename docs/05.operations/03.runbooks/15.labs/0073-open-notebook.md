@@ -1,13 +1,13 @@
 ---
 title: "Open Notebook LAB Runbook"
-version: "3.0.0"
+version: "3.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "RUN-0073"
 parent_ids:
@@ -42,7 +42,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Trigger
 
-이 런북은 OPTIONAL Open Notebook(`open_notebook`, `surrealdb`, profile `notebook`)의 장애 진단, 백업·격리 복원, 업그레이드 절차를 다룬다. 데이터베이스와 앱 데이터, 암호화 키가 하나의 복구 세트다.
+이 런북은 OPTIONAL Open Notebook(독립 LAB `labs/open-notebook`의 `open_notebook`, `surrealdb`, LAB profile `lab-open-notebook`)의 장애 진단, 백업·격리 복원, 업그레이드 절차를 다룬다. 데이터베이스와 앱 데이터, 암호화 키가 하나의 복구 세트다.
 
 앱 또는 DB readiness 실패, 읽을 수 없는 provider key, 사라진 노트북 콘텐츠, API 노출 우려, 백업·복원, 승인된 업그레이드가 있을 때 사용한다.
 
@@ -188,12 +188,23 @@ target image를 테스트하고 content와 credential decryption을 확인한다
 
 `docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook config --quiet`로 검증하고, 두 서비스를 모두
 확인한 다음 app보다 먼저 데이터베이스를 시작한다. 애플리케이션 비밀번호와
-게이트웨이 통제를 함께 사용한다. 승인된 모델/provider endpoint와 키만 구성한다.
+LAB bind 주소 게시 경계를 함께 사용한다(gateway route 없음). 승인된 모델/provider endpoint와 키만 구성한다.
 노트북 콘텐츠, 소스 문서, embedding, provider 키는 민감 정보이다. SurrealDB는
 v2로 유지하고 v3로 업그레이드하지 않는다.
 
 백업·격리 복원과 업그레이드는 위 `Backup and isolated restore`와 `Upgrade` 절차를 따른다. 여기서는
 백업, 복원, provider 호출, 업그레이드를 실행하지 않았다.
+
+###### HOME 잔존 데이터 처분
+<!-- core-payload-level:4 -->
+
+Open Notebook과 SurrealDB가 HOME에서 실행되던 때의 데이터는 소유자가 처분을
+결정할 때까지 디스크에 남아 있다(hold). 현재 LAB은 `LAB_DATA_DIR`와
+`LAB_SECRET_DIR` 아래의 자체 데이터와 secret 사본만 마운트하고 이 HOME 데이터를
+읽지 않는다. HOME 데이터의 삭제, 보관, LAB으로의 import는 각각 별도로 승인된
+작업이며, import는 위 `Backup and isolated restore` 절차와 같은 복구 세트(SurrealDB
+export, `/app/data`, 대응하는 encryption key)로만 수행한다. 대응하는 key가 없으면
+import하지 않는다.
 
 ##### Stop Conditions
 

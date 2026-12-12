@@ -1,13 +1,13 @@
 ---
 title: "Kafka Operations Policy"
-version: "3.1.1"
+version: "3.2.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0036"
 parent_ids:
@@ -50,13 +50,15 @@ Actual inputs and preconditions are those declared by the role payload below.
 - Runtime source: [Kafka Compose](../../../../infra/05-messaging/kafka/docker-compose.yml),
   [LAB Compose](../../../../labs/kafka-cluster/docker-compose.yml), [LAB 설명](../../../../labs/kafka-cluster/README.md),
   [Connect image Dockerfile](../../../../labs/kafka-cluster/connect/Dockerfile).
-- Artifact: `POL-0036`; parent: `AD-0005`.
+- Artifact: `POL-0036`; parent: `REQ-0006`.
 - Runtime authority는 연결된 Compose/source file에 남는다; exact pin은
   그곳에 유지된다.
 
 ##### Applies To
 
-Kafka KRaft(ZooKeeper 없음)는 HOME의 유일한 messaging broker이며 RabbitMQ는 플랫폼에 없다. task-queue broker를 추가하려면 새 결정이 필요하다. 다중 broker topology는 `labs/kafka-cluster` LAB에 남으며 POL-0107 승격 전에는 HOME으로 옮기지 않는다. Kafbat UI는 `gateway-standard-chain@file`만 적용하고 native OIDC를 쓰며 image tag는 고정한다. HOME broker REST proxy는 제거되었다.
+Kafka KRaft(ZooKeeper 없음)는 HOME의 유일한 messaging broker이며 RabbitMQ는 플랫폼에 없다. task-queue broker를 추가하려면 새 결정이 필요하다. 다중 broker topology는 `labs/kafka-cluster` LAB에 남으며 POL-0107 승격 전에는 HOME으로 옮기지 않는다. Kafbat UI는 `gateway-standard-chain@file`만 적용하고 native OIDC를 쓰며 image tag는 고정한다. HOME에는 broker REST proxy와 Schema Registry가 없다. DLQ, 재처리, HA 같은 기능 확장은 현재 완료 의무가 아니며, 필요하면 policy·guide·runbook 승인을 거쳐 단계적으로 추가한다.
+
+HOME `kafka-1` 하나와 replication factor 1은 broker 중복성을 제공하지 않는다. LAB의 broker 3개와 replication factor 3은 한 Docker host를 공유하므로 host 가용성을 제공하지 않는다.
 
 Kafka-family 서비스는 OPTIONAL로 유지된다. 활성화 전에 이름이 지정된
 producer/consumer와 승인된 capacity, retention, security, recovery 계획이
@@ -148,8 +150,8 @@ producer/consumer와 승인된 capacity, retention, security, recovery 계획이
 ###### Change data capture
 <!-- core-payload-level:4 -->
 
-- Schema Registry와 Debezium Connect(CDC)는 2026-11-10 owner 결정(ADR-0062 개정)으로
-  HOME을 떠나 `labs/kafka-cluster`의 `lab-schema-registry`, `lab-kafka-connect`가 되었다.
+- Schema Registry와 Debezium Connect(CDC)는 `labs/kafka-cluster`의
+  `lab-schema-registry`, `lab-kafka-connect`로만 선언되어 있다.
   HOME에는 CDC 서비스, `cdc` profile, Debezium credential과 provisioning job이 없다.
   Kafbat은 schema registry와 Connect cluster를 설정하지 않는다.
 - LAB에서 connector를 등록, 재구성, 새 snapshot mode로 재시작, 삭제하려면

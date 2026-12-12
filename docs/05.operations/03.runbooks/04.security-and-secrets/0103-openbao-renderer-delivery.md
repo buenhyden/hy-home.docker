@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Renderer SecretID Delivery"
-version: "1.0.1"
+version: "1.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "RUN-0103"
 parent_ids:
@@ -233,6 +233,13 @@ response wrapping을 사용한다. raw `-field=secret_id` 전달과 root UID로 
 <!-- core-payload-level:4 -->
 
 `issue rc=0`, Agent `healthy`, 렌더 파일의 mode와 KV version 일치, issuance anchor `complete`를 확인한다.
+
+역할 경계를 섞지 않는다. OpenBao는 KV v2의 원 secret을 보관하고, Agent는 AppRole token을
+`/openbao/agent/token`(0600) sink에 두고 `agent.hcl`이 선택한 승인 template만
+`/openbao/out/<consumer>/`(host `${DEFAULT_SECURITY_DIR}/openbao/out`)에 렌더한다. Gateway(Traefik)는
+OpenBao UI의 외부 TLS와 라우팅만 맡으며 이 전달 경로에 관여하지 않는다. Docker health나 sink
+존재는 render 성공이 아니므로, 렌더 결과는 파일 이름·mode·KV version처럼 값을 드러내지 않는
+신호로만 확인한다.
 
 ###### Evidence
 <!-- core-payload-level:4 -->

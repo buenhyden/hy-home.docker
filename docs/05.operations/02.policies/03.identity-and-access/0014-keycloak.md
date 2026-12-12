@@ -1,13 +1,13 @@
 ---
 title: "02-Auth Keycloak Operations Policy"
-version: "2.0.2"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0014"
 parent_ids:
@@ -95,11 +95,13 @@ OAuth2 Proxy ForwardAuth는 [POL-0015](0015-oauth2-proxy.md)가 다룬다.
 | POL-0014-R24 | upgrade 전 | 필수: 복구 가능한 database backup을 확인한다 | none | none |
 | POL-0014-R25 | upgrade 전 | 필수: 격리 복제본에서 migration과 대표 OIDC 흐름을 검증한다 | none | none |
 | POL-0014-R26 | rollback | 필수: 이전 image와 이전 database를 함께 갖춘다 | none | none |
+| POL-0014-R27 | Keycloak 템플릿 변경 | 금지: stateful 특성과 현재 resource 기준선을 검토하지 않고 readonly 템플릿으로 강제 전환한다 | none | none |
 
 - **필수**:
   - `check-all-hardening.sh 02-auth` 실패 0건을 유지해야 한다.
   - readiness 실패 지속, 로그인 실패 급증, realm 설정 오류 시 런북 절차를 수행해야 한다.
-  - Keycloak은 `template-infra-high`를 사용한다.
+  - Keycloak은 `template-infra-high`를 사용한다. Keycloak은 상태를 `mng-pg`에 두는 stateful 서비스이고
+    현재 resource 기준선이 이 템플릿에 맞춰져 있으므로 readonly 템플릿으로 강제 전환하지 않는다.
   - DB 비밀은 `/run/secrets/keycloak_db_password`에서, Admin 비밀은 `KEYCLOAK_ADMIN_PASSWORD_FILE`이 가리키는 파일(기본 `/run/secrets/keycloak_admin_password`, OpenBao 소비 시 `/run/openbao/auth` 아래 Agent 출력)에서 읽어 환경 변수로 주입한다.
   - readiness healthcheck(`/health/ready`)를 유지한다.
   - 시크릿 길이/값 등 민감한 디버그 출력은 금지한다.
@@ -164,6 +166,7 @@ volume·인증서·secret 삭제는 서비스 중지와 분리된 승인 대상�
 - 허용/금지: 명명된 검사 없음 R8, R10, R11; 수동 검토 R9 (`POL-0014-` 접두)
 - 공통 통제: 명명된 검사 없음 R12~R16; 수동 검토 R17 (`POL-0014-` 접두)
 - 백업/업그레이드: 명명된 검사 없음 R18~R26 (`POL-0014-` 접두)
+- 템플릿: 명명된 검사 없음 R27 (`POL-0014-` 접두)
 - 명명된 검사는 hardening 점검과 `auth`/`core` profile 정적 렌더링뿐이다.
 
 #### Ownership

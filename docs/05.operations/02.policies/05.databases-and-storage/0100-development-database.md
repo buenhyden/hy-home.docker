@@ -1,13 +1,13 @@
 ---
 title: "Development Database Operations Policy"
-version: "1.1.1"
+version: "1.2.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0100"
 parent_ids:
@@ -96,6 +96,12 @@ queue, 기존 PGDATA와 backup chain은 이 정책으로 변경하지 않는다.
 | POL-0100-R21 | source change | 필수: Compose render(`docker compose --env-file .env.example --profile dev-data config --quiet`)와 permission regression test를 통과한다 | `docker compose --env-file .env.example --profile dev-data config --quiet`/permission regression test | none |
 | POL-0100-R22 | fresh PGDATA/repeat provision/app A/B isolation/reader write·DDL rejection/Timescale behavior/Valkey ACL/backup·restore/CDC replay/external consumer switching | 필수: runtime task에서 별도로 증명한다 | none | none |
 | POL-0100-R23 | 항상 | 금지: 정적 통과나 격리 시험을 HOME deployment/운영 recovery/data migration 증거로 사용 | none | none |
+| POL-0100-R24 | `mng-pg` | 금지: TimescaleDB extension이나 시험 raw data를 둔다(서비스 metadata 전용 일반 PostgreSQL) | none | none |
+| POL-0100-R25 | `perf_db`·프로젝트 시계열 | 필수: run·attempt·verdict·checksum 기록은 일반 relational table로 두고, hypertable은 측정 point·histogram table에만 쓴다 | none | none |
+| POL-0100-R26 | 부하 시험 지표 | 필수: 실행 중 지표는 HOME Alloy를 거쳐 Prometheus로 보내고 최종 결과만 실행 뒤 `perf_db`에 import한다 | none | none |
+| POL-0100-R27 | 폐기된 InfluxDB | 금지: 다시 구축하거나 두 번째 시계열 저장소로 둔다 | none | none |
+| POL-0100-R28 | 폐기 서비스의 잔존 data | 필수: source 제거와 별개로 확정된 대상·복구 경로·별도 승인으로만 export·삭제한다 | 수동 | none |
+| POL-0100-R29 | HOME 운영 state | 금지: 외부 프로젝트 등록이나 DEV DB 권한으로 `mng-db` 등 HOME 운영 state에 접근 권한을 준다 | none | none |
 
 - `dev-data`와 목적별 `analytics-engineering`/`cdc`/`quality-results` profile만 새 개발 엔진을 선택한다.
   HOME root profile 또는 기존 `dev` selector를 확대하지 않는다.
@@ -114,6 +120,26 @@ queue, 기존 PGDATA와 backup chain은 이 정책으로 변경하지 않는다.
 - 지표 수집은 `dev_pg_monitor`(통계·설정 읽기 전용 role)와 `devmonitor`(읽기 전용 ACL 사용자)만 쓴다. DEV exporter에 관리자 비밀을 주지 않는다.
 - secret은 Docker secret reference로만 소비한다. 값, rendered private configuration, raw
   database payload를 source evidence나 문서에 기록하지 않는다.
+
+###### Storage roles
+<!-- core-payload-level:4 -->
+
+DEV TimescaleDB는 프로젝트 시계열 이력과 `perf_db` 시험 결과의 저장소다. `mng-pg`는 서비스
+metadata용 일반 PostgreSQL로 남으며 TimescaleDB extension이나 시험 raw data를 받지 않는다. DEV
+엔진은 프로젝트 사이에 CPU와 I/O를 공유하며, 측정된 간섭이 있을 때만 별도 품질 instance를 검토하고
+부하를 MNG로 옮기지 않는다.
+
+`perf_db`의 run, attempt, verdict, checksum 기록은 일반 relational table이다. hypertable은 측정
+point·histogram table에만 쓰며 현재 `quality` schema에는 hypertable이 없다. 부하 시험의 실행 중
+지표는 run별 relay를 거쳐 HOME Alloy와 Prometheus로 가고, 최종 결과는 실행 뒤
+`quality.import_payload`로 `perf_db`에 적재한다. 같은 raw 결과를 두 저장소에 중복하지 않는다.
+
+InfluxDB는 폐기되었으며 다시 구축하지 않는다. source에서 제거된 서비스의 잔존 data export·삭제는
+source 제거와 별개이며 확정된 대상과 복구 경로, 별도 승인이 있어야 한다.
+
+외부 프로젝트는 [등록 계약](../../../../infra/09-platform-ops/project-registration/README.md)과 이
+정책의 DB·role·ACL로만 DEV 자원을 받는다. 이 권한은 `mng-db` 같은 HOME 운영 state에 미치지 않으며,
+Compose profile은 선택자일 뿐 sandbox나 host HA가 아니다.
 
 ##### Exceptions
 
@@ -152,6 +178,7 @@ SPEC-0202-TSK-0002는 합성 격리 엔진의 백업/복원과 일부 권한 거
 - backup: 자동 검사 없음(none) `POL-0100-R15`; 수동 검토/승인 `POL-0100-R16`
 - 지표/secret: 자동 검사 없음(none) `POL-0100-R17`, `POL-0100-R18`, `POL-0100-R19`, `POL-0100-R20`
 - 검증: 자동 검사 없음(none) `POL-0100-R22`, `POL-0100-R23`
+- 저장소 역할: 자동 검사 없음(none) `POL-0100-R24`, `POL-0100-R25`, `POL-0100-R26`, `POL-0100-R27`, `POL-0100-R29`; 수동 검토/승인 `POL-0100-R28`
 - 정책이 밝힌 공백: fresh PGDATA/repeat provision/app A/B isolation/reader write·DDL rejection/Timescale behavior/Valkey ACL/backup·restore/CDC replay/external consumer switching은 runtime task에서 별도 증명 전까지 미검증이다.
 - 정책이 밝힌 공백: SPEC-0202-TSK-0002는 합성 격리 엔진의 백업/복원과 일부 권한 거절만 증명한다.
 

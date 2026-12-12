@@ -1,13 +1,13 @@
 ---
 title: "PostgreSQL Cluster Health and Recovery Triage Runbook"
-version: "3.0.1"
+version: "3.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "RUN-0031"
 parent_ids:
@@ -47,6 +47,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 이 런북은 현재 compose 기준 health triage와, 아직 실행 구현이 없는 실제 HA logical backup의 필수 격리 복원 계약을 제공한다. 이번 문서 변경에서 database 명령은 실행하지 않았다.
 
 PostgreSQL HA cluster의 서비스 상태와 routing/leadership evidence를 수집하고, 승인된 상태 확인으로 범위를 좁힌다. 상태 triage는 재기동을 승인하지 않는다.
+
+failover 조건: 세 Patroni member와 세 etcd node가 같은 host에 있으므로 Patroni leader 전환은 member나 container 장애에만 의미가 있고 host 장애의 복구 경로가 아니다. etcd quorum(세 node 중 둘)이 없으면 leader를 유지하거나 선출할 수 없으므로 먼저 etcd 상태를 확인한다. 수동 switchover/failover와 DCS 변경은 이 런북이 승인하지 않으며 별도 승인 대상이다. HOME·DEV PostgreSQL은 단일 node이므로 이 절차의 대상이 아니다.
 
 - `pg-router` write/read endpoint가 응답하지 않을 때
 - `patronictl list`에서 leader/member 상태 확인이 필요할 때
