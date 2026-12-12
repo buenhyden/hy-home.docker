@@ -135,11 +135,20 @@
           "format": "native"
         },
         {
+          "path": "scripts/lib/hooks/question_ledger.py",
+          "format": "native"
+        },
+        {
           "path": "scripts/hooks/agent-event-hook.sh",
           "format": "native"
         }
       ],
-      "projections": []
+      "projections": [],
+      "value_owner": {
+        "path": ".agents/config/interaction-policy.json",
+        "format": "json",
+        "pointer": "/clarification/max_questions_per_task"
+      }
     },
     {
       "rule_id": "GOV-VOCABULARY",

@@ -358,18 +358,40 @@ if omitted:
     kept.append(f"{len(omitted)} more advisories omitted: {names}")
 system_messages = kept
 
-if not system_messages and not additional_context and not user_notices:
-    sys.exit(0)
+# Task question budget: each structured question item is reserved in the
+# task ledger before it is shown. Exhaustion or a ledger failure denies the
+# call; it is never a reason to ask in plain text. This runs last, so no later
+# check here can deny a call whose questions were already reserved.
+question_call = tool_name == "AskUserQuestion"
+if question_call:
+    try:
+        from scripts.lib.hooks.question_ledger import gateway, release
 
-# Guidance is for the model: `systemMessage` reaches only the user, so it
-# carries just the brief notice.
-output = {"hookSpecificOutput": {
-    "hookEventName": "PreToolUse",
-    "additionalContext": "\n\n".join(system_messages + additional_context + user_notices),
-}}
-if user_notices:
-    output["systemMessage"] = "\n".join(user_notices)
-print(json.dumps(output))
+        reason = gateway(project, data)
+    except Exception:
+        reason = "Question refused: the task question ledger check could not run."
+    if reason:
+        deny_policy_failure(reason)
+
+try:
+    if not system_messages and not additional_context and not user_notices:
+        sys.exit(0)
+
+    # Guidance is for the model: `systemMessage` reaches only the user, so it
+    # carries just the brief notice.
+    output = {"hookSpecificOutput": {
+        "hookEventName": "PreToolUse",
+        "additionalContext": "\n\n".join(system_messages + additional_context + user_notices),
+    }}
+    if user_notices:
+        output["systemMessage"] = "\n".join(user_notices)
+    print(json.dumps(output))
+except Exception:
+    # The hook fails, so the blocking hook keeps the question from being shown:
+    # a confirmed non-emission, the only case that frees a reservation.
+    if question_call:
+        release(project, data)
+    raise
 PY
   then
     return 0
@@ -378,6 +400,9 @@ PY
 }
 
 post_tool_use() {
+  # A structured question's answers mark its ledger items answered or unknown.
+  python3 -m scripts.lib.hooks.question_ledger hook PostToolUse \
+    <<<"$INPUT" >/dev/null 2>&1 || true
   # A non-zero exit other than 2 never reaches the model in either provider, and
   # exit 2 can replace the tool result in Codex. Report failures as context.
   local report status=0
@@ -857,6 +882,11 @@ dispatch() {
     ;;
   PostToolUse)
     post_tool_use
+    ;;
+  PostToolUseFailure)
+    # A failed question call keeps its reservation, now unknown: no refund.
+    python3 -m scripts.lib.hooks.question_ledger hook PostToolUseFailure \
+      <<<"$INPUT" >/dev/null 2>&1 || true
     ;;
   Stop)
     stop
