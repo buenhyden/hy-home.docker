@@ -1,6 +1,6 @@
 ---
 title: "D-ACCEPT Final Docker Acceptance Task"
-version: "0.9.0"
+version: "0.10.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -171,6 +171,10 @@ D-AGENT: the owner ended the Codex subscription. Of the twelve direct rows, six 
 
 D-DELIVERY, G-GMAIL: the Gateway runs blog-data `593d511855` (image `128e2b4fa89b`) since 15:04 KST; delivery and the Hermes webhook path work. Next: Hermes's early runs on the new provider and model, then the Gmail ingest credential, route and `gmail.readonly` for the first labeled mail (SPEC-0174-AC-0004).
 
+###### Gmail ingestion live (2026-12-12 17:0x KST)
+
+G-GMAIL: SPEC-0174 AC-0004 conditions met on the production Gateway (three real labelled messages received, held for review, not quarantined, no attestation, Export or delivery, no duplicate on the next run); the flow is active every 15 minutes. Open: the first scheduled run, deleting the manual test executions, and the report to blog-data.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -197,6 +201,7 @@ D-DELIVERY, G-GMAIL: the Gateway runs blog-data `593d511855` (image `128e2b4fa89
 | E07 | AC-0065 | W64 | observation | Owner decision in this session, 2026-12-12 KST | Task records | Reconciled TSK-0048 | 0 | PASS | Codex held; D-AGENT open rows reduced to three Windows Claude Code rows | true | - |
 | E08 | AC-0065 | W64 | observation | Linux .13 and Windows .22, 2026-12-12 14:4x KST | Task records | Reconciled TSK-0048 and TSK-0053 | 0 | PASS | Update table; open items keep their owners | true | - |
 | E09 | AC-0065 | W64 | observation | Linux .13, 2026-12-12 15:1x KST | Task records | Reconciled TSK-0053 | 0 | PASS | Gateway deployed; next steps keep their owners | true | - |
+| E10 | AC-0065 | W64 | observation | Live, 2026-12-12 17:0x KST | Task records | Reconciled TSK-0046 | 0 | PASS | Gmail collection live; AC-0004 report to blog-data pending | true | - |
 
 ##### Resolution Links
 
