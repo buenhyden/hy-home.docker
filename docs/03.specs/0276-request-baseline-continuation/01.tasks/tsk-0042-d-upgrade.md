@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.12.0"
+version: "0.13.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -328,6 +328,15 @@ The owner directed at 23:5x KST that the three v20 T02 candidates be adopted now
 - Records: review round `sec01_fresh_review_20261211_owner_exception` in `release-lookups.json`; the ledger rows are re-bound (`ledger_rebind --accept-image-updates`) and aligned to the round; the MLflow local-tag review names 3.18.1 on both sides; `sync-tech-stack-versions.sh --write` moved the local tag.
 - Apply (live, separate step): Grafana with a `grafana-data` volume copy, MLflow with a `pg_dump` of its database, registry in the W2/W1b window with the window script's pin moved from 3.1.3 to 3.1.4.
 
+###### 2026-12-12 apply: W2/W1b and the owner-exception images
+
+The 04:35 window did not run: this session was waiting on an owner question until 07:33 KST, inside the 06:30–08:00 freeze agreed with blog-data. The owner moved it to 08:00 ("08:00 직후 바로"). The window script's time gate became 08:00–12:00 and its registry pin moved from 3.1.3 to 3.1.4 so that one recreate covers W1b and the exception (the script keeps its per-service volume copy, health wait and stop-on-failure).
+
+- Grafana 13.4.0 (2026-12-12 00:24–00:43 KST): the full volume copy stalled at 62–68 % host I/O pressure (a `docker run` copy container was never created in 7 min; a `docker cp` of the stopped container reached 639 MB in 5 min), so `grafana.db` alone was copied (14.8 MB, `PRAGMA integrity_check` ok; the partial full copy is kept as such). Two overlapping `compose up` calls raced (one reported a name conflict); one recreate won, no stray container remains, Grafana is healthy on 13.4.0.
+- MLflow 3.18.1 (08:05–08:10): `pg_dump -Fc mlflow` (158 KB, 71 table-data entries), image `hy-home/mlflow:3.18.1-local` built, recreated, healthy, `mlflow --version` 3.18.1, no error or migration line.
+- W2/W1b (08:10–08:55, `DONE all`): kafka-exporter v1.12.0; registry 3.1.2 → 3.1.4 (volume copy 4.2 GB); pyroscope 2.4.4 → 2.5.1; qdrant v1.20.2 → v1.20.3; loki 3.7.10 → 3.7.11; dev-pg TimescaleDB 2.32.1 → 2.32.2 with `ALTER EXTENSION timescaledb UPDATE` in `postgres` and `template1`. All six healthy. Copies under `~/.local/state/hy-home/w2w1b-20261211/`, Grafana and MLflow copies under `~/.local/state/hy-home/upgrade-1212/`.
+- The three owner-exception records (grafana, registry, mlflow) are consumed by these applies. The registry runtime no longer carries 3.1.2, so the four high advisories that affect 3.1.2 and earlier are closed at runtime.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -395,6 +404,7 @@ The owner directed at 23:5x KST that the three v20 T02 candidates be adopted now
 | E41 | AC-0057 | W56 | automated | Branch `feat/ci-python-3.14.11`; `actions/python-versions` manifest, 2026-12-11 KST | Python 3.12 (.venv) unittest, gh api | `python -m unittest tests.lib.gate.test_github_workflow_contract tests.lib.gate.test_ci_gate_evidence`; `versions-manifest.json` entry 3.14.11 | 0 | PASS | 94 tests OK after the other-patch case was corrected (it produced no change from 3.14.11 and failed once); 3.14.11 Linux x64 for Ubuntu 22.04, 24.04 and 26.04 | true | - |
 | E42 | AC-0057 | W56 | automated | Branch `feat/owner-exception-image-updates`; candidate and exception records per service | Python 3.12 | `python -m scripts.lib.supply_chain.release_age_gate --candidate <svc>` with and without `--exception <svc>` for grafana, registry, mlflow | 0 | PASS | Each WAIT without the exception and PASS with it; eligible_after 2026-12-15T15:30:18Z, 2026-12-16T20:38:39Z, 2026-12-16T06:47:15Z | true | - |
 | E43 | AC-0057 | W56 | automated | Same branch | Python 3.12 (.venv) unittest, shell | `python -m unittest discover -s tests/lib/supply_chain -t .`; `python -m unittest tests.validation.test_service_runtime_compatibility`; `bash scripts/validation/validate-docker-compose.sh`; `bash scripts/operations/sync-tech-stack-versions.sh --check` | 0 | PASS | 127 OK (four advisory-coverage failures before the review round and the MLflow assessment version were added); 27 OK; Compose valid; tech-stack in sync | true | - |
+| E44 | AC-0057 | W56 | observation | Linux .13, 2026-12-12 00:24–08:55 KST, owner-directed apply | docker, Compose, pg_dump, sqlite3 | Grafana `grafana.db` copy and recreate; MLflow `pg_dump` and build; `w2w1b-apply.sh all`; `docker inspect` image, state and health per service | 0 | PASS | Grafana 13.4.0, MLflow 3.18.1, kafka-exporter v1.12.0, registry 3.1.4, pyroscope 2.5.1, qdrant v1.20.3, loki 3.7.11, dev-pg TimescaleDB 2.32.2, all healthy; exceptions consumed | true | - |
 
 ##### Resolution Links
 

@@ -1,6 +1,6 @@
 ---
 title: "D-STORAGE Dataset Placement Task"
-version: "0.9.1"
+version: "0.10.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -172,6 +172,10 @@ Read-only (E20). Devices: `sda` Crucial CT275MX300 (SSD, SATA), `sdb` Toshiba DT
 - Next window: the same collector (version 3, `scripts/operations/storage-write-rate.py collect`) takes t0 once the W2/W1b recreates have actually finished, and t1 at least 24 h later. The 2026-12-11 04:35 window was missed (TSK-0042), so the plan is the 2026-12-12 04:35 KST window and t0 is set by the recorded apply, never by the plan; it is labelled a v4 window but no collector version 4 exists. Only the 14 DEFER rows and the services recreated by W2/W1b, the D-TUNE recreates (TSK-0045 E18) and `/tmp` are compared; the 56 KEEP rows are not remeasured.
 - SMART for the rated-TBW check (`rated-tbw-bytes` 80000000000000 for the 275 GB MX300) needs sudo and is owner-run with t1. A future t1 is not recorded as observed.
 
+###### v3 t0 after the W2/W1b apply (2026-12-12)
+
+`python3 scripts/operations/storage-write-rate.py collect ~/.local/state/hy-home/storage-write-rate/2026-12-12-v3 t0` at 08:57 KST, after the six W2/W1b services and the Grafana and MLflow updates settled. t1 follows 24 h later; the stage-2 placement review uses this pair.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -212,6 +216,7 @@ Read-only (E20). Devices: `sda` Crucial CT275MX300 (SSD, SATA), `sdb` Toshiba DT
 | E19 | AC-0045 | W44 | observation | HOME, 2026-12-10 21:00–22:00 KST | journalctl, systemd-analyze, du, findmnt, docker (isolated node-exporter runs) | `journalctl --disk-usage`; journal line sources for one hour; isolated node-exporter with and without `--collector.processes`; `findmnt /tmp`; `systemctl is-enabled tmp.mount`; `df -h /` | 0 | PASS | as in the V18-F03 section; `/tmp` tmpfs 6 GiB enabled and active; SSD 103 GB used | true | - |
 | E20 | AC-0045 | W44 | observation | Linux .13, 2026-12-11 03:20 KST, read-only | lsblk, findmnt, df -i, free, `/proc/pressure`, docker info, systemctl | Devices; `/tmp` mount and inodes; memory, swap and I/O pressure; Docker data root; `tmp.mount` state | 0 | PASS | SSD `sda` CT275MX300, HDD `sdb` DT01ACA300; `/tmp` tmpfs 6 GiB enabled, 76 MB used; memory pressure 0, swap 5.3 of 8 GiB; I/O some 12 % and full 8.4 %. No snapshot taken: the next t0 follows the W2/W1b recreates | true | - |
 | E21 | AC-0045 | W44 | observation | Linux .13, 2026-12-11 KST, read-only | findmnt, df, df -i, free, `/proc/pressure/memory`, systemctl | `findmnt /tmp`; `df -h /tmp`; `df -i /tmp`; `free -m`; `systemctl is-enabled tmp.mount`; `systemctl is-active tmp.mount` | 0 | PASS | `/tmp` tmpfs 6 GiB, 3 % used, 2 % of 1,048,576 inodes; enabled and active; memory pressure 0; swap 5.2 of 8 GiB in use, recorded for the next window, not acted on; no data move (all rows KEEP or DEFER) | true | - |
+| E22 | AC-0045 | W44 | observation | Linux .13, 2026-12-12 08:57 KST | `storage-write-rate.py` collector v3 | `collect …/2026-12-12-v3 t0` | 0 | PASS | t0 written (diskstats, cgroup devices and write bytes, receipt); t1 due 2026-12-13 about 09:00 KST | true | - |
 
 ##### Resolution Links
 
