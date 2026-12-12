@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.23.0"
+version: "0.24.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -241,6 +241,10 @@ A full `HYHOME_INTEGRATION=1` run of the search-tools suite failed three `Search
 
 After the freeze, 08:00:39–08:04:33 KST: `docker compose up -d --no-deps --no-build` for `n8n`, then `n8n-worker` (same image `538c405bf152`). Config hashes moved from `4c5555…`/`dddb17…` to the expected `286bd0…`/`b899bc…`. Hermes webhook POST 403 and GET 404 with TLS verified from server A; from server B (192.168.0.22) the owner's POST reached the `hermes-blog-ingestion-webhook@file` router and n8n answered 403 (Windows `curl.exe` needed `--ssl-no-revoke`: Schannel cannot check revocation for the mkcert certificate, `CRYPT_E_NO_REVOCATION_CHECK`). HermesBlogIngest executions 0, Gateway reports 91 before and after, 4/12 active, `activeVersionId` unchanged. From inside n8n the three gate hosts now answer (SearXNG 200, Firecrawl and Crawl4AI 404 at `/`), where before they failed on the CA and on name resolution. `searxng-gate` was restarted at 08:04:46 and loaded the `n8n` share (4/15). The owner had ruled out a rollback; none was needed. Search-tool runs and publication follow the owner's editor tests.
 
+###### Owner decision: Gmail keeps the blog-data design (2026-12-12)
+
+Asked whether labeled Gmail mail should stay inside n8n instead, the owner first chose n8n-only and then, the same day, chose the original design: labeled mail goes to the blog-data Gateway as producer `gmail`, review-pending only, never signed, exported or delivered automatically. The n8n-only redesign was stopped before any file changed. The production prerequisites therefore stand: the Gateway image with the `mail` kind (blog-data, owner approval), a Gmail ingest credential with `route_producers.ingest` += `gmail`, the B-CONTRACT mail wire version (`source_ref`, idempotency key, cleaned-text hash), and the `gmail.readonly` OAuth credential in n8n.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -353,6 +357,7 @@ After the freeze, 08:00:39–08:04:33 KST: `docker compose up -d --no-deps --no-
 | E86 | AC-0060 | W59 | observation | Gate probes from host and from the running n8n container, 2026-12-11 KST | curl, node fetch | unauthenticated and wrong-Bearer POST to each gate; `fetch` of each gate host inside `n8n` | 0 | PASS | Gates 401/401 (Firecrawl, Crawl4AI), SearXNG 302; from n8n: CA failure and two EAI_AGAIN, so the n8n recreate is required | true | - |
 | E87 | AC-0060 | W59 | automated | Linux .13, throwaway containers, 2026-12-11 KST | python unittest | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_search_tools.SearchBudgetSql`; `…IsolatedImport`; `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_general_mail`; `python -m unittest tests.validation.test_n8n_research_mail tests.validation.test_n8n_search_tools` | 0 | PASS | Before the fix the budget class failed 3 of 4 on a missing socket; after it 4 of 4 OK in 265 s; import OK alone in 310 s; general-mail suite 15 of 15 OK in 708 s (it had failed in the first run too); unit suites 73 OK | true | - |
 | E88 | AC-0060 | W59 | observation | Linux .13 and Windows .22, 2026-12-12 08:00–08:07 KST | Compose, curl, psql, node fetch, Traefik access log | recreate; webhook POST and GET; execution, workflow and Gateway counts; `fetch` of three gate hosts from `n8n`; `docker restart searxng-gate` | 0 | PASS | Hashes 286bd0…/b899bc…; webhook 403 from A and B; counts unchanged; gates reachable; n8n share 4/15 loaded | true | - |
+| E89 | AC-0060 | W59 | observation | Owner answers in this session, 2026-12-12 KST | n/a | Owner decision | 0 | PASS | Gmail stays on the blog-data Gateway design; n8n-only redesign withdrawn with no change; prerequisites unchanged | true | - |
 
 ##### Resolution Links
 
