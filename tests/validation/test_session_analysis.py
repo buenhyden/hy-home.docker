@@ -578,26 +578,6 @@ class AnalysisTests(unittest.TestCase):
         with self.assertRaises(analysis.SchedulerError):
             self.install(self.directory.parent / "other", primary=False)
 
-
-def _foreign_store(path: Path) -> str:
-    """A database another product owns (a Wiki table); returns its digest."""
-    import hashlib
-    import sqlite3
-
-    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    connection = sqlite3.connect(path)
-    connection.execute("CREATE TABLE wiki_docs (id INTEGER PRIMARY KEY, body TEXT)")
-    connection.execute("INSERT INTO wiki_docs VALUES (1, 'kept')")
-    connection.commit()
-    connection.close()
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def _digest(path: Path) -> str:
-    import hashlib
-
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
     # D04 retention: min(created+90, decided+30, earliest source), every path.
     def set(self, **columns) -> None:
         store = analysis.connect(self.directory)
@@ -690,6 +670,26 @@ def _digest(path: Path) -> str:
         batch = analysis.read_capture(self.directory, 0, 100)
         self.assertEqual(3, len(batch["events"]))
         self.assertEqual([], batch["history"])
+
+
+def _foreign_store(path: Path) -> str:
+    """A database another product owns (a Wiki table); returns its digest."""
+    import hashlib
+    import sqlite3
+
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    connection = sqlite3.connect(path)
+    connection.execute("CREATE TABLE wiki_docs (id INTEGER PRIMARY KEY, body TEXT)")
+    connection.execute("INSERT INTO wiki_docs VALUES (1, 'kept')")
+    connection.commit()
+    connection.close()
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _digest(path: Path) -> str:
+    import hashlib
+
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 class StorePurposeTests(unittest.TestCase):
