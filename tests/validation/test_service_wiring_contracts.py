@@ -330,11 +330,12 @@ class BlogIngestionGatewayTests(unittest.TestCase):
         gateway = merged["services"]["blog-ingestion"]
         # Built locally from a reviewed Blog-data commit; never pulled.
         self.assertRegex(gateway["image"], r"^hy-home/blog-ingestion:[0-9a-f]{40}$")
-        # Blog-data dev 593d511855: schema 7 unchanged (delivery list for the
-        # research-mail flows, IPv4 metrics.host, TSK-0053) plus the review-only
-        # `mail` kind for producer gmail and cleanup of online-backup leftovers.
+        # Blog-data dev 8830163cb0: schema 7 unchanged (delivery list for the
+        # research-mail flows, IPv4 metrics.host, TSK-0053, the review-only
+        # `mail` kind for producer gmail) plus the SPEC-0175 `triage` scope
+        # for a final kept/dismissed decision on a pending mail candidate.
         self.assertEqual(
-            "hy-home/blog-ingestion:593d5118550d3ba24f75aca168d89ebbc7b5e4d7",
+            "hy-home/blog-ingestion:8830163cb0739d24fbce6ae78d1a45091daf4aee",
             gateway["image"],
         )
         self.assertEqual("never", gateway["pull_policy"])
