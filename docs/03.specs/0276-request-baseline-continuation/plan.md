@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.71.0
+version: 0.72.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -132,6 +132,7 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W66 | A01-RECONCILE (6.1.0): execution baseline, exclusions, obligations, refs for A12, `.workspace` migration, step order | W64 | TSK-0057 | `01.tasks/tsk-0057-a01-reconcile-610.md`, `.gitignore` | AC-0067 | C-67 |
 | W67 | A02-DOCUMENTS (6.1.0): promotion into operations owners, `docs/00.workspace` rows, naming plan, references disposition, template comparison | W66 | TSK-0058 | `01.tasks/tsk-0058-a02-documents-610.md`, `docs/05.operations/**`, `docs/00.workspace/**`, `tests/lib/document_governance/test_references.py` | AC-0068 | C-68 |
 | W68 | A02A-SSOT-CONTRACT (6.1.0): core 1.1.1, ownership registry 1.0.1 and validator, Git-history quotation retirement | W67 | TSK-0059 | `01.tasks/tsk-0059-a02a-ssot-contract-610.md`, `docs/99.templates/**`, `scripts/lib/document_governance/**`, `tests/lib/document_governance/**`, `docs/05.operations/**`, `docs/00.workspace/**` | AC-0069 | C-69 |
+| W69 | A02B (6.1.0, owner addition): ten templates, folder prefixes, archive and references reset, four checks | W68 | TSK-0060 | `01.tasks/tsk-0060-a02b-architecture-archive-610.md`, `docs/99.templates/**`, `scripts/lib/document_governance/**`, `tests/lib/document_governance/**`, `tests/validation/lifecycle/test_occupancy.py`, `docs/02.architecture/` READMEs and guide, `docs/98.archive/README.md`, documentation protocol | AC-0070 | C-70 |
 
 ##### Dependency Edges
 
