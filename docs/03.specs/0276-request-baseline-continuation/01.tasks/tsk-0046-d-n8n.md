@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.28.0"
+version: "0.29.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -267,6 +267,10 @@ Owner steps after #1661: a Gateway credential for producer `gmail` with scope `i
 
 First manual runs found no mail (`resultSizeEstimate` 0 for all four labels; the test mail was not yet labelled), then 3 labelled messages that were rejected `sender_not_allowed`: the owner had allowlisted the receiving address, not the senders. A helper that registers a sender only when its hash matches a rejected message's From fixed the allowlist to the 3 senders (2 non-sender rows removed by the owner); the owner deleted the 3 `rejected` rows (`DELETE 3`) so they could be claimed again. Run 591 (17:00:53 KST): 3 rows `persisted`; Gateway reports 91 to 94, each `producer=gmail`, `report_kind=mail`, `job_id` `gmail-label-news` (2) and `gmail-label-business-idea` (1), `quarantined=0`, one `pending` candidate each, and 0 attestations, Exports, deliveries and deferrals. Run 592 (17:02:26): reports stayed 94, the ledger rows unchanged. The owner activated the flow at 17:03 KST (10 of 13 active). Only hashes, lengths and masked sender domains were read; no subject, body or address. The manual executions 579 onward keep the fetched messages in n8n execution data until they are deleted.
 
+###### Gmail acceptance and follow-up (2026-12-12)
+
+First scheduled run 599 (17:18:35 KST, trigger): success, all four labels `COMPLETE`, no new mail, reports still 94 (3 Gmail). Owner-approved deletion of the editor test executions of the Gmail flow (579, 580, 581, 585, 586, 587, 591, 592; 8 rows with their data and metadata by cascade, 0 orphans): they held the fetched messages. The flow saves no success data (`saveDataSuccessExecution: none`), and run 599 stored 1,213 bytes with no message payload or header, so scheduled runs keep no mail; an editor run does, and its execution is deleted the same way after use. blog-data replied that the owner accepted SPEC-0174 AC-0001 to AC-0004 (blog-data TSK-0001 EV-0010, EV-0011). Mail candidates stay `pending` by design: no review or Capture credential exists in this deployment, `route_producers.read` stays `hermes` only, and the Gateway has no candidate expiry; hy-home.docker does not edit them and watches the nightly backup counts for unusual growth. Delivery cursor check for blog-data: email and Telegram `last_seq` are both `1796826739011`, the highest `seq` of the Gateway's 74 backfilled deliveries, so only a later sequence can be sent; the delivery ledger is empty. A per-label, exact-domain sender allowlist (blog-data's conditions: DMARC alignment, DKIM where possible, hashed, reported for the first days) is open as an owner decision.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -384,6 +388,7 @@ First manual runs found no mail (`resultSizeEstimate` 0 for all four labels; the
 | E91 | AC-0060 | W59 | observation | Linux .13 n8n, owner editor runs and CLI publish, 2026-12-12 12:19–13:05 KST | psql, gate and Traefik logs, n8n CLI | general-mail ledger state; `publish:workflow`; `import:workflow` with carried bindings; gate `consumer=n8n` lines per run | 0 | PASS | General mail sent once and not repeated, then active; search tools pass at all three gates and are published; 9/12 active | true | - |
 | E92 | AC-0060 | W59 | automated | Branch `fix/gmail-mail-kind-payload`; deployed Gateway image `hy-home/blog-ingestion:593d511855…` (`128e2b4fa89b`) | Python 3.12 (.venv) unittest, docker | `python -m unittest tests.validation.test_n8n_research_mail`; `HYHOME_INTEGRATION=1 … GatewayContract` | 0 | PASS | 57 OK (13 integration skipped in the plain run); payload `mail` with identity v2 keys; missing identity refused; Gateway 201 persisted then 200 duplicate, same ID. The full integration run (63 tests, 38 min under host IO pressure) failed 3: `LedgerSql` because the claim now also returns `identity_sha256` (expectation updated to the identity v2 digests), and `GatewayContract` and `GmailCandidateSql` once each; rerun of the three classes on the fix: 3 OK. The two one-off failures are not reproduced and stay recorded as such | true | - |
 | E93 | AC-0060 | W59 | observation | Live n8n and Gateway, 2026-12-12 15:55–17:04 KST, owner-run steps | psql, docker, node:sqlite (read only) | Gateway route and scope read without hashes; credential bindings; ledger states; report rows by id; downstream tables | 0 | PASS | 3 Gmail mail reports pending review, not quarantined, not signed, exported or delivered; resend run created none; flow active | true | - |
+| E94 | AC-0060 | W59 | observation | Live n8n, research_mail and Gateway, 2026-12-12 17:18–17:50 KST | psql, node:sqlite (read only); owner-approved DELETE | Scheduled run status and cursors; execution delete with cascade check; stored data size and markers; channel cursors against Gateway deliveries | 0 | PASS | Scheduled run clean; 8 test executions deleted, 0 orphans; scheduled runs keep no mail; cursors equal the backfill maximum | true | - |
 
 ##### Resolution Links
 
