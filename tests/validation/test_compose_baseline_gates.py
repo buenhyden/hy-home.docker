@@ -6066,8 +6066,14 @@ class RouteAuthContractTests(unittest.TestCase):
             "middlewares"
         ]
         self.assertEqual(
-            ["req-rate-limit", "req-retry", "req-circuit-breaker"],
+            ["req-rate-limit", "req-retry", "req-circuit-breaker", "strip-forwarded"],
             middlewares["gateway-standard-chain"]["chain"]["middlewares"],
+        )
+        # TSK-0056 (owner 2026-12-12): Traefik replaces X-Forwarded-For but passes
+        # a client's RFC 7239 Forwarded header on; an empty value removes it.
+        self.assertEqual(
+            {"headers": {"customRequestHeaders": {"Forwarded": ""}}},
+            middlewares["strip-forwarded"],
         )
         limit = middlewares["req-rate-limit"]["rateLimit"]
         self.assertEqual(
@@ -6079,7 +6085,7 @@ class RouteAuthContractTests(unittest.TestCase):
         # A non-idempotent machine POST keeps the same peer limiter without
         # req-retry (SPEC-0276 TSK-0032).
         self.assertEqual(
-            ["req-rate-limit"],
+            ["req-rate-limit", "strip-forwarded"],
             middlewares["gateway-machine-chain"]["chain"]["middlewares"],
         )
         chains = {"gateway-standard-chain@file", "gateway-machine-chain@file"}

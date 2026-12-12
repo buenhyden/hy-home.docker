@@ -1,6 +1,6 @@
 ---
 title: "01-Gateway Traefik Operations Policy"
-version: "2.4.0"
+version: "2.5.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -76,7 +76,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0013-R5 | `req-rate-limit` | 필수: `average=100`/`period=1s`/`burst=200`을 사용한다 | none | none |
 | POL-0013-R6 | `req-rate-limit` | 필수: 출발지를 TCP peer(`ipStrategy.depth=0`)로 구분한다 | none | none |
 | POL-0013-R7 | `req-rate-limit` | 금지: 클라이언트가 보낸 헤더를 출발지로 쓴다 | none | none |
-| POL-0013-R8 | middlewares가 있는 모든 라우터 | 필수: `gateway-standard-chain@file`을 거친다(SSO 라우터는 그 뒤에 `sso-errors@file`, `sso-auth@file`을 직접 나열한다). 비멱등 기계 POST 라우터(`crawl4ai-api`)와 분류된 503을 그대로 돌려줘야 하는 gate 라우터(`searxng-api`)는 같은 `req-rate-limit`만 담고 `req-retry`·`req-circuit-breaker`가 없는 `gateway-machine-chain@file`을 거친다 | `test_every_router_chain_rate_limits_by_peer_address` | none |
+| POL-0013-R8 | middlewares가 있는 모든 라우터 | 필수: `gateway-standard-chain@file`을 거친다(SSO 라우터는 그 뒤에 `sso-errors@file`, `sso-auth@file`을 직접 나열한다). 비멱등 기계 POST 라우터(`crawl4ai-api`)와 분류된 503을 그대로 돌려줘야 하는 gate 라우터(`searxng-api`)는 같은 `req-rate-limit`과 `strip-forwarded`만 담고 `req-retry`·`req-circuit-breaker`가 없는 `gateway-machine-chain@file`을 거친다. 두 체인 모두 클라이언트가 보낸 RFC 7239 `Forwarded` 헤더를 지운다 | `test_every_router_chain_rate_limits_by_peer_address` | none |
 | POL-0013-R9 | `req-retry` | 필수: `attempts=2`/`initialInterval=100ms`를 사용한다 | none | none |
 | POL-0013-R10 | `req-circuit-breaker` | 필수: `NetworkErrorRatio() > 0.30`을 사용한다 | none | none |
 | POL-0013-R11 | Traefik 서비스 | 필수: readonly 템플릿(`template-infra-readonly-med`)을 사용한다 | none | none |
@@ -113,8 +113,10 @@ Actual inputs and preconditions are those declared by the role payload below.
     TCP peer(`ipStrategy.depth=0`)로 구분한다. 클라이언트가 보낸 헤더를 출발지로 쓰지 않는다.
   - middlewares가 있는 모든 라우터는 `gateway-standard-chain@file`을 거쳐야 한다.
     SSO 라우터는 그 뒤에 `sso-errors@file`과 `sso-auth@file`을 직접 나열한다. 다만 비멱등 기계 POST 라우터는 Traefik이
-    접수된 요청을 다시 보내지 않도록 `req-rate-limit`만 담은 `gateway-machine-chain@file`을
+    접수된 요청을 다시 보내지 않도록 `req-rate-limit`과 `strip-forwarded`만 담은 `gateway-machine-chain@file`을
     쓴다(`crawl4ai-api`, SPEC-0276 TSK-0032).
+  - 두 체인의 `strip-forwarded`는 클라이언트가 보낸 RFC 7239 `Forwarded` 헤더를 지운다. Traefik은
+    `X-Forwarded-For`는 바꾸지만 `Forwarded`는 그대로 넘기므로, 어떤 backend도 위조된 값을 받지 않게 한다(SPEC-0276 TSK-0056).
   - `req-retry`는 `attempts=2`, `initialInterval=100ms`를 사용한다.
   - `req-circuit-breaker`는 `NetworkErrorRatio() > 0.30`을 사용한다.
   - Traefik 서비스는 readonly 템플릿(`template-infra-readonly-med`)을 사용한다.
