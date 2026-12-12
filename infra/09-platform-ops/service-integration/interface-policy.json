@@ -2730,7 +2730,7 @@
    "operations": {
     "health": "Gateway healthcheck, BlogIngestionMetricsDown/Missing, HermesResearchNoResultToday",
     "owner": "hy-home.docker operators; blog-data for the contract",
-    "revision": "Gateway image sha256:631b9f377a2d (blog-data b964d3142e)"
+    "revision": "Gateway image sha256:128e2b4fa89b (blog-data 593d511855)"
    }
   },
   {

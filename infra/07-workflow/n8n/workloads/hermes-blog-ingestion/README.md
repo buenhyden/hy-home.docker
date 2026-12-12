@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.10.0"
+version: "1.10.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -45,7 +45,7 @@ attester는 서버 A에 남습니다(SPEC-0276 TSK-0036). Publisher는 서버 A�
 파일 기반 로컬 발행기와 영속 대기함은 직접 경로가 운영 검증될 때까지 복구 경로로
 보존합니다. Blog-data `dev` 커밋 `a6d0957ad380f179f73bdd2a60ff23792d53f7ae`의
 수집 API 계약과 합성 Fixture를 고정했고, Gateway 이미지는 원본 일일 보고서를 그대로 렌더링하는 Export(ADR-0097/ADR-0098)가 들어간
-Blog-data `dev` `b964d3142e2ed50558ec89a0d02cc401c06dc4fb`(attestation/2, schema 7, 보고서 Export, SPEC-0167 대기열 순번·deferral·`RESTORE_HOLD`·`route_producers`, 발송 목록과 `delivery_read` 범위, 고정 IPv4 `metrics.host`)에서 로컬 빌드합니다. schema 6→7 전환은 첫 기동에서 한 번 일어나며 되돌릴 수 없어, 스키마 6으로 되돌리는 롤백은 전환 전 백업을 새 데이터 디렉터리에 복원하고 `95320feb8f0022c34a7080497dca50e7acc82eb6` 이미지로 띄우는 것입니다(SPEC-0276 TSK-0053). `6a341ffbd1681423ecb56d96f08485fd723f2ed1`에서 이 핀으로 바뀐 것은 설정의 `metrics.host` 검사와 두 의존성 보안 갱신뿐이고 스키마는 7 그대로라, 이 핀의 롤백은 설정에서 `metrics`를 빼고 `6a341ffbd1` 이미지로 재생성하는 것입니다(IPv4 `metrics.host`는 이전 이미지가 거부함).
+Blog-data `dev` `593d5118550d3ba24f75aca168d89ebbc7b5e4d7`(attestation/2, schema 7, 보고서 Export, SPEC-0167 대기열 순번·deferral·`RESTORE_HOLD`·`route_producers`, 발송 목록과 `delivery_read` 범위, 고정 IPv4 `metrics.host`, producer `gmail`의 검토 전용 `mail` 종류, 온라인 백업 부산물 정리)에서 로컬 빌드합니다. schema 6→7 전환은 첫 기동에서 한 번 일어나며 되돌릴 수 없어, 스키마 6으로 되돌리는 롤백은 전환 전 백업을 새 데이터 디렉터리에 복원하고 `95320feb8f0022c34a7080497dca50e7acc82eb6` 이미지로 띄우는 것입니다(SPEC-0276 TSK-0053). `6a341ffbd1681423ecb56d96f08485fd723f2ed1`에서 이 핀으로 바뀐 것은 설정의 `metrics.host` 검사와 두 의존성 보안 갱신뿐이고 스키마는 7 그대로라, 이 핀의 롤백은 설정에서 `metrics`를 빼고 `6a341ffbd1` 이미지로 재생성하는 것입니다(IPv4 `metrics.host`는 이전 이미지가 거부함).
 Blog-data `main`은 이미지·배포 기준으로 쓰지 않습니다. 영속 수신 뒤에는 별도 호스트
 서명자가 Attestation을 제출하고, Windows B가 HTTPS로 Export를 가져가 ACK합니다.
 

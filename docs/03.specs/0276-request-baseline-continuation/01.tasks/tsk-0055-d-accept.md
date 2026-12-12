@@ -1,6 +1,6 @@
 ---
 title: "D-ACCEPT Final Docker Acceptance Task"
-version: "0.7.0"
+version: "0.8.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -159,6 +159,14 @@ Changes since the interim table; rows not named here are unchanged.
 
 D-AGENT: the owner ended the Codex subscription. Of the twelve direct rows, six pass (Linux Claude Code, Linux Codex), three Windows Codex rows are DEFERRED by the owner, and three Windows Claude Code rows remain open; the four n8n rows stay deferred.
 
+###### v20 acceptance update (2026-12-12 14:4x KST)
+
+| Prompt | Now |
+| --- | --- |
+| D-AGENT | Direct rows closed: 9 PASS (Linux Claude Code, Linux Codex, Windows Claude Code), 3 DEFERRED (Windows Codex, owner hold); n8n 4 rows deferred |
+| D-CLIENT | The 2026-12-12 runs hit the Google provider's 429; the owner changed the Hermes provider and model. First proof is Hermes's early runs after the Gateway deployment |
+| D-DELIVERY, G-GMAIL | Gateway `593d511855` image built and pinned (TSK-0053); the owner-approved recreate follows an online backup; Gmail ingest credential, route and `gmail.readonly` come after |
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -183,6 +191,7 @@ D-AGENT: the owner ended the Codex subscription. Of the twelve direct rows, six 
 | E05 | AC-0065 | W64 | observation | Linux .13, 2026-12-12 13:0x KST | Task records | Reconciled TSK-0042 and TSK-0046 after the n8n acceptance | 0 | PASS | Update table; open items keep their owners | true | - |
 | E06 | AC-0065 | W64 | observation | Linux .13 and Windows .22, 2026-12-12 13:1x–13:4x KST | gate and Traefik logs, Gateway read-only | Codex rows; token-bearing webhook test from B; Gateway count | 0 | PASS | Update table; open items keep their owners | true | - |
 | E07 | AC-0065 | W64 | observation | Owner decision in this session, 2026-12-12 KST | Task records | Reconciled TSK-0048 | 0 | PASS | Codex held; D-AGENT open rows reduced to three Windows Claude Code rows | true | - |
+| E08 | AC-0065 | W64 | observation | Linux .13 and Windows .22, 2026-12-12 14:4x KST | Task records | Reconciled TSK-0048 and TSK-0053 | 0 | PASS | Update table; open items keep their owners | true | - |
 
 ##### Resolution Links
 

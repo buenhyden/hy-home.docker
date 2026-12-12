@@ -502,7 +502,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-infra-readonly-med
-    image: hy-home/blog-ingestion:b964d3142e2ed50558ec89a0d02cc401c06dc4fb
+    image: hy-home/blog-ingestion:593d5118550d3ba24f75aca168d89ebbc7b5e4d7
     pull_policy: never
     container_name: blog-ingestion
     # Own reservation: peak 0.117 CPU / 66 MiB, above its template's other members;
