@@ -53,7 +53,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const s = $input.first().json;\n// A failed search stops here with its typed reason; it is never read as \"0 results\".\nif (s.outcome !== 'SUCCEEDED') throw new Error(`search ${s.outcome} ${s.diagnostic_id ?? ''}`.trim());\nconst max = Math.min(Math.max(Number($('Called By Workflow').first().json.max_urls ?? 3) || 3, 1), 3);\nconst seen = new Set();\nconst urls = [];\nfor (const r of s.results) {\n  try {\n    const p = new URL(r.url);\n    if (!['http:', 'https:'].includes(p.protocol) || seen.has(p.hostname)) continue;\n    seen.add(p.hostname);\n    urls.push(r.url);\n  } catch (e) { continue; }\n  if (urls.length >= max) break;\n}\nreturn urls.map((url) => ({ json: { url } }));\n"
+        "jsCode": "const s = $input.first().json;\n// A failed search stops here with its typed reason; it is never read as \"0 results\".\nif (s.outcome !== 'SUCCEEDED') throw new Error(`search ${s.outcome} ${s.diagnostic_id ?? ''}`.trim());\nconst max = Math.min(Math.max(Number($('Called By Workflow').first().json.max_urls ?? 3) || 3, 1), 3);\nconst seen = new Set();\nconst urls = [];\nfor (const r of s.results) {\n  try {\n    const p = parseUrl(r.url);\n    if (!p) continue;\n    if (!['http:', 'https:'].includes(p.protocol) || seen.has(p.hostname)) continue;\n    seen.add(p.hostname);\n    urls.push(r.url);\n  } catch (e) { continue; }\n  if (urls.length >= max) break;\n}\nreturn urls.map((url) => ({ json: { url } }));\n"
       },
       "name": "Pick URLs",
       "type": "n8n-nodes-base.code",

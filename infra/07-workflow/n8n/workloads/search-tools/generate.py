@@ -289,10 +289,20 @@ def classify(f, name, provider, y=0):
 
 
 PUBLIC_URL = r"""
+// The n8n 3.4.4 task-runner sandbox has no URL global (new URL throws there),
+// so the authority part is parsed here; anything this cannot read is refused.
+const parseUrl = (u) => {
+  const s = String(u ?? '');
+  const m = /^([a-z][a-z0-9+.-]*):\/\/(?:([^/?#@\s]*)@)?(\[[^\]/?#\s]*\]|[^:/?#@\s]*)(?::([0-9]*))?(?:[/?#][^\s]*)?$/i.exec(s);
+  if (!m) return null;
+  const [user = '', pass = ''] = (m[2] ?? '').split(':');
+  return { protocol: `${m[1].toLowerCase()}:`, username: user, password: pass, hostname: m[3].toLowerCase(), port: m[4] ?? '' };
+};
 const BLOCKED = ['.arpa', '.local', '.internal', '.localhost', '.home', '.lan'];
 const pub = (u) => {
   const s = String(u ?? '').trim();
-  let p; try { p = new URL(s); } catch (e) { throw new Error('invalid URL'); }
+  const p = parseUrl(s);
+  if (!p) throw new Error('invalid URL');
   const h = p.hostname.toLowerCase();
   if (!['http:', 'https:'].includes(p.protocol) || s.length > 2048 || p.username || p.password
       || (p.port && !['80', '443'].includes(p.port)) || !h.includes('.') || h.startsWith('[')
@@ -686,7 +696,8 @@ const seen = new Set();
 const urls = [];
 for (const r of s.results) {
   try {
-    const p = new URL(r.url);
+    const p = parseUrl(r.url);
+    if (!p) continue;
     if (!['http:', 'https:'].includes(p.protocol) || seen.has(p.hostname)) continue;
     seen.add(p.hostname);
     urls.push(r.url);

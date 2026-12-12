@@ -123,6 +123,35 @@ class Generated(unittest.TestCase):
                 )
 
 
+class RunnerSandbox(unittest.TestCase):
+    """The n8n 3.4.4 task runner has no URL global; node here does (2026-12-12)."""
+
+    def test_no_code_node_uses_the_url_global(self):
+        for name in FLOWS:
+            for n in load(name)["nodes"]:
+                with self.subTest(flow=name, node=n["name"]):
+                    self.assertNotIn("new URL(", n["parameters"].get("jsCode", ""))
+
+    def test_url_checks_work_without_the_url_global(self):
+        js = (
+            "const URL = undefined;\n"
+            + node("crawl4ai-collect", "Validate URLs")["parameters"]["jsCode"]
+        )
+        out = run_js(js, {"urls": ["https://example.com/"]})
+        self.assertEqual([{"urls": ["https://example.com/"]}], out)
+        for bad in (
+            "http://localhost/",
+            "https://user:pw@example.com/",
+            "https://example.com:8080/",
+            "nope",
+        ):
+            with (
+                self.subTest(url=bad),
+                self.assertRaises(subprocess.CalledProcessError),
+            ):
+                run_js(js, {"urls": [bad]})
+
+
 class PolicyContract(unittest.TestCase):
     """Values come from search-provider-policy 1.1.0, never a second copy."""
 

@@ -385,9 +385,19 @@ const redact = (s) => s
   .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g, '[email]')
   .replace(/(?<![\w+])(?:\+\d{1,3}[ .-]?)?(?:\(\d{2,4}\)[ .-]?|\d{2,4}[ .-])\d{3,4}[ .-]\d{4}(?!\w)/g, '[phone]');
 const LOCAL = /(^|\.)(localhost|local|internal|arpa|home|lan|corp|intranet)$/i;
+// The n8n 3.4.4 task-runner sandbox has no URL global (new URL throws there),
+// so the authority part is parsed here; anything this cannot read is refused.
+const parseUrl = (u) => {
+  const s = String(u ?? '');
+  const m = /^([a-z][a-z0-9+.-]*):\/\/(?:([^/?#@\s]*)@)?(\[[^\]/?#\s]*\]|[^:/?#@\s]*)(?::([0-9]*))?(?:[/?#][^\s]*)?$/i.exec(s);
+  if (!m) return null;
+  const [user = '', pass = ''] = (m[2] ?? '').split(':');
+  return { protocol: `${m[1].toLowerCase()}:`, username: user, password: pass, hostname: m[3].toLowerCase(), port: m[4] ?? '' };
+};
 const publicUrl = (u) => {
   try {
-    const x = new URL(u);
+    const x = parseUrl(u);
+    if (!x) return false;
     return x.protocol === 'https:' && !x.username && !x.password && (x.port === '' || x.port === '443')
       && /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(x.hostname) && !LOCAL.test(x.hostname) && u.length <= 2048;
   } catch {
@@ -892,9 +902,18 @@ const started = Date.parse($('Every 10 Minutes').first().json.timestamp ?? '');
 const late = Number.isFinite(started) && Date.now() - started > START_LIMIT_S * 1000;
 const JOBS = { '6eabd835f969': '뉴스', '25674fbc0bf3': 'DevOps', '8d0925bc571d': '사업 아이디어' };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+// The n8n 3.4.4 task-runner sandbox has no URL global (new URL throws there),
+// so the authority part is parsed here; anything this cannot read is refused.
+const parseUrl = (u) => {
+  const s = String(u ?? '');
+  const m = /^([a-z][a-z0-9+.-]*):\/\/(?:([^/?#@\s]*)@)?(\[[^\]/?#\s]*\]|[^:/?#@\s]*)(?::([0-9]*))?(?:[/?#][^\s]*)?$/i.exec(s);
+  if (!m) return null;
+  const [user = '', pass = ''] = (m[2] ?? '').split(':');
+  return { protocol: `${m[1].toLowerCase()}:`, username: user, password: pass, hostname: m[3].toLowerCase(), port: m[4] ?? '' };
+};
 const httpsUrl = (u) => {
   try {
-    return typeof u === 'string' && new URL(u).protocol === 'https:' && u.length <= 2048;
+    return typeof u === 'string' && parseUrl(u)?.protocol === 'https:' && u.length <= 2048;
   } catch {
     return false;
   }
