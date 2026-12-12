@@ -63,6 +63,69 @@ class EnvelopeTests(unittest.TestCase):
         # No recognised path: the shared parser refuses an edit without target.
         self.assertEqual(("Edit", {}), (unknown["tool_name"], unknown["tool_input"]))
 
+    def test_multi_replace_keeps_every_chunk(self) -> None:
+        envelope = adapter.to_envelope(
+            "PreToolUse",
+            json.dumps(
+                tool(
+                    "multi_replace_file_content",
+                    TargetFile="a.md",
+                    ReplacementChunks=[
+                        {"TargetContent": "x", "ReplacementContent": "one"},
+                        {"TargetContent": "y", "ReplacementContent": "two"},
+                    ],
+                )
+            ),
+        )
+        self.assertEqual(
+            (
+                "Edit",
+                {
+                    "file_path": "a.md",
+                    "edits": [{"new_string": "one"}, {"new_string": "two"}],
+                },
+            ),
+            (envelope["tool_name"], envelope["tool_input"]),
+        )
+
+    def test_run_command_cwd_is_what_the_guards_see(self) -> None:
+        envelope = adapter.to_envelope(
+            "PreToolUse",
+            json.dumps(tool("run_command", CommandLine="ls", Cwd="docs/../infra")),
+        )
+        self.assertEqual(str(ROOT / "infra"), envelope["cwd"])
+        absolute = adapter.to_envelope(
+            "PreToolUse", json.dumps(tool("run_command", CommandLine="ls", Cwd="/x"))
+        )
+        self.assertEqual("/x", absolute["cwd"])
+
+    def test_unknown_tools_and_arguments_are_refused(self) -> None:
+        for payload in (
+            tool("call_mcp_tool", path="a.md"),
+            tool("mcp_files_write", content="x"),
+            tool("generate_image", prompt="x"),
+            tool("run_command", CommandLine="ls", Cwd=7),
+            tool("run_command", CommandLine="ls", Cwd=""),
+            tool("run_command", CommandLine="ls", Env={"GIT_DIR": "/x"}),
+            tool("multi_replace_file_content", TargetFile="a.md"),
+            tool(
+                "multi_replace_file_content",
+                TargetFile="a.md",
+                ReplacementChunks=[{"TargetContent": "x"}],
+            ),
+        ):
+            with (
+                self.subTest(payload=payload["toolCall"]),
+                self.assertRaises(adapter.NativePayloadError),
+            ):
+                adapter.to_envelope("PreToolUse", json.dumps(payload))
+        self.assertEqual(
+            "ask_question",
+            adapter.to_envelope("PreToolUse", json.dumps(tool("ask_question")))[
+                "tool_name"
+            ],
+        )
+
     def test_decoy_paths_and_bad_shapes_are_refused(self) -> None:
         for payload in (
             tool("write_file", TargetFile="a.md", path="b.md"),
@@ -204,6 +267,67 @@ class DispatcherTests(unittest.TestCase):
         )
         self.assertEqual("deny", result["decision"])
         self.assertLessEqual(set(result), ALLOWED_KEYS)
+
+    def test_multi_replace_without_a_brief_and_unknown_tools_are_denied(
+        self,
+    ) -> None:
+        for payload in (
+            tool(
+                "multi_replace_file_content",
+                TargetFile="tests/agy-probe.txt",
+                ReplacementChunks=[{"TargetContent": "", "ReplacementContent": "x"}],
+            ),
+            tool("call_mcp_tool", ServerName="files", ToolName="write"),
+        ):
+            with self.subTest(payload=payload["toolCall"]["name"]):
+                result = self.run_hook("PreToolUse", payload)
+                self.assertEqual("deny", result["decision"])
+
+    def test_push_is_judged_in_the_command_cwd(self) -> None:
+        # The session cwd sits on a feature branch; only `Cwd` names `main`.
+        with tempfile.TemporaryDirectory() as directory:
+            repos = {}
+            for branch in ("main", "feature"):
+                repo = Path(directory) / branch
+                subprocess.run(
+                    ["git", "init", "-q", "-b", branch, str(repo)],
+                    check=True,
+                    timeout=30,
+                )
+                subprocess.run(
+                    [
+                        "git",
+                        "-C",
+                        str(repo),
+                        "-c",
+                        "user.name=t",
+                        "-c",
+                        "user.email=t@example.invalid",
+                        "commit",
+                        "-q",
+                        "--allow-empty",
+                        "--no-verify",
+                        "-m",
+                        "x",
+                    ],
+                    check=True,
+                    timeout=30,
+                )
+                repos[branch] = str(repo)
+            push = "git " + "push origin HEAD"
+            results = {
+                target: self.run_hook(
+                    "PreToolUse",
+                    {
+                        **tool("run_command", CommandLine=push, Cwd=repos[target]),
+                        "cwd": repos[session],
+                    },
+                )
+                for session, target in (("feature", "main"), ("main", "feature"))
+            }
+        self.assertEqual("deny", results["main"]["decision"])
+        self.assertIn("`main`", results["main"]["reason"])
+        self.assertEqual({"decision": "allow"}, results["feature"])
 
     def test_invalid_or_gemini_cli_input_is_denied(self) -> None:
         for payload in (

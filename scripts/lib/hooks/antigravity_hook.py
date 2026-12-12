@@ -16,6 +16,7 @@ the next hook and the native permission policy. The adapter never answers
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -30,6 +31,23 @@ WRITE_TOOLS = {
     "replace_file_content": "Edit",
 }
 READ_TOOLS = frozenset({"read_file", "view_file"})
+MULTI_EDIT_TOOLS = frozenset({"multi_replace_file_content"})
+# Documented tools that write no repository file. Any other tool name, an MCP
+# call included, is refused: a tool this adapter cannot read is not allowed.
+NON_WRITING_TOOLS = frozenset(
+    {
+        "ask_question",
+        "invoke_subagent",
+        "list_resources",
+        "manage_subagents",
+        "read_resource",
+        "search_web",
+        "send_message",
+    }
+)
+RUN_COMMAND_KEYS = frozenset(
+    {"CommandLine", "Cwd", "SafeToAutoRun", "WaitMsBeforeAsync"}
+)
 # ponytail: argument names of the file tools are not documented; these are the
 # legacy names plus plain forms. An unknown key leaves the edit without a
 # target, which the shared parser refuses.
@@ -59,9 +77,37 @@ def _single(args: dict, keys: tuple[str, ...], field: str) -> str | None:
     return values[0] if values else None
 
 
+def _command_cwd(args: dict, cwd: str) -> str:
+    """The directory the command runs in, which the push and path guards see."""
+    if "Cwd" not in args:
+        return cwd
+    value = args["Cwd"]
+    if not isinstance(value, str) or not value or "\0" in value:
+        raise NativePayloadError("Antigravity run_command Cwd is malformed")
+    return os.path.normpath(os.path.join(cwd, value))
+
+
 def _tool(name: str, args: dict) -> tuple[str, dict]:
     if name == "run_command":
+        unknown = set(args) - RUN_COMMAND_KEYS
+        if unknown:
+            # An unread argument could change where or how the command runs.
+            raise NativePayloadError(
+                f"Antigravity run_command argument is not recognised: {sorted(unknown)[0]}"
+            )
         return "Bash", {"command": _string(args.get("CommandLine"), "CommandLine")}
+    if name in MULTI_EDIT_TOOLS:
+        path = _single(args, PATH_KEYS, "path")
+        chunks = args.get("ReplacementChunks")
+        if not path or not isinstance(chunks, list) or not chunks:
+            raise NativePayloadError(f"Antigravity {name} input is not recognised")
+        edits = []
+        for chunk in chunks:
+            text = chunk.get("ReplacementContent") if isinstance(chunk, dict) else None
+            if not isinstance(text, str):
+                raise NativePayloadError(f"Antigravity {name} chunk is malformed")
+            edits.append({"new_string": text})
+        return "Edit", {"file_path": path, "edits": edits}
     if name in WRITE_TOOLS:
         path = _single(args, PATH_KEYS, "path")
         text = _single(args, TEXT_KEYS, "content") or ""
@@ -69,7 +115,9 @@ def _tool(name: str, args: dict) -> tuple[str, dict]:
     if name in READ_TOOLS:
         path = _single(args, PATH_KEYS, "path")
         return "Read", ({"file_path": path} if path else {})
-    return name, args
+    if name in NON_WRITING_TOOLS:
+        return name, args
+    raise NativePayloadError(f"Antigravity tool {name} is not recognised")
 
 
 def to_envelope(event: str, raw: str) -> dict[str, object]:
@@ -99,9 +147,10 @@ def to_envelope(event: str, raw: str) -> dict[str, object]:
         if not isinstance(call, dict) or not isinstance(call.get("args"), dict):
             raise NativePayloadError("Antigravity payload toolCall is missing")
         envelope["tool_use_id"] = _string(call.get("id"), "toolCall.id")
-        envelope["tool_name"], envelope["tool_input"] = _tool(
-            _string(call.get("name"), "toolCall.name"), call["args"]
-        )
+        name = _string(call.get("name"), "toolCall.name")
+        envelope["tool_name"], envelope["tool_input"] = _tool(name, call["args"])
+        if name == "run_command":
+            envelope["cwd"] = _command_cwd(call["args"], cwd)
     return envelope
 
 
