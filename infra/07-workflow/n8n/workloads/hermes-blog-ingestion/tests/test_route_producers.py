@@ -25,6 +25,17 @@ REPO = WORKLOAD.parents[4]
 MAP = json.loads((WORKLOAD / "deploy" / "route-producers.json").read_text())
 DYNAMIC = REPO / "infra" / "01-gateway" / "traefik" / "dynamic" / "blog-export.yml"
 SCOPES = ("ingest", "read", "attest", "export_read", "export_ack")
+# The live route_producers: Hermes on every Hermes route, gmail on ingest
+# (SPEC-0174) and on read and triage for the operator (SPEC-0175), owner 2026-12-12.
+LIVE = {
+    "ingest": ["hermes", "gmail"],
+    "read": ["hermes", "gmail"],
+    "attest": ["hermes"],
+    "export_read": ["hermes"],
+    "export_ack": ["hermes"],
+    "delivery_read": ["hermes"],
+    "triage": ["gmail"],
+}
 BLOGDATA = os.environ.get("HYHOME_BLOGDATA_ROOT")
 
 
@@ -42,13 +53,15 @@ class RouteMapTest(unittest.TestCase):
             if route["status"] == "active" and route["router"].startswith("blog-"):
                 self.assertIn(route["router"], routers, route["router"])
 
-    def test_every_scope_admits_hermes_only_and_the_publisher_is_off(self):
-        # Owner 2026-12-09 (SPEC-0276 TSK-0053): ingest is Hermes only; the
-        # Publisher stays off until its own approval, route and credential.
+    def test_scopes_match_the_live_setting_and_the_publisher_is_off(self):
+        # Owner 2026-12-09 (SPEC-0276 TSK-0053): the Publisher stays off until
+        # its own approval, route and credential. gmail never signs, exports,
+        # ACKs or reads deliveries.
         allowed = MAP["gateway_route_producers"]
-        self.assertEqual(set(SCOPES), set(allowed))
-        for scope, producers in allowed.items():
-            self.assertEqual(["hermes"], producers, scope)
+        self.assertEqual(LIVE, allowed)
+        for scope in ("attest", "export_read", "export_ack", "delivery_read"):
+            self.assertNotIn("gmail", allowed[scope], scope)
+        self.assertTrue(all("publisher" not in p for p in allowed.values()))
         for route in MAP["routes"]:
             if route["status"] == "active":
                 self.assertIn(
@@ -109,7 +122,11 @@ class OfflineCrossProducerTest(unittest.TestCase):
                     "host": "127.0.0.1",
                     "port": 0,
                     "credentials": credentials,
-                    "route_producers": MAP["gateway_route_producers"],
+                    # The Hermes scopes this test exercises (95320feb has no
+                    # delivery_read or triage scope).
+                    "route_producers": {
+                        k: MAP["gateway_route_producers"][k] for k in SCOPES
+                    },
                 }
             )
         )
