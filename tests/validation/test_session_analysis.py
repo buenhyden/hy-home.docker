@@ -598,6 +598,99 @@ def _digest(path: Path) -> str:
 
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
+    # D04 retention: min(created+90, decided+30, earliest source), every path.
+    def set(self, **columns) -> None:
+        store = analysis.connect(self.directory)
+        try:
+            for column, value in columns.items():
+                store.execute(f"UPDATE candidates SET {column}=?", (value,))
+        finally:
+            store.close()
+
+    def at(self, days: float) -> str:
+        return analysis.stamp(analysis.now() + dt.timedelta(days=days))
+
+    def test_a_pending_candidate_at_its_source_expiry_is_never_listed_or_decided(
+        self,
+    ):
+        self.repeated()
+        self.run_once()
+        (found,) = self.repeats()
+        self.set(source_expires_at=self.at(0))  # now >= expiry is expired
+        self.assertEqual([], self.repeats(everything=True))
+        with self.assertRaises(LookupError):
+            analysis.decide(self.directory, found["candidate_id"], "accepted", "o")
+
+    def test_an_expired_accepted_candidate_is_never_linked_promoted_or_retried(
+        self,
+    ):
+        memory, connection, writer = self.memory_store()
+
+        def refuse(request):
+            raise analysis.PromotionError("exit 2: unavailable")
+
+        intent = self.accepted()
+        self.assertEqual(
+            [intent["candidate_id"]],
+            analysis.promote(self.directory, refuse)["pending"],
+        )  # the outbox now holds a retry
+        self.set(source_expires_at=self.at(-1))
+        cid = intent["candidate_id"]
+        with self.assertRaises(LookupError):
+            analysis.link(self.directory, cid, "SPEC-0212-TSK-0111", "GREEN")
+        with self.assertRaises(LookupError):
+            analysis.effect(self.directory, cid, "improved", 3)
+        result = analysis.promote(self.directory, writer)
+        self.assertEqual([], result["promoted"] + result["pending"])
+        self.assertEqual([], self.outbox())
+        self.assertEqual([], memory.history(connection, intent["memory_id"], 10))
+
+    def test_the_exact_90_day_boundary_expires_a_pending_candidate(self):
+        self.repeated()
+        self.run_once()
+        self.set(created_at=self.at(-analysis.CANDIDATE_DAYS))
+        self.assertEqual([], self.repeats(everything=True))
+
+    def test_accumulating_a_pending_candidate_never_extends_its_expiry(self):
+        self.repeated()
+        self.run_once()
+        soon = self.at(2)
+        self.set(pattern_expires_at=soon, source_expires_at=soon)
+        self.repeated(("s4", "s5", "s6"))
+        self.run_once()
+        (found,) = self.repeats()
+        self.assertEqual(6, found["frequency"])
+        self.assertEqual(
+            (soon, soon), (found["pattern_expires_at"], found["source_expires_at"])
+        )
+
+    def test_a_new_candidate_inherits_its_earliest_source_expiry(self):
+        self.repeated()
+        old = analysis.stamp(analysis.now() - dt.timedelta(days=20))
+        connection = capture.connect(self.directory)
+        connection.execute(
+            "UPDATE events SET occurred_at=? WHERE session_id='s1'", (old,)
+        )
+        connection.close()
+        self.run_once()
+        (found,) = self.repeats()
+        expected = dt.datetime.fromisoformat(old) + dt.timedelta(
+            days=capture.METADATA_DAYS
+        )
+        self.assertEqual(analysis.stamp(expected), found["source_expires_at"])
+
+    def test_content_past_30_days_is_not_read_even_before_a_prune(self):
+        self.repeated()
+        connection = capture.connect(self.directory)
+        connection.execute(
+            "UPDATE events SET occurred_at=?",
+            (analysis.stamp(analysis.now() - dt.timedelta(days=31)),),
+        )
+        connection.close()
+        batch = analysis.read_capture(self.directory, 0, 100)
+        self.assertEqual(3, len(batch["events"]))
+        self.assertEqual([], batch["history"])
+
 
 class StorePurposeTests(unittest.TestCase):
     # C04 (D04A): an existing database of another purpose is refused before

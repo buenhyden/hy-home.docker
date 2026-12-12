@@ -67,7 +67,7 @@ SCHEMA = (
     " frequency INTEGER, conditions TEXT, source_event_ids TEXT,"
     " decision TEXT NOT NULL DEFAULT 'pending', decided_by TEXT, decided_at TEXT,"
     " created_at TEXT, pattern_expires_at TEXT, task_ref TEXT, check_ref TEXT,"
-    " effect TEXT, effect_sample INTEGER, effect_at TEXT)",
+    " effect TEXT, effect_sample INTEGER, effect_at TEXT, source_expires_at TEXT)",
     # The promotion outbox: one intent per accepted, reviewed candidate.
     "CREATE TABLE IF NOT EXISTS promotions (candidate_id TEXT PRIMARY KEY,"
     " review_digest TEXT NOT NULL, request TEXT NOT NULL,"
@@ -138,7 +138,7 @@ ADDED = {
              "log_head TEXT", "backlog INTEGER"),
     "candidates": ("created_at TEXT", "pattern_expires_at TEXT", "task_ref TEXT",
                    "check_ref TEXT", "effect TEXT", "effect_sample INTEGER",
-                   "effect_at TEXT"),
+                   "effect_at TEXT", "source_expires_at TEXT"),
 }  # fmt: skip
 
 
@@ -253,29 +253,34 @@ def read_capture(directory: Path, cursor: int, limit: int) -> dict:
         ).fetchone()[0]
         # Prompts with content up to the new cursor, so a repetition split
         # across runs or days is still seen.
+        # Content past its 30 days is never read, even before a prune.
+        fresh = stamp(now() - dt.timedelta(days=capture.CONTENT_DAYS))
         history = [
             dict(row)
             for row in source.execute(
                 "SELECT event_id, provider, session_id, sequence, occurred_at, prompt"
                 " FROM events WHERE event_kind='UserPromptSubmit'"
-                " AND prompt IS NOT NULL AND ingest_seq <= ? ORDER BY ingest_seq",
-                (end,),
+                " AND prompt IS NOT NULL AND ingest_seq <= ? AND occurred_at >= ?"
+                " ORDER BY ingest_seq",
+                (end, fresh),
             )
         ]
         stops = [
             dict(row)
             for row in source.execute(
                 "SELECT event_id, provider, session_id, sequence FROM events"
-                " WHERE event_kind='Stop' AND response IS NOT NULL AND ingest_seq <= ?",
-                (end,),
+                " WHERE event_kind='Stop' AND response IS NOT NULL AND ingest_seq <= ?"
+                " AND occurred_at >= ?",
+                (end, fresh),
             )
         ]
         tools = [
             dict(row)
             for row in source.execute(
                 "SELECT event_id, tool_name, tool_result, occurred_at FROM events"
-                " WHERE event_kind=? AND tool_result IS NOT NULL AND ingest_seq <= ?",
-                (capture.TOOL_FAILURE, end),
+                " WHERE event_kind=? AND tool_result IS NOT NULL AND ingest_seq <= ?"
+                " AND occurred_at >= ?",
+                (capture.TOOL_FAILURE, end, fresh),
             )
         ]
         sessions = [dict(row) for row in source.execute("SELECT * FROM sessions")]
@@ -477,12 +482,30 @@ def _expiry(members: list[dict]) -> str | None:
     return stamp(newest + dt.timedelta(days=capture.CONTENT_DAYS))
 
 
+def _source_expiry(members: list[dict]) -> str | None:
+    """The earliest source record's 90-day metadata expiry."""
+    times = [m["occurred_at"] for m in members if m.get("occurred_at")]
+    if not times:
+        return None
+    oldest = dt.datetime.fromisoformat(min(times))
+    return stamp(oldest + dt.timedelta(days=capture.METADATA_DAYS))
+
+
+def _earliest(*values: str | None) -> str | None:
+    return min(filter(None, values), default=None)
+
+
 def record(connection, analysis_key: str, found: list[dict]) -> None:
-    """Insert or accumulate candidates; source events form a union, never a swap."""
+    """Insert or accumulate candidates; source events form a union, never a swap.
+
+    An expiry only ever moves earlier: accumulating a pending candidate keeps
+    the shorter of its stored and its new content and source expiries.
+    """
     for item in found:
         candidate_id = digest(item["rule"], item["key"])
         new = [event["event_id"] for event in item["events"]]
         expires = _expiry(item["events"]) if item["content"] else None
+        source_expires = _source_expiry(item["events"])
         existing = connection.execute(
             "SELECT * FROM candidates WHERE candidate_id=?", (candidate_id,)
         ).fetchone()
@@ -493,7 +516,8 @@ def record(connection, analysis_key: str, found: list[dict]) -> None:
                 "INSERT INTO candidates (candidate_id, analysis_key, rule, pattern,"
                 " hypothesis, proposed_change, expected_benefit, risk, test_plan,"
                 " frequency, conditions, source_event_ids, created_at,"
-                " pattern_expires_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                " pattern_expires_at, source_expires_at)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (
                     candidate_id,
                     analysis_key,
@@ -509,6 +533,7 @@ def record(connection, analysis_key: str, found: list[dict]) -> None:
                     json.dumps(sources),
                     stamp(now()),
                     expires,
+                    source_expires,
                 ),
             )
         elif existing["decision"] == "pending":
@@ -523,20 +548,18 @@ def record(connection, analysis_key: str, found: list[dict]) -> None:
                 frequency = max(existing["frequency"], item["frequency"])
             else:
                 frequency = len(sources)
-            later = max(
-                filter(None, (existing["pattern_expires_at"], expires)), default=None
-            )
             connection.execute(
                 "UPDATE candidates SET analysis_key=?, frequency=?, conditions=?,"
-                " source_event_ids=?, pattern=?, pattern_expires_at=?"
-                " WHERE candidate_id=?",
+                " source_event_ids=?, pattern=?, pattern_expires_at=?,"
+                " source_expires_at=? WHERE candidate_id=?",
                 (
                     analysis_key,
                     frequency,
                     item["conditions"],
                     json.dumps(sources),
                     item["pattern"],
-                    later,
+                    _earliest(existing["pattern_expires_at"], expires),
+                    _earliest(existing["source_expires_at"], source_expires),
                     candidate_id,
                 ),
             )
@@ -580,21 +603,28 @@ def _rekey(connection, mapping: dict[str, str]) -> None:
 
 
 def expire(connection) -> None:
-    """Captured text leaves with its content; candidates leave at 90/30 days."""
+    """Captured text leaves with its content; candidates leave at 90/30 days.
+
+    Every reader, review, link, promotion and retry calls this first, so an
+    expired candidate is never listed, decided, linked or written.
+    """
     current = now()
     connection.execute(
-        "UPDATE candidates SET pattern=NULL WHERE pattern_expires_at < ?",
+        "UPDATE candidates SET pattern=NULL WHERE pattern_expires_at <= ?",
         (stamp(current),),
     )
-    # C04 (D-03): one expiry for every candidate, 90 days after creation or
-    # 30 days after its decision, whichever comes first. A Task link or a
-    # pending promotion never extends it; the outbox row goes with it below.
+    # C04 (D-03): one expiry for every candidate, the earliest of 90 days
+    # after creation, 30 days after its decision and its earliest source
+    # record's 90 days; `now >= expiry` is expired. A Task link, a pending
+    # decision or a pending promotion never extends it; the outbox row goes
+    # with it below.
     connection.execute(
-        "DELETE FROM candidates WHERE created_at < ?"
-        " OR (decision!='pending' AND decided_at < ?)",
+        "DELETE FROM candidates WHERE created_at <= ?"
+        " OR (decision!='pending' AND decided_at <= ?) OR source_expires_at <= ?",
         (
             stamp(current - dt.timedelta(days=CANDIDATE_DAYS)),
             stamp(current - dt.timedelta(days=CLOSED_CANDIDATE_DAYS)),
+            stamp(current),
         ),
     )
     connection.execute(
@@ -707,6 +737,7 @@ def run(directory: Path, trigger: str) -> dict:
 def candidates(directory: Path, everything: bool) -> list[dict]:
     connection = connect(directory)
     try:
+        expire(connection)  # an expired candidate is never listed
         where = "" if everything else " WHERE decision='pending'"
         rows = connection.execute(
             "SELECT * FROM candidates" + where + " ORDER BY frequency DESC, rule"
@@ -737,7 +768,7 @@ def review_digest(row) -> str:
 
 
 def _content_expiry(directory: Path, event_ids: list[str], decided_at: str) -> str:
-    """When the newest source event's captured content leaves its 30 days."""
+    """When the earliest source event's captured content leaves its 30 days."""
     path = directory / capture.STORE_NAME
     newest = None
     if event_ids and path.is_file():
@@ -745,7 +776,7 @@ def _content_expiry(directory: Path, event_ids: list[str], decided_at: str) -> s
         try:
             marks = ",".join("?" * len(event_ids))
             newest = source.execute(
-                f"SELECT max(occurred_at) FROM events WHERE event_id IN ({marks})",
+                f"SELECT min(occurred_at) FROM events WHERE event_id IN ({marks})",
                 event_ids,
             ).fetchone()[0]
         finally:
