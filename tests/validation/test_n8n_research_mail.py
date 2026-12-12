@@ -39,7 +39,8 @@ LIST_URL = (
 )
 N8N_IMAGE = "docker.n8n.io/n8nio/n8n:3.4.4@sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19"
 PG_IMAGE = "postgres:18.7-alpine"
-GATEWAY_IMAGE = "hy-home/blog-ingestion-verify:26fed33db3ebe2ccee5d0a0bc158e196d8c7bd86"
+# The deployed Gateway (blog-data 593d511855, SPEC-0174 `mail` kind), built locally.
+GATEWAY_IMAGE = "hy-home/blog-ingestion:593d5118550d3ba24f75aca168d89ebbc7b5e4d7"
 INTEGRATION = os.environ.get("HYHOME_INTEGRATION") == "1"
 # The restore statements, exactly as the README gives them (placeholders in <>).
 HOLD = """UPDATE research_mail.{ch}_channel SET enabled = false, generation = GREATEST(generation, <RECORDED_GENERATION>) + 1, updated_at = now() WHERE channel = '{ch}'"""
@@ -198,7 +199,12 @@ def message(
     }
 
 
-CLAIM = {"message_id": "18c0ffee0000aaaa", "message_sha256": "a" * 64, "kind": "news"}
+CLAIM = {
+    "message_id": "18c0ffee0000aaaa",
+    "message_sha256": "a" * 64,
+    "kind": "news",
+    "identity_sha256": "c" * 64,
+}
 
 
 def normalize(response):
@@ -1057,10 +1063,11 @@ class GmailLogic(unittest.TestCase):
         self.assertEqual(
             (
                 "gmail",
-                "news",
+                "mail",
                 "gmail-label-news",
-                "gmail-" + "a" * 32,
-                "gmail-" + "a" * 40,
+                "gmail-" + "c" * 32,
+                "gmail-" + "c" * 40,
+                "gmail:" + "c" * 64,
             ),
             (
                 p["producer"],
@@ -1068,13 +1075,14 @@ class GmailLogic(unittest.TestCase):
                 p["job_id"],
                 p["run_id"],
                 p["idempotency_key"],
+                p["source_ref"],
             ),
         )
         self.assertEqual(
             [
                 {
                     "item_id": "mail-1",
-                    "kind": "news",
+                    "kind": "mail",
                     "title": "Weekly notes",
                     "body": "Body https://news.example.com/a",
                     "source_url": "https://news.example.com/a",
@@ -1083,6 +1091,15 @@ class GmailLogic(unittest.TestCase):
             p["items"],
         )
         self.assertNotIn("sender", json.dumps(out))
+        # SPEC-0174: no identity v2, no request (the legacy key is never sent).
+        bare = dict(mail, identity_sha256=None)
+        res = run(
+            "gmail-ingestion",
+            "Build Payload",
+            [{"message_sha256": "a" * 64, "state": "admitted"}],
+            {"Normalize Mail": [bare]},
+        )
+        self.assertIn("GMAIL_IDENTITY_MISSING", res["error"])
 
     def test_gateway_reply_classes(self):
         rid = str(uuid.uuid4())

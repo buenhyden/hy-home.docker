@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.26.0"
+version: "0.27.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -257,6 +257,10 @@ The owner's editor runs of the search flows: Web Search passed twice at the gate
 - Owner editor runs, matched to gate logs: Web Search 200 `SUCCEEDED` (`571e1aaa…`, `1bad32e6…`); Firecrawl scrape 200 (`caf43716…`, `c83f1ac1…`); Crawl4AI 504 `UNKNOWN_OUTCOME` at 30.1 s while the crawler started a cold-pool browser under host I/O pressure (`d94fb9cb…`), then 200 `SUCCEEDED` on the manual retry (`2353e362…`); Search And Collect: search 200 with 51 results (`d32b2062…`) and crawl 200 `SUCCEEDED` (`66d1f3e9…`). No budget reservation was made (cloud off).
 - Published in README order: the three sub-flows, then Search And Collect; 9 of 12 workflows active. The agent gateway stays inactive (owner decision).
 
+###### Gmail payload aligned with blog-data SPEC-0174 (2026-12-12)
+
+Checking the Gmail flow against the deployed Gateway (blog-data `593d511855`) found that `Build Payload` still sent the label as `report_kind` and item `kind` and keyed `source_ref`, the idempotency key and `run_id` on the legacy SHA-256(`gmail:`+message ID). SPEC-0174 fixes the wire: `report_kind` and item `kind` are `mail`, `source_ref` is `gmail:<identity>`, the idempotency key `gmail-<first 40>` and `run_id` `gmail-<first 32>` of the DEC-19 identity v2, and `source_sha256` hashes the exact cleaned `source_text` (unchanged). The ledger already computed identity v2 at claim time but the claim did not return it; `Claim Message` now returns `identity_sha256`, `Normalize Mail` carries it, and `Build Payload` builds the request from it, keeps the label in `job_id` only, and refuses to send without it (`GMAIL_IDENTITY_MISSING`). The Gateway acceptance test now runs the deployed image instead of the older verify image: first submission 201 `persisted`, resend 200 `duplicate` with the same ID. The flow is still not imported; the Gmail ingest credential, route and `gmail.readonly` remain owner steps.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -372,6 +376,7 @@ The owner's editor runs of the search flows: Web Search passed twice at the gate
 | E89 | AC-0060 | W59 | observation | Owner answers in this session, 2026-12-12 KST | n/a | Owner decision | 0 | PASS | Gmail stays on the blog-data Gateway design; n8n-only redesign withdrawn with no change; prerequisites unchanged | true | - |
 | E90 | AC-0060 | W59 | automated | Branch `fix/n8n-runner-url-parse`, 2026-12-12 KST; owner's editor error text | Python 3.12 (.venv) unittest, node | `python -m unittest tests.validation.test_n8n_search_tools tests.validation.test_n8n_research_mail tests.validation.test_n8n_agent_gateway tests.validation.test_p03_runner_consumers` | 0 | PASS | 97 OK (23 integration skipped); no generated Code node uses `new URL(`; Crawl4AI validation passes `https://example.com/` and refuses localhost, user info, port 8080, a non-URL, `%2e`, backslash, trailing-dot and encoded hosts with `URL` removed; `Pick URLs` returns results without `URL` | true | - |
 | E91 | AC-0060 | W59 | observation | Linux .13 n8n, owner editor runs and CLI publish, 2026-12-12 12:19–13:05 KST | psql, gate and Traefik logs, n8n CLI | general-mail ledger state; `publish:workflow`; `import:workflow` with carried bindings; gate `consumer=n8n` lines per run | 0 | PASS | General mail sent once and not repeated, then active; search tools pass at all three gates and are published; 9/12 active | true | - |
+| E92 | AC-0060 | W59 | automated | Branch `fix/gmail-mail-kind-payload`; deployed Gateway image `hy-home/blog-ingestion:593d511855…` (`128e2b4fa89b`) | Python 3.12 (.venv) unittest, docker | `python -m unittest tests.validation.test_n8n_research_mail`; `HYHOME_INTEGRATION=1 … GatewayContract` | 0 | PASS | 57 OK (13 integration skipped in the plain run); payload `mail` with identity v2 keys; missing identity refused; Gateway 201 persisted then 200 duplicate, same ID | true | - |
 
 ##### Resolution Links
 
