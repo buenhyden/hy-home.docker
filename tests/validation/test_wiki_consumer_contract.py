@@ -109,12 +109,32 @@ class WikiConsumerContractTests(unittest.TestCase):
                 "    volumes: ['../.workspace-memory:/data']",
                 "    volumes: ['..:/repo']",
                 "    env_file: [../.workspace-capture/capture.sqlite3]",
+                "    volumes: ['${UNSET:-..}:/repo']",
+                "    volumes: ['${HOST_ROOT}/.workspace-memory:/m']",
+                "    build: {context: .., additional_contexts: {x: ..}}",
+                "    volumes: !override ['../.workspace-memory:/data']",
             ):
                 with self.subTest(line=line):
                     compose.write_text("services:\n  wiki:\n" + line + "\n")
                     self.assertTrue(checker.check_store_isolation(root))
             other = root / "infra" / "common.yml"
             other.write_text("services:\n  base:\n    volumes: ['..:/all']\n")
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            self.assertIn("common.yml", " ".join(checker.check_store_isolation(root)))
+            compose.write_text("services:\n  wiki:\n    image: x\n")
+            other.write_text(
+                "services:\n  b:\n    build: {context: .., dockerfile: infra/D}\n"
+            )
+            (root / "infra" / "D.dockerignore").write_text("*\n!infra/x\n")
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            self.assertEqual([], checker.check_store_isolation(root))
+            (root / "infra" / "D.dockerignore").write_text("!.workspace-memory\n")
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            self.assertIn("common.yml", " ".join(checker.check_store_isolation(root)))
+            other.write_text("volumes:\n  v:\n    driver_opts: {device: ..}\n")
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            self.assertIn("volumes.v", " ".join(checker.check_store_isolation(root)))
+            other.write_text("services: [unclosed\n  x: ../.workspace-memory\n")
             subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
             self.assertIn("common.yml", " ".join(checker.check_store_isolation(root)))
             other.unlink()

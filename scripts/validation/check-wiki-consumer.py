@@ -27,6 +27,7 @@ import re
 import sys
 from pathlib import Path
 
+import yaml
 from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -363,33 +364,125 @@ STORE_MOUNT_EXCEPTIONS = {
 STORE_DIRS = (".workspace-memory", ".workspace-capture")
 
 
+def _short_source(volume: str) -> str:
+    """Source of a short-form volume, ignoring colons inside ${...}."""
+    depth = 0
+    for index, char in enumerate(volume):
+        if volume.startswith("${", index):
+            depth += 1
+        elif char == "}" and depth:
+            depth -= 1
+        elif char == ":" and not depth:
+            return volume[:index]
+    return volume
+
+
 def _sources(document: dict):
-    """Yield (service, source) for every bind, env_file, secret and config file."""
+    """Yield (owner, source, may_be_named_volume) for every host path a file can bind."""
     services = document.get("services")
     for name, service in (services if isinstance(services, dict) else {}).items():
         if not isinstance(service, dict):
             continue
         for volume in service.get("volumes") or []:
             if isinstance(volume, dict):
-                yield name, volume.get("source")
+                yield (
+                    name,
+                    volume.get("source"),
+                    volume.get("type", "volume") == "volume",
+                )
             elif isinstance(volume, str):
-                yield name, volume.split(":", 1)[0]
+                yield name, _short_source(volume), True
         env = service.get("env_file") or []
         for item in [env] if isinstance(env, (str, dict)) else env:
-            yield name, item.get("path") if isinstance(item, dict) else item
+            yield name, item.get("path") if isinstance(item, dict) else item, False
+        build = service.get("build")
+        if isinstance(build, str):
+            yield name, build, False
+        elif isinstance(build, dict) and not build.get("_sealed"):
+            yield name, build.get("context"), False
+            extra = build.get("additional_contexts") or {}
+            for value in extra.values() if isinstance(extra, dict) else extra:
+                yield name, str(value).split("=", 1)[-1], False
+        watch = (service.get("develop") or {}).get("watch") or []
+        for rule in watch if isinstance(watch, list) else []:
+            if isinstance(rule, dict):
+                yield name, rule.get("path"), False
     for section in ("secrets", "configs"):
         entries = document.get(section)
         for name, item in (entries if isinstance(entries, dict) else {}).items():
             if isinstance(item, dict):
-                yield f"{section}.{name}", item.get("file")
+                yield f"{section}.{name}", item.get("file"), False
+    volumes = document.get("volumes")
+    for name, item in (volumes if isinstance(volumes, dict) else {}).items():
+        if isinstance(item, dict):
+            device = (item.get("driver_opts") or {}).get("device")
+            yield f"volumes.{name}", device, False
+
+
+def _seal_builds(document: dict, folder: Path) -> None:
+    """Mark a build whose Dockerfile ignore file denies everything by default."""
+    services = document.get("services")
+    for service in (services if isinstance(services, dict) else {}).values():
+        build = service.get("build") if isinstance(service, dict) else None
+        if not isinstance(build, dict) or not isinstance(build.get("context"), str):
+            continue
+        context = folder / build["context"]
+        dockerfile = context / str(build.get("dockerfile", "Dockerfile"))
+        for ignore in (Path(f"{dockerfile}.dockerignore"), context / ".dockerignore"):
+            if ignore.is_file():
+                rules = [
+                    line.strip()
+                    for line in ignore.read_text(encoding="utf-8").splitlines()
+                    if line.strip() and not line.lstrip().startswith("#")
+                ]
+                if rules[:1] == ["*"] and not any(
+                    store in rule for rule in rules for store in STORE_DIRS
+                ):
+                    build["_sealed"] = True
+                break
+
+
+class _ComposeLoader(yaml.SafeLoader):
+    """Safe loader that reads Compose merge tags (!override, !reset) as plain values."""
+
+
+def _plain(loader, suffix, node):
+    if isinstance(node, yaml.MappingNode):
+        return loader.construct_mapping(node)
+    if isinstance(node, yaml.SequenceNode):
+        return loader.construct_sequence(node)
+    return loader.construct_scalar(node)
+
+
+_ComposeLoader.add_multi_constructor("!", _plain)
+_VARIABLE = re.compile(
+    r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::?-([^}]*))?\}|\$([A-Za-z_][A-Za-z0-9_]*)"
+)
+
+
+def _expand(source: str, folder: Path) -> str | None:
+    """Expand ${VAR:-default}, PWD and HOME; None when a variable stays unknown."""
+    known = {"PWD": str(folder), "HOME": str(Path.home())}
+    unresolved = False
+
+    def value(match):
+        nonlocal unresolved
+        name = match.group(1) or match.group(3)
+        if name in known:
+            return known[name]
+        if match.group(2) is not None:
+            return match.group(2)
+        unresolved = True
+        return ""
+
+    expanded = _VARIABLE.sub(value, source)
+    return None if unresolved else expanded
 
 
 def check_store_isolation(root: Path) -> list[str]:
     """Refuse a Compose source or tracked symlink that is, contains or sits in an agent store."""
     import os
     import subprocess
-
-    import yaml
 
     root = root.resolve()
     stores = [root / name for name in STORE_DIRS]
@@ -409,32 +502,50 @@ def check_store_isolation(root: Path) -> list[str]:
             continue
         if not path.endswith((".yml", ".yaml")) or not target.is_file():
             continue
+        text = target.read_text(encoding="utf-8", errors="replace")
         try:
-            document = yaml.safe_load(target.read_text(encoding="utf-8"))
-        except (yaml.YAMLError, UnicodeDecodeError):
+            documents = [
+                d
+                for d in yaml.load_all(text, Loader=_ComposeLoader)
+                if isinstance(d, dict)
+            ]
+        except yaml.YAMLError:
+            documents = None
+        if documents is None:
+            # Unparseable: the raw store-name scan is the backstop, never a pass.
+            for number, line in enumerate(text.splitlines(), 1):
+                if any(store in line for store in WORKSPACE_STORES):
+                    errors.append(f"{path}:{number}: names a workspace agent store")
             continue
-        if not isinstance(document, dict) or not (
-            {"services", "secrets", "configs"} & set(document)
-        ):
-            continue
-        for owner, source in _sources(document):
-            if not isinstance(source, str) or not source or "$" in source:
-                continue  # named volume or variable: no host path to resolve here
-            if not source.startswith(("/", ".", "~")):
+        for document in documents:
+            if not {"services", "secrets", "configs", "volumes"} & set(document):
                 continue
-            resolved = Path(
-                os.path.normpath(target.parent / os.path.expanduser(source))
-            )
-            reaches = any(
-                resolved == store
-                or resolved in store.parents
-                or store in resolved.parents
-                for store in stores
-            ) or any(name in source for name in WORKSPACE_STORES)
-            if reaches and (path, owner, source) not in STORE_MOUNT_EXCEPTIONS:
-                errors.append(
-                    f"{path}: {owner} source {source} reaches a workspace agent store"
+            _seal_builds(document, target.parent)
+            for owner, source, may_be_volume in _sources(document):
+                if not isinstance(source, str) or not source:
+                    continue
+                named = any(store in source for store in WORKSPACE_STORES)
+                expanded = _expand(source, target.parent)
+                resolved = None
+                if expanded and not (
+                    may_be_volume and not expanded.startswith(("/", ".", "~"))
+                ):
+                    resolved = Path(
+                        os.path.normpath(target.parent / os.path.expanduser(expanded))
+                    )
+                reaches = named or (
+                    resolved is not None
+                    and any(
+                        resolved == store
+                        or resolved in store.parents
+                        or store in resolved.parents
+                        for store in stores
+                    )
                 )
+                if reaches and (path, owner, source) not in STORE_MOUNT_EXCEPTIONS:
+                    errors.append(
+                        f"{path}: {owner} source {source} reaches a workspace agent store"
+                    )
     return errors
 
 
