@@ -1,13 +1,13 @@
 ---
 title: "Document Lifecycle Governance Architecture"
-version: "4.2.0"
+version: "4.3.0"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "architecture"
 artifact_id: "AD-0030"
 parent_ids:
@@ -42,9 +42,11 @@ Actual inputs and preconditions are those declared by the role payload below.
 ##### System Boundary
 
 Inside the boundary are the Stage 99 Registry, current stage trees, and
-registered document validators. Stage 98 holds only its README. Git provides
-removed bodies and historical approval context. CI chooses trusted comparison
-snapshots but does not grant retirement authority. Runtime systems, secret
+registered document validators. Stage 98 holds only its README. Current
+owners hold the kept meaning of removed bodies, and the current Task and the
+approval boundaries are the current approval source; Git history is not a
+required input. CI chooses trusted comparison snapshots but does not grant
+retirement authority. Runtime systems, secret
 access, and remote integration remain separately authorized actions.
 
 ###### Purpose and Readers
@@ -63,7 +65,7 @@ Maintainers and agents use the same contracts before claiming completion.
 ###### Context
 <!-- core-payload-level:4 -->
 
-Maintainers and agents read the Stage 99 Registry, current stage trees and registered validators. CI chooses trusted comparison snapshots, and Git supplies removed bodies and historical approval context.
+Maintainers and agents read the Stage 99 Registry, current stage trees and registered validators. CI chooses trusted comparison snapshots; current owners and the current Task, not Git history, supply kept meaning and approval.
 
 ##### Constraints
 
@@ -107,7 +109,7 @@ Runtime systems, secret access and remote integration remain separately authoriz
 | --- | --- | --- | --- | --- |
 | Stage 99 Registry contract | [Stage 99 Registry](../../../99.templates/registry.json) loaded by `scripts/lib/document_governance/registry.py` | Document validators and `metadata/heading.py` | [Stage 99 Registry](../../../99.templates/registry.json) | A missing, symlinked, unreadable or invalid Registry yields findings. |
 | Metadata, document-link and corpus-lifecycle gate entrypoints | Registered validators in `scripts/manifest.yaml` | `scripts/validation/run-ci-gate.py` and maintainers and agents | `scripts/manifest.yaml` | Unsafe traversal yields findings; exceeding a resource limit is a diagnostic. |
-| Git comparison base | Git (`HEAD` locally, trusted base supplied by CI) | `spec_packages.py` and `identity_history.py` | The description links no contract for this interface. | A missing source object or insufficient history prevents recovering a removed body, and the checker reports that limit. |
+| Git comparison base | Git (`HEAD` locally, trusted base supplied by CI) | `spec_packages.py` and `identity_history.py` | The description links no contract for this interface. | A missing comparison object or insufficient history is reported as a limit; no current rule needs a removed body. |
 | Task approval references | Current Task approval headings | The cancellation reader | [Approval Boundaries](../../04.quality/approval-boundaries.md#authorization-source-and-records) | Unresolved required approval references and unsupported source labels yield findings. |
 | Workspace operation documentation owner | Active registered workspace-maintenance guide | Script Manifest authority validation | [Documentation protocol](../../03.process/documentation-protocol.md) and [Registry](../../../99.templates/registry.json) | Draft, wrong profile/type/scope, unreadable paths and missing actual script use yield findings; onboarding and generic knowledge are not operation owners. |
 
@@ -124,6 +126,8 @@ Runtime systems, secret access and remote integration remain separately authoriz
 
 Load Registry contracts before classifying documents. Enumerate the selected
 current snapshot and read the comparison base through bounded Git operations.
+Normal work compares only against `HEAD` or the trusted base; no check walks
+earlier history objects to establish current meaning.
 A member missing from a retained package differs from an entire package leaving
 Stage 03. An entire package leaves only when its Spec number is reserved; a copy
 elsewhere, including under Stage 98, grants nothing.
@@ -145,7 +149,7 @@ their owners, without a stored completion census or a second progress ledger.
 Completion and disposition are separate. Write permanent outcomes into current
 owners and final evidence into the Task. A package with an approved Spec and
 Plan may wait once it is ready for removal review as ADR-0048 defines it, and
-is deleted once its removal is approved. In an
+is deleted once its removal is approved, at P17 at the latest. In an
 unfinished package, completed and validly cancelled Tasks may remain, but a
 terminal Plan may not. Cancelled Specs keep no members in active Stage 03.
 Stage 01 to 03 documents use no deprecated, superseded, retired, or archived
@@ -169,6 +173,15 @@ change. The Registry `reserved_history` gains its number and never loses one.
 Current documents do not link into Stage 98 or name a retired identity in a
 typed reference.
 
+Stage 02 product designs and Stage 03 Spec packages are temporary. When their
+work ends, still-current substance is promoted into a durable owner
+(`docs/00.workspace/`, Stage 05 operations or the product's own files) and the
+temporary document is deleted; a durable owner does not cite it. P17 is the
+last step: after every earlier obligation ends it applies the gapless
+renumbering atomically with references and the actual stage and profile
+consumers, and resets the managed Git commit and tag history
+([ADR-0051](../02.decisions/0051-summarize-and-delete-retirement.md)).
+
 ###### Deployment View
 <!-- core-payload-level:4 -->
 
@@ -183,9 +196,9 @@ retain their own authorization and execution evidence requirements.
 
 Unsafe traversal, unresolved required approval references, unsupported source
 labels, and a missing, symlinked, unreadable or invalid Registry yield findings.
-Exceeding a resource limit is a diagnostic. A missing source object or
-insufficient history prevents recovering a removed body, and the checker
-reports that limit.
+Exceeding a resource limit is a diagnostic. A missing comparison object or
+insufficient history is reported as a limit; current meaning is recovered from
+the current owner, not from history.
 
 #### Quality Scenarios
 
@@ -221,17 +234,18 @@ reports that limit.
   REQ-0026-FR-0005 requires clear ownership; the hardening Descriptions link
   their tier Description, but the pairs are not consolidated, and their unique
   content prevents resolving that through simple retirement.
-- A missing source object or insufficient history prevents recovering a removed
-  body. It remains an explicit limit, never a reason to keep a copy in Stage 98.
-- Deleting a document does not erase Git history, clones, caches, or forks.
-  Security response remains a separate workflow.
+- A removed body is not recoverable from the working tree, and after the P17
+  history reset not from this repository's history either. The current owner
+  holds what is kept; that is never a reason to keep a copy in Stage 98.
+- Deleting a document, and the P17 history reset, do not guarantee erasure of
+  GitHub pull request refs, server caches, other clones or forks. Security
+  response remains a separate workflow.
 
 ##### Trade-offs
 
 - Retirement summarizes and deletes instead of keeping copies, so the
-  current owner holds what is kept; a missing source object or
-  insufficient history prevents recovery and remains an explicit limit, never
-  a reason to keep a copy in Stage 98 (Runtime View, Risks).
+  current owner holds what is kept and no recovery from history is required,
+  never a reason to keep a copy in Stage 98 (Runtime View, Risks).
 - Git reads, enumeration and file data are bounded; exceeding a limit is a
   diagnostic, never an automatic retention action (Quality Attributes).
 - Metadata `check-changed` judges only introduced violations, so a
@@ -239,8 +253,9 @@ reports that limit.
 - Eight tier and optimization-hardening Description pairs stay unconsolidated
   because their unique content prevents resolving them through simple
   retirement (Risks).
-- Deleting a document does not erase Git history, clones, caches or forks;
-  security response remains a separate workflow (Risks).
+- Deleting a document and the P17 history reset do not guarantee erasure of
+  pull request refs, caches, clones or forks; security response remains a
+  separate workflow (Risks).
 
 #### Decisions and Adoption
 

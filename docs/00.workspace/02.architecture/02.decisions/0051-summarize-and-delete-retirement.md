@@ -1,13 +1,13 @@
 ---
 title: "Summarize-and-Delete Retirement"
-version: "1.1.0"
+version: "1.2.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "architecture"
 artifact_id: "ADR-0051"
 parent_ids:
@@ -58,6 +58,8 @@ preservation model has no records left to govern.
 - Checks must not depend on files that no longer exist.
 - The record of a removal must live in one place that current checks already
   read.
+- Current knowledge and recovery must not depend on Git history, because the
+  final cutover (P17) resets it.
 
 ###### Sources
 <!-- core-payload-level:4 -->
@@ -65,12 +67,13 @@ preservation model has no records left to govern.
 - [REQ-0026 Document retention and retirement](../../../01.requirements/0026-document-retention-and-retirement.md)
 - [AD-0030 Document lifecycle governance](../01.descriptions/0030-document-lifecycle-governance.md)
 - [ADR-0037 Package waiting and Task cancellation](0037-package-disposition-wait-and-task-cancellation.md)
-- SPEC-0249 Stage 98 archive deletion (retired; version history)
+- SPEC-0249 Stage 98 archive deletion (retired)
+- [SDLC](../../03.process/sdlc.md#sequence)
 - [Documentation protocol](../../03.process/documentation-protocol.md#document-retention-and-retirement)
 
 ##### Decision Scope
 
-This decision covers how a document that leaves an active stage is retired: Stage 98 (`docs/98.archive/`) holds no records, and retired numbers are kept in the Registry. It affects the lineage sections of Stage 01 and Stage 02 owners, Stage 03 removals and the checks that read Stage 98.
+This decision covers how a document that leaves an active stage is retired: Stage 98 (`docs/98.archive/`) holds no records, retired numbers are kept in the Registry, and durable meaning lives in current owners. It affects the lineage sections of Stage 01 and Stage 02 owners, Stage 03 removals, the checks that read Stage 98 and the final cutover (P17).
 
 #### Options
 
@@ -117,6 +120,21 @@ Each rejected alternative is rejected for the reason stated in its entry above: 
    occupancy check.
 6. Current documents do not link into Stage 98 or name a retired identity in a
    typed reference; prose may name it to explain lineage.
+7. Durable meaning lives in current owners: `docs/00.workspace/` for the
+   workspace, Stage 05 for operations, and the product's own files for product
+   behavior. Stage 02 and Stage 03 product designs and Spec packages are
+   temporary; their still-current substance is promoted into those owners
+   before they are deleted.
+8. P17 is the last step and runs only after every earlier obligation ends:
+   existing work is finished, actual consumers are switched to current owners,
+   current documents, memory, session and temporary material are cleaned up,
+   and the final gapless renumbering is applied atomically with its references.
+   P17 then resets the Git commit and tag history of the managed heads and tags
+   to a new lineage. GitHub pull request refs, server caches and other clones
+   are not guaranteed to be erased.
+9. No durable document depends on Git history for current knowledge or
+   recovery; a reader who needs a removed body's meaning reads its current
+   owner. The [SDLC](../../03.process/sdlc.md#sequence) owns the procedure.
 
 ##### Authority and Effect
 
@@ -143,8 +161,11 @@ stay.
   without it.
 - Lineage moves into the owner's lineage section, so it is read where the
   current rule lives.
-- Reversal restores the archive files and readers from version history; no
-  outside state changes.
+- Reversal would re-create the archive files and readers as new content;
+  after the P17 history reset no earlier history is available to restore from,
+  and none is required.
+- The P17 history reset does not guarantee erasure outside the managed heads
+  and tags; security response stays a separate workflow.
 
 ##### Follow-up
 
@@ -159,6 +180,12 @@ The owner decided on 2026-11-03 to accept this record. A new ADR must enter as
 `proposed`, so the status changed to `accepted` in the first change after
 SPEC-0249 merged (#723), as ADR-0049 did. Completed Spec packages in Stage 03 are retired
 under it in the next phase.
+
+On 2026-12-13 the owner, @buenhyden, decided that P17 resets the Git commit
+and tag history of the managed heads and tags after every earlier obligation
+and the final renumbering; this replaces an earlier answer that kept Git history
+unchanged. Decision items 7 to 9, the scope sentence, the drivers and the
+Impacts were amended in place to state that choice and the durable owners.
 
 ###### Compliance
 <!-- core-payload-level:4 -->

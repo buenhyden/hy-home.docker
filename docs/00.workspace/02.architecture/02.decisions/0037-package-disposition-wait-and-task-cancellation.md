@@ -1,13 +1,13 @@
 ---
 title: "Package Waiting, Cancellation and Archive Reassessment"
-version: "2.1.0"
+version: "2.2.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "architecture"
 artifact_id: "ADR-0037"
 parent_ids:
@@ -168,6 +168,10 @@ Decided by the owner, @buenhyden; status `accepted`. No separate approval record
 
 ###### Supersession
 <!-- core-payload-level:4 -->
+
+Status: the current meaning of this record is owned by
+[ADR-0048](0048-authority-parents-and-criterion-acceptance.md) decision 5;
+this record is retired at P17.
 
 ADR-0036 predecessor; its number is reserved in the Registry.
 

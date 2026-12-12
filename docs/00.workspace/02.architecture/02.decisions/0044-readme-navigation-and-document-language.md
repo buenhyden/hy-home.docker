@@ -1,13 +1,13 @@
 ---
 title: "README Navigation and Document Language"
-version: "1.1.0"
+version: "1.2.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "architecture"
 artifact_id: "ADR-0044"
 parent_ids:
@@ -52,25 +52,19 @@ at `f30b168e2` found the following:
   `.agents/README.md`.
 - Two validators require that enumeration: the `indexes` Spec membership check
   and the `template_catalog` check.
-- The Stage 98 README is also the machine-read Retention Catalog, so its
-  navigation cannot change without touching a ledger.
 
-Language had no machine contract. `documentation-protocol.md` declared
-`.agents/**` and Stage 99 sources English-only, and it recorded Korean Stage
-01/02/05 and English Stage 03/90 only as observations. `docs/README.md`
-carried a second language table that partly disagreed with it. Neither matched
-the owner's priority:
-
-1. Every managed README is Korean.
-2. Every other human-facing document under `docs/05.operations/` is Korean.
-3. Every other document under `docs/` is English.
+Language had no machine contract: the documentation protocol recorded some
+stage languages only as observations, and `docs/README.md` carried a second
+language table that partly disagreed with it. Neither matched the owner's
+priority, which the
+[document language](../../03.process/documentation-protocol.md#document-language)
+rule now owns.
 
 - A README must route readers, not duplicate the membership its children own.
 - One owner per fact: the Registry owns type-to-template mapping and each
   profile's language. The tree owns folder membership.
 - Rules must be enforced by the existing validators, not left in prose.
-- Frozen Stage 98 bodies, template sources, and generated adapters keep their
-  own contracts.
+- Template sources and generated adapters keep their own contracts.
 
 ###### Sources
 <!-- core-payload-level:4 -->
@@ -82,7 +76,7 @@ the owner's priority:
 
 ##### Decision Scope
 
-This decision covers README navigation and document language across the workspace, for every managed README and every Registry profile that governs human prose. Frozen Stage 98 bodies, template sources, and generated adapters keep their own contracts.
+This decision covers README navigation and document language across the workspace, for every managed README and every Registry profile that governs human prose. Template sources and generated adapters keep their own contracts.
 
 #### Options
 
@@ -93,9 +87,8 @@ This decision covers README navigation and document language across the workspac
    enumeration would still fail the corrected READMEs.
 2. **Role-contract enforcement (chosen).** Derive folder-only status from the
    tracked tree and enforce a `navigation` link mode. Give every Registry
-   profile a declared `language` that the body validator reads. Move the
-   Retention Catalog into its own registered record. Retire the checks that
-   demanded enumeration.
+   profile a declared `language` that the body validator reads. Retire the
+   checks that demanded enumeration.
 3. **Generated routers.** Render router READMEs from the Registry. This is
    strong, but it replaces authored explanation with generated lists, and the
    request needs purpose and workflow prose.
@@ -130,10 +123,6 @@ exceptions are owned by the
 rule of the documentation protocol; profiles without prose to judge omit the
 field.
 
-**Ledger separation.** The Retention Catalog left the Stage 98 README, which
-became a router. SPEC-0249 later deleted the catalog with every Stage 98
-record; retired numbers now live in the Registry `reserved_history`.
-
 **Index ownership.** The Stage 03 index links package directories rather than
 `spec.md`, `plan.md`, or Tasks. The Registry `template_roles` map is the only
 type-to-template owner, and the `template_catalog` key and its check are
@@ -163,6 +152,11 @@ record: its sections moved line for line to the core decision form, and the
 options table under Trade-offs was derived from the options it records. The
 decision text is unchanged.
 
+On 2026-12-13, at the owner's direction, the record was reduced to its current
+reasons and constraints: the language detail points to the documentation
+protocol, and the former Stage 98 ledger separation is no longer stated as a
+rule.
+
 - Corpus language migration for non-README documents, and full enforcement:
   done by SPEC-0187.
 - Script and legacy-code cleanup found by the same audit.
@@ -171,8 +165,7 @@ decision text is unchanged.
 <!-- core-payload-level:4 -->
 
 `check-document-links.py --mode all` enforces navigation.
-`check-document-metadata.py` enforces declared language and the Retention
-Catalog profile. The Registry schema rejects an undeclared `language` value.
+`check-document-metadata.py` enforces declared language. The Registry schema rejects an undeclared `language` value.
 
 ## 적용과 확인
 

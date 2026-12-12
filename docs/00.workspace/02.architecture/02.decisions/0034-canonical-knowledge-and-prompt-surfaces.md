@@ -1,13 +1,13 @@
 ---
 title: "Canonical Knowledge and Prompt Surfaces"
-version: "1.1.0"
+version: "1.2.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "architecture"
 artifact_id: "ADR-0034"
 parent_ids:
@@ -88,7 +88,7 @@ in tracked text.
 
 ##### Decision Scope
 
-The decision covers two new canonical categories under `.agents/`, `knowledge/` and `prompts/`. It leaves out execution state, which stays in the current Spec Package Task, and the consolidation of the Stage 90 curated repository map, which is decided separately. Affected consumers are the agent governance contract, the Stage 99 profiles and templates, and the readers of both providers.
+The decision covers two new canonical categories under `.agents/`, `knowledge/` and `prompts/`. It leaves out execution state, which stays in the current Spec Package Task, and the consolidation of the Stage 90 curated repository map, which is decided separately. Affected consumers are the agent governance contract, the Stage 99 profiles and templates, and the readers of every supported provider.
 
 #### Options
 
@@ -123,7 +123,7 @@ boundary stays without a current owner.
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
-| Option A — Add `knowledge/` and `prompts/` as canonical categories | An agent resolves surface ownership and vocabulary from one registered file, and handoff, review, commit messaging and test authoring gain stable contracts readable by either provider. | Four new Stage 99 profiles, two templates and a contract change; the root inventory grows from three to five, with a named risk of drift into a second authority. | Adopted; both categories are registered the same way as the existing three and fail closed through the same machinery. |
+| Option A — Add `knowledge/` and `prompts/` as canonical categories | An agent resolves surface ownership and vocabulary from one registered file, and handoff, review, commit messaging and test authoring gain stable contracts readable by every supported provider. | Four new Stage 99 profiles, two templates and a contract change; the root inventory grows from three to five, with a named risk of drift into a second authority. | Adopted; both categories are registered the same way as the existing three and fail closed through the same machinery. |
 | Option B — Put both under `.agents/governance/` | Reuses the existing `governance-policy` profile with no contract change. | Makes navigational summaries and prompt envelopes read as normative policy. | Rejected because it is the second-authority failure the current policy set is built to prevent. |
 | Option C — Put knowledge in Stage 90 and prompts in `.agents/skills/` | Reuses existing owners with no new category. | A living routing map does not fit the Stage 90 freshness model, and skill sections force a prompt contract to be written as a procedure. | Rejected because Stage 90 is non-normative dated evidence and a skill's `Preconditions`/`Procedure`/`Gates` sections do not fit a prompt contract. |
 | Option D — Do nothing | The ADR records no benefit for this option. | Routing knowledge and prompt contracts continue to be reconstructed per session, and the capability-intake decision boundary stays without a current owner. | Rejected because routing knowledge and prompt contracts would keep being reconstructed per session. |
@@ -170,7 +170,8 @@ Decided by the owner, @buenhyden; status `accepted`. No separate approval record
 **Enabling.** An agent resolves surface ownership and repository vocabulary by
 reading one registered file instead of inferring it. Handoff, review, commit
 messaging, and test authoring gain stable contracts that survive a session
-boundary and are readable by either provider from the same canonical path.
+boundary and are readable by every supported provider from the same
+canonical path.
 The capability-intake decision boundary gains a place to be routed from.
 
 **Costs.** The canonical root inventory grows from three directories to five.
