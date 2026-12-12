@@ -1,13 +1,13 @@
 ---
 title: "Git Workflow Governance"
-version: "2.1.0"
+version: "2.2.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 ---
 
 # Git Workflow Governance
@@ -121,8 +121,8 @@ None: this document states no exclusion.
 | GIT-WORKFLOW-R69 | A future release tag | Required: `v` plus strict SemVer (`.cz.toml` `tag_format`) | none | none |
 | GIT-WORKFLOW-R70 | Always | Forbidden: pushing a tag independently | none | none |
 | GIT-WORKFLOW-R71 | Releasing | Required: the release producer is the one defined in `docs/00.workspace/03.process/github-governance.md` section 8 | none | none |
-| GIT-WORKFLOW-R72 | An existing non-SemVer historical ref | Required: keep it as evidence | none | none |
-| GIT-WORKFLOW-R73 | Deleting or rewriting an existing non-SemVer historical ref | Required: the owner's approval for that ref | manual | none |
+| GIT-WORKFLOW-R72 | An existing non-SemVer historical ref | Required: keep it until P17, where the commit and tag history of managed heads and tags is reset to a new lineage after the preceding obligations complete; it is never a current knowledge or recovery source | none | none |
+| GIT-WORKFLOW-R73 | Deleting or rewriting an existing non-SemVer historical ref outside P17 | Required: the owner's approval for that ref | manual | none |
 | GIT-WORKFLOW-R74 | A specific release publication | Required: its exact version, commit, approved target and recovery path | none | none |
 | GIT-WORKFLOW-R75 | A specific release publication | Required: select `RUN-0009` through the platform and backup runbook index | none | none |
 | GIT-WORKFLOW-R76 | Repository-modifying agent work | Required: create logical Conventional Commits after verification and before declaring the task done | none | none |
@@ -133,6 +133,10 @@ None: this document states no exclusion.
 | GIT-WORKFLOW-R81 | A commit is withheld | Required: report the reason and remaining state | none | none |
 | GIT-WORKFLOW-R82 | Local staged diagnosis | Required: support an unborn index, report a valid empty index as NOT_APPLICABLE, and reject changed source index/HEAD or cancelled execution instead of reusing its result | `run-ci-precommit.sh --mode local-staged` | none |
 | GIT-WORKFLOW-R83 | Native pre-push ref input | Required: inspect every update including an unterminated final record; reject malformed records and any main target update while retaining the empty-update no-op | `pre-push-guard.sh` | none |
+| GIT-WORKFLOW-R84 | Repository-modifying work | Required: run it on a work branch, or in that branch's linked worktree under `.worktrees/<branch>`, never on `main` directly | none | none |
+| GIT-WORKFLOW-R85 | Parallel workers in one change | Required: each holds a non-overlapping file lease; the parent does not edit a leased file while the lease is held | manual | none |
+| GIT-WORKFLOW-R86 | Reusing a check result | Allowed: only for a source-equivalent input (the same staged tree or candidate); otherwise re-run (R19) | none | none |
+| GIT-WORKFLOW-R87 | Starting or resuming work | Required: bring the branch up to date with its base, confirm the planned change still applies to the current state, and optimize only a measured bottleneck | none | none |
 
 ###### 1. Commit Standards
 <!-- core-payload-level:4 -->
@@ -204,8 +208,17 @@ the installed normal commit or remote candidate checks.
   directory. Remove a worktree and its merged branch when the work ends. A
   detached checkout that a script creates and removes inside its own scratch
   directory is not a branch worktree.
+- Repository-modifying work runs on a work branch, or in its linked worktree
+  under `.worktrees/<branch>`, never on `main` directly (R84). Parallel
+  workers hold non-overlapping file leases, and the parent leaves a leased
+  file alone while the lease is held (R85). A check result is reused only
+  for a source-equivalent input (R86). Whether one pull request accumulates
+  several Tasks follows section 3 item 7.
 - Start a new branch or worktree from the latest committed state the work
-  builds on, normally `main` after the previous pull request merged. Never
+  builds on, normally `main` after the previous pull request merged. On
+  starting or resuming, bring the branch up to date, confirm the planned
+  change still applies to the current state, and optimize only a measured
+  bottleneck (R87). Never
   stash, reset, discard, or force-commit uncommitted user work to make room;
   stop and ask instead.
 
@@ -245,8 +258,11 @@ the installed normal commit or remote candidate checks.
 - Future release tags are `v` plus strict SemVer (`.cz.toml` `tag_format`). Do
   not push a tag independently; the release producer is defined in
   `docs/00.workspace/03.process/github-governance.md` section 8. Existing non-SemVer
-  historical refs remain evidence; deleting or rewriting one needs the owner's
-  approval for that ref.
+  refs stay until P17, when the commit and tag history of managed heads and
+  tags is reset to a new lineage after the preceding obligations complete;
+  GitHub pull request refs, server caches and other clones are not guaranteed
+  to be erased. No ref is a current knowledge or recovery source, and deleting
+  or rewriting one outside P17 needs the owner's approval for that ref.
 - A specific release publication still requires its exact version, commit,
   approved target and recovery path. Select `RUN-0009` through the
   [platform and backup runbook index](../../05.operations/03.runbooks/10.platform-and-backup/README.md).
@@ -305,6 +321,7 @@ Only the commit grammar rows and the merge-subject exemption name a check, and d
 - Operational best practices (R60-R64, R66-R72, R74-R75) name no check.
 - Deleting or rewriting a historical ref (R73) rests on the owner's approval for that ref.
 - Agent completion commit discipline (R76-R81) names no check.
+- Work branch, lease, check-reuse and refresh rules (R84-R87) name no check; the lease (R85) rests on the manual record of the change that assigns it.
 - The policy states that client hooks, including the `commit-msg` hook named for the grammar rows, can be bypassed with `--no-verify`.
 - Rules stated under Enforcement / Mechanisms are outside this table.
 

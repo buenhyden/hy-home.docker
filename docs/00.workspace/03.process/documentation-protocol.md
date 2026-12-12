@@ -1,13 +1,13 @@
 ---
 title: "Documentation Protocol"
-version: "8.4.0"
+version: "8.5.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-02"
+updated: "2026-12-13"
 ---
 
 # Documentation Protocol
@@ -60,7 +60,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | --- | --- | --- | --- | --- |
 | DOCUMENTATION-PROTOCOL-R1 | Always | Required: treat the Stage 99 registry as the only machine authority for paths, profiles, required sections, lifecycle values and identifier relations | none | none |
 | DOCUMENTATION-PROTOCOL-R2 | Always | Required: agent governance owns authoring behavior and `scripts/` owns executable validation | none | none |
-| DOCUMENTATION-PROTOCOL-R3 | Placing content in a stage | Required: keep each stage to its owned content (01 requirements, 02 architecture and decisions, 03 change contract, 05 operations, 90 non-normative evidence, 98 disposition README only, 99 profiles, schemas and templates) | none | none |
+| DOCUMENTATION-PROTOCOL-R3 | Placing content in a stage | Required: keep each stage to the content the stage authoring matrix maps to it | none | none |
 | DOCUMENTATION-PROTOCOL-R4 | Stage 98 | Forbidden: holding records in Stage 98; retired numbers live in the Registry | none | none |
 | DOCUMENTATION-PROTOCOL-R5 | Canonical package already owns the content | Forbidden: creating parallel PRD, SRS, interface-requirement, design, tests, release, progress or handoff authorities | none | none |
 | DOCUMENTATION-PROTOCOL-R6 | Always | Required: root `DESIGN.md` remains UI and design-system authority only | none | none |
@@ -129,12 +129,12 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R113 | Generated `CLAUDE.md` shim | Forbidden: adding a rule or editing it by hand | none | none |
 | DOCUMENTATION-PROTOCOL-R114 | README | Forbidden: an `AI Agent Guidance` section or other agent-directed instructions | none | none |
 | DOCUMENTATION-PROTOCOL-R115 | README in a folder with `AGENTS.md` | Required: point to the folder `AGENTS.md` | none | none |
-| DOCUMENTATION-PROTOCOL-R116 | Historical quotation in current Markdown | Required: a contiguous explicit blockquote beginning `> Historical evidence (not current authority; source: Git history):` | none | none |
+| DOCUMENTATION-PROTOCOL-R116 | Existing historical quotation in current Markdown, until it is summarized into its current owner before P17 | Required: a contiguous explicit blockquote beginning `> Historical evidence (not current authority; source: Git history):` | none | none |
 | DOCUMENTATION-PROTOCOL-R117 | Historical quotation in current Markdown | Required: keep source context with the quotation | none | none |
 | DOCUMENTATION-PROTOCOL-R118 | Historical quotation or evidence table | Forbidden: treating it as a current instruction | none | none |
 | DOCUMENTATION-PROTOCOL-R119 | Current obligations near a historical quotation | Required: keep them outside the quote, using current owners | none | none |
 | DOCUMENTATION-PROTOCOL-R120 | Historical heading | Forbidden: treating the heading alone as an exception | none | none |
-| DOCUMENTATION-PROTOCOL-R121 | Machine-consumed historical table | Required: place `<!-- Historical evidence table (not current authority; source: Git history). -->` immediately before the table header and separator | none | none |
+| DOCUMENTATION-PROTOCOL-R121 | Existing machine-consumed historical table, until it is summarized into its current owner before P17 | Required: place `<!-- Historical evidence table (not current authority; source: Git history). -->` immediately before the table header and separator | none | none |
 | DOCUMENTATION-PROTOCOL-R122 | Instructions around a historical evidence table | Required: remain current and validated normally | none | none |
 | DOCUMENTATION-PROTOCOL-R123 | Governed Markdown definition/output | Required: use the common core outer sections and the Registry role payload | the validator checks the order of required sections and subsections | none |
 | DOCUMENTATION-PROTOCOL-R124 | Different role payloads | Forbidden: merging their distinct responsibilities | none | none |
@@ -180,15 +180,9 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R160 | Change that binds the postmortem role to the core | Allowed: move published rows to the core columns | none | none |
 | DOCUMENTATION-PROTOCOL-R161 | Research, Audit, Data | Required: record source-backed claims and limitations; criteria and dated observations; schema, provenance, consumers and refresh ownership; with evidence limitations and freshness triggers where applicable | none | none |
 | DOCUMENTATION-PROTOCOL-R162 | Generated outputs | Required: registered generators own them, and their freshness is verified without turning evidence into current policy | none | none |
-| DOCUMENTATION-PROTOCOL-R187 | Release readiness or execution | Required: the Release Runbook owns the repeatable readiness procedure and the current Task a particular execution's approval, checks, outcome and recovery evidence | none | none |
-| DOCUMENTATION-PROTOCOL-R188 | Recording a release execution | Required: link its Spec and affected Operations documents, exact version/commit, CHANGELOG entry and observed tag or CI result when they exist | none | none |
-| DOCUMENTATION-PROTOCOL-R189 | External release evidence unavailable | Required: record it explicitly | none | none |
-| DOCUMENTATION-PROTOCOL-R190 | Tag or CI result | Forbidden: treating it as proof of more than its observed event | none | none |
-| DOCUMENTATION-PROTOCOL-R191 | Local readiness or a Runbook | Forbidden: treating it as proof that deployment occurred | none | none |
+| DOCUMENTATION-PROTOCOL-R187 | Release readiness, execution, evidence or remote release action | Required: follow the Release Runbook, the current Task and Approval boundaries; release is not a document lifecycle responsibility of this policy | none | none |
 | DOCUMENTATION-PROTOCOL-R192 | Registry profile or template role | Forbidden: registering a Release Record profile or template under any name | the Registry validator rejects a `release` name token, section, frontmatter or purpose match or at least three retired Release shape groups | none |
 | DOCUMENTATION-PROTOCOL-R193 | Generator | Forbidden: registering a Release Record generator | manual | none |
-| DOCUMENTATION-PROTOCOL-R194 | GitHub Release, tag, CHANGELOG entry or release workflow | Allowed: remain; this rule removes none of them | none | none |
-| DOCUMENTATION-PROTOCOL-R195 | Remote release or deployment action | Required: wait for its exact target under Approval boundaries | none | none |
 | DOCUMENTATION-PROTOCOL-R196 | Adopting an external framework | Allowed: use Spec Kit, Diataxis, C4, ADR, arc42 and Google SRE as informing sources at the stated adoption level | none | none |
 | DOCUMENTATION-PROTOCOL-R197 | Adopting an external framework | Forbidden: replacing stage taxonomy or machine contracts with it | none | none |
 | DOCUMENTATION-PROTOCOL-R198 | Templates | Required: use concise repository-specific forms | none | none |
@@ -198,7 +192,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R202 | C4 adoption | Allowed: omit code-level diagrams, which are not a default requirement | none | none |
 | DOCUMENTATION-PROTOCOL-R203 | Google SRE adoption | Forbidden: implying live-response authority | none | none |
 | DOCUMENTATION-PROTOCOL-R204 | A documentation gap is found | Required: route it to its owner by gap type per the Gap-to-Stage Routing table | none | none |
-| DOCUMENTATION-PROTOCOL-R205 | Historical recovery | Required: read a removed body at the revision that last carried it and summarize still-current meaning into its current owner; history is non-authoritative for current rules | none | none |
+| DOCUMENTATION-PROTOCOL-R205 | Meaning a current document still needs from a removed body | Required: restore it in its current owner from current knowledge; Git history is not a recovery source | none | none |
 | DOCUMENTATION-PROTOCOL-R206 | Protected or ambiguous change | Required: stop mutation and bind approval, scope and recovery in a Task first | none | none |
 | DOCUMENTATION-PROTOCOL-R207 | Retiring a document | Required: treat retirement as a disposition inside the current approved Task | none | none |
 | DOCUMENTATION-PROTOCOL-R208 | Retiring a document | Forbidden: a new Spec project for retirement or a new standing verification pipeline for a closed Spec | none | none |
@@ -223,12 +217,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R227 | Non-terminal document links a retired package | Required: turn the link into plain text naming the retired identity | none | none |
 | DOCUMENTATION-PROTOCOL-R228 | Package that carried a generation 5 or 6 migration proof | Allowed: retire it like any other package | none | none |
 | DOCUMENTATION-PROTOCOL-R229 | Judging Stage 03 occupancy | Required: judge per package using the Registry Spec, Plan and Task terminal sets | none | none |
-| DOCUMENTATION-PROTOCOL-R230 | Unfinished Stage 03 package | Allowed: keep completed Tasks and validly cancelled Tasks | none | none |
-| DOCUMENTATION-PROTOCOL-R231 | Unfinished Stage 03 package | Forbidden: keeping a terminal Plan | none | none |
-| DOCUMENTATION-PROTOCOL-R232 | Cancelled Task | Required: record nonempty `reason`, an actual `authorization_ref`, and `criteria_disposition` items each naming a Spec `criterion` and exactly one of `successor` or `withdrawal_ref` | none | none |
-| DOCUMENTATION-PROTOCOL-R233 | Cancelled Task with no assigned criterion | Allowed: an empty `criteria_disposition` list | none | none |
-| DOCUMENTATION-PROTOCOL-R234 | Criterion still present in the Spec | Forbidden: exempting it from PASS evidence by withdrawal | none | none |
-| DOCUMENTATION-PROTOCOL-R235 | Closing a criterion without PASS | Allowed: only through a Criterion Acceptance `not-required` decision | none | none |
+| DOCUMENTATION-PROTOCOL-R230 | Unfinished Stage 03 package, its remaining and cancelled Tasks | Required: follow the Task cancellation rule the SDLC owns | none | none |
 | DOCUMENTATION-PROTOCOL-R236 | Cancelled Spec | Forbidden: keeping package members in active Stage 03 | none | none |
 | DOCUMENTATION-PROTOCOL-R237 | Standalone document | Required: keep its per-document disposition rule | none | none |
 | DOCUMENTATION-PROTOCOL-R238 | Incident and Postmortem records | Forbidden: retiring them; they stay in place after closure whatever their age | the Registry validator rejects any status on a profile with an Incident or Postmortem lifecycle | none |
@@ -243,16 +232,16 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R247 | Retiring a package or standalone document | Required: add its artifact number to the identity space `reserved_history` in the same change | none | none |
 | DOCUMENTATION-PROTOCOL-R262 | Numbering cutover to the next identity namespace | Required: record the closed namespace's last commit as the Registry `identity_namespaces.predecessor_commit`; history up to that commit is no longer an input of allocation or of the history check, so each space of the new namespace starts at 1 without knowing the earlier numbers | `tests/lib/document_governance/test_identity_history.py` | none |
 | DOCUMENTATION-PROTOCOL-R263 | A Stage 03 package of the closed namespace at the cutover | Required: it leaves only when that commit holds it and every member is in a disposition-entry status, and then needs no `reserved_history` entry in the new namespace; a package with an open member keeps blocking the cutover | `tests/lib/document_governance/test_spec_packages.py` | none |
-| DOCUMENTATION-PROTOCOL-R248 | Retiring a package or standalone document | Required: the removing change records in a surviving Task the last commit and path carrying each removed body and that the commit is reachable from `main` | manual | none |
-| DOCUMENTATION-PROTOCOL-R249 | Removed body exists only as uncommitted work, only in the reflog, only on an unmerged or squash-dropped branch, not at all in a shallow clone, or under a recorded hold | Forbidden: the removal | manual | none |
-| DOCUMENTATION-PROTOCOL-R250 | After the removing change merges | Required: the same Task restores each body from that commit and compares its bytes | manual | none |
-| DOCUMENTATION-PROTOCOL-R251 | Body stored through Git LFS or a submodule | Required: recover it as its payload or submodule commit, not its pointer or gitlink; an unrecoverable payload or submodule commit blocks the removal | manual | none |
+| DOCUMENTATION-PROTOCOL-R248 | Retiring a package or standalone document | Required: everything a reader will still need is in its current owner before removal; forbidden: relying on Git history to recover the removed body | none | none |
 | DOCUMENTATION-PROTOCOL-R252 | Retiring a package | Forbidden: retiring because it is old, a count was exceeded or nothing currently links to it | none | none |
 | DOCUMENTATION-PROTOCOL-R253 | Missing inbound links | Required: investigate them as a defect, not as permission to delete | none | none |
 | DOCUMENTATION-PROTOCOL-R254 | Retiring a package or standalone document | Required: record the summary map and consumer cutover in the current Task | none | Task record |
 | DOCUMENTATION-PROTOCOL-R255 | Age | Allowed: trigger a disposition review, never a deletion | none | none |
 | DOCUMENTATION-PROTOCOL-R256 | Capability implemented in this workspace | Required: keep one Stage 01 Requirement owner for its obligation and one Stage 02 Description or ADR owner for its structure and durable decision | none | none |
 | DOCUMENTATION-PROTOCOL-R257 | Retiring a Stage 03 package | Required: move the implemented outcome to those owners before retirement, never removing that coverage | none | none |
+| DOCUMENTATION-PROTOCOL-R264 | Durable document | Forbidden: adding a new historical quotation or historical evidence table, or treating the `source: Git history` label as a recovery pointer; the commit and tag history of managed heads and tags is reset at P17 | none | none |
+| DOCUMENTATION-PROTOCOL-R265 | A document under a numbered subfolder of `docs/00.workspace/` (`01.project` to `06.maintenance`, including `02.architecture/01.descriptions` and `02.architecture/02.decisions`) | Required: name it `NNNN-kebab-case.md` (four-digit number, lowercase kebab-case); `README.md`, `AGENTS.md` and `CLAUDE.md` keep their reserved names; the renames and gapless numbering are applied only at P17 together with every reference, and current names stay valid until then | none | none |
+| DOCUMENTATION-PROTOCOL-R266 | Temporary request work | Required: keep it in the ignored `.workspace/<request-id>/` and remove it after its last use; the legacy `_workspace/` moves out per request; `.workspace-memory/` and `.worktrees/` keep their separate roles | none | none |
 
 ###### Authority
 <!-- core-payload-level:4 -->
@@ -264,15 +253,9 @@ authoring behavior and `scripts/` owns executable validation.
 ###### Document Boundaries
 <!-- core-payload-level:4 -->
 
-- Stage 01 owns long-lived solution-independent requirements.
-- Stage 02 owns current architecture descriptions and durable decisions.
-- Stage 03 owns a change behavior contract, technical approach, plan, Tasks,
-  and executable interface contracts.
-- Stage 05 owns operator guidance, policies, runbooks, and incidents.
-- Stage 90 owns non-normative research, audits, and reference data.
-- Stage 98 owns only the README describing the disposition scheme; it holds no
-  records, and retired numbers live in the Registry.
-- Stage 99 owns profiles, schemas, and copyable templates.
+Each stage's purpose, owner and completion evidence are mapped once in the
+[stage authoring matrix](../01.project/stage-authoring-matrix.md); this policy does not restate that map. Stage 98 holds no records, and
+retired numbers live in the Registry.
 
 Do not create parallel PRD, SRS, interface-requirement, design, tests, release,
 progress, or handoff authorities when the canonical package already owns the
@@ -285,7 +268,9 @@ Reference direction, link types, the entry route for documents outside `docs/`
 and the seven document relations are owned by
 [Document Relations](document-relations.md). The version grammar, increment
 classification and the relation of contract versions to document body versions
-are owned by [Document Versioning](document-versioning.md).
+are owned by [Document Versioning](document-versioning.md). Status and
+lifecycle procedure, including readiness and cancellation, is owned by the
+[SDLC](sdlc.md#sequence), and the stage map by the [stage authoring matrix](../01.project/stage-authoring-matrix.md).
 
 ###### Authoring Rules
 <!-- core-payload-level:4 -->
@@ -363,6 +348,14 @@ are owned by [Document Versioning](document-versioning.md).
     on the Registry path profile, so only a file at a registered Task path with
     a terminal Task status qualifies; a `type: sdlc/task` frontmatter elsewhere
     does not.
+16. Name every document under a numbered subfolder of `docs/00.workspace/`
+    (`01.project` to `06.maintenance`, including
+    `02.architecture/01.descriptions` and `02.architecture/02.decisions`)
+    `NNNN-kebab-case.md`: a four-digit number and a lowercase kebab-case
+    slug. `README.md`, `AGENTS.md` and `CLAUDE.md` keep their reserved names.
+    The renames and gapless renumbering are applied only at P17, together
+    with every reference to the renamed files; until then the current names
+    stay valid (owner decision of 2026-12-13, R265).
 
 ###### Document language
 <!-- core-payload-level:4 -->
@@ -465,7 +458,13 @@ A README does not carry an
 `AI Agent Guidance` section or other agent-directed instructions; it points to
 its folder `AGENTS.md` instead.
 
-Historical quotations retained in current Markdown must be a contiguous explicit
+No durable document adds a new historical quotation or historical evidence
+table (R264): it states the current content instead, because the commit and
+tag history of managed heads and tags is reset to a new lineage at P17 and
+GitHub pull request refs, server caches and other clones are not guaranteed
+to be erased, so Git history is never a recovery source. Until an existing one
+is summarized into its current owner before P17, a historical quotation
+retained in current Markdown must be a contiguous explicit
 blockquote beginning `> Historical evidence (not current authority; source: Git history):`.
 Keep source context with the quotation. It records an earlier observation or
 decision, never a current instruction. Current obligations remain outside the
@@ -585,13 +584,12 @@ links or external HTTP checks at commit.
 ###### Release Evidence Boundary
 <!-- core-payload-level:4 -->
 
-The repository uses `external-release-evidence`: the Release Runbook owns the
-repeatable readiness procedure; the current Task owns a particular execution's
-approval, checks, outcome, and recovery evidence. Link its Spec and affected
-Operations documents, exact version/commit, CHANGELOG entry, and observed tag or
-CI result when those exist. Record unavailable external evidence explicitly.
-CHANGELOG summarizes user changes; a tag or CI result proves only its observed
-event. Neither local readiness nor a Runbook proves deployment occurred.
+The repository uses `external-release-evidence`: release readiness,
+execution and evidence are not a document responsibility of this policy. The
+[Release Runbook](../../05.operations/03.runbooks/10.platform-and-backup/0009-release-management.md)
+owns the repeatable procedure, the current Task owns a particular execution's
+record, and remote release and deployment actions wait for their exact target
+under [Approval boundaries](../04.quality/approval-boundaries.md).
 
 Release is not a document role. Do not register a Release Record profile,
 template or generator under any name; release facts stay with the owners
@@ -602,10 +600,7 @@ names or frontmatter values carry that token or at least three of the retired
 Release shape's groups (artifacts, rollout or rollback, approvals, outcome),
 and a template role whose purpose, responsibility or applicability does, so a
 role for release records is rejected under any ID, type or template. A generator is checked
-by review. This
-removes no GitHub Release, tag, CHANGELOG entry or release workflow. Remote release and
-deployment actions wait for their exact target under
-[Approval boundaries](../04.quality/approval-boundaries.md).
+by review.
 
 ###### Reference Framework Adoption
 <!-- core-payload-level:4 -->
@@ -638,7 +633,7 @@ of external templates.
 | Implementation evidence | `docs/03.specs/####-<slug>/tasks/tsk-####-<slug>.md` | Record result, deviation, and validation evidence. |
 | Operator knowledge | `docs/05.operations/` | Update the applicable guide, policy, runbook, or incident. |
 | External evidence | `docs/90.references/` | Preserve non-normative research, audit, or data. |
-| Historical recovery | Version history and the owner's lineage section; non-authoritative for current rules | Read a removed body at the revision that last carried it; summarize still-current meaning into its current owner. |
+| Missing current meaning | The current owner and its lineage section | Write the still-current meaning into its current owner; Git history is not a recovery source. |
 | Shape or lifecycle | `docs/99.templates/` | Change the registry, schema, or copyable template. |
 | Protected or ambiguous change | `docs/03.specs/####-<slug>/tasks/tsk-####-<slug>.md` Task/audit gap first | Stop mutation and bind approval, scope, and recovery first. |
 
@@ -656,7 +651,10 @@ These rules govern development documents only. Operational data and backups
 keep the retention their Stage 05 owners set, and shared agent memory keeps
 the retention rules of the
 [environment constraints](../../../.agents/governance/environment-constraints.md); neither is deleted
-under this section.
+under this section. Temporary request work lives in the ignored
+`.workspace/<request-id>/` and is removed after its last use; the legacy
+`_workspace/` moves out per request, and `.workspace-memory/` and `.worktrees/`
+keep their separate roles (R266).
 
 A retired document is summarized and deleted, not preserved. Its still-current
 meaning goes to its canonical agent governance, Stage 01, 02 or 05 owner, as
@@ -709,15 +707,9 @@ the generation 5 and 6 migration proofs from the last generation 6 revision,
 not the working tree, so a package that carried one is retired like any other.
 
 Stage 03 occupancy is a package judgment using the Registry's Spec, Plan, and
-Task terminal sets. In an unfinished package, completed Tasks and validly
-cancelled Tasks may remain; a terminal Plan may not. A cancelled Task records
-nonempty `reason`, an actual `authorization_ref`, and `criteria_disposition`.
-Each item names a Spec acceptance `criterion` and exactly one of another
-non-cancelled Task in the package (`successor`) or an actual approved scope
-withdrawal reference (`withdrawal_ref`). An empty list means no assigned criterion. Withdrawal
-never exempts a criterion still present in the Spec from PASS evidence; only a
-Criterion Acceptance `not-required` decision closes a criterion without PASS.
-A cancelled Spec keeps no package members in active Stage 03.
+Task terminal sets. Which Tasks an unfinished package keeps and what a
+cancelled Task records follow the Task cancellation rule of the
+[SDLC](sdlc.md#sequence). A cancelled Spec keeps no package members in active Stage 03.
 Standalone documents keep their per-document disposition rule. Incident and
 Postmortem records never retire: they are permanent operational history and
 stay in place after closure, whatever their age, and no disposition status
@@ -748,16 +740,9 @@ Retire a package or a standalone document only when all of these hold.
 3. Every inbound consumer is updated in the same logical change.
 4. Its artifact number is added to the Registry `reserved_history` of its
    identity space in the same change.
-5. The removing change records, in a Task that survives it, the last commit
-   and path that carry each removed body, and that the commit is reachable
-   from `main`. A body that exists only as uncommitted work, only in the
-   reflog, only on an unmerged or squash-dropped branch, or not at all in a
-   shallow clone blocks that removal, as does a recorded hold. After merge, the
-   same Task restores each body from that commit and compares its bytes. A
-   body stored through Git LFS or a submodule is recovered as its payload or
-   submodule commit, not its pointer or gitlink, and an unrecoverable payload
-   or submodule commit blocks that removal. This is a manual record, not a
-   gate.
+5. Everything a reader will still need is already in its current owner. The
+   removal does not rely on Git history to recover the body: the commit and
+   tag history of managed heads and tags is reset to a new lineage at P17.
 
 A package is never retired because it is old, because a count was exceeded, or
 because nothing currently links to it. Missing inbound links are a defect to
@@ -801,21 +786,20 @@ None: no exception exists to approve.
 Named checks cover the rules whose Enforcement names one; the other rules name no check, and the manual rules rest on the review or manual record the policy names for them.
 
 - Authority: no named check (R1-R6).
-- Authoring: no named check (R46-R59, R65-R83, R85-R86).
+- Authoring: no named check (R46-R59, R65-R83, R85-R86, R265-R266).
 - Language: no named check (R88-R94).
-- Folder guides: no named check (R100-R102, R104-R111, R113-R122).
+- Folder guides: no named check (R100-R102, R104-R111, R113-R122, R264).
 - Roles: no named check (R124-R162, R258-R260). R261 is consumed by the Registry,
   TemplateDefinition and Script Manifest checks; these checks establish document
   eligibility, not runtime execution or acceptance.
-- Release: no named check (R187-R191, R194-R195).
+- Release: no named check (R187).
 - Frameworks: no named check (R196-R203).
 - Routing: no named check (R204-R206).
-- Retention: no named check (R207-R213, R215-R237, R240-R242).
-- Retirement: no named check (R243-R247, R252-R257); the cutover rules R262 and R263 name their regression tests.
-- Rest on review or a manual record, as the policy states: R193, R248-R251.
+- Retention: no named check (R207-R213, R215-R230, R236-R237, R240-R242).
+- Retirement: no named check (R243-R248, R252-R257); the cutover rules R262 and R263 name their regression tests.
+- Rest on review or a manual record, as the policy states: R193.
 - The policy states that a missing or over-interval `next_review_at` is rejected, and that a moved role's old form or placeholder-only section is rejected, but names no check for either.
 - The language check is a heuristic: it cannot judge meaning, does not judge text too short to measure, and counts an unrecognized structure token as Latin letters.
-- Retirement precondition 5 is a manual record, not a gate.
 - Rules stated under Enforcement and Mechanisms, and the Exceptions section, are outside the table.
 
 #### Ownership

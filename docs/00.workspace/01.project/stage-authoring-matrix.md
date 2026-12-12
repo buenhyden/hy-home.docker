@@ -1,13 +1,13 @@
 ---
 title: "Stage Authoring Matrix"
-version: "2.1.0"
+version: "2.2.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 ---
 
 # Stage Authoring Matrix
@@ -74,7 +74,7 @@ Shared README profiles, native envelopes, and scoped registry/schema/template re
 | STAGE-AUTHORING-MATRIX-R14 | Stage 98 | Forbidden: registering an `archive` type | none | none |
 | STAGE-AUTHORING-MATRIX-R15 | Stage 98 README | Required: use `common/readme` | none | none |
 | STAGE-AUTHORING-MATRIX-R16 | Stage 90 kinds | Required: a `*-pack` kind is the container index and the bare kind is one `m####` member inside it | none | none |
-| STAGE-AUTHORING-MATRIX-R17 | Skill discovery | Required: Claude discovers thin generated `.claude/skills/` adapters and Codex discovers the canonical `.agents/skills/<skill_id>/SKILL.md` packages | none | none |
+| STAGE-AUTHORING-MATRIX-R17 | Skill discovery | Required: Claude discovers thin generated `.claude/skills/` adapters, Codex discovers the canonical `.agents/skills/<skill_id>/SKILL.md` packages, and Antigravity (provider id `antigravity`) discovers through the route its Provider Registry entry declares; every route only references the canonical `.agents/` policy and skill procedure bodies | none | none |
 | STAGE-AUTHORING-MATRIX-R18 | Claude and Codex skills | Required: explicit invocation | none | none |
 | STAGE-AUTHORING-MATRIX-R19 | Claude and Codex skills | Required: keep canonical role-selected reads available | none | none |
 | STAGE-AUTHORING-MATRIX-R20 | Native skill entry | Required: entry fields are `name` and `description` | none | none |
@@ -94,20 +94,25 @@ Shared README profiles, native envelopes, and scoped registry/schema/template re
 | STAGE-AUTHORING-MATRIX-R34 | Assigning a common rule | Required: exactly one owner among the layers in the Responsibility Layers table | none | none |
 | STAGE-AUTHORING-MATRIX-R35 | Approval meaning | Required: the approval scope people and agents share lives only in Stage 00 approval boundaries; the agent layer keeps only how an agent confirms the source, withdrawal and stop, and links there | none | none |
 | STAGE-AUTHORING-MATRIX-R36 | Machine-read hook rules and native bindings | Forbidden: moving them out of the agent layer as policy text | none | none |
+| STAGE-AUTHORING-MATRIX-R37 | Stage 02 and Stage 03 documents | Required: treat them as temporary development records; durable operating facts live in Stage 00 or Stage 05 (and Stage 01 or governance where they own the meaning) | none | none |
+| STAGE-AUTHORING-MATRIX-R38 | Release | Forbidden: making a release procedure a required stage or document lifecycle step; release is a product operation its Stage 05 runbook owns | none | none |
 
 | Stage | `layer` | Purpose | Canonical owner | Completion evidence |
 | --- | --- | --- | --- | --- |
 | 00 | — | workspace policy that people and agents share | `docs/00.workspace/` policies | contract, link checks, Task |
 | Agent governance | — | agent execution policies, roles, skills, and provider translations | `.agents/` plus authored native adapters | contract, renderer parity, Task |
 | 01 | `requirements` | solution-independent requirements | Requirement Package | acceptance and traceability |
-| 02 | `architecture` | current structure and durable decisions | Description or ADR | architecture traceability |
-| 03 | `specs` | implementable change contract and execution | Spec Package: Spec contracts behavior, Plan sequences work, Task records execution and item evidence | focused tests, Task, review |
+| 02 | `architecture` | temporary development record of structure and decisions for a change; durable facts move to Stage 00 or 05 | Description or ADR | architecture traceability, then promotion to the durable owner |
+| 03 | `specs` | temporary implementable change contract and execution | Spec Package: Spec contracts behavior, Plan sequences work, Task records execution and item evidence | focused tests, Task, review, then promotion to the durable owner |
 | 05 | `operations` | operational knowledge and incidents | Operations Guide, Policy, Runbook, or Incident | safe procedure and observed result |
 | 90 | `references` | non-normative evidence | Research, Audit, or Data | provenance and observation date |
 | 98 | `archive` | the disposition scheme only; holds no records | its README | retired numbers live in the Registry |
 | 99 | — | document contracts | registry, schemas, templates | registry/schema tests |
 
 A `layer` value is the stage directory name without its numeric prefix.
+File naming, including the `NNNN-kebab-case.md` rule for the numbered
+subfolders of `docs/00.workspace/` applied at P17, is owned by the
+[documentation protocol](../03.process/documentation-protocol.md#authoring-rules).
 The Stage 99 profile determines whether `layer` is required or omitted.
 Canonical governance paths state their authority outside the numbered stages;
 shared README profiles and native envelopes follow their registered exceptions.
@@ -137,8 +142,20 @@ Stage 98 registers no `archive` type; its README uses `common/readme`.
 A Stage 90 `*-pack` kind is the container index; the bare kind is one `m####`
 member inside it.
 
-Claude discovers thin generated `.claude/skills/` adapters; Codex discovers the
-canonical `.agents/skills/<skill_id>/SKILL.md` packages. Both require explicit
+Stage 02 and Stage 03 documents are temporary development records; durable
+operating facts live in Stage 00 or Stage 05, or in Stage 01 or governance
+where those own the meaning (R37). Release is a product operation owned by its
+Stage 05 runbook, never a required stage or document lifecycle step (R38).
+
+The common providers are Claude, Codex and Antigravity. Claude discovers thin
+generated `.claude/skills/` adapters; Codex discovers the canonical
+`.agents/skills/<skill_id>/SKILL.md` packages and stays configured, though its
+native observations are deferred while its subscription is ended (owner
+decision of 2026-12-13); Antigravity (provider id `antigravity`) discovers
+through the route its Provider Registry entry declares, and no native
+Antigravity surface is claimed before that entry exists. Each route only
+references the canonical `.agents/` policy and skill procedure bodies and
+copies none. Claude and Codex require explicit
 invocation and keep canonical role-selected reads available. Native entry fields
 are `name` and `description`; existing governance fields are nested in `metadata`.
 Discovery, instruction loading, invocation, and runtime acceptance are separate.
@@ -202,6 +219,7 @@ The policy names no check that enforces or verifies any rule in this table; ever
 - Skill discovery, invocation, native entry fields and generated-surface authority (R17-R23) name no check; discovery, instruction loading, invocation and runtime acceptance are kept separate, not proven by this policy.
 - Category and Stage 03 rules (R24-R33) name no check; the Task carries observed evidence and never authenticates an approval source.
 - Responsibility layer, approval-meaning and hook-input rules (R34-R36) name no check.
+- Temporary-stage and release rules (R37-R38) name no check.
 - Rules stated under Enforcement/Mechanisms (the canonical home and its unknown or unsafe entries) are outside the table.
 
 #### Ownership

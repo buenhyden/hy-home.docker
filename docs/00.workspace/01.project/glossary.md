@@ -1,13 +1,13 @@
 ---
 title: "Docker Workspace Vocabulary"
-version: "1.2.0"
+version: "1.3.0"
 type: "governance/control"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-13"
 created: "2026-09-06"
 observed_at: "2026-11-20"
 review_cycle: "on-contract-change"
@@ -69,7 +69,12 @@ this vocabulary routes to that owner instead of copying its table.
 | Resolves row | In a Task Evidence table, a later required PASS row for a shared criterion, on the same Work Unit, with the same Check (Method and Command from lifecycle generation 8), a declared equivalent one, or, when the earlier procedure was removed or replaced, a declared replacement with the same method that cites the changing commit, names the earlier non-PASS row in its `Resolves` column | Any newer PASS, or a newer review of other content | [SDLC](../03.process/sdlc.md#sequence) |
 | Spec Package | A directory holding one bounded change's `spec.md`, optional `plan.md`, and numbered Tasks | A long-lived requirement or design | [Documentation protocol](../03.process/documentation-protocol.md) |
 | Identity space | The monotonic allocator for an artifact prefix; an issued number is never reused | A display order | [Documentation protocol](../03.process/documentation-protocol.md) |
-| Reserved history | The Registry list of retired numbers per identity space; it only grows | A removal record | [Documentation protocol](../03.process/documentation-protocol.md#document-retention-and-retirement) |
+| Reserved history | The Registry list of retired numbers per identity space in the current numbering namespace; it only grows within that namespace and is never a pointer for recovering a removed body | A removal record or a Git recovery source | [Documentation protocol](../03.process/documentation-protocol.md#document-retention-and-retirement) |
+| Numbering baseline | The current files and Registry from which numbers are read; at P17 documents are renumbered gaplessly and the commit and tag history of managed heads and tags is reset to a new lineage, so no current meaning depends on past Git history | A version event or a recovery point | [Documentation protocol](../03.process/documentation-protocol.md#document-retention-and-retirement), [Document versioning](../03.process/document-versioning.md) |
+| Common provider | Claude, Codex and Antigravity (provider id `antigravity`); Codex stays configured but its native observations are deferred while its subscription is ended (owner decision of 2026-12-13) | A Gemini CLI or Gemini model name | [Stage authoring matrix](stage-authoring-matrix.md), [Provider Registry](../../../.agents/governance/providers/registry.yaml) |
+| Question budget | At most five questions to the user per Task, summed over the parent, its children, resumes and provider changes; an answered question is not asked again | A per-agent or per-session allowance | [Agentic policy](../../../.agents/governance/agentic.md) |
+| Work branch or worktree | Repository-modifying work runs on a work branch, or in its linked worktree under `.worktrees/<branch>`; temporary request files live in the ignored `.workspace/<request-id>/` | `main`, the legacy `_workspace/` or `.workspace-memory/` | [Git workflow](../03.process/git-workflow.md), [Documentation protocol](../03.process/documentation-protocol.md#document-retention-and-retirement) |
+| Unobserved or unsupported, here | A provider or remote capability that was not observed is reported as unverified or `unconfirmed`, and a deferred or not-selected obligation as `DEFERRED` or `NOT_SELECTED` with its owner and date; none of these is a gap closed or a PASS | Completion or non-applicability | [Repository Vocabulary](../../../.agents/knowledge/glossary.md), [GitHub governance](../03.process/github-governance.md) |
 | Promotion receipt | The Task section connecting each acceptance criterion to its durable Stage 01, 02 or 05 or governance owner, with the target commit, consumer check, acceptance row and residual owner | Promotion itself | [SDLC](../03.process/sdlc.md#sequence) |
 | Tracked configuration | What a configured hook, provider surface or renderer parity proves: the setting is tracked | Adoption or a live event | [Approval boundaries](../04.quality/approval-boundaries.md) |
 | Fail closed | An unknown or unsafe input is preserved and reported, never auto-deleted or auto-approved | Silent skip | [Agentic policy](../../../.agents/governance/agentic.md) |
@@ -106,10 +111,10 @@ this vocabulary routes to that owner instead of copying its table.
 
 ##### Provenance
 
-Read from tracked source at `30bfa6543fd60bbce9f38efedc1728e9b1e382a0`
-on 2026-11-20: the previous Repository Vocabulary's Local Extensions,
-AD-0031, POL-0078 and the linked policy owners. SPEC-0212 TSK-0096's
-2026-11-19 relocation remains historical evidence. The direct P03 1.1.0
+Read from tracked source on 2026-11-20: the previous Repository Vocabulary's
+Local Extensions, AD-0031, POL-0078 and the linked policy owners. The rows
+added on 2026-12-13 bind the owner decisions on providers, the question
+budget, branches and worktrees, and the P17 numbering baseline. The direct P03 1.1.0
 requirement restores common meanings to `.agents/knowledge/glossary.md`,
 merges the six agent-only rows there, and retains these local bindings here.
 No common Term ID or definition is copied into this local owner. The
