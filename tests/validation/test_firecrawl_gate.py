@@ -176,6 +176,12 @@ class FirecrawlGateTests(unittest.TestCase):
         self.ledger = MemoryLedger()
         gate.LEDGER = self.ledger
         gate._consumer_calls.clear()
+        # The gate answers before its `finally` returns the slot, so the last
+        # test's handler thread may still be releasing; clearing first made that
+        # release raise KeyError. Wait for the slots to drain, then clear.
+        deadline = time.monotonic() + 2
+        while any(gate._in_flight.values()) and time.monotonic() < deadline:
+            time.sleep(0.01)
         gate._in_flight.clear()
         gate.CONSUMERS_FILE = str(self.consumers)
 
