@@ -119,6 +119,8 @@ CLAUDE.local.md
 
 volumes/
 .worktrees/
+# Temporary request work (package Q12): one subfolder per request, removed after its last use.
+.workspace/
 .gstack/
 
 
