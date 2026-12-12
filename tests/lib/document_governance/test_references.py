@@ -248,11 +248,7 @@ class ReferencePackageTests(unittest.TestCase):
     def test_package_identity_must_match_category_and_directory(self) -> None:
         context, root = self._fixture()
         with context:
-            package = next(
-                (root / "docs/90.references/01.research").glob(
-                    "[0-9][0-9][0-9][0-9]-*/README.md"
-                )
-            )
+            package = self._mutable_research_package(root, readme=True)
             package.write_text(
                 package.read_text(encoding="utf-8").replace(
                     'artifact_id: "RES-', 'artifact_id: "AUD-', 1

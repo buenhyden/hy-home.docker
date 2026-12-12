@@ -1,13 +1,13 @@
 ---
 title: "Task Execution Maintenance"
-version: "1.0.0"
+version: "1.1.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 created: "2026-12-01"
 observed_at: "2026-12-01"
 reviewed_at: "2026-12-01"
@@ -151,6 +151,27 @@ python3 scripts/operations/work_dispatch.py integrate PLAN.json
 
 `run`, `cancel` and `cleanup` serve shell units; `claim`, `settle`, `release`
 and `integrate` serve native units.
+
+A native unit runs only as a child of the parent's own provider session. Claude
+uses the Agent tool and Codex its native subagents; Codex native observations
+are deferred while its subscription is ended. Antigravity (provider id
+`antigravity`, installed here as `agy` 1.5.30) has no repository adapter yet,
+and its subagent, permission and hook behaviour is not observed, so it is not
+used to run a native unit. Parallel work through a model API, an SDK or an
+external model CLI is not a dispatch route; a plan unit naming a `provider` is
+refused.
+
+When a task branch of the same request is handed to another session or
+provider, the receiver writes a new brief inside the approval already given
+for that request and does not ask again for what was answered there
+([approval boundaries](../04.quality/approval-boundaries.md#authorization-source-and-records)).
+It works from the current branch, the Task and current owners; an earlier
+commit whose source reference no longer resolves is not a required input.
+
+The memory, capture and analysis stores refuse a database of another purpose
+before any write ([shared memory](shared-memory.md#providers-handoff-and-store-purpose)).
+The forecast store and the dispatch lease and claim records do not yet run
+that check, so never point them at another database.
 
 Shell leases and run records live in `.workspace-capture/dispatch/`. `cleanup`
 stops the workers of a shell run whose dispatcher died, removes its worktrees and

@@ -1,13 +1,13 @@
 ---
 title: "Numbered Classification Folders and Workspace Ownership"
-version: "1.1.0"
+version: "1.2.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "architecture"
 artifact_id: "ADR-0063"
 parent_ids:
@@ -111,18 +111,24 @@ architecture documents and the shared vocabulary. Native provider paths,
    them) live under `docs/00.workspace/02.architecture/` with their issued
    identities; the existing AD and ADR profiles own both routes, and product
    and workspace share one identity namespace.
-4. Original 2026-11-19 placement, replaced below on 2026-11-20: the shared vocabulary lives at `docs/00.workspace/01.project/glossary.md`;
-   agent- and provider-only terms live in `.agents/knowledge/agent-glossary.md`.
+4. The common Repository Vocabulary, including agent and provider meanings,
+   lives at [`.agents/knowledge/glossary.md`](../../../../.agents/knowledge/glossary.md);
+   [the workspace glossary](../../01.project/glossary.md) owns only narrower
+   local workspace bindings and does not repeat a common term.
 5. Approval boundaries are a quality owner at
    `docs/00.workspace/04.quality/approval-boundaries.md`.
-6. A pre-numbering route in a snapshot or an immutable Task row resolves
-   through `scripts/lib/document_governance/numbered_folders.py`; a current
-   document uses only the numbered route.
+6. A current document and new writing use only the numbered route and do not
+   depend on the pre-numbering route map in
+   `scripts/lib/document_governance/numbered_folders.py`; that map only reads
+   records written before the move and leaves with them.
 7. A classification folder number is not a document identity, and no
    document is removed because it sits in a classification folder. The split of
-   workspace Descriptions and decisions under `02.architecture` stays. Any
-   continuous renumbering is one later step (P17) after all work ends, outside
-   this decision.
+   workspace Descriptions and decisions under `02.architecture` stays.
+8. Every document in the numbered subfolders of `docs/00.workspace/`, these
+   Descriptions and decisions included, is named `NNNN-kebab-case.md`. Renames
+   and gapless renumbering happen only at P17, applied atomically with their
+   references and the actual stage and profile consumers; until then current
+   names stay valid and no number changes.
 
 ##### Authority and Effect
 
@@ -133,17 +139,10 @@ by SPEC-0212 TSK-0096 and TSK-0097.
 ###### Supersession
 <!-- core-payload-level:4 -->
 
-The direct P03-OWNERSHIP 1.1.0 requirement of 2026-11-20 explicitly
-replaces only Chosen Option 4: common Repository Vocabulary, including
-agent/provider meanings, belongs at
-[`.agents/knowledge/glossary.md`](../../../../.agents/knowledge/glossary.md);
-[the docs00 glossary](../../01.project/glossary.md) owns narrower local
-bindings. The separate agent glossary is retired after its meanings migrate,
-without a redirect. This scoped owner-directed amendment preserves the
-original accepted choice above as history, all numbering and architecture
-placements, and the pending environment/maintenance follow-up below.
-SPEC-0212 criterion157/W173 and TSK-0101 own implementation and evidence;
-this amendment records the decision, not implementation or acceptance.
+The P03-OWNERSHIP 1.1.0 requirement of 2026-11-20 replaced the original
+placement of Chosen Option 4, which split the vocabulary between the workspace
+glossary and a separate agent glossary; that agent glossary is retired without
+a redirect, and item 4 states the current placement.
 
 ADR-0057's role-and-domain layout carries forward; only its folder names
 `<role>/<NN-domain>/` become `<NN.role>/<NN.domain>/`.
@@ -163,6 +162,11 @@ TSK-0097 moved the workspace sections of RUN-0021 to
 `05.environment/onboarding.md`; RUN-0021 stays the registered runtime
 authority of those scripts until the maintenance guide is active. The harness
 subject 0004 stays in Stage 05.
+
+On 2026-12-13, at the owner's direction, item 4 was restated as the current
+glossary ownership, item 6 stopped current writing from depending on the route
+map, and item 8 recorded the `NNNN-kebab-case.md` naming rule and its P17
+renumbering; no file is renamed before P17.
 
 ###### Compliance
 <!-- core-payload-level:4 -->

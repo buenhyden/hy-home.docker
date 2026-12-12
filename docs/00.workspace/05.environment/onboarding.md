@@ -1,13 +1,13 @@
 ---
 title: "Environment Onboarding"
-version: "2.3.0"
+version: "2.4.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 created: "2026-11-19"
 observed_at: "2026-11-20"
 reviewed_at: "2026-11-20"
@@ -111,6 +111,34 @@ evidence only; the pull request's hosted checks own candidate acceptance.
   [task execution](../06.maintenance/task-execution.md).
 - Secret values are never copied into a checkout, a log or evidence; only
   paths and IDs are recorded.
+- A branch or worktree separates source state only; it is not a sandbox and
+  supplies no filesystem, network or Docker isolation.
+- Runtime readiness is proven only by an actual run. The local-isolated
+  readiness lanes start an exact service set on synthetic input and tear down
+  only what they created
+  ([validation routing](../04.quality/validation-routing.md#observed-cost-and-readiness-lanes));
+  never start the full stack to obtain readiness evidence. A runtime that was
+  not observed is reported as not observed, never as ready.
+
+##### Provider sessions and host capability
+
+Each provider runs under its owner's current subscription session; the
+repository stores no provider credential, and an authenticated session is not
+a permission for review tools. Detect what the actual host and installed
+provider offer before relying on it, and record only what was observed.
+
+| Provider | Current state |
+| --- | --- |
+| Claude | Authored [Claude adapter](../../../.claude/provider.md); its read-only review route is observed at its recorded scope |
+| Codex | Authored [Codex adapter](../../../.codex/provider.md) and configuration stay in place; new native observations are deferred while its subscription is ended (since 2026-12-13) |
+| Antigravity | Provider id `antigravity`, installed here as `agy` 1.5.30 with user state under `~/.gemini/antigravity`; it is neither Gemini CLI nor a Gemini model. No native behaviour has been observed yet, and each stays not observed until a bounded observation records it |
+
+Reuse the Codex and Claude boundaries already observed at their recorded
+scopes instead of rebuilding them; observe only the environment a provider
+adds. Host capability is detected on the machine itself: the bounded shell
+worker requires `/usr/bin/systemd-run --user` control groups and
+`/usr/bin/bwrap`, and refuses to run when either is missing
+([task execution](../06.maintenance/task-execution.md)).
 
 ##### Independent review environment
 
@@ -229,7 +257,7 @@ converts a prior failed Desktop/writable-parent surface into a successful one.
 ##### Provenance
 
 Written on 2026-11-19 by SPEC-0212 TSK-0097 from the repository, scripts and
-tests READMEs at `main` `eadd81adc`. On that day nine test modules failed under
+tests READMEs on `main`. On that day nine test modules failed under
 the system `python3` for lack of `referencing` and passed with the hash-locked
 venv first on `PATH`.
 

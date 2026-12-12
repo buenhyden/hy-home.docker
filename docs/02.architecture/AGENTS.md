@@ -1,13 +1,13 @@
 ---
 title: "Architecture Agent Guide"
-version: "1.0.0"
+version: "1.1.0"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Architecture Agent Guide
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-13"
 ---
 
 # Architecture Agent Guide
@@ -39,11 +39,12 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Allowed Surface
 <!-- core-payload-level:4 -->
 
-Stage 02 holds Architecture Descriptions, the current structure, and
-Architecture Decision Records, the durable decisions. This guide routes an
-agent that changes a file here. The human guide is [README.md](README.md).
+Stage 02 holds Architecture Descriptions and Architecture Decision Records as
+temporary development artifacts; promoted current facts belong to their
+durable owners. This guide routes an agent that changes a file here. The human
+guide is [README.md](README.md).
 
-`descriptions/####-<slug>.md` (`AD-####`), `decisions/####-<slug>.md`
+`01.descriptions/####-<slug>.md` (`AD-####`), `02.decisions/####-<slug>.md`
 (`ADR-####`) and the READMEs of this folder.
 
 ###### Non-goals
@@ -76,8 +77,11 @@ canonical governance or a Stage contract.
   [`requirements-to-design-agent`](../../.agents/skills/requirements-to-design-agent/SKILL.md).
 - Hook rules: [`warn-stage-doc-edit`](../../.agents/governance/hooks/hookify.warn-stage-doc-edit.md),
   [`enforce-docs-templates`](../../.agents/governance/hooks/hookify.enforce-docs-templates.md).
-- Provider loading: [Claude adapter](../../.claude/provider.md),
-  [Codex adapter](../../.codex/provider.md).
+- Provider loading: each provider router reaches the
+  [bootstrap](../../.agents/governance/bootstrap.md) and this guide; native
+  syntax lives only in the [Claude adapter](../../.claude/provider.md) and the
+  [Codex adapter](../../.codex/provider.md). Antigravity has no repository
+  adapter yet. No router copies this guide's rules or namespace.
 
 ##### Execution
 
@@ -92,27 +96,26 @@ canonical governance or a Stage contract.
 - A new ADR enters as `proposed`, the initial status of the
   `architecture-decision` lifecycle in the [Registry](../99.templates/registry.json);
   the [SDLC](../00.workspace/03.process/sdlc.md) owns the ADR states.
-- Replace an accepted ADR only through a separately approved new ADR. Do not
-  rewrite an accepted decision body, except when the owner directs an in-place
-  amendment; that amendment bumps `version` and records the date and direction
-  in the ADR's Follow-up. Per
+- Change a Description or ADR in place under the owner's direction, bumping
+  `version`; do not add a replacement or redirect file. When a decision is
+  replaced, per
   [ADR-0051](../00.workspace/02.architecture/02.decisions/0051-summarize-and-delete-retirement.md) and the
   [documentation protocol](../00.workspace/03.process/documentation-protocol.md),
-  the new ADR summarizes the replaced decision under a `Supersession`
-  heading in Decision `Authority and Effect`, the old
-  ADR is deleted in the same change, and its number goes into the Registry
-  `reserved_history`. Stage 02 uses no `supersedes` or `superseded_by`
-  metadata and no `deprecated` or `superseded` status.
-- Change a Description or ADR in place; do not add a replacement or redirect
-  file. When summarizing a decision, keep its alternatives, rationale,
-  consequences and supersession.
+  the new ADR summarizes it under a `Supersession` heading in Decision
+  `Authority and Effect`, the old ADR is deleted in the same change, and its
+  number goes into the Registry `reserved_history`. Stage 02 uses no
+  `supersedes` or `superseded_by` metadata and no `deprecated` or
+  `superseded` status.
+- When a member's current facts are promoted to their durable owner, delete
+  the member and its README link in the same change. A deleted body is not a
+  required input or a recovery source, and a status such as `accepted` does
+  not by itself complete a live obligation.
 
 ###### Local Obligations
 <!-- core-payload-level:4 -->
 
-- ADR-0002's `AI Agent Guidance` subsection is part of that accepted decision
-  record, kept as written; current agent working rules come from this guide
-  and canonical governance, not from that subsection.
+- Current agent working rules come from this guide and canonical governance,
+  not from an `AI Agent Guidance` subsection inside a decision.
 - Keep the root to `README.md`, `AGENTS.md`, `01.descriptions/`, `02.decisions/`
   and the generated `CLAUDE.md` import shim; the Stage 02 loader rejects any
   other root entry.

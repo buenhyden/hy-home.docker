@@ -1,13 +1,13 @@
 ---
 title: "Architecture Decision Records"
-version: "2.0.2"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-28"
+updated: "2026-12-13"
 layer: "architecture"
 ---
 
@@ -41,7 +41,7 @@ layer: "architecture"
 <!-- core-payload-level:4 -->
 
 `docs/02.architecture/02.decisions`는 중요한 아키텍처 선택의 맥락과 동인,
-고려한 대안, 선택, 근거, 결과, 확인 방법과 supersession을 보존한다.
+고려한 대안, 선택, 근거, 결과, 확인 방법과 supersession을 기록한다.
 ADR은 구현 명세나 운영 절차가 아니다.
 
 ###### Audience
@@ -54,7 +54,7 @@ ADR은 구현 명세나 운영 절차가 아니다.
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-이 디렉터리는 현재 유효한 ADR을 보유한다. 각 ADR은 하나의 material
+이 디렉터리는 개발 중인 ADR을 보유한다. 각 ADR은 하나의 material
 choice를 소유하고 실제 Architecture Description을 parent로 연결한다.
 개수는 유지 기준이 아니므로 아래 Current Inventory와 실제 파일 목록이
 권위이다.
@@ -95,24 +95,16 @@ docs/02.architecture/02.decisions/
 ├── 0002-keycloak-oauth2-proxy-choice.md
 ├── ...
 ├── 0028-local-isolated-readiness-evidence.md
-├── 0032-canonical-agent-governance-home.md
-├── 0034-canonical-knowledge-and-prompt-surfaces.md
-├── 0037-package-disposition-wait-and-task-cancellation.md
 ├── 0038-selective-native-oidc-for-native-auth-apps.md
 ├── 0042-openbao-unseal-method.md
-├── 0044-readme-navigation-and-document-language.md
 ├── 0046-capability-tiers-and-quality-boundary.md
 ├── 0047-dev-timescale-influx-retirement-and-load-tools.md
-├── 0048-authority-parents-and-criterion-acceptance.md
-├── 0049-shared-agent-memory-store.md
 ├── 0050-openbao-as-secrets-manager.md
-├── 0051-summarize-and-delete-retirement.md
 ├── 0052-kafka-only-messaging-broker.md
 ├── 0053-observability-storage-on-seaweedfs.md
 ├── 0054-mailpit-home-stalwart-lab.md
 ├── 0055-segmented-per-flow-networks.md
 ├── 0056-offsite-backup-target-and-size-cap.md
-├── 0057-operations-role-and-domain-folders.md
 ├── 0059-native-oidc-open-webui-and-airflow.md
 ├── 0060-hermes-report-source-contract.md
 ├── 0061-dedicated-ingress-for-sso-only-backends.md
@@ -135,7 +127,7 @@ docs/02.architecture/02.decisions/
   ADR-0055가 ADR-0026을, ADR-0056이 ADR-0041을, ADR-0057이 ADR-0043을,
   ADR-0062가 ADR-0058과 ADR-0009·ADR-0024·ADR-0025·ADR-0039·ADR-0040·ADR-0045(앞서
   ADR-0039·ADR-0040이 대체한 ADR-0015·ADR-0019 포함)을, ADR-0059가 ADR-0016·ADR-0022·
-  ADR-0023을 대체했다. 본문은 버전 이력에 있다. ADR-0046은 완료된 Task가 링크하므로 유지하며, LAB 배치는
+  ADR-0023을 대체했다. 대체된 결정에서 남길 내용은 대체 ADR이 요약해 소유한다. LAB 배치는
   ADR-0062가 정한다.
 - [`ADR-0028`](0028-local-isolated-readiness-evidence.md):
   local-isolated readiness evidence 전략을 채택한 accepted decision.
@@ -174,7 +166,13 @@ docs/02.architecture/02.decisions/
 ###### Classification
 <!-- core-payload-level:4 -->
 
-이 디렉터리의 문서는 모두 ADR 유형이며 `ADR-NNNN` 식별자를 쓴다. 삭제된 ADR의 본문은 비권위 이력으로 Git에만 남고, 삭제된 번호는 Registry `reserved_history`가 보관한다.
+이 디렉터리의 문서는 모두 ADR 유형이며 `ADR-NNNN` 식별자를 쓴다. 삭제된 번호는 Registry `reserved_history`가 보관하며, 삭제된 본문은 현재 지식이나 복구 경로로 쓰지 않는다.
+
+이 Stage의 Description과 ADR은 개발 중의 임시 산출물이며 영구 정본이나 역사 보존
+기록이 아니다. 현재 사실은 승격된 durable 소유자(`docs/00.workspace/`, Stage 05 운영
+문서와 실제 구현)가 소유한다. 승격이 끝난 member는 남길 내용을 현재 소유자에 요약한
+뒤 삭제하고 이 README에서 링크를 지운다. 새 작업은 최종 새 번호 체계의 1번부터
+시작한다. `accepted`·`approved` 같은 상태 표기만으로 살아 있는 의무가 완료되지 않는다.
 
 ##### Owners
 
@@ -227,7 +225,7 @@ docs/02.architecture/02.decisions/
 ###### Transition and Exit
 <!-- core-payload-level:4 -->
 
-ADR는 `architecture-decision` 수명주기를 따라 proposed에서 accepted 또는 rejected로 전이하며 둘 다 종료 상태이다. 다른 ADR이 대체한 ADR은 남아야 할 내용을 대체 ADR에 두고 삭제하며 번호를 Registry `reserved_history`에 추가한다.
+ADR는 `architecture-decision` 수명주기를 따라 proposed에서 accepted 또는 rejected로 전이하며 둘 다 종료 상태이다. 승격이 끝났거나 다른 ADR이 대체한 ADR은 남아야 할 내용을 현재 소유자나 대체 ADR에 두고 삭제하며 번호를 Registry `reserved_history`에 추가한다.
 
 ## 적용과 확인
 

@@ -1,13 +1,13 @@
 ---
 title: "Shared Memory Maintenance"
-version: "1.0.0"
+version: "1.1.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 created: "2026-12-01"
 observed_at: "2026-12-01"
 reviewed_at: "2026-12-01"
@@ -168,6 +168,29 @@ Memory is not backed up, so there is no backup copy to delete.
 
 The store Claude and Codex share (`.workspace-memory/memory.sqlite3`) is ignored
 by Git, so Git cannot restore it, and backup excludes it.
+
+###### Providers, handoff and store purpose
+<!-- core-payload-level:4 -->
+
+Every provider reads and writes memory only through this CLI, which resolves
+the one store under the main checkout from the real Git common directory, so
+linked worktrees share it, and refuses another repository's CLI or a missing
+main checkout (`MEMORY_UNAVAILABLE`). Claude and Codex use it today; Codex
+native observations are deferred while its subscription is ended, and no
+Antigravity read or write has been observed. A task branch handed to another
+provider or worktree reads only records whose source pin matches that
+worktree's bytes, so a handoff neither carries an unreviewed candidate forward
+as current nor needs a second store. A pin names a commit; when that commit no
+longer exists, as after a history reset, the record stops being `current`
+until it is re-pinned.
+
+Before any pragma, schema change or write, the memory, capture and analysis
+stores each open an existing database read-only and refuse it with
+`STORE_PURPOSE_MISMATCH` when it holds a table of another purpose, leaving it
+byte-for-byte intact; the capture store also refuses another workspace's
+events. A Wiki or other product database is never a memory store: its
+environment, mounts, schema permissions and retention belong to its product
+owner, not to this guide.
 
 #### Verification
 
