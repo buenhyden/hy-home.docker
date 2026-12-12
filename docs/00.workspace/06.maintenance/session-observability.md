@@ -1,13 +1,13 @@
 ---
 title: "Session Observability Maintenance"
-version: "1.1.0"
+version: "1.2.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-02"
+updated: "2026-12-13"
 created: "2026-12-01"
 observed_at: "2026-12-01"
 reviewed_at: "2026-12-01"
@@ -86,6 +86,27 @@ a hook result or development work. A capture is evidence only, never memory,
 policy, approval or Task acceptance. A test that runs a real hook points
 `HY_HOME_CAPTURE_DIR` at a temporary directory so no test session lands in the
 operating capture.
+
+##### Provider coverage and capture cost
+
+The event ID names the source event only. Re-masking or re-cutting a stored
+text, as the upgrade migration does, changes the stored body in place and
+never creates a new event, and a second collection of the same source event is
+ignored by its ID. A pending candidate, a promotion retry or a re-collection
+never extends a content or record expiry.
+
+| Provider | Capture route | Observed state |
+| --- | --- | --- |
+| Claude | `SessionStart`, `UserPromptSubmit`, `Stop`, `PreCompact`, `PostToolUseFailure` through the shared dispatcher | Captured; prompts and final responses can be complete |
+| Codex | The same events, with a failed shell call through `PostToolUse` | Hook-only and partial; new native observations are deferred while its subscription is ended |
+| Antigravity | No capture route is registered | Not observed; nothing is captured |
+
+In the dispatcher the capture call is synchronous but bounded (a 1-second
+busy wait and a non-blocking lock in the module), its stdout and stderr are
+discarded and its exit is ignored, so it never changes a hook's output or
+result. `Stop` and a `SessionStart` with source `resume` or `compact` start a
+detached reconcile process with no output; its cost is not reported to the
+provider and is not measured per run.
 
 ##### Scheduled session analysis
 

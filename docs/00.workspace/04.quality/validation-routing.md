@@ -1,13 +1,13 @@
 ---
 title: "Validation Routing"
-version: "1.3.0"
+version: "1.4.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-02"
+updated: "2026-12-13"
 created: "2026-12-01"
 ---
 
@@ -94,7 +94,7 @@ None: this document states no exclusion.
 | VALIDATION-ROUTING-R33 | Local implementation PASS | Forbidden: using it to satisfy or bypass the remote candidate | none | none |
 | VALIDATION-ROUTING-R34 | Final source input before result-only Task evidence recording | Required: `check-document-links.py --mode all` owns local-only read-only link validation | none | none |
 | VALIDATION-ROUTING-R35 | Before submission | Required: record the bound source/base/history and result in the Task | none | Task record |
-| VALIDATION-ROUTING-R36 | Remote PR and hosted plans | Required: exclude the link validation leaf | none | none |
+| VALIDATION-ROUTING-R36 | Remote PR and hosted plans | Required: exclude the full link validation leaf (`leaf.docs-traceability`); the changed-scope `leaf.docs-reference-direction` is the lightweight hosted link check | none | none |
 | VALIDATION-ROUTING-R37 | Result-only Task additions | Required: minimum document checks and scoped validation of any new or changed link destinations | none | none |
 | VALIDATION-ROUTING-R38 | Result-only Task additions | Forbidden: repeating the whole link corpus | none | none |
 | VALIDATION-ROUTING-R39 | Local focused feedback | Forbidden: treating it as hosted evidence or a trigger for another candidate aggregate | none | none |
@@ -136,7 +136,7 @@ None: this document states no exclusion.
 | VALIDATION-ROUTING-R75 | Workflow triggers without an approved merge queue | Forbidden: declaring a `merge_group` trigger | workflow contract rejects the trigger | none |
 | VALIDATION-ROUTING-R76 | Job identities, DAG and path-to-root selection | Required: the machine workflow contract owns them | none | none |
 | VALIDATION-ROUTING-R77 | Ordinary documents | Required: retain profile, parent and lifecycle/content checks remotely, plus operating catalog checks for operations documents | none | none |
-| VALIDATION-ROUTING-R78 | Link validation | Required: belongs only to the local lane | none | none |
+| VALIDATION-ROUTING-R78 | Link validation | Required: full link validation belongs only to the local lane; deterministic link direction of changed documents runs remotely in `leaf.docs-reference-direction` | none | none |
 | VALIDATION-ROUTING-R79 | Wording changes | Forbidden: selecting Compose, service, hook, tool or implementation regression suites | none | none |
 | VALIDATION-ROUTING-R80 | Compose, service, hook, tool or implementation regression suites | Required: follow their actual changed owners | none | none |
 | VALIDATION-ROUTING-R81 | Frontend checks | Required: follow the frontend project, not every script or workflow edit | none | none |
@@ -204,6 +204,12 @@ None: this document states no exclusion.
 | VALIDATION-ROUTING-R143 | A narrower path whose real consumers are known, inside a broad changed-path rule | Required: give it its own suite and root rule naming those consumers and list it in the broad rules' `exclude_prefixes`, so a change confined to it selects its consumers instead of the broad suites; an excluded prefix must lie inside the broad rule and be owned exactly by another rule | `ci_gate_contract.py` refuses an excluded prefix without its own rule; `test_ci_gate_contract` | none |
 | VALIDATION-ROUTING-R144 | Moving tests out of a broad leaf into a consumer leaf | Required: keep the new leaf a child of every aggregate that reached the old one, so the broad changes that ran them still do, and keep each module reached exactly once by the full profile | `test_surface_ownership`; `test_ci_gate_contract` | none |
 | VALIDATION-ROUTING-R145 | A gate whose check reports only listed pending-disposition references (the hosted `leaf.docs-reference-direction` and the local-only `leaf.docs-traceability`) | Required: exit 3 through `--pending-exit-code 3` and record `PENDING_DISPOSITION` in the evidence, never PASS; the required verdict accepts only PASS and PENDING_DISPOSITION, so any FAIL, ERROR or NOT_RUN still fails, and local runs without the flag keep exit 0 | `ci_gate_evidence.py`, `ci_gate_runner.py`; `test_ci_gate_evidence`, `test_reference_direction` | none |
+| VALIDATION-ROUTING-R146 | The `candidate-quality` aggregate | Required: accept only a successful routing job and each selected candidate shard; a missing, failed or cancelled job fails the aggregate | `candidate-quality` job in `.github/workflows/ci-quality.yml` | none |
+| VALIDATION-ROUTING-R147 | Recording a check duration | Required: record it as an observation bound to its leaf, run and input; a past timing is investigation input for selection cost, not a current value | none | Task record |
+| VALIDATION-ROUTING-R148 | Main-push `main-security` and the PR candidate | Required: observe and report their durations and results separately | none | none |
+| VALIDATION-ROUTING-R149 | Compose readiness, sample-service supply-chain and local delivery lanes | Required: run them only as explicitly selected local-isolated observations with an exact service set, explicit timeout, health verdict and teardown of only the resources the lane created | none | Task record |
+| VALIDATION-ROUTING-R150 | Compose readiness, sample-service supply-chain and local delivery lanes | Forbidden: running them on every commit or PR, or starting the full stack to produce readiness evidence | none | none |
+| VALIDATION-ROUTING-R151 | Observability and other tier hardening | Required: `leaf.infrastructure-hardening` runs `scripts/hardening/check-all-hardening.sh` over every tier in pull request, push and dispatch contexts; its PASS proves static configuration only | none | none |
 
 ###### Execution Boundary
 <!-- core-payload-level:4 -->
@@ -258,7 +264,9 @@ None: this document states no exclusion.
 - **Document links**: `check-document-links.py --mode all` owns local-only
   read-only link validation on the final source input before result-only Task
   evidence recording. Record the bound source/base/history and result before
-  submission; remote PR and hosted plans exclude this leaf. Result-only Task
+  submission; remote PR and hosted plans exclude this leaf. The changed-scope
+  `leaf.docs-reference-direction` is the lightweight hosted check that keeps
+  deterministic link direction required remotely. Result-only Task
   additions use minimum document checks and scoped validation of any new or
   changed link destinations, without repeating the whole link corpus.
   Local focused feedback does not become hosted evidence or trigger another
@@ -337,8 +345,9 @@ rejects the trigger, and it is added only together with an approved merge queue.
 
 The machine workflow contract owns exact job identities, DAG and path-to-root
 selection. Ordinary documents retain profile, parent and lifecycle/content
-checks remotely, plus operating catalog checks for operations documents. Link
-validation belongs only to the local lane. Wording changes do not select Compose,
+checks remotely, plus operating catalog checks for operations documents. Full
+link validation belongs only to the local lane; changed-document link direction
+runs remotely in `leaf.docs-reference-direction`. Wording changes do not select Compose,
 service, hook, tool or implementation regression suites; these follow their
 actual changed owners. Frontend checks follow the frontend project, not every script or workflow
 edit. Unknown paths fail closed, including rename/delete evidence. `--explain`
@@ -444,6 +453,35 @@ units and links. A modeled full plan does not prove a workflow executes it.
 Unknown changed inputs still expand fail-closed within their actual context.
 Do not follow successful selected verification with an unconditional full run.
 
+###### Observed Cost and Readiness Lanes
+<!-- core-payload-level:5 -->
+
+The `candidate-quality` aggregate accepts only a successful routing job and
+each selected candidate shard; a missing, failed or cancelled job fails it.
+A check duration is an observation bound to its leaf, run and input. A timing
+recorded in an earlier Task is investigation input for selection cost, not the
+current value; observe the current per-leaf time again before relying on it.
+The main-push `main-security` observation and the PR candidate are separate
+runs and are timed and reported separately.
+
+The Compose readiness lane (`scripts/operations/check-compose-core-readiness.sh`),
+the sample-service supply-chain lane
+(`scripts/security/verify-sample-service-supply-chain.sh`) and the local
+delivery rehearsal (`scripts/operations/rehearse-sample-service-delivery.sh`)
+produce local-isolated runtime evidence. Each runs only when explicitly
+selected, on synthetic input with its own project identity: the readiness lane
+renders and starts an exact service set with an explicit startup timeout,
+judges health, and tears down only what it created. No hosted context runs
+these lanes, and they never start the full stack; a changed lane selects its
+deterministic regression tests instead. Their static checks are not runtime
+proof ([quality standards](quality-standards.md#3-reliability-baseline)), and
+the current Task keeps only a redacted summary of an actual run.
+
+Tier hardening, including the observability security chain and health-gated
+dependencies, is checked by `scripts/hardening/check-all-hardening.sh` through
+`leaf.infrastructure-hardening` in pull request, push and dispatch contexts.
+Its PASS proves static configuration only.
+
 ###### Gate Ownership
 <!-- core-payload-level:5 -->
 
@@ -528,7 +566,7 @@ providers; Task evidence names each input, result, acceptance and unexecuted lan
 
 ##### Limits
 
-Seven rules name a check that rejects or fails a violation (R75, R92, R105, R125, R143, R144, R145); every other rule names none.
+Eight rules name a check that rejects or fails a violation (R75, R92, R105, R125, R143, R144, R145, R146); every other rule names none.
 
 - Authoring, local verification, candidate acceptance, document links and commit hooks (R1-R47) name no check; tracked configuration does not change a user-global hook, and the capture binding prevents later PATH redirection but does not make candidate source, installed dependencies or interpreter files immutable.
 - Server final defense, execution identity, prerequisites and delivery routing (R48-R89) name no check except the workflow contract rejecting a `merge_group` trigger; the repository has no deployment workflow.
@@ -537,6 +575,7 @@ Seven rules name a check that rejects or fails a violation (R75, R92, R105, R125
 - Gate ownership (R122-R127) names no check except the workflow contract's `rule_owner` resolution.
 - Execution boundary, evidence boundary and pull request check rules moved from GitHub governance and Git workflow (R128-R142) name no check.
 - Consumer-closure routing (R143-R144) is checked by the gate contract and surface-ownership tests; whether a listed consumer set is complete stays a review.
+- Aggregate verdict, observed cost and readiness lanes (R146-R151) name no check except the `candidate-quality` job for R146.
 - Rules stated under Enforcement (the change-type verification matrix) are outside this table.
 
 #### Ownership

@@ -1,13 +1,13 @@
 ---
 title: "Task Checklists"
-version: "2.1.0"
+version: "2.2.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 ---
 
 # Task Checklists
@@ -59,7 +59,7 @@ None: this document states no exclusion.
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
 | TASK-CHECKLISTS-R1 | Before editing repository state | Required: confirm the approved objective, editable paths, protected surfaces and exclusions | none | none |
-| TASK-CHECKLISTS-R2 | Before editing repository state | Required: load applicable Requirement, Architecture, Spec, Plan, Task, policy and skill sources | none | none |
+| TASK-CHECKLISTS-R2 | Before editing repository state | Required: load only the Requirement, Architecture, Spec, Plan, Task, policy and skill sources that currently own the changed subject, not every one for every task | none | none |
 | TASK-CHECKLISTS-R3 | Before editing repository state | Required: bind high-risk policy, runtime, CI, template, secret, remote, model and provider changes to explicit approval, validation and recovery | none | none |
 | TASK-CHECKLISTS-R4 | Before editing repository state | Required: define acceptance checks | none | none |
 | TASK-CHECKLISTS-R5 | Before editing repository state | Required: inspect the shared worktree | none | none |
@@ -72,12 +72,15 @@ None: this document states no exclusion.
 | TASK-CHECKLISTS-R12 | During work | Required: record actual evidence in the Task | none | the Task |
 | TASK-CHECKLISTS-R13 | During work | Forbidden: recording evidence in a second progress or handoff document | none | none |
 | TASK-CHECKLISTS-R14 | Missing authority, destructive ambiguity or unexpected scope | Required: stop | none | none |
+| TASK-CHECKLISTS-R15 | Always | Forbidden: restating Git, QA or cleanup policy in a checklist; the item links its owner | none | none |
+| TASK-CHECKLISTS-R16 | Always | Forbidden: adding a separate approval ledger or a new mandatory report through a checklist | none | none |
 
 ###### Before Editing
 <!-- core-payload-level:4 -->
 
 - [ ] Confirm the approved objective, editable paths, protected surfaces, and exclusions.
-- [ ] Load applicable Requirement, Architecture, Spec, Plan, Task, policy, and skill sources.
+- [ ] Load only the Requirement, Architecture, Spec, Plan, Task, policy, and skill
+      sources that currently own the changed subject.
 - [ ] Bind high-risk policy, runtime, CI, template, secret, remote, model, and
       provider changes to explicit approval, validation, and recovery.
 - [ ] Define acceptance checks and inspect the shared worktree.
@@ -91,6 +94,8 @@ None: this document states no exclusion.
 - [ ] Update affected links and eliminate conflicting active guidance.
 - [ ] Record actual evidence in the Task, not a second progress or handoff document.
 - [ ] Stop on missing authority, destructive ambiguity, or unexpected scope.
+- [ ] Link the owner of a Git, QA or cleanup rule instead of restating it, and
+      add no separate approval ledger or new mandatory report.
 
 ##### Exceptions
 
@@ -127,7 +132,10 @@ None: no exception exists to approve.
       delete a Stage 03 package only as the [SDLC](../03.process/sdlc.md#sequence) allows.
 - [ ] Distinguish the worktree, index, and commit a review examined, and report
       missing history or unsupported checkout conversion without claiming success.
-- [ ] Create logical Conventional Commits after the review findings are resolved.
+- [ ] Commit as [Git workflow](../03.process/git-workflow.md#1-commit-standards)
+      sets, after the review findings are resolved.
+- [ ] Clean up task-owned temporary output as
+      [harness maintenance](../06.maintenance/harness-maintenance.md#end-of-work-cleanup) sets.
 
 ##### Limits
 
@@ -135,6 +143,7 @@ No check, script or review is tied to any rule in Requirements.
 
 - Before Editing (R1-R5): no check is named.
 - During Work (R6-R14): no check is named.
+- Checklist scope (R15-R16): no check is named.
 - Rules stated under Enforcement (Mechanisms) are outside this table.
 
 #### Ownership

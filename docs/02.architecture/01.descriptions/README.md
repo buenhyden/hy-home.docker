@@ -1,13 +1,13 @@
 ---
 title: "Architecture Descriptions"
-version: "2.0.0"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-13"
 layer: "architecture"
 ---
 
@@ -55,7 +55,7 @@ layer: "architecture"
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-이 디렉터리는 현재 유효한 Description을 보유한다. Description은 구현
+이 디렉터리는 개발 중인 Description을 보유한다. Description은 구현
 계획이나 운영 절차를 소유하지 않고 실제로 연결된 Requirement Package, ADR, Spec과
 Operations 문서의 역할을 대체하지 않는다. 개수는 유지 기준이 아니므로 아래
 Current Inventory와 실제 파일 목록이 권위이다.
@@ -104,9 +104,7 @@ docs/02.architecture/01.descriptions/
 ├── 0001-gateway-architecture.md
 ├── 0002-auth-architecture.md
 ├── ...
-├── 0027-agent-governance-canonical-adapter.md
 ├── 0028-operational-readiness-closure.md
-├── 0030-document-lifecycle-governance.md
 ├── 0031-home-development-host.md
 ├── 0032-experience-architecture.md
 └── README.md
@@ -145,6 +143,12 @@ docs/02.architecture/01.descriptions/
 | [`AD-0028`](0028-operational-readiness-closure.md) | Operational Readiness Closure Architecture | `approved` |
 | [`AD-0031`](0031-home-development-host.md) | Home and Development Host Architecture | `approved` |
 | [`AD-0032`](0032-experience-architecture.md) | Experience Tier Architecture Description | `approved` |
+
+이 Stage의 Description과 ADR은 개발 중의 임시 산출물이며 영구 정본이나 역사 보존
+기록이 아니다. 현재 사실은 승격된 durable 소유자(`docs/00.workspace/`, Stage 05 운영
+문서와 실제 구현)가 소유한다. 승격이 끝난 member는 남길 내용을 현재 소유자에 요약한
+뒤 삭제하고 이 README에서 링크를 지운다. 새 작업은 최종 새 번호 체계의 1번부터
+시작한다. `accepted`·`approved` 같은 상태 표기만으로 살아 있는 의무가 완료되지 않는다.
 
 ###### C4 and arc42 Placement
 <!-- core-payload-level:4 -->
@@ -207,7 +211,7 @@ C4와 arc42의 비례적 적용 원칙과 diagram 품질 기준은
 ###### Transition and Exit
 <!-- core-payload-level:4 -->
 
-Architecture Description은 draft → in-review → approved로 전이하며 approved에서 in-review로 돌아갈 수 있다. 더 이상 현재 구조를 설명하지 않는 문서는 내용을 현재 소유자에 요약하고 삭제하며 번호를 Registry `reserved_history`에 추가한다.
+Architecture Description은 draft → in-review → approved로 전이하며 approved에서 in-review로 돌아갈 수 있다. 승격이 끝났거나 더 이상 현재 구조를 설명하지 않는 문서는 내용을 현재 소유자에 요약하고 삭제하며 번호를 Registry `reserved_history`에 추가한다.
 
 ## 적용과 확인
 
