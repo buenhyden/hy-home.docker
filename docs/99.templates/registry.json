@@ -1469,6 +1469,14 @@
           },
           {
             "kind": "frontmatter",
+            "ref": "product-architecture-description:parent_ids"
+          },
+          {
+            "kind": "frontmatter",
+            "ref": "product-architecture-decision:parent_ids"
+          },
+          {
+            "kind": "frontmatter",
             "ref": "spec:parent_ids"
           },
           {

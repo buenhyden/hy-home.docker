@@ -63,16 +63,21 @@ _UNISSUED_SPACE = {"high_water": 0, "next_number": 1, "reserved_history": []}
 # Tombstone IDs embed the retired identity and carry no number of their own,
 # and incident IDs (inc-YYYY-NNNN) are handled separately in _record.
 IDENTITY_PREFIX_SPACES = (
-    # A02B folder prefixes (package 6.1.0); "WS-AD-" never prefixes "WS-ADR-".
-    ("WS-PRJ-", "ws-project", "docs/00.workspace/01.project/"),
-    ("WS-AD-", "ws-architecture-description", "docs/00.workspace/02.architecture/"),
-    ("WS-ADR-", "ws-adr", "docs/00.workspace/02.architecture/"),
-    ("WS-PRC-", "ws-process", "docs/00.workspace/03.process/"),
-    ("WS-QUA-", "ws-quality", "docs/00.workspace/04.quality/"),
-    ("WS-ENV-", "ws-environment", "docs/00.workspace/05.environment/"),
-    ("WS-MNT-", "ws-maintenance", "docs/00.workspace/06.maintenance/"),
-    ("PROD-AD-", "product-architecture-description", "docs/02.architecture/"),
-    ("PROD-ADR-", "product-adr", "docs/02.architecture/"),
+    # A02B folder prefixes (package 6.1.0) inside the scanned Stage 02 roots;
+    # "WS-AD-" never prefixes "WS-ADR-". WS-PRJ/PRC/QUA/ENV/MNT folders are not
+    # Git-history scan roots (their policy history exceeds the scan bound).
+    (
+        "WS-AD-",
+        "ws-architecture-description",
+        "docs/00.workspace/02.architecture/01.descriptions/",
+    ),
+    ("WS-ADR-", "ws-adr", "docs/00.workspace/02.architecture/02.decisions/"),
+    (
+        "PROD-AD-",
+        "product-architecture-description",
+        "docs/02.architecture/01.descriptions/",
+    ),
+    ("PROD-ADR-", "product-adr", "docs/02.architecture/02.decisions/"),
     # Product and workspace architecture share one AD/ADR namespace; the
     # unnumbered folders are the pre-SPEC-0212-TSK-0096 history paths.
     (

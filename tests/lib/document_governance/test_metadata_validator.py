@@ -682,17 +682,24 @@ class FolderIdentityPrefixTests(_A02bRegistryCase):
             space.prefix: name for name, space in self.registry.identity_spaces.items()
         }
         tracked = {prefix: space for prefix, space, _ in IDENTITY_PREFIX_SPACES}
+        # The Stage 02 folders sit inside the Git-history scan roots; the
+        # other workspace folders' prefixes are recognized but not scanned.
         for prefix in folders.values():
             identifier = f"{prefix}0007"
+            self.assertEqual(
+                [identifier],
+                [m.group(0) for m in HISTORICAL_ID_PATTERN.finditer(identifier)],
+            )
+            if prefix not in tracked:
+                continue
             collected: dict[str, set[int]] = {}
             _record(identifier, collected)
             with self.subTest(prefix=prefix):
                 self.assertEqual(spaces[prefix], tracked[prefix])
                 self.assertEqual({spaces[prefix]: {7}}, collected)
-                self.assertEqual(
-                    [identifier],
-                    [m.group(0) for m in HISTORICAL_ID_PATTERN.finditer(identifier)],
-                )
+        self.assertLessEqual(
+            {"WS-AD-", "WS-ADR-", "PROD-AD-", "PROD-ADR-"}, set(tracked)
+        )
 
     def test_pre_p17_documents_are_an_enumerated_exception(self) -> None:
         from scripts.lib.document_governance.registry import folder_identity_findings
