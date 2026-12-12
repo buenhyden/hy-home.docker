@@ -66,8 +66,15 @@ WORKSPACE_STORES = (
     "memory.sqlite3",
     "capacity.sqlite3",
     "capture.sqlite3",
+    "analysis.sqlite3",
+    "forecast.sqlite3",
+    "dispatch.sqlite3",
     ".workspace-capture",
+    ".workspace-memory",
 )
+# A tracked Compose file that names a store, or a tracked symlink into one,
+# would hand an agent store to a service (A04: no mount, secret or alias).
+COMPOSE_FILE = re.compile(r"(^|/)(docker-)?compose[^/]*\.ya?ml$")
 PROVISION = Path("infra/04-data/dev-db/pg/provision")
 WIKI_PROVISION = "hy-home-llm-wiki.json"
 # The n8n metadata database lives on mng-pg, outside the dev-pg manifests.
@@ -348,6 +355,32 @@ def _check_namespaces(doc, root: Path) -> list[str]:
     return errors + _check_provision(root / PROVISION)
 
 
+def check_store_isolation(root: Path) -> list[str]:
+    """Refuse tracked Compose lines or symlinks that reach an agent store."""
+    import subprocess
+
+    listed = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "-s", "-z"],
+        capture_output=True,
+        check=True,
+    ).stdout.decode("utf-8", "surrogateescape")
+    errors = []
+    for entry in filter(None, listed.split("\0")):
+        meta, path = entry.split("\t", 1)
+        mode = meta.split(" ", 1)[0]
+        target = root / path
+        if mode == "120000":
+            link = str(target.readlink()) if target.is_symlink() else ""
+            if any(store in link for store in WORKSPACE_STORES):
+                errors.append(f"{path}: symlink reaches workspace agent store {link}")
+        elif COMPOSE_FILE.search(path) and target.is_file():
+            text = target.read_text(encoding="utf-8", errors="replace")
+            for number, line in enumerate(text.splitlines(), 1):
+                if any(store in line for store in WORKSPACE_STORES):
+                    errors.append(f"{path}:{number}: names a workspace agent store")
+    return errors
+
+
 def _check_handoffs(doc):
     errors = []
     slots = dict(_slots(doc))
@@ -390,6 +423,7 @@ def check(doc: dict, schema: dict, ledger: dict, root: Path = ROOT) -> list[str]
         + _check_resources(doc, ledger)
         + _check_namespaces(doc, root)
         + _check_handoffs(doc)
+        + check_store_isolation(root)
     )
 
 
