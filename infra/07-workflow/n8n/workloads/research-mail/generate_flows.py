@@ -387,10 +387,13 @@ const redact = (s) => s
 const LOCAL = /(^|\.)(localhost|local|internal|arpa|home|lan|corp|intranet)$/i;
 // The n8n 3.4.4 task-runner sandbox has no URL global (new URL throws there),
 // so the authority part is parsed here; anything this cannot read is refused.
+// The host is letters, digits, dots and hyphens (or a bracketed IPv6 literal):
+// no percent-encoding, backslash or other character a fetcher could decode
+// into a different host, and no trailing dot.
 const parseUrl = (u) => {
   const s = String(u ?? '');
-  const m = /^([a-z][a-z0-9+.-]*):\/\/(?:([^/?#@\s]*)@)?(\[[^\]/?#\s]*\]|[^:/?#@\s]*)(?::([0-9]*))?(?:[/?#][^\s]*)?$/i.exec(s);
-  if (!m) return null;
+  const m = /^([a-z][a-z0-9+.-]*):\/\/(?:([^/?#@\s]*)@)?(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(?::([0-9]*))?(?:[/?#][^\s]*)?$/i.exec(s);
+  if (!m || m[3].endsWith('.')) return null;
   const [user = '', pass = ''] = (m[2] ?? '').split(':');
   return { protocol: `${m[1].toLowerCase()}:`, username: user, password: pass, hostname: m[3].toLowerCase(), port: m[4] ?? '' };
 };
@@ -904,10 +907,13 @@ const JOBS = { '6eabd835f969': '뉴스', '25674fbc0bf3': 'DevOps', '8d0925bc571d
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 // The n8n 3.4.4 task-runner sandbox has no URL global (new URL throws there),
 // so the authority part is parsed here; anything this cannot read is refused.
+// The host is letters, digits, dots and hyphens (or a bracketed IPv6 literal):
+// no percent-encoding, backslash or other character a fetcher could decode
+// into a different host, and no trailing dot.
 const parseUrl = (u) => {
   const s = String(u ?? '');
-  const m = /^([a-z][a-z0-9+.-]*):\/\/(?:([^/?#@\s]*)@)?(\[[^\]/?#\s]*\]|[^:/?#@\s]*)(?::([0-9]*))?(?:[/?#][^\s]*)?$/i.exec(s);
-  if (!m) return null;
+  const m = /^([a-z][a-z0-9+.-]*):\/\/(?:([^/?#@\s]*)@)?(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(?::([0-9]*))?(?:[/?#][^\s]*)?$/i.exec(s);
+  if (!m || m[3].endsWith('.')) return null;
   const [user = '', pass = ''] = (m[2] ?? '').split(':');
   return { protocol: `${m[1].toLowerCase()}:`, username: user, password: pass, hostname: m[3].toLowerCase(), port: m[4] ?? '' };
 };

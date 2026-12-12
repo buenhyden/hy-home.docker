@@ -288,16 +288,24 @@ def classify(f, name, provider, y=0):
     return f.add(name, "code", 2, {"jsCode": js + "\n"}, y)
 
 
-PUBLIC_URL = r"""
+PARSE_URL = r"""
 // The n8n 3.4.4 task-runner sandbox has no URL global (new URL throws there),
 // so the authority part is parsed here; anything this cannot read is refused.
+// The host is letters, digits, dots and hyphens (or a bracketed IPv6 literal):
+// no percent-encoding, backslash or other character a fetcher could decode
+// into a different host, and no trailing dot.
 const parseUrl = (u) => {
   const s = String(u ?? '');
-  const m = /^([a-z][a-z0-9+.-]*):\/\/(?:([^/?#@\s]*)@)?(\[[^\]/?#\s]*\]|[^:/?#@\s]*)(?::([0-9]*))?(?:[/?#][^\s]*)?$/i.exec(s);
-  if (!m) return null;
+  const m = /^([a-z][a-z0-9+.-]*):\/\/(?:([^/?#@\s]*)@)?(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(?::([0-9]*))?(?:[/?#][^\s]*)?$/i.exec(s);
+  if (!m || m[3].endsWith('.')) return null;
   const [user = '', pass = ''] = (m[2] ?? '').split(':');
   return { protocol: `${m[1].toLowerCase()}:`, username: user, password: pass, hostname: m[3].toLowerCase(), port: m[4] ?? '' };
 };
+"""
+
+PUBLIC_URL = (
+    PARSE_URL
+    + r"""
 const BLOCKED = ['.arpa', '.local', '.internal', '.localhost', '.home', '.lan'];
 const pub = (u) => {
   const s = String(u ?? '').trim();
@@ -312,6 +320,7 @@ const pub = (u) => {
   return s;
 };
 """
+)
 
 # --- SearXNG search: policy step 1, then steps 2a/2b through Firecrawl -------
 
@@ -687,7 +696,8 @@ sub(a, "Search", "hyhSearxngSrch01")
 code(
     a,
     "Pick URLs",
-    r"""
+    PARSE_URL
+    + r"""
 const s = $input.first().json;
 // A failed search stops here with its typed reason; it is never read as "0 results".
 if (s.outcome !== 'SUCCEEDED') throw new Error(`search ${s.outcome} ${s.diagnostic_id ?? ''}`.trim());

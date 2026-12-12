@@ -132,6 +132,32 @@ class RunnerSandbox(unittest.TestCase):
                 with self.subTest(flow=name, node=n["name"]):
                     self.assertNotIn("new URL(", n["parameters"].get("jsCode", ""))
 
+    def test_every_parse_url_caller_defines_it(self):
+        for name in FLOWS:
+            for n in load(name)["nodes"]:
+                js = n["parameters"].get("jsCode", "")
+                if "parseUrl(" in js:
+                    with self.subTest(flow=name, node=n["name"]):
+                        self.assertIn("const parseUrl", js)
+
+    def test_pick_urls_works_without_the_url_global(self):
+        js = (
+            "const URL = undefined;\n"
+            + node("search-and-collect", "Pick URLs")["parameters"]["jsCode"]
+        )
+        results = [
+            {"url": "https://example.com/a"},
+            {"url": "https://example.com/b"},
+            {"url": "https://www.iana.org/x"},
+        ]
+        out = run_js(
+            js,
+            {"outcome": "SUCCEEDED", "results": results},
+            {"Called By Workflow": {"max_urls": 3}},
+        )
+        self.assertIn("https://example.com/a", json.dumps(out))
+        self.assertIn("https://www.iana.org/x", json.dumps(out))
+
     def test_url_checks_work_without_the_url_global(self):
         js = (
             "const URL = undefined;\n"
@@ -144,6 +170,10 @@ class RunnerSandbox(unittest.TestCase):
             "https://user:pw@example.com/",
             "https://example.com:8080/",
             "nope",
+            "https://127.0.0.1%2e/",
+            "https://example.com\\@169.254.169.254/",
+            "https://localhost./",
+            "https://exa%6dple.com/",
         ):
             with (
                 self.subTest(url=bad),
