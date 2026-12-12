@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.25.0"
+version: "0.26.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -249,6 +249,14 @@ Asked whether labeled Gmail mail should stay inside n8n instead, the owner first
 
 The owner's editor runs of the search flows: Web Search passed twice at the gate (`571e1aaa…` 59 results, `1bad32e6…` 61), while Crawl4AI Crawl and Firecrawl failed in their first Code node with `invalid URL [line 4]` for `https://example.com/`. Line 4 is `new URL(s)`: the n8n 3.4.4 task-runner sandbox (`JsTaskRunnerSandbox`) provides no `URL` global, which the repository tests could not see because they run Code nodes in plain Node. Four generated checks used it: the search-tools `PUBLIC_URL` (Firecrawl and Crawl4AI validation, hard failure), the Search And Collect URL pick (silently zero URLs), the research delivery `httpsUrl` in Decide Send (live; https links silently judged invalid) and the Gmail `publicUrl` (not applied; source URL always empty). Both generators now share one regex parser (`parseUrl`) that reads scheme, user info, host and port the same way `URL` does for the accepted shapes and refuses anything else; the checks on top are unchanged. The automated security review then found two faults in the first version, both fixed before merge: the host group accepted `%`, backslash and other characters, so `https://127.0.0.1%2e/` passed the numeric-host check that `URL` (which decodes it) used to enforce; the host is now letters, digits, dots and hyphens or a bracketed IPv6 literal, with no trailing dot. And `Pick URLs` called `parseUrl` without defining it, so the `catch` turned every result into a skip; it now carries its own copy. New tests assert that no generated Code node contains `new URL(`, that every node calling `parseUrl` defines it, run the Crawl4AI validation (including the `%2e`, backslash, trailing-dot and encoded-host forms) and `Pick URLs` with `URL` removed. The live flows are re-imported after the merge.
 
+###### Live acceptance of the search tools and general mail (2026-12-12)
+
+- General mail: one approved request (`acceptance-2026-12-12`, `ops-notice` v1 to the registered owner recipient) was submitted under the producer session and sent by one editor run of `General Mail: Send`; ledger `sent`, one attempt, provider receipt present (12:19:48 KST); a second run sent nothing; the shared account count read 1 of 50. The owner saw one message and no second. The flow was published at 12:43 KST (5/12 active). It saves no execution data, so its 10-minute runs are not observable in the database or logs; the next registered request is the first natural proof.
+- Re-import after #1654 (12:54 KST): the five changed flows were imported with the live node credential bindings carried over by name and ID (the generated JSON carries none) and the dangling `Cloud Search` reference to the deleted `Header Auth account` dropped; the two research delivery flows were re-published and stayed active with 10 bindings each.
+- Firecrawl: after the URL fix the gate answered 401 `AUTH_REQUIRED` with no consumer, so the stored `hyhome-firecrawl-n8n` value did not match the gate's hash. The owner reissued the `n8n` consumer token in place in `firecrawl_gate_consumers.json` (seven consumers, `n8n` active until 2027-03-04) and updated the credential.
+- Owner editor runs, matched to gate logs: Web Search 200 `SUCCEEDED` (`571e1aaa…`, `1bad32e6…`); Firecrawl scrape 200 (`caf43716…`, `c83f1ac1…`); Crawl4AI 504 `UNKNOWN_OUTCOME` at 30.1 s while the crawler started a cold-pool browser under host I/O pressure (`d94fb9cb…`), then 200 `SUCCEEDED` on the manual retry (`2353e362…`); Search And Collect: search 200 with 51 results (`d32b2062…`) and crawl 200 `SUCCEEDED` (`66d1f3e9…`). No budget reservation was made (cloud off).
+- Published in README order: the three sub-flows, then Search And Collect; 9 of 12 workflows active. The agent gateway stays inactive (owner decision).
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -363,6 +371,7 @@ The owner's editor runs of the search flows: Web Search passed twice at the gate
 | E88 | AC-0060 | W59 | observation | Linux .13 and Windows .22, 2026-12-12 08:00–08:07 KST | Compose, curl, psql, node fetch, Traefik access log | recreate; webhook POST and GET; execution, workflow and Gateway counts; `fetch` of three gate hosts from `n8n`; `docker restart searxng-gate` | 0 | PASS | Hashes 286bd0…/b899bc…; webhook 403 from A and B; counts unchanged; gates reachable; n8n share 4/15 loaded | true | - |
 | E89 | AC-0060 | W59 | observation | Owner answers in this session, 2026-12-12 KST | n/a | Owner decision | 0 | PASS | Gmail stays on the blog-data Gateway design; n8n-only redesign withdrawn with no change; prerequisites unchanged | true | - |
 | E90 | AC-0060 | W59 | automated | Branch `fix/n8n-runner-url-parse`, 2026-12-12 KST; owner's editor error text | Python 3.12 (.venv) unittest, node | `python -m unittest tests.validation.test_n8n_search_tools tests.validation.test_n8n_research_mail tests.validation.test_n8n_agent_gateway tests.validation.test_p03_runner_consumers` | 0 | PASS | 97 OK (23 integration skipped); no generated Code node uses `new URL(`; Crawl4AI validation passes `https://example.com/` and refuses localhost, user info, port 8080, a non-URL, `%2e`, backslash, trailing-dot and encoded hosts with `URL` removed; `Pick URLs` returns results without `URL` | true | - |
+| E91 | AC-0060 | W59 | observation | Linux .13 n8n, owner editor runs and CLI publish, 2026-12-12 12:19–13:05 KST | psql, gate and Traefik logs, n8n CLI | general-mail ledger state; `publish:workflow`; `import:workflow` with carried bindings; gate `consumer=n8n` lines per run | 0 | PASS | General mail sent once and not repeated, then active; search tools pass at all three gates and are published; 9/12 active | true | - |
 
 ##### Resolution Links
 
