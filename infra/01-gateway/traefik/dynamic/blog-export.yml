@@ -2,13 +2,15 @@
 # as the approved RUN-0053 export ingress unit on 2026-11-01; deleting the file
 # is the rollback. Traefik reaches the Gateway on blog_export_net.
 #
-# One host name admits four Gateway request shapes, each from one source:
+# One host name admits these Gateway request shapes, each from one source:
 #   - Windows B GETs the export list, a manifest or one file;
 #   - Windows B POSTs one ACK per export;
 #   - the server-A host attester POSTs one attestation per report;
-#   - the same host GETs the attestation queue and one stored request per report.
+#   - the same host GETs the attestation queue and one stored request per report;
+#   - the operator on Windows B GETs the summary, the candidate list and one
+#     candidate, and POSTs one triage decision per mail candidate (SPEC-0175).
 # Any other path or method on this host matches no router (Traefik 404), so
-# ingest, read, review and capture stay unreachable from here. The Gateway's
+# ingest, review and capture stay unreachable from here. The Gateway's
 # bearer tokens (single-scope export_read, export_ack and attest; the attester
 # credential holds attest plus read) remain the
 # credential check; these routers only narrow who may present them.
@@ -69,6 +71,29 @@ http:
         - gateway-standard-chain@file
         - blog-attestation-read-rate
       service: blog-ingestion-export
+    # SPEC-0175 mail triage (owner-approved 2026-12-12): the operator's gmail
+    # read and triage credentials are the check; the source is Windows B only.
+    blog-mail-triage-read:
+      rule: Host(`blog-export.{{ env "DEFAULT_URL" }}`) && Method(`GET`) && (Path(`/v1/summary`) || Path(`/v1/candidates`) || PathRegexp(`^/v1/candidates/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$`))
+      entryPoints:
+        - websecure
+      tls: {}
+      middlewares:
+        - blog-export-windows
+        - gateway-standard-chain@file
+        - blog-mail-triage-rate
+      service: blog-ingestion-export
+    blog-mail-triage:
+      rule: Host(`blog-export.{{ env "DEFAULT_URL" }}`) && Method(`POST`) && PathRegexp(`^/v1/candidates/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/triage$`)
+      entryPoints:
+        - websecure
+      tls: {}
+      middlewares:
+        - blog-export-windows
+        - gateway-standard-chain@file
+        - blog-mail-triage-rate
+        - blog-export-small-body
+      service: blog-ingestion-export
 
   middlewares:
     # Server B, measured as its own LAN address (no proxy in between).
@@ -112,6 +137,12 @@ http:
     # A run pages the queue and reads one request per report, so reads need
     # more headroom than the attestation POSTs.
     blog-attestation-read-rate:
+      rateLimit:
+        average: 60
+        period: 1m
+        burst: 60
+    # An operator pages a few pending mail candidates and decides each once.
+    blog-mail-triage-rate:
       rateLimit:
         average: 60
         period: 1m
