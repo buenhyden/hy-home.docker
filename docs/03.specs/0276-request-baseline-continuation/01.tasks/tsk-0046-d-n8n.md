@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.22.0"
+version: "0.23.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -237,6 +237,10 @@ The owner ran the secret-touching steps and the agent imported and checked witho
 
 A full `HYHOME_INTEGRATION=1` run of the search-tools suite failed three `SearchBudgetSql` tests and one import test after 1,174 s. The budget failures were `psql: … socket … No such file or directory`: the shared `PgCase.start_pg` in `test_n8n_research_mail.py`, used by five n8n suites, waited at most 60 s for the throwaway server and then carried on without failing. Host IO pressure was 40–47 % at the time, so `initdb` outran that wait. One helper `wait_pg_ready` now waits up to 300 s for the image's final server (TCP, which only it opens) and fails with the container name otherwise; the second copy of the loop in the same file uses it too. The import test passed alone (310 s), so it was load, not the flows. Production code is unchanged.
 
+###### 2026-12-12 n8n recreate for the gate trust and hosts
+
+After the freeze, 08:00:39–08:04:33 KST: `docker compose up -d --no-deps --no-build` for `n8n`, then `n8n-worker` (same image `538c405bf152`). Config hashes moved from `4c5555…`/`dddb17…` to the expected `286bd0…`/`b899bc…`. Hermes webhook POST 403 and GET 404 with TLS verified from server A; from server B (192.168.0.22) the owner's POST reached the `hermes-blog-ingestion-webhook@file` router and n8n answered 403 (Windows `curl.exe` needed `--ssl-no-revoke`: Schannel cannot check revocation for the mkcert certificate, `CRYPT_E_NO_REVOCATION_CHECK`). HermesBlogIngest executions 0, Gateway reports 91 before and after, 4/12 active, `activeVersionId` unchanged. From inside n8n the three gate hosts now answer (SearXNG 200, Firecrawl and Crawl4AI 404 at `/`), where before they failed on the CA and on name resolution. `searxng-gate` was restarted at 08:04:46 and loaded the `n8n` share (4/15). The owner had ruled out a rollback; none was needed. Search-tool runs and publication follow the owner's editor tests.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -348,6 +352,7 @@ A full `HYHOME_INTEGRATION=1` run of the search-tools suite failed three `Search
 | E85 | AC-0060 | W59 | observation | mng-pg n8n and research_mail, read-only plus rolled-back transactions; n8n CLI import, 2026-12-11 KST | psql, n8n | `import:workflow` per flow; `search_budget.reserve` and `general_mail.submit` in `BEGIN … ROLLBACK`; node credential join on `credentials_entity` | 0 | PASS | Six flows imported inactive (4/12 active); search nodes 11/12 bound; reserve RESERVED; submit accepted, extra variable refused, unregistered purpose needs_approval | true | - |
 | E86 | AC-0060 | W59 | observation | Gate probes from host and from the running n8n container, 2026-12-11 KST | curl, node fetch | unauthenticated and wrong-Bearer POST to each gate; `fetch` of each gate host inside `n8n` | 0 | PASS | Gates 401/401 (Firecrawl, Crawl4AI), SearXNG 302; from n8n: CA failure and two EAI_AGAIN, so the n8n recreate is required | true | - |
 | E87 | AC-0060 | W59 | automated | Linux .13, throwaway containers, 2026-12-11 KST | python unittest | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_search_tools.SearchBudgetSql`; `…IsolatedImport`; `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_general_mail`; `python -m unittest tests.validation.test_n8n_research_mail tests.validation.test_n8n_search_tools` | 0 | PASS | Before the fix the budget class failed 3 of 4 on a missing socket; after it 4 of 4 OK in 265 s; import OK alone in 310 s; general-mail suite 15 of 15 OK in 708 s (it had failed in the first run too); unit suites 73 OK | true | - |
+| E88 | AC-0060 | W59 | observation | Linux .13 and Windows .22, 2026-12-12 08:00–08:07 KST | Compose, curl, psql, node fetch, Traefik access log | recreate; webhook POST and GET; execution, workflow and Gateway counts; `fetch` of three gate hosts from `n8n`; `docker restart searxng-gate` | 0 | PASS | Hashes 286bd0…/b899bc…; webhook 403 from A and B; counts unchanged; gates reachable; n8n share 4/15 loaded | true | - |
 
 ##### Resolution Links
 

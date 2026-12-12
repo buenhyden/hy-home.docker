@@ -1,6 +1,6 @@
 ---
 title: "D-ACCEPT Final Docker Acceptance Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -116,6 +116,26 @@ Source merged, applied, consumed and accepted are separate columns; a merge or a
 
 The basic Docker acceptance does not wait for the Wiki contracts (T02); they stay an external branch. The LLM Wiki prompts (W-BOOT to W-ACCEPT) are on hold by the owner's decision of 2026-12-11; they resume in a session that can write to the Wiki repository.
 
+###### v20 acceptance update (2026-12-12 09:1x KST)
+
+Changes since the interim table; rows not named here are unchanged.
+
+| Prompt | Now |
+| --- | --- |
+| D-WDB | Done: all DBeaver timeouts recorded; both bindings `deadline_s` 60 (#1644, #1645) |
+| D-STORYBOOK-LAB | Done: Windows MCP entry removed; TSK-0054 completed (#1645) |
+| D-OBS | Done: first nightly summary line 03:57:52 (TSK-0044) |
+| D-UPGRADE | W2/W1b applied; Grafana 13.4.0, registry 3.1.4, MLflow 3.18.1 applied by owner exception (#1650); CI Python 3.14.11 by owner exception (#1648) |
+| D-CI | 3.14.11 adopted (owner exception); 3.15 stays a separate review |
+| D-TRAEFIK | No static recreate needed (operator recreated it 2026-12-11 22:00; dry-run `Running`); query-log check open |
+| D-TUNE | `searxng-gate` restarted with the n8n share |
+| D-STORAGE | v3 t0 taken 08:57; t1 2026-12-13 |
+| D-N8N | Applied: budget ledger, roles with database CONNECT, credentials, six flows imported inactive, n8n recreated and gates reachable; editor test runs and publication open (owner) |
+| E-EMAIL | Registration rows in; flow imported and bound; one Mailpit test and activation open |
+| D-AGENT | 3/16 PASS (Linux Claude Code); unauthenticated refusal 401 at all three gates; Linux Codex rows not run (Codex model unavailable to the account; the owner runs them in Codex); Windows 6 rows open; n8n 4 rows deferred by the owner |
+| D-DELIVERY | Steps 4–9 done; step 10 waits for Hermes, which submitted nothing on 2026-12-12 (06:40 and 07:00 absent) |
+| D-CLIENT | Hermes natural runs still failing on Windows .22; handoff sent to the Hermes agent |
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -136,6 +156,7 @@ The basic Docker acceptance does not wait for the Wiki contracts (T02); they sta
 | E01 | AC-0065 | W64 | observation | HOME, 2026-12-10 20:45 KST, `main` `f444b0798` | docker, curl, n8n CLI, gate log | `docker ps` image list; HTTPS GET of both Storybook hosts; `n8n list:workflow` filtered for research and Gmail; `searxng-gate` log count for `consumer=hermes status=200` | 0 | PASS | as in T01 | true | - |
 | E02 | AC-0065 | W64 | review | SPEC-0276 Tasks 0030 to 0054 | grep of criterion rows | criterion state per Task | 0 | PASS | as in T03 and T04 | true | - |
 | E03 | AC-0065 | W64 | review | `main` `6f04fd0b1`, 2026-12-11 20:1x KST, read-only | git, gh | `git log` of the v20 merges; `gh pr view` of #1627 to #1641, #1492, #1508, #1521; the Task evidence rows cited in the table | 0 | PASS | Every v20 prompt has its merged source and evidence row; applied, consumed and accepted are kept apart; 04:35-window and owner items listed as remaining | true | - |
+| E04 | AC-0065 | W64 | observation | Linux .13, 2026-12-12 09:1x KST | Task records | Reconciled TSK-0041, 0042, 0044, 0046, 0047, 0048 and 0054 against the interim table | 0 | PASS | Acceptance update table; open items keep their owners | true | - |
 
 ##### Resolution Links
 
