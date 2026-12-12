@@ -1,6 +1,6 @@
 ---
 title: "D-ACCEPT Final Docker Acceptance Task"
-version: "0.11.0"
+version: "0.12.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -179,6 +179,19 @@ G-GMAIL: SPEC-0174 AC-0004 conditions met on the production Gateway (three real 
 
 G-GMAIL closed on the blog-data side (AC-0001 to AC-0004). Open on this side: Hermes's early runs after the deployment notice (none received by 17:48 KST), the first natural Export (SPEC-0170) and delivery, the nightly backup summary of 12-13, storage t1 and the D-TUNE decision, P17 rebinding when blog-data sends its mapping, and the optional domain allowlist.
 
+###### Owner decisions (2026-12-12 21:3x KST)
+
+Owner decision in this session, 2026-12-12 21:3x KST ("검토한 권장 사항 수용"), on the reviewed recommendations:
+
+| Prompt | Now |
+| --- | --- |
+| AC-0058 (TSK-0044) | Accepted: backup, restore drill and alerts proven; research alerts firing and delivered to Slack |
+| AC-0065 (this Task) | Accept after the 2026-12-13 morning reconciliation (first Hermes submission, signing, Export and delivery on the new Gateway) |
+| AC-0066 (TSK-0056) | Accepted; the unused `sso-protected-chain` is removed |
+| R2 offsite repository | Run the RUN-0021 8.5 remote `forget-prune` now (owner-run, approval: remote deletion); the repository is 7.06 GB against the 7.5 GB upload cap |
+| Gmail sender allowlist by domain | Deferred: stays by address; revisit after a few weeks of real use with rejected and accepted counts |
+| D-AGENT n8n 4 rows | Stay deferred until an agent machine-origin caller exists |
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -207,6 +220,7 @@ G-GMAIL closed on the blog-data side (AC-0001 to AC-0004). Open on this side: He
 | E09 | AC-0065 | W64 | observation | Linux .13, 2026-12-12 15:1x KST | Task records | Reconciled TSK-0053 | 0 | PASS | Gateway deployed; next steps keep their owners | true | - |
 | E10 | AC-0065 | W64 | observation | Live, 2026-12-12 17:0x KST | Task records | Reconciled TSK-0046 | 0 | PASS | Gmail collection live; AC-0004 report to blog-data pending | true | - |
 | E11 | AC-0065 | W64 | observation | 2026-12-12 17:4x KST | Task records | Reconciled TSK-0046 and the blog-data reply | 0 | PASS | G-GMAIL accepted; remaining items keep their owners | true | - |
+| E12 | AC-0065 | W64 | observation | Owner decision in this session, 2026-12-12 21:3x KST ("검토한 권장 사항 수용") | Task records | Reconciled TSK-0044, TSK-0056 and the open decisions | 0 | PASS | Decisions recorded with their owners | true | - |
 
 ##### Resolution Links
 

@@ -35,13 +35,6 @@ http:
         service: oauth2-proxy-svc
         query: "/oauth2/sign_in?rd={url}"
 
-    sso-protected-chain:
-      chain:
-        middlewares:
-          - gateway-standard-chain
-          - sso-errors
-          - sso-auth
-
     # 2. 대시보드용 Basic Auth (Docker Secret 기반)
     dashboard-auth:
       basicAuth:
