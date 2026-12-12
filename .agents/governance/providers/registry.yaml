@@ -19,6 +19,16 @@ providers:
     native_skill_pattern: null
     canonical_skill_pattern: .agents/skills/{skill_id}/SKILL.md
     native_config_path: .codex/hooks.json
+  - provider_id: antigravity
+    capability_status: supported
+    adoption_status: adopted
+    runtime_acceptance: needs_revalidation
+    adapter_path: .agents/providers/antigravity/provider.md
+    native_agent_pattern: .agents/agents/{agent_id}.md
+    # Antigravity discovers the canonical skill packages in place.
+    native_skill_pattern: null
+    canonical_skill_pattern: .agents/skills/{skill_id}/SKILL.md
+    native_config_path: .agents/hooks.json
 canonical_sources:
   - .agents/evaluations/README.md
   - .agents/README.md
@@ -142,6 +152,15 @@ projections:
   - provider_id: codex
     path: .codex/README.md
     source: .codex/provider.md
+# Provider-owned files Antigravity discovers under `.agents/`; the renderer
+# writes each one and owns it file by file. None of them is a canonical source.
+native_outputs:
+  - provider_id: antigravity
+    path: .agents/hooks.json
+    source: .agents/governance/providers/registry.yaml
+  - provider_id: antigravity
+    path: .agents/rules/antigravity-workspace.md
+    source: .agents/providers/antigravity/provider.md
 work_profiles:
   adversarial-review:
     claude: {model: claude-opus-5-5, control: effort, value: high}
@@ -218,9 +237,15 @@ tool_profiles:
   inspection: [Read, Grep, Glob]
   observation: [Read, Grep, Glob, Bash]
   execution: [Read, Grep, Glob, Edit, Write, Bash]
+# Antigravity agents name native tools. Only documented names are translated;
+# a tool without a documented name is left out rather than guessed. Antigravity
+# agents inherit the session model, so no model or permission row exists here.
+native_tool_names:
+  antigravity: {Read: read_file, Edit: edit_file, Write: write_file, Bash: run_command}
 semantic_events:
   claude: [SessionStart, PreToolUse, PostToolUse, Stop, PreCompact, UserPromptSubmit, PostToolUseFailure]
   codex: [SessionStart, PreToolUse, PostToolUse, Stop, PreCompact, UserPromptSubmit]
+  antigravity: [SessionStart, PreToolUse]
 hook_contracts:
   claude:
     SessionStart: {command: 'bash "$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.sh"', timeout: 15, matcher: '*', executable: .claude/hooks/session-start.sh}
@@ -237,4 +262,7 @@ hook_contracts:
     Stop: {command: 'HY_HOME_HOOK_PROVIDER=codex bash "${CODEX_PROJECT_DIR:-$(git rev-parse --show-toplevel)}/scripts/hooks/agent-event-hook.sh" Stop', timeout: 30, matcher: null, executable: scripts/hooks/agent-event-hook.sh}
     PreCompact: {command: 'HY_HOME_HOOK_PROVIDER=codex bash "${CODEX_PROJECT_DIR:-$(git rev-parse --show-toplevel)}/scripts/hooks/agent-event-hook.sh" PreCompact', timeout: 10, matcher: '*', executable: scripts/hooks/agent-event-hook.sh}
     UserPromptSubmit: {command: 'HY_HOME_HOOK_PROVIDER=codex bash "${CODEX_PROJECT_DIR:-$(git rev-parse --show-toplevel)}/scripts/hooks/agent-event-hook.sh" UserPromptSubmit', timeout: 10, matcher: null, executable: scripts/hooks/agent-event-hook.sh}
-generated_roots: [.claude/agents, .claude/skills, .codex/agents]
+  antigravity:
+    SessionStart: {command: 'HY_HOME_HOOK_PROVIDER=antigravity bash "$(git rev-parse --show-toplevel)/scripts/hooks/agent-event-hook.sh" SessionStart', timeout: 15, matcher: null, executable: scripts/hooks/agent-event-hook.sh}
+    PreToolUse: {command: 'HY_HOME_HOOK_PROVIDER=antigravity bash "$(git rev-parse --show-toplevel)/scripts/hooks/agent-event-hook.sh" PreToolUse', timeout: 30, matcher: '*', executable: scripts/hooks/agent-event-hook.sh}
+generated_roots: [.agents/agents, .claude/agents, .claude/skills, .codex/agents]

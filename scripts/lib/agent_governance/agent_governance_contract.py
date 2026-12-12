@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate canonical agent governance sources and their two-provider projections."""
+"""Validate canonical agent governance sources and their provider projections."""
 
 from __future__ import annotations
 
@@ -22,7 +22,34 @@ PROVIDERS = GOVERNANCE / "governance/providers"
 WORKSPACE_POLICY = pathlib.PurePosixPath("docs/00.workspace")
 REGISTRY = PROVIDERS / "registry.yaml"
 CANONICAL_SKILL_PATTERN = ".agents/skills/{skill_id}/SKILL.md"
-SUPPORTED_PROVIDERS = ("claude", "codex")
+SUPPORTED_PROVIDERS = ("claude", "codex", "antigravity")
+# Providers whose roles carry a registered model and permission translation.
+# Antigravity agents inherit the session model and parent permissions.
+TRANSLATED_PROVIDERS = ("claude", "codex")
+ANTIGRAVITY_ADAPTER = pathlib.PurePosixPath(".agents/providers/antigravity/provider.md")
+# Antigravity discovers these native paths under `.agents/`. They are the
+# authored adapter or renderer-owned outputs, never canonical sources, and each
+# may be absent before the first render.
+NATIVE_OUTPUTS = {
+    pathlib.PurePosixPath(".agents/hooks.json"): REGISTRY,
+    pathlib.PurePosixPath(
+        ".agents/rules/antigravity-workspace.md"
+    ): ANTIGRAVITY_ADAPTER,
+}
+PROVIDER_OWNED_ENTRIES = {
+    GOVERNANCE: frozenset({"agents", "hooks.json", "providers", "rules"}),
+    GOVERNANCE / "providers": frozenset({"antigravity"}),
+    GOVERNANCE / "providers/antigravity": frozenset({"provider.md"}),
+    GOVERNANCE / "rules": frozenset({"antigravity-workspace.md"}),
+}
+# The renderer scans and owns this generated root.
+PROVIDER_OWNED_UNSCANNED = frozenset({GOVERNANCE / "agents"})
+ANTIGRAVITY_TOOL_NAMES = {
+    "Read": "read_file",
+    "Edit": "edit_file",
+    "Write": "write_file",
+    "Bash": "run_command",
+}
 ROOT_ENTRIES = (
     "README.md",
     "evaluations",
@@ -59,6 +86,8 @@ REGISTRY_KEYS = {
     "semantic_events",
     "hook_contracts",
     "projections",
+    "native_outputs",
+    "native_tool_names",
     "generated_roots",
 }
 MAX_TEXT_BYTES = 4 * 1024 * 1024
@@ -439,12 +468,20 @@ def _hook_command_matches_registration(
 ) -> bool:
     if provider_id == "claude":
         expected = f'bash "$CLAUDE_PROJECT_DIR/{executable.as_posix()}"'
-    else:
+    elif provider_id == "antigravity":
+        # Antigravity passes no project variable and documents no hook cwd.
+        expected = (
+            "HY_HOME_HOOK_PROVIDER=antigravity bash "
+            f'"$(git rev-parse --show-toplevel)/{executable.as_posix()}" {event}'
+        )
+    elif provider_id == "codex":
         expected = (
             "HY_HOME_HOOK_PROVIDER=codex bash "
             '"${CODEX_PROJECT_DIR:-$(git rev-parse --show-toplevel)}/'
             f'{executable.as_posix()}" {event}'
         )
+    else:
+        return False
     return command == expected
 
 
@@ -456,7 +493,9 @@ def _validate_registry(
     if registry.get("schema_version") != 2:
         raise ContractLoadError("AGC-PROVIDER-REGISTRY-VERSION")
     raw_providers = registry.get("providers")
-    if not isinstance(raw_providers, list) or len(raw_providers) != 2:
+    if not isinstance(raw_providers, list) or len(raw_providers) != len(
+        SUPPORTED_PROVIDERS
+    ):
         raise ContractLoadError("AGC-PROVIDER-REGISTRY-INVALID field=providers")
     records: list[ProviderRecord] = []
     provider_keys = {
@@ -483,6 +522,14 @@ def _validate_registry(
             "canonical_skill_pattern": CANONICAL_SKILL_PATTERN,
             "native_config_path": ".codex/hooks.json",
         },
+        # A Gemini CLI form (`.gemini/settings.json`, `.gemini/agents`) is a
+        # different product and never matches this record.
+        "antigravity": {
+            "native_agent_pattern": ".agents/agents/{agent_id}.md",
+            "native_skill_pattern": None,
+            "canonical_skill_pattern": CANONICAL_SKILL_PATTERN,
+            "native_config_path": ".agents/hooks.json",
+        },
     }
     for index, raw in enumerate(raw_providers):
         values = _mapping(raw, field=f"providers[{index}]")
@@ -503,14 +550,22 @@ def _validate_registry(
                 "AGC-PROVIDER-REGISTRY-INVALID field=runtime_acceptance"
             )
         adapter = _safe_relative(str(values.get("adapter_path", "")))
-        expected_adapter = pathlib.PurePosixPath(f".{provider_id}/provider.md")
+        expected_adapter = (
+            ANTIGRAVITY_ADAPTER
+            if provider_id == "antigravity"
+            else pathlib.PurePosixPath(f".{provider_id}/provider.md")
+        )
         if adapter != expected_adapter:
             raise ContractLoadError("AGC-PROVIDER-ADAPTER-CROSS-REFERENCE")
         config = _safe_relative(str(values.get("native_config_path", "")))
         expected_values = expected_provider_values[provider_id]
         if any(values.get(key) != value for key, value in expected_values.items()):
             raise ContractLoadError("AGC-PROVIDER-PROJECTION-CROSS-REFERENCE")
-        _read_text(root, config)
+        if provider_id == "antigravity":
+            # The native config is a renderer output; the adapter is authored.
+            _read_text(root, adapter)
+        else:
+            _read_text(root, config)
         records.append(
             ProviderRecord(
                 provider_id=provider_id,
@@ -566,6 +621,23 @@ def _validate_registry(
             raise ContractLoadError(f"AGC-PROJECTION-DUPLICATE field={index}")
         _read_text(root, source)
         projection_paths.add(path)
+    raw_outputs = registry.get("native_outputs")
+    if not isinstance(raw_outputs, list) or {
+        (
+            item.get("provider_id"),
+            pathlib.PurePosixPath(str(item.get("path"))),
+            pathlib.PurePosixPath(str(item.get("source"))),
+        )
+        for item in raw_outputs
+        if isinstance(item, dict) and set(item) == {"provider_id", "path", "source"}
+    } != {("antigravity", path, source) for path, source in NATIVE_OUTPUTS.items()}:
+        raise ContractLoadError("AGC-NATIVE-OUTPUTS")
+    if len(raw_outputs) != len(NATIVE_OUTPUTS):
+        raise ContractLoadError("AGC-NATIVE-OUTPUTS")
+    tool_names = _mapping(registry.get("native_tool_names"), field="native_tool_names")
+    if tool_names != {"antigravity": ANTIGRAVITY_TOOL_NAMES}:
+        raise ContractLoadError("AGC-NATIVE-TOOL-NAMES")
+    translated = set(TRANSLATED_PROVIDERS)
     permissions = _mapping(registry.get("permissions"), field="permissions")
     if permissions != {
         "read-only": {"claude": "plan", "codex": "read-only"},
@@ -574,7 +646,7 @@ def _validate_registry(
         raise ContractLoadError("AGC-PERMISSION-PROFILES")
     for name, raw in permissions.items():
         values = _mapping(raw, field=f"permissions.{name}")
-        if set(values) != providers or any(
+        if set(values) != translated or any(
             not isinstance(item, str) or not item for item in values.values()
         ):
             raise ContractLoadError(f"AGC-PERMISSION-PROVIDER field={name}")
@@ -645,7 +717,7 @@ def _validate_registry(
     selected: set[str] = set()
     for profile_name, raw in work_profiles.items():
         profile = _mapping(raw, field=f"work_profiles.{profile_name}")
-        if set(profile) != providers:
+        if set(profile) != translated:
             raise ContractLoadError(f"AGC-WORK-PROFILE-PROVIDERS field={profile_name}")
         for provider_id, raw_selection in profile.items():
             selection = _mapping(
@@ -707,7 +779,8 @@ def _validate_registry(
         if model.get("control") != "unsupported":
             expected_model_keys.add("supported_values")
         _exact_keys(model, expected_model_keys, field=f"models.{model_id}")
-        if model.get("provider") not in providers:
+        # A model name such as a Gemini model never names a runtime provider.
+        if model.get("provider") not in translated:
             raise ContractLoadError(f"AGC-MODEL-PROVIDER field={model_id}")
         if (
             model.get("provider") == "claude"
@@ -781,7 +854,11 @@ def _validate_registry(
     if (
         generated_roots != required_roots
         or any(
-            len(path.parts) < 2 or path.parts[0] not in {".claude", ".codex"}
+            len(path.parts) < 2
+            or (
+                path.parts[0] not in {".claude", ".codex"}
+                and path not in PROVIDER_OWNED_UNSCANNED
+            )
             for path in generated_roots
         )
         or any(
@@ -876,7 +953,13 @@ def load_agent_governance(root: pathlib.Path) -> AgentGovernanceState:
     provider_records = _validate_registry(root, registry)
     provider_ids = tuple(item.provider_id for item in provider_records)
     governance_root = root / GOVERNANCE
-    root_entries = tuple(sorted(path.name for path in governance_root.iterdir()))
+    root_entries = tuple(
+        sorted(
+            path.name
+            for path in governance_root.iterdir()
+            if path.name not in PROVIDER_OWNED_ENTRIES[GOVERNANCE]
+        )
+    )
     provider_entries = tuple(sorted(path.name for path in (root / PROVIDERS).iterdir()))
     return AgentGovernanceState(
         providers=provider_ids,
@@ -904,7 +987,11 @@ def validate_contract_bundle(
     findings: list[Finding] = []
     if state.providers != SUPPORTED_PROVIDERS:
         findings.append(
-            _finding(REGISTRY, "AGC-PROVIDERS", "providers must be claude and codex")
+            _finding(
+                REGISTRY,
+                "AGC-PROVIDERS",
+                "providers must be claude, codex and antigravity",
+            )
         )
     if state.root_entries != ROOT_ENTRIES:
         findings.append(
@@ -1605,10 +1692,11 @@ def validate_canonical_agent_home(root: pathlib.Path) -> list[Finding]:
                 if count > 2048:
                     raise ValueError("canonical inventory is oversized")
                 entries.append(entry)
-        expected = directories[relative]
+        expected = directories.get(relative, set())
         observed = {entry.name for entry in entries}
         owned = _skill_owned(relative, observed)
-        if observed - owned != expected:
+        provider_owned = PROVIDER_OWNED_ENTRIES.get(relative, frozenset())
+        if (observed - owned) - provider_owned != expected:
             raise ValueError(f"unregistered or missing canonical input in {relative}")
         for entry in sorted(entries, key=lambda item: item.name):
             if entry.name in owned:
@@ -1617,7 +1705,14 @@ def validate_canonical_agent_home(root: pathlib.Path) -> list[Finding]:
                 continue
             child_relative = relative / entry.name
             before = entry.stat(follow_symlinks=False)
-            if child_relative in directories:
+            if child_relative in PROVIDER_OWNED_UNSCANNED:
+                if not stat.S_ISDIR(before.st_mode):
+                    raise ValueError("provider-owned directory is unsafe")
+                continue
+            if (
+                child_relative in directories
+                or child_relative in PROVIDER_OWNED_ENTRIES
+            ):
                 if not stat.S_ISDIR(before.st_mode):
                     raise ValueError("canonical directory is unsafe")
                 child = os.open(entry.name, flags, dir_fd=descriptor)
@@ -1694,6 +1789,7 @@ def validate_repository(
         for directory, suffix, expected, code in (
             (".claude/agents", ".md", roles, "AGC-AGENT-PROJECTION"),
             (".codex/agents", ".toml", roles, "AGC-AGENT-PROJECTION"),
+            (".agents/agents", ".md", roles, "AGC-AGENT-PROJECTION"),
             (".claude/skills", "SKILL.md", skills, "AGC-SKILL-PROJECTION"),
         ):
             actual = _projection_ids(root, directory, suffix)
@@ -1729,8 +1825,9 @@ def validate_repository(
                 )
                 continue
             relative = relative_path.as_posix()
-            if relative.startswith(
-                (".claude/", ".codex/")
+            if (
+                relative.startswith((".claude/", ".codex/", ".agents/agents/"))
+                or pathlib.PurePosixPath(relative) in NATIVE_OUTPUTS
             ) and GENERATED_AUTHORITY.search(text):
                 findings.append(
                     _finding(

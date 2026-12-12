@@ -3871,7 +3871,11 @@ class HookOutputAndMainPushTests(unittest.TestCase):
             "claude": json.loads((ROOT / ".claude/settings.json").read_text())["hooks"],
             "codex": json.loads((ROOT / ".codex/hooks.json").read_text())["hooks"],
         }
+        # `.agents/hooks.json` is rendered from the registry; parity is the
+        # renderer check, and its shape is tested beside the renderer.
         for provider, contracts in registry.items():
+            if provider == "antigravity":
+                continue
             self.assertEqual(set(contracts), set(natives[provider]), provider)
             for event, binding in contracts.items():
                 with self.subTest(provider=provider, event=event):
@@ -3923,6 +3927,93 @@ class HookOutputAndMainPushTests(unittest.TestCase):
             any(".env.example" in rule for rule in permissions["deny"]),
             "the tracked .env.example stays readable",
         )
+
+
+class AntigravityProviderRegistryTests(unittest.TestCase):
+    """Antigravity is the third runtime provider; Gemini CLI forms are not."""
+
+    def setUp(self) -> None:
+        from scripts.lib.agent_governance import agent_governance_contract as agc
+
+        self.agc = agc
+        self.registry = yaml.safe_load(
+            (ROOT / ".agents/governance/providers/registry.yaml").read_text()
+        )
+
+    def validate(self, registry: dict) -> object:
+        return self.agc._validate_registry(ROOT, registry)
+
+    def test_registry_lists_three_providers(self) -> None:
+        records = self.validate(self.registry)
+        self.assertEqual(
+            ("claude", "codex", "antigravity"),
+            tuple(item.provider_id for item in records),
+        )
+
+    def test_gemini_cli_forms_are_rejected_as_antigravity_input(self) -> None:
+        cases = {
+            "provider id": ("provider_id", "gemini"),
+            "settings path": ("native_config_path", ".gemini/settings.json"),
+            "agent path": ("native_agent_pattern", ".gemini/agents/{agent_id}.md"),
+        }
+        for name, (key, value) in cases.items():
+            registry = yaml.safe_load(yaml.safe_dump(self.registry))
+            registry["providers"][2][key] = value
+            with self.subTest(name), self.assertRaises(self.agc.ContractLoadError):
+                self.validate(registry)
+
+    def test_a_model_name_never_becomes_a_runtime_provider(self) -> None:
+        for provider in ("gemini", "antigravity"):
+            registry = yaml.safe_load(yaml.safe_dump(self.registry))
+            registry["models"]["gpt-5.6-terra"]["provider"] = provider
+            with self.subTest(provider), self.assertRaises(self.agc.ContractLoadError):
+                self.validate(registry)
+
+    def test_native_outputs_and_tool_names_are_exact(self) -> None:
+        for key, value in (
+            ("native_outputs", self.registry["native_outputs"][:1]),
+            ("native_tool_names", {"antigravity": {"Read": "view_file"}}),
+        ):
+            registry = yaml.safe_load(yaml.safe_dump(self.registry))
+            registry[key] = value
+            with self.subTest(key), self.assertRaises(self.agc.ContractLoadError):
+                self.validate(registry)
+
+    def test_hook_command_must_route_through_the_shared_dispatcher(self) -> None:
+        registry = yaml.safe_load(yaml.safe_dump(self.registry))
+        binding = registry["hook_contracts"]["antigravity"]["PreToolUse"]
+        binding["command"] = binding["command"].replace("antigravity", "codex", 1)
+        with self.assertRaises(self.agc.ContractLoadError):
+            self.validate(registry)
+
+    def test_rendered_hooks_json_registers_only_implemented_events(self) -> None:
+        hooks = json.loads((ROOT / ".agents/hooks.json").read_text())
+        (events,) = hooks.values()
+        self.assertEqual({"SessionStart", "PreToolUse"}, set(events))
+        self.assertNotIn("PreInvocation", events)
+        self.assertNotIn("permissionOverrides", json.dumps(hooks))
+        rule = (ROOT / ".agents/rules/antigravity-workspace.md").read_text()
+        self.assertTrue(rule.startswith("---\ntrigger: always_on\n"))
+        self.assertIn("`scripts/AGENTS.md`", rule)
+
+    def test_generated_native_markdown_stays_out_of_the_document_inventory(
+        self,
+    ) -> None:
+        # Native frontmatter (`trigger`, `tools`) is not a document profile.
+        from scripts.operations import provider_surface_renderer as renderer
+
+        excluded = set(
+            json.loads((ROOT / "docs/99.templates/registry.json").read_text())[
+                "common"
+            ]["inventory_excludes"]
+        )
+        native = {
+            item.path.as_posix()
+            for item in renderer.render_all(ROOT)
+            if item.provider == "antigravity" and item.path.suffix == ".md"
+        }
+        self.assertTrue(native)
+        self.assertLessEqual(native, excluded)
 
 
 if __name__ == "__main__":
