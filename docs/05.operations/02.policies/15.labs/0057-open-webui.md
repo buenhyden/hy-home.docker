@@ -1,13 +1,13 @@
 ---
 title: "Open WebUI Operations Policy"
-version: "2.1.1"
+version: "2.2.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0057"
 parent_ids:
@@ -117,6 +117,21 @@ Actual inputs and preconditions are those declared by the role payload below.
 - HOME 퇴역(컨테이너 정지·제거, volume 이전 또는 삭제, Keycloak client·redirect, DNS 정리)은 각각 별도
   승인 단계이며 쓰기를 멈춘 일관 backup이 선행한다.
 - Upgrade에는 복구 가능한 copy, migration 검토, image identity와 rollback 근거가 필요하다.
+
+###### Current role and declared versus observed
+<!-- core-payload-level:4 -->
+
+- 추론은 Ollama가, 실험용 채팅·RAG UI는 이 LAB이 맡는다. HOME에는 Open WebUI, Ollama 추론
+  engine, ComfyUI 서비스가 없다. HOME `infra/08-ai/ollama`는 `ollama-exporter`만 선언하며 Ollama
+  engine은 서버 B에 있다. HOME gateway route, HOME GPU 사용, HOME Qdrant 기본 통합은 현재
+  기능이 아니다.
+- RAG store는 LAB data root 안의 앱 내장 로컬 vector store(`VECTOR_DB` 미설정)이며 이 LAB은 Qdrant
+  collection을 소유하지 않는다. 앱 상태는 자체 SQLite `webui.db`가 소유한다.
+- Compose의 `RAG_EMBEDDING_MODEL`(`embeddinggemma-2:740m`)과 `OLLAMA_BASE_URL`은 등록 의도일 뿐이다.
+  해당 모델의 실제 다운로드와 동작, 로그인 성공은 소스로 확인되지 않으며 lease 안의 관측으로만
+  주장한다.
+- 저장소 작업용 SQLite 기억 저장소는 이 제품의 RAG나 Wiki가 아니며 Open WebUI data로 전환하지
+  않는다.
 
 ##### Exceptions
 

@@ -1,13 +1,13 @@
 ---
 title: "Superset Usage Guide"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0097"
 parent_ids:
@@ -113,6 +113,10 @@ Superset으로 레이크하우스 데이터를 탐색하는 분석가와 운영�
   데이터베이스 URI는 메모리에서 조립하며 자격 증명은 하나도 환경 변수나
   명령줄에 두지 않는다. Keycloak을 호출할 수 있도록 `LAB_SUPERSET_CA_FILE`의 루트 CA를 공개
   번들에 추가한다.
+- **Metadata 보존과 승격 상태.** Superset 상태(차트, 대시보드, 데이터베이스 연결,
+  사용자·역할)는 HOME mng-pg의 `superset` 데이터베이스에 있으며 컨테이너는 stateless가
+  아니다. 이 metadata와 암호화된 연결을 여는 signing key는 함께 보존한다.
+  `labs/superset/promotion.yaml`은 `kind: undecided`이며 이 LAB은 승격되지 않았다.
 - **Runtime.** gunicorn을 사용하는 application/container 인스턴스 하나이며 worker/thread 설정이 OS 프로세스 하나를 보장하지 않는다. 1 CPU, 1 GiB, `SUPERSET_HOME`용
   tmpfs를 둔 읽기 전용 루트다. UI는 `${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_SUPERSET_HOST_PORT:-18092}`에만
   게시된다.

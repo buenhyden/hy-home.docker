@@ -1,13 +1,13 @@
 ---
 title: "PostgreSQL Cluster Operations Policy"
-version: "3.0.2"
+version: "3.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0031"
 parent_ids:
@@ -42,7 +42,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Objective
 
-이 정책은 `hy-home.docker`의 독립 LAB인 PostgreSQL HA 실습 cluster 운영 기준을 정의한다. 세 node가 한 host를 공유하므로 host HA가 아니며 HOME·DEV PostgreSQL은 단일 node다. 기준은 현재 tracked compose의 etcd 3노드 [quay.io/coreos/etcd image declaration](../../../../labs/postgresql-ha/docker-compose.yml) tag, HAProxy [haproxy image declaration](../../../../labs/postgresql-ha/docker-compose.yml), Spilo/Patroni [ghcr.io/zalando/spilo-17 image declaration](../../../../labs/postgresql-ha/docker-compose.yml), init job [postgres image declaration](../../../../labs/postgresql-ha/docker-compose.yml), postgres exporters [prometheuscommunity/postgres-exporter image declaration](../../../../labs/postgresql-ha/docker-compose.yml), Docker Secret 기반 credential 구성이다.
+이 정책은 `hy-home.docker`의 독립 LAB인 PostgreSQL HA 실습 cluster 운영 기준을 정의한다. 세 node가 한 host를 공유하므로 host HA가 아니며 HOME·DEV PostgreSQL은 단일 node다. 저장소에서 Patroni/Spilo/etcd를 쓰는 서비스는 이 LAB뿐이다. `labs/postgresql-ha/promotion.yaml`은 `kind: replace-same`(목적지 `infra/04-data/dev-db/pg/`)을 선언하지만 이것은 HOME에 HA를 구축하라는 지시가 아니며, 승격은 [LAB Promotion Policy](0107-lab-promotion.md)의 별도 승인 대상이다. 기준은 현재 tracked compose의 etcd 3노드 [quay.io/coreos/etcd image declaration](../../../../labs/postgresql-ha/docker-compose.yml) tag, HAProxy [haproxy image declaration](../../../../labs/postgresql-ha/docker-compose.yml), Spilo/Patroni [ghcr.io/zalando/spilo-17 image declaration](../../../../labs/postgresql-ha/docker-compose.yml), init job [postgres image declaration](../../../../labs/postgresql-ha/docker-compose.yml), postgres exporters [prometheuscommunity/postgres-exporter image declaration](../../../../labs/postgresql-ha/docker-compose.yml), Docker Secret 기반 credential 구성이다.
 
 ###### Authority
 <!-- core-payload-level:4 -->

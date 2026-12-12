@@ -1,13 +1,13 @@
 ---
 title: "Open WebUI Usage Guide"
-version: "2.1.0"
+version: "2.2.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0057"
 parent_ids:
@@ -90,7 +90,8 @@ Open WebUI LAB을 준비하거나 실험하는 AI engineer와 운영자를 위�
   domain), `LAB_OPEN_WEBUI_CA_FILE`(루트 CA 파일)이다. HOME은 Ollama를 LAB network에 게시하지 않으며 compose는 이 값이 비면 렌더링을 거부한다(`.env.example` 기본값은 비어 있음). 승인된 endpoint는 서버 B의 Ollama(`http://192.168.0.22:11434`, [GDE-0056](../09.ai-and-search/0056-ollama.md))이므로 운영자가 이 값을 채운 LAB만 렌더링과 실행이 가능하다.
 - **Data.** `${LAB_DATA_DIR}/open-webui/data`가 `/app/backend/data`에 bind된다. SQLite `webui.db`,
   upload, 내장 로컬 vector store(`VECTOR_DB` 미설정)와 `WEBUI_SECRET_KEY_FILE`이 가리키는 session key
-  `.webui_secret_key`가 모두 여기 있다. HOME Qdrant는 LAB에서 도달할 수 없으므로 쓰지 않는다. HOME
+  `.webui_secret_key`가 모두 여기 있다. HOME Qdrant는 LAB에서 도달할 수 없으므로 쓰지 않으며, 이 LAB은 Qdrant
+  collection을 소유하지 않는다. HOME
   Restic은 LAB data를 백업하지 않는다.
 - **Login.** native Keycloak OIDC(client `home-openwebui`, PKCE S256)만 쓴다. password login, signup,
   email merge, OAuth role/group 관리와 trusted-header 인증은 비활성이다. 등록된 redirect URI는 이전
