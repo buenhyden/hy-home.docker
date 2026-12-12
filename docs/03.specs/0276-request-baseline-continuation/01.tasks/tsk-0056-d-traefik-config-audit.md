@@ -1,6 +1,6 @@
 ---
 title: "D-TRAEFIK Current Configuration Audit Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -239,6 +239,10 @@ Run on `traefik:v3.8.0` (the deployed tag) with a file provider, an internal-onl
 - Forged headers: `Forwarded: for=203.0.113.9;proto=http` reached the backend unchanged, while `X-Forwarded-For` was replaced with the real peer. Traefik does not strip the RFC 7239 header. No current backend reads it (Keycloak uses `xforwarded`, Airflow's proxy handling and uvicorn read `X-Forwarded-*`), so there is no live exposure; a backend that starts reading `Forwarded` needs a per-route Headers rule that removes it. DEFER stays, now with the observed behaviour.
 - Access log: a middleware 429 is printed as `"GET /limited HTTP/1.1" 429 17 … "limited@file" "-" 0ms`. The default `common` line prints the status sent to the client (DownstreamStatus), and the backend column is `-` when no backend answered, so a middleware refusal is distinguishable without the JSON format. The `OriginStatus` question is closed; the JSON format change is not needed for this.
 
+###### Forwarded removed in the shared chains (2026-12-12)
+
+Owner decision in this session, 2026-12-12 22:3x KST (option A): `strip-forwarded` (`headers.customRequestHeaders.Forwarded: ""`) is added to `gateway-standard-chain` and `gateway-machine-chain`, so every router with middlewares drops a client's RFC 7239 `Forwarded` header before the backend; `X-Forwarded-*` handling is unchanged. An isolated `traefik:v3.8.0` run first showed the empty value removes the header (backend received none). No current backend reads `Forwarded`, so nothing changes in behaviour; a new backend that reads it is covered without a per-route rule. POL-0013 R8 and its body name the middleware. Dynamic file: live on merge, no Traefik recreate; rollback removes the middleware from both chains.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -263,6 +267,7 @@ Run on `traefik:v3.8.0` (the deployed tag) with a file provider, an internal-onl
 | E04 | AC-0066 | W65 | review | 25 Traefik v3.8 reference pages (P01 to P25) | curl, WebFetch | Page title check against soft 404; option defaults read for entry points, retry, access log, tracing | 0 | PASS | defaults as cited in the judgments | true | - |
 | E05 | AC-0066 | W65 | automated | Branch `chore/owner-decisions-1212` | Python 3.12 (.venv) unittest, Compose validation | `RouteAuthContractTests` RED then GREEN; `test_compose_baseline_gates` (150 run, 25 skipped); `validate-docker-compose.sh` | 0 | PASS | Wrapper absent; SSO fixture direct; no live router referenced it | true | - |
 | E06 | AC-0066 | W65 | automated | `traefik:v3.8.0`, internal Docker network, 2026-12-12 21:5x KST | docker, Python 3.13 (alpine) echo backend and probe | `run.sh` (scratch): retry router 1 KiB and 3 MiB PUT/POST, plain 3 MiB PUT, forged `Forwarded` and `X-Forwarded-For`, rate limit 1/min twice; access log | 0 | PASS | 3 MiB passes with retry; `Forwarded` passes, XFF replaced; common line prints 429 with backend `-`; cleanup complete | true | - |
+| E07 | AC-0066 | W65 | automated | Branch `chore/agent-n8n-na-forwarded`; isolated `traefik:v3.8.0` | Python 3.12 (.venv) unittest, docker | `RouteAuthContractTests` RED then GREEN; `test_compose_baseline_gates` and `test_interface_policy` (165 run, 25 skipped); route tests; Compose; isolated header run | 0 | PASS | Both chains end with `strip-forwarded`; empty value removes the header | true | - |
 
 ##### Resolution Links
 
