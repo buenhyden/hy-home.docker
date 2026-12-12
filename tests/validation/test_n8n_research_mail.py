@@ -578,6 +578,24 @@ class Contract(unittest.TestCase):
                 )
 
 
+class RunnerSandbox(unittest.TestCase):
+    """The n8n 3.4.4 task runner has no URL global; node here does (2026-12-12)."""
+
+    def test_no_code_node_uses_the_url_global(self):
+        for name in FLOWS:
+            for n in load(name)["nodes"]:
+                with self.subTest(flow=name, node=n["name"]):
+                    self.assertNotIn("new URL(", n["parameters"].get("jsCode", ""))
+
+    def test_every_parse_url_caller_defines_it(self):
+        for name in FLOWS:
+            for n in load(name)["nodes"]:
+                js = n["parameters"].get("jsCode", "")
+                if "parseUrl(" in js:
+                    with self.subTest(flow=name, node=n["name"]):
+                        self.assertIn("const parseUrl", js)
+
+
 class GmailLogic(unittest.TestCase):
     def test_label_queries_cover_the_four_kinds_and_no_backfill(self):
         out = run("gmail-ingestion", "Label Queries", [{}])["ok"]

@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.24.0"
+version: "0.25.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -245,6 +245,10 @@ After the freeze, 08:00:39–08:04:33 KST: `docker compose up -d --no-deps --no-
 
 Asked whether labeled Gmail mail should stay inside n8n instead, the owner first chose n8n-only and then, the same day, chose the original design: labeled mail goes to the blog-data Gateway as producer `gmail`, review-pending only, never signed, exported or delivered automatically. The n8n-only redesign was stopped before any file changed. The production prerequisites therefore stand: the Gateway image with the `mail` kind (blog-data, owner approval), a Gmail ingest credential with `route_producers.ingest` += `gmail`, the B-CONTRACT mail wire version (`source_ref`, idempotency key, cleaned-text hash), and the `gmail.readonly` OAuth credential in n8n.
 
+###### Task-runner sandbox has no URL global (2026-12-12)
+
+The owner's editor runs of the search flows: Web Search passed twice at the gate (`571e1aaa…` 59 results, `1bad32e6…` 61), while Crawl4AI Crawl and Firecrawl failed in their first Code node with `invalid URL [line 4]` for `https://example.com/`. Line 4 is `new URL(s)`: the n8n 3.4.4 task-runner sandbox (`JsTaskRunnerSandbox`) provides no `URL` global, which the repository tests could not see because they run Code nodes in plain Node. Four generated checks used it: the search-tools `PUBLIC_URL` (Firecrawl and Crawl4AI validation, hard failure), the Search And Collect URL pick (silently zero URLs), the research delivery `httpsUrl` in Decide Send (live; https links silently judged invalid) and the Gmail `publicUrl` (not applied; source URL always empty). Both generators now share one regex parser (`parseUrl`) that reads scheme, user info, host and port the same way `URL` does for the accepted shapes and refuses anything else; the checks on top are unchanged. The automated security review then found two faults in the first version, both fixed before merge: the host group accepted `%`, backslash and other characters, so `https://127.0.0.1%2e/` passed the numeric-host check that `URL` (which decodes it) used to enforce; the host is now letters, digits, dots and hyphens or a bracketed IPv6 literal, with no trailing dot. And `Pick URLs` called `parseUrl` without defining it, so the `catch` turned every result into a skip; it now carries its own copy. New tests assert that no generated Code node contains `new URL(`, that every node calling `parseUrl` defines it, run the Crawl4AI validation (including the `%2e`, backslash, trailing-dot and encoded-host forms) and `Pick URLs` with `URL` removed. The live flows are re-imported after the merge.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -358,6 +362,7 @@ Asked whether labeled Gmail mail should stay inside n8n instead, the owner first
 | E87 | AC-0060 | W59 | automated | Linux .13, throwaway containers, 2026-12-11 KST | python unittest | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_search_tools.SearchBudgetSql`; `…IsolatedImport`; `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_general_mail`; `python -m unittest tests.validation.test_n8n_research_mail tests.validation.test_n8n_search_tools` | 0 | PASS | Before the fix the budget class failed 3 of 4 on a missing socket; after it 4 of 4 OK in 265 s; import OK alone in 310 s; general-mail suite 15 of 15 OK in 708 s (it had failed in the first run too); unit suites 73 OK | true | - |
 | E88 | AC-0060 | W59 | observation | Linux .13 and Windows .22, 2026-12-12 08:00–08:07 KST | Compose, curl, psql, node fetch, Traefik access log | recreate; webhook POST and GET; execution, workflow and Gateway counts; `fetch` of three gate hosts from `n8n`; `docker restart searxng-gate` | 0 | PASS | Hashes 286bd0…/b899bc…; webhook 403 from A and B; counts unchanged; gates reachable; n8n share 4/15 loaded | true | - |
 | E89 | AC-0060 | W59 | observation | Owner answers in this session, 2026-12-12 KST | n/a | Owner decision | 0 | PASS | Gmail stays on the blog-data Gateway design; n8n-only redesign withdrawn with no change; prerequisites unchanged | true | - |
+| E90 | AC-0060 | W59 | automated | Branch `fix/n8n-runner-url-parse`, 2026-12-12 KST; owner's editor error text | Python 3.12 (.venv) unittest, node | `python -m unittest tests.validation.test_n8n_search_tools tests.validation.test_n8n_research_mail tests.validation.test_n8n_agent_gateway tests.validation.test_p03_runner_consumers` | 0 | PASS | 97 OK (23 integration skipped); no generated Code node uses `new URL(`; Crawl4AI validation passes `https://example.com/` and refuses localhost, user info, port 8080, a non-URL, `%2e`, backslash, trailing-dot and encoded hosts with `URL` removed; `Pick URLs` returns results without `URL` | true | - |
 
 ##### Resolution Links
 
