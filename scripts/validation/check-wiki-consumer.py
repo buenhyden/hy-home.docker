@@ -72,9 +72,8 @@ WORKSPACE_STORES = (
     ".workspace-capture",
     ".workspace-memory",
 )
-# A tracked Compose file that names a store, or a tracked symlink into one,
-# would hand an agent store to a service (A04: no mount, secret or alias).
-COMPOSE_FILE = re.compile(r"(^|/)(docker-)?compose[^/]*\.ya?ml$")
+# A Compose source or tracked symlink that is, contains or sits in an agent
+# store would hand it to a service (A04: no mount, secret or alias).
 PROVISION = Path("infra/04-data/dev-db/pg/provision")
 WIKI_PROVISION = "hy-home-llm-wiki.json"
 # The n8n metadata database lives on mng-pg, outside the dev-pg manifests.
@@ -355,10 +354,45 @@ def _check_namespaces(doc, root: Path) -> list[str]:
     return errors + _check_provision(root / PROVISION)
 
 
+# Host observers bind the host root read-only to measure it; they are the only
+# reviewed sources that contain an agent store directory.
+STORE_MOUNT_EXCEPTIONS = {
+    ("infra/06-observability/docker-compose.yml", "cadvisor", "/"),
+    ("infra/06-observability/docker-compose.yml", "node-exporter", "/"),
+}
+STORE_DIRS = (".workspace-memory", ".workspace-capture")
+
+
+def _sources(document: dict):
+    """Yield (service, source) for every bind, env_file, secret and config file."""
+    services = document.get("services")
+    for name, service in (services if isinstance(services, dict) else {}).items():
+        if not isinstance(service, dict):
+            continue
+        for volume in service.get("volumes") or []:
+            if isinstance(volume, dict):
+                yield name, volume.get("source")
+            elif isinstance(volume, str):
+                yield name, volume.split(":", 1)[0]
+        env = service.get("env_file") or []
+        for item in [env] if isinstance(env, (str, dict)) else env:
+            yield name, item.get("path") if isinstance(item, dict) else item
+    for section in ("secrets", "configs"):
+        entries = document.get(section)
+        for name, item in (entries if isinstance(entries, dict) else {}).items():
+            if isinstance(item, dict):
+                yield f"{section}.{name}", item.get("file")
+
+
 def check_store_isolation(root: Path) -> list[str]:
-    """Refuse tracked Compose lines or symlinks that reach an agent store."""
+    """Refuse a Compose source or tracked symlink that is, contains or sits in an agent store."""
+    import os
     import subprocess
 
+    import yaml
+
+    root = root.resolve()
+    stores = [root / name for name in STORE_DIRS]
     listed = subprocess.run(
         ["git", "-C", str(root), "ls-files", "-s", "-z"],
         capture_output=True,
@@ -367,17 +401,40 @@ def check_store_isolation(root: Path) -> list[str]:
     errors = []
     for entry in filter(None, listed.split("\0")):
         meta, path = entry.split("\t", 1)
-        mode = meta.split(" ", 1)[0]
         target = root / path
-        if mode == "120000":
+        if meta.split(" ", 1)[0] == "120000":
             link = str(target.readlink()) if target.is_symlink() else ""
             if any(store in link for store in WORKSPACE_STORES):
                 errors.append(f"{path}: symlink reaches workspace agent store {link}")
-        elif COMPOSE_FILE.search(path) and target.is_file():
-            text = target.read_text(encoding="utf-8", errors="replace")
-            for number, line in enumerate(text.splitlines(), 1):
-                if any(store in line for store in WORKSPACE_STORES):
-                    errors.append(f"{path}:{number}: names a workspace agent store")
+            continue
+        if not path.endswith((".yml", ".yaml")) or not target.is_file():
+            continue
+        try:
+            document = yaml.safe_load(target.read_text(encoding="utf-8"))
+        except (yaml.YAMLError, UnicodeDecodeError):
+            continue
+        if not isinstance(document, dict) or not (
+            {"services", "secrets", "configs"} & set(document)
+        ):
+            continue
+        for owner, source in _sources(document):
+            if not isinstance(source, str) or not source or "$" in source:
+                continue  # named volume or variable: no host path to resolve here
+            if not source.startswith(("/", ".", "~")):
+                continue
+            resolved = Path(
+                os.path.normpath(target.parent / os.path.expanduser(source))
+            )
+            reaches = any(
+                resolved == store
+                or resolved in store.parents
+                or store in resolved.parents
+                for store in stores
+            ) or any(name in source for name in WORKSPACE_STORES)
+            if reaches and (path, owner, source) not in STORE_MOUNT_EXCEPTIONS:
+                errors.append(
+                    f"{path}: {owner} source {source} reaches a workspace agent store"
+                )
     return errors
 
 

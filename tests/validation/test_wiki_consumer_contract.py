@@ -107,12 +107,18 @@ class WikiConsumerContractTests(unittest.TestCase):
             self.assertEqual([], checker.check_store_isolation(root))
             for line in (
                 "    volumes: ['../.workspace-memory:/data']",
-                "    env_file: [.workspace-capture/capture.sqlite3]",
-                "    secrets: [memory.sqlite3]",
+                "    volumes: ['..:/repo']",
+                "    env_file: [../.workspace-capture/capture.sqlite3]",
             ):
                 with self.subTest(line=line):
                     compose.write_text("services:\n  wiki:\n" + line + "\n")
                     self.assertTrue(checker.check_store_isolation(root))
+            other = root / "infra" / "common.yml"
+            other.write_text("services:\n  base:\n    volumes: ['..:/all']\n")
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            self.assertIn("common.yml", " ".join(checker.check_store_isolation(root)))
+            other.unlink()
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
             compose.write_text("services:\n  wiki:\n    image: x\n")
             (root / "store-link").symlink_to(".workspace-memory")
             subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
