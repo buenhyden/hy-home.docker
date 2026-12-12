@@ -1,13 +1,13 @@
 ---
 title: "08-AI Optimization Hardening Operations Policy"
-version: "2.1.2"
+version: "2.2.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0058"
 parent_ids:
@@ -98,6 +98,10 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0058-R25 | 별도 통제·구현 변경과 검증 전 | 금지: 자동 chat retention과 모델 접근 분리의 준수 주장 | none | none |
 | POL-0058-R26 | 항상 | 금지: 근거를 채우려고 비공개 대화를 로그에 남김 | none | none |
 | POL-0058-R27 | Crawl4AI 격리(ComfyUI는 퇴역) | 필수: 해당 Runbook의 통제를 따른다 | none | none |
+| POL-0058-R28 | 항상 | 금지: HOME에 `comfyui` 서비스나 route를 다시 두는 것(ComfyUI는 퇴역). `ollama-exporter`는 서버 B 지표 수집용으로 유지한다 | `test_p02_service_contracts.py::SsoOnlyIngressContractTests::test_comfyui_is_retired_from_home` | none |
+| POL-0058-R29 | Open WebUI 복구 | 필수: Open WebUI는 `VECTOR_DB`를 설정하지 않아 embedded vector store가 `${LAB_DATA_DIR}/open-webui/data`에 있고 embedding은 `RAG_EMBEDDING_ENGINE: ollama`로 승인된 Ollama endpoint를 쓴다. 이 bind를 잃으면 RAG index와 앱 상태를 함께 잃으므로 한 복구 단위로 다룬다 | none | none |
+| POL-0058-R30 | 모델 상태 주장 | 금지: 소스의 모델 등록·선언만으로 다운로드·동작을 주장하는 것. 실제 관측이 없으면 미확인으로 남긴다 | none | none |
+| POL-0058-R31 | 항상 | 금지: 저장소 작업용 workspace SQLite 기억 저장소(`.workspace-memory/`)를 제품 RAG나 Wiki 저장소로 전환하는 것 | none | none |
 
 - **Required**:
   - Ollama는 HOME 서비스가 아니다. Windows 호스트의 native Ollama가 서버 A만 허용하는 방화벽 규칙 뒤에서 듣는다([Ollama Operations Policy](0056-ollama.md), SPEC-0271). HOME에 `ollama` 서비스·gateway route·`ollama-api` 자격을 다시 두지 않는다.
@@ -174,6 +178,7 @@ hardening 검사는 일부 소스 문자열만 확인하며 정책이 직접 아
 - 금지 사항(POL-0058): R16-R18은 수동 검토나 승인에 의존한다.
 - 카탈로그 확장 승인(POL-0058): R19-R24에는 정책이 지정한 검사가 없다.
 - 준수 주장(POL-0058): R25-R27에는 정책이 지정한 검사가 없다.
+- 퇴역·LAB 저장소·모델 상태(POL-0058): R28은 HOME Compose 렌더링의 ComfyUI 부재만 계약 테스트로 확인한다; R29-R31에는 정책이 지정한 검사가 없다.
 - GPU 여유, 사용자별 모델 권한, chat 보존·삭제, password 거부, 추론 성공은 hardening 검사로 증명되지 않는다.
 - 소스에 자동 chat retention과 완성된 모델 접근 분리를 입증할 설정이 부족하여 @buenhyden의 별도 통제·구현 변경과 검증 전에는 준수를 주장하지 않는다.
 - Mechanisms는 가이드 Common Checks에 위임되어 있고 표에 검사가 명시된 규칙 외에는 규칙별 검사가 지정되지 않는다.

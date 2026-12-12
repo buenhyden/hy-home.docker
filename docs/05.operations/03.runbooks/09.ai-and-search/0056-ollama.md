@@ -1,13 +1,13 @@
 ---
 title: "Ollama Runbook"
-version: "2.6.0"
+version: "2.7.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "RUN-0056"
 parent_ids:
@@ -151,6 +151,7 @@ curl -fsS $B/api/tags | python3 -c 'import json,sys; [print(m["name"], m["digest
 ```
 
 - 사용 모델 `embeddinggemma-2:740m-q8_0`, `gemma4:e2b`, `tev1:0.8b-q8_0`, `bonsai-2:9b-q2_0`이 있는지 확인한다. 그 밖의 설치 모델은 3단계 표를 따른다.
+- 소비자 설정에 모델 이름이 있어도 다운로드·적재·동작이 확인된 것은 아니다. `/api/tags`(존재), `/api/ps`(적재), `/api/chat`·`/api/embed`(동작)의 결과를 각각 기록하고, 관측하지 않은 항목은 미확인으로 남긴다.
 
 ###### Consumer Dependency Recheck
 <!-- core-payload-level:4 -->

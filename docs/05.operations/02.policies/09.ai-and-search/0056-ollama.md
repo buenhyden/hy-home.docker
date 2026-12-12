@@ -1,13 +1,13 @@
 ---
 title: "Ollama Operations Policy"
-version: "4.1.1"
+version: "4.2.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0056"
 parent_ids:
@@ -97,6 +97,10 @@ Ollama 추론 엔진 운영 전반:
 | POL-0056-R22 | 항상 | 필수: 병렬·loaded-model·queue 설정을 context 크기와 공유 GPU 메모리와 함께 평가한다 | none | none |
 | POL-0056-R23 | 모델 삭제·download·driver 변경 | 필수: 기존 승인·출처 및 GPU 복구 경계를 따른다 | 수동 | none |
 | POL-0056-R24 | 다른 host의 프로그램 접근 | 필수: 서버 A 프로그램은 방화벽이 허용한 주소에서 서버 B로 직접 호출하고, 서버 B의 프로그램은 `127.0.0.1`을 쓴다. Ollama에는 인증이 없어 방화벽이 유일한 경계이며 Traefik 경로·Basic 계정은 없다 | 수동 | none |
+| POL-0056-R25 | 서버 B 장애 | 필수: HOME에는 fallback 추론 engine이 없으므로 서버 B를 복구한다. HOME에 `ollama`·`comfyui` 서비스나 route를 다시 만들지 않고, Ollama 경유 cloud 경로나 직접 cloud 경로를 fallback으로 쓰지 않는다(각각 별도 변경과 egress 승인이 필요하다) | none | none |
+| POL-0056-R26 | 모델 상태 판단 | 필수: 소비자 설정·문서의 모델 선언을 다운로드·적재·동작의 증거로 보지 않는다. 존재(`/api/tags`), GPU 적재(`/api/ps`), 동작(`/api/chat`·`/api/embed`)을 각각 관측해 기록한다 | none | none |
+| POL-0056-R27 | 소비자 구분 | 필수: 이 정책의 소비자는 Ollama API를 직접 호출하는 제품·프로그램(`n8n-worker`, docs retrieval eval, Open Notebook LAB, 서버 A·B의 host 프로그램)이다. agent의 구독 기반 native 모델 위임은 Ollama 소비자가 아니며 이 endpoint의 대체나 fallback으로 다루지 않는다 | 수동 | none |
+| POL-0056-R28 | Open WebUI | 필수: Open WebUI는 HOME network 밖의 독립 LAB이며 `VECTOR_DB`를 설정하지 않은 자체 local store를 쓴다. HOME 주 UI나 Qdrant 기본 통합으로 취급하지 않고, Qdrant 사용은 명시적으로 설정한 소비자별 계약으로만 판단한다 | none | none |
 
 - **Required**:
   - 서버 B의 API는 방화벽이 서버 A 두 주소만 허용한다. 소비자는 서버 B 주소를, 서버 B의 프로그램은 `127.0.0.1`을 쓴다.
@@ -170,6 +174,7 @@ Ollama 추론 엔진 운영 전반:
 - 허용 사항(POL-0056): R8은 수동 검토나 승인에 의존한다; R9에는 정책이 지정한 검사가 없다.
 - 금지 사항(POL-0056): R11-R13은 수동 검토나 승인에 의존한다; R10에는 정책이 지정한 검사가 없다.
 - 모델 lifecycle(POL-0056): R15, R21은 수동 검토나 승인에 의존한다; R14, R16-R20에는 정책이 지정한 검사가 없다.
+- 장애·모델 상태·소비자 구분(POL-0056): R27은 수동 검토나 승인에 의존한다; R25-R26, R28에는 정책이 지정한 검사가 없다.
 - 용량 경계(POL-0056): R23은 수동 검토나 승인에 의존한다; R22에는 정책이 지정한 검사가 없다.
 - 두 계약 테스트는 HOME Compose 렌더링에서 `ollama`·`comfyui` service와 route의 부재만 확인하며 서버 B의 방화벽, 모델, GPU 상태는 증명하지 않는다.
 - 배포 전 `check-all-hardening.sh 08-ai`, `validate-docker-compose.sh`, `/api/tags`, 추론 smoke test는 Mechanisms에 나열될 뿐 규칙별로 지정되지 않는다.

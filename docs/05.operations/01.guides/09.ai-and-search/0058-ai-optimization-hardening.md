@@ -1,13 +1,13 @@
 ---
 title: "08-AI Optimization Hardening Usage Guide"
-version: "2.1.1"
+version: "2.2.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0058"
 parent_ids:
@@ -83,6 +83,16 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 - Docker / Docker Compose 실행 환경
 - Traefik middleware(`gateway-standard-chain`, `sso-errors`, `sso-auth`) 준비
+
+###### 현재 08-ai 실행 흐름
+<!-- core-payload-level:4 -->
+
+- **추론(외부)**: 모델 저장소와 GPU는 서버 B의 native Ollama에 있다. HOME 서비스와 서버 A host 프로그램은 `http://192.168.0.22:11434`를 호출하고, HOME에는 추론 container나 fallback engine이 없다. HOME은 `ollama-exporter`(`ai`·`ai-llm`·`ollama` profile)만 두며 이 exporter가 서버 B API를 읽어 `obs_net`에 지표를 낸다. 서버 B가 내려가면 모든 모델 호출자가 실패한다.
+- **이미지 생성**: ComfyUI는 퇴역했으며 HOME에 서비스가 없다.
+- **실험 추적**: `mlflow`와 일회성 `mlflow-db-provision`은 opt-in `mlops`/`data-science` profile이다. metadata는 `mng-pg`, artifact는 SeaweedFS S3 bucket(기본 `mlflow-artifacts`)에 있으므로 두 저장소를 함께 복구한다. browser route는 `gateway-standard-chain@file,sso-errors@file,sso-auth@file`을 쓴다.
+- **웹 추출**: `crawl4ai`, `crawl4ai-gate`, `crawl4ai-egress`는 opt-in `crawl4ai` profile이다. `crawl4ai`는 internal network에만 붙고 인터넷에는 `crawl4ai-egress`를 거쳐서만 나간다.
+- **Vector store**: Qdrant는 `04-data`가 소유하고 `ai`·`ai-llm` profile이 함께 선택한다. 사용 여부는 명시적으로 설정한 소비자별 계약으로 판단한다. Open WebUI LAB은 Qdrant가 아닌 자체 embedded store를 쓴다.
+- **모델 상태**: 소비자 설정에 모델 이름이 있어도 다운로드·적재·동작이 확인된 것은 아니다. 판단은 [Ollama 정책](../../02.policies/09.ai-and-search/0056-ollama.md)의 관측 규칙을 따른다. API를 직접 호출하는 제품 소비자와 agent의 구독 기반 native 모델 위임은 서로 다른 경로다.
 
 ##### Authority
 
