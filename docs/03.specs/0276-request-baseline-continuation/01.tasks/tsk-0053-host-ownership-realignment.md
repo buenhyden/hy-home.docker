@@ -1,6 +1,6 @@
 ---
 title: "Host Ownership Realignment Task"
-version: "0.16.0"
+version: "0.17.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -163,6 +163,10 @@ Owner approved (A) a Gateway recreate on a blog-data image that carries SPEC-017
 
 Owner-run (`gmail-triage-apply.sh`, scratch): pre-apply online backup at 20:41 KST (integrity ok, schema 7; reports 94, candidates 649 with 3 `pending` mail, attestations 90, Exports acknowledged 585 and held 123); config backup `config.json.bak-20261212T114602Z`; two credentials issued 20:46:05 KST (`gmail` `read` and `gmail` `triage`, token hashes only, the owner keeps the values); `route_producers` now ingest `[hermes, gmail]`, read `[hermes, gmail]`, triage `[gmail]`, attest, export_read, export_ack and delivery_read `[hermes]`; Gateway force-recreated 20:46:57 KST, healthy on `8830163cb0`. Checks inside the container: read token `GET /v1/summary` 200, `GET /v1/candidates?kind=mail&status=pending` 200 with 3 items, `POST /v1/candidates/<absent>/triage` 403; triage token `GET /v1/summary` 403. No triage decision was made. The Linux token copies were shredded after the owner copied them to Windows B. #1667 merged (`01b217fed`) and the main checkout pulled at 21:32 KST: from server A `GET /v1/summary` on `blog-export` returns 403 (the router matches, the Windows source allowlist refuses A) and an unrouted path 404. One Traefik error at 12:32:40Z (`blog-export-windows@file does not exist` for `qdrant-api@docker`) came from the file being rewritten during the pull; it did not repeat and `qdrant-api` and `blog-export-read` answer 403 from A as before. CI on the route needed two more ledger entries (interface ledger, B acceptance probe) and `route-producers.json` brought to the live setting.
 
+###### Operator route checked from Windows B (2026-12-12 21:44 KST)
+
+From 192.168.0.22 through `blog-export.hy.home.arpa` (Traefik access log): `GET /v1/summary` without a token 401 (21:44:20); with the gmail read token 200 (21:44:36, 21:44:44); `GET /v1/candidates?kind=mail&status=pending` 200 with 3 items (21:44:53); `POST /v1/candidates/<uuid>/reviews` 404 (21:45:01, not routed). No triage request was sent. The result went to blog-data with the route_producers lists, the issue and recreate times, the backup counts and the address.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -237,6 +241,7 @@ Owner-run (`gmail-triage-apply.sh`, scratch): pre-apply online backup at 20:41 K
 | E54 | AC-0061 | W60 | observation | Linux .13, 2026-12-12 20:12–20:15 KST, owner-approved in this session | docker, Compose, sqlite3 (host copy), Prometheus query API | online backup into a private 0700 directory, streamed out and checked on the host; `up -d --no-deps --no-build blog-ingestion`; health, image ID, log; a second online backup; `up` of the Gateway metrics job | 0 | PASS | Pre-deploy copy `integrity ok`, `user_version` 7, 94 reports (kept under `~/.local/state/hy-home/gateway-backup/20261212T201232/`, 0600); healthy on `sha256:4d4770826f40…` after 27 s; no errors; post-deploy backup integrity ok with the same counts (reports 94, candidates 649, attestations 90, acknowledged 585); metrics `up` 1. The gmail `read` and `triage` credentials and `route_producers` are not changed (owner step) | true | - |
 | E55 | AC-0061 | W60 | automated | Branch `feat/mail-triage-route` | Python 3.12 (.venv) unittest | `test_export_route` (hermes-blog-ingestion tests); `test_compose_baseline_gates.RouteAuthContractTests` | 0 | PASS | RED first (3 failing), then 6 OK and 5 OK: seven routers, exact operator paths, Windows source, rate and body bounds, auth table lists the new routers | true | - |
 | E56 | AC-0061 | W60 | observation | Linux .13, 2026-12-12 20:41–21:34 KST, owner-approved and owner-run | docker, sqlite3, node fetch in the container, curl from A | online backup and integrity; credential script; health; four scope checks; merge, pull, route probes; Traefik log | 0 | PASS | Credentials and routes live; read 200/200(3)/403, triage 403; route 403 from A, 404 unrouted; transient reload error only | true | - |
+| E57 | AC-0061 | W60 | observation | Windows B 192.168.0.22, 2026-12-12 21:44–21:45 KST, owner-run | curl.exe; Traefik access log on A | four requests through the operator routes | 0 | PASS | 401 / 200 / 200 with 3 / 404 as expected | true | - |
 
 ##### Resolution Links
 
