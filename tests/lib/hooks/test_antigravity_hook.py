@@ -32,6 +32,29 @@ def native(event: str, **fields: object) -> dict[str, object]:
     }
 
 
+def commit(repo: Path) -> None:
+    """One empty commit, so `HEAD` names a branch the push guard can read."""
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(repo),
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@example.invalid",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "--no-verify",
+            "-m",
+            "x",
+        ],
+        check=True,
+        timeout=30,
+    )
+
+
 def tool(name: str, **args: object) -> dict[str, object]:
     return native(
         "PreToolUse", toolCall={"id": "toolu_01", "name": name, "args": args}, stepIdx=3
@@ -91,9 +114,9 @@ class EnvelopeTests(unittest.TestCase):
     def test_run_command_cwd_is_what_the_guards_see(self) -> None:
         envelope = adapter.to_envelope(
             "PreToolUse",
-            json.dumps(tool("run_command", CommandLine="ls", Cwd="docs/../infra")),
+            json.dumps(tool("run_command", CommandLine="ls", Cwd="infra")),
         )
-        self.assertEqual(str(ROOT / "infra"), envelope["cwd"])
+        self.assertEqual(os.path.realpath(ROOT / "infra"), envelope["cwd"])
         absolute = adapter.to_envelope(
             "PreToolUse", json.dumps(tool("run_command", CommandLine="ls", Cwd="/x"))
         )
@@ -106,6 +129,8 @@ class EnvelopeTests(unittest.TestCase):
             tool("generate_image", prompt="x"),
             tool("run_command", CommandLine="ls", Cwd=7),
             tool("run_command", CommandLine="ls", Cwd=""),
+            tool("run_command", CommandLine="ls", Cwd="docs/../infra"),
+            tool("run_command", CommandLine="ls", Cwd=".."),
             tool("run_command", CommandLine="ls", Env={"GIT_DIR": "/x"}),
             tool("multi_replace_file_content", TargetFile="a.md"),
             tool(
@@ -294,25 +319,7 @@ class DispatcherTests(unittest.TestCase):
                     check=True,
                     timeout=30,
                 )
-                subprocess.run(
-                    [
-                        "git",
-                        "-C",
-                        str(repo),
-                        "-c",
-                        "user.name=t",
-                        "-c",
-                        "user.email=t@example.invalid",
-                        "commit",
-                        "-q",
-                        "--allow-empty",
-                        "--no-verify",
-                        "-m",
-                        "x",
-                    ],
-                    check=True,
-                    timeout=30,
-                )
+                commit(repo)
                 repos[branch] = str(repo)
             push = "git " + "push origin HEAD"
             results = {
@@ -328,6 +335,40 @@ class DispatcherTests(unittest.TestCase):
         self.assertEqual("deny", results["main"]["decision"])
         self.assertIn("`main`", results["main"]["reason"])
         self.assertEqual({"decision": "allow"}, results["feature"])
+
+    def test_symlink_parent_cwd_cannot_hide_a_main_checkout(self) -> None:
+        # `link/..` is `main/` to the OS but the session cwd to a lexical
+        # normalisation; the adapter refuses the parent step.
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            for branch in ("main", "feature"):
+                subprocess.run(
+                    ["git", "init", "-q", "-b", branch, str(base / branch)],
+                    check=True,
+                    timeout=30,
+                )
+                commit(base / branch)
+            (base / "main/sub").mkdir()
+            (base / "feature/link").symlink_to(base / "main/sub")
+            push = "git " + "push origin HEAD"
+            result = self.run_hook(
+                "PreToolUse",
+                {
+                    **tool("run_command", CommandLine=push, Cwd="link/.."),
+                    "cwd": str(base / "feature"),
+                },
+            )
+            resolved = adapter.to_envelope(
+                "PreToolUse",
+                json.dumps(
+                    {
+                        **tool("run_command", CommandLine="ls", Cwd="link"),
+                        "cwd": str(base / "feature"),
+                    }
+                ),
+            )
+        self.assertEqual("deny", result["decision"])
+        self.assertEqual(os.path.realpath(base / "main/sub"), resolved["cwd"])
 
     def test_invalid_or_gemini_cli_input_is_denied(self) -> None:
         for payload in (

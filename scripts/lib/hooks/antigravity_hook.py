@@ -82,9 +82,16 @@ def _command_cwd(args: dict, cwd: str) -> str:
     if "Cwd" not in args:
         return cwd
     value = args["Cwd"]
-    if not isinstance(value, str) or not value or "\0" in value:
+    if (
+        not isinstance(value, str)
+        or not value
+        or "\0" in value
+        or ".." in Path(value).parts
+    ):
+        # `link/..` names a different directory to the OS than to a lexical
+        # normalisation, so a parent step is refused rather than guessed.
         raise NativePayloadError("Antigravity run_command Cwd is malformed")
-    return os.path.normpath(os.path.join(cwd, value))
+    return os.path.realpath(os.path.join(cwd, value))
 
 
 def _tool(name: str, args: dict) -> tuple[str, dict]:
