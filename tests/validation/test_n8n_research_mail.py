@@ -1609,6 +1609,8 @@ class LedgerSql(unittest.TestCase):
             wait_pg_ready(self, name)
             m1, m2 = "18c0ffee0000aaaa", "18c0ffee0000bbbb"
             h1, h2 = sha("gmail:" + m1), sha("gmail:" + m2)
+            m3, m4 = "18c0ffee0000cccc", "18c0ffee0000dddd"
+            h3, h4 = sha("gmail:" + m3), sha("gmail:" + m4)
             r1, r2, r3, r4, r5, r6 = (str(uuid.uuid4()) for _ in range(6))
             g, d = "gmail-ingestion", "research-email-delivery"
             script = "\\set ON_ERROR_STOP 1\n\\pset tuples_only on\n\\pset format unaligned\n"
@@ -1650,6 +1652,13 @@ EXECUTE screen('{h1}', 'owner@example.com', '0');
 \\echo @C6
 EXECUTE claim('{m2}', 'devops', 'acct-1');
 EXECUTE screen('{h2}', 'stranger@example.com', '2');
+\\echo @C6a
+INSERT INTO research_mail.gmail_sender_policy (kind, policy) VALUES ('infrastructure', 'authenticated'), ('business_idea', 'allowlist');
+EXECUTE claim('{m3}', 'infrastructure', 'acct-1');
+EXECUTE screen('{h3}', 'stranger@example.com', '0');
+\\echo @C6b
+EXECUTE claim('{m4}', 'business_idea', 'acct-1');
+EXECUTE screen('{h4}', 'stranger@example.com', '0');
 \\echo @C7
 EXECUTE result('{h1}', 'persisted', '', '{r1}', '{"c" * 64}');
 \\echo @C8
@@ -1747,6 +1756,11 @@ EXECUTE advance;
             )
             self.assertEqual([f"{h1}|admitted"], out["C5"])
             self.assertEqual([f"{h2}|devops|{m2}|{id2}", f"{h2}|rejected"], out["C6"])
+            # Owner option B (2026-12-12): a label with the 'authenticated'
+            # policy admits any sender that passed the DMARC or own-mail check;
+            # 'allowlist', or no row, keeps the address allowlist.
+            self.assertEqual(f"{h3}|admitted", out["C6a"][-1])
+            self.assertEqual(f"{h4}|rejected", out["C6b"][-1])
             self.assertEqual([f"{h1}|persisted"], out["C7"])
             self.assertEqual([], out["C8"])
             self.assertEqual(
