@@ -332,7 +332,7 @@ ON CONFLICT (message_sha256) DO UPDATE SET state = 'claimed', reason = NULL, upd
   account_ref = COALESCE(g.account_ref, EXCLUDED.account_ref),
   identity_sha256 = COALESCE(g.identity_sha256, EXCLUDED.identity_sha256)
   WHERE g.state = 'released' OR (g.state = 'claimed' AND g.updated_at < now() - interval '1 hour')
-RETURNING g.message_sha256, g.kind, $1::text AS message_id;
+RETURNING g.message_sha256, g.kind, $1::text AS message_id, g.identity_sha256;
 """
 
 CLAIMED_ONLY = r"""
@@ -426,7 +426,7 @@ const walk = (p, acc) => {
 return $input.all().map((item, i) => {
   const claim = claims[i].json;
   const r = item.json;
-  const base = { message_id: claim.message_id, message_sha256: claim.message_sha256, kind: claim.kind };
+  const base = { message_id: claim.message_id, message_sha256: claim.message_sha256, kind: claim.kind, identity_sha256: claim.identity_sha256 };
   const stop = (action, reason) => ({ json: { ...base, action, reason } });
   if (!Number.isInteger(r.statusCode) || r.statusCode === 429 || r.statusCode >= 500) {
     return stop('release', `gmail_${r.statusCode ?? 'none'}`);
@@ -516,13 +516,18 @@ RETURNING g.message_sha256, g.state;
 BUILD_PAYLOAD = r"""
 // Producer `gmail` (owner decision 2026-12-09): the Gateway keeps these
 // reports for review; the Attester queue is per producer, so they are never
-// signed or exported from mail alone.
+// signed or exported from mail alone. Wire contract: blog-data SPEC-0174 (the
+// `mail` kind) with the DEC-19 identity v2 = SHA-256('gmail-identity:v2:' ||
+// account || ':' || message ID), computed by the ledger at claim time. The
+// label stays visible in job_id only.
 const mail = new Map($('Normalize Mail').all().map((i) => [i.json.message_sha256, i.json]));
-const REPORT_KIND = { news: 'news', devops: 'devops', business_idea: 'business_ideas', infrastructure: 'infrastructure' };
+const LABELS = ['news', 'devops', 'business_idea', 'infrastructure'];
 return $input.all().filter((i) => i.json.state === 'admitted').map((i) => {
   const m = mail.get(i.json.message_sha256);
-  if (!m || !REPORT_KIND[m.kind]) throw new Error('GMAIL_PAYLOAD_INVALID');
-  const item = { item_id: 'mail-1', kind: m.kind, title: m.title, body: m.text };
+  if (!m || !LABELS.includes(m.kind)) throw new Error('GMAIL_PAYLOAD_INVALID');
+  const id = m.identity_sha256;
+  if (!/^[0-9a-f]{64}$/.test(id ?? '')) throw new Error('GMAIL_IDENTITY_MISSING');
+  const item = { item_id: 'mail-1', kind: 'mail', title: m.title, body: m.text };
   if (m.source_url) item.source_url = m.source_url;
   return {
     json: {
@@ -532,14 +537,14 @@ return $input.all().filter((i) => i.json.state === 'admitted').map((i) => {
         producer: 'gmail',
         job_id: `gmail-label-${m.kind.replace('_', '-')}`,
         // The schema needs run_id or fire_id; one message is one run.
-        run_id: `gmail-${m.message_sha256.slice(0, 32)}`,
-        report_kind: REPORT_KIND[m.kind],
+        run_id: `gmail-${id.slice(0, 32)}`,
+        report_kind: 'mail',
         scheduled_at: m.received_at,
         generated_at: m.received_at,
         collected_at: m.received_at,
-        source_ref: `gmail:${m.message_sha256}`,
+        source_ref: `gmail:${id}`,
         source_text: `${m.title}\n\n${m.text}`,
-        idempotency_key: `gmail-${m.message_sha256.slice(0, 40)}`,
+        idempotency_key: `gmail-${id.slice(0, 40)}`,
         items: [item],
       },
     },
