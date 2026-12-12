@@ -1,12 +1,14 @@
 {
   "schema": "hy-home route-producers/1",
-  "note": "Which authenticated producer may use each route into the blog-data Gateway on HOME (SPEC-0276 TSK-0052 E03, blog-data SPEC-0167 WU-0002). gateway_route_producers is the Gateway route_producers setting to apply with the WU-0002 image; until then the Gateway runs without it, which keeps today's behaviour. No token, digest or secret belongs here.",
+  "note": "Which authenticated producer may use each route into the blog-data Gateway on HOME (SPEC-0276 TSK-0052 E03, blog-data SPEC-0167 WU-0002). gateway_route_producers mirrors the live Gateway route_producers setting: Hermes on every Hermes route; gmail on ingest (SPEC-0174, owner 2026-12-12) and on read and triage for the operator (SPEC-0175, owner 2026-12-12). No token, digest or secret belongs here.",
   "gateway_route_producers": {
-    "ingest": ["hermes"],
-    "read": ["hermes"],
+    "ingest": ["hermes", "gmail"],
+    "read": ["hermes", "gmail"],
     "attest": ["hermes"],
     "export_read": ["hermes"],
-    "export_ack": ["hermes"]
+    "export_ack": ["hermes"],
+    "delivery_read": ["hermes"],
+    "triage": ["gmail"]
   },
   "routes": [
     {
@@ -61,6 +63,42 @@
       "path": "/v1/exports/{id}/acks",
       "producer": "hermes",
       "scope": "export_ack",
+      "status": "active"
+    },
+    {
+      "route": "Gmail label ingestion through n8n",
+      "router": "n8n workflow Research Mail: Gmail Label Ingestion (internal) to http://blog-ingestion:8787",
+      "method": "POST",
+      "path": "/v1/ingestions",
+      "producer": "gmail",
+      "scope": "ingest",
+      "status": "active"
+    },
+    {
+      "route": "Research report delivery list through n8n",
+      "router": "n8n workflows Research Mail: Report Email and Telegram Delivery (internal) to http://blog-ingestion:8787",
+      "method": "GET",
+      "path": "/v1/deliveries, /v1/deliveries/{id}",
+      "producer": "hermes",
+      "scope": "delivery_read",
+      "status": "active"
+    },
+    {
+      "route": "Operator mail triage read",
+      "router": "blog-mail-triage-read",
+      "method": "GET",
+      "path": "/v1/summary, /v1/candidates, /v1/candidates/{id}",
+      "producer": "gmail",
+      "scope": "read",
+      "status": "active"
+    },
+    {
+      "route": "Operator mail triage decision",
+      "router": "blog-mail-triage",
+      "method": "POST",
+      "path": "/v1/candidates/{id}/triage",
+      "producer": "gmail",
+      "scope": "triage",
       "status": "active"
     },
     {

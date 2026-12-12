@@ -1,6 +1,6 @@
 ---
 title: "Application Authentication Integration Guide"
-version: "1.7.0"
+version: "1.8.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -436,6 +436,7 @@ TCP router는 두지 않는다.
 | `blog-export-read`, `blog-export-ack`, `blog-attestation` | Blog-data Gateway 단일 범위 Bearer(`export_read`, `export_ack`, `attest`); 정확한 경로·메서드만, 출발지 `192.168.0.22/32`(Export)와 `192.168.0.13/32`(Attestation) |
 | `blog-attestation-read` | Blog-data Gateway Bearer(`attest` 범위 credential이 읽기도 겸함); `GET /v1/attestation-queue`와 `GET /v1/ingestions/{uuid}/request` 정확한 경로만, 출발지 `192.168.0.13/32` |
 | `blog-attestation-defer` | Blog-data Gateway Bearer(`attest`); `POST /v1/ingestions/{uuid}/deferrals` 정확한 경로만(SPEC-0167 재시도 미룸), 출발지 `192.168.0.13/32` |
+| `blog-mail-triage-read`, `blog-mail-triage` | Blog-data Gateway Bearer(운영자 `gmail` `read`·`triage` credential, SPEC-0175); `GET /v1/summary`, `GET /v1/candidates`, `GET /v1/candidates/{uuid}`, `POST /v1/candidates/{uuid}/triage` 정확한 경로만, 출발지 `192.168.0.22/32` |
 | `openclaw-otlp` | Alloy `openclaw` 수신기의 Bearer(`openclaw_otlp_token`); `POST /v1/traces`·`/v1/metrics`·`/v1/logs`만, 출발지 `192.168.0.22/32`(서버 B OpenClaw gateway) |
 | `crawl4ai-api` | `crawl4ai-gate`가 확인하는 소비자별 Bearer(SHA-256 목록, 폐기 가능); `POST /crawl`만, retry 없는 `gateway-machine-chain@file`(POL-0091-R26~R28) |
 | `firecrawl-api` | `firecrawl-gate`가 확인하는 소비자별 만료 Bearer(SHA-256 목록, 폐기 가능); v2 search·scrape·map·crawl과 자기 crawl 상태·취소만, retry 없는 `gateway-machine-chain@file`(POL-0113) |

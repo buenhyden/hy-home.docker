@@ -541,6 +541,40 @@
    "a_access": "None: server B host only"
   },
   {
+   "id": "file/blog-export.yml/blog-mail-triage-read",
+   "current": "lan-traefik-http",
+   "target": "lan-traefik-http",
+   "consumers": [
+    "Operator mail triage command on Windows server B (SPEC-0175)"
+   ],
+   "auth": "Source allowlist BLOG_EXPORT_RECEIVER_IP/32 plus bearer (gmail read)",
+   "status": "NOT_RUN",
+   "handoff": [
+    "NET-W04-H01"
+   ],
+   "upstream": [
+    "http://blog-ingestion:8787"
+   ],
+   "a_access": "None: server B host only"
+  },
+  {
+   "id": "file/blog-export.yml/blog-mail-triage",
+   "current": "lan-traefik-http",
+   "target": "lan-traefik-http",
+   "consumers": [
+    "Operator mail triage command on Windows server B (SPEC-0175)"
+   ],
+   "auth": "Source allowlist BLOG_EXPORT_RECEIVER_IP/32 plus bearer (gmail triage)",
+   "status": "NOT_RUN",
+   "handoff": [
+    "NET-W04-H01"
+   ],
+   "upstream": [
+    "http://blog-ingestion:8787"
+   ],
+   "a_access": "None: server B host only"
+  },
+  {
    "id": "file/blog-export.yml/blog-export-ack",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
