@@ -87,7 +87,7 @@
       "route": "Operator mail triage read",
       "router": "blog-mail-triage-read",
       "method": "GET",
-      "path": "/v1/summary, /v1/candidates, /v1/candidates/{id}",
+      "path": "/v1/candidates",
       "producer": "gmail",
       "scope": "read",
       "status": "active"

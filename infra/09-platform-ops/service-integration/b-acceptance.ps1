@@ -63,7 +63,7 @@ $Cases = @(
   # B-only routes: B passes the source allowlist and stops at authentication.
   Case 'file/blog-export.yml/blog-export-read' 'blog-export' '/v1/exports' @(401)
   Case 'file/blog-export.yml/blog-export-ack' 'blog-export' "/v1/exports/$Uuid/acks" @(401) 'POST'
-  Case 'file/blog-export.yml/blog-mail-triage-read' 'blog-export' '/v1/summary' @(401)
+  Case 'file/blog-export.yml/blog-mail-triage-read' 'blog-export' '/v1/candidates?kind=mail&status=pending' @(401)
   Case 'file/blog-export.yml/blog-mail-triage' 'blog-export' "/v1/candidates/$Uuid/triage" @(401) 'POST'
   Case 'file/openclaw-otlp.yml/openclaw-otlp' 'otlp' '/v1/traces' @(401) 'POST'
   Case 'file/hermes-otlp.yml/hermes-otlp' 'hermes-otlp' '/v1/traces' @(401) 'POST'

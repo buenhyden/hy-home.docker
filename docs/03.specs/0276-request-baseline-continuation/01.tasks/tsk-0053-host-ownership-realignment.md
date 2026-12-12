@@ -1,6 +1,6 @@
 ---
 title: "Host Ownership Realignment Task"
-version: "0.17.0"
+version: "0.18.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -167,6 +167,10 @@ Owner-run (`gmail-triage-apply.sh`, scratch): pre-apply online backup at 20:41 K
 
 From 192.168.0.22 through `blog-export.hy.home.arpa` (Traefik access log): `GET /v1/summary` without a token 401 (21:44:20); with the gmail read token 200 (21:44:36, 21:44:44); `GET /v1/candidates?kind=mail&status=pending` 200 with 3 items (21:44:53); `POST /v1/candidates/<uuid>/reviews` 404 (21:45:01, not routed). No triage request was sent. The result went to blog-data with the route_producers lists, the issue and recreate times, the backup counts and the address.
 
+###### Operator route narrowed to two paths (2026-12-12)
+
+blog-data confirmed that `mail-triage.mjs` uses only `GET /v1/candidates?kind=mail&status=pending&limit=100&after=<n>` and `POST /v1/candidates/{uuid}/triage` (body about 110 bytes) and needs no response size limit. The Gateway scopes `/v1/summary` and the candidate list to the caller's producer and has no `GET /v1/candidates/{uuid}` handler, so that rule led only to a Gateway 404. Owner option A: `blog-mail-triage-read` now routes `GET /v1/candidates` alone (query strings pass; no response limit on the route), `blog-mail-triage` is unchanged; the B acceptance case moves to `/v1/candidates?kind=mail&status=pending` (401 without a token); route map and auth guide match.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -242,6 +246,7 @@ From 192.168.0.22 through `blog-export.hy.home.arpa` (Traefik access log): `GET 
 | E55 | AC-0061 | W60 | automated | Branch `feat/mail-triage-route` | Python 3.12 (.venv) unittest | `test_export_route` (hermes-blog-ingestion tests); `test_compose_baseline_gates.RouteAuthContractTests` | 0 | PASS | RED first (3 failing), then 6 OK and 5 OK: seven routers, exact operator paths, Windows source, rate and body bounds, auth table lists the new routers | true | - |
 | E56 | AC-0061 | W60 | observation | Linux .13, 2026-12-12 20:41–21:34 KST, owner-approved and owner-run | docker, sqlite3, node fetch in the container, curl from A | online backup and integrity; credential script; health; four scope checks; merge, pull, route probes; Traefik log | 0 | PASS | Credentials and routes live; read 200/200(3)/403, triage 403; route 403 from A, 404 unrouted; transient reload error only | true | - |
 | E57 | AC-0061 | W60 | observation | Windows B 192.168.0.22, 2026-12-12 21:44–21:45 KST, owner-run | curl.exe; Traefik access log on A | four requests through the operator routes | 0 | PASS | 401 / 200 / 200 with 3 / 404 as expected | true | - |
+| E58 | AC-0061 | W60 | automated | Branch `fix/mail-triage-two-paths` | Python 3.12 (.venv) unittest | `test_export_route` RED then GREEN; `test_route_producers`; `test_interface_policy`; `RouteAuthContractTests` | 0 | PASS | Read router is `GET /v1/candidates` only; removed paths asserted absent | true | - |
 
 ##### Resolution Links
 

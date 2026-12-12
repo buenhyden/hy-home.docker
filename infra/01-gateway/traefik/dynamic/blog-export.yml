@@ -7,8 +7,9 @@
 #   - Windows B POSTs one ACK per export;
 #   - the server-A host attester POSTs one attestation per report;
 #   - the same host GETs the attestation queue and one stored request per report;
-#   - the operator on Windows B GETs the summary, the candidate list and one
-#     candidate, and POSTs one triage decision per mail candidate (SPEC-0175).
+#   - the operator on Windows B GETs the candidate list (any query string) and
+#     POSTs one triage decision per mail candidate (SPEC-0175; only the two
+#     paths mail-triage.mjs uses, owner option A 2026-12-12).
 # Any other path or method on this host matches no router (Traefik 404), so
 # ingest, review and capture stay unreachable from here. The Gateway's
 # bearer tokens (single-scope export_read, export_ack and attest; the attester
@@ -74,7 +75,7 @@ http:
     # SPEC-0175 mail triage (owner-approved 2026-12-12): the operator's gmail
     # read and triage credentials are the check; the source is Windows B only.
     blog-mail-triage-read:
-      rule: Host(`blog-export.{{ env "DEFAULT_URL" }}`) && Method(`GET`) && (Path(`/v1/summary`) || Path(`/v1/candidates`) || PathRegexp(`^/v1/candidates/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$`))
+      rule: Host(`blog-export.{{ env "DEFAULT_URL" }}`) && Method(`GET`) && Path(`/v1/candidates`)
       entryPoints:
         - websecure
       tls: {}
