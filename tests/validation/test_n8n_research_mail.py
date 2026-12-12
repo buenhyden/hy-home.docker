@@ -1734,14 +1734,19 @@ EXECUTE advance;
                     out[key] = []
                 elif key and line.strip():
                     out[key].append(line)
-            self.assertEqual([f"{h1}|news|{m1}"], out["C1"])
+            # The claim returns the DEC-19 identity v2 that Build Payload keys on.
+            id1 = sha(f"gmail-identity:v2:acct-1:{m1}")
+            id2 = sha(f"gmail-identity:v2:acct-1:{m2}")
+            self.assertEqual([f"{h1}|news|{m1}|{id1}"], out["C1"])
             self.assertEqual([], out["C2"], "a handled message is not claimed again")
             self.assertEqual([f"{h1}|released"], out["C3"])
             self.assertEqual(
-                [f"{h1}|news|{m1}"], out["C4"], "a released message is claimed again"
+                [f"{h1}|news|{m1}|{id1}"],
+                out["C4"],
+                "a released message is claimed again",
             )
             self.assertEqual([f"{h1}|admitted"], out["C5"])
-            self.assertEqual([f"{h2}|devops|{m2}", f"{h2}|rejected"], out["C6"])
+            self.assertEqual([f"{h2}|devops|{m2}|{id2}", f"{h2}|rejected"], out["C6"])
             self.assertEqual([f"{h1}|persisted"], out["C7"])
             self.assertEqual([], out["C8"])
             self.assertEqual(
