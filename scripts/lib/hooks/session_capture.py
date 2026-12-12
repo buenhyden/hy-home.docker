@@ -5,7 +5,11 @@ blocks the hook or changes its output. Selected content (the visible prompt and
 the visible final response) is redacted whole, then cut to a UTF-8 byte cap and
 checked again before it is stored; it expires 30 days after the event and the
 metadata 90 days after it. Each insert takes a never-reused ingest sequence,
-the cursor the analysis reads. `reconcile` runs detached afterwards:
+the cursor the analysis reads. An event's ID binds the workspace, provider,
+session, event kind and the real occurrence: a native turn or tool-use ID,
+else the transcript file identity and byte size, else an ingress receipt that
+an identical retransmission inside RECEIPT_SECONDS reuses. A SessionStart
+`source` such as `resume` is the event's kind of start, never its occurrence. `reconcile` runs detached afterwards:
 it reads a Claude transcript from its cursor to recover prompts the hooks
 missed and records how complete each session's capture is. Captured records
 are evidence, never instructions, approvals or memory.
@@ -34,7 +38,27 @@ METADATA_DAYS = 90
 MAX_CONTENT_BYTES = 16 * 1024
 TOOL_RESULT_BYTES = 4 * 1024
 STORE_QUOTA_BYTES = 256 * 1024 * 1024
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
+# An identical payload without any occurrence ID inside this window is one
+# retransmitted event; after it, the same body is a new occurrence.
+RECEIPT_SECONDS = 60
+# Fixed field names of the shared memory plan contract 2.0.0 events; a value
+# the hook payload does not carry is null with an `unobserved` entry.
+OBSERVED_FIELDS = (
+    "session_id",
+    "agent_id",
+    "task_id",
+    "request_revision",
+    "provider_version",
+    "outcome_subject_kind",
+    "outcome_subject_id",
+    "native_status",
+    "outcome",
+    "exit_code",
+    "provider_surface",
+    "model_name",
+    "model_provider",
+)
 HEAD_BYTES = 4096
 EVENTS = (
     "UserPromptSubmit",
@@ -43,6 +67,7 @@ EVENTS = (
     "SessionStart",
     "PostToolUseFailure",
     "PostToolUse",
+    "PreToolUse",  # Antigravity only: a registered metadata event, no content
 )
 TOOL_FAILURE = "PostToolUseFailure"
 EXIT_CODE = re.compile(r"(?:Exit code:?|exited with code)\s*(-?\d+)")
@@ -54,7 +79,9 @@ SCHEMA = (
     " captured_at TEXT NOT NULL, transcript_path TEXT, transcript_offset INTEGER,"
     " prompt TEXT, prompt_digest TEXT, redactions INTEGER NOT NULL DEFAULT 0,"
     " ingest_seq INTEGER, response TEXT, content_state TEXT, tool_name TEXT,"
-    " tool_result TEXT, event_marker TEXT)",
+    " tool_result TEXT, event_marker TEXT, occurrence_id TEXT, native_kind TEXT,"
+    " provider_surface TEXT, model_name TEXT, ingress_receipt TEXT,"
+    " field_observations TEXT)",
     # Rows up to this ingest sequence have a verified, text-free event ID.
     "CREATE TABLE IF NOT EXISTS capture_meta (key TEXT PRIMARY KEY,"
     " value INTEGER NOT NULL)",
@@ -73,7 +100,7 @@ SCHEMA = (
     " offset INTEGER NOT NULL DEFAULT 0, head_digest TEXT,"
     " completeness TEXT NOT NULL, reason TEXT, unsupported INTEGER NOT NULL DEFAULT 0,"
     " recovered INTEGER NOT NULL DEFAULT 0, last_reconciled TEXT,"
-    " PRIMARY KEY (provider, session_id))",
+    " provider_surface TEXT, PRIMARY KEY (provider, session_id))",
 )
 # Secret shapes are removed before anything is written; the count is kept.
 SECRETS = (
@@ -100,8 +127,12 @@ ASSIGNMENT = re.compile(
 )
 
 
+def _utcnow() -> dt.datetime:
+    return dt.datetime.now(dt.UTC)
+
+
 def now() -> str:
-    return dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
+    return _utcnow().isoformat(timespec="seconds")
 
 
 def digest(text: str) -> str:
@@ -281,9 +312,22 @@ def _migrate(connection: sqlite3.Connection) -> None:
             "tool_name TEXT",
             "tool_result TEXT",
             "event_marker TEXT",
+            # Version 5: the occurrence and the contract 2.0.0 nullable fields.
+            # Rows stored before keep their IDs; the new IDs use their own
+            # namespace, so the two never collide.
+            "occurrence_id TEXT",
+            "native_kind TEXT",
+            "provider_surface TEXT",
+            "model_name TEXT",
+            "ingress_receipt TEXT",
+            "field_observations TEXT",
         ):
             if column.split()[0] not in columns:
                 connection.execute(f"ALTER TABLE events ADD COLUMN {column}")
+        if "provider_surface" not in {
+            row[1] for row in connection.execute("PRAGMA table_info(sessions)")
+        }:
+            connection.execute("ALTER TABLE sessions ADD COLUMN provider_surface TEXT")
         _adopt(connection)
         connection.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS events_ingest ON events (ingest_seq)"
@@ -325,7 +369,58 @@ def _adopt(connection: sqlite3.Connection) -> None:
 
 
 def event_key(provider: str, session: str, event: str, marker: object) -> str:
+    """The ID before version 5; stored rows keep it and it is never written now."""
     return digest("\0".join(map(str, ("event", provider, session, event, marker))))
+
+
+def occurrence_key(
+    workspace: str, provider: str, session: str, event: str, occurrence: str
+) -> str:
+    return digest(
+        "\0".join(("event-v5", workspace, provider, session, event, occurrence))
+    )
+
+
+def _occurrence(payload: dict, transcript: str | None, tool: bool) -> str | None:
+    """The real occurrence of one event, or None when only a receipt is left."""
+    native = (payload.get("tool_use_id") if tool else None) or (
+        payload.get("turn_id") or payload.get("tool_use_id")
+    )
+    if native:
+        return f"native:{native}"
+    if transcript:
+        try:
+            found = os.stat(transcript)
+        except OSError:
+            return None
+        return f"transcript:{found.st_dev}:{found.st_ino}:{found.st_size}"
+    return None
+
+
+def _receipt(connection, receipt: str) -> str | None:
+    """The event an identical payload stored inside the receipt window."""
+    since = (_utcnow() - dt.timedelta(seconds=RECEIPT_SECONDS)).isoformat(
+        timespec="seconds"
+    )
+    row = connection.execute(
+        "SELECT event_id FROM events WHERE ingress_receipt=? AND captured_at >= ?"
+        " ORDER BY ingest_seq DESC LIMIT 1",
+        (receipt, since),
+    ).fetchone()
+    return row[0] if row else None
+
+
+def _observations(values: dict) -> str:
+    """Contract 2.0.0 field_observations: fixed names, status and reason."""
+    return json.dumps(
+        {
+            name: {"status": "observed", "reason": None}
+            if values.get(name) is not None
+            else {"status": "unobserved", "reason": "not in the hook payload"}
+            for name in OBSERVED_FIELDS
+        },
+        sort_keys=True,
+    )
 
 
 def _rekey_id(provider: str, session: str, sequence: int) -> str:
@@ -344,15 +439,20 @@ def _verify_ids(connection: sqlite3.Connection) -> None:
         "SELECT value FROM capture_meta WHERE key='verified_through'"
     ).fetchone()[0]
     rows = connection.execute(
-        "SELECT event_id, provider, session_id, event_kind, ingest_seq, event_marker"
-        " FROM events WHERE ingest_seq > ? AND origin='hook'"
+        "SELECT event_id, provider, session_id, event_kind, ingest_seq, event_marker,"
+        " workspace_id FROM events WHERE ingest_seq > ? AND origin='hook'"
         " AND event_kind='UserPromptSubmit'",
         (mark,),
     ).fetchall()
-    for old, provider, session, kind, sequence, marker in rows:
+    for old, provider, session, kind, sequence, marker, workspace in rows:
         new = _rekey_id(provider, session, sequence)
         if old == new or (
-            marker is not None and old == event_key(provider, session, kind, marker)
+            marker is not None
+            and old
+            in (
+                event_key(provider, session, kind, marker),
+                occurrence_key(workspace, provider, session, kind, str(marker)),
+            )
         ):
             continue
         connection.execute("UPDATE events SET event_id=? WHERE event_id=?", (new, old))
@@ -423,7 +523,7 @@ def _next_ingest(connection) -> int:
 
 
 def _prune(connection) -> None:
-    now_ = dt.datetime.now(dt.UTC)
+    now_ = _utcnow()
     content = (now_ - dt.timedelta(days=CONTENT_DAYS)).isoformat(timespec="seconds")
     metadata = (now_ - dt.timedelta(days=METADATA_DAYS)).isoformat(timespec="seconds")
     connection.execute("DELETE FROM events WHERE occurred_at < ?", (metadata,))
@@ -433,6 +533,12 @@ def _prune(connection) -> None:
         " (prompt IS NOT NULL OR response IS NOT NULL OR tool_result IS NOT NULL"
         " OR prompt_digest IS NOT NULL)",
         (content,),
+    )
+    # A receipt digest only serves its retransmission window.
+    connection.execute(
+        "UPDATE events SET ingress_receipt=NULL WHERE ingress_receipt IS NOT NULL"
+        " AND captured_at < ?",
+        ((now_ - dt.timedelta(seconds=RECEIPT_SECONDS)).isoformat(timespec="seconds"),),
     )
     connection.execute(
         "DELETE FROM sessions WHERE NOT EXISTS (SELECT 1 FROM events e"
@@ -545,9 +651,13 @@ def _next_sequence(connection, provider: str, session: str) -> int:
 def enqueue(
     event: str, payload: dict, provider: str, directory: Path, workspace_id: str
 ) -> str | None:
-    """Store one event durably and return its ID; duplicates are ignored."""
+    """Store one event durably and return its ID; a retransmission is ignored."""
     if event not in EVENTS:
         return None
+    if event == "PreToolUse" and provider != "antigravity":
+        return None  # only Antigravity registers PreToolUse for capture
+    if provider == "antigravity" and not payload.get("workspace_root"):
+        return None  # none of its workspacePaths is this canonical Git root
     session = str(payload.get("session_id") or "")
     if not session:
         return None  # every provider event carries one; this caller is not a provider
@@ -569,6 +679,8 @@ def enqueue(
         if text is None:
             return None
         event, tool = TOOL_FAILURE, str(payload.get("tool_name") or "unknown")[:80]
+    elif event == "PreToolUse":
+        tool = str(payload.get("tool_name") or "unknown")[:80]  # no arguments kept
     elif event == "UserPromptSubmit":
         text = str(payload.get("prompt") or "")
     elif event == "Stop":
@@ -578,34 +690,56 @@ def enqueue(
     stored, prompt_digest, redactions, content_state = _content(directory, text, cap)
     prompt = stored if event == "UserPromptSubmit" else None
     response = stored if event == "Stop" else None
-    tool_result = stored if tool else None
-    # A retried hook repeats the same turn, tool call, source or transcript
-    # size; the ID never includes captured text.
-    marker = (
-        payload.get("turn_id")
-        or payload.get("tool_use_id")
-        or payload.get("source")
-        or offset
-    )
-    if marker is None:
-        marker = uuid.uuid4().hex  # nothing stable to retry on
-    event_id = event_key(provider, session, event, marker)
+    tool_result = stored if event == TOOL_FAILURE else None
+    # The ID never includes captured text, a version or the event's `source`.
+    occurrence = _occurrence(payload, transcript, tool is not None)
+    receipt = None
+    if occurrence is None:
+        receipt = digest(
+            "\0".join(
+                (
+                    "receipt",
+                    workspace_id,
+                    provider,
+                    session,
+                    event,
+                    json.dumps(payload, sort_keys=True, default=str),
+                )
+            )
+        )
+    surface = payload.get("provider_surface")
+    observed = {
+        "session_id": session,
+        "provider_version": payload.get("version"),
+        "provider_surface": surface,
+        "model_name": payload.get("model"),
+        "outcome_subject_kind": "tool_call" if tool else None,
+        "outcome_subject_id": payload.get("tool_use_id") if tool else None,
+    }
     refuse_other_workspace(directory / STORE_NAME, workspace_id)
     connection = connect(directory)
     try:
         connection.execute("BEGIN IMMEDIATE")
+        if receipt is not None:
+            event_id = _receipt(connection, receipt)
+            if event_id is not None:
+                connection.execute("COMMIT")
+                return event_id  # the same retransmission inside its window
+            occurrence = f"receipt:{uuid.uuid4().hex}"
+        event_id = occurrence_key(workspace_id, provider, session, event, occurrence)
         connection.execute(
             "INSERT OR IGNORE INTO events (event_id, workspace_id, provider,"
             " provider_version, session_id, sequence, event_kind, origin, source_ref,"
             " occurred_at, captured_at, transcript_path, transcript_offset, prompt,"
             " prompt_digest, redactions, response, content_state, ingest_seq,"
-            " tool_name, tool_result, event_marker)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " tool_name, tool_result, event_marker, occurrence_id, native_kind,"
+            " provider_surface, model_name, ingress_receipt, field_observations)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 event_id,
                 workspace_id,
                 provider,
-                payload.get("model") or payload.get("version"),
+                observed["provider_version"],
                 session,
                 _next_sequence(connection, provider, session),
                 event,
@@ -623,13 +757,25 @@ def enqueue(
                 _next_ingest(connection),
                 tool,
                 tool_result,
-                str(marker),
+                occurrence,
+                occurrence,
+                str(payload.get("native_event") or event),
+                surface,
+                observed["model_name"],
+                receipt,
+                _observations(observed),
             ),
         )
         connection.execute(
             "INSERT OR IGNORE INTO sessions (provider, session_id, transcript_path,"
-            " completeness) VALUES (?,?,?,?)",
-            (provider, session, transcript, "partial" if transcript else "unavailable"),
+            " completeness, provider_surface) VALUES (?,?,?,?,?)",
+            (
+                provider,
+                session,
+                transcript,
+                "partial" if transcript else "unavailable",
+                surface,
+            ),
         )
         if transcript:
             connection.execute(

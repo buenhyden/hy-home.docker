@@ -709,6 +709,7 @@
         "tests.lib.hooks.test_question_ledger",
         "tests.lib.hooks.test_request_brief",
         "tests.lib.hooks.test_session_capture",
+        "tests.lib.hooks.test_capture_identity",
         "tests.validation.test_session_analysis",
         "tests.validation.test_task_forecast",
         "tests.lib.ops.test_dispatch_process",
