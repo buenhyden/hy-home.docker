@@ -2,7 +2,7 @@
 title: "A02 Documents Task for Package 6.1.0"
 version: "0.1.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -125,10 +125,10 @@ Docker is one patch behind; the core 1.1.1 patch and the ownership registry are 
 
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E01 | AC-0068 | W67 | review | Package A02 rows, 48 PROMOTE rows over 78 targets | Five workers, reading current source | Fact check of each promoted claim against Compose, configuration, scripts and tests | 0 | PASS: 71 operations documents in #1676; six contradicted claims corrected or dropped | this Task | yes | - |
-| E02 | AC-0068 | W67 | automated | #1676 branch | markdownlint-cli2, check-document-metadata, check-operations-catalog, check-document-links | `markdownlint-cli2`; `check-document-metadata.py --mode check-changed`; `check-operations-catalog.py`; `check-document-links.py --mode alignment` | 0 | PASS: 71 files 0 errors; 0 metadata violations; catalog PASS; links PASS | #1676 | yes | - |
-| E03 | AC-0068 | W67 | automated | `docs/00.workspace`, `docs/90.references`, template folders of three workspaces | git, Python 3.12 | `git ls-files`, referencing-file counts, template file and contract version comparison | 0 | PASS: 28-file rename plan, 813 referencing files; 5 reference folders classified; Docker contract 1.1.0 vs 1.1.1 | this Task | yes | - |
-| E04 | AC-0068 | W67 | automated | Combined A02 workspace branch | markdownlint-cli2, check-document-metadata, check-document-links, document governance suite | `markdownlint-cli2`; `check-document-metadata.py --mode check-changed`; `check-document-links.py --mode alignment`; `unittest discover -s tests/lib/document_governance` | 0 | PASS: 0 lint errors; 0 metadata violations; links PASS; the one failing reference test was an unsorted fixture pick (the 0097 README quotes no `artifact_id`), fixed to use the sorted helper, module 21/21 | this branch | yes | - |
+| E01 | AC-0068 | W67 | review | Package A02 rows, 48 PROMOTE rows over 78 targets | Five workers, reading current source | Fact check of each promoted claim against Compose, configuration, scripts and tests | 0 | PASS | 71 operations documents in #1676; six contradicted claims corrected or dropped | true | - |
+| E02 | AC-0068 | W67 | automated | #1676 branch | markdownlint-cli2, check-document-metadata, check-operations-catalog, check-document-links | `markdownlint-cli2`; `check-document-metadata.py --mode check-changed`; `check-operations-catalog.py`; `check-document-links.py --mode alignment` | 0 | PASS | 71 files 0 errors; 0 metadata violations; catalog PASS; links PASS | true | - |
+| E03 | AC-0068 | W67 | automated | `docs/00.workspace`, `docs/90.references`, template folders of three workspaces | git, Python 3.12 | `git ls-files`, referencing-file counts, template file and contract version comparison | 0 | PASS | 28-file rename plan, 813 referencing files; 5 reference folders classified; Docker contract 1.1.0 vs 1.1.1 | true | - |
+| E04 | AC-0068 | W67 | automated | Combined A02 workspace branch | markdownlint-cli2, check-document-metadata, check-document-links, document governance suite | `markdownlint-cli2`; `check-document-metadata.py --mode check-changed`; `check-document-links.py --mode alignment`; `unittest discover -s tests/lib/document_governance` | 0 | PASS | 0 lint errors; 0 metadata violations; links PASS; the one failing reference test was an unsorted fixture pick (the 0097 README quotes no `artifact_id`), fixed to use the sorted helper, module 21/21 | true | - |
 
 ##### Resolution Links
 
