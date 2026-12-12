@@ -1,6 +1,6 @@
 ---
 title: "D-ACCEPT Final Docker Acceptance Task"
-version: "0.10.0"
+version: "0.11.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -175,6 +175,10 @@ D-DELIVERY, G-GMAIL: the Gateway runs blog-data `593d511855` (image `128e2b4fa89
 
 G-GMAIL: SPEC-0174 AC-0004 conditions met on the production Gateway (three real labelled messages received, held for review, not quarantined, no attestation, Export or delivery, no duplicate on the next run); the flow is active every 15 minutes. Open: the first scheduled run, deleting the manual test executions, and the report to blog-data.
 
+###### SPEC-0174 accepted by blog-data (2026-12-12 17:4x KST)
+
+G-GMAIL closed on the blog-data side (AC-0001 to AC-0004). Open on this side: Hermes's early runs after the deployment notice (none received by 17:48 KST), the first natural Export (SPEC-0170) and delivery, the nightly backup summary of 12-13, storage t1 and the D-TUNE decision, P17 rebinding when blog-data sends its mapping, and the optional domain allowlist.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -202,6 +206,7 @@ G-GMAIL: SPEC-0174 AC-0004 conditions met on the production Gateway (three real 
 | E08 | AC-0065 | W64 | observation | Linux .13 and Windows .22, 2026-12-12 14:4x KST | Task records | Reconciled TSK-0048 and TSK-0053 | 0 | PASS | Update table; open items keep their owners | true | - |
 | E09 | AC-0065 | W64 | observation | Linux .13, 2026-12-12 15:1x KST | Task records | Reconciled TSK-0053 | 0 | PASS | Gateway deployed; next steps keep their owners | true | - |
 | E10 | AC-0065 | W64 | observation | Live, 2026-12-12 17:0x KST | Task records | Reconciled TSK-0046 | 0 | PASS | Gmail collection live; AC-0004 report to blog-data pending | true | - |
+| E11 | AC-0065 | W64 | observation | 2026-12-12 17:4x KST | Task records | Reconciled TSK-0046 and the blog-data reply | 0 | PASS | G-GMAIL accepted; remaining items keep their owners | true | - |
 
 ##### Resolution Links
 
