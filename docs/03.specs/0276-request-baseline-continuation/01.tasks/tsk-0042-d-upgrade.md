@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.13.0"
+version: "0.14.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -337,6 +337,10 @@ The 04:35 window did not run: this session was waiting on an owner question unti
 - W2/W1b (08:10–08:55, `DONE all`): kafka-exporter v1.12.0; registry 3.1.2 → 3.1.4 (volume copy 4.2 GB); pyroscope 2.4.4 → 2.5.1; qdrant v1.20.2 → v1.20.3; loki 3.7.10 → 3.7.11; dev-pg TimescaleDB 2.32.1 → 2.32.2 with `ALTER EXTENSION timescaledb UPDATE` in `postgres` and `template1`. All six healthy. Copies under `~/.local/state/hy-home/w2w1b-20261211/`, Grafana and MLflow copies under `~/.local/state/hy-home/upgrade-1212/`.
 - The three owner-exception records (grafana, registry, mlflow) are consumed by these applies. The registry runtime no longer carries 3.1.2, so the four high advisories that affect 3.1.2 and earlier are closed at runtime.
 
+###### Owner decision: D-CI stays on the latest 3.14 patch (2026-12-12)
+
+The owner decided that hosted CI keeps the newest 3.14 patch (3.14.11 since #1648) and does not move to 3.15; the 3.15.3 minor review is closed as not adopted. A later 3.14 patch follows the normal 168-hour wait.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -405,6 +409,7 @@ The 04:35 window did not run: this session was waiting on an owner question unti
 | E42 | AC-0057 | W56 | automated | Branch `feat/owner-exception-image-updates`; candidate and exception records per service | Python 3.12 | `python -m scripts.lib.supply_chain.release_age_gate --candidate <svc>` with and without `--exception <svc>` for grafana, registry, mlflow | 0 | PASS | Each WAIT without the exception and PASS with it; eligible_after 2026-12-15T15:30:18Z, 2026-12-16T20:38:39Z, 2026-12-16T06:47:15Z | true | - |
 | E43 | AC-0057 | W56 | automated | Same branch | Python 3.12 (.venv) unittest, shell | `python -m unittest discover -s tests/lib/supply_chain -t .`; `python -m unittest tests.validation.test_service_runtime_compatibility`; `bash scripts/validation/validate-docker-compose.sh`; `bash scripts/operations/sync-tech-stack-versions.sh --check` | 0 | PASS | 127 OK (four advisory-coverage failures before the review round and the MLflow assessment version were added); 27 OK; Compose valid; tech-stack in sync | true | - |
 | E44 | AC-0057 | W56 | observation | Linux .13, 2026-12-12 00:24–08:55 KST, owner-directed apply | docker, Compose, pg_dump, sqlite3 | Grafana `grafana.db` copy and recreate; MLflow `pg_dump` and build; `w2w1b-apply.sh all`; `docker inspect` image, state and health per service | 0 | PASS | Grafana 13.4.0, MLflow 3.18.1, kafka-exporter v1.12.0, registry 3.1.4, pyroscope 2.5.1, qdrant v1.20.3, loki 3.7.11, dev-pg TimescaleDB 2.32.2, all healthy; exceptions consumed | true | - |
+| E45 | AC-0057 | W56 | observation | Owner answer in this session, 2026-12-12 KST | n/a | Owner decision | 0 | PASS | D-CI stays on 3.14 (3.14.11); 3.15 not adopted | true | - |
 
 ##### Resolution Links
 
