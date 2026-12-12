@@ -1,6 +1,6 @@
 ---
 title: "D-TRAEFIK Current Configuration Audit Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -231,6 +231,14 @@ Rows reviewed: 529 of 529 (source). Rows with an isolated test: 2. Rows confirme
 
 The owner accepted the per-leaf table and the recommendation for the three DEFER leaves: `sso-protected-chain` is removed from `middleware.yml`. No live router used it (the Prometheus, Loki, Tempo and other SSO routers list `gateway-standard-chain@file`, `sso-errors@file` and `sso-auth@file` directly); the SSO test fixture now lists the same three middlewares, and the router chain test asserts the wrapper is absent. POL-0013 R8 and its body no longer name the wrapper. The file provider watches the main checkout, so the removal is live on merge with no router change. The isolated 3.8.0 cases stay `NOT_RUN` as recorded.
 
+###### Isolated v3.8.0 cases (2026-12-12 21:5x KST)
+
+Run on `traefik:v3.8.0` (the deployed tag) with a file provider, an internal-only Docker network, a Python echo backend and a probe container; all removed afterwards (0 containers, 0 networks left). Retry values as in `gateway-standard-chain` (`attempts 2`, `initialInterval 100ms`).
+
+- Retry body above 2 MB: a 3 MiB `PUT` and `POST` through the retry router both returned 200 and the backend received all 3,145,728 bytes, the same as without retry. The default 2 MB `maxRequestBodyBytes` does not refuse a larger body; the routes that can carry large bodies (`s3`, `qdrant`, `mlflow`) are unaffected. `req-retry` stays KEEP; no per-route value is needed.
+- Forged headers: `Forwarded: for=203.0.113.9;proto=http` reached the backend unchanged, while `X-Forwarded-For` was replaced with the real peer. Traefik does not strip the RFC 7239 header. No current backend reads it (Keycloak uses `xforwarded`, Airflow's proxy handling and uvicorn read `X-Forwarded-*`), so there is no live exposure; a backend that starts reading `Forwarded` needs a per-route Headers rule that removes it. DEFER stays, now with the observed behaviour.
+- Access log: a middleware 429 is printed as `"GET /limited HTTP/1.1" 429 17 … "limited@file" "-" 0ms`. The default `common` line prints the status sent to the client (DownstreamStatus), and the backend column is `-` when no backend answered, so a middleware refusal is distinguishable without the JSON format. The `OriginStatus` question is closed; the JSON format change is not needed for this.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -254,6 +262,7 @@ The owner accepted the per-leaf table and the recommendation for the three DEFER
 | E03 | AC-0066 | W65 | observation | Linux .13 `traefik` container, 2026-12-11 | docker | `docker inspect traefik` (image, start time, mounts, socket `RW`, read-only root, cap drop) | 0 | PASS | pinned 3.8.0 digest; started 2026-12-07 03:21 UTC; socket `RW=false`; read-only root; `CapDrop [ALL]`; `no-new-privileges` | true | - |
 | E04 | AC-0066 | W65 | review | 25 Traefik v3.8 reference pages (P01 to P25) | curl, WebFetch | Page title check against soft 404; option defaults read for entry points, retry, access log, tracing | 0 | PASS | defaults as cited in the judgments | true | - |
 | E05 | AC-0066 | W65 | automated | Branch `chore/owner-decisions-1212` | Python 3.12 (.venv) unittest, Compose validation | `RouteAuthContractTests` RED then GREEN; `test_compose_baseline_gates` (150 run, 25 skipped); `validate-docker-compose.sh` | 0 | PASS | Wrapper absent; SSO fixture direct; no live router referenced it | true | - |
+| E06 | AC-0066 | W65 | automated | `traefik:v3.8.0`, internal Docker network, 2026-12-12 21:5x KST | docker, Python 3.13 (alpine) echo backend and probe | `run.sh` (scratch): retry router 1 KiB and 3 MiB PUT/POST, plain 3 MiB PUT, forged `Forwarded` and `X-Forwarded-For`, rate limit 1/min twice; access log | 0 | PASS | 3 MiB passes with retry; `Forwarded` passes, XFF replaced; common line prints 429 with backend `-`; cleanup complete | true | - |
 
 ##### Resolution Links
 
@@ -271,7 +280,7 @@ None.
 
 - Owner acceptance of the per-leaf table at `e62ce3221`.
 - Done 2026-12-12: the owner accepted the table and the CHANGE leaves; the 3 `sso-protected-chain` leaves are removed.
-- Isolated 3.8.0 tests still `NOT_RUN`: retry body above 2 MB, forged `Forwarded` header, which status the `common` line prints.
+- Done 2026-12-12 (E06): the three isolated 3.8.0 cases ran; only the `Forwarded` pass-through stays a DEFER item for a backend that may read it.
 - Live: the 2026-12-12 04:35 KST recreate and its synthetic query check (T05); `sampleRate` waits for same-load data.
 
 #### Handoff

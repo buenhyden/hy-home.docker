@@ -1,6 +1,6 @@
 ---
 title: "D-OBS Search Observation Task"
-version: "0.6.0"
+version: "0.7.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -127,6 +127,10 @@ The 03:55 run (pgBackRest 03:55:37–03:55:55, completed) logged at 03:57:52 KST
 
 Recheck before the decision, read only: the research alerts are live and delivered, not only loaded. `HermesResearchJobsMissing` (since 2026-12-10 01:12 UTC) and `HermesResearchNoResultToday` (since 2026-12-11 23:30 UTC) were firing in Prometheus and active in Alertmanager; the Slack integration counted 263 notifications and 0 failures of any reason. With the backup and restore drill (E20, E21), the attester units (E22, E24), the rules (E23, E26, E30) and the nightly summary (TSK-0044 D-OBS line, 2026-12-12 03:57:52), every part of AC-0058 has evidence. The owner accepted AC-0058. Side finding: `HyhomeOffsiteRepoNearFreeTier` is firing (R2 repository 7,058,000,244 bytes, +0.69 GB in 7 days, upload cap 7.5 GB); the owner chose the RUN-0021 8.5 remote `forget-prune` (TSK-0055).
 
+###### R2 remote forget-prune (2026-12-12 21:4x KST)
+
+Owner-run RUN-0021 8.5 after `HyhomeOffsiteRepoNearFreeTier` fired: `forget-prune` deleted 1,922 blobs (224.107 MiB) and 38 old packs; `R2 repository size` 7,058,000,244 to 6,822,733,244 bytes. The following `prune` found nothing more to delete (0 B); 1.708 GiB of unused packs stays under the 30-day bucket lock and can be removed by a later `prune`. The size metric refreshes with the next nightly backup, which should clear the alert. At about 0.1 GB a day, the monthly 8.5 run is needed.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -180,6 +184,7 @@ Recheck before the decision, read only: the research alerts are live and deliver
 | E32 | AC-0058 | W57 | automated | Branch `fix/v20-d-obs-backup-summary`; the Gateway block run in bash with a stubbed `docker` | Python 3.12 (.venv) unittest; bash | `python -m unittest tests.validation.test_service_runtime_compatibility` (RED before the change on `test_gateway_backup_keeps_only_a_sound_copy`, then GREEN); `bash -n hyhome-backup.sh`; `shellcheck` | 0 | PASS | RED: summary not logged. GREEN 27 tests: a sound copy logs `integrity=ok reports=91 exports.held=123`, a text field is never printed, failed, corrupt, empty and stopped cases keep their exit codes and log no summary, no summary file is left | true | - |
 | E33 | AC-0058 | W57 | observation | Linux .13, 2026-12-12 03:55–03:58 KST, read-only | journalctl | `journalctl --user` for `hyhome-backup`, grep `blog-ingestion Gateway backup summary` | 0 | PASS | One summary line, `integrity=ok`, integer counts only | true | - |
 | E34 | AC-0058 | W57 | observation | HOME, 2026-12-12 21:2x KST | Prometheus and Alertmanager APIs (read only) | `/api/v1/alerts`; Alertmanager `/api/v2/alerts`; `alertmanager_notifications_total` and `_failed_total` for slack | 0 | PASS | Research alerts firing and active; slack 263 sent, 0 failed | true | - |
+| E35 | AC-0058 | W57 | observation | Linux .13, 2026-12-12 21:4x KST, owner-run with the owner's approval | restic-offsite (Compose backup profile) | `forget-prune` with `HYHOME_PRUNE_CONFIRM=delete-old-remote-snapshots`; `prune` with `delete-unused-remote-packs` | 0 | PASS | 7.06 GB to 6.82 GB; 1.71 GiB unused under the lock | true | - |
 
 ##### Resolution Links
 
