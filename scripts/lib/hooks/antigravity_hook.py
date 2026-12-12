@@ -1,0 +1,196 @@
+"""Antigravity hook adapter: native payload to the shared envelope and back.
+
+`scripts/hooks/agent-event-hook.sh` calls `envelope` before its shared
+handlers run and `native` after them. Only `SessionStart` and `PreToolUse` are
+registered. The native fields are `conversationId`, `cwd`, `hookEventName`,
+`transcriptPath` and, for `PreToolUse`, `toolCall.id`, `toolCall.name` and
+`toolCall.args`. A Gemini CLI payload (`hook_event_name`, `tool_name`,
+`BeforeTool`) is a different product's form and is refused.
+
+`PreToolUse` answers `deny` when any guard denies, cannot run or cannot read
+the payload; one denial is never replaced by a later allow. `allow` defers to
+the next hook and the native permission policy. The adapter never answers
+`auto_approve` and never sets `permissionOverrides`.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+from scripts.lib.hooks.tool_payload import PayloadError, decode_payload
+
+EVENTS = ("SessionStart", "PreToolUse")
+# Documented native tool names; the legacy names may still be sent.
+WRITE_TOOLS = {
+    "write_file": "Write",
+    "write_to_file": "Write",
+    "edit_file": "Edit",
+    "replace_file_content": "Edit",
+}
+READ_TOOLS = frozenset({"read_file", "view_file"})
+# ponytail: argument names of the file tools are not documented; these are the
+# legacy names plus plain forms. An unknown key leaves the edit without a
+# target, which the shared parser refuses.
+PATH_KEYS = ("TargetFile", "AbsolutePath", "FilePath", "file_path", "path")
+TEXT_KEYS = ("CodeContent", "ReplacementContent", "Content", "content")
+MAX_REASON_CHARS = 4000
+FAILED = "Repository policy evaluation could not run; the call is refused."
+
+
+class NativePayloadError(ValueError):
+    """The payload is not a valid Antigravity hook input."""
+
+
+def _string(value: object, field: str) -> str:
+    if not isinstance(value, str) or not value:
+        raise NativePayloadError(f"Antigravity payload field {field} is missing")
+    return value
+
+
+def _single(args: dict, keys: tuple[str, ...], field: str) -> str | None:
+    values = [args[key] for key in keys if key in args]
+    if any(not isinstance(value, str) for value in values):
+        raise NativePayloadError(f"Antigravity tool {field} must be a string")
+    if len(set(values)) > 1:
+        # The check must see the path the tool writes, not a decoy.
+        raise NativePayloadError(f"Antigravity tool names more than one {field}")
+    return values[0] if values else None
+
+
+def _tool(name: str, args: dict) -> tuple[str, dict]:
+    if name == "run_command":
+        return "Bash", {"command": _string(args.get("CommandLine"), "CommandLine")}
+    if name in WRITE_TOOLS:
+        path = _single(args, PATH_KEYS, "path")
+        text = _single(args, TEXT_KEYS, "content") or ""
+        return WRITE_TOOLS[name], ({"file_path": path, "content": text} if path else {})
+    if name in READ_TOOLS:
+        path = _single(args, PATH_KEYS, "path")
+        return "Read", ({"file_path": path} if path else {})
+    return name, args
+
+
+def to_envelope(event: str, raw: str) -> dict[str, object]:
+    """Validate a native payload and map it to the shared dispatcher envelope."""
+    if event not in EVENTS:
+        raise NativePayloadError(f"Antigravity event {event} is not registered")
+    try:
+        data = decode_payload(raw)
+    except PayloadError as error:
+        raise NativePayloadError(str(error)) from error
+    if data.get("hookEventName") != event:
+        raise NativePayloadError(
+            "Antigravity payload hookEventName does not match the registered event"
+        )
+    cwd = _string(data.get("cwd"), "cwd")
+    if not Path(cwd).is_absolute():
+        raise NativePayloadError("Antigravity payload cwd must be absolute")
+    envelope: dict[str, object] = {
+        "hook_event_name": event,
+        "session_id": _string(data.get("conversationId"), "conversationId"),
+        "cwd": cwd,
+    }
+    if isinstance(data.get("transcriptPath"), str):
+        envelope["transcript_path"] = data["transcriptPath"]
+    if event == "PreToolUse":
+        call = data.get("toolCall")
+        if not isinstance(call, dict) or not isinstance(call.get("args"), dict):
+            raise NativePayloadError("Antigravity payload toolCall is missing")
+        envelope["tool_use_id"] = _string(call.get("id"), "toolCall.id")
+        envelope["tool_name"], envelope["tool_input"] = _tool(
+            _string(call.get("name"), "toolCall.name"), call["args"]
+        )
+    return envelope
+
+
+def question_gateway(project: Path, envelope: dict[str, object]) -> str | None:
+    """Hook point for the shared task question gateway.
+
+    Called once per `PreToolUse` (for example for `ask_question`) with the
+    shared envelope. It returns a denial reason or None; a raised error is a
+    denial. The question budget owns the decision; until it is connected this
+    adds no denial.
+    """
+    return None
+
+
+def pre_tool_decision(
+    status: int, output: str, envelope: dict[str, object] | None, project: Path
+) -> dict[str, str]:
+    """Merge every guard result; any denial or failure wins over allow."""
+    reasons: list[str] = []
+    if envelope is None or status != 0:
+        reasons.append(FAILED)
+    else:
+        try:
+            result = json.loads(output) if output.strip() else {}
+        except ValueError:
+            result = None
+        spec = result.get("hookSpecificOutput") if isinstance(result, dict) else None
+        if not isinstance(result, dict) or (
+            spec is not None and not isinstance(spec, dict)
+        ):
+            reasons.append(FAILED)
+        elif spec and spec.get("permissionDecision") not in (None, "allow"):
+            reasons.append(
+                str(
+                    spec.get("permissionDecisionReason")
+                    or "Denied by repository policy."
+                )
+            )
+    if envelope is not None:
+        try:
+            reason = question_gateway(project, envelope)
+        except Exception:
+            reason = "The question gateway could not run; the call is refused."
+        if reason:
+            reasons.append(reason)
+    if reasons:
+        reason = "\n\n".join(dict.fromkeys(reasons))
+        return {"decision": "deny", "reason": reason[:MAX_REASON_CHARS]}
+    return {"decision": "allow"}
+
+
+def session_start_output(status: int, output: str) -> dict[str, object]:
+    """Pass the shared intake context on as one injected system message."""
+    try:
+        result = json.loads(output) if status == 0 and output.strip() else {}
+        context = result["hookSpecificOutput"]["additionalContext"]
+    except (ValueError, KeyError, TypeError):
+        return {}
+    if not isinstance(context, str) or not context:
+        return {}
+    return {"injectSteps": [{"systemMessage": {"systemMessage": context}}]}
+
+
+def native_output(
+    event: str, status: int, output: str, raw: str, project: Path
+) -> dict[str, object]:
+    try:
+        envelope: dict[str, object] | None = to_envelope(event, raw)
+    except NativePayloadError:
+        envelope = None
+    if event == "PreToolUse":
+        return pre_tool_decision(status, output, envelope, project)
+    return session_start_output(status, output) if envelope else {}
+
+
+def main(argv: list[str]) -> int:
+    mode, event = argv[0], argv[1]
+    if mode == "envelope":
+        try:
+            print(json.dumps(to_envelope(event, sys.stdin.read())))
+        except NativePayloadError:
+            pass  # empty input: the shared PreToolUse parser refuses it
+        return 0
+    output = sys.stdin.read()
+    with open(3, encoding="utf-8") as stream:
+        raw = stream.read().removesuffix("\n")
+    print(json.dumps(native_output(event, int(argv[2]), output, raw, Path.cwd())))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

@@ -702,6 +702,7 @@
         "tests.lib.ops.test_memory_search",
         "tests.validation.test_agent_memory_capacity",
         "tests.lib.hooks.test_folder_guides",
+        "tests.lib.hooks.test_antigravity_hook",
         "tests.lib.hooks.test_request_brief",
         "tests.lib.hooks.test_session_capture",
         "tests.validation.test_session_analysis",

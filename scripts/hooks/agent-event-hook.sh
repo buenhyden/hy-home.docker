@@ -11,6 +11,14 @@ PROJECT_DIR="${CODEX_PROJECT_DIR:-${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-t
 
 cd "$PROJECT_DIR"
 
+# Antigravity sends its own camelCase payload. The adapter maps it to the shared
+# envelope here; an invalid or Gemini CLI form yields empty input, which the
+# shared PreToolUse parser refuses.
+if [[ "${HY_HOME_HOOK_PROVIDER:-}" == "antigravity" ]]; then
+  NATIVE_INPUT="$INPUT"
+  INPUT="$(python3 -m scripts.lib.hooks.antigravity_hook envelope "$EVENT" <<<"$NATIVE_INPUT" 2>/dev/null || true)"
+fi
+
 if [[ -z "$EVENT" ]]; then
   EVENT="$(
     python3 - 3<<<"$INPUT" <<'PY'
@@ -811,6 +819,9 @@ PY
 # or result. Its bounds live in the module (1 s busy wait, non-blocking lock,
 # detached reconcile); a failure is recorded beside the store, not raised here.
 case "$EVENT:${HY_HOME_HOOK_PROVIDER:-claude}" in
+*:antigravity)
+  # Antigravity session capture is not connected yet.
+  ;;
 SessionStart:* | UserPromptSubmit:* | Stop:* | PreCompact:* | PostToolUseFailure:* | PostToolUse:codex)
   # Claude reports a failed tool through PostToolUseFailure; Codex sends a
   # shell failure through PostToolUse, which the module keeps only on failure.
@@ -836,26 +847,53 @@ if [[ "$(printf '%s' "$INPUT" | LC_ALL=C wc -c)" -gt 1048576 ]]; then
   esac
 fi
 
-case "$EVENT" in
-SessionStart)
-  session_start
-  ;;
-PreToolUse)
-  pre_tool_use
-  ;;
-PostToolUse)
-  post_tool_use
-  ;;
-Stop)
-  stop
-  ;;
-PreCompact)
-  pre_compact
-  ;;
-UserPromptSubmit)
-  user_prompt_submit
-  ;;
-*)
+dispatch() {
+  case "$EVENT" in
+  SessionStart)
+    session_start
+    ;;
+  PreToolUse)
+    pre_tool_use
+    ;;
+  PostToolUse)
+    post_tool_use
+    ;;
+  Stop)
+    stop
+    ;;
+  PreCompact)
+    pre_compact
+    ;;
+  UserPromptSubmit)
+    user_prompt_submit
+    ;;
+  *)
+    return 0
+    ;;
+  esac
+}
+
+if [[ "${HY_HOME_HOOK_PROVIDER:-}" == "antigravity" ]]; then
+  # Only SessionStart and PreToolUse are registered. The shared result becomes
+  # native output; any failure in PreToolUse is a native deny.
+  case "$EVENT" in
+  SessionStart | PreToolUse)
+    status=0
+    output="$(dispatch)" || status=$?
+    if ! python3 -m scripts.lib.hooks.antigravity_hook native "$EVENT" "$status" \
+      3<<<"$NATIVE_INPUT" <<<"$output"; then
+      if [[ "$EVENT" == PreToolUse ]]; then
+        printf '%s\n' '{"decision": "deny", "reason": "Repository policy evaluation could not run; the call is refused."}'
+      else
+        printf '{}\n'
+      fi
+    fi
+    ;;
+  *)
+    printf '{}\n'
+    ;;
+  esac
   exit 0
-  ;;
-esac
+fi
+
+dispatch
