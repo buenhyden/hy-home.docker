@@ -372,6 +372,14 @@ def _role_design_findings(
     ]
 
 
+def _ownership_findings(root: pathlib.Path) -> list[Finding]:
+    """Check the governance ownership register beside the common contracts."""
+
+    from scripts.lib.document_governance.governance_ownership import check
+
+    return [Finding(location, code, message) for code, location, message in check(root)]
+
+
 _COMMON_DOCUMENT_MAX_BYTES = 256 * 1024
 
 
@@ -961,6 +969,7 @@ def _validate_repository_contracts(
     findings.extend(_workspace_inventory_findings())
     if registry_native:
         findings.extend(_role_design_findings(root, profiles))
+        findings.extend(_ownership_findings(root))
 
     readme_registry = profiles.get("_registry") if registry_native else None
     for path in tracked_markdown:

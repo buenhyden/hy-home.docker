@@ -425,6 +425,7 @@
       "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
       "argv": [
         "run-unittest",
+        "tests.lib.document_governance.test_governance_ownership",
         "tests.lib.document_governance.test_language",
         "tests.lib.document_governance.test_metadata_validator",
         "tests.lib.document_governance.test_registry",
@@ -2689,6 +2690,7 @@
           "tests/lib/document_governance/test_identity_history.py",
           "tests/lib/document_governance/test_numbered_folders.py",
           "tests/lib/document_governance/test_spec_packages.py",
+          "tests/lib/document_governance/test_governance_ownership.py",
           "tests/lib/document_governance/test_language.py",
           "tests/lib/document_governance/test_metadata_validator.py",
           "tests/lib/document_governance/test_registry.py",
@@ -3384,6 +3386,7 @@
       },
       {
         "prefixes": [
+          "tests/lib/document_governance/test_governance_ownership.py",
           "tests/lib/document_governance/test_language.py",
           "tests/lib/document_governance/test_metadata_validator.py",
           "tests/lib/document_governance/test_registry.py",
