@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -420,7 +421,7 @@ def _sources(document: dict):
             yield f"volumes.{name}", device, False
 
 
-def _literal_inside_context(rule: str, context: Path) -> bool:
+def _literal_inside_context(rule: str, context: Path, stores: list[Path]) -> bool:
     """A re-include is safe only as a literal path that is not a store or its ancestor."""
     import os
 
@@ -428,21 +429,23 @@ def _literal_inside_context(rule: str, context: Path) -> bool:
         return False
     path = Path(os.path.normpath(context / rule))
     return not any(
-        path == context / store
-        or path in (context / store).parents
-        or (context / store) in path.parents
-        for store in STORE_DIRS
+        path == store or path in store.parents or store in path.parents
+        for store in stores
     )
 
 
-def _seal_builds(document: dict, folder: Path) -> None:
+def _seal_builds(document: dict, folder: Path, stores: list[Path]) -> None:
     """Mark a build whose Dockerfile ignore file denies everything by default."""
     services = document.get("services")
     for service in (services if isinstance(services, dict) else {}).values():
         build = service.get("build") if isinstance(service, dict) else None
         if not isinstance(build, dict) or not isinstance(build.get("context"), str):
             continue
-        context = folder / build["context"]
+        context = Path(os.path.normpath(folder / build["context"]))
+        if any(context == store or store in context.parents for store in stores) or any(
+            name in build["context"] for name in WORKSPACE_STORES
+        ):
+            continue
         dockerfile = context / str(build.get("dockerfile", "Dockerfile"))
         for ignore in (Path(f"{dockerfile}.dockerignore"), context / ".dockerignore"):
             if ignore.is_file():
@@ -454,7 +457,7 @@ def _seal_builds(document: dict, folder: Path) -> None:
                 if (
                     rules[:1] == ["*"]
                     and all(
-                        _literal_inside_context(rule[1:], context)
+                        _literal_inside_context(rule[1:], context, stores)
                         for rule in rules[1:]
                         if rule.startswith("!")
                     )
@@ -479,16 +482,16 @@ def _plain(loader, suffix, node):
 _ComposeLoader.add_multi_constructor("!", _plain)
 
 
-def _expand(source: str, folder: Path) -> str | None:
-    """Expand Compose interpolation (-, :-, +, :+, ?, :?) with nesting; None if unknown."""
+def _expand(source: str, folder: Path) -> list[str]:
+    """Every value Compose interpolation can give; an unknown variable may be unset or set."""
     known = {"PWD": str(folder), "HOME": str(Path.home())}
 
-    def expand(text: str) -> str | None:
-        out, index = [], 0
+    def expand(text: str) -> list[str]:
+        results = [""]
+        index = 0
         while index < len(text):
             if text.startswith("$$", index):
-                out.append("$")
-                index += 2
+                pieces, index = ["$"], index + 2
             elif text.startswith("${", index):
                 depth, end = 0, index
                 while end < len(text):
@@ -501,37 +504,38 @@ def _expand(source: str, folder: Path) -> str | None:
                         if not depth:
                             break
                     end += 1
-                if depth:
-                    return None
-                value = substitute(text[index + 2 : end])
-                if value is None:
-                    return None
-                out.append(value)
-                index = end + 1
+                if depth:  # malformed: read the rest literally
+                    pieces, index = [text[index:]], len(text)
+                else:
+                    pieces, index = substitute(text[index + 2 : end]), end + 1
             elif text[index] == "$":
                 match = re.match(r"[A-Za-z_][A-Za-z0-9_]*", text[index + 1 :])
-                if not match or match.group(0) not in known:
-                    return None
-                out.append(known[match.group(0)])
-                index += 1 + match.end()
+                name = match.group(0) if match else ""
+                pieces = [known.get(name, "")]
+                index += 1 + (match.end() if match else 0)
             else:
-                out.append(text[index])
-                index += 1
-        return "".join(out)
+                pieces, index = [text[index]], index + 1
+            results = [head + piece for head in results for piece in pieces]
+        return list(dict.fromkeys(results))
 
-    def substitute(body: str) -> str | None:
+    def substitute(body: str) -> list[str]:
         match = re.match(r"([A-Za-z_][A-Za-z0-9_]*)(:?[-+?])?(.*)\Z", body, re.S)
         if not match:
-            return None
+            return [""]
         name, operator, word = match.groups()
-        value = known.get(name)
-        if operator is None:
-            return value
-        if operator.endswith("-"):
-            return value if value else expand(word)
-        if operator.endswith("+"):
-            return expand(word) if value else ""
-        return value  # ? and :? fail when unset; an unknown value stays unresolved
+        if name in known:
+            value = known[name]
+            if operator and operator.endswith("-"):
+                return [value] if value else expand(word)
+            if operator and operator.endswith("+"):
+                return expand(word) if value else [""]
+            return [value]
+        # Unknown here: the variable may be unset (empty) or set to anything.
+        if operator and operator.endswith("-"):
+            return [*expand(word), ""]
+        if operator and operator.endswith("+"):
+            return [*expand(word), ""]
+        return [""]
 
     return expand(source)
 
@@ -577,28 +581,26 @@ def check_store_isolation(root: Path) -> list[str]:
         for document in documents:
             if not {"services", "secrets", "configs", "volumes"} & set(document):
                 continue
-            _seal_builds(document, target.parent)
+            _seal_builds(document, target.parent, stores)
             for owner, source, may_be_volume in _sources(document):
                 if not isinstance(source, str) or not source:
                     continue
                 named = any(store in source for store in WORKSPACE_STORES)
-                expanded = _expand(source, target.parent)
-                resolved = None
-                if expanded and not (
-                    may_be_volume and not expanded.startswith(("/", ".", "~"))
-                ):
+                reaches = named
+                for expanded in _expand(source, target.parent):
+                    if may_be_volume and not expanded.startswith(("/", ".", "~")):
+                        continue  # a named volume, not a host path
+                    if not expanded:
+                        continue
                     resolved = Path(
                         os.path.normpath(target.parent / os.path.expanduser(expanded))
                     )
-                reaches = named or (
-                    resolved is not None
-                    and any(
+                    reaches = reaches or any(
                         resolved == store
                         or resolved in store.parents
                         or store in resolved.parents
                         for store in stores
                     )
-                )
                 if reaches and (path, owner, source) not in STORE_MOUNT_EXCEPTIONS:
                     errors.append(
                         f"{path}: {owner} source {source} reaches a workspace agent store"

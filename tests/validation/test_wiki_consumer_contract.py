@@ -115,6 +115,9 @@ class WikiConsumerContractTests(unittest.TestCase):
                 "    volumes: !override ['../.workspace-memory:/data']",
                 "    volumes: ['${UNSET:-${ALSO_UNSET:-..}}:/repo']",
                 "    volumes: ['${PWD:+..}:/repo']",
+                "    volumes: ['../${UNSET}:/data']",
+                "    volumes: ['${UNSET}..:/repo']",
+                "    volumes: ['${UNSET:+..}:/repo']",
             ):
                 with self.subTest(line=line):
                     compose.write_text("services:\n  wiki:\n" + line + "\n")
