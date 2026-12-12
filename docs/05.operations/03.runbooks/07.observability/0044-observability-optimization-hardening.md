@@ -1,13 +1,13 @@
 ---
 title: "06-Observability Optimization Hardening Runbook"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "RUN-0044"
 parent_ids:
@@ -125,7 +125,11 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
    ```bash
    rg -n 'traefik.http.routers.(grafana|gatus).middlewares: gateway-standard-chain@file|GF_AUTH_GENERIC_OAUTH_ENABLED|GATUS_OIDC_CLIENT_SECRET_FILE' infra/06-observability/docker-compose.yml
    rg -n 'traefik.http.routers.(prometheus|alloy|alertmanager|pushgateway|loki|tempo|pyroscope|cadvisor).middlewares: gateway-standard-chain@file,sso-errors@file,sso-auth@file' infra/06-observability/docker-compose.yml
+   rg -n 'traefik.http.routers.prometheus-api.(rule|middlewares)' infra/06-observability/docker-compose.yml
+   rg -n 'DOZZLE_AUTH_PROVIDER: oidc|traefik.http.routers.dozzle.middlewares: gateway-standard-chain@file,dozzle-admin-ip@docker|docker.sock:ro' infra/06-observability/dozzle/docker-compose.yml
    ```
+
+   인증은 서비스별로 다르다. Grafana·Gatus는 native OIDC, Dozzle은 native OIDC와 관리자 IP allowlist, `prometheus-api`는 `/api/v1/`의 Basic 인증 요청만 받는 `prometheus-api-auth@file`, 나머지 관리 route는 ForwardAuth SSO를 쓴다. native OIDC나 Basic auth route에 ForwardAuth chain을 덧붙여 복구하지 않는다([POL-0044](../../02.policies/07.observability/0044-observability-optimization-hardening.md#route-authentication-boundary)).
 
 3. Health dependency 및 healthcheck boundary를 확인한다.
 
