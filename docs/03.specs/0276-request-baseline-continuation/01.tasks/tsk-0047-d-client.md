@@ -1,6 +1,6 @@
 ---
 title: "D-CLIENT Windows Client Task"
-version: "0.9.0"
+version: "0.9.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -288,6 +288,7 @@ The owner reported the Windows DBeaver driver properties for the two DB connecti
 | E26 | AC-0062 | W61 | automated | Branch `fix/v20-d-traefik-policy-text` | Python 3.12 | `python3 scripts/validation/check-interface-policy.py`; `grep -c 'a D-WDB TLS endpoint'` on the policy | 0 | PASS | Policy violations 0; no stale TLS-route alternative left; HERMES-MOVE-H01 closed; POL-0111-R4 and the loopback row corrected | true | - |
 | E27 | AC-0062 | W61 | observation | Owner report of the Windows DBeaver driver properties, 2026-12-11; `pg_roles` read-only on mng-pg and dev-pg | psql | `SELECT rolname, rolconfig FROM pg_roles` for `win_ops_reader` and `win_opsflow_reader`; `python3 scripts/validation/check-interface-policy.py` | 0 | PASS | Client connect and login 20 s, socket none; server `statement_timeout=60s`, read-only; both bindings `deadline_s` 60; policy violations 0 | true | - |
 | E28 | AC-0062 | W61 | observation | Owner report of the Windows DBeaver SSH tab and SQL Processing, 2026-12-11 | n/a | Owner report | 0 | PASS | SSH keep-alive 0 (off), tunnel connect timeout 0, SQL statement timeout 0 and off; both bindings' `unknown` text updated; `deadline_s` stays 60 (server) | true | - |
+| E29 | AC-0062 | W61 | observation | Linux .13, 2026-12-12 11:11 KST; live Traefik (recreated 2026-12-11 22:00 KST with `queryParameters.defaultMode: drop`) | curl with the HOME root CA; docker logs | One `GET https://searxng.hy.home.arpa/search?q=<synthetic marker>&format=json`; `docker logs traefik` since the request searched for the marker | 0 | PASS | 302 (SSO redirect); the access line reads `GET /search` with no query string; the marker appears 0 times in the log | true | - |
 
 ##### Resolution Links
 

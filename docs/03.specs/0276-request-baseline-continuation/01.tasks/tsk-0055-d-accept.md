@@ -1,6 +1,6 @@
 ---
 title: "D-ACCEPT Final Docker Acceptance Task"
-version: "0.4.0"
+version: "0.4.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -127,7 +127,7 @@ Changes since the interim table; rows not named here are unchanged.
 | D-OBS | Done: first nightly summary line 03:57:52 (TSK-0044) |
 | D-UPGRADE | W2/W1b applied; Grafana 13.4.0, registry 3.1.4, MLflow 3.18.1 applied by owner exception (#1650); CI Python 3.14.11 by owner exception (#1648) |
 | D-CI | 3.14.11 adopted (owner exception); 3.15 stays a separate review |
-| D-TRAEFIK | No static recreate needed (operator recreated it 2026-12-11 22:00; dry-run `Running`); query-log check open |
+| D-TRAEFIK | No static recreate needed (operator recreated it 2026-12-11 22:00; dry-run `Running`); query-log check done 2026-12-12 11:11 KST, no query string or synthetic marker in the live access log (TSK-0047 E29) |
 | D-TUNE | `searxng-gate` restarted with the n8n share |
 | D-STORAGE | v3 t0 taken 08:57; t1 2026-12-13 |
 | D-N8N | Applied: budget ledger, roles with database CONNECT, credentials, six flows imported inactive, n8n recreated and gates reachable; editor test runs and publication open (owner) |
