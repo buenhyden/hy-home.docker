@@ -1,6 +1,6 @@
 ---
 title: "D-ACCEPT Final Docker Acceptance Task"
-version: "0.5.0"
+version: "0.6.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -147,6 +147,14 @@ Changes since the interim table; rows not named here are unchanged.
 | D-AGENT | Linux Codex and Windows rows still open (owner) |
 | D-CLIENT, D-DELIVERY | Hermes still submits nothing (Gateway reports 91) |
 
+###### v20 acceptance update (2026-12-12 13:4x KST)
+
+| Prompt | Now |
+| --- | --- |
+| D-AGENT | 6 of 12 direct rows PASS (Linux Claude Code, Linux Codex); unauthenticated and out-of-scope refusals confirmed; Windows 6 rows open; n8n 4 rows deferred |
+| D-CLIENT, D-DELIVERY | Cause found: the 2026-12-12 06:40, 07:00 and 07:20 runs stopped in generation on the model provider's 429 (blog-data block), so nothing reached server A (`NOT_SUBMITTED`). Hermes's webhook token is valid: a token-bearing empty POST from server B at 13:31:12 KST got 400 after the n8n recreate, with Gateway reports unchanged at 91. Two token-less 403 POSTs from B at 00:13 and 05:30 KST remain unattributed |
+| G-GMAIL | Gateway `mail` image: the owner approved deployment "as soon as ready"; waiting for blog-data's exact commit, isolated test, cursor guidance and rollback compatibility |
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -169,6 +177,7 @@ Changes since the interim table; rows not named here are unchanged.
 | E03 | AC-0065 | W64 | review | `main` `6f04fd0b1`, 2026-12-11 20:1x KST, read-only | git, gh | `git log` of the v20 merges; `gh pr view` of #1627 to #1641, #1492, #1508, #1521; the Task evidence rows cited in the table | 0 | PASS | Every v20 prompt has its merged source and evidence row; applied, consumed and accepted are kept apart; 04:35-window and owner items listed as remaining | true | - |
 | E04 | AC-0065 | W64 | observation | Linux .13, 2026-12-12 09:1x KST | Task records | Reconciled TSK-0041, 0042, 0044, 0046, 0047, 0048 and 0054 against the interim table | 0 | PASS | Acceptance update table; open items keep their owners | true | - |
 | E05 | AC-0065 | W64 | observation | Linux .13, 2026-12-12 13:0x KST | Task records | Reconciled TSK-0042 and TSK-0046 after the n8n acceptance | 0 | PASS | Update table; open items keep their owners | true | - |
+| E06 | AC-0065 | W64 | observation | Linux .13 and Windows .22, 2026-12-12 13:1x–13:4x KST | gate and Traefik logs, Gateway read-only | Codex rows; token-bearing webhook test from B; Gateway count | 0 | PASS | Update table; open items keep their owners | true | - |
 
 ##### Resolution Links
 
