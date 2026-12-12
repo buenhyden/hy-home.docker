@@ -1,6 +1,6 @@
 ---
 title: "Shared Memory Maintenance"
-version: "1.1.0"
+version: "1.2.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
@@ -107,15 +107,20 @@ the following form. `--source-ref` takes a JSON object and still keeps an
 existing string.
 
 ```json
-{"kind":"repository-file","path":"docs/example.md","revision":"<full Git commit SHA>","hash_algorithm":"sha256","digest":"<64 lowercase hex characters>","context":"reviewed applicability"}
+{"kind":"repository-file","path":"docs/example.md","hash_algorithm":"sha256","digest":"<64 lowercase hex characters>","context":"reviewed applicability"}
 ```
 
-A pin binds a full Git commit ID, a regular blob at the same relative path in
-that commit, the same file bytes in the caller's worktree and the declared
-digest; if any one is missing or differs, the record is not `current`. A
-tracked regular file is pinned by its SHA-256 bytes; a Git blob ID uses
+A pin is re-confirmed on every read against the current owner: a regular
+blob at that relative path in the current baseline (`HEAD`), the same bytes in
+the caller's worktree and the declared digest; if any one is missing or
+differs, the record is not `current`. No read needs an older commit. An
+optional `revision` (a full commit ID) is kept as provenance and never
+resolved, so changing only the revision does not make a changed source current.
+Knowledge whose owner content changed or whose owner left the baseline stays
+out of current reads until an owner re-reviews it with a new pin. A tracked
+regular file is pinned by its SHA-256 bytes; a Git blob ID uses
 `hash_algorithm: git-blob`. The example is not an executable pin: a real run
-uses the resolved full SHA and digest. Domain memory uses `--domain-id` and a
+uses the computed digest. Domain memory uses `--domain-id` and a
 safe retry uses `--request-key`. The same key with a different meaning is a
 conflict; read `stored` and both revisions in its diagnostic, and do not report
 the incoming body as kept when `stored=false`. The 16 KiB body and 32 MiB total

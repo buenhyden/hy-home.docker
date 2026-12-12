@@ -923,6 +923,7 @@ files:
   successor: null
   tests:
   - tests/lib/hooks/test_agent_memory.py
+  - tests/lib/ops/test_memory_sources_pin.py
 - path: scripts/lib/ops/notebook_models.py
   kind: library
   authority: docs/05.operations/03.runbooks/15.labs/0073-open-notebook.md

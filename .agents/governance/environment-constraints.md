@@ -1,13 +1,13 @@
 ---
 title: "Environment Constraints"
-version: "2.12.0"
+version: "2.13.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Environment Constraints
   layer: agent
-updated: "2026-12-02"
+updated: "2026-12-13"
 ---
 
 # Environment Constraints
@@ -133,14 +133,14 @@ None: this document states no exclusion.
 | ENVIRONMENT-CONSTRAINTS-R73 | Historical read | Forbidden: injecting it into a current judgement | none | none |
 | ENVIRONMENT-CONSTRAINTS-R74 | Reactivation | Required: start at `candidate` | none | none |
 | ENVIRONMENT-CONSTRAINTS-R75 | Source changed, deleted, unreadable or no longer matching | Required: drop the record out of current reads | none | none |
-| ENVIRONMENT-CONSTRAINTS-R76 | Repository source pin | Required: state `kind=repository-file`, a relative `path`, `revision`, `hash_algorithm`, `digest` and `context` | none | none |
+| ENVIRONMENT-CONSTRAINTS-R76 | Repository source pin | Required: state `kind=repository-file`, a relative `path`, `hash_algorithm`, `digest` and `context`; an optional full-object-ID `revision` is provenance only and is never resolved | none | none |
 | ENVIRONMENT-CONSTRAINTS-R77 | Source pin digest | Forbidden: interchanging `sha256` (file bytes) and `git-blob` (Git blob identity) | none | none |
 | ENVIRONMENT-CONSTRAINTS-R78 | Source pin read | Required: limit it to tracked regular files in the caller worktree, not `main` | none | none |
 | ENVIRONMENT-CONSTRAINTS-R79 | Source pin read | Forbidden: path escape, symlinks, and secret, auth or native memory paths | none | none |
 | ENVIRONMENT-CONSTRAINTS-R80 | Past native migrations and external source strings | Required: keep them as provenance | none | none |
 | ENVIRONMENT-CONSTRAINTS-R81 | Past native migrations and external source strings | Forbidden: re-reading them or promoting them to current on their own | none | none |
-| ENVIRONMENT-CONSTRAINTS-R82 | Making a record current | Required: `revision` is a full Git commit object ID whose same relative `path` is a regular blob equal to the caller worktree bytes, and the declared `sha256` or `git-blob` digest matches those bytes | none | none |
-| ENVIRONMENT-CONSTRAINTS-R83 | Commit, path, blob, worktree bytes or digest missing or different | Forbidden: making the record current | none | none |
+| ENVIRONMENT-CONSTRAINTS-R82 | Making a record current | Required: the relative `path` is a regular blob in the current baseline (`HEAD`) equal to the caller worktree bytes, and the declared `sha256` or `git-blob` digest matches those bytes | none | none |
+| ENVIRONMENT-CONSTRAINTS-R83 | Current-baseline path, blob, worktree bytes or digest missing or different, including when only the pin's `revision` changed | Forbidden: making the record current | none | none |
 | ENVIRONMENT-CONSTRAINTS-R84 | `--request-key` retry | Required: return the earlier successful revision only when target, workspace, expected revision, body, source, owner, tier, area, sensitivity and reuse state are all the same | none | none |
 | ENVIRONMENT-CONSTRAINTS-R85 | `--request-key` retry with any other input | Required: treat it as a conflict | none | none |
 | ENVIRONMENT-CONSTRAINTS-R86 | Revision write | Required: revision, provenance, request identity and capacity checks share one SQLite write transaction | none | none |
@@ -408,18 +408,21 @@ This project has a graphify knowledge graph at `graphify-out/`.
   revision reconciles it. A request with a boolean revision or a
   non-finite number is refused, because it has no typed canonical digest.
 - A repository source pin states `kind=repository-file`, a relative `path`,
-  `revision`, `hash_algorithm`, `digest`, and `context`. `sha256` covers the
+  `hash_algorithm`, `digest`, and `context`; an optional full-object-ID
+  `revision` is kept as provenance and never resolved. `sha256` covers the
   file bytes and `git-blob` the Git blob identity; they are never
   interchanged. A read is limited to tracked regular files in the caller
   worktree, not `main`, and refuses path escape, symlinks, and secret, auth,
   or native memory paths. Past native migrations and external source strings
   stay as provenance but are never re-read or promoted to current on their
   own.
-- `revision` must be a full Git commit object ID. The same relative `path`
-  in that commit must be a regular blob whose bytes equal the caller
-  worktree's bytes, and the declared `sha256` or `git-blob` digest must match
-  those bytes. If the commit, path, blob, worktree bytes, or digest is missing
-  or differs, the record cannot become current.
+- The relative `path` must be a regular blob in the current baseline
+  (`HEAD`) whose bytes equal the caller worktree's bytes, and the declared
+  `sha256` or `git-blob` digest must match those bytes. No read depends on an
+  older commit. If the path, blob, worktree bytes, or digest is missing or
+  differs, the record cannot become current; changing only a pin's
+  `revision` never makes it current, and an owner whose content changed or
+  that left the baseline is re-reviewed with a new pin.
 - A `--request-key` retry returns the earlier successful revision only when
   the target, workspace, expected revision, body, source, owner, tier, area,
   sensitivity, and reuse state are all the same. Any other input is a

@@ -451,12 +451,11 @@ class WorktreeStoreTests(unittest.TestCase):
             from scripts.lib.ops.memory_sources import source_is_current
 
             self.assertTrue(source_is_current(reference, main))
-            self.assertFalse(
-                source_is_current({**reference, "revision": "0" * 40}, main)
-            )
-            self.assertFalse(
-                source_is_current({**reference, "revision": older_revision}, main)
-            )
+            # The revision is provenance only: the current baseline decides.
+            for revision in ("0" * 40, older_revision):
+                self.assertTrue(
+                    source_is_current({**reference, "revision": revision}, main)
+                )
             blob = subprocess.run(
                 [*GIT, "rev-parse", f"{reviewed_revision}:source.md"],
                 cwd=main,
@@ -581,7 +580,7 @@ class WorktreeStoreTests(unittest.TestCase):
         ):
             self.assertFalse(source_is_current(reference, ROOT))
 
-    def test_source_pin_requires_the_full_sha256_commit_id(self) -> None:
+    def test_source_pin_holds_in_a_sha256_repository(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             repository = Path(directory).resolve()
             source = repository / "source.md"
@@ -614,7 +613,7 @@ class WorktreeStoreTests(unittest.TestCase):
             from scripts.lib.ops.memory_sources import source_is_current
 
             self.assertTrue(source_is_current(reference, repository))
-            self.assertFalse(
+            self.assertTrue(
                 source_is_current({**reference, "revision": revision[:40]}, repository)
             )
 

@@ -55,9 +55,13 @@ def source_state(reference: object, cwd: Path, as_of: str | None = None) -> str:
 
     A `session-events` reference is `content_expired` once its captured content
     passed retention, and `current` before. A repository-file pin is `current`
-    when the worktree still holds the pinned content, `changed` when the
-    tracked file differs and `unavailable` when it cannot be checked. Any other
-    reference, such as an old string, is kept as provenance but `unavailable`.
+    when its owner path is a regular blob in the current baseline (`HEAD`), the
+    worktree holds those same bytes and they match the pinned digest; `changed`
+    when the owner content differs and `unavailable` when the owner is gone or
+    cannot be checked. A recorded `revision` is provenance only: it is never
+    resolved, so a pin neither needs an old commit nor becomes current again
+    when only its revision changes. Any other reference, such as an old string,
+    is kept as provenance but `unavailable`.
     This never opens native memory or fetches an external URL.
     """
     if isinstance(reference, dict) and reference.get("kind") == "session-events":
@@ -83,8 +87,8 @@ def source_is_current(reference: object, cwd: Path) -> bool:
 def _pin_state(reference: object, cwd: Path) -> str:
     if not isinstance(reference, dict) or reference.get("kind") != "repository-file":
         return "unavailable"
-    required = {"kind", "path", "revision", "hash_algorithm", "digest", "context"}
-    if set(reference) != required or any(
+    required = {"kind", "path", "hash_algorithm", "digest", "context"}
+    if set(reference) - {"revision"} != required or any(
         not isinstance(v, str) or not v for v in reference.values()
     ):
         return "unavailable"
@@ -105,34 +109,22 @@ def _pin_state(reference: object, cwd: Path) -> str:
     if (
         algorithm not in {"sha256", "git-blob"}
         or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", reference["digest"])
-        or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", reference["revision"])
+        or not re.fullmatch(
+            r"[0-9a-f]{40}|[0-9a-f]{64}", reference.get("revision", "0" * 40)
+        )
     ):
         return "unavailable"
     try:
         root = Path(
             os.fsdecode(run_git(("rev-parse", "--show-toplevel"), cwd).stdout.strip())
         )
-        run_git(
-            (
-                "--literal-pathspecs",
-                "ls-files",
-                "--error-unmatch",
-                "--",
-                relative.as_posix(),
-            ),
-            root,
-        )
-        resolved_revision = run_git(
-            ("rev-parse", "--verify", f"{reference['revision']}^{{commit}}"), root
-        ).stdout.strip()
-        if resolved_revision != reference["revision"].encode("ascii"):
-            return "unavailable"
+        # The current baseline is HEAD; the pin's own revision is never read.
         tree_entry = run_git(
             (
                 "--literal-pathspecs",
                 "ls-tree",
                 "-z",
-                reference["revision"],
+                "HEAD",
                 "--",
                 relative.as_posix(),
             ),
