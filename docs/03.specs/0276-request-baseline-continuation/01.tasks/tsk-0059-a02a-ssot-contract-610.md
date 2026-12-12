@@ -60,16 +60,14 @@ The local contract changed only `version`, `authority` and `profile_payload_owne
 
 New schema (copied from the blueprint) and instance under `docs/99.templates/01.contracts/`, a validator in `scripts/lib/document_governance/governance_ownership.py` called from the existing repository contract check in `metadata/reference.py` (so it runs wherever `check-document-metadata.py` runs; no new job), and 12 tests. No policy text or value is copied into the registry.
 
-| Rule | Status | Normative owner | Consumers | Value owner |
-| --- | --- | --- | --- | --- |
-| DOC-CORE | active | documentation protocol | `common_document.py`, `metadata/reference.py`, `check-document-metadata.py` | common document contract |
-| DOC-REFERENCE | active | document relations | `links.py`, `check-document-links.py` | - |
-| DOC-LIFECYCLE | active | SDLC | `spec_packages.py`, `check-document-corpus-lifecycle.py` | - |
-| GIT-FLOW | active | Git workflow | commit-msg hook in `.pre-commit-config.yaml`, `ci_gate_adapters.py` | `.cz.toml` |
-| QUALITY-SCOPE | active | quality standards | `.github/workflow-contract.yml`, `ci_gate_contract.py` | - |
-| AGENT-ENTRY | active | agentic governance | `request_brief.py`, `agent-event-hook.sh` | - |
-| GOV-VOCABULARY | active | agent glossary | `registry.py`, `metadata/heading.py` | registry `/common/vocabulary_contract` |
-| WORKSPACE-VOCABULARY | planned | workspace glossary | none: no production code reads it | - |
+- DOC-CORE (active): normative owner documentation protocol; consumers: `common_document.py`, `metadata/reference.py`, `check-document-metadata.py`; value owner: common document contract.
+- DOC-REFERENCE (active): normative owner document relations; consumers: `links.py`, `check-document-links.py`.
+- DOC-LIFECYCLE (active): normative owner SDLC; consumers: `spec_packages.py`, `check-document-corpus-lifecycle.py`.
+- GIT-FLOW (active): normative owner Git workflow; consumers: commit-msg hook in `.pre-commit-config.yaml`, `ci_gate_adapters.py`; value owner: `.cz.toml`.
+- QUALITY-SCOPE (active): normative owner quality standards; consumers: `.github/workflow-contract.yml`, `ci_gate_contract.py`.
+- AGENT-ENTRY (active): normative owner agentic governance; consumers: `request_brief.py`, `agent-event-hook.sh`.
+- GOV-VOCABULARY (active): normative owner agent glossary; consumers: `registry.py`, `metadata/heading.py`; value owner: registry `/common/vocabulary_contract`.
+- WORKSPACE-VOCABULARY (planned): normative owner workspace glossary; consumers: none: no production code reads it.
 
 The validator rejects, in every path field, empty, absolute, drive, UNC, URI, parent-traversal, control-character and trailing-newline forms; checks containment by resolved path components (a symlink leaving the root fails, a missing path resolves its nearest parent); requires active paths to exist, anchors and JSON Pointers to resolve, and one active owner per rule. Windows junction behaviour was not observed on this host.
 
