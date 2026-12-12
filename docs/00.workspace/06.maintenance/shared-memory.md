@@ -185,9 +185,9 @@ native observations are deferred while its subscription is ended, and no
 Antigravity read or write has been observed. A task branch handed to another
 provider or worktree reads only records whose source pin matches that
 worktree's bytes, so a handoff neither carries an unreviewed candidate forward
-as current nor needs a second store. A pin names a commit; when that commit no
-longer exists, as after a history reset, the record stops being `current`
-until it is re-pinned.
+as current nor needs a second store. A pin names its current owner path and
+digest, not a commit, so a history reset alone does not take a matching
+record out of `current`.
 
 Before any pragma, schema change or write, the memory, capture and analysis
 stores each open an existing database read-only and refuse it with
@@ -196,6 +196,38 @@ byte-for-byte intact; the capture store also refuses another workspace's
 events. A Wiki or other product database is never a memory store: its
 environment, mounts, schema permissions and retention belong to its product
 owner, not to this guide.
+
+###### Store generation and state
+<!-- core-payload-level:4 -->
+
+`scripts/lib/ops/store_state.py` implements the single generation and state
+contract that the stores consume; it binds to no store yet, and the common
+workspace identity and the move of existing data are published by the
+memory layout migration. An identity holds `workspace_id`, one integer
+`generation`, `contract_version`, `state` and `started_at`, plus fingerprints
+(never the tokens) of the transition owner and of one verification grant.
+There is no separate lineage epoch, and no generation is derived from a commit.
+
+| State | Allowed | Refused |
+| --- | --- | --- |
+| `uninitialized` | owner transition to `maintenance` | every read and write |
+| `active` | normal `read` and `write` of the current workspace and generation | another workspace, a missing or older generation |
+| `maintenance` | `read`; the owner's `drain` of an admission frozen on entry, before the drain deadline | new writes, retries, a drain past its deadline |
+| `fenced` | the owner's `control` and `read` | every other caller (`WRITE_FENCED`) |
+| `verify_only` | an operation on the grant's list, with the owner-issued token, before it expires | normal writers, another token or operation (`VERIFY_TOKEN_INVALID`) |
+
+The owner moves `uninitialized`, then `active`, through `maintenance`,
+`fenced` and `verify_only` to `active`; a failed verification returns to
+`fenced`, and owner recovery returns from `fenced` to `maintenance`. Entering
+`maintenance` freezes the already admitted work and a deadline; `fenced`
+waits for that drain only until the deadline. Entering `verify_only`
+publishes a generation no lower than the current one with one limited grant,
+and leaving it revokes the grant. A writer checks `authorize` at admission and
+again just before commit. A request of an older generation, such as a late
+Stop, SessionEnd, outbox delivery or retry, is refused with `WRITE_FENCED` and
+never relabelled into the new generation; an unsupported state is
+`STATE_DISALLOWED`. The identity file is replaced atomically with mode 0600
+under an exclusive lock at a path the caller names.
 
 #### Verification
 
