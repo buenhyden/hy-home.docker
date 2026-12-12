@@ -193,7 +193,22 @@ Before any pragma, schema change or write, the memory, capture and analysis
 stores each open an existing database read-only and refuse it with
 `STORE_PURPOSE_MISMATCH` when it holds a table of another purpose, leaving it
 byte-for-byte intact; the capture store also refuses another workspace's
-events. A Wiki or other product database is never a memory store: its
+events. The forecast, dispatch lease and capacity stores pass the same kind of
+read-only gate (`scripts/lib/ops/store_identity.py`) before any chmod, pragma,
+schema change, migration or write: the path must be canonical and the file a
+private regular file with one link (`STORE_PATH_ALIAS`, `STORE_UNSAFE_FILE`);
+it must hold only its own tables, and its `store_meta` must name its purpose,
+its directory as workspace and a supported schema
+(`STORE_PURPOSE_MISMATCH`, `STORE_WORKSPACE_MISMATCH`,
+`STORE_UNSUPPORTED_SCHEMA`). A missing store is created; an unstamped store
+with only its own tables is stamped once ownership is confirmed. Different
+stores in one directory stay allowed. A store left with a hot journal is
+never opened read-write to roll it back (`STORE_RECOVERY_REQUIRED`): stop
+its writers, then run
+`python3 scripts/lib/ops/store_identity.py recover --store forecast|lease|capacity --path <store>`,
+which rolls back a private copy, requires the copy to pass the gate and
+replaces the original only if it did not change meanwhile; a foreign file is
+refused unchanged. A Wiki or other product database is never a memory store: its
 environment, mounts, schema permissions and retention belong to its product
 owner, not to this guide.
 

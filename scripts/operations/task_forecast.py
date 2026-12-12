@@ -23,7 +23,6 @@ import argparse
 import datetime as dt
 import json
 import math
-import os
 import sqlite3
 import sys
 from pathlib import Path
@@ -32,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts.lib.hooks import session_capture as capture  # noqa: E402
+from scripts.lib.ops import store_identity  # noqa: E402
 from scripts.operations.agent_memory import MemoryStoreError  # noqa: E402
 
 STORE_NAME = "forecast.sqlite3"
@@ -92,11 +92,10 @@ def _when(value: str) -> dt.datetime:
 
 def connect(directory: Path) -> sqlite3.Connection:
     capture.connect(directory).close()  # the same private directory checks
-    path = directory / STORE_NAME
-    if path.is_symlink():
-        raise OSError("forecast store is a symbolic link")
-    connection = sqlite3.connect(path, timeout=1.0, isolation_level=None)
-    os.chmod(path, 0o600)
+    # The read-only purpose and ownership gate runs before any pragma or DDL.
+    connection = store_identity.open_store(
+        directory / STORE_NAME, "task-forecast", timeout=1.0
+    )
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA busy_timeout = 1000")
     for statement in SCHEMA:

@@ -1063,6 +1063,19 @@ files:
   successor: null
   tests:
   - tests/lib/ops/test_storage_write_rate.py
+- path: scripts/lib/ops/store_identity.py
+  kind: library
+  authority: docs/00.workspace/06.maintenance/shared-memory.md
+  lifecycle: active
+  mutation: runtime
+  consumers:
+  - scripts/lib/ops/memory_capacity.py
+  - scripts/operations/task_forecast.py
+  - scripts/operations/work_dispatch.py
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/ops/test_store_identity.py
 - path: scripts/lib/ops/store_state.py
   kind: library
   authority: docs/00.workspace/06.maintenance/shared-memory.md

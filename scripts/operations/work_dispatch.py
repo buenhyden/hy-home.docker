@@ -45,6 +45,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts.lib.hooks import session_capture as capture  # noqa: E402
+from scripts.lib.ops import store_identity  # noqa: E402
 from scripts.lib.ops.dispatch_process import (  # noqa: E402
     ProcessError as PlanError,
 )
@@ -95,8 +96,8 @@ class Leases:
         self.path = directory / STORE_NAME
 
     def _connect(self) -> sqlite3.Connection:
-        connection = sqlite3.connect(self.path, timeout=5.0, isolation_level=None)
-        os.chmod(self.path, 0o600)
+        # The read-only purpose and ownership gate runs before any DDL or write.
+        connection = store_identity.open_store(self.path, "dispatch-lease", timeout=5.0)
         connection.execute(
             "CREATE TABLE IF NOT EXISTS leases (resource TEXT PRIMARY KEY,"
             " generation INTEGER NOT NULL, holder TEXT, expires REAL NOT NULL)"
