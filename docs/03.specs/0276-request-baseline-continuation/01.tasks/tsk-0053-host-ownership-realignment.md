@@ -1,6 +1,6 @@
 ---
 title: "Host Ownership Realignment Task"
-version: "0.11.0"
+version: "0.12.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-10"
+updated: "2026-12-12"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0053"
 parent_ids:
@@ -147,6 +147,10 @@ blog-data asked for its next Gateway release after the 2026-12-12 reconciliation
 
 Owner approval ("승인") after #1659. Rollback point first: an online backup through `ingestion-gateway.mjs backup` inside the running `b964d3142e` Gateway, kept owner-only under `~/.local/state/hy-home/gateway-593/`: 6,656,000 bytes, `integrity_check` ok, 91 reports (14:49 KST). A dry run named only `blog-ingestion`; `docker compose up -d --no-deps --no-build blog-ingestion` at 15:02:44 KST, healthy at 15:04:20 on image `sha256:128e2b4fa89b…` (`hy-home/blog-ingestion:593d5118550d3ba24f75aca168d89ebbc7b5e4d7`), listening with Capture off and Export on. Reports stayed at 91, the log had no error line, and the data folder held no `*.backup-part` leftover. The Hermes webhook still refuses an unauthenticated POST with 403, and the first research delivery runs after the recreate (email 15:05:06, Telegram 15:05:21 KST) succeeded against the new image's `delivery_read` list. Rollback stays image-only to `b964d3142e` with the Gmail flow stopped first.
 
+###### Cross-host reconciliation (2026-12-11 to 2026-12-12)
+
+Read-only answers to Hermes and blog-data from one session, except one owner-approved deletion. Hermes asked for the three 2026-12-11 runs by exact `(job_id, run_id)`; a backup-copy query of the operating store found no row for any of them, and Hermes closed them as not to be queried or reprocessed again (E45). The receiver run signal was refused 401 four times while the signal token was being replaced and accepted from 12:35:26 KST on, with Alloy reloading the file without a restart (E46). Eight `<UUID>.backup-part-wal` and `-shm` files left in the Gateway `/data` by October–November backups were deleted by exact name after the owner approved it (E47); the 593d511855 recreate later found none (E44). For blog-data's question about the 06:03 KST security update before the 2026-12-12 runs, the host was checked: no automatic reboot, Docker and containerd outside the update scope and excluded from service restarts, so the update was not deferred; a reboot is still pending (E48). blog-data later proposed `dev` `34bd8b93aa` as the Gateway release; its ingestion files matched blog-data's ten-file list, but two files outside that list that the Gateway loads had changed, so the build stopped there as blog-data had asked (E49). The 593d511855 release recorded above replaced that proposal; the two files remain a check for any later release built from `34bd8b93aa` or newer.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -209,10 +213,15 @@ Owner approval ("승인") after #1659. Rollback point first: an online backup th
 | E42 | AC-0061 | W60 | automated | Same branch after the rule change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_blog_receiver_signal` | 0 | PASS | GREEN: Stale reads `[1h]`, `> 3600` and `for: 5m` with no 26; `BlogReceiverRunFailed` keeps `[26h]` and `for: 5m` | true | E39 |
 | E43 | AC-0061 | W60 | automated | Branch `feat/gateway-593d511855`; local build on Linux .13, 2026-12-12 14:06–14:32 KST | git, docker build, Python 3.12 (.venv) unittest | clean checkout and schema hash; `docker build -f .github/docker/ingestion.Dockerfile`; `tests.validation.test_service_wiring_contracts`, `test_service_runtime_compatibility`; supply-chain suite; `check-interface-policy`; `validate-docker-compose.sh` | 0 | PASS | Image `sha256:128e2b4fa89b…`; 39 OK; supply-chain 127 OK; policy 0 violations; Compose valid | true | - |
 | E44 | AC-0061 | W60 | observation | Linux .13, 2026-12-12 14:49–15:10 KST, owner-approved | docker, Compose, sqlite3, curl, psql | online backup and `integrity_check`; dry run; `up -d --no-deps --no-build blog-ingestion`; health, image ID, report count, log; webhook POST; research delivery runs | 0 | PASS | Healthy on `128e2b4fa89b`; reports 91; no errors; backup leftovers 0; webhook 403; both delivery runs success | true | - |
+| E45 | AC-0061 | W60 | observation | Running Gateway `b964d3142e`, 2026-12-10T23:05:12Z (2026-12-11 08:05 KST), read-only | `ingestion-gateway.mjs backup` to a private temporary copy inside the container, node:sqlite read-only, metadata only | exact `(job_id, run_id)` lookup with producer `hermes`, receipt time unbounded, for `6eabd835f969`/`6fec6ed5…`, `25674fbc0bf3`/`c18d9923…`, `8d0925bc571d`/`c4b2feb6…` | 0 | PASS | 0 rows for each (`NOT_FOUND`); no Attester or Export check applies; Hermes closed all three with no requery or reprocessing; the copy was removed | true | - |
+| E46 | AC-0061 | W60 | observation | Linux .13, 2026-12-11 11:20–22:43 KST, read-only; secret value never read | Traefik access log, `stat`, `docker inspect` | status codes of router `blog-receiver-otlp@file`; `stat -c %y,%s` on `secrets/observability/alloy/blog_receiver_signal_token.txt`; Alloy start time and restart count | 0 | PASS | 200 to 11:58; 401 at 12:13, 12:25:18, 12:25:36 and 12:28 while the token was replaced (file 64 bytes at 11:34:48, 117 at 12:22:44, 64 at 12:34:55); 200 from 12:35:26 with Alloy started 12:23:29 and 0 restarts, so the file reloaded live; 17:13–22:01 not observable after the 22:00 Traefik recreate, covered by blog-data's 23 completed runs without `signal_failed` | true | - |
+| E47 | AC-0061 | W60 | observation | Running Gateway `b964d3142e`, 2026-12-11 22:55 KST, owner-approved ("backup-part 잔여물 8개(4쌍)를 지금 삭제") | `systemctl is-active`, `docker exec … rm -v --` with exact names | backup unit inactive and no backup process; delete `2d119394…`, `335404e2…`, `64072256…`, `8bcaead9…` each `.backup-part-wal` and `.backup-part-shm` | 0 | PASS | 8 files removed (wal 0 bytes, shm 32 KiB, created 2026-10-31 to 11-07); `ingestion.sqlite3` with its `-wal`/`-shm` and the `backup-pre-*` files kept; Gateway healthy | true | - |
+| E48 | AC-0061 | W60 | observation | Linux .13, 2026-12-11 23:5x KST, read-only | `apt-config dump`, `apt-mark showhold`, needrestart configuration, `/var/run/reboot-required.pkgs` | unattended-upgrades reboot setting, origins, holds and pending security packages; needrestart service overrides | 0 | PASS | No `Automatic-Reboot` (default false); origins Ubuntu only, `containerd.io` held and from the Docker repository; needrestart overrides `docker` and `containerd` to no restart; 18 pending, mostly NVIDIA 580 (GPU container `dcgm-exporter` only); reboot already required for `linux-image-6.8.0-155` and `dbus`, left for after the comparison window | true | - |
+| E49 | AC-0061 | W60 | automated | blog-data `b964d3142e2ed50558ec89a0d02cc401c06dc4fb..34bd8b93aa283e2cb63645f1a9552e431e65766c`, 2026-12-12 08:5x KST, partial clone in a scratch folder | git, Python 3 relative-import walk from `scripts/ops/ingestion-gateway.mjs` | diff limited to the unchanged `ingestion.Dockerfile.dockerignore` allowlist; intersection with the Gateway's 37-file import closure | 1 | FAIL | 51 files changed in the build context; `scripts/lib/ingestion` and the entry match blog-data's ten files (+69 −51); outside the list the Gateway loads `common-document-contract.json` (version 1.1.0→1.1.1 and two description strings) and `document-profile-registry.json` (+222 −1: new `vault/resource/learning-notebook` profile, `39_Archives-Dashboard` path); stopped before building; superseded by the 593d511855 release (E43, E44) | false | - |
 
 ##### Resolution Links
 
-None: no earlier non-PASS row.
+E49 (FAIL, not required) stays unresolved: the `34bd8b93aa` proposal it stopped was replaced by the 593d511855 release (E43, E44), so no row resolves it. A later release from `34bd8b93aa` or newer repeats that check against the two files it names.
 
 #### Acceptance Decision
 
