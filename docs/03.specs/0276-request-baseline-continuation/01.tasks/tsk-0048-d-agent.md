@@ -1,6 +1,6 @@
 ---
 title: "D-AGENT Claude Code and Codex Access Task"
-version: "0.9.0"
+version: "0.10.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -320,6 +320,10 @@ Earlier the same day, from this session with random fake credentials, all three 
 
 The owner ended the Codex subscription and put Codex on hold. The three Windows Codex rows (`codex-a`) are DEFERRED by the owner and are not counted as failures; the Linux Codex rows passed earlier the same day (E27) and stand. The `codex-a` and `codex-b` gate credentials stay as issued (expiry 2027-03-06); revoking them is the owner's choice when the hold becomes a retirement. The only open direct rows are the three Windows Claude Code rows (`claude-a`); the four n8n rows stay deferred.
 
+###### v20 native rows: Windows .22 Claude Code (2026-12-12)
+
+The owner ran Windows Claude Code with the `claude-a` files already on B (`C:\Users\hy\.config\hy-home\agent-credentials\`, sizes 57, 64 and 64 bytes as recorded in E15), the helper copied from A and the public HOME root CA. Gate lines for `consumer=claude-a`: SearXNG 200 `SUCCEEDED`, 50 results (`248617c7…`); Firecrawl scrape 200 (`9a0104f1…`); Crawl4AI 200 `SUCCEEDED` (`224788ba…`, from the gate log because the helper read the diagnostic ID from headers only, fixed in #1658); Firecrawl crawl 403 `POLICY_DENIED` (`9d79a194…`). The direct rows close at nine PASS and three DEFERRED (Windows Codex, owner hold); the four n8n rows stay deferred.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -370,6 +374,7 @@ The owner ended the Codex subscription and put Codex on hold. The three Windows 
 | E26 | AC-0063 | W62 | observation | Owner answer in this session, 2026-12-11 KST; n8n CLI import | n8n | `import:workflow` of `agent-gateway.json`; `SELECT id, active FROM workflow_entity` | 0 | PASS | Gateway imported inactive; four agent Header Auth credentials deferred by the owner; n8n rows DEFERRED until a caller and the machine origin exist | true | - |
 | E27 | AC-0063 | W62 | observation | Linux .13, 2026-12-12 13:18:51–13:18:59 KST; owner-run Codex session, consumer `codex-b`, public fixtures, no cloud | `scripts/operations/agent-service-call.py` with `--ca-file`; gate logs | `searxng search`; `firecrawl scrape`; `crawl4ai crawl`; `firecrawl crawl` | 0 | PASS | Three OK 200 and one 403 `POLICY_DENIED`, each matched to its gate line; unauthenticated 401 at all three gates | true | - |
 | E28 | AC-0063 | W62 | observation | Owner decision in this session, 2026-12-12 KST | n/a | Owner decision | 0 | PASS | Codex held (subscription ended); Windows Codex rows DEFERRED; Linux Codex E27 stands; credentials unchanged | true | - |
+| E29 | AC-0063 | W62 | observation | Windows .22, 2026-12-12 14:15:02–14:15:33 KST; owner-run Claude Code session, consumer `claude-a`, public fixtures, no cloud | `agent-service-call.py` with `--ca-file`; gate logs | `searxng search`; `firecrawl scrape`; `crawl4ai crawl`; `firecrawl crawl` | 0 | PASS | Three OK 200 and one 403 `POLICY_DENIED`, each matched to its gate line; direct rows 9 PASS, 3 DEFERRED | true | - |
 
 ##### Resolution Links
 

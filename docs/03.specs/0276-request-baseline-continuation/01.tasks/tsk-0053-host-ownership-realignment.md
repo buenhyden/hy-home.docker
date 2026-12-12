@@ -1,6 +1,6 @@
 ---
 title: "Host Ownership Realignment Task"
-version: "0.9.4"
+version: "0.10.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -139,6 +139,10 @@ Read-only check at 00:48 KST on `main` `e7c11ba47` (pipeline behaviour equal to 
 - Producer source move (C): Hermes and A; shared-file pin, release, CI and consumer switch in `hermes-producer-plugin`.
 - Wiki: Wiki owner; W-DATA, W-INDEX, W-OPS contracts received (corrected 2026-12-10, v4 §8: all three are `NOT_RECEIVED` in TSK-0049; the 10 registered resources are null and nothing is issued before each contract's files, revision, digest and model probe arrive).
 
+###### Gateway pin: blog-data dev 593d511855 (2026-12-12)
+
+blog-data asked for its next Gateway release after the 2026-12-12 reconciliation window and supplied the inputs: release commit `593d5118550d3ba24f75aca168d89ebbc7b5e4d7` on `dev` (regression at `1ded0599a2`: ingestion 109 of 110 pass, one Linux-only fsync skip, mail 4 of 4; blog-data SPEC-0174-TSK-0001 EV-0007, EV-0008), no delivery-cursor change, schema 7 unchanged with no migration, and image-only rollback to `b964d3142e` provided the Gmail flow is stopped first (the old image refuses `mail` with 400; stored mail rows stay unsigned and unexported; Capture stays off). The owner approved deployment "as soon as ready". The image was built on this host from a clean detached checkout (`status --porcelain` empty; `ingestion-v1.schema.json` SHA-256 `95b8646e…a738f` as given) with the release Dockerfile and its own dockerignore: `hy-home/blog-ingestion:593d5118550d3ba24f75aca168d89ebbc7b5e4d7`, image `sha256:128e2b4fa89b…` (24 min under heavy host I/O). The pin moves in Compose, the tech-stack registry, the wiring test, the interface-policy revision and the Gateway ledger row; the ledger re-binds only the Compose hashes, as for `b964d3142e`. The recreate is a separate owner-approved step after an online backup with `integrity_check` ok.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -199,6 +203,7 @@ Read-only check at 00:48 KST on `main` `e7c11ba47` (pipeline behaviour equal to 
 | E40 | AC-0061 | W60 | automated | Same branch, new promtool cases against the `origin/main` rule file | promtool from the cached Prometheus image `sha256:5ce7540c3c00` | `promtool test rules` of `hermes-pipeline-alerts.test.yml` | 1 | FAIL | RED: the 26 h rule misses the four new firing points (67 m stale-but-signalling, 67 m absent, 100 m before resume, 6 m never-existed) | true | - |
 | E41 | AC-0061 | W60 | automated | Same branch after the rule change | promtool from the cached Prometheus image `sha256:5ce7540c3c00` | `promtool test rules` of `hermes-pipeline-alerts.test.yml` | 0 | PASS | `BlogReceiverRunStale` (`[1h]`, `> 3600`, `for: 5m`) is silent for healthy 15-minute runs (also with a receiver clock 2 minutes ahead), silent at 59 m and while pending, firing at 67 m when runs keep signalling an old success time and when samples stop, resolved by a new completed run, and firing after 5 m with no series ever (no start-up grace). Static only: Prometheus is not reloaded, so the running rule is still 26 h and 30 m (runtime NOT_RUN) | true | E40 |
 | E42 | AC-0061 | W60 | automated | Same branch after the rule change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_blog_receiver_signal` | 0 | PASS | GREEN: Stale reads `[1h]`, `> 3600` and `for: 5m` with no 26; `BlogReceiverRunFailed` keeps `[26h]` and `for: 5m` | true | E39 |
+| E43 | AC-0061 | W60 | automated | Branch `feat/gateway-593d511855`; local build on Linux .13, 2026-12-12 14:06–14:32 KST | git, docker build, Python 3.12 (.venv) unittest | clean checkout and schema hash; `docker build -f .github/docker/ingestion.Dockerfile`; `tests.validation.test_service_wiring_contracts`, `test_service_runtime_compatibility`; supply-chain suite; `check-interface-policy`; `validate-docker-compose.sh` | 0 | PASS | Image `sha256:128e2b4fa89b…`; 39 OK; supply-chain 127 OK; policy 0 violations; Compose valid | true | - |
 
 ##### Resolution Links
 
