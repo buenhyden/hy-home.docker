@@ -1419,6 +1419,7 @@ def validate_registry(
         if len(shared_contract) == 1:
             continue
         findings.append(RegistryFinding("profile-type-duplicate", "profiles", name))
+    frozen_profiles = _frozen_profiles(raw.get("common"))
     for left_offset, (left_index, left) in enumerate(profile_entries):
         left_id = left.get("id")
         left_pattern = left.get("path_pattern")
@@ -1440,6 +1441,13 @@ def validate_registry(
             if _declares_provider_binding(left) or _declares_provider_binding(right):
                 # A provider-owned binding is a narrower runtime-owned surface
                 # inside a generic document route; its runtime owner resolves it.
+                continue
+            if left_id in frozen_profiles or right_id in frozen_profiles:
+                # A02B: a pre-P17 profile owns only the enumerated documents of
+                # folder_identity_contract; classify_path routes those to it
+                # and every other path to the current profile.
+                continue
+            if _literal_name_wins(left_pattern, right_pattern):
                 continue
             if any(
                 _path_patterns_overlap(a, b)
@@ -3318,6 +3326,34 @@ def profile_path_patterns(profile: Mapping[str, object]) -> tuple[str, ...]:
     )
 
 
+def _frozen_profiles(common: object) -> frozenset[str]:
+    """A02B: profiles that own only the enumerated pre-P17 documents."""
+
+    contract = (
+        common.get("folder_identity_contract") if isinstance(common, Mapping) else None
+    )
+    if not isinstance(contract, Mapping):
+        return frozenset()
+    return frozenset(contract.get("pre_p17_profiles", ()))
+
+
+def _frozen_paths(common: object) -> frozenset[str]:
+    contract = (
+        common.get("folder_identity_contract") if isinstance(common, Mapping) else None
+    )
+    if not isinstance(contract, Mapping):
+        return frozenset()
+    return frozenset(contract.get("pre_p17_exceptions", ()))
+
+
+def _literal_name_wins(left: str, right: str) -> bool:
+    """A literal file name beats a `{slug}` route in the same folder."""
+
+    if left.rsplit("/", 1)[0] != right.rsplit("/", 1)[0]:
+        return False
+    return ("{slug}" in left) != ("{slug}" in right)
+
+
 def classify_path(
     path: str | pathlib.PurePosixPath,
     registry: DocumentRegistry | None = None,
@@ -3342,6 +3378,22 @@ def classify_path(
         )
     ]
     specific = [item for item in matches if item not in FALLBACK_PROFILE_IDS]
+    if len(specific) > 1:
+        frozen = _frozen_profiles(active.common)
+        if frozen & set(specific):
+            listed = normalized in _frozen_paths(active.common)
+            specific = [item for item in specific if (item in frozen) == listed]
+    if len(specific) > 1:
+        literal = [
+            item
+            for item in specific
+            if any(
+                "{slug}" not in pattern and path_matches_pattern(normalized, pattern)
+                for pattern in profile_path_patterns(active.profiles[item])
+            )
+        ]
+        if len(literal) == 1:
+            return literal[0]
     if len(specific) > 1:
         # Same rule the overlap validation already applies: a provider-owned
         # binding is a narrower runtime-owned surface inside a generic document

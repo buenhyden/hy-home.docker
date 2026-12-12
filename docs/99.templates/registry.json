@@ -5569,7 +5569,7 @@
       "type": "governance/workspace-project",
       "language": "en",
       "frontmatter_policy": "required",
-      "path_pattern": "docs/00.workspace/01.project/ws-prj-{number:4}-{slug}.md",
+      "path_pattern": "docs/00.workspace/01.project/{number:4}-{slug}.md",
       "artifact_id_pattern": "WS-PRJ-{number:4}",
       "identity_relation": "direct",
       "template_id": "governance/workspace-project",
@@ -5605,7 +5605,7 @@
       "type": "governance/workspace-glossary",
       "language": "en",
       "frontmatter_policy": "required",
-      "path_pattern": "docs/00.workspace/01.project/ws-prj-glossary-{number:4}.md",
+      "path_pattern": "docs/00.workspace/01.project/{number:4}-glossary.md",
       "artifact_id_pattern": "WS-PRJ-{number:4}",
       "identity_relation": "direct",
       "template_id": "governance/workspace-glossary",
@@ -5641,7 +5641,7 @@
       "type": "governance/workspace-architecture-description",
       "language": "en",
       "frontmatter_policy": "required",
-      "path_pattern": "docs/00.workspace/02.architecture/01.descriptions/ws-ad-{number:4}-{slug}.md",
+      "path_pattern": "docs/00.workspace/02.architecture/01.descriptions/{number:4}-{slug}.md",
       "artifact_id_pattern": "WS-AD-{number:4}",
       "identity_relation": "direct",
       "template_id": "governance/workspace-architecture-description",
@@ -5679,7 +5679,7 @@
       "type": "governance/workspace-architecture-decision",
       "language": "en",
       "frontmatter_policy": "required",
-      "path_pattern": "docs/00.workspace/02.architecture/02.decisions/ws-adr-{number:4}-{slug}.md",
+      "path_pattern": "docs/00.workspace/02.architecture/02.decisions/{number:4}-{slug}.md",
       "artifact_id_pattern": "WS-ADR-{number:4}",
       "identity_relation": "direct",
       "template_id": "governance/workspace-architecture-decision",
@@ -5716,7 +5716,7 @@
       "type": "governance/workspace-process-policy",
       "language": "en",
       "frontmatter_policy": "required",
-      "path_pattern": "docs/00.workspace/03.process/ws-prc-{number:4}-{slug}.md",
+      "path_pattern": "docs/00.workspace/03.process/{number:4}-{slug}.md",
       "artifact_id_pattern": "WS-PRC-{number:4}",
       "identity_relation": "direct",
       "template_id": "governance/workspace-process-policy",
@@ -5752,7 +5752,7 @@
       "type": "governance/workspace-quality-standard",
       "language": "en",
       "frontmatter_policy": "required",
-      "path_pattern": "docs/00.workspace/04.quality/ws-qua-{number:4}-{slug}.md",
+      "path_pattern": "docs/00.workspace/04.quality/{number:4}-{slug}.md",
       "artifact_id_pattern": "WS-QUA-{number:4}",
       "identity_relation": "direct",
       "template_id": "governance/workspace-quality-standard",
@@ -5788,7 +5788,7 @@
       "type": "governance/workspace-environment-spec",
       "language": "en",
       "frontmatter_policy": "required",
-      "path_pattern": "docs/00.workspace/05.environment/ws-env-{number:4}-{slug}.md",
+      "path_pattern": "docs/00.workspace/05.environment/{number:4}-{slug}.md",
       "artifact_id_pattern": "WS-ENV-{number:4}",
       "identity_relation": "direct",
       "template_id": "governance/workspace-environment-spec",
@@ -5825,7 +5825,7 @@
       "type": "governance/workspace-maintenance-guide",
       "language": "en",
       "frontmatter_policy": "required",
-      "path_pattern": "docs/00.workspace/06.maintenance/ws-mnt-{number:4}-{slug}.md",
+      "path_pattern": "docs/00.workspace/06.maintenance/{number:4}-{slug}.md",
       "artifact_id_pattern": "WS-MNT-{number:4}",
       "identity_relation": "direct",
       "template_id": "governance/workspace-maintenance-guide",
@@ -5862,7 +5862,7 @@
       "type": "sdlc/product-architecture-description",
       "language": "en",
       "frontmatter_policy": "required",
-      "path_pattern": "docs/02.architecture/01.descriptions/prod-ad-{number:4}-{slug}.md",
+      "path_pattern": "docs/02.architecture/01.descriptions/{number:4}-{slug}.md",
       "artifact_id_pattern": "PROD-AD-{number:4}",
       "identity_relation": "direct",
       "template_id": "sdlc/product-architecture-description",
@@ -5903,7 +5903,7 @@
       "type": "sdlc/product-architecture-decision",
       "language": "en",
       "frontmatter_policy": "required",
-      "path_pattern": "docs/02.architecture/02.decisions/prod-adr-{number:4}-{slug}.md",
+      "path_pattern": "docs/02.architecture/02.decisions/{number:4}-{slug}.md",
       "artifact_id_pattern": "PROD-ADR-{number:4}",
       "identity_relation": "direct",
       "template_id": "sdlc/product-architecture-decision",
@@ -8867,7 +8867,7 @@
         "TERM-PROFILE",
         "TERM-REGISTRY"
       ],
-      "applicability": "Applies to every new file the ws-project-doc profile owns: docs/00.workspace/01.project/ws-prj-{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "applicability": "Applies to every new file the ws-project-doc profile owns: docs/00.workspace/01.project/{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
       "relationships": [
         "The folder identity contract binds docs/00.workspace/01.project/ to the WS-PRJ- prefix; external basis: Diátaxis (Explanation and Reference)."
       ],
@@ -8924,7 +8924,7 @@
         "TERM-PROFILE",
         "TERM-REGISTRY"
       ],
-      "applicability": "Applies to every new file the ws-glossary profile owns: docs/00.workspace/01.project/ws-prj-glossary-{number:4}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "applicability": "Applies to every new file the ws-glossary profile owns: docs/00.workspace/01.project/{number:4}-glossary.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
       "relationships": [
         "The folder identity contract binds docs/00.workspace/01.project/ to the WS-PRJ- prefix; external basis: Diátaxis (Reference)."
       ],
@@ -8981,7 +8981,7 @@
         "TERM-PROFILE",
         "TERM-REGISTRY"
       ],
-      "applicability": "Applies to every new file the ws-architecture-description profile owns: docs/00.workspace/02.architecture/01.descriptions/ws-ad-{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "applicability": "Applies to every new file the ws-architecture-description profile owns: docs/00.workspace/02.architecture/01.descriptions/{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
       "relationships": [
         "The folder identity contract binds docs/00.workspace/02.architecture/01.descriptions/ to the WS-AD- prefix; external basis: ISO/IEC/IEEE 42010 and arc42."
       ],
@@ -9038,7 +9038,7 @@
         "TERM-PROFILE",
         "TERM-REGISTRY"
       ],
-      "applicability": "Applies to every new file the ws-architecture-decision profile owns: docs/00.workspace/02.architecture/02.decisions/ws-adr-{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "applicability": "Applies to every new file the ws-architecture-decision profile owns: docs/00.workspace/02.architecture/02.decisions/{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
       "relationships": [
         "The folder identity contract binds docs/00.workspace/02.architecture/02.decisions/ to the WS-ADR- prefix; external basis: MADR."
       ],
@@ -9095,7 +9095,7 @@
         "TERM-PROFILE",
         "TERM-REGISTRY"
       ],
-      "applicability": "Applies to every new file the ws-process-policy profile owns: docs/00.workspace/03.process/ws-prc-{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "applicability": "Applies to every new file the ws-process-policy profile owns: docs/00.workspace/03.process/{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
       "relationships": [
         "The folder identity contract binds docs/00.workspace/03.process/ to the WS-PRC- prefix; external basis: Diátaxis (How-to) and the policy rule table."
       ],
@@ -9152,7 +9152,7 @@
         "TERM-PROFILE",
         "TERM-REGISTRY"
       ],
-      "applicability": "Applies to every new file the ws-quality-standard profile owns: docs/00.workspace/04.quality/ws-qua-{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "applicability": "Applies to every new file the ws-quality-standard profile owns: docs/00.workspace/04.quality/{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
       "relationships": [
         "The folder identity contract binds docs/00.workspace/04.quality/ to the WS-QUA- prefix; external basis: ISO/IEC 25010."
       ],
@@ -9209,7 +9209,7 @@
         "TERM-PROFILE",
         "TERM-REGISTRY"
       ],
-      "applicability": "Applies to every new file the ws-environment-spec profile owns: docs/00.workspace/05.environment/ws-env-{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "applicability": "Applies to every new file the ws-environment-spec profile owns: docs/00.workspace/05.environment/{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
       "relationships": [
         "The folder identity contract binds docs/00.workspace/05.environment/ to the WS-ENV- prefix; external basis: Diátaxis (Reference)."
       ],
@@ -9266,7 +9266,7 @@
         "TERM-PROFILE",
         "TERM-REGISTRY"
       ],
-      "applicability": "Applies to every new file the ws-maintenance-guide profile owns: docs/00.workspace/06.maintenance/ws-mnt-{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "applicability": "Applies to every new file the ws-maintenance-guide profile owns: docs/00.workspace/06.maintenance/{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
       "relationships": [
         "The folder identity contract binds docs/00.workspace/06.maintenance/ to the WS-MNT- prefix; external basis: the Google SRE runbook practice."
       ],
@@ -9323,7 +9323,7 @@
         "TERM-PROFILE",
         "TERM-REGISTRY"
       ],
-      "applicability": "Applies to every new file the product-architecture-description profile owns: docs/02.architecture/01.descriptions/prod-ad-{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "applicability": "Applies to every new file the product-architecture-description profile owns: docs/02.architecture/01.descriptions/{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
       "relationships": [
         "The folder identity contract binds docs/02.architecture/01.descriptions/ to the PROD-AD- prefix; external basis: ISO/IEC/IEEE 42010 and arc42.",
         "A durable document never links this temporary document; target_persistent_owner names the durable owner its knowledge moves to before P17."
@@ -9382,7 +9382,7 @@
         "TERM-PROFILE",
         "TERM-REGISTRY"
       ],
-      "applicability": "Applies to every new file the product-architecture-decision profile owns: docs/02.architecture/02.decisions/prod-adr-{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "applicability": "Applies to every new file the product-architecture-decision profile owns: docs/02.architecture/02.decisions/{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
       "relationships": [
         "The folder identity contract binds docs/02.architecture/02.decisions/ to the PROD-ADR- prefix; external basis: MADR.",
         "A durable document never links this temporary document; target_persistent_owner names the durable owner its knowledge moves to before P17."

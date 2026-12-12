@@ -1408,23 +1408,23 @@ class A02bPayloadSectionTests(unittest.TestCase):
     """A02B check b: a document misses no required H4 of its kind."""
 
     PATHS: ClassVar[dict[str, str]] = {
-        "ws-project-doc": "docs/00.workspace/01.project/ws-prj-0001-identity.md",
-        "ws-glossary": "docs/00.workspace/01.project/ws-prj-glossary-0002.md",
+        "ws-project-doc": "docs/00.workspace/01.project/0001-identity.md",
+        "ws-glossary": "docs/00.workspace/01.project/0002-glossary.md",
         "ws-architecture-description": (
-            "docs/00.workspace/02.architecture/01.descriptions/ws-ad-0001-control.md"
+            "docs/00.workspace/02.architecture/01.descriptions/0001-control.md"
         ),
         "ws-architecture-decision": (
-            "docs/00.workspace/02.architecture/02.decisions/ws-adr-0001-choice.md"
+            "docs/00.workspace/02.architecture/02.decisions/0001-choice.md"
         ),
-        "ws-process-policy": "docs/00.workspace/03.process/ws-prc-0001-flow.md",
-        "ws-quality-standard": "docs/00.workspace/04.quality/ws-qua-0001-gates.md",
-        "ws-environment-spec": "docs/00.workspace/05.environment/ws-env-0001-host.md",
-        "ws-maintenance-guide": "docs/00.workspace/06.maintenance/ws-mnt-0001-ttl.md",
+        "ws-process-policy": "docs/00.workspace/03.process/0001-flow.md",
+        "ws-quality-standard": "docs/00.workspace/04.quality/0001-gates.md",
+        "ws-environment-spec": "docs/00.workspace/05.environment/0001-host.md",
+        "ws-maintenance-guide": "docs/00.workspace/06.maintenance/0001-ttl.md",
         "product-architecture-description": (
-            "docs/02.architecture/01.descriptions/prod-ad-0001-gateway.md"
+            "docs/02.architecture/01.descriptions/0001-gateway.md"
         ),
         "product-architecture-decision": (
-            "docs/02.architecture/02.decisions/prod-adr-0001-engine.md"
+            "docs/02.architecture/02.decisions/0001-engine.md"
         ),
     }
     PROSE = "This section states the fixture content in plain English prose. "

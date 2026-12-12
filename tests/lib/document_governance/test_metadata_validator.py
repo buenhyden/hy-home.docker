@@ -598,23 +598,23 @@ class FolderIdentityPrefixTests(_A02bRegistryCase):
     """A02B check a: a folder issues one artifact_id prefix."""
 
     NEW_DOCUMENTS: ClassVar[dict[str, str]] = {
-        "ws-project-doc": "docs/00.workspace/01.project/ws-prj-0001-identity.md",
-        "ws-glossary": "docs/00.workspace/01.project/ws-prj-glossary-0002.md",
+        "ws-project-doc": "docs/00.workspace/01.project/0001-identity.md",
+        "ws-glossary": "docs/00.workspace/01.project/0002-glossary.md",
         "ws-architecture-description": (
-            "docs/00.workspace/02.architecture/01.descriptions/ws-ad-0001-control.md"
+            "docs/00.workspace/02.architecture/01.descriptions/0001-control.md"
         ),
         "ws-architecture-decision": (
-            "docs/00.workspace/02.architecture/02.decisions/ws-adr-0001-choice.md"
+            "docs/00.workspace/02.architecture/02.decisions/0001-choice.md"
         ),
-        "ws-process-policy": "docs/00.workspace/03.process/ws-prc-0001-flow.md",
-        "ws-quality-standard": "docs/00.workspace/04.quality/ws-qua-0001-gates.md",
-        "ws-environment-spec": "docs/00.workspace/05.environment/ws-env-0001-host.md",
-        "ws-maintenance-guide": "docs/00.workspace/06.maintenance/ws-mnt-0001-ttl.md",
+        "ws-process-policy": "docs/00.workspace/03.process/0001-flow.md",
+        "ws-quality-standard": "docs/00.workspace/04.quality/0001-gates.md",
+        "ws-environment-spec": "docs/00.workspace/05.environment/0001-host.md",
+        "ws-maintenance-guide": "docs/00.workspace/06.maintenance/0001-ttl.md",
         "product-architecture-description": (
-            "docs/02.architecture/01.descriptions/prod-ad-0001-gateway.md"
+            "docs/02.architecture/01.descriptions/0001-gateway.md"
         ),
         "product-architecture-decision": (
-            "docs/02.architecture/02.decisions/prod-adr-0001-engine.md"
+            "docs/02.architecture/02.decisions/0001-engine.md"
         ),
     }
 
@@ -622,15 +622,15 @@ class FolderIdentityPrefixTests(_A02bRegistryCase):
         from scripts.lib.document_governance.registry import folder_identity_findings
 
         for path, artifact_id in (
-            ("docs/00.workspace/04.quality/ws-qua-0001-gates.md", "WS-PRC-0001"),
+            ("docs/00.workspace/04.quality/0001-gates.md", "WS-PRC-0001"),
             ("docs/00.workspace/04.quality/new-gates.md", None),
             (
-                "docs/00.workspace/02.architecture/02.decisions/ws-adr-0001-x.md",
+                "docs/00.workspace/02.architecture/02.decisions/0001-x.md",
                 "WS-AD-0001",
             ),
             # A legacy-shaped identity is no pass for an unlisted new file.
             ("docs/02.architecture/01.descriptions/0099-new.md", "AD-0099"),
-            ("docs/02.architecture/02.decisions/prod-adr-0001-x.md", "PROD-AD-0001"),
+            ("docs/02.architecture/02.decisions/0001-x.md", "PROD-AD-0001"),
         ):
             values = {} if artifact_id is None else {"artifact_id": artifact_id}
             with self.subTest(path=path):

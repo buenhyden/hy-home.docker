@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 # Object-name listings plus Requirement identity-bearing blobs, not patch text.
 # The six current name scans total less than 2 MiB and the historical
 # Requirement sources less than 3 MiB, so this is a real shared ceiling.
-MAX_GIT_OUTPUT_BYTES = 8 * 1024 * 1024
+MAX_GIT_OUTPUT_BYTES = 16 * 1024 * 1024
 # One pinned repository snapshot, not cumulative patch history. This remains a
 # separate ceiling because transition validation reads trusted predecessor
 # documents rather than the compact issued-identity history projection.
@@ -36,7 +36,12 @@ MAX_GIT_SCAN_SECONDS = 45
 MAX_IDENTITY_SOURCE_BYTES = 4 * 1024 * 1024
 IDENTITY_SOURCE_SUFFIXES = frozenset({".md", ".json", ".yaml", ".yml"})
 IDENTITY_SOURCE_PREFIXES = (
+    "docs/00.workspace/01.project/",
     "docs/00.workspace/02.architecture/",
+    "docs/00.workspace/03.process/",
+    "docs/00.workspace/04.quality/",
+    "docs/00.workspace/05.environment/",
+    "docs/00.workspace/06.maintenance/",
     "docs/01.requirements/",
     "docs/02.architecture/",
     "docs/03.specs/",
@@ -63,9 +68,12 @@ _UNISSUED_SPACE = {"high_water": 0, "next_number": 1, "reserved_history": []}
 # Tombstone IDs embed the retired identity and carry no number of their own,
 # and incident IDs (inc-YYYY-NNNN) are handled separately in _record.
 IDENTITY_PREFIX_SPACES = (
-    # A02B folder prefixes (package 6.1.0) inside the scanned Stage 02 roots;
-    # "WS-AD-" never prefixes "WS-ADR-". WS-PRJ/PRC/QUA/ENV/MNT folders are not
-    # Git-history scan roots (their policy history exceeds the scan bound).
+    # A02B folder prefixes (package 6.1.0); "WS-AD-" never prefixes "WS-ADR-".
+    ("WS-PRJ-", "ws-project", "docs/00.workspace/01.project/"),
+    ("WS-PRC-", "ws-process", "docs/00.workspace/03.process/"),
+    ("WS-QUA-", "ws-quality", "docs/00.workspace/04.quality/"),
+    ("WS-ENV-", "ws-environment", "docs/00.workspace/05.environment/"),
+    ("WS-MNT-", "ws-maintenance", "docs/00.workspace/06.maintenance/"),
     (
         "WS-AD-",
         "ws-architecture-description",
@@ -612,6 +620,11 @@ def _history_identity_group(path: str) -> tuple[str, bool] | None:
     ):
         return "docs/02.architecture/02.decisions/history.md", False
     for prefix in (
+        "docs/00.workspace/01.project/",
+        "docs/00.workspace/03.process/",
+        "docs/00.workspace/04.quality/",
+        "docs/00.workspace/05.environment/",
+        "docs/00.workspace/06.maintenance/",
         "docs/03.specs/",
         "docs/05.operations/",
         "docs/90.references/",

@@ -135,6 +135,35 @@ PRE_SEMVER_WIDENING_COMMIT = "57d327f12"
 
 
 class DocumentRegistryTests(unittest.TestCase):
+    def test_a02b_routes_use_the_nnnn_names_and_resolve_shared_folders(self) -> None:
+        # Owner naming rule: NNNN-kebab-case; a frozen pre-P17 document keeps
+        # its legacy profile, any other path takes the current profile, and a
+        # literal file name beats the generic {slug} route of its folder.
+        registry = load_registry()
+        frozen = registry.common["folder_identity_contract"]["pre_p17_exceptions"]
+        listed = next(
+            path for path in frozen if path.startswith("docs/02.architecture/02.")
+        )
+        self.assertEqual("adr", classify_path(listed, registry))
+        cases = {
+            "docs/02.architecture/02.decisions/0901-new-choice.md": (
+                "product-architecture-decision"
+            ),
+            "docs/02.architecture/01.descriptions/0901-new-view.md": (
+                "product-architecture-description"
+            ),
+            "docs/00.workspace/03.process/0001-flow.md": "ws-process-policy",
+            "docs/00.workspace/01.project/0001-identity.md": "ws-project-doc",
+            "docs/00.workspace/01.project/0002-glossary.md": "ws-glossary",
+        }
+        for path, profile in cases.items():
+            with self.subTest(path=path):
+                self.assertEqual(profile, classify_path(path, registry))
+        for profile in cases.values():
+            self.assertNotRegex(
+                registry.profiles[profile]["path_pattern"], r"/(ws|prod)-[a-z]+-"
+            )
+
     def test_section_forms_bind_each_common_heading_to_its_profile_form(
         self,
     ) -> None:
