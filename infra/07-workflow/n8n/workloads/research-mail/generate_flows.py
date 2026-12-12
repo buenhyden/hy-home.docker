@@ -167,6 +167,11 @@ def with_loop(nodes):
     return out
 
 
+def at(n, y):
+    n["position"][1] = y
+    return n
+
+
 def flow(wid, name, nodes, connections):
     return {
         "id": wid,
@@ -181,9 +186,20 @@ def flow(wid, name, nodes, connections):
 
 # --- Gmail label ingestion -------------------------------------------------
 
+# v20 G-GMAIL Part B (DEC-18/DEC-19). The one approved Gmail account, by a
+# reference name only (never an address); its credential is bound at import.
+ACCOUNT_REF = "research-mail-gmail"
+# Bumping it starts every label's scan again from the first page.
+CURSOR_POLICY = "g-gmail-b1:2d:p100"
+# A lease outlives the 300 s execution timeout plus one 20 s request, so no
+# node of a run still holding it can act after it lapses.
+LEASE_SECONDS = 360
+
 LABEL_QUERIES = r"""
 // Owner decision 2026-12-09: only mail the owner labels, one label per item kind.
 // No inbox-wide query and no backfill: the last two days, spam and trash excluded.
+// Each label is its own query and cursor: a labelIds array would mean AND.
+// The query has no per-run epoch, so a scan in progress resumes next run.
 const LABELS = {
   news: 'hy-ingest-news',
   devops: 'hy-ingest-devops',
@@ -191,34 +207,96 @@ const LABELS = {
   infrastructure: 'hy-ingest-infrastructure',
 };
 return Object.entries(LABELS).map(([kind, label]) => ({
-  json: { kind, q: `label:${label} newer_than:2d -in:spam -in:trash` },
+  json: { kind, q: `label:${label} newer_than:2d -in:spam -in:trash`, account_ref: '@ACCOUNT_REF@', policy: '@CURSOR_POLICY@' },
 }));
+""".replace("@ACCOUNT_REF@", ACCOUNT_REF).replace("@CURSOR_POLICY@", CURSOR_POLICY)
+
+LEASE_LABEL = r"""
+-- One lease per label and run; a label another run holds returns no row.
+-- The fingerprint binds the account reference and the exact query.
+SELECT $1::text AS kind, $2::text AS q, $3::text AS account_ref,
+       l.scan_generation, l.action, l.page_token
+FROM research_mail.gmail_cursor_lease(
+  $1, encode(sha256(convert_to('gmail-query:v1:' || $3 || ':' || $2, 'UTF8')), 'hex'),
+  $4, @LEASE_SECONDS@) l;
+""".replace("@LEASE_SECONDS@", str(LEASE_SECONDS))
+
+LISTS_TO_MAKE = r"""
+// At most one list call per label and run (four a run): a label with pending
+// IDs decides them first and lists nothing; its next token waits behind them.
+return $input.all().filter((i) => i.json.action === 'list');
 """
 
-PICK_MESSAGES = r"""
-// Candidates across the four labels, newest first per label, interleaved
-// round-robin so one label's already-processed mail never hides another
-// label's new mail (v18 G-GMAIL T02). The 10-a-run cap is applied only after
-// Unseen Only drops what the ledger already handled. A failed list stops the
-// run before anything is claimed; the next run repeats the same query.
-const queries = $('Label Queries').all();
-const perLabel = [];
-$input.all().forEach((item, i) => {
+CHECK_PAGE = r"""
+// One page per listed label. A pageToken Gmail refuses (400) resets that
+// label; any other failure stops the run before anything is saved or claimed,
+// so the cursor keeps its page and the lease lapses.
+const asked = $('Lists To Make').all();
+return $input.all().map((item, i) => {
+  const a = asked[i].json;
   const r = item.json;
+  const base = { kind: a.kind, scan_generation: a.scan_generation };
+  if (a.page_token && r.statusCode === 400) {
+    return { json: { ...base, ids: '', next_page_token: '', token_refused: true } };
+  }
   if (r.statusCode !== 200 || !r.body || typeof r.body !== 'object') {
     throw new Error(`GMAIL_LIST_FAILED ${r.statusCode ?? 'none'}`);
   }
   const ids = [];
   for (const m of r.body.messages ?? []) {
     if (typeof m?.id !== 'string' || !/^[0-9a-f]{8,32}$/.test(m.id)) throw new Error('GMAIL_LIST_INVALID');
-    ids.push({ kind: queries[i].json.kind, message_id: m.id });
+    if (!ids.includes(m.id)) ids.push(m.id);
   }
-  perLabel.push(ids);
+  const next = r.body.nextPageToken ?? '';
+  if (ids.length > 100 || typeof next !== 'string' || !/^[\x21-\x7e]{0,1024}$/.test(next)) {
+    throw new Error('GMAIL_LIST_INVALID');
+  }
+  return { json: { ...base, ids: ids.join(','), next_page_token: next, token_refused: false } };
 });
+"""
+
+SAVE_PAGE = r"""
+-- The page becomes the label's pending IDs before any is decided; a refused
+-- token ends the label's scan instead (RESET_TOKEN_EXPIRED).
+SELECT $1::text AS kind,
+       CASE WHEN $5::boolean
+         THEN (SELECT f.outcome FROM research_mail.gmail_cursor_finish($1, $2::bigint, true) f)
+         ELSE (SELECT s.pending::text FROM research_mail.gmail_cursor_save_page(
+                 $1, $2::bigint, string_to_array(NULLIF($3, ''), ','), NULLIF($4, '')) s)
+       END AS result;
+"""
+
+LOAD_PENDING = r"""
+-- The leased label's pending IDs in page order, minus what the ledger has
+-- already seen under either key (identity or legacy alias).
+SELECT x.kind, u.id AS message_id, $3::text AS account_ref
+FROM research_mail.gmail_label_cursor x
+CROSS JOIN LATERAL unnest(x.pending_ids) WITH ORDINALITY AS u(id, ord)
+WHERE x.kind = $1 AND x.scan_generation = $2::bigint AND x.lease_until > now()
+  AND NOT research_mail.gmail_seen($3, u.id)
+ORDER BY u.ord;
+"""
+
+PICK_MESSAGES = r"""
+// Unseen pending IDs across the four labels, page order per label, interleaved
+// round-robin so one label's backlog never hides another label's new mail
+// (v18 G-GMAIL T02). The first label rotates every 15-minute slot so the
+// labels share the run cap evenly. Take Ten applies the cap.
+const perLabel = new Map();
+for (const { json: r } of $input.all()) {
+  if (typeof r.message_id !== 'string' || !/^[0-9a-f]{8,32}$/.test(r.message_id)) throw new Error('GMAIL_LIST_INVALID');
+  if (!perLabel.has(r.kind)) perLabel.set(r.kind, []);
+  perLabel.get(r.kind).push({ kind: r.kind, message_id: r.message_id, account_ref: r.account_ref });
+}
+const lists = [...perLabel.values()];
+const t = Date.parse($('Every 15 Minutes').first().json.timestamp ?? '');
+const slot = Number.isFinite(t) ? Math.floor(t / 900000) : 0;
+const turn = lists.length ? slot % lists.length : 0;
+const order = [...lists.slice(turn), ...lists.slice(0, turn)];
 const out = [];
 const seen = new Set();
-for (let k = 0; perLabel.some((ids) => k < ids.length); k += 1) {
-  for (const ids of perLabel) {
+for (let k = 0; order.some((ids) => k < ids.length); k += 1) {
+  for (const ids of order) {
     const c = ids[k];
     if (c && !seen.has(c.message_id)) {
       seen.add(c.message_id);
@@ -227,17 +305,6 @@ for (let k = 0; perLabel.some((ids) => k < ids.length); k += 1) {
   }
 }
 return out;
-"""
-
-UNSEEN_ONLY = r"""
--- Keeps a candidate only when Claim Message could take it: new, released, or a
--- claim left by a run that died over an hour ago (the same condition).
-SELECT $1::text AS message_id, $2::text AS kind
-WHERE NOT EXISTS (
-  SELECT 1 FROM research_mail.gmail_ingest g
-  WHERE g.message_sha256 = encode(sha256(convert_to('gmail:' || $1, 'UTF8')), 'hex')
-    AND NOT (g.state = 'released' OR (g.state = 'claimed' AND g.updated_at < now() - interval '1 hour'))
-);
 """
 
 TAKE_TEN = r"""
@@ -254,9 +321,16 @@ return $input.all().slice(0, Math.min(10, fit));
 CLAIM_MESSAGE = r"""
 -- New message, or one released after a transient Gmail failure, or a claim
 -- left by a run that died over an hour ago. Anything else is already handled.
-INSERT INTO research_mail.gmail_ingest AS g (message_sha256, kind, state)
-VALUES (encode(sha256(convert_to('gmail:' || $1, 'UTF8')), 'hex'), $2, 'claimed')
-ON CONFLICT (message_sha256) DO UPDATE SET state = 'claimed', reason = NULL, updated_at = now()
+-- The row key stays the legacy SHA-256('gmail:' || ID), so rows and aliases
+-- from before DEC-19 still dedupe and nothing is resent under a new key; the
+-- claim also records the account and its identity key (DEC-19).
+INSERT INTO research_mail.gmail_ingest AS g (message_sha256, kind, state, account_ref, identity_sha256)
+SELECT encode(sha256(convert_to('gmail:' || $1, 'UTF8')), 'hex'), $2, 'claimed', $3,
+       research_mail.gmail_identity($3, $1)
+WHERE NOT research_mail.gmail_seen($3, $1)
+ON CONFLICT (message_sha256) DO UPDATE SET state = 'claimed', reason = NULL, updated_at = now(),
+  account_ref = COALESCE(g.account_ref, EXCLUDED.account_ref),
+  identity_sha256 = COALESCE(g.identity_sha256, EXCLUDED.identity_sha256)
   WHERE g.state = 'released' OR (g.state = 'claimed' AND g.updated_at < now() - interval '1 hour')
 RETURNING g.message_sha256, g.kind, $1::text AS message_id;
 """
@@ -270,18 +344,24 @@ return $input.all().filter((i) =>
 NORMALIZE_MAIL = r"""
 // Mail is untrusted data. Attachments are never downloaded (owner decision
 // 2026-12-09): only their count is kept. No address, header or body leaves
-// this node except the subject, the plain text, the first public https URL
+// this node except the subject, the cleaned text, the first public https URL
 // and the sender, which the next node hashes and drops.
 const claims = $('Claimed Only').all();
 const MAX_BODY = 32768;
 const MAX_SIZE = 1048576;
+// base64url characters decoded per message (about 1 MiB of bytes).
+const MAX_B64 = 1400000;
+const WINDOW_MS = 2 * 86400000;
 const b64 = (s) => {
   const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
   return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
 };
 const header = (h, n) => (h ?? []).find((x) => typeof x?.name === 'string' && x.name.toLowerCase() === n)?.value;
+// Images (tracking pixels included) go with every other tag; URLs in them
+// are never fetched.
 const htmlText = (s) => s
   .replace(/<(script|style|head|title)\b[\s\S]*?<\/\1\s*>/gi, ' ')
+  .replace(/<img\b[^>]*>/gi, ' ')
   .replace(/<br\s*\/?>|<\/(p|div|li|tr|h[1-6])\s*>/gi, '\n')
   .replace(/<[^>]*>/g, ' ')
   .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
@@ -293,6 +373,17 @@ const clean = (s) => s
   .replace(/ *\n */g, '\n')
   .replace(/\n{3,}/g, '\n\n')
   .trim();
+// v20 G-GMAIL T03: the trailing signature (RFC 3676 "-- " line), URL query
+// strings and fragments, email addresses and phone numbers are removed.
+const scrub = (s) => {
+  let t = s.replace(/\r\n?/g, '\n');
+  const sig = t.lastIndexOf('\n-- \n');
+  if (sig >= 0) t = t.slice(0, sig);
+  return redact(t.replace(/(https?:\/\/[^\s<>"'?#]+)[?#][^\s<>"']*/g, '$1'));
+};
+const redact = (s) => s
+  .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g, '[email]')
+  .replace(/(?<![\w+])(?:\+\d{1,3}[ .-]?)?(?:\(\d{2,4}\)[ .-]?|\d{2,4}[ .-])\d{3,4}[ .-]\d{4}(?!\w)/g, '[phone]');
 const LOCAL = /(^|\.)(localhost|local|internal|arpa|home|lan|corp|intranet)$/i;
 const publicUrl = (u) => {
   try {
@@ -303,11 +394,19 @@ const publicUrl = (u) => {
     return false;
   }
 };
+// A part with a filename, a Content-Disposition of attachment or only an
+// attachmentId is never the body. A text part Gmail moved behind an
+// attachmentId (a large body) is counted as detached: it is not downloaded.
 const walk = (p, acc) => {
   if (!p) return acc;
-  if (p.filename) acc.attachments += 1;
-  else if (p.mimeType === 'text/plain' && p.body?.data) acc.plain.push(p.body.data);
-  else if (p.mimeType === 'text/html' && p.body?.data) acc.html.push(p.body.data);
+  if (p.filename || /^\s*attachment\b/i.test(String(header(p.headers, 'content-disposition') ?? ''))) {
+    acc.attachments += 1;
+    return acc;
+  }
+  const text = p.mimeType === 'text/plain' ? acc.plain : p.mimeType === 'text/html' ? acc.html : null;
+  if (text && typeof p.body?.data === 'string' && p.body.data) text.push(p.body.data);
+  else if (text && p.body?.attachmentId) acc.detached += 1;
+  else if (p.body?.attachmentId) acc.attachments += 1;
   for (const c of p.parts ?? []) walk(c, acc);
   return acc;
 };
@@ -322,15 +421,23 @@ return $input.all().map((item, i) => {
   if (r.statusCode !== 200 || !r.body || typeof r.body !== 'object') return stop('reject', `gmail_${r.statusCode}`);
   const m = r.body;
   if (m.id !== claim.message_id) return stop('reject', 'gmail_id_mismatch');
+  // The two-day window is checked again now, before any body is read: an ID
+  // from an older page may have aged out since it was listed.
+  const at = new Date(Number(m.internalDate));
+  if (Number.isNaN(at.getTime())) return stop('reject', 'no_date');
+  if (at.getTime() < Date.now() - WINDOW_MS) return stop('reject', 'EXPIRED_OUT_OF_WINDOW');
   if (!(m.sizeEstimate <= MAX_SIZE)) return stop('reject', 'too_large');
-  const acc = walk(m.payload, { plain: [], html: [], attachments: 0 });
+  const acc = walk(m.payload, { plain: [], html: [], attachments: 0, detached: 0 });
+  const parts = acc.plain.length ? acc.plain : acc.html;
+  if (!parts.length) return stop('reject', acc.detached || acc.attachments ? 'HELD_BODY_INSUFFICIENT' : 'empty');
+  if (parts.reduce((n, d) => n + d.length, 0) > MAX_B64) return stop('reject', 'too_large');
   let text;
   try {
-    text = acc.plain.length ? acc.plain.map(b64).join('\n') : acc.html.map(b64).map(htmlText).join('\n');
+    text = acc.plain.length ? parts.map(b64).join('\n') : parts.map(b64).map(htmlText).join('\n');
   } catch {
     return stop('reject', 'undecodable');
   }
-  text = clean(text);
+  text = clean(scrub(text));
   if (!text) return stop('reject', 'empty');
   if (text.length > MAX_BODY) return stop('reject', 'body_too_large');
   const from = String(header(m.payload?.headers, 'from') ?? '');
@@ -352,9 +459,7 @@ return $input.all().map((item, i) => {
   const aligned = clauses[0].toLowerCase() === 'mx.google.com' && !!dm && dm[1].toLowerCase() === domain;
   const self = Array.isArray(m.labelIds) && m.labelIds.includes('SENT');
   if (!aligned && !self) return stop('reject', 'sender_unauthenticated');
-  const at = new Date(Number(m.internalDate));
-  if (Number.isNaN(at.getTime())) return stop('reject', 'no_date');
-  const title = clean(String(header(m.payload?.headers, 'subject') ?? '')).slice(0, 300) || '(no subject)';
+  const title = clean(redact(String(header(m.payload?.headers, 'subject') ?? ''))).slice(0, 300) || '(no subject)';
   const url = (text.match(/https:\/\/[^\s<>"')\]]+/g) ?? []).find(publicUrl) ?? null;
   return {
     json: {
@@ -464,13 +569,45 @@ return $input.all().map((item, i) => {
     state = 'unknown';
     reason = `gateway_${code ?? 'no_response'}`;
   }
-  return { json: { message_sha256: sent[i].json.message_sha256, state, reason, ingestion_id: id } };
+  // The submitted source_text hash (exact UTF-8) is the row's content hash.
+  const content = sent[i].json.payload?.source_sha256 ?? '';
+  return { json: { message_sha256: sent[i].json.message_sha256, state, reason, ingestion_id: id, content_sha256: content } };
 });
+"""
+
+# v20 G-GMAIL Part B fence: done and finish check the scan generation, not the
+# lease. Only these two nodes call them for a decided ID, and both act only
+# while this run's lease is live, so a close after finish (lease cleared) or
+# after the lease lapsed changes nothing; a newer lease has a new generation.
+SETTLE_PENDING = r"""
+-- Every pending ID the ledger now holds as seen (processed, rejected, expired
+-- or unknown) is done; released or untaken IDs stay pending for the next run.
+WITH s AS MATERIALIZED (
+  SELECT x.kind, x.scan_generation, u.id
+  FROM research_mail.gmail_label_cursor x
+  CROSS JOIN LATERAL unnest(x.pending_ids) AS u(id)
+  WHERE x.kind = $1 AND x.scan_generation = $2::bigint AND x.lease_until > now()
+    AND research_mail.gmail_seen($3, u.id)
+)
+SELECT $1::text AS kind, $2::text AS scan_generation, count(d.pending) AS settled
+FROM s CROSS JOIN LATERAL research_mail.gmail_cursor_done(s.kind, s.scan_generation, s.id) d;
+"""
+
+FINISH_LABEL = r"""
+-- COMPLETE only when no ID is pending and no page is left; a cap, the time
+-- budget or a released ID leaves DEFERRED_WITH_CURSOR.
+SELECT $1::text AS kind,
+       CASE WHEN EXISTS (
+         SELECT 1 FROM research_mail.gmail_label_cursor x
+         WHERE x.kind = $1 AND x.scan_generation = $2::bigint AND x.lease_until > now())
+       THEN (SELECT f.outcome FROM research_mail.gmail_cursor_finish($1, $2::bigint, false) f)
+       ELSE 'NOT_LEASED' END AS outcome;
 """
 
 RECORD_RESULT = r"""
 UPDATE research_mail.gmail_ingest
-SET state = $2, reason = NULLIF($3, ''), ingestion_id = NULLIF($4, '')::uuid, updated_at = now()
+SET state = $2, reason = NULLIF($3, ''), ingestion_id = NULLIF($4, '')::uuid,
+    content_sha256 = COALESCE(NULLIF($5, ''), content_sha256), updated_at = now()
 WHERE message_sha256 = $1 AND state = 'admitted'
 RETURNING message_sha256, state;
 """
@@ -484,19 +621,50 @@ g_nodes = [
         {"rule": {"interval": [{"field": "minutes", "minutesInterval": 15}]}},
     ),
     code("Label Queries", 200, LABEL_QUERIES),
-    http(
-        "List Labeled",
+    sql(
+        "Lease Label",
+        300,
+        LEASE_LABEL,
+        "={{ $json.kind }},{{ $json.q }},{{ $json.account_ref }},{{ $json.policy }}",
+    ),
+    # Execution order v1 runs Lease Label's three branches one after another,
+    # top to bottom: save the listed pages, decide, then settle and finish.
+    at(code("Lists To Make", 400, LISTS_TO_MAKE), -300),
+    at(
+        http(
+            "List Page",
+            500,
+            "GET",
+            "=" + GMAIL + "?q={{ encodeURIComponent($json.q) }}&maxResults=100"
+            "{{ $json.page_token ? '&pageToken=' + encodeURIComponent($json.page_token) : '' }}",
+            "google",
+        ),
+        -300,
+    ),
+    at(code("Check Page", 600, CHECK_PAGE), -300),
+    at(
+        sql(
+            "Save Page",
+            700,
+            SAVE_PAGE,
+            "={{ $json.kind }},{{ $json.scan_generation }},{{ $json.ids }},"
+            "{{ $json.next_page_token }},{{ $json.token_refused }}",
+        ),
+        -300,
+    ),
+    sql(
+        "Load Pending",
         400,
-        "GET",
-        GMAIL,
-        "google",
-        query=[("q", "={{ $json.q }}"), ("maxResults", "100")],
+        LOAD_PENDING,
+        "={{ $json.kind }},{{ $json.scan_generation }},{{ $json.account_ref }}",
     ),
     code("Pick Messages", 600, PICK_MESSAGES),
-    sql("Unseen Only", 600, UNSEEN_ONLY, "={{ $json.message_id }},{{ $json.kind }}"),
     code("Take Ten", 700, TAKE_TEN),
     sql(
-        "Claim Message", 800, CLAIM_MESSAGE, "={{ $json.message_id }},{{ $json.kind }}"
+        "Claim Message",
+        800,
+        CLAIM_MESSAGE,
+        "={{ $json.message_id }},{{ $json.kind }},{{ $json.account_ref }}",
     ),
     code("Claimed Only", 1000, CLAIMED_ONLY),
     http(
@@ -549,16 +717,44 @@ g_nodes = [
         "Record Result",
         3000,
         RECORD_RESULT,
-        "={{ $json.message_sha256 }},{{ $json.state }},{{ $json.reason }},{{ $json.ingestion_id }}",
+        "={{ $json.message_sha256 }},{{ $json.state }},{{ $json.reason }},"
+        "{{ $json.ingestion_id }},{{ $json.content_sha256 }}",
+    ),
+    at(
+        sql(
+            "Settle Pending",
+            400,
+            SETTLE_PENDING,
+            "={{ $json.kind }},{{ $json.scan_generation }},{{ $json.account_ref }}",
+        ),
+        300,
+    ),
+    at(
+        sql(
+            "Finish Label",
+            600,
+            FINISH_LABEL,
+            "={{ $json.kind }},{{ $json.scan_generation }}",
+        ),
+        300,
     ),
 ]
 g_conn = chain(
     {},
     "Every 15 Minutes",
     "Label Queries",
-    "List Labeled",
+    "Lease Label",
+    "Lists To Make",
+    "List Page",
+    "Check Page",
+    "Save Page",
+)
+chain(g_conn, "Lease Label", "Load Pending")
+chain(g_conn, "Lease Label", "Settle Pending", "Finish Label")
+chain(
+    g_conn,
+    "Load Pending",
     "Pick Messages",
-    "Unseen Only",
     "Take Ten",
     "Claim Message",
     "Claimed Only",
@@ -595,13 +791,24 @@ ADVANCE_CURSOR = r"""
 UPDATE research_mail.email_channel c
 SET last_seq = GREATEST(c.last_seq, COALESCE(
       (SELECT min(l.delivery_seq) - 1 FROM research_mail.delivery_ledger l
-        WHERE l.channel = 'email' AND l.state IN ('claimed', 'deferred') AND l.delivery_seq > c.last_seq),
+        WHERE l.channel = 'email' AND l.delivery_seq > c.last_seq
+          AND (l.state = 'claimed'
+            OR (l.state = 'deferred' AND (l.next_attempt_at IS NULL OR l.next_attempt_at <= now())))),
       (SELECT max(l.delivery_seq) FROM research_mail.delivery_ledger l
         WHERE l.channel = 'email' AND l.generation = c.generation),
       c.last_seq)),
     updated_at = now()
 WHERE c.channel = 'email' AND c.enabled
-RETURNING c.last_seq;
+RETURNING c.last_seq, c.activated_at,
+  -- Deferred rows the cursor already passed (a future retry no longer holds
+  -- it, so ten waiting rows cannot fill the first Gateway page and hide newer
+  -- reports) come back from the ledger once due, at most 5 a run (v4 §4.2).
+  (SELECT COALESCE(json_agg(json_build_object('report_id', d.report_id::text,
+      'delivery_seq', d.delivery_seq, 'job_id', d.job_id) ORDER BY d.delivery_seq), '[]'::json)
+   FROM (SELECT d0.report_id, d0.delivery_seq, d0.job_id FROM research_mail.delivery_ledger d0
+         WHERE d0.channel = 'email' AND d0.state = 'deferred' AND d0.next_attempt_at <= now()
+           AND d0.delivery_seq <= c.last_seq
+         ORDER BY d0.delivery_seq LIMIT 5) d) AS due_rows;
 """
 
 CHANNEL_ENABLED = r"""
@@ -615,13 +822,22 @@ const r = $input.first().json;
 if (r.statusCode === 503) return [];
 if (r.statusCode !== 200 || !Array.isArray(r.body?.items)) throw new Error(`DELIVERY_LIST_FAILED ${r.statusCode ?? 'none'}`);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-return r.body.items.map((d) => {
+const listed = r.body.items.map((d) => {
   if (!UUID.test(d?.report_id ?? '') || !Number.isSafeInteger(d.delivery_seq) || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(d.job_id ?? '')
     || typeof d.acknowledged_at !== 'string' || Number.isNaN(Date.parse(d.acknowledged_at))) {
     throw new Error('DELIVERY_ITEM_INVALID');
   }
   return { json: { report_id: d.report_id, delivery_seq: d.delivery_seq, job_id: d.job_id, acknowledged_at: d.acknowledged_at } };
 });
+// Due deferred rows behind the cursor, from the ledger. They were claimed
+// after activation, so the activation time keeps them out of backfill; the
+// Gateway recheck before any send still decides whether they may be sent.
+const cur = $('Advance Cursor').first().json;
+const seen = new Set(listed.map((i) => i.json.report_id));
+const due = (Array.isArray(cur.due_rows) ? cur.due_rows : []).filter((d) =>
+  UUID.test(d?.report_id ?? '') && Number.isSafeInteger(d.delivery_seq) && typeof d.job_id === 'string' && !seen.has(d.report_id));
+return [...listed, ...due.map((d) => ({ json: { report_id: d.report_id, delivery_seq: d.delivery_seq, job_id: d.job_id,
+  acknowledged_at: new Date(cur.activated_at).toISOString() } }))];
 """
 
 CLAIM_DELIVERY = r"""
@@ -697,17 +913,26 @@ return $input.all().map((item, i) => {
     return { json: { report_id: reportId, action: 'deferred', reason: `recheck_${r.statusCode ?? 'no_response'}` } };
   }
   const label = JOBS[d.job_id] ?? '연구';
-  const items = d.items.filter((x) => typeof x?.title === 'string').slice(0, 50);
-  const subject = `[${label}] ${d.report_date} 연구 보고서 ${items.length}건`;
+  // Count contract (v4 §4.1): every valid item is counted; the message says how
+  // many are shown and how many were left out by the 50-item cap (and, for
+  // Telegram, the 4,096-character limit) or excluded for an empty title.
+  const valid = d.items.filter((x) => typeof x?.title === 'string' && x.title.trim() !== '');
+  const excluded = d.items.length - valid.length;
+  const items = valid.slice(0, 50);
+  const capped = valid.length - items.length;
+  const subject = `[${label}] ${d.report_date} 연구 보고서 ${valid.length}건`;
+  const note = [capped ? `${capped}건 생략(상한 50)` : '', excluded ? `${excluded}건 제외(제목 없음)` : ''].filter(Boolean).join(', ');
   const text = [
     `${label} 연구 보고서 (${d.report_date})`,
     '',
     ...items.map((x) => `- ${x.title}${httpsUrl(x.source_url) ? `\n  ${x.source_url}` : ''}`),
+    ...(note ? ['', `전체 ${valid.length}건 중 ${items.length}건 표시: ${note}`] : []),
   ].join('\n');
   const html = `<p>${esc(label)} 연구 보고서 (${esc(d.report_date)})</p><ul>${items
     .map((x) => `<li>${esc(x.title)}${httpsUrl(x.source_url) ? `<br>${esc(x.source_url)}` : ''}</li>`)
-    .join('')}</ul>`;
-  return { json: { report_id: reportId, generation, action: 'send', subject, text, html } };
+    .join('')}</ul>${note ? `<p>전체 ${valid.length}건 중 ${items.length}건 표시: ${esc(note)}</p>` : ''}`;
+  return { json: { report_id: reportId, generation, action: 'send', subject, text, html,
+    items_total: d.items.length, items_valid: valid.length, items_shown: items.length, items_excluded: excluded, items_omitted: capped } };
 });
 """
 
@@ -729,6 +954,11 @@ MARK_SENDING = r"""
 -- or, if it committed first, this statement sees it. Without
 -- the lock a statement waiting on the ledger row lock of an overlapping run
 -- kept its older view of the channel and passed a hold that had committed.
+-- Account budget (v20 E-EMAIL stage 2): general mail sends from the same Gmail
+-- account, so the row goes to `sending` only when general_mail.admit_research
+-- admits one more message under the shared account lock, which is held until
+-- this statement commits. Otherwise this run's own row is deferred
+-- (account_budget) for 30 minutes and no row is returned: no provider call.
 WITH c AS (
   SELECT generation, from_address, fallback_enabled FROM research_mail.email_channel
   WHERE channel = 'email' AND enabled FOR SHARE
@@ -736,15 +966,28 @@ WITH c AS (
   SELECT d.job_id, d.to_address FROM research_mail.email_destination d
   JOIN research_mail.delivery_ledger l0 ON l0.job_id = d.job_id
   WHERE l0.channel = 'email' AND l0.report_id = $1::uuid AND d.enabled FOR SHARE OF d
+), own AS (
+  SELECT l.report_id, l.job_id FROM research_mail.delivery_ledger l, dst d, c
+  WHERE l.channel = 'email' AND l.report_id = $1::uuid AND l.state = 'claimed'
+    AND d.job_id = l.job_id
+    AND l.generation = $3::bigint AND l.generation = c.generation
+  FOR UPDATE OF l
+), adm AS (
+  SELECT own.report_id, own.job_id, general_mail.admit_research(c.from_address) AS ok FROM own, c
+), held AS (
+  UPDATE research_mail.delivery_ledger l
+  SET state = 'deferred', reason = 'account_budget',
+      next_attempt_at = now() + interval '30 minutes', updated_at = now()
+  FROM adm
+  WHERE NOT adm.ok AND l.channel = 'email' AND l.report_id = adm.report_id AND l.state = 'claimed'
 )
 UPDATE research_mail.delivery_ledger l
 SET state = 'sending', attempts = l.attempts + 1, content_sha256 = $2,
     destination_sha256 = encode(sha256(convert_to(d.to_address, 'UTF8')), 'hex'),
     intent_at = now(), updated_at = now()
-FROM dst d, c
-WHERE l.channel = 'email' AND l.report_id = $1::uuid AND l.state = 'claimed'
-  AND d.job_id = l.job_id
-  AND l.generation = $3::bigint AND l.generation = c.generation
+FROM dst d, c, adm
+WHERE adm.ok AND l.channel = 'email' AND l.report_id = adm.report_id AND l.state = 'claimed'
+  AND d.job_id = adm.job_id
 RETURNING l.report_id::text AS report_id, l.attempts, d.to_address, c.from_address, c.fallback_enabled, l.generation;
 """
 
@@ -797,7 +1040,7 @@ return $input.all().map((item) => {
     reason = FALLBACK ? 'fallback_smtp_unknown' : 'smtp_unknown';
   }
   const next = !FALLBACK && reason === 'smtp_definite' && m.fallback_enabled === true ? 'fallback' : 'record';
-  return { json: { ...(next === 'fallback' ? m : {}), report_id: m.report_id, state, reason, next, receipt, retry_after: '' } };
+  return { json: { ...(next === 'fallback' ? m : {}), report_id: m.report_id, generation: m.generation, state, reason, next, receipt, retry_after: '' } };
 });
 """
 
@@ -812,6 +1055,9 @@ SET state = $2, reason = NULLIF($3, ''), sent_at = CASE WHEN $2 = 'sent' THEN no
     next_attempt_at = CASE WHEN $2 = 'deferred' THEN now() + make_interval(secs => COALESCE(NULLIF($5, '')::integer, 0)) END,
     updated_at = now()
 WHERE channel = 'email' AND report_id = $1::uuid AND state = 'sending'
+  -- Only the run that moved the row to sending records it: after a restore a
+  -- late answer of an older-generation run cannot land on a newer run's row.
+  AND generation = $6::bigint
 RETURNING report_id::text AS report_id, state;
 """
 EMAIL_RECORD_SEND = RECORD_SEND.replace(
@@ -972,7 +1218,7 @@ d_nodes = [
         "Record Send",
         4000,
         EMAIL_RECORD_SEND,
-        "={{ $json.report_id }},{{ $json.state }},{{ $json.reason }},{{ $json.receipt || '' }},{{ $json.retry_after || '' }}",
+        "={{ $json.report_id }},{{ $json.state }},{{ $json.reason }},{{ $json.receipt || '' }},{{ $json.retry_after || '' }},{{ $json.generation }}",
     ),
 ]
 d_conn = chain(
@@ -1026,19 +1272,31 @@ def tg(query):
 
 
 TG_DECIDE = DECIDE_SEND.replace(
-    """  const text = [
+    """  const note = [capped ? `${capped}건 생략(상한 50)` : '', excluded ? `${excluded}건 제외(제목 없음)` : ''].filter(Boolean).join(', ');
+  const text = [
     `${label} 연구 보고서 (${d.report_date})`,
     '',
     ...items.map((x) => `- ${x.title}${httpsUrl(x.source_url) ? `\\n  ${x.source_url}` : ''}`),
+    ...(note ? ['', `전체 ${valid.length}건 중 ${items.length}건 표시: ${note}`] : []),
   ].join('\\n');""",
-    """  // Telegram takes 4,096 characters: keep whole lines and say how many were left out.
+    """  // Telegram takes 4,096 characters: keep whole lines and say exactly how many
+  // valid items are shown and how many the cap or the length left out.
   const head = [`${esc(label)} 연구 보고서 (${esc(d.report_date)})`, ''];
   // n8n sends Markdown when parse_mode is empty, which breaks on '_' or '*' in a
   // title; HTML with &, < and > escaped is exact.
   const lines = items.map((x) => `- ${esc(x.title)}${httpsUrl(x.source_url) ? `\\n  ${esc(x.source_url)}` : ''}`);
+  const tail = (k) => {
+    const omitted = capped + (lines.length - k);
+    const parts = [omitted ? `${omitted}건 생략` : '', excluded ? `${excluded}건 제외(제목 없음)` : ''].filter(Boolean);
+    return parts.length ? ['', `전체 ${valid.length}건 중 ${k}건 표시: ${parts.join(', ')}`] : [];
+  };
   let kept = lines.length;
-  while (kept > 0 && [...head, ...lines.slice(0, kept), '… 외 000건'].join('\\n').length > 4000) kept -= 1;
-  const text = [...head, ...lines.slice(0, kept), ...(kept < lines.length ? [`… 외 ${lines.length - kept}건`] : [])].join('\\n');""",
+  while (kept > 0 && [...head, ...lines.slice(0, kept), ...tail(kept)].join('\\n').length > 4000) kept -= 1;
+  const note = tail(kept).join('');
+  const text = [...head, ...lines.slice(0, kept), ...tail(kept)].join('\\n');""",
+).replace(
+    "items_shown: items.length, items_excluded: excluded, items_omitted: capped",
+    "items_shown: kept, items_excluded: excluded, items_omitted: capped + (lines.length - kept)",
 )
 assert TG_DECIDE != DECIDE_SEND
 
@@ -1063,7 +1321,7 @@ FROM dst d, c
 WHERE l.channel = 'telegram' AND l.report_id = $1::uuid AND l.state = 'claimed'
   AND d.job_id = l.job_id
   AND l.generation = $3::bigint AND l.generation = c.generation
-RETURNING l.report_id::text AS report_id, l.attempts, l.job_id, d.chat_id;
+RETURNING l.report_id::text AS report_id, l.attempts, l.job_id, d.chat_id, l.generation;
 """
 
 TG_JOIN = r"""
@@ -1074,7 +1332,7 @@ const render = new Map($('Hash Content').all().map((i) => [i.json.report_id, i.j
 return $input.all().filter((i) => UUID.test(i.json.report_id ?? '') && Number.isInteger(i.json.attempts) && i.json.attempts >= 1).map((i) => {
   const m = render.get(i.json.report_id);
   if (!m) throw new Error('DELIVERY_RENDER_MISSING');
-  return { json: { report_id: m.report_id, text: m.text, chat_id: i.json.chat_id, job_id: i.json.job_id, attempts: i.json.attempts } };
+  return { json: { report_id: m.report_id, text: m.text, chat_id: i.json.chat_id, job_id: i.json.job_id, attempts: i.json.attempts, generation: i.json.generation } };
 });
 """
 
@@ -1103,10 +1361,11 @@ return $input.all().map((item) => {
     // not an attempt failure; without a usable N a conservative 600 s is used
     // and marked estimated. Never sooner than Telegram asked.
     const n = Number((e.match(/retry after (\d+)/i) ?? [])[1]);
-    const known = Number.isInteger(n) && n > 0 && n <= 2592000;
+    // A known positive wait is kept as given (never shortened to the estimate).
+    const known = Number.isInteger(n) && n > 0;
     state = 'deferred';
     reason = known ? 'telegram_429' : 'telegram_429_estimated';
-    retryAfter = String(known ? n : 600);
+    retryAfter = String(known ? Math.min(n, 2147483647) : 600);
   } else if (/Bad Request|Unauthorized|Forbidden|Not Found|chat not found|bot was blocked|\b40[0134]\b/i.test(e)) {
     state = 'failed';
     reason = 'telegram_refused';
@@ -1117,13 +1376,13 @@ return $input.all().map((item) => {
     state = 'unknown';
     reason = 'telegram_unknown';
   }
-  return { json: { report_id: m.report_id, state, reason, receipt, retry_after: retryAfter } };
+  return { json: { report_id: m.report_id, generation: m.generation, state, reason, receipt, retry_after: retryAfter } };
 });
 """
 
 TG_NO_BOT = r"""
 // A destination for a job that has no bot node: recorded, never sent.
-return $input.all().map((i) => ({ json: { report_id: i.json.report_id, state: 'failed', reason: 'no_bot_for_job' } }));
+return $input.all().map((i) => ({ json: { report_id: i.json.report_id, generation: i.json.generation, state: 'failed', reason: 'no_bot_for_job' } }));
 """
 
 
@@ -1258,7 +1517,7 @@ t_nodes = [
         "Record Send",
         3200,
         tg(TG_RECORD_SEND),
-        "={{ $json.report_id }},{{ $json.state }},{{ $json.reason }},{{ $json.receipt || '' }},{{ $json.retry_after || '' }}",
+        "={{ $json.report_id }},{{ $json.state }},{{ $json.reason }},{{ $json.receipt || '' }},{{ $json.retry_after || '' }},{{ $json.generation }}",
     ),
 ]
 t_conn = chain(

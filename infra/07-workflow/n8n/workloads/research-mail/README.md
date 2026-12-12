@@ -1,13 +1,13 @@
 ---
 title: "연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송"
-version: "1.12.0"
+version: "1.16.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-10"
+updated: "2026-12-11"
 ---
 
 # 연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송
@@ -62,10 +62,13 @@ updated: "2026-12-10"
 ###### Structure
 <!-- core-payload-level:4 -->
 
-- [`gmail-ingestion.json`](gmail-ingestion.json): Gmail 라벨 수집 흐름(19 node, `active:false`). 라벨마다 최근 2일 메일 최대 100개를 목록으로 받아 라벨을 번갈아 섞고(round-robin), 원장이 이미 처리한 메일을 먼저 빼고(`Unseen Only`, Claim과 같은 조건) 남은 신규만 회차당 최대 10개, 300초 실행 예산 안에 들어가는 만큼(메일당 40초, 270초 전) claim합니다. 처리된 상위 메일이나 한 라벨의 메일이 다른 라벨의 신규 메일을 가리지 않습니다(v18 G-GMAIL). 라벨당 2일 안에 100개를 넘는 메일은 범위 밖이며 이 경우 오래된 쪽은 읽지 않습니다.
+- [`gmail-ingestion.json`](gmail-ingestion.json): Gmail 라벨 수집 흐름(25 node, `active:false`). 라벨을 번갈아 섞고(round-robin, 15분 회차마다 첫 라벨을 바꿈) 원장이 이미 본 메일을 먼저 빼며 남은 신규만 회차당 최대 10개, 300초 실행 예산 안에 들어가는 만큼(메일당 40초, 270초 전) claim합니다(v18 G-GMAIL).
+  2026-12-11(v20 G-GMAIL Part B): 라벨마다 `gmail_cursor_lease`로 cursor를 빌리고(360초, 실행 제한 300초보다 김), pending ID가 있으면 그것부터 정하고, 없을 때만 저장된 `pageToken`으로 한 페이지(100개)를 받아 `gmail_cursor_save_page`로 저장합니다. 목록 호출은 라벨당 회차 1번(최대 4번)입니다. 원장이 본 ID(처리·거절·만료·결과 불명)는 `Settle Pending`이 `gmail_cursor_done`으로 지우고 `Finish Label`이 `gmail_cursor_finish`로 끝냅니다. 상한·시간·`released`로 남은 ID가 있으면 `DEFERRED_WITH_CURSOR`이고, Gmail이 거절한 token(400)은 `RESET_TOKEN_EXPIRED`로 첫 페이지부터 다시 읽습니다. 조회 fingerprint는 계정 참조(`research-mail-gmail`, 주소 아님)와 정확한 query만 묶고 회차 시각을 넣지 않아 진행 중인 스캔이 이어집니다. `internalDate`가 지금부터 2일보다 오래된 ID는 본문을 읽기 전에 `EXPIRED_OUT_OF_WINDOW`로 거절합니다. 닫는 두 node는 이 회차의 lease가 살아 있을 때만 움직여서, finish 뒤나 lease 만료 뒤의 늦은 닫기는 cursor를 바꾸지 않습니다(`NOT_LEASED`).
 - [`research-email-delivery.json`](research-email-delivery.json): 보고서 이메일 발송 흐름(23 node, `active:false`).
-- [`research-telegram-delivery.json`](research-telegram-delivery.json): job별 Telegram 발송 흐름(24 node, `active:false`). 이메일과 같은 원장·자체 커서(`telegram_channel`)·job별 chat(`telegram_destination`)을 쓰고, job마다 그 job의 bot node로만 보냅니다(뉴스·DevOps·사업 아이디어, bot 자격은 import 때 연결). `parse_mode`는 HTML이고 제목·URL의 `&`·`<`·`>`를 escape합니다(n8n은 비워 두면 Markdown을 강제해 `_`·`*`가 든 제목이 거절됩니다). 4,096자 안에서 줄 단위로 자릅니다. ok → `sent`(영수증 `telegram:<message_id>`), 400·401·403·404 → `failed`, 429 → `deferred`이고 Telegram이 알려 준 `retry after N`초를 `next_attempt_at`에 저장(값이 없으면 600초, 사유 `telegram_429_estimated`; 시도 실패로 세지 않음), 연결 전 실패 → `deferred`(3회째 `failed`), timeout·5xx·연결 끊김 → `unknown`(자동 재발송 없음). `migrate_to_chat_id`가 와도 허용 chat을 자동으로 바꾸지 않고(400 → `failed`), `allow_paid_broadcast`는 보내지 않습니다. 한 채널의 실패는 다른 채널의 행을 건드리지 않습니다.
+  2026-12-11(v20 E-EMAIL 2단계): `Mark Sending`은 일반 메일과 같은 계정 잠금·예산(`general_mail.admit_research`, 예산 행이 없으면 이동 86,400초 50건)이 허락할 때만 `sending`으로 바꾸고, 아니면 제공자 호출 없이 `deferred`(`account_budget`, 30분 뒤)로 둡니다. 그래서 같은 데이터베이스에 `general-mail/ledger.sql`이 먼저 적용돼 있어야 합니다.
+- [`research-telegram-delivery.json`](research-telegram-delivery.json): job별 Telegram 발송 흐름(24 node, `active:false`). 이메일과 같은 원장·자체 커서(`telegram_channel`)·job별 chat(`telegram_destination`)을 쓰고, job마다 그 job의 bot node로만 보냅니다(뉴스·DevOps·사업 아이디어, bot 자격은 import 때 연결). `parse_mode`는 HTML이고 제목·URL의 `&`·`<`·`>`를 escape합니다(n8n은 비워 두면 Markdown을 강제해 `_`·`*`가 든 제목이 거절됩니다). 4,096자 안에서 줄 단위로 자르고, 끝 줄에 `전체 N건 중 M건 표시: K건 생략, E건 제외(제목 없음)`을 정확한 수로 적습니다(이메일은 50건 상한에 같은 형식). ok → `sent`(영수증 `telegram:<message_id>`), 400·401·403·404 → `failed`, 429 → `deferred`이고 Telegram이 알려 준 `retry after N`초를 줄이지 않고 그대로 `next_attempt_at`에 저장(값이 없을 때만 600초, 사유 `telegram_429_estimated`; 시도 실패로 세지 않음), 연결 전 실패 → `deferred`(3회째 `failed`), timeout·5xx·연결 끊김 → `unknown`(자동 재발송 없음). `migrate_to_chat_id`가 와도 허용 chat을 자동으로 바꾸지 않고(400 → `failed`), `allow_paid_broadcast`는 보내지 않습니다. 한 채널의 실패는 다른 채널의 행을 건드리지 않습니다.
 - [`ledger.sql`](ledger.sql): mng-pg 전용 데이터베이스의 `research_mail` 스키마. 메시지는 `SHA-256('gmail:'||ID)`, 발신자 허용 목록은 소문자 주소의 SHA-256만 둡니다. 발송 원장의 `sent_at`은 제공자 **수락** 시각이고, `provider_receipt_ref`(`smtp:<messageId의 SHA-256>` 또는 `telegram:<message_id>`), `next_attempt_at`(deferred의 가장 이른 재시도), `delivery_confirmed_at`·`delivery_evidence_ref`(운영자 대사로만 기록하는 실제 도착)가 있습니다(v18 D-DELIVERY, 추가형 이행; 이전 행은 NULL로 둠).
+  2026-12-11(G-GMAIL A, DEC-18·DEC-19): 라벨별 페이지 cursor(`gmail_label_cursor`, lease·scan generation·pending page)와 계정+메시지 ID identity(기존 `gmail:` 키는 alias)·정제 본문 hash 열을 추가했습니다. Part B(v20)에서 생성기가 이 함수들을 씁니다. 행 키는 그대로 `SHA-256('gmail:'||ID)`이고, claim이 `account_ref`·`identity_sha256`을, Gateway 제출 결과 기록이 `content_sha256`(제출한 `source_text`의 정확한 UTF-8 SHA-256)을 채웁니다. 같은 identity의 본문만 바뀐 메일은 새 메일이 아닙니다.
 - [`generate_flows.py`](generate_flows.py): 세 JSON의 유일한 원본. JSON을 직접 고치지 않고 `python3 generate_flows.py`로 다시 만듭니다. 시험이 커밋된 JSON과 생성 결과의 바이트 일치를 확인합니다.
 - [`test_n8n_research_mail.py`](../../../../../tests/validation/test_n8n_research_mail.py): 정적 계약·Code node 로직·격리 시험.
 
@@ -86,7 +89,7 @@ updated: "2026-12-10"
 ###### Security Boundary
 <!-- core-payload-level:4 -->
 
-메일은 비신뢰 데이터입니다. From은 위조할 수 있으므로, 주소가 하나뿐이고 Gmail이 붙인 첫 `Authentication-Results`(`mx.google.com`)가 같은 도메인으로 `dmarc=pass`인 메일, 또는 이 계정이 직접 보낸 메일(`SENT`)만 허용 목록과 대조합니다. HTML의 script·style·head를 지우고 태그를 벗긴 평문만 씁니다. URL은 가져오지 않고, 사용자 정보·비표준 포트·IP·내부 도메인이 없는 첫 HTTPS URL만 출처로 둡니다. PostgreSQL 값은 모두 표현식마다 하나씩 묶는 bind 값이고, HTTP 요청은 고정 origin·20초 제한·redirect 없음·자동 재시도 없음입니다. Code node는 builtin·외부 module이 막힌 runner에서 돕니다.
+메일은 비신뢰 데이터입니다. From은 위조할 수 있으므로, 주소가 하나뿐이고 Gmail이 붙인 첫 `Authentication-Results`(`mx.google.com`)가 같은 도메인으로 `dmarc=pass`인 메일, 또는 이 계정이 직접 보낸 메일(`SENT`)만 허용 목록과 대조합니다. 본문은 text/plain을 먼저, 없으면 text/html에서 script·style·head·img(추적 pixel 포함)를 지우고 태그를 벗긴 평문만 씁니다. 파일 이름·`Content-Disposition: attachment`·attachmentId만 있는 파트는 본문이 아니며, 본문이 attachmentId 뒤에만 있으면 내려받지 않고 `HELD_BODY_INSUFFICIENT`로 거절합니다. 끝 서명(RFC 3676 구분 줄 "-- " 아래), URL의 query·fragment, 메일 주소, 전화번호를 지우고, base64url 해독은 메일당 1,400,000자, 정제 본문은 32,768자까지입니다. RAW 형식과 첨부 endpoint는 쓰지 않습니다. URL은 가져오지 않고, 사용자 정보·비표준 포트·IP·내부 도메인이 없는 첫 HTTPS URL만 출처로 둡니다. PostgreSQL 값은 모두 표현식마다 하나씩 묶는 bind 값이고, HTTP 요청은 고정 origin·20초 제한·redirect 없음·자동 재시도 없음입니다. Code node는 builtin·외부 module이 막힌 runner에서 돕니다.
 
 #### Usage
 
@@ -215,6 +218,8 @@ SELECT l.channel, l.report_id::text AS report_id, l.delivery_seq, l.intent_at FR
 ```sql
 UPDATE research_mail.delivery_ledger l SET state = 'unknown', reason = 'execution_timeout', updated_at = now() WHERE l.state = 'sending' AND l.intent_at < now() - interval '300 seconds' RETURNING l.channel, l.report_id::text AS report_id, l.state;
 ```
+
+다음 재시도가 미래인 `deferred` 행은 커서를 잡지 않으므로, 대기 행 10개가 Gateway 첫 페이지를 채워 새 보고서를 가리지 않습니다. 커서 뒤로 지나간 그런 행은 기한이 되면 원장에서 직접 회차당 최대 5건 다시 가져와 Gateway 재확인을 거칩니다. `Record Send`는 그 행을 `sending`으로 바꾼 실행의 generation일 때만 기록하므로, 복원 뒤 이전 세대 실행의 늦은 응답이 새 실행의 행을 덮어쓰지 않습니다.
 
 실제 도착은 자동으로 기록하지 않습니다. 운영자가 수신을 확인한 경우에만 그 근거 참조(본문·주소 없이)와 함께 적습니다.
 

@@ -1,6 +1,6 @@
 ---
 title: "D-OBS Search Observation Task"
-version: "0.2.18"
+version: "0.5.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-08"
+updated: "2026-12-11"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0044"
 parent_ids:
@@ -109,6 +109,20 @@ At its start during the W4 restart (2026-12-05 23:59:08Z) cAdvisor could not get
 
 The state classification is in the T01 table. Isolated restore (2026-12-06 03:35–03:36Z): a read-only `pg_dump` of NuQ schemas `nuq` and `firecrawl_gate` from `firecrawl-nuq-postgres` was restored with `--clean --if-exists` into a throwaway `obs-pg` from the same image `hyhome/firecrawl-nuq-postgres:2.11.162-local`, with no network. The restore took 5 s. Rows and content hashes are equal for `firecrawl_gate.jobs` (1), `firecrawl_gate.receipts` (1) and the four `nuq` queue tables (0). `cron.job` has the same 36 rows but different content, because the image init recreates the jobs under the restoring user. The first attempt raced the image's init script and stopped it; the rerun waited for "init process complete". Measured RPO/RTO on this data: restore 5 s for 38 MB; no schedule exists, so RPO is undefined until stage 2 sets one. The throwaway container and its volume were removed.
 
+###### v19 D-OBS (2026-12-11)
+
+v19 prompt 07, reusing the accepted surface (Gateway metrics E35/E36 of TSK-0053, Receiver signal E28/E30, the three Gateway rules). Two merged rules were not loaded (E30, E31):
+
+- Reload: before it, the live `BlogReceiverRunStale` still read `[1d2h]`, `> 26 * 3600`, `for: 30m`, and `BlogIngestionMetricsMissing` was not loaded. The checkout was `main` `0ab168b52` (clean, equal to origin) and promtool accepted the mounted file (25 rules). At 07:24:17 KST one `/-/reload` (owner decisions Q001/Q002 for the receiver rule, #1609 for the Gateway rule) loaded both: Stale now `[1h]`, `> 3600`, `for: 5m`, inactive while signals arrive every 15 minutes; `BlogIngestionMetricsMissing` inactive; `BlogReceiverRunFailed` unchanged (`[1d2h]`, `for: 5m`). A reload keeps the TSDB samples, so no window restarted. The receiver was not stopped to see the rule fire; the promtool cases of TSK-0053 E41 cover firing and resolving.
+- `HermesResearchJobsMissing` was already loaded and is firing correctly: the newest research outcome per job is business_ideas and devops `submitted` 2026-12-09 and news `submitted` 2026-12-04; nothing arrived from the 2026-12-10 and 2026-12-11 Windows runs. This is the natural-run gap of D-CLIENT and the Hermes owner, not a Docker fault.
+- Backup for AC-0058: tonight's `hyhome-backup` succeeded at 03:35:54 KST; Restic check found no errors over 26 snapshots; snapshot `aad7476f` holds `workflow/blog-ingestion/config.json`, `hermes-attester` and the staged exports, as `62443c72` did on 2026-12-09 (TSK-0053). The remaining condition below is therefore met; the owner decides AC-0058.
+- Backup counts for blog-data (B-CONTRACT-T04, Blog SPEC-0169 AC0004): the nightly step discards the Gateway's `backup` summary (stdout to `/dev/null`), so the same online backup was run once at 07:17 KST into a container tmpfs copy that was deleted: integrity ok, reports 91, candidates 646, attestations 90, exports ready 0, held 123, acknowledged 585, conflict 0. Keeping that summary in the nightly log is a small follow-up for the backup script owner.
+- v20 D-OBS T05 (2026-12-11): the nightly step now keeps that summary. The Gateway's `backup` writes its JSON to stderr, apart from the copy on stdout; on a sound copy the journal of `hyhome-backup.service` gets one line `blog-ingestion Gateway backup summary:` with the integer counts and `integrity=ok` only, and the staging file is removed. Exit codes and the dropped-copy rule are unchanged (E32). Remaining: the next nightly run shows the line in the journal (natural observation, 2026-12-12 03:30 KST or later).
+
+###### First nightly Gateway backup summary (2026-12-12)
+
+The 03:55 run (pgBackRest 03:55:37–03:55:55, completed) logged at 03:57:52 KST: `blog-ingestion Gateway backup summary: integrity=ok reports=91 candidates=646 captures=0 reviews=0 attestations=90 exports.ready=0 exports.held=123 exports.acknowledged=585 exports.conflict=0 acknowledged=585`, integers only. The remaining D-OBS item (first natural line) is closed; the line was passed to blog-data.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -157,6 +171,10 @@ The state classification is in the T01 table. Isolated restore (2026-12-06 03:35
 | E27 | AC-0058 | W57 | automated | Branch `fix/compose-start-blocked-reason` from `3fa8d0919`; owner approval "compose-start BLOCKED 이유 출력 수정 승인" after G1 returned a bare `BLOCKED` twice (16:4x KST, and 17:45 KST with k3d stopped); test written first and run RED | Python 3.12 (.venv) unittest, ruff, script manifest | `python -m unittest tests.lib.ops.test_compose_start` | 0 | PASS | `up` now prints `{"reason": <code>, "result": "BLOCKED"}`: a fixed lowercase code such as `cpus_budget_exceeded` is named, other text is reduced to the exception class. The G1 recreate stays pending until the reason is read | true | - |
 | E28 | AC-0058 | W57 | observation | HOME `main` `7d4b68546`, 2026-12-08 18:22 KST, owner ran the observation-selection recreate (G1) | `compose-start.py plan --selection HOME` and `up --plan`, `docker stop`/`docker start`, Prometheus query and rules APIs | owner: `docker stop dozzle kafbat-ui redisinsight storybook`, `plan`, `up`, `docker start` of the same four | 0 | PASS | `{"result": "STARTED"}`. Prometheus recreated 09:22:15Z with the overlay: `hyhome_expected_selection_info` present, `hyhome_expected_jobs_total` 39, `ObservationSelectionMissing` cleared; `HermesResearchNoResultToday`, `HermesAttesterFailing` and `HermesAttesterNotRunning` loaded; `HermesResearchNoResultToday` fires for `devops` and `news` (no result today, expected); `seaweedfs-buckets` exited 0 on `amazon/aws-cli:2.42.7`; the four UIs back up; only `flower` down, as for the last 2 days (profile not running on HOME). Earlier attempts were refused by `cpus_budget_exceeded` (E27 made it visible): HOME 6.6 + running outside the plan 1.6 + the fixed POL-0107 external allowance 2.0 = 10.2 of 10.0; stopping k3d did not help because the allowance is fixed. The four stopped UIs freed 0.25 | true | - |
 | E29 | AC-0058 | W57 | automated | Branch `feat/hermes-jobs-missing-alert` from `d0bd6396e`; owner "등에 대해 검토하고 진행한다" on the recommended job-set alert (the profile label waits for Hermes's attribute name); fixture cases written first and run RED | promtool (cached image), Prometheus query API | `python -m unittest tests.validation.test_compose_baseline_gates.ContainerThrottleAlertNativeTests`; the expression on live data | 0 | PASS | `HermesResearchJobsMissing` is silent while series of three jobs arrive within 26 hours and fires 30 minutes after one stops, or when none arrive. Live: 3, because each plugin send carries every job's stored series; stale values stay with `HermesResearchNoResultToday` | true | - |
+| E30 | AC-0058 | W57 | observation | HOME `main` `0ab168b52`, 2026-12-11 07:2x KST | Prometheus rules and runtime API, promtool in the container | `promtool check rules` of the mounted file; `POST /-/reload` at 07:24:17 KST; rules read before and after | 0 | PASS | Before: Stale `[1d2h]`/`30m`, Metrics Missing not loaded. After: `reloadConfigSuccess` true; Stale `[1h]`, `> 3600`, `for: 5m` inactive; Metrics Missing inactive; Failed unchanged; HermesResearchJobsMissing firing (no research outcome since 2026-12-09 08:12 KST) | true | - |
+| E31 | AC-0058 | W57 | observation | HOME, 2026-12-11 03:31–07:18 KST, read-only except one online backup into a deleted tmpfs copy | journalctl, the Gateway's `ingestion-gateway.mjs backup --config` | `journalctl -u hyhome-backup.service`; one `backup` into the container tmpfs | 0 | PASS | Backup success 03:35:54, Restic check no errors (26 snapshots), snapshot `aad7476f` with the Gateway config and Attester state; Gateway summary integrity ok, reports 91, attestations 90, exports held 123, acknowledged 585, ready 0, conflict 0 | true | - |
+| E32 | AC-0058 | W57 | automated | Branch `fix/v20-d-obs-backup-summary`; the Gateway block run in bash with a stubbed `docker` | Python 3.12 (.venv) unittest; bash | `python -m unittest tests.validation.test_service_runtime_compatibility` (RED before the change on `test_gateway_backup_keeps_only_a_sound_copy`, then GREEN); `bash -n hyhome-backup.sh`; `shellcheck` | 0 | PASS | RED: summary not logged. GREEN 27 tests: a sound copy logs `integrity=ok reports=91 exports.held=123`, a text field is never printed, failed, corrupt, empty and stopped cases keep their exit codes and log no summary, no summary file is left | true | - |
+| E33 | AC-0058 | W57 | observation | Linux .13, 2026-12-12 03:55–03:58 KST, read-only | journalctl | `journalctl --user` for `hyhome-backup`, grep `blog-ingestion Gateway backup summary` | 0 | PASS | One summary line, `integrity=ok`, integer counts only | true | - |
 
 ##### Resolution Links
 

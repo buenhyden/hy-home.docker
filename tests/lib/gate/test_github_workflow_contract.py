@@ -179,13 +179,19 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_p03_runner_boundaries",
                 "tests.validation.test_p03_runner_consumers",
                 "tests.validation.test_n8n_research_mail",
+                "tests.validation.test_n8n_gmail_cursor",
+                "tests.validation.test_n8n_general_mail",
                 "tests.validation.test_blog_receiver_signal",
+                "tests.validation.test_n8n_search_tools",
+                "tests.validation.test_n8n_agent_gateway",
                 "tests.validation.test_p03_runner_isolation",
             ],
             arguments[1:boundary],
         )
         optional = arguments[boundary + 1 : -1]
-        self.assertEqual(37, len(optional))
+        # D-N8N added the search-tools budget SQL and isolated import; D-AGENT
+        # its ledger SQL and isolated import (45).
+        self.assertEqual(45, len(optional))
         self.assertEqual(len(optional), len(set(optional)))
         self.assertTrue(
             all(scope.rsplit(".", 1)[0] in arguments[1:boundary] for scope in optional)
@@ -386,7 +392,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
         boundary = compose_arguments.index("--optional-runtime-skips")
         optional = compose_arguments[boundary + 1 : -1]
         self.assertNotIn(module, optional)
-        self.assertEqual(37, len(optional))
+        self.assertEqual(45, len(optional))
         # C07 (D-05): the wiki consumer tests left the Compose bundle for their
         # own leaf, required there with their native classes optional; C10 added
         # the isolated API-stub and runner classes (eight in all).
@@ -1198,7 +1204,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
             "actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97",
             security_steps[1]["uses"],
         )
-        self.assertEqual({"python-version": "3.14.10"}, security_steps[1]["with"])
+        self.assertEqual({"python-version": "3.14.11"}, security_steps[1]["with"])
         setup_uv = next(
             f"{action.action}@{action.sha}"
             for action in contract.actions
@@ -1234,7 +1240,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
         candidate_node = next(
             step for step in candidate_steps if step.get("name") == "Set up Node.js"
         )
-        self.assertEqual({"python-version": "3.14.10"}, candidate_python["with"])
+        self.assertEqual({"python-version": "3.14.11"}, candidate_python["with"])
         self.assertEqual(expected_uv_inputs, candidate_uv["with"])
         self.assertEqual(
             {"node-version": "26.13.1", "package-manager-cache": False},
@@ -2665,7 +2671,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
     def test_every_python_job_runs_the_one_exact_hosted_interpreter(self) -> None:
         # D-CI: each job that runs Python sets up the ci-quality pin first and
         # runs the resolved executable, never the runner's system Python.
-        target = "3.14.10"
+        target = "3.14.11"
         python_jobs = set()
         for document in self.module.load_workflows(ROOT):
             for job_id, job in document.data["jobs"].items():
@@ -2705,11 +2711,11 @@ class GithubWorkflowContractTests(unittest.TestCase):
         )
 
     def test_python_pin_drift_and_missing_setup_are_rejected(self) -> None:
-        pin = "          python-version: '3.14.10'\n"
+        pin = "          python-version: '3.14.11'\n"
         release = "publish-release.yml"
         for label, name, old, new, code in (
-            ("other-patch", "ci-quality.yml", pin, pin.replace("10", "9"), None),
-            ("range", release, pin, pin.replace("3.14.10", "3.x"), None),
+            ("other-patch", "ci-quality.yml", pin, pin.replace("11", "9"), None),
+            ("range", release, pin, pin.replace("3.14.11", "3.x"), None),
             (
                 "version-file",
                 release,

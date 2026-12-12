@@ -1,0 +1,634 @@
+"""General email contract (E-EMAIL, SPEC-0276 TSK-0046) on the real SQL.
+
+The submission, authorization, idempotency, account budget and result rules
+live in ``general-mail/ledger.sql``. The integration class loads it, after the
+research-mail ledger it reads for the shared account budget, into a throwaway
+PostgreSQL with no network; no SMTP server exists here.
+"""
+
+import json
+import pathlib
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+import uuid
+
+from tests.validation.test_n8n_research_mail import (
+    INTEGRATION,
+    RUNNER,
+    PgCase,
+    docker,
+    prepared,
+    psql_markers,
+)
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+WORKLOADS = ROOT / "infra/07-workflow/n8n/workloads"
+GM = WORKLOADS / "general-mail"
+SQL = GM / "ledger.sql"
+FLOW = GM / "general-mail-send.json"
+N8N_IMAGE = "hyhome/n8n:3.4.4-local"
+FUTURE = "2100-01-01T00:00:00Z"
+
+
+class ContractText(unittest.TestCase):
+    def test_functions_exist_and_no_real_address_is_committed(self):
+        text = SQL.read_text(encoding="utf-8")
+        for fn in (
+            "payload_hash",
+            "render",
+            "submit",
+            "account_used",
+            "admit_research",
+            "claim",
+            "record",
+        ):
+            self.assertIn(f"FUNCTION general_mail.{fn}(", text)
+        self.assertNotRegex(text, r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]")
+        self.assertIn("research_mail.delivery_ledger", text)
+
+
+def flow_node(name):
+    return next(
+        n
+        for n in json.loads(FLOW.read_text(encoding="utf-8"))["nodes"]
+        if n["name"] == name
+    )
+
+
+class SenderFlow(unittest.TestCase):
+    def test_committed_flow_is_the_generator_output(self):
+        with tempfile.TemporaryDirectory() as out:
+            subprocess.run(
+                [sys.executable, str(GM / "generate_flow.py"), out],
+                check=True,
+                capture_output=True,
+            )
+            self.assertEqual(
+                FLOW.read_bytes(), (pathlib.Path(out) / FLOW.name).read_bytes()
+            )
+
+    def test_inactive_bounded_text_only_single_recipient(self):
+        flow = json.loads(FLOW.read_text(encoding="utf-8"))
+        self.assertFalse(flow["active"])
+        self.assertEqual(300, flow["settings"]["executionTimeout"])
+        self.assertEqual("none", flow["settings"]["saveDataSuccessExecution"])
+        types = {n["type"] for n in flow["nodes"]}
+        self.assertEqual(
+            {
+                "n8n-nodes-base.scheduleTrigger",
+                "n8n-nodes-base.postgres",
+                "n8n-nodes-base.code",
+                "n8n-nodes-base.emailSend",
+            },
+            types,
+            "no Telegram, sub-workflow or HTTP node",
+        )
+        for n in flow["nodes"]:
+            self.assertNotIn("credentials", n, n["name"])
+        send = flow_node("Send Email")
+        p = send["parameters"]
+        self.assertEqual("text", p["emailFormat"])
+        self.assertEqual("={{ $json.to_address }}", p["toEmail"])
+        self.assertEqual(
+            {"appendAttribution": False, "allowUnauthorizedCerts": False},
+            p["options"],
+            "no CC/BCC/attachments; TLS verification kept",
+        )
+        self.assertFalse(send["retryOnFail"])
+        self.assertEqual("continueErrorOutput", send["onError"])
+        for name in ("Claim Request", "Record Result"):
+            self.assertIn("general_mail.", flow_node(name)["parameters"]["query"])
+
+    def classify(self, item):
+        res = subprocess.run(
+            [
+                "node",
+                "-e",
+                RUNNER,
+                flow_node("Classify Send")["parameters"]["jsCode"],
+                json.dumps(
+                    {
+                        "Claimed Request": [
+                            {"request_id": "r1", "generation": "7", "attempts": 1}
+                        ]
+                    }
+                ),
+                "0",
+            ],
+            # The shared RUNNER reads the items on stdin (one argument is
+            # capped at 128 KiB on Linux).
+            input=json.dumps([item]),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return json.loads(res.stdout)["ok"][0]
+
+    def test_classifier_keeps_unclear_answers_unknown(self):
+        ok = self.classify(
+            {"accepted": ["to@example.com"], "rejected": [], "messageId": "<m@x>"}
+        )
+        self.assertEqual(
+            ("sent", "<m@x>", "7"), (ok["state"], ok["receipt"], ok["generation"])
+        )
+        cases = {
+            "ETIMEDOUT": "unknown",
+            "Connection closed unexpectedly": "unknown",
+            "Greeting never received": "deferred",
+            "Invalid login: 535 5.7.8 rejected": "failed",
+            "550 5.1.1 no such user": "failed",
+            "421 4.7.0 try later": "deferred",
+        }
+        for error, state in cases.items():
+            with self.subTest(error=error):
+                self.assertEqual(state, self.classify({"error": error})["state"])
+        self.assertEqual(
+            "unknown",
+            self.classify({"accepted": ["to@example.com"], "rejected": []})["state"],
+            "accepted without a receipt is not recorded as sent",
+        )
+
+
+def submit(
+    key,
+    recipient="owner",
+    subject="Ops notice",
+    body="body",
+    approval="NULL",
+    producer="n8n-ops",
+    expires=FUTURE,
+    vars=None,
+    not_before="NULL",
+):
+    lit = lambda v, q: "NULL" if v is None else f"${q}${v}${q}$"  # noqa: E731
+    extra = "" if vars is None else f", '{json.dumps(vars)}'::jsonb"
+    return (
+        "SELECT coalesce(request_id::text, '-') || '|' || coalesce(state, '-') || '|' || outcome "
+        f"FROM general_mail.submit('{producer}', '{key}', 'ops-notice', '{recipient}', 'main', "
+        f"'ops-notice', 1, {lit(subject, 's')}, {lit(body, 'b')}, {not_before}, '{expires}', "
+        f"{approval}{extra});\n"
+    )
+
+
+SETUP = """
+INSERT INTO research_mail.email_channel (channel, enabled, last_seq, from_address, fallback_enabled, activated_at)
+  VALUES ('email', true, 0, 'from@example.com', false, '2026-01-01T00:00:00Z');
+INSERT INTO general_mail.recipient VALUES ('owner', 'to@example.com', true), ('other', 'other@example.com', true);
+INSERT INTO general_mail.sender_profile VALUES ('main', 'from@example.com', true);
+INSERT INTO general_mail.registration VALUES ('n8n-ops', 'ops-notice', 'owner', 'main', 'ops-notice', 1, true);
+INSERT INTO general_mail.producer_role VALUES ('postgres', 'n8n-ops');
+INSERT INTO general_mail.template VALUES ('ops-notice', 1, 'Ops notice', 'body', '{}');
+"""
+TEMPLATED = (
+    "UPDATE general_mail.template SET subject_template = 'Ops: {{service}}', "
+    "body_template = 'Service {{service}} is {{status}}.', allowed_vars = '{service,status}';\n"
+)
+VARS = {"service": "n8n", "status": "down"}
+
+
+@unittest.skipUnless(INTEGRATION, "HYHOME_INTEGRATION=1 runs throwaway containers")
+class GeneralMailSql(PgCase):
+    def load(self, name, extra=""):
+        script = (
+            "\\set ON_ERROR_STOP 1\n\\pset tuples_only on\n\\pset format unaligned\n"
+        )
+        script += (WORKLOADS / "research-mail/ledger.sql").read_text(encoding="utf-8")
+        script += SQL.read_text(encoding="utf-8")
+        script += SETUP + extra
+        return psql_markers(name, script)
+
+    def test_submit_authorization_idempotency_and_validation(self):
+        name = self.start_pg("gm-submit")
+        approval = str(uuid.uuid4())
+        approve = (
+            f"INSERT INTO general_mail.approval SELECT '{approval}', general_mail.payload_hash("
+            f"'n8n-ops', 'ops-notice', 'other', 'main', 'ops-notice', 1, 'Ops notice', 'body', NULL, "
+            f"'{FUTURE}'), 'owner', now() + interval '1 hour';\n"
+        )
+        res, out = self.load(
+            name,
+            "\\echo @REG\n"
+            + submit("key-reg-0001")
+            + "\\echo @DUP\n"
+            + submit("key-reg-0001")
+            + "\\echo @CONFLICT\n"
+            + submit("key-reg-0001", body="changed")
+            + "\\echo @OTHER\n"
+            + submit("key-oth-0001", recipient="other")
+            + approve
+            + "\\echo @APPROVED\n"
+            + submit("key-oth-0002", recipient="other", approval=f"'{approval}'")
+            + "\\echo @TAMPERED\n"
+            + submit(
+                "key-oth-0003",
+                recipient="other",
+                body="other body",
+                approval=f"'{approval}'",
+            )
+            + "\\echo @SUBJECT\n"
+            + submit("key-bad-0001", subject="a\nBcc: x@example.com")
+            + "\\echo @EXPIRED\n"
+            + submit("key-exp-0001", expires="2000-01-01T00:00:00Z")
+            + "\\echo @UNKNOWNRCPT\n"
+            + submit("key-unk-0001", recipient="nobody")
+            + "\\echo @IMPOSTOR\n"
+            + submit("key-imp-0001", producer="other-producer")
+            + "\\echo @ROWS\nSELECT count(*) FROM general_mail.request;\n",
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        rid = out["REG"][0].split("|")[0]
+        self.assertTrue(out["REG"][0].endswith("|queued|accepted"), out["REG"])
+        self.assertEqual(
+            [f"{rid}|queued|duplicate"],
+            out["DUP"],
+            "same key and payload: the original",
+        )
+        self.assertEqual([f"{rid}|queued|idempotency_conflict"], out["CONFLICT"])
+        self.assertEqual(
+            ["-|-|needs_approval"],
+            out["OTHER"],
+            "unregistered recipient needs approval",
+        )
+        self.assertTrue(
+            out["APPROVED"][0].endswith("|queued|accepted"), out["APPROVED"]
+        )
+        self.assertEqual(
+            ["-|-|needs_approval"],
+            out["TAMPERED"],
+            "an approval covers one payload only",
+        )
+        self.assertEqual(
+            ["-|-|invalid_subject"], out["SUBJECT"], "header injection refused"
+        )
+        self.assertEqual(["-|-|expired"], out["EXPIRED"])
+        self.assertEqual(["-|-|recipient_not_allowed"], out["UNKNOWNRCPT"])
+        self.assertEqual(
+            ["-|-|producer_not_allowed"],
+            out["IMPOSTOR"],
+            "producer comes from the session role map",
+        )
+        self.assertEqual(["2"], out["ROWS"])
+
+    def test_registered_request_must_be_the_template_rendering(self):
+        name = self.start_pg("gm-tpl")
+        approval = str(uuid.uuid4())
+        evil = "Click https://evil.example.com"
+        approve = (
+            f"INSERT INTO general_mail.approval SELECT '{approval}', general_mail.payload_hash("
+            f"'n8n-ops', 'ops-notice', 'owner', 'main', 'ops-notice', 1, 'Ops: n8n', '{evil}', NULL, "
+            f"'{FUTURE}'), 'owner', now() + interval '1 hour';\n"
+        )
+        res, out = self.load(
+            name,
+            TEMPLATED
+            + "\\echo @MATCH\n"
+            + submit(
+                "key-tpl-0001",
+                subject="Ops: n8n",
+                body="Service n8n is down.",
+                vars=VARS,
+            )
+            + "\\echo @RENDERED\n"
+            + submit("key-tpl-0002", subject=None, body=None, vars=VARS)
+            + "\\echo @STORED\nSELECT subject || '|' || body_text FROM general_mail.request"
+            " WHERE idempotency_key = 'key-tpl-0002';\n"
+            + "\\echo @MISMATCH\n"
+            + submit("key-tpl-0003", subject="Ops: n8n", body=evil, vars=VARS)
+            + "\\echo @EXTRAVAR\n"
+            + submit(
+                "key-tpl-0004",
+                subject="Ops: n8n",
+                body="Service n8n is down.",
+                vars={**VARS, "url": "https://evil.example.com"},
+            )
+            + "\\echo @NOVARS\n"
+            + submit(
+                "key-tpl-0005",
+                subject="Ops: {{service}}",
+                body="Service {{service}} is {{status}}.",
+            )
+            + "\\echo @INJECT\n"
+            + submit(
+                "key-tpl-0006",
+                subject="Ops: x",
+                body="Service x is x.",
+                vars={"service": "{{status}}", "status": "x"},
+            )
+            + approve
+            + "\\echo @APPROVED\n"
+            + submit(
+                "key-tpl-0007",
+                subject="Ops: n8n",
+                body=evil,
+                vars=VARS,
+                approval=f"'{approval}'",
+            )
+            + "\\echo @ROWS\nSELECT authorized_by || ':' || count(*) FROM general_mail.request"
+            " GROUP BY authorized_by ORDER BY 1;\n",
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        self.assertTrue(out["MATCH"][0].endswith("|queued|accepted"), out["MATCH"])
+        self.assertTrue(
+            out["RENDERED"][0].endswith("|queued|accepted"), out["RENDERED"]
+        )
+        self.assertEqual(["Ops: n8n|Service n8n is down."], out["STORED"])
+        for key in ("MISMATCH", "EXTRAVAR", "NOVARS", "INJECT"):
+            with self.subTest(case=key):
+                self.assertEqual(["-|-|template_mismatch"], out[key])
+        self.assertTrue(
+            out["APPROVED"][0].endswith("|queued|accepted"),
+            "an approval bound to the payload still covers a non-template body",
+        )
+        self.assertEqual(["approved:1", "registered:2"], out["ROWS"])
+
+    def test_payload_hash_ignores_the_session_time_zone(self):
+        name = self.start_pg("gm-tz")
+        nb = "'2099-06-01T12:00:00Z'"
+        h = (
+            "SELECT general_mail.payload_hash('n8n-ops', 'ops-notice', 'owner', 'main', "
+            f"'ops-notice', 1, 'Ops notice', 'body', {nb}, '{FUTURE}');\n"
+        )
+        res, out = self.load(
+            name,
+            "SET TimeZone = 'UTC';\n"
+            + submit("key-tz-0001", not_before=nb)
+            + "\\echo @UTC\n"
+            + h
+            + "SET TimeZone = 'Asia/Seoul';\n\\echo @SEOUL\n"
+            + h
+            + "\\echo @AGAIN\n"
+            + submit("key-tz-0001", not_before=nb),
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        self.assertEqual(out["UTC"], out["SEOUL"])
+        self.assertTrue(out["AGAIN"][0].endswith("|queued|duplicate"), out["AGAIN"])
+
+    def test_interrupted_send_becomes_unknown_and_keeps_its_slot(self):
+        name = self.start_pg("gm-stale")
+        res, out = self.load(
+            name,
+            submit("key-stl-0001")
+            + submit("key-stl-0002")
+            + "INSERT INTO general_mail.account_budget VALUES ('from@example.com', 86400, 1);\n"
+            + "SELECT request_id FROM general_mail.claim(1);\n"
+            + "UPDATE general_mail.request SET sending_at = now() - interval '601 seconds'"
+            " WHERE state = 'sending';\n"
+            + "\\echo @NEXT\nSELECT request_id FROM general_mail.claim(2);\n"
+            + "\\echo @STATES\nSELECT state || ':' || coalesce(reason, '-') FROM general_mail.request"
+            " ORDER BY created_at;\n",
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        self.assertEqual([], out.get("NEXT", []), "the unknown still uses the budget")
+        self.assertEqual(["unknown:execution_timeout", "queued:-"], out["STATES"])
+
+    def test_flow_imports_inactive_into_n8n_3_4_4(self):
+        script = (
+            "set -e; n8n import:workflow --input=/in/general-mail-send.json >/dev/null 2>&1; "
+            "n8n export:workflow --all --output=/tmp/x.json >/dev/null 2>&1; "
+            "node -e \"const w=require('/tmp/x.json');process.stdout.write(JSON.stringify(w.map(f=>[f.id,f.active,f.nodes.length])))\""
+        )
+        res = docker(
+            "run",
+            "--rm",
+            "--network",
+            "none",
+            "-v",
+            f"{GM}:/in:ro",
+            "-e",
+            f"N8N_ENCRYPTION_KEY={uuid.uuid4().hex}",
+            "--entrypoint",
+            "sh",
+            N8N_IMAGE,
+            "-c",
+            script,
+            timeout=600,
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-500:])
+        flow = json.loads(FLOW.read_text(encoding="utf-8"))
+        self.assertEqual(
+            [[flow["id"], False, len(flow["nodes"])]],
+            json.loads(res.stdout.strip().splitlines()[-1]),
+        )
+
+    def test_budget_generation_and_unknown(self):
+        name = self.start_pg("gm-claim")
+        claim = "SELECT request_id || '|' || to_address || '|' || attempts FROM general_mail.claim({g});\n"
+        sending = (
+            "(SELECT request_id FROM general_mail.request WHERE state = 'sending')"
+        )
+        res, out = self.load(
+            name,
+            submit("key-bud-0001")
+            + submit("key-bud-0002")
+            + submit("key-bud-0003")
+            + "INSERT INTO general_mail.account_budget VALUES ('from@example.com', 86400, NULL);\n"
+            + "\\echo @NOBUDGET\n"
+            + claim.format(g=1)
+            + "UPDATE general_mail.account_budget SET max_messages = 2;\n"
+            + "INSERT INTO research_mail.delivery_ledger (channel, report_id, delivery_seq, job_id, state, generation)"
+            " VALUES ('email', gen_random_uuid(), 1, 'jobA', 'sent', 1);\n"
+            + "\\echo @FIRST\n"
+            + claim.format(g=1)
+            + "\\echo @FULL\n"
+            + claim.format(g=1)
+            + f"\\echo @LATE\nSELECT * FROM general_mail.record({sending}, 9, 'sent', '', 'smtp:{'a' * 64}', NULL);\n"
+            + f"\\echo @NORECEIPT\nSELECT * FROM general_mail.record({sending}, 1, 'sent', '', '', NULL);\n"
+            + f"\\echo @UNKNOWN\nSELECT state FROM general_mail.record({sending}, 1, 'unknown', 'smtp_timeout', '', NULL);\n"
+            + "\\echo @AFTER\n"
+            + claim.format(g=2)
+            + "\\echo @STATES\nSELECT state || ':' || count(*) FROM general_mail.request GROUP BY state ORDER BY state;\n",
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        self.assertEqual(
+            [], out.get("NOBUDGET", []), "max_messages NULL: nothing is sent"
+        )
+        self.assertEqual(
+            1, len(out["FIRST"]), "one slot left (the research email counts)"
+        )
+        self.assertTrue(out["FIRST"][0].endswith("|to@example.com|1"), out["FIRST"])
+        self.assertEqual([], out.get("FULL", []), "budget of 2 reached")
+        self.assertEqual(
+            [], out.get("LATE", []), "another generation's answer changes nothing"
+        )
+        self.assertEqual([], out.get("NORECEIPT", []), "sent needs a receipt")
+        self.assertEqual(["unknown"], out["UNKNOWN"])
+        self.assertEqual(
+            [], out.get("AFTER", []), "unknown keeps its slot; nothing is resent"
+        )
+        self.assertEqual(["queued:2", "unknown:1"], out["STATES"])
+
+    def test_two_runs_cannot_both_take_the_last_slot(self):
+        name = self.start_pg("gm-race")
+        res, _ = self.load(
+            name,
+            submit("key-race-0001")
+            + submit("key-race-0002")
+            + "INSERT INTO general_mail.account_budget VALUES ('from@example.com', 86400, 1);\n",
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        results = []
+
+        def run():
+            r = docker(
+                "exec",
+                name,
+                "psql",
+                "-qAt",
+                "-U",
+                "postgres",
+                "-c",
+                "SELECT request_id FROM general_mail.claim(1);",
+            )
+            results.append(r.stdout.strip())
+
+        threads = [threading.Thread(target=run) for _ in range(4)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(1, sum(1 for r in results if r), results)
+
+
+D = "research-email-delivery"
+R_FUTURE = "2100-01-01T00:00:00Z"
+CLAIM_GENERAL = "SELECT request_id FROM general_mail.claim(1);\n"
+
+
+def research_send(r, t0=None):
+    """Claim one research report and run Mark Sending as the flow does. Prints
+    the row Mark Sending returns: none means no provider call."""
+    wait = (
+        f"SELECT pg_sleep(GREATEST(0, {t0} - extract(epoch FROM clock_timestamp())));\n"
+        if t0
+        else ""
+    )
+    return (
+        prepared("claimd", D, "Claim Delivery", ["text"] * 4)
+        + prepared("sending", D, "Mark Sending", ["text"] * 3)
+        + f"EXECUTE claimd('{r}', '7', 'jobA', '{R_FUTURE}') \\gset c_\n"
+        + wait
+        + f"EXECUTE sending('{r}', '{'f' * 64}', :'c_generation');\n"
+    )
+
+
+def research_row(r):
+    return (
+        "SELECT state || '|' || coalesce(reason, '-') || '|' || "
+        "(next_attempt_at BETWEEN now() + interval '29 minutes' AND now() + interval '31 minutes') "
+        f"FROM research_mail.delivery_ledger WHERE report_id = '{r}';\n"
+    )
+
+
+SENT_RESEARCH = (
+    "INSERT INTO research_mail.delivery_ledger (channel, report_id, delivery_seq, job_id, state, generation, sent_at)"
+    " SELECT 'email', gen_random_uuid(), 1, 'jobA', 'sent', 1, now() FROM generate_series(1, {n});\n"
+)
+
+
+@unittest.skipUnless(INTEGRATION, "HYHOME_INTEGRATION=1 runs throwaway containers")
+class SharedAccountSql(PgCase):
+    """General mail and research Email share one account lock and one budget
+    (DEC: 50 per rolling 86,400 s when no budget row is set)."""
+
+    load = GeneralMailSql.load
+    DEST = "INSERT INTO research_mail.email_destination VALUES ('jobA', 'to@example.com', true);\n"
+
+    def test_full_budget_defers_research_without_a_send(self):
+        name = self.start_pg("gm-shared")
+        r = str(uuid.uuid4())
+        res, out = self.load(
+            name,
+            self.DEST
+            + "INSERT INTO general_mail.account_budget VALUES ('from@example.com', 86400, 1);\n"
+            + submit("key-shr-0001")
+            + "SELECT state FROM general_mail.record((SELECT request_id FROM general_mail.claim(1)),"
+            f" 1, 'sent', '', 'smtp:{'a' * 64}', NULL);\n"
+            + "\\echo @SEND\n"
+            + research_send(r)
+            + "\\echo @ROW\n"
+            + research_row(r),
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        self.assertEqual([], out.get("SEND", []), "budget used by general mail")
+        self.assertEqual(["deferred|account_budget|true"], out["ROW"])
+
+    def test_general_and_research_race_for_the_last_slot(self):
+        name = self.start_pg("gm-shrace")
+        r = str(uuid.uuid4())
+        res, _ = self.load(
+            name,
+            self.DEST
+            + "INSERT INTO general_mail.account_budget VALUES ('from@example.com', 86400, 1);\n"
+            + submit("key-shr-0002"),
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        t0 = time.time() + 3
+        wait = f"SELECT pg_sleep(GREATEST(0, {t0} - extract(epoch FROM clock_timestamp())));\n"
+        bodies = [
+            "\\pset tuples_only on\n" + wait + CLAIM_GENERAL,
+            "\\pset tuples_only on\n" + research_send(r, t0),
+        ]
+        results = [None, None]
+
+        def run(i):
+            results[i] = docker(
+                "exec", "-i", name, "psql", "-qAt", "-U", "postgres", input=bodies[i]
+            )
+
+        threads = [threading.Thread(target=run, args=(i,)) for i in range(2)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        for x in results:
+            self.assertNotIn("ERROR:", x.stderr, x.stderr[-800:])
+        general, research = (bool(x.stdout.strip()) for x in results)
+        self.assertEqual(1, int(general) + int(research), [x.stdout for x in results])
+
+    def test_no_budget_row_means_fifty_for_both_paths(self):
+        name = self.start_pg("gm-default")
+        r = str(uuid.uuid4())
+        res, out = self.load(
+            name,
+            self.DEST
+            + SENT_RESEARCH.format(n=49)
+            + submit("key-shr-0003")
+            + submit("key-shr-0004")
+            + "\\echo @GENERAL50\n"
+            + CLAIM_GENERAL
+            + "\\echo @GENERAL51\n"
+            + CLAIM_GENERAL
+            + "\\echo @RESEARCH51\n"
+            + research_send(r)
+            + "\\echo @ROW\n"
+            + research_row(r),
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        self.assertEqual(1, len(out.get("GENERAL50", [])), "the 50th message is sent")
+        self.assertEqual([], out.get("GENERAL51", []))
+        self.assertEqual([], out.get("RESEARCH51", []))
+        self.assertEqual(["deferred|account_budget|true"], out["ROW"])
+
+    def test_null_max_messages_stops_both_paths(self):
+        name = self.start_pg("gm-null")
+        r = str(uuid.uuid4())
+        res, out = self.load(
+            name,
+            self.DEST
+            + "INSERT INTO general_mail.account_budget VALUES ('from@example.com', 86400, NULL);\n"
+            + submit("key-shr-0005")
+            + "\\echo @GENERAL\n"
+            + CLAIM_GENERAL
+            + "\\echo @RESEARCH\n"
+            + research_send(r)
+            + "\\echo @ROW\n"
+            + research_row(r),
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        self.assertEqual([], out.get("GENERAL", []))
+        self.assertEqual([], out.get("RESEARCH", []))
+        self.assertEqual(["deferred|account_budget|true"], out["ROW"])

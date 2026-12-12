@@ -68,10 +68,6 @@ http:
         usersFile: "/run/secrets/traefik_qdrant_api_htpasswd"
         removeHeader: true
 
-    large-body:
-      buffering:
-        maxRequestBodyBytes: 104857600  # 100MB
-
     # Per router and TCP peer. Excess over the bucket gets 429 at once
     # (maxDelay is 5 ms at 100/s). Burst 200 covers the observed 123-request
     # Open WebUI page load. Host and k3d clients arrive through docker-proxy
@@ -110,12 +106,3 @@ http:
       chain:
         middlewares:
           - req-rate-limit
-
-    openclaw-secure-headers:
-      headers:
-        stsSeconds: 31536000
-        stsIncludeSubdomains: true
-        stsPreload: true
-        contentTypeNosniff: true
-        browserXssFilter: true
-        frameDeny: true

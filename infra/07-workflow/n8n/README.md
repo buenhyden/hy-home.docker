@@ -1,13 +1,13 @@
 ---
 title: "n8n 워크플로 자동화"
-version: "2.2.0"
+version: "2.4.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-10"
+updated: "2026-12-11"
 created: "2025-11-12"
 ---
 
@@ -121,6 +121,7 @@ n8n Runbook 「선택형 공유 Valkey 계정과 Local Ollama」 절이 소유�
 | Queue broker `${N8N_VALKEY_HOST:-mng-valkey}` | `n8n` main(Valkey 큐에 작업 분배) | `n8n-worker` | `N8N_VALKEY_HOST`와 `N8N_VALKEY_SECRET`의 지원 쌍만 허용하는 queue 모드 Bull queue이다 | 두 entrypoint가 Host/User/Secret/DB 혼합 입력을 거부한다 |
 | OTLP 추적 `http://alloy:4318` | `n8n`, `n8n-worker` | Alloy | `N8N_OTEL_EXPORTER_OTLP_ENDPOINT`로 workflow·node span을 보내며 credential과 실행 payload는 넣지 않는다 | Alloy가 없으면 시작 연결 확인 오류를 로그에 남기고 추적만 건너뛴다 |
 | 공유 웹 검색 `searxng` (`N8N_INSTANCE_AI_SEARXNG_URL`) | `searxng`(`infra/08-ai/searxng`, OPS-0110) | n8n Assistant(`n8n` main) | `n8n` main만 internal `search_net`에 합류한다. worker·task runner·sandbox는 합류하지 않는다(POL-0110) | SearXNG가 없으면 Assistant 웹 검색만 실패한다 |
+| 검색 gate `searxng`·`firecrawl`·`crawl4ai`.`${DEFAULT_URL}` (Traefik 443) | 각 gate(`infra/08-ai/`) | `workloads/search-tools/` 흐름(`n8n` main·`n8n-worker`) | `extra_hosts`가 세 이름만 Traefik LAN 주소로 묶고 `NODE_EXTRA_CA_CERTS`가 HOME root CA를 더하며 인증서 검사는 켠다. 자격은 n8n credential 이름으로만 참조한다 | gate 거부·429·시간 초과·UNKNOWN은 다음 provider로 넘기지 않고 typed 결과로 끝낸다 |
 | `blog-ingestion` `/v1/summary` | `blog-ingestion` | Traefik(내부·격리 `blog_export_net` 공유) | 인증 없는 `/v1/summary` 요청은 401을 반환한다 | Compose healthcheck가 인증 없는 `/v1/summary`의 401로 상태를 확인한다 |
 
 ###### Inputs and Outputs
@@ -280,7 +281,7 @@ Build source authority: [Dockerfile](Dockerfile), [dev.Dockerfile](dev.Dockerfil
 | Config files | `docker-compose.yml` |
 | Config values | env 키: `GENERIC_TIMEZONE`, `TZ`, `DB_TYPE`, `DB_POSTGRESDB_HOST`, `DB_POSTGRESDB_PORT`, `DB_POSTGRESDB_DATABASE`, `DB_POSTGRESDB_USER`, `DB_POSTGRESDB_PASSWORD_FILE` 외 다수; 프로필: `workflow`, `workflow-n8n`, Blog-data 수집 Gateway 전용 `blog-ingestion` |
 | Compose linkage | [root docker-compose.yml](../../../docker-compose.yml) -> `infra/07-workflow/n8n/docker-compose.yml` 경로로 무조건 루트 include되며 프로필(`workflow`, `workflow-n8n`)로 선택됨 |
-| Networks | `edge_net`, `mng_data_net`, `n8n_net`, `obs_net`; `n8n-worker`도 Alloy OTLP 전송을 위해 `obs_net`에 붙고, `n8n-worker`와 `blog-ingestion`만 내부·격리 `n8n_blog_ingest_net`을, Traefik과 `blog-ingestion`만 내부·격리 `blog_export_net`을 공유함. Prometheus와 `blog-ingestion`만 내부·격리 `blog_ingestion_metrics_net`(`10.250.58.0/24`)을 공유하고, Gateway 지표 listener는 소유자 전용 설정의 `metrics`로 그 망 주소 `10.250.58.2:9464`에만 bind함(`deploy/gateway-metrics.json`, SPEC-0276 TSK-0053). runner는 `n8n_net`에 없고 `n8n-worker`와 `n8n-task-runner-worker`만 내부·격리 `n8n_worker_runner_net`을 공유함. worker의 task broker는 그 망 주소 `10.250.23.2`에만 bind하고 worker healthcheck도 그 주소를 씀(SPEC-0267). worker server(health, Prometheus metrics, 5678)는 Prometheus와만 공유하는 내부·격리 `n8n_worker_metrics_net`의 `10.250.53.2`에만 bind함(SPEC-0267). main은 queue mode에서 수동 실행을 worker로 넘기므로(`OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS=true`) task runner를 시작하지 않고 runner도 두지 않음(SPEC-0269) |
+| Networks | `edge_net`, `mng_data_net`, `n8n_net`, `obs_net`; `n8n-worker`도 Alloy OTLP 전송을 위해 `obs_net`에 붙고, `n8n-worker`와 `blog-ingestion`만 내부·격리 `n8n_blog_ingest_net`을, Traefik과 `blog-ingestion`만 내부·격리 `blog_export_net`을 공유함. Prometheus와 `blog-ingestion`만 내부·격리 `blog_ingestion_metrics_net`(`10.250.58.0/24`)을 공유하고, Gateway 지표 listener는 소유자 전용 설정의 `metrics`로 그 망 주소 `10.250.58.2:9464`에만 bind함(`deploy/gateway-metrics.json`, SPEC-0276 TSK-0053). runner는 `n8n_net`에 없고 `n8n-worker`와 `n8n-task-runner-worker`만 내부·격리 `n8n_worker_runner_net`을 공유함. worker의 task broker는 그 망 주소 `10.250.23.2`에만 bind하고 worker healthcheck도 그 주소를 씀(SPEC-0267). worker server(health, Prometheus metrics, 5678)는 Prometheus와만 공유하는 내부·격리 `n8n_worker_metrics_net`의 `10.250.53.2`에만 bind함(SPEC-0267). main은 queue mode에서 수동 실행을 worker로 넘기므로(n8n 3부터 항상 그렇고, 이전의 `OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS` 변수는 없어짐) task runner를 시작하지 않고 runner도 두지 않음(SPEC-0269) |
 | Volumes | `n8n-data:/home/node/.n8n:rw`, `./custom:/home/node/.n8n/custom:ro`; worker 쪽 runner(`n8n-task-runner-worker`)는 `./n8n-task-runners.json:/etc/n8n-task-runners.json:ro`, JS runner가 `--require`로 읽는 `./n8n-runner-vm-hardening.cjs:/etc/n8n-runner-vm-hardening.cjs:ro`(Code node vm context에서 문자열 코드 생성 차단, TSK-0118 E17)와 `/tmp` tmpfs만 마운트함. 이전 runner 데이터 볼륨 `n8n-task-runner-data`, `n8n-task-runner-worker-data`는 2026-12-01에 은퇴함(SPEC-0274 TSK-0009) |
 | Ports | `${N8N_PORT:-5678}`, `${N8N_BROKER_PORT:-5679}`, `${N8N_TASK_RUNNER_PORT:-5680}`, `${VALKEY_PORT:-6379}`(공유 `mng-valkey`). `N8N_BROKER_PORT`는 main·worker의 `N8N_RUNNERS_BROKER_PORT`로, `N8N_TASK_RUNNER_PORT`는 두 runner의 `N8N_RUNNERS_LAUNCHER_HEALTH_CHECK_PORT`로 전달됩니다. |
 | Labels | `hy-home.tier`, `traefik.enable`, `traefik.http.routers.n8n.rule`, `traefik.http.routers.n8n.entrypoints`, `traefik.http.routers.n8n.middlewares`, `traefik.http.routers.n8n.tls`, `traefik.http.routers.n8n.service`, `traefik.http.services.n8n.loadbalancer.server.port` |
