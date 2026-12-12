@@ -498,10 +498,16 @@ RETURNING message_sha256, state;
 SCREEN_SENDER = r"""
 -- The allowlist holds SHA-256 digests of lower-case sender addresses, kept by
 -- the owner in the ledger database, never in this workflow or the repository.
+-- A label whose policy is 'authenticated' admits any sender that reached this
+-- step (DMARC-aligned or the owner's own sent mail); no row keeps the allowlist.
 WITH s AS (
   SELECT EXISTS (
     SELECT 1 FROM research_mail.gmail_sender_allow a
     WHERE a.sender_sha256 = encode(sha256(convert_to($2, 'UTF8')), 'hex')
+  ) OR EXISTS (
+    SELECT 1 FROM research_mail.gmail_ingest i
+    JOIN research_mail.gmail_sender_policy p ON p.kind = i.kind
+    WHERE i.message_sha256 = $1 AND p.policy = 'authenticated'
   ) AS ok
 )
 UPDATE research_mail.gmail_ingest g

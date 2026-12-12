@@ -25,6 +25,16 @@ CREATE TABLE IF NOT EXISTS research_mail.gmail_sender_allow (
     sender_sha256 text PRIMARY KEY CHECK (sender_sha256 ~ '^[0-9a-f]{64}$')
 );
 
+-- Owner-kept sender policy per label (owner option B, 2026-12-12). 'allowlist'
+-- admits only senders in gmail_sender_allow; 'authenticated' admits any sender
+-- the flow already accepted as DMARC-aligned or as the owner's own sent mail,
+-- because the owner's manual label is the intent. No row means 'allowlist'.
+CREATE TABLE IF NOT EXISTS research_mail.gmail_sender_policy (
+    kind text PRIMARY KEY CHECK (kind IN ('news', 'devops', 'business_idea', 'infrastructure')),
+    policy text NOT NULL CHECK (policy IN ('allowlist', 'authenticated')),
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
+
 -- Email channel: one row. last_seq is the Gateway delivery cursor; set it to
 -- the current maximum delivery_seq when enabling, so no past report is sent.
 -- enabled=false is the hold: no new send starts. generation is the restore

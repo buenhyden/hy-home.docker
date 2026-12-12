@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.29.0"
+version: "0.30.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -271,6 +271,10 @@ First manual runs found no mail (`resultSizeEstimate` 0 for all four labels; the
 
 First scheduled run 599 (17:18:35 KST, trigger): success, all four labels `COMPLETE`, no new mail, reports still 94 (3 Gmail). Owner-approved deletion of the editor test executions of the Gmail flow (579, 580, 581, 585, 586, 587, 591, 592; 8 rows with their data and metadata by cascade, 0 orphans): they held the fetched messages. The flow saves no success data (`saveDataSuccessExecution: none`), and run 599 stored 1,213 bytes with no message payload or header, so scheduled runs keep no mail; an editor run does, and its execution is deleted the same way after use. blog-data replied that the owner accepted SPEC-0174 AC-0001 to AC-0004 (blog-data TSK-0001 EV-0010, EV-0011). Mail candidates stay `pending` by design: no review or Capture credential exists in this deployment, `route_producers.read` stays `hermes` only, and the Gateway has no candidate expiry; hy-home.docker does not edit them and watches the nightly backup counts for unusual growth. Delivery cursor check for blog-data: email and Telegram `last_seq` are both `1796826739011`, the highest `seq` of the Gateway's 74 backfilled deliveries, so only a later sequence can be sent; the delivery ledger is empty. A per-label, exact-domain sender allowlist (blog-data's conditions: DMARC alignment, DKIM where possible, hashed, reported for the first days) is open as an owner decision.
 
+###### Gmail sender policy per label (2026-12-12)
+
+The three allowlisted senders were tests. Owner option B: collect the owner's own sent mail and mail from any sender. New owner-kept table `research_mail.gmail_sender_policy (kind, policy)`; `Screen Sender` admits a message when its sender is on the address allowlist, or when its label's policy is `authenticated`. A message only reaches this step after `Normalize Mail` accepted it as DMARC-aligned with its From domain or as the owner's own mail (label `SENT`), so `authenticated` never admits an unauthenticated or forged sender; the Gateway still quarantines sensitive content and mail stays review-only. No row keeps the allowlist (fail-safe default). The owner's manual label is the intent; a Gmail filter that labels automatically would admit any sender matching it. Apply: `ledger.sql` (adds the table only), re-import the flow with its bindings, then the owner inserts one row per label.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -389,6 +393,7 @@ First scheduled run 599 (17:18:35 KST, trigger): success, all four labels `COMPL
 | E92 | AC-0060 | W59 | automated | Branch `fix/gmail-mail-kind-payload`; deployed Gateway image `hy-home/blog-ingestion:593d511855…` (`128e2b4fa89b`) | Python 3.12 (.venv) unittest, docker | `python -m unittest tests.validation.test_n8n_research_mail`; `HYHOME_INTEGRATION=1 … GatewayContract` | 0 | PASS | 57 OK (13 integration skipped in the plain run); payload `mail` with identity v2 keys; missing identity refused; Gateway 201 persisted then 200 duplicate, same ID. The full integration run (63 tests, 38 min under host IO pressure) failed 3: `LedgerSql` because the claim now also returns `identity_sha256` (expectation updated to the identity v2 digests), and `GatewayContract` and `GmailCandidateSql` once each; rerun of the three classes on the fix: 3 OK. The two one-off failures are not reproduced and stay recorded as such | true | - |
 | E93 | AC-0060 | W59 | observation | Live n8n and Gateway, 2026-12-12 15:55–17:04 KST, owner-run steps | psql, docker, node:sqlite (read only) | Gateway route and scope read without hashes; credential bindings; ledger states; report rows by id; downstream tables | 0 | PASS | 3 Gmail mail reports pending review, not quarantined, not signed, exported or delivered; resend run created none; flow active | true | - |
 | E94 | AC-0060 | W59 | observation | Live n8n, research_mail and Gateway, 2026-12-12 17:18–17:50 KST | psql, node:sqlite (read only); owner-approved DELETE | Scheduled run status and cursors; execution delete with cascade check; stored data size and markers; channel cursors against Gateway deliveries | 0 | PASS | Scheduled run clean; 8 test executions deleted, 0 orphans; scheduled runs keep no mail; cursors equal the backfill maximum | true | - |
+| E95 | AC-0060 | W59 | automated | Branch `feat/gmail-sender-policy` | Python 3.12 (.venv) unittest, Postgres (throwaway) | `HYHOME_INTEGRATION=1 … LedgerSql` RED (table missing) then GREEN; `test_n8n_research_mail` unit run | 0 | PASS | `authenticated` label admits a stranger; `allowlist` label and no-row label reject it | true | - |
 
 ##### Resolution Links
 
