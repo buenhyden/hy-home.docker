@@ -1,6 +1,6 @@
 ---
 title: "Host Ownership Realignment Task"
-version: "0.10.0"
+version: "0.11.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -143,6 +143,10 @@ Read-only check at 00:48 KST on `main` `e7c11ba47` (pipeline behaviour equal to 
 
 blog-data asked for its next Gateway release after the 2026-12-12 reconciliation window and supplied the inputs: release commit `593d5118550d3ba24f75aca168d89ebbc7b5e4d7` on `dev` (regression at `1ded0599a2`: ingestion 109 of 110 pass, one Linux-only fsync skip, mail 4 of 4; blog-data SPEC-0174-TSK-0001 EV-0007, EV-0008), no delivery-cursor change, schema 7 unchanged with no migration, and image-only rollback to `b964d3142e` provided the Gmail flow is stopped first (the old image refuses `mail` with 400; stored mail rows stay unsigned and unexported; Capture stays off). The owner approved deployment "as soon as ready". The image was built on this host from a clean detached checkout (`status --porcelain` empty; `ingestion-v1.schema.json` SHA-256 `95b8646e…a738f` as given) with the release Dockerfile and its own dockerignore: `hy-home/blog-ingestion:593d5118550d3ba24f75aca168d89ebbc7b5e4d7`, image `sha256:128e2b4fa89b…` (24 min under heavy host I/O). The pin moves in Compose, the tech-stack registry, the wiring test, the interface-policy revision and the Gateway ledger row; the ledger re-binds only the Compose hashes, as for `b964d3142e`. The recreate is a separate owner-approved step after an online backup with `integrity_check` ok.
 
+###### Gateway recreate on 593d511855 (2026-12-12)
+
+Owner approval ("승인") after #1659. Rollback point first: an online backup through `ingestion-gateway.mjs backup` inside the running `b964d3142e` Gateway, kept owner-only under `~/.local/state/hy-home/gateway-593/`: 6,656,000 bytes, `integrity_check` ok, 91 reports (14:49 KST). A dry run named only `blog-ingestion`; `docker compose up -d --no-deps --no-build blog-ingestion` at 15:02:44 KST, healthy at 15:04:20 on image `sha256:128e2b4fa89b…` (`hy-home/blog-ingestion:593d5118550d3ba24f75aca168d89ebbc7b5e4d7`), listening with Capture off and Export on. Reports stayed at 91, the log had no error line, and the data folder held no `*.backup-part` leftover. The Hermes webhook still refuses an unauthenticated POST with 403, and the first research delivery runs after the recreate (email 15:05:06, Telegram 15:05:21 KST) succeeded against the new image's `delivery_read` list. Rollback stays image-only to `b964d3142e` with the Gmail flow stopped first.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -204,6 +208,7 @@ blog-data asked for its next Gateway release after the 2026-12-12 reconciliation
 | E41 | AC-0061 | W60 | automated | Same branch after the rule change | promtool from the cached Prometheus image `sha256:5ce7540c3c00` | `promtool test rules` of `hermes-pipeline-alerts.test.yml` | 0 | PASS | `BlogReceiverRunStale` (`[1h]`, `> 3600`, `for: 5m`) is silent for healthy 15-minute runs (also with a receiver clock 2 minutes ahead), silent at 59 m and while pending, firing at 67 m when runs keep signalling an old success time and when samples stop, resolved by a new completed run, and firing after 5 m with no series ever (no start-up grace). Static only: Prometheus is not reloaded, so the running rule is still 26 h and 30 m (runtime NOT_RUN) | true | E40 |
 | E42 | AC-0061 | W60 | automated | Same branch after the rule change | Python 3.12 (.venv) unittest | `python -m unittest tests.validation.test_blog_receiver_signal` | 0 | PASS | GREEN: Stale reads `[1h]`, `> 3600` and `for: 5m` with no 26; `BlogReceiverRunFailed` keeps `[26h]` and `for: 5m` | true | E39 |
 | E43 | AC-0061 | W60 | automated | Branch `feat/gateway-593d511855`; local build on Linux .13, 2026-12-12 14:06–14:32 KST | git, docker build, Python 3.12 (.venv) unittest | clean checkout and schema hash; `docker build -f .github/docker/ingestion.Dockerfile`; `tests.validation.test_service_wiring_contracts`, `test_service_runtime_compatibility`; supply-chain suite; `check-interface-policy`; `validate-docker-compose.sh` | 0 | PASS | Image `sha256:128e2b4fa89b…`; 39 OK; supply-chain 127 OK; policy 0 violations; Compose valid | true | - |
+| E44 | AC-0061 | W60 | observation | Linux .13, 2026-12-12 14:49–15:10 KST, owner-approved | docker, Compose, sqlite3, curl, psql | online backup and `integrity_check`; dry run; `up -d --no-deps --no-build blog-ingestion`; health, image ID, report count, log; webhook POST; research delivery runs | 0 | PASS | Healthy on `128e2b4fa89b`; reports 91; no errors; backup leftovers 0; webhook 403; both delivery runs success | true | - |
 
 ##### Resolution Links
 

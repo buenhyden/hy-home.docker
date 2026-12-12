@@ -1,6 +1,6 @@
 ---
 title: "D-ACCEPT Final Docker Acceptance Task"
-version: "0.8.0"
+version: "0.9.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -167,6 +167,10 @@ D-AGENT: the owner ended the Codex subscription. Of the twelve direct rows, six 
 | D-CLIENT | The 2026-12-12 runs hit the Google provider's 429; the owner changed the Hermes provider and model. First proof is Hermes's early runs after the Gateway deployment |
 | D-DELIVERY, G-GMAIL | Gateway `593d511855` image built and pinned (TSK-0053); the owner-approved recreate follows an online backup; Gmail ingest credential, route and `gmail.readonly` come after |
 
+###### Gateway deployed (2026-12-12 15:1x KST)
+
+D-DELIVERY, G-GMAIL: the Gateway runs blog-data `593d511855` (image `128e2b4fa89b`) since 15:04 KST; delivery and the Hermes webhook path work. Next: Hermes's early runs on the new provider and model, then the Gmail ingest credential, route and `gmail.readonly` for the first labeled mail (SPEC-0174-AC-0004).
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -192,6 +196,7 @@ D-AGENT: the owner ended the Codex subscription. Of the twelve direct rows, six 
 | E06 | AC-0065 | W64 | observation | Linux .13 and Windows .22, 2026-12-12 13:1x–13:4x KST | gate and Traefik logs, Gateway read-only | Codex rows; token-bearing webhook test from B; Gateway count | 0 | PASS | Update table; open items keep their owners | true | - |
 | E07 | AC-0065 | W64 | observation | Owner decision in this session, 2026-12-12 KST | Task records | Reconciled TSK-0048 | 0 | PASS | Codex held; D-AGENT open rows reduced to three Windows Claude Code rows | true | - |
 | E08 | AC-0065 | W64 | observation | Linux .13 and Windows .22, 2026-12-12 14:4x KST | Task records | Reconciled TSK-0048 and TSK-0053 | 0 | PASS | Update table; open items keep their owners | true | - |
+| E09 | AC-0065 | W64 | observation | Linux .13, 2026-12-12 15:1x KST | Task records | Reconciled TSK-0053 | 0 | PASS | Gateway deployed; next steps keep their owners | true | - |
 
 ##### Resolution Links
 
