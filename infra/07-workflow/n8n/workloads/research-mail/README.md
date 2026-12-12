@@ -1,6 +1,6 @@
 ---
 title: "연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송"
-version: "1.17.0"
+version: "1.18.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -65,6 +65,7 @@ updated: "2026-12-11"
 - [`gmail-ingestion.json`](gmail-ingestion.json): Gmail 라벨 수집 흐름(25 node, `active:false`). 라벨을 번갈아 섞고(round-robin, 15분 회차마다 첫 라벨을 바꿈) 원장이 이미 본 메일을 먼저 빼며 남은 신규만 회차당 최대 10개, 300초 실행 예산 안에 들어가는 만큼(메일당 40초, 270초 전) claim합니다(v18 G-GMAIL).
   2026-12-11(v20 G-GMAIL Part B): 라벨마다 `gmail_cursor_lease`로 cursor를 빌리고(360초, 실행 제한 300초보다 김), pending ID가 있으면 그것부터 정하고, 없을 때만 저장된 `pageToken`으로 한 페이지(100개)를 받아 `gmail_cursor_save_page`로 저장합니다. 목록 호출은 라벨당 회차 1번(최대 4번)입니다. 원장이 본 ID(처리·거절·만료·결과 불명)는 `Settle Pending`이 `gmail_cursor_done`으로 지우고 `Finish Label`이 `gmail_cursor_finish`로 끝냅니다. 상한·시간·`released`로 남은 ID가 있으면 `DEFERRED_WITH_CURSOR`이고, Gmail이 거절한 token(400)은 `RESET_TOKEN_EXPIRED`로 첫 페이지부터 다시 읽습니다. 조회 fingerprint는 계정 참조(`research-mail-gmail`, 주소 아님)와 정확한 query만 묶고 회차 시각을 넣지 않아 진행 중인 스캔이 이어집니다. `internalDate`가 지금부터 2일보다 오래된 ID는 본문을 읽기 전에 `EXPIRED_OUT_OF_WINDOW`로 거절합니다. 닫는 두 node는 이 회차의 lease가 살아 있을 때만 움직여서, finish 뒤나 lease 만료 뒤의 늦은 닫기는 cursor를 바꾸지 않습니다(`NOT_LEASED`).
   2026-12-12(blog-data SPEC-0174): Gateway에 보내는 요청은 `report_kind`와 항목 `kind`가 `mail`이고, `source_ref`·멱등키·`run_id`는 원장이 claim 때 계산한 identity v2(`SHA-256('gmail-identity:v2:'||계정||':'||메시지 ID)`)로 만듭니다. 라벨은 `job_id`(`gmail-label-<라벨>`)에만 남습니다. identity가 없으면 보내지 않습니다(`GMAIL_IDENTITY_MISSING`). 배포된 Gateway 이미지(blog-data `593d511855`)로 수락과 재전송 중복을 시험합니다.
+  2026-12-12(소유자 선택 B): 라벨마다 발신자 정책을 둡니다(`gmail_sender_policy`). `authenticated`는 앞 단계에서 이미 걸러진 발신자(DMARC 정렬 또는 소유자가 직접 보낸 메일)를 모두 받습니다. 소유자가 직접 붙인 라벨을 의도로 보기 때문입니다. `allowlist`나 행이 없는 라벨은 지금처럼 허용 목록 주소만 받습니다. Gmail 필터로 라벨을 자동으로 붙이면 그 조건에 맞는 누구의 메일이든 들어오므로, 라벨은 손으로 붙입니다.
 - [`research-email-delivery.json`](research-email-delivery.json): 보고서 이메일 발송 흐름(23 node, `active:false`).
   2026-12-11(v20 E-EMAIL 2단계): `Mark Sending`은 일반 메일과 같은 계정 잠금·예산(`general_mail.admit_research`, 예산 행이 없으면 이동 86,400초 50건)이 허락할 때만 `sending`으로 바꾸고, 아니면 제공자 호출 없이 `deferred`(`account_budget`, 30분 뒤)로 둡니다. 그래서 같은 데이터베이스에 `general-mail/ledger.sql`이 먼저 적용돼 있어야 합니다.
 - [`research-telegram-delivery.json`](research-telegram-delivery.json): job별 Telegram 발송 흐름(24 node, `active:false`). 이메일과 같은 원장·자체 커서(`telegram_channel`)·job별 chat(`telegram_destination`)을 쓰고, job마다 그 job의 bot node로만 보냅니다(뉴스·DevOps·사업 아이디어, bot 자격은 import 때 연결). `parse_mode`는 HTML이고 제목·URL의 `&`·`<`·`>`를 escape합니다(n8n은 비워 두면 Markdown을 강제해 `_`·`*`가 든 제목이 거절됩니다). 4,096자 안에서 줄 단위로 자르고, 끝 줄에 `전체 N건 중 M건 표시: K건 생략, E건 제외(제목 없음)`을 정확한 수로 적습니다(이메일은 50건 상한에 같은 형식). ok → `sent`(영수증 `telegram:<message_id>`), 400·401·403·404 → `failed`, 429 → `deferred`이고 Telegram이 알려 준 `retry after N`초를 줄이지 않고 그대로 `next_attempt_at`에 저장(값이 없을 때만 600초, 사유 `telegram_429_estimated`; 시도 실패로 세지 않음), 연결 전 실패 → `deferred`(3회째 `failed`), timeout·5xx·연결 끊김 → `unknown`(자동 재발송 없음). `migrate_to_chat_id`가 와도 허용 chat을 자동으로 바꾸지 않고(400 → `failed`), `allow_paid_broadcast`는 보내지 않습니다. 한 채널의 실패는 다른 채널의 행을 건드리지 않습니다.
