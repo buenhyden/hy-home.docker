@@ -67,7 +67,7 @@ event, else an ingress receipt that an identical retransmission reuses for 60
 seconds. A `SessionStart` `source` such as `resume` names the kind of start
 only, so two resumes at different transcript offsets are two events. The ID
 never comes from captured text, a version or a body digest alone, and the
-receipt digest is cleared after its window. Rows stored before schema 5 keep
+receipt digest is cleared at the first prune after its window. Rows stored before schema 5 keep
 their IDs in the earlier namespace, which never collides with the current one;
 a prompt row whose ID came from its text, from an older checkout, is rekeyed
 on the next connection, and the next analysis run rewrites its references.
