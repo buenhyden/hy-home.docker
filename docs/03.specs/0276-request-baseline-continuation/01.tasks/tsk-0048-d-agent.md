@@ -1,6 +1,6 @@
 ---
 title: "D-AGENT Claude Code and Codex Access Task"
-version: "0.8.0"
+version: "0.9.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -316,6 +316,10 @@ The owner ran Codex in its own session on Linux .13 (`codex exec -m gpt-5.6-terr
 
 Earlier the same day, from this session with random fake credentials, all three gates answered 401 `AUTH_REFUSED` (00:02:47 KST; Firecrawl `8123e337…`). With the Linux Claude Code rows (E18, E19) six of the twelve direct rows pass; the six Windows rows stay open and the four n8n rows stay deferred.
 
+###### Owner decision: Codex on hold (2026-12-12)
+
+The owner ended the Codex subscription and put Codex on hold. The three Windows Codex rows (`codex-a`) are DEFERRED by the owner and are not counted as failures; the Linux Codex rows passed earlier the same day (E27) and stand. The `codex-a` and `codex-b` gate credentials stay as issued (expiry 2027-03-06); revoking them is the owner's choice when the hold becomes a retirement. The only open direct rows are the three Windows Claude Code rows (`claude-a`); the four n8n rows stay deferred.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -365,6 +369,7 @@ Earlier the same day, from this session with random fake credentials, all three 
 | E25 | AC-0063 | W62 | automated | Same copy; throwaway PostgreSQL from the research-mail test image and `hyhome/n8n:3.4.4-local`, `--network none`, throwaway encryption key | Python 3.12 unittest, Docker | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_agent_gateway.GatewayLedgerSql tests.validation.test_n8n_agent_gateway.IsolatedImport` | 0 | PASS | 5 tests OK in 308 s: one execution per caller key, another consumer's key separate, the same key with another request a conflict, UNKNOWN never overwritten, status by the caller only, an expired ACCEPTED row UNKNOWN without a re-run, no table access or reconcile for the gateway role, one winner of two concurrent accepts; the five flows import inactive into the n8n image; no container left | true | - |
 | E26 | AC-0063 | W62 | observation | Owner answer in this session, 2026-12-11 KST; n8n CLI import | n8n | `import:workflow` of `agent-gateway.json`; `SELECT id, active FROM workflow_entity` | 0 | PASS | Gateway imported inactive; four agent Header Auth credentials deferred by the owner; n8n rows DEFERRED until a caller and the machine origin exist | true | - |
 | E27 | AC-0063 | W62 | observation | Linux .13, 2026-12-12 13:18:51–13:18:59 KST; owner-run Codex session, consumer `codex-b`, public fixtures, no cloud | `scripts/operations/agent-service-call.py` with `--ca-file`; gate logs | `searxng search`; `firecrawl scrape`; `crawl4ai crawl`; `firecrawl crawl` | 0 | PASS | Three OK 200 and one 403 `POLICY_DENIED`, each matched to its gate line; unauthenticated 401 at all three gates | true | - |
+| E28 | AC-0063 | W62 | observation | Owner decision in this session, 2026-12-12 KST | n/a | Owner decision | 0 | PASS | Codex held (subscription ended); Windows Codex rows DEFERRED; Linux Codex E27 stands; credentials unchanged | true | - |
 
 ##### Resolution Links
 
