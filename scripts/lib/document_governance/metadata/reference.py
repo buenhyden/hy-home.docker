@@ -580,10 +580,15 @@ def _common_core_findings(
             )
         ]
     profiles = binding.get("profile_bindings", {})
+    # A02B: a replaced product profile keeps its binding without a template,
+    # so the frozen pre-P17 documents it owns keep their envelope check.
+    frozen = registry.common.get("folder_identity_contract", {}).get(
+        "pre_p17_profiles", ()
+    )
     expected = {
         name
         for name, profile in registry.profiles.items()
-        if profile.get("template_id") is not None
+        if profile.get("template_id") is not None or name in frozen
     }
     findings: list[Finding] = []
     if not isinstance(profiles, Mapping) or set(profiles) != expected:

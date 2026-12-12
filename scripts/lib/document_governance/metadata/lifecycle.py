@@ -70,8 +70,10 @@ from scripts.lib.document_governance.registry import (
     DocumentRegistry,
     FrontmatterValidator,
     RegistryError,
+    archive_record_findings,
     corpus_generation,
     document_type,
+    folder_identity_findings,
     package_generation,
     preserved_origin_path,
     validate_frontmatter,
@@ -198,6 +200,16 @@ def validate_record(
             _finding(record, f"frontmatter-{parse_code}", record.parse_error)
         )
         return findings
+    if isinstance(registry, DocumentRegistry):
+        # A02B folder identity prefixes and Stage 98 archive records.
+        relative = record.path.as_posix()
+        findings.extend(
+            _finding(record, code, message)
+            for code, message in (
+                folder_identity_findings(relative, record.metadata, registry)
+                + archive_record_findings(relative, record.metadata, registry)
+            )
+        )
     template_findings = _validate_template_source(
         record, profiles, frontmatter_validator
     )

@@ -3358,6 +3358,99 @@ def classify_path(
     return matches[0] if len(matches) == 1 else None
 
 
+def folder_identity_findings(
+    path: str, metadata: Mapping[str, object], registry: DocumentRegistry
+) -> list[tuple[str, str]]:
+    """A02B: reject a document whose artifact_id lacks its folder's prefix."""
+
+    contract = registry.common.get("folder_identity_contract")
+    if not isinstance(contract, Mapping) or not path.endswith(".md"):
+        return []
+    if path.rsplit("/", 1)[-1] in contract["navigation_files"]:
+        return []
+    if path in contract["pre_p17_exceptions"]:
+        return []
+    folders = [folder for folder in contract["folders"] if path.startswith(folder)]
+    if not folders:
+        return []
+    prefix = contract["folders"][max(folders, key=len)]
+    artifact_id = metadata.get("artifact_id")
+    if isinstance(artifact_id, str) and re.fullmatch(
+        re.escape(prefix) + r"[0-9]{4}", artifact_id
+    ):
+        return []
+    return [
+        (
+            "artifact-id-folder-prefix",
+            f"artifact_id {artifact_id!r} must be {prefix}#### in this folder; "
+            "only the listed pre-P17 documents keep another identity",
+        )
+    ]
+
+
+def archive_record_findings(
+    path: str, metadata: Mapping[str, object] | None, registry: DocumentRegistry
+) -> list[tuple[str, str]]:
+    """A02B: judge one Stage 98 file against the archive record contract."""
+
+    contract = registry.common.get("archive_record_contract")
+    if not isinstance(contract, Mapping):
+        return []
+    root = str(contract["root"])
+    if not path.startswith(root) or path in contract["navigation_files"]:
+        return []
+    sources = tuple(str(source) for source in contract["forbidden_sources"])
+    stage_02_03 = {
+        profile.get("type")
+        for profile in registry.profiles.values()
+        if str(profile.get("path_pattern", "")).startswith(sources)
+    }
+    inner = "/" + path.removeprefix(root)
+    if any("/" + source.removeprefix("docs/") in inner for source in sources) or (
+        metadata is not None and metadata.get("type") in stage_02_03
+    ):
+        return [
+            (
+                "archive-forbidden-material",
+                "Stage 02/03 material and workspace output are never archived",
+            )
+        ]
+    if not path.endswith(".md"):
+        return [("archive-record-not-markdown", "Stage 98 holds Markdown records")]
+    if metadata is None:
+        return [
+            ("archive-metadata-missing", "archive record frontmatter is unreadable")
+        ]
+    findings = []
+    missing = [
+        key
+        for key in contract["required_frontmatter"]
+        if not isinstance(metadata.get(key), dt.date)
+        and not (isinstance(metadata.get(key), str) and metadata[key].strip())
+    ]
+    if missing:
+        findings.append(
+            ("archive-metadata-missing", "archive record lacks " + ", ".join(missing))
+        )
+    # The local status must be one the core binding of the document's own
+    # type maps to the core lifecycle (deprecated); no new status is invented.
+    bindings = registry.common.get("document_core", {}).get("profile_bindings", {})
+    lifecycle = {
+        bindings[profile_id]["lifecycle_values"].get(metadata.get("status"))
+        for profile_id, profile in registry.profiles.items()
+        if profile.get("type") == metadata.get("type") and profile_id in bindings
+    }
+    if lifecycle != {contract["core_lifecycle"]}:
+        findings.append(
+            (
+                "archive-lifecycle-invalid",
+                f"status {metadata.get('status')!r} of type {metadata.get('type')!r} "
+                f"is not a local value the core maps to {contract['core_lifecycle']}",
+            )
+        )
+    return findings
+
+
 def _registry_from_document(
     raw: Mapping[str, object], source: pathlib.PurePosixPath
 ) -> DocumentRegistry:

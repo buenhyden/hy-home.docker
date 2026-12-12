@@ -1,6 +1,6 @@
 ---
 title: "Architecture Decision Records"
-version: "2.1.0"
+version: "2.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -195,7 +195,7 @@ docs/02.architecture/02.decisions/
 <!-- core-payload-level:4 -->
 
 - [에이전트 작업 규칙](../AGENTS.md)
-- [ADR Template](../../99.templates/02.templates/02.architecture/decision.template.md)
+- [Product ADR Template](../../99.templates/02.templates/02.architecture/product-architecture-decision.template.md)
 - [문서 작성 계약](../../00.workspace/03.process/documentation-protocol.md#readme-and-agentsmd): README와 AGENTS.md의 역할 구분
 - [README 템플릿](../../99.templates/02.templates/93.common/readme-stage.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
 
@@ -206,7 +206,7 @@ docs/02.architecture/02.decisions/
 
 1. 상위 [Architecture Description](../01.descriptions/README.md)을 확인한다.
 2. 기존 ADR이 같은 선택을 이미 소유하는지 확인한다.
-3. 새 ADR은 [`decision.template.md`](../../99.templates/02.templates/02.architecture/decision.template.md)를 사용한다.
+3. 새 ADR은 [`product-architecture-decision.template.md`](../../99.templates/02.templates/02.architecture/product-architecture-decision.template.md)를 사용하고 `PROD-ADR-####` 식별자를 쓴다.
 4. 선택, alternatives, rationale와 consequences를 보존한다.
 5. 이전 결정을 대체하면 새 ADR의 Decision `Authority and Effect` 아래
    `Supersession` 제목에 대체한 내용을 요약하고, 이전

@@ -53,13 +53,26 @@ HISTORICAL_ID_PATTERN = re.compile(
     r"PRD-[0-9]{4}(?:-(?:R|AC|FR|NFR)-?[0-9]{4})?|"
     r"SRS-[0-9]{4}(?:-R[0-9]{4})?|IFR-[0-9]{4}(?:-R[0-9]{4})?|"
     r"inc-[0-9]{4}-[0-9]{4}(?:-PM)?|"
+    r"(?:WS-(?:PRJ|ADR|AD|PRC|QUA|ENV|MNT)|PROD-(?:ADR|AD))-[0-9]{4}|"
     r"(?:AD|ADR|SPEC|RES|AUD|DATA|GDE|POL|RUN|MIG)-[0-9]{4}"
     r")\b"
 )
+# The allocation a predecessor Registry implies for a space it does not declare.
+_UNISSUED_SPACE = {"high_water": 0, "next_number": 1, "reserved_history": []}
 # Current Registry artifact_id_pattern prefixes and their identity spaces.
 # Tombstone IDs embed the retired identity and carry no number of their own,
 # and incident IDs (inc-YYYY-NNNN) are handled separately in _record.
 IDENTITY_PREFIX_SPACES = (
+    # A02B folder prefixes (package 6.1.0); "WS-AD-" never prefixes "WS-ADR-".
+    ("WS-PRJ-", "ws-project", "docs/00.workspace/01.project/"),
+    ("WS-AD-", "ws-architecture-description", "docs/00.workspace/02.architecture/"),
+    ("WS-ADR-", "ws-adr", "docs/00.workspace/02.architecture/"),
+    ("WS-PRC-", "ws-process", "docs/00.workspace/03.process/"),
+    ("WS-QUA-", "ws-quality", "docs/00.workspace/04.quality/"),
+    ("WS-ENV-", "ws-environment", "docs/00.workspace/05.environment/"),
+    ("WS-MNT-", "ws-maintenance", "docs/00.workspace/06.maintenance/"),
+    ("PROD-AD-", "product-architecture-description", "docs/02.architecture/"),
+    ("PROD-ADR-", "product-adr", "docs/02.architecture/"),
     # Product and workspace architecture share one AD/ADR namespace; the
     # unnumbered folders are the pre-SPEC-0212-TSK-0096 history paths.
     (
@@ -911,7 +924,9 @@ def validate_allocation_transition(
         high_water = {}
         base_reserved: dict[str, frozenset[int]] = {}
         for name in registry.identity_spaces:
-            space = spaces[name]
+            # A space the predecessor lacks is added by this change and has
+            # issued nothing before it.
+            space = spaces.get(name, _UNISSUED_SPACE)
             mark = space["high_water"]
             if type(mark) is not int or mark < 0 or space["next_number"] != mark + 1:
                 raise ValueError("invalid allocation")
@@ -1085,8 +1100,8 @@ def validate_allocation_transition(
                 merged_marks: dict[str, int] = {}
                 fork_marks: dict[str, int] = {}
                 for name in registry.identity_spaces:
-                    merged_space = merged_registry[name]
-                    fork_space = fork_registry[name]
+                    merged_space = merged_registry.get(name, _UNISSUED_SPACE)
+                    fork_space = fork_registry.get(name, _UNISSUED_SPACE)
                     merged_mark = merged_space["high_water"]
                     fork_mark = fork_space["high_water"]
                     if (

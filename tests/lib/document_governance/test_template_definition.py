@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from typing import ClassVar
 
 from jsonschema import Draft202012Validator
 
@@ -1265,8 +1266,17 @@ class RoleDesignConformanceTests(unittest.TestCase):
         self.assertEqual("agent-instructions", bound.get("common/agent-guide"))
         self.assertEqual("skill", bound.get("governance/skill"))
         self.assertEqual("requirement", bound.get("sdlc/requirement"))
-        self.assertEqual("architecture", bound.get("sdlc/architecture-description"))
-        self.assertEqual("decision", bound.get("sdlc/architecture-decision"))
+        # A02B replaced the English product forms; the Korean-payload product
+        # roles keep both core roles named as pending migrations.
+        for template_id, core_role in (
+            ("sdlc/product-architecture-description", "architecture"),
+            ("sdlc/product-architecture-decision", "decision"),
+        ):
+            exception = self.registry.template_roles[template_id]["core_exception"]
+            self.assertEqual(
+                ("pending-migration", core_role),
+                (exception["kind"], exception["core_role"]),
+            )
         for template_id, core_role in (
             ("common/readme", "stage-readme"),
             ("common/documentation-readme", "stage-readme"),
@@ -1392,6 +1402,169 @@ class RoleDesignConformanceTests(unittest.TestCase):
                     [("role-design-source-changed", contract[changed])],
                     [(code, location) for code, location, _ in findings],
                 )
+
+
+class A02bPayloadSectionTests(unittest.TestCase):
+    """A02B check b: a document misses no required H4 of its kind."""
+
+    PATHS: ClassVar[dict[str, str]] = {
+        "ws-project-doc": "docs/00.workspace/01.project/ws-prj-0001-identity.md",
+        "ws-glossary": "docs/00.workspace/01.project/ws-prj-glossary-0002.md",
+        "ws-architecture-description": (
+            "docs/00.workspace/02.architecture/01.descriptions/ws-ad-0001-control.md"
+        ),
+        "ws-architecture-decision": (
+            "docs/00.workspace/02.architecture/02.decisions/ws-adr-0001-choice.md"
+        ),
+        "ws-process-policy": "docs/00.workspace/03.process/ws-prc-0001-flow.md",
+        "ws-quality-standard": "docs/00.workspace/04.quality/ws-qua-0001-gates.md",
+        "ws-environment-spec": "docs/00.workspace/05.environment/ws-env-0001-host.md",
+        "ws-maintenance-guide": "docs/00.workspace/06.maintenance/ws-mnt-0001-ttl.md",
+        "product-architecture-description": (
+            "docs/02.architecture/01.descriptions/prod-ad-0001-gateway.md"
+        ),
+        "product-architecture-decision": (
+            "docs/02.architecture/02.decisions/prod-adr-0001-engine.md"
+        ),
+    }
+    PROSE = "This section states the fixture content in plain English prose. "
+    # The A02B contract table (sections 3.1 and 3.2), stated independently of
+    # the Registry so a dropped profile section cannot pass unnoticed.
+    CONTRACT_H4: ClassVar[dict[str, tuple[str, ...]]] = {
+        "ws-project-doc": (
+            "프로젝트 정체성과 목적",
+            "지원 범위와 비대상",
+            "디렉터리 및 책임 경계",
+        ),
+        "ws-glossary": (
+            "용어 정의 규칙",
+            "로컬 용어 표 (용어 · 정의 · 사용 맥락 · 정본 소유자)",
+            "공통 용어집과의 경계",
+        ),
+        "ws-architecture-description": (
+            "이해관계자와 관심사",
+            "제어 평면 및 시스템 경계",
+            "구성 요소와 인터페이스",
+            "실행·수명주기 관점",
+            "품질 속성 및 제약",
+        ),
+        "ws-architecture-decision": (
+            "현재 맥락과 결정 동인",
+            "검토한 대안",
+            "선택된 결정과 이유",
+            "긍정적·부정적 영향 및 후속 조치",
+        ),
+        "ws-process-policy": (
+            "규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)",
+            "상태 전이 및 승인 절차",
+            "예외 처리 및 만료 규칙",
+        ),
+        "ws-quality-standard": (
+            "품질 속성과 위험 등급",
+            "단계별 검증 매트릭스 (Commit · Push · PR · Merge)",
+            "실패 처리 및 예외 기준",
+        ),
+        "ws-environment-spec": (
+            "지원 OS 및 툴체인 매트릭스",
+            "AI Agent 샌드박스 및 권한 경계",
+            "러너(Runner) 및 시크릿 경계",
+            "미지원·미관측 경계",
+        ),
+        "ws-maintenance-guide": (
+            "대상 자산과 보존 기간(TTL)",
+            "정기 점검 및 분석 절차",
+            "장애 복구 및 롤백 절차",
+            "중단 조건(Stop Conditions)",
+        ),
+        "product-architecture-description": (
+            "설계 대상과 제품 경계",
+            "컴포넌트 및 데이터 흐름",
+            "배포·운영 토폴로지",
+            "지속 운영 문서 승격 계획",
+        ),
+        "product-architecture-decision": (
+            "개발 맥락과 제약",
+            "검토한 기술 대안",
+            "선택과 근거",
+            "운영 영향 및 이관 대상",
+        ),
+    }
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        from tests.lib.document_governance.metadata._support import (
+            current_profiles,
+            metadata,
+        )
+
+        cls.metadata = metadata
+        cls.profiles = current_profiles()
+        cls.registry = cls.profiles["_registry"]
+
+    def _filled(self, profile_id: str) -> str:
+        role = self.registry.template_roles[
+            self.registry.profiles[profile_id]["template_id"]
+        ]
+        text = (ROOT / role["source"]).read_text(encoding="utf-8")
+        body = text.split("\n---\n", 1)[1]
+        body = re.sub(r"<!--.*?-->\n", "", body)
+        return re.sub(r"\{\{[A-Z0-9_]+\}\}", self.PROSE, body)
+
+    def _codes(self, profile_id: str, body: str) -> list[str]:
+        from scripts.lib.document_governance.metadata import heading
+        from tests.lib.document_governance.metadata._support import (
+            common_fixture_metadata,
+        )
+
+        path = self.PATHS[profile_id]
+        record = self.metadata.Record(
+            pathlib.Path(path),
+            common_fixture_metadata(self.registry, profile_id, path=path),
+            profile_id,
+            frontmatter_present=True,
+        )
+        return [
+            item.code
+            for item in heading.validate_body_contract(
+                record, body, self.profiles, False
+            )
+        ]
+
+    def test_each_template_payload_passes_its_profile(self) -> None:
+        from scripts.lib.document_governance.registry import classify_path
+
+        self.assertEqual(
+            set(self.PATHS),
+            {
+                profile_id
+                for profile_id, profile in self.registry.profiles.items()
+                if str(profile.get("template_id", "")).startswith(
+                    ("governance/workspace-", "sdlc/product-")
+                )
+                and profile_id != "workspace-environment"
+                and profile_id != "workspace-maintenance"
+            },
+        )
+        for profile_id, path in self.PATHS.items():
+            with self.subTest(profile=profile_id):
+                self.assertEqual(profile_id, classify_path(path, self.registry))
+                self.assertEqual(
+                    list(self.CONTRACT_H4[profile_id]),
+                    list(self.registry.profiles[profile_id]["required_sections"]),
+                )
+                self.assertEqual([], self._codes(profile_id, self._filled(profile_id)))
+
+    def test_a_missing_required_h4_is_reported(self) -> None:
+        for profile_id in self.PATHS:
+            for section in self.CONTRACT_H4[profile_id]:
+                body = self._filled(profile_id)
+                start = body.index(f"#### {section}\n")
+                end = body.index("\n#", start + 1)
+                with self.subTest(profile=profile_id, section=section):
+                    self.assertIn(
+                        "body-heading-missing",
+                        self._codes(profile_id, body[:start] + body[end + 1 :]),
+                    )
 
 
 if __name__ == "__main__":

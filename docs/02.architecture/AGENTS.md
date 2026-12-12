@@ -1,6 +1,6 @@
 ---
 title: "Architecture Agent Guide"
-version: "1.1.0"
+version: "1.2.0"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -89,10 +89,13 @@ canonical governance or a Stage contract.
 <!-- core-payload-level:4 -->
 
 - Create a Description from
-  [`description.template.md`](../99.templates/02.templates/02.architecture/description.template.md)
+  [`product-architecture-description.template.md`](../99.templates/02.templates/02.architecture/product-architecture-description.template.md)
   and an ADR from
-  [`decision.template.md`](../99.templates/02.templates/02.architecture/decision.template.md),
-  under the `architecture-description` and `adr` profiles.
+  [`product-architecture-decision.template.md`](../99.templates/02.templates/02.architecture/product-architecture-decision.template.md),
+  under the `product-architecture-description` and
+  `product-architecture-decision` profiles (`PROD-AD-####`, `PROD-ADR-####`).
+  The existing documents keep the template-less `architecture-description`
+  and `adr` profiles until P17.
 - A new ADR enters as `proposed`, the initial status of the
   `architecture-decision` lifecycle in the [Registry](../99.templates/registry.json);
   the [SDLC](../00.workspace/03.process/sdlc.md) owns the ADR states.
@@ -169,8 +172,8 @@ Record progress, decisions and evidence in the current Task, and leave the
 next owner named there. Human-facing and related documents:
 
 - [Architecture README](README.md)
-- [Description template](../99.templates/02.templates/02.architecture/description.template.md)
-- [Decision template](../99.templates/02.templates/02.architecture/decision.template.md)
+- [Description template](../99.templates/02.templates/02.architecture/product-architecture-description.template.md)
+- [Decision template](../99.templates/02.templates/02.architecture/product-architecture-decision.template.md)
 
 ## 적용과 확인
 

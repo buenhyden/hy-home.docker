@@ -1,13 +1,13 @@
 ---
 title: "Template Catalog"
-version: "4.1.1"
+version: "4.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "templates"
 ---
 
@@ -72,8 +72,8 @@ layer: "templates"
 
 | Path | Purpose |
 | --- | --- |
-| [00.workspace/](00.workspace/) | 좁은 workspace Guide와 로컬 용어 source |
-| [02.architecture/](02.architecture/) | Description과 ADR source |
+| [00.workspace/](00.workspace/) | 좁은 workspace Guide, 로컬 용어와 A02B workspace 폴더별(WS-PRJ·WS-AD·WS-ADR·WS-PRC·WS-QUA·WS-ENV·WS-MNT) source |
+| [02.architecture/](02.architecture/) | 제품 Description(PROD-AD)과 ADR(PROD-ADR) source |
 | [93.common/](93.common/) | README source |
 | [91.agent-governance/](91.agent-governance/) | 공유 governance source |
 | [05.operations/](05.operations/) | 운영 역할별 source |
