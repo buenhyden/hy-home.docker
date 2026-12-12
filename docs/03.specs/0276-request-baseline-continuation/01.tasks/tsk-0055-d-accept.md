@@ -1,6 +1,6 @@
 ---
 title: "D-ACCEPT Final Docker Acceptance Task"
-version: "0.12.0"
+version: "0.13.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -192,6 +192,14 @@ Owner decision in this session, 2026-12-12 21:3x KST ("검토한 권장 사항 �
 | Gmail sender allowlist by domain | Deferred: stays by address; revisit after a few weeks of real use with rejected and accepted counts |
 | D-AGENT n8n 4 rows | Stay deferred until an agent machine-origin caller exists |
 
+###### Owner decisions (2026-12-12 22:3x KST)
+
+| Prompt | Now |
+| --- | --- |
+| D-AGENT n8n rows | Not applicable; the native matrix is 12 rows (AC-0052 wording, TSK-0048) |
+| `Forwarded` header | Removed in both shared Traefik chains (TSK-0056) |
+| Gmail senders | The three allowlisted senders were tests; the owner asked to collect the owner's own sent mail and mail from any sender. Own mail needs only the owner's address in the allowlist; any sender needs a per-label `authenticated` policy (DMARC-aligned or own mail, the owner's manual label as intent). Waiting for the owner's choice |
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -221,6 +229,7 @@ Owner decision in this session, 2026-12-12 21:3x KST ("검토한 권장 사항 �
 | E10 | AC-0065 | W64 | observation | Live, 2026-12-12 17:0x KST | Task records | Reconciled TSK-0046 | 0 | PASS | Gmail collection live; AC-0004 report to blog-data pending | true | - |
 | E11 | AC-0065 | W64 | observation | 2026-12-12 17:4x KST | Task records | Reconciled TSK-0046 and the blog-data reply | 0 | PASS | G-GMAIL accepted; remaining items keep their owners | true | - |
 | E12 | AC-0065 | W64 | observation | Owner decision in this session, 2026-12-12 21:3x KST ("검토한 권장 사항 수용") | Task records | Reconciled TSK-0044, TSK-0056 and the open decisions | 0 | PASS | Decisions recorded with their owners | true | - |
+| E13 | AC-0065 | W64 | observation | Owner decision in this session, 2026-12-12 22:3x KST | Task records | Reconciled TSK-0048 and TSK-0056 | 0 | PASS | Decisions recorded with their owners | true | - |
 
 ##### Resolution Links
 

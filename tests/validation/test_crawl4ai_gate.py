@@ -566,7 +566,11 @@ class DeclarationTests(unittest.TestCase):
         machine = yaml.safe_load(MIDDLEWARE.read_text())["http"]["middlewares"][
             "gateway-machine-chain"
         ]
-        self.assertEqual(["req-rate-limit"], machine["chain"]["middlewares"])
+        # No retry or breaker on a non-idempotent POST; the shared chain also
+        # strips a client's Forwarded header (TSK-0056, owner 2026-12-12).
+        self.assertEqual(
+            ["req-rate-limit", "strip-forwarded"], machine["chain"]["middlewares"]
+        )
         for name in ("crawl4ai", "crawl4ai-egress"):
             self.assertEqual("false", services[name]["labels"]["traefik.enable"])
         self.assertEqual(

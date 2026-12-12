@@ -89,6 +89,7 @@ http:
           - req-rate-limit
           - req-retry
           - req-circuit-breaker
+          - strip-forwarded
 
     # Machine APIs whose POST is not idempotent (crawl4ai-api): rate limit only.
     # No req-retry, so Traefik never resends an accepted request, and no
@@ -99,3 +100,12 @@ http:
       chain:
         middlewares:
           - req-rate-limit
+          - strip-forwarded
+
+    # Traefik replaces X-Forwarded-For but passes a client's RFC 7239 Forwarded
+    # header to the backend unchanged (isolated v3.8.0 test, SPEC-0276 TSK-0056
+    # E06); an empty value removes it, so no backend can trust a forged one.
+    strip-forwarded:
+      headers:
+        customRequestHeaders:
+          Forwarded: ""
