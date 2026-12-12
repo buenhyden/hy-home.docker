@@ -225,6 +225,35 @@ class Call(unittest.TestCase):
             svc.call("firecrawl", "scrape", PAGE, TOKEN, limited)["retry_after"], "3"
         )
 
+    def test_diagnostic_id_falls_back_to_the_body(self):
+        # The Crawl4AI gate puts its diagnostic ID in the JSON body, not a header.
+        diag = "8bb102af596e43689d29770020f71d01"
+        body = json.dumps(
+            {"contract": "crawl4ai-gate-result/1", "diagnostic_id": diag}
+        ).encode()
+        result = svc.call(
+            "crawl4ai",
+            "crawl",
+            {"urls": [PAGE["url"]]},
+            TOKEN,
+            Opener(Response(200, body)),
+        )
+        self.assertEqual(diag, result["diagnostic_id"])
+        # A header still wins, and a malformed body value is not taken.
+        both = Opener(Response(200, body, {"X-Diagnostic-Id": "h1"}))
+        self.assertEqual(
+            "h1",
+            svc.call("crawl4ai", "crawl", {"urls": [PAGE["url"]]}, TOKEN, both)[
+                "diagnostic_id"
+            ],
+        )
+        odd = Opener(Response(200, b'{"diagnostic_id":"<x>"}'))
+        self.assertIsNone(
+            svc.call("crawl4ai", "crawl", {"urls": [PAGE["url"]]}, TOKEN, odd)[
+                "diagnostic_id"
+            ]
+        )
+
     def test_sso_page_is_not_passed_on(self):
         result = svc.call(
             "searxng", "search", {"q": "x"}, "u:p", Opener(Response(200, b"<html>"))

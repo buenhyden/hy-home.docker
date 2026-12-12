@@ -333,6 +333,12 @@ def send(request, timeout, http) -> dict:
             result["body"] = json.loads(body) if body else None
         except ValueError:
             result["body"] = None  # non-JSON (an SSO page) is not passed on
+    # The Crawl4AI gate reports its diagnostic ID in the JSON body only.
+    parsed = result.get("body")
+    if result["diagnostic_id"] is None and isinstance(parsed, dict):
+        diag = parsed.get("diagnostic_id")
+        if isinstance(diag, str) and re.fullmatch(r"[0-9a-f]{32}", diag):
+            result["diagnostic_id"] = diag
     return result
 
 
