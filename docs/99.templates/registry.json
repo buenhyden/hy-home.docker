@@ -102,7 +102,23 @@
       "artifact_type",
       "doc_type"
     ],
-    "inventory_excludes": [],
+    "inventory_excludes": [
+      ".agents/agents/ci-cd-engineer.md",
+      ".agents/agents/code-reviewer.md",
+      ".agents/agents/doc-writer.md",
+      ".agents/agents/drift-detector.md",
+      ".agents/agents/eval-engineer.md",
+      ".agents/agents/hook-developer.md",
+      ".agents/agents/iac-reviewer.md",
+      ".agents/agents/incident-responder.md",
+      ".agents/agents/infra-implementer.md",
+      ".agents/agents/qa-engineer.md",
+      ".agents/agents/rules-engineer.md",
+      ".agents/agents/security-auditor.md",
+      ".agents/agents/skill-creator.md",
+      ".agents/agents/workflow-supervisor.md",
+      ".agents/rules/antigravity-workspace.md"
+    ],
     "root_exceptions": {},
     "template_placeholders": {
       "agent_id": "{{AGENT_ID}}",
@@ -4988,7 +5004,8 @@
       "traceability": {},
       "exceptions": [],
       "additional_paths": [
-        ".codex/provider.md"
+        ".codex/provider.md",
+        ".agents/providers/antigravity/provider.md"
       ],
       "required_frontmatter_by_status": {
         "superseded": [
@@ -7126,7 +7143,7 @@
       "profiles": [
         "governance-provider"
       ],
-      "purpose": "English authored provider adapter (.claude/provider.md, .codex/provider.md).",
+      "purpose": "English authored provider adapter (.claude/provider.md, .codex/provider.md, .agents/providers/antigravity/provider.md).",
       "responsibility": "Translate canonical governance into one provider's loading and native-control syntax and state its limitations.",
       "non_goals": [
         "Defining shared policy, role intent or model selection.",
@@ -7144,7 +7161,7 @@
         "TERM-PROJECTION",
         "local:Adapter"
       ],
-      "applicability": "Applies to every file the governance-provider profile owns: .claude/provider.md, .codex/provider.md.",
+      "applicability": "Applies to every file the governance-provider profile owns: .claude/provider.md, .codex/provider.md, .agents/providers/antigravity/provider.md.",
       "relationships": [
         "Imported by the root CLAUDE.md or AGENTS.md shim; reads model and permission translations from .agents/governance/providers/registry.yaml."
       ],

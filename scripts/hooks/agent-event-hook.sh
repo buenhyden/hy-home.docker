@@ -11,6 +11,14 @@ PROJECT_DIR="${CODEX_PROJECT_DIR:-${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-t
 
 cd "$PROJECT_DIR"
 
+# Antigravity sends its own camelCase payload. The adapter maps it to the shared
+# envelope here; an invalid or Gemini CLI form yields empty input, which the
+# shared PreToolUse parser refuses.
+if [[ "${HY_HOME_HOOK_PROVIDER:-}" == "antigravity" ]]; then
+  NATIVE_INPUT="$INPUT"
+  INPUT="$(python3 -m scripts.lib.hooks.antigravity_hook envelope "$EVENT" <<<"$NATIVE_INPUT" 2>/dev/null || true)"
+fi
+
 if [[ -z "$EVENT" ]]; then
   EVENT="$(
     python3 - 3<<<"$INPUT" <<'PY'
@@ -350,18 +358,40 @@ if omitted:
     kept.append(f"{len(omitted)} more advisories omitted: {names}")
 system_messages = kept
 
-if not system_messages and not additional_context and not user_notices:
-    sys.exit(0)
+# Task question budget: each structured question item is reserved in the
+# task ledger before it is shown. Exhaustion or a ledger failure denies the
+# call; it is never a reason to ask in plain text. This runs last, so no later
+# check here can deny a call whose questions were already reserved.
+question_call = tool_name == "AskUserQuestion"
+if question_call:
+    try:
+        from scripts.lib.hooks.question_ledger import gateway, release
 
-# Guidance is for the model: `systemMessage` reaches only the user, so it
-# carries just the brief notice.
-output = {"hookSpecificOutput": {
-    "hookEventName": "PreToolUse",
-    "additionalContext": "\n\n".join(system_messages + additional_context + user_notices),
-}}
-if user_notices:
-    output["systemMessage"] = "\n".join(user_notices)
-print(json.dumps(output))
+        reason = gateway(project, data)
+    except Exception:
+        reason = "Question refused: the task question ledger check could not run."
+    if reason:
+        deny_policy_failure(reason)
+
+try:
+    if not system_messages and not additional_context and not user_notices:
+        sys.exit(0)
+
+    # Guidance is for the model: `systemMessage` reaches only the user, so it
+    # carries just the brief notice.
+    output = {"hookSpecificOutput": {
+        "hookEventName": "PreToolUse",
+        "additionalContext": "\n\n".join(system_messages + additional_context + user_notices),
+    }}
+    if user_notices:
+        output["systemMessage"] = "\n".join(user_notices)
+    print(json.dumps(output))
+except Exception:
+    # The hook fails, so the blocking hook keeps the question from being shown:
+    # a confirmed non-emission, the only case that frees a reservation.
+    if question_call:
+        release(project, data)
+    raise
 PY
   then
     return 0
@@ -370,6 +400,9 @@ PY
 }
 
 post_tool_use() {
+  # A structured question's answers mark its ledger items answered or unknown.
+  python3 -m scripts.lib.hooks.question_ledger hook PostToolUse \
+    <<<"$INPUT" >/dev/null 2>&1 || true
   # A non-zero exit other than 2 never reaches the model in either provider, and
   # exit 2 can replace the tool result in Codex. Report failures as context.
   local report status=0
@@ -811,6 +844,9 @@ PY
 # or result. Its bounds live in the module (1 s busy wait, non-blocking lock,
 # detached reconcile); a failure is recorded beside the store, not raised here.
 case "$EVENT:${HY_HOME_HOOK_PROVIDER:-claude}" in
+*:antigravity)
+  # Antigravity session capture is not connected yet.
+  ;;
 SessionStart:* | UserPromptSubmit:* | Stop:* | PreCompact:* | PostToolUseFailure:* | PostToolUse:codex)
   # Claude reports a failed tool through PostToolUseFailure; Codex sends a
   # shell failure through PostToolUse, which the module keeps only on failure.
@@ -836,26 +872,58 @@ if [[ "$(printf '%s' "$INPUT" | LC_ALL=C wc -c)" -gt 1048576 ]]; then
   esac
 fi
 
-case "$EVENT" in
-SessionStart)
-  session_start
-  ;;
-PreToolUse)
-  pre_tool_use
-  ;;
-PostToolUse)
-  post_tool_use
-  ;;
-Stop)
-  stop
-  ;;
-PreCompact)
-  pre_compact
-  ;;
-UserPromptSubmit)
-  user_prompt_submit
-  ;;
-*)
+dispatch() {
+  case "$EVENT" in
+  SessionStart)
+    session_start
+    ;;
+  PreToolUse)
+    pre_tool_use
+    ;;
+  PostToolUse)
+    post_tool_use
+    ;;
+  PostToolUseFailure)
+    # A failed question call keeps its reservation, now unknown: no refund.
+    python3 -m scripts.lib.hooks.question_ledger hook PostToolUseFailure \
+      <<<"$INPUT" >/dev/null 2>&1 || true
+    ;;
+  Stop)
+    stop
+    ;;
+  PreCompact)
+    pre_compact
+    ;;
+  UserPromptSubmit)
+    user_prompt_submit
+    ;;
+  *)
+    return 0
+    ;;
+  esac
+}
+
+if [[ "${HY_HOME_HOOK_PROVIDER:-}" == "antigravity" ]]; then
+  # Only SessionStart and PreToolUse are registered. The shared result becomes
+  # native output; any failure in PreToolUse is a native deny.
+  case "$EVENT" in
+  SessionStart | PreToolUse)
+    status=0
+    output="$(dispatch)" || status=$?
+    if ! python3 -m scripts.lib.hooks.antigravity_hook native "$EVENT" "$status" \
+      3<<<"$NATIVE_INPUT" <<<"$output"; then
+      if [[ "$EVENT" == PreToolUse ]]; then
+        printf '%s\n' '{"decision": "deny", "reason": "Repository policy evaluation could not run; the call is refused."}'
+      else
+        printf '{}\n'
+      fi
+    fi
+    ;;
+  *)
+    printf '{}\n'
+    ;;
+  esac
   exit 0
-  ;;
-esac
+fi
+
+dispatch

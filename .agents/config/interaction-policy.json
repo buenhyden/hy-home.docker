@@ -1,0 +1,8 @@
+{
+  "schema_version": "2.0.0",
+  "clarification": {
+    "max_questions_per_task": 5,
+    "budget_scope": "task",
+    "on_exhausted": "block_affected_mutations"
+  }
+}

@@ -1,13 +1,13 @@
 ---
 title: "Agentic Engineering Policy"
-version: "4.4.0"
+version: "4.5.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Agentic Engineering Policy
   layer: agent
-updated: "2026-12-01"
+updated: "2026-12-13"
 ---
 
 # Agentic Engineering Policy
@@ -156,6 +156,10 @@ None: this document states no exclusion.
 | AGENTIC-R94 | Authority is missing | Required: stop at approval | none | none |
 | AGENTIC-R95 | Always | Required: take retry bounds from `workflows.md` and provider controls from the provider registry | none | none |
 | AGENTIC-R96 | Always | Forbidden: replacing the `workflows.md` retry bounds or provider registry controls with prompt-local policy | none | none |
+| AGENTIC-R97 | Asking the user a clarification question | Required: ask through the structured question tool so each item is reserved in the task question ledger before it is shown | Shared pre-tool question gateway (`scripts/lib/hooks/question_ledger.py`) on the structured question tool | Task question ledger |
+| AGENTIC-R98 | The gateway refuses a question, or the ledger cannot be read or locked | Forbidden: asking the same question as free text instead | Shared pre-tool question gateway denies the structured call | none |
+| AGENTIC-R99 | Another session, provider, branch or worktree continues the same task | Required: join its ledger with `python3 -m scripts.lib.hooks.question_ledger task SESSION TASK_ID GENERATION` instead of starting a new task | Ledger refuses a new task without a new user request | none |
+| AGENTIC-R100 | The question budget is exhausted | Required: record the open item under `unresolved_questions` so only its affected actions are held | Brief validator holds the affected actions | none |
 
 ###### Execution Rules
 <!-- core-payload-level:4 -->
@@ -262,6 +266,35 @@ A draft, a memory entry or a self-declared authority reference supplies no
 execution authority. A new user turn or resumed or compacted context requires
 reconciling an enrolled brief before the next covered action. Reuse current
 authorization without a redundant user question when scope is still clear.
+
+Clarification questions follow the task budget in
+[Approval Boundaries](../../docs/00.workspace/04.quality/approval-boundaries.md#authorization-source-and-records);
+the [interaction policy](../config/interaction-policy.json) holds the number.
+Ask through the structured question tool. The shared pre-tool gateway reserves
+every item of one call in the task question ledger, all or none, before the
+question is shown, and denies the call when the budget would be exceeded or
+the ledger cannot be read or locked within its short timeout. A refused call
+is never repeated as free text. The ledger sits in the request brief store,
+keyed by the Git common directory, the task id and its generation, so a
+parent and its children, a resume, a provider switch, and a linked worktree
+or branch of the same request share it; a session's first question binds the
+task of its observed request. Use
+`python3 -m scripts.lib.hooks.question_ledger status SESSION` to read the
+count, and `python3 -m scripts.lib.hooks.question_ledger task SESSION TASK_ID
+GENERATION` to join another session's task; a new task needs a new user
+request. Each item is identified by the call id and its position: a retry of
+the same id is not charged again, an item already answered in the task is
+refused so its answer is reused, and an item that repeats a pending question is
+recorded as a duplicate without charge. The observed tool result marks an item
+answered; a reservation whose call failed or whose answer was not observed
+stays charged as unknown, and one whose answer never arrives after a crash
+stays reserved. Only a call the hook itself confirms was never shown releases
+its reservation. When the budget is spent, record the open item under
+`unresolved_questions` so only its affected actions are held, and continue
+independent work. Providers cannot intercept a free-text question in model
+output before it is shown, and a provider whose hook payload exposes no
+structured question tool (see the
+[capability matrix](provider-capability-matrix.md)) asks outside the gateway.
 
 ###### Delegation Contract
 <!-- core-payload-level:4 -->
@@ -406,6 +439,7 @@ Only the BriefRecord validator and the delegation consistency check are tied to 
 - Delegation contract rules (R59, R61-R80) name no check.
 - External capability intake rules (R81-R90) name no check.
 - Lifecycle rules (R91-R96) name no check.
+- Question ledger rules (R97-R100) are checked by the shared pre-tool question gateway on the structured question tool only; free-text questions and providers without that tool are not intercepted.
 - The delegation check verifies consistency only; the shared pre-tool hook covers recognized exact file edits in the workspace and refuses them without a valid session id or an observed request, and unrecognized writes, native dispatch and provider-internal task transitions have no such interception.
 - Statements under Enforcement / Mechanisms are outside this table and are not restated here.
 

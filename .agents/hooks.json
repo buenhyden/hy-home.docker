@@ -1,0 +1,23 @@
+{
+  "hy-home-agent-event-hook": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "HY_HOME_HOOK_PROVIDER=antigravity bash \"$(git rev-parse --show-toplevel)/scripts/hooks/agent-event-hook.sh\" SessionStart",
+        "timeout": 15
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "HY_HOME_HOOK_PROVIDER=antigravity bash \"$(git rev-parse --show-toplevel)/scripts/hooks/agent-event-hook.sh\" PreToolUse",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
