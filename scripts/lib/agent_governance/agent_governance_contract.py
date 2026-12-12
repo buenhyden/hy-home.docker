@@ -44,6 +44,13 @@ PROVIDER_OWNED_ENTRIES = {
 }
 # The renderer scans and owns this generated root.
 PROVIDER_OWNED_UNSCANNED = frozenset({GOVERNANCE / "agents"})
+# Native tools that write files or run commands. Only a role whose permission
+# profile allows workspace writes may carry them, matching the Claude
+# permission mode and Codex sandbox translations of `read-only`.
+ANTIGRAVITY_MUTATING_TOOLS = frozenset(
+    {"edit_file", "multi_replace_file_content", "run_command", "write_file"}
+)
+ANTIGRAVITY_WRITE_PROFILES = frozenset({"workspace-write"})
 ANTIGRAVITY_TOOL_NAMES = {
     "Read": "read_file",
     "Edit": "edit_file",
@@ -1801,6 +1808,8 @@ def validate_repository(
                         f"expected={sorted(expected)} actual={sorted(actual)}",
                     )
                 )
+    if section in {"catalog", "providers", "all"}:
+        findings.extend(validate_antigravity_agent_tools(root, bundle.state.roles))
     if section in {"providers", "harness", "all"}:
         if (root / RETIRED_PROVIDER_DIRECTORY).exists() or (
             root / RETIRED_PROVIDER_SHIM
@@ -1837,6 +1846,38 @@ def validate_repository(
                     )
                 )
     return sorted(set(findings))
+
+
+def validate_antigravity_agent_tools(
+    root: pathlib.Path, roles: Sequence[RoleRecord]
+) -> list[Finding]:
+    """Reject a projection that grants write or command tools to a read-only role."""
+    findings: list[Finding] = []
+    for role in roles:
+        if role.permission_profile in ANTIGRAVITY_WRITE_PROFILES:
+            continue
+        relative = GOVERNANCE / f"agents/{role.agent_id}.md"
+        try:
+            text = _read_text(root, relative)
+        except ContractLoadError:
+            continue  # absence is the renderer drift check's finding
+        match = re.match(r"---\n(.*?)\n---\n", text, re.S)
+        try:
+            header = yaml.safe_load(match.group(1)) if match else None
+        except yaml.YAMLError:
+            header = None
+        tools = header.get("tools") if isinstance(header, dict) else None
+        if not isinstance(tools, list) or ANTIGRAVITY_MUTATING_TOOLS & set(
+            map(str, tools)
+        ):
+            findings.append(
+                _finding(
+                    relative,
+                    "AGC-ANTIGRAVITY-PERMISSION",
+                    f"{role.permission_profile} role carries a write or command tool",
+                )
+            )
+    return findings
 
 
 def render_findings(findings: Sequence[Finding]) -> str:

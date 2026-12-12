@@ -104,7 +104,7 @@ None: this document states no exclusion.
 | Procedures | `.agents/skills/*/SKILL.md` | thin generated `.claude/skills/*/SKILL.md` | canonical native skill discovery and explicit reads | canonical native skill discovery and explicit reads |
 | Explicit invocation | skill-local control and shared approval | `disable-model-invocation: true` | `agents/openai.yaml`: `policy.allow_implicit_invocation: false` | no native control; discovery is not invocation |
 | Model and effort | Provider Registry | native model and effort | native model and reasoning | `model: inherit` |
-| Permissions | role plus Provider Registry | permission mode | sandbox mode | documented tool names only; native command policy default |
+| Permissions | role plus Provider Registry | permission mode | sandbox mode | documented tool names only; a `read-only` role gets no write or command tool; native command policy default |
 | Independent reviewer read-only enforcement (Claude and Codex only) | Workflow execution boundary and workspace environment guidance | Claude2.1.329 restricted CLI: an instrumented child actually received Write and outside-Read native policy refusals; the separate routine fresh CLI exposes only Read/Grep/Glob with no child, writer, shell or MCP tool. That routine removes capabilities; it made no write attempt and proves no OS write denial | Codex0.169.0 TSK-0079 actual read-only-parent child proof is reusable for OS source-write refusal; writable-parent role overrides failed and remain failed | not configured; NOT_RUN |
 | Semantic events | Registry plus native hook config | Claude adapter | Codex adapter | Antigravity adapter: SessionStart and PreToolUse |
 
@@ -138,7 +138,7 @@ Installed on 2026-12-13: CLI 1.5.30 and a remote IDE server 2.10.0 on Linux.
 | Root `AGENTS.md` and `always_on` route rule | configured; loading NOT_RUN | a folder `AGENTS.md` below the workspace folder is documented as not loaded, so the rule names each folder guide |
 | Role projections `.agents/agents/*.md` | configured; discovery NOT_RUN | tool names limited to documented `read_file`, `edit_file`, `write_file`, `run_command` |
 | SessionStart intake | configured; execution NOT_RUN | context arrives as one `injectSteps` message; shown-to-user is not observed |
-| PreToolUse admission | configured; deny effect NOT_RUN | any guard denial or failure is `deny`; no `auto_approve` or `permissionOverrides` |
+| PreToolUse admission | configured; deny effect NOT_RUN | any guard denial or failure is `deny`; a tool outside the mapped and non-writing lists is `deny`; no `auto_approve` or `permissionOverrides` |
 | Request observation | unsupported | PreInvocation is not registered and is never a new request; with no observed request the brief guard denies every covered edit, so Antigravity writes stay blocked until a transcript-bound observation exists |
 | Hook timeout, crash and malformed output | documented default 30 s timeout; fail mode NOT_RUN | no fail-closed claim without an installed observation |
 | Terminal sandbox (`--sandbox`) | documented; NOT_RUN | terminal isolation is not extended to file tools, MCP or hooks |

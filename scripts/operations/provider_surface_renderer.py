@@ -25,6 +25,8 @@ if str(ROOT) not in sys.path:
 
 from scripts.lib.agent_governance.agent_governance_contract import (  # noqa: E402
     ANTIGRAVITY_ADAPTER,
+    ANTIGRAVITY_MUTATING_TOOLS,
+    ANTIGRAVITY_WRITE_PROFILES,
     GOVERNANCE,
     NATIVE_OUTPUTS,
     PROVIDER_OWNED_UNSCANNED,
@@ -395,6 +397,10 @@ def _antigravity_agent(
 
     names = state.registry["native_tool_names"]["antigravity"]
     tools = tuple(dict.fromkeys(names[t] for t in _tools(state, role) if t in names))
+    if role.permission_profile not in ANTIGRAVITY_WRITE_PROFILES:
+        # Antigravity has no native read-only mode for an agent; the role's
+        # permission profile removes write and command tools instead.
+        tools = tuple(t for t in tools if t not in ANTIGRAVITY_MUTATING_TOOLS)
     skills = {skill.skill_id: skill for skill in state.skills}
     procedures = "\n".join(
         f"- `{skills[skill_id].source_path}`" for skill_id in role.skill_ids

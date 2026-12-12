@@ -67,7 +67,11 @@ place, so there is no skill projection.
   `HY_HOME_HOOK_PROVIDER=antigravity`. `scripts/lib/hooks/antigravity_hook.py`
   validates the native payload (`conversationId`, `cwd`, `toolCall.id`,
   `toolCall.name`, `toolCall.args`), maps it to the shared envelope, and turns
-  the shared result into native output. `PreToolUse` returns `decision: deny`
+  the shared result into native output. `multi_replace_file_content` maps to
+  the shared Edit envelope with every chunk; only a fixed list of documented
+  non-writing tools passes as is, and any other tool name is refused.
+  `run_command`'s `Cwd` becomes the directory the push and path guards judge;
+  a malformed `Cwd` or an unrecognised argument is refused. `PreToolUse` returns `decision: deny`
   with a reason when any guard denies or cannot run; otherwise `allow`, which
   defers to the next hook and the native permission policy. The adapter never
   returns `auto_approve` or `permissionOverrides`. `SessionStart` returns the
@@ -78,7 +82,9 @@ place, so there is no skill projection.
   and the shared brief guard refuses each covered edit.
 - A role projection names only documented native tools (`read_file`,
   `edit_file`, `write_file`, `run_command`) translated from the role's tool
-  profile; a tool without a documented name is left out. It sets
+  profile; a tool without a documented name is left out, and a role whose
+  permission profile is not `workspace-write` gets no write or command tool,
+  which the contract check enforces. It sets
   `model: inherit` and no `commandExecutionPolicy`, so the native default
   applies; no Gemini model row is registered.
 - No `GEMINI.md` and no `.gemini/settings.json` exist; the contract rejects

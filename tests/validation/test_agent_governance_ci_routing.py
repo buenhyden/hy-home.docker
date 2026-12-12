@@ -3996,6 +3996,42 @@ class AntigravityProviderRegistryTests(unittest.TestCase):
         self.assertTrue(rule.startswith("---\ntrigger: always_on\n"))
         self.assertIn("`scripts/AGENTS.md`", rule)
 
+    def test_read_only_role_never_carries_a_write_or_command_tool(self) -> None:
+        from dataclasses import replace
+
+        role = next(
+            item
+            for item in self.agc.load_agent_governance(ROOT).roles
+            if item.permission_profile == "read-only"
+        )
+        self.assertEqual([], self.agc.validate_antigravity_agent_tools(ROOT, (role,)))
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / ".agents/agents").mkdir(parents=True)
+            projection = root / f".agents/agents/{role.agent_id}.md"
+            for tools, expected in (
+                ('- "read_file"', []),
+                ('- "read_file"\n- "run_command"', ["AGC-ANTIGRAVITY-PERMISSION"]),
+                ('- "edit_file"', ["AGC-ANTIGRAVITY-PERMISSION"]),
+                ("", ["AGC-ANTIGRAVITY-PERMISSION"]),
+            ):
+                projection.write_text(f"---\nname: x\ntools:\n{tools}\n---\n\nbody\n")
+                with self.subTest(tools=tools):
+                    self.assertEqual(
+                        expected,
+                        [
+                            item.code
+                            for item in self.agc.validate_antigravity_agent_tools(
+                                root, (role,)
+                            )
+                        ],
+                    )
+            writer = replace(role, permission_profile="workspace-write")
+            projection.write_text('---\ntools:\n- "run_command"\n---\n')
+            self.assertEqual(
+                [], self.agc.validate_antigravity_agent_tools(root, (writer,))
+            )
+
     def test_generated_native_markdown_stays_out_of_the_document_inventory(
         self,
     ) -> None:
