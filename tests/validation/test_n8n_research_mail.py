@@ -40,7 +40,7 @@ LIST_URL = (
 N8N_IMAGE = "docker.n8n.io/n8nio/n8n:3.4.4@sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19"
 PG_IMAGE = "postgres:18.7-alpine"
 # The deployed Gateway (blog-data 593d511855, SPEC-0174 `mail` kind), built locally.
-GATEWAY_IMAGE = "hy-home/blog-ingestion:593d5118550d3ba24f75aca168d89ebbc7b5e4d7"
+GATEWAY_IMAGE = "hy-home/blog-ingestion:8830163cb0739d24fbce6ae78d1a45091daf4aee"
 INTEGRATION = os.environ.get("HYHOME_INTEGRATION") == "1"
 # The restore statements, exactly as the README gives them (placeholders in <>).
 HOLD = """UPDATE research_mail.{ch}_channel SET enabled = false, generation = GREATEST(generation, <RECORDED_GENERATION>) + 1, updated_at = now() WHERE channel = '{ch}'"""
