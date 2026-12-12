@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "8.6.0"
+version: "8.7.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -200,11 +200,12 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R210 | Deciding retention | Forbidden: age or document count as a retention criterion | none | none |
 | DOCUMENTATION-PROTOCOL-R211 | Operational data, backups, shared agent memory | Forbidden: deleting them under this section; they keep their owners' retention | none | none |
 | DOCUMENTATION-PROTOCOL-R212 | Retired document | Required: summarize its still-current meaning into its canonical owner and remove the original file | none | none |
-| DOCUMENTATION-PROTOCOL-R213 | Stage 98 (`docs/98.archive/`) | Required: hold no records; only its README describing the disposition scheme remains | none | none |
+| DOCUMENTATION-PROTOCOL-R213 | Stage 98 (`docs/98.archive/`) | Allowed: only a formally deprecated durable document that needs an audit or security basis, read-only, with the deprecated lifecycle value, `archived_at`, `archive_reason` and `superseded_by` (an artifact ID or `none`); temporary Stage 02 and Stage 03 artifacts and `.workspace/` material are deleted at P17, never archived; P17 resets Stage 98 to its README alone | the document metadata check rejects an archive document missing the archive fields | none |
 | DOCUMENTATION-PROTOCOL-R214 | Retired artifact number | Required: keep it in the identity space `reserved_history`, which no current document carries | the allocation check rejects dropping a reserved number | none |
 | DOCUMENTATION-PROTOCOL-R215 | Retired artifact number | Forbidden: issuing a reserved number again | none | none |
 | DOCUMENTATION-PROTOCOL-R216 | Stage 01 numbering gap | Allowed: only when its number is reserved | none | none |
 | DOCUMENTATION-PROTOCOL-R217 | Current document | Forbidden: linking into `docs/98.archive/` or naming a retired identity in `parent_ids`, `supersedes` or `superseded_by` | none | none |
+| DOCUMENTATION-PROTOCOL-R267 | Stage 90 (`docs/90.references/`) after P17 | Required: only its README and the `01.research`, `02.audits` and `03.data` category READMEs remain; before P17 every package moves its still-current facts into Stage 00 or Stage 05 owners and is recorded for deletion at P17 | none | none |
 | DOCUMENTATION-PROTOCOL-R218 | Retired identity | Allowed: appear in prose to explain lineage | none | none |
 | DOCUMENTATION-PROTOCOL-R219 | Applying disposition | Required: apply the Registry lifecycle first | none | none |
 | DOCUMENTATION-PROTOCOL-R220 | Applying disposition | Forbidden: inferring permission from age or a folder count, or recording completion or supersession as a withdrawal | none | none |
@@ -662,8 +663,13 @@ keep their separate roles (R266).
 A retired document is summarized and deleted, not preserved. Its still-current
 meaning goes to its canonical agent governance, Stage 01, 02 or 05 owner, as
 the [retirement preconditions](#retirement-preconditions) require, and the
-original file is removed. The current owner holds what is kept. Stage 98 (`docs/98.archive/`) holds
-no records: only its README remains, describing the disposition scheme. Its
+original file is removed. The current owner holds what is kept. Stage 98
+(`docs/98.archive/`) keeps only a formally deprecated durable document that an
+audit or security reason requires, read-only and carrying `archived_at`,
+`archive_reason` and `superseded_by` (R213); temporary Stage 02 and Stage 03
+artifacts and `.workspace/` material are never archived, and P17 resets Stage
+98 to its README alone. After P17 Stage 90 keeps only its README and the three
+category READMEs (R267). Its
 checks are listed in the
 [quality standards](../04.quality/quality-standards.md#3-reliability-baseline).
 
@@ -798,7 +804,7 @@ Named checks cover the rules whose Enforcement names one; the other rules name n
 - Release: no named check (R187).
 - Frameworks: no named check (R196-R203).
 - Routing: no named check (R204-R206).
-- Retention: no named check (R207-R213, R215-R230, R236-R237, R240-R242).
+- Retention: no named check (R207-R212, R215-R230, R236-R237, R240-R242, R267); R213's archive fields are checked by the document metadata check.
 - Retirement: no named check (R243-R248, R252-R257); the cutover rules R262 and R263 name their regression tests.
 - Rest on review or a manual record, as the policy states: R193.
 - The policy states that a missing or over-interval `next_review_at` is rejected, and that a moved role's old form or placeholder-only section is rejected, but names no check for either.
