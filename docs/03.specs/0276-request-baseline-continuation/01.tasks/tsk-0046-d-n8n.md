@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.27.0"
+version: "0.28.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -261,6 +261,12 @@ The owner's editor runs of the search flows: Web Search passed twice at the gate
 
 Checking the Gmail flow against the deployed Gateway (blog-data `593d511855`) found that `Build Payload` still sent the label as `report_kind` and item `kind` and keyed `source_ref`, the idempotency key and `run_id` on the legacy SHA-256(`gmail:`+message ID). SPEC-0174 fixes the wire: `report_kind` and item `kind` are `mail`, `source_ref` is `gmail:<identity>`, the idempotency key `gmail-<first 40>` and `run_id` `gmail-<first 32>` of the DEC-19 identity v2, and `source_sha256` hashes the exact cleaned `source_text` (unchanged). The ledger already computed identity v2 at claim time but the claim did not return it; `Claim Message` now returns `identity_sha256`, `Normalize Mail` carries it, and `Build Payload` builds the request from it, keeps the label in `job_id` only, and refuses to send without it (`GMAIL_IDENTITY_MISSING`). The Gateway acceptance test now runs the deployed image instead of the older verify image: first submission 201 `persisted`, resend 200 `duplicate` with the same ID. The flow is still not imported; the Gmail ingest credential, route and `gmail.readonly` remain owner steps.
 
+###### Gmail label ingestion live (2026-12-12)
+
+Owner steps after #1661: a Gateway credential for producer `gmail` with scope `ingest` only and `route_producers.ingest` = `hermes`, `gmail` (owner-run script, config backup, token file shredded after use; Gateway recreated 15:55:46 KST, healthy on `128e2b4fa89b`; every other route still `hermes` only); n8n Header Auth `blog-ingestion gmail ingest` and Google OAuth2 API `Gmail readonly` (scope `gmail.readonly`; the older broad-scope `Gmail account` credential is not used); labels `hy-ingest-news`, `-devops`, `-business-idea`, `-infrastructure`. The flow was imported inactive with all 12 credentialed nodes bound (9 ledger, 2 Gmail, 1 Gateway).
+
+First manual runs found no mail (`resultSizeEstimate` 0 for all four labels; the test mail was not yet labelled), then 3 labelled messages that were rejected `sender_not_allowed`: the owner had allowlisted the receiving address, not the senders. A helper that registers a sender only when its hash matches a rejected message's From fixed the allowlist to the 3 senders (2 non-sender rows removed by the owner); the owner deleted the 3 `rejected` rows (`DELETE 3`) so they could be claimed again. Run 591 (17:00:53 KST): 3 rows `persisted`; Gateway reports 91 to 94, each `producer=gmail`, `report_kind=mail`, `job_id` `gmail-label-news` (2) and `gmail-label-business-idea` (1), `quarantined=0`, one `pending` candidate each, and 0 attestations, Exports, deliveries and deferrals. Run 592 (17:02:26): reports stayed 94, the ledger rows unchanged. The owner activated the flow at 17:03 KST (10 of 13 active). Only hashes, lengths and masked sender domains were read; no subject, body or address. The manual executions 579 onward keep the fetched messages in n8n execution data until they are deleted.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -377,6 +383,7 @@ Checking the Gmail flow against the deployed Gateway (blog-data `593d511855`) fo
 | E90 | AC-0060 | W59 | automated | Branch `fix/n8n-runner-url-parse`, 2026-12-12 KST; owner's editor error text | Python 3.12 (.venv) unittest, node | `python -m unittest tests.validation.test_n8n_search_tools tests.validation.test_n8n_research_mail tests.validation.test_n8n_agent_gateway tests.validation.test_p03_runner_consumers` | 0 | PASS | 97 OK (23 integration skipped); no generated Code node uses `new URL(`; Crawl4AI validation passes `https://example.com/` and refuses localhost, user info, port 8080, a non-URL, `%2e`, backslash, trailing-dot and encoded hosts with `URL` removed; `Pick URLs` returns results without `URL` | true | - |
 | E91 | AC-0060 | W59 | observation | Linux .13 n8n, owner editor runs and CLI publish, 2026-12-12 12:19–13:05 KST | psql, gate and Traefik logs, n8n CLI | general-mail ledger state; `publish:workflow`; `import:workflow` with carried bindings; gate `consumer=n8n` lines per run | 0 | PASS | General mail sent once and not repeated, then active; search tools pass at all three gates and are published; 9/12 active | true | - |
 | E92 | AC-0060 | W59 | automated | Branch `fix/gmail-mail-kind-payload`; deployed Gateway image `hy-home/blog-ingestion:593d511855…` (`128e2b4fa89b`) | Python 3.12 (.venv) unittest, docker | `python -m unittest tests.validation.test_n8n_research_mail`; `HYHOME_INTEGRATION=1 … GatewayContract` | 0 | PASS | 57 OK (13 integration skipped in the plain run); payload `mail` with identity v2 keys; missing identity refused; Gateway 201 persisted then 200 duplicate, same ID. The full integration run (63 tests, 38 min under host IO pressure) failed 3: `LedgerSql` because the claim now also returns `identity_sha256` (expectation updated to the identity v2 digests), and `GatewayContract` and `GmailCandidateSql` once each; rerun of the three classes on the fix: 3 OK. The two one-off failures are not reproduced and stay recorded as such | true | - |
+| E93 | AC-0060 | W59 | observation | Live n8n and Gateway, 2026-12-12 15:55–17:04 KST, owner-run steps | psql, docker, node:sqlite (read only) | Gateway route and scope read without hashes; credential bindings; ledger states; report rows by id; downstream tables | 0 | PASS | 3 Gmail mail reports pending review, not quarantined, not signed, exported or delivered; resend run created none; flow active | true | - |
 
 ##### Resolution Links
 
