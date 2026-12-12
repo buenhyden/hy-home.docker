@@ -80,6 +80,7 @@ class ChangedMetadataClosureTests(unittest.TestCase):
                 "_index_membership_findings": [],
                 "_allocation_findings": [],
                 "_role_design_findings": [],
+                "_ownership_findings": [],
                 "_introduced_body_findings": [],
                 "_generation_task_body_baseline": (None, None),
                 "_text_at_ref": None,
