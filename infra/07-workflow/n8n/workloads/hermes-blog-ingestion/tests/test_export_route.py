@@ -1,4 +1,4 @@
-"""The live export host admits exactly four Gateway request shapes."""
+"""The live export host admits exactly the Gateway request shapes listed here."""
 
 import re
 import unittest
@@ -48,7 +48,7 @@ class ExportRouteTests(unittest.TestCase):
         for name in names:
             self.assertEqual(f"${{{name}", str(environment[name])[: len(name) + 2])
 
-    def test_exactly_five_routes_to_the_gateway_over_tls(self):
+    def test_exactly_seven_routes_to_the_gateway_over_tls(self):
         self.assertEqual(
             {
                 "blog-export-read",
@@ -56,6 +56,8 @@ class ExportRouteTests(unittest.TestCase):
                 "blog-attestation",
                 "blog-attestation-defer",
                 "blog-attestation-read",
+                "blog-mail-triage-read",
+                "blog-mail-triage",
             },
             set(self.routers),
         )
@@ -140,13 +142,54 @@ class ExportRouteTests(unittest.TestCase):
         # buffered.
         for router in self.routers.values():
             self.assertEqual(STANDARD, router["middlewares"][1])
-        for name in ("blog-export-ack", "blog-attestation"):
+        for name in ("blog-export-ack", "blog-attestation", "blog-mail-triage"):
             chain = [
                 next(iter(self.middlewares[m]))
                 for m in self.routers[name]["middlewares"]
                 if m != STANDARD
             ]
             self.assertEqual(["ipAllowList", "rateLimit", "buffering"], chain, name)
+
+    def test_mail_triage_is_windows_only_and_exact(self):
+        # SPEC-0175: the operator on Windows lists and opens mail candidates and
+        # posts one triage decision; the Gateway's gmail read and triage
+        # credentials stay the check, these routers only narrow the source.
+        rules = {name: router["rule"] for name, router in self.routers.items()}
+        self.assertEqual(
+            HOST
+            + " && Method(`GET`) && (Path(`/v1/summary`) || Path(`/v1/candidates`) || "
+            f"PathRegexp(`^/v1/candidates/{UUID}$`))",
+            rules["blog-mail-triage-read"],
+        )
+        self.assertEqual(
+            HOST
+            + f" && Method(`POST`) && PathRegexp(`^/v1/candidates/{UUID}/triage$`)",
+            rules["blog-mail-triage"],
+        )
+        read, post = (
+            self.kinds(self.routers[n])
+            for n in ("blog-mail-triage-read", "blog-mail-triage")
+        )
+        for kinds in (read, post):
+            self.assertEqual(WINDOWS, kinds["ipAllowList"]["sourceRange"])
+            self.assertEqual(0, kinds["ipAllowList"]["ipStrategy"]["depth"])
+            self.assertLessEqual(kinds["rateLimit"]["average"], 60)
+        self.assertEqual({"ipAllowList", "rateLimit"}, set(read))
+        self.assertEqual(16384, post["buffering"]["maxRequestBodyBytes"])
+        one = re.compile(f"^/v1/candidates/{UUID}$")
+        triage = re.compile(f"^/v1/candidates/{UUID}/triage$")
+        cand = "0f0e0d0c-0b0a-4908-8706-050403020100"
+        self.assertTrue(one.match(f"/v1/candidates/{cand}"))
+        self.assertTrue(triage.match(f"/v1/candidates/{cand}/triage"))
+        for path in (
+            f"/v1/candidates/{cand}/reviews",
+            f"/v1/candidates/{cand}/capture",
+            f"/v1/candidates/{cand}/triage/x",
+            f"/v1/candidates/{cand.upper()}",
+            "/v1/candidates/../summary",
+        ):
+            self.assertIsNone(one.match(path), path)
+            self.assertIsNone(triage.match(path), path)
 
 
 if __name__ == "__main__":
