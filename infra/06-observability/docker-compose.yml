@@ -781,6 +781,11 @@ services:
       - -config.file=/etc/pyroscope/pyroscope.yaml
       - -config.expand-env=true
       - -server.http-listen-port=${PYROSCOPE_PORT:-4040}
+      # Flush segments every 10 s, not the 500 ms default, and answer pushes before the
+      # flush: the HDD saw about 12 GB/day of small synchronous writes (SPEC-0276
+      # TSK-0041 E16, E17). A crash can lose the last 10 s of profiles.
+      - -segment-writer.segment-duration=10s
+      - -async-ingest=true
     volumes:
       - ./pyroscope/config/pyroscope.yaml:/etc/pyroscope/pyroscope.yaml:ro
       - pyroscope-data:/var/lib/pyroscope:rw
