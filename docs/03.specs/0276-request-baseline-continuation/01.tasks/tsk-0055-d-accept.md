@@ -1,6 +1,6 @@
 ---
 title: "D-ACCEPT Final Docker Acceptance Task"
-version: "0.13.0"
+version: "0.14.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-10"
+updated: "2026-12-13"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0055"
 parent_ids:
@@ -230,6 +230,7 @@ Owner decision in this session, 2026-12-12 21:3x KST ("검토한 권장 사항 �
 | E11 | AC-0065 | W64 | observation | 2026-12-12 17:4x KST | Task records | Reconciled TSK-0046 and the blog-data reply | 0 | PASS | G-GMAIL accepted; remaining items keep their owners | true | - |
 | E12 | AC-0065 | W64 | observation | Owner decision in this session, 2026-12-12 21:3x KST ("검토한 권장 사항 수용") | Task records | Reconciled TSK-0044, TSK-0056 and the open decisions | 0 | PASS | Decisions recorded with their owners | true | - |
 | E13 | AC-0065 | W64 | observation | Owner decision in this session, 2026-12-12 22:3x KST | Task records | Reconciled TSK-0048 and TSK-0056 | 0 | PASS | Decisions recorded with their owners | true | - |
+| E14 | AC-0065 | W64 | observation | Gateway and research-mail ledgers, 2026-12-13 06:40-07:45 KST, read-only during the freeze | node:sqlite read-only, psql read-only | Gateway `reports`, `attestations`, `exports`, `deliveries`; `research_mail.delivery_ledger` | 0 | PASS | First natural chain on the new Gateway: Hermes runs 06:40 (`6eabd835f969`, report `cf2608a8`), 07:00 (`25674fbc0bf3`, `51c8a04e`) and 07:20 (`8d0925bc571d`, `5a27be47`) received with 201, attested by `hermes-attester-1`, 9/9, 10/10 and 7/8 required Exports acknowledged (one reference held as `SOURCE_UNVERIFIED`), deliveries completed, then email and Telegram sent at 07:05, 07:15 and 07:45; blog-data matched 26/26 receipts and install-note hashes | true | - |
 
 ##### Resolution Links
 
@@ -241,12 +242,12 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0065 | accept | pending | E01,E02 | #remaining-conditions | - | @buenhyden | - |
+| AC-0065 | accept | pending | E01,E02,E14 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Owner acceptance of AC-0065 as the basic Docker status at `f444b0798`; operational rows (W2/W1b, W3, delivery, Gmail, 16 agent rows, natural run chain) are accepted in their owner Tasks when observed.
-- Wiki branch: accepted separately when W-DATA, W-INDEX and W-OPS arrive.
+- Owner acceptance of AC-0065 as the basic Docker status at `f444b0798`; operational rows (W2/W1b, W3, delivery, Gmail, agent rows) are accepted in their owner Tasks when observed; the natural run chain was observed on 2026-12-13 (E14).
+- Wiki branch: NOT_SELECTED for Docker by the owner on 2026-12-13 (package 6.1.0 Q11); the R2 memory-export removal stays required before P17.
 
 #### Handoff
 

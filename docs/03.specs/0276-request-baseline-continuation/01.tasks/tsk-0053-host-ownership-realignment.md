@@ -1,6 +1,6 @@
 ---
 title: "Host Ownership Realignment Task"
-version: "0.18.0"
+version: "0.19.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-12"
+updated: "2026-12-13"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0053"
 parent_ids:
@@ -247,6 +247,7 @@ blog-data confirmed that `mail-triage.mjs` uses only `GET /v1/candidates?kind=ma
 | E56 | AC-0061 | W60 | observation | Linux .13, 2026-12-12 20:41–21:34 KST, owner-approved and owner-run | docker, sqlite3, node fetch in the container, curl from A | online backup and integrity; credential script; health; four scope checks; merge, pull, route probes; Traefik log | 0 | PASS | Credentials and routes live; read 200/200(3)/403, triage 403; route 403 from A, 404 unrouted; transient reload error only | true | - |
 | E57 | AC-0061 | W60 | observation | Windows B 192.168.0.22, 2026-12-12 21:44–21:45 KST, owner-run | curl.exe; Traefik access log on A | four requests through the operator routes | 0 | PASS | 401 / 200 / 200 with 3 / 404 as expected | true | - |
 | E58 | AC-0061 | W60 | automated | Branch `fix/mail-triage-two-paths` | Python 3.12 (.venv) unittest | `test_export_route` RED then GREEN; `test_route_producers`; `test_interface_policy`; `RouteAuthContractTests` | 0 | PASS | Read router is `GET /v1/candidates` only; removed paths asserted absent | true | - |
+| E59 | AC-0061 | W60 | observation | blog-data request after the 26/26 reconciliation, 2026-12-13 | Owner-run script with sudo, config backup | Removed exactly the old `export_read` (`c2098a88…`) and `export_ack` (`a8055ac8…`) credentials from the Gateway config and recreated the Gateway | 0 | PASS | Recreated 08:02:35 KST, healthy, `export_enabled` true; remaining export credentials `e2d27703…` (export_read) and `aad22638…` (export_ack), both producer hermes; old hashes left 0; backup `config.json.bak-20261212T230033Z` | true | - |
 
 ##### Resolution Links
 
