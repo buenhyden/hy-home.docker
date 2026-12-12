@@ -1,13 +1,13 @@
 ---
 title: "Cold Start and Reboot Runbook"
-version: "1.1.0"
+version: "1.2.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "RUN-0098"
 created: "2026-09-25"
@@ -134,11 +134,6 @@ SecretID, token, 렌더링된 Compose model을 출력하지 않는다. 현재 Ta
 따라 복귀시킨다. 전체 선언이나 과거 실행 수를 현재 expected 집합으로 간주하지 않는다.
 
 Docker 자체의 부팅 활성화는 이 저장소가 아니라 host systemd 설정에 있다.
-
-> Historical evidence (not current authority; source: Git history):
-> Source: `c26bc8026254dffd7d51fc45b4081a1f80f855f2`, RUN-0098 step1, 2026-09-25.
-> 2026-09-25 host에서 `systemctl is-enabled docker.service docker.socket`은 둘 다
-> `enabled`였다.
 
 재부팅 전에 같은 명령으로 다시 확인한다.
 
@@ -290,12 +285,6 @@ SecretID 파일 부재나 옛 sink의 존재로 성공을 판정하지 않는다
 k3d 클러스터 노드는 같은 호스트의 Docker 컨테이너(`k3d-hyhome-*`)로 돈다.
 이 저장소에는 k3d 노드의 시작을 규정하는 문서나 systemd 단위가 없다.
 
-> Historical evidence (not current authority; source: Git history):
-> Source: `c26bc8026254dffd7d51fc45b4081a1f80f855f2`, RUN-0098 step7, 2026-09-25.
-> 2026-09-25
-> host에서 `k3d-hyhome-server-0`, `agent-0`~`agent-2`, `serverlb`의 재시작 정책은
-> 모두 `unless-stopped`였으므로 Docker daemon이 시작하면 함께 돌아온다.
-
 재부팅 전
 `docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' <name>`으로 다시 확인하고,
 재부팅 뒤 아래로 확인한다.
@@ -329,7 +318,7 @@ Prometheus 시리즈 count나 pod Running만으로 클러스터 전체 건강을
 
 | 단계 | 근거 | 예상 소요 |
 | --- | --- | --- |
-| 1. Docker/Compose 컨테이너 복귀 | 각 서비스 healthcheck `start_period` | 현재 선택·host 상태에 따라 달라짐. 2026-09-30 리허설의 약 16.5분 daemon 복귀/약19분 healthy는 아래 과거 기록에만 적용되며 현재 SLA가 아님 |
+| 1. Docker/Compose 컨테이너 복귀 | 각 서비스 healthcheck `start_period` | 현재 선택·host 상태에 따라 달라짐. 2026-09-30 리허설에서는 daemon 복귀 약 16.5분, healthy 약 19분이었으며 현재 SLA가 아님 |
 | 3. OpenBao sealed 및 Agent 상태 확인 | `openbao` healthcheck `interval 15s`, `start_period 20s` | health 상태와 실제 unsealed/auth 결과를 각각 관찰; 고정 완료 시간 없음 |
 | 4. Owner unseal | 대화형, 소요 시간은 owner 입력 속도에 좌우 | **owner 확인 필요**; 현재 Task에 기록 |
 | 6. Wrapped SecretID 발급과 전달 | wrapping TTL 60초; 내부 SecretID 10분, 1회용 | wrap 만료 전에 시작 |
@@ -355,28 +344,14 @@ Docker Engine이나 containerd를 재시작한 뒤에는 모든 컨테이너가 
 ###### Service Checks
 <!-- core-payload-level:4 -->
 
-단계별 기대 결과는 지속 실행 service의 복귀와 job의 의도한 종료 상태, 재부팅 직후 `bao status`가 sealed(종료 코드 2, `unhealthy`)를 보고하고 unseal 뒤 `Sealed false`, `k3d-hyhome-*` 컨테이너 Up이다. 과거 실행 기록은 아래와 같다.
+단계별 기대 결과는 지속 실행 service의 복귀와 job의 의도한 종료 상태, 재부팅 직후 `bao status`가 sealed(종료 코드 2, `unhealthy`)를 보고하고 unseal 뒤 `Sealed false`, `k3d-hyhome-*` 컨테이너 Up이다. 마지막 전체 리허설 결과는 아래 Verification Record에 요약한다.
 
 ###### Verification Record
 <!-- core-payload-level:4 -->
 
-아래 표는 2026-09-30 실행 기록을 원문 그대로 보존한 것이다. 새로운 리허설은
-현재 Task에 별도 기록하며 이 표가 현재 readiness나 실행 권한을 제공하지 않는다.
+새로운 리허설은 현재 Task에 별도 기록하며, 아래 요약은 현재 readiness나 실행 권한을 제공하지 않는다.
 
-> Historical evidence (not current authority; source: Git history):
-> Source: `c26bc8026254dffd7d51fc45b4081a1f80f855f2`, RUN-0098 Verification Record, 2026-09-30.
-
-<!-- Historical evidence table (not current authority; source: Git history). -->
-
-| Date | Stage | Start | End | Result |
-| --- | --- | --- | --- | --- |
-| 2026-09-30 | 0. Preconditions | 09:37:52 KST | 09:39:07 KST | PASS: pgBackRest diff, two Restic snapshots, `restic check` no errors |
-| 2026-09-30 | 1. Docker and containers | 09:44:30 KST (boot) | 10:03:53 KST | PASS: `docker.service` active at 10:01:23 (started 09:44:47; the API did not answer while it restored containers); the 54 containers running before are back, none missing or extra; five dependants of Keycloak and the DB restarted 4-5 times, then all healthy |
-| 2026-09-30 | 2. `mng-pg`, `mng-valkey`, Traefik, Keycloak | 10:03:53 KST | 10:03:53 KST | PASS: accepting connections; three healthy |
-| 2026-09-30 | 3. OpenBao sealed start | 09:45:14 KST | 10:03:53 KST | PASS: `openbao` and `openbao-agent` healthy, `Sealed true` |
-| 2026-09-30 | 4-5. Unseal and OIDC login (owner) | not recorded | before 10:10:05 KST | PASS: `Sealed false`, active leader; owner reported the `home-admin` login |
-| 2026-09-30 | 6. SecretID delivery (owner, RUN-0085) | before 10:30:27 KST | 10:30:29 KST | PASS: Agent restarted 10:30:27, `authentication successful` 10:30:29, SecretID `consumed`, token renewed, no error after the restart |
-| 2026-09-30 | 7. k3d | 10:03:53 KST | 10:31 KST | PASS: five `k3d-hyhome-*` Up, 38 pods Running; `vault-backend` revalidated `Ready=True` at 10:11:17 after the unseal, and all six ExternalSecrets `SecretSynced` |
+가장 최근의 완료된 전체 리허설은 2026-09-30 실행으로, 0단계 사전 조건부터 7단계 k3d 확인까지 모두 PASS였다. 단계별 소요의 참고값은 위 타이밍 요약에 있으며 현재 SLA가 아니다.
 
 ###### Evidence
 <!-- core-payload-level:4 -->
@@ -389,7 +364,7 @@ SecretID, token 값은 기록하지 않는다.
 
 이 런북에서 아직 관측되지 않은 항목은 다음과 같다.
 
-- 현재 재부팅의 단계별 결과: 이 문서에는 2026-09-30 실행 기록(Verification Record)만 과거 증거로 보존되어 있고 현재 readiness나 실행 권한을 제공하지 않는다. 새 리허설 결과는 현재 Task의 시각·상태 문자열 기록으로 검증한다.
+- 현재 재부팅의 단계별 결과: 이 문서에는 2026-09-30 리허설 요약만 있고 현재 readiness나 실행 권한을 제공하지 않는다. 새 리허설 결과는 현재 Task의 시각·상태 문자열 기록으로 검증한다.
 - Overlay 렌더링과 서비스 재생성: 서비스 재생성은 별도 승인 작업이며 이 문서에는 실행 결과가 기록되어 있지 않다.
 - Owner unseal, OIDC 로그인, wrapped SecretID 전달: owner가 직접 수행하는 단계이며 현재 실행 결과는 문서에 기록되어 있지 않다. `Sealed false`와 `health-agent.sh` exit 0으로 검증한다.
 - k3d 컨테이너 시작과 External Secrets 동기화: 시작에는 별도 승인이 필요하며 소요 시간은 문서에 "owner 확인 필요"로 남아 있다. ESO pod `Running`과 hy-home.k8s 0096 runbook의 7단계 확인으로 검증한다.

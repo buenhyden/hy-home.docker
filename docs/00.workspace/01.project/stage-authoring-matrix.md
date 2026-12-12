@@ -1,6 +1,6 @@
 ---
 title: "Stage Authoring Matrix"
-version: "2.2.0"
+version: "2.2.1"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -95,7 +95,7 @@ Shared README profiles, native envelopes, and scoped registry/schema/template re
 | STAGE-AUTHORING-MATRIX-R35 | Approval meaning | Required: the approval scope people and agents share lives only in Stage 00 approval boundaries; the agent layer keeps only how an agent confirms the source, withdrawal and stop, and links there | none | none |
 | STAGE-AUTHORING-MATRIX-R36 | Machine-read hook rules and native bindings | Forbidden: moving them out of the agent layer as policy text | none | none |
 | STAGE-AUTHORING-MATRIX-R37 | Stage 02 and Stage 03 documents | Required: treat them as temporary development records; durable operating facts live in Stage 00 or Stage 05 (and Stage 01 or governance where they own the meaning) | none | none |
-| STAGE-AUTHORING-MATRIX-R38 | Release | Forbidden: making a release procedure a required stage or document lifecycle step; release is a product operation its Stage 05 runbook owns | none | none |
+| STAGE-AUTHORING-MATRIX-R38 | A product release procedure | Forbidden: making a release procedure a required stage or document lifecycle step; release is a product operation its Stage 05 runbook owns | none | none |
 
 | Stage | `layer` | Purpose | Canonical owner | Completion evidence |
 | --- | --- | --- | --- | --- |

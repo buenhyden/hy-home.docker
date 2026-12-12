@@ -1,13 +1,13 @@
 ---
 title: "JupyterLab Recovery Runbook"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "RUN-0089"
 parent_ids:
@@ -171,21 +171,10 @@ client version을 server와 맞춘다.
 
 설정은 검토된 Compose와 requirements로 복원하고, 보존된 이전 이미지 식별자를
 우선 확인한다. 재빌드가 원래 이미지와 같다는 보장은 없다. 사용자 데이터는 먼저
-서버를 정지한 뒤 격리 복원·해시 검증을 수행한다. 아래는 빈 작업 디렉터리의 과거
+서버를 정지한 뒤 격리 복원·해시 검증을 수행한다. 아래는 빈 작업 디렉터리의
 리허설이며 현재 사용자 데이터·kernel·의존성 복구를 증명하지 않는다.
 
-원본: `docs/05.operations/03.runbooks/13.analytics-and-data-quality/0089-jupyterlab.md`, SPEC-0198 이전 Git 기록.
-
-> Historical evidence (not current authority; source: Git history):
->
-> 설정 롤백은 Git에서 Compose와 requirements를 복원한다. 이전 이미지는 다시
-> 빌드해야 한다. 작업 디렉터리 복원은 2026-09-22에 리허설했다. 작업
-> 디렉터리가 비어 있었으므로 셀 하나짜리 테스트 노트북을 실행하고 저장한 뒤
-> SHA-256 매니페스트로 아카이브하고, 격리된 경로로 복원하고(매니페스트 1/1),
-> 동일한 이미지의 `--network none` 컨테이너에서 `nbformat`으로 검증했다(저장된
-> 출력 그대로 유지). 이후 테스트 노트북은 제거했다. 디렉터리에 사용자
-> 데이터가 없었으므로 실행 중인 서비스는 정지하지 않았다. 사용자 데이터가
-> 있는 경우 1단계가 요구하는 대로 먼저 정지한다.
+2026-09-22 작업 디렉터리 복원 리허설: 작업 디렉터리가 비어 있어 셀 하나짜리 시험 노트북을 실행·저장하고 SHA-256 매니페스트로 보관한 뒤 격리 경로로 복원했다(매니페스트 1/1). 같은 이미지의 `--network none` 컨테이너에서 `nbformat`으로 검증했고(저장된 출력 유지) 시험 노트북은 제거했다. 사용자 데이터가 없어 실행 중인 서비스는 정지하지 않았다. 사용자 데이터가 있으면 1단계대로 먼저 정지한다.
 
 ## 적용과 확인
 

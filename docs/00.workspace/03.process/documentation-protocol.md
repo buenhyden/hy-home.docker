@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "8.5.0"
+version: "8.6.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -129,12 +129,12 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R113 | Generated `CLAUDE.md` shim | Forbidden: adding a rule or editing it by hand | none | none |
 | DOCUMENTATION-PROTOCOL-R114 | README | Forbidden: an `AI Agent Guidance` section or other agent-directed instructions | none | none |
 | DOCUMENTATION-PROTOCOL-R115 | README in a folder with `AGENTS.md` | Required: point to the folder `AGENTS.md` | none | none |
-| DOCUMENTATION-PROTOCOL-R116 | Existing historical quotation in current Markdown, until it is summarized into its current owner before P17 | Required: a contiguous explicit blockquote beginning `> Historical evidence (not current authority; source: Git history):` | none | none |
+| DOCUMENTATION-PROTOCOL-R116 | Existing historical quotation in a Stage 90 package, until that package is summarized into its current owners and deleted at P17 | Required: a contiguous explicit blockquote beginning `> Historical evidence (not current authority; source: Git history):` | none | none |
 | DOCUMENTATION-PROTOCOL-R117 | Historical quotation in current Markdown | Required: keep source context with the quotation | none | none |
 | DOCUMENTATION-PROTOCOL-R118 | Historical quotation or evidence table | Forbidden: treating it as a current instruction | none | none |
 | DOCUMENTATION-PROTOCOL-R119 | Current obligations near a historical quotation | Required: keep them outside the quote, using current owners | none | none |
 | DOCUMENTATION-PROTOCOL-R120 | Historical heading | Forbidden: treating the heading alone as an exception | none | none |
-| DOCUMENTATION-PROTOCOL-R121 | Existing machine-consumed historical table, until it is summarized into its current owner before P17 | Required: place `<!-- Historical evidence table (not current authority; source: Git history). -->` immediately before the table header and separator | none | none |
+| DOCUMENTATION-PROTOCOL-R121 | Existing machine-consumed historical table in a Stage 90 package, until that package is summarized into its current owners and deleted at P17 | Required: place `<!-- Historical evidence table (not current authority; source: Git history). -->` immediately before the table header and separator | none | none |
 | DOCUMENTATION-PROTOCOL-R122 | Instructions around a historical evidence table | Required: remain current and validated normally | none | none |
 | DOCUMENTATION-PROTOCOL-R123 | Governed Markdown definition/output | Required: use the common core outer sections and the Registry role payload | the validator checks the order of required sections and subsections | none |
 | DOCUMENTATION-PROTOCOL-R124 | Different role payloads | Forbidden: merging their distinct responsibilities | none | none |
@@ -462,9 +462,12 @@ No durable document adds a new historical quotation or historical evidence
 table (R264): it states the current content instead, because the commit and
 tag history of managed heads and tags is reset to a new lineage at P17 and
 GitHub pull request refs, server caches and other clones are not guaranteed
-to be erased, so Git history is never a recovery source. Until an existing one
-is summarized into its current owner before P17, a historical quotation
-retained in current Markdown must be a contiguous explicit
+to be erased, so Git history is never a recovery source. To retire one, move
+the still-current fact into its owner as plain current text (a dated observation
+may stay as a dated sentence), then delete the quotation or table and its
+marker; no durable document outside Stage 90 carries one. Until a Stage 90
+package is summarized and deleted at P17, a historical quotation it
+retains must be a contiguous explicit
 blockquote beginning `> Historical evidence (not current authority; source: Git history):`.
 Keep source context with the quotation. It records an earlier observation or
 decision, never a current instruction. Current obligations remain outside the

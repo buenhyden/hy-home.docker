@@ -234,6 +234,17 @@ files:
   successor: null
   tests:
   - tests/lib/document_governance/test_links.py
+- path: scripts/lib/document_governance/governance_ownership.py
+  kind: library
+  authority: docs/99.templates/01.contracts/governance-ownership.schema.json
+  lifecycle: active
+  mutation: none
+  consumers:
+  - scripts/lib/document_governance/metadata/reference.py
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/document_governance/test_governance_ownership.py
 - path: scripts/lib/document_governance/identity_history.py
   kind: library
   authority: docs/99.templates/registry.json

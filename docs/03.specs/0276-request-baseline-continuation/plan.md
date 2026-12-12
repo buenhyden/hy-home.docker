@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.70.0
+version: 0.71.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -131,6 +131,7 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W65 | D-TRAEFIK T06 (v20): per-leaf audit of every current Traefik setting (static, Compose, file provider, labels) with disposition, v3.8 source, verification state and recovery; no setting changed | W61 | TSK-0056 | `01.tasks/tsk-0056-d-traefik-config-audit.md` | AC-0066 | C-66 |
 | W66 | A01-RECONCILE (6.1.0): execution baseline, exclusions, obligations, refs for A12, `.workspace` migration, step order | W64 | TSK-0057 | `01.tasks/tsk-0057-a01-reconcile-610.md`, `.gitignore` | AC-0067 | C-67 |
 | W67 | A02-DOCUMENTS (6.1.0): promotion into operations owners, `docs/00.workspace` rows, naming plan, references disposition, template comparison | W66 | TSK-0058 | `01.tasks/tsk-0058-a02-documents-610.md`, `docs/05.operations/**`, `docs/00.workspace/**`, `tests/lib/document_governance/test_references.py` | AC-0068 | C-68 |
+| W68 | A02A-SSOT-CONTRACT (6.1.0): core 1.1.1, ownership registry 1.0.1 and validator, Git-history quotation retirement | W67 | TSK-0059 | `01.tasks/tsk-0059-a02a-ssot-contract-610.md`, `docs/99.templates/**`, `scripts/lib/document_governance/**`, `tests/lib/document_governance/**`, `docs/05.operations/**`, `docs/00.workspace/**` | AC-0069 | C-69 |
 
 ##### Dependency Edges
 

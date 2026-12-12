@@ -1701,14 +1701,14 @@
     },
     "document_core": {
       "contract_id": "WORKSPACE-DOCUMENT-CORE",
-      "contract_version": "1.1.0",
+      "contract_version": "1.1.1",
       "source_path": "docs/99.templates/01.contracts/common-document-contract.json",
-      "source_sha256": "b4bf5e0d58dd4b3921cd32a5b5d25550fa901d507d7e846a74e2949ff195838f",
+      "source_sha256": "8a31d0f1a0fe999798538abcc6c7a8195dcbb1e15dfee32666cb57d188079c80",
       "payload_adapter": {
         "adapter_id": "HY-HOME-DOCKER-PAYLOAD-ENCODING",
-        "adapter_version": "1.0.0",
+        "adapter_version": "1.0.1",
         "source_path": "docs/99.templates/01.contracts/document-payload-encoding.json",
-        "source_sha256": "8bc556be9d71f5e533e66e8876e2173beaf05f6022a2131252608572a0692bc2"
+        "source_sha256": "e8b2c7cf43396dd8b90ea93932ed1f96597de97f06086b8274dd48f88bbb95fe"
       },
       "adoption": "verified",
       "profile_bindings": {

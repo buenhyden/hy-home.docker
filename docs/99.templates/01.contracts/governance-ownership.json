@@ -1,0 +1,183 @@
+{
+  "contract_id": "WORKSPACE-GOVERNANCE-OWNERSHIP",
+  "version": "1.0.1",
+  "entries": [
+    {
+      "rule_id": "DOC-CORE",
+      "owner_role": "@buenhyden",
+      "scope": "workspace",
+      "status": "active",
+      "normative_owner": {
+        "path": "docs/00.workspace/03.process/documentation-protocol.md",
+        "format": "markdown"
+      },
+      "consumers": [
+        {
+          "path": "scripts/lib/document_governance/common_document.py",
+          "format": "native"
+        },
+        {
+          "path": "scripts/lib/document_governance/metadata/reference.py",
+          "format": "native"
+        },
+        {
+          "path": "scripts/validation/check-document-metadata.py",
+          "format": "native"
+        }
+      ],
+      "projections": [],
+      "value_owner": {
+        "path": "docs/99.templates/01.contracts/common-document-contract.json",
+        "format": "json",
+        "pointer": ""
+      }
+    },
+    {
+      "rule_id": "DOC-REFERENCE",
+      "owner_role": "@buenhyden",
+      "scope": "workspace",
+      "status": "active",
+      "normative_owner": {
+        "path": "docs/00.workspace/03.process/document-relations.md",
+        "format": "markdown"
+      },
+      "consumers": [
+        {
+          "path": "scripts/lib/document_governance/links.py",
+          "format": "native"
+        },
+        {
+          "path": "scripts/validation/check-document-links.py",
+          "format": "native"
+        }
+      ],
+      "projections": []
+    },
+    {
+      "rule_id": "DOC-LIFECYCLE",
+      "owner_role": "@buenhyden",
+      "scope": "workspace",
+      "status": "active",
+      "normative_owner": {
+        "path": "docs/00.workspace/03.process/sdlc.md",
+        "format": "markdown"
+      },
+      "consumers": [
+        {
+          "path": "scripts/lib/document_governance/spec_packages.py",
+          "format": "native"
+        },
+        {
+          "path": "scripts/validation/check-document-corpus-lifecycle.py",
+          "format": "native"
+        }
+      ],
+      "projections": []
+    },
+    {
+      "rule_id": "GIT-FLOW",
+      "owner_role": "@buenhyden",
+      "scope": "workspace",
+      "status": "active",
+      "normative_owner": {
+        "path": "docs/00.workspace/03.process/git-workflow.md",
+        "format": "markdown"
+      },
+      "consumers": [
+        {
+          "path": ".pre-commit-config.yaml",
+          "format": "yaml"
+        },
+        {
+          "path": "scripts/lib/gate/ci_gate_adapters.py",
+          "format": "native"
+        }
+      ],
+      "projections": [],
+      "value_owner": {
+        "path": ".cz.toml",
+        "format": "toml"
+      }
+    },
+    {
+      "rule_id": "QUALITY-SCOPE",
+      "owner_role": "@buenhyden",
+      "scope": "workspace",
+      "status": "active",
+      "normative_owner": {
+        "path": "docs/00.workspace/04.quality/quality-standards.md",
+        "format": "markdown"
+      },
+      "consumers": [
+        {
+          "path": ".github/workflow-contract.yml",
+          "format": "yaml"
+        },
+        {
+          "path": "scripts/lib/gate/ci_gate_contract.py",
+          "format": "native"
+        }
+      ],
+      "projections": []
+    },
+    {
+      "rule_id": "AGENT-ENTRY",
+      "owner_role": "@buenhyden",
+      "scope": "agent",
+      "status": "active",
+      "normative_owner": {
+        "path": ".agents/governance/agentic.md",
+        "format": "markdown"
+      },
+      "consumers": [
+        {
+          "path": "scripts/lib/hooks/request_brief.py",
+          "format": "native"
+        },
+        {
+          "path": "scripts/hooks/agent-event-hook.sh",
+          "format": "native"
+        }
+      ],
+      "projections": []
+    },
+    {
+      "rule_id": "GOV-VOCABULARY",
+      "owner_role": "@buenhyden",
+      "scope": "agent",
+      "status": "active",
+      "normative_owner": {
+        "path": ".agents/knowledge/glossary.md",
+        "format": "markdown"
+      },
+      "consumers": [
+        {
+          "path": "scripts/lib/document_governance/registry.py",
+          "format": "native"
+        },
+        {
+          "path": "scripts/lib/document_governance/metadata/heading.py",
+          "format": "native"
+        }
+      ],
+      "projections": [],
+      "value_owner": {
+        "path": "docs/99.templates/registry.json",
+        "format": "json",
+        "pointer": "/common/vocabulary_contract"
+      }
+    },
+    {
+      "rule_id": "WORKSPACE-VOCABULARY",
+      "owner_role": "@buenhyden",
+      "scope": "workspace",
+      "status": "planned",
+      "normative_owner": {
+        "path": "docs/00.workspace/01.project/glossary.md",
+        "format": "markdown"
+      },
+      "consumers": [],
+      "projections": []
+    }
+  ]
+}
