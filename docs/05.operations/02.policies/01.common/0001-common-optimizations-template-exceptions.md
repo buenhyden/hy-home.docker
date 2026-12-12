@@ -1,13 +1,13 @@
 ---
 title: "Common Optimizations Template Exceptions Policy"
-version: "2.1.0"
+version: "2.2.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-24"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0001"
 created: "2026-06-04"
@@ -146,13 +146,6 @@ Actual inputs and preconditions are those declared by the role payload below.
   LAB 서비스를 root 이름으로만 적던 항목은 `lab:<이름>` scope로 옮기거나 없앴다.
   모든 서비스에 Docker secret을 요구하던 QW-005와 `check-quickwin-baseline.sh`는
   퇴역했다. secret을 읽는 서비스의 secret group 검사(SPEC-0218 W2에서 등록)가 그 자리를 맡는다.
-
-> Historical evidence (not current authority; source: Git history):
-> Source: `c26bc8026254dffd7d51fc45b4081a1f80f855f2`, POL-0001 Exceptions.
->
-> - 2026-03-28 기준 승인된 서비스 예외:
->   - `healthcheck`: `pg-cluster-init`, `valkey-cluster-init`
->   - `secrets`: `etcd-1`, `etcd-2`, `etcd-3`
 
 ###### Approval and Review
 <!-- core-payload-level:4 -->

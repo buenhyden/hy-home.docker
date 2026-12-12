@@ -1,6 +1,6 @@
 ---
 title: "02-Auth OAuth2 Proxy Runbook"
-version: "2.1.0"
+version: "2.2.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -230,17 +230,7 @@ runtime을 변경하는 단계는 중단 조건이 확인된 별도 승인 뒤�
 ###### Shared Valkey outage rehearsal (2026-09-22, owner-approved)
 <!-- core-payload-level:4 -->
 
-> Historical evidence (not current authority; source: Git history):
-> Source: `c26bc8026254`, `docs/05.operations/03.runbooks/03.identity-and-access/0015-oauth2-proxy.md`, 2026-09-22 owner-approved rehearsal.
->
-> `mng-valkey` was stopped for 68 seconds and recreated. Probes every five seconds:
-> unauthenticated SSO route 401, `/oauth2/start` 302 and `/ping` OK throughout;
-> oauth2-proxy logged no errors and did not restart. The Airflow Celery worker
-> logged connection errors and reconnected four seconds after Valkey returned
-> without a restart; n8n and its worker restarted twice and were healthy 37 seconds
-> after Valkey returned. Not measured: an existing authenticated session during
-> the outage, because oauth2-proxy rejects an unsigned cookie before it reaches
-> Valkey and no test credentials were used.
+2026-09-22 owner 승인 리허설에서 `mng-valkey`를 68초 정지한 뒤 재생성했다. 5초 간격 probe에서 인증 없는 SSO route는 401, `/oauth2/start`는 302, `/ping`은 OK를 계속 반환했고 oauth2-proxy는 오류 없이 재시작하지 않았다. Airflow Celery worker는 Valkey 복귀 4초 뒤 재시작 없이 재연결했고, n8n과 worker는 두 번 재시작한 뒤 Valkey 복귀 37초 뒤 healthy였다. 기존 인증 세션의 장애 중 동작은 측정하지 않았다(서명 없는 cookie는 Valkey에 닿기 전에 거절되고 시험 자격 증명을 쓰지 않았다).
 
 위 outage 관찰은 당시 공유 backend와 unauthenticated 요청만 다룬다. 현재 선언
 이미지에서 재실행한 결과도, 인증된 기존 세션의 fail-closed 검증도 아니다.

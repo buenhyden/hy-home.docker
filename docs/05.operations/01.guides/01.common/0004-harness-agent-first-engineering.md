@@ -1,13 +1,13 @@
 ---
 title: "Harness / Agent-first Engineering Usage Guide"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0004"
 parent_ids:
@@ -122,20 +122,6 @@ main revision에 대한 단일 수동 SemVer 생산자가 소유한다. 정확�
 [quality policy](../../../00.workspace/04.quality/validation-routing.md#canonical-delivery-phase-matrix)와
 [release runbook](../../03.runbooks/10.platform-and-backup/0009-release-management.md)이 소유한다.
 소스 설정을 실제 hosted 성공이나 릴리스 게시로 기록하지 않는다.
-
-> Historical evidence (not current authority; source: Git history):
-> Source: `c26bc8026254dffd7d51fc45b4081a1f80f855f2`, GDE-0004 CI quality-gate version alignment.
-> CI Quality Gates에 대해 승인된 2026-09-20 follow-up은 `PR_TITLE`이 gate
-> input이므로 pull-request trigger에 `edited`를 추가한다. 또 manual 진단이
-> main-push validation을 취소하지 않도록 concurrency key를 workflow, ref, event로
-> 지정하고 비용이 큰 leaf보다 먼저 기존 pre-commit leaf를 실행한다. 이
-> follow-up은 당시 gate set, job identity, `SKIP` ownership, changed/full 분리를 유지했다.
-> hosted verification은 여전히 필수이다.
->
-> 2026-09-20 PR #169 incident와 그에 따른 Hadolint 정렬은
-> SPEC-0180 Task 0006에
-> 기록되어 있다. 이 문서는 실패한 hosted revision을 local 증거, 향후
-> GitHub Actions 통합 제안과 구분한다.
 
 ###### Evaluation Maintenance
 <!-- core-payload-level:4 -->

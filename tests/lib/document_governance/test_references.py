@@ -606,6 +606,31 @@ class ProtectedResearchDeclarationTests(unittest.TestCase):
                 },
             )
 
+    def test_historical_markers_live_only_in_stage_90(self) -> None:
+        # DOCUMENTATION-PROTOCOL-R116/R121/R264: outside Stage 90 a durable
+        # document states current content; Git history is reset at P17.
+        marker = "not current authority; source: Git history"
+        tracked = (
+            subprocess.run(
+                ["git", "ls-files", "-z", "*.md"],
+                cwd=ROOT,
+                check=True,
+                capture_output=True,
+            )
+            .stdout.decode()
+            .split("\0")
+        )
+        allowed = "docs/00.workspace/03.process/documentation-protocol.md"
+        offenders = [
+            path
+            for path in tracked
+            if path
+            and path != allowed
+            and not path.startswith("docs/90.references/")
+            and marker in (ROOT / path).read_text(encoding="utf-8", errors="replace")
+        ]
+        self.assertEqual([], offenders)
+
     def test_undeclared_package_file_fails_closed(self) -> None:
         references = self._references()
         with tempfile.TemporaryDirectory() as directory:

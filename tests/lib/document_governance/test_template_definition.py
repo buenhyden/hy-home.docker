@@ -31,7 +31,7 @@ LOCAL_GLOSSARY = ROOT / "docs/00.workspace/01.project/glossary.md"
 
 class CommonDocumentContractTests(unittest.TestCase):
     def test_shared_core_is_adopted_verbatim_and_encoding_is_local(self) -> None:
-        # R02: the four workspaces share one WORKSPACE-DOCUMENT-CORE 1.1.0; its
+        # R02: the four workspaces share one WORKSPACE-DOCUMENT-CORE 1.1.1; its
         # normalized digest is the shared value, and this workspace's payload
         # encoding lives in a local adapter pinned to that core.
         import hashlib
@@ -43,14 +43,14 @@ class CommonDocumentContractTests(unittest.TestCase):
             core, sort_keys=True, separators=(",", ":"), ensure_ascii=False
         ).encode()
         self.assertEqual(
-            "d9f359861a84544f8d042cb531372292af22345e61aca7c64737a9213f5373d0",
+            "06557d66f41bcd69ba4523c2dabfe21b897848689259a3a65602546db6b0fc48",
             hashlib.sha256(normalized).hexdigest(),
         )
-        self.assertEqual("1.1.0", core["version"])
+        self.assertEqual("1.1.1", core["version"])
         self.assertNotIn("payload_encoding", core)
         adapter = json.loads((ROOT / common_document.ADAPTER_PATH).read_bytes())
         self.assertEqual(
-            {"contract_id": "WORKSPACE-DOCUMENT-CORE", "versions": ["1.1.0"]},
+            {"contract_id": "WORKSPACE-DOCUMENT-CORE", "versions": ["1.1.1"]},
             adapter["core"],
         )
         merged = common_document.load_contract()
