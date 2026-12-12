@@ -1,13 +1,13 @@
 ---
 title: "02-Auth OAuth2 Proxy Runbook"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "RUN-0015"
 parent_ids:
@@ -128,6 +128,7 @@ token, code, cookie, session ID, 사용자·비공개 주소를 증거에서 제
    - `/ping` 확인: `docker compose --profile auth exec oauth2-proxy wget -qO- http://127.0.0.1:4180/ping`
    - `/ready` 확인: `docker compose --profile auth exec oauth2-proxy wget -qO- http://127.0.0.1:4180/ready`
    - OIDC issuer 확인: `https://keycloak.${DEFAULT_URL}/realms/hy-home.realm`
+   - 장애 귀속: Proxy 장애는 ForwardAuth route(`sso-auth@file`을 쓰는 router)에만 영향을 준다. native OIDC route(Airflow, Grafana, Gatus, Kafbat UI, OpenBao, Dozzle)와 n8n 자체 로그인은 Proxy를 거치지 않으므로 이들 장애는 Keycloak이나 앱 쪽에서 찾는다. Keycloak이나 단일 `mng-pg`가 멈추면 Proxy와 native OIDC 앱 모두 신규 로그인이 막힌다. 복구 수단으로 native OIDC 앱 앞에 ForwardAuth를 추가하지 않는다.
    - 로그 확인: Proxy의 정제된 인증/backend 오류 요약; 로컬 운영 화면 밖으로 공유하기 전에는 token, authorization code, session id, cookie, email, IP 등 식별자와 credential 후보를 redaction한다.
 2. issuer/CA/JWKS 대응
    - tracked issuer는 `https://keycloak.${DEFAULT_URL}/realms/hy-home.realm`이다.
@@ -152,10 +153,12 @@ token, code, cookie, session ID, 사용자·비공개 주소를 증거에서 제
 7. readonly/tmpfs 장애 복구
    - 쓰기 대상 경로가 `/tmp`, `/run` 내인지 점검
    - 엔트리포인트/인증서 마운트 경로 권한 확인
+   - 기동 직후 종료되면 entrypoint가 session-store secret(`/run/secrets/` 아래 선택된 Valkey secret 파일)이 없거나 비어 있어 멈춘 것인지 정제된 오류 유형으로 확인한다. secret을 Compose 환경 변수 리터럴로 넣어 우회하지 않는다.
 8. degraded-mode 절차(승인 필요)
    - 현재 구현에는 자동 fail-open/degraded-mode 전환 명령이 없다. OIDC 장기 장애 시 대상별 대체 관리 경로·인가·rollback이 별도 승인되기 전에는 fail-closed를 유지한다
    - 적용 시간/범위/종료 조건을 티켓에 기록
    - Keycloak 정상화 즉시 기본 fail-closed로 복귀
+   - 복귀 후 비허용 그룹 거부와 미인증 요청 차단을 다시 확인하고 원복 시각을 티켓에 기록한다
 9. config lint 실패 롤백
    - 아래 Rollback or Recovery의 파일 복원 절차를 따른다
 

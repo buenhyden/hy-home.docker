@@ -1,13 +1,13 @@
 ---
 title: "Edge Routing Stack Operations"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0012"
 created: "2026-07-06"
@@ -71,6 +71,29 @@ Infrastructure Operator, Backend Developer, Contributor가 `01-gateway` 티어�
 ##### Environment
 
 root [docker-compose.yml](../../../../docker-compose.yml)은 `infra/01-gateway/traefik/docker-compose.yml`을 include하고 flow-scoped network와 external network contract를 선언한다. Traefik은 `${HOST_LAN_BIND_IP}`의 80/443을 게시하며 OAuth2 Proxy·Keycloak 인증 경로를 ForwardAuth로 참조한다.
+
+###### Edge Routing Model
+<!-- core-payload-level:4 -->
+
+Traefik은 이 stack의 유일한 gateway leaf이자 유일한 ingress이며 자체 상태를 보유하지 않는다. 설정과 인증서는 읽기 전용 mount로만 들어온다. 별도 Nginx leaf는 없으며 새 gateway 구현 대상으로 되살리지 않는다.
+
+```text
+Client -> Traefik websecure(443, TLS 종료, file middleware) -> service container
+```
+
+| 구성 요소 | 현재 선언(`infra/01-gateway/traefik/`) |
+| --- | --- |
+| `web`(:80) | 모든 요청을 `websecure`로 영구 redirect한다. |
+| `websecure`(:443) | `asDefault: true`라 entryPoint를 지정하지 않은 라우터의 기본값이며 TLS를 켠다. 기본 인증서는 `dynamic/tls.yaml`이 `/certs/cert.pem`, `/certs/key.pem`으로 지정한다. |
+| `metrics`(`10.250.46.2:8082`) | internal network인 `traefik_metrics_net`에만 bind하며 Prometheus metrics(router·service label 포함)와 `ping`을 제공한다. host에 게시하지 않는다. |
+| Docker provider | read-only `/var/run/docker.sock`을 읽는다. `exposedByDefault: false`라 `traefik.enable: 'true'` label이 있는 container만 라우팅하며 기본 backend network는 `edge_net`이다. |
+| File provider | `dynamic/`의 read-only mount(`/dynamic`)를 `watch: true`로 읽어 middleware, TLS, file route를 적용한다. |
+| Tracing | OTLP gRPC로 `tempo:4317`에 보낸다. |
+| ForwardAuth | `sso-auth@file`이 `oauth2-proxy`의 `${OAUTH2_PROXY_PORT}`를 호출하고 `sso-errors@file`이 미인증 응답을 처리한다. 적용 여부는 각 라우터 label이 정한다. |
+
+Traefik은 `edge_net`에 고정 주소 `10.250.1.2`로 붙는다(OAuth2 Proxy와 Airflow가 이 주소를 proxy로 신뢰한다). 그 밖에 `obs_net`, `blog_export_net`, 서비스별 전용 `*_ingress_net`(모두 `internal: true`), `traefik_metrics_net`에 붙는다. 전용 ingress network를 쓰는 backend는 `traefik.docker.network` label로 그 network를 명시한다. 새 서비스는 Docker label만으로 라우팅된다. dashboard는 `dashboard.${DEFAULT_URL}`에서 `dashboard-auth@file,gateway-standard-chain@file` 뒤에 있다.
+
+Traefik 장애는 라우팅되는 모든 UI에 영향을 준다. 전체 payload logging과 service mesh 제어는 이 stack의 범위가 아니며, access log는 query string을 기록하지 않는다.
 
 ##### Authority
 

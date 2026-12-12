@@ -1,13 +1,13 @@
 ---
 title: "01-Gateway Traefik Operations Policy"
-version: "2.5.0"
+version: "2.6.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-04"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0013"
 parent_ids:
@@ -103,6 +103,11 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0013-R32 | 80/443 트래픽 수용 전 | 필수: 이전 config와 certificate의 호환을 격리 route에서 확인한다 | none | none |
 | POL-0013-R33 | Image upgrade | 필수: 공식 migration/release note 검토/config 검증/dashboard 인증/대표 route/metrics/명시적 이전 image rollback을 요구한다 | none | none |
 | POL-0013-R34 | Traefik 구성 | 필수: Traefik이 유일한 ingress이며 장애가 라우팅되는 모든 UI에 영향을 준다고 전제하고, TLS 최소 버전을 설정하지 않아 Go 기본값이 적용됨을 인지한다. 최소 버전을 정하려면 별도 변경으로 한다 | none | none |
+| POL-0013-R35 | 외부 노출 | 필수: Traefik을 유일한 gateway이자 ingress로 유지하고, 별도 proxy leaf(예: 폐기된 Nginx leaf)를 새 gateway로 추가하지 않는다 | none | none |
+| POL-0013-R36 | `web`(:80) entrypoint | 필수: 모든 요청을 `websecure`(:443, TLS)로 영구 redirect한다 | none | none |
+| POL-0013-R37 | `metrics`·`ping` entrypoint | 필수: internal `traefik_metrics_net`의 `10.250.46.2:8082`에만 bind하고 host port로 게시하지 않는다 | none | none |
+| POL-0013-R38 | Docker provider | 필수: `exposedByDefault: false`를 유지하여 `traefik.enable` label이 있는 container만 라우팅한다 | none | none |
+| POL-0013-R39 | 전용 `*_ingress_net`을 쓰는 backend | 필수: `traefik.docker.network` label로 그 network를 명시한다 | none | none |
 
 - **필수**:
   - `check-all-hardening.sh 01-gateway` 실패 0건을 유지해야 한다.
@@ -127,6 +132,13 @@ Actual inputs and preconditions are those declared by the role payload below.
     설정하지 않아 Go 기본값이 적용된다. 최소 버전을 정하려면 별도 변경으로 한다.
   - Docker socket은 read-only mount여도 host-control API다. 접근 주체와 노출
     경로를 제한하고 일반 애플리케이션에 전달하지 않는다.
+  - Traefik이 유일한 gateway이자 ingress다. Docker label만으로 새 서비스를 라우팅하고 두 번째
+    proxy 구문과 추가 hop을 두지 않기 위해서이며, 폐기된 Nginx leaf 같은 별도 proxy leaf를
+    새 gateway로 되살리지 않는다.
+  - `web`(:80)은 `websecure`(:443, TLS)로 영구 redirect한다. `metrics`·`ping` entrypoint는
+    internal `traefik_metrics_net`의 `10.250.46.2:8082`에만 bind하고 host에 게시하지 않는다.
+  - Docker provider는 `exposedByDefault: false`라 `traefik.enable` label이 있는 container만
+    라우팅한다. 전용 `*_ingress_net`을 쓰는 backend는 `traefik.docker.network`로 그 network를 명시한다.
 - **허용**:
   - 신규 게이트웨이 소유 라우터에 동일 체인 적용
   - 운영 관측 결과 기반의 임계치 미세 조정(승인 후)
@@ -215,6 +227,7 @@ SPEC-0204-TSK-0021이 owner 단계로 기록한다.
 - Rate-limit 근거: 명명된 검사 없음 R23, R24 (`POL-0013-` 접두)
 - 공통 통제: 명명된 검사 없음 R25~R29; 수동 검토 R30 (`POL-0013-` 접두)
 - 복구/업그레이드: 명명된 검사 없음 R31~R34 (`POL-0013-` 접두)
+- 노출 경계: 명명된 검사 없음 R35~R39 (`POL-0013-` 접두)
 - 명명된 검사는 hardening 점검과 core profile 정적 렌더링뿐이며 `docker compose exec traefik traefik healthcheck --ping` 같은 runtime health evidence는 승인된 root stack이 실행 중일 때만 유효하다.
 - 현재 고정 image의 pull, offline scan, 독립 applicability 검토, config 부팅, HOME 재생성과 rollback은 `NOT_RUN`이며 publisher 서명 확인은 하지 않았다.
 

@@ -1,13 +1,13 @@
 ---
 title: "Application Authentication Integration Policy"
-version: "1.1.2"
+version: "1.2.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0079"
 parent_ids:
@@ -104,6 +104,11 @@ Keycloak과 OAuth2 Proxy 서비스 자체의 운영 통제는 [POL-0014](0014-ke
 | POL-0079-R30 | 항상 | 금지: 과거 OAuth callback URL 또는 authorization code 재사용 | none | none |
 | POL-0079-R31 | Airflow | 금지: Keycloak access token을 Airflow internal JWT로 취급한다 | none | none |
 | POL-0079-R32 | 공통 Secret 보존/runtime 변경 승인 | 필수: [POL-0006](../01.common/0006-infrastructure-optimization-governance.md)과 [POL-0021](../10.platform-and-backup/0021-backup-and-restore.md)을 적용한다 | none | none |
+| POL-0079-R33 | 인증 경로 선택 | 필수: 앱이 Keycloak을 직접 신뢰하는 browser OIDC login과 자체 RBAC를 제공하면 native OIDC를, 자체 OIDC가 없거나 gateway SSO가 적합하면 ForwardAuth를 선택한다. 유료 기능이나 custom 인증 코드 추가를 전제로 native를 고르지 않는다 | none | none |
+| POL-0079-R34 | 앱 권한 | 필수: Airflow·Kafbat 역할, OpenBao policy 등 앱 권한은 각 앱이 소유한다. Keycloak 로그인이나 Proxy 통과를 앱 권한 부여로 취급하지 않는다 | none | none |
+| POL-0079-R35 | 인증 실패·의존성 장애 | 필수: fail-closed를 유지한다. fail-open 기본값을 두지 않는다 | none | none |
+| POL-0079-R36 | OIDC client | 필수: issuer `https://keycloak.${DEFAULT_URL}/realms/hy-home.realm`과 등록된 정확한 callback만 신뢰한다 | none | none |
+| POL-0079-R37 | 인증 변경 수용 | 필수: 설정 존재·정적 검사와 별개로 앱별 실제 로그인·거부 결과를 기록한 뒤 수용한다 | 수동 | none |
 
 ###### Required
 <!-- core-payload-level:4 -->
@@ -137,6 +142,14 @@ Keycloak과 OAuth2 Proxy 서비스 자체의 운영 통제는 [POL-0014](0014-ke
 - Open WebUI는 가입을 비활성화하고 OAuth role/group 자동 관리를 끈다. 이메일 병합은
   검증된 단일 기존 관리자 연결에 한정했으며 수용 검증 후 비활성화 상태를 유지한다.
 - Terrakube는 독립 LAB이며 HOME 인증 소비자가 아니다.
+- 경로 선택: 앱이 Keycloak을 직접 신뢰하는 browser OIDC login과 자체 RBAC를 제공하면 native OIDC,
+  자체 OIDC가 없거나 gateway SSO가 적합하면 ForwardAuth다. n8n처럼 OIDC가 유료 기능이면
+  자체 로그인만 쓰며, ForwardAuth를 그 앞에 두어 이중 로그인을 만들지 않는다.
+- 앱 권한(Airflow·Kafbat 역할, OpenBao policy)은 각 앱이 소유하며 Keycloak 로그인이나
+  Proxy 통과가 앱 권한을 주지 않는다. 인증은 fail-closed이며 fail-open 기본값을 두지 않는다.
+- OIDC client는 issuer `https://keycloak.${DEFAULT_URL}/realms/hy-home.realm`과 등록된 정확한
+  callback만 신뢰한다. 인증 변경은 설정 존재·정적 검사와 별개로 앱별 실제 로그인·거부 결과를
+  기록한 뒤 수용한다.
 
 ###### Disallowed
 <!-- core-payload-level:4 -->
@@ -213,6 +226,7 @@ profile별 Compose 검증과 tier hardening 명령이 모두 통과한다.
 - secret/token: 명명된 검사 없음 R18~R20 (`POL-0079-` 접두)
 - 서비스별: 명명된 검사 없음 R21~R26 (`POL-0079-` 접두)
 - 금지 목록: 명명된 검사 없음 R27~R31 (`POL-0079-` 접두)
+- 선택·권한·실패·issuer: 명명된 검사 없음 R33~R36; 수동 검토 R37 (`POL-0079-` 접두)
 - 공통 통제: 명명된 검사 없음 R32 (`POL-0079-` 접두)
 - 정책이 명명한 검증은 GDE-0079의 서비스별 정적 검증(profile별 Compose 검증과 tier hardening)과 추가 검증 목록이며 `RouteAuthContractTests` 외에는 규칙별로 이름 붙은 스크립트가 없다.
 - Keycloak client redirect URI/public URL 정합, Airflow provider/Authorization Services bootstrap 상태는 추가 검증 목록에 있으나 어느 규칙에 대응하는지 본문이 연결하지 않는다.
