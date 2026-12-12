@@ -398,8 +398,9 @@ def _sources(document: dict):
         build = service.get("build")
         if isinstance(build, str):
             yield name, build, False
-        elif isinstance(build, dict) and not build.get("_sealed"):
-            yield name, build.get("context"), False
+        elif isinstance(build, dict):
+            if not build.get("_sealed"):
+                yield name, build.get("context"), False
             extra = build.get("additional_contexts") or {}
             for value in extra.values() if isinstance(extra, dict) else extra:
                 yield name, str(value).split("=", 1)[-1], False
@@ -419,6 +420,21 @@ def _sources(document: dict):
             yield f"volumes.{name}", device, False
 
 
+def _literal_inside_context(rule: str, context: Path) -> bool:
+    """A re-include is safe only as a literal path that is not a store or its ancestor."""
+    import os
+
+    if not rule or any(char in rule for char in "*?[]\\") or ".." in rule.split("/"):
+        return False
+    path = Path(os.path.normpath(context / rule))
+    return not any(
+        path == context / store
+        or path in (context / store).parents
+        or (context / store) in path.parents
+        for store in STORE_DIRS
+    )
+
+
 def _seal_builds(document: dict, folder: Path) -> None:
     """Mark a build whose Dockerfile ignore file denies everything by default."""
     services = document.get("services")
@@ -435,8 +451,14 @@ def _seal_builds(document: dict, folder: Path) -> None:
                     for line in ignore.read_text(encoding="utf-8").splitlines()
                     if line.strip() and not line.lstrip().startswith("#")
                 ]
-                if rules[:1] == ["*"] and not any(
-                    store in rule for rule in rules for store in STORE_DIRS
+                if (
+                    rules[:1] == ["*"]
+                    and all(
+                        _literal_inside_context(rule[1:], context)
+                        for rule in rules[1:]
+                        if rule.startswith("!")
+                    )
+                    and not any(store in rule for rule in rules for store in STORE_DIRS)
                 ):
                     build["_sealed"] = True
                 break
@@ -455,28 +477,63 @@ def _plain(loader, suffix, node):
 
 
 _ComposeLoader.add_multi_constructor("!", _plain)
-_VARIABLE = re.compile(
-    r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::?-([^}]*))?\}|\$([A-Za-z_][A-Za-z0-9_]*)"
-)
 
 
 def _expand(source: str, folder: Path) -> str | None:
-    """Expand ${VAR:-default}, PWD and HOME; None when a variable stays unknown."""
+    """Expand Compose interpolation (-, :-, +, :+, ?, :?) with nesting; None if unknown."""
     known = {"PWD": str(folder), "HOME": str(Path.home())}
-    unresolved = False
 
-    def value(match):
-        nonlocal unresolved
-        name = match.group(1) or match.group(3)
-        if name in known:
-            return known[name]
-        if match.group(2) is not None:
-            return match.group(2)
-        unresolved = True
-        return ""
+    def expand(text: str) -> str | None:
+        out, index = [], 0
+        while index < len(text):
+            if text.startswith("$$", index):
+                out.append("$")
+                index += 2
+            elif text.startswith("${", index):
+                depth, end = 0, index
+                while end < len(text):
+                    if text.startswith("${", end):
+                        depth += 1
+                        end += 2
+                        continue
+                    if text[end] == "}":
+                        depth -= 1
+                        if not depth:
+                            break
+                    end += 1
+                if depth:
+                    return None
+                value = substitute(text[index + 2 : end])
+                if value is None:
+                    return None
+                out.append(value)
+                index = end + 1
+            elif text[index] == "$":
+                match = re.match(r"[A-Za-z_][A-Za-z0-9_]*", text[index + 1 :])
+                if not match or match.group(0) not in known:
+                    return None
+                out.append(known[match.group(0)])
+                index += 1 + match.end()
+            else:
+                out.append(text[index])
+                index += 1
+        return "".join(out)
 
-    expanded = _VARIABLE.sub(value, source)
-    return None if unresolved else expanded
+    def substitute(body: str) -> str | None:
+        match = re.match(r"([A-Za-z_][A-Za-z0-9_]*)(:?[-+?])?(.*)\Z", body, re.S)
+        if not match:
+            return None
+        name, operator, word = match.groups()
+        value = known.get(name)
+        if operator is None:
+            return value
+        if operator.endswith("-"):
+            return value if value else expand(word)
+        if operator.endswith("+"):
+            return expand(word) if value else ""
+        return value  # ? and :? fail when unset; an unknown value stays unresolved
+
+    return expand(source)
 
 
 def check_store_isolation(root: Path) -> list[str]:

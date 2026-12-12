@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.73.0
+version: 0.74.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -134,6 +134,7 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W68 | A02A-SSOT-CONTRACT (6.1.0): core 1.1.1, ownership registry 1.0.1 and validator, Git-history quotation retirement | W67 | TSK-0059 | `01.tasks/tsk-0059-a02a-ssot-contract-610.md`, `docs/99.templates/**`, `scripts/lib/document_governance/**`, `tests/lib/document_governance/**`, `docs/05.operations/**`, `docs/00.workspace/**` | AC-0069 | C-69 |
 | W69 | A02B (6.1.0, owner addition): ten templates, folder prefixes, archive and references reset, four checks | W68 | TSK-0060 | `01.tasks/tsk-0060-a02b-architecture-archive-610.md`, `docs/99.templates/**`, `scripts/lib/document_governance/**`, `tests/lib/document_governance/**`, `tests/validation/lifecycle/test_occupancy.py`, `docs/02.architecture/` READMEs and guide, `docs/98.archive/README.md`, documentation protocol | AC-0070 | C-70 |
 | W70 | A03-NATIVE (6.1.0): task question ledger and gateway, Antigravity provider, adapter and projections | W69 | TSK-0061 | `01.tasks/tsk-0061-a03-native-610.md`, `.agents/**`, `scripts/lib/hooks/**`, `scripts/hooks/agent-event-hook.sh`, `scripts/lib/agent_governance/**`, `scripts/operations/provider_surface_renderer.py`, `tests/lib/hooks/**`, `tests/validation/` governance tests, `.claude/settings.json`, approval boundaries | AC-0071 | C-71 |
+| W71 | A04-MEMORY-SESSIONS (6.1.0): store gates, capture identity and retention, Antigravity envelope, source pins, Wiki store isolation, state control | W70 | TSK-0062 | `01.tasks/tsk-0062-a04-memory-sessions-610.md`, `scripts/lib/ops/**`, `scripts/lib/hooks/**`, `scripts/operations/{task_forecast,work_dispatch,session_analysis}.py`, `scripts/validation/check-wiki-consumer.py`, `infra/07-workflow/airflow/Dockerfile.dockerignore`, tests, maintenance guides, environment constraints | AC-0072 | C-72 |
 
 ##### Dependency Edges
 

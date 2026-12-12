@@ -113,6 +113,8 @@ class WikiConsumerContractTests(unittest.TestCase):
                 "    volumes: ['${HOST_ROOT}/.workspace-memory:/m']",
                 "    build: {context: .., additional_contexts: {x: ..}}",
                 "    volumes: !override ['../.workspace-memory:/data']",
+                "    volumes: ['${UNSET:-${ALSO_UNSET:-..}}:/repo']",
+                "    volumes: ['${PWD:+..}:/repo']",
             ):
                 with self.subTest(line=line):
                     compose.write_text("services:\n  wiki:\n" + line + "\n")
@@ -128,6 +130,21 @@ class WikiConsumerContractTests(unittest.TestCase):
             (root / "infra" / "D.dockerignore").write_text("*\n!infra/x\n")
             subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
             self.assertEqual([], checker.check_store_isolation(root))
+            other.write_text(
+                "services:\n  b:\n    build:\n      context: ..\n      dockerfile: infra/D\n"
+                "      additional_contexts: {m: ../.workspace-memory}\n"
+            )
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            self.assertIn("common.yml", " ".join(checker.check_store_isolation(root)))
+            for rules in ("*\n!.workspace-*\n", "*\n!**\n"):
+                (root / "infra" / "D.dockerignore").write_text(rules)
+                other.write_text(
+                    "services:\n  b:\n    build: {context: .., dockerfile: infra/D}\n"
+                )
+                subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+                self.assertIn(
+                    "common.yml", " ".join(checker.check_store_isolation(root))
+                )
             (root / "infra" / "D.dockerignore").write_text("!.workspace-memory\n")
             subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
             self.assertIn("common.yml", " ".join(checker.check_store_isolation(root)))
