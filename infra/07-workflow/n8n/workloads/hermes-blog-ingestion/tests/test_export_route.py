@@ -151,16 +151,17 @@ class ExportRouteTests(unittest.TestCase):
             self.assertEqual(["ipAllowList", "rateLimit", "buffering"], chain, name)
 
     def test_mail_triage_is_windows_only_and_exact(self):
-        # SPEC-0175: the operator on Windows lists and opens mail candidates and
-        # posts one triage decision; the Gateway's gmail read and triage
-        # credentials stay the check, these routers only narrow the source.
+        # SPEC-0175: the operator on Windows lists mail candidates and posts one
+        # triage decision; only the two paths mail-triage.mjs uses are routed
+        # (owner option A, 2026-12-12). The query string passes through. The
+        # Gateway's gmail read and triage credentials stay the check.
         rules = {name: router["rule"] for name, router in self.routers.items()}
         self.assertEqual(
-            HOST
-            + " && Method(`GET`) && (Path(`/v1/summary`) || Path(`/v1/candidates`) || "
-            f"PathRegexp(`^/v1/candidates/{UUID}$`))",
+            HOST + " && Method(`GET`) && Path(`/v1/candidates`)",
             rules["blog-mail-triage-read"],
         )
+        for gone in ("/v1/summary", "PathRegexp(`^/v1/candidates/"):
+            self.assertNotIn(gone, rules["blog-mail-triage-read"])
         self.assertEqual(
             HOST
             + f" && Method(`POST`) && PathRegexp(`^/v1/candidates/{UUID}/triage$`)",
@@ -176,10 +177,8 @@ class ExportRouteTests(unittest.TestCase):
             self.assertLessEqual(kinds["rateLimit"]["average"], 60)
         self.assertEqual({"ipAllowList", "rateLimit"}, set(read))
         self.assertEqual(16384, post["buffering"]["maxRequestBodyBytes"])
-        one = re.compile(f"^/v1/candidates/{UUID}$")
         triage = re.compile(f"^/v1/candidates/{UUID}/triage$")
         cand = "0f0e0d0c-0b0a-4908-8706-050403020100"
-        self.assertTrue(one.match(f"/v1/candidates/{cand}"))
         self.assertTrue(triage.match(f"/v1/candidates/{cand}/triage"))
         for path in (
             f"/v1/candidates/{cand}/reviews",
@@ -188,7 +187,6 @@ class ExportRouteTests(unittest.TestCase):
             f"/v1/candidates/{cand.upper()}",
             "/v1/candidates/../summary",
         ):
-            self.assertIsNone(one.match(path), path)
             self.assertIsNone(triage.match(path), path)
 
 
