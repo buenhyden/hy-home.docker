@@ -1,6 +1,6 @@
 ---
 title: "D-ACCEPT Final Docker Acceptance Task"
-version: "0.4.1"
+version: "0.5.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -136,6 +136,17 @@ Changes since the interim table; rows not named here are unchanged.
 | D-DELIVERY | Steps 4–9 done; step 10 waits for Hermes, which submitted nothing on 2026-12-12 (06:40 and 07:00 absent) |
 | D-CLIENT | Hermes natural runs still failing on Windows .22; handoff sent to the Hermes agent |
 
+###### v20 acceptance update (2026-12-12 13:0x KST)
+
+| Prompt | Now |
+| --- | --- |
+| D-N8N | Search tools accepted live: all three gates and the integration flow pass from the owner's editor runs; four flows published |
+| E-EMAIL | Accepted: one approved send, no repeat, account count 1/50; `General Mail: Send` active |
+| D-CI | Owner decision: stays on the latest 3.14 patch (3.14.11) |
+| G-GMAIL | Owner decision: keeps the blog-data Gateway design; waits for the Gateway `mail` image, B-CONTRACT, the Gmail ingest credential and route, and `gmail.readonly` |
+| D-AGENT | Linux Codex and Windows rows still open (owner) |
+| D-CLIENT, D-DELIVERY | Hermes still submits nothing (Gateway reports 91) |
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -157,6 +168,7 @@ Changes since the interim table; rows not named here are unchanged.
 | E02 | AC-0065 | W64 | review | SPEC-0276 Tasks 0030 to 0054 | grep of criterion rows | criterion state per Task | 0 | PASS | as in T03 and T04 | true | - |
 | E03 | AC-0065 | W64 | review | `main` `6f04fd0b1`, 2026-12-11 20:1x KST, read-only | git, gh | `git log` of the v20 merges; `gh pr view` of #1627 to #1641, #1492, #1508, #1521; the Task evidence rows cited in the table | 0 | PASS | Every v20 prompt has its merged source and evidence row; applied, consumed and accepted are kept apart; 04:35-window and owner items listed as remaining | true | - |
 | E04 | AC-0065 | W64 | observation | Linux .13, 2026-12-12 09:1x KST | Task records | Reconciled TSK-0041, 0042, 0044, 0046, 0047, 0048 and 0054 against the interim table | 0 | PASS | Acceptance update table; open items keep their owners | true | - |
+| E05 | AC-0065 | W64 | observation | Linux .13, 2026-12-12 13:0x KST | Task records | Reconciled TSK-0042 and TSK-0046 after the n8n acceptance | 0 | PASS | Update table; open items keep their owners | true | - |
 
 ##### Resolution Links
 
