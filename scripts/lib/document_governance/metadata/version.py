@@ -148,8 +148,8 @@ PRODUCT_VERSION_FILES = (
     "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/"
     "OpsflowSmtp/package.json",
     "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/pyproject.toml",
-    "projects/storybook/nextjs/package.json",
-    "projects/storybook/nextjs/packages/ui/package.json",
+    "labs/storybook/nextjs/package.json",
+    "labs/storybook/nextjs/packages/ui/package.json",
 )
 
 

@@ -7476,3 +7476,47 @@ class CorePackageGenerationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FirstParentHistoryBoundTests(unittest.TestCase):
+    """A branch longer than MAX_TOTAL_ENTRIES first-parent commits stays usable:
+    the walk reads the newest entries instead of refusing the whole history."""
+
+    def test_long_history_returns_the_newest_entries(self):
+        from scripts.lib.document_governance import spec_packages
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            env = {
+                **os.environ,
+                "GIT_AUTHOR_NAME": "t",
+                "GIT_AUTHOR_EMAIL": "t@example.invalid",
+                "GIT_COMMITTER_NAME": "t",
+                "GIT_COMMITTER_EMAIL": "t@example.invalid",
+            }
+            subprocess.run(["git", "init", "-q", str(root)], check=True, env=env)
+            for i in range(8):
+                subprocess.run(
+                    [
+                        "git",
+                        "-C",
+                        str(root),
+                        "commit",
+                        "-q",
+                        "--allow-empty",
+                        "-m",
+                        str(i),
+                    ],
+                    check=True,
+                    env=env,
+                )
+            newest = subprocess.run(
+                ["git", "-C", str(root), "rev-list", "--max-count=5", "HEAD"],
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.split()
+            with mock.patch.object(spec_packages, "MAX_TOTAL_ENTRIES", 5):
+                self.assertEqual(
+                    tuple(newest), spec_packages._first_parent_history(root, "HEAD")
+                )

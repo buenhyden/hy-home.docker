@@ -321,12 +321,16 @@ class RuntimeCompatibilityTests(unittest.TestCase):
         block = source[
             source.index("# Blog ingestion Gateway") : source.index("# SeaweedFS:")
         ]
+        summary = (
+            '{"integrity":"ok","reports":91,"exports":{"held":123},'
+            '"note":"free text never logged"}'
+        )
         with tempfile.TemporaryDirectory() as directory:
             good = Path(directory) / "good.sqlite3"
             with sqlite3.connect(good) as db:
                 db.execute("create table t(x)")
             cases = {
-                "sound": (f"cat {good}", "true", 0, True),
+                "sound": (f"cat {good}; echo '{summary}' >&2", "true", 0, True),
                 "failed": ("return 1", "true", 1, False),
                 "corrupt": ("echo not-a-database", "true", 1, False),
                 "empty": ("true", "true", 1, False),
@@ -352,6 +356,13 @@ class RuntimeCompatibilityTests(unittest.TestCase):
                     self.assertEqual(
                         kept, (staging / "blog-ingestion.sqlite3").exists()
                     )
+                    # TSK-0044 v20: the nightly summary reaches the journal
+                    # with counts and integrity only, and nothing is left
+                    # beside the copy.
+                    logged = "integrity=ok reports=91 exports.held=123"
+                    self.assertEqual(name == "sound", logged in result.stdout.decode())
+                    self.assertNotIn(b"free text", result.stdout + result.stderr)
+                    self.assertFalse((staging / "blog-ingestion.summary").exists())
 
     def test_n8n_instances_and_runners_share_version_and_supported_timeout(self):
         services = compose("infra/07-workflow/n8n/docker-compose.yml")["services"]

@@ -58198,9 +58198,9 @@
         "task": "SPEC-0212-TSK-0052",
         "reviewed_at": "2026-11-27T12:45:00+00:00",
         "reviewed_subject": {
-          "declaration": "hy/loki:3.7.10-seaweedfs",
-          "source_input_sha256": "9c0e2e2a44b5c56d3be7ea3e73f3da34d10cd163e47571245848c9f6899f7eba",
-          "assessment_version": "3.7.10",
+          "declaration": "hy/loki:3.7.11-seaweedfs",
+          "source_input_sha256": "8fc79733f14ae63186a9c6a34540399999b87cd9c63ae988b7fa0fca4dda0945",
+          "assessment_version": "3.7.11",
           "version_binding_note": "Use this named component/source binding, not an unrelated candidate or base-image receipt; runtime contents were not newly inspected."
         },
         "security_applicability": "NOT_AFFECTED",
@@ -58363,7 +58363,7 @@
         "reviewed_subject": {
           "declaration": "hy-home/mlflow:3.18.0-local",
           "source_input_sha256": "caed97453a7510cb474b3aaaac60ab9bf53ffc52eaace0acd43e178bcb39d47f",
-          "assessment_version": "3.18.0",
+          "assessment_version": "3.18.1",
           "version_binding_note": "Use this named component/source binding, not an unrelated candidate or base-image receipt; runtime contents were not newly inspected."
         },
         "security_applicability": "NOT_AFFECTED",
@@ -79710,6 +79710,135 @@
       }
     }
   },
+  "sec01_fresh_review_20261206": {
+    "task": "SPEC-0276-TSK-0042",
+    "reviewed_at": "2026-12-06T03:30:00+00:00",
+    "collected_at": "2026-12-06T03:30:00+00:00",
+    "meaning": "Official release and advisory lookups for the W3 n8n bundle (n8n, worker and runners 3.4.4; sandbox service 1.17.0), queried on 2026-12-06 from the GitHub releases and repository security advisories. Registry digests are the pinned index digests; signatures, SBOMs, scans and runtime compatibility are not covered.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "n8n": {
+        "component": "n8n",
+        "current_version": "3.4.4",
+        "latest_version": "3.4.4",
+        "latest_published_at": "2026-12-04T08:19:45Z",
+        "release_url": "https://github.com/n8n-io/n8n/releases/tag/n8n@3.4.4",
+        "advisory_sources": [
+          "https://api.github.com/repos/n8n-io/n8n/security-advisories?per_page=100&state=published"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Owner-approved major update to 3.4.4 (POL-0086-R45/R59, decision 2026-12-06, SPEC-0276 TSK-0042 W3). Of 246 published n8n repository advisories re-queried 2026-12-06, none affects 3.4.4: every n8n range has a patched version at or below 2.x, and none was published after the 2026-11-27 round. 3.4.4 (2026-12-04T08:19:45Z) is the newest 3.x release and passes the 168 h age only from 2026-12-11T08:19:45Z, so the source pin is held until then.",
+        "previous_row_fields": {
+          "target_version": "3.4.4",
+          "latest_version": "3.4.4",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "hyhome/n8n:3.4.4-local",
+          "decision": "not-affected"
+        }
+      },
+      "n8n-worker": {
+        "component": "n8n",
+        "current_version": "3.4.4",
+        "latest_version": "3.4.4",
+        "latest_published_at": "2026-12-04T08:19:45Z",
+        "release_url": "https://github.com/n8n-io/n8n/releases/tag/n8n@3.4.4",
+        "advisory_sources": [
+          "https://api.github.com/repos/n8n-io/n8n/security-advisories?per_page=100&state=published"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Owner-approved major update to 3.4.4 (POL-0086-R45/R59, decision 2026-12-06, SPEC-0276 TSK-0042 W3). Of 246 published n8n repository advisories re-queried 2026-12-06, none affects 3.4.4: every n8n range has a patched version at or below 2.x, and none was published after the 2026-11-27 round. 3.4.4 (2026-12-04T08:19:45Z) is the newest 3.x release and passes the 168 h age only from 2026-12-11T08:19:45Z, so the source pin is held until then.",
+        "previous_row_fields": {
+          "target_version": "3.4.4",
+          "latest_version": "3.4.4",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "hyhome/n8n:3.4.4-local",
+          "decision": "not-affected"
+        }
+      },
+      "n8n-task-runner-worker": {
+        "component": "n8n",
+        "current_version": "3.4.4",
+        "latest_version": "3.4.4",
+        "latest_published_at": "2026-12-04T08:19:45Z",
+        "release_url": "https://github.com/n8n-io/n8n/releases/tag/n8n@3.4.4",
+        "advisory_sources": [
+          "https://api.github.com/repos/n8n-io/n8n/security-advisories?per_page=100&state=published"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Owner-approved major update to 3.4.4 (POL-0086-R45/R59, decision 2026-12-06, SPEC-0276 TSK-0042 W3). Of 246 published n8n repository advisories re-queried 2026-12-06, none affects 3.4.4: every n8n range has a patched version at or below 2.x, and none was published after the 2026-11-27 round. 3.4.4 (2026-12-04T08:19:45Z) is the newest 3.x release and passes the 168 h age only from 2026-12-11T08:19:45Z, so the source pin is held until then.",
+        "previous_row_fields": {
+          "target_version": "3.4.4",
+          "latest_version": "2.49.9",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "n8nio/runners:3.4.4@sha256:0846ef45c5d45fb24d75cc30d501c50b6d4afbbc1acbb29d3c6ae73e091e1981",
+          "decision": "not-affected"
+        }
+      },
+      "n8n-sandbox-api": {
+        "component": "n8n-sandbox-service",
+        "current_version": "1.17.0",
+        "latest_version": "1.18.0",
+        "latest_published_at": "2026-12-04T08:17:34Z",
+        "release_url": "https://github.com/n8n-io/n8n-sandbox-service/releases/tag/service/v1.17.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/n8n-io/n8n-sandbox-service/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 1.17.0 for the W3 bundle (service/v1.17.0, 2026-11-30T13:14:28Z); the repository has no published security advisory (re-queried 2026-12-06). service/v1.18.0 (2026-12-04) is newer than the 7-day age and is not selected.",
+        "previous_row_fields": {
+          "target_version": "1.17.0",
+          "latest_version": "1.16.0",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "n8nio/n8n-sandbox-service-api:1.17.0@sha256:0c94af9268ae39733de2f384c2cd2b40b39f04ed2fbbcbb3db3894c23aba1f7e",
+          "decision": "not-affected"
+        }
+      },
+      "n8n-sandbox-certs": {
+        "component": "n8n-sandbox-service",
+        "current_version": "1.17.0",
+        "latest_version": "1.18.0",
+        "latest_published_at": "2026-12-04T08:17:34Z",
+        "release_url": "https://github.com/n8n-io/n8n-sandbox-service/releases/tag/service/v1.17.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/n8n-io/n8n-sandbox-service/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 1.17.0 for the W3 bundle (service/v1.17.0, 2026-11-30T13:14:28Z); the repository has no published security advisory (re-queried 2026-12-06). service/v1.18.0 (2026-12-04) is newer than the 7-day age and is not selected.",
+        "previous_row_fields": {
+          "target_version": "1.17.0",
+          "latest_version": "1.16.0",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "n8nio/n8n-sandbox-service-api:1.17.0@sha256:0c94af9268ae39733de2f384c2cd2b40b39f04ed2fbbcbb3db3894c23aba1f7e",
+          "decision": "not-affected"
+        }
+      },
+      "n8n-sandbox-runner-1": {
+        "component": "n8n-sandbox-service",
+        "current_version": "1.17.0",
+        "latest_version": "1.18.0",
+        "latest_published_at": "2026-12-04T08:17:34Z",
+        "release_url": "https://github.com/n8n-io/n8n-sandbox-service/releases/tag/service/v1.17.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/n8n-io/n8n-sandbox-service/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 1.17.0 for the W3 bundle (service/v1.17.0, 2026-11-30T13:14:28Z); the repository has no published security advisory (re-queried 2026-12-06). service/v1.18.0 (2026-12-04) is newer than the 7-day age and is not selected.",
+        "previous_row_fields": {
+          "target_version": "1.17.0",
+          "latest_version": "1.16.0",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "n8nio/n8n-sandbox-service-runner-dind:1.17.0@sha256:529655d68d9adc072d12c3b0d45ed5b171af515f49a6400d8cfbb9ca4872c8ed",
+          "decision": "not-affected"
+        }
+      }
+    }
+  },
   "sec01_fresh_review_20261206_w1a": {
     "task": "SPEC-0276-TSK-0042",
     "reviewed_at": "2026-12-06T05:30:00+00:00",
@@ -79754,6 +79883,390 @@
           "latest_version": "1.34.0",
           "checked_at": "2026-11-30T11:35:33+00:00",
           "current_declared": "axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d",
+          "decision": "not-affected"
+        }
+      }
+    }
+  },
+  "sec01_fresh_review_20261206_w2": {
+    "task": "SPEC-0276-TSK-0042",
+    "reviewed_at": "2026-12-06T05:30:00+00:00",
+    "collected_at": "2026-12-06T05:30:00+00:00",
+    "meaning": "Official release and advisory lookups for the W2 data wave (qdrant 1.20.3, the Loki 3.7.11 rebuild that keeps the SeaweedFS patch, and the dev-pg TimescaleDB 2.32.2 base on PostgreSQL 18.7), queried on 2026-12-06 from the GitHub releases and repository security advisories. Registry digests are the pinned index digests; signatures, SBOMs, scans, the rebuilt local images and runtime compatibility are not covered.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "qdrant": {
+        "component": "qdrant",
+        "current_version": "1.20.3",
+        "latest_version": "1.20.3",
+        "latest_published_at": "2026-12-01T12:51:01Z",
+        "release_url": "https://github.com/qdrant/qdrant/releases/tag/v1.20.3",
+        "advisory_sources": [
+          "https://api.github.com/repos/qdrant/qdrant/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 1.20.3 (v1.20.3, 2026-12-01T12:51:01Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 3 published repository advisories covers 1.20.3 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. A collection snapshot is copied off the volume before the apply.",
+        "previous_row_fields": {
+          "target_version": "1.20.3",
+          "latest_version": "1.20.2",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "qdrant/qdrant:v1.20.3-unprivileged@sha256:0a1e0b01002a7d5d4f5f4d8a6e04ab2df7ae42f796ff1483e2dfc4b8c2aa0dc3",
+          "decision": "not-affected"
+        }
+      },
+      "loki": {
+        "component": "loki",
+        "current_version": "3.7.11",
+        "latest_version": "3.7.11",
+        "latest_published_at": "2026-11-27T15:03:37Z",
+        "release_url": "https://github.com/grafana/loki/releases/tag/v3.7.11",
+        "advisory_sources": [
+          "https://api.github.com/repos/grafana/loki/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 3.7.11 (v3.7.11, 2026-11-27T15:03:37Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 0 published repository advisories covers 3.7.11 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. The local image is rebuilt from the new base with the SeaweedFS patch kept.",
+        "previous_row_fields": {
+          "target_version": "3.7.11",
+          "latest_version": "3.7.11",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "hy/loki:3.7.11-seaweedfs",
+          "decision": "not-affected"
+        }
+      },
+      "dev-pg": {
+        "component": "postgresql",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-12-01T17:49:19Z",
+        "release_url": "https://github.com/timescale/timescaledb/releases/tag/2.32.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/timescale/timescaledb/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 18.7 (timescaledb 2.32.2-pg18, 2026-12-01T17:49:19Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 4 published repository advisories covers 18.7 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. PostgreSQL stays 18.7; only the TimescaleDB base moves 2.32.1 to 2.32.2, and the extension update (ALTER EXTENSION timescaledb UPDATE) runs after a pgBackRest full backup at apply time.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
+          "decision": "not-affected"
+        }
+      },
+      "dev-perf-provision": {
+        "component": "postgresql",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-12-01T17:49:19Z",
+        "release_url": "https://github.com/timescale/timescaledb/releases/tag/2.32.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/timescale/timescaledb/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 18.7 (timescaledb 2.32.2-pg18, 2026-12-01T17:49:19Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 4 published repository advisories covers 18.7 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. PostgreSQL stays 18.7; only the TimescaleDB base moves 2.32.1 to 2.32.2, and the extension update (ALTER EXTENSION timescaledb UPDATE) runs after a pgBackRest full backup at apply time.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
+          "decision": "not-affected"
+        }
+      },
+      "dev-pg-monitor-provision": {
+        "component": "postgresql",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-12-01T17:49:19Z",
+        "release_url": "https://github.com/timescale/timescaledb/releases/tag/2.32.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/timescale/timescaledb/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 18.7 (timescaledb 2.32.2-pg18, 2026-12-01T17:49:19Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 4 published repository advisories covers 18.7 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. PostgreSQL stays 18.7; only the TimescaleDB base moves 2.32.1 to 2.32.2, and the extension update (ALTER EXTENSION timescaledb UPDATE) runs after a pgBackRest full backup at apply time.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
+          "decision": "not-affected"
+        }
+      },
+      "dev-pg-windows-reader-provision": {
+        "component": "postgresql",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-12-01T17:49:19Z",
+        "release_url": "https://github.com/timescale/timescaledb/releases/tag/2.32.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/timescale/timescaledb/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 18.7 (timescaledb 2.32.2-pg18, 2026-12-01T17:49:19Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 4 published repository advisories covers 18.7 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. PostgreSQL stays 18.7; only the TimescaleDB base moves 2.32.1 to 2.32.2, and the extension update (ALTER EXTENSION timescaledb UPDATE) runs after a pgBackRest full backup at apply time.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
+          "decision": "not-affected"
+        }
+      },
+      "dev-platform-provision": {
+        "component": "postgresql",
+        "current_version": "18.7",
+        "latest_version": "18.7",
+        "latest_published_at": "2026-12-01T17:49:19Z",
+        "release_url": "https://github.com/timescale/timescaledb/releases/tag/2.32.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/timescale/timescaledb/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 18.7 (timescaledb 2.32.2-pg18, 2026-12-01T17:49:19Z) for the W2 data wave (SPEC-0276 TSK-0042); none of 4 published repository advisories covers 18.7 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. PostgreSQL stays 18.7; only the TimescaleDB base moves 2.32.1 to 2.32.2, and the extension update (ALTER EXTENSION timescaledb UPDATE) runs after a pgBackRest full backup at apply time.",
+        "previous_row_fields": {
+          "target_version": "18.7",
+          "latest_version": "18.7",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1",
+          "decision": "not-affected"
+        }
+      }
+    }
+  },
+  "sec01_fresh_review_20261206_w1b": {
+    "task": "SPEC-0276-TSK-0042",
+    "reviewed_at": "2026-12-06T05:30:00+00:00",
+    "collected_at": "2026-12-06T05:30:00+00:00",
+    "meaning": "Official release and advisory lookups for the W1b wave (kafka-exporter 1.12.0, pyroscope 2.5.1, registry 3.1.3, SearXNG 2026.12.4-e734a72f5), queried on 2026-12-06 from the GitHub releases, repository security advisories and, for SearXNG, the Docker Hub tag push time accepted by the owner's manual age review (POL-0086-R18/R19). Registry digests are the pinned index digests; signatures, SBOMs, scans and runtime compatibility are not covered. SearXNG was moved out of this wave on 2026-12-10 (not eligible until 2026-12-11 22:07 KST); its lookup returns with its own change.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "kafka-exporter": {
+        "component": "kafka_exporter",
+        "current_version": "1.12.0",
+        "latest_version": "1.12.0",
+        "latest_published_at": "2026-12-03T07:56:35Z",
+        "release_url": "https://github.com/danielqsj/kafka_exporter/releases/tag/v1.12.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/danielqsj/kafka_exporter/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 1.12.0 (v1.12.0, 2026-12-03T07:56:35Z) for the W1b wave (SPEC-0276 TSK-0042); none of 0 published repository advisories covers 1.12.0 (re-queried 2026-12-06). The source pin is held until its 168 h age passes.",
+        "previous_row_fields": {
+          "target_version": "1.12.0",
+          "latest_version": "1.11.0",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "danielqsj/kafka-exporter:v1.12.0@sha256:c3e9a1ee6bdaea3f912e59d6faf2acde71264fa6182823bdd4626dd67fbc3451",
+          "decision": "not-affected"
+        }
+      },
+      "pyroscope": {
+        "component": "pyroscope",
+        "current_version": "2.5.1",
+        "latest_version": "2.5.1",
+        "latest_published_at": "2026-12-03T18:54:07Z",
+        "release_url": "https://github.com/grafana/pyroscope/releases/tag/v2.5.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/grafana/pyroscope/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 2.5.1 (v2.5.1, 2026-12-03T18:54:07Z) for the W1b wave (SPEC-0276 TSK-0042); none of 0 published repository advisories covers 2.5.1 (re-queried 2026-12-06). The source pin is held until its 168 h age passes.",
+        "previous_row_fields": {
+          "target_version": "2.5.1",
+          "latest_version": "2.4.4",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "grafana/pyroscope:2.5.1@sha256:ffa320ec820b7d0b3c4f043d50c322172a7efad3c66a2eb3e2b3d18b9f58ecbd",
+          "decision": "not-affected"
+        }
+      },
+      "registry": {
+        "component": "distribution",
+        "current_version": "3.1.3",
+        "latest_version": "3.1.3",
+        "latest_published_at": "2026-12-03T19:17:43Z",
+        "release_url": "https://github.com/distribution/distribution/releases/tag/v3.1.3",
+        "advisory_sources": [
+          "https://api.github.com/repos/distribution/distribution/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 3.1.3 (v3.1.3, 2026-12-03T19:17:43Z) for the W1b wave (SPEC-0276 TSK-0042); none of 9 published repository advisories covers 3.1.3 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. No garbage collection runs in the same wave.",
+        "previous_row_fields": {
+          "target_version": "3.1.3",
+          "latest_version": "3.1.2",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "registry:3.1.3@sha256:29172d09b5bc18e830ee72cb587f969766f6305b479daacab52575e1bbc27469",
+          "decision": "not-affected"
+        }
+      }
+    }
+  },
+  "sec01_fresh_review_20261211_valkey": {
+    "task": "SPEC-0276-TSK-0042",
+    "reviewed_at": "2026-12-11T03:32:26+00:00",
+    "collected_at": "2026-12-11T03:32:26+00:00",
+    "meaning": "Official release and advisory lookups for Valkey 9.2.2 under the owner's POL-0086-R61 security exception, queried on 2026-12-11 from the GitHub release, the repository security advisories and the Docker Hub tag push time. The pin is the registry index digest; signatures, SBOMs, scans and runtime compatibility are not covered.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "dev-valkey": {
+        "component": "valkey",
+        "current_version": "9.2.2",
+        "latest_version": "9.2.2",
+        "latest_published_at": "2026-12-09T02:45:35Z",
+        "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/valkey-io/valkey/security-advisories?state=published&per_page=100",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-p238-8569-w725",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-v7j2-rvg8-x4j5",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-7vjv-4h8c-pg64",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-wf58-8gqv-r8gc",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-qmf5-f772-56r5",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-3w5p-w7w2-4553",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-5743-mfmx-4p8g",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-3cf8-frp8-89wv"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 9.2.2 (2026-12-09T02:45:35Z; 9.2.2-alpine index pushed 08:18:05Z) fixes eight published advisories rated high (GHSA-p238-8569-w725, GHSA-v7j2-rvg8-x4j5, GHSA-7vjv-4h8c-pg64, GHSA-wf58-8gqv-r8gc, GHSA-qmf5-f772-56r5, GHSA-3w5p-w7w2-4553, GHSA-5743-mfmx-4p8g, GHSA-3cf8-frp8-89wv) that affect 9.2.1 and not the target: script debugger, RESTORE, FUNCTION RESTORE, HSETEX, Lua state and Sentinel. Each needs an authenticated client; Sentinel is not used. Owner chose the POL-0086-R61 security exception on 2026-12-11 (SPEC-0276 TSK-0042).",
+        "previous_row_fields": {
+          "target_version": "9.2.2",
+          "latest_version": "9.2.1",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a",
+          "decision": "not-affected"
+        }
+      },
+      "mng-valkey": {
+        "component": "valkey",
+        "current_version": "9.2.2",
+        "latest_version": "9.2.2",
+        "latest_published_at": "2026-12-09T02:45:35Z",
+        "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/valkey-io/valkey/security-advisories?state=published&per_page=100",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-p238-8569-w725",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-v7j2-rvg8-x4j5",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-7vjv-4h8c-pg64",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-wf58-8gqv-r8gc",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-qmf5-f772-56r5",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-3w5p-w7w2-4553",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-5743-mfmx-4p8g",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-3cf8-frp8-89wv"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 9.2.2 (2026-12-09T02:45:35Z; 9.2.2-alpine index pushed 08:18:05Z) fixes eight published advisories rated high (GHSA-p238-8569-w725, GHSA-v7j2-rvg8-x4j5, GHSA-7vjv-4h8c-pg64, GHSA-wf58-8gqv-r8gc, GHSA-qmf5-f772-56r5, GHSA-3w5p-w7w2-4553, GHSA-5743-mfmx-4p8g, GHSA-3cf8-frp8-89wv) that affect 9.2.1 and not the target: script debugger, RESTORE, FUNCTION RESTORE, HSETEX, Lua state and Sentinel. Each needs an authenticated client; Sentinel is not used. Owner chose the POL-0086-R61 security exception on 2026-12-11 (SPEC-0276 TSK-0042).",
+        "previous_row_fields": {
+          "target_version": "9.2.2",
+          "latest_version": "9.2.1",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a",
+          "decision": "not-affected"
+        }
+      },
+      "firecrawl-redis": {
+        "component": "valkey",
+        "current_version": "9.2.2",
+        "latest_version": "9.2.2",
+        "latest_published_at": "2026-12-09T02:45:35Z",
+        "release_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/valkey-io/valkey/security-advisories?state=published&per_page=100",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-p238-8569-w725",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-v7j2-rvg8-x4j5",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-7vjv-4h8c-pg64",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-wf58-8gqv-r8gc",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-qmf5-f772-56r5",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-3w5p-w7w2-4553",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-5743-mfmx-4p8g",
+          "https://github.com/valkey-io/valkey/security/advisories/GHSA-3cf8-frp8-89wv"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 9.2.2 (2026-12-09T02:45:35Z; 9.2.2-alpine index pushed 08:18:05Z) fixes eight published advisories rated high (GHSA-p238-8569-w725, GHSA-v7j2-rvg8-x4j5, GHSA-7vjv-4h8c-pg64, GHSA-wf58-8gqv-r8gc, GHSA-qmf5-f772-56r5, GHSA-3w5p-w7w2-4553, GHSA-5743-mfmx-4p8g, GHSA-3cf8-frp8-89wv) that affect 9.2.1 and not the target: script debugger, RESTORE, FUNCTION RESTORE, HSETEX, Lua state and Sentinel. Each needs an authenticated client; Sentinel is not used. Owner chose the POL-0086-R61 security exception on 2026-12-11 (SPEC-0276 TSK-0042).",
+        "previous_row_fields": {
+          "target_version": "9.2.2",
+          "latest_version": "9.2.1",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a",
+          "decision": "not-affected"
+        }
+      }
+    }
+  },
+  "sec01_fresh_review_20261211_owner_exception": {
+    "task": "SPEC-0276-TSK-0042",
+    "reviewed_at": "2026-12-11T15:05:00+00:00",
+    "collected_at": "2026-12-11T15:05:00+00:00",
+    "meaning": "Official release and advisory lookups for Grafana 13.4.0, registry 3.1.4 and MLflow 3.18.1, adopted before their 168-hour wait by the owner's direct exception of 2026-12-11 (not a POL-0086-R61 security exception), queried from the GitHub releases, the repository security advisories and the image registries.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "grafana": {
+        "component": "grafana",
+        "current_version": "13.4.0",
+        "latest_version": "13.4.0",
+        "latest_published_at": "2026-12-08T15:30:18Z",
+        "release_url": "https://github.com/grafana/grafana/releases/tag/v13.4.0",
+        "advisory_sources": [
+          "https://api.github.com/repos/grafana/grafana/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Owner exception to the 168-hour wait (2026-12-11, not a security exception): target 13.4.0 (release 2026-12-08T15:30:18Z, Docker Hub push 10:11:53Z), a minor step from 13.3.2; no repository advisory was published after 2026-11-20.",
+        "previous_row_fields": {
+          "target_version": "13.4.0",
+          "latest_version": "13.3.2",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2",
+          "decision": "not-affected"
+        }
+      },
+      "registry": {
+        "component": "distribution",
+        "current_version": "3.1.4",
+        "latest_version": "3.1.4",
+        "latest_published_at": "2026-12-09T20:38:39Z",
+        "release_url": "https://github.com/distribution/distribution/releases/tag/v3.1.4",
+        "advisory_sources": [
+          "https://api.github.com/repos/distribution/distribution/security-advisories?state=published&per_page=100",
+          "https://github.com/distribution/distribution/security/advisories/GHSA-pww6-g7jw-m9xp",
+          "https://github.com/distribution/distribution/security/advisories/GHSA-25cg-9hf8-v4m6",
+          "https://github.com/distribution/distribution/security/advisories/GHSA-gc9g-7q8j-mr8f",
+          "https://github.com/distribution/distribution/security/advisories/GHSA-4w35-5628-h8rf"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Owner exception to the 168-hour wait (2026-12-11, not a security exception): target 3.1.4 (release 2026-12-08T23:32:37Z, library image push 2026-12-09T20:38:39Z). The four high advisories published 2026-12-03 and 2026-12-08 (GHSA-pww6-g7jw-m9xp, GHSA-25cg-9hf8-v4m6, GHSA-gc9g-7q8j-mr8f, GHSA-4w35-5628-h8rf) affect 3.1.2 and earlier, so neither the current 3.1.3 nor the target is affected.",
+        "previous_row_fields": {
+          "target_version": "3.1.4",
+          "latest_version": "3.1.3",
+          "checked_at": "2026-12-06T05:30:00+00:00",
+          "current_declared": "registry:3.1.4@sha256:638d463b27fba27db23aede408d3460dbf887a5062d5035d05cfeea5505df1e7",
+          "decision": "not-affected"
+        }
+      },
+      "mlflow": {
+        "component": "mlflow",
+        "current_version": "3.18.1",
+        "latest_version": "3.18.1",
+        "latest_published_at": "2026-12-09T06:47:15Z",
+        "release_url": "https://github.com/mlflow/mlflow/releases/tag/v3.18.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/mlflow/mlflow/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Owner exception to the 168-hour wait (2026-12-11, not a security exception): base image ghcr.io/mlflow/mlflow v3.18.1 (release 2026-12-09T06:45:37Z, image built 06:47:15Z), a patch step from 3.18.0; the local tag follows it as 3.18.1-local; no repository advisory was published after 2026-11-20.",
+        "previous_row_fields": {
+          "target_version": "3.18.1",
+          "latest_version": "3.18.0",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "hy-home/mlflow:3.18.1-local",
           "decision": "not-affected"
         }
       }

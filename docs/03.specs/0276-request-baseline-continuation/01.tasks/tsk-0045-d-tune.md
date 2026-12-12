@@ -1,6 +1,6 @@
 ---
 title: "D-TUNE Service Settings Task"
-version: "0.3.0"
+version: "0.6.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-09"
+updated: "2026-12-11"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0045"
 parent_ids:
@@ -196,6 +196,35 @@ Inherited search conditions (`SEARCH_TUNING_INHERITED_REQUIREMENTS.md`):
 - **Apply (owner 2026-12-09: "D-TUNE 적용 승인"):** the seven recreates run from one script, one service at a time in this order: `node-exporter`, `firecrawl-rabbitmq`, `firecrawl-nuq-postgres`, `airflow-worker`, `airflow-triggerer`, `airflow-dag-processor`, `crawl4ai`. Before each, the script checks the window (02:45–03:50 KST, so a run cannot reach the 03:59 backup) and that the service is idle: RabbitMQ messages plus unacked 0 and no queued, active or backlog NuQ job for Firecrawl; no running, queued or deferred `task_instance` for Airflow; no gate request in the last 120 s for Crawl4AI. It stops on the first failed check or on a container not healthy within 300 s. The run on 2026-12-09 did not start (the script was not executable, and the window had passed); it is scheduled for 2026-12-10 02:46 KST. Baseline (E17), throttled periods in 24 h and CPU-s/h: `firecrawl-rabbitmq` 69,476 / 335, `airflow-dag-processor` 48,803 / 2,225, `airflow-triggerer` 33,296 / 310, `node-exporter` 11,258 / 81, `firecrawl-nuq-postgres` 1,593 / 75, `airflow-worker` 18 / 718, `crawl4ai` 7 / 26.
 - **Still open:** The `dev-pg` planner values wait for W2 (#1496 edits the same Compose file). The load profiles and the before/after comparison (T03 load, T06) remain.
 
+###### 24-hour comparison after the seven recreates (2026-12-11 03:00 KST)
+
+Read-only Prometheus comparison against the E17 baseline, each window from the container's last start and at most 24 h (E19). `airflow-worker` and `airflow-triggerer` were recreated again at 09:53–09:55 KST by TSK-0053 E36, so their window is 17.1 h and their 24-hour figures are pro rata.
+
+- `firecrawl-rabbitmq`: throttled periods 69,476 to 15,078 (−78 %), CPU 335 to 83 s/h (−75 %); the single scheduler `+S 1:1` holds.
+- `node-exporter`: 11,258 to 3,795 (−66 %), 81 to 48 s/h; the processes collector change (#1606) is measured separately.
+- `airflow-triggerer`: 33,296 to about 4,460 per 24 h (−87 %), 310 to 122 s/h; `airflow-worker` 18 to 10, 718 to 119 s/h.
+- `firecrawl-nuq-postgres` 1,593 to 1,680 and `crawl4ai` 7 to 0: no change of note.
+- `airflow-dag-processor`: 48,803 to 39,375 (−19 %), 2,225 to 2,057 s/h (−8 %). The five-minute health interval did not remove its load; DAG parsing itself is the cost and stays open for a measured change (parse interval or file processes) under its own approval.
+
+Natural cold start, bounded load and the n8n worker limit stay open, as do the Pyroscope flush (#1594) and the node-exporter collector (#1606) as separate measured changes.
+
+###### v19 D-TUNE read-only findings (2026-12-11)
+
+v19 prompt 09; the seven recreates and the 24-hour comparison above are reused (E20).
+
+- T05 n8n: the running worker (`hyhome/n8n:2.49.7-local`, `command: worker`) logs `Concurrency: 10`, the CLI default; neither `--concurrency` nor `N8N_CONCURRENCY_PRODUCTION_LIMIT` is set. The runner's `N8N_RUNNERS_MAX_CONCURRENCY=1` bounds only Code-node tasks (task timeout 300 s), so up to ten workflows can run while their Code steps queue at one runner slot; runner 1 is not a workflow limit. An explicit worker limit is the recommendation, set after W3: the 3.4.4 worker source must show the same contract first, and the delivery and search flows change the load. Code writers stay D-N8N and D-DELIVERY.
+- T02 journald (systemd 255): only `ForwardToSyslog=yes` is set (rsyslog inactive, so no second disk copy is shown); sync interval, storage and size limits are defaults. Nothing is weakened without evidence; the processes-collector denials leave with #1606 after W2/W1b.
+- T03 SearXNG time: the search policy gives the SearXNG step 12 s and the gate allows 15 s. This is an intended difference: the gate also serves consumers outside the 50 s pipeline, and policy callers cancel at 12 s on their side; neither value changes. Quality and throughput sets (relevance, p50/p95, engine failures, 429) need an agreed public query set and window.
+- T04: the Crawl4AI `~/.config` tmpfs (E18) waits for a natural cold start to show the crashpad result; no cache drop or forced recreate is done to provoke it. Bounded multi-page Firecrawl load waits for its own window.
+
+###### v20 D-TUNE: Crawl4AI timeouts and the SearXNG n8n share (2026-12-11)
+
+The two Crawl4AI 504s of TSK-0048 E18 (static, 30 s gate deadline, 08:34–08:37 KST) are broken down from the gate and Crawl4AI logs and Prometheus (E21). Egress is not the cause: three proxied fetches of the same public page from the Crawl4AI container took 0.35–0.47 s. The time was in the browser: the first request waited about 91 s for a new cold-pool browser and each fetch then took 43–46 s, although the static profile sets `page_timeout` 20 s with `domcontentloaded`. At that time the HDD `sdb` was 98.9 % busy and the host spent 25 % of the time fully stalled on IO; the Docker data root, and so the browser's image layers, is on that HDD. The same request at 12:16 KST, with `sdb` at 61.5 % and full stall at 8 %, completed in about 2 s including a new browser (gate 200). The slowness therefore follows host IO contention, not the deadline or the profile. Both crawls also ran to completion after the gate had answered 504, so cancellation does not reach Crawl4AI and the work is not reclaimed.
+
+Handed on, without raising the 30 s deadline: D-STORAGE, a narrow placement review of the Crawl4AI browser layers or cache off the saturated HDD, measured in its next window; D-TUNE, scheduling the morning IO-heavy jobs apart from interactive crawling and checking whether `page_timeout` covers browser start; the gate's cancellation gap stays recorded until a supported cancel path is confirmed on the installed Crawl4AI 0.9.6.
+
+SearXNG: the gate has no `n8n` share. An unknown Basic user falls back to the OpenClaw share (4 a minute, burst 2, concurrency 1) in its own bucket under the global 15 a minute, not 6 a minute as TSK-0046 said; that line is corrected. The owner chose on 2026-12-11 an explicit `n8n` share equal to the fallback (4 a minute, burst 2, concurrency 1, own bucket); `searxng_gate.py` names it and a test pins it (RED before, 27 tests GREEN after). It applies with the next `searxng-gate` recreate, planned for the 2026-12-12 04:35 KST window. The SearXNG README no longer calls Hermes a host process.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -233,6 +262,9 @@ Inherited search conditions (`SEARCH_TUNING_INHERITED_REQUIREMENTS.md`):
 | E16 | AC-0059 | W58 | automated | Branch `fix/crawl4ai-chromium-config` from `3fd438926`; test written first, RED without the Compose change | Python 3.12 unittest, compose validation, hardening, `sync-update-ledger.sh --write`, operations catalog, supply-chain check, markdownlint | `python3 -m unittest tests.validation.test_compose_baseline_gates tests.validation.test_crawl4ai_gate tests.validation.test_crawl4ai_egress` | 0 | PASS | `DTuneStageTwoTests` 5 tests; ledger re-bound 3 rows; all infra gates pass | true | - |
 | E17 | AC-0059 | W58 | observation | HOME `main` `aa6b94b78`, 2026-12-09 00:36–00:38 KST, read-only | `rabbitmqctl list_queues`, `psql` on NuQ, SQLAlchemy in `airflow-scheduler`, `docker logs crawl4ai-gate`, docker compose, Prometheus (cAdvisor, `sum by (name)`) | `docker compose up --dry-run -d --no-deps` for the seven services; `increase(container_cpu_cfs_throttled_periods_total[24h])`; 6 h average CPU-s/h | 0 | PASS | All idle checks pass; the dry run recreates exactly the seven and running containers keep their start times; baseline in "Apply" under Stage 2. Pre-apply only: no recreate yet | true | - |
 | E18 | AC-0059 | W58 | observation | HOME `main` `2bd527921`, the owner-approved apply script run at 2026-12-10 02:46:18–02:57:15 KST (scheduled 2026-12-09), one service at a time in the planned order | bash, docker compose, docker inspect, `rabbitmqctl eval` | `d-tune-apply.sh` (scratch); per-service `docker inspect` of start time, health, restart count, command, health interval and tmpfs | 0 | PASS | All seven recreated and healthy, restarts 0; each idle check passed before its recreate (Firecrawl queue 0 and NuQ jobs 0, Airflow active tasks 0, Crawl4AI gate requests in 120 s 0); the local `firecrawl-nuq-postgres` and Airflow images rebuilt from cache only. Live settings: RabbitMQ `+S 1:1` with 1 scheduler online; node-exporter `--collector.netclass.netlink` and `ignored-devices=^veth.*$`; Airflow health intervals worker 2 m, triggerer 5 m, dag-processor 5 m; Crawl4AI `/home/appuser/.config` tmpfs. The log's last line `exit=` is empty because that shell did not keep `PIPESTATUS`, but the script reached `DONE`. Still open: the Crawl4AI cold start on the next natural request, and throttled periods and CPU-s/h after 24 h against E17 | true | - |
+| E19 | AC-0059 | W58 | observation | HOME `main` `b92ea5a5c`, 2026-12-11 03:00 KST, read-only; each window from the container start (24 h, or 17.1 h for `airflow-worker` and `airflow-triggerer`) | Prometheus (cAdvisor), docker inspect | `sum(increase(container_cpu_cfs_throttled_periods_total{name=...}[w]))`; `sum(rate(container_cpu_usage_seconds_total{name=...}[w]))*3600`; start time and restart count | 0 | PASS | Restarts 0 for all seven. Throttled periods and CPU-s/h: rabbitmq 15,078 / 83, node-exporter 3,795 / 48, nuq-postgres 1,680 / 74, airflow-worker 10 / 119, airflow-triggerer 3,179 / 122 (17.1 h), airflow-dag-processor 39,375 / 2,057, crawl4ai 0 / 23 | true | - |
+| E20 | AC-0059 | W58 | observation | HOME, 2026-12-11 07:4x KST, read-only | docker logs and inspect, systemd-analyze | `docker logs n8n-worker` (concurrency line); worker environment names (values of secrets not read); `systemd-analyze cat-config systemd/journald.conf` | 0 | PASS | Worker concurrency 10 (default), no production limit set, runner limit 1 applies to Code tasks only; journald sets only `ForwardToSyslog=yes` | true | - |
+| E21 | AC-0059 | W58 | observation | Linux .13, 2026-12-11 12:14–12:20 KST; consumer `claude-b`, public fixture, no cloud fallback | docker logs, `docker exec` urllib through the egress proxy, Prometheus query API, `agent-service-call.py` | Gate and Crawl4AI logs 08:30–08:40 KST; three proxied fetches; one `crawl4ai crawl` static; `node_pressure_io_*` and `node_disk_io_time_seconds_total` at 08:36 and 12:16 KST | 0 | PASS | 08:34: cold browser about 91 s, fetch 43–46 s, both finished after the 504; proxy 0.35–0.47 s; 12:16: crawl about 2 s, gate 200 (`a26cf2bf…`); `sdb` busy 98.9 % vs 61.5 %, IO full stall 25 % vs 8 %; Docker data root on `sdb` | true | - |
 
 ##### Resolution Links
 
@@ -249,6 +281,8 @@ None: no earlier non-PASS row.
 
 ##### Remaining Conditions
 
+- 2026-12-10 (v18 priority): the 24-hour comparison after the E18 apply uses **each service's own last restart or counter reset** as its window start. The 09:50–09:55 KST HOME recreate (Prometheus, the Airflow apiserver, triggerer, scheduler and worker; TSK-0053 E36) breaks the window that began at 02:57 for those services; averages of counter ratios are not reported as p95 or p99.
+- 2026-12-10 (v18 priority): a service's version change and its settings change never share one step. The Pyroscope flush change (#1594, `-segment-writer.segment-duration=10s`, `-async-ingest=true`) waits until W1b's Pyroscope 2.5.1 is applied and a 2.5.1 baseline of its sdb writes and IOPS exists, then gets its own window and comparison.
 - 2026-12-06: the owner accepted AC-0049 (stage 1) in this chat ("AC-0049(D-TUNE 1단계) 수용").
 - 2026-12-06: the owner decided that the gated proposals (`dev-pg` and `firecrawl-nuq-postgres` `random_page_cost` / `effective_io_concurrency`, and the Crawl4AI `static` deadline) proceed only after the D-STORAGE placement decision, which follows the t1 comparison after 2026-12-07 10:08 KST.
 - 2026-12-06: the owner adopted the recommendations ("a는 권장안대로, E, F, J, K, L: 권장안대로 진행"):

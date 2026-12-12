@@ -187,7 +187,8 @@ class RunnerComposeContractTests(unittest.TestCase):
                 environment = self.services[name]["environment"]
                 self.assertEqual("external", environment["N8N_RUNNERS_MODE"])
                 self.assertIs(environment["N8N_BLOCK_ENV_ACCESS_IN_NODE"], True)
-                self.assertIs(environment["OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS"], True)
+                # n8n 3 removed the variable: manual runs always go to workers.
+                self.assertNotIn("OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS", environment)
                 self.assertEqual(300, environment["N8N_RUNNERS_TASK_TIMEOUT"])
                 self.assertNotIn("N8N_RUNNERS_INSECURE_MODE", environment)
 
@@ -203,8 +204,9 @@ class RunnerComposeContractTests(unittest.TestCase):
         main = self.services["n8n"]
         self.assertNotIn("n8n_main_runner_net", main["networks"])
         self.assertNotIn("N8N_RUNNERS_BROKER_LISTEN_ADDRESS", main["environment"])
-        # Without offload, main would need a runner of its own again.
-        self.assertIs(main["environment"]["OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS"], True)
+        # n8n 3 always offloads manual runs to workers in queue mode, so the
+        # main needs no runner; the removed variable must not come back.
+        self.assertNotIn("OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS", main["environment"])
         self.assertEqual("queue", main["environment"]["EXECUTIONS_MODE"])
 
     def test_token_wrapper_stays_value_free_and_fails_closed(self):
@@ -540,7 +542,6 @@ class P03RunnerNativeRehearsal(unittest.TestCase):
             "DB_POSTGRESDB_USER=n8n",
             "DB_POSTGRESDB_PASSWORD_FILE=/run/secrets/n8n_db_password",
             "EXECUTIONS_MODE=queue",
-            "OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS=true",
             "N8N_VALKEY_HOST=mng-valkey",
             # The entrypoint pairs mng_valkey_password only with the default user.
             "N8N_VALKEY_USERNAME=",

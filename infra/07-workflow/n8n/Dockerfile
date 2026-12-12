@@ -1,4 +1,4 @@
-ARG N8N_VERSION=2.49.7
+ARG N8N_VERSION=3.4.4
 
 FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS font-builder
 RUN apk add --no-cache \
@@ -28,8 +28,8 @@ WORKDIR /artifact/opsflow
 RUN find package.json dist node_modules -type f -exec sha256sum '{}' ';' > /tmp/opsflow-hashes && \
   sort -k2 /tmp/opsflow-hashes > SHA256SUMS
 
-FROM n8nio/n8n:${N8N_VERSION}@sha256:17a3e5a8c5e2a7440cc757f5392d57b50eefdfd46eac4532a7dea9bf2735d9ae
-ARG N8N_VERSION=2.49.7
+FROM n8nio/n8n:${N8N_VERSION}@sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19
+ARG N8N_VERSION=3.4.4
 
 USER 0
 

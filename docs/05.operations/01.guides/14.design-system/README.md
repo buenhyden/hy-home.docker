@@ -1,13 +1,13 @@
 ---
 title: "디자인 시스템 가이드"
-version: "1.0.0"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-10"
 layer: "operations"
 ---
 
@@ -57,14 +57,14 @@ layer: "operations"
 
 | Path | Purpose |
 | --- | --- |
-| `0101-storybook.md` | 공유 Storybook은 `projects/storybook/nextjs`의 UI story와 문서를 읽기 전용 정적 origin(`storybook`)과 문서 MCP(`storybook-mcp`)로 제공하는 선택형 `experience` 서비스다.  |
+| 없음 | Storybook 문서(0101)는 2026-12-10 LAB 이전과 함께 [15-labs](../15.labs/README.md)로 옮겼다 |
 
 ###### Current Items
 <!-- core-payload-level:4 -->
 
 | 문서 | 식별자 | 한 줄 역할 |
 | --- | --- | --- |
-| [Shared Storybook Usage Guide](0101-storybook.md) | `GDE-0101` | 공유 Storybook은 `projects/storybook/nextjs`의 UI story와 문서를 읽기 전용 정적 origin(`storybook`)과 문서 MCP(`storybook-mcp`)로 제공하는 선택형 `experience` 서비스다.  |
+| 없음 | - | Storybook 문서(0101)는 [15-labs](../15.labs/README.md)로 옮겼다 |
 
 ###### Classification
 <!-- core-payload-level:4 -->

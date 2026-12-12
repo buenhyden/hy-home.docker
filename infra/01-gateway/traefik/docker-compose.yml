@@ -77,7 +77,6 @@ services:
           - keycloak.${DEFAULT_URL}
           - auth.${DEFAULT_URL}
       obs_net: {}
-      experience_ingress_net: {}
       # Blog-data Gateway export/attestation routes (SPEC-0204-TSK-0022).
       blog_export_net: {}
       redisinsight_ingress_net: {}

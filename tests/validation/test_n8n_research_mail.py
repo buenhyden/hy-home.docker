@@ -12,6 +12,8 @@ import json
 import os
 import secrets
 import subprocess
+import sys
+import tempfile
 import time
 import unittest
 import uuid
@@ -19,6 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DIR = ROOT / "infra/07-workflow/n8n/workloads/research-mail"
+GENERAL_SQL = ROOT / "infra/07-workflow/n8n/workloads/general-mail/ledger.sql"
 FLOWS = ["gmail-ingestion", "research-email-delivery", "research-telegram-delivery"]
 TG = "research-telegram-delivery"
 BOTS = {
@@ -28,6 +31,12 @@ BOTS = {
 }
 GMAIL = "https://gmail.googleapis.com/gmail/v1/users/me/messages"
 GATEWAY = "http://blog-ingestion:8787"
+# One page of one label: the exact query, and the stored pageToken when the
+# cursor has one (v20 G-GMAIL Part B). No labelIds array: it would mean AND.
+LIST_URL = (
+    "=" + GMAIL + "?q={{ encodeURIComponent($json.q) }}&maxResults=100"
+    "{{ $json.page_token ? '&pageToken=' + encodeURIComponent($json.page_token) : '' }}"
+)
 N8N_IMAGE = "docker.n8n.io/n8nio/n8n:3.4.4@sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19"
 PG_IMAGE = "postgres:18.7-alpine"
 GATEWAY_IMAGE = "hy-home/blog-ingestion-verify:26fed33db3ebe2ccee5d0a0bc158e196d8c7bd86"
@@ -78,7 +87,8 @@ def preds(flow):
 
 
 RUNNER = r"""
-const [code, items, refs, $runIndex] = [process.argv[1], JSON.parse(process.argv[2]), JSON.parse(process.argv[3]), Number(process.argv[4])];
+// Items come on stdin: one argument is capped at 128 KiB on Linux.
+const [code, items, refs, $runIndex] = [process.argv[1], JSON.parse(require('fs').readFileSync(0, 'utf8')), JSON.parse(process.argv[2]), Number(process.argv[3])];
 const wrap = (a) => a.map((x) => (x && Object.hasOwn(x, 'json') ? x : { json: x }));
 const $input = { all: () => wrap(items), first: () => wrap(items)[0] };
 const $ = (n) => ({ all: () => wrap(refs[n] ?? []), last: () => wrap(refs[n] ?? []).at(-1), first: () => wrap(refs[n] ?? [])[0] });
@@ -91,6 +101,22 @@ try {
 """
 
 
+def datetime_iso(ms):
+    import datetime
+
+    return (
+        datetime.datetime.fromtimestamp(ms / 1000, datetime.UTC)
+        .isoformat(timespec="milliseconds")
+        .replace("+00:00", "Z")
+    )
+
+
+def NOW_ISO():
+    import datetime
+
+    return datetime.datetime.now(datetime.UTC).isoformat()
+
+
 def run(flow, name, items, refs=None, run_index=0):
     res = subprocess.run(
         [
@@ -98,10 +124,25 @@ def run(flow, name, items, refs=None, run_index=0):
             "-e",
             RUNNER,
             js(flow, name),
-            json.dumps(items),
-            json.dumps(refs or {}),
+            # Decide Send reads the trigger time for its run budget; a run
+            # started now is within it unless a test says otherwise.
+            json.dumps(
+                {
+                    "Every 10 Minutes": [{"timestamp": NOW_ISO()}],
+                    "Every 15 Minutes": [{"timestamp": NOW_ISO()}],
+                    "Advance Cursor": [
+                        {
+                            "last_seq": 0,
+                            "activated_at": "2026-01-01T00:00:00Z",
+                            "due_rows": [],
+                        }
+                    ],
+                    **(refs or {}),
+                }
+            ),
             str(run_index),
         ],
+        input=json.dumps(items),
         capture_output=True,
         text=True,
         check=True,
@@ -122,8 +163,12 @@ def message(
     attach=0,
     auth="mx.google.com; dkim=pass header.i=@example.com; spf=pass; dmarc=pass (p=NONE) header.from=example.com",
     labels=("INBOX",),
+    internal=None,
+    parts=None,
 ):
-    parts = []
+    # A message received an hour ago is inside the two-day window.
+    internal = internal or str(int((time.time() - 3600) * 1000))
+    parts = list(parts or [])
     if text is not None:
         parts.append({"mimeType": "text/plain", "body": {"data": b64(text)}})
     if html is not None:
@@ -140,7 +185,7 @@ def message(
         "id": mid,
         "labelIds": list(labels),
         "sizeEstimate": size,
-        "internalDate": "1765230000000",
+        "internalDate": internal,
         "payload": {
             "mimeType": "multipart/mixed",
             "headers": [
@@ -163,6 +208,24 @@ def normalize(response):
 
 
 class Contract(unittest.TestCase):
+    def test_committed_flows_are_the_generator_output(self):
+        # generate_flows.py is the only source; the JSON is never hand-edited.
+        with tempfile.TemporaryDirectory() as out:
+            subprocess.run(
+                [sys.executable, str(DIR / "generate_flows.py"), out],
+                check=True,
+                capture_output=True,
+            )
+            for name in (
+                "gmail-ingestion.json",
+                "research-email-delivery.json",
+                "research-telegram-delivery.json",
+            ):
+                with self.subTest(flow=name):
+                    self.assertEqual(
+                        (DIR / name).read_bytes(), (Path(out) / name).read_bytes()
+                    )
+
     def test_inactive_without_credentials_or_saved_execution_data(self):
         for name in FLOWS:
             flow = load(name)
@@ -190,7 +253,7 @@ class Contract(unittest.TestCase):
 
     def test_http_calls_have_fixed_origins_and_no_redirect_or_retry(self):
         allowed = {
-            ("GET", GMAIL, "googleOAuth2Api"),
+            ("GET", LIST_URL, "googleOAuth2Api"),
             ("GET", "=" + GMAIL + "/{{ $json.message_id }}", "googleOAuth2Api"),
             ("POST", GATEWAY + "/v1/ingestions", "httpHeaderAuth"),
             ("GET", GATEWAY + "/v1/deliveries", "httpHeaderAuth"),
@@ -526,42 +589,331 @@ class GmailLogic(unittest.TestCase):
             self.assertRegex(
                 o["q"], r"^label:hy-ingest-[a-z-]+ newer_than:2d -in:spam -in:trash$"
             )
+            # One approved account by reference name, never an address.
+            self.assertRegex(o["account_ref"], r"^[a-z0-9-]+$")
+            self.assertTrue(o["policy"])
 
-    def test_pick_messages_caps_dedupes_and_refuses_bad_lists(self):
-        ids = [f"{i:016x}" for i in range(12)]
-        resp = [
-            {"statusCode": 200, "body": {"messages": [{"id": x} for x in ids]}},
-            {"statusCode": 200, "body": {"messages": [{"id": ids[0]}]}},
-        ]
-        refs = {"Label Queries": [{"kind": "news"}, {"kind": "devops"}]}
-        out = run("gmail-ingestion", "Pick Messages", resp, refs)["ok"]
-        self.assertEqual(10, len(out))
-        self.assertEqual({"news"}, {o["kind"] for o in out})
+    def test_query_is_stable_across_runs_so_a_scan_resumes(self):
+        # No per-run epoch in the query or the fingerprint input: a later run
+        # leases the same cursor fingerprint and resumes its pending page.
+        early = run(
+            "gmail-ingestion",
+            "Label Queries",
+            [{}],
+            {"Every 15 Minutes": [{"timestamp": "2026-12-11T00:00:00Z"}]},
+        )["ok"]
+        late = run(
+            "gmail-ingestion",
+            "Label Queries",
+            [{}],
+            {"Every 15 Minutes": [{"timestamp": "2026-12-11T05:15:00Z"}]},
+        )["ok"]
+        self.assertEqual(early, late)
+        lease = query("gmail-ingestion", "Lease Label")
         self.assertIn(
-            "GMAIL_LIST_FAILED",
+            "'gmail-query:v1:' || $3 || ':' || $2",
+            lease,
+            "the fingerprint binds the account and the exact query",
+        )
+        self.assertNotIn("now()", lease, "no per-run epoch")
+
+    def test_only_listing_labels_call_gmail_with_their_stored_token(self):
+        leases = [
+            {
+                "kind": "news",
+                "scan_generation": "3",
+                "action": "pending",
+                "page_token": "t1",
+                "q": "q1",
+            },
+            {
+                "kind": "devops",
+                "scan_generation": "4",
+                "action": "list",
+                "page_token": "t2",
+                "q": "q2",
+            },
+            {
+                "kind": "business_idea",
+                "scan_generation": "5",
+                "action": "list",
+                "page_token": None,
+                "q": "q3",
+            },
+        ]
+        out = run("gmail-ingestion", "Lists To Make", leases)["ok"]
+        self.assertEqual(["devops", "business_idea"], [o["kind"] for o in out])
+        p = node("gmail-ingestion", "List Page")["parameters"]
+        self.assertEqual(LIST_URL, p["url"])
+        self.assertNotIn("labelIds", p["url"])
+        self.assertNotIn("format=raw", json.dumps(load("gmail-ingestion")).lower())
+
+    def test_check_page_keeps_ids_and_token_and_spots_a_refused_token(self):
+        ids = [f"{i:016x}" for i in range(5)]
+        asked = {
+            "Lists To Make": [
+                {"kind": "news", "scan_generation": "7", "page_token": None},
+                {"kind": "devops", "scan_generation": "8", "page_token": "tok-old"},
+            ]
+        }
+        ok = {
+            "statusCode": 200,
+            "body": {
+                "messages": [{"id": x} for x in ids + ids[:1]],
+                "nextPageToken": "tok-2",
+            },
+        }
+        refused = {
+            "statusCode": 400,
+            "body": {"error": {"message": "Invalid pageToken"}},
+        }
+        out = run("gmail-ingestion", "Check Page", [ok, refused], asked)["ok"]
+        self.assertEqual(
+            {
+                "kind": "news",
+                "scan_generation": "7",
+                "ids": ",".join(ids),
+                "next_page_token": "tok-2",
+                "token_refused": False,
+            },
+            out[0],
+        )
+        self.assertEqual(
+            {
+                "kind": "devops",
+                "scan_generation": "8",
+                "ids": "",
+                "next_page_token": "",
+                "token_refused": True,
+            },
+            out[1],
+        )
+        last = run(
+            "gmail-ingestion", "Check Page", [{"statusCode": 200, "body": {}}], asked
+        )["ok"]
+        self.assertEqual(("", ""), (last[0]["ids"], last[0]["next_page_token"]))
+        for bad, word in (
+            ({"statusCode": 400, "body": {}}, "GMAIL_LIST_FAILED 400"),  # no token sent
+            ({"statusCode": 503, "body": {}}, "GMAIL_LIST_FAILED 503"),
+            ({}, "GMAIL_LIST_FAILED none"),
+            (
+                {"statusCode": 200, "body": {"messages": [{"id": "../x"}]}},
+                "GMAIL_LIST_INVALID",
+            ),
+        ):
+            self.assertIn(
+                word, run("gmail-ingestion", "Check Page", [bad], asked)["error"]
+            )
+
+    def test_labels_are_interleaved_and_the_first_label_rotates(self):
+        rows = [
+            {"kind": "news", "message_id": f"{i:016x}", "account_ref": "a"}
+            for i in range(12)
+        ]
+        rows += [
+            {"kind": "devops", "message_id": f"{i + 100:016x}", "account_ref": "a"}
+            for i in range(2)
+        ]
+        rows += [
+            {
+                "kind": "business_idea",
+                "message_id": f"{i + 200:016x}",
+                "account_ref": "a",
+            }
+            for i in range(3)
+        ]
+        rows += [
+            {
+                "kind": "infrastructure",
+                "message_id": f"{i + 300:016x}",
+                "account_ref": "a",
+            }
+            for i in range(3)
+        ]
+        rows.append({"kind": "devops", "message_id": f"{0:016x}", "account_ref": "a"})
+
+        def pick(ts):
+            return run(
+                "gmail-ingestion",
+                "Pick Messages",
+                rows,
+                {"Every 15 Minutes": [{"timestamp": ts}]},
+            )["ok"]
+
+        first = pick("2026-12-11T00:00:00Z")
+        self.assertEqual(
+            ["news", "devops", "business_idea", "infrastructure"] * 2,
+            [o["kind"] for o in first[:8]],
+        )
+        self.assertEqual(20, len(first), "a message in two labels is taken once")
+        nxt = pick("2026-12-11T00:15:00Z")
+        self.assertEqual(
+            ["devops", "business_idea", "infrastructure", "news"],
+            [o["kind"] for o in nxt[:4]],
+            "the next run starts at the next label",
+        )
+        self.assertIn(
+            "GMAIL_LIST_INVALID",
             run(
                 "gmail-ingestion",
                 "Pick Messages",
-                [{"statusCode": 401, "body": {}}],
-                refs,
+                [{"kind": "news", "message_id": "../x"}],
             )["error"],
         )
-        bad = [{"statusCode": 200, "body": {"messages": [{"id": "../x"}]}}]
-        self.assertIn(
-            "GMAIL_LIST_INVALID",
-            run("gmail-ingestion", "Pick Messages", bad, refs)["error"],
+
+    def test_take_ten_caps_the_run_and_its_time_budget(self):
+        import datetime
+
+        items = [{"message_id": f"{i:016x}", "kind": "news"} for i in range(14)]
+        out = run("gmail-ingestion", "Take Ten", items)["ok"]
+        self.assertEqual(6, len(out), "6 x 40 s fit before 270 s of the 300 s run")
+        late = (
+            datetime.datetime.now(datetime.UTC) - datetime.timedelta(seconds=200)
+        ).isoformat()
+        out = run(
+            "gmail-ingestion",
+            "Take Ten",
+            items,
+            {"Every 15 Minutes": [{"timestamp": late}]},
+        )["ok"]
+        self.assertEqual(1, len(out), "a late run claims only what still fits")
+        p = preds("gmail-ingestion")
+        self.assertEqual([("Load Pending", 0)], p["Pick Messages"])
+        self.assertEqual([("Pick Messages", 0)], p["Take Ten"])
+        self.assertEqual([("Take Ten", 0)], p["Claim Message"])
+
+    def test_cursor_is_closed_after_every_decision_and_only_while_leased(self):
+        flow = load("gmail-ingestion")
+        p = preds("gmail-ingestion")
+        self.assertEqual([("Lease Label", 0)], p["Lists To Make"])
+        self.assertEqual([("Lease Label", 0)], p["Load Pending"])
+        self.assertEqual([("Lease Label", 0)], p["Settle Pending"])
+        self.assertEqual([("Settle Pending", 0)], p["Finish Label"])
+        self.assertEqual([("Check Page", 0)], p["Save Page"])
+        # Execution order v1 runs a node's branches one after another, top to
+        # bottom on the canvas: pages are saved, then decided, then closed.
+        kids = [t["node"] for t in flow["connections"]["Lease Label"]["main"][0]]
+        self.assertEqual(["Lists To Make", "Load Pending", "Settle Pending"], kids)
+        y = {n["name"]: n["position"][1] for n in flow["nodes"]}
+        self.assertLess(y["Lists To Make"], y["Load Pending"])
+        self.assertLess(y["Load Pending"], y["Settle Pending"])
+        self.assertEqual("v1", flow["settings"]["executionOrder"])
+        self.assertNotIn(
+            "Finish Label", flow["connections"], "nothing runs after finish"
         )
+        callers = {
+            fn: sorted(
+                n["name"]
+                for n in flow["nodes"]
+                if fn in n["parameters"].get("query", "")
+            )
+            for fn in (
+                "gmail_cursor_done",
+                "gmail_cursor_finish",
+                "gmail_cursor_save_page",
+            )
+        }
+        self.assertEqual(
+            {
+                "gmail_cursor_done": ["Settle Pending"],
+                "gmail_cursor_finish": ["Finish Label", "Save Page"],
+                "gmail_cursor_save_page": ["Save Page"],
+            },
+            callers,
+        )
+        for name in ("Settle Pending", "Finish Label", "Load Pending"):
+            self.assertIn("lease_until > now()", query("gmail-ingestion", name), name)
 
     def test_normalize_plain_text_keeps_only_safe_fields(self):
         text = "See http://a.example.com https://10.0.0.1/x https://metadata.google.internal/ https://user:pw@b.example.com/ https://news.example.com/a?b=1 end"
-        out = normalize({"statusCode": 200, "body": message(text=text, attach=2)})
+        internal = str(int((time.time() - 7200) * 1000))
+        out = normalize(
+            {"statusCode": 200, "body": message(text=text, attach=2, internal=internal)}
+        )
         self.assertEqual("screen", out["action"])
         self.assertEqual("owner@example.com", out["sender"])
         self.assertEqual("Weekly notes", out["title"])
-        self.assertEqual("https://news.example.com/a?b=1", out["source_url"])
+        self.assertEqual("https://news.example.com/a", out["source_url"])
         self.assertEqual(2, out["attachments"])
-        self.assertEqual("2025-12-08T21:40:00.000Z", out["received_at"])
+        self.assertEqual(datetime_iso(int(internal)), out["received_at"])
         self.assertNotIn("headers", json.dumps(out))
+
+    def test_mail_older_than_two_days_expires_without_reading_its_body(self):
+        old = str(int((time.time() - 2 * 86400 - 60) * 1000))
+        body = message(text="x", internal=old)
+        body["payload"]["parts"][0]["body"]["data"] = "!!not base64!!"
+        out = normalize({"statusCode": 200, "body": body})
+        self.assertEqual(
+            ("reject", "EXPIRED_OUT_OF_WINDOW"), (out["action"], out["reason"])
+        )
+        self.assertNotIn("text", out)
+
+    def test_body_cleaning_removes_personal_data_and_the_signature(self):
+        text = (
+            "Hello team,\r\n"
+            "Mail jane.doe@example.com or call +1 555-010-0199 / (555) 010-0123 / 010-5555-0100.\r\n"
+            "Read https://news.example.com/post?utm_source=x&id=1#frag today.\r\n"
+            "Release 2026-12-11 at 10.0.0.1\r\n"
+            "-- \r\nJane Doe\r\nCEO, example.com\r\n+1 555-010-0100\r\n"
+        )
+        out = normalize({"statusCode": 200, "body": message(text=text)})
+        self.assertEqual(
+            "Hello team,\nMail [email] or call [phone] / [phone] / [phone].\n"
+            "Read https://news.example.com/post today.\nRelease 2026-12-11 at 10.0.0.1",
+            out["text"],
+        )
+        self.assertEqual("https://news.example.com/post", out["source_url"])
+        html = (
+            "<html><head><style>p{}</style></head><body><p>Hi <b>there</b></p>"
+            '<img src="https://track.example.com/open.gif?u=1" width="1" height="1">'
+            "<p>Contact ops@example.com</p></body></html>"
+        )
+        out = normalize({"statusCode": 200, "body": message(html=html)})
+        self.assertEqual("Hi there\nContact [email]", out["text"])
+
+    def test_attachment_parts_are_never_the_body_and_detached_text_is_held(self):
+        att = {
+            "mimeType": "text/plain",
+            "filename": "notes.txt",
+            "headers": [
+                {
+                    "name": "Content-Disposition",
+                    "value": "attachment; filename=notes.txt",
+                }
+            ],
+            "body": {"data": b64("ATTACHMENT TEXT")},
+        }
+        disp = {
+            "mimeType": "text/plain",
+            "headers": [{"name": "Content-Disposition", "value": "attachment"}],
+            "body": {"data": b64("DISPOSITION TEXT")},
+        }
+        out = normalize(
+            {"statusCode": 200, "body": message(text="real body", parts=[att, disp])}
+        )
+        self.assertEqual(
+            ("screen", "real body", 2), (out["action"], out["text"], out["attachments"])
+        )
+        # A large body Gmail moved behind an attachmentId is not downloaded.
+        detached = {
+            "mimeType": "text/plain",
+            "body": {"attachmentId": "ANGjdJ8", "size": 90000},
+        }
+        out = normalize({"statusCode": 200, "body": message(parts=[detached])})
+        self.assertEqual(
+            ("reject", "HELD_BODY_INSUFFICIENT"), (out["action"], out["reason"])
+        )
+        only_att = normalize({"statusCode": 200, "body": message(parts=[att])})
+        self.assertEqual(
+            ("reject", "HELD_BODY_INSUFFICIENT"),
+            (only_att["action"], only_att["reason"]),
+        )
+
+    def test_base64url_decode_size_is_capped(self):
+        out = normalize(
+            {"statusCode": 200, "body": message(text="y" * 1_100_000, size=900)}
+        )
+        self.assertEqual(("reject", "too_large"), (out["action"], out["reason"]))
 
     def test_mail_sent_by_the_account_itself_needs_no_dmarc_header(self):
         out = normalize(
@@ -752,6 +1104,20 @@ class GmailLogic(unittest.TestCase):
                 want, (out["state"], out["reason"], out["ingestion_id"]), response
             )
 
+    def test_the_submitted_source_hash_is_recorded_as_content(self):
+        out = run(
+            "gmail-ingestion",
+            "Classify Gateway",
+            [{"statusCode": 201, "body": {"persisted": True, "id": str(uuid.uuid4())}}],
+            {
+                "Finalize Payload": [
+                    {"message_sha256": "a" * 64, "payload": {"source_sha256": "c" * 64}}
+                ]
+            },
+        )["ok"][0]
+        self.assertEqual("c" * 64, out["content_sha256"])
+        self.assertIn("content_sha256", query("gmail-ingestion", "Record Result"))
+
 
 REPORT = "0d9f6c1e-5a4b-4c3d-8e2f-1a2b3c4d5e6f"
 
@@ -904,9 +1270,15 @@ class DeliveryLogic(unittest.TestCase):
                 ("deferred", "telegram_429"),
             ),
             (
+                # A provider wait is not an attempt failure (D-DELIVERY T03).
                 {"error": "Too Many Requests: retry after 5"},
                 3,
-                ("failed", "telegram_429"),
+                ("deferred", "telegram_429"),
+            ),
+            (
+                {"error": "Too Many Requests"},
+                1,
+                ("deferred", "telegram_429_estimated"),
             ),
             (
                 {"error": "getaddrinfo ENOTFOUND api.telegram.org"},
@@ -950,7 +1322,7 @@ class DeliveryLogic(unittest.TestCase):
             {"Claimed Deliveries": [{"report_id": REPORT}]},
         )["ok"][0]
         self.assertLessEqual(len(out["text"]), 4000)
-        self.assertRegex(out["text"], r"\n… 외 \d+건$")
+        self.assertRegex(out["text"], r"\n전체 \d+건 중 \d+건 표시: \d+건 생략$")
         self.assertTrue(
             out["text"].startswith("뉴스 연구 보고서 (2026-12-09)\n\n- 제목 0 ")
         )
@@ -970,6 +1342,146 @@ class DeliveryLogic(unittest.TestCase):
             "- &lt;b&gt;a_b*c&lt;/b&gt; &amp; [x]\n  https://e.example.com/?a=1&amp;b=2",
             out["text"],
         )
+
+    def test_receipts_and_retry_after_reach_record_send(self):
+        job = "6eabd835f969"
+        o = self.tg_classify(job, {"ok": True, "result": {"message_id": 4711}})
+        self.assertEqual(
+            ("sent", "4711", ""), (o["state"], o["receipt"], o["retry_after"])
+        )
+        o = self.tg_classify(job, {"error": "Too Many Requests: retry after 37"})
+        self.assertEqual(
+            ("deferred", "", "37"), (o["state"], o["receipt"], o["retry_after"])
+        )
+        o = self.tg_classify(job, {"error": "Too Many Requests"})
+        self.assertEqual("600", o["retry_after"])  # estimated, never sooner
+        o = self.tg_classify(job, {"error": "Too Many Requests: retry after 99999999"})
+        # A known long wait is kept, never cut to the 600 s estimate (v4 §4.2).
+        self.assertEqual(("telegram_429", "99999999"), (o["reason"], o["retry_after"]))
+        o = self.classify(
+            "Classify Send",
+            {"accepted": ["x"], "rejected": [], "messageId": "<a,b@mail.example>"},
+        )
+        self.assertEqual(("sent", "<ab@mail.example>"), (o["state"], o["receipt"]))
+        o = self.classify("Classify Send", {"error": "ETIMEDOUT"})
+        self.assertEqual(("unknown", ""), (o["state"], o["receipt"]))
+        for flow, sql in (
+            (
+                "research-email-delivery",
+                "'smtp:' || encode(sha256(convert_to($4, 'UTF8')), 'hex')",
+            ),
+            ("research-telegram-delivery", "'telegram:' || $4"),
+        ):
+            q = query(flow, "Record Send")
+            self.assertIn(sql, q)
+            self.assertIn("next_attempt_at = CASE WHEN $2 = 'deferred'", q)
+            self.assertIn(
+                "{{ $json.receipt || '' }},{{ $json.retry_after || '' }}",
+                node(flow, "Record Send")["parameters"]["options"]["queryReplacement"],
+            )
+
+    def test_late_run_starts_no_new_delivery(self):
+        import datetime
+
+        old = (
+            datetime.datetime.now(datetime.UTC) - datetime.timedelta(seconds=200)
+        ).isoformat()
+        for flow in ("research-email-delivery", "research-telegram-delivery"):
+            out = run(
+                flow,
+                "Decide Send",
+                [
+                    {
+                        "statusCode": 200,
+                        "body": {
+                            "report_id": REPORT,
+                            "items": [],
+                            "job_id": "x",
+                            "report_date": "d",
+                        },
+                    }
+                ],
+                {
+                    "Claimed Deliveries": [{"report_id": REPORT}],
+                    "Every 10 Minutes": [{"timestamp": old}],
+                },
+            )["ok"][0]
+            self.assertEqual(
+                ("deferred", "time_budget"), (out["action"], out["reason"]), flow
+            )
+            q = query(flow, "Claim Delivery")
+            self.assertIn("l.next_attempt_at IS NULL OR l.next_attempt_at <= now()", q)
+
+    def test_counts_are_exact_for_cap_empty_titles_and_escape(self):
+        items = [
+            {"title": f"제목 {i} <b>&", "source_url": "https://a.example/x"}
+            for i in range(53)
+        ]
+        items += [{"title": "  "}, {"source_url": "https://b.example/"}]
+        body = {
+            "report_id": REPORT,
+            "job_id": "6eabd835f969",
+            "report_date": "2026-12-09",
+            "items": items,
+        }
+        out = self.decide({"statusCode": 200, "body": body})
+        self.assertEqual("[뉴스] 2026-12-09 연구 보고서 53건", out["subject"])
+        self.assertEqual(
+            (55, 53, 50, 2, 3),
+            (
+                out["items_total"],
+                out["items_valid"],
+                out["items_shown"],
+                out["items_excluded"],
+                out["items_omitted"],
+            ),
+        )
+        self.assertTrue(
+            out["text"].endswith(
+                "전체 53건 중 50건 표시: 3건 생략(상한 50), 2건 제외(제목 없음)"
+            )
+        )
+        self.assertNotIn("<b>", out["html"])
+        self.assertIn("&lt;b&gt;&amp;", out["html"])
+        tg = run(
+            TG,
+            "Decide Send",
+            [{"statusCode": 200, "body": body}],
+            {"Claimed Deliveries": [{"report_id": REPORT}]},
+        )["ok"][0]
+        self.assertEqual(53, tg["items_valid"])
+        self.assertEqual(53 - tg["items_shown"], tg["items_omitted"])
+        self.assertLessEqual(len(tg["text"]), 4000)
+        self.assertTrue(tg["text"].endswith("2건 제외(제목 없음)"))
+
+    def test_plan_adds_due_ledger_rows_once(self):
+        listed = {
+            "report_id": REPORT,
+            "delivery_seq": 30,
+            "job_id": "jobA",
+            "acknowledged_at": "2026-12-10T00:00:00Z",
+        }
+        other = str(uuid.uuid4())
+        cur = {
+            "last_seq": 20,
+            "activated_at": "2026-12-01T00:00:00Z",
+            "due_rows": [
+                {"report_id": REPORT, "delivery_seq": 30, "job_id": "jobA"},
+                {"report_id": other, "delivery_seq": 12, "job_id": "jobA"},
+                {"report_id": "../x", "delivery_seq": 13, "job_id": "jobA"},
+            ],
+        }
+        for flow in ("research-email-delivery", TG):
+            out = run(
+                flow,
+                "Plan Deliveries",
+                [{"statusCode": 200, "body": {"items": [listed]}}],
+                {"Advance Cursor": [cur]},
+            )["ok"]
+            self.assertEqual([REPORT, other], [o["report_id"] for o in out], flow)
+            self.assertEqual("2026-12-01T00:00:00.000Z", out[1]["acknowledged_at"])
+            q = query(flow, "Record Send")
+            self.assertIn("AND generation = $6::bigint", q)
 
     def test_send_result_classes_and_fallback_rule(self):
         sent = {"accepted": ["x"], "rejected": []}
@@ -1059,27 +1571,18 @@ class LedgerSql(unittest.TestCase):
         )
         self.assertEqual(0, started.returncode, started.stderr)
         try:
-            for _ in range(60):
-                if (
-                    docker(
-                        "exec", name, "pg_isready", "-U", "postgres", "-h", "127.0.0.1"
-                    ).returncode
-                    == 0
-                ):
-                    break
-                time.sleep(1)
+            wait_pg_ready(self, name)
             m1, m2 = "18c0ffee0000aaaa", "18c0ffee0000bbbb"
             h1, h2 = sha("gmail:" + m1), sha("gmail:" + m2)
             r1, r2, r3, r4, r5, r6 = (str(uuid.uuid4()) for _ in range(6))
             g, d = "gmail-ingestion", "research-email-delivery"
             script = "\\set ON_ERROR_STOP 1\n\\pset tuples_only on\n\\pset format unaligned\n"
             script += (DIR / "ledger.sql").read_text(encoding="utf-8")
-            script += prepared("claim", g, "Claim Message", ["text", "text"])
+            script += GENERAL_SQL.read_text(encoding="utf-8")
+            script += prepared("claim", g, "Claim Message", ["text", "text", "text"])
             script += prepared("outcome", g, "Record Outcome", ["text", "text", "text"])
             script += prepared("screen", g, "Screen Sender", ["text", "text", "text"])
-            script += prepared(
-                "result", g, "Record Result", ["text", "text", "text", "text"]
-            )
+            script += prepared("result", g, "Record Result", ["text"] * 5)
             script += prepared("advance", d, "Advance Cursor", [])
             script += prepared(
                 "claimd", d, "Claim Delivery", ["text", "text", "text", "text"]
@@ -1088,34 +1591,36 @@ class LedgerSql(unittest.TestCase):
                 "deferral", d, "Record Deferral", ["text", "text", "text"]
             )
             script += prepared("sending", d, "Mark Sending", ["text", "text", "text"])
-            script += prepared("recsend", d, "Record Send", ["text", "text", "text"])
+            script += prepared("recsend", d, "Record Send", ["text"] * 6)
             script += prepared("tadvance", TG, "Advance Cursor", [])
             script += prepared(
                 "tclaim", TG, "Claim Delivery", ["text", "text", "text", "text"]
             )
             script += prepared("tsending", TG, "Mark Sending", ["text", "text", "text"])
-            script += prepared("trecsend", TG, "Record Send", ["text", "text", "text"])
+            script += prepared("trecsend", TG, "Record Send", ["text"] * 6)
             script += f"""
 INSERT INTO research_mail.gmail_sender_allow VALUES ('{sha("owner@example.com")}');
 INSERT INTO research_mail.email_channel (channel, enabled, last_seq, from_address) VALUES ('email', true, 0, 'from@example.com');
 INSERT INTO research_mail.email_destination VALUES ('jobA', 'to@example.com', true);
 \\echo @C1
-EXECUTE claim('{m1}', 'news');
+EXECUTE claim('{m1}', 'news', 'acct-1');
 \\echo @C2
-EXECUTE claim('{m1}', 'news');
+EXECUTE claim('{m1}', 'news', 'acct-1');
 \\echo @C3
 EXECUTE outcome('{h1}', 'released', 'gmail_503');
 \\echo @C4
-EXECUTE claim('{m1}', 'news');
+EXECUTE claim('{m1}', 'news', 'acct-1');
 \\echo @C5
 EXECUTE screen('{h1}', 'owner@example.com', '0');
 \\echo @C6
-EXECUTE claim('{m2}', 'devops');
+EXECUTE claim('{m2}', 'devops', 'acct-1');
 EXECUTE screen('{h2}', 'stranger@example.com', '2');
 \\echo @C7
-EXECUTE result('{h1}', 'persisted', '', '{r1}');
+EXECUTE result('{h1}', 'persisted', '', '{r1}', '{"c" * 64}');
 \\echo @C8
-EXECUTE result('{h1}', 'unknown', 'x', '');
+EXECUTE result('{h1}', 'unknown', 'x', '', '');
+\\echo @C9
+SELECT account_ref || '|' || (identity_sha256 = research_mail.gmail_identity('acct-1', '{m1}')) || '|' || content_sha256 FROM research_mail.gmail_ingest WHERE message_sha256 = '{h1}';
 \\echo @D1
 EXECUTE claimd('{r1}', '5', 'jobA', '2100-01-01T00:00:00Z');
 \\echo @D2
@@ -1133,7 +1638,7 @@ EXECUTE sending('{r1}', '{"c" * 64}', '1');
 \\echo @D8
 EXECUTE claimd('{r1}', '5', 'jobA', '2100-01-01T00:00:00Z');
 \\echo @D9
-EXECUTE recsend('{r1}', 'sent', '');
+EXECUTE recsend('{r1}', 'sent', '', '', '', '1');
 \\echo @D10
 EXECUTE advance;
 \\echo @D11
@@ -1150,7 +1655,7 @@ EXECUTE tclaim('{r1}', '5', 'jobA', '2100-01-01T00:00:00Z');
 \\echo @T2
 EXECUTE tsending('{r1}', '{"d" * 64}', '1');
 \\echo @T3
-EXECUTE trecsend('{r1}', 'unknown', 'telegram_unknown');
+EXECUTE trecsend('{r1}', 'unknown', 'telegram_unknown', '', '', '1');
 \\echo @T4
 EXECUTE tclaim('{r1}', '5', 'jobA', '2100-01-01T00:00:00Z');
 \\echo @T5
@@ -1204,18 +1709,27 @@ EXECUTE advance;
             self.assertEqual([f"{h2}|devops|{m2}", f"{h2}|rejected"], out["C6"])
             self.assertEqual([f"{h1}|persisted"], out["C7"])
             self.assertEqual([], out["C8"])
+            self.assertEqual(
+                [f"acct-1|true|{'c' * 64}"],
+                out["C9"],
+                "claim fills account and identity, submit the content hash; the legacy key stays the row key",
+            )
             self.assertEqual([f"{r1}|claimed|1"], out["D1"])
             self.assertEqual(
                 [f"{r2}|not_configured|1"], out["D2"], "no default recipient"
             )
             self.assertEqual([], out["D3"])
             self.assertEqual([f"{r1}|deferred"], out["D4"])
-            self.assertEqual(["4"], out["D5"], "a deferred delivery holds the cursor")
+            self.assertEqual(
+                ["4"],
+                seq(out["D5"]),
+                "a deferred delivery holds the cursor",
+            )
             self.assertEqual([f"{r1}|claimed|1"], out["D6"])
             self.assertEqual([f"{r1}|1|to@example.com|from@example.com|f|1"], out["D7"])
             self.assertEqual([], out["D8"], "sending is never claimed again")
             self.assertEqual([f"{r1}|sent"], out["D9"])
-            self.assertEqual(["6"], out["D10"])
+            self.assertEqual(["6"], seq(out["D10"]))
             self.assertEqual([f"{r3}|claimed|1", f"{r3}|not_eligible"], out["D11"])
             self.assertEqual([], out["D12"])
             self.assertEqual(
@@ -1226,10 +1740,10 @@ EXECUTE advance;
                 out["T1"],
                 "a report sent by email is still open on Telegram",
             )
-            self.assertEqual([f"{r1}|1|jobA|-1001234567890"], out["T2"])
+            self.assertEqual([f"{r1}|1|jobA|-1001234567890|1"], out["T2"])
             self.assertEqual([f"{r1}|unknown"], out["T3"])
             self.assertEqual([], out["T4"], "unknown is never claimed again")
-            self.assertEqual(["5"], out["T5"])
+            self.assertEqual(["5"], seq(out["T5"]))
             self.assertEqual(
                 ["email|sent", "telegram|unknown"],
                 out["T6"],
@@ -1256,11 +1770,16 @@ EXECUTE advance;
             )
             self.assertEqual(
                 ["8"],
-                out["S3"],
+                seq(out["S3"]),
                 "the lowest open claim (r3 at 9, from D13) holds the cursor",
             )
         finally:
             docker("rm", "-f", name)
+
+
+def seq(rows):
+    """The cursor column of Advance Cursor rows (it also returns activation and due rows)."""
+    return [r.split("|")[0] for r in rows]
 
 
 def psql_markers(name, script):
@@ -1294,6 +1813,21 @@ def restore_template(text, ch, recorded=1, gateway_max=0):
     )
 
 
+def wait_pg_ready(case, name, deadline=300):
+    """Wait for the image's final server (TCP), and fail instead of running on.
+
+    The entrypoint's init server listens on the socket only, so a TCP answer
+    means init is over. initdb can take minutes on a saturated disk.
+    """
+    end = time.monotonic() + deadline
+    while time.monotonic() < end:
+        probe = ("exec", name, "pg_isready", "-U", "postgres", "-h", "127.0.0.1")
+        if docker(*probe).returncode == 0:
+            return
+        time.sleep(1)
+    case.fail(f"throwaway PostgreSQL {name} not ready within {deadline} s")
+
+
 class PgCase(unittest.TestCase):
     def start_pg(self, prefix):
         name = f"rm-{prefix}-{secrets.token_hex(4)}"
@@ -1311,15 +1845,7 @@ class PgCase(unittest.TestCase):
         )
         self.assertEqual(0, started.returncode, started.stderr)
         self.addCleanup(docker, "rm", "-f", name)
-        for _ in range(60):
-            if (
-                docker(
-                    "exec", name, "pg_isready", "-U", "postgres", "-h", "127.0.0.1"
-                ).returncode
-                == 0
-            ):
-                break
-            time.sleep(1)
+        wait_pg_ready(self, name)
         return name
 
     def preamble(self):
@@ -1328,10 +1854,12 @@ class PgCase(unittest.TestCase):
             "\\set ON_ERROR_STOP 1\n\\pset tuples_only on\n\\pset format unaligned\n"
         )
         script += (DIR / "ledger.sql").read_text(encoding="utf-8")
+        # Mark Sending admits through the shared account budget.
+        script += GENERAL_SQL.read_text(encoding="utf-8")
         script += prepared("advance", d, "Advance Cursor", [])
         script += prepared("claimd", d, "Claim Delivery", ["text"] * 4)
         script += prepared("sending", d, "Mark Sending", ["text"] * 3)
-        script += prepared("recsend", d, "Record Send", ["text"] * 3)
+        script += prepared("recsend", d, "Record Send", ["text"] * 6)
         script += prepared("fbintent", d, "Fallback Intent", ["text"] * 2)
         script += prepared("tadvance", TG, "Advance Cursor", [])
         script += prepared("tclaim", TG, "Claim Delivery", ["text"] * 4)
@@ -1393,7 +1921,7 @@ EXECUTE claimd('{ra}', '1', 'jobA', '{FUTURE}');
 \\echo @C3
 {restore_template(RECONCILE, "email")};
 \\echo @C4
-EXECUTE recsend('{ra}', 'sent', '');
+EXECUTE recsend('{ra}', 'sent', '', '', '', '1');
 \\echo @C5
 SELECT report_id::text || '|' || state || '|' || generation FROM research_mail.delivery_ledger WHERE channel = 'email' ORDER BY delivery_seq;
 \\echo @D1
@@ -1430,7 +1958,7 @@ SELECT count(*) FROM pg_constraint WHERE conrelid::regclass::text LIKE 'research
         # A hold set after the claim: the provider step gets no row, the row stays claimed.
         self.assertEqual([], out["A2"], "held channel: Mark Sending returns no row")
         self.assertEqual(["claimed|1"], out["A3"])
-        self.assertEqual([], out["A4"], "held channel: the cursor does not move")
+        self.assertEqual([], seq(out["A4"]), "held channel: the cursor does not move")
         self.assertEqual(1, len(out["A5"]), "released hold: the claim sends")
         # A late run of an older generation is fenced, then taken back at once.
         self.assertEqual("2", out["B2"][0])
@@ -1456,7 +1984,11 @@ SELECT count(*) FROM pg_constraint WHERE conrelid::regclass::text LIKE 'research
         )
         self.assertEqual([], out["D3"], "email reconcile never touches telegram")
         self.assertEqual(["email|true|2|0", "telegram|true|1|0"], out["D4"])
-        self.assertEqual(["3"], out["D5"], "telegram cursor moves on its own rows")
+        self.assertEqual(
+            ["3"],
+            seq(out["D5"]),
+            "telegram cursor moves on its own rows",
+        )
         # One generation check per table; a re-run adds none (no duplicate CHECK).
         self.assertEqual(["3", "3"], out["E1"], "the re-run adds no duplicate CHECK")
         self.assertEqual(["3", "3"], out["E2"], "an older ledger gains the columns")
@@ -1508,7 +2040,7 @@ EXECUTE fbintent('{rg}', '2');
 \\echo @F5b
 {ROW.format(ch="email", r=rg)};
 \\echo @F6
-EXECUTE recsend('{rg}', 'unknown', 'smtp_unknown');
+EXECUTE recsend('{rg}', 'unknown', 'smtp_unknown', '', '', '3');
 EXECUTE fbintent('{rg}', '3');
 \\echo @F6b
 {ROW.format(ch="email", r=rg)};
@@ -1591,10 +2123,10 @@ SELECT delivery_seq || '|' || state FROM research_mail.delivery_ledger WHERE del
         )
         self.assertEqual(["unknown|3"], out["F6b"])
         self.assertEqual(
-            ["20"], out["M0"], "an open row behind the cursor holds nothing"
+            ["20"], seq(out["M0"]), "an open row behind the cursor holds nothing"
         )
         self.assertEqual(
-            ["29"], out["M1"], "an open row ahead of the cursor still holds it"
+            ["29"], seq(out["M1"]), "an open row ahead of the cursor still holds it"
         )
         self.assertEqual(
             sorted([f"{r5}|not_eligible", f"{r30}|not_eligible"]),
@@ -1613,9 +2145,9 @@ SELECT delivery_seq || '|' || state FROM research_mail.delivery_ledger WHERE del
         # Rows numbered by an older generation (a restored Gateway numbers below
         # them) never move the cursor; a row of the current generation does.
         self.assertEqual(
-            ["25"], out["M6"], "an old-generation row at 30 cannot jump the cursor"
+            ["25"], seq(out["M6"]), "an old-generation row at 30 cannot jump the cursor"
         )
-        self.assertEqual(["27"], out["M7"], "a current-generation row moves it")
+        self.assertEqual(["27"], seq(out["M7"]), "a current-generation row moves it")
 
     def test_ledger_restore_with_lost_rows_is_backfill_not_resend(self):
         name = self.start_pg("lost")
@@ -1630,10 +2162,10 @@ UPDATE research_mail.email_channel SET last_seq = 10;
 \\echo @Lx
 EXECUTE claimd('{r1}', '11', 'jobA', '{ack}');
 EXECUTE sending('{r1}', '{"a" * 64}', '1');
-EXECUTE recsend('{r1}', 'sent', '');
+EXECUTE recsend('{r1}', 'sent', '', '', '', '1');
 EXECUTE claimd('{r2}', '12', 'jobA', '{ack}');
 EXECUTE sending('{r2}', '{"b" * 64}', '1');
-EXECUTE recsend('{r2}', 'sent', '');
+EXECUTE recsend('{r2}', 'sent', '', '', '', '1');
 \\echo @L0
 SELECT count(*) FROM research_mail.delivery_ledger WHERE state = 'sent';
 \\echo @L01
@@ -1682,12 +2214,157 @@ SELECT last_seq FROM research_mail.email_channel;
         self.assertEqual(["0", "12"], out["L6"])
 
 
+@unittest.skipUnless(INTEGRATION, "HYHOME_INTEGRATION=1 runs throwaway containers")
+class DueAndReceiptSql(PgCase):
+    """D-DELIVERY T03: a provider wait is persisted and honoured, receipts are
+    bounded references, and arrival stays separate from acceptance."""
+
+    def test_retry_after_due_receipt_and_arrival_are_separate(self):
+        name = self.start_pg("due")
+        r1, r2, r3 = (str(uuid.uuid4()) for _ in range(3))
+        script = self.preamble()
+        script += prepared("trecsend", TG, "Record Send", ["text"] * 6)
+        script += SETUP
+        script += f"""
+EXECUTE tclaim('{r1}', '1', 'jobA', '{FUTURE}');
+EXECUTE tsending('{r1}', '{"a" * 64}', '1');
+EXECUTE trecsend('{r1}', 'deferred', 'telegram_429', '', '3600', '1');
+\\echo @D1
+SELECT state || '|' || (next_attempt_at > now() + interval '59 minutes') FROM research_mail.delivery_ledger WHERE channel = 'telegram' AND report_id = '{r1}';
+\\echo @D2
+EXECUTE tclaim('{r1}', '1', 'jobA', '{FUTURE}');
+\\echo @D3
+UPDATE research_mail.delivery_ledger SET next_attempt_at = now() - interval '1 second' WHERE report_id = '{r1}';
+EXECUTE tclaim('{r1}', '1', 'jobA', '{FUTURE}');
+\\echo @D4
+SELECT (next_attempt_at IS NULL)::text FROM research_mail.delivery_ledger WHERE channel = 'telegram' AND report_id = '{r1}';
+\\echo @Z
+EXECUTE claimd('{r2}', '2', 'jobA', '{FUTURE}');
+EXECUTE sending('{r2}', '{"b" * 64}', '1');
+EXECUTE recsend('{r2}', 'sent', '', '<id@mail.example>', '', '1');
+EXECUTE tclaim('{r3}', '3', 'jobA', '{FUTURE}');
+EXECUTE tsending('{r3}', '{"c" * 64}', '1');
+EXECUTE trecsend('{r3}', 'sent', '', '4711', '', '1');
+\\echo @R
+SELECT channel || '|' || provider_receipt_ref || '|' || (sent_at IS NOT NULL) || '|' || (delivery_confirmed_at IS NULL) FROM research_mail.delivery_ledger WHERE report_id IN ('{r2}', '{r3}') ORDER BY channel;
+\\echo @X
+SELECT encode(sha256(convert_to('<id@mail.example>', 'UTF8')), 'hex');
+"""
+        res, out = psql_markers(name, script)
+        self.assertEqual(0, res.returncode, res.stderr)
+        self.assertEqual(
+            ["deferred|true"], out["D1"], "a 429 waits at least retry_after"
+        )
+        self.assertEqual([], out.get("D2", []), "not claimed again before it is due")
+        self.assertEqual([f"{r1}|claimed|1"], out["D3"], "claimed once due")
+        self.assertEqual(["true"], out["D4"], "the claim clears the wait")
+        digest = out["X"][0]
+        self.assertEqual(
+            [f"email|smtp:{digest}|true|true", "telegram|telegram:4711|true|true"],
+            out["R"],
+            "acceptance receipts are recorded; arrival is not inferred",
+        )
+        bad = docker(
+            "exec",
+            "-i",
+            name,
+            "psql",
+            "-q",
+            "-U",
+            "postgres",
+            "-v",
+            "ON_ERROR_STOP=1",
+            input=f"UPDATE research_mail.delivery_ledger SET provider_receipt_ref = 'smtp:<id@mail.example>' WHERE report_id = '{r2}';",
+        )
+        self.assertNotEqual(
+            0, bad.returncode, "a raw messageId never fits the receipt column"
+        )
+
+
+@unittest.skipUnless(INTEGRATION, "HYHOME_INTEGRATION=1 runs throwaway containers")
+class CursorAndGenerationSql(PgCase):
+    """v4 §4.2: waiting rows never hide newer reports, and a late answer of an
+    older-generation run never lands on a newer run's row."""
+
+    def test_future_retry_releases_the_cursor_and_returns_when_due(self):
+        name = self.start_pg("cursor")
+        rows = [str(uuid.uuid4()) for _ in range(10)]
+        late = str(uuid.uuid4())
+        script = self.preamble()
+        script += SETUP
+        for i, r in enumerate(rows, start=1):
+            script += f"EXECUTE claimd('{r}', '{i}', 'jobA', '{FUTURE}');\n"
+            script += f"EXECUTE sending('{r}', '{'a' * 64}', '1');\n"
+            script += f"EXECUTE recsend('{r}', 'deferred', 'smtp_definite', '', '3600', '1');\n"
+        script += "\\echo @C1\nEXECUTE advance;\n"
+        script += f"UPDATE research_mail.delivery_ledger SET next_attempt_at = now() - interval '1 second' WHERE report_id = '{rows[0]}';\n"
+        script += "\\echo @C2\nEXECUTE advance;\n"
+        script += f"EXECUTE claimd('{late}', '11', 'jobA', '{FUTURE}');\n"
+        script += f"EXECUTE sending('{late}', '{'b' * 64}', '1');\n"
+        script += (
+            "UPDATE research_mail.email_channel SET generation = generation + 1;\n"
+        )
+        script += f"UPDATE research_mail.delivery_ledger SET generation = 2 WHERE report_id = '{late}';\n"
+        script += (
+            f"\\echo @G1\nEXECUTE recsend('{late}', 'sent', '', '<x@y>', '', '1');\n"
+        )
+        script += f"\\echo @G2\nSELECT state FROM research_mail.delivery_ledger WHERE report_id = '{late}';\n"
+        res, out = psql_markers(name, script)
+        self.assertEqual(0, res.returncode, res.stderr)
+        c1 = out["C1"][0]
+        self.assertTrue(c1.startswith("10|") and c1.endswith("|[]"), c1)
+        self.assertIn(
+            rows[0], out["C2"][0], "a retry that is due comes back from the ledger"
+        )
+        self.assertEqual(
+            [], out["G1"], "an older generation's late answer is not recorded"
+        )
+        self.assertEqual(["sending"], out["G2"])
+
+
+@unittest.skipUnless(INTEGRATION, "HYHOME_INTEGRATION=1 runs throwaway containers")
+class GmailCandidateSql(PgCase):
+    """v18 G-GMAIL T02, v20 Part B: handled mail never hides a new message."""
+
+    def test_new_mail_behind_ten_handled_messages_is_found(self):
+        name = self.start_pg("gmail")
+        g = "gmail-ingestion"
+        handled = [f"{i:016x}" for i in range(10)]
+        new, released, stale = "a" * 16, "b" * 16, "c" * 16
+        page = [*handled, new, released, stale]
+        script = (
+            "\\set ON_ERROR_STOP 1\n\\pset tuples_only on\n\\pset format unaligned\n"
+        )
+        script += (DIR / "ledger.sql").read_text(encoding="utf-8")
+        script += prepared("lease", g, "Lease Label", ["text"] * 4)
+        script += prepared("save", g, "Save Page", ["text"] * 5)
+        script += prepared("pending", g, "Load Pending", ["text"] * 3)
+        script += prepared("claimm", g, "Claim Message", ["text"] * 3)
+        for m in handled:
+            script += f"EXECUTE claimm('{m}', 'news', 'acct-1');\n"
+        script += "UPDATE research_mail.gmail_ingest SET state = 'persisted';\n"
+        script += f"EXECUTE claimm('{released}', 'devops', 'acct-1');\n"
+        script += f"UPDATE research_mail.gmail_ingest SET state = 'released' WHERE message_sha256 = encode(sha256(convert_to('gmail:{released}', 'UTF8')), 'hex');\n"
+        script += f"EXECUTE claimm('{stale}', 'devops', 'acct-1');\n"
+        script += f"UPDATE research_mail.gmail_ingest SET updated_at = now() - interval '2 hours' WHERE message_sha256 = encode(sha256(convert_to('gmail:{stale}', 'UTF8')), 'hex');\n"
+        script += "EXECUTE lease('news', 'q', 'acct-1', 'p');\n"
+        script += f"EXECUTE save('news', '1', '{','.join(page)}', '', 'false');\n"
+        script += "\\echo @U\nEXECUTE pending('news', '1', 'acct-1');\n"
+        res, out = psql_markers(name, script)
+        self.assertEqual(0, res.returncode, res.stderr)
+        self.assertEqual(
+            [f"news|{new}|acct-1", f"news|{released}|acct-1", f"news|{stale}|acct-1"],
+            out["U"],
+            "only what Claim Message could take survives",
+        )
+
+
 def prepares():
     d = "research-email-delivery"
     return (
         prepared("claimd", d, "Claim Delivery", ["text"] * 4)
         + prepared("sending", d, "Mark Sending", ["text"] * 3)
-        + prepared("recsend", d, "Record Send", ["text"] * 3)
+        + prepared("recsend", d, "Record Send", ["text"] * 6)
         + prepared("deferral", d, "Record Deferral", ["text"] * 3)
         + prepared("fbintent", d, "Fallback Intent", ["text"] * 2)
         + prepared("tclaim", TG, "Claim Delivery", ["text"] * 4)
@@ -1754,7 +2431,7 @@ class ConcurrentRunsSql(PgCase):
         outs = self.parallel([run_one("email", r1)] * 12)
         self.assertEqual(1, self.count(outs, "CLAIMED"))
         self.assertEqual(1, self.count(outs, "SENT"))
-        self.sql(f"EXECUTE recsend('{r1}', 'sent', '');")
+        self.sql(f"EXECUTE recsend('{r1}', 'sent', '', '', '', '1');")
         outs = self.parallel([run_one("email", r1)] * 12)
         self.assertEqual(0, self.count(outs, "CLAIMED"))
         outs = self.parallel([run_one("email", r2)] * 6 + [run_one("telegram", r2)] * 6)
@@ -1880,7 +2557,7 @@ class ConcurrentRunsSql(PgCase):
             f"EXECUTE claimd('{r}', '7', 'jobA', '{FUTURE}');\n"
             f"EXECUTE sending('{r}', '{'d' * 64}', '1');\n"
             f"{restore_template(HOLD, 'email')};\n"
-            f"\\echo @R\nEXECUTE recsend('{r}', 'sent', '');\n"
+            f"\\echo @R\nEXECUTE recsend('{r}', 'sent', '', '', '', '1');\n"
             "UPDATE research_mail.email_channel SET enabled = true;"
         )
         outs = self.parallel([run_one("email", r)] * 12)

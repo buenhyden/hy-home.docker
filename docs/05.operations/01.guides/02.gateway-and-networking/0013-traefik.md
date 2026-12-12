@@ -1,13 +1,13 @@
 ---
 title: "01-Gateway Traefik Usage Guide"
-version: "2.1.0"
+version: "2.2.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-10"
 layer: "operations"
 artifact_id: "GDE-0013"
 parent_ids:
@@ -132,7 +132,7 @@ Docker Secret 참조(`traefik_basicauth_password`,
 `HOST_LAN_BIND_IP`, `BLOG_EXPORT_RECEIVER_IP`, `OAUTH2_PROXY_PORT`는 dynamic 파일이
 `{{ env }}`로 읽으므로 값 변경은 재생성이 필요하다. 네트워크는 `edge_net`(고정
 `10.250.1.2`, `keycloak.${DEFAULT_URL}`/`auth.${DEFAULT_URL}` alias), `obs_net`,
-`experience_ingress_net`, `blog_export_net`, `redisinsight_ingress_net`이다. 고정 주소와
+`blog_export_net`, `redisinsight_ingress_net`이다. 고정 주소와
 alias는 OAuth2 Proxy·Airflow의 proxy trust 설정과 연결된다.
 설정·인증서는 읽기 전용이고 ACME state 선언은 없다. Docker socket의 읽기 전용
 mount는 Docker API를 저권한으로 만들지 않으므로 host 제어 경계로 취급한다.

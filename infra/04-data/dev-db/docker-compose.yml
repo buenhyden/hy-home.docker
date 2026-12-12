@@ -22,7 +22,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-stateful-db-med
-    image: hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1
+    image: hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1
     platform: linux/amd64
     pull_policy: build
     build:
@@ -116,7 +116,7 @@ services:
       file: ../../common-optimizations.yml
       service: template-job-med
     restart: 'no'
-    image: hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1
+    image: hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1
     container_name: dev-platform-provision
     hostname: dev-platform-provision
     group_add:
@@ -151,7 +151,7 @@ services:
       file: ../../common-optimizations.yml
       service: template-job-low
     restart: 'no'
-    image: hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1
+    image: hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1
     container_name: dev-perf-provision
     hostname: dev-perf-provision
     group_add:
@@ -180,7 +180,7 @@ services:
       file: ../../common-optimizations.yml
       service: template-job-low
     restart: 'no'
-    image: hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1
+    image: hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1
     container_name: dev-pg-monitor-provision
     hostname: dev-pg-monitor-provision
     group_add:
@@ -214,7 +214,7 @@ services:
       file: ../../common-optimizations.yml
       service: template-job-low
     restart: 'no'
-    image: hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1
+    image: hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1
     container_name: dev-pg-windows-reader-provision
     hostname: dev-pg-windows-reader-provision
     group_add:
@@ -292,7 +292,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-stateful-low
-    image: valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742
+    image: valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
     container_name: dev-valkey
     # Own reservation: peak 0.045 CPU / 3 MiB, above its template's other members;
     # peak x 1.5 with the 0.05 / 32M floor (owner decision, 2026-11-06).
