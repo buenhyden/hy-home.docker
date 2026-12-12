@@ -2785,7 +2785,7 @@ http:
       rule: Host(`app.hy.test`)
       entryPoints: [websecure]
       tls: {}
-      middlewares: [sso-protected-chain@file]
+      middlewares: [gateway-standard-chain@file, sso-errors@file, sso-auth@file]
       service: app-svc
     oauth2:
       rule: Host(`auth.hy.test`) && PathPrefix(`/oauth2`)
@@ -6080,11 +6080,10 @@ class RouteAuthContractTests(unittest.TestCase):
             ["req-rate-limit"],
             middlewares["gateway-machine-chain"]["chain"]["middlewares"],
         )
-        chains = {
-            "gateway-standard-chain@file",
-            "sso-protected-chain@file",
-            "gateway-machine-chain@file",
-        }
+        chains = {"gateway-standard-chain@file", "gateway-machine-chain@file"}
+        # TSK-0056 (owner 2026-12-12): SSO routers list the three middlewares
+        # directly; the unused sso-protected-chain wrapper is gone.
+        self.assertNotIn("sso-protected-chain", middlewares)
         unlimited = sorted(
             (src, name)
             for src, name, chain in self.routers()

@@ -1,6 +1,6 @@
 ---
 title: "D-OBS Search Observation Task"
-version: "0.5.0"
+version: "0.6.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -123,6 +123,10 @@ v19 prompt 07, reusing the accepted surface (Gateway metrics E35/E36 of TSK-0053
 
 The 03:55 run (pgBackRest 03:55:37–03:55:55, completed) logged at 03:57:52 KST: `blog-ingestion Gateway backup summary: integrity=ok reports=91 candidates=646 captures=0 reviews=0 attestations=90 exports.ready=0 exports.held=123 exports.acknowledged=585 exports.conflict=0 acknowledged=585`, integers only. The remaining D-OBS item (first natural line) is closed; the line was passed to blog-data.
 
+###### AC-0058 accepted (2026-12-12)
+
+Recheck before the decision, read only: the research alerts are live and delivered, not only loaded. `HermesResearchJobsMissing` (since 2026-12-10 01:12 UTC) and `HermesResearchNoResultToday` (since 2026-12-11 23:30 UTC) were firing in Prometheus and active in Alertmanager; the Slack integration counted 263 notifications and 0 failures of any reason. With the backup and restore drill (E20, E21), the attester units (E22, E24), the rules (E23, E26, E30) and the nightly summary (TSK-0044 D-OBS line, 2026-12-12 03:57:52), every part of AC-0058 has evidence. The owner accepted AC-0058. Side finding: `HyhomeOffsiteRepoNearFreeTier` is firing (R2 repository 7,058,000,244 bytes, +0.69 GB in 7 days, upload cap 7.5 GB); the owner chose the RUN-0021 8.5 remote `forget-prune` (TSK-0055).
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -175,6 +179,7 @@ The 03:55 run (pgBackRest 03:55:37–03:55:55, completed) logged at 03:57:52 KST
 | E31 | AC-0058 | W57 | observation | HOME, 2026-12-11 03:31–07:18 KST, read-only except one online backup into a deleted tmpfs copy | journalctl, the Gateway's `ingestion-gateway.mjs backup --config` | `journalctl -u hyhome-backup.service`; one `backup` into the container tmpfs | 0 | PASS | Backup success 03:35:54, Restic check no errors (26 snapshots), snapshot `aad7476f` with the Gateway config and Attester state; Gateway summary integrity ok, reports 91, attestations 90, exports held 123, acknowledged 585, ready 0, conflict 0 | true | - |
 | E32 | AC-0058 | W57 | automated | Branch `fix/v20-d-obs-backup-summary`; the Gateway block run in bash with a stubbed `docker` | Python 3.12 (.venv) unittest; bash | `python -m unittest tests.validation.test_service_runtime_compatibility` (RED before the change on `test_gateway_backup_keeps_only_a_sound_copy`, then GREEN); `bash -n hyhome-backup.sh`; `shellcheck` | 0 | PASS | RED: summary not logged. GREEN 27 tests: a sound copy logs `integrity=ok reports=91 exports.held=123`, a text field is never printed, failed, corrupt, empty and stopped cases keep their exit codes and log no summary, no summary file is left | true | - |
 | E33 | AC-0058 | W57 | observation | Linux .13, 2026-12-12 03:55–03:58 KST, read-only | journalctl | `journalctl --user` for `hyhome-backup`, grep `blog-ingestion Gateway backup summary` | 0 | PASS | One summary line, `integrity=ok`, integer counts only | true | - |
+| E34 | AC-0058 | W57 | observation | HOME, 2026-12-12 21:2x KST | Prometheus and Alertmanager APIs (read only) | `/api/v1/alerts`; Alertmanager `/api/v2/alerts`; `alertmanager_notifications_total` and `_failed_total` for slack | 0 | PASS | Research alerts firing and active; slack 263 sent, 0 failed | true | - |
 
 ##### Resolution Links
 
@@ -187,7 +192,7 @@ None: no earlier non-PASS row.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0048 | accept | accepted | E01,E02,E03,E04,E05,E06,E07,E08 | #criterion-decisions | @buenhyden | @buenhyden | - |
-| AC-0058 | accept | pending | E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29 | #remaining-conditions | - | @buenhyden | - |
+| AC-0058 | accept | accepted | E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E34 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 

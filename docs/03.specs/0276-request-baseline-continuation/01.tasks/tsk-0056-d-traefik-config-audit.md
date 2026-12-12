@@ -1,6 +1,6 @@
 ---
 title: "D-TRAEFIK Current Configuration Audit Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -170,7 +170,7 @@ Compose-only keys (profiles, extends, ports, volumes, healthcheck, networks, sec
 | `middleware.yml`: `oauth2-proxy-svc` URL with port validation | 1 | KEEP | Template fails on an invalid port instead of routing elsewhere | P13 | done / NOT_RUN / UNKNOWN | R-file |
 | `middleware.yml`: `sso-auth` (`address`, `maxResponseBodySize 65536`, `trustForwardHeader false`, 3 `authResponseHeaders`) | 6 | KEEP | ForwardAuth judgment below | P21 | done / NOT_RUN / UNKNOWN | R-file |
 | `middleware.yml`: `sso-errors` (`status 403`, `service`, `query`) | 3 | KEEP | Only a refused session gets the sign-in page; 401 stays 401 for machine clients | P22 | done / NOT_RUN / UNKNOWN | R-file |
-| `middleware.yml`: `sso-protected-chain` (3 members) | 3 | DEFER | No live router uses it (labels list the same three middlewares directly); only a test fixture in `test_compose_baseline_gates.py` does. Owner decides adopt or retire | P24 | done / NOT_RUN / not referenced live | R-file |
+| `middleware.yml`: `sso-protected-chain` (3 members) | 3 | CHANGE | No live router uses it (labels list the same three middlewares directly); only a test fixture in `test_compose_baseline_gates.py` does. Owner decides adopt or retire | P24 | done / NOT_RUN / not referenced live | R-file |
 | `middleware.yml`: `dashboard-auth`, `prometheus-api-auth`, `searxng-api-auth` (`usersFile`, `headerField`, `removeHeader`), `qdrant-api-auth` (`usersFile`, `removeHeader`) | 7 | KEEP | Separate credentials per machine API; SearXNG passes only the verified user name | P23 | done / NOT_RUN / UNKNOWN | R-file |
 | `middleware.yml`: `large-body` (`maxRequestBodyBytes 104857600`) | 1 | CHANGE | Referenced by no router or test; a 100 MiB buffer must not be attached by accident. Removed in source on the owner's decision (2026-12-11) | P17 | done / NOT_RUN / not referenced live | R-file |
 | `middleware.yml`: `req-rate-limit` (`average 100`, `period 1s`, `burst 200`, `sourceCriterion.ipStrategy.depth 0`) | 4 | KEEP | Per router and TCP peer; never trusts X-Forwarded-For | P18 | done / NOT_RUN / UNKNOWN | R-file |
@@ -227,6 +227,10 @@ Label total: 30 + 6 + 8 + 8 + 43 + 7 + 6 + 12 + 11 + 16 + 7 + 77 + 8 + 8 + 8 = 2
 
 Rows reviewed: 529 of 529 (source). Rows with an isolated test: 2. Rows confirmed live per leaf here: 0 (image, mounts and socket flag observed, E03). The four unset-option judgments (`trustedIPs`, timeouts, `sampleRate`, access log format) are not leaves and are outside the count.
 
+###### Owner decision and sso-protected-chain removal (2026-12-12)
+
+The owner accepted the per-leaf table and the recommendation for the three DEFER leaves: `sso-protected-chain` is removed from `middleware.yml`. No live router used it (the Prometheus, Loki, Tempo and other SSO routers list `gateway-standard-chain@file`, `sso-errors@file` and `sso-auth@file` directly); the SSO test fixture now lists the same three middlewares, and the router chain test asserts the wrapper is absent. POL-0013 R8 and its body no longer name the wrapper. The file provider watches the main checkout, so the removal is live on merge with no router change. The isolated 3.8.0 cases stay `NOT_RUN` as recorded.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -249,6 +253,7 @@ Rows reviewed: 529 of 529 (source). Rows with an isolated test: 2. Rows confirme
 | E02 | AC-0066 | W65 | automated | E01 rows and `TRAEFIK_CONFIG_ITEMS.csv` (census at `576580c09`) | Python 3.12, git | Key and value comparison; `git diff --stat 576580c09 HEAD` over the Traefik folder, root Compose and its includes | 0 | PASS | 0 keys only in census, 0 only current; 17 values differ in quote escaping only; empty diff | true | - |
 | E03 | AC-0066 | W65 | observation | Linux .13 `traefik` container, 2026-12-11 | docker | `docker inspect traefik` (image, start time, mounts, socket `RW`, read-only root, cap drop) | 0 | PASS | pinned 3.8.0 digest; started 2026-12-07 03:21 UTC; socket `RW=false`; read-only root; `CapDrop [ALL]`; `no-new-privileges` | true | - |
 | E04 | AC-0066 | W65 | review | 25 Traefik v3.8 reference pages (P01 to P25) | curl, WebFetch | Page title check against soft 404; option defaults read for entry points, retry, access log, tracing | 0 | PASS | defaults as cited in the judgments | true | - |
+| E05 | AC-0066 | W65 | automated | Branch `chore/owner-decisions-1212` | Python 3.12 (.venv) unittest, Compose validation | `RouteAuthContractTests` RED then GREEN; `test_compose_baseline_gates` (150 run, 25 skipped); `validate-docker-compose.sh` | 0 | PASS | Wrapper absent; SSO fixture direct; no live router referenced it | true | - |
 
 ##### Resolution Links
 
@@ -260,12 +265,12 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0066 | accept | pending | E01,E02,E03,E04 | #remaining-conditions | - | @buenhyden | - |
+| AC-0066 | accept | accepted | E01,E02,E03,E04,E05 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
 - Owner acceptance of the per-leaf table at `e62ce3221`.
-- Owner decision on the 7 CHANGE leaves and the 3 `sso-protected-chain` leaves.
+- Done 2026-12-12: the owner accepted the table and the CHANGE leaves; the 3 `sso-protected-chain` leaves are removed.
 - Isolated 3.8.0 tests still `NOT_RUN`: retry body above 2 MB, forged `Forwarded` header, which status the `common` line prints.
 - Live: the 2026-12-12 04:35 KST recreate and its synthetic query check (T05); `sampleRate` waits for same-load data.
 
