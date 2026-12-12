@@ -1,13 +1,13 @@
 ---
 title: "Agent Bootstrap Policy"
-version: "2.1.0"
+version: "2.2.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Agent Bootstrap Policy
   layer: agent
-updated: "2026-12-01"
+updated: "2026-12-13"
 ---
 
 # Agent Bootstrap Policy
@@ -59,7 +59,7 @@ None: this document states no exclusion.
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
 | BOOTSTRAP-R1 | Always | Required: enter through root `AGENTS.md` or `CLAUDE.md` | none | none |
-| BOOTSTRAP-R2 | Always | Required: load this policy, the matching authored `.claude/provider.md` or `.codex/provider.md` adapter and only the provider facts required from the Provider Registry | none | none |
+| BOOTSTRAP-R2 | Always | Required: load this policy, the matching authored `.claude/provider.md`, `.codex/provider.md` or `.agents/providers/antigravity/provider.md` adapter and only the provider facts required from the Provider Registry | none | none |
 | BOOTSTRAP-R3 | Always | Required: resolve only the workspace and agent governance policies, canonical role and skills needed for the request | none | none |
 | BOOTSTRAP-R4 | The request needs to find which surface owns something | Required: read `.agents/knowledge/` | none | none |
 | BOOTSTRAP-R5 | The request produces a handoff, a diff review, a commit message or a test design | Required: read `.agents/prompts/` | none | none |
@@ -75,7 +75,7 @@ None: this document states no exclusion.
 | BOOTSTRAP-R15 | Always | Forbidden: root shims or adapters defining an alternative to this load sequence | none | none |
 | BOOTSTRAP-R16 | Always | Required: keep tool-neutral rules people and agents share in `docs/00.workspace/` and agent execution rules in `.agents/governance/` | none | none |
 | BOOTSTRAP-R17 | Always | Forbidden: copying a rule into a root shim | none | none |
-| BOOTSTRAP-R18 | Always | Forbidden: naming providers under `.agents/` other than as Provider Registry translation facts and the capability matrix | none | none |
+| BOOTSTRAP-R18 | Always | Forbidden: naming providers under `.agents/` other than as Provider Registry translation facts, the capability matrix, the authored Antigravity adapter and the Registry-listed native outputs | none | none |
 | BOOTSTRAP-R19 | Always | Forbidden: Provider Registry translation facts or the capability matrix carrying policy | none | none |
 | BOOTSTRAP-R20 | Always | Forbidden: outside-docs instructions depending on an individual stage document; loading stage documents and the Task is scoped execution context only | none | none |
 | BOOTSTRAP-R21 | Always | Required: keep current agent rules in their canonical governance owner | none | none |
@@ -92,7 +92,7 @@ None: this document states no exclusion.
 | BOOTSTRAP-R32 | Always | Forbidden: the Provider Registry or Stage 99 redefining agent governance policy | none | none |
 | BOOTSTRAP-R33 | Always | Forbidden: treating generated native role/skill projections or tracked runtime controls as shared policy sources | none | none |
 | BOOTSTRAP-R34 | Always | Required: authored native provider documents own syntax and loading differences only | none | none |
-| BOOTSTRAP-R35 | Always | Forbidden: producing canonical `.agents/` content as a generated output | none | none |
+| BOOTSTRAP-R35 | Always | Forbidden: producing canonical `.agents/` content as a generated output; only the native outputs the Provider Registry lists (`.agents/hooks.json`, `.agents/rules/antigravity-workspace.md`, `.agents/agents/*.md`) are generated there, and none is canonical | none | none |
 | BOOTSTRAP-R36 | Always | Required: keep execution progress and handoff state in the current Task | none | none |
 | BOOTSTRAP-R37 | A document leaves an active stage | Required: summarize it into its current owner and delete it; the current owner holds what is kept | none | none |
 | BOOTSTRAP-R38 | Always | Required: write governance, role, skill, knowledge and prompt documents and provider guidance in English | none | none |
@@ -110,8 +110,9 @@ None: this document states no exclusion.
 <!-- core-payload-level:4 -->
 
 1. Enter through root `AGENTS.md` or `CLAUDE.md`.
-2. Load this policy, the matching authored `.claude/provider.md` or
-   `.codex/provider.md` adapter, and only the provider facts required from
+2. Load this policy, the matching authored `.claude/provider.md`,
+   `.codex/provider.md` or `.agents/providers/antigravity/provider.md` adapter,
+   and only the provider facts required from
    `.agents/governance/providers/registry.yaml`.
 3. Resolve only the workspace and agent governance policies, canonical role, and skills needed for
    the request. Read `.agents/knowledge/` when the request needs to find which
@@ -134,7 +135,8 @@ Root `AGENTS.md` and `CLAUDE.md` are entry shims: tool-neutral rules live in
 `docs/00.workspace/` (shared by people and agents) and `.agents/governance/`
 (agent execution), which both shims reach, so no rule is copied into a
 shim. Provider names appear under `.agents/` only as Provider Registry
-translation facts and the capability matrix, which carry no policy.
+translation facts, the capability matrix, the authored Antigravity adapter and
+the Registry-listed Antigravity native outputs, none of which carries policy.
 Loading governing stage documents and the current Task is scoped execution
 context, not permission for outside-docs instructions to depend on an individual
 stage document. Current agent rules live in their canonical governance owner;
@@ -166,7 +168,9 @@ permission translations, and hook/event bindings only. Stage 99 owns document
 paths and profiles. Neither namespace may redefine agent governance policy. Generated
 native role/skill projections and tracked runtime controls are consumers, never
 shared policy sources. Authored native provider documents own syntax and loading
-differences only. Canonical `.agents/` content is never a generated output.
+differences only. Canonical `.agents/` content is never a generated output;
+the Antigravity discovery files the Provider Registry lists under `.agents/`
+are generated provider projections, owned file by file and never canonical.
 Execution progress and handoff state belong to the current Task. A document that
 leaves an active stage is summarized into its current owner and deleted; the
 current owner holds what is kept. A temporary package path is never a

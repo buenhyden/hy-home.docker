@@ -1,13 +1,13 @@
 ---
 title: "Provider Capability Matrix"
-version: "2.2.0"
+version: "2.3.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Provider Capability Matrix
   layer: agent
-updated: "2026-12-01"
+updated: "2026-12-13"
 ---
 
 # Provider Capability Matrix
@@ -36,7 +36,9 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Objective
 
-Canonical agent governance supports exactly Claude and Codex. Capability
+Canonical agent governance supports exactly Claude, Codex and Antigravity.
+Antigravity is not Gemini CLI, and a model name never names a runtime
+provider. Capability
 documentation separates provider support, repository adoption, and observed
 runtime acceptance.
 
@@ -70,12 +72,12 @@ None: this document states no exclusion.
 | PROVIDER-CAPABILITY-MATRIX-R8 | Authored native `provider.md` | Forbidden: owning shared governance or model policy | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R9 | Generated native files and runtime controls | Required: hold provider configuration consuming the owners above | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R10 | Generated native files and runtime controls | Forbidden: holding independent shared authority | none | none |
-| PROVIDER-CAPABILITY-MATRIX-R11 | Role intent | Required: owned by `.agents/roles/*.md`, adapted by `.claude/agents/*.md` and `.codex/agents/*.toml` | none | none |
-| PROVIDER-CAPABILITY-MATRIX-R12 | Procedures | Required: owned by `.agents/skills/*/SKILL.md`, adapted by thin generated `.claude/skills/*/SKILL.md` and Codex canonical native skill discovery and explicit reads | none | none |
+| PROVIDER-CAPABILITY-MATRIX-R11 | Role intent | Required: owned by `.agents/roles/*.md`, adapted by `.claude/agents/*.md`, `.codex/agents/*.toml` and generated `.agents/agents/*.md` | none | none |
+| PROVIDER-CAPABILITY-MATRIX-R12 | Procedures | Required: owned by `.agents/skills/*/SKILL.md`, adapted by thin generated `.claude/skills/*/SKILL.md` and Codex and Antigravity canonical native skill discovery and explicit reads | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R13 | Explicit invocation | Required: owned by skill-local control and shared approval, adapted by Claude `disable-model-invocation: true` and Codex `agents/openai.yaml` `policy.allow_implicit_invocation: false` | none | none |
-| PROVIDER-CAPABILITY-MATRIX-R14 | Model and effort | Required: owned by the Provider Registry, adapted by native model and effort (Claude) and native model and reasoning (Codex) | none | none |
-| PROVIDER-CAPABILITY-MATRIX-R15 | Permissions | Required: owned by the role plus the Provider Registry, adapted by Claude permission mode and Codex sandbox mode | none | none |
-| PROVIDER-CAPABILITY-MATRIX-R16 | Semantic events | Required: owned by the Registry plus native hook config, adapted by the Claude and Codex adapters | none | none |
+| PROVIDER-CAPABILITY-MATRIX-R14 | Model and effort | Required: owned by the Provider Registry, adapted by native model and effort (Claude) and native model and reasoning (Codex); Antigravity agents inherit the session model | none | none |
+| PROVIDER-CAPABILITY-MATRIX-R15 | Permissions | Required: owned by the role plus the Provider Registry, adapted by Claude permission mode, Codex sandbox mode and the Antigravity documented tool-name list | none | none |
+| PROVIDER-CAPABILITY-MATRIX-R16 | Semantic events | Required: owned by the Registry plus native hook config, adapted by the Claude, Codex and Antigravity adapters | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R17 | Native skill frontmatter | Required: use `name`, `description` and nested governance `metadata` | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R18 | Native skills | Required: folder, name and stable function identity agree | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R19 | Skill discovery | Forbidden: treating discovery as invocation or approval | none | none |
@@ -96,15 +98,15 @@ None: this document states no exclusion.
 | Authored native `provider.md` | provider loading and syntax differences | shared governance or model policy |
 | Generated native files and runtime controls | provider configuration consuming the owners above | independent shared authority |
 
-| Capability | Canonical owner | Claude adapter | Codex adapter |
-| --- | --- | --- | --- |
-| Role intent | `.agents/roles/*.md` | `.claude/agents/*.md` | `.codex/agents/*.toml` |
-| Procedures | `.agents/skills/*/SKILL.md` | thin generated `.claude/skills/*/SKILL.md` | canonical native skill discovery and explicit reads |
-| Explicit invocation | skill-local control and shared approval | `disable-model-invocation: true` | `agents/openai.yaml`: `policy.allow_implicit_invocation: false` |
-| Model and effort | Provider Registry | native model and effort | native model and reasoning |
-| Permissions | role plus Provider Registry | permission mode | sandbox mode |
-| Independent reviewer read-only enforcement | Workflow execution boundary and workspace environment guidance | Claude2.1.329 restricted CLI: an instrumented child actually received Write and outside-Read native policy refusals; the separate routine fresh CLI exposes only Read/Grep/Glob with no child, writer, shell or MCP tool. That routine removes capabilities; it made no write attempt and proves no OS write denial | Codex0.169.0 TSK-0079 actual read-only-parent child proof is reusable for OS source-write refusal; writable-parent role overrides failed and remain failed |
-| Semantic events | Registry plus native hook config | Claude adapter | Codex adapter |
+| Capability | Canonical owner | Claude adapter | Codex adapter | Antigravity adapter |
+| --- | --- | --- | --- | --- |
+| Role intent | `.agents/roles/*.md` | `.claude/agents/*.md` | `.codex/agents/*.toml` | generated `.agents/agents/*.md` |
+| Procedures | `.agents/skills/*/SKILL.md` | thin generated `.claude/skills/*/SKILL.md` | canonical native skill discovery and explicit reads | canonical native skill discovery and explicit reads |
+| Explicit invocation | skill-local control and shared approval | `disable-model-invocation: true` | `agents/openai.yaml`: `policy.allow_implicit_invocation: false` | no native control; discovery is not invocation |
+| Model and effort | Provider Registry | native model and effort | native model and reasoning | `model: inherit` |
+| Permissions | role plus Provider Registry | permission mode | sandbox mode | documented tool names only; native command policy default |
+| Independent reviewer read-only enforcement (Claude and Codex only) | Workflow execution boundary and workspace environment guidance | Claude2.1.329 restricted CLI: an instrumented child actually received Write and outside-Read native policy refusals; the separate routine fresh CLI exposes only Read/Grep/Glob with no child, writer, shell or MCP tool. That routine removes capabilities; it made no write attempt and proves no OS write denial | Codex0.169.0 TSK-0079 actual read-only-parent child proof is reusable for OS source-write refusal; writable-parent role overrides failed and remain failed | not configured; NOT_RUN |
+| Semantic events | Registry plus native hook config | Claude adapter | Codex adapter | Antigravity adapter: SessionStart and PreToolUse |
 
 ###### Native Capability Status
 <!-- core-payload-level:4 -->
@@ -114,11 +116,33 @@ no repository adapter exists or the provider discards the result; unobserved,
 configured but not directly observed in a runtime. Documentation or a policy
 requirement is never a support claim, and no row copies shared policy.
 
-| Capability | Claude | Codex |
+| Capability | Claude | Codex | Antigravity |
+| --- | --- | --- | --- |
+| Native hook | supported for the PreToolUse and Stop bindings in `.claude/settings.json`; SessionEnd output is discarded, so a SessionEnd reminder is unsupported | supported through the tracked `.codex/hooks.json`; live acceptance unobserved unless a Task records it | configured: generated `.agents/hooks.json` binds SessionStart and PreToolUse only; execution unobserved |
+| Native subagent definition | supported through generated `.claude/agents/*.md`; a repository-owned execution adapter that launches them under a lease is unsupported unless a Task observes the session run | supported through generated `.codex/agents/*.toml`; the same adapter limit applies | configured through generated `.agents/agents/*.md`; discovery unobserved |
+| Native memory | unsupported by this repository: `autoMemoryEnabled: false` and no agent sets `memory:`; shared memory follows [environment constraints](environment-constraints.md#5-shared-agent-memory) | unsupported: `memories.generate_memories = false` in `.codex/config.toml`; shared memory follows the same owner | unobserved: no repository setting; shared memory follows the same owner |
+
+Codex stays configured. Its recorded observations keep their original version
+and scope; new Codex native observation is deferred because the subscription
+used for it ended.
+
+###### Antigravity Evidence Levels
+<!-- core-payload-level:4 -->
+
+Levels: documented (official documentation), configured (tracked repository
+file), observed (seen in an installed runtime), NOT_RUN (not yet attempted).
+Installed on 2026-12-13: CLI 1.5.30 and a remote IDE server 2.10.0 on Linux.
+
+| Capability | Level | Boundary |
 | --- | --- | --- |
-| Native hook | supported for the PreToolUse and Stop bindings in `.claude/settings.json`; SessionEnd output is discarded, so a SessionEnd reminder is unsupported | supported through the tracked `.codex/hooks.json`; live acceptance unobserved unless a Task records it |
-| Native subagent definition | supported through generated `.claude/agents/*.md`; a repository-owned execution adapter that launches them under a lease is unsupported unless a Task observes the session run | supported through generated `.codex/agents/*.toml`; the same adapter limit applies |
-| Native memory | unsupported by this repository: `autoMemoryEnabled: false` and no agent sets `memory:`; shared memory follows [environment constraints](environment-constraints.md#5-shared-agent-memory) | unsupported: `memories.generate_memories = false` in `.codex/config.toml`; shared memory follows the same owner |
+| Root `AGENTS.md` and `always_on` route rule | configured; loading NOT_RUN | a folder `AGENTS.md` below the workspace folder is documented as not loaded, so the rule names each folder guide |
+| Role projections `.agents/agents/*.md` | configured; discovery NOT_RUN | tool names limited to documented `read_file`, `edit_file`, `write_file`, `run_command` |
+| SessionStart intake | configured; execution NOT_RUN | context arrives as one `injectSteps` message; shown-to-user is not observed |
+| PreToolUse admission | configured; deny effect NOT_RUN | any guard denial or failure is `deny`; no `auto_approve` or `permissionOverrides` |
+| Request observation | unsupported | PreInvocation is not registered and is never a new request; with no observed request the brief guard denies every covered edit, so Antigravity writes stay blocked until a transcript-bound observation exists |
+| Hook timeout, crash and malformed output | documented default 30 s timeout; fail mode NOT_RUN | no fail-closed claim without an installed observation |
+| Terminal sandbox (`--sandbox`) | documented; NOT_RUN | terminal isolation is not extended to file tools, MCP or hooks |
+| Session capture | unsupported | not connected for Antigravity |
 
 The selected review route and the configured role are distinct capability
 facts. Authored provider adapters own native syntax; the workspace environment
@@ -196,6 +220,7 @@ Changes land in place with Task evidence; related documents:
 - [Agentic policy](agentic.md)
 - [Claude adapter](../../.claude/provider.md)
 - [Codex adapter](../../.codex/provider.md)
+- [Antigravity adapter](../providers/antigravity/provider.md)
 
 ## 적용과 확인
 
