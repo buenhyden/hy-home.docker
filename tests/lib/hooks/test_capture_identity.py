@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import json
+import os
 import sqlite3
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
+from scripts.lib.hooks import antigravity_hook as adapter
 from scripts.lib.hooks import session_capture as capture
+
+ROOT = Path(__file__).resolve().parents[3]
 
 # The version 4 tables, as the code before occurrence identity created them.
 V4_EVENTS = (
@@ -170,6 +176,126 @@ class OccurrenceIdentityTests(unittest.TestCase):
             return connection.execute("PRAGMA user_version").fetchone()[0]
         finally:
             connection.close()
+
+
+def antigravity(event: str, paths: list[str], **fields) -> dict:
+    """A recorded-shape native payload (AGY004 field names), never a real one."""
+    return {
+        "conversationId": "c0ffee00-0000-4000-8000-000000000002",
+        "workspacePaths": paths,
+        "transcriptPath": "/nonexistent/agy-transcript.jsonl",
+        "modelName": "fixture-model",
+        "lastUserInput": "please do the fixture thing",
+        "hookEventName": event,
+        "cwd": str(ROOT),
+        **fields,
+    }
+
+
+def tool_call(paths: list[str], call_id: str = "toolu_9") -> dict:
+    call = {"id": call_id, "name": "read_file", "args": {"AbsolutePath": "README.md"}}
+    return antigravity("PreToolUse", paths, toolCall=call)
+
+
+class AntigravityEnvelopeTests(unittest.TestCase):
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.base = Path(temporary.name)
+        self.directory = self.base / ".workspace-capture"
+
+    def envelope(self, payload: dict) -> dict:
+        return adapter.to_envelope(payload["hookEventName"], json.dumps(payload))
+
+    def test_fields_are_mapped_and_the_workspace_is_matched_not_first(self) -> None:
+        other = str(self.base)
+        envelope = self.envelope(tool_call([other, str(ROOT)]))
+        self.assertEqual(str(ROOT.resolve()), envelope["workspace_root"])
+        self.assertEqual("c0ffee00-0000-4000-8000-000000000002", envelope["session_id"])
+        self.assertEqual("toolu_9", envelope["tool_use_id"])
+        self.assertEqual("fixture-model", envelope["model"])
+        self.assertEqual("PreToolUse", envelope["native_event"])
+        self.assertEqual("please do the fixture thing", envelope["last_user_input"])
+        self.assertIsNone(envelope["provider_surface"])
+        self.assertIsNone(self.envelope(tool_call([other]))["workspace_root"])
+
+    def store(self, payload: dict) -> str | None:
+        return capture.enqueue(
+            payload["hookEventName"],
+            self.envelope(payload),
+            "antigravity",
+            self.directory,
+            "workspace",
+        )
+
+    def test_a_tool_call_is_captured_as_metadata_with_unobserved_fields(self) -> None:
+        first = self.store(tool_call([str(ROOT)]))
+        self.assertEqual(first, self.store(tool_call([str(ROOT)])))  # retransmitted
+        self.assertNotEqual(first, self.store(tool_call([str(ROOT)], "toolu_10")))
+        connection = capture.connect(self.directory)
+        try:
+            row = dict(
+                connection.execute(
+                    "SELECT * FROM events WHERE event_id=?", (first,)
+                ).fetchone()
+            )
+        finally:
+            connection.close()
+        self.assertEqual(
+            ("antigravity", "PreToolUse", "PreToolUse", "Read", "native:toolu_9"),
+            (
+                row["provider"],
+                row["event_kind"],
+                row["native_kind"],
+                row["tool_name"],
+                row["occurrence_id"],
+            ),
+        )
+        self.assertEqual("fixture-model", row["model_name"])
+        self.assertIsNone(row["provider_version"])  # a model is not a version
+        self.assertIsNone(row["provider_surface"])
+        self.assertIsNone(row["prompt"])
+        self.assertNotIn("fixture thing", json.dumps(row))  # lastUserInput unkept
+        self.assertNotIn("README", json.dumps(row))  # no tool arguments
+        observed = json.loads(row["field_observations"])
+        self.assertEqual(set(capture.OBSERVED_FIELDS), set(observed))
+        for name in ("agent_id", "exit_code", "outcome", "provider_surface"):
+            self.assertEqual("unobserved", observed[name]["status"])
+        self.assertEqual("observed", observed["model_name"]["status"])
+
+    def test_another_workspace_and_unregistered_events_are_not_captured(self):
+        self.assertIsNone(self.store(tool_call([str(self.base)])))
+        self.assertIsNone(
+            capture.enqueue(
+                "PreToolUse",
+                {"session_id": "s1", "tool_use_id": "t"},
+                "claude",
+                self.directory,
+                "workspace",
+            )
+        )
+        self.assertFalse((self.directory / capture.STORE_NAME).exists())
+
+    def test_the_dispatcher_delivers_session_start_to_capture(self) -> None:
+        env = {
+            "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+            "HY_HOME_HOOK_PROVIDER": "antigravity",
+            "XDG_STATE_HOME": str(self.base / "state"),
+            "HY_HOME_CAPTURE_DIR": str(self.directory),
+        }
+        subprocess.run(
+            ["bash", str(ROOT / "scripts/hooks/agent-event-hook.sh"), "SessionStart"],
+            input=json.dumps(antigravity("SessionStart", [str(ROOT)])),
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+            env=env,
+            timeout=60,
+            check=True,
+        )
+        status = capture.status(self.directory)
+        self.assertEqual(1, status["events"])
+        self.assertEqual("antigravity", status["sessions"][0]["provider"])
 
 
 if __name__ == "__main__":

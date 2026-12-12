@@ -4,7 +4,11 @@
 handlers run and `native` after them. Only `SessionStart` and `PreToolUse` are
 registered. The native fields are `conversationId`, `cwd`, `hookEventName`,
 `transcriptPath` and, for `PreToolUse`, `toolCall.id`, `toolCall.name` and
-`toolCall.args`. A Gemini CLI payload (`hook_event_name`, `tool_name`,
+`toolCall.args`. For session capture `modelName` becomes the event's model,
+`lastUserInput` is mapped but never stored, and `workspacePaths` names this
+workspace only when one entry resolves to the canonical Git root of `cwd`;
+the first entry is never taken by default. The surface, parent conversation
+and any tool result stay null (unobserved). A Gemini CLI payload (`hook_event_name`, `tool_name`,
 `BeforeTool`) is a different product's form and is refused.
 
 `PreToolUse` answers `deny` when any guard denies, cannot run or cannot read
@@ -127,6 +131,26 @@ def _tool(name: str, args: dict) -> tuple[str, dict]:
     raise NativePayloadError(f"Antigravity tool {name} is not recognised")
 
 
+def git_root(path: str) -> Path | None:
+    """The canonical root of the Git checkout holding `path`, or None."""
+    current = Path(os.path.realpath(path))
+    for candidate in (current, *current.parents):
+        if (candidate / ".git").exists():
+            return candidate
+    return None
+
+
+def workspace_root(paths: object, cwd: str) -> str | None:
+    """The `workspacePaths` entry that is the canonical Git root of `cwd`."""
+    root = git_root(cwd)
+    if root is None or not isinstance(paths, list):
+        return None
+    for entry in paths:
+        if isinstance(entry, str) and entry and Path(os.path.realpath(entry)) == root:
+            return str(root)
+    return None
+
+
 def to_envelope(event: str, raw: str) -> dict[str, object]:
     """Validate a native payload and map it to the shared dispatcher envelope."""
     if event not in EVENTS:
@@ -149,6 +173,15 @@ def to_envelope(event: str, raw: str) -> dict[str, object]:
     }
     if isinstance(data.get("transcriptPath"), str):
         envelope["transcript_path"] = data["transcriptPath"]
+    # Capture fields: the observed model, the matched workspace, the native
+    # event name. Version, surface and parent are not in the payload.
+    envelope["native_event"] = event
+    envelope["provider_surface"] = None
+    envelope["workspace_root"] = workspace_root(data.get("workspacePaths"), cwd)
+    if isinstance(data.get("modelName"), str) and data["modelName"]:
+        envelope["model"] = data["modelName"]
+    if isinstance(data.get("lastUserInput"), str):
+        envelope["last_user_input"] = data["lastUserInput"]
     if event == "PreToolUse":
         call = data.get("toolCall")
         if not isinstance(call, dict) or not isinstance(call.get("args"), dict):
