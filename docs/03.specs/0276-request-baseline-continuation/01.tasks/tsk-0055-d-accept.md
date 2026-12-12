@@ -1,6 +1,6 @@
 ---
 title: "D-ACCEPT Final Docker Acceptance Task"
-version: "0.6.0"
+version: "0.7.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -155,6 +155,10 @@ Changes since the interim table; rows not named here are unchanged.
 | D-CLIENT, D-DELIVERY | Cause found: the 2026-12-12 06:40, 07:00 and 07:20 runs stopped in generation on the model provider's 429 (blog-data block), so nothing reached server A (`NOT_SUBMITTED`). Hermes's webhook token is valid: a token-bearing empty POST from server B at 13:31:12 KST got 400 after the n8n recreate, with Gateway reports unchanged at 91. Two token-less 403 POSTs from B at 00:13 and 05:30 KST remain unattributed |
 | G-GMAIL | Gateway `mail` image: the owner approved deployment "as soon as ready"; waiting for blog-data's exact commit, isolated test, cursor guidance and rollback compatibility |
 
+###### Codex on hold (2026-12-12)
+
+D-AGENT: the owner ended the Codex subscription. Of the twelve direct rows, six pass (Linux Claude Code, Linux Codex), three Windows Codex rows are DEFERRED by the owner, and three Windows Claude Code rows remain open; the four n8n rows stay deferred.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -178,6 +182,7 @@ Changes since the interim table; rows not named here are unchanged.
 | E04 | AC-0065 | W64 | observation | Linux .13, 2026-12-12 09:1x KST | Task records | Reconciled TSK-0041, 0042, 0044, 0046, 0047, 0048 and 0054 against the interim table | 0 | PASS | Acceptance update table; open items keep their owners | true | - |
 | E05 | AC-0065 | W64 | observation | Linux .13, 2026-12-12 13:0x KST | Task records | Reconciled TSK-0042 and TSK-0046 after the n8n acceptance | 0 | PASS | Update table; open items keep their owners | true | - |
 | E06 | AC-0065 | W64 | observation | Linux .13 and Windows .22, 2026-12-12 13:1x–13:4x KST | gate and Traefik logs, Gateway read-only | Codex rows; token-bearing webhook test from B; Gateway count | 0 | PASS | Update table; open items keep their owners | true | - |
+| E07 | AC-0065 | W64 | observation | Owner decision in this session, 2026-12-12 KST | Task records | Reconciled TSK-0048 | 0 | PASS | Codex held; D-AGENT open rows reduced to three Windows Claude Code rows | true | - |
 
 ##### Resolution Links
 
