@@ -338,5 +338,57 @@ class RepositoryTests(unittest.TestCase):
         )
 
 
+class DurableReferenceDirectionTests(unittest.TestCase):
+    """A02B check d: durable owners cite neither Stage 02 nor Stage 98 records."""
+
+    ARCHIVED = "docs/98.archive/00.workspace/03.process/retired-flow.md"
+    ARCHITECTURE = "docs/02.architecture/01.descriptions/0001-gateway-architecture.md"
+    SOURCES = (
+        "docs/00.workspace/03.process/documentation-protocol.md",
+        "docs/05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md",
+        ".agents/governance/bootstrap.md",
+    )
+
+    def test_durable_sources_cannot_cite_architecture_or_archive(self) -> None:
+        for source in self.SOURCES:
+            for target in (self.ARCHITECTURE, self.ARCHIVED):
+                with self.subTest(source=source, target=target):
+                    self.assertEqual("REF-001", rd.decide(source, target, None))
+
+    def test_archive_navigation_and_non_durable_sources_stay_allowed(self) -> None:
+        self.assertIsNone(
+            rd.decide("docs/00.workspace/README.md", "docs/98.archive/README.md", None)
+        )
+        self.assertIsNone(
+            rd.decide("docs/90.references/01.research/README.md", self.ARCHIVED, None)
+        )
+        self.assertIsNone(rd.decide("docs/98.archive/README.md", self.ARCHIVED, None))
+
+    def test_the_direction_gate_reports_an_archive_citation(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            contracts = root / "docs/99.templates/01.contracts"
+            contracts.mkdir(parents=True)
+            shutil.copy(ROOT / rd.CONTRACT_PATH, contracts / "reference-contract.json")
+            (root / rd.ADOPTION_PATH).write_text(
+                json.dumps(
+                    {
+                        "contract_version": "1.0.0",
+                        "phase": "precutover",
+                        "pending_disposition": [],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            source = node(self.SOURCES[0], "cites the archive")
+            errors, pending = rd.evaluate(
+                root, [source], [link(self.SOURCES[0], self.ARCHIVED)], baseline=[]
+            )
+        self.assertEqual(
+            ["reference-direction-ref-001"], [code for _, code, _ in errors]
+        )
+        self.assertEqual([], pending)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
 ---
 title: "Architecture"
-version: "2.1.0"
+version: "2.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -134,8 +134,11 @@ docs/02.architecture/
 
 1. 상위 [Product Requirements](../01.requirements/README.md)를 확인한다.
 2. 새 설명은
-   [`description.template.md`](../99.templates/02.templates/02.architecture/description.template.md)를 사용한다.
-3. 새 결정은 [`decision.template.md`](../99.templates/02.templates/02.architecture/decision.template.md)를 사용한다.
+   [`product-architecture-description.template.md`](../99.templates/02.templates/02.architecture/product-architecture-description.template.md)를 사용하고
+   `prod-ad-####-<slug>.md` 경로와 `PROD-AD-####` 식별자를 쓴다.
+3. 새 결정은 [`product-architecture-decision.template.md`](../99.templates/02.templates/02.architecture/product-architecture-decision.template.md)를 사용하고
+   `prod-adr-####-<slug>.md` 경로와 `PROD-ADR-####` 식별자를 쓴다. 기존 문서는 P17까지
+   현재 경로와 식별자를 유지한다.
 4. Description은 실제 상위 요구사항, ADR은 실제 Description을
    `parent_ids`로 연결한다.
 5. 구현과 운영 사실은 해당 Spec과 Operations 문서에서 확인하고 확인되지

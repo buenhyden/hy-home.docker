@@ -135,6 +135,35 @@ PRE_SEMVER_WIDENING_COMMIT = "57d327f12"
 
 
 class DocumentRegistryTests(unittest.TestCase):
+    def test_a02b_routes_use_the_nnnn_names_and_resolve_shared_folders(self) -> None:
+        # Owner naming rule: NNNN-kebab-case; a frozen pre-P17 document keeps
+        # its legacy profile, any other path takes the current profile, and a
+        # literal file name beats the generic {slug} route of its folder.
+        registry = load_registry()
+        frozen = registry.common["folder_identity_contract"]["pre_p17_exceptions"]
+        listed = next(
+            path for path in frozen if path.startswith("docs/02.architecture/02.")
+        )
+        self.assertEqual("adr", classify_path(listed, registry))
+        cases = {
+            "docs/02.architecture/02.decisions/0901-new-choice.md": (
+                "product-architecture-decision"
+            ),
+            "docs/02.architecture/01.descriptions/0901-new-view.md": (
+                "product-architecture-description"
+            ),
+            "docs/00.workspace/03.process/0001-flow.md": "ws-process-policy",
+            "docs/00.workspace/01.project/0001-identity.md": "ws-project-doc",
+            "docs/00.workspace/01.project/0002-glossary.md": "ws-glossary",
+        }
+        for path, profile in cases.items():
+            with self.subTest(path=path):
+                self.assertEqual(profile, classify_path(path, registry))
+        for profile in cases.values():
+            self.assertNotRegex(
+                registry.profiles[profile]["path_pattern"], r"/(ws|prod)-[a-z]+-"
+            )
+
     def test_section_forms_bind_each_common_heading_to_its_profile_form(
         self,
     ) -> None:
@@ -1615,11 +1644,9 @@ class DocumentRegistryTests(unittest.TestCase):
             )
 
     def test_retired_archive_vocabulary_is_rejected(self) -> None:
-        # Stage 98 holds no bodies, so nothing writes or reads these keys.
+        # The pre-A02B archive scheme's keys stay retired.
         retired = (
             "archived_from",
-            "archived_at",
-            "archive_reason",
             "archive_disposition",
             "archived_commit",
             "archived_blob",
@@ -1627,11 +1654,23 @@ class DocumentRegistryTests(unittest.TestCase):
         for key in retired:
             with self.subTest(key=key):
                 # A valid value proves the key itself is rejected.
-                value = "2026-01-01T00:00:00Z" if key == "archived_at" else "x"
-                self.assertNotEqual((), validate_frontmatter({key: value}))
+                self.assertNotEqual((), validate_frontmatter({key: "x"}))
         raw = json.loads(DEFAULT_REGISTRY.read_text(encoding="utf-8"))
         self.assertNotIn("archive_source_prefixes", raw["common"])
         self.assertFalse(set(retired) & set(raw["common"]["frontmatter_order"]))
+        # A02B: a deprecated durable record in Stage 98 carries archived_at
+        # (a date) and archive_reason again; superseded_by already exists.
+        self.assertEqual(
+            (),
+            validate_frontmatter(
+                {"archived_at": "2026-12-13", "archive_reason": "Audit basis"}
+            ),
+        )
+        self.assertNotEqual((), validate_frontmatter({"archived_at": "x"}))
+        self.assertEqual(
+            ["archived_at", "archive_reason", "superseded_by"],
+            raw["common"]["archive_record_contract"]["required_frontmatter"],
+        )
 
     def test_archive_authorization_schema_requires_scoped_explicit_approval(
         self,
@@ -3475,6 +3514,18 @@ class DocumentRegistryTests(unittest.TestCase):
                     }
                 )
                 path = pathlib.Path(destination or render(str(profile["path_pattern"])))
+                folder_contract = registry.common["folder_identity_contract"]
+                if profile_id in folder_contract["pre_p17_profiles"]:
+                    # A02B: a frozen pre-P17 profile accepts only its listed
+                    # documents, so a listed one stands in for a new path.
+                    path = pathlib.Path(
+                        next(
+                            item
+                            for item in folder_contract["pre_p17_exceptions"]
+                            if classify_path(item, registry) == profile_id
+                            and "/0001-" in item
+                        )
+                    )
                 record = Record(
                     path,
                     metadata_values,

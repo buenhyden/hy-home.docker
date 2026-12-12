@@ -1,6 +1,6 @@
 ---
 title: "Architecture Descriptions"
-version: "2.1.0"
+version: "2.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -182,7 +182,7 @@ C4와 arc42의 비례적 적용 원칙과 diagram 품질 기준은
 <!-- core-payload-level:4 -->
 
 - [에이전트 작업 규칙](../AGENTS.md)
-- [Architecture Description Template](../../99.templates/02.templates/02.architecture/description.template.md)
+- [Product Architecture Description Template](../../99.templates/02.templates/02.architecture/product-architecture-description.template.md)
 - [문서 작성 계약](../../00.workspace/03.process/documentation-protocol.md#readme-and-agentsmd): README와 AGENTS.md의 역할 구분
 - [README 템플릿](../../99.templates/02.templates/93.common/readme-stage.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
 
@@ -194,7 +194,8 @@ C4와 arc42의 비례적 적용 원칙과 diagram 품질 기준은
 1. 상위 [Requirement Package](../../01.requirements/README.md)를 확인한다.
 2. 같은 system, tier 또는 concern을 설명하는 문서가 있는지 확인한다.
 3. 새 문서는
-   [`description.template.md`](../../99.templates/02.templates/02.architecture/description.template.md)를 사용한다.
+   [`product-architecture-description.template.md`](../../99.templates/02.templates/02.architecture/product-architecture-description.template.md)를 사용하고
+   `PROD-AD-####` 식별자를 쓴다.
 4. 현재 구현과 저장소 사실만 설명하고 확인되지 않은 runtime 구조를 만들지
    않는다.
 5. material choice는 [ADR](../02.decisions/README.md)에 기록한다.

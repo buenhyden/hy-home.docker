@@ -6,6 +6,7 @@ import pathlib
 import subprocess
 import tempfile
 import unittest
+from typing import ClassVar
 from unittest import mock
 
 from scripts.lib.document_governance.metadata_validator import (
@@ -564,6 +565,230 @@ class FourDigitDocumentIdentityTests(unittest.TestCase):
             self.assertTrue(_write_or_check_output(output, "current\n", True))
             self.assertFalse(_write_or_check_output(output, "stale\n", True))
             self.assertEqual("current\n", output.read_text(encoding="utf-8"))
+
+
+class _A02bRegistryCase(unittest.TestCase):
+    """A02B checks run through the metadata validator's validate_record."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        from tests.lib.document_governance.metadata._support import (
+            current_profiles,
+            metadata,
+        )
+
+        cls.metadata = metadata
+        cls.profiles = current_profiles()
+        cls.registry = cls.profiles["_registry"]
+
+    def codes(self, path: str, values: dict[str, object]) -> list[str]:
+        record = self.metadata.Record(
+            pathlib.Path(path),
+            values,
+            self.metadata.infer_artifact_type(pathlib.Path(path), self.profiles),
+            frontmatter_present=True,
+        )
+        return [
+            item.code
+            for item in self.metadata.validate_record(record, self.profiles, {})
+        ]
+
+
+class FolderIdentityPrefixTests(_A02bRegistryCase):
+    """A02B check a: a folder issues one artifact_id prefix."""
+
+    NEW_DOCUMENTS: ClassVar[dict[str, str]] = {
+        "ws-project-doc": "docs/00.workspace/01.project/0001-identity.md",
+        "ws-glossary": "docs/00.workspace/01.project/0002-glossary.md",
+        "ws-architecture-description": (
+            "docs/00.workspace/02.architecture/01.descriptions/0001-control.md"
+        ),
+        "ws-architecture-decision": (
+            "docs/00.workspace/02.architecture/02.decisions/0001-choice.md"
+        ),
+        "ws-process-policy": "docs/00.workspace/03.process/0001-flow.md",
+        "ws-quality-standard": "docs/00.workspace/04.quality/0001-gates.md",
+        "ws-environment-spec": "docs/00.workspace/05.environment/0001-host.md",
+        "ws-maintenance-guide": "docs/00.workspace/06.maintenance/0001-ttl.md",
+        "product-architecture-description": (
+            "docs/02.architecture/01.descriptions/0001-gateway.md"
+        ),
+        "product-architecture-decision": (
+            "docs/02.architecture/02.decisions/0001-engine.md"
+        ),
+    }
+
+    def test_a_new_document_with_a_foreign_prefix_is_rejected(self) -> None:
+        from scripts.lib.document_governance.registry import folder_identity_findings
+
+        for path, artifact_id in (
+            ("docs/00.workspace/04.quality/0001-gates.md", "WS-PRC-0001"),
+            ("docs/00.workspace/04.quality/new-gates.md", None),
+            (
+                "docs/00.workspace/02.architecture/02.decisions/0001-x.md",
+                "WS-AD-0001",
+            ),
+            # A legacy-shaped identity is no pass for an unlisted new file.
+            ("docs/02.architecture/01.descriptions/0099-new.md", "AD-0099"),
+            ("docs/02.architecture/02.decisions/0001-x.md", "PROD-AD-0001"),
+        ):
+            values = {} if artifact_id is None else {"artifact_id": artifact_id}
+            with self.subTest(path=path):
+                self.assertEqual(
+                    ["artifact-id-folder-prefix"],
+                    [
+                        code
+                        for code, _ in folder_identity_findings(
+                            path, values, self.registry
+                        )
+                    ],
+                )
+                self.assertIn("artifact-id-folder-prefix", self.codes(path, values))
+
+    def test_the_folder_prefix_passes(self) -> None:
+        import re
+
+        from scripts.lib.document_governance.registry import (
+            classify_path,
+            folder_identity_findings,
+        )
+
+        folders = self.registry.common["folder_identity_contract"]["folders"]
+        for profile_id, path in self.NEW_DOCUMENTS.items():
+            folder = max((item for item in folders if path.startswith(item)), key=len)
+            artifact_id = folders[folder] + re.findall(r"[0-9]{4}", path)[-1]
+            with self.subTest(profile=profile_id):
+                self.assertEqual(profile_id, classify_path(path, self.registry))
+                self.assertEqual(
+                    [],
+                    folder_identity_findings(
+                        path, {"artifact_id": artifact_id}, self.registry
+                    ),
+                )
+                self.assertNotIn(
+                    "artifact-id-folder-prefix",
+                    self.codes(path, {"artifact_id": artifact_id}),
+                )
+
+    def test_each_folder_prefix_owns_an_allocated_identity_space(self) -> None:
+        from scripts.lib.document_governance.identity_history import (
+            HISTORICAL_ID_PATTERN,
+            IDENTITY_PREFIX_SPACES,
+            _record,
+        )
+
+        folders = self.registry.common["folder_identity_contract"]["folders"]
+        spaces = {
+            space.prefix: name for name, space in self.registry.identity_spaces.items()
+        }
+        tracked = {prefix: space for prefix, space, _ in IDENTITY_PREFIX_SPACES}
+        # The Stage 02 folders sit inside the Git-history scan roots; the
+        # other workspace folders' prefixes are recognized but not scanned.
+        for prefix in folders.values():
+            identifier = f"{prefix}0007"
+            self.assertEqual(
+                [identifier],
+                [m.group(0) for m in HISTORICAL_ID_PATTERN.finditer(identifier)],
+            )
+            if prefix not in tracked:
+                continue
+            collected: dict[str, set[int]] = {}
+            _record(identifier, collected)
+            with self.subTest(prefix=prefix):
+                self.assertEqual(spaces[prefix], tracked[prefix])
+                self.assertEqual({spaces[prefix]: {7}}, collected)
+        self.assertLessEqual(
+            {"WS-AD-", "WS-ADR-", "PROD-AD-", "PROD-ADR-"}, set(tracked)
+        )
+
+    def test_pre_p17_documents_are_an_enumerated_exception(self) -> None:
+        from scripts.lib.document_governance.registry import folder_identity_findings
+
+        exceptions = self.registry.common["folder_identity_contract"][
+            "pre_p17_exceptions"
+        ]
+        self.assertIn("docs/00.workspace/04.quality/quality-standards.md", exceptions)
+        self.assertIn(
+            "docs/02.architecture/01.descriptions/0001-gateway-architecture.md",
+            exceptions,
+        )
+        self.assertEqual(sorted(exceptions), list(exceptions))
+        for path in exceptions:
+            with self.subTest(path=path):
+                self.assertTrue((ROOT / path).is_file(), "names real files only")
+                self.assertEqual([], folder_identity_findings(path, {}, self.registry))
+        # Navigation files carry no identity and are not exceptions.
+        self.assertEqual(
+            [],
+            folder_identity_findings(
+                "docs/02.architecture/01.descriptions/README.md", {}, self.registry
+            ),
+        )
+
+
+class ArchiveRecordTests(_A02bRegistryCase):
+    """A02B check c: a Stage 98 record carries the archive fields."""
+
+    PATH = "docs/98.archive/00.workspace/03.process/retired-flow.md"
+    VALID: ClassVar[dict[str, object]] = {
+        "title": "Retired flow",
+        "version": "1.0.0",
+        "type": "governance/policy",
+        "status": "retired",
+        "owner": "@buenhyden",
+        "updated": "2026-12-13",
+        "archived_at": "2026-12-13",
+        "archive_reason": "Security audit basis for the replaced approval flow.",
+        "superseded_by": "none",
+    }
+
+    def findings(self, path: str, values: dict[str, object] | None) -> list[str]:
+        from scripts.lib.document_governance.registry import archive_record_findings
+
+        return [
+            code for code, _ in archive_record_findings(path, values, self.registry)
+        ]
+
+    def test_a_complete_deprecated_record_passes(self) -> None:
+        self.assertEqual([], self.findings(self.PATH, self.VALID))
+        self.assertEqual([], self.findings("docs/98.archive/README.md", {}))
+        codes = self.codes(self.PATH, dict(self.VALID))
+        self.assertNotIn("archive-metadata-missing", codes)
+        self.assertNotIn("archive-lifecycle-invalid", codes)
+
+    def test_each_missing_archive_field_is_rejected(self) -> None:
+        for key in ("archived_at", "archive_reason", "superseded_by"):
+            values = {k: v for k, v in self.VALID.items() if k != key}
+            with self.subTest(key=key):
+                self.assertEqual(
+                    ["archive-metadata-missing"], self.findings(self.PATH, values)
+                )
+                self.assertIn("archive-metadata-missing", self.codes(self.PATH, values))
+
+    def test_a_current_lifecycle_is_rejected(self) -> None:
+        for status in ("active", "draft", "invented"):
+            values = {**self.VALID, "status": status}
+            with self.subTest(status=status):
+                self.assertEqual(
+                    ["archive-lifecycle-invalid"], self.findings(self.PATH, values)
+                )
+                self.assertIn(
+                    "archive-lifecycle-invalid", self.codes(self.PATH, values)
+                )
+
+    def test_stage_02_03_material_is_never_archived(self) -> None:
+        self.assertEqual(
+            ["archive-forbidden-material"],
+            self.findings(
+                "docs/98.archive/superseded/03.specs/0245-x/spec.md", self.VALID
+            ),
+        )
+        self.assertEqual(
+            ["archive-forbidden-material"],
+            self.findings(
+                self.PATH, {**self.VALID, "type": "sdlc/architecture-decision"}
+            ),
+        )
 
 
 if __name__ == "__main__":

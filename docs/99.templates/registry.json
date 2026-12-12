@@ -43,9 +43,12 @@
       "layer",
       "artifact_id",
       "parent_ids",
+      "target_persistent_owner",
       "implementation_services",
       "supersedes",
       "superseded_by",
+      "archived_at",
+      "archive_reason",
       "created",
       "observed_at",
       "completed_at",
@@ -131,7 +134,8 @@
       "occurred_at": "{{OCCURRED_AT}}",
       "review_cycle": "{{REVIEW_CYCLE}}",
       "next_review_at": "{{NEXT_REVIEW_AT}}",
-      "document_subject": "{{DOCUMENT_SUBJECT}}"
+      "document_subject": "{{DOCUMENT_SUBJECT}}",
+      "target_persistent_owner": "{{TARGET_PERSISTENT_OWNER}}"
     },
     "template_required_placeholders": [
       "title",
@@ -581,7 +585,35 @@
         "workspace-maintenance": [
           "superseded",
           "retired"
-        ]
+        ],
+        "ws-project-doc": [
+          "superseded",
+          "retired"
+        ],
+        "ws-glossary": [
+          "superseded",
+          "retired"
+        ],
+        "ws-architecture-description": [],
+        "ws-architecture-decision": [],
+        "ws-process-policy": [
+          "superseded",
+          "retired"
+        ],
+        "ws-quality-standard": [
+          "superseded",
+          "retired"
+        ],
+        "ws-environment-spec": [
+          "superseded",
+          "retired"
+        ],
+        "ws-maintenance-guide": [
+          "superseded",
+          "retired"
+        ],
+        "product-architecture-description": [],
+        "product-architecture-decision": []
       }
     },
     "incident_closure": {
@@ -1100,6 +1132,31 @@
         "consumers": [
           "scripts/lib/document_governance/template_definition.py"
         ]
+      },
+      "target_persistent_owner": {
+        "meaning": "Durable document path a temporary product architecture document's knowledge moves to before P17.",
+        "writer": "document author",
+        "consumers": [
+          "scripts/lib/document_governance/registry.py"
+        ]
+      },
+      "archived_at": {
+        "meaning": "Date a deprecated durable document was moved into docs/98.archive.",
+        "writer": "document author",
+        "consumers": [
+          "scripts/lib/document_governance/registry.py",
+          "scripts/lib/document_governance/metadata/lifecycle.py",
+          "scripts/lib/document_governance/lifecycle/occupancy.py"
+        ]
+      },
+      "archive_reason": {
+        "meaning": "Audit or security reason a deprecated durable document is kept in docs/98.archive.",
+        "writer": "document author",
+        "consumers": [
+          "scripts/lib/document_governance/registry.py",
+          "scripts/lib/document_governance/metadata/lifecycle.py",
+          "scripts/lib/document_governance/lifecycle/occupancy.py"
+        ]
       }
     },
     "table_column_definitions": {
@@ -1214,6 +1271,26 @@
       "Action": {
         "meaning": "One corrective action.",
         "data_type": "string"
+      },
+      "Rule ID": {
+        "meaning": "Stable identifier of one normative rule row.",
+        "data_type": "string"
+      },
+      "Condition": {
+        "meaning": "When the rule applies.",
+        "data_type": "string"
+      },
+      "Requirement": {
+        "meaning": "What the rule requires or forbids.",
+        "data_type": "string"
+      },
+      "Enforcement": {
+        "meaning": "Check, gate or review that enforces the rule, or none.",
+        "data_type": "string"
+      },
+      "Context": {
+        "meaning": "Where and how a local term is used.",
+        "data_type": "string"
       }
     },
     "profile_exception_definitions": {
@@ -1271,15 +1348,23 @@
       "reference/category-readme": "Task status maintained by hand on its own.",
       "reference/data-pack": "Execution state or approval copied from another document, or an unobserved behavior described as complete.",
       "reference/research-pack": "Execution state or approval copied from another document, or an unobserved behavior described as complete.",
-      "sdlc/architecture-decision": "`accepted` presented as implementation or acceptance being complete.",
-      "sdlc/architecture-description": "A past execution log presented as the current structure.",
       "sdlc/plan": "A manual copy of actual work status or check results instead of a reference to the Task.",
       "sdlc/requirement": "Implementation detail or Task status, which the Requirement does not own.",
       "sdlc/spec": "A second copy of the Plan's execution order or the Task's progress.",
       "sdlc/task": "A new acceptance criterion or policy invented here, or an overwritten original failure output.",
       "reference/research": "Another document's execution state or approval copied here, or an unobserved behavior described as complete.",
       "reference/audit": "Another document's execution state or approval copied here, or an unobserved behavior described as complete.",
-      "reference/data": "Another document's execution state or approval copied here, or an unobserved behavior described as complete."
+      "reference/data": "Another document's execution state or approval copied here, or an unobserved behavior described as complete.",
+      "governance/workspace-project": "A rule, check or decision copied from another canonical owner instead of linked.",
+      "governance/workspace-glossary": "A rule, check or decision copied from another canonical owner instead of linked.",
+      "governance/workspace-architecture-description": "A past execution log presented as the current structure.",
+      "governance/workspace-architecture-decision": "`accepted` presented as implementation or acceptance being complete.",
+      "governance/workspace-process-policy": "A rule, check or decision copied from another canonical owner instead of linked.",
+      "governance/workspace-quality-standard": "A rule, check or decision copied from another canonical owner instead of linked.",
+      "governance/workspace-environment-spec": "A rule, check or decision copied from another canonical owner instead of linked.",
+      "governance/workspace-maintenance-guide": "A rule, check or decision copied from another canonical owner instead of linked.",
+      "sdlc/product-architecture-description": "A past execution log presented as the current structure.",
+      "sdlc/product-architecture-decision": "`accepted` presented as implementation or acceptance being complete."
     },
     "link_types": {
       "normative": {
@@ -1381,6 +1466,14 @@
           {
             "kind": "frontmatter",
             "ref": "adr:parent_ids"
+          },
+          {
+            "kind": "frontmatter",
+            "ref": "product-architecture-description:parent_ids"
+          },
+          {
+            "kind": "frontmatter",
+            "ref": "product-architecture-decision:parent_ids"
           },
           {
             "kind": "frontmatter",
@@ -2320,6 +2413,144 @@
             "superseded": "deprecated",
             "retired": "deprecated"
           }
+        },
+        "ws-project-doc": {
+          "kind": "knowledge",
+          "scope_layers": [
+            "workspace"
+          ],
+          "lifecycle_field": "status",
+          "lifecycle_values": {
+            "draft": "draft",
+            "in-review": "draft",
+            "active": "active",
+            "deprecated": "deprecated",
+            "superseded": "deprecated",
+            "retired": "deprecated"
+          }
+        },
+        "ws-glossary": {
+          "kind": "glossary",
+          "scope_layers": [
+            "workspace"
+          ],
+          "lifecycle_field": "status",
+          "lifecycle_values": {
+            "draft": "draft",
+            "in-review": "draft",
+            "active": "active",
+            "deprecated": "deprecated",
+            "superseded": "deprecated",
+            "retired": "deprecated"
+          }
+        },
+        "ws-architecture-description": {
+          "kind": "architecture-description",
+          "scope_layers": [
+            "workspace"
+          ],
+          "lifecycle_field": "status",
+          "lifecycle_values": {
+            "draft": "draft",
+            "in-review": "draft",
+            "approved": "active"
+          }
+        },
+        "ws-architecture-decision": {
+          "kind": "architecture-decision",
+          "scope_layers": [
+            "workspace"
+          ],
+          "lifecycle_field": "status",
+          "lifecycle_values": {
+            "accepted": "active",
+            "rejected": "deprecated",
+            "proposed": "draft"
+          }
+        },
+        "ws-process-policy": {
+          "kind": "policy",
+          "scope_layers": [
+            "workspace"
+          ],
+          "lifecycle_field": "status",
+          "lifecycle_values": {
+            "draft": "draft",
+            "in-review": "draft",
+            "active": "active",
+            "deprecated": "deprecated",
+            "superseded": "deprecated",
+            "retired": "deprecated"
+          }
+        },
+        "ws-quality-standard": {
+          "kind": "policy",
+          "scope_layers": [
+            "workspace"
+          ],
+          "lifecycle_field": "status",
+          "lifecycle_values": {
+            "draft": "draft",
+            "in-review": "draft",
+            "active": "active",
+            "deprecated": "deprecated",
+            "superseded": "deprecated",
+            "retired": "deprecated"
+          }
+        },
+        "ws-environment-spec": {
+          "kind": "guide",
+          "scope_layers": [
+            "workspace"
+          ],
+          "lifecycle_field": "status",
+          "lifecycle_values": {
+            "draft": "draft",
+            "in-review": "draft",
+            "active": "active",
+            "deprecated": "deprecated",
+            "superseded": "deprecated",
+            "retired": "deprecated"
+          }
+        },
+        "ws-maintenance-guide": {
+          "kind": "guide",
+          "scope_layers": [
+            "workspace"
+          ],
+          "lifecycle_field": "status",
+          "lifecycle_values": {
+            "draft": "draft",
+            "in-review": "draft",
+            "active": "active",
+            "deprecated": "deprecated",
+            "superseded": "deprecated",
+            "retired": "deprecated"
+          }
+        },
+        "product-architecture-description": {
+          "kind": "architecture-description",
+          "scope_layers": [
+            "product"
+          ],
+          "lifecycle_field": "status",
+          "lifecycle_values": {
+            "draft": "draft",
+            "in-review": "draft",
+            "approved": "active"
+          }
+        },
+        "product-architecture-decision": {
+          "kind": "architecture-decision",
+          "scope_layers": [
+            "product"
+          ],
+          "lifecycle_field": "status",
+          "lifecycle_values": {
+            "accepted": "active",
+            "rejected": "deprecated",
+            "proposed": "draft"
+          }
         }
       },
       "path_bindings": {
@@ -2335,6 +2566,126 @@
           ]
         }
       }
+    },
+    "folder_identity_contract": {
+      "rule": "A02B: a Markdown document in a listed folder carries an artifact_id with that folder's prefix and four digits. README.md, AGENTS.md and CLAUDE.md are navigation and carry none. The pre-P17 exceptions are the documents that existed when A02B was adopted; they keep their identity and path until P17 renames them, and the list only shrinks.",
+      "navigation_files": [
+        "README.md",
+        "AGENTS.md",
+        "CLAUDE.md"
+      ],
+      "folders": {
+        "docs/00.workspace/01.project/": "WS-PRJ-",
+        "docs/00.workspace/02.architecture/01.descriptions/": "WS-AD-",
+        "docs/00.workspace/02.architecture/02.decisions/": "WS-ADR-",
+        "docs/00.workspace/03.process/": "WS-PRC-",
+        "docs/00.workspace/04.quality/": "WS-QUA-",
+        "docs/00.workspace/05.environment/": "WS-ENV-",
+        "docs/00.workspace/06.maintenance/": "WS-MNT-",
+        "docs/02.architecture/01.descriptions/": "PROD-AD-",
+        "docs/02.architecture/02.decisions/": "PROD-ADR-"
+      },
+      "pre_p17_profiles": [
+        "architecture-description",
+        "adr"
+      ],
+      "pre_p17_exceptions": [
+        "docs/00.workspace/01.project/glossary.md",
+        "docs/00.workspace/01.project/stage-authoring-matrix.md",
+        "docs/00.workspace/02.architecture/01.descriptions/0027-agent-governance-canonical-adapter.md",
+        "docs/00.workspace/02.architecture/01.descriptions/0030-document-lifecycle-governance.md",
+        "docs/00.workspace/02.architecture/02.decisions/0032-canonical-agent-governance-home.md",
+        "docs/00.workspace/02.architecture/02.decisions/0034-canonical-knowledge-and-prompt-surfaces.md",
+        "docs/00.workspace/02.architecture/02.decisions/0037-package-disposition-wait-and-task-cancellation.md",
+        "docs/00.workspace/02.architecture/02.decisions/0044-readme-navigation-and-document-language.md",
+        "docs/00.workspace/02.architecture/02.decisions/0048-authority-parents-and-criterion-acceptance.md",
+        "docs/00.workspace/02.architecture/02.decisions/0049-shared-agent-memory-store.md",
+        "docs/00.workspace/02.architecture/02.decisions/0051-summarize-and-delete-retirement.md",
+        "docs/00.workspace/02.architecture/02.decisions/0057-operations-role-and-domain-folders.md",
+        "docs/00.workspace/02.architecture/02.decisions/0063-numbered-folders-and-workspace-ownership.md",
+        "docs/00.workspace/03.process/document-relations.md",
+        "docs/00.workspace/03.process/document-versioning.md",
+        "docs/00.workspace/03.process/documentation-protocol.md",
+        "docs/00.workspace/03.process/git-workflow.md",
+        "docs/00.workspace/03.process/github-governance.md",
+        "docs/00.workspace/03.process/sdlc.md",
+        "docs/00.workspace/04.quality/approval-boundaries.md",
+        "docs/00.workspace/04.quality/quality-standards.md",
+        "docs/00.workspace/04.quality/task-checklists.md",
+        "docs/00.workspace/04.quality/validation-routing.md",
+        "docs/00.workspace/05.environment/onboarding.md",
+        "docs/00.workspace/06.maintenance/harness-maintenance.md",
+        "docs/00.workspace/06.maintenance/session-observability.md",
+        "docs/00.workspace/06.maintenance/shared-memory.md",
+        "docs/00.workspace/06.maintenance/task-execution.md",
+        "docs/02.architecture/01.descriptions/0001-gateway-architecture.md",
+        "docs/02.architecture/01.descriptions/0002-auth-architecture.md",
+        "docs/02.architecture/01.descriptions/0003-security-architecture.md",
+        "docs/02.architecture/01.descriptions/0004-data-architecture.md",
+        "docs/02.architecture/01.descriptions/0005-messaging-architecture.md",
+        "docs/02.architecture/01.descriptions/0006-observability-architecture.md",
+        "docs/02.architecture/01.descriptions/0007-workflow-architecture.md",
+        "docs/02.architecture/01.descriptions/0008-ai-architecture.md",
+        "docs/02.architecture/01.descriptions/0009-tooling-architecture.md",
+        "docs/02.architecture/01.descriptions/0010-communication-architecture.md",
+        "docs/02.architecture/01.descriptions/0011-laboratory-architecture.md",
+        "docs/02.architecture/01.descriptions/0012-data-analytics-architecture.md",
+        "docs/02.architecture/01.descriptions/0013-open-webui-architecture.md",
+        "docs/02.architecture/01.descriptions/0018-security-optimization-hardening-architecture.md",
+        "docs/02.architecture/01.descriptions/0019-data-optimization-hardening-architecture.md",
+        "docs/02.architecture/01.descriptions/0020-messaging-optimization-hardening-architecture.md",
+        "docs/02.architecture/01.descriptions/0021-observability-optimization-hardening-architecture.md",
+        "docs/02.architecture/01.descriptions/0022-workflow-optimization-hardening-architecture.md",
+        "docs/02.architecture/01.descriptions/0023-ai-optimization-hardening-architecture.md",
+        "docs/02.architecture/01.descriptions/0024-tooling-optimization-hardening-architecture.md",
+        "docs/02.architecture/01.descriptions/0025-laboratory-optimization-hardening-architecture.md",
+        "docs/02.architecture/01.descriptions/0026-standardize-infra-net.md",
+        "docs/02.architecture/01.descriptions/0028-operational-readiness-closure.md",
+        "docs/02.architecture/01.descriptions/0031-home-development-host.md",
+        "docs/02.architecture/01.descriptions/0032-experience-architecture.md",
+        "docs/02.architecture/02.decisions/0001-traefik-nginx-hybrid.md",
+        "docs/02.architecture/02.decisions/0002-keycloak-oauth2-proxy-choice.md",
+        "docs/02.architecture/02.decisions/0004-postgresql-ha-patroni.md",
+        "docs/02.architecture/02.decisions/0007-airflow-n8n-hybrid-workflow.md",
+        "docs/02.architecture/02.decisions/0008-ollama-openwebui-local-ai.md",
+        "docs/02.architecture/02.decisions/0017-auth-hardening-runtime-and-fail-closed.md",
+        "docs/02.architecture/02.decisions/0021-observability-hardening-and-ha-expansion-strategy.md",
+        "docs/02.architecture/02.decisions/0028-local-isolated-readiness-evidence.md",
+        "docs/02.architecture/02.decisions/0038-selective-native-oidc-for-native-auth-apps.md",
+        "docs/02.architecture/02.decisions/0042-openbao-unseal-method.md",
+        "docs/02.architecture/02.decisions/0046-capability-tiers-and-quality-boundary.md",
+        "docs/02.architecture/02.decisions/0047-dev-timescale-influx-retirement-and-load-tools.md",
+        "docs/02.architecture/02.decisions/0050-openbao-as-secrets-manager.md",
+        "docs/02.architecture/02.decisions/0052-kafka-only-messaging-broker.md",
+        "docs/02.architecture/02.decisions/0053-observability-storage-on-seaweedfs.md",
+        "docs/02.architecture/02.decisions/0054-mailpit-home-stalwart-lab.md",
+        "docs/02.architecture/02.decisions/0055-segmented-per-flow-networks.md",
+        "docs/02.architecture/02.decisions/0056-offsite-backup-target-and-size-cap.md",
+        "docs/02.architecture/02.decisions/0059-native-oidc-open-webui-and-airflow.md",
+        "docs/02.architecture/02.decisions/0060-hermes-report-source-contract.md",
+        "docs/02.architecture/02.decisions/0061-dedicated-ingress-for-sso-only-backends.md",
+        "docs/02.architecture/02.decisions/0062-home-lab-membership.md",
+        "docs/02.architecture/02.decisions/0064-ollama-on-server-b.md"
+      ]
+    },
+    "archive_record_contract": {
+      "rule": "A02B: docs/98.archive holds only formally deprecated durable documents kept for an audit or security basis, read-only. Each carries its local lifecycle value that the WORKSPACE-DOCUMENT-CORE binding maps to deprecated, plus archived_at, archive_reason and superseded_by (an artifact id or none). Stage 02 and Stage 03 material and .workspace output are never archived; P17 resets Stage 98 to its README.",
+      "root": "docs/98.archive/",
+      "navigation_files": [
+        "docs/98.archive/README.md"
+      ],
+      "required_frontmatter": [
+        "archived_at",
+        "archive_reason",
+        "superseded_by"
+      ],
+      "core_lifecycle": "deprecated",
+      "forbidden_sources": [
+        "docs/02.architecture/",
+        "docs/03.specs/",
+        ".workspace/",
+        "_workspace/"
+      ]
     }
   },
   "profiles": [
@@ -2411,7 +2762,7 @@
       "path_pattern": "docs/02.architecture/01.descriptions/{number:4}-{slug}.md",
       "artifact_id_pattern": "AD-{number:4}",
       "identity_relation": "direct",
-      "template_id": "sdlc/architecture-description",
+      "template_id": null,
       "required_frontmatter": [
         "title",
         "version",
@@ -2481,7 +2832,7 @@
       "path_pattern": "docs/02.architecture/02.decisions/{number:4}-{slug}.md",
       "artifact_id_pattern": "ADR-{number:4}",
       "identity_relation": "direct",
-      "template_id": "sdlc/architecture-decision",
+      "template_id": null,
       "required_frontmatter": [
         "title",
         "version",
@@ -5214,6 +5565,382 @@
       "media_type": "application/toml"
     },
     {
+      "id": "ws-project-doc",
+      "type": "governance/workspace-project",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/00.workspace/01.project/{number:4}-{slug}.md",
+      "artifact_id_pattern": "WS-PRJ-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "governance/workspace-project",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id",
+        "document_scope"
+      ],
+      "optional_frontmatter": [
+        "created",
+        "supersedes",
+        "superseded_by"
+      ],
+      "required_sections": [
+        "프로젝트 정체성과 목적",
+        "지원 범위와 비대상",
+        "디렉터리 및 책임 경계"
+      ],
+      "optional_sections": [],
+      "lifecycle_id": "living",
+      "traceability": {},
+      "exceptions": [],
+      "ordered_sections": true,
+      "nonempty_sections": true
+    },
+    {
+      "id": "ws-glossary",
+      "type": "governance/workspace-glossary",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/00.workspace/01.project/{number:4}-glossary.md",
+      "artifact_id_pattern": "WS-PRJ-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "governance/workspace-glossary",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id",
+        "document_scope"
+      ],
+      "optional_frontmatter": [
+        "created",
+        "supersedes",
+        "superseded_by"
+      ],
+      "required_sections": [
+        "용어 정의 규칙",
+        "로컬 용어 표 (용어 · 정의 · 사용 맥락 · 정본 소유자)",
+        "공통 용어집과의 경계"
+      ],
+      "optional_sections": [],
+      "lifecycle_id": "living",
+      "traceability": {},
+      "exceptions": [],
+      "ordered_sections": true,
+      "nonempty_sections": true
+    },
+    {
+      "id": "ws-architecture-description",
+      "type": "governance/workspace-architecture-description",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/00.workspace/02.architecture/01.descriptions/{number:4}-{slug}.md",
+      "artifact_id_pattern": "WS-AD-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "governance/workspace-architecture-description",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id",
+        "document_scope"
+      ],
+      "optional_frontmatter": [
+        "created",
+        "supersedes",
+        "superseded_by"
+      ],
+      "required_sections": [
+        "이해관계자와 관심사",
+        "제어 평면 및 시스템 경계",
+        "구성 요소와 인터페이스",
+        "실행·수명주기 관점",
+        "품질 속성 및 제약"
+      ],
+      "optional_sections": [],
+      "lifecycle_id": "architecture-description",
+      "traceability": {},
+      "exceptions": [],
+      "ordered_sections": true,
+      "nonempty_sections": true
+    },
+    {
+      "id": "ws-architecture-decision",
+      "type": "governance/workspace-architecture-decision",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/00.workspace/02.architecture/02.decisions/{number:4}-{slug}.md",
+      "artifact_id_pattern": "WS-ADR-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "governance/workspace-architecture-decision",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id",
+        "document_scope"
+      ],
+      "optional_frontmatter": [
+        "created",
+        "supersedes",
+        "superseded_by"
+      ],
+      "required_sections": [
+        "현재 맥락과 결정 동인",
+        "검토한 대안",
+        "선택된 결정과 이유",
+        "긍정적·부정적 영향 및 후속 조치"
+      ],
+      "optional_sections": [],
+      "lifecycle_id": "architecture-decision",
+      "traceability": {},
+      "exceptions": [],
+      "ordered_sections": true,
+      "nonempty_sections": true
+    },
+    {
+      "id": "ws-process-policy",
+      "type": "governance/workspace-process-policy",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/00.workspace/03.process/{number:4}-{slug}.md",
+      "artifact_id_pattern": "WS-PRC-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "governance/workspace-process-policy",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id",
+        "document_scope"
+      ],
+      "optional_frontmatter": [
+        "created",
+        "supersedes",
+        "superseded_by"
+      ],
+      "required_sections": [
+        "규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)",
+        "상태 전이 및 승인 절차",
+        "예외 처리 및 만료 규칙"
+      ],
+      "optional_sections": [],
+      "lifecycle_id": "operational-policy",
+      "traceability": {},
+      "exceptions": [],
+      "ordered_sections": true,
+      "nonempty_sections": true
+    },
+    {
+      "id": "ws-quality-standard",
+      "type": "governance/workspace-quality-standard",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/00.workspace/04.quality/{number:4}-{slug}.md",
+      "artifact_id_pattern": "WS-QUA-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "governance/workspace-quality-standard",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id",
+        "document_scope"
+      ],
+      "optional_frontmatter": [
+        "created",
+        "supersedes",
+        "superseded_by"
+      ],
+      "required_sections": [
+        "품질 속성과 위험 등급",
+        "단계별 검증 매트릭스 (Commit · Push · PR · Merge)",
+        "실패 처리 및 예외 기준"
+      ],
+      "optional_sections": [],
+      "lifecycle_id": "operational-policy",
+      "traceability": {},
+      "exceptions": [],
+      "ordered_sections": true,
+      "nonempty_sections": true
+    },
+    {
+      "id": "ws-environment-spec",
+      "type": "governance/workspace-environment-spec",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/00.workspace/05.environment/{number:4}-{slug}.md",
+      "artifact_id_pattern": "WS-ENV-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "governance/workspace-environment-spec",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id",
+        "document_scope"
+      ],
+      "optional_frontmatter": [
+        "created",
+        "supersedes",
+        "superseded_by"
+      ],
+      "required_sections": [
+        "지원 OS 및 툴체인 매트릭스",
+        "AI Agent 샌드박스 및 권한 경계",
+        "러너(Runner) 및 시크릿 경계",
+        "미지원·미관측 경계"
+      ],
+      "optional_sections": [],
+      "lifecycle_id": "living",
+      "traceability": {},
+      "exceptions": [],
+      "ordered_sections": true,
+      "nonempty_sections": true
+    },
+    {
+      "id": "ws-maintenance-guide",
+      "type": "governance/workspace-maintenance-guide",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/00.workspace/06.maintenance/{number:4}-{slug}.md",
+      "artifact_id_pattern": "WS-MNT-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "governance/workspace-maintenance-guide",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id",
+        "document_scope"
+      ],
+      "optional_frontmatter": [
+        "created",
+        "supersedes",
+        "superseded_by"
+      ],
+      "required_sections": [
+        "대상 자산과 보존 기간(TTL)",
+        "정기 점검 및 분석 절차",
+        "장애 복구 및 롤백 절차",
+        "중단 조건(Stop Conditions)"
+      ],
+      "optional_sections": [],
+      "lifecycle_id": "living",
+      "traceability": {},
+      "exceptions": [],
+      "ordered_sections": true,
+      "nonempty_sections": true
+    },
+    {
+      "id": "product-architecture-description",
+      "type": "sdlc/product-architecture-description",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/02.architecture/01.descriptions/{number:4}-{slug}.md",
+      "artifact_id_pattern": "PROD-AD-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "sdlc/product-architecture-description",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id",
+        "document_scope"
+      ],
+      "optional_frontmatter": [
+        "created",
+        "parent_ids",
+        "target_persistent_owner"
+      ],
+      "required_sections": [
+        "설계 대상과 제품 경계",
+        "컴포넌트 및 데이터 흐름",
+        "배포·운영 토폴로지",
+        "지속 운영 문서 승격 계획"
+      ],
+      "optional_sections": [],
+      "lifecycle_id": "architecture-description",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "requirements-package"
+        ]
+      },
+      "exceptions": [],
+      "ordered_sections": true,
+      "nonempty_sections": true
+    },
+    {
+      "id": "product-architecture-decision",
+      "type": "sdlc/product-architecture-decision",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/02.architecture/02.decisions/{number:4}-{slug}.md",
+      "artifact_id_pattern": "PROD-ADR-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "sdlc/product-architecture-decision",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id",
+        "document_scope"
+      ],
+      "optional_frontmatter": [
+        "created",
+        "parent_ids",
+        "target_persistent_owner"
+      ],
+      "required_sections": [
+        "개발 맥락과 제약",
+        "검토한 기술 대안",
+        "선택과 근거",
+        "운영 영향 및 이관 대상"
+      ],
+      "optional_sections": [],
+      "lifecycle_id": "architecture-decision",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "requirements-package",
+          "product-architecture-description"
+        ]
+      },
+      "exceptions": [],
+      "ordered_sections": true,
+      "nonempty_sections": true
+    },
+    {
       "id": "template-source",
       "type": "common/template-source",
       "frontmatter_policy": "required",
@@ -7523,137 +8250,6 @@
       },
       "core_role": "stage-readme"
     },
-    "sdlc/architecture-decision": {
-      "source": "docs/99.templates/02.templates/02.architecture/decision.template.md",
-      "profiles": [
-        "adr"
-      ],
-      "purpose": "English ADR (ADR-####) under docs/02.architecture/02.decisions/.",
-      "responsibility": "Record one consequential decision with its context, alternatives and consequences.",
-      "non_goals": [
-        "Describing current structure; the Architecture Description does.",
-        "Inferring approval from status alone."
-      ],
-      "policy_refs": [
-        "docs/00.workspace/03.process/documentation-protocol.md#role-specific-authoring",
-        "docs/00.workspace/03.process/sdlc.md#sequence"
-      ],
-      "vocabulary_refs": [
-        "TERM-TEMPLATE",
-        "TERM-PROFILE",
-        "TERM-REGISTRY",
-        "TERM-SUPERSESSION",
-        "TERM-APPROVAL"
-      ],
-      "applicability": "Applies to every file the adr profile owns: docs/02.architecture/02.decisions/{number:4}-{slug}.md.",
-      "relationships": [
-        "parent_ids may name a Requirement Package or Architecture Description."
-      ],
-      "consumer_paths": [
-        "scripts/lib/document_governance/registry.py",
-        "scripts/lib/document_governance/metadata/profile.py",
-        "scripts/lib/document_governance/metadata/heading.py",
-        "scripts/lib/document_governance/template_definition.py",
-        "tests/lib/document_governance/test_template_definition.py",
-        "scripts/lib/document_governance/architecture.py",
-        "tests/lib/document_governance/test_architecture.py",
-        "scripts/lib/document_governance/common_document.py"
-      ],
-      "validation": {
-        "positive": [
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_every_definition_validates_against_the_schema",
-          "tests.lib.document_governance.test_registry:DocumentRegistryTests.test_registered_templates_use_one_placeholder_grammar",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_every_declaring_profile_accepts_its_own_contract",
-          "tests.lib.document_governance.test_architecture:ArchitectureDocumentTests"
-        ],
-        "negative": [
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected",
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_empty_headings_are_rejected",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_a_missing_required_section_is_reported",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_an_unregistered_section_is_reported",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_a_moved_role_rejects_its_old_form"
-        ],
-        "regression": [
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_authored_references_resolve",
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_equal_the_profile_sections",
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_match_the_template_file",
-          "tests.lib.document_governance.metadata.test_profile:TemplateMetadataTests.test_registered_templates_declare_profile_ids_without_target_paths",
-          "tests.lib.document_governance.metadata.test_profile:TemplateMetadataTests.test_registered_markdown_templates_cover_profile_section_contracts",
-          "tests.lib.document_governance.test_language:TemplateLanguageProjectionTests"
-        ]
-      },
-      "migration": {
-        "meaning_map": "Commit 009ced2c7 (profile and template) and 36e0dcf4f (documents) moved this role to COMMON-DOC-FORM-1 1.0.0, mapping its earlier H2 sections into the H2 and H3 sections now in required_subsections. That TemplateDefinition changed no section, frontmatter key or template text. A later pull request moved it to its role design core role: the template, profile and every current ADR took the core sections and options table under an owner-directed in-place amendment that each ADR records in its Follow-up, and the role was bound by core_role.",
-        "retained_history": "Git history keeps every earlier revision of docs/99.templates/02.templates/02.architecture/decision.template.md and of this Registry entry; no Stage 98 copy is kept.",
-        "rollback": "Revert the commit that changed this entry or docs/99.templates/02.templates/02.architecture/decision.template.md; load_registry and test_template_definition re-check the reverted Registry."
-      },
-      "core_role": "decision"
-    },
-    "sdlc/architecture-description": {
-      "source": "docs/99.templates/02.templates/02.architecture/description.template.md",
-      "profiles": [
-        "architecture-description"
-      ],
-      "purpose": "English Architecture Description (AD-####) under docs/02.architecture/01.descriptions/.",
-      "responsibility": "Describe current structure, context and constraints, interfaces and the decisions that shape it.",
-      "non_goals": [
-        "Restating an ADR; it links the ADR.",
-        "Holding historical structure as authority."
-      ],
-      "policy_refs": [
-        "docs/00.workspace/03.process/documentation-protocol.md#role-specific-authoring",
-        "docs/00.workspace/03.process/sdlc.md#sequence"
-      ],
-      "vocabulary_refs": [
-        "TERM-TEMPLATE",
-        "TERM-PROFILE",
-        "TERM-REGISTRY",
-        "TERM-CONTRACT"
-      ],
-      "applicability": "Applies to every file the architecture-description profile owns: docs/02.architecture/01.descriptions/{number:4}-{slug}.md.",
-      "relationships": [
-        "parent_ids may name a Requirement Package; ADRs and Specs may name it as parent."
-      ],
-      "consumer_paths": [
-        "scripts/lib/document_governance/registry.py",
-        "scripts/lib/document_governance/metadata/profile.py",
-        "scripts/lib/document_governance/metadata/heading.py",
-        "scripts/lib/document_governance/template_definition.py",
-        "tests/lib/document_governance/test_template_definition.py",
-        "scripts/lib/document_governance/architecture.py",
-        "tests/lib/document_governance/test_architecture.py",
-        "scripts/lib/document_governance/common_document.py"
-      ],
-      "validation": {
-        "positive": [
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_every_definition_validates_against_the_schema",
-          "tests.lib.document_governance.test_registry:DocumentRegistryTests.test_registered_templates_use_one_placeholder_grammar",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_every_declaring_profile_accepts_its_own_contract",
-          "tests.lib.document_governance.test_architecture:ArchitectureDocumentTests"
-        ],
-        "negative": [
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected",
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_empty_headings_are_rejected",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_a_missing_required_section_is_reported",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_an_unregistered_section_is_reported",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_a_moved_role_rejects_its_old_form"
-        ],
-        "regression": [
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_authored_references_resolve",
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_equal_the_profile_sections",
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_match_the_template_file",
-          "tests.lib.document_governance.metadata.test_profile:TemplateMetadataTests.test_registered_templates_declare_profile_ids_without_target_paths",
-          "tests.lib.document_governance.metadata.test_profile:TemplateMetadataTests.test_registered_markdown_templates_cover_profile_section_contracts",
-          "tests.lib.document_governance.test_language:TemplateLanguageProjectionTests"
-        ]
-      },
-      "migration": {
-        "meaning_map": "Commit e3beaa9cd (profile) and 5dd0ce150 (documents) moved this role to COMMON-DOC-FORM-1 1.0.0, mapping its earlier H2 sections into the H2 and H3 sections now in required_subsections. That TemplateDefinition changed no section, frontmatter key or template text. A later pull request moved it to its role design core role: the template, profile and every current Architecture Description took the core sections, and the role was bound by core_role.",
-        "retained_history": "Git history keeps every earlier revision of docs/99.templates/02.templates/02.architecture/description.template.md and of this Registry entry; no Stage 98 copy is kept.",
-        "rollback": "Revert the commit that changed this entry or docs/99.templates/02.templates/02.architecture/description.template.md; load_registry and test_template_definition re-check the reverted Registry."
-      },
-      "core_role": "architecture"
-    },
     "sdlc/data-model": {
       "source": "docs/99.templates/02.templates/03.specs/02.contracts/data-model.template.md",
       "profiles": [
@@ -8250,6 +8846,580 @@
       "core_exception": {
         "kind": "domain",
         "reason": "Workspace guidance owns local setup and harness procedures, rather than the product Operations Guide identity and Runbook handoff contract."
+      }
+    },
+    "governance/workspace-project": {
+      "source": "docs/99.templates/02.templates/00.workspace/ws-project-doc.template.md",
+      "profiles": [
+        "ws-project-doc"
+      ],
+      "purpose": "English WS-PRJ-#### workspace document under docs/00.workspace/01.project/ (A02B ws-project-doc template).",
+      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (프로젝트 정체성과 목적, 지원 범위와 비대상, 디렉터리 및 책임 경계).",
+      "non_goals": [
+        "Re-rendering a pre-P17 document; existing documents keep their profile until P17.",
+        "Granting execution permission or owner acceptance."
+      ],
+      "policy_refs": [
+        "docs/00.workspace/03.process/documentation-protocol.md#role-specific-authoring"
+      ],
+      "vocabulary_refs": [
+        "TERM-TEMPLATE",
+        "TERM-PROFILE",
+        "TERM-REGISTRY"
+      ],
+      "applicability": "Applies to every new file the ws-project-doc profile owns: docs/00.workspace/01.project/{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "relationships": [
+        "The folder identity contract binds docs/00.workspace/01.project/ to the WS-PRJ- prefix; external basis: Diátaxis (Explanation and Reference)."
+      ],
+      "consumer_paths": [
+        "scripts/lib/document_governance/registry.py",
+        "scripts/lib/document_governance/metadata/heading.py",
+        "scripts/lib/document_governance/template_definition.py",
+        "tests/lib/document_governance/test_template_definition.py",
+        "tests/lib/document_governance/test_metadata_validator.py",
+        "scripts/lib/document_governance/metadata/lifecycle.py"
+      ],
+      "validation": {
+        "positive": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_every_definition_validates_against_the_schema",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
+        ],
+        "negative": [
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
+        ],
+        "regression": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_equal_the_profile_sections",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_match_the_template_file",
+          "tests.lib.document_governance.test_registry:DocumentRegistryTests.test_registered_templates_use_one_placeholder_grammar"
+        ]
+      },
+      "migration": {
+        "meaning_map": "A02B-ARCHITECTURE-ARCHIVE-CONTRACT (governance package 6.1.0) adds this role; frontmatter kind, lifecycle and scope map to type, status and document_scope through the WORKSPACE-DOCUMENT-CORE field adapter rules.",
+        "retained_history": "Git history keeps every revision of docs/99.templates/02.templates/00.workspace/ws-project-doc.template.md and of this Registry entry; no Stage 98 copy is kept.",
+        "rollback": "Revert the commit that added this entry and docs/99.templates/02.templates/00.workspace/ws-project-doc.template.md; load_registry and test_template_definition re-check the reverted Registry."
+      },
+      "core_exception": {
+        "kind": "domain",
+        "reason": "A02B workspace forms are bound to the common document core by their folder identity contract rather than to a product role design core role."
+      }
+    },
+    "governance/workspace-glossary": {
+      "source": "docs/99.templates/02.templates/00.workspace/ws-glossary.template.md",
+      "profiles": [
+        "ws-glossary"
+      ],
+      "purpose": "English WS-PRJ-#### workspace document under docs/00.workspace/01.project/ (A02B ws-glossary template).",
+      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (용어 정의 규칙, 로컬 용어 표 (용어 · 정의 · 사용 맥락 · 정본 소유자), 공통 용어집과의 경계).",
+      "non_goals": [
+        "Re-rendering a pre-P17 document; existing documents keep their profile until P17.",
+        "Granting execution permission or owner acceptance."
+      ],
+      "policy_refs": [
+        "docs/00.workspace/03.process/documentation-protocol.md#role-specific-authoring"
+      ],
+      "vocabulary_refs": [
+        "TERM-TEMPLATE",
+        "TERM-PROFILE",
+        "TERM-REGISTRY"
+      ],
+      "applicability": "Applies to every new file the ws-glossary profile owns: docs/00.workspace/01.project/{number:4}-glossary.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "relationships": [
+        "The folder identity contract binds docs/00.workspace/01.project/ to the WS-PRJ- prefix; external basis: Diátaxis (Reference)."
+      ],
+      "consumer_paths": [
+        "scripts/lib/document_governance/registry.py",
+        "scripts/lib/document_governance/metadata/heading.py",
+        "scripts/lib/document_governance/template_definition.py",
+        "tests/lib/document_governance/test_template_definition.py",
+        "tests/lib/document_governance/test_metadata_validator.py",
+        "scripts/lib/document_governance/metadata/lifecycle.py"
+      ],
+      "validation": {
+        "positive": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_every_definition_validates_against_the_schema",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
+        ],
+        "negative": [
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
+        ],
+        "regression": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_equal_the_profile_sections",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_match_the_template_file",
+          "tests.lib.document_governance.test_registry:DocumentRegistryTests.test_registered_templates_use_one_placeholder_grammar"
+        ]
+      },
+      "migration": {
+        "meaning_map": "A02B-ARCHITECTURE-ARCHIVE-CONTRACT (governance package 6.1.0) adds this role; frontmatter kind, lifecycle and scope map to type, status and document_scope through the WORKSPACE-DOCUMENT-CORE field adapter rules.",
+        "retained_history": "Git history keeps every revision of docs/99.templates/02.templates/00.workspace/ws-glossary.template.md and of this Registry entry; no Stage 98 copy is kept.",
+        "rollback": "Revert the commit that added this entry and docs/99.templates/02.templates/00.workspace/ws-glossary.template.md; load_registry and test_template_definition re-check the reverted Registry."
+      },
+      "core_exception": {
+        "kind": "domain",
+        "reason": "A02B workspace forms are bound to the common document core by their folder identity contract rather than to a product role design core role."
+      }
+    },
+    "governance/workspace-architecture-description": {
+      "source": "docs/99.templates/02.templates/00.workspace/ws-architecture-description.template.md",
+      "profiles": [
+        "ws-architecture-description"
+      ],
+      "purpose": "English WS-AD-#### workspace document under docs/00.workspace/02.architecture/01.descriptions/ (A02B ws-architecture-description template).",
+      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (이해관계자와 관심사, 제어 평면 및 시스템 경계, 구성 요소와 인터페이스, 실행·수명주기 관점, 품질 속성 및 제약).",
+      "non_goals": [
+        "Re-rendering a pre-P17 document; existing documents keep their profile until P17.",
+        "Granting execution permission or owner acceptance."
+      ],
+      "policy_refs": [
+        "docs/00.workspace/03.process/documentation-protocol.md#role-specific-authoring"
+      ],
+      "vocabulary_refs": [
+        "TERM-TEMPLATE",
+        "TERM-PROFILE",
+        "TERM-REGISTRY"
+      ],
+      "applicability": "Applies to every new file the ws-architecture-description profile owns: docs/00.workspace/02.architecture/01.descriptions/{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "relationships": [
+        "The folder identity contract binds docs/00.workspace/02.architecture/01.descriptions/ to the WS-AD- prefix; external basis: ISO/IEC/IEEE 42010 and arc42."
+      ],
+      "consumer_paths": [
+        "scripts/lib/document_governance/registry.py",
+        "scripts/lib/document_governance/metadata/heading.py",
+        "scripts/lib/document_governance/template_definition.py",
+        "tests/lib/document_governance/test_template_definition.py",
+        "tests/lib/document_governance/test_metadata_validator.py",
+        "scripts/lib/document_governance/metadata/lifecycle.py"
+      ],
+      "validation": {
+        "positive": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_every_definition_validates_against_the_schema",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
+        ],
+        "negative": [
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
+        ],
+        "regression": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_equal_the_profile_sections",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_match_the_template_file",
+          "tests.lib.document_governance.test_registry:DocumentRegistryTests.test_registered_templates_use_one_placeholder_grammar"
+        ]
+      },
+      "migration": {
+        "meaning_map": "A02B-ARCHITECTURE-ARCHIVE-CONTRACT (governance package 6.1.0) adds this role; frontmatter kind, lifecycle and scope map to type, status and document_scope through the WORKSPACE-DOCUMENT-CORE field adapter rules.",
+        "retained_history": "Git history keeps every revision of docs/99.templates/02.templates/00.workspace/ws-architecture-description.template.md and of this Registry entry; no Stage 98 copy is kept.",
+        "rollback": "Revert the commit that added this entry and docs/99.templates/02.templates/00.workspace/ws-architecture-description.template.md; load_registry and test_template_definition re-check the reverted Registry."
+      },
+      "core_exception": {
+        "kind": "domain",
+        "reason": "A02B workspace forms are bound to the common document core by their folder identity contract rather than to a product role design core role."
+      }
+    },
+    "governance/workspace-architecture-decision": {
+      "source": "docs/99.templates/02.templates/00.workspace/ws-architecture-decision.template.md",
+      "profiles": [
+        "ws-architecture-decision"
+      ],
+      "purpose": "English WS-ADR-#### workspace document under docs/00.workspace/02.architecture/02.decisions/ (A02B ws-architecture-decision template).",
+      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (현재 맥락과 결정 동인, 검토한 대안, 선택된 결정과 이유, 긍정적·부정적 영향 및 후속 조치).",
+      "non_goals": [
+        "Re-rendering a pre-P17 document; existing documents keep their profile until P17.",
+        "Granting execution permission or owner acceptance."
+      ],
+      "policy_refs": [
+        "docs/00.workspace/03.process/documentation-protocol.md#role-specific-authoring"
+      ],
+      "vocabulary_refs": [
+        "TERM-TEMPLATE",
+        "TERM-PROFILE",
+        "TERM-REGISTRY"
+      ],
+      "applicability": "Applies to every new file the ws-architecture-decision profile owns: docs/00.workspace/02.architecture/02.decisions/{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "relationships": [
+        "The folder identity contract binds docs/00.workspace/02.architecture/02.decisions/ to the WS-ADR- prefix; external basis: MADR."
+      ],
+      "consumer_paths": [
+        "scripts/lib/document_governance/registry.py",
+        "scripts/lib/document_governance/metadata/heading.py",
+        "scripts/lib/document_governance/template_definition.py",
+        "tests/lib/document_governance/test_template_definition.py",
+        "tests/lib/document_governance/test_metadata_validator.py",
+        "scripts/lib/document_governance/metadata/lifecycle.py"
+      ],
+      "validation": {
+        "positive": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_every_definition_validates_against_the_schema",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
+        ],
+        "negative": [
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
+        ],
+        "regression": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_equal_the_profile_sections",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_match_the_template_file",
+          "tests.lib.document_governance.test_registry:DocumentRegistryTests.test_registered_templates_use_one_placeholder_grammar"
+        ]
+      },
+      "migration": {
+        "meaning_map": "A02B-ARCHITECTURE-ARCHIVE-CONTRACT (governance package 6.1.0) adds this role; frontmatter kind, lifecycle and scope map to type, status and document_scope through the WORKSPACE-DOCUMENT-CORE field adapter rules.",
+        "retained_history": "Git history keeps every revision of docs/99.templates/02.templates/00.workspace/ws-architecture-decision.template.md and of this Registry entry; no Stage 98 copy is kept.",
+        "rollback": "Revert the commit that added this entry and docs/99.templates/02.templates/00.workspace/ws-architecture-decision.template.md; load_registry and test_template_definition re-check the reverted Registry."
+      },
+      "core_exception": {
+        "kind": "domain",
+        "reason": "A02B workspace forms are bound to the common document core by their folder identity contract rather than to a product role design core role."
+      }
+    },
+    "governance/workspace-process-policy": {
+      "source": "docs/99.templates/02.templates/00.workspace/ws-process-policy.template.md",
+      "profiles": [
+        "ws-process-policy"
+      ],
+      "purpose": "English WS-PRC-#### workspace document under docs/00.workspace/03.process/ (A02B ws-process-policy template).",
+      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거), 상태 전이 및 승인 절차, 예외 처리 및 만료 규칙).",
+      "non_goals": [
+        "Re-rendering a pre-P17 document; existing documents keep their profile until P17.",
+        "Granting execution permission or owner acceptance."
+      ],
+      "policy_refs": [
+        "docs/00.workspace/03.process/documentation-protocol.md#role-specific-authoring"
+      ],
+      "vocabulary_refs": [
+        "TERM-TEMPLATE",
+        "TERM-PROFILE",
+        "TERM-REGISTRY"
+      ],
+      "applicability": "Applies to every new file the ws-process-policy profile owns: docs/00.workspace/03.process/{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "relationships": [
+        "The folder identity contract binds docs/00.workspace/03.process/ to the WS-PRC- prefix; external basis: Diátaxis (How-to) and the policy rule table."
+      ],
+      "consumer_paths": [
+        "scripts/lib/document_governance/registry.py",
+        "scripts/lib/document_governance/metadata/heading.py",
+        "scripts/lib/document_governance/template_definition.py",
+        "tests/lib/document_governance/test_template_definition.py",
+        "tests/lib/document_governance/test_metadata_validator.py",
+        "scripts/lib/document_governance/metadata/lifecycle.py"
+      ],
+      "validation": {
+        "positive": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_every_definition_validates_against_the_schema",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
+        ],
+        "negative": [
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
+        ],
+        "regression": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_equal_the_profile_sections",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_match_the_template_file",
+          "tests.lib.document_governance.test_registry:DocumentRegistryTests.test_registered_templates_use_one_placeholder_grammar"
+        ]
+      },
+      "migration": {
+        "meaning_map": "A02B-ARCHITECTURE-ARCHIVE-CONTRACT (governance package 6.1.0) adds this role; frontmatter kind, lifecycle and scope map to type, status and document_scope through the WORKSPACE-DOCUMENT-CORE field adapter rules.",
+        "retained_history": "Git history keeps every revision of docs/99.templates/02.templates/00.workspace/ws-process-policy.template.md and of this Registry entry; no Stage 98 copy is kept.",
+        "rollback": "Revert the commit that added this entry and docs/99.templates/02.templates/00.workspace/ws-process-policy.template.md; load_registry and test_template_definition re-check the reverted Registry."
+      },
+      "core_exception": {
+        "kind": "domain",
+        "reason": "A02B workspace forms are bound to the common document core by their folder identity contract rather than to a product role design core role."
+      }
+    },
+    "governance/workspace-quality-standard": {
+      "source": "docs/99.templates/02.templates/00.workspace/ws-quality-standard.template.md",
+      "profiles": [
+        "ws-quality-standard"
+      ],
+      "purpose": "English WS-QUA-#### workspace document under docs/00.workspace/04.quality/ (A02B ws-quality-standard template).",
+      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (품질 속성과 위험 등급, 단계별 검증 매트릭스 (Commit · Push · PR · Merge), 실패 처리 및 예외 기준).",
+      "non_goals": [
+        "Re-rendering a pre-P17 document; existing documents keep their profile until P17.",
+        "Granting execution permission or owner acceptance."
+      ],
+      "policy_refs": [
+        "docs/00.workspace/03.process/documentation-protocol.md#role-specific-authoring"
+      ],
+      "vocabulary_refs": [
+        "TERM-TEMPLATE",
+        "TERM-PROFILE",
+        "TERM-REGISTRY"
+      ],
+      "applicability": "Applies to every new file the ws-quality-standard profile owns: docs/00.workspace/04.quality/{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "relationships": [
+        "The folder identity contract binds docs/00.workspace/04.quality/ to the WS-QUA- prefix; external basis: ISO/IEC 25010."
+      ],
+      "consumer_paths": [
+        "scripts/lib/document_governance/registry.py",
+        "scripts/lib/document_governance/metadata/heading.py",
+        "scripts/lib/document_governance/template_definition.py",
+        "tests/lib/document_governance/test_template_definition.py",
+        "tests/lib/document_governance/test_metadata_validator.py",
+        "scripts/lib/document_governance/metadata/lifecycle.py"
+      ],
+      "validation": {
+        "positive": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_every_definition_validates_against_the_schema",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
+        ],
+        "negative": [
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
+        ],
+        "regression": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_equal_the_profile_sections",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_match_the_template_file",
+          "tests.lib.document_governance.test_registry:DocumentRegistryTests.test_registered_templates_use_one_placeholder_grammar"
+        ]
+      },
+      "migration": {
+        "meaning_map": "A02B-ARCHITECTURE-ARCHIVE-CONTRACT (governance package 6.1.0) adds this role; frontmatter kind, lifecycle and scope map to type, status and document_scope through the WORKSPACE-DOCUMENT-CORE field adapter rules.",
+        "retained_history": "Git history keeps every revision of docs/99.templates/02.templates/00.workspace/ws-quality-standard.template.md and of this Registry entry; no Stage 98 copy is kept.",
+        "rollback": "Revert the commit that added this entry and docs/99.templates/02.templates/00.workspace/ws-quality-standard.template.md; load_registry and test_template_definition re-check the reverted Registry."
+      },
+      "core_exception": {
+        "kind": "domain",
+        "reason": "A02B workspace forms are bound to the common document core by their folder identity contract rather than to a product role design core role."
+      }
+    },
+    "governance/workspace-environment-spec": {
+      "source": "docs/99.templates/02.templates/00.workspace/ws-environment-spec.template.md",
+      "profiles": [
+        "ws-environment-spec"
+      ],
+      "purpose": "English WS-ENV-#### workspace document under docs/00.workspace/05.environment/ (A02B ws-environment-spec template).",
+      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (지원 OS 및 툴체인 매트릭스, AI Agent 샌드박스 및 권한 경계, 러너(Runner) 및 시크릿 경계, 미지원·미관측 경계).",
+      "non_goals": [
+        "Re-rendering a pre-P17 document; existing documents keep their profile until P17.",
+        "Granting execution permission or owner acceptance."
+      ],
+      "policy_refs": [
+        "docs/00.workspace/03.process/documentation-protocol.md#role-specific-authoring"
+      ],
+      "vocabulary_refs": [
+        "TERM-TEMPLATE",
+        "TERM-PROFILE",
+        "TERM-REGISTRY"
+      ],
+      "applicability": "Applies to every new file the ws-environment-spec profile owns: docs/00.workspace/05.environment/{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "relationships": [
+        "The folder identity contract binds docs/00.workspace/05.environment/ to the WS-ENV- prefix; external basis: Diátaxis (Reference)."
+      ],
+      "consumer_paths": [
+        "scripts/lib/document_governance/registry.py",
+        "scripts/lib/document_governance/metadata/heading.py",
+        "scripts/lib/document_governance/template_definition.py",
+        "tests/lib/document_governance/test_template_definition.py",
+        "tests/lib/document_governance/test_metadata_validator.py",
+        "scripts/lib/document_governance/metadata/lifecycle.py"
+      ],
+      "validation": {
+        "positive": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_every_definition_validates_against_the_schema",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
+        ],
+        "negative": [
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
+        ],
+        "regression": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_equal_the_profile_sections",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_match_the_template_file",
+          "tests.lib.document_governance.test_registry:DocumentRegistryTests.test_registered_templates_use_one_placeholder_grammar"
+        ]
+      },
+      "migration": {
+        "meaning_map": "A02B-ARCHITECTURE-ARCHIVE-CONTRACT (governance package 6.1.0) adds this role; frontmatter kind, lifecycle and scope map to type, status and document_scope through the WORKSPACE-DOCUMENT-CORE field adapter rules.",
+        "retained_history": "Git history keeps every revision of docs/99.templates/02.templates/00.workspace/ws-environment-spec.template.md and of this Registry entry; no Stage 98 copy is kept.",
+        "rollback": "Revert the commit that added this entry and docs/99.templates/02.templates/00.workspace/ws-environment-spec.template.md; load_registry and test_template_definition re-check the reverted Registry."
+      },
+      "core_exception": {
+        "kind": "domain",
+        "reason": "A02B workspace forms are bound to the common document core by their folder identity contract rather than to a product role design core role."
+      }
+    },
+    "governance/workspace-maintenance-guide": {
+      "source": "docs/99.templates/02.templates/00.workspace/ws-maintenance-guide.template.md",
+      "profiles": [
+        "ws-maintenance-guide"
+      ],
+      "purpose": "English WS-MNT-#### workspace document under docs/00.workspace/06.maintenance/ (A02B ws-maintenance-guide template).",
+      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (대상 자산과 보존 기간(TTL), 정기 점검 및 분석 절차, 장애 복구 및 롤백 절차, 중단 조건(Stop Conditions)).",
+      "non_goals": [
+        "Re-rendering a pre-P17 document; existing documents keep their profile until P17.",
+        "Granting execution permission or owner acceptance."
+      ],
+      "policy_refs": [
+        "docs/00.workspace/03.process/documentation-protocol.md#role-specific-authoring"
+      ],
+      "vocabulary_refs": [
+        "TERM-TEMPLATE",
+        "TERM-PROFILE",
+        "TERM-REGISTRY"
+      ],
+      "applicability": "Applies to every new file the ws-maintenance-guide profile owns: docs/00.workspace/06.maintenance/{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "relationships": [
+        "The folder identity contract binds docs/00.workspace/06.maintenance/ to the WS-MNT- prefix; external basis: the Google SRE runbook practice."
+      ],
+      "consumer_paths": [
+        "scripts/lib/document_governance/registry.py",
+        "scripts/lib/document_governance/metadata/heading.py",
+        "scripts/lib/document_governance/template_definition.py",
+        "tests/lib/document_governance/test_template_definition.py",
+        "tests/lib/document_governance/test_metadata_validator.py",
+        "scripts/lib/document_governance/metadata/lifecycle.py"
+      ],
+      "validation": {
+        "positive": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_every_definition_validates_against_the_schema",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
+        ],
+        "negative": [
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
+        ],
+        "regression": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_equal_the_profile_sections",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_match_the_template_file",
+          "tests.lib.document_governance.test_registry:DocumentRegistryTests.test_registered_templates_use_one_placeholder_grammar"
+        ]
+      },
+      "migration": {
+        "meaning_map": "A02B-ARCHITECTURE-ARCHIVE-CONTRACT (governance package 6.1.0) adds this role; frontmatter kind, lifecycle and scope map to type, status and document_scope through the WORKSPACE-DOCUMENT-CORE field adapter rules.",
+        "retained_history": "Git history keeps every revision of docs/99.templates/02.templates/00.workspace/ws-maintenance-guide.template.md and of this Registry entry; no Stage 98 copy is kept.",
+        "rollback": "Revert the commit that added this entry and docs/99.templates/02.templates/00.workspace/ws-maintenance-guide.template.md; load_registry and test_template_definition re-check the reverted Registry."
+      },
+      "core_exception": {
+        "kind": "domain",
+        "reason": "A02B workspace forms are bound to the common document core by their folder identity contract rather than to a product role design core role."
+      }
+    },
+    "sdlc/product-architecture-description": {
+      "source": "docs/99.templates/02.templates/02.architecture/product-architecture-description.template.md",
+      "profiles": [
+        "product-architecture-description"
+      ],
+      "purpose": "English PROD-AD-#### product document under docs/02.architecture/01.descriptions/ (A02B product-architecture-description template).",
+      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (설계 대상과 제품 경계, 컴포넌트 및 데이터 흐름, 배포·운영 토폴로지, 지속 운영 문서 승격 계획).",
+      "non_goals": [
+        "Re-rendering a pre-P17 document; existing documents keep their profile until P17.",
+        "Granting execution permission or owner acceptance."
+      ],
+      "policy_refs": [
+        "docs/00.workspace/03.process/documentation-protocol.md#role-specific-authoring"
+      ],
+      "vocabulary_refs": [
+        "TERM-TEMPLATE",
+        "TERM-PROFILE",
+        "TERM-REGISTRY"
+      ],
+      "applicability": "Applies to every new file the product-architecture-description profile owns: docs/02.architecture/01.descriptions/{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "relationships": [
+        "The folder identity contract binds docs/02.architecture/01.descriptions/ to the PROD-AD- prefix; external basis: ISO/IEC/IEEE 42010 and arc42.",
+        "A durable document never links this temporary document; target_persistent_owner names the durable owner its knowledge moves to before P17."
+      ],
+      "consumer_paths": [
+        "scripts/lib/document_governance/registry.py",
+        "scripts/lib/document_governance/metadata/heading.py",
+        "scripts/lib/document_governance/template_definition.py",
+        "tests/lib/document_governance/test_template_definition.py",
+        "tests/lib/document_governance/test_metadata_validator.py",
+        "scripts/lib/document_governance/metadata/lifecycle.py"
+      ],
+      "validation": {
+        "positive": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_every_definition_validates_against_the_schema",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
+        ],
+        "negative": [
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
+        ],
+        "regression": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_equal_the_profile_sections",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_match_the_template_file",
+          "tests.lib.document_governance.test_registry:DocumentRegistryTests.test_registered_templates_use_one_placeholder_grammar"
+        ]
+      },
+      "migration": {
+        "meaning_map": "A02B-ARCHITECTURE-ARCHIVE-CONTRACT (governance package 6.1.0) adds this role; frontmatter kind, lifecycle and scope map to type, status and document_scope through the WORKSPACE-DOCUMENT-CORE field adapter rules. It replaces the sdlc/architecture-description role for new docs/02.architecture documents: the template was renamed in place, and the frozen pre-P17 documents keep the template-less legacy profile.",
+        "retained_history": "Git history keeps every revision of docs/99.templates/02.templates/02.architecture/product-architecture-description.template.md and of this Registry entry; no Stage 98 copy is kept.",
+        "rollback": "Revert the commit that added this entry and docs/99.templates/02.templates/02.architecture/product-architecture-description.template.md; load_registry and test_template_definition re-check the reverted Registry."
+      },
+      "core_exception": {
+        "kind": "pending-migration",
+        "reason": "The A02B contract fixes Korean payload sections that the English core role design does not yet carry; the core role is updated when the shared design adopts them.",
+        "core_role": "architecture"
+      }
+    },
+    "sdlc/product-architecture-decision": {
+      "source": "docs/99.templates/02.templates/02.architecture/product-architecture-decision.template.md",
+      "profiles": [
+        "product-architecture-decision"
+      ],
+      "purpose": "English PROD-ADR-#### product document under docs/02.architecture/02.decisions/ (A02B product-architecture-decision template).",
+      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (개발 맥락과 제약, 검토한 기술 대안, 선택과 근거, 운영 영향 및 이관 대상).",
+      "non_goals": [
+        "Re-rendering a pre-P17 document; existing documents keep their profile until P17.",
+        "Granting execution permission or owner acceptance."
+      ],
+      "policy_refs": [
+        "docs/00.workspace/03.process/documentation-protocol.md#role-specific-authoring"
+      ],
+      "vocabulary_refs": [
+        "TERM-TEMPLATE",
+        "TERM-PROFILE",
+        "TERM-REGISTRY"
+      ],
+      "applicability": "Applies to every new file the product-architecture-decision profile owns: docs/02.architecture/02.decisions/{number:4}-{slug}.md. The documents listed in common.folder_identity_contract.pre_p17_exceptions keep their current profile.",
+      "relationships": [
+        "The folder identity contract binds docs/02.architecture/02.decisions/ to the PROD-ADR- prefix; external basis: MADR.",
+        "A durable document never links this temporary document; target_persistent_owner names the durable owner its knowledge moves to before P17."
+      ],
+      "consumer_paths": [
+        "scripts/lib/document_governance/registry.py",
+        "scripts/lib/document_governance/metadata/heading.py",
+        "scripts/lib/document_governance/template_definition.py",
+        "tests/lib/document_governance/test_template_definition.py",
+        "tests/lib/document_governance/test_metadata_validator.py",
+        "scripts/lib/document_governance/metadata/lifecycle.py"
+      ],
+      "validation": {
+        "positive": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_every_definition_validates_against_the_schema",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
+        ],
+        "negative": [
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
+        ],
+        "regression": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_equal_the_profile_sections",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_match_the_template_file",
+          "tests.lib.document_governance.test_registry:DocumentRegistryTests.test_registered_templates_use_one_placeholder_grammar"
+        ]
+      },
+      "migration": {
+        "meaning_map": "A02B-ARCHITECTURE-ARCHIVE-CONTRACT (governance package 6.1.0) adds this role; frontmatter kind, lifecycle and scope map to type, status and document_scope through the WORKSPACE-DOCUMENT-CORE field adapter rules. It replaces the sdlc/architecture-decision role for new docs/02.architecture documents: the template was renamed in place, and the frozen pre-P17 documents keep the template-less legacy profile.",
+        "retained_history": "Git history keeps every revision of docs/99.templates/02.templates/02.architecture/product-architecture-decision.template.md and of this Registry entry; no Stage 98 copy is kept.",
+        "rollback": "Revert the commit that added this entry and docs/99.templates/02.templates/02.architecture/product-architecture-decision.template.md; load_registry and test_template_definition re-check the reverted Registry."
+      },
+      "core_exception": {
+        "kind": "pending-migration",
+        "reason": "The A02B contract fixes Korean payload sections that the English core role design does not yet carry; the core role is updated when the shared design adopts them.",
+        "core_role": "decision"
       }
     }
   },
@@ -10785,6 +11955,78 @@
         234
       ],
       "child_spaces": {}
+    },
+    "ws-project": {
+      "prefix": "WS-PRJ-",
+      "width": 4,
+      "high_water": 0,
+      "next_number": 1,
+      "reserved_history": [],
+      "child_spaces": {}
+    },
+    "ws-architecture-description": {
+      "prefix": "WS-AD-",
+      "width": 4,
+      "high_water": 0,
+      "next_number": 1,
+      "reserved_history": [],
+      "child_spaces": {}
+    },
+    "ws-adr": {
+      "prefix": "WS-ADR-",
+      "width": 4,
+      "high_water": 0,
+      "next_number": 1,
+      "reserved_history": [],
+      "child_spaces": {}
+    },
+    "ws-process": {
+      "prefix": "WS-PRC-",
+      "width": 4,
+      "high_water": 0,
+      "next_number": 1,
+      "reserved_history": [],
+      "child_spaces": {}
+    },
+    "ws-quality": {
+      "prefix": "WS-QUA-",
+      "width": 4,
+      "high_water": 0,
+      "next_number": 1,
+      "reserved_history": [],
+      "child_spaces": {}
+    },
+    "ws-environment": {
+      "prefix": "WS-ENV-",
+      "width": 4,
+      "high_water": 0,
+      "next_number": 1,
+      "reserved_history": [],
+      "child_spaces": {}
+    },
+    "ws-maintenance": {
+      "prefix": "WS-MNT-",
+      "width": 4,
+      "high_water": 0,
+      "next_number": 1,
+      "reserved_history": [],
+      "child_spaces": {}
+    },
+    "product-architecture-description": {
+      "prefix": "PROD-AD-",
+      "width": 4,
+      "high_water": 0,
+      "next_number": 1,
+      "reserved_history": [],
+      "child_spaces": {}
+    },
+    "product-adr": {
+      "prefix": "PROD-ADR-",
+      "width": 4,
+      "high_water": 0,
+      "next_number": 1,
+      "reserved_history": [],
+      "child_spaces": {}
     }
   },
   "identity_namespaces": {
@@ -10882,6 +12124,78 @@
           "next_number": 1,
           "reserved_history": [],
           "child_spaces": {}
+        },
+        "ws-project": {
+          "prefix": "WS-PRJ-",
+          "width": 4,
+          "high_water": 0,
+          "next_number": 1,
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "ws-architecture-description": {
+          "prefix": "WS-AD-",
+          "width": 4,
+          "high_water": 0,
+          "next_number": 1,
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "ws-adr": {
+          "prefix": "WS-ADR-",
+          "width": 4,
+          "high_water": 0,
+          "next_number": 1,
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "ws-process": {
+          "prefix": "WS-PRC-",
+          "width": 4,
+          "high_water": 0,
+          "next_number": 1,
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "ws-quality": {
+          "prefix": "WS-QUA-",
+          "width": 4,
+          "high_water": 0,
+          "next_number": 1,
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "ws-environment": {
+          "prefix": "WS-ENV-",
+          "width": 4,
+          "high_water": 0,
+          "next_number": 1,
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "ws-maintenance": {
+          "prefix": "WS-MNT-",
+          "width": 4,
+          "high_water": 0,
+          "next_number": 1,
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "product-architecture-description": {
+          "prefix": "PROD-AD-",
+          "width": 4,
+          "high_water": 0,
+          "next_number": 1,
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "product-adr": {
+          "prefix": "PROD-ADR-",
+          "width": 4,
+          "high_water": 0,
+          "next_number": 1,
+          "reserved_history": [],
+          "child_spaces": {}
         }
       }
     }
@@ -10927,7 +12241,17 @@
     "task": "task",
     "template-source": "template",
     "workspace-environment": "living",
-    "workspace-maintenance": "living"
+    "workspace-maintenance": "living",
+    "ws-project-doc": "living",
+    "ws-glossary": "living",
+    "ws-architecture-description": "architecture-description",
+    "ws-architecture-decision": "architecture-decision",
+    "ws-process-policy": "operational-policy",
+    "ws-quality-standard": "operational-policy",
+    "ws-environment-spec": "living",
+    "ws-maintenance-guide": "living",
+    "product-architecture-description": "architecture-description",
+    "product-architecture-decision": "architecture-decision"
   },
   "indexes": {
     "docs/03.specs/README.md": "spec",

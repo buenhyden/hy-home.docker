@@ -215,7 +215,10 @@ class IdentityHistoryTests(unittest.TestCase):
         self.assertNotIn('"--patch"', source)
         self.assertNotIn('"-G"', source)
         self.assertNotIn("_record_history_patch", source)
-        self.assertIn("MAX_GIT_OUTPUT_BYTES = 8 * 1024 * 1024", source)
+        # 16 MiB since A02B (package 6.1.0): the eight Stage roots already used
+        # about 8.37 of 8.39 MiB, so any history growth broke the scan; adding
+        # the workspace policy folders needs the headroom.
+        self.assertIn("MAX_GIT_OUTPUT_BYTES = 16 * 1024 * 1024", source)
         self.assertNotIn(
             "MAX_GIT_OUTPUT_BYTES = 64 * 1024 * 1024",
             source,
