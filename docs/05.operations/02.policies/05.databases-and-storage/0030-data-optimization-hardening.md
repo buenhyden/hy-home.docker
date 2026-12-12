@@ -1,13 +1,13 @@
 ---
 title: "04-Data Optimization Hardening Operations Policy"
-version: "2.2.0"
+version: "2.3.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0030"
 parent_ids:
@@ -60,6 +60,11 @@ network/노출 경계, credential이 존재하는 경우 secret-file 보관, eng
 
 관리 PostgreSQL/Valkey state는 `${DEFAULT_MANAGEMENT_DIR}`, 개발 PostgreSQL/Valkey state는 `${DEFAULT_DATA_DIR}` 아래 bind path를 쓴다. 모든 engine이 공통 optimization·secret·healthcheck·network 계약을 따르지만 추가 HA, 생명주기 자동화, failover drill은 engine마다 구현된 것으로 보지 않으며 별도 승인된 현행 Requirement와 결정이 있어야 도입한다. Healthcheck와 volume 선언은 시작 순서와 state 분리만 제공하고 복원 가능성을 증명하지 않는다. Valkey cluster, Cassandra, CouchDB, MongoDB, PostgreSQL HA, OpenSearch cluster는 이 tier 밖의 독립 LAB이며 승격되지 않았다. HOME 단일 OpenSearch는 2026-12-05 퇴역했다(SPEC-0276 TSK-0039).
 
+engine credential은 Compose secret 계약으로 주입한다. secret 공급은 `03-security`, 외부 routing은
+gateway, telemetry 수집은 `06-observability`가 각각 소유한다. 소비자의 업무 schema, query, migration은
+소비 제품 owner의 책임이며 infra는 승인된 명시 DB·role·Valkey ACL만 provision한다. 독립 LAB은 자기
+project·network·state·credential 계약을 가지며 root Compose에 include하지 않는다.
+
 ###### Exclusions
 <!-- core-payload-level:4 -->
 
@@ -102,6 +107,9 @@ network/노출 경계, credential이 존재하는 경우 secret-file 보관, eng
 | POL-0030-R29 | exporter/stateless job | 필수: 설정·credential과 그 작업이 변경하는 upstream state를 통제 대상에서 제외하지 않고 포함한다 | none | none |
 | POL-0030-R30 | 소유 artifact·복구 지점·expiry가 불명확할 때 | 필수: 삭제/재생성을 중단한다 | none | none |
 | POL-0030-R31 | 항상 | 금지: 기존 Exceptions 외의 새 예외를 승인된 것으로 간주 | none | none |
+| POL-0030-R32 | 소비자 schema·query·migration | 필수: 소비 제품 owner가 소유하고 infra는 승인된 명시 DB·role·Valkey ACL만 provision한다 | none | none |
+| POL-0030-R33 | engine credential | 필수: Compose secret 계약으로만 주입한다(secret 공급은 `03-security`, routing은 gateway, telemetry 수집은 `06-observability`가 소유) | none | none |
+| POL-0030-R34 | 독립 LAB entrypoint | 금지: root Compose include나 HOME state 경로로 다룬다 | none | none |
 
 - Root Compose project를 통해 검증한다. Root network, secret, `extends` 경로가
   렌더링된 모델을 바꾸기 때문에 서비스 로컬 project 렌더링은 허용하지 않는다.
@@ -172,6 +180,7 @@ lifecycle 변경 후, 그리고 보관되는 동안 최소 연 1회 검토한다
 - pin: 자동 검사 없음(none) `POL-0030-R13`; 수동 검토/승인 `POL-0030-R12`
 - 검증/evidence: 자동 검사 없음(none) `POL-0030-R16`, `POL-0030-R17`, `POL-0030-R19`; 수동 검토/승인 `POL-0030-R18`
 - 실패 처리: 자동 검사 없음(none) `POL-0030-R20`, `POL-0030-R21`; 수동 검토/승인 `POL-0030-R22`
+- 계층 경계: 자동 검사 없음(none) `POL-0030-R32`, `POL-0030-R33`, `POL-0030-R34`
 - lifecycle: 자동 검사 없음(none) `POL-0030-R23`, `POL-0030-R25`, `POL-0030-R26`, `POL-0030-R27`, `POL-0030-R28`, `POL-0030-R29`, `POL-0030-R30`, `POL-0030-R31`; 수동 검토/승인 `POL-0030-R24`
 - 정책이 밝힌 공백: runtime check는 별도 승인 대상이며 정적 성공(root render/hardening script)에서 추론할 수 없고, 승격/cutover 전 isolated restore/application 수준 검증/관측 RPO·RTO 증거는 이 정책에 없다.
 - POL-0030-R1: 정책이 이 규칙에 묶은 검사를 명시하지 않는다.

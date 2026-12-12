@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Policy"
-version: "1.2.1"
+version: "1.3.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0085"
 parent_ids:
@@ -181,6 +181,11 @@ HOME secret control plane이다. 레거시 Vault는 2026-09-25 폐기되었으�
 | POL-0085-R109 | `render` | 금지: private metadata/환경/KV/HOME 또는 기존 공개 원본을 덮어쓴다 | none | none |
 | POL-0085-R110 | CLN이나 비참여 writer의 동시 쓰기 | 필수: 중지를 별도로 확인한다 | none | none |
 | POL-0085-R111 | staging 일치/비활성 profile/traffic zero/source search zero | 금지: 실제 consumer zero 또는 운영 수용 증거로 보고한다 | none | none |
+| POL-0085-R112 | 항상 | 필수: OpenBao를 단일 node 통합 Raft(HA 아님)로 운영하고 다중 node Raft HA·auto-unseal·원격 audit sink는 별도 결정 없이 현재 구성으로 기술하거나 도입하지 않는다 | none | none |
+| POL-0085-R113 | 항상 | 금지: Vault나 `vault-agent`를 secret 저장·렌더 경로로 다시 도입한다 | none | none |
+| POL-0085-R114 | 항상 | 필수: 원 secret(OpenBao KV v2), Agent 렌더 결과, 운영 비밀(unseal share·root token·CA key·backup/R2 자격 증명)을 서로 다른 접근 경계로 다룬다 | none | none |
+| POL-0085-R115 | backup 암호·R2 자격 증명·Cloudflare 계정 복구 | 금지: 일반 OpenBao consumer 이관 대상으로 취급한다(catalog `bootstrap_external`) | none | none |
+| POL-0085-R116 | seal 방식 | 필수: 수동 Shamir를 유지하고 아래 재검토 조건이 생길 때만 별도 결정으로 다시 검토한다 | 수동 | none |
 
 unseal/recovery 자료는 오프라인으로 유지한다. token, role_id, secret_id 또는 렌더링된
 파일을 절대 로깅하지 않는다. 현재 서버 health는 unsealed 상태만 허용한다. Agent
@@ -193,6 +198,22 @@ health만으로는 새 인증·출력 갱신과 secret 전달을 증명할 수 �
 operator policy `hy-home-operator`다. 사람 토큰의 policy TTL은 유한해야 한다. OpenBao
 UI 앞의 Gateway SSO는 HTTP 접근 제어일 뿐이며 OpenBao native OIDC 인가를 대체하지
 않는다.
+
+###### Topology and secret layers
+<!-- core-payload-level:4 -->
+
+OpenBao는 단일 node 통합 Raft(`openbao-node1`)이며 HA가 아니다. server가 멈추거나 sealed이면
+새 render가 멈추고, 이미 렌더된 파일만 남는다. 다중 node Raft HA, auto-unseal, 원격 audit sink는
+현재 구성이 아니며 별도 결정 없이 도입하거나 현재 구성으로 기술하지 않는다. 폐기된 Vault와
+`vault-agent`는 다시 도입하지 않는다.
+
+세 층을 서로 다른 접근 경계로 둔다. 원 secret은 OpenBao KV v2에 있고, `openbao-agent`는 AppRole로
+인증해 `agent.hcl`이 선택한 승인 template만 `/openbao/out/<consumer>/`(host
+`${DEFAULT_SECURITY_DIR}/openbao/out`)에 렌더한다. unseal share, root token, TLS CA key, backup 암호와
+R2·Cloudflare 계정 자격 증명은 OpenBao 밖의 운영 비밀이다. catalog는 BKP 항목을
+`bootstrap_external`로 두므로 이들은 일반 OpenBao consumer 이관 대상이 아니며, 복구가 OpenBao에
+의존하지 않도록 독립 custody에 둔다. Gateway(Traefik)는 UI route의 외부 TLS와 라우팅만 맡고 내부
+secret lifecycle을 소유하지 않는다. 서버·Agent health와 실제 render 결과는 별개 증거다.
 
 ###### Prometheus Metrics Credential
 <!-- core-payload-level:4 -->
@@ -374,7 +395,9 @@ private registry는 SEC-003 placeholder만 보관한다. 이 파일은 유일한
 host Restic 저장소(BKP-002로 암호화)는 `secrets/` 전체를 담고, `restic-offsite`가 그
 저장소를 R2(BKP-003으로 암호화)로 복사한다. 그 사본은 owner가 `forget-prune`이나 별도
 승인된 삭제로 지울 때까지 남는다(R2 bucket lock 30일).
-unseal 방식은 수동 Shamir(share 3개, threshold 2)이며 auto-unseal(KMS/HSM 등)은 채택되지 않았다. 재부팅이나 재시작 뒤 OpenBao는 sealed로 올라오고 owner가 직접 unseal과 SecretID 전달을 수행한다. seal 방식을 바꾸려면 별도 결정 검토가 필요하다. Shamir에서 auto-unseal로 옮기면 share가 unseal에 쓸 수 없는 recovery key가 되어 되돌리기 어렵고, unseal 자료가 host와 같은 곳에 있으면 auto-unseal은 보안 경계가 아니라 편의일 뿐이다. 재검토 조건은 owner 부재 중에도 재부팅 뒤 서비스가 돌아와야 하는 요구가 생길 때다.
+unseal 방식은 수동 Shamir(share 3개, threshold 2)이며 auto-unseal(KMS/HSM 등)은 채택되지 않았다. Compose의 `BAO_LOCAL_CONFIG`에는 `seal` stanza가 없다. 재부팅이나 재시작 뒤 OpenBao는 sealed로 올라오고 owner가 직접 unseal과 SecretID 전달을 수행한다. seal 방식을 바꾸려면 별도 결정 검토가 필요하다. Shamir에서 auto-unseal로 옮기면 share가 unseal에 쓸 수 없는 recovery key가 되어 되돌리기 어렵고, unseal 자료가 host와 같은 곳에 있으면 auto-unseal은 보안 경계가 아니라 편의일 뿐이다. auto-unseal만으로는 무인 재부팅도 되지 않는다. Agent는 SecretID 파일을 읽은 뒤 지우고(`remove_secret_id_file_after_reading = true`) SecretID는 1회용이므로, Agent 재시작마다 owner가 새 SecretID를 전달해야 한다. 같은 host에 둔 seal key(Static Key, SoftHSM)는 key 노출면만 넓히고, 다른 장치의 Transit이나 cloud KMS는 새 가용성 의존을 만든다. KMS/Transit/HSM 도입은 구현 지시가 아니다.
+
+재검토 조건은 다음 중 먼저 생기는 것이다: owner 부재 중 계획 밖 재부팅이나 정전으로 OpenBao가 24시간 넘게 sealed로 남음, 다른 서비스가 부팅 직후 OpenBao를 요구하게 됨, OpenBao 버전 변경이 사용 가능한 seal 방식(예: plugin 전환)을 바꿈. seal 전환 전에는 보호된 Raft snapshot과 격리 복구 리허설이 필요하고, RUN-0085의 generate-root·break-glass 절차, SEC-003 설명, POL-0021의 OpenBao 행을 함께 갱신해야 한다.
 
 이는 분리 custody의 기존 명시적 예외다. 파일을 읽는 한 주체, BKP-003과 R2 읽기 권한을
 함께 가진 한 주체, BKP-002와 local host 저장소를 가진 한 주체가 unseal threshold를 충족할
@@ -465,6 +488,7 @@ Compose/profile 검증과 [runbook](../../03.runbooks/04.security-and-secrets/00
 - P01 통제: 명명된 검사 없음 R68~R85 (`POL-0085-` 접두)
 - issuance 통제: 명명된 검사 없음 R86~R92 (`POL-0085-` 접두)
 - P02 catalog: 명명된 검사 없음 R93~R99, R101~R111; 수동 검토 R100 (`POL-0085-` 접두)
+- topology·secret 층·seal: 명명된 검사 없음 R112~R115; 수동 검토 R116 (`POL-0085-` 접두)
 - 개별 규칙마다 명명된 전용 검사는 거의 없다. 정책이 명명한 메커니즘은 Compose/profile 검증과 Runbook이며 별도의 정적/런타임 증거를 제공할 뿐 위 규칙 중 어느 것을 검증하는지 본문이 연결하지 않는다.
 - 정적 설정은 실제 backup이나 recovery의 증거가 아니다.
 

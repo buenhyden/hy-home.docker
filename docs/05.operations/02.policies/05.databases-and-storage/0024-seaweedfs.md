@@ -1,13 +1,13 @@
 ---
 title: "SeaweedFS Operations Policy"
-version: "2.1.2"
+version: "2.2.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0024"
 parent_ids:
@@ -128,6 +128,9 @@ S3 consumer를 선택하는 모든 profile(`storage`, `obs`, `logs`, `tracing`,
 | POL-0024-R55 | exporter/stateless job | 필수: 설정·credential과 그 작업이 변경하는 upstream state를 통제 대상에서 제외하지 않고 포함한다 | none | none |
 | POL-0024-R56 | 소유 artifact·복구 지점·expiry가 불명확할 때 | 필수: 삭제/재생성을 중단한다 | none | none |
 | POL-0024-R57 | 항상 | 금지: 기존 Exceptions 외의 새 예외를 승인된 것으로 간주 | none | none |
+| POL-0024-R58 | Loki·Tempo object 저장 | 필수: 각자 `loki-bucket`·`tempo-bucket`과 그 bucket만 허용된 identity(`seaweedfs_s3_loki_secret_key`·`seaweedfs_s3_tempo_secret_key`, Docker Secret 주입)를 쓴다 | none | none |
+| POL-0024-R59 | telemetry collection backup | 필수: Restic state set에서는 `loki-bucket`·`tempo-bucket` collection volume file만 제외하고 나머지 volume·master tree와 filer metadata export는 계속 백업한다 | none | none |
+| POL-0024-R60 | telemetry 제외 | 금지: 운영 state 전체의 backup 제외나 telemetry 수집 흐름 변경으로 확대 해석한다 | none | none |
 
 - **영속 세트.** Master(`-mdir=/data`), volume(`-dir=/data`)과 filer의 내장
   leveldb2 store(`/data/filerldb2`)는 각각 `${DEFAULT_DATA_DIR}/seaweedfs` 아래
@@ -183,13 +186,20 @@ S3 consumer를 선택하는 모든 profile(`storage`, `obs`, `logs`, `tracing`,
 누락으로 복원될 수 있고, data 파일 이후 복사된 volume index는 그 끝을 넘어선
 needle을 나열할 수 있다(복원 시 `volume.fsck`로 확인). 따라서 recovery point는
 export 시각에서 Restic 창 안에서 변경된 객체를 뺀 시점이다. 세트는 다른
-물리 디스크의 암호화된 Restic state repository에 5 GiB 예산(POL-0021) 안에서
+물리 디스크의 암호화된 Restic state repository에 `BACKUP_STATE_MAX_GIB`(8 GiB) 예산(POL-0021) 안에서
 보관된다. 일일 세트는 30일, 주간 세트는 90일 보관한다. 목표는 RPO 24시간,
 RTO 8시간이며, isolated rehearsal은 HOME 타이밍이 아니라 방법을 증명한다.
 
 동일 버전의 빈 대상으로 복원한다. Volume과 master tree를 제자리에 두고, filer
 store를 비운 뒤 `fs.meta.load`를 실행하고 S3 읽기를 확인한다. HOME에서의
 cutover, 삭제, state 재사용은 별도 승인이 필요하다.
+
+Loki와 Tempo는 이 공유 S3에 각자의 bucket(`loki-bucket`, `tempo-bucket`)과 그 bucket만 허용된
+identity를 쓰며, credential은 Docker Secret으로 주입된다. 이 telemetry는 다시 수집할 수 있으므로
+Restic state set은 두 collection의 volume file(`loki-bucket_*`, `tempo-bucket_*`)만 제외한다. 다른
+bucket, master tree, filer metadata export는 그대로 백업한다. 이 제외는 운영 state 전체의 backup 제외가
+아니며 수집 흐름도 바꾸지 않는다. Alloy가 OTLP와 log를 모으지만 Prometheus의 직접 scrape도 그대로다.
+SeaweedFS가 멈추면 log·trace 수집이 멈춘다.
 
 ###### Change policy
 <!-- core-payload-level:4 -->
@@ -239,6 +249,7 @@ lifecycle 변경 후, 그리고 보관되는 동안 최소 연 1회 검토한다
 - 백업/복원: 자동 검사 없음(none) `POL-0024-R33`, `POL-0024-R34`, `POL-0024-R35`, `POL-0024-R36`, `POL-0024-R37`, `POL-0024-R38`, `POL-0024-R39`; 수동 검토/승인 `POL-0024-R40`
 - 변경: 자동 검사 없음(none) `POL-0024-R44`; 수동 검토/승인 `POL-0024-R41`, `POL-0024-R43`
 - 검증: 자동 검사 없음(none) `POL-0024-R46`, `POL-0024-R47`
+- telemetry 저장: 자동 검사 없음(none) `POL-0024-R58`, `POL-0024-R59`, `POL-0024-R60`
 - lifecycle: 자동 검사 없음(none) `POL-0024-R48`, `POL-0024-R49`, `POL-0024-R51`, `POL-0024-R52`, `POL-0024-R53`, `POL-0024-R54`, `POL-0024-R55`, `POL-0024-R56`, `POL-0024-R57`; 수동 검토/승인 `POL-0024-R50`
 - 정책이 밝힌 공백: Iceberg REST catalog의 `object_net` 한정은 구현되지 않았다. 2026-11-28부터 listener가 꺼져(GHSA-25hp-4mw7-9c75) 현재는 도달할 수 없지만, 다시 켜기 전에 격리를 구현해야 하며 예외는 승인되지 않았다.
 - 정책이 밝힌 공백: isolated rehearsal은 HOME 타이밍이 아니라 방법만 증명한다.

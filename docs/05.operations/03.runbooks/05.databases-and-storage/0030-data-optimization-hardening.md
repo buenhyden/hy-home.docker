@@ -1,13 +1,13 @@
 ---
 title: "04-Data Optimization Hardening Runbook"
-version: "2.1.0"
+version: "2.2.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "RUN-0030"
 parent_ids:
@@ -112,8 +112,15 @@ plaintext로 대체하지 않는다. state-path 충돌이 있으면 ownership이
 실제 데이터 손실이나 손상이 발생하면 쓰기를 중단하고 엔진별 runbook을 사용한다.
 management PostgreSQL/Valkey [RUN-0028](0028-management-database.md), 개발 DB [RUN-0100](0100-development-database.md), Neo4j [RUN-0033](0033-neo4j.md), RedisInsight 설정 [RUN-0076](0076-redisinsight.md),
 LAB 전용 Valkey Cluster [RUN-0022](../15.labs/0022-valkey-cluster.md), 또는 SeaweedFS
-[RUN-0024](0024-seaweedfs.md). 이 범용 runbook은 restore shortcut을 제공하지
+[RUN-0024](0024-seaweedfs.md), Qdrant [RUN-0034](../09.ai-and-search/0034-qdrant.md). 이 범용 runbook은 restore shortcut을 제공하지
 않는다.
+
+엔진별 복구는 그 엔진이 지원하는 backup·restore 절차와 [POL-0021](../../02.policies/10.platform-and-backup/0021-backup-and-restore.md)을
+따른다. healthcheck와 volume 선언은 시작 순서와 state 분리만 주며 복원 가능성을 증명하지 않는다.
+같은 host의 replica는 host HA가 아니다. RedisInsight 복구는 자기 연결·설정 metadata만 다루고 대상
+엔진 data는 그 엔진 runbook으로 복구한다. `labs/` 아래 독립 LAB은 각자의 LAB runbook이 소유하며
+HOME state 경로로 복원하지 않는다. 추가 HA, 생명주기 자동화, failover drill은 엔진마다 구현된 것이
+아니므로 이 runbook에서 실행 조건으로 가정하지 않는다.
 
 ##### Stop Conditions
 

@@ -1,13 +1,13 @@
 ---
 title: "Platform Operations and Quality Optimization Hardening Runbook"
-version: "2.1.2"
+version: "2.2.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "RUN-0063"
 parent_ids:
@@ -130,6 +130,17 @@ runtime 재시작은 이 런북 범위 밖이며 대상 service runbook과 사�
 
 5. 도구별 카탈로그 확장 항목(opentofu/registry/k6/renovate, LAB의 sonarqube/locust)은
    [Policy](../../02.policies/10.platform-and-backup/0063-tooling-optimization-hardening.md)의 확장 게이트에 따라 Task로 넘긴다.
+
+###### 명시 job의 실행·복구·정리
+<!-- core-payload-level:4 -->
+
+OpenTofu, Renovate, Restic, k6, Conftest는 이름 붙은 작업에서만 실행하는 job이다. 이 런북은 job을
+실행하지 않으며, 실제 실행·실패 복구·정리는 각 job의 소유 runbook이 맡는다:
+OpenTofu [RUN-0082](0082-opentofu.md), Renovate [RUN-0083](0083-renovate.md), Restic과 offsite
+[RUN-0021](0021-backup-and-restore.md), k6 [RUN-0061](../12.testing-and-quality/0061-k6.md), Conftest
+[RUN-0095](../12.testing-and-quality/0095-conftest.md). 하드닝 회귀를 고칠 때 job을 무인 기동 대상이나
+매 commit 검증으로 옮기지 않는다. 일회성 감사 fixture의 결과는 실제 운영 job의 실행 증거로 기록하지
+않는다.
 
 ##### Stop Conditions
 

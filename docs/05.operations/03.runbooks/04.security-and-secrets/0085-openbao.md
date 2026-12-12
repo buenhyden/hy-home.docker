@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Runbook"
-version: "1.0.1"
+version: "1.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "RUN-0085"
 parent_ids:
@@ -198,6 +198,25 @@ Agent restart는 유효한 AppRole 재인증 입력을 요구할 수 있다. `ag
 대상 재생성·hash 검사를 따른다. Compose의 server 환경 변경도 재생성이 필요하다.
 재생성 전후 Raft mount identity가 바뀌면 중단한다. 자동 bootstrap job은 없으며
 이 절차의 daemon health를 초기화 완료로 표시하지 않는다.
+
+###### Reboot and Cold Start Order
+<!-- core-payload-level:4 -->
+
+seal은 수동 Shamir이므로 host 재부팅이나 OpenBao 재시작 뒤에는 owner가 다음 순서를 직접
+수행한다. 각 단계는 위 Start and Stop의 승인 조건을 따른다.
+
+1. OpenBao server를 시작하고 sealed 상태를 확인한다.
+2. 위 Unseal Share Custody대로 share 2개를 숨김 입력으로 넣고 `Sealed false`를 확인한다.
+3. OIDC로 operator 로그인을 한다.
+4. [RUN-0103](0103-openbao-renderer-delivery.md#renderer-secretid-delivery)으로 새 SecretID를
+   발급·전달한다. Agent는 SecretID 파일을 읽은 뒤 지우므로 이전 SecretID로는 재인증하지 못한다.
+5. Agent 인증과 render 결과를 값 없이 확인한다.
+6. hy-home.k8s External Secrets는 Kubernetes auth로 읽으므로 unseal 전에는 동기화하지 못한다.
+   unseal 뒤 그 동기화는 클러스터 쪽에서 따로 확인한다.
+
+unseal과 SecretID 전달 단계에 든 owner 시간을 기록한다. sealed가 owner 부재로 오래 이어지면
+[POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md#existing-custody-decision-and-missing-closure)의
+seal 재검토 조건에 해당하는지 확인한다. auto-unseal을 이 runbook에서 임시로 켜지 않는다.
 
 ###### Host Package Upgrade
 <!-- core-payload-level:4 -->

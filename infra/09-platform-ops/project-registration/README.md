@@ -1,13 +1,13 @@
 ---
 title: "외부 프로젝트 인프라 등록 계약"
-version: "1.0.1"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-30"
+updated: "2026-12-13"
 ---
 
 # 외부 프로젝트 인프라 등록 계약
@@ -53,6 +53,13 @@ updated: "2026-11-30"
 E2E와 실행 Compose를 소유합니다. 이 저장소 root Compose는 외부 앱 소스를
 include하지 않습니다. 실제 프로젝트 ID와 자원 범위가 승인되기 전에는
 등록 문서를 생성하지 않습니다.
+
+외부 프로젝트는 각자 독립 저장소로 남으며 이 저장소 workspace에 합치지 않습니다.
+현재 실존하는 계약은 이 패키지의 schema·검증기와
+[개발 DB 정책(POL-0100)](../../../docs/05.operations/02.policies/05.databases-and-storage/0100-development-database.md)의
+DB·role·Valkey ACL 경계입니다. 등록은 `environment: development`만 받으므로 DEV 자원만
+가리키며, `mng-db` 같은 HOME 운영 state의 접근 권한을 주지 않습니다. Compose profile은
+선택자일 뿐 sandbox나 host HA가 아닙니다.
 
 ###### Structure
 <!-- core-payload-level:4 -->
@@ -148,9 +155,10 @@ Valkey, S3, 검색, 관측의 접근 권한이나 실제 연결을 증명하지 
 ###### Runbook Links
 <!-- core-payload-level:4 -->
 
-[문서 진입점](../../../docs/README.md)에서 현재 소유 경계의 AD-0031과
-DB 권한의 POL-0100을 참조하십시오. 등록 필드의 기계 계약은
-이 패키지의 [schema](schema.json)가 소유합니다.
+DB 권한은 [POL-0100](../../../docs/05.operations/02.policies/05.databases-and-storage/0100-development-database.md),
+host와 개발 작업의 경계는
+[개발 환경 가이드](../../../docs/05.operations/01.guides/10.platform-and-backup/0002-developer-environment.md)가
+소유합니다. 등록 필드의 기계 계약은 이 패키지의 [schema](schema.json)가 소유합니다.
 
 ###### Observability and Recovery
 <!-- core-payload-level:4 -->
