@@ -59,6 +59,7 @@ ANTIGRAVITY_TOOL_NAMES = {
 }
 ROOT_ENTRIES = (
     "README.md",
+    "config",
     "evaluations",
     "governance",
     "knowledge",
@@ -67,6 +68,9 @@ ROOT_ENTRIES = (
     "skills",
 )
 PROVIDER_ENTRIES = ("README.md", "registry.yaml")
+# Typed machine value owners: read by their consumers, never rendered as
+# canonical policy sources, so they sit outside `canonical_sources`.
+MACHINE_INPUTS = (GOVERNANCE / "config/interaction-policy.json",)
 GOVERNANCE_PROFILES = {
     "governance-hook-policy",
     "governance-knowledge",
@@ -1740,7 +1744,7 @@ def validate_canonical_agent_home(root: pathlib.Path) -> list[Finding]:
 
     try:
         directories: dict[pathlib.PurePosixPath, set[str]] = {}
-        for source in canonical_source_paths(root):
+        for source in (*canonical_source_paths(root), *MACHINE_INPUTS):
             if not source.is_relative_to(GOVERNANCE):
                 # Workspace policy sources sit outside the scanned home.
                 if not stat.S_ISREG(os.lstat(root / source).st_mode):
