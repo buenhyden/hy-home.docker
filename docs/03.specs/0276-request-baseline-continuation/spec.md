@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation'
-version: 0.72.0
+version: 0.73.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
@@ -148,6 +148,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 - **AC-0066**: D-TRAEFIK T06 under task prompt package v20: every current Traefik leaf (static, Traefik Compose declaration, file provider, `traefik.*` labels of the root include closure) is recomputed from the tree and reconciled with the 529-row census, and each leaf or stated group carries a `KEEP`, `CHANGE`, `DEFER` or `N/A` disposition, its Traefik v3.8 page, separate source, isolated-test and live states, and a recovery method; a `CHANGE` is a recommendation and no setting is changed by this criterion.
 - **AC-0067**: A01-RECONCILE under package 6.1.0 (workspace-governance-precutover): one execution baseline for the 16 Docker steps joins the current HEAD, the 30 completed exclusions, the active obligations and their owners, the refs, worktrees and pins that A12 must convert, the `.workspace` migration and the step order with its prerequisites; it runs no renumbering, Git history reset or external action, and records owner decisions that change a confirmed package decision.
 - **AC-0068**: A02-DOCUMENTS under package 6.1.0: every document disposition row is applied against current source; still-current facts of temporary product design documents live in their durable operations owners, `docs/00.workspace` applies its MODIFY, MERGE and KEEP rows and the owner decisions of 2026-12-13, the `NNNN-kebab-case` file naming rule and its P17 rename plan are recorded, `docs/90.references` packages have a disposition, and the template sets of the local workspaces are compared; no document is deleted, moved or renumbered before P17.
+- **AC-0069**: A02A-SSOT-CONTRACT under package 6.1.0: the local common document contract is core 1.1.1 (only `version`, `authority` and `profile_payload_owner` change from 1.1.0; semantic sha256 `06557d66f41bcd69ba4523c2dabfe21b897848689259a3a65602546db6b0fc48`) with its registry and payload adapter bindings; `WORKSPACE-GOVERNANCE-OWNERSHIP` 1.0.1 binds each seeded rule to one normative owner, its real consumers and any machine value owner and is checked where document contracts are checked; no durable document outside Stage 90 carries a Git-history quotation; a record-only change still selects only document checks.
 
 ##### Verification Strategy
 
@@ -219,6 +220,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 | C-66 | The leaf audit covers the current tree and adds up | Leaf recompute of `traefik.yml`, the Traefik Compose file, `dynamic/` and the include closure; key and value diff against `TRAEFIK_CONFIG_ITEMS.csv`; `docker inspect traefik` | Source review and read-only inspection; no reload or recreate | When a Traefik setting, a label or the root include changes | Manual |
 | C-67 | The A01 baseline is complete and separates preserved completions from new gaps | Current refs (`git ls-remote`, open PRs, worktrees, stashes, tags), the package exclusion and status ledgers, active-document scans | Read-only inventory; no ref, history or external change | When the package or the current baseline changes before P17 | Manual |
 | C-68 | Promoted facts match current source and durable documents add no link into temporary stages | Current Compose, configuration, scripts and tests; markdownlint, document metadata, operations catalog, document links and document governance suites | Reviewed diff plus static checks; no runtime change | When a promoted owner or the disposition rows change before P17 | Automated and manual |
+| C-69 | Core and ownership contracts are consistent and enforced | Core semantic hash; registry and adapter pins; ownership schema, instance and validator with counterexamples; marker regression test; selection tests for record-only changes | Static checks and unit tests; no runtime change | When the core, the ownership seed or an owner path changes before P17 | Automated |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 
