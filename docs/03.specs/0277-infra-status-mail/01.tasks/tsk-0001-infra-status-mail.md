@@ -1,6 +1,6 @@
 ---
 title: "Daily Infrastructure Status Mail Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -58,6 +58,8 @@ On 2026-12-14 the owner, looking into why the daily briefing mails stopped after
 | W1 workflow | `generate_flow.py` writes `infra-status-mail.json`: 14 nodes, `Infra Status: Daily Mail`, inactive, cron `10 7 * * *` in `Asia/Seoul`, GET only, GitHub credential only on GitHub nodes, `Build Report` caps lists at 20 and neutralises `{{`, `Submit Mail` calls `general_mail.submit` with key `infra-status:<KST date>`, `Check Submit` fails on any answer other than `accepted`, `duplicate` or `idempotency_conflict` |
 | W1 registration | `register.sql` adds template `infra-status` v1 and the route `n8n-ops` to `owner` from `main`, both idempotent |
 | W2 tests and gates | `test_n8n_infra_status_mail` (unit classes and `StatusSubmitSql`), contract entries and path triggers, the compose regression inventory pin raised to 46 optional selectors |
+| W3 decisions | The owner accepted D-01 to D-06 at their defaults and asked for the merge on 2026-12-14; PR #1686 merged as `0e934ad` |
+| Hermes overlap | The owner listed all ten Hermes cron jobs on host B on 2026-12-14; none sends mail or reports GitHub, Docker or cluster state, so nothing needs pausing. The owner chose not to clean up the open Hermes incidents |
 
 ###### Lifecycle Events
 
@@ -65,7 +67,7 @@ None yet; SPEC-0277, its Plan and this Task stay `draft` until the owner approve
 
 ##### Blockers and Decisions
 
-- Open: D-01 to D-06 in the Spec wait for the owner.
+- Settled on 2026-12-14: D-01 to D-06 at their defaults, with the merge of PR #1686.
 - Not observed on HOME: n8n reaching `prometheus`, `alertmanager` and `gatus` by name, and k3d series with `cluster="k3d-hyhome"` being present. C-04 shows both.
 
 #### Verification Evidence
@@ -78,7 +80,7 @@ None yet; SPEC-0277, its Plan and this Task stay `draft` until the owner approve
 | E02 | AC-0003 | W2 | automated | PR #1686 head `b33dcb2` | GitHub Actions | `candidate-core` | 1 | FAIL | Two contract tests: the pinned required list and the optional count did not include the new module | true | - |
 | E03 | AC-0003 | W2 | automated | `b4de388` | Python 3.13 unittest | `python3 -m unittest tests.lib.gate.test_github_workflow_contract` | 0 | PASS | 64 OK after the inventory pin | true | - |
 | E04 | AC-0003 | W2 | automated | PR #1686 head `b4de388` | GitHub Actions | `candidate-core` | 0 | PASS | Green, with `candidate-quality`, `candidate-documents`, `candidate-routing`, CodeQL, GitGuardian green; PR mergeable | true | E02 |
-| E05 | AC-0004 | W4 | observation | HOME | n8n, PostgreSQL | Owner's manual run | - | NOT_RUN | Waits for merge and apply | true | - |
+| E05 | AC-0004 | W4 | observation | HOME | n8n, PostgreSQL | Owner's manual run | - | NOT_RUN | Waits for the owner's apply steps (W4) | true | - |
 | E06 | AC-0005 | W5 | observation | HOME | n8n, inbox | Next 07:10 run | - | NOT_RUN | Waits for activation | true | - |
 
 ##### Resolution Links
@@ -101,7 +103,7 @@ Pending. The owner has not yet approved SPEC-0277 or its Plan.
 
 ##### Remaining Conditions
 
-D-01 to D-06, the merge of PR #1686, and the owner's apply and activation steps.
+The owner's apply (W4) and activation (W5). An agent does neither; it records E05 and E06 from the owner's report.
 
 #### Handoff
 
@@ -111,7 +113,7 @@ None yet.
 
 ##### Next Owner
 
-@buenhyden for D-01 to D-06, the merge, and W4 and W5.
+@buenhyden for W4 and W5.
 
 ## 적용과 확인
 

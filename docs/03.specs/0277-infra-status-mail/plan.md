@@ -1,6 +1,6 @@
 ---
 title: 'Daily Infrastructure Status Mail Plan'
-version: 0.1.0
+version: 0.2.0
 type: sdlc/plan
 status: draft
 owner: '@buenhyden'
@@ -50,6 +50,10 @@ Delivers [SPEC-0277](spec.md): the owner receives one status mail a day for GitH
 - Fact: the k3d cluster's series reach this Prometheus by remote write with `cluster="k3d-hyhome"`, as the k3s alert rules assume; whether the series are present today is not observed.
 - Rule: the Docker stack comes first; no fix may cut a Docker service to help the cluster (owner, 2026-12-14).
 - Authority: the owner asked on 2026-12-14 for the status mail and for PR #1686; merge, credentials and activation stay with the owner.
+- Fact: PR #1686 merged as `0e934ad` on 2026-12-14 with D-01 to D-06 at their defaults; W1, W2 and W3 are done, W4 and W5 remain.
+- Rule: change the workflow only in `generate_flow.py` and regenerate with `python3 infra/07-workflow/n8n/workloads/infra-status-mail/generate_flow.py`; never edit `infra-status-mail.json` by hand.
+- Rule: check a change with `python3 -m unittest tests.validation.test_n8n_infra_status_mail tests.lib.gate.test_github_workflow_contract`; `HYHOME_INTEGRATION=1` with Docker adds the SQL class.
+- Rule: an agent stops before W4 and W5 and asks the owner. It never creates or stores a token, runs SQL on HOME, imports or binds credentials in n8n, or activates the workflow; it only records the owner's reported results as E05 and E06.
 
 #### Dependencies
 
@@ -69,9 +73,9 @@ TSK-0046 E91 (ledger) and E96 (this workflow's first record); REQ-0007 and REQ-0
 | --- | --- | --- | --- | --- | --- | --- |
 | W1 | Generator, inactive workflow, `register.sql` and README | None | TSK-0001 | `infra/07-workflow/n8n/workloads/infra-status-mail/`, workloads README | AC-0001, AC-0002 | C-01, C-02 |
 | W2 | Tests and CI contract entries, hosted CI green | W1 | TSK-0001 | `tests/validation/test_n8n_infra_status_mail.py`, `.github/workflow-contract.yml`, the contract test, `test_p03_runner_consumers.py` | AC-0003 | C-03 |
-| W3 | Owner settles D-01 to D-06; changes, if any, go back through W1 and W2 | W2 | TSK-0001 | This package | AC-0001, AC-0002, AC-0003 | C-01, C-02, C-03 |
-| W4 | Owner merges PR #1686 and applies: `register.sql`, credential `github-status-read`, import, bind credentials, one manual run | W3 | TSK-0001 | HOME runtime | AC-0004 | C-04 |
-| W5 | Owner activates the workflow and confirms the next 07:10 mail | W4 | TSK-0001 | HOME runtime | AC-0005 | C-05 |
+| W3 | Owner settled D-01 to D-06 (defaults, 2026-12-14); changes, if any, go back through W1 and W2 | W2 | TSK-0001 | This package | AC-0001, AC-0002, AC-0003 | C-01, C-02, C-03 |
+| W4 | Owner only, agent stops and asks. Owner merged PR #1686 (`0e934ad`) and applies: `register.sql`, credential `github-status-read`, import, bind credentials, one manual run | W3 | TSK-0001 | HOME runtime | AC-0004 | C-04 |
+| W5 | Owner only, agent stops and asks. Owner activates the workflow and confirms the next 07:10 mail | W4 | TSK-0001 | HOME runtime | AC-0005 | C-05 |
 
 ##### Dependency Edges
 

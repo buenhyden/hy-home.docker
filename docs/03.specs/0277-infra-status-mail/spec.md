@@ -1,6 +1,6 @@
 ---
 title: 'Daily Infrastructure Status Mail'
-version: 0.1.0
+version: 0.2.0
 type: sdlc/spec
 status: draft
 owner: '@buenhyden'
@@ -58,6 +58,8 @@ The table compares the earlier report, `main` today and this package (PR #1686).
 | Body | HTML tables | None | Plain text from template `infra-status`, problems counted in the subject |
 | Silence | Not recorded | None | A mail every day, `이상 없음` when clean; a failed source is counted as a problem |
 
+PR #1686 merged into `main` as `0e934ad` on 2026-12-14. The same day the owner listed all ten Hermes cron jobs on host B (default profile and the `devops`, `improvement-advisor`, `ops-console` and `research-host` profiles): they watch Hermes itself, LLM quotas, backups and the research reports, file locally or alert by Telegram, and none sends mail or reports this state. The owner chose to leave the open Hermes incidents as they are; they are outside this package.
+
 ##### Consumers
 
 The owner's inbox, the general-mail ledger and its sender flow, the n8n workloads index, and the CI contract that runs the workflow's tests.
@@ -76,11 +78,11 @@ The owner's inbox, the general-mail ledger and its sender flow, the n8n workload
 - Any change to the Docker stack or the k3d cluster to make a source answer; the Docker stack comes first (owner rule, 2026-12-14).
 - Repository security settings that need admin scope.
 
-The owner has not yet decided the points below; until decided, PR #1686 ships the default shown.
+The owner accepted the defaults below on 2026-12-14 by merging PR #1686. A change to one of them is new work through W1 and W2.
 
-| ID | Decision for the owner | Default in PR #1686 |
+| ID | Decision for the owner | Decision (2026-12-14) |
 | --- | --- | --- |
-| D-01 | Recipient reference registered in the ledger | `owner` (unverified) |
+| D-01 | Recipient reference registered in the ledger | `owner`; the owner confirms the reference exists before running `register.sql` |
 | D-02 | Report Dependabot alerts (needs a Dependabot alerts read scope, one call per repository) or keep only the Dependabot PR count | PR count only |
 | D-03 | Alert when the workflow itself fails, since a missing mail is then the only signal | No alert |
 | D-04 | Exclude repositories by name, such as `ebit-task` in the earlier design | Only archived and forked repositories are excluded |
