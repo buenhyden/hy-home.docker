@@ -1521,6 +1521,47 @@ def _resource_target(
     raise ContractLoadError(f"AGC-SKILL-RESOURCE-MISSING path={normalized}")
 
 
+def validate_skill_script_references(
+    root: pathlib.Path, skills: tuple[SkillRecord, ...]
+) -> list[Finding]:
+    """Refuse a skill that names a repository script that does not exist.
+
+    A procedure that names a script outside its own package must still reach a
+    real file, or the skill reads as runnable when it is not. This runs on the
+    whole repository only; the canonical-home scan stays self-contained.
+    """
+    findings: list[Finding] = []
+    for skill in skills:
+        for raw in _resource_targets(_procedure_body(skill.source_text)):
+            if not raw.startswith("scripts/"):
+                continue
+            word = raw.split()[0]
+            local = skill.source_path.parent / word
+            if all(
+                SAFE_REPOSITORY_PATH_PART.fullmatch(part)
+                for part in pathlib.PurePosixPath(word).parts
+            ) and any(
+                stat.S_ISREG(_lstat_mode(root / candidate))
+                for candidate in (local, word)
+            ):
+                continue
+            findings.append(
+                _finding(
+                    skill.source_path,
+                    "AGC-SKILL-REFERENCE-MISSING",
+                    f"path={word}",
+                )
+            )
+    return findings
+
+
+def _lstat_mode(path: pathlib.Path) -> int:
+    try:
+        return os.lstat(path).st_mode
+    except OSError:
+        return 0
+
+
 def _validate_skill_resources(
     root: pathlib.Path, skill_root: pathlib.PurePosixPath
 ) -> None:
@@ -1818,6 +1859,8 @@ def validate_repository(
                 )
     if section in {"catalog", "providers", "all"}:
         findings.extend(validate_antigravity_agent_tools(root, bundle.state.roles))
+    if section in {"catalog", "all"}:
+        findings.extend(validate_skill_script_references(root, bundle.state.skills))
     if section in {"providers", "harness", "all"}:
         if (root / RETIRED_PROVIDER_DIRECTORY).exists() or (
             root / RETIRED_PROVIDER_SHIM
