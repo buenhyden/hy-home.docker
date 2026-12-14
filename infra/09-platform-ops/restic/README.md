@@ -1,13 +1,13 @@
 ---
 title: "Restic Backup Jobs"
-version: "2.0.7"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-11"
+updated: "2026-12-15"
 ---
 
 # Restic Backup Jobs
@@ -120,8 +120,9 @@ restic/
   명령만 넘깁니다.
   원격 삭제는 owner가 확인 값과 함께 실행하는 `forget-prune`(매달)과,
   snapshot을 지우지 않고 쓰이지 않는 pack만 지우는 `prune`, 승인한 날짜보다
-  오래된 snapshot을 로컬과 같은 날짜로 지우는 `trim`뿐입니다
-  (RUN-0021 8.5, 무료 한도 관리는 8.6).
+  오래된 snapshot을 로컬과 같은 날짜로 지우는 `trim`, 예전 memory export를
+  담은 snapshot만 목록 SHA-256 확인 값으로 다시 쓰는 `memory-export-rewrite`뿐입니다
+  (`memory-export-targets`는 읽기 전용 목록; RUN-0021 8.5, 무료 한도 관리는 8.6).
 - `mng-pg`는 로컬 빌드이며 레지스트리가 없습니다. pull에는
   `docker compose pull --ignore-buildable`을 사용합니다.
 - 2026-11-18 owner 결정으로 공유 기억(`.workspace-memory`)은 백업에서 제외합니다.

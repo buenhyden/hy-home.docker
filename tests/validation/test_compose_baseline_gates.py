@@ -2398,7 +2398,7 @@ docker() {
         # Local repositories are mounted read-only, so the source is not locked.
         self.assertIn("copy --no-lock --from-repo", script)
         self.assertNotIn("set -x", script)
-        self.assertIn("forget | prune | unlock)", script)
+        self.assertIn("forget | prune | unlock | rewrite)", script)
         # Remote deletion lives only in the two confirmed owner actions:
         # forget-prune, and prune, which deletes unused packs and no snapshot.
         prune = script.split("forget-prune)")[1].split(";;")[0]
@@ -2416,7 +2416,21 @@ docker() {
         trim = script.split("    trim)")[1].split(";;")[0]
         self.assertIn('!= "delete-snapshots-before-$1" ]', trim)
         self.assertIn("restic prune --max-repack-size 0", trim)
-        outside = script.replace(prune, "").replace(unused, "").replace(trim, "")
+        # The memory-export rewrite (RUN-0021 8.5.1) acts only on the exact
+        # listed IDs once the owner confirms the list's sha256, and forgets
+        # nothing beyond what `rewrite --forget` replaces.
+        rewrite = script.split("    memory-export-rewrite)")[1].split(";;")[0]
+        self.assertIn('"${HYHOME_REWRITE_CONFIRM:-}" != "$sum"', rewrite)
+        self.assertIn(
+            'restic rewrite --forget --exclude "$memory_export" $ids', rewrite
+        )
+        self.assertNotRegex(rewrite, r"\brestic (forget|unlock)\b")
+        outside = (
+            script.replace(prune, "")
+            .replace(unused, "")
+            .replace(trim, "")
+            .replace(rewrite, "")
+        )
         self.assertNotRegex(outside, r"\brestic (forget|prune|unlock)\b")
         # copy reports the stored size for the free-tier alert.
         self.assertIn("stats --mode raw-data --json", script)

@@ -1,6 +1,6 @@
 ---
 title: "A01 Reconcile Task for Package 6.1.0"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-13"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0057"
 parent_ids:
@@ -73,7 +73,7 @@ The 30 rows of the package exclusion ledger stay excluded from reimplementation 
 
 | Prompt | Now |
 | --- | --- |
-| R2 memory export (A11, required before P17) | 30 R2 copies of the memory export (TSK-0082, TSK-0095 row 138): the last lock ended about 2026-12-10; the owner chose one pass after that date: rewrite without the export, forget the old snapshots, prune, check, with exact targets listed before it runs. Not yet run |
+| R2 memory export (A11, required before P17) | 30 R2 copies of the memory export (TSK-0082, TSK-0095 row 138): the last lock ended about 2026-12-10; the owner chose one pass after that date: rewrite without the export, forget the old snapshots, prune, check, with exact targets listed before it runs. A11 added the guarded `restic-offsite memory-export-targets` and `memory-export-rewrite` and the RUN-0021 8.5.1 owner procedure (TSK-0070); the owner run against R2 is not yet run |
 | Host canon phases 2 and 3 (A11) | Phase 1 done (#1614); phases 2 and 3 open in TSK-0053 |
 | Crawl4AI `UNKNOWN_OUTCOME` | Stays with D-TUNE; not a success |
 | General mail step 2 and later windows | Own Tasks (TSK-0046) |
