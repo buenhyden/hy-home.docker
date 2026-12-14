@@ -1,13 +1,13 @@
 ---
 title: "Task Execution Maintenance"
-version: "1.2.0"
+version: "1.3.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-14"
+updated: "2026-12-15"
 created: "2026-12-01"
 observed_at: "2026-12-01"
 reviewed_at: "2026-12-01"
@@ -87,6 +87,40 @@ is read in the observe report. A forecast
 is a planning reference, never a deadline, an approval or a reason to skip a
 required check, and the completion distribution of parallel work is not the sum
 of per-task P80s.
+
+`plan WBS.json --concurrency N [--integration M]` estimates a work breakdown
+before it starts. Each unit carries its own P30/P50/P80 minutes, `depends_on`
+and an optional external `wait` (approval, runner) that delays the unit without
+holding a worker slot. Seeded Monte Carlo runs list-schedule the ready units on
+N slots over the dependency graph; P30/P50/P80 are quantiles of the simulated
+completion time, so P30 ≤ P50 ≤ P80 holds. The output shows the serial sum and
+the critical path of the unit P50s beside them, the assumptions, the
+comparable sample (`--type` counts it read-only) and `cold_start` when that
+sample is 0. With `--record TASK-REF --type T` the estimate is fixed as a
+forecast revision before execution, so it is compared with the outcome later
+and never edited.
+
+An outcome may carry its envelope: `--provider` (claude, codex or
+antigravity), `--provider-surface`, `--task-id`, `--parent-session`,
+`--native-child` and `--occurrence-id`. The same occurrence sent again returns
+the recorded outcome (`duplicate: true`) and counts once; a different body
+under that occurrence is refused. `--segments` lists a task's resumed attempts
+(each with its occurrence ID, interrupted except the last); they are one
+sample, their active minutes add up and the gaps between them are reported as
+`interruption_minutes`. `--phases` records seconds per `queue`, `setup`,
+`check`, `post`, `hook_sync`, `cache_restore`, `cache_save` and
+`external_wait`; `score` shows each phase's n and median and a p95 only from
+20 or more completed tasks, never from one run. The observe result names the
+frozen P30/P50/P80, the samples used and whether the actual time fell within
+P80; a failed, cancelled or blocked outcome has no actual minutes and never
+enters as a completion of 0 minutes.
+
+`score` opens the store read-only: a missing store is an empty, `cold_start`
+score and is not created, and a store of another purpose is refused unchanged.
+Samples count within the generation their forecast was admitted in, so after
+a generation change (P17) the new generation starts with 0 samples and
+`cold_start`; the method and neutral settings stay, earlier calibration is not
+restored.
 
 ##### Parallel work dispatch
 

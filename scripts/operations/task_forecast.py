@@ -15,15 +15,31 @@ loss, with the sample size; failed, cancelled and blocked tasks are censored
 and counted apart, and open forecasts are counted. A forecast is a planning
 aid, not a deadline, an approval, a gate or a reason to skip a required
 check.
+
+`plan` estimates a WBS before it starts: units with their own P30/P50/P80,
+dependencies, external waits and a concurrency limit are list-scheduled over
+the dependency DAG in seeded Monte Carlo runs, and P30/P50/P80 are quantiles
+of the simulated completion time, reported beside the serial sum and the
+critical path of the unit P50s. An outcome may carry its provider envelope,
+occurrence ID and resumed segments: a resent occurrence is recorded once, and
+the segments of one task are one sample with their interruption apart. Phase
+seconds (queue, setup, check, post, hook, cache, external wait) stay separate
+fields, and a p95 is reported only from a comparable sample. Readers never
+create, change or migrate a store, and samples count within the generation
+the forecast was admitted in, so a new generation starts cold.
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime as dt
+import graphlib
+import heapq
 import json
 import math
+import random
 import sqlite3
+import statistics
 import sys
 from pathlib import Path
 
@@ -38,6 +54,20 @@ UNITS = ("minutes",)
 TIME_BASES = ("elapsed", "active")
 STATUSES = ("completed", "failed", "cancelled", "blocked")
 CENSORED = STATUSES[1:]
+# The Provider Registry's provider ids; a test keeps them equal to dispatch's.
+PROVIDERS = ("antigravity", "claude", "codex")
+PHASES = (
+    "queue", "setup", "check", "post", "hook_sync",
+    "cache_restore", "cache_save", "external_wait",
+)  # fmt: skip
+PLAN_RUNS = 2000
+FORECAST_COLUMNS = ("comparable_prior INTEGER", "generation INTEGER")
+OUTCOME_COLUMNS = (
+    "forecast_revision INTEGER", "occurrence_id TEXT", "provider TEXT",
+    "provider_surface TEXT", "task_id TEXT", "parent_session TEXT",
+    "native_child TEXT", "segments TEXT", "phases TEXT",
+    "interruption_minutes REAL",
+)  # fmt: skip
 QUANTILES = (("p30", 0.3), ("p50", 0.5), ("p80", 0.8))
 # ponytail: a flat floor; a per-type calibration rule can replace it with data
 MIN_CALIBRATION_SAMPLE = 20
@@ -106,37 +136,83 @@ def connect(
     connection.execute("PRAGMA busy_timeout = 1000")
     for statement in SCHEMA:
         connection.execute(statement)
-    for table, column in (
-        ("forecasts", "comparable_prior INTEGER"),
-        ("outcomes", "forecast_revision INTEGER"),
-    ):  # a store written before these columns
+    for table, columns in (
+        ("forecasts", FORECAST_COLUMNS),
+        ("outcomes", OUTCOME_COLUMNS),
+    ):  # a store written before these columns; only a writer adds them
         present = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
-        if column.split()[0] not in present:
-            connection.execute(f"ALTER TABLE {table} ADD COLUMN {column}")
+        for column in columns:
+            if column.split()[0] not in present:
+                connection.execute(f"ALTER TABLE {table} ADD COLUMN {column}")
     return connection
 
 
-def _comparable(connection, task_type: str, time_basis: str, before: str) -> int:
-    """Completed tasks of the same type and basis that ended before `before`."""
-    count = 0
+def reader(directory: Path) -> sqlite3.Connection | None:
+    """The store opened read-only after its purpose gate, or None when missing.
+
+    A reader never creates the store or its folder, changes a file mode or
+    adds a column: a store written before a column reads it as null.
+    """
+    memory_layout.admit(directory, "forecast", "read")
+    path = memory_layout.path(directory, "forecast").absolute()
+    if store_identity.inspect(path, "task-forecast") == "new":
+        return None
+    connection = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
+    connection.row_factory = sqlite3.Row
+    return connection
+
+
+def _get(row, name: str):
+    return row[name] if row is not None and name in row.keys() else None
+
+
+def _store_generation(connection) -> int | None:
+    """The generation the store was stamped with, for rows without their own."""
+    try:
+        value = connection.execute(
+            "SELECT value FROM store_meta WHERE key='generation'"
+        ).fetchone()
+    except sqlite3.Error:
+        return None
+    return int(value[0]) if value else None
+
+
+def _generation(row, stamped: int | None) -> int | None:
+    value = _get(row, "generation")
+    return stamped if value is None else value
+
+
+def _comparable(
+    connection, task_type: str, time_basis: str, before: str, generation=None
+) -> int:
+    """Completed tasks of the same type, basis and generation that ended
+    before `before`; an earlier generation's samples are never counted."""
+    stamped, count = _store_generation(connection), 0
     for outcome in connection.execute(
         "SELECT * FROM outcomes WHERE status='completed'"
     ).fetchall():
         if _when(outcome["finished_at"]) > _when(before):
             continue
         chosen = _scored(connection, outcome)
-        if chosen and (chosen["task_type"], chosen["time_basis"]) == (
-            task_type,
-            time_basis,
+        if (
+            chosen
+            and (chosen["task_type"], chosen["time_basis"]) == (task_type, time_basis)
+            and _generation(chosen, stamped) == generation
         ):
             count += 1
     return count
 
 
+def prior_label(sample: int) -> str:
+    return (
+        "uncalibrated prior" if sample < MIN_CALIBRATION_SAMPLE else "comparable sample"
+    )
+
+
 def _scored(connection, outcome):
     """The revision an outcome is scored against: the stored link, else the
     last revision fixed before its start (an outcome before the link)."""
-    if outcome["forecast_revision"] is not None:
+    if _get(outcome, "forecast_revision") is not None:
         return connection.execute(
             "SELECT * FROM forecasts WHERE task_ref=? AND revision=?",
             (outcome["task_ref"], outcome["forecast_revision"]),
@@ -158,6 +234,7 @@ def forecast(
     reference_class: str = "",
     sample_size: int = 0,
     forecasted_at: str | None = None,
+    generation: object = memory_layout.NOW,
 ) -> int:
     """Append a revision; refuse inversion, bad units and a closed task."""
     if not task_ref or not task_type:
@@ -176,7 +253,8 @@ def forecast(
         raise ForecastError("quantiles must satisfy 0 <= p30 <= p50 <= p80")
     at = forecasted_at or now()
     _when(at)
-    connection = connect(directory)
+    generation = memory_layout.resolve(directory, generation)
+    connection = connect(directory, generation)
     try:
         connection.execute("BEGIN IMMEDIATE")
         if connection.execute(
@@ -194,8 +272,8 @@ def forecast(
         connection.execute(
             "INSERT INTO forecasts (task_ref, revision, task_type, unit,"
             " time_basis, p30, p50, p80, assumptions, reference_class,"
-            " sample_size, forecasted_at, comparable_prior)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " sample_size, forecasted_at, comparable_prior, generation)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 task_ref,
                 revision,
@@ -209,7 +287,8 @@ def forecast(
                 reference_class,
                 sample_size,
                 at,
-                _comparable(connection, task_type, time_basis, at),
+                _comparable(connection, task_type, time_basis, at, generation),
+                generation,
             ),
         )
         connection.execute("COMMIT")
@@ -227,6 +306,94 @@ def _pre_start(connection, task_ref: str, started: dt.datetime):
     return rows, (eligible[-1] if eligible else None)
 
 
+def _minutes(value, name: str = "minutes") -> None:
+    if value is not None and not (
+        isinstance(value, (int, float)) and math.isfinite(value) and value >= 0
+    ):
+        raise ForecastError(f"{name} must be finite and not negative")
+
+
+def _segments(segments: list, status: str, started_at: str, finished_at: str):
+    """Collapse resent occurrences and check one task's attempts in order.
+
+    Returns (segments, active minutes or None, interruption minutes)."""
+    unique: dict[str, dict] = {}
+    for segment in segments:
+        if not isinstance(segment, dict) or not segment.get("occurrence_id"):
+            raise ForecastError("every segment needs an occurrence_id")
+        known = unique.setdefault(segment["occurrence_id"], segment)
+        if known != segment:
+            raise ForecastError(
+                f"occurrence {segment['occurrence_id']} was resent with another body"
+            )
+    ordered = sorted(unique.values(), key=lambda s: _when(s["started_at"]))
+    spans, active = 0.0, 0.0
+    for number, segment in enumerate(ordered):
+        last = number == len(ordered) - 1
+        if segment.get("status") != (status if last else "interrupted"):
+            raise ForecastError(
+                "every segment but the last is interrupted; the last has the status"
+            )
+        if segment.get("provider") not in (None, *PROVIDERS):
+            raise ForecastError(f"provider must be one of {PROVIDERS}")
+        began, ended = _when(segment["started_at"]), _when(segment["finished_at"])
+        if ended < began or (
+            number and began < _when(ordered[number - 1]["finished_at"])
+        ):
+            raise ForecastError("segments must not run backwards or overlap")
+        span = (ended - began).total_seconds() / 60
+        _minutes(segment.get("active_minutes"))
+        if active is not None and segment.get("active_minutes") is not None:
+            if segment["active_minutes"] > span:
+                raise ForecastError("active_minutes exceeds the segment's time")
+            active += segment["active_minutes"]
+        else:
+            active = None
+        spans += span
+    if (ordered[0]["started_at"], ordered[-1]["finished_at"]) != (
+        started_at,
+        finished_at,
+    ):
+        raise ForecastError("started_at and finished_at must bound the segments")
+    elapsed = (_when(finished_at) - _when(started_at)).total_seconds() / 60
+    return ordered, active, round(elapsed - spans, 6)
+
+
+def _result(chosen, outcome, duplicate: bool) -> dict:
+    """An outcome beside the forecast it was scored against, frozen before."""
+    elapsed = (
+        _when(outcome["finished_at"]) - _when(outcome["started_at"])
+    ).total_seconds() / 60
+    actual = (
+        None  # a failed, cancelled or blocked task is no completion time
+        if outcome["status"] != "completed"
+        else outcome["active_minutes"]
+        if chosen["time_basis"] == "active"
+        else elapsed
+    )
+    segments = json.loads(_get(outcome, "segments") or "[]")
+    return {
+        "task_ref": outcome["task_ref"],
+        "status": outcome["status"],
+        "revision": chosen["revision"],
+        "time_basis": chosen["time_basis"],
+        "actual_minutes": actual,
+        "duplicate": duplicate,
+        "resumes": max(len(segments) - 1, 0),
+        "interruption_minutes": _get(outcome, "interruption_minutes"),
+        "runner_wait_minutes": outcome["runner_wait_minutes"],
+        "user_wait_minutes": outcome["user_wait_minutes"],
+        "forecast": {
+            "p30": chosen["p30"],
+            "p50": chosen["p50"],
+            "p80": chosen["p80"],
+            "within_p80": None if actual is None else actual <= chosen["p80"],
+            "forecasted_at": chosen["forecasted_at"],
+            "samples_used": _get(chosen, "comparable_prior"),
+        },
+    }
+
+
 def observe(
     directory: Path,
     task_ref: str,
@@ -237,10 +404,25 @@ def observe(
     active_minutes: float | None = None,
     runner_wait_minutes: float | None = None,
     user_wait_minutes: float | None = None,
+    occurrence_id: str | None = None,
+    provider: str | None = None,
+    provider_surface: str | None = None,
+    task_id: str | None = None,
+    parent_session: str | None = None,
+    native_child: str | None = None,
+    segments: list | None = None,
+    phases: dict | None = None,
 ) -> dict:
-    """Record the one outcome of a task that had a forecast before it started."""
+    """Record the one outcome of a task that had a forecast before it started.
+
+    The same occurrence sent again returns the recorded outcome unchanged.
+    `segments` are the task's resumed attempts, one sample in all; `phases`
+    are seconds per PHASES name.
+    """
     if status not in STATUSES:
         raise ForecastError(f"status must be one of {STATUSES}")
+    if provider not in (None, *PROVIDERS):
+        raise ForecastError(f"provider must be one of {PROVIDERS}")
     started, finished = _when(started_at), _when(finished_at)
     if finished < started:
         raise ForecastError("finished_at precedes started_at")
@@ -248,23 +430,47 @@ def observe(
         raise ForecastError("finished_at is in the future")
     elapsed = (finished - started).total_seconds() / 60
     for value in (active_minutes, runner_wait_minutes, user_wait_minutes):
-        if value is not None and not (math.isfinite(value) and value >= 0):
-            raise ForecastError("minutes must be finite and not negative")
+        _minutes(value)
     if active_minutes is not None and active_minutes > elapsed:
         raise ForecastError("active_minutes exceeds the elapsed time")
+    if not isinstance(phases or {}, dict) or set(phases or {}) - set(PHASES):
+        raise ForecastError(f"phases are seconds named one of {PHASES}")
+    for name, value in (phases or {}).items():
+        _minutes(value, f"phase {name}")
+    interruption = None
+    if segments:
+        if active_minutes is not None:
+            raise ForecastError("give active_minutes per segment, not both")
+        segments, active_minutes, interruption = _segments(
+            segments, status, started_at, finished_at
+        )
     connection = connect(directory)
     try:
         connection.execute("BEGIN IMMEDIATE")
         rows, chosen = _pre_start(connection, task_ref, started)
+        recorded = connection.execute(
+            "SELECT * FROM outcomes WHERE task_ref=?", (task_ref,)
+        ).fetchone()
+        if (
+            recorded is not None
+            and occurrence_id is not None
+            and (recorded["occurrence_id"] == occurrence_id)
+        ):
+            connection.execute("ROLLBACK")
+            if (recorded["status"], recorded["started_at"], recorded["finished_at"]) != (
+                status, started_at, finished_at,
+            ):  # fmt: skip
+                raise ForecastError(
+                    f"occurrence {occurrence_id} was resent with another body"
+                )
+            return _result(_scored(connection, recorded), recorded, True)
         problem = (
             f"{task_ref} has no forecast"
             if not rows
             else f"{task_ref} has no forecast fixed before it started"
             if chosen is None
             else f"{task_ref} already has an outcome"
-            if connection.execute(
-                "SELECT 1 FROM outcomes WHERE task_ref=?", (task_ref,)
-            ).fetchone()
+            if recorded is not None
             else "an active-time forecast needs active_minutes"
             if chosen["time_basis"] == "active"
             and active_minutes is None
@@ -277,7 +483,9 @@ def observe(
         connection.execute(
             "INSERT INTO outcomes (task_ref, status, started_at, finished_at,"
             " active_minutes, runner_wait_minutes, user_wait_minutes, observed_at,"
-            " forecast_revision) VALUES (?,?,?,?,?,?,?,?,?)",
+            " forecast_revision, occurrence_id, provider, provider_surface,"
+            " task_id, parent_session, native_child, segments, phases,"
+            " interruption_minutes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 task_ref,
                 status,
@@ -288,19 +496,24 @@ def observe(
                 user_wait_minutes,
                 now(),
                 chosen["revision"],
+                occurrence_id,
+                provider,
+                provider_surface,
+                task_id,
+                parent_session,
+                native_child,
+                json.dumps(segments) if segments else None,
+                json.dumps(phases) if phases else None,
+                interruption,
             ),
         )
         connection.execute("COMMIT")
+        outcome = connection.execute(
+            "SELECT * FROM outcomes WHERE task_ref=?", (task_ref,)
+        ).fetchone()
+        return _result(chosen, outcome, False)
     finally:
         connection.close()
-    actual = active_minutes if chosen["time_basis"] == "active" else elapsed
-    return {
-        "task_ref": task_ref,
-        "status": status,
-        "revision": chosen["revision"],
-        "time_basis": chosen["time_basis"],
-        "actual_minutes": actual,
-    }
 
 
 def _wilson(hits: int, n: int, z: float = 1.96) -> tuple[float, float] | None:
@@ -313,30 +526,60 @@ def _wilson(hits: int, n: int, z: float = 1.96) -> tuple[float, float] | None:
     return (round(centre - margin, 4), round(centre + margin, 4))
 
 
+def _spread(values: list[float]) -> dict:
+    """n and median of one phase; a p95 only from a comparable sample."""
+    return {
+        "n": len(values),
+        "median": statistics.median(values) if values else None,
+        "p95": (
+            statistics.quantiles(values, n=20)[18]
+            if len(values) >= MIN_CALIBRATION_SAMPLE
+            else None
+        ),
+    }
+
+
 def score(
-    directory: Path, task_type: str | None = None, time_basis: str | None = None
+    directory: Path,
+    task_type: str | None = None,
+    time_basis: str | None = None,
+    generation: object = memory_layout.NOW,
 ) -> dict:
     """Coverage and pinball per quantile over completed tasks; censored apart.
 
     Only one task type on one time basis is a comparable group; a wider
     selection is reported with its groups and never labelled empirical.
+    Read-only: a missing store is an empty score. Only forecasts of
+    `generation` (the current one by default) are scored.
     """
-    connection = connect(directory)
+    generation = memory_layout.resolve(directory, generation)
+    connection = reader(directory)
+    completed, censored = [], dict.fromkeys(CENSORED, 0)
+    groups: dict[tuple[str, str], dict] = {}
+    phases: dict[str, list[float]] = {name: [] for name in PHASES}
+    opened = 0
     try:
-        outcomes = connection.execute(
-            "SELECT * FROM outcomes ORDER BY task_ref"
-        ).fetchall()
+        outcomes = (
+            connection.execute("SELECT * FROM outcomes ORDER BY task_ref").fetchall()
+            if connection
+            else []
+        )
         closed = {outcome["task_ref"] for outcome in outcomes}
-        latest = connection.execute(
-            "SELECT f.* FROM forecasts f WHERE revision=(SELECT max(revision)"
-            " FROM forecasts g WHERE g.task_ref=f.task_ref)"
-        ).fetchall()
-        completed, censored = [], dict.fromkeys(CENSORED, 0)
-        groups: dict[tuple[str, str], dict] = {}
+        latest = (
+            connection.execute(
+                "SELECT f.* FROM forecasts f WHERE revision=(SELECT max(revision)"
+                " FROM forecasts g WHERE g.task_ref=f.task_ref)"
+            ).fetchall()
+            if connection
+            else []
+        )
+        stamped = _store_generation(connection) if connection else None
 
         def selected(row) -> bool:
-            return (task_type is None or row["task_type"] == task_type) and (
-                time_basis is None or row["time_basis"] == time_basis
+            return (
+                (task_type is None or row["task_type"] == task_type)
+                and (time_basis is None or row["time_basis"] == time_basis)
+                and _generation(row, stamped) == generation
             )
 
         def group(row) -> dict:
@@ -365,13 +608,16 @@ def score(
             )
             completed.append((chosen, actual))
             group(chosen)["completed"] += 1
-        opened = 0
+            for name, value in json.loads(_get(outcome, "phases") or "{}").items():
+                if name in phases:
+                    phases[name].append(value)
         for row in latest:
             if row["task_ref"] not in closed and selected(row):
                 opened += 1
                 group(row)["open"] += 1
     finally:
-        connection.close()
+        if connection:
+            connection.close()
     quantiles = {}
     for name, p in QUANTILES:
         pairs = [(row[name], actual) for row, actual in completed]
@@ -406,10 +652,127 @@ def score(
         **censored,
         "open": opened,
         "calibration": calibration,
+        "cold_start": not completed,
+        "generation": generation,
         "groups": [groups[key] for key in sorted(groups)],
         "note": "completed tasks only; failed, cancelled and blocked tasks are"
         " censored, open forecasts are not scored",
         "quantiles": quantiles,
+        # Seconds per phase over the completed tasks; one run is never a p95.
+        "phases": {name: _spread(values) for name, values in phases.items()},
+    }
+
+
+def _draw(unit: dict, u: float) -> float:
+    """A unit duration at probability `u`: linear between its P30, P50 and
+    P80 and along the nearest slope outside them, never below zero.
+
+    ponytail: a piecewise-linear quantile function with independent units;
+    correlated units (one shared cause) widen the true spread beyond this.
+    """
+    p30, p50, p80 = unit["p30"], unit["p50"], unit["p80"]
+    low, high = (p50 - p30) / 0.2, (p80 - p50) / 0.3
+    value = p30 + (u - 0.3) * low if u <= 0.5 else p50 + (u - 0.5) * high
+    return max(value, 0.0)
+
+
+def plan(
+    units: list,
+    concurrency: int,
+    *,
+    integration: float = 0,
+    samples_used: int = 0,
+    runs: int = PLAN_RUNS,
+    seed: int = 0,
+) -> dict:
+    """P30/P50/P80 of a WBS's completion time over its dependency DAG.
+
+    Each unit is {id, p30, p50, p80, depends_on?, wait?} in minutes; `wait`
+    is an external wait (approval, runner) that delays the unit's start
+    without holding a worker slot. Every run draws each unit's duration and
+    list-schedules ready units on `concurrency` slots in input order; the
+    quantiles are those of the run completion times plus `integration`.
+    """
+    if type(concurrency) is not int or concurrency < 1:
+        raise ForecastError("concurrency must be a whole number, 1 or more")
+    if not isinstance(units, list) or not units:
+        raise ForecastError("a plan needs at least one unit")
+    _minutes(integration, "integration")
+    index: dict[str, dict] = {}
+    for unit in units:
+        if not isinstance(unit, dict) or not unit.get("id") or unit["id"] in index:
+            raise ForecastError("every unit needs a unique id")
+        values = [unit.get(name) for name in ("p30", "p50", "p80")]
+        if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in values):
+            raise ForecastError(f"{unit['id']}: quantiles must be finite numbers")
+        if not 0 <= values[0] <= values[1] <= values[2]:
+            raise ForecastError(f"{unit['id']}: needs 0 <= p30 <= p50 <= p80")
+        _minutes(unit.get("wait", 0), f"{unit['id']} wait")
+        index[unit["id"]] = unit
+    needs = {uid: list(unit.get("depends_on", [])) for uid, unit in index.items()}
+    for uid, deps in needs.items():
+        if set(deps) - set(index):
+            raise ForecastError(f"{uid} depends on an unknown unit")
+    try:
+        order = list(graphlib.TopologicalSorter(needs).static_order())
+    except graphlib.CycleError as error:
+        raise ForecastError(f"the dependencies form a cycle: {error.args[1]}") from None
+
+    def wait(uid: str) -> float:
+        return index[uid].get("wait", 0)
+
+    path: dict[str, float] = {}
+    for uid in order:
+        before = max((path[d] for d in needs[uid]), default=0.0)
+        path[uid] = before + wait(uid) + index[uid]["p50"]
+    rng = random.Random(seed)
+    finishes = []
+    for _ in range(runs):
+        duration = {uid: _draw(index[uid], rng.random()) for uid in index}
+        free = [0.0] * concurrency
+        done: dict[str, float] = {}
+        waiting = list(index)
+        while waiting:
+            ready = min(
+                (max((done[d] for d in needs[uid]), default=0.0) + wait(uid), n, uid)
+                for n, uid in enumerate(waiting)
+                if all(d in done for d in needs[uid])
+            )
+            start = max(ready[0], heapq.heappop(free))
+            done[ready[2]] = start + duration[ready[2]]
+            heapq.heappush(free, done[ready[2]])
+            waiting.remove(ready[2])
+        finishes.append(max(done.values()) + integration)
+    finishes.sort()
+
+    def quantile(p: float) -> float:
+        return round(finishes[max(math.ceil(p * runs) - 1, 0)], 1)
+
+    return {
+        "method": "seeded Monte Carlo list scheduling over the WBS dependency DAG",
+        "unit": "minutes",
+        "p30": quantile(0.3),
+        "p50": quantile(0.5),
+        "p80": quantile(0.8),
+        "serial_sum_p50": round(
+            sum(u["p50"] + wait(uid) for uid, u in index.items()) + integration, 1
+        ),
+        "critical_path_p50": round(max(path.values()) + integration, 1),
+        "concurrency": concurrency,
+        "units": len(index),
+        "samples_used": samples_used,
+        "calibration": prior_label(samples_used),
+        "cold_start": samples_used == 0,
+        "assumptions": [
+            "unit durations are linear between each unit's P30, P50 and P80"
+            " and along the nearest slope outside them; units are independent",
+            "a wait delays its unit without holding a worker slot",
+            f"at most {concurrency} units run at once, ready units in input order",
+            f"integration of {integration} minutes follows the last unit",
+            f"{runs} runs with seed {seed}; the same plan gives the same estimate",
+        ],
+        "meaning": "P30/P50/P80: completion within that time with probability"
+        " 0.3/0.5/0.8, not progress",
     }
 
 
@@ -432,6 +795,19 @@ def main(argv: list[str] | None = None) -> int:
     seen.add_argument("--finished-at", required=True)
     for name in ("active", "runner-wait", "user-wait"):
         seen.add_argument(f"--{name}-minutes", type=float)
+    for name in ("occurrence-id", "provider-surface", "task-id", "parent-session",
+                 "native-child"):  # fmt: skip
+        seen.add_argument(f"--{name}")
+    seen.add_argument("--provider", choices=PROVIDERS)
+    seen.add_argument("--segments", type=json.loads, help="JSON list of attempts")
+    seen.add_argument("--phases", type=json.loads, help="JSON seconds per phase")
+    planning = commands.add_parser("plan")
+    planning.add_argument("wbs", type=Path, help='JSON {"units": [...]}')
+    planning.add_argument("--concurrency", type=int, required=True)
+    planning.add_argument("--integration", type=float, default=0)
+    planning.add_argument("--record", metavar="TASK_REF")
+    planning.add_argument("--type", dest="task_type")
+    planning.add_argument("--time-basis", default="elapsed", choices=TIME_BASES)
     scoring = commands.add_parser("score")
     scoring.add_argument("--type", dest="task_type")
     scoring.add_argument("--time-basis", choices=TIME_BASES)
@@ -465,9 +841,8 @@ def main(argv: list[str] | None = None) -> int:
                 connection.close()
             result.update(
                 comparable_prior=prior,
-                calibration="uncalibrated prior"
-                if prior < MIN_CALIBRATION_SAMPLE
-                else "comparable sample",
+                calibration=prior_label(prior),
+                cold_start=prior == 0,
                 meaning="P30/P50/P80: completion within that time with"
                 " probability 0.3/0.5/0.8, not progress",
             )
@@ -481,10 +856,54 @@ def main(argv: list[str] | None = None) -> int:
                 active_minutes=args.active_minutes,
                 runner_wait_minutes=args.runner_wait_minutes,
                 user_wait_minutes=args.user_wait_minutes,
+                occurrence_id=args.occurrence_id,
+                provider=args.provider,
+                provider_surface=args.provider_surface,
+                task_id=args.task_id,
+                parent_session=args.parent_session,
+                native_child=args.native_child,
+                segments=args.segments,
+                phases=args.phases,
             )
+        elif args.command == "plan":
+            if args.record and not args.task_type:
+                raise ForecastError("--record needs --type")
+            wbs = json.loads(args.wbs.read_text(encoding="utf-8"))
+            used = (
+                score(directory, args.task_type, args.time_basis)["completed"]
+                if args.task_type
+                else 0
+            )
+            result = plan(
+                wbs.get("units") if isinstance(wbs, dict) else None,
+                args.concurrency,
+                integration=args.integration,
+                samples_used=used,
+            )
+            if args.record:  # fixed before the work starts, never edited
+                result["revision"] = forecast(
+                    directory,
+                    args.record,
+                    args.task_type,
+                    result["p30"],
+                    result["p50"],
+                    result["p80"],
+                    time_basis=args.time_basis,
+                    assumptions="; ".join(
+                        [
+                            *result["assumptions"],
+                            f"serial sum P50 {result['serial_sum_p50']},"
+                            f" critical path P50 {result['critical_path_p50']}",
+                        ]
+                    ),
+                    reference_class=f"wbs-dag {args.task_type}",
+                    sample_size=used,
+                )
         else:
             result = score(directory, args.task_type, args.time_basis)
-    except (ForecastError, MemoryStoreError, OSError, sqlite3.Error) as error:
+    except (
+        ForecastError, MemoryStoreError, OSError, sqlite3.Error, ValueError
+    ) as error:  # fmt: skip
         print(f"FORECAST_REFUSED: {error}", file=sys.stderr)
         return 2
     print(json.dumps(result, indent=2, ensure_ascii=False))

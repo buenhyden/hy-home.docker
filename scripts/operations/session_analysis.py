@@ -50,6 +50,15 @@ CORRECTION_CUES = (
     "no,", "no.", "wrong", "that's not", "that is not", "not what i",
     "아니", "틀렸", "잘못",
 )  # fmt: skip
+# `/name` at the start of a prompt; a plugin's `scope:name` is not this
+# repository's skill and is never matched.
+SKILL_CALL = re.compile(r"/([a-z0-9][a-z0-9_-]{0,63})(?=\s|$)")
+# ponytail: provider built-in commands named by hand; a new built-in shows up
+# as a missing-skill candidate until it is added here.
+BUILTIN_COMMANDS = frozenset(
+    {"clear", "compact", "config", "exit", "help", "init", "model", "resume",
+     "review", "status", "cost", "memory", "agents", "hooks", "mcp", "skills"}
+)  # fmt: skip
 ON_CALENDAR = "*-*-* 03:00:00 Asia/Seoul"
 EXIT_BUSY = 75
 SCHEMA = (
@@ -373,6 +382,40 @@ def aggregate(batch: dict, failed: list[str]) -> list[dict]:
                     " per-request differences.",
                     test_plan="Compare the repetition count over the next two windows"
                     " after any adopted change.",
+                    content=True,
+                )
+            )
+    known = BUILTIN_COMMANDS | {
+        path.name
+        for folder in (ROOT / ".agents/skills", ROOT / ".claude/skills")
+        if folder.is_dir()
+        for path in folder.iterdir()
+    }
+    calls: dict[str, list[dict]] = {}
+    for event in batch["history"]:
+        match = SKILL_CALL.match(event["prompt"].lstrip())
+        if match and match[1] not in known:
+            calls.setdefault(match[1], []).append(event)
+    for name, members in sorted(calls.items()):
+        fresh_call = any(
+            m["event_id"] in {e["event_id"] for e in events} for m in members
+        )
+        if fresh_call and len(members) >= REPEAT_MIN:
+            found.append(
+                _candidate(
+                    "missing-skill",
+                    f"skill: {name}",
+                    members,
+                    f"{len({m['session_id'] for m in members})} sessions",
+                    hypothesis="A skill is invoked by a name no canonical skill"
+                    " has; this is a hypothesis, not a confirmed gap.",
+                    proposed_change="Review whether a canonical skill should exist"
+                    " under that name or the callers should use an existing one.",
+                    expected_benefit="Invocations reach a reviewed procedure.",
+                    risk="The name may be a provider command or a typo.",
+                    test_plan="Compare the invocation count over the next two"
+                    " windows after any adopted change.",
+                    # The name is prompt text: it leaves with the content.
                     content=True,
                 )
             )
@@ -746,6 +789,10 @@ def run(directory: Path, trigger: str) -> dict:
 
 
 def candidates(directory: Path, everything: bool) -> list[dict]:
+    if not memory_layout.path(directory, "analysis").is_file():
+        # A listing never creates a store or its folder; no store, no candidate.
+        memory_layout.admit(directory, "analysis", "read")
+        return []
     connection = connect(directory)
     try:
         expire(connection)  # an expired candidate is never listed

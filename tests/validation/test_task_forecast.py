@@ -305,6 +305,209 @@ class ForecastTests(unittest.TestCase):
             (0, None, None), (p50["n"], p50["coverage"], p50["coverage_95"])
         )
 
+    # A10: readers, envelope, DAG plan, resumes, phases and cold start.
+    def test_a_score_on_a_missing_store_creates_nothing(self) -> None:
+        result = forecast.score(self.directory)
+        self.assertEqual(
+            (0, "insufficient sample", True),
+            (result["completed"], result["calibration"], result["cold_start"]),
+        )
+        self.assertFalse(self.directory.exists())
+
+    def test_a_score_refuses_a_foreign_store_without_changing_it(self) -> None:
+        self.directory.mkdir()
+        store = memory_layout.path(self.directory, "forecast")
+        foreign = sqlite3.connect(store)
+        foreign.execute("CREATE TABLE notes (body TEXT)")
+        foreign.commit()
+        foreign.close()
+        os.chmod(store, 0o600)
+        before = (store.read_bytes(), store.stat().st_mode)
+        with self.assertRaises(OSError):
+            forecast.score(self.directory)
+        self.assertEqual(before, (store.read_bytes(), store.stat().st_mode))
+        self.assertEqual(
+            ["forecast.sqlite3"], sorted(p.name for p in self.directory.iterdir())
+        )
+
+    def test_a_plan_follows_the_critical_path_under_its_concurrency_limit(self):
+        units = [
+            {"id": "a", "p30": 10, "p50": 10, "p80": 10},
+            {"id": "b", "p30": 10, "p50": 10, "p80": 10},
+            {"id": "c", "p30": 5, "p50": 5, "p80": 5, "depends_on": ["a", "b"]},
+        ]
+        two = forecast.plan(units, concurrency=2)
+        self.assertEqual((15, 15, 15), (two["p30"], two["p50"], two["p80"]))
+        self.assertEqual((25, 15), (two["serial_sum_p50"], two["critical_path_p50"]))
+        one = forecast.plan(units, concurrency=1)
+        self.assertEqual(25, one["p50"])
+        waited = forecast.plan(
+            [*units[:2], {**units[2], "wait": 30}], concurrency=2, integration=4
+        )
+        self.assertEqual(49, waited["p50"])
+
+    def test_plan_quantiles_are_ordered_and_marked_uncalibrated(self) -> None:
+        result = forecast.plan(
+            [
+                {"id": "a", "p30": 5, "p50": 10, "p80": 30},
+                {"id": "b", "p30": 2, "p50": 8, "p80": 20},
+                {"id": "c", "p30": 1, "p50": 3, "p80": 9, "depends_on": ["a"]},
+            ],
+            concurrency=2,
+        )
+        self.assertLessEqual(result["p30"], result["p50"])
+        self.assertLessEqual(result["p50"], result["p80"])
+        self.assertEqual(0, result["samples_used"])
+        self.assertEqual(
+            ("uncalibrated prior", True), (result["calibration"], result["cold_start"])
+        )
+        self.assertTrue(result["assumptions"])
+        self.assertEqual(
+            result,
+            forecast.plan(
+                [
+                    {"id": "a", "p30": 5, "p50": 10, "p80": 30},
+                    {"id": "b", "p30": 2, "p50": 8, "p80": 20},
+                    {"id": "c", "p30": 1, "p50": 3, "p80": 9, "depends_on": ["a"]},
+                ],
+                concurrency=2,
+            ),
+        )  # fixed seed: the same plan gives the same estimate
+
+    def test_a_plan_refuses_a_cycle_an_unknown_unit_or_a_bad_limit(self) -> None:
+        for units, limit in (
+            ([{"id": "a", "p30": 1, "p50": 1, "p80": 1, "depends_on": ["a"]}], 1),
+            ([{"id": "a", "p30": 1, "p50": 1, "p80": 1, "depends_on": ["z"]}], 1),
+            ([{"id": "a", "p30": 2, "p50": 1, "p80": 1}], 1),
+            ([{"id": "a", "p30": 1, "p50": 1, "p80": 1}], 0),
+            ([], 1),
+        ):
+            with self.subTest(units=units, limit=limit):
+                with self.assertRaises(forecast.ForecastError):
+                    forecast.plan(units, concurrency=limit)
+
+    def test_a_cancelled_or_failed_outcome_is_never_a_zero_minute_sample(self):
+        self.predict()
+        record = forecast.observe(self.directory, "T1", "cancelled", START, START)
+        self.assertIsNone(record["actual_minutes"])
+        self.assertEqual(0, forecast.score(self.directory)["completed"])
+
+    def test_the_outcome_is_compared_with_the_frozen_forecast(self) -> None:
+        self.predict()
+        record = self.finish("T1", 25)
+        self.assertEqual(
+            {"p30": 10, "p50": 20, "p80": 30, "within_p80": True,
+             "forecasted_at": "2026-11-18T09:00:00+00:00", "samples_used": 0},
+            record["forecast"],
+        )  # fmt: skip
+
+    def test_a_resent_occurrence_is_recorded_once(self) -> None:
+        self.predict()
+        envelope = {"occurrence_id": "occ-1", "provider": "antigravity",
+                    "provider_surface": "cli", "task_id": "SPEC-0276-TSK-0069",
+                    "parent_session": "p-1", "native_child": "c-1"}  # fmt: skip
+        first = forecast.observe(
+            self.directory, "T1", "completed", START, "2026-11-18T10:20:00+00:00",
+            **envelope,
+        )  # fmt: skip
+        again = forecast.observe(
+            self.directory, "T1", "completed", START, "2026-11-18T10:20:00+00:00",
+            **envelope,
+        )  # fmt: skip
+        self.assertEqual((False, True), (first["duplicate"], again["duplicate"]))
+        self.assertEqual(1, forecast.score(self.directory)["completed"])
+        connection = forecast.connect(self.directory)
+        row = connection.execute("SELECT * FROM outcomes").fetchone()
+        connection.close()
+        self.assertEqual(
+            ("antigravity", "cli", "SPEC-0276-TSK-0069", "p-1", "c-1"),
+            (row["provider"], row["provider_surface"], row["task_id"],
+             row["parent_session"], row["native_child"]),
+        )  # fmt: skip
+        with self.assertRaises(forecast.ForecastError):
+            forecast.observe(
+                self.directory, "T1", "completed", START,
+                "2026-11-18T10:21:00+00:00", **envelope,
+            )  # fmt: skip
+
+    def test_an_unknown_provider_is_refused(self) -> None:
+        self.predict()
+        with self.assertRaises(forecast.ForecastError):
+            forecast.observe(
+                self.directory, "T1", "completed", START,
+                "2026-11-18T10:20:00+00:00", provider="gemini",
+            )  # fmt: skip
+
+    def test_resumed_segments_are_one_sample_with_their_interruption(self) -> None:
+        self.predict(time_basis="active")
+        record = forecast.observe(
+            self.directory, "T1", "completed", START, "2026-11-18T11:00:00+00:00",
+            segments=[
+                {"occurrence_id": "s1", "provider": "claude", "status": "interrupted",
+                 "started_at": START, "finished_at": "2026-11-18T10:10:00+00:00",
+                 "active_minutes": 8},
+                {"occurrence_id": "s1", "provider": "claude", "status": "interrupted",
+                 "started_at": START, "finished_at": "2026-11-18T10:10:00+00:00",
+                 "active_minutes": 8},
+                {"occurrence_id": "s2", "provider": "antigravity",
+                 "status": "completed",
+                 "started_at": "2026-11-18T10:40:00+00:00",
+                 "finished_at": "2026-11-18T11:00:00+00:00", "active_minutes": 15},
+            ],
+        )  # fmt: skip
+        self.assertEqual(
+            (23, 30, 1), (record["actual_minutes"], record["interruption_minutes"],
+                          record["resumes"]),
+        )  # fmt: skip
+        result = forecast.score(self.directory)
+        self.assertEqual(1, result["completed"])
+        self.predict("T2")
+        with self.assertRaises(forecast.ForecastError):
+            forecast.observe(
+                self.directory, "T2", "completed", START, START,
+                segments=[{"occurrence_id": "x", "status": "completed",
+                           "started_at": START, "finished_at": START,
+                           "active_minutes": 0, "provider": "codex"}] * 2
+                + [{"occurrence_id": "x", "status": "completed",
+                    "started_at": START, "finished_at": START,
+                    "active_minutes": 1, "provider": "codex"}],
+            )  # fmt: skip
+
+    def test_phases_are_separate_and_one_run_is_never_a_p95(self) -> None:
+        self.predict()
+        forecast.observe(
+            self.directory, "T1", "completed", START, "2026-11-18T10:13:00+00:00",
+            phases={"queue": 25, "setup": 19, "check": 678, "post": 3},
+        )  # fmt: skip
+        phases = forecast.score(self.directory)["phases"]
+        self.assertEqual({"n": 1, "median": 678, "p95": None}, phases["check"])
+        self.assertEqual({"n": 0, "median": None, "p95": None}, phases["hook_sync"])
+        self.predict("T2")
+        with self.assertRaises(forecast.ForecastError):
+            forecast.observe(
+                self.directory, "T2", "completed", START,
+                "2026-11-18T10:13:00+00:00", phases={"warmup": 3},
+            )  # fmt: skip
+
+    def test_a_new_generation_starts_cold_without_earlier_samples(self) -> None:
+        self.predict(generation=1)
+        self.finish("T1", 30)
+        self.predict("T2", at="2026-11-18T11:00:00+00:00", generation=2)
+        connection = forecast.connect(self.directory, 2)
+        prior = connection.execute(
+            "SELECT comparable_prior FROM forecasts WHERE task_ref='T2'"
+        ).fetchone()[0]
+        connection.close()
+        self.assertEqual(0, prior)
+        fresh = forecast.score(self.directory, generation=2)
+        self.assertEqual((0, True), (fresh["completed"], fresh["cold_start"]))
+        self.assertEqual(1, forecast.score(self.directory, generation=1)["completed"])
+
+    def test_the_providers_match_native_dispatch(self) -> None:
+        from scripts.operations import work_dispatch
+
+        self.assertEqual(work_dispatch.NATIVE_PROVIDERS, set(forecast.PROVIDERS))
+
 
 if __name__ == "__main__":
     unittest.main()
