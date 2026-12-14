@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.74.0
+version: 0.75.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -135,6 +135,7 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W69 | A02B (6.1.0, owner addition): ten templates, folder prefixes, archive and references reset, four checks | W68 | TSK-0060 | `01.tasks/tsk-0060-a02b-architecture-archive-610.md`, `docs/99.templates/**`, `scripts/lib/document_governance/**`, `tests/lib/document_governance/**`, `tests/validation/lifecycle/test_occupancy.py`, `docs/02.architecture/` READMEs and guide, `docs/98.archive/README.md`, documentation protocol | AC-0070 | C-70 |
 | W70 | A03-NATIVE (6.1.0): task question ledger and gateway, Antigravity provider, adapter and projections | W69 | TSK-0061 | `01.tasks/tsk-0061-a03-native-610.md`, `.agents/**`, `scripts/lib/hooks/**`, `scripts/hooks/agent-event-hook.sh`, `scripts/lib/agent_governance/**`, `scripts/operations/provider_surface_renderer.py`, `tests/lib/hooks/**`, `tests/validation/` governance tests, `.claude/settings.json`, approval boundaries | AC-0071 | C-71 |
 | W71 | A04-MEMORY-SESSIONS (6.1.0): store gates, capture identity and retention, Antigravity envelope, source pins, Wiki store isolation, state control | W70 | TSK-0062 | `01.tasks/tsk-0062-a04-memory-sessions-610.md`, `scripts/lib/ops/**`, `scripts/lib/hooks/**`, `scripts/operations/{task_forecast,work_dispatch,session_analysis}.py`, `scripts/validation/check-wiki-consumer.py`, `infra/07-workflow/airflow/Dockerfile.dockerignore`, tests, maintenance guides, environment constraints | AC-0072 | C-72 |
+| W72 | A04A-MEMORY-LAYOUT (6.1.0): contract and profile, resolver, generation fence, migration tool, live move | W71 | TSK-0063 | `01.tasks/tsk-0063-a04a-memory-layout-610.md`, `.agents/config/**`, `scripts/lib/ops/**`, `scripts/lib/hooks/session_capture.py`, `scripts/operations/{agent_memory,session_analysis,task_forecast,work_dispatch,observe,memory_layout_migrate}.py`, tests, maintenance guides, ownership register | AC-0073 | C-73 |
 
 ##### Dependency Edges
 
