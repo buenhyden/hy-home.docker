@@ -1,6 +1,6 @@
 ---
 title: "A05 Parallel Roles Task for Package 6.1.0"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -68,6 +68,10 @@ A native unit must name `native.provider` in `claude`, `codex` or `antigravity` 
 
 `docs/00.workspace/06.maintenance/task-execution.md` 1.2.0 now states that the forecast and dispatch lease stores run the purpose check, that native claim records are bound by the admission, the resolver store locations, the envelope and refusal codes, and that Antigravity has an adapter and rendered roles while its native parallel runtime is `NOT_RUN`. RL01 workspace-memory-curator is assigned to `workflow-supervisor` (2.1.0), RL02 provider-runtime-maintainer to `hook-developer` (2.1.0) and RL03 delivery-reviewer to `code-reviewer` (2.2.0); no role was added. `provider_surface_renderer.py --write` re-rendered the three roles for all three providers; the 14 Antigravity `.agents/agents/*.md` carry only `name`, `description`, `tools` and `model: "inherit"`.
 
+###### Security review fixes
+
+A security review of the first dispatch commit found three issues, fixed with counterexample tests that fail on that commit. Git directory: `claim` records the absolute Git and common directories and the `.git` entry in the claim record outside the work tree; `settle` and `integrate` run Git with explicit `--git-dir`/`--work-tree` from it, derive the memory root from the recorded common directory, and reject a changed `.git` pointer; `config.worktree` and the common `info/exclude` are digested control files. Outcome: the lease, HEAD, ownership, link and pointer checks run for every reported outcome, a violation settles to `rejected` with a `violations` field and a non-zero exit, and `verification` lists only checks that passed. Digest: a settled sibling's paths are exempt only while they match its recorded digest, settle compares again after its checks, and `integrate` recomputes every succeeded digest before and after its checks and fails on a mismatch.
+
 ##### Blockers and Decisions
 
 - Antigravity native parallel (one parent, two overlapping children, parent integration) needs the owner's subscription session and is `NOT_RUN`. Owner-run procedure: in one Antigravity parent session on this branch's worktree, write a two-unit native plan (`provider: antigravity`, disjoint `owned_paths`), run `work_dispatch.py claim` for both units, start both children with `invoke_subagent` passing each envelope, observe both running at once in the native UI or session, `settle` each with the conversation id `invoke_subagent` returned, run `integrate`, and record the times, child ids and report; then delete the plan and the run records.
@@ -83,6 +87,8 @@ A native unit must name `native.provider` in `claude`, `codex` or `antigravity` 
 | E02 | AC-0074 | W73 | automated | Same | unittest | `unittest tests.validation.test_work_dispatch` (57) | 0 | PASS | GREEN: generation binding, fenced and maintenance refusal, linked worktree, token refusal, provider, outcome, digest and repeat integration | true | - |
 | E03 | AC-0074 | W73 | automated | Branch `feat/a05-parallel-roles` | ruff, unittest, script manifest, agent governance contract, renderer | `ruff format --check`, `ruff check` on changed Python; every `tests/lib/ops` and `tests/lib/hooks` module, `test_agent_governance_ci_routing`, `test_validator_entrypoints`, `test_surface_ownership`; `check-script-manifest.py`; `check-agent-governance-contract.py`; `provider_surface_renderer.py --check` | 0 | PASS | Formatting and lint clean; 1251 tests OK (1 skip); manifest PASS; contract 0 failures; renderer drift 0 | true | - |
 | E04 | AC-0074 | W73 | review | Rendered `.agents/agents/*.md` | renderer output | inspection of frontmatter keys | 0 | PASS | 14 files with `name`, `description`, `tools`, `model: "inherit"` only; no `kind`, `max_turns` or `timeout_mins` | true | - |
+| E06 | AC-0074 | W73 | automated | Synthetic repositories, linked worktrees and settled results | unittest | `unittest tests.validation.test_work_dispatch` (7 security counterexamples) before the fix | 1 | FAIL | RED: rewritten `.git` pointer, `config.worktree`, `info/exclude`, a violation hidden by a failed or cancelled outcome (exit 0), a sibling result rewritten after its settle, a result rewritten before integrate and a check that rewrote a result were all accepted (8 failures, 1 error) | true | - |
+| E07 | AC-0074 | W73 | automated | Same | unittest, ruff, script manifest, agent governance contract, renderer, document metadata, markdownlint | `unittest tests.validation.test_work_dispatch` (64); every `tests/lib/ops` and `tests/lib/hooks` module, `test_agent_governance_ci_routing`, `test_validator_entrypoints`, `test_surface_ownership`; `ruff format --check`, `ruff check`; `check-script-manifest.py`; `check-agent-governance-contract.py`; `provider_surface_renderer.py --check`; `check-document-metadata.py --mode check-changed --base-ref origin/main`; `markdownlint-cli2` on changed docs | 0 | PASS | GREEN: 1258 tests OK (1 skip), lint clean, manifest PASS, contract 0 failures, renderer drift 0, 0 metadata violations, 0 markdownlint errors; Git runs through the recorded directories (a claim record without them is refused) and the pointer, worktree config and exclude are control files; every check runs for every outcome with `violations` and only passed checks in `verification`; digests are rechecked in settle and before and after integration checks | true | - |
 | E05 | AC-0074 | W73 | observation | Owner subscription session | Antigravity parent `invoke_subagent` | owner-run procedure under Blockers and Decisions | - | NOT_RUN | Needs the owner's Antigravity session; static role files are not this observation | true | - |
 
 ##### Resolution Links
@@ -95,7 +101,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0074 | accept | pending | E01,E02,E03,E04,E05 | #remaining-conditions | - | @buenhyden | - |
+| AC-0074 | accept | pending | E01,E02,E03,E04,E05,E06,E07 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

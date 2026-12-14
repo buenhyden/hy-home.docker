@@ -632,16 +632,40 @@ MAX_NATIVE_TIMEOUT = 86400
 NATIVE_PROVIDERS = frozenset({"claude", "codex", "antigravity"})
 # What the provider reported for the child, and the unit status it settles to.
 OUTCOMES = {"completed": None, "failed": "failed", "cancelled": "cancelled"}
-SETTLE_CHECKS = ["workspace generation", "lease", "HEAD", "ownership", "links"]
 
 
-def _memory_root(repo: Path) -> Path:
+def _git_context(repo: Path) -> dict:
+    """The Git and common directories of a work tree, and its `.git` entry.
+
+    Taken at claim, before any child runs, and kept in the claim record
+    outside the work tree: later steps run Git through these recorded
+    directories, never through a `.git` pointer a child could rewrite.
+    """
+
+    def ask(*args: str) -> str:
+        return str(Path(_git(repo, "rev-parse", *args).decode().strip()).resolve())
+
+    return {
+        "git_dir": ask("--absolute-git-dir"),
+        "common_dir": ask("--path-format=absolute", "--git-common-dir"),
+        "dotgit": _digest(repo / ".git"),
+    }
+
+
+def _context(record: dict) -> dict:
+    """The claim's recorded Git context; never re-read from the work tree."""
+    if not isinstance(record.get("git"), dict):
+        raise PlanError(f"{record['id']}: the claim has no recorded Git directory")
+    return record["git"]
+
+
+def _memory_root(repo: Path, context: dict | None = None) -> Path:
     """The main checkout's memory root, also from a linked worktree."""
-    common = _git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
-    return memory_layout.memory_root(Path(common.decode().strip()).resolve().parent)
+    common = Path((context or _git_context(repo))["common_dir"])
+    return memory_layout.memory_root(common.parent)
 
 
-def _admit_native(repo: Path, record: dict | None = None) -> tuple:
+def _admit_native(repo: Path, record: dict | None = None, context=None) -> tuple:
     """(workspace_id, generation) admitted now, or a claim's own pair rechecked.
 
     No per-branch store and no second epoch: every worktree admits against the
@@ -652,7 +676,9 @@ def _admit_native(repo: Path, record: dict | None = None) -> tuple:
         raise memory_layout.LayoutError(
             "VERIFY_TOKEN_NOT_DELEGABLE", "native delegation never carries it"
         )
-    root = _memory_root(repo)
+    if record is not None:
+        context = _context(record)
+    root = _memory_root(repo, context)
     if record is None:
         generation = memory_layout.admission(root)
     else:
@@ -721,24 +747,31 @@ def _digest(target: Path) -> str:
     return f"{info.st_mode:o}:" + hashlib.sha256(target.read_bytes()).hexdigest()
 
 
-def _dirty(repo: Path) -> tuple[str, dict[str, str]]:
+def _dirty(repo: Path, context: dict) -> tuple[str, dict[str, str]]:
     """HEAD and the index state, mode and content of every changed, untracked or
-    ignored file, plus the repository's Git config and hooks."""
-    head = _git(repo, "rev-parse", "HEAD").decode().strip()
-    raw = _git(repo, "status", "--porcelain=v1", "-z", "--untracked-files=all",
-               "--ignored=matching", "--no-renames")  # fmt: skip
+    ignored file, plus the Git control files that change what Git reports.
+
+    Git runs through the recorded directories; the work tree's `.git` entry
+    itself is a control file, so a rewritten pointer is a change.
+    """
+    gitdir, common = context["git_dir"], Path(context["common_dir"])
+    head = _wt(gitdir, repo, "rev-parse", "HEAD").decode().strip()
+    raw = _wt(gitdir, repo, "status", "--porcelain=v1", "-z",
+              "--untracked-files=all", "--ignored=matching", "--no-renames")  # fmt: skip
     digests = {}
     for entry in filter(None, raw.split(b"\0")):
         path = os.fsdecode(entry[3:]).rstrip("/")
         digests[path] = os.fsdecode(entry[:2]) + ":" + _digest(repo / path)
-    # In a linked worktree `.git` is a file; config and hooks are shared.
-    common = Path(
-        _git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
-        .decode()
-        .strip()
-    )
-    for control in (common / "config", *sorted((common / "hooks").glob("*"))):
-        digests[".git/" + control.relative_to(common).as_posix()] = _digest(control)
+    controls = {
+        ".git": repo / ".git",
+        ".git/config.worktree": Path(gitdir) / "config.worktree",
+        ".git/info/exclude": common / "info" / "exclude",
+        ".git/config": common / "config",
+    }
+    for hook in sorted((common / "hooks").glob("*")):
+        controls[".git/hooks/" + hook.name] = hook
+    for name, control in controls.items():
+        digests[name] = _digest(control)
     return head, digests
 
 
@@ -746,12 +779,26 @@ def _changes(before: dict, after: dict) -> list[str]:
     return sorted(p for p in set(before) | set(after) if before.get(p) != after.get(p))
 
 
+def _output_digest(now: dict, paths) -> str:
+    """The digest of a settled unit's paths as they are now."""
+    body = json.dumps({p: now.get(p) for p in paths}, sort_keys=True)
+    return hashlib.sha256(body.encode()).hexdigest()
+
+
+def _drifted(records, now: dict) -> list[str]:
+    """Succeeded units whose settled paths no longer match their digest."""
+    return [r["id"] for r in records if r["status"] == "succeeded"
+            and _output_digest(now, r.get("changed", [])) != r.get("output_digest")]  # fmt: skip
+
+
 def claim(repo: Path, state: Path, plan: dict, uid: str) -> dict:
     """Admit one native unit and return the envelope for its child."""
     units = _validate(plan)
     unit = _native_unit(units, uid)
     root = _native_root(repo, state, plan)
-    workspace, generation = _admit_native(repo)  # a fenced identity claims nothing
+    context = _git_context(repo)
+    # A fenced identity claims nothing.
+    workspace, generation = _admit_native(repo, context=context)
     path = root / f"{uid}.json"
     try:
         os.close(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
@@ -773,14 +820,14 @@ def claim(repo: Path, state: Path, plan: dict, uid: str) -> dict:
         tokens = Leases(state).acquire(resources, holder, timeout)
         if tokens is None:
             raise PlanError(f"{uid}: an owned path or resource is held by another unit")
-        head, snapshot = _dirty(repo)
+        head, snapshot = _dirty(repo, context)
     except BaseException:
         path.unlink(missing_ok=True)
         raise
     provider = unit["native"]["provider"]
     _save(root, uid, {"id": uid, "status": "running", "holder": holder,
                       "fence": tokens, "head": head, "snapshot": snapshot,
-                      "provider": provider, "workspace_id": workspace,
+                      "git": context, "provider": provider, "workspace_id": workspace,
                       "generation": generation, "claimed": time.time()})  # fmt: skip
     return {
         "unit": uid,
@@ -815,14 +862,16 @@ def settle(
         raise PlanError(f"{uid} is not running")
     # Right before the state changes: the claim's identity and generation.
     _admit_native(repo, record)
+    context = _context(record)
     leases = Leases(state)
     valid = leases.valid(record["fence"], record["holder"])
-    head, now = _dirty(repo)
+    head, now = _dirty(repo, context)
     changed = _changes(record["snapshot"], now)
     own = [posixpath.normpath(p) for p in unit.get("owned_paths", [])]
     # A running sibling accounts for its owned paths and a settled one for the
-    # exact paths it settled; a pending or released unit accounts for nothing.
-    others, settled = [], set()
+    # exact paths it settled, only while they still match its digest; a
+    # pending or released unit accounts for nothing.
+    others, settled, siblings = [], set(), []
     for other in units.values():
         if other["id"] == uid:
             continue
@@ -830,35 +879,57 @@ def settle(
         if sibling["status"] == "running":
             others += [posixpath.normpath(p) for p in other.get("owned_paths", [])]
         elif sibling["status"] == "succeeded":
-            settled.update(sibling.get("changed", []))
+            siblings.append(sibling)
+            if not _drifted([sibling], now):
+                settled.update(sibling.get("changed", []))
     mine = [p for p in changed if any(_under(p, o) for o in own)]
     outside = [p for p in changed if p not in mine and p not in settled
                and not any(_under(p, o) for o in others)]  # fmt: skip
     links = [p for p in mine if ":link:" in now.get(p, "")]
-    if OUTCOMES[outcome]:
+    # Every check runs whatever the child reported; a violation is never
+    # hidden behind a reported failure or cancellation.
+    violations = []
+    if _digest(repo / ".git") != context["dotgit"]:
+        violations.append("Git directory pointer changed")
+    if head != record["head"]:
+        violations.append("HEAD moved while the child ran")
+    if outside:
+        violations.append("outside ownership: " + ", ".join(outside))
+    if links:
+        violations.append("owned result holds a link: " + ", ".join(links))
+    output_digest = _output_digest(now, mine)
+    if not violations and valid and not OUTCOMES[outcome]:
+        # Nothing may change between the checks and the reported success.
+        _, again = _dirty(repo, context)
+        if _output_digest(again, mine) != output_digest or _drifted(siblings, again):
+            violations.append("a result changed during settle")
+    passed = {
+        "workspace generation": True,
+        "Git directory": "Git directory pointer changed" not in violations,
+        "lease": valid,
+        "HEAD": head == record["head"],
+        "ownership": not outside,
+        "links": not links,
+    }
+    if violations:
+        status, reason = "rejected", "; ".join(violations)
+    elif OUTCOMES[outcome]:
         status, reason = OUTCOMES[outcome], f"child {outcome}"
     elif not valid:
         status, reason = "rejected", "stale lease"
-    elif head != record["head"]:
-        status, reason = "rejected", "HEAD moved while the child ran"
-    elif outside:
-        status, reason = "rejected", "outside ownership: " + ", ".join(outside)
-    elif links:
-        status, reason = "rejected", "owned result holds a link: " + ", ".join(links)
     else:
         status, reason = "succeeded", ""
     leases.release(record["fence"], record["holder"])
-    output = json.dumps({p: now.get(p) for p in mine}, sort_keys=True)
     record.update(status=status, reason=reason, native_child=child,
-                  changed=mine, settled=time.time(),
-                  output_digest=hashlib.sha256(output.encode()).hexdigest(),
-                  verification=SETTLE_CHECKS)  # fmt: skip
+                  changed=mine, settled=time.time(), violations=violations,
+                  output_digest=output_digest,
+                  verification=[k for k, ok in passed.items() if ok])  # fmt: skip
     _save(root, uid, record)
     return {
         **{k: record.get(k) for k in ("id", "status", "reason", "native_child",
                                       "provider", "changed", "output_digest",
-                                      "verification", "workspace_id",
-                                      "generation")},
+                                      "verification", "violations",
+                                      "workspace_id", "generation")},
         "started": record["claimed"],
         "finished": record["settled"],
     }  # fmt: skip
@@ -905,18 +976,28 @@ def integrate_native(repo: Path, state: Path, plan: dict) -> dict:
         # Every change since the first claim must belong to a settled unit,
         # so nothing written after or between settles slips through.
         first = min(claimed, key=lambda r: r["claimed"])
-        head, now = _dirty(repo)
+        context = _context(first)
+        head, now = _dirty(repo, context)
         settled = {p for r in records for p in r.get("changed", [])}
         stray = [p for p in _changes(first["snapshot"], now) if p not in settled]
-        if head != first["head"]:
+        drifted = _drifted(records, now)
+        moved = [r["id"] for r in claimed
+                 if _digest(repo / ".git") != _context(r)["dotgit"]]  # fmt: skip
+        if moved:
+            integration = {"status": "failed",
+                           "reason": "Git directory pointer changed"}  # fmt: skip
+        elif head != first["head"]:
             integration = {"status": "failed", "reason": "HEAD moved during the run"}
         elif stray:
             integration = {"status": "failed",
                            "reason": "unsettled change: " + ", ".join(stray)}  # fmt: skip
+        elif drifted:
+            integration = {"status": "failed", "reason": "output digest changed: "
+                           + ", ".join(drifted)}  # fmt: skip
         else:
             integration = {"status": "passed", "checks": []}
         timeout = float(plan.get("integration_timeout", DEFAULT_INTEGRATION_TIMEOUT))
-        for check in plan.get("integration_checks", []) if not stray else []:
+        for check in plan.get("integration_checks", []):
             if integration["status"] != "passed":
                 break
             # The parent's own checks, run with its permissions; a timed-out
@@ -940,6 +1021,13 @@ def integrate_native(repo: Path, state: Path, plan: dict) -> dict:
             )
             if code != 0:
                 integration["status"] = "failed"
+        if integration["status"] == "passed":
+            # The checks must not have changed a settled result either.
+            _, after = _dirty(repo, context)
+            drifted = _drifted(records, after)
+            if drifted:
+                integration.update(status="failed", reason="output digest "
+                                   "changed: " + ", ".join(drifted))  # fmt: skip
     status = {"passed": "succeeded", "cancelled": "cancelled"}
     report = {
         "run_id": "native-" + root.name,

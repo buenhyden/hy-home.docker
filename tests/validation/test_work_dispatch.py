@@ -1041,6 +1041,103 @@ class NativeGenerationTests(unittest.TestCase):
         with self.assertRaisesRegex(dispatch.PlanError, "already integrated"):
             dispatch.integrate_native(self.repo, self.state, plan)
 
+    # Security review of A05: Git control, outcome and digest counterexamples.
+    def linked(self, name: str, *extra: str) -> Path:
+        tree = self.repo / ".worktrees" / name
+        git(self.repo, "worktree", "add", "-q", *extra, str(tree))
+        self.addCleanup(git, self.repo, "worktree", "remove", "--force", str(tree))
+        return tree
+
+    def test_a_rewritten_git_directory_pointer_is_rejected(self) -> None:
+        tree = self.linked("feature", "-b", "feature")
+        other = self.linked("other", "--detach")
+        plan = self.plan()
+        dispatch.claim(tree, self.state, plan, "a")
+        own = (tree / ".git").read_text()
+        self.addCleanup((tree / ".git").write_text, own)  # before the removal
+        (tree / ".git").write_text((other / ".git").read_text())  # points elsewhere
+        result = dispatch.settle(tree, self.state, plan, "a", "conv-a")
+        self.assertEqual("rejected", result["status"], result)
+        self.assertIn("Git directory", result["reason"])
+
+    def test_worktree_config_and_exclude_are_control_files(self) -> None:
+        tree = self.linked("feature", "-b", "feature")
+        gitdir = Path(git(tree, "rev-parse", "--absolute-git-dir").strip())
+        exclude = self.repo / ".git" / "info" / "exclude"
+        changes = {
+            "config.worktree": lambda: (gitdir / "config.worktree").write_text(
+                "[core]\n\tx = 1\n"
+            ),
+            "info/exclude": lambda: exclude.write_text(exclude.read_text() + "a.txt\n"),
+        }
+        for name, change in changes.items():
+            with self.subTest(change=name):
+                plan = self.plan()
+                plan["task"] = name
+                dispatch.claim(tree, self.state, plan, "a")
+                change()
+                result = dispatch.settle(tree, self.state, plan, "a", "conv-a")
+                self.assertEqual("rejected", result["status"], result)
+
+    def test_a_reported_failure_does_not_hide_a_violation(self) -> None:
+        plan = self.plan()
+        dispatch.claim(self.repo, self.state, plan, "a")
+        (self.repo / "base.txt").write_text("changed outside\n")
+        result = dispatch.settle(
+            self.repo, self.state, plan, "a", "conv-a", outcome="failed"
+        )
+        self.assertEqual("rejected", result["status"], result)
+        self.assertIn("base.txt", result["reason"])
+        self.assertIn("base.txt", " ".join(result["violations"]))
+        self.assertNotIn("ownership", result["verification"])
+        self.assertIn("lease", result["verification"])
+
+    def test_a_cancelled_child_with_a_violation_exits_non_zero(self) -> None:
+        plan = self.plan()
+        path = self.state.parent / "plan.json"
+        path.write_text(json.dumps(plan))
+        common = ["--state-dir", str(self.state), "--repo", str(self.repo)]
+        with mock.patch("sys.stdout"):
+            self.assertEqual(0, dispatch.main([*common, "claim", str(path), "a"]))
+            (self.repo / "base.txt").write_text("changed outside\n")
+            code = dispatch.main([*common, "settle", str(path), "a",
+                                  "--child", "conv-a", "--outcome", "cancelled"])  # fmt: skip
+        self.assertNotEqual(0, code)
+
+    def test_integrate_refuses_a_result_changed_after_its_settle(self) -> None:
+        plan = self.plan()
+        for uid in ("a", "b"):
+            dispatch.claim(self.repo, self.state, plan, uid)
+            (self.repo / f"{uid}.txt").write_text(uid)
+            dispatch.settle(self.repo, self.state, plan, uid, "conv-" + uid)
+        (self.repo / "a.txt").write_text("rewritten after the settle\n")
+        report = dispatch.integrate_native(self.repo, self.state, plan)
+        self.assertEqual("failed", report["status"])
+        self.assertIn("digest", report["integration"]["reason"])
+
+    def test_a_sibling_result_changed_after_its_settle_is_not_exempt(self) -> None:
+        plan = self.plan()
+        dispatch.claim(self.repo, self.state, plan, "a")
+        dispatch.claim(self.repo, self.state, plan, "b")
+        (self.repo / "a.txt").write_text("a\n")
+        dispatch.settle(self.repo, self.state, plan, "a", "conv-a")
+        (self.repo / "a.txt").write_text("rewritten by b\n")
+        (self.repo / "b.txt").write_text("b\n")
+        result = dispatch.settle(self.repo, self.state, plan, "b", "conv-b")
+        self.assertEqual("rejected", result["status"], result)
+        self.assertIn("a.txt", result["reason"])
+
+    def test_a_check_that_rewrites_a_result_fails_integration(self) -> None:
+        plan = self.plan()
+        plan["integration_checks"] = [["sh", "-c", "echo x > a.txt"]]
+        for uid in ("a", "b"):
+            dispatch.claim(self.repo, self.state, plan, uid)
+            (self.repo / f"{uid}.txt").write_text(uid)
+            dispatch.settle(self.repo, self.state, plan, uid, "conv-" + uid)
+        report = dispatch.integrate_native(self.repo, self.state, plan)
+        self.assertEqual("failed", report["status"], report)
+        self.assertIn("digest", report["integration"]["reason"])
+
 
 class RunLifetimeTests(unittest.TestCase):
     def test_worker_text_expires_at_30_days_and_the_run_at_90(self) -> None:

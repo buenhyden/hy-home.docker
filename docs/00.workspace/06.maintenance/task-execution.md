@@ -118,12 +118,21 @@ the checks it applied; `release` cancels, and the parent stops the child
 itself. A `fenced` identity refuses with `WRITE_FENCED`, `maintenance` with
 `STATE_DISALLOWED`, a newer generation with `WRITE_FENCED` and a changed
 workspace with `WORKSPACE_MISMATCH`; a refused settle leaves the unit running.
-A failed or cancelled child settles to `failed` or `cancelled` and is never
-integrated. A verification token (`HY_HOME_VERIFY_TOKEN`) is cutover control:
+Every settle check runs whatever the child reported: a rewritten `.git`
+pointer, a moved HEAD, a change outside ownership or an owned link settles to
+`rejected` with each finding in `violations` and a non-zero exit, and
+`verification` lists only the checks that passed. Otherwise a failed or
+cancelled child settles to `failed` or `cancelled` and is never integrated.
+`claim` records the absolute Git and common directories outside the work tree;
+`settle` and `integrate` run Git through them, never through a `.git` pointer a
+child could rewrite. A settled sibling's paths are accepted only while they
+still match its output digest, and `integrate` recomputes every digest before
+and after its checks and fails on a mismatch. A verification token (`HY_HOME_VERIFY_TOKEN`) is cutover control:
 native work refuses it with `VERIFY_TOKEN_NOT_DELEGABLE` and never puts it in an
 envelope. The child id is the one the provider reported, never one
 a script invents. The claim snapshot covers changed, untracked and ignored
-files with their index state and mode, plus `.git/config` and `.git/hooks`; a
+files with their index state and mode, plus the `.git` entry, the common
+`config`, `info/exclude` and `hooks` and the worktree's `config.worktree`; a
 change is accepted only under the unit's own paths, a running sibling's owned
 paths or the exact paths a settled sibling recorded, and an owned symlink is
 refused. Changes inside an ignored or nested-repository directory are not seen.
