@@ -89,6 +89,7 @@ _OPTIONAL_CHANGED_ROOT_GATE_IDS = (
     "ci.storybook-coverage",
     "ci.zizmor",
     "leaf.compose-baseline-regressions",
+    "leaf.image-pin-regressions",
     "leaf.local-document-corpus-lifecycle-tests",
     "leaf.local-document-metadata-tests",
     *DOCUMENT_REGRESSION_GATE_IDS,
@@ -114,6 +115,7 @@ HOSTED_UNIT_GATE_IDS = frozenset(
         "leaf.ci-gate-runner-regressions",
         "leaf.compose-baseline-regressions",
         *DOCUMENT_REGRESSION_GATE_IDS,
+        "leaf.image-pin-regressions",
         "leaf.local-document-corpus-lifecycle-tests",
         "leaf.local-document-metadata-tests",
         "leaf.release-regressions",
@@ -150,6 +152,10 @@ _LOCAL_AGGREGATE_CHILDREN = {
         # Added 2026-08-29. Carries the failing-case suite for both Compose
         # baseline gates into the local profiles.
         "leaf.compose-baseline-regressions",
+        # A08 2026-12-15: the image pin, ledger and tech-stack consumers split
+        # out of the Compose-baseline and repository-integrity bundles so a
+        # digest-only update can run them without the unrelated bundles.
+        "leaf.image-pin-regressions",
         # C07 2026-12-02: the wiki consumer contract tests split out of the
         # Compose-baseline bundle stay reachable from the same route.
         "leaf.wiki-contract-regressions",
@@ -469,6 +475,16 @@ class ChangedRootRule:
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
+class ImagePinRoute:
+    """A08: field-level route for an image tag/digest or pin-manifest update."""
+
+    compose_prefixes: tuple[str, ...]
+    compose_file_name: str
+    manifest_paths: tuple[str, ...]
+    omitted_gate_ids: tuple[str, ...]
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
 class PublicGateContract:
     profile_names: tuple[str, ...]
     suites: tuple[PublicSuiteRoute, ...]
@@ -480,6 +496,7 @@ class PublicGateContract:
     hosted_unit_bindings: tuple[tuple[str, pathlib.PurePosixPath, tuple[str, ...]], ...]
     default_job: str
     job_leaf_gate_ids: tuple[tuple[str, tuple[str, ...]], ...]
+    image_pin_route: ImagePinRoute
 
     @property
     def suite_names(self) -> tuple[str, ...]:
@@ -741,6 +758,7 @@ def parse_public_gate_contract(
                 "changed_path_rules",
                 "changed_root_rules",
                 "changed_fallback_suites",
+                "image_pin_route",
                 "local_only_gate_ids",
                 "hosted_jobs",
             }
@@ -753,6 +771,7 @@ def parse_public_gate_contract(
                 "changed_path_rules",
                 "changed_root_rules",
                 "changed_fallback_suites",
+                "image_pin_route",
                 "local_only_gate_ids",
                 "hosted_jobs",
             }
@@ -1177,7 +1196,54 @@ def parse_public_gate_contract(
         hosted_unit_bindings,
         default_job,
         job_leaf_gate_ids,
+        _parse_image_pin_route(raw["image_pin_route"], tuple(rules)),
     )
+
+
+def _parse_image_pin_route(
+    raw: object, rules: tuple[ChangedSuiteRule, ...]
+) -> ImagePinRoute:
+    path = "public_gate/image_pin_route"
+    fields = frozenset(
+        {"compose_prefixes", "compose_file_name", "manifest_paths", "omitted_gate_ids"}
+    )
+    if not isinstance(raw, Mapping):
+        raise GateContractError("ci-gate-image-pin-route", path, "must be an object")
+    _require_fields(raw, fields, set(fields), "ci-gate-image-pin-route", path)
+    prefixes = _strings(raw["compose_prefixes"], "ci-gate-image-pin-route", path)
+    name = _string(raw["compose_file_name"], "ci-gate-image-pin-route", path)
+    manifests = _strings(raw["manifest_paths"], "ci-gate-image-pin-route", path)
+    omitted = _strings(raw["omitted_gate_ids"], "ci-gate-image-pin-route", path)
+    # The route only narrows paths the operations route already owns, and only
+    # omits optional bundles; it can never drop a required suite root.
+    if (
+        not prefixes
+        or not manifests
+        or not omitted
+        or "/" in name
+        or len(set(omitted)) != len(omitted)
+        or any(
+            gate_id not in _OPTIONAL_CHANGED_ROOT_GATE_IDS
+            or not gate_id.startswith("leaf.")
+            for gate_id in omitted
+        )
+        or "leaf.image-pin-regressions" in omitted
+        or any(
+            not _valid_changed_prefix(item)
+            or not any(
+                "operations" in rule.suites
+                and any(_matches_changed_prefix(item, owner) for owner in rule.prefixes)
+                for rule in rules
+            )
+            for item in (*prefixes, *manifests)
+        )
+    ):
+        raise GateContractError(
+            "ci-gate-image-pin-route",
+            path,
+            "the image pin route must narrow operations paths to optional bundles",
+        )
+    return ImagePinRoute(prefixes, name, manifests, omitted)
 
 
 def _parse_hosted_jobs(
@@ -1272,6 +1338,7 @@ def public_root_gate_ids(
     selected_suites: tuple[str, ...],
     *,
     changed_paths: tuple[str, ...] | None = None,
+    image_pin_only: bool = False,
 ) -> tuple[str, ...]:
     if len(selected_suites) != len(set(selected_suites)) or any(
         name not in contract.suite_names for name in selected_suites
@@ -1305,11 +1372,25 @@ def public_root_gate_ids(
         )
         for gate_id in rule.root_gate_ids
     }
+    omitted = image_pin_omissions(contract, image_pin_only)
     return tuple(
         gate_id
         for gate_id in roots
-        if gate_id not in _OPTIONAL_CHANGED_ROOT_GATE_IDS
-        or gate_id in selected_optional_roots
+        if (
+            gate_id not in _OPTIONAL_CHANGED_ROOT_GATE_IDS
+            or gate_id in selected_optional_roots
+        )
+        and gate_id not in omitted
+    )
+
+
+def image_pin_omissions(
+    contract: PublicGateContract, image_pin_only: bool
+) -> frozenset[str]:
+    """Gates a verified image-pin-only change leaves out wherever reached."""
+
+    return frozenset(
+        contract.image_pin_route.omitted_gate_ids if image_pin_only else ()
     )
 
 
@@ -1569,6 +1650,7 @@ def _mentions_grype(
 def expand_public_gate_ids(
     registry: GateRegistry,
     root_gate_ids: tuple[str, ...],
+    omitted_gate_ids: frozenset[str] = frozenset(),
 ) -> tuple[str, ...]:
     if len(root_gate_ids) != len(set(root_gate_ids)) or any(
         gate_id not in registry.public_roots for gate_id in root_gate_ids
@@ -1634,7 +1716,11 @@ def expand_public_gate_ids(
             f"gate_nodes/{root_gate_id}",
             f"{prerequisite} must precede {consumer} on every public route",
         )
-    return _expanded_ids(node_by_id, root_gate_ids)
+    return tuple(
+        gate_id
+        for gate_id in _expanded_ids(node_by_id, root_gate_ids)
+        if gate_id not in omitted_gate_ids
+    )
 
 
 _GUARANTEES = frozenset({"security", "deploy", "none"})

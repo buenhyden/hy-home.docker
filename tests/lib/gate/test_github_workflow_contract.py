@@ -94,7 +94,6 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_dev_data_boundary",
                 "tests.validation.test_dev_pg_provision",
                 "tests.validation.test_dev_valkey_acl",
-                "tests.validation.test_infra_tier_layout",
                 "tests.validation.test_openwebui_oidc_entrypoint",
                 "tests.validation.test_gatus_oidc",
                 "tests.validation.test_mng_pg_init_sql",
@@ -102,8 +101,6 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_prometheus_isolated_restore",
                 "tests.validation.test_seaweedfs_isolated_restore",
                 "tests.validation.test_mng_pg_immediate_restore_rehearsal",
-                "tests.validation.test_service_wiring_contracts",
-                "tests.validation.test_service_runtime_compatibility",
                 "tests.validation.test_supabase_smtp_rehearsal",
                 "tests.validation.test_openbao_agent_contract",
                 "tests.validation.test_openbao_tls_material",
@@ -149,10 +146,6 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_openbao_audit_rotation",
                 "tests.validation.test_openbao_owned_image_contract",
                 "tests.validation.test_prepare_openbao_materials",
-                "tests.validation.test_sec01_version_contract",
-                "tests.validation.test_sec01_next_stable_candidates",
-                "tests.validation.test_sec01_next_tool_candidates",
-                "tests.lib.supply_chain.test_update_gates",
                 "tests.validation.test_workflow_version_bundle",
                 "tests.lib.ops.test_opsflow_manifest",
                 "tests.lib.ops.test_opsflow_adapters",
@@ -197,6 +190,28 @@ class GithubWorkflowContractTests(unittest.TestCase):
         self.assertEqual(len(optional), len(set(optional)))
         self.assertTrue(
             all(scope.rsplit(".", 1)[0] in arguments[1:boundary] for scope in optional)
+        )
+        # A08: the image pin, ledger and tech-stack consumers left the bundle
+        # for their own leaf, which a digest-only update runs alone.
+        pin = next(
+            node
+            for node in document["gate_nodes"]
+            if node["gate_id"] == "leaf.image-pin-regressions"
+        )
+        self.assertEqual(
+            [
+                "run-unittest",
+                "tests.validation.test_infra_tier_layout",
+                "tests.validation.test_service_wiring_contracts",
+                "tests.validation.test_service_runtime_compatibility",
+                "tests.validation.test_sec01_version_contract",
+                "tests.validation.test_sec01_next_stable_candidates",
+                "tests.validation.test_sec01_next_tool_candidates",
+                "tests.lib.supply_chain.test_update_gates",
+                "tests.validation.test_tech_stack_version_contract",
+                "-v",
+            ],
+            pin["argv"],
         )
         self.assertIn(
             "tests.validation.test_openbao_rehearsal.OpenBaoRehearsalTests",

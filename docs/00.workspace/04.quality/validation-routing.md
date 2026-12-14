@@ -1,13 +1,13 @@
 ---
 title: "Validation Routing"
-version: "1.4.0"
+version: "1.5.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-15"
 created: "2026-12-01"
 ---
 
@@ -210,6 +210,8 @@ None: this document states no exclusion.
 | VALIDATION-ROUTING-R149 | Compose readiness, sample-service supply-chain and local delivery lanes | Required: run them only as explicitly selected local-isolated observations with an exact service set, explicit timeout, health verdict and teardown of only the resources the lane created | none | Task record |
 | VALIDATION-ROUTING-R150 | Compose readiness, sample-service supply-chain and local delivery lanes | Forbidden: running them on every commit or PR, or starting the full stack to produce readiness evidence | none | none |
 | VALIDATION-ROUTING-R151 | Observability and other tier hardening | Required: `leaf.infrastructure-hardening` runs `scripts/hardening/check-all-hardening.sh` over every tier in pull request, push and dispatch contexts; its PASS proves static configuration only | none | none |
+| VALIDATION-ROUTING-R152 | Every changed path is an image tag/digest line of an `infra/` `docker-compose.yml` or a pin manifest in `public_gate.image_pin_route` | Required: keep the supply-chain, Compose static, hardening, tech-stack drift and `leaf.image-pin-regressions` leaves and omit only the route's optional bundles (Compose-baseline, wiki, execution-environment, repository-integrity); a repository swap, a non-image line, an added file or an old or new image value read by any other tracked file keeps the broad route, and `--explain` names the reason | `ci_gate_runner.py` `image_pin_change`; `ci_gate_contract.py` refuses a route omitting a required, aggregate or pin leaf; `test_ci_gate_plan`, `test_ci_gate_contract` | none |
+| VALIDATION-ROUTING-R153 | Local changed selection | Required: compare branch work with its merge-base with `origin/main`; a new parentless root beside `origin/main` compares its whole HEAD tree, a repository without `origin/main` keeps the working-tree view, and an unverifiable HEAD, ref or merge-base fails closed instead of reading as no change; `--explain` names the comparison base | `ci_gate_runner.py` `local_lineage`; `test_ci_gate_plan` | none |
 
 ###### Execution Boundary
 <!-- core-payload-level:4 -->
@@ -221,8 +223,8 @@ None: this document states no exclusion.
 - **Local implementation verification**: the workflow contract's typed
   `public_gate.local_only_gate_ids` owns document-library, hook, mocked native
   and other isolated implementation regressions plus local links. The closed
-  hosted-unit set is the exception: CI gate-contract, Compose-baseline,
-  execution-environment and repository-integrity regressions run in both
+  hosted-unit set is the exception: CI gate-contract, Compose-baseline, image
+  pin, execution-environment and repository-integrity regressions run in both
   selected local verification and hosted candidate validation. Use
   `scripts/validation/run-ci-gate.py --profile changed --local-only --explain`
   to inspect the complementary local-only plan. Use
@@ -566,7 +568,7 @@ providers; Task evidence names each input, result, acceptance and unexecuted lan
 
 ##### Limits
 
-Eight rules name a check that rejects or fails a violation (R75, R92, R105, R125, R143, R144, R145, R146); every other rule names none.
+Ten rules name a check that rejects or fails a violation (R75, R92, R105, R125, R143, R144, R145, R146, R152, R153); every other rule names none.
 
 - Authoring, local verification, candidate acceptance, document links and commit hooks (R1-R47) name no check; tracked configuration does not change a user-global hook, and the capture binding prevents later PATH redirection but does not make candidate source, installed dependencies or interpreter files immutable.
 - Server final defense, execution identity, prerequisites and delivery routing (R48-R89) name no check except the workflow contract rejecting a `merge_group` trigger; the repository has no deployment workflow.
@@ -576,6 +578,7 @@ Eight rules name a check that rejects or fails a violation (R75, R92, R105, R125
 - Execution boundary, evidence boundary and pull request check rules moved from GitHub governance and Git workflow (R128-R142) name no check.
 - Consumer-closure routing (R143-R144) is checked by the gate contract and surface-ownership tests; whether a listed consumer set is complete stays a review.
 - Aggregate verdict, observed cost and readiness lanes (R146-R151) name no check except the `candidate-quality` job for R146.
+- The image-pin route and local lineage (R152-R153) are checked by the runner, the gate contract and their plan tests; whether a value's consumer appears only as a literal is a review, so a consumer that derives the value elsewhere needs its own route.
 - Rules stated under Enforcement (the change-type verification matrix) are outside this table.
 
 #### Ownership

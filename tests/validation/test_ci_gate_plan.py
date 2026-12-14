@@ -228,20 +228,260 @@ class CiGateRunnerContractTests(unittest.TestCase):
 
     def test_local_paths_include_committed_branch_work_since_origin_main(self) -> None:
         # SPEC-0221: CI compares base...head, so committed branch work must
-        # select the same suites locally; without origin/main nothing is added.
+        # select the same suites locally; without origin/main (no push target)
+        # the working-tree view stays, and the explain output names that base.
+        environment = {"PATH": os.defpath}
         with tempfile.TemporaryDirectory() as directory:
             repo = self._changed_path_repo(pathlib.Path(directory))
             self._git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
             (repo / "modified.txt").write_text("branch commit\n", encoding="utf-8")
             self._git(repo, "commit", "-qam", "branch")
+            (repo / "deleted.txt").write_text("second commit\n", encoding="utf-8")
+            self._git(repo, "commit", "-qam", "second")
+            # Every outgoing commit counts, not only the last one.
             self.assertEqual(
-                ("modified.txt",),
-                runner.collect_changed_paths(repo, {"PATH": os.defpath}),
+                ("deleted.txt", "modified.txt"),
+                runner.collect_changed_paths(repo, environment),
+            )
+            git_environment = runner._changed_path_sources(repo, environment)[0]
+            self.assertEqual(
+                "merge-base", runner.local_lineage(repo, git_environment)[0]
             )
             self._git(repo, "update-ref", "-d", "refs/remotes/origin/main")
             self.assertEqual(
-                (), runner.collect_changed_paths(repo, {"PATH": os.defpath})
+                ("no-origin", ""), runner.local_lineage(repo, git_environment)
             )
+            self.assertEqual((), runner.collect_changed_paths(repo, environment))
+
+    def test_local_lineage_separates_first_states_from_errors(self) -> None:
+        environment = {"PATH": os.defpath}
+        with tempfile.TemporaryDirectory() as directory:
+            base = pathlib.Path(directory)
+            repo = self._changed_path_repo(base)
+            git_environment = runner._changed_path_sources(repo, environment)[0]
+            # A new parentless root shares no ancestor with origin/main: it is
+            # an initial tree, not an empty diff.
+            self._git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+            self._git(repo, "checkout", "-q", "--orphan", "new-root")
+            self._git(repo, "commit", "-qm", "new root")
+            self.assertEqual(
+                ("unrelated", ""), runner.local_lineage(repo, git_environment)
+            )
+            self.assertEqual(
+                ("deleted.txt", "modified.txt", "rename-old.txt", "space name.txt"),
+                runner.collect_changed_paths(repo, environment),
+            )
+            # No tag exists anywhere here; selection never depends on tags.
+            self.assertEqual("", self._git(repo, "tag", "--list").stdout)
+            # An unborn branch keeps the staged and untracked view.
+            empty = base / "empty"
+            empty.mkdir()
+            self._git(empty, "init", "-q")
+            self.assertEqual(
+                ("unborn", ""), runner.local_lineage(empty, git_environment)
+            )
+            # A broken origin/main ref is a real error, not a first state.
+            (repo / ".git/refs/remotes/origin/main").write_text(
+                "f" * 40 + "\n", encoding="utf-8"
+            )
+            with self.assertRaises(contract.GateContractError) as raised:
+                runner.collect_changed_paths(repo, environment)
+            self.assertEqual("ci-gate-changed-paths", raised.exception.code)
+
+    def _image_pin_repo(self, directory: pathlib.Path) -> pathlib.Path:
+        repo = directory / "repo"
+        (repo / "infra/04-data/svc").mkdir(parents=True)
+        (repo / "docs").mkdir()
+        self._git(repo, "init", "-q")
+        self._git(repo, "config", "user.email", "t@example.com")
+        self._git(repo, "config", "user.name", "Test")
+        old = "svc:1.0@sha256:" + "a" * 64
+        (repo / "infra/04-data/svc/docker-compose.yml").write_text(
+            f"services:\n  svc:\n    image: {old}\n    ports:\n      - 80\n",
+            encoding="utf-8",
+        )
+        (repo / "infra/tech-stack.versions.json").write_text(
+            json.dumps({"svc": old}) + "\n", encoding="utf-8"
+        )
+        (repo / "docs/readme.md").write_text("svc docs\n", encoding="utf-8")
+        self._git(repo, "add", "-A")
+        self._git(repo, "commit", "-qm", "seed")
+        self._git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+        return repo
+
+    def test_image_pin_change_requires_image_lines_and_closed_consumers(self) -> None:
+        route = contract.ImagePinRoute(
+            ("infra/",),
+            "docker-compose.yml",
+            ("infra/tech-stack.versions.json",),
+            ("leaf.repository-integrity-regressions",),
+        )
+        compose = "infra/04-data/svc/docker-compose.yml"
+        versions = "infra/tech-stack.versions.json"
+        new = "svc:1.0@sha256:" + "b" * 64
+
+        def bump(repo: pathlib.Path) -> None:
+            for relative in (compose, versions):
+                target = repo / relative
+                target.write_text(
+                    target.read_text(encoding="utf-8").replace("a" * 64, "b" * 64),
+                    encoding="utf-8",
+                )
+
+        def ports(repo: pathlib.Path) -> None:
+            bump(repo)
+            target = repo / compose
+            target.write_text(
+                target.read_text(encoding="utf-8").replace("- 80", "- 81"),
+                encoding="utf-8",
+            )
+
+        def other_repository(repo: pathlib.Path) -> None:
+            target = repo / compose
+            target.write_text(
+                target.read_text(encoding="utf-8").replace("svc:1.0", "evil:1.0"),
+                encoding="utf-8",
+            )
+
+        def consumer(repo: pathlib.Path) -> None:
+            bump(repo)
+            (repo / "docs/readme.md").write_text(f"pinned {new}\n", encoding="utf-8")
+
+        def docs(repo: pathlib.Path) -> None:
+            bump(repo)
+            (repo / "docs/readme.md").write_text("more docs\n", encoding="utf-8")
+
+        cases = (
+            ("digest-only", bump, True),
+            ("committed-digest-only", bump, True),
+            ("ports-too", ports, False),
+            ("repository-swap", other_repository, False),
+            ("pinned-elsewhere", consumer, False),
+            ("unrelated-path", docs, False),
+        )
+        environment = {"PATH": os.defpath}
+        for name, mutate, expected in cases:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
+                repo = self._image_pin_repo(pathlib.Path(directory))
+                mutate(repo)
+                if name.startswith("committed"):
+                    self._git(repo, "commit", "-qam", "bump")
+                paths = runner.collect_changed_paths(repo, environment)
+                applies, reason = runner.image_pin_change(
+                    repo, environment, paths, route
+                )
+                self.assertEqual(expected, applies, reason)
+                self.assertTrue(reason)
+        with tempfile.TemporaryDirectory() as directory:
+            repo = self._image_pin_repo(pathlib.Path(directory))
+            added = repo / "infra/05-new/docker-compose.yml"
+            added.parent.mkdir()
+            added.write_text(f"services:\n  n:\n    image: {new}\n", encoding="utf-8")
+            paths = runner.collect_changed_paths(repo, environment)
+            self.assertFalse(
+                runner.image_pin_change(repo, environment, paths, route)[0]
+            )
+            self.assertFalse(runner.image_pin_change(repo, environment, (), route)[0])
+        # A pull request is judged on its cumulative merge-base diff: a port
+        # change in an earlier commit is not hidden by a digest-only last commit.
+        for earlier_ports, expected in ((False, True), (True, False)):
+            with (
+                self.subTest(earlier_ports=earlier_ports),
+                tempfile.TemporaryDirectory() as directory,
+            ):
+                repo = self._image_pin_repo(pathlib.Path(directory))
+                base = self._git(repo, "rev-parse", "HEAD").stdout.strip()
+                if earlier_ports:
+                    target = repo / compose
+                    target.write_text(
+                        target.read_text(encoding="utf-8").replace("- 80", "- 81"),
+                        encoding="utf-8",
+                    )
+                    self._git(repo, "commit", "-qam", "ports")
+                bump(repo)
+                self._git(repo, "commit", "-qam", "digest")
+                head = self._git(repo, "rev-parse", "HEAD").stdout.strip()
+                pull_request = {
+                    "EVENT_NAME": "pull_request",
+                    "PR_BASE_SHA": base,
+                    "PR_HEAD_SHA": head,
+                    "PATH": os.defpath,
+                }
+                paths = runner.collect_changed_paths(repo, pull_request)
+                self.assertEqual((compose, versions), paths)
+                self.assertEqual(
+                    expected,
+                    runner.image_pin_change(repo, pull_request, paths, route)[0],
+                )
+
+    def test_image_pin_route_keeps_pin_checks_and_drops_unrelated_bundles(
+        self,
+    ) -> None:
+        # PR1528 shape: Neo4j digest, update ledger and tech-stack registry.
+        document = contract.load_contract_document(ROOT)
+        registry = contract.parse_gate_registry(
+            document, ".github/workflow-contract.yml"
+        )
+        public = contract.parse_public_gate_contract(document)
+        paths = (
+            "infra/04-data/neo4j/docker-compose.yml",
+            "infra/09-platform-ops/security-updates/update-ledger.json",
+            "infra/tech-stack.versions.json",
+        )
+        suites = contract.select_public_suites(public, "changed", paths)
+        bundles = {
+            "leaf.compose-baseline-regressions",
+            "leaf.wiki-contract-regressions",
+            "leaf.execution-environment-regressions",
+            "leaf.repository-integrity-regressions",
+        }
+        kept = {
+            "leaf.supply-chain-fixture-policy",
+            "leaf.supply-chain-deterministic-policy",
+            "leaf.compose-validation",
+            "leaf.template-security-baseline",
+            "leaf.image-pin-regressions",
+            "leaf.local-tech-stack-version-drift",
+        }
+        for pin_only in (False, True):
+            with self.subTest(pin_only=pin_only):
+                roots = contract.public_root_gate_ids(
+                    public, suites, changed_paths=paths, image_pin_only=pin_only
+                )
+                plan = runner.build_public_validation_plan(
+                    registry,
+                    roots,
+                    public,
+                    suites,
+                    runner.ExecutionContext.PULL_REQUEST,
+                    profile="changed",
+                    root=ROOT,
+                    omitted_gate_ids=contract.image_pin_omissions(public, pin_only),
+                )
+                selected = {invocation.gate_id for invocation in plan}
+                self.assertLessEqual(kept, selected)
+                if pin_only:
+                    self.assertFalse(bundles & selected)
+                else:
+                    self.assertLessEqual(bundles, selected)
+
+    def test_full_profile_reaches_each_unittest_module_once(self) -> None:
+        document = contract.load_contract_document(ROOT)
+        registry = contract.parse_gate_registry(
+            document, ".github/workflow-contract.yml"
+        )
+        nodes = {node["gate_id"]: node for node in document["gate_nodes"]}
+        modules: list[str] = []
+        for gate_id in contract.expand_public_gate_ids(registry, registry.public_roots):
+            argv = nodes[gate_id].get("argv", [])
+            if argv[:1] == ["run-unittest"]:
+                end = (
+                    argv.index("--optional-runtime-skips")
+                    if "--optional-runtime-skips" in argv
+                    else len(argv) - 1
+                )
+                modules.extend(argv[1:end])
+        self.assertEqual(len(modules), len(set(modules)))
 
     def test_initial_repository_collects_staged_and_untracked_paths(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

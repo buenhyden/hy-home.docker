@@ -82,11 +82,14 @@ class P08RoutingTests(unittest.TestCase):
         # not repeat it (the full profile reaches each module exactly once).
         module = "tests.lib.supply_chain.test_update_gates"
         fixture_argv = self.nodes["leaf.supply-chain-fixture-policy"]["argv"]
-        compose_argv = self.nodes["leaf.compose-baseline-regressions"]["argv"]
+        # A08: it now runs in the image pin leaf the same Compose route reaches.
+        pin_argv = self.nodes["leaf.image-pin-regressions"]["argv"]
         self.assertEqual(0, fixture_argv.count(module))
-        self.assertEqual(1, compose_argv.count(module))
-        boundary = compose_argv.index("--optional-runtime-skips")
-        self.assertIn(module, compose_argv[:boundary])
+        self.assertEqual(1, pin_argv.count(module))
+        self.assertIn(
+            "leaf.image-pin-regressions",
+            self.nodes["local.template-security-baseline"]["children"],
+        )
 
     def test_compatibility_regressions_remain_required(self):
         argv = self.nodes["leaf.compose-baseline-regressions"]["argv"]
