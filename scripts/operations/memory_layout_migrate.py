@@ -820,9 +820,12 @@ def _representative(m: Migration, copy_root: Path, token: str) -> dict:
         )
         pending = analysis.candidates(copy_root, False)
         if pending:
+            # The check proves the promote path, not that every real candidate
+            # fits the memory record limits, so use the one with fewest events.
+            smallest = min(pending, key=lambda c: len(c["source_event_ids"] or []))
             analysis.decide(
                 copy_root,
-                pending[0]["candidate_id"],
+                smallest["candidate_id"],
                 "accepted",
                 "memory-layout-verify",
             )

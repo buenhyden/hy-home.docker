@@ -1,6 +1,6 @@
 ---
 title: "A04A Memory Layout Task for Package 6.1.0"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -68,11 +68,12 @@ Nine findings from the background review (six on the resolver and consumers, thr
 
 ###### Stage L (live move)
 
-Not run in this change. The owner-approved procedure stops the analysis timer, runs the nine steps against the five legacy stores with stop points after `prepare`, `verify` and `install`, reinstalls the timer for the canonical paths and checks the next capture lands in `sessions.sqlite3`.
+Run on 2026-12-14 22:51-23:00 KST with the owner's approval of the exact targets (`.workspace-memory/{memory,capacity}.sqlite3`, `.workspace-capture/{capture,analysis,forecast}.sqlite3`, `dispatch/`, `degraded.log`, `analysis-status.json`), request id `a04a-610`. An independent online backup of the five databases (integrity ok) was taken first, outside the repository. The analysis timer was stopped; `plan`, `prepare` (generation 0 to 1), `convert`, `verify`, `install`, `verify-only`, `cleanup` and `activate` ran; the timer was reinstalled for `.workspace-memory`. The first `verify-only` failed (`VERIFY_MISMATCH`): its representative promotion used the first real pending candidate, whose source event list alone exceeds the 16 KiB per-record metadata limit. The tool now uses the candidate with the fewest source events (RED on the earlier code), and `verify-only --resume` passed. While the store was fenced, three capture events of running sessions were refused and logged to `logs/degraded.log`; no tool call was blocked.
 
 ##### Blockers and Decisions
 
-- The live move needs the owner's approval for the exact targets; until then the stores stay in the legacy layout and the code keeps using it.
+- The owner approved the live move for the exact targets on 2026-12-14.
+- Follow-up outside this Task: `session_analysis` cannot promote a candidate whose source event references exceed the memory per-record metadata limit (one current pending candidate); its promotion request needs bounded event references.
 - No question was asked in this change.
 
 #### Verification Evidence
@@ -84,6 +85,8 @@ Not run in this change. The owner-approved procedure stops the analysis timer, r
 | E01 | AC-0073 | W72 | automated | Synthetic stores | unittest | `unittest tests.lib.ops.test_memory_layout` (17) | 0 | PASS | Both layouts; partial switch, alias, stale generation, fence mid-transaction, old-generation retry refused; 8 RED on the code before the fixes | true | - |
 | E02 | AC-0073 | W72 | automated | Synthetic legacy workspaces | unittest | `unittest tests.validation.test_memory_layout_migrate` (23) | 0 | PASS | Full prepare to activate with digest, row, cursor and expiry equality; refusals leave sources unchanged; crash between steps loses nothing; conversion and collision RED when disabled | true | - |
 | E03 | AC-0073 | W72 | automated | Rebased branch | unittest, script manifest, agent governance contract, document metadata | every `tests/lib/ops` and `tests/lib/hooks` module; `test_session_analysis`, `test_observe`, `test_task_forecast`, `test_work_dispatch`, `test_script_manifest`, `test_surface_ownership`, `test_agent_governance_ci_routing`; `check-script-manifest.py`; `check-agent-governance-contract.py`; `check-document-metadata.py --mode check-changed` | 0 | PASS | All OK (1 skip); manifest PASS; contract 0 failures; 0 metadata violations | true | - |
+| E04 | AC-0073 | W72 | observation | Live workspace stores | `memory_layout_migrate.py` (request a04a-610) | `plan`, `prepare`, `convert`, `verify`, `install`, `verify-only --resume`, `cleanup`, `activate`; `session_analysis.py install-timer` | 0 | PASS | verify: all 8 sources equal (rows, key and row digests, cursors, TTL, review and outbox states); verify-only: read, write, hook, incremental capture and review-promote observed, normal writer, late Stop, old generation and outbox retry refused; identity active generation 1 contract 2.0.0; legacy root refused WRITE_FENCED; 14 memory ids and 22 revisions equal the pre-move backup; timer on `.workspace-memory` | true | - |
+| E05 | AC-0073 | W72 | automated | Synthetic oversized candidate | unittest | `unittest tests.validation.test_memory_layout_migrate` (24) | 0 | PASS | New counterexample fails on the earlier tool with MEMORY_CAPACITY_EXCEEDED and passes with the fewest-events candidate | true | - |
 
 ##### Resolution Links
 
@@ -95,22 +98,21 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0073 | accept | pending | E01,E02,E03 | #remaining-conditions | - | @buenhyden | - |
+| AC-0073 | accept | pending | E01,E02,E03,E04,E05 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Stage L: the owner-approved live move and its receipts.
 - Owner acceptance.
 
 #### Handoff
 
 ##### Promotion Receipt
 
-The layout, fence and migration tool are ready; the stores stay in the legacy layout until stage L.
+The stores run in the canonical layout (generation 1, active).
 
 ##### Next Owner
 
-Stage L (owner approval), then A05-PARALLEL-ROLES.
+Owner acceptance of AC-0073, then A05-PARALLEL-ROLES.
 
 ## 적용과 확인
 
