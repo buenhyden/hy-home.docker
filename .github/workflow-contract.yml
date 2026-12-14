@@ -889,7 +889,6 @@
         "tests.validation.test_dev_data_boundary",
         "tests.validation.test_dev_pg_provision",
         "tests.validation.test_dev_valkey_acl",
-        "tests.validation.test_infra_tier_layout",
         "tests.validation.test_openwebui_oidc_entrypoint",
         "tests.validation.test_gatus_oidc",
         "tests.validation.test_mng_pg_init_sql",
@@ -897,8 +896,6 @@
         "tests.validation.test_prometheus_isolated_restore",
         "tests.validation.test_seaweedfs_isolated_restore",
         "tests.validation.test_mng_pg_immediate_restore_rehearsal",
-        "tests.validation.test_service_wiring_contracts",
-        "tests.validation.test_service_runtime_compatibility",
         "tests.validation.test_supabase_smtp_rehearsal",
         "tests.validation.test_openbao_agent_contract",
         "tests.validation.test_openbao_tls_material",
@@ -944,11 +941,6 @@
         "tests.validation.test_openbao_audit_rotation",
         "tests.validation.test_openbao_owned_image_contract",
         "tests.validation.test_prepare_openbao_materials",
-        "tests.validation.test_sec01_version_contract",
-        "tests.validation.test_sec01_next_stable_candidates",
-        "tests.validation.test_sec01_next_tool_candidates",
-        "tests.lib.supply_chain.test_update_gates",
-        "tests.validation.test_workflow_version_bundle",
         "tests.lib.ops.test_opsflow_manifest",
         "tests.lib.ops.test_opsflow_adapters",
         "tests.lib.ops.test_opsflow_provision_contract",
@@ -1019,7 +1011,6 @@
         "tests.validation.test_openbao_tls_material.TLSMaterialNativeDelayTests",
         "tests.validation.test_openbao_protected_renderer_roles.NativeRehearsalTests",
         "tests.validation.test_openbao_protected_restore_inputs.NativeRehearsalTests",
-        "tests.validation.test_workflow_version_bundle.WorkflowCandidateRehearsalTests",
         "tests.validation.test_opsflow_native_rehearsal.OpsflowN8nNativeRehearsal",
         "tests.validation.test_opsflow_native_criterion22.Criterion22NodeRuntimeTests",
         "tests.validation.test_p05_opsflow_native.P05NativeRehearsal",
@@ -1036,6 +1027,33 @@
       "opaque": true,
       "suite_key": "compose-baseline-regressions",
       "guarantee": "deploy",
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#execution-boundary"
+    },
+    {
+      "gate_id": "leaf.image-pin-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.validation.test_infra_tier_layout",
+        "tests.validation.test_service_wiring_contracts",
+        "tests.validation.test_service_runtime_compatibility",
+        "tests.validation.test_sec01_version_contract",
+        "tests.validation.test_sec01_next_stable_candidates",
+        "tests.validation.test_sec01_next_tool_candidates",
+        "tests.lib.supply_chain.test_update_gates",
+        "tests.validation.test_tech_stack_version_contract",
+        "tests.validation.test_workflow_version_bundle",
+        "--optional-runtime-skips",
+        "tests.validation.test_workflow_version_bundle.WorkflowCandidateRehearsalTests",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "image-pin-regressions",
+      "guarantee": "none",
       "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#execution-boundary"
     },
     {
@@ -1121,7 +1139,6 @@
         "tests.validation.test_hermes_candidate_validator",
         "tests.validation.test_reference_stage_repo_contract",
         "tests.validation.test_script_manifest",
-        "tests.validation.test_tech_stack_version_contract",
         "tests.validation.test_validator_entrypoints",
         "tests.validation.test_secret_metadata_sync",
         "tests.validation.test_smtp_generator",
@@ -1478,6 +1495,7 @@
         "leaf.conftest-policy",
         "leaf.conftest-policy-tests",
         "leaf.compose-baseline-regressions",
+        "leaf.image-pin-regressions",
         "leaf.wiki-contract-regressions",
         "leaf.execution-environment-regressions"
       ]
@@ -1657,6 +1675,7 @@
       "repository-integrity": [
         "leaf.local-diff-hygiene",
         "leaf.compose-baseline-regressions",
+        "leaf.image-pin-regressions",
         "leaf.local-shell-syntax",
         "leaf.local-script-manifest",
         "leaf.local-tech-stack-version-drift",
@@ -2766,6 +2785,7 @@
           "scripts/operations/sync-update-ledger.sh"
         ],
         "root_gate_ids": [
+          "leaf.image-pin-regressions",
           "leaf.local-shell-syntax",
           "leaf.local-tech-stack-version-drift",
           "leaf.repository-integrity-regressions"
@@ -2884,6 +2904,7 @@
           "scripts/operations/sync-tech-stack-versions.sh"
         ],
         "root_gate_ids": [
+          "leaf.image-pin-regressions",
           "leaf.local-shell-syntax",
           "leaf.local-tech-stack-version-drift",
           "leaf.repository-integrity-regressions"
@@ -3023,8 +3044,8 @@
           "tests/validation/test_tech_stack_version_contract.py"
         ],
         "root_gate_ids": [
-          "leaf.local-tech-stack-version-drift",
-          "leaf.repository-integrity-regressions"
+          "leaf.image-pin-regressions",
+          "leaf.local-tech-stack-version-drift"
         ]
       },
       {
@@ -3459,7 +3480,24 @@
     ],
     "changed_fallback_suites": [
       "repository-integrity"
-    ]
+    ],
+    "image_pin_route": {
+      "compose_prefixes": [
+        "infra/"
+      ],
+      "compose_file_name": "docker-compose.yml",
+      "manifest_paths": [
+        "infra/09-platform-ops/security-updates/release-lookups.json",
+        "infra/09-platform-ops/security-updates/update-ledger.json",
+        "infra/tech-stack.versions.json"
+      ],
+      "omitted_gate_ids": [
+        "leaf.compose-baseline-regressions",
+        "leaf.wiki-contract-regressions",
+        "leaf.execution-environment-regressions",
+        "leaf.repository-integrity-regressions"
+      ]
+    }
   },
   "execution_evidence": {
     "schema_version": 1,

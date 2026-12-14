@@ -528,6 +528,7 @@ class PublicSuiteModelTests(unittest.TestCase):
                 "hosted_unit_bindings",
                 "default_job",
                 "job_leaf_gate_ids",
+                "image_pin_route",
             ),
             tuple(field.name for field in dataclasses.fields(public)),
         )
@@ -593,6 +594,8 @@ class PublicSuiteModelTests(unittest.TestCase):
                 "tests.lib.supply_chain.test_supply_chain_policy",
                 "tests.validation.test_supply_chain_secure_output",
                 "tests.validation.test_supply_chain_wrapper",
+                # A08: the image pin leaf is reached through the Compose route.
+                "tests.validation.test_tech_stack_version_contract",
             },
             "repository-integrity": {
                 "tests.lib.test_surface_ownership",
