@@ -1,13 +1,13 @@
 ---
 title: "명세 패키지"
-version: "2.0.15"
+version: "2.0.16"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-14"
 layer: "specs"
 ---
 
@@ -86,6 +86,7 @@ Task와 그 상태는 각 package가 소유하므로 여기에 옮겨 적지 않
 | [0274-wiki-consumption-contract/](./0274-wiki-consumption-contract/) | 독립 LLM Wiki의 소비 계약, 공유 자원, 작업 dispatch, 접근·자격, 관측·백업·복원과 문서 정합화(v10 WIKI-01~07, v6.1 P12-I01 완료 기능 판단, P12-L01 legacy 처분, P12-T01 준비도 지도, P12-T02 자원 소비 계약, P12-T03 dispatch 보완, P12-T04 비밀·백업·복원 검증, P12-T05 인계 현행화; 통합 인수는 Wiki 앱 대기) |
 | [0275-vault-readiness-retirement/](./0275-vault-readiness-retirement/) | 격리 readiness 시험 도구와 샘플 배포 리허설에 남은 HashiCorp Vault 퇴역(OpenBao로 대체됨) |
 | [0276-request-baseline-continuation/](./0276-request-baseline-continuation/) | SPEC-0212 Task 상한 이후의 요구 기준선 후속 기록과 SPEC-0212 정리 |
+| [0277-infra-status-mail/](./0277-infra-status-mail/) | 멈춘 GitHub·Docker·Kubernetes 일일 상태 메일을 n8n과 메일 원장으로 복구 |
 
 ###### Current Items
 <!-- core-payload-level:4 -->
@@ -114,6 +115,7 @@ package 하나가 직접 하위 디렉터리 하나입니다. 디렉터리 이�
 | SPEC-0274 | [LLM Wiki 소비 계약](./0274-wiki-consumption-contract/) | 독립 LLM Wiki의 소비 계약, 공유 자원, 작업 dispatch, 접근·자격, 관측·백업·복원과 문서 정합화(v10 WIKI-01~07, v6.1 P12-I01 완료 기능 판단, P12-L01 legacy 처분, P12-T01 준비도 지도, P12-T02 자원 소비 계약, P12-T03 dispatch 보완, P12-T04 비밀·백업·복원 검증, P12-T05 인계 현행화; 통합 인수는 Wiki 앱 대기) |
 | SPEC-0275 | [Vault readiness 퇴역](./0275-vault-readiness-retirement/) | 격리 readiness 시험 도구와 샘플 배포 리허설에 남은 HashiCorp Vault 퇴역(OpenBao로 대체됨) |
 | SPEC-0276 | [요구 기준선 후속](./0276-request-baseline-continuation/) | SPEC-0212 Task 상한 이후의 요구 기준선 후속 기록과 SPEC-0212 정리 |
+| SPEC-0277 | [일일 인프라 상태 메일](./0277-infra-status-mail/) | 멈춘 GitHub·Docker·Kubernetes 일일 상태 메일을 n8n과 메일 원장으로 복구 |
 
 처분된 package의 본문은 Git 이력에서 찾습니다.
 package가 removal review 준비 상태인지는 [SDLC](../00.workspace/03.process/sdlc.md#sequence)
