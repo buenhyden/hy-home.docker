@@ -372,6 +372,26 @@ class MigrationTests(unittest.TestCase):
         with self.assertRaises(memory.MemoryStoreError):
             memory.connect(self.memory_root / "memory.sqlite3")  # no token
 
+    def test_verify_only_promotes_a_candidate_that_fits_the_memory_limits(self):
+        # Real data can rank first a candidate whose source event list alone
+        # exceeds the per-record metadata limit; the check must still observe
+        # the promote path with a candidate that fits.
+        connection = analysis.connect(self.capture_root)
+        events = json.dumps([f"event-{n:06d}-" + "x" * 40 for n in range(2000)])
+        connection.execute(
+            "INSERT INTO candidates (candidate_id, analysis_key, rule, hypothesis,"
+            " proposed_change, expected_benefit, risk, test_plan, frequency,"
+            " conditions, source_event_ids, created_at, source_expires_at)"
+            " VALUES ('big','k1','aaa-first','h','p','b','r','t',99,'[]',?,"
+            " '2026-12-01T00:00:00+00:00','2027-01-01T00:00:00+00:00')",
+            (events,),
+        )
+        connection.commit()
+        connection.close()
+        self.flow("prepare", "convert", "verify", "install")
+        checks = self.flow("verify-only")["checks"]
+        self.assertEqual("observed", checks["review_promote"])
+
     # Rollback ------------------------------------------------------------
 
     def test_rollback_before_cleanup_restores_the_legacy_layout_exactly(self) -> None:
