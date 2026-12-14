@@ -1126,6 +1126,8 @@ def integrate_native(repo: Path, state: Path, plan: dict) -> dict:
     report = {
         "run_id": "native-" + root.name,
         "task": plan.get("task"),
+        # The parent's provider session: each unit's child runs under it.
+        "session": plan.get("session"),
         "brief_revision": plan.get("brief_revision"),
         "status": status.get(integration["status"], "failed"),
         "units": [

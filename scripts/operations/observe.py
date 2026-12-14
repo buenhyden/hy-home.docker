@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts.lib.hooks import session_capture as capture  # noqa: E402
-from scripts.lib.ops import memory_layout  # noqa: E402
+from scripts.lib.ops import memory_layout, store_identity  # noqa: E402
 from scripts.operations import session_analysis as analysis  # noqa: E402
 from scripts.operations import task_forecast  # noqa: E402
 from scripts.operations.agent_memory import MemoryStoreError  # noqa: E402
@@ -75,6 +75,17 @@ UNMEASURED = [
     "whether a backup run was started by its timer or by hand",
 ]
 TIMER_RESULT = re.compile(r"[a-z][a-z-]{0,30}")
+# The tables each store may hold; anything else is another purpose's store,
+# reported unavailable and never read.
+OWN_TABLES = {
+    "sessions": capture.CAPTURE_TABLES,
+    "analysis": analysis.ANALYSIS_TABLES,
+    "forecast": store_identity.TABLES["task-forecast"] | {"store_meta"},
+}
+# A task type whose check phase exceeds this share of its phase time in at
+# least analysis.REPEAT_MIN completed tasks becomes a review candidate.
+CHECK_SHARE = 0.5
+SAFE_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,63}")
 
 
 class StoreUnavailable(Exception):
@@ -95,12 +106,19 @@ def _in(value, since: dt.datetime, until: dt.datetime) -> bool:
         return False
 
 
-def _rows(path: Path, query: str) -> list[sqlite3.Row]:
-    """Rows from a store opened read-only; [] when it does not exist."""
+def _rows(path: Path, query: str, own: frozenset[str] | None = None) -> list:
+    """Rows from a store opened read-only; [] when it does not exist.
+
+    A store holding a table outside `own` is unavailable, read no further."""
     if not path.exists() and not path.is_symlink():
         return []
     if path.is_symlink() or not path.is_file():
         raise StoreUnavailable(path.name)
+    try:
+        if own is not None:
+            capture.refuse_foreign(path, own)
+    except (OSError, sqlite3.Error) as error:
+        raise StoreUnavailable(path.name) from error
     try:
         connection = sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True)
         connection.row_factory = sqlite3.Row
@@ -211,7 +229,7 @@ def report(
     def rows(source: str, owner: str, key: str, query: str) -> list[sqlite3.Row]:
         store = memory_layout.path(directory, key)
         try:
-            return _rows(store, query)
+            return _rows(store, query, OWN_TABLES.get(key))
         except StoreUnavailable:
             if key not in unavailable:
                 unavailable.add(key)
@@ -392,7 +410,7 @@ def report(
         "forecast",
         "TSK-0089 forecast",
         "forecast",
-        "SELECT task_ref, status, observed_at FROM outcomes",
+        "SELECT * FROM outcomes",
     )
     outcomes = [row for row in recorded if _in(row["observed_at"], low, high)]
     completed_total = sum(row["status"] == "completed" for row in recorded)
@@ -400,12 +418,56 @@ def report(
         "outcomes": dict(collections.Counter(r["status"] for r in outcomes)),
         # A small sample is a state, not a missing feature (R154).
         "completed_total": completed_total,
+        "cold_start": completed_total == 0,
         "calibration": (
             "insufficient sample"
             if completed_total < task_forecast.MIN_CALIBRATION_SAMPLE
             else "score per task type with task_forecast.py score"
         ),
+        # Resumed attempts of one task are one outcome; they are counted here.
+        "resumed_outcomes": sum(
+            len(json.loads(column(row, "segments") or "[]")) > 1 for row in outcomes
+        ),
     }
+    # Review-only candidates from recorded phases: never promoted from here.
+    heavy = collections.Counter()
+    types = {
+        (row["task_ref"], row["revision"]): row["task_type"]
+        for row in rows(
+            "forecast", "TSK-0089 forecast", "forecast",
+            "SELECT task_ref, revision, task_type FROM forecasts",
+        )
+    }  # fmt: skip
+    for row in recorded:
+        try:
+            phases = json.loads(column(row, "phases") or "{}")
+        except ValueError:
+            continue
+        total = sum(v for v in phases.values() if _number(v) is not None)
+        kind = types.get((row["task_ref"], column(row, "forecast_revision")))
+        if (
+            row["status"] == "completed"
+            and total
+            and _number(phases.get("check")) is not None
+            and phases["check"] > CHECK_SHARE * total
+            and isinstance(kind, str)
+        ):
+            heavy[kind if SAFE_KEY.fullmatch(kind) else "unrecognised type"] += 1
+    result["improvement_candidates"] = [
+        {
+            "rule": "gate-over-selection",
+            "key": kind,
+            "count": count,
+            "hypothesis": "checks take most of the phase time; the selected gates"
+            " may be wider than the change needs",
+            "next": "compare the selected gates with the changed paths"
+            " (run-ci-gate.py --explain) before changing any selection",
+            "review": "human",
+            "promoted": False,
+        }
+        for kind, count in sorted(heavy.items())
+        if count >= analysis.REPEAT_MIN
+    ]
     for row in outcomes:
         if row["status"] == "failed":
             # Any worktree can record a forecast, so the reference is a claim.
@@ -455,12 +517,15 @@ def report(
                 waits.append(began)
             provider = u.get("provider")
             if "native_child" in u:
-                # A native subagent reports no cost or turns: unmeasured.
-                provider = {"name": "native"}
+                # A native subagent reports no cost or turns: unmeasured. Its
+                # parent's provider is kept apart, never pooled across them.
+                name = provider if provider in task_forecast.PROVIDERS else None
+                provider = {"name": f"native:{name}" if name else "native"}
             if isinstance(provider, dict):
                 label = (
                     provider.get("name")
                     if provider.get("name") in (*LEGACY_CLI_PROVIDERS, "native")
+                    or str(provider.get("name")).startswith("native:")
                     else "unrecognised"
                 )
                 seen = providers.setdefault(

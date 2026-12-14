@@ -608,6 +608,11 @@ class DispatchTests(unittest.TestCase):
         self.assertEqual("passed", report["integration"]["status"])
         children = {u["id"]: u["native_child"] for u in report["units"]}
         self.assertEqual({"a": "agent-a", "b": "agent-b"}, children)
+        # A10: the parent session, task and each child's provider stay linked.
+        self.assertEqual(
+            (plan["session"], plan.get("task")), (report["session"], report["task"])
+        )
+        self.assertTrue(all(u["provider"] for u in report["units"]))
         self.assertEqual(
             [
                 mock.call(self.repo, plan, ["a.txt"]),

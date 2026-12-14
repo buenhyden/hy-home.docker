@@ -674,6 +674,24 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(3, len(batch["events"]))
         self.assertEqual([], batch["history"])
 
+    # A10: a listing creates nothing; a missing skill is a review candidate.
+    def test_listing_candidates_without_a_store_creates_nothing(self):
+        self.assertEqual([], analysis.candidates(self.directory, True))
+        self.assertFalse(self.directory.exists())
+
+    def test_a_repeatedly_invoked_missing_skill_becomes_a_candidate(self):
+        for session in ("s1", "s2", "s3"):
+            self.prompt("/deploy-everything now please", session)
+            self.prompt("/test-authoring for this change", session)
+        self.run_once()
+        found = [
+            c for c in analysis.candidates(self.directory, False)
+            if c["rule"] == "missing-skill"
+        ]  # fmt: skip
+        self.assertEqual(["skill: deploy-everything"], [c["pattern"] for c in found])
+        self.assertEqual(3, found[0]["frequency"])
+        self.assertEqual("pending", found[0]["decision"])
+
 
 def _foreign_store(path: Path) -> str:
     """A database another product owns (a Wiki table); returns its digest."""

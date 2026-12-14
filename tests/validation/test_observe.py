@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import sqlite3
 import subprocess
 import tempfile
 import unittest
@@ -423,6 +424,70 @@ class ObserveTests(unittest.TestCase):
     def test_a_reversed_window_is_refused(self) -> None:
         with self.assertRaises(ValueError):
             self.report(since=UNTIL, until=SINCE)
+
+    # A10: purpose gate, provider envelope and review-only candidates.
+    def test_a_foreign_forecast_store_is_unavailable_and_unchanged(self) -> None:
+        store = memory_layout.path(self.directory, "forecast")
+        store.unlink()
+        foreign = sqlite3.connect(store)
+        foreign.execute(
+            "CREATE TABLE outcomes (task_ref TEXT, status TEXT, observed_at TEXT)"
+        )
+        foreign.execute("CREATE TABLE wiki_pages (body TEXT)")
+        foreign.commit()
+        foreign.close()
+        before = (store.read_bytes(), store.stat().st_mode)
+        result = self.report()
+        self.assertIn(
+            "forecast.sqlite3 unavailable", [f["item"] for f in result["failures"]]
+        )
+        self.assertEqual(before, (store.read_bytes(), store.stat().st_mode))
+
+    def test_a_report_on_an_empty_directory_creates_nothing(self) -> None:
+        empty = self.directory.parent / "empty-capture"
+        observe.report(empty, SINCE, UNTIL, journal=self.journal)
+        self.assertFalse(empty.exists())
+
+    def test_native_units_are_counted_per_provider(self) -> None:
+        native = self.directory.parent / "native-runs"
+        run = native / "native-0123456789abcdef"
+        run.mkdir(parents=True)
+        (run / "report.json").write_text(json.dumps({
+            "task": "SPEC-0276-TSK-0069", "status": "succeeded",
+            "session": "parent-1",
+            "units": [{"id": "a", "status": "succeeded", "started": 1.0,
+                       "native_child": "agent-1", "provider": "antigravity"},
+                      {"id": "b", "status": "succeeded", "started": 1.0,
+                       "native_child": "agent-2", "provider": "made-up"}],
+        }))  # fmt: skip
+        providers = observe.report(
+            self.directory, SINCE, UNTIL, journal=self.journal, native_runs=native
+        )["dispatch"]["providers"]
+        self.assertEqual(1, providers["native:antigravity"]["units"])
+        self.assertEqual(1, providers["native"]["units"])
+
+    def test_check_heavy_tasks_become_a_candidate_for_review_only(self) -> None:
+        for task in ("G1", "G2", "G3"):
+            forecast.forecast(
+                self.directory, task, "gate-run", 1, 2, 3, forecasted_at=at(hours=-4),
+                assumptions="test", reference_class="test",
+            )  # fmt: skip
+            forecast.observe(
+                self.directory, task, "completed", at(hours=-3),
+                at(hours=-2, minutes=-50),
+                phases={"queue": 30, "setup": 20, "check": 500, "post": 5},
+            )  # fmt: skip
+        (candidate,) = self.report()["improvement_candidates"]
+        self.assertEqual(
+            {"rule": "gate-over-selection", "key": "gate-run", "count": 3,
+             "review": "human", "promoted": False},
+            {k: candidate[k] for k in ("rule", "key", "count", "review", "promoted")},
+        )  # fmt: skip
+
+    def test_forecast_state_names_a_cold_start(self) -> None:
+        empty = self.directory.parent / "cold-capture"
+        state = observe.report(empty, SINCE, UNTIL, journal=self.journal)["forecast"]
+        self.assertEqual((0, True), (state["completed_total"], state["cold_start"]))
 
 
 if __name__ == "__main__":
