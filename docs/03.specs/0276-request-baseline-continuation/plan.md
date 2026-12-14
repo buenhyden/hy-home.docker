@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.81.0
+version: 0.82.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -142,6 +142,7 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W76 | A08-QUALITY-GIT (6.1.0): image-pin field route and leaf split, local lineage classification, aggregate and range review, timing samples | W75 | TSK-0067 | `01.tasks/tsk-0067-a08-quality-git-610.md`, `.github/workflow-contract.yml`, `scripts/lib/gate/ci_gate_contract.py`, `scripts/validation/ci_gate_runner.py`, `tests/lib/gate/`, `tests/validation/test_ci_gate_{plan,model}.py`, `tests/validation/test_{sec01,p08}_ci_routing.py`, `docs/00.workspace/04.quality/validation-routing.md` | AC-0077 | C-77 |
 | W77 | A09-RUNNERS-BOTS (6.1.0): release-age policy file, gate and Renovate major rule with parity, workflow and bot table, remote-reset writer freeze interface | W76 | TSK-0068 | `01.tasks/tsk-0068-a09-runners-bots-610.md`, `infra/09-platform-ops/renovate/release-age-policy.json`, `renovate.json5`, `scripts/lib/supply_chain/release_age_gate.py`, `tests/lib/supply_chain/test_release_age_gate.py`, `docs/05.operations/02.policies/10.platform-and-backup/0086-dependency-version-management.md`, `docs/00.workspace/03.process/github-governance.md` | AC-0078 | C-78 |
 | W78 | A10-FORECAST-OBSERVABILITY (6.1.0): read-only consumers, provider/occurrence/resume envelope, WBS DAG plan quantiles, phase fields, generation cold start, review-only candidates | W76 | TSK-0069 | `01.tasks/tsk-0069-a10-forecast-observability-610.md`, `scripts/operations/{task_forecast,observe,session_analysis,work_dispatch}.py`, `tests/validation/test_{task_forecast,observe,session_analysis,work_dispatch}.py`, `docs/00.workspace/06.maintenance/{task-execution,session-observability,shared-memory}.md` | AC-0079 | C-79 |
+| W79 | A11-PRODUCT (6.1.0): guarded R2 memory-export listing and rewrite with owner procedure, current product-owner reconciliation (Wiki NOT_SELECTED, reload record, host phases), own-lineage SHA/tag/provenance inventory and P17 rebinding procedure | W78 | TSK-0070 | `01.tasks/tsk-0070-a11-product-610.md`, `infra/09-platform-ops/restic/{offsite.sh,README.md}`, `tests/validation/test_restic_offsite_cap.py`, `docs/05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md`, `docs/05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md`, `01.tasks/tsk-0057-a01-reconcile-610.md` | AC-0080 | C-80 |
 
 ##### Dependency Edges
 

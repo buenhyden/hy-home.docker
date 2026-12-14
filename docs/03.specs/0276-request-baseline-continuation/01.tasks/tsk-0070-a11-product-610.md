@@ -1,0 +1,179 @@
+---
+title: "A11 Product Task for Package 6.1.0"
+version: "0.1.0"
+type: "sdlc/task"
+status: "draft"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-15"
+layer: "specs"
+artifact_id: "SPEC-0276-TSK-0070"
+parent_ids:
+- "SPEC-0276-PLAN-0001"
+created: "2026-12-15"
+---
+
+# A11 Product Task for Package 6.1.0
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Own AC-0080 and W79 in the [Spec](../spec.md) and [Plan](../plan.md): step 13 of 16 (`docker/A11-PRODUCT`) of package 6.1.0. Prepare the required R2 memory-export removal for the owner, reconcile the current product owners with Q11, and inventory the own-lineage SHA, tag and provenance consumers for P17. No R2, Docker or GitHub write was performed.
+
+##### Inputs and Authority
+
+The package's A11 prompt (sections 4-6), D12, and the owner decisions Q11 (Docker Wiki obligation `NOT_SELECTED`, the R2 memory-export removal required before P17) and Q13 (Codex native observation deferred). Recorded plan: SPEC-0212 TSK-0082 (W149) and TSK-0095 row 138, carried by [TSK-0057](tsk-0057-a01-reconcile-610.md). Basic Docker acceptance stays with [TSK-0055](tsk-0055-d-accept.md).
+
+#### Execution Log
+
+##### Work Performed
+
+###### R2 memory-export removal, prepared (item 4)
+
+- Export path: `/src/state/exports/agent-memory.sqlite3`, the staging copy the removed daily step wrote (`f27d52561`; RUN-0021 8.5.1). The state set backed up `/src/state`, so every pre-2026-11-18 state snapshot copied to R2 can hold it; the local snapshots and ledger were cleaned in TSK-0082.
+- `offsite.sh memory-export-targets` (read-only): `restic snapshots --json` plus `restic find --json <path>`; one line per holding snapshot, oldest first, with the full 64-hex ID, time, host and paths. A snapshot whose clean rewrite already exists (`original` field, e.g. `eec729a7` rewritten as `d0f50bdd`) is listed as `forget`, others as `rewrite`. Last line: `memory-export targets: <N> sha256=<sha256 of the list>`. A malformed ID stops it.
+- `offsite.sh memory-export-rewrite` (destructive): re-lists, refuses with exit 64 and no write unless `HYHOME_REWRITE_CONFIRM` equals the SHA-256 of the current list, then `restic rewrite --forget --exclude <path> <rewrite IDs>`, `restic forget <forget IDs>`, `restic prune --max-repack-size 0`, `restic check`; it stops at the first restic failure and ends with exit 65 while any snapshot still holds the export. Restic 0.20.0 (the pinned image) documents `rewrite --forget` and `--exclude`. `cmd rewrite` is refused like `forget`.
+- The Compose service needs no change (the action is its command argument). The owner procedure, stop points, expected output and rollback note are in [RUN-0021 8.5.1](../../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md); summary below.
+
+Owner procedure (from `infra/09-platform-ops/restic`):
+
+1. `systemctl is-active hyhome-backup.service` must be `inactive`.
+2. `docker compose --profile backup run --rm --no-deps restic-offsite memory-export-targets`. STOP: the owner checks every ID and time and approves the printed sha256; stop if a current (post-2026-11-19) product snapshot is listed. The count can be below 30: the 2026-11-24 `forget-prune` removed 30 older snapshots.
+3. `docker compose --profile backup run --rm --no-deps -e HYHOME_REWRITE_CONFIRM=<sha256> restic-offsite memory-export-rewrite`; expected `R2 repository size: <before> -> <after> bytes`, `memory-export: none left`, exit 0. Exit 64: nothing written, repeat from 2. A lock refusal or restic error stops before the next step: follow RUN-0021 8.5 for a stalled run, then repeat from 2.
+4. `memory-export-targets` again must print `0`, then `restic-offsite check`.
+5. Record date, approved sha256, count, sizes, `check` and the empty list here.
+
+Rollback: none after `rewrite --forget`/`forget` and `prune`; the originals and the export are gone, and shared memory has no restore path. Ceiling: `--max-repack-size 0` leaves export blobs that share a pack with kept data unreferenced until a repacking prune; the snapshot-level absence is what step 4 proves.
+
+###### Current product owners (items 1, 2, 5, 7, 8, 9)
+
+| Subject | Observed | Correction made |
+| --- | --- | --- |
+| Wiki and Basic Docker acceptance (Q11) | RUN-0112 `0112-llm-wiki.md:119` said only that real Wiki acceptance is closed by each owner, without the Docker selection | Added: Docker Wiki obligation `NOT_SELECTED` (2026-12-13, Q11), so Docker basic acceptance and P17 do not wait for it; readiness rows kept for a later selection |
+| R2 memory export | RUN-0021 `0021-backup-and-restore.md:715-723` (shared-memory exclusion) said local state snapshots may still hold the export and named TSK-0082 for the run | Local copies cleaned per TSK-0082; R2 copies remain; run via 8.5.1, recorded here |
+| R2 memory export | RUN-0021 8.5.1 had a prose plan only | Replaced by the guarded command procedure; Restic README lists the two actions |
+| PR1620 reload (07:24 KST) | No current owner under `docs/05.operations` or `docs/00.workspace` still says "not yet reloaded"; `01.guides/07.observability/0040-alloy.md:121` already states 1 h/5 min and the earlier 26 h/30 min | None |
+| `docs/00.workspace/03.process/sdlc.md:294-296` | Already: R2 removal required before P17, Docker Wiki `NOT_SELECTED` | None |
+| Crawl4AI | No owner claims success; POL-0091-R28 keeps `UNKNOWN_OUTCOME`; the PR1623 504 stays with D-TUNE | None |
+| Host naming | Phase 1 (#1614) merged; phase 2 (current operations docs, e.g. `0112-llm-wiki.md:47,66,74` still use B for Windows .22) and phase 3 (other repositories) open | None: kept open; client IDs, principals, IPs and ports unchanged |
+| Blog Gateway schema 7, receiver observations, product agent NOT_RUN | Preserved as their own services' evidence; not reused as Wiki acceptance | None |
+
+###### Own-lineage SHA, tag and provenance consumers (item 6)
+
+No LFS (`.gitattributes` text/eol only) and no submodule (`.gitmodules` empty). One tag: `0.0.1` (`cb1343c8`). Class a: keeps working on a new lineage; b: rebind at P17; c: historical only.
+
+| Pin site | Pinned value | Reader | Lineage class | P17 step |
+| --- | --- | --- | --- | --- |
+| `.github/workflows/*`, `renovate.json5` | external Action SHAs and digests | workflow contract tests | a | none |
+| `scripts/validation/ci_gate_runner.py`, `scripts/lib/gate/ci_gate_adapters.py` | push base `github.event.before`, PR merge-base | metadata-base and range gates | b (once) | first push of the new root fails once on an old `before`; re-run after a follow-up push; recreate open PR branches on the new root |
+| `scripts/validation/check-candidate-preflight.sh`, `document_governance/{spec_packages,identity_history,metadata/lifecycle}.py` | merge-base with `origin/main` or HEAD at run time | preflight, lifecycle, identity | a | fetch; old-lineage branches fail |
+| `docs/99.templates/01.contracts/reference-adoption.json` (R45 rows) | content hashes, `remove_at` P17 | `check-document-links.py --mode direction` | b | settle the rows at P17 |
+| `docs/99.templates/registry.json` `predecessor_commit` | absent | `identity_history.py` | a | do not add a pre-reset SHA |
+| `scripts/lib/document_governance/lifecycle/contract.py:54-58` | blob `49406580…` | imported, never read | c (latent) | delete or leave; it fails only if read |
+| `scripts/operations/release.py`, `.cz.toml` | tags at run time | release workflow, commitizen | b | next version above 0.0.1 (a kept 0.0.1 Release blocks reuse); tags only via `release.py` |
+| `labs/storybook/docker-compose.yml:24,53`, `infra/tech-stack.versions.json` | image tag = own commit `9cf34727…` | `storybook_image.py verify` (`git show`) | b | `storybook_image.py build` then `verify`; re-point both files by hand |
+| `infra/09-platform-ops/project-registration/wiki-consumer/wiki-consumer.json:53` | `revision c4f88085…` of this repo | `check-wiki-consumer.py` (equality only) | c (b for a live collection) | re-pin before a later Wiki collection |
+| `infra/09-platform-ops/security-updates/*.json` `source_revision` | own SHAs (e.g. `4c33d6ce…`) | `ledger_rebind.py` (40-hex format only) | c | optional `scripts/operations/sync-update-ledger.sh` (drifted rows only) |
+| `scripts/validation/check-supply-chain-policy.py` | build-context `source_revision` = HEAD | sample-service delivery | a | regenerate artifacts on the new lineage |
+| `infra/03-security/openbao/scripts/*` (`P01_APPROVED_COMMIT`, `source_revision`) | commit passed at run time, `rev-parse` verified | maintenance window, installed receipts | b | pick a new CI-passed approved commit; re-run `install-renderer-issuer.sh` before the next window |
+| `infra/03-security/openbao/build/build-inputs.json` | upstream OpenBao commit | owned-image build | a | none |
+| Hermes deploy scripts, `restic/bin/hyhome-backup.sh`, `k6/quality_run.py`, `dispatch_process.py`, `agent_memory.py` | `origin/main` or HEAD at run time | deploy, backup, quality, dispatch | a | host installs from an old commit are re-installed when next updated |
+| Evidence rows, runbook prose (`0103-openbao-renderer-delivery.md:186`, `0009-release-management.md:374-375`), `.agents/knowledge/*` | recorded own SHAs | none | c | none required |
+| `graphify-out/GRAPH_REPORT.md` | build commit | BOOTSTRAP-R45 advisory | b (soft) | rebuild on the new HEAD |
+
+P17 rebinding procedure (after A12/A13 accept and the R2 removal is recorded): (1) merge or close open PRs and settle the R45 rows; (2) reset and push the new root, accepting one metadata-base failure and re-running after a follow-up push; (3) `git fetch`, recreate branches from the new `origin/main`, run `check-candidate-preflight.sh`; (4) Storybook build, verify and re-point; (5) new OpenBao `P01_APPROVED_COMMIT` and renderer issuer re-install before its next window; (6) optional ledger sync, Wiki `revision` re-pin, graphify rebuild; (7) choose a version above 0.0.1 before the first release. Steps 2, 4 (re-point), 6 (re-pin) have no existing command. No history was rewritten.
+
+##### Blockers and Decisions
+
+- R2 removal needs the owner's run against R2; the agent has no R2 authority. P17 stays blocked (P17_READY false) until it is done and recorded.
+- Docker Wiki: `NOT_SELECTED` (Q11); no Wiki contract intake or resource was made.
+- Codex native observation deferred (Q13). No question was asked.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0080 | W79 | automated | New memory-export tests on main `a87918695` code | unittest, stub restic | `tests.validation.test_restic_offsite_cap` | 1 | FAIL | RED: 6 failures, `unknown action: memory-export-targets` | true | - |
+| E02 | AC-0080 | W79 | automated | Branch `feat/a11-product` | unittest, stub restic | `tests.validation.test_restic_offsite_cap` | 0 | PASS | GREEN: 13 tests, 5 Docker rehearsals skipped (opt-in); `test_restic_offsite_artifact` also OK; refusal without, empty, wrong, truncated, upper-case and stale confirmation; exact IDs only, no wildcard or selection flags; listing writes nothing; remaining export exits 65; empty list writes nothing | true | E01 |
+| E03 | AC-0080 | W79 | automated | Changed shell | shellcheck, `bash -n`, `sh -n` | `offsite.sh` | 0 | PASS | clean | true | - |
+| E04 | AC-0080 | W79 | automated | This branch | unittest, repository `.venv` | `tests.lib.test_surface_ownership`, `tests.validation.test_script_manifest` | 0 | PASS | OK; the combined run with both restic modules: OK (9 opt-in Docker rehearsals skipped) | true | - |
+| E05 | AC-0080 | W79 | automated | This branch | manifest, catalog | `check-script-manifest.py`; `check-operations-catalog.py` | 0 | PASS | valid; PASS | true | - |
+| E06 | AC-0080 | W79 | automated | Changed documents | metadata, links, markdownlint | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment`; `markdownlint-cli2` | 0 | PASS | 0 violations | true | - |
+| E07 | AC-0080 | W79 | observation | R2 repository | owner, RUN-0021 8.5.1 | `memory-export-targets`, `memory-export-rewrite`, `memory-export-targets`, `check` | - | NOT_RUN | Owner run pending; P17 blocked until done | true | - |
+| E08 | AC-0080 | W79 | review | Own-lineage consumers | read-only inventory | `git cat-file`, source reads | 0 | PASS | table above; no LFS, no submodule, one tag | true | - |
+| E09 | AC-0080 | W79 | review | Docker Wiki obligation | owner decision Q11 | - | - | NOT_RUN | `NOT_SELECTED`: not run by decision | false | - |
+| E10 | AC-0080 | W79 | observation | This change's PR | GitHub Actions | hosted candidate checks | - | NOT_RUN | Observed only once the PR runs | true | - |
+
+##### Resolution Links
+
+None.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0080 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10 | #remaining-conditions | - | @buenhyden | - |
+
+##### Remaining Conditions
+
+- Owner R2 run (E07) and its record; P17 blocked until then.
+- Host-naming phases 2 and 3; Crawl4AI `UNKNOWN_OUTCOME` with D-TUNE; general-mail stage 2 with its owner.
+- Hosted PR checks (E10) and owner acceptance.
+
+#### Handoff
+
+##### Promotion Receipt
+
+RUN-0021 8.5.1 and the Restic README hold the removal procedure; RUN-0112 holds the Wiki selection state. No runtime state changed.
+
+##### Next Owner
+
+The owner runs RUN-0021 8.5.1 and records E07 here; then A12-PREPARE-CUTOVER, which takes the P17 rebinding procedure above. Existing pending criteria (AC-0077, AC-0078, AC-0079) stay apart from AC-0080.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.
