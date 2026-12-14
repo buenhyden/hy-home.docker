@@ -56,7 +56,10 @@ CORE = ("memory", "sessions", "analysis")
 RUNTIME = ("capacity", "forecast", "dispatch")
 FILES = ("degraded_log", "analysis_status")
 # Columns and store_meta keys convert changes on purpose; verify compares the rest.
-DROPPED = {("analysis", "lease"): {"owner", "expires_at"}}
+DROPPED = {
+    ("analysis", "lease"): {"owner", "expires_at"},
+    ("analysis", "promotions"): {"generation"},
+}
 BINDING = {
     "purpose",
     "workspace_id",
@@ -460,6 +463,20 @@ def _convert_store(m: Migration, key: str, path: Path) -> None:
             # A run admitted before the switch never resumes; the fencing
             # token keeps counting.
             connection.execute("UPDATE lease SET owner=NULL, expires_at=NULL")
+            # The owner binds the outbox still pending at the freeze to the new
+            # generation; nothing admitted later is rewrapped.
+            columns = {
+                r[1] for r in connection.execute("PRAGMA table_info(promotions)")
+            }
+            if columns and "generation" not in columns:
+                connection.execute(
+                    "ALTER TABLE promotions ADD COLUMN generation INTEGER"
+                )
+            if columns:
+                connection.execute(
+                    "UPDATE promotions SET generation=? WHERE state='pending'",
+                    (journal["new_generation"],),
+                )
         connection.execute("COMMIT")
     finally:
         connection.close()
@@ -561,15 +578,24 @@ def _counts(path: Path, query: str) -> dict:
         connection.close()
 
 
-def _unchanged(m: Migration) -> None:
+def _old_memory(m: Migration) -> Path:
+    return m.folder / "old" / layout.relative("memory")
+
+
+def _original(m: Migration, relative: str) -> Path:
+    """Where a frozen source is now: the memory store may sit in `old/`."""
+    memory = layout.legacy_path(m.workspace, "memory").relative_to(m.workspace)
+    if relative == str(memory) and _old_memory(m).exists():
+        return _old_memory(m)
+    return m.workspace / relative
+
+
+def _unchanged(m: Migration, code: str = "BUSY") -> None:
     """Every frozen source still holds the bytes it had at the freeze."""
-    moved = layout.relative("memory")
-    for relative, frozen in m.journal["frozen"].items():
-        path = m.workspace / relative
-        if m.journal.get("memory_moved") and relative.endswith("/" + moved):
-            path = m.folder / "old" / moved
+    for relative, frozen in m.journal.get("frozen", {}).items():
+        path = _original(m, relative)
         if not path.is_file() or _digest(path) != frozen["digest"]:
-            raise Refused("BUSY", f"{relative} changed after the freeze")
+            raise Refused(code, f"{relative} changed after the freeze")
 
 
 def verify(m: Migration) -> dict:
@@ -655,9 +681,11 @@ def install(m: Migration) -> dict:
             _private_dir(root / name)
             journal["created_dirs"].append(name)
     memory = root / layout.relative("memory")
-    old = m.folder / "old" / memory.name
-    if memory.exists() and not journal.get("memory_moved"):
+    old = _old_memory(m)
+    if memory.exists() and not old.exists() and not journal.get("memory_moved"):
         _private_dir(old.parent)
+        journal["memory_moving"] = True  # durable intent before the move
+        m.save()
         os.rename(memory, old)  # the original keeps its bytes and inode
         journal["memory_moved"] = True
     m.save()
@@ -681,10 +709,16 @@ def install(m: Migration) -> dict:
     _publish_identity(m.workspace, store_state.validate(switched))
     modes = journal.setdefault("modes", {})
     for relative, frozen in journal["frozen"].items():
-        path = m.workspace / relative
-        if path.exists() and relative not in modes:
+        path = _original(m, relative)
+        if relative in modes or (
+            path == m.workspace / relative
+            and (relative in journal["installed_targets"])
+        ):
+            continue  # that path now holds an installed store, left writable
+        if path.exists():
             modes[relative] = frozen["mode"]
             os.chmod(path, 0o400)
+    m.save()
     session_root = m.workspace / layout.config()["legacy"]["session_root"]
     if session_root.is_dir():
         modes.setdefault(session_root.name, stat.S_IMODE(session_root.stat().st_mode))
@@ -739,7 +773,8 @@ def _representative(m: Migration, copy_root: Path, token: str) -> dict:
     from scripts.operations import agent_memory as memory
     from scripts.operations import session_analysis as analysis
 
-    workspace, old = str(m.workspace), m.journal["old_generation"]
+    workspace = str(m.workspace)
+    old, new = m.journal["old_generation"], m.journal["new_generation"]
     store = copy_root / layout.relative("memory")
     checks = {}
 
@@ -752,8 +787,8 @@ def _representative(m: Migration, copy_root: Path, token: str) -> dict:
     with _environment(HY_HOME_VERIFY_TOKEN=token):
         layout.admit(copy_root, "memory", "read")
         if not (copy_root / layout.relative("capacity")).exists():
-            MemoryCapacity(store).reconcile()
-        connection = memory.connect(store)
+            MemoryCapacity(store, new).reconcile()
+        connection = memory.connect(store, new)
         try:
             connection.execute("SELECT count(*) FROM revisions").fetchone()
             checks["read"] = "observed"
@@ -769,6 +804,7 @@ def _representative(m: Migration, copy_root: Path, token: str) -> dict:
             "claude",
             copy_root,
             workspace,
+            new,
         )
         after = capture.status(copy_root)["events"]
         checks["hook"] = "observed" if after == before + 1 else "failed"
@@ -792,7 +828,7 @@ def _representative(m: Migration, copy_root: Path, token: str) -> dict:
             )
 
             def writer(request):
-                target = memory.connect(store)
+                target = memory.connect(store, new)
                 try:
                     return put(target, memory_id=request["memory_id"], tier="long-term",
                                kind="experience", owner=request["owner"],
@@ -813,13 +849,14 @@ def _representative(m: Migration, copy_root: Path, token: str) -> dict:
                 checks[name] = "refused"
     with _environment(HY_HOME_VERIFY_TOKEN=""):
         try:
-            memory.connect(store).close()
+            memory.connect(store, new).close()
             checks["normal_write"] = "accepted"
         except memory.MemoryStoreError:
             checks["normal_write"] = "refused"
         try:
+            # A Stop admitted in the old generation arrives late.
             capture.enqueue("Stop", {"session_id": "memory-layout-verify"}, "claude",
-                            copy_root, workspace)  # fmt: skip
+                            copy_root, workspace, old)  # fmt: skip
             checks["late_stop"] = "accepted"
         except OSError:
             checks["late_stop"] = "refused"
@@ -880,8 +917,20 @@ def cleanup(m: Migration) -> dict:
     session_root = m.workspace / layout.config()["legacy"]["session_root"]
     if session_root.is_dir():
         os.chmod(session_root, 0o700)
+    # Durable before the first unlink: from here a rollback resumes the new
+    # generation instead of restoring copies that may already be gone.
+    m.journal["cleanup_started"] = True
+    m.save()
+    old = _old_memory(m)
+    if old.exists():
+        os.chmod(old, 0o600)
     kept = []
     for relative, frozen in m.journal["frozen"].items():
+        if relative in m.journal["installed_targets"]:
+            path = _original(m, relative)
+            if path != m.workspace / relative and _digest(path) == frozen["digest"]:
+                path.unlink()  # the moved original of an in-place store
+            continue
         _remove_owned(m, relative, frozen["digest"], kept)
     kept += [p for p in m.journal["unrecognised"] if (m.workspace / p).exists()]
     if session_root.is_dir():
@@ -906,7 +955,14 @@ def activate(m: Migration) -> dict:
         raise Refused("STATE_DISALLOWED", "activate follows cleanup")
     root = layout.memory_root(m.workspace)
     for key in CORE + RUNTIME:
-        layout.check_store(layout.store_file(root, key), key, identity)
+        store = layout.store_file(root, key)
+        layout.check_store(store, key, identity)
+        if store.exists() and (
+            stat.S_IMODE(store.stat().st_mode) != 0o600 or not os.access(store, os.W_OK)
+        ):
+            raise Refused(
+                "STATE_DISALLOWED", f"{store.name} is not a writable 0600 store"
+            )
     _publish_identity(
         m.workspace, store_state.transition(identity, "active", m.token, now())
     )
@@ -916,26 +972,33 @@ def activate(m: Migration) -> dict:
 
 def rollback(m: Migration) -> dict:
     journal = m.journal
-    if m.done("cleanup"):
-        # The old copies are gone: resume the same generation, never restore.
+    if journal.get("cleanup_started") or m.done("cleanup"):
+        # Old copies may be gone: resume the same generation, never restore.
         return {"resumed": verify_only(m)}
     m.identity()
+    # Nothing is removed unless every original is still whole.
+    _unchanged(m, "RECOVERY_REQUIRED")
     root = layout.memory_root(m.workspace)
     for relative, mode in journal.get("modes", {}).items():
-        target = m.workspace / relative
+        target = _original(m, relative)
         if target.exists():
             os.chmod(target, mode)
     kept = []
     for relative, digest in journal.get("installed_targets", {}).items():
         _remove_owned(m, relative, digest, kept)
-    old = m.folder / "old" / layout.relative("memory")
-    if journal.get("memory_moved") and old.exists():
-        os.rename(old, root / layout.relative("memory"))
+    old = _old_memory(m)
+    memory = root / layout.relative("memory")
+    if old.exists():  # decided from the file system, not from a flag
+        if memory.exists():
+            raise Refused("RECOVERY_REQUIRED", f"{memory} is not the installed copy")
+        os.rename(old, memory)
     for name in sorted(journal.get("created_dirs", []), key=len, reverse=True):
         with contextlib.suppress(OSError):
             (root / name).rmdir()
     # `prepare` refuses an existing identity, so the state before it had none.
     layout.identity_path(m.workspace).unlink(missing_ok=True)
+    if old.exists():
+        raise Refused("RECOVERY_REQUIRED", f"{old} was not restored")
     m.journal = None
     shutil.rmtree(m.folder)
     return {"restored": "the state before prepare", "kept": kept}
