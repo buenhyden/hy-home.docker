@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "authority": "docs/05.operations/02.policies/10.platform-and-backup/0086-dependency-version-management.md",
+  "consumers": [
+    "renovate.json5",
+    "scripts/lib/supply_chain/release_age_gate.py"
+  ],
+  "patch_days": 7,
+  "minor_days": 7,
+  "digest_days": 7,
+  "major_days": 14,
+  "security_days": 0,
+  "trusted_default_days": 2,
+  "trusted_allowed_days": [1, 2, 3],
+  "trusted_entries": []
+}
