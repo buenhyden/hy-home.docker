@@ -45,7 +45,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 Restore one daily mail that reports the state of the owner's GitHub repositories, the Docker stack and the k3d cluster. Hermes sent this report, `[일일 보고] GitHub · Docker · Kubernetes`, until 2026-12-04, when Hermes direct sending stopped on purpose for the move to Windows host B. n8n took over the research mails (news, DevOps, business ideas) on 2026-12-13 through the agent gateway, but nothing took over the status report. This package owns the replacement: an n8n workflow that reads only, submits one request a day to the general-mail ledger (TSK-0046 E91) and leaves sending to the ledger's sender flow.
 
-##### Current State and Gap
+The table compares the earlier report, `main` today and this package (PR #1686).
 
 | Area | Before 2026-12-04 (Hermes) | Now on `main` | This package (PR #1686) |
 | --- | --- | --- | --- |
@@ -76,7 +76,7 @@ The owner's inbox, the general-mail ledger and its sender flow, the n8n workload
 - Any change to the Docker stack or the k3d cluster to make a source answer; the Docker stack comes first (owner rule, 2026-12-14).
 - Repository security settings that need admin scope.
 
-##### Open Decisions
+The owner has not yet decided the points below; until decided, PR #1686 ships the default shown.
 
 | ID | Decision for the owner | Default in PR #1686 |
 | --- | --- | --- |

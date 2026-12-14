@@ -61,8 +61,7 @@ On 2026-12-14 the owner, looking into why the daily briefing mails stopped after
 
 ###### Lifecycle Events
 
-| Artifact | From | To | Evidence |
-| --- | --- | --- | --- |
+None yet; SPEC-0277, its Plan and this Task stay `draft` until the owner approves them.
 
 ##### Blockers and Decisions
 
