@@ -12,7 +12,7 @@ import sqlite3
 import stat
 from pathlib import Path
 
-from scripts.lib.ops import store_identity
+from scripts.lib.ops import memory_layout, store_identity
 from scripts.lib.ops.store_identity import StoreRefused
 
 PURPOSE = "memory-capacity"
@@ -81,7 +81,7 @@ def _directory(path: Path) -> None:
 class MemoryCapacity:
     def __init__(self, memory_path: Path):
         self.memory_path = Path(memory_path).absolute()
-        self.path = self.memory_path.parent / "capacity.sqlite3"
+        self.path = memory_layout.path(self.memory_path.parent, "capacity")
         self.lock_path = self.path.with_name("capacity.lock")
 
     def _validate(self, *, ledger=True):

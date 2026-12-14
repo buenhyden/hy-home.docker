@@ -45,7 +45,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts.lib.hooks import session_capture as capture  # noqa: E402
-from scripts.lib.ops import store_identity  # noqa: E402
+from scripts.lib.ops import memory_layout, store_identity  # noqa: E402
 from scripts.lib.ops.dispatch_process import (  # noqa: E402
     ProcessError as PlanError,
 )
@@ -1124,9 +1124,16 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("integrate").add_argument("plan", type=Path)
     args = parser.parse_args(argv)
     native = args.command in ("claim", "settle", "release", "integrate")
-    state = args.state_dir or (
-        native_state_default() if native else capture.capture_dir() / "dispatch"
-    )
+    if args.state_dir or native:
+        state = args.state_dir or native_state_default()
+    else:
+        try:
+            root = capture.capture_dir()
+            memory_layout.admit(root, "dispatch", "write")
+            state = memory_layout.path(root, "dispatch")
+        except OSError as error:
+            print(f"RUN_REFUSED: {error}", file=sys.stderr)
+            return 2
     if args.command in ("claim", "settle", "release", "integrate"):
         try:
             plan = json.loads(args.plan.read_text())

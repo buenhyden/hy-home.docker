@@ -31,10 +31,9 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts.lib.hooks import session_capture as capture  # noqa: E402
-from scripts.lib.ops import store_identity  # noqa: E402
+from scripts.lib.ops import memory_layout, store_identity  # noqa: E402
 from scripts.operations.agent_memory import MemoryStoreError  # noqa: E402
 
-STORE_NAME = "forecast.sqlite3"
 UNITS = ("minutes",)
 TIME_BASES = ("elapsed", "active")
 STATUSES = ("completed", "failed", "cancelled", "blocked")
@@ -92,9 +91,10 @@ def _when(value: str) -> dt.datetime:
 
 def connect(directory: Path) -> sqlite3.Connection:
     capture.connect(directory).close()  # the same private directory checks
+    memory_layout.admit(directory, "forecast", "write")
     # The read-only purpose and ownership gate runs before any pragma or DDL.
     connection = store_identity.open_store(
-        directory / STORE_NAME, "task-forecast", timeout=1.0
+        memory_layout.path(directory, "forecast"), "task-forecast", timeout=1.0
     )
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA busy_timeout = 1000")

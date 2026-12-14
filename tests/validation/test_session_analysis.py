@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 from scripts.lib.hooks import session_capture as capture
+from scripts.lib.ops import memory_layout
 from scripts.operations import session_analysis as analysis
 
 
@@ -49,7 +50,9 @@ class AnalysisTests(unittest.TestCase):
         return [c for c in found if c["rule"] == "repeated-prompt"]
 
     def status(self) -> dict:
-        return json.loads((self.directory / analysis.STATUS_NAME).read_text())
+        return json.loads(
+            (memory_layout.path(self.directory, "analysis_status")).read_text()
+        )
 
     def test_a_run_links_candidates_to_events_and_repeats_as_a_no_op(self):
         self.repeated()
@@ -703,7 +706,7 @@ class StorePurposeTests(unittest.TestCase):
     def test_analysis_refuses_a_foreign_database_unchanged(self):
         directory = self.base / ".workspace-capture"
         capture.connect(directory).close()
-        path = directory / analysis.STORE_NAME
+        path = memory_layout.path(directory, "analysis")
         before = _foreign_store(path)
         with self.assertRaisesRegex(OSError, "STORE_PURPOSE_MISMATCH"):
             analysis.connect(directory)

@@ -13,6 +13,7 @@ from unittest import mock
 
 from scripts.lib.hooks import antigravity_hook as adapter
 from scripts.lib.hooks import session_capture as capture
+from scripts.lib.ops import memory_layout
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -127,7 +128,7 @@ class OccurrenceIdentityTests(unittest.TestCase):
 
     def test_stored_v4_rows_keep_their_ids_and_new_ones_do_not_collide(self) -> None:
         self.directory.mkdir()
-        path = self.directory / capture.STORE_NAME
+        path = memory_layout.path(self.directory, "sessions")
         old = sqlite3.connect(path)
         old.execute(V4_EVENTS)
         for statement in capture.SCHEMA[1:]:
@@ -274,7 +275,7 @@ class AntigravityEnvelopeTests(unittest.TestCase):
                 "workspace",
             )
         )
-        self.assertFalse((self.directory / capture.STORE_NAME).exists())
+        self.assertFalse((memory_layout.path(self.directory, "sessions")).exists())
 
     def test_the_dispatcher_delivers_session_start_to_capture(self) -> None:
         env = {

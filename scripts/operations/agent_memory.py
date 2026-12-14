@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts.lib.hooks.session_capture import refuse_foreign  # noqa: E402
+from scripts.lib.ops import memory_layout  # noqa: E402
 from scripts.lib.ops.memory_capacity import (  # noqa: E402
     CapacityError,
     MemoryCapacity,
@@ -30,8 +31,6 @@ from scripts.lib.ops.memory_sources import (  # noqa: E402
 )
 
 SCHEMA_VERSION = 3
-STORE_DIRECTORY = ".workspace-memory"
-STORE_NAME = "memory.sqlite3"
 TIERS = ("short-term", "long-term", "domain")
 # D06 record kind is a meaning axis; the tier stays the retention budget axis.
 KINDS = ("session-context", "decision", "experience")
@@ -140,8 +139,8 @@ def _common_dir(cwd: Path) -> Path | None:
     return Path(common).resolve()
 
 
-def store_path(cwd: Path | None = None) -> Path:
-    """Resolve the script's shared store only from the same repository."""
+def workspace_root(cwd: Path | None = None) -> Path:
+    """The main checkout that owns the shared stores, only from the same repository."""
     own = _common_dir(Path(__file__).resolve().parent)
     here = _common_dir(Path.cwd() if cwd is None else cwd)
     if own is None or here is None:
@@ -155,7 +154,16 @@ def store_path(cwd: Path | None = None) -> Path:
         )
     if own.name != ".git" or not own.is_dir():
         raise MemoryStoreError(EXIT_UNAVAILABLE, "MEMORY_UNAVAILABLE: no main checkout")
-    return own.parent / STORE_DIRECTORY / STORE_NAME
+    return own.parent
+
+
+def store_path(cwd: Path | None = None) -> Path:
+    """The shared memory store, through the one layout resolver."""
+    root = memory_layout.memory_root(workspace_root(cwd))
+    try:
+        return memory_layout.path(root, "memory")
+    except OSError as error:
+        raise MemoryStoreError(EXIT_UNAVAILABLE, str(error)) from error
 
 
 def _refuse_symlink(path: Path) -> None:
@@ -180,6 +188,11 @@ MEMORY_TABLES = frozenset({"revisions", "store_meta", "provenance", "conflicts"}
 
 
 def connect(path: Path) -> sqlite3.Connection:
+    try:
+        # The state, generation and store binding gate precedes any creation.
+        memory_layout.admit(path.parent, "memory", "write")
+    except OSError as error:
+        raise MemoryStoreError(EXIT_UNAVAILABLE, str(error)) from error
     _private_directory(path.parent)
     _refuse_symlink(path)
     try:

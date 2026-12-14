@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts.lib.hooks import session_capture as capture  # noqa: E402
+from scripts.lib.ops import memory_layout  # noqa: E402
 from scripts.operations import session_analysis as analysis  # noqa: E402
 from scripts.operations import task_forecast  # noqa: E402
 from scripts.operations.agent_memory import MemoryStoreError  # noqa: E402
@@ -207,25 +208,24 @@ def report(
 
     unavailable: set[str] = set()
 
-    def rows(source: str, owner: str, name: str, query: str) -> list[sqlite3.Row]:
+    def rows(source: str, owner: str, key: str, query: str) -> list[sqlite3.Row]:
+        store = memory_layout.path(directory, key)
         try:
-            return _rows(directory / name, query)
+            return _rows(store, query)
         except StoreUnavailable:
-            if name not in unavailable:
-                unavailable.add(name)
-                fail(
-                    source, f"{name} unavailable", 1, owner, f"check {directory / name}"
-                )
+            if key not in unavailable:
+                unavailable.add(key)
+                fail(source, f"{store.name} unavailable", 1, owner, f"check {store}")
             return []
 
     # Capture: events and the incomplete sessions active inside the window.
     events = rows(
-        "capture", CAPTURE_OWNER, capture.STORE_NAME,
+        "capture", CAPTURE_OWNER, "sessions",
         "SELECT session_id, occurred_at FROM events",
     )  # fmt: skip
     active = {row["session_id"] for row in events if _in(row["occurred_at"], low, high)}
     sessions = rows(
-        "capture", CAPTURE_OWNER, capture.STORE_NAME,
+        "capture", CAPTURE_OWNER, "sessions",
         "SELECT session_id, completeness, reason FROM sessions",
     )  # fmt: skip
     incomplete = collections.Counter(
@@ -233,7 +233,7 @@ def report(
         for row in sessions
         if row["completeness"] != "complete" and row["session_id"] in active
     )
-    degraded = directory / capture.DEGRADED_LOG
+    degraded = memory_layout.path(directory, "degraded_log")
     try:
         lines = capture.degraded_lines(directory)
     except (OSError, UnicodeDecodeError):
@@ -258,13 +258,13 @@ def report(
     if degraded_count:
         fail(
             "capture", "degraded.log", degraded_count, CAPTURE_OWNER,
-            "read .workspace-capture/degraded.log",
+            f"read {degraded}",
         )  # fmt: skip
 
     # Analysis: the runs table holds complete runs only; the status file holds
     # the last run whatever its end.
     runs = rows(
-        "analysis", ANALYSIS_OWNER, "analysis.sqlite3",
+        "analysis", ANALYSIS_OWNER, "analysis",
         "SELECT state, trigger, started_at FROM runs",
     )  # fmt: skip
     windowed = [row for row in runs if _in(row["started_at"], low, high)]
@@ -275,7 +275,7 @@ def report(
         for row in windowed
     )
     pending = rows(
-        "analysis", ANALYSIS_OWNER, "analysis.sqlite3",
+        "analysis", ANALYSIS_OWNER, "analysis",
         "SELECT COUNT(*) AS n FROM candidates WHERE decision = 'pending'",
     )  # fmt: skip
     status_path = directory / "analysis-status.json"
@@ -304,10 +304,10 @@ def report(
     # hypothesis -> review -> Task -> check -> effect. An effect not yet
     # observed is counted apart, never as a zero.
     found = rows(
-        "analysis", ANALYSIS_OWNER, "analysis.sqlite3", "SELECT * FROM candidates"
+        "analysis", ANALYSIS_OWNER, "analysis", "SELECT * FROM candidates"
     )  # fmt: skip
     promoted = rows(
-        "analysis", ANALYSIS_OWNER, "analysis.sqlite3",
+        "analysis", ANALYSIS_OWNER, "analysis",
         "SELECT COUNT(*) AS n FROM promotions WHERE state='promoted'",
     )  # fmt: skip
 
@@ -369,7 +369,7 @@ def report(
         for row in found
     )
     outbox = rows(
-        "analysis", ANALYSIS_OWNER, "analysis.sqlite3",
+        "analysis", ANALYSIS_OWNER, "analysis",
         "SELECT state, COUNT(*) AS n FROM promotions GROUP BY state",
     )  # fmt: skip
     result["expiry"] = {
@@ -386,7 +386,7 @@ def report(
     recorded = rows(
         "forecast",
         "TSK-0089 forecast",
-        "forecast.sqlite3",
+        "forecast",
         "SELECT task_ref, status, observed_at FROM outcomes",
     )
     outcomes = [row for row in recorded if _in(row["observed_at"], low, high)]
@@ -416,7 +416,7 @@ def report(
     elapsed = unit_seconds = 0.0
     waits = []
     providers = {}
-    folders = [directory / "dispatch" / "runs"]
+    folders = [memory_layout.path(directory, "dispatch") / "runs"]
     if native_runs is not None:
         folders.append(native_runs)
     for path in sorted(p for f in folders for p in f.glob("*/report.json")):
@@ -575,8 +575,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         from scripts.operations.work_dispatch import native_state_default
 
+        directory = capture.capture_dir()
+        memory_layout.admit(directory, "sessions", "read")
         result = report(
-            capture.capture_dir(), args.since, args.until,
+            directory, args.since, args.until,
             timers=system_timer, native_runs=native_state_default() / "runs",
         )  # fmt: skip
     except (ValueError, OSError, sqlite3.Error, MemoryStoreError) as error:
