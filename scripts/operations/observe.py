@@ -240,7 +240,11 @@ def report(
         lines = []
         fail("capture", "degraded.log unavailable", 1, CAPTURE_OWNER,
              f"check {degraded}")  # fmt: skip
-    degraded_count = sum(_in(line[:25], low, high) for line in lines)
+    # A write the state/generation gate refused is expected under a fence and
+    # is counted apart; only the rest are capture failures.
+    window = [line for line in lines if _in(line[:25], low, high)]
+    refused = sum(capture.GATE_REFUSED in line.split()[3:4] for line in window)
+    degraded_count = len(window) - refused
     result = {
         "since": since,
         "until": until,
@@ -248,6 +252,7 @@ def report(
             "events": sum(_in(row["occurred_at"], low, high) for row in events),
             "incomplete_sessions": sum(incomplete.values()),
             "capture_failures": degraded_count,
+            "gate_refusals": refused,
         },
     }
     for reason, count in sorted(incomplete.items()):

@@ -196,6 +196,19 @@ class ObserveTests(unittest.TestCase):
         self.assertIn("analysis-status.json unavailable", items)
         self.assertIn("degraded.log unavailable", items)
 
+    def test_gate_refusals_are_counted_apart_from_capture_failures(self) -> None:
+        log = memory_layout.path(self.directory, "degraded_log")
+        stamp = at(hours=-1)[:25]
+        log.write_text(
+            f"{stamp} claude Stop gate_refused WRITE_FENCED\n"
+            f"{stamp} claude Stop OperationalError\n"
+        )
+        result = self.report()
+        self.assertEqual(1, result["capture"]["capture_failures"])
+        self.assertEqual(1, result["capture"]["gate_refusals"])
+        failures = [f for f in result["failures"] if f["item"] == "degraded.log"]
+        self.assertEqual([1], [f["count"] for f in failures])
+
     def test_a_forecast_reference_is_echoed_only_in_task_form(self) -> None:
         forecast.forecast(
             self.directory, "free text owner", "ci-run", 1, 2, 3,

@@ -269,7 +269,9 @@ moved. The report records its own run time as observation cost and lists what it
 cannot measure (queue wait outside dispatch, context loading, billed cost). An unreadable
 store, a journal that hides lines, and a daily unit with no run in 29 hours
 (allowing a 30-minute timer delay and up to 4 hours of run time) are reported as
-failures, not as zero. Runs of the analysis unit under its earlier fixed name
+failures, not as zero. A `degraded.log` line marked `gate_refused` (a write the
+state or generation gate refused) is counted as `gate_refusals`, not as a
+capture failure. Runs of the analysis unit under its earlier fixed name
 count for the current unit. Dispatch reports are worker-writable, so only fields of
 the fixed format are copied. A unit that failed before it started (brief, plan
 or admission refusal) counts as `blocked`, and a run with only such units is
