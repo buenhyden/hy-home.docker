@@ -68,6 +68,7 @@ WORKSPACE_STORES = (
     "memory.sqlite3",
     "capacity.sqlite3",
     "capture.sqlite3",
+    "sessions.sqlite3",
     "analysis.sqlite3",
     "forecast.sqlite3",
     "dispatch.sqlite3",

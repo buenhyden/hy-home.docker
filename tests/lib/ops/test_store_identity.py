@@ -15,6 +15,7 @@ import unittest
 from pathlib import Path
 
 from scripts.lib.ops import memory_capacity as capacity
+from scripts.lib.ops import memory_layout
 from scripts.lib.ops import store_identity as identity
 from scripts.operations import task_forecast as forecast
 from scripts.operations.work_dispatch import Leases
@@ -91,7 +92,7 @@ class Fixture(unittest.TestCase):
     def openers(self):
         return {
             "forecast": (
-                self.capture / forecast.STORE_NAME,
+                memory_layout.path(self.capture, "forecast"),
                 lambda: forecast.connect(self.capture).close(),
             ),
             "lease": (
@@ -144,7 +145,7 @@ class ForeignStoreTests(Fixture):
 
     def test_wrong_permission_is_refused(self):
         forecast.connect(self.capture).close()
-        path = self.capture / forecast.STORE_NAME
+        path = memory_layout.path(self.capture, "forecast")
         os.chmod(path, 0o644)
         before = snapshot(path)
         self.refused(lambda: forecast.connect(self.capture), "STORE_UNSAFE_FILE")
@@ -165,7 +166,7 @@ class ForeignStoreTests(Fixture):
 
     def test_unsupported_schema_version_is_refused(self):
         forecast.connect(self.capture).close()
-        path = self.capture / forecast.STORE_NAME
+        path = memory_layout.path(self.capture, "forecast")
         connection = sqlite3.connect(path)
         connection.execute(
             "UPDATE store_meta SET value='99' WHERE key='schema_version'"
@@ -220,7 +221,7 @@ class OwnStoreTests(Fixture):
         self.assertEqual(before, snapshot(manager.path))
 
     def test_unstamped_own_store_migrates_after_ownership_is_confirmed(self):
-        path = self.capture / forecast.STORE_NAME
+        path = memory_layout.path(self.capture, "forecast")
         connection = sqlite3.connect(path)
         connection.execute(
             "CREATE TABLE forecasts (task_ref TEXT NOT NULL, revision INTEGER"

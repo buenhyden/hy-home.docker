@@ -63,6 +63,7 @@ MUTATION_OVERRIDES = {
     "scripts/operations/retire-materials.py": "runtime",
     "scripts/operations/lab.py": "runtime",
     "scripts/operations/agent_memory.py": "runtime",
+    "scripts/operations/memory_layout_migrate.py": "runtime",
     "scripts/operations/session_analysis.py": "runtime",
     "scripts/operations/task_forecast.py": "runtime",
     "scripts/operations/work_dispatch.py": "runtime",

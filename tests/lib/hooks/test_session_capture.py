@@ -13,6 +13,7 @@ from pathlib import Path
 from unittest import mock
 
 from scripts.lib.hooks import session_capture as capture
+from scripts.lib.ops import memory_layout
 
 
 def line(uuid: str, text: str | None = None) -> str:
@@ -74,7 +75,7 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(2, event["redactions"])
         self.assertEqual("hook", event["origin"])
         self.assertEqual(0o700, stat.S_IMODE(self.directory.stat().st_mode))
-        store = self.directory / capture.STORE_NAME
+        store = memory_layout.path(self.directory, "sessions")
         self.assertEqual(0o600, stat.S_IMODE(store.stat().st_mode))
 
     def test_reconcile_links_hook_prompts_and_recovers_missed_ones(self):
@@ -231,7 +232,7 @@ class CaptureTests(unittest.TestCase):
         import sqlite3
 
         self.directory.mkdir()
-        old = sqlite3.connect(self.directory / capture.STORE_NAME)
+        old = sqlite3.connect(memory_layout.path(self.directory, "sessions"))
         old.execute(
             "CREATE TABLE events (event_id TEXT PRIMARY KEY, workspace_id TEXT NOT"
             " NULL, provider TEXT NOT NULL, provider_version TEXT, session_id TEXT"
@@ -368,7 +369,7 @@ class CaptureTests(unittest.TestCase):
 
     def test_hook_failure_is_recorded_and_never_raises(self):
         self.directory.mkdir()
-        (self.directory / capture.STORE_NAME).mkdir()  # not a database file
+        (memory_layout.path(self.directory, "sessions")).mkdir()  # not a database file
         payload = json.dumps({"session_id": "s1", "prompt": "x"})
         with mock.patch.object(capture, "capture_dir", return_value=self.directory):
             capture.hook("UserPromptSubmit", payload, "claude")
@@ -380,11 +381,11 @@ class CaptureTests(unittest.TestCase):
         # C02A: two generations of at most 64 KiB, lines older than 30 days
         # dropped, 0600, and status never reads a whole legacy log.
         self.directory.mkdir()
-        log = self.directory / capture.DEGRADED_LOG
+        log = memory_layout.path(self.directory, "degraded_log")
         stamp = capture.now()
         log.write_text(f"{stamp} legacy\n" * 20_000, encoding="utf-8")  # ~600 KiB
         capture._degraded(self.directory, "claude Stop OSError")
-        rotated = self.directory / (capture.DEGRADED_LOG + ".1")
+        rotated = log.with_name(log.name + ".1")
         for generation in (log, rotated):
             self.assertLessEqual(generation.stat().st_size, capture.DEGRADED_LOG_BYTES)
             self.assertEqual(0o600, stat.S_IMODE(generation.stat().st_mode))
@@ -452,7 +453,9 @@ class CaptureDirectoryTests(unittest.TestCase):
             with mock.patch.dict(os.environ, {"HY_HOME_CAPTURE_DIR": temporary}):
                 self.assertEqual(Path(temporary), capture.capture_dir())
         with mock.patch.dict(os.environ, {"HY_HOME_CAPTURE_DIR": ""}):
-            self.assertEqual(capture.CAPTURE_DIRECTORY, capture.capture_dir().name)
+            self.assertIn(
+                capture.capture_dir().name, {".workspace-capture", ".workspace-memory"}
+            )
 
 
 def _foreign_store(path: Path) -> str:
@@ -485,7 +488,7 @@ class StorePurposeTests(unittest.TestCase):
 
     def test_capture_refuses_a_foreign_database_unchanged(self):
         directory = self.base / ".workspace-capture"
-        path = directory / capture.STORE_NAME
+        path = memory_layout.path(directory, "sessions")
         before = _foreign_store(path)
         with self.assertRaisesRegex(OSError, "STORE_PURPOSE_MISMATCH"):
             capture.connect(directory)
@@ -497,7 +500,7 @@ class StorePurposeTests(unittest.TestCase):
         directory = self.base / ".workspace-capture"
         payload = {"session_id": "s1", "prompt": "hello", "turn_id": "t1"}
         capture.enqueue("UserPromptSubmit", payload, "claude", directory, "other")
-        path = directory / capture.STORE_NAME
+        path = memory_layout.path(directory, "sessions")
         before = _digest(path)
         with self.assertRaisesRegex(OSError, "WORKSPACE_MISMATCH"):
             capture.enqueue(

@@ -1061,7 +1061,7 @@ class StorePurposeTests(unittest.TestCase):
         self.base = Path(temporary.name)
 
     def test_memory_refuses_a_foreign_database_unchanged(self):
-        path = self.base / memory.STORE_DIRECTORY / memory.STORE_NAME
+        path = self.base / ".workspace-memory" / "memory.sqlite3"
         before = _foreign_store(path)
         with self.assertRaises(memory.MemoryStoreError) as refused:
             memory.connect(path)

@@ -34,11 +34,10 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts.lib.hooks import session_capture as capture  # noqa: E402
+from scripts.lib.ops import memory_layout  # noqa: E402
 from scripts.operations import work_dispatch  # noqa: E402
 
 POLICY_EDITION = "1"
-STORE_NAME = "analysis.sqlite3"
-STATUS_NAME = "analysis-status.json"
 LEASE_SECONDS = 900
 ATTEMPTS = 2
 RETRY_SECONDS = 5
@@ -113,16 +112,23 @@ def digest(*parts: object) -> str:
     return hashlib.sha256("\0".join(map(str, parts)).encode()).hexdigest()
 
 
-ANALYSIS_TABLES = frozenset({"runs", "candidates", "promotions", "lease"})
+ANALYSIS_TABLES = frozenset({"runs", "candidates", "promotions", "lease", "store_meta"})
 
 
-def connect(directory: Path) -> sqlite3.Connection:
-    capture.connect(directory).close()  # the same private directory checks
-    path = directory / STORE_NAME
+def connect(
+    directory: Path, generation: object = memory_layout.NOW
+) -> sqlite3.Connection:
+    """Open the store for writing; `generation` is the work's admission."""
+    generation = memory_layout.resolve(directory, generation)
+    capture.connect(directory, generation).close()  # the same directory checks
+    memory_layout.admit(directory, "analysis", "write", generation=generation)
+    path = memory_layout.path(directory, "analysis")
     if path.is_symlink():
         raise OSError("analysis store is a symbolic link")
     capture.refuse_foreign(path, ANALYSIS_TABLES)
-    connection = sqlite3.connect(path, timeout=1.0, isolation_level=None)
+    connection = memory_layout.connect(
+        path, directory, generation, timeout=1.0, isolation_level=None
+    )
     os.chmod(path, 0o600)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA busy_timeout = 1000")
@@ -139,6 +145,9 @@ ADDED = {
     "candidates": ("created_at TEXT", "pattern_expires_at TEXT", "task_ref TEXT",
                    "check_ref TEXT", "effect TEXT", "effect_sample INTEGER",
                    "effect_at TEXT", "source_expires_at TEXT"),
+    # The workspace generation that admitted the intent; a retry in a later
+    # generation is refused, never relabelled.
+    "promotions": ("generation INTEGER",),
 }  # fmt: skip
 
 
@@ -217,7 +226,7 @@ def _cursor(connection, directory: Path) -> tuple[int, int, str | None]:
 
 
 def _capture(directory: Path) -> sqlite3.Connection:
-    path = directory / capture.STORE_NAME
+    path = memory_layout.path(directory, "sessions")
     source = sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True)
     source.row_factory = sqlite3.Row
     return source
@@ -233,7 +242,7 @@ def read_capture(directory: Path, cursor: int, limit: int) -> dict:
         "tools": [],
         "backlog": 0,
     }
-    if not (directory / capture.STORE_NAME).is_file():
+    if not memory_layout.path(directory, "sessions").is_file():
         return empty
     source = _capture(directory)
     try:
@@ -299,7 +308,7 @@ def read_capture(directory: Path, cursor: int, limit: int) -> dict:
 
 def failures(directory: Path, offset: int, head: str | None) -> tuple:
     """Complete failure-log lines after the offset; a rotated log restarts."""
-    log = directory / "degraded.log"
+    log = memory_layout.path(directory, "degraded_log")
     try:
         data = log.read_bytes()
     except OSError:
@@ -634,7 +643,7 @@ def expire(connection) -> None:
 
 
 def write_status(directory: Path, status: dict) -> None:
-    path = directory / STATUS_NAME
+    path = memory_layout.path(directory, "analysis_status")
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(status, indent=2), encoding="utf-8")
     os.chmod(temporary, 0o600)
@@ -660,7 +669,9 @@ def run(directory: Path, trigger: str) -> dict:
     analysis_key = None
     try:
         capture.prune(directory)  # the daily content and record expiry
-        work_dispatch.expire_runs(directory / "dispatch")  # D10 worker text
+        work_dispatch.expire_runs(
+            memory_layout.path(directory, "dispatch")
+        )  # D10 worker text
         moved = capture.rekeys(directory)
         cursor, offset, head = _cursor(connection, directory)
         for attempt in range(1, ATTEMPTS + 1):
@@ -749,7 +760,7 @@ def candidates(directory: Path, everything: bool) -> list[dict]:
     finally:
         connection.close()
     present = set()
-    if (directory / capture.STORE_NAME).is_file():
+    if memory_layout.path(directory, "sessions").is_file():
         source = _capture(directory)
         try:
             present = {row[0] for row in source.execute("SELECT event_id FROM events")}
@@ -769,7 +780,7 @@ def review_digest(row) -> str:
 
 def _content_expiry(directory: Path, event_ids: list[str], decided_at: str) -> str:
     """When the earliest source event's captured content leaves its 30 days."""
-    path = directory / capture.STORE_NAME
+    path = memory_layout.path(directory, "sessions")
     newest = None
     if event_ids and path.is_file():
         source = sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True)
@@ -845,12 +856,13 @@ def decide(directory: Path, candidate_id: str, decision: str, owner: str) -> dic
                 ).fetchone()
                 connection.execute(
                     "INSERT INTO promotions (candidate_id, review_digest, request,"
-                    " created_at) VALUES (?,?,?,?)",
+                    " created_at, generation) VALUES (?,?,?,?,?)",
                     (
                         candidate_id,
                         review_digest(row),
                         json.dumps(_intent(directory, row), sort_keys=True),
                         stamp(now()),
+                        connection.admission[1],
                     ),
                 )
             connection.execute("COMMIT")
@@ -963,7 +975,7 @@ def promote(directory: Path, writer=None, include_earlier: bool = False) -> dict
     before the outbox existed, on the owner's request.
     """
     writer = writer or _cli_writer
-    result = {"promoted": [], "stale": [], "pending": []}
+    result = {"promoted": [], "stale": [], "pending": [], "refused": []}
     connection = connect(directory)
     try:
         if include_earlier:
@@ -975,12 +987,13 @@ def promote(directory: Path, writer=None, include_earlier: bool = False) -> dict
                 ).fetchall():
                     connection.execute(
                         "INSERT INTO promotions (candidate_id, review_digest, request,"
-                        " created_at) VALUES (?,?,?,?)",
+                        " created_at, generation) VALUES (?,?,?,?,?)",
                         (
                             row["candidate_id"],
                             review_digest(row),
                             json.dumps(_intent(directory, row), sort_keys=True),
                             stamp(now()),
+                            connection.admission[1],
                         ),
                     )
                 connection.execute("COMMIT")
@@ -989,7 +1002,8 @@ def promote(directory: Path, writer=None, include_earlier: bool = False) -> dict
                 raise
         expire(connection)  # a retry never promotes an expired candidate
         intents = connection.execute(
-            "SELECT p.candidate_id, p.review_digest, p.request, c.* FROM promotions p"
+            "SELECT p.candidate_id, p.review_digest, p.request,"
+            " p.generation AS outbox_generation, c.* FROM promotions p"
             " JOIN candidates c USING (candidate_id) WHERE p.state='pending'"
             " ORDER BY p.created_at"
         ).fetchall()
@@ -1003,6 +1017,17 @@ def promote(directory: Path, writer=None, include_earlier: bool = False) -> dict
                     (stamp(now()), candidate_id),
                 )
                 result["stale"].append(candidate_id)
+                continue
+            try:
+                # The intent keeps the generation that admitted it.
+                memory_layout.admit(
+                    directory,
+                    "analysis",
+                    "write",
+                    generation=intent["outbox_generation"],
+                )
+            except memory_layout.LayoutError:
+                result["refused"].append(candidate_id)
                 continue
             try:
                 revision = writer(json.loads(intent["request"]))
@@ -1137,7 +1162,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "run":
             result = run(directory, args.trigger)
         elif args.command == "status":
-            path = directory / STATUS_NAME
+            path = memory_layout.path(directory, "analysis_status")
             result = (
                 json.loads(path.read_text())
                 if path.exists()

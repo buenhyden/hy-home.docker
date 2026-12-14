@@ -167,20 +167,28 @@ def create(path: Path) -> None:
         pass
 
 
-def stamp(connection: sqlite3.Connection, path: Path, purpose: str) -> None:
-    """Record purpose, workspace and schema in a new or confirmed own store."""
+def stamp(
+    connection: sqlite3.Connection,
+    path: Path,
+    purpose: str,
+    generation: int | None = None,
+) -> None:
+    """Record purpose, workspace and schema in a new or confirmed own store,
+    and the workspace generation of its admission when the layout has one."""
     connection.execute(META)
-    connection.executemany(
-        "INSERT OR IGNORE INTO store_meta VALUES (?, ?)",
-        (
-            ("purpose", purpose),
-            ("workspace_id", workspace_of(path)),
-            ("schema_version", SCHEMA_VERSION),
-        ),
-    )
+    values = [
+        ("purpose", purpose),
+        ("workspace_id", workspace_of(path)),
+        ("schema_version", SCHEMA_VERSION),
+    ]
+    if generation is not None:
+        values.append(("generation", str(generation)))
+    connection.executemany("INSERT OR IGNORE INTO store_meta VALUES (?, ?)", values)
 
 
-def open_store(path: Path, purpose: str, timeout: float) -> sqlite3.Connection:
+def open_store(
+    path: Path, purpose: str, timeout: float, generation: int | None = None
+) -> sqlite3.Connection:
     """Gate, create when missing, open read-write and stamp an own store."""
     path = Path(path).absolute()
     state = inspect(path, purpose)
@@ -190,7 +198,7 @@ def open_store(path: Path, purpose: str, timeout: float) -> sqlite3.Connection:
     # a descriptor-bound open needs a SQLite VFS the stdlib does not expose.
     connection = sqlite3.connect(path, timeout=timeout, isolation_level=None)
     if state != "own":
-        stamp(connection, path, purpose)
+        stamp(connection, path, purpose, generation)
     return connection
 
 

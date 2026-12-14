@@ -7,6 +7,7 @@ import json
 import sqlite3
 import sys
 
+from scripts.lib.ops import memory_layout
 from scripts.lib.ops.memory_capacity import CapacityError, MemoryCapacity
 from scripts.lib.ops.memory_search import search_records
 
@@ -76,6 +77,10 @@ def _parser(memory):
 
 
 def readonly(memory, path):
+    try:
+        memory_layout.admit(path.parent, "memory", "read")
+    except OSError as error:
+        raise memory.MemoryStoreError(memory.EXIT_UNAVAILABLE, str(error)) from error
     memory._refuse_symlink(path.parent)
     memory._refuse_symlink(path)
     connection = sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True)

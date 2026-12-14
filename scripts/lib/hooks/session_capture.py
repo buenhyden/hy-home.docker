@@ -30,9 +30,9 @@ import sys
 import uuid
 from pathlib import Path
 
+from scripts.lib.ops import memory_layout
+
 ROOT = Path(__file__).resolve().parents[3]
-CAPTURE_DIRECTORY = ".workspace-capture"
-STORE_NAME = "capture.sqlite3"
 CONTENT_DAYS = 30
 METADATA_DAYS = 90
 MAX_CONTENT_BYTES = 16 * 1024
@@ -178,7 +178,7 @@ def _content(directory: Path, text: str | None, cap: int = MAX_CONTENT_BYTES) ->
     if text is None:
         return None, None, 0, None
     try:
-        size = (directory / STORE_NAME).stat().st_size
+        size = memory_layout.path(directory, "sessions").stat().st_size
     except OSError:
         size = 0  # not created yet
     if size >= STORE_QUOTA_BYTES:
@@ -189,17 +189,18 @@ def _content(directory: Path, text: str | None, cap: int = MAX_CONTENT_BYTES) ->
 
 
 def capture_dir(cwd: Path | None = None) -> Path:
-    """The private directory beside the shared memory store of this clone.
+    """The session store root of this clone, from the one layout resolver.
 
     `HY_HOME_CAPTURE_DIR` names another directory, so a test that drives the
-    real hooks never writes into the operator's store.
+    real hooks never writes into the operator's store; the resolver still
+    refuses it when it is the legacy root after the layout switch.
     """
     override = os.environ.get("HY_HOME_CAPTURE_DIR")
     if override:
         return Path(override)
-    from scripts.operations.agent_memory import store_path
+    from scripts.operations.agent_memory import workspace_root
 
-    return store_path(cwd).parent.parent / CAPTURE_DIRECTORY
+    return memory_layout.session_root(workspace_root(cwd))
 
 
 def refuse_foreign(path: Path, own: frozenset[str]) -> None:
@@ -228,7 +229,9 @@ def refuse_foreign(path: Path, own: frozenset[str]) -> None:
         )
 
 
-CAPTURE_TABLES = frozenset({"events", "capture_meta", "rekeyed", "ingest", "sessions"})
+CAPTURE_TABLES = frozenset(
+    {"events", "capture_meta", "rekeyed", "ingest", "sessions", "store_meta"}
+)
 
 
 def refuse_other_workspace(path: Path, workspace_id: str) -> None:
@@ -256,12 +259,19 @@ def refuse_other_workspace(path: Path, workspace_id: str) -> None:
         )
 
 
-def connect(directory: Path) -> sqlite3.Connection:
+def connect(
+    directory: Path, generation: object = memory_layout.NOW
+) -> sqlite3.Connection:
+    """Open the store for writing; `generation` is the work's admission, and
+    every commit rechecks it."""
     if directory.is_symlink():
         raise OSError("capture directory is a symbolic link")
+    # The state, generation and store binding gate precedes any creation.
+    generation = memory_layout.resolve(directory, generation)
+    memory_layout.admit(directory, "sessions", "write", generation=generation)
+    path = memory_layout.path(directory, "sessions")
     directory.mkdir(mode=0o700, exist_ok=True)
     os.chmod(directory, 0o700)
-    path = directory / STORE_NAME
     if path.is_symlink():
         raise OSError("capture store is a symbolic link")
     try:
@@ -270,7 +280,9 @@ def connect(directory: Path) -> sqlite3.Connection:
     except FileExistsError:
         pass
     refuse_foreign(path, CAPTURE_TABLES)
-    connection = sqlite3.connect(path, timeout=1.0, isolation_level=None)
+    connection = memory_layout.connect(
+        path, directory, generation, timeout=1.0, isolation_level=None
+    )
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA busy_timeout = 1000")
     connection.execute("PRAGMA journal_mode = DELETE")
@@ -465,7 +477,7 @@ def _verify_ids(connection: sqlite3.Connection) -> None:
 
 def rekeys(directory: Path) -> dict[str, str]:
     """Old to new event IDs the analysis store has not yet applied."""
-    path = directory / STORE_NAME
+    path = memory_layout.path(directory, "sessions")
     if not path.is_file():
         return {}
     source = sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True)
@@ -561,7 +573,6 @@ def prune(directory: Path) -> None:
         connection.close()
 
 
-DEGRADED_LOG = "degraded.log"
 # C02A: two generations of at most 64 KiB; a generation whose first line is
 # past 30 days is dropped.
 DEGRADED_LOG_BYTES = 64 * 1024
@@ -581,16 +592,16 @@ def _stale(path: Path) -> bool:
 def _degraded(directory: Path, reason: str) -> None:
     """Make a failed capture visible without ever failing the hook."""
     try:
-        directory.mkdir(mode=0o700, exist_ok=True)
-        log = directory / DEGRADED_LOG
-        rotated = directory / f"{DEGRADED_LOG}.1"
+        log = memory_layout.path(directory, "degraded_log")
+        log.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        rotated = log.with_name(f"{log.name}.1")
         line = f"{now()} {reason[:200]}\n"
         try:
             size = log.stat().st_size
             if size + len(line.encode()) > DEGRADED_LOG_BYTES or _stale(log):
                 if size > DEGRADED_LOG_BYTES:
                     # A log from before the bound keeps only its last generation.
-                    tail = degraded_lines(directory, (DEGRADED_LOG,))
+                    tail = degraded_lines(directory, rotated=False)
                     _write_private(rotated, "".join(f"{item}\n" for item in tail))
                     log.unlink()
                 else:
@@ -618,15 +629,13 @@ def _write_private(path: Path, text: str) -> None:
         stream.write(text)
 
 
-def degraded_lines(
-    directory: Path, names: tuple[str, ...] = (f"{DEGRADED_LOG}.1", DEGRADED_LOG)
-) -> list[str]:
+def degraded_lines(directory: Path, rotated: bool = True) -> list[str]:
     """Failure lines, oldest first, reading at most one generation's bytes from
     the end of each file. A partial first line of a tail read is dropped;
     undecodable bytes raise UnicodeDecodeError for the caller to report."""
     lines: list[str] = []
-    for name in names:
-        path = directory / name
+    log = memory_layout.path(directory, "degraded_log")
+    for path in (log.with_name(f"{log.name}.1"), log)[0 if rotated else 1 :]:
         try:
             with open(path, "rb") as stream:
                 size = stream.seek(0, os.SEEK_END)
@@ -649,9 +658,17 @@ def _next_sequence(connection, provider: str, session: str) -> int:
 
 
 def enqueue(
-    event: str, payload: dict, provider: str, directory: Path, workspace_id: str
+    event: str,
+    payload: dict,
+    provider: str,
+    directory: Path,
+    workspace_id: str,
+    generation: object = memory_layout.NOW,
 ) -> str | None:
-    """Store one event durably and return its ID; a retransmission is ignored."""
+    """Store one event durably and return its ID; a retransmission is ignored.
+
+    `generation` is the hook's admission; an event admitted in an earlier
+    generation is refused at connect and again at commit."""
     if event not in EVENTS:
         return None
     if event == "PreToolUse" and provider != "antigravity":
@@ -716,8 +733,8 @@ def enqueue(
         "outcome_subject_kind": "tool_call" if tool else None,
         "outcome_subject_id": payload.get("tool_use_id") if tool else None,
     }
-    refuse_other_workspace(directory / STORE_NAME, workspace_id)
-    connection = connect(directory)
+    refuse_other_workspace(memory_layout.path(directory, "sessions"), workspace_id)
+    connection = connect(directory, generation)
     try:
         connection.execute("BEGIN IMMEDIATE")
         if receipt is not None:
@@ -958,16 +975,20 @@ def reconcile_session(connection, provider: str, session: str) -> dict:
 
 
 def reconcile(
-    directory: Path, provider: str | None = None, session: str | None = None
+    directory: Path,
+    provider: str | None = None,
+    session: str | None = None,
+    generation: object = memory_layout.NOW,
 ) -> list[dict]:
     """Rescan sessions under an exclusive lock and prune expired records."""
-    directory.mkdir(mode=0o700, exist_ok=True)
-    with open(directory / "reconcile.lock", "a") as lock:
+    lock_path = memory_layout.path(directory, "reconcile_lock")
+    lock_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with open(lock_path, "a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return [{"skipped": "another reconcile holds the lock"}]
-        connection = connect(directory)
+        connection = connect(directory, generation)
         try:
             connection.execute("BEGIN IMMEDIATE")
             _prune(connection)
@@ -988,7 +1009,7 @@ def reconcile(
 
 
 def status(directory: Path) -> dict:
-    path = directory / STORE_NAME
+    path = memory_layout.path(directory, "sessions")
     try:
         failures = degraded_lines(directory)
     except (OSError, UnicodeDecodeError):
@@ -1036,9 +1057,12 @@ def hook(event: str, raw: str, provider: str) -> None:
     except Exception:
         return
     try:
+        generation = memory_layout.admission(directory)  # this hook's admission
         payload = json.loads(raw) if raw.strip() else {}
         payload = payload if isinstance(payload, dict) else {}
-        stored = enqueue(event, payload, provider, directory, str(directory.parent))
+        stored = enqueue(
+            event, payload, provider, directory, str(directory.parent), generation
+        )
     except Exception as error:
         _degraded(directory, f"{provider} {event} {type(error).__name__}")
         return
@@ -1058,6 +1082,8 @@ def hook(event: str, raw: str, provider: str) -> None:
                     provider,
                     "--session",
                     str(payload.get("session_id")),
+                    "--generation",
+                    "none" if generation is None else str(generation),
                 ],
                 cwd=ROOT,
                 stdin=subprocess.DEVNULL,
@@ -1076,6 +1102,8 @@ def main(argv: list[str] | None = None) -> int:
     run = commands.add_parser("reconcile")
     run.add_argument("--provider")
     run.add_argument("--session")
+    # "none": admitted before any identity, so refused once one exists.
+    run.add_argument("--generation")
     commands.add_parser("status")
     args = parser.parse_args(argv)
     if args.command == "hook":
@@ -1084,7 +1112,17 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     directory = capture_dir()
     if args.command == "reconcile":
-        result = reconcile(directory, args.provider, args.session)
+        # A reconcile spawned by a hook carries that hook's admission.
+        result = reconcile(
+            directory,
+            args.provider,
+            args.session,
+            memory_layout.NOW
+            if args.generation is None
+            else None
+            if args.generation == "none"
+            else int(args.generation),
+        )
     else:
         result = status(directory)
     print(json.dumps(result, ensure_ascii=False, indent=2))

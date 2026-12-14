@@ -1,0 +1,509 @@
+"""Layout migration on synthetic workspaces built by the real store writers.
+
+Every case builds a legacy workspace in a temporary folder with the consumer
+code itself (memory, capture, analysis, forecast, dispatch, logs), so the
+fixtures carry the real schemas and never the operator's data.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sqlite3
+import stat
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from scripts.lib.hooks import session_capture as capture
+from scripts.lib.ops import memory_layout as layout
+from scripts.lib.ops import store_state
+from scripts.lib.ops.memory_capacity import MemoryCapacity
+from scripts.operations import agent_memory as memory
+from scripts.operations import memory_layout_migrate as migrate
+from scripts.operations import session_analysis as analysis
+from scripts.operations import task_forecast, work_dispatch
+
+REQUEST = "a04a-test"
+FLOW = ("prepare", "convert", "verify", "install", "verify-only", "cleanup")
+
+
+def tree(root: Path) -> dict[str, str]:
+    """Every file below `root` with its bytes digest."""
+    return {
+        str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in sorted(root.rglob("*"))
+        if path.is_file() and not path.is_symlink()
+    }
+
+
+def rows(path: Path, query: str) -> list[tuple]:
+    source = sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True)
+    try:
+        return source.execute(query).fetchall()
+    finally:
+        source.close()
+
+
+class MigrationTests(unittest.TestCase):
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.workspace = Path(os.path.realpath(temporary.name))
+        self.memory_root = self.workspace / ".workspace-memory"
+        self.capture_root = self.workspace / ".workspace-capture"
+        environment = mock.patch.dict(
+            os.environ, {"HY_HOME_CAPTURE_DIR": "", "HY_HOME_VERIFY_TOKEN": ""}
+        )
+        environment.start()
+        self.addCleanup(environment.stop)
+        self.build()
+
+    def build(self) -> None:
+        store = self.memory_root / "memory.sqlite3"
+        MemoryCapacity(store).reconcile()
+        connection = memory.connect(store)
+        memory.put(
+            connection,
+            memory_id="kept",
+            expected_revision=0,
+            workspace_id=str(self.workspace),
+            tier="long-term",
+            owner="claude",
+            body="a reviewed note",
+            source_refs=["SPEC-0236"],
+        )
+        connection.close()
+        for event, payload in (
+            ("SessionStart", {"session_id": "s1", "source": "startup"}),
+            ("UserPromptSubmit", {"session_id": "s1", "prompt": "first prompt"}),
+            ("SessionStart", {"session_id": "s1", "source": "resume"}),
+            ("UserPromptSubmit", {"session_id": "s1", "prompt": "after resume"}),
+            ("Stop", {"session_id": "s1", "last_assistant_message": "done"}),
+        ):
+            capture.enqueue(
+                event, payload, "claude", self.capture_root, str(self.workspace)
+            )
+        connection = analysis.connect(self.capture_root)
+        connection.execute(
+            "INSERT INTO candidates (candidate_id, analysis_key, rule, hypothesis,"
+            " proposed_change, expected_benefit, risk, test_plan, frequency,"
+            " conditions, source_event_ids, created_at, source_expires_at)"
+            " VALUES ('c1','k1','repeated-prompt','h','p','b','r','t',3,'[]','[]',"
+            " '2026-12-01T00:00:00+00:00','2027-01-01T00:00:00+00:00')"
+        )
+        connection.execute(
+            "INSERT INTO runs (analysis_key, state, started_at, cursor_end)"
+            " VALUES ('k1', 'complete', '2026-12-01T00:00:00+00:00', 2)"
+        )
+        connection.execute(
+            "INSERT INTO lease VALUES (1, 7, 'pid-1', '2026-12-01T00:15:00+00:00')"
+        )
+        # An accepted candidate whose promotion is still pending at the freeze.
+        connection.execute(
+            "INSERT INTO candidates (candidate_id, analysis_key, rule, hypothesis,"
+            " proposed_change, expected_benefit, risk, test_plan, frequency,"
+            " conditions, source_event_ids, decision, decided_by, decided_at,"
+            " created_at) VALUES ('c2','k1','repeated-prompt','h2','p','b','r','t',"
+            " 3,'[]','[]','accepted','owner','2026-12-02T00:00:00+00:00',"
+            " '2026-12-01T00:00:00+00:00')"
+        )
+        row = connection.execute(
+            "SELECT * FROM candidates WHERE candidate_id='c2'"
+        ).fetchone()
+        request = {
+            "memory_id": "c2-memory",
+            "owner": "session-analysis",
+            "body": "a promoted lesson",
+            "source_refs": ["SPEC-0236"],
+            "request_key": "promote-c2",
+        }
+        connection.execute(
+            "INSERT INTO promotions (candidate_id, review_digest, request,"
+            " created_at) VALUES ('c2', ?, ?, '2026-12-02T00:00:00+00:00')",
+            (analysis.review_digest(row), json.dumps(request)),
+        )
+        connection.close()
+        task_forecast.connect(self.capture_root).close()
+        work_dispatch.Leases(self.capture_root / "dispatch")._connect().close()
+        report = self.capture_root / "dispatch" / "runs" / "r1" / "report.json"
+        report.parent.mkdir(parents=True)
+        report.write_text('{"status": "succeeded"}')
+        capture._degraded(self.capture_root, "claude Stop OSError")
+        analysis.write_status(self.capture_root, {"state": "complete"})
+
+    def run_step(self, command: str, **options) -> dict:
+        options.setdefault("drain_seconds", 0)
+        return migrate.execute(command, self.workspace, REQUEST, **options)
+
+    def flow(self, *commands: str) -> dict:
+        receipt = {}
+        for command in commands:
+            receipt = self.run_step(command)
+            self.assertTrue(receipt["ok"], receipt)
+        return receipt
+
+    def legacy_tree(self) -> dict[str, str]:
+        return {
+            **{f"m/{k}": v for k, v in tree(self.memory_root).items()},
+            **{f"c/{k}": v for k, v in tree(self.capture_root).items()},
+        }
+
+    # Normal path -------------------------------------------------------
+
+    def test_plan_reads_only_and_lists_every_source(self) -> None:
+        before = self.legacy_tree()
+        receipt = self.run_step("plan")
+        self.assertTrue(receipt["ok"], receipt)
+        self.assertEqual(before, self.legacy_tree())
+        self.assertFalse((self.workspace / ".workspace").exists())
+        found = {item["key"]: item for item in receipt["sources"]}
+        for key in ("memory", "sessions", "analysis", "capacity", "forecast"):
+            self.assertTrue(found[key]["exists"], key)
+            self.assertIsNone(found[key]["generation"])
+        self.assertEqual("session-capture", found["sessions"]["purpose"])
+        self.assertEqual([], receipt["collisions"])
+
+    def test_the_full_migration_keeps_every_record_and_cursor(self) -> None:
+        events = rows(
+            self.capture_root / "capture.sqlite3",
+            "SELECT * FROM events ORDER BY event_id",
+        )
+        seq = rows(self.capture_root / "capture.sqlite3", "SELECT seq FROM ingest")
+        candidates = rows(
+            self.capture_root / "analysis.sqlite3", "SELECT * FROM candidates"
+        )
+        receipt = self.flow(*FLOW, "activate")
+        self.assertEqual("active", receipt["state"])
+        identity = store_state.load(layout.identity_path(self.workspace))
+        self.assertEqual(("active", 1, "2.0.0"), (
+            identity["state"], identity["generation"], identity["contract_version"]
+        ))  # fmt: skip
+        sessions = self.memory_root / "sessions.sqlite3"
+        self.assertEqual(
+            events, rows(sessions, "SELECT * FROM events ORDER BY event_id")
+        )
+        self.assertEqual(seq, rows(sessions, "SELECT seq FROM ingest"))
+        self.assertEqual(
+            candidates,
+            rows(self.memory_root / "analysis.sqlite3", "SELECT * FROM candidates"),
+        )
+        # Two different resumes stay two events (the A04 identity repair).
+        self.assertEqual(
+            2,
+            rows(
+                sessions,
+                "SELECT count(*) FROM events WHERE event_kind='SessionStart'",
+            )[0][0],
+        )
+        self.assertEqual(
+            {"purpose": "session-capture", "generation": "1"},
+            {
+                k: v
+                for k, v in layout.store_meta(sessions).items()
+                if k in ("purpose", "generation")
+            },
+        )
+        # The lease holder admitted before the switch does not resume.
+        self.assertEqual(
+            [(7, None, None)],
+            rows(self.memory_root / "analysis.sqlite3", "SELECT token, owner,"
+                 " expires_at FROM lease"),
+        )  # fmt: skip
+        self.assertFalse(self.capture_root.exists())
+        self.assertFalse((self.memory_root / "capacity.sqlite3").exists())
+        # Every consumer now resolves and writes the canonical stores.
+        self.assertEqual(self.memory_root, layout.session_root(self.workspace))
+        stored = capture.enqueue(
+            "UserPromptSubmit",
+            {"session_id": "s2", "prompt": "new"},
+            "claude",
+            self.memory_root,
+            str(self.workspace),
+        )
+        self.assertIsNotNone(stored)
+        connection = memory.connect(self.memory_root / "memory.sqlite3")
+        self.assertEqual("a reviewed note", memory.get(connection, "kept")["body"])
+        connection.close()
+        task_forecast.connect(self.memory_root).close()
+
+    def test_verify_compares_keys_digests_counts_cursors_and_ttl(self) -> None:
+        receipt = self.flow("prepare", "convert", "verify")
+        stores = {item["key"]: item for item in receipt["stores"]}
+        self.assertTrue(all(item["equal"] for item in stores.values()), stores)
+        events = stores["sessions"]["tables"]["events"]
+        self.assertEqual(5, events["rows"])
+        self.assertTrue(events["key_digest"] and events["row_digest"])
+        self.assertEqual(5, stores["sessions"]["cursors"]["ingest_seq"])
+        self.assertEqual({"accepted": 1, "pending": 1}, stores["analysis"]["review"])
+
+    def test_a_wal_source_is_copied_with_its_uncheckpointed_pages(self) -> None:
+        store = self.capture_root / "analysis.sqlite3"
+        writer = sqlite3.connect(store)
+        self.addCleanup(writer.close)
+        writer.execute("PRAGMA journal_mode=WAL")
+        writer.execute("PRAGMA wal_autocheckpoint=0")
+        writer.execute(
+            "INSERT INTO candidates (candidate_id, created_at) VALUES ('wal', 'x')"
+        )
+        writer.commit()
+        self.assertTrue(Path(f"{store}-wal").stat().st_size)
+        self.flow("prepare")
+        candidate = migrate.migration_dir(self.workspace, REQUEST) / "candidate"
+        self.assertIn(
+            ("wal",),
+            rows(candidate / "analysis.sqlite3", "SELECT candidate_id FROM candidates"),
+        )
+
+    # Refusals ----------------------------------------------------------
+
+    def assert_refused(self, code: str, command: str = "plan") -> dict:
+        before = self.legacy_tree()
+        receipt = self.run_step(command)
+        self.assertFalse(receipt["ok"], receipt)
+        self.assertEqual(code, receipt["error"], receipt)
+        self.assertEqual(before, self.legacy_tree())
+        self.assertFalse(layout.identity_path(self.workspace).exists())
+        return receipt
+
+    def test_a_foreign_purpose_store_is_refused_unchanged(self) -> None:
+        store = self.capture_root / "analysis.sqlite3"
+        store.unlink()
+        foreign = sqlite3.connect(store)
+        foreign.execute("CREATE TABLE wiki_pages (id TEXT)")
+        foreign.commit()
+        foreign.close()
+        os.chmod(store, 0o600)
+        self.assert_refused("PURPOSE_MISMATCH")
+        self.assert_refused("PURPOSE_MISMATCH", "prepare")
+
+    def test_another_workspace_s_events_are_refused(self) -> None:
+        connection = sqlite3.connect(self.capture_root / "capture.sqlite3")
+        connection.execute("UPDATE events SET workspace_id='/elsewhere' WHERE rowid=1")
+        connection.commit()
+        connection.close()
+        self.assert_refused("WORKSPACE_MISMATCH", "prepare")
+
+    def test_an_unknown_hot_journal_is_refused_with_its_sidecar(self) -> None:
+        journal = self.memory_root / "memory.sqlite3-journal"
+        journal.write_bytes(b"\xd9\xd5\x05\xf9\x20\xa1\x63\xd7" + b"\0" * 504)
+        self.assert_refused("RECOVERY_REQUIRED", "prepare")
+
+    def test_an_alias_store_is_refused(self) -> None:
+        store = self.capture_root / "forecast.sqlite3"
+        moved = self.workspace / "forecast-elsewhere.sqlite3"
+        store.rename(moved)
+        store.symlink_to(moved)
+        self.assert_refused("PATH_ALIAS", "prepare")
+
+    def test_an_existing_target_is_a_collision_and_stops_this_migration(self) -> None:
+        target = self.memory_root / "analysis.sqlite3"
+        target.write_bytes(b"someone else's file")
+        os.chmod(target, 0o600)
+        receipt = self.assert_refused("TARGET_COLLISION", "prepare")
+        self.assertEqual([".workspace-memory/analysis.sqlite3"], receipt["collisions"])
+        self.assertEqual(b"someone else's file", target.read_bytes())
+
+    def test_another_owner_s_identity_is_a_collision(self) -> None:
+        other = store_state.new_identity("other", "2.0.0", "someone", migrate.now())
+        store_state.save(layout.identity_path(self.workspace), other)
+        receipt = self.run_step("prepare")
+        self.assertEqual("TARGET_COLLISION", receipt["error"])
+        self.assertEqual(other, store_state.load(layout.identity_path(self.workspace)))
+
+    # Failure, resume and switch ------------------------------------------
+
+    def test_a_failed_step_resumes_only_when_asked(self) -> None:
+        self.flow("prepare")
+        real = migrate._convert_store
+        calls = []
+
+        def failing(*arguments):
+            calls.append(1)
+            if len(calls) == 2:
+                raise OSError("disk full")
+            return real(*arguments)
+
+        with mock.patch.object(migrate, "_convert_store", failing):
+            failed = self.run_step("convert")
+        self.assertEqual("STEP_FAILED", failed["error"])
+        self.assertEqual("RESUME_REQUIRED", self.run_step("convert")["error"])
+        self.assertEqual("RESUME_REQUIRED", self.run_step("verify")["error"])
+        self.assertTrue(self.run_step("convert", resume=True)["ok"])
+        self.flow("verify", "install")
+
+    def test_a_partial_switch_refuses_every_consumer(self) -> None:
+        self.flow("prepare", "convert", "verify")
+        with mock.patch.object(
+            migrate, "_publish_identity", side_effect=OSError("crash")
+        ):
+            self.assertFalse(self.run_step("install")["ok"])
+        self.assertTrue((self.memory_root / "sessions.sqlite3").exists())
+        with self.assertRaises(layout.LayoutError) as refused:
+            layout.session_root(self.workspace)
+        self.assertEqual("MIGRATION_REQUIRED", refused.exception.code)
+        with self.assertRaises(OSError):
+            capture.connect(self.capture_root)
+        self.assertTrue(self.run_step("install", resume=True)["ok"])
+        self.assertEqual(self.memory_root, layout.session_root(self.workspace))
+
+    def test_writers_and_late_old_generation_events_are_refused(self) -> None:
+        self.flow("prepare")
+        with self.assertRaises(OSError):  # legacy writers are fenced already
+            capture.enqueue("Stop", {"session_id": "s1"}, "claude",
+                            self.capture_root, str(self.workspace))  # fmt: skip
+        self.flow("convert", "verify", "install")
+        for root in (self.capture_root, self.memory_root):
+            with self.assertRaises(OSError):  # the old path, then fenced
+                capture.enqueue("Stop", {"session_id": "s1"}, "claude",
+                                root, str(self.workspace))  # fmt: skip
+        with self.assertRaises(layout.LayoutError) as stale:
+            with mock.patch.dict(os.environ, {"HY_HOME_VERIFY_TOKEN": "x"}):
+                layout.admit(self.memory_root, "sessions", generation=0)
+        self.assertEqual("WRITE_FENCED", stale.exception.code)
+        receipt = self.flow("verify-only")
+        checks = receipt["checks"]
+        for name in ("read", "write", "hook", "incremental_capture", "review_promote"):
+            self.assertEqual("observed", checks[name], name)
+        for name in ("normal_write", "late_stop", "old_generation", "outbox_retry"):
+            self.assertEqual("refused", checks[name], name)
+        with self.assertRaises(memory.MemoryStoreError):
+            memory.connect(self.memory_root / "memory.sqlite3")  # no token
+
+    # Rollback ------------------------------------------------------------
+
+    def test_rollback_before_cleanup_restores_the_legacy_layout_exactly(self) -> None:
+        before = self.legacy_tree()
+        self.flow("prepare", "convert", "verify", "install", "verify-only")
+        receipt = self.run_step("rollback")
+        self.assertTrue(receipt["ok"], receipt)
+        self.assertEqual(before, self.legacy_tree())
+        self.assertFalse(layout.identity_path(self.workspace).exists())
+        self.assertFalse((self.memory_root / "runtime").exists())
+        self.assertEqual(self.capture_root, layout.session_root(self.workspace))
+        self.assertIsNotNone(
+            capture.enqueue("UserPromptSubmit", {"session_id": "s3", "prompt": "x"},
+                            "claude", self.capture_root, str(self.workspace))
+        )  # fmt: skip
+
+    def test_rollback_after_cleanup_resumes_verify_only_not_old_copies(self) -> None:
+        self.flow(*FLOW)
+        receipt = self.run_step("rollback")
+        self.assertTrue(receipt["ok"], receipt)
+        identity = store_state.load(layout.identity_path(self.workspace))
+        self.assertEqual(
+            ("verify_only", 1), (identity["state"], identity["generation"])
+        )
+        self.assertFalse(self.capture_root.exists())
+        self.assertTrue(self.run_step("activate")["ok"])
+        self.assertEqual("MIGRATION_COMPLETE", self.run_step("rollback")["error"])
+
+    def test_cleanup_removes_only_what_the_migration_recorded(self) -> None:
+        stray = self.capture_root / "notes.txt"
+        stray.write_text("not a store")
+        keep = self.workspace / ".workspace-sessions"
+        keep.mkdir()
+        receipt = self.flow(*FLOW)
+        self.assertIn(".workspace-capture/notes.txt", receipt["kept"])
+        self.assertEqual("not a store", stray.read_text())
+        self.assertTrue(keep.exists())
+
+    # Crashes between steps ------------------------------------------------
+
+    def test_convert_binds_only_the_outbox_pending_at_the_freeze(self) -> None:
+        self.flow("prepare", "convert")
+        candidate = migrate.migration_dir(self.workspace, REQUEST) / "candidate"
+        self.assertEqual(
+            [("c2", "pending", 1)],
+            rows(candidate / "analysis.sqlite3",
+                 "SELECT candidate_id, state, generation FROM promotions"),
+        )  # fmt: skip
+        self.assertTrue(self.run_step("verify")["ok"])
+
+    def test_a_crash_before_the_memory_move_loses_nothing(self) -> None:
+        before = self.legacy_tree()
+        self.flow("prepare", "convert", "verify")
+        with mock.patch.object(migrate.os, "rename", side_effect=OSError("crash")):
+            self.assertEqual("STEP_FAILED", self.run_step("install")["error"])
+        self.assertTrue(self.run_step("rollback")["ok"])
+        self.assertEqual(before, self.legacy_tree())
+
+    def test_a_crash_after_the_move_before_its_record_loses_nothing(self) -> None:
+        before = self.legacy_tree()
+        self.flow("prepare", "convert", "verify")
+        real = os.rename
+
+        def moved_then_crashed(source, target):
+            real(source, target)
+            raise OSError("crash after rename")
+
+        with mock.patch.object(migrate.os, "rename", moved_then_crashed):
+            self.assertFalse(self.run_step("install")["ok"])
+        journal = json.loads(
+            (
+                migrate.migration_dir(self.workspace, REQUEST) / "journal.json"
+            ).read_text()
+        )
+        self.assertTrue(journal["memory_moving"])
+        self.assertNotIn("memory_moved", journal)
+        self.assertFalse((self.memory_root / "memory.sqlite3").exists())
+        self.assertTrue(self.run_step("rollback")["ok"])
+        self.assertEqual(before, self.legacy_tree())
+
+    def test_install_leaves_the_installed_memory_writable(self) -> None:
+        self.flow("prepare", "convert", "verify", "install")
+        old = migrate.migration_dir(self.workspace, REQUEST) / "old/memory.sqlite3"
+        mode = lambda path: stat.S_IMODE(path.stat().st_mode)  # noqa: E731
+        self.assertEqual(0o600, mode(self.memory_root / "memory.sqlite3"))
+        self.assertEqual(0o400, mode(old))
+        self.flow("verify-only", "cleanup")
+        os.chmod(self.memory_root / "sessions.sqlite3", 0o400)
+        self.assertEqual("STATE_DISALLOWED", self.run_step("activate")["error"])
+
+    def test_rollback_removes_nothing_when_an_original_is_missing(self) -> None:
+        self.flow("prepare", "convert", "verify", "install")
+        forecast = self.capture_root / "forecast.sqlite3"
+        os.chmod(self.capture_root, 0o700)
+        forecast.unlink()
+        receipt = self.run_step("rollback")
+        self.assertEqual("RECOVERY_REQUIRED", receipt["error"])
+        self.assertTrue((self.memory_root / "sessions.sqlite3").exists())
+        self.assertTrue(layout.identity_path(self.workspace).exists())
+
+    def test_a_crash_after_the_cleanup_marker_resumes_and_never_restores(self):
+        self.flow("prepare", "convert", "verify", "install", "verify-only")
+        events = rows(self.memory_root / "sessions.sqlite3", "SELECT * FROM events")
+        real, calls = migrate._remove_owned, []
+
+        def crash_after_one(*arguments):
+            if calls:
+                raise OSError("crash mid-cleanup")
+            calls.append(1)
+            return real(*arguments)
+
+        with mock.patch.object(migrate, "_remove_owned", crash_after_one):
+            self.assertEqual("STEP_FAILED", self.run_step("cleanup")["error"])
+        receipt = self.run_step("rollback")
+        self.assertTrue(receipt["ok"], receipt)
+        self.assertIn("resumed", receipt)
+        self.assertEqual("verify_only", receipt["state"])
+        self.assertEqual(
+            events, rows(self.memory_root / "sessions.sqlite3", "SELECT * FROM events")
+        )
+        self.assertTrue(self.run_step("cleanup", resume=True)["ok"])
+        self.assertTrue(self.run_step("activate")["ok"])
+
+    def test_cli_prints_one_json_receipt(self) -> None:
+        with mock.patch("sys.stdout") as stdout:
+            code = migrate.main(
+                ["plan", "--workspace", str(self.workspace), "--request", REQUEST]
+            )
+        self.assertEqual(0, code)
+        printed = "".join(call.args[0] for call in stdout.write.call_args_list)
+        self.assertTrue(json.loads(printed)["ok"])
+
+
+if __name__ == "__main__":
+    unittest.main()

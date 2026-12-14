@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from scripts.lib.ops import memory_layout
 from scripts.operations import task_forecast as forecast
 
 START = "2026-11-18T10:00:00+00:00"
@@ -136,8 +137,10 @@ class ForecastTests(unittest.TestCase):
                     START,
                 ]
             )
-            (self.directory / forecast.STORE_NAME).unlink()
-            (self.directory / forecast.STORE_NAME).symlink_to(self.directory / "x")
+            (memory_layout.path(self.directory, "forecast")).unlink()
+            (memory_layout.path(self.directory, "forecast")).symlink_to(
+                self.directory / "x"
+            )
             broken = forecast.main(["score"])
         self.assertEqual((2, 2), (refused, broken))
 

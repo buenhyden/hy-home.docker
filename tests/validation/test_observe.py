@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 from scripts.lib.hooks import session_capture as capture
+from scripts.lib.ops import memory_layout
 from scripts.operations import observe
 from scripts.operations import session_analysis as analysis
 from scripts.operations import task_forecast as forecast
@@ -66,7 +67,7 @@ class ObserveTests(unittest.TestCase):
             (at(hours=-2), at(hours=-2)),
         )
         runs.close()
-        (self.directory / analysis.STATUS_NAME).write_text(
+        (memory_layout.path(self.directory, "analysis_status")).write_text(
             json.dumps(
                 {"trigger": "manual", "started_at": at(minutes=-30), "state": "failed"}
             )
@@ -109,6 +110,23 @@ class ObserveTests(unittest.TestCase):
 
     def sources(self, result: dict) -> list[str]:
         return sorted(f["source"] for f in result["failures"])
+
+    def test_a_failed_run_is_reported_in_the_canonical_layout(self) -> None:
+        # The status file moves with the layout; the report follows it.
+        from scripts.lib.ops import store_state
+
+        root = self.directory.parent / ".workspace-memory"
+        root.mkdir(mode=0o700)
+        identity = store_state.new_identity("ws", "2.0.0", "owner", at())
+        store_state.save(root / "identity.json", {**identity, "state": "active"})
+        status = memory_layout.path(root, "analysis_status")
+        self.assertEqual(root / "runtime" / "analysis-status.json", status)
+        status.parent.mkdir(mode=0o700)
+        status.write_text(
+            json.dumps({"trigger": "scheduled", "started_at": at(), "state": "failed"})
+        )
+        result = observe.report(root, SINCE, UNTIL, journal=fake_journal({}))
+        self.assertEqual("failed", result["analysis"]["last_status"])
 
     def test_each_source_is_counted_in_the_window_only(self) -> None:
         result = self.report()
@@ -162,7 +180,7 @@ class ObserveTests(unittest.TestCase):
         self.assertEqual(3, len(failures))
 
     def test_a_symlinked_store_is_reported_unavailable(self) -> None:
-        store = self.directory / capture.STORE_NAME
+        store = memory_layout.path(self.directory, "sessions")
         store.rename(self.directory / "real.sqlite3")
         store.symlink_to(self.directory / "real.sqlite3")
         result = self.report()
@@ -170,7 +188,7 @@ class ObserveTests(unittest.TestCase):
         self.assertEqual(1, items.count("capture.sqlite3 unavailable"))
 
     def test_status_file_and_degraded_log_problems_are_failures(self) -> None:
-        status = self.directory / analysis.STATUS_NAME
+        status = memory_layout.path(self.directory, "analysis_status")
         status.unlink()
         status.symlink_to(self.directory / "elsewhere.json")
         (self.directory / "degraded.log").write_bytes(b"\xff\xfe not utf-8\n")
