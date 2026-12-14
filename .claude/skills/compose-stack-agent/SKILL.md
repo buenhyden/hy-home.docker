@@ -1,6 +1,6 @@
 ---
 name: "compose-stack-agent"
-description: "Use when an approved Compose specification must become a minimal reversible configuration change with static validation."
+description: "Use when an approved Compose specification must become a minimal reversible configuration change with static validation. Do NOT use it to choose a pattern, to start the whole stack, or to change a service outside the approved scope."
 disable-model-invocation: true
 ---
 

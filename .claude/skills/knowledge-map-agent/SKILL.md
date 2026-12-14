@@ -1,6 +1,6 @@
 ---
 name: "knowledge-map-agent"
-description: "Use when tracked documentation navigation needs canonical ownership, safe source coverage, and corroboration of advisory graph output against tracked source."
+description: "Use when tracked documentation navigation needs canonical ownership, safe source coverage, and corroboration of advisory graph output against tracked source, or when session-analysis memory candidates need review and promotion in this workspace's own store. Do NOT use it for the LLM Wiki product, another workspace's database, or regenerating an index no tracked generator owns."
 disable-model-invocation: true
 ---
 

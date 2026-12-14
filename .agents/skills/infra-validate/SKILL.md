@@ -1,13 +1,13 @@
 ---
 name: "infra-validate"
-description: "Use when an approved infrastructure change needs scoped static checks and separately authorized runtime observations with exact evidence. Reach for it when someone asks whether a Compose or infrastructure change is valid, wants only the checks that need no running services, or asks what could not be verified without touching runtime. Do NOT use it to start, restart, or deploy services, or to read secret values; runtime action needs its own approval and this reports what it did not do."
+description: "Use when an approved infrastructure change needs scoped static checks and separately authorized runtime observations with exact evidence. Reach for it when someone asks whether a Compose or infrastructure change is valid, wants only the checks that need no running services, or asks what could not be verified without touching runtime. Do NOT use it to start, restart, or deploy services, to read secret values, or to run the full product suite for a documentation-only change; runtime action needs its own approval and this reports what it did not do."
 metadata:
   title: "infra-validate"
-  version: "1.7.1"
+  version: "1.8.0"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-12-01"
+  updated: "2026-12-15"
   function_id: "infra-validate"
   scope: "infra"
   owner_agent: "infra-implementer"
@@ -26,13 +26,21 @@ The approved infrastructure change and its validation contract must identify whi
 
 ### When Not to Use
 
-The skill description states: "Do NOT use it to start, restart, or deploy services, or to read secret values; runtime action needs its own approval and this reports what it did not do."
+The skill description states: "Do NOT use it to start, restart, or deploy services, to read secret values, or to run the full product suite for a documentation-only change; runtime action needs its own approval and this reports what it did not do."
+Formatting and lint routing of non-infrastructure files belongs to
+[style validation](../style-validation/SKILL.md).
 
 ## Procedure
 
 ### Steps
 
-1. Run [`scripts/static-checks.sh`](./scripts/static-checks.sh) with the
+1. Select the checks from the candidate's exact range: run
+   `python3 scripts/validation/run-ci-gate.py --profile changed --explain`
+   for the staged, outgoing or pull-request diff, record the candidate SHA
+   and the selected jobs, and run only those plus the steps below. A
+   documentation-only change selects no product suite; a full run needs a
+   stated shared-impact, periodic or field-acceptance reason.
+2. Run [`scripts/static-checks.sh`](./scripts/static-checks.sh) with the
    change's scope: `--paths PATH...` or `--base REF`. It lints only the
    changed tracked infra shell and YAML files, and renders the root Compose
    graph only when a changed path is a graph input, naming that input on the
@@ -44,7 +52,7 @@ The skill description states: "Do NOT use it to start, restart, or deploy servic
    It rejects real `.env`, known credential/key paths, ignored host data and
    Docker context before copying. Path classification is not content scanning;
    reviewed inputs must also exclude credentials disguised under ordinary names.
-2. Read every result record. Required Git, Bash, Python/PyYAML, Docker Compose,
+3. Read every result record. Required Git, Bash, Python/PyYAML, Docker Compose,
    YAML lint and conditional shell lint evidence is `PASS`, `FAIL` or
    `BLOCKED`; zero eligible tracked shell inputs is `NOT_APPLICABLE`.
    Runtime observation and secret access remain `NOT_RUN`. Exit 1 means an
@@ -53,8 +61,11 @@ The skill description states: "Do NOT use it to start, restart, or deploy servic
    precedence over blocked evidence.
    Support tools, isolated Git initialization and owned fixture cleanup are
    required evidence and appear as their own records.
-3. If explicitly approved, perform the smallest scoped runtime observation and compare it with declared invariants.
-4. Record exact commands, outcomes, skips, and rollback disposition after inspecting the final diff.
+4. If explicitly approved, perform the smallest scoped runtime observation and compare it with declared invariants.
+5. Record exact commands, outcomes, skips, and rollback disposition after inspecting the final diff.
+   Keep runner queueing, setup, the check itself and post-processing apart:
+   an unassigned runner, a time limit or a cache step is not a code failure,
+   and a skipped required check stays `NOT_RUN`, never `PASS`.
 
 #### Gates
 
