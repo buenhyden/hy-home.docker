@@ -1,0 +1,133 @@
+---
+title: "A05 Parallel Roles Task for Package 6.1.0"
+version: "0.1.0"
+type: "sdlc/task"
+status: "draft"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-14"
+layer: "specs"
+artifact_id: "SPEC-0276-TSK-0064"
+parent_ids:
+- "SPEC-0276-PLAN-0001"
+created: "2026-12-14"
+---
+
+# A05 Parallel Roles Task for Package 6.1.0
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Own AC-0074 and W73 in the [Spec](../spec.md) and [Plan](../plan.md): step 7 of 16 (`docker/A05-PARALLEL-ROLES`) of package 6.1.0. It binds the existing native claim, settle and integrate to the A04A workspace identity and generation, names the parent provider of a native unit, extends the settle record, and assigns the RL01-RL03 responsibilities to existing roles.
+
+##### Inputs and Authority
+
+The package's A05 prompt, designs D05 and D16, the Antigravity provider contract and capability research; A03 (#1680) Antigravity provider and rendered roles; A04/A04A (#1682, #1689, #1690) store gates, layout resolver and the live identity (active, generation 1, contract 2.0.0). The real `.workspace-memory` stores were not opened or changed.
+
+#### Execution Log
+
+##### Work Performed
+
+###### Generation binding
+
+`scripts/operations/work_dispatch.py`: `claim` admits the identity of the main checkout's `.workspace-memory` (found through the Git common directory, so a linked worktree under `.worktrees/` reaches the same root, with no per-branch store or second epoch) and records `workspace_id` and `generation` in the claim record and envelope. `settle` and `integrate` admit that recorded pair again before they change state: `fenced` refuses with `WRITE_FENCED`, `maintenance` with `STATE_DISALLOWED`, a newer generation with `WRITE_FENCED`, a changed workspace with `WORKSPACE_MISMATCH`; a refused settle leaves the unit running. A set `HY_HOME_VERIFY_TOKEN` is refused with `VERIFY_TOKEN_NOT_DELEGABLE` and never enters an envelope. The test for the linked worktree also exposed a defect: the claim snapshot read `.git/config` and `.git/hooks` below the work tree, which fails where `.git` is a file; it now reads them from the common directory.
+
+###### Provider
+
+A native unit must name `native.provider` in `claude`, `codex` or `antigravity` (the Provider Registry ids, kept equal by a test), one per plan. It is required, not defaulted: per D05 a child always runs under the parent's own provider session, and the dispatcher cannot observe which session calls it, so a default would record an unobserved fact. A top-level `provider` unit stays refused; an ordinary shell command such as a quality tool is still accepted.
+
+###### Settle envelope
+
+`settle --outcome completed|failed|cancelled` (default `completed`) records the provider, the child id the provider reported, claim and settle times, an output digest over the settled paths' digests and the checks applied. A failed or cancelled child settles to `failed` or `cancelled`, frees its leases and is never integrated; stale lease, moved HEAD and ownership refusals are unchanged. `integrate` refuses a plan it already integrated successfully and carries provider and digest per unit.
+
+###### Documentation and roles
+
+`docs/00.workspace/06.maintenance/task-execution.md` 1.2.0 now states that the forecast and dispatch lease stores run the purpose check, that native claim records are bound by the admission, the resolver store locations, the envelope and refusal codes, and that Antigravity has an adapter and rendered roles while its native parallel runtime is `NOT_RUN`. RL01 workspace-memory-curator is assigned to `workflow-supervisor` (2.1.0), RL02 provider-runtime-maintainer to `hook-developer` (2.1.0) and RL03 delivery-reviewer to `code-reviewer` (2.2.0); no role was added. `provider_surface_renderer.py --write` re-rendered the three roles for all three providers; the 14 Antigravity `.agents/agents/*.md` carry only `name`, `description`, `tools` and `model: "inherit"`.
+
+##### Blockers and Decisions
+
+- Antigravity native parallel (one parent, two overlapping children, parent integration) needs the owner's subscription session and is `NOT_RUN`. Owner-run procedure: in one Antigravity parent session on this branch's worktree, write a two-unit native plan (`provider: antigravity`, disjoint `owned_paths`), run `work_dispatch.py claim` for both units, start both children with `invoke_subagent` passing each envelope, observe both running at once in the native UI or session, `settle` each with the conversation id `invoke_subagent` returned, run `integrate`, and record the times, child ids and report; then delete the plan and the run records.
+- No question was asked in this change.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0074 | W73 | automated | Synthetic repositories and identities | unittest | `unittest tests.validation.test_work_dispatch.NativeGenerationTests` before the change | 1 | FAIL | RED: 10 of 10 tests failed or errored on the earlier code (8 failures, 5 errors across subtests), including the linked-worktree claim crash | true | - |
+| E02 | AC-0074 | W73 | automated | Same | unittest | `unittest tests.validation.test_work_dispatch` (57) | 0 | PASS | GREEN: generation binding, fenced and maintenance refusal, linked worktree, token refusal, provider, outcome, digest and repeat integration | true | - |
+| E03 | AC-0074 | W73 | automated | Branch `feat/a05-parallel-roles` | ruff, unittest, script manifest, agent governance contract, renderer | `ruff format --check`, `ruff check` on changed Python; every `tests/lib/ops` and `tests/lib/hooks` module, `test_agent_governance_ci_routing`, `test_validator_entrypoints`, `test_surface_ownership`; `check-script-manifest.py`; `check-agent-governance-contract.py`; `provider_surface_renderer.py --check` | 0 | PASS | Formatting and lint clean; 1251 tests OK (1 skip); manifest PASS; contract 0 failures; renderer drift 0 | true | - |
+| E04 | AC-0074 | W73 | review | Rendered `.agents/agents/*.md` | renderer output | inspection of frontmatter keys | 0 | PASS | 14 files with `name`, `description`, `tools`, `model: "inherit"` only; no `kind`, `max_turns` or `timeout_mins` | true | - |
+| E05 | AC-0074 | W73 | observation | Owner subscription session | Antigravity parent `invoke_subagent` | owner-run procedure under Blockers and Decisions | - | NOT_RUN | Needs the owner's Antigravity session; static role files are not this observation | true | - |
+
+##### Resolution Links
+
+None.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0074 | accept | pending | E01,E02,E03,E04,E05 | #remaining-conditions | - | @buenhyden | - |
+
+##### Remaining Conditions
+
+- Owner-run Antigravity native parallel observation (E05).
+- Owner acceptance.
+
+#### Handoff
+
+##### Promotion Receipt
+
+None: no runtime state changed.
+
+##### Next Owner
+
+Owner observation of E05 and acceptance of AC-0074, then A06-HOOKS.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.

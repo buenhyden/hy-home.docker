@@ -1,13 +1,13 @@
 ---
 title: 'Request Baseline Continuation'
-version: 0.77.0
+version: 0.78.0
 type: sdlc/spec
 status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-12-11'
+updated: '2026-12-14'
 layer: specs
 artifact_id: 'SPEC-0276'
 parent_ids:
@@ -153,6 +153,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 - **AC-0071**: A03-NATIVE under package 6.1.0: one task-wide question ledger enforces the value owner's five questions across parent, child, resume, provider and same-request worktree handoffs (reserve, emitted, answered or unknown; no refund after a crash; no double charge on retry; deny without plain-text fallback when exhausted or unreadable); Antigravity is a registered third provider with generated native outputs, a PreToolUse adapter that denies any failure or unmapped tool, and read-only roles kept read-only; native Antigravity loading, deny effect, fail mode and sandbox stay NOT_RUN until observed in an installed session.
 - **AC-0072**: A04-MEMORY-SESSIONS under package 6.1.0: every agent SQLite store checks its purpose, workspace, schema and file identity before the first side effect and never repairs an unknown hot journal read-write; session events take their identity from the real occurrence so resumes stay distinct and retransmissions stay single; candidate and content expiry is the earliest bound in every reader; Antigravity events reach capture through an explicit envelope; memory source pins hold on the current baseline without old commits; no Compose source, build context or symlink reaches an agent store; the generation and state control exists for A04A. No store layout migration runs in this step.
 - **AC-0073**: A04A-MEMORY-LAYOUT under package 6.1.0: every agent store path comes from one resolver driven by the local shared memory contract 2.0.0 and runtime profile, so the layout changes only when a canonical identity is installed; every write is fenced by the generation of its admission; a step-by-step migration tool moves the stores to `.workspace-memory/{memory,sessions,analysis}.sqlite3` with runtime stores under `runtime/`, verifies them before install, and rolls back without data loss; the live move of the real stores runs only with the owner's approval.
+- **AC-0074**: A05-PARALLEL-ROLES under package 6.1.0: a native dispatch claim records the workspace_id and generation the layout resolver admits for the main checkout (also from a linked worktree), and settle and integrate admit that pair again before they change state, refusing a fenced, maintenance, newer-generation or changed workspace identity with an exact code and never delegating a verification token; a native unit names its parent's registered provider (claude, codex or antigravity) and a top-level provider unit stays refused; settle records the provider, native child id, claim and settle times, outcome, output digest and applied checks, failed and cancelled children never integrate and a succeeded integration is not repeated; the memory-curator, provider-runtime-maintainer and delivery-reviewer responsibilities are assigned to existing roles and re-rendered; Antigravity native parallel runtime stays NOT_RUN until owner observation.
 
 ##### Verification Strategy
 
@@ -229,6 +230,7 @@ The owner, later D-series and closeout prompts, and readers tracing a SPEC-0212 
 | C-71 | Question budget and Antigravity admission are enforced in code and their native effect is observed or reported NOT_RUN | Ledger, gateway and adapter tests; renderer and contract checks; owner-run Antigravity session | Unit and dispatcher tests; native observation by the owner | When a provider, hook binding or the value owner changes | Automated and manual |
 | C-72 | Store gates, event identity, retention, pins, isolation and state control are enforced | Synthetic stores and repositories; capture, analysis, memory, ops and wiki consumer tests; exported build context | Unit and validation tests with RED evidence; no real store touched | When a store, capture schema, retention value or Compose source changes | Automated |
 | C-73 | Resolver, generation fence and migration tool are correct and crash safe; the live move is verified | Synthetic stores and workspaces; migration receipts; post-move checks | Unit and validation tests with RED evidence; owner-approved live run | When a store, the contract or the profile changes | Automated and manual |
+| C-74 | Native dispatch binds the workspace generation, provider and child outcome; roles carry RL01-RL03 | Synthetic repositories, identities and linked worktrees; rendered provider surfaces | Unit and validation tests with RED evidence; renderer check; owner-run Antigravity observation | When native dispatch, the resolver, the registry or a role changes | Automated and manual |
 | C-07 | Scoped infra checks and current skill contracts | Helper and routing suites, renderer `--check`, governance contract and document checks | Unit fixtures with stub tools; no Docker service starts | After the change | Automated |
 | C-06 | Native units are brokered, not spawned, and two real children integrate | `work_dispatch`, `dispatch_process`, observe and analysis suites, manifest and governance checks, and one native run of two children in this session | Unit fixtures and this Claude Code session's Agent children | After the change | Automated and observation |
 
