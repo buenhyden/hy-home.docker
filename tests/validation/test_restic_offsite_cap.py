@@ -256,40 +256,35 @@ class CapRehearsalTests(unittest.TestCase):
 
 MEMORY_EXPORT = "/src/state/exports/agent-memory.sqlite3"
 IDS = {name: name * 64 for name in "abcd"}
-# a and b hold the export; c is the earlier rewrite of b; d is clean.
+
+
+def snapshot(name, time, original):
+    # R2 snapshots are copies: restic copy sets `original` to the local ID.
+    return {
+        "id": IDS[name],
+        "time": time,
+        "hostname": "s",
+        "paths": ["/src/state"],
+        "original": original,
+    }
+
+
+# a and b hold the export. c's original is b's ID: no snapshot is ever
+# treated as the clean equivalent of another. d is clean.
 SNAPSHOTS = [
-    {
-        "id": IDS["a"],
-        "time": "2026-10-21T03:00:00Z",
-        "hostname": "s",
-        "paths": ["/src/state"],
-    },
-    {
-        "id": IDS["b"],
-        "time": "2026-10-13T03:00:00Z",
-        "hostname": "s",
-        "paths": ["/src/state"],
-    },
-    {
-        "id": IDS["c"],
-        "time": "2026-10-13T03:00:00Z",
-        "hostname": "s",
-        "paths": ["/src/state"],
-        "original": IDS["b"],
-    },
-    {
-        "id": IDS["d"],
-        "time": "2026-12-01T03:00:00Z",
-        "hostname": "s",
-        "paths": ["/src/state"],
-    },
+    snapshot("a", "2026-10-21T03:00:00Z", "1" * 64),
+    snapshot("b", "2026-10-13T03:00:00Z", "2" * 64),
+    snapshot("c", "2026-10-13T03:00:00Z", IDS["b"]),
+    snapshot("d", "2026-12-01T03:00:00Z", "4" * 64),
 ]
 FOUND = [
     {"snapshot": IDS["a"], "hits": 1, "matches": [{"path": MEMORY_EXPORT}]},
     {"snapshot": IDS["b"], "hits": 1, "matches": [{"path": MEMORY_EXPORT}]},
 ]
-# Answers the reads offsite.sh makes and logs every call. find answers
-# nothing once a rewrite or forget was logged.
+# Answers the reads offsite.sh makes and logs every call. After a logged
+# rewrite, find answers found-after.json if present, else nothing. A file
+# fail-<command> makes that command exit 1; bad-<command> makes it print
+# invalid JSON.
 STUB = r"""#!/usr/bin/env python3
 import json, os, sys
 args = sys.argv[1:]
@@ -299,15 +294,25 @@ with open(os.path.join(work, "calls"), "a") as log:
 words = [a for a in args if not a.startswith("--no-")]
 if words[:2] == ["cat", "config"]:
     sys.exit(0)
-if words[0] == "snapshots":
+name = words[0]
+if os.path.exists(os.path.join(work, "fail-" + name)):
+    sys.exit(1)
+if os.path.exists(os.path.join(work, "bad-" + name)):
+    print("{not json")
+    sys.exit(0)
+if name == "snapshots":
     print(open(os.path.join(work, "snapshots.json")).read())
-elif words[0] == "find":
+elif name == "find":
     calls = open(os.path.join(work, "calls")).read()
-    done = '"rewrite"' in calls or '"forget"' in calls
-    print("[]" if done else open(os.path.join(work, "found.json")).read())
-elif words[0] == "stats":
+    source = "found.json"
+    if '"rewrite"' in calls:
+        source = "found-after.json"
+    path = os.path.join(work, source)
+    print(open(path).read() if os.path.exists(path) else "[]")
+elif name == "stats":
     sys.stderr.write("File Type: data\nTotal Size: 10.000 MiB\n")
 """
+WRITES = ("rewrite", "forget", "prune", "check", "unlock", "backup", "copy")
 
 
 class MemoryExportTests(unittest.TestCase):
@@ -329,8 +334,14 @@ class MemoryExportTests(unittest.TestCase):
         (self.work / "offsite.sh").write_text(
             script.replace("/run/secrets/", f"{self.work}/secrets/")
         )
-        (self.work / "snapshots.json").write_text(json.dumps(SNAPSHOTS))
-        (self.work / "found.json").write_text(json.dumps(FOUND))
+        self.write("snapshots.json", SNAPSHOTS)
+        self.write("found.json", FOUND)
+
+    def write(self, name, value):
+        (self.work / name).write_text(json.dumps(value))
+
+    def flag(self, name):
+        (self.work / name).write_text("")
 
     def offsite(self, *args, confirm=None):
         env = {
@@ -357,9 +368,7 @@ class MemoryExportTests(unittest.TestCase):
         return [json.loads(line) for line in log.read_text().splitlines()]
 
     def written(self):
-        return [
-            c for c in self.calls() if c[0] in ("rewrite", "forget", "prune", "check")
-        ]
+        return [c for c in self.calls() if c[0] in WRITES]
 
     def targets(self):
         result = self.offsite("memory-export-targets")
@@ -372,12 +381,20 @@ class MemoryExportTests(unittest.TestCase):
         )
         return listed, digest
 
+    def assert_refused(self, code=65):
+        listed = self.offsite("memory-export-targets")
+        self.assertEqual(listed.returncode, code, listed.stdout)
+        # Even a confirmation that could match an old list writes nothing.
+        result = self.offsite("memory-export-rewrite", confirm="0" * 64)
+        self.assertEqual(result.returncode, code, result.stdout)
+        self.assertEqual(self.written(), [])
+
     def test_targets_list_is_exact_deterministic_and_read_only(self):
         listed, digest = self.targets()
         self.assertEqual(
             listed,
             [
-                f"forget {IDS['b']} 2026-10-13T03:00:00Z s /src/state rewritten-as=cccccccc",
+                f"rewrite {IDS['b']} 2026-10-13T03:00:00Z s /src/state",
                 f"rewrite {IDS['a']} 2026-10-21T03:00:00Z s /src/state",
             ],
         )
@@ -395,7 +412,7 @@ class MemoryExportTests(unittest.TestCase):
 
     def test_rewrite_refuses_when_the_targets_changed_after_listing(self):
         _, digest = self.targets()
-        (self.work / "found.json").write_text(json.dumps(FOUND[:1]))
+        self.write("found.json", FOUND[:1])
         result = self.offsite("memory-export-rewrite", confirm=digest)
         self.assertEqual(result.returncode, 64)
         self.assertEqual(self.written(), [])
@@ -407,8 +424,7 @@ class MemoryExportTests(unittest.TestCase):
         self.assertEqual(
             self.written(),
             [
-                ["rewrite", "--forget", "--exclude", MEMORY_EXPORT, IDS["a"]],
-                ["forget", IDS["b"]],
+                ["rewrite", "--forget", "--exclude", MEMORY_EXPORT, IDS["b"], IDS["a"]],
                 ["prune", "--max-repack-size", "0"],
                 ["check"],
             ],
@@ -419,23 +435,66 @@ class MemoryExportTests(unittest.TestCase):
                 self.assertNotIn(
                     word, ("--all", "latest", "--tag", "--host", "--keep-last")
                 )
-        self.assertIn("memory-export: none left", result.stdout)
+        self.assertEqual(
+            result.stdout.splitlines()[-1],
+            f"memory-export: no snapshot references {MEMORY_EXPORT}",
+        )
 
     def test_rewrite_fails_when_the_export_is_still_found(self):
         _, digest = self.targets()
-        # find keeps answering hits: the stub ignores the logged writes.
-        (self.work / "bin/restic").write_text(
-            STUB.replace("done = ", "done = False  # ")
-        )
+        # The rewrite "succeeds" but find still reports a.
+        self.write("found-after.json", FOUND[:1])
         result = self.offsite("memory-export-rewrite", confirm=digest)
         self.assertEqual(result.returncode, 65)
+        self.assertIn("still referenced by 1 snapshots", result.stderr)
+        self.assertNotIn("no snapshot references", result.stdout)
+
+    def test_failed_rewrite_never_reaches_prune(self):
+        _, digest = self.targets()
+        self.flag("fail-rewrite")
+        result = self.offsite("memory-export-rewrite", confirm=digest)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual([c[0] for c in self.written()], ["rewrite"])
+
+    def test_no_snapshot_is_forgotten_outside_the_rewrite(self):
+        _, digest = self.targets()
+        self.offsite("memory-export-rewrite", confirm=digest)
+        self.assertNotIn("forget", [c[0] for c in self.written()])
+
+    def test_failed_or_invalid_listing_refuses_with_no_write(self):
+        for flag in ("fail-snapshots", "bad-snapshots", "fail-find", "bad-find"):
+            with self.subTest(flag=flag):
+                self.flag(flag)
+                self.assert_refused()
+                (self.work / flag).unlink()
+                (self.work / "calls").unlink()
+
+    def test_non_list_find_output_is_refused(self):
+        self.write("found.json", {"snapshot": IDS["a"], "hits": 1})
+        self.assert_refused()
+
+    def test_short_empty_or_unknown_snapshot_ids_are_refused(self):
+        for value in (IDS["a"][:8], "", None, IDS["a"].upper(), "e" * 64):
+            with self.subTest(value=value):
+                self.write("found.json", [{"snapshot": value, "hits": 1}])
+                self.assert_refused()
+                (self.work / "calls").unlink()
+
+    def test_malformed_listing_id_is_refused(self):
+        self.write("snapshots.json", [dict(SNAPSHOTS[0], id="a" * 63)])
+        self.write("found.json", [{"snapshot": "a" * 63, "hits": 1}])
+        self.assert_refused()
 
     def test_no_targets_writes_nothing(self):
-        (self.work / "found.json").write_text("[]")
+        self.write("found.json", [])
         listed, _ = self.targets()
         self.assertEqual(listed, [])
         result = self.offsite("memory-export-rewrite", confirm="x")
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            result.stdout.splitlines()[-1],
+            f"memory-export: no snapshot references {MEMORY_EXPORT}",
+        )
         self.assertEqual(self.written(), [])
 
 

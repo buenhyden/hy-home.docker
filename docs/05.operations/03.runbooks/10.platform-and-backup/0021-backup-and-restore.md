@@ -584,51 +584,67 @@ lock 때문에 남았다(2026-11-19 시도는 "locked by the bucket policy"로 �
 lock이 풀리는 2026-12-10 뒤 한 번에 처리하기로 정했다. 날짜가 지났다는 사실만으로 완료로 보지 않으며 lock을
 우회하지 않는다. 이 제거가 끝나 기록되기 전에는 P17(Git 이력 초기화)에 들어가지 않는다(SPEC-0276 TSK-0070).
 
+완료 기준(owner 결정): 어떤 R2 snapshot도 export를 참조하지 않는다. R2의 `prune`은 repack하지 않으므로
+(`--max-repack-size 0`) 남는 데이터와 같은 pack에 든 export의 암호화된 byte는 참조 없이 R2에 남을 수 있고,
+이 절차는 그것을 지우지 않는다. 추가 repack prune은 하지 않는다.
+
 `offsite.sh`의 두 동작이 이 절차를 맡는다.
 
-- `memory-export-targets`(읽기 전용): `restic find`로 export를 담은 snapshot을 찾아 오래된 순서로
-  `rewrite <id> <time> <host> <paths>` 또는, 깨끗한 rewrite가 이미 있는 원본이면(`eec729a7` → `d0f50bdd`)
-  `forget <id> ... rewritten-as=<id>`를 한 줄씩 출력하고, 마지막 줄에 `memory-export targets: <N> sha256=<hex>`를
-  출력한다. 전체 64자리 ID만 쓰며 wildcard, `--tag`, `--host`, 정책(`--keep-*`)으로 고르지 않는다.
-- `memory-export-rewrite`(원격 삭제): 같은 목록을 다시 만들고 그 SHA-256이
-  `HYHOME_REWRITE_CONFIRM`과 정확히 같을 때만 `restic rewrite --forget --exclude <export> <rewrite ID들>`,
-  `restic forget <forget ID들>`, `restic prune --max-repack-size 0`, `restic check`를 차례로 실행하고, 다시 찾아
-  남은 snapshot이 있으면 exit 65로 끝난다. 확인 값이 없거나 다르거나, 목록을 본 뒤 목록이 바뀌었으면 쓰기 없이
-  exit 64로 끝난다.
+- `memory-export-targets`(읽기 전용): `restic find`로 export를 참조하는 snapshot을 찾아 오래된 순서로
+  `rewrite <id> <time> <host> <paths>`를 한 줄씩 출력하고, 마지막 줄에 `memory-export targets: <N> sha256=<hex>`를
+  출력한다. export를 참조하는 snapshot은 모두 `rewrite` 대상이다(예전에 다시 쓴 `eec729a7`도 R2에서 아직
+  참조하면 그대로 대상이다). `find`가 준 ID는 snapshot 목록의 전체 64자리 ID와 정확히 같아야 하며, 비었거나
+  짧거나 목록에 없는 ID, 읽을 수 없는 출력은 쓰기 없이 exit 65로 거부한다. wildcard, `--tag`, `--host`,
+  정책(`--keep-*`)으로 고르지 않는다. R2에 올라간 시각(lock 해제 여부)은 이 도구가 확인하지 않는다.
+- `memory-export-rewrite`(원격 삭제): 같은 목록을 다시 만들고 그 SHA-256이 `HYHOME_REWRITE_CONFIRM`과 정확히
+  같을 때만 `restic rewrite --forget --exclude <export> <ID들>`, `restic prune --max-repack-size 0`,
+  `restic check`를 차례로 실행한다. 어느 단계든 실패하면 그 자리에서 끝나고(`rewrite`가 실패하면 prune에 가지
+  않는다), 다시 찾아 참조가 남으면 exit 65로 끝난다. 성공하면 마지막 줄이
+  `memory-export: no snapshot references /src/state/exports/agent-memory.sqlite3`이다. 확인 값이 없거나 다르거나,
+  목록을 본 뒤 목록이 바뀌었으면 쓰기 없이 exit 64로 끝난다.
+
+전제: `prune`이 옛 index 파일을 지울 수 있어야 한다. 8.5의 2026-11-25 기록처럼 `index/`가 bucket lock
+아래에 있으면 prune이 멈추므로, owner가 그 lock 규칙을 지운 뒤에만 실행한다.
 
 `infra/09-platform-ops/restic`에서 차례로 실행한다.
 
 ```bash
-# 0. 다른 restic이 돌지 않는지 확인한다(STOP: active이면 끝날 때까지 기다린다)
-systemctl is-active hyhome-backup.service   # 기대: inactive
+# 0. 일일 run과 겹치지 않게 timer를 멈추고, 다른 restic이 돌지 않는지 확인한다
+sudo systemctl stop hyhome-backup.timer
+systemctl is-active hyhome-backup.service   # 기대: inactive (STOP: active이면 끝날 때까지 기다린다)
 # 1. 대상 목록(읽기 전용)
 docker compose --profile backup run --rm --no-deps restic-offsite memory-export-targets
-# 기대: rewrite/forget 줄과 마지막 줄 "memory-export targets: <N> sha256=<64 hex>"
+# 기대: rewrite 줄과 마지막 줄 "memory-export targets: <N> sha256=<64 hex>"
 # STOP: owner가 줄마다 ID·시각을 확인하고 그 sha256을 승인 값으로 적는다.
+#       도구는 업로드 시각을 확인하지 않으므로, 각 대상이 30일 lock 밖인지 owner가 판단한다.
 #       현재 제품 backup snapshot(2026-11-19 이후)이 목록에 있으면 멈춘다.
 #       N이 0이면 할 일이 없다: 4로 간다.
 # 2. 승인한 sha256으로 한 번 실행한다
 docker compose --profile backup run --rm --no-deps \
   -e HYHOME_REWRITE_CONFIRM=<1의 sha256> restic-offsite memory-export-rewrite
-# 기대: restic rewrite/forget/prune/check 출력,
-#       "R2 repository size: <before> -> <after> bytes", "memory-export: none left", exit 0
+# 기대: restic rewrite/prune/check 출력, "R2 repository size: <before> -> <after> bytes",
+#       마지막 줄 "memory-export: no snapshot references /src/state/exports/agent-memory.sqlite3", exit 0
 # 3. 실패 처리
 #    exit 64: 확인 값이 다르거나 목록이 바뀌었다. 아무것도 쓰지 않았다. 1부터 다시 한다.
-#    lock 거부("locked by the bucket policy")나 restic 오류로 멈추면 다음 단계는 실행되지 않는다.
-#    8.5의 멈춘 run 처리를 따른 뒤 1부터 다시 한다(남은 대상만 나온다).
-#    exit 65 "still held by": 남은 줄을 기록하고 1부터 다시 한다.
+#    exit 65 "still referenced by": 남은 줄을 기록하고 1부터 다시 한다.
+#    lock 아래 object의 삭제가 거부되면 restic은 끝나지 않고 계속 다시 시도할 수 있다
+#    (2026-11-25: 1시간 47분 동안 735번 재시도, 남은 배타 lock은 `restic unlock`이 필요했다).
+#    로그에 "locked by the bucket policy"가 이어지면 owner가 run을 멈추고, 8.5의 멈춘 run 처리대로
+#    `restic unlock`(`--remove-all` 없이)을 한 번 실행한 뒤 1부터 다시 한다. prune은 시작되지 않았으므로
+#    잃은 것은 없다: 원본과 다시 쓴 사본이 함께 남아 있고, 다음 목록에는 아직 참조하는 원본만 나온다.
 # 4. 확인(읽기 전용)
 docker compose --profile backup run --rm --no-deps restic-offsite memory-export-targets
 # 기대: "memory-export targets: 0 sha256=<빈 목록의 hash>"
 docker compose --profile backup run --rm --no-deps restic-offsite check
+# 5. timer를 다시 켠다
+sudo systemctl start hyhome-backup.timer
 ```
 
-`--max-repack-size 0` 때문에 남은 데이터와 같은 pack에 든 export blob은 참조 없이 남다가, repack하는 prune이
-지운다. snapshot에서 export가 없다는 것은 4의 목록으로 확인한다. Evidence에는 날짜, 승인한 sha256과 대상 개수,
-전후 `R2 repository size`, `check` 결과, 4의 빈 목록을 소유 Task(SPEC-0276 TSK-0070)에 적는다.
+Evidence에는 날짜, 승인한 sha256과 대상 개수, 전후 `R2 repository size`, `check` 결과, 4의 빈 목록을 소유
+Task(SPEC-0276 TSK-0070)에 적는다.
 
-되돌리기: 다시 쓴 snapshot은 원본과 같은 시각·경로를 가지며 export만 빠진다. `rewrite --forget`과 `forget`이 원본을
-지운 뒤 `prune`이 pack을 지우면 원본과 export는 되돌릴 수 없다. 공유 기억은 백업 대상이 아니므로 복원 경로도 없다.
+되돌리기: 다시 쓴 snapshot은 원본과 같은 시각·경로를 가지며 export만 빠진다. `rewrite --forget`이 원본을 지운 뒤
+`prune`이 pack을 지우면 원본과 export는 되돌릴 수 없다. 공유 기억은 백업 대상이 아니므로 복원 경로도 없다.
 prune 전에 멈췄다면 원본 데이터는 아직 pack에 있으나, 이 Runbook은 지운 snapshot을 되살리는 절차를 두지 않는다.
 
 ###### 8.6 R2 비용과 무료 한도 검토

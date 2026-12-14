@@ -88,20 +88,25 @@ trim_gate() {
 }
 
 # The shared agent memory export the state set held until 2026-11-18 (SPEC-0212
-# TSK-0082). memory_export_list prints one line per R2 snapshot whose tree holds
-# it, oldest first: "rewrite <id> <time> <host> <paths>", or "forget <id> ...
-# rewritten-as=<id>" when a clean rewrite of it already exists. Read-only.
+# TSK-0082). memory_export_list prints "rewrite <id> <time> <host> <paths>" for
+# each R2 snapshot whose tree references it, oldest first. Read-only. Every
+# hit must be a full 64-hex ID that the snapshot listing holds, or it stops.
 memory_export="/src/state/exports/agent-memory.sqlite3"
 memory_export_list() {
     snaps="$(restic snapshots --no-lock --json)" || { echo "snapshot listing failed" >&2; exit 65; }
     found="$(restic find --no-lock --json "$memory_export")" || { echo "memory export search failed" >&2; exit 65; }
     list="$(printf '%s' "$snaps" | jq -r --argjson found "$found" '
-        ([$found[] | select(.hits > 0) | .snapshot]) as $hit
+        def hex64: type == "string" and test("^[0-9a-f]{64}$");
+        if type != "array" then error("snapshot listing is not a list") else . end
+        | if ($found | type) != "array" then error("find output is not a list") else . end
+        | ([$found[] | select(.hits > 0) | .snapshot
+            | if hex64 then . else error("find returned a malformed snapshot ID") end]) as $hit
         | . as $all
-        | map(select(.id as $id | any($hit[]; . as $h | $id | startswith($h))))
-        | map(.id as $id | . + {by: ([$all[] | select(.original == $id) | .id[0:8]] | first)})
+        | if any($hit[]; . as $h | ($all | any(.id == $h)) | not)
+          then error("find named a snapshot the listing does not hold") else . end
+        | map(select(.id as $id | any($hit[]; . == $id)))
         | sort_by(.time, .id) | .[]
-        | "\(if .by then "forget" else "rewrite" end) \(.id) \(.time) \(.hostname) \((.paths // []) | join(","))\(if .by then " rewritten-as=\(.by)" else "" end)"')" ||
+        | "rewrite \(.id) \(.time) \(.hostname) \((.paths // []) | join(","))"')" ||
         { echo "memory export list failed" >&2; exit 65; }
     # Exact full IDs only: anything else stops before a write.
     if [ -n "$list" ] && printf '%s\n' "$list" | awk '$2 !~ /^[0-9a-f]{64}$/ { bad = 1 } END { exit !bad }'; then
@@ -330,45 +335,42 @@ case "$action" in
         echo "memory-export targets: $(printf '%s' "$list" | grep -c .) sha256=$(printf '%s\n' "$list" | sha256sum | cut -d' ' -f1)"
         ;;
     memory-export-rewrite)
-        # Removes the memory export from R2 (RUN-0021 8.5.1): rewrite each listed
-        # snapshot without it and forget the original, forget originals whose
-        # rewrite exists, prune, check. Owner-run once; the confirmation is the
-        # SHA-256 memory-export-targets printed, so any change to the list since
-        # refuses. A forgotten and pruned original cannot be brought back.
+        # Removes every snapshot reference to the memory export from R2
+        # (RUN-0021 8.5.1): rewrite each listed snapshot without it and forget
+        # the original in the same command, prune, check. Owner-run once; the
+        # confirmation is the SHA-256 memory-export-targets printed, so any
+        # change to the list since refuses. The criterion is that no snapshot
+        # references the export (owner decision); prune never repacks here, so
+        # encrypted export bytes in packs shared with kept data may stay in R2
+        # unreferenced. A forgotten and pruned original cannot be brought back.
         require_initialized
         list="$(memory_export_list)"
-        if [ -z "$list" ]; then
-            echo "memory-export: no R2 snapshot holds $memory_export; nothing to do"
-            exit 0
+        if [ -n "$list" ]; then
+            printf '%s\n' "$list"
+            sum="$(printf '%s\n' "$list" | sha256sum | cut -d' ' -f1)"
+            if [ "${HYHOME_REWRITE_CONFIRM:-}" != "$sum" ]; then
+                echo "listed only; to rewrite exactly these set HYHOME_REWRITE_CONFIRM=<sha256 from memory-export-targets>" >&2
+                exit 64
+            fi
+            ids="$(printf '%s\n' "$list" | cut -d' ' -f2)"
+            before="$(stored_bytes)"
+            # Stops at the first failure, before prune. A delete R2 refuses
+            # under its lock can make restic retry without exiting; RUN-0021
+            # 8.5.1 has the owner stop and unlock.
+            # shellcheck disable=SC2086 # one argument per snapshot ID.
+            restic rewrite --forget --exclude "$memory_export" $ids
+            restic prune --max-repack-size 0
+            restic check
+            left="$(memory_export_list)"
+            after="$(stored_bytes)"
+            echo "R2 repository size: $before -> $after bytes"
+            if [ -n "$left" ]; then
+                printf '%s\n' "$left"
+                echo "memory-export: still referenced by $(printf '%s\n' "$left" | grep -c .) snapshots" >&2
+                exit 65
+            fi
         fi
-        printf '%s\n' "$list"
-        sum="$(printf '%s\n' "$list" | sha256sum | cut -d' ' -f1)"
-        if [ "${HYHOME_REWRITE_CONFIRM:-}" != "$sum" ]; then
-            echo "listed only; to rewrite exactly these set HYHOME_REWRITE_CONFIRM=<sha256 from memory-export-targets>" >&2
-            exit 64
-        fi
-        rewrite_ids="$(printf '%s\n' "$list" | awk '$1 == "rewrite" { print $2 }')"
-        forget_ids="$(printf '%s\n' "$list" | awk '$1 == "forget" { print $2 }')"
-        before="$(stored_bytes)"
-        # Stop at the first refusal (an object still under the R2 lock); list
-        # the targets again before another run.
-        # shellcheck disable=SC2086 # one argument per snapshot ID.
-        [ -z "$rewrite_ids" ] || restic rewrite --forget --exclude "$memory_export" $rewrite_ids
-        # shellcheck disable=SC2086 # one argument per snapshot ID.
-        [ -z "$forget_ids" ] || restic forget $forget_ids
-        # --max-repack-size 0 as in prune: export blobs that share a pack with
-        # kept data stay, unreferenced, until a repacking prune.
-        restic prune --max-repack-size 0
-        restic check
-        left="$(memory_export_list)"
-        after="$(stored_bytes)"
-        echo "R2 repository size: $before -> $after bytes"
-        if [ -n "$left" ]; then
-            printf '%s\n' "$left"
-            echo "memory-export: still held by $(printf '%s\n' "$left" | grep -c .) snapshots" >&2
-            exit 65
-        fi
-        echo "memory-export: none left"
+        echo "memory-export: no snapshot references $memory_export"
         ;;
     restore)
         # RUN-0021 8.3: restore one paired host and state snapshot into an

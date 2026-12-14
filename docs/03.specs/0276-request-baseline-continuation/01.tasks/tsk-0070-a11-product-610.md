@@ -1,6 +1,6 @@
 ---
 title: "A11 Product Task for Package 6.1.0"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -55,19 +55,21 @@ The package's A11 prompt (sections 4-6), D12, and the owner decisions Q11 (Docke
 ###### R2 memory-export removal, prepared (item 4)
 
 - Export path: `/src/state/exports/agent-memory.sqlite3`, the staging copy the removed daily step wrote (`f27d52561`; RUN-0021 8.5.1). The state set backed up `/src/state`, so every pre-2026-11-18 state snapshot copied to R2 can hold it; the local snapshots and ledger were cleaned in TSK-0082.
-- `offsite.sh memory-export-targets` (read-only): `restic snapshots --json` plus `restic find --json <path>`; one line per holding snapshot, oldest first, with the full 64-hex ID, time, host and paths. A snapshot whose clean rewrite already exists (`original` field, e.g. `eec729a7` rewritten as `d0f50bdd`) is listed as `forget`, others as `rewrite`. Last line: `memory-export targets: <N> sha256=<sha256 of the list>`. A malformed ID stops it.
-- `offsite.sh memory-export-rewrite` (destructive): re-lists, refuses with exit 64 and no write unless `HYHOME_REWRITE_CONFIRM` equals the SHA-256 of the current list, then `restic rewrite --forget --exclude <path> <rewrite IDs>`, `restic forget <forget IDs>`, `restic prune --max-repack-size 0`, `restic check`; it stops at the first restic failure and ends with exit 65 while any snapshot still holds the export. Restic 0.20.0 (the pinned image) documents `rewrite --forget` and `--exclude`. `cmd rewrite` is refused like `forget`.
+- Completion criterion (owner decision after review): no R2 snapshot references the export. Reference removal is enough: R2 prunes never repack (`--max-repack-size 0`), so encrypted export bytes in packs shared with kept data may stay in R2 unreferenced; no repacking prune is planned.
+- `offsite.sh memory-export-targets` (read-only): `restic snapshots --json` plus `restic find --json <path>`; one `rewrite <id> <time> <host> <paths>` line per snapshot that references the export, oldest first. Every such snapshot is a `rewrite` target, including an earlier rewrite's original that R2 still holds (`eec729a7`). Each `find` hit must be a full 64-hex ID equal (`==`) to one in the listing; an empty, short, upper-case or unknown ID, a non-list or unreadable output, or a failed listing refuses with exit 65 and no write. Last line: `memory-export targets: <N> sha256=<sha256 of the list>`. The tool does not verify R2 upload times (lock state); the owner judges them at the stop point.
+- `offsite.sh memory-export-rewrite` (destructive): re-lists, refuses with exit 64 and no write unless `HYHOME_REWRITE_CONFIRM` equals the SHA-256 of the current list, then `restic rewrite --forget --exclude <path> <IDs>`, `restic prune --max-repack-size 0`, `restic check`; any failure stops there (a failed rewrite never reaches prune), and it ends with exit 65 while any snapshot still references the export. Success ends with exactly `memory-export: no snapshot references /src/state/exports/agent-memory.sqlite3`. Restic 0.20.0 (the pinned image) documents `rewrite --forget` and `--exclude`. `cmd rewrite` is refused like `forget`.
+- Review fix: the first version listed a snapshot as `forget` when another snapshot's `original` named it. `restic copy` sets `original` to the local ID, so that match never fires on R2, and when it fires it forgets without proving the other snapshot is a clean equivalent; the branch is removed. IDs were matched by prefix (`startswith`); now exactly.
 - The Compose service needs no change (the action is its command argument). The owner procedure, stop points, expected output and rollback note are in [RUN-0021 8.5.1](../../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md); summary below.
 
 Owner procedure (from `infra/09-platform-ops/restic`):
 
-1. `systemctl is-active hyhome-backup.service` must be `inactive`.
-2. `docker compose --profile backup run --rm --no-deps restic-offsite memory-export-targets`. STOP: the owner checks every ID and time and approves the printed sha256; stop if a current (post-2026-11-19) product snapshot is listed. The count can be below 30: the 2026-11-24 `forget-prune` removed 30 older snapshots.
-3. `docker compose --profile backup run --rm --no-deps -e HYHOME_REWRITE_CONFIRM=<sha256> restic-offsite memory-export-rewrite`; expected `R2 repository size: <before> -> <after> bytes`, `memory-export: none left`, exit 0. Exit 64: nothing written, repeat from 2. A lock refusal or restic error stops before the next step: follow RUN-0021 8.5 for a stalled run, then repeat from 2.
+1. `sudo systemctl stop hyhome-backup.timer`; `systemctl is-active hyhome-backup.service` must be `inactive`. Precondition: `index/` is not under an R2 lock rule (RUN-0021 8.5, 2026-11-25), or prune stops.
+2. `docker compose --profile backup run --rm --no-deps restic-offsite memory-export-targets`. STOP: the owner checks every ID and time, judges that each is out of the 30-day lock, and approves the printed sha256; stop if a current (post-2026-11-19) product snapshot is listed. The count can be below 30: the 2026-11-24 `forget-prune` removed 30 older snapshots.
+3. `docker compose --profile backup run --rm --no-deps -e HYHOME_REWRITE_CONFIRM=<sha256> restic-offsite memory-export-rewrite`; expected `R2 repository size: <before> -> <after> bytes` and last line `memory-export: no snapshot references /src/state/exports/agent-memory.sqlite3`, exit 0. Exit 64: nothing written, repeat from 2. Exit 65: record the remaining lines, repeat from 2. A delete R2 refuses under its lock can make restic retry without exiting (2026-11-25: 735 retries over 1 h 47 min, then a stale exclusive lock): the owner stops the run, runs `restic unlock` once as RUN-0021 8.5 describes, and repeats from 2. Nothing is lost then: prune has not started, and the original and the rewritten copy both remain.
 4. `memory-export-targets` again must print `0`, then `restic-offsite check`.
-5. Record date, approved sha256, count, sizes, `check` and the empty list here.
+5. `sudo systemctl start hyhome-backup.timer`; record date, approved sha256, count, sizes, `check` and the empty list here.
 
-Rollback: none after `rewrite --forget`/`forget` and `prune`; the originals and the export are gone, and shared memory has no restore path. Ceiling: `--max-repack-size 0` leaves export blobs that share a pack with kept data unreferenced until a repacking prune; the snapshot-level absence is what step 4 proves.
+Rollback: none after `rewrite --forget` and `prune`; the originals and the export references are gone, and shared memory has no restore path.
 
 ###### Current product owners (items 1, 2, 5, 7, 8, 9)
 
@@ -129,6 +131,8 @@ P17 rebinding procedure (after A12/A13 accept and the R2 removal is recorded): (
 | E08 | AC-0080 | W79 | review | Own-lineage consumers | read-only inventory | `git cat-file`, source reads | 0 | PASS | table above; no LFS, no submodule, one tag | true | - |
 | E09 | AC-0080 | W79 | review | Docker Wiki obligation | owner decision Q11 | - | - | NOT_RUN | `NOT_SELECTED`: not run by decision | false | - |
 | E10 | AC-0080 | W79 | observation | This change's PR | GitHub Actions | hosted candidate checks | - | NOT_RUN | Observed only once the PR runs | true | - |
+| E11 | AC-0080 | W79 | automated | Review counterexample tests on `7d9fb49e5` | unittest, stub restic with `original` on every copied snapshot | `tests.validation.test_restic_offsite_cap` | 1 | FAIL | RED: 6 tests, 9 failures with subtests: a snapshot named by another's `original` was listed as `forget`; short, empty, upper-case and unknown `find` IDs were accepted; a `forget` call was made; the success line was `memory-export: none left` | true | - |
+| E12 | AC-0080 | W79 | automated | Review fix on `feat/a11-product` | unittest, stub restic | `tests.validation.test_restic_offsite_cap` | 0 | PASS | GREEN: 19 tests, 5 opt-in Docker rehearsals skipped: every referencing snapshot is a `rewrite` target, exact-ID match, failed or invalid `snapshots`/`find` and malformed IDs refuse with no write, a failed rewrite never reaches prune, no `forget` call, a remaining reference exits 65, exact success line; `test_restic_offsite_artifact` also OK | true | E11 |
 
 ##### Resolution Links
 
@@ -140,7 +144,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0080 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10 | #remaining-conditions | - | @buenhyden | - |
+| AC-0080 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
