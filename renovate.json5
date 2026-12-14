@@ -115,6 +115,11 @@
 
   "packageRules": [
     {
+      "description": "POL-0086 release-age policy (infra/09-platform-ops/renovate/release-age-policy.json): every major waits 14 days from its upstream release; vulnerability alerts keep Renovate's built-in bypass and are not matched here",
+      "matchUpdateTypes": ["major"],
+      "minimumReleaseAge": "14 days"
+    },
+    {
       "description": "The HOME GPU is a GTX 1060 (Pascal, compute 6.1), which CUDA 13 no longer supports; hold the base image on 12.x.",
       "matchPackageNames": ["nvidia/cuda"],
       "allowedVersions": "/^12\\./"

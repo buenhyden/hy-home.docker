@@ -1,7 +1,10 @@
-"""Release-age gate for manual update rounds (POL-0086-R44, R59, Q12 exception).
+"""Release-age gate for manual update rounds (POL-0086-R44, R59, R61, R62).
 
-PASS only proves the 168 h age rule or one valid exact-target security
-exception. Compatibility, backup, restore and apply approval stay separate.
+The wait comes from ``infra/09-platform-ops/renovate/release-age-policy.json``:
+patch, minor and digest 7 days, major 14, a verified security fix 0 (the exact
+exception record), and an explicit trusted entry 1 to 3 days. The wait counts
+from the upstream release timestamp only. PASS proves that wait and nothing
+else: compatibility, backup, restore and apply approval stay separate.
 """
 
 from __future__ import annotations
@@ -13,9 +16,38 @@ import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-SOAK = timedelta(hours=168)
-DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+ROOT = Path(__file__).resolve().parents[3]
+POLICY_PATH = ROOT / "infra/09-platform-ops/renovate/release-age-policy.json"
+IDENTITY = re.compile(r"sha256:[0-9a-f]{64}|[0-9a-f]{40}")
+UPDATE_TYPES = ("patch", "minor", "major", "digest")
 STILL_REQUIRED = ["compatibility", "backup and restore", "apply approval"]
+APPROVED = {
+    "patch_days": 7,
+    "minor_days": 7,
+    "digest_days": 7,
+    "security_days": 0,
+    "trusted_default_days": 2,
+    "trusted_allowed_days": [1, 2, 3],
+}
+POLICY_FIELDS = {
+    "schema_version",
+    "authority",
+    "consumers",
+    "major_days",
+    "trusted_entries",
+    *APPROVED,
+}
+TRUSTED_FIELDS = {
+    "id",
+    "ecosystem",
+    "package",
+    "source",
+    "update_types",
+    "days",
+    "owner",
+    "reason",
+    "expires_at",
+}
 EXCEPTION_FIELDS = (
     "exception_id",
     "service",
@@ -37,6 +69,55 @@ def _time(value: object) -> datetime:
     if parsed.tzinfo is None:
         raise ValueError("timezone")
     return parsed
+
+
+def _text(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _trusted(row: object, allowed: list[int]) -> dict:
+    if not isinstance(row, dict) or set(row) != TRUSTED_FIELDS:
+        raise ValueError("trusted entry fields")
+    if not all(_text(row[key]) for key in ("id", "ecosystem", "reason")):
+        raise ValueError("trusted entry identity")
+    package = row["package"]
+    if (
+        not _text(package)
+        or any(c in package for c in "*?![]")
+        or package.startswith("/")
+    ):
+        raise ValueError("trusted package must be one exact name")
+    if not _text(row["source"]) or not row["source"].startswith("https://"):
+        raise ValueError("trusted source")
+    types = row["update_types"]
+    if not isinstance(types, list) or not types or not set(types) <= {"patch", "minor"}:
+        raise ValueError("trusted entries cover patch and minor only")
+    if row["days"] is not None and row["days"] not in allowed:
+        raise ValueError("trusted days outside the allowed range")
+    if not _text(row["owner"]) or not row["owner"].startswith("@"):
+        raise ValueError("trusted owner")
+    _time(row["expires_at"])
+    return row
+
+
+def load_policy(data: object) -> dict:
+    """Validate the typed policy; raise ValueError on any drift from POL-0086."""
+    if not isinstance(data, dict) or set(data) != POLICY_FIELDS:
+        raise ValueError("policy fields")
+    for key, value in APPROVED.items():
+        if data[key] != value:
+            raise ValueError(f"{key} differs from the approved policy")
+    if not isinstance(data["major_days"], int) or data["major_days"] < 14:
+        raise ValueError("major_days must be at least 14")
+    if not isinstance(data["trusted_entries"], list):
+        raise ValueError("trusted_entries")
+    ids = [
+        _trusted(row, data["trusted_allowed_days"])["id"]
+        for row in data["trusted_entries"]
+    ]
+    if len(ids) != len(set(ids)):
+        raise ValueError("duplicate trusted entry")
+    return data
 
 
 def _result(result: str, reason: str, **extra) -> dict:
@@ -71,35 +152,155 @@ def _exception(candidate: dict, row: dict, now: datetime, eligible: str) -> dict
         "PASS",
         "security_exception",
         via="exception",
+        classification="security",
+        wait_days=0,
         exception_id=row["exception_id"],
         eligible_after=eligible,
         still_required=STILL_REQUIRED,
     )
 
 
-def decide(candidate: dict, now: datetime, exception: dict | None = None) -> dict:
-    """Return PASS, WAIT or REFUSED for one service target at ``now``."""
-    if not DIGEST.fullmatch(str(candidate.get("digest", ""))):
+def _wait(
+    candidate: dict, kind: str, policy: dict, now: datetime
+) -> tuple[str, int, str | None]:
+    if kind == "major":
+        return "major", policy["major_days"], None
+    if kind == "digest":
+        return "digest", policy["digest_days"], None
+    for row in policy["trusted_entries"]:
+        if (
+            row["ecosystem"] == candidate.get("ecosystem")
+            and row["package"] == candidate.get("package")
+            and kind in row["update_types"]
+            and now < _time(row["expires_at"])
+        ):
+            return "trusted", row["days"] or policy["trusted_default_days"], row["id"]
+    return kind, policy[f"{kind}_days"], None
+
+
+def decide(
+    candidate: dict,
+    now: datetime,
+    exception: dict | None = None,
+    policy: dict | None = None,
+) -> dict:
+    """Return PASS, WAIT or REFUSED for one target at ``now``.
+
+    Labels, author names and free text on the candidate are never read.
+    """
+    if policy is None:
+        policy = load_policy(json.loads(POLICY_PATH.read_text(encoding="utf-8")))
+    if not IDENTITY.fullmatch(str(candidate.get("digest", ""))):
         return _result("REFUSED", "invalid_candidate")
+    kind = candidate.get("update_type")
+    if kind not in UPDATE_TYPES:
+        return _result("REFUSED", "unclassified_update")
     try:
         published = _time(candidate.get("published_at"))
     except (ValueError, TypeError):
         # POL-0086-R19: without a release timestamp no age is claimed.
-        return _result("REFUSED", "no_release_timestamp")
-    eligible = (published + SOAK).isoformat()
-    if now >= published + SOAK:
-        return _result("PASS", "soak_elapsed", via="soak", eligible_after=eligible)
+        return _result("REFUSED", "no_release_timestamp", timestamp_status="unverified")
+    if published > now:
+        return _result(
+            "REFUSED", "future_release_timestamp", timestamp_status="unverified"
+        )
+    previous = candidate.get("previous")
+    same_tag = isinstance(previous, dict) and previous.get("target") == candidate.get(
+        "target"
+    )
+    if kind == "digest" or same_tag:
+        if (
+            not same_tag
+            or kind != "digest"
+            or previous.get("digest") == candidate["digest"]
+        ):
+            return _result("REFUSED", "artifact_identity_changed")
+        try:
+            reused = published <= _time(previous.get("published_at"))
+        except (ValueError, TypeError):
+            reused = False
+        if reused:
+            # A new digest or commit under the same tag never inherits the
+            # old artifact's age.
+            return _result(
+                "REFUSED", "reused_release_timestamp", timestamp_status="unverified"
+            )
+    classification, days, trusted = _wait(candidate, kind, policy, now)
+    eligible = (published + timedelta(days=days)).isoformat()
+    detail = {
+        "classification": classification,
+        "wait_days": days,
+        "timestamp_status": "verified",
+        "eligible_after": eligible,
+    }
+    if trusted:
+        detail["trusted"] = trusted
+    if now >= published + timedelta(days=days):
+        return _result("PASS", "soak_elapsed", via="soak", **detail)
     if exception is None:
-        return _result("WAIT", "soak_not_elapsed", eligible_after=eligible)
+        return _result("WAIT", "soak_not_elapsed", **detail)
     return _exception(candidate, exception, now, eligible)
+
+
+def _age(days: int) -> str:
+    return f"{days} day" if days == 1 else f"{days} days"
+
+
+def _matchers(rule: dict) -> dict:
+    return {k: v for k, v in rule.items() if k.startswith("match")}
+
+
+def renovate_findings(policy: dict, renovate: dict) -> list[str]:
+    """Compare the Renovate repository config with the policy it projects."""
+    findings = []
+    if renovate.get("minimumReleaseAge") != _age(policy["minor_days"]):
+        findings.append("base minimumReleaseAge differs from patch/minor days")
+    if renovate.get("automerge") is True:
+        findings.append("global automerge is on")
+    alerts = renovate.get("vulnerabilityAlerts")
+    if not isinstance(alerts, dict) or alerts.get("automerge") is not False:
+        findings.append("vulnerability alerts must keep automerge off")
+    elif "minimumReleaseAge" in alerts or "minimumReleaseAgeBuffer" in alerts:
+        findings.append("vulnerability alerts must keep Renovate's built-in bypass")
+    rules = renovate.get("packageRules") or []
+    if any(rule.get("automerge") is True for rule in rules):
+        findings.append("a packageRule enables automerge")
+    aged = [rule for rule in rules if "minimumReleaseAge" in rule]
+    major = {"matchUpdateTypes": ["major"]}
+    expected = [(major, _age(policy["major_days"]))] + [
+        (
+            {
+                "matchDatasources": [row["ecosystem"]],
+                "matchPackageNames": [row["package"]],
+                "matchSourceUrls": [row["source"]],
+                "matchUpdateTypes": row["update_types"],
+            },
+            _age(row["days"] or policy["trusted_default_days"]),
+        )
+        for row in policy["trusted_entries"]
+    ]
+    actual = [(_matchers(rule), rule["minimumReleaseAge"]) for rule in aged]
+    for item in expected:
+        if item not in actual:
+            findings.append(f"missing release-age rule {item}")
+    for item in actual:
+        if item not in expected:
+            findings.append(f"release-age rule not in the policy {item}")
+    return findings
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--candidate", type=Path, required=True)
     parser.add_argument("--exception", type=Path)
+    parser.add_argument("--policy", type=Path, default=POLICY_PATH)
     parser.add_argument("--now", help="ISO time with zone; default is now")
     args = parser.parse_args(argv)
+    try:
+        policy = load_policy(json.loads(args.policy.read_text(encoding="utf-8")))
+    except (ValueError, OSError) as error:
+        print(json.dumps(_result("REFUSED", "invalid_policy", detail=str(error))))
+        return 2
     candidate = json.loads(args.candidate.read_text(encoding="utf-8"))
     exception = (
         json.loads(args.exception.read_text(encoding="utf-8"))
@@ -107,7 +308,7 @@ def main(argv: list[str] | None = None) -> int:
         else None
     )
     now = _time(args.now) if args.now else datetime.now(UTC)
-    result = decide(candidate, now, exception)
+    result = decide(candidate, now, exception, policy)
     print(json.dumps(result, sort_keys=True))
     return {"PASS": 0, "WAIT": 1}.get(result["result"], 2)
 
