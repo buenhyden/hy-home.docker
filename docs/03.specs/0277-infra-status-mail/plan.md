@@ -1,6 +1,6 @@
 ---
 title: 'Daily Infrastructure Status Mail Plan'
-version: 0.2.0
+version: 0.3.0
 type: sdlc/plan
 status: draft
 owner: '@buenhyden'
@@ -53,7 +53,10 @@ Delivers [SPEC-0277](spec.md): the owner receives one status mail a day for GitH
 - Fact: PR #1686 merged as `0e934ad` on 2026-12-14 with D-01 to D-06 at their defaults; W1, W2 and W3 are done, W4 and W5 remain.
 - Rule: change the workflow only in `generate_flow.py` and regenerate with `python3 infra/07-workflow/n8n/workloads/infra-status-mail/generate_flow.py`; never edit `infra-status-mail.json` by hand.
 - Rule: check a change with `python3 -m unittest tests.validation.test_n8n_infra_status_mail tests.lib.gate.test_github_workflow_contract`; `HYHOME_INTEGRATION=1` with Docker adds the SQL class.
-- Rule: an agent stops before W4 and W5 and asks the owner. It never creates or stores a token, runs SQL on HOME, imports or binds credentials in n8n, or activates the workflow; it only records the owner's reported results as E05 and E06.
+- Authority: on 2026-12-14 the owner chose to run W4 and W5 in a Claude Code session on HOME, step by step, with the owner's approval in that session.
+- Rule: in W4 and W5 an agent shows the exact command for one step, waits for the owner's approval of that step in the session, runs only that step and reports its output before the next. An approval covers one step. Without the owner in the session, the agent stops before W4.
+- Rule: the owner creates the GitHub token and enters it in the n8n credential `github-status-read`. An agent never asks for, prints, stores or commits a token value.
+- Rule: an agent records each step's result in TSK-0001 (Execution Log, E05, E06) and lands the record through a pull request; it changes AC-0004 and AC-0005 decisions only on the owner's word.
 
 #### Dependencies
 
@@ -74,12 +77,23 @@ TSK-0046 E91 (ledger) and E96 (this workflow's first record); REQ-0007 and REQ-0
 | W1 | Generator, inactive workflow, `register.sql` and README | None | TSK-0001 | `infra/07-workflow/n8n/workloads/infra-status-mail/`, workloads README | AC-0001, AC-0002 | C-01, C-02 |
 | W2 | Tests and CI contract entries, hosted CI green | W1 | TSK-0001 | `tests/validation/test_n8n_infra_status_mail.py`, `.github/workflow-contract.yml`, the contract test, `test_p03_runner_consumers.py` | AC-0003 | C-03 |
 | W3 | Owner settled D-01 to D-06 (defaults, 2026-12-14); changes, if any, go back through W1 and W2 | W2 | TSK-0001 | This package | AC-0001, AC-0002, AC-0003 | C-01, C-02, C-03 |
-| W4 | Owner only, agent stops and asks. Owner merged PR #1686 (`0e934ad`) and applies: `register.sql`, credential `github-status-read`, import, bind credentials, one manual run | W3 | TSK-0001 | HOME runtime | AC-0004 | C-04 |
-| W5 | Owner only, agent stops and asks. Owner activates the workflow and confirms the next 07:10 mail | W4 | TSK-0001 | HOME runtime | AC-0005 | C-05 |
+| W4 | Agent with the owner's approval per step (Apply Sequence below); the token step is the owner's. PR #1686 merged (`0e934ad`); apply: `register.sql`, credential `github-status-read`, import, bind credentials, one manual run | W3 | TSK-0001 | HOME runtime | AC-0004 | C-04 |
+| W5 | Agent with the owner's approval; activates the workflow and confirms the next 07:10 mail | W4 | TSK-0001 | HOME runtime | AC-0005 | C-05 |
 
 ##### Dependency Edges
 
 W1, W2, W3, W4, W5 in order. Rollback before W5 is not importing the workflow; after W5 it is deactivating the workflow. Requests already in the ledger expire at 23:59 KST the same day.
+
+Apply Sequence for W4 and W5, one approval per step:
+
+1. Identify the PostgreSQL container, the ledger database and the role that owns the `general_mail` schema; ask the owner where they are not found.
+2. Run `SELECT recipient_ref, enabled FROM general_mail.recipient;`. If `owner` is missing or disabled, stop: the owner decides the reference, and a change goes back through W1 and W2.
+3. Run `infra/07-workflow/n8n/workloads/infra-status-mail/register.sql` as that role; a second run changes nothing.
+4. The owner creates a fine-grained PAT (Metadata, Issues and Pull requests read) and saves it as the n8n Header Auth credential `github-status-read` (`Authorization: Bearer <PAT>`).
+5. Import `infra-status-mail.json` with `active:false`; bind `github-status-read` to `GitHub Repos` and `GitHub Open PRs`, and the `n8n-ops` Postgres credential to `Submit Mail`.
+6. Run the workflow once from the editor. Pass: `Submit Mail` answers `accepted`, the `general_mail.request` row `infra-status:<KST date>` reaches `sent` after the next `General Mail: Send` run, and the mail arrives. Record E05, then delete the editor execution record with the owner's approval.
+7. Any source shown as a collection failure is investigated and reported; no fix may cut a Docker service (owner rule, 2026-12-14).
+8. Activate the workflow (W5). After the next 07:10 KST run, check the row and the inbox and record E06.
 
 #### Verification Plan
 
