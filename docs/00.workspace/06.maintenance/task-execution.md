@@ -125,14 +125,26 @@ pointer, a moved HEAD, a change outside ownership or an owned link settles to
 cancelled child settles to `failed` or `cancelled` and is never integrated.
 `claim` records the absolute Git and common directories outside the work tree;
 `settle` and `integrate` run Git through them, never through a `.git` pointer a
-child could rewrite. A settled sibling's paths are accepted only while they
-still match its output digest, and `integrate` recomputes every digest before
-and after its checks and fails on a mismatch. A verification token (`HY_HOME_VERIFY_TOKEN`) is cutover control:
+child could rewrite. Before any Git command they compare the Git control files
+with the claim snapshot and reject a change without running Git, and they
+compare them again after Git returns. Git runs with `core.fsmonitor=false` and
+`core.hooksPath=/dev/null`; a configured filter driver
+(`filter.*.process|clean|smudge`) or `include`/`includeIf` entry is refused,
+also at `claim`. Changes are computed against HEAD with a private index read
+outside the repository, and each path's entry and flag in the real index are
+part of its digest, so assume-unchanged or skip-worktree hides nothing. A
+settled sibling's paths are accepted only while they still match its output
+digest. `integrate` runs one gate (control files, HEAD, unsettled changes and
+output digests) before its checks and again after them, and fails on any path
+or control change between the two. A native child already runs as the same
+user as the parent, so these checks protect the integrity of the dispatch
+verdict; they are not a privilege boundary. A verification token (`HY_HOME_VERIFY_TOKEN`) is cutover control:
 native work refuses it with `VERIFY_TOKEN_NOT_DELEGABLE` and never puts it in an
 envelope. The child id is the one the provider reported, never one
 a script invents. The claim snapshot covers changed, untracked and ignored
 files with their index state and mode, plus the `.git` entry, the common
-`config`, `info/exclude` and `hooks` and the worktree's `config.worktree`; a
+`config`, `info/exclude`, `info/attributes`, `info/sparse-checkout` and `hooks`
+and the worktree's `commondir`, `gitdir` and `config.worktree`; a
 change is accepted only under the unit's own paths, a running sibling's owned
 paths or the exact paths a settled sibling recorded, and an owned symlink is
 refused. Changes inside an ignored or nested-repository directory are not seen.

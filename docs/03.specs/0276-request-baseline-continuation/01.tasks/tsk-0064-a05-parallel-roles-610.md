@@ -1,6 +1,6 @@
 ---
 title: "A05 Parallel Roles Task for Package 6.1.0"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -72,6 +72,8 @@ A native unit must name `native.provider` in `claude`, `codex` or `antigravity` 
 
 A security review of the first dispatch commit found three issues, fixed with counterexample tests that fail on that commit. Git directory: `claim` records the absolute Git and common directories and the `.git` entry in the claim record outside the work tree; `settle` and `integrate` run Git with explicit `--git-dir`/`--work-tree` from it, derive the memory root from the recorded common directory, and reject a changed `.git` pointer; `config.worktree` and the common `info/exclude` are digested control files. Outcome: the lease, HEAD, ownership, link and pointer checks run for every reported outcome, a violation settles to `rejected` with a `violations` field and a non-zero exit, and `verification` lists only checks that passed. Digest: a settled sibling's paths are exempt only while they match its recorded digest, settle compares again after its checks, and `integrate` recomputes every succeeded digest before and after its checks and fails on a mismatch.
 
+A second review found three more issues, fixed with counterexample tests. Index flags: changes are computed against HEAD with a private index read outside the repository, each path's real index entry and flag is part of its digest, and the worktree's `commondir` and `gitdir` and the common `info/attributes` and `info/sparse-checkout` are control files. Executing config: settle and integrate compare the control files with the claim snapshot before running any Git command and again after it, Git runs with `core.fsmonitor=false` and `core.hooksPath=/dev/null`, and filter drivers and includes are refused, also at claim. Gate parity: one integration gate runs before and after the checks and fails on any path or control change between them. A native child runs as the same user as the parent, so these checks protect the integrity of the verdict, not a privilege boundary.
+
 ##### Blockers and Decisions
 
 - Antigravity native parallel (one parent, two overlapping children, parent integration) needs the owner's subscription session and is `NOT_RUN`. Owner-run procedure: in one Antigravity parent session on this branch's worktree, write a two-unit native plan (`provider: antigravity`, disjoint `owned_paths`), run `work_dispatch.py claim` for both units, start both children with `invoke_subagent` passing each envelope, observe both running at once in the native UI or session, `settle` each with the conversation id `invoke_subagent` returned, run `integrate`, and record the times, child ids and report; then delete the plan and the run records.
@@ -89,6 +91,8 @@ A security review of the first dispatch commit found three issues, fixed with co
 | E04 | AC-0074 | W73 | review | Rendered `.agents/agents/*.md` | renderer output | inspection of frontmatter keys | 0 | PASS | 14 files with `name`, `description`, `tools`, `model: "inherit"` only; no `kind`, `max_turns` or `timeout_mins` | true | - |
 | E06 | AC-0074 | W73 | automated | Synthetic repositories, linked worktrees and settled results | unittest | `unittest tests.validation.test_work_dispatch` (7 security counterexamples) before the fix | 1 | FAIL | RED: rewritten `.git` pointer, `config.worktree`, `info/exclude`, a violation hidden by a failed or cancelled outcome (exit 0), a sibling result rewritten after its settle, a result rewritten before integrate and a check that rewrote a result were all accepted (8 failures, 1 error) | true | - |
 | E07 | AC-0074 | W73 | automated | Same | unittest, ruff, script manifest, agent governance contract, renderer, document metadata, markdownlint | `unittest tests.validation.test_work_dispatch` (64); every `tests/lib/ops` and `tests/lib/hooks` module, `test_agent_governance_ci_routing`, `test_validator_entrypoints`, `test_surface_ownership`; `ruff format --check`, `ruff check`; `check-script-manifest.py`; `check-agent-governance-contract.py`; `provider_surface_renderer.py --check`; `check-document-metadata.py --mode check-changed --base-ref origin/main`; `markdownlint-cli2` on changed docs | 0 | PASS | GREEN: 1258 tests OK (1 skip), lint clean, manifest PASS, contract 0 failures, renderer drift 0, 0 metadata violations, 0 markdownlint errors; Git runs through the recorded directories (a claim record without them is refused) and the pointer, worktree config and exclude are control files; every check runs for every outcome with `violations` and only passed checks in `verification`; digests are rechecked in settle and before and after integration checks | true | - |
+| E08 | AC-0074 | W73 | automated | Synthetic repositories and linked worktrees | unittest | `unittest tests.validation.test_work_dispatch` (5 second-review counterexamples) before the fix | 1 | FAIL | RED: 10 of 11 subtests failed: assume-unchanged and skip-worktree hid an outside change; `commondir`, `gitdir`, `info/attributes` and `info/sparse-checkout` changes were accepted; a child-set `core.fsmonitor` command ran during settle; a configured filter driver was claimed; an integration check writing an unsettled path or `info/exclude` passed. The filter-driver settle subtest did not trigger on the earlier code, so the fsmonitor subtest carries that RED | true | - |
+| E09 | AC-0074 | W73 | automated | Same | unittest, ruff, script manifest, agent governance contract, renderer, document metadata, markdownlint | as E07, with `test_work_dispatch` (69) | 0 | PASS | GREEN: 1263 tests OK (1 skip), lint clean, manifest PASS, contract 0 failures, renderer drift 0, 0 metadata violations, 0 markdownlint errors; control files compared before any Git command and again after it; Git with fsmonitor and hooks off, filter and include config refused; changes against a private index read from HEAD with real index entries and flags in each path's digest; one integration gate before and after the checks | true | - |
 | E05 | AC-0074 | W73 | observation | Owner subscription session | Antigravity parent `invoke_subagent` | owner-run procedure under Blockers and Decisions | - | NOT_RUN | Needs the owner's Antigravity session; static role files are not this observation | true | - |
 
 ##### Resolution Links
@@ -101,7 +105,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0074 | accept | pending | E01,E02,E03,E04,E05,E06,E07 | #remaining-conditions | - | @buenhyden | - |
+| AC-0074 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

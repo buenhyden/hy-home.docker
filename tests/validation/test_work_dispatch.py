@@ -1138,6 +1138,85 @@ class NativeGenerationTests(unittest.TestCase):
         self.assertEqual("failed", report["status"], report)
         self.assertIn("digest", report["integration"]["reason"])
 
+    # Second security review: index flags, executing config and gate parity.
+    def test_index_flags_cannot_hide_an_outside_change(self) -> None:
+        for flag in ("--assume-unchanged", "--skip-worktree"):
+            with self.subTest(flag=flag):
+                plan = self.plan()
+                plan["task"] = flag
+                dispatch.claim(self.repo, self.state, plan, "a")
+                git(self.repo, "update-index", flag, "base.txt")
+                (self.repo / "base.txt").write_text("hidden change\n")
+                result = dispatch.settle(self.repo, self.state, plan, "a", "c")
+                self.assertEqual("rejected", result["status"], result)
+                self.assertIn("base.txt", result["reason"])
+                git(self.repo, "update-index", flag.replace("--", "--no-"), "base.txt")
+                git(self.repo, "checkout", "--", "base.txt")
+
+    def test_worktree_links_attributes_and_sparse_rules_are_controls(self) -> None:
+        tree = self.linked("feature", "-b", "feature")
+        gitdir = Path(git(tree, "rev-parse", "--absolute-git-dir").strip())
+        info = self.repo / ".git" / "info"
+        for target in (gitdir / "commondir", gitdir / "gitdir",
+                       info / "attributes", info / "sparse-checkout"):  # fmt: skip
+            with self.subTest(target=target.name):
+                original = target.read_text() if target.exists() else None
+                plan = self.plan()
+                plan["task"] = target.name
+                dispatch.claim(tree, self.state, plan, "a")
+                target.write_text((original or "") + "\n")
+                try:
+                    result = dispatch.settle(tree, self.state, plan, "a", "c")
+                finally:
+                    if original is None:
+                        target.unlink()
+                    else:
+                        target.write_text(original)
+                self.assertEqual("rejected", result["status"], result)
+                self.assertIn("Git control", result["reason"])
+
+    def test_executing_git_config_never_runs_before_validation(self) -> None:
+        marker = self.state.parent / "ran"
+        settings = {
+            "filter": ("filter.evil.clean", f"touch {marker}; cat"),
+            "fsmonitor": ("core.fsmonitor", f"touch {marker}; false"),
+        }
+        for name, (key, value) in settings.items():
+            with self.subTest(setting=name):
+                plan = self.plan()
+                plan["task"] = name
+                dispatch.claim(self.repo, self.state, plan, "a")
+                git(self.repo, "config", key, value)
+                (self.repo / ".gitattributes").write_text("* filter=evil\n")
+                (self.repo / "base.txt").write_text("touched\n")
+                result = dispatch.settle(self.repo, self.state, plan, "a", "c")
+                self.assertEqual("rejected", result["status"], result)
+                self.assertFalse(marker.exists(), "Git ran a child-set command")
+                git(self.repo, "config", "--unset", key)
+                (self.repo / ".gitattributes").unlink()
+                git(self.repo, "checkout", "--", "base.txt")
+
+    def test_a_configured_filter_driver_claims_nothing(self) -> None:
+        git(self.repo, "config", "filter.lfs.process", "git-lfs filter-process")
+        with self.assertRaisesRegex(dispatch.PlanError, "filter"):
+            dispatch.claim(self.repo, self.state, self.plan(), "a")
+
+    def test_integration_checks_cannot_change_any_path_or_control(self) -> None:
+        for name, script in (("path", "echo x > stray.txt"),
+                             ("control", "echo y >> .git/info/exclude")):  # fmt: skip
+            with self.subTest(change=name):
+                plan = self.plan()
+                plan["task"] = name
+                plan["integration_checks"] = [["sh", "-c", script]]
+                for uid in ("a", "b"):
+                    dispatch.claim(self.repo, self.state, plan, uid)
+                    (self.repo / f"{uid}.txt").write_text(uid)
+                    dispatch.settle(self.repo, self.state, plan, uid, "c-" + uid)
+                report = dispatch.integrate_native(self.repo, self.state, plan)
+                self.assertEqual("failed", report["status"], report)
+                for leftover in ("a.txt", "b.txt", "stray.txt"):
+                    (self.repo / leftover).unlink(missing_ok=True)
+
 
 class RunLifetimeTests(unittest.TestCase):
     def test_worker_text_expires_at_30_days_and_the_run_at_90(self) -> None:

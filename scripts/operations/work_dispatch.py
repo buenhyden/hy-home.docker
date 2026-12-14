@@ -42,6 +42,7 @@ import sqlite3
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 from pathlib import Path
@@ -635,11 +636,12 @@ OUTCOMES = {"completed": None, "failed": "failed", "cancelled": "cancelled"}
 
 
 def _git_context(repo: Path) -> dict:
-    """The Git and common directories of a work tree, and its `.git` entry.
+    """The Git and common directories of a work tree.
 
     Taken at claim, before any child runs, and kept in the claim record
     outside the work tree: later steps run Git through these recorded
-    directories, never through a `.git` pointer a child could rewrite.
+    directories, never through a `.git` pointer a child could rewrite; the
+    pointer itself is a digested control file.
     """
 
     def ask(*args: str) -> str:
@@ -648,7 +650,6 @@ def _git_context(repo: Path) -> dict:
     return {
         "git_dir": ask("--absolute-git-dir"),
         "common_dir": ask("--path-format=absolute", "--git-common-dir"),
-        "dotgit": _digest(repo / ".git"),
     }
 
 
@@ -747,31 +748,103 @@ def _digest(target: Path) -> str:
     return f"{info.st_mode:o}:" + hashlib.sha256(target.read_bytes()).hexdigest()
 
 
-def _dirty(repo: Path, context: dict) -> tuple[str, dict[str, str]]:
-    """HEAD and the index state, mode and content of every changed, untracked or
-    ignored file, plus the Git control files that change what Git reports.
+class GitControlChanged(Exception):
+    """A Git control file differs from the claim; Git was not run on it."""
 
-    Git runs through the recorded directories; the work tree's `.git` entry
-    itself is a control file, so a rewritten pointer is a change.
+
+# Config that makes Git run a command or read a file the child can write.
+UNSAFE_CONFIG = r"^(filter\..*\.(process|clean|smudge)|include\.path|includeif\..*)$"
+
+
+def _controls(repo: Path, context: dict) -> dict[str, str]:
+    """Digests of the files that steer Git, read without running Git."""
+    gitdir, common = Path(context["git_dir"]), Path(context["common_dir"])
+    files = {
+        ".git": repo / ".git",
+        ".git/commondir": gitdir / "commondir",
+        ".git/gitdir": gitdir / "gitdir",
+        ".git/config.worktree": gitdir / "config.worktree",
+        ".git/config": common / "config",
+        ".git/info/exclude": common / "info" / "exclude",
+        ".git/info/attributes": common / "info" / "attributes",
+        ".git/info/sparse-checkout": common / "info" / "sparse-checkout",
+    }
+    for hook in sorted((common / "hooks").glob("*")):
+        files[".git/hooks/" + hook.name] = hook
+    return {name: _digest(path) for name, path in files.items()}
+
+
+def _is_control(name: str) -> bool:
+    return name == ".git" or name.startswith(".git/")
+
+
+def _dirty(repo: Path, context: dict, expected: dict | None = None):
+    """HEAD and the state of every changed, untracked or ignored file, plus the
+    Git control files.
+
+    With `expected` (a claim snapshot) the control files are compared first and
+    a mismatch raises GitControlChanged before any Git command runs. Git then
+    runs through the recorded directories with fsmonitor and hooks off, after
+    refusing filter drivers and includes, and compares the work tree with a
+    private index read from HEAD, so assume-unchanged and skip-worktree flags in
+    the child-writable index hide nothing; each path's real index entry and
+    flag are part of its digest. The control files are compared again after.
+    ponytail: a native child runs as the same user, so this protects the
+    integrity of the verdict, not a privilege boundary.
     """
-    gitdir, common = context["git_dir"], Path(context["common_dir"])
-    head = _wt(gitdir, repo, "rev-parse", "HEAD").decode().strip()
-    raw = _wt(gitdir, repo, "status", "--porcelain=v1", "-z",
-              "--untracked-files=all", "--ignored=matching", "--no-renames")  # fmt: skip
+    controls = _controls(repo, context)
+    if expected is not None:
+        before = {k: v for k, v in expected.items() if _is_control(k)}
+        moved = _changes(before, controls)
+        if moved:
+            pointer = "Git directory pointer changed; " if ".git" in moved else ""
+            raise GitControlChanged(
+                pointer + "Git control changed: " + ", ".join(moved)
+            )
+    gitdir = context["git_dir"]
+    safe = ("-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null")
+    unsafe = subprocess.run(
+        ["git", f"--git-dir={gitdir}", *safe, "config", "--get-regexp",
+         UNSAFE_CONFIG], capture_output=True, check=False,
+    )  # fmt: skip
+    if unsafe.returncode == 0:
+        names = sorted(
+            {line.split()[0] for line in unsafe.stdout.decode().splitlines()}
+        )
+        raise PlanError("Git filter or include config is refused: " + ", ".join(names))
+    head = _wt(gitdir, repo, *safe, "rev-parse", "HEAD").decode().strip()
+    staged = {}
+    for entry in filter(None, _wt(gitdir, repo, *safe, "ls-files", "-s", "-v", "-z")
+                        .split(b"\0")):  # fmt: skip
+        meta, path = entry.split(b"\t", 1)
+        staged[os.fsdecode(path)] = os.fsdecode(meta)
+    committed = {}
+    for entry in filter(None, _wt(gitdir, repo, *safe, "ls-tree", "-r", "-z", head)
+                        .split(b"\0")):  # fmt: skip
+        meta, path = entry.split(b"\t", 1)
+        mode, _, blob = os.fsdecode(meta).split()
+        committed[os.fsdecode(path)] = f"H {mode} {blob} 0"
+    with tempfile.TemporaryDirectory() as private:
+        index = dict(os.environ, GIT_INDEX_FILE=str(Path(private) / "index"))
+        git = ["git", f"--git-dir={gitdir}", f"--work-tree={repo}", *safe]
+        subprocess.run([*git, "read-tree", head], env=index, check=True,
+                       capture_output=True)  # fmt: skip
+        raw = subprocess.run(
+            [*git, "status", "--porcelain=v1", "-z", "--untracked-files=all",
+             "--ignored=matching", "--no-renames"], env=index, check=True,
+            capture_output=True, cwd=repo,
+        ).stdout  # fmt: skip
     digests = {}
     for entry in filter(None, raw.split(b"\0")):
         path = os.fsdecode(entry[3:]).rstrip("/")
         digests[path] = os.fsdecode(entry[:2]) + ":" + _digest(repo / path)
-    controls = {
-        ".git": repo / ".git",
-        ".git/config.worktree": Path(gitdir) / "config.worktree",
-        ".git/info/exclude": common / "info" / "exclude",
-        ".git/config": common / "config",
-    }
-    for hook in sorted((common / "hooks").glob("*")):
-        controls[".git/hooks/" + hook.name] = hook
-    for name, control in controls.items():
-        digests[name] = _digest(control)
+    for path in set(staged) | set(committed):
+        if staged.get(path) != committed.get(path):
+            digests[path] = (digests.get(path, "clean:" + _digest(repo / path))
+                             + "|index:" + str(staged.get(path)))  # fmt: skip
+    if _controls(repo, context) != controls:
+        raise GitControlChanged("Git control changed while Git ran")
+    digests.update(controls)
     return head, digests
 
 
@@ -789,6 +862,29 @@ def _drifted(records, now: dict) -> list[str]:
     """Succeeded units whose settled paths no longer match their digest."""
     return [r["id"] for r in records if r["status"] == "succeeded"
             and _output_digest(now, r.get("changed", [])) != r.get("output_digest")]  # fmt: skip
+
+
+def _gate(repo: Path, records: list, claimed: list) -> tuple:
+    """The integration gate, run before and after the checks: (problem, seen).
+
+    Every change since the first claim must belong to a settled unit, so
+    nothing written after or between settles slips through.
+    """
+    first = min(claimed, key=lambda r: r["claimed"])
+    try:
+        head, now = _dirty(repo, _context(first), first["snapshot"])
+    except GitControlChanged as error:
+        return str(error), None
+    settled = {p for r in records for p in r.get("changed", [])}
+    stray = [p for p in _changes(first["snapshot"], now) if p not in settled]
+    drifted = _drifted(records, now)
+    if head != first["head"]:
+        return "HEAD moved during the run", now
+    if stray:
+        return "unsettled change: " + ", ".join(stray), now
+    if drifted:
+        return "output digest changed: " + ", ".join(drifted), now
+    return None, now
 
 
 def claim(repo: Path, state: Path, plan: dict, uid: str) -> dict:
@@ -865,7 +961,12 @@ def settle(
     context = _context(record)
     leases = Leases(state)
     valid = leases.valid(record["fence"], record["holder"])
-    head, now = _dirty(repo, context)
+    try:
+        head, now = _dirty(repo, context, record["snapshot"])
+        control = None
+    except GitControlChanged as error:
+        # Git was not trusted to run: nothing is credited to the unit.
+        head, now, control = None, dict(record["snapshot"]), str(error)
     changed = _changes(record["snapshot"], now)
     own = [posixpath.normpath(p) for p in unit.get("owned_paths", [])]
     # A running sibling accounts for its owned paths and a settled one for the
@@ -888,10 +989,8 @@ def settle(
     links = [p for p in mine if ":link:" in now.get(p, "")]
     # Every check runs whatever the child reported; a violation is never
     # hidden behind a reported failure or cancellation.
-    violations = []
-    if _digest(repo / ".git") != context["dotgit"]:
-        violations.append("Git directory pointer changed")
-    if head != record["head"]:
+    violations = [control] if control else []
+    if control is None and head != record["head"]:
         violations.append("HEAD moved while the child ran")
     if outside:
         violations.append("outside ownership: " + ", ".join(outside))
@@ -900,14 +999,19 @@ def settle(
     output_digest = _output_digest(now, mine)
     if not violations and valid and not OUTCOMES[outcome]:
         # Nothing may change between the checks and the reported success.
-        _, again = _dirty(repo, context)
-        if _output_digest(again, mine) != output_digest or _drifted(siblings, again):
-            violations.append("a result changed during settle")
+        try:
+            _, again = _dirty(repo, context, record["snapshot"])
+        except GitControlChanged as error:
+            violations.append(str(error))
+        else:
+            if (_output_digest(again, mine) != output_digest
+                    or _drifted(siblings, again)):  # fmt: skip
+                violations.append("a result changed during settle")
     passed = {
         "workspace generation": True,
-        "Git directory": "Git directory pointer changed" not in violations,
+        "Git control": control is None,
         "lease": valid,
-        "HEAD": head == record["head"],
+        "HEAD": control is None and head == record["head"],
         "ownership": not outside,
         "links": not links,
     }
@@ -973,27 +1077,9 @@ def integrate_native(repo: Path, state: Path, plan: dict) -> dict:
     if cancelled:
         integration = {"status": "cancelled", "reason": "cancel requested"}
     elif all(r["status"] == "succeeded" for r in records):
-        # Every change since the first claim must belong to a settled unit,
-        # so nothing written after or between settles slips through.
-        first = min(claimed, key=lambda r: r["claimed"])
-        context = _context(first)
-        head, now = _dirty(repo, context)
-        settled = {p for r in records for p in r.get("changed", [])}
-        stray = [p for p in _changes(first["snapshot"], now) if p not in settled]
-        drifted = _drifted(records, now)
-        moved = [r["id"] for r in claimed
-                 if _digest(repo / ".git") != _context(r)["dotgit"]]  # fmt: skip
-        if moved:
-            integration = {"status": "failed",
-                           "reason": "Git directory pointer changed"}  # fmt: skip
-        elif head != first["head"]:
-            integration = {"status": "failed", "reason": "HEAD moved during the run"}
-        elif stray:
-            integration = {"status": "failed",
-                           "reason": "unsettled change: " + ", ".join(stray)}  # fmt: skip
-        elif drifted:
-            integration = {"status": "failed", "reason": "output digest changed: "
-                           + ", ".join(drifted)}  # fmt: skip
+        problem, seen = _gate(repo, records, claimed)
+        if problem:
+            integration = {"status": "failed", "reason": problem}
         else:
             integration = {"status": "passed", "checks": []}
         timeout = float(plan.get("integration_timeout", DEFAULT_INTEGRATION_TIMEOUT))
@@ -1022,12 +1108,14 @@ def integrate_native(repo: Path, state: Path, plan: dict) -> dict:
             if code != 0:
                 integration["status"] = "failed"
         if integration["status"] == "passed":
-            # The checks must not have changed a settled result either.
-            _, after = _dirty(repo, context)
-            drifted = _drifted(records, after)
-            if drifted:
-                integration.update(status="failed", reason="output digest "
-                                   "changed: " + ", ".join(drifted))  # fmt: skip
+            # The same gate again: the checks may change no path or control.
+            problem, after = _gate(repo, records, claimed)
+            if not problem and after != seen:
+                problem = "changed during the checks: " + ", ".join(
+                    _changes(seen, after)
+                )
+            if problem:
+                integration.update(status="failed", reason=problem)
     status = {"passed": "succeeded", "cancelled": "cancelled"}
     report = {
         "run_id": "native-" + root.name,
