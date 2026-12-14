@@ -1,0 +1,687 @@
+{
+  "id": "InfraStatusMail1",
+  "name": "Infra Status: Daily Mail",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "10 7 * * *"
+            }
+          ]
+        }
+      },
+      "name": "Daily 07:10",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "daily-07-10"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.github.com/user/repos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            },
+            {
+              "name": "User-Agent",
+              "value": "hy-home-infra-status"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "affiliation",
+              "value": "owner"
+            },
+            {
+              "name": "per_page",
+              "value": "100"
+            },
+            {
+              "name": "sort",
+              "value": "pushed"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "name": "GitHub Repos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        200,
+        0
+      ],
+      "id": "github-repos",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.github.com/search/issues",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            },
+            {
+              "name": "User-Agent",
+              "value": "hy-home-infra-status"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "user:buenhyden is:pr is:open archived:false"
+            },
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "name": "GitHub Open PRs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        400,
+        0
+      ],
+      "id": "github-open-prs",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://prometheus:9090/api/v1/query",
+        "authentication": "none",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "count(time() - container_last_seen{name!=\"\"} < 300)"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "name": "Docker Running",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        600,
+        0
+      ],
+      "id": "docker-running",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://prometheus:9090/api/v1/query",
+        "authentication": "none",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "changes(container_start_time_seconds{name!=\"\"}[24h]) > 0"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "name": "Docker Restarts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "docker-restarts",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://prometheus:9090/api/v1/query",
+        "authentication": "none",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "up == 0"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "name": "Targets Down",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        0
+      ],
+      "id": "targets-down",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://prometheus:9090/api/v1/query",
+        "authentication": "none",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "kube_node_status_condition{cluster=\"k3d-hyhome\",condition=\"Ready\",status=\"true\"}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "name": "K8s Nodes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "k8s-nodes",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://prometheus:9090/api/v1/query",
+        "authentication": "none",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "sum by (phase) (kube_pod_status_phase{cluster=\"k3d-hyhome\"})"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "name": "K8s Pods",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1400,
+        0
+      ],
+      "id": "k8s-pods",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://prometheus:9090/api/v1/query",
+        "authentication": "none",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "increase(kube_pod_container_status_restarts_total{cluster=\"k3d-hyhome\"}[24h]) >= 1"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "name": "K8s Restarts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        0
+      ],
+      "id": "k8s-restarts",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://alertmanager:9093/api/v2/alerts",
+        "authentication": "none",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "active",
+              "value": "true"
+            },
+            {
+              "name": "silenced",
+              "value": "false"
+            },
+            {
+              "name": "inhibited",
+              "value": "false"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "name": "Alertmanager Alerts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1800,
+        0
+      ],
+      "id": "alertmanager-alerts",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://gatus:8080/api/v1/endpoints/statuses",
+        "authentication": "none",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": []
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "name": "Gatus Statuses",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        0
+      ],
+      "id": "gatus-statuses",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// One plain-text report. Every list is capped so the body stays far below the\n// ledger's 100,000-byte limit, and '{{' is broken up because the ledger's\n// template renderer refuses a variable that holds a placeholder.\nconst OWNER = 'buenhyden';\nconst CLUSTER = 'k3d-hyhome';\nconst CAP = 20;\nconst now = new Date();\nconst kst = new Date(now.getTime() + 9 * 3600e3);\nconst date = kst.toISOString().slice(0, 10);\nconst stamp = kst.toISOString().slice(0, 16).replace('T', ' ');\nconst failed = [];\nconst clean = (s) => String(s ?? '').replace(/\\{\\{/g, '{ {').replace(/[\\r\\n\\t]+/g, ' ').slice(0, 160);\nconst days = (iso) => Math.floor((now - new Date(iso)) / 86400e3);\nconst body = (name) => {\n  const j = $(name).first()?.json ?? {};\n  if (Number(j.statusCode) >= 200 && Number(j.statusCode) < 300 && j.body != null) return j.body;\n  failed.push(name);\n  return null;\n};\nconst vec = (name, required = false) => {\n  const b = body(name);\n  if (b === null) return null;\n  const rows = b?.status === 'success' && Array.isArray(b?.data?.result) ? b.data.result : null;\n  if (rows === null || (required && rows.length === 0)) {\n    failed.push(name);\n    return null;\n  }\n  return rows.map((r) => ({ m: r.metric ?? {}, v: Number(r.value?.[1]) }));\n};\nconst list = (rows, fmt) => {\n  const shown = rows.slice(0, CAP).map((r) => `  - ${fmt(r)}`);\n  if (rows.length > CAP) shown.push(`  - 외 ${rows.length - CAP}건`);\n  return shown;\n};\nlet issues = 0;\nconst lines = [];\n\n// GitHub\nconst repos = body('GitHub Repos');\nconst prs = body('GitHub Open PRs');\nlines.push(`[GitHub] ${OWNER}`);\nif (Array.isArray(repos)) {\n  const own = repos.filter((r) => !r.archived && !r.fork);\n  const recent = own.filter((r) => r.pushed_at && days(r.pushed_at) < 1);\n  const stale = own.filter((r) => !r.pushed_at || days(r.pushed_at) > 90);\n  const items = Array.isArray(prs?.items) ? prs.items : [];\n  const prCount = Number(prs?.total_count ?? items.length);\n  const bots = items.filter((p) => /dependabot/i.test(p.user?.login ?? '')).length;\n  const openIssues = Math.max(0, own.reduce((a, r) => a + Number(r.open_issues_count ?? 0), 0) - prCount);\n  lines.push(`- 저장소 ${own.length}개, 열린 이슈 ${openIssues}건, 열린 PR ${prCount}건 (Dependabot ${bots}건)`);\n  lines.push(`- 최근 24시간 push: ${recent.length ? recent.map((r) => clean(r.name)).join(', ') : '없음'}`);\n  lines.push(`- 90일 넘게 push 없음: ${stale.length ? stale.map((r) => clean(r.name)).join(', ') : '없음'}`);\n  if (items.length) {\n    lines.push('- 열린 PR');\n    lines.push(...list(items, (p) => `${clean(String(p.repository_url ?? '').split('/').pop())} #${p.number} ${clean(p.title)} (${clean(p.user?.login)}, ${days(p.created_at)}일)`));\n  }\n} else {\n  lines.push('- 수집 실패');\n}\n\n// Docker\nconst running = vec('Docker Running', true);\nconst restarts = vec('Docker Restarts') ?? [];\nconst down = vec('Targets Down') ?? [];\nlines.push('', '[Docker]');\nif (running) lines.push(`- 실행 중 컨테이너 ${running[0].v}개`);\nlines.push(`- 24시간 안 재시작: ${restarts.length ? `${restarts.length}건` : '없음'}`);\nlines.push(...list(restarts, (r) => `${clean(r.m.name)} (${r.v}회)`));\nlines.push(`- 수집 대상 down: ${down.length ? `${down.length}건` : '없음'}`);\nlines.push(...list(down, (r) => `${clean(r.m.job)} ${clean(r.m.instance)}`));\nissues += restarts.length + down.length;\n\n// Kubernetes\nconst nodes = vec('K8s Nodes', true);\nconst pods = vec('K8s Pods', true);\nconst podRestarts = vec('K8s Restarts') ?? [];\nlines.push('', `[Kubernetes] ${CLUSTER}`);\nif (nodes) {\n  const notReady = nodes.filter((n) => n.v !== 1);\n  lines.push(`- 노드 Ready ${nodes.length - notReady.length}/${nodes.length}${notReady.length ? ': 준비 안 됨 ' + notReady.map((n) => clean(n.m.node)).join(', ') : ''}`);\n  issues += notReady.length;\n}\nif (pods) {\n  const phases = pods.filter((p) => p.v > 0).map((p) => `${clean(p.m.phase)} ${p.v}`);\n  lines.push(`- 파드 단계: ${phases.join(', ') || '없음'}`);\n  issues += pods.filter((p) => ['Pending', 'Failed', 'Unknown'].includes(p.m.phase)).reduce((a, p) => a + p.v, 0);\n}\nlines.push(`- 24시간 안 컨테이너 재시작: ${podRestarts.length ? `${podRestarts.length}건` : '없음'}`);\nlines.push(...list(podRestarts, (r) => `${clean(r.m.namespace)}/${clean(r.m.pod)}/${clean(r.m.container)} (${Math.round(r.v)}회)`));\nissues += podRestarts.length;\n\n// Alerts and endpoint checks\nconst alerts = body('Alertmanager Alerts');\nlines.push('', '[경보와 상태 점검]');\nif (Array.isArray(alerts)) {\n  lines.push(`- Alertmanager 활성 경보: ${alerts.length ? `${alerts.length}건` : '없음'}`);\n  lines.push(...list(alerts, (a) => `${clean(a.labels?.alertname)} (${clean(a.labels?.severity ?? '-')})`));\n  issues += alerts.length;\n}\nconst statuses = body('Gatus Statuses');\nif (Array.isArray(statuses)) {\n  const bad = statuses.filter((e) => Array.isArray(e.results) && e.results.length && e.results.at(-1).success === false);\n  lines.push(`- Gatus 실패 엔드포인트: ${bad.length ? `${bad.length}건` : '없음'}`);\n  lines.push(...list(bad, (e) => `${clean(e.group)}/${clean(e.name)}`));\n  issues += bad.length;\n}\n\nconst gone = [...new Set(failed)];\nissues += gone.length;\nif (gone.length) lines.push('', `[수집 실패] ${gone.join(', ')}`);\nconst head = [\n  '[요약]',\n  `- ${issues ? `이상 ${issues}건` : '이상 없음'}${gone.length ? ` (수집 실패 ${gone.length}곳 포함)` : ''}`,\n  `- 기준: ${stamp} KST`,\n  '',\n];\nreturn [{ json: { key: `infra-status:${date}`, date, issues: String(issues), body: [...head, ...lines].join('\\n') } }];\n"
+      },
+      "name": "Build Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        0
+      ],
+      "id": "build-report"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT coalesce(request_id::text, '-') AS request_id, coalesce(state, '-') AS state, outcome\nFROM general_mail.submit('n8n-ops', $1::text, 'infra-status', 'owner', 'main', 'infra-status', 1,\n  NULL, NULL, NULL, ($2::text || 'T23:59:59+09:00')::timestamptz, NULL,\n  jsonb_build_object('date', $2::text, 'issues', $3::text, 'body', $4::text));",
+        "options": {
+          "queryReplacement": "={{ $json.key }},{{ $json.date }},{{ $json.issues }},{{ $json.body }}"
+        }
+      },
+      "name": "Submit Mail",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        2400,
+        0
+      ],
+      "id": "submit-mail"
+    },
+    {
+      "parameters": {
+        "jsCode": "// A refusal (needs_approval, template_mismatch, producer_not_allowed, ...)\n// fails the run: no mail that day is the signal, so it must not pass quietly.\nconst OK = new Set(['accepted', 'duplicate', 'idempotency_conflict']);\nconst r = $input.first()?.json ?? {};\nif (!OK.has(r.outcome)) throw new Error(`general_mail.submit refused: ${r.outcome ?? 'no answer'}`);\nreturn [{ json: { outcome: r.outcome, state: r.state } }];\n"
+      },
+      "name": "Check Submit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2600,
+        0
+      ],
+      "id": "check-submit"
+    }
+  ],
+  "connections": {
+    "Daily 07:10": {
+      "main": [
+        [
+          {
+            "node": "GitHub Repos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub Repos": {
+      "main": [
+        [
+          {
+            "node": "GitHub Open PRs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub Open PRs": {
+      "main": [
+        [
+          {
+            "node": "Docker Running",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Docker Running": {
+      "main": [
+        [
+          {
+            "node": "Docker Restarts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Docker Restarts": {
+      "main": [
+        [
+          {
+            "node": "Targets Down",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Targets Down": {
+      "main": [
+        [
+          {
+            "node": "K8s Nodes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "K8s Nodes": {
+      "main": [
+        [
+          {
+            "node": "K8s Pods",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "K8s Pods": {
+      "main": [
+        [
+          {
+            "node": "K8s Restarts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "K8s Restarts": {
+      "main": [
+        [
+          {
+            "node": "Alertmanager Alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alertmanager Alerts": {
+      "main": [
+        [
+          {
+            "node": "Gatus Statuses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gatus Statuses": {
+      "main": [
+        [
+          {
+            "node": "Build Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Report": {
+      "main": [
+        [
+          {
+            "node": "Submit Mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit Mail": {
+      "main": [
+        [
+          {
+            "node": "Check Submit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 120,
+    "timezone": "Asia/Seoul",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

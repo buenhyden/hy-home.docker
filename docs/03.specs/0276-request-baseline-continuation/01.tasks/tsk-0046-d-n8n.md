@@ -1,6 +1,6 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.30.0"
+version: "0.31.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-11"
+updated: "2026-12-14"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0046"
 parent_ids:
@@ -275,6 +275,10 @@ First scheduled run 599 (17:18:35 KST, trigger): success, all four labels `COMPL
 
 The three allowlisted senders were tests. Owner option B: collect the owner's own sent mail and mail from any sender. New owner-kept table `research_mail.gmail_sender_policy (kind, policy)`; `Screen Sender` admits a message when its sender is on the address allowlist, or when its label's policy is `authenticated`. A message only reaches this step after `Normalize Mail` accepted it as DMARC-aligned with its From domain or as the owner's own mail (label `SENT`), so `authenticated` never admits an unauthenticated or forged sender; the Gateway still quarantines sensitive content and mail stays review-only. No row keeps the allowlist (fail-safe default). The owner's manual label is the intent; a Gmail filter that labels automatically would admit any sender matching it. Apply: `ledger.sql` (adds the table only), re-import the flow with its bindings, then the owner inserts one row per label.
 
+###### Infra status mail (2026-12-14)
+
+The GitHub, Docker and Kubernetes daily report that Hermes mailed until 2026-12-04 had no replacement after the owner moved sending to n8n (2026-12-09): the news, DevOps and business-idea research reports map to the three `research-mail` jobs, this operational report fits no research contract. On 2026-12-14 the owner chose in this chat "n8n 상태 메일 신설" and then "PR 작성". New workload `infra-status-mail`: a generated, inactive flow that runs at 07:10 KST, reads GitHub REST (read-only header credential `github-status-read`), Prometheus, Alertmanager and Gatus on `obs_net`, builds one plain-text report and submits it to `general_mail.submit` as producer `n8n-ops`, purpose `infra-status`, template `infra-status` version 1, key `infra-status:<KST date>`, expiring at the end of that day. The general-mail sender flow sends it, so the new flow holds no SMTP credential or address; a rerun the same day is `duplicate` or `idempotency_conflict`, never a second mail, and any refusal fails the run. The mail is sent every day, "이상 없음" included, so a missing mail is the fault signal. `register.sql` adds the template and the registration for the existing `owner` recipient and `main` sender; the owner runs it, adds the PAT credential, imports inactive, binds the producer role's Postgres credential, runs once in the editor and then activates. No operating database, credential or workflow was changed.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -394,6 +398,7 @@ The three allowlisted senders were tests. Owner option B: collect the owner's ow
 | E93 | AC-0060 | W59 | observation | Live n8n and Gateway, 2026-12-12 15:55–17:04 KST, owner-run steps | psql, docker, node:sqlite (read only) | Gateway route and scope read without hashes; credential bindings; ledger states; report rows by id; downstream tables | 0 | PASS | 3 Gmail mail reports pending review, not quarantined, not signed, exported or delivered; resend run created none; flow active | true | - |
 | E94 | AC-0060 | W59 | observation | Live n8n, research_mail and Gateway, 2026-12-12 17:18–17:50 KST | psql, node:sqlite (read only); owner-approved DELETE | Scheduled run status and cursors; execution delete with cascade check; stored data size and markers; channel cursors against Gateway deliveries | 0 | PASS | Scheduled run clean; 8 test executions deleted, 0 orphans; scheduled runs keep no mail; cursors equal the backfill maximum | true | - |
 | E95 | AC-0060 | W59 | automated | Branch `feat/gmail-sender-policy` | Python 3.12 (.venv) unittest, Postgres (throwaway) | `HYHOME_INTEGRATION=1 … LedgerSql` RED (table missing) then GREEN; `test_n8n_research_mail` unit run | 0 | PASS | `authenticated` label admits a stranger; `allowlist` label and no-row label reject it | true | - |
+| E96 | AC-0060 | W59 | automated | Branch `feat/n8n-infra-status-mail` from `8d1f78b`, 2026-12-14 KST | Python 3.13 unittest, node 22, local PostgreSQL 16.15 (throwaway, socket only) | `python3 -m unittest tests.validation.test_n8n_infra_status_mail tests.validation.test_p03_runner_consumers tests.validation.test_n8n_general_mail`; flow query with `register.sql` on both ledgers | 0 | PASS | 26 OK (12 skipped: integration without Docker); generator parity, inactive, GET-only allowed hosts, no SMTP node or address, report counts and placeholder guard; SQL `accepted`, rerun `duplicate`, changed text `idempotency_conflict`, `registered`, claimable by `general_mail.claim`. `StatusSubmitSql` (Docker) and the document, operations-catalog and pre-commit lanes NOT_RUN here (no Docker daemon, `markdown_it` and `pre-commit` not installed) | true | - |
 
 ##### Resolution Links
 
