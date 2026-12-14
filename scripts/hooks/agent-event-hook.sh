@@ -7,7 +7,9 @@ HOOK_PAYLOAD_MODULE="$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../li
 # C02A: read at most one byte past the decoder's 1 MiB limit, so an oversized
 # payload is refused by the decoder instead of being buffered without bound.
 INPUT="$(head -c 1048577 || true)"
-PROJECT_DIR="${CODEX_PROJECT_DIR:-${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}}"
+# Without a provider variable the checkout is the one holding this script,
+# never the hook process's working directory, which no provider documents.
+PROJECT_DIR="${CODEX_PROJECT_DIR:-${CLAUDE_PROJECT_DIR:-$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../.." && pwd -P)}}"
 
 cd "$PROJECT_DIR"
 
@@ -844,7 +846,7 @@ PY
 # or result. Its bounds live in the module (1 s busy wait, non-blocking lock,
 # detached reconcile); a failure is recorded beside the store, not raised here.
 case "$EVENT:${HY_HOME_HOOK_PROVIDER:-claude}" in
-SessionStart:antigravity | PreToolUse:antigravity)
+SessionStart:antigravity | PreToolUse:antigravity | PostToolUse:antigravity | Stop:antigravity)
   # The adapter's envelope: registered events only, never its raw payload.
   python3 -m scripts.lib.hooks.session_capture hook "$EVENT" \
     <<<"$INPUT" >/dev/null 2>&1 || true
@@ -907,8 +909,10 @@ dispatch() {
 }
 
 if [[ "${HY_HOME_HOOK_PROVIDER:-}" == "antigravity" ]]; then
-  # Only SessionStart and PreToolUse are registered. The shared result becomes
-  # native output; any failure in PreToolUse is a native deny.
+  # SessionStart and PreToolUse run the shared handlers; their result becomes
+  # native output and any failure in PreToolUse is a native deny. PostToolUse
+  # and Stop only observe (captured above): they answer `{}` even on an error,
+  # never a deny and never `continue`.
   case "$EVENT" in
   SessionStart | PreToolUse)
     status=0

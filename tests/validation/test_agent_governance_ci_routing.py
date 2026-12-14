@@ -3989,7 +3989,10 @@ class AntigravityProviderRegistryTests(unittest.TestCase):
     def test_rendered_hooks_json_registers_only_implemented_events(self) -> None:
         hooks = json.loads((ROOT / ".agents/hooks.json").read_text())
         (events,) = hooks.values()
-        self.assertEqual({"SessionStart", "PreToolUse"}, set(events))
+        self.assertEqual(
+            {"SessionStart", "PreToolUse", "PostToolUse", "Stop"}, set(events)
+        )
+        self.assertNotIn("PostInvocation", events)
         self.assertNotIn("PreInvocation", events)
         self.assertNotIn("permissionOverrides", json.dumps(hooks))
         rule = (ROOT / ".agents/rules/antigravity-workspace.md").read_text()

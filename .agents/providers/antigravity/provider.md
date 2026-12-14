@@ -1,13 +1,13 @@
 ---
 title: "Antigravity Provider Adapter"
-version: "1.0.0"
+version: "1.1.0"
 type: "governance/provider"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: antigravity provider adapter
   layer: provider
-updated: "2026-12-13"
+updated: "2026-12-15"
 runtime: "antigravity"
 ---
 
@@ -39,8 +39,9 @@ Translate provider-neutral canonical governance into Antigravity native
 syntax. Antigravity is a separate product from Gemini CLI: a Gemini CLI
 setting, event name or `.gemini/` path is never an Antigravity input, and a
 model name that contains "gemini" never names the runtime provider. This file
-sits under `.agents/providers/`, which Antigravity does not discover; it is
-read only through the bootstrap load order.
+sits under `.agents/providers/`, this repository's adapter location, which
+Antigravity does not discover natively; it is read only through the bootstrap
+load order.
 
 #### Loading
 
@@ -62,8 +63,8 @@ place, so there is no skill projection.
   [Provider Registry](../../governance/providers/registry.yaml) and the
   canonical roles. Each is a provider-owned output, never a canonical source;
   re-render, never hand-edit.
-- `.agents/hooks.json` registers only `SessionStart` and `PreToolUse`, both
-  through `scripts/hooks/agent-event-hook.sh` with
+- `.agents/hooks.json` registers `SessionStart`, `PreToolUse`, `PostToolUse`
+  and `Stop`, all through `scripts/hooks/agent-event-hook.sh` with
   `HY_HOME_HOOK_PROVIDER=antigravity`. `scripts/lib/hooks/antigravity_hook.py`
   validates the native payload (`conversationId`, `cwd`, `toolCall.id`,
   `toolCall.name`, `toolCall.args`), maps it to the shared envelope, and turns
@@ -75,9 +76,13 @@ place, so there is no skill projection.
   with a reason when any guard denies or cannot run; otherwise `allow`, which
   defers to the next hook and the native permission policy. The adapter never
   returns `auto_approve` or `permissionOverrides`. `SessionStart` returns the
-  shared intake context as one `injectSteps` system message.
-- `PreInvocation` is not registered. It repeats for each model call, so it is
-  never treated as a new user request. Until a request observation bound to a
+  shared intake context as one `injectSteps` system message. `PostToolUse`
+  (its `toolCall` and documented `error` only) and `Stop` feed session capture
+  and answer `{}` on success and on any error; neither copies the `PreToolUse`
+  deny and `Stop` never answers `continue`. A `Stop` ends one response, so it
+  is never the sole evidence of task end or a writer drain.
+- `PreInvocation` and `PostInvocation` are not registered. They repeat for each
+  model call, so neither is treated as a new user request. Until a request observation bound to a
   transcript cursor exists, no request is observed for an Antigravity session,
   and the shared brief guard refuses each covered edit.
 - A role projection names only documented native tools (`read_file`,
@@ -99,7 +104,9 @@ deny effect, hook timeout, crash and malformed-output behaviour, and the
 `--sandbox` terminal restriction are NOT_RUN; documentation and static
 fixtures are not native observation. The hook command resolves the repository
 with `git rev-parse --show-toplevel` because the hook process working
-directory is not documented. A first-edit brief notice has no native
+directory is not documented; inside, the dispatcher uses the checkout holding
+the script, never the process working directory, and the payload `cwd` only
+for what the tool itself touches. A first-edit brief notice has no native
 `PreToolUse` field and is not shown. Select checks through the
 [shared verification matrix](../../../docs/00.workspace/04.quality/validation-routing.md#change-type-verification-matrix);
 this adapter adds no gate and cannot present `NOT_RUN` as completion.

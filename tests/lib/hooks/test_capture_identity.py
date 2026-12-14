@@ -13,7 +13,7 @@ from unittest import mock
 
 from scripts.lib.hooks import antigravity_hook as adapter
 from scripts.lib.hooks import session_capture as capture
-from scripts.lib.ops import memory_layout
+from scripts.lib.ops import memory_layout, store_state
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -297,6 +297,174 @@ class AntigravityEnvelopeTests(unittest.TestCase):
         status = capture.status(self.directory)
         self.assertEqual(1, status["events"])
         self.assertEqual("antigravity", status["sessions"][0]["provider"])
+
+    def test_a_workspace_path_of_another_checkout_is_not_this_workspace(self):
+        # The payload cwd's Git root is listed, but this hook runs for ROOT.
+        other = self.base / "other"
+        subprocess.run(["git", "init", "-q", str(other)], check=True, timeout=30)
+        payload = {**tool_call([str(other)]), "cwd": str(other)}
+        envelope = adapter.to_envelope("PreToolUse", json.dumps(payload), ROOT)
+        self.assertIsNone(envelope["workspace_root"])
+        mine = adapter.to_envelope(
+            "PreToolUse", json.dumps(tool_call([str(ROOT)])), ROOT
+        )
+        self.assertEqual(str(ROOT.resolve()), mine["workspace_root"])
+
+
+class HookEntryTests(unittest.TestCase):
+    """The real hook path: `agent-event-hook.sh` -> `session_capture hook`."""
+
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.base = Path(temporary.name)
+        self.directory = self.base / ".workspace-capture"
+        self.transcript = self.base / "s1.jsonl"
+
+    def dispatch(self, provider: str, event: str, payload: dict, cwd=ROOT) -> str:
+        env = {
+            "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+            "HY_HOME_HOOK_PROVIDER": provider,
+            "XDG_STATE_HOME": str(self.base / "state"),
+            "HY_HOME_CAPTURE_DIR": str(self.directory),
+            "AGENT_ALLOW_UNCOMMITTED_STOP": "1",
+        }
+        return subprocess.run(
+            ["bash", str(ROOT / "scripts/hooks/agent-event-hook.sh"), event],
+            input=json.dumps(payload),
+            capture_output=True,
+            text=True,
+            cwd=cwd,
+            env=env,
+            timeout=60,
+            check=True,
+        ).stdout
+
+    def resume(self, size: int) -> None:
+        self.transcript.write_bytes(b"x" * size)
+        self.dispatch(
+            "claude",
+            "SessionStart",
+            {
+                "session_id": "s1",
+                "source": "resume",
+                "transcript_path": str(self.transcript),
+            },
+        )
+
+    def events(self) -> list[dict]:
+        path = memory_layout.path(self.directory, "sessions")
+        if not path.exists():
+            return []
+        source = sqlite3.connect(path)
+        source.row_factory = sqlite3.Row
+        try:
+            return [dict(row) for row in source.execute("SELECT * FROM events")]
+        finally:
+            source.close()
+
+    def test_resumes_at_offsets_4_and_8_are_two_rows_and_a_resend_is_none(self):
+        self.resume(4)
+        self.resume(8)
+        self.assertEqual(2, len(self.events()))
+        self.resume(8)  # the same occurrence again
+        rows = self.events()
+        self.assertEqual(2, len(rows))
+        self.assertEqual({"SessionStart"}, {row["event_kind"] for row in rows})
+
+    def test_identical_bodies_of_two_occurrences_are_two_rows(self) -> None:
+        for turn in ("t1", "t2", "t2"):
+            self.dispatch(
+                "codex",
+                "UserPromptSubmit",
+                {"session_id": "s1", "turn_id": turn, "prompt": "same text"},
+            )
+        self.assertEqual(2, len(self.events()))
+
+    def fence(self, state: str) -> None:
+        root = self.directory
+        root.mkdir(mode=0o700, exist_ok=True)
+        identity = {
+            **store_state.new_identity(
+                "ws-1", "2.0.0", "owner", "2026-12-14T00:00:00+00:00"
+            ),
+            "state": state,
+            "generation": 1,
+        }
+        store_state.save(root / "identity.json", identity)
+
+    def test_a_late_stop_after_the_fence_writes_nothing(self) -> None:
+        self.directory = memory_layout.memory_root(self.base)
+        self.fence("active")
+        stamp_sessions(self.directory)
+        stop = {"session_id": "s1", "last_assistant_message": "done"}
+        self.dispatch("claude", "Stop", stop)
+        self.assertEqual(1, len(self.events()))
+        self.fence("fenced")
+        self.dispatch("claude", "Stop", {**stop, "turn_id": "late"})
+        self.dispatch("claude", "SessionStart", {"session_id": "s1", "turn_id": "x"})
+        self.assertEqual(1, len(self.events()))
+        report = capture.status(self.directory)
+        # A gate refusal is not a capture failure.
+        self.assertEqual(0, report["capture_failures"])
+        self.assertEqual(2, report["gate_refusals"])
+        self.assertIn("WRITE_FENCED", report["last_gate_refusal"])
+
+    def test_status_never_creates_a_missing_store(self) -> None:
+        missing = self.base / "missing"
+        env = {
+            "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+            "HY_HOME_CAPTURE_DIR": str(missing),
+        }
+        subprocess.run(
+            ["python3", "-m", "scripts.lib.hooks.session_capture", "status"],
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+            env=env,
+            timeout=60,
+            check=True,
+        )
+        self.assertFalse(missing.exists())
+
+    def test_the_hook_resolves_its_checkout_without_the_process_cwd(self) -> None:
+        # A hook process started outside any checkout still runs this
+        # checkout's handlers, not the accidental working directory.
+        outside = self.base / "outside"
+        outside.mkdir()
+        call = {
+            "id": "toolu_1",
+            "name": "read_file",
+            "args": {"AbsolutePath": "README.md"},
+        }
+        payload = {
+            **antigravity("PreToolUse", [str(ROOT)], toolCall=call),
+            "transcriptPath": str(self.transcript),
+        }
+        result = json.loads(
+            self.dispatch("antigravity", "PreToolUse", payload, outside)
+        )
+        self.assertEqual({"decision": "allow"}, result)
+
+
+def stamp_sessions(root: Path) -> None:
+    """A canonical sessions store bound to the fixture identity."""
+    path = root / "sessions.sqlite3"
+    os.close(os.open(path, os.O_WRONLY | os.O_CREAT, 0o600))
+    connection = sqlite3.connect(path)
+    connection.execute("CREATE TABLE store_meta (key TEXT PRIMARY KEY, value TEXT)")
+    connection.executemany(
+        "INSERT INTO store_meta VALUES (?, ?)",
+        (
+            ("purpose", "session-capture"),
+            ("workspace_id", "ws-1"),
+            ("generation", "1"),
+            ("contract_version", "2.0.0"),
+            ("storage_revision", "1"),
+        ),
+    )
+    connection.commit()
+    connection.close()
 
 
 if __name__ == "__main__":

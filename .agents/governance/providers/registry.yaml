@@ -245,7 +245,7 @@ native_tool_names:
 semantic_events:
   claude: [SessionStart, PreToolUse, PostToolUse, Stop, PreCompact, UserPromptSubmit, PostToolUseFailure]
   codex: [SessionStart, PreToolUse, PostToolUse, Stop, PreCompact, UserPromptSubmit]
-  antigravity: [SessionStart, PreToolUse]
+  antigravity: [SessionStart, PreToolUse, PostToolUse, Stop]
 hook_contracts:
   claude:
     SessionStart: {command: 'bash "$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.sh"', timeout: 15, matcher: '*', executable: .claude/hooks/session-start.sh}
@@ -265,4 +265,6 @@ hook_contracts:
   antigravity:
     SessionStart: {command: 'HY_HOME_HOOK_PROVIDER=antigravity bash "$(git rev-parse --show-toplevel)/scripts/hooks/agent-event-hook.sh" SessionStart', timeout: 15, matcher: null, executable: scripts/hooks/agent-event-hook.sh}
     PreToolUse: {command: 'HY_HOME_HOOK_PROVIDER=antigravity bash "$(git rev-parse --show-toplevel)/scripts/hooks/agent-event-hook.sh" PreToolUse', timeout: 30, matcher: '*', executable: scripts/hooks/agent-event-hook.sh}
+    PostToolUse: {command: 'HY_HOME_HOOK_PROVIDER=antigravity bash "$(git rev-parse --show-toplevel)/scripts/hooks/agent-event-hook.sh" PostToolUse', timeout: 10, matcher: '*', executable: scripts/hooks/agent-event-hook.sh}
+    Stop: {command: 'HY_HOME_HOOK_PROVIDER=antigravity bash "$(git rev-parse --show-toplevel)/scripts/hooks/agent-event-hook.sh" Stop', timeout: 10, matcher: null, executable: scripts/hooks/agent-event-hook.sh}
 generated_roots: [.agents/agents, .claude/agents, .claude/skills, .codex/agents]
