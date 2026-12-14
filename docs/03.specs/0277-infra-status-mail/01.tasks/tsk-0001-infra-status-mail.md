@@ -1,6 +1,6 @@
 ---
 title: "Daily Infrastructure Status Mail Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -59,6 +59,7 @@ On 2026-12-14 the owner, looking into why the daily briefing mails stopped after
 | W1 registration | `register.sql` adds template `infra-status` v1 and the route `n8n-ops` to `owner` from `main`, both idempotent |
 | W2 tests and gates | `test_n8n_infra_status_mail` (unit classes and `StatusSubmitSql`), contract entries and path triggers, the compose regression inventory pin raised to 46 optional selectors |
 | W3 decisions | The owner accepted D-01 to D-06 at their defaults and asked for the merge on 2026-12-14; PR #1686 merged as `0e934ad` |
+| Apply authority | On 2026-12-14 the owner chose to run W4 and W5 in a Claude Code session on HOME with approval per step, following the Plan's Apply Sequence; the token stays the owner's |
 | Hermes overlap | The owner listed all ten Hermes cron jobs on host B on 2026-12-14; none sends mail or reports GitHub, Docker or cluster state, so nothing needs pausing. The owner chose not to clean up the open Hermes incidents |
 
 ###### Lifecycle Events
@@ -103,7 +104,7 @@ Pending. The owner has not yet approved SPEC-0277 or its Plan.
 
 ##### Remaining Conditions
 
-The owner's apply (W4) and activation (W5). An agent does neither; it records E05 and E06 from the owner's report.
+Apply (W4) and activation (W5) by the Plan's Apply Sequence, each step approved by the owner in the session. Record E05 after the manual run and E06 after the first scheduled 07:10 mail, then land the record by pull request.
 
 #### Handoff
 
@@ -113,7 +114,7 @@ None yet.
 
 ##### Next Owner
 
-@buenhyden for W4 and W5.
+A Claude Code session on HOME for W4 and W5, with @buenhyden approving each step and owning the token and the acceptance of AC-0004 and AC-0005.
 
 ## 적용과 확인
 
