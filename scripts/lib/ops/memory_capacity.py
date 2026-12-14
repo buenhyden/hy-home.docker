@@ -79,8 +79,10 @@ def _directory(path: Path) -> None:
 
 
 class MemoryCapacity:
-    def __init__(self, memory_path: Path):
+    def __init__(self, memory_path: Path, generation: object = memory_layout.NOW):
+        """`generation` is the admission of the memory work this ledger serves."""
         self.memory_path = Path(memory_path).absolute()
+        self.generation = generation
         self.path = memory_layout.path(self.memory_path.parent, "capacity")
         self.lock_path = self.path.with_name("capacity.lock")
 
@@ -115,8 +117,23 @@ class MemoryCapacity:
                         "MEMORY_CAPACITY_EXISTING_LIMIT: growth refused"
                     )
 
+    def _admit(self, operation: str) -> int | None:
+        """The state and generation gate, before any folder or file is made."""
+        root = self.memory_path.parent
+        try:
+            generation = (
+                None
+                if operation == "read"
+                else memory_layout.resolve(root, self.generation)
+            )
+            memory_layout.admit(root, "capacity", operation, generation=generation)
+        except OSError as error:
+            raise CapacityError(f"MEMORY_CAPACITY_REFUSED: {error}") from error
+        return generation
+
     @contextlib.contextmanager
     def _connection(self, *, create=False):
+        generation = self._admit("write")
         try:
             if create and not self.path.parent.exists():
                 self.path.parent.mkdir(mode=0o700)
@@ -154,7 +171,14 @@ class MemoryCapacity:
                     if missing or state == "new":
                         connection.executescript(_SCHEMA)
                     if state != "own":
-                        store_identity.stamp(connection, self.path, PURPOSE)
+                        store_identity.stamp(
+                            connection,
+                            self.path,
+                            PURPOSE,
+                            memory_layout.store_generation(
+                                self.memory_path.parent, generation
+                            ),
+                        )
                     if (
                         connection.execute("PRAGMA integrity_check").fetchone()[0]
                         != "ok"
@@ -219,6 +243,7 @@ class MemoryCapacity:
         }
 
     def status(self) -> dict:
+        self._admit("read")
         if not self.path.exists() and not self.path.is_symlink():
             return {
                 "schema_version": 1,
@@ -310,6 +335,7 @@ class MemoryCapacity:
 
     def operation(self, request_key: str, fingerprint: str) -> dict | None:
         """Look up an exact operation without reserving again."""
+        self._admit("read")
         if not self.path.exists():
             return None
         try:

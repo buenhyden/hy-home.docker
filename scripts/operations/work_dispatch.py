@@ -97,7 +97,12 @@ class Leases:
 
     def _connect(self) -> sqlite3.Connection:
         # The read-only purpose and ownership gate runs before any DDL or write.
-        connection = store_identity.open_store(self.path, "dispatch-lease", timeout=5.0)
+        connection = store_identity.open_store(
+            self.path,
+            "dispatch-lease",
+            timeout=5.0,
+            generation=memory_layout.runtime_generation(self.path),
+        )
         connection.execute(
             "CREATE TABLE IF NOT EXISTS leases (resource TEXT PRIMARY KEY,"
             " generation INTEGER NOT NULL, holder TEXT, expires REAL NOT NULL)"
@@ -1129,7 +1134,8 @@ def main(argv: list[str] | None = None) -> int:
     else:
         try:
             root = capture.capture_dir()
-            memory_layout.admit(root, "dispatch", "write")
+            generation = memory_layout.admission(root)  # this run's admission
+            memory_layout.admit(root, "dispatch", "write", generation=generation)
             state = memory_layout.path(root, "dispatch")
         except OSError as error:
             print(f"RUN_REFUSED: {error}", file=sys.stderr)

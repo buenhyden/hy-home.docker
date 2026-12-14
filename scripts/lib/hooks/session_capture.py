@@ -259,11 +259,16 @@ def refuse_other_workspace(path: Path, workspace_id: str) -> None:
         )
 
 
-def connect(directory: Path) -> sqlite3.Connection:
+def connect(
+    directory: Path, generation: object = memory_layout.NOW
+) -> sqlite3.Connection:
+    """Open the store for writing; `generation` is the work's admission, and
+    every commit rechecks it."""
     if directory.is_symlink():
         raise OSError("capture directory is a symbolic link")
     # The state, generation and store binding gate precedes any creation.
-    memory_layout.admit(directory, "sessions", "write")
+    generation = memory_layout.resolve(directory, generation)
+    memory_layout.admit(directory, "sessions", "write", generation=generation)
     path = memory_layout.path(directory, "sessions")
     directory.mkdir(mode=0o700, exist_ok=True)
     os.chmod(directory, 0o700)
@@ -275,7 +280,9 @@ def connect(directory: Path) -> sqlite3.Connection:
     except FileExistsError:
         pass
     refuse_foreign(path, CAPTURE_TABLES)
-    connection = sqlite3.connect(path, timeout=1.0, isolation_level=None)
+    connection = memory_layout.connect(
+        path, directory, generation, timeout=1.0, isolation_level=None
+    )
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA busy_timeout = 1000")
     connection.execute("PRAGMA journal_mode = DELETE")
@@ -651,9 +658,17 @@ def _next_sequence(connection, provider: str, session: str) -> int:
 
 
 def enqueue(
-    event: str, payload: dict, provider: str, directory: Path, workspace_id: str
+    event: str,
+    payload: dict,
+    provider: str,
+    directory: Path,
+    workspace_id: str,
+    generation: object = memory_layout.NOW,
 ) -> str | None:
-    """Store one event durably and return its ID; a retransmission is ignored."""
+    """Store one event durably and return its ID; a retransmission is ignored.
+
+    `generation` is the hook's admission; an event admitted in an earlier
+    generation is refused at connect and again at commit."""
     if event not in EVENTS:
         return None
     if event == "PreToolUse" and provider != "antigravity":
@@ -719,7 +734,7 @@ def enqueue(
         "outcome_subject_id": payload.get("tool_use_id") if tool else None,
     }
     refuse_other_workspace(memory_layout.path(directory, "sessions"), workspace_id)
-    connection = connect(directory)
+    connection = connect(directory, generation)
     try:
         connection.execute("BEGIN IMMEDIATE")
         if receipt is not None:
@@ -960,7 +975,10 @@ def reconcile_session(connection, provider: str, session: str) -> dict:
 
 
 def reconcile(
-    directory: Path, provider: str | None = None, session: str | None = None
+    directory: Path,
+    provider: str | None = None,
+    session: str | None = None,
+    generation: object = memory_layout.NOW,
 ) -> list[dict]:
     """Rescan sessions under an exclusive lock and prune expired records."""
     lock_path = memory_layout.path(directory, "reconcile_lock")
@@ -970,7 +988,7 @@ def reconcile(
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return [{"skipped": "another reconcile holds the lock"}]
-        connection = connect(directory)
+        connection = connect(directory, generation)
         try:
             connection.execute("BEGIN IMMEDIATE")
             _prune(connection)
@@ -1039,9 +1057,12 @@ def hook(event: str, raw: str, provider: str) -> None:
     except Exception:
         return
     try:
+        generation = memory_layout.admission(directory)  # this hook's admission
         payload = json.loads(raw) if raw.strip() else {}
         payload = payload if isinstance(payload, dict) else {}
-        stored = enqueue(event, payload, provider, directory, str(directory.parent))
+        stored = enqueue(
+            event, payload, provider, directory, str(directory.parent), generation
+        )
     except Exception as error:
         _degraded(directory, f"{provider} {event} {type(error).__name__}")
         return
@@ -1061,6 +1082,8 @@ def hook(event: str, raw: str, provider: str) -> None:
                     provider,
                     "--session",
                     str(payload.get("session_id")),
+                    "--generation",
+                    "none" if generation is None else str(generation),
                 ],
                 cwd=ROOT,
                 stdin=subprocess.DEVNULL,
@@ -1079,6 +1102,8 @@ def main(argv: list[str] | None = None) -> int:
     run = commands.add_parser("reconcile")
     run.add_argument("--provider")
     run.add_argument("--session")
+    # "none": admitted before any identity, so refused once one exists.
+    run.add_argument("--generation")
     commands.add_parser("status")
     args = parser.parse_args(argv)
     if args.command == "hook":
@@ -1087,7 +1112,17 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     directory = capture_dir()
     if args.command == "reconcile":
-        result = reconcile(directory, args.provider, args.session)
+        # A reconcile spawned by a hook carries that hook's admission.
+        result = reconcile(
+            directory,
+            args.provider,
+            args.session,
+            memory_layout.NOW
+            if args.generation is None
+            else None
+            if args.generation == "none"
+            else int(args.generation),
+        )
     else:
         result = status(directory)
     print(json.dumps(result, ensure_ascii=False, indent=2))

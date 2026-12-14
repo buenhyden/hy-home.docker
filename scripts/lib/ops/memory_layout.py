@@ -195,9 +195,9 @@ def check_store(store: Path, key: str, identity: dict) -> None:
     """Compare one installed store's binding with the identity.
 
     A core store must exist with purpose, workspace, generation and contract.
-    A runtime store keeps the `store_identity` gate (purpose and folder); one
-    created after the switch has no generation mark and is of the current
-    generation, while a marked one must carry the current generation.
+    A runtime store keeps the `store_identity` gate (purpose and folder) and is
+    created on first use, stamped with the generation of its admission; an
+    existing one without that mark or with another generation is refused.
     """
     core = key in config()["core"]
     if not core and not os.path.lexists(store):
@@ -205,9 +205,7 @@ def check_store(store: Path, key: str, identity: dict) -> None:
     meta = store_meta(store)
     if meta.get("purpose") != purpose_of(key):
         raise LayoutError("PURPOSE_MISMATCH", f"{store.name} is not {purpose_of(key)}")
-    if (core or "generation" in meta) and meta.get("generation") != str(
-        identity["generation"]
-    ):
+    if meta.get("generation") != str(identity["generation"]):
         raise LayoutError("STALE_GENERATION", f"{store.name} has another generation")
     if core:
         if meta.get("workspace_id") != identity["workspace_id"]:
@@ -228,21 +226,38 @@ def now() -> str:
     return dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
 
 
-def admit(
-    root: Path, key: str, operation: str = "write", *, generation: int | None = None
-) -> dict | None:
-    """Refuse an operation the identity's state, generation or store binding
-    does not allow. Returns the identity, or None where none exists yet.
+# The default of a writer's `generation`: the call itself is the admission.
+NOW = object()
 
-    `generation` is the caller's admitted generation (a queued event, an
-    outbox retry); left out, the admission is the current generation. A
-    verification token comes only from the environment variable the runtime
-    profile names.
+
+def admission(root: Path) -> int | None:
+    """Admit new work now: the current generation, or None before any identity.
+
+    Work queued for later (a hook event, a spawned reconcile, an outbox
+    intent) keeps this value and passes it to `admit`, so it is refused once
+    the generation has moved on instead of joining the new one.
     """
     root = Path(root)
+    is_canonical(root)  # the stale and partial layouts admit nothing
+    identity = find_identity(root)
+    return None if identity is None else identity["generation"]
+
+
+def resolve(root: Path, generation: object) -> int | None:
+    """A caller's admitted generation, taken now for `NOW`."""
+    return admission(root) if generation is NOW else generation
+
+
+def _authorize(root: Path, operation: str, generation: int | None) -> dict | None:
+    root = Path(root)
+    is_canonical(root)  # the stale and partial layouts admit nothing
     identity = find_identity(root)
     if identity is None:
         return None
+    if operation != "read" and generation is None:
+        raise LayoutError(
+            "STALE_GENERATION", "a write needs the generation of its admission"
+        )
     request = store_state.Request(
         workspace_id=identity["workspace_id"],
         generation=identity["generation"] if generation is None else generation,
@@ -253,6 +268,90 @@ def admit(
         store_state.authorize(identity, request, now())
     except store_state.StoreStateError as error:
         raise LayoutError(error.code, str(error).split(": ", 1)[-1]) from None
-    if is_canonical(root) and purpose_of(key) is not None:
+    return identity
+
+
+def admit(
+    root: Path, key: str, operation: str = "write", *, generation: int | None = None
+) -> dict | None:
+    """Refuse an operation the identity's state, generation or store binding
+    does not allow. Returns the identity, or None where none exists yet.
+
+    A write needs `generation`, the value `admission` returned when its work
+    was admitted; it is never filled in with the current one. A read without
+    it reads the current generation. A verification token comes only from the
+    environment variable the runtime profile names.
+    """
+    root = Path(root)
+    identity = _authorize(root, operation, generation)
+    if identity is not None and is_canonical(root) and purpose_of(key) is not None:
         check_store(store_file(root, key), key, identity)
     return identity
+
+
+def store_generation(root: Path, generation: int | None) -> int | None:
+    """The generation a runtime store created under `root` is stamped with."""
+    return generation if is_canonical(root) else None
+
+
+def runtime_generation(store: Path) -> int | None:
+    """The canonical generation for a runtime store found below its root.
+
+    ponytail: for a caller that holds no admission of its own (the dispatch
+    lease store); it is the current generation when the store is created.
+    """
+    for parent in list(Path(store).parents)[:3]:
+        if _identity_file(parent) is not None:
+            identity = find_identity(parent)
+            return identity["generation"] if canonical(identity) else None
+    return None
+
+
+_WRITES = frozenset(
+    {"INSERT", "UPDATE", "DELETE", "REPLACE", "CREATE", "ALTER", "DROP"}
+)
+
+
+class Admitted(sqlite3.Connection):
+    """A store connection bound to one admission and rechecked at every commit.
+
+    `admission` is (root, generation). Before a COMMIT, and before a write
+    outside a transaction, the identity is read again: if its state or
+    generation no longer admits the work, the transaction is rolled back and
+    the LayoutError raised, so a fence published mid-transaction holds.
+    """
+
+    admission: tuple[Path, int | None] | None = None
+
+    def _guard(self, sql: str) -> None:
+        if self.admission is None:
+            return
+        words = sql.lstrip().split(None, 1)
+        verb = words[0].upper() if words else ""
+        if verb in ("COMMIT", "END") or (verb in _WRITES and not self.in_transaction):
+            try:
+                _authorize(self.admission[0], "write", self.admission[1])
+            except LayoutError:
+                if self.in_transaction:
+                    super().execute("ROLLBACK")
+                raise
+
+    def execute(self, sql, parameters=(), /):
+        self._guard(sql)
+        return super().execute(sql, parameters)
+
+    def executemany(self, sql, parameters, /):
+        self._guard(sql)
+        return super().executemany(sql, parameters)
+
+    def commit(self):
+        if self.in_transaction:
+            self._guard("COMMIT")
+        return super().commit()
+
+
+def connect(path: Path, root: Path, generation: int | None, **options):
+    """Open a store bound to `generation`, admitted under `root`."""
+    connection = sqlite3.connect(path, factory=Admitted, **options)
+    connection.admission = (Path(root), generation)
+    return connection

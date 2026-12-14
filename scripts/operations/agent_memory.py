@@ -187,10 +187,12 @@ def _private_directory(path: Path) -> None:
 MEMORY_TABLES = frozenset({"revisions", "store_meta", "provenance", "conflicts"})
 
 
-def connect(path: Path) -> sqlite3.Connection:
+def connect(path: Path, generation: object = memory_layout.NOW) -> sqlite3.Connection:
+    """Open the store for writing; `generation` is the work's admission."""
     try:
         # The state, generation and store binding gate precedes any creation.
-        memory_layout.admit(path.parent, "memory", "write")
+        generation = memory_layout.resolve(path.parent, generation)
+        memory_layout.admit(path.parent, "memory", "write", generation=generation)
     except OSError as error:
         raise MemoryStoreError(EXIT_UNAVAILABLE, str(error)) from error
     _private_directory(path.parent)
@@ -203,8 +205,12 @@ def connect(path: Path) -> sqlite3.Connection:
         refuse_foreign(path, MEMORY_TABLES)
     except OSError as error:
         raise MemoryStoreError(EXIT_UNAVAILABLE, str(error)) from error
-    connection = sqlite3.connect(
-        path, timeout=BUSY_TIMEOUT_MS / 1000, isolation_level=None
+    connection = memory_layout.connect(
+        path,
+        path.parent,
+        generation,
+        timeout=BUSY_TIMEOUT_MS / 1000,
+        isolation_level=None,
     )
     connection.row_factory = sqlite3.Row
     connection.execute(f"PRAGMA busy_timeout = {BUSY_TIMEOUT_MS}")
@@ -881,7 +887,10 @@ def _put(
 
 def put(connection: sqlite3.Connection, **arguments) -> int:
     path = Path(connection.execute("PRAGMA database_list").fetchone()[2])
-    manager = MemoryCapacity(path)
+    admission = getattr(connection, "admission", None)
+    manager = MemoryCapacity(
+        path, memory_layout.NOW if admission is None else admission[1]
+    )
     identity = arguments.get("request_key")
     inputs = {key: value for key, value in arguments.items() if key != "cwd"}
     try:

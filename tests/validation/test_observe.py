@@ -111,6 +111,23 @@ class ObserveTests(unittest.TestCase):
     def sources(self, result: dict) -> list[str]:
         return sorted(f["source"] for f in result["failures"])
 
+    def test_a_failed_run_is_reported_in_the_canonical_layout(self) -> None:
+        # The status file moves with the layout; the report follows it.
+        from scripts.lib.ops import store_state
+
+        root = self.directory.parent / ".workspace-memory"
+        root.mkdir(mode=0o700)
+        identity = store_state.new_identity("ws", "2.0.0", "owner", at())
+        store_state.save(root / "identity.json", {**identity, "state": "active"})
+        status = memory_layout.path(root, "analysis_status")
+        self.assertEqual(root / "runtime" / "analysis-status.json", status)
+        status.parent.mkdir(mode=0o700)
+        status.write_text(
+            json.dumps({"trigger": "scheduled", "started_at": at(), "state": "failed"})
+        )
+        result = observe.report(root, SINCE, UNTIL, journal=fake_journal({}))
+        self.assertEqual("failed", result["analysis"]["last_status"])
+
     def test_each_source_is_counted_in_the_window_only(self) -> None:
         result = self.report()
         self.assertEqual(1, result["capture"]["events"])

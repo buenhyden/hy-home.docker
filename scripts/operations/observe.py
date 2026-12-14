@@ -278,7 +278,7 @@ def report(
         "analysis", ANALYSIS_OWNER, "analysis",
         "SELECT COUNT(*) AS n FROM candidates WHERE decision = 'pending'",
     )  # fmt: skip
-    status_path = directory / "analysis-status.json"
+    status_path = memory_layout.path(directory, "analysis_status")
     last = None
     if status_path.is_symlink() or (status_path.exists() and not status_path.is_file()):
         fail("analysis", "analysis-status.json unavailable", 1, ANALYSIS_OWNER,
