@@ -1,13 +1,13 @@
 ---
 title: "Session Observability Maintenance"
-version: "1.3.1"
+version: "1.4.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-14"
+updated: "2026-12-15"
 created: "2026-12-01"
 observed_at: "2026-12-01"
 reviewed_at: "2026-12-01"
@@ -93,7 +93,11 @@ Each session's `completeness` in `status` is complete, partial or unavailable,
 and `reason` says what is missing. Codex cannot separate user prompts in its
 transcript format, so it is captured by hook only and stays partial; one end
 hook alone never makes a capture complete. When `capture_failures` rises, read
-the cause in `degraded.log` (`logs/degraded.log` after the layout migration). A capture failure never blocks
+the cause in `degraded.log` (`logs/degraded.log` after the layout migration).
+A write the store state or generation gate refused (a fence, an older
+generation, `verify_only` without its token) is logged as `gate_refused` with
+its code and counted as `gate_refusals`, never as a capture failure; `status`
+reads only and never creates or migrates a missing store. A capture failure never blocks
 a hook result or development work. A capture is evidence only, never memory,
 policy, approval or Task acceptance. A test that runs a real hook points
 `HY_HOME_CAPTURE_DIR` at a temporary directory so no test session lands in the
@@ -111,7 +115,7 @@ never extends a content or record expiry.
 | --- | --- | --- |
 | Claude | `SessionStart`, `UserPromptSubmit`, `Stop`, `PreCompact`, `PostToolUseFailure` through the shared dispatcher | Captured; prompts and final responses can be complete |
 | Codex | The same events, with a failed shell call through `PostToolUse` | Hook-only and partial; new native observations are deferred while its subscription is ended |
-| Antigravity | `SessionStart` and `PreToolUse` through its adapter's shared envelope, only when a `workspacePaths` entry is this checkout's canonical Git root | Metadata only: the native `conversationId`, `hookEventName`, `modelName` and `toolCall.id`; `lastUserInput` and tool arguments are not stored; surface, parent and tool result stay unobserved. Unit fixtures only; no native run observed |
+| Antigravity | `SessionStart`, `PreToolUse`, `PostToolUse` with an `error` and `Stop` through its adapter's shared envelope, only when a `workspacePaths` entry is the canonical Git root of the payload `cwd` and of the checkout running the hook | Metadata only: the native `conversationId`, `hookEventName`, `modelName` and `toolCall.id`, and a failed tool's masked `error`; `lastUserInput` and tool arguments are not stored; surface, parent and tool result stay unobserved; no detached reconcile starts. Unit fixtures only; no native run observed |
 
 In the dispatcher the capture call is synchronous but bounded (a 1-second
 busy wait and a non-blocking lock in the module), its stdout and stderr are
@@ -119,6 +123,74 @@ discarded and its exit is ignored, so it never changes a hook's output or
 result. `Stop` and a `SessionStart` with source `resume` or `compact` start a
 detached reconcile process with no output; its cost is not reported to the
 provider and is not measured per run.
+
+##### Hook inventory
+
+Every hook the repository registers, as loaded from the tracked project files
+(2026-12-15, main `7a30c1eac`). Each provider row runs
+`scripts/hooks/agent-event-hook.sh`, directly or through a one-line
+`.claude/hooks/*.sh` wrapper, so one event runs one dispatcher once. Timeouts
+are seconds in every provider. The Provider Registry owns the bindings; the
+renderer writes `.agents/hooks.json` from it.
+
+| Provider | Event | Matcher | Handler in the dispatcher | Output (stdout) | Exit | Timeout |
+| --- | --- | --- | --- | --- | --- | --- |
+| Claude, Codex | `SessionStart` | `*` | intake context; `resume`/`compact` invalidates the request binding; capture | `additionalContext` | 0 | 15 |
+| Claude | `PreToolUse` | `Bash\|Read\|Glob\|Grep\|LS\|Edit\|Write\|MultiEdit\|NotebookEdit\|apply_patch\|ApplyPatch\|AskUserQuestion` | payload decode, request brief guard, hook rules, folder guides, question ledger | `permissionDecision` `deny` or `additionalContext` | 0; 2 when the handler itself fails; Claude `onFailure: block` | 30 |
+| Codex | `PreToolUse` | `Bash\|apply_patch\|exec` | the same | `permissionDecision` `deny` or `additionalContext` | as Claude | 30 |
+| Claude | `PostToolUse` | `Write\|Edit\|MultiEdit\|apply_patch\|ApplyPatch\|AskUserQuestion` | question ledger; changed-file checks (`post-tool-validate.sh --check`) | `additionalContext` | 0 | 30 |
+| Codex | `PostToolUse` | `apply_patch\|exec` | the same, plus capture of a failed shell call | `additionalContext` | 0 | 30 |
+| Claude | `PostToolUseFailure` | `*` | question ledger; capture | none | 0 | 10 |
+| Claude, Codex | `UserPromptSubmit` | `*` (Codex: none) | request observation, skill routing; capture | `additionalContext`, or `decision: block` over 1 MiB | 0 | 10 |
+| Claude, Codex | `PreCompact` | `*` | request invalidation; capture | `systemMessage` | 0 | 10 |
+| Claude, Codex | `Stop` | `*` (Codex: none) | logical-commit gate, reminder; capture and a detached reconcile | `decision: block` with `reason`, or `systemMessage` | 0 | 30 |
+| Antigravity | `SessionStart` | none | intake context; capture | `injectSteps` | 0 | 15 |
+| Antigravity | `PreToolUse` | `*` | adapter envelope, then the shared `PreToolUse` handlers; capture | `decision` `allow` or `deny`, `deny` on any internal error | 0 | 30 |
+| Antigravity | `PostToolUse` | `*` | capture of a tool `error` only | `{}`, also on error | 0 | 10 |
+| Antigravity | `Stop` | none | capture of the response end only | `{}`, also on error | 0 | 10 |
+
+Antigravity `PreInvocation` and `PostInvocation` are not bound: they repeat
+for each model call, carry no request identity, and an unbound event answers
+`{}`. Its `Stop` ends one response and is never the evidence of a task end or
+a writer drain. Codex blocks only with `permissionDecision: "deny"` or
+`decision: "block"`; `continue: false`, `permissionDecision: "ask"`,
+`stopReason` and `suppressOutput` are not used. `.codex/config.toml` declares
+no hooks, so `.codex/hooks.json` is the only Codex hook source.
+
+The blocking path parses the payload and reads local state and Git only: no
+network, model call, session analysis, full document check or test suite.
+`PostToolUse` checks only the edited files, with a missing linter reported as
+`NOT_RUN`. Capture is a bounded enqueue whose output and exit never reach the
+provider; the session analysis runs on its schedule. A dispatcher started
+without a provider project variable uses the checkout holding the script,
+never the hook process working directory; the payload `cwd` is used only for
+what the tool itself touches, such as the push guard. Wall time on this host
+with temporary stores (3 runs each): Claude `PreToolUse` Read 91-101 ms,
+`SessionStart` 160-175 ms, `Stop` 207-245 ms; Antigravity `PreToolUse` 257-274
+ms and `PostToolUse` 131-138 ms. Native timeout, crash and malformed-output
+behaviour is not observed for Antigravity, and a deny printed by this handler
+does not prove the provider fails closed when the handler cannot start.
+
+Outside the provider hooks:
+
+| Surface | Trigger | What runs |
+| --- | --- | --- |
+| Git `pre-commit` (pre-commit shim in the common `.git/hooks`; no `core.hooksPath`) | `git commit` | `.pre-commit-config.yaml` on the staged files only |
+| Git `commit-msg` | `git commit` | `commitizen` message check |
+| Git `pre-push` (`scripts/hooks/install-pre-push-guard.sh` wrapper) | `git push` | `scripts/hooks/pre-push-guard.sh` only: refuses an update or deletion of `refs/heads/main` and malformed ref input; no pre-commit stage declares `pre-push`, so no candidate check runs twice |
+| GitHub Actions | `ci-quality.yml` on push and pull request, `greetings.yml`, `pr-labeler.yml`, `stale.yml` on schedule, `publish-release.yml` on manual dispatch | the remote CI gate repeats the shared checks, because local Git hooks can be bypassed |
+
+No tool named `gitdml` is installed on this host (`command -v gitdml` finds
+nothing), so no configuration names it. The ordinary refusals are fixed
+rules: the push guard refuses any update or deletion of `main`, the Claude
+native permission deny refuses a forced push and a push naming `main`, and the
+shared `PreToolUse` rules refuse `git commit --no-verify` and an implicit push
+of `main` and warn on a forced push; a tag deletion is not refused locally. No
+exact-ref/OID exception exists for the one-time cutover and none is added
+here: one would be a separately approved change limited to the named refs and
+OIDs and revoked afterwards, never a disabled hook or an unrestricted
+permission. User-level hooks outside this repository are not
+inventoried here and are not changed by it.
 
 ##### Scheduled session analysis
 
