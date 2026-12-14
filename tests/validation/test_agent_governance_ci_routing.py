@@ -2742,6 +2742,76 @@ class AgentGovernanceStructuralBoundaryTests(unittest.TestCase):
                     )
                 self.assertEqual({expected}, {finding.code for finding in findings})
 
+    def test_skill_naming_a_missing_repository_script_fails(self) -> None:
+        from scripts.lib.agent_governance import agent_governance_contract as agc
+
+        source_path = pathlib.PurePosixPath(".agents/skills/demo-skill/SKILL.md")
+        body = (
+            "---\nname: demo-skill\n---\n\nRun `scripts/operations/present.py claim`.\n"
+        )
+
+        def skill(text: str):
+            return agc.SkillRecord(
+                skill_id="demo-skill",
+                scope="agentic",
+                owner_agent="qa-engineer",
+                description="demo",
+                source_path=source_path,
+                source_text=text,
+            )
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "scripts/operations").mkdir(parents=True)
+            (root / "scripts/operations/present.py").write_text("", encoding="utf-8")
+            self.assertEqual(
+                [], agc.validate_skill_script_references(root, (skill(body),))
+            )
+            for missing in (
+                "`scripts/operations/absent.py run`",
+                "scripts/operations/absent.py",
+            ):
+                with self.subTest(missing=missing):
+                    findings = agc.validate_skill_script_references(
+                        root, (skill(f"{body}Then {missing}.\n"),)
+                    )
+                    self.assertEqual(
+                        [
+                            (
+                                "AGC-SKILL-REFERENCE-MISSING",
+                                "path=scripts/operations/absent.py",
+                            )
+                        ],
+                        [(item.code, item.message) for item in findings],
+                    )
+
+    def test_extended_skills_route_their_near_miss_to_the_owning_skill(self) -> None:
+        # Antigravity selects a skill by its description alone, so each skill
+        # extended for package 6.1.0 names what it must not take, and its
+        # When Not to Use section links the skill that owns the near miss.
+        near_miss = {
+            "execution-plan-agent": "task-breakdown-agent",
+            "infra-validate": "style-validation",
+            "docker-compose-patterns": "compose-stack-agent",
+            "compose-stack-agent": "docker-compose-patterns",
+            "ops-runbook-agent": None,
+            "stateful-recovery-contract-review": "ops-runbook-agent",
+            "knowledge-map-agent": None,
+            "workspace-audit-revalidation": None,
+        }
+        for skill, owner in near_miss.items():
+            with self.subTest(skill=skill):
+                text = (ROOT / ".agents/skills" / skill / "SKILL.md").read_text()
+                description = yaml.safe_load(text.split("---\n")[1])["description"]
+                self.assertIn("Do NOT", description)
+                exclusion = text.split("### When Not to Use", 1)[1].split("\n## ", 1)[0]
+                self.assertNotIn("None: this skill states no exclusion", exclusion)
+                if owner:
+                    self.assertIn(f"](../{owner}/SKILL.md)", exclusion)
+                    self.assertTrue(
+                        (ROOT / ".agents/skills" / owner / "SKILL.md").is_file()
+                    )
+
     def test_unknown_registry_provider_and_wrong_native_binding_still_fail(
         self,
     ) -> None:

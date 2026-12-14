@@ -1,6 +1,6 @@
 ---
 title: "Antigravity Provider Adapter"
-version: "1.1.0"
+version: "1.2.0"
 type: "governance/provider"
 status: "draft"
 owner: "@buenhyden"
@@ -92,6 +92,25 @@ place, so there is no skill projection.
   which the contract check enforces. It sets
   `model: inherit` and no `commandExecutionPolicy`, so the native default
   applies; no Gemini model row is registered.
+- Skills: Antigravity discovers `.agents/skills/<skill_id>/SKILL.md` one level
+  deep by name and description and reads the body when it selects one. Every
+  canonical skill sits at that depth, so no `.agents/skills.json` manifest is
+  written; a deeper skill would need an exact entry there, never a wildcard
+  or a `~` path. Selection is automatic by relevance, or manual by slash
+  invocation. Antigravity has no native explicit-only switch, so the
+  repository's explicit-invocation rule is internal policy here: the Claude
+  `disable-model-invocation` key and the Codex `agents/openai.yaml` policy are
+  never copied into a canonical `SKILL.md` (the contract check admits only
+  `name`, `description` and `metadata`), and each description names the
+  near-miss requests it must not take. A selected skill grants no tool or
+  approval; the selected role, the brief guard and the native permission
+  policy keep governing, and native delegation goes through
+  `work_dispatch.py claim` to a projected `.agents/agents/` role. Personal
+  skills under `~/.gemini/config/skills/` load in every workspace, and
+  CLI-only folders (`~/.gemini/antigravity-cli/skills`, `~/.gemini/skills`)
+  are not guaranteed in the App; a same-name personal or plugin skill is a
+  conflict to resolve in its own settings, never by a repository wrapper of
+  the same name.
 - No `GEMINI.md` and no `.gemini/settings.json` exist; the contract rejects
   both as an unsupported provider surface.
 
@@ -101,7 +120,17 @@ Installed on this host on 2026-12-13: Antigravity CLI 1.5.30 at
 `~/.local/bin/agy`, and a remote Antigravity IDE server 2.10.0 used from a
 client machine. Native discovery of the generated files, hook execution, the
 deny effect, hook timeout, crash and malformed-output behaviour, and the
-`--sandbox` terminal restriction are NOT_RUN; documentation and static
+`--sandbox` terminal restriction are NOT_RUN, and so are native skill
+discovery, one correct relevance selection and one near-miss non-selection.
+The owner observes them in an Antigravity session opened on this checkout:
+list the loaded skills and confirm each of the 24 names resolves to
+`.agents/skills/<skill_id>/SKILL.md` with the file's SHA-256 and no personal
+or plugin skill of the same name; ask a request that matches one description
+(for example "plan the approved Spec into exact files and checks") and
+record the selected skill; ask a near-miss (for example "split this Plan into
+Task records") and record that `execution-plan-agent` was not selected;
+record the surface, version, date and result in the current Task.
+Until then the skill rows stay NOT_RUN; documentation and static
 fixtures are not native observation. The hook command resolves the repository
 with `git rev-parse --show-toplevel` because the hook process working
 directory is not documented; inside, the dispatcher uses the checkout holding

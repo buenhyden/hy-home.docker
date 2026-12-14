@@ -1,6 +1,6 @@
 ---
 name: "workspace-audit-revalidation"
-description: "Use when a dated audit needs criterion-level revalidation against current representative repository evidence and explicit uncertainty."
+description: "Use when a dated audit needs criterion-level revalidation against current representative repository evidence and explicit uncertainty, when a durable document's single owner and inbound links need reconciling, or when a completed workspace needs checking against its final cutover conditions. Do NOT use it to rewrite the document core from scratch, to retire an unfinished external obligation by deleting its document, or to run the cutover itself."
 disable-model-invocation: true
 ---
 

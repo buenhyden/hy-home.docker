@@ -1,13 +1,13 @@
 ---
 name: "docker-compose-patterns"
-description: "Use when workload requirements need a Compose-native topology and configuration pattern consistent with repository constraints."
+description: "Use when workload requirements need a Compose-native topology and configuration pattern consistent with repository constraints. Do NOT use it to start every service at once or to design a service the owner has not selected, such as the Docker Wiki."
 metadata:
   title: "docker-compose-patterns"
-  version: "1.3.0"
+  version: "1.4.0"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-11-17"
+  updated: "2026-12-15"
   function_id: "docker-compose-patterns"
   scope: "infra"
   owner_agent: "infra-implementer"
@@ -27,6 +27,9 @@ Compose requirements and workspace conventions must identify whether the task is
 ### When Not to Use
 
 A requirement that no Compose-native pattern meets is outside this skill; it escalates to architecture design.
+A service the owner has not selected (the Docker Wiki is `NOT_SELECTED`,
+package 6.1.0 Q11) gets no pattern, and implementing the chosen pattern
+belongs to [compose stack](../compose-stack-agent/SKILL.md).
 
 ## Procedure
 
@@ -35,6 +38,11 @@ A requirement that no Compose-native pattern meets is outside this skill; it esc
 1. Classify the workload and eliminate patterns that violate state, network, volume, or host constraints.
 2. Select the simplest Compose pattern that satisfies dependency, health, isolation, and operability requirements.
 3. Record trade-offs and validation obligations without presenting orchestrator-only behavior as native Compose capability.
+4. Limit the review to the selected service and its dependency closure:
+   compare it with the current product decision, name the render and
+   configuration checks for that closure only, and keep earlier runtime
+   observations at their recorded scope, reporting a newer image pin
+   difference separately.
 
 #### Gates
 

@@ -1,13 +1,13 @@
 ---
 name: "stateful-recovery-contract-review"
-description: "Use when an explicitly supplied sanitized stateful recovery contract needs read-only production readiness review or a bounded first isolated restoreability evidence-generation review before any recovery action."
+description: "Use when an explicitly supplied sanitized stateful recovery contract needs read-only production readiness review or a bounded first isolated restoreability evidence-generation review before any recovery action. Do NOT use it to perform a restore or to review an integration the owner has not selected."
 metadata:
   title: "stateful-recovery-contract-review"
-  version: "1.3.2"
+  version: "1.4.0"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-11-19"
+  updated: "2026-12-15"
   function_id: "stateful-recovery-contract-review"
   scope: "infra"
   owner_agent: "iac-reviewer"
@@ -35,6 +35,12 @@ contract. The procedure supports two review modes:
 
 This procedure is read-only and does not authorize or perform a
 restore, service action, credential access, or secret inspection.
+For an external product integration such as the Wiki, this review covers only
+the restore, discard and fence risks of the supplied contract; the resource,
+consumer-contract and operator-acceptance boundary belongs to
+[ops runbook](../ops-runbook-agent/SKILL.md). An integration the owner has not
+selected has no contract to review and is reported `NOT_SELECTED`, never as a
+passing review.
 
 ## Procedure
 

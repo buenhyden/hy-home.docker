@@ -1,13 +1,13 @@
 ---
 name: "compose-stack-agent"
-description: "Use when an approved Compose specification must become a minimal reversible configuration change with static validation."
+description: "Use when an approved Compose specification must become a minimal reversible configuration change with static validation. Do NOT use it to choose a pattern, to start the whole stack, or to change a service outside the approved scope."
 metadata:
   title: "compose-stack-agent"
-  version: "1.3.0"
+  version: "1.4.0"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-11-17"
+  updated: "2026-12-15"
   function_id: "compose-stack-agent"
   scope: "infra"
   owner_agent: "infra-implementer"
@@ -26,7 +26,11 @@ An approved Compose specification, exact service scope, and rollback path must e
 
 ### When Not to Use
 
-None: this skill states no exclusion.
+Choosing a Compose pattern belongs to
+[Docker Compose patterns](../docker-compose-patterns/SKILL.md). Starting
+every service at once, changing a service outside the approved scope, and
+building a service the owner has not selected (the Docker Wiki is
+`NOT_SELECTED`) are outside this skill.
 
 ## Procedure
 
@@ -35,6 +39,9 @@ None: this skill states no exclusion.
 1. Resolve the complete affected service graph and compare each requested change with workspace Compose conventions.
 2. Implement the smallest atomic YAML/configuration change while preserving external secret references and dependency semantics.
 3. Run static Compose validation and any explicitly approved scoped runtime check, then inspect the rendered delta.
+   Observe at runtime only the changed service and its dependency closure,
+   and only where the Task authorizes it; an unauthorized observation stays
+   `NOT_RUN`.
 
 #### Gates
 

@@ -1,13 +1,13 @@
 ---
 name: "knowledge-map-agent"
-description: "Use when tracked documentation navigation needs canonical ownership, safe source coverage, and corroboration of advisory graph output against tracked source."
+description: "Use when tracked documentation navigation needs canonical ownership, safe source coverage, and corroboration of advisory graph output against tracked source, or when session-analysis memory candidates need review and promotion in this workspace's own store. Do NOT use it for the LLM Wiki product, another workspace's database, or regenerating an index no tracked generator owns."
 metadata:
   title: "knowledge-map-agent"
-  version: "2.2.4"
+  version: "2.3.0"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-12-01"
+  updated: "2026-12-15"
   function_id: "knowledge-map-agent"
   scope: "docs"
   owner_agent: "doc-writer"
@@ -31,7 +31,10 @@ No tracked generator writes a knowledge map, so a request to "regenerate the
 index" has no subject. Navigation is curated by hand, and `.agents/knowledge/`
 owns the routing from a repository surface to its canonical owner. The
 independent LLM Wiki application is a product with its own consumer contract,
-not a knowledge-map request.
+not a knowledge-map request, and a Wiki or other product database is never
+reassigned as a memory store. Reading another workspace's store, extending a
+candidate's expiry by leaving it pending, and promoting an old Spec into a
+permanent source are refused, not reviewed.
 
 ## Procedure
 
@@ -41,6 +44,20 @@ not a knowledge-map request.
 2. Update curated navigation without copying policy or stale document bodies into the map.
 3. Corroborate any advisory graph claim against tracked source before recording
    it, and say which claims were corroborated and which were dropped.
+4. For a shared-memory review, confirm the store first: run
+   `python3 scripts/operations/session_analysis.py status` and
+   `python3 scripts/operations/agent_memory.py capacity status`, which open
+   an existing store read-only and refuse a store of another purpose or
+   workspace. Stop without writing on a refusal, a hot journal, or a
+   generation state other than `active`, per
+   [shared memory maintenance](../../../docs/00.workspace/06.maintenance/shared-memory.md#providers-handoff-and-store-purpose).
+5. List candidates with `session_analysis.py candidates`, check each against
+   its expiry, sensitive content, repeated meaning and the current canonical
+   owner, then record `decide CANDIDATE_ID accepted|rejected --owner OWNER`;
+   leave an undecidable candidate pending until it expires. Promote accepted
+   decisions only through `session_analysis.py promote`, which writes through
+   the memory CLI outbox, and report the current canonical source each one
+   points to.
 
 #### Gates
 
@@ -57,6 +74,9 @@ not a knowledge-map request.
 ### Failure Handling
 
 Exclude unsafe or unverifiable paths, record the omission, and stop if provenance or source ownership cannot be established.
+A store refusal (`STORE_PURPOSE_MISMATCH`, `STORE_WORKSPACE_MISMATCH`,
+`STORE_RECOVERY_REQUIRED`, `WRITE_FENCED`) or a missing review owner blocks
+the memory decision only; report it and do not retry after expiry.
 
 ## Outputs
 
