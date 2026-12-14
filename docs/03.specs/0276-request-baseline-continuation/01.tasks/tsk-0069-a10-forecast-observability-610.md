@@ -128,6 +128,8 @@ The security review of `327215ef1`..`d478571e1` found three issues, fixed in pla
 | E13 | AC-0079 | W78 | automated | Review counterexample tests on `d478571e1` | unittest, repository `.venv` | `tests.validation.test_observe`, `tests.validation.test_session_analysis` | 1 | FAIL | RED: 2 errors (`native:<script>` echoed, no `unrecognised` label; `JSONDecodeError` aborted the report) and 1 failure (`missing-skill` had no `pattern_expires_at`) | true | - |
 | E14 | AC-0079 | W78 | automated | Review fix on `feat/a10-forecast-observability` | unittest, repository `.venv` | `tests.validation.test_observe`, `tests.validation.test_session_analysis` | 0 | PASS | GREEN: 72 tests OK | true | E13 |
 | E15 | AC-0079 | W78 | automated | Review fix | unittest, repository `.venv`; ruff; manifest; governance contract; metadata; markdownlint | the E05-E08 commands again | 0 | PASS | 1310 tests OK (1 skipped) under the `.venv`; ruff clean; manifest and contract 0 failures; metadata and markdownlint 0 violations | true | - |
+| E16 | AC-0079 | W78 | automated | Synthetic native report with list and dict provider names | unittest | `unittest tests.validation.test_observe` | 1 | FAIL | Before the fix: `TypeError: unhashable type: 'list'` aborted the report | true | - |
+| E17 | AC-0079 | W78 | automated | Same, after the fix | unittest | `unittest tests.validation.test_observe` | 0 | PASS | A non-string provider name is `unrecognised`; the native branch no longer overwrites the run name used in failure messages; session analysis, forecast and dispatch modules also OK | true | E16 |
 
 ##### Resolution Links
 
@@ -139,7 +141,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0079 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15 | #remaining-conditions | - | @buenhyden | - |
+| AC-0079 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

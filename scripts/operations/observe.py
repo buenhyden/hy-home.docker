@@ -551,12 +551,17 @@ def report(
             if "native_child" in u:
                 # A native subagent reports no cost or turns: unmeasured. Its
                 # parent's provider is kept apart, never pooled across them.
-                name = provider if provider in task_forecast.PROVIDERS else None
-                provider = {"name": f"native:{name}" if name else "native"}
+                parent = (
+                    provider
+                    if isinstance(provider, str) and provider in task_forecast.PROVIDERS
+                    else None
+                )
+                provider = {"name": f"native:{parent}" if parent else "native"}
             if isinstance(provider, dict):
+                given = provider.get("name")
                 label = (
-                    provider.get("name")
-                    if provider.get("name") in KNOWN_PROVIDERS
+                    given
+                    if isinstance(given, str) and given in KNOWN_PROVIDERS
                     else "unrecognised"
                 )
                 seen = providers.setdefault(

@@ -499,13 +499,17 @@ class ObserveTests(unittest.TestCase):
             "units": [{"id": "a", "status": "succeeded", "started": 1.0,
                        "provider": {"name": "native:<script>"}},
                       {"id": "b", "status": "succeeded", "started": 1.0,
-                       "provider": {"name": "native:anything"}}],
+                       "provider": {"name": "native:anything"}},
+                      {"id": "c", "status": "succeeded", "started": 1.0,
+                       "provider": {"name": ["x"]}},
+                      {"id": "d", "status": "succeeded", "started": 1.0,
+                       "provider": {"name": {"n": 1}}}],
         }))  # fmt: skip
         result = observe.report(
             self.directory, SINCE, UNTIL, journal=self.journal, native_runs=native
         )
         providers = result["dispatch"]["providers"]
-        self.assertEqual(2, providers["unrecognised"]["units"])
+        self.assertEqual(4, providers["unrecognised"]["units"])
         self.assertNotIn("<script>", json.dumps(result))
         self.assertNotIn("native:anything", json.dumps(result))
 
