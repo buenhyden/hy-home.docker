@@ -1,13 +1,13 @@
 ---
 title: "Task Execution Maintenance"
-version: "1.1.0"
+version: "1.2.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-14"
 created: "2026-12-01"
 observed_at: "2026-12-01"
 reviewed_at: "2026-12-01"
@@ -42,7 +42,7 @@ How a person plans and runs task work: completion forecasts, the work breakdown 
 
 #### Prerequisites
 
-Included: `scripts/operations/task_forecast.py`, `scripts/operations/work_dispatch.py`, `scripts/lib/ops/environment_admission.py`, `scripts/lib/ops/dispatch_process.py` and the stores under `.workspace-capture/` and `$XDG_STATE_HOME/hy-home/dispatch/`. Excluded: product services and any approval, gate or Task acceptance. A forecast or dispatch result is never an approval; [approval boundaries](../04.quality/approval-boundaries.md) remain applicable.
+Included: `scripts/operations/task_forecast.py`, `scripts/operations/work_dispatch.py`, `scripts/lib/ops/environment_admission.py`, `scripts/lib/ops/dispatch_process.py` and the stores the layout resolver (`scripts/lib/ops/memory_layout.py`) names plus `$XDG_STATE_HOME/hy-home/dispatch/`. Excluded: product services and any approval, gate or Task acceptance. A forecast or dispatch result is never an approval; [approval boundaries](../04.quality/approval-boundaries.md) remain applicable.
 
 #### Procedure
 
@@ -55,7 +55,9 @@ probability 0.3, 0.5 and 0.8, not progress shares. A forecast needs
 `--assumptions` (including expected blocking waits) and `--reference-class`;
 the store counts the completed tasks of the same type and time basis that had
 ended before it (`comparable_prior`), and below 20 the forecast is shown as an
-`uncalibrated prior`. Records live in `.workspace-capture/forecast.sqlite3`, excluded
+`uncalibrated prior`. Records live in the runtime `forecast` store the layout
+resolver names (`.workspace-memory/runtime/forecast.sqlite3` after the layout
+switch), excluded
 from Git and backup. The default time basis is elapsed time; to measure working
 time only, use `--time-basis active` and `--active-minutes` on the outcome.
 
@@ -97,22 +99,37 @@ budget is involved.
 
 A shell unit runs its `command` in its own Git worktree under bubblewrap with no
 network, and its patch is integrated on the base commit. A native unit
-`{"id": ..., "native": {"role": "<canonical role>"}, "owned_paths": [...],
-"depends_on": [...], "timeout": seconds}` is run by a subagent of the parent's
-own provider session (the Claude Code Agent tool or Codex native subagents) in
-the shared work tree. The dispatcher only brokers it in three steps:
-`claim` runs the brief's `check ... dispatch` for the unit's owned paths, fails
+`{"id": ..., "native": {"role": "<canonical role>", "provider": "<id>"},
+"owned_paths": [...], "depends_on": [...], "timeout": seconds}` is run by a
+subagent of the parent's own provider session in the shared work tree. The
+`provider` is required and is the parent's: `claude`, `codex` or `antigravity`
+(the Provider Registry ids), one per plan, because the dispatcher cannot observe
+which session calls it. The dispatcher only brokers it in three steps:
+`claim` admits the workspace identity of the main checkout (also from a linked
+worktree under `.worktrees/`) and records its `workspace_id` and generation,
+runs the brief's `check ... dispatch` for the unit's owned paths, fails
 the unit if the brief does not allow it, takes the leases and prints the
-envelope for the child; `settle --child CHILD_ID` checks the changed paths, the
-HEAD and the lease and then frees the leases; `release` cancels, and the parent
-stops the child itself. The child id is the one the provider reported, never one
+envelope for the child (unit, role, provider, owned paths, fence, workspace_id,
+generation and brief identity); `settle --child CHILD_ID [--outcome
+completed|failed|cancelled]` admits the claim's workspace and generation again,
+then checks the changed paths, the HEAD and the lease, frees the leases and
+records the provider, child id, claim and settle times, an output digest and
+the checks it applied; `release` cancels, and the parent stops the child
+itself. A `fenced` identity refuses with `WRITE_FENCED`, `maintenance` with
+`STATE_DISALLOWED`, a newer generation with `WRITE_FENCED` and a changed
+workspace with `WORKSPACE_MISMATCH`; a refused settle leaves the unit running.
+A failed or cancelled child settles to `failed` or `cancelled` and is never
+integrated. A verification token (`HY_HOME_VERIFY_TOKEN`) is cutover control:
+native work refuses it with `VERIFY_TOKEN_NOT_DELEGABLE` and never puts it in an
+envelope. The child id is the one the provider reported, never one
 a script invents. The claim snapshot covers changed, untracked and ignored
 files with their index state and mode, plus `.git/config` and `.git/hooks`; a
 change is accepted only under the unit's own paths, a running sibling's owned
 paths or the exact paths a settled sibling recorded, and an owned symlink is
 refused. Changes inside an ignored or nested-repository directory are not seen.
-`integrate` first refuses any change since the first claim that no settled unit
-recorded, then runs the plan's checks with the parent's own permissions, each
+`integrate` refuses a plan it already integrated successfully, admits each
+claim's generation again, refuses any change since the first claim that no
+settled unit recorded, then runs the plan's checks with the parent's own permissions, each
 within `integration_timeout`, killing a timed-out check's process group, and
 honours `cancel`. The native `timeout` (1 to 86400 seconds, default 1800) is the
 lease lifetime. Claim records and leases live outside the work tree, under
@@ -144,7 +161,7 @@ python3 scripts/operations/work_dispatch.py run PLAN.json
 python3 scripts/operations/work_dispatch.py cancel
 python3 scripts/operations/work_dispatch.py cleanup
 python3 scripts/operations/work_dispatch.py claim PLAN.json UNIT
-python3 scripts/operations/work_dispatch.py settle PLAN.json UNIT --child CHILD_ID
+python3 scripts/operations/work_dispatch.py settle PLAN.json UNIT --child CHILD_ID --outcome completed
 python3 scripts/operations/work_dispatch.py release PLAN.json UNIT
 python3 scripts/operations/work_dispatch.py integrate PLAN.json
 ```
@@ -155,11 +172,16 @@ and `integrate` serve native units.
 A native unit runs only as a child of the parent's own provider session. Claude
 uses the Agent tool and Codex its native subagents; Codex native observations
 are deferred while its subscription is ended. Antigravity (provider id
-`antigravity`, installed here as `agy` 1.5.30) has no repository adapter yet,
-and its subagent, permission and hook behaviour is not observed, so it is not
-used to run a native unit. Parallel work through a model API, an SDK or an
-external model CLI is not a dispatch route; a plan unit naming a `provider` is
-refused.
+`antigravity`) has a repository adapter
+([provider adapter](../../../.agents/providers/antigravity/provider.md)) and
+rendered roles under `.agents/agents/`; its parent starts a child with its
+native `invoke_subagent` and passes the claim envelope explicitly, because the
+child starts in a fresh context. Two overlapping Antigravity children and
+their parent integration have not been observed here, so that runtime remains
+`NOT_RUN`; static role files are not that observation. Parallel work through a
+model API, an SDK or an external model CLI is not a dispatch route; a plan unit
+naming a top-level `provider` is refused, while an ordinary shell `command`
+such as a quality tool runs as before.
 
 When a task branch of the same request is handed to another session or
 provider, the receiver writes a new brief inside the approval already given
@@ -168,12 +190,16 @@ for that request and does not ask again for what was answered there
 It works from the current branch, the Task and current owners; an earlier
 commit whose source reference no longer resolves is not a required input.
 
-The memory, capture and analysis stores refuse a database of another purpose
-before any write ([shared memory](shared-memory.md#providers-handoff-and-store-purpose)).
-The forecast store and the dispatch lease and claim records do not yet run
-that check, so never point them at another database.
+The memory, capture and analysis stores, the forecast store and the dispatch
+lease store refuse a database of another purpose before any write, through the
+read-only purpose check
+([shared memory](shared-memory.md#providers-handoff-and-store-purpose)).
+Native claim records are JSON files outside the work tree, not a database;
+their workspace and generation binding is the admission above.
 
-Shell leases and run records live in `.workspace-capture/dispatch/`. `cleanup`
+Shell leases and run records live in the runtime `dispatch` folder the layout
+resolver names (`.workspace-memory/runtime/dispatch/` after the layout switch,
+`.workspace-capture/dispatch/` before it). `cleanup`
 stops the workers of a shell run whose dispatcher died, removes its worktrees and
 releases its path leases only after verified owned-resource absence; a native
 lease ends at `settle`, `release` or its timeout. Native run reports stay under

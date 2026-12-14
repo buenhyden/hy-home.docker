@@ -15,7 +15,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from scripts.lib.ops import dispatch_process
+from scripts.lib.ops import dispatch_process, store_state
+from scripts.lib.ops import memory_layout as layout
 from scripts.lib.ops.environment_admission import Admission
 from scripts.operations import work_dispatch as dispatch
 
@@ -559,7 +560,7 @@ class DispatchTests(unittest.TestCase):
     def native_unit(self, uid: str, *owned: str, depends=(), timeout=60) -> dict:
         return {
             "id": uid,
-            "native": {"role": "doc-writer"},
+            "native": {"role": "doc-writer", "provider": "claude"},
             "owned_paths": list(owned),
             "depends_on": list(depends),
             "timeout": timeout,
@@ -824,6 +825,221 @@ class DispatchTests(unittest.TestCase):
             with self.subTest(units=json.dumps(units)[:80]):
                 with self.assertRaises(dispatch.PlanError):
                     self.run_plan(units)
+
+
+class NativeGenerationTests(unittest.TestCase):
+    """A05: native work binds the workspace identity, provider and outcome."""
+
+    NOW = "2026-12-14T00:00:00+00:00"
+
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        self.repo = root / "repo"
+        self.state = root / "state"
+        self.repo.mkdir()
+        git(self.repo, "init", "-q", "-b", "main")
+        git(self.repo, "config", "user.email", "t@example.invalid")
+        git(self.repo, "config", "user.name", "t")
+        (self.repo / ".git" / "info" / "exclude").write_text(
+            ".workspace-memory/\n.worktrees/\n"
+        )
+        (self.repo / "base.txt").write_text("base\n")
+        git(self.repo, "add", "base.txt")
+        git(self.repo, "commit", "-q", "-m", "base")
+        brief = mock.patch.object(dispatch, "_brief_problem", return_value=None)
+        brief.start()
+        self.addCleanup(brief.stop)
+        environment = mock.patch.dict(os.environ, {"HY_HOME_VERIFY_TOKEN": ""})
+        environment.start()
+        self.addCleanup(environment.stop)
+        layout.memory_root(self.repo).mkdir(mode=0o700)
+
+    def publish(self, state: str, generation: int = 1) -> None:
+        identity = {
+            **store_state.new_identity("ws-1", "2.0.0", "owner", self.NOW),
+            "state": state,
+            "generation": generation,
+        }
+        store_state.save(layout.identity_path(self.repo), identity)
+
+    def plan(self, *units) -> dict:
+        return {
+            "task": "TSK-A05",
+            "session": "s",
+            "request_revision": "r" * 32,
+            "brief_revision": "1",
+            "units": list(units)
+            or [
+                {"id": "a", "native": {"role": "doc-writer", "provider": "antigravity"},
+                 "owned_paths": ["a.txt"], "timeout": 60},
+                {"id": "b", "native": {"role": "qa-engineer", "provider": "antigravity"},
+                 "owned_paths": ["b.txt"], "timeout": 60},
+            ],
+        }  # fmt: skip
+
+    def refused(self, call, code: str) -> None:
+        with self.assertRaises(layout.LayoutError) as caught:
+            call()
+        self.assertEqual(code, caught.exception.code)
+
+    def test_claim_binds_the_generation_and_settle_rechecks_it(self) -> None:
+        self.publish("active")
+        plan = self.plan()
+        envelope = dispatch.claim(self.repo, self.state, plan, "a")
+        self.assertEqual(("ws-1", 1, "antigravity"),
+                         (envelope["workspace_id"], envelope["generation"],
+                          envelope["provider"]))  # fmt: skip
+        dispatch.claim(self.repo, self.state, plan, "b")
+        (self.repo / "a.txt").write_text("a\n")
+        settled = dispatch.settle(self.repo, self.state, plan, "a", "conv-a")
+        self.assertEqual("succeeded", settled["status"], settled)
+        self.publish("active", generation=2)
+        self.refused(
+            lambda: dispatch.settle(self.repo, self.state, plan, "b", "conv-b"),
+            "WRITE_FENCED",
+        )
+        # The refused settle changed nothing: the unit still runs.
+        root = dispatch._native_root(self.repo, self.state, plan)
+        self.assertEqual("running", dispatch._record(root, "b")["status"])
+        self.refused(
+            lambda: dispatch.integrate_native(self.repo, self.state, plan),
+            "WRITE_FENCED",
+        )
+
+    def test_fenced_or_maintenance_identity_claims_nothing(self) -> None:
+        for state, code in (("fenced", "WRITE_FENCED"),
+                            ("maintenance", "STATE_DISALLOWED")):  # fmt: skip
+            with self.subTest(state=state):
+                self.publish(state)
+                plan = self.plan()
+                plan["task"] = state
+                self.refused(
+                    lambda plan=plan: dispatch.claim(self.repo, self.state, plan, "a"),
+                    code,
+                )
+                root = dispatch._native_root(self.repo, self.state, plan)
+                self.assertEqual("pending", dispatch._record(root, "a")["status"])
+                store = dispatch.Leases(self.state)
+                taken = store.acquire(["path:a.txt"], "probe", 10)
+                self.assertIsNotNone(taken)
+                store.release(taken, "probe")
+
+    def test_a_settle_in_a_fenced_identity_is_refused(self) -> None:
+        self.publish("active")
+        plan = self.plan()
+        dispatch.claim(self.repo, self.state, plan, "a")
+        self.publish("fenced")
+        self.refused(
+            lambda: dispatch.settle(self.repo, self.state, plan, "a", "conv-a"),
+            "WRITE_FENCED",
+        )
+
+    def test_a_linked_worktree_admits_against_the_main_checkout(self) -> None:
+        linked = self.repo / ".worktrees" / "feature"
+        git(self.repo, "worktree", "add", "-q", "-b", "feature", str(linked))
+        self.addCleanup(git, self.repo, "worktree", "remove", "--force", str(linked))
+        self.assertEqual(
+            layout.memory_root(self.repo).resolve(),
+            dispatch._memory_root(linked).resolve(),
+        )
+        self.publish("fenced")
+        self.refused(
+            lambda: dispatch.claim(linked, self.state, self.plan(), "a"),
+            "WRITE_FENCED",
+        )
+        self.publish("active")
+        envelope = dispatch.claim(linked, self.state, self.plan(), "a")
+        self.assertEqual(
+            ("ws-1", 1), (envelope["workspace_id"], envelope["generation"])
+        )
+
+    def test_a_verification_token_is_never_delegated(self) -> None:
+        self.publish("active")
+        plan = self.plan()
+        with mock.patch.dict(os.environ, {"HY_HOME_VERIFY_TOKEN": "secret-token"}):
+            self.refused(
+                lambda: dispatch.claim(self.repo, self.state, plan, "a"),
+                "VERIFY_TOKEN_NOT_DELEGABLE",
+            )
+        envelope = dispatch.claim(self.repo, self.state, plan, "a")
+        self.assertNotIn("secret-token", json.dumps(envelope))
+        self.assertNotIn("HY_HOME_VERIFY_TOKEN", json.dumps(envelope))
+
+    def test_native_units_name_one_registered_provider(self) -> None:
+        def native(uid, provider):
+            body = {"role": "doc-writer"}
+            if provider is not None:
+                body["provider"] = provider
+            return {"id": uid, "native": body, "owned_paths": [uid + ".txt"]}
+
+        for units in ([native("a", None)], [native("a", "gemini")],
+                      [native("a", "claude"), native("b", "codex")]):  # fmt: skip
+            with self.subTest(units=json.dumps(units)[:90]):
+                with self.assertRaisesRegex(dispatch.PlanError, "provider"):
+                    dispatch._validate(self.plan(*units))
+        for provider in ("claude", "codex", "antigravity"):
+            dispatch._validate(self.plan(native("a", provider)))
+        # An ordinary quality command is a shell unit, never a model worker.
+        dispatch._validate({"units": [unit("q", "ruff check scripts", owned=["q"])]})
+
+    def test_native_providers_match_the_registry(self) -> None:
+        registry = dispatch.ROOT / ".agents/governance/providers/registry.yaml"
+        found = set()
+        for line in registry.read_text().splitlines():
+            if line.startswith("  - provider_id: "):
+                found.add(line.split(": ", 1)[1].strip())
+        self.assertEqual(found, set(dispatch.NATIVE_PROVIDERS))
+
+    def test_settle_records_the_child_outcome_and_digest(self) -> None:
+        self.publish("active")
+        plan = self.plan()
+        dispatch.claim(self.repo, self.state, plan, "a")
+        dispatch.claim(self.repo, self.state, plan, "b")
+        (self.repo / "a.txt").write_text("a\n")
+        settled = dispatch.settle(self.repo, self.state, plan, "a", "conv-a")
+        for key in ("id", "status", "native_child", "provider", "started",
+                    "finished", "output_digest", "verification",
+                    "workspace_id", "generation"):  # fmt: skip
+            self.assertIn(key, settled)
+        self.assertEqual(64, len(settled["output_digest"]))
+        self.assertLessEqual(settled["started"], settled["finished"])
+        failed = dispatch.settle(
+            self.repo, self.state, plan, "b", "conv-b", outcome="failed"
+        )
+        self.assertEqual(("failed", "child failed"),
+                         (failed["status"], failed["reason"]))  # fmt: skip
+        store = dispatch.Leases(self.state)
+        self.assertIsNotNone(store.acquire(["path:b.txt"], "probe", 10))
+        report = dispatch.integrate_native(self.repo, self.state, plan)
+        self.assertEqual("failed", report["status"])
+        self.assertEqual("antigravity", report["units"][0]["provider"])
+        with self.assertRaises(ValueError):
+            dispatch.settle(self.repo, self.state, plan, "a", "x", outcome="done")
+
+    def test_a_cancelled_child_settles_cancelled(self) -> None:
+        self.publish("active")
+        plan = self.plan()
+        dispatch.claim(self.repo, self.state, plan, "a")
+        result = dispatch.settle(
+            self.repo, self.state, plan, "a", "conv-a", outcome="cancelled"
+        )
+        self.assertEqual("cancelled", result["status"])
+
+    def test_a_succeeded_integration_is_not_repeated(self) -> None:
+        self.publish("active")
+        plan = self.plan()
+        for uid in ("a", "b"):
+            dispatch.claim(self.repo, self.state, plan, uid)
+            (self.repo / f"{uid}.txt").write_text(uid)
+            dispatch.settle(self.repo, self.state, plan, uid, "conv-" + uid)
+        self.assertEqual(
+            "succeeded",
+            dispatch.integrate_native(self.repo, self.state, plan)["status"],
+        )
+        with self.assertRaisesRegex(dispatch.PlanError, "already integrated"):
+            dispatch.integrate_native(self.repo, self.state, plan)
 
 
 class RunLifetimeTests(unittest.TestCase):

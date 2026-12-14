@@ -6,10 +6,15 @@ the parent's own provider session, plus dependencies, owned paths and shared
 resources. The dispatcher never starts a model itself: for a native unit the
 parent calls `claim` (the bound request brief must allow dispatch to every
 owned path, and the leases are taken), hands the returned envelope to its
-native child, then calls `settle` with the child id the provider reported, or
-`release` to cancel. `settle` refuses a change outside every unit's owned
-paths, a moved HEAD and a lost lease. `integrate` runs the integration checks
-once every native unit has settled. A shell unit starts only when every
+native child, then calls `settle` with the child id and outcome the provider
+reported, or `release` to cancel. A native unit names its parent's provider
+(claude, codex or antigravity). `claim` binds the workspace identity and
+generation of the main checkout; `settle` and `integrate` admit that pair again
+before they change state, so a fenced, maintenance or newer generation refuses
+them, and a verification token is never delegated. `settle` refuses a change
+outside every unit's owned paths, a moved HEAD and a lost lease. `integrate`
+runs the integration checks once every native unit has settled, and only once
+successfully. A shell unit starts only when every
 dependency succeeded and it holds a
 lease on each owned path and shared resource; each lease carries a fencing
 generation, so a result whose lease expired or was taken over is refused. A
@@ -263,6 +268,13 @@ def _validate(plan: dict) -> dict[str, dict]:
                 isinstance(native.get("role"), str) and native["role"]
             ):
                 raise PlanError(f"{u['id']}: native needs a role")
+            # The child runs under the parent's own provider session, which the
+            # dispatcher cannot observe, so the plan names it.
+            if native.get("provider") not in NATIVE_PROVIDERS:
+                raise PlanError(
+                    f"{u['id']}: native provider must be one of "
+                    + ", ".join(sorted(NATIVE_PROVIDERS))
+                )
             # The timeout is the lease TTL, so it must be a real, bounded time.
             limit = u.get("timeout", NATIVE_TIMEOUT)
             if (
@@ -294,6 +306,8 @@ def _validate(plan: dict) -> dict[str, dict]:
         graph[u["id"]] = set(u.get("depends_on", []))
     if len({"native" in u for u in units}) > 1:
         raise PlanError("a plan holds only shell units or only native units")
+    if len({u["native"]["provider"] for u in units if "native" in u}) > 1:
+        raise PlanError("a native plan runs under one parent provider session")
     for unit in units:
         if "native" not in unit:  # a native child starts no local process
             _budget(unit.get("resource_budget"), unit.get("timeout", 600))
@@ -614,6 +628,43 @@ def run(repo: Path, state: Path, plan: dict) -> dict:
 
 NATIVE_TIMEOUT = 1800
 MAX_NATIVE_TIMEOUT = 86400
+# The Provider Registry's provider ids; a test keeps the two equal.
+NATIVE_PROVIDERS = frozenset({"claude", "codex", "antigravity"})
+# What the provider reported for the child, and the unit status it settles to.
+OUTCOMES = {"completed": None, "failed": "failed", "cancelled": "cancelled"}
+SETTLE_CHECKS = ["workspace generation", "lease", "HEAD", "ownership", "links"]
+
+
+def _memory_root(repo: Path) -> Path:
+    """The main checkout's memory root, also from a linked worktree."""
+    common = _git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    return memory_layout.memory_root(Path(common.decode().strip()).resolve().parent)
+
+
+def _admit_native(repo: Path, record: dict | None = None) -> tuple:
+    """(workspace_id, generation) admitted now, or a claim's own pair rechecked.
+
+    No per-branch store and no second epoch: every worktree admits against the
+    one identity of the main checkout. A verification token is cutover control
+    and is never delegated to a child, so native work refuses it outright.
+    """
+    if os.environ.get(memory_layout.config()["token_env"]):
+        raise memory_layout.LayoutError(
+            "VERIFY_TOKEN_NOT_DELEGABLE", "native delegation never carries it"
+        )
+    root = _memory_root(repo)
+    if record is None:
+        generation = memory_layout.admission(root)
+    else:
+        generation = record.get("generation")
+    # "native" names no store, so only the identity's state and fence apply.
+    identity = memory_layout.admit(root, "native", "write", generation=generation)
+    workspace = identity["workspace_id"] if identity else None
+    if record is not None and workspace != record.get("workspace_id"):
+        raise memory_layout.LayoutError(
+            "WORKSPACE_MISMATCH", "the workspace identity changed since the claim"
+        )
+    return workspace, generation
 
 
 def native_state_default() -> Path:
@@ -680,9 +731,14 @@ def _dirty(repo: Path) -> tuple[str, dict[str, str]]:
     for entry in filter(None, raw.split(b"\0")):
         path = os.fsdecode(entry[3:]).rstrip("/")
         digests[path] = os.fsdecode(entry[:2]) + ":" + _digest(repo / path)
-    hooks = repo / ".git" / "hooks"
-    for control in (repo / ".git" / "config", *sorted(hooks.glob("*"))):
-        digests[control.relative_to(repo).as_posix()] = _digest(control)
+    # In a linked worktree `.git` is a file; config and hooks are shared.
+    common = Path(
+        _git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
+        .decode()
+        .strip()
+    )
+    for control in (common / "config", *sorted((common / "hooks").glob("*"))):
+        digests[".git/" + control.relative_to(common).as_posix()] = _digest(control)
     return head, digests
 
 
@@ -695,6 +751,7 @@ def claim(repo: Path, state: Path, plan: dict, uid: str) -> dict:
     units = _validate(plan)
     unit = _native_unit(units, uid)
     root = _native_root(repo, state, plan)
+    workspace, generation = _admit_native(repo)  # a fenced identity claims nothing
     path = root / f"{uid}.json"
     try:
         os.close(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
@@ -720,12 +777,17 @@ def claim(repo: Path, state: Path, plan: dict, uid: str) -> dict:
     except BaseException:
         path.unlink(missing_ok=True)
         raise
+    provider = unit["native"]["provider"]
     _save(root, uid, {"id": uid, "status": "running", "holder": holder,
                       "fence": tokens, "head": head, "snapshot": snapshot,
-                      "claimed": time.time()})  # fmt: skip
+                      "provider": provider, "workspace_id": workspace,
+                      "generation": generation, "claimed": time.time()})  # fmt: skip
     return {
         "unit": uid,
         "role": unit["native"]["role"],
+        "provider": provider,
+        "workspace_id": workspace,
+        "generation": generation,
         "owned_paths": owned,
         "fence": tokens,
         "session": plan["session"],
@@ -735,14 +797,24 @@ def claim(repo: Path, state: Path, plan: dict, uid: str) -> dict:
     }
 
 
-def settle(repo: Path, state: Path, plan: dict, uid: str, child: str) -> dict:
-    """Check a finished native child's changes and free its leases."""
+def settle(
+    repo: Path, state: Path, plan: dict, uid: str, child: str, outcome="completed"
+) -> dict:
+    """Check a finished native child's changes and free its leases.
+
+    `outcome` is what the provider reported for the child; a failed or
+    cancelled child settles to that status and is never integrated.
+    """
+    if outcome not in OUTCOMES:
+        raise ValueError(f"outcome must be one of {', '.join(OUTCOMES)}")
     units = _validate(plan)
     unit = _native_unit(units, uid)
     root = _native_root(repo, state, plan)
     record = _record(root, uid)
     if record["status"] != "running":
         raise PlanError(f"{uid} is not running")
+    # Right before the state changes: the claim's identity and generation.
+    _admit_native(repo, record)
     leases = Leases(state)
     valid = leases.valid(record["fence"], record["holder"])
     head, now = _dirty(repo)
@@ -763,7 +835,9 @@ def settle(repo: Path, state: Path, plan: dict, uid: str, child: str) -> dict:
     outside = [p for p in changed if p not in mine and p not in settled
                and not any(_under(p, o) for o in others)]  # fmt: skip
     links = [p for p in mine if ":link:" in now.get(p, "")]
-    if not valid:
+    if OUTCOMES[outcome]:
+        status, reason = OUTCOMES[outcome], f"child {outcome}"
+    elif not valid:
         status, reason = "rejected", "stale lease"
     elif head != record["head"]:
         status, reason = "rejected", "HEAD moved while the child ran"
@@ -774,10 +848,20 @@ def settle(repo: Path, state: Path, plan: dict, uid: str, child: str) -> dict:
     else:
         status, reason = "succeeded", ""
     leases.release(record["fence"], record["holder"])
+    output = json.dumps({p: now.get(p) for p in mine}, sort_keys=True)
     record.update(status=status, reason=reason, native_child=child,
-                  changed=mine, settled=time.time())  # fmt: skip
+                  changed=mine, settled=time.time(),
+                  output_digest=hashlib.sha256(output.encode()).hexdigest(),
+                  verification=SETTLE_CHECKS)  # fmt: skip
     _save(root, uid, record)
-    return {k: record[k] for k in ("id", "status", "reason", "native_child", "changed")}
+    return {
+        **{k: record.get(k) for k in ("id", "status", "reason", "native_child",
+                                      "provider", "changed", "output_digest",
+                                      "verification", "workspace_id",
+                                      "generation")},
+        "started": record["claimed"],
+        "finished": record["settled"],
+    }  # fmt: skip
 
 
 def release(repo: Path, state: Path, plan: dict, uid: str) -> dict:
@@ -800,6 +884,15 @@ def integrate_native(repo: Path, state: Path, plan: dict) -> dict:
     root = _native_root(repo, state, plan)
     records = [_record(root, uid) for uid in units]
     claimed = [r for r in records if "claimed" in r]
+    runs = state / "runs" / ("native-" + root.name)
+    try:
+        before = json.loads((runs / "report.json").read_text())["status"]
+    except (FileNotFoundError, ValueError, KeyError, TypeError):
+        before = None
+    if before == "succeeded":
+        raise PlanError("this plan was already integrated")
+    for record in claimed:  # right before integration: each claim's generation
+        _admit_native(repo, record)
     start = min((r["claimed"] for r in claimed), default=time.time())
     integration = {"status": "not run"}
     try:
@@ -859,7 +952,9 @@ def integrate_native(repo: Path, state: Path, plan: dict) -> dict:
                 "status": r["status"],
                 "reason": r.get("reason", ""),
                 "native_child": r.get("native_child"),
+                "provider": r.get("provider"),
                 "changed": r.get("changed", []),
+                "output_digest": r.get("output_digest"),
                 "started": round(r["claimed"] - start, 3) if "claimed" in r else None,
                 "finished": round(r["settled"] - start, 3) if "settled" in r else None,
             }
@@ -867,7 +962,6 @@ def integrate_native(repo: Path, state: Path, plan: dict) -> dict:
         ],
         "integration": integration,
     }
-    runs = state / "runs" / report["run_id"]
     runs.mkdir(parents=True, exist_ok=True)
     (runs / "report.json").write_text(json.dumps(report, indent=2))
     return report
@@ -1126,6 +1220,7 @@ def main(argv: list[str] | None = None) -> int:
         sub.add_argument("unit")
         if name == "settle":
             sub.add_argument("--child", required=True)
+            sub.add_argument("--outcome", choices=OUTCOMES, default="completed")
     commands.add_parser("integrate").add_argument("plan", type=Path)
     args = parser.parse_args(argv)
     native = args.command in ("claim", "settle", "release", "integrate")
@@ -1146,7 +1241,9 @@ def main(argv: list[str] | None = None) -> int:
             if args.command == "claim":
                 out = claim(args.repo, state, plan, args.unit)
             elif args.command == "settle":
-                out = settle(args.repo, state, plan, args.unit, args.child)
+                out = settle(
+                    args.repo, state, plan, args.unit, args.child, args.outcome
+                )
             elif args.command == "release":
                 out = release(args.repo, state, plan, args.unit)
             else:
