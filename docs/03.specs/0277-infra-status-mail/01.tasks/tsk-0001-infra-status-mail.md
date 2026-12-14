@@ -77,7 +77,7 @@ None yet; SPEC-0277, its Plan and this Task stay `draft` until the owner approve
 | E01 | AC-0001,AC-0002 | W1 | automated | `b33dcb2` | Python 3.13 unittest, local PostgreSQL 16.15 (throwaway, socket only) | Same as TSK-0046 E96 | 0 | PASS | 26 OK (12 skipped without Docker); SQL `accepted`, `duplicate`, `idempotency_conflict` | true | - |
 | E02 | AC-0003 | W2 | automated | PR #1686 head `b33dcb2` | GitHub Actions | `candidate-core` | 1 | FAIL | Two contract tests: the pinned required list and the optional count did not include the new module | true | - |
 | E03 | AC-0003 | W2 | automated | `b4de388` | Python 3.13 unittest | `python3 -m unittest tests.lib.gate.test_github_workflow_contract` | 0 | PASS | 64 OK after the inventory pin | true | - |
-| E04 | AC-0003 | W2 | automated | PR #1686 head `b4de388` | GitHub Actions | All PR checks | 0 | PASS | `candidate-core`, `candidate-quality`, `candidate-documents`, `candidate-routing`, CodeQL, GitGuardian green; PR mergeable | true | E02 |
+| E04 | AC-0003 | W2 | automated | PR #1686 head `b4de388` | GitHub Actions | `candidate-core` | 0 | PASS | Green, with `candidate-quality`, `candidate-documents`, `candidate-routing`, CodeQL, GitGuardian green; PR mergeable | true | E02 |
 | E05 | AC-0004 | W4 | observation | HOME | n8n, PostgreSQL | Owner's manual run | - | NOT_RUN | Waits for merge and apply | true | - |
 | E06 | AC-0005 | W5 | observation | HOME | n8n, inbox | Next 07:10 run | - | NOT_RUN | Waits for activation | true | - |
 
