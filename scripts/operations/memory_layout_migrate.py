@@ -1,0 +1,1085 @@
+#!/usr/bin/env python3
+"""Move the workspace agent stores to the canonical layout, step by step.
+
+Steps, each a subcommand that prints one JSON receipt:
+
+  plan         read-only inventory of the legacy sources and target collisions
+  prepare      maintenance -> bounded drain -> fenced; one new generation;
+               consistent candidate copies through the SQLite backup API
+  convert      stamp each candidate's store binding; drop the frozen lease
+  verify       compare source and candidate: keys, digests, rows, cursors
+  install      place the candidates, publish the identity (the switch), and
+               leave the old files read-only
+  verify-only  issue a verification token and run representative operations
+               and refusals on a disposable copy
+  cleanup      remove only the old files and copies this migration recorded
+  activate     revoke the token and open the new generation
+  rollback     before cleanup: restore the state before `prepare` exactly;
+               after it: resume verify-only in the same generation
+
+A source of another purpose or workspace, an alias, an unknown hot journal or
+an existing target is refused before anything is written, and refused files
+and their sidecars stay byte-identical. A failed step is retried only with
+`--resume`, and only by the migration that owns the identity. The owner token
+lives in the private migration folder until `activate`; the verification
+token never leaves the process.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import datetime as dt
+import fcntl
+import hashlib
+import json
+import os
+import re
+import secrets
+import shutil
+import sqlite3
+import stat
+import sys
+import time
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from scripts.lib.ops import memory_layout as layout  # noqa: E402
+from scripts.lib.ops import store_identity, store_state  # noqa: E402
+
+STEPS = ("prepare", "convert", "verify", "install", "verify-only", "cleanup")
+REQUEST = re.compile(r"[A-Za-z0-9._-]{1,64}\Z")
+CORE = ("memory", "sessions", "analysis")
+RUNTIME = ("capacity", "forecast", "dispatch")
+FILES = ("degraded_log", "analysis_status")
+# Columns and store_meta keys convert changes on purpose; verify compares the rest.
+DROPPED = {("analysis", "lease"): {"owner", "expires_at"}}
+BINDING = {
+    "purpose",
+    "workspace_id",
+    "generation",
+    "contract_version",
+    "storage_revision",
+    "schema_version",
+}
+REFUSALS = ("normal_write", "late_stop", "old_generation", "outbox_retry")
+
+
+class Refused(Exception):
+    def __init__(self, code: str, detail: str, **extra):
+        super().__init__(f"{code}: {detail}")
+        self.code, self.detail, self.extra = code, detail, extra
+
+
+def now() -> str:
+    return dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
+
+
+def _later(seconds: float) -> str:
+    moment = dt.datetime.now(dt.UTC) + dt.timedelta(seconds=seconds)
+    return moment.isoformat(timespec="seconds")
+
+
+def _digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _tables() -> dict:
+    from scripts.lib.hooks import session_capture
+    from scripts.operations import agent_memory, session_analysis
+
+    return {
+        "memory": agent_memory.MEMORY_TABLES,
+        "sessions": session_capture.CAPTURE_TABLES,
+        "analysis": session_analysis.ANALYSIS_TABLES,
+    }
+
+
+def migration_dir(workspace: Path, request: str) -> Path:
+    return Path(workspace) / ".workspace" / request / "migration"
+
+
+def _store(path: Path, key: str) -> Path:
+    """The SQLite file of a key: the dispatch store sits in its folder."""
+    if key == "dispatch":
+        return path / Path(layout.config()["runtime_stores"]["dispatch"]["file"]).name
+    return path
+
+
+def _private_dir(path: Path) -> None:
+    if path.is_symlink():
+        raise Refused("PATH_ALIAS", f"{path} is a symbolic link")
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+
+# Inventory -------------------------------------------------------------------
+
+
+def _refusal(refused: store_identity.StoreRefused) -> Refused:
+    return Refused(refused.code.removeprefix("STORE_"), str(refused))
+
+
+def _inspect_core(workspace: Path, key: str, path: Path) -> dict:
+    """Identify a legacy core store read-only; refuse before any open."""
+    try:
+        if store_identity._file(path) is None:
+            return {"exists": False, "generation": None}
+    except store_identity.StoreRefused as refused:
+        raise _refusal(refused) from None
+    if os.path.lexists(f"{path}-journal"):
+        raise Refused(
+            "RECOVERY_REQUIRED", f"{path.name} has a journal of unknown state"
+        )
+    with open(path, "rb") as handle:
+        if not handle.read(100).startswith(b"SQLite format 3\0"):
+            raise Refused("PURPOSE_MISMATCH", f"{path.name} is not a SQLite store")
+    source = sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True)
+    try:
+        names = {
+            row[0]
+            for row in source.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+                " AND name NOT LIKE 'sqlite_%'"
+            )
+        }
+        if names - _tables()[key]:
+            raise Refused("PURPOSE_MISMATCH", f"{path.name} holds foreign tables")
+        meta = (
+            dict(source.execute("SELECT key, value FROM store_meta"))
+            if "store_meta" in names
+            else {}
+        )
+        owners = (
+            {r[0] for r in source.execute("SELECT DISTINCT workspace_id FROM events")}
+            if key == "sessions" and "events" in names
+            else set()
+        )
+        schema = (
+            source.execute("PRAGMA user_version").fetchone()[0]
+            if key == "sessions"
+            else meta.get("schema_version")
+        )
+    except sqlite3.Error as error:
+        name = getattr(error, "sqlite_errorname", "")
+        if name.startswith(("SQLITE_BUSY", "SQLITE_LOCKED")):
+            raise Refused("BUSY", f"{path.name} is locked") from None
+        raise Refused("RECOVERY_REQUIRED", f"{path.name} is unreadable") from None
+    finally:
+        source.close()
+    if meta.get("purpose") not in (None, layout.purpose_of(key)):
+        raise Refused("PURPOSE_MISMATCH", f"{path.name} is another purpose")
+    # Capture binds every row to the canonical root path it was written from.
+    if owners - {str(workspace)}:
+        raise Refused("WORKSPACE_MISMATCH", f"{path.name} holds another workspace")
+    return {"exists": True, "schema": schema, "generation": meta.get("generation")}
+
+
+def _inspect_runtime(key: str, path: Path) -> dict:
+    store = _store(path, key)
+    try:
+        state = store_identity.inspect(store, layout.purpose_of(key))
+    except store_identity.StoreRefused as refused:
+        raise _refusal(refused) from None
+    return {"exists": store.exists(), "state": state, "generation": None}
+
+
+def _walk(directory: Path) -> list[Path]:
+    """Every file below a legacy folder; a link anywhere is refused."""
+    found = []
+    for path in sorted(directory.rglob("*")):
+        if path.is_symlink():
+            raise Refused("PATH_ALIAS", f"{path} is a symbolic link")
+        if path.is_file():
+            found.append(path)
+    return found
+
+
+def inventory(workspace: Path) -> dict:
+    """The read-only plan; raises Refused for a source it may not move."""
+    sources, known = [], set()
+    for key in CORE + RUNTIME + FILES:
+        path = layout.legacy_path(workspace, key)
+        if path.parent.is_symlink():
+            raise Refused("PATH_ALIAS", f"{path.parent} is a symbolic link")
+        if key in CORE:
+            info = _inspect_core(workspace, key, path)
+        elif key in RUNTIME:
+            info = _inspect_runtime(key, path)
+        else:
+            if path.is_symlink():
+                raise Refused("PATH_ALIAS", f"{path} is a symbolic link")
+            info = {"exists": path.is_file(), "generation": None}
+        files = []
+        if key == "dispatch" and path.is_dir():
+            files = _walk(path)
+        elif path.is_file():
+            files = [path]
+        rotated = path.with_name(path.name + ".1")
+        if key == "degraded_log" and rotated.is_file():
+            files.append(rotated)
+        known.update(files)
+        sidecars = [
+            s for s in ("-journal", "-wal", "-shm")
+            if os.path.lexists(f"{_store(path, key)}{s}")
+        ]  # fmt: skip
+        sources.append(
+            {
+                "key": key,
+                "path": str(path.relative_to(workspace)),
+                "purpose": layout.purpose_of(key),
+                "workspace": str(workspace),
+                "size": sum(f.stat().st_size for f in files),
+                "sidecars": sidecars,
+                **info,
+            }
+        )
+    for lock in (
+        layout.legacy_path(workspace, "reconcile_lock"),
+        layout.legacy_path(workspace, "capacity").with_name("capacity.lock"),
+    ):
+        if lock.is_file() and not lock.is_symlink():
+            known.add(lock)
+    session_root = workspace / layout.config()["legacy"]["session_root"]
+    unrecognised = [
+        str(p.relative_to(workspace))
+        for p in (_walk(session_root) if session_root.is_dir() else [])
+        if p not in known
+    ]
+    return {"sources": sources, "files": sorted(known), "unrecognised": unrecognised}
+
+
+def collisions(workspace: Path, journal: dict | None) -> list[str]:
+    """Canonical targets that exist and that this migration did not place."""
+    root = layout.memory_root(workspace)
+    owned = set((journal or {}).get("installed_targets", {}))
+    keys = ("identity", "sessions", "analysis", *RUNTIME, *FILES, "reconcile_lock")
+    found = []
+    for key in keys:
+        target = root / layout.relative(key)
+        relative = str(target.relative_to(workspace))
+        if not os.path.lexists(target) or relative in owned:
+            continue
+        if key == "identity" and journal:
+            continue  # this migration's own fence; its owner is checked
+        if key == "dispatch" and journal and journal.get("installed_targets"):
+            continue  # placed file by file
+        found.append(relative)
+    return found
+
+
+# Journal ---------------------------------------------------------------------
+
+
+class Migration:
+    def __init__(self, workspace: Path, request: str):
+        self.workspace, self.request = workspace, request
+        self.folder = migration_dir(workspace, request)
+        self.journal_path = self.folder / "journal.json"
+        self.token_path = self.folder / "owner.token"
+        self.journal = (
+            json.loads(self.journal_path.read_text())
+            if self.journal_path.is_file()
+            else None
+        )
+
+    def save(self) -> None:
+        temporary = self.journal_path.with_suffix(".tmp")
+        temporary.write_text(json.dumps(self.journal, indent=2, sort_keys=True))
+        os.chmod(temporary, 0o600)
+        os.replace(temporary, self.journal_path)
+
+    def done(self, step: str) -> bool:
+        return bool(self.journal) and step in self.journal["done"]
+
+    @property
+    def token(self) -> str:
+        return self.token_path.read_text().strip()
+
+    def identity(self) -> dict:
+        identity = store_state.load(layout.identity_path(self.workspace))
+        if store_state.fingerprint(self.token) != identity["control"]["owner"]:
+            raise Refused("TARGET_COLLISION", "the identity has another owner")
+        return identity
+
+
+def _publish_identity(workspace: Path, identity: dict) -> None:
+    store_state.save(layout.identity_path(workspace), identity)
+
+
+# Steps -----------------------------------------------------------------------
+
+
+def _backup(source: Path, target: Path) -> None:
+    """A consistent copy through the backup API, WAL pages included."""
+    _private_dir(target.parent)
+    target.unlink(missing_ok=True)
+    store_identity.create(target)
+    reader = sqlite3.connect(source.absolute().as_uri() + "?mode=ro", uri=True)
+    writer = sqlite3.connect(target)
+    try:
+        reader.backup(writer)
+        writer.execute("PRAGMA journal_mode=DELETE")
+    finally:
+        writer.close()
+        reader.close()
+
+
+def _copy(source: Path, target: Path, data: bytes | None = None) -> None:
+    _private_dir(target.parent)
+    target.unlink(missing_ok=True)
+    descriptor = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "wb") as stream:
+        stream.write(source.read_bytes() if data is None else data)
+
+
+def _fence(m: Migration, drain_seconds: float) -> dict:
+    path = layout.identity_path(m.workspace)
+    if not os.path.lexists(path):
+        _private_dir(path.parent)
+        legacy = layout.config()["legacy"]["contract_version"]
+        _publish_identity(
+            m.workspace,
+            store_state.new_identity(str(uuid.uuid4()), legacy, m.token, now()),
+        )
+    identity = m.identity()
+    if identity["state"] in ("uninitialized", "active"):
+        identity = store_state.transition(
+            identity, "maintenance", m.token, now(),
+            drain_until=_later(max(drain_seconds, 1)),
+        )  # fmt: skip
+        _publish_identity(m.workspace, identity)
+    if identity["state"] == "maintenance":
+        # ponytail: the drain is a bounded wait for writers admitted before
+        # the fence; hooks keep no admission record to drain one by one.
+        time.sleep(drain_seconds)
+        identity = store_state.transition(identity, "fenced", m.token, now())
+        _publish_identity(m.workspace, identity)
+    if identity["state"] != "fenced":
+        raise Refused("STATE_DISALLOWED", f"identity is {identity['state']}")
+    return identity
+
+
+def prepare(m: Migration, drain_seconds: float) -> dict:
+    inventory(m.workspace)
+    found = collisions(m.workspace, m.journal)
+    if found:
+        raise Refused("TARGET_COLLISION", "a target exists", collisions=found)
+    if m.journal is None:
+        _private_dir(m.folder)
+        descriptor = os.open(m.token_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(descriptor, "w") as stream:
+            stream.write(secrets.token_hex(32))
+        m.journal = {
+            "migration_id": m.request,
+            "workspace": str(m.workspace),
+            "created_at": now(),
+            "done": [],
+            "failed": None,
+        }
+        m.save()
+    identity = _fence(m, drain_seconds)
+    journal = m.journal
+    journal.setdefault("old_generation", identity["generation"])
+    journal.setdefault("new_generation", identity["generation"] + 1)
+    journal["workspace_id"] = identity["workspace_id"]
+    plan = inventory(m.workspace)  # again, now that every writer is fenced
+    candidate = m.folder / "candidate"
+    for source in plan["sources"]:
+        key, legacy = source["key"], m.workspace / source["path"]
+        target = candidate / layout.relative(key)
+        if key in (*CORE, "capacity", "forecast") and source["exists"]:
+            _backup(legacy, target)
+        elif key == "dispatch" and legacy.is_dir():
+            for file in _walk(legacy):
+                destination = target / file.relative_to(legacy)
+                if file.name == _store(legacy, key).name:
+                    _backup(file, destination)
+                else:
+                    _copy(file, destination)
+        elif key == "degraded_log" and source["exists"]:
+            data = legacy.read_bytes()  # the last complete line is the mark
+            _copy(legacy, target, data[: data.rfind(b"\n") + 1])
+            rotated = legacy.with_name(legacy.name + ".1")
+            if rotated.is_file():
+                _copy(rotated, target.with_name(target.name + ".1"))
+        elif key == "analysis_status" and source["exists"]:
+            _copy(legacy, target)
+    journal["frozen"] = {
+        str(file.relative_to(m.workspace)): {
+            "digest": _digest(file),
+            "mode": stat.S_IMODE(file.lstat().st_mode),
+        }
+        for file in plan["files"]
+    }
+    journal["unrecognised"] = plan["unrecognised"]
+    return {
+        "sources": plan["sources"],
+        "frozen": len(journal["frozen"]),
+        "unrecognised": plan["unrecognised"],
+    }
+
+
+def _convert_store(m: Migration, key: str, path: Path) -> None:
+    journal = m.journal
+    target = _store(layout.memory_root(m.workspace) / layout.relative(key), key)
+    connection = sqlite3.connect(path, isolation_level=None)
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        connection.execute(store_identity.META)
+        meta = dict(connection.execute("SELECT key, value FROM store_meta"))
+        values = {
+            "purpose": layout.purpose_of(key),
+            "generation": str(journal["new_generation"]),
+        }
+        if key in CORE:
+            revision = (
+                connection.execute("PRAGMA user_version").fetchone()[0]
+                if key == "sessions"
+                else meta.get("schema_version", "1")
+            )
+            values |= {
+                "workspace_id": journal["workspace_id"],
+                "contract_version": layout.config()["contract_version"],
+                "storage_revision": str(revision),
+            }
+        else:
+            # store_identity binds a runtime store to its folder: the new one.
+            values |= {
+                "workspace_id": store_identity.workspace_of(target),
+                "schema_version": meta.get(
+                    "schema_version", store_identity.SCHEMA_VERSION
+                ),
+            }
+        connection.executemany(
+            "INSERT OR REPLACE INTO store_meta VALUES (?, ?)", values.items()
+        )
+        if key == "analysis":
+            # A run admitted before the switch never resumes; the fencing
+            # token keeps counting.
+            connection.execute("UPDATE lease SET owner=NULL, expires_at=NULL")
+        connection.execute("COMMIT")
+    finally:
+        connection.close()
+
+
+def convert(m: Migration) -> dict:
+    candidate = m.folder / "candidate"
+    converted = []
+    for key in CORE + RUNTIME:
+        path = _store(candidate / layout.relative(key), key)
+        if not path.exists():
+            if key not in CORE:
+                continue  # a runtime store is created on first use
+            _private_dir(path.parent)
+            store_identity.create(path)  # an empty core store: its binding only
+        _convert_store(m, key, path)
+        converted.append(key)
+    return {"converted": converted}
+
+
+def _rows(path: Path) -> dict:
+    """Per table: its key columns and every row."""
+    connection = sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True)
+    try:
+        tables = {}
+        for (name,) in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'"
+            " AND name NOT LIKE 'sqlite_%'"
+        ).fetchall():
+            info = connection.execute(f"PRAGMA table_info({name})").fetchall()
+            columns = [row[1] for row in info]
+            keys = [row[1] for row in sorted(info, key=lambda r: r[5]) if row[5]]
+            rows = [
+                dict(zip(columns, row, strict=True))
+                for row in connection.execute(f"SELECT * FROM {name}")
+            ]
+            tables[name] = (keys or columns, columns, rows)
+        return tables
+    finally:
+        connection.close()
+
+
+def _digest_rows(rows: list[dict], fields: list[str]) -> str:
+    """A normalised digest: each row's values in column order, rows sorted."""
+    encoded = sorted(
+        json.dumps(
+            [r[f].hex() if isinstance(r[f], bytes) else r[f] for f in fields],
+            sort_keys=True,
+        )
+        for r in rows
+    )
+    return hashlib.sha256("\n".join(encoded).encode()).hexdigest()
+
+
+def _compare(key: str, source: Path, candidate: Path) -> dict:
+    before, after = _rows(source), _rows(candidate)
+    equal = set(after) - set(before) <= {"store_meta"}
+    tables = {}
+    for table, (keys, columns, rows) in before.items():
+        other = after.get(table, (keys, columns, []))[2]
+        if table == "store_meta":
+            rows = [r for r in rows if r["key"] not in BINDING]
+            other = [r for r in other if r["key"] not in BINDING]
+        fields = [c for c in columns if c not in DROPPED.get((key, table), ())]
+        summary = {
+            "rows": len(rows),
+            "key_digest": _digest_rows(rows, keys),
+            "row_digest": _digest_rows(rows, fields),
+        }
+        same = (
+            len(other) == len(rows)
+            and _digest_rows(other, keys) == summary["key_digest"]
+            and _digest_rows(other, fields) == summary["row_digest"]
+        )
+        tables[table] = {**summary, "equal": same}
+        equal = equal and same
+    return {"tables": tables, "equal": equal}
+
+
+def _scalar(path: Path, query: str) -> object:
+    try:
+        connection = sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True)
+        try:
+            row = connection.execute(query).fetchone()
+            return row[0] if row else None
+        finally:
+            connection.close()
+    except sqlite3.Error:
+        return None
+
+
+def _counts(path: Path, query: str) -> dict:
+    connection = sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True)
+    try:
+        return dict(connection.execute(query).fetchall())
+    except sqlite3.Error:
+        return {}
+    finally:
+        connection.close()
+
+
+def _unchanged(m: Migration) -> None:
+    """Every frozen source still holds the bytes it had at the freeze."""
+    moved = layout.relative("memory")
+    for relative, frozen in m.journal["frozen"].items():
+        path = m.workspace / relative
+        if m.journal.get("memory_moved") and relative.endswith("/" + moved):
+            path = m.folder / "old" / moved
+        if not path.is_file() or _digest(path) != frozen["digest"]:
+            raise Refused("BUSY", f"{relative} changed after the freeze")
+
+
+def verify(m: Migration) -> dict:
+    _unchanged(m)
+    candidate = m.folder / "candidate"
+    stores, equal = [], True
+    for key in CORE + RUNTIME:
+        legacy = _store(layout.legacy_path(m.workspace, key), key)
+        path = _store(candidate / layout.relative(key), key)
+        if not legacy.exists():
+            continue
+        item = {"key": key, **_compare(key, legacy, path)}
+        meta = layout.store_meta(path)
+        item["equal"] = (
+            item["equal"]
+            and meta.get("purpose") == layout.purpose_of(key)
+            and meta.get("generation") == str(m.journal["new_generation"])
+        )
+        if key == "sessions":
+            item["cursors"] = {
+                "ingest_seq": _scalar(path, "SELECT seq FROM ingest"),
+                "verified_through": _scalar(
+                    path, "SELECT value FROM capture_meta WHERE key='verified_through'"
+                ),
+                "transcript_offsets": _scalar(
+                    path, "SELECT coalesce(sum(offset), 0) FROM sessions"
+                ),
+            }
+            item["ttl"] = {
+                "content_rows": _scalar(
+                    path,
+                    "SELECT count(*) FROM events WHERE prompt IS NOT NULL"
+                    " OR response IS NOT NULL OR tool_result IS NOT NULL",
+                ),
+                "oldest_event": _scalar(path, "SELECT min(occurred_at) FROM events"),
+            }
+        if key == "analysis":
+            item["cursors"] = {
+                "cursor_end": _scalar(path, "SELECT max(cursor_end) FROM runs")
+            }
+            item["review"] = _counts(
+                path, "SELECT decision, count(*) FROM candidates GROUP BY decision"
+            )
+            item["outbox"] = _counts(
+                path, "SELECT state, count(*) FROM promotions GROUP BY state"
+            )
+        equal = equal and item["equal"]
+        stores.append(item)
+    for key in FILES:
+        legacy = layout.legacy_path(m.workspace, key)
+        if legacy.is_file():
+            copied = (candidate / layout.relative(key)).read_bytes()
+            same = legacy.read_bytes().startswith(copied)
+            stores.append({"key": key, "equal": same, "bytes": len(copied)})
+            equal = equal and same
+    if not equal:
+        raise Refused("VERIFY_MISMATCH", "candidate differs from source", stores=stores)
+    m.journal["candidates"] = {
+        str(p.relative_to(candidate)): _digest(p)
+        for p in sorted(candidate.rglob("*"))
+        if p.is_file()
+    }
+    return {"stores": stores}
+
+
+def install(m: Migration) -> dict:
+    _unchanged(m)
+    identity = m.identity()
+    root = layout.memory_root(m.workspace)
+    candidate = m.folder / "candidate"
+    journal = m.journal
+    found = collisions(m.workspace, journal)
+    if found:
+        raise Refused("TARGET_COLLISION", "a target exists", collisions=found)
+    journal.setdefault("installed_targets", {})
+    journal.setdefault("created_dirs", [])
+    for relative, digest in journal["candidates"].items():
+        source = candidate / relative
+        if source.exists() and _digest(source) != digest:
+            raise Refused("VERIFY_MISMATCH", f"candidate {relative} changed")
+    for name in ("runtime", "logs", "locks"):
+        if not (root / name).exists():
+            _private_dir(root / name)
+            journal["created_dirs"].append(name)
+    memory = root / layout.relative("memory")
+    old = m.folder / "old" / memory.name
+    if memory.exists() and not journal.get("memory_moved"):
+        _private_dir(old.parent)
+        os.rename(memory, old)  # the original keeps its bytes and inode
+        journal["memory_moved"] = True
+    m.save()
+    for relative, digest in sorted(journal["candidates"].items()):
+        source, target = candidate / relative, root / relative
+        if not source.exists():
+            continue  # placed before an interruption
+        for parent in reversed(Path(relative).parents[:-1]):
+            if not (root / parent).exists():
+                _private_dir(root / parent)
+                journal["created_dirs"].append(str(parent))
+        os.replace(source, target)
+        journal["installed_targets"][str(target.relative_to(m.workspace))] = digest
+        m.save()
+    switched = {
+        **identity,
+        "contract_version": layout.config()["contract_version"],
+        "generation": journal["new_generation"],
+        "state": "fenced",
+    }
+    _publish_identity(m.workspace, store_state.validate(switched))
+    modes = journal.setdefault("modes", {})
+    for relative, frozen in journal["frozen"].items():
+        path = m.workspace / relative
+        if path.exists() and relative not in modes:
+            modes[relative] = frozen["mode"]
+            os.chmod(path, 0o400)
+    session_root = m.workspace / layout.config()["legacy"]["session_root"]
+    if session_root.is_dir():
+        modes.setdefault(session_root.name, stat.S_IMODE(session_root.stat().st_mode))
+        os.chmod(session_root, 0o500)
+    return {"installed": sorted(journal["installed_targets"])}
+
+
+@contextlib.contextmanager
+def _environment(**values):
+    saved = {key: os.environ.get(key) for key in values}
+    os.environ.update(values)
+    try:
+        yield
+    finally:
+        for key, value in saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+
+def _disposable(m: Migration, run: str) -> Path:
+    """A copy of the installed root; only the runtime folder bindings change."""
+    root = layout.memory_root(m.workspace)
+    copy_root = m.folder / "verify" / run / root.name
+    _private_dir(copy_root)
+    for path in sorted(root.rglob("*")):
+        target = copy_root / path.relative_to(root)
+        if path.is_dir():
+            _private_dir(target)
+        elif path.suffix == ".sqlite3":
+            _backup(path, target)
+        elif path.is_file() and not path.name.endswith(".lock"):
+            _copy(path, target)
+    for key in RUNTIME:
+        store = _store(copy_root / layout.relative(key), key)
+        if store.exists():
+            connection = sqlite3.connect(store)
+            connection.execute(
+                "UPDATE store_meta SET value=? WHERE key='workspace_id'",
+                (store_identity.workspace_of(store),),
+            )
+            connection.commit()
+            connection.close()
+    return copy_root
+
+
+def _representative(m: Migration, copy_root: Path, token: str) -> dict:
+    """Representative operations with the token, then the refusals without it."""
+    from scripts.lib.hooks import session_capture as capture
+    from scripts.lib.ops.memory_capacity import MemoryCapacity
+    from scripts.operations import agent_memory as memory
+    from scripts.operations import session_analysis as analysis
+
+    workspace, old = str(m.workspace), m.journal["old_generation"]
+    store = copy_root / layout.relative("memory")
+    checks = {}
+
+    def put(connection, **values):
+        values.setdefault("source_refs", ["memory-layout-verify"])
+        return memory.put(
+            connection, expected_revision=0, workspace_id=workspace, **values
+        )
+
+    with _environment(HY_HOME_VERIFY_TOKEN=token):
+        layout.admit(copy_root, "memory", "read")
+        if not (copy_root / layout.relative("capacity")).exists():
+            MemoryCapacity(store).reconcile()
+        connection = memory.connect(store)
+        try:
+            connection.execute("SELECT count(*) FROM revisions").fetchone()
+            checks["read"] = "observed"
+            put(connection, memory_id="memory-layout-verify", tier="short-term",
+                owner="memory-layout-verify", body="verification write")  # fmt: skip
+            checks["write"] = "observed"
+        finally:
+            connection.close()
+        before = capture.status(copy_root)["events"]
+        capture.enqueue(
+            "UserPromptSubmit",
+            {"session_id": "memory-layout-verify", "prompt": "verification"},
+            "claude",
+            copy_root,
+            workspace,
+        )
+        after = capture.status(copy_root)["events"]
+        checks["hook"] = "observed" if after == before + 1 else "failed"
+        status = analysis.run(copy_root, "manual")
+        cursor = _scalar(
+            copy_root / layout.relative("analysis"), "SELECT max(cursor_end) FROM runs"
+        )
+        seq = _scalar(copy_root / layout.relative("sessions"), "SELECT seq FROM ingest")
+        checks["incremental_capture"] = (
+            "observed"
+            if status.get("state") not in ("failed", "skipped") and cursor == seq
+            else "failed"
+        )
+        pending = analysis.candidates(copy_root, False)
+        if pending:
+            analysis.decide(
+                copy_root,
+                pending[0]["candidate_id"],
+                "accepted",
+                "memory-layout-verify",
+            )
+
+            def writer(request):
+                target = memory.connect(store)
+                try:
+                    return put(target, memory_id=request["memory_id"], tier="long-term",
+                               kind="experience", owner=request["owner"],
+                               body=request["body"], source_refs=request["source_refs"],
+                               request_key=request["request_key"])  # fmt: skip
+                finally:
+                    target.close()
+
+            promoted = analysis.promote(copy_root, writer=writer)["promoted"]
+            checks["review_promote"] = "observed" if promoted else "failed"
+        else:
+            checks["review_promote"] = "not_observed: no pending candidate"
+        for name, key in (("old_generation", "sessions"), ("outbox_retry", "analysis")):
+            try:
+                layout.admit(copy_root, key, "write", generation=old)
+                checks[name] = "accepted"
+            except layout.LayoutError:
+                checks[name] = "refused"
+    with _environment(HY_HOME_VERIFY_TOKEN=""):
+        try:
+            memory.connect(store).close()
+            checks["normal_write"] = "accepted"
+        except memory.MemoryStoreError:
+            checks["normal_write"] = "refused"
+        try:
+            capture.enqueue("Stop", {"session_id": "memory-layout-verify"}, "claude",
+                            copy_root, workspace)  # fmt: skip
+            checks["late_stop"] = "accepted"
+        except OSError:
+            checks["late_stop"] = "refused"
+    return checks
+
+
+def verify_only(m: Migration) -> dict:
+    identity = m.identity()
+    if not (
+        layout.canonical(identity)
+        and identity["generation"] == m.journal["new_generation"]
+    ):
+        raise Refused("STATE_DISALLOWED", "install has not switched the identity")
+    if identity["state"] == "verify_only":
+        identity = store_state.transition(identity, "fenced", m.token, now())
+        _publish_identity(m.workspace, identity)
+    settings = json.loads(layout.PROFILE.read_text())["verification"]
+    token, run = secrets.token_hex(32), uuid.uuid4().hex[:12]
+    grant = store_state.VerifyGrant(
+        token, run, tuple(settings["operations"]),
+        _later(settings["token_minutes"] * 60),
+    )  # fmt: skip
+    identity = store_state.transition(
+        identity, "verify_only", m.token, now(),
+        generation=m.journal["new_generation"], verify=grant,
+    )  # fmt: skip
+    _publish_identity(m.workspace, identity)
+    try:
+        checks = _representative(m, _disposable(m, run), token)
+    except Exception as error:
+        checks = {"error": f"{type(error).__name__}: {str(error)[:200]}"}
+    finally:
+        shutil.rmtree(m.folder / "verify" / run, ignore_errors=True)
+    passed = all(
+        value in ("observed", "refused") or value.startswith("not_observed")
+        for value in checks.values()
+    ) and all(checks.get(name) == "refused" for name in REFUSALS)
+    if not passed:
+        identity = store_state.transition(identity, "fenced", m.token, now())
+        _publish_identity(m.workspace, identity)
+        raise Refused("VERIFY_MISMATCH", "representative checks failed", checks=checks)
+    return {"run_id": run, "checks": checks}
+
+
+def _remove_owned(m: Migration, relative: str, digest: str, kept: list) -> None:
+    path = m.workspace / relative
+    if not path.exists():
+        return
+    if _digest(path) != digest:
+        kept.append(relative)  # changed since recorded: not this migration's
+        return
+    path.unlink()
+
+
+def cleanup(m: Migration) -> dict:
+    if m.identity()["state"] != "verify_only":
+        raise Refused("STATE_DISALLOWED", "cleanup follows an accepted verify-only")
+    session_root = m.workspace / layout.config()["legacy"]["session_root"]
+    if session_root.is_dir():
+        os.chmod(session_root, 0o700)
+    kept = []
+    for relative, frozen in m.journal["frozen"].items():
+        _remove_owned(m, relative, frozen["digest"], kept)
+    kept += [p for p in m.journal["unrecognised"] if (m.workspace / p).exists()]
+    if session_root.is_dir():
+        for folder in sorted(
+            (p for p in session_root.rglob("*") if p.is_dir()), reverse=True
+        ):
+            with contextlib.suppress(OSError):
+                folder.rmdir()
+        with contextlib.suppress(OSError):
+            session_root.rmdir()  # only when nothing unrecognised is left
+    for name in ("candidate", "old", "verify"):
+        shutil.rmtree(m.folder / name, ignore_errors=True)
+    return {
+        "removed": len(m.journal["frozen"]) - len(kept),
+        "kept": sorted(set(kept)),
+    }
+
+
+def activate(m: Migration) -> dict:
+    identity = m.identity()
+    if not m.done("cleanup"):
+        raise Refused("STATE_DISALLOWED", "activate follows cleanup")
+    root = layout.memory_root(m.workspace)
+    for key in CORE + RUNTIME:
+        layout.check_store(layout.store_file(root, key), key, identity)
+    _publish_identity(
+        m.workspace, store_state.transition(identity, "active", m.token, now())
+    )
+    m.token_path.unlink()
+    return {}
+
+
+def rollback(m: Migration) -> dict:
+    journal = m.journal
+    if m.done("cleanup"):
+        # The old copies are gone: resume the same generation, never restore.
+        return {"resumed": verify_only(m)}
+    m.identity()
+    root = layout.memory_root(m.workspace)
+    for relative, mode in journal.get("modes", {}).items():
+        target = m.workspace / relative
+        if target.exists():
+            os.chmod(target, mode)
+    kept = []
+    for relative, digest in journal.get("installed_targets", {}).items():
+        _remove_owned(m, relative, digest, kept)
+    old = m.folder / "old" / layout.relative("memory")
+    if journal.get("memory_moved") and old.exists():
+        os.rename(old, root / layout.relative("memory"))
+    for name in sorted(journal.get("created_dirs", []), key=len, reverse=True):
+        with contextlib.suppress(OSError):
+            (root / name).rmdir()
+    # `prepare` refuses an existing identity, so the state before it had none.
+    layout.identity_path(m.workspace).unlink(missing_ok=True)
+    m.journal = None
+    shutil.rmtree(m.folder)
+    return {"restored": "the state before prepare", "kept": kept}
+
+
+ACTIONS = {
+    "convert": convert,
+    "verify": verify,
+    "install": install,
+    "verify-only": verify_only,
+    "cleanup": cleanup,
+}
+
+
+@contextlib.contextmanager
+def _locked(workspace: Path, request: str):
+    folder = migration_dir(workspace, request)
+    if not folder.is_dir():
+        yield Migration(workspace, request)
+        return
+    descriptor = os.open(folder / "lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    try:
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Refused("BUSY", "another run of this migration holds it") from None
+        yield Migration(workspace, request)
+    finally:
+        os.close(descriptor)
+
+
+def _record_failure(m: Migration, command: str) -> None:
+    if m.journal is not None and m.journal_path.parent.is_dir():
+        m.journal["failed"] = {"step": command, "at": now()}
+        m.save()
+
+
+def _step(m: Migration, command: str, resume: bool, drain_seconds: float) -> dict:
+    journal = m.journal
+    if command != "prepare" and journal is None:
+        raise Refused("STATE_DISALLOWED", "no migration was prepared")
+    if journal and journal.get("complete"):
+        if command == "rollback":
+            raise Refused("MIGRATION_COMPLETE", "the migration is active")
+        return {"already": True}
+    if journal and journal["failed"] and not resume and command != "rollback":
+        raise Refused(
+            "RESUME_REQUIRED",
+            f"{journal['failed']['step']} failed; rerun it with --resume",
+        )
+    if command in STEPS:
+        index = STEPS.index(command)
+        missing = [s for s in STEPS[:index] if not m.done(s)]
+        if missing:
+            raise Refused("STATE_DISALLOWED", f"{missing[0]} has not run")
+        if m.done(command) and command != "verify-only":
+            return {"already": True}
+    try:
+        if command == "prepare":
+            result = prepare(m, drain_seconds)
+        elif command == "rollback":
+            return rollback(m)
+        elif command == "activate":
+            result = activate(m)
+            m.journal["complete"] = True
+        else:
+            result = ACTIONS[command](m)
+    except Refused:
+        if command not in ("prepare", "rollback"):
+            _record_failure(m, command)
+        raise
+    except (OSError, sqlite3.Error) as error:
+        _record_failure(m, command)
+        raise Refused("STEP_FAILED", f"{type(error).__name__}: {error}") from None
+    m.journal["failed"] = None
+    if command in STEPS and command not in m.journal["done"]:
+        m.journal["done"].append(command)
+    m.save()
+    return result
+
+
+def execute(
+    command: str,
+    workspace: Path,
+    request: str,
+    *,
+    resume: bool = False,
+    drain_seconds: float = 5.0,
+) -> dict:
+    """Run one step and return its receipt; a refusal is a receipt too."""
+    receipt = {"command": command, "migration_id": request, "ok": False}
+    try:
+        workspace = Path(workspace).absolute()
+        if not REQUEST.fullmatch(request):
+            raise Refused("WORKSPACE_ROOT_UNRESOLVED", "the request id is not a slug")
+        if not workspace.is_dir() or os.path.realpath(workspace) != str(workspace):
+            raise Refused("WORKSPACE_ROOT_UNRESOLVED", f"{workspace} is not canonical")
+        receipt["workspace"] = str(workspace)
+        if command == "plan":
+            journal = Migration(workspace, request).journal
+            plan = inventory(workspace)
+            found = collisions(workspace, journal)
+            receipt.update(
+                sources=plan["sources"],
+                unrecognised=plan["unrecognised"],
+                collisions=found,
+            )
+            if found:
+                raise Refused("TARGET_COLLISION", "a target exists")
+        else:
+            with _locked(workspace, request) as m:
+                receipt.update(_step(m, command, resume, drain_seconds))
+                if m.journal is not None:
+                    receipt["new_generation"] = m.journal.get("new_generation")
+        path = layout.identity_path(workspace)
+        if path.is_file() and not path.is_symlink():
+            identity = store_state.load(path)
+            receipt.update(state=identity["state"], generation=identity["generation"])
+        receipt["ok"] = True
+    except Refused as refused:
+        receipt.update(refused.extra, error=refused.code, detail=refused.detail)
+    except store_state.StoreStateError as error:
+        receipt.update(error=error.code, detail=str(error))
+    return receipt
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("command", choices=("plan", *STEPS, "activate", "rollback"))
+    parser.add_argument("--workspace", required=True, type=Path)
+    parser.add_argument("--request", required=True)
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--drain-seconds", type=float, default=5.0)
+    args = parser.parse_args(argv)
+    receipt = execute(
+        args.command,
+        args.workspace,
+        args.request,
+        resume=args.resume,
+        drain_seconds=args.drain_seconds,
+    )
+    sys.stdout.write(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+    return 0 if receipt["ok"] else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
