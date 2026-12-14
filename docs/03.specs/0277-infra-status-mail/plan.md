@@ -69,9 +69,9 @@ TSK-0046 E91 (ledger) and E96 (this workflow's first record); REQ-0007 and REQ-0
 | --- | --- | --- | --- | --- | --- | --- |
 | W1 | Generator, inactive workflow, `register.sql` and README | None | TSK-0001 | `infra/07-workflow/n8n/workloads/infra-status-mail/`, workloads README | AC-0001, AC-0002 | C-01, C-02 |
 | W2 | Tests and CI contract entries, hosted CI green | W1 | TSK-0001 | `tests/validation/test_n8n_infra_status_mail.py`, `.github/workflow-contract.yml`, the contract test, `test_p03_runner_consumers.py` | AC-0003 | C-03 |
-| W3 | Owner settles D-01 to D-06; changes, if any, go back through W1 and W2 | W2 | Owner | This package | AC-0001, AC-0002, AC-0003 | C-01, C-02, C-03 |
-| W4 | Owner merges PR #1686 and applies: `register.sql`, credential `github-status-read`, import, bind credentials, one manual run | W3 | Owner | HOME runtime | AC-0004 | C-04 |
-| W5 | Owner activates the workflow and confirms the next 07:10 mail | W4 | Owner | HOME runtime | AC-0005 | C-05 |
+| W3 | Owner settles D-01 to D-06; changes, if any, go back through W1 and W2 | W2 | TSK-0001 | This package | AC-0001, AC-0002, AC-0003 | C-01, C-02, C-03 |
+| W4 | Owner merges PR #1686 and applies: `register.sql`, credential `github-status-read`, import, bind credentials, one manual run | W3 | TSK-0001 | HOME runtime | AC-0004 | C-04 |
+| W5 | Owner activates the workflow and confirms the next 07:10 mail | W4 | TSK-0001 | HOME runtime | AC-0005 | C-05 |
 
 ##### Dependency Edges
 
