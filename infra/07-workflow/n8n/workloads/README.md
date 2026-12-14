@@ -1,13 +1,13 @@
 ---
 title: "n8n 독립 워크로드"
-version: "1.5.0"
+version: "1.6.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-11"
+updated: "2026-12-14"
 ---
 
 # n8n 독립 워크로드
@@ -55,6 +55,8 @@ Airflow의 P04가 소유하며, 실제 import·예약·자격 증명 작업은 T
 - [Hermes 수집 전송](hermes-blog-ingestion/README.md): Hermes 호스트의 직접 제출을
   서버 A의 Blog-data Gateway로 전달하는 비활성 흐름과 복구용 로컬 영속 대기함입니다.
 - [일반 이메일](general-mail/README.md): 연구 보고서가 아닌 일반 이메일의 제출·인가·중복 방지·계정 한도·템플릿 일치를 PostgreSQL 함수로 강제하는 계약과 비활성 발송 workflow(2단계 소스, 운영 미적용).
+- [일일 인프라 상태 메일](infra-status-mail/README.md): GitHub·Docker·Kubernetes 상태를 읽기 전용으로 모아
+  일반 이메일 원장에 하루 한 건 제출하는 비활성 흐름과 템플릿 등록 SQL입니다.
 - [Task Runner 예열](task-runner-warmup/README.md): Hermes 정기 실행 전에 JS runner를
   미리 띄우는 비활성 흐름입니다.
 - [LLM Wiki 작업 dispatch](wiki-dispatch/README.md): Wiki 원천 갱신 작업을 Wiki 작업 API에
@@ -69,7 +71,7 @@ Airflow의 P04가 소유하며, 실제 import·예약·자격 증명 작업은 T
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-없음: 이 디렉터리 자체는 포트나 API를 노출하지 않으며, 워크로드별 입출력은 `general-mail/`, `hermes-blog-ingestion/`, `manifest-outbox-notifier/`, `research-mail/`, `search-tools/`, `task-runner-warmup/`, `wiki-dispatch/` 각 README를 따른다.
+없음: 이 디렉터리 자체는 포트나 API를 노출하지 않으며, 워크로드별 입출력은 `general-mail/`, `hermes-blog-ingestion/`, `infra-status-mail/`, `manifest-outbox-notifier/`, `research-mail/`, `search-tools/`, `task-runner-warmup/`, `wiki-dispatch/` 각 README를 따른다.
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->
