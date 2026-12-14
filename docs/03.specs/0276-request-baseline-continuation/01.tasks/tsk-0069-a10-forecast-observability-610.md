@@ -1,0 +1,167 @@
+---
+title: "A10 Forecast and Observability Task for Package 6.1.0"
+version: "0.1.0"
+type: "sdlc/task"
+status: "draft"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-15"
+layer: "specs"
+artifact_id: "SPEC-0276-TSK-0069"
+parent_ids:
+- "SPEC-0276-PLAN-0001"
+created: "2026-12-15"
+---
+
+# A10 Forecast and Observability Task for Package 6.1.0
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Own AC-0079 and W78 in the [Spec](../spec.md) and [Plan](../plan.md): step 12 of 16 (`docker/A10-FORECAST-OBSERVABILITY`) of package 6.1.0. It connects the existing P30/P50/P80 forecast, observe report and session analysis to the three providers, the occurrence and generation boundaries of A04/A04A/A06, and a WBS dependency plan, without rebuilding the forecaster (EX14 stays complete). A09 (AC-0078, C-78, W77) is on another branch and absent from this base; the A10 numbers were kept as assigned.
+
+##### Inputs and Authority
+
+The package's A10 prompt (sections 4-6), designs D09, D04 and D16; A04/A04A (resolver and generation fencing), A05 (native settle envelope), A06 (capture occurrence identity, gate refusals) and A08 (hosted timing sample in TSK-0067) as preconditions, regression-checked only. No live `.workspace-memory` store was written; live validation used read-only commands.
+
+#### Execution Log
+
+##### Work Performed
+
+###### Readers (item 1)
+
+- `task_forecast.py score` used the writer connection, which creates a missing store, stamps it and adds columns. It now opens through `reader()`: a read admission, the `store_identity` purpose gate, then a read-only SQLite URI; a missing store is an empty score and nothing is created.
+- `session_analysis.py candidates` created the capture and analysis stores when none existed. A listing without the analysis store now admits a read and returns no candidate.
+- `observe.py report` read stores read-only but did not check purpose. Each store is now gated by its own table set first; a store with a foreign table is reported unavailable and stays byte-for-byte unchanged.
+- Capacity status and operation lookup were already read-only after `inspect`; unchanged.
+
+###### Envelope (item 2)
+
+- Outcome columns added (writer-only migration): `occurrence_id`, `provider` (claude, codex or antigravity; a test keeps it equal to native dispatch), `provider_surface`, `task_id`, `parent_session`, `native_child`, `segments`, `phases`, `interruption_minutes`; forecast column `generation`.
+- A resent occurrence returns the recorded outcome with `duplicate: true` and is counted once; a different body under it is refused.
+- `segments` are one task's resumed attempts: duplicates by occurrence collapse, all but the last are `interrupted`, they may not overlap and must bound the outcome; active minutes add up, the gaps are `interruption_minutes`, and the task is one sample.
+- The native integration report now names the parent `session`; the observe report counts a native unit under `native:<provider>` instead of one `native` pool.
+- Capture already carried `occurrence_id`, `provider_surface` and `task_id` (A04/A06); unchanged.
+
+###### Plan, freeze and comparison (items 3, 4, 6)
+
+- `plan WBS.json --concurrency N [--integration M] [--record REF --type T]`: 2000 seeded Monte Carlo runs draw each unit from a piecewise-linear quantile function through its P30/P50/P80, list-schedule ready units on N slots over the dependency DAG (an external `wait` delays a unit without holding a slot), add integration, and report P30/P50/P80 of the completion time beside the serial sum and critical path of the unit P50s, the assumptions, the comparable sample and `cold_start`. Cycles, unknown dependencies, inverted unit quantiles and a limit below 1 are refused. `--record` fixes the estimate as an append-only revision before execution.
+- An outcome returns the frozen P30/P50/P80, `forecasted_at`, samples used and `within_p80`; failed, cancelled and blocked outcomes have `actual_minutes: null`, never a 0-minute completion.
+- Samples count within the generation their forecast was admitted in (rows without one use the store's stamped generation). A new generation starts with 0 samples and `cold_start`; the existing labels (`uncalibrated prior`, `insufficient sample`) stay as R151/R154 name them.
+
+Worked example, this task's own WBS before execution (read 15/25/40; forecast 30/45/75, observe 15/25/40, analysis 10/20/30 and dispatch 3/5/10 after read; records 20/30/50 after those four; checks 10/15/30 after records):
+
+| Concurrency | P30 | P50 | P80 | Serial sum of P50 | Critical path of P50 | Calibration |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 149.6 | 172.8 | 208.4 | 165.0 | 115.0 | `uncalibrated prior`, `cold_start` (0 samples) |
+| 3 | 107.7 | 127.2 | 158.0 | 165.0 | 115.0 | same |
+
+With one slot the P50 exceeds the serial sum of unit P50s because the unit distributions are right-skewed; with three slots the estimate sits above the deterministic critical path because the longest branch varies per run. The estimate was not recorded with `--record` (that writes the live store); the actual flow ran in one session without native children, so no comparison sample was produced.
+
+###### Timing fields (item 4)
+
+`--phases` takes seconds per `queue`, `setup`, `check`, `post`, `hook_sync`, `cache_restore`, `cache_save` and `external_wait`. `score` reports each phase's n and median and a p95 only from 20 completed tasks; one run is never a p95. The A08 hosted sample (job 148396390665: 25/19/678/3 s) stays in TSK-0067 as that run's measurement and was not entered as a forecast outcome.
+
+###### Improvement candidates (item 5)
+
+- Session analysis: `missing-skill` (three or more `/name` calls of a name that is neither a canonical skill nor a listed built-in; keyed by the name only). Repeated prompts (repeated questions) and tool failures (repeated failures) already existed.
+- Observe report: `improvement_candidates` with `gate-over-selection` for task types whose `check` phase exceeds half the phase time in at least 3 completed tasks; `review: human`, `promoted: false`, not stored.
+- No rule, skill or policy is changed or promoted automatically; candidate expiry and source expiry are unchanged.
+
+##### Blockers and Decisions
+
+- `store_identity.TABLES` (outside this request's allowed paths) fixes the forecast tables to `forecasts` and `outcomes`, so resumed attempts are kept as a JSON column of the one outcome instead of a new table.
+- Gate over-selection is inferred from recorded phase shares, a hypothesis for review; selection data per run is not captured, and tool arguments are never kept by capture.
+- The built-in command list for `missing-skill` is hand-maintained; an unknown built-in appears as a candidate until added.
+- No question was asked in this change.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0079 | W78 | automated | New forecast tests on main code | unittest | `tests.validation.test_task_forecast` | 1 | FAIL | RED: 3 failures, 14 errors (no `plan`, `reader`, envelope, phases, generation; score created the store) | true | - |
+| E02 | AC-0079 | W78 | automated | New observe tests on main code | unittest | `tests.validation.test_observe` | 1 | FAIL | RED: 1 failure (foreign store read), 3 errors (provider label, candidates, `cold_start`) | true | - |
+| E03 | AC-0079 | W78 | automated | New analysis tests on main code | unittest | `tests.validation.test_session_analysis` | 1 | FAIL | RED: listing created the store; no `missing-skill` candidate | true | - |
+| E04 | AC-0079 | W78 | automated | New native report assertion on main code | unittest | `tests.validation.test_work_dispatch -k native` | 1 | FAIL | RED: `KeyError: 'session'` | true | - |
+| E05 | AC-0079 | W78 | automated | Branch `feat/a10-forecast-observability` | unittest | changed modules, every `tests/lib/hooks` and `tests/lib/ops` module, `test_surface_ownership`, `test_script_manifest` | 0 | PASS | GREEN: 1259 tests; the 115 tests of `test_secret_catalog`, `test_openbao_consumer_migration`, `test_root_resource_assessment` and `test_wiki_preparation` need `jsonschema`/`referencing`, absent from the system Python on main `9303ced61` too, and pass under the repository `.venv`; all others pass under the system Python | true | - |
+| E06 | AC-0079 | W78 | automated | Changed Python | ruff | `ruff check`, `ruff format --check` | 0 | PASS | clean | true | - |
+| E07 | AC-0079 | W78 | automated | This branch | manifest, governance contract | `check-script-manifest.py`; `check-agent-governance-contract.py` | 0 | PASS | no new script; contract failures 0 | true | - |
+| E08 | AC-0079 | W78 | automated | Changed documents | document metadata, markdownlint | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `markdownlint-cli2` | 0 | PASS | 0 violations | true | - |
+| E09 | AC-0079 | W78 | observation | Live canonical stores, generation 1 | read-only CLI | `task_forecast.py score`; `observe.py report`; `session_analysis.py status`, with a listing of store names, sizes, modes and mtimes before and after | 0 | PASS | listing unchanged; score 7 completed, 0 censored, `insufficient sample`, `cold_start` false, generation 1, phases n 0; report 165 events, forecast `resumed_outcomes` 0, no improvement candidate, report cost 1.48 s | true | - |
+| E10 | AC-0079 | W78 | observation | This task's WBS | `task_forecast.py plan` | `plan wbs.json --concurrency 1` and `--concurrency 3` | 0 | PASS | see the worked example; not recorded in the live store | true | - |
+| E11 | AC-0079 | W78 | observation | Antigravity native parent and child | owner session | native dispatch under `provider=antigravity` and its report | - | NOT_RUN | Owner session; only fixture tests cover the label | true | - |
+| E12 | AC-0079 | W78 | observation | This change's PR | GitHub Actions | hosted candidate selection and aggregate | - | NOT_RUN | Observed only once the PR runs | true | - |
+
+##### Resolution Links
+
+None.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0079 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12 | #remaining-conditions | - | @buenhyden | - |
+
+##### Remaining Conditions
+
+- Antigravity native parent/child observation (E11) and hosted PR checks (E12).
+- A real forecast-to-outcome comparison sample from a recorded task; P17 cold start of the live stores stays with A12/P17.
+- Owner acceptance.
+
+#### Handoff
+
+##### Promotion Receipt
+
+None: no runtime state changed.
+
+##### Next Owner
+
+Owner observation of E11/E12 and acceptance of AC-0079, then A11-PRODUCT. Pending for A11: the existing pending criteria (AC-0077 hosted observation, A09 on its branch) stay apart from A11's own conditions.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.
