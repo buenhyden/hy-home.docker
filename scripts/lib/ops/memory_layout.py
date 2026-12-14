@@ -135,11 +135,15 @@ def is_canonical(root: Path) -> bool:
                 "WRITE_FENCED", f"{root} is the legacy session root after the switch"
             )
         return True
-    if os.path.lexists(root / relative("sessions")):
-        raise LayoutError(
-            "MIGRATION_REQUIRED",
-            f"{root} holds {relative('sessions')} without a canonical identity",
-        )
+    places = [root]
+    if root.name == settings["legacy"]["session_root"]:
+        places.append(root.parent / settings["canonical_root"])
+    for place in places:
+        if os.path.lexists(place / relative("sessions")):
+            raise LayoutError(
+                "MIGRATION_REQUIRED",
+                f"{place} holds {relative('sessions')} without a canonical identity",
+            )
     return False
 
 
