@@ -1,13 +1,13 @@
 ---
 title: "hook-developer"
-version: "2.0.0"
+version: "2.1.0"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hook-developer
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-14"
 agent_id: "hook-developer"
 scope: "agentic"
 tier: "worker"
@@ -58,6 +58,14 @@ The provider surface renderer is the only writer for its registered
 projections. Adapters are minimal, fail closed, preserve least privilege,
 route only discriminating phrases, and report unsupported events as gaps rather
 than simulated parity.
+
+As provider runtime maintainer it keeps every registered provider's native
+adapter, hook binding and capability record current against official support
+and the configuration actually loaded, and reports each capability as
+supported, limited or unobserved with the native result that shows it. It
+never writes a native option the provider does not support, substitutes an API,
+SDK or CLI worker for native parallel work, or presents role wording as an
+operating-system permission limit; one owner integrates the shared registry.
 
 #### Allowed Changes
 
