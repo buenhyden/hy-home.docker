@@ -1157,13 +1157,14 @@ class NativeGenerationTests(unittest.TestCase):
         tree = self.linked("feature", "-b", "feature")
         gitdir = Path(git(tree, "rev-parse", "--absolute-git-dir").strip())
         info = self.repo / ".git" / "info"
-        for target in (gitdir / "commondir", gitdir / "gitdir",
-                       info / "attributes", info / "sparse-checkout"):  # fmt: skip
+        for target in (gitdir / "commondir", gitdir / "gitdir", info / "attributes",
+                       gitdir / "info" / "sparse-checkout"):  # fmt: skip
             with self.subTest(target=target.name):
                 original = target.read_text() if target.exists() else None
                 plan = self.plan()
                 plan["task"] = target.name
                 dispatch.claim(tree, self.state, plan, "a")
+                target.parent.mkdir(exist_ok=True)
                 target.write_text((original or "") + "\n")
                 try:
                     result = dispatch.settle(tree, self.state, plan, "a", "c")
@@ -1195,6 +1196,39 @@ class NativeGenerationTests(unittest.TestCase):
                 git(self.repo, "config", "--unset", key)
                 (self.repo / ".gitattributes").unlink()
                 git(self.repo, "checkout", "--", "base.txt")
+
+    # Third review: replace refs, normalization and HEAD.
+    def test_a_replace_ref_on_head_does_not_hide_an_outside_change(self) -> None:
+        plan = self.plan()
+        dispatch.claim(self.repo, self.state, plan, "a")
+        head = git(self.repo, "rev-parse", "HEAD").strip()
+        (self.repo / "base.txt").write_text("hidden by a replacement\n")
+        git(self.repo, "add", "base.txt")
+        tree = git(self.repo, "write-tree").strip()
+        fake = git(self.repo, "commit-tree", tree, "-m", "fake").strip()
+        git(self.repo, "replace", head, fake)
+        self.addCleanup(git, self.repo, "replace", "-d", head)
+        result = dispatch.settle(self.repo, self.state, plan, "a", "c")
+        self.assertEqual("rejected", result["status"], result)
+
+    def test_global_normalization_does_not_hide_a_byte_change(self) -> None:
+        plan = self.plan()
+        dispatch.claim(self.repo, self.state, plan, "a")
+        settings = self.state.parent / "global.gitconfig"
+        settings.write_text("[core]\n\tautocrlf = true\n")
+        (self.repo / "base.txt").write_bytes(b"base\r\n")  # bytes differ, text equal
+        with mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": str(settings)}):
+            result = dispatch.settle(self.repo, self.state, plan, "a", "c")
+        self.assertEqual("rejected", result["status"], result)
+        self.assertIn("base.txt", result["reason"])
+
+    def test_reattaching_head_at_the_same_commit_is_refused(self) -> None:
+        plan = self.plan()
+        dispatch.claim(self.repo, self.state, plan, "a")
+        git(self.repo, "branch", "other")
+        git(self.repo, "symbolic-ref", "HEAD", "refs/heads/other")
+        result = dispatch.settle(self.repo, self.state, plan, "a", "c")
+        self.assertEqual("rejected", result["status"], result)
 
     def test_a_configured_filter_driver_claims_nothing(self) -> None:
         git(self.repo, "config", "filter.lfs.process", "git-lfs filter-process")

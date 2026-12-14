@@ -763,11 +763,12 @@ def _controls(repo: Path, context: dict) -> dict[str, str]:
         ".git": repo / ".git",
         ".git/commondir": gitdir / "commondir",
         ".git/gitdir": gitdir / "gitdir",
+        ".git/HEAD": gitdir / "HEAD",
         ".git/config.worktree": gitdir / "config.worktree",
+        ".git/info/sparse-checkout": gitdir / "info" / "sparse-checkout",
         ".git/config": common / "config",
         ".git/info/exclude": common / "info" / "exclude",
         ".git/info/attributes": common / "info" / "attributes",
-        ".git/info/sparse-checkout": common / "info" / "sparse-checkout",
     }
     for hook in sorted((common / "hooks").glob("*")):
         files[".git/hooks/" + hook.name] = hook
@@ -801,43 +802,48 @@ def _dirty(repo: Path, context: dict, expected: dict | None = None):
             raise GitControlChanged(
                 pointer + "Git control changed: " + ", ".join(moved)
             )
-    gitdir = context["git_dir"]
-    safe = ("-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null")
-    unsafe = subprocess.run(
-        ["git", f"--git-dir={gitdir}", *safe, "config", "--get-regexp",
-         UNSAFE_CONFIG], capture_output=True, check=False,
-    )  # fmt: skip
+    # Only the repository's own digested config counts: no system or global
+    # config, attributes file, line-ending conversion or replace objects.
+    verdict = dict(os.environ, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null",
+                   GIT_NO_REPLACE_OBJECTS="1")  # fmt: skip
+    base = ["git", f"--git-dir={context['git_dir']}", f"--work-tree={repo}",
+            "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
+            "-c", "core.attributesFile=/dev/null", "-c", "core.autocrlf=false"]  # fmt: skip
+
+    def run(*args: str, env=verdict, check=True) -> subprocess.CompletedProcess:
+        return subprocess.run([*base, *args], env=env, cwd=repo, check=check,
+                              capture_output=True)  # fmt: skip
+
+    unsafe = run("config", "--get-regexp", UNSAFE_CONFIG, check=False)
     if unsafe.returncode == 0:
         names = sorted(
             {line.split()[0] for line in unsafe.stdout.decode().splitlines()}
         )
         raise PlanError("Git filter or include config is refused: " + ", ".join(names))
-    head = _wt(gitdir, repo, *safe, "rev-parse", "HEAD").decode().strip()
+    commit = run("rev-parse", "HEAD").stdout.decode().strip()
+    tree = run("rev-parse", "HEAD^{tree}").stdout.decode().strip()
     staged = {}
-    for entry in filter(None, _wt(gitdir, repo, *safe, "ls-files", "-s", "-v", "-z")
-                        .split(b"\0")):  # fmt: skip
+    for entry in filter(None, run("ls-files", "-s", "-v", "-z").stdout.split(b"\0")):
         meta, path = entry.split(b"\t", 1)
         staged[os.fsdecode(path)] = os.fsdecode(meta)
     committed = {}
-    for entry in filter(None, _wt(gitdir, repo, *safe, "ls-tree", "-r", "-z", head)
-                        .split(b"\0")):  # fmt: skip
+    for entry in filter(None, run("ls-tree", "-r", "-z", tree).stdout.split(b"\0")):
         meta, path = entry.split(b"\t", 1)
         mode, _, blob = os.fsdecode(meta).split()
         committed[os.fsdecode(path)] = f"H {mode} {blob} 0"
     with tempfile.TemporaryDirectory() as private:
-        index = dict(os.environ, GIT_INDEX_FILE=str(Path(private) / "index"))
-        git = ["git", f"--git-dir={gitdir}", f"--work-tree={repo}", *safe]
-        subprocess.run([*git, "read-tree", head], env=index, check=True,
-                       capture_output=True)  # fmt: skip
-        raw = subprocess.run(
-            [*git, "status", "--porcelain=v1", "-z", "--untracked-files=all",
-             "--ignored=matching", "--no-renames"], env=index, check=True,
-            capture_output=True, cwd=repo,
-        ).stdout  # fmt: skip
+        index = dict(verdict, GIT_INDEX_FILE=str(Path(private) / "index"))
+        run("read-tree", tree, env=index)
+        raw = run("status", "--porcelain=v1", "-z", "--untracked-files=all",
+                  "--ignored=matching", "--no-renames", env=index).stdout  # fmt: skip
     digests = {}
     for entry in filter(None, raw.split(b"\0")):
         path = os.fsdecode(entry[3:]).rstrip("/")
         digests[path] = os.fsdecode(entry[:2]) + ":" + _digest(repo / path)
+    # Tracked paths by their raw bytes too, whatever Git reports for them.
+    for path in committed:
+        digests.setdefault(path, "clean:" + _digest(repo / path))
+    head = f"{commit} {tree}"
     for path in set(staged) | set(committed):
         if staged.get(path) != committed.get(path):
             digests[path] = (digests.get(path, "clean:" + _digest(repo / path))

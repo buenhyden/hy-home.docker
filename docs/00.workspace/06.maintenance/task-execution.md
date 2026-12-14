@@ -127,8 +127,11 @@ cancelled child settles to `failed` or `cancelled` and is never integrated.
 `settle` and `integrate` run Git through them, never through a `.git` pointer a
 child could rewrite. Before any Git command they compare the Git control files
 with the claim snapshot and reject a change without running Git, and they
-compare them again after Git returns. Git runs with `core.fsmonitor=false` and
-`core.hooksPath=/dev/null`; a configured filter driver
+compare them again after Git returns. Git runs with `core.fsmonitor=false`,
+`core.hooksPath=/dev/null`, `core.attributesFile=/dev/null` and
+`core.autocrlf=false`, without system or global config and without replace
+objects; HEAD is recorded with its tree id, and every tracked path is also
+compared by its raw bytes; a configured filter driver
 (`filter.*.process|clean|smudge`) or `include`/`includeIf` entry is refused,
 also at `claim`. Changes are computed against HEAD with a private index read
 outside the repository, and each path's entry and flag in the real index are
@@ -138,13 +141,16 @@ digest. `integrate` runs one gate (control files, HEAD, unsettled changes and
 output digests) before its checks and again after them, and fails on any path
 or control change between the two. A native child already runs as the same
 user as the parent, so these checks protect the integrity of the dispatch
-verdict; they are not a privilege boundary. A verification token (`HY_HOME_VERIFY_TOKEN`) is cutover control:
+verdict; they are not a privilege boundary. A deliberately adversarial
+same-user child is out of scope, since it could also rewrite the claim records
+under the user's state directory; the checks catch accidental or careless
+out-of-scope writes. A verification token (`HY_HOME_VERIFY_TOKEN`) is cutover control:
 native work refuses it with `VERIFY_TOKEN_NOT_DELEGABLE` and never puts it in an
 envelope. The child id is the one the provider reported, never one
 a script invents. The claim snapshot covers changed, untracked and ignored
 files with their index state and mode, plus the `.git` entry, the common
-`config`, `info/exclude`, `info/attributes`, `info/sparse-checkout` and `hooks`
-and the worktree's `commondir`, `gitdir` and `config.worktree`; a
+`config`, `info/exclude`, `info/attributes` and `hooks` and the worktree's
+`HEAD`, `commondir`, `gitdir`, `config.worktree` and `info/sparse-checkout`; a
 change is accepted only under the unit's own paths, a running sibling's owned
 paths or the exact paths a settled sibling recorded, and an owned symlink is
 refused. Changes inside an ignored or nested-repository directory are not seen.
