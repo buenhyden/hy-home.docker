@@ -12,6 +12,11 @@ import sqlite3
 import stat
 from pathlib import Path
 
+from scripts.lib.ops import store_identity
+from scripts.lib.ops.store_identity import StoreRefused
+
+PURPOSE = "memory-capacity"
+
 TOTAL_BYTES = 1_073_741_824
 COPY_BYTES = 64 * 1024 * 1024
 LEDGER_BYTES = 1024 * 1024
@@ -125,6 +130,8 @@ class MemoryCapacity:
                     raise CapacityError("MEMORY_CAPACITY_UNSAFE_PATH: growth refused")
                 fcntl.flock(descriptor, fcntl.LOCK_EX)
                 self._validate(ledger=not create or self.path.exists())
+                # Read-only purpose and ownership gate before any pragma or DDL.
+                state = store_identity.inspect(self.path, PURPOSE)
                 missing = not self.path.exists()
                 if missing and not create:
                     raise CapacityError()
@@ -144,8 +151,10 @@ class MemoryCapacity:
                     connection.execute(
                         f"PRAGMA max_page_count={LEDGER_BYTES // page_size}"
                     )
-                    if missing:
+                    if missing or state == "new":
                         connection.executescript(_SCHEMA)
+                    if state != "own":
+                        store_identity.stamp(connection, self.path, PURPOSE)
                     if (
                         connection.execute("PRAGMA integrity_check").fetchone()[0]
                         != "ok"
@@ -163,6 +172,8 @@ class MemoryCapacity:
                     connection.close()
             finally:
                 os.close(descriptor)
+        except StoreRefused as error:
+            raise CapacityError(f"MEMORY_CAPACITY_REFUSED: {error}") from error
         except (
             OSError,
             sqlite3.Error,
@@ -216,6 +227,7 @@ class MemoryCapacity:
             }
         try:
             self._validate()
+            store_identity.inspect(self.path, PURPOSE)
             connection = sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True)
             connection.row_factory = sqlite3.Row
             try:
@@ -223,6 +235,8 @@ class MemoryCapacity:
                 return self._status(connection)
             finally:
                 connection.close()
+        except StoreRefused as error:
+            raise CapacityError(f"MEMORY_CAPACITY_REFUSED: {error}") from error
         except (
             OSError,
             sqlite3.Error,
@@ -300,6 +314,7 @@ class MemoryCapacity:
             return None
         try:
             self._validate()
+            store_identity.inspect(self.path, PURPOSE)
             connection = sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True)
             connection.row_factory = sqlite3.Row
             try:
@@ -321,6 +336,8 @@ class MemoryCapacity:
                 }
             finally:
                 connection.close()
+        except StoreRefused as error:
+            raise CapacityError(f"MEMORY_CAPACITY_REFUSED: {error}") from error
         except (
             OSError,
             sqlite3.Error,

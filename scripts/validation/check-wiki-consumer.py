@@ -23,10 +23,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
+import yaml
 from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -66,8 +68,14 @@ WORKSPACE_STORES = (
     "memory.sqlite3",
     "capacity.sqlite3",
     "capture.sqlite3",
+    "analysis.sqlite3",
+    "forecast.sqlite3",
+    "dispatch.sqlite3",
     ".workspace-capture",
+    ".workspace-memory",
 )
+# A Compose source or tracked symlink that is, contains or sits in an agent
+# store would hand it to a service (A04: no mount, secret or alias).
 PROVISION = Path("infra/04-data/dev-db/pg/provision")
 WIKI_PROVISION = "hy-home-llm-wiki.json"
 # The n8n metadata database lives on mng-pg, outside the dev-pg manifests.
@@ -348,6 +356,258 @@ def _check_namespaces(doc, root: Path) -> list[str]:
     return errors + _check_provision(root / PROVISION)
 
 
+# Host observers bind the host root read-only to measure it; they are the only
+# reviewed sources that contain an agent store directory.
+STORE_MOUNT_EXCEPTIONS = {
+    ("infra/06-observability/docker-compose.yml", "cadvisor", "/"),
+    ("infra/06-observability/docker-compose.yml", "node-exporter", "/"),
+}
+STORE_DIRS = (".workspace-memory", ".workspace-capture")
+
+
+def _short_source(volume: str) -> str:
+    """Source of a short-form volume, ignoring colons inside ${...}."""
+    depth = 0
+    for index, char in enumerate(volume):
+        if volume.startswith("${", index):
+            depth += 1
+        elif char == "}" and depth:
+            depth -= 1
+        elif char == ":" and not depth:
+            return volume[:index]
+    return volume
+
+
+def _sources(document: dict):
+    """Yield (owner, source, may_be_named_volume) for every host path a file can bind."""
+    services = document.get("services")
+    for name, service in (services if isinstance(services, dict) else {}).items():
+        if not isinstance(service, dict):
+            continue
+        for volume in service.get("volumes") or []:
+            if isinstance(volume, dict):
+                yield (
+                    name,
+                    volume.get("source"),
+                    volume.get("type", "volume") == "volume",
+                )
+            elif isinstance(volume, str):
+                yield name, _short_source(volume), True
+        env = service.get("env_file") or []
+        for item in [env] if isinstance(env, (str, dict)) else env:
+            yield name, item.get("path") if isinstance(item, dict) else item, False
+        build = service.get("build")
+        if isinstance(build, str):
+            yield name, build, False
+        elif isinstance(build, dict):
+            if not build.get("_sealed"):
+                yield name, build.get("context"), False
+            extra = build.get("additional_contexts") or {}
+            for value in extra.values() if isinstance(extra, dict) else extra:
+                yield name, str(value).split("=", 1)[-1], False
+        watch = (service.get("develop") or {}).get("watch") or []
+        for rule in watch if isinstance(watch, list) else []:
+            if isinstance(rule, dict):
+                yield name, rule.get("path"), False
+    for section in ("secrets", "configs"):
+        entries = document.get(section)
+        for name, item in (entries if isinstance(entries, dict) else {}).items():
+            if isinstance(item, dict):
+                yield f"{section}.{name}", item.get("file"), False
+    volumes = document.get("volumes")
+    for name, item in (volumes if isinstance(volumes, dict) else {}).items():
+        if isinstance(item, dict):
+            device = (item.get("driver_opts") or {}).get("device")
+            yield f"volumes.{name}", device, False
+
+
+def _literal_inside_context(rule: str, context: Path, stores: list[Path]) -> bool:
+    """A re-include is safe only as a literal path that is not a store or its ancestor."""
+    import os
+
+    if not rule or any(char in rule for char in "*?[]\\") or ".." in rule.split("/"):
+        return False
+    path = Path(os.path.normpath(context / rule))
+    return not any(
+        path == store or path in store.parents or store in path.parents
+        for store in stores
+    )
+
+
+def _seal_builds(document: dict, folder: Path, stores: list[Path]) -> None:
+    """Mark a build whose Dockerfile ignore file denies everything by default."""
+    services = document.get("services")
+    for service in (services if isinstance(services, dict) else {}).values():
+        build = service.get("build") if isinstance(service, dict) else None
+        if not isinstance(build, dict) or not isinstance(build.get("context"), str):
+            continue
+        context = Path(os.path.normpath(folder / build["context"]))
+        if any(context == store or store in context.parents for store in stores) or any(
+            name in build["context"] for name in WORKSPACE_STORES
+        ):
+            continue
+        dockerfile = context / str(build.get("dockerfile", "Dockerfile"))
+        for ignore in (Path(f"{dockerfile}.dockerignore"), context / ".dockerignore"):
+            if ignore.is_file():
+                rules = [
+                    line.strip()
+                    for line in ignore.read_text(encoding="utf-8").splitlines()
+                    if line.strip() and not line.lstrip().startswith("#")
+                ]
+                if (
+                    rules[:1] == ["*"]
+                    and all(
+                        _literal_inside_context(rule[1:], context, stores)
+                        for rule in rules[1:]
+                        if rule.startswith("!")
+                    )
+                    and not any(store in rule for rule in rules for store in STORE_DIRS)
+                ):
+                    build["_sealed"] = True
+                break
+
+
+class _ComposeLoader(yaml.SafeLoader):
+    """Safe loader that reads Compose merge tags (!override, !reset) as plain values."""
+
+
+def _plain(loader, suffix, node):
+    if isinstance(node, yaml.MappingNode):
+        return loader.construct_mapping(node)
+    if isinstance(node, yaml.SequenceNode):
+        return loader.construct_sequence(node)
+    return loader.construct_scalar(node)
+
+
+_ComposeLoader.add_multi_constructor("!", _plain)
+
+
+def _expand(source: str, folder: Path) -> list[str]:
+    """Every value Compose interpolation can give; an unknown variable may be unset or set."""
+    known = {"PWD": str(folder), "HOME": str(Path.home())}
+
+    def expand(text: str) -> list[str]:
+        results = [""]
+        index = 0
+        while index < len(text):
+            if text.startswith("$$", index):
+                pieces, index = ["$"], index + 2
+            elif text.startswith("${", index):
+                depth, end = 0, index
+                while end < len(text):
+                    if text.startswith("${", end):
+                        depth += 1
+                        end += 2
+                        continue
+                    if text[end] == "}":
+                        depth -= 1
+                        if not depth:
+                            break
+                    end += 1
+                if depth:  # malformed: read the rest literally
+                    pieces, index = [text[index:]], len(text)
+                else:
+                    pieces, index = substitute(text[index + 2 : end]), end + 1
+            elif text[index] == "$":
+                match = re.match(r"[A-Za-z_][A-Za-z0-9_]*", text[index + 1 :])
+                name = match.group(0) if match else ""
+                pieces = [known.get(name, "")]
+                index += 1 + (match.end() if match else 0)
+            else:
+                pieces, index = [text[index]], index + 1
+            results = [head + piece for head in results for piece in pieces]
+        return list(dict.fromkeys(results))
+
+    def substitute(body: str) -> list[str]:
+        match = re.match(r"([A-Za-z_][A-Za-z0-9_]*)(:?[-+?])?(.*)\Z", body, re.S)
+        if not match:
+            return [""]
+        name, operator, word = match.groups()
+        if name in known:
+            value = known[name]
+            if operator and operator.endswith("-"):
+                return [value] if value else expand(word)
+            if operator and operator.endswith("+"):
+                return expand(word) if value else [""]
+            return [value]
+        # Unknown here: the variable may be unset (empty) or set to anything.
+        if operator and operator.endswith("-"):
+            return [*expand(word), ""]
+        if operator and operator.endswith("+"):
+            return [*expand(word), ""]
+        return [""]
+
+    return expand(source)
+
+
+def check_store_isolation(root: Path) -> list[str]:
+    """Refuse a Compose source or tracked symlink that is, contains or sits in an agent store."""
+    import os
+    import subprocess
+
+    root = root.resolve()
+    stores = [root / name for name in STORE_DIRS]
+    listed = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "-s", "-z"],
+        capture_output=True,
+        check=True,
+    ).stdout.decode("utf-8", "surrogateescape")
+    errors = []
+    for entry in filter(None, listed.split("\0")):
+        meta, path = entry.split("\t", 1)
+        target = root / path
+        if meta.split(" ", 1)[0] == "120000":
+            link = str(target.readlink()) if target.is_symlink() else ""
+            if any(store in link for store in WORKSPACE_STORES):
+                errors.append(f"{path}: symlink reaches workspace agent store {link}")
+            continue
+        if not path.endswith((".yml", ".yaml")) or not target.is_file():
+            continue
+        text = target.read_text(encoding="utf-8", errors="replace")
+        try:
+            documents = [
+                d
+                for d in yaml.load_all(text, Loader=_ComposeLoader)
+                if isinstance(d, dict)
+            ]
+        except yaml.YAMLError:
+            documents = None
+        if documents is None:
+            # Unparseable: the raw store-name scan is the backstop, never a pass.
+            for number, line in enumerate(text.splitlines(), 1):
+                if any(store in line for store in WORKSPACE_STORES):
+                    errors.append(f"{path}:{number}: names a workspace agent store")
+            continue
+        for document in documents:
+            if not {"services", "secrets", "configs", "volumes"} & set(document):
+                continue
+            _seal_builds(document, target.parent, stores)
+            for owner, source, may_be_volume in _sources(document):
+                if not isinstance(source, str) or not source:
+                    continue
+                named = any(store in source for store in WORKSPACE_STORES)
+                reaches = named
+                for expanded in _expand(source, target.parent):
+                    if may_be_volume and not expanded.startswith(("/", ".", "~")):
+                        continue  # a named volume, not a host path
+                    if not expanded:
+                        continue
+                    resolved = Path(
+                        os.path.normpath(target.parent / os.path.expanduser(expanded))
+                    )
+                    reaches = reaches or any(
+                        resolved == store
+                        or resolved in store.parents
+                        or store in resolved.parents
+                        for store in stores
+                    )
+                if reaches and (path, owner, source) not in STORE_MOUNT_EXCEPTIONS:
+                    errors.append(
+                        f"{path}: {owner} source {source} reaches a workspace agent store"
+                    )
+    return errors
+
+
 def _check_handoffs(doc):
     errors = []
     slots = dict(_slots(doc))
@@ -390,6 +650,7 @@ def check(doc: dict, schema: dict, ledger: dict, root: Path = ROOT) -> list[str]
         + _check_resources(doc, ledger)
         + _check_namespaces(doc, root)
         + _check_handoffs(doc)
+        + check_store_isolation(root)
     )
 
 

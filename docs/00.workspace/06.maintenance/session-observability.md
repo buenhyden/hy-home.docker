@@ -1,6 +1,6 @@
 ---
 title: "Session Observability Maintenance"
-version: "1.2.0"
+version: "1.3.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
@@ -60,11 +60,22 @@ kept (`content_state` `quota`). A failed tool call keeps its tool name and its
 failure text, masked and cut to 4 KiB: Claude sends it through
 `PostToolUseFailure`, Codex through `PostToolUse` when the shell exit is not 0.
 Hidden reasoning, intermediate replies, tool input and successful tool output
-are not copied, and no other personal session file is read. An event ID comes
-from the provider, session, event and its turn, tool call or offset marker,
-never from captured text; a prompt row whose ID came from its text, from an
-older checkout, is rekeyed on the next connection, and the next analysis run
-rewrites its references.
+are not copied, and no other personal session file is read. An event ID binds
+the workspace, provider, session, event kind and the real occurrence: a native
+turn or tool-use ID, else the transcript file identity and its byte size at the
+event, else an ingress receipt that an identical retransmission reuses for 60
+seconds. A `SessionStart` `source` such as `resume` names the kind of start
+only, so two resumes at different transcript offsets are two events. The ID
+never comes from captured text, a version or a body digest alone, and the
+receipt digest is cleared at the first prune after its window. Rows stored before schema 5 keep
+their IDs in the earlier namespace, which never collides with the current one;
+a prompt row whose ID came from its text, from an older checkout, is rekeyed
+on the next connection, and the next analysis run rewrites its references.
+Schema 5 adds nullable `occurrence_id`, `native_kind`, `provider_surface`,
+`model_name` and the shared memory plan contract 2.0.0 `field_observations`;
+a field the hook payload does not carry is null and `unobserved`, a model name
+is never stored as the provider version, and a stored ambiguous `gemini` row is
+never re-tagged.
 The first connection after an upgrade migrates an older store once: it adds the
 ingest sequence, masks and cuts stored prompts again and replaces digests of
 unmasked text. A linked worktree shares the primary checkout's store, so a
@@ -99,7 +110,7 @@ never extends a content or record expiry.
 | --- | --- | --- |
 | Claude | `SessionStart`, `UserPromptSubmit`, `Stop`, `PreCompact`, `PostToolUseFailure` through the shared dispatcher | Captured; prompts and final responses can be complete |
 | Codex | The same events, with a failed shell call through `PostToolUse` | Hook-only and partial; new native observations are deferred while its subscription is ended |
-| Antigravity | No capture route is registered | Not observed; nothing is captured |
+| Antigravity | `SessionStart` and `PreToolUse` through its adapter's shared envelope, only when a `workspacePaths` entry is this checkout's canonical Git root | Metadata only: the native `conversationId`, `hookEventName`, `modelName` and `toolCall.id`; `lastUserInput` and tool arguments are not stored; surface, parent and tool result stay unobserved. Unit fixtures only; no native run observed |
 
 In the dispatcher the capture call is synchronous but bounded (a 1-second
 busy wait and a non-blocking lock in the module), its stdout and stderr are
@@ -119,9 +130,12 @@ incomplete sessions and capture failures into candidates, each with its source
 event IDs, frequency, condition, proposal, risk and acceptance test. Source
 events only accumulate; `candidates` counts those whose record expired as
 `source_expired`. A candidate's captured `pattern` clears with its content, and a
-candidate is removed 90 days after creation or 30 days after its decision,
-whichever comes first; a Task link or a pending promotion never extends it
-(ENVIRONMENT-CONSTRAINTS R146). Results go
+candidate is removed at the earliest of 90 days after creation, 30 days after
+its decision and its earliest source record's 90 days; a time at or past the
+expiry is expired. A Task link, a pending decision, a pending promotion or new
+source events never extend it (ENVIRONMENT-CONSTRAINTS R146), and listing,
+review, link, effect, promotion and retry all apply the expiry first. The
+analysis never reads captured content past its 30 days, even before a prune. Results go
 to `.workspace-capture/analysis.sqlite3`; the last run's state goes to
 `analysis-status.json` and the systemd journal.
 

@@ -54,6 +54,8 @@ MUTATION_OVERRIDES = {
     "scripts/lib/ops/_workspace_render.py": "check-write",
     "scripts/lib/ops/smtp_contract.py": "runtime",
     "scripts/lib/ops/memory_capacity.py": "runtime",
+    "scripts/lib/ops/store_identity.py": "runtime",
+    "scripts/lib/ops/store_state.py": "runtime",
     "scripts/lib/ops/memory_cli.py": "runtime",
     "scripts/hooks/post-tool-validate.sh": "check-write",
     "scripts/hooks/install-pre-push-guard.sh": "runtime",

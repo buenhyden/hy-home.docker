@@ -1009,7 +1009,12 @@ def _conftest_source_kind(path: pathlib.PurePosixPath) -> str | None:
         return "compose"
     if _is_lab_compose_file(path):
         return "compose"
-    if path.parts[0] == "infra" and path.name.startswith("Dockerfile"):
+    if (
+        path.parts[0] == "infra"
+        and path.name.startswith("Dockerfile")
+        and not path.name.endswith(".dockerignore")
+    ):
+        # `Dockerfile.dockerignore` is the build context filter, not a Dockerfile.
         return "dockerfile"
     return None
 

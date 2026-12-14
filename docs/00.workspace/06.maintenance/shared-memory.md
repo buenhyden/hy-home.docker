@@ -1,6 +1,6 @@
 ---
 title: "Shared Memory Maintenance"
-version: "1.1.0"
+version: "1.2.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
@@ -107,15 +107,20 @@ the following form. `--source-ref` takes a JSON object and still keeps an
 existing string.
 
 ```json
-{"kind":"repository-file","path":"docs/example.md","revision":"<full Git commit SHA>","hash_algorithm":"sha256","digest":"<64 lowercase hex characters>","context":"reviewed applicability"}
+{"kind":"repository-file","path":"docs/example.md","hash_algorithm":"sha256","digest":"<64 lowercase hex characters>","context":"reviewed applicability"}
 ```
 
-A pin binds a full Git commit ID, a regular blob at the same relative path in
-that commit, the same file bytes in the caller's worktree and the declared
-digest; if any one is missing or differs, the record is not `current`. A
-tracked regular file is pinned by its SHA-256 bytes; a Git blob ID uses
+A pin is re-confirmed on every read against the current owner: a regular
+blob at that relative path in the current baseline (`HEAD`), the same bytes in
+the caller's worktree and the declared digest; if any one is missing or
+differs, the record is not `current`. No read needs an older commit. An
+optional `revision` (a full commit ID) is kept as provenance and never
+resolved, so changing only the revision does not make a changed source current.
+Knowledge whose owner content changed or whose owner left the baseline stays
+out of current reads until an owner re-reviews it with a new pin. A tracked
+regular file is pinned by its SHA-256 bytes; a Git blob ID uses
 `hash_algorithm: git-blob`. The example is not an executable pin: a real run
-uses the resolved full SHA and digest. Domain memory uses `--domain-id` and a
+uses the computed digest. Domain memory uses `--domain-id` and a
 safe retry uses `--request-key`. The same key with a different meaning is a
 conflict; read `stored` and both revisions in its diagnostic, and do not report
 the incoming body as kept when `stored=false`. The 16 KiB body and 32 MiB total
@@ -180,17 +185,64 @@ native observations are deferred while its subscription is ended, and no
 Antigravity read or write has been observed. A task branch handed to another
 provider or worktree reads only records whose source pin matches that
 worktree's bytes, so a handoff neither carries an unreviewed candidate forward
-as current nor needs a second store. A pin names a commit; when that commit no
-longer exists, as after a history reset, the record stops being `current`
-until it is re-pinned.
+as current nor needs a second store. A pin names its current owner path and
+digest, not a commit, so a history reset alone does not take a matching
+record out of `current`.
 
 Before any pragma, schema change or write, the memory, capture and analysis
 stores each open an existing database read-only and refuse it with
 `STORE_PURPOSE_MISMATCH` when it holds a table of another purpose, leaving it
 byte-for-byte intact; the capture store also refuses another workspace's
-events. A Wiki or other product database is never a memory store: its
+events. The forecast, dispatch lease and capacity stores pass the same kind of
+read-only gate (`scripts/lib/ops/store_identity.py`) before any chmod, pragma,
+schema change, migration or write: the path must be canonical and the file a
+private regular file with one link (`STORE_PATH_ALIAS`, `STORE_UNSAFE_FILE`);
+it must hold only its own tables, and its `store_meta` must name its purpose,
+its directory as workspace and a supported schema
+(`STORE_PURPOSE_MISMATCH`, `STORE_WORKSPACE_MISMATCH`,
+`STORE_UNSUPPORTED_SCHEMA`). A missing store is created; an unstamped store
+with only its own tables is stamped once ownership is confirmed. Different
+stores in one directory stay allowed. A store left with a hot journal is
+never opened read-write to roll it back (`STORE_RECOVERY_REQUIRED`): stop
+its writers, then run
+`python3 scripts/lib/ops/store_identity.py recover --store forecast|lease|capacity --path <store>`,
+which rolls back a private copy, requires the copy to pass the gate and
+replaces the original only if it did not change meanwhile; a foreign file is
+refused unchanged. A Wiki or other product database is never a memory store: its
 environment, mounts, schema permissions and retention belong to its product
 owner, not to this guide.
+
+###### Store generation and state
+<!-- core-payload-level:4 -->
+
+`scripts/lib/ops/store_state.py` implements the single generation and state
+contract that the stores consume; it binds to no store yet, and the common
+workspace identity and the move of existing data are published by the
+memory layout migration. An identity holds `workspace_id`, one integer
+`generation`, `contract_version`, `state` and `started_at`, plus fingerprints
+(never the tokens) of the transition owner and of one verification grant.
+There is no separate lineage epoch, and no generation is derived from a commit.
+
+| State | Allowed | Refused |
+| --- | --- | --- |
+| `uninitialized` | owner transition to `maintenance` | every read and write |
+| `active` | normal `read` and `write` of the current workspace and generation | another workspace, a missing or older generation |
+| `maintenance` | `read`; the owner's `drain` of an admission frozen on entry, before the drain deadline | new writes, retries, a drain past its deadline |
+| `fenced` | the owner's `control` and `read` | every other caller (`WRITE_FENCED`) |
+| `verify_only` | an operation on the grant's list, with the owner-issued token, before it expires | normal writers, another token or operation (`VERIFY_TOKEN_INVALID`) |
+
+The owner moves `uninitialized`, then `active`, through `maintenance`,
+`fenced` and `verify_only` to `active`; a failed verification returns to
+`fenced`, and owner recovery returns from `fenced` to `maintenance`. Entering
+`maintenance` freezes the already admitted work and a deadline; `fenced`
+waits for that drain only until the deadline. Entering `verify_only`
+publishes a generation no lower than the current one with one limited grant,
+and leaving it revokes the grant. A writer checks `authorize` at admission and
+again just before commit. A request of an older generation, such as a late
+Stop, SessionEnd, outbox delivery or retry, is refused with `WRITE_FENCED` and
+never relabelled into the new generation; an unsupported state is
+`STATE_DISALLOWED`. The identity file is replaced atomically with mode 0600
+under an exclusive lock at a path the caller names.
 
 #### Verification
 

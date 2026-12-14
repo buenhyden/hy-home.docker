@@ -1,0 +1,4 @@
+# Build context is the repository root; send only what the Dockerfile copies.
+*
+!infra/07-workflow/airflow/constraints-upstream-3.4.0-python3.13.txt
+!infra/07-workflow/airflow/connection_uri.py

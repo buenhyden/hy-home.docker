@@ -923,6 +923,7 @@ files:
   successor: null
   tests:
   - tests/lib/hooks/test_agent_memory.py
+  - tests/lib/ops/test_memory_sources_pin.py
 - path: scripts/lib/ops/notebook_models.py
   kind: library
   authority: docs/05.operations/03.runbooks/15.labs/0073-open-notebook.md
@@ -1062,6 +1063,30 @@ files:
   successor: null
   tests:
   - tests/lib/ops/test_storage_write_rate.py
+- path: scripts/lib/ops/store_identity.py
+  kind: library
+  authority: docs/00.workspace/06.maintenance/shared-memory.md
+  lifecycle: active
+  mutation: runtime
+  consumers:
+  - scripts/lib/ops/memory_capacity.py
+  - scripts/operations/task_forecast.py
+  - scripts/operations/work_dispatch.py
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/ops/test_store_identity.py
+- path: scripts/lib/ops/store_state.py
+  kind: library
+  authority: docs/00.workspace/06.maintenance/shared-memory.md
+  lifecycle: active
+  mutation: runtime
+  consumers:
+  - tests/lib/ops/test_store_state.py
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/ops/test_store_state.py
 - path: scripts/lib/ops/wiki_preparation.py
   kind: library
   authority: infra/09-platform-ops/project-registration/wiki-preparation/README.md

@@ -772,7 +772,10 @@ def selected_prerequisites(
         & gate_ids
     ) or any(
         pathlib.PurePosixPath(path).name == "Dockerfile"
-        or pathlib.PurePosixPath(path).name.startswith("Dockerfile.")
+        or (
+            pathlib.PurePosixPath(path).name.startswith("Dockerfile.")
+            and not path.endswith(".dockerignore")
+        )
         for path in changed_paths
     )
     # Compose-start tests render the source model through `docker compose`.

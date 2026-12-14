@@ -844,9 +844,12 @@ PY
 # or result. Its bounds live in the module (1 s busy wait, non-blocking lock,
 # detached reconcile); a failure is recorded beside the store, not raised here.
 case "$EVENT:${HY_HOME_HOOK_PROVIDER:-claude}" in
-*:antigravity)
-  # Antigravity session capture is not connected yet.
+SessionStart:antigravity | PreToolUse:antigravity)
+  # The adapter's envelope: registered events only, never its raw payload.
+  python3 -m scripts.lib.hooks.session_capture hook "$EVENT" \
+    <<<"$INPUT" >/dev/null 2>&1 || true
   ;;
+*:antigravity) ;;
 SessionStart:* | UserPromptSubmit:* | Stop:* | PreCompact:* | PostToolUseFailure:* | PostToolUse:codex)
   # Claude reports a failed tool through PostToolUseFailure; Codex sends a
   # shell failure through PostToolUse, which the module keeps only on failure.

@@ -1430,6 +1430,17 @@ class ComposeProfileVocabularyTests(unittest.TestCase):
         subprocess.run(["git", "add", str(dockerfile)], cwd=root, check=True)
         return root
 
+    def test_conftest_context_skips_dockerfile_ignore_files(self):
+        root = self._conftest_repo()
+        ignore = root / "infra" / "a" / "Dockerfile.dockerignore"
+        ignore.parent.mkdir(parents=True, exist_ok=True)
+        ignore.write_text("*\n!infra/a/x\n")
+        subprocess.run(["git", "add", str(ignore)], cwd=root, check=True)
+        context = operations_catalog.conftest_source_context(root)
+        names = {pathlib.PurePosixPath(path).name for path in context["dockerfiles"]}
+        self.assertNotIn("Dockerfile.dockerignore", names)
+        self.assertTrue(names)
+
     def test_conftest_context_inherits_profiles_without_changing_other_fields(self):
         root = self._conftest_repo()
         overlay = self._add_overlay_text(
