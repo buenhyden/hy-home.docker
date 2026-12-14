@@ -18,6 +18,25 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "HY_HOME_HOOK_PROVIDER=antigravity bash \"$(git rev-parse --show-toplevel)/scripts/hooks/agent-event-hook.sh\" PostToolUse",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "HY_HOME_HOOK_PROVIDER=antigravity bash \"$(git rev-parse --show-toplevel)/scripts/hooks/agent-event-hook.sh\" Stop",
+        "timeout": 10
+      }
     ]
   }
 }

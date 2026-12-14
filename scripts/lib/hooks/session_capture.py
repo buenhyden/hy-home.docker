@@ -509,6 +509,10 @@ def _tool_failure(event: str, payload: dict, provider: str) -> str | None:
             return None  # a cancellation, not a failure
         error = payload.get("error")
         return error if isinstance(error, str) and error else None
+    if provider == "antigravity":
+        # Its PostToolUse names a failure only by the documented `error` text.
+        error = payload.get("error")
+        return error if isinstance(error, str) and error else None
     if provider != "codex" or payload.get("tool_name") != "Bash":
         return None  # Claude reports failures through PostToolUseFailure
     response = payload.get("tool_response")
@@ -577,6 +581,9 @@ def prune(directory: Path) -> None:
 # past 30 days is dropped.
 DEGRADED_LOG_BYTES = 64 * 1024
 DEGRADED_LOG_DAYS = 30
+# A write the state/generation gate refused is logged with this marker and
+# counted apart from a capture that failed.
+GATE_REFUSED = "gate_refused"
 
 
 def _stale(path: Path) -> bool:
@@ -1011,14 +1018,18 @@ def reconcile(
 def status(directory: Path) -> dict:
     path = memory_layout.path(directory, "sessions")
     try:
-        failures = degraded_lines(directory)
+        lines = degraded_lines(directory)
     except (OSError, UnicodeDecodeError):
-        failures = ["degraded.log unreadable"]
+        lines = ["degraded.log unreadable"]
+    refusals = [line for line in lines if f" {GATE_REFUSED} " in line]
+    failures = [line for line in lines if f" {GATE_REFUSED} " not in line]
     result = {
         "sessions": [],
         "events": 0,
         "capture_failures": len(failures),
         "last_failure": failures[-1] if failures else None,
+        "gate_refusals": len(refusals),
+        "last_gate_refusal": refusals[-1] if refusals else None,
         "content_days": CONTENT_DAYS,
         "metadata_days": METADATA_DAYS,
     }
@@ -1063,11 +1074,17 @@ def hook(event: str, raw: str, provider: str) -> None:
         stored = enqueue(
             event, payload, provider, directory, str(directory.parent), generation
         )
+    except memory_layout.LayoutError as error:
+        # The admission gate refused the write: a fence, not a broken capture.
+        _degraded(directory, f"{GATE_REFUSED} {provider} {event} {error.code}")
+        return
     except Exception as error:
         _degraded(directory, f"{provider} {event} {type(error).__name__}")
         return
     if stored is None:
         return  # nothing of this workspace's sessions was captured
+    if provider == "antigravity":
+        return  # no readable transcript; its Stop is one response, not an end
     if event == "Stop" or (
         event == "SessionStart" and payload.get("source") in ("resume", "compact")
     ):

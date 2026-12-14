@@ -1,12 +1,15 @@
 """Antigravity hook adapter: native payload to the shared envelope and back.
 
 `scripts/hooks/agent-event-hook.sh` calls `envelope` before its shared
-handlers run and `native` after them. Only `SessionStart` and `PreToolUse` are
-registered. The native fields are `conversationId`, `cwd`, `hookEventName`,
-`transcriptPath` and, for `PreToolUse`, `toolCall.id`, `toolCall.name` and
-`toolCall.args`. For session capture `modelName` becomes the event's model,
-`lastUserInput` is mapped but never stored, and `workspacePaths` names this
-workspace only when one entry resolves to the canonical Git root of `cwd`;
+handlers run and `native` after them. `SessionStart`, `PreToolUse`,
+`PostToolUse` and `Stop` are registered; `PreInvocation` and `PostInvocation`
+repeat for every model call and are not. The native fields are
+`conversationId`, `cwd`, `hookEventName`, `transcriptPath`, for `PreToolUse`
+and `PostToolUse` `toolCall.id`, `toolCall.name` and `toolCall.args`, and for
+`PostToolUse` its `error` text. For session capture `modelName` becomes the
+event's model, `lastUserInput` is mapped but never stored, and
+`workspacePaths` names this workspace only when one entry resolves to the
+canonical Git root of `cwd` and that root is the checkout the hook runs for;
 the first entry is never taken by default. The surface, parent conversation
 and any tool result stay null (unobserved). A Gemini CLI payload (`hook_event_name`, `tool_name`,
 `BeforeTool`) is a different product's form and is refused.
@@ -14,7 +17,9 @@ and any tool result stay null (unobserved). A Gemini CLI payload (`hook_event_na
 `PreToolUse` answers `deny` when any guard denies, cannot run or cannot read
 the payload; one denial is never replaced by a later allow. `allow` defers to
 the next hook and the native permission policy. The adapter never answers
-`auto_approve` and never sets `permissionOverrides`.
+`auto_approve` and never sets `permissionOverrides`. `PostToolUse` and `Stop`
+only observe: they answer `{}` on success and on any error, never `deny` and
+never `continue`, and a `Stop` is one response, not the end of a task.
 """
 
 from __future__ import annotations
@@ -26,7 +31,8 @@ from pathlib import Path
 
 from scripts.lib.hooks.tool_payload import PayloadError, decode_payload
 
-EVENTS = ("SessionStart", "PreToolUse")
+EVENTS = ("SessionStart", "PreToolUse", "PostToolUse", "Stop")
+TOOL_EVENTS = frozenset({"PreToolUse", "PostToolUse"})
 # Documented native tool names; the legacy names may still be sent.
 WRITE_TOOLS = {
     "write_file": "Write",
@@ -140,18 +146,21 @@ def git_root(path: str) -> Path | None:
     return None
 
 
-def workspace_root(paths: object, cwd: str) -> str | None:
-    """The `workspacePaths` entry that is the canonical Git root of `cwd`."""
+def workspace_root(paths: object, cwd: str, project: Path | None = None) -> str | None:
+    """The `workspacePaths` entry that is the canonical Git root of `cwd`,
+    when that root is also the `project` checkout this hook runs for."""
     root = git_root(cwd)
     if root is None or not isinstance(paths, list):
         return None
+    if project is not None and git_root(str(project)) != root:
+        return None  # another checkout's session is not this workspace's
     for entry in paths:
         if isinstance(entry, str) and entry and Path(os.path.realpath(entry)) == root:
             return str(root)
     return None
 
 
-def to_envelope(event: str, raw: str) -> dict[str, object]:
+def to_envelope(event: str, raw: str, project: Path | None = None) -> dict[str, object]:
     """Validate a native payload and map it to the shared dispatcher envelope."""
     if event not in EVENTS:
         raise NativePayloadError(f"Antigravity event {event} is not registered")
@@ -177,36 +186,37 @@ def to_envelope(event: str, raw: str) -> dict[str, object]:
     # event name. Version, surface and parent are not in the payload.
     envelope["native_event"] = event
     envelope["provider_surface"] = None
-    envelope["workspace_root"] = workspace_root(data.get("workspacePaths"), cwd)
+    envelope["workspace_root"] = workspace_root(
+        data.get("workspacePaths"), cwd, project
+    )
     if isinstance(data.get("modelName"), str) and data["modelName"]:
         envelope["model"] = data["modelName"]
     if isinstance(data.get("lastUserInput"), str):
         envelope["last_user_input"] = data["lastUserInput"]
-    if event == "PreToolUse":
+    if event in TOOL_EVENTS:
         call = data.get("toolCall")
         if not isinstance(call, dict) or not isinstance(call.get("args"), dict):
             raise NativePayloadError("Antigravity payload toolCall is missing")
         envelope["tool_use_id"] = _string(call.get("id"), "toolCall.id")
         name = _string(call.get("name"), "toolCall.name")
+        if event == "PostToolUse":
+            # Observation only: the tool already ran, so an unknown name is
+            # recorded as sent, and only the documented `error` text is kept.
+            try:
+                envelope["tool_name"] = _tool(name, call["args"])[0]
+            except NativePayloadError:
+                envelope["tool_name"] = name
+            if isinstance(data.get("error"), str) and data["error"]:
+                envelope["error"] = data["error"]
+            return envelope
         envelope["tool_name"], envelope["tool_input"] = _tool(name, call["args"])
         if name == "run_command":
             envelope["cwd"] = _command_cwd(call["args"], cwd)
     return envelope
 
 
-def question_gateway(project: Path, envelope: dict[str, object]) -> str | None:
-    """Hook point for the shared task question gateway.
-
-    Called once per `PreToolUse` (for example for `ask_question`) with the
-    shared envelope. It returns a denial reason or None; a raised error is a
-    denial. The question budget owns the decision; until it is connected this
-    adds no denial.
-    """
-    return None
-
-
 def pre_tool_decision(
-    status: int, output: str, envelope: dict[str, object] | None, project: Path
+    status: int, output: str, envelope: dict[str, object] | None
 ) -> dict[str, str]:
     """Merge every guard result; any denial or failure wins over allow."""
     reasons: list[str] = []
@@ -229,13 +239,6 @@ def pre_tool_decision(
                     or "Denied by repository policy."
                 )
             )
-    if envelope is not None:
-        try:
-            reason = question_gateway(project, envelope)
-        except Exception:
-            reason = "The question gateway could not run; the call is refused."
-        if reason:
-            reasons.append(reason)
     if reasons:
         reason = "\n\n".join(dict.fromkeys(reasons))
         return {"decision": "deny", "reason": reason[:MAX_REASON_CHARS]}
@@ -257,12 +260,14 @@ def session_start_output(status: int, output: str) -> dict[str, object]:
 def native_output(
     event: str, status: int, output: str, raw: str, project: Path
 ) -> dict[str, object]:
+    if event not in ("SessionStart", "PreToolUse"):
+        return {}  # an observation event changes nothing natively
     try:
-        envelope: dict[str, object] | None = to_envelope(event, raw)
+        envelope: dict[str, object] | None = to_envelope(event, raw, project)
     except NativePayloadError:
         envelope = None
     if event == "PreToolUse":
-        return pre_tool_decision(status, output, envelope, project)
+        return pre_tool_decision(status, output, envelope)
     return session_start_output(status, output) if envelope else {}
 
 
@@ -270,7 +275,7 @@ def main(argv: list[str]) -> int:
     mode, event = argv[0], argv[1]
     if mode == "envelope":
         try:
-            print(json.dumps(to_envelope(event, sys.stdin.read())))
+            print(json.dumps(to_envelope(event, sys.stdin.read(), Path.cwd())))
         except NativePayloadError:
             pass  # empty input: the shared PreToolUse parser refuses it
         return 0
