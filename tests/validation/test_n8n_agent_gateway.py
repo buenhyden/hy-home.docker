@@ -6,7 +6,7 @@ the gateway may run only the approved search flows, never the Firecrawl cloud,
 and records every request in ``agent-gateway.sql`` (one row per caller key,
 UNKNOWN kept, status by the caller only). The integration classes load the SQL
 into a throwaway PostgreSQL with no network and import the flows into the n8n
-3.4.4 image. No gate, provider or live database is called.
+3.5.6 image. No gate, provider or live database is called.
 """
 
 import json
@@ -31,7 +31,7 @@ FLOW = json.loads((DIR / "agent-gateway.json").read_text(encoding="utf-8"))
 SQL = (DIR / "agent-gateway.sql").read_text(encoding="utf-8")
 CONSUMERS = {"claude-a", "claude-b", "codex-a", "codex-b"}
 ALLOWED_SUBFLOWS = {"hyhSearxngSrch01", "hyhSearchCollect"}
-N8N_IMAGE = "hyhome/n8n:3.4.4-local"
+N8N_IMAGE = "hyhome/n8n:3.5.6-local"
 INTEGRATION = os.environ.get("HYHOME_INTEGRATION") == "1"
 V = "$('Validate').first().json"
 

@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.14.0"
+version: "0.15.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-11"
+updated: "2026-12-14"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0042"
 parent_ids:
@@ -341,6 +341,15 @@ The 04:35 window did not run: this session was waiting on an owner question unti
 
 The owner decided that hosted CI keeps the newest 3.14 patch (3.14.11 since #1648) and does not move to 3.15; the 3.15.3 minor review is closed as not adopted. A later 3.14 patch follows the normal 168-hour wait.
 
+###### n8n 3.5.6 security update (2026-12-14)
+
+The n8n security update of 2026-12-10 (n8n community forum, signed by the n8n Security Team; mail from `security@info.n8n.io`) lists eight advisories, two high (GHSA-crff-57pm-j5ph stored XSS through credential field expressions, GHSA-wmc2-39vm-5q69 prototype pollution that lets a Member run code on the host). Fixed versions are 1.123.106, 2.50.9, 3.5.6 (stable) and 3.6.1 (beta), so the W3 runtime 3.4.4 is affected. The owner asked for the version PR on 2026-12-14 ("PR 만들기").
+
+- Bundle: n8n, n8n-worker and the runner move together to 3.5.6 (POL-0086-R42/R43). `n8nio/n8n:3.5.6` index `sha256:9a233a6b…eb03` and `n8nio/runners:3.5.6` index `sha256:258b1716…2200`, both pushed 2026-12-10T08:06:13Z; tag `n8n@3.5.6` is commit `e0804bab` of 2026-12-10. OpsflowSmtp moves to `n8n-workflow` 3.5.3, the version in that tag's `packages/workflow/package.json`. The sandbox stays 1.17.0.
+- Release age: 168 h ends 2026-12-17T08:06:13Z (17:06 KST). Merging earlier needs an owner POL-0086-R61 security exception record; none exists.
+- Apply: runbook RUN-0053 "판본 갱신 drain과 재개" steps 1–7 after the merge, with the n8n `pg_dump` and pgBackRest full backup first; rollback restores that dump with the 3.4.4 image.
+- Not verified: per-advisory affected ranges on the GitHub advisory pages (not readable from this session), the bundled `n8n-workflow` inside the image (checked by the Dockerfile assertion at build), and the version running on HOME.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -410,6 +419,9 @@ The owner decided that hosted CI keeps the newest 3.14 patch (3.14.11 since #164
 | E43 | AC-0057 | W56 | automated | Same branch | Python 3.12 (.venv) unittest, shell | `python -m unittest discover -s tests/lib/supply_chain -t .`; `python -m unittest tests.validation.test_service_runtime_compatibility`; `bash scripts/validation/validate-docker-compose.sh`; `bash scripts/operations/sync-tech-stack-versions.sh --check` | 0 | PASS | 127 OK (four advisory-coverage failures before the review round and the MLflow assessment version were added); 27 OK; Compose valid; tech-stack in sync | true | - |
 | E44 | AC-0057 | W56 | observation | Linux .13, 2026-12-12 00:24–08:55 KST, owner-directed apply | docker, Compose, pg_dump, sqlite3 | Grafana `grafana.db` copy and recreate; MLflow `pg_dump` and build; `w2w1b-apply.sh all`; `docker inspect` image, state and health per service | 0 | PASS | Grafana 13.4.0, MLflow 3.18.1, kafka-exporter v1.12.0, registry 3.1.4, pyroscope 2.5.1, qdrant v1.20.3, loki 3.7.11, dev-pg TimescaleDB 2.32.2, all healthy; exceptions consumed | true | - |
 | E45 | AC-0057 | W56 | observation | Owner answer in this session, 2026-12-12 KST | n/a | Owner decision | 0 | PASS | D-CI stays on 3.14 (3.14.11); 3.15 not adopted | true | - |
+| E46 | AC-0046 | W45 | observation | n8n community forum security update of 2026-12-10; `git ls-remote` of `n8n-io/n8n` tags; Docker Hub registry, 2026-12-14 | git, registry API | Tag and index digest lookups for `n8nio/n8n:3.5.6` and `n8nio/runners:3.5.6` | 0 | PASS | Eight advisories (two high), fixed stable 3.5.6; tag `n8n@3.5.6` at `e0804bab` (2026-12-10); index digests `9a233a6b…` and `258b1716…`, pushed 2026-12-10T08:06:13Z. GitHub advisory pages returned 403 to this session, so per-advisory ranges are not read | true | - |
+| E47 | AC-0046 | W45 | automated | Branch `fix/n8n-3.5.6-security` | Python 3.13 | `python -m scripts.lib.supply_chain.release_age_gate --candidate <n8n and runners 3.5.6>` | 1 | WAIT | `eligible_after` 2026-12-17T08:06:13Z, `soak_not_elapsed` (expected); no R61 exception record | true | - |
+| E48 | AC-0046 | W45 | automated | Same branch | Node 22, Python 3.13 unittest, shell | OpsflowSmtp `npm ci --ignore-scripts && npm test`; `sync-update-ledger.sh --write`; `sync-tech-stack-versions.sh --check`; supply-chain, n8n validation, runner and bundle unittest modules; `validate-docker-compose.sh`; `check-all-hardening.sh`; `check-supply-chain-policy.py --check`; `check-interface-policy.py`; `check-operations-catalog.py` | 0 | PASS | OpsflowSmtp 38/38 on `n8n-workflow` 3.5.3; 459 unittest tests OK (37 skipped); every check exit 0. No image build, integration import, signature, scan or HOME apply | true | - |
 
 ##### Resolution Links
 

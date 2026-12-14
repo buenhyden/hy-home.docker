@@ -3,7 +3,7 @@
 Static safety contract, the Code-node logic run in node with fixtures, and,
 with HYHOME_INTEGRATION=1, the ledger SQL in a throwaway PostgreSQL, the
 ingest payload against the blog-data Gateway verify image and an isolated
-import into n8n 3.4.4. Nothing here reaches Gmail, an SMTP server or HOME.
+import into n8n 3.5.6. Nothing here reaches Gmail, an SMTP server or HOME.
 """
 
 import base64
@@ -38,7 +38,7 @@ LIST_URL = (
     "=" + GMAIL + "?q={{ encodeURIComponent($json.q) }}&maxResults=100"
     "{{ $json.page_token ? '&pageToken=' + encodeURIComponent($json.page_token) : '' }}"
 )
-N8N_IMAGE = "docker.n8n.io/n8nio/n8n:3.4.4@sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19"
+N8N_IMAGE = "docker.n8n.io/n8nio/n8n:3.5.6@sha256:9a233a6b05e1265c17b6969e4e8514529981cb2b9711c8b8e3d5be2b6b44eb03"
 PG_IMAGE = "postgres:18.7-alpine"
 # The deployed Gateway (blog-data 593d511855, SPEC-0174 `mail` kind), built locally.
 GATEWAY_IMAGE = "hy-home/blog-ingestion:8830163cb0739d24fbce6ae78d1a45091daf4aee"

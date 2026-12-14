@@ -80271,5 +80271,98 @@
         }
       }
     }
+  },
+  "sec01_fresh_review_20261214": {
+    "task": "SPEC-0276-TSK-0042",
+    "reviewed_at": "2026-12-14T03:30:00+00:00",
+    "collected_at": "2026-12-14T03:30:00+00:00",
+    "meaning": "Official release and advisory lookups for the n8n 3.5.6 security bundle (n8n, worker and runners 3.5.6; sandbox 1.17.0 unchanged), requested by the owner on 2026-12-14 after the n8n security update of 2026-12-10. Sources: the n8n community forum notice, the n8n-io/n8n release tag and the Docker Hub index digests. Per-advisory GitHub pages, signatures, SBOMs, scans and runtime compatibility are not covered.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "n8n": {
+        "component": "n8n",
+        "current_version": "3.5.6",
+        "latest_version": "3.5.6",
+        "latest_published_at": "2026-12-10T08:06:13Z",
+        "release_url": "https://github.com/n8n-io/n8n/releases/tag/n8n@3.5.6",
+        "advisory_sources": [
+          "https://community.n8n.io/t/security-update-10-december-2026/335101",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-crff-57pm-j5ph",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-wmc2-39vm-5q69",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-3gj2-h35g-8228",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-fjj8-gr6h-jqvj",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-hgrm-32rp-xj83",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-2hp6-wg77-qcr7",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-3jgj-pgcx-f7g2",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-892g-7hjg-m9qv"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261214; full-image, base and transitive status remains unverified. The n8n security update of 2026-12-10 (n8n community forum, signed by the n8n Security Team) lists eight advisories, two high (GHSA-crff-57pm-j5ph, GHSA-wmc2-39vm-5q69), with fixed versions 1.123.106, 2.50.9, 3.5.6 (stable) and 3.6.1 (beta); 3.4.4 is below the stable fix and is affected. Target 3.5.6 is the fixed stable release (tag n8n@3.5.6, 2026-12-10; Docker Hub push 2026-12-10T08:06:13Z) and passes the 168 h age only from 2026-12-17T08:06:13Z. Per-advisory affected ranges were not read from the GitHub advisory pages.",
+        "previous_row_fields": {
+          "target_version": "3.4.4",
+          "latest_version": "3.4.4",
+          "checked_at": "2026-12-06T03:30:00+00:00",
+          "current_declared": "hyhome/n8n:3.4.4-local",
+          "decision": "not-affected"
+        }
+      },
+      "n8n-worker": {
+        "component": "n8n",
+        "current_version": "3.5.6",
+        "latest_version": "3.5.6",
+        "latest_published_at": "2026-12-10T08:06:13Z",
+        "release_url": "https://github.com/n8n-io/n8n/releases/tag/n8n@3.5.6",
+        "advisory_sources": [
+          "https://community.n8n.io/t/security-update-10-december-2026/335101",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-crff-57pm-j5ph",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-wmc2-39vm-5q69",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-3gj2-h35g-8228",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-fjj8-gr6h-jqvj",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-hgrm-32rp-xj83",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-2hp6-wg77-qcr7",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-3jgj-pgcx-f7g2",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-892g-7hjg-m9qv"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261214; full-image, base and transitive status remains unverified. The n8n security update of 2026-12-10 (n8n community forum, signed by the n8n Security Team) lists eight advisories, two high (GHSA-crff-57pm-j5ph, GHSA-wmc2-39vm-5q69), with fixed versions 1.123.106, 2.50.9, 3.5.6 (stable) and 3.6.1 (beta); 3.4.4 is below the stable fix and is affected. Target 3.5.6 is the fixed stable release (tag n8n@3.5.6, 2026-12-10; Docker Hub push 2026-12-10T08:06:13Z) and passes the 168 h age only from 2026-12-17T08:06:13Z. Per-advisory affected ranges were not read from the GitHub advisory pages.",
+        "previous_row_fields": {
+          "target_version": "3.4.4",
+          "latest_version": "3.4.4",
+          "checked_at": "2026-12-06T03:30:00+00:00",
+          "current_declared": "hyhome/n8n:3.4.4-local",
+          "decision": "not-affected"
+        }
+      },
+      "n8n-task-runner-worker": {
+        "component": "n8n",
+        "current_version": "3.5.6",
+        "latest_version": "3.5.6",
+        "latest_published_at": "2026-12-10T08:06:13Z",
+        "release_url": "https://github.com/n8n-io/n8n/releases/tag/n8n@3.5.6",
+        "advisory_sources": [
+          "https://community.n8n.io/t/security-update-10-december-2026/335101",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-crff-57pm-j5ph",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-wmc2-39vm-5q69",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-3gj2-h35g-8228",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-fjj8-gr6h-jqvj",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-hgrm-32rp-xj83",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-2hp6-wg77-qcr7",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-3jgj-pgcx-f7g2",
+          "https://github.com/n8n-io/n8n/security/advisories/GHSA-892g-7hjg-m9qv"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261214; full-image, base and transitive status remains unverified. The n8n security update of 2026-12-10 (n8n community forum, signed by the n8n Security Team) lists eight advisories, two high (GHSA-crff-57pm-j5ph, GHSA-wmc2-39vm-5q69), with fixed versions 1.123.106, 2.50.9, 3.5.6 (stable) and 3.6.1 (beta); 3.4.4 is below the stable fix and is affected. Target 3.5.6 is the fixed stable release (tag n8n@3.5.6, 2026-12-10; Docker Hub push 2026-12-10T08:06:13Z) and passes the 168 h age only from 2026-12-17T08:06:13Z. Per-advisory affected ranges were not read from the GitHub advisory pages.",
+        "previous_row_fields": {
+          "target_version": "3.4.4",
+          "latest_version": "3.4.4",
+          "checked_at": "2026-12-06T03:30:00+00:00",
+          "current_declared": "n8nio/runners:3.4.4@sha256:0846ef45c5d45fb24d75cc30d501c50b6d4afbbc1acbb29d3c6ae73e091e1981",
+          "decision": "not-affected"
+        }
+      }
+    }
   }
 }
