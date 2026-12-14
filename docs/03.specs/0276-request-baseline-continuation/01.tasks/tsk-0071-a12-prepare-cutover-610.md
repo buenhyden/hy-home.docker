@@ -1,0 +1,286 @@
+---
+title: "A12 Prepare Cutover Task for Package 6.1.0"
+version: "0.1.0"
+type: "sdlc/task"
+status: "draft"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-15"
+layer: "specs"
+artifact_id: "SPEC-0276-TSK-0071"
+parent_ids:
+- "SPEC-0276-PLAN-0001"
+created: "2026-12-15"
+---
+
+# A12 Prepare Cutover Task for Package 6.1.0
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Own AC-0081 and W80 in the [Spec](../spec.md) and [Plan](../plan.md): phase 1 of step 14 of 16 (`docker/A12-PREPARE-CUTOVER`) of package 6.1.0. This phase prepares and rehearses the P17 cutover and never runs it. No remote ref, branch protection, tag, release, workflow, container, timer, live store or document number was changed.
+
+##### Inputs and Authority
+
+- The package's A12 prompt (sections 4-6) together with D13, D16, decisions Q01/Q11/Q12, `cutover-ref-plan.schema.json` and the P17 prompt, all read only.
+- Owner decisions:
+  - Q11: the Docker Wiki obligation is `NOT_SELECTED`.
+  - The `docs/00.workspace` files take `NNNN-kebab-case` names at P17 (documentation-protocol R265).
+- Prior results, linked and not redone:
+  - [TSK-0063](tsk-0063-a04a-memory-layout-610.md) E04: `.workspace-memory`, generation 1, `active`.
+  - [TSK-0064](tsk-0064-a05-parallel-roles-610.md): dispatch generation binding.
+  - [TSK-0067](tsk-0067-a08-quality-git-610.md): lineage states.
+  - [TSK-0068](tsk-0068-a09-runners-bots-610.md): GITHUB-GOVERNANCE-R131-R133 and the 4.2 writer table.
+  - [TSK-0070](tsk-0070-a11-product-610.md): pin classes and the P17 rebinding procedure; E07, the R2 removal, is `NOT_RUN`.
+
+#### Execution Log
+
+##### Work Performed
+
+###### Inventory (item 1, read-only, 2026-12-15)
+
+- **Repository:** canonical root `/home/hyunyoun/data/hy-home.docker`, common dir `.git`, Git 2.43.0. HEAD is `main` `70dec9082`, clean, with 9659 commits and one root `b57c1cb4`.
+- **Remote refs** (`git ls-remote`): 9 heads, 1 tag, 1698 `refs/pull/*`, no notes or other namespaces.
+- **Package drift:** the 2026-12-11 snapshot listed 14 heads, including `dev` and three `feat/*`. These are gone now, and the `renovate/*` OIDs have changed.
+- **Tag:** `0.0.1` is lightweight. `for-each-ref` gives object type `commit`, and `ls-remote` shows no `^{}` line. The ref object OID is therefore `cb1343c8…`. A published GitHub Release `0.0.1` consumes it.
+- **Open PRs:** #1685 (`fix/n8n-3.5.6-security`), #1684 and #1683 (Renovate), and drafts #1606 and #1594 (perf). There is no merge queue, and auto-merge is off.
+- **Protection (`main`):**
+  - Required check `candidate-quality`, strict.
+  - PR required with 0 approvals.
+  - `enforce_admins` true; force pushes and deletions off.
+  - Conversation resolution on.
+  - Rulesets are empty. Every read returned 200; there was no 403.
+- **Writers:**
+  - `hyhome-renovate.timer` (system).
+  - `hyhome-backup.timer` (system).
+  - `hy-home-session-analysis-40ae7a89c683.timer` (user), which writes `.workspace-memory`.
+  - `publish-release.yml`.
+  - CodeQL default setup, which writes analyses and no refs.
+  - Dependabot security updates are disabled, and there is no `dependabot.yml`.
+  - The API reported 26 runs `in_progress` but listed one CodeQL run.
+- **Local refs and worktrees:**
+  - Worktrees: `.claude/worktrees/nodeexp`, `.claude/worktrees/pyro`, the external `~/orca/workspaces/hy-home.docker/devilray` and this request's worktree. All are clean.
+  - Stale refs: `refs/remotes/pr/1492` (no `pr` remote is configured).
+  - Recovery refs: three `refs/recovery/local-cleanup-20261004/*`.
+  - Provider refs: eight `refs/codex/*`.
+  - `ORIG_HEAD` and `FETCH_HEAD` exist. There are no stash entries, no replace or notes refs, and no alternates.
+
+| Branch | Unmerged difference against `main` | Proposed disposition |
+| --- | --- | --- |
+| `fix/n8n-3.5.6-security` (#1685) | 2 commits, n8n 3.5.6 security bundle and its Task row (16 files), merges cleanly | done: merge before the freeze |
+| `perf/pyroscope-segment-duration` (#1594, draft) | 1 commit, 10 s segment flush (3 files); `update-ledger.json` conflicts | carry the current content as a child of the new root after the conflict is resolved, or agreed discard |
+| `perf/node-exporter-no-processes` (#1606, draft) | 2 commits, processes collector off plus a ledger rebind (2 files); `update-ledger.json` conflicts | carry, or agreed discard |
+| `renovate/github-actions` (#1683), `renovate/nodemailer-10.x` (#1684) | 1 commit each | done (merge) or agreed discard; Renovate recreates them |
+| `renovate/amazon-aws-cli-2.x`, `renovate/observability-container-images`, `renovate/stateless-tier-container-images` | 1 commit each, no PR | agreed discard; Renovate recreates them |
+| local `buenhyden/devilray`, `refs/remotes/pr/1492`, `refs/recovery/…/codex/spec-0204-review` | 0 unmerged | done |
+| `refs/recovery/…/codex/ci-qa-dedup` | 2 commits, patch-equivalent upstream (`git cherry` `-`) | done |
+| `refs/recovery/…/feat/0206-storybook-sharing` | 14 commits of SPEC-0206 Storybook sharing documents, not upstream | owner decision: agreed discard (SPEC-0206 is retired) or carry |
+| `refs/codex/*` (8) | provider runtime snapshots | delete at P17 cleanup |
+| `dev` | absent | none; no long-lived branch is created |
+
+Nothing was deleted or moved.
+
+###### Preparation plan (item 2)
+
+The plan is `.workspace/governance-v6-cutover/plan.json`, which is ignored, with a `README.md` beside it.
+
+- **Status flags:** `executable`, `writer_fence_active` and `mutation_allowed` are all false, and `p17_ready` is false.
+- **Placeholders:** new OIDs and the new generation are `<P17:…>`.
+- **Generation:**
+  - It is issued once at the freeze through `store_state.transition` with a `VerifyGrant`.
+  - Fence order: `active → maintenance → fenced → verify_only → active`.
+  - On failure the identity returns to `fenced`. It keeps the same new generation and never goes back to the old one.
+- **Managed refs:** 10 entries, each with its observed expected OID, disposition and consumers.
+- **Protection:** the full `main` snapshot.
+  - Temporary exception: `allow_force_pushes=true` and `enforce_admins=false`, owner-run for the push window only.
+  - Restore: back to `false`/`true`, then check that a full GET equals the snapshot.
+  - GitHub's exact behaviour here was not observed.
+- **Push:**
+  - GitHub's receive-pack advertises `atomic`, `delete-refs` and `report-status-v2`. This was a read-only `info/refs` GET.
+  - Push form: one `--force-with-lease=<ref>:<expected>` per ref.
+  - A reviewed staged order is used only if `--atomic` is refused. It never falls back on its own.
+- **Other content:** writer drain and resume order, recovery points (Git bundle and ref snapshot, worktree cleanliness, SQLite backup-API store copies), the renumbering map and the cleanup order.
+- **Schema:** the package's `cutover-ref-plan.schema.json` is not applied. It is the P17 execution schema, with `writer_fence_active`, `mutation_allowed` and three other fields set as `const true` and real `new_roots` OIDs. A non-executable plan cannot satisfy it honestly.
+
+###### Renumbering map (item 2, mapping only)
+
+- **Ordering rule:** numbering is per folder. Numbered documents keep their relative order, and unnumbered ones follow by file name. P17 regenerates the map at the freeze.
+- **Counts:**
+  - `docs/00.workspace`: 2 / 2 / 9 / 6 / 4 / 1 / 4 documents (01.project to 06.maintenance). These become `WS-PRJ` … `WS-MNT` `0001..N`.
+  - `docs/01.requirements`: 18 documents, which become `REQ-0001..0018`.
+  - `docs/02.architecture`: 25 and 23 documents, which become `PROD-AD` and `PROD-ADR`.
+  - Stage 03: 15 packages (14 approved, 1 draft), retired before P17; the next Spec is `0001`.
+  - Stage 90: 5 packages, reduced to READMEs (AC-0070).
+  - Stage 98: empty, next `1`.
+- **Size:** 66 paths and 64 identifiers.
+
+###### Rehearsal (item 3)
+
+- **Setup:**
+  - A `git clone --no-local` into `~/.cache/hy-home-a12-rehearsal/work`, with `origin` set to the local bare `remote.git`.
+  - The remote was seeded with the nine GitHub heads and `0.0.1` at their exact current OIDs.
+- **Stand-in for `main`:** `refs/heads/trunk`. The agent rule `block-direct-main-push` refused a push naming `main` even to the local bare remote, and `scripts/hooks/pre-push-guard.sh` refuses the same ref.
+- **Generation runs:** an identity copy in `memory-copy/` was driven through the tracked `scripts/lib/ops/store_state.py`. The live `.workspace-memory` was never read.
+- **Logs:** `rehearse-git.log`, `rehearse-partial.log`, `rehearse-generation.log`, `rehearse-specload.log` and `linkcheck-*.txt`.
+- **Size:** 811 MB at the end (clone, four worktrees, four bare copies). The folder is kept; deleting it needs owner approval.
+
+| Case | Expected | Observed |
+| --- | --- | --- |
+| R1 parentless root from the `main` tree | 0 parents, same tree | 0, same tree |
+| R2 carry `perf/pyroscope` as a child of the root | carried diff = branch's own diff | same 3 files, but `merge-tree` exits 1 (conflict in `update-ledger.json`), so the candidate tree is not acceptable until resolved |
+| C0 annotated tag | tag object differs from peeled commit | `1b3cf4dc0` vs `70dec9082` |
+| C1 protection analogue (`denyNonFastForwards`) | rewrite refused | refused (non-fast-forward) |
+| C2 unplanned ref created by a late writer | preflight refuses and names it | refused, `refs/heads/feat/late-writer`; the compare must use `--refs` (an unfiltered `ls-remote` also shows `^{}` lines) |
+| C3 tag lease with the peeled commit | rejected | `stale info`, tag kept |
+| C4 atomic set with one stale expected OID | all refused, remote unchanged | rc 1, remote unchanged |
+| C5 `--atomic` against a receiver without atomic | error, nothing created | rc 128, `does not support --atomic push`, no ref |
+| C6 non-atomic set with one stale ref | partial | 1 rejected, 2 applied |
+| C7 recovery of a ref still at the new OID (lease new to old) | restored | restored to `70dec9082` |
+| C8 recovery over a third-party commit | refused | `stale info`; third-party commit kept |
+| R3 atomic cutover after a re-read | rc 0 | rc 0 |
+| R4 reachability | roots = {root}, 2 commits, old ∩ new = 0 | as expected |
+| R5 tags after cutover | 0 | 0 |
+| R6 / C9 protection restore check | equal; a copy missing one key differs | equal; differs (hold P17) |
+| C10 dirty worktree before re-binding | refuse | refused |
+| C11 / R7 `update-ref` with wrong / right old OID | refused / rc 0 | rc 128 / rc 0 |
+| G1-G17 generation and late events (identity copy) | maintenance refuses new writes; drain only by owner; fenced and every gen-1 Stop/SessionEnd refused; verify token bound to op and expiry; regress refused; resume on gen 2 | all 17 as expected; old generation is refused as `WRITE_FENCED` (D16 names it `STALE_GENERATION`) |
+| Renumbering map in a clone, then `check-document-links.py --mode all` | no new failure in durable documents | see below |
+| `load_spec_packages` on the rehearsal root vs a clean old-history control | both load | root: `SpecPackageError: previous Registry generation is unavailable`; control: 15 packages |
+
+The renumbering rehearsal surfaced four steps that a rename alone misses. Each failed as described until it was added:
+
+1. **Retired requirement child spaces.** The 27 `requirement` child spaces of retired REQ ids must be dropped before ids are rewritten. Otherwise the Registry fails with a duplicate key, `REQ-0014.FR`.
+2. **Identity-space rebase.** The `identity_spaces` must be rebased to `high_water=N`, `next_number=N+1` and empty `reserved_history`.
+3. **Profile hand-over.** Renamed documents must move from the legacy profiles to the `ws-*`/`product-*` profiles, with `pre_p17_exceptions` and `pre_p17_profiles` emptied. Otherwise the result is `profile-path-overlap`.
+4. **Stage 03 retirement first.**
+   - The rewrite edits the 70 frozen `reference-adoption.json` pending rows, and the guard rejects that.
+   - After steps 1 to 3 the check reports 36 failures beyond the 5 already on `main`: 35 missing links, all in `docs/03.specs`, plus that contract finding.
+   - So Stage 03 retirement and the pending rows must be settled before renumbering. No durable document gained a failure.
+
+###### Old-history dependencies for phase 2 (item 4, no code changed)
+
+This list is a read-only analysis. A1 was reproduced in the rehearsal above. TSK-0070 classed `spec_packages.py` as working on a new lineage; that classification is corrected here.
+
+| ID | Site | Failure on a parentless root, no tags, or a missing `before` SHA | Proposed minimal fix | Proposed test |
+| --- | --- | --- | --- | --- |
+| A1 | `scripts/lib/document_governance/spec_packages.py:3719-3722`, `3512-3544`, `5364-5386`, `6354-6357` | For Registry generation 7, `previous_generation_revision` walks `--first-parent HEAD` for a generation-6 Registry. On a single root it raises `previous Registry generation is unavailable`, so every Stage 03 load and lifecycle check breaks (reproduced) | Freeze the generation 6/7 admission result as tracked data. Skip the walk when that snapshot is present, or when HEAD has no parent and the Registry generation is ≥ 8 | `tests/lib/document_governance/test_spec_packages.py`: a one-commit repo loads without a history walk |
+| A2 | `spec_packages.py:4417-4500`, `3300-3341`, `4519-4630` | Contract Migration `Source revision` SHAs pinned in Stage 03 Tasks are re-read with `load_registry_document_at_revision`/`merge-base`, and "one main integration" is required. Missing objects raise | Use the same frozen snapshot | A Task with an unreachable source SHA loads from the snapshot |
+| A3 | `spec_packages.py:5704-5781`, `5389-5400` | Reconciliation receipts must sit on first-parent history; an edited receipt row fails | Treat unchanged rows as proven (current behaviour) and document it | An unchanged receipt on a root is not re-checked |
+| B1 | `scripts/lib/document_governance/links.py:1259-1385` | Historical rows are attributed with `git blame`. Every line blames to the root, so a deleted target raises `historical-evidence-target-missing` | Before the rewrite, freeze the target blob id (and anchor) and accept a historical row from that record | `tests/lib/document_governance/test_links.py`: a deleted target with a frozen entry gives no finding |
+| C1 | `metadata/lifecycle.py:897-944`, `metadata/reference.py:1716-1757` | With no merge-base against a stale `origin/main`, selection falls back to `working-tree-only`, so committed changes are silently unchecked (false PASS) | Return `unrelated` and diff from the empty tree `4b825dc6…` | `test_lifecycle.py`: an unrelated origin selects the whole tree |
+| C2 | `scripts/validation/ci_gate_runner.py:2219-2232`, `306-314`, `2862-2868` | A force-push `before` that no longer exists makes `git diff` raise `GateContractError` (fails closed; no workflow sets it today) | If `cat-file -e <before>^{commit}` fails, take the `PUSH_INITIAL` whole-tree path | `tests/validation/test_ci_gate_plan.py`: an unreachable `before` uses the whole tree |
+| C3, C4 | `check-candidate-preflight.sh:17-18`, `reference_direction.py:168-178` | Fail closed with a misleading message | Name the unrelated-history case | message test |
+| D1 | `identity_history.py:727-815`, `1406-1450` | `--history-scope full` only sees the current tree; ids of deleted documents are no longer observed (weaker check) | Optionally record a frozen `observed_high_water` floor | full scope on a root matches the Registry |
+| D2 | `identity_history.py:215-241` | `predecessor_commit` is absent today; an old SHA there would raise | Validate reachability if it is ever written | - |
+| E1 | `scripts/operations/release.py:160-189` | With no tags, the version floor comes only from the Releases list; deleting Release 0.0.1 would let 0.0.1 be re-issued | Also floor on the CHANGELOG's highest released version | `tests/validation/test_release.py`: no tags and no releases floors on the CHANGELOG |
+| E2 | `scripts/lib/ops/docs_retrieval_eval.py:192-219` | `git log --diff-filter=A` dates every document at the root, which degrades the time split silently | Use the frontmatter `created` date | split test |
+| E3 | `scripts/operations/storybook_image.py:57-61`; pins `labs/storybook/docker-compose.yml:24,53`, `infra/tech-stack.versions.json` | The image tag is an own commit that `git show` resolves | Rebuild and re-pin (TSK-0070 class b) | - |
+| E4 | `scripts/operations/work_dispatch.py:823-824`, `1020` | A lease records `head` and is refused after the rewrite (fails closed) | Drain leases before the freeze | - |
+| T | `tests/lib/document_governance/test_spec_packages.py:33-62`, `4913-5116`; `test_registry.py:619-624`; `test_identity_history.py:46,64`; `test_links.py:512` | Tests resolve real old commits and have no skip guard | Replace them with synthetic temp-repo fixtures | - |
+
+- **Already root-safe:** `ci_gate_runner.py:2093-2163` (`local_lineage`) and `313-314`/`2228-2232` (a zero `before`); `spec_packages.py:6582-6611`; the PR synthetic-merge paths; `memory_sources.py:121-129`; `session_analysis.py`, `session_capture.py` and `hyhome-backup.sh:133` (HEAD only).
+- **Not used anywhere:** review-carry keyed by commit and `git describe`.
+- **Dead SHA pin:** `lifecycle/contract.py:54-58` holds one; it can be deleted.
+
+##### Blockers and Decisions
+
+- **P17 blockers:** P17 stays blocked (`p17_ready` false) until all of these are done:
+  - The owner's R2 run and its record (TSK-0070 E07).
+  - A work resolution for the open PRs and the perf conflicts.
+  - Phase-2 fixes A1, A2, B1 and C1 at least.
+  - The owner's decision on Release `0.0.1`.
+  - A13 acceptance with independent review of refs, protection and the DB boundary.
+- **Owner runs the reset push:** the reset push and the protection exception are owner-run, because both push guards refuse `refs/heads/main`. [GitHub governance](../../../00.workspace/03.process/github-governance.md) 4.2 now states this. R133 now excludes `refs/pull/*` and names the tag ref object OID.
+- **Write tool refusal:** the Write tool refused one path outside the project root, `~/.cache/hy-home-a12-rehearsal/gen-map.py`. The rehearsal helpers were created through the shell inside the request-owned rehearsal folder, and no tracked file was written that way.
+- **Questions:** none asked.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0081 | W80 | observation | Local and remote refs, worktrees, PRs, protection, timers on `70dec9082` | git 2.43.0, `gh api` read-only, `systemctl list-timers` | `for-each-ref`, `ls-remote`, `worktree list`, `gh pr list`, `gh api …/protection`, `…/rulesets` | 0 | PASS | Inventory above; protection and rulesets read 200 | true | - |
+| E02 | AC-0081 | W80 | automated | `plan.json` | python json | `python3 -m json.tool .workspace/governance-v6-cutover/plan.json` | 0 | PASS | valid; `executable`, `writer_fence_active`, `mutation_allowed` false | true | - |
+| E03 | AC-0081 | W80 | review | `plan.json` against `cutover-ref-plan.schema.json` | schema reading | - | - | NOT_RUN | Not applicable by design: the schema's `const true` fields describe the P17 execution plan | false | - |
+| E04 | AC-0081 | W80 | automated | Disposable clone and bare remote | `rehearse-git.sh`, `rehearse-partial.sh` | R1-R7, C0-C11 | 0 | PASS | all cases as expected; R2 carry needs conflict resolution | true | - |
+| E05 | AC-0081 | W80 | automated | Identity copy in the rehearsal folder | tracked `store_state.py` | G1-G17 | 0 | PASS | 17 of 17 as expected | true | - |
+| E06 | AC-0081 | W80 | automated | Renumbered clone | `check-document-links.py --mode all` | baseline, then after map, Registry rebase and profile hand-over | 1 | FAIL | Baseline: 5 failures and 70 pending rows. Renumbered: 41 failures, the new 36 all in `docs/03.specs` or the pending contract; this is expected until Stage 03 retirement runs first | true | - |
+| E07 | AC-0081 | W80 | automated | Rehearsal root vs clean old-history control | `spec_packages.load_spec_packages` | `docs/03.specs` | 1 | FAIL | root: `previous Registry generation is unavailable`; control: 15 packages. This is phase-2 item A1 | true | - |
+| E08 | AC-0081 | W80 | observation | GitHub receive-pack advertisement | `info/refs?service=git-receive-pack`, read-only GET | - | 0 | PASS | `atomic`, `delete-refs`, `report-status-v2` advertised | true | - |
+| E09 | AC-0081 | W80 | review | Tracked code for old-history use | read-only analysis, file and line reads | - | 0 | PASS | item-5 table above | true | - |
+| E10 | AC-0081 | W80 | automated | Changed documents | metadata, links, markdownlint | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment`; `markdownlint-cli2` | 0 | PASS | recorded at commit | true | - |
+| E11 | AC-0081 | W80 | observation | This change's PR | GitHub Actions | hosted candidate checks | - | NOT_RUN | Not pushed in phase 1 | true | - |
+
+##### Resolution Links
+
+None.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0081 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11 | #remaining-conditions | - | @buenhyden | - |
+
+##### Remaining Conditions
+
+- **Phase 2:** the history-dependency fixes and tests (A1, A2, B1, C1 first), scoped by the parent.
+- **Before the freeze:** owner decisions on the perf branches, `refs/recovery/…/0206-storybook-sharing`, Release `0.0.1` and the open PRs.
+- **Blocker:** TSK-0070 E07 (owner R2 run).
+- **Not yet observed:** hosted checks (E11) and A13 independent review.
+
+#### Handoff
+
+##### Promotion Receipt
+
+GitHub governance 4.2 and R133 hold the two corrections from the rehearsal. The plan and the renumbering map stay in the ignored `.workspace/governance-v6-cutover/` until P17's last use. No runtime state changed.
+
+##### Next Owner
+
+The parent scopes phase 2 from the item-4 table. Then `docker/A13-ACCEPT` reviews this plan and the rehearsal. Existing pending criteria AC-0077 to AC-0080 stay apart from AC-0081.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.

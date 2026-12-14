@@ -1,6 +1,6 @@
 ---
 title: "GitHub Governance Policy"
-version: "2.4.0"
+version: "2.5.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -168,7 +168,7 @@ None: this document states no exclusion.
 | GITHUB-GOVERNANCE-R130 | Remote branch protection detail not authenticated and read back | Required: report it as `unconfirmed` | none | none |
 | GITHUB-GOVERNANCE-R131 | Before a remote history reset (new root) | Required: freeze every writer that can republish an old branch, tag or SHA, through the interface in 4.2, record each frozen writer and its exact resume step, and resume only on the new lineage | none | the reset Task's freeze and resume record |
 | GITHUB-GOVERNANCE-R132 | First push and PR on a new root | Required: accept a required context only from a run on the new head SHA; an old check suite, status or runner registration is never inherited; a job that never got a runner (account, billing or policy block) is reported `BLOCKED` with its owner, not `FAIL`, and no check is bypassed | none | the reset Task's run URLs and SHAs |
-| GITHUB-GOVERNANCE-R133 | Deleting tags or refs on the remote | Required: confirm the deletion by re-reading the remote ref set (`git ls-remote --refs origin`) and comparing it with the expected set; forbidden: counting deletion events or notifications as proof | none | the reset Task's before and after ref sets |
+| GITHUB-GOVERNANCE-R133 | Deleting tags or refs on the remote | Required: confirm the deletion by re-reading the remote ref set (`git ls-remote --refs origin`, without the provider read-only `refs/pull/*` namespace) and comparing it with the expected set; a tag's expected value is its ref object OID (the tag object of an annotated tag, never its peeled commit); forbidden: counting deletion events or notifications as proof | none | the reset Task's before and after ref sets |
 
 ###### 1. Repository Protection Contract
 <!-- core-payload-level:4 -->
@@ -326,6 +326,12 @@ interface, not an approval.
 | `publish-release.yml` | SemVer tag and release assets | Dispatch nothing; `gh workflow disable publish-release.yml` if a dispatch must be impossible | `gh workflow enable publish-release.yml`; the first release is cut from the new `main` SHA |
 | `pr-labeler.yml`, `greetings.yml`, `stale.yml` | Labels and comments only | None needed: they write no ref | - |
 | Owner and agent clones, worktrees | Any branch or tag on push | Stop pushes; list each clone | Re-clone or re-bind each owned clone to the new root before its next push (P17) |
+
+The installed `scripts/hooks/pre-push-guard.sh` and the agent rule
+`block-direct-main-push` refuse every push to `refs/heads/main`, the reset's
+expected-OID lease push included; an agent cannot run that push. The owner
+runs it in the approved reset step, and neither guard is changed or bypassed
+for it.
 
 ###### 5. Execution Boundary and Remote Mutation
 <!-- core-payload-level:4 -->
