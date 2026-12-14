@@ -70,7 +70,11 @@ ROOT_ENTRIES = (
 PROVIDER_ENTRIES = ("README.md", "registry.yaml")
 # Typed machine value owners: read by their consumers, never rendered as
 # canonical policy sources, so they sit outside `canonical_sources`.
-MACHINE_INPUTS = (GOVERNANCE / "config/interaction-policy.json",)
+MACHINE_INPUTS = (
+    GOVERNANCE / "config/interaction-policy.json",
+    GOVERNANCE / "config/shared-memory-contract.json",
+    GOVERNANCE / "config/workspace-runtime-profile.json",
+)
 GOVERNANCE_PROFILES = {
     "governance-hook-policy",
     "governance-knowledge",

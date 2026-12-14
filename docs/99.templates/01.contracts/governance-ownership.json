@@ -177,6 +177,32 @@
       }
     },
     {
+      "rule_id": "MEMORY-LAYOUT",
+      "owner_role": "@buenhyden",
+      "scope": "workspace",
+      "status": "active",
+      "normative_owner": {
+        "path": "docs/00.workspace/06.maintenance/shared-memory.md",
+        "format": "markdown"
+      },
+      "consumers": [
+        {
+          "path": "scripts/lib/ops/memory_layout.py",
+          "format": "native"
+        },
+        {
+          "path": "scripts/operations/memory_layout_migrate.py",
+          "format": "native"
+        }
+      ],
+      "projections": [],
+      "value_owner": {
+        "path": ".agents/config/shared-memory-contract.json",
+        "format": "json",
+        "pointer": "/canonical_root"
+      }
+    },
+    {
       "rule_id": "WORKSPACE-VOCABULARY",
       "owner_role": "@buenhyden",
       "scope": "workspace",

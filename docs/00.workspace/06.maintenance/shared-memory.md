@@ -1,13 +1,13 @@
 ---
 title: "Shared Memory Maintenance"
-version: "1.2.0"
+version: "1.3.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-14"
 created: "2026-12-01"
 observed_at: "2026-12-01"
 reviewed_at: "2026-12-01"
@@ -216,9 +216,8 @@ owner, not to this guide.
 <!-- core-payload-level:4 -->
 
 `scripts/lib/ops/store_state.py` implements the single generation and state
-contract that the stores consume; it binds to no store yet, and the common
-workspace identity and the move of existing data are published by the
-memory layout migration. An identity holds `workspace_id`, one integer
+contract that the stores consume through the layout resolver below. An
+identity holds `workspace_id`, one integer
 `generation`, `contract_version`, `state` and `started_at`, plus fingerprints
 (never the tokens) of the transition owner and of one verification grant.
 There is no separate lineage epoch, and no generation is derived from a commit.
@@ -244,6 +243,66 @@ never relabelled into the new generation; an unsupported state is
 `STATE_DISALLOWED`. The identity file is replaced atomically with mode 0600
 under an exclusive lock at a path the caller names.
 
+###### Store layout and migration
+<!-- core-payload-level:4 -->
+
+[`.agents/config/shared-memory-contract.json`](../../../.agents/config/shared-memory-contract.json)
+is the adopted shared memory contract 2.0.0, and
+[`.agents/config/workspace-runtime-profile.json`](../../../.agents/config/workspace-runtime-profile.json)
+binds it to this workspace. Every memory, capture, analysis, forecast,
+dispatch, capacity and observe consumer takes its store path from
+`scripts/lib/ops/memory_layout.py`; none joins its own file name. The layout
+is chosen only by `.workspace-memory/identity.json`:
+
+| Layout | When | Paths |
+| --- | --- | --- |
+| legacy | no identity, or one naming contract `1.0.0` | `.workspace-memory/{memory,capacity}.sqlite3`; `.workspace-capture/{capture,analysis,forecast}.sqlite3`, `dispatch/`, `degraded.log`, `analysis-status.json` |
+| canonical | an identity naming contract `2.0.0` | `.workspace-memory/{identity.json,memory.sqlite3,sessions.sqlite3,analysis.sqlite3}`; `runtime/{capacity,forecast}.sqlite3`, `runtime/dispatch/`, `runtime/analysis-status.json`; `logs/degraded.log`; `locks/` |
+
+The canonical core stores carry a `store_meta` with `purpose`
+(`workspace-memory`, `session-capture`, `session-analysis`), `workspace_id`,
+`generation`, `contract_version` and an integer `storage_revision`; a
+runtime store carries its purpose, its folder and the generation it was
+created in. Physical tables keep the names their writers use; the profile's
+`core_mapping` maps every logical core field to a column, a derived value or
+null with an unobserved reason. There is no fallback: the legacy session root
+after the switch (`WRITE_FENCED`), a canonical store without a canonical
+identity (`MIGRATION_REQUIRED`, a partial switch) and a linked identity
+(`PATH_ALIAS`) are refused.
+
+Every write carries the generation of its admission. A command admits its
+work when it starts; a hook admits at its start and hands that generation to
+its event and to the reconcile it spawns; a promotion intent stores it and a
+retry in a later generation is refused and stays pending. The connection
+rechecks the identity before every commit and rolls back when the state or
+the generation no longer admits the work. In the canonical layout a write is
+refused outside `active` unless the verification token in
+`HY_HOME_VERIFY_TOKEN` matches the grant.
+
+The owner moves existing data with
+`python3 scripts/operations/memory_layout_migrate.py <step> --workspace <root> --request <id>`;
+each step prints one JSON receipt and a refused step exits 2:
+
+| Step | Effect |
+| --- | --- |
+| `plan` | read-only inventory: purpose, workspace, generation, schema, size and sidecars of each source; target collisions (`TARGET_COLLISION`) |
+| `prepare` | legacy identity `maintenance`, bounded drain, `fenced`; one new generation; candidate copies through the SQLite backup API under `.workspace/<id>/migration/` |
+| `convert` | stamps each candidate's binding, drops the frozen analysis lease holder, binds the outbox pending at the freeze to the new generation |
+| `verify` | per table: rows, key and row digests; cursors, expiry, review and outbox states, source against candidate |
+| `install` | places the candidates, publishes the canonical identity in `fenced` (the switch), leaves the old files read-only |
+| `verify-only` | issues a verification grant and checks read, write, hook, incremental capture and review-promote, and the refusals of a normal writer, a late Stop and an old-generation retry, on a disposable copy |
+| `cleanup` | removes only the old files and copies the migration recorded; never a `.workspace*` wildcard |
+| `activate` | checks every store's binding and mode, revokes the grant, `active` |
+| `rollback` | before cleanup starts: restores the state before `prepare` exactly; after it: resumes `verify_only` in the same generation and never restores old copies |
+
+A foreign purpose, another workspace's events, an alias and an unknown hot
+journal are refused before anything is written, with the sources and their
+sidecars left byte-identical. A failed step is retried only with `--resume`;
+a migration whose identity has another owner is refused. The analysis timer
+is stopped before `prepare` and reinstalled with
+`session_analysis.py install-timer` after `activate`, because its unit names
+the store folder it was installed for.
+
 #### Verification
 
 Run `python3 scripts/operations/agent_memory.py capacity status` and read `inventory_state` and `legacy_allocations`; a command's exit code and diagnostic are the check. This guide executes no maintenance command and completes no runtime or owner acceptance.
@@ -251,6 +310,7 @@ Run `python3 scripts/operations/agent_memory.py capacity status` and read `inven
 ##### Refresh Triggers
 
 - A command, store path, limit or exit code of the memory CLI changes.
+- The shared memory contract, the runtime profile or a migration step changes.
 - The backup exclusion of shared memory changes.
 
 #### Related Documents

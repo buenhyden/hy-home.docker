@@ -1,13 +1,13 @@
 ---
 title: "Session Observability Maintenance"
-version: "1.3.0"
+version: "1.3.1"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-14"
 created: "2026-12-01"
 observed_at: "2026-12-01"
 reviewed_at: "2026-12-01"
@@ -42,7 +42,7 @@ How a person keeps session capture, scheduled session analysis, candidate expiry
 
 #### Prerequisites
 
-Included: `scripts/lib/hooks/session_capture.py`, `scripts/operations/session_analysis.py`, `scripts/operations/observe.py` and the stores under `.workspace-capture/`. Excluded: product services, backups and any approval, gate or Task acceptance. [Approval boundaries](../04.quality/approval-boundaries.md) remain applicable.
+Included: `scripts/lib/hooks/session_capture.py`, `scripts/operations/session_analysis.py`, `scripts/operations/observe.py` and the session stores the [layout resolver](shared-memory.md#store-layout-and-migration) names: `.workspace-capture/` before the layout migration, `.workspace-memory/` after it. Excluded: product services, backups and any approval, gate or Task acceptance. [Approval boundaries](../04.quality/approval-boundaries.md) remain applicable.
 
 #### Procedure
 
@@ -50,7 +50,8 @@ Included: `scripts/lib/hooks/session_capture.py`, `scripts/operations/session_an
 
 `scripts/lib/hooks/session_capture.py` records this workspace's user prompts
 and visible final responses, with secret values masked, and event metadata from
-the shared hook dispatcher into `.workspace-capture/capture.sqlite3`. Each text
+the shared hook dispatcher into the session store (`.workspace-capture/capture.sqlite3`,
+`.workspace-memory/sessions.sqlite3` after the layout migration). Each text
 is masked whole, cut to 16 KiB and masked again; a cut text has
 `content_state` `truncated`. The directory is mode 0700 and excluded from Git
 and backup. Text and its fingerprint are cleared 30 days after the event
@@ -92,7 +93,7 @@ Each session's `completeness` in `status` is complete, partial or unavailable,
 and `reason` says what is missing. Codex cannot separate user prompts in its
 transcript format, so it is captured by hook only and stays partial; one end
 hook alone never makes a capture complete. When `capture_failures` rises, read
-the cause in `.workspace-capture/degraded.log`. A capture failure never blocks
+the cause in `degraded.log` (`logs/degraded.log` after the layout migration). A capture failure never blocks
 a hook result or development work. A capture is evidence only, never memory,
 policy, approval or Task acceptance. A test that runs a real hook points
 `HY_HOME_CAPTURE_DIR` at a temporary directory so no test session lands in the
@@ -136,8 +137,9 @@ expiry is expired. A Task link, a pending decision, a pending promotion or new
 source events never extend it (ENVIRONMENT-CONSTRAINTS R146), and listing,
 review, link, effect, promotion and retry all apply the expiry first. The
 analysis never reads captured content past its 30 days, even before a prune. Results go
-to `.workspace-capture/analysis.sqlite3`; the last run's state goes to
-`analysis-status.json` and the systemd journal.
+to the analysis store (`analysis.sqlite3` beside the session store); the last
+run's state goes to `analysis-status.json` (under `runtime/` after the layout
+migration) and the systemd journal.
 
 ```bash
 python3 scripts/operations/session_analysis.py install-timer
