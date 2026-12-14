@@ -1,13 +1,13 @@
 ---
 title: "Dependency Version Management Policy"
-version: "1.4.0"
+version: "1.5.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-10"
+updated: "2026-12-15"
 layer: "operations"
 artifact_id: "POL-0086"
 parent_ids:
@@ -112,7 +112,7 @@ Compose, Dockerfile 및 인라인 빌드 소스, derived registry, Renovate, 현
 | POL-0086-R41 | 항상 | 금지: TypeScript 7 이상 갱신 | none | `renovate.json5` 설명 |
 | POL-0086-R42 | 항상 | 금지: Renovate가 n8n core/runners 이미지와 `n8n-workflow`를 갱신 | none | none |
 | POL-0086-R43 | n8n core/runners 이미지와 `n8n-workflow` 변경 시 | 필수: 하나의 수동 호환성 묶음으로 바꾼다 | none | none |
-| POL-0086-R44 | 항상 | 필수: `minimumReleaseAge` 7일, `prConcurrentLimit` 5, `prHourlyLimit` 2를 유지한다 | none | none |
+| POL-0086-R44 | 항상 | 필수: `minimumReleaseAge` 7일(major는 14일 packageRule), `prConcurrentLimit` 5, `prHourlyLimit` 2를 유지하고, 대기 일수는 `infra/09-platform-ops/renovate/release-age-policy.json`과 같아야 한다 | `tests.lib.supply_chain.test_release_age_gate`(Renovate parity) | none |
 | POL-0086-R45 | major 업데이트 | 필수: Dashboard 승인 후에만 제안한다 | none | none |
 | POL-0086-R46 | 항상 | 금지: 인프라 이미지·npm·pip automerge | none | none |
 | POL-0086-R47 | Dashboard에서 속도 제한으로 대기 중인 항목 | 필수: 필요한 것만 하나씩 체크한다 | none | none |
@@ -127,10 +127,15 @@ Compose, Dockerfile 및 인라인 빌드 소스, derived registry, Renovate, 현
 | POL-0086-R56 | 이미지 변경 머지 후 | 금지: 머지된 이미지 변경을 HOME에 자동 적용 | 수동 | none |
 | POL-0086-R57 | 머지된 이미지 변경을 HOME에 적용할 때 | 필수: 적용(recreate)에 별도 승인을 받는다 | 수동 | none |
 | POL-0086-R58 | 항상 | 금지: 머지를 적용·검증 증거로 삼기 | 수동 | none |
-| POL-0086-R59 | 수동·에이전트 업데이트 라운드 | 필수: R44의 7일 release age와 R45의 major Dashboard 승인을 Renovate 밖의 갱신에도 똑같이 적용한다 | 수동 | 라운드 Task의 출시일·경과일 기록 |
+| POL-0086-R59 | 수동·에이전트 업데이트 라운드 | 필수: R63의 release age와 R45의 major Dashboard 승인을 Renovate 밖의 갱신에도 똑같이 적용한다 | `python3 -m scripts.lib.supply_chain.release_age_gate` | 라운드 Task의 출시일·경과일 기록과 게이트 출력 |
 | POL-0086-R60 | 로컬 빌드 이미지 태그가 버전을 담을 때 | 필수: 태그 버전은 Dockerfile에서 같은 이름의 `FROM` 기준 이미지 버전(없으면 소스 빌드의 `ARG <이름>_VERSION`)과 같아야 하며, 지난 버전을 가리키는 태그를 두지 않는다. Renovate post-upgrade의 `sync-tech-stack-versions.sh --write`가 태그를 바꾸고 ledger는 이를 미검증 행으로 받는다 | `sync-tech-stack-versions.sh --check`(`local_image_tags`) | none |
 | POL-0086-R61 | 긴급 또는 심각한 보안 수정판이 7일 전에 필요할 때 | 필수: 예외 한 건은 서비스·대상 버전·image digest를 정확히 하나로 정하고, HTTPS 공식 advisory, 승인자와 승인 시각, `not_before`·만료 시각, 1회 소비 상태를 기록한다. 예외는 대기만 줄이며 호환성·backup/restore·적용 승인을 면제하지 않는다 | `python3 -m scripts.lib.supply_chain.release_age_gate` | 라운드 Task의 예외 기록과 게이트 출력 |
 | POL-0086-R62 | 예외를 쓸 때 | 금지: 대상·digest가 다르거나, 승인이 없거나, 이미 소비됐거나, 만료됐거나, 기간이 잘못된 예외로 7일 대기를 통과시키는 것 | `python3 -m scripts.lib.supply_chain.release_age_gate`(거부 종료 코드 2) | 게이트 출력 |
+| POL-0086-R63 | 버전 채택 | 필수: upstream 실제 release timestamp부터 patch·minor·digest 7일, major 14일 이상, R61 예외에 묶인 검증된 보안 수정 0일, trusted 항목 1~3일(기본 2일)을 기다린다. 값은 `infra/09-platform-ops/renovate/release-age-policy.json` 한 곳이 소유하고 Renovate와 수동 게이트가 같은 값을 쓴다 | `python3 -m scripts.lib.supply_chain.release_age_gate`와 Renovate parity 테스트 | 게이트 출력 |
+| POL-0086-R64 | release 시각 | 금지: PR 생성·최초 발견·rebase·merge 시각이나 미래·누락·시간대 없는 timestamp로 age를 주장하는 것. 게이트는 `timestamp_status: unverified`로 거부한다 | `python3 -m scripts.lib.supply_chain.release_age_gate`(거부 종료 코드 2) | 게이트 출력 |
+| POL-0086-R65 | 같은 tag/version의 OCI digest 또는 Action commit SHA가 바뀔 때 | 필수: `update_type: digest`로 분류하고 새 artifact의 게시 시각을 쓴다. 이전 artifact의 시각을 다시 쓰면 거부한다 | `python3 -m scripts.lib.supply_chain.release_age_gate`(`reused_release_timestamp`) | 게이트 출력 |
+| POL-0086-R66 | trusted 예외 | 필수: 정확한 ecosystem·package·source, patch/minor 범위, 1~3일, 소유자, 근거, 만료 시각을 가진 항목만 인정하고 같은 항목의 Renovate packageRule을 둔다. 보안 label·bot 이름·요청자 문구만으로는 어떤 대기도 줄지 않는다 | `python3 -m scripts.lib.supply_chain.release_age_gate`와 Renovate parity 테스트 | 정책 파일 항목 |
+| POL-0086-R67 | 대기 면제(보안 0일, trusted) | 금지: automerge를 켜거나 QA·검토·적용 승인을 면제하는 것 | Renovate parity 테스트(automerge) | none |
 
 | Surface | Update owner | Authority and review |
 | --- | --- | --- |
@@ -185,7 +190,14 @@ updater나 manager 범위가 같은 파일을 겹쳐 소유하게 만들지 않�
   v2.x(open-notebook이 v2만 지원하고 3.x는 2.x 데이터를 export 마이그레이션 없이 읽지 못함),
   TypeScript는 7 미만이다. 해제 조건은 `renovate.json5`의 설명이 가진 근거가 바뀔 때다.
   n8n core/runners 이미지와 `n8n-workflow`는 Renovate가 건드리지 않고 하나의 수동 호환성 묶음으로 바꾼다.
-- **속도 제한**: `minimumReleaseAge` 7일, `prConcurrentLimit` 5, `prHourlyLimit` 2.
+- **속도 제한**: `minimumReleaseAge` 7일, major는 `matchUpdateTypes: ["major"]` packageRule로 14일,
+  `prConcurrentLimit` 5, `prHourlyLimit` 2. 대기 일수의 정본은 `release-age-policy.json`(R63)이며
+  `tests.lib.supply_chain.test_release_age_gate`가 `renovate.json5`와의 차이를 거부한다.
+  보안 경고(`vulnerabilityAlerts`)는 Renovate 기본 동작으로 `minimumReleaseAge`를 건너뛰고, 그 경우
+  `minimumReleaseAgeBuffer`(기본 30분)도 적용되지 않으므로 별도 설정을 두지 않는다. 일정·hourly 상한도
+  보안 경고에는 적용되지 않는다. npm lock 생성 때의 `--before` 동기화가 보안 PR에도 남는지는 공식 문서가
+  밝히지 않으므로 제한으로 남기고, 채택 판정은 수동 게이트의 0일 경로가 소유한다. `timestamp-optional`은
+  유지한다: timestamp 없는 업데이트는 PR이 열릴 수 있지만 수동 게이트가 `unverified`로 채택을 거부한다.
   major 업데이트는 Dashboard 승인 후에만 제안하고 인프라 이미지·npm·pip는 automerge하지 않는다.
   Dashboard에서 속도 제한으로 대기 중인 항목은 필요한 것만 하나씩 체크하고 "create all"을 쓰지 않는다.
 - **일정과 커밋**: 일정 창은 월요일 00–05시(KST)다. 커밋 제목의 대소문자는 보존한다
@@ -208,7 +220,7 @@ PR 처리 규칙(rebase 방법, 한 번에 하나씩 머지, 수동 close 금지
 ###### Exception Conditions
 <!-- core-payload-level:4 -->
 
-수동·에이전트 라운드의 출시 경과(R59)와 보안 예외(R61, R62)는 `python3 -m scripts.lib.supply_chain.release_age_gate`가 검사한다. 후보의 `published_at`부터 168시간이 지나면 PASS, 아니면 WAIT(종료 코드 1)이고, timestamp가 없으면 age를 주장하지 않고 거부한다(R19). 예외는 정확한 대상·digest·승인·기간·미소비일 때만 PASS이며 출력의 `still_required`가 남은 호환성·backup/restore·적용 승인을 이름으로 남긴다. 이 게이트는 advisory 사실·취약점 적용성·배포를 증명하지 않는다.
+수동·에이전트 라운드의 출시 경과(R59, R63~R66)와 보안 예외(R61, R62)는 `python3 -m scripts.lib.supply_chain.release_age_gate`가 검사한다. 후보는 `ecosystem`, `package`, `service`, `target`, `digest`(sha256 또는 40자리 commit SHA), `update_type`(`patch`/`minor`/`major`/`digest`), `published_at`, 같은 tag의 재게시이면 `previous`를 가진다. 분류된 대기 일수가 `published_at`부터 지나면 PASS, 아니면 WAIT(종료 코드 1)이고, `update_type`이 없거나 timestamp가 없거나 미래이면 거부한다(R19, R64). 보안 수정의 backport처럼 update type으로 분류할 수 없는 보안 대상은 R61 예외가 정확한 대상·digest로 묶는다. 예외는 정확한 대상·digest·승인·기간·미소비일 때만 PASS이며 출력의 `still_required`가 남은 호환성·backup/restore·적용 승인을 이름으로 남긴다. 이 게이트는 advisory 사실·취약점 적용성·배포를 증명하지 않는다.
 
 변경 가능한 이미지 예외는 owner, reason, risk, review cadence, exit condition과 함께
 `infra/image-tag-policy.exceptions.json`에 둔다. 서술식 예외로는 source-image
@@ -253,7 +265,7 @@ cadence·exit condition이 빠진 항목은 실패한다. local build 서비스�
 - 적용 분리: 수동 검토/승인에 의존: `POL-0086-R56`, `POL-0086-R57`, `POL-0086-R58`
 - synchronization `--check`는 registry·예외 drift만 거부하며 런타임 health나 backup/restore의 증거가 아니다.
 - fast path는 컨테이너 이미지 CVE 스캐닝이나 설치된 이미지의 취약점 범위를 확립하지 않는다.
-- POL-0086-R39, POL-0086-R40, POL-0086-R41, POL-0086-R44, POL-0086-R45, POL-0086-R46, POL-0086-R49, POL-0086-R50: 정책이 이 규칙에 묶은 검사를 명시하지 않는다.
+- POL-0086-R39, POL-0086-R40, POL-0086-R41, POL-0086-R45, POL-0086-R46, POL-0086-R49, POL-0086-R50: 정책이 이 규칙에 묶은 검사를 명시하지 않는다.
 
 #### Ownership
 

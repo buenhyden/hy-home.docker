@@ -1,13 +1,13 @@
 ---
 title: "GitHub Governance Policy"
-version: "2.3.0"
+version: "2.4.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-15"
 ---
 
 # GitHub Governance Policy
@@ -164,8 +164,11 @@ None: this document states no exclusion.
 | GITHUB-GOVERNANCE-R121 | Spec and Task records | Required: Specs retain AC/contracts and Tasks retain actual commands, results, acceptance and authorization | none | none |
 | GITHUB-GOVERNANCE-R122 | Mirroring Task state to Projects | Forbidden: adding an App/PAT just to mirror Task state | none | none |
 | GITHUB-GOVERNANCE-R128 | Describing a rollback | Required: state the current procedure and the actual current artifact (delivered revision, image or release asset) in enough detail to act on; forbidden: requiring past Git history as the reference | none | none |
-| GITHUB-GOVERNANCE-R129 | Adopting a dependency version | Required: a cooldown from its publication of 7 days for a minor or patch, 14 days or more for a major, 0 days for a security fix and 2 days (1 to 3) for a trusted publisher, each confirmed against the exact advisory and the publication timestamp | manual | the round Task's advisory and timestamp record |
+| GITHUB-GOVERNANCE-R129 | Adopting a dependency version | Required: a cooldown from its publication of 7 days for a minor or patch, 14 days or more for a major, 0 days for a security fix and 2 days (1 to 3) for a trusted publisher, each confirmed against the exact advisory and the publication timestamp; the values live in `infra/09-platform-ops/renovate/release-age-policy.json` (POL-0086-R63), and a security label, bot name or requester text shortens no wait | `python3 -m scripts.lib.supply_chain.release_age_gate` | the round Task's advisory and timestamp record and the gate output |
 | GITHUB-GOVERNANCE-R130 | Remote branch protection detail not authenticated and read back | Required: report it as `unconfirmed` | none | none |
+| GITHUB-GOVERNANCE-R131 | Before a remote history reset (new root) | Required: freeze every writer that can republish an old branch, tag or SHA, through the interface in 4.2, record each frozen writer and its exact resume step, and resume only on the new lineage | none | the reset Task's freeze and resume record |
+| GITHUB-GOVERNANCE-R132 | First push and PR on a new root | Required: accept a required context only from a run on the new head SHA; an old check suite, status or runner registration is never inherited; a job that never got a runner (account, billing or policy block) is reported `BLOCKED` with its owner, not `FAIL`, and no check is bypassed | none | the reset Task's run URLs and SHAs |
+| GITHUB-GOVERNANCE-R133 | Deleting tags or refs on the remote | Required: confirm the deletion by re-reading the remote ref set (`git ls-remote --refs origin`) and comparing it with the expected set; forbidden: counting deletion events or notifications as proof | none | the reset Task's before and after ref sets |
 
 ###### 1. Repository Protection Contract
 <!-- core-payload-level:4 -->
@@ -302,6 +305,28 @@ and the pull request history; a later change needs a fresh read-back.
 | `github-actions[bot]` | Active for labels, greetings, stale marking and manual release publication | `pull_request` (labeler, greetings), `issues`, `schedule` (stale), `workflow_dispatch` (release); no `pull_request_target` | - | Per-job least privilege; only release publication has `contents: write` | Opens no pull requests |
 | Owner | Active | Pull requests and the approved release dispatch | Feature branches against `main` | Personal account | Same required check; zero required approvals because the single collaborator cannot approve their own PR |
 
+Re-read on 2026-12-15: the open dependency PRs were #1683 and #1684
+(`renovate/**`) and #1685 (owner's security branch), all authored as the
+owner. Because self-hosted Renovate uses the owner's token, an actor or author
+name cannot tell Renovate from the owner; trust comes from the branch, the
+required check and review (R127), never from the name. No workflow uses
+`pull_request_target` or `workflow_run`, so a fork PR gets a read-only token
+and no secret; Dependabot is absent and is not added.
+
+###### 4.2 Writer Freeze and Resume Interface
+<!-- core-payload-level:4 -->
+
+These are the writers a remote reset must stop (R131). The freeze and its
+one-time exception run only in the approved reset step; this table is the
+interface, not an approval.
+
+| Writer | Writes | Freeze | Resume on the new lineage |
+| --- | --- | --- | --- |
+| Renovate, self-hosted | `renovate/**` branches, PRs, Dashboard issue | `systemctl disable --now hyhome-renovate.timer`; no on-demand `docker compose ... run renovate` | Clear the `renovate-cache` volume (its clone and branch state belong to the old lineage) with its own approval, then re-enable the timer and confirm the first run opens branches from the new `main` |
+| `publish-release.yml` | SemVer tag and release assets | Dispatch nothing; `gh workflow disable publish-release.yml` if a dispatch must be impossible | `gh workflow enable publish-release.yml`; the first release is cut from the new `main` SHA |
+| `pr-labeler.yml`, `greetings.yml`, `stale.yml` | Labels and comments only | None needed: they write no ref | - |
+| Owner and agent clones, worktrees | Any branch or tag on push | Stop pushes; list each clone | Re-clone or re-bind each owned clone to the new root before its next push (P17) |
+
 ###### 5. Execution Boundary and Remote Mutation
 <!-- core-payload-level:4 -->
 
@@ -435,14 +460,15 @@ If any gate is unmet, the task status is "blocked" not "done."
 
 ##### Limits
 
-Six rules name a check the policy ties to them (R48, R60, R61, R104, R124, R125); every other rule names none:
+Seven rules name a check the policy ties to them (R48, R60, R61, R104, R124, R125, R129); every other rule names none:
 
 - Protection and remote read-back: R1-R8, R130.
 - CODEOWNERS review: R9-R13, R34.
 - Issues, Tasks and Projects: R14-R20, R120-R122.
 - PR completion, review and acceptance: R21-R33, R123.
 - Recovery, merge and branch discipline: R35-R44, R54-R56, R128.
-- Renovate and dependency updates: R45-R47, R49-R53; the cooldown (R129) rests on the round Task's record.
+- Renovate and dependency updates: R45-R47, R49-R53; the cooldown (R129) names the release-age gate, which proves the wait only.
+- Remote reset writers, new-root checks and ref deletion: R131-R133; the actual freeze, run and ref read-back are recorded in the reset Task.
 - Actions security: R57-R59, R62-R65; runners and automation actors R124, R126, R127.
 - Execution boundary, remote mutation, tracked workflow definitions and evidence by change type (R66-R88): moved to [Validation routing](../04.quality/validation-routing.md) and [Approval boundaries](../04.quality/approval-boundaries.md) and not reused here.
 - QA definition trust: R89-R98.
