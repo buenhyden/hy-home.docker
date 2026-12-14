@@ -355,7 +355,9 @@ class RenovateParityTests(unittest.TestCase):
         self.policy = load_policy(json.loads(POLICY_PATH.read_text(encoding="utf-8")))
 
     def test_tracked_renovate_config_matches_the_policy(self):
-        self.assertEqual(renovate_findings(self.policy, self.renovate, EARLY), [])
+        self.assertEqual(
+            renovate_findings(self.policy, self.renovate, datetime.now(UTC)), []
+        )
 
     def drift(self, change, rules=None):
         config = copy.deepcopy(self.renovate)
