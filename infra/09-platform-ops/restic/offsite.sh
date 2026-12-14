@@ -1,7 +1,7 @@
 #!/bin/sh
 # Offsite Restic entrypoint (ADR-0056): one Cloudflare R2 repository that
 # receives the snapshots of both local repositories (state and host).
-# Usage: offsite.sh {snapshots|init|copy|check|forget-prune|prune|trim <YYYY-MM-DD>|restore <host-id> <state-id>|cmd <restic args...>}
+# Usage: offsite.sh {snapshots|init|copy|check|forget-prune|prune|trim <YYYY-MM-DD>|memory-export-targets|memory-export-rewrite|restore <host-id> <state-id>|cmd <restic args...>}
 # The daily run never deletes. forget-prune is the owner-run, separately
 # confirmed monthly procedure that keeps the remote inside the R2 free tier
 # (RUN-0021); prune is the owner-run removal of unused packs alone, and trim the
@@ -85,6 +85,30 @@ trim_gate() {
         [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
         *) echo "trim needs a date: trim YYYY-MM-DD" >&2; exit 64 ;;
     esac
+}
+
+# The shared agent memory export the state set held until 2026-11-18 (SPEC-0212
+# TSK-0082). memory_export_list prints one line per R2 snapshot whose tree holds
+# it, oldest first: "rewrite <id> <time> <host> <paths>", or "forget <id> ...
+# rewritten-as=<id>" when a clean rewrite of it already exists. Read-only.
+memory_export="/src/state/exports/agent-memory.sqlite3"
+memory_export_list() {
+    snaps="$(restic snapshots --no-lock --json)" || { echo "snapshot listing failed" >&2; exit 65; }
+    found="$(restic find --no-lock --json "$memory_export")" || { echo "memory export search failed" >&2; exit 65; }
+    list="$(printf '%s' "$snaps" | jq -r --argjson found "$found" '
+        ([$found[] | select(.hits > 0) | .snapshot]) as $hit
+        | . as $all
+        | map(select(.id as $id | any($hit[]; . as $h | $id | startswith($h))))
+        | map(.id as $id | . + {by: ([$all[] | select(.original == $id) | .id[0:8]] | first)})
+        | sort_by(.time, .id) | .[]
+        | "\(if .by then "forget" else "rewrite" end) \(.id) \(.time) \(.hostname) \((.paths // []) | join(","))\(if .by then " rewritten-as=\(.by)" else "" end)"')" ||
+        { echo "memory export list failed" >&2; exit 65; }
+    # Exact full IDs only: anything else stops before a write.
+    if [ -n "$list" ] && printf '%s\n' "$list" | awk '$2 !~ /^[0-9a-f]{64}$/ { bad = 1 } END { exit !bad }'; then
+        echo "memory export list holds a malformed snapshot ID" >&2
+        exit 65
+    fi
+    [ -z "$list" ] || printf '%s\n' "$list"
 }
 
 snapshot_trees() {
@@ -297,6 +321,55 @@ case "$action" in
         echo "R2 repository size: $before -> $after bytes"
         exit "$status"
         ;;
+    memory-export-targets)
+        # Read-only: the exact snapshots memory-export-rewrite acts on and the
+        # SHA-256 of that list, which its confirmation must repeat.
+        require_initialized
+        list="$(memory_export_list)"
+        [ -z "$list" ] || printf '%s\n' "$list"
+        echo "memory-export targets: $(printf '%s' "$list" | grep -c .) sha256=$(printf '%s\n' "$list" | sha256sum | cut -d' ' -f1)"
+        ;;
+    memory-export-rewrite)
+        # Removes the memory export from R2 (RUN-0021 8.5.1): rewrite each listed
+        # snapshot without it and forget the original, forget originals whose
+        # rewrite exists, prune, check. Owner-run once; the confirmation is the
+        # SHA-256 memory-export-targets printed, so any change to the list since
+        # refuses. A forgotten and pruned original cannot be brought back.
+        require_initialized
+        list="$(memory_export_list)"
+        if [ -z "$list" ]; then
+            echo "memory-export: no R2 snapshot holds $memory_export; nothing to do"
+            exit 0
+        fi
+        printf '%s\n' "$list"
+        sum="$(printf '%s\n' "$list" | sha256sum | cut -d' ' -f1)"
+        if [ "${HYHOME_REWRITE_CONFIRM:-}" != "$sum" ]; then
+            echo "listed only; to rewrite exactly these set HYHOME_REWRITE_CONFIRM=<sha256 from memory-export-targets>" >&2
+            exit 64
+        fi
+        rewrite_ids="$(printf '%s\n' "$list" | awk '$1 == "rewrite" { print $2 }')"
+        forget_ids="$(printf '%s\n' "$list" | awk '$1 == "forget" { print $2 }')"
+        before="$(stored_bytes)"
+        # Stop at the first refusal (an object still under the R2 lock); list
+        # the targets again before another run.
+        # shellcheck disable=SC2086 # one argument per snapshot ID.
+        [ -z "$rewrite_ids" ] || restic rewrite --forget --exclude "$memory_export" $rewrite_ids
+        # shellcheck disable=SC2086 # one argument per snapshot ID.
+        [ -z "$forget_ids" ] || restic forget $forget_ids
+        # --max-repack-size 0 as in prune: export blobs that share a pack with
+        # kept data stay, unreferenced, until a repacking prune.
+        restic prune --max-repack-size 0
+        restic check
+        left="$(memory_export_list)"
+        after="$(stored_bytes)"
+        echo "R2 repository size: $before -> $after bytes"
+        if [ -n "$left" ]; then
+            printf '%s\n' "$left"
+            echo "memory-export: still held by $(printf '%s\n' "$left" | grep -c .) snapshots" >&2
+            exit 65
+        fi
+        echo "memory-export: none left"
+        ;;
     restore)
         # RUN-0021 8.3: restore one paired host and state snapshot into an
         # owned, empty scratch mounted at /restore. Never writes to R2 (no
@@ -368,8 +441,8 @@ case "$action" in
         ;;
     cmd)
         case "${1:-}" in
-            forget | prune | unlock)
-                echo "'$1' is not run directly; use forget-prune, prune or trim (RUN-0021 8.5)" >&2
+            forget | prune | unlock | rewrite)
+                echo "'$1' is not run directly; use forget-prune, prune, trim or memory-export-rewrite (RUN-0021 8.5)" >&2
                 exit 64
                 ;;
             snapshots | stats | ls | cat | find | check | diff | dump | list | version) ;;

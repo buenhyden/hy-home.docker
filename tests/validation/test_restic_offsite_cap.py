@@ -5,6 +5,8 @@ network. A wrapper sends the R2 address to a local repository, so nothing
 reaches R2. Synthetic secrets only.
 """
 
+import hashlib
+import json
 import os
 import subprocess
 import tempfile
@@ -250,6 +252,191 @@ class CapRehearsalTests(unittest.TestCase):
         result = self.offsite("cmd", "backup", "/data")
         self.assertEqual(result.returncode, 64)
         self.assertEqual(self.remote_snapshots(), 0)
+
+
+MEMORY_EXPORT = "/src/state/exports/agent-memory.sqlite3"
+IDS = {name: name * 64 for name in "abcd"}
+# a and b hold the export; c is the earlier rewrite of b; d is clean.
+SNAPSHOTS = [
+    {
+        "id": IDS["a"],
+        "time": "2026-10-21T03:00:00Z",
+        "hostname": "s",
+        "paths": ["/src/state"],
+    },
+    {
+        "id": IDS["b"],
+        "time": "2026-10-13T03:00:00Z",
+        "hostname": "s",
+        "paths": ["/src/state"],
+    },
+    {
+        "id": IDS["c"],
+        "time": "2026-10-13T03:00:00Z",
+        "hostname": "s",
+        "paths": ["/src/state"],
+        "original": IDS["b"],
+    },
+    {
+        "id": IDS["d"],
+        "time": "2026-12-01T03:00:00Z",
+        "hostname": "s",
+        "paths": ["/src/state"],
+    },
+]
+FOUND = [
+    {"snapshot": IDS["a"], "hits": 1, "matches": [{"path": MEMORY_EXPORT}]},
+    {"snapshot": IDS["b"], "hits": 1, "matches": [{"path": MEMORY_EXPORT}]},
+]
+# Answers the reads offsite.sh makes and logs every call. find answers
+# nothing once a rewrite or forget was logged.
+STUB = r"""#!/usr/bin/env python3
+import json, os, sys
+args = sys.argv[1:]
+work = os.environ["STUB_WORK"]
+with open(os.path.join(work, "calls"), "a") as log:
+    log.write(json.dumps(args) + "\n")
+words = [a for a in args if not a.startswith("--no-")]
+if words[:2] == ["cat", "config"]:
+    sys.exit(0)
+if words[0] == "snapshots":
+    print(open(os.path.join(work, "snapshots.json")).read())
+elif words[0] == "find":
+    calls = open(os.path.join(work, "calls")).read()
+    done = '"rewrite"' in calls or '"forget"' in calls
+    print("[]" if done else open(os.path.join(work, "found.json")).read())
+elif words[0] == "stats":
+    sys.stderr.write("File Type: data\nTotal Size: 10.000 MiB\n")
+"""
+
+
+class MemoryExportTests(unittest.TestCase):
+    """memory-export-targets and memory-export-rewrite against a stub restic."""
+
+    def setUp(self):
+        self.work = Path(tempfile.mkdtemp(prefix="memexp-"))
+        self.addCleanup(subprocess.run, ["rm", "-rf", str(self.work)], check=False)
+        (self.work / "bin").mkdir()
+        (self.work / "secrets").mkdir()
+        for name in SECRETS:
+            (self.work / "secrets" / name).write_text("synthetic")
+        stub = self.work / "bin/restic"
+        stub.write_text(STUB)
+        stub.chmod(0o755)
+        # The script reads secrets from /run/secrets; point a copy elsewhere.
+        script = SCRIPT.read_text(encoding="utf-8")
+        self.assertIn("/run/secrets/", script)
+        (self.work / "offsite.sh").write_text(
+            script.replace("/run/secrets/", f"{self.work}/secrets/")
+        )
+        (self.work / "snapshots.json").write_text(json.dumps(SNAPSHOTS))
+        (self.work / "found.json").write_text(json.dumps(FOUND))
+
+    def offsite(self, *args, confirm=None):
+        env = {
+            "PATH": f"{self.work}/bin:/usr/bin:/bin",
+            "STUB_WORK": str(self.work),
+            "BACKUP_OFFSITE_R2_ACCOUNT_ID": "0" * 32,
+            "BACKUP_OFFSITE_R2_BUCKET": "synthetic-bucket",
+        }
+        if confirm is not None:
+            env["HYHOME_REWRITE_CONFIRM"] = confirm
+        return subprocess.run(
+            ["sh", str(self.work / "offsite.sh"), *args],
+            capture_output=True,
+            text=True,
+            env=env,
+            timeout=60,
+            check=False,
+        )
+
+    def calls(self):
+        log = self.work / "calls"
+        if not log.exists():
+            return []
+        return [json.loads(line) for line in log.read_text().splitlines()]
+
+    def written(self):
+        return [
+            c for c in self.calls() if c[0] in ("rewrite", "forget", "prune", "check")
+        ]
+
+    def targets(self):
+        result = self.offsite("memory-export-targets")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lines = result.stdout.splitlines()
+        listed = lines[:-1]
+        digest = lines[-1].rsplit("sha256=", 1)[1]
+        self.assertEqual(
+            hashlib.sha256(("\n".join(listed) + "\n").encode()).hexdigest(), digest
+        )
+        return listed, digest
+
+    def test_targets_list_is_exact_deterministic_and_read_only(self):
+        listed, digest = self.targets()
+        self.assertEqual(
+            listed,
+            [
+                f"forget {IDS['b']} 2026-10-13T03:00:00Z s /src/state rewritten-as=cccccccc",
+                f"rewrite {IDS['a']} 2026-10-21T03:00:00Z s /src/state",
+            ],
+        )
+        self.assertEqual(self.targets()[1], digest)
+        self.assertEqual(self.written(), [])
+        self.assertIn(["find", "--no-lock", "--json", MEMORY_EXPORT], self.calls())
+
+    def test_rewrite_refuses_without_or_with_a_wrong_confirmation(self):
+        _, digest = self.targets()
+        for confirm in (None, "", "0" * 64, digest[:-1], digest.upper()):
+            result = self.offsite("memory-export-rewrite", confirm=confirm)
+            self.assertEqual(result.returncode, 64, confirm)
+            self.assertIn("HYHOME_REWRITE_CONFIRM", result.stderr)
+        self.assertEqual(self.written(), [])
+
+    def test_rewrite_refuses_when_the_targets_changed_after_listing(self):
+        _, digest = self.targets()
+        (self.work / "found.json").write_text(json.dumps(FOUND[:1]))
+        result = self.offsite("memory-export-rewrite", confirm=digest)
+        self.assertEqual(result.returncode, 64)
+        self.assertEqual(self.written(), [])
+
+    def test_rewrite_passes_the_exact_ids_only_then_prunes_and_checks(self):
+        _, digest = self.targets()
+        result = self.offsite("memory-export-rewrite", confirm=digest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            self.written(),
+            [
+                ["rewrite", "--forget", "--exclude", MEMORY_EXPORT, IDS["a"]],
+                ["forget", IDS["b"]],
+                ["prune", "--max-repack-size", "0"],
+                ["check"],
+            ],
+        )
+        for call in self.written():
+            for word in call:
+                self.assertNotIn("*", word)
+                self.assertNotIn(
+                    word, ("--all", "latest", "--tag", "--host", "--keep-last")
+                )
+        self.assertIn("memory-export: none left", result.stdout)
+
+    def test_rewrite_fails_when_the_export_is_still_found(self):
+        _, digest = self.targets()
+        # find keeps answering hits: the stub ignores the logged writes.
+        (self.work / "bin/restic").write_text(
+            STUB.replace("done = ", "done = False  # ")
+        )
+        result = self.offsite("memory-export-rewrite", confirm=digest)
+        self.assertEqual(result.returncode, 65)
+
+    def test_no_targets_writes_nothing(self):
+        (self.work / "found.json").write_text("[]")
+        listed, _ = self.targets()
+        self.assertEqual(listed, [])
+        result = self.offsite("memory-export-rewrite", confirm="x")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.written(), [])
 
 
 if __name__ == "__main__":
