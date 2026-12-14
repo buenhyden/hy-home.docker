@@ -1,6 +1,6 @@
 ---
 title: "Session Observability Maintenance"
-version: "1.4.0"
+version: "1.5.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
@@ -199,6 +199,8 @@ deterministic rules and no language model (owner decision, 2026-11-18). It
 turns repeated prompts (the same normalized text three or more times within the
 30-day content), three or more corrections right after a visible response,
 three or more tool failures with the same tool and first failure line,
+three or more `/name` invocations of a name that is neither a canonical skill
+nor a listed built-in command (`missing-skill`, keyed by the name only),
 incomplete sessions and capture failures into candidates, each with its source
 event IDs, frequency, condition, proposal, risk and acceptance test. Source
 events only accumulate; `candidates` counts those whose record expired as
@@ -288,8 +290,17 @@ candidates already past the 90-day or 30-day limit and captured text past its
 expiry, which the next analysis run deletes, and the promotion outbox by
 state; a backlog is a failure. `forecast` shows the completed sample and
 labels it `insufficient sample` below 20, which is a state, not a missing
-feature. The report is not a check or an approval, and each
-failure is resolved in its owner record.
+feature; with no completed sample it is `cold_start`, and outcomes made of
+resumed attempts are counted as `resumed_outcomes`, one sample each. A store
+holding a table of another purpose is reported unavailable and left
+byte-for-byte unchanged; the report never creates a missing store. A native
+unit is counted under `native:<provider>` (claude, codex or antigravity) from
+its parent's provider; one without a known provider stays `native`, never
+pooled into another. `improvement_candidates` lists, for human review only,
+task types whose recorded `check` phase took more than half the phase time in
+at least 3 completed tasks (`gate-over-selection`); the report neither stores
+nor promotes them, and a change follows a reviewed Task. The report is not a
+check or an approval, and each failure is resolved in its owner record.
 
 ```bash
 python3 scripts/operations/observe.py report --since 2026-11-12T00:00:00+00:00

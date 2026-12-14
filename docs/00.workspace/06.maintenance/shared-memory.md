@@ -1,13 +1,13 @@
 ---
 title: "Shared Memory Maintenance"
-version: "1.3.0"
+version: "1.4.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-14"
+updated: "2026-12-15"
 created: "2026-12-01"
 observed_at: "2026-12-01"
 reviewed_at: "2026-12-01"
@@ -251,7 +251,11 @@ is the adopted shared memory contract 2.0.0, and
 [`.agents/config/workspace-runtime-profile.json`](../../../.agents/config/workspace-runtime-profile.json)
 binds it to this workspace. Every memory, capture, analysis, forecast,
 dispatch, capacity and observe consumer takes its store path from
-`scripts/lib/ops/memory_layout.py`; none joins its own file name. The layout
+`scripts/lib/ops/memory_layout.py`; none joins its own file name. A reader
+(`task_forecast.py score`, `session_analysis.py candidates` and `status`,
+`observe.py report`, capacity status) admits a read only: it never creates a
+missing store or its folder, changes a file mode or adds a column, and it
+refuses a store of another purpose without changing it. The layout
 is chosen only by `.workspace-memory/identity.json`:
 
 | Layout | When | Paths |
