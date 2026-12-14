@@ -146,7 +146,6 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_openbao_audit_rotation",
                 "tests.validation.test_openbao_owned_image_contract",
                 "tests.validation.test_prepare_openbao_materials",
-                "tests.validation.test_workflow_version_bundle",
                 "tests.lib.ops.test_opsflow_manifest",
                 "tests.lib.ops.test_opsflow_adapters",
                 "tests.lib.ops.test_opsflow_provision_contract",
@@ -185,8 +184,8 @@ class GithubWorkflowContractTests(unittest.TestCase):
         optional = arguments[boundary + 1 : -1]
         # D-N8N added the search-tools budget SQL and isolated import; D-AGENT
         # its ledger SQL and isolated import; the infra status mail its submit
-        # SQL (46).
-        self.assertEqual(46, len(optional))
+        # SQL (46); A08 moved the workflow candidate rehearsal to the pin leaf.
+        self.assertEqual(45, len(optional))
         self.assertEqual(len(optional), len(set(optional)))
         self.assertTrue(
             all(scope.rsplit(".", 1)[0] in arguments[1:boundary] for scope in optional)
@@ -209,6 +208,9 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_sec01_next_tool_candidates",
                 "tests.lib.supply_chain.test_update_gates",
                 "tests.validation.test_tech_stack_version_contract",
+                "tests.validation.test_workflow_version_bundle",
+                "--optional-runtime-skips",
+                "tests.validation.test_workflow_version_bundle.WorkflowCandidateRehearsalTests",
                 "-v",
             ],
             pin["argv"],
@@ -409,7 +411,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
         boundary = compose_arguments.index("--optional-runtime-skips")
         optional = compose_arguments[boundary + 1 : -1]
         self.assertNotIn(module, optional)
-        self.assertEqual(46, len(optional))
+        self.assertEqual(45, len(optional))  # A08: one rehearsal moved to the pin leaf
         # C07 (D-05): the wiki consumer tests left the Compose bundle for their
         # own leaf, required there with their native classes optional; C10 added
         # the isolated API-stub and runner classes (eight in all).

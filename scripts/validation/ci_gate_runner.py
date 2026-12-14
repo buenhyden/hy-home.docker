@@ -2325,7 +2325,8 @@ def collect_changed_paths(
     return tuple(sorted(paths))
 
 
-_IMAGE_LINE = re.compile(r"""[ \t]*image:[ \t]*(["']?)([^\s"'#]+)\1[ \t]*""")
+_IMAGE_LINE = re.compile(r"""([ \t]*)image:[ \t]*(["']?)([^\s"'#]+)\2[ \t]*""")
+_PINNED_IMAGE = re.compile(r"[^$]+@sha256:[0-9a-f]{64}")
 _NAME_STATUS = ("--name-status", "-z", "--find-renames")
 
 
@@ -2385,6 +2386,8 @@ def image_pin_change(
     changed = set(changed_paths)
     removed: list[str] = []
     added: list[str] = []
+    # Each hunk pairs its removed and added image lines by position.
+    hunks: list[tuple[list[tuple[str, str]], list[tuple[str, str]]]] = []
     for command in commands:
         if command[1] != "diff":
             listed = run(command, frozenset({0}))
@@ -2416,18 +2419,40 @@ def image_pin_change(
         if patch is None:
             return False, "the Compose patch is unavailable"
         for line in patch.decode("utf-8", errors="replace").splitlines():
-            if line.startswith(("diff --git ", "index ", "@@ ")) or (
-                line.startswith(("--- a/", "+++ b/"))
-            ):
+            if line.startswith("@@ "):
+                hunks.append(([], []))
+                continue
+            if line.startswith(("diff --git ", "index ", "--- a/", "+++ b/")):
                 continue
             match = (
-                _IMAGE_LINE.fullmatch(line[1:]) if line.startswith(("-", "+")) else None
+                _IMAGE_LINE.fullmatch(line[1:])
+                if hunks and line.startswith(("-", "+"))
+                else None
             )
             if match is None:
                 return False, "a Compose change is not an image tag or digest line"
-            (removed if line[0] == "-" else added).append(match.group(2))
-    if [_image_repository(v) for v in removed] != [_image_repository(v) for v in added]:
-        return False, "an image line changed its repository"
+            hunks[-1][0 if line[0] == "-" else 1].append(
+                (match.group(1), match.group(3))
+            )
+    if not hunks:
+        # A manifest alone (a ledger field, a registry entry) has consumers the
+        # route would drop; only a real image pin update narrows.
+        return False, "no Compose image line changed"
+    for old_lines, new_lines in hunks:
+        if len(old_lines) != len(new_lines) or any(
+            old_indent != new_indent or _image_repository(old) != _image_repository(new)
+            for (old_indent, old), (new_indent, new) in zip(
+                old_lines, new_lines, strict=True
+            )
+        ):
+            return False, "an image line moved, re-indented or changed its repository"
+        for (_, old), (_, new) in zip(old_lines, new_lines, strict=True):
+            if "$" in old or "$" in new:
+                return False, "an image value is interpolated"
+            if not _PINNED_IMAGE.fullmatch(new):
+                return False, "an added image value is not pinned by sha256 digest"
+            removed.append(old)
+            added.append(new)
     tokens = sorted(
         {part for value in (*removed, *added) for part in value.split("@", 1) if part}
     )

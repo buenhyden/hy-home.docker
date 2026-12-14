@@ -1214,8 +1214,12 @@ def _parse_image_pin_route(
     name = _string(raw["compose_file_name"], "ci-gate-image-pin-route", path)
     manifests = _strings(raw["manifest_paths"], "ci-gate-image-pin-route", path)
     omitted = _strings(raw["omitted_gate_ids"], "ci-gate-image-pin-route", path)
-    # The route only narrows paths the operations route already owns, and only
-    # omits optional bundles; it can never drop a required suite root.
+    # Guards: the route's paths must lie inside a rule that selects the
+    # operations suite, and it may omit only optional changed leaves (never an
+    # aggregate, a required root leaf or the pin leaf itself). Those listed
+    # leaves are dropped wherever reached, including as children of the
+    # required operations root's template-security aggregate; the runner
+    # decides when a change qualifies.
     if (
         not prefixes
         or not manifests

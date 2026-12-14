@@ -17,7 +17,6 @@ OFFLINE = (
     "tests.lib.ops.test_openbao_issuance_trust",
     "tests.validation.test_openbao_candidate",
     "tests.validation.test_restic_offsite_artifact",
-    "tests.validation.test_workflow_version_bundle",
 )
 # A08: the version and ledger regressions run in the image pin leaf, which the
 # same Compose route reaches and a digest-only update runs alone.
@@ -26,15 +25,18 @@ PIN = (
     "tests.validation.test_sec01_next_stable_candidates",
     "tests.validation.test_sec01_next_tool_candidates",
     "tests.lib.supply_chain.test_update_gates",
+    "tests.validation.test_workflow_version_bundle",
 )
-OFFLINE_CLASSES = (
-    "tests.validation.test_openbao_candidate.ExpiryRegression",
+PIN_NATIVE = (
+    "tests.validation.test_workflow_version_bundle.WorkflowCandidateRehearsalTests",
+)
+PIN_OFFLINE_CLASSES = (
     "tests.validation.test_workflow_version_bundle.WorkflowVersionBundleTests",
 )
+OFFLINE_CLASSES = ("tests.validation.test_openbao_candidate.ExpiryRegression",)
 NATIVE = (
     "tests.validation.test_openbao_candidate.CandidateNative",
     "tests.validation.test_restic_offsite_artifact.ArtifactRehearsalTests",
-    "tests.validation.test_workflow_version_bundle.WorkflowCandidateRehearsalTests",
 )
 
 
@@ -57,11 +59,19 @@ class Sec01RoutingTests(unittest.TestCase):
             with self.subTest(selector=selector):
                 self.assertNotIn(selector, optional)
         pin = self.nodes["leaf.image-pin-regressions"]["argv"]
+        pin_boundary = pin.index("--optional-runtime-skips")
         for module in PIN:
             with self.subTest(module=module):
                 self.assertEqual(1, pin.count(module))
                 self.assertNotIn(module, argv)
-                self.assertNotIn("--optional-runtime-skips", pin)
+                self.assertIn(module, pin[:pin_boundary])
+        for selector in PIN_OFFLINE_CLASSES:
+            with self.subTest(selector=selector):
+                self.assertNotIn(selector, pin)
+        for selector in PIN_NATIVE:
+            with self.subTest(selector=selector):
+                self.assertEqual(1, pin.count(selector))
+                self.assertIn(selector, pin[pin_boundary + 1 : -1])
 
     def test_native_classes_follow_their_required_modules(self):
         argv = self.nodes["leaf.compose-baseline-regressions"]["argv"]

@@ -1,6 +1,6 @@
 ---
 title: "A08 Quality and Git Task for Package 6.1.0"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -61,7 +61,11 @@ PR 1528 changed three files (`infra/04-data/neo4j/docker-compose.yml`, `infra/09
 - `public_gate.image_pin_route` in `.github/workflow-contract.yml` names the `infra/` `docker-compose.yml` files, three pin manifests and the four optional bundles a pin-only change omits. `ci_gate_contract.py` refuses a route that omits a required root, an aggregate or its own pin leaf, or names a path the operations route does not own.
 - `image_pin_change` in `ci_gate_runner.py` reads the same trusted ranges as the changed paths (local merge-base, index, worktree; PR `base...head` and `base..merge`; push before..HEAD). It applies only when every changed Compose line is an `image:` line of the same repository, no pin path is new or part of an initial tree, and no tracked file other than the changed paths and the manifests contains an old or new image reference or digest. Otherwise the broad route stays and `--explain` prints the reason.
 - `leaf.image-pin-regressions` takes the image, ledger and tech-stack consumers out of the bundles (`test_infra_tier_layout`, `test_service_wiring_contracts`, `test_service_runtime_compatibility`, the three SEC01 version tests, `test_update_gates` and `test_tech_stack_version_contract`). It is a child of `local.template-security-baseline` beside the Compose bundle and a root of the tech-stack rules, so broad changes still run it and the full profile still reaches each module once.
-- After the change, the same replay keeps supply-chain fixture and deterministic policy, Compose validation, template security, conftest, tech-stack drift and the pin leaf: 13 gates, 18 unittest modules.
+- After the change, the same replay keeps supply-chain fixture and deterministic policy, Compose validation, template security, conftest, tech-stack drift and the pin leaf. After the review fix below, replayed in the pull-request context: before 18 gates and 182 unittest modules, after 15 gates and 19 modules; an n8n-style ledger-only change (`native_test` set to `PASS`) stays broad (19 gates, 182 modules, reason `no Compose image line changed`).
+
+###### Review fix (PR #1694 held)
+
+An independent and a security review of `23b156e04` found the route could skip required checks. Fixed in `image_pin_change`: the route needs at least one changed Compose `image:` line (a manifest-only change was narrowed without parsing anything); every added value must end in `@sha256:` and 64 lowercase hex, so digest removal, `:latest` and other floating tags keep the Compose-baseline floating-image check; removed and added image lines pair only inside one hunk with the same indentation and repository; a value containing `$` keeps the broad route. `tests/validation/test_workflow_version_bundle.py`, the only check of the n8n ledger invariants and the `build-inputs.json` hash binding of the n8n Compose file, moved from the Compose-baseline bundle into `leaf.image-pin-regressions` with its native rehearsal class kept optional, so a digest-only n8n bump still runs it and the full profile reaches it once. The contract guard comment now states that the listed optional leaves are dropped wherever reached, including under the operations template-security aggregate. `/tmp` filled up during this fix (the scratch clones count against it), so later replays and test runs used `TMPDIR=~/.cache/claude-a08-tmp`; nothing was deleted to make room.
 
 ###### Ranges, lineage and aggregate
 
@@ -107,6 +111,8 @@ PR 1528 changed three files (`infra/04-data/neo4j/docker-compose.yml`, `infra/09
 | E09 | AC-0077 | W76 | automated | This branch | runner | `run-ci-gate.py --profile changed --explain` | 0 | PASS | broad route: `.github/workflow-contract.yml is not an image pin surface`; base `merge-base e8721e2a1` | true | - |
 | E10 | AC-0077 | W76 | observation | This change's index | installed pre-commit hooks | `git commit` | 0 | PASS | commit `23b156e04`: every hook passed or had no input; 3.34 s wall | false | - |
 | E11 | AC-0077 | W76 | observation | This branch's PR | GitHub Actions | hosted `candidate-core` selection and aggregate | - | NOT_RUN | Observed only once the PR runs | true | - |
+| E12 | AC-0077 | W76 | automated | Commit `23b156e04` with the review counterexample tests | unittest | `-k image_pin tests.validation.test_ci_gate_plan` | 1 | FAIL | RED: 9 failures; manifest-only, digest removal, `:latest`, floating tag, re-indent, cross-hunk move and `$` cases narrowed, and the pin leaf lacked `test_workflow_version_bundle` | true | - |
+| E13 | AC-0077 | W76 | automated | Review fix on `feat/a08-quality-git` | unittest, adapter, replay | the E04/E05 suites, `run-unittest test_workflow_version_bundle`, PR1528 and ledger-only replays | 0 | PASS | GREEN: see the review fix; replay 182 to 19 modules, ledger-only stays broad | true | - |
 
 ##### Resolution Links
 
@@ -118,7 +124,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0077 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11 | #remaining-conditions | - | @buenhyden | - |
+| AC-0077 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

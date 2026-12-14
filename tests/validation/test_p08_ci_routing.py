@@ -26,7 +26,6 @@ COMPOSE_REGRESSIONS = (
     "tests.validation.test_dev_valkey_acl",
     "tests.validation.test_mng_valkey_acl",
     "tests.validation.test_storybook_image",
-    "tests.validation.test_workflow_version_bundle",
 )
 
 
@@ -86,6 +85,9 @@ class P08RoutingTests(unittest.TestCase):
         pin_argv = self.nodes["leaf.image-pin-regressions"]["argv"]
         self.assertEqual(0, fixture_argv.count(module))
         self.assertEqual(1, pin_argv.count(module))
+        # The n8n ledger and build-input binding check rides with it.
+        required = pin_argv[: pin_argv.index("--optional-runtime-skips")]
+        self.assertIn("tests.validation.test_workflow_version_bundle", required)
         self.assertIn(
             "leaf.image-pin-regressions",
             self.nodes["local.template-security-baseline"]["children"],

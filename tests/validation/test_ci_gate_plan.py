@@ -351,6 +351,61 @@ class CiGateRunnerContractTests(unittest.TestCase):
             bump(repo)
             (repo / "docs/readme.md").write_text("more docs\n", encoding="utf-8")
 
+        def set_image(repo: pathlib.Path, value: str, indent: str = "    ") -> None:
+            # The registry follows the new value, so only the line shape decides.
+            (repo / compose).write_text(
+                f"services:\n  svc:\n{indent}image: {value}\n    ports:\n      - 80\n",
+                encoding="utf-8",
+            )
+            (repo / versions).write_text(
+                json.dumps({"svc": value}) + "\n", encoding="utf-8"
+            )
+
+        def manifest_only(repo: pathlib.Path) -> None:
+            # A ledger-style field change with no Compose image line.
+            (repo / versions).write_text(
+                json.dumps({"svc": "svc:1.0@sha256:" + "a" * 64, "native_test": "PASS"})
+                + "\n",
+                encoding="utf-8",
+            )
+
+        def digest_removed(repo: pathlib.Path) -> None:
+            set_image(repo, "svc:1.0")
+
+        def latest(repo: pathlib.Path) -> None:
+            set_image(repo, "svc:latest")
+
+        def floating(repo: pathlib.Path) -> None:
+            set_image(repo, "svc:alpine")
+
+        def reindent(repo: pathlib.Path) -> None:
+            set_image(repo, new, indent="      ")
+
+        def moved(repo: pathlib.Path) -> None:
+            # Only image lines change, but the image leaves one service and
+            # reappears under another one, in a different hunk.
+            other = "other:2.0@sha256:" + "c" * 64
+            body = "    ports:\n      - 80\n      - 81\n      - 82\n      - 83\n"
+            (repo / compose).write_text(
+                f"services:\n  svc:\n    image: svc:1.0@sha256:{'a' * 64}\n"
+                f"{body}  other:\n    image: {other}\n",
+                encoding="utf-8",
+            )
+            self._git(repo, "commit", "-qam", "two services")
+            self._git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+            (repo / compose).write_text(
+                f"services:\n  svc:\n{body}  other:\n    image: {other}\n"
+                f"    image: {new}\n",
+                encoding="utf-8",
+            )
+            bump(repo)
+
+        def interpolated(repo: pathlib.Path) -> None:
+            set_image(repo, "svc:${TAG}")
+            self._git(repo, "commit", "-qam", "interpolated base")
+            self._git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+            set_image(repo, "svc:${TAG}@sha256:" + "b" * 64)
+
         cases = (
             ("digest-only", bump, True),
             ("committed-digest-only", bump, True),
@@ -358,6 +413,13 @@ class CiGateRunnerContractTests(unittest.TestCase):
             ("repository-swap", other_repository, False),
             ("pinned-elsewhere", consumer, False),
             ("unrelated-path", docs, False),
+            ("manifest-only", manifest_only, False),
+            ("digest-removed", digest_removed, False),
+            ("latest-swap", latest, False),
+            ("floating-tag", floating, False),
+            ("reindented", reindent, False),
+            ("cross-hunk-move", moved, False),
+            ("interpolated", interpolated, False),
         )
         environment = {"PATH": os.defpath}
         for name, mutate, expected in cases:
@@ -460,6 +522,13 @@ class CiGateRunnerContractTests(unittest.TestCase):
                 )
                 selected = {invocation.gate_id for invocation in plan}
                 self.assertLessEqual(kept, selected)
+                # The n8n ledger and build-input binding check runs either way.
+                pin_argv = next(
+                    item.argv
+                    for item in plan
+                    if item.gate_id == "leaf.image-pin-regressions"
+                )
+                self.assertIn("tests.validation.test_workflow_version_bundle", pin_argv)
                 if pin_only:
                     self.assertFalse(bundles & selected)
                 else:
