@@ -171,6 +171,7 @@ def _wait(
         if (
             row["ecosystem"] == candidate.get("ecosystem")
             and row["package"] == candidate.get("package")
+            and row["source"] == candidate.get("source")
             and kind in row["update_types"]
             and now < _time(row["expires_at"])
         ):
@@ -186,7 +187,10 @@ def decide(
 ) -> dict:
     """Return PASS, WAIT or REFUSED for one target at ``now``.
 
-    Labels, author names and free text on the candidate are never read.
+    ``previous`` is the artifact being replaced (target, digest or commit SHA,
+    and its release time); only ``"first_adoption": true`` with no
+    ``previous`` admits a dependency that had no earlier artifact. Labels,
+    author names and free text on the candidate are never read.
     """
     if policy is None:
         policy = load_policy(json.loads(POLICY_PATH.read_text(encoding="utf-8")))
@@ -205,21 +209,34 @@ def decide(
             "REFUSED", "future_release_timestamp", timestamp_status="unverified"
         )
     previous = candidate.get("previous")
-    same_tag = isinstance(previous, dict) and previous.get("target") == candidate.get(
-        "target"
-    )
+    if previous is None and candidate.get("first_adoption") is True:
+        same_tag, previous_at = False, None
+    elif previous is None:
+        return _result("REFUSED", "missing_previous")
+    else:
+        if (
+            not isinstance(previous, dict)
+            or not _text(previous.get("target"))
+            or not IDENTITY.fullmatch(str(previous.get("digest", "")))
+        ):
+            return _result("REFUSED", "invalid_previous")
+        try:
+            previous_at = _time(previous.get("published_at"))
+        except (ValueError, TypeError):
+            return _result(
+                "REFUSED",
+                "no_previous_release_timestamp",
+                timestamp_status="unverified",
+            )
+        same_tag = previous["target"] == candidate.get("target")
     if kind == "digest" or same_tag:
         if (
             not same_tag
             or kind != "digest"
-            or previous.get("digest") == candidate["digest"]
+            or previous["digest"] == candidate["digest"]
         ):
             return _result("REFUSED", "artifact_identity_changed")
-        try:
-            reused = published <= _time(previous.get("published_at"))
-        except (ValueError, TypeError):
-            reused = False
-        if reused:
+        if published <= previous_at:
             # A new digest or commit under the same tag never inherits the
             # old artifact's age.
             return _result(
@@ -250,9 +267,21 @@ def _matchers(rule: dict) -> dict:
     return {k: v for k, v in rule.items() if k.startswith("match")}
 
 
-def renovate_findings(policy: dict, renovate: dict) -> list[str]:
-    """Compare the Renovate repository config with the policy it projects."""
+def renovate_findings(policy: dict, renovate: dict, now: datetime) -> list[str]:
+    """Compare the Renovate repository config with the policy it projects.
+
+    An expired trusted entry is a finding: the entry and its Renovate rule
+    are removed together, so Renovate never keeps a shorter wait than the gate.
+    """
     findings = []
+    live = []
+    for row in policy["trusted_entries"]:
+        if now >= _time(row["expires_at"]):
+            findings.append(
+                f"trusted entry {row['id']} expired; remove it and its rule"
+            )
+        else:
+            live.append(row)
     if renovate.get("minimumReleaseAge") != _age(policy["minor_days"]):
         findings.append("base minimumReleaseAge differs from patch/minor days")
     if renovate.get("automerge") is True:
@@ -277,7 +306,7 @@ def renovate_findings(policy: dict, renovate: dict) -> list[str]:
             },
             _age(row["days"] or policy["trusted_default_days"]),
         )
-        for row in policy["trusted_entries"]
+        for row in live
     ]
     actual = [(_matchers(rule), rule["minimumReleaseAge"]) for rule in aged]
     for item in expected:

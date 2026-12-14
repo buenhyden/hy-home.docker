@@ -134,7 +134,7 @@ Compose, Dockerfile 및 인라인 빌드 소스, derived registry, Renovate, 현
 | POL-0086-R63 | 버전 채택 | 필수: upstream 실제 release timestamp부터 patch·minor·digest 7일, major 14일 이상, R61 예외에 묶인 검증된 보안 수정 0일, trusted 항목 1~3일(기본 2일)을 기다린다. 값은 `infra/09-platform-ops/renovate/release-age-policy.json` 한 곳이 소유하고 Renovate와 수동 게이트가 같은 값을 쓴다 | `python3 -m scripts.lib.supply_chain.release_age_gate`와 Renovate parity 테스트 | 게이트 출력 |
 | POL-0086-R64 | release 시각 | 금지: PR 생성·최초 발견·rebase·merge 시각이나 미래·누락·시간대 없는 timestamp로 age를 주장하는 것. 게이트는 `timestamp_status: unverified`로 거부한다 | `python3 -m scripts.lib.supply_chain.release_age_gate`(거부 종료 코드 2) | 게이트 출력 |
 | POL-0086-R65 | 같은 tag/version의 OCI digest 또는 Action commit SHA가 바뀔 때 | 필수: `update_type: digest`로 분류하고 새 artifact의 게시 시각을 쓴다. 이전 artifact의 시각을 다시 쓰면 거부한다 | `python3 -m scripts.lib.supply_chain.release_age_gate`(`reused_release_timestamp`) | 게이트 출력 |
-| POL-0086-R66 | trusted 예외 | 필수: 정확한 ecosystem·package·source, patch/minor 범위, 1~3일, 소유자, 근거, 만료 시각을 가진 항목만 인정하고 같은 항목의 Renovate packageRule을 둔다. 보안 label·bot 이름·요청자 문구만으로는 어떤 대기도 줄지 않는다 | `python3 -m scripts.lib.supply_chain.release_age_gate`와 Renovate parity 테스트 | 정책 파일 항목 |
+| POL-0086-R66 | trusted 예외 | 필수: 정확한 ecosystem·package·source, patch/minor 범위, 1~3일, 소유자, 근거, 만료 시각을 가진 항목만 인정하고(후보의 `source`가 다르거나 없으면 일반 대기) 같은 항목의 Renovate packageRule을 둔다. 만료된 항목은 그 packageRule과 함께 제거하며 parity 테스트가 남은 항목을 거부한다. 보안 label·bot 이름·요청자 문구만으로는 어떤 대기도 줄지 않는다 | `python3 -m scripts.lib.supply_chain.release_age_gate`와 Renovate parity 테스트 | 정책 파일 항목 |
 | POL-0086-R67 | 대기 면제(보안 0일, trusted) | 금지: automerge를 켜거나 QA·검토·적용 승인을 면제하는 것 | Renovate parity 테스트(automerge) | none |
 
 | Surface | Update owner | Authority and review |
@@ -220,7 +220,7 @@ PR 처리 규칙(rebase 방법, 한 번에 하나씩 머지, 수동 close 금지
 ###### Exception Conditions
 <!-- core-payload-level:4 -->
 
-수동·에이전트 라운드의 출시 경과(R59, R63~R66)와 보안 예외(R61, R62)는 `python3 -m scripts.lib.supply_chain.release_age_gate`가 검사한다. 후보는 `ecosystem`, `package`, `service`, `target`, `digest`(sha256 또는 40자리 commit SHA), `update_type`(`patch`/`minor`/`major`/`digest`), `published_at`, 같은 tag의 재게시이면 `previous`를 가진다. 분류된 대기 일수가 `published_at`부터 지나면 PASS, 아니면 WAIT(종료 코드 1)이고, `update_type`이 없거나 timestamp가 없거나 미래이면 거부한다(R19, R64). 보안 수정의 backport처럼 update type으로 분류할 수 없는 보안 대상은 R61 예외가 정확한 대상·digest로 묶는다. 예외는 정확한 대상·digest·승인·기간·미소비일 때만 PASS이며 출력의 `still_required`가 남은 호환성·backup/restore·적용 승인을 이름으로 남긴다. 이 게이트는 advisory 사실·취약점 적용성·배포를 증명하지 않는다.
+수동·에이전트 라운드의 출시 경과(R59, R63~R66)와 보안 예외(R61, R62)는 `python3 -m scripts.lib.supply_chain.release_age_gate`가 검사한다. 후보는 `ecosystem`, `package`, `service`, `target`, `digest`(sha256 또는 40자리 commit SHA), `update_type`(`patch`/`minor`/`major`/`digest`), `published_at`, `source`(upstream 저장소 URL), 바뀌는 기존 artifact `previous`(`target`, `digest`, `published_at`)를 가진다. 기존 artifact가 없는 첫 채택만 `previous` 없이 `"first_adoption": true`를 쓴다. `previous`가 없거나 형식이 틀리면 거부하고(`missing_previous`, `invalid_previous`), 그 게시 시각을 확인할 수 없으면 `no_previous_release_timestamp`(`unverified`)로 거부한다. 분류된 대기 일수가 `published_at`부터 지나면 PASS, 아니면 WAIT(종료 코드 1)이고, `update_type`이 없거나 timestamp가 없거나 미래이면 거부한다(R19, R64). 보안 수정의 backport처럼 update type으로 분류할 수 없는 보안 대상은 R61 예외가 정확한 대상·digest로 묶는다. 예외는 정확한 대상·digest·승인·기간·미소비일 때만 PASS이며 출력의 `still_required`가 남은 호환성·backup/restore·적용 승인을 이름으로 남긴다. 이 게이트는 advisory 사실·취약점 적용성·배포를 증명하지 않는다.
 
 변경 가능한 이미지 예외는 owner, reason, risk, review cadence, exit condition과 함께
 `infra/image-tag-policy.exceptions.json`에 둔다. 서술식 예외로는 source-image

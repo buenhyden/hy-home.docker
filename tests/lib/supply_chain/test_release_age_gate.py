@@ -31,6 +31,12 @@ CANDIDATE = {
     "digest": DIGEST,
     "update_type": "patch",
     "published_at": "2026-12-01T12:51:01Z",
+    "source": "https://github.com/qdrant/qdrant",
+    "previous": {
+        "target": "v1.20.2-unprivileged",
+        "digest": OTHER,
+        "published_at": "2026-11-01T00:00:00Z",
+    },
 }
 EARLY = datetime(2026, 12, 3, tzinfo=UTC)
 LATE = datetime(2026, 12, 8, 12, 51, 1, tzinfo=UTC)
@@ -349,12 +355,12 @@ class RenovateParityTests(unittest.TestCase):
         self.policy = load_policy(json.loads(POLICY_PATH.read_text(encoding="utf-8")))
 
     def test_tracked_renovate_config_matches_the_policy(self):
-        self.assertEqual(renovate_findings(self.policy, self.renovate), [])
+        self.assertEqual(renovate_findings(self.policy, self.renovate, EARLY), [])
 
     def drift(self, change, rules=None):
         config = copy.deepcopy(self.renovate)
         change(config)
-        return renovate_findings(rules or self.policy, config)
+        return renovate_findings(rules or self.policy, config, EARLY)
 
     def test_drift_is_reported(self):
         def major_rule(config):
@@ -390,7 +396,7 @@ class RenovateParityTests(unittest.TestCase):
 
     def test_trusted_entry_needs_its_exact_renovate_rule(self):
         rules = policy(trusted(days=3))
-        self.assertNotEqual(renovate_findings(rules, self.renovate), [])
+        self.assertNotEqual(renovate_findings(rules, self.renovate, EARLY), [])
         rule = {
             "description": "TRUST-1",
             "matchDatasources": ["docker"],
@@ -401,9 +407,84 @@ class RenovateParityTests(unittest.TestCase):
         }
         config = copy.deepcopy(self.renovate)
         config["packageRules"].append(rule)
-        self.assertEqual(renovate_findings(rules, config), [])
+        self.assertEqual(renovate_findings(rules, config, EARLY), [])
         rule["matchPackageNames"] = ["qdrant/*"]
-        self.assertNotEqual(renovate_findings(rules, config), [])
+        self.assertNotEqual(renovate_findings(rules, config, EARLY), [])
+
+
+class ReviewFixTests(unittest.TestCase):
+    def test_previous_release_time_must_be_verifiable(self):
+        for value in (None, "not-a-time", "2026-11-01T00:00:00"):
+            with self.subTest(value=value):
+                previous = {**CANDIDATE["previous"], "published_at": value}
+                if value is None:
+                    del previous["published_at"]
+                result = decide({**CANDIDATE, "previous": previous}, LATE)
+                self.assertEqual(
+                    (result["result"], result["reason"], result["timestamp_status"]),
+                    ("REFUSED", "no_previous_release_timestamp", "unverified"),
+                )
+
+    def test_same_tag_previous_time_must_be_verifiable(self):
+        previous = {"target": CANDIDATE["target"], "digest": OTHER}
+        result = decide(
+            {**CANDIDATE, "update_type": "digest", "previous": previous}, LATE
+        )
+        self.assertEqual(result["reason"], "no_previous_release_timestamp")
+
+    def test_trusted_entry_needs_the_same_source(self):
+        rules = policy(trusted(days=2))
+        for source in ("https://github.com/other/qdrant", None):
+            with self.subTest(source=source):
+                row = {**CANDIDATE, "source": source}
+                if source is None:
+                    del row["source"]
+                result = decide(row, at(3), policy=rules)
+                self.assertEqual((result["result"], result["wait_days"]), ("WAIT", 7))
+
+    def test_previous_identity_is_required_unless_first_adoption(self):
+        bare = {k: v for k, v in CANDIDATE.items() if k != "previous"}
+        self.assertEqual(decide(bare, LATE)["reason"], "missing_previous")
+        bad = [
+            {"target": "", "digest": OTHER, "published_at": "2026-11-01T00:00:00Z"},
+            {
+                "target": "v1",
+                "digest": "sha256:abc",
+                "published_at": "2026-11-01T00:00:00Z",
+            },
+            "v1.20.2",
+        ]
+        for previous in bad:
+            with self.subTest(previous=previous):
+                result = decide({**bare, "previous": previous}, LATE)
+                self.assertEqual(result["reason"], "invalid_previous")
+        for marker in ("true", 1):
+            with self.subTest(marker=marker):
+                result = decide({**bare, "first_adoption": marker}, LATE)
+                self.assertEqual(result["reason"], "missing_previous")
+        first = decide({**bare, "first_adoption": True}, LATE)
+        self.assertEqual(first["result"], "PASS")
+        digest_first = decide(
+            {**bare, "update_type": "digest", "first_adoption": True}, LATE
+        )
+        self.assertEqual(digest_first["reason"], "artifact_identity_changed")
+
+    def test_expired_trusted_entry_is_a_parity_finding(self):
+        renovate = json.loads((ROOT / "renovate.json5").read_text(encoding="utf-8"))
+        rules = policy(trusted(days=2, expires_at="2026-12-02T00:00:00Z"))
+        findings = renovate_findings(rules, renovate, EARLY)
+        self.assertTrue(any("expired" in item for item in findings))
+        rule = {
+            "matchDatasources": ["docker"],
+            "matchPackageNames": ["qdrant/qdrant"],
+            "matchSourceUrls": ["https://github.com/qdrant/qdrant"],
+            "matchUpdateTypes": ["patch", "minor"],
+            "minimumReleaseAge": "2 days",
+        }
+        renovate["packageRules"].append(rule)
+        findings = renovate_findings(rules, renovate, EARLY)
+        self.assertTrue(any("expired" in item for item in findings))
+        self.assertTrue(any("not in the policy" in item for item in findings))
 
 
 if __name__ == "__main__":
