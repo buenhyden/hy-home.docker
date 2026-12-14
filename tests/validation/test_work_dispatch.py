@@ -15,7 +15,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from scripts.lib.ops import dispatch_process
+from scripts.lib.ops import dispatch_process, store_state
+from scripts.lib.ops import memory_layout as layout
 from scripts.lib.ops.environment_admission import Admission
 from scripts.operations import work_dispatch as dispatch
 
@@ -559,7 +560,7 @@ class DispatchTests(unittest.TestCase):
     def native_unit(self, uid: str, *owned: str, depends=(), timeout=60) -> dict:
         return {
             "id": uid,
-            "native": {"role": "doc-writer"},
+            "native": {"role": "doc-writer", "provider": "claude"},
             "owned_paths": list(owned),
             "depends_on": list(depends),
             "timeout": timeout,
@@ -824,6 +825,431 @@ class DispatchTests(unittest.TestCase):
             with self.subTest(units=json.dumps(units)[:80]):
                 with self.assertRaises(dispatch.PlanError):
                     self.run_plan(units)
+
+
+class NativeGenerationTests(unittest.TestCase):
+    """A05: native work binds the workspace identity, provider and outcome."""
+
+    NOW = "2026-12-14T00:00:00+00:00"
+
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        self.repo = root / "repo"
+        self.state = root / "state"
+        self.repo.mkdir()
+        git(self.repo, "init", "-q", "-b", "main")
+        git(self.repo, "config", "user.email", "t@example.invalid")
+        git(self.repo, "config", "user.name", "t")
+        (self.repo / ".git" / "info" / "exclude").write_text(
+            ".workspace-memory/\n.worktrees/\n"
+        )
+        (self.repo / "base.txt").write_text("base\n")
+        git(self.repo, "add", "base.txt")
+        git(self.repo, "commit", "-q", "-m", "base")
+        brief = mock.patch.object(dispatch, "_brief_problem", return_value=None)
+        brief.start()
+        self.addCleanup(brief.stop)
+        environment = mock.patch.dict(os.environ, {"HY_HOME_VERIFY_TOKEN": ""})
+        environment.start()
+        self.addCleanup(environment.stop)
+        layout.memory_root(self.repo).mkdir(mode=0o700)
+
+    def publish(self, state: str, generation: int = 1) -> None:
+        identity = {
+            **store_state.new_identity("ws-1", "2.0.0", "owner", self.NOW),
+            "state": state,
+            "generation": generation,
+        }
+        store_state.save(layout.identity_path(self.repo), identity)
+
+    def plan(self, *units) -> dict:
+        return {
+            "task": "TSK-A05",
+            "session": "s",
+            "request_revision": "r" * 32,
+            "brief_revision": "1",
+            "units": list(units)
+            or [
+                {"id": "a", "native": {"role": "doc-writer", "provider": "antigravity"},
+                 "owned_paths": ["a.txt"], "timeout": 60},
+                {"id": "b", "native": {"role": "qa-engineer", "provider": "antigravity"},
+                 "owned_paths": ["b.txt"], "timeout": 60},
+            ],
+        }  # fmt: skip
+
+    def refused(self, call, code: str) -> None:
+        with self.assertRaises(layout.LayoutError) as caught:
+            call()
+        self.assertEqual(code, caught.exception.code)
+
+    def test_claim_binds_the_generation_and_settle_rechecks_it(self) -> None:
+        self.publish("active")
+        plan = self.plan()
+        envelope = dispatch.claim(self.repo, self.state, plan, "a")
+        self.assertEqual(("ws-1", 1, "antigravity"),
+                         (envelope["workspace_id"], envelope["generation"],
+                          envelope["provider"]))  # fmt: skip
+        dispatch.claim(self.repo, self.state, plan, "b")
+        (self.repo / "a.txt").write_text("a\n")
+        settled = dispatch.settle(self.repo, self.state, plan, "a", "conv-a")
+        self.assertEqual("succeeded", settled["status"], settled)
+        self.publish("active", generation=2)
+        self.refused(
+            lambda: dispatch.settle(self.repo, self.state, plan, "b", "conv-b"),
+            "WRITE_FENCED",
+        )
+        # The refused settle changed nothing: the unit still runs.
+        root = dispatch._native_root(self.repo, self.state, plan)
+        self.assertEqual("running", dispatch._record(root, "b")["status"])
+        self.refused(
+            lambda: dispatch.integrate_native(self.repo, self.state, plan),
+            "WRITE_FENCED",
+        )
+
+    def test_fenced_or_maintenance_identity_claims_nothing(self) -> None:
+        for state, code in (("fenced", "WRITE_FENCED"),
+                            ("maintenance", "STATE_DISALLOWED")):  # fmt: skip
+            with self.subTest(state=state):
+                self.publish(state)
+                plan = self.plan()
+                plan["task"] = state
+                self.refused(
+                    lambda plan=plan: dispatch.claim(self.repo, self.state, plan, "a"),
+                    code,
+                )
+                root = dispatch._native_root(self.repo, self.state, plan)
+                self.assertEqual("pending", dispatch._record(root, "a")["status"])
+                store = dispatch.Leases(self.state)
+                taken = store.acquire(["path:a.txt"], "probe", 10)
+                self.assertIsNotNone(taken)
+                store.release(taken, "probe")
+
+    def test_a_settle_in_a_fenced_identity_is_refused(self) -> None:
+        self.publish("active")
+        plan = self.plan()
+        dispatch.claim(self.repo, self.state, plan, "a")
+        self.publish("fenced")
+        self.refused(
+            lambda: dispatch.settle(self.repo, self.state, plan, "a", "conv-a"),
+            "WRITE_FENCED",
+        )
+
+    def test_a_linked_worktree_admits_against_the_main_checkout(self) -> None:
+        linked = self.repo / ".worktrees" / "feature"
+        git(self.repo, "worktree", "add", "-q", "-b", "feature", str(linked))
+        self.addCleanup(git, self.repo, "worktree", "remove", "--force", str(linked))
+        self.assertEqual(
+            layout.memory_root(self.repo).resolve(),
+            dispatch._memory_root(linked).resolve(),
+        )
+        self.publish("fenced")
+        self.refused(
+            lambda: dispatch.claim(linked, self.state, self.plan(), "a"),
+            "WRITE_FENCED",
+        )
+        self.publish("active")
+        envelope = dispatch.claim(linked, self.state, self.plan(), "a")
+        self.assertEqual(
+            ("ws-1", 1), (envelope["workspace_id"], envelope["generation"])
+        )
+
+    def test_a_verification_token_is_never_delegated(self) -> None:
+        self.publish("active")
+        plan = self.plan()
+        with mock.patch.dict(os.environ, {"HY_HOME_VERIFY_TOKEN": "secret-token"}):
+            self.refused(
+                lambda: dispatch.claim(self.repo, self.state, plan, "a"),
+                "VERIFY_TOKEN_NOT_DELEGABLE",
+            )
+        envelope = dispatch.claim(self.repo, self.state, plan, "a")
+        self.assertNotIn("secret-token", json.dumps(envelope))
+        self.assertNotIn("HY_HOME_VERIFY_TOKEN", json.dumps(envelope))
+
+    def test_native_units_name_one_registered_provider(self) -> None:
+        def native(uid, provider):
+            body = {"role": "doc-writer"}
+            if provider is not None:
+                body["provider"] = provider
+            return {"id": uid, "native": body, "owned_paths": [uid + ".txt"]}
+
+        for units in ([native("a", None)], [native("a", "gemini")],
+                      [native("a", "claude"), native("b", "codex")]):  # fmt: skip
+            with self.subTest(units=json.dumps(units)[:90]):
+                with self.assertRaisesRegex(dispatch.PlanError, "provider"):
+                    dispatch._validate(self.plan(*units))
+        for provider in ("claude", "codex", "antigravity"):
+            dispatch._validate(self.plan(native("a", provider)))
+        # An ordinary quality command is a shell unit, never a model worker.
+        dispatch._validate({"units": [unit("q", "ruff check scripts", owned=["q"])]})
+
+    def test_native_providers_match_the_registry(self) -> None:
+        registry = dispatch.ROOT / ".agents/governance/providers/registry.yaml"
+        found = set()
+        for line in registry.read_text().splitlines():
+            if line.startswith("  - provider_id: "):
+                found.add(line.split(": ", 1)[1].strip())
+        self.assertEqual(found, set(dispatch.NATIVE_PROVIDERS))
+
+    def test_settle_records_the_child_outcome_and_digest(self) -> None:
+        self.publish("active")
+        plan = self.plan()
+        dispatch.claim(self.repo, self.state, plan, "a")
+        dispatch.claim(self.repo, self.state, plan, "b")
+        (self.repo / "a.txt").write_text("a\n")
+        settled = dispatch.settle(self.repo, self.state, plan, "a", "conv-a")
+        for key in ("id", "status", "native_child", "provider", "started",
+                    "finished", "output_digest", "verification",
+                    "workspace_id", "generation"):  # fmt: skip
+            self.assertIn(key, settled)
+        self.assertEqual(64, len(settled["output_digest"]))
+        self.assertLessEqual(settled["started"], settled["finished"])
+        failed = dispatch.settle(
+            self.repo, self.state, plan, "b", "conv-b", outcome="failed"
+        )
+        self.assertEqual(("failed", "child failed"),
+                         (failed["status"], failed["reason"]))  # fmt: skip
+        store = dispatch.Leases(self.state)
+        self.assertIsNotNone(store.acquire(["path:b.txt"], "probe", 10))
+        report = dispatch.integrate_native(self.repo, self.state, plan)
+        self.assertEqual("failed", report["status"])
+        self.assertEqual("antigravity", report["units"][0]["provider"])
+        with self.assertRaises(ValueError):
+            dispatch.settle(self.repo, self.state, plan, "a", "x", outcome="done")
+
+    def test_a_cancelled_child_settles_cancelled(self) -> None:
+        self.publish("active")
+        plan = self.plan()
+        dispatch.claim(self.repo, self.state, plan, "a")
+        result = dispatch.settle(
+            self.repo, self.state, plan, "a", "conv-a", outcome="cancelled"
+        )
+        self.assertEqual("cancelled", result["status"])
+
+    def test_a_succeeded_integration_is_not_repeated(self) -> None:
+        self.publish("active")
+        plan = self.plan()
+        for uid in ("a", "b"):
+            dispatch.claim(self.repo, self.state, plan, uid)
+            (self.repo / f"{uid}.txt").write_text(uid)
+            dispatch.settle(self.repo, self.state, plan, uid, "conv-" + uid)
+        self.assertEqual(
+            "succeeded",
+            dispatch.integrate_native(self.repo, self.state, plan)["status"],
+        )
+        with self.assertRaisesRegex(dispatch.PlanError, "already integrated"):
+            dispatch.integrate_native(self.repo, self.state, plan)
+
+    # Security review of A05: Git control, outcome and digest counterexamples.
+    def linked(self, name: str, *extra: str) -> Path:
+        tree = self.repo / ".worktrees" / name
+        git(self.repo, "worktree", "add", "-q", *extra, str(tree))
+        self.addCleanup(git, self.repo, "worktree", "remove", "--force", str(tree))
+        return tree
+
+    def test_a_rewritten_git_directory_pointer_is_rejected(self) -> None:
+        tree = self.linked("feature", "-b", "feature")
+        other = self.linked("other", "--detach")
+        plan = self.plan()
+        dispatch.claim(tree, self.state, plan, "a")
+        own = (tree / ".git").read_text()
+        self.addCleanup((tree / ".git").write_text, own)  # before the removal
+        (tree / ".git").write_text((other / ".git").read_text())  # points elsewhere
+        result = dispatch.settle(tree, self.state, plan, "a", "conv-a")
+        self.assertEqual("rejected", result["status"], result)
+        self.assertIn("Git directory", result["reason"])
+
+    def test_worktree_config_and_exclude_are_control_files(self) -> None:
+        tree = self.linked("feature", "-b", "feature")
+        gitdir = Path(git(tree, "rev-parse", "--absolute-git-dir").strip())
+        exclude = self.repo / ".git" / "info" / "exclude"
+        changes = {
+            "config.worktree": lambda: (gitdir / "config.worktree").write_text(
+                "[core]\n\tx = 1\n"
+            ),
+            "info/exclude": lambda: exclude.write_text(exclude.read_text() + "a.txt\n"),
+        }
+        for name, change in changes.items():
+            with self.subTest(change=name):
+                plan = self.plan()
+                plan["task"] = name
+                dispatch.claim(tree, self.state, plan, "a")
+                change()
+                result = dispatch.settle(tree, self.state, plan, "a", "conv-a")
+                self.assertEqual("rejected", result["status"], result)
+
+    def test_a_reported_failure_does_not_hide_a_violation(self) -> None:
+        plan = self.plan()
+        dispatch.claim(self.repo, self.state, plan, "a")
+        (self.repo / "base.txt").write_text("changed outside\n")
+        result = dispatch.settle(
+            self.repo, self.state, plan, "a", "conv-a", outcome="failed"
+        )
+        self.assertEqual("rejected", result["status"], result)
+        self.assertIn("base.txt", result["reason"])
+        self.assertIn("base.txt", " ".join(result["violations"]))
+        self.assertNotIn("ownership", result["verification"])
+        self.assertIn("lease", result["verification"])
+
+    def test_a_cancelled_child_with_a_violation_exits_non_zero(self) -> None:
+        plan = self.plan()
+        path = self.state.parent / "plan.json"
+        path.write_text(json.dumps(plan))
+        common = ["--state-dir", str(self.state), "--repo", str(self.repo)]
+        with mock.patch("sys.stdout"):
+            self.assertEqual(0, dispatch.main([*common, "claim", str(path), "a"]))
+            (self.repo / "base.txt").write_text("changed outside\n")
+            code = dispatch.main([*common, "settle", str(path), "a",
+                                  "--child", "conv-a", "--outcome", "cancelled"])  # fmt: skip
+        self.assertNotEqual(0, code)
+
+    def test_integrate_refuses_a_result_changed_after_its_settle(self) -> None:
+        plan = self.plan()
+        for uid in ("a", "b"):
+            dispatch.claim(self.repo, self.state, plan, uid)
+            (self.repo / f"{uid}.txt").write_text(uid)
+            dispatch.settle(self.repo, self.state, plan, uid, "conv-" + uid)
+        (self.repo / "a.txt").write_text("rewritten after the settle\n")
+        report = dispatch.integrate_native(self.repo, self.state, plan)
+        self.assertEqual("failed", report["status"])
+        self.assertIn("digest", report["integration"]["reason"])
+
+    def test_a_sibling_result_changed_after_its_settle_is_not_exempt(self) -> None:
+        plan = self.plan()
+        dispatch.claim(self.repo, self.state, plan, "a")
+        dispatch.claim(self.repo, self.state, plan, "b")
+        (self.repo / "a.txt").write_text("a\n")
+        dispatch.settle(self.repo, self.state, plan, "a", "conv-a")
+        (self.repo / "a.txt").write_text("rewritten by b\n")
+        (self.repo / "b.txt").write_text("b\n")
+        result = dispatch.settle(self.repo, self.state, plan, "b", "conv-b")
+        self.assertEqual("rejected", result["status"], result)
+        self.assertIn("a.txt", result["reason"])
+
+    def test_a_check_that_rewrites_a_result_fails_integration(self) -> None:
+        plan = self.plan()
+        plan["integration_checks"] = [["sh", "-c", "echo x > a.txt"]]
+        for uid in ("a", "b"):
+            dispatch.claim(self.repo, self.state, plan, uid)
+            (self.repo / f"{uid}.txt").write_text(uid)
+            dispatch.settle(self.repo, self.state, plan, uid, "conv-" + uid)
+        report = dispatch.integrate_native(self.repo, self.state, plan)
+        self.assertEqual("failed", report["status"], report)
+        self.assertIn("digest", report["integration"]["reason"])
+
+    # Second security review: index flags, executing config and gate parity.
+    def test_index_flags_cannot_hide_an_outside_change(self) -> None:
+        for flag in ("--assume-unchanged", "--skip-worktree"):
+            with self.subTest(flag=flag):
+                plan = self.plan()
+                plan["task"] = flag
+                dispatch.claim(self.repo, self.state, plan, "a")
+                git(self.repo, "update-index", flag, "base.txt")
+                (self.repo / "base.txt").write_text("hidden change\n")
+                result = dispatch.settle(self.repo, self.state, plan, "a", "c")
+                self.assertEqual("rejected", result["status"], result)
+                self.assertIn("base.txt", result["reason"])
+                git(self.repo, "update-index", flag.replace("--", "--no-"), "base.txt")
+                git(self.repo, "checkout", "--", "base.txt")
+
+    def test_worktree_links_attributes_and_sparse_rules_are_controls(self) -> None:
+        tree = self.linked("feature", "-b", "feature")
+        gitdir = Path(git(tree, "rev-parse", "--absolute-git-dir").strip())
+        info = self.repo / ".git" / "info"
+        for target in (gitdir / "commondir", gitdir / "gitdir", info / "attributes",
+                       gitdir / "info" / "sparse-checkout"):  # fmt: skip
+            with self.subTest(target=target.name):
+                original = target.read_text() if target.exists() else None
+                plan = self.plan()
+                plan["task"] = target.name
+                dispatch.claim(tree, self.state, plan, "a")
+                target.parent.mkdir(exist_ok=True)
+                target.write_text((original or "") + "\n")
+                try:
+                    result = dispatch.settle(tree, self.state, plan, "a", "c")
+                finally:
+                    if original is None:
+                        target.unlink()
+                    else:
+                        target.write_text(original)
+                self.assertEqual("rejected", result["status"], result)
+                self.assertIn("Git control", result["reason"])
+
+    def test_executing_git_config_never_runs_before_validation(self) -> None:
+        marker = self.state.parent / "ran"
+        settings = {
+            "filter": ("filter.evil.clean", f"touch {marker}; cat"),
+            "fsmonitor": ("core.fsmonitor", f"touch {marker}; false"),
+        }
+        for name, (key, value) in settings.items():
+            with self.subTest(setting=name):
+                plan = self.plan()
+                plan["task"] = name
+                dispatch.claim(self.repo, self.state, plan, "a")
+                git(self.repo, "config", key, value)
+                (self.repo / ".gitattributes").write_text("* filter=evil\n")
+                (self.repo / "base.txt").write_text("touched\n")
+                result = dispatch.settle(self.repo, self.state, plan, "a", "c")
+                self.assertEqual("rejected", result["status"], result)
+                self.assertFalse(marker.exists(), "Git ran a child-set command")
+                git(self.repo, "config", "--unset", key)
+                (self.repo / ".gitattributes").unlink()
+                git(self.repo, "checkout", "--", "base.txt")
+
+    # Third review: replace refs, normalization and HEAD.
+    def test_a_replace_ref_on_head_does_not_hide_an_outside_change(self) -> None:
+        plan = self.plan()
+        dispatch.claim(self.repo, self.state, plan, "a")
+        head = git(self.repo, "rev-parse", "HEAD").strip()
+        (self.repo / "base.txt").write_text("hidden by a replacement\n")
+        git(self.repo, "add", "base.txt")
+        tree = git(self.repo, "write-tree").strip()
+        fake = git(self.repo, "commit-tree", tree, "-m", "fake").strip()
+        git(self.repo, "replace", head, fake)
+        self.addCleanup(git, self.repo, "replace", "-d", head)
+        result = dispatch.settle(self.repo, self.state, plan, "a", "c")
+        self.assertEqual("rejected", result["status"], result)
+
+    def test_global_normalization_does_not_hide_a_byte_change(self) -> None:
+        plan = self.plan()
+        dispatch.claim(self.repo, self.state, plan, "a")
+        settings = self.state.parent / "global.gitconfig"
+        settings.write_text("[core]\n\tautocrlf = true\n")
+        (self.repo / "base.txt").write_bytes(b"base\r\n")  # bytes differ, text equal
+        with mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": str(settings)}):
+            result = dispatch.settle(self.repo, self.state, plan, "a", "c")
+        self.assertEqual("rejected", result["status"], result)
+        self.assertIn("base.txt", result["reason"])
+
+    def test_reattaching_head_at_the_same_commit_is_refused(self) -> None:
+        plan = self.plan()
+        dispatch.claim(self.repo, self.state, plan, "a")
+        git(self.repo, "branch", "other")
+        git(self.repo, "symbolic-ref", "HEAD", "refs/heads/other")
+        result = dispatch.settle(self.repo, self.state, plan, "a", "c")
+        self.assertEqual("rejected", result["status"], result)
+
+    def test_a_configured_filter_driver_claims_nothing(self) -> None:
+        git(self.repo, "config", "filter.lfs.process", "git-lfs filter-process")
+        with self.assertRaisesRegex(dispatch.PlanError, "filter"):
+            dispatch.claim(self.repo, self.state, self.plan(), "a")
+
+    def test_integration_checks_cannot_change_any_path_or_control(self) -> None:
+        for name, script in (("path", "echo x > stray.txt"),
+                             ("control", "echo y >> .git/info/exclude")):  # fmt: skip
+            with self.subTest(change=name):
+                plan = self.plan()
+                plan["task"] = name
+                plan["integration_checks"] = [["sh", "-c", script]]
+                for uid in ("a", "b"):
+                    dispatch.claim(self.repo, self.state, plan, uid)
+                    (self.repo / f"{uid}.txt").write_text(uid)
+                    dispatch.settle(self.repo, self.state, plan, uid, "c-" + uid)
+                report = dispatch.integrate_native(self.repo, self.state, plan)
+                self.assertEqual("failed", report["status"], report)
+                for leftover in ("a.txt", "b.txt", "stray.txt"):
+                    (self.repo / leftover).unlink(missing_ok=True)
 
 
 class RunLifetimeTests(unittest.TestCase):

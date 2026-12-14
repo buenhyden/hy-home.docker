@@ -1,13 +1,13 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.75.0
+version: 0.76.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-12-11'
+updated: '2026-12-14'
 layer: specs
 artifact_id: 'SPEC-0276-PLAN-0001'
 parent_ids:
@@ -136,6 +136,7 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W70 | A03-NATIVE (6.1.0): task question ledger and gateway, Antigravity provider, adapter and projections | W69 | TSK-0061 | `01.tasks/tsk-0061-a03-native-610.md`, `.agents/**`, `scripts/lib/hooks/**`, `scripts/hooks/agent-event-hook.sh`, `scripts/lib/agent_governance/**`, `scripts/operations/provider_surface_renderer.py`, `tests/lib/hooks/**`, `tests/validation/` governance tests, `.claude/settings.json`, approval boundaries | AC-0071 | C-71 |
 | W71 | A04-MEMORY-SESSIONS (6.1.0): store gates, capture identity and retention, Antigravity envelope, source pins, Wiki store isolation, state control | W70 | TSK-0062 | `01.tasks/tsk-0062-a04-memory-sessions-610.md`, `scripts/lib/ops/**`, `scripts/lib/hooks/**`, `scripts/operations/{task_forecast,work_dispatch,session_analysis}.py`, `scripts/validation/check-wiki-consumer.py`, `infra/07-workflow/airflow/Dockerfile.dockerignore`, tests, maintenance guides, environment constraints | AC-0072 | C-72 |
 | W72 | A04A-MEMORY-LAYOUT (6.1.0): contract and profile, resolver, generation fence, migration tool, live move | W71 | TSK-0063 | `01.tasks/tsk-0063-a04a-memory-layout-610.md`, `.agents/config/**`, `scripts/lib/ops/**`, `scripts/lib/hooks/session_capture.py`, `scripts/operations/{agent_memory,session_analysis,task_forecast,work_dispatch,observe,memory_layout_migrate}.py`, tests, maintenance guides, ownership register | AC-0073 | C-73 |
+| W73 | A05-PARALLEL-ROLES (6.1.0): native generation binding, provider, settle envelope, RL01-RL03 role assignment | W72 | TSK-0064 | `01.tasks/tsk-0064-a05-parallel-roles-610.md`, `scripts/operations/work_dispatch.py`, `tests/validation/test_work_dispatch.py`, `docs/00.workspace/06.maintenance/task-execution.md`, `.agents/roles/{workflow-supervisor,hook-developer,code-reviewer}.md` and their rendered projections | AC-0074 | C-74 |
 
 ##### Dependency Edges
 

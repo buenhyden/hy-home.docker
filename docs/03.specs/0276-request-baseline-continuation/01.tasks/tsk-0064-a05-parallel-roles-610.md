@@ -1,0 +1,147 @@
+---
+title: "A05 Parallel Roles Task for Package 6.1.0"
+version: "0.4.0"
+type: "sdlc/task"
+status: "draft"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-14"
+layer: "specs"
+artifact_id: "SPEC-0276-TSK-0064"
+parent_ids:
+- "SPEC-0276-PLAN-0001"
+created: "2026-12-14"
+---
+
+# A05 Parallel Roles Task for Package 6.1.0
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Own AC-0074 and W73 in the [Spec](../spec.md) and [Plan](../plan.md): step 7 of 16 (`docker/A05-PARALLEL-ROLES`) of package 6.1.0. It binds the existing native claim, settle and integrate to the A04A workspace identity and generation, names the parent provider of a native unit, extends the settle record, and assigns the RL01-RL03 responsibilities to existing roles.
+
+##### Inputs and Authority
+
+The package's A05 prompt, designs D05 and D16, the Antigravity provider contract and capability research; A03 (#1680) Antigravity provider and rendered roles; A04/A04A (#1682, #1689, #1690) store gates, layout resolver and the live identity (active, generation 1, contract 2.0.0). The real `.workspace-memory` stores were not opened or changed.
+
+#### Execution Log
+
+##### Work Performed
+
+###### Generation binding
+
+`scripts/operations/work_dispatch.py`: `claim` admits the identity of the main checkout's `.workspace-memory` (found through the Git common directory, so a linked worktree under `.worktrees/` reaches the same root, with no per-branch store or second epoch) and records `workspace_id` and `generation` in the claim record and envelope. `settle` and `integrate` admit that recorded pair again before they change state: `fenced` refuses with `WRITE_FENCED`, `maintenance` with `STATE_DISALLOWED`, a newer generation with `WRITE_FENCED`, a changed workspace with `WORKSPACE_MISMATCH`; a refused settle leaves the unit running. A set `HY_HOME_VERIFY_TOKEN` is refused with `VERIFY_TOKEN_NOT_DELEGABLE` and never enters an envelope. The test for the linked worktree also exposed a defect: the claim snapshot read `.git/config` and `.git/hooks` below the work tree, which fails where `.git` is a file; it now reads them from the common directory.
+
+###### Provider
+
+A native unit must name `native.provider` in `claude`, `codex` or `antigravity` (the Provider Registry ids, kept equal by a test), one per plan. It is required, not defaulted: per D05 a child always runs under the parent's own provider session, and the dispatcher cannot observe which session calls it, so a default would record an unobserved fact. A top-level `provider` unit stays refused; an ordinary shell command such as a quality tool is still accepted.
+
+###### Settle envelope
+
+`settle --outcome completed|failed|cancelled` (default `completed`) records the provider, the child id the provider reported, claim and settle times, an output digest over the settled paths' digests and the checks applied. A failed or cancelled child settles to `failed` or `cancelled`, frees its leases and is never integrated; stale lease, moved HEAD and ownership refusals are unchanged. `integrate` refuses a plan it already integrated successfully and carries provider and digest per unit.
+
+###### Documentation and roles
+
+`docs/00.workspace/06.maintenance/task-execution.md` 1.2.0 now states that the forecast and dispatch lease stores run the purpose check, that native claim records are bound by the admission, the resolver store locations, the envelope and refusal codes, and that Antigravity has an adapter and rendered roles while its native parallel runtime is `NOT_RUN`. RL01 workspace-memory-curator is assigned to `workflow-supervisor` (2.1.0), RL02 provider-runtime-maintainer to `hook-developer` (2.1.0) and RL03 delivery-reviewer to `code-reviewer` (2.2.0); no role was added. `provider_surface_renderer.py --write` re-rendered the three roles for all three providers; the 14 Antigravity `.agents/agents/*.md` carry only `name`, `description`, `tools` and `model: "inherit"`.
+
+###### Security review fixes
+
+A security review of the first dispatch commit found three issues, fixed with counterexample tests that fail on that commit. Git directory: `claim` records the absolute Git and common directories and the `.git` entry in the claim record outside the work tree; `settle` and `integrate` run Git with explicit `--git-dir`/`--work-tree` from it, derive the memory root from the recorded common directory, and reject a changed `.git` pointer; `config.worktree` and the common `info/exclude` are digested control files. Outcome: the lease, HEAD, ownership, link and pointer checks run for every reported outcome, a violation settles to `rejected` with a `violations` field and a non-zero exit, and `verification` lists only checks that passed. Digest: a settled sibling's paths are exempt only while they match its recorded digest, settle compares again after its checks, and `integrate` recomputes every succeeded digest before and after its checks and fails on a mismatch.
+
+A second review found three more issues, fixed with counterexample tests. Index flags: changes are computed against HEAD with a private index read outside the repository, each path's real index entry and flag is part of its digest, and the worktree's `commondir` and `gitdir` and the common `info/attributes` and `info/sparse-checkout` are control files. Executing config: settle and integrate compare the control files with the claim snapshot before running any Git command and again after it, Git runs with `core.fsmonitor=false` and `core.hooksPath=/dev/null`, and filter drivers and includes are refused, also at claim. Gate parity: one integration gate runs before and after the checks and fails on any path or control change between them. A native child runs as the same user as the parent, so these checks protect the integrity of the verdict, not a privilege boundary.
+
+A third and final hardening round: verdict Git runs without system or global config, with `core.attributesFile=/dev/null`, `core.autocrlf=false` and without replace objects; HEAD is recorded with its tree id; every tracked path is also compared by its raw bytes; the per-worktree `HEAD` and `info/sparse-checkout` (the latter previously read from the common directory by mistake) are control files. A deliberately adversarial same-user child is out of scope, since it could also rewrite the claim records under the user's state directory; the checks catch accidental or careless out-of-scope writes.
+
+##### Blockers and Decisions
+
+- Antigravity native parallel (one parent, two overlapping children, parent integration) needs the owner's subscription session and is `NOT_RUN`. Owner-run procedure: in one Antigravity parent session on this branch's worktree, write a two-unit native plan (`provider: antigravity`, disjoint `owned_paths`), run `work_dispatch.py claim` for both units, start both children with `invoke_subagent` passing each envelope, observe both running at once in the native UI or session, `settle` each with the conversation id `invoke_subagent` returned, run `integrate`, and record the times, child ids and report; then delete the plan and the run records.
+- No question was asked in this change.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0074 | W73 | automated | Synthetic repositories and identities | unittest | `unittest tests.validation.test_work_dispatch.NativeGenerationTests` before the change | 1 | FAIL | RED: 10 of 10 tests failed or errored on the earlier code (8 failures, 5 errors across subtests), including the linked-worktree claim crash | true | - |
+| E02 | AC-0074 | W73 | automated | Same | unittest | `unittest tests.validation.test_work_dispatch` (57) | 0 | PASS | GREEN: generation binding, fenced and maintenance refusal, linked worktree, token refusal, provider, outcome, digest and repeat integration | true | - |
+| E03 | AC-0074 | W73 | automated | Branch `feat/a05-parallel-roles` | ruff, unittest, script manifest, agent governance contract, renderer | `ruff format --check`, `ruff check` on changed Python; every `tests/lib/ops` and `tests/lib/hooks` module, `test_agent_governance_ci_routing`, `test_validator_entrypoints`, `test_surface_ownership`; `check-script-manifest.py`; `check-agent-governance-contract.py`; `provider_surface_renderer.py --check` | 0 | PASS | Formatting and lint clean; 1251 tests OK (1 skip); manifest PASS; contract 0 failures; renderer drift 0 | true | - |
+| E04 | AC-0074 | W73 | review | Rendered `.agents/agents/*.md` | renderer output | inspection of frontmatter keys | 0 | PASS | 14 files with `name`, `description`, `tools`, `model: "inherit"` only; no `kind`, `max_turns` or `timeout_mins` | true | - |
+| E06 | AC-0074 | W73 | automated | Synthetic repositories, linked worktrees and settled results | unittest | `unittest tests.validation.test_work_dispatch` (7 security counterexamples) before the fix | 1 | FAIL | RED: rewritten `.git` pointer, `config.worktree`, `info/exclude`, a violation hidden by a failed or cancelled outcome (exit 0), a sibling result rewritten after its settle, a result rewritten before integrate and a check that rewrote a result were all accepted (8 failures, 1 error) | true | - |
+| E07 | AC-0074 | W73 | automated | Same | unittest, ruff, script manifest, agent governance contract, renderer, document metadata, markdownlint | `unittest tests.validation.test_work_dispatch` (64); every `tests/lib/ops` and `tests/lib/hooks` module, `test_agent_governance_ci_routing`, `test_validator_entrypoints`, `test_surface_ownership`; `ruff format --check`, `ruff check`; `check-script-manifest.py`; `check-agent-governance-contract.py`; `provider_surface_renderer.py --check`; `check-document-metadata.py --mode check-changed --base-ref origin/main`; `markdownlint-cli2` on changed docs | 0 | PASS | GREEN: 1258 tests OK (1 skip), lint clean, manifest PASS, contract 0 failures, renderer drift 0, 0 metadata violations, 0 markdownlint errors; Git runs through the recorded directories (a claim record without them is refused) and the pointer, worktree config and exclude are control files; every check runs for every outcome with `violations` and only passed checks in `verification`; digests are rechecked in settle and before and after integration checks | true | - |
+| E08 | AC-0074 | W73 | automated | Synthetic repositories and linked worktrees | unittest | `unittest tests.validation.test_work_dispatch` (5 second-review counterexamples) before the fix | 1 | FAIL | RED: 10 of 11 subtests failed: assume-unchanged and skip-worktree hid an outside change; `commondir`, `gitdir`, `info/attributes` and `info/sparse-checkout` changes were accepted; a child-set `core.fsmonitor` command ran during settle; a configured filter driver was claimed; an integration check writing an unsettled path or `info/exclude` passed. The filter-driver settle subtest did not trigger on the earlier code, so the fsmonitor subtest carries that RED | true | - |
+| E09 | AC-0074 | W73 | automated | Same | unittest, ruff, script manifest, agent governance contract, renderer, document metadata, markdownlint | as E07, with `test_work_dispatch` (69) | 0 | PASS | GREEN: 1263 tests OK (1 skip), lint clean, manifest PASS, contract 0 failures, renderer drift 0, 0 metadata violations, 0 markdownlint errors; control files compared before any Git command and again after it; Git with fsmonitor and hooks off, filter and include config refused; changes against a private index read from HEAD with real index entries and flags in each path's digest; one integration gate before and after the checks | true | - |
+| E10 | AC-0074 | W73 | automated | Synthetic repositories and linked worktrees | unittest | `unittest tests.validation.test_work_dispatch` (3 third-review counterexamples and the per-worktree sparse-checkout case) before the fix | 1 | FAIL | RED: 4 failures: a replace ref on HEAD hid an outside change; a global `core.autocrlf` hid a byte change; re-attaching HEAD to another branch at the same commit was accepted; the per-worktree `info/sparse-checkout` was not a control file | true | - |
+| E11 | AC-0074 | W73 | automated | Same | unittest, ruff, script manifest, agent governance contract, renderer, document metadata, markdownlint | as E07, with `test_work_dispatch` (72) | 0 | PASS | GREEN: 1266 tests OK (1 skip), lint clean, manifest PASS, contract 0 failures, renderer drift 0, 0 metadata violations, 0 markdownlint errors; verdict Git runs without system or global config, attributes file, line-ending conversion or replace objects; HEAD recorded with its tree id; tracked paths compared by raw bytes; per-worktree `HEAD` and `info/sparse-checkout` are control files. A snapshot of this worktree takes 0.84 s and about 345 KiB of claim record | true | - |
+| E05 | AC-0074 | W73 | observation | Owner subscription session | Antigravity parent `invoke_subagent` | owner-run procedure under Blockers and Decisions | - | NOT_RUN | Needs the owner's Antigravity session; static role files are not this observation | true | - |
+
+##### Resolution Links
+
+None.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0074 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11 | #remaining-conditions | - | @buenhyden | - |
+
+##### Remaining Conditions
+
+- Owner-run Antigravity native parallel observation (E05).
+- Owner acceptance.
+
+#### Handoff
+
+##### Promotion Receipt
+
+None: no runtime state changed.
+
+##### Next Owner
+
+Owner observation of E05 and acceptance of AC-0074, then A06-HOOKS.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.
