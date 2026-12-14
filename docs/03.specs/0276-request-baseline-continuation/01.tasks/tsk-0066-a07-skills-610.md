@@ -1,0 +1,173 @@
+---
+title: "A07 Skills Task for Package 6.1.0"
+version: "0.1.0"
+type: "sdlc/task"
+status: "draft"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-15"
+layer: "specs"
+artifact_id: "SPEC-0276-TSK-0066"
+parent_ids:
+- "SPEC-0276-PLAN-0001"
+created: "2026-12-15"
+---
+
+# A07 Skills Task for Package 6.1.0
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Own AC-0076 and W75 in the [Spec](../spec.md) and [Plan](../plan.md): step 9 of 16 (`docker/A07-SKILLS`) of package 6.1.0. It audits the 24 canonical skills against their references, controls and projections, lands SK01-SK08 in the existing owners, makes each extended skill route its near miss, and states the Antigravity skill discovery boundary.
+
+##### Inputs and Authority
+
+The package's A07 prompt (sections 4-6), design D06, the skills-and-roles blueprint, the Antigravity capability research and provider contract; A03 (#1680), A05 (#1691) and A06 (#1692). Skill-authoring guidance read and applied: the official `skill-creator` plugin at `~/.claude/plugins/cache/claude-plugins-official/skill-creator/c976f697a0dd/skills/skill-creator/SKILL.md` (newest of eleven cached copies by mtime, 2026-12-12; all are 33168 bytes) and the ECC command `~/.claude/plugins/cache/ecc/ecc/2.2.1/commands/skill-create.md`. The alias `anthropic-skills:skill-creator` itself was not found in this installation, so no run of that named skill is claimed. Applied from them: the description is the selection mechanism and carries both the use and the near miss; near-miss queries must share keywords with the skill; extend an existing skill before writing a new one; a kebab-case name equal to its folder. Not applied: the advice to make descriptions "pushy", because this repository keeps skills explicit-only and Antigravity selects by relevance, so an exclusion matters more than reach; the `evals/evals.json` harness, because evaluation evidence under `.agents/evaluations/` needs a Stage 99 profile first.
+
+#### Execution Log
+
+##### Work Performed
+
+###### Audit of the 24 skills
+
+Every skill has `SKILL.md` and `agents/openai.yaml` (`allow_implicit_invocation: false`), a matching `.claude/skills/<id>/SKILL.md` (renderer drift 0), the twelve template headings, no unreferenced local resource and no dead Markdown link. No skill presents a Claude tool list as a read-only security limit: the Claude projection carries only `name`, `description` and `disable-model-invocation`. No two skills share the same input, result and owner, so nothing was merged.
+
+| Skill | Owner role | Local resources | Finding | Action |
+| --- | --- | --- | --- | --- |
+| adr-writing | doc-writer | - | ok | none |
+| change-review-execution | code-reviewer | - | ok | none |
+| ci-cd-patterns | ci-cd-engineer | - | ok | none |
+| code-review-dimensions | code-reviewer | - | ok | none |
+| compose-stack-agent | infra-implementer | - | When Not to Use was "None"; no near miss in description | SK07 |
+| container-threat-modeling | security-auditor | - | ok | none |
+| deployment-pipeline-design | ci-cd-engineer | - | ok | none |
+| docker-compose-patterns | infra-implementer | - | no near miss in description | SK07 |
+| e2e-testing | qa-engineer | - | ok | none |
+| execution-plan-agent | workflow-supervisor | - | no question budget or same-request handoff step | SK01 |
+| incident-response | incident-responder | - | ok | none |
+| infra-cross-validate | iac-reviewer | - | ok | none |
+| infra-validate | infra-implementer | `scripts/static-checks.sh` | no scoped job selection step | SK03 |
+| knowledge-map-agent | doc-writer | - | no memory review step | SK02 |
+| ops-runbook-agent | doc-writer | - | no external integration boundary | SK05 |
+| policy-gate-agent | rules-engineer | `assets/verdict.md`, `references/reading-the-gate-dag.md` | ok | none |
+| provider-model-evaluation | eval-engineer | `assets/disposition.md`, `references/source-discipline.md` | ok | none |
+| requirements-to-design-agent | rules-engineer | - | ok | none |
+| security-audit | security-auditor | `assets/findings.md`, `references/analysis-axes.md` | ok | none |
+| stateful-recovery-contract-review | iac-reviewer | `assets/verdict.md`, `references/recovery-contract.md` | no Wiki boundary | SK05 |
+| style-validation | qa-engineer | `scripts/classify-changed-files.sh` | ok | none |
+| task-breakdown-agent | workflow-supervisor | - | ok | none |
+| test-authoring | qa-engineer | - | ok | none |
+| workspace-audit-revalidation | eval-engineer | - | When Not to Use was "None"; no owner or cutover step | SK04, SK08 |
+
+Contract gap: a skill could name a repository script (`scripts/...`) that does not exist and still pass, because the resource scan only checks the skill's own package. `validate_skill_script_references` in `scripts/lib/agent_governance/agent_governance_contract.py` now reports `AGC-SKILL-REFERENCE-MISSING` from the repository check; it is kept out of the canonical-home scan the renderer reuses on partial fixtures. Nineteen of the 24 descriptions still carry no near miss; they were not rewritten here because their triggers did not change.
+
+###### SK01-SK08 in existing owners
+
+- SK01 `execution-plan-agent` 1.6.0: question count from `question_ledger status`, structured questions only, one task budget shared by parent, children, resume, provider and worktree, a refused or spent question held under `unresolved_questions` without free-text fallback, same-request worktree handoff through `question_ledger task` and a new brief revision, delegation through `work_dispatch.py claim` to a role in `.agents/roles/`.
+- SK02 `knowledge-map-agent` 2.3.0: read-only store check first (`session_analysis.py status`, `agent_memory.py capacity status`), stop on a purpose, workspace, hot-journal or generation refusal, decide each candidate, promote only through the outbox, never reassign a Wiki database.
+- SK03 `infra-validate` 1.8.0: select jobs with `run-ci-gate.py --profile changed --explain` for the exact candidate, no product suite for a documentation-only change, queue/setup/check/post kept apart, a skipped required check stays `NOT_RUN`.
+- SK04 and SK08 `workspace-audit-revalidation` 1.4.0: owner reconciliation with inbound links in the same change, and final cutover readiness that reports each unmet condition with owner and resume condition; it does not execute the cutover.
+- SK05 `ops-runbook-agent` 1.5.0 and `stateful-recovery-contract-review` 1.4.0: the runbook skill owns the resource, consumer-contract and operator-acceptance boundary; the recovery review owns restore, discard and fence risk only. The Docker Wiki branch is `NOT_SELECTED` by the owner (Q11, recorded in TSK-0055), so no Wiki runbook or acceptance is written and nothing is a mock `PASS`. No `external-consumer-contract` skill exists or is required.
+- SK07 `docker-compose-patterns` 1.4.0 and `compose-stack-agent` 1.4.0: review limited to the selected service closure, earlier runtime observations kept at their scope, newer pin differences reported apart; the two skills route to each other as near misses.
+- SK06 (portable project intake) belongs to the template repository and has no Docker owner here. No new skill was created.
+
+###### Antigravity
+
+`.agents/providers/antigravity/provider.md` 1.2.0 gains a Skills control: native discovery of `.agents/skills/<skill_id>/SKILL.md` at the default depth of one, so no `.agents/skills.json` manifest; relevance selection versus slash invocation; no native explicit-only switch, so no Claude or Codex key is copied (the contract admits only `name`, `description` and `metadata`); delegation through `work_dispatch.py claim` to a projected role; personal and CLI-only skill folders. Read-only look at this host: `~/.gemini/config/skills/` holds `orca-linear` and `orchestration` (links into the user's own `~/.agents/skills`), which do not collide with any of the 24 names; `~/.gemini/skills` and `~/.gemini/antigravity-cli/skills` do not exist. The owner procedure for one correct selection and one near-miss non-selection is written in the adapter's Limitations.
+
+##### Blockers and Decisions
+
+- Native Antigravity discovery, one correct selection and one near-miss non-selection are `NOT_RUN`: they need the owner's Antigravity session (E09).
+- Codex native discovery is deferred while its subscription is ended (E10).
+- The lasting evaluations are the two tests in `AgentGovernanceStructuralBoundaryTests` and the `AGC-SKILL-REFERENCE-MISSING` contract rule; `.agents/evaluations/` gained no file because evidence there needs a registered Stage 99 profile, which is outside this change.
+- The description-only selection run (E08) used one native Claude child of this session; it proves routing by description text only, not provider auto-selection.
+- `tests/lib/agent_governance/` does not exist; the governance contract tests live in `tests/validation/test_agent_governance_ci_routing.py`.
+- No question was asked in this change.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0076 | W75 | automated | HEAD sources with the new tests | unittest | `AgentGovernanceStructuralBoundaryTests` on a `git archive HEAD` copy | 1 | FAIL | RED: no `validate_skill_script_references`; near-miss test fails for every extended skill (no `Do NOT`, `None` exclusion, missing owner link) | true | - |
+| E02 | AC-0076 | W75 | automated | Branch `feat/a07-skills` | unittest | `AgentGovernanceStructuralBoundaryTests` | 0 | PASS | GREEN: 5 tests OK | true | - |
+| E03 | AC-0076 | W75 | automated | Same, one temporary dead path in `compose-stack-agent` | agent governance contract | `check-agent-governance-contract.py` with the probe line appended | 1 | PASS | Expected refusal: `AGC-SKILL-REFERENCE-MISSING ... path=scripts/validation/no-such-check.sh`; the restored file passes (E05) | true | - |
+| E04 | AC-0076 | W75 | automated | Same | unittest | `test_agent_governance_ci_routing`, `test_validator_entrypoints`, `test_surface_ownership`, `test_ci_gate_plan`, `test_template_definition`, `test_links` | 0 | PASS | 439 tests OK | true | - |
+| E05 | AC-0076 | W75 | automated | Same | ruff, manifest, contract, renderer | `ruff format --check`, `ruff check` on changed Python; `check-script-manifest.py`; `check-agent-governance-contract.py`; `provider_surface_renderer.py --check` | 0 | PASS | Clean; contract 0 failures; renderer drift 0 | true | - |
+| E06 | AC-0076 | W75 | automated | Changed documents | document metadata, markdownlint | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `markdownlint-cli2` on changed docs | 0 | PASS | 0 violations | true | - |
+| E07 | AC-0076 | W75 | review | 24 skill packages and projections | one-off read-only audit script in the session scratchpad, outside the repository | name, description, headings, local resources, links, `scripts/` tokens, projection description | 0 | PASS | Audit table above; no dead reference, no projection drift | true | - |
+| E08 | AC-0076 | W75 | observation | The 24 descriptions only | one native Claude child of this session | nine requests: normal, near miss and Wiki refusal | 0 | PASS | R1 execution-plan-agent, R2 task-breakdown-agent, R3 knowledge-map-agent, R4 NONE, R5 NONE, R6 docker-compose-patterns, R7 NONE, R8 workspace-audit-revalidation, R9 NONE; all as expected | false | - |
+| E09 | AC-0076 | W75 | observation | Owner subscription session | Antigravity | skill list with path and SHA-256, one selection, one near-miss non-selection | - | NOT_RUN | Needs the owner's Antigravity session; procedure in the adapter | true | - |
+| E10 | AC-0076 | W75 | observation | Codex session | Codex | `.agents/skills` discovery of the changed skills | - | NOT_RUN | Deferred while the Codex subscription is ended | true | - |
+
+##### Resolution Links
+
+None.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0076 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10 | #remaining-conditions | - | @buenhyden | - |
+
+##### Remaining Conditions
+
+- Owner-run Antigravity skill discovery and selection (E09); Codex discovery when its subscription resumes (E10).
+- Owner acceptance.
+
+#### Handoff
+
+##### Promotion Receipt
+
+None: no runtime state changed.
+
+##### Next Owner
+
+Owner observation of E09-E10 and acceptance of AC-0076, then A08-QUALITY-GIT. Pending for A08: the nineteen skill descriptions without a near miss, if a later trigger change touches them.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.
