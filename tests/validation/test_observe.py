@@ -489,6 +489,57 @@ class ObserveTests(unittest.TestCase):
         state = observe.report(empty, SINCE, UNTIL, journal=self.journal)["forecast"]
         self.assertEqual((0, True), (state["completed_total"], state["cold_start"]))
 
+    # Review fixes: exact provider labels and malformed recorded JSON.
+    def test_a_crafted_native_provider_name_is_never_echoed(self) -> None:
+        native = self.directory.parent / "native-runs"
+        run = native / "native-0123456789abcdee"
+        run.mkdir(parents=True)
+        (run / "report.json").write_text(json.dumps({
+            "task": "SPEC-0276-TSK-0069", "status": "succeeded",
+            "units": [{"id": "a", "status": "succeeded", "started": 1.0,
+                       "provider": {"name": "native:<script>"}},
+                      {"id": "b", "status": "succeeded", "started": 1.0,
+                       "provider": {"name": "native:anything"}}],
+        }))  # fmt: skip
+        result = observe.report(
+            self.directory, SINCE, UNTIL, journal=self.journal, native_runs=native
+        )
+        providers = result["dispatch"]["providers"]
+        self.assertEqual(2, providers["unrecognised"]["units"])
+        self.assertNotIn("<script>", json.dumps(result))
+        self.assertNotIn("native:anything", json.dumps(result))
+
+    def test_malformed_segments_or_phases_are_failures_not_an_abort(self) -> None:
+        store = memory_layout.path(self.directory, "forecast")
+        connection = sqlite3.connect(store)
+        for task, segments, phases in (
+            ("M1", "{not json", "{not json"),
+            ("M2", '{"a": 1}', "[1, 2]"),
+            ("M3", "[1, 2]", '{"check": "slow", "setup": null}'),
+        ):
+            connection.execute(
+                "INSERT INTO forecasts (task_ref, revision, task_type, unit,"
+                " time_basis, p30, p50, p80, forecasted_at) VALUES"
+                " (?, 1, 'gate-run', 'minutes', 'elapsed', 1, 2, 3, ?)",
+                (task, at(hours=-4)),
+            )
+            connection.execute(
+                "INSERT INTO outcomes (task_ref, status, started_at, finished_at,"
+                " observed_at, forecast_revision, segments, phases)"
+                " VALUES (?, 'completed', ?, ?, ?, 1, ?, ?)",
+                (task, at(hours=-3), at(hours=-2), at(hours=-1), segments, phases),
+            )
+        connection.commit()
+        connection.close()
+        result = self.report()
+        malformed = [
+            f for f in result["failures"]
+            if f["source"] == "forecast" and "malformed" in f["item"]
+        ]  # fmt: skip
+        self.assertEqual(6, sum(f["count"] for f in malformed))
+        self.assertEqual(0, result["forecast"]["resumed_outcomes"])
+        self.assertEqual([], result["improvement_candidates"])
+
 
 if __name__ == "__main__":
     unittest.main()

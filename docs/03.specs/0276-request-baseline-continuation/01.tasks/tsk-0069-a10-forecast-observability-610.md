@@ -1,6 +1,6 @@
 ---
 title: "A10 Forecast and Observability Task for Package 6.1.0"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -92,6 +92,14 @@ With one slot the P50 exceeds the serial sum of unit P50s because the unit distr
 - Observe report: `improvement_candidates` with `gate-over-selection` for task types whose `check` phase exceeds half the phase time in at least 3 completed tasks; `review: human`, `promoted: false`, not stored.
 - No rule, skill or policy is changed or promoted automatically; candidate expiry and source expiry are unchanged.
 
+###### Review fix (PR #1695 held)
+
+The security review of `327215ef1`..`d478571e1` found three issues, fixed in place:
+
+- `observe.py` echoed any provider name starting with `native:`. The label is now one of an exact set (`claude`, `codex`, `native` and `native:` plus each shared provider id); any other name is counted as `unrecognised` and never echoed.
+- A malformed `segments` or `phases` column (invalid JSON, a wrong type, a non-object segment or a non-numeric phase value) raised out of the report. One helper parses both with `ValueError`/`TypeError` caught and the type checked; a malformed row is skipped and recorded as a `forecast` failure, and the report completes.
+- The `missing-skill` candidate key comes from prompt text but was stored as metadata. It now passes `content=True`, so `pattern_expires_at` follows the source events and the pattern is cleared after the 30-day content limit.
+
 ##### Blockers and Decisions
 
 - `store_identity.TABLES` (outside this request's allowed paths) fixes the forecast tables to `forecasts` and `outcomes`, so resumed attempts are kept as a JSON column of the one outcome instead of a new table.
@@ -117,6 +125,9 @@ With one slot the P50 exceeds the serial sum of unit P50s because the unit distr
 | E10 | AC-0079 | W78 | observation | This task's WBS | `task_forecast.py plan` | `plan wbs.json --concurrency 1` and `--concurrency 3` | 0 | PASS | see the worked example; not recorded in the live store | true | - |
 | E11 | AC-0079 | W78 | observation | Antigravity native parent and child | owner session | native dispatch under `provider=antigravity` and its report | - | NOT_RUN | Owner session; only fixture tests cover the label | true | - |
 | E12 | AC-0079 | W78 | observation | This change's PR | GitHub Actions | hosted candidate selection and aggregate | - | NOT_RUN | Observed only once the PR runs | true | - |
+| E13 | AC-0079 | W78 | automated | Review counterexample tests on `d478571e1` | unittest, repository `.venv` | `tests.validation.test_observe`, `tests.validation.test_session_analysis` | 1 | FAIL | RED: 2 errors (`native:<script>` echoed, no `unrecognised` label; `JSONDecodeError` aborted the report) and 1 failure (`missing-skill` had no `pattern_expires_at`) | true | - |
+| E14 | AC-0079 | W78 | automated | Review fix on `feat/a10-forecast-observability` | unittest, repository `.venv` | `tests.validation.test_observe`, `tests.validation.test_session_analysis` | 0 | PASS | GREEN: 72 tests OK | true | E13 |
+| E15 | AC-0079 | W78 | automated | Review fix | unittest, repository `.venv`; ruff; manifest; governance contract; metadata; markdownlint | the E05-E08 commands again | 0 | PASS | 1310 tests OK (1 skipped) under the `.venv`; ruff clean; manifest and contract 0 failures; metadata and markdownlint 0 violations | true | - |
 
 ##### Resolution Links
 
@@ -128,7 +139,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0079 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12 | #remaining-conditions | - | @buenhyden | - |
+| AC-0079 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

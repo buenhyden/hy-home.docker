@@ -40,6 +40,10 @@ from scripts.operations.agent_memory import MemoryStoreError  # noqa: E402
 # C03: CLI provider workers are retired; their run reports stay readable
 # until the dispatch runs expire.
 LEGACY_CLI_PROVIDERS = ("claude", "codex")
+# The only provider labels the report echoes; any other name is unrecognised.
+KNOWN_PROVIDERS = frozenset(
+    {*LEGACY_CLI_PROVIDERS, "native", *(f"native:{p}" for p in task_forecast.PROVIDERS)}
+)
 RUNBOOK = "RUN-0021"
 # unit -> (journal scope, owner, next step); each runs at least once a day.
 WATCHED = {
@@ -86,6 +90,26 @@ OWN_TABLES = {
 # least analysis.REPEAT_MIN completed tasks becomes a review candidate.
 CHECK_SHARE = 0.5
 SAFE_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,63}")
+
+
+def _recorded(text, kind: type):
+    """A forecast row's JSON column as `kind` (list of objects or object of
+    numbers), {} or [] when absent, or None when malformed."""
+    if text is None:
+        return kind()
+    try:
+        value = json.loads(text)
+    except (ValueError, TypeError):
+        return None
+    if not isinstance(value, kind):
+        return None
+    if kind is list and not all(isinstance(item, dict) for item in value):
+        return None
+    if kind is dict and not all(
+        item is None or _number(item) is not None for item in value.values()
+    ):
+        return None
+    return value
 
 
 class StoreUnavailable(Exception):
@@ -412,6 +436,17 @@ def report(
         "forecast",
         "SELECT * FROM outcomes",
     )
+    # A malformed segments or phases column is a failure of that row only.
+    parsed = {}
+    for row in recorded:
+        segments = _recorded(column(row, "segments"), list)
+        phases = _recorded(column(row, "phases"), dict)
+        for name, value in (("segments", segments), ("phases", phases)):
+            if value is None:
+                fail("forecast", f"malformed {name} in an outcome", 1,
+                     "TSK-0089 forecast",
+                     "task_forecast.py score; inspect the outcome row")  # fmt: skip
+        parsed[row["task_ref"]] = (segments or [], phases or {})
     outcomes = [row for row in recorded if _in(row["observed_at"], low, high)]
     completed_total = sum(row["status"] == "completed" for row in recorded)
     result["forecast"] = {
@@ -426,7 +461,7 @@ def report(
         ),
         # Resumed attempts of one task are one outcome; they are counted here.
         "resumed_outcomes": sum(
-            len(json.loads(column(row, "segments") or "[]")) > 1 for row in outcomes
+            len(parsed[row["task_ref"]][0]) > 1 for row in outcomes
         ),
     }
     # Review-only candidates from recorded phases: never promoted from here.
@@ -439,10 +474,7 @@ def report(
         )
     }  # fmt: skip
     for row in recorded:
-        try:
-            phases = json.loads(column(row, "phases") or "{}")
-        except ValueError:
-            continue
+        phases = parsed[row["task_ref"]][1]
         total = sum(v for v in phases.values() if _number(v) is not None)
         kind = types.get((row["task_ref"], column(row, "forecast_revision")))
         if (
@@ -524,8 +556,7 @@ def report(
             if isinstance(provider, dict):
                 label = (
                     provider.get("name")
-                    if provider.get("name") in (*LEGACY_CLI_PROVIDERS, "native")
-                    or str(provider.get("name")).startswith("native:")
+                    if provider.get("name") in KNOWN_PROVIDERS
                     else "unrecognised"
                 )
                 seen = providers.setdefault(

@@ -415,6 +415,8 @@ def aggregate(batch: dict, failed: list[str]) -> list[dict]:
                     risk="The name may be a provider command or a typo.",
                     test_plan="Compare the invocation count over the next two"
                     " windows after any adopted change.",
+                    # The name is prompt text: it leaves with the content.
+                    content=True,
                 )
             )
     corrections = [

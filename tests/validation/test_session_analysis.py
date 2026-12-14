@@ -691,6 +691,17 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(["skill: deploy-everything"], [c["pattern"] for c in found])
         self.assertEqual(3, found[0]["frequency"])
         self.assertEqual("pending", found[0]["decision"])
+        # The name comes from prompt text: it leaves with the content.
+        self.assertIsNotNone(found[0]["pattern_expires_at"])
+        later = analysis.now() + dt.timedelta(days=capture.CONTENT_DAYS + 1)
+        store = analysis.connect(self.directory)
+        with mock.patch.object(analysis, "now", return_value=later):
+            analysis.expire(store)
+        pattern = store.execute(
+            "SELECT pattern FROM candidates WHERE rule='missing-skill'"
+        ).fetchone()
+        store.close()
+        self.assertIsNone(pattern[0] if pattern else None)
 
 
 def _foreign_store(path: Path) -> str:
