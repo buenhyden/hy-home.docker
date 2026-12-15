@@ -1,6 +1,6 @@
 ---
 title: "A12 Prepare Cutover Task for Package 6.1.0"
-version: "0.5.0"
+version: "0.6.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -280,7 +280,7 @@ The live-copy rehearsal (E53) copied `.workspace-memory` with the SQLite backup 
 | L-7 | Unconditional `ROLLBACK` masked the guard's error | `if connection.in_transaction:` in `agent_memory.py`, `session_capture.py` (3) and `session_analysis.py` (3) |
 | L-8 | Refreshed bytecode read as drift | `__pycache__` excluded from the owned-folder digest |
 
-A second rotation (N+1 -> N+2) is tested. The RED and GREEN outputs of E56/E57 were lost when the scratchpad was cleaned after the volume filled; the counts were recorded before that. The live-copy rehearsal was not rerun for round 2 (E60).
+A second rotation (N+1 -> N+2) is tested. The RED and GREEN outputs of E56/E57 were lost when the scratchpad was cleaned after the volume filled; the counts were recorded before that. The round-2 live-copy rehearsal ran on main `0335a5bcd` (E63, resolving E60): `rollback` restored every store byte for byte and left the identity `fenced` at generation 1 under the rotation owner, and `rotate-resume --generation 1` reopened it `active` with `check_store` clean for all six stores. `verify-only` failed on the copy for the relocation reason E53 run 1 found, and no row was rebound, so the activate path to generation 2 and the `BUSY` refusal were not rehearsed on this copy.
 
 #### Verification Evidence
 
@@ -350,6 +350,8 @@ A second rotation (N+1 -> N+2) is tested. The RED and GREEN outputs of E56/E57 w
 | E60 | AC-0081 | W80 | automated | Copy of the live `.workspace-memory` | `memory_layout_migrate.py` round 2 | rotation, rollback, `rotate-resume` | - | NOT_RUN | Not rerun for round 2; E53 covers round 1 | false | - |
 | E61 | AC-0081 | W80 | automated | Round-2 working tree | Python 3 (.venv) unittest, TMPDIR under `~/.cache/claude-a13-tmp` | every `tests/lib/ops` and `tests/lib/hooks` module with `test_memory_layout_migrate test_task_forecast test_work_dispatch test_observe test_session_analysis test_agent_memory_capacity test_surface_ownership test_script_manifest` | 1 | FAIL | 1370 tests. Run 1: 1 failure and 1 error (the failure was not captured and did not recur). Run 2: only `test_smtp_proof...dotdot_in_root` errors, because that test expects its temporary folder under `/tmp`; with the default TMPDIR `tests.lib.ops.test_smtp_proof` is OK, and the branch does not change it. Before the doc and B023 edits the same set ran 1370 OK on `/tmp` | true | - |
 | E62 | AC-0081 | W80 | automated | Round-2 commits `e3acd06ea`, default TMPDIR (`/tmp`, 5.7 GB free) | Python 3 (.venv) unittest | every `tests/lib/ops` and `tests/lib/hooks` module with `test_memory_layout_migrate test_task_forecast test_work_dispatch test_observe test_session_analysis test_agent_memory_capacity test_surface_ownership test_script_manifest` | 0 | PASS | 1370 tests OK, 1 skipped (247.6 s); `test_smtp_proof` passes with its temporary folder under `/tmp`, so E61 came from relocating TMPDIR | true | E61 |
+| E63 | AC-0081 | W80 | automated | Copy of the live `.workspace-memory` (SQLite backup API, read-only source) in `~/.cache/hy-home-rot2/ws`, main `0335a5bcd`; resolves E60 | `memory_layout_migrate.py` at `0335a5bcd`, .venv Python, TMPDIR in the copy folder | rotation, rollback, `rotate-resume` | 0 | PASS | Each step exited 0 and each refusal 2, as expected. `rotate-prepare` stopped at `CONFIRM_REQUIRED`, then fenced generation 1 and snapshotted six stores; `rotate-restamp` moved all six and the identity to generation 2, `fenced`; `verify-only` `VERIFY_MISMATCH` (`WORKSPACE_MISMATCH`: copied sessions events bind the live path, a relocation artifact, not rebound); `rollback` restored every store digest and left the identity `fenced` at generation 1 under the rotation owner (D16). After it `activate` `STATE_DISALLOWED`; `rotate-resume` without confirmation `CONFIRM_REQUIRED`, `--generation 2` `STALE_GENERATION`, `--generation 1` `active` generation 1 with `check_store` clean for all six stores, token and snapshots removed; a repeat `rotate-resume` `already`; `rollback` `MIGRATION_COMPLETE`; `activate` again `STATE_DISALLOWED`, nothing changed. Not rehearsed: activate to generation 2 (needs a passing `verify-only`) and `BUSY` (the lease and capacity APIs refuse the relocated runtime stores, `STORE_WORKSPACE_MISMATCH`); without pending work a second `rotate-prepare` stopped at `CONFIRM_REQUIRED` and wrote nothing. Live `identity.json` sha256 `7df25a66…bd73` before and after; copy deleted | false | E60 |
+| E64 | AC-0081 | W80 | observation | PR #1703 final head `c7bbf8057` (branch `feat/canonical-rotation` round 2), merged as `138de3249`; resolves E59 | GitHub Actions | hosted candidate checks | 0 | PASS | `gh pr checks 1703`: 10 passed, 0 failed, `main-security` skipped; every check run on `c7bbf8057` completed 05:22-05:27Z, before the merge at 05:27:31Z | true | E59 |
 
 ##### Resolution Links
 
@@ -361,7 +363,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0081 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40,E41,E42,E43,E44,E45,E46,E47,E48,E49,E50,E51,E52,E53,E54,E55,E56,E57,E58,E59,E60,E61,E62 | #remaining-conditions | - | @buenhyden | - |
+| AC-0081 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40,E41,E42,E43,E44,E45,E46,E47,E48,E49,E50,E51,E52,E53,E54,E55,E56,E57,E58,E59,E60,E61,E62,E63,E64 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -369,7 +371,7 @@ None.
 - **Before the freeze:** owner decisions on the perf branches, `refs/recovery/…/0206-storybook-sharing`, Release `0.0.1` and the open PRs.
 - **Blocker:** TSK-0070 E07 (owner R2 run).
 - **Not yet observed:** hosted checks (E11, E33, E55) and A13 independent review.
-- **A13 review remediation:** round 2 (PR #1703 review) is fixed too (E56-E58, E61); H1, M1, M2, L2, L3 and L4 are fixed on `feat/canonical-rotation`; the rotation is rehearsed on a copy only (E53), never on the live store. The rehearsal copy stays until the owner approves its deletion.
+- **A13 review remediation:** round 2 (PR #1703 review) is fixed too (E56-E58, E61); H1, M1, M2, L2, L3 and L4 are fixed on `feat/canonical-rotation`; the rotation is rehearsed on a copy only (E53, E63), never on the live store. The round-1 rehearsal copy stays until the owner approves its deletion; the round-2 copy was deleted after E63.
 - **P17 note:** a check-changed run against a stale `origin/main` now selects the whole tree and fails on `invalid-initial-status` (E30), so after the reset push `origin/main` must be fetched before a local changed run; the initial push itself runs `check-active`.
 
 #### Handoff

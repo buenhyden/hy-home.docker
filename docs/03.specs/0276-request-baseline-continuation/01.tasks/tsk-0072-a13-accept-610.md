@@ -1,6 +1,6 @@
 ---
 title: "A13 Accept Task for Package 6.1.0"
-version: "0.4.0"
+version: "0.4.1"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -180,7 +180,7 @@ A read-only security-auditor reviewed `main` `786e7e4d7` in a context separate f
 
 An independent read-only security re-review of `main` `0981b0ab0` (E37) found:
 
-- **H1:** fixed in code by PR #1703. The round-2 live rehearsal is `NOT_RUN`.
+- **H1:** fixed in code by PR #1703. The round-2 live-copy rehearsal ran as [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E63 (PASS, resolving its E60): rollback to `fenced` at the previous generation and `rotate-resume` were rehearsed; activate to the next generation and the `BUSY` refusal were not, on the relocated copy.
 - **M1:** fixed.
 - **M2:** partial. `_dirty` digested an ignored folder file by file only at or inside an owned path, so a module or `.pth` planted in `.venv/.../site-packages` or `node_modules` could change what the checks load without changing the verdict. Fixed by `4a550065e`: every ignored `.venv`, `venv`, `node_modules` and `__pycache__` folder is digested by each file's lstat signature, ctime included (E38).
 - **LOW (bytecode):** a check run with `-E` or `-I` ignores `PYTHONPYCACHEPREFIX` and could load repository bytecode. Fixed by `4a550065e`: `__pycache__` folders are now part of the digest (E38).
@@ -281,7 +281,7 @@ P17_READY is false. Each blocker below names its owner and resume condition:
 - **B5 Owner acceptance of AC-0067 to AC-0081:** the owner accepts each criterion in its Task. Owner: `@buenhyden`.
 - **B6 Review H1, canonical store-generation rotation (E05 FAIL):** resolved — the canonical-rotation tool and procedure merged in PR #1703 (`main` `138de3249`), with implementation, review rounds and the live-copy rehearsal recorded in [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E47-E62.
 - **B7 Claude repository-hook refusal:** resolved — TSK-0065 E09 records the repository dispatcher refusing an out-of-brief native subagent `Edit` (PASS).
-- **Review E05:** resolved by E39. H1 is covered by [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E47-E62 and PR #1703, M1 is fixed (E37), and M2 and the two re-review LOW findings are fixed by `4a550065e` (E38). The H1 round-2 live rehearsal stays `NOT_RUN`.
+- **Review E05:** resolved by E39. H1 is covered by [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E47-E62 and PR #1703, M1 is fixed (E37), and M2 and the two re-review LOW findings are fixed by `4a550065e` (E38). The H1 round-2 live-copy rehearsal is TSK-0071 E63.
 - **B8 Section 6 rehearsal items (E04; round 2 E14-E25; round 3 E26-E35):** resolved. The owner chose option B on 2026-12-15, and items 1-4 pass on the round-3 candidate and its parentless root (E29-E33). P17 applies the steps in `plan.json` `renumbering.p17_steps_added_by_b8` and `p17_reference_rewrites`, including the AD-0031 m0021 delink.
 
 When the candidate moves, update only the affected evidence and judge P17_READY again.
