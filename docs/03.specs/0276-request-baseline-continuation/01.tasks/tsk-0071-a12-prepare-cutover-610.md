@@ -1,6 +1,6 @@
 ---
 title: "A12 Prepare Cutover Task for Package 6.1.0"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -264,6 +264,24 @@ D16 names a missing or other generation `STALE_GENERATION`, while `store_state.a
 
 The live-copy rehearsal (E53) copied `.workspace-memory` with the SQLite backup API (stores) and plain copies (identity and runtime files, modes 0600/0700) to `~/.cache/hy-home-rotation-rehearsal/20261215T041001Z/`, never writing the live store (its `identity.json` digest was unchanged). Run 1 reached `verify-only`, which failed because the copied sessions rows bind the live workspace path (a relocation artifact); `rollback` returned the copy to generation 1 `active` with every store digest equal to its snapshot. After rebinding the copy's event rows to the copy path, run 2 passed `rotate-prepare` (stop at `CONFIRM_REQUIRED`, then confirmed), `rotate-restamp`, `verify-only` (every check observed or refused as expected) and `activate`: identity `active` 2, all six stores at generation 2, token and snapshots removed, a generation-1 write `STALE_GENERATION`. Receipts are in `receipts/` there. The rollback-to-previous-generation path follows this brief; `plan.json` `fence_order` still says a failure stays in the new generation, which the parent reconciles.
 
+###### Review remediation, round 2 (PR #1703 independent review)
+
+| ID | Finding | Change |
+| --- | --- | --- |
+| D16 | A pre-switch restore must be checked in `fenced` and must not reactivate the old admission | Rotation `rollback` restores and verifies every snapshot and leaves the identity `fenced` at the previous generation under the rotation owner; the new `rotate-resume --generation N` (confirm `<workspace_id>:<N>:<owner fingerprint>`) checks every store binding against N and moves `fenced` -> `verify_only` (new grant) -> `active` |
+| M-1 | Rollback could restore over an `active` identity | Refused while the identity is `active`; an unclaimed identity only closes the rotation; `activate --resume` after a crash past the publish finishes the token and snapshot cleanup |
+| M-2 | A dispatch run admitted at N could write leases at N+1 | `Leases(directory, admission)` keeps the admission from its creation; `rotate-prepare` refuses (`BUSY`) while an unexpired lease or a pending capacity operation exists, before the claim and after the fence |
+| L-1 | Snapshot not consistent or flushed | Taken under a SQLite read lock, digest compared before and after; snapshot, restored files and their folders fsynced |
+| L-2 | A crash inside a re-stamp transaction gave `UNSUPPORTED_SCHEMA` | Resume rolls the owner's hot journal back and accepts the store only if it equals its snapshot; rollback removes a journal only after the restored store is verified |
+| L-3 | Restamp assumed the analysis `lease` and `promotions` tables | Checked, and the `generation` column added, as `convert` does |
+| L-4 | The claim ran before the folder lock existed | The first `rotate-prepare` creates the folder and takes its lock first; a refusal without a journal removes them |
+| L-5 | Rollback deleted the audit | The journal stays with `rolled_back_at`, `resumed_at` and `resumed_generation` |
+| L-6 | Commit did not compare the store's own generation | `Admitted` compares `store_meta.generation` at commit; `RELEASE` and `executescript` are rechecked |
+| L-7 | Unconditional `ROLLBACK` masked the guard's error | `if connection.in_transaction:` in `agent_memory.py`, `session_capture.py` (3) and `session_analysis.py` (3) |
+| L-8 | Refreshed bytecode read as drift | `__pycache__` excluded from the owned-folder digest |
+
+A second rotation (N+1 -> N+2) is tested. The RED and GREEN outputs of E56/E57 were lost when the scratchpad was cleaned after the volume filled; the counts were recorded before that. The live-copy rehearsal was not rerun for round 2 (E60).
+
 #### Verification Evidence
 
 ##### Results
@@ -325,6 +343,12 @@ The live-copy rehearsal (E53) copied `.workspace-memory` with the SQLite backup 
 | E53 | AC-0081 | W80 | automated | Copy of the live `.workspace-memory` (18M) | `memory_layout_migrate.py` at `b48775771` | `rotate-prepare`, `rotate-restamp`, `verify-only`, `activate`, `rollback` | 0 | PASS | Run 1: `verify-only` failed on the relocated rows, `rollback` restored generation 1 exactly. Run 2: generation 1 to 2 end to end, `rollback` after `activate` `MIGRATION_COMPLETE`. Live identity digest unchanged | true | - |
 | E54 | AC-0081 | W80 | automated | Remediation changed files | ruff 0.16.10, unittest, repository validators, markdownlint-cli2 0.23.0 | `ruff check`/`ruff format --check` on changed Python; every `tests/lib/ops` module (884 OK, 1 skipped) and `tests/lib/hooks` (189 OK); `test_memory_layout_migrate test_task_forecast test_work_dispatch test_observe test_session_analysis test_surface_ownership test_script_manifest` (274 OK); `check-script-manifest.py`; `check-agent-governance-contract.py`; `check-document-metadata.py --mode check-changed --base-ref origin/main`; `markdownlint-cli2` on changed docs | 0 | PASS | all clean; recorded at commit | true | - |
 | E55 | AC-0081 | W80 | observation | Branch `feat/canonical-rotation` | GitHub Actions | hosted candidate checks | - | NOT_RUN | Not pushed | true | - |
+| E56 | AC-0081 | W80 | automated | `73d77c021` code with the round-2 tests | Python 3 (.venv) unittest | `python -m unittest tests.validation.test_memory_layout_migrate.RotationTests tests.lib.ops.test_memory_layout tests.lib.hooks.test_session_capture.CaptureTests.test_a_fence_at_commit_is_reported_not_masked_by_a_rollback tests.validation.test_work_dispatch.DispatchTests.test_bytecode_written_under_an_owned_path_is_not_a_change` | 1 | FAIL | RED: 36 tests, 9 failures and 4 errors (rollback reopened `active`, no `rotate-resume`, no lease or capacity refusal, hot journal `UNSUPPORTED_SCHEMA`, `no such table: promotions`, no lock before the claim, snapshot change unseen, commit generation and script unguarded, masked rollback error, bytecode drift) | true | - |
+| E57 | AC-0081 | W80 | automated | Round-2 working tree | Python 3 (.venv) unittest | `python -m unittest tests.validation.test_memory_layout_migrate.RotationTests tests.lib.ops.test_memory_layout tests.lib.hooks.test_session_capture.CaptureTests.test_a_fence_at_commit_is_reported_not_masked_by_a_rollback tests.validation.test_work_dispatch.DispatchTests.test_bytecode_written_under_an_owned_path_is_not_a_change` | 0 | PASS | GREEN: 36 tests OK | true | E56 |
+| E58 | AC-0081 | W80 | automated | Round-2 changed files | ruff 0.16.10, repository validators, markdownlint-cli2 0.23.0 | `ruff check`/`ruff format --check`; `check-script-manifest.py`; `check-agent-governance-contract.py`; `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment`; `markdownlint-cli2` on `shared-memory.md` and this Task | 0 | PASS | all clean; 3 documents, 0 metadata violations | true | - |
+| E59 | AC-0081 | W80 | observation | Branch `feat/canonical-rotation` round 2 | GitHub Actions | hosted candidate checks | - | NOT_RUN | Not pushed | true | - |
+| E60 | AC-0081 | W80 | automated | Copy of the live `.workspace-memory` | `memory_layout_migrate.py` round 2 | rotation, rollback, `rotate-resume` | - | NOT_RUN | Not rerun for round 2; E53 covers round 1 | false | - |
+| E61 | AC-0081 | W80 | automated | Round-2 working tree | Python 3 (.venv) unittest, TMPDIR under `~/.cache/claude-a13-tmp` | every `tests/lib/ops` and `tests/lib/hooks` module with `test_memory_layout_migrate test_task_forecast test_work_dispatch test_observe test_session_analysis test_agent_memory_capacity test_surface_ownership test_script_manifest` | 1 | FAIL | 1370 tests. Run 1: 1 failure and 1 error (the failure was not captured and did not recur). Run 2: only `test_smtp_proof...dotdot_in_root` errors, because that test expects its temporary folder under `/tmp`; with the default TMPDIR `tests.lib.ops.test_smtp_proof` is OK, and the branch does not change it. Before the doc and B023 edits the same set ran 1370 OK on `/tmp` | true | - |
 
 ##### Resolution Links
 
@@ -336,7 +360,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0081 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40,E41,E42,E43,E44,E45,E46,E47,E48,E49,E50,E51,E52,E53,E54,E55 | #remaining-conditions | - | @buenhyden | - |
+| AC-0081 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40,E41,E42,E43,E44,E45,E46,E47,E48,E49,E50,E51,E52,E53,E54,E55,E56,E57,E58,E59,E60,E61 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -344,7 +368,7 @@ None.
 - **Before the freeze:** owner decisions on the perf branches, `refs/recovery/…/0206-storybook-sharing`, Release `0.0.1` and the open PRs.
 - **Blocker:** TSK-0070 E07 (owner R2 run).
 - **Not yet observed:** hosted checks (E11, E33, E55) and A13 independent review.
-- **A13 review remediation:** H1, M1, M2, L2, L3 and L4 are fixed on `feat/canonical-rotation`; the rotation is rehearsed on a copy only (E53), never on the live store. The rehearsal copy stays until the owner approves its deletion.
+- **A13 review remediation:** round 2 (PR #1703 review) is fixed too (E56-E58, E61); H1, M1, M2, L2, L3 and L4 are fixed on `feat/canonical-rotation`; the rotation is rehearsed on a copy only (E53), never on the live store. The rehearsal copy stays until the owner approves its deletion.
 - **P17 note:** a check-changed run against a stale `origin/main` now selects the whole tree and fails on `invalid-initial-status` (E30), so after the reset push `origin/main` must be fetched before a local changed run; the initial push itself runs `check-active`.
 
 #### Handoff
