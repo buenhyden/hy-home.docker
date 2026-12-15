@@ -1,6 +1,6 @@
 ---
 title: "A10 Forecast and Observability Task for Package 6.1.0"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-15"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0069"
 parent_ids:
@@ -105,6 +105,7 @@ The security review of `327215ef1`..`d478571e1` found three issues, fixed in pla
 - `store_identity.TABLES` (outside this request's allowed paths) fixes the forecast tables to `forecasts` and `outcomes`, so resumed attempts are kept as a JSON column of the one outcome instead of a new table.
 - Gate over-selection is inferred from recorded phase shares, a hypothesis for review; selection data per run is not captured, and tool arguments are never kept by capture.
 - The built-in command list for `missing-skill` is hand-maintained; an unknown built-in appears as a candidate until added.
+- Owner decision of 2026-12-16 (`@buenhyden`, "2번으로 진행"): the Antigravity native observations are `DEFERRED (quota exhausted)`, the same treatment as Codex under Q13, and run after the quota resets. `agy usage` at 2026-12-15T22:44:23Z: Gemini weekly remaining 0%, reset 2026-12-18T09:56:55Z; Claude and GPT weekly remaining 0%, reset 2026-12-20T07:54:22Z. E11 and E18 stay `NOT_RUN`: a deferral is not PASS evidence and does not resolve a required row, so AC-0079 stays pending (SDLC).
 - No question was asked in this change.
 
 #### Verification Evidence
@@ -150,7 +151,7 @@ None.
 
 ##### Remaining Conditions
 
-- Antigravity native parent/child observation (E11; the 2026-12-15 attempt E18 was blocked by the account quota) and hosted PR checks (E12).
+- Antigravity native parent/child observation (E11; the 2026-12-15 attempt E18 was blocked by the account quota), deferred by the owner on 2026-12-16 (`DEFERRED (quota exhausted)`); it resumes after the quota reset at 2026-12-18T09:56:55Z (Gemini) or 2026-12-20T07:54:22Z (Claude and GPT). Owner: `@buenhyden`. Hosted PR checks (E12) passed on PR #1695.
 - A real forecast-to-outcome comparison sample from a recorded task; P17 cold start of the live stores stays with A12/P17.
 - Owner accepted on 2026-12-15 ("b5 수용") subject to TSK-0069 E11 and E18 (Antigravity native parent and child, `NOT_RUN`); recorded as pending because an accepted criterion requires PASS evidence and no unresolved required observation (SDLC).
 
@@ -162,7 +163,7 @@ None: no runtime state changed.
 
 ##### Next Owner
 
-Owner observation of E11/E12 and acceptance of AC-0079, then A11-PRODUCT. Pending for A11: the existing pending criteria (AC-0077 hosted observation, A09 on its branch) stay apart from A11's own conditions.
+Owner observation of E11 after the Antigravity quota reset (deferred 2026-12-16; E12 is PASS), then acceptance of AC-0079. Pending for A11: the existing pending criteria (AC-0077 hosted observation, A09 on its branch) stay apart from A11's own conditions.
 
 ## 적용과 확인
 
