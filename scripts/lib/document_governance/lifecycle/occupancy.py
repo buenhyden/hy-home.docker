@@ -10,6 +10,7 @@ from typing import Any
 
 from scripts.lib.document_governance.registry import (
     DocumentRegistry,
+    archive_record_findings,
     classify_path,
     corpus_generation,
     load_registry,
@@ -25,8 +26,9 @@ ACTIVE_STAGE_PREFIXES = (
 )
 _STAGE_03_PREFIX = "docs/03.specs/"
 _STAGE_98_PREFIX = "docs/98.archive/"
-# Stage 98 holds no records (SPEC-0249); only its README describes the scheme.
-_STAGE_98_ALLOWED = frozenset({"docs/98.archive/README.md"})
+# A02B: Stage 98 holds only deprecated durable records that carry the archive
+# fields; its README describes the scheme. The Registry archive_record_contract
+# owns the rule and archive_record_findings applies it.
 _STAGE_03_MEMBER_PROFILES = ("spec", "plan", "task")
 
 
@@ -54,7 +56,7 @@ def _stage_03_package(relative: str) -> str | None:
 def validate_active_stage_occupancy(
     root: pathlib.Path, registry: DocumentRegistry | None = None
 ) -> tuple[str, ...]:
-    """Judge Stage 03 packages and reject any Stage 98 file but its README."""
+    """Judge Stage 03 packages and Stage 98 against the archive record contract."""
     from scripts.lib.document_governance.frontmatter import read_frontmatter_values
     from scripts.lib.document_governance.spec_packages import (
         SpecPackageError,
@@ -86,8 +88,19 @@ def validate_active_stage_occupancy(
     findings: list[str] = []
     members: dict[str, dict[str, Mapping[str, Any]]] = {}
     for relative in tracked:
-        if relative.startswith(_STAGE_98_PREFIX) and relative not in _STAGE_98_ALLOWED:
-            findings.append(f"{relative}: Stage 98 holds no records")
+        if relative.startswith(_STAGE_98_PREFIX):
+            try:
+                archived = read_frontmatter_values(root / relative)
+            except Exception:
+                archived = None
+            findings.extend(
+                f"{relative}: {message}"
+                for _, message in archive_record_findings(
+                    relative,
+                    archived,
+                    registry if registry is not None else _code_registry(),
+                )
+            )
             continue
         if not relative.endswith(".md") or not relative.startswith(
             ACTIVE_STAGE_PREFIXES

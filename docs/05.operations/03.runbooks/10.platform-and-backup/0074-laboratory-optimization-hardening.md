@@ -1,13 +1,13 @@
 ---
 title: "Admin and Experiment Tools Hardening Runbook"
-version: "2.1.0"
+version: "2.2.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "RUN-0074"
 parent_ids:
@@ -117,6 +117,18 @@ Actual inputs and preconditions are those declared by the role payload below.
    - `python3 scripts/validation/check-document-links.py --mode traceability`
 5. 카탈로그 확장 항목(dozzle 로그 제한, redisinsight 감사 정책, open-notebook data retention/direct-port review)은
    [Policy](../../02.policies/10.platform-and-backup/0074-laboratory-optimization-hardening.md)의 확장 게이트에 따라 Task로 넘긴다.
+
+###### 도구별 선택 검증과 대상 권한 복구
+<!-- core-payload-level:4 -->
+
+한 도구를 점검할 때는 그 도구의 profile만 고르고, 다른 도구의 대상이나 API 접근이 함께 열리지 않는지
+본다. 복원 리허설은 정제된 수용이 끝날 때까지 provider egress, 운영 Docker API, 운영 data 대상을 막는다.
+
+- Dozzle: 설정(`/data`)은 운영 Docker socket 없이 복원한다.
+- RedisInsight: 연결·설정 metadata와 각 대상 엔진 data를 따로 복구한다. 대상 data는 그 엔진 runbook을
+  따른다.
+- Open Notebook LAB: 앱 data, SurrealDB data, 맞는 encryption key를 한 복구 지점에서 함께 복구한다.
+- MLflow: PostgreSQL metadata와 SeaweedFS artifact를 함께 복구한다.
 
 ###### 적용 범위와 검증 한계
 <!-- core-payload-level:4 -->

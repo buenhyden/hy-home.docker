@@ -1,13 +1,13 @@
 ---
 title: "Performance Testing Operations Policy"
-version: "2.1.1"
+version: "2.2.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0064"
 parent_ids:
@@ -106,6 +106,9 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0064-R26 | 항상 | 금지: 성공 적재를 성능 시험 통과로 해석 | none | none |
 | POL-0064-R27 | Locust를 기본 부하 도구로 올리려 할 때 | 금지: Python 프로토콜 요구가 지배적이라는 근거 없이 올린다. Locust는 standalone LAB(`labs/locust`)이다 | none | none |
 | POL-0064-R28 | 품질 시험 간섭 | 필수: 별도 quality 인스턴스는 측정된 간섭 뒤에만 검토한다. 부하를 MNG로 옮겨 해결하지 않는다 | 수동 | none |
+| POL-0064-R29 | 결과 저장 | 필수: 공식 결과는 DEV TimescaleDB의 `perf_db`에만 적재하고 관리 PostgreSQL(`mng-pg`)이나 폐기된 InfluxDB에 두지 않는다 | none | none |
+| POL-0064-R30 | 지표 경로 | 필수: 실행 중 지표(run별 relay → HOME Alloy → Prometheus)와 실행 뒤 `perf_db` 최종 적재를 구분하고 같은 원본을 두 저장소에 중복하지 않는다 | none | none |
+| POL-0064-R31 | 제품 부하 시험 | 금지: 매 commit 검증이나 agent QA에 넣는다(이름 붙은 승인 실행으로만 한다) | none | none |
 
 아래 기준은 k6·WireMock·Locust 서비스별 정책(POL-0061, POL-0092, Locust 정책)이 소유한
 통제 위에 성능 시험 공통 경계만 더한다. 비밀 값과 자격 증명 덤프는 어떤 실행에서도
@@ -130,6 +133,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 <!-- core-payload-level:5 -->
 
 - **이력 관리**: 공식 결과는 run_id·attempt·project_id·시나리오/fixture revision·도구 이미지·target origin·부하 모델·종료 코드·원본 checksum을 연결한다. 실행 상태, 시험 판정, 증거 완전성, 적재 상태는 각각 기록한다. 0표본·중단·부분 flush를 통과로 바꾸지 않는다.
+- **저장소 역할**: 공식 결과는 DEV TimescaleDB의 `perf_db`에만 적재한다. run·attempt·verdict·checksum은 일반 relational table이며 hypertable은 측정 point·histogram table에만 쓴다([POL-0100](../05.databases-and-storage/0100-development-database.md#storage-roles)). 실행 중 지표는 run별 relay를 거쳐 HOME Alloy와 Prometheus로 가고, 최종 결과만 실행 뒤 `quality.import_payload`로 적재한다. InfluxDB는 폐기되었으며 결과 저장소로 쓰지 않는다.
+- **실행 범위**: 제품 부하 시험은 이름 붙은 승인 실행으로만 하며 매 commit 검증이나 agent QA에 넣지 않는다.
 - **보존 경계**: 원본과 보고서는 제한된 객체 범위에 두고 `perf_db`에는 정규화 결과·권한·객체 참조만 둔다. 보존/삭제 기간과 백업은 승인된 프로젝트 계약을 따른다. 결과 파일의 URL query, Authorization, cookie, 개인정보는 생성 단계부터 제외한다. 이 정책에서 별도 백업 주기를 단정하지 않는다.
 
 ###### Security Controls
@@ -172,6 +177,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - 이름 있는 검사 없음(무결성): `POL-0064-R23`, `POL-0064-R24`, `POL-0064-R25`, `POL-0064-R26`
 - 이름 있는 검사 없음(도구 선택): `POL-0064-R27`
 - 수동 검토·승인에 의존(간섭): `POL-0064-R28`
+- 이름 있는 검사 없음(저장·실행 경계): `POL-0064-R29`, `POL-0064-R30`, `POL-0064-R31`
 - 수동 검토·승인에 의존(승인): `POL-0064-R2`
 - 정책이 스스로 밝힌 한계: 프로필·네트워크 구분만으로는 호스트 자원이나 물리 장애가 격리되지 않는다.
 - 성공 적재는 성능 시험 통과를 뜻하지 않으며 보존·삭제 기간과 백업 주기는 승인된 프로젝트 계약에 맡긴다.

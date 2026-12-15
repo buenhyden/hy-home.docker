@@ -1,13 +1,13 @@
 ---
 title: "Airflow Usage Guide"
-version: "2.0.2"
+version: "2.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0050"
 parent_ids:
@@ -160,6 +160,20 @@ Airflow는 다음과 같은 분산 컴포넌트로 구성됩니다:
 로그인 흐름은 `airflow.${DEFAULT_URL}`에서 Traefik HTTPS route를 거쳐
 Keycloak auth manager가 처리한다. Keycloak client secret이나 JWT secret을
 로그, Compose 출력, DAG 코드에 기록하지 않는다.
+
+Keycloak client는 `home-airflow`(기본 `AIRFLOW_KEYCLOAK_CLIENT_ID`)이며 역할 판정은
+Keycloak Authorization Services가 한다. Airflow router에는 `gateway-standard-chain@file`만
+적용한다. Airflow 내부 API JWT(`airflow_api_jwt_secret`, issuer `airflow`)는 Keycloak access
+token과 별개다. 실행 흐름은 다음과 같다.
+
+```text
+Browser -> Traefik TLS -> airflow-apiserver -> Keycloak OIDC + Authorization Services
+Browser -> Traefik ForwardAuth chain -> flower (airflow-flower profile)
+DAG files -> dag-processor / scheduler -> Celery broker(mng-valkey) -> airflow-worker -> metadata(mng-pg)
+```
+
+`mng-valkey`는 n8n queue와 OAuth2 Proxy 세션도 함께 쓰므로 그 중단은 Airflow와 n8n의
+대기 작업을 함께 멈춘다. 복구 권위는 PostgreSQL metadata와 Fernet key이며 queue가 아니다.
 
 ###### UI 접근 및 모니터링
 <!-- core-payload-level:5 -->

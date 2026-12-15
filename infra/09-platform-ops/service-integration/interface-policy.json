@@ -541,6 +541,40 @@
    "a_access": "None: server B host only"
   },
   {
+   "id": "file/blog-export.yml/blog-mail-triage-read",
+   "current": "lan-traefik-http",
+   "target": "lan-traefik-http",
+   "consumers": [
+    "Operator mail triage command on Windows server B (SPEC-0175)"
+   ],
+   "auth": "Source allowlist BLOG_EXPORT_RECEIVER_IP/32 plus bearer (gmail read)",
+   "status": "NOT_RUN",
+   "handoff": [
+    "NET-W04-H01"
+   ],
+   "upstream": [
+    "http://blog-ingestion:8787"
+   ],
+   "a_access": "None: server B host only"
+  },
+  {
+   "id": "file/blog-export.yml/blog-mail-triage",
+   "current": "lan-traefik-http",
+   "target": "lan-traefik-http",
+   "consumers": [
+    "Operator mail triage command on Windows server B (SPEC-0175)"
+   ],
+   "auth": "Source allowlist BLOG_EXPORT_RECEIVER_IP/32 plus bearer (gmail triage)",
+   "status": "NOT_RUN",
+   "handoff": [
+    "NET-W04-H01"
+   ],
+   "upstream": [
+    "http://blog-ingestion:8787"
+   ],
+   "a_access": "None: server B host only"
+  },
+  {
    "id": "file/blog-export.yml/blog-export-ack",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
@@ -2730,7 +2764,7 @@
    "operations": {
     "health": "Gateway healthcheck, BlogIngestionMetricsDown/Missing, HermesResearchNoResultToday",
     "owner": "hy-home.docker operators; blog-data for the contract",
-    "revision": "Gateway image sha256:631b9f377a2d (blog-data b964d3142e)"
+    "revision": "Gateway image sha256:4d4770826f40 (blog-data 8830163cb0)"
    }
   },
   {

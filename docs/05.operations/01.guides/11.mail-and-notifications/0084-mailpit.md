@@ -1,13 +1,13 @@
 ---
 title: "Mailpit Guide"
-version: "1.0.1"
+version: "1.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0084"
 parent_ids:
@@ -76,6 +76,16 @@ Mailpit은 application과 integration test를 위한 DEV mail-capture
 service이다. delivery MTA가 아니며 독립 LAB `labs/stalwart/docker-compose.yml`의 Stalwart를 대체하지 않는다. Stalwart는 HOME network에 없으므로 HOME 앱 메일 캡처는 Mailpit만 받는다.
 `dev`, `local`, `mail-dev`에 속하며 HOME에서는 제외된다. UI와 SMTP host
 port는 `127.0.0.1`에 바인딩되고, UI는 Traefik을 통해서도 라우팅된다.
+
+Stalwart는 독립 LAB entrypoint의 `mail-server` profile에서만 `stalwart`와
+`stalwart-config`로 선택된다. host에는 관리 HTTP(컨테이너 `8080`)만
+`${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_STALWART_HOST_PORT:-18093}`에 게시하고,
+SMTP·submission·IMAP listener는 LAB network `hy-home-lab-stalwart` 안에서만
+도달하며 gateway route가 없다. tracked `labs/stalwart/config/plan.ndjson`은
+listener 구성과 relay 거부를 선언한 의도일 뿐이다. 실제 datastore backend,
+plan 적용 성공, 사용자, DKIM key, DNS 상태는 관측되지 않았으므로 선언을 실행
+결과로 취급하지 않는다. 운영 메일 서버는 선정되지 않았고 `10-communication`
+tier에는 HOME 서비스가 없다. 실제 외부 메일 발송은 이 가이드의 범위가 아니다.
 
 ###### Current implementation
 <!-- core-payload-level:4 -->

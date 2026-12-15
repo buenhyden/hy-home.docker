@@ -1,13 +1,13 @@
 ---
 title: 'LLM Wiki Operations Runbook'
-version: 0.5.0
+version: 0.6.0
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: '2026-12-03'
+updated: '2026-12-15'
 layer: operations
 artifact_id: RUN-0112
 created: '2026-11-30'
@@ -116,7 +116,7 @@ Wiki 앱이 아직 없어서 앱 지표 경보, 실제 Wiki 데이터 복원, �
 | dispatch 송신 의도 | n8n Data Table `wiki_dispatch_intent`에 첫 전송 전 저장, 응답 유실·재시작·다음날에도 같은 키·본문, authoritative 404일 때만 재전송(SPEC-0276 TSK-0020). 격리 n8n에서만 확인 | Data Table 생성·등록·활성화와 실제 API 호출은 Wiki API와 자격이 생긴 뒤 owner 승인으로 진행. not-found 응답 형식은 P05-T03·P06-T02가 구현 |
 | Kafka 이벤트 전달 | 미채택(LLM Wiki v6.7 D09: PostgreSQL outbox와 기존 n8n dispatch). Wiki용 topic·group·principal·ACL은 0건이며 `check-wiki-consumer.py`가 Kafka 위 Wiki 자원을 거부(SPEC-0276 TSK-0027). broker가 정상이어도 Wiki 준비가 아님 | 측정된 소비자·재생 필요가 생기면 Wiki 담당이 event·소비자·보존·용량을 정하고, broker·Kafbat 접근을 검증한 뒤 기존 messaging 담당이 발급(P12-T02). 미채택 경로의 NOT_RUN은 P17이나 다른 업무를 막지 않음 |
 
-비공개 경로·commit·listing·자격 증명은 이 문서나 공개 issue에 적지 않습니다. 실제 Wiki 통합 인수와 Blog의 종단 간 인수는 이 준비와 별개이며 각 담당이 닫습니다.
+비공개 경로·commit·listing·자격 증명은 이 문서나 공개 issue에 적지 않습니다. 실제 Wiki 통합 인수와 Blog의 종단 간 인수는 이 준비와 별개이며 각 담당이 닫습니다. Docker 쪽 실제 Wiki 통합 의무는 소유자가 2026-12-13에 선택하지 않았으므로(`NOT_SELECTED`, 결정 Q11) Docker 기본 인수와 P17은 이를 기다리지 않습니다. 위 준비 상태와 재개 조건은 Wiki 앱이 다시 선택될 때 그대로 씁니다.
 
 #### Escalation
 

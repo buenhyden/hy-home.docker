@@ -3,13 +3,14 @@
 Static safety contract, the Code-node logic run in node with fixtures, and,
 with HYHOME_INTEGRATION=1, the ledger SQL in a throwaway PostgreSQL, the
 ingest payload against the blog-data Gateway verify image and an isolated
-import into n8n 3.4.4. Nothing here reaches Gmail, an SMTP server or HOME.
+import into n8n 3.5.6. Nothing here reaches Gmail, an SMTP server or HOME.
 """
 
 import base64
 import hashlib
 import json
 import os
+import re
 import secrets
 import subprocess
 import sys
@@ -37,9 +38,10 @@ LIST_URL = (
     "=" + GMAIL + "?q={{ encodeURIComponent($json.q) }}&maxResults=100"
     "{{ $json.page_token ? '&pageToken=' + encodeURIComponent($json.page_token) : '' }}"
 )
-N8N_IMAGE = "docker.n8n.io/n8nio/n8n:3.4.4@sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19"
+N8N_IMAGE = "docker.n8n.io/n8nio/n8n:3.5.6@sha256:9a233a6b05e1265c17b6969e4e8514529981cb2b9711c8b8e3d5be2b6b44eb03"
 PG_IMAGE = "postgres:18.7-alpine"
-GATEWAY_IMAGE = "hy-home/blog-ingestion-verify:26fed33db3ebe2ccee5d0a0bc158e196d8c7bd86"
+# The deployed Gateway (blog-data 593d511855, SPEC-0174 `mail` kind), built locally.
+GATEWAY_IMAGE = "hy-home/blog-ingestion:8830163cb0739d24fbce6ae78d1a45091daf4aee"
 INTEGRATION = os.environ.get("HYHOME_INTEGRATION") == "1"
 # The restore statements, exactly as the README gives them (placeholders in <>).
 HOLD = """UPDATE research_mail.{ch}_channel SET enabled = false, generation = GREATEST(generation, <RECORDED_GENERATION>) + 1, updated_at = now() WHERE channel = '{ch}'"""
@@ -198,7 +200,12 @@ def message(
     }
 
 
-CLAIM = {"message_id": "18c0ffee0000aaaa", "message_sha256": "a" * 64, "kind": "news"}
+CLAIM = {
+    "message_id": "18c0ffee0000aaaa",
+    "message_sha256": "a" * 64,
+    "kind": "news",
+    "identity_sha256": "c" * 64,
+}
 
 
 def normalize(response):
@@ -576,6 +583,24 @@ class Contract(unittest.TestCase):
                 self.assertEqual(
                     [], run(flow, "Join Message", [bad], refs)["ok"], (flow, bad)
                 )
+
+
+class RunnerSandbox(unittest.TestCase):
+    """The n8n 3.4.4 task runner has no URL global; node here does (2026-12-12)."""
+
+    def test_no_code_node_uses_the_url_global(self):
+        for name in FLOWS:
+            for n in load(name)["nodes"]:
+                with self.subTest(flow=name, node=n["name"]):
+                    self.assertNotIn("new URL(", n["parameters"].get("jsCode", ""))
+
+    def test_every_parse_url_caller_defines_it(self):
+        for name in FLOWS:
+            for n in load(name)["nodes"]:
+                js = n["parameters"].get("jsCode", "")
+                if "parseUrl(" in js:
+                    with self.subTest(flow=name, node=n["name"]):
+                        self.assertIn("const parseUrl", js)
 
 
 class GmailLogic(unittest.TestCase):
@@ -1039,10 +1064,11 @@ class GmailLogic(unittest.TestCase):
         self.assertEqual(
             (
                 "gmail",
-                "news",
+                "mail",
                 "gmail-label-news",
-                "gmail-" + "a" * 32,
-                "gmail-" + "a" * 40,
+                "gmail-" + "c" * 32,
+                "gmail-" + "c" * 40,
+                "gmail:" + "c" * 64,
             ),
             (
                 p["producer"],
@@ -1050,13 +1076,14 @@ class GmailLogic(unittest.TestCase):
                 p["job_id"],
                 p["run_id"],
                 p["idempotency_key"],
+                p["source_ref"],
             ),
         )
         self.assertEqual(
             [
                 {
                     "item_id": "mail-1",
-                    "kind": "news",
+                    "kind": "mail",
                     "title": "Weekly notes",
                     "body": "Body https://news.example.com/a",
                     "source_url": "https://news.example.com/a",
@@ -1065,6 +1092,15 @@ class GmailLogic(unittest.TestCase):
             p["items"],
         )
         self.assertNotIn("sender", json.dumps(out))
+        # SPEC-0174: no identity v2, no request (the legacy key is never sent).
+        bare = dict(mail, identity_sha256=None)
+        res = run(
+            "gmail-ingestion",
+            "Build Payload",
+            [{"message_sha256": "a" * 64, "state": "admitted"}],
+            {"Normalize Mail": [bare]},
+        )
+        self.assertIn("GMAIL_IDENTITY_MISSING", res["error"])
 
     def test_gateway_reply_classes(self):
         rid = str(uuid.uuid4())
@@ -1574,6 +1610,14 @@ class LedgerSql(unittest.TestCase):
             wait_pg_ready(self, name)
             m1, m2 = "18c0ffee0000aaaa", "18c0ffee0000bbbb"
             h1, h2 = sha("gmail:" + m1), sha("gmail:" + m2)
+            m3, m4 = "18c0ffee0000cccc", "18c0ffee0000dddd"
+            # The two sender policies come from the ledger's CHECK constraint.
+            closed, open_ = re.search(
+                r"policy IN \('(\w+)', '(\w+)'\)",
+                (DIR / "ledger.sql").read_text(encoding="utf-8"),
+            ).groups()
+            POLICY_ROWS = f"'infrastructure', '{open_}'), ('business_idea', '{closed}'"
+            h3, h4 = sha("gmail:" + m3), sha("gmail:" + m4)
             r1, r2, r3, r4, r5, r6 = (str(uuid.uuid4()) for _ in range(6))
             g, d = "gmail-ingestion", "research-email-delivery"
             script = "\\set ON_ERROR_STOP 1\n\\pset tuples_only on\n\\pset format unaligned\n"
@@ -1615,6 +1659,13 @@ EXECUTE screen('{h1}', 'owner@example.com', '0');
 \\echo @C6
 EXECUTE claim('{m2}', 'devops', 'acct-1');
 EXECUTE screen('{h2}', 'stranger@example.com', '2');
+\\echo @C6a
+INSERT INTO research_mail.gmail_sender_policy SELECT k, p FROM (VALUES ({POLICY_ROWS})) v(k, p);
+EXECUTE claim('{m3}', 'infrastructure', 'acct-1');
+EXECUTE screen('{h3}', 'stranger@example.com', '0');
+\\echo @C6b
+EXECUTE claim('{m4}', 'business_idea', 'acct-1');
+EXECUTE screen('{h4}', 'stranger@example.com', '0');
 \\echo @C7
 EXECUTE result('{h1}', 'persisted', '', '{r1}', '{"c" * 64}');
 \\echo @C8
@@ -1699,14 +1750,24 @@ EXECUTE advance;
                     out[key] = []
                 elif key and line.strip():
                     out[key].append(line)
-            self.assertEqual([f"{h1}|news|{m1}"], out["C1"])
+            # The claim returns the DEC-19 identity v2 that Build Payload keys on.
+            id1 = sha(f"gmail-identity:v2:acct-1:{m1}")
+            id2 = sha(f"gmail-identity:v2:acct-1:{m2}")
+            self.assertEqual([f"{h1}|news|{m1}|{id1}"], out["C1"])
             self.assertEqual([], out["C2"], "a handled message is not claimed again")
             self.assertEqual([f"{h1}|released"], out["C3"])
             self.assertEqual(
-                [f"{h1}|news|{m1}"], out["C4"], "a released message is claimed again"
+                [f"{h1}|news|{m1}|{id1}"],
+                out["C4"],
+                "a released message is claimed again",
             )
             self.assertEqual([f"{h1}|admitted"], out["C5"])
-            self.assertEqual([f"{h2}|devops|{m2}", f"{h2}|rejected"], out["C6"])
+            self.assertEqual([f"{h2}|devops|{m2}|{id2}", f"{h2}|rejected"], out["C6"])
+            # Owner option B (2026-12-12): a label with the 'authenticated'
+            # policy admits any sender that passed the DMARC or own-mail check;
+            # 'allowlist', or no row, keeps the address allowlist.
+            self.assertEqual(f"{h3}|admitted", out["C6a"][-1])
+            self.assertEqual(f"{h4}|rejected", out["C6b"][-1])
             self.assertEqual([f"{h1}|persisted"], out["C7"])
             self.assertEqual([], out["C8"])
             self.assertEqual(

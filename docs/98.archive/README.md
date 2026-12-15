@@ -1,13 +1,13 @@
 ---
 title: "98.archive"
-version: "4.0.0"
+version: "4.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-13"
 layer: "archive"
 ---
 
@@ -40,12 +40,15 @@ layer: "archive"
 ###### Purpose and Readers
 <!-- core-payload-level:4 -->
 
-Stage 98은 활성 스테이지를 떠난 문서의 처분 체계를 정의합니다. 현재 이 스테이지는
-보존 기록을 담지 않으며, 이 `README.md`만 남아 있습니다.
+Stage 98은 활성 스테이지를 떠난 문서의 처분 체계를 정의합니다. 감사·보안 근거가
+필요한 공식 폐기 지속 문서만 읽기 전용으로 보관하며, 각 문서는 폐기 lifecycle 값과
+`archived_at`, `archive_reason`, `superseded_by`를 가집니다. Stage 02·03 임시 산출물과
+`.workspace/` 자료는 보관하지 않고 P17에서 삭제하며, P17은 이 스테이지를 이
+`README.md`만 남은 상태로 되돌립니다. 지금은 이 `README.md`만 있습니다.
 
 활성 스테이지에서 문서를 없앨 때는 그 내용을 현재 소유자(agent governance, Stage 01,
-02, 05) 문서에 요약하고 원본을 삭제합니다. 삭제된 본문의 기록은 Git 이력이며,
-폐기된 번호는 [Stage 99 Registry](../99.templates/registry.json)의
+02, 05) 문서에 요약하고 원본을 삭제합니다. 남길 내용은 현재 소유자 문서가 가지며
+Git 이력은 복구 근거가 아닙니다(P17에서 관리 이력을 새 계보로 초기화합니다). 폐기된 번호는 [Stage 99 Registry](../99.templates/registry.json)의
 `identity_spaces.*.reserved_history`가 보관해 다시 쓰이지 않게 합니다.
 
 처분 정책은 [문서 보존 및 은퇴 정책](../00.workspace/03.process/documentation-protocol.md)이
@@ -55,14 +58,15 @@ Stage 98은 활성 스테이지를 떠난 문서의 처분 체계를 정의합�
 <!-- core-payload-level:4 -->
 
 운영자, 리뷰어, AI agent가 "이 문서는 왜 사라졌는가"를 조회할 때 사용합니다. 답은
-요약을 받은 현재 소유자 문서와 Git 이력에 있습니다.
+요약을 받은 현재 소유자 문서에 있습니다.
 
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
 - 소유: Stage 98의 처분 분류와 폴더 체계 설명
-- Stage 98에 대한 검사는 corpus lifecycle의 occupancy 검사 하나뿐이며, README가 아닌
-  tracked 파일이 있으면 실패합니다. 이 README는 다른 README와 같은 문서 검사를 받습니다.
+- Stage 98 문서는 문서 metadata 검사가 보관 필드(`archived_at`, `archive_reason`,
+  `superseded_by`)와 폐기 lifecycle 값을 확인하고, corpus lifecycle의 occupancy 검사가
+  임시 산출물의 보관을 거절합니다. 이 README는 다른 README와 같은 문서 검사를 받습니다.
 
 ##### Excluded Responsibilities
 
@@ -80,7 +84,7 @@ Stage 98은 활성 스테이지를 떠난 문서의 처분 체계를 정의합�
 | `README.md` | 처분 체계 설명 |
 
 처분 분류는 다음과 같습니다. 이 분류는 설명일 뿐이며, 대응하는 Registry profile이나
-template은 없습니다. 기록이 없으므로 각 폴더는 지금 존재하지 않습니다.
+template은 없습니다. 보관 문서가 없으므로 각 폴더는 지금 존재하지 않습니다.
 
 | 분류 | 뜻 |
 | --- | --- |
@@ -99,7 +103,7 @@ template은 없습니다. 기록이 없으므로 각 폴더는 지금 존재하�
 ###### Classification
 <!-- core-payload-level:4 -->
 
-Stage 98은 현재 보존 기록을 담지 않으며 활성 문서가 아닙니다. 삭제된 문서의 본문은 이 stage가 아니라 Git 이력이 보관합니다.
+Stage 98의 보관 문서는 활성 문서가 아니며 현재 규범으로 참조하지 않습니다. 삭제된 문서에서 남길 내용은 현재 소유자 문서가 가집니다.
 
 ##### Owners
 
@@ -127,14 +131,14 @@ Stage 98은 현재 보존 기록을 담지 않으며 활성 문서가 아닙니�
 <!-- core-payload-level:4 -->
 
 1. 문서를 없애는 변경은 먼저 그 내용을 현재 소유자 문서에 요약합니다.
-2. 원본 문서는 삭제합니다. 이 스테이지로 옮겨 보존하지 않습니다.
+2. 원본 문서는 삭제합니다. 감사·보안 근거가 필요한 공식 폐기 지속 문서만 보관 필드를 채워 이 스테이지로 옮깁니다.
 3. 폐기된 artifact 번호는 Registry의 `reserved_history`에 추가합니다.
-4. 삭제된 본문이 필요하면 Git 이력에서 복구합니다.
+4. Git 이력을 복구 경로로 쓰지 않습니다. 필요한 내용은 삭제 전에 현재 소유자 문서로 옮깁니다.
 
 ###### Transition and Exit
 <!-- core-payload-level:4 -->
 
-활성 stage에서 문서를 없앨 때는 내용을 현재 소유자 문서에 요약하고 원본을 삭제하며, 삭제된 본문은 Git 이력이 기록하고 폐기된 번호는 Registry `reserved_history`가 보관합니다.
+활성 stage에서 문서를 없앨 때는 내용을 현재 소유자 문서에 요약하고 원본을 삭제하며, 폐기된 번호는 Registry `reserved_history`가 보관합니다.
 
 ## 적용과 확인
 

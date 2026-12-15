@@ -332,7 +332,7 @@ ON CONFLICT (message_sha256) DO UPDATE SET state = 'claimed', reason = NULL, upd
   account_ref = COALESCE(g.account_ref, EXCLUDED.account_ref),
   identity_sha256 = COALESCE(g.identity_sha256, EXCLUDED.identity_sha256)
   WHERE g.state = 'released' OR (g.state = 'claimed' AND g.updated_at < now() - interval '1 hour')
-RETURNING g.message_sha256, g.kind, $1::text AS message_id;
+RETURNING g.message_sha256, g.kind, $1::text AS message_id, g.identity_sha256;
 """
 
 CLAIMED_ONLY = r"""
@@ -385,9 +385,22 @@ const redact = (s) => s
   .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g, '[email]')
   .replace(/(?<![\w+])(?:\+\d{1,3}[ .-]?)?(?:\(\d{2,4}\)[ .-]?|\d{2,4}[ .-])\d{3,4}[ .-]\d{4}(?!\w)/g, '[phone]');
 const LOCAL = /(^|\.)(localhost|local|internal|arpa|home|lan|corp|intranet)$/i;
+// The n8n 3.4.4 task-runner sandbox has no URL global (new URL throws there),
+// so the authority part is parsed here; anything this cannot read is refused.
+// The host is letters, digits, dots and hyphens (or a bracketed IPv6 literal):
+// no percent-encoding, backslash or other character a fetcher could decode
+// into a different host, and no trailing dot.
+const parseUrl = (u) => {
+  const s = String(u ?? '');
+  const m = /^([a-z][a-z0-9+.-]*):\/\/(?:([^/?#@\s]*)@)?(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(?::([0-9]*))?(?:[/?#][^\s]*)?$/i.exec(s);
+  if (!m || m[3].endsWith('.')) return null;
+  const [user = '', pass = ''] = (m[2] ?? '').split(':');
+  return { protocol: `${m[1].toLowerCase()}:`, username: user, password: pass, hostname: m[3].toLowerCase(), port: m[4] ?? '' };
+};
 const publicUrl = (u) => {
   try {
-    const x = new URL(u);
+    const x = parseUrl(u);
+    if (!x) return false;
     return x.protocol === 'https:' && !x.username && !x.password && (x.port === '' || x.port === '443')
       && /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(x.hostname) && !LOCAL.test(x.hostname) && u.length <= 2048;
   } catch {
@@ -413,7 +426,7 @@ const walk = (p, acc) => {
 return $input.all().map((item, i) => {
   const claim = claims[i].json;
   const r = item.json;
-  const base = { message_id: claim.message_id, message_sha256: claim.message_sha256, kind: claim.kind };
+  const base = { message_id: claim.message_id, message_sha256: claim.message_sha256, kind: claim.kind, identity_sha256: claim.identity_sha256 };
   const stop = (action, reason) => ({ json: { ...base, action, reason } });
   if (!Number.isInteger(r.statusCode) || r.statusCode === 429 || r.statusCode >= 500) {
     return stop('release', `gmail_${r.statusCode ?? 'none'}`);
@@ -485,10 +498,16 @@ RETURNING message_sha256, state;
 SCREEN_SENDER = r"""
 -- The allowlist holds SHA-256 digests of lower-case sender addresses, kept by
 -- the owner in the ledger database, never in this workflow or the repository.
+-- A label whose policy is 'authenticated' admits any sender that reached this
+-- step (DMARC-aligned or the owner's own sent mail); no row keeps the allowlist.
 WITH s AS (
   SELECT EXISTS (
     SELECT 1 FROM research_mail.gmail_sender_allow a
     WHERE a.sender_sha256 = encode(sha256(convert_to($2, 'UTF8')), 'hex')
+  ) OR EXISTS (
+    SELECT 1 FROM research_mail.gmail_ingest i
+    JOIN research_mail.gmail_sender_policy p ON p.kind = i.kind
+    WHERE i.message_sha256 = $1 AND p.policy = 'authenticated'
   ) AS ok
 )
 UPDATE research_mail.gmail_ingest g
@@ -503,13 +522,18 @@ RETURNING g.message_sha256, g.state;
 BUILD_PAYLOAD = r"""
 // Producer `gmail` (owner decision 2026-12-09): the Gateway keeps these
 // reports for review; the Attester queue is per producer, so they are never
-// signed or exported from mail alone.
+// signed or exported from mail alone. Wire contract: blog-data SPEC-0174 (the
+// `mail` kind) with the DEC-19 identity v2 = SHA-256('gmail-identity:v2:' ||
+// account || ':' || message ID), computed by the ledger at claim time. The
+// label stays visible in job_id only.
 const mail = new Map($('Normalize Mail').all().map((i) => [i.json.message_sha256, i.json]));
-const REPORT_KIND = { news: 'news', devops: 'devops', business_idea: 'business_ideas', infrastructure: 'infrastructure' };
+const LABELS = ['news', 'devops', 'business_idea', 'infrastructure'];
 return $input.all().filter((i) => i.json.state === 'admitted').map((i) => {
   const m = mail.get(i.json.message_sha256);
-  if (!m || !REPORT_KIND[m.kind]) throw new Error('GMAIL_PAYLOAD_INVALID');
-  const item = { item_id: 'mail-1', kind: m.kind, title: m.title, body: m.text };
+  if (!m || !LABELS.includes(m.kind)) throw new Error('GMAIL_PAYLOAD_INVALID');
+  const id = m.identity_sha256;
+  if (!/^[0-9a-f]{64}$/.test(id ?? '')) throw new Error('GMAIL_IDENTITY_MISSING');
+  const item = { item_id: 'mail-1', kind: 'mail', title: m.title, body: m.text };
   if (m.source_url) item.source_url = m.source_url;
   return {
     json: {
@@ -519,14 +543,14 @@ return $input.all().filter((i) => i.json.state === 'admitted').map((i) => {
         producer: 'gmail',
         job_id: `gmail-label-${m.kind.replace('_', '-')}`,
         // The schema needs run_id or fire_id; one message is one run.
-        run_id: `gmail-${m.message_sha256.slice(0, 32)}`,
-        report_kind: REPORT_KIND[m.kind],
+        run_id: `gmail-${id.slice(0, 32)}`,
+        report_kind: 'mail',
         scheduled_at: m.received_at,
         generated_at: m.received_at,
         collected_at: m.received_at,
-        source_ref: `gmail:${m.message_sha256}`,
+        source_ref: `gmail:${id}`,
         source_text: `${m.title}\n\n${m.text}`,
-        idempotency_key: `gmail-${m.message_sha256.slice(0, 40)}`,
+        idempotency_key: `gmail-${id.slice(0, 40)}`,
         items: [item],
       },
     },
@@ -892,9 +916,21 @@ const started = Date.parse($('Every 10 Minutes').first().json.timestamp ?? '');
 const late = Number.isFinite(started) && Date.now() - started > START_LIMIT_S * 1000;
 const JOBS = { '6eabd835f969': '뉴스', '25674fbc0bf3': 'DevOps', '8d0925bc571d': '사업 아이디어' };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+// The n8n 3.4.4 task-runner sandbox has no URL global (new URL throws there),
+// so the authority part is parsed here; anything this cannot read is refused.
+// The host is letters, digits, dots and hyphens (or a bracketed IPv6 literal):
+// no percent-encoding, backslash or other character a fetcher could decode
+// into a different host, and no trailing dot.
+const parseUrl = (u) => {
+  const s = String(u ?? '');
+  const m = /^([a-z][a-z0-9+.-]*):\/\/(?:([^/?#@\s]*)@)?(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(?::([0-9]*))?(?:[/?#][^\s]*)?$/i.exec(s);
+  if (!m || m[3].endsWith('.')) return null;
+  const [user = '', pass = ''] = (m[2] ?? '').split(':');
+  return { protocol: `${m[1].toLowerCase()}:`, username: user, password: pass, hostname: m[3].toLowerCase(), port: m[4] ?? '' };
+};
 const httpsUrl = (u) => {
   try {
-    return typeof u === 'string' && new URL(u).protocol === 'https:' && u.length <= 2048;
+    return typeof u === 'string' && parseUrl(u)?.protocol === 'https:' && u.length <= 2048;
   } catch {
     return false;
   }

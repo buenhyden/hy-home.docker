@@ -1,6 +1,6 @@
 ---
 title: "D-ACCEPT Final Docker Acceptance Task"
-version: "0.4.1"
+version: "0.14.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-10"
+updated: "2026-12-13"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0055"
 parent_ids:
@@ -136,6 +136,70 @@ Changes since the interim table; rows not named here are unchanged.
 | D-DELIVERY | Steps 4–9 done; step 10 waits for Hermes, which submitted nothing on 2026-12-12 (06:40 and 07:00 absent) |
 | D-CLIENT | Hermes natural runs still failing on Windows .22; handoff sent to the Hermes agent |
 
+###### v20 acceptance update (2026-12-12 13:0x KST)
+
+| Prompt | Now |
+| --- | --- |
+| D-N8N | Search tools accepted live: all three gates and the integration flow pass from the owner's editor runs; four flows published |
+| E-EMAIL | Accepted: one approved send, no repeat, account count 1/50; `General Mail: Send` active |
+| D-CI | Owner decision: stays on the latest 3.14 patch (3.14.11) |
+| G-GMAIL | Owner decision: keeps the blog-data Gateway design; waits for the Gateway `mail` image, B-CONTRACT, the Gmail ingest credential and route, and `gmail.readonly` |
+| D-AGENT | Linux Codex and Windows rows still open (owner) |
+| D-CLIENT, D-DELIVERY | Hermes still submits nothing (Gateway reports 91) |
+
+###### v20 acceptance update (2026-12-12 13:4x KST)
+
+| Prompt | Now |
+| --- | --- |
+| D-AGENT | 6 of 12 direct rows PASS (Linux Claude Code, Linux Codex); unauthenticated and out-of-scope refusals confirmed; Windows 6 rows open; n8n 4 rows deferred |
+| D-CLIENT, D-DELIVERY | Cause found: the 2026-12-12 06:40, 07:00 and 07:20 runs stopped in generation on the model provider's 429 (blog-data block), so nothing reached server A (`NOT_SUBMITTED`). Hermes's webhook token is valid: a token-bearing empty POST from server B at 13:31:12 KST got 400 after the n8n recreate, with Gateway reports unchanged at 91. Two token-less 403 POSTs from B at 00:13 and 05:30 KST remain unattributed |
+| G-GMAIL | Gateway `mail` image: the owner approved deployment "as soon as ready"; waiting for blog-data's exact commit, isolated test, cursor guidance and rollback compatibility |
+
+###### Codex on hold (2026-12-12)
+
+D-AGENT: the owner ended the Codex subscription. Of the twelve direct rows, six pass (Linux Claude Code, Linux Codex), three Windows Codex rows are DEFERRED by the owner, and three Windows Claude Code rows remain open; the four n8n rows stay deferred.
+
+###### v20 acceptance update (2026-12-12 14:4x KST)
+
+| Prompt | Now |
+| --- | --- |
+| D-AGENT | Direct rows closed: 9 PASS (Linux Claude Code, Linux Codex, Windows Claude Code), 3 DEFERRED (Windows Codex, owner hold); n8n 4 rows deferred |
+| D-CLIENT | The 2026-12-12 runs hit the Google provider's 429; the owner changed the Hermes provider and model. First proof is Hermes's early runs after the Gateway deployment |
+| D-DELIVERY, G-GMAIL | Gateway `593d511855` image built and pinned (TSK-0053); the owner-approved recreate follows an online backup; Gmail ingest credential, route and `gmail.readonly` come after |
+
+###### Gateway deployed (2026-12-12 15:1x KST)
+
+D-DELIVERY, G-GMAIL: the Gateway runs blog-data `593d511855` (image `128e2b4fa89b`) since 15:04 KST; delivery and the Hermes webhook path work. Next: Hermes's early runs on the new provider and model, then the Gmail ingest credential, route and `gmail.readonly` for the first labeled mail (SPEC-0174-AC-0004).
+
+###### Gmail ingestion live (2026-12-12 17:0x KST)
+
+G-GMAIL: SPEC-0174 AC-0004 conditions met on the production Gateway (three real labelled messages received, held for review, not quarantined, no attestation, Export or delivery, no duplicate on the next run); the flow is active every 15 minutes. Open: the first scheduled run, deleting the manual test executions, and the report to blog-data.
+
+###### SPEC-0174 accepted by blog-data (2026-12-12 17:4x KST)
+
+G-GMAIL closed on the blog-data side (AC-0001 to AC-0004). Open on this side: Hermes's early runs after the deployment notice (none received by 17:48 KST), the first natural Export (SPEC-0170) and delivery, the nightly backup summary of 12-13, storage t1 and the D-TUNE decision, P17 rebinding when blog-data sends its mapping, and the optional domain allowlist.
+
+###### Owner decisions (2026-12-12 21:3x KST)
+
+Owner decision in this session, 2026-12-12 21:3x KST ("검토한 권장 사항 수용"), on the reviewed recommendations:
+
+| Prompt | Now |
+| --- | --- |
+| AC-0058 (TSK-0044) | Accepted: backup, restore drill and alerts proven; research alerts firing and delivered to Slack |
+| AC-0065 (this Task) | Accept after the 2026-12-13 morning reconciliation (first Hermes submission, signing, Export and delivery on the new Gateway) |
+| AC-0066 (TSK-0056) | Accepted; the unused `sso-protected-chain` is removed |
+| R2 offsite repository | Run the RUN-0021 8.5 remote `forget-prune` now (owner-run, approval: remote deletion); the repository is 7.06 GB against the 7.5 GB upload cap |
+| Gmail sender allowlist by domain | Deferred: stays by address; revisit after a few weeks of real use with rejected and accepted counts |
+| D-AGENT n8n 4 rows | Stay deferred until an agent machine-origin caller exists |
+
+###### Owner decisions (2026-12-12 22:3x KST)
+
+| Prompt | Now |
+| --- | --- |
+| D-AGENT n8n rows | Not applicable; the native matrix is 12 rows (AC-0052 wording, TSK-0048) |
+| `Forwarded` header | Removed in both shared Traefik chains (TSK-0056) |
+| Gmail senders | The three allowlisted senders were tests; the owner asked to collect the owner's own sent mail and mail from any sender. Own mail needs only the owner's address in the allowlist; any sender needs a per-label `authenticated` policy (DMARC-aligned or own mail, the owner's manual label as intent). Waiting for the owner's choice |
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -157,6 +221,16 @@ Changes since the interim table; rows not named here are unchanged.
 | E02 | AC-0065 | W64 | review | SPEC-0276 Tasks 0030 to 0054 | grep of criterion rows | criterion state per Task | 0 | PASS | as in T03 and T04 | true | - |
 | E03 | AC-0065 | W64 | review | `main` `6f04fd0b1`, 2026-12-11 20:1x KST, read-only | git, gh | `git log` of the v20 merges; `gh pr view` of #1627 to #1641, #1492, #1508, #1521; the Task evidence rows cited in the table | 0 | PASS | Every v20 prompt has its merged source and evidence row; applied, consumed and accepted are kept apart; 04:35-window and owner items listed as remaining | true | - |
 | E04 | AC-0065 | W64 | observation | Linux .13, 2026-12-12 09:1x KST | Task records | Reconciled TSK-0041, 0042, 0044, 0046, 0047, 0048 and 0054 against the interim table | 0 | PASS | Acceptance update table; open items keep their owners | true | - |
+| E05 | AC-0065 | W64 | observation | Linux .13, 2026-12-12 13:0x KST | Task records | Reconciled TSK-0042 and TSK-0046 after the n8n acceptance | 0 | PASS | Update table; open items keep their owners | true | - |
+| E06 | AC-0065 | W64 | observation | Linux .13 and Windows .22, 2026-12-12 13:1x–13:4x KST | gate and Traefik logs, Gateway read-only | Codex rows; token-bearing webhook test from B; Gateway count | 0 | PASS | Update table; open items keep their owners | true | - |
+| E07 | AC-0065 | W64 | observation | Owner decision in this session, 2026-12-12 KST | Task records | Reconciled TSK-0048 | 0 | PASS | Codex held; D-AGENT open rows reduced to three Windows Claude Code rows | true | - |
+| E08 | AC-0065 | W64 | observation | Linux .13 and Windows .22, 2026-12-12 14:4x KST | Task records | Reconciled TSK-0048 and TSK-0053 | 0 | PASS | Update table; open items keep their owners | true | - |
+| E09 | AC-0065 | W64 | observation | Linux .13, 2026-12-12 15:1x KST | Task records | Reconciled TSK-0053 | 0 | PASS | Gateway deployed; next steps keep their owners | true | - |
+| E10 | AC-0065 | W64 | observation | Live, 2026-12-12 17:0x KST | Task records | Reconciled TSK-0046 | 0 | PASS | Gmail collection live; AC-0004 report to blog-data pending | true | - |
+| E11 | AC-0065 | W64 | observation | 2026-12-12 17:4x KST | Task records | Reconciled TSK-0046 and the blog-data reply | 0 | PASS | G-GMAIL accepted; remaining items keep their owners | true | - |
+| E12 | AC-0065 | W64 | observation | Owner decision in this session, 2026-12-12 21:3x KST ("검토한 권장 사항 수용") | Task records | Reconciled TSK-0044, TSK-0056 and the open decisions | 0 | PASS | Decisions recorded with their owners | true | - |
+| E13 | AC-0065 | W64 | observation | Owner decision in this session, 2026-12-12 22:3x KST | Task records | Reconciled TSK-0048 and TSK-0056 | 0 | PASS | Decisions recorded with their owners | true | - |
+| E14 | AC-0065 | W64 | observation | Gateway and research-mail ledgers, 2026-12-13 06:40-07:45 KST, read-only during the freeze | node:sqlite read-only, psql read-only | Gateway `reports`, `attestations`, `exports`, `deliveries`; `research_mail.delivery_ledger` | 0 | PASS | First natural chain on the new Gateway: Hermes runs 06:40 (`6eabd835f969`, report `cf2608a8`), 07:00 (`25674fbc0bf3`, `51c8a04e`) and 07:20 (`8d0925bc571d`, `5a27be47`) received with 201, attested by `hermes-attester-1`, 9/9, 10/10 and 7/8 required Exports acknowledged (one reference held as `SOURCE_UNVERIFIED`), deliveries completed, then email and Telegram sent at 07:05, 07:15 and 07:45; blog-data matched 26/26 receipts and install-note hashes | true | - |
 
 ##### Resolution Links
 
@@ -168,12 +242,12 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0065 | accept | pending | E01,E02 | #remaining-conditions | - | @buenhyden | - |
+| AC-0065 | accept | pending | E01,E02,E14 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Owner acceptance of AC-0065 as the basic Docker status at `f444b0798`; operational rows (W2/W1b, W3, delivery, Gmail, 16 agent rows, natural run chain) are accepted in their owner Tasks when observed.
-- Wiki branch: accepted separately when W-DATA, W-INDEX and W-OPS arrive.
+- Owner acceptance of AC-0065 as the basic Docker status at `f444b0798`; operational rows (W2/W1b, W3, delivery, Gmail, agent rows) are accepted in their owner Tasks when observed; the natural run chain was observed on 2026-12-13 (E14).
+- Wiki branch: NOT_SELECTED for Docker by the owner on 2026-12-13 (package 6.1.0 Q11); the R2 memory-export removal stays required before P17.
 
 #### Handoff
 

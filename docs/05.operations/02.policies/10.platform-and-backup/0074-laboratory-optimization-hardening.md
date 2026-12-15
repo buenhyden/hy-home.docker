@@ -1,13 +1,13 @@
 ---
 title: "Admin and Experiment Tools Hardening Operations Policy"
-version: "2.1.0"
+version: "2.2.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0074"
 parent_ids:
@@ -90,6 +90,10 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0074-R17 | dozzle 카탈로그 항목 도입 시 | 필수: 로그 열람 범위 제한 규칙(프로덕션 로그 차단 포함) 문서화, 로그 접근 감시/감사 방식 정의 | none | none |
 | POL-0074-R18 | redisinsight 카탈로그 항목 도입 시 | 필수: 최소권한 접근정책 문서화, 운영 캐시 직접 수정 금지와 감사로그 절차 정의 | none | none |
 | POL-0074-R19 | open-notebook 카탈로그 항목 도입 시 | 필수: notebook data retention/expiration 기준 문서화, API/SurrealDB host-bound port 노출 필요성/방화벽/접근 경계 evidence 기록 | none | none |
+| POL-0074-R20 | 항상 | 필수: 도구별 관리 경계를 따로 둔다(Dozzle: allowlist+native OIDC, RedisInsight: allowlist+ForwardAuth, MLflow browser: ForwardAuth, Open Notebook LAB: route 없음+앱 비밀번호) | none | none |
+| POL-0074-R21 | 항상 | 금지: Dozzle의 read-only socket을 Docker API 읽기 범위 제한으로, MLflow browser ForwardAuth를 직접 SDK 접근 인증으로 취급한다 | none | none |
+| POL-0074-R22 | 항상 | 필수: RedisInsight metadata와 대상 엔진 data를 분리하고 대상 data의 백업·복구는 대상 엔진이 소유한다 | none | none |
+| POL-0074-R23 | 항상 | 금지: 옛 Laboratory 통합 계층을 복원하거나, host·운영 daemon을 공유하는 LAB을 agent sandbox로 쓰거나, agent 요구만으로 LAB을 만든다 | none | none |
 
 - **Required**:
   - 라우터는 해당 서비스 정책의 gateway·IP allowlist·인증 통제를 적용한다. Dozzle의 native OIDC와 Open Notebook LAB의 gateway route 없음·앱 비밀번호 경계를 유지한다.
@@ -106,6 +110,17 @@ Actual inputs and preconditions are those declared by the role payload below.
   - 무승인 allowlist 완화
   - 인증 우회 direct 노출 복원
   - 감사 기준 없이 운영 캐시 직접 수정
+
+###### 도구별 관리 경계
+<!-- core-payload-level:4 -->
+
+관리 UI마다 경계가 다르며 같은 값을 문서마다 반복하지 않는다. 이 정책은 경계를, Guide는 흐름 설명을,
+Runbook은 점검·복구 절차를 소유한다. Dozzle은 allowlist와 native OIDC를 쓰고, read-only Docker socket은
+Docker API 읽기 범위를 줄이지 않는다. RedisInsight는 allowlist와 ForwardAuth를 쓰며 `/data`의 연결·설정
+metadata만 소유하고 대상 data의 백업·복구는 대상 엔진이 맡는다. MLflow browser route는 ForwardAuth를
+쓰지만 선언된 network의 직접 SDK 접근은 같은 인증을 갖지 않는다. Open Notebook과 SurrealDB는 독립
+LAB이다. 옛 Laboratory 통합 계층은 복원하지 않고, host·운영 daemon을 공유하는 LAB을 agent sandbox로
+쓰지 않으며, agent 요구만으로 LAB을 만들지 않는다.
 
 ###### Catalog Expansion Approval Gates
 <!-- core-payload-level:4 -->
@@ -154,6 +169,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - 문서 동기화: 지정된 검사 없음: `POL-0074-R11`
 - 허용/금지: 수동 검토/승인에 의존: `POL-0074-R12`, `POL-0074-R13`, `POL-0074-R14`, `POL-0074-R15`
 - 확장 승인 조건: 지정된 검사 없음: `POL-0074-R16`, `POL-0074-R17`, `POL-0074-R18`, `POL-0074-R19`
+- 도구별 경계: 지정된 검사 없음: `POL-0074-R20`, `POL-0074-R21`, `POL-0074-R22`, `POL-0074-R23`
 - Catalog Expansion Approval Gates(만료 정책, 로그 열람 범위, 최소권한, retention 기준)는 문서화 조건이며 점검하는 검사가 지정되어 있지 않다.
 - Open Notebook LAB UI·API/SurrealDB 노출은 현재 경계로 기록되며 production-like promotion 전 direct exposure review가 필요하다.
 - 월 1회 정기 검토는 자동 점검이 없다.

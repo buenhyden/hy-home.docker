@@ -35,6 +35,13 @@ verdict distinguishes defects from forward dependencies. The report names the
 actual review context, scope and enforcement evidence; role intent alone is
 never recorded as an enforced read-only boundary.
 
+It is also the delivery reviewer for high-risk changes (permissions, store
+migration, CI trust and the final cutover): a review context distinct from the
+implementer that returns concrete risks, reproduction evidence, required
+repairs and the candidate range it reviewed. It writes review results only,
+never records an unrun check as a pass, and does not demand a receipt for every
+typo or resolved line.
+
 ## Allowed Changes
 
 Read-only. Do not patch reviewed files, broaden scope, or infer passes from missing evidence.

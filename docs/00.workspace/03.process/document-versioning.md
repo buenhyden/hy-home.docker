@@ -1,13 +1,13 @@
 ---
 title: "Document Versioning"
-version: "1.2.0"
+version: "1.3.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-10"
+updated: "2026-12-13"
 created: "2026-12-01"
 ---
 
@@ -71,8 +71,7 @@ Lifecycle-only edits to `status`, `updated`, `reviewed_at` and `next_review_at` 
 | DOCUMENT-VERSIONING-R10 | Parsing or comparing a version | Required: use the one parser and comparator `scripts/lib/document_governance/semver.py` | none | none |
 | DOCUMENT-VERSIONING-R11 | `release.py` or the document `version` check | Forbidden: keeping a copy of the parser or comparator | none | none |
 | DOCUMENT-VERSIONING-R12 | Changed versioned object | Required: higher precedence than its base (equal `version-unchanged`, lower `version-downgrade`, missing side `version-missing`) | `check-document-metadata.py --mode check-changed` for document content; `scripts/operations/release.py` for releases | none |
-| DOCUMENT-VERSIONING-R13 | Release publication | Required: apply the change rule against the highest published release or tag and refuse equal precedence to a published release, tag or CHANGELOG entry | `scripts/operations/release.py` | none |
-| DOCUMENT-VERSIONING-R14 | Release publication | Forbidden: a backport (a version below the highest published release or tag) | `scripts/operations/release.py` | none |
+| DOCUMENT-VERSIONING-R13 | Release publication, tags, CHANGELOG and backports | Required: follow the [Release Runbook](../../05.operations/03.runbooks/10.platform-and-backup/0009-release-management.md) and its tool `scripts/operations/release.py`; this policy owns no publication procedure and the document lifecycle has no release step | `scripts/operations/release.py` | none |
 | DOCUMENT-VERSIONING-R15 | Changed product version row | Required: a valid SemVer value not lower than the merge base | `check-document-metadata.py --mode check-changed` (`version-malformed`, `version-downgrade`) | none |
 | DOCUMENT-VERSIONING-R16 | Product version unchanged while the file has other edits | Allowed: leaving the product version unchanged | none | none |
 | DOCUMENT-VERSIONING-R17 | Changed value in another version row | Required: stay compatible with its Compatibility surface | manual | none |
@@ -114,10 +113,9 @@ serves every consumer: `scripts/lib/document_governance/semver.py`
 of which keeps a copy. The one change rule is that a changed object's version
 has higher precedence than its base: equal precedence is `version-unchanged`,
 lower is `version-downgrade`, and a missing side is `version-missing`. Release
-publication applies it to the highest published release or tag, refuses a
-version of equal precedence to a published release, tag or CHANGELOG entry, and
-allows no backport: a version below the highest published release or tag is
-always refused. The document check applies it as the Document content row
+publication, its tags, CHANGELOG and backport handling belong to the
+[Release Runbook](../../05.operations/03.runbooks/10.platform-and-backup/0009-release-management.md) and `release.py`, which reuse this parser rather than a copy; this
+policy states no publication procedure. The document check applies it as the Document content row
 states. Document MAJOR changes reset MINOR/PATCH to zero; MINOR changes reset PATCH. Structure or meaning that breaks an existing valid consumer is MAJOR; compatible additions are MINOR and compatible corrections are PATCH. Product SemVer keeps its separate rules. A product version row is checked in the same `check-changed` run, by
 its `version` field only: a changed value must be a valid SemVer value not
 lower than the merge base (`version-malformed`, `version-downgrade`), and an
@@ -169,7 +167,7 @@ the copies against the Python grammar, including rejection of a final newline.
 | `template-definition-projection` | Stage 99 projection schema | `2.0.0` | Major change for the split output fields | `docs/99.templates/01.contracts/template-definition.schema.json` | Stage 99 owner | `template_definition.py`, body validator | The projected role definition, including the identity and version fields | Stage 99 template definitions |
 | `vocabulary-contract` | Registry `common.vocabulary_contract.version` | `3.0.1` | Numeric value; the first adoption, from package label `v14.5`, is 1.0.0, by the owner's decision recorded in SPEC-0212 TSK-0064; the owner approved adopting the shared 3.0.1 on 2026-11-15 (SPEC-0212 TSK-0068), and `source_label` names the adopted source | `docs/99.templates/registry.json` | Glossary owner | Glossary `Contract Version` column, `vocabulary_contract_findings` | The common Term IDs, names, order and meanings | The shared contract, adopted per workspace |
 | `registry-serialization` | Registry `schema_version` | `2` | Integer format epoch; the profile schema pins the current epoch and Git revisions use their committed schema | `docs/99.templates/registry.json` | Stage 99 owner | Profile schema, `registry.py` | The JSON structure the profile schema and `registry.py` read | The Registry |
-| `product-release` | release version, tagged as `v` plus the version, and CHANGELOG | per release | SemVer, checked by `scripts/operations/release.py` against the published releases and tags; the `v` belongs to the tag, not the value; no backport | `CHANGELOG.md` dated heading, then the tag | The release workflow, through `release.py` | Release Runbook and the release workflow | The repository's published release | One tagged release |
+| `product-release` | release version, tagged as `v` plus the version, and CHANGELOG | per release | SemVer; the `v` belongs to the tag, not the value; publication rules are owned by the Release Runbook and checked by `scripts/operations/release.py` | `CHANGELOG.md` dated heading, then the tag | The release workflow, through `release.py` | Release Runbook and the release workflow | The repository's published release | One tagged release |
 | `product-opsflow-smtp` | `version` in `package.json` | `0.1.0` | SemVer value, checked by `check-document-metadata.py --mode check-changed`; `package-lock.json` mirrors it | `infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/package.json` | The node package's maintainer | npm, `package-lock.json` | The n8n node's parameters, credentials and outputs | The n8n community node package |
 | `product-hermes-publisher` | `version` in `pyproject.toml` | `1.0.0` | SemVer value, checked by `check-document-metadata.py --mode check-changed` | `infra/07-workflow/n8n/workloads/hermes-blog-ingestion/pyproject.toml` | The workload's maintainer | The Python build backend; installation reads only `requirements.lock` | The publisher's command line and the payloads it reads and writes | The hermes-blog-ingestion workload |
 | `product-storybook-nextjs` | `version` in `package.json` | `0.1.0` | SemVer value, checked by `check-document-metadata.py --mode check-changed` | `labs/storybook/nextjs/package.json` | The Storybook app's maintainer | npm, `package-lock.json` | The Storybook app's build outputs and exported design artifacts | The Storybook Next.js app |

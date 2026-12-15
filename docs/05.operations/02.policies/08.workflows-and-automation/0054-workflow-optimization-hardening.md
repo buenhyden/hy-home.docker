@@ -1,13 +1,13 @@
 ---
 title: "07-Workflow Optimization Hardening Operations Policy"
-version: "2.1.1"
+version: "2.2.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0054"
 parent_ids:
@@ -57,7 +57,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - `infra/07-workflow/n8n/{docker-compose.yml,Dockerfile,dev.Dockerfile,docker-entrypoint.sh,docker-entrypoint.dev.sh}`
 - `scripts/hardening/check-all-hardening.sh 07-workflow`
 
-- **Systems**: Airflow, Flower, n8n, n8n-worker, n8n-task-runner-worker, workflow Valkey
+- **Systems**: Airflow, Flower, n8n, n8n-worker, n8n-task-runner-worker, `blog-ingestion`, 공유 `mng-valkey` broker 연결
 - **Environments**: 로컬·개발·검증 및 운영 환경에 준하는 환경
 
 ###### Exclusions
@@ -79,7 +79,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0054-R5 | 항상 | 필수: broker는 shared `mng-valkey`뿐이다 | none | none |
 | POL-0054-R6 | 항상 | 필수: 그 broker 경계를 문서와 검증 evidence에 명시한다 | 수동 | none |
 | POL-0054-R7 | 항상 | 필수: n8n worker/task-runner healthcheck를 유지한다 | none | none |
-| POL-0054-R8 | 항상 | 필수: n8n task-runner는 main health, task-runner-worker는 worker health 의존성을 유지한다 | none | none |
+| POL-0054-R8 | 항상 | 필수: n8n worker는 main health, `n8n-task-runner-worker`는 worker health 의존성을 유지한다(main 전용 runner는 없다) | none | none |
 | POL-0054-R9 | 항상 | 필수: broker/DB readiness를 별도로 확인한다 | none | none |
 | POL-0054-R10 | 항상 | 필수: n8n compose 기본 이미지는 custom image를 사용한다 | none | none |
 | POL-0054-R11 | 항상 | 필수: n8n runtime은 non-root이다 | none | none |
@@ -104,12 +104,16 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0054-R30 | 대용량 데이터 처리 | 금지: n8n으로 처리한다 | none | none |
 | POL-0054-R31 | 항상 | 필수: Airflow, n8n, OAuth2 Proxy가 `mng-valkey`를 공유함을 변경 영향 분석에 반영한다(`infra/02-auth/oauth2-proxy`, `infra/07-workflow/airflow`, n8n `N8N_VALKEY_HOST` 기본값이 모두 `mng-valkey`) | 수동 | none |
 | POL-0054-R32 | `mng-valkey` 중단 | 필수: Airflow와 n8n의 대기 작업이 모두 멈춘다고 취급하고 복구 확인에 두 엔진을 함께 포함한다 | none | none |
+| POL-0054-R33 | 항상 | 필수: Airflow는 native Keycloak Auth Manager, n8n은 자체 로그인, Flower는 ForwardAuth로 인증 주체를 구분하고 Flower는 opt-in `airflow-flower` profile로만 시작한다(`workflow`는 Flower를 선택하지 않는다) | none | none |
+| POL-0054-R34 | 항상 | 필수: `n8n-task-runner-worker`는 `workflow`/`workflow-n8n`, `blog-ingestion` Gateway는 별도 `blog-ingestion` capability profile로 유지한다 | none | none |
+| POL-0054-R35 | 외부 Blog 연계 | 필수: 외부 Blog 연계의 현재 계약·image pin·운영 상태는 [Hermes blog ingestion 워크로드 README](../../../../infra/07-workflow/n8n/workloads/hermes-blog-ingestion/README.md)와 Compose 선언이 소유하며 이 정책은 profile·하드닝 경계만 통제한다 | none | none |
+| POL-0054-R36 | 항상 | 금지: 앱별 전용 broker(`dedicated-valkey` profile 등)를 다시 구현한다 | none | none |
 
 - **Required**:
   - Airflow 공개 라우터는 `gateway-standard-chain@file`과 native Keycloak SSO를 유지한다. Flower는 `gateway-standard-chain@file,sso-errors@file,sso-auth@file`를 유지하고 n8n은 자체 로그인만 쓰므로 `gateway-standard-chain@file`만 유지한다(owner 결정 2026-11-09). Airflow double-auth 추가는 표준 복구가 아니다.
   - broker는 shared `mng-valkey`뿐이다(앱별 전용 Valkey는 ADR-0062 결정 10으로 제거됨). 그 경계를 문서와 검증 evidence에 명시한다.
   - n8n worker/task-runner healthcheck를 필수로 유지한다.
-  - n8n task-runner는 main health, task-runner-worker는 worker health 의존성을 유지한다. broker/DB readiness를 별도로 확인한다.
+  - n8n worker는 main health, `n8n-task-runner-worker`는 worker health 의존성을 유지한다(main 전용 runner는 없다). broker/DB readiness를 별도로 확인한다.
   - n8n compose 기본 이미지는 custom image([hyhome/n8n image declaration](../../../../infra/07-workflow/n8n/docker-compose.yml))를 사용한다.
   - n8n runtime은 non-root이며 entrypoint secret guard를 유지한다.
   - workflow 변경은 `check-all-hardening.sh 07-workflow` 및 CI `infrastructure-hardening`을 통과해야 한다.
@@ -171,6 +175,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - 금지 사항(POL-0054): R18-R20에는 정책이 지정한 검사가 없다.
 - 카탈로그 확장 승인(POL-0054): R21-R25은 수동 검토나 승인에 의존한다.
 - 엔진 역할과 공유 broker(POL-0054): R31은 수동 검토나 승인에 의존한다; R28-R30, R32에는 정책이 지정한 검사가 없다.
+- 인증 주체·profile·외부 연계 owner(POL-0054): R33-R36에는 정책이 지정한 검사가 없다.
 - 정적 게이트 경계(POL-0054): R27은 수동 검토나 승인에 의존한다; R26에는 정책이 지정한 검사가 없다.
 - `check_07_workflow`는 파일과 일부 인증 문자열만 확인하며 Airflow double proxy-auth 거부 외에 어떤 규칙을 검증하는지 정책이 지정하지 않는다.
 - `check_07_workflow`는 runner 호환성, 선택 Dockerfile/guard, 모든 probe, DB/broker readiness, 로그인 성공을 증명하지 않으며 문자열 검사 통과로 n8n 버전, timeout, guard 결함을 닫지 않는다.

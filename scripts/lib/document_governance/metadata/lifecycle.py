@@ -70,8 +70,10 @@ from scripts.lib.document_governance.registry import (
     DocumentRegistry,
     FrontmatterValidator,
     RegistryError,
+    archive_record_findings,
     corpus_generation,
     document_type,
+    folder_identity_findings,
     package_generation,
     preserved_origin_path,
     validate_frontmatter,
@@ -198,6 +200,16 @@ def validate_record(
             _finding(record, f"frontmatter-{parse_code}", record.parse_error)
         )
         return findings
+    if isinstance(registry, DocumentRegistry):
+        # A02B folder identity prefixes and Stage 98 archive records.
+        relative = record.path.as_posix()
+        findings.extend(
+            _finding(record, code, message)
+            for code, message in (
+                folder_identity_findings(relative, record.metadata, registry)
+                + archive_record_findings(relative, record.metadata, registry)
+            )
+        )
     template_findings = _validate_template_source(
         record, profiles, frontmatter_validator
     )
@@ -919,6 +931,7 @@ def resolve_base_selection(
         ]
     )
     seen: set[str] = set()
+    unrelated: BaseSelection | None = None
     for source, ref in candidates:
         if ref in seen:
             continue
@@ -926,10 +939,20 @@ def resolve_base_selection(
         commit = _verified_commit(root, ref)
         if commit is None:
             continue
-        merge_base = _git_lines(root, ["merge-base", "HEAD", commit])
-        if merge_base:
-            return BaseSelection(source, ref, merge_base[0])
-    return BaseSelection("fallback:working-tree-only", None, None)
+        result = _run_git(
+            root, ["merge-base", "HEAD", commit], operation="base resolution", text=True
+        )
+        merge_base = result.stdout.strip()
+        if result.returncode == 0 and re.fullmatch(r"[0-9a-fA-F]{40,64}", merge_base):
+            return BaseSelection(source, ref, merge_base)
+        if result.returncode == 1 and not merge_base:
+            # A new parentless root beside a stale base shares no ancestor
+            # (A08 `local_lineage`): its whole committed tree is the change,
+            # read from the empty tree, never the working tree only.
+            unrelated = unrelated or BaseSelection(f"unrelated:{source}", ref, None)
+            continue
+        raise ProfileError(f"cannot verify the merge base with {ref}")
+    return unrelated or BaseSelection("fallback:working-tree-only", None, None)
 
 
 def _metadata_at_ref(

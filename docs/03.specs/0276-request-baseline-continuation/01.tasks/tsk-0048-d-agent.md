@@ -1,6 +1,6 @@
 ---
 title: "D-AGENT Claude Code and Codex Access Task"
-version: "0.7.0"
+version: "0.11.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -305,6 +305,29 @@ Asked whether the four Header Auth credentials `hyhome-agent-claude-a`, `-claude
 
 `hyhAgentGateway1` was imported inactive and `hyhome-agent-gateway-pg` exists (role `n8n_agent_gateway` with database CONNECT). The four n8n rows stay DEFERRED; the four credentials are created, bound and handed to their clients when the machine origin and a caller exist, and those rows run then.
 
+###### v20 native rows: Linux .13 Codex (2026-12-12)
+
+The owner ran Codex in its own session on Linux .13 (`codex exec -m gpt-5.6-terra`; the account rejects the globally configured `gpt-6.1-sol` and the Registry's `gpt-5.6-sol`, so the model was chosen for this run only and no configuration changed). Codex chose the single helper with the `codex-b` credential files and the public HOME root CA, public fixtures only, no cloud, no retry. Each call matches a gate line for `consumer=codex-b`:
+
+- SearXNG `search`: `OK` 200, 61 results, `SUCCEEDED` (`a90aadc8…`). PASS.
+- Firecrawl `scrape`: `OK` 200 (`87bb467f…`). PASS.
+- Crawl4AI `crawl` (`static`): `OK` 200, `SUCCEEDED` (`8bb102af…`). PASS.
+- Firecrawl `crawl` (outside the agent scope): 403 `POLICY_DENIED` at the gate (`b94cf4a9…`). Refusal as designed.
+
+Earlier the same day, from this session with random fake credentials, all three gates answered 401 `AUTH_REFUSED` (00:02:47 KST; Firecrawl `8123e337…`). With the Linux Claude Code rows (E18, E19) six of the twelve direct rows pass; the six Windows rows stay open and the four n8n rows stay deferred.
+
+###### Owner decision: Codex on hold (2026-12-12)
+
+The owner ended the Codex subscription and put Codex on hold. The three Windows Codex rows (`codex-a`) are DEFERRED by the owner and are not counted as failures; the Linux Codex rows passed earlier the same day (E27) and stand. The `codex-a` and `codex-b` gate credentials stay as issued (expiry 2027-03-06); revoking them is the owner's choice when the hold becomes a retirement. The only open direct rows are the three Windows Claude Code rows (`claude-a`); the four n8n rows stay deferred.
+
+###### v20 native rows: Windows .22 Claude Code (2026-12-12)
+
+The owner ran Windows Claude Code with the `claude-a` files already on B (`C:\Users\hy\.config\hy-home\agent-credentials\`, sizes 57, 64 and 64 bytes as recorded in E15), the helper copied from A and the public HOME root CA. Gate lines for `consumer=claude-a`: SearXNG 200 `SUCCEEDED`, 50 results (`248617c7…`); Firecrawl scrape 200 (`9a0104f1…`); Crawl4AI 200 `SUCCEEDED` (`224788ba…`, from the gate log because the helper read the diagnostic ID from headers only, fixed in #1658); Firecrawl crawl 403 `POLICY_DENIED` (`9d79a194…`). The direct rows close at nine PASS and three DEFERRED (Windows Codex, owner hold); the four n8n rows stay deferred.
+
+###### n8n rows not applicable (2026-12-12)
+
+Owner decision in this session, 2026-12-12 22:3x KST: the four `agent → n8n` rows are not applicable and the native matrix is 12 rows (SearXNG, Firecrawl and Crawl4AI × Claude Code and Codex × Linux .13 and Windows .22). Reason: the agents already reach the three gates directly (9 rows PASS, Windows Codex 3 rows DEFERRED); the n8n path would add only the budget ledger, idempotency and the combined search-and-collect, at the cost of a new machine route, four webhook credentials and a helper operation. The agent gateway flow `hyhAgentGateway1` stays imported and inactive with no route; the planned machine origin (T04) is not built. The spec wording of AC-0052 states the 12-row matrix. Reopening needs a new owner decision.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -353,6 +376,10 @@ Asked whether the four Header Auth credentials `hyhome-agent-claude-a`, `-claude
 | E24 | AC-0063 | W62 | automated | Branch `feat/d-agent-gateway` worktree on `be21b3031` with the change placed, generator run | Python 3.12 unittest, node | `python -m unittest tests.validation.test_n8n_agent_gateway` | 0 | PASS | GREEN on the same check: 19 tests OK, 5 skipped (Docker classes). With `test_n8n_search_tools`, `test_p03_runner_consumers`, `test_github_workflow_contract` and `test_surface_ownership` also run: 111 tests OK, 10 skipped | true | E23 |
 | E25 | AC-0063 | W62 | automated | Same copy; throwaway PostgreSQL from the research-mail test image and `hyhome/n8n:3.4.4-local`, `--network none`, throwaway encryption key | Python 3.12 unittest, Docker | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_n8n_agent_gateway.GatewayLedgerSql tests.validation.test_n8n_agent_gateway.IsolatedImport` | 0 | PASS | 5 tests OK in 308 s: one execution per caller key, another consumer's key separate, the same key with another request a conflict, UNKNOWN never overwritten, status by the caller only, an expired ACCEPTED row UNKNOWN without a re-run, no table access or reconcile for the gateway role, one winner of two concurrent accepts; the five flows import inactive into the n8n image; no container left | true | - |
 | E26 | AC-0063 | W62 | observation | Owner answer in this session, 2026-12-11 KST; n8n CLI import | n8n | `import:workflow` of `agent-gateway.json`; `SELECT id, active FROM workflow_entity` | 0 | PASS | Gateway imported inactive; four agent Header Auth credentials deferred by the owner; n8n rows DEFERRED until a caller and the machine origin exist | true | - |
+| E27 | AC-0063 | W62 | observation | Linux .13, 2026-12-12 13:18:51–13:18:59 KST; owner-run Codex session, consumer `codex-b`, public fixtures, no cloud | `scripts/operations/agent-service-call.py` with `--ca-file`; gate logs | `searxng search`; `firecrawl scrape`; `crawl4ai crawl`; `firecrawl crawl` | 0 | PASS | Three OK 200 and one 403 `POLICY_DENIED`, each matched to its gate line; unauthenticated 401 at all three gates | true | - |
+| E28 | AC-0063 | W62 | observation | Owner decision in this session, 2026-12-12 KST | n/a | Owner decision | 0 | PASS | Codex held (subscription ended); Windows Codex rows DEFERRED; Linux Codex E27 stands; credentials unchanged | true | - |
+| E29 | AC-0063 | W62 | observation | Windows .22, 2026-12-12 14:15:02–14:15:33 KST; owner-run Claude Code session, consumer `claude-a`, public fixtures, no cloud | `agent-service-call.py` with `--ca-file`; gate logs | `searxng search`; `firecrawl scrape`; `crawl4ai crawl`; `firecrawl crawl` | 0 | PASS | Three OK 200 and one 403 `POLICY_DENIED`, each matched to its gate line; direct rows 9 PASS, 3 DEFERRED | true | - |
+| E30 | AC-0063 | W62 | observation | Owner decision in this session, 2026-12-12 22:3x KST | Task records, live n8n (read only) | Decision recorded; `hyhAgentGateway1` inactive; no route to `/webhook/hyhome-agent/*` | 0 | PASS | Matrix 12 rows: 9 PASS, 3 DEFERRED (Windows Codex) | true | - |
 
 ##### Resolution Links
 

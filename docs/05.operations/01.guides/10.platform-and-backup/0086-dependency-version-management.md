@@ -1,13 +1,13 @@
 ---
 title: "Dependency Version Management Guide"
-version: "1.0.1"
+version: "1.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-15"
 layer: "operations"
 artifact_id: "GDE-0086"
 parent_ids:
@@ -103,8 +103,8 @@ Git으로 추적하는 `infra/**/{compose,docker-compose}*.{yml,yaml}` 서비스
 
 변경 파일이 어떤 updater의 manager에 속하는지, 빌드 이미지와 로컬 이미지
 태그가 일치하는지, registry check 및 공식 Renovate strict validator가 통과하는지
-확인한다. Renovate가 유일한 updater이며(그룹·보류·digest pin 규칙은 [Policy](../../02.policies/10.platform-and-backup/0086-dependency-version-management.md#renovate-운영-규칙)) npm은 Storybook 프로젝트와 OpsflowSmtp 노드만 맡는다. `.github/dependabot.yml`은 없으며 `n8n-workflow`는 n8n 이미지와 함께 수동으로 바꾼다. 알려진 게시 시각은 7일 안정화 기간을 거치고, 게시 시각이 없는
-release는 무기한 대기하지 않도록 schedule과 수동 검토를 적용한다. Green
+확인한다. Renovate가 유일한 updater이며(그룹·보류·digest pin 규칙은 [Policy](../../02.policies/10.platform-and-backup/0086-dependency-version-management.md#renovate-운영-규칙)) npm은 Storybook 프로젝트와 OpsflowSmtp 노드만 맡는다. `.github/dependabot.yml`은 없으며 `n8n-workflow`는 n8n 이미지와 함께 수동으로 바꾼다. 알려진 게시 시각부터 patch·minor·digest는 7일, major는 14일을 기다리고(정본 `infra/09-platform-ops/renovate/release-age-policy.json`, [R63](../../02.policies/10.platform-and-backup/0086-dependency-version-management.md#renovate-운영-규칙)), 게시 시각이 없는
+release는 Renovate PR이 열려도 수동 게이트 `python3 -m scripts.lib.supply_chain.release_age_gate`가 `unverified`로 채택을 거부한다. Green
 registry check만으로 Dockerfile pin 검증을 대체하지 않는다.
 
 #### Troubleshooting

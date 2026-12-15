@@ -1,0 +1,188 @@
+{
+  "profile_id": "workspace-runtime-profile",
+  "workspace_key": "docker",
+  "contract": {
+    "path": ".agents/config/shared-memory-contract.json",
+    "contract_version": "2.0.0"
+  },
+  "platforms": ["linux"],
+  "platform_adapters": {
+    "lock": "fcntl.flock",
+    "file_identity": "lstat regular file, one link, owner uid, mode 0600",
+    "atomic_replace": "os.replace within the workspace file system"
+  },
+  "resolver": "scripts/lib/ops/memory_layout.py",
+  "migration_tool": "scripts/operations/memory_layout_migrate.py",
+  "layout": {
+    "capacity": "runtime/capacity.sqlite3",
+    "forecast": "runtime/forecast.sqlite3",
+    "dispatch": "runtime/dispatch",
+    "analysis_status": "runtime/analysis-status.json",
+    "degraded_log": "logs/degraded.log",
+    "reconcile_lock": "locks/reconcile.lock"
+  },
+  "runtime_stores": {
+    "capacity": {
+      "purpose": "memory-capacity",
+      "owner": "scripts/lib/ops/memory_capacity.py",
+      "file": "runtime/capacity.sqlite3"
+    },
+    "forecast": {
+      "purpose": "task-forecast",
+      "owner": "scripts/operations/task_forecast.py",
+      "file": "runtime/forecast.sqlite3"
+    },
+    "dispatch": {
+      "purpose": "dispatch-lease",
+      "owner": "scripts/operations/work_dispatch.py",
+      "file": "runtime/dispatch/dispatch.sqlite3"
+    }
+  },
+  "spool": {
+    "capture": "unused: hooks write sessions.sqlite3 directly and record a failure in logs/degraded.log"
+  },
+  "verification": {
+    "token_env": "HY_HOME_VERIFY_TOKEN",
+    "operations": ["read", "write"],
+    "token_minutes": 15
+  },
+  "legacy_layout": {
+    "use": "migration-only: read by the resolver before the switch and by the migration tool",
+    "contract_version": "1.0.0",
+    "memory_root": ".workspace-memory",
+    "session_root": ".workspace-capture",
+    "paths": {
+      "memory": ["memory_root", "memory.sqlite3"],
+      "capacity": ["memory_root", "capacity.sqlite3"],
+      "sessions": ["session_root", "capture.sqlite3"],
+      "analysis": ["session_root", "analysis.sqlite3"],
+      "forecast": ["session_root", "forecast.sqlite3"],
+      "dispatch": ["session_root", "dispatch"],
+      "analysis_status": ["session_root", "analysis-status.json"],
+      "degraded_log": ["session_root", "degraded.log"],
+      "reconcile_lock": ["session_root", "reconcile.lock"]
+    }
+  },
+  "core_mapping": {
+    "rule": "Physical tables keep the names their writers use; each logical core field maps to a column, a derived expression or null with an unobserved reason. Migration copies rows unchanged, so IDs, revisions, cursors and expiry times are the source values.",
+    "workspace-memory": {
+      "storage_revision": "store_meta.schema_version",
+      "memory_records": {
+        "table": "revisions (current = max revision per memory_id)",
+        "id": "memory_id",
+        "tier": "tier",
+        "kind": "provenance.metadata.kind",
+        "domain_id": "provenance.metadata.domain_id",
+        "current_revision": "max(revision)",
+        "lifecycle": "provenance.metadata.review_state",
+        "source_refs": "source_refs",
+        "valid_from": "provenance.metadata.valid_from",
+        "expires_at": "provenance.metadata.valid_until"
+      },
+      "memory_revisions": {
+        "table": "revisions + provenance",
+        "memory_id": "memory_id",
+        "revision": "revision",
+        "envelope": "provenance.metadata",
+        "payload_bytes": "length(body)",
+        "idempotency_key": "provenance.request_key",
+        "created_at": "created_at"
+      },
+      "memory_conflicts": {
+        "table": "conflicts",
+        "id": "conflict_id",
+        "memory_id": "memory_id",
+        "expected_revision": "expected_revision",
+        "actual_revision": "current_revision",
+        "candidate_envelope": "metadata",
+        "created_at": "null: unobserved (legacy conflicts carry no time)"
+      },
+      "memory_sources": "source_refs resolved by scripts/lib/ops/memory_sources.py",
+      "memory_usage": "runtime/capacity.sqlite3 (memory-capacity)"
+    },
+    "session-capture": {
+      "storage_revision": "PRAGMA user_version",
+      "sessions": {
+        "table": "sessions",
+        "session_key": "provider || ':' || session_id",
+        "provider": "provider",
+        "provider_surface": "provider_surface",
+        "session_id": "session_id",
+        "origin_id": "null: unobserved",
+        "provider_version": "null: unobserved (the legacy column is per event)",
+        "parser_version": "null: unobserved",
+        "completeness": "completeness",
+        "lineage_observations": "null: unobserved",
+        "terminal_event_id": "null: unobserved",
+        "field_observations": "null: unobserved",
+        "metadata_expires_at": "derived: newest event occurred_at + 90 days",
+        "withdrawn_at": "null: no withdrawal recorded"
+      },
+      "events": {
+        "table": "events",
+        "event_id": "event_id",
+        "occurrence_id": "occurrence_id (A04 identity repair; rows before schema 5 keep their IDs and a null occurrence)",
+        "kind": "event_kind",
+        "native_kind": "native_kind",
+        "session_key": "provider || ':' || session_id",
+        "sequence": "sequence",
+        "source_cursor": "source_ref, transcript_path, transcript_offset",
+        "selected_content": "prompt, response, tool_result",
+        "field_observations": "field_observations; null on a row stored before schema 5 means every field unobserved (legacy_record)",
+        "task_id": "null: unobserved",
+        "request_revision": "null: unobserved",
+        "exit_code": "field_observations entry; never inferred from text"
+      },
+      "capture_cursors": {
+        "table": "sessions",
+        "source_identity": "transcript_path, inode",
+        "offset_or_revision": "offset",
+        "head_digest": "head_digest",
+        "observed_generation": "store_meta.generation"
+      },
+      "ingest_cursor": "ingest.seq and capture_meta.verified_through",
+      "rekeyed": "rekeyed (pending old-to-new event IDs until the analysis store applies them)",
+      "session_relations": "none recorded: no native parent/child source is captured"
+    },
+    "session-analysis": {
+      "storage_revision": "1",
+      "analysis_runs": {
+        "table": "runs",
+        "id": "analysis_key",
+        "input_high_watermark": "cursor_end",
+        "window_start": "window_start",
+        "window_end": "window_end",
+        "state": "state",
+        "started_at": "started_at",
+        "finished_at": "finished_at",
+        "unobserved_reason": "reason"
+      },
+      "analysis_cursors": "max(runs.cursor_end), runs.log_offset, runs.log_head",
+      "candidates": {
+        "table": "candidates",
+        "id": "candidate_id",
+        "revision": "review digest of the reviewed fields",
+        "source_refs": "source_event_ids",
+        "problem": "hypothesis",
+        "proposal": "proposed_change",
+        "risk": "risk",
+        "acceptance": "test_plan",
+        "created_at": "created_at",
+        "decided_at": "decided_at",
+        "expires_at": "min(created_at + 90 days, decided_at + 30 days, source_expires_at)"
+      },
+      "candidate_reviews": "candidates.decision, decided_by, decided_at",
+      "promotion_outbox": {
+        "table": "promotions",
+        "candidate_id": "candidate_id",
+        "source_digest": "review_digest",
+        "target_revision": "memory_revision",
+        "idempotency_key": "request.request_key",
+        "state": "state",
+        "attempts": "attempts",
+        "generation": "store_meta.generation"
+      },
+      "lease": "lease: the migration drops the holder and expiry and keeps the fencing token, so a run admitted before the switch cannot resume"
+    }
+  }
+}

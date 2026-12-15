@@ -1,13 +1,13 @@
 ---
 title: "Approval Boundaries"
-version: "2.1.0"
+version: "2.3.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 ---
 
 # Approval Boundaries
@@ -123,6 +123,11 @@ None: this document states no exclusion.
 | APPROVAL-BOUNDARIES-R62 | Approved workflow definition | Allowed: authoring and validating it locally and pushing it with the request's branch and pull request | none | none |
 | APPROVAL-BOUNDARIES-R63 | Until the user names the repository and remote surface | Forbidden: dispatching a workflow, enabling it remotely or changing GitHub checks, rulesets, branch protection, environments, deployments or releases | none | none |
 | APPROVAL-BOUNDARIES-R64 | Merging a pull request | Required: merge only a PR the current request asks to merge, after its required checks pass | none | none |
+| APPROVAL-BOUNDARIES-R65 | Always | Required: the direct user's current request prevails over an older policy text, Task record or earlier selection that it contradicts | none | none |
+| APPROVAL-BOUNDARIES-R66 | User questions within one task | Required: ask at most the per-task limit the interaction policy value owner sets, counted per question item across the parent, its children, resumes, provider changes and branch or worktree handoffs of the same request together | Shared pre-tool question gateway on the structured question tool (task question ledger) | Task question ledger |
+| APPROVAL-BOUNDARIES-R67 | The question budget is exhausted | Required: hold only the mutation the open question affects and continue independent safe work | none | none |
+| APPROVAL-BOUNDARIES-R68 | An item already answered, selected or approved within the request, including its branch handoff | Forbidden: asking it again | none | none |
+| APPROVAL-BOUNDARIES-R69 | Passing automated check or independent review | Forbidden: treating it as an approval or authorization | none | none |
 
 ###### Authorization Source and Records
 <!-- core-payload-level:4 -->
@@ -175,6 +180,18 @@ redaction boundary are defined by
   a remote mutation outside the request's branch and pull request; issuing,
   rotating, or revoking a credential; deleting data or volumes; opening a
   public endpoint; and anything billed. Once the user names the target, run it.
+- The direct user's current request prevails over an older policy text, Task
+  record, or earlier selection that it contradicts.
+- A task asks the user at most the per-task limit set in the
+  [interaction policy](../../../.agents/config/interaction-policy.json),
+  counted per question item across the parent, its children, resumes,
+  provider changes, and branch or worktree handoffs of the same request
+  together. A location change never resets the count. Once the budget is spent,
+  only the mutation an open question affects is held; independent safe work
+  continues. An item already answered, selected, or approved within the
+  request, including its branch handoff, is not asked again.
+- A passing automated check or an independent review is evidence, not an
+  approval; neither authorizes an operation.
 - A meaning shared by the four workspace repositories (`blog-data`,
   `Project-Template`, `hy-home.docker`, `hy-home.k8s`) has one joint decision
   maker: the owner `@buenhyden`, who owns all four. A shared contract becomes
@@ -286,6 +303,8 @@ No rule here names an automated check; the rules that require an approval or a r
 - Shared-worktree safeguards (R44): rests on the review of owner, path and disposition the rule requires.
 - Documentation write permission (R55): rests on `rules-engineer` review.
 - Approved remote mutation protocol and merging (R56-R64): no check is named.
+- Request precedence, question budget and evidence-is-not-approval (R65, R67-R69): no check is named.
+- Question budget (R66): the shared pre-tool gateway counts structured question tool items in the task ledger ([agentic policy](../../../.agents/governance/agentic.md#request-brief)); a free-text question in model output cannot be intercepted before it is shown.
 - Enforcement gap: repository tools do not automatically verify the account identity behind a user message or native permission origin, and the repository does not claim to authenticate an operator's direct act or to relax the native sandbox.
 - Rules stated under Enforcement (Mechanisms) are outside this table.
 

@@ -1,13 +1,13 @@
 ---
 title: "Platform Operations and Quality Optimization Hardening Usage Guide"
-version: "2.1.1"
+version: "2.2.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0063"
 parent_ids:
@@ -82,6 +82,31 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 - Docker와 Docker Compose 실행 환경
 - Traefik middleware(`gateway-standard-chain`, `sso-errors`, `sso-auth`) 준비
+
+###### Profile 서비스와 명시 job
+<!-- core-payload-level:4 -->
+
+`09-platform-ops`는 플랫폼 운영(IaC, image 저장, 의존성 갱신, backup)을, `11-quality`는 소프트웨어
+검증(부하·계약·API mock·정책 시험, 개발 메일 수집)을 맡는다. root Compose가 모든 leaf를 include하고
+profile이 선택하지만, root project에 속한다고 실행 중이라는 뜻은 아니다.
+
+| 구분 | 서비스 | 선택 profile | 동작 |
+| --- | --- | --- | --- |
+| profile 서비스 | Registry | `tooling`, `registry` | 계속 실행. gateway route 없이 `127.0.0.1:${REGISTRY_PORT:-5000}`에만 게시 |
+| profile 서비스 | Mailpit | `dev`, `local`, `mail-dev` | 계속 실행. UI는 `gateway-standard-chain`, `sso-errors`, `sso-auth`를 거친다 |
+| profile 서비스 | Pact Broker(+ DB provision job) | `contract-testing` | profile이 켜져 있는 동안 실행. 자기 `mng-pg` database 사용 |
+| profile 서비스 | WireMock | `api-mock` | profile이 켜져 있는 동안 요청에 응답 |
+| 명시 job | OpenTofu | `iac` | 이름 붙은 작업에서만 실행(`restart: "no"`) |
+| 명시 job | Renovate | `dependency-update` | 이름 붙은 작업 또는 host `hyhome-renovate.timer` |
+| 명시 job | Restic, `restic-offsite`, SQLite export | `backup` | Compose에는 schedule이 없고 host `hyhome-backup.timer`가 매일 실행 |
+| 명시 job | k6 | `testing` | 이름 붙은 시험 실행에서만 |
+| 명시 job | Conftest | `policy-check` | 이름 붙은 정책 검사에서만 |
+
+Compose 파일이 없는 `project-registration`, `resource-optimization`, `security-updates`,
+`service-integration`은 계약·검사 package이며 서비스가 아니다. Restic은 플랫폼 전체를 위한 backup
+orchestration이고 품질 도구가 아니다. 추적되는 systemd unit source가 바뀌어도 설치된 unit의 갱신은
+별도 운영 변경이다. agent QA를 위해 이 제품 도구 전체를 기동하지 않으며, 실제 운영 job과 일회성 감사
+fixture를 구분해 기록한다. SonarQube, Locust, Terrakube는 root 밖의 독립 LAB이다.
 
 ##### Authority
 

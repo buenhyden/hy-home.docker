@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts.lib.hooks import session_capture as capture  # noqa: E402
+from scripts.lib.ops import memory_layout, store_identity  # noqa: E402
 from scripts.operations import session_analysis as analysis  # noqa: E402
 from scripts.operations import task_forecast  # noqa: E402
 from scripts.operations.agent_memory import MemoryStoreError  # noqa: E402
@@ -39,6 +40,10 @@ from scripts.operations.agent_memory import MemoryStoreError  # noqa: E402
 # C03: CLI provider workers are retired; their run reports stay readable
 # until the dispatch runs expire.
 LEGACY_CLI_PROVIDERS = ("claude", "codex")
+# The only provider labels the report echoes; any other name is unrecognised.
+KNOWN_PROVIDERS = frozenset(
+    {*LEGACY_CLI_PROVIDERS, "native", *(f"native:{p}" for p in task_forecast.PROVIDERS)}
+)
 RUNBOOK = "RUN-0021"
 # unit -> (journal scope, owner, next step); each runs at least once a day.
 WATCHED = {
@@ -74,6 +79,37 @@ UNMEASURED = [
     "whether a backup run was started by its timer or by hand",
 ]
 TIMER_RESULT = re.compile(r"[a-z][a-z-]{0,30}")
+# The tables each store may hold; anything else is another purpose's store,
+# reported unavailable and never read.
+OWN_TABLES = {
+    "sessions": capture.CAPTURE_TABLES,
+    "analysis": analysis.ANALYSIS_TABLES,
+    "forecast": store_identity.TABLES["task-forecast"] | {"store_meta"},
+}
+# A task type whose check phase exceeds this share of its phase time in at
+# least analysis.REPEAT_MIN completed tasks becomes a review candidate.
+CHECK_SHARE = 0.5
+SAFE_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,63}")
+
+
+def _recorded(text, kind: type):
+    """A forecast row's JSON column as `kind` (list of objects or object of
+    numbers), {} or [] when absent, or None when malformed."""
+    if text is None:
+        return kind()
+    try:
+        value = json.loads(text)
+    except (ValueError, TypeError):
+        return None
+    if not isinstance(value, kind):
+        return None
+    if kind is list and not all(isinstance(item, dict) for item in value):
+        return None
+    if kind is dict and not all(
+        item is None or _number(item) is not None for item in value.values()
+    ):
+        return None
+    return value
 
 
 class StoreUnavailable(Exception):
@@ -94,12 +130,19 @@ def _in(value, since: dt.datetime, until: dt.datetime) -> bool:
         return False
 
 
-def _rows(path: Path, query: str) -> list[sqlite3.Row]:
-    """Rows from a store opened read-only; [] when it does not exist."""
+def _rows(path: Path, query: str, own: frozenset[str] | None = None) -> list:
+    """Rows from a store opened read-only; [] when it does not exist.
+
+    A store holding a table outside `own` is unavailable, read no further."""
     if not path.exists() and not path.is_symlink():
         return []
     if path.is_symlink() or not path.is_file():
         raise StoreUnavailable(path.name)
+    try:
+        if own is not None:
+            capture.refuse_foreign(path, own)
+    except (OSError, sqlite3.Error) as error:
+        raise StoreUnavailable(path.name) from error
     try:
         connection = sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True)
         connection.row_factory = sqlite3.Row
@@ -207,25 +250,24 @@ def report(
 
     unavailable: set[str] = set()
 
-    def rows(source: str, owner: str, name: str, query: str) -> list[sqlite3.Row]:
+    def rows(source: str, owner: str, key: str, query: str) -> list[sqlite3.Row]:
+        store = memory_layout.path(directory, key)
         try:
-            return _rows(directory / name, query)
+            return _rows(store, query, OWN_TABLES.get(key))
         except StoreUnavailable:
-            if name not in unavailable:
-                unavailable.add(name)
-                fail(
-                    source, f"{name} unavailable", 1, owner, f"check {directory / name}"
-                )
+            if key not in unavailable:
+                unavailable.add(key)
+                fail(source, f"{store.name} unavailable", 1, owner, f"check {store}")
             return []
 
     # Capture: events and the incomplete sessions active inside the window.
     events = rows(
-        "capture", CAPTURE_OWNER, capture.STORE_NAME,
+        "capture", CAPTURE_OWNER, "sessions",
         "SELECT session_id, occurred_at FROM events",
     )  # fmt: skip
     active = {row["session_id"] for row in events if _in(row["occurred_at"], low, high)}
     sessions = rows(
-        "capture", CAPTURE_OWNER, capture.STORE_NAME,
+        "capture", CAPTURE_OWNER, "sessions",
         "SELECT session_id, completeness, reason FROM sessions",
     )  # fmt: skip
     incomplete = collections.Counter(
@@ -233,14 +275,18 @@ def report(
         for row in sessions
         if row["completeness"] != "complete" and row["session_id"] in active
     )
-    degraded = directory / capture.DEGRADED_LOG
+    degraded = memory_layout.path(directory, "degraded_log")
     try:
         lines = capture.degraded_lines(directory)
     except (OSError, UnicodeDecodeError):
         lines = []
         fail("capture", "degraded.log unavailable", 1, CAPTURE_OWNER,
              f"check {degraded}")  # fmt: skip
-    degraded_count = sum(_in(line[:25], low, high) for line in lines)
+    # A write the state/generation gate refused is expected under a fence and
+    # is counted apart; only the rest are capture failures.
+    window = [line for line in lines if _in(line[:25], low, high)]
+    refused = sum(capture.GATE_REFUSED in line.split()[3:4] for line in window)
+    degraded_count = len(window) - refused
     result = {
         "since": since,
         "until": until,
@@ -248,6 +294,7 @@ def report(
             "events": sum(_in(row["occurred_at"], low, high) for row in events),
             "incomplete_sessions": sum(incomplete.values()),
             "capture_failures": degraded_count,
+            "gate_refusals": refused,
         },
     }
     for reason, count in sorted(incomplete.items()):
@@ -258,13 +305,13 @@ def report(
     if degraded_count:
         fail(
             "capture", "degraded.log", degraded_count, CAPTURE_OWNER,
-            "read .workspace-capture/degraded.log",
+            f"read {degraded}",
         )  # fmt: skip
 
     # Analysis: the runs table holds complete runs only; the status file holds
     # the last run whatever its end.
     runs = rows(
-        "analysis", ANALYSIS_OWNER, "analysis.sqlite3",
+        "analysis", ANALYSIS_OWNER, "analysis",
         "SELECT state, trigger, started_at FROM runs",
     )  # fmt: skip
     windowed = [row for row in runs if _in(row["started_at"], low, high)]
@@ -275,10 +322,10 @@ def report(
         for row in windowed
     )
     pending = rows(
-        "analysis", ANALYSIS_OWNER, "analysis.sqlite3",
+        "analysis", ANALYSIS_OWNER, "analysis",
         "SELECT COUNT(*) AS n FROM candidates WHERE decision = 'pending'",
     )  # fmt: skip
-    status_path = directory / "analysis-status.json"
+    status_path = memory_layout.path(directory, "analysis_status")
     last = None
     if status_path.is_symlink() or (status_path.exists() and not status_path.is_file()):
         fail("analysis", "analysis-status.json unavailable", 1, ANALYSIS_OWNER,
@@ -304,10 +351,10 @@ def report(
     # hypothesis -> review -> Task -> check -> effect. An effect not yet
     # observed is counted apart, never as a zero.
     found = rows(
-        "analysis", ANALYSIS_OWNER, "analysis.sqlite3", "SELECT * FROM candidates"
+        "analysis", ANALYSIS_OWNER, "analysis", "SELECT * FROM candidates"
     )  # fmt: skip
     promoted = rows(
-        "analysis", ANALYSIS_OWNER, "analysis.sqlite3",
+        "analysis", ANALYSIS_OWNER, "analysis",
         "SELECT COUNT(*) AS n FROM promotions WHERE state='promoted'",
     )  # fmt: skip
 
@@ -369,7 +416,7 @@ def report(
         for row in found
     )
     outbox = rows(
-        "analysis", ANALYSIS_OWNER, "analysis.sqlite3",
+        "analysis", ANALYSIS_OWNER, "analysis",
         "SELECT state, COUNT(*) AS n FROM promotions GROUP BY state",
     )  # fmt: skip
     result["expiry"] = {
@@ -386,21 +433,73 @@ def report(
     recorded = rows(
         "forecast",
         "TSK-0089 forecast",
-        "forecast.sqlite3",
-        "SELECT task_ref, status, observed_at FROM outcomes",
+        "forecast",
+        "SELECT * FROM outcomes",
     )
+    # A malformed segments or phases column is a failure of that row only.
+    parsed = {}
+    for row in recorded:
+        segments = _recorded(column(row, "segments"), list)
+        phases = _recorded(column(row, "phases"), dict)
+        for name, value in (("segments", segments), ("phases", phases)):
+            if value is None:
+                fail("forecast", f"malformed {name} in an outcome", 1,
+                     "TSK-0089 forecast",
+                     "task_forecast.py score; inspect the outcome row")  # fmt: skip
+        parsed[row["task_ref"]] = (segments or [], phases or {})
     outcomes = [row for row in recorded if _in(row["observed_at"], low, high)]
     completed_total = sum(row["status"] == "completed" for row in recorded)
     result["forecast"] = {
         "outcomes": dict(collections.Counter(r["status"] for r in outcomes)),
         # A small sample is a state, not a missing feature (R154).
         "completed_total": completed_total,
+        "cold_start": completed_total == 0,
         "calibration": (
             "insufficient sample"
             if completed_total < task_forecast.MIN_CALIBRATION_SAMPLE
             else "score per task type with task_forecast.py score"
         ),
+        # Resumed attempts of one task are one outcome; they are counted here.
+        "resumed_outcomes": sum(
+            len(parsed[row["task_ref"]][0]) > 1 for row in outcomes
+        ),
     }
+    # Review-only candidates from recorded phases: never promoted from here.
+    heavy = collections.Counter()
+    types = {
+        (row["task_ref"], row["revision"]): row["task_type"]
+        for row in rows(
+            "forecast", "TSK-0089 forecast", "forecast",
+            "SELECT task_ref, revision, task_type FROM forecasts",
+        )
+    }  # fmt: skip
+    for row in recorded:
+        phases = parsed[row["task_ref"]][1]
+        total = sum(v for v in phases.values() if _number(v) is not None)
+        kind = types.get((row["task_ref"], column(row, "forecast_revision")))
+        if (
+            row["status"] == "completed"
+            and total
+            and _number(phases.get("check")) is not None
+            and phases["check"] > CHECK_SHARE * total
+            and isinstance(kind, str)
+        ):
+            heavy[kind if SAFE_KEY.fullmatch(kind) else "unrecognised type"] += 1
+    result["improvement_candidates"] = [
+        {
+            "rule": "gate-over-selection",
+            "key": kind,
+            "count": count,
+            "hypothesis": "checks take most of the phase time; the selected gates"
+            " may be wider than the change needs",
+            "next": "compare the selected gates with the changed paths"
+            " (run-ci-gate.py --explain) before changing any selection",
+            "review": "human",
+            "promoted": False,
+        }
+        for kind, count in sorted(heavy.items())
+        if count >= analysis.REPEAT_MIN
+    ]
     for row in outcomes:
         if row["status"] == "failed":
             # Any worktree can record a forecast, so the reference is a claim.
@@ -416,7 +515,7 @@ def report(
     elapsed = unit_seconds = 0.0
     waits = []
     providers = {}
-    folders = [directory / "dispatch" / "runs"]
+    folders = [memory_layout.path(directory, "dispatch") / "runs"]
     if native_runs is not None:
         folders.append(native_runs)
     for path in sorted(p for f in folders for p in f.glob("*/report.json")):
@@ -450,12 +549,19 @@ def report(
                 waits.append(began)
             provider = u.get("provider")
             if "native_child" in u:
-                # A native subagent reports no cost or turns: unmeasured.
-                provider = {"name": "native"}
+                # A native subagent reports no cost or turns: unmeasured. Its
+                # parent's provider is kept apart, never pooled across them.
+                parent = (
+                    provider
+                    if isinstance(provider, str) and provider in task_forecast.PROVIDERS
+                    else None
+                )
+                provider = {"name": f"native:{parent}" if parent else "native"}
             if isinstance(provider, dict):
+                given = provider.get("name")
                 label = (
-                    provider.get("name")
-                    if provider.get("name") in (*LEGACY_CLI_PROVIDERS, "native")
+                    given
+                    if isinstance(given, str) and given in KNOWN_PROVIDERS
                     else "unrecognised"
                 )
                 seen = providers.setdefault(
@@ -575,8 +681,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         from scripts.operations.work_dispatch import native_state_default
 
+        directory = capture.capture_dir()
+        memory_layout.admit(directory, "sessions", "read")
         result = report(
-            capture.capture_dir(), args.since, args.until,
+            directory, args.since, args.until,
             timers=system_timer, native_runs=native_state_default() / "runs",
         )  # fmt: skip
     except (ValueError, OSError, sqlite3.Error, MemoryStoreError) as error:

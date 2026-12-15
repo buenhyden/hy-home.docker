@@ -1,8 +1,8 @@
 {
   "contract_id": "WORKSPACE-DOCUMENT-CORE",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "state": "designed-for-local-adoption",
-  "authority": "이번 사용자 요구와 D04 목표 설계. 기존 저장소 계약의 자동 승계가 아님.",
+  "authority": "이 파일은 공통 문서 구조와 의미 계약의 정본이다. 적용·변경 권한은 각 워크스페이스의 지속 문서 거버넌스가 소유하며 실제 채택 상태와 경로는 로컬 등록부에서 확인한다.",
   "required_metadata_meanings": [
     "title",
     "version",
@@ -41,7 +41,7 @@
   ],
   "native_asset_policy": "Markdown 이외 형식은 원래 문법을 보존하고 동일 의미의 template definition을 결합한다.",
   "release_is_document_lifecycle": false,
-  "profile_payload_owner": "이 파일의 payload_profiles와 field_adapter_rules. D04는 적용 설계와 이유를 설명한다.",
+  "profile_payload_owner": "이 파일의 payload_profiles와 field_adapter_rules가 역할별 의미의 정본이다. 로컬 binding은 기존 필드·상태·native 형식을 이 의미에 연결하며 독립적인 payload 의미를 다시 정의하지 않는다.",
   "adoption_rule": "각 workspace의 실제 생산자·소비자에 대한 호환성과 변경 근거를 확인한 뒤 로컬에서 채택한다.",
   "metadata": {
     "title": {
