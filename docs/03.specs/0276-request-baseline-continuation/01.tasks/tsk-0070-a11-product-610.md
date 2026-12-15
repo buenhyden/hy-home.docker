@@ -1,6 +1,6 @@
 ---
 title: "A11 Product Task for Package 6.1.0"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -111,7 +111,7 @@ P17 rebinding procedure (after A12/A13 accept and the R2 removal is recorded): (
 
 ##### Blockers and Decisions
 
-- R2 removal needs the owner's run against R2; the agent has no R2 authority. P17 stays blocked (P17_READY false) until it is done and recorded.
+- R2 removal needs the owner's run against R2; the agent has no R2 authority. Done on 2026-12-15 with the owner's approval (E14): no R2 snapshot references the memory export, nothing was written and `check` found no errors, so this no longer blocks P17.
 - Docker Wiki: `NOT_SELECTED` (Q11); no Wiki contract intake or resource was made.
 - Codex native observation deferred (Q13). No question was asked.
 
@@ -134,6 +134,7 @@ P17 rebinding procedure (after A12/A13 accept and the R2 removal is recorded): (
 | E11 | AC-0080 | W79 | automated | Review counterexample tests on `7d9fb49e5` | unittest, stub restic with `original` on every copied snapshot | `tests.validation.test_restic_offsite_cap` | 1 | FAIL | RED: 6 tests, 9 failures with subtests: a snapshot named by another's `original` was listed as `forget`; short, empty, upper-case and unknown `find` IDs were accepted; a `forget` call was made; the success line was `memory-export: none left` | true | - |
 | E12 | AC-0080 | W79 | automated | Review fix on `feat/a11-product` | unittest, stub restic | `tests.validation.test_restic_offsite_cap` | 0 | PASS | GREEN: 19 tests, 5 opt-in Docker rehearsals skipped: every referencing snapshot is a `rewrite` target, exact-ID match, failed or invalid `snapshots`/`find` and malformed IDs refuse with no write, a failed rewrite never reaches prune, no `forget` call, a remaining reference exits 65, exact success line; `test_restic_offsite_artifact` also OK | true | E11 |
 | E13 | AC-0080 | W79 | observation | R2 repository, 2026-12-15, `main` `586cc375d`; runbook RUN-0021 8.5.1 step 1, owner-approved, run by the parent session | owner approval, RUN-0021 8.5.1, read-only | `memory-export-targets` | 0 | PASS | Printed exactly `memory-export targets: 0 sha256=01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b` (the hash of the empty list): no R2 snapshot references `/src/state/exports/agent-memory.sqlite3`, the completion criterion, so step 2 (`memory-export-rewrite`) had nothing to do. Not observed: the step 4 `check`, the R2 repository size, and the timer stop and start of steps 0 and 5. Does not resolve E07, whose Command also names `check` | true | - |
+| E14 | AC-0080 | W79 | observation | R2 repository, 2026-12-15, `main` `29ee1e81d` tree; RUN-0021 8.5.1, run by the parent session with the owner's approval of 2026-12-15 ("b1 r2 승인"); resolves E07 | owner, RUN-0021 8.5.1, `restic-offsite` | `memory-export-targets`, `memory-export-rewrite`, `memory-export-targets`, `check` | 0 | PASS | (a) `memory-export-targets` printed `memory-export targets: 0 sha256=01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b`. (b) `check`: 63 snapshots, 55 packs, read 10.0% of packfiles, `no errors were found`, exit 0. (c) 2026-12-15T11:38:33Z, `HYHOME_REWRITE_CONFIRM=` that SHA-256, `memory-export-rewrite` printed `memory-export: no snapshot references /src/state/exports/agent-memory.sqlite3`, exit 0; with an empty list `infra/09-platform-ops/restic/offsite.sh` prints only this line, so no rewrite, prune or check ran and nothing was written. (d) `memory-export-targets` again: 0, the same SHA-256. The `check` ran before the rewrite; since the rewrite wrote nothing it holds for the state after it. R2 repository size 7087248519 bytes (`hyhome_backup_offsite_repo_bytes` in `hyhome_backup_offsite.prom`, written 2026-12-15 04:05 KST by the last offsite run); the rewrite printed no size line because its list was empty. The backup timer stop and start (steps 0 and 5) were not needed because nothing was written | true | E07 |
 
 ##### Resolution Links
 
@@ -145,11 +146,11 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0080 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13  | #remaining-conditions | - | @buenhyden | - |
+| AC-0080 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Owner R2 run (E07) and its record; P17 blocked until then. Step 1 found no target (E13, 0 snapshots reference the export), so no rewrite is needed; E07 stays open until the read-only step 4 `check` is observed and recorded with the R2 repository size, in a row with E07's Command or by an owner decision on E07.
+- Owner R2 run (E07): resolved by E14 on 2026-12-15 (0 targets before and after, a no-op rewrite, `check` without errors, R2 size 7087248519 bytes).
 - Host-naming phases 2 and 3; Crawl4AI `UNKNOWN_OUTCOME` with D-TUNE; general-mail stage 2 with its owner.
 - Hosted PR checks (E10) and owner acceptance.
 
@@ -161,7 +162,7 @@ RUN-0021 8.5.1 and the Restic README hold the removal procedure; RUN-0112 holds 
 
 ##### Next Owner
 
-The owner runs RUN-0021 8.5.1 and records E07 here; then A12-PREPARE-CUTOVER, which takes the P17 rebinding procedure above. Existing pending criteria (AC-0077, AC-0078, AC-0079) stay apart from AC-0080.
+The owner's RUN-0021 8.5.1 run is recorded as E14, resolving E07; then A12-PREPARE-CUTOVER, which takes the P17 rebinding procedure above. Existing pending criteria (AC-0077, AC-0078, AC-0079) stay apart from AC-0080.
 
 ## 적용과 확인
 

@@ -1,6 +1,6 @@
 ---
 title: "A13 Accept Task for Package 6.1.0"
-version: "0.5.0"
+version: "0.6.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -270,7 +270,7 @@ None.
 
 P17_READY is false. Each blocker below names its owner and resume condition:
 
-- **B1 R2 memory-export removal (TSK-0070 E07 `NOT_RUN`):** the owner runs RUN-0021 8.5.1 and records that no snapshot references the export. Owner: `@buenhyden`.
+- **B1 R2 memory-export removal (TSK-0070 E07 `NOT_RUN`):** resolved — the owner-approved RUN-0021 8.5.1 run of 2026-12-15 is [TSK-0070](tsk-0070-a11-product-610.md) E14: no snapshot references the export, the rewrite wrote nothing and `check` found no errors. Owner: `@buenhyden`.
 - **B2 Antigravity native observations (TSK-0061 procedure, TSK-0064 E05, TSK-0065 E10, TSK-0066 E09, TSK-0069 E11 `NOT_RUN`):** the owner's Antigravity session records each one. Owner: `@buenhyden`.
 - **B3 Managed ref and work dispositions (TSK-0071):** the owner records a merge or an agreed discard for each of the following:
   - PRs #1683, #1684 and #1685.

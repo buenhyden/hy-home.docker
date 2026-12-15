@@ -1,6 +1,6 @@
 ---
 title: "A12 Prepare Cutover Task for Package 6.1.0"
-version: "0.7.0"
+version: "0.8.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -373,7 +373,7 @@ None.
 
 - **Phase 2:** done except item 8 (outside the brief); hosted checks passed on PR #1699 (E66).
 - **Before the freeze:** owner decisions on the perf branches, `refs/recovery/…/0206-storybook-sharing`, Release `0.0.1` and the open PRs.
-- **Blocker:** TSK-0070 E07 (owner R2 run).
+- **Blocker:** TSK-0070 E07 (owner R2 run): resolved by TSK-0070 E14 on 2026-12-15.
 - **Hosted checks:** E11, E33 and E55 are resolved by E65, E66 and E67 (PRs #1698, #1699 and #1703); phase 3 (#1700) is E68.
 - **E06 (open, required):** the renumbering link check ran on the rehearsal clone, which is gone. It recorded a planned measurement of the pre-retirement state (its 41 failures were expected until Stage 03 retirement runs first), like E30, which is `false`; it was written `true`, and the row keeps its own text. The B8 round-2 candidate shows 0 link failures in [TSK-0072](tsk-0072-a13-accept-610.md) E21 and E22, but another Task's row cannot resolve it and rebuilding the rehearsal is not justified, so E06 needs an owner decision at B5 acceptance (accept it as superseded by TSK-0072 E21/E22, or re-run the check).
 - **A13 review remediation:** round 2 (PR #1703 review) is fixed too (E56-E58, E61); H1, M1, M2, L2, L3 and L4 are fixed on `feat/canonical-rotation`; the rotation is rehearsed on a copy only (E53, E63), never on the live store. The round-1 rehearsal copy stays until the owner approves its deletion; the round-2 copy was deleted after E63.
