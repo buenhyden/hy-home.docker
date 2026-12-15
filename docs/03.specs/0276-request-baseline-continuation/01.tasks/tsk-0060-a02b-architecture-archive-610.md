@@ -1,14 +1,14 @@
 ---
 title: "A02B Architecture and Archive Task for Package 6.1.0"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-13"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0060"
 parent_ids:
@@ -74,6 +74,20 @@ The owner's A02B contract (common frontmatter, the 4 H2 and 8 H3 envelope, ten t
 ###### Identity history
 
 Every registry prefix stays a history scan root. The scan output ceiling moved from 8 MiB to 16 MiB: the existing roots already used about 8.37 of 8.39 MiB, and the five workspace policy folders need headroom.
+
+###### Closing 2026-12-16
+
+Source: user
+
+On 2026-12-16 the user directed, ahead of P17, that the Stage 03 items that can legitimately be closed are closed; the owner, @buenhyden, accepted the outstanding criteria on 2026-12-15 ("모두 수용"). Every criterion this Task decides is accepted, every Plan pair it holds has a PASS row and no required non-PASS row is unresolved, so it is completed. The open items under Remaining Conditions stay with the owners named there.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0060 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0060 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0060 | in-progress | completed | #closing-2026-12-16 |
 
 ##### Blockers and Decisions
 

@@ -1,8 +1,8 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.18.0"
+version: "0.19.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -374,12 +374,19 @@ Times are UTC.
 - **Task runner (E56, E57).** The JavaScript task runner then failed the launcher health checks ("Found runner unresponsive (6/6)", "Task request timed out"; execution 2340 ended in error, 2341 was left running) until it registered at 15:47Z. Runners 3.5.6 run Node 26.14, which needs `--no-experimental-webstorage` before the VM hardening preload. PR #1720 (`b3ae6d3bd`) adds it. The runner was recreated at 16:08Z; launcher-javascript and launcher-python registered and no runner was reported unresponsive after that.
 - **Alpine 3.25.0 (E58, E59).** PR #1713 (`0afa62208`) moved the local Alpine images to 3.25.0. Rebuilt and recreated: gatus `faefdd357bb5`, tempo `c744730a6647`, loki `b76013eec039`, oauth2-proxy `cf94c2c34988`. All are healthy and report 3.25.0 in `/etc/alpine-release`; oauth2-proxy `/ping` and `/ready` answer OK. Rollback tags are `<repo>:rollback-alpine324`. The first gatus build failed on TLS handshake timeouts to proxy.golang.org (transient) and succeeded on retry.
 
+###### Closing 2026-12-16
+
+Source: user
+
+On 2026-12-16 the user directed, ahead of P17, that the Stage 03 items that can legitimately be closed are closed; the owner, @buenhyden, accepted the outstanding criteria on 2026-12-15 ("모두 수용"). Every criterion this Task decides is accepted, every Plan pair it holds has a PASS row and no required non-PASS row is unresolved, so it is completed. The open items under Remaining Conditions stay with the owners named there.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0042 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0042 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0042 | in-progress | completed | #closing-2026-12-16 |
 
 ##### Blockers and Decisions
 
@@ -488,6 +495,7 @@ E04 resolves E03 with the same suite after the change. E54 resolves E53 with the
 - PG 19 and DCGM 4.10.0 stay held until their resume conditions.
 - The leftover helper container `lucid_shamir` is removed with the owner's approval and its named volume kept (E13); the T01 unowned-container item is closed.
 - 2026-12-16: n8n 3.5.6 is live (E55, E57) and the four Alpine 3.25.0 images are recreated (E59). The 2026-12-15 dumps and full backups stay until the next nightly snapshot has passed.
+- 2026-12-16 (#closing-2026-12-16): the stage 2 and stage 3 waves above are carried forward to RUN-0086 (see Next Owner); this Task holds no open required row.
 - 2026-12-06: the owner accepted AC-0046 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"); the open items above move with their named owners.
 
 #### Handoff
@@ -498,7 +506,7 @@ The release-age gate and its tests, POL-0086 1.3.0 (R61, R62 and the mechanism),
 
 ##### Next Owner
 
-@buenhyden for the n8n major decision, AC-0046 and the stage 2 wave PRs.
+@buenhyden. AC-0046 and AC-0057 are accepted and n8n 3.5.6 is live. The open stage 2 source pin PRs and stage 3 live applies per wave (including the held Neo4j digest, PG 19 and DCGM 4.10.0 and the later traefik, SeaweedFS, dozzle and pg8000 wave) are carried forward to [RUN-0086](../../../05.operations/03.runbooks/10.platform-and-backup/0086-dependency-version-management.md), which owns the release-age gate and each wave's approval at the merged SHA.
 
 ## 적용과 확인
 

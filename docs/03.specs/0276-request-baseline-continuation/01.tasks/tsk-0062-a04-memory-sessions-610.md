@@ -1,14 +1,14 @@
 ---
 title: "A04 Memory and Sessions Task for Package 6.1.0"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-13"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0062"
 parent_ids:
@@ -71,6 +71,20 @@ The package's A04 prompt and designs (store purpose, capture, retention, D16 gen
 ###### Security review
 
 The background review raised nine findings on the isolation check (file selection by name, substring matching, variables, named volumes, unparsed files, missing source kinds, loose sealing, sealed additional contexts, interpolation operators). All were fixed with counterexample tests. A source that still holds an unknown variable after expansion is not resolved; it is refused only when its text names a store, which is a stated limit.
+
+###### Closing 2026-12-16
+
+Source: user
+
+On 2026-12-16 the user directed, ahead of P17, that the Stage 03 items that can legitimately be closed are closed; the owner, @buenhyden, accepted the outstanding criteria on 2026-12-15 ("모두 수용"). Every criterion this Task decides is accepted, every Plan pair it holds has a PASS row and no required non-PASS row is unresolved, so it is completed. The open items under Remaining Conditions stay with the owners named there.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0062 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0062 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0062 | in-progress | completed | #closing-2026-12-16 |
 
 ##### Blockers and Decisions
 

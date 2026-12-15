@@ -1,8 +1,8 @@
 ---
 title: "A03 Native Providers Task for Package 6.1.0"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -76,6 +76,20 @@ The background review raised four findings on the adapter and renderer (unmapped
 ###### POSIX on the hook path
 
 `request_brief.py` and `session_capture.py` import `fcntl` and rely on `O_NOFOLLOW` and directory-relative opens; the dispatcher needs bash and GNU `readlink -f`. Nothing on the hook path uses bubblewrap or systemd. No refactor was made; a platform adapter is a later step's work.
+
+###### Closing 2026-12-16
+
+Source: user
+
+On 2026-12-16 the user directed, ahead of P17, that the Stage 03 items that can legitimately be closed are closed; the owner, @buenhyden, accepted the outstanding criteria on 2026-12-15 ("모두 수용"). Every criterion this Task decides is accepted, every Plan pair it holds has a PASS row and no required non-PASS row is unresolved, so it is completed. The open items under Remaining Conditions stay with the owners named there.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0061 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0061 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0061 | in-progress | completed | #closing-2026-12-16 |
 
 ##### Blockers and Decisions
 

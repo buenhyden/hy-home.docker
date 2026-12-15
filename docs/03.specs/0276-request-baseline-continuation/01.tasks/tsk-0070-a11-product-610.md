@@ -1,8 +1,8 @@
 ---
 title: "A11 Product Task for Package 6.1.0"
-version: "0.5.0"
+version: "0.6.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -120,6 +120,20 @@ With the owner's approval the parent session cleared it at 12:3xZ:
 from 7,087,248,519 to 7,087,247,615 bytes. This is a routine retention round,
 not a condition of AC-0080; snapshot `34361701` follows RUN-0021 8.5 when its
 lock ends.
+
+###### Closing 2026-12-16
+
+Source: user
+
+On 2026-12-16 the user directed, ahead of P17, that the Stage 03 items that can legitimately be closed are closed; the owner, @buenhyden, accepted the outstanding criteria on 2026-12-15 ("모두 수용"). Every criterion this Task decides is accepted, every Plan pair it holds has a PASS row and no required non-PASS row is unresolved, so it is completed. The open items under Remaining Conditions stay with the owners named there.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0070 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0070 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0070 | in-progress | completed | #closing-2026-12-16 |
 
 ##### Blockers and Decisions
 

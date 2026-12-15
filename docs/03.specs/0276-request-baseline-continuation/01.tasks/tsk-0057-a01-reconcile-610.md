@@ -1,14 +1,14 @@
 ---
 title: "A01 Reconcile Task for Package 6.1.0"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-15"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0057"
 parent_ids:
@@ -121,12 +121,19 @@ Each step runs in its own branch under `.worktrees/`, sequentially; independent 
 
 Task question budget 5 (parent, children, resumes and provider changes together). Asked 2, answered 2 (Q11 Docker Wiki, Q13 Codex), unknown 0. Remaining 3.
 
+###### Closing 2026-12-16
+
+Source: user
+
+On 2026-12-16 the user directed, ahead of P17, that the Stage 03 items that can legitimately be closed are closed; the owner, @buenhyden, accepted the outstanding criteria on 2026-12-15 ("모두 수용"). Every criterion this Task decides is accepted, every Plan pair it holds has a PASS row and no required non-PASS row is unresolved, so it is completed. The open items under Remaining Conditions stay with the owners named there.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0057 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0057 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0057 | in-progress | completed | #closing-2026-12-16 |
 
 ##### Blockers and Decisions
 

@@ -1,14 +1,14 @@
 ---
 title: "A02A SSOT Contract Task for Package 6.1.0"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-13"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0059"
 parent_ids:
@@ -81,6 +81,20 @@ Five operations documents carried `source: Git history` quotations or tables. Ea
 - SSOT-D01 and D02 were applied in A02 (owners linked, cancellation moved to the SDLC, 0027 and shared memory split by role).
 - The generic envelope sentences that SSOT-D03 asks to make specific are rendered into 581 documents from `common_document.py`; that rewrite is carried into A02B, which defines the per-template envelope and required sections, so it is done once.
 - STAGE-AUTHORING-MATRIX-R38 used a bare `Release` condition cell that the operations catalog reads as a release document role; the cell now names a product release procedure. The catalog check is not selected for a `docs/00.workspace`-only change, which is how the finding reached `main`.
+
+###### Closing 2026-12-16
+
+Source: user
+
+On 2026-12-16 the user directed, ahead of P17, that the Stage 03 items that can legitimately be closed are closed; the owner, @buenhyden, accepted the outstanding criteria on 2026-12-15 ("모두 수용"). Every criterion this Task decides is accepted, every Plan pair it holds has a PASS row and no required non-PASS row is unresolved, so it is completed. The open items under Remaining Conditions stay with the owners named there.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0059 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0059 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0059 | in-progress | completed | #closing-2026-12-16 |
 
 ##### Blockers and Decisions
 
