@@ -97,13 +97,19 @@ def _conflicts(a: str, b: str) -> bool:
 class Leases:
     """Resource leases with a generation per resource that fences old holders."""
 
-    def __init__(self, directory: Path) -> None:
+    def __init__(self, directory: Path, admission=None) -> None:
+        """`admission` (root, generation) is the run's; by default the one
+        current now, kept for this object's life so a run admitted in one
+        generation is refused in the next instead of joining it."""
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.path = directory / STORE_NAME
+        if admission is None:
+            admission = memory_layout.runtime_admission(self.path)
+        self.admission = admission
 
     def _connect(self) -> sqlite3.Connection:
         # The read-only purpose and ownership gate runs before any DDL or write.
-        admission = memory_layout.runtime_admission(self.path)
+        admission = self.admission
         connection = store_identity.open_store(
             self.path,
             "dispatch-lease",
@@ -754,6 +760,8 @@ def _tree_digest(folder: Path) -> str:
     """Every name, link and file below an ignored folder."""
     digest = hashlib.sha256()
     for path in sorted(folder.rglob("*")):
+        if "__pycache__" in path.relative_to(folder).parts:
+            continue  # bytecode the checks never load (PYTHONPYCACHEPREFIX)
         digest.update(f"{path.relative_to(folder)}\0{_digest(path)}\0".encode())
     return "tree:" + digest.hexdigest()
 
@@ -860,7 +868,11 @@ def _dirty(repo: Path, context: dict, expected: dict | None = None, deep=()):
     for entry in filter(None, raw.split(b"\0")):
         path = os.fsdecode(entry[3:]).rstrip("/")
         digest = _digest(repo / path)
-        if digest == "dir" and any(_under(path, o) or _under(o, path) for o in deep):
+        if (
+            digest == "dir"
+            and Path(path).name != "__pycache__"
+            and any(_under(path, o) or _under(o, path) for o in deep)
+        ):
             digest = _tree_digest(repo / path)
         digests[path] = os.fsdecode(entry[:2]) + ":" + digest
     # Tracked paths by their raw bytes too, whatever Git reports for them.

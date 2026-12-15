@@ -797,6 +797,25 @@ class DispatchTests(unittest.TestCase):
                 report = dispatch.integrate_native(self.repo, self.state, plan)
                 self.assertEqual("failed", report["status"], report)
 
+    def test_bytecode_written_under_an_owned_path_is_not_a_change(self) -> None:
+        # Review L-8: bytecode is never loaded by the checks, so a cache another
+        # process refreshes is not drift; other ignored folders still are.
+        (self.repo / ".gitignore").write_text("__pycache__/\n")
+        git(self.repo, "add", ".gitignore")
+        git(self.repo, "commit", "-q", "-m", "ignore")
+        self.brief()
+        plan = self.native_plan([self.native_unit("a", "pkg")], checks=[["true"]])
+        dispatch.claim(self.repo, self.state, plan, "a")
+        cache = self.repo / "pkg" / "__pycache__"
+        cache.mkdir(parents=True)
+        (self.repo / "pkg" / "mod.py").write_text("OK = True\n")
+        (cache / "mod.pyc").write_bytes(b"first")
+        settled = dispatch.settle(self.repo, self.state, plan, "a", "agent-a")
+        self.assertEqual("succeeded", settled["status"], settled)
+        (cache / "mod.pyc").write_bytes(b"refreshed by another run")
+        report = dispatch.integrate_native(self.repo, self.state, plan)
+        self.assertEqual("succeeded", report["status"], report)
+
     def test_a_planted_bytecode_file_cannot_pass_the_checks(self) -> None:
         # A13 review M2: bytecode in an ignored cache folder is never loaded.
         import importlib._bootstrap_external as bootstrap
