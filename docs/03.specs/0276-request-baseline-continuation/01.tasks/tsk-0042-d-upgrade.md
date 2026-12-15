@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.18.0"
+version: "0.19.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -374,6 +374,26 @@ Times are UTC.
 - **Task runner (E56, E57).** The JavaScript task runner then failed the launcher health checks ("Found runner unresponsive (6/6)", "Task request timed out"; execution 2340 ended in error, 2341 was left running) until it registered at 15:47Z. Runners 3.5.6 run Node 26.14, which needs `--no-experimental-webstorage` before the VM hardening preload. PR #1720 (`b3ae6d3bd`) adds it. The runner was recreated at 16:08Z; launcher-javascript and launcher-python registered and no runner was reported unresponsive after that.
 - **Alpine 3.25.0 (E58, E59).** PR #1713 (`0afa62208`) moved the local Alpine images to 3.25.0. Rebuilt and recreated: gatus `faefdd357bb5`, tempo `c744730a6647`, loki `b76013eec039`, oauth2-proxy `cf94c2c34988`. All are healthy and report 3.25.0 in `/etc/alpine-release`; oauth2-proxy `/ping` and `/ready` answer OK. Rollback tags are `<repo>:rollback-alpine324`. The first gatus build failed on TLS handshake timeouts to proxy.golang.org (transient) and succeeded on retry.
 
+###### Owner exception: six image updates before their wait (2026-12-16)
+
+On 2026-12-16 the owner directed that the waiting image updates through python be applied now ("python까지 버전 업데이트는 지금 진행한다"). This is an owner exception to the 168-hour wait, not a POL-0086-R61 security exception; no exception record is written and every candidate still gates WAIT (E60). Each index digest was verified with `docker buildx imagetools inspect` and is the same kind as the current pin.
+
+| Image | Current pin | Target and index digest | Files | Gate `eligible_after` |
+| --- | --- | --- | --- | --- |
+| `amazon/aws-cli` | 2.42.7 `ada60c30…` | 2.43.7 `7c55c4b0…` | `infra/04-data/seaweedfs/docker-compose.yml` (seaweedfs-buckets) | 2026-12-17T19:12:33Z |
+| `amir20/dozzle` | v11.6.0 `1c9b6b9f…` | v11.6.2 `eb26b30a…` | `infra/06-observability/dozzle/docker-compose.yml` | 2026-12-18T00:28:20Z |
+| `grafana/tempo` | 3.1.1 `64e2fbd5…` | 3.1.2 `9864b014…`, local tag `hy/tempo:3.1.2-seaweedfs` | `infra/06-observability/tempo/Dockerfile`, `infra/06-observability/docker-compose.yml` | 2026-12-17T12:05:12Z |
+| `traefik` | v3.8.0 `00c97349…` | v3.8.2 `27266078…` | `infra/01-gateway/traefik/docker-compose.yml` | 2026-12-17T19:43:54Z |
+| `node` | 26.13.1-alpine3.24 `6bd9ab43…` | 26.15.0-alpine3.24 `5ad993aa…` | `infra/07-workflow/n8n/Dockerfile`, `dev.Dockerfile` (opsflow-builder) | 2026-12-16T17:24:06Z |
+| `python` | 3.15.2-alpine `0f9552bb…` | 3.15.3-alpine `ea999940…` | crawl4ai, firecrawl and `gate.Dockerfile`, searxng, restic | 2026-12-18T23:52:45Z |
+
+- Python digest: the candidate `f45f653b…` is the tag's earlier index; Docker Hub replaced it on 2026-12-14T17:08:14Z with `ea999940…`, which rebuilt only `linux/riscv64` (amd64 still created 2026-12-11T23:52:45Z). The pin uses the live index. The current `0f9552bb…` was likewise an earlier 3.15.2-alpine index. No apk package is pinned in `gate.Dockerfile` or the python Compose services, so nothing else moves.
+- Traefik: 3.8.0 is in the affected range of GHSA-h422-c34x-hh7w, GHSA-m3gr-xf9r-m4pm, GHSA-mr26-95m4-7g93 and GHSA-wggr-xpvg-397w (all high, fixed in 3.8.1); none of 102 published advisories covers 3.8.2. Migration notes: from 3.8.1 the file provider fails a servers transport whose `rootCAs` file exists but cannot be read, which applies to `openbao-tls` (`/openbao-ca/ca.pem`); the file is readable in the running container (E61), so it is not affected. From 3.8.2 Traefik logs a post-quantum warning for TLS options and servers transports that allow TLS below 1.3 (a warning only). No WASM plugin, `curvePreferences`, Kubernetes provider or servers-transport `minVersion` is configured. The rollback overlay `compose.window-ca.override.yml` stays on v3.7.13.
+- Other advisories: dozzle has 15 published, the newest affecting 11.5.0 and earlier; tempo 3.1.2's notes list dependency security fixes and its one repository advisory does not cover it; aws-cli GHSA-47cw-3xjw-5wgj (2026-12-15) covers 2.36.0 up to 2.39.1 only; cpython has no published repository advisory. Newer releases not selected: dozzle v11.6.3, aws-cli 2.44.0 and 2.44.1.
+- Records: `sync-tech-stack-versions.sh --write` moved the projection and the tempo local tag; `sync-update-ledger.sh --write` re-bound 36 rows; `ledger_rebind` reports no hash-only drift. Review round `sec01_fresh_review_20261216_owner_exception` in `release-lookups.json` covers the ten bound rows (tempo, traefik, dozzle, seaweedfs-buckets and six python rows) and the tempo local-tag review names 3.1.2, as MLflow's did on 2026-12-11. The node stage is a build input with no row of its own.
+- Not changed: `labs/storybook/nextjs/Dockerfile` (`NODE_IMAGE` 26.13.1) and the hosted CI `node-version` 26.13.1 are separate pins outside this change.
+- Apply (live, separate step): not done. Each service needs its own approved recreate; n8n and tempo need an image build.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -457,6 +477,9 @@ Times are UTC.
 | E57 | AC-0046 | W45 | observation | HOME, 2026-12-15 16:08Z, runner recreated from `main` after PR #1720 (`b3ae6d3bd`); follows E56 | docker | `docker logs` of n8n and the runner; execution status | 0 | PASS | launcher-javascript and launcher-python registered; no unresponsive runner reported after the recreate | true | E56 |
 | E58 | AC-0057 | W56 | observation | HOME, 2026-12-15, `main` after PR #1713 (`0afa62208`) | docker, Compose | `docker compose build` and `up -d --no-deps` per service (gatus, tempo, loki, oauth2-proxy); `docker inspect`; `/etc/alpine-release`; oauth2-proxy `/ping` and `/ready` | - | FAIL | First gatus build failed on TLS handshake timeouts to proxy.golang.org (transient; exit code not recorded) | true | - |
 | E59 | AC-0057 | W56 | observation | Same, retried; follows E58 | docker, Compose | `docker compose build` and `up -d --no-deps` per service (gatus, tempo, loki, oauth2-proxy); `docker inspect`; `/etc/alpine-release`; oauth2-proxy `/ping` and `/ready` | 0 | PASS | gatus `faefdd357bb5`, tempo `c744730a6647`, loki `b76013eec039`, oauth2-proxy `cf94c2c34988`, all healthy; `/etc/alpine-release` 3.25.0; oauth2-proxy `/ping` and `/ready` OK; rollback tags `<repo>:rollback-alpine324` | true | E58 |
+| E60 | AC-0057 | W56 | automated | Branch `chore/image-updates-1216` from `main` `421b24045`; candidates for aws-cli 2.43.7, dozzle v11.6.2, tempo 3.1.2, traefik v3.8.2, node 26.15.0-alpine3.24 and python 3.15.3-alpine (verified digest `ea999940…`), 2026-12-16 | docker buildx imagetools, Python 3.12 | `docker buildx imagetools inspect <image:tag>` for the six targets and the current pins; `python3 -m scripts.lib.supply_chain.release_age_gate --candidate <candidate>` | 1 | PASS | Six multi-arch index digests, same media type as the current pins; python's candidate `f45f653b…` is an earlier index of the tag (live `ea999940…`, riscv64-only rebuild on 2026-12-14). Gate WAIT for all six as expected (exit 1, `soak_not_elapsed`), `eligible_after` as in the owner-exception table; adopted by the owner exception, no R61 record | true | - |
+| E61 | AC-0057 | W56 | observation | GitHub releases and published security advisories of traefik, dozzle, tempo, aws-cli and cpython; Docker Hub tags; python.org releases API; traefik migration guide at v3.8.2; running `traefik` container on HOME, 2026-12-16 | gh api, curl, docker CLI | `gh release view v3.8.1`/`v3.8.2 -R traefik/traefik`; `gh api repos/<repo>/releases`; `gh api repos/<repo>/security-advisories?state=published`; `docs/content/migrate/v3.md` at v3.8.2; grep of `infra/01-gateway/traefik`; `test -r /openbao-ca/ca.pem` in the running `traefik` container (run by the parent session) | 0 | PASS | traefik 3.8.0 affected by four high advisories fixed in 3.8.1, none covers 3.8.2; `/openbao-ca/ca.pem` is readable in the running container, so the 3.8.1 unreadable-`rootCAs` change does not affect `openbao-tls`; no other configured option is affected. No advisory covers dozzle 11.6.2, tempo 3.1.2, aws-cli 2.43.7 or python 3.15.3 | true | - |
+| E62 | AC-0057 | W56 | automated | Same branch, commit `ef6891fa9` | Python 3.12 (.venv) unittest, shell | `sync-tech-stack-versions.sh --write` then `--check`; `sync-update-ledger.sh --write`; `python3 -m scripts.lib.supply_chain.ledger_rebind`; `check-supply-chain-policy.py --check`; `validate-docker-compose.sh`; `check-all-hardening.sh` for 01-gateway, 04-data, 06-observability, 07-workflow, 08-ai and 09-platform-ops; `python -m unittest discover -s tests/lib/supply_chain -t .`; 25 `tests.validation` modules (tech-stack, sec01, Compose baseline, supply-chain, crawl4ai, firecrawl, searxng, restic, seaweedfs, observability, P02, n8n, gatus) | 0 | PASS | Projection in sync (85 repositories); 36 rows re-bound; no hash-only drift; policy pass; Compose 59 selections valid; hardening all pass per tier; 152 tests OK (11 advisory-coverage failures before the review round and the tempo assessment version were added); 579 tests OK (50 skipped). No image build, pull, signature, scan or HOME apply | true | - |
 
 ##### Resolution Links
 
@@ -488,6 +511,7 @@ E04 resolves E03 with the same suite after the change. E54 resolves E53 with the
 - PG 19 and DCGM 4.10.0 stay held until their resume conditions.
 - The leftover helper container `lucid_shamir` is removed with the owner's approval and its named volume kept (E13); the T01 unowned-container item is closed.
 - 2026-12-16: n8n 3.5.6 is live (E55, E57) and the four Alpine 3.25.0 images are recreated (E59). The 2026-12-15 dumps and full backups stay until the next nightly snapshot has passed.
+- 2026-12-16: the six owner-exception pins (aws-cli, dozzle, tempo, traefik, node, python) are source changes only; none is applied on HOME. Each apply needs its own approval.
 - 2026-12-06: the owner accepted AC-0046 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"); the open items above move with their named owners.
 
 #### Handoff
