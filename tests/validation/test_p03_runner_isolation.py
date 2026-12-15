@@ -341,6 +341,9 @@ class RunnerLauncherPolicyTests(unittest.TestCase):
             [
                 "--disallow-code-generation-from-strings",
                 "--disable-proto=delete",
+                # runners 3.5.6 (Node 26) hangs before its health server
+                # unless webstorage is off ahead of the preload.
+                "--no-experimental-webstorage",
                 "--require",
                 "/etc/n8n-runner-vm-hardening.cjs",
                 "/opt/runners/task-runner-javascript/dist/start.js",
