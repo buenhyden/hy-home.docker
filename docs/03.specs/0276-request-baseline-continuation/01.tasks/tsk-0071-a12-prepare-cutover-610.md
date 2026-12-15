@@ -1,6 +1,6 @@
 ---
 title: "A12 Prepare Cutover Task for Package 6.1.0"
-version: "0.3.0"
+version: "0.3.1"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -247,6 +247,10 @@ The fixture helper now also copies `docs/99.templates/01.contracts`, because the
 - **Write tool refusal:** the Write tool refused one path outside the project root, `~/.cache/hy-home-a12-rehearsal/gen-map.py`. The rehearsal helpers were created through the shell inside the request-owned rehearsal folder, and no tracked file was written that way.
 - **Questions:** none asked.
 
+###### Phase 3: stale-generation refusal code
+
+D16 names a missing or other generation `STALE_GENERATION`, while `store_state.authorize()` refused it with `WRITE_FENCED`. Another workspace stays `WRITE_FENCED`; a missing, malformed, older or newer generation is now `STALE_GENERATION`. The tests and the shared-memory and task-execution guides that expected the old code follow. `session_capture.py` and `work_dispatch.py` pass the code through and needed no change.
+
 #### Verification Evidence
 
 ##### Results
@@ -297,6 +301,8 @@ The fixture helper now also copies `docs/99.templates/01.contracts`, because the
 | E42 | AC-0081 | W80 | automated | Branch at `30bd82031`, normal history | unittest | `discover -s tests/lib/document_governance`; `test_spec_packages` | 0 | PASS | Every other discovered module passed in E41 (1255 tests); `test_spec_packages` after the test fix: 183 OK, with the order-dependent pair reproduced and passing | true | E41 |
 | E43 | AC-0081 | W80 | automated | Parentless copy plus one child commit | unittest | `test_spec_packages test_registry test_identity_history test_links` | 0 | PASS | 580 OK, 131 skipped by `_require_real_history()` | true | - |
 | E44 | AC-0081 | W80 | automated | Review-fix changed files | ruff, unittest, repository validators, markdownlint-cli2 | `ruff check`/`ruff format --check`; `test_memory_layout test_memory_layout_migrate test_surface_ownership test_script_manifest test_release test_docs_retrieval_eval test_ci_gate_plan test_ci_gate_model test_ci_gate_contract test_github_workflow_contract` (376 OK); `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment`; `check-agent-governance-contract.py`; `markdownlint-cli2` | 0 | PASS | all clean | true | - |
+| E45 | AC-0081 | W80 | automated | Branch with the new test, before the change | Python 3 (.venv) unittest | `python -m unittest tests.lib.ops.test_store_state.StoreStateTests.test_a_generation_mismatch_is_stale_and_a_workspace_mismatch_fenced` | 1 | FAIL | RED: 3 failures, missing, older and newer generation raised `WRITE_FENCED` | true | - |
+| E46 | AC-0081 | W80 | automated | Branch after the change | Python 3 (.venv) unittest | `python -m unittest tests.lib.ops.test_store_state.StoreStateTests.test_a_generation_mismatch_is_stale_and_a_workspace_mismatch_fenced` | 0 | PASS | GREEN: 1 test OK | true | E45 |
 
 ##### Resolution Links
 
@@ -308,7 +314,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0081 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40,E41,E42,E43,E44 | #remaining-conditions | - | @buenhyden | - |
+| AC-0081 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40,E41,E42,E43,E44,E45,E46 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

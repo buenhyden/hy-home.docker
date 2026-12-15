@@ -903,14 +903,14 @@ class NativeGenerationTests(unittest.TestCase):
         self.publish("active", generation=2)
         self.refused(
             lambda: dispatch.settle(self.repo, self.state, plan, "b", "conv-b"),
-            "WRITE_FENCED",
+            "STALE_GENERATION",
         )
         # The refused settle changed nothing: the unit still runs.
         root = dispatch._native_root(self.repo, self.state, plan)
         self.assertEqual("running", dispatch._record(root, "b")["status"])
         self.refused(
             lambda: dispatch.integrate_native(self.repo, self.state, plan),
-            "WRITE_FENCED",
+            "STALE_GENERATION",
         )
 
     def test_fenced_or_maintenance_identity_claims_nothing(self) -> None:

@@ -120,7 +120,7 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(1, admitted["generation"])
         with self.assertRaises(layout.LayoutError) as stale:
             layout.admit(self.root, "sessions", generation=0)  # a late Stop
-        self.assertEqual("WRITE_FENCED", stale.exception.code)
+        self.assertEqual("STALE_GENERATION", stale.exception.code)
         stamp(self.root / "analysis.sqlite3", "session-capture")
         with self.assertRaises(layout.LayoutError) as purpose:
             layout.admit(self.root, "analysis", generation=1)
@@ -217,7 +217,7 @@ class LayoutTests(unittest.TestCase):
                 str(self.workspace),
                 generation=0,
             )
-        self.assertEqual("WRITE_FENCED", late.exception.code)
+        self.assertEqual("STALE_GENERATION", late.exception.code)
 
     def test_a_fenced_capacity_reconcile_creates_nothing(self) -> None:
         # Review finding 1.

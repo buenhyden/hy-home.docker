@@ -1,6 +1,6 @@
 ---
 title: "Task Execution Maintenance"
-version: "1.3.0"
+version: "1.3.1"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
@@ -150,7 +150,7 @@ then checks the changed paths, the HEAD and the lease, frees the leases and
 records the provider, child id, claim and settle times, an output digest and
 the checks it applied; `release` cancels, and the parent stops the child
 itself. A `fenced` identity refuses with `WRITE_FENCED`, `maintenance` with
-`STATE_DISALLOWED`, a newer generation with `WRITE_FENCED` and a changed
+`STATE_DISALLOWED`, a newer generation with `STALE_GENERATION` and a changed
 workspace with `WORKSPACE_MISMATCH`; a refused settle leaves the unit running.
 Every settle check runs whatever the child reported: a rewritten `.git`
 pointer, a moved HEAD, a change outside ownership or an owned link settles to

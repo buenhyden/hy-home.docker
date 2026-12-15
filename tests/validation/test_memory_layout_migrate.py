@@ -362,7 +362,7 @@ class MigrationTests(unittest.TestCase):
         with self.assertRaises(layout.LayoutError) as stale:
             with mock.patch.dict(os.environ, {"HY_HOME_VERIFY_TOKEN": "x"}):
                 layout.admit(self.memory_root, "sessions", generation=0)
-        self.assertEqual("WRITE_FENCED", stale.exception.code)
+        self.assertEqual("STALE_GENERATION", stale.exception.code)
         receipt = self.flow("verify-only")
         checks = receipt["checks"]
         for name in ("read", "write", "hook", "incremental_capture", "review_promote"):

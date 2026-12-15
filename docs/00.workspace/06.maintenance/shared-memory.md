@@ -1,6 +1,6 @@
 ---
 title: "Shared Memory Maintenance"
-version: "1.4.0"
+version: "1.4.1"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
@@ -225,7 +225,7 @@ There is no separate lineage epoch, and no generation is derived from a commit.
 | State | Allowed | Refused |
 | --- | --- | --- |
 | `uninitialized` | owner transition to `maintenance` | every read and write |
-| `active` | normal `read` and `write` of the current workspace and generation | another workspace, a missing or older generation |
+| `active` | normal `read` and `write` of the current workspace and generation | another workspace (`WRITE_FENCED`), a missing, older or newer generation (`STALE_GENERATION`) |
 | `maintenance` | `read`; the owner's `drain` of an admission frozen on entry, before the drain deadline | new writes, retries, a drain past its deadline |
 | `fenced` | the owner's `control` and `read` | every other caller (`WRITE_FENCED`) |
 | `verify_only` | an operation on the grant's list, with the owner-issued token, before it expires | normal writers, another token or operation (`VERIFY_TOKEN_INVALID`) |
@@ -238,8 +238,9 @@ waits for that drain only until the deadline. Entering `verify_only`
 publishes a generation no lower than the current one with one limited grant,
 and leaving it revokes the grant. A writer checks `authorize` at admission and
 again just before commit. A request of an older generation, such as a late
-Stop, SessionEnd, outbox delivery or retry, is refused with `WRITE_FENCED` and
-never relabelled into the new generation; an unsupported state is
+Stop, SessionEnd, outbox delivery or retry, is refused with `STALE_GENERATION`
+and never relabelled into the new generation; another workspace is
+`WRITE_FENCED`; an unsupported state is
 `STATE_DISALLOWED`. The identity file is replaced atomically with mode 0600
 under an exclusive lock at a path the caller names.
 
