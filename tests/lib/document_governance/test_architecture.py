@@ -120,6 +120,127 @@ def _write_minimal_corpus(stage_root: pathlib.Path) -> None:
     )
 
 
+_POST_P17_TYPES = {
+    "PROD-AD": "sdlc/product-architecture-description",
+    "PROD-ADR": "sdlc/product-architecture-decision",
+    "WS-AD": "governance/workspace-architecture-description",
+    "WS-ADR": "governance/workspace-architecture-decision",
+}
+
+
+def _post_p17_document(artifact_id: str, parent_id: str | None) -> str:
+    prefix = artifact_id.rsplit("-", 1)[0]
+    status = "accepted" if prefix.endswith("ADR") else "approved"
+    parents = f"parent_ids:\n  - {parent_id}\n" if parent_id else ""
+    return f"""---
+title: Fixture {artifact_id}
+version: 1.0.0
+type: {_POST_P17_TYPES[prefix]}
+status: {status}
+owner: "@buenhyden"
+updated: 2026-12-15
+artifact_id: {artifact_id}
+{parents}---
+
+# Fixture {artifact_id}
+"""
+
+
+def _post_p17_registry(directory: pathlib.Path):
+    """The Stage 99 Registry after the P17 profile hand-over.
+
+    The legacy `architecture-description` and `adr` profiles give up their
+    paths, and no pre-P17 profile or exception is left, so the `product-*` and
+    `ws-*` profiles own Stage 02 and the workspace architecture folders.
+    """
+
+    import json
+
+    from scripts.lib.document_governance.registry import load_registry
+
+    raw = json.loads((ROOT / "docs/99.templates/registry.json").read_text("utf-8"))
+    for profile in raw["profiles"]:
+        if profile["id"] in {"architecture-description", "adr"}:
+            profile.pop("additional_path_patterns", None)
+            profile["path_pattern"] = profile["path_pattern"].replace(
+                "{number:4}", "__retired__/{number:4}"
+            )
+    contract = raw["common"]["folder_identity_contract"]
+    contract["pre_p17_profiles"] = []
+    contract["pre_p17_exceptions"] = []
+    path = directory / "registry.json"
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    return load_registry(path)
+
+
+class PostP17ProfileTests(unittest.TestCase):
+    def _corpus(self, root: pathlib.Path) -> pathlib.Path:
+        stage_root = root / "docs/02.architecture"
+        workspace = root / "docs/00.workspace/02.architecture"
+        for base in (stage_root, workspace):
+            for child in ("01.descriptions", "02.decisions"):
+                (base / child).mkdir(parents=True)
+        (stage_root / "README.md").write_text("# Architecture\n", encoding="utf-8")
+        for child in ("01.descriptions", "02.decisions"):
+            (stage_root / child / "README.md").write_text("# i\n", encoding="utf-8")
+        for base, directory, artifact_id, parent in (
+            (stage_root, "01.descriptions", "PROD-AD-0001", "REQ-0001"),
+            (stage_root, "02.decisions", "PROD-ADR-0001", "PROD-AD-0001"),
+            # The ws-* profiles declare no parent_ids.
+            (workspace, "01.descriptions", "WS-AD-0001", None),
+            (workspace, "02.decisions", "WS-ADR-0001", None),
+        ):
+            _write_document(
+                base,
+                directory,
+                "0001-example.md",
+                _post_p17_document(artifact_id, parent),
+            )
+        return stage_root
+
+    def test_post_p17_registry_loads_product_and_workspace_profiles(self) -> None:
+        architecture = _architecture_module()
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            registry = _post_p17_registry(root)
+            corpus = architecture.load_architecture_documents(
+                self._corpus(root), registry=registry
+            )
+
+        self.assertEqual(
+            {"PROD-AD-0001", "PROD-ADR-0001", "WS-AD-0001", "WS-ADR-0001"},
+            {document.artifact_id for document in corpus},
+        )
+
+    def test_post_p17_registry_rejects_a_legacy_identity(self) -> None:
+        architecture = _architecture_module()
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            registry = _post_p17_registry(root)
+            stage_root = self._corpus(root)
+            (stage_root / "01.descriptions/0001-example.md").write_text(
+                _document_text("architecture-description", "0001"),
+                encoding="utf-8",
+            )
+            with self.assertRaises(architecture.ArchitectureDocumentError):
+                architecture.load_architecture_documents(stage_root, registry=registry)
+
+    def test_post_p17_workspace_profile_takes_no_parent_ids(self) -> None:
+        architecture = _architecture_module()
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            registry = _post_p17_registry(root)
+            stage_root = self._corpus(root)
+            decision = "docs/00.workspace/02.architecture/02.decisions/0001-example.md"
+            (root / decision).write_text(
+                _post_p17_document("WS-ADR-0001", "WS-AD-0001"), encoding="utf-8"
+            )
+            with self.assertRaisesRegex(
+                architecture.ArchitectureDocumentError, "declares no parent_ids"
+            ):
+                architecture.load_architecture_documents(stage_root, registry=registry)
+
+
 class ArchitectureDocumentTests(unittest.TestCase):
     def test_loads_frozen_canonical_documents(self) -> None:
         architecture = _architecture_module()

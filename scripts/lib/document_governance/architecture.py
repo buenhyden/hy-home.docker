@@ -15,30 +15,26 @@ from scripts.lib.document_governance.frontmatter import (
 )
 from scripts.lib.document_governance.registry import (
     DocumentRegistry,
-    document_type,
     load_registry,
+    path_matches_pattern,
+    profile_path_patterns,
 )
-from scripts.lib.document_governance.taxonomy import architecture_identity
 
 MAX_ARCHITECTURE_BYTES = 512 * 1024
 MAX_ARCHITECTURE_DOCUMENTS = 256
-_DESCRIPTION_PATH = re.compile(r"(?P<number>[0-9]{4})-[a-z0-9][a-z0-9-]*\.md")
-_DECISION_PATH = re.compile(r"(?P<number>[0-9]{4})-[a-z0-9][a-z0-9-]*\.md")
-_DESCRIPTION_ID = re.compile(r"AD-[0-9]{4}")
-_DECISION_ID = re.compile(r"ADR-[0-9]{4}")
-_REQUIREMENT_ID = re.compile(r"REQ-[0-9]{4}")
-_EXPECTED_PROFILE_CONTRACTS = {
-    "architecture-description": (
-        "docs/02.architecture/01.descriptions/{number:4}-{slug}.md",
-        "AD-{number:4}",
-        "architecture-description",
-    ),
-    "adr": (
-        "docs/02.architecture/02.decisions/{number:4}-{slug}.md",
-        "ADR-{number:4}",
-        "architecture-decision",
-    ),
+_DOCUMENT_PATH = re.compile(r"(?P<number>[0-9]{4})-[a-z0-9][a-z0-9-]*\.md")
+_ID_PATTERN = re.compile(r"(?P<prefix>[A-Z]+(?:-[A-Z]+)*)-\{number:4\}")
+# Folder -> lifecycle. The Registry decides which profiles own each folder:
+# today the legacy `architecture-description`/`adr` profiles (AD-/ADR-), after
+# the P17 hand-over the `product-*`/`ws-*` profiles (PROD-AD-/WS-AD-, ...).
+_FOLDER_LIFECYCLES = {
+    "01.descriptions": "architecture-description",
+    "02.decisions": "architecture-decision",
 }
+_REQUIRED_FOLDERS = (
+    "docs/02.architecture/01.descriptions/0001-x.md",
+    "docs/02.architecture/02.decisions/0001-x.md",
+)
 
 
 class ArchitectureDocumentError(ValueError):
@@ -152,19 +148,34 @@ def _read_regular_utf8(path: pathlib.Path) -> str:
         ) from error
 
 
-def _validate_registry_contract(registry: DocumentRegistry) -> None:
-    for profile_id, expected in _EXPECTED_PROFILE_CONTRACTS.items():
-        profile = registry.profiles.get(profile_id)
-        if not isinstance(profile, Mapping):
-            raise ArchitectureDocumentError(
-                f"Stage 99 profile is missing: {profile_id}"
-            )
-        path_pattern, artifact_pattern, lifecycle_id = expected
+def _architecture_profiles(
+    registry: DocumentRegistry,
+) -> dict[str, tuple[Mapping[str, object], str]]:
+    """Return every Registry profile that owns a Stage 02-shaped folder.
+
+    Each value is the profile and its artifact ID prefix. A profile that owns
+    an architecture folder must keep the direct identity, the folder's
+    lifecycle and a `PREFIX-{number:4}` ID pattern, or the load fails closed.
+    """
+
+    owners: dict[str, tuple[Mapping[str, object], str]] = {}
+    for profile_id, profile in registry.profiles.items():
+        folders = {
+            folder
+            for pattern in profile_path_patterns(profile)
+            for folder in _FOLDER_LIFECYCLES
+            if pattern.endswith(f"02.architecture/{folder}/{{number:4}}-{{slug}}.md")
+        }
+        if not folders:
+            continue
+        match = _ID_PATTERN.fullmatch(str(profile.get("artifact_id_pattern")))
+        lifecycle_id = profile.get("lifecycle_id")
         if (
-            profile.get("path_pattern") != path_pattern
-            or profile.get("artifact_id_pattern") != artifact_pattern
+            match is None
+            or len(folders) != 1
             or profile.get("identity_relation") != "direct"
-            or profile.get("lifecycle_id") != lifecycle_id
+            or lifecycle_id != _FOLDER_LIFECYCLES[folders.pop()]
+            or not isinstance(profile.get("type"), str)
         ):
             raise ArchitectureDocumentError(
                 f"Stage 99 architecture profile is not canonical: {profile_id}"
@@ -173,6 +184,17 @@ def _validate_registry_contract(registry: DocumentRegistry) -> None:
             raise ArchitectureDocumentError(
                 f"Stage 99 lifecycle is missing: {lifecycle_id}"
             )
+        owners[profile_id] = (profile, match.group("prefix"))
+    for required in _REQUIRED_FOLDERS:
+        if not any(
+            path_matches_pattern(required, pattern)
+            for profile, _prefix in owners.values()
+            for pattern in profile_path_patterns(profile)
+        ):
+            raise ArchitectureDocumentError(
+                f"Stage 99 profile is missing for {required.rsplit('/', 1)[0]}"
+            )
+    return owners
 
 
 def _string_tuple(value: object, field: str) -> tuple[str, ...]:
@@ -189,36 +211,25 @@ def _string_tuple(value: object, field: str) -> tuple[str, ...]:
     return value
 
 
-def _canonical_parent(parent: str, artifact_type: str) -> bool:
-    if artifact_type == "architecture-description":
-        return _REQUIREMENT_ID.fullmatch(parent) is not None
-    return (
-        _REQUIREMENT_ID.fullmatch(parent) is not None
-        or _DESCRIPTION_ID.fullmatch(parent) is not None
-    )
-
-
 def parse_architecture_document(
     path: pathlib.Path,
     *,
     registry: DocumentRegistry | None = None,
     relative_root: str = "docs/02.architecture",
 ) -> ArchitectureDocument:
-    """Parse one registered prefixless Architecture Description or ADR."""
+    """Parse one registered prefixless Architecture Description or ADR.
+
+    The profile is the Registry owner of the path whose `type` the document
+    declares; its `artifact_id_pattern` fixes the expected stable ID.
+    """
 
     path = pathlib.Path(path)
     directory = path.parent.name
-    if directory == "01.descriptions":
-        artifact_type = "architecture-description"
-        path_pattern = _DESCRIPTION_PATH
-    elif directory == "02.decisions":
-        artifact_type = "adr"
-        path_pattern = _DECISION_PATH
-    else:
+    if directory not in _FOLDER_LIFECYCLES:
         raise ArchitectureDocumentError(
             "architecture document parent must be 01.descriptions or 02.decisions"
         )
-    match = path_pattern.fullmatch(path.name)
+    match = _DOCUMENT_PATH.fullmatch(path.name)
     if match is None:
         raise ArchitectureDocumentError("architecture document path is not prefixless")
     text = _read_regular_utf8(path)
@@ -226,25 +237,42 @@ def parse_architecture_document(
         record = frontmatter_record_from_text(path, text)
     except FrontmatterError as error:
         raise ArchitectureDocumentError(str(error)) from error
-    if record.metadata.get("type") != document_type(artifact_type):
-        raise ArchitectureDocumentError(
-            f"architecture document has the wrong type: {artifact_type}"
-        )
+    active_registry = load_registry() if registry is None else registry
+    owners = _architecture_profiles(active_registry)
     relative_path = pathlib.PurePosixPath(relative_root, directory, path.name)
-    owned_identity = architecture_identity(relative_path)
-    if owned_identity is None or owned_identity[0] != artifact_type:
+    candidates = {
+        profile_id: entry
+        for profile_id, entry in owners.items()
+        if any(
+            path_matches_pattern(relative_path, pattern)
+            for pattern in profile_path_patterns(entry[0])
+        )
+    }
+    if not candidates:
         raise ArchitectureDocumentError(
             "architecture document path has no registered identity"
         )
-    expected_artifact_id = owned_identity[1]
+    declared_type = record.metadata.get("type")
+    selected = [
+        (profile_id, entry)
+        for profile_id, entry in candidates.items()
+        if entry[0]["type"] == declared_type
+    ]
+    if len(selected) != 1:
+        raise ArchitectureDocumentError(
+            "architecture document has the wrong type: "
+            + " or ".join(
+                sorted(str(entry[0]["type"]) for entry in candidates.values())
+            )
+        )
+    artifact_type, (profile, prefix) = selected[0]
+    expected_artifact_id = f"{prefix}-{match.group('number')}"
     artifact_id = record.metadata.get("artifact_id")
     if artifact_id != expected_artifact_id:
         raise ArchitectureDocumentError(
             f"path requires uppercase {expected_artifact_id}, found {artifact_id!r}"
         )
-    active_registry = load_registry() if registry is None else registry
-    _validate_registry_contract(active_registry)
-    lifecycle_id = _EXPECTED_PROFILE_CONTRACTS[artifact_type][2]
+    lifecycle_id = str(profile["lifecycle_id"])
     status = record.metadata.get("status")
     if (
         not isinstance(status, str)
@@ -253,8 +281,33 @@ def parse_architecture_document(
         raise ArchitectureDocumentError(
             f"architecture document status is outside lifecycle: {status!r}"
         )
-    parent_ids = _string_tuple(record.metadata.get("parent_ids"), "parent_ids")
-    if any(not _canonical_parent(parent, artifact_type) for parent in parent_ids):
+    # A profile that declares no parent_ids (the ws-* profiles) takes none.
+    declared = {
+        *profile.get("required_frontmatter", ()),
+        *profile.get("optional_frontmatter", ()),
+    }
+    if "parent_ids" in declared:
+        parent_ids = _string_tuple(record.metadata.get("parent_ids"), "parent_ids")
+    elif "parent_ids" in record.metadata:
+        raise ArchitectureDocumentError(
+            f"architecture profile {artifact_type} declares no parent_ids"
+        )
+    else:
+        parent_ids = ()
+    # A description cites Requirements; a decision may also cite any
+    # description the Registry currently declares.
+    parent_prefixes = {"REQ"}
+    if lifecycle_id == "architecture-decision":
+        parent_prefixes |= {
+            owner_prefix
+            for owner, owner_prefix in owners.values()
+            if owner["lifecycle_id"] == "architecture-description"
+        }
+    if any(
+        re.fullmatch(r"[A-Z]+(?:-[A-Z]+)*-[0-9]{4}", parent) is None
+        or parent.rsplit("-", 1)[0] not in parent_prefixes
+        for parent in parent_ids
+    ):
         raise ArchitectureDocumentError(
             "architecture parent_ids must use uppercase canonical stable IDs"
         )
@@ -292,10 +345,8 @@ def _load_workspace_architecture(
             f"unregistered workspace architecture entry: {', '.join(unexpected)}"
         )
     paths: list[pathlib.Path] = []
-    for directory, pattern in (
-        ("01.descriptions", _DESCRIPTION_PATH),
-        ("02.decisions", _DECISION_PATH),
-    ):
+    for directory in _FOLDER_LIFECYCLES:
+        pattern = _DOCUMENT_PATH
         child_root = root / directory
         if not (child_root.exists() or child_root.is_symlink()):
             continue
@@ -350,7 +401,7 @@ def load_architecture_documents(
         if guide.exists() or guide.is_symlink():
             _read_regular_utf8(guide)
     active_registry = load_registry() if registry is None else registry
-    _validate_registry_contract(active_registry)
+    _architecture_profiles(active_registry)
     paths: list[pathlib.Path] = []
     for directory in ("01.descriptions", "02.decisions"):
         child_root = stage_root / directory
@@ -361,10 +412,7 @@ def load_architecture_documents(
                 _read_regular_utf8(entry)
                 has_index = True
                 continue
-            pattern = (
-                _DESCRIPTION_PATH if directory == "01.descriptions" else _DECISION_PATH
-            )
-            if pattern.fullmatch(entry.name) is None:
+            if _DOCUMENT_PATH.fullmatch(entry.name) is None:
                 raise ArchitectureDocumentError(
                     f"unregistered Stage 02 entry: {directory}/{entry.name}"
                 )
@@ -380,7 +428,7 @@ def load_architecture_documents(
     ) + _load_workspace_architecture(
         stage_root.parent / _WORKSPACE_ROOT, active_registry
     )
-    # Product and workspace architecture share one AD/ADR namespace.
+    # Before P17 product and workspace architecture share one AD/ADR namespace.
     identities = tuple(document.artifact_id for document in documents)
     if len(identities) != len(set(identities)):
         duplicate = next(
