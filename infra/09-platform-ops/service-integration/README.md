@@ -1,13 +1,13 @@
 ---
 title: "서비스 연결 포트 계약"
-version: "1.5.0"
+version: "1.5.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-11"
+updated: "2026-12-15"
 created: "2026-10-11"
 ---
 
@@ -38,8 +38,8 @@ created: "2026-10-11"
 ##### Purpose
 
 포트 선언을 listener, 내부 DNS, 호스트 publication, Traefik backend로 나눠
-검토하는 비밀값 없는 출력 계약입니다. 서비스 등록표는 기존
-`current-service-inventory`와 그 생성기가 계속 소유합니다.
+검토하는 비밀값 없는 출력 계약입니다. 서비스 등록은 Compose 선언과 Stage 05 Guide의
+`implementation_services` binding이 소유하며 `check-operations-catalog`가 검사합니다.
 
 ###### Audience
 <!-- core-payload-level:4 -->
@@ -167,8 +167,8 @@ endpoint 합도 생성 전에 16,384개로 제한합니다. 이 한도는 서비
 ###### Runbook Links
 <!-- core-payload-level:4 -->
 
-- [문서 진입점](../../../docs/README.md): owning Task `SPEC-0204-TSK-0011`과
-  기존 m0021 `current-service-inventory`의 문서 소유 경계를 참조합니다.
+- [문서 진입점](../../../docs/README.md): owning Task `SPEC-0204-TSK-0011`의 문서 소유 경계를
+  참조합니다.
 - [Docker 포트 선언](https://docs.docker.com/reference/compose-file/services/#ports)
 - [Traefik Docker backend](https://doc.traefik.io/traefik/reference/dynamic-configuration/docker/)
 

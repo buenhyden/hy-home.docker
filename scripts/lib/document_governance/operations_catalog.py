@@ -2506,74 +2506,6 @@ def validate_current_operations(root: pathlib.Path) -> tuple[CatalogFinding, ...
     return tuple(sorted(set(findings)))
 
 
-# Current service inventory is a joined source projection, not another authority.
-SERVICE_INVENTORY_PATH = pathlib.PurePosixPath(
-    "docs/90.references/01.research/0002-agentic-engineering-research-pack/"
-    "m0021-local-docker-service-consolidation.md"
-)
-SERVICE_INVENTORY_COLUMNS = (
-    "Domain",
-    "Component",
-    "Compose path",
-    "Service",
-    "Profiles",
-    "Runtime classification",
-    "Consumer",
-    "Dependencies",
-    "Network",
-    "Ports",
-    "Persistence",
-    "Env",
-    "Secret metadata",
-    "Resources",
-    "Security",
-    "Backup",
-    "Operations docs",
-    "Runtime version authority",
-    "Update owner",
-    "Disposition",
-)
-_INVENTORY_START = "<!-- current-service-inventory:start -->"
-_INVENTORY_END = "<!-- current-service-inventory:end -->"
-_INVENTORY_CLASSES = frozenset({"HOME", "DEV", "OPTIONAL", "LAB", "REMOVE", "MIGRATE"})
-
-
-def _service_inventory_rows(text: str) -> list[dict[str, str]]:
-    if text.count(_INVENTORY_START) != 1 or text.count(_INVENTORY_END) != 1:
-        raise OperationsAuthorityError(
-            "service-inventory-shape", "current inventory requires one bounded table"
-        )
-    section = text.split(_INVENTORY_START, 1)[1].split(_INVENTORY_END, 1)[0]
-    lines = [line for line in section.splitlines() if line.startswith("|")]
-    cells = [
-        [cell.strip() for cell in line.strip().strip("|").split("|")] for line in lines
-    ]
-    if len(cells) < 2 or tuple(cells[0]) != SERVICE_INVENTORY_COLUMNS:
-        raise OperationsAuthorityError(
-            "service-inventory-shape",
-            "current inventory requires all twenty named columns",
-        )
-    if any(len(row) != len(SERVICE_INVENTORY_COLUMNS) for row in cells[2:]):
-        raise OperationsAuthorityError(
-            "service-inventory-shape", "inventory row has wrong column count"
-        )
-    return [dict(zip(SERVICE_INVENTORY_COLUMNS, row, strict=True)) for row in cells[2:]]
-
-
-def _inventory_cell(value: object) -> str:
-    # Source expressions stay portable; never interpolate private instance values.
-    if value in (None, {}, [], ()):
-        return "none"
-    return json.dumps(
-        value, sort_keys=True, ensure_ascii=False, separators=(",", ":")
-    ).replace("|", "&#124;")
-
-
-def _inventory_link(path: pathlib.PurePosixPath, label: str | None = None) -> str:
-    relative = posixpath.relpath(str(path), str(SERVICE_INVENTORY_PATH.parent))
-    return f"[{label or path.as_posix()}]({relative})"
-
-
 def _inventory_sources(
     root: pathlib.Path, paths: tuple[pathlib.PurePosixPath, ...]
 ) -> dict[tuple[str, str], Mapping[str, object]]:
@@ -2836,240 +2768,6 @@ def _inventory_bindings(
     return owners, findings
 
 
-def _inventory_version_authority(
-    path: pathlib.PurePosixPath,
-    service: Mapping[str, object],
-    tracked: frozenset[pathlib.PurePosixPath],
-) -> str:
-    authority = [_inventory_link(path)]
-    build = service.get("build")
-    if isinstance(build, str):
-        build = {"context": build}
-    if isinstance(build, Mapping) and "dockerfile_inline" in build:
-        authority.append("inline Dockerfile in Compose")
-    elif isinstance(build, Mapping):
-        context = posixpath.normpath(str(path.parent / str(build.get("context", "."))))
-        dockerfile_value = str(build.get("dockerfile", "Dockerfile"))
-        default = re.fullmatch(
-            r"\$\{[A-Za-z_][A-Za-z_0-9]*:?-([^}]+)\}", dockerfile_value
-        )
-        if default:
-            authority.append(
-                "Dockerfile selector=" + dockerfile_value + " (declared default below)"
-            )
-            dockerfile_value = default.group(1)
-        dockerfile = _safe_relative(
-            posixpath.normpath(context + "/" + dockerfile_value), "build Dockerfile"
-        )
-        if dockerfile not in tracked:
-            raise OperationsAuthorityError(
-                "service-inventory-source",
-                f"untracked build Dockerfile for {path}",
-            )
-        authority.append(_inventory_link(dockerfile))
-    return "; ".join(authority)
-
-
-def _inventory_persistence(
-    root: pathlib.Path, path: pathlib.PurePosixPath, service: Mapping[str, object]
-) -> str:
-    source = _compose_mapping(root, path)
-    volumes = service.get("volumes", [])
-    declared_volumes = source.get("volumes", {})
-    referenced = {
-        str(item.get("source", ""))
-        if isinstance(item, Mapping)
-        else next(
-            (
-                str(name)
-                for name in declared_volumes
-                if str(item).startswith(str(name) + ":")
-            ),
-            "",
-        )
-        for item in volumes
-    }
-    mounts = {
-        "mounts": volumes,
-        "volume_sources": {
-            name: value
-            for name, value in declared_volumes.items()
-            if name in referenced
-        },
-    }
-    return _inventory_cell(mounts)
-
-
-def _inventory_projection(
-    root: pathlib.Path,
-    identity: tuple[str, str],
-    service: Mapping[str, object],
-    owners: Mapping[tuple[str, str], pathlib.PurePosixPath],
-    tracked: frozenset[pathlib.PurePosixPath],
-) -> dict[str, str]:
-    compose, name = identity
-    path = pathlib.PurePosixPath(compose)
-    inherited = _inventory_inherited(root, path, service, tracked)
-    template = service.get("extends", {})
-    security_keys = (
-        "user",
-        "privileged",
-        "read_only",
-        "security_opt",
-        "cap_add",
-        "cap_drop",
-        "network_mode",
-        "pid",
-        "devices",
-        "gpus",
-    )
-    security = {key: service[key] for key in security_keys if key in service}
-    inherited_security = {
-        key: inherited[key]
-        for key in security_keys
-        if key not in service and key in inherited
-    }
-    resources = {
-        key: inherited[key]
-        for key in ("cpus", "mem_limit", "mem_reservation", "pids_limit", "shm_size")
-        if key in inherited
-    }
-    deploy = inherited.get("deploy")
-    if isinstance(deploy, Mapping):
-        resources["deploy"] = {
-            **(
-                deploy.get("resources", {})
-                if isinstance(deploy.get("resources", {}), Mapping)
-                else {}
-            ),
-            **({"replicas": deploy["replicas"]} if "replicas" in deploy else {}),
-        }
-    environment = service.get("environment", {})
-    env_keys = sorted(
-        environment
-        if isinstance(environment, Mapping)
-        else [str(item).split("=", 1)[0] for item in environment]
-    )
-    secrets = sorted(
-        str(item.get("source", "")) if isinstance(item, Mapping) else str(item)
-        for item in service.get("secrets", [])
-    )
-    guide = owners.get(identity)
-    subject = (
-        _role_siblings(tuple(tracked)).get(_MEMBER.fullmatch(guide.name)["slug"], {})
-        if guide
-        else {}
-    )
-    security["authentication_env_keys"] = [
-        key for key in env_keys if re.search(r"AUTH|OIDC|SSO|COOKIE", key)
-    ]
-    labels = service.get("labels", {})
-    if isinstance(labels, Mapping):
-        security["router_middlewares"] = {
-            key: value
-            for key, value in labels.items()
-            if str(key).endswith(".middlewares")
-        }
-    operations = (
-        "; ".join(
-            _inventory_link(subject[kind], kind)
-            for kind in ("guide", "policy", "runbook")
-            if kind in subject
-        )
-        if guide
-        else "unowned"
-    )
-    return {
-        "Domain": path.parts[1],
-        "Component": path.parent.name if len(path.parts) > 3 else name,
-        "Compose path": compose,
-        "Service": name,
-        "Profiles": _inventory_cell(sorted(service.get("profiles", []))),
-        "Dependencies": _inventory_cell(service.get("depends_on", {})),
-        "Network": _inventory_cell(
-            service.get("networks", service.get("network_mode", "default"))
-        ),
-        "Ports": _inventory_cell(
-            {
-                "published": service.get("ports", []),
-                "exposed": service.get("expose", []),
-            }
-        ),
-        "Persistence": _inventory_persistence(root, path, service),
-        "Env": _inventory_cell(env_keys),
-        "Secret metadata": _inventory_cell(secrets),
-        "Resources": _inventory_cell(resources),
-        "Security": "leaf="
-        + _inventory_cell(security)
-        + "; inherited-defaults="
-        + _inventory_cell(inherited_security)
-        + "; extends="
-        + _inventory_cell(template)
-        + "; runtime unverified; "
-        + (
-            _inventory_link(subject["policy"], "Policy")
-            if "policy" in subject
-            else "unowned"
-        ),
-        "Operations docs": operations,
-        "Runtime version authority": _inventory_version_authority(
-            path, service, tracked
-        ),
-        "Update owner": "Renovate; "
-        + _inventory_link(pathlib.PurePosixPath("renovate.json5"))
-        + "; POL-0086",
-    }
-
-
-def _inventory_consumer(
-    row: Mapping[str, str], services: Mapping[tuple[str, str], Mapping[str, object]]
-) -> str:
-    names = sorted(
-        name
-        for (_, name), service in services.items()
-        if row["Service"] in service.get("depends_on", {})
-    )
-    declared = "declared reverse edges=" + (",".join(names) or "none")
-    value = row["Consumer"]
-    if re.search(r"declared reverse edges=[^;]+", value):
-        return re.sub(r"declared reverse edges=[^;]+", declared, value)
-    return value + "; " + declared
-
-
-def render_service_inventory(root: pathlib.Path) -> str:
-    """Return a refreshed table, preserving authored evidence and disposition."""
-    paths = _tracked_paths(root, MAX_TRACKED_FILES)
-    services = _inventory_sources(root, paths)
-    owners, _ = _inventory_bindings(root, paths, services)
-    rows = _service_inventory_rows(_read_text(root, SERVICE_INVENTORY_PATH))
-    identities = [(row["Compose path"], row["Service"]) for row in rows]
-    if len(set(identities)) != len(identities) or set(identities) != set(services):
-        raise OperationsAuthorityError(
-            "service-inventory-membership",
-            "author missing/extra/duplicate service rows before rendering",
-        )
-    output = [
-        _INVENTORY_START,
-        "| " + " | ".join(SERVICE_INVENTORY_COLUMNS) + " |",
-        "| " + " | ".join("---" for _ in SERVICE_INVENTORY_COLUMNS) + " |",
-    ]
-    for row in rows:
-        identity = (row["Compose path"], row["Service"])
-        projected = {
-            **row,
-            **_inventory_projection(
-                root, identity, services[identity], owners, frozenset(paths)
-            ),
-        }
-        projected = {**projected, "Consumer": _inventory_consumer(row, services)}
-        output.append(
-            "| "
-            + " | ".join(projected[column] for column in SERVICE_INVENTORY_COLUMNS)
-            + " |"
-        )
-    return "\n".join((*output, _INVENTORY_END)) + "\n"
-
-
 _MEMORY_SIZE = re.compile(r"(?i)\s*(\d+(?:\.\d+)?)\s*([bkmg]?)b?\s*")
 
 
@@ -3099,82 +2797,27 @@ def _inventory_memory(service: Mapping[str, object]) -> tuple[int | None, int | 
 
 
 def validate_service_inventory(root: pathlib.Path) -> tuple[CatalogFinding, ...]:
+    """Every current Compose service has a Guide owner and a startable memory budget."""
     paths = _tracked_paths(root, MAX_TRACKED_FILES)
+    tracked = frozenset(paths)
     services = _inventory_sources(root, paths)
-    owners, findings = _inventory_bindings(root, paths, services)
-    try:
-        rows = _service_inventory_rows(_read_text(root, SERVICE_INVENTORY_PATH))
-    except OperationsAuthorityError as error:
-        return tuple(
-            (*findings, _finding(error.code, SERVICE_INVENTORY_PATH, str(error)))
-        )
-    identities = [(row["Compose path"], row["Service"]) for row in rows]
-    for identity, count in Counter(identities).items():
-        if count > 1:
-            findings.append(
-                _finding(
-                    "service-inventory-duplicate",
-                    SERVICE_INVENTORY_PATH,
-                    f"duplicate service identity {identity}",
-                )
-            )
-    for identity in sorted(set(services) ^ set(identities)):
-        findings.append(
-            _finding(
-                "service-inventory-membership",
-                SERVICE_INVENTORY_PATH,
-                f"missing or extra service {identity}",
-            )
-        )
-    for row in rows:
-        identity = (row["Compose path"], row["Service"])
-        for column in SERVICE_INVENTORY_COLUMNS:
-            if not row[column]:
-                findings.append(
-                    _finding(
-                        "service-inventory-field",
-                        SERVICE_INVENTORY_PATH,
-                        f"{identity}: missing {column}",
-                    )
-                )
-        if row["Runtime classification"] not in _INVENTORY_CLASSES:
-            findings.append(
-                _finding(
-                    "service-inventory-classification",
-                    SERVICE_INVENTORY_PATH,
-                    f"{identity}: invalid classification",
-                )
-            )
-        if identity not in services:
-            continue
+    _, findings = _inventory_bindings(root, paths, services)
+    for compose, name in sorted(services):
         reservation, limit = _inventory_memory(
             _inventory_inherited(
                 root,
-                pathlib.PurePosixPath(identity[0]),
-                services[identity],
-                frozenset(paths),
+                pathlib.PurePosixPath(compose),
+                services[(compose, name)],
+                tracked,
             )
         )
         if reservation is not None and limit is not None and reservation > limit:
             findings.append(
                 _finding(
                     "service-inventory-memory-reservation",
-                    SERVICE_INVENTORY_PATH,
-                    f"{identity}: memory reservation exceeds mem_limit;"
+                    compose,
+                    f"{name}: memory reservation exceeds mem_limit;"
                     " Docker refuses to start the container",
                 )
             )
-        expected = _inventory_projection(
-            root, identity, services[identity], owners, frozenset(paths)
-        )
-        expected = {**expected, "Consumer": _inventory_consumer(row, services)}
-        for column, value in expected.items():
-            if row[column] != value:
-                findings.append(
-                    _finding(
-                        "service-inventory-drift",
-                        SERVICE_INVENTORY_PATH,
-                        f"{identity}: stale {column}",
-                    )
-                )
     return tuple(findings)

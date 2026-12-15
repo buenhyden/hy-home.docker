@@ -1,13 +1,13 @@
 ---
 title: "Canonical Knowledge and Prompt Surfaces"
-version: "1.2.0"
+version: "1.2.1"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-15"
 layer: "architecture"
 artifact_id: "ADR-0034"
 parent_ids:
@@ -225,8 +225,13 @@ or remote branch protection.
   left to move. The instruction above is kept verbatim. Noted by SPEC-0176; the
   decision body is unchanged.
 - Restore a current owner for the external capability-intake decision boundary
-  that [RES-0002-m0003](../../../90.references/01.research/0002-agentic-engineering-research-pack/m0003-ai-agent-catalogs.md)
-  describes but the current Provider Registry no longer carries.
+  that research member RES-0002-m0003 describes but the current Provider
+  Registry no longer carries.
+  Discharged: [External Capability Intake](../../../../.agents/governance/agentic.md#external-capability-intake)
+  (AGENTIC-R81 to AGENTIC-R90) owns that boundary. Noted on 2026-12-15 when the
+  research package's code readers were retired (SPEC-0276 TSK-0072); the link to
+  RES-0002-m0003 is reduced to its identifier because P17 deletes that package.
+  The decision body is unchanged.
 
 ## 적용과 확인
 
