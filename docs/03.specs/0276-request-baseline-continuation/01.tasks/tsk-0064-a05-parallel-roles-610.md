@@ -1,6 +1,6 @@
 ---
 title: "A05 Parallel Roles Task for Package 6.1.0"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-14"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0064"
 parent_ids:
@@ -98,6 +98,7 @@ A third and final hardening round: verdict Git runs without system or global con
 | E10 | AC-0074 | W73 | automated | Synthetic repositories and linked worktrees | unittest | `unittest tests.validation.test_work_dispatch` (3 third-review counterexamples and the per-worktree sparse-checkout case) before the fix | 1 | FAIL | RED: 4 failures: a replace ref on HEAD hid an outside change; a global `core.autocrlf` hid a byte change; re-attaching HEAD to another branch at the same commit was accepted; the per-worktree `info/sparse-checkout` was not a control file | true | - |
 | E11 | AC-0074 | W73 | automated | Same | unittest, ruff, script manifest, agent governance contract, renderer, document metadata, markdownlint | as E07, with `test_work_dispatch` (72) | 0 | PASS | GREEN: 1266 tests OK (1 skip), lint clean, manifest PASS, contract 0 failures, renderer drift 0, 0 metadata violations, 0 markdownlint errors; verdict Git runs without system or global config, attributes file, line-ending conversion or replace objects; HEAD recorded with its tree id; tracked paths compared by raw bytes; per-worktree `HEAD` and `info/sparse-checkout` are control files. A snapshot of this worktree takes 0.84 s and about 345 KiB of claim record | true | - |
 | E05 | AC-0074 | W73 | observation | Owner subscription session | Antigravity parent `invoke_subagent` | owner-run procedure under Blockers and Decisions | - | NOT_RUN | Needs the owner's Antigravity session; static role files are not this observation | true | - |
+| E12 | AC-0074 | W73 | observation | Owner subscription session (approved 2026-12-15), disposable worktree from main `0335a5bcd` | Antigravity CLI 1.5.30 `agy -p --output-format stream-json --print-timeout 240s`, default mode; `invoke_subagent` is in the print-mode tool catalog and `agy agents` lists the 14 projected roles | owner-run procedure under Blockers and Decisions | - | NOT_RUN | Not attempted: the account quota was spent by the TSK-0065 and TSK-0066 observations; later prompts were refused with `RESOURCE_EXHAUSTED (code 429): Individual quota reached` at 2026-12-15T11:20:34Z (`agy usage`: Gemini and Claude/GPT weekly limits 0%, resets 2026-12-18T09:56:55Z and 2026-12-20T07:54:22Z). No plan, claim or run record was written | true | - |
 
 ##### Resolution Links
 
@@ -109,11 +110,11 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0074 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11 | #remaining-conditions | - | @buenhyden | - |
+| AC-0074 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Owner-run Antigravity native parallel observation (E05).
+- Owner-run Antigravity native parallel observation (E05); the 2026-12-15 attempt (E12) was blocked by the account quota.
 - Owner acceptance.
 
 #### Handoff
