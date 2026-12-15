@@ -1,13 +1,13 @@
 ---
 title: "Security update evidence"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # 보안 업데이트 조사 증거
@@ -376,7 +376,6 @@ TSK-0009의 latest/security gate와 review/delivery receipt가 결정합니다.
 <!-- core-payload-level:4 -->
 
 - `infra/tech-stack.versions.json`: 기존 Compose image projection
-- `docs/90.references/01.research/0002-agentic-engineering-research-pack/m0021-local-docker-service-consolidation.md`: 기존 현재 서비스 inventory
 - `scripts/security/verify-sample-service-supply-chain.sh`: 기존 sample 전용 Syft·Grype·Cosign 절차
 - `docs/03.specs/0204-service-integration-security-and-operations/`: owning Spec
 

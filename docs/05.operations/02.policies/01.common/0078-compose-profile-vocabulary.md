@@ -1,13 +1,13 @@
 ---
 title: "Compose Profile Vocabulary Policy"
-version: "2.6.0"
+version: "2.7.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-15"
 layer: "operations"
 artifact_id: "POL-0078"
 created: "2026-09-04"
@@ -537,12 +537,23 @@ LAB `lab-terrakube`로, Open Notebook과 SurrealDB는 2026-12-05에 LAB `lab-ope
 | Open Notebook, SurrealDB | notebook | 이름 있는 소비자 없음 | 1.5 / 768 | `open-notebook-data`, `surrealdb-data` | 2026-12-05 LAB `labs/open-notebook`으로 이전(SPEC-0276 TSK-0039) | 완료. HOME 데이터는 소유자가 정할 때까지 지우지 않음 | 미실행 |
 | Crawl4AI | crawling API | 없음 | 2 / 4096 | 없음 | OPTIONAL; 소비자가 생기지 않으면 퇴역 검토 | 다음 검토까지 소비자가 없을 때 | 미실행 |
 | Pact Broker, SonarQube | contract·SAST | 이름 있는 소비자 없음 | 3.5 / 2816 | `sonarqube-*` volume, MNG PostgreSQL DB | Pact Broker는 현재 루트의 선택형 `contract-testing`으로 독립 LAB 이동 예정; SonarQube는 2026-11-04 LAB `labs/sonarqube/docker-compose.yml`로 이전 | Pact Broker 이동 작업에서 상태와 소비자를 확인; SAST 소비자가 없으면 SonarQube LAB 미선택 | 미실행 |
+| n8n-sandbox(`n8n-sandbox-api`, `n8n-sandbox-certs`, `n8n-sandbox-runner-1`) | n8n Assistant code sandbox; runner는 privileged Docker-in-Docker | n8n main만 `n8n_sandbox_net`으로 접근; host port·route 없음 | UNKNOWN | 없음(stateless) | OPTIONAL `n8n-sandbox`; privileged runner는 소유자가 Docker-in-Docker 결정(2026-11-09)을 유지하는 동안만 둔다. 2027-05-09까지 검토(SPEC-0212 TSK-0041) | sandbox를 없앨 때 API·certificate job과 함께 제거 | UNKNOWN |
+| Firecrawl(8개 서비스: `firecrawl-api`, `firecrawl-gate`, `firecrawl-egress`, `firecrawl-metrics-proxy`, `firecrawl-playwright`, `firecrawl-rabbitmq`, `firecrawl-redis`, `firecrawl-nuq-postgres`) | Q04/Q10 2단계 검색과 웹 수집 | `firecrawl-gate`를 거친 consumer별 접근(Q07) | UNKNOWN | 전용 NuQ PostgreSQL과 전용 Redis(`mng-db`·`mng-valkey`가 아님) | keep, OPTIONAL `firecrawl`; 공용 web egress는 `firecrawl-egress`뿐이고 consumer 앞에는 gate가 있다(SPEC-0276 TSK-0034) | UNKNOWN | UNKNOWN |
+| Pushgateway | batch metric 전달 | 이름 있는 현재 workload 미확인 | UNKNOWN | UNKNOWN | on-demand OPTIONAL `batch-metrics`/`obs` 유지 | 소비자와 격리 복구 근거 없이 승격·제거하지 않음 | UNKNOWN |
+| dev-data(`dev-pg`, `dev-valkey`; provisioner `dev-pg-monitor-provision`, `dev-pg-windows-reader-provision`, `dev-platform-provision`, `dev-perf-provision`; exporter `dev-pg-exporter`, `dev-valkey-exporter`) | 개발용 TimescaleDB·Valkey engine, one-shot provisioning, 최소 권한 metric exporter | 외부 project traffic 미확인 | UNKNOWN | UNKNOWN | DEV opt-in(`dev-data`와 관련 profile); HOME 활성화·credential 발급·data 이전 없음. project별 provisioning은 이후 승인된 manifest가 필요 | UNKNOWN | UNKNOWN |
+| backup job(`restic`, `restic-offsite`, `backup-sqlite-export`) | host timer backup, Cloudflare R2 offsite copy(ADR-0041), Grafana·Gatus SQLite export | `hyhome-backup.timer` | UNKNOWN | Restic repository | on-demand `backup` profile, `hyhome-backup.timer`로만 실행하며 HOME에 넣지 않음 | UNKNOWN | UNKNOWN |
+| DEV 도구 job(`k6`, `opentofu`, `renovate`; `conftest`) | 부하 시험 script, 운영자 실행 IaC, dependency 유지보수; Conftest는 container baseline 검사 | 실행할 때의 운영자 | UNKNOWN | UNKNOWN | k6·OpenTofu·Renovate는 on-demand DEV이며 HOME에 넣지 않음. Conftest는 on-demand OPTIONAL `policy-check`(소유자 요청 2026-09-23) | 저장소/CI 소비자와 선언된 data가 없거나 처리되었음을 증명할 때 | UNKNOWN |
+| blog-ingestion | Blog-data ingestion Gateway | `n8n-worker`, Traefik exact-path export·attestation route | UNKNOWN | UNKNOWN | opt-in OPTIONAL `blog-ingestion`; image build·시작·credential·route는 각각 별도 승인(RUN-0053) | UNKNOWN | UNKNOWN |
+| crawl4ai-gate | Crawl4AI 앞의 consumer별 bearer gate | Traefik `crawl4ai-api` route(`POST /crawl`만) | UNKNOWN | UNKNOWN | keep: crawler로 들어가는 유일한 Traefik 진입점(Q07, SPEC-0276 TSK-0032) | UNKNOWN | UNKNOWN |
+| WireMock | HTTP stub | 이름 있는 소비자 없음 | UNKNOWN | UNKNOWN | on-demand OPTIONAL `api-mock`(SPEC-0180 S10); admin API는 loopback 전용. 승격에는 이름 있는 consumer가 필요하고 독립 LAB 이동 예정(R137) | UNKNOWN | UNKNOWN |
 | 독립 `labs/*/docker-compose.yml` | HA·replica·backend·부하 실습 | 실습 목적별 | LAB별 렌더 | `LAB_DATA_DIR` 아래 LAB별 경로 | LAB; `lab.py`로만 실행 | 실습 목적이 없어지면 해당 LAB 퇴역 | `hy-home-lab-*` project 없음 |
 
 LAB 안의 exporter(`pg-*-exporter`, `valkey-cluster-exporter`, `lab-kafka-exporter`)는 LAB
 내부 network에만 있으며 HOME Prometheus가 수집하지 않는다(`test_lab_isolation`). 실습 중
 `docker exec`로 직접 조회하는 용도다. 소비자도 실행 가능한 image도 없던 MongoDB LAB
 exporter는 퇴역했다(SPEC-0215).
+
+n8n-sandbox부터 WireMock까지의 행은 2026-12-15 소유자 결정(B8 item 1 option B)에 따라 퇴역하는 research member m0021(local Docker service consolidation)의 current-service inventory Disposition을 적힌 그대로 옮긴 것이며 새 결정이 아니다. 비용과 2026-10-08 host 관찰은 그 문서에 없어 `UNKNOWN`이다.
 
 이 표는 서비스를 삭제하지 않는다. 퇴역은 소비자 부재를 다시 확인한 별도 변경에서
 source·문서·secret을 함께 제거한다.
