@@ -1,6 +1,6 @@
 ---
 title: "A12 Prepare Cutover Task for Package 6.1.0"
-version: "0.1.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -42,7 +42,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Objective and Parent
 
-Own AC-0081 and W80 in the [Spec](../spec.md) and [Plan](../plan.md): phase 1 of step 14 of 16 (`docker/A12-PREPARE-CUTOVER`) of package 6.1.0. This phase prepares and rehearses the P17 cutover and never runs it. No remote ref, branch protection, tag, release, workflow, container, timer, live store or document number was changed.
+Own AC-0081 and W80 in the [Spec](../spec.md) and [Plan](../plan.md): phases 1 and 2 of step 14 of 16 (`docker/A12-PREPARE-CUTOVER`) of package 6.1.0. Phase 1 prepares and rehearses the P17 cutover and never runs it. Phase 2 makes the repository's own tooling work on a new parentless root, without running P17. No remote ref, branch protection, tag, release, workflow, container, timer, live store or document number was changed.
 
 ##### Inputs and Authority
 
@@ -206,12 +206,41 @@ This list is a read-only analysis. A1 was reproduced in the rehearsal above. TSK
 - **Not used anywhere:** review-carry keyed by commit and `git describe`.
 - **Dead SHA pin:** `lifecycle/contract.py:54-58` holds one; it can be deleted.
 
+###### Phase 2: root independence (item 5, branch `feat/a12-root-independence`)
+
+The item-4 table above is the input. Each fix has a test that failed first; the RED and GREEN outputs are in the session scratchpad (`…/scratchpad/a12b/<ID>-RED.txt`, `<ID>-GREEN.txt`).
+
+| ID | Change | Test |
+| --- | --- | --- |
+| A1, A2 | `spec_packages.py` freezes what the generation 7 history walk proved on `bf52af333`: the generation 6 evidence contract (4 values), a table digest for each of the 10 legacy-table Tasks and a source digest with the admitted pairs for each of the 8 historically admitted Tasks. A history that starts after the freeze reads that record and skips the walk (review fix H1/M1 below), the generation 6 package load and the Contract Migration source reads; a changed table is refused and a changed source loses its admission. A HEAD with a parent walks as before. The record lives in code beside the loader, as `registry.py` pins the recorded generation 7 form: the Registry schema `docs/99.templates/01.contracts/document-profile.schema.json` is closed (`additionalProperties: false`) and outside this brief | `test_spec_packages.ParentlessRootTests` |
+| A3 | On a history that starts after the freeze, `_lifecycle_event_reconciliations` skips the history check only for a receipt row the base carries unchanged and the frozen record names by digest (M2 below); any other row still needs its history and fails closed | same class, `…keeps_unchanged_reconciliation_receipts` |
+| B1 | `links.py` keeps `historical-evidence-target-missing` for a row that blames to a parentless root and says so in the message (unavailable history, still a failure). No frozen record was added: on a parentless copy of the current tree `check-document-links.py --mode all` reports no historical-evidence finding, so no current row needs one | `test_links…test_history_reset_names_the_unprovable_target` |
+| C1 | `resolve_base_selection` tries every implicit candidate; when none shares a merge base and one is unrelated (exit 1, no output) it returns `unrelated:<source>`, and `reference._changed_paths` diffs the empty tree `4b825dc6…` to HEAD and prints that base. Any other merge-base failure raises. An explicit `--base-ref` with no merge base still fails | `metadata/test_lifecycle.UnrelatedHistoryBaseTests` |
+| C2 | `ci_gate_runner.py` treats a push whose `before` a parentless HEAD cannot resolve as `PUSH_INITIAL` (whole tree); with a parent an unresolvable `before` still raises. `derive_execution_context` takes the root only from the CLI | `test_ci_gate_plan…test_push_from_a_reset_root_reads_the_whole_tree` |
+| D1 | No behaviour change. The `collect_issued_identities` docstring now states that full history on a new root is the root's own history plus the current tree, and that the Registry floor (`high_water`, `current_issued` and `reserved_history` covering 1..high_water, `identity-reserved-history-reissued`, `identity-reserved-history-live`) reads no history, so a forbidden reuse still fails | none (documented) |
+| E1 | `release.py` adds the dated CHANGELOG versions other than the target to the published floor | `test_release.ChangelogFloorTests` |
+| E2 | `docs_retrieval_eval.build` takes the frontmatter `created` date when present, else the Git add date | `test_docs_retrieval_eval.FrontmatterCreatedTests` |
+| 8 | Not changed. D16 is the requirement (an old or missing generation is `STALE_GENERATION`). `memory_layout.py` already returns `STALE_GENERATION` for both; the rehearsal's `WRITE_FENCED` came from `scripts/lib/ops/store_state.py` `authorize`, which the brief does not list (nor `tests/lib/ops/test_store_state.py`, `docs/00.workspace/06.maintenance/task-execution.md` or the dispatch tests that pin it). Blocked on scope | - |
+| 9 | The four test modules carry `_require_real_history()`, which skips with `old-history commit <sha> is not reachable (history reset)` when a real old commit is missing; it guards 18 functions in `test_spec_packages.py` (including the shared fixture writer, which reads the generation 4 Registry, and two tests of the history walk itself), 1 in `test_registry.py`, 1 in `test_identity_history.py` and 1 in `test_links.py`. Today every commit is reachable and nothing skips | see evidence |
+
+###### Phase 2 review fixes (PR #1699 review, held)
+
+| ID | Finding | Change | Test |
+| --- | --- | --- | --- |
+| H1 | The frozen path applied only when HEAD itself had no parent, so the first commit after the reset (root and child, or a merge over it) walked, found no generation 6 Registry and failed; the receipt skip and the lifecycle-details path had the same gap | `_frozen_history` now asks whether the history starts after the freeze: the first-parent chain (up to the walk's 4096-commit bound) ends at a commit with no parent whose Registry already records generation 7 or later. The old history (chain capped, or a root without that Registry) still walks. The load, the receipt skip and the lifecycle-details path all use it | `ParentlessRootTests`: root and child, root, child and merge, the rewritten `…starting_before_the_freeze_still_walks`, `…root_child_keeps_carried_reconciliation_receipts` |
+| M1 | "No parent" was read with `rev-list --parents`, which treats a shallow boundary, a replace graft or `info/grafts` as parentless | A shallow repository is never frozen (it walks and fails closed). Parents are counted from `git --no-replace-objects cat-file commit`, which ignores replace refs and grafts; the chain itself is read with `--no-replace-objects`. The same rule applies to `ci_gate_runner._reset_root_push` and the `links.py` message | `…shallow_clone_is_not_frozen`, `…replace_graft_is_not_frozen`; `test_ci_gate_plan…test_shallow_or_grafted_head_is_not_a_reset_root`; `test_links…test_a_graft_does_not_make_a_row_look_reset` |
+| M2 | On the root every receipt in the tree counted as carried and was never verified | `_FROZEN_RECEIPTS` holds the digests of the 2 receipts the frozen tree carries (Task path plus every receipt field); only those skip the history check | `…root_checks_a_receipt_changed_before_the_root` |
+| L1 | The frozen record came from an uncommitted generator | A full-history test recomputes the record from the walk on the current tree (all packages, 0212 included) and requires equality with the tables, historical admissions and receipts | `…frozen_record_equals_the_history_walk` (skips once the old history is unreachable) |
+| L2 | Generation 6 evaluation reads other common keys from the frozen source Registry | A test records every common key read from the frozen source Registry while 0204 and 0218 load on a root, and requires each to equal the real generation 6 value; they already do, so no further override was added | `…frozen_source_registry_matches_generation_6_where_read` |
+
+The fixture helper now also copies `docs/99.templates/01.contracts`, because the lifecycle-details path reads the Registry at a revision against its schema.
+
 ##### Blockers and Decisions
 
 - **P17 blockers:** P17 stays blocked (`p17_ready` false) until all of these are done:
   - The owner's R2 run and its record (TSK-0070 E07).
   - A work resolution for the open PRs and the perf conflicts.
-  - Phase-2 fixes A1, A2, B1 and C1 at least.
+  - Item 8 (`STALE_GENERATION` in `store_state.py`), which needs a brief that names that file.
   - The owner's decision on Release `0.0.1`.
   - A13 acceptance with independent review of refs, protection and the DB boundary.
 - **Owner runs the reset push:** the reset push and the protection exception are owner-run, because both push guards refuse `refs/heads/main`. [GitHub governance](../../../00.workspace/03.process/github-governance.md) 4.2 now states this. R133 now excludes `refs/pull/*` and names the tag ref object OID.
@@ -235,6 +264,39 @@ This list is a read-only analysis. A1 was reproduced in the rehearsal above. TSK
 | E09 | AC-0081 | W80 | review | Tracked code for old-history use | read-only analysis, file and line reads | - | 0 | PASS | item-5 table above | true | - |
 | E10 | AC-0081 | W80 | automated | Changed documents | metadata, links, markdownlint | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment`; `markdownlint-cli2` | 0 | PASS | recorded at commit | true | - |
 | E11 | AC-0081 | W80 | observation | This change's PR | GitHub Actions | hosted candidate checks | - | NOT_RUN | Not pushed in phase 1 | true | - |
+| E12 | AC-0081 | W80 | automated | ParentlessRootTests on `bf52af333` code, one-commit temp repos holding the current Registry and copied packages | unittest | `tests.lib.document_governance.test_spec_packages.ParentlessRootTests` | 1 | FAIL | RED (A1): 4 tests, 3 errors `previous Registry generation is unavailable`, 1 failure | true | - |
+| E13 | AC-0081 | W80 | automated | Branch `feat/a12-root-independence` | unittest | `tests.lib.document_governance.test_spec_packages.ParentlessRootTests` | 0 | PASS | GREEN: 5 tests; a parentless root binds the 10 legacy-table Tasks and admits the 8 historical ones from the frozen record, an edited table is refused, a changed source loses admission, a HEAD with a parent still walks | true | E12 |
+| E14 | AC-0081 | W80 | automated | Same test with the A3 guard disabled | unittest | `tests.lib.document_governance.test_spec_packages.ParentlessRootTests.test_parentless_root_keeps_unchanged_reconciliation_receipts` | 1 | FAIL | RED (A3): `lifecycle reconciliation commit is not reachable` for a receipt the base carries unchanged | true | - |
+| E15 | AC-0081 | W80 | automated | Branch `feat/a12-root-independence` | unittest | `tests.lib.document_governance.test_spec_packages.ParentlessRootTests.test_parentless_root_keeps_unchanged_reconciliation_receipts` | 0 | PASS | GREEN: unchanged receipts kept; with no base rows the same receipts still fail `not reachable` | true | E14 |
+| E16 | AC-0081 | W80 | automated | `links.py` from `bf52af333` | unittest | `tests.lib.document_governance.test_links.DeclaredHistoricalLinkTests.test_history_reset_names_the_unprovable_target` | 1 | FAIL | RED (B1): the finding's message is only the target; it does not say the row blames to a parentless root | true | - |
+| E17 | AC-0081 | W80 | automated | Branch `feat/a12-root-independence` | unittest | `tests.lib.document_governance.test_links.DeclaredHistoricalLinkTests.test_history_reset_names_the_unprovable_target` | 0 | PASS | GREEN: same code `historical-evidence-target-missing`, message names the parentless root; the 22 historical link tests pass | true | E16 |
+| E18 | AC-0081 | W80 | automated | `metadata/lifecycle.py` from `bf52af333` | unittest | `tests.lib.document_governance.metadata.test_lifecycle.UnrelatedHistoryBaseTests` | 1 | FAIL | RED (C1): `fallback:working-tree-only` for an unrelated `origin/main`; a merge-base failure (exit 128) was not raised | true | - |
+| E19 | AC-0081 | W80 | automated | Branch `feat/a12-root-independence` | unittest | `tests.lib.document_governance.metadata.test_lifecycle.UnrelatedHistoryBaseTests` | 0 | PASS | GREEN: `unrelated:local:origin/main`, the committed document is selected from the empty tree; exit 128 raises | true | E18 |
+| E20 | AC-0081 | W80 | automated | `ci_gate_runner.py` from `bf52af333` | unittest | `tests.validation.test_ci_gate_plan.CiGateRunnerContractTests.test_push_from_a_reset_root_reads_the_whole_tree` | 1 | FAIL | RED (C2): `changed paths could not be collected` for an unresolvable `before` on a parentless root | true | - |
+| E21 | AC-0081 | W80 | automated | Branch `feat/a12-root-independence` | unittest | `tests.validation.test_ci_gate_plan.CiGateRunnerContractTests.test_push_from_a_reset_root_reads_the_whole_tree` | 0 | PASS | GREEN: whole tree and `PUSH_INITIAL` on a parentless root; with a parent `PUSH` and the diff still raises | true | E20 |
+| E22 | AC-0081 | W80 | automated | `release.py` from `bf52af333` | unittest | `tests.validation.test_release.ChangelogFloorTests` | 1 | FAIL | RED (E1): `_new_version` took no CHANGELOG, so nothing floored a version with no tag and no Release | true | - |
+| E23 | AC-0081 | W80 | automated | Branch `feat/a12-root-independence` | unittest | `tests.validation.test_release.ChangelogFloorTests` | 0 | PASS | GREEN: 0.0.1 and 0.9.0 refused as lower than CHANGELOG 1.0.0; 1.0.0 itself allowed | true | E22 |
+| E24 | AC-0081 | W80 | automated | `docs_retrieval_eval.py` from `bf52af333` | unittest | `tests.lib.ops.test_docs_retrieval_eval.FrontmatterCreatedTests` | 1 | FAIL | RED (E2): `created` was the root commit date, not the frontmatter `2024-02-03` | true | - |
+| E25 | AC-0081 | W80 | automated | Branch `feat/a12-root-independence` | unittest | `tests.lib.ops.test_docs_retrieval_eval.FrontmatterCreatedTests` | 0 | PASS | GREEN: frontmatter date used; a document without one keeps the Git date | true | E24 |
+| E26 | AC-0081 | W80 | automated | Rehearsal root `25f1454d5` (parentless, tree of `df730c692`) in the disposable clone | `spec_packages.load_spec_packages`, then `validate_repository_spec_package_lifecycle_details` against HEAD | `docs/03.specs` | 0 | PASS | 15 packages load from the frozen record; lifecycle validation has no finding. Log `rehearse-specload-phase2.log` | true | E07 |
+| E27 | AC-0081 | W80 | automated | Worktree history on `bf52af333` | scratch `gen_frozen.py` wrapping the history walk | `load_spec_packages(docs/03.specs)` | 0 | PASS | The walk bound 10 legacy-table Tasks and admitted 8 historical Tasks (all `completed`); the frozen digests and pairs were taken from it, and the generation 6 Registry's evidence columns, acceptance columns, result domain and section names equal the frozen values | true | - |
+| E28 | AC-0081 | W80 | automated | Branch `feat/a12-root-independence`, normal history | unittest | `discover -s tests/lib/document_governance`; `test_spec_packages`; `test_registry test_identity_history test_links` | 0 | PASS | 1247 tests OK; 175 OK; 396 OK. Normal history behaviour unchanged | true | - |
+| E29 | AC-0081 | W80 | automated | One-commit parentless copy of the branch tree | unittest | `test_spec_packages`; `test_registry test_identity_history test_links` | 0 | PASS | 175 OK with 124 skipped by `_require_real_history()`; 396 OK with 4 skipped. A first run found 2 unguarded tests of the history walk itself, now guarded | true | - |
+| E30 | AC-0081 | W80 | automated | Rehearsal root `25f1454d5` with the stale `origin/main` `70dec9082` | `check-document-metadata.py`, `check-document-links.py` | `--mode check-contracts --history-scope full`; `--mode all`; `--mode check-changed` without a base | 1 | FAIL | Full-history contracts: 0 violations. Links: the same 5 failures as `main`, no historical-evidence finding. check-changed names `unrelated:local:origin/main`, selects all 1041 documents and reports 708 violations (699 `invalid-initial-status`, as nothing has a baseline): it fails closed, never a false PASS; after P17 `origin/main` is the new root and the merge base returns | false | - |
+| E31 | AC-0081 | W80 | review | Item 8 refusal code | D16, `shared-memory.md`, `memory_layout.py`, `store_state.py` reading | - | - | NOT_RUN | `memory_layout.py` already returns `STALE_GENERATION`; the change belongs in `store_state.py`, outside the brief | false | - |
+| E32 | AC-0081 | W80 | automated | Phase 2 changed files | ruff 0.16.10, unittest, repository validators, markdownlint-cli2 0.23.0 | `ruff check`/`ruff format --check` on changed Python; `test_memory_layout test_memory_layout_migrate test_surface_ownership test_script_manifest test_release test_docs_retrieval_eval test_ci_gate_plan test_ci_gate_model test_ci_gate_contract test_github_workflow_contract metadata.test_lifecycle`; `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment`; `check-agent-governance-contract.py`; `markdownlint-cli2` on changed docs | 0 | PASS | all clean; recorded at commit | true | - |
+| E33 | AC-0081 | W80 | observation | Phase 2 branch | GitHub Actions | hosted candidate checks | - | NOT_RUN | Not pushed in phase 2 | true | - |
+| E34 | AC-0081 | W80 | automated | New review tests on `964d20aeb` code | unittest | `tests.lib.document_governance.test_spec_packages.ParentlessRootTests` | 1 | FAIL | RED (H1, M1, M2, L1): 13 tests, 5 failures and 2 errors: root and child, root, child and merge, shallow clone and replace graft read wrongly as frozen or not; the root+child receipts raised `previous Registry generation is unavailable`; a changed carried receipt was not checked; `_receipt_digest` missing | true | - |
+| E35 | AC-0081 | W80 | automated | Branch `feat/a12-root-independence` at `30bd82031` | unittest | `tests.lib.document_governance.test_spec_packages.ParentlessRootTests` | 0 | PASS | GREEN: 13 tests, including the full-history equality of the frozen record with the walk (L1) and the generation 6 values of every common key the frozen source Registry serves (L2) | true | E34 |
+| E36 | AC-0081 | W80 | automated | `links.py` at `964d20aeb` | unittest | `tests.lib.document_governance.test_links.DeclaredHistoricalLinkTests.test_a_graft_does_not_make_a_row_look_reset` | 1 | FAIL | RED (M1): a grafted capture commit was named a parentless root | true | - |
+| E37 | AC-0081 | W80 | automated | Branch at `30bd82031` | unittest | `tests.lib.document_governance.test_links.DeclaredHistoricalLinkTests.test_a_graft_does_not_make_a_row_look_reset` | 0 | PASS | GREEN: the message names no root; the commit object has a parent | true | E36 |
+| E38 | AC-0081 | W80 | automated | `ci_gate_runner.py` at `964d20aeb` | unittest | `tests.validation.test_ci_gate_plan.CiGateRunnerContractTests.test_shallow_or_grafted_head_is_not_a_reset_root` | 1 | FAIL | RED (M1): a depth-1 clone was read as a reset root | true | - |
+| E39 | AC-0081 | W80 | automated | Branch at `30bd82031` | unittest | `tests.validation.test_ci_gate_plan.CiGateRunnerContractTests.test_shallow_or_grafted_head_is_not_a_reset_root` | 0 | PASS | GREEN: neither a shallow clone nor a replace graft is a reset root | true | E38 |
+| E40 | AC-0081 | W80 | automated | Rehearsal clone: new root `759df9b73` (tree of `30bd82031`), child `4a9840483` and merge `24826e114` with a side child | `spec_packages`, lifecycle details, receipts | `docs/03.specs` | 0 | PASS | On the merge: 15 packages load, lifecycle validation has no finding, `_frozen_history` is true and both carried receipts pass; the old-history clone `70dec9082` is not frozen. Log `rehearse-specload-child.log` | true | - |
+| E41 | AC-0081 | W80 | automated | Branch at `30bd82031`, normal history | unittest | `discover -s tests/lib/document_governance`; `test_spec_packages` | 1 | FAIL | discover: 1256 tests, 1 error, `test_root_and_child_load_without_history`: the module's fixture patch of `load_registry` to the generation 4 Registry leaked into the default Registry of the lifecycle-details call; the test now passes the Registry explicitly | true | - |
+| E42 | AC-0081 | W80 | automated | Branch at `30bd82031`, normal history | unittest | `discover -s tests/lib/document_governance`; `test_spec_packages` | 0 | PASS | Every other discovered module passed in E41 (1255 tests); `test_spec_packages` after the test fix: 183 OK, with the order-dependent pair reproduced and passing | true | E41 |
+| E43 | AC-0081 | W80 | automated | Parentless copy plus one child commit | unittest | `test_spec_packages test_registry test_identity_history test_links` | 0 | PASS | 580 OK, 131 skipped by `_require_real_history()` | true | - |
+| E44 | AC-0081 | W80 | automated | Review-fix changed files | ruff, unittest, repository validators, markdownlint-cli2 | `ruff check`/`ruff format --check`; `test_memory_layout test_memory_layout_migrate test_surface_ownership test_script_manifest test_release test_docs_retrieval_eval test_ci_gate_plan test_ci_gate_model test_ci_gate_contract test_github_workflow_contract` (376 OK); `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment`; `check-agent-governance-contract.py`; `markdownlint-cli2` | 0 | PASS | all clean | true | - |
 
 ##### Resolution Links
 
@@ -246,14 +308,15 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0081 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11 | #remaining-conditions | - | @buenhyden | - |
+| AC-0081 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40,E41,E42,E43,E44 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- **Phase 2:** the history-dependency fixes and tests (A1, A2, B1, C1 first), scoped by the parent.
+- **Phase 2:** done except item 8 (outside the brief); hosted checks for the phase 2 branch are not yet observed.
 - **Before the freeze:** owner decisions on the perf branches, `refs/recovery/…/0206-storybook-sharing`, Release `0.0.1` and the open PRs.
 - **Blocker:** TSK-0070 E07 (owner R2 run).
-- **Not yet observed:** hosted checks (E11) and A13 independent review.
+- **Not yet observed:** hosted checks (E11, E33) and A13 independent review.
+- **P17 note:** a check-changed run against a stale `origin/main` now selects the whole tree and fails on `invalid-initial-status` (E30), so after the reset push `origin/main` must be fetched before a local changed run; the initial push itself runs `check-active`.
 
 #### Handoff
 
@@ -263,7 +326,7 @@ GitHub governance 4.2 and R133 hold the two corrections from the rehearsal. The 
 
 ##### Next Owner
 
-The parent scopes phase 2 from the item-4 table. Then `docker/A13-ACCEPT` reviews this plan and the rehearsal. Existing pending criteria AC-0077 to AC-0080 stay apart from AC-0081.
+The parent scopes item 8 with a brief that names `store_state.py`. Then `docker/A13-ACCEPT` reviews this plan and the rehearsal. Existing pending criteria AC-0077 to AC-0080 stay apart from AC-0081.
 
 ## 적용과 확인
 
