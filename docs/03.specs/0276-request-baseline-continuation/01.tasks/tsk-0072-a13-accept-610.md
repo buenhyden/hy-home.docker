@@ -1,6 +1,6 @@
 ---
 title: "A13 Accept Task for Package 6.1.0"
-version: "0.1.1"
+version: "0.1.2"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -96,6 +96,29 @@ No Task records an owner acceptance: every Criterion Decision is `pending` with 
 
 The ref, lease, atomic, recovery, protection-restore, generation (G1-G17) and parentless-root load rehearsals passed (TSK-0071 E04, E05, E26, E40).
 
+###### B8 section 6 rehearsal
+
+The rehearsal ran on a disposable clone at `~/.cache/hy-home-a12-rehearsal/b8`. The clone was built from `origin/main` `67d39de26` and never pushed; the final candidate is `33c3fe3f9`. Steps, in order:
+
+1. Drop the 27 retired REQ child spaces and rebase the identity spaces. `operations-subject` and `incident` keep their live numbering because Stage 05 still uses them.
+2. Apply the regenerated renumbering map: 66 paths and 64 ids, identical to the A12 map. The link check then reproduced the A12 result of 41 failures.
+3. Hand the renamed documents over to the `ws-*`/`product-*` profiles and empty `pre_p17_exceptions`.
+4. Retire the 15 Stage 03 packages and reduce Stage 90 to READMEs. 56 links in 5 kept files became plain text, and all 69 `pending_disposition` rows were settled.
+5. Give the 17 renamed documents that had no `artifact_id` the id from the map. This is a P17 step that the A12 plan did not list.
+
+Results:
+
+- **(1) Namespace continuity: `FAIL`.** By observation, the 10 renumbered folders run 1..N with matching ids, no duplicates and Registry `high_water`/`next_number` of N/N+1, and no REQ child space is orphaned (E07 PASS). The repository identity check cannot run: `check-document-metadata` stops with exit 2 because `scripts/lib/document_governance/architecture.py` hard-codes the legacy `architecture-description`/`adr` profiles and the `AD-`/`ADR-` ids (E08).
+- **(2) Spec 0001 unconsumed: `PASS`.** No `docs/03.specs/0001-*` exists, and the `spec` space is at `high_water` 0, `next_number` 1 with an empty history (E09).
+- **(3) Forbidden inbound 0: `FAIL`.** The direction check finds 0 failures (E10). Mode `all` still finds 5 `stage-link-outside-docs` failures (E11). They are the same 5 that fail on `main` today, so the cutover did not cause them: `infra/07-workflow/n8n/workloads/search-tools/README.md` lines 128-129 and `infra/09-platform-ops/project-registration/README.md` lines 59, 158 and 160.
+- **(4) No temporary dependency in durable documents: `FAIL`.** No durable Markdown links into `.workspace/`, `_workspace/`, retired Stage 03 or Stage 90 paths, or scratch locations, and the direction check finds no REF-001 or REF-003 failure. Durable text and data still name retired Spec paths (E12):
+  - code spans in 5 infra READMEs: OpenBao `consumer-migration`, Airflow `manifest-pipeline` and its `sql/`, the n8n `manifest-outbox-notifier`, and `security-updates`;
+  - `evidence_ref` values in 4 infra JSON files: `secret-catalog.json` (196), `integration-handoff.json` (4), `release-lookups.json` (3) and `outbox-contract.json` (2);
+  - the frozen hash table in `scripts/lib/document_governance/spec_packages.py` (18);
+  - fixtures in 9 test files.
+
+  The `0158-example` and `0001-gateway` paths are illustrations, not dependencies. The hookify pattern `docs/00\.workspace/03\.process/sdlc\.md` is a renumbering leftover that the map rewrite misses.
+
 ###### Independent review
 
 A read-only security-auditor reviewed `main` `786e7e4d7` in a context separate from this writer. Its result is FAIL because of H1. It found no blocking defect in the hooks deny, CI trust and selection, the Git ref plan, the native dispatch integrity model, the supply-chain gate or the R2 tool.
@@ -149,6 +172,13 @@ The reset push and the protection exception are owner-run. The writer freeze als
 | E04 | AC-0082 | W81 | review | A12 rehearsal against A13 section 6 | TSK-0071 reading | - | - | NOT_RUN | 4 of 4 items not shown by the rehearsal evidence | true | - |
 | E05 | AC-0082 | W81 | review | `main` `786e7e4d7`: refs, protection, DB boundary, generation and Git lineage cutover | read-only security-auditor in a separate context (parent-run) | - | - | FAIL | H1 HIGH open (no canonical generation rotation); M1, M2 MEDIUM open; L1 fixed in `plan.json`; L2-L8 recorded under Independent review | true | - |
 | E06 | AC-0082 | W81 | automated | Changed documents | metadata, links, markdownlint | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment`; `markdownlint-cli2` | 0 | PASS | recorded at commit | true | - |
+| E07 | AC-0082 | W81 | observation | B8 candidate `33c3fe3f9`: 10 renumbered folders and the Registry `identity_spaces` | rehearsal helper `b8-namespace.py`, read-only | `python3 b8-namespace.py .` | 0 | PASS | contiguous 1..N, ids match names, no duplicates, `high_water`/`next_number` N/N+1, no orphan REQ child space | true | - |
+| E08 | AC-0082 | W81 | automated | B8 candidate `33c3fe3f9` | metadata validator, unpatched | `check-document-metadata.py --mode check-active`; `--mode check-contracts --history-scope full` | 2 | FAIL | `configuration-error: Stage 99 architecture profile is not canonical: architecture-description`; `architecture.py` hard-codes the legacy profiles and `AD-`/`ADR-` ids | true | - |
+| E09 | AC-0082 | W81 | observation | B8 candidate `33c3fe3f9`: `docs/03.specs`, Registry `spec` space | rehearsal helper `b8-namespace.py` | `python3 b8-namespace.py .` | 0 | PASS | no package left; `spec` space 0/1, empty history | true | - |
+| E10 | AC-0082 | W81 | automated | B8 candidate `33c3fe3f9` | document links | `check-document-links.py --mode direction` | 0 | PASS | 791 documents, 7074 links, 0 failures; pending list empty | true | - |
+| E11 | AC-0082 | W81 | automated | B8 candidate `33c3fe3f9` | document links | `check-document-links.py --mode all` | 1 | FAIL | 5 `stage-link-outside-docs`, the same 5 as on `main` `67d39de26` (infra READMEs listed above); the 36 renumbering failures are gone | true | - |
+| E12 | AC-0082 | W81 | observation | B8 candidate `33c3fe3f9`: durable files outside `docs/02`, `docs/03`, `docs/90`, `docs/98`, `_workspace` | grep | `grep -E` for links into `.workspace/`, `_workspace/`, retired Stage 03/90 paths and scratch locations, and for `docs/03.specs/NNNN-` text | 0 | FAIL | no such link; retired Spec paths remain in 5 infra README code spans, 4 infra JSON files, `spec_packages.py` and 9 test files | true | - |
+| E13 | AC-0082 | W81 | automated | Changed documents | metadata, markdownlint, json | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `markdownlint-cli2` on this Task; `python3 -m json.tool` on `final-readiness.json` | 0 | PASS | recorded at commit | true | - |
 
 ##### Resolution Links
 
@@ -160,7 +190,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0082 | accept | pending | E01,E02,E03,E04,E05,E06 | #remaining-conditions | - | @buenhyden | - |
+| AC-0082 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -176,9 +206,15 @@ P17_READY is false. Each blocker below names its owner and resume condition:
   Owner: `@buenhyden`.
 - **B4 GitHub Release `0.0.1` (TSK-0071):** the owner records whether the Release is kept or deleted before tag `0.0.1` is deleted. Owner: `@buenhyden`.
 - **B5 Owner acceptance of AC-0067 to AC-0081:** the owner accepts each criterion in its Task. Owner: `@buenhyden`.
-- **B6 Review H1, canonical store-generation rotation (E05 FAIL):** a canonical-rotation tool and procedure is implemented, reviewed and rehearsed on a copy of the live layout. It must do re-ownership under the exclusive lock with a recorded reason, drain, re-stamp every core and runtime store, then `verify_only` and activate. Owner: the agent (implementation).
+- **B6 Review H1, canonical store-generation rotation (E05 FAIL):** resolved — the canonical-rotation tool and procedure merged in PR #1703 (`main` `138de3249`), with implementation, review rounds and the live-copy rehearsal recorded in [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E47-E62.
 - **B7 Claude repository-hook refusal:** resolved — TSK-0065 E09 records the repository dispatcher refusing an out-of-brief native subagent `Edit` (PASS).
-- **B8 Section 6 rehearsal items (E04):** a rehearsal after Stage 03 retirement records PASS for each of the four items. Owner: the agent, as an A12 follow-up.
+- **B8 Section 6 rehearsal items (E04; rehearsal E07-E12):** item 2 passes (E09). Items 1, 3 and 4 remain open:
+  - (1) make the metadata validator accept the `product-*` profiles and `PROD-AD-`/`PROD-ADR-` ids (`architecture.py`), and add `artifact_id` insertion for the 17 id-less documents to the P17 steps (E08);
+  - (3) move the 5 `stage-link-outside-docs` links in the two infra READMEs to an allowed form (E11);
+  - (4) summarize or remove the retired Spec paths in the 5 infra READMEs, the 4 infra JSON files, `spec_packages.py` and the test fixtures (E12);
+  - teach the renumbering map rewrite to cover escaped path patterns such as the hookify `docs/00\.workspace/03\.process/sdlc\.md` pattern (E12).
+
+  Then rerun the rehearsal. Owner: the agent, as an A12 follow-up.
 
 When the candidate moves, update only the affected evidence and judge P17_READY again.
 
