@@ -750,6 +750,20 @@ def _digest(target: Path) -> str:
     return f"{info.st_mode:o}:" + hashlib.sha256(target.read_bytes()).hexdigest()
 
 
+def _tree_digest(folder: Path) -> str:
+    """Every name, link and file below an ignored folder."""
+    digest = hashlib.sha256()
+    for path in sorted(folder.rglob("*")):
+        digest.update(f"{path.relative_to(folder)}\0{_digest(path)}\0".encode())
+    return "tree:" + digest.hexdigest()
+
+
+def _deep(units: dict) -> list[str]:
+    """The plan's owned paths: an ignored folder there is digested whole."""
+    return [posixpath.normpath(p) for u in units.values()
+            for p in u.get("owned_paths", [])]  # fmt: skip
+
+
 class GitControlChanged(Exception):
     """A Git control file differs from the claim; Git was not run on it."""
 
@@ -781,7 +795,7 @@ def _is_control(name: str) -> bool:
     return name == ".git" or name.startswith(".git/")
 
 
-def _dirty(repo: Path, context: dict, expected: dict | None = None):
+def _dirty(repo: Path, context: dict, expected: dict | None = None, deep=()):
     """HEAD and the state of every changed, untracked or ignored file, plus the
     Git control files.
 
@@ -792,6 +806,9 @@ def _dirty(repo: Path, context: dict, expected: dict | None = None):
     private index read from HEAD, so assume-unchanged and skip-worktree flags in
     the child-writable index hide nothing; each path's real index entry and
     flag are part of its digest. The control files are compared again after.
+    No user excludes file applies, and an ignored folder at or inside a
+    `deep` (owned) path is digested file by file, so no ignore rule hides what
+    a check there can load.
     ponytail: a native child runs as the same user, so this protects the
     integrity of the verdict, not a privilege boundary.
     """
@@ -810,7 +827,8 @@ def _dirty(repo: Path, context: dict, expected: dict | None = None):
                    GIT_NO_REPLACE_OBJECTS="1")  # fmt: skip
     base = ["git", f"--git-dir={context['git_dir']}", f"--work-tree={repo}",
             "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
-            "-c", "core.attributesFile=/dev/null", "-c", "core.autocrlf=false"]  # fmt: skip
+            "-c", "core.attributesFile=/dev/null", "-c", "core.autocrlf=false",
+            "-c", "core.excludesFile=/dev/null"]  # fmt: skip
 
     def run(*args: str, env=verdict, check=True) -> subprocess.CompletedProcess:
         return subprocess.run([*base, *args], env=env, cwd=repo, check=check,
@@ -841,7 +859,10 @@ def _dirty(repo: Path, context: dict, expected: dict | None = None):
     digests = {}
     for entry in filter(None, raw.split(b"\0")):
         path = os.fsdecode(entry[3:]).rstrip("/")
-        digests[path] = os.fsdecode(entry[:2]) + ":" + _digest(repo / path)
+        digest = _digest(repo / path)
+        if digest == "dir" and any(_under(path, o) or _under(o, path) for o in deep):
+            digest = _tree_digest(repo / path)
+        digests[path] = os.fsdecode(entry[:2]) + ":" + digest
     # Tracked paths by their raw bytes too, whatever Git reports for them.
     for path in committed:
         digests.setdefault(path, "clean:" + _digest(repo / path))
@@ -872,7 +893,7 @@ def _drifted(records, now: dict) -> list[str]:
             and _output_digest(now, r.get("changed", [])) != r.get("output_digest")]  # fmt: skip
 
 
-def _gate(repo: Path, records: list, claimed: list) -> tuple:
+def _gate(repo: Path, records: list, claimed: list, deep=()) -> tuple:
     """The integration gate, run before and after the checks: (problem, seen).
 
     Every change since the first claim must belong to a settled unit, so
@@ -880,7 +901,7 @@ def _gate(repo: Path, records: list, claimed: list) -> tuple:
     """
     first = min(claimed, key=lambda r: r["claimed"])
     try:
-        head, now = _dirty(repo, _context(first), first["snapshot"])
+        head, now = _dirty(repo, _context(first), first["snapshot"], deep)
     except GitControlChanged as error:
         return str(error), None
     settled = {p for r in records for p in r.get("changed", [])}
@@ -924,7 +945,7 @@ def claim(repo: Path, state: Path, plan: dict, uid: str) -> dict:
         tokens = Leases(state).acquire(resources, holder, timeout)
         if tokens is None:
             raise PlanError(f"{uid}: an owned path or resource is held by another unit")
-        head, snapshot = _dirty(repo, context)
+        head, snapshot = _dirty(repo, context, deep=_deep(units))
     except BaseException:
         path.unlink(missing_ok=True)
         raise
@@ -970,7 +991,7 @@ def settle(
     leases = Leases(state)
     valid = leases.valid(record["fence"], record["holder"])
     try:
-        head, now = _dirty(repo, context, record["snapshot"])
+        head, now = _dirty(repo, context, record["snapshot"], _deep(units))
         control = None
     except GitControlChanged as error:
         # Git was not trusted to run: nothing is credited to the unit.
@@ -1008,7 +1029,7 @@ def settle(
     if not violations and valid and not OUTCOMES[outcome]:
         # Nothing may change between the checks and the reported success.
         try:
-            _, again = _dirty(repo, context, record["snapshot"])
+            _, again = _dirty(repo, context, record["snapshot"], _deep(units))
         except GitControlChanged as error:
             violations.append(str(error))
         else:
@@ -1085,12 +1106,18 @@ def integrate_native(repo: Path, state: Path, plan: dict) -> dict:
     if cancelled:
         integration = {"status": "cancelled", "reason": "cancel requested"}
     elif all(r["status"] == "succeeded" for r in records):
-        problem, seen = _gate(repo, records, claimed)
+        problem, seen = _gate(repo, records, claimed, _deep(units))
         if problem:
             integration = {"status": "failed", "reason": problem}
         else:
             integration = {"status": "passed", "checks": []}
         timeout = float(plan.get("integration_timeout", DEFAULT_INTEGRATION_TIMEOUT))
+        # Python reads and writes bytecode only in a private empty cache, so a
+        # file planted in an ignored __pycache__ folder is never loaded.
+        cache = tempfile.TemporaryDirectory()
+        environment = dict(
+            os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONPYCACHEPREFIX=cache.name
+        )
         for check in plan.get("integration_checks", []):
             if integration["status"] != "passed":
                 break
@@ -1098,7 +1125,7 @@ def integrate_native(repo: Path, state: Path, plan: dict) -> dict:
             # check loses its whole process group.
             try:
                 process = subprocess.Popen(
-                    check, cwd=repo, stdout=subprocess.DEVNULL,
+                    check, cwd=repo, env=environment, stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL, start_new_session=True,
                 )  # fmt: skip
             except OSError:
@@ -1115,9 +1142,10 @@ def integrate_native(repo: Path, state: Path, plan: dict) -> dict:
             )
             if code != 0:
                 integration["status"] = "failed"
+        cache.cleanup()
         if integration["status"] == "passed":
             # The same gate again: the checks may change no path or control.
-            problem, after = _gate(repo, records, claimed)
+            problem, after = _gate(repo, records, claimed, _deep(units))
             if not problem and after != seen:
                 problem = "changed during the checks: " + ", ".join(
                     _changes(seen, after)

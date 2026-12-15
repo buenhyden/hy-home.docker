@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -756,6 +757,76 @@ class DispatchTests(unittest.TestCase):
         report = dispatch.integrate_native(self.repo, self.state, plan)
         self.assertEqual("failed", report["status"])
         self.assertIn("late.txt", report["integration"]["reason"])
+
+    def test_an_ignore_rule_cannot_hide_what_the_checks_load(self) -> None:
+        # A13 review M2: a user excludes file or a planted ignore rule must not
+        # hide a conftest the integration checks would load.
+        xdg = self.state.parent / "xdg"
+        (xdg / "git").mkdir(parents=True)
+        owned = self.repo / "tests" / "x"
+        cases = {
+            "user excludes file": (
+                lambda: (xdg / "git" / "ignore").write_text("x/\n"),
+                owned / "conftest.py",
+            ),
+            "planted ignore file": (
+                lambda: (owned / ".gitignore").write_text("sub/\n"),
+                owned / "sub" / "conftest.py",
+            ),
+        }
+        self.brief()
+        environment = mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": str(xdg)})
+        environment.start()
+        self.addCleanup(environment.stop)
+        for name, (plant, conftest) in cases.items():
+            with self.subTest(case=name):
+                plan = self.native_plan(
+                    [self.native_unit("a", "tests/x")], checks=[["true"]]
+                )
+                plan["task"] = name
+                (xdg / "git" / "ignore").unlink(missing_ok=True)
+                shutil.rmtree(self.repo / "tests", ignore_errors=True)
+                dispatch.claim(self.repo, self.state, plan, "a")
+                owned.mkdir(parents=True)
+                plant()
+                conftest.parent.mkdir(exist_ok=True)
+                conftest.write_text("# reviewed\n")
+                settled = dispatch.settle(self.repo, self.state, plan, "a", "agent-a")
+                self.assertEqual("succeeded", settled["status"], settled)
+                conftest.write_text("import pytest  # changed after the settle\n")
+                report = dispatch.integrate_native(self.repo, self.state, plan)
+                self.assertEqual("failed", report["status"], report)
+
+    def test_a_planted_bytecode_file_cannot_pass_the_checks(self) -> None:
+        # A13 review M2: bytecode in an ignored cache folder is never loaded.
+        import importlib._bootstrap_external as bootstrap
+
+        (self.repo / ".gitignore").write_text("__pycache__/\n")
+        source = self.repo / "probe.py"
+        source.write_text("OK = False\n")
+        git(self.repo, "add", ".gitignore", "probe.py")
+        git(self.repo, "commit", "-q", "-m", "probe")
+        cache = self.repo / "__pycache__"
+        cache.mkdir()
+        (cache / "keep").write_text("")  # the ignored folder exists before
+        check = [sys.executable, "-c",
+                 "import probe, sys; sys.exit(0 if probe.OK else 1)"]  # fmt: skip
+        self.brief()
+        plan = self.native_plan([self.native_unit("a", "a.txt")], checks=[check])
+        dispatch.claim(self.repo, self.state, plan, "a")
+        (self.repo / "a.txt").write_text("a\n")
+        info = source.stat()
+        planted = bootstrap._code_to_timestamp_pyc(
+            compile("OK = True\n", str(source), "exec"),
+            int(info.st_mtime),
+            info.st_size,
+        )
+        (cache / f"probe.{sys.implementation.cache_tag}.pyc").write_bytes(planted)
+        settled = dispatch.settle(self.repo, self.state, plan, "a", "agent-a")
+        self.assertEqual("succeeded", settled["status"], settled)
+        report = dispatch.integrate_native(self.repo, self.state, plan)
+        self.assertEqual("failed", report["status"], report)
+        self.assertEqual(1, report["integration"]["checks"][0]["exit"])
 
     def test_integration_honours_cancel_and_kills_a_timed_out_group(self) -> None:
         self.brief()
