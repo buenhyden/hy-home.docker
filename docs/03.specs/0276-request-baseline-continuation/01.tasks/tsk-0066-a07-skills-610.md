@@ -103,7 +103,7 @@ Contract gap: a skill could name a repository script (`scripts/...`) that does n
 
 - Native Antigravity discovery, one correct selection and one near-miss non-selection are `NOT_RUN`: they need the owner's Antigravity session (E09).
 - Antigravity skill list (E11, 2026-12-15) observed; the selection and near-miss rows (E12) were blocked by the account quota, so E09 stays open. The list also loaded `~/.agents/skills/`, plugin skills under `~/.gemini/config/plugins/` and built-in skills under `~/.gemini/antigravity-cli/builtin/skills/`, folders the adapter's Skills control does not name.
-- Codex native discovery is deferred while its subscription is ended (E10).
+- Codex native discovery (E10): the 2026-12-15 run (E14) is FAIL. Codex 0.177.4 dropped skills over its skills context budget and listed none of the repository skills, so E10 stays open until a run shows the changed skills within the budget.
 - The lasting evaluations are the two tests in `AgentGovernanceStructuralBoundaryTests` and the `AGC-SKILL-REFERENCE-MISSING` contract rule; `.agents/evaluations/` gained no file because evidence there needs a registered Stage 99 profile, which is outside this change.
 - The description-only selection run (E08) used one native Claude child of this session; it proves routing by description text only, not provider auto-selection.
 - `tests/lib/agent_governance/` does not exist; the governance contract tests live in `tests/validation/test_agent_governance_ci_routing.py`.
@@ -128,6 +128,7 @@ Contract gap: a skill could name a repository script (`scripts/...`) that does n
 | E11 | AC-0076 | W75 | observation | Owner subscription session (approved 2026-12-15), disposable worktree from main `0335a5bcd`, 2026-12-15T11:19:27Z | Antigravity CLI 1.5.30 `agy -p --output-format stream-json --print-timeout 240s`, default mode | skill list with path and SHA-256 | 0 | PASS | 58 skills reported by the model, no tool call: all 24 canonical names resolve to `.agents/skills/<skill_id>/SKILL.md` in the worktree and no name repeats; the other 34 come from `~/.agents/skills/` (7), `~/.gemini/config/skills/` (2), `~/.gemini/config/plugins/*/skills/` (19) and `~/.gemini/antigravity-cli/builtin/skills/` (6). SHA-256 of the `sha256sum .agents/skills/*/SKILL.md` list `2223d244bce62b34158583a7ce04dfca48f28b357eb1e24c3d85368c5d553413`; `execution-plan-agent` `d3a44718eece86d42daf9d44adac6cb7c8bf3ded39d0b977d108d4896ee973ce`, `task-breakdown-agent` `e6952f20f368735a52068f485c63d615eba9345cc4d8331dbd4ac3067cc7d16f`; stream SHA-256 `74d0985c0399ec427802f8b25743c9d45146cc4ae1d04b30e4f0ce2c08cf7ad1` | true | - |
 | E12 | AC-0076 | W75 | observation | Same session, 2026-12-15T11:20:34Z-11:20:48Z | Antigravity CLI 1.5.30 `agy -p --output-format stream-json --print-timeout 240s`, default mode | one selection ("plan the approved Spec into exact files and checks"), one near-miss non-selection ("split this Plan into Task records") | - | NOT_RUN | Both prompts exited 3 before any model turn with `RESOURCE_EXHAUSTED (code 429): Individual quota reached` at 2026-12-15T11:20:34Z (`agy usage`: Gemini and Claude/GPT weekly limits 0%, resets 2026-12-18T09:56:55Z and 2026-12-20T07:54:22Z); no selection was observed | true | - |
 | E13 | AC-0076 | W75 | automated | `git archive HEAD` copy of worktree `fix/antigravity-path-key` at `a02333b62` (`main` `29ee1e81d` merged, holding the A07 change `2961fef57`), 2026-12-15; the class is in `tests/validation/test_agent_governance_ci_routing.py`; re-runs E01's command; resolves E01 | unittest, repository `.venv` Python 3.12.3 | `AgentGovernanceStructuralBoundaryTests` on a `git archive HEAD` copy | 0 | PASS | GREEN: 5 tests OK, including the near-miss and missing-script tests whose RED E01 recorded; the copy was deleted afterwards | true | E01 |
+| E14 | AC-0076 | W75 | observation | Codex session, owner approval of 2026-12-15 ("codex 진행"), disposable detached worktree from `main` `29ee1e81d`, 2026-12-15T11:47:06Z-11:48:05Z | Codex CLI 0.177.4 `codex exec -m gpt-5.6-terra -s read-only --json`, ChatGPT login | `.agents/skills` discovery of the changed skills | 0 | FAIL | Thread `01a27987-1abc-7873-8a88-aed3606581d1`, no tool call: Codex reported `Exceeded skills context budget. All skill descriptions were removed and 35 additional skills were not included in the model-visible skills list.`, and the 36 skills the model listed (system, plugin and app skills) named none of the eight skills `2961fef57` changed nor any other `.agents/skills` skill. A second run with `--ignore-user-config` (thread `01a27987-d2ff-7432-9430-1868262f53d2`) also exceeded the budget (26 skills dropped) and named none. The budget is spent by the account's user-level, plugin and app skills; this run cannot show whether the repository skills would be discovered within budget. Stream SHA-256 `a1803499ea6f381dda9eca2a93925c0c8c69f374a44561f52056577d0a2d8d29` and `c59ceba0a1468115efa43972d0b64eae39dde43bdad89e887a2a19686e42de76`; the captures and the worktree were deleted after hashing | true | - |
 
 ##### Resolution Links
 
@@ -139,11 +140,11 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0076 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13 | #remaining-conditions | - | @buenhyden | - |
+| AC-0076 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Owner-run Antigravity skill discovery and selection (E09); Codex discovery when its subscription resumes (E10).
+- Owner-run Antigravity skill discovery and selection (E09); Codex discovery (E10), which failed on 2026-12-15 over the skills context budget (E14).
 - Owner acceptance.
 
 #### Handoff
