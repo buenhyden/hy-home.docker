@@ -1,6 +1,6 @@
 ---
 title: "A13 Accept Task for Package 6.1.0"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -139,6 +139,23 @@ Round 2 ran on a fresh disposable clone at `~/.cache/hy-home-a12-rehearsal/b8r2`
 - **(3) Forbidden inbound 0: `PASS`.** Direction and all modes report 0 failures (E21, E22).
 - **(4) No temporary dependency: `PASS`.** No retired Spec path and no temporary link is left in durable files; `main` has 336 such lines (E23).
 
+###### B8 item 1 option B
+
+The owner chose option B on 2026-12-15. Branch `fix/b8-retire-research-pack` (from `main` `eea52793f`, head `e4a982305`) retires the two code readers of `docs/90.references/01.research/0002-agentic-engineering-research-pack` on `main`. P17 deletes the package with the rest of Stage 90. The owner took these defaults without further questions:
+
+- POL-0078 Optional service disposition owns the non-HOME dispositions that existed only in the m0021 inventory. They are copied as m0021 states them, not decided anew, with `UNKNOWN` cost and host cells.
+- The per-service Consumer and Backup prose is dropped, because the runbooks own recovery.
+- `validate_service_inventory` keeps its name. It now checks every Compose service for a Guide binding and a memory reservation no larger than its limit.
+
+The owner approved the governance and ADR edits on 2026-12-15: `.agents/governance/agentic.md`, ADR-0034 and AD-0030. The AD-0031 m0021 link is not changed on `main`. The D06 adoption contract forbids re-hashing its two pinned `pending_disposition` rows, so the delink moved to the P17 reference rewrites, and the two rows leave with the ledger at P17.
+
+Round 3 ran on a fresh disposable clone at `~/.cache/hy-home-a12-rehearsal/b8r3`. It replayed the round-2 steps onto this branch, which deletes the package with Stage 90 and delinks AD-0031. It also dropped the `.gitleaks.toml` m0021 entry and removed the legacy architecture bindings. The candidate is `d9d80713d`; its parentless root is `c8d76fe`. Results:
+
+- **(1) Namespace continuity: `PASS`.** `check-active` reports 0 violations, and `check-contracts --history-scope full` reports 0 on the parentless root (E30). The research space passes rebased to 0 and also with `high_water` 97 kept (E31). On the candidate's own lineage, `check-contracts` reports only identity-history findings against the pre-rebase parent, which a parentless root does not have (E34).
+- **(2) Spec 0001 unconsumed: `PASS`** (E29).
+- **(3) Forbidden inbound 0: `PASS`** (E32).
+- **(4) No temporary dependency: `PASS`** (E33).
+
 ###### Independent review
 
 A read-only security-auditor reviewed `main` `786e7e4d7` in a context separate from this writer. Its result is FAIL because of H1. It found no blocking defect in the hooks deny, CI trust and selection, the Git ref plan, the native dispatch integrity model, the supply-chain gate or the R2 tool.
@@ -211,6 +228,16 @@ The reset push and the protection exception are owner-run. The writer freeze als
 | E23 | AC-0082 | W81 | observation | B8 round-2 candidate `183f6b723`: durable files outside `docs/02`, `docs/03`, `docs/90`, `docs/98`, `_workspace` | git grep | `grep -E` for links into `.workspace/`, `_workspace/`, retired Stage 03/90 paths and scratch locations, and for `docs/03.specs/NNNN-` text | 1 | PASS | no match for the 15 retired package paths or a temporary link; `main` `f51e241e8` has 336 retired-path lines; the illustrations and synthetic fixtures stay | true | E12 |
 | E24 | AC-0082 | W81 | automated | Changed files | metadata, markdownlint, json, ruff | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `markdownlint-cli2` on the changed Markdown; `python3 -m json.tool` on `plan.json` and `final-readiness.json`; `ruff check` and `ruff format --check` on the changed Python | 0 | PASS | recorded at commit | true | - |
 | E25 | AC-0082 | W81 | automated | `fix/b8-p17-readiness` at `649499ec8` with this Task complete | unittest | `python -m unittest discover -s tests/lib/document_governance -t .` | 0 | PASS | 1259 tests, 0 failures, 0 errors | true | E15 |
+| E26 | AC-0082 | W81 | automated | `fix/b8-retire-research-pack`: `references.py`, `operations_catalog.py` and their tests | unittest; each RED run uses the `main` module | `python -m unittest tests.lib.document_governance.test_references tests.lib.document_governance.test_operations_catalog tests.lib.document_governance.metadata.test_reference tests.lib.document_governance.test_links tests.lib.document_governance.test_registry` | 0 | PASS | 534 tests; RED on `main`: package removal errors with `OperationsAuthorityError` and a missing inventory gives `file-unreadable` | true | - |
+| E27 | AC-0082 | W81 | automated | `fix/b8-retire-research-pack` | unittest | `python -m unittest discover -s tests/lib/document_governance -t .` | 0 | PASS | 1246 tests, 0 failures, 0 errors | true | - |
+| E28 | AC-0082 | W81 | automated | `fix/b8-retire-research-pack` | repository validators, ruff, markdownlint | `check-operations-catalog.py`; `check-document-metadata.py --mode check-active`; `check-document-links.py --mode all`, `--mode direction`, `--mode alignment`; `check-document-corpus-lifecycle.py`; `check-agent-governance-contract.py`; `provider_surface_renderer.py --check`; `check-script-manifest.py`; `ruff check`; `markdownlint-cli2` | 0 | PASS | every check exit 0; links report PENDING_DISPOSITION only | true | - |
+| E29 | AC-0082 | W81 | observation | B8 round-3 candidate `d9d80713d` | rehearsal helper `b8-namespace.py`, read-only | `python3 b8-namespace.py .` | 0 | PASS | item1_namespace PASS, no problems; `docs/03.specs` holds only its README | true | - |
+| E30 | AC-0082 | W81 | automated | B8 round-3 parentless root `c8d76fe` | metadata validator with the item 1 fix | `check-document-metadata.py --mode check-active`; `--mode check-contracts --history-scope full` | 0 | PASS | check-active 0 violations; check-contracts 0 violations | true | E19 |
+| E31 | AC-0082 | W81 | observation | Copy of root `c8d76fe` with research `high_water` 97 and `reserved_history` 1-97 | metadata validator | `check-document-metadata.py --mode check-active`; `--mode check-contracts --history-scope full` | 0 | PASS | check-active exit 0; check-contracts 0 violations; no keep-option cost remains | true | E20 |
+| E32 | AC-0082 | W81 | automated | B8 round-3 candidate `d9d80713d` and root `c8d76fe` | document links | `check-document-links.py --mode all`; `--mode direction` | 0 | PASS | 0 failures on both | true | - |
+| E33 | AC-0082 | W81 | observation | B8 round-3 candidate `d9d80713d` and root `c8d76fe`: durable files outside `docs/02`, `docs/03`, `docs/90`, `docs/98`, `_workspace` | git grep | `grep -E` for links into `.workspace/`, `_workspace/`, retired Stage 03/90 paths and scratch locations, and for `docs/03.specs/NNNN-` text | 1 | PASS | no match on either tree | true | - |
+| E34 | AC-0082 | W81 | observation | B8 round-3 candidate `d9d80713d` on its own lineage | metadata validator | `check-document-metadata.py --mode check-contracts --history-scope full` | 1 | FAIL | 22 findings, all `identity-history-regression` or `identity-history-space-missing` against the pre-rebase parent; absent on the parentless root (E30) | false | - |
+| E35 | AC-0082 | W81 | automated | Changed files | metadata, markdownlint, json | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `markdownlint-cli2` on this Task; `python3 -m json.tool` on `plan.json` and `final-readiness.json` | 0 | PASS | recorded at commit | true | - |
 
 ##### Resolution Links
 
@@ -222,7 +249,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0082 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25 | #remaining-conditions | - | @buenhyden | - |
+| AC-0082 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -240,11 +267,7 @@ P17_READY is false. Each blocker below names its owner and resume condition:
 - **B5 Owner acceptance of AC-0067 to AC-0081:** the owner accepts each criterion in its Task. Owner: `@buenhyden`.
 - **B6 Review H1, canonical store-generation rotation (E05 FAIL):** resolved — the canonical-rotation tool and procedure merged in PR #1703 (`main` `138de3249`), with implementation, review rounds and the live-copy rehearsal recorded in [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E47-E62.
 - **B7 Claude repository-hook refusal:** resolved — TSK-0065 E09 records the repository dispatcher refusing an out-of-brief native subagent `Edit` (PASS).
-- **B8 Section 6 rehearsal items (E04; round 2 E14-E25):** items 2, 3 and 4 pass in round 2 (E18, E21-E23). Item 1 is still open:
-  - the owner decides on the protected research package `docs/90.references/01.research/0002-agentic-engineering-research-pack`. Either keep it through P17, with its index row, the research `high_water` of at least 2 and its 16 links into retired paths delinked, or move its preserved content and the service inventory to a durable owner and retire the two readers in `references.py` and `operations_catalog.py` (E19, E20);
-  - the P17 steps in `plan.json`: the `type` and frontmatter hand-over, the legacy architecture binding removal, `artifact_id` for 17 documents, the escaped-pattern and guarded id rewrites, and the reference rewrites. `check-contracts --history-scope full` runs on the new root.
-
-  Then rerun the round-2 rehearsal. Owner: `@buenhyden` for the decision, then the agent.
+- **B8 Section 6 rehearsal items (E04; round 2 E14-E25; round 3 E26-E35):** resolved. The owner chose option B on 2026-12-15, and items 1-4 pass on the round-3 candidate and its parentless root (E29-E33). P17 applies the steps in `plan.json` `renumbering.p17_steps_added_by_b8` and `p17_reference_rewrites`, including the AD-0031 m0021 delink.
 
 When the candidate moves, update only the affected evidence and judge P17_READY again.
 
