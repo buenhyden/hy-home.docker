@@ -20,7 +20,7 @@
       },
       "images": [
         "traefik:v3.7.13@sha256:f86a2cab1b5c649070c49f883c743dd32d8485a56e3368c5f93b9e91f1e91259",
-        "traefik:v3.8.0@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17"
+        "traefik:v3.8.2@sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267"
       ],
       "compose_files": [
         "infra/01-gateway/traefik/compose.window-ca.override.yml",
@@ -36,7 +36,7 @@
         {
           "compose_file": "infra/01-gateway/traefik/docker-compose.yml",
           "images": [
-            "traefik:v3.8.0@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17"
+            "traefik:v3.8.2@sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267"
           ]
         }
       ]
@@ -321,7 +321,7 @@
         "hy/tempo": "local-custom"
       },
       "images": [
-        "hy/tempo:3.1.1-seaweedfs"
+        "hy/tempo:3.1.2-seaweedfs"
       ],
       "compose_files": [
         "infra/06-observability/docker-compose.yml"
@@ -330,7 +330,7 @@
         {
           "compose_file": "infra/06-observability/docker-compose.yml",
           "images": [
-            "hy/tempo:3.1.1-seaweedfs"
+            "hy/tempo:3.1.2-seaweedfs"
           ]
         }
       ]
@@ -439,7 +439,7 @@
         "amir20/dozzle": "external"
       },
       "images": [
-        "amir20/dozzle:v11.6.0@sha256:1c9b6b9f6b020482ad79059733b78105dd4e66e349fe451e00e140e20462fc8c"
+        "amir20/dozzle:v11.6.2@sha256:eb26b30adc2284e7b1a0ba2aeda78b1665c5271942c4b00c9d68e5a313ea4ac9"
       ],
       "compose_files": [
         "infra/06-observability/dozzle/docker-compose.yml"
@@ -448,7 +448,7 @@
         {
           "compose_file": "infra/06-observability/dozzle/docker-compose.yml",
           "images": [
-            "amir20/dozzle:v11.6.0@sha256:1c9b6b9f6b020482ad79059733b78105dd4e66e349fe451e00e140e20462fc8c"
+            "amir20/dozzle:v11.6.2@sha256:eb26b30adc2284e7b1a0ba2aeda78b1665c5271942c4b00c9d68e5a313ea4ac9"
           ]
         }
       ]
@@ -1379,7 +1379,7 @@
         "python": "external"
       },
       "images": [
-        "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd"
+        "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568"
       ],
       "compose_files": [
         "infra/08-ai/crawl4ai/docker-compose.yml",
@@ -1391,25 +1391,25 @@
         {
           "compose_file": "infra/08-ai/crawl4ai/docker-compose.yml",
           "images": [
-            "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd"
+            "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568"
           ]
         },
         {
           "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
           "images": [
-            "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd"
+            "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568"
           ]
         },
         {
           "compose_file": "infra/08-ai/searxng/docker-compose.yml",
           "images": [
-            "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd"
+            "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568"
           ]
         },
         {
           "compose_file": "infra/09-platform-ops/restic/docker-compose.yml",
           "images": [
-            "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd"
+            "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568"
           ]
         }
       ]
@@ -1445,7 +1445,7 @@
       },
       "images": [
         "amazon/aws-cli:2.37.12@sha256:ce44b800602264c12298bbf3399055a4cefdb9ed4a098abe564afe26e7071bce",
-        "amazon/aws-cli:2.42.7@sha256:ada60c30ec4b9883051944b5bdc75a4cf3f7efd848b5e106a70bb4bdef373aa0"
+        "amazon/aws-cli:2.43.7@sha256:7c55c4b0a46756763006bc78766dcbcbb30f1642f26a5ec73b31af255bff12bd"
       ],
       "compose_files": [
         "infra/04-data/seaweedfs/docker-compose.yml",
@@ -1455,7 +1455,7 @@
         {
           "compose_file": "infra/04-data/seaweedfs/docker-compose.yml",
           "images": [
-            "amazon/aws-cli:2.42.7@sha256:ada60c30ec4b9883051944b5bdc75a4cf3f7efd848b5e106a70bb4bdef373aa0"
+            "amazon/aws-cli:2.43.7@sha256:7c55c4b0a46756763006bc78766dcbcbb30f1642f26a5ec73b31af255bff12bd"
           ]
         },
         {

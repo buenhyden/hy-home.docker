@@ -62222,7 +62222,7 @@
         "reviewed_subject": {
           "declaration": "hy/tempo:3.1.1-seaweedfs",
           "source_input_sha256": "9c0e2e2a44b5c56d3be7ea3e73f3da34d10cd163e47571245848c9f6899f7eba",
-          "assessment_version": "3.1.1",
+          "assessment_version": "3.1.2",
           "version_binding_note": "Use this named component/source binding, not an unrelated candidate or base-image receipt; runtime contents were not newly inspected."
         },
         "security_applicability": "NOT_AFFECTED",
@@ -80430,6 +80430,221 @@
           "checked_at": "2026-12-06T03:30:00+00:00",
           "decision": "not-affected",
           "current_declared": "n8nio/n8n-sandbox-service-runner-dind:1.17.0@sha256:529655d68d9adc072d12c3b0d45ed5b171af515f49a6400d8cfbb9ca4872c8ed"
+        }
+      }
+    }
+  },
+  "sec01_fresh_review_20261216_owner_exception": {
+    "task": "SPEC-0276-TSK-0042",
+    "reviewed_at": "2026-12-16T09:30:00+00:00",
+    "collected_at": "2026-12-16T09:30:00+00:00",
+    "meaning": "Official release and advisory lookups for traefik 3.8.2, dozzle 11.6.2, tempo 3.1.2, aws-cli 2.43.7 and python 3.15.3-alpine, adopted before their 168-hour wait by the owner's direct exception of 2026-12-16 (not a POL-0086-R61 security exception), queried from the GitHub releases, the repository security advisories, python.org and Docker Hub. Registry digests are the verified index digests; signatures, SBOMs, scans and runtime compatibility are not covered.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "backup-sqlite-export": {
+        "component": "python",
+        "current_version": "3.15.3",
+        "latest_version": "3.15.3",
+        "latest_published_at": "2026-12-08T15:34:24Z",
+        "release_url": "https://www.python.org/api/v2/downloads/release/1175/",
+        "advisory_sources": [
+          "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
+          "https://www.python.org/api/v2/downloads/release/?is_published=true"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception, SPEC-0276 TSK-0042): target 3.15.3 (python.org release 2026-12-08T15:34:24Z; Docker Hub index sha256:ea999940db7b... pushed 2026-12-14T17:08:14Z, a riscv64-only rebuild of the 2026-12-11 index sha256:f45f653bdb4f...; release-age gate WAIT until 2026-12-18T23:52:45Z). The cpython repository has no published security advisory (re-queried 2026-12-16) and 3.15.3 is the latest 3.15 release.",
+        "previous_row_fields": {
+          "target_version": "3.15.2",
+          "latest_version": "3.15.2",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
+          "decision": "not-affected"
+        }
+      },
+      "crawl4ai-egress": {
+        "component": "python",
+        "current_version": "3.15.3",
+        "latest_version": "3.15.3",
+        "latest_published_at": "2026-12-08T15:34:24Z",
+        "release_url": "https://www.python.org/api/v2/downloads/release/1175/",
+        "advisory_sources": [
+          "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
+          "https://www.python.org/api/v2/downloads/release/?is_published=true"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception, SPEC-0276 TSK-0042): target 3.15.3 (python.org release 2026-12-08T15:34:24Z; Docker Hub index sha256:ea999940db7b... pushed 2026-12-14T17:08:14Z, a riscv64-only rebuild of the 2026-12-11 index sha256:f45f653bdb4f...; release-age gate WAIT until 2026-12-18T23:52:45Z). The cpython repository has no published security advisory (re-queried 2026-12-16) and 3.15.3 is the latest 3.15 release.",
+        "previous_row_fields": {
+          "target_version": "3.15.2",
+          "latest_version": "3.15.2",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
+          "decision": "not-affected"
+        }
+      },
+      "crawl4ai-gate": {
+        "component": "python",
+        "current_version": "3.15.3",
+        "latest_version": "3.15.3",
+        "latest_published_at": "2026-12-08T15:34:24Z",
+        "release_url": "https://www.python.org/api/v2/downloads/release/1175/",
+        "advisory_sources": [
+          "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
+          "https://www.python.org/api/v2/downloads/release/?is_published=true"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception, SPEC-0276 TSK-0042): target 3.15.3 (python.org release 2026-12-08T15:34:24Z; Docker Hub index sha256:ea999940db7b... pushed 2026-12-14T17:08:14Z, a riscv64-only rebuild of the 2026-12-11 index sha256:f45f653bdb4f...; release-age gate WAIT until 2026-12-18T23:52:45Z). The cpython repository has no published security advisory (re-queried 2026-12-16) and 3.15.3 is the latest 3.15 release.",
+        "previous_row_fields": {
+          "target_version": "3.15.2",
+          "latest_version": "3.15.2",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
+          "decision": "not-affected"
+        }
+      },
+      "firecrawl-egress": {
+        "component": "python",
+        "current_version": "3.15.3",
+        "latest_version": "3.15.3",
+        "latest_published_at": "2026-12-08T15:34:24Z",
+        "release_url": "https://www.python.org/api/v2/downloads/release/1175/",
+        "advisory_sources": [
+          "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
+          "https://www.python.org/api/v2/downloads/release/?is_published=true"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception, SPEC-0276 TSK-0042): target 3.15.3 (python.org release 2026-12-08T15:34:24Z; Docker Hub index sha256:ea999940db7b... pushed 2026-12-14T17:08:14Z, a riscv64-only rebuild of the 2026-12-11 index sha256:f45f653bdb4f...; release-age gate WAIT until 2026-12-18T23:52:45Z). The cpython repository has no published security advisory (re-queried 2026-12-16) and 3.15.3 is the latest 3.15 release.",
+        "previous_row_fields": {
+          "target_version": "3.15.2",
+          "latest_version": "3.15.2",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
+          "decision": "not-affected"
+        }
+      },
+      "firecrawl-metrics-proxy": {
+        "component": "python",
+        "current_version": "3.15.3",
+        "latest_version": "3.15.3",
+        "latest_published_at": "2026-12-08T15:34:24Z",
+        "release_url": "https://www.python.org/api/v2/downloads/release/1175/",
+        "advisory_sources": [
+          "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
+          "https://www.python.org/api/v2/downloads/release/?is_published=true"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception, SPEC-0276 TSK-0042): target 3.15.3 (python.org release 2026-12-08T15:34:24Z; Docker Hub index sha256:ea999940db7b... pushed 2026-12-14T17:08:14Z, a riscv64-only rebuild of the 2026-12-11 index sha256:f45f653bdb4f...; release-age gate WAIT until 2026-12-18T23:52:45Z). The cpython repository has no published security advisory (re-queried 2026-12-16) and 3.15.3 is the latest 3.15 release.",
+        "previous_row_fields": {
+          "target_version": "3.15.2",
+          "latest_version": "3.15.2",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
+          "decision": "not-affected"
+        }
+      },
+      "searxng-gate": {
+        "component": "python",
+        "current_version": "3.15.3",
+        "latest_version": "3.15.3",
+        "latest_published_at": "2026-12-08T15:34:24Z",
+        "release_url": "https://www.python.org/api/v2/downloads/release/1175/",
+        "advisory_sources": [
+          "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
+          "https://www.python.org/api/v2/downloads/release/?is_published=true"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception, SPEC-0276 TSK-0042): target 3.15.3 (python.org release 2026-12-08T15:34:24Z; Docker Hub index sha256:ea999940db7b... pushed 2026-12-14T17:08:14Z, a riscv64-only rebuild of the 2026-12-11 index sha256:f45f653bdb4f...; release-age gate WAIT until 2026-12-18T23:52:45Z). The cpython repository has no published security advisory (re-queried 2026-12-16) and 3.15.3 is the latest 3.15 release.",
+        "previous_row_fields": {
+          "target_version": "3.15.2",
+          "latest_version": "3.15.2",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
+          "decision": "not-affected"
+        }
+      },
+      "dozzle": {
+        "component": "dozzle",
+        "current_version": "11.6.2",
+        "latest_version": "11.6.3",
+        "latest_published_at": "2026-12-14T18:39:53Z",
+        "release_url": "https://github.com/amir20/dozzle/releases/tag/v11.6.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/amir20/dozzle/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception, SPEC-0276 TSK-0042): target 11.6.2 (v11.6.2, 2026-12-11T00:30:09Z; gate WAIT until 2026-12-18T00:28:20Z); none of 15 published repository advisories covers 11.6.2 (latest affected range ends at 11.5.0, re-queried 2026-12-16). v11.6.3 (2026-12-14T18:39:53Z) is newer and not selected.",
+        "previous_row_fields": {
+          "target_version": "11.6.0",
+          "latest_version": "11.6.1",
+          "checked_at": "2026-12-06T05:30:00+00:00",
+          "current_declared": "amir20/dozzle:v11.6.0@sha256:1c9b6b9f6b020482ad79059733b78105dd4e66e349fe451e00e140e20462fc8c",
+          "decision": "not-affected"
+        }
+      },
+      "seaweedfs-buckets": {
+        "component": "aws-cli",
+        "current_version": "2.43.7",
+        "latest_version": "2.44.1",
+        "latest_published_at": "2026-12-15T19:41:36Z",
+        "release_url": "https://hub.docker.com/v2/repositories/amazon/aws-cli/tags/2.43.7",
+        "advisory_sources": [
+          "https://api.github.com/repos/aws/aws-cli/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception, SPEC-0276 TSK-0042): target 2.43.7 (Docker Hub push 2026-12-10T19:41:00Z; gate WAIT until 2026-12-17T19:12:33Z); none of 4 published repository advisories covers 2.43.7 (the newest, GHSA-47cw-3xjw-5wgj of 2026-12-15, covers >= 2.36.0 < 2.39.1; re-queried 2026-12-16). 2.44.0 and 2.44.1 are newer and not selected.",
+        "previous_row_fields": {
+          "target_version": "2.42.7",
+          "latest_version": "2.42.7",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "amazon/aws-cli:2.42.7@sha256:ada60c30ec4b9883051944b5bdc75a4cf3f7efd848b5e106a70bb4bdef373aa0",
+          "decision": "not-affected"
+        }
+      },
+      "tempo": {
+        "component": "tempo",
+        "current_version": "3.1.2",
+        "latest_version": "3.1.2",
+        "latest_published_at": "2026-12-10T12:14:14Z",
+        "release_url": "https://github.com/grafana/tempo/releases/tag/v3.1.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/grafana/tempo/security-advisories?per_page=100&state=published"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception, SPEC-0276 TSK-0042): Dockerfile upstream stage grafana/tempo 3.1.2 (v3.1.2, 2026-12-10T12:14:14Z, index sha256:9864b014568a...; gate WAIT until 2026-12-17T12:05:12Z), local tag hy/tempo:3.1.2-seaweedfs. Its release notes list dependency security fixes (brotli, go-jose, compress, otel, x/crypto, x/net, Go 1.27.4); the one published repository advisory (GHSA-fx6q-qhch-hxgp, apk-tools) does not cover it (re-queried 2026-12-16).",
+        "previous_row_fields": {
+          "target_version": "3.1.1",
+          "latest_version": "3.1.1",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "hy/tempo:3.1.1-seaweedfs",
+          "decision": "not-affected"
+        }
+      },
+      "traefik": {
+        "component": "traefik",
+        "current_version": "3.8.2",
+        "latest_version": "3.8.2",
+        "latest_published_at": "2026-12-10T17:54:55Z",
+        "release_url": "https://github.com/traefik/traefik/releases/tag/v3.8.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/traefik/traefik/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception, SPEC-0276 TSK-0042): target 3.8.2 (v3.8.2, 2026-12-10T17:54:55Z; gate WAIT until 2026-12-17T19:43:54Z). The previous 3.8.0 is in the affected range of four high advisories published 2026-12-09/11 (GHSA-h422-c34x-hh7w, GHSA-m3gr-xf9r-m4pm, GHSA-mr26-95m4-7g93, GHSA-wggr-xpvg-397w, patched in 3.8.1); none of 102 published repository advisories covers 3.8.2 (re-queried 2026-12-16).",
+        "previous_row_fields": {
+          "target_version": "3.8.0",
+          "latest_version": "3.8.0",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "traefik:v3.8.0@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17",
+          "decision": "not-affected"
         }
       }
     }
