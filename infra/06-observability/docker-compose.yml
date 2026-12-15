@@ -214,7 +214,7 @@ services:
     build:
       context: ./tempo
       dockerfile: Dockerfile
-    image: hy/tempo:3.1.1-seaweedfs
+    image: hy/tempo:3.1.2-seaweedfs
     container_name: tempo
     hostname: tempo
     group_add:
