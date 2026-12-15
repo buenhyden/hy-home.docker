@@ -1,6 +1,6 @@
 ---
 title: "A11 Product Task for Package 6.1.0"
-version: "0.2.0"
+version: "0.2.1"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -130,7 +130,7 @@ P17 rebinding procedure (after A12/A13 accept and the R2 removal is recorded): (
 | E07 | AC-0080 | W79 | observation | R2 repository | owner, RUN-0021 8.5.1 | `memory-export-targets`, `memory-export-rewrite`, `memory-export-targets`, `check` | - | NOT_RUN | Owner run pending; P17 blocked until done | true | - |
 | E08 | AC-0080 | W79 | review | Own-lineage consumers | read-only inventory | `git cat-file`, source reads | 0 | PASS | table above; no LFS, no submodule, one tag | true | - |
 | E09 | AC-0080 | W79 | review | Docker Wiki obligation | owner decision Q11 | - | - | NOT_RUN | `NOT_SELECTED`: not run by decision | false | - |
-| E10 | AC-0080 | W79 | observation | This change's PR | GitHub Actions | hosted candidate checks | - | NOT_RUN | Observed only once the PR runs | true | - |
+| E10 | AC-0080 | W79 | observation | PR #1697 final head `ac3a535b6` | GitHub Actions | hosted candidate checks | 0 | PASS | `candidate-routing`, `candidate-core`, `candidate-documents`, `candidate-quality` passed after the backup-gate test fix; merged as `70dec9082` | true | - |
 | E11 | AC-0080 | W79 | automated | Review counterexample tests on `7d9fb49e5` | unittest, stub restic with `original` on every copied snapshot | `tests.validation.test_restic_offsite_cap` | 1 | FAIL | RED: 6 tests, 9 failures with subtests: a snapshot named by another's `original` was listed as `forget`; short, empty, upper-case and unknown `find` IDs were accepted; a `forget` call was made; the success line was `memory-export: none left` | true | - |
 | E12 | AC-0080 | W79 | automated | Review fix on `feat/a11-product` | unittest, stub restic | `tests.validation.test_restic_offsite_cap` | 0 | PASS | GREEN: 19 tests, 5 opt-in Docker rehearsals skipped: every referencing snapshot is a `rewrite` target, exact-ID match, failed or invalid `snapshots`/`find` and malformed IDs refuse with no write, a failed rewrite never reaches prune, no `forget` call, a remaining reference exits 65, exact success line; `test_restic_offsite_artifact` also OK | true | E11 |
 

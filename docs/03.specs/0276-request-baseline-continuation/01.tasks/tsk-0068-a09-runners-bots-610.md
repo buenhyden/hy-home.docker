@@ -1,6 +1,6 @@
 ---
 title: "A09 Runners and Bots Task for Package 6.1.0"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -105,7 +105,7 @@ No workflow uses `pull_request_target` or `workflow_run`, so no untrusted PR get
 | E10 | AC-0078 | W77 | automated | JSON inputs | python json | parse `renovate.json5` and `release-age-policy.json` | 0 | PASS | both parse | true | - |
 | E11 | AC-0078 | W77 | observation | PRs #1492, #1495, #1496, #1683-#1685 | gh read-only | `gh pr view`, `gh pr list --state open` | 0 | PASS | three merged and applied under TSK-0042; three open, all authored as the owner | true | - |
 | E12 | AC-0078 | W77 | review | `.github/workflows/*.yml` | YAML read | trigger, permission, runner and concurrency table above | 0 | PASS | no privileged trigger; no workflow change | true | - |
-| E13 | AC-0078 | W77 | observation | This branch's PR | GitHub Actions | hosted `candidate-quality` | - | NOT_RUN | observed only once the PR runs | true | - |
+| E13 | AC-0078 | W77 | observation | PR #1696 final head `64dbec74a` | GitHub Actions | hosted `candidate-routing`, `candidate-core`, `candidate-documents`, `candidate-quality` | 0 | PASS | All required checks passed; merged as `0f48fc4c4` | true | - |
 
 ##### Resolution Links
 
