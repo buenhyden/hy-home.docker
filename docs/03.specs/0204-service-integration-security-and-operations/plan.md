@@ -1,6 +1,6 @@
 ---
 title: "Service Integration, Security, and Operations Plan"
-version: "2.14.0"
+version: "2.15.0"
 type: "sdlc/plan"
 status: "approved"
 owner: "@buenhyden"
@@ -225,6 +225,7 @@ The order between work units is the Dependencies column of the Work Breakdown ta
 | W93 | 33 | Map `/admins` to Grafana Server Admin, drop the unsupported key, record the Git Sync decision; recreate grafana after merge and update the plugins | W92 | TSK-0032 | Service contract test, Compose validation, live is_admin and plugin update readback |
 | W94 | 34 | Add the local SearXNG dashboard and the Docker service logs dashboard | W93 | TSK-0033 | Dashboard contract tests, live query check, Grafana load |
 | W95 | 35 | Bind Kafbat UI, Mailpit and n8n worker metrics listeners on consumer-only networks, scrape them and add their dashboards; recreate the services and Prometheus after merge | W94 | TSK-0034 | Listener and scrape contract tests, Compose validation, interface policy, live scrape and Grafana readback |
+| W96 | 2, 5, 10, 16, 17, 18, 20, 21 | Record the decision for criteria whose only assigned Tasks were cancelled (on 2026-12-02, and TSK-0014 with its frozen tables on 2026-12-15), so each closes as not-required with that cancellation as rationale | None | TSK-0005 | Criterion Decisions in [TSK-0005](01.tasks/tsk-0005-cross-tier-contracts-second-round.md); owner decision 2026-12-15 |
 
 ###### P10 staged admission and acceptance ownership
 <!-- core-payload-level:4 -->
@@ -356,6 +357,12 @@ criterion20 open. The P06-only owning-Spec PR requires integrated dependencies,
 current-head registered checks and independent code/security/IaC/docs review;
 do not push unrelated unpublished main commits as a P06 change. Task0014
 records each downstream contract and exact final SHA.
+
+2026-12-15: W46 to W55 are cancelled with
+[TSK-0014](01.tasks/tsk-0014-p06-openbao-consumer-migration.md). The owner
+cutovers recorded in SPEC-0212 TSK-0116 replaced this lane plan, further
+consumer expansion is a POL-0085-R82 permission run through RUN-0106, and
+criterion 20 is not-required.
 
 ###### P05 parallel preparation and single SQL owner
 <!-- core-payload-level:4 -->

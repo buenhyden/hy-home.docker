@@ -1,10 +1,10 @@
 ---
 title: "Cross-tier Contracts Second Round Task"
-version: "0.7.0"
+version: "0.8.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
-updated: "2026-12-02"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0005"
 parent_ids:
@@ -1683,6 +1683,45 @@ the owner's decision in chat on 2026-12-02.
 | 14 | pending | - | - |
 ```
 
+The preserved `14 | pending` row above is superseded by the current table
+below, where the owner accepted criterion 14 on 2026-12-02; the preserved
+block keeps its original text.
+
+#### Owner decision 2026-12-15
+
+Source: user
+
+In chat on 2026-12-15 the owner, @buenhyden, directed that Stage 03 records
+whose direction no longer matches the current work are retired and that the
+records lagging finished work are closed. On that basis this Task records the
+remaining decisions:
+
+- Criteria 1 and 3 are accepted on their PASS rows here (W8 and W11); the
+  other Tasks that hold them are cancelled, and TSK-0006 holds a PASS for
+  criterion 1 on W19.
+- Criterion 4 is not-required. This Task proved its share (W10, W16 and W17
+  PASS); the shares of TSK-0001 and TSK-0011 were withdrawn when those Tasks
+  were cancelled on 2026-12-02, and the OpenBao listener share on W20 has no
+  criterion 4 PASS and stays under criterion 11 in TSK-0006.
+- Criterion 8 is not-required. This Task proved its validation share (W12,
+  W18 and W30 PASS); the shares of the P-series Tasks were withdrawn with
+  their cancellation (TSK-0001, TSK-0010 to TSK-0012 and TSK-0015 to
+  TSK-0016 on 2026-12-02, TSK-0014 on 2026-12-15), and the W22 delivery share
+  stays under criterion 11 in TSK-0006.
+- Criteria 2, 5, 10, 16, 17, 18 and 21 were held only by Tasks cancelled on
+  2026-12-02, whose frozen rows stayed pending. The Plan assigns them to this
+  Task as W96, and each is not-required for the cancellation reason recorded
+  in the Task that held it.
+- Criterion 20 is not-required. TSK-0014, cancelled on 2026-12-15, held it;
+  its P06 lane plan was replaced by the owner cutovers recorded in SPEC-0212
+  TSK-0116, further expansion is a POL-0085-R82 permission run through
+  RUN-0106, and its legacy tables are frozen, so W96 brings the decision here.
+
+The broader items under Remaining Conditions below stay with the durable
+owners named there; none is a condition of these criteria. This Task stays
+in-progress: criterion 9, accepted in generation 5, has no PASS row on W8, W12
+or W18, so completion needs a review row for those pairs first.
+
 ### Blockers and Decisions
 
 None: nothing was recorded here before this Task moved to the common form.
@@ -1725,7 +1764,19 @@ None: nothing was recorded here before this Task moved to the common form.
 | 6 | accepted | Residue and mail, CDC rehearsal | Generation 5 row acceptance | @buenhyden |
 | 7 | accepted | Dev-valkey snapshot and replay, OpenBao snapshot, Open WebUI key | Generation 5 row acceptance | @buenhyden |
 | 9 | accepted | Dev-valkey snapshot and replay, Secret file matrix, OpenBao snapshot, Open WebUI key, SonarQube secret | Generation 5 row acceptance | @buenhyden |
+| 1 | accepted | Ledger rows, Owner map and HOME observations | The owner, @buenhyden, accepted on 2026-12-15 on the W8 PASS rows (#owner-decision-2026-12-15) | @buenhyden |
+| 2 | not-required | - | Held only by TSK-0001 and TSK-0017, cancelled on 2026-12-02 (n8n 2.43.6 candidate superseded; main runs the POL-0086 release); owner decision 2026-12-15 (#owner-decision-2026-12-15) | @buenhyden |
+| 3 | accepted | Residue and mail | The owner, @buenhyden, accepted on 2026-12-15 on the W11 PASS row (#owner-decision-2026-12-15) | @buenhyden |
+| 4 | not-required | Secret file matrix, Gateway machine path, SonarQube secret | This Task's share passed; the TSK-0001 and TSK-0011 shares were withdrawn on 2026-12-02 and the W20 share stays under criterion 11 in TSK-0006; owner decision 2026-12-15 (#owner-decision-2026-12-15) | @buenhyden |
+| 5 | not-required | - | Held only by TSK-0001, cancelled on 2026-12-02 (work carried forward by later accepted owners); owner decision 2026-12-15 (#owner-decision-2026-12-15) | @buenhyden |
+| 8 | not-required | Validation, Third-round validation, SMTP delivery and handoff | This Task's validation share passed; the P-series shares were withdrawn with their cancellation and the W22 share stays under criterion 11 in TSK-0006; owner decision 2026-12-15 (#owner-decision-2026-12-15) | @buenhyden |
+| 10 | not-required | - | Held only by TSK-0016, cancelled on 2026-12-02 (work carried forward by later accepted owners); owner decision 2026-12-15 (#owner-decision-2026-12-15) | @buenhyden |
 | 14 | accepted | SMTP01 baseline and RED, SMTP source and wrapper, Catalog and guarded retirement, Native SMTP boundary, SMTP delivery and handoff | The owner, @buenhyden, accepted this criterion in chat on 2026-12-02; the reported duplicate SMTP retirement is settled by SPEC-0212 TSK-0045 criterion 80 (accepted 2026-11-10) | @buenhyden |
+| 16 | not-required | - | Held only by TSK-0010, cancelled on 2026-12-02 (work carried forward by the later accepted owners); owner decision 2026-12-15 (#owner-decision-2026-12-15) | @buenhyden |
+| 17 | not-required | - | Held only by TSK-0011, cancelled on 2026-12-02 (work carried forward by later accepted owners); owner decision 2026-12-15 (#owner-decision-2026-12-15) | @buenhyden |
+| 18 | not-required | - | Held only by TSK-0012 and TSK-0020, cancelled on 2026-12-02 (native publication recovery never unblocked; work carried forward by later accepted owners); owner decision 2026-12-15 (#owner-decision-2026-12-15) | @buenhyden |
+| 20 | not-required | - | Held only by TSK-0014, cancelled on 2026-12-15: the owner cutovers recorded in SPEC-0212 TSK-0116 replaced its P06 lane plan and further expansion is a POL-0085-R82 permission run through RUN-0106; owner decision 2026-12-15 (#owner-decision-2026-12-15) | @buenhyden |
+| 21 | not-required | - | Held only by TSK-0016, cancelled on 2026-12-02 (work carried forward by later accepted owners); owner decision 2026-12-15 (#owner-decision-2026-12-15) | @buenhyden |
 
 ### Remaining Conditions
 
@@ -1768,3 +1819,5 @@ None: nothing was recorded here before this Task moved to the common form.
 ### Next Owner
 
 None: nothing was recorded here before this Task moved to the common form.
+@buenhyden for the criterion 9 PASS on W8, W12 and W18 that completion needs;
+the items under Remaining Conditions stay with the owners named there.
