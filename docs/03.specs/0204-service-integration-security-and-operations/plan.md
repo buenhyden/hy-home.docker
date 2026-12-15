@@ -1,13 +1,13 @@
 ---
 title: "Service Integration, Security, and Operations Plan"
-version: "2.13.0"
+version: "2.14.0"
 type: "sdlc/plan"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-03"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0204-PLAN-0001"
 parent_ids:
@@ -690,7 +690,9 @@ TSK-0007 owns the material-retirement manifest contract, helper source and
 focused tests. SMTP01 owns canonical SMTP cutover and generator work; CLN01
 does not implement or merge either shared surface. `COMM-003` can enter the
 assessment lane only after SMTP01's merged delivery and recorded source and
-operational cutover evidence; its dependent PR is TBD. SMTP01 proof cannot
+operational cutover evidence. No dependent PR exists: TSK-0007 was cancelled
+on 2026-11-19 because criterion 12 is rejected and the Supabase SMTP duplicate
+no longer exists, so `COMM-003` never entered that lane. SMTP01 proof cannot
 populate CLN01 manifest truth automatically. CLN01 performs a fresh
 five-axis consumer assessment before a private apply. The operator checkout is
 `/home/hyunyoun/data/hy-home.docker`; host Docker observations still require a
