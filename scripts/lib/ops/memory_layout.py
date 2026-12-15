@@ -328,20 +328,45 @@ class Admitted(sqlite3.Connection):
             return
         words = sql.lstrip().split(None, 1)
         verb = words[0].upper() if words else ""
-        # Unsure: a comment can hide a COMMIT and a CTE can end in a write.
+        # Unsure: a comment can hide a COMMIT and a CTE can end in a write;
+        # releasing the outer savepoint commits too.
         unsure = verb.startswith(("--", "/*"))
         write = verb in _WRITES or verb == "WITH"
-        if verb in ("COMMIT", "END") or unsure or (write and not self.in_transaction):
+        commit = verb in ("COMMIT", "END", "RELEASE")
+        if commit or unsure or (write and not self.in_transaction):
             try:
                 _authorize(self.admission[0], "write", self.admission[1])
+                self._same_generation()
             except LayoutError:
                 if self.in_transaction:
                     super().execute("ROLLBACK")
                 raise
 
+    def _same_generation(self) -> None:
+        """The store itself still carries the admitted generation."""
+        generation = self.admission[1]
+        if generation is None:
+            return
+        try:
+            row = (
+                super()
+                .execute("SELECT value FROM store_meta WHERE key='generation'")
+                .fetchone()
+            )
+        except sqlite3.Error:
+            return  # a store without store_meta carries no generation
+        if row is not None and row[0] != str(generation):
+            raise LayoutError(
+                "STALE_GENERATION", f"the store is at generation {row[0]}"
+            )
+
     def execute(self, sql, parameters=(), /):
         self._guard(sql)
         return super().execute(sql, parameters)
+
+    def executescript(self, script, /):
+        self._guard("--")  # a script may write and commit: always rechecked
+        return super().executescript(script)
 
     def executemany(self, sql, parameters, /):
         self._guard(sql)

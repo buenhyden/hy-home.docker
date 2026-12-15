@@ -66,6 +66,27 @@ class CaptureTests(unittest.TestCase):
     def session(self, provider="claude", session="s1"):
         return capture.reconcile(self.directory, provider, session)[0]
 
+    def test_a_fence_at_commit_is_reported_not_masked_by_a_rollback(self):
+        # Review L-7: the guard already rolled back; the caller must not again.
+        from scripts.lib.ops import store_state
+
+        self.prompt("first")
+        real = capture._prune
+
+        def prune_then_fence(connection):
+            real(connection)
+            fenced = {
+                **store_state.new_identity(
+                    "ws", "1.0.0", "owner", "2026-12-15T00:00:00+00:00"
+                ),
+                "state": "fenced",
+            }
+            store_state.save(self.directory / "identity.json", fenced)
+
+        with mock.patch.object(capture, "_prune", prune_then_fence):
+            with self.assertRaises(memory_layout.LayoutError):
+                capture.prune(self.directory)
+
     def test_enqueue_is_private_idempotent_and_redacts_secrets(self):
         text = "deploy with token=abc123 and ghp_" + "a" * 36
         self.assertEqual(self.prompt(text), self.prompt(text))

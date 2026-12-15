@@ -345,10 +345,32 @@ class LayoutTests(unittest.TestCase):
         connection.execute("BEGIN")
         with self.assertRaises(layout.LayoutError):
             connection.execute("-- end\nCOMMIT")
+        # Review L-6: a script and the release of the outer savepoint commit too.
+        with self.assertRaises(layout.LayoutError):
+            connection.executescript("UPDATE ingest SET seq = seq + 1;")
+        connection.execute("SAVEPOINT s")
+        connection.execute("UPDATE ingest SET seq = seq + 1")
+        with self.assertRaises(layout.LayoutError):
+            connection.execute("RELEASE s")
+        self.assertFalse(connection.in_transaction)
         connection.close()
         source = sqlite3.connect(self.legacy / "capture.sqlite3")
         self.assertEqual(0, source.execute("SELECT seq FROM ingest").fetchone()[0])
         source.close()
+
+    def test_a_commit_into_a_store_of_another_generation_is_refused(self) -> None:
+        # Review L-6: the commit compares the store's own generation as well.
+        self.publish(identity("active"))
+        store = self.root / "sessions.sqlite3"
+        stamp(store, "session-capture", generation=2)
+        connection = layout.connect(store, self.root, 1, isolation_level=None)
+        connection.execute("BEGIN IMMEDIATE")
+        connection.execute("INSERT INTO store_meta VALUES ('probe', 'x')")
+        with self.assertRaises(layout.LayoutError) as stale:
+            connection.execute("COMMIT")
+        self.assertEqual("STALE_GENERATION", stale.exception.code)
+        self.assertFalse(connection.in_transaction)
+        connection.close()
 
     def test_a_fenced_capture_writer_creates_nothing(self) -> None:
         self.publish(identity("fenced"))
