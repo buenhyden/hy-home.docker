@@ -1,6 +1,6 @@
 ---
 title: "Validation Routing"
-version: "1.5.0"
+version: "1.6.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -211,7 +211,7 @@ None: this document states no exclusion.
 | VALIDATION-ROUTING-R150 | Compose readiness, sample-service supply-chain and local delivery lanes | Forbidden: running them on every commit or PR, or starting the full stack to produce readiness evidence | none | none |
 | VALIDATION-ROUTING-R151 | Observability and other tier hardening | Required: `leaf.infrastructure-hardening` runs `scripts/hardening/check-all-hardening.sh` over every tier in pull request, push and dispatch contexts; its PASS proves static configuration only | none | none |
 | VALIDATION-ROUTING-R152 | Every changed path is an `infra/` `docker-compose.yml` or a pin manifest in `public_gate.image_pin_route`, at least one Compose `image:` line changed, and every changed Compose line is an `image:` line | Required: keep the supply-chain, Compose static, hardening, tech-stack drift and `leaf.image-pin-regressions` leaves (which include the n8n ledger and build-input binding check) and omit only the route's optional bundles (Compose-baseline, wiki, execution-environment, repository-integrity); a manifest-only change, an added value not ending in `@sha256:` and 64 lowercase hex (digest removal, `:latest` or another floating tag), a value containing `$`, a removed and added image line not paired in the same hunk with the same indentation and repository, an added or initial file, or an old or new image value read by any other tracked file keeps the broad route, and `--explain` names the reason | `ci_gate_runner.py` `image_pin_change`; `ci_gate_contract.py` refuses a route omitting a required, aggregate or pin leaf; `test_ci_gate_plan`, `test_ci_gate_contract` | none |
-| VALIDATION-ROUTING-R153 | Local changed selection | Required: compare branch work with its merge-base with `origin/main`; a new parentless root beside `origin/main` compares its whole HEAD tree, a repository without `origin/main` keeps the working-tree view, and an unverifiable HEAD, ref or merge-base fails closed instead of reading as no change; `--explain` names the comparison base | `ci_gate_runner.py` `local_lineage`; `test_ci_gate_plan` | none |
+| VALIDATION-ROUTING-R153 | Local changed selection | Required: compare branch work with its merge-base with `origin/main`; a new parentless root beside `origin/main` compares its whole HEAD tree, a repository without `origin/main` keeps the working-tree view, and an unverifiable HEAD, ref or merge-base fails closed instead of reading as no change; `--explain` names the comparison base. The metadata check's implicit base reads an unrelated history's whole committed tree from the empty tree and names that base, and a push whose `before` a parentless HEAD cannot resolve is an initial push; with a parent an unresolvable `before` still fails closed | `ci_gate_runner.py` `local_lineage` and `_reset_root_push`; `metadata/lifecycle.py` `resolve_base_selection`; `test_ci_gate_plan`, `metadata/test_lifecycle` | none |
 
 ###### Execution Boundary
 <!-- core-payload-level:4 -->
