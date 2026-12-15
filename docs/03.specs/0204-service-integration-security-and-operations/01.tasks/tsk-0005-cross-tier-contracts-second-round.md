@@ -1,10 +1,10 @@
 ---
 title: "Cross-tier Contracts Second Round Task"
-version: "0.8.0"
+version: "0.9.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-12-15"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0005"
 parent_ids:
@@ -54,6 +54,7 @@ requires separately established exact operator facts and remains NOT_RUN.
 | --- | --- | --- | --- |
 | SPEC-0204-TSK-0005 | draft | ready | #inputs-and-authorization |
 | SPEC-0204-TSK-0005 | ready | in-progress | #coordinator-required-regression-registration |
+| SPEC-0204-TSK-0005 | in-progress | completed | #criterion-9-review-2026-12-16 |
 
 #### W8 Baseline, Owner Map and HOME Observations
 
@@ -1722,6 +1723,35 @@ owners named there; none is a condition of these criteria. This Task stays
 in-progress: criterion 9, accepted in generation 5, has no PASS row on W8, W12
 or W18, so completion needs a review row for those pairs first.
 
+#### Criterion 9 review 2026-12-16
+
+Criterion 9 asks the second round to close contracts 11 and 12 in source
+with tests that fail against the previous source, to record HOME
+observations for authentication, CDC, workflow and backup without changing
+HOME data, and to name each remaining gap with its owner action. The Plan
+gives W8, W12 and W18 a share of it; their PASS rows were recorded under
+other criteria, and a review on 2026-12-16 checked that each one covers its
+share:
+
+- W8: Owner map and HOME observations is the read-only HOME record the
+  criterion names. W8 Baseline, Owner Map and HOME Observations covers OIDC
+  and the browser/machine paths (authentication), CDC, n8n and Airflow
+  (workflow) and backup, read only on 2026-10-08, with no secret printed.
+- W12: Validation is the second-round gate on `c68df1daa`: the
+  changed-profile local gate over the branch diff ran the new regressions
+  of W9 and W10 (689 tests, four new) and exited 0, and pre-commit over the
+  range exited 0. W12 Validation and Handoff and the Remaining Conditions
+  name the remaining gaps with their owners.
+- W18: Third-round validation is the same gate for the third round on
+  `9bf20d195`: 911 tests across the selected leaves, including the W13,
+  W14 and W17 regressions and the two new rehearsal classes, exited 0.
+
+Criterion 9 keeps its generation 5 acceptance. With these rows every
+criterion/Work Unit pair the Plan assigns to this Task has a PASS or a
+not-required decision, so this Task is completed. The items under Remaining
+Conditions are not conditions of its criteria and stay with the owners named
+there.
+
 ### Blockers and Decisions
 
 None: nothing was recorded here before this Task moved to the common form.
@@ -1749,6 +1779,9 @@ None: nothing was recorded here before this Task moved to the common form.
 | Catalog and guarded retirement | 14 | W28 | Exact alias, lock/root identity, race regressions and independent approval | `3d0a8a1b07c1f2df29c0f04f88ba8fa815fbd1bf`; synthetic files | PASS | Current session ownership and interfaces | required | - |
 | Native SMTP boundary | 14 | W29 | Fresh six native plus four unit cases; exact image/platform and review | Fixture `794e314f`; digest-fixed synthetic inputs | PASS | Final native receipt | required | - |
 | SMTP delivery and handoff | 8, 14 | W30 | Reviewed local-main source delivery and explicit user acceptance of the delivered scope | Main `2773a20c1`; user clarification 2026-10-12 | PASS | User acceptance and LAB GoTrue exclusion | required | - |
+| Criterion 9 share of W8 | 9 | W8 | Review: criterion 9 coverage of an existing PASS row | Owner map and HOME observations; W8 Baseline, Owner Map and HOME Observations; reviewed 2026-12-16 at `b4bc47e22` | PASS | Read-only HOME observations of authentication, CDC, workflow and backup, no HOME data changed (#criterion-9-review-2026-12-16) | required | - |
+| Criterion 9 share of W12 | 9 | W12 | Review: criterion 9 coverage of an existing PASS row | Validation (`c68df1daa`); W12 Validation and Handoff; reviewed 2026-12-16 at `b4bc47e22` | PASS | Changed-profile gate with the W9 and W10 regressions exited 0 (689 tests, four new); remaining gaps named with owners (#criterion-9-review-2026-12-16) | required | - |
+| Criterion 9 share of W18 | 9 | W18 | Review: criterion 9 coverage of an existing PASS row | Third-round validation (`9bf20d195`); W18 Validation; reviewed 2026-12-16 at `b4bc47e22` | PASS | Third-round gate with the W13, W14 and W17 regressions exited 0 (911 tests) (#criterion-9-review-2026-12-16) | required | - |
 | Reported duplicate SMTP retirement | 14 | W30 | Assignee report of snapshot, restore, comparison and unlink; current canonical presence/duplicate absence independently observed only | Assignee commit `39ff7f915`; no independent restore receipt | NOT_RUN | Reported SMTP Duplicate Retirement — 2026-10-11 KST; not verified independently here (originally DEFER); settled by SPEC-0212 TSK-0045 criterion 80 | optional | - |
 
 ### Resolution Links
@@ -1819,5 +1852,5 @@ None: nothing was recorded here before this Task moved to the common form.
 ### Next Owner
 
 None: nothing was recorded here before this Task moved to the common form.
-@buenhyden for the criterion 9 PASS on W8, W12 and W18 that completion needs;
+Since 2026-12-16 this Task is completed (#criterion-9-review-2026-12-16);
 the items under Remaining Conditions stay with the owners named there.

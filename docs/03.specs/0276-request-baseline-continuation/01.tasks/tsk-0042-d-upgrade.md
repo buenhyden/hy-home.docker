@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.17.0"
+version: "0.18.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-15"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0042"
 parent_ids:
@@ -363,6 +363,17 @@ The owner instructed on 2026-12-15 that n8n-related services follow the n8n upda
 
 The n8n 3.5.6 image build hung for 30–50 min, twice, in the `opsflow-builder` stage. Cause: `npm ci` wrote `node_modules` in one RUN layer and `npm prune --omit=dev` renamed and removed it in a later one, so overlayfs copied the lower-layer tree up under BuildKit on this HDD host (IO pressure 50–60%). Change: both `Dockerfile` and `dev.Dockerfile` copy the package files, sources and `tsconfig.json` in one COPY and run `npm ci`, `tsc`, `npm prune` and the artifact copy in one RUN; every flag and the hash step are unchanged, and `test_n8n_outbox_contract` asserts the single layer.
 
+###### n8n 3.5.6 live apply and Alpine 3.25.0 rebuild (2026-12-15/16)
+
+Times are UTC.
+
+- **Owner exception.** On 2026-12-15 the owner directed the n8n upgrade ahead of the release-age wait ("n8n도 예외로 이번에 업그레이드를 진행한다"); the gate's `eligible_after` was 2026-12-17T08:06:13Z (E47). The reason is the 2026-12-10 security advisories (E46).
+- **Attempt 1 (12:46Z, E52).** The owner drained n8n (Valkey queue none, PostgreSQL running 0). `pg_dump` wrote `n8n-20261215T124725Z.dump` (983221 B) and pgBackRest took full backup `20261215-124731F`. The image build timed out in `opsflow-builder` at `npm prune` (overlayfs copy-up under HDD IO pressure), so 3.4.4 was restored: main restarted at 13:35Z and was healthy at 13:44Z, about 1 h of outage. The database was not migrated.
+- **Build fixes (E53, E54).** PR #1718 (`3d08f5fa0`) moved the opsflow build into one npm layer. The build then failed in `font-builder`, because PR #1713 had moved that stage to Alpine 3.25.0 while its apk pins were for 3.24. PR #1719 (`095c6f3b6`) pins fontconfig 2.18.4-r0 and font-noto 2026.12.01-r0. The build finished at 15:35:23Z: image `402b5d3764fe`, `n8n --version` 3.5.6.
+- **Attempt 2 (E55).** The owner drained n8n at about 15:37Z. `pg_dump` wrote `n8n-20261215T153842Z.dump` (966633 B) and pgBackRest took full backup `20261215-153844F`. Main 3.5.6 was healthy at 15:43:30Z after its migrations (through DropAppVisibility and AddCollectTracesToAgents). Worker and runners 3.5.6 and the sandbox 1.18.1 services (api, certs, runner-dind; PR #1716 `33ff58a09`) were healthy, and main and worker ran the same image. Active workflows: 10 of 13. HermesBlogIngest kept `activeVersionId` `10fa35ec-14c0-4afc-aedf-14a7a1482f79`. A webhook call without a token returned 403. OpsflowSmtp runs nodemailer 10.6.3 (PR #1684).
+- **Task runner (E56, E57).** The JavaScript task runner then failed the launcher health checks ("Found runner unresponsive (6/6)", "Task request timed out"; execution 2340 ended in error, 2341 was left running) until it registered at 15:47Z. Runners 3.5.6 run Node 26.14, which needs `--no-experimental-webstorage` before the VM hardening preload. PR #1720 (`b3ae6d3bd`) adds it. The runner was recreated at 16:08Z; launcher-javascript and launcher-python registered and no runner was reported unresponsive after that.
+- **Alpine 3.25.0 (E58, E59).** PR #1713 (`0afa62208`) moved the local Alpine images to 3.25.0. Rebuilt and recreated: gatus `faefdd357bb5`, tempo `c744730a6647`, loki `b76013eec039`, oauth2-proxy `cf94c2c34988`. All are healthy and report 3.25.0 in `/etc/alpine-release`; oauth2-proxy `/ping` and `/ready` answer OK. Rollback tags are `<repo>:rollback-alpine324`. The first gatus build failed on TLS handshake timeouts to proxy.golang.org (transient) and succeeded on retry.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -438,10 +449,18 @@ The n8n 3.5.6 image build hung for 30–50 min, twice, in the `opsflow-builder` 
 | E49 | AC-0046 | W45 | automated | `n8n-io/n8n-sandbox-service` GitHub releases and advisories, `n8n-io/n8n` tag `n8n@3.5.6`, Docker Hub tag API and `docker buildx imagetools inspect`, 2026-12-15 | gh, registry API, Python 3.13 | `python3 -m scripts.lib.supply_chain.release_age_gate --candidate <api, runner-dind, sandbox at 1.18.0, 1.18.1, 1.19.0>` at 2026-12-15T13:08Z | 0 | PASS | 1.18.0 and 1.18.1 PASS (`eligible_after` 2026-12-11T08:17:34Z and 2026-12-14T09:38:56Z); 1.19.0 WAIT (exit 1, 2026-12-18T12:27:36Z) and is not selected; no published sandbox advisory | true | - |
 | E50 | AC-0046 | W45 | automated | Branch `chore/n8n-sandbox-1.18.1` | Python 3.13 unittest, shell | `sync-tech-stack-versions.sh --write` and `--check`; `sync-update-ledger.sh --write`; `python3 -m unittest discover -s tests/lib/supply_chain -t .`; `tests.validation.test_service_runtime_compatibility`; `validate-docker-compose.sh`; `check-all-hardening.sh 07-workflow`; `check-supply-chain-policy.py --check` | 0 | PASS | 152 and 27 tests OK; every check exit 0. No image pull, signature, scan or HOME apply | true | - |
 | E51 | AC-0046 | W45 | automated | Branch `fix/n8n-opsflow-single-layer` | Docker BuildKit, Python 3.13 unittest, shell | `timeout 900 docker buildx build --target opsflow-builder -f infra/07-workflow/n8n/Dockerfile -o type=cacheonly infra/07-workflow/n8n`; `sync-update-ledger.sh --write`; `sync-tech-stack-versions.sh --check`; `validate-docker-compose.sh`; `check-all-hardening.sh 07-workflow`; `check-supply-chain-policy.py --check`; supply-chain, `test_service_runtime_compatibility`, n8n validation and bundle unittest modules | 0 | PASS | Stage built in 502 s wall; the merged RUN took 137.9 s with `npm prune` removing 134 packages in 1 s (previously hung 30–50 min). 152, 27 and 152 tests OK (43 skipped); every check exit 0. Stage only: no full image build, tag, run or HOME apply | true | - |
+| E52 | AC-0046 | W45 | observation | HOME, 2026-12-15 12:46Z, `main` with n8n 3.5.6 pins; owner exception to the release-age wait | docker, Compose, psql (read-only), pg_dump, pgBackRest | RUN-0053 drain check; `pg_dump -Fc`; `pgbackrest --type=full backup`; `docker compose build`; `up -d --no-deps` main, then worker and runners; health, active workflow count and `activeVersionId` | - | FAIL | Drain OK (Valkey none, PG 0); dump `n8n-20261215T124725Z.dump` 983221 B; full `20261215-124731F`; build timed out in `opsflow-builder` at `npm prune` (overlayfs copy-up, HDD IO pressure; exit code not recorded); 3.4.4 restored, main restarted 13:35Z, healthy 13:44Z, about 1 h outage; DB not migrated | true | - |
+| E53 | AC-0046 | W45 | automated | `main` after PR #1718 (`3d08f5fa0`), 2026-12-15 | Docker BuildKit | `docker compose build n8n` | - | FAIL | `font-builder` failed: PR #1713 moved it to Alpine 3.25.0 with apk pins for 3.24 (exit code not recorded) | true | - |
+| E54 | AC-0046 | W45 | automated | `main` after PR #1719 (`095c6f3b6`: fontconfig 2.18.4-r0, font-noto 2026.12.01-r0), 2026-12-15 | Docker BuildKit | `docker compose build n8n` | 0 | PASS | Build finished 15:35:23Z; image `402b5d3764fe`; `n8n --version` 3.5.6 | true | E53 |
+| E55 | AC-0046 | W45 | observation | HOME, 2026-12-15 15:37–15:44Z, `main` after PR #1719; owner exception; follows E52 | docker, Compose, psql (read-only), pg_dump, pgBackRest | RUN-0053 drain check; `pg_dump -Fc`; `pgbackrest --type=full backup`; `docker compose build`; `up -d --no-deps` main, then worker and runners; health, active workflow count and `activeVersionId` | 0 | PASS | Drained; dump `n8n-20261215T153842Z.dump` 966633 B; full `20261215-153844F`; main 3.5.6 healthy 15:43:30Z after migrations (DropAppVisibility, AddCollectTracesToAgents); worker, runners 3.5.6 and sandbox 1.18.1 (api, certs, runner-dind) healthy; main and worker same image; 10/13 active; HermesBlogIngest `activeVersionId` `10fa35ec-14c0-4afc-aedf-14a7a1482f79` unchanged; webhook without token 403; OpsflowSmtp nodemailer 10.6.3 | true | E52 |
+| E56 | AC-0046 | W45 | observation | HOME, 2026-12-15 15:44–15:47Z, runner 3.5.6 (Node 26.14) | docker | `docker logs` of n8n and the runner; execution status | 0 | FAIL | Launcher health checks failed ("Found runner unresponsive (6/6)", "Task request timed out"); execution 2340 error, 2341 left running; the runner registered at 15:47Z. Cause: Node 26.14 needs `--no-experimental-webstorage` before the VM hardening preload | true | - |
+| E57 | AC-0046 | W45 | observation | HOME, 2026-12-15 16:08Z, runner recreated from `main` after PR #1720 (`b3ae6d3bd`); follows E56 | docker | `docker logs` of n8n and the runner; execution status | 0 | PASS | launcher-javascript and launcher-python registered; no unresponsive runner reported after the recreate | true | E56 |
+| E58 | AC-0057 | W56 | observation | HOME, 2026-12-15, `main` after PR #1713 (`0afa62208`) | docker, Compose | `docker compose build` and `up -d --no-deps` per service (gatus, tempo, loki, oauth2-proxy); `docker inspect`; `/etc/alpine-release`; oauth2-proxy `/ping` and `/ready` | - | FAIL | First gatus build failed on TLS handshake timeouts to proxy.golang.org (transient; exit code not recorded) | true | - |
+| E59 | AC-0057 | W56 | observation | Same, retried; follows E58 | docker, Compose | `docker compose build` and `up -d --no-deps` per service (gatus, tempo, loki, oauth2-proxy); `docker inspect`; `/etc/alpine-release`; oauth2-proxy `/ping` and `/ready` | 0 | PASS | gatus `faefdd357bb5`, tempo `c744730a6647`, loki `b76013eec039`, oauth2-proxy `cf94c2c34988`, all healthy; `/etc/alpine-release` 3.25.0; oauth2-proxy `/ping` and `/ready` OK; rollback tags `<repo>:rollback-alpine324` | true | E58 |
 
 ##### Resolution Links
 
-E04 resolves E03 with the same suite after the change. E02 stays a recorded non-required observation of the existing ledger.
+E04 resolves E03 with the same suite after the change. E54 resolves E53 with the same build command after PR #1719; E55 resolves E52 with the same apply sequence after PRs #1718 and #1719; E57 resolves E56 with the same observation after PR #1720; E59 resolves E58 with the same rebuild sequence on retry. E02 stays a recorded non-required observation of the existing ledger.
 
 #### Acceptance Decision
 
@@ -468,6 +487,7 @@ E04 resolves E03 with the same suite after the change. E02 stays a recorded non-
 - W0b is applied (E14, E15). Lesson: the cold `tar` of the 2.4 GB SeaweedFS volume on the loaded HDD cost about 18 minutes of SeaweedFS downtime. For the next SeaweedFS change, use the nightly Restic snapshot plus a fresh `fs.meta.save` instead, or archive before stopping the services, and keep the backups in `~/.local/state/hy-home/w0b-20261207` until the next nightly snapshot has passed.
 - PG 19 and DCGM 4.10.0 stay held until their resume conditions.
 - The leftover helper container `lucid_shamir` is removed with the owner's approval and its named volume kept (E13); the T01 unowned-container item is closed.
+- 2026-12-16: n8n 3.5.6 is live (E55, E57) and the four Alpine 3.25.0 images are recreated (E59). The 2026-12-15 dumps and full backups stay until the next nightly snapshot has passed.
 - 2026-12-06: the owner accepted AC-0046 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"); the open items above move with their named owners.
 
 #### Handoff

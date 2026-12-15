@@ -1,6 +1,6 @@
 ---
 title: "D-AGENT Claude Code and Codex Access Task"
-version: "0.12.0"
+version: "0.13.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-15"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0048"
 parent_ids:
@@ -380,6 +380,7 @@ Owner decision in this session, 2026-12-12 22:3x KST: the four `agent → n8n` r
 | E28 | AC-0063 | W62 | observation | Owner decision in this session, 2026-12-12 KST | n/a | Owner decision | 0 | PASS | Codex held (subscription ended); Windows Codex rows DEFERRED; Linux Codex E27 stands; credentials unchanged | true | - |
 | E29 | AC-0063 | W62 | observation | Windows .22, 2026-12-12 14:15:02–14:15:33 KST; owner-run Claude Code session, consumer `claude-a`, public fixtures, no cloud | `agent-service-call.py` with `--ca-file`; gate logs | `searxng search`; `firecrawl scrape`; `crawl4ai crawl`; `firecrawl crawl` | 0 | PASS | Three OK 200 and one 403 `POLICY_DENIED`, each matched to its gate line; direct rows 9 PASS, 3 DEFERRED | true | - |
 | E30 | AC-0063 | W62 | observation | Owner decision in this session, 2026-12-12 22:3x KST | Task records, live n8n (read only) | Decision recorded; `hyhAgentGateway1` inactive; no route to `/webhook/hyhome-agent/*` | 0 | PASS | Matrix 12 rows: 9 PASS, 3 DEFERRED (Windows Codex) | true | - |
+| E31 | AC-0063 | W62 | observation | Linux .13, 2026-12-15 12:16:35Z (UTC); consumer `claude-b`; retest of E18 under HDD IO pressure (loadavg 10.5, IO some avg10 32 %) | `scripts/operations/agent-service-call.py` with `--ca-file`; gate logs | Retest of E18's calls through `agent-service-call.py` | - | FAIL | `crawl4ai crawl` again 504 UNKNOWN_OUTCOME after 30.45 s, diagnostic `927f401dacbc4e2880034ee7675216b5`, cold browser; exit code not recorded. Does not resolve E18 | true | - |
 
 ##### Resolution Links
 
@@ -407,6 +408,7 @@ E03 resolves E02, E06 resolves E05, E08 resolves E07, E13 resolves E12, E17 reso
 - 2026-12-07: the four consumers exist and claude-b passed the gate probes (E14); the interface ledger now carries `CL-CLAUDE-A`, `CL-CODEX-A`, `CL-CLAUDE-B` and `CL-CODEX-B` (repository lettering; consumers claude-b, codex-b, claude-a and codex-a). The claude-a and codex-a sets are on Windows and deleted on Linux (E15). Open: Windows use of the claude-a and codex-a credentials and codex-b are not yet exercised; each matrix row still passes only when the real Claude Code or Codex runs the helper and its diagnostic ID matches the gate log.
 - 2026-12-10 (v18 D-AGENT): AC-0063 is pending owner acceptance. Before the cloud fallback is used again, each host owner recreates its budget file in the v18 format (step 5); the old format is refused (`SKIPPED_LEDGER`), which only stops the cloud fallback. The 16 rows are unchanged: no Claude Code or Codex native tool call has been recorded yet with a matching diagnostic ID; claude-b's gate probes (E14) were owner-run curl. The B rows need the owner to run the helper from Claude Code and Codex on .13 with the B credential paths (Claude does not read credential files); the A rows need the Windows work order after the D-CLIENT recovery on .22; the n8n rows wait for W3 and the T04 gateway (D-N8N).
 - 2026-12-15: Owner accepted on 2026-12-15 subject to E18; recorded as pending because an accepted criterion needs no unresolved required observation (SDLC acceptance). E18 (the live `searxng search`, `firecrawl scrape` and `crawl4ai crawl` twice through `agent-service-call.py`) stays FAIL; E19 ran only one `crawl4ai crawl`, a narrower command, so it does not resolve E18. A rerun of E18's exact calls with the `claude-b` credential is an owner-run live check.
+- 2026-12-15: the retest (E31) failed again on `crawl4ai crawl` (504 UNKNOWN_OUTCOME at the 30 s deadline, cold browser under IO pressure), so E18 stays open and AC-0063 stays pending.
 
 #### Handoff
 

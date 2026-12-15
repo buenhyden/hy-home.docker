@@ -1,6 +1,6 @@
 ---
 title: "A13 Accept Task for Package 6.1.0"
-version: "0.6.0"
+version: "0.7.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-15"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0072"
 parent_ids:
@@ -271,14 +271,14 @@ None.
 P17_READY is false. Each blocker below names its owner and resume condition:
 
 - **B1 R2 memory-export removal (TSK-0070 E07 `NOT_RUN`):** resolved — the owner-approved RUN-0021 8.5.1 run of 2026-12-15 is [TSK-0070](tsk-0070-a11-product-610.md) E14: no snapshot references the export, the rewrite wrote nothing and `check` found no errors. Owner: `@buenhyden`.
-- **B2 Antigravity native observations (TSK-0061 procedure, TSK-0064 E05, TSK-0065 E10, TSK-0066 E09, TSK-0069 E11 `NOT_RUN`):** the owner's Antigravity session records each one. Owner: `@buenhyden`.
+- **B2 Antigravity native observations (TSK-0061 procedure, TSK-0064 E05, TSK-0065 E10, TSK-0066 E09, TSK-0069 E11 `NOT_RUN`):** the owner's Antigravity session records each one. 2026-12-16: waits for the Antigravity quota reset at 2026-12-18T09:56Z. The Codex observations are recorded (TSK-0065 E17, TSK-0066 E15). Owner: `@buenhyden`.
 - **B3 Managed ref and work dispositions (TSK-0071):** the owner records a merge or an agreed discard for each of the following:
   - PRs #1683, #1684 and #1685.
   - Drafts #1594 and #1606, which conflict in `update-ledger.json`.
   - `refs/recovery/…/0206-storybook-sharing`.
 
-  Owner: `@buenhyden`.
-- **B4 GitHub Release `0.0.1` (TSK-0071):** the owner records whether the Release is kept or deleted before tag `0.0.1` is deleted. Owner: `@buenhyden`.
+  2026-12-16: all three are settled. #1683, #1684, #1685, #1594 and #1606 are merged; #1594 and #1606 were applied live on 2026-12-16. The `0206-storybook-sharing` recovery ref is deleted; a read-only `for-each-ref` shows only the two recovery refs already marked done, and `ls-remote` shows no recovery ref. P17 still re-reads every managed ref at the freeze. Owner: `@buenhyden`.
+- **B4 GitHub Release `0.0.1` (TSK-0071):** the owner records whether the Release is kept or deleted before tag `0.0.1` is deleted. 2026-12-16: resolved — the Release `0.0.1` is deleted and tag `0.0.1` is kept (`ls-remote` shows it at `cb1343c8`; `gh release list` is empty). Owner: `@buenhyden`.
 - **B5 Owner acceptance of AC-0067 to AC-0081:** the owner accepted them on 2026-12-15 ("b5 수용"). Recorded `accepted`: AC-0067 to AC-0073 (TSK-0057 to TSK-0063), AC-0077 (TSK-0067), AC-0078 (TSK-0068) and AC-0080 (TSK-0070). Recorded `pending` because unresolved required rows remain: AC-0074 (TSK-0064 E05, E12), AC-0075 (TSK-0065 E10), AC-0076 (TSK-0066 E09, E10, E12, E14), AC-0079 (TSK-0069 E11, E18) and AC-0081 (TSK-0071 E06). Owner: `@buenhyden`.
 - **B6 Review H1, canonical store-generation rotation (E05 FAIL):** resolved — the canonical-rotation tool and procedure merged in PR #1703 (`main` `138de3249`), with implementation, review rounds and the live-copy rehearsal recorded in [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E47-E62.
 - **B7 Claude repository-hook refusal:** resolved — TSK-0065 E09 records the repository dispatcher refusing an out-of-brief native subagent `Edit` (PASS).
@@ -295,7 +295,7 @@ The readiness state stays in the ignored `.workspace/governance-v6-cutover/` unt
 
 ##### Next Owner
 
-B6, B7 and B8 are resolved, and review E05 is resolved by E39. The owner works through B1 to B5. `docker/P17-FINAL-CUTOVER` starts only when `final-readiness.json` reports `p17_ready` true.
+B1, B4, B6, B7 and B8 are resolved, and review E05 is resolved by E39. The owner works through B2, B3 and the pending criteria of B5. `docker/P17-FINAL-CUTOVER` starts only when `final-readiness.json` reports `p17_ready` true.
 
 ## 적용과 확인
 

@@ -1,13 +1,13 @@
 ---
 title: "Common Controls and Exceptions"
-version: "2.1.0"
+version: "2.1.1"
 type: "sdlc/spec"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-24"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0218"
 parent_ids:
@@ -174,7 +174,7 @@ function, backup and recovery evidence.
 
 ##### Evidence Requirements
 
-- Criteria 1-5 and 6-10 are evidenced by rows in TSK-0001 and TSK-0002 under `tasks/`: validator and schema tests, real LAB or exact-image runs, Conftest fixtures, and measured, runtime and rollout results with their actual outcomes.
+- Criteria 1-5 and 6-10 are evidenced by rows in TSK-0001 and TSK-0002 under `tasks/`; TSK-0003 records the not-required decision for criteria 6-10 after TSK-0002 was cancelled: validator and schema tests, real LAB or exact-image runs, Conftest fixtures, and measured, runtime and rollout results with their actual outcomes.
 - Unknown measurements and unreadable private inputs stay recorded as unknown, and synthetic or static findings are not presented as deployment or recovery evidence.
 - The frontmatter owner (`@buenhyden`) judges each criterion and records the decision in the Task's Criterion Acceptance table.
 
@@ -185,6 +185,7 @@ function, backup and recovery evidence.
 - [Plan](plan.md)
 - [Task](01.tasks/tsk-0001-common-controls-and-exceptions.md)
 - [P07 root resource optimization](01.tasks/tsk-0002-p07-root-resource-optimization.md)
+- [P07 closure](01.tasks/tsk-0003-p07-closure.md)
 - [HOME development host requirement](../../01.requirements/0027-home-development-host.md)
 - [Exceptions policy](../../05.operations/02.policies/01.common/0001-common-optimizations-template-exceptions.md)
 
