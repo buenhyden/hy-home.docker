@@ -2817,23 +2817,6 @@ implementation_services:
         )
         patcher.start()
         self.addCleanup(patcher.stop)
-        rows = []
-        for service in ("database", "exporter"):
-            rows.append(
-                {
-                    "Compose path": self.compose,
-                    "Service": service,
-                    "Runtime classification": "HOME",
-                    "Consumer": "Owner-required HOME; runtime activity unverified",
-                    "Security": "Policy review; runtime security unverified",
-                    "Backup": "Required: database state and configuration; isolated restore unverified",
-                    "Disposition": "retain; required HOME dependency",
-                }
-            )
-        self.inventory = root / operations_catalog.SERVICE_INVENTORY_PATH
-        self.inventory.parent.mkdir(parents=True, exist_ok=True)
-        self._write_rows(rows)
-        self.inventory.write_text(operations_catalog.render_service_inventory(root))
         return root
 
     def test_inventory_bindings_preserve_flat_primary_and_numbered_routes(self):
@@ -2854,31 +2837,19 @@ implementation_services:
                     owners[(self.compose, "exporter")],
                 )
 
-    def _write_rows(self, rows):
-        columns = operations_catalog.SERVICE_INVENTORY_COLUMNS
-        text = "<!-- current-service-inventory:start -->\n"
-        text += "| " + " | ".join(columns) + " |\n"
-        text += "| " + " | ".join("---" for _ in columns) + " |\n"
-        for row in rows:
-            text += (
-                "| "
-                + " | ".join(row.get(column, "pending") for column in columns)
-                + " |\n"
-            )
-        text += "<!-- current-service-inventory:end -->\n"
-        self.inventory.write_text(text)
-
-    def _change(self, column, value, index=0):
-        rows = operations_catalog._service_inventory_rows(self.inventory.read_text())
-        updated = [
-            {**row, column: value} if i == index else row for i, row in enumerate(rows)
-        ]
-        self._write_rows(updated)
-
     def _codes(self, root):
         return {
             item.code for item in operations_catalog.validate_service_inventory(root)
         }
+
+    def test_compose_services_are_the_inventory_without_a_document(self):
+        root = self._repo()
+        self.assertEqual((), operations_catalog.validate_service_inventory(root))
+        guide = root / self.guide
+        guide.write_text(
+            guide.read_text().replace("[database, exporter]", "[database]")
+        )
+        self.assertEqual({"service-operations-missing"}, self._codes(root))
 
     def test_memory_reservation_above_limit_is_refused(self):
         # Docker refuses to start a container whose reservation exceeds its limit.
@@ -2931,10 +2902,6 @@ implementation_services:
                 pathlib.PurePosixPath(self.guide), owners[(str(lab_path), "lab-node")]
             )
             self.assertNotIn((str(lab_path), "lab-node"), sources)
-            self.assertNotIn(
-                "labs/cluster/docker-compose.yml",
-                operations_catalog.render_service_inventory(root),
-            )
             self.assertEqual(set(), self._codes(root))
             guide.write_text(guide.read_text().replace("[lab-node]", "[removed-node]"))
             self.assertIn("service-operations-removed", self._codes(root))
@@ -3042,63 +3009,6 @@ implementation_services:
         )
         self.assertIn("service-operations-removed", self._codes(root))
 
-    def test_shared_operations_subject_and_source_projection_are_valid(self):
-        root = self._repo()
-        self.assertEqual(set(), self._codes(root))
-        rows = operations_catalog._service_inventory_rows(self.inventory.read_text())
-        database = next(row for row in rows if row["Service"] == "database")
-        self.assertIn("DATABASE_PASSWORD_FILE", database["Env"])
-        self.assertNotIn("/run/secrets", database["Env"])
-        self.assertIn("db_password", database["Secret metadata"])
-        self.assertIn("0.50", database["Resources"])
-        self.assertIn("256m", database["Resources"])
-        self.assertIn("${DEFAULT_DATA_DIR}", database["Persistence"])
-        self.assertNotIn(str(root), self.inventory.read_text())
-        self.assertNotIn("1.2.3", database["Runtime version authority"])
-
-    def test_current_derived_cells_cannot_drift(self):
-        root = self._repo()
-        original = self.inventory.read_text()
-        for field in (
-            "Compose path",
-            "Profiles",
-            "Dependencies",
-            "Network",
-            "Ports",
-            "Persistence",
-            "Env",
-            "Secret metadata",
-            "Resources",
-            "Operations docs",
-            "Runtime version authority",
-            "Update owner",
-        ):
-            with self.subTest(field=field):
-                self.inventory.write_text(original)
-                self._change(field, "wrong")
-                self.assertTrue(self._codes(root))
-
-    def test_missing_extra_and_duplicate_service_rows_are_rejected(self):
-        root = self._repo()
-        rows = operations_catalog._service_inventory_rows(self.inventory.read_text())
-        for changed in (
-            rows[:-1],
-            [*rows, {**rows[0], "Service": "removed"}],
-            [*rows, rows[0]],
-        ):
-            with self.subTest(rows=len(changed)):
-                self._write_rows(changed)
-                self.assertTrue(self._codes(root))
-
-    def test_every_required_field_is_nonempty(self):
-        root = self._repo()
-        original = self.inventory.read_text()
-        for field in operations_catalog.SERVICE_INVENTORY_COLUMNS:
-            with self.subTest(field=field):
-                self.inventory.write_text(original)
-                self._change(field, "")
-                self.assertIn("service-inventory-field", self._codes(root))
-
     def test_broken_triplet_and_missing_guide_source_are_rejected(self):
         root = self._repo()
         policy = root / self.policy
@@ -3136,7 +3046,7 @@ implementation_services:
         ):
             self.assertIn("service-operations-missing", self._codes(root))
 
-    def test_typed_overlay_does_not_create_or_overwrite_inventory_rows(self):
+    def test_typed_overlay_does_not_create_or_overwrite_services(self):
         root = self._repo()
         overlay = pathlib.PurePosixPath(
             "infra/04-data/example/compose.workflow.override.yml"
@@ -3164,13 +3074,9 @@ implementation_services:
         with mock.patch.object(
             operations_catalog, "_tracked_paths", return_value=tracked
         ):
-            rendered = operations_catalog.render_service_inventory(root)
-            rows = operations_catalog._service_inventory_rows(rendered)
-            self.assertEqual({"database", "exporter"}, {row["Service"] for row in rows})
-            database = next(row for row in rows if row["Service"] == "database")
-            self.assertEqual("none", database["Dependencies"])
-            self.assertNotIn("overlay-only", database["Network"])
-            self.inventory.write_text(rendered, encoding="utf-8")
+            sources = operations_catalog._inventory_sources(root, tracked)
+            self.assertEqual({self.compose}, {compose for compose, _ in sources})
+            self.assertNotIn("depends_on", sources[(self.compose, "database")])
             self.assertEqual(set(), self._codes(root))
 
     def test_inventory_rejects_root_included_overlay(self):
@@ -3260,94 +3166,6 @@ implementation_services:
             return_value=(*self.paths, pathlib.PurePosixPath(duplicate)),
         ):
             self.assertIn("service-operations-duplicate", self._codes(root))
-
-    def test_resource_template_change_invalidates_projection(self):
-        root = self._repo()
-        path = root / "infra/common-optimizations.yml"
-        path.write_text(path.read_text().replace("256m", "512m"))
-        self.assertIn("service-inventory-drift", self._codes(root))
-
-    def test_declared_replicas_are_projected_and_invalidate_inventory(self):
-        root = self._repo()
-        compose = root / self.compose
-        model = yaml.safe_load(compose.read_text())
-        model["services"]["database"]["deploy"] = {
-            "replicas": 2,
-            "resources": {"limits": {"cpus": "0.75"}},
-        }
-        compose.write_text(yaml.safe_dump(model))
-        self.inventory.write_text(operations_catalog.render_service_inventory(root))
-        row = next(
-            row
-            for row in operations_catalog._service_inventory_rows(
-                self.inventory.read_text()
-            )
-            if row["Service"] == "database"
-        )
-        self.assertIn('"replicas":2', row["Resources"])
-
-        model["services"]["database"]["deploy"]["replicas"] = 3
-        compose.write_text(yaml.safe_dump(model))
-        self.assertIn("service-inventory-drift", self._codes(root))
-
-    def test_private_environment_and_secret_values_are_never_opened(self):
-        root = self._repo()
-        (root / ".env").write_text("MUST_NOT_APPEAR=private-value-marker\n")
-        self.assertNotIn(
-            "private-value-marker", operations_catalog.render_service_inventory(root)
-        )
-        self.assertEqual(set(), self._codes(root))
-
-    def test_build_authority_supports_inline_string_and_public_default_selector(self):
-        root = self._repo()
-        compose = root / self.compose
-        original = compose.read_text()
-        dockerfile = pathlib.PurePosixPath("infra/04-data/example/Dockerfile")
-        (root / dockerfile).write_text("FROM example/base:2.3.4\n")
-        for build in (
-            {"context": ".", "dockerfile_inline": "FROM example/base:2.3.4"},
-            ".",
-            {"context": ".", "dockerfile": "${BUILD_FILE:-Dockerfile}"},
-        ):
-            with self.subTest(build=build):
-                model = yaml.safe_load(original)
-                model["services"]["database"]["build"] = build
-                compose.write_text(yaml.safe_dump(model))
-                with mock.patch.object(
-                    operations_catalog,
-                    "_tracked_paths",
-                    return_value=(*self.paths, dockerfile),
-                ):
-                    rendered = operations_catalog.render_service_inventory(root)
-                row = next(
-                    row
-                    for row in operations_catalog._service_inventory_rows(rendered)
-                    if row["Service"] == "database"
-                )
-                self.assertNotIn("2.3.4", row["Runtime version authority"])
-                if isinstance(build, dict) and "dockerfile_inline" in build:
-                    self.assertIn("inline Dockerfile", row["Runtime version authority"])
-                else:
-                    self.assertIn(
-                        "example/Dockerfile", row["Runtime version authority"]
-                    )
-
-    def test_reverse_edges_refresh_without_replacing_authored_consumer_evidence(self):
-        root = self._repo()
-        self._change("Consumer", "Owner-required HOME; declared reverse edges=exporter")
-        compose = root / self.compose
-        compose.write_text(
-            compose.read_text().replace("depends_on: [database]", "depends_on: []")
-        )
-        rendered = operations_catalog.render_service_inventory(root)
-        row = next(
-            row
-            for row in operations_catalog._service_inventory_rows(rendered)
-            if row["Service"] == "database"
-        )
-        self.assertEqual(
-            "Owner-required HOME; declared reverse edges=none", row["Consumer"]
-        )
 
     def test_guide_source_link_must_be_real_markdown_not_a_code_example(self):
         root = self._repo()
