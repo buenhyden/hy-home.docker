@@ -1,15 +1,31 @@
 ---
 title: "P07 Root Resource Optimization"
-version: "0.3.1"
+version: "0.4.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "cancelled"
 owner: "@buenhyden"
-updated: "2026-11-19"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0218-TSK-0002"
 parent_ids:
 - "SPEC-0218-PLAN-0001"
 created: "2026-10-11"
+cancellation:
+  reason: "Cancelled on 2026-12-15: the P07 measurement and least-privilege plan was superseded by SPEC-0276 D-TUNE (TSK-0045, AC-0049 and AC-0059), D-STORAGE (TSK-0041, AC-0045) and D-UPGRADE (TSK-0042)"
+  authorization_ref: "#owner-decision-2026-12-15"
+  criteria_disposition:
+  - criterion: 3
+    withdrawal_ref: "#owner-decision-2026-12-15"
+  - criterion: 6
+    withdrawal_ref: "#owner-decision-2026-12-15"
+  - criterion: 7
+    withdrawal_ref: "#owner-decision-2026-12-15"
+  - criterion: 8
+    withdrawal_ref: "#owner-decision-2026-12-15"
+  - criterion: 9
+    withdrawal_ref: "#owner-decision-2026-12-15"
+  - criterion: 10
+    withdrawal_ref: "#owner-decision-2026-12-15"
 ---
 
 # P07 Root Resource Optimization
@@ -29,7 +45,7 @@ source preparation do not close this Task or prove runtime savings.
 - [Specification](../spec.md)
 - [Plan](../plan.md)
 - [Earlier common-controls evidence](tsk-0001-common-controls-and-exceptions.md)
-- [Shared-service integration package](../../0204-service-integration-security-and-operations/spec.md)
+- Shared-service integration package: SPEC-0204 (`docs/03.specs/0204-service-integration-security-and-operations/spec.md`)
 - [Canonical service inventory](../../../90.references/01.research/0002-agentic-engineering-research-pack/m0021-local-docker-service-consolidation.md)
 - [Exceptions policy](../../../05.operations/02.policies/01.common/0001-common-optimizations-template-exceptions.md)
 
@@ -581,6 +597,7 @@ or remote action. Historical evidence and acceptance decisions remain intact.
 | --- | --- | --- | --- |
 | SPEC-0218-TSK-0002 | draft | ready | #v29-source-readiness-review-2026-10-22 |
 | SPEC-0218-TSK-0002 | ready | in-progress | #v29-source-execution-start-2026-10-22 |
+| SPEC-0218-TSK-0002 | in-progress | cancelled | #owner-decision-2026-12-15 |
 
 #### v29 exception-date boundary correction — 2026-10-22
 
@@ -657,6 +674,25 @@ activation, and the whole native class took 1,221.6 s. Fixture caps were
 NOT_RUN: CPU, memory and polling-load measurement of the notifier. Next input:
 measure the notifier's one-minute polling load on HOME when P07 W11 binds
 its inputs.
+
+#### Owner decision 2026-12-15
+
+Source: user
+
+In chat on 2026-12-15 the owner, @buenhyden, directed that Stage 03 Specs,
+Plans and Tasks whose direction no longer matches the current work are
+retired. This Task is cancelled on that basis: the P07 lane plan (W9 to W16)
+was superseded by the SPEC-0276 service steps, D-TUNE
+(TSK-0045,
+AC-0049 and AC-0059 accepted), D-STORAGE
+(TSK-0041,
+AC-0045 accepted) and D-UPGRADE
+(TSK-0042).
+Criterion 3 keeps its decision in [TSK-0001](tsk-0001-common-controls-and-exceptions.md).
+This Task's legacy Evidence and Acceptance tables are frozen to their
+pre-generation-7 source, so criteria 6 to 10 keep their pending rows here; the
+not-required decision for them needs a current Task in this package, which
+the Plan does not have yet. All evidence keeps its text.
 
 ### Blockers and Decisions
 
@@ -807,3 +843,5 @@ None: nothing was recorded here before this Task moved to the common form.
 ### Next Owner
 
 None: nothing was recorded here before this Task moved to the common form.
+Since 2026-12-15 the Task is cancelled; criteria 6 to 10 wait for a current
+Task that records their not-required decision.

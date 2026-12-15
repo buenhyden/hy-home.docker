@@ -1,10 +1,10 @@
 ---
 title: "W10 Observe Task"
-version: "0.10.0"
+version: "0.11.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-11-30"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0092"
 parent_ids:
@@ -134,6 +134,20 @@ an unreadable `degraded.log` are failures, and the tests take the clock in
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0092 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0092 | ready | in-progress | #grouping-fix |
+| SPEC-0212-TSK-0092 | in-progress | completed | #owner-decision-2026-12-15 |
+
+#### Owner decision 2026-12-15
+
+Source: user
+
+On 2026-12-12 the owner ran RUN-0021 8.5 `forget-prune` on the R2 repository
+after the locks ended; SPEC-0276 TSK-0044 records it as E35 (exit 0, 7.06 GB
+to 6.82 GB). Remote forget-prune 2026-12-12 records that run with the same
+check and resolves Remote forget-prune. In chat on 2026-12-15 the owner
+accepted the pending criteria of these records ("모두 수용"), so criterion 148
+is accepted and this Task is completed. A forget-prune on 2026-12-15 left
+snapshot 34361701 locked; that is a new RUN-0021 8.5 round, not an open row
+of this criterion.
 
 ### Blockers and Decisions
 
@@ -176,13 +190,15 @@ times, are not recorded by any store and stay unmeasured.
 | Daily backup 2026-11-30 | 148 | W164 | `journalctl -u hyhome-backup.service` | HOME, 2026-11-27 to 2026-11-30 | PASS | 4 of 4 runs finished successfully with Restic, checks and the offsite copy | required | Daily backup |
 | Backup under budget 2026-11-30 | 148 | W164 | Daily `hyhome-backup.service` | Run of 2026-11-30 03:52 KST | PASS | Exit 0; Restic check found no errors in 15 snapshots and the R2 copy saved | required | Backup under budget |
 | Daily backups after 2026-11-30 | 148 | W164 | `journalctl -u hyhome-backup.service`, lifecycle and size lines only | HOME, 2026-11-27 to 2026-11-30 | PASS | 4 of 4 succeeded; no budget or cap refusal | required | Daily backups after |
+| Remote forget-prune 2026-12-12 | 148 | W164 | RUN-0021 8.5 `restic-offsite forget-prune` | Owner-run on Linux .13, 2026-12-12 21:4x KST, after the R2 locks ended; recorded as SPEC-0276 TSK-0044 E35; follows Remote forget-prune | PASS | Exit 0: `forget-prune` and `prune` completed; R2 stored 7.06 GB before and 6.82 GB after, with 1.71 GiB unused still under the lock | required | Remote forget-prune |
 
 ### Resolution Links
 
 Grouping GREEN resolves Grouping RED, Lab isolation fixed resolves Hosted
 lab isolation, Prune after fix resolves First prune, Observe GREEN
 resolves Observe RED, Observe fix GREEN resolves Observe fix RED, Observe re-review resolves
-Observe review, and Follow-up GREEN resolves Follow-up RED.
+Observe review, and Follow-up GREEN resolves Follow-up RED. Remote
+forget-prune 2026-12-12 resolves Remote forget-prune with the same check.
 
 ## Acceptance Decision
 
@@ -190,7 +206,7 @@ Observe review, and Follow-up GREEN resolves Follow-up RED.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 148 | pending | Scheduled analysis, Grouping GREEN, Prune after fix, Observe GREEN, Real observe report | On 2026-11-19 the owner chose to accept once the open required rows are resolved; they stay required and open | @buenhyden |
+| 148 | accepted | Scheduled analysis, Grouping GREEN, Prune after fix, Observe GREEN, Real observe report, Remote forget-prune 2026-12-12 | On 2026-11-19 the owner chose to accept once the open required rows are resolved; the last one was resolved by the 2026-12-12 run and the owner accepted on 2026-12-15 (#owner-decision-2026-12-15) | @buenhyden |
 
 ### Remaining Conditions
 
@@ -214,6 +230,11 @@ run stopped there; the lock was not weakened and no object was deleted
 directly. A later 8.5 run after that lock ends, or an R2 cap decision, is the
 owner's. Elapsed time does not close these rows.
 
+2026-12-15: none remain. The 2026-12-12 remote forget-prune resolved the last
+open row and criterion 148 is accepted (#owner-decision-2026-12-15). Later remote rounds,
+including the snapshot 34361701 still locked on 2026-12-15, follow RUN-0021
+8.5.
+
 ## Handoff
 
 ### Promotion Receipt
@@ -222,4 +243,4 @@ owner's. Elapsed time does not close these rows.
 
 ### Next Owner
 
-The owner decides criterion 148 and, if the backup fails again, the budget.
+None since 2026-12-15: criterion 148 is accepted and this Task is completed. RUN-0021 owns later backup budget and remote prune rounds.

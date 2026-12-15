@@ -1,13 +1,13 @@
 ---
 title: "Common Controls and Exceptions Plan"
-version: "2.0.0"
+version: "2.1.0"
 type: "sdlc/plan"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0218-PLAN-0001"
 parent_ids:
@@ -53,6 +53,10 @@ targeted leaf, Conftest and operations changes. P07 W9–W16 reuse the root
 inventory for consumer assessment, read-only observations, measured budgets
 and least privilege, then reviewed leaf changes and bounded recovery/rollout;
 no new LAB execution or blanket resource adjustment is included.
+
+2026-12-15: W9 to W16 are superseded and cancelled with
+[TSK-0002](01.tasks/tsk-0002-p07-root-resource-optimization.md); the SPEC-0276
+D-TUNE, D-STORAGE and D-UPGRADE steps replaced the P07 lane plan.
 
 Parent Spec:
 
@@ -142,7 +146,7 @@ data-directory writers keep the group through recorded exceptions.
 
 ##### Escalation
 
-Work stops and returns to the owner when a required check fails or an approval is missing, per the stop rules in [docs/03.specs/AGENTS.md](../AGENTS.md); a missing service readiness, lease or exact target authorization blocks the dependent measurement or mutation.
+Work stops and returns to the owner when a required check fails or an approval is missing, per the stop rules in `docs/03.specs/AGENTS.md`; a missing service readiness, lease or exact target authorization blocks the dependent measurement or mutation.
 
 #### Promotion Map
 

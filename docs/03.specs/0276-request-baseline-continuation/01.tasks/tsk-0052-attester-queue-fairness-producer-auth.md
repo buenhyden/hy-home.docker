@@ -1,14 +1,14 @@
 ---
 title: "Attester Queue Fairness and Producer Authentication Task"
-version: "0.3.1"
+version: "0.4.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-08"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0052"
 parent_ids:
@@ -94,12 +94,19 @@ Production quarantine 409 responses and Publisher success responses are unobserv
 - Planned: a Publisher route and credential, only after the offline check below.
 - The offline check shows two layers on the blog-data Gateway: the Gateway refuses to start when a Publisher credential holds a Hermes-only scope, and a Publisher credential limited to `ingest` gets 403 `FORBIDDEN` on every Hermes route and on a submission whose body names another producer.
 
+###### Owner decision 2026-12-15
+
+Source: user
+
+In chat on 2026-12-15 the owner, @buenhyden, directed that the Stage 03 records lagging finished work are closed. Every criterion this Task decides is accepted and every Plan pair it holds has PASS evidence, so it is completed; the open items under Remaining Conditions move to the durable owners named there.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0052 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0052 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0052 | in-progress | completed | #owner-decision-2026-12-15 |
 
 ##### Blockers and Decisions
 
@@ -146,6 +153,8 @@ E05 resolves E04 with the same command after the change. E02 and E03 were placeh
 - **Applied 2026-12-08 14:34–14:51 KST (E11): steps a to d.** Open: B reruns `b-acceptance.ps1` for the new 403 case; Publisher activation stays out of scope.
 - Activation in this order: a) the Gateway pin `95320feb` (image built, backup and restore tested, E09; source E10; apply = recreate `blog-ingestion` after merge, one-way schema 5→6, rollback = restore the E09 backup into a new data folder with the `bcefdc0c` image); b) `blog-attestation-defer` (live with the merge; B's `b-acceptance.ps1` gains its 403 case for the next Windows run); c) `--queue-cursor` in `hermes-attester.service` (owner runs `install-attester.sh`); d) `route_producers` from `deploy/route-producers.json` added to the Gateway `config.json` by the owner, then a Gateway restart. After a, recheck the ACK required-set rule on the new image.
 - Publisher activation stays gated on E07 plus a separate route and credential.
+- 2026-12-15 (#owner-decision-2026-12-15): Superseded: the activation order a to d (applied 2026-12-08 14:34 to 14:51 KST, E11).
+- 2026-12-15 (#owner-decision-2026-12-15): Live: server B's rerun of `b-acceptance.ps1` for the new 403 case (owner, @buenhyden) and the Publisher activation, which stays gated on E07 plus a separate route and credential agreed with blog-data; both are a post-P17 backlog line.
 
 #### Handoff
 
@@ -156,6 +165,8 @@ The joint agreement, the cause locations and the current exposure; the Attester 
 ##### Next Owner
 
 @buenhyden for AC-0056 and each activation step; blog-data to confirm the joint result (E06, E07) and to release the WU-0001 and WU-0002 Gateway image.
+
+None in this package since 2026-12-15: the B rerun and the Publisher activation are a post-P17 backlog line (@buenhyden, with blog-data).
 
 ## 적용과 확인
 

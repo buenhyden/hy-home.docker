@@ -115,15 +115,6 @@
       "remove_at": "P17"
     },
     {
-      "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0014-p06-openbao-consumer-migration.md",
-      "source_content_hash": "sha256:e050d501334ad24f2f381cd43a4bb5e67a9a5a97484698835787d64c0c6ac6c4",
-      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
-      "anchor": "",
-      "owner": "@buenhyden",
-      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
-      "remove_at": "P17"
-    },
-    {
       "source_path": "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0022-hermes-blog-ingestion.md",
       "source_content_hash": "sha256:48bef6d6bd10c98aad33e6f40a9c3a4247c19319c2b30e78e168a394a8f8eec8",
       "normalized_target": "docs/02.architecture/01.descriptions/0007-workflow-architecture.md",
@@ -424,24 +415,6 @@
       "source_path": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
       "source_content_hash": "sha256:174b2bb222d937c7fa66421b27897d5151498982bee218c71ec7ef23fa8cbebd",
       "normalized_target": "docs/03.specs/0274-wiki-consumption-contract/spec.md",
-      "anchor": "",
-      "owner": "@buenhyden",
-      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
-      "remove_at": "P17"
-    },
-    {
-      "source_path": "docs/03.specs/0218-common-controls-and-exceptions/01.tasks/tsk-0002-p07-root-resource-optimization.md",
-      "source_content_hash": "sha256:240cbebf575713d7cdc8a06462b26d74e705ce3da130561a10d778ad11611991",
-      "normalized_target": "docs/03.specs/0204-service-integration-security-and-operations/spec.md",
-      "anchor": "",
-      "owner": "@buenhyden",
-      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
-      "remove_at": "P17"
-    },
-    {
-      "source_path": "docs/03.specs/0218-common-controls-and-exceptions/plan.md",
-      "source_content_hash": "sha256:a12bb9aaf15b045d1ab2f5afc645dbdb535ab7bab8584d8309fc84dd91d536c8",
-      "normalized_target": "docs/03.specs/AGENTS.md",
       "anchor": "",
       "owner": "@buenhyden",
       "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",

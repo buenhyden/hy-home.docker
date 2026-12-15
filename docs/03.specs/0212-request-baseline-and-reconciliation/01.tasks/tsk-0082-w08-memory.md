@@ -1,10 +1,10 @@
 ---
 title: "W08 Shared Memory Task"
-version: "0.8.2"
+version: "0.9.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
-updated: "2026-12-01"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0082"
 parent_ids:
@@ -191,6 +191,22 @@ store.
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0082 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0082 | ready | in-progress | #w148-design |
+| SPEC-0212-TSK-0082 | in-progress | completed | #owner-decision-2026-12-15 |
+
+#### Owner decision 2026-12-15
+
+Source: user
+
+The 30 R2 copies of the memory export are gone. On 2026-12-15 the owner
+approved the RUN-0021 8.5.1 run that SPEC-0276 TSK-0070 records as E14:
+`memory-export-targets` listed 0 snapshots referencing the export, the
+guarded `memory-export-rewrite` was a no-op, and `check` found no errors.
+That rewrite procedure, added in commit `af3e9f84d` and accepted with
+AC-0080, replaces the manual rewrite and prune planned here. The row R2 removal
+observed records that result on W149 and resolves the two open R2 rows; R2
+removal replacement review records why the replacement keeps their guarantee.
+In chat on 2026-12-15 the owner accepted the pending criteria of these records
+("모두 수용"), so criterion 138 is accepted and this Task is completed.
 
 ### Blockers and Decisions
 
@@ -233,13 +249,20 @@ and the hosted candidate checks.
 | First run without memory | 138 | W149 | `journalctl -u hyhome-backup.service`, memory lines per run | Daily runs of 2026-11-16 to 19 | PASS | 2 memory lines on each of 16, 17 and 18, none on 19; Restic skipped over budget on 19, so snapshot content stays unobserved | required | - |
 | R2 memory removal attempt | 138 | W149 | rewrite and prune of the 30 R2 copies | Snapshot `eec729a7` (2026-10-13), owner request 2026-11-19 | FAIL | R2 refused removing the old snapshot file: "The object is locked by the bucket policy"; the R2 copies were uploaded from the 2026-10-20 re-initialization on, so the lock counts from upload. The rewrite left a new snapshot `d0f50bdd` without the export and no lock file; nothing was deleted | required | - |
 | Daily run without memory 2026-12-01 | 138 | W149 | `hyhome-backup.timer` run after the W149 merge | Host systemd runs of 2026-11-28 to 2026-12-01; read-only `restic cmd state ls --no-lock` of state snapshot `ed6738fd` (2026-12-01 03:39 KST), recorded under SPEC-0274 TSK-0008 E04 | PASS | Each run finished with Restic backup, check and copy and logged no memory line; `ed6738fd` holds 20,243 entries and no `exports/agent-memory.sqlite3` | required | Daily run without memory |
+| R2 removal observed | 138 | W149 | rewrite and prune of the 30 R2 copies | R2 repository on 2026-12-15 through the guarded `memory-export-rewrite` of commit `af3e9f84d` (RUN-0021 8.5.1, owner-approved); recorded as SPEC-0276 TSK-0070 E14; follows R2 memory removal and R2 memory removal attempt | PASS | `memory-export-targets` listed 0 snapshots referencing `/src/state/exports/agent-memory.sqlite3`; `memory-export-rewrite` had nothing to rewrite, exit 0; `check` found no errors, exit 0 | required | R2 memory removal, R2 memory removal attempt |
+| R2 removal replacement review | 138 | W149 | review that the replacement procedure keeps the removal guarantee | Commit `af3e9f84d` (`offsite.sh` `memory-export-targets` and `memory-export-rewrite`, stub-restic tests) and the owner's acceptance of SPEC-0276 AC-0080 on 2026-12-15 | PASS | The manual rewrite and prune of the 30 copies is replaced by a listing of every R2 snapshot referencing the export by exact ID and a hash-confirmed rewrite that fails while any reference remains; an empty listing therefore proves the same thing the manual removal was to prove: no R2 snapshot holds the export | required | - |
 
 ### Resolution Links
 
 Size charge GREEN resolves Size charge RED, Daily export GREEN resolves
 Daily export RED, Exclusion GREEN resolves Exclusion RED and D06 records
 GREEN resolves D06 records RED. Daily run without memory 2026-12-01
-resolves Daily run without memory.
+resolves Daily run without memory. R2 removal observed resolves R2 memory
+removal and R2 memory removal attempt with the same check. R2 removal observed
+replaces R2 memory removal and R2 memory removal attempt: their manual rewrite
+and prune gave way to the guarded `memory-export-rewrite` of commit
+`af3e9f84d`, and R2 removal replacement review confirms the replacement keeps
+their guarantee.
 
 ## Acceptance Decision
 
@@ -247,7 +270,7 @@ resolves Daily run without memory.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 138 | pending | Exclusion GREEN, Local memory removal, Ledger reconcile, D06 records GREEN, Real store migration, Cross-provider round trip, Cross-provider stale write, First run without memory | On 2026-11-19 the owner chose to accept once the open required rows are resolved; they stay required and open | @buenhyden |
+| 138 | accepted | Exclusion GREEN, Local memory removal, Ledger reconcile, D06 records GREEN, Real store migration, Cross-provider round trip, Cross-provider stale write, First run without memory, R2 removal observed, R2 removal replacement review | On 2026-11-19 the owner chose to accept once the open required rows are resolved; R2 removal observed resolved them on 2026-12-15 and the owner accepted that day (#owner-decision-2026-12-15) | @buenhyden |
 
 ### Remaining Conditions
 
@@ -269,6 +292,9 @@ it does not show upload times, so no partial removal was attempted; the local sn
 and the runs of 2026-11-28 to 2026-12-01 completed; state snapshot `ed6738fd` of 2026-12-01 holds no memory export (Daily run without memory 2026-12-01).
 W150 and W151 are observed.
 
+2026-12-15: none remain. No R2 snapshot references the memory export (R2
+removal observed), and criterion 138 is accepted (#owner-decision-2026-12-15).
+
 ## Handoff
 
 ### Promotion Receipt
@@ -281,4 +307,4 @@ W150 record semantics.
 
 ### Next Owner
 
-The implementer owns the W149 R2 removal and the first daily run observation. The owner decides criterion 138.
+None since 2026-12-15: criterion 138 is accepted and this Task is completed. RUN-0021 8.5.1 keeps the guarded rewrite procedure.

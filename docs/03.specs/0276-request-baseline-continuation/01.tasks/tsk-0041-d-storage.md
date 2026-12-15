@@ -1,14 +1,14 @@
 ---
 title: "D-STORAGE Dataset Placement Task"
-version: "0.10.0"
+version: "0.11.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-11"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0041"
 parent_ids:
@@ -176,12 +176,19 @@ Read-only (E20). Devices: `sda` Crucial CT275MX300 (SSD, SATA), `sdb` Toshiba DT
 
 `python3 scripts/operations/storage-write-rate.py collect ~/.local/state/hy-home/storage-write-rate/2026-12-12-v3 t0` at 08:57 KST, after the six W2/W1b services and the Grafana and MLflow updates settled. t1 follows 24 h later; the stage-2 placement review uses this pair.
 
+###### Owner decision 2026-12-15
+
+Source: user
+
+In chat on 2026-12-15 the owner, @buenhyden, directed that the Stage 03 records lagging finished work are closed. Every criterion this Task decides is accepted and every Plan pair it holds has PASS evidence, so it is completed; the open items under Remaining Conditions move to the durable owners named there.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0041 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0041 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0041 | in-progress | completed | #owner-decision-2026-12-15 |
 
 ##### Blockers and Decisions
 
@@ -243,6 +250,8 @@ E03 resolves E02 and E05 resolves E04 with the same suite after the change.
 - 2026-12-10 (E16): `sdb` is also IOPS-bound, not only the SSD budget-bound. About 70 IOPS of small synchronous writes (top `pyroscope`, `k3d-hyhome-server-0`, `kafka-1`, `mng-pg`) kept it 55-100% busy and stalled builds, container removal and a `compose-start` run. Stage 2 therefore weighs both limits: moving `prometheus-data` and `tempo-data` to HDD would add to the saturated disk, so it needs a measured HDD IOPS headroom first; the first relief is at the source (the Pyroscope and k3d write rates), not a move to the SSD, which the 80 TBW budget rules out.
 - 2026-12-10 (E17, owner "권장안대로"): stage 2 keeps `prometheus-data` and `tempo-data` on the SSD for now: moving tempo buys about 0.2 rated-TBW years and would add writes to the IOPS-bound HDD (E16). The SSD budget is set by host-level writes, so stage 2 first attributes `user.slice`, `system.slice` and the unattributed share; the HDD relief starts with Pyroscope (first by bytes and IOPS: retention, ingestion interval, compaction). Prometheus and the k3d nodes need a v4 t0/t1 window without recreates, after the W2, W1b and W3 applies.
 - 2026-12-08 (v15 D-STORAGE T02): the write-rate collector is version 3 (E13–E15). Per-store writes are now counted per whole disk, so the stage-2 review of moving `prometheus-data` and `tempo-data` to HDD must use a v3 t0/t1 pair: the 12.7 GB/day in the line above is a v2 upper bound that counted dm-0 twice, and most SSD writes come from outside the containers (`user.slice`, k3s and unattributed kernel writeback). The next comparison takes `--rated-tbw-bytes 80000000000000` with the latest SMART values, and its `binding_basis` is the rated TBW.
+- 2026-12-15 (#owner-decision-2026-12-15): Superseded: the E08 pending note (E08 passed on 2026-12-07 and AC-0045 is accepted), the t1 apply checklist (complete) and the W2 date gate (passed on 2026-12-09).
+- 2026-12-15 (#owner-decision-2026-12-15): Live: the stage 2 and stage 3 placement reviews (SSD rated-TBW budget, HDD IOPS headroom, `prometheus-data` and `tempo-data` placement on a v3 or later t0/t1 pair) and the write-rate relief at the source; [POL-0102](../../../05.operations/02.policies/10.platform-and-backup/0102-host-storage-placement.md) owns the SSD gate and [RUN-0047](../../../05.operations/03.runbooks/07.observability/0047-pyroscope.md) the Pyroscope settings. The reviews themselves are a post-P17 backlog line, owner @buenhyden.
 
 #### Handoff
 
@@ -253,6 +262,8 @@ E03 resolves E02 and E05 resolves E04 with the same suite after the change.
 ##### Next Owner
 
 @buenhyden for snapshots t0 and t1, the rated TBW check, stage 2 and AC-0045.
+
+None in this package since 2026-12-15: POL-0102 owns the storage gate and the stage 2 and 3 reviews are a post-P17 backlog line (@buenhyden).
 
 ## 적용과 확인
 

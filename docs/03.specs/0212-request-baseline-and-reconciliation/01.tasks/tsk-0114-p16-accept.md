@@ -1,19 +1,25 @@
 ---
 title: "P16 Acceptance Task"
-version: "0.11.2"
+version: "0.12.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "cancelled"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-03"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0114"
 parent_ids:
 - "SPEC-0212-PLAN-0001"
 created: "2026-11-24"
+cancellation:
+  reason: "Cancelled on 2026-12-15: final cutover readiness moved to the 6.1.0 A12 and A13 steps (SPEC-0276 TSK-0071 and TSK-0072) and their final-readiness.json, so this P16 readiness ledger is no longer the cutover gate"
+  authorization_ref: "#owner-decision-2026-12-15"
+  criteria_disposition:
+  - criterion: 170
+    withdrawal_ref: "#owner-decision-2026-12-15"
 ---
 
 # P16 Acceptance Task
@@ -166,12 +172,28 @@ readiness is READY since 2026-12-02) and the four open Stage 03 packages
 (0204, 0212, 0218, 0274; refreshed 2026-12-03).
 Not selected and not a reason: the K8s Wiki (NOT_SELECTED).
 
+###### Owner decision 2026-12-15
+
+Source: user
+
+In chat on 2026-12-15 the owner, @buenhyden, directed that Stage 03 Specs,
+Plans and Tasks whose direction no longer matches the current work are
+retired. This Task is cancelled on that basis: the cutover readiness it
+tracked is now owned by the 6.1.0 A12 and A13 steps,
+SPEC-0276 TSK-0071
+and TSK-0072,
+with `.workspace/governance-v6-cutover/final-readiness.json` as the single
+state owner. Criterion 170 stays in the Spec, so it is closed as not-required
+for that reason, not accepted; all evidence and the ledger above keep their
+text as history.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0114 | draft | ready | #inputs-and-authority |
 | SPEC-0212-TSK-0114 | ready | in-progress | #work-performed |
+| SPEC-0212-TSK-0114 | in-progress | cancelled | #owner-decision-2026-12-15 |
 
 ##### Blockers and Decisions
 
@@ -222,7 +244,7 @@ E08 resolves E07 and E09 resolves E05.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 170 | pending | E01,E02,E03,E04,E06,E08,E11 | The ledger, the recorded acceptances and the ref preparation are complete; the cutover stays not ready while the listed boundaries are open | @buenhyden |
+| 170 | not-required | E01,E02,E03,E04,E06,E08,E11 | Superseded: final cutover readiness is owned by the 6.1.0 A12 and A13 steps (SPEC-0276 TSK-0071, TSK-0072) and final-readiness.json; owner decision 2026-12-15 (#owner-decision-2026-12-15) | @buenhyden |
 
 ##### Remaining Conditions
 
@@ -251,6 +273,10 @@ stash or branch that is not this task's are required conditions to resolve
 with their owners, never temporary items to delete; on 2026-12-02 the primary
 checkout was the only worktree and no stash existed.
 
+2026-12-15: none remain here. This Task is cancelled and criterion 170 is
+not-required (#owner-decision-2026-12-15); the readiness conditions above are read, where
+still current, by SPEC-0276 TSK-0071 and TSK-0072.
+
 #### Handoff
 
 ##### Promotion Receipt
@@ -263,6 +289,9 @@ readiness ledger only.
 The owner closes the listed boundaries; this Task's ledger is re-read before
 P17-FINAL-CUTOVER, which is not executed automatically. Keep the package
 through P17.
+
+None in this package since 2026-12-15: the Task is cancelled; SPEC-0276
+TSK-0071 and TSK-0072 own final readiness.
 
 ## 적용과 확인
 
