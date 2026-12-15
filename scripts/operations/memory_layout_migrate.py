@@ -25,8 +25,10 @@ A canonical layout that is active rotates to the next generation instead:
   rotate-restamp  stamp every core and runtime store with the new generation,
                   one journalled store at a time, then switch the identity
   verify-only     as above, then `activate`
-  rollback        before activate: the snapshots and the identity before
-                  `rotate-prepare`, exactly
+  rollback        before activate: restores and verifies the snapshots and
+                  leaves the identity `fenced`; never over an `active` one
+  rotate-resume   after a rollback: checks every store against the confirmed
+                  --generation and reopens it through a new grant
 
 A source of another purpose or workspace, an alias, an unknown hot journal or
 an existing target is refused before anything is written, and refused files
@@ -357,6 +359,8 @@ def _copy(source: Path, target: Path, data: bytes | None = None) -> None:
     descriptor = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(descriptor, "wb") as stream:
         stream.write(source.read_bytes() if data is None else data)
+        stream.flush()
+        os.fsync(stream.fileno())
 
 
 def _fence(m: Migration, drain_seconds: float) -> dict:
@@ -988,10 +992,15 @@ def activate(m: Migration) -> dict:
             raise Refused(
                 "STATE_DISALLOWED", f"{store.name} is not a writable 0600 store"
             )
-    _publish_identity(
-        m.workspace, store_state.transition(identity, "active", m.token, now())
-    )
-    m.token_path.unlink()
+    if not (
+        identity["state"] == "active"
+        and identity["generation"] == m.journal["new_generation"]
+    ):
+        _publish_identity(
+            m.workspace, store_state.transition(identity, "active", m.token, now())
+        )
+    # Published before a crash: the same owner only finishes the cleanup.
+    m.token_path.unlink(missing_ok=True)
     shutil.rmtree(m.folder / "snapshot", ignore_errors=True)
     return {}
 
@@ -1096,10 +1105,74 @@ def _claim(m: Migration, reason: str | None) -> None:
     store_state.update(path, change)
 
 
+def _pending(root: Path) -> list[str]:
+    """Work a rotation would carry across generations: it must finish first.
+
+    ponytail: native dispatch leases live in the user's state folder, outside
+    the workspace; the owner stops native runs before `rotate-prepare`.
+    """
+    found = []
+    # The canonical names, read before the identity is checked.
+    leases = _store(root / layout.relative("dispatch"), "dispatch")
+    if leases.exists():
+        count = _scalar(
+            leases,
+            "SELECT count(*) FROM leases WHERE holder IS NOT NULL"
+            f" AND expires > {time.time()}",
+        )
+        if count:
+            found.append(f"{count} unexpired dispatch lease(s)")
+    capacity = root / layout.relative("capacity")
+    if capacity.exists():
+        count = _scalar(
+            capacity, "SELECT count(*) FROM operations WHERE state='pending'"
+        )
+        if count:
+            found.append(f"{count} pending capacity operation(s)")
+    return found
+
+
+def _refuse_pending(root: Path) -> None:
+    found = _pending(root)
+    if found:
+        raise Refused("BUSY", "finish or expire first: " + ", ".join(found))
+
+
+def _sync_dir(path: Path) -> None:
+    descriptor = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+def _snapshot(store: Path, target: Path) -> str:
+    """The store's bytes under a SHARED lock, so no writer commits meanwhile."""
+    reader = sqlite3.connect(
+        store.absolute().as_uri() + "?mode=ro", uri=True, isolation_level=None
+    )
+    try:
+        reader.execute("BEGIN")
+        reader.execute("SELECT count(*) FROM sqlite_master").fetchone()
+        before = _digest(store)
+        _copy(store, target)
+        after = _digest(store)
+        reader.execute("COMMIT")
+    finally:
+        reader.close()
+    if before != after or _digest(target) != before:
+        raise Refused("BUSY", f"{store.name} changed during its snapshot")
+    _sync_dir(target.parent)
+    return before
+
+
 def rotate_prepare(m: Migration, drain_seconds: float, reason: str | None) -> dict:
+    root = layout.memory_root(m.workspace)
+    if m.journal is None:
+        _refuse_pending(root)  # before any change
     _claim(m, reason)
     identity = _fence(m, drain_seconds)
-    root = layout.memory_root(m.workspace)
+    _refuse_pending(root)  # again, once every writer is fenced
     snapshot = m.journal.setdefault("snapshot", {})
     for key in CORE + RUNTIME:
         store = layout.store_file(root, key)
@@ -1109,9 +1182,8 @@ def rotate_prepare(m: Migration, drain_seconds: float, reason: str | None) -> di
         layout.check_store(store, key, identity)  # every store is current
         if any(os.path.lexists(f"{store}{s}") for s in ("-journal", "-wal")):
             raise Refused("RECOVERY_REQUIRED", f"{store.name} has a sidecar")
-        # Fenced and without a sidecar, the file bytes are the whole store.
-        _copy(store, m.folder / "snapshot" / relative)
-        snapshot[relative] = {"key": key, "digest": _digest(store)}
+        digest = _snapshot(store, m.folder / "snapshot" / relative)
+        snapshot[relative] = {"key": key, "digest": digest}
         m.save()
     return {
         "old_generation": m.journal["old_generation"],
@@ -1128,16 +1200,44 @@ def _restamp_store(m: Migration, key: str, path: Path) -> None:
         connection.execute(
             "UPDATE store_meta SET value=? WHERE key='generation'", (str(new),)
         )
-        if key == "analysis":
-            # As in `convert`: a run admitted before the fence never resumes,
-            # and the owner binds the outbox pending at the fence.
+        tables = {
+            row[0]
+            for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            )
+        }
+        if key == "analysis" and "lease" in tables:
+            # As in `convert`: a run admitted before the fence never resumes.
             connection.execute("UPDATE lease SET owner=NULL, expires_at=NULL")
+        if key == "analysis" and "promotions" in tables:
+            # The owner binds the outbox pending at the fence, as `convert`.
+            columns = {
+                r[1] for r in connection.execute("PRAGMA table_info(promotions)")
+            }
+            if "generation" not in columns:
+                connection.execute(
+                    "ALTER TABLE promotions ADD COLUMN generation INTEGER"
+                )
             connection.execute(
                 "UPDATE promotions SET generation=? WHERE state='pending'", (new,)
             )
         connection.execute("COMMIT")
     finally:
         connection.close()
+
+
+def _roll_back_own_journal(store: Path, digest: str) -> None:
+    """Undo a re-stamp transaction a crash interrupted; only the owner writes
+    a fenced store, so the hot journal is ours and must restore the snapshot."""
+    connection = sqlite3.connect(store, isolation_level=None)
+    try:
+        connection.execute("SELECT count(*) FROM sqlite_master").fetchone()
+    finally:
+        connection.close()
+    if os.path.lexists(f"{store}-journal") or _digest(store) != digest:
+        raise Refused(
+            "RECOVERY_REQUIRED", f"{store.name} did not roll back to its snapshot"
+        )
 
 
 def rotate_restamp(m: Migration) -> dict:
@@ -1150,6 +1250,8 @@ def rotate_restamp(m: Migration) -> dict:
         if relative in done:
             continue
         store = root / relative
+        if os.path.lexists(f"{store}-journal"):
+            _roll_back_own_journal(store, entry["digest"])
         # A store committed before a crash, ahead of its record, is ours.
         if layout.store_meta(store).get("generation") != str(new):
             if _digest(store) != entry["digest"]:
@@ -1166,37 +1268,107 @@ def rotate_restamp(m: Migration) -> dict:
 
 
 def rotate_rollback(m: Migration) -> dict:
-    """Before activate: every store and the identity as before the claim."""
+    """Before activate: every store as before the claim, the identity `fenced`.
+
+    D16: the restored copy is checked in `fenced`; the old admission is never
+    reactivated here, and an identity that is already `active` (a writer may
+    have started) is never restored over. `rotate-resume` reopens it.
+    """
     journal = m.journal
+    if journal.get("rolled_back_at"):
+        return {"already": True, "next": "rotate-resume"}
     path = layout.identity_path(m.workspace)
     identity = store_state.load(path)
-    if identity != journal["original"]:
-        m.identity()  # only the rotation's own owner restores
+    if identity == journal["original"]:
+        # Nothing was claimed, so nothing changed: close the rotation.
+        journal.update(aborted_at=now(), complete=True, failed=None)
+        m.save()
+        m.token_path.unlink(missing_ok=True)
+        return {"aborted": "the identity was never claimed"}
+    m.identity()  # only the rotation's own owner restores
+    if identity["state"] == "active":
+        raise Refused(
+            "STATE_DISALLOWED", "the identity is active; it is never restored over"
+        )
     root = layout.memory_root(m.workspace)
     saved = m.folder / "snapshot"
-    for relative, entry in journal.get("snapshot", {}).items():
+    snapshot = journal.get("snapshot", {})
+    for relative, entry in snapshot.items():
         if _digest(saved / relative) != entry["digest"]:
             raise Refused("RECOVERY_REQUIRED", f"the snapshot of {relative} changed")
-    for relative, entry in journal.get("snapshot", {}).items():
+    for relative, entry in snapshot.items():
         store = root / relative
-        if store.exists() and _digest(store) == entry["digest"]:
-            continue
-        staged = store.with_name(store.name + ".rollback")
-        _copy(saved / relative, staged)
-        os.replace(staged, store)
-        # The restored bytes predate any interrupted re-stamp transaction.
+        if not store.exists() or _digest(store) != entry["digest"]:
+            staged = store.with_name(store.name + ".rollback")
+            _copy(saved / relative, staged)
+            os.replace(staged, store)
+            _sync_dir(store.parent)
+        if _digest(store) != entry["digest"]:
+            raise Refused("RECOVERY_REQUIRED", f"{relative} was not restored")
+        # The verified bytes predate any interrupted re-stamp transaction.
         Path(f"{store}-journal").unlink(missing_ok=True)
-    store_state.update(path, lambda _: journal["original"])
-    changed = [
-        relative
-        for relative, entry in journal.get("snapshot", {}).items()
-        if _digest(root / relative) != entry["digest"]
-    ]
-    if changed:
-        raise Refused("RECOVERY_REQUIRED", "a store was not restored", stores=changed)
-    m.journal = None
-    shutil.rmtree(m.folder)
-    return {"restored": f"generation {journal['old_generation']}"}
+    left = [r for r in snapshot if os.path.lexists(f"{root / r}-journal")]
+    if left:
+        raise Refused("RECOVERY_REQUIRED", "a journal is left", stores=left)
+    original, owner = journal["original"], store_state.fingerprint(m.token)
+    fenced = {
+        **original,
+        "state": "fenced",
+        "control": {"owner": owner, "drain": None, "verify": None},
+    }
+    store_state.update(path, lambda _: store_state.validate(fenced))
+    journal.update(rolled_back_at=now(), failed=None)
+    m.save()
+    return {
+        "restored": f"generation {journal['old_generation']}",
+        "next": "rotate-resume",
+    }
+
+
+def rotate_resume(m: Migration, generation: int | None) -> dict:
+    """After a rollback: reopen at the generation the owner fixed, confirmed.
+
+    Every store binding is checked against that generation, and the identity
+    moves `fenced` -> `verify_only` -> `active` with a new grant, never the old
+    admission; the token and snapshots then go, and the journal stays.
+    """
+    journal = m.journal
+    if not journal.get("rolled_back_at"):
+        raise Refused("STATE_DISALLOWED", "rotate-resume follows a rollback")
+    identity = m.identity()
+    if identity["state"] != "fenced":
+        raise Refused("STATE_DISALLOWED", f"identity is {identity['state']}")
+    if generation is None:
+        raise Refused("STATE_DISALLOWED", "rotate-resume needs --generation")
+    expected = confirm_value({**identity, "generation": generation})
+    if os.environ.get(CONFIRM_ENV) != expected:
+        raise Refused(
+            "CONFIRM_REQUIRED",
+            f"set {CONFIRM_ENV} to confirm generation {generation}",
+            confirm=expected,
+        )
+    if generation != identity["generation"]:
+        raise Refused(
+            "STALE_GENERATION",
+            f"the restored stores carry generation {identity['generation']}",
+        )
+    root = layout.memory_root(m.workspace)
+    for key in CORE + RUNTIME:
+        layout.check_store(layout.store_file(root, key), key, identity)
+    grant = store_state.VerifyGrant(
+        secrets.token_hex(32), "rotate-resume", ("read",), _later(60)
+    )
+    identity = store_state.transition(
+        identity, "verify_only", m.token, now(), generation=generation, verify=grant
+    )
+    _publish_identity(m.workspace, identity)
+    _publish_identity(
+        m.workspace, store_state.transition(identity, "active", m.token, now())
+    )
+    m.token_path.unlink(missing_ok=True)
+    shutil.rmtree(m.folder / "snapshot", ignore_errors=True)
+    journal.update(resumed_at=now(), resumed_generation=generation, complete=True)
+    return {"resumed": generation}
 
 
 ACTIONS = {
@@ -1210,20 +1382,36 @@ ACTIONS = {
 
 
 @contextlib.contextmanager
-def _locked(workspace: Path, request: str):
+def _locked(workspace: Path, request: str, create: bool = False):
+    """The migration folder's lock; `create` makes the folder first, so a
+    rotation's claim already runs under it, and removes it again when the
+    step leaves no journal."""
     folder = migration_dir(workspace, request)
+    made = []
+    if create:
+        for path in (folder.parent.parent, folder.parent, folder):
+            if not path.exists():
+                _private_dir(path)
+                made.append(path)
     if not folder.is_dir():
         yield Migration(workspace, request)
         return
     descriptor = os.open(folder / "lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    m = None
     try:
         try:
             fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise Refused("BUSY", "another run of this migration holds it") from None
-        yield Migration(workspace, request)
+        m = Migration(workspace, request)
+        yield m
     finally:
         os.close(descriptor)
+        if made and (m is None or m.journal is None):
+            (folder / "lock").unlink(missing_ok=True)
+            for path in reversed(made):
+                with contextlib.suppress(OSError):
+                    path.rmdir()
 
 
 def _record_failure(m: Migration, command: str) -> None:
@@ -1238,15 +1426,21 @@ def _step(
     resume: bool,
     drain_seconds: float,
     reason: str | None = None,
+    generation: int | None = None,
 ) -> dict:
     journal = m.journal
     if command not in ("prepare", "rotate-prepare") and journal is None:
         raise Refused("STATE_DISALLOWED", "no migration was prepared")
     rotation = m.rotation if journal else command == "rotate-prepare"
     sequence = ROTATION if rotation else STEPS
-    if command in (*STEPS, *ROTATION) and command not in sequence:
-        kind = "rotation" if rotation else "migration"
+    kind = "rotation" if rotation else "migration"
+    if (command in (*STEPS, *ROTATION) and command not in sequence) or (
+        command == "rotate-resume" and not rotation
+    ):
         raise Refused("STATE_DISALLOWED", f"{command} is not a step of a {kind}")
+    rolled_back = rotation and journal and journal.get("rolled_back_at")
+    if rolled_back and command not in ("rotate-resume", "rollback"):
+        raise Refused("STATE_DISALLOWED", "the rotation was rolled back: rotate-resume")
     if journal and journal.get("complete"):
         if command == "rollback":
             raise Refused("MIGRATION_COMPLETE", "the migration is active")
@@ -1268,6 +1462,8 @@ def _step(
             result = prepare(m, drain_seconds)
         elif command == "rotate-prepare":
             result = rotate_prepare(m, drain_seconds, reason)
+        elif command == "rotate-resume":
+            result = rotate_resume(m, generation)
         elif command == "rollback":
             return rotate_rollback(m) if rotation else rollback(m)
         elif command == "activate":
@@ -1276,7 +1472,7 @@ def _step(
         else:
             result = ACTIONS[command](m)
     except Refused:
-        if command not in ("prepare", "rotate-prepare", "rollback"):
+        if command not in ("prepare", "rotate-prepare", "rotate-resume", "rollback"):
             _record_failure(m, command)
         raise
     except (OSError, sqlite3.Error) as error:
@@ -1297,6 +1493,7 @@ def execute(
     resume: bool = False,
     drain_seconds: float = 5.0,
     reason: str | None = None,
+    generation: int | None = None,
 ) -> dict:
     """Run one step and return its receipt; a refusal is a receipt too."""
     receipt = {"command": command, "migration_id": request, "ok": False}
@@ -1319,8 +1516,11 @@ def execute(
             if found:
                 raise Refused("TARGET_COLLISION", "a target exists")
         else:
-            with _locked(workspace, request) as m:
-                receipt.update(_step(m, command, resume, drain_seconds, reason))
+            create = command == "rotate-prepare"
+            with _locked(workspace, request, create) as m:
+                receipt.update(
+                    _step(m, command, resume, drain_seconds, reason, generation)
+                )
                 if m.journal is not None:
                     receipt["new_generation"] = m.journal.get("new_generation")
         path = layout.identity_path(workspace)
@@ -1339,13 +1539,21 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "command",
-        choices=("plan", *STEPS, *ROTATION[:2], "activate", "rollback"),
+        choices=(
+            "plan",
+            *STEPS,
+            *ROTATION[:2],
+            "rotate-resume",
+            "activate",
+            "rollback",
+        ),
     )
     parser.add_argument("--workspace", required=True, type=Path)
     parser.add_argument("--request", required=True)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--drain-seconds", type=float, default=5.0)
     parser.add_argument("--reason", help="why rotate-prepare re-owns the identity")
+    parser.add_argument("--generation", type=int, help="rotate-resume's generation")
     args = parser.parse_args(argv)
     receipt = execute(
         args.command,
@@ -1354,6 +1562,7 @@ def main(argv: list[str] | None = None) -> int:
         resume=args.resume,
         drain_seconds=args.drain_seconds,
         reason=args.reason,
+        generation=args.generation,
     )
     sys.stdout.write(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
     return 0 if receipt["ok"] else 2
