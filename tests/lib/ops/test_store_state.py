@@ -133,7 +133,7 @@ class StoreStateTests(unittest.TestCase):
         for operation in ("write", "read"):
             with self.subTest(operation=operation):
                 self.assertRefused(
-                    "WRITE_FENCED", new, ss.Request("ws-fixture", 1, operation)
+                    "STALE_GENERATION", new, ss.Request("ws-fixture", 1, operation)
                 )
         self.assertRefused("WRITE_FENCED", new, ss.Request("ws-foreign", 2, "write"))
         # The old generation's verify token or drain grant never opens the new one.
@@ -141,17 +141,30 @@ class StoreStateTests(unittest.TestCase):
             new, "maintenance", OWNER, T0, inflight=("a1",), drain_until=T2
         )
         self.assertRefused(
-            "WRITE_FENCED",
+            "STALE_GENERATION",
             maintenance,
             ss.Request("ws-fixture", 1, "drain", actor=OWNER, admission_id="a1"),
         )
+
+    def test_a_generation_mismatch_is_stale_and_a_workspace_mismatch_fenced(
+        self,
+    ) -> None:
+        active = self._active(generation=2)
+        for generation in (None, 1, 3):  # missing, older, newer
+            with self.subTest(generation=generation):
+                self.assertRefused(
+                    "STALE_GENERATION",
+                    active,
+                    ss.Request("ws-fixture", generation, "write"),
+                )
+        self.assertRefused("WRITE_FENCED", active, ss.Request("ws-foreign", 2, "write"))
 
     def test_a_missing_generation_is_refused(self) -> None:
         active = self._active()
         for generation in (None, True, "1", -1):
             with self.subTest(generation=generation):
                 self.assertRefused(
-                    "WRITE_FENCED",
+                    "STALE_GENERATION",
                     active,
                     ss.Request("ws-fixture", generation, "write"),
                 )

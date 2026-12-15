@@ -1,6 +1,6 @@
 ---
 title: "A12 Prepare Cutover Task for Package 6.1.0"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -206,6 +206,10 @@ This list is a read-only analysis. A1 was reproduced in the rehearsal above. TSK
 - **Not used anywhere:** review-carry keyed by commit and `git describe`.
 - **Dead SHA pin:** `lifecycle/contract.py:54-58` holds one; it can be deleted.
 
+###### Phase 3: stale-generation refusal code
+
+D16 names a missing or other generation `STALE_GENERATION`, while `store_state.authorize()` refused it with `WRITE_FENCED`. Another workspace stays `WRITE_FENCED`; a missing, malformed, older or newer generation is now `STALE_GENERATION`. The tests and the shared-memory and task-execution guides that expected the old code follow. `session_capture.py` and `work_dispatch.py` pass the code through and needed no change.
+
 ##### Blockers and Decisions
 
 - **P17 blockers:** P17 stays blocked (`p17_ready` false) until all of these are done:
@@ -235,10 +239,12 @@ This list is a read-only analysis. A1 was reproduced in the rehearsal above. TSK
 | E09 | AC-0081 | W80 | review | Tracked code for old-history use | read-only analysis, file and line reads | - | 0 | PASS | item-5 table above | true | - |
 | E10 | AC-0081 | W80 | automated | Changed documents | metadata, links, markdownlint | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment`; `markdownlint-cli2` | 0 | PASS | recorded at commit | true | - |
 | E11 | AC-0081 | W80 | observation | This change's PR | GitHub Actions | hosted candidate checks | - | NOT_RUN | Not pushed in phase 1 | true | - |
+| E12 | AC-0081 | W80 | automated | Branch with the new test, before the change | Python 3 (.venv) unittest | `python -m unittest tests.lib.ops.test_store_state.StoreStateTests.test_a_generation_mismatch_is_stale_and_a_workspace_mismatch_fenced` | 1 | FAIL | RED: 3 failures, missing, older and newer generation raised `WRITE_FENCED` | true | - |
+| E13 | AC-0081 | W80 | automated | Branch after the change | Python 3 (.venv) unittest | `python -m unittest tests.lib.ops.test_store_state.StoreStateTests.test_a_generation_mismatch_is_stale_and_a_workspace_mismatch_fenced` | 0 | PASS | GREEN: 1 test OK | true | E12 |
 
 ##### Resolution Links
 
-None.
+E13 resolves E12.
 
 #### Acceptance Decision
 
@@ -246,7 +252,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0081 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11 | #remaining-conditions | - | @buenhyden | - |
+| AC-0081 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

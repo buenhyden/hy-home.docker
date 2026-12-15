@@ -8,9 +8,9 @@ Stores consume `authorize()` at admission and again just before commit;
 store and publishes no identity: the caller names the identity file.
 
 Refusal codes: `STATE_DISALLOWED` (the state does not allow the operation),
-`WRITE_FENCED` (another workspace, a missing or older generation, or a
-non-owner in `fenced`) and `VERIFY_TOKEN_INVALID`. A request from an older
-generation, such as a late Stop, SessionEnd, outbox or retry, is refused and
+`WRITE_FENCED` (another workspace, or a non-owner in `fenced`),
+`STALE_GENERATION` (a missing, malformed, older or newer generation) and
+`VERIFY_TOKEN_INVALID`. A request from an older generation, such as a late Stop, SessionEnd, outbox or retry, is refused and
 never relabelled into the current generation.
 """
 
@@ -136,15 +136,17 @@ def _is_owner(identity: dict, token: str | None) -> bool:
 def authorize(identity: dict, request: Request, now: str) -> None:
     """Return when `request` may run now; raise StoreStateError otherwise."""
     validate(identity)
+    if request.workspace_id != identity["workspace_id"]:
+        raise StoreStateError(
+            "WRITE_FENCED", f"request is for workspace {request.workspace_id!r}"
+        )
     if (
-        request.workspace_id != identity["workspace_id"]
-        or not _generation(request.generation)
+        not _generation(request.generation)
         or request.generation != identity["generation"]
     ):
         raise StoreStateError(
-            "WRITE_FENCED",
-            f"request is for {request.workspace_id!r} generation "
-            f"{request.generation!r}, not the current one",
+            "STALE_GENERATION",
+            f"request is for generation {request.generation!r}, not the current one",
         )
     state, control = identity["state"], identity["control"]
     if request.verify_token is not None:
