@@ -1,6 +1,6 @@
 ---
 title: "A13 Accept Task for Package 6.1.0"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -180,7 +180,7 @@ A read-only security-auditor reviewed `main` `786e7e4d7` in a context separate f
 
 An independent read-only security re-review of `main` `0981b0ab0` (E37) found:
 
-- **H1:** fixed in code by PR #1703. The round-2 live rehearsal is `NOT_RUN`.
+- **H1:** fixed in code by PR #1703. The round-2 live-copy rehearsal ran as [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E63 (PASS, resolving its E60): rollback to `fenced` at the previous generation and `rotate-resume` were rehearsed; activate to the next generation and the `BUSY` refusal were not, on the relocated copy.
 - **M1:** fixed.
 - **M2:** partial. `_dirty` digested an ignored folder file by file only at or inside an owned path, so a module or `.pth` planted in `.venv/.../site-packages` or `node_modules` could change what the checks load without changing the verdict. Fixed by `4a550065e`: every ignored `.venv`, `venv`, `node_modules` and `__pycache__` folder is digested by each file's lstat signature, ctime included (E38).
 - **LOW (bytecode):** a check run with `-E` or `-I` ignores `PYTHONPYCACHEPREFIX` and could load repository bytecode. Fixed by `4a550065e`: `__pycache__` folders are now part of the digest (E38).
@@ -252,6 +252,7 @@ The reset push and the protection exception are owner-run. The writer freeze als
 | E37 | AC-0082 | W81 | review | `main` `0981b0ab0`: H1, M1, M2 fixes | independent read-only security re-review | - | - | FAIL | H1 fixed in code, round-2 live rehearsal `NOT_RUN`; M1 fixed; M2 partial (ignored dependency folders digested only as `dir`); two LOW: bytecode under `-E`/`-I`, `run()` lease admission | true | - |
 | E38 | AC-0082 | W81 | automated | `fix/a13-m2-dispatch-deps` at `4a550065e`: `work_dispatch.py`, `test_work_dispatch.py` | unittest, ruff, script manifest; RED run on the `main` module | `python -m unittest tests.validation.test_work_dispatch`; `python -m unittest tests.lib.ops.test_memory_layout`; `ruff check`; `ruff format --check`; `check-script-manifest.py` | 0 | PASS | 77 and 20 tests OK; RED on `main`: planted `.pth`, module, same-size rewrite and `node_modules` file, `-E` bytecode and refreshed owned bytecode all integrate as succeeded, and `run()` rejects the admission argument | true | - |
 | E39 | AC-0082 | W81 | review | E05 findings after E37 and `4a550065e` | E37 and E38 reading | - | - | PASS | H1 fixed in code (PR #1703; round-2 live rehearsal `NOT_RUN`, not claimed); M1 fixed (E37); M2 and both LOW fixed by `4a550065e` (E38) | true | E05 |
+| E40 | AC-0082 | W81 | review | `main` `586cc375d` (contains `4a550065e` through `0335a5bcd`): the E37 findings in `scripts/operations/work_dispatch.py`, M1 opens and the H1 rehearsal record; resolves E37 | read-only review in a separate subagent context (not the E37 reviewer), source reading | - | - | PASS | M2 fixed: verdict Git runs with `core.excludesFile=/dev/null` (`work_dispatch.py:856`), every ignored path whose parts include `.venv`, `venv`, `node_modules` or `__pycache__` (`LOADED`, :782) is digested per file by lstat with ctime (`_tree_digest`/`_inode`, :888-893, :761-777), owned paths digest content (:894-895); bytecode LOW fixed: `__pycache__` is in `LOADED` and integration checks run with `PYTHONDONTWRITEBYTECODE=1` and a private `PYTHONPYCACHEPREFIX` (:1146-1152); admission LOW fixed: `main` passes its `(root, generation)` (:1473-1482, :1519) to `run()`, which builds `Leases(state, store_admission)` (:384-390, :100-118). M1 still in place (`memory_capacity.py:164`, `task_forecast.py:129-135`, lease store through `store_identity.open_store` with `admission`). H1 round-2 rehearsal: TSK-0071 E63 PASS on a copy (activation to generation 2 not rehearsed). Remaining stated limits, not defects: an ignored folder that only contains a `.venv`, and dependencies outside the work tree, stay unseen (:889-892); native claim paths build `Leases(state)` with the admission current at that time | true | E37 |
 
 ##### Resolution Links
 
@@ -263,7 +264,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0082 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39 | #remaining-conditions | - | @buenhyden | - |
+| AC-0082 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40  | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -281,7 +282,7 @@ P17_READY is false. Each blocker below names its owner and resume condition:
 - **B5 Owner acceptance of AC-0067 to AC-0081:** the owner accepts each criterion in its Task. Owner: `@buenhyden`.
 - **B6 Review H1, canonical store-generation rotation (E05 FAIL):** resolved — the canonical-rotation tool and procedure merged in PR #1703 (`main` `138de3249`), with implementation, review rounds and the live-copy rehearsal recorded in [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E47-E62.
 - **B7 Claude repository-hook refusal:** resolved — TSK-0065 E09 records the repository dispatcher refusing an out-of-brief native subagent `Edit` (PASS).
-- **Review E05:** resolved by E39. H1 is covered by [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E47-E62 and PR #1703, M1 is fixed (E37), and M2 and the two re-review LOW findings are fixed by `4a550065e` (E38). The H1 round-2 live rehearsal stays `NOT_RUN`.
+- **Review E05:** resolved by E39. H1 is covered by [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E47-E62 and PR #1703, M1 is fixed (E37), and M2 and the two re-review LOW findings are fixed by `4a550065e` (E38). The H1 round-2 live-copy rehearsal is TSK-0071 E63.
 - **B8 Section 6 rehearsal items (E04; round 2 E14-E25; round 3 E26-E35):** resolved. The owner chose option B on 2026-12-15, and items 1-4 pass on the round-3 candidate and its parentless root (E29-E33). P17 applies the steps in `plan.json` `renumbering.p17_steps_added_by_b8` and `p17_reference_rewrites`, including the AD-0031 m0021 delink.
 
 When the candidate moves, update only the affected evidence and judge P17_READY again.

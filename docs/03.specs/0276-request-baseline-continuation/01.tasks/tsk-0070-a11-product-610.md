@@ -1,6 +1,6 @@
 ---
 title: "A11 Product Task for Package 6.1.0"
-version: "0.2.1"
+version: "0.3.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -133,6 +133,7 @@ P17 rebinding procedure (after A12/A13 accept and the R2 removal is recorded): (
 | E10 | AC-0080 | W79 | observation | PR #1697 final head `ac3a535b6` | GitHub Actions | hosted candidate checks | 0 | PASS | `candidate-routing`, `candidate-core`, `candidate-documents`, `candidate-quality` passed after the backup-gate test fix; merged as `70dec9082` | true | - |
 | E11 | AC-0080 | W79 | automated | Review counterexample tests on `7d9fb49e5` | unittest, stub restic with `original` on every copied snapshot | `tests.validation.test_restic_offsite_cap` | 1 | FAIL | RED: 6 tests, 9 failures with subtests: a snapshot named by another's `original` was listed as `forget`; short, empty, upper-case and unknown `find` IDs were accepted; a `forget` call was made; the success line was `memory-export: none left` | true | - |
 | E12 | AC-0080 | W79 | automated | Review fix on `feat/a11-product` | unittest, stub restic | `tests.validation.test_restic_offsite_cap` | 0 | PASS | GREEN: 19 tests, 5 opt-in Docker rehearsals skipped: every referencing snapshot is a `rewrite` target, exact-ID match, failed or invalid `snapshots`/`find` and malformed IDs refuse with no write, a failed rewrite never reaches prune, no `forget` call, a remaining reference exits 65, exact success line; `test_restic_offsite_artifact` also OK | true | E11 |
+| E13 | AC-0080 | W79 | observation | R2 repository, 2026-12-15, `main` `586cc375d`; runbook RUN-0021 8.5.1 step 1, owner-approved, run by the parent session | owner approval, RUN-0021 8.5.1, read-only | `memory-export-targets` | 0 | PASS | Printed exactly `memory-export targets: 0 sha256=01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b` (the hash of the empty list): no R2 snapshot references `/src/state/exports/agent-memory.sqlite3`, the completion criterion, so step 2 (`memory-export-rewrite`) had nothing to do. Not observed: the step 4 `check`, the R2 repository size, and the timer stop and start of steps 0 and 5. Does not resolve E07, whose Command also names `check` | true | - |
 
 ##### Resolution Links
 
@@ -144,11 +145,11 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0080 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12 | #remaining-conditions | - | @buenhyden | - |
+| AC-0080 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13  | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Owner R2 run (E07) and its record; P17 blocked until then.
+- Owner R2 run (E07) and its record; P17 blocked until then. Step 1 found no target (E13, 0 snapshots reference the export), so no rewrite is needed; E07 stays open until the read-only step 4 `check` is observed and recorded with the R2 repository size, in a row with E07's Command or by an owner decision on E07.
 - Host-naming phases 2 and 3; Crawl4AI `UNKNOWN_OUTCOME` with D-TUNE; general-mail stage 2 with its owner.
 - Hosted PR checks (E10) and owner acceptance.
 
