@@ -907,7 +907,7 @@ def validate_current_references(root: pathlib.Path) -> tuple[Finding, ...]:
                 _finding(
                     "unregistered-reference-file",
                     pathlib.PurePosixPath("docs/90.references") / relative,
-                    "not a package README, protected leaf, or generated owner",
+                    "not a package README, research member, or generated owner",
                 )
             )
 

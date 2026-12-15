@@ -229,7 +229,9 @@ or remote branch protection.
   Registry no longer carries.
   Discharged: [External Capability Intake](../../../../.agents/governance/agentic.md#external-capability-intake)
   (AGENTIC-R81 to AGENTIC-R90) owns that boundary. Noted on 2026-12-15 when the
-  research package's code readers were retired; the decision body is unchanged.
+  research package's code readers were retired (SPEC-0276 TSK-0072); the link to
+  RES-0002-m0003 is reduced to its identifier because P17 deletes that package.
+  The decision body is unchanged.
 
 ## 적용과 확인
 

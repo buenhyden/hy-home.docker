@@ -40,7 +40,7 @@ updated: "2026-12-15"
 수용 책임은 SPEC-0204와 정식 발급된
 `SPEC-0204-TSK-0009`에
 있으며 공통 문서 통합은 총괄 순서를 따릅니다.
-JSON 자료는 기존 inventory·버전 projection을 대체하는 Registry가 아닙니다.
+JSON 자료는 기존 버전 projection(`infra/tech-stack.versions.json`)을 대체하는 Registry가 아닙니다.
 이 README는 `scripts/lib/supply_chain/latest_version_gate.py`와
 `scripts/lib/supply_chain/security_update_gate.py`의 durable gate contract
 authority입니다. script manifest는 Task가 아니라 이 README를 authority로
