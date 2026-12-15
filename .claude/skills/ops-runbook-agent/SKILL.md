@@ -1,6 +1,6 @@
 ---
 name: "ops-runbook-agent"
-description: "Use when implemented and verified operational behavior needs an executable runbook with expected signals, recovery, and escalation."
+description: "Use when implemented and verified operational behavior needs an executable runbook with expected signals, recovery, and escalation. Also use it to state the resource, external-contract and operator-acceptance boundary of an external product integration such as the Wiki. Do NOT use it to build a Wiki or record a mock acceptance."
 disable-model-invocation: true
 ---
 

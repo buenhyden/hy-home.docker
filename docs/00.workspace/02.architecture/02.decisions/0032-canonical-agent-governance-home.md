@@ -1,13 +1,13 @@
 ---
 title: "Canonical Agent Governance Home"
-version: "2.1.0"
+version: "2.2.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "architecture"
 artifact_id: "ADR-0032"
 parent_ids:
@@ -44,25 +44,17 @@ Actual inputs and preconditions are those declared by the role payload below.
 ADR-0029 separated the responsibilities of common norms, document machine
 contracts, executors, and native adapters. While keeping that separation, the
 user explicitly requested moving the common canonical source to
-repository-owned `.agents/` and removing the old governance directory. The
-current non-authoritative, empty-directory contract is the target of this
-change.
-
-This document supersedes the location/loading decision based on the explicit
-user relocation request and the Task's independent design review. The Task
-owns the remaining items of implementation verification. Human signatures,
-approval timestamps, and native execution results are not backfilled.
+repository-owned `.agents/` and removing the old governance directory. That
+relocation is complete; this record keeps the reasons and constraints of the
+resulting location model, and the policy owners keep the procedures.
 
 - Keep exactly one canonical source per shared meaning and changeable list.
-- Align Codex's repository skill discovery with the actual owning path.
+- Align each supported provider's native skill discovery with the actual
+  owning path.
 - Preserve native format and per-provider support differences, and existing
   approval/security boundaries.
-- Review and dispose of the content of 77 originals while keeping the
-  identifiers of 14 roles and 23 skills.
-- Document validation, CI, and the wiki must not miss the hidden canonical
-  source.
-- Do not modify archived Tasks or already-frozen bodies for the sake of path
-  cleanup.
+- Keep role and skill identifiers stable.
+- Document validation and CI must not miss the hidden canonical source.
 
 ###### Sources
 <!-- core-payload-level:4 -->
@@ -110,24 +102,25 @@ Adopt the following location model after an independent design review.
 - `.agents/roles/` owns the existing responsibility/input-output/permission/
   delegation contracts.
 - `.agents/skills/<name>/SKILL.md` owns the actual invocable procedures.
-  Existing metadata is preserved inside the standard native envelope, and both
-  providers' explicit invocation controls apply.
-- The governance/providers Registry owns the common provider mapping. Tool-
-  specific authored descriptions use `.claude/provider.md`/`.codex/provider.md`,
-  and generated READMEs and role/skill adapters use the existing native
+  Existing metadata is preserved inside the standard native envelope, and each
+  supported provider's explicit invocation control applies.
+- The governance/providers Registry owns the common provider mapping. The
+  supported providers are Claude, Codex and Antigravity (`antigravity`). Each
+  provider's authored description (`.claude/provider.md`, `.codex/provider.md`,
+  and Antigravity's when its native surface is adopted) owns loading and syntax
+  differences, and generated READMEs and role/skill adapters use the native
   locations. Generated output is not an input canonical source.
 - Stage 99 is the sole machine authority for document path, profile, ID,
   section, lifecycle, traceability, and template. Existing scripts own
   execution verification and conversion.
-- Keep the inventory responsibility of six suites, two profiles, workflow
-  execution configuration, and the script manifest. This relocation does not
-  grant execution approval to access operational input.
+- The script manifest, validation suites and workflow configuration keep
+  their inventory responsibility. The location model grants no execution
+  approval to access operational input.
 - Detailed Requirement, Architecture, Spec/Plan/Task, and Operations documents
   stay in the existing docs. Stage 90 is non-authoritative evidence. Stage 98
   holds no records (ADR-0051).
-- Remove the old common directory from current reading, generation, linking,
-  and fallback targets. Old paths in frozen records and regression-test
-  strings are classified as history/negative examples.
+- The old common directory is not a reading, generation, linking or fallback
+  target. An old path survives only as a regression-test negative example.
 
 ##### Authority and Effect
 
@@ -140,10 +133,7 @@ with a bounded target and action. Effective from 2026-09-06.
 ###### Supersession
 <!-- core-payload-level:4 -->
 
-Change only ADR-0029's reciprocal supersession metadata and the lawful
-lifecycle metadata immediately before initial preservation. The decision body
-was not modified; ADR-0029 is now retired and its number reserved in the Registry. ADR-0027 and other records were left as they
-were.
+ADR-0029 is retired and its number is reserved in the Registry.
 
 - Predecessor authority decision: ADR-0029 (retired, historical)
 - **Superseded decisions**: ADR-0027 defined the Stage 00 canonical adapter model, and ADR-0029 replaced it with a separated workspace governance authority model. This decision replaces ADR-0029.
@@ -172,6 +162,10 @@ On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
 options table under Trade-offs was derived from the options it records. The
 decision text is unchanged.
+
+On 2026-12-13, at the owner's direction, the record was amended in place to
+name the three supported providers and to state the completed relocation as the
+current location model rather than as steps to run again.
 
 ###### Compliance
 <!-- core-payload-level:4 -->

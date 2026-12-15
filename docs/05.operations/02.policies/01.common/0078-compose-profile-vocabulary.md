@@ -1,13 +1,13 @@
 ---
 title: "Compose Profile Vocabulary Policy"
-version: "2.5.0"
+version: "2.7.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-10"
+updated: "2026-12-15"
 layer: "operations"
 artifact_id: "POL-0078"
 created: "2026-09-04"
@@ -296,6 +296,9 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | POL-0078-R134 | 현재 선언과 목표를 읽을 때 | 필수: 2026-10-08 관찰과 구분한다 | none | none |
 | POL-0078-R135 | 서비스 퇴역 | 필수: 소비자 부재를 다시 확인한 별도 변경에서 source/문서/secret을 함께 제거한다 | 수동 | none |
 | POL-0078-R136 | Optional service disposition 표 | 금지: 이 표로 서비스를 삭제한다 | none | none |
+| POL-0078-R137 | 독립 LAB 이동이 예정된 root 서비스(Neo4j `graph`, Pact Broker `contract-testing`, WireMock `api-mock`) | 필수: `labs/<name>/`로 옮기는 각자의 변경이 들어오기 전까지 현재 root 소속과 profile로 다룬다. 문서·거버넌스 정리 변경으로 이동을 수행하거나 완료로 기록하지 않는다 | none | none |
+| POL-0078-R138 | quality 책임 구분 | 필수: `infra/11-quality`(k6, WireMock, Pact Broker, Conftest, Mailpit)는 소프트웨어 검증을, 데이터 품질 검사는 LAB `lab-lakehouse`를 담당하게 하고 두 책임을 한 profile로 합치지 않는다 | none | none |
+| POL-0078-R139 | Restic `backup` | 필수: `infra/09-platform-ops/restic`의 backup orchestration으로 유지하고, 추적된 host unit source 변경 뒤 설치된 unit 갱신은 별도 승인된 운영 handoff로 한다 | 수동 | none |
 
 `Default? = No`는 직접 service target, CLI profile, `COMPOSE_PROFILES` 활성화가
 없는 기동에서는 자동 선택되지 않는다는 뜻이다. 직접 지정한 service는 profile을
@@ -534,6 +537,15 @@ LAB `lab-terrakube`로, Open Notebook과 SurrealDB는 2026-12-05에 LAB `lab-ope
 | Open Notebook, SurrealDB | notebook | 이름 있는 소비자 없음 | 1.5 / 768 | `open-notebook-data`, `surrealdb-data` | 2026-12-05 LAB `labs/open-notebook`으로 이전(SPEC-0276 TSK-0039) | 완료. HOME 데이터는 소유자가 정할 때까지 지우지 않음 | 미실행 |
 | Crawl4AI | crawling API | 없음 | 2 / 4096 | 없음 | OPTIONAL; 소비자가 생기지 않으면 퇴역 검토 | 다음 검토까지 소비자가 없을 때 | 미실행 |
 | Pact Broker, SonarQube | contract·SAST | 이름 있는 소비자 없음 | 3.5 / 2816 | `sonarqube-*` volume, MNG PostgreSQL DB | Pact Broker는 현재 루트의 선택형 `contract-testing`으로 독립 LAB 이동 예정; SonarQube는 2026-11-04 LAB `labs/sonarqube/docker-compose.yml`로 이전 | Pact Broker 이동 작업에서 상태와 소비자를 확인; SAST 소비자가 없으면 SonarQube LAB 미선택 | 미실행 |
+| n8n-sandbox(`n8n-sandbox-api`, `n8n-sandbox-certs`, `n8n-sandbox-runner-1`) | n8n Assistant code sandbox; runner는 privileged Docker-in-Docker | n8n main만 `n8n_sandbox_net`으로 접근; host port·route 없음 | UNKNOWN | 없음(stateless) | HOME: 2026-11-25 소유자 결정으로 `n8n-sandbox`를 HOME 선택에 포함([HOME activation](#home-activation)). m0021: privileged runner는 소유자가 Docker-in-Docker 결정(2026-11-09)을 유지하는 동안만 두고 2027-05-09까지 검토(SPEC-0212 TSK-0041) | sandbox를 없앨 때 API·certificate job과 함께 제거 | UNKNOWN |
+| Firecrawl(8개 서비스: `firecrawl-api`, `firecrawl-gate`, `firecrawl-egress`, `firecrawl-metrics-proxy`, `firecrawl-playwright`, `firecrawl-rabbitmq`, `firecrawl-redis`, `firecrawl-nuq-postgres`) | Q04/Q10 2단계 검색과 웹 수집 | `firecrawl-gate`를 거친 consumer별 접근(Q07) | UNKNOWN | 전용 NuQ PostgreSQL과 전용 Redis(`mng-db`·`mng-valkey`가 아님) | keep, OPTIONAL `firecrawl`; 공용 web egress는 `firecrawl-egress`뿐이고 consumer 앞에는 gate가 있다(SPEC-0276 TSK-0034) | UNKNOWN | UNKNOWN |
+| Pushgateway | batch metric 전달 | 이름 있는 현재 workload 미확인 | UNKNOWN | UNKNOWN | on-demand OPTIONAL `batch-metrics`/`obs` 유지 | 소비자와 격리 복구 근거 없이 승격·제거하지 않음 | UNKNOWN |
+| dev-data(`dev-pg`, `dev-valkey`; provisioner `dev-pg-monitor-provision`, `dev-pg-windows-reader-provision`, `dev-platform-provision`, `dev-perf-provision`; exporter `dev-pg-exporter`, `dev-valkey-exporter`) | 개발용 TimescaleDB·Valkey engine, one-shot provisioning, 최소 권한 metric exporter | 외부 project traffic 미확인 | UNKNOWN | UNKNOWN | DEV opt-in(`dev-data`와 관련 profile). m0021은 source 계약을 더한 변경 범위에서 HOME 활성화·credential 발급·data 이전이 없었다고 적는다. 현재 HOME 활성화는 [HOME activation](#home-activation)의 `--dev-data-expected on` 규칙을 따른다. project별 provisioning은 이후 승인된 manifest가 필요하고 project writer/reader/verdict LOGIN과 live traffic은 별도 승인이 필요하다 | UNKNOWN | UNKNOWN |
+| backup job(`restic`, `restic-offsite`, `backup-sqlite-export`) | host timer backup, Cloudflare R2 offsite copy(ADR-0041), Grafana·Gatus SQLite export | `hyhome-backup.timer` | UNKNOWN | Restic repository | on-demand `backup` profile; host timer와 명시적 명령만 실행하며 HOME에 넣지 않음 | UNKNOWN | UNKNOWN |
+| DEV 도구 job(`k6`, `opentofu`, `renovate`; `conftest`) | 부하 시험 script, 운영자 실행 IaC, dependency 유지보수; Conftest는 container baseline 검사 | 실행할 때의 운영자 | UNKNOWN | UNKNOWN | k6·OpenTofu·Renovate는 on-demand DEV이며 HOME에 넣지 않음. Conftest는 on-demand OPTIONAL `policy-check`(소유자 요청 2026-09-23) | 저장소/CI 소비자와 선언된 data가 없거나 처리되었음을 증명할 때 | UNKNOWN |
+| blog-ingestion | Blog-data ingestion Gateway | `n8n-worker`, Traefik exact-path export·attestation route | UNKNOWN | UNKNOWN | opt-in OPTIONAL `blog-ingestion`; image build·시작·credential·route는 각각 별도 승인(RUN-0053) | UNKNOWN | UNKNOWN |
+| crawl4ai-gate | Crawl4AI 앞의 consumer별 bearer gate | Traefik `crawl4ai-api` route(`POST /crawl`만) | UNKNOWN | UNKNOWN | keep: crawler로 들어가는 유일한 Traefik 진입점(Q07, SPEC-0276 TSK-0032) | UNKNOWN | UNKNOWN |
+| WireMock | HTTP stub | 이름 있는 소비자 없음 | UNKNOWN | UNKNOWN | m0021: on-demand OPTIONAL `api-mock`(SPEC-0180 S10); admin API는 loopback 전용이고 승격에는 이름 있는 consumer가 필요. 이 정책: 독립 LAB 이동 예정(R137) | UNKNOWN | UNKNOWN |
 | 독립 `labs/*/docker-compose.yml` | HA·replica·backend·부하 실습 | 실습 목적별 | LAB별 렌더 | `LAB_DATA_DIR` 아래 LAB별 경로 | LAB; `lab.py`로만 실행 | 실습 목적이 없어지면 해당 LAB 퇴역 | `hy-home-lab-*` project 없음 |
 
 LAB 안의 exporter(`pg-*-exporter`, `valkey-cluster-exporter`, `lab-kafka-exporter`)는 LAB
@@ -541,8 +553,17 @@ LAB 안의 exporter(`pg-*-exporter`, `valkey-cluster-exporter`, `lab-kafka-expor
 `docker exec`로 직접 조회하는 용도다. 소비자도 실행 가능한 image도 없던 MongoDB LAB
 exporter는 퇴역했다(SPEC-0215).
 
+n8n-sandbox부터 WireMock까지의 행은 2026-12-15 소유자 결정에 따라 퇴역하는 research member m0021(local Docker service consolidation)의 current-service inventory Disposition 칸을 요약하고 이 정책에 이미 있는 profile 사실을 더한 것이며 새 결정이 아니다. 비용과 2026-10-08 host 관찰은 그 문서에 없어 `UNKNOWN`이다.
+
 이 표는 서비스를 삭제하지 않는다. 퇴역은 소비자 부재를 다시 확인한 별도 변경에서
 source·문서·secret을 함께 제거한다.
+
+Neo4j, Pact Broker, WireMock의 LAB 이동은 예정 의무이며 현재 상태가 아니다. 각 이동은 `labs/<name>/`에
+들어오는 자기 변경으로만 끝나고, 그 전까지는 root include와 위 profile이 정본이다. 이동 뒤에도 HOME에
+남은 데이터의 보존·삭제는 소유자 결정 전까지 지우지 않는다. quality 책임은 나눈다:
+`infra/11-quality`는 소프트웨어 검증(k6, WireMock, Pact Broker, Conftest, Mailpit)을, 데이터 품질 검사는
+LAB `lab-lakehouse`를 맡는다. Restic은 `infra/09-platform-ops/restic`의 backup orchestration이며, 추적된
+host unit source를 바꿔도 설치된 unit 갱신은 별도 승인된 운영 handoff다.
 
 ##### Exceptions
 
@@ -606,6 +627,7 @@ category와 필수 dependency 폐포를 검사한다.
 - 선택 제약: 명명된 검사 없음 R75~R79, R82~R86, R88~R100, R102~R110; 수동 검토 R80, R81, R87, R101 (`POL-0078-` 접두)
 - LAB 수명/예산: 명명된 검사 없음 R112, R122~R124, R126~R128; 수동 검토 R120, R121, R125, R129 (`POL-0078-` 접두)
 - 서비스 disposition: 명명된 검사 없음 R131~R134, R136; 수동 검토 R135 (`POL-0078-` 접두)
+- 예정 이동·책임 구분: 명명된 검사 없음 R137, R138; 수동 검토 R139 (`POL-0078-` 접두)
 - 선택 closure 성공은 optional dependency의 앱 endpoint나 provisioning 완료를 보장하지 않고 config 성공은 무인 재기동이나 live readiness를 증명하지 않는다.
 - Overlay 분류 성공만으로 공급자 이미지/설치 dependency/DB/S3 grant/private 파일 전달/DEV·HOME 실행·복구가 검증되지는 않는다.
 - 2026-10-08 host 관찰과 비용은 그 시점 값이며 현재 상태를 보장하지 않는다.

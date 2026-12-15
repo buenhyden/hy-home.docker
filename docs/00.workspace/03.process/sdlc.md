@@ -1,13 +1,13 @@
 ---
 title: "Software Development Lifecycle"
-version: "3.5.0"
+version: "3.6.0"
 type: "governance/workflow"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-13"
 ---
 
 # Software Development Lifecycle
@@ -173,7 +173,12 @@ Before execution or resumption, the controller uses
 to check that the latest trusted authorization covers the applicable request
 revision, target, scope and conditions. Reconcile any material change,
 expiration or withdrawal before continuing dependent work. An unchanged
-authorized scope uses its existing approval.
+authorized scope uses its existing approval: already approved work is not
+put to the user again, and the controller asks only about a new risk or a
+material conflict. Questions to the user count against the per-task budget
+the [agentic policy](../../../.agents/governance/agentic.md) owns for
+intake (five per Task, summed over the parent, its children, resumes and
+provider changes); an answered question is not asked again.
 
 A new Task or item completion or a new `accepted` or `not-required` criterion
 disposition in a Spec Package needs approved Spec and Plan parents.
@@ -194,6 +199,17 @@ each Work Unit to one item, and declares no frontmatter `status`; its summary is
 derived on read. A cancelled item leaves its criterion/Work Unit pairs open
 until a PASS in a current item or Task or a `not-required` decision closes
 them.
+
+In an unfinished package, completed and validly cancelled Tasks may remain;
+a terminal Plan may not. A cancelled Task records a nonempty `reason`, an
+actual `authorization_ref`, and `criteria_disposition`. Each item names a
+Spec acceptance `criterion` and exactly one of another non-cancelled Task in
+the package (`successor`) or an actual approved scope withdrawal reference
+(`withdrawal_ref`); an empty list means no assigned criterion. Withdrawal
+never exempts a criterion still present in the Spec from PASS evidence; only a
+Criterion Acceptance `not-required` decision closes a criterion without PASS. The current
+choice behind this rule is recorded in
+[ADR-0048](../02.architecture/02.decisions/0048-authority-parents-and-criterion-acceptance.md).
 
 Evidence rows record observations only: criterion, Work Unit, Check, Input,
 Result, Location, Required, and Resolves. Required is either `required` or
@@ -270,8 +286,14 @@ approved; a user instruction to delete completed packages approves that batch,
 and the deleting Task records the approval and each package's criterion state.
 A cancelled Spec keeps no member there. A package leaves Stage 03 only under
 the [retirement preconditions](documentation-protocol.md#retirement-preconditions).
-A finished or cancelled package is removed at P17, after its obligations and
-current information have moved to their owners. A durable document does not cite
+Spec, Plan and Task are temporary development records. When their content
+conflicts with the current decision they are explicitly cancelled; when it
+matches they are completed. Durable facts are promoted to their Stage 00, 01,
+02 or 05 or governance owner first, and the finished or cancelled package is
+removed at P17, after its obligations and current information have moved to
+their owners. Closing a document never discharges a real obligation: the
+removal of the R2 memory export is still required before P17, while the
+Docker Wiki integration is `NOT_SELECTED` (owner, 2026-12-13). A durable document does not cite
 a temporary artifact; the [document relations](document-relations.md) own that
 rule and the reference direction.
 

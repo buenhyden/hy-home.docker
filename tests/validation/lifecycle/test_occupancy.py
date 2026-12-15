@@ -1,4 +1,4 @@
-"""Active-stage occupancy, including the empty Stage 98 rule."""
+"""Active-stage occupancy, including the A02B Stage 98 archive record rule."""
 
 import contextlib
 import io
@@ -23,7 +23,7 @@ class OccupancyTests(unittest.TestCase):
         self.assertEqual(0, code)
         self.assertIn("active stage occupancy: violations=0", output.getvalue())
 
-    def test_any_tracked_stage_98_file_but_its_readme_is_a_violation(self) -> None:
+    def test_stage_02_03_material_in_stage_98_is_a_violation(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
             subprocess.run(["git", "init", "-q"], cwd=root, check=True)
@@ -39,12 +39,12 @@ class OccupancyTests(unittest.TestCase):
             self.assertEqual(
                 (
                     "docs/98.archive/superseded/03.specs/0245-x/spec.md: "
-                    "Stage 98 holds no records",
+                    "Stage 02/03 material and workspace output are never archived",
                 ),
                 occupancy.validate_active_stage_occupancy(root),
             )
 
-    def test_a_non_ascii_stage_98_name_is_still_a_violation(self) -> None:
+    def test_a_stage_98_file_without_archive_fields_is_a_violation(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
             subprocess.run(["git", "init", "-q"], cwd=root, check=True)
@@ -53,7 +53,38 @@ class OccupancyTests(unittest.TestCase):
             record.write_text("# 기록\n", encoding="utf-8")
             subprocess.run(["git", "add", "."], cwd=root, check=True)
             self.assertEqual(
-                ("docs/98.archive/보존 기록.md: Stage 98 holds no records",),
+                (
+                    "docs/98.archive/보존 기록.md: archive record lacks "
+                    "archived_at, archive_reason, superseded_by",
+                    "docs/98.archive/보존 기록.md: status None of type None is not "
+                    "a local value the core maps to deprecated",
+                ),
+                occupancy.validate_active_stage_occupancy(root),
+            )
+
+    def test_a_deprecated_durable_record_with_archive_fields_is_allowed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            record = root / "docs/98.archive/00.workspace/03.process/old-flow.md"
+            record.parent.mkdir(parents=True)
+            fields = (
+                "---\ntitle: Old flow\ntype: governance/policy\nstatus: retired\n"
+                "archived_at: 2026-12-13\narchive_reason: Security audit basis\n"
+                "superseded_by: none\n---\n# Old flow\n"
+            )
+            record.write_text(fields, encoding="utf-8")
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            self.assertEqual((), occupancy.validate_active_stage_occupancy(root))
+            record.write_text(
+                fields.replace("status: retired", "status: active"), encoding="utf-8"
+            )
+            self.assertEqual(
+                (
+                    "docs/98.archive/00.workspace/03.process/old-flow.md: status "
+                    "'active' of type 'governance/policy' is not a local value the "
+                    "core maps to deprecated",
+                ),
                 occupancy.validate_active_stage_occupancy(root),
             )
 

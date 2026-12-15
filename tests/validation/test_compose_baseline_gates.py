@@ -2398,7 +2398,7 @@ docker() {
         # Local repositories are mounted read-only, so the source is not locked.
         self.assertIn("copy --no-lock --from-repo", script)
         self.assertNotIn("set -x", script)
-        self.assertIn("forget | prune | unlock)", script)
+        self.assertIn("forget | prune | unlock | rewrite)", script)
         # Remote deletion lives only in the two confirmed owner actions:
         # forget-prune, and prune, which deletes unused packs and no snapshot.
         prune = script.split("forget-prune)")[1].split(";;")[0]
@@ -2416,7 +2416,21 @@ docker() {
         trim = script.split("    trim)")[1].split(";;")[0]
         self.assertIn('!= "delete-snapshots-before-$1" ]', trim)
         self.assertIn("restic prune --max-repack-size 0", trim)
-        outside = script.replace(prune, "").replace(unused, "").replace(trim, "")
+        # The memory-export rewrite (RUN-0021 8.5.1) acts only on the exact
+        # listed IDs once the owner confirms the list's sha256, and forgets
+        # nothing beyond what `rewrite --forget` replaces.
+        rewrite = script.split("    memory-export-rewrite)")[1].split(";;")[0]
+        self.assertIn('"${HYHOME_REWRITE_CONFIRM:-}" != "$sum"', rewrite)
+        self.assertIn(
+            'restic rewrite --forget --exclude "$memory_export" $ids', rewrite
+        )
+        self.assertNotRegex(rewrite, r"\brestic (forget|unlock)\b")
+        outside = (
+            script.replace(prune, "")
+            .replace(unused, "")
+            .replace(trim, "")
+            .replace(rewrite, "")
+        )
         self.assertNotRegex(outside, r"\brestic (forget|prune|unlock)\b")
         # copy reports the stored size for the free-tier alert.
         self.assertIn("stats --mode raw-data --json", script)
@@ -2785,7 +2799,7 @@ http:
       rule: Host(`app.hy.test`)
       entryPoints: [websecure]
       tls: {}
-      middlewares: [sso-protected-chain@file]
+      middlewares: [gateway-standard-chain@file, sso-errors@file, sso-auth@file]
       service: app-svc
     oauth2:
       rule: Host(`auth.hy.test`) && PathPrefix(`/oauth2`)
@@ -5954,6 +5968,8 @@ ROUTES_WITHOUT_SSO = {
     "blog-attestation": "gateway-bearer-and-ip-allowlist",
     "blog-attestation-defer": "gateway-bearer-and-ip-allowlist",
     "blog-attestation-read": "gateway-bearer-and-ip-allowlist",
+    "blog-mail-triage-read": "gateway-bearer-and-ip-allowlist",
+    "blog-mail-triage": "gateway-bearer-and-ip-allowlist",
     # OTLP/HTTP from server B to Alloy (traefik/dynamic/openclaw-otlp.yml)
     "openclaw-otlp": "collector-bearer-and-ip-allowlist",
     "blog-receiver-otlp": "collector-bearer-and-ip-allowlist",
@@ -6064,8 +6080,14 @@ class RouteAuthContractTests(unittest.TestCase):
             "middlewares"
         ]
         self.assertEqual(
-            ["req-rate-limit", "req-retry", "req-circuit-breaker"],
+            ["req-rate-limit", "req-retry", "req-circuit-breaker", "strip-forwarded"],
             middlewares["gateway-standard-chain"]["chain"]["middlewares"],
+        )
+        # TSK-0056 (owner 2026-12-12): Traefik replaces X-Forwarded-For but passes
+        # a client's RFC 7239 Forwarded header on; an empty value removes it.
+        self.assertEqual(
+            {"headers": {"customRequestHeaders": {"Forwarded": ""}}},
+            middlewares["strip-forwarded"],
         )
         limit = middlewares["req-rate-limit"]["rateLimit"]
         self.assertEqual(
@@ -6077,14 +6099,13 @@ class RouteAuthContractTests(unittest.TestCase):
         # A non-idempotent machine POST keeps the same peer limiter without
         # req-retry (SPEC-0276 TSK-0032).
         self.assertEqual(
-            ["req-rate-limit"],
+            ["req-rate-limit", "strip-forwarded"],
             middlewares["gateway-machine-chain"]["chain"]["middlewares"],
         )
-        chains = {
-            "gateway-standard-chain@file",
-            "sso-protected-chain@file",
-            "gateway-machine-chain@file",
-        }
+        chains = {"gateway-standard-chain@file", "gateway-machine-chain@file"}
+        # TSK-0056 (owner 2026-12-12): SSO routers list the three middlewares
+        # directly; the unused sso-protected-chain wrapper is gone.
+        self.assertNotIn("sso-protected-chain", middlewares)
         unlimited = sorted(
             (src, name)
             for src, name, chain in self.routers()

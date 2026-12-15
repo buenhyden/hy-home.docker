@@ -4,7 +4,6 @@ import contextlib
 import json
 import os
 import pathlib
-import re
 import shutil
 import subprocess
 import tempfile
@@ -71,19 +70,21 @@ class ReferencePackageTests(unittest.TestCase):
                             self.references.generated_reference_owners(root)
 
     def test_delegation_validates_exact_members_and_their_content(self) -> None:
-        member = "docs/90.references/01.research/0002-agentic-engineering-research-pack/m0017-security-governance.md"
         for mutation, expected in (
-            ("missing", "protected-research-missing"),
             ("extra", "unregistered-reference-file"),
             ("invalid", "reference-member-frontmatter-invalid"),
         ):
             with self.subTest(mutation=mutation):
                 context, root = self._fixture()
                 with context:
-                    path = root / member
-                    if mutation == "missing":
-                        path.unlink()
-                    elif mutation == "extra":
+                    path = next(
+                        leaf
+                        for leaf in sorted(
+                            self._mutable_research_package(root).iterdir()
+                        )
+                        if leaf.name != "README.md"
+                    )
+                    if mutation == "extra":
                         path.with_name("unexpected.md").write_text(
                             "# Unexpected\n", encoding="utf-8"
                         )
@@ -93,6 +94,19 @@ class ReferencePackageTests(unittest.TestCase):
                             encoding="utf-8",
                         )
                     self.assertIn(expected, self.finding_codes(root))
+
+    def test_research_package_removal_is_not_a_protection_finding(self) -> None:
+        context, root = self._fixture()
+        with context:
+            shutil.rmtree(
+                root
+                / "docs/90.references/01.research/0002-agentic-engineering-research-pack"
+            )
+            codes = self.finding_codes(root)
+        self.assertEqual(
+            set(), {code for code in codes if code.startswith("protected-research-")}
+        )
+        self.assertFalse(hasattr(self.references, "PROTECTED_RESEARCH_PACKAGE"))
 
     def setUp(self) -> None:
         self.references = reference_api()
@@ -119,15 +133,11 @@ class ReferencePackageTests(unittest.TestCase):
     def _mutable_research_package(
         self, root: pathlib.Path, *, readme: bool = False
     ) -> pathlib.Path:
-        research_root = root / "docs/90.references/01.research"
-        protected = root / self.references.PROTECTED_RESEARCH_PACKAGE
         candidates = sorted(
-            path
-            for path in research_root.glob("[0-9][0-9][0-9][0-9]-*")
-            if path != protected
+            (root / "docs/90.references/01.research").glob("[0-9][0-9][0-9][0-9]-*")
         )
         if not candidates:
-            self.fail("fixture requires an unprotected research package")
+            self.fail("fixture requires a research package")
         package = candidates[0]
         return package / "README.md" if readme else package
 
@@ -248,11 +258,7 @@ class ReferencePackageTests(unittest.TestCase):
     def test_package_identity_must_match_category_and_directory(self) -> None:
         context, root = self._fixture()
         with context:
-            package = next(
-                (root / "docs/90.references/01.research").glob(
-                    "[0-9][0-9][0-9][0-9]-*/README.md"
-                )
-            )
+            package = self._mutable_research_package(root, readme=True)
             package.write_text(
                 package.read_text(encoding="utf-8").replace(
                     'artifact_id: "RES-', 'artifact_id: "AUD-', 1
@@ -509,6 +515,31 @@ class ReferencePackageTests(unittest.TestCase):
             with self.subTest(unsafe_or_substantive=unsafe_or_substantive):
                 self.assertFalse(redirect(unsafe_or_substantive))
 
+    def test_historical_markers_live_only_in_stage_90(self) -> None:
+        # DOCUMENTATION-PROTOCOL-R116/R121/R264: outside Stage 90 a durable
+        # document states current content; Git history is reset at P17.
+        marker = "not current authority; source: Git history"
+        tracked = (
+            subprocess.run(
+                ["git", "ls-files", "-z", "*.md"],
+                cwd=ROOT,
+                check=True,
+                capture_output=True,
+            )
+            .stdout.decode()
+            .split("\0")
+        )
+        allowed = "docs/00.workspace/03.process/documentation-protocol.md"
+        offenders = [
+            path
+            for path in tracked
+            if path
+            and path != allowed
+            and not path.startswith("docs/90.references/")
+            and marker in (ROOT / path).read_text(encoding="utf-8", errors="replace")
+        ]
+        self.assertEqual([], offenders)
+
     def test_active_consumer_scan_rejects_retired_runtime_routes(self) -> None:
         context, root = self._fixture()
         with context:
@@ -525,130 +556,6 @@ class ReferencePackageTests(unittest.TestCase):
             self.assertEqual(
                 {"retired-active-reference-path"}, {item.code for item in findings}
             )
-
-
-class ProtectedResearchDeclarationTests(unittest.TestCase):
-    """The package README, not a transient Task, is the protection oracle."""
-
-    PACKAGE = "docs/90.references/01.research/0002-agentic-engineering-research-pack"
-
-    def _references(self):
-        return reference_api()
-
-    def test_declaration_equals_the_tracked_package_files(self) -> None:
-        references = self._references()
-        declared = references.protected_research_paths(ROOT)
-        tracked = frozenset(
-            subprocess.run(
-                ("git", "ls-files", "-z", "--", self.PACKAGE),
-                cwd=ROOT,
-                capture_output=True,
-                check=True,
-            )
-            .stdout.decode("utf-8")
-            .split("\0")
-        ) - {""}
-        self.assertEqual(tracked, declared)
-        for relative in sorted(declared):
-            self.assertTrue((ROOT / relative).is_file(), relative)
-
-    def test_declaration_pins_no_count_hash_or_commit(self) -> None:
-        """Every declared value is a path, so no digest or count can hide here."""
-
-        references = self._references()
-        section = references.protected_research_declaration(ROOT)
-        declaration = section.split("\n### ", 1)[0]
-        self.assertNotRegex(declaration, r"\b[0-9a-f]{7,64}\b")
-        declared = references.protected_research_paths(ROOT)
-        spans = re.findall(r"`([^`]+)`", declaration)
-        self.assertTrue(spans)
-        for span in spans:
-            with self.subTest(span=span):
-                self.assertIn(
-                    (references.PROTECTED_RESEARCH_PACKAGE / span).as_posix(),
-                    declared,
-                )
-
-    def test_protection_survives_a_zero_consumer_package(self) -> None:
-        references = self._references()
-        with tempfile.TemporaryDirectory() as directory:
-            root = pathlib.Path(directory)
-            package = root / self.PACKAGE
-            package.mkdir(parents=True)
-            for relative in sorted(references.protected_research_paths(ROOT)):
-                target = root / relative
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(ROOT / relative, target)
-            declared = references.protected_research_paths(root)
-            self.assertEqual(references.protected_research_paths(ROOT), declared)
-            self.assertEqual(
-                (),
-                references.validate_protected_research(root, consumers=()),
-            )
-
-    def test_missing_declared_leaf_fails_closed(self) -> None:
-        references = self._references()
-        with tempfile.TemporaryDirectory() as directory:
-            root = pathlib.Path(directory)
-            for relative in sorted(references.protected_research_paths(ROOT)):
-                target = root / relative
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(ROOT / relative, target)
-            victim = next(
-                path
-                for path in sorted(references.protected_research_paths(ROOT))
-                if not path.endswith("/README.md")
-            )
-            (root / victim).unlink()
-            self.assertEqual(
-                {"protected-research-missing"},
-                {
-                    item.code
-                    for item in references.validate_protected_research(
-                        root, consumers=()
-                    )
-                },
-            )
-
-    def test_undeclared_package_file_fails_closed(self) -> None:
-        references = self._references()
-        with tempfile.TemporaryDirectory() as directory:
-            root = pathlib.Path(directory)
-            for relative in sorted(references.protected_research_paths(ROOT)):
-                target = root / relative
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(ROOT / relative, target)
-            (root / self.PACKAGE / "undeclared.md").write_text(
-                "# stray\n", encoding="utf-8"
-            )
-            self.assertEqual(
-                {"protected-research-undeclared"},
-                {
-                    item.code
-                    for item in references.validate_protected_research(
-                        root, consumers=()
-                    )
-                },
-            )
-
-    def test_declared_leaves_keep_substantive_research_shape(self) -> None:
-        references = self._references()
-        from scripts.lib.document_governance.metadata.heading import (
-            extract_markdown_headings,
-        )
-        from scripts.lib.document_governance.registry import load_registry
-
-        required = tuple(
-            load_registry().profiles["research-member"]["required_sections"]
-        )
-        for relative in sorted(references.protected_research_paths(ROOT)):
-            if relative.endswith("/README.md"):
-                continue
-            with self.subTest(leaf=relative):
-                text = (ROOT / relative).read_text(encoding="utf-8")
-                _, h2 = extract_markdown_headings(text)
-                self.assertLessEqual({f"## {section}" for section in required}, set(h2))
-                self.assertRegex(text, r"https?://")
 
 
 if __name__ == "__main__":

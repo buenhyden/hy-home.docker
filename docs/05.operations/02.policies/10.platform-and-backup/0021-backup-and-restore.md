@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Policy"
-version: "2.5.1"
+version: "2.6.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0021"
 parent_ids:
@@ -91,6 +91,7 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 | Loki logs | WAL/cache/rule용 `loki-data` → `${DEFAULT_OBSERVABILITY_DIR}/loki`, 그리고 SeaweedFS `loki-bucket` | SeaweedFS `loki-bucket` collection은 Restic state set에서 제외한다(owner 2026-10-10, SPEC-0228). 보존 7일 telemetry이므로 손실 시 복원하지 않고 새로 수집한다 | 해당 없음(백업하지 않음) | 복원 대상 아님 | No rehearsal. Loki operations와 [RUN-0024](../../03.runbooks/05.databases-and-storage/0024-seaweedfs.md)가 validation을 공유한다. |
 | Tempo trace(HOME 서비스, 보존되는 bucket state) | WAL/cache용 `tempo-data` → `${TEMPO_DATA_DIR:-${DEFAULT_OBSERVABILITY_DIR}/tempo}`(HOME은 SSD, POL-0102), 그리고 SeaweedFS `tempo-bucket` | SeaweedFS `tempo-bucket` collection은 Restic state set에서 제외한다(owner 2026-10-10, SPEC-0228). 손실 시 trace는 복원하지 않고 새로 수집한다 | 해당 없음(백업하지 않음) | 복원 대상 아님 | No rehearsal. Tempo operations와 [RUN-0024](../../03.runbooks/05.databases-and-storage/0024-seaweedfs.md)가 validation을 공유한다. |
 | Alertmanager silence/state | `alertmanager-data` → `${DEFAULT_OBSERVABILITY_DIR}/alertmanager` | Stopped 또는 application-consistent snapshot; tracked routing configuration은 source에서 restore | source-at-rest encryption 미검증; encrypted destination 필수; daily 7일 | RPO 24시간, RTO 4시간; planning target, 미검증 | No rehearsal. Alertmanager operations가 silence와 route validation을 소유한다. |
+| Open Notebook·SurrealDB application state | 2026-12-05 독립 LAB `labs/open-notebook` 이동으로 HOME 백업 대상 아님; `${LAB_DATA_DIR}/open-notebook/{data,surrealdb}` | HOME Restic state set에 넣지 않는다. LAB 복구는 앱 data, SurrealDB data, 맞는 encryption key를 한 복구 지점에서 함께 다룬다. HOME에 남은 이전 data의 export·삭제는 이 이동과 별개로 별도 승인한다 | 이전 snapshot은 BKP-002 Restic 보존 정책을 따름 | 해당 없음 | LAB runbook이 소유한다 |
 | Alloy ingestion cursor/WAL | `alloy-data` → `${DEFAULT_OBSERVABILITY_DIR}/alloy` | 중복 또는 누락된 ingestion이 허용되지 않을 때 stopped snapshot; 그렇지 않으면 loss window를 기록하고 tracked config로부터 rebuild | source-at-rest encryption 미검증; 보존 시 encrypted destination 필수; 7일 | RPO 24시간, RTO 4시간; planning target, 미검증 | No rehearsal. Rebuild는 telemetry gap을 수용할 때만 허용된다. |
 
 ###### Exclusions
@@ -153,8 +154,13 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 | POL-0021-R47 | offsite 실행 중 저장 크기를 읽을 수 없을 때 | 필수: 업로드하지 않고 exit 65로 실패한다(fail closed) | none | none |
 | POL-0021-R48 | WAL 수준 원격 RPO(`repo2-type=s3`) 필요 | 필수: 새 owner 결정을 이 정책에 기록한 뒤에만 도입한다 | 수동 | none |
 | POL-0021-R49 | OpenBao unseal에 cloud KMS 선택 | 필수: 그 KMS가 R2 provider 계정을 공유하는지 먼저 결정한다 | 수동 | none |
+| POL-0021-R50 | telemetry 제외 범위 | 필수: 제외는 SeaweedFS `loki-bucket`·`tempo-bucket` collection volume file뿐이며 다른 SeaweedFS state·운영 state는 계속 백업한다 | none | none |
+| POL-0021-R51 | offsite egress와 R2 자격 증명 | 필수: egress는 `restic_offsite_net`의 `restic-offsite`만 가지며, R2 자격 증명은 `secrets/backup/` 파일(Docker Secret)과 host 밖 offline 사본에만 두고 OpenBao 일반 consumer 이관 대상으로 삼지 않는다 | none | none |
+| POL-0021-R52 | 원격 정리 완료 판정 | 금지: 달력 도달, 계획 작성, 문서 인수를 실제 원격 `forget-prune`·`prune`·`trim` 실행과 정리 증거로 취급한다 | none | none |
 
 전체 export·백업·검증 성공이 유효 복구 세트의 필수 조건이다. 현재 `restic_ok`는 Restic backup/check만 gate하므로 앞선 pgBackRest/globals/Valkey/SQLite/SeaweedFS 실패에도 partial snapshot/copy가 생길 수 있다. 종료1·성공 timestamp 부재를 실패로 유지하고 snapshot 존재로 승격하지 않는다. 자동 skip 강화는 별도 구현 사항이다. `archive_timeout`의 5분은 segment 전환 설정이며 성공 archive RPO 보장이 아니다.
+
+telemetry 제외는 SeaweedFS `loki-bucket`·`tempo-bucket` collection volume file에만 적용된다. 다른 bucket, master tree, filer metadata export와 Prometheus·Alertmanager·Grafana 등 나머지 운영 state는 위 matrix대로 백업하며, 이 제외는 telemetry 수집 흐름을 바꾸지 않는다. 원격 정리(`forget-prune`, `prune`, `trim`)는 owner가 실행하고 그 결과를 기록해야 완료다. 달력 날짜가 지났거나 계획·문서가 생겼다고 완료로 처리하지 않으며, 기존 lock·보존·backup·복구 조건을 그 이유로 완화하지 않는다.
 
 1. destination은 source volume 밖에, 다른 physical disk에 있어야 한다.
    `BACKUP_STATE_REPO_DIR`(system SSD)는 data-disk state의 복사본을,
@@ -295,6 +301,7 @@ restore를 요구한다. 미검증 runtime 속성은 명시적으로 기록한�
 - `archive_timeout` 5분은 성공 archive RPO를 보장하지 않는다.
 - 미검증 runtime 속성은 명시적으로 기록해야 한다.
 - offsite 상한과 실패 방식(POL-0021): R48-R49는 수동 검토나 승인에 의존한다; R46-R47에는 정책이 지정한 검사가 없고 구현은 `infra/09-platform-ops/restic/offsite.sh`가 소유한다.
+- telemetry 제외·offsite 경계·원격 정리 판정(POL-0021): R50-R52에는 정책이 지정한 검사가 없다.
 
 #### Ownership
 

@@ -1,13 +1,13 @@
 ---
 name: "workspace-audit-revalidation"
-description: "Use when a dated audit needs criterion-level revalidation against current representative repository evidence and explicit uncertainty."
+description: "Use when a dated audit needs criterion-level revalidation against current representative repository evidence and explicit uncertainty, when a durable document's single owner and inbound links need reconciling, or when a completed workspace needs checking against its final cutover conditions. Do NOT use it to rewrite the document core from scratch, to retire an unfinished external obligation by deleting its document, or to run the cutover itself."
 metadata:
   title: "workspace-audit-revalidation"
-  version: "1.3.0"
+  version: "1.4.0"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-11-17"
+  updated: "2026-12-15"
   function_id: "workspace-audit-revalidation"
   scope: "agentic"
   owner_agent: "eval-engineer"
@@ -26,7 +26,12 @@ A canonical audit, criterion definitions, current repository baseline, and repre
 
 ### When Not to Use
 
-None: this skill states no exclusion.
+Rewriting the shared document core from scratch, closing an unfinished
+external obligation by deleting or moving its document, linking Git history
+as a current authority, and executing renumbering, history reset or store
+generation changes are outside this skill. Those changes go to the approved
+Task of their owner; this skill audits, reconciles owners and reports
+readiness.
 
 ## Procedure
 
@@ -35,6 +40,18 @@ None: this skill states no exclusion.
 1. Reproduce each criterion against current tracked source and generated freshness, treating advisory graphs and provider claims as non-authoritative.
 2. Apply the defined scorer and threshold to representative evidence, separating repository adoption from runtime acceptance or entitlement.
 3. Record changed statuses, unchanged gaps, confidence, and exact validation evidence without backdating or promoting unobserved claims.
+4. For document owner reconciliation, compare each file's purpose, owner and
+   still-valid content with its current consumers; keep completed `KEEP`
+   files as they are, repair only a conflicting statement or a second owner,
+   move current knowledge from a temporary development artifact into its
+   durable owner, and update the inbound links in the same change. Keep the
+   common document core, native syntax and version rules intact.
+5. For final cutover readiness, confirm every cutover condition against
+   current evidence: each external obligation the owner selected is complete
+   with real evidence (a branch the owner marked `NOT_SELECTED` is reported as
+   such, never as a mock `PASS`), writers are drained, and the candidate
+   passed its acceptance. Report each unmet condition with its owner, missing
+   input and resume condition; the readiness stays false while any remains.
 
 #### Gates
 

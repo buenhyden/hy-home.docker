@@ -1,13 +1,13 @@
 ---
 title: "Retention and Performance Policies"
-version: "2.1.1"
+version: "2.2.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0048"
 parent_ids:
@@ -129,7 +129,9 @@ backup 책임 경계를 다룬다.
 
 Loki marker는 영속 `/loki` 밖의 `/tmp/loki/compactor`에 있고 object-store prefix도 없다. 재생성 시 marker가 사라질 수 있으며 `loki-data`만 백업하면 보존되지 않는다. 168h 요구와 지속적인 삭제 처리는 유지하되 이 결함은 별도 구현 변경으로 닫아야 한다. 동일 컨테이너 재시작과 재생성의 상태 영향을 구분한다.
 
-Loki와 Tempo의 SeaweedFS collection(`loki-bucket`, `tempo-bucket`)은 Restic state set에서 제외한다(owner 2026-10-10, SPEC-0228). 보존 기간이 짧은 telemetry라 손실 시 복원하지 않고 새로 수집하며, 위 보존 기간은 백업이 아니라 각 서비스 설정으로 지킨다.
+Loki와 Tempo는 각자 SeaweedFS bucket(`loki-bucket`, `tempo-bucket`)과 별도 S3 identity(`loki`, `tempo`)를 쓰며 secret key는 Docker secret(`seaweedfs_s3_loki_secret_key`, `seaweedfs_s3_tempo_secret_key`)으로만 주입한다. 두 bucket collection은 Restic state set에서 제외한다. 보존 기간이 짧은 telemetry라 손실 시 복원하지 않고 새로 수집하며, 위 보존 기간은 백업이 아니라 각 서비스 설정으로 지킨다. 이 제외는 telemetry 이력에만 적용되며, tracked config·provisioning, Prometheus TSDB, Grafana `grafana-data` SQLite state, Gatus `gatus-data` SQLite history 같은 운영 설정·상태를 backup에서 빼는 근거가 아니다([POL-0021](../10.platform-and-backup/0021-backup-and-restore.md)).
+
+수집 경로는 Alloy 하나로 단일화되어 있지 않다. Alloy는 Docker log, OTLP trace, pprof target과 HOME의 인증 OTLP receiver를 담당하고, Prometheus는 exporter·service·Alloy self-metrics를 직접 scrape하며, Traefik은 trace를 Tempo로 직접 보낸다. Grafana와 Gatus의 observability SQLite는 각 서비스 volume에 두며 workspace memory나 Wiki DB 같은 다른 SQLite 저장소와 합치지 않는다.
 
 Prometheus는 시간·크기 override가 없어 선언 릴리스의 15d 기본값을 따른다. 이는 실제 보존 이력을 관찰한 결과가 아니다. Pyroscope는 `retention_period: 168h`를 선언하지만 삭제는 block 단위·유예 이후이며 backup/archive가 아니다. Pushgateway는 process restart 때 metric을 잃는다. 어느 것도 승인된 backup/archive를 대신하지 않는다.
 

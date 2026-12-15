@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import sqlite3
 import subprocess
 import tempfile
 import unittest
@@ -11,6 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 from scripts.lib.hooks import session_capture as capture
+from scripts.lib.ops import memory_layout
 from scripts.operations import observe
 from scripts.operations import session_analysis as analysis
 from scripts.operations import task_forecast as forecast
@@ -66,7 +68,7 @@ class ObserveTests(unittest.TestCase):
             (at(hours=-2), at(hours=-2)),
         )
         runs.close()
-        (self.directory / analysis.STATUS_NAME).write_text(
+        (memory_layout.path(self.directory, "analysis_status")).write_text(
             json.dumps(
                 {"trigger": "manual", "started_at": at(minutes=-30), "state": "failed"}
             )
@@ -109,6 +111,23 @@ class ObserveTests(unittest.TestCase):
 
     def sources(self, result: dict) -> list[str]:
         return sorted(f["source"] for f in result["failures"])
+
+    def test_a_failed_run_is_reported_in_the_canonical_layout(self) -> None:
+        # The status file moves with the layout; the report follows it.
+        from scripts.lib.ops import store_state
+
+        root = self.directory.parent / ".workspace-memory"
+        root.mkdir(mode=0o700)
+        identity = store_state.new_identity("ws", "2.0.0", "owner", at())
+        store_state.save(root / "identity.json", {**identity, "state": "active"})
+        status = memory_layout.path(root, "analysis_status")
+        self.assertEqual(root / "runtime" / "analysis-status.json", status)
+        status.parent.mkdir(mode=0o700)
+        status.write_text(
+            json.dumps({"trigger": "scheduled", "started_at": at(), "state": "failed"})
+        )
+        result = observe.report(root, SINCE, UNTIL, journal=fake_journal({}))
+        self.assertEqual("failed", result["analysis"]["last_status"])
 
     def test_each_source_is_counted_in_the_window_only(self) -> None:
         result = self.report()
@@ -162,7 +181,7 @@ class ObserveTests(unittest.TestCase):
         self.assertEqual(3, len(failures))
 
     def test_a_symlinked_store_is_reported_unavailable(self) -> None:
-        store = self.directory / capture.STORE_NAME
+        store = memory_layout.path(self.directory, "sessions")
         store.rename(self.directory / "real.sqlite3")
         store.symlink_to(self.directory / "real.sqlite3")
         result = self.report()
@@ -170,13 +189,26 @@ class ObserveTests(unittest.TestCase):
         self.assertEqual(1, items.count("capture.sqlite3 unavailable"))
 
     def test_status_file_and_degraded_log_problems_are_failures(self) -> None:
-        status = self.directory / analysis.STATUS_NAME
+        status = memory_layout.path(self.directory, "analysis_status")
         status.unlink()
         status.symlink_to(self.directory / "elsewhere.json")
         (self.directory / "degraded.log").write_bytes(b"\xff\xfe not utf-8\n")
         items = [f["item"] for f in self.report()["failures"]]
         self.assertIn("analysis-status.json unavailable", items)
         self.assertIn("degraded.log unavailable", items)
+
+    def test_gate_refusals_are_counted_apart_from_capture_failures(self) -> None:
+        log = memory_layout.path(self.directory, "degraded_log")
+        stamp = at(hours=-1)[:25]
+        log.write_text(
+            f"{stamp} claude Stop gate_refused WRITE_FENCED\n"
+            f"{stamp} claude Stop OperationalError\n"
+        )
+        result = self.report()
+        self.assertEqual(1, result["capture"]["capture_failures"])
+        self.assertEqual(1, result["capture"]["gate_refusals"])
+        failures = [f for f in result["failures"] if f["item"] == "degraded.log"]
+        self.assertEqual([1], [f["count"] for f in failures])
 
     def test_a_forecast_reference_is_echoed_only_in_task_form(self) -> None:
         forecast.forecast(
@@ -392,6 +424,125 @@ class ObserveTests(unittest.TestCase):
     def test_a_reversed_window_is_refused(self) -> None:
         with self.assertRaises(ValueError):
             self.report(since=UNTIL, until=SINCE)
+
+    # A10: purpose gate, provider envelope and review-only candidates.
+    def test_a_foreign_forecast_store_is_unavailable_and_unchanged(self) -> None:
+        store = memory_layout.path(self.directory, "forecast")
+        store.unlink()
+        foreign = sqlite3.connect(store)
+        foreign.execute(
+            "CREATE TABLE outcomes (task_ref TEXT, status TEXT, observed_at TEXT)"
+        )
+        foreign.execute("CREATE TABLE wiki_pages (body TEXT)")
+        foreign.commit()
+        foreign.close()
+        before = (store.read_bytes(), store.stat().st_mode)
+        result = self.report()
+        self.assertIn(
+            "forecast.sqlite3 unavailable", [f["item"] for f in result["failures"]]
+        )
+        self.assertEqual(before, (store.read_bytes(), store.stat().st_mode))
+
+    def test_a_report_on_an_empty_directory_creates_nothing(self) -> None:
+        empty = self.directory.parent / "empty-capture"
+        observe.report(empty, SINCE, UNTIL, journal=self.journal)
+        self.assertFalse(empty.exists())
+
+    def test_native_units_are_counted_per_provider(self) -> None:
+        native = self.directory.parent / "native-runs"
+        run = native / "native-0123456789abcdef"
+        run.mkdir(parents=True)
+        (run / "report.json").write_text(json.dumps({
+            "task": "SPEC-0276-TSK-0069", "status": "succeeded",
+            "session": "parent-1",
+            "units": [{"id": "a", "status": "succeeded", "started": 1.0,
+                       "native_child": "agent-1", "provider": "antigravity"},
+                      {"id": "b", "status": "succeeded", "started": 1.0,
+                       "native_child": "agent-2", "provider": "made-up"}],
+        }))  # fmt: skip
+        providers = observe.report(
+            self.directory, SINCE, UNTIL, journal=self.journal, native_runs=native
+        )["dispatch"]["providers"]
+        self.assertEqual(1, providers["native:antigravity"]["units"])
+        self.assertEqual(1, providers["native"]["units"])
+
+    def test_check_heavy_tasks_become_a_candidate_for_review_only(self) -> None:
+        for task in ("G1", "G2", "G3"):
+            forecast.forecast(
+                self.directory, task, "gate-run", 1, 2, 3, forecasted_at=at(hours=-4),
+                assumptions="test", reference_class="test",
+            )  # fmt: skip
+            forecast.observe(
+                self.directory, task, "completed", at(hours=-3),
+                at(hours=-2, minutes=-50),
+                phases={"queue": 30, "setup": 20, "check": 500, "post": 5},
+            )  # fmt: skip
+        (candidate,) = self.report()["improvement_candidates"]
+        self.assertEqual(
+            {"rule": "gate-over-selection", "key": "gate-run", "count": 3,
+             "review": "human", "promoted": False},
+            {k: candidate[k] for k in ("rule", "key", "count", "review", "promoted")},
+        )  # fmt: skip
+
+    def test_forecast_state_names_a_cold_start(self) -> None:
+        empty = self.directory.parent / "cold-capture"
+        state = observe.report(empty, SINCE, UNTIL, journal=self.journal)["forecast"]
+        self.assertEqual((0, True), (state["completed_total"], state["cold_start"]))
+
+    # Review fixes: exact provider labels and malformed recorded JSON.
+    def test_a_crafted_native_provider_name_is_never_echoed(self) -> None:
+        native = self.directory.parent / "native-runs"
+        run = native / "native-0123456789abcdee"
+        run.mkdir(parents=True)
+        (run / "report.json").write_text(json.dumps({
+            "task": "SPEC-0276-TSK-0069", "status": "succeeded",
+            "units": [{"id": "a", "status": "succeeded", "started": 1.0,
+                       "provider": {"name": "native:<script>"}},
+                      {"id": "b", "status": "succeeded", "started": 1.0,
+                       "provider": {"name": "native:anything"}},
+                      {"id": "c", "status": "succeeded", "started": 1.0,
+                       "provider": {"name": ["x"]}},
+                      {"id": "d", "status": "succeeded", "started": 1.0,
+                       "provider": {"name": {"n": 1}}}],
+        }))  # fmt: skip
+        result = observe.report(
+            self.directory, SINCE, UNTIL, journal=self.journal, native_runs=native
+        )
+        providers = result["dispatch"]["providers"]
+        self.assertEqual(4, providers["unrecognised"]["units"])
+        self.assertNotIn("<script>", json.dumps(result))
+        self.assertNotIn("native:anything", json.dumps(result))
+
+    def test_malformed_segments_or_phases_are_failures_not_an_abort(self) -> None:
+        store = memory_layout.path(self.directory, "forecast")
+        connection = sqlite3.connect(store)
+        for task, segments, phases in (
+            ("M1", "{not json", "{not json"),
+            ("M2", '{"a": 1}', "[1, 2]"),
+            ("M3", "[1, 2]", '{"check": "slow", "setup": null}'),
+        ):
+            connection.execute(
+                "INSERT INTO forecasts (task_ref, revision, task_type, unit,"
+                " time_basis, p30, p50, p80, forecasted_at) VALUES"
+                " (?, 1, 'gate-run', 'minutes', 'elapsed', 1, 2, 3, ?)",
+                (task, at(hours=-4)),
+            )
+            connection.execute(
+                "INSERT INTO outcomes (task_ref, status, started_at, finished_at,"
+                " observed_at, forecast_revision, segments, phases)"
+                " VALUES (?, 'completed', ?, ?, ?, 1, ?, ?)",
+                (task, at(hours=-3), at(hours=-2), at(hours=-1), segments, phases),
+            )
+        connection.commit()
+        connection.close()
+        result = self.report()
+        malformed = [
+            f for f in result["failures"]
+            if f["source"] == "forecast" and "malformed" in f["item"]
+        ]  # fmt: skip
+        self.assertEqual(6, sum(f["count"] for f in malformed))
+        self.assertEqual(0, result["forecast"]["resumed_outcomes"])
+        self.assertEqual([], result["improvement_candidates"])
 
 
 if __name__ == "__main__":

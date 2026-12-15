@@ -12,6 +12,11 @@ import sqlite3
 import stat
 from pathlib import Path
 
+from scripts.lib.ops import memory_layout, store_identity
+from scripts.lib.ops.store_identity import StoreRefused
+
+PURPOSE = "memory-capacity"
+
 TOTAL_BYTES = 1_073_741_824
 COPY_BYTES = 64 * 1024 * 1024
 LEDGER_BYTES = 1024 * 1024
@@ -74,9 +79,11 @@ def _directory(path: Path) -> None:
 
 
 class MemoryCapacity:
-    def __init__(self, memory_path: Path):
+    def __init__(self, memory_path: Path, generation: object = memory_layout.NOW):
+        """`generation` is the admission of the memory work this ledger serves."""
         self.memory_path = Path(memory_path).absolute()
-        self.path = self.memory_path.parent / "capacity.sqlite3"
+        self.generation = generation
+        self.path = memory_layout.path(self.memory_path.parent, "capacity")
         self.lock_path = self.path.with_name("capacity.lock")
 
     def _validate(self, *, ledger=True):
@@ -110,8 +117,23 @@ class MemoryCapacity:
                         "MEMORY_CAPACITY_EXISTING_LIMIT: growth refused"
                     )
 
+    def _admit(self, operation: str) -> int | None:
+        """The state and generation gate, before any folder or file is made."""
+        root = self.memory_path.parent
+        try:
+            generation = (
+                None
+                if operation == "read"
+                else memory_layout.resolve(root, self.generation)
+            )
+            memory_layout.admit(root, "capacity", operation, generation=generation)
+        except OSError as error:
+            raise CapacityError(f"MEMORY_CAPACITY_REFUSED: {error}") from error
+        return generation
+
     @contextlib.contextmanager
     def _connection(self, *, create=False):
+        generation = self._admit("write")
         try:
             if create and not self.path.parent.exists():
                 self.path.parent.mkdir(mode=0o700)
@@ -125,6 +147,8 @@ class MemoryCapacity:
                     raise CapacityError("MEMORY_CAPACITY_UNSAFE_PATH: growth refused")
                 fcntl.flock(descriptor, fcntl.LOCK_EX)
                 self._validate(ledger=not create or self.path.exists())
+                # Read-only purpose and ownership gate before any pragma or DDL.
+                state = store_identity.inspect(self.path, PURPOSE)
                 missing = not self.path.exists()
                 if missing and not create:
                     raise CapacityError()
@@ -136,7 +160,14 @@ class MemoryCapacity:
                             0o600,
                         )
                     )
-                connection = sqlite3.connect(self.path, timeout=5, isolation_level=None)
+                # The commit rechecks the admission, as the core stores do.
+                connection = memory_layout.connect(
+                    self.path,
+                    self.memory_path.parent,
+                    generation,
+                    timeout=5,
+                    isolation_level=None,
+                )
                 connection.row_factory = sqlite3.Row
                 try:
                     connection.execute("PRAGMA journal_mode=DELETE")
@@ -144,8 +175,17 @@ class MemoryCapacity:
                     connection.execute(
                         f"PRAGMA max_page_count={LEDGER_BYTES // page_size}"
                     )
-                    if missing:
+                    if missing or state == "new":
                         connection.executescript(_SCHEMA)
+                    if state != "own":
+                        store_identity.stamp(
+                            connection,
+                            self.path,
+                            PURPOSE,
+                            memory_layout.store_generation(
+                                self.memory_path.parent, generation
+                            ),
+                        )
                     if (
                         connection.execute("PRAGMA integrity_check").fetchone()[0]
                         != "ok"
@@ -163,6 +203,8 @@ class MemoryCapacity:
                     connection.close()
             finally:
                 os.close(descriptor)
+        except StoreRefused as error:
+            raise CapacityError(f"MEMORY_CAPACITY_REFUSED: {error}") from error
         except (
             OSError,
             sqlite3.Error,
@@ -208,6 +250,7 @@ class MemoryCapacity:
         }
 
     def status(self) -> dict:
+        self._admit("read")
         if not self.path.exists() and not self.path.is_symlink():
             return {
                 "schema_version": 1,
@@ -216,6 +259,7 @@ class MemoryCapacity:
             }
         try:
             self._validate()
+            store_identity.inspect(self.path, PURPOSE)
             connection = sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True)
             connection.row_factory = sqlite3.Row
             try:
@@ -223,6 +267,8 @@ class MemoryCapacity:
                 return self._status(connection)
             finally:
                 connection.close()
+        except StoreRefused as error:
+            raise CapacityError(f"MEMORY_CAPACITY_REFUSED: {error}") from error
         except (
             OSError,
             sqlite3.Error,
@@ -296,10 +342,12 @@ class MemoryCapacity:
 
     def operation(self, request_key: str, fingerprint: str) -> dict | None:
         """Look up an exact operation without reserving again."""
+        self._admit("read")
         if not self.path.exists():
             return None
         try:
             self._validate()
+            store_identity.inspect(self.path, PURPOSE)
             connection = sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True)
             connection.row_factory = sqlite3.Row
             try:
@@ -321,6 +369,8 @@ class MemoryCapacity:
                 }
             finally:
                 connection.close()
+        except StoreRefused as error:
+            raise CapacityError(f"MEMORY_CAPACITY_REFUSED: {error}") from error
         except (
             OSError,
             sqlite3.Error,

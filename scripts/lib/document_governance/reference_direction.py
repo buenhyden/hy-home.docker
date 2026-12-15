@@ -1,7 +1,8 @@
 """Reference direction under the workspace reference contract (C06, D-06).
 
 Durable documents never depend on temporary artifacts: Stage 02 architecture,
-Stage 03 Spec/Plan/Task packages or `_workspace`.  Each link, image, HTML
+Stage 03 Spec/Plan/Task packages or `_workspace`, and never cite an archived
+Stage 98 record (A02B; the Stage 98 README stays navigation).  Each link, image, HTML
 target, repository URL and frontmatter relation or path is classified first;
 a stage-root navigation link is its own class and never a temporary-artifact
 reference.  A pre-existing reference whose source is itself temporary (or
@@ -38,6 +39,10 @@ STAGE_ROOTS = frozenset(
 STAGE_INDEX = "docs/03.specs/README.md"
 _ARCH = "docs/02.architecture"
 _SPECS = "docs/03.specs"
+# A02B: an archived record is never a current normative target; its README is
+# Stage 98 navigation, not a record.
+_ARCHIVE = "docs/98.archive"
+_ARCHIVE_NAVIGATION = frozenset({_ARCHIVE, _ARCHIVE + "/README.md"})
 _STAGE_FILES = frozenset({"README.md", "AGENTS.md", "CLAUDE.md"})
 _NON_DURABLE = ("docs/90.references/", "docs/98.", "_workspace/")
 _RELATION_KEYS = ("parent_ids", "supersedes", "superseded_by")
@@ -100,6 +105,8 @@ def target_class(target: str, anchor: str | None) -> str:
         return "spec-package" if _package(target) else "stage-file"
     if _under(target, "_workspace"):
         return "workspace-output"
+    if _under(target, _ARCHIVE) and target not in _ARCHIVE_NAVIGATION:
+        return "archive-record"
     return "ordinary"
 
 
@@ -121,6 +128,8 @@ def decide(source: str, target: str, anchor: str | None) -> str | None:
         return None if _under(source, "_workspace") else "REF-003"
     if src == "durable":
         return "REF-001"
+    if tgt == "archive-record":
+        return None
     if tgt == "temporary-architecture":
         return None if src == "temporary-architecture" else "REF-010"
     # Spec package or Stage 03 file.  The Registry-required Stage 03 index is

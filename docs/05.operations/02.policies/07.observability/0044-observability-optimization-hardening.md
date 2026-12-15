@@ -1,13 +1,13 @@
 ---
 title: "Observability Optimization Hardening Policy"
-version: "2.1.1"
+version: "2.2.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0044"
 parent_ids:
@@ -85,7 +85,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0044-R9 | 관측성 변경 | 필수: `check-template-security-baseline.sh`/`check-document-links.py --mode traceability`/관련 compose validation 결과를 함께 확인 | `check-template-security-baseline.sh` / `check-document-links.py --mode traceability` / 관련 compose validation | 각 검사 결과 |
 | POL-0044-R10 | log/trace/profile retention 변경 | 필수: retention policy와 서비스별 policy/runbook에 함께 반영 | 수동 | none |
 | POL-0044-R11 | 대량 scrape 실패/trace·log ingestion 지연 급증/관리경로 인증 실패 급증 | 필수: runbook handoff 조건으로 취급 | 수동 | none |
-| POL-0044-R12 | 문서(PRD~Procedure) | 필수: optimization-hardening 링크 유지 | none | none |
+| POL-0044-R12 | 관측성 변경 | 필수: 영향받는 서비스의 Guide/Policy/Runbook만 함께 갱신하며 전체 문서 세트를 새로 만들 의무는 없다 | none | none |
 | POL-0044-R13 | 확장 시 | 허용: 카탈로그 기반 단계 확장(샘플링/retention/pipeline module) | 수동 | none |
 | POL-0044-R14 | 운영상 필요할 때 | 허용: profile 기반 선택 기동 | none | none |
 | POL-0044-R15 | 항상 | 금지: 무검증 라우터 middleware 변경 | none | none |
@@ -127,7 +127,8 @@ Actual inputs and preconditions are those declared by the role payload below.
     서비스별 policy/runbook에 함께 반영한다.
   - 대량 scrape 실패, trace/log ingestion 지연 급증, 관리경로 인증 실패 급증은
     runbook handoff 조건으로 취급한다.
-  - 문서(PRD~Procedure)는 optimization-hardening 링크를 유지해야 한다.
+  - 관측성 변경은 영향받는 서비스의 Guide/Policy/Runbook만 함께 갱신한다.
+    모든 변경마다 전체 문서 세트를 새로 만들 의무는 없다.
 - **Allowed**:
   - 카탈로그 기반 단계 확장(샘플링/retention/pipeline module)
   - 운영상 필요한 profile 기반 선택 기동
@@ -136,6 +137,20 @@ Actual inputs and preconditions are those declared by the role payload below.
   - root 실행 커스텀 이미지 재도입
   - secret guard가 없는 Loki/Tempo object storage 연결
   - 정책 미연계 확장 실행
+
+###### Route authentication boundary
+<!-- core-payload-level:4 -->
+
+관리 UI/API 인증은 서비스별로 다르며 모든 route에 ForwardAuth를 일괄 적용하지 않는다.
+
+| Route | Middleware | 인증 주체 |
+| --- | --- | --- |
+| `grafana`, `gatus` | `gateway-standard-chain@file` | 서비스 자체 Keycloak OIDC |
+| `dozzle` | `gateway-standard-chain@file,dozzle-admin-ip@docker` | Dozzle 자체 OIDC(`DOZZLE_AUTH_PROVIDER: oidc`)와 관리자 IP allowlist |
+| `prometheus-api` | `gateway-standard-chain@file,prometheus-api-auth@file` | `/api/v1/`와 `Authorization: Basic` 요청만 받는 Traefik Basic auth |
+| `prometheus`, `loki`, `tempo`, `alloy`, `cadvisor`, `pyroscope`, `alertmanager`, `pushgateway` | `gateway-standard-chain@file,sso-errors@file,sso-auth@file` | ForwardAuth SSO |
+
+내부 scrape, OTLP, log·trace 전송은 Traefik을 거치지 않고 `obs_net` 같은 내부 network에서 흐른다. 장기 metrics 저장소, HA, 샘플링 재설계는 현재 기본 요구사항이 아니며 필요할 때 아래 확장 승인 조건을 따른다.
 
 ###### Catalog Expansion Approval Gates
 <!-- core-payload-level:4 -->

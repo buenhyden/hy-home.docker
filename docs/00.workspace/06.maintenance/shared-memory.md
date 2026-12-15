@@ -1,13 +1,13 @@
 ---
 title: "Shared Memory Maintenance"
-version: "1.0.0"
+version: "1.6.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-15"
 created: "2026-12-01"
 observed_at: "2026-12-01"
 reviewed_at: "2026-12-01"
@@ -107,15 +107,20 @@ the following form. `--source-ref` takes a JSON object and still keeps an
 existing string.
 
 ```json
-{"kind":"repository-file","path":"docs/example.md","revision":"<full Git commit SHA>","hash_algorithm":"sha256","digest":"<64 lowercase hex characters>","context":"reviewed applicability"}
+{"kind":"repository-file","path":"docs/example.md","hash_algorithm":"sha256","digest":"<64 lowercase hex characters>","context":"reviewed applicability"}
 ```
 
-A pin binds a full Git commit ID, a regular blob at the same relative path in
-that commit, the same file bytes in the caller's worktree and the declared
-digest; if any one is missing or differs, the record is not `current`. A
-tracked regular file is pinned by its SHA-256 bytes; a Git blob ID uses
+A pin is re-confirmed on every read against the current owner: a regular
+blob at that relative path in the current baseline (`HEAD`), the same bytes in
+the caller's worktree and the declared digest; if any one is missing or
+differs, the record is not `current`. No read needs an older commit. An
+optional `revision` (a full commit ID) is kept as provenance and never
+resolved, so changing only the revision does not make a changed source current.
+Knowledge whose owner content changed or whose owner left the baseline stays
+out of current reads until an owner re-reviews it with a new pin. A tracked
+regular file is pinned by its SHA-256 bytes; a Git blob ID uses
 `hash_algorithm: git-blob`. The example is not an executable pin: a real run
-uses the resolved full SHA and digest. Domain memory uses `--domain-id` and a
+uses the computed digest. Domain memory uses `--domain-id` and a
 safe retry uses `--request-key`. The same key with a different meaning is a
 conflict; read `stored` and both revisions in its diagnostic, and do not report
 the incoming body as kept when `stored=false`. The 16 KiB body and 32 MiB total
@@ -169,6 +174,193 @@ Memory is not backed up, so there is no backup copy to delete.
 The store Claude and Codex share (`.workspace-memory/memory.sqlite3`) is ignored
 by Git, so Git cannot restore it, and backup excludes it.
 
+###### Providers, handoff and store purpose
+<!-- core-payload-level:4 -->
+
+Every provider reads and writes memory only through this CLI, which resolves
+the one store under the main checkout from the real Git common directory, so
+linked worktrees share it, and refuses another repository's CLI or a missing
+main checkout (`MEMORY_UNAVAILABLE`). Claude and Codex use it today; Codex
+native observations are deferred while its subscription is ended, and no
+Antigravity read or write has been observed. A task branch handed to another
+provider or worktree reads only records whose source pin matches that
+worktree's bytes, so a handoff neither carries an unreviewed candidate forward
+as current nor needs a second store. A pin names its current owner path and
+digest, not a commit, so a history reset alone does not take a matching
+record out of `current`.
+
+Before any pragma, schema change or write, the memory, capture and analysis
+stores each open an existing database read-only and refuse it with
+`STORE_PURPOSE_MISMATCH` when it holds a table of another purpose, leaving it
+byte-for-byte intact; the capture store also refuses another workspace's
+events. The forecast, dispatch lease and capacity stores pass the same kind of
+read-only gate (`scripts/lib/ops/store_identity.py`) before any chmod, pragma,
+schema change, migration or write: the path must be canonical and the file a
+private regular file with one link (`STORE_PATH_ALIAS`, `STORE_UNSAFE_FILE`);
+it must hold only its own tables, and its `store_meta` must name its purpose,
+its directory as workspace and a supported schema
+(`STORE_PURPOSE_MISMATCH`, `STORE_WORKSPACE_MISMATCH`,
+`STORE_UNSUPPORTED_SCHEMA`). A missing store is created; an unstamped store
+with only its own tables is stamped once ownership is confirmed. Different
+stores in one directory stay allowed. A store left with a hot journal is
+never opened read-write to roll it back (`STORE_RECOVERY_REQUIRED`): stop
+its writers, then run
+`python3 scripts/lib/ops/store_identity.py recover --store forecast|lease|capacity --path <store>`,
+which rolls back a private copy, requires the copy to pass the gate and
+replaces the original only if it did not change meanwhile; a foreign file is
+refused unchanged. A Wiki or other product database is never a memory store: its
+environment, mounts, schema permissions and retention belong to its product
+owner, not to this guide.
+
+###### Store generation and state
+<!-- core-payload-level:4 -->
+
+`scripts/lib/ops/store_state.py` implements the single generation and state
+contract that the stores consume through the layout resolver below. An
+identity holds `workspace_id`, one integer
+`generation`, `contract_version`, `state` and `started_at`, plus fingerprints
+(never the tokens) of the transition owner and of one verification grant.
+There is no separate lineage epoch, and no generation is derived from a commit.
+
+| State | Allowed | Refused |
+| --- | --- | --- |
+| `uninitialized` | owner transition to `maintenance` | every read and write |
+| `active` | normal `read` and `write` of the current workspace and generation | another workspace (`WRITE_FENCED`), a missing, older or newer generation (`STALE_GENERATION`) |
+| `maintenance` | `read`; the owner's `drain` of an admission frozen on entry, before the drain deadline | new writes, retries, a drain past its deadline |
+| `fenced` | the owner's `control` and `read` | every other caller (`WRITE_FENCED`) |
+| `verify_only` | an operation on the grant's list, with the owner-issued token, before it expires | normal writers, another token or operation (`VERIFY_TOKEN_INVALID`) |
+
+The owner moves `uninitialized`, then `active`, through `maintenance`,
+`fenced` and `verify_only` to `active`; a failed verification returns to
+`fenced`, and owner recovery returns from `fenced` to `maintenance`. Entering
+`maintenance` freezes the already admitted work and a deadline; `fenced`
+waits for that drain only until the deadline. Entering `verify_only`
+publishes a generation no lower than the current one with one limited grant,
+and leaving it revokes the grant. A writer checks `authorize` at admission and
+again just before commit. A request of an older generation, such as a late
+Stop, SessionEnd, outbox delivery or retry, is refused with `STALE_GENERATION`
+and never relabelled into the new generation; another workspace is
+`WRITE_FENCED`; an unsupported state is
+`STATE_DISALLOWED`. The identity file is replaced atomically with mode 0600
+under an exclusive lock at a path the caller names.
+
+###### Store layout and migration
+<!-- core-payload-level:4 -->
+
+[`.agents/config/shared-memory-contract.json`](../../../.agents/config/shared-memory-contract.json)
+is the adopted shared memory contract 2.0.0, and
+[`.agents/config/workspace-runtime-profile.json`](../../../.agents/config/workspace-runtime-profile.json)
+binds it to this workspace. Every memory, capture, analysis, forecast,
+dispatch, capacity and observe consumer takes its store path from
+`scripts/lib/ops/memory_layout.py`; none joins its own file name. A reader
+(`task_forecast.py score`, `session_analysis.py candidates` and `status`,
+`observe.py report`, capacity status) admits a read only: it never creates a
+missing store or its folder, changes a file mode or adds a column, and it
+refuses a store of another purpose without changing it. The layout
+is chosen only by `.workspace-memory/identity.json`:
+
+| Layout | When | Paths |
+| --- | --- | --- |
+| legacy | no identity, or one naming contract `1.0.0` | `.workspace-memory/{memory,capacity}.sqlite3`; `.workspace-capture/{capture,analysis,forecast}.sqlite3`, `dispatch/`, `degraded.log`, `analysis-status.json` |
+| canonical | an identity naming contract `2.0.0` | `.workspace-memory/{identity.json,memory.sqlite3,sessions.sqlite3,analysis.sqlite3}`; `runtime/{capacity,forecast}.sqlite3`, `runtime/dispatch/`, `runtime/analysis-status.json`; `logs/degraded.log`; `locks/` |
+
+The canonical core stores carry a `store_meta` with `purpose`
+(`workspace-memory`, `session-capture`, `session-analysis`), `workspace_id`,
+`generation`, `contract_version` and an integer `storage_revision`; a
+runtime store carries its purpose, its folder and the generation it was
+created in. Physical tables keep the names their writers use; the profile's
+`core_mapping` maps every logical core field to a column, a derived value or
+null with an unobserved reason. There is no fallback: the legacy session root
+after the switch (`WRITE_FENCED`), a canonical store without a canonical
+identity (`MIGRATION_REQUIRED`, a partial switch) and a linked identity
+(`PATH_ALIAS`) are refused.
+
+Every write carries the generation of its admission. A command admits its
+work when it starts; a hook admits at its start and hands that generation to
+its event and to the reconcile it spawns; a promotion intent stores it and a
+retry in a later generation is refused and stays pending. The connection of
+every core and runtime store (capacity, forecast, dispatch lease) rechecks the
+identity and the store's own `store_meta` generation before every commit
+(including a script and the release of a savepoint) and rolls back when the
+state or either generation no longer admits the work. In the canonical layout a write is
+refused outside `active` unless the verification token in
+`HY_HOME_VERIFY_TOKEN` matches the grant.
+
+The owner moves existing data with
+`python3 scripts/operations/memory_layout_migrate.py <step> --workspace <root> --request <id>`;
+each step prints one JSON receipt and a refused step exits 2:
+
+| Step | Effect |
+| --- | --- |
+| `plan` | read-only inventory: purpose, workspace, generation, schema, size and sidecars of each source; target collisions (`TARGET_COLLISION`) |
+| `prepare` | legacy identity `maintenance`, bounded drain, `fenced`; one new generation; candidate copies through the SQLite backup API under `.workspace/<id>/migration/` |
+| `convert` | stamps each candidate's binding, drops the frozen analysis lease holder, binds the outbox pending at the freeze to the new generation |
+| `verify` | per table: rows, key and row digests; cursors, expiry, review and outbox states, source against candidate |
+| `install` | places the candidates, publishes the canonical identity in `fenced` (the switch), leaves the old files read-only |
+| `verify-only` | issues a verification grant and checks read, write, hook, incremental capture and review-promote, and the refusals of a normal writer, a late Stop and an old-generation retry, on a disposable copy |
+| `cleanup` | removes only the old files and copies the migration recorded; never a `.workspace*` wildcard |
+| `activate` | checks every store's binding and mode, revokes the grant, `active` |
+| `rollback` | before cleanup starts: restores the state before `prepare` exactly; after it: resumes `verify_only` in the same generation and never restores old copies |
+
+A foreign purpose, another workspace's events, an alias and an unknown hot
+journal are refused before anything is written, with the sources and their
+sidecars left byte-identical. A failed step is retried only with `--resume`;
+a migration whose identity has another owner is refused. The analysis timer
+is stopped before `prepare` and reinstalled with
+`session_analysis.py install-timer` after `activate`, because its unit names
+the store folder it was installed for.
+
+An active canonical layout moves to the next generation with the same tool
+and its own steps. `activate` deletes the owner token, so the live identity
+keeps the fingerprint of a token nobody holds; `rotate-prepare` re-owns it only
+under the identity's exclusive lock, with a recorded `--reason` and the
+operator's explicit confirmation in `HY_HOME_ROTATE_CONFIRM`, whose value
+binds the identity's `workspace_id`, `generation` and owner fingerprint
+(`<workspace_id>:<generation>:<owner fingerprint>`); a legacy, partial or
+non-`active` identity is `STATE_DISALLOWED`. The owner first stops the
+analysis timer, every `work_dispatch.py` run and native dispatch child, then
+runs from the main checkout:
+
+```bash
+python3 scripts/operations/memory_layout_migrate.py rotate-prepare --workspace <root> --request <id> --reason "<why>"
+# stop: the CONFIRM_REQUIRED receipt names the value; check it against identity.json
+HY_HOME_ROTATE_CONFIRM='<value>' python3 scripts/operations/memory_layout_migrate.py rotate-prepare --workspace <root> --request <id> --reason "<why>"
+python3 scripts/operations/memory_layout_migrate.py rotate-restamp --workspace <root> --request <id>
+python3 scripts/operations/memory_layout_migrate.py verify-only --workspace <root> --request <id>
+# stop: read the checks; on any failure run rollback, never activate
+python3 scripts/operations/memory_layout_migrate.py activate --workspace <root> --request <id>
+```
+
+| Step | Effect |
+| --- | --- |
+| `rotate-prepare` | refuses (`BUSY`) while an unexpired dispatch lease or a pending capacity operation exists, before the claim and again after the fence; re-owns the identity under the migration folder's lock, `maintenance`, bounded drain, `fenced`; checks every store's binding and refuses a store with a sidecar; one byte snapshot per store, taken under a SQLite read lock, compared before and after and fsynced, under `.workspace/<id>/migration/snapshot/`; journals the reason, the identity before the claim and generation + 1 |
+| `rotate-restamp` | stamps the new generation into each core store (memory, sessions, analysis) and each runtime store (capacity, forecast, dispatch lease), one journalled transaction per store; drops the analysis lease holder and binds the outbox pending at the fence; then publishes the identity at the new generation, still `fenced` |
+| `verify-only`, `activate` | as for the migration; `activate` also deletes the owner token and the snapshots, and a rerun with `--resume` after a crash once the identity is `active` only finishes that cleanup |
+| `rollback` | before `activate`: restores every store snapshot byte for byte, verifies it and leaves the identity at the previous generation in `fenced` under the rotation's owner; it never reactivates the old admission and is refused (`STATE_DISALLOWED`) once the identity is `active`; after `activate` or `rotate-resume`: `MIGRATION_COMPLETE` |
+| `rotate-resume` | after `rollback` only: with `--generation <N>` and `HY_HOME_ROTATE_CONFIRM=<workspace_id>:<N>:<owner fingerprint>` (the refusal names it), checks every store binding against generation N, then `fenced` -> `verify_only` with a new grant -> `active`; deletes the token and the snapshots |
+
+After a failed rotation the owner runs `rollback`, reads its receipt and the
+restored stores in `fenced`, and then:
+
+```bash
+python3 scripts/operations/memory_layout_migrate.py rotate-resume --workspace <root> --request <id> --generation <N>
+# stop: the CONFIRM_REQUIRED receipt names the value for generation N
+HY_HOME_ROTATE_CONFIRM='<value>' python3 scripts/operations/memory_layout_migrate.py rotate-resume --workspace <root> --request <id> --generation <N>
+```
+
+A crash during `rotate-restamp` is resumed with `--resume`. A store stamped
+before its record is recognised by its generation; a hot journal left by an
+interrupted re-stamp transaction is rolled back by SQLite and accepted only if
+the store then equals its snapshot (otherwise `RECOVERY_REQUIRED`); any other
+store that changed after the fence stops the step (`BUSY`). `rollback`
+removes such a journal only after the restored store is verified against its
+snapshot and fails while one is left. The journal stays after `rollback` and
+`rotate-resume` as the audit of the reason, the owner before the claim, the
+generations and the times. A `work_dispatch.py` run keeps the lease store's
+admission from its start, so after `activate` its lease writes, like any write
+or late event admitted in the old generation, are refused with
+`STALE_GENERATION`. Reinstall the analysis timer afterwards.
+
 #### Verification
 
 Run `python3 scripts/operations/agent_memory.py capacity status` and read `inventory_state` and `legacy_allocations`; a command's exit code and diagnostic are the check. This guide executes no maintenance command and completes no runtime or owner acceptance.
@@ -176,6 +368,7 @@ Run `python3 scripts/operations/agent_memory.py capacity status` and read `inven
 ##### Refresh Triggers
 
 - A command, store path, limit or exit code of the memory CLI changes.
+- The shared memory contract, the runtime profile or a migration step changes.
 - The backup exclusion of shared memory changes.
 
 #### Related Documents

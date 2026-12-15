@@ -35,10 +35,13 @@ from scripts.lib.gate.ci_gate_contract import (
     PUBLIC_SUITE_NAMES,
     GateContractError,
     GateRegistry,
+    ImagePinRoute,
     PublicGateContract,
     PublicValidatorRoute,
+    _matches_changed_prefix,
     build_gate_crosswalk,
     expand_public_gate_ids,
+    image_pin_omissions,
     load_contract_document,
     load_manifest_document,
     parse_gate_registry,
@@ -280,8 +283,14 @@ def public_suite_names() -> tuple[str, ...]:
     return PUBLIC_SUITE_NAMES
 
 
-def derive_execution_context(environ: Mapping[str, str]) -> ExecutionContext:
-    """Derive a closed execution context without extending the public CLI."""
+def derive_execution_context(
+    environ: Mapping[str, str], *, root: pathlib.Path | None = None
+) -> ExecutionContext:
+    """Derive a closed execution context without extending the public CLI.
+
+    With ``root``, a push whose ``before`` the parentless HEAD cannot resolve
+    (the first push after the P17 history reset) is an initial push.
+    """
 
     github_actions = environ.get("GITHUB_ACTIONS", "")
     github_event_name = environ.get("GITHUB_EVENT_NAME", "")
@@ -307,7 +316,9 @@ def derive_execution_context(environ: Mapping[str, str]) -> ExecutionContext:
                 "push",
                 "push execution requires PUSH_BEFORE_SHA",
             )
-        if before == "0" * 40:
+        if before == "0" * 40 or (
+            root is not None and _reset_root_push(root, {"PATH": os.defpath}, before)
+        ):
             return ExecutionContext.PUSH_INITIAL
     if event_name == "workflow_dispatch" and environ.get("PUSH_BEFORE_SHA", ""):
         raise GateContractError(
@@ -522,6 +533,7 @@ class _GateArgumentParser(argparse.ArgumentParser):
 def build_public_execution_plan(
     registry: GateRegistry,
     root_gate_ids: tuple[str, ...],
+    omitted_gate_ids: frozenset[str] = frozenset(),
 ) -> tuple[GateInvocation, ...]:
     """Expand contract-owned public roots and execute each gate node once."""
 
@@ -533,7 +545,7 @@ def build_public_execution_plan(
             "gate identifiers must be unique",
         )
     invocations: list[GateInvocation] = []
-    for gate_id in expand_public_gate_ids(registry, root_gate_ids):
+    for gate_id in expand_public_gate_ids(registry, root_gate_ids, omitted_gate_ids):
         node = node_by_id[gate_id]
         if node.entrypoint is None or node.cwd is None or node.timeout_minutes is None:
             raise GateContractError(
@@ -564,6 +576,7 @@ def build_public_validation_plan(
     *,
     profile: str = "changed",
     root: pathlib.Path | None = None,
+    omitted_gate_ids: frozenset[str] = frozenset(),
 ) -> tuple[GateInvocation, ...]:
     """Join public suite ownership to one canonical invocation per validator."""
 
@@ -577,7 +590,7 @@ def build_public_validation_plan(
             "selected public suites must be unique and registered",
         )
     base_plan = _filter_execution_context(
-        build_public_execution_plan(registry, root_gate_ids),
+        build_public_execution_plan(registry, root_gate_ids, omitted_gate_ids),
         context,
         public_contract.local_only_gate_ids,
     )
@@ -759,6 +772,7 @@ def selected_prerequisites(
             "leaf.opsflow-smtp-npm-production-audit",
             "leaf.opsflow-smtp-package",
             "leaf.compose-baseline-regressions",
+            "leaf.image-pin-regressions",
             "leaf.repository-integrity-regressions",
         }
         & gate_ids
@@ -772,12 +786,16 @@ def selected_prerequisites(
         & gate_ids
     ) or any(
         pathlib.PurePosixPath(path).name == "Dockerfile"
-        or pathlib.PurePosixPath(path).name.startswith("Dockerfile.")
+        or (
+            pathlib.PurePosixPath(path).name.startswith("Dockerfile.")
+            and not path.endswith(".dockerignore")
+        )
         for path in changed_paths
     )
     # Compose-start tests render the source model through `docker compose`.
     compose = bool(
         {
+            "leaf.image-pin-regressions",
             "leaf.repository-integrity-regressions",
             "leaf.execution-environment-regressions",
         }
@@ -929,7 +947,11 @@ def restore_candidate_plan(
         if paths != collect_changed_paths(root, environ):
             raise ValueError("candidate diff changed")
         suites = select_public_suites(public, "changed", paths)
-        roots = public_root_gate_ids(public, suites, changed_paths=paths)
+        pin_only, _ = image_pin_change(root, environ, paths, public.image_pin_route)
+        roots = public_root_gate_ids(
+            public, suites, changed_paths=paths, image_pin_only=pin_only
+        )
+        omitted = image_pin_omissions(public, pin_only)
         if (
             tuple(record["selected_suites"]) != suites
             or tuple(record["selected_roots"]) != roots
@@ -943,7 +965,7 @@ def restore_candidate_plan(
         validator_ids = {item.gate_id for item in public.validators}
         expected_ids = [
             gate_id
-            for gate_id in expand_public_gate_ids(registry, roots)
+            for gate_id in expand_public_gate_ids(registry, roots, omitted)
             if gate_id not in public.local_only_gate_ids
             and (gate_id not in validator_ids or gate_id in ownership)
         ]
@@ -1758,7 +1780,7 @@ def main(argv: list[str] | None = None) -> int:
             else pathlib.Path(__file__).resolve().parents[2]
         )
         execution_environment = _authenticated_execution_environment(root, os.environ)
-        context = derive_execution_context(execution_environment)
+        context = derive_execution_context(execution_environment, root=root)
         if arguments.routing and context is not ExecutionContext.PULL_REQUEST:
             raise GateContractError(
                 "ci-gate-routing-context",
@@ -1815,6 +1837,7 @@ def main(argv: list[str] | None = None) -> int:
             raise GateContractError(
                 "ci-gate-prepared-plan", "plan", "required producer plan is missing"
             )
+        pin_only, pin_reason = False, "prepared candidate plan"
         if prepared or prepared_digest:
             if (
                 context is not ExecutionContext.PULL_REQUEST
@@ -1849,12 +1872,23 @@ def main(argv: list[str] | None = None) -> int:
                 arguments.profile,
                 changed_paths,
             )
+            pin_only, pin_reason = (
+                image_pin_change(
+                    root,
+                    execution_environment,
+                    changed_paths,
+                    public_contract.image_pin_route,
+                )
+                if arguments.profile == "changed"
+                else (False, "full profile")
+            )
             selected_root_gate_ids = public_root_gate_ids(
                 public_contract,
                 selected_suites,
                 changed_paths=(
                     changed_paths if arguments.profile == "changed" else None
                 ),
+                image_pin_only=pin_only,
             )
             plan = build_public_validation_plan(
                 registry,
@@ -1864,6 +1898,7 @@ def main(argv: list[str] | None = None) -> int:
                 context,
                 profile=arguments.profile,
                 root=root,
+                omitted_gate_ids=image_pin_omissions(public_contract, pin_only),
             )
         full_plan = plan
         if arguments.job:
@@ -1915,6 +1950,24 @@ def main(argv: list[str] | None = None) -> int:
                 )
             for line in lines:
                 print(line)
+            if arguments.profile == "changed" and not (
+                arguments.job or arguments.local_only
+            ):
+                # A08: name the field-level route decision and, locally, the
+                # comparison base, so a narrow or initial selection is explained.
+                print(
+                    "explain: image-pin route "
+                    f"{'applied' if pin_only else 'not applied'}: {pin_reason}",
+                    file=sys.stderr,
+                )
+                if context is ExecutionContext.LOCAL:
+                    kind, base = local_lineage(
+                        root, _changed_path_sources(root, os.environ)[0]
+                    )
+                    print(
+                        f"explain: local comparison base: {kind} {base}".rstrip(),
+                        file=sys.stderr,
+                    )
             if not arguments.local_only and not arguments.job:
                 # The rows list public validators only. Admitted internal
                 # invocations run too, so name them: an empty listing must not
@@ -2026,19 +2079,12 @@ def main(argv: list[str] | None = None) -> int:
         return 2 if code == "ci-gate-cli-arguments" else 1
 
 
-def _local_branch_commands(
-    root: pathlib.Path,
-    git_environment: Mapping[str, str],
-    name_status: tuple[str, ...],
-) -> tuple[tuple[str, ...], ...]:
-    """Committed branch work since origin/main, as CI compares base...head.
-
-    Without an origin/main ref the local plan keeps the working-tree view.
-    """
-
+def _git_line(
+    root: pathlib.Path, git_environment: Mapping[str, str], *argv: str
+) -> tuple[int, str]:
     try:
         result = subprocess.run(
-            ("git", "merge-base", "HEAD", "refs/remotes/origin/main"),
+            ("git", *argv),
             cwd=root,
             env=git_environment,
             stdin=subprocess.DEVNULL,
@@ -2048,18 +2094,115 @@ def _local_branch_commands(
             check=False,
         )
     except (OSError, subprocess.TimeoutExpired):
-        return ()
-    base = result.stdout.decode("ascii", errors="replace").strip()
-    if result.returncode != 0 or not _FULL_SHA.fullmatch(base):
-        return ()
-    return (("git", "diff", *name_status, base, "HEAD"),)
+        return -1, ""
+    return result.returncode, result.stdout.decode("ascii", errors="replace").strip()
 
 
-def collect_changed_paths(
+def _reset_root_push(
+    root: pathlib.Path, git_environment: Mapping[str, str], before: str
+) -> bool:
+    """A push `before` HEAD cannot resolve, from a parentless HEAD.
+
+    That is the first push after a history reset: an initial tree. Any other
+    unresolvable `before` stays a failure, which the diff then raises.
+    """
+
+    code, _ = _git_line(root, git_environment, "cat-file", "-e", f"{before}^{{commit}}")
+    if code == 0:
+        return False
+    # A shallow boundary or a replace graft only looks parentless: read the
+    # commit object itself, in a complete repository.
+    code, shallow = _git_line(
+        root, git_environment, "rev-parse", "--is-shallow-repository"
+    )
+    if code != 0 or shallow != "false":
+        return False
+    code, raw = _git_line(
+        root, git_environment, "--no-replace-objects", "cat-file", "commit", "HEAD"
+    )
+    return code == 0 and not any(
+        line.startswith("parent ") for line in raw.split("\n\n", 1)[0].splitlines()
+    )
+
+
+def local_lineage(
+    root: pathlib.Path, git_environment: Mapping[str, str]
+) -> tuple[str, str]:
+    """Classify the local comparison base (A08 item 14).
+
+    Returns ``(kind, base)``: ``merge-base`` with the shared commit; or a normal
+    first state: ``unborn`` (no commit yet), ``no-origin`` (no origin/main ref)
+    or ``unrelated`` (a new parentless root with no common ancestor). Any other
+    Git failure is a real error and fails closed instead of reading as no change.
+    """
+
+    code, head = _git_line(
+        root, git_environment, "rev-parse", "--verify", "--quiet", "HEAD^{commit}"
+    )
+    if code == 1 and not head:
+        return "unborn", ""
+    if code != 0 or not _FULL_SHA.fullmatch(head):
+        raise GateContractError(
+            "ci-gate-changed-paths", "git", "the local HEAD could not be verified"
+        )
+    code, _ = _git_line(
+        root,
+        git_environment,
+        "show-ref",
+        "--verify",
+        "--quiet",
+        "refs/remotes/origin/main",
+    )
+    if code == 1:
+        return "no-origin", ""
+    code, origin = _git_line(
+        root,
+        git_environment,
+        "rev-parse",
+        "--verify",
+        "--quiet",
+        "refs/remotes/origin/main^{commit}",
+    )
+    if code != 0 or not _FULL_SHA.fullmatch(origin):
+        raise GateContractError(
+            "ci-gate-changed-paths", "git", "origin/main could not be verified"
+        )
+    code, base = _git_line(root, git_environment, "merge-base", "HEAD", origin)
+    if code == 1 and not base:
+        return "unrelated", ""
+    if code != 0 or not _FULL_SHA.fullmatch(base):
+        raise GateContractError(
+            "ci-gate-changed-paths", "git", "the local merge-base could not be found"
+        )
+    return "merge-base", base
+
+
+def _local_branch_commands(
+    root: pathlib.Path,
+    git_environment: Mapping[str, str],
+    name_status: tuple[str, ...],
+) -> tuple[tuple[str, ...], ...]:
+    """Committed branch work since origin/main, as CI compares base...head.
+
+    With no origin/main there is no push target, so the working-tree view is
+    the whole change (the first push is then checked as an initial tree). A
+    new parentless root beside an existing origin/main shares no base: its whole
+    HEAD tree is the initial change set, never an empty diff.
+    """
+
+    kind, base = local_lineage(root, git_environment)
+    if kind in {"unborn", "no-origin"}:
+        return ()
+    if kind == "merge-base":
+        return (("git", "diff", *name_status, base, "HEAD"),)
+    return (("git", "ls-tree", "-r", "--name-only", "-z", "HEAD"),)
+
+
+def _changed_path_sources(
     root: pathlib.Path,
     environ: Mapping[str, str],
-) -> tuple[str, ...]:
-    """Collect bounded changed paths for local, pull-request, and push callers."""
+) -> tuple[dict[str, str], tuple[tuple[str, ...], ...]]:
+    """Return the Git environment and the trusted range commands for a caller."""
 
     git_environment = {
         "GIT_CONFIG_GLOBAL": "/dev/null",
@@ -2120,7 +2263,7 @@ def collect_changed_paths(
             )
         commands = (
             ((git_executable, "ls-tree", "-r", "--name-only", "-z", "HEAD"),)
-            if base == "0" * 40
+            if base == "0" * 40 or _reset_root_push(root, git_environment, base)
             else ((git_executable, "diff", *name_status, base, "HEAD"),)
         )
     elif event:
@@ -2136,6 +2279,16 @@ def collect_changed_paths(
             ("git", "diff", "--cached", *name_status),
             ("git", "ls-files", "--others", "--exclude-standard", "-z"),
         )
+    return git_environment, commands
+
+
+def collect_changed_paths(
+    root: pathlib.Path,
+    environ: Mapping[str, str],
+) -> tuple[str, ...]:
+    """Collect bounded changed paths for local, pull-request, and push callers."""
+
+    git_environment, commands = _changed_path_sources(root, environ)
     paths: set[str] = set()
     total_bytes = 0
     for command in commands:
@@ -2205,6 +2358,166 @@ def collect_changed_paths(
                 "changed path count exceeds its boundary",
             )
     return tuple(sorted(paths))
+
+
+_IMAGE_LINE = re.compile(r"""([ \t]*)image:[ \t]*(["']?)([^\s"'#]+)\2[ \t]*""")
+_PINNED_IMAGE = re.compile(r"[^$]+@sha256:[0-9a-f]{64}")
+_NAME_STATUS = ("--name-status", "-z", "--find-renames")
+
+
+def _image_repository(value: str) -> str:
+    reference = value.split("@", 1)[0]
+    head, _, last = reference.rpartition("/")
+    return f"{head}/{last.split(':', 1)[0]}" if head else last.split(":", 1)[0]
+
+
+def image_pin_change(
+    root: pathlib.Path,
+    environ: Mapping[str, str],
+    changed_paths: tuple[str, ...],
+    route: ImagePinRoute,
+) -> tuple[bool, str]:
+    """Decide whether a change only moves image tags/digests and pin manifests.
+
+    A08: the decision reads the same trusted ranges as the changed paths. Every
+    changed line of a Compose file must be an ``image:`` line of the same
+    repository, and every old or new image value may appear only in the changed
+    paths and the pin manifests, whose consumers the route keeps. Anything else
+    keeps the broad route and names the reason; nothing here narrows silently.
+    """
+
+    if not changed_paths:
+        return False, "no changed paths"
+    compose: list[str] = []
+    for path in changed_paths:
+        if path in route.manifest_paths:
+            continue
+        if pathlib.PurePosixPath(path).name == route.compose_file_name and any(
+            _matches_changed_prefix(path, prefix) for prefix in route.compose_prefixes
+        ):
+            compose.append(path)
+            continue
+        return False, f"{path} is not an image pin surface"
+    git_environment, commands = _changed_path_sources(root, environ)
+
+    def run(command: tuple[str, ...], ok: frozenset[int]) -> bytes | None:
+        try:
+            result = subprocess.run(
+                command,
+                cwd=root,
+                env=git_environment,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                timeout=_GIT_TIMEOUT_SECONDS,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        if result.returncode not in ok or len(result.stdout) > _MAX_CHANGED_PATH_BYTES:
+            return None
+        return result.stdout
+
+    changed = set(changed_paths)
+    removed: list[str] = []
+    added: list[str] = []
+    # Each hunk pairs its removed and added image lines by position.
+    hunks: list[tuple[list[tuple[str, str]], list[tuple[str, str]]]] = []
+    for command in commands:
+        if command[1] != "diff":
+            listed = run(command, frozenset({0}))
+            if listed is None:
+                return False, "the changed path listing is unavailable"
+            if changed.intersection(
+                item.decode("utf-8", errors="replace") for item in listed.split(b"\0")
+            ):
+                return False, "a pin path is new or part of an initial tree"
+            continue
+        if not compose:
+            continue
+        revisions = tuple(item for item in command[2:] if item not in _NAME_STATUS)
+        patch = run(
+            (
+                command[0],
+                "diff",
+                "-U0",
+                "--no-color",
+                "--no-ext-diff",
+                "--no-textconv",
+                "--no-renames",
+                *revisions,
+                "--",
+                *compose,
+            ),
+            frozenset({0}),
+        )
+        if patch is None:
+            return False, "the Compose patch is unavailable"
+        for line in patch.decode("utf-8", errors="replace").splitlines():
+            if line.startswith("@@ "):
+                hunks.append(([], []))
+                continue
+            if line.startswith(("diff --git ", "index ", "--- a/", "+++ b/")):
+                continue
+            match = (
+                _IMAGE_LINE.fullmatch(line[1:])
+                if hunks and line.startswith(("-", "+"))
+                else None
+            )
+            if match is None:
+                return False, "a Compose change is not an image tag or digest line"
+            hunks[-1][0 if line[0] == "-" else 1].append(
+                (match.group(1), match.group(3))
+            )
+    if not hunks:
+        # A manifest alone (a ledger field, a registry entry) has consumers the
+        # route would drop; only a real image pin update narrows.
+        return False, "no Compose image line changed"
+    for old_lines, new_lines in hunks:
+        if len(old_lines) != len(new_lines) or any(
+            old_indent != new_indent or _image_repository(old) != _image_repository(new)
+            for (old_indent, old), (new_indent, new) in zip(
+                old_lines, new_lines, strict=True
+            )
+        ):
+            return False, "an image line moved, re-indented or changed its repository"
+        for (_, old), (_, new) in zip(old_lines, new_lines, strict=True):
+            if "$" in old or "$" in new:
+                return False, "an image value is interpolated"
+            if not _PINNED_IMAGE.fullmatch(new):
+                return False, "an added image value is not pinned by sha256 digest"
+            removed.append(old)
+            added.append(new)
+    tokens = sorted(
+        {part for value in (*removed, *added) for part in value.split("@", 1) if part}
+    )
+    if tokens:
+        git = next((command[0] for command in commands), "git")
+        found = run(
+            (
+                git,
+                "grep",
+                "-l",
+                "-z",
+                "-F",
+                *(argument for token in tokens for argument in ("-e", token)),
+            ),
+            frozenset({0, 1}),
+        )
+        if found is None:
+            return False, "image value consumers could not be listed"
+        consumers = (
+            {
+                item.decode("utf-8", errors="replace")
+                for item in found.split(b"\0")
+                if item
+            }
+            - changed
+            - set(route.manifest_paths)
+        )
+        if consumers:
+            return False, f"an image value is also read by {sorted(consumers)[0]}"
+    return True, "image tag/digest and pin manifest update only"
 
 
 def _canonical_root(root: pathlib.Path) -> pathlib.Path:

@@ -12,6 +12,7 @@
       "_workspace/"
     ],
     "temporary_architecture_bundle": "docs/02.architecture/**",
+    "archive_records": "docs/98.archive/** except docs/98.archive/README.md (A02B): an archived record is never a current normative target, so a durable source citing one is denied as REF-001; the Stage 98 README stays navigation and non-durable sources may cite records",
     "not_checked": {
       "REF-004": "Git history as a content reference is a meaning judgement; independent review owns it (validation-routing)",
       "REF-006": "templates use typed placeholders; no real Spec ID occurs in docs/99.templates/02.templates, verified 2026-12-01",

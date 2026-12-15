@@ -1,13 +1,13 @@
 ---
 title: "02-Auth OAuth2 Proxy Runbook"
-version: "2.0.1"
+version: "2.2.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "RUN-0015"
 parent_ids:
@@ -128,6 +128,7 @@ token, code, cookie, session ID, 사용자·비공개 주소를 증거에서 제
    - `/ping` 확인: `docker compose --profile auth exec oauth2-proxy wget -qO- http://127.0.0.1:4180/ping`
    - `/ready` 확인: `docker compose --profile auth exec oauth2-proxy wget -qO- http://127.0.0.1:4180/ready`
    - OIDC issuer 확인: `https://keycloak.${DEFAULT_URL}/realms/hy-home.realm`
+   - 장애 귀속: Proxy 장애는 ForwardAuth route(`sso-auth@file`을 쓰는 router)에만 영향을 준다. native OIDC route(Airflow, Grafana, Gatus, Kafbat UI, OpenBao, Dozzle)와 n8n 자체 로그인은 Proxy를 거치지 않으므로 이들 장애는 Keycloak이나 앱 쪽에서 찾는다. Keycloak이나 단일 `mng-pg`가 멈추면 Proxy와 native OIDC 앱 모두 신규 로그인이 막힌다. 복구 수단으로 native OIDC 앱 앞에 ForwardAuth를 추가하지 않는다.
    - 로그 확인: Proxy의 정제된 인증/backend 오류 요약; 로컬 운영 화면 밖으로 공유하기 전에는 token, authorization code, session id, cookie, email, IP 등 식별자와 credential 후보를 redaction한다.
 2. issuer/CA/JWKS 대응
    - tracked issuer는 `https://keycloak.${DEFAULT_URL}/realms/hy-home.realm`이다.
@@ -152,10 +153,12 @@ token, code, cookie, session ID, 사용자·비공개 주소를 증거에서 제
 7. readonly/tmpfs 장애 복구
    - 쓰기 대상 경로가 `/tmp`, `/run` 내인지 점검
    - 엔트리포인트/인증서 마운트 경로 권한 확인
+   - 기동 직후 종료되면 entrypoint가 session-store secret(`/run/secrets/` 아래 선택된 Valkey secret 파일)이 없거나 비어 있어 멈춘 것인지 정제된 오류 유형으로 확인한다. secret을 Compose 환경 변수 리터럴로 넣어 우회하지 않는다.
 8. degraded-mode 절차(승인 필요)
    - 현재 구현에는 자동 fail-open/degraded-mode 전환 명령이 없다. OIDC 장기 장애 시 대상별 대체 관리 경로·인가·rollback이 별도 승인되기 전에는 fail-closed를 유지한다
    - 적용 시간/범위/종료 조건을 티켓에 기록
    - Keycloak 정상화 즉시 기본 fail-closed로 복귀
+   - 복귀 후 비허용 그룹 거부와 미인증 요청 차단을 다시 확인하고 원복 시각을 티켓에 기록한다
 9. config lint 실패 롤백
    - 아래 Rollback or Recovery의 파일 복원 절차를 따른다
 
@@ -227,17 +230,7 @@ runtime을 변경하는 단계는 중단 조건이 확인된 별도 승인 뒤�
 ###### Shared Valkey outage rehearsal (2026-09-22, owner-approved)
 <!-- core-payload-level:4 -->
 
-> Historical evidence (not current authority; source: Git history):
-> Source: `c26bc8026254`, `docs/05.operations/03.runbooks/03.identity-and-access/0015-oauth2-proxy.md`, 2026-09-22 owner-approved rehearsal.
->
-> `mng-valkey` was stopped for 68 seconds and recreated. Probes every five seconds:
-> unauthenticated SSO route 401, `/oauth2/start` 302 and `/ping` OK throughout;
-> oauth2-proxy logged no errors and did not restart. The Airflow Celery worker
-> logged connection errors and reconnected four seconds after Valkey returned
-> without a restart; n8n and its worker restarted twice and were healthy 37 seconds
-> after Valkey returned. Not measured: an existing authenticated session during
-> the outage, because oauth2-proxy rejects an unsigned cookie before it reaches
-> Valkey and no test credentials were used.
+2026-09-22 owner 승인 리허설에서 `mng-valkey`를 68초 정지한 뒤 재생성했다. 5초 간격 probe에서 인증 없는 SSO route는 401, `/oauth2/start`는 302, `/ping`은 OK를 계속 반환했고 oauth2-proxy는 오류 없이 재시작하지 않았다. Airflow Celery worker는 Valkey 복귀 4초 뒤 재시작 없이 재연결했고, n8n과 worker는 두 번 재시작한 뒤 Valkey 복귀 37초 뒤 healthy였다. 기존 인증 세션의 장애 중 동작은 측정하지 않았다(서명 없는 cookie는 Valkey에 닿기 전에 거절되고 시험 자격 증명을 쓰지 않았다).
 
 위 outage 관찰은 당시 공유 backend와 unauthenticated 요청만 다룬다. 현재 선언
 이미지에서 재실행한 결과도, 인증된 기존 세션의 fail-closed 검증도 아니다.

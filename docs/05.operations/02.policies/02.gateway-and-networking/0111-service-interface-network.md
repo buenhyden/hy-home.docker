@@ -1,13 +1,13 @@
 ---
 title: 'Service Interface Network Policy'
-version: "0.6.2"
+version: "0.7.0"
 type: operation/policy
 status: draft
 owner: '@buenhyden'
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-11"
+updated: "2026-12-13"
 layer: operations
 artifact_id: POL-0111
 parent_ids:
@@ -65,7 +65,7 @@ next_review_at: '2027-05-27'
 | POL-0111-R4 | 서버 A 접근을 정할 때 | Forbidden: B 전용 attestation 같은 경로별 source·method·path·scope를 A에게 넓히는 것. Hermes webhook은 A의 source와 HeaderAuth로만 받는다. Linux .13의 임시 허용은 HERMES-MOVE-H01로 2026-12-07에 제거됐다(#1506) | manual | SPEC-0276 TSK-0036 |
 | POL-0111-R5 | host publication일 때 | Required: `restricted-direct`로 두고 이유·범위·수명·대체 경로를 적는다 | `check-interface-policy.py` | none |
 | POL-0111-R6 | 실제 소비자와 프로토콜 근거가 없을 때 | Forbidden: 새 router나 host publication을 추가하는 것 | manual | none |
-| POL-0111-R7 | SSO에만 의존하는 backend일 때 | Required: ADR-0061의 전용 ingress network를 쓰고 공통 `edge_net`으로 합치지 않는다 | manual | none |
+| POL-0111-R7 | SSO에만 의존하는 backend일 때 | Required: Traefik만 함께 붙는 전용 internal ingress network(`<service>_ingress_net`)를 쓰고 `traefik.docker.network`로 그 network를 지정하며, 공통 `edge_net`으로 합치지 않는다 | manual | none |
 | POL-0111-R8 | 통신 흐름을 기록할 때 | Required: source→destination→protocol→purpose와 관련 interface ID를 원장 `flows`에 둔다 | `check-interface-policy.py` | none |
 | POL-0111-R9 | 결손이 다른 업무에 속할 때 | Required: 원장이 허용한 담당(NET-W02·NET-W03·NET-W04·D-CLIENT·D-N8N·D-OBS·D-WDB) 중 하나의 단일 handoff ID로 넘기고, 끝난 handoff를 `a_access`에서 "until"로 기다리지 않는다 | `check-interface-policy.py` | SPEC-0276 TSK-0038 |
 | POL-0111-R10 | 판정할 때 | Forbidden: `external: true`를 인터넷 공개로, `expose`를 방화벽으로 해석하는 것 | manual | none |
@@ -75,6 +75,9 @@ next_review_at: '2027-05-27'
 | POL-0111-R14 | Docker 밖 프로그램을 연결할 때 | Required: 등록된 `<서비스>.hy.home.arpa`나 원장에 적힌 loopback·LAN 주소를 쓰고 컨테이너 이름·동적 IP·다른 호스트의 localhost를 쓰지 않는다 | manual | SPEC-0273 TSK-0003 |
 | POL-0111-R15 | 클라이언트 TLS를 맞출 때 | Forbidden: `NODE_TLS_REJECT_UNAUTHORIZED=0`, `verify=False`, `curl -k`처럼 검증을 끄는 것; 공개 root CA만 배포하고 개인키는 옮기지 않는다 | manual | SPEC-0273 TSK-0003 |
 | POL-0111-R16 | 소비자를 기록할 때 | Required: 원장 `clients`에 프로그램·실행 환경·사용 interface·상태(VERIFIED, UNSUPPORTED, IMPLEMENTED_UNVERIFIED, NOT_RUN, BLOCKED)·증거를 둔다 | `check-interface-policy.py` | SPEC-0273 TSK-0003 |
+| POL-0111-R17 | SSO 전용 backend가 자기 outbound 호출에 `edge_net`이 필요할 때 | Required: listener를 ingress network 주소에만 bind할 수 있을 때만 `edge_net`을 유지하고, 그 밖의 outbound는 그 흐름의 peer만 붙는 별도 network로 낸다 | manual | none |
+| POL-0111-R18 | 자체 login·native OIDC·API credential이 있는 routed backend일 때 | Required: `edge_net`에 둔다 | manual | none |
+| POL-0111-R19 | 접근 경계를 판정할 때 | Forbidden: Compose profile이나 read-only Docker socket mount를 보안 경계로 간주하는 것; 경계는 peer별 network membership과 router 인증이다 | manual | none |
 
 ###### 분류 어휘
 <!-- core-payload-level:4 -->
@@ -115,7 +118,7 @@ next_review_at: '2027-05-27'
 
 ##### Limits
 
-- R4, R6, R7, R10은 검토에 의존한다.
+- R4, R6, R7, R10, R17~R19는 검토에 의존한다.
 - 실제 listener, 방화벽, DNS, CA, 인증 성공과 A의 실제 사용은 정적 검사가 증명하지 않는다. router 행의 `NOT_RUN`은 NET-W04-H01이 해소한다.
 - 각 내부 행은 서비스 단위다. 포트별 listener 분리는 [포트 계약](../../../../infra/09-platform-ops/service-integration/README.md)의 listener 관측이 생길 때 나눈다.
 

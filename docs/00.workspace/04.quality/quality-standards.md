@@ -1,13 +1,13 @@
 ---
 title: "Agent Quality and Security Standards"
-version: "3.2.1"
+version: "3.3.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 ---
 
 # Agent Quality and Security Standards
@@ -170,6 +170,12 @@ None: this document states no exclusion.
 | QUALITY-STANDARDS-R245 | A change that is not high-risk changes executable code or tests | Required: classify it medium-risk and give it one primary read-only review in a fresh context by a reviewer who did not write it, against the governing criteria and recorded check results | none | none |
 | QUALITY-STANDARDS-R246 | Any other change | Allowed: close it as low-risk with its focused checks and an author check that names what was compared and what was not checked; the author check is not called independent review | none | none |
 | QUALITY-STANDARDS-R247 | The class is unclear | Required: take the higher class | none | none |
+| QUALITY-STANDARDS-R248 | Selecting checks and review | Required: select the independent review the change risk needs and the minimum checks its changed owners select | none | none |
+| QUALITY-STANDARDS-R249 | Always | Forbidden: repeating a full check sweep, mirroring boilerplate across documents or repeating a reviewer pass over unchanged input | none | none |
+| QUALITY-STANDARDS-R250 | A validator fails | Forbidden: hiding the failure by deleting the check or the content it reports | none | none |
+| QUALITY-STANDARDS-R251 | A validator fails because the check is excessive or wrong | Required: correct the check together with its canonical rule under R65-R69 | none | none |
+| QUALITY-STANDARDS-R252 | Always | Forbidden: adding QA unrelated to the product's purpose | none | none |
+| QUALITY-STANDARDS-R253 | Local-isolated readiness evidence | Required: keep a redacted summary of the actual run, separate from static check results, in the current Task | none | Task record |
 
 ###### 1. Documentation Quality Rubric
 <!-- core-payload-level:4 -->
@@ -253,6 +259,11 @@ main-push security remains a post-merge observation.
 - Runtime health, live smoke, operator acceptance, backup and restore evidence
   belong to their approved service Task. Compose render or static hardening does
   not prove any of them. A SEV1/SEV2 incident uses its incident postmortem.
+- Local-isolated readiness evidence (Compose readiness, sample-service supply
+  chain and local delivery) is an actual run, distinct from a static check
+  result; the current Task keeps a redacted summary of it. When and how those
+  lanes run is owned by
+  [Validation routing](validation-routing.md#observed-cost-and-readiness-lanes).
 - Optimize QA in this order: remove duplicate leaves; separate document
   content checks from validator regression tests; share parsing and Git reads
   within one run; select by change impact; reuse only a provably equivalent
@@ -299,6 +310,13 @@ main-push security remains a post-merge observation.
   relaxing the rule, and never adopt an unapproved test constant as policy.
   Changing the canonical rule itself needs its owner's approval under
   [approval boundaries](approval-boundaries.md#authorization-source-and-records).
+- Select the independent review the change risk needs and the minimum checks
+  its changed owners select. Do not repeat a full check sweep, mirror
+  boilerplate across documents, or repeat a reviewer pass over unchanged
+  input, and do not add QA unrelated to the product's purpose.
+- Never hide a validator failure by deleting the check or the content it
+  reports. When the check itself is excessive or wrong, correct it together
+  with its canonical rule as above.
 
 ###### 4. Execution Boundary
 <!-- core-payload-level:4 -->
@@ -491,6 +509,7 @@ Three rules name a check that rejects or fails a violation (R17, R52, R56); ever
 - Review reuse and fixture ownership (R205-R206, R213-R217) name no check.
 - Formatting and linting ownership (R218-R243) names no check.
 - Review risk (R244-R247) names no check; the review itself is the evidence.
+- Check selection, validator failures, purpose-bound QA and readiness evidence (R248-R253) name no check.
 - Rules stated under Enforcement/Mechanisms (the evidence meaning after the matrix pointer) are outside the table.
 
 #### Ownership

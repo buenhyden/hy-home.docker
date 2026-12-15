@@ -1,13 +1,13 @@
 ---
 title: "Developer Environment Operations"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0002"
 created: "2026-06-04"
@@ -81,6 +81,27 @@ provider adapter와 현재 Task에서 승인 범위를 먼저 확인한다.
 `Bash(docker:*)`, `Bash(python3:*)` 같은 포괄적 local 허용이나 `allow: ["*"]`를
 추가하지 않는다. 공유 설정에 개인 절대 경로를 넣지 않고 Claude hook 경로는
 `$CLAUDE_PROJECT_DIR`를 사용한다. 개인 설정 파일 자체는 공유하지 않는다.
+
+###### Host와 개발 작업의 경계
+<!-- core-payload-level:4 -->
+
+Linux server 한 대가 HOME 서비스와 개발 실험을 함께 돌린다. 운영 data를 가진 현재 host와 실험용 별도
+Compose project를 구분한다. Compose profile은 활성화를 고르는 선택자일 뿐 보안 격리나 sandbox가 아니며,
+같은 Docker daemon·전원·저장장치 장애를 공유하고 host HA도 주지 않는다. 공유 Compose network는 기존
+신뢰 경계이며 완전한 격리를 증명하지 않는다. profile 어휘는
+[POL-0078](../../02.policies/01.common/0078-compose-profile-vocabulary.md)이 소유한다.
+
+`labs/` 아래 LAB은 root project 밖의 독립 project이며 root `--profile '*'`에도 들어가지 않는다. root에
+아직 include된 선택형 package(예: Neo4j, Pact Broker, WireMock)의 LAB 이동 예정은 현재 구성이 아니다.
+LLM 추론은 서버 B의 native Ollama가 맡고 HOME에는 그 지표를 읽는 `ollama-exporter`만 있다.
+
+외부 `Project-Template` 파생 저장소는 각각 독립 저장소로 남으며 이 저장소 workspace에 합치지 않는다.
+업무 API·UI, migration, adapter, workflow, fixture, E2E, 실행 Compose는 그 저장소가 소유하고, root
+Compose는 외부 앱 source를 include하지 않는다. 외부 프로젝트가 쓸 DEV 자원은
+[등록 계약](../../../../infra/09-platform-ops/project-registration/README.md)과
+[개발 DB 정책](../../02.policies/05.databases-and-storage/0100-development-database.md)으로만 받는다.
+이 권한은 `mng-db` 같은 HOME 운영 state에 미치지 않으며, metadata 승인은 배포나 secret 발급이 아니다.
+무인 기동에는 cluster 변형과 update/IaC job을 넣지 않는다.
 
 ##### Authority
 

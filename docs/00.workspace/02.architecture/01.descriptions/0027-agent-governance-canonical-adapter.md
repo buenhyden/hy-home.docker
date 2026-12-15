@@ -1,13 +1,13 @@
 ---
 title: "Agent Governance Canonical Adapter Architecture"
-version: "2.1.0"
+version: "2.2.0"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "architecture"
 artifact_id: "AD-0027"
 parent_ids:
@@ -53,28 +53,33 @@ Actual inputs and preconditions are those declared by the role payload below.
   canonical owner and bounded durable facts with invalidation, and
   `.agents/prompts/` owns the input/output contract for reusable prompts. Neither category duplicates mandatory rules or procedure
   bodies, and neither owns execution progress state.
-- `.claude/provider.md` and `.codex/provider.md` own each provider's loading
-  and syntax differences, connecting `.claude/` and `.codex/` to the features
-  and settings each provider actually supports
+- The supported providers are Claude, Codex and Antigravity (`antigravity`).
+  Each has an authored provider document (`.claude/provider.md`,
+  `.codex/provider.md`, and Antigravity's when its native surface is adopted)
+  that owns its loading and syntax differences and connects its native
+  directory to the features and settings it actually supports
   ([capability matrix](../../../../.agents/governance/provider-capability-matrix.md)). Generated README, role, and Claude skill adapters,
   and existing runtime mechanics, neither define shared policy nor overwrite
   the canonical source.
 - The current Task owns the execution result. Its durable meaning moves to
   current owners. A completed package can wait until its removal is separately
   approved under the [SDLC retirement rules](../../03.process/sdlc.md#sequence).
+- A configured provider is not an accepted one: configuration presence,
+  native discovery, invocation and hook receipt are separate facts, and only
+  direct native evidence accepts the last three. Codex stays configured while
+  its native observations are deferred.
 - User-global configuration, credentials, provider availability, and
-  deployment state are outside this architecture. `.agents/evaluations/README.md`
-  routes paired Skill task, raw output, scoring and aggregate evidence. Current
-  quality policy owns QA admission; agentic policy owns evaluation authority and
-  the current Task owns execution and acceptance. New evidence requires bounded
-  Stage 99 classification; representative scores grant no runtime authority.
+  deployment state are outside this architecture. Evaluation data under
+  `.agents/evaluations/` is evidence, not instructions; agentic policy owns
+  evaluation authority and the current Task owns execution and acceptance.
 
 ###### Purpose and Readers
 <!-- core-payload-level:4 -->
 
 Policy, provider translation, document shape and execution evidence have
-separate canonical owners. Both providers read the same repository-owned
-instructions through their native adapters and share one memory store through
+separate canonical owners. Every supported provider discovers the same
+repository-owned instructions through its native adapter, within the capability
+the capability matrix records, and consumes one shared memory store through
 `scripts/operations/agent_memory.py`; native Claude memory is off.
 Even when several AI providers modify the same repository, policy, roles,
 skills, SDLC, and approval boundaries must stay single. The maintainer
@@ -85,7 +90,7 @@ verifies projection drift.
 ###### Context
 <!-- core-payload-level:4 -->
 
-The maintainer reviews the norm in `.agents/`, the agent consumes it through the provider adapter in native runtime form, and the reviewer verifies projection drift. Claude and Codex read the same repository-owned instructions and share one memory store through `scripts/operations/agent_memory.py`.
+The maintainer reviews the norm in `.agents/`, the agent consumes it through the provider adapter in native runtime form, and the reviewer verifies projection drift. Claude, Codex and Antigravity read the same repository-owned instructions and share one memory store through `scripts/operations/agent_memory.py`.
 
 ##### Constraints
 
@@ -117,11 +122,11 @@ meaning without creating another language or policy authority.
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| Bootstrap entry (root shim to shared policy and provider adapter) | Root `AGENTS.md`/`CLAUDE.md`, `.agents/governance/` and `.claude/provider.md` or `.codex/provider.md` | Claude and Codex | [canonical agent governance bootstrap](../../../../.agents/governance/bootstrap.md) | The description records no failure handling for this interface. |
+| Bootstrap entry (root shim to shared policy and provider adapter) | Root `AGENTS.md`/`CLAUDE.md`, `.agents/governance/` and the matching authored provider document | Claude, Codex and Antigravity | [canonical agent governance bootstrap](../../../../.agents/governance/bootstrap.md) | The description records no failure handling for this interface. |
 | Provider Registry translation facts | Provider Registry | Generated native adapters | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Stage 99 Registry document contract | Stage 99 Registry | The description names no consumer for this interface. | [Stage 99 Registry](../../../99.templates/registry.json) | The description records no failure handling for this interface. |
 | Canonical `SKILL.md` and native skill adapters | `.agents/skills/` | Claude (`disable-model-invocation: true`) and Codex (`allow_implicit_invocation: false`) | The canonical `SKILL.md` with `name`, `description` and `metadata` | The description records no failure handling for this interface. |
-| Shared memory store | `scripts/operations/agent_memory.py` | Claude and Codex | The description links no contract for this interface. | The description records no failure handling for this interface. |
+| Shared memory store | `scripts/operations/agent_memory.py` | Claude, Codex and Antigravity | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Task handoff and resumption | Current Task and reviewed Git diff | Controller resuming work | [Approval Boundaries](../../04.quality/approval-boundaries.md#authorization-source-and-records) | A material mismatch stops dependent work until it is reconciled. |
 
 - Bootstrap moves from the root shim to the shared policy and the matching provider adapter, per the Runtime View.
@@ -145,12 +150,9 @@ discovery itself is neither an approval nor observed runtime acceptance.
 The Provider Registry's translation facts generate and verify the native
 surface, and the Stage 99 Registry verifies the profile and lifecycle of
 repository documents. The execution result returns to the current Task and
-the reviewed Git diff. Handoff is a derived Task view. Before resumption the
-controller re-reads the Task and latest trusted request, checks repository and
-worktree identity, and reconciles the applicable request revision, target,
-authorization scope and conditions, evidence and shared allocations under
-[Approval Boundaries](../../04.quality/approval-boundaries.md#authorization-source-and-records).
-A material mismatch stops dependent work until it is reconciled.
+the reviewed Git diff. Handoff is a derived Task view; resumption follows
+[Approval Boundaries](../../04.quality/approval-boundaries.md#authorization-source-and-records),
+and a material mismatch stops dependent work until it is reconciled.
 
 ###### Deployment View
 <!-- core-payload-level:4 -->
@@ -179,8 +181,9 @@ This description records no failure boundary beyond its Risks: static renderer p
   have exactly one owner.
 - **Efficiency**: bootstrap loads request-relevant context, not the whole
   corpus.
-- **Recoverability**: use Git diff and history instead of separate snapshots
-  or SHA pins.
+- **Recoverability**: the canonical sources and the current Task hold current
+  state; a reviewed Git diff shows a change, but no current knowledge or
+  recovery depends on Git history, snapshots or SHA pins.
 
 ###### Risks
 <!-- core-payload-level:4 -->
@@ -200,8 +203,8 @@ This description records no failure boundary beyond its Risks: static renderer p
   change can alter loading behavior that the adapter describes (Risks).
 - Explicit invocation is required for skills, and discovery is neither an
   approval nor observed runtime acceptance (Runtime View).
-- Recoverability relies on Git diff and history instead of separate snapshots
-  or SHA pins (Quality Attributes).
+- Recoverability relies on the canonical sources and the current Task, not on
+  Git history, snapshots or SHA pins (Quality Attributes).
 
 #### Decisions and Adoption
 
@@ -222,11 +225,11 @@ This description records no failure boundary beyond its Risks: static renderer p
 
 - [canonical agent governance bootstrap](../../../../.agents/governance/bootstrap.md)
 - [Stage 99 Registry](../../../99.templates/registry.json)
-- SPEC-0264 (retired; version history) delivered folder guides through the provider adapters and the shared hook dispatcher.
-- SPEC-0253 (retired; version history) removed the frozen archive payload boundary and the deleted-Task CI gate evidence owner from the QA and CI surfaces.
-- SPEC-0270 (retired; version history) delivered the 1 GiB shared memory capacity ledger, bounded read-only search and memory backup source.
-- SPEC-0254 (retired; version history) delivered the plain-text stage identities in infra READMEs, the agent-governance suite selection for folder guide edits, the `common/agent-guide` type and the active folder guides.
-- SPEC-0251 (retired; version history) split folder README (people) from folder AGENTS.md (agents), added the placement rule and the nine first folder guides.
+- SPEC-0264 (retired) delivered folder guides through the provider adapters and the shared hook dispatcher.
+- SPEC-0253 (retired) removed the frozen archive payload boundary and the deleted-Task CI gate evidence owner from the QA and CI surfaces.
+- SPEC-0270 (retired) delivered the 1 GiB shared memory capacity ledger, bounded read-only search and memory backup source.
+- SPEC-0254 (retired) delivered the plain-text stage identities in infra READMEs, the agent-governance suite selection for folder guide edits, the `common/agent-guide` type and the active folder guides.
+- SPEC-0251 (retired) split folder README (people) from folder AGENTS.md (agents), added the placement rule and the nine first folder guides.
 
 ###### Evolution
 <!-- core-payload-level:4 -->
