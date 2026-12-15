@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Audit Retention and Capacity Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-11-28"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0024"
 parent_ids:
@@ -88,10 +88,12 @@ with sudo (RUN-0105). Until then the host keeps `maxsize 256M`.
 | E04 | 25 | W85 | method=observation; tool=Prometheus API; command=node_filesystem_device_error, avail/size and SeaweedFSDataDiskLow for mountpoint /home/hyunyoun/storage | HOME, 2026-11-28 before the change | FAIL | device_error 1, no avail or size series, so the alert had no input | required | - |
 | E05 | 25 | W85 | method=observation; tool=Prometheus API; command=node_filesystem_device_error, avail/size and SeaweedFSDataDiskLow for mountpoint /home/hyunyoun/storage | HOME, 2026-11-28 after `chmod o+x /home/hyunyoun` | PASS | device_error 0, avail/size 0.825 on /dev/sdb, SeaweedFSDataDiskLow inactive with health ok; node-exporter still cannot list /host/root/home/hyunyoun | required | E04 |
 | E06 | 25 | W85 | method=observation; tool=cmp, logrotate -d, docker exec ls -lni; command=installed rule equals the source, parser clean, the next rotations are daily only | HOME after the owner reinstall | NOT_RUN | Owner reinstall pending | required | - |
+| E07 | 25 | W85 | method=observation; tool=cmp (GNU diffutils 3.10); command=cmp /etc/logrotate.d/openbao infra/03-security/openbao/config/logrotate/openbao | HOME, 2026-12-16 08:12 KST; worktree `c23350e38` | PASS | Exit 0, files identical; the installed rule has `maxsize 512M`, so the owner reinstall has happened | optional | - |
+| E08 | 25 | W85 | method=observation; tool=logrotate 3.21.0 as uid 1000 (sudo -n needs a password); command=logrotate -d /etc/logrotate.d/openbao | HOME, 2026-12-16 08:12 KST | ERROR | Exit 1: the rule parsed (the audit.json pattern, daily, 14 rotations, early rotation at 536870912 bytes), then reading `/var/lib/logrotate/status` was denied and switching euid to 100 was not permitted, so this is not the root parser run E06 needs | optional | - |
 
 ##### Resolution Links
 
-E02 resolves E01. E05 resolves E04. E06 runs after the owner reinstall.
+E02 resolves E01. E05 resolves E04. E07 and E08 are optional supporting observations and resolve nothing; E06 stays open.
 
 #### Acceptance Decision
 
@@ -99,11 +101,11 @@ E02 resolves E01. E05 resolves E04. E06 runs after the owner reinstall.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 25 | pending | E01,E02,E03,E04,E05,E06 | Awaiting the owner reinstall (E06) and acceptance | @buenhyden |
+| 25 | pending | E01,E02,E03,E04,E05,E06,E07,E08 | Reinstall observed (E07); awaiting E06 (root parser and inode check) and acceptance | @buenhyden |
 
 ##### Remaining Conditions
 
-- E06 after the owner reinstall and the next natural rotations.
+- E06: the reinstall is done (E07), but the root parser run and the rotated-inode check after the next natural rotations have not run.
 
 #### Handoff
 
@@ -113,7 +115,7 @@ The sizing and the reinstall are promoted to RUN-0105.
 
 ##### Next Owner
 
-@buenhyden reinstalls the rule with sudo.
+@buenhyden runs, as root, `logrotate -d /etc/logrotate.d/openbao` and, after the next natural rotations, the `docker exec ls -lni` inode check of the audit directory (metadata only), then records E06's check and the acceptance.
 
 ## 적용과 확인
 
