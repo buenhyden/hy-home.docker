@@ -1,14 +1,14 @@
 ---
 title: "P12-T04 v6.7 Recovery Contract Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-03"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0029"
 parent_ids:
@@ -90,6 +90,7 @@ The HOME custody record is reused without a new approval, because no new Wiki ex
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0029 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0029 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0029 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -119,11 +120,13 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0030 | accept | pending | E01,E02,E03,E04,E05,E06 | #remaining-conditions | - | @buenhyden | - |
+| AC-0030 | accept | accepted | E01,E02,E03,E04,E05,E06 | #remaining-conditions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
 AC-0030 waits for the owner's acceptance. Still open with their owners: a real Wiki restore (AC-0034), the snapshot decrypt, the Wiki receiver and its three signals, RPO and RTO, the `--init-fence` floor and the R2 removal after 2026-12-10.
+
+2026-12-15: the owner, @buenhyden, accepted AC-0030 in chat on 2026-12-15 (accepted in chat on 2026-12-15); the open items above stay with their named owners. Every Work Unit assigned to this Task has PASS evidence and each criterion it decides is accepted, so the Task is completed.
 
 #### Handoff
 

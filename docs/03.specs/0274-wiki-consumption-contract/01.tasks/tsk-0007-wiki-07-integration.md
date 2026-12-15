@@ -1,19 +1,33 @@
 ---
 title: "WIKI-07 Wiki Integration Acceptance Task"
-version: "0.5.0"
+version: "0.6.0"
 type: "sdlc/task"
-status: "draft"
+status: "cancelled"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-02"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0274-TSK-0007"
 parent_ids:
 - "SPEC-0274-PLAN-0001"
 created: "2026-11-30"
+cancellation:
+  reason: "Cancelled on 2026-12-15: the Docker Wiki is NOT_SELECTED (SPEC-0276 owner decision Q11, 2026-12-13), so the Wiki integration this Task waits for is not built here"
+  authorization_ref: "#owner-decision-2026-12-15"
+  criteria_disposition:
+  - criterion: 31
+    withdrawal_ref: "#owner-decision-2026-12-15"
+  - criterion: 32
+    withdrawal_ref: "#owner-decision-2026-12-15"
+  - criterion: 33
+    withdrawal_ref: "#owner-decision-2026-12-15"
+  - criterion: 34
+    withdrawal_ref: "#owner-decision-2026-12-15"
+  - criterion: 35
+    withdrawal_ref: "#owner-decision-2026-12-15"
 ---
 
 # WIKI-07 Wiki Integration Acceptance Task
@@ -88,6 +102,18 @@ On 2026-11-30 the user asked to run `prompts/active/WIKI-07_integration_acceptan
 | N-01 | [RFC 8375 home.arpa](https://www.rfc-editor.org/rfc/rfc8375.html) | 2026-11-30 | The Wiki route uses `wiki.hy.home.arpa` on the LAN DNS |
 | N-18 | [Import-Certificate](https://learn.microsoft.com/ko-kr/powershell/module/pki/import-certificate?view=windowsserver2025-ps) | 2026-11-30 | Server B already trusts the HOME root CA (NET-W03) |
 
+###### Owner decision 2026-12-15
+
+Source: user
+
+In chat on 2026-12-15 the owner, @buenhyden, cancelled this Task because the Docker Wiki is `NOT_SELECTED` (SPEC-0276 owner decision Q11, 2026-12-13): the Wiki application, its routes and its client entries that AC-0032 to AC-0034 need are not built for Docker. AC-0032 to AC-0034 stay in the Spec, so they are closed as not-required for that reason, not accepted; E04 to E06 stay NOT_RUN as history. AC-0031 and AC-0035 stay accepted as recorded on 2026-12-01, and all evidence keeps its text.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0274-TSK-0007 | draft | cancelled | #owner-decision-2026-12-15 |
+
 ##### Blockers and Decisions
 
 - BLOCKED_DEPENDENCY: the Wiki application in `buenhyden/hy-home.llm-wiki` (repository created 2026-11-30, WIKI-01-H01 READY), live resource creation (WIKI-02), credential issue (WIKI-04), the route (NET-W02) and the client entries (NET-W03).
@@ -122,19 +148,21 @@ E11 resolves E10.
 
 ##### Criterion Decisions
 
-The owner, @buenhyden, accepted AC-0031 and AC-0035 in chat on 2026-12-01; AC-0032 to AC-0034 stay pending (#remaining-conditions).
+The owner, @buenhyden, accepted AC-0031 and AC-0035 in chat on 2026-12-01; AC-0032 to AC-0034 stay pending (#remaining-conditions). On 2026-12-15 the owner closed AC-0032 to AC-0034 as not-required and cancelled this Task (#owner-decision-2026-12-15).
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0031 | accept | accepted | E01,E02,E03,E08 | #criterion-decisions | @buenhyden | @buenhyden | - |
-| AC-0032 | accept | pending | E04 | #remaining-conditions | - | @buenhyden | - |
-| AC-0033 | accept | pending | E05 | #remaining-conditions | - | @buenhyden | - |
-| AC-0034 | accept | pending | E06 | #remaining-conditions | - | @buenhyden | - |
+| AC-0032 | accept | not-required | E04 | #owner-decision-2026-12-15 | @buenhyden | @buenhyden | - |
+| AC-0033 | accept | not-required | E05 | #owner-decision-2026-12-15 | @buenhyden | @buenhyden | - |
+| AC-0034 | accept | not-required | E06 | #owner-decision-2026-12-15 | @buenhyden | @buenhyden | - |
 | AC-0035 | accept | accepted | E07 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
 The integration criteria wait for the Wiki application. The repository visibility is set and the repository is generated (2026-11-30). In order: the Wiki application is built in that repository, the owner approves live resource creation, WIKI-04 issues credentials, NET-W02 adds the route, the app deploys with its OTLP receiver, NET-W03 registers the MCP entries on A and B, then E04 to E06 run and replace their NOT_RUN rows. The owner accepted AC-0031 and AC-0035 in chat on 2026-12-01. The owner also asked to accept AC-0032 to AC-0034 that day; they stay pending because their only evidence, the required rows E04 to E06, is NOT_RUN without a Wiki application, and a criterion with an open required row cannot be recorded as accepted.
+
+2026-12-15: none remain. The Docker Wiki is `NOT_SELECTED` (SPEC-0276 Q11), so the sequence above is not run here; AC-0032 to AC-0034 are not-required and this Task is cancelled (#owner-decision-2026-12-15).
 
 #### Handoff
 
@@ -145,6 +173,8 @@ None yet: this Task records the binding, the reruns and the blocked integration.
 ##### Next Owner
 
 @buenhyden for live creation and the RPO and RTO targets; the Wiki application owner for the app and the sample topics; WIKI-02, WIKI-04, NET-W02 and NET-W03 for their live steps.
+
+None in this package since 2026-12-15: the Task is cancelled and the Docker Wiki is `NOT_SELECTED` (SPEC-0276 Q11).
 
 ## 적용과 확인
 

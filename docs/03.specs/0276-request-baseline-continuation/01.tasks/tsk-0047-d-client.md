@@ -1,14 +1,14 @@
 ---
 title: "D-CLIENT Windows Client Task"
-version: "0.9.1"
+version: "0.10.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-11"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0047"
 parent_ids:
@@ -247,6 +247,7 @@ The owner reported the Windows DBeaver driver properties for the two DB connecti
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0047 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0047 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0047 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -289,10 +290,11 @@ The owner reported the Windows DBeaver driver properties for the two DB connecti
 | E27 | AC-0062 | W61 | observation | Owner report of the Windows DBeaver driver properties, 2026-12-11; `pg_roles` read-only on mng-pg and dev-pg | psql | `SELECT rolname, rolconfig FROM pg_roles` for `win_ops_reader` and `win_opsflow_reader`; `python3 scripts/validation/check-interface-policy.py` | 0 | PASS | Client connect and login 20 s, socket none; server `statement_timeout=60s`, read-only; both bindings `deadline_s` 60; policy violations 0 | true | - |
 | E28 | AC-0062 | W61 | observation | Owner report of the Windows DBeaver SSH tab and SQL Processing, 2026-12-11 | n/a | Owner report | 0 | PASS | SSH keep-alive 0 (off), tunnel connect timeout 0, SQL statement timeout 0 and off; both bindings' `unknown` text updated; `deadline_s` stays 60 (server) | true | - |
 | E29 | AC-0062 | W61 | observation | Linux .13, 2026-12-12 11:11 KST; live Traefik (recreated 2026-12-11 22:00 KST with `queryParameters.defaultMode: drop`) | curl with the HOME root CA; docker logs | One `GET https://searxng.hy.home.arpa/search?q=<synthetic marker>&format=json`; `docker logs traefik` since the request searched for the marker | 0 | PASS | 302 (SSO redirect); the access line reads `GET /search` with no query string; the marker appears 0 times in the log | true | - |
+| E30 | AC-0062 | W61 | automated | Worktree `docs/records-batch3` at `main` `eaf0076bd`, 2026-12-15; re-run of E11 | Python 3.12.3 (.venv) unittest | `python -m unittest tests.validation.test_interface_policy` | 0 | PASS | 15 tests OK; the binding tests E11 saw fail now pass; interface policy 0 violations | true | E11 |
 
 ##### Resolution Links
 
-None: no earlier non-PASS row.
+E30 resolves E11 with the same suite, re-run on 2026-12-15. E15 resolves E14 with the same suite after the change.
 
 #### Acceptance Decision
 
@@ -301,7 +303,7 @@ None: no earlier non-PASS row.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0051 | accept | accepted | E01,E02,E03,E04,E05,E06 | #criterion-decisions | @buenhyden | @buenhyden | - |
-| AC-0062 | accept | pending | E08,E09,E10 | #remaining-conditions | - | @buenhyden | - |
+| AC-0062 | accept | accepted | E08,E09,E10 | #remaining-conditions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -313,6 +315,7 @@ None: no earlier non-PASS row.
 - Stage 2: the first eligible 07:00 KST submission matched end to end, the stub-test results from the Windows implementation, any owner-approved provider call, and the closure of HERMES-MOVE-H01.
 - 2026-12-07: #1506 is merged and applied (E07); HERMES-MOVE-H01's source allowlist item is closed. The next .22 submission is matched end to end in stage 2.
 - AC-0062 (stage 2): source done (E08 to E10). Open: the Windows recovery work order and the first natural submission after it; the helper and n8n ledger extension (D-AGENT, D-N8N); account verification before any external call; T05 after H-PRODUCER's receipt. The owner decides acceptance.
+- 2026-12-15: the owner, @buenhyden, accepted AC-0062 in chat on 2026-12-15 (accepted in chat on 2026-12-15); the open items above stay with their named owners. Every Work Unit assigned to this Task has PASS evidence and each criterion it decides is accepted, so the Task is completed.
 
 #### Handoff
 
