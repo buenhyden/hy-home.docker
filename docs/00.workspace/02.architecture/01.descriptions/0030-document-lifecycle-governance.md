@@ -1,13 +1,13 @@
 ---
 title: "Document Lifecycle Governance Architecture"
-version: "4.3.0"
+version: "4.3.1"
 type: "sdlc/architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-15"
 layer: "architecture"
 artifact_id: "AD-0030"
 parent_ids:
@@ -90,7 +90,7 @@ Runtime systems, secret access and remote integration remain separately authoriz
 - `scripts/lib/document_governance/lifecycle/occupancy.py` judges Stage 03
   package occupancy and fails on any tracked Stage 98 file but its README.
 - `scripts/lib/document_governance/references.py` derives Stage 90 package
-  membership and enforces each protected package's preservation declaration.
+  membership.
 - `scripts/lib/document_governance/links.py` checks current links, anchors,
   navigation, and fenced commands.
 - The Registry separates workspace-environment and workspace-maintenance

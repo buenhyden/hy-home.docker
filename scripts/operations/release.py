@@ -134,7 +134,7 @@ def _ref_sha(run: Runner, repository: str, ref: str) -> str:
     return sha
 
 
-def _new_version(run: Runner, repository: str, tag: str) -> None:
+def _new_version(run: Runner, repository: str, tag: str, changelog: str = "") -> None:
     pages = _json(
         run, ["gh", "api", f"repos/{repository}/releases", "--paginate", "--slurp"]
     )
@@ -176,6 +176,14 @@ def _new_version(run: Runner, repository: str, tag: str) -> None:
                 "cannot reissue a version"
             )
         published.append(name)
+    # With no tag and no Release (a new root after the P17 reset) the dated
+    # CHANGELOG versions still floor the next version; the target is its own.
+    if changelog:
+        published.extend(
+            version
+            for version in validate_changelog(changelog)
+            if not _same_precedence(version, tag[1:])
+        )
     versions = [n.removeprefix("v") for n in published]
     versions = [n for n in versions if SEMVER.fullmatch(n) is not None]
     if versions:
@@ -185,7 +193,8 @@ def _new_version(run: Runner, repository: str, tag: str) -> None:
             check_version_change(max(versions, key=cmp_to_key(compare_semver)), tag[1:])
         except VersionChangeError as error:
             raise ReleaseError(
-                "version is lower than the highest published release or tag"
+                "version is lower than the highest published release, tag "
+                "or dated CHANGELOG version"
             ) from error
 
 
@@ -280,7 +289,7 @@ def publish(
     run(["git", "merge-base", "--is-ancestor", sha, remote_main])
     changelog = run(["git", "show", f"{sha}:CHANGELOG.md"]) + "\n"
     notes = release_notes(changelog, version)
-    _new_version(run, repository, tag)
+    _new_version(run, repository, tag, changelog)
     _json(
         run,
         [

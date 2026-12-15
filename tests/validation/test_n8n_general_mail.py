@@ -30,7 +30,7 @@ WORKLOADS = ROOT / "infra/07-workflow/n8n/workloads"
 GM = WORKLOADS / "general-mail"
 SQL = GM / "ledger.sql"
 FLOW = GM / "general-mail-send.json"
-N8N_IMAGE = "hyhome/n8n:3.4.4-local"
+N8N_IMAGE = "hyhome/n8n:3.5.6-local"
 FUTURE = "2100-01-01T00:00:00Z"
 
 

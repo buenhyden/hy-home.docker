@@ -17,20 +17,26 @@ OFFLINE = (
     "tests.lib.ops.test_openbao_issuance_trust",
     "tests.validation.test_openbao_candidate",
     "tests.validation.test_restic_offsite_artifact",
+)
+# A08: the version and ledger regressions run in the image pin leaf, which the
+# same Compose route reaches and a digest-only update runs alone.
+PIN = (
     "tests.validation.test_sec01_version_contract",
     "tests.validation.test_sec01_next_stable_candidates",
     "tests.validation.test_sec01_next_tool_candidates",
     "tests.lib.supply_chain.test_update_gates",
     "tests.validation.test_workflow_version_bundle",
 )
-OFFLINE_CLASSES = (
-    "tests.validation.test_openbao_candidate.ExpiryRegression",
+PIN_NATIVE = (
+    "tests.validation.test_workflow_version_bundle.WorkflowCandidateRehearsalTests",
+)
+PIN_OFFLINE_CLASSES = (
     "tests.validation.test_workflow_version_bundle.WorkflowVersionBundleTests",
 )
+OFFLINE_CLASSES = ("tests.validation.test_openbao_candidate.ExpiryRegression",)
 NATIVE = (
     "tests.validation.test_openbao_candidate.CandidateNative",
     "tests.validation.test_restic_offsite_artifact.ArtifactRehearsalTests",
-    "tests.validation.test_workflow_version_bundle.WorkflowCandidateRehearsalTests",
 )
 
 
@@ -52,6 +58,20 @@ class Sec01RoutingTests(unittest.TestCase):
         for selector in OFFLINE_CLASSES:
             with self.subTest(selector=selector):
                 self.assertNotIn(selector, optional)
+        pin = self.nodes["leaf.image-pin-regressions"]["argv"]
+        pin_boundary = pin.index("--optional-runtime-skips")
+        for module in PIN:
+            with self.subTest(module=module):
+                self.assertEqual(1, pin.count(module))
+                self.assertNotIn(module, argv)
+                self.assertIn(module, pin[:pin_boundary])
+        for selector in PIN_OFFLINE_CLASSES:
+            with self.subTest(selector=selector):
+                self.assertNotIn(selector, pin)
+        for selector in PIN_NATIVE:
+            with self.subTest(selector=selector):
+                self.assertEqual(1, pin.count(selector))
+                self.assertIn(selector, pin[pin_boundary + 1 : -1])
 
     def test_native_classes_follow_their_required_modules(self):
         argv = self.nodes["leaf.compose-baseline-regressions"]["argv"]
@@ -96,7 +116,7 @@ class Sec01RoutingTests(unittest.TestCase):
 
     def test_ledger_drift_gate_runs_once_in_the_hosted_compose_leaf(self):
         module = "tests.lib.supply_chain.test_update_gates"
-        compose = self.nodes["leaf.compose-baseline-regressions"]["argv"]
+        compose = self.nodes["leaf.image-pin-regressions"]["argv"]
         local_only = self.nodes["leaf.supply-chain-fixture-policy"]["argv"]
         self.assertEqual(1, compose.count(module))
         self.assertNotIn(module, local_only)
@@ -122,12 +142,11 @@ class Sec01RoutingTests(unittest.TestCase):
         ):
             with self.subTest(path=path):
                 suites = gate_contract.select_public_suites(public, "changed", (path,))
-                self.assertTrue(
-                    any(
-                        "leaf.compose-baseline-regressions" in reached[name]
-                        for name in suites
-                    )
-                )
+                for leaf in (
+                    "leaf.compose-baseline-regressions",
+                    "leaf.image-pin-regressions",
+                ):
+                    self.assertTrue(any(leaf in reached[name] for name in suites))
 
     def test_routing_regression_is_itself_required(self):
         argv = self.nodes["leaf.repository-integrity-regressions"]["argv"]

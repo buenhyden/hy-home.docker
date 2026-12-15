@@ -1,6 +1,6 @@
 ---
 title: "Host Ownership Realignment Task"
-version: "0.19.0"
+version: "0.20.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-13"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0053"
 parent_ids:
@@ -248,6 +248,7 @@ blog-data confirmed that `mail-triage.mjs` uses only `GET /v1/candidates?kind=ma
 | E57 | AC-0061 | W60 | observation | Windows B 192.168.0.22, 2026-12-12 21:44–21:45 KST, owner-run | curl.exe; Traefik access log on A | four requests through the operator routes | 0 | PASS | 401 / 200 / 200 with 3 / 404 as expected | true | - |
 | E58 | AC-0061 | W60 | automated | Branch `fix/mail-triage-two-paths` | Python 3.12 (.venv) unittest | `test_export_route` RED then GREEN; `test_route_producers`; `test_interface_policy`; `RouteAuthContractTests` | 0 | PASS | Read router is `GET /v1/candidates` only; removed paths asserted absent | true | - |
 | E59 | AC-0061 | W60 | observation | blog-data request after the 26/26 reconciliation, 2026-12-13 | Owner-run script with sudo, config backup | Removed exactly the old `export_read` (`c2098a88…`) and `export_ack` (`a8055ac8…`) credentials from the Gateway config and recreated the Gateway | 0 | PASS | Recreated 08:02:35 KST, healthy, `export_enabled` true; remaining export credentials `e2d27703…` (export_read) and `aad22638…` (export_ack), both producer hermes; old hashes left 0; backup `config.json.bak-20261212T230033Z` | true | - |
+| E60 | AC-0061 | W60 | automated | `main` `586cc375d` (worktree `docs/evidence-cleanup`), 2026-12-15; resolves E14 (E19 is already resolved by E20) | Python 3.12.3 unittest, repository `.venv` interpreter, which has the declared `referencing` dependency | `python3 -m unittest tests.validation.test_secret_catalog_contract` | 0 | PASS | 13 tests OK; the `ModuleNotFoundError: referencing` in E14 and E19 came from the host interpreter, not the suite | true | E14 |
 
 ##### Resolution Links
 
@@ -259,7 +260,7 @@ E49 (FAIL, not required) stays unresolved: the `34bd8b93aa` proposal it stopped 
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0061 | accept | pending | E01,E02,E03,E04,E16,E17,E18,E20,E21,E22,E23 | #remaining-conditions | - | @buenhyden | - |
+| AC-0061 | accept | pending | E01,E02,E03,E04,E16,E17,E18,E20,E21,E22,E23,E60  | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

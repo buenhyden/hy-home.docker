@@ -26,6 +26,14 @@ Route approved work to bounded roles, enforce review by risk and stop conditions
 
 Each logical task has one implementer, review by risk (independent for high-risk, focused checks and an author check for low-risk), bounded retry/stop behavior, exact evidence, and no silent scope expansion. Recovery review and operational action have separate owners and approval evidence.
 
+The supervisor also curates workspace memory: for each purpose-checked
+promotion candidate of this workspace it records accept, reject or defer with
+the evidence, expiry and actual effect, and hands an accepted promotion to the
+store's owning command instead of writing it. It never reassigns another
+workspace's store, copies a secret value, extends a TTL automatically or
+changes policy without the owner's authority; a native child it delegates to
+gets read-only analysis only.
+
 ## Allowed Changes
 
 Read-only supervision by default. Delegation does not broaden worker authority; every mutation follows the assigned role's permission profile and task approval.

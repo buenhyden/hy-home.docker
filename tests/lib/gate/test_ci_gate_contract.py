@@ -157,6 +157,35 @@ class HostedJobAssignmentTests(unittest.TestCase):
 
 
 class PublicSuiteRegistryTests(unittest.TestCase):
+    def test_image_pin_route_only_omits_optional_leaf_bundles(self) -> None:
+        # A08: the field-level route may drop optional bundles only; it can
+        # never remove a required root, its own pin leaf or an aggregate.
+        baseline = contract.load_contract_document(ROOT)
+        route = contract.parse_public_gate_contract(baseline).image_pin_route
+        self.assertIn("leaf.compose-baseline-regressions", route.omitted_gate_ids)
+        self.assertNotIn("leaf.image-pin-regressions", route.omitted_gate_ids)
+        mutations = {
+            "required-root": ("omitted_gate_ids", ["leaf.compose-validation"]),
+            "own-pin-leaf": ("omitted_gate_ids", ["leaf.image-pin-regressions"]),
+            "aggregate": ("omitted_gate_ids", ["local.workflow-harness"]),
+            "empty": ("omitted_gate_ids", []),
+            "outside-operations": ("manifest_paths", ["docs/x.json"]),
+            "nested-name": ("compose_file_name", "a/docker-compose.yml"),
+        }
+        for label, (key, value) in mutations.items():
+            document = json.loads(json.dumps(baseline))
+            document["public_gate"]["image_pin_route"][key] = value
+            with (
+                self.subTest(label=label),
+                self.assertRaises(contract.GateContractError) as caught,
+            ):
+                contract.parse_public_gate_contract(document)
+            self.assertEqual("ci-gate-image-pin-route", caught.exception.code)
+        missing = json.loads(json.dumps(baseline))
+        del missing["public_gate"]["image_pin_route"]
+        with self.assertRaises(contract.GateContractError):
+            contract.parse_public_gate_contract(missing)
+
     def test_local_only_gate_ids_are_typed_current_leaves(self) -> None:
         document = contract.load_contract_document(ROOT)
         expected = (
@@ -411,15 +440,17 @@ class PublicSuiteRegistryTests(unittest.TestCase):
                 "leaf.local-script-manifest",
                 "leaf.repository-integrity-regressions",
             },
+            # A08: the tech-stack contract test moved to the image pin leaf.
             "tests/validation/test_tech_stack_version_contract.py": {
+                "leaf.image-pin-regressions",
                 "leaf.local-tech-stack-version-drift",
-                "leaf.repository-integrity-regressions",
             },
             "scripts/validation/check-storybook-contract.sh": {
                 "leaf.local-shell-syntax",
                 "leaf.storybook-contract",
             },
             "scripts/operations/sync-tech-stack-versions.sh": {
+                "leaf.image-pin-regressions",
                 "leaf.local-shell-syntax",
                 "leaf.local-tech-stack-version-drift",
                 "leaf.repository-integrity-regressions",
@@ -600,6 +631,7 @@ class PublicSuiteRegistryTests(unittest.TestCase):
             "leaf.ci-gate-runner-regressions",
             "leaf.compose-baseline-regressions",
             *contract.DOCUMENT_REGRESSION_GATE_IDS,
+            "leaf.image-pin-regressions",
             "leaf.local-document-corpus-lifecycle-tests",
             "leaf.local-document-metadata-tests",
             "leaf.release-regressions",

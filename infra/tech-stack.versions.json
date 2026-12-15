@@ -388,8 +388,8 @@
         "n8nio/runners": "external"
       },
       "images": [
-        "hyhome/n8n:3.4.4-local",
-        "n8nio/runners:3.4.4@sha256:0846ef45c5d45fb24d75cc30d501c50b6d4afbbc1acbb29d3c6ae73e091e1981"
+        "hyhome/n8n:3.5.6-local",
+        "n8nio/runners:3.5.6@sha256:258b1716a0df2e9ce59feff8fcfda20e6a8079fad846d5a326883e9b4f602200"
       ],
       "compose_files": [
         "infra/07-workflow/n8n/docker-compose.yml"
@@ -398,13 +398,13 @@
         {
           "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
           "images": [
-            "hyhome/n8n:3.4.4-local"
+            "hyhome/n8n:3.5.6-local"
           ]
         },
         {
           "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
           "images": [
-            "n8nio/runners:3.4.4@sha256:0846ef45c5d45fb24d75cc30d501c50b6d4afbbc1acbb29d3c6ae73e091e1981"
+            "n8nio/runners:3.5.6@sha256:258b1716a0df2e9ce59feff8fcfda20e6a8079fad846d5a326883e9b4f602200"
           ]
         }
       ]
