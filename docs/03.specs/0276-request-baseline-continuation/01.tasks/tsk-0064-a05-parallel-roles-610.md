@@ -1,6 +1,6 @@
 ---
 title: "A05 Parallel Roles Task for Package 6.1.0"
-version: "0.6.0"
+version: "0.7.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-15"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0064"
 parent_ids:
@@ -79,6 +79,7 @@ A third and final hardening round: verdict Git runs without system or global con
 ##### Blockers and Decisions
 
 - Antigravity native parallel (one parent, two overlapping children, parent integration) needs the owner's subscription session and is `NOT_RUN`. Owner-run procedure: in one Antigravity parent session on this branch's worktree, write a two-unit native plan (`provider: antigravity`, disjoint `owned_paths`), run `work_dispatch.py claim` for both units, start both children with `invoke_subagent` passing each envelope, observe both running at once in the native UI or session, `settle` each with the conversation id `invoke_subagent` returned, run `integrate`, and record the times, child ids and report; then delete the plan and the run records.
+- Owner decision of 2026-12-16 (`@buenhyden`, "2번으로 진행"): the Antigravity native observations are `DEFERRED (quota exhausted)`, the same treatment as Codex under Q13, and run after the quota resets. `agy usage` at 2026-12-15T22:44:23Z: Gemini weekly remaining 0%, reset 2026-12-18T09:56:55Z; Claude and GPT weekly remaining 0%, reset 2026-12-20T07:54:22Z. E05 and E12 stay `NOT_RUN`: a deferral is not PASS evidence and does not resolve a required row, so AC-0074 stays pending (SDLC).
 - No question was asked in this change.
 
 #### Verification Evidence
@@ -118,7 +119,7 @@ None.
 
 ##### Remaining Conditions
 
-- Owner-run Antigravity native parallel observation (E05); the 2026-12-15 attempt (E12) was blocked by the account quota.
+- Owner-run Antigravity native parallel observation (E05); the 2026-12-15 attempt (E12) was blocked by the account quota. Deferred by the owner on 2026-12-16 (`DEFERRED (quota exhausted)`); resumes after the quota reset at 2026-12-18T09:56:55Z (Gemini) or 2026-12-20T07:54:22Z (Claude and GPT). Owner: `@buenhyden`.
 - Owner accepted on 2026-12-15 ("b5 수용") subject to TSK-0064 E05 and E12 (Antigravity native parallel, `NOT_RUN`); recorded as pending because an accepted criterion requires PASS evidence and no unresolved required observation (SDLC).
 
 #### Handoff
@@ -129,7 +130,7 @@ None: no runtime state changed.
 
 ##### Next Owner
 
-Owner observation of E05 and acceptance of AC-0074, then A06-HOOKS.
+Owner observation of E05 after the Antigravity quota reset (deferred 2026-12-16), then acceptance of AC-0074.
 
 ## 적용과 확인
 

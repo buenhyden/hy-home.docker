@@ -1,6 +1,6 @@
 ---
 title: "A07 Skills Task for Package 6.1.0"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-15"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0066"
 parent_ids:
@@ -107,6 +107,7 @@ Contract gap: a skill could name a repository script (`scripts/...`) that does n
 - The lasting evaluations are the two tests in `AgentGovernanceStructuralBoundaryTests` and the `AGC-SKILL-REFERENCE-MISSING` contract rule; `.agents/evaluations/` gained no file because evidence there needs a registered Stage 99 profile, which is outside this change.
 - The description-only selection run (E08) used one native Claude child of this session; it proves routing by description text only, not provider auto-selection.
 - `tests/lib/agent_governance/` does not exist; the governance contract tests live in `tests/validation/test_agent_governance_ci_routing.py`.
+- Owner decision of 2026-12-16 (`@buenhyden`, "2번으로 진행"): the Antigravity native observations are `DEFERRED (quota exhausted)`, the same treatment as Codex under Q13, and run after the quota resets. `agy usage` at 2026-12-15T22:44:23Z: Gemini weekly remaining 0%, reset 2026-12-18T09:56:55Z; Claude and GPT weekly remaining 0%, reset 2026-12-20T07:54:22Z. E09 and E12 stay `NOT_RUN`: a deferral is not PASS evidence and does not resolve a required row, so AC-0076 stays pending (SDLC).
 - No question was asked in this change.
 
 #### Verification Evidence
@@ -145,8 +146,8 @@ None.
 
 ##### Remaining Conditions
 
-- Owner-run Antigravity skill discovery and selection (E09). Codex discovery (E10), which failed on 2026-12-15 (E14), passed the same day with user-level skill sources excluded and explicit invocation (E15), which resolves E10 and E14.
-- Owner accepted on 2026-12-15 ("b5 수용") subject to TSK-0066 E09 and E12 (Antigravity selection and near miss, `NOT_RUN`) and E10 with E14 (Codex discovery, `NOT_RUN` and FAIL); recorded as pending because an accepted criterion requires PASS evidence and no unresolved required observation (SDLC).
+- Owner-run Antigravity skill discovery and selection (E09, with the quota-blocked attempt E12). Deferred by the owner on 2026-12-16 (`DEFERRED (quota exhausted)`); resumes after the quota reset at 2026-12-18T09:56:55Z (Gemini) or 2026-12-20T07:54:22Z (Claude and GPT). Owner: `@buenhyden`. Codex discovery (E10), which failed on 2026-12-15 (E14), passed the same day with user-level skill sources excluded and explicit invocation (E15), which resolves E10 and E14.
+- Owner accepted on 2026-12-15 ("b5 수용") subject to TSK-0066 E09 and E12 (Antigravity selection and near miss, `NOT_RUN`) and E10 with E14 (Codex discovery, `NOT_RUN` and FAIL); E10 and E14 are resolved by E15, and E09 and E12 remain; recorded as pending because an accepted criterion requires PASS evidence and no unresolved required observation (SDLC).
 
 #### Handoff
 
@@ -156,7 +157,7 @@ None: no runtime state changed.
 
 ##### Next Owner
 
-Owner observation of E09 (E10 is resolved by E15) and acceptance of AC-0076, then A08-QUALITY-GIT. Pending for A08: the nineteen skill descriptions without a near miss, if a later trigger change touches them.
+Owner observation of E09 after the Antigravity quota reset (deferred 2026-12-16; E10 is resolved by E15), then acceptance of AC-0076. Pending for A08: the nineteen skill descriptions without a near miss, if a later trigger change touches them.
 
 ## 적용과 확인
 
