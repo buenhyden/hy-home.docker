@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.16.0"
+version: "0.17.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -359,6 +359,10 @@ The owner instructed on 2026-12-15 that n8n-related services follow the n8n upda
 - Runners `3.5.6` and OpsflowSmtp `n8n-workflow` 3.5.3 already match n8n 3.5.6 (n8n 3.5.6 ships `n8n-workflow` 3.5.3; 3.5.6 does not exist), so they stay.
 - Apply: after the merge, pull and recreate `n8n-sandbox-certs`, `n8n-sandbox-api` and `n8n-sandbox-runner-1` (profile `n8n-sandbox`); the runner's inner dockerd pulls the 1.18.1 sandbox image on start. Not verified: signatures, SBOM, scan and the sandbox on HOME.
 
+###### n8n opsflow build stall fix (2026-12-15)
+
+The n8n 3.5.6 image build hung for 30–50 min, twice, in the `opsflow-builder` stage. Cause: `npm ci` wrote `node_modules` in one RUN layer and `npm prune --omit=dev` renamed and removed it in a later one, so overlayfs copied the lower-layer tree up under BuildKit on this HDD host (IO pressure 50–60%). Change: both `Dockerfile` and `dev.Dockerfile` copy the package files, sources and `tsconfig.json` in one COPY and run `npm ci`, `tsc`, `npm prune` and the artifact copy in one RUN; every flag and the hash step are unchanged, and `test_n8n_outbox_contract` asserts the single layer.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -433,6 +437,7 @@ The owner instructed on 2026-12-15 that n8n-related services follow the n8n upda
 | E48 | AC-0046 | W45 | automated | Same branch | Node 22, Python 3.13 unittest, shell | OpsflowSmtp `npm ci --ignore-scripts && npm test`; `sync-update-ledger.sh --write`; `sync-tech-stack-versions.sh --check`; supply-chain, n8n validation, runner and bundle unittest modules; `validate-docker-compose.sh`; `check-all-hardening.sh`; `check-supply-chain-policy.py --check`; `check-interface-policy.py`; `check-operations-catalog.py` | 0 | PASS | OpsflowSmtp 38/38 on `n8n-workflow` 3.5.3; 459 unittest tests OK (37 skipped); every check exit 0. No image build, integration import, signature, scan or HOME apply | true | - |
 | E49 | AC-0046 | W45 | automated | `n8n-io/n8n-sandbox-service` GitHub releases and advisories, `n8n-io/n8n` tag `n8n@3.5.6`, Docker Hub tag API and `docker buildx imagetools inspect`, 2026-12-15 | gh, registry API, Python 3.13 | `python3 -m scripts.lib.supply_chain.release_age_gate --candidate <api, runner-dind, sandbox at 1.18.0, 1.18.1, 1.19.0>` at 2026-12-15T13:08Z | 0 | PASS | 1.18.0 and 1.18.1 PASS (`eligible_after` 2026-12-11T08:17:34Z and 2026-12-14T09:38:56Z); 1.19.0 WAIT (exit 1, 2026-12-18T12:27:36Z) and is not selected; no published sandbox advisory | true | - |
 | E50 | AC-0046 | W45 | automated | Branch `chore/n8n-sandbox-1.18.1` | Python 3.13 unittest, shell | `sync-tech-stack-versions.sh --write` and `--check`; `sync-update-ledger.sh --write`; `python3 -m unittest discover -s tests/lib/supply_chain -t .`; `tests.validation.test_service_runtime_compatibility`; `validate-docker-compose.sh`; `check-all-hardening.sh 07-workflow`; `check-supply-chain-policy.py --check` | 0 | PASS | 152 and 27 tests OK; every check exit 0. No image pull, signature, scan or HOME apply | true | - |
+| E51 | AC-0046 | W45 | automated | Branch `fix/n8n-opsflow-single-layer` | Docker BuildKit, Python 3.13 unittest, shell | `timeout 900 docker buildx build --target opsflow-builder -f infra/07-workflow/n8n/Dockerfile -o type=cacheonly infra/07-workflow/n8n`; `sync-update-ledger.sh --write`; `sync-tech-stack-versions.sh --check`; `validate-docker-compose.sh`; `check-all-hardening.sh 07-workflow`; `check-supply-chain-policy.py --check`; supply-chain, `test_service_runtime_compatibility`, n8n validation and bundle unittest modules | 0 | PASS | Stage built in 502 s wall; the merged RUN took 137.9 s with `npm prune` removing 134 packages in 1 s (previously hung 30–50 min). 152, 27 and 152 tests OK (43 skipped); every check exit 0. Stage only: no full image build, tag, run or HOME apply | true | - |
 
 ##### Resolution Links
 
