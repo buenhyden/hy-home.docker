@@ -2,8 +2,8 @@ ARG N8N_VERSION=3.5.6
 
 FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS font-builder
 RUN apk add --no-cache \
-  fontconfig=2.17.1-r1 \
-  font-noto=2026.11.01-r0 \
+  fontconfig=2.18.4-r0 \
+  font-noto=2026.12.01-r0 \
   font-noto-cjk=0_git20220127-r1 \
   font-dejavu=2.37-r6 \
   font-liberation=2.1.5-r2 \
