@@ -144,15 +144,17 @@ None.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted the criterion below in chat on 2026-12-15 ("b5 수용").
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0080 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14 | #remaining-conditions | - | @buenhyden | - |
+| AC-0080 | accept | accepted | E01,E02,E03,E04,E05,E06,E07,E08,E10,E11,E12,E13,E14 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
 - Owner R2 run (E07): resolved by E14 on 2026-12-15 (0 targets before and after, a no-op rewrite, `check` without errors, R2 size 7087248519 bytes).
 - Host-naming phases 2 and 3; Crawl4AI `UNKNOWN_OUTCOME` with D-TUNE; general-mail stage 2 with its owner.
-- Hosted PR checks (E10) and owner acceptance.
+- Hosted PR checks passed (E10); the owner accepted AC-0080 on 2026-12-15 ("b5 수용"). E09 (Wiki `NOT_SELECTED`, optional, `NOT_RUN`) is not cited by the decision.
 
 #### Handoff
 

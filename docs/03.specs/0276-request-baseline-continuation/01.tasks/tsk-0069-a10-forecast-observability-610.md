@@ -152,7 +152,7 @@ None.
 
 - Antigravity native parent/child observation (E11; the 2026-12-15 attempt E18 was blocked by the account quota) and hosted PR checks (E12).
 - A real forecast-to-outcome comparison sample from a recorded task; P17 cold start of the live stores stays with A12/P17.
-- Owner acceptance.
+- Owner accepted on 2026-12-15 ("b5 수용") subject to TSK-0069 E11 and E18 (Antigravity native parent and child, `NOT_RUN`); recorded as pending because an accepted criterion requires PASS evidence and no unresolved required observation (SDLC).
 
 #### Handoff
 

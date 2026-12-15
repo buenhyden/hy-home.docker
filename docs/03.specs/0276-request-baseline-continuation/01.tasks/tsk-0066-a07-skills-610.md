@@ -145,7 +145,7 @@ None.
 ##### Remaining Conditions
 
 - Owner-run Antigravity skill discovery and selection (E09); Codex discovery (E10), which failed on 2026-12-15 over the skills context budget (E14).
-- Owner acceptance.
+- Owner accepted on 2026-12-15 ("b5 수용") subject to TSK-0066 E09 and E12 (Antigravity selection and near miss, `NOT_RUN`) and E10 with E14 (Codex discovery, `NOT_RUN` and FAIL); recorded as pending because an accepted criterion requires PASS evidence and no unresolved required observation (SDLC).
 
 #### Handoff
 

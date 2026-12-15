@@ -119,7 +119,7 @@ None.
 ##### Remaining Conditions
 
 - Owner-run Antigravity native parallel observation (E05); the 2026-12-15 attempt (E12) was blocked by the account quota.
-- Owner acceptance.
+- Owner accepted on 2026-12-15 ("b5 수용") subject to TSK-0064 E05 and E12 (Antigravity native parallel, `NOT_RUN`); recorded as pending because an accepted criterion requires PASS evidence and no unresolved required observation (SDLC).
 
 #### Handoff
 

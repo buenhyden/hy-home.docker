@@ -279,7 +279,7 @@ P17_READY is false. Each blocker below names its owner and resume condition:
 
   Owner: `@buenhyden`.
 - **B4 GitHub Release `0.0.1` (TSK-0071):** the owner records whether the Release is kept or deleted before tag `0.0.1` is deleted. Owner: `@buenhyden`.
-- **B5 Owner acceptance of AC-0067 to AC-0081:** the owner accepts each criterion in its Task. Owner: `@buenhyden`.
+- **B5 Owner acceptance of AC-0067 to AC-0081:** the owner accepted them on 2026-12-15 ("b5 수용"). Recorded `accepted`: AC-0077 (TSK-0067), AC-0078 (TSK-0068) and AC-0080 (TSK-0070). Recorded `pending` because unresolved required rows remain: AC-0074 (TSK-0064 E05, E12), AC-0075 (TSK-0065 E10), AC-0076 (TSK-0066 E09, E10, E12, E14), AC-0079 (TSK-0069 E11, E18) and AC-0081 (TSK-0071 E06). AC-0067 to AC-0073 (TSK-0057 to TSK-0063) are not yet recorded in their Tasks. Owner: `@buenhyden`.
 - **B6 Review H1, canonical store-generation rotation (E05 FAIL):** resolved — the canonical-rotation tool and procedure merged in PR #1703 (`main` `138de3249`), with implementation, review rounds and the live-copy rehearsal recorded in [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E47-E62.
 - **B7 Claude repository-hook refusal:** resolved — TSK-0065 E09 records the repository dispatcher refusing an out-of-brief native subagent `Edit` (PASS).
 - **Review E05:** resolved by E39. H1 is covered by [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E47-E62 and PR #1703, M1 is fixed (E37), and M2 and the two re-review LOW findings are fixed by `4a550065e` (E38). The H1 round-2 live-copy rehearsal is TSK-0071 E63.
