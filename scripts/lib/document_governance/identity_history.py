@@ -730,7 +730,18 @@ def collect_issued_identities(
     *,
     include_current: bool = True,
 ) -> IssuedIdentities:
-    """Return issued-number sets from current files and bounded Git objects."""
+    """Return issued-number sets from current files and bounded Git objects.
+
+    On a new parentless root (the P17 history reset) the Git objects are the
+    root's own history, so "full history" narrows to that history plus the
+    current tree; identities seen only in the old history are not observed.
+    The Registry carries the floor instead: each space's `high_water`, its
+    `current_issued` and its `reserved_history` must cover 1..high_water, and a
+    reserved number a current document carries is refused
+    (`identity-reserved-history-reissued` in the Registry,
+    `identity-reserved-history-live` against a predecessor). Neither reads
+    history, so a reuse the reserved history forbids still fails on a root.
+    """
 
     root = repo.resolve()
     deadline = time.monotonic() + MAX_GIT_SCAN_SECONDS

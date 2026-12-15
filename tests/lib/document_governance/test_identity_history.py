@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+import functools
 import json
 import os
 import pathlib
@@ -46,8 +47,36 @@ LEGACY_REQUIREMENT = pathlib.PurePosixPath("docs/01.requirements/prd-0042-preser
 PINNED_LINEAGE_COMMIT = "4c6d211129615eab372d720ebd209b6c27618c86"
 
 
+# Real commits of the old history that these tests read. After the P17
+# history reset a new parentless root cannot reach them; a test that needs one
+# skips with this reason instead of failing.
+_REAL_HISTORY = ("4c6d211129615eab372d720ebd209b6c27618c86",)
+
+
+@functools.lru_cache(maxsize=1)
+def _missing_real_history() -> str | None:
+    for commit in _REAL_HISTORY:
+        if subprocess.run(
+            ("git", "cat-file", "-e", f"{commit}^{{commit}}"),
+            cwd=pathlib.Path(__file__).resolve().parents[3],
+            capture_output=True,
+            check=False,
+        ).returncode:
+            return commit
+    return None
+
+
+def _require_real_history() -> None:
+    missing = _missing_real_history()
+    if missing is not None:
+        raise unittest.SkipTest(
+            f"old-history commit {missing[:12]} is not reachable (history reset)"
+        )
+
+
 @contextlib.contextmanager
 def pinned_lineage_root():
+    _require_real_history()
     repo = pathlib.Path(__file__).resolve().parents[3]
     with tempfile.TemporaryDirectory() as directory:
         checkout = pathlib.Path(directory) / "lineage"

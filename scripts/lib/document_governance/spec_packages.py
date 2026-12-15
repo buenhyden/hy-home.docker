@@ -5,6 +5,8 @@ from __future__ import annotations
 import dataclasses
 import datetime
 import functools
+import hashlib
+import json
 import os
 import pathlib
 import re
@@ -3544,6 +3546,160 @@ def previous_generation_revision(
     raise SpecPackageError("previous Registry generation is unavailable")
 
 
+# Generation 7 history frozen for a parentless root (A12; the P17 history
+# reset). The generation 6 Registry and the Contract Migration sources live
+# only in the old history, so a HEAD without a parent reads what the history
+# walk proved on main bf52af333 instead: the generation 6 evidence contract,
+# each legacy-table Task's table digest, and each historically admitted Task's
+# source digest with its admitted (criterion, Work Unit) pairs. A Task whose
+# digest no longer matches is refused or loses its admission; any HEAD with a
+# parent still walks history.
+_FROZEN_GENERATION = 7
+_FROZEN_SOURCE_COMMON: Mapping[str, object] = MappingProxyType(
+    {
+        "lifecycle_generation": 6,
+        "evidence_columns": (
+            "Evidence",
+            "Criteria",
+            "Work Unit",
+            "Check",
+            "Input",
+            "Result",
+            "Location",
+            "Resolves",
+        ),
+        "criterion_acceptance_columns": (
+            "Criterion",
+            "Acceptance",
+            "Evidence",
+            "Decision",
+        ),
+        "result_domain": ("NOT_RUN", "PASS", "FAIL", "DEFER", "NOT_APPLICABLE"),
+        "task_section": "Evidence",
+        "criterion_acceptance_section": "Criterion Acceptance",
+    }
+)
+_FROZEN_LEGACY_TABLES: Mapping[str, str] = MappingProxyType(
+    {
+        "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0001-runtime-compatibility-and-security.md": "62802966dcc607f62d8dcdb46bc96f37a7d6cda0f7f268891e97f7287dcba4e0",
+        "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0007-cln01-material-retirement.md": "992c77dfb7da9e5f9fe31f7db280cb316b1672e49159bf434e7ad536c739bc36",
+        "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0010-p02-secret-catalog-and-views.md": "c7f4eb7393837744edf0da82896dd3c07724654e061521a8e4113ef02fb58204",
+        "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0011-p03-service-integration-contracts.md": "b6f132a14cab92fa7e285e98c9e7701b9a2d6e88a3f5cc53109e4c0ea83a4283",
+        "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0012-p04-airflow-manifest-pipeline.md": "542fadb3a86c11cfbe6788f6486e0b8e476eaa3a0f3e6411f36f025698d48e8a",
+        "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0014-p06-openbao-consumer-migration.md": "5a5e6cb7d26243ebb4a40e9a89bf22b7460cdc483b3f5d636b28e38d14efc59c",
+        "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0015-p08-operations-document-layout.md": "fc14c449bd7a0c568a330e964b9bb625a3b0ac56b95fd3dac9cb90e17d087a40",
+        "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0016-p10-opsflow-acceptance.md": "a8ef907848eda78cb20f8cd0b76a32a5682b830574412bd78deb0ed116eb3304",
+        "docs/03.specs/0218-common-controls-and-exceptions/01.tasks/tsk-0001-common-controls-and-exceptions.md": "abb919b104983d6be5b109d13fc018db6fcbb87f26172647dc185a7cdf7175d3",
+        "docs/03.specs/0218-common-controls-and-exceptions/01.tasks/tsk-0002-p07-root-resource-optimization.md": "a79d6f24e6e87791659ea59acaeb3ff81190f9b3bb88995af28f2a27a30aaa3b",
+    }
+)
+_FROZEN_HISTORICAL: Mapping[str, tuple[str, tuple[tuple[str, str], ...]]] = (
+    MappingProxyType(
+        {
+            "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0002-external-project-integration.md": (
+                "c6ee4352858bdf58fa43a7af1556e7516d48cc95ccf2c903873521752b931a57",
+                (),
+            ),
+            "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0003-backup-and-cross-tier-operations.md": (
+                "a508df53dc43c2204c9f4850a4ec9b9e840c7261a445f975c65b30da8629fdcc",
+                (),
+            ),
+            "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0004-secret-layout-and-environment-parity.md": (
+                "6420b63fde0a00ba6968e1ba74a9124c10bda89d9c4f0bd2a61154c1b409d166",
+                (),
+            ),
+            "docs/03.specs/0204-service-integration-security-and-operations/01.tasks/tsk-0008-llm-wiki-preparation.md": (
+                "3b1f914e3ce1240dd398dae254a4b662d758994eecb53c721675664b95174f7f",
+                (("13", "W25"),),
+            ),
+            "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0001-request-baseline-and-inventory.md": (
+                "6dab663bfa7670e13ebd0c10174ea18eb7c9dbb20258b74db8fdff8fb7407a42",
+                (
+                    ("1", "W1"),
+                    ("2", "W2"),
+                    ("3", "W3"),
+                    ("4", "W3"),
+                    ("5", "W4"),
+                    ("6", "W5"),
+                ),
+            ),
+            "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0002-twenty-item-reconciliation.md": (
+                "60845a7fc3d9b8c7ed595dcadafa67e186205ab58353d98980f570e4488fbe27",
+                (
+                    ("1", "W6"),
+                    ("2", "W6"),
+                    ("3", "W7"),
+                    ("7", "W8"),
+                ),
+            ),
+            "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0003-active-contract-and-exclusions.md": (
+                "f0a0600683713ba92db7188efb070bbe8d9f226386a1599736b09c5876863884",
+                (
+                    ("1", "W9"),
+                    ("2", "W10"),
+                    ("2", "W11"),
+                    ("3", "W10"),
+                    ("4", "W11"),
+                    ("4", "W12"),
+                    ("5", "W12"),
+                    ("6", "W10"),
+                    ("7", "W10"),
+                ),
+            ),
+            "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0005-smtp01-request-contract.md": (
+                "aaf0e63ebaaf35b410d32d2aefe2ae8f61dff7755abaef6d9fe765e545c07a89",
+                (("8", "W13"),),
+            ),
+        }
+    )
+)
+
+
+def _source_digest(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _frozen_history(root: pathlib.Path) -> bool:
+    """Whether HEAD is a parentless root, which reads the frozen record."""
+
+    line = _bounded_git(
+        root, "rev-list", "--parents", "--max-count=1", "HEAD", byte_limit=512
+    ).split()
+    return len(line) == 1
+
+
+def _frozen_source_registry(registry: DocumentRegistry) -> DocumentRegistry:
+    common = {
+        key: value
+        for key, value in registry.common.items()
+        if key != "package_generations"
+    }
+    return dataclasses.replace(
+        registry, common=MappingProxyType({**common, **_FROZEN_SOURCE_COMMON})
+    )
+
+
+def _frozen_historical_admission(
+    packages: Sequence[SpecPackage],
+) -> tuple[
+    frozenset[pathlib.PurePosixPath],
+    dict[pathlib.PurePosixPath, frozenset[tuple[str, str]]],
+]:
+    admitted: set[pathlib.PurePosixPath] = set()
+    pairs: dict[pathlib.PurePosixPath, frozenset[tuple[str, str]]] = {}
+    for package in packages:
+        for task in package.tasks:
+            record = _FROZEN_HISTORICAL.get(task.path.as_posix())
+            if (
+                record is not None
+                and task.status in {"completed", "cancelled"}
+                and record[0] == _source_digest(task.source_text)
+            ):
+                admitted.add(task.path)
+                pairs[task.path] = frozenset(record[1])
+    return frozenset(admitted), pairs
+
+
 def _legacy_table_lines(body: str, name: str, joined: bool | None) -> tuple[str, ...]:
     """Read a legacy section's table lines; a moved Task joins every legacy H2.
 
@@ -3567,9 +3723,17 @@ def _legacy_table_lines(body: str, name: str, joined: bool | None) -> tuple[str,
 
 
 def _bind_legacy_task_tables(
-    task: SpecDocument, source: SpecDocument | None, source_registry: DocumentRegistry
+    task: SpecDocument,
+    source: SpecDocument | None,
+    source_registry: DocumentRegistry,
+    *,
+    frozen: bool = False,
 ) -> SpecDocument:
-    """Admit unchanged table text; prose edits cannot manufacture old decisions."""
+    """Admit unchanged table text; prose edits cannot manufacture old decisions.
+
+    ``frozen`` compares the tables with their recorded digest instead of a
+    source Task read from history (a parentless root, see _frozen_history).
+    """
     old_columns = tuple(source_registry.common["evidence_columns"])
     if not any(
         tuple(cell.strip() for cell in line.strip().strip("|").split("|"))
@@ -3589,16 +3753,26 @@ def _bind_legacy_task_tables(
         != old_columns
     ):
         return task
-    moved = tuple(_contract_span(task.body, name)[1] == 3 for name in sections)
-    original = (
-        tuple(
-            _legacy_table_lines(source.body, name, moved[index])
-            for index, name in enumerate(sections)
+    if frozen:
+        matches = _FROZEN_LEGACY_TABLES.get(task.path.as_posix()) == _source_digest(
+            json.dumps([task.artifact_id, current])
         )
-        if source is not None
-        else ()
-    )
-    if source is None or source.artifact_id != task.artifact_id or current != original:
+    else:
+        moved = tuple(_contract_span(task.body, name)[1] == 3 for name in sections)
+        original = (
+            tuple(
+                _legacy_table_lines(source.body, name, moved[index])
+                for index, name in enumerate(sections)
+            )
+            if source is not None
+            else ()
+        )
+        matches = (
+            source is not None
+            and source.artifact_id == task.artifact_id
+            and current == original
+        )
+    if not matches:
         raise SpecPackageError(
             f"{task.path}: legacy Evidence and Acceptance tables must match their pre-generation-7 source"
         )
@@ -3679,7 +3853,20 @@ def _bind_legacy_evidence(
     packages: Sequence[SpecPackage],
     root: pathlib.Path,
     context: HistoricalSpecSnapshotContext | None = None,
+    registry: DocumentRegistry | None = None,
 ) -> tuple[SpecPackage, ...]:
+    if registry is not None and _frozen_history(root):
+        frozen_registry = _frozen_source_registry(registry)
+        return tuple(
+            dataclasses.replace(
+                package,
+                tasks=tuple(
+                    _bind_legacy_task_tables(task, None, frozen_registry, frozen=True)
+                    for task in package.tasks
+                ),
+            )
+            for package in packages
+        )
     revision = previous_generation_revision(root, 7, context=context)
     source_registry = load_registry_at_revision(revision, root=root)
     source_tasks = {
@@ -3792,55 +3979,72 @@ def load_spec_packages(
             # From generation 7 the migration proofs are read from the
             # generation 6 tree, so a proof package may leave the working tree.
             proof_packages: tuple[SpecPackage, ...] | None = None
+            frozen = _corpus(
+                active_registry.common, 0
+            ) >= _FROZEN_GENERATION and _frozen_history(stage_root.parent.parent)
             if _corpus(active_registry.common, 0) >= 7:
                 _historical_context = (
                     _historical_context or HistoricalSpecSnapshotContext()
                 )
                 packages = list(
                     _bind_legacy_evidence(
-                        packages, stage_root.parent.parent, _historical_context
+                        packages,
+                        stage_root.parent.parent,
+                        _historical_context,
+                        active_registry,
                     )
                 )
-                proof_packages = _load_base_spec_packages(
-                    stage_root.parent.parent,
-                    base_ref=previous_generation_revision(
-                        stage_root.parent.parent, 7, context=_historical_context
-                    ),
-                    context=_historical_context,
-                )
-            (
-                historical_tasks,
-                historical_completed_pairs,
-                source_semantics,
-            ) = _v5_historical_admission(
-                stage_root,
-                packages,
-                active_registry,
-                _historical_context,
-                proof_packages,
-            )
-            if _corpus(active_registry.common, 0) >= 6:
-                historical_tasks, historical_completed_pairs = _v6_historical_admission(
-                    stage_root,
-                    packages,
-                    active_registry,
-                    _historical_context,
-                    historical_tasks,
-                    historical_completed_pairs,
-                    proof_packages,
+            if frozen:
+                historical_tasks, historical_completed_pairs = (
+                    _frozen_historical_admission(packages)
                 )
                 source_semantics = {}
-            if _corpus(active_registry.common, 0) >= 7:
-                assert proof_packages is not None
-                historical_tasks, historical_completed_pairs = _v7_historical_admission(
+            else:
+                if _corpus(active_registry.common, 0) >= 7:
+                    proof_packages = _load_base_spec_packages(
+                        stage_root.parent.parent,
+                        base_ref=previous_generation_revision(
+                            stage_root.parent.parent, 7, context=_historical_context
+                        ),
+                        context=_historical_context,
+                    )
+                (
+                    historical_tasks,
+                    historical_completed_pairs,
+                    source_semantics,
+                ) = _v5_historical_admission(
                     stage_root,
                     packages,
                     active_registry,
                     _historical_context,
-                    historical_tasks,
-                    historical_completed_pairs,
                     proof_packages,
                 )
+                if _corpus(active_registry.common, 0) >= 6:
+                    historical_tasks, historical_completed_pairs = (
+                        _v6_historical_admission(
+                            stage_root,
+                            packages,
+                            active_registry,
+                            _historical_context,
+                            historical_tasks,
+                            historical_completed_pairs,
+                            proof_packages,
+                        )
+                    )
+                    source_semantics = {}
+                if _corpus(active_registry.common, 0) >= 7:
+                    assert proof_packages is not None
+                    historical_tasks, historical_completed_pairs = (
+                        _v7_historical_admission(
+                            stage_root,
+                            packages,
+                            active_registry,
+                            _historical_context,
+                            historical_tasks,
+                            historical_completed_pairs,
+                            proof_packages,
+                        )
+                    )
             spec_statuses = {
                 package.spec.artifact_id: package.spec.status for package in packages
             }
@@ -5752,6 +5956,10 @@ def _lifecycle_event_reconciliations(
     previous_tasks = {task.path: task for package in previous for task in package.tasks}
     reconciled: set[tuple[str, str, str, str]] = set()
     canonical_events: set[tuple[str, str, str, str]] = set()
+    # A parentless root cannot reach the commits a receipt names. The rows it
+    # carries unchanged from the base were proven when they were added; a new
+    # row still needs its history and fails closed there.
+    frozen = _frozen_history(root)
     for package in current:
         for task in package.tasks:
             current_rows = _lifecycle_reconciliation_rows(task, registry)
@@ -5778,9 +5986,10 @@ def _lifecycle_event_reconciliations(
                 target, carrier = _validate_current_reconciliation(
                     package, task, receipt, registry
                 )
-                _validate_reconciliation_history(
-                    root, receipt, target, task, carrier, registry
-                )
+                if not (frozen and receipt in previous_rows):
+                    _validate_reconciliation_history(
+                        root, receipt, target, task, carrier, registry
+                    )
                 reconciled.add(key)
                 canonical_events.add(canonical)
     return frozenset(reconciled)
@@ -6351,7 +6560,7 @@ def validate_repository_spec_package_lifecycle_details(
     mainline_historical_tasks: frozenset[pathlib.PurePosixPath] = frozenset()
     normalizations: frozenset[tuple[str, str, str]] = frozenset()
     generation_source: str | None = None
-    if generation == 7:
+    if generation == 7 and not _frozen_history(root):
         generation_source = previous_generation_revision(
             root, 7, context=_historical_context
         )
@@ -6374,6 +6583,9 @@ def validate_repository_spec_package_lifecycle_details(
         if previous and base_generation != generation:
             if generation == 7:
                 proof = None
+                generation_source = generation_source or previous_generation_revision(
+                    root, 7, context=_historical_context
+                )
             else:
                 proof = _migration_proof(
                     current,
@@ -6490,7 +6702,9 @@ def validate_repository_spec_package_lifecycle_details(
     if generation == 7:
         previous_registry = load_registry_at_revision(base_commit, root=root)
         observation_base = (
-            _bind_legacy_evidence(previous, root, _historical_context)
+            _bind_legacy_evidence(
+                previous, root, _historical_context, previous_registry
+            )
             if _corpus(previous_registry.common, 0) >= 7
             else previous
         )

@@ -1341,6 +1341,7 @@ class _HistoricalEvidenceLinks:
             self.rows[node.path] = _declared_historical_rows(node.text)
         if link.line not in self.rows[node.path]:
             return False, None
+        message = link.raw_target
         try:
             commit = self._origin(node, link.line)
             if commit is None or link not in self.origin_links[(node.path, link.line)]:
@@ -1349,6 +1350,16 @@ class _HistoricalEvidenceLinks:
                 target = self._regular_blob(commit, link.target)
                 if not target.is_regular_blob:
                     code = "historical-evidence-target-missing"
+                    # A row that blames to a parentless root may predate a
+                    # history reset: its target is unprovable, and still fails.
+                    parents = self._git(
+                        "rev-list", "--parents", "--max-count=1", commit
+                    ).stdout.split()
+                    if len(parents) == 1:
+                        message = (
+                            f"{link.raw_target} (row blames to parentless root "
+                            f"{commit[:12]}; earlier history is unavailable)"
+                        )
                 else:
                     size = self._git("cat-file", "-s", target.object_id)
                     if size.returncode or int(size.stdout) > _MAX_ANCHOR_BYTES:
@@ -1386,7 +1397,7 @@ class _HistoricalEvidenceLinks:
             OperationsAuthorityError,
         ):
             code = "historical-evidence-source-invalid"
-        return True, _finding(link, code, link.raw_target) if code else None
+        return True, _finding(link, code, message) if code else None
 
 
 _RETIRED_PACKAGE_DIRECTORY = re.compile(r"(?P<number>[0-9]{4})-[a-z0-9-]+")

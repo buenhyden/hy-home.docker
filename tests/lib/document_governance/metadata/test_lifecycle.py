@@ -964,3 +964,93 @@ class ProductVersionTests(unittest.TestCase):
         self.assertEqual(
             [], self.codes(other, self.package("1.2.0"), self.package("1.1.0"))
         )
+
+
+class UnrelatedHistoryBaseTests(unittest.TestCase):
+    """A new parentless root beside a stale origin/main shares no merge base:
+    selection reads the whole committed tree, never the working tree only."""
+
+    def test_unrelated_origin_selects_the_whole_committed_tree(self):
+        from scripts.lib.document_governance.metadata import reference
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+
+            def git(*args: str) -> None:
+                subprocess.run(
+                    (
+                        "git",
+                        "-c",
+                        "user.name=t",
+                        "-c",
+                        "user.email=t@example.invalid",
+                        *args,
+                    ),
+                    cwd=root,
+                    check=True,
+                    capture_output=True,
+                )
+
+            git("init", "-q", "-b", "old")
+            git("commit", "-q", "--allow-empty", "-m", "old history")
+            git("update-ref", "refs/remotes/origin/main", "old")
+            git("checkout", "-q", "--orphan", "feature")
+            document = root / "docs/01.requirements/README.md"
+            document.parent.mkdir(parents=True)
+            document.write_text("# Requirements\n", encoding="utf-8")
+            git("add", "-A")
+            git("commit", "-q", "-m", "new root")
+            git("branch", "-D", "old")
+            with mock.patch.dict(
+                "os.environ",
+                {"TEMPLATE_GATE_BASE": "", "GITHUB_BASE_REF": ""},
+            ):
+                base = lifecycle_module.resolve_base_selection(root, None)
+            self.assertEqual("unrelated:local:origin/main", base.source)
+            self.assertIsNone(base.merge_base)
+            self.assertIn(
+                "docs/01.requirements/README.md",
+                reference._changed_paths(root, (), base),
+            )
+
+    def test_unverifiable_merge_base_errors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            subprocess.run(("git", "init", "-q"), cwd=root, check=True)
+            subprocess.run(
+                (
+                    "git",
+                    "-c",
+                    "user.name=t",
+                    "-c",
+                    "user.email=t@example.invalid",
+                    "commit",
+                    "-q",
+                    "--allow-empty",
+                    "-m",
+                    "root",
+                ),
+                cwd=root,
+                check=True,
+            )
+            subprocess.run(
+                ("git", "update-ref", "refs/remotes/origin/main", "HEAD"),
+                cwd=root,
+                check=True,
+            )
+            failed = subprocess.CompletedProcess((), 128, "", "fatal: broken")
+            original = lifecycle_module._run_git
+
+            def broken(root_, args, **kwargs):
+                if args[0] == "merge-base":
+                    return failed
+                return original(root_, args, **kwargs)
+
+            with (
+                mock.patch.dict(
+                    "os.environ", {"TEMPLATE_GATE_BASE": "", "GITHUB_BASE_REF": ""}
+                ),
+                mock.patch.object(lifecycle_module, "_run_git", side_effect=broken),
+                self.assertRaisesRegex(lifecycle_module.ProfileError, "merge base"),
+            ):
+                lifecycle_module.resolve_base_selection(root, None)
