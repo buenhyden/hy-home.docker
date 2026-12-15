@@ -1,13 +1,13 @@
 ---
 title: "Security update evidence"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # 보안 업데이트 조사 증거
@@ -40,7 +40,7 @@ updated: "2026-11-20"
 수용 책임은 SPEC-0204와 정식 발급된
 `SPEC-0204-TSK-0009`에
 있으며 공통 문서 통합은 총괄 순서를 따릅니다.
-JSON 자료는 기존 inventory·버전 projection을 대체하는 Registry가 아닙니다.
+JSON 자료는 기존 버전 projection(`infra/tech-stack.versions.json`)을 대체하는 Registry가 아닙니다.
 이 README는 `scripts/lib/supply_chain/latest_version_gate.py`와
 `scripts/lib/supply_chain/security_update_gate.py`의 durable gate contract
 authority입니다. script manifest는 Task가 아니라 이 README를 authority로
@@ -376,7 +376,6 @@ TSK-0009의 latest/security gate와 review/delivery receipt가 결정합니다.
 <!-- core-payload-level:4 -->
 
 - `infra/tech-stack.versions.json`: 기존 Compose image projection
-- `docs/90.references/01.research/0002-agentic-engineering-research-pack/m0021-local-docker-service-consolidation.md`: 기존 현재 서비스 inventory
 - `scripts/security/verify-sample-service-supply-chain.sh`: 기존 sample 전용 Syft·Grype·Cosign 절차
 - `docs/03.specs/0204-service-integration-security-and-operations/`: owning Spec
 

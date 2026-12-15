@@ -10,6 +10,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 if os.name != "nt":
     raise unittest.SkipTest("Windows backend")
@@ -18,7 +19,7 @@ from ._bundle import SCRATCH  # builds the deployed package
 
 # isort: split
 
-from research_report import gateway_receipt, winproc
+from research_report import gateway_receipt, source_transport, winproc
 from research_report import webhook_transport as wt
 
 HERE = Path(__file__).resolve().parent
@@ -60,6 +61,33 @@ def wait_dead(*pids, timeout=10):
             return True
         time.sleep(0.1)
     return False
+
+
+class SourceTransport(unittest.TestCase):
+    def test_flat_bundle_child_checks_job_and_rejects_loopback(self):
+        reply = json.loads(source_transport._run("https://127.0.0.1/", timeout=10))
+        self.assertEqual(reply["reason"], "address")
+        self.assertFalse(reply["ok"])
+
+    def test_timeout_reaps_job_child(self):
+        code = "import sys,time; sys.stdin.buffer.readline(); time.sleep(60)"
+        command = [PY, "-I", "-c", code]
+        popen = subprocess.Popen
+        processes = []
+
+        def spawn(*args, **kwargs):
+            process = popen(*args, **kwargs)
+            processes.append(process)
+            return process
+
+        with (
+            mock.patch.object(source_transport, "_command", return_value=command),
+            mock.patch.object(source_transport.subprocess, "Popen", side_effect=spawn),
+            self.assertRaisesRegex(source_transport.Failure, "timeout"),
+        ):
+            source_transport._run("https://example.org/", timeout=1)
+        self.assertEqual(len(processes), 1)
+        self.assertIsNotNone(processes[0].poll())
 
 
 class FakeGateway:

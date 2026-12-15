@@ -1,13 +1,13 @@
 ---
 title: "Performance Testing Usage Guide"
-version: "2.0.2"
+version: "2.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0064"
 parent_ids:
@@ -95,6 +95,12 @@ Dockerfile/Compose 및 공식 프로젝트 자료에서 재확인한다.
 fixture, API 계약, 완료 확인 및 임계값을 소유한다. 이 저장소는 공용 runner,
 실행 manifest, 결과 판정·적재 도구, `perf_db` 권한과 대시보드를 소유한다.
 외부 앱 전체 경로는 루트 Compose에 include하지 않는다.
+
+k6와 WireMock은 소프트웨어 검증을 맡는 `11-quality`에 있으며, 플랫폼 운영 도구(`09-platform-ops`)와
+구분된다. k6는 root `testing` profile의 job이고 Locust는 독립 LAB(`labs/locust`)이다. 이 도구의 소비자는
+승인된 외부 프로젝트의 시나리오 소유자다. 제품 부하 시험은 이름 붙은 승인 실행으로만 하며 매 commit
+검증이나 agent QA를 위해 기동하지 않는다. 실행 중 지표는 run별 relay를 거쳐 HOME Alloy와 Prometheus로
+가고, 최종 결과는 실행 뒤 DEV TimescaleDB의 `perf_db`에 적재한다.
 
 ##### Authority
 

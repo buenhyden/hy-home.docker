@@ -25,8 +25,8 @@ RUNNER_RUNTIME_CONFIG = (
 # the pinned index digest with the containerd store (HOME since 2026-10-16,
 # SPEC-0246). Both name the same pinned runner.
 RUNNER_RUNTIME_IDS = frozenset({RUNNER_RUNTIME_CONFIG, RUNNER_ID})
-MAILPIT_ID = "sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e"
-MAILPIT_REF = "axllent/mailpit:v1.34.0@" + MAILPIT_ID
+MAILPIT_ID = "sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d"
+MAILPIT_REF = "axllent/mailpit:v1.34.1@" + MAILPIT_ID
 IMAGE_IDS = {
     N8N_REF: N8N_ID,
     PG_REF: PG_ID,

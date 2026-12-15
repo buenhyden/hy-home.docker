@@ -1,13 +1,13 @@
 ---
 title: "Provider Adapters"
-version: "2.0.0"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Provider Adapters
   layer: provider
-updated: "2026-11-20"
+updated: "2026-12-13"
 ---
 
 # Provider Adapters
@@ -45,7 +45,8 @@ Provider adapter는 agent governance policy, role, skill을 runtime syntax로
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-Claude와 Codex만 지원됩니다. `registry.yaml`은 provider identity, work-profile
+Claude, Codex, Antigravity만 지원됩니다. Antigravity는 Gemini CLI와 다른
+제품이며 모델 이름은 runtime provider가 아닙니다. `registry.yaml`은 provider identity, work-profile
 model 선택, permission translation, projection path, semantic event, hook
 command에 대한 machine authority입니다. workflow, approval, retry, evidence,
 stop, document-profile 규칙은 소유하지 않습니다.
@@ -67,11 +68,12 @@ Provider adapter는 공유 동작을 소유하지 않으며, `registry.yaml`은 
 
 - [Claude provider](../../../.claude/provider.md) — Claude의 authored loading 방식과 runtime 동작.
 - [Codex provider](../../../.codex/provider.md) — Codex의 authored loading 방식과 runtime 동작.
+- [Antigravity provider](../../providers/antigravity/provider.md) — Antigravity의 authored loading 방식과 runtime 동작.
 
 ###### Classification
 <!-- core-payload-level:4 -->
 
-이 폴더의 정본은 `registry.yaml` 하나입니다. provider별 authored 문서(`.claude/provider.md`, `.codex/provider.md`)는 loading과 syntax 차이만 소유하며 공유 정책을 소유하지 않습니다.
+이 폴더의 정본은 `registry.yaml` 하나입니다. provider별 authored 문서(`.claude/provider.md`, `.codex/provider.md`, `.agents/providers/antigravity/provider.md`)는 loading과 syntax 차이만 소유하며 공유 정책을 소유하지 않습니다.
 
 ##### Owners
 

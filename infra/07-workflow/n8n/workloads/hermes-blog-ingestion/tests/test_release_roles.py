@@ -14,7 +14,13 @@ spec = importlib.util.spec_from_file_location("install", WORKLOAD / "install.py"
 install = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(install)
 
-ATTESTER_ONLY = {"attestation", "attester", "source_check", "source_fetch"}
+ATTESTER_ONLY = {
+    "attestation",
+    "attester",
+    "dns_resolver",
+    "source_check",
+    "source_fetch",
+}
 
 
 def release(role):
@@ -80,6 +86,17 @@ class ReleaseRoleTests(unittest.TestCase):
         )
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("--signing-key", result.stdout)
+
+    @unittest.skipUnless(sys.platform == "linux", "Linux attester only")
+    def test_attester_release_runs_dns_helper(self):
+        root = release("attester")
+        self.addCleanup(shutil.rmtree, root)
+        result = run(
+            root,
+            "import socket; from publisher import dns_resolver as d; "
+            "assert d.resolve('localhost', 443, type=socket.SOCK_STREAM)",
+        )
+        self.assertEqual(0, result.returncode, result.stderr)
 
     def test_service_unit_runs_the_attester_release(self):
         unit = configparser.ConfigParser(strict=False, interpolation=None)

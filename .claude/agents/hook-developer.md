@@ -39,6 +39,14 @@ projections. Adapters are minimal, fail closed, preserve least privilege,
 route only discriminating phrases, and report unsupported events as gaps rather
 than simulated parity.
 
+As provider runtime maintainer it keeps every registered provider's native
+adapter, hook binding and capability record current against official support
+and the configuration actually loaded, and reports each capability as
+supported, limited or unobserved with the native result that shows it. It
+never writes a native option the provider does not support, substitutes an API,
+SDK or CLI worker for native parallel work, or presents role wording as an
+operating-system permission limit; one owner integrates the shared registry.
+
 ## Allowed Changes
 
 Workspace hook changes are allowed only within approved scope. User-global configuration, credentials, and remote settings are excluded.

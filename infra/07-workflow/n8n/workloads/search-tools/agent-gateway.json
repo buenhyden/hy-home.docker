@@ -1,0 +1,768 @@
+{
+  "id": "hyhAgentGateway1",
+  "name": "Search Tools: Agent Gateway",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hyhome-agent/claude-a",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook claude-a",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "id": "webhook-claude-a",
+      "webhookId": "hyhome-agent-claude-a"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hyhome-agent/claude-b",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook claude-b",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        160
+      ],
+      "id": "webhook-claude-b",
+      "webhookId": "hyhome-agent-claude-b"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hyhome-agent/codex-a",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook codex-a",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        320
+      ],
+      "id": "webhook-codex-a",
+      "webhookId": "hyhome-agent-codex-a"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hyhome-agent/codex-b",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook codex-b",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        480
+      ],
+      "id": "webhook-codex-b",
+      "webhookId": "hyhome-agent-codex-b"
+    },
+    {
+      "parameters": {
+        "jsCode": "const P = {\"consumers\": [\"claude-a\", \"claude-b\", \"codex-a\", \"codex-b\"]};\n// Agent request boundary. Only these keys, ops and sizes pass.\nconst item = $input.first().json;\nconst consumer = String(item.webhookUrl ?? '').split('/').pop();\nconst fail = (code) => { throw new Error(`INVALID_REQUEST ${code}`); };\nif (!P.consumers.includes(consumer)) fail('consumer');\nconst b = item.body;\nif (!b || typeof b !== 'object' || Array.isArray(b)) fail('body');\nconst ALLOWED = ['op', 'query', 'crawler', 'max_urls', 'idempotency_key'];\nfor (const k of Object.keys(b)) if (!ALLOWED.includes(k)) fail(`key:${k}`);\nif (!['search', 'search_and_collect', 'status'].includes(b.op)) fail('op');\nif (typeof b.idempotency_key !== 'string' || !/^[A-Za-z0-9._:-]{8,128}$/.test(b.idempotency_key)) fail('idempotency_key');\nconst out = { consumer, op: b.op, idempotency_key: b.idempotency_key };\nif (b.op === 'status') {\n  if (Object.keys(b).some((k) => !['op', 'idempotency_key'].includes(k))) fail('status_keys');\n  return [{ json: out }];\n}\nif (typeof b.query !== 'string' || b.query.trim().length < 1 || b.query.length > 256 || /[\\u0000-\\u001f]/.test(b.query)) fail('query');\nconst req = { op: b.op, query: b.query.trim() };\nif (b.op === 'search_and_collect') {\n  const crawler = b.crawler ?? 'crawl4ai';\n  if (!['crawl4ai', 'firecrawl'].includes(crawler)) fail('crawler');\n  const n = b.max_urls ?? 3;\n  if (!Number.isInteger(n) || n < 1 || n > 3) fail('max_urls');\n  Object.assign(req, { crawler, max_urls: n });\n} else if (b.crawler !== undefined || b.max_urls !== undefined) fail('search_keys');\n// The ledger stores only this canonical request's SHA-256.\nreturn [{ json: { ...out, ...req, payload: JSON.stringify(req) } }];\n"
+      },
+      "name": "Validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "id": "validate",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ outcome: 'error', failure_class: 'INVALID_REQUEST', detail: String($json.error?.message ?? '').replace(/^.*INVALID_REQUEST\\s*/, '') }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "name": "Reply 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        400
+      ],
+      "id": "reply-400"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "Is Status?",
+              "leftValue": "={{ $json.op }}",
+              "rightValue": "status",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Is Status?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ],
+      "id": "is-status"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Only the caller's own key: the consumer is the authenticated webhook's.\nSELECT state, outcome, diagnostic_ids, op, created_at, settled_at FROM agent_gateway.status($1, $2);",
+        "options": {
+          "queryReplacement": "={{ $('Validate').first().json.consumer }},{{ $('Validate').first().json.idempotency_key }}"
+        }
+      },
+      "name": "Lookup Status",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        880,
+        -200
+      ],
+      "id": "lookup-status",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "Status Found?",
+              "leftValue": "={{ typeof $json.state === 'string' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Status Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        -200
+      ],
+      "id": "status-found"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ outcome: 'ok', state: $json.state, result_outcome: $json.outcome ?? null, op: $json.op, diagnostic_ids: String($json.diagnostic_ids ?? '').split(',').filter(Boolean), created_at: $json.created_at, settled_at: $json.settled_at ?? null }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "name": "Reply Status",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        -200
+      ],
+      "id": "reply-status"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ outcome: 'error', failure_class: 'NOT_FOUND' }) }}",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "name": "Reply 404",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        -360
+      ],
+      "id": "reply-404"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- One row per caller key, inserted before anything runs (agent-gateway.sql).\nSELECT accepted, state, same_request, outcome, diagnostic_ids FROM agent_gateway.accept($1, $2, $3, $4);",
+        "options": {
+          "queryReplacement": "={{ $('Validate').first().json.consumer }},{{ $('Validate').first().json.idempotency_key }},{{ $('Validate').first().json.op }},{{ $('Validate').first().json.payload }}"
+        }
+      },
+      "name": "Accept Request",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1100,
+        0
+      ],
+      "id": "accept-request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "Accepted?",
+              "leftValue": "={{ $json.accepted }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Accepted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ],
+      "id": "accepted"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ outcome: 'error', failure_class: $json.same_request ? 'DUPLICATE_REQUEST' : 'IDEMPOTENCY_KEY_REUSED', state: $json.state, result_outcome: $json.outcome ?? null, diagnostic_ids: String($json.diagnostic_ids ?? '').split(',').filter(Boolean) }) }}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "name": "Reply 409",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        -160
+      ],
+      "id": "reply-409"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "Search Only?",
+              "leftValue": "={{ $('Validate').first().json.op }}",
+              "rightValue": "search",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Search Only?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        0
+      ],
+      "id": "search-only"
+    },
+    {
+      "parameters": {
+        "jsCode": "const v = $('Validate').first().json;\nreturn [{ json: { query: v.query, limit: 5, allow_cloud: false } }];\n"
+      },
+      "name": "Search Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        0
+      ],
+      "id": "search-input"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "hyhSearxngSrch01"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "name": "Search",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1980,
+        0
+      ],
+      "id": "search",
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const v = $('Validate').first().json;\nreturn [{ json: { query: v.query, crawler: v.crawler, max_urls: v.max_urls, allow_cloud: false } }];\n"
+      },
+      "name": "Collect Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        200
+      ],
+      "id": "collect-input"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "hyhSearchCollect"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "name": "Search And Collect",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1980,
+        200
+      ],
+      "id": "search-and-collect",
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// The child's typed outcomes decide the recorded state; never headers, tokens or credentials.\nconst rows = $input.all().map((i) => i.json).filter((r) => Object.keys(r).length);\nconst OK = ['SUCCEEDED', 'NO_RESULTS'];\nconst outcomes = rows.map((r) => r.outcome ?? 'UNKNOWN_OUTCOME');\nlet state = 'SUCCEEDED';\nlet result_outcome = outcomes.includes('SUCCEEDED') ? 'SUCCEEDED' : 'NO_RESULTS';\nconst bad = outcomes.find((o) => !OK.includes(o));\nif (outcomes.includes('UNKNOWN_OUTCOME')) { state = 'UNKNOWN'; result_outcome = 'UNKNOWN_OUTCOME'; }\nelse if (bad && !outcomes.includes('SUCCEEDED')) { state = 'FAILED'; result_outcome = bad; }\nconst strip = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => !/token|authorization|cookie|secret|key$/i.test(k)));\nconst results = rows.filter((r) => OK.includes(r.outcome))\n  .flatMap((r) => (Array.isArray(r.results) ? r.results : Array.isArray(r.pages) ? r.pages : [r]))\n  .map(strip).slice(0, 20);\nconst v = $('Validate').first().json;\nconst ids = [...new Set(rows.map((r) => r.diagnostic_id).filter(Boolean))];\nreturn [{ json: { outcome: state === 'SUCCEEDED' ? 'ok' : 'error', state, result_outcome,\n  consumer: v.consumer, idempotency_key: v.idempotency_key, diagnostic_ids: ids, results } }];\n"
+      },
+      "name": "Shape Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        0
+      ],
+      "id": "shape-reply"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Only an ACCEPTED row moves; an UNKNOWN or expired one stays UNKNOWN.\nSELECT agent_gateway.settle($1, $2, $3, $4, $5) AS settled;",
+        "options": {
+          "queryReplacement": "={{ $('Validate').first().json.consumer }},{{ $('Validate').first().json.idempotency_key }},{{ $json.state }},{{ $json.result_outcome }},{{ $json.diagnostic_ids.join(',') }}"
+        }
+      },
+      "name": "Settle Result",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        2420,
+        0
+      ],
+      "id": "settle-result"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ...$('Shape Reply').first().json, recorded_state: $json.settled }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "name": "Reply 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2640,
+        0
+      ],
+      "id": "reply-200"
+    },
+    {
+      "parameters": {
+        "jsCode": "// The child failed: keep the typed reason and the gate diagnostic id. Only a\n// typed failure proves the child stopped; anything else may have run.\nconst e = $input.first().json;\nconst m = String(e.error?.message ?? e.message ?? 'UNCLASSIFIED');\nconst id = (m.match(/[0-9a-f]{32}/) || [null])[0];\nconst cls = (m.match(/\\b[A-Z][A-Z_]{3,}\\b/) || ['UNCLASSIFIED'])[0];\nconst state = ['UNKNOWN_OUTCOME', 'UNCLASSIFIED'].includes(cls) ? 'UNKNOWN' : 'FAILED';\nreturn [{ json: { outcome: 'error', state, failure_class: cls, diagnostic_id: id } }];\n"
+      },
+      "name": "Typed Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        400
+      ],
+      "id": "typed-error"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Only an ACCEPTED row moves; an UNKNOWN or expired one stays UNKNOWN.\nSELECT agent_gateway.settle($1, $2, $3, $4, $5) AS settled;",
+        "options": {
+          "queryReplacement": "={{ $('Validate').first().json.consumer }},{{ $('Validate').first().json.idempotency_key }},{{ $json.state }},{{ $json.failure_class }},{{ $json.diagnostic_id ?? '' }}"
+        }
+      },
+      "name": "Settle Error",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        2420,
+        400
+      ],
+      "id": "settle-error"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ...$('Typed Error').first().json, recorded_state: $json.settled }) }}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "name": "Reply 502",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2640,
+        400
+      ],
+      "id": "reply-502"
+    }
+  ],
+  "connections": {
+    "Webhook claude-a": {
+      "main": [
+        [
+          {
+            "node": "Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook claude-b": {
+      "main": [
+        [
+          {
+            "node": "Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook codex-a": {
+      "main": [
+        [
+          {
+            "node": "Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook codex-b": {
+      "main": [
+        [
+          {
+            "node": "Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate": {
+      "main": [
+        [
+          {
+            "node": "Is Status?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Status?": {
+      "main": [
+        [
+          {
+            "node": "Lookup Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Accept Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lookup Status": {
+      "main": [
+        [
+          {
+            "node": "Status Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status Found?": {
+      "main": [
+        [
+          {
+            "node": "Reply Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply 404",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accept Request": {
+      "main": [
+        [
+          {
+            "node": "Accepted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accepted?": {
+      "main": [
+        [
+          {
+            "node": "Search Only?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply 409",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Only?": {
+      "main": [
+        [
+          {
+            "node": "Search Input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Collect Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Input": {
+      "main": [
+        [
+          {
+            "node": "Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Input": {
+      "main": [
+        [
+          {
+            "node": "Search And Collect",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search": {
+      "main": [
+        [
+          {
+            "node": "Shape Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Typed Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search And Collect": {
+      "main": [
+        [
+          {
+            "node": "Shape Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Typed Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape Reply": {
+      "main": [
+        [
+          {
+            "node": "Settle Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settle Result": {
+      "main": [
+        [
+          {
+            "node": "Reply 200",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Typed Error": {
+      "main": [
+        [
+          {
+            "node": "Settle Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settle Error": {
+      "main": [
+        [
+          {
+            "node": "Reply 502",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": 170
+  },
+  "tags": [
+    {
+      "name": "hy-home-search-tools"
+    }
+  ]
+}

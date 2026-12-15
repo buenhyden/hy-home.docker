@@ -1,13 +1,13 @@
 ---
 title: "디자인 시스템 런북"
-version: "1.0.0"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-10"
 layer: "operations"
 ---
 
@@ -57,14 +57,14 @@ layer: "operations"
 
 | Path | Purpose |
 | --- | --- |
-| `0101-storybook.md` | 공유 Storybook 정적 origin과 문서 MCP의 빌드, 기동, 검증, 복구를 다루는 런북이다. |
+| 없음 | Storybook 문서(0101)는 2026-12-10 LAB 이전과 함께 [15-labs](../15.labs/README.md)로 옮겼다 |
 
 ###### Current Items
 <!-- core-payload-level:4 -->
 
 | 문서 | 식별자 | 한 줄 역할 |
 | --- | --- | --- |
-| [Shared Storybook Source Preflight Runbook](0101-storybook.md) | `RUN-0101` | 공유 Storybook 정적 origin과 문서 MCP의 빌드, 기동, 검증, 복구를 다루는 런북이다. |
+| 없음 | - | Storybook 문서(0101)는 [15-labs](../15.labs/README.md)로 옮겼다 |
 
 ###### Classification
 <!-- core-payload-level:4 -->

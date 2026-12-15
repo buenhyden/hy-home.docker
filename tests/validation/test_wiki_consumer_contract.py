@@ -91,11 +91,86 @@ class WikiConsumerContractTests(unittest.TestCase):
 
     # C10 (F3): Wiki resources never take a workspace agent store or another
     # owner's database, and the Wiki provision manifest keeps its own identity.
+    def test_no_tracked_compose_line_or_symlink_reaches_an_agent_store(self):
+        self.assertEqual([], checker.check_store_isolation(ROOT))
+        import subprocess
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            (root / "infra").mkdir()
+            compose = root / "infra" / "docker-compose.yml"
+            compose.write_text("services:\n  wiki:\n    image: x\n")
+            (root / "ok-link").symlink_to("infra")
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            self.assertEqual([], checker.check_store_isolation(root))
+            for line in (
+                "    volumes: ['../.workspace-memory:/data']",
+                "    volumes: ['..:/repo']",
+                "    env_file: [../.workspace-capture/capture.sqlite3]",
+                "    volumes: ['${UNSET:-..}:/repo']",
+                "    volumes: ['${HOST_ROOT}/.workspace-memory:/m']",
+                "    build: {context: .., additional_contexts: {x: ..}}",
+                "    volumes: !override ['../.workspace-memory:/data']",
+                "    volumes: ['${UNSET:-${ALSO_UNSET:-..}}:/repo']",
+                "    volumes: ['${PWD:+..}:/repo']",
+                "    volumes: ['../${UNSET}:/data']",
+                "    volumes: ['${UNSET}..:/repo']",
+                "    volumes: ['${UNSET:+..}:/repo']",
+            ):
+                with self.subTest(line=line):
+                    compose.write_text("services:\n  wiki:\n" + line + "\n")
+                    self.assertTrue(checker.check_store_isolation(root))
+            other = root / "infra" / "common.yml"
+            other.write_text("services:\n  base:\n    volumes: ['..:/all']\n")
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            self.assertIn("common.yml", " ".join(checker.check_store_isolation(root)))
+            compose.write_text("services:\n  wiki:\n    image: x\n")
+            other.write_text(
+                "services:\n  b:\n    build: {context: .., dockerfile: infra/D}\n"
+            )
+            (root / "infra" / "D.dockerignore").write_text("*\n!infra/x\n")
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            self.assertEqual([], checker.check_store_isolation(root))
+            other.write_text(
+                "services:\n  b:\n    build:\n      context: ..\n      dockerfile: infra/D\n"
+                "      additional_contexts: {m: ../.workspace-memory}\n"
+            )
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            self.assertIn("common.yml", " ".join(checker.check_store_isolation(root)))
+            for rules in ("*\n!.workspace-*\n", "*\n!**\n"):
+                (root / "infra" / "D.dockerignore").write_text(rules)
+                other.write_text(
+                    "services:\n  b:\n    build: {context: .., dockerfile: infra/D}\n"
+                )
+                subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+                self.assertIn(
+                    "common.yml", " ".join(checker.check_store_isolation(root))
+                )
+            (root / "infra" / "D.dockerignore").write_text("!.workspace-memory\n")
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            self.assertIn("common.yml", " ".join(checker.check_store_isolation(root)))
+            other.write_text("volumes:\n  v:\n    driver_opts: {device: ..}\n")
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            self.assertIn("volumes.v", " ".join(checker.check_store_isolation(root)))
+            other.write_text("services: [unclosed\n  x: ../.workspace-memory\n")
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            self.assertIn("common.yml", " ".join(checker.check_store_isolation(root)))
+            other.unlink()
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            compose.write_text("services:\n  wiki:\n    image: x\n")
+            (root / "store-link").symlink_to(".workspace-memory")
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            self.assertIn("symlink", " ".join(checker.check_store_isolation(root)))
+
     def test_workspace_stores_and_foreign_databases_are_refused(self):
         for value, fragment in (
             ("/home/x/.workspace-capture/memory.sqlite3", "workspace agent store"),
             ("capture.sqlite3", "workspace agent store"),
             ("capacity.sqlite3", "workspace agent store"),
+            ("/srv/.workspace-memory/x", "workspace agent store"),
+            ("analysis.sqlite3", "workspace agent store"),
             ("n8n", "belongs to another owner"),
             ("opsflow_dev", "belongs to another owner"),
         ):

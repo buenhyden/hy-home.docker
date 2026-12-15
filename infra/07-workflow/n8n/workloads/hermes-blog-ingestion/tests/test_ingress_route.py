@@ -51,14 +51,11 @@ class IngressRouteTests(unittest.TestCase):
         self.assertEqual(set(local), set(middlewares))
         kinds = {next(iter(m)): m[next(iter(m))] for m in middlewares.values()}
         self.assertEqual({"ipAllowList", "buffering", "rateLimit"}, set(kinds))
-        # Measured on live Traefik: a host process dialling the published
-        # Hermes moves to server B (SPEC-0276 TSK-0036); host A stays only until
-        # the cutover (HERMES-MOVE-H01). Traefik sees each sender's address.
+        # Hermes runs on server B (SPEC-0276 TSK-0036); no sender remains on
+        # host A, so only B's address is admitted (HERMES-MOVE-H01, TSK-0047).
+        # Traefik sees each sender's own address.
         self.assertEqual(
-            [
-                f"{SAMPLE['HERMES_WEBHOOK_SOURCE_IP']}/32",
-                f"{SAMPLE['HOST_LAN_BIND_IP']}/32",
-            ],
+            [f"{SAMPLE['HERMES_WEBHOOK_SOURCE_IP']}/32"],
             kinds["ipAllowList"]["sourceRange"],
         )
         self.assertEqual(0, kinds["ipAllowList"]["ipStrategy"]["depth"])

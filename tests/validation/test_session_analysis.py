@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 from scripts.lib.hooks import session_capture as capture
+from scripts.lib.ops import memory_layout
 from scripts.operations import session_analysis as analysis
 
 
@@ -49,7 +50,9 @@ class AnalysisTests(unittest.TestCase):
         return [c for c in found if c["rule"] == "repeated-prompt"]
 
     def status(self) -> dict:
-        return json.loads((self.directory / analysis.STATUS_NAME).read_text())
+        return json.loads(
+            (memory_layout.path(self.directory, "analysis_status")).read_text()
+        )
 
     def test_a_run_links_candidates_to_events_and_repeats_as_a_no_op(self):
         self.repeated()
@@ -578,6 +581,128 @@ class AnalysisTests(unittest.TestCase):
         with self.assertRaises(analysis.SchedulerError):
             self.install(self.directory.parent / "other", primary=False)
 
+    # D04 retention: min(created+90, decided+30, earliest source), every path.
+    def set(self, **columns) -> None:
+        store = analysis.connect(self.directory)
+        try:
+            for column, value in columns.items():
+                store.execute(f"UPDATE candidates SET {column}=?", (value,))
+        finally:
+            store.close()
+
+    def at(self, days: float) -> str:
+        return analysis.stamp(analysis.now() + dt.timedelta(days=days))
+
+    def test_a_pending_candidate_at_its_source_expiry_is_never_listed_or_decided(
+        self,
+    ):
+        self.repeated()
+        self.run_once()
+        (found,) = self.repeats()
+        self.set(source_expires_at=self.at(0))  # now >= expiry is expired
+        self.assertEqual([], self.repeats(everything=True))
+        with self.assertRaises(LookupError):
+            analysis.decide(self.directory, found["candidate_id"], "accepted", "o")
+
+    def test_an_expired_accepted_candidate_is_never_linked_promoted_or_retried(
+        self,
+    ):
+        memory, connection, writer = self.memory_store()
+
+        def refuse(request):
+            raise analysis.PromotionError("exit 2: unavailable")
+
+        intent = self.accepted()
+        self.assertEqual(
+            [intent["candidate_id"]],
+            analysis.promote(self.directory, refuse)["pending"],
+        )  # the outbox now holds a retry
+        self.set(source_expires_at=self.at(-1))
+        cid = intent["candidate_id"]
+        with self.assertRaises(LookupError):
+            analysis.link(self.directory, cid, "SPEC-0212-TSK-0111", "GREEN")
+        with self.assertRaises(LookupError):
+            analysis.effect(self.directory, cid, "improved", 3)
+        result = analysis.promote(self.directory, writer)
+        self.assertEqual([], result["promoted"] + result["pending"])
+        self.assertEqual([], self.outbox())
+        self.assertEqual([], memory.history(connection, intent["memory_id"], 10))
+
+    def test_the_exact_90_day_boundary_expires_a_pending_candidate(self):
+        self.repeated()
+        self.run_once()
+        self.set(created_at=self.at(-analysis.CANDIDATE_DAYS))
+        self.assertEqual([], self.repeats(everything=True))
+
+    def test_accumulating_a_pending_candidate_never_extends_its_expiry(self):
+        self.repeated()
+        self.run_once()
+        soon = self.at(2)
+        self.set(pattern_expires_at=soon, source_expires_at=soon)
+        self.repeated(("s4", "s5", "s6"))
+        self.run_once()
+        (found,) = self.repeats()
+        self.assertEqual(6, found["frequency"])
+        self.assertEqual(
+            (soon, soon), (found["pattern_expires_at"], found["source_expires_at"])
+        )
+
+    def test_a_new_candidate_inherits_its_earliest_source_expiry(self):
+        self.repeated()
+        old = analysis.stamp(analysis.now() - dt.timedelta(days=20))
+        connection = capture.connect(self.directory)
+        connection.execute(
+            "UPDATE events SET occurred_at=? WHERE session_id='s1'", (old,)
+        )
+        connection.close()
+        self.run_once()
+        (found,) = self.repeats()
+        expected = dt.datetime.fromisoformat(old) + dt.timedelta(
+            days=capture.METADATA_DAYS
+        )
+        self.assertEqual(analysis.stamp(expected), found["source_expires_at"])
+
+    def test_content_past_30_days_is_not_read_even_before_a_prune(self):
+        self.repeated()
+        connection = capture.connect(self.directory)
+        connection.execute(
+            "UPDATE events SET occurred_at=?",
+            (analysis.stamp(analysis.now() - dt.timedelta(days=31)),),
+        )
+        connection.close()
+        batch = analysis.read_capture(self.directory, 0, 100)
+        self.assertEqual(3, len(batch["events"]))
+        self.assertEqual([], batch["history"])
+
+    # A10: a listing creates nothing; a missing skill is a review candidate.
+    def test_listing_candidates_without_a_store_creates_nothing(self):
+        self.assertEqual([], analysis.candidates(self.directory, True))
+        self.assertFalse(self.directory.exists())
+
+    def test_a_repeatedly_invoked_missing_skill_becomes_a_candidate(self):
+        for session in ("s1", "s2", "s3"):
+            self.prompt("/deploy-everything now please", session)
+            self.prompt("/test-authoring for this change", session)
+        self.run_once()
+        found = [
+            c for c in analysis.candidates(self.directory, False)
+            if c["rule"] == "missing-skill"
+        ]  # fmt: skip
+        self.assertEqual(["skill: deploy-everything"], [c["pattern"] for c in found])
+        self.assertEqual(3, found[0]["frequency"])
+        self.assertEqual("pending", found[0]["decision"])
+        # The name comes from prompt text: it leaves with the content.
+        self.assertIsNotNone(found[0]["pattern_expires_at"])
+        later = analysis.now() + dt.timedelta(days=capture.CONTENT_DAYS + 1)
+        store = analysis.connect(self.directory)
+        with mock.patch.object(analysis, "now", return_value=later):
+            analysis.expire(store)
+        pattern = store.execute(
+            "SELECT pattern FROM candidates WHERE rule='missing-skill'"
+        ).fetchone()
+        store.close()
+        self.assertIsNone(pattern[0] if pattern else None)
+
 
 def _foreign_store(path: Path) -> str:
     """A database another product owns (a Wiki table); returns its digest."""
@@ -610,7 +735,7 @@ class StorePurposeTests(unittest.TestCase):
     def test_analysis_refuses_a_foreign_database_unchanged(self):
         directory = self.base / ".workspace-capture"
         capture.connect(directory).close()
-        path = directory / analysis.STORE_NAME
+        path = memory_layout.path(directory, "analysis")
         before = _foreign_store(path)
         with self.assertRaisesRegex(OSError, "STORE_PURPOSE_MISMATCH"):
             analysis.connect(directory)

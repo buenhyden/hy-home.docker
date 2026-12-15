@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:workspace-governance:ownership:1.0.1",
+  "title": "WORKSPACE-GOVERNANCE-OWNERSHIP",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_id",
+    "version",
+    "entries"
+  ],
+  "properties": {
+    "contract_id": {
+      "const": "WORKSPACE-GOVERNANCE-OWNERSHIP"
+    },
+    "version": {
+      "const": "1.0.1"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule_id",
+          "owner_role",
+          "scope",
+          "status",
+          "normative_owner",
+          "consumers",
+          "projections"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "owner_role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "enum": [
+              "workspace",
+              "agent",
+              "provider",
+              "product",
+              "template"
+            ]
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "active",
+              "retiring"
+            ]
+          },
+          "normative_owner": {
+            "$ref": "#/$defs/source"
+          },
+          "value_owner": {
+            "$ref": "#/$defs/source"
+          },
+          "consumers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/source"
+            }
+          },
+          "projections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "format",
+                "generated_from"
+              ],
+              "properties": {
+                "path": {
+                  "$ref": "#/$defs/workspaceRelativePath"
+                },
+                "format": {
+                  "enum": [
+                    "markdown",
+                    "json",
+                    "yaml",
+                    "toml",
+                    "native"
+                  ]
+                },
+                "generated_from": {
+                  "$ref": "#/$defs/source"
+                },
+                "generator": {
+                  "$ref": "#/$defs/workspaceRelativePath"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "workspaceRelativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![\\s\\S]*(?:^|/)\\.\\.(?:/|(?![\\s\\S])))[^\\\\:\\u0000-\\u001F\\u007F]+(?![\\s\\S])",
+      "description": "워크스페이스 정본 루트에 상대적인 파일 경로. 구분자는 /만 사용하며 절대경로·Windows drive/UNC·URI·상위 이동·제어문자를 허용하지 않는다. 환경변수·~·URI decode를 수행하지 않는다. 이 문법 검사는 파일 실존·정규 경로의 root containment·symlink/junction 안전성을 증명하지 않으며 해당 소비자가 별도로 확인한다."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "format"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/workspaceRelativePath"
+        },
+        "format": {
+          "enum": [
+            "markdown",
+            "json",
+            "yaml",
+            "toml",
+            "native"
+          ]
+        },
+        "anchor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^(?:|/.*)$"
+        }
+      },
+      "not": {
+        "required": [
+          "anchor",
+          "pointer"
+        ]
+      }
+    }
+  }
+}

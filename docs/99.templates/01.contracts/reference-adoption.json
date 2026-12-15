@@ -12,6 +12,7 @@
       "_workspace/"
     ],
     "temporary_architecture_bundle": "docs/02.architecture/**",
+    "archive_records": "docs/98.archive/** except docs/98.archive/README.md (A02B): an archived record is never a current normative target, so a durable source citing one is denied as REF-001; the Stage 98 README stays navigation and non-durable sources may cite records",
     "not_checked": {
       "REF-004": "Git history as a content reference is a meaning judgement; independent review owns it (validation-routing)",
       "REF-006": "templates use typed placeholders; no real Spec ID occurs in docs/99.templates/02.templates, verified 2026-12-01",
@@ -45,15 +46,6 @@
       "source_path": "docs/02.architecture/02.decisions/0047-dev-timescale-influx-retirement-and-load-tools.md",
       "source_content_hash": "sha256:f36137065f4fdd052b5f234f4394bb27516bcb6b9039a0d27f8b7ce0c3a27806",
       "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/spec.md",
-      "anchor": "",
-      "owner": "@buenhyden",
-      "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",
-      "remove_at": "P17"
-    },
-    {
-      "source_path": "docs/02.architecture/02.decisions/0060-hermes-report-source-contract.md",
-      "source_content_hash": "sha256:7646e00d0ac2497e97b4d78789533b21bb2b845dda5ac5a59aabc1ddbd95328f",
-      "normalized_target": "docs/03.specs/0212-request-baseline-and-reconciliation/01.tasks/tsk-0050-hermes-provenance-trust-export.md",
       "anchor": "",
       "owner": "@buenhyden",
       "disposition_authority": "C06-CONTRACTS 2026-12-01; the temporary source is removed at P17",

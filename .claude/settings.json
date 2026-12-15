@@ -60,7 +60,7 @@
             "onFailure": "block"
           }
         ],
-        "matcher": "Bash|Read|Glob|Grep|LS|Edit|Write|MultiEdit|NotebookEdit|apply_patch|ApplyPatch"
+        "matcher": "Bash|Read|Glob|Grep|LS|Edit|Write|MultiEdit|NotebookEdit|apply_patch|ApplyPatch|AskUserQuestion"
       }
     ],
     "PostToolUse": [
@@ -72,7 +72,7 @@
             "timeout": 30
           }
         ],
-        "matcher": "Write|Edit|MultiEdit|apply_patch|ApplyPatch"
+        "matcher": "Write|Edit|MultiEdit|apply_patch|ApplyPatch|AskUserQuestion"
       }
     ],
     "Stop": [

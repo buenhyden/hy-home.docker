@@ -1,13 +1,13 @@
 ---
 title: "05-Messaging Optimization Hardening Runbook"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "RUN-0037"
 parent_ids:
@@ -91,7 +91,10 @@ Upgrade/config 변경 전에 declared image/build/entrypoint와 mount를 비교�
    OIDC template와 secret을 사용하는지, 모든 Kafbat route가
    `gateway-standard-chain@file`만 사용하는지 확인한다.
 4. HOME RF1와 별도 LAB RF3 topic initialization의 cluster ID·data directory·offset이
-   서로 분리되는지 확인한다.
+   서로 분리되는지 확인한다. HOME `messaging` render에 Connect, Schema Registry,
+   REST proxy가 없고, LAB Connect와 Schema Registry가 `lab_kafka_net`에만 있으며
+   source connector·원천 DB·credential이 선언되지 않았는지 확인한다. HOME 단일
+   broker와 같은 host의 LAB broker 3개는 각각 broker·host 중복성을 증명하지 않는다.
 5. 정확한 diff와 운영 문서를 검토한다. 컨테이너를 시작하지 않고 명령, 종료
    상태, 미해결 gap을 기록한다.
 

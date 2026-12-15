@@ -1,4 +1,4 @@
-"""Storybook image, design token, design export and MCP client contracts (SPEC-0219)."""
+"""Storybook image, design token, design export and MCP client contracts (POL-0101; history SPEC-0219)."""
 
 from __future__ import annotations
 

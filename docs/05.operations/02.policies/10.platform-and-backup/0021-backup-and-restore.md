@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Policy"
-version: "2.4.1"
+version: "2.6.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0021"
 parent_ids:
@@ -78,6 +78,7 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 | OpenBao Agent 생성 auth/render state | `openbao-agent-data` → `${DEFAULT_SECURITY_DIR}/openbao/agent`; `openbao-agent-out` → `${DEFAULT_SECURITY_DIR}/openbao/out` | rendered secret output은 일반적으로 backup하지 않는다. agent를 재인증하고 restore된 OpenBao에서 다시 render해 recovery한다; non-secret template source는 별도로 보존한다 | Output은 secret을 담고 source-at-rest encryption은 미검증; 일반 retention 없음 | derived output에는 data RPO가 적용되지 않는다; recovery target 4시간, 미검증 | No rehearsal. Security operations가 재인증, template 검증, stale output의 안전한 폐기를 소유한다. |
 | Open WebUI application state | 2026-11-10 LAB 이전으로 HOME 백업 대상 아님; `${LAB_DATA_DIR}/open-webui/data` | HOME Restic·`backup-sqlite-export`에서 제외. HOME volume `${DEFAULT_AI_MODEL_DIR}/open-webui`는 퇴역 승인 전 최종 일관 backup이 필요([RUN-0057](../../03.runbooks/15.labs/0057-open-webui.md#home-retirement-steps)) | 이전 snapshot은 BKP-002 Restic 보존 정책을 따름 | 해당 없음 | 2026-09-22 synthetic export rehearsal은 이력 |
 | SeaweedFS object와 filer metadata | `seaweedfs-{master,volume,filer}` → `${DEFAULT_DATA_DIR}/seaweedfs/{master,volume,filer}` | Orchestrator가 vacuum을 일시 중지하고, `fs.meta.save`로 filer metadata를 export하며, Restic이 volume과 master tree를 읽고, 종료 시 vacuum을 재개한다; live leveldb2 filer store는 file-copy하지 않는다 | BKP-002로 Restic encryption; daily 30 / weekly 13 / monthly 12; 8 GiB state budget에 포함; `loki-bucket`·`tempo-bucket` collection volume file은 제외 | RPO 24시간, RTO 8시간; planning target | Isolated rehearsal 2026-09-22: 빈 store로의 restore가 동일한 object를 반환; 아직 HOME data 없음. GDE/RUN-0024가 validation을 소유한다. |
+| Blog ingestion Gateway (ACK 상태 원본) | `${DEFAULT_WORKFLOW_DIR}/blog-ingestion/data`; WAL mode SQLite | 실행 중인 Gateway 자체의 online `backup` 명령으로 컨테이너 tmpfs에 복사해 꺼내고, host에서 읽기 전용 `integrity_check`가 통과한 사본만 남긴 뒤 Restic. 같은 밤 snapshot에 Gateway `config.json`과 Attester `/var/lib/hermes-attester`(`state`, `evidence`)를 함께 넣고 Attester 서명 키는 넣지 않는다 | BKP-002로 Restic encryption; daily 30 / weekly 13 / monthly 12 | RPO 24시간, RTO 4시간; planning target | 2026-12-08 복원 연습: Gateway image로 사본을 새 폴더에서 열고 `checkSequences` 통과(SPEC-0276 TSK-0044 E21). 읽기 전용 open은 WAL `-shm` 때문에 실패하므로 쓰기 가능한 data 폴더로 복원한다. |
 | Gatus availability history | `gatus-data` → `${DEFAULT_OBSERVABILITY_DIR}/gatus`; WAL mode의 `/data/gatus.db`에 SQLite | uncheckpointed WAL page를 포함한 `backup-sqlite-export` Online Backup API 복사, 이후 Restic | BKP-002로 Restic encryption; daily 30 / weekly 13 / monthly 12 | RPO 24시간, RTO 4시간; planning target, 미검증 | Synthetic WAL export rehearsal 2026-09-22; HOME-data restore 없음. Gatus operations subject가 validation을 소유한다. |
 | 공유 에이전트 memory 저장소(Claude·Codex) | main checkout의 `.workspace-memory/memory.sqlite3`; rollback journal의 SQLite, Git이 무시 | 백업 대상이 아니다(소유자 결정 2026-11-18). `hyhome-backup.sh`는 기억을 export하거나 staging·Restic snapshot에 넣지 않으며, 기억 백업 명령과 그 용량 승인 경로는 제거됐다(`f27d52561`). 운영은 [harness maintenance](../../../00.workspace/06.maintenance/harness-maintenance.md)가 소유한다. | 해당 없음. 2026-11-18 이전 state snapshot과 R2 copy에 남은 `agent-memory.sqlite3`는 R2 30일 lock이 끝난 뒤 정리한다. | 해당 없음: 백업 복원 목표를 두지 않는다 | 2026-11-28~2026-12-01 일일 run에 기억 줄이 없고 state snapshot에 export가 없음을 확인했다. 제외와 잔여 정리 절차는 [RUN-0021](../../03.runbooks/10.platform-and-backup/0021-backup-and-restore.md)의 공유 기억 백업 제외 절이 소유한다. |
 | Grafana database, plugin, mutable state | `grafana-data` → `${DEFAULT_OBSERVABILITY_DIR}/grafana`; 현재 Compose는 external PostgreSQL을 구성하지 않는다 | `grafana.db`의 `backup-sqlite-export` Online Backup API 복사, 이후 Restic; plugin은 provisioning과 plugin list로부터 rebuild 가능; provisioning 파일은 tracked source로 남는다 | BKP-002로 Restic encryption; daily 30 / weekly 13 / monthly 12 | RPO 24시간, RTO 4시간; planning target, 미검증 | Synthetic export rehearsal 2026-09-22; HOME-data restore 없음. Grafana operations subject가 validation을 소유한다. |
@@ -90,6 +91,7 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 | Loki logs | WAL/cache/rule용 `loki-data` → `${DEFAULT_OBSERVABILITY_DIR}/loki`, 그리고 SeaweedFS `loki-bucket` | SeaweedFS `loki-bucket` collection은 Restic state set에서 제외한다(owner 2026-10-10, SPEC-0228). 보존 7일 telemetry이므로 손실 시 복원하지 않고 새로 수집한다 | 해당 없음(백업하지 않음) | 복원 대상 아님 | No rehearsal. Loki operations와 [RUN-0024](../../03.runbooks/05.databases-and-storage/0024-seaweedfs.md)가 validation을 공유한다. |
 | Tempo trace(HOME 서비스, 보존되는 bucket state) | WAL/cache용 `tempo-data` → `${TEMPO_DATA_DIR:-${DEFAULT_OBSERVABILITY_DIR}/tempo}`(HOME은 SSD, POL-0102), 그리고 SeaweedFS `tempo-bucket` | SeaweedFS `tempo-bucket` collection은 Restic state set에서 제외한다(owner 2026-10-10, SPEC-0228). 손실 시 trace는 복원하지 않고 새로 수집한다 | 해당 없음(백업하지 않음) | 복원 대상 아님 | No rehearsal. Tempo operations와 [RUN-0024](../../03.runbooks/05.databases-and-storage/0024-seaweedfs.md)가 validation을 공유한다. |
 | Alertmanager silence/state | `alertmanager-data` → `${DEFAULT_OBSERVABILITY_DIR}/alertmanager` | Stopped 또는 application-consistent snapshot; tracked routing configuration은 source에서 restore | source-at-rest encryption 미검증; encrypted destination 필수; daily 7일 | RPO 24시간, RTO 4시간; planning target, 미검증 | No rehearsal. Alertmanager operations가 silence와 route validation을 소유한다. |
+| Open Notebook·SurrealDB application state | 2026-12-05 독립 LAB `labs/open-notebook` 이동으로 HOME 백업 대상 아님; `${LAB_DATA_DIR}/open-notebook/{data,surrealdb}` | HOME Restic state set에 넣지 않는다. LAB 복구는 앱 data, SurrealDB data, 맞는 encryption key를 한 복구 지점에서 함께 다룬다. HOME에 남은 이전 data의 export·삭제는 이 이동과 별개로 별도 승인한다 | 이전 snapshot은 BKP-002 Restic 보존 정책을 따름 | 해당 없음 | LAB runbook이 소유한다 |
 | Alloy ingestion cursor/WAL | `alloy-data` → `${DEFAULT_OBSERVABILITY_DIR}/alloy` | 중복 또는 누락된 ingestion이 허용되지 않을 때 stopped snapshot; 그렇지 않으면 loss window를 기록하고 tracked config로부터 rebuild | source-at-rest encryption 미검증; 보존 시 encrypted destination 필수; 7일 | RPO 24시간, RTO 4시간; planning target, 미검증 | No rehearsal. Rebuild는 telemetry gap을 수용할 때만 허용된다. |
 
 ###### Exclusions
@@ -152,8 +154,13 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 | POL-0021-R47 | offsite 실행 중 저장 크기를 읽을 수 없을 때 | 필수: 업로드하지 않고 exit 65로 실패한다(fail closed) | none | none |
 | POL-0021-R48 | WAL 수준 원격 RPO(`repo2-type=s3`) 필요 | 필수: 새 owner 결정을 이 정책에 기록한 뒤에만 도입한다 | 수동 | none |
 | POL-0021-R49 | OpenBao unseal에 cloud KMS 선택 | 필수: 그 KMS가 R2 provider 계정을 공유하는지 먼저 결정한다 | 수동 | none |
+| POL-0021-R50 | telemetry 제외 범위 | 필수: 제외는 SeaweedFS `loki-bucket`·`tempo-bucket` collection volume file뿐이며 다른 SeaweedFS state·운영 state는 계속 백업한다 | none | none |
+| POL-0021-R51 | offsite egress와 R2 자격 증명 | 필수: egress는 `restic_offsite_net`의 `restic-offsite`만 가지며, R2 자격 증명은 `secrets/backup/` 파일(Docker Secret)과 host 밖 offline 사본에만 두고 OpenBao 일반 consumer 이관 대상으로 삼지 않는다 | none | none |
+| POL-0021-R52 | 원격 정리 완료 판정 | 금지: 달력 도달, 계획 작성, 문서 인수를 실제 원격 `forget-prune`·`prune`·`trim` 실행과 정리 증거로 취급한다 | none | none |
 
 전체 export·백업·검증 성공이 유효 복구 세트의 필수 조건이다. 현재 `restic_ok`는 Restic backup/check만 gate하므로 앞선 pgBackRest/globals/Valkey/SQLite/SeaweedFS 실패에도 partial snapshot/copy가 생길 수 있다. 종료1·성공 timestamp 부재를 실패로 유지하고 snapshot 존재로 승격하지 않는다. 자동 skip 강화는 별도 구현 사항이다. `archive_timeout`의 5분은 segment 전환 설정이며 성공 archive RPO 보장이 아니다.
+
+telemetry 제외는 SeaweedFS `loki-bucket`·`tempo-bucket` collection volume file에만 적용된다. 다른 bucket, master tree, filer metadata export와 Prometheus·Alertmanager·Grafana 등 나머지 운영 state는 위 matrix대로 백업하며, 이 제외는 telemetry 수집 흐름을 바꾸지 않는다. 원격 정리(`forget-prune`, `prune`, `trim`)는 owner가 실행하고 그 결과를 기록해야 완료다. 달력 날짜가 지났거나 계획·문서가 생겼다고 완료로 처리하지 않으며, 기존 lock·보존·backup·복구 조건을 그 이유로 완화하지 않는다.
 
 1. destination은 source volume 밖에, 다른 physical disk에 있어야 한다.
    `BACKUP_STATE_REPO_DIR`(system SSD)는 data-disk state의 복사본을,
@@ -294,6 +301,7 @@ restore를 요구한다. 미검증 runtime 속성은 명시적으로 기록한�
 - `archive_timeout` 5분은 성공 archive RPO를 보장하지 않는다.
 - 미검증 runtime 속성은 명시적으로 기록해야 한다.
 - offsite 상한과 실패 방식(POL-0021): R48-R49는 수동 검토나 승인에 의존한다; R46-R47에는 정책이 지정한 검사가 없고 구현은 `infra/09-platform-ops/restic/offsite.sh`가 소유한다.
+- telemetry 제외·offsite 경계·원격 정리 판정(POL-0021): R50-R52에는 정책이 지정한 검사가 없다.
 
 #### Ownership
 

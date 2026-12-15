@@ -1,13 +1,13 @@
 ---
 title: "Kafka Runbook"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "RUN-0036"
 parent_ids:
@@ -104,15 +104,18 @@ docker compose --env-file .env.example --profile messaging config --services
 ###### CDC source boundary
 <!-- core-payload-level:4 -->
 
-[Kafka policy](../../02.policies/06.messaging-and-cdc/0036-kafka.md)으로
-HOME에서 `cdc` profile, `debezium-db-provision`, connector sample, 기능 SQL과 secret renderer를 제거했다.
+[Kafka policy](../../02.policies/06.messaging-and-cdc/0036-kafka.md)에 따라
+HOME Kafka Compose에는 Connect, Schema Registry, `cdc` profile, Debezium provisioning job이 없고
+저장소에는 connector sample, CDC용 SQL, secret renderer가 선언되어 있지 않다.
 LAB에는 Registry와 Connect가 있지만 connector, source DB, credential이 선언되어 있지 않다.
+따라서 HOME 복구 범위는 topic record·config, consumer offset, KRaft metadata이며,
+Schema Registry subject와 Connect의 `_connect-*` topic은 LAB을 쓸 때만 RUN-0108 범위에 들어간다.
 실제 CDC가 필요하면 별도 승인 범위에서 source·publication·slot·topic·offset·credential·rollback을
 정의하고 등록, 연결, snapshot, stream, WAL 유지와 정리 경계를 검증한다. 예전 HOME 위치나 운영 slot을
 그대로 재사용하지 않는다.
 
 2026-10-08의 합성 CDC rehearsal은 이전 토폴로지의 snapshot·stream Avro decode,
-schema version 변경, 재시작 후 offset 재개와 heartbeat를 약 260초에 검증했다(SPEC-0204-TSK-0005 W15).
+schema version 변경, 재시작 후 offset 재개와 heartbeat를 약 260초에 검증했다.
 해당 테스트와 입력은 현재 HOME에서 제거되었다. 이 기록은 현재 HOME 또는 LAB connector 준비 증거가 아니다.
 
 ###### Planned backup or replication capture

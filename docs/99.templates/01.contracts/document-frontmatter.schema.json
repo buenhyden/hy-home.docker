@@ -40,6 +40,11 @@
     "parent_ids": {
       "$ref": "#/$defs/nonEmptyUniqueStrings"
     },
+    "target_persistent_owner": {
+      "description": "A02B: durable document path a temporary product architecture document's knowledge moves to before P17; product architecture profiles only.",
+      "type": "string",
+      "pattern": "\\S"
+    },
     "implementation_services": {
       "$ref": "#/$defs/implementationServices"
     },
@@ -51,6 +56,16 @@
         "string",
         "null"
       ]
+    },
+    "archived_at": {
+      "description": "A02B: date a deprecated durable document entered docs/98.archive.",
+      "type": "string",
+      "format": "date"
+    },
+    "archive_reason": {
+      "description": "A02B: audit or security reason the document is kept in docs/98.archive.",
+      "type": "string",
+      "pattern": "\\S"
     },
     "created": {
       "type": "string",

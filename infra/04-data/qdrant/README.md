@@ -1,13 +1,13 @@
 ---
 title: "Qdrant"
-version: "2.5.0"
+version: "2.6.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-02"
+updated: "2026-12-10"
 created: "2025-11-12"
 ---
 
@@ -101,7 +101,7 @@ qdrant/
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | REST `${QDRANT_PORT:-6333}` | `qdrant` | HOME 소비자는 `ai_net`에서 도는 문서 검색 평가(`scripts/lib/ops/docs_retrieval_eval.py`)뿐이며 평가 뒤 지우는 임시 collection만 쓴다. n8n workflow는 Qdrant를 쓰지 않는다. | HTTP REST이며 SSO 뒤에서 라우팅되고 `qdrant_api_key` API key가 필요하다. | key가 없으면 health 엔드포인트만 응답하며 `/readyz`와 Compose 헬스체크로 확인하고 RUN-0034를 따른다. |
-| REST `qdrant-api` router | `qdrant` | 서버 B(`192.168.0.22`)의 blog-data가 상시 collection `vault-notes`를 쓴다. 색인 CLI `scripts/ops/vault-semantic-search.mjs`(Obsidian 플러그인 메뉴에서도 실행)는 `vault-notes` 읽기·쓰기 JWT로 point 쓰기·삭제(`wait=true`)·scroll·query를, Obsidian 플러그인 `vault-related-notes` 패널은 `vault-notes` 읽기 전용 JWT로 scroll과 벡터 포함 query만 한다. 두 token은 `exp`가 없고 `qdrant_api_key` 회전 시 무효가 된다. 관리 key `qdrant_api_key`는 서버 B에 주지 않는다. collection은 이름 없는 768차원 `Cosine` 벡터 하나, keyword payload index `path`·`root`, 약 7,200 point이며 payload `text`에 노트 본문 조각이 있다. | `Host(qdrant.<DEFAULT_URL>)`, `Authorization: Basic`, `/collections/vault-notes`와 `/index`, `/points`, `/points/scroll`, `/points/query`, `/points/delete`만 받는다(`/points/query/groups`는 받지 않는다). `blog-export-windows`(서버 B만), `gateway-standard-chain`(출발지·router별 초당 100, burst 200), `qdrant-api-auth`(`traefik_qdrant_api_htpasswd`, Basic 헤더 제거)를 거친 뒤 Qdrant `api-key` 헤더가 필요하다. collection은 blog-data가 Vault에서 다시 만들 수 있어 HOME 백업 대상이 아니다. snapshot을 만들면 노트 본문이 들어가므로 개인 자료로 다룬다. key·Basic 비밀번호·JWT를 바꿀 때는 blog-data에 미리 알린다. | 틀린 Basic은 401, 서버 B가 아닌 출발지는 403, 다른 경로는 SSO router로 가서 302, 읽기 전용 JWT의 쓰기는 403, 초과 요청은 429이다(RUN-0034). client는 `Retry-After`만큼 기다린다. |
+| REST `qdrant-api` router | `qdrant` | 서버 B(`192.168.0.22`)의 blog-data가 상시 collection `vault-notes`를 쓴다. 색인 CLI `scripts/ops/vault-semantic-search.mjs`는 `vault-notes` 읽기·쓰기 JWT로 point 쓰기·삭제(`wait=true`)·scroll·query를 하는 단일 색인 운영 경로다. Obsidian 플러그인 `vault-related-notes`(0.5.0부터 독립 저장소 [buenhyden/vault-related-notes](https://github.com/buenhyden/vault-related-notes), BRAT로 설치; blog-data #1383 `0e85df3e`, 2026-12-10 00:04:45 KST 병합)는 색인하지 않는 읽기 전용 패널이자 query 소비자로, `vault-notes` 읽기 전용 JWT로 scroll과 벡터 포함 query만 한다. query·index CLI와 그 `query --json` 출력, payload, 제외 규칙(`isExcluded`)은 blog-data가, Qdrant 실행·기계 접근 경로·컬렉션별 읽기·쓰기 자격·가용성은 이 저장소가 소유한다. 저장소 이전만으로 컬렉션을 지우거나 다시 만들거나 자격을 재발급하지 않는다. 두 token은 `exp`가 없고 `qdrant_api_key` 회전 시 무효가 된다. 관리 key `qdrant_api_key`는 서버 B에 주지 않는다. collection은 이름 없는 768차원 `Cosine` 벡터 하나, keyword payload index `path`·`root`, 약 7,200 point이며 payload `text`에 노트 본문 조각이 있다. | `Host(qdrant.<DEFAULT_URL>)`, `Authorization: Basic`, `/collections/vault-notes`와 `/index`, `/points`, `/points/scroll`, `/points/query`, `/points/delete`만 받는다(`/points/query/groups`는 받지 않는다). `blog-export-windows`(서버 B만), `gateway-standard-chain`(출발지·router별 초당 100, burst 200), `qdrant-api-auth`(`traefik_qdrant_api_htpasswd`, Basic 헤더 제거)를 거친 뒤 Qdrant `api-key` 헤더가 필요하다. collection은 blog-data가 Vault에서 다시 만들 수 있어 HOME 백업 대상이 아니다. snapshot을 만들면 노트 본문이 들어가므로 개인 자료로 다룬다. key·Basic 비밀번호·JWT를 바꿀 때는 blog-data에 미리 알린다. | 틀린 Basic은 401, 서버 B가 아닌 출발지는 403, 다른 경로는 SSO router로 가서 302, 읽기 전용 JWT의 쓰기는 403, 초과 요청은 429이다(RUN-0034). client는 `Retry-After`만큼 기다린다. |
 | gRPC `${QDRANT_GRPC_PORT:-6334}` | `qdrant` | 이 README는 소비자를 기록하지 않는다. | gRPC이며 네트워크 내부 전용이다. | 이 README는 실패 처리를 기록하지 않는다. |
 | Prometheus 스크레이프 | `qdrant` | Prometheus | `qdrant_read_only_api_key`의 read-only key로 스크레이프한다. | 이 README는 실패 처리를 기록하지 않는다. |
 

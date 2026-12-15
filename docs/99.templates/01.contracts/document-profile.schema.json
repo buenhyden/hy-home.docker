@@ -887,7 +887,7 @@
               "uniqueItems": true
             }
           },
-          "description": "Historical generation 1–4 reader contract only; forbidden in generation 5 and later Registries."
+          "description": "Historical generation 1\u20134 reader contract only; forbidden in generation 5 and later Registries."
         },
         "task_lifecycle_events": {
           "type": "object",
@@ -1033,7 +1033,7 @@
               "uniqueItems": true
             }
           },
-          "description": "Historical generation 1–4 reader contract only; forbidden in generation 5 and later Registries."
+          "description": "Historical generation 1\u20134 reader contract only; forbidden in generation 5 and later Registries."
         },
         "frontmatter_key_definitions": {
           "type": "object",
@@ -1232,6 +1232,78 @@
               "additionalProperties": {
                 "$ref": "#/$defs/common_document_override"
               }
+            }
+          }
+        },
+        "folder_identity_contract": {
+          "$comment": "A02B: each listed folder issues one artifact_id prefix; the frozen pre-P17 documents keep their identity until P17.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rule",
+            "navigation_files",
+            "folders",
+            "pre_p17_profiles",
+            "pre_p17_exceptions"
+          ],
+          "properties": {
+            "rule": {
+              "type": "string",
+              "minLength": 1
+            },
+            "navigation_files": {
+              "$ref": "#/$defs/stringList"
+            },
+            "folders": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "pattern": "^docs/.+/$"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z-]*-$"
+              }
+            },
+            "pre_p17_profiles": {
+              "$ref": "#/$defs/stringList"
+            },
+            "pre_p17_exceptions": {
+              "$ref": "#/$defs/stringList"
+            }
+          }
+        },
+        "archive_record_contract": {
+          "$comment": "A02B: what a document kept in docs/98.archive must carry.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rule",
+            "root",
+            "navigation_files",
+            "required_frontmatter",
+            "core_lifecycle",
+            "forbidden_sources"
+          ],
+          "properties": {
+            "rule": {
+              "type": "string",
+              "minLength": 1
+            },
+            "root": {
+              "const": "docs/98.archive/"
+            },
+            "navigation_files": {
+              "$ref": "#/$defs/stringList"
+            },
+            "required_frontmatter": {
+              "$ref": "#/$defs/stringList"
+            },
+            "core_lifecycle": {
+              "const": "deprecated"
+            },
+            "forbidden_sources": {
+              "$ref": "#/$defs/stringList"
             }
           }
         }

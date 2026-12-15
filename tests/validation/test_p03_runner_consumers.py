@@ -53,6 +53,18 @@ class P03RunnerConsumerTests(unittest.TestCase):
                 "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/"
                 "workflows/manifest-outbox-mailpit.json",
                 "infra/07-workflow/n8n/workloads/task-runner-warmup/workflow.json",
+                "infra/07-workflow/n8n/workloads/research-mail/gmail-ingestion.json",
+                "infra/07-workflow/n8n/workloads/research-mail/"
+                "research-email-delivery.json",
+                "infra/07-workflow/n8n/workloads/research-mail/"
+                "research-telegram-delivery.json",
+                "infra/07-workflow/n8n/workloads/search-tools/searxng-search.json",
+                "infra/07-workflow/n8n/workloads/search-tools/firecrawl-collect.json",
+                "infra/07-workflow/n8n/workloads/search-tools/crawl4ai-collect.json",
+                "infra/07-workflow/n8n/workloads/search-tools/search-and-collect.json",
+                "infra/07-workflow/n8n/workloads/search-tools/agent-gateway.json",
+                "infra/07-workflow/n8n/workloads/general-mail/general-mail-send.json",
+                "infra/07-workflow/n8n/workloads/infra-status-mail/infra-status-mail.json",
             },
             reviewed_paths,
         )

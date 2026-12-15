@@ -54,22 +54,22 @@ class AccessPolicyTests(unittest.TestCase):
 
         self.assertRefused(sso, "needs a bearer, not a browser session")
 
-    def test_server_b_stays_read_only_and_off_a_routes(self):
+    def test_server_a_stays_read_only_and_off_b_routes(self):
         self.assertRefused(
             lambda p: _principal(p, "client-openclaw-b")["routes"].append("jobs"),
-            "route jobs is not open to ['B']",
+            "route jobs is not open to ['A']",
         )
         self.assertRefused(
             lambda p: _principal(p, "client-openclaw-b")["grants"].update(
                 documents=["read", "write"]
             ),
-            "a server B principal may only read",
+            "a server A principal may only read",
         )
 
         def open_jobs(policy):
-            next(r for r in policy["routes"] if r["id"] == "jobs")["from"].append("B")
+            next(r for r in policy["routes"] if r["id"] == "jobs")["from"].append("A")
 
-        self.assertRefused(open_jobs, "jobs and admin stay A-only")
+        self.assertRefused(open_jobs, "jobs and admin stay B-only")
 
     def test_scope_and_manage_widening(self):
         self.assertRefused(
@@ -80,7 +80,7 @@ class AccessPolicyTests(unittest.TestCase):
             lambda p: _principal(p, "wiki-worker")["grants"].update(
                 collection=["manage"]
             ),
-            "only the provisioner on server A may manage",
+            "only the provisioner on server B may manage",
         )
 
     def test_credentials_need_lifetime_rotation_and_revocation(self):
@@ -121,6 +121,17 @@ class AccessPolicyTests(unittest.TestCase):
         self.assertRefused(
             lambda p: p["token_rules"]["qdrant"].update(exp_required=False),
             "Qdrant tokens must carry exp",
+        )
+        # v18 R17-W01: an explicit per-collection access claim, never manage.
+        self.assertRefused(
+            lambda p: p["token_rules"]["qdrant"].update(access_claim_required=False),
+            "Qdrant tokens must carry an explicit access claim",
+        )
+        self.assertRefused(
+            lambda p: p["token_rules"]["qdrant"].update(
+                app_forbidden_grants=["manage"]
+            ),
+            "the app never gets manage, create-collection or alias",
         )
 
     def test_openbao_policy_must_stay_read_only(self):

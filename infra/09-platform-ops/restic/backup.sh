@@ -96,6 +96,7 @@ case "$action" in
         echo /src/state/exports >>"$list"
         echo /src/state/pgbackrest >>"$list"
         echo /src/state/dev-pgbackrest >>"$list"
+        echo /src/state/hermes-attester >>"$list"
         RESTIC_REPOSITORY="$(repo_for state)" restic backup \
             --host hy-home --tag hyhome-state \
             --exclude-file "$SETS_DIR/state-exclude.txt" --exclude-caches \

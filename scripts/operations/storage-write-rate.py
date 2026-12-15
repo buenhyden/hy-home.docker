@@ -29,6 +29,7 @@ def main(argv: list[str]) -> int:
     compare.add_argument("--ssd-device", default="sda")
     compare.add_argument("--smart-used-percent", type=float)
     compare.add_argument("--smart-host-bytes", type=int)
+    compare.add_argument("--rated-tbw-bytes", type=int)
     args = parser.parse_args(argv)
     try:
         if args.command == "collect":
@@ -40,6 +41,7 @@ def main(argv: list[str]) -> int:
             ssd_device=args.ssd_device,
             smart_used_percent=args.smart_used_percent,
             smart_host_bytes=args.smart_host_bytes,
+            rated_tbw_bytes=args.rated_tbw_bytes,
         )
         output = json.dumps(result, indent=2, sort_keys=True, allow_nan=False)
     except (OSError, ValueError) as error:

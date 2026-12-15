@@ -1,6 +1,6 @@
 ---
 title: "Firecrawl Usage Guide"
-version: "1.2.0"
+version: "1.2.1"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
@@ -17,6 +17,7 @@ implementation_services:
   - firecrawl-api
   - firecrawl-egress
   - firecrawl-gate
+  - firecrawl-metrics-proxy
   - firecrawl-nuq-postgres
   - firecrawl-playwright
   - firecrawl-rabbitmq
@@ -86,6 +87,10 @@ Firecrawl은 HOME의 자체 호스팅 웹 수집·검색 서비스다. Crawl4AI�
 - 망: `firecrawl_data_net`, `firecrawl_browser_net`, `firecrawl_egress_net`(10.250.201.0/29)은 모두
   internal이다. 공개 웹으로는 `firecrawl-egress`만 `firecrawl_outbound_net`으로 나가며, DNS도 egress가
   답한다(AAAA 없음). egress는 Crawl4AI egress 코드를 별도 인스턴스로 재사용한다.
+- 지표: `firecrawl-api`는 모든 포트를 모든 주소에 열기 때문에 Prometheus와 망을 공유하지 않는다.
+  `firecrawl-metrics-proxy`가 `firecrawl_data_net`에서 worker 포트 3006(NuQ worker)·3007(prefetch)·
+  3008(reconciler)의 `GET /metrics`만 받아 `firecrawl_metrics_net`(10.250.57.2)에서 Prometheus에 넘기고,
+  다른 메서드·경로·포트는 거부한다(SPEC-0276 TSK-0044).
 - 저장소는 공유 `mng-db`·`mng-valkey`를 쓰지 않는다. NuQ는 고정 PostgreSQL 주 판본과 pg_cron(15초 lock reaper)이
   필요하고 큰 `ALTER SYSTEM`을 실행하며, Firecrawl의 Redis 키는 공통 접두사가 없어 ADR-0062의 접두사
   ACL로 격리할 수 없기 때문이다.

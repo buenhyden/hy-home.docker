@@ -6,8 +6,9 @@ tag kept naming a past release. For every SEC01 ledger row with a build source
 whose Compose tag starts with a version, the Dockerfile ``FROM`` image with the
 same name as the tag's repository sets the expected version; without one, an
 ``ARG <NAME>_VERSION=`` default does (a source build such as Gatus). An
-unversioned tag gains the version as a prefix. Rows with neither source, or a
-build file chosen by a variable, are not covered.
+unversioned tag gains the version as a prefix. A build file chosen as
+``${VAR:-default}`` is read through its default. Rows with neither source, or a
+build file chosen by a variable without a default, are not covered.
 
 A composite tag ``<version>-<component><version>...[-r<n>]`` (the dev-pg
 ``18.7-ts2.32.1-pgbackrest2.60.1-r1`` and mng-pg ``18.7-pgbackrest2.60.1``)
@@ -32,6 +33,8 @@ from pathlib import Path
 LEDGER = "infra/09-platform-ops/security-updates/update-ledger.json"
 TAG_VERSION = re.compile(r"^v?(\d+(?:\.\d+)+)")
 ARG = re.compile(r"^ARG\s+(\w+)=(\S+)", re.M)
+# A build file chosen as ``${VAR:-default}`` is the default unless overridden.
+DEFAULTED = re.compile(r"\$\{\w+:?-([^}$]+)\}")
 DOTTED = r"\d+(?:\.\d+)+"
 COMPOSITE = re.compile(rf"({DOTTED})((?:-[a-z]+{DOTTED})+)(-r\d+)?")
 COMPONENT = re.compile(rf"-([a-z]+)({DOTTED})")
@@ -52,7 +55,7 @@ def expected_image(root, row):
     if not isinstance(image, str) or ":" not in image or not build:
         return None
     build = build if isinstance(build, dict) else {"context": build}
-    dockerfile = build.get("dockerfile", "Dockerfile")
+    dockerfile = DEFAULTED.sub(r"\1", build.get("dockerfile", "Dockerfile"))
     if "$" in dockerfile or "$" in build.get("context", ""):
         return None
     repo, tag = image.rsplit(":", 1)

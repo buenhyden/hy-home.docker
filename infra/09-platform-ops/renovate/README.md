@@ -1,13 +1,13 @@
 ---
 title: "Renovate Implementation"
-version: "1.0.0"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-15"
 ---
 
 # Renovate
@@ -37,7 +37,7 @@ updated: "2026-11-20"
 ##### Purpose
 
 HOME 호스트의 self-hosted 버전 업데이트 작업입니다. 설치된 주간 systemd timer가 기본 실행이고, 온디맨드 실행(rebase·재시도)은 `docker compose -p hy-home-infra --profile dependency-update run --rm --no-deps renovate`입니다. 업데이트 규칙은 `POL-0086`(`docs/05.operations/02.policies/10.platform-and-backup/0086-dependency-version-management.md`)이 소유합니다. 저장소 정책은 renovate.json5이며
-config/config.js가 self-host 명령 allowlist를 소유합니다. renovate_token은
+config/config.js가 self-host 명령 allowlist를 소유합니다. `release-age-policy.json`은 대기 기간(patch·minor·digest 7일, major 14일, 보안 0일, trusted 1~3일)의 기계 정본이며 `renovate.json5`와 `scripts/lib/supply_chain/release_age_gate.py`가 같은 값을 씁니다. renovate_token은
 Docker Secret으로 마운트됩니다. 캐시 볼륨은 일회용이며 게시되는 호스트 포트는
 없습니다.
 
@@ -60,6 +60,7 @@ Lifecycle: **DEV maintenance job**. 운영 통제와 복구는 [documentation in
 renovate/
 ├── config/
 │   └── config.js          # self-host command allowlist
+├── release-age-policy.json  # 대기 기간 정본(POL-0086-R63)
 ├── systemd/
 │   ├── hyhome-renovate.service  # oneshot service unit
 │   └── hyhome-renovate.timer   # weekly schedule trigger

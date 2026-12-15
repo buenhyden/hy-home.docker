@@ -14,7 +14,9 @@ target digests UNKNOWN, review, scan and acceptance fields NOT_RUN, the
 previous values kept in the source_refreshes record. A new or removed service,
 a repository change, a reference without a digest and a build change still stop
 the run. A locally built row is also accepted when its tag moved only to the
-version its Dockerfile base now names (scripts.lib.supply_chain.local_image_tags). Nothing here contacts a registry; digests, signatures and provenance
+version its Dockerfile base now names (scripts.lib.supply_chain.local_image_tags),
+and an untagged build (``UNKNOWN``) when its first tag names that version.
+Nothing here contacts a registry; digests, signatures and provenance
 stay unchecked.
 """
 
@@ -160,6 +162,15 @@ def plan(root, ledger, accept_images=False):
         if image != row["current_declared"]:
             refusal = _image_refusal(row["current_declared"], image)
             if refusal and image == expected_for(root, row, rows.values()):
+                refusal = None
+            # An untagged build's first tag must name its Dockerfile base version.
+            first = {**row, "current_declared": image}
+            if (
+                refusal
+                and row["current_declared"] == "UNKNOWN"
+                and row.get("build_source")
+                and image == expected_for(root, first, rows.values())
+            ):
                 refusal = None
             if not accept_images or refusal:
                 detail = f" ({refusal})" if accept_images else ""

@@ -1,13 +1,13 @@
 ---
 title: "Lakehouse Usage Guide"
-version: "2.0.0"
+version: "2.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0094"
 parent_ids:
@@ -189,6 +189,18 @@ secret은 LAB 전용 `lab_lakehouse_<purpose>`이며 SeaweedFS admin·`lakehouse
 ###### LAB boundary
 <!-- core-payload-level:4 -->
 
+- **분석 LAB 범위.** 분석 기능은 실행 package 일곱 개(Flink, Spark, Trino, Great
+  Expectations, Superset, dbt, JupyterLab)를 LAB entrypoint 네 개(`lakehouse`, `superset`,
+  `dbt`, `jupyterlab`)로 제공한다. `infra/12-analytics/`는 README만 두고 root package가
+  없다. 네 LAB의 `promotion.yaml`은 모두 `kind: undecided`이며 승격된 LAB은 없다. 각 LAB은
+  자체 Compose project(`hy-home-lab-<name>`)라 project와 network 이름은 분리되지만 같은
+  호스트의 장애는 격리하지 않는다.
+- **데이터 품질과 소프트웨어 QA.** Great Expectations는 테이블 데이터 품질을 검사하며,
+  소프트웨어 검증(테스트, 계약, 부하)은 HOME `11-quality`가 소유한다. 두 결과를 서로의
+  증거로 쓰지 않는다.
+- **상태와 정적 검증의 한계.** 처리 엔진도 상태가 있다. Flink 체크포인트와 Superset
+  metadata는 보존 대상이다. 정적 검증(`config --quiet`, 격리 테스트)은 성능, HA, 인증된
+  runtime, 백업 성공을 증명하지 않는다.
 - **Project.** `hy-home-lab-lakehouse` project의 `lab_lakehouse_net` 하나만 사용한다.
   root는 이 파일을 include하지 않고, 모든 서비스는 `hy-home.tier: lab`과
   `traefik.enable: 'false'` label을 가지며 gateway route가 없다. root `lakehouse` profile은

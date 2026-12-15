@@ -667,6 +667,14 @@ def _modules():
     return source_collection, gateway_receipt, private_records
 
 
+def _source_fetcher(deadline):
+    if __package__:
+        from . import source_transport
+    else:
+        import source_transport
+    return lambda url: source_transport.fetch(url, timeout=deadline - time.monotonic())
+
+
 def _cron():
     run = _CTX.current_cron_execution() if _CTX is not None else None
     if run is None:
@@ -694,8 +702,16 @@ def handle_collect_source(args: dict[str, Any], **kwargs) -> str:
         if not _identity(item) or not isinstance(url, str) or not url:
             raise ValueError("invalid_source_request")
         collection, _, _ = _modules()
+        deadline = time.monotonic() + collection.COLLECTION_TIMEOUT
         result = collection.collect(
-            SOURCE_DIR, run.job_id, run.execution_id, scheduled, item, url
+            SOURCE_DIR,
+            run.job_id,
+            run.execution_id,
+            scheduled,
+            item,
+            url,
+            fetcher=_source_fetcher(deadline),
+            deadline=deadline,
         )
         return json.dumps(result, ensure_ascii=False)
     except Exception as error:
@@ -1078,6 +1094,7 @@ def _submit(args: dict[str, Any], seen: dict[str, int] | None = None) -> dict[st
     """Store the report and its outputs first, then try the Gateway submission."""
     if not isinstance(args, dict) or not set(args) <= _SUBMIT_ARGS:
         return {"ok": False, "error": "invalid_submission_fields"}
+    fresh = True
     try:
         report_raw = _read_report(args.get("report_path"))
     except _ReportRefused as error:
@@ -1086,8 +1103,14 @@ def _submit(args: dict[str, Any], seen: dict[str, int] | None = None) -> dict[st
         report_raw = _own_stored_report(args.get("report_path"))
         if report_raw is None:
             return _blocked(str(error))
+        fresh = False
     if seen is not None:
         seen["bytes"] = len(report_raw)
+    if fresh:
+        # ADR-0060 1.1.0 (plugin 0.4.7): a newly finalized report has CRLF turned
+        # into LF before it is stored, hashed and sent; a lone CR stays. A stored
+        # copy is never rewritten, so an older CRLF copy still compares as stored.
+        report_raw = report_raw.replace(b"\r\n", b"\n")
     try:
         report = report_raw.decode("utf-8")
     except UnicodeDecodeError:

@@ -1,13 +1,13 @@
 ---
 title: "Scripts Agent Guide"
-version: "1.0.1"
+version: "1.1.0"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Scripts Agent Guide
   layer: agent
-updated: "2026-12-01"
+updated: "2026-12-13"
 ---
 
 # Scripts Agent Guide
@@ -77,11 +77,14 @@ canonical governance or a Stage contract.
   [`style-validation`](../.agents/skills/style-validation/SKILL.md),
   [`test-authoring`](../.agents/skills/test-authoring/SKILL.md).
 - Hook rule: [`warn-pre-commit-manual`](../.agents/governance/hooks/hookify.warn-pre-commit-manual.md).
-- Native hooks: `.claude/hooks/` and `.codex/hooks.json` call
+- Native hooks: `.claude/hooks/`, `.codex/hooks.json` and the generated
+  `.agents/hooks.json` (Antigravity, through
+  `scripts/lib/hooks/antigravity_hook.py`) call
   `scripts/hooks/agent-event-hook.sh`, which calls
   `scripts/hooks/post-tool-validate.sh` for post-edit validation.
 - Provider loading: [Claude adapter](../.claude/provider.md),
-  [Codex adapter](../.codex/provider.md).
+  [Codex adapter](../.codex/provider.md),
+  [Antigravity adapter](../.agents/providers/antigravity/provider.md).
 
 ##### Execution
 
@@ -120,7 +123,8 @@ has not granted, or when a required check fails.
 - An all-files run follows the
   [execution boundary](../docs/00.workspace/04.quality/validation-routing.md#execution-boundary)
   and its `scripts/validation/run-agent-precommit-all-files.sh` route.
-- Generated provider surfaces under `.claude/` and `.codex/`, and each folder
+- Generated provider surfaces under `.claude/` and `.codex/`, the Antigravity
+  native outputs the Provider Registry lists under `.agents/`, and each folder
   `CLAUDE.md` import shim beside a folder `AGENTS.md`, come from
   `scripts/operations/provider_surface_renderer.py`; re-render them, never
   hand-edit them.

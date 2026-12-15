@@ -1,0 +1,184 @@
+{
+  "id": "GeneralMailSend1",
+  "name": "General Mail: Send",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "name": "Every 10 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "every-10-minutes"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT request_id::text AS request_id, to_address, from_address, subject, body_text,\n       attempts, $1::bigint::text AS generation\nFROM general_mail.claim($1::bigint);",
+        "options": {
+          "queryReplacement": "={{ $execution.id }}"
+        }
+      },
+      "name": "Claim Request",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        200,
+        0
+      ],
+      "id": "claim-request"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Postgres answers an empty claim with a status item; only a claimed request\n// with one address goes on to the SMTP node.\nconst UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;\nreturn $input.all().filter((i) => UUID.test(i.json.request_id ?? '') && typeof i.json.to_address === 'string'\n  && !/[,;\\s]/.test(i.json.to_address));\n"
+      },
+      "name": "Claimed Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        0
+      ],
+      "id": "claimed-request"
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.from_address }}",
+        "toEmail": "={{ $json.to_address }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.body_text }}",
+        "options": {
+          "appendAttribution": false,
+          "allowUnauthorizedCerts": false
+        }
+      },
+      "name": "Send Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        600,
+        0
+      ],
+      "id": "send-email",
+      "onError": "continueErrorOutput",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// accepted with a receipt -> sent. A failure the SMTP client reports before the\n// server took the message (connect, DNS, TLS, greeting, a 4xx) is definite:\n// deferred, failed on the third attempt. A 5xx or a refused login is final.\n// Anything else, above all a timeout or a dropped connection after DATA, is\n// unknown: never resent automatically and never handed to Telegram.\nconst m = $('Claimed Request').last().json;\nconst reply = (e) => Number((e.match(/(?:^|:\\s+)([2-5]\\d\\d)(?=[\\s-])/) ?? [])[1] ?? 0);\nreturn $input.all().map((item) => {\n  const r = item.json;\n  const e = typeof r.error === 'string' ? r.error : typeof r.error?.message === 'string' ? r.error.message : '';\n  const receipt = typeof r.messageId === 'string' ? r.messageId.replace(/,/g, '').slice(0, 998) : '';\n  let state;\n  let reason = '';\n  if (!e && Array.isArray(r.accepted) && r.accepted.length === 1 && (r.rejected ?? []).length === 0) {\n    [state, reason] = receipt ? ['sent', ''] : ['unknown', 'smtp_no_receipt'];\n  } else if (/ETIMEDOUT|timeout/i.test(e)) {\n    [state, reason] = ['unknown', 'smtp_unknown'];\n  } else if (reply(e) >= 500 || /EAUTH|Invalid login/i.test(e)) {\n    [state, reason] = ['failed', 'smtp_5xx'];\n  } else if (reply(e) >= 400 || /ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|Greeting never received|certificate|self[- ]signed/i.test(e)) {\n    [state, reason] = [m.attempts >= 3 ? 'failed' : 'deferred', 'smtp_definite'];\n  } else {\n    [state, reason] = ['unknown', 'smtp_unknown'];\n  }\n  return { json: { request_id: m.request_id, generation: m.generation, state, reason, receipt: state === 'sent' ? receipt : '' } };\n});\n"
+      },
+      "name": "Classify Send",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "classify-send"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT request_id::text AS request_id, state\nFROM general_mail.record($1::uuid, $2::bigint, $3, $4,\n  CASE WHEN $5 <> '' THEN 'smtp:' || encode(sha256(convert_to($5, 'UTF8')), 'hex') END, NULL);",
+        "options": {
+          "queryReplacement": "={{ $json.request_id }},{{ $json.generation }},{{ $json.state }},{{ $json.reason }},{{ $json.receipt }}"
+        }
+      },
+      "name": "Record Result",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1000,
+        0
+      ],
+      "id": "record-result"
+    }
+  ],
+  "connections": {
+    "Every 10 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Claim Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Request": {
+      "main": [
+        [
+          {
+            "node": "Claimed Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claimed Request": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email": {
+      "main": [
+        [
+          {
+            "node": "Classify Send",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Send": {
+      "main": [
+        [
+          {
+            "node": "Record Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 300,
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

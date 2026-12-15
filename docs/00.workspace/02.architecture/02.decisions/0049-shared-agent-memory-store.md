@@ -1,13 +1,13 @@
 ---
 title: "Shared Agent Memory Store"
-version: "2.1.0"
+version: "2.2.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "architecture"
 artifact_id: "ADR-0049"
 parent_ids:
@@ -41,12 +41,13 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Problem and Drivers
 
-Claude Code and Codex each keep native memory in their own home directory.
-What one provider learns about this repository never reaches the other, and
+Each supported provider (Claude Code, Codex and Antigravity) keeps native
+memory in its own home directory. What one provider learns about this
+repository never reaches another, and
 Claude's native memory sat outside the repository's hook rules through a
 special exemption. ADR-0032 decided that no memory and no `.codex/config.toml`
 are created for formal symmetry. The prompt v9 request (findings F24, F27 and
-F36) asks for one memory both providers share, which is a working need rather
+F36) asks for one memory every provider shares, which is a working need rather
 than symmetry.
 
 One store for every worktree and provider. No silent lost update. No claim of
@@ -63,7 +64,7 @@ a second owner of Task state or governance rules.
 
 ##### Decision Scope
 
-This decision covers the memory store shared by Claude Code and Codex for this repository and all of its worktrees. Memory is context only and never becomes a second owner of Task state or governance rules.
+This decision covers the memory store shared by the supported providers (Claude Code, Codex and Antigravity) for this repository and all of its worktrees, and its boundary to temporary request work and to any Wiki database. Memory is context only and never becomes a second owner of Task state or governance rules.
 
 #### Options
 
@@ -83,7 +84,7 @@ This decision covers the memory store shared by Claude Code and Codex for this r
 | A store per worktree | The ADR records no benefit for this option. | A removed worktree loses its memory. | Rejected; a removed worktree loses its memory. |
 | WAL with a single-writer rule | The ADR records no benefit for this option. | Nothing enforces one writer, and two providers writing is the purpose. | Rejected; nothing enforces one writer, and two providers writing is the purpose. |
 | A remote database | The ADR records no benefit for this option. | It adds a service for a local, small store. | Rejected; it adds a service for a local, small store. |
-| One shared SQLite store `.workspace-memory/memory.sqlite3` written only through `scripts/operations/agent_memory.py`, with native provider memory off (chosen) | Both providers read and write the same records through one CLI, and a removed worktree keeps them. | The store is not in Git, so its backup is a runbook step and Restic coverage is deferred; native memory written before this decision stops loading unless copied into the store. | Chosen; it gives one store for every worktree and provider with no silent lost update, using a rollback journal because the host's SQLite lacks the WAL-reset fix. |
+| One shared SQLite store `.workspace-memory/memory.sqlite3` written only through `scripts/operations/agent_memory.py`, with native provider memory off (chosen) | Every provider reads and writes the same records through one CLI, and a removed worktree keeps them. | The store is not in Git, so its backup is a runbook step and Restic coverage is deferred; native memory written before this decision stops loading unless copied into the store. | Chosen; it gives one store for every worktree and provider with no silent lost update, using a rollback journal because the host's SQLite lacks the WAL-reset fix. |
 
 Each rejected option is rejected for the reason stated in its entry above: separate native memories keep knowledge split by provider, a per-worktree store loses memory with a removed worktree, WAL with a single-writer rule has no enforced writer, and a remote database adds a service for a local, small store.
 
@@ -91,22 +92,38 @@ Each rejected option is rejected for the reason stated in its entry above: separ
 
 ##### Chosen Option
 
-1. Claude and Codex share one SQLite store,
+1. The supported providers share one SQLite store,
    `.workspace-memory/memory.sqlite3` in the main checkout. Git ignores it,
    and every linked worktree reaches it through the Git common directory.
-2. Native provider memory is off: `autoMemoryEnabled` is `false` in
-   `.claude/settings.json`, and `.codex/config.toml` turns Codex memory
-   generation and use off. Native memory files are not deleted.
+   Antigravity consumes it through the same CLI once its native surface is
+   adopted; Codex stays configured while its native observations are deferred.
+2. Native provider memory is off where the provider exposes a control:
+   `autoMemoryEnabled` is `false` in `.claude/settings.json`, and
+   `.codex/config.toml` turns Codex memory generation and use off.
+   Antigravity's control is recorded by its authored adapter when adopted.
+   Native memory files are not deleted.
 3. `scripts/operations/agent_memory.py` is the only sanctioned writer. Every
    update names the revision it expects, and a stale one changes nothing.
    Edit tools are refused on the store; shell access is a rule, not a guard.
-4. The store uses a rollback journal, not WAL, because the host's SQLite
-   lacks the WAL-reset fix.
+4. The store uses a rollback journal (`journal_mode = DELETE`, set in
+   `agent_memory.py`), not WAL, because the host's SQLite lacks the WAL-reset
+   fix. A change of journal mode needs evidence from the current library and its
+   verification, not this record.
 5. Limits are logical, enforced by the CLI, and never presented as a quota.
 6. A memory record is context only. What a record may not hold is stated
    once, in `environment-constraints.md` section 5.
 7. The operating contract (capacity, lookup, baselines and deletion) is in
    [shared memory maintenance](../../06.maintenance/shared-memory.md).
+8. Memory is not a handoff channel. When work for the same request continues
+   on another branch or worktree, the controller re-briefs from the current
+   Task and the trusted request, not from memory records.
+9. Roots stay separate: `.workspace-memory/` holds only the store,
+   `.workspace/<request-id>/` holds temporary request work, and `.worktrees/`
+   holds branch checkouts.
+10. The store is not a Wiki database. A Wiki product database has its own
+    purpose (published knowledge for readers), mount and permissions; the store
+    is not mounted into it, and neither grants write access to the other. This
+    decision creates no Wiki database platform.
 
 ##### Authority and Effect
 
@@ -123,12 +140,18 @@ extra common directories, stays in force.
 
 ##### Impacts
 
-Both providers read and write the same records through one CLI, and a removed
-worktree keeps them. The store is not in Git and is excluded from backups.
+Every supported provider reads and writes the same records through one CLI,
+and a removed worktree keeps them. The store is not in Git and is excluded from
+backups; the remote copies of the earlier memory export are removed before P17.
 Native memory written before this decision stops
 loading unless it is copied into the store.
 
 ##### Follow-up
+
+On 2026-12-13, at the owner's direction, the record was amended in place for
+the three supported providers, the same-request re-briefing boundary, the
+separate request, memory and worktree roots, the Wiki database boundary and the
+current journal-mode evidence.
 
 On 2026-11-18 the owner, @buenhyden, directed that the store be excluded from
 backups and its backup code removed; the Impacts sentence on backups is

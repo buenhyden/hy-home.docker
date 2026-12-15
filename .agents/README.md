@@ -1,13 +1,13 @@
 ---
 title: "AI Agent Governance"
-version: "2.1.0"
+version: "2.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "agent-governance"
 ---
 
@@ -41,8 +41,12 @@ layer: "agent-governance"
 <!-- core-payload-level:4 -->
 
 `.agents/`는 공유 agent governance, role, 재사용 가능한 절차를 위한 저장소 소유의
-canonical home입니다. Claude와 Codex는 native adapter를 통해 이 source를
-소비합니다. canonical home은 authored content이며 renderer output이 아닙니다.
+canonical home입니다. Claude, Codex, Antigravity는 native adapter를 통해 이
+source를 소비합니다. canonical home은 authored content이며 renderer output이
+아닙니다. 예외는 Antigravity가 `.agents/`에서 직접 찾는 native 파일뿐입니다.
+`hooks.json`, `rules/antigravity-workspace.md`, `agents/*.md`는 Provider
+Registry가 등록한 생성물이며 정본이 아닙니다. `providers/antigravity/provider.md`는
+authored adapter이며 Antigravity가 자동 탐색하지 않습니다.
 
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
@@ -78,8 +82,9 @@ canonical home입니다. Claude와 Codex는 native adapter를 통해 이 source�
   평가 계약에서 수행합니다. 자동 로드되지 않으며 quality policy가 필수 QA를 소유합니다.
 - `governance/providers/registry.yaml`은 provider identity, model/permission
   translation, projection route, hook fact를 소유합니다.
-- [Claude](../.claude/provider.md)와 [Codex](../.codex/provider.md)는 각자의
-  native loading과 syntax 차이를 소유합니다. 이들의 생성된 README는 output입니다.
+- [Claude](../.claude/provider.md), [Codex](../.codex/provider.md),
+  [Antigravity](providers/antigravity/provider.md)는 각자의 native loading과
+  syntax 차이를 소유합니다. 이들의 생성된 README와 native 파일은 output입니다.
 
 ##### Excluded Responsibilities
 

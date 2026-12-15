@@ -2742,6 +2742,76 @@ class AgentGovernanceStructuralBoundaryTests(unittest.TestCase):
                     )
                 self.assertEqual({expected}, {finding.code for finding in findings})
 
+    def test_skill_naming_a_missing_repository_script_fails(self) -> None:
+        from scripts.lib.agent_governance import agent_governance_contract as agc
+
+        source_path = pathlib.PurePosixPath(".agents/skills/demo-skill/SKILL.md")
+        body = (
+            "---\nname: demo-skill\n---\n\nRun `scripts/operations/present.py claim`.\n"
+        )
+
+        def skill(text: str):
+            return agc.SkillRecord(
+                skill_id="demo-skill",
+                scope="agentic",
+                owner_agent="qa-engineer",
+                description="demo",
+                source_path=source_path,
+                source_text=text,
+            )
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "scripts/operations").mkdir(parents=True)
+            (root / "scripts/operations/present.py").write_text("", encoding="utf-8")
+            self.assertEqual(
+                [], agc.validate_skill_script_references(root, (skill(body),))
+            )
+            for missing in (
+                "`scripts/operations/absent.py run`",
+                "scripts/operations/absent.py",
+            ):
+                with self.subTest(missing=missing):
+                    findings = agc.validate_skill_script_references(
+                        root, (skill(f"{body}Then {missing}.\n"),)
+                    )
+                    self.assertEqual(
+                        [
+                            (
+                                "AGC-SKILL-REFERENCE-MISSING",
+                                "path=scripts/operations/absent.py",
+                            )
+                        ],
+                        [(item.code, item.message) for item in findings],
+                    )
+
+    def test_extended_skills_route_their_near_miss_to_the_owning_skill(self) -> None:
+        # Antigravity selects a skill by its description alone, so each skill
+        # extended for package 6.1.0 names what it must not take, and its
+        # When Not to Use section links the skill that owns the near miss.
+        near_miss = {
+            "execution-plan-agent": "task-breakdown-agent",
+            "infra-validate": "style-validation",
+            "docker-compose-patterns": "compose-stack-agent",
+            "compose-stack-agent": "docker-compose-patterns",
+            "ops-runbook-agent": None,
+            "stateful-recovery-contract-review": "ops-runbook-agent",
+            "knowledge-map-agent": None,
+            "workspace-audit-revalidation": None,
+        }
+        for skill, owner in near_miss.items():
+            with self.subTest(skill=skill):
+                text = (ROOT / ".agents/skills" / skill / "SKILL.md").read_text()
+                description = yaml.safe_load(text.split("---\n")[1])["description"]
+                self.assertIn("Do NOT", description)
+                exclusion = text.split("### When Not to Use", 1)[1].split("\n## ", 1)[0]
+                self.assertNotIn("None: this skill states no exclusion", exclusion)
+                if owner:
+                    self.assertIn(f"](../{owner}/SKILL.md)", exclusion)
+                    self.assertTrue(
+                        (ROOT / ".agents/skills" / owner / "SKILL.md").is_file()
+                    )
+
     def test_unknown_registry_provider_and_wrong_native_binding_still_fail(
         self,
     ) -> None:
@@ -3871,7 +3941,11 @@ class HookOutputAndMainPushTests(unittest.TestCase):
             "claude": json.loads((ROOT / ".claude/settings.json").read_text())["hooks"],
             "codex": json.loads((ROOT / ".codex/hooks.json").read_text())["hooks"],
         }
+        # `.agents/hooks.json` is rendered from the registry; parity is the
+        # renderer check, and its shape is tested beside the renderer.
         for provider, contracts in registry.items():
+            if provider == "antigravity":
+                continue
             self.assertEqual(set(contracts), set(natives[provider]), provider)
             for event, binding in contracts.items():
                 with self.subTest(provider=provider, event=event):
@@ -3923,6 +3997,132 @@ class HookOutputAndMainPushTests(unittest.TestCase):
             any(".env.example" in rule for rule in permissions["deny"]),
             "the tracked .env.example stays readable",
         )
+
+
+class AntigravityProviderRegistryTests(unittest.TestCase):
+    """Antigravity is the third runtime provider; Gemini CLI forms are not."""
+
+    def setUp(self) -> None:
+        from scripts.lib.agent_governance import agent_governance_contract as agc
+
+        self.agc = agc
+        self.registry = yaml.safe_load(
+            (ROOT / ".agents/governance/providers/registry.yaml").read_text()
+        )
+
+    def validate(self, registry: dict) -> object:
+        return self.agc._validate_registry(ROOT, registry)
+
+    def test_registry_lists_three_providers(self) -> None:
+        records = self.validate(self.registry)
+        self.assertEqual(
+            ("claude", "codex", "antigravity"),
+            tuple(item.provider_id for item in records),
+        )
+
+    def test_gemini_cli_forms_are_rejected_as_antigravity_input(self) -> None:
+        cases = {
+            "provider id": ("provider_id", "gemini"),
+            "settings path": ("native_config_path", ".gemini/settings.json"),
+            "agent path": ("native_agent_pattern", ".gemini/agents/{agent_id}.md"),
+        }
+        for name, (key, value) in cases.items():
+            registry = yaml.safe_load(yaml.safe_dump(self.registry))
+            registry["providers"][2][key] = value
+            with self.subTest(name), self.assertRaises(self.agc.ContractLoadError):
+                self.validate(registry)
+
+    def test_a_model_name_never_becomes_a_runtime_provider(self) -> None:
+        for provider in ("gemini", "antigravity"):
+            registry = yaml.safe_load(yaml.safe_dump(self.registry))
+            registry["models"]["gpt-5.6-terra"]["provider"] = provider
+            with self.subTest(provider), self.assertRaises(self.agc.ContractLoadError):
+                self.validate(registry)
+
+    def test_native_outputs_and_tool_names_are_exact(self) -> None:
+        for key, value in (
+            ("native_outputs", self.registry["native_outputs"][:1]),
+            ("native_tool_names", {"antigravity": {"Read": "view_file"}}),
+        ):
+            registry = yaml.safe_load(yaml.safe_dump(self.registry))
+            registry[key] = value
+            with self.subTest(key), self.assertRaises(self.agc.ContractLoadError):
+                self.validate(registry)
+
+    def test_hook_command_must_route_through_the_shared_dispatcher(self) -> None:
+        registry = yaml.safe_load(yaml.safe_dump(self.registry))
+        binding = registry["hook_contracts"]["antigravity"]["PreToolUse"]
+        binding["command"] = binding["command"].replace("antigravity", "codex", 1)
+        with self.assertRaises(self.agc.ContractLoadError):
+            self.validate(registry)
+
+    def test_rendered_hooks_json_registers_only_implemented_events(self) -> None:
+        hooks = json.loads((ROOT / ".agents/hooks.json").read_text())
+        (events,) = hooks.values()
+        self.assertEqual(
+            {"SessionStart", "PreToolUse", "PostToolUse", "Stop"}, set(events)
+        )
+        self.assertNotIn("PostInvocation", events)
+        self.assertNotIn("PreInvocation", events)
+        self.assertNotIn("permissionOverrides", json.dumps(hooks))
+        rule = (ROOT / ".agents/rules/antigravity-workspace.md").read_text()
+        self.assertTrue(rule.startswith("---\ntrigger: always_on\n"))
+        self.assertIn("`scripts/AGENTS.md`", rule)
+
+    def test_read_only_role_never_carries_a_write_or_command_tool(self) -> None:
+        from dataclasses import replace
+
+        role = next(
+            item
+            for item in self.agc.load_agent_governance(ROOT).roles
+            if item.permission_profile == "read-only"
+        )
+        self.assertEqual([], self.agc.validate_antigravity_agent_tools(ROOT, (role,)))
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / ".agents/agents").mkdir(parents=True)
+            projection = root / f".agents/agents/{role.agent_id}.md"
+            for tools, expected in (
+                ('- "read_file"', []),
+                ('- "read_file"\n- "run_command"', ["AGC-ANTIGRAVITY-PERMISSION"]),
+                ('- "edit_file"', ["AGC-ANTIGRAVITY-PERMISSION"]),
+                ("", ["AGC-ANTIGRAVITY-PERMISSION"]),
+            ):
+                projection.write_text(f"---\nname: x\ntools:\n{tools}\n---\n\nbody\n")
+                with self.subTest(tools=tools):
+                    self.assertEqual(
+                        expected,
+                        [
+                            item.code
+                            for item in self.agc.validate_antigravity_agent_tools(
+                                root, (role,)
+                            )
+                        ],
+                    )
+            writer = replace(role, permission_profile="workspace-write")
+            projection.write_text('---\ntools:\n- "run_command"\n---\n')
+            self.assertEqual(
+                [], self.agc.validate_antigravity_agent_tools(root, (writer,))
+            )
+
+    def test_generated_native_markdown_stays_out_of_the_document_inventory(
+        self,
+    ) -> None:
+        # Native frontmatter (`trigger`, `tools`) is not a document profile.
+        from scripts.operations import provider_surface_renderer as renderer
+
+        excluded = set(
+            json.loads((ROOT / "docs/99.templates/registry.json").read_text())[
+                "common"
+            ]["inventory_excludes"]
+        )
+        native = {
+            item.path.as_posix()
+            for item in renderer.render_all(ROOT)
+            if item.provider == "antigravity" and item.path.suffix == ".md"
+        }
+        self.assertTrue(native)
+        self.assertLessEqual(native, excluded)
 
 
 if __name__ == "__main__":

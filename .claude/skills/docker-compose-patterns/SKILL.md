@@ -1,6 +1,6 @@
 ---
 name: "docker-compose-patterns"
-description: "Use when workload requirements need a Compose-native topology and configuration pattern consistent with repository constraints."
+description: "Use when workload requirements need a Compose-native topology and configuration pattern consistent with repository constraints. Do NOT use it to start every service at once or to design a service the owner has not selected, such as the Docker Wiki."
 disable-model-invocation: true
 ---
 

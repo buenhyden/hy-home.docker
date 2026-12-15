@@ -38,6 +38,9 @@ LAB_ENDPOINTS = {
     "LAB_OPEN_WEBUI_CA_FILE": "/nonexistent/lab-ca/rootCA.pem",
     "LAB_TERRAKUBE_DEFAULT_URL": "lab.invalid",
     "LAB_TERRAKUBE_CA_FILE": "/nonexistent/lab-ca/rootCA.pem",
+    "LAB_STORYBOOK_MCP_HOST": "storybook-mcp.lab.invalid",
+    "LAB_STORYBOOK_MCP_ISSUER": "https://lab.invalid/realms/lab",
+    "LAB_STORYBOOK_CA_FILE": "/nonexistent/lab-ca/rootCA.pem",
 }
 
 
@@ -90,7 +93,7 @@ class RenderedModels(unittest.TestCase):
 
 class RootClosureTests(RenderedModels):
     def test_wildcard_root_render_selects_no_lab_service(self) -> None:
-        self.assertEqual(17, len(self.labs))
+        self.assertEqual(18, len(self.labs))
         root_services = set(self.root["services"])
         for name, lab in self.labs.items():
             with self.subTest(lab=name):

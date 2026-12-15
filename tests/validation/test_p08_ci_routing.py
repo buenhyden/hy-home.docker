@@ -26,7 +26,6 @@ COMPOSE_REGRESSIONS = (
     "tests.validation.test_dev_valkey_acl",
     "tests.validation.test_mng_valkey_acl",
     "tests.validation.test_storybook_image",
-    "tests.validation.test_workflow_version_bundle",
 )
 
 
@@ -54,10 +53,12 @@ class P08RoutingTests(unittest.TestCase):
                 self.assertIn("leaf.repository-integrity-regressions", roots)
 
     def test_storybook_lock_selects_clean_install_and_frontend_contracts(self):
-        changed = ("projects/storybook/nextjs/package-lock.json",)
+        changed = ("labs/storybook/nextjs/package-lock.json",)
         suites = select_public_suites(self.public, "changed", changed)
         roots = public_root_gate_ids(self.public, suites, changed_paths=changed)
-        self.assertEqual(("repository-integrity",), suites)
+        # Under labs/ the LAB and document suites run too (TSK-0054).
+        self.assertIn("repository-integrity", suites)
+        self.assertIn("operations", suites)
         for gate_id in (
             "ci.dependency-vulnerability-audit",
             "ci.frontend-quality",
@@ -80,11 +81,17 @@ class P08RoutingTests(unittest.TestCase):
         # not repeat it (the full profile reaches each module exactly once).
         module = "tests.lib.supply_chain.test_update_gates"
         fixture_argv = self.nodes["leaf.supply-chain-fixture-policy"]["argv"]
-        compose_argv = self.nodes["leaf.compose-baseline-regressions"]["argv"]
+        # A08: it now runs in the image pin leaf the same Compose route reaches.
+        pin_argv = self.nodes["leaf.image-pin-regressions"]["argv"]
         self.assertEqual(0, fixture_argv.count(module))
-        self.assertEqual(1, compose_argv.count(module))
-        boundary = compose_argv.index("--optional-runtime-skips")
-        self.assertIn(module, compose_argv[:boundary])
+        self.assertEqual(1, pin_argv.count(module))
+        # The n8n ledger and build-input binding check rides with it.
+        required = pin_argv[: pin_argv.index("--optional-runtime-skips")]
+        self.assertIn("tests.validation.test_workflow_version_bundle", required)
+        self.assertIn(
+            "leaf.image-pin-regressions",
+            self.nodes["local.template-security-baseline"]["children"],
+        )
 
     def test_compatibility_regressions_remain_required(self):
         argv = self.nodes["leaf.compose-baseline-regressions"]["argv"]

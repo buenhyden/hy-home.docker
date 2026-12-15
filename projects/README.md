@@ -1,13 +1,13 @@
 ---
 title: "Projects Surface"
-version: "2.0.0"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-10"
 created: "2026-01-12"
 ---
 
@@ -49,7 +49,7 @@ created: "2026-01-12"
 ###### Project Role
 <!-- core-payload-level:4 -->
 
-`projects/`는 `hy-home.docker` 인프라 위에서 함께 관리되는 보조 프로젝트를 둡니다. 현재 parent repo가 직접 관리하는 주요 하위 프로젝트는 [`storybook/`](storybook/README.md)이며, Storybook 기반 디자인 시스템 템플릿과 Next.js 예제를 포함합니다.
+`projects/`는 `hy-home.docker` 인프라 위에서 함께 관리되는 보조 프로젝트를 둡니다. 현재 parent repo가 직접 관리하는 하위 프로젝트는 [`crawl4ai/`](crawl4ai/README.md)입니다. Storybook 디자인 시스템 작업공간은 2026-12-10 [Storybook LAB](../labs/storybook/README.md)으로 옮겼습니다.
 
 이 경로는 인프라 계층(`infra/`)이나 공식 stage 문서(`docs/`)가 아니라, 로컬 개발과 검증을 위한 프로젝트 작업면입니다. 하위 프로젝트가 별도 gitlink 또는 외부 소스인 경우 parent repo README 최신화 범위와 분리해서 다룹니다.
 
@@ -57,7 +57,6 @@ created: "2026-01-12"
 <!-- core-payload-level:4 -->
 
 - parent repo가 직접 추적하는 보조 프로젝트 README와 진입점
-- Storybook/Next.js 같은 예제 또는 디자인 시스템 작업 공간
 - 하위 프로젝트와 루트 인프라/문서 체계 사이의 연결 설명
 
 ###### Out of Scope
@@ -87,21 +86,21 @@ created: "2026-01-12"
 
 | Path | Purpose |
 | --- | --- |
-| [storybook/](storybook/README.md) | Storybook 기반 디자인 시스템 및 Next.js 예제 작업 공간 |
+| [crawl4ai/](crawl4ai/README.md) | Crawl4AI 수집 adapter와 source 예시 |
 
 ###### Directories
 <!-- core-payload-level:4 -->
 
 ```text
 projects/
-├── storybook/  # Storybook 기반 디자인 시스템 및 Next.js 예제 작업 공간
+├── crawl4ai/   # Crawl4AI 수집 adapter와 source 예시
 └── README.md   # This file
 ```
 
 ###### Canonical Entry Points
 <!-- core-payload-level:4 -->
 
-하위 프로젝트의 진입점은 [`storybook/README.md`](storybook/README.md)입니다.
+하위 프로젝트의 진입점은 [`crawl4ai/README.md`](crawl4ai/README.md)입니다.
 
 ##### Owners
 
@@ -118,7 +117,7 @@ projects/
 - [Root README](../README.md)
 - [Docs hub](../docs/README.md)
 - README template (`docs/99.templates/02.templates/93.common/readme-repository.template.md`)
-- [Storybook project](storybook/README.md)
+- [Storybook LAB](../labs/storybook/README.md)
 
 ## 적용과 확인
 

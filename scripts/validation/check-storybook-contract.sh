@@ -27,8 +27,8 @@ from scripts.lib.gate.github_workflow_contract import (
 )
 
 failures: list[str] = []
-package_path = pathlib.Path("projects/storybook/nextjs/package.json")
-vitest_config_path = pathlib.Path("projects/storybook/nextjs/vitest.config.ts")
+package_path = pathlib.Path("labs/storybook/nextjs/package.json")
+vitest_config_path = pathlib.Path("labs/storybook/nextjs/vitest.config.ts")
 
 if not package_path.is_file():
     failures.append(f"missing package file: {package_path}")
@@ -50,7 +50,7 @@ else:
     if data.get("devDependencies", {}).get("@storybook/mcp") != data.get("devDependencies", {}).get("storybook"):
         failures.append(f"{package_path}: MCP package must match Storybook version")
 
-ui_path = pathlib.Path("projects/storybook/nextjs/packages/ui/package.json")
+ui_path = pathlib.Path("labs/storybook/nextjs/packages/ui/package.json")
 if not ui_path.is_file():
     failures.append(f"missing UI package: {ui_path}")
 else:
@@ -60,7 +60,7 @@ else:
     if set(ui.get("exports", {})) != {".", "./styles.css"}:
         failures.append(f"{ui_path}: only code and CSS entry points may be exported")
 
-main_path = pathlib.Path("projects/storybook/nextjs/.storybook/main.ts")
+main_path = pathlib.Path("labs/storybook/nextjs/.storybook/main.ts")
 if not re.search(r"[\"\']?componentsManifest[\"\']?\s*:\s*true", main_path.read_text()):
     failures.append(f"{main_path}: built manifests must be enabled")
 
@@ -69,12 +69,12 @@ if not re.search(r"[\"\']?componentsManifest[\"\']?\s*:\s*true", main_path.read_
 # the declarations, not the retired inline literals.
 contract_path = pathlib.Path(".github/workflow-contract.yml")
 required_gate_argv = {
-    "leaf.frontend-lint": ["run-npm", "run", "lint", "--prefix", "projects/storybook/nextjs"],
-    "leaf.frontend-typecheck": ["run-npm", "run", "typecheck", "--prefix", "projects/storybook/nextjs"],
-    "leaf.frontend-build": ["run-npm", "run", "build", "--prefix", "projects/storybook/nextjs"],
-    "leaf.frontend-quality": ["run-npm", "run", "build-storybook", "--prefix", "projects/storybook/nextjs"],
-    "leaf.storybook-coverage": ["run-npm", "run", "coverage", "--prefix", "projects/storybook/nextjs"],
-    "setup.frontend-node-dependencies": ["run-npm", "ci", "--prefix", "projects/storybook/nextjs"],
+    "leaf.frontend-lint": ["run-npm", "run", "lint", "--prefix", "labs/storybook/nextjs"],
+    "leaf.frontend-typecheck": ["run-npm", "run", "typecheck", "--prefix", "labs/storybook/nextjs"],
+    "leaf.frontend-build": ["run-npm", "run", "build", "--prefix", "labs/storybook/nextjs"],
+    "leaf.frontend-quality": ["run-npm", "run", "build-storybook", "--prefix", "labs/storybook/nextjs"],
+    "leaf.storybook-coverage": ["run-npm", "run", "coverage", "--prefix", "labs/storybook/nextjs"],
+    "setup.frontend-node-dependencies": ["run-npm", "ci", "--prefix", "labs/storybook/nextjs"],
 }
 
 try:

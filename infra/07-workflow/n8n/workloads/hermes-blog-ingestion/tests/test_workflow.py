@@ -276,6 +276,26 @@ class WorkflowSourceTests(unittest.TestCase):
         result = self.run_code("Screen Ingestion", {"body": bad})
         self.assertEqual(json.loads(result.stdout), [{"json": {"valid": False}}])
 
+    def test_success_rejects_malformed_report_id(self):
+        for report_id in ("-" * 36, "123456781-234-1234-1234-123456789abc"):
+            receipt = {
+                "id": report_id,
+                "persisted": True,
+                "duplicate": False,
+                "status": "received",
+                "candidate_count": 2,
+                "status_url": "/v1/ingestions/" + report_id,
+            }
+            result = self.run_code(
+                "Validate Gateway Response",
+                {
+                    "statusCode": 201,
+                    "body": receipt,
+                    "headers": {"content-type": "application/json"},
+                },
+            )
+            self.assertNotEqual(result.returncode, 0)
+
     def test_success_requires_json_content_type(self):
         receipt = {
             "id": "12345678-1234-1234-1234-123456789abc",

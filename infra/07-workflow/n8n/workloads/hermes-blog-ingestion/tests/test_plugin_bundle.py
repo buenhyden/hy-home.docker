@@ -21,6 +21,7 @@ PLUGIN_FILES = (
     "operator_file.py",
     "plugin.yaml",
     "report_file.py",
+    "source_transport.py",
     "tools.py",
     "webhook_transport.py",
     "winproc.py",
@@ -103,6 +104,16 @@ class PluginBundleTests(unittest.TestCase):
         )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("source_collection", result.stderr)
+
+    def test_flat_bundle_supervisor_starts_isolated_child(self):
+        copy_bundle(self.root / "with-hyphen")
+        result = self.run_isolated(
+            f"import sys; sys.path.insert(0, {str(self.root / 'with-hyphen')!r}); "
+            "import json; import research_report.source_transport as t; "
+            "v=json.loads(t._run('https://127.0.0.1/')); print(v['reason'])"
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(result.stdout.strip(), {"address", "dns"})
 
     def test_update_script_allowlists_exact_bundle(self):
         source = UPDATE.read_text()

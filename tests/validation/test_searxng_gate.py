@@ -340,15 +340,40 @@ class GateTests(unittest.TestCase):
         self.assert_error(body, 504, "network", "TRANSIENT_NETWORK")
         self.assertEqual(1, len(FakeSearxng.searches))
 
-    def test_owner_limits_split_six_to_four_under_fifteen(self):
-        # Owner decision 2026-12-06: hermes:openclaw 6:4 inside 15 a minute.
+    def test_owner_limits_split_seven_four_four_under_fifteen(self):
+        # Owner decision 2026-12-06 (D-AGENT J): hermes 7, openclaw 4 and one
+        # agent pool of 4 inside the unchanged global 15 a minute.
         limits = self.gate.LIMITS
         self.assertEqual((15, 6, 3), self.gate.TOTAL)
         self.assertEqual(self.gate.TOTAL, limits["*"])
-        self.assertEqual((9, 4, 2), limits["hermes"])
-        self.assertEqual((6, 2, 1), limits["openclaw"])
-        self.assertEqual(limits["*"][0], limits["hermes"][0] + limits["openclaw"][0])
-        self.assertEqual(limits["*"][1], limits["hermes"][1] + limits["openclaw"][1])
+        self.assertEqual((7, 3, 1), limits["hermes"])
+        self.assertEqual((4, 2, 1), limits["openclaw"])
+        self.assertEqual((4, 2, 1), limits["agents"])
+        self.assertEqual(
+            limits["*"][0],
+            limits["hermes"][0] + limits["openclaw"][0] + limits["agents"][0],
+        )
+
+    def test_n8n_has_an_explicit_share(self):
+        # Owner decision 2026-12-11 (v20 D-TUNE): n8n gets its own named share
+        # equal to the former fallback, still capped by the global bucket.
+        self.assertEqual((4, 2, 1), self.gate.LIMITS["n8n"])
+        self.assertIn("n8n", self.gate.SHARES)
+
+    def test_agent_users_share_one_pool(self):
+        # claude-a/b and codex-a/b are separate Basic users but one budget.
+        self.assertEqual(
+            {"claude-a", "claude-b", "codex-a", "codex-b"},
+            {name for name, pool in self.gate.POOLS.items() if pool == "agents"},
+        )
+        _rate, burst, _ = self.gate.LIMITS["agents"]
+        users = ["claude-a", "codex-b", "claude-b", "codex-a"]
+        for name in users[:burst]:
+            self.assertEqual(200, self.call(consumer=name)[0])
+        _status, body, _ = self.call(consumer=users[burst])
+        self.assertEqual("consumer_rate", body["detail"])
+        self.assertEqual(200, self.call(consumer="hermes")[0])  # other shares untouched
+        self.assertEqual({}, self.wait_idle())
 
     def test_consumer_budget_burst_rate_and_concurrency(self):
         rate, burst, _ = self.gate.LIMITS["hermes"]

@@ -2,8 +2,9 @@
 """Check the Wiki access policy and the retrieval response contract.
 
 The access policy is refused when a machine route accepts a browser SSO
-session, when a server B principal can reach an A-only route or write, when
-anyone but the provisioner on server A can manage a store, when a machine
+session, when a server A (Windows .22) principal can reach a B-only route or
+write, when anyone but the provisioner on server B (Linux .13) can manage a
+store, when a machine
 credential lacks its lifetime, rotation or revocation, when a Qdrant grant
 names a wildcard, vault-notes or an over-long lifetime, when a database grant
 names the owner or an unknown role, and when an OpenBao policy is missing, can
@@ -48,8 +49,8 @@ def check_access(
             errors.append(
                 f"route {route['id']}: a machine route needs a bearer, not a browser session"
             )
-        if "B" in route["from"] and set(route["scopes"]) & {"wiki:jobs", "wiki:admin"}:
-            errors.append(f"route {route['id']}: jobs and admin stay A-only")
+        if "A" in route["from"] and set(route["scopes"]) & {"wiki:jobs", "wiki:admin"}:
+            errors.append(f"route {route['id']}: jobs and admin stay B-only")
     for p in policy["principals"]:
         name = f"principal {p['id']}"
         grants = p["grants"]
@@ -73,12 +74,12 @@ def check_access(
             errors.append(
                 f"{name}: scopes {sorted(set(p['scopes']) - allowed_scopes)} exceed its routes"
             )
-        if "B" in p["hosts"] and any(set(a) - READ_ONLY for a in grants.values()):
-            errors.append(f"{name}: a server B principal may only read")
+        if "A" in p["hosts"] and any(set(a) - READ_ONLY for a in grants.values()):
+            errors.append(f"{name}: a server A principal may only read")
         if any("manage" in a for a in grants.values()) and (
-            p["id"] != "provisioner" or p["hosts"] != ["A"]
+            p["id"] != "provisioner" or p["hosts"] != ["B"]
         ):
-            errors.append(f"{name}: only the provisioner on server A may manage")
+            errors.append(f"{name}: only the provisioner on server B may manage")
         if p["kind"] == "machine":
             if p.get("client") and p["client"] not in clients:
                 errors.append(f"{name}: client {p['client']} is not in the ledger")
@@ -159,6 +160,15 @@ def check_access(
                 )
     if not policy["token_rules"]["qdrant"]["exp_required"]:
         errors.append("token rules: Qdrant tokens must carry exp")
+    rules = policy["token_rules"]["qdrant"]
+    if rules.get("access_claim_required") is not True:
+        errors.append("token rules: Qdrant tokens must carry an explicit access claim")
+    if not {"manage", "create_collection", "alias"} <= set(
+        rules.get("app_forbidden_grants", [])
+    ):
+        errors.append(
+            "token rules: the app never gets manage, create-collection or alias"
+        )
     return errors
 
 

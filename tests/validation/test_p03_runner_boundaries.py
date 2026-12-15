@@ -808,7 +808,8 @@ class RunnerNativeBoundaryTests(unittest.TestCase):
         for call in (main, worker):
             env = call.kwargs["env"]
             self.assertIn("EXECUTIONS_MODE=queue", env)
-            self.assertIn("OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS=true", env)
+            # n8n 3 removed the variable and always offloads manual runs.
+            self.assertNotIn("OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS=true", env)
             self.assertIn("N8N_RUNNERS_MODE=external", env)
             self.assertIn("N8N_RUNNERS_TASK_TIMEOUT=300", env)
             self.assertIn("N8N_RUNNERS_TASK_REQUEST_TIMEOUT=330", env)

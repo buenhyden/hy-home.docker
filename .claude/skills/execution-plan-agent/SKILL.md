@@ -1,6 +1,6 @@
 ---
 name: "execution-plan-agent"
-description: "Use when an approved specification needs an executable plan mapping acceptance criteria to exact files, ordered work, risks, and checks."
+description: "Use when an approved specification needs an executable plan mapping acceptance criteria to exact files, ordered work, risks, and checks, including the current request's brief, its task-wide question budget and a same-request branch or worktree handoff. Do NOT use it to split an existing Plan into Tasks (task-breakdown-agent), to re-ask a decision already answered, or to merge the authority of two different Tasks."
 disable-model-invocation: true
 ---
 

@@ -330,15 +330,25 @@ class BlogIngestionGatewayTests(unittest.TestCase):
         gateway = merged["services"]["blog-ingestion"]
         # Built locally from a reviewed Blog-data commit; never pulled.
         self.assertRegex(gateway["image"], r"^hy-home/blog-ingestion:[0-9a-f]{40}$")
-        # Blog-data dev with schema 5 (report export, original daily report rendered verbatim).
+        # Blog-data dev 8830163cb0: schema 7 unchanged (delivery list for the
+        # research-mail flows, IPv4 metrics.host, TSK-0053, the review-only
+        # `mail` kind for producer gmail) plus the SPEC-0175 `triage` scope
+        # for a final kept/dismissed decision on a pending mail candidate.
         self.assertEqual(
-            "hy-home/blog-ingestion:bcefdc0c0bc4fced9c47d0624d6ca815ddbcaf48",
+            "hy-home/blog-ingestion:8830163cb0739d24fbce6ae78d1a45091daf4aee",
             gateway["image"],
         )
         self.assertEqual("never", gateway["pull_policy"])
         self.assertEqual(["blog-ingestion"], gateway["profiles"])
+        # The metrics network carries only the listener bound to its fixed
+        # address (TSK-0053); SecondaryListenerContractTests checks its members.
         self.assertEqual(
-            {"n8n_blog_ingest_net", "blog_export_net"}, set(gateway["networks"])
+            {"n8n_blog_ingest_net", "blog_export_net", "blog_ingestion_metrics_net"},
+            set(gateway["networks"]),
+        )
+        self.assertEqual(
+            "10.250.58.2",
+            gateway["networks"]["blog_ingestion_metrics_net"]["ipv4_address"],
         )
         for absent in ("ports", "secrets", "environment"):
             self.assertNotIn(absent, gateway)

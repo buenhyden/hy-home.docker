@@ -1,14 +1,14 @@
 ---
 title: "D-WDB Windows Database Access Task"
-version: "0.4.4"
+version: "0.5.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-06"
+updated: "2026-12-08"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0040"
 parent_ids:
@@ -76,6 +76,7 @@ Traefik 3.8 TCP entryPoint on `192.168.0.13:15432`; routers `HostSNI(dev-pg.hy.h
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0040 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0040 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0040 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -111,6 +112,8 @@ Traefik 3.8 TCP entryPoint on `192.168.0.13:15432`; routers `HostSNI(dev-pg.hy.h
 | E21 | AC-0043 | W42 | observation | HOME 2026-12-06 ~04:00 UTC, read-only catalog queries as `postgres` | psql 18 (`docker exec … psql -At`) | `aclexplode(datacl)` per database; `pg_proc` with `prosecdef` and PUBLIC EXECUTE outside `pg_catalog`/`information_schema` in every database the readers reach; `has_database_privilege` for both readers; `pg_stat_activity` on mng `postgres` | 0 | PASS | PUBLIC CONNECT/TEMP: off on airflow, app_db, keycloak, mlflow, n8n, pact_broker, sonarqube, superset and dev `opsflow_dev`; on for mng `postgres` (CONNECT and TEMP) and dev `postgres` (TEMP only; no CONNECT). PUBLIC-EXECUTE `SECURITY DEFINER` functions: 0 in all nine reachable databases. Only reader pair with CONNECT and TEMP: mng `postgres`. Sessions there: `mng_pg_monitor` and `postgres` only; `temp_files` 0 | false | - |
 | E22 | AC-0043 | W42 | observation | HOME `main` `65558d565`, 2026-12-06; owner-run RUN-0028 and RUN-0100 rotation | Owner shell; DBeaver over SSH | Owner regenerated both reader secret files (values not printed), then reran `docker compose --profile windows-db-readers run --rm mng-pg-windows-reader-provision` and `dev-pg-windows-reader-provision` | 0 | PASS | Owner report: both jobs exited 0, which also applied the TEMP revoke in `windows-reader.sql`; new DBeaver connections as `win_ops_reader` on `n8n` (mng-pg) and `win_opsflow_reader` on `opsflow_dev` (dev-pg) both ran their queries | false | - |
 | E23 | AC-0043 | W42 | observation | HOME 2026-12-06 14:31 KST, after E22, read-only | Prometheus API, `pgbackrest info` in both clusters, psql catalog queries as `postgres`, docker CLI | `pg_up`; `pgbackrest info` per stanza; databases where each reader holds both CONNECT and TEMP; unhealthy containers; active `opsflow_*` sessions | 0 | PASS | `pg_up` mng 1 and dev 1; pgBackRest lists the latest full backups (mng `20261205-185947F`, dev `20261205-190122F`); databases where the reader has CONNECT and TEMP: none on mng-pg, none on dev-pg (the mng `postgres` PUBLIC TEMP revoke is live); no unhealthy containers; no active `opsflow_*` sessions at that moment, and the reader SQL does not touch the opsflow roles. Closes the owner rotation and regression condition | false | - |
+| E24 | AC-0043 | W42 | observation | HOME 2026-12-08 ~01:1x KST, v15 D-WDB recheck, read-only transactions as `postgres` | psql 18 via `docker exec`; docker CLI | `show ssl`; published ports; role attributes, memberships and settings of both readers; databases where each reader holds CONNECT, CREATE or TEMP; `pg_database.datacl` of `postgres`, `template1`, `keycloak`; user tables in mng `postgres` and `template1` | 0 | PASS | Both clusters `ssl` off; publications only `127.0.0.1:25433` (dev-pg) and `127.0.0.1:25432` (mng-pg); images `hy-home/dev-pg:18.7-ts2.32.1-pgbackrest2.60.1-r1` and `hy-home/mng-pg:18.7-pgbackrest2.60.1`, both up since 2026-12-05T23:56Z. dev `win_opsflow_reader`: login, not superuser, limit 5, no memberships, no CREATEDB/CREATEROLE/REPLICATION/BYPASSRLS, settings `default_transaction_read_only=on; statement_timeout=60s`, CONNECT only `opsflow_dev` (and `template0`, which allows no connections); PUBLIC still has TEMP on `postgres` but the role has no CONNECT there; `template1` has no PUBLIC grant. mng `win_ops_reader`: login, not superuser, limit 10, member of `pg_read_all_data` only, same attributes and settings, CONNECT on the seven approved databases plus `postgres` and `template1` through PUBLIC (`=c/postgres`), not `keycloak` (`keycloak={keycloak=CTc/keycloak}`), no CREATE or TEMP anywhere; `postgres` and `template1` hold 0 user tables. Readers unchanged since E22/E23 and within the designed scope | true | - |
+| E25 | AC-0043 | W42 | observation | Isolated fixture, 2026-12-08 ~01:00–01:08 KST: internal network `wdb-jdbc-net` (no host port), `postgres:18.7-alpine` with `ssl=on`, a throwaway CA and a server certificate with SAN `dev-pg.hy.home.arpa`; `traefik:v3.8.0` (digest `00c9734983e7…`, the HOME image) file-provider TCP router `HostSNI(dev-pg.hy.home.arpa)` with `tls.passthrough: true` on `:15432`; no live service | Compiled Java probe on `eclipse-temurin:21-jre-alpine`, pgJDBC 42.7.15 and 42.7.4 from Maven Central (SHA-1 verified), `--add-host dev-pg.hy.home.arpa:<Traefik IP>` | Connect through Traefik with pgJDBC and read `pg_stat_ssl` for the backend | 0 | PASS | 42.7.15 `sslmode=verify-full` with the right CA: ssl=true, TLSv1.3; 42.7.4 the same; 42.7.15 with `sslNegotiation=direct`: ssl=true, TLSv1.3; wrong CA: PKIX path building failed; IP host without SNI (`sslmode=require`): handshake terminated (no router); `sslmode=disable`: protocol error, session setup failed (no plaintext path). Closes E06's pgJDBC SNI NOT_RUN. Throwaway containers, network, Java images and files removed; one anonymous PostgreSQL data volume (created 01:00:47 KST) is left for the owner, since `docker volume rm` is owner-only. Production unchanged | true | - |
 
 ##### Resolution Links
 
@@ -130,7 +133,7 @@ E03 resolves E02 with the same suite after the jobs were added. E10 resolves E08
 - Done 2026-12-05: the owner created both secret files and the public registry rows (PG-042, PG-043), the PR merged as `9452da9e1`, and the owner ran both provisioning jobs (E09 to E11).
 - DB-A01 (dev-pg) and DB-A02 (mng-pg) both pass on Windows: read allowed, writes refused, keycloak refused (E10, E12).
 - Owner decision 2026-12-05: the connection limits are 10 (`win_ops_reader`) and 5 (`win_opsflow_reader`), since DBeaver opens three sessions per connection; applied (E13).
-- The production LAN route stays unpublished until a Windows program and its login are named; pgJDBC SNI is checked then. App database accounts follow the onboarding procedure (D-WDB stage 2).
+- The production LAN route stays unpublished until a Windows program and its login are named; pgJDBC SNI is now checked in isolation (E25), so no design item is open. App database accounts follow the onboarding procedure (D-WDB stage 2).
 - D-WDB stage 2 (2026-12-06): the user asked for the account procedure, script and guide for apps still being designed, whose name, cluster, accounts and runtime are undecided. The script only plans; creating a real app's accounts is a later owner-approved PR plus the owner's secret files, registry rows and job run.
 - 2026-12-06: the owner accepted AC-0043 and AC-0044 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"); the open items above move with their named owners.
 - TLS evidence under the owner's SSH decision: `pg_stat_ssl` does not apply. Both clusters run with `ssl=off` behind loopback publications, and DBeaver reaches them only through the owner's SSH tunnel, so the SSH transport encrypts the session. The PostgreSQL TLS checks (`verify-full`, wrong CA, no SNI, other source) were proven on the isolated route (E06) and run against production only when the LAN route opens for a named app.
@@ -139,6 +142,10 @@ E03 resolves E02 with the same suite after the jobs were added. E10 resolves E08
 - Residual: a PUBLIC-EXECUTE `SECURITY DEFINER` function that writes would let a reader write (E20); none exists today in the nine reachable databases (E21). A blanket EXECUTE revoke needs an impact study per database and is not part of this change; RUN-0028 and RUN-0100 carry the audit query.
 - D-WLAN-H01 (the D-WLAN handoff to D-WDB, raised in TSK-0038, which is terminal) is closed in the interface ledger: DB-A01 and DB-A02 passed over the owner-chosen SSH tunnel (E10, E12; AC-0043 accepted) and the LAN TCP database route is deferred to named future apps. The same change brings the ledger's `searxng-api` budget text to the 2026-12-06 state (per-user Basic, 15/min global budget; TSK-0043 E06, E07); D-SEARX-H01 itself was closed by PR #1501. `check-interface-policy.py` reports 0 violations and `tests.validation.test_interface_policy` and `test_lan_access` pass.
 - Owner-approved rotation (2026-12-06): done. The owner rotated both reader passwords and applied the TEMP revoke (E22); the read-only regression of exporters, pgBackRest, reader privileges and containers passed (E23).
+- v15 D-WDB (2026-12-08): the v15 prompt names a LAN TLS route (dedicated .13 TCP entryPoint, exact SNI, .22-only allow, PostgreSQL TLS passthrough, `verify-full`, `pg_stat_ssl`) as its default. The owner decided in this chat (2026-12-08, "SSH 터널 유지 (권장)") to keep the 2026-12-05 SSH-tunnel decision for DB-A01 and DB-A02, so no route, certificate, publication or credential changed. The LAN TLS route stays designed and isolation-proven (E06) and opens only when a named Windows program and its login exist; `pg_stat_ssl` does not apply under SSH. The read-only recheck (E24) found both readers unchanged.
+- Correction to the DB-A02 scope table: "CONNECT on those seven only" is narrower than the implemented design. The provisioning script keeps PUBLIC CONNECT on mng `postgres` (DBeaver's default database and the `mng_pg_monitor` exporter) and `template1` also keeps PUBLIC CONNECT, so the effective set is the seven approved databases plus `postgres` and `template1`, both holding no user tables, with `keycloak` refused (E24; E21 already counted nine reachable databases).
+- Owner decision 2026-12-08 (~01:0x KST): keep the LAN TLS route deferred and close its one open item with the isolated pgJDBC SNI check ("보류 + pgJDBC SNI 격리 확인 (권장)"); done in E25. The route opens only for a named Windows program that cannot use the SSH tunnel, starting with dev-pg only; the mng-pg LAN route stays closed in principle and operator reads use the SSH tunnel. App database accounts: none needed yet (owner: "not yet"); when an app is named, run `scripts/operations/app-db-account.py plan` (dev-pg automated by the project engine; mng-pg manual SQL per GDE/RUN-0028 and GDE/RUN-0100).
+- 2026-12-08 (v15 D-WDB T04 review): AC-0043 and AC-0044 are accepted and both required rows pass on Windows (DB-A01 E10, DB-A02 E12), so the Task closes. E07 and E08 stay NOT_RUN as written and are resolved by E12 and E10. `pg_stat_ssl` and the production TLS refusals do not apply under the owner's SSH-tunnel decision; they are proven on the isolated route (E06, E25) and run against production only when the LAN route opens for a named Windows program, which is a new Task. The residual SECURITY DEFINER audit stays with RUN-0028 and RUN-0100.
 
 #### Handoff
 
@@ -148,7 +155,7 @@ The two provision jobs and SQL, the `windows-db-readers` profile, root secrets P
 
 ##### Next Owner
 
-@buenhyden for the secret files, registry rows, the apply approval and AC-0043.
+The Task is completed with AC-0043 and AC-0044 accepted. @buenhyden opens a new Task for the LAN TLS route when a named Windows program needs it, and for a named app's database accounts.
 
 ## 적용과 확인
 

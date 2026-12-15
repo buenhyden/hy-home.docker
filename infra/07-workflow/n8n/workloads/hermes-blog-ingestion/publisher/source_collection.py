@@ -3,23 +3,25 @@
 import base64
 import hashlib
 import json
+import math
 import os
 import re
 import secrets
 import ssl
+import time
 import urllib.error
-import urllib.parse
 import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 
 from . import secret_file, source_check, source_fetch
 from .home import hermes_home
-from .private_records import PrivateRecords
+from .private_records import PrivateRecords, RecordError
 
 MAX_TEXT_BYTES = 256 * 1024
 MAX_RUN_ITEMS = 100
 MAX_ITEM_FETCH_ATTEMPTS = 3
+COLLECTION_TIMEOUT = 90.0
 # POL-0091: open-web fallback. Only primary failures Crawl4AI can change; a
 # refusal (private address, oversized body) is never retried through it.
 # Through the Crawl4AI gate (SPEC-0276 TSK-0032): server B cannot reach the
@@ -196,20 +198,22 @@ def _check(record, job, run, item, scheduled):
 
 
 def _gate_url():
-    """The gate endpoint: HTTPS only, since the request carries a bearer."""
+    """Only the fixed gate may receive the bearer."""
     url = os.environ.get("CRAWL4AI_GATE_URL") or CRAWL4AI_GATE_URL
-    parts = urllib.parse.urlsplit(url)
-    if parts.scheme != "https" or not parts.hostname or parts.username is not None:
+    if url != CRAWL4AI_GATE_URL:
         raise ValueError("crawl4ai_gate_url_refused")
     return url
 
 
-def _crawl4ai_token():
+def _crawl4ai_token(*, home=None):
     """The consumer bearer from the operator's private token file, else refuse."""
-    if os.name == "nt":
-        home = hermes_home()
+    if home is None:
+        if os.name == "nt":
+            home = hermes_home()
+        else:
+            home = Path(os.environ.get("HERMES_HOME", "~/.hermes")).expanduser()
     else:
-        home = Path(os.environ.get("HERMES_HOME", "~/.hermes")).expanduser()
+        home = Path(home)
     token = secret_file.read(home / CRAWL4AI_TOKEN_FILE)
     if not token:
         raise ValueError("crawl4ai_token_missing")
@@ -242,10 +246,10 @@ def _failure_class(value):
     )
 
 
-def _crawl4ai_fetch(url, *, opener=None):
+def _crawl4ai_fetch(url, *, opener=None, token_home=None):
     """Render one page through the Crawl4AI gate, once; raises when it cannot."""
     endpoint = _gate_url()
-    token = _crawl4ai_token()
+    token = _crawl4ai_token(home=token_home)
     request = urllib.request.Request(
         endpoint,
         json.dumps({"urls": [url], "profile_id": CRAWL4AI_PROFILE}).encode(),
@@ -310,7 +314,16 @@ def _fetch_with_fallback(url, *, crawler=None):
             raise error from None
 
 
-def collect(root, job, run, scheduled, item, url, *, fetcher=None):
+def _remaining(deadline):
+    if deadline is None:
+        return None
+    remaining = deadline - time.monotonic()
+    if not math.isfinite(remaining) or remaining <= 0:
+        raise RecordError("lock_busy")
+    return remaining
+
+
+def collect(root, job, run, scheduled, item, url, *, fetcher=None, deadline=None):
     """Fetch exactly once per run/item; publish bytes before returning text."""
     if (
         not isinstance(item, str)
@@ -324,7 +337,8 @@ def collect(root, job, run, scheduled, item, url, *, fetcher=None):
     name = _key(job, run, item) + ".json"
     store = PrivateRecords(root)
     try:
-        with store.lock(_index_name(job, run)):
+        with store.lock(_index_name(job, run), timeout=_remaining(deadline)):
+            _remaining(deadline)
             index = _index(store, job, run, scheduled)
             entry = index["items"].get(item)
             if entry is not None and entry["source_url"] != url:
@@ -344,6 +358,7 @@ def collect(root, job, run, scheduled, item, url, *, fetcher=None):
                     raise ValueError("source_item_limit")
                 if entry is not None and entry["attempts"] >= MAX_ITEM_FETCH_ATTEMPTS:
                     raise ValueError("source_attempt_limit")
+                _remaining(deadline)
                 call_id = secrets.token_hex(16)
                 entry = {
                     "source_url": url,

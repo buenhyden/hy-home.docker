@@ -1,3 +1,5 @@
+import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -6,6 +8,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 if os.name != "nt":
     raise unittest.SkipTest("Windows backend")
@@ -14,7 +17,7 @@ from ._bundle import ROOT, SCRATCH  # builds the deployed package
 
 # isort: split
 
-from research_report import acl_policy, winfs
+from research_report import acl_policy, source_collection, source_fetch, winfs
 from research_report import private_records as pr
 
 PEER = str(Path(__file__).with_name("_peer.py"))
@@ -294,6 +297,39 @@ class Records(Base):
 
 
 class Locking(Base):
+    def test_collection_deadline_preserves_attempt_until_lock_is_available(self):
+        store = self.open()
+        job, run = "synthetic-job", "synthetic-run"
+        name = source_collection._index_name(job, run)
+        url = "https://example.org/source"
+        body = b"<p>Synthetic source</p>"
+        result = source_fetch.FetchResult(
+            url,
+            200,
+            hashlib.sha256(body).hexdigest(),
+            "2026-12-07T00:00:01.000Z",
+            "text/html",
+            body,
+        )
+        fetcher = mock.Mock(return_value=result)
+        args = (self.store_path, job, run, "2026-12-07T00:00:00Z", "item-1", url)
+        with store.lock(name):
+            started = time.monotonic()
+            with self.assertRaisesRegex(pr.RecordError, "lock_busy"):
+                source_collection.collect(
+                    *args, fetcher=fetcher, deadline=time.monotonic() + 0.3
+                )
+            self.assertLess(time.monotonic() - started, 3)
+            fetcher.assert_not_called()
+            self.assertIsNone(store.read(name))
+        receipt = source_collection.collect(
+            *args, fetcher=fetcher, deadline=time.monotonic() + 5
+        )
+        self.assertTrue(receipt["ok"])
+        with store.lock(name):
+            index = json.loads(store.read(name))
+        self.assertEqual(index["items"]["item-1"]["attempts"], 1)
+
     def test_lock_is_exclusive_across_processes(self):
         s = self.open()
         with s.lock("job:1"):

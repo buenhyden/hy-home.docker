@@ -1,13 +1,13 @@
 ---
 title: "Firecrawl Recovery Runbook"
-version: "1.3.0"
+version: "1.3.1"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-06"
+updated: "2026-12-07"
 layer: "operations"
 artifact_id: "RUN-0113"
 parent_ids:
@@ -163,7 +163,8 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
    # 이미지 초기화(nuq.sql)가 끝날 때까지 기다린다. 겹치면 복원이 실패한다(TSK-0044 첫 시도).
    until docker exec fcnuq-restore pg_isready -U postgres -q && \
      docker exec fcnuq-restore psql -U postgres -At -c "select 1 from pg_namespace where nspname='nuq'" | grep -q 1; do sleep 2; done
-   docker exec -i fcnuq-restore pg_restore -U postgres -d postgres --no-owner --clean --if-exists < firecrawl-nuq.dump
+   # 격리 대상에는 gate role이 없으므로 권한(GRANT)은 빼고 복원한다(TSK-0041 E11).
+   docker exec -i fcnuq-restore pg_restore -U postgres -d postgres --no-owner --no-acl --clean --if-exists < firecrawl-nuq.dump
    docker exec fcnuq-restore psql -U postgres -At -c "select count(*) from nuq.queue_scrape"
    docker rm -f fcnuq-restore
    ```

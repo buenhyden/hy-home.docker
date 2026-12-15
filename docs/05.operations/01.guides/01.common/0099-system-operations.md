@@ -1,13 +1,13 @@
 ---
 title: "System Operations Guide"
-version: "1.4.0"
+version: "1.6.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0099"
 parent_ids:
@@ -108,6 +108,26 @@ workflow의 실제 관리 DB·broker 연결도 각 선언에서 확인한다. �
 [Compose 기동 순서](https://docs.docker.com/compose/how-tos/startup-order/)를 따른다.
 재부팅 뒤에는 [RUN-0098](../../03.runbooks/01.common/0098-cold-start-and-reboot.md)의 단계별 확인을
 사용하며, 이전 날짜의 리허설을 현재 상태의 증거로 대신하지 않는다.
+
+###### Isolated readiness rehearsal
+<!-- core-payload-level:4 -->
+
+공유 HOME stack을 건드리지 않고 기동·health·정리 계약을 확인하는 저장소 로컬 rehearsal이 세 갈래 있다.
+모두 자기 실행 전용 Docker 자원과 합성 입력만 쓰며, `preflight → allocate → execute → verify →
+summarize → cleanup` 순서로 돈다. 실패해도 필요한 검증을 건너뛰지 않고 자기가 만든 자원의 정리
+결과와 함께 0이 아닌 코드로 끝난다.
+
+| Lane | 진입점 | 범위와 결과 |
+| --- | --- | --- |
+| Compose readiness | `scripts/operations/check-compose-core-readiness.sh`(`--preflight`, `--scenario startup-readiness`, `--scenario negative-timeout`, `--cleanup-only --project-name <name>`) | 정확히 `keycloak`, `oauth2-proxy`, `traefik`만 `hyhome-crr-20260719-<숫자>-<소문자·숫자 8자>` 전용 project로 띄워 기본 180초 안의 health를 본다. 종료 코드: 0 통과, 2 사용법, 10 preflight/범위, 20 기동, 30 readiness, 50 정리 모호 |
+| Supply chain | `scripts/security/verify-sample-service-supply-chain.sh`, `scripts/validation/check-supply-chain-policy.py` | `examples/sample-web-service/` image digest에 SBOM·policy·provenance·서명과 음성 fixture를 묶어 판정한다. digest 불일치는 fail-closed |
+| Local delivery | `scripts/operations/rehearse-sample-service-delivery.sh` | 검증된 digest로 canary, promotion, 주입 실패와 이전 digest rollback을 확인한다 |
+
+자동 정리와 promotion은 그 lane이 할당하고 Compose project label로 확인한 자원에만 작용한다. 운영
+HOME project(`hy-home-infra`)와 공유 데이터, registry 게시, 원격 배포, 실제 credential, GitHub 설정 변경은
+범위가 아니다. 이 결과는 합성 입력의 정적·격리 증거일 뿐 운영 데이터나 공유 runtime의 상태를 증명하지
+않으며, 설정 rollback과 데이터 복구는 별개다. 원본 artifact와 로그는 실행이 끝나면 지우고, secret을 뺀
+요약만 현재 Task에 남긴다. 이미 수용된 rehearsal을 매 commit마다 다시 돌리지 않는다.
 
 ##### Authority
 
@@ -210,7 +230,7 @@ object 저장 경로와 [lakehouse LAB](../15.labs/0094-lakehouse.md)의 기반�
 | 10 Communication | `infra/10-communication`에는 Compose 서비스가 없다. [Stalwart LAB](../15.labs/0070-mail.md)은 `labs/stalwart` | 독립 LAB 메일 서버와 설정 helper; HOME network 밖이며 외부 배달은 별도 범위 |
 | 11 Quality | [k6](../12.testing-and-quality/0061-k6.md), [성능 검사](../12.testing-and-quality/0064-performance-testing.md), [SonarQube LAB](../15.labs/0066-sonarqube.md), [WireMock](../12.testing-and-quality/0092-wiremock.md), [Pact](../12.testing-and-quality/0093-pact-broker.md), [Conftest](../12.testing-and-quality/0095-conftest.md), [Mailpit](../11.mail-and-notifications/0084-mailpit.md) | 승인된 대상·합성 데이터·계약·정책 검사; 개발 캡처와 운영 메일 구분 |
 | 12 Analytics | `infra/12-analytics`에는 Compose 서비스가 없다. [Lakehouse](../15.labs/0094-lakehouse.md), [Superset](../15.labs/0097-superset.md), [dbt](../15.labs/0090-dbt.md), [JupyterLab](../15.labs/0089-jupyterlab.md)(모두 `labs/`의 독립 LAB) | 공유 객체·catalog·관리 DB와 명시적 분석 작업; 선택이 전체 파이프라인 기동을 뜻하지 않음 |
-| 13 Experience | [Storybook](../14.design-system/0101-storybook.md): design system 미리보기 | `experience_ingress_net`의 gateway route; 다른 앱 상태와 무관 |
+| 13 Experience | HOME 서비스 없음; [Storybook](../15.labs/0101-storybook.md)은 2026-12-10부터 LAB | 해당 없음 |
 
 ###### Exceptions
 <!-- core-payload-level:4 -->

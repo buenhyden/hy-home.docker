@@ -460,7 +460,7 @@ class TierLayoutTests(unittest.TestCase):
     def test_experience_hardening_runs_explicitly_and_in_the_full_route(self):
         env = {k: v for k, v in os.environ.items() if k != "HYHOME_CI_GATE_ROOT"}
         script = "scripts/hardening/check-all-hardening.sh"
-        compose = "infra/13-experience/storybook/docker-compose.yml"
+        compose = "labs/storybook/docker-compose.yml"
         with tempfile.TemporaryDirectory() as directory:
             fixture = Path(directory)
             for relative in (
@@ -489,10 +489,7 @@ class TierLayoutTests(unittest.TestCase):
             target = fixture / compose
             original = target.read_text()
             target.write_text(
-                original.replace(
-                    "req-rate-limit@file,gateway-standard-chain@file,sso-auth@file",
-                    "req-rate-limit@file,gateway-standard-chain@file",
-                )
+                original.replace("traefik.enable: 'false'", "traefik.enable: 'true'")
             )
             result = subprocess.run(
                 ["bash", str(fixture / script), "experience"],
@@ -503,7 +500,7 @@ class TierLayoutTests(unittest.TestCase):
                 check=False,
             )
             self.assertNotEqual(0, result.returncode)
-            self.assertIn("storybook sso middleware chain missing", result.stdout)
+            self.assertIn("storybook LAB must not join the gateway", result.stdout)
 
             target.write_text(original)
             target.unlink()

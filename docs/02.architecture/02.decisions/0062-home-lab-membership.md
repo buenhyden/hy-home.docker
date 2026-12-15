@@ -1,13 +1,13 @@
 ---
 title: "HOME Membership and Planned LABs"
-version: "1.2.0"
+version: "1.3.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-10"
 layer: "architecture"
 artifact_id: "ADR-0062"
 parent_ids:
@@ -75,7 +75,7 @@ Target HOME members by tier, after the follow-up moves:
 | `10-communication` | none |
 | `11-quality` | conftest, k6, mailpit |
 | `12-analytics` | none |
-| `13-experience` | storybook |
+| `13-experience` | none (storybook moved to a LAB on 2026-12-10) |
 
 Planned LABs, pending until each move lands under `labs/<name>/`: comfyui,
 neo4j, open-notebook (with its surrealdb), pact-broker and wiremock.
@@ -84,7 +84,8 @@ Until its move merges, each still runs from its root include.
 Existing LABs: cassandra, couchdb, dbt, jupyterlab, kafka-cluster (with Schema
 Registry and Kafka Connect), lakehouse (Flink,
 Spark, Trino, Great Expectations), locust, mongodb, open-webui, opensearch-cluster,
-postgresql-ha, sonarqube, stalwart, superset, terrakube and valkey-cluster.
+postgresql-ha, sonarqube, stalwart, storybook (moved from HOME on 2026-12-10,
+SPEC-0276 TSK-0054), superset, terrakube and valkey-cluster.
 
 Drivers:
 
@@ -216,7 +217,7 @@ steps.
 11. These stay in HOME: the Kafka stack (kafka-1, kafka-exporter,
     kafbat-ui; on demand through the messaging profiles), qdrant, redisinsight, dev-db, mng-db, seaweedfs, crawl4ai,
     mlflow, ollama, opentofu, registry, renovate, restic,
-    conftest, k6, mailpit, storybook, and the observability services including
+    conftest, k6, mailpit, and the observability services including
     pushgateway.
 12. HOME services keep the `template-stateful-*` and `template-infra-*`
    inheritance. HA, lifecycle and recovery drills, OpenTofu drift detection,

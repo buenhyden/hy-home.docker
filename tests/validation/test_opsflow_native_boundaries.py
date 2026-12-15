@@ -499,7 +499,7 @@ class NativeGuardTests(unittest.TestCase):
         self.assertEqual(N8N_ID, IMAGE_IDS[N8N_REF])
         self.assertEqual(
             "sha256:"
-            + "23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e",
+            + "1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d",
             MAILPIT_ID,
         )
 

@@ -790,13 +790,16 @@ check_13_experience() {
   local tier="13-experience"
   start_tier "$tier"
 
-  local compose_file="infra/13-experience/storybook/docker-compose.yml"
+  # Storybook is a standalone LAB since 2026-12-10 (SPEC-0276 TSK-0054),
+  # checked here from its labs/ folder: no gateway route, no HOME network,
+  # ports on the LAB bind address only.
+  local compose_file="labs/storybook/docker-compose.yml"
   check_file "$compose_file"
-  check_contains "$compose_file" "traefik.http.routers.storybook.middlewares: req-rate-limit@file,gateway-standard-chain@file,sso-auth@file" "storybook sso middleware chain missing"
-  check_contains "$compose_file" "traefik.http.routers.storybook-mcp.middlewares: req-rate-limit@file,gateway-standard-chain@file" "storybook MCP gateway chain missing"
-  check_not_contains "$compose_file" "ports:" "storybook services must not publish host ports"
-  check_service_network "$compose_file" "storybook" "experience_ingress_net"
-  check_service_network "$compose_file" "storybook-mcp" "edge_net"
+  check_contains "$compose_file" "traefik.enable: 'false'" "storybook LAB must not join the gateway"
+  check_not_contains "$compose_file" "traefik.http.routers" "storybook LAB must not declare a gateway route"
+  check_contains "$compose_file" "'\${LAB_HOST_BIND_IP:-127.0.0.1}:\${LAB_STORYBOOK_HOST_PORT:-18100}:8080'" "storybook port must bind the LAB address"
+  check_service_network "$compose_file" "storybook" "lab_storybook_net"
+  check_service_network "$compose_file" "storybook-mcp" "lab_storybook_net"
   check_service_healthcheck "$compose_file" "storybook"
   check_service_healthcheck "$compose_file" "storybook-mcp"
 }

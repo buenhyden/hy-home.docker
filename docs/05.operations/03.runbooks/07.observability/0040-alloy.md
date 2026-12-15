@@ -1,13 +1,13 @@
 ---
 title: "Alloy Readiness and Pipeline Recovery Runbook"
-version: "2.2.1"
+version: "2.3.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-04"
+updated: "2026-12-11"
 layer: "operations"
 artifact_id: "RUN-0040"
 parent_ids:
@@ -182,6 +182,27 @@ log를 보존하기 전에 payload, credential, header/cookie, private path를 �
    ```bash
    rg -n 'hermes_otlp_token|4320|otelcol.auth.bearer "hermes"' infra/06-observability/docker-compose.yml infra/06-observability/alloy/config/config.home.alloy
    test -s secrets/observability/alloy/hermes_otlp_token.txt && echo non-empty
+   ```
+
+   서버 B의 blog-data 수신기 실행 신호(SPEC-0276 TSK-0053)는 Traefik `blog-receiver-otlp`
+   (`POST /v1/metrics`만, 출발지 `HERMES_OTLP_SOURCE_IP`)를 거쳐 Alloy 수신기 `blog_receiver`
+   (4323, host 비공개, secret `blog_receiver_signal_token`)로 간다. source만 준비되었고 아직 적용하지
+   않았다. 적용 순서는 다음과 같으며 각 단계는 승인이 필요하다.
+
+   1. 소유자가 `secrets/observability/alloy/blog_receiver_signal_token.txt`를 무작위 token으로 만든다.
+   2. `alloy`를 재생성한다(secret 마운트와 새 수신기 적용).
+   3. Traefik이 동적 파일 `blog-receiver-otlp.yml`을 읽는다(hot-reload, 재시작 없음).
+   4. Windows 계정 분리 뒤 소유자가 소유자 채널로 token을 blog-data에 건넨다.
+   5. blog-data가 B에서 `signal_url=https://blog-receiver-otlp.<DEFAULT_URL>/v1/metrics`와
+      `signal_token_file`을 설정한다.
+
+   되돌리려면 route 파일 `blog-receiver-otlp.yml`과 `config.home.alloy`의 `blog_receiver` 블록을 지우고
+   `alloy`를 재생성한다. 401이면 bearer가 틀렸고, 403이면 출발지가 `HERMES_OTLP_SOURCE_IP`가 아니다.
+   첫 완료 신호 전에는 `BlogReceiverRunStale`이 5분 뒤 울릴 수 있으므로 계획된 첫 활성화는 silence로 처리한다. 운영 중에는 마지막 완료 신호 후 약 65분에 울린다. token 파일은 비어 있지 않은지만 확인하고
+   값은 출력하지 않는다.
+
+   ```bash
+   rg -n 'blog_receiver_signal_token|4323|otelcol.auth.bearer "blog_receiver"' infra/06-observability/docker-compose.yml infra/06-observability/alloy/config/config.home.alloy
    ```
 
    서버 B(`192.168.0.22`)의 OpenClaw gateway는 Traefik route `openclaw-otlp`

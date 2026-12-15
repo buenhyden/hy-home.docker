@@ -10,6 +10,7 @@ import stat
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import urllib.error
 import urllib.request
@@ -125,6 +126,18 @@ class Crawl4aiFallbackTests(unittest.TestCase):
             dict(request.header_items()),
         )
 
+    def test_resolved_token_home_is_not_expanded_again(self):
+        home = "/synthetic/%USERPROFILE%/hermes"
+        with (
+            mock.patch.object(source_collection, "hermes_home") as resolver,
+            mock.patch.object(
+                source_collection.secret_file, "read", return_value="token"
+            ) as read,
+        ):
+            self.assertEqual(source_collection._crawl4ai_token(home=home), "token")
+        resolver.assert_not_called()
+        read.assert_called_once_with(Path(home) / source_collection.CRAWL4AI_TOKEN_FILE)
+
     def test_failed_unbound_or_malformed_results_are_failures(self):
         failed = {
             **BOUND,
@@ -199,25 +212,36 @@ class Crawl4aiFallbackTests(unittest.TestCase):
             source_collection._crawl4ai_fetch(URL, opener=opener)
         opener.assert_not_called()
 
-    def test_gate_url_override_must_be_https(self):
-        for url, allowed in (
-            ("https://gate.example.test/crawl", True),
-            ("http://gate.example.test/crawl", False),
-            ("http://127.0.0.1:11235/crawl", False),
-            ("https://user@gate.example.test/crawl", False),
-        ):
+    def test_gate_url_is_exact_and_rejected_before_token_read(self):
+        default = source_collection.CRAWL4AI_GATE_URL
+        for url in ("", default):
             with (
                 self.subTest(url=url),
                 mock.patch.dict(os.environ, {"CRAWL4AI_GATE_URL": url}),
             ):
-                if allowed:
-                    _, calls = self.crawl(GOOD)
-                    self.assertEqual(url, calls[0][0].full_url)
-                else:
-                    opener = mock.Mock()
-                    with self.assertRaises(ValueError):
-                        source_collection._crawl4ai_fetch(URL, opener=opener)
-                    opener.assert_not_called()
+                _, calls = self.crawl(GOOD)
+                self.assertEqual(default, calls[0][0].full_url)
+        for url in (
+            "https://gate.example.test/crawl",
+            "http://crawl4ai.hy.home.arpa/crawl",
+            "https://user@crawl4ai.hy.home.arpa/crawl",
+            "https://crawl4ai.hy.home.arpa:443/crawl",
+            "https://crawl4ai.hy.home.arpa/other",
+            default + "?x=1",
+            default + "#fragment",
+            default + "\n",
+            "https://crawl4ai.hy.home.arpa/%63rawl",
+        ):
+            with (
+                self.subTest(url=url),
+                mock.patch.dict(os.environ, {"CRAWL4AI_GATE_URL": url}),
+                mock.patch.object(source_collection, "_crawl4ai_token") as token,
+            ):
+                opener = mock.Mock()
+                with self.assertRaisesRegex(ValueError, "crawl4ai_gate_url_refused"):
+                    source_collection._crawl4ai_fetch(URL, opener=opener)
+                token.assert_not_called()
+                opener.assert_not_called()
 
     def test_redirects_and_environment_proxies_are_not_followed(self):
         handlers = source_collection._GATE_OPENER.handlers
@@ -291,6 +315,54 @@ class SourceCollectionTests(unittest.TestCase):
         }
         values.update(overrides)
         return source_collection.collect(**values), values["fetcher"]
+
+    def test_contended_lock_respects_deadline_without_consuming_attempt(self):
+        store = private_records.PrivateRecords(self.root)
+        self.addCleanup(store.close)
+        name = source_collection._index_name(JOB, RUN)
+        fetcher = mock.Mock(return_value=fetched())
+        with store.lock(name):
+            with self.assertRaisesRegex(private_records.RecordError, "lock_busy"):
+                self.collect(fetcher=fetcher, deadline=time.monotonic() + 0.1)
+            fetcher.assert_not_called()
+            self.assertIsNone(store.read(name))
+        result, _ = self.collect(fetcher=fetcher, deadline=time.monotonic() + 2)
+        self.assertTrue(result["ok"])
+        fetcher.assert_called_once_with(URL)
+
+    def test_expired_deadline_does_not_start_fetch_or_write_attempt(self):
+        fetcher = mock.Mock(return_value=fetched())
+        with self.assertRaisesRegex(private_records.RecordError, "lock_busy"):
+            self.collect(fetcher=fetcher, deadline=time.monotonic() - 1)
+        fetcher.assert_not_called()
+
+    def test_nonfinite_deadline_is_refused_before_waiting(self):
+        fetcher = mock.Mock(return_value=fetched())
+        for deadline in (float("nan"), float("inf"), float("-inf")):
+            with (
+                self.subTest(deadline=deadline),
+                self.assertRaisesRegex(private_records.RecordError, "lock_busy"),
+            ):
+                self.collect(fetcher=fetcher, deadline=deadline)
+        fetcher.assert_not_called()
+
+    def test_deadline_expires_immediately_after_lock(self):
+        fetcher = mock.Mock(return_value=fetched())
+        with (
+            mock.patch.object(
+                source_collection,
+                "_remaining",
+                side_effect=[1, private_records.RecordError("lock_busy")],
+            ),
+            self.assertRaisesRegex(private_records.RecordError, "lock_busy"),
+        ):
+            self.collect(fetcher=fetcher, deadline=time.monotonic() + 1)
+        fetcher.assert_not_called()
+        store = private_records.PrivateRecords(self.root)
+        self.addCleanup(store.close)
+        name = source_collection._index_name(JOB, RUN)
+        with store.lock(name):
+            self.assertIsNone(store.read(name))
 
     def test_collect_persists_actual_bytes_before_returning_receipt(self):
         result, fetcher = self.collect()
@@ -462,6 +534,23 @@ class SourceCollectionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "source_attempt_limit"):
             self.collect(fetcher=fetcher)
         self.assertEqual(fetcher.call_count, source_collection.MAX_ITEM_FETCH_ATTEMPTS)
+
+    def test_timeout_after_attempt_keeps_attempt_and_allows_retry(self):
+        with self.assertRaises(FetchFailure):
+            self.collect(
+                fetcher=mock.Mock(side_effect=FetchFailure("timeout", True)),
+                deadline=time.monotonic() + 2,
+            )
+        store = private_records.PrivateRecords(self.root)
+        self.addCleanup(store.close)
+        name = source_collection._index_name(JOB, RUN)
+        with store.lock(name):
+            index = json.loads(store.read(name))
+            self.assertIsNone(
+                store.read(source_collection._key(JOB, RUN, "item-1") + ".json")
+            )
+        self.assertEqual(index["items"]["item-1"]["attempts"], 1)
+        self.assertTrue(self.collect(deadline=time.monotonic() + 2)[0]["ok"])
 
     def test_concurrent_same_item_fetches_once_and_returns_one_receipt(self):
         entered = threading.Event()

@@ -1,13 +1,13 @@
 ---
 title: "Operations Documents in Role and Domain Folders"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-13"
 layer: "architecture"
 artifact_id: "ADR-0057"
 parent_ids:
@@ -42,17 +42,19 @@ Actual inputs and preconditions are those declared by the role payload below.
 ##### Problem and Drivers
 
 Stage 05 is organized by role first, then by domain. Under
-`docs/05.operations/`, the role directories `guides/`, `policies/` and
-`runbooks/` each hold numbered domain folders (`01-common` to `15-labs`, for
-example `05-databases-and-storage`), and each domain folder has its own
-`README.md`. A member's path is `<role>/<NN-domain>/####-<slug>.md`. Incidents
-keep their own directory.
+`docs/05.operations/`, the role folders `01.guides/`, `02.policies/` and
+`03.runbooks/` each hold numbered domain folders (`01.common` to `15.labs`, for
+example `05.databases-and-storage`), and each domain folder has its own
+`README.md`. A member's path is `<NN.role>/<NN.domain>/####-<slug>.md`.
+Incidents keep `04.incidents/`.
 
 - A reader looks first by role: understand, control or execute.
 - A role directory with over a hundred members needs a second level to stay
   navigable.
 - Issued IDs never change.
 - One discovery system, not two.
+- One fact has one owning role; the role documents of a subject do not repeat
+  each other.
 
 ###### Sources
 <!-- core-payload-level:4 -->
@@ -99,7 +101,7 @@ from other repositories are outside it.
 
 ##### Chosen Option
 
-1. A Guide, Policy or Runbook lives at `<role>/<NN-domain>/####-<slug>.md`
+1. A Guide, Policy or Runbook lives at `<NN.role>/<NN.domain>/####-<slug>.md`
    under `docs/05.operations/`. Incident and postmortem paths are unchanged.
 2. Every role directory and every domain folder has a `README.md` that lists
    its members.
@@ -110,6 +112,11 @@ from other repositories are outside it.
    prefix.
 5. The domain catalog is a retired root; a current document that names a
    catalog path is an active-reference violation.
+6. A Guide owns how to understand and use a subject, a Policy owns its
+   obligations, and a Runbook owns its execution and recovery procedure. A
+   current domain fact, including one promoted from a temporary design, is
+   written once in the role that owns it; the other role documents of the
+   subject link to it instead of repeating it.
 
 ##### Authority and Effect
 
@@ -119,19 +126,14 @@ record is linked. Effective from 2026-11-06.
 ###### Supersession
 <!-- core-payload-level:4 -->
 
-This record replaces ADR-0043, deleted in the same change (ADR-0051); ADR-0043
-is historical and non-authoritative. ADR-0043
-(2026-09-26) moved Stage 05 out of the domain-first catalog
-(`catalog/<domain>/####-<subject>/{guide,policy,runbook}.md`, from SPEC-0158 and
-MIG-0002) into role-first paths, executed by SPEC-0183. It kept issued IDs (so
-`POL-0052` became an Airflow DAG lifecycle policy), made the slug the subject
-with a domain prefix for repeated slugs such as `optimization-hardening`, kept
-one subject number shared by a subject's role documents, made the operations
-validator reject catalog paths, and announced the move to external consumers
-through MIG-0005. It rejected keeping the catalog and adding a parallel role
-index. Those decisions carry forward. Its flat paths `<role>/####-<slug>.md` and
-its removal of domain READMEs are replaced by domain folders with one README
-each.
+This record replaced ADR-0043 (retired, number reserved), which moved Stage 05
+out of the domain-first catalog into role-first paths. Its kept choices carry
+forward in the decision above: issued IDs stay, the slug names the subject with
+a domain prefix for a repeated slug, one subject number is shared by a
+subject's role documents, and catalog paths are rejected. Its flat role paths
+and its removal of domain READMEs were replaced by domain folders with one
+README each. [ADR-0063](0063-numbered-folders-and-workspace-ownership.md)
+later numbered the role and domain folders `NN.name`.
 
 #### Consequences
 
@@ -146,6 +148,10 @@ On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
 options table under Trade-offs was derived from the options it records. The
 decision text is unchanged.
+
+On 2026-12-13, at the owner's direction, the paths were restated in the
+current `<NN.role>/<NN.domain>/` form and decision 6 records which role owns
+which kind of content.
 
 Links from other repositories are fixed by those repositories' owners.
 

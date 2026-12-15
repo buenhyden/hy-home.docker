@@ -85,6 +85,14 @@ services:
         read_only: true
         bind:
           create_host_path: false
+      # Attester cursor and evidence, kept with the same night's Gateway copy
+      # (SPEC-0276 TSK-0044 W57); the signing key in /etc stays out.
+      - type: bind
+        source: /var/lib/hermes-attester
+        target: /src/state/hermes-attester
+        read_only: true
+        bind:
+          create_host_path: false
       - type: bind
         source: ../../../secrets
         target: /src/host/secrets

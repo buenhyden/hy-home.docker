@@ -65,10 +65,13 @@ BLOCKED_SUFFIXES = (".arpa", ".local", ".internal", ".localhost", ".home", ".lan
 # Server-owned profiles; a caller names one and never sends config. Fields are
 # a subset of the 0.9.6 UNTRUSTED allowlist. No cookies, headers, sessions,
 # proxies, hooks, JS or stealth: none is approved yet (SPEC-0276 TSK-0032 remaining).
-# Profiles send no browser_config: a non-default browser signature makes the
-# crawler cold-start a new browser (measured 45 s or more on HOME), while the
-# default browser stays warm in its pool, as Hermes' loopback calls use it.
-# So page JavaScript runs in both profiles, as on Hermes' path; they differ
+# Profiles send no browser_config. That does not reach the always-on default
+# browser: in 0.9.6 /crawl builds BrowserConfig() defaults, while that browser
+# carries config.yml's text_mode and extra_args, and an untrusted request may
+# not send extra_args. So a request after 300 s idle cold-starts a browser
+# (38-71 s at 07:00 KST on HOME, SPEC-0276-TSK-0045); the static deadline
+# stays 30 s because a longer one would not cover that.
+# Page JavaScript runs in both profiles, as on Hermes' path; they differ
 # only in wait and timeout. The egress gateway, not a JS switch, bounds what
 # page code can reach. A JS-disabled profile needs a pre-warmed browser for
 # its signature first (SPEC-0276 TSK-0032 remaining).

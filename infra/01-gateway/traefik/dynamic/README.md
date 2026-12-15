@@ -1,13 +1,13 @@
 ---
 title: "Traefik Dynamic Configuration"
-version: "2.1.0"
+version: "2.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-04"
+updated: "2026-12-09"
 ---
 
 # Traefik Dynamic Configuration
@@ -39,6 +39,7 @@ Traefik은 이 디렉터리의 설정을 재시작 없이 hot-reload합니다.
 - **hermes-otlp.yml**: 서버 B(native Windows)의 Hermes가 보내는 OTLP를 `hermes-otlp.<DEFAULT_URL>`에서 Alloy `hermes`
   수신기(4320)로 보냅니다. OpenClaw와 출발지가 같아 host를 따로 두며, 출발지 `<HERMES_OTLP_SOURCE_IP>/32`와 Alloy Bearer가 경계입니다.
   Hermes dashboard와 `hermes.yml` route는 2026-12-04에 퇴역했습니다(SPEC-0276 TSK-0036).
+- **blog-receiver-otlp.yml**: 서버 B의 blog-data 수신기가 실행 뒤 한 번 보내는 OTLP metric(마지막 성공 시각과 결과 두 gauge)을 `blog-receiver-otlp.<DEFAULT_URL>`에서 Alloy `blog_receiver` 수신기(4323)로 보냅니다. `POST /v1/metrics` 하나만 받고, 같은 서버 B이므로 출발지는 기존 `<HERMES_OTLP_SOURCE_IP>/32`를 다시 쓰며, 분당 30회·본문 64 KiB입니다. Hermes와 다른 자체 Bearer(`blog_receiver_signal_token`)가 경계입니다(SPEC-0276 TSK-0053). 이 파일을 지우면 되돌립니다.
 - **openclaw-otlp.yml**: 서버 B OpenClaw의 OTLP를 `otlp.<DEFAULT_URL>`에서 Alloy `openclaw` 수신기로 보냅니다.
 - **hermes-webhook.yml**: 서버 B Hermes의 `POST /webhook/hermes-blog-ingestion` 하나를 별도 router로 n8n에
   보냅니다. n8n의 나머지 경로는 2026-11-09부터 SSO 없이 `gateway-standard-chain@file`과 n8n 자체 로그인을 쓰며, n8n router는 `/metrics`와 Hermes 경로 접두를 대소문자 구분 없이 제외하며(`PathRegexp` `(?i)`), 이 router는 정확한 경로만 받으므로 대소문자가 다른 Hermes 요청은 어느 router에도 맞지 않아 404입니다. 출발지 `<HERMES_WEBHOOK_SOURCE_IP>/32`(서버 B), 본문 1 MiB, 분당 6회. 인증은 n8n 헤더 인증입니다.
@@ -92,6 +93,7 @@ Traefik은 이 디렉터리의 설정을 재시작 없이 hot-reload합니다.
 ```text
 infra/01-gateway/traefik/dynamic/
 ├── blog-export.yml  # Blog-data Export·ACK·Attestation route
+├── blog-receiver-otlp.yml  # 서버 B blog-data 수신기 실행 신호 route
 ├── hermes-otlp.yml  # 서버 B Hermes OTLP route
 ├── hermes-webhook.yml  # Hermes 수집 Webhook route
 ├── middleware.yml  # 구성 파일
@@ -104,6 +106,7 @@ infra/01-gateway/traefik/dynamic/
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
+| `blog-receiver-otlp.<DEFAULT_URL>` (`blog-receiver-otlp.yml`) | 서버 B blog-data 수신기 | Alloy `blog_receiver` 수신기 | 출발지 `<HERMES_OTLP_SOURCE_IP>/32`의 `POST /v1/metrics`만, 분당 30회, 본문 64 KiB, 자체 Alloy Bearer 확인 | 다른 출발지는 403, Bearer가 없으면 401, 다른 경로·메서드는 404 |
 | `hermes-otlp.<DEFAULT_URL>` (`hermes-otlp.yml`) | 서버 B Hermes | Alloy `hermes` 수신기 | 출발지 `<HERMES_OTLP_SOURCE_IP>/32`의 세 OTLP 경로 `POST`만, Alloy Bearer 확인 | 다른 출발지는 403, Bearer가 없으면 401 |
 | `POST /webhook/hermes-blog-ingestion` (`hermes-webhook.yml`) | 서버 B Hermes | n8n | 출발지 `<HERMES_WEBHOOK_SOURCE_IP>/32`, 본문 1 MiB, 분당 6회, n8n 헤더 인증의 정확한 경로만 받는다. | 대소문자가 다른 Hermes 요청은 어느 router에도 맞지 않아 404이며 변수가 비면 router가 비활성화된다. |
 | `blog-export.<DEFAULT_URL>` (`blog-export.yml`) | Windows B(`<BLOG_EXPORT_RECEIVER_IP>/32`)의 Export 조회·ACK와 서버 A 호스트의 Attestation | Blog-data Gateway | 허용 출발지의 Export 조회·ACK와 Attestation 경로만 Blog-data Gateway로 보낸다. | 다른 경로는 404이며 변수가 비면 해당 router가 비활성화된다. |
@@ -113,7 +116,7 @@ infra/01-gateway/traefik/dynamic/
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-라우터 호스트는 `blog-export.`, `n8n.`, `hermes.` 하위 도메인이며, 도메인 값은 `{{ env "DEFAULT_URL" }}`로 읽는다. 별도 포트는 열지 않는다.
+라우터 호스트는 `blog-export.`, `blog-receiver-otlp.`, `n8n.`, `hermes.` 하위 도메인이며, 도메인 값은 `{{ env "DEFAULT_URL" }}`로 읽는다. 별도 포트는 열지 않는다.
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->
@@ -124,7 +127,7 @@ infra/01-gateway/traefik/dynamic/
 
 ##### Prerequisites
 
-파일 공급자용 동적 설정(`blog-export.yml`, `hermes-otlp.yml`, `hermes-webhook.yml`, `middleware.yml`, `openclaw-otlp.yml`, `tls.yaml`)만 두며 Compose와 Dockerfile은 없다. 상위 Compose가 이 폴더를 `/dynamic`에 읽기 전용으로 마운트한다.
+파일 공급자용 동적 설정(`blog-export.yml`, `blog-receiver-otlp.yml`, `hermes-otlp.yml`, `hermes-webhook.yml`, `middleware.yml`, `openclaw-otlp.yml`, `tls.yaml`)만 두며 Compose와 Dockerfile은 없다. 상위 Compose가 이 폴더를 `/dynamic`에 읽기 전용으로 마운트한다.
 
 ##### Selected Start
 

@@ -15,6 +15,7 @@ SERVICES = {
     "firecrawl-api",
     "firecrawl-egress",
     "firecrawl-gate",
+    "firecrawl-metrics-proxy",
     "firecrawl-nuq-postgres",
     "firecrawl-playwright",
     "firecrawl-rabbitmq",
@@ -76,14 +77,31 @@ class FirecrawlStackTests(unittest.TestCase):
         # The pinned API binds every port (3002 and the worker metrics on
         # 3006-3008) on all addresses without authentication, so a network it
         # shares with Prometheus would expose the API, not just /metrics.
-        # Worker metrics wait for a GET-/metrics-only proxy (SPEC-0276
-        # TSK-0044, D-OBS stage 2).
+        # Worker metrics go through firecrawl-metrics-proxy, the only other
+        # member of firecrawl_metrics_net (SPEC-0276 TSK-0044, D-OBS stage 2).
         observability = yaml.safe_load(
             (ROOT / "infra/06-observability/docker-compose.yml").read_text()
         )
         prometheus = set(observability["services"]["prometheus"]["networks"])
         api = set(self.services["firecrawl-api"]["networks"])
         self.assertEqual(set(), prometheus & api)
+        proxy = self.services["firecrawl-metrics-proxy"]
+        self.assertEqual(
+            {"firecrawl_data_net", "firecrawl_metrics_net"}, set(proxy["networks"])
+        )
+        self.assertEqual({"firecrawl_metrics_net"}, prometheus & set(proxy["networks"]))
+        members = {
+            name
+            for name, service in self.services.items()
+            if "firecrawl_metrics_net" in (service.get("networks") or {})
+        }
+        self.assertEqual({"firecrawl-metrics-proxy"}, members)
+        # It listens on its metrics address only and mounts nothing writable.
+        self.assertEqual("10.250.57.2", proxy["command"][-1])
+        self.assertEqual(
+            "10.250.57.2", proxy["networks"]["firecrawl_metrics_net"]["ipv4_address"]
+        )
+        self.assertTrue(all(v.endswith(":ro") for v in proxy["volumes"]))
 
     def test_only_egress_leaves_the_internal_networks(self) -> None:
         for name in (

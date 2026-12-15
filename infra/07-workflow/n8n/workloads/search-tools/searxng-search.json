@@ -1,0 +1,270 @@
+{
+  "id": "hyhSearxngSrch01",
+  "name": "Search Tools: Web Search",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\"query\": \"example\", \"limit\": 5, \"allow_cloud\": false}"
+      },
+      "name": "Called By Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ],
+      "id": "called-by-workflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "const P = {\"deadline_ms\": 48000};\nconst i = $input.first().json;\nconst q = String(i.query ?? '').trim();\nconst limit = i.limit === undefined ? 5 : Number(i.limit);\nif (!q || q.length > 400) throw new Error('query must be 1..400 characters');\nif (!Number.isInteger(limit) || limit < 1 || limit > 10) throw new Error('limit must be 1..10');\n// One absolute deadline for the whole query (policy deadline_rule).\nreturn [{ json: { query: q, limit, allow_cloud: i.allow_cloud === true, deadline_at: Date.now() + P.deadline_ms } }];\n"
+      },
+      "name": "Validate Query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "id": "validate-query"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://searxng.hy.home.arpa/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {
+          "timeout": 12000,
+          "allowUnauthorizedCerts": false,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.query }}"
+            },
+            {
+              "name": "format",
+              "value": "json"
+            }
+          ]
+        }
+      },
+      "name": "SearXNG Gate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "id": "searxng-gate",
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const PROVIDER = \"searxng\";\nconst r = $input.first().json;\nconst h = r.headers || {};\nlet body = r.body;\nif (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }\nbody = body || {};\nconst status = r.error ? 0 : Number(r.statusCode ?? 0);\nconst code = String(r.error?.code ?? r.error?.cause?.code ?? '');\nconst fc = body.failure_class ?? null;\nlet outcome;\nif (!status) outcome = ['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'EHOSTUNREACH'].includes(code) ? 'TRANSIENT_NETWORK' : 'UNKNOWN_OUTCOME';\nelse if (status >= 200 && status < 300) outcome = 'SUCCEEDED';\nelse if (status < 400) outcome = 'POLICY_DENIED'; // a redirect (an SSO page) is never followed\nelse if (status === 401) outcome = 'AUTH_REQUIRED';\nelse if (status === 402) outcome = 'PAYMENT_REQUIRED';\nelse if (status === 403) outcome = fc === 'POLICY_DENIED' ? 'POLICY_DENIED' : 'FORBIDDEN';\nelse if (status === 429) outcome = 'RATE_LIMITED';\nelse if (status === 499 || status === 504) outcome = 'UNKNOWN_OUTCOME';\nelse if (status < 500) outcome = fc === 'POLICY_DENIED' ? 'POLICY_DENIED' : 'INVALID_INPUT';\nelse if (body.error_origin === 'upstream_target') outcome = 'TARGET_FAILED';\nelse if (fc === 'POLICY_DENIED') outcome = 'POLICY_DENIED';\nelse if (status === 502 || status === 503) outcome = 'UPSTREAM_UNAVAILABLE';\nelse outcome = 'UPSTREAM_ERROR';\nconst raw = h['retry-after'];\nlet retry = null;\nif (raw !== undefined) {\n  const n = Number(raw);\n  retry = Number.isFinite(n) ? n : Math.max(0, Math.ceil((Date.parse(raw) - Date.now()) / 1000)) || null;\n}\nreturn [{ json: {\n  provider: PROVIDER, outcome, http_status: status,\n  diagnostic_id: h['x-diagnostic-id'] || body.diagnostic_id || null,\n  error_origin: body.error_origin ?? null, failure_class: fc,\n  retry_after_seconds: retry ?? body.retry_after_seconds ?? null,\n  body: outcome === 'SUCCEEDED' ? body : undefined,\n} }];\n"
+      },
+      "name": "Classify Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "classify-reply"
+    },
+    {
+      "parameters": {
+        "jsCode": "const P = {\"to_next_on\": [\"TRANSIENT_NETWORK\", \"UPSTREAM_UNAVAILABLE\", \"UPSTREAM_ERROR\"], \"next\": \"2a\", \"next_budget_ms\": 14000};\nconst r = $input.first().json;\nconst q = $('Validate Query').first().json;\nif (r.outcome === 'SUCCEEDED') {\n  const results = (r.body?.results || []).slice(0, q.limit).map((x) => ({\n    url: x.url, title: x.title ?? '', snippet: x.content ?? '', source: (x.engines || [x.engine]).filter(Boolean),\n  }));\n  return [{ json: { provider: 'searxng', step: '1', outcome: results.length ? 'SUCCEEDED' : 'NO_RESULTS',\n    diagnostic_id: r.diagnostic_id, results, forward: false } }];\n}\n// Only an availability failure moves on; a refusal, 429, timeout or UNKNOWN\n// ends the query. A step that cannot finish before the deadline does not start.\nlet outcome = r.outcome;\nlet forward = P.to_next_on.includes(outcome);\nif (forward && q.deadline_at - Date.now() < P.next_budget_ms) { forward = false; outcome = 'DEADLINE_EXCEEDED'; }\nconst { body, ...rest } = r;\nreturn [{ json: { ...rest, step: '1', outcome, results: [], forward, next_step: forward ? P.next : null,\n  operation: 'search', query: q.query, limit: q.limit, allow_cloud: q.allow_cloud, deadline_at: q.deadline_at } }];\n"
+      },
+      "name": "Next Step",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "id": "next-step"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "Try Firecrawl",
+              "leftValue": "={{ $json.forward }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Try Firecrawl",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ],
+      "id": "try-firecrawl"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "hyhFirecrawlCol1"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "name": "Firecrawl Search",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        0
+      ],
+      "id": "firecrawl-search"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all();\n"
+      },
+      "name": "Search Ended",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        200
+      ],
+      "id": "search-ended"
+    }
+  ],
+  "connections": {
+    "Called By Workflow": {
+      "main": [
+        [
+          {
+            "node": "Validate Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Query": {
+      "main": [
+        [
+          {
+            "node": "SearXNG Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SearXNG Gate": {
+      "main": [
+        [
+          {
+            "node": "Classify Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Reply": {
+      "main": [
+        [
+          {
+            "node": "Next Step",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Next Step": {
+      "main": [
+        [
+          {
+            "node": "Try Firecrawl",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Try Firecrawl": {
+      "main": [
+        [
+          {
+            "node": "Firecrawl Search",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Search Ended",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": 60
+  },
+  "tags": [
+    {
+      "name": "hy-home-search-tools"
+    }
+  ]
+}

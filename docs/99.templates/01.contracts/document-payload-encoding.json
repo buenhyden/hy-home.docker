@@ -1,11 +1,11 @@
 {
   "adapter_id": "HY-HOME-DOCKER-PAYLOAD-ENCODING",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "authority": "Local adapter of this workspace. It owns only how a Markdown definition or output carries the common envelope; the common contract owns names, order and meaning.",
   "core": {
     "contract_id": "WORKSPACE-DOCUMENT-CORE",
     "versions": [
-      "1.1.0"
+      "1.1.1"
     ]
   },
   "marker_note": "The marker literal was fixed when this workspace first adopted the core (1.0.0). It identifies this adapter's encoding, not the current core version, so existing documents keep it unchanged.",

@@ -124,6 +124,8 @@ from scripts.lib.document_governance.spec_packages import (
     validate_repository_spec_package_lifecycle_details,
 )
 
+# Git's empty tree: an unrelated history diffs its whole committed tree from it.
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 _MARKDOWN_LINK_TARGET = re.compile(r"\]\(([^)\s]+)\)")
 
 
@@ -372,6 +374,14 @@ def _role_design_findings(
     ]
 
 
+def _ownership_findings(root: pathlib.Path) -> list[Finding]:
+    """Check the governance ownership register beside the common contracts."""
+
+    from scripts.lib.document_governance.governance_ownership import check
+
+    return [Finding(location, code, message) for code, location, message in check(root)]
+
+
 _COMMON_DOCUMENT_MAX_BYTES = 256 * 1024
 
 
@@ -572,10 +582,15 @@ def _common_core_findings(
             )
         ]
     profiles = binding.get("profile_bindings", {})
+    # A02B: a replaced product profile keeps its binding without a template,
+    # so the frozen pre-P17 documents it owns keep their envelope check.
+    frozen = registry.common.get("folder_identity_contract", {}).get(
+        "pre_p17_profiles", ()
+    )
     expected = {
         name
         for name, profile in registry.profiles.items()
-        if profile.get("template_id") is not None
+        if profile.get("template_id") is not None or name in frozen
     }
     findings: list[Finding] = []
     if not isinstance(profiles, Mapping) or set(profiles) != expected:
@@ -961,6 +976,7 @@ def _validate_repository_contracts(
     findings.extend(_workspace_inventory_findings())
     if registry_native:
         findings.extend(_role_design_findings(root, profiles))
+        findings.extend(_ownership_findings(root))
 
     readme_registry = profiles.get("_registry") if registry_native else None
     for path in tracked_markdown:
@@ -1726,7 +1742,7 @@ def _changed_paths(
             ["ls-files", "-z", "--others", "--exclude-standard"],
         ),
     ]
-    if base.merge_base:
+    if base.merge_base or base.source.startswith("unrelated:"):
         commands.insert(
             0,
             (
@@ -1737,7 +1753,11 @@ def _changed_paths(
                     "-z",
                     "--no-renames",
                     "--diff-filter=ACDMRT",
-                    f"{base.merge_base}...HEAD",
+                    *(
+                        (f"{base.merge_base}...HEAD",)
+                        if base.merge_base
+                        else (EMPTY_TREE, "HEAD")
+                    ),
                 ],
             ),
         )
@@ -2111,6 +2131,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         if base.merge_base:
             print(
                 f"metadata base: source={base.source} ref={base.ref} merge_base={base.merge_base}",
+                file=sys.stderr,
+            )
+        elif base.source.startswith("unrelated:"):
+            print(
+                f"metadata base: source={base.source} ref={base.ref} unrelated history; committed tree read from the empty tree {EMPTY_TREE}",
                 file=sys.stderr,
             )
         else:

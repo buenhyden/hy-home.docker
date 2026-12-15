@@ -20,6 +20,9 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-infra-med
+    image: hy-home/k6:2.4.0-local
+    # Local build only: never resolve this name against a registry.
+    pull_policy: build
     build: .
     # Keep this one-shot inventory command from being replayed.
     restart: 'no'

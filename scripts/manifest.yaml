@@ -234,6 +234,17 @@ files:
   successor: null
   tests:
   - tests/lib/document_governance/test_links.py
+- path: scripts/lib/document_governance/governance_ownership.py
+  kind: library
+  authority: docs/99.templates/01.contracts/governance-ownership.schema.json
+  lifecycle: active
+  mutation: none
+  consumers:
+  - scripts/lib/document_governance/metadata/reference.py
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/document_governance/test_governance_ownership.py
 - path: scripts/lib/document_governance/identity_history.py
   kind: library
   authority: docs/99.templates/registry.json
@@ -603,6 +614,17 @@ files:
   successor: null
   tests:
   - tests/validation/test_hardening_lib.sh
+- path: scripts/lib/hooks/antigravity_hook.py
+  kind: library
+  authority: .agents/governance/providers/registry.yaml
+  lifecycle: active
+  mutation: none
+  consumers:
+  - scripts/hooks/agent-event-hook.sh
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/hooks/test_antigravity_hook.py
 - path: scripts/lib/hooks/folder_guides.py
   kind: library
   authority: .agents/governance/bootstrap.md
@@ -614,6 +636,18 @@ files:
   successor: null
   tests:
   - tests/lib/hooks/test_folder_guides.py
+- path: scripts/lib/hooks/question_ledger.py
+  kind: library
+  authority: .agents/governance/agentic.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - .agents/governance/agentic.md
+  - scripts/hooks/agent-event-hook.sh
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/hooks/test_question_ledger.py
 - path: scripts/lib/hooks/request_brief.py
   kind: library
   authority: .agents/governance/agentic.md
@@ -867,6 +901,25 @@ files:
   successor: null
   tests:
   - tests/validation/test_agent_memory_capacity.py
+- path: scripts/lib/ops/memory_layout.py
+  kind: library
+  authority: docs/00.workspace/06.maintenance/shared-memory.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - scripts/lib/hooks/session_capture.py
+  - scripts/lib/ops/memory_capacity.py
+  - scripts/lib/ops/memory_cli.py
+  - scripts/operations/agent_memory.py
+  - scripts/operations/memory_layout_migrate.py
+  - scripts/operations/observe.py
+  - scripts/operations/session_analysis.py
+  - scripts/operations/task_forecast.py
+  - scripts/operations/work_dispatch.py
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/ops/test_memory_layout.py
 - path: scripts/lib/ops/memory_search.py
   kind: library
   authority: .agents/governance/environment-constraints.md
@@ -889,6 +942,7 @@ files:
   successor: null
   tests:
   - tests/lib/hooks/test_agent_memory.py
+  - tests/lib/ops/test_memory_sources_pin.py
 - path: scripts/lib/ops/notebook_models.py
   kind: library
   authority: docs/05.operations/03.runbooks/15.labs/0073-open-notebook.md
@@ -1028,6 +1082,30 @@ files:
   successor: null
   tests:
   - tests/lib/ops/test_storage_write_rate.py
+- path: scripts/lib/ops/store_identity.py
+  kind: library
+  authority: docs/00.workspace/06.maintenance/shared-memory.md
+  lifecycle: active
+  mutation: runtime
+  consumers:
+  - scripts/lib/ops/memory_capacity.py
+  - scripts/operations/task_forecast.py
+  - scripts/operations/work_dispatch.py
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/ops/test_store_identity.py
+- path: scripts/lib/ops/store_state.py
+  kind: library
+  authority: docs/00.workspace/06.maintenance/shared-memory.md
+  lifecycle: active
+  mutation: runtime
+  consumers:
+  - tests/lib/ops/test_store_state.py
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/ops/test_store_state.py
 - path: scripts/lib/ops/wiki_preparation.py
   kind: library
   authority: infra/09-platform-ops/project-registration/wiki-preparation/README.md
@@ -1243,6 +1321,17 @@ files:
   tests:
   - tests/validation/test_lab_controller.py
   - tests/validation/test_lab_layout.py
+- path: scripts/operations/memory_layout_migrate.py
+  kind: operations
+  authority: docs/00.workspace/06.maintenance/shared-memory.md
+  lifecycle: active
+  mutation: runtime
+  consumers:
+  - docs/00.workspace/06.maintenance/shared-memory.md
+  disposition: retain
+  successor: null
+  tests:
+  - tests/validation/test_memory_layout_migrate.py
 - path: scripts/operations/mng-pg-immediate-restore-rehearsal.py
   kind: operations
   authority: docs/05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md
@@ -1448,22 +1537,22 @@ files:
   - tests/lib/ops/test_storage_write_rate.py
 - path: scripts/operations/storybook_design_export.py
   kind: operations
-  authority: docs/05.operations/03.runbooks/14.design-system/0101-storybook.md
+  authority: docs/05.operations/03.runbooks/15.labs/0101-storybook.md
   lifecycle: active
   mutation: none
   consumers:
-  - docs/05.operations/03.runbooks/14.design-system/0101-storybook.md
+  - docs/05.operations/03.runbooks/15.labs/0101-storybook.md
   disposition: retain
   successor: null
   tests:
   - tests/validation/test_storybook_image.py
 - path: scripts/operations/storybook_image.py
   kind: operations
-  authority: docs/05.operations/03.runbooks/14.design-system/0101-storybook.md
+  authority: docs/05.operations/03.runbooks/15.labs/0101-storybook.md
   lifecycle: active
   mutation: runtime
   consumers:
-  - docs/05.operations/03.runbooks/14.design-system/0101-storybook.md
+  - docs/05.operations/03.runbooks/15.labs/0101-storybook.md
   disposition: retain
   successor: null
   tests:

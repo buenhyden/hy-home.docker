@@ -45,6 +45,26 @@ CLIENT_STATUSES = {
 }
 ROUTER_LABEL = re.compile(r"traefik\.(http|tcp|udp)\.routers\.([^.]+)\.rule$")
 EXCEPTION_KEYS = {"reason", "scope", "lifetime", "alternative"}
+# The owner's canonical host names (llm-wiki v6.11 D11).
+CANONICAL_HOSTS = {
+    "A": ("windows-192.168.0.22", "Windows", "192.168.0.22"),
+    "B": ("linux-192.168.0.13", "Linux", "192.168.0.13"),
+}
+# service_id + operation bindings (v4 §5.1): one versioned record per operation
+# a product calls, resolving to endpoint profiles by caller environment.
+BINDING_ID = re.compile(r"[a-z0-9-]+\.[a-z0-9_-]+")
+BINDING_SECTIONS = {
+    "business": {"capability", "operation", "owner", "callers"},
+    "deployment": {"kind", "owner"},
+    "auth": {"method", "secret_ref", "manager", "scope", "lifecycle"},
+    "data": {"class", "export", "retention"},
+    "execution": {"deadline_s", "max_calls", "idempotency", "retry", "unknown"},
+    "operations": {"health", "owner", "revision"},
+}
+DEPLOYMENT_KINDS = {"docker", "k8s", "host", "external"}
+DATA_CLASSES = {"public", "internal", "sensitive"}
+# A secret is named by its file or owner reference, never given as a value.
+SECRET_REF = re.compile(r"(secrets/\S+( \(.*\))?|external:\S.*|none(\b.*)?)")
 
 
 def _labels(service):
@@ -148,16 +168,16 @@ def check(ledger: dict, found: dict) -> list[str]:
             if ref not in handoffs:
                 errors.append(f"{ident}: unknown handoff {ref}")
         # "reachable until <handoff>" goes stale once that handoff is finished.
-        for ref in re.findall(r"until ([A-Z][A-Z0-9-]+-H\d+)", row.get("b_access", "")):
+        for ref in re.findall(r"until ([A-Z][A-Z0-9-]+-H\d+)", row.get("a_access", "")):
             if ref in finished:
-                errors.append(f"{ident}: b_access waits on finished handoff {ref}")
+                errors.append(f"{ident}: a_access waits on finished handoff {ref}")
         fact = found.get(ident)
         if fact is None:
             continue
         if fact["kind"] in {"router", "file-router"}:
             if row.get("current") not in ROUTED:
                 errors.append(f"{ident}: a router needs a routed or inactive class")
-            for field in ("auth", "b_access"):
+            for field in ("auth", "a_access"):
                 if not row.get(field):
                     errors.append(f"{ident}: a router needs {field}")
         if fact["kind"] == "host-port" and not ident.startswith("traefik/"):
@@ -182,10 +202,12 @@ def check(ledger: dict, found: dict) -> list[str]:
                 errors.append(f"client {cid}: status is not in the vocabulary")
             if use.get("status") == "VERIFIED" and not use.get("evidence"):
                 errors.append(f"client {cid}: VERIFIED needs evidence")
+    errors.extend(check_bindings(ledger.get("bindings", []), declared))
     hosts, identity = ledger.get("hosts", {}), ledger.get("host_identity")
     if identity is not None:
-        # Repository A/B and the v6.1 package's A/B name the hosts in reverse;
-        # IP and OS are the stable identity (SPEC-0274 TSK-0010).
+        # D11 (llm-wiki v6.11): the owner's names are canonical, A = HyHome
+        # Windows .22 and B = HyHomeLinux Linux .13; IP and OS stay the stable
+        # identity and the reverse package_alias mapping is retired.
         if set(identity) != set(hosts):
             errors.append("host_identity: keys must equal the hosts keys")
         for key, row in identity.items():
@@ -193,16 +215,62 @@ def check(ledger: dict, found: dict) -> list[str]:
                 errors.append(
                     f"host_identity {key}: ip {row.get('ip')} is not in hosts.{key}"
                 )
-        if sorted(r.get("package_alias") for r in identity.values()) != sorted(
-            identity
-        ):
-            errors.append(
-                "host_identity: package aliases must be a permutation of the hosts"
-            )
+            if "package_alias" in row:
+                errors.append(f"host_identity {key}: package_alias is retired (D11)")
+            want = CANONICAL_HOSTS.get(key)
+            if want and (row.get("host_id"), row.get("os"), row.get("ip")) != want:
+                errors.append(
+                    f"host_identity {key}: must be {want[0]} ({want[1]} {want[2]})"
+                )
     for handoff in ledger.get("handoffs", []):
         if handoff.get("owner") not in OWNERS:
             errors.append(
                 f"handoff {handoff.get('id')}: owner must be one of {sorted(OWNERS)}"
+            )
+    return errors
+
+
+def check_bindings(bindings: list, declared: set) -> list[str]:
+    """Each binding names known interfaces and carries every contract section."""
+    errors = []
+    ids = [b.get("id") for b in bindings]
+    for ident in sorted({i for i in ids if ids.count(i) > 1}):
+        errors.append(f"duplicate binding id: {ident}")
+    for b in bindings:
+        bid = b.get("id")
+        if not BINDING_ID.fullmatch(str(bid)):
+            errors.append(f"binding {bid}: id must be <service_id>.<operation>")
+        for ref in b.get("interfaces", []):
+            if ref not in declared:
+                errors.append(f"binding {bid}: unknown interface {ref}")
+        if not b.get("endpoints") or not all(b["endpoints"].values()):
+            errors.append(f"binding {bid}: needs endpoints by caller profile")
+        if not b.get("protocol"):
+            errors.append(f"binding {bid}: needs protocol")
+        for section, keys in BINDING_SECTIONS.items():
+            value = b.get(section)
+            if not isinstance(value, dict):
+                errors.append(f"binding {bid}: lacks {section}")
+                continue
+            missing = sorted(
+                k for k in keys if value.get(k) in (None, "", []) and k != "deadline_s"
+            )
+            if "deadline_s" in keys and "deadline_s" not in value:
+                missing.append("deadline_s")
+            if missing:
+                errors.append(f"binding {bid}: {section} lacks {missing}")
+        if b.get("deployment", {}).get("kind") not in DEPLOYMENT_KINDS:
+            errors.append(
+                f"binding {bid}: deployment kind must be one of {sorted(DEPLOYMENT_KINDS)}"
+            )
+        if b.get("data", {}).get("class") not in DATA_CLASSES:
+            errors.append(
+                f"binding {bid}: data class must be one of {sorted(DATA_CLASSES)}"
+            )
+        ref = str(b.get("auth", {}).get("secret_ref", ""))
+        if ref and not SECRET_REF.fullmatch(ref):
+            errors.append(
+                f"binding {bid}: secret_ref must be a secrets/ path, external:<owner> or none"
             )
     return errors
 
@@ -221,7 +289,7 @@ def report(ledger: dict, found: dict) -> str:
             row.get("target", ""),
             ", ".join(row.get("consumers", [])),
             row.get("auth", ""),
-            row.get("b_access", ""),
+            row.get("a_access", ""),
             row.get("status", ""),
             ", ".join(row.get("handoff", [])),
         ]

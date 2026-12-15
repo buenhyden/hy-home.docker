@@ -1,13 +1,13 @@
 ---
 title: "02-Auth OAuth2 Proxy Operations Policy"
-version: "2.0.2"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0015"
 parent_ids:
@@ -112,6 +112,8 @@ Keycloak realm/client 운영은 [POL-0014](0014-keycloak.md)가 다룬다.
 | POL-0015-R38 | upgrade | 필수: 격리된 OIDC/PKCE/ForwardAuth/logout test 후에만 수행한다 | none | none |
 | POL-0015-R39 | upgrade | 필수: 이전 image 선언을 보존한다 | none | none |
 | POL-0015-R40 | upgrade | 필수: session 무효화 계획을 기록한다 | none | none |
+| POL-0015-R41 | secret 주입 경로 | 필수: 선택한 image의 entrypoint 스크립트 한 경로로만 주입하고 Compose inline shell을 두지 않는다. 필요한 session-store secret이 없으면 기동하지 않는다 | none | none |
+| POL-0015-R42 | degraded-mode 종료 | 필수: 승인된 종료 조건에 도달하면 fail-closed 이전 상태로 원복하고 기록한다 | 수동 | none |
 
 - **필수**:
   - `check-all-hardening.sh 02-auth` 실패 0건을 유지해야 한다.
@@ -129,6 +131,10 @@ Keycloak realm/client 운영은 [POL-0014](0014-keycloak.md)가 다룬다.
   - 이미지 실행 계정은 non-root여야 한다(`dev.Dockerfile`은 `oauth2proxy`, `Dockerfile`은 UID 100/GID 101).
   - 세션 정책은 `cookie_secure=true`, `cookie_httponly=true`, `cookie_samesite=lax`, `cookie_refresh=1h`, `cookie_expire=12h`를 유지한다.
   - 기본 운영 모드는 fail-closed다.
+  - secret 주입은 선택한 image의 entrypoint(`docker-entrypoint.sh`, 기본 `dev.Dockerfile`은 `docker-entrypoint.dev.sh`) 한 경로로만 한다. Compose에 inline shell로 secret을
+    읽는 로직을 두지 않으며, entrypoint는 필요한 session-store secret 파일이 없거나 비어 있으면
+    기동하지 않는다.
+  - degraded-mode는 승인된 범위·종료 조건 안에서만 쓰고 끝나면 fail-closed 이전 상태로 원복한다.
 - **허용**:
   - 운영 승인 하에 degraded-mode를 제한적으로 수행(원복 절차 필수)
   - 환경별 도메인 변수(`DEFAULT_URL`) 조정
@@ -207,6 +213,7 @@ volume·인증서·secret 삭제는 서비스 중지와 분리된 승인 대상�
 - 세션/credential 경계: 명명된 검사 없음 R22~R26 (`POL-0015-` 접두)
 - 공통 통제: 명명된 검사 없음 R27~R31; 수동 검토 R32 (`POL-0015-` 접두)
 - 세션/업그레이드: 명명된 검사 없음 R33, R35~R40; 수동 검토 R34 (`POL-0015-` 접두)
+- 주입/원복: 명명된 검사 없음 R41; 수동 검토 R42 (`POL-0015-` 접두). hardening 점검은 entrypoint의 session-store secret 선택만 확인한다.
 - `/ping` runtime 점검(`docker compose --profile auth exec oauth2-proxy wget -qO- http://127.0.0.1:4180/ping`)은 runtime-only이며 어느 규칙을 검증하는지 본문이 연결하지 않는다.
 
 #### Ownership

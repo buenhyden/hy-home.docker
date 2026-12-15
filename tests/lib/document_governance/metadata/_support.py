@@ -131,6 +131,20 @@ def copy_registry_contract_fixture(root: pathlib.Path) -> pathlib.Path:
             for key in ("source_path", "schema_path")
         ),
     }
+    # The ownership register and every file it names, so its active rows
+    # resolve in the fixture as they do in the repository.
+    ownership = pathlib.Path("docs/99.templates/01.contracts/governance-ownership.json")
+    relative_paths |= {
+        ownership,
+        pathlib.Path("docs/99.templates/01.contracts/governance-ownership.schema.json"),
+    }
+    for entry in json.loads((ROOT / ownership).read_text(encoding="utf-8"))["entries"]:
+        named = [entry["normative_owner"], *entry["consumers"], *entry["projections"]]
+        if "value_owner" in entry:
+            named.append(entry["value_owner"])
+        relative_paths |= {
+            pathlib.Path(item["path"].split("#", 1)[0]) for item in named
+        }
     for relative_path in sorted(relative_paths):
         target = root / relative_path
         target.parent.mkdir(parents=True, exist_ok=True)

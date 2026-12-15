@@ -1,13 +1,13 @@
 ---
 title: "Dozzle Operations Policy"
-version: "2.0.2"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0072"
 parent_ids:
@@ -84,6 +84,10 @@ Dozzle은 OPTIONAL 특권 관리자 뷰어다. 네이티브 OIDC와 CIDR 제한�
 - `admin`/`admin-logs`만 사용한다. Dozzle을 HOME 밖에 유지한다.
 - 네이티브 OIDC, 시크릿 파일 전달, TLS issuer 신뢰, 관리자 CIDR allowlist를
   보존한다. 역할/필터를 검증한다. 로그인만으로 최소 권한이 되지는 않는다.
+- `:ro`는 socket 파일 자체의 쓰기만 막을 뿐 Docker API 호출 범위를 제한하지
+  않는다. 따라서 Dozzle은 host의 모든 컨테이너 로그와 메타데이터를 읽을 수 있다.
+  Dozzle은 운영 Docker daemon을 공유하므로 agent sandbox나 격리 실험 환경으로 쓰지
+  않는다.
 - `:ro`여도 소켓을 root와 동등한 것으로 취급한다. 승인된
   요구사항과 소켓 제한 설계가 달리 정하지 않는 한 shell/actions는 꺼진
   상태를 유지한다.

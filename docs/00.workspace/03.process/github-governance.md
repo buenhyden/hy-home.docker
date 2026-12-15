@@ -1,13 +1,13 @@
 ---
 title: "GitHub Governance Policy"
-version: "2.2.0"
+version: "2.6.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-02"
+updated: "2026-12-15"
 ---
 
 # GitHub Governance Policy
@@ -98,7 +98,7 @@ None: this document states no exclusion.
 | GITHUB-GOVERNANCE-R32 | Owner acceptance | Forbidden: letting an automated check, App or signature stand in for the owner's acceptance | none | none |
 | GITHUB-GOVERNANCE-R33 | Acceptance or ADR decision | Allowed: making it without a signed commit or tag | none | none |
 | GITHUB-GOVERNANCE-R34 | Agent proposes changes | Required: list the CODEOWNERS paths touched and the review gates that apply | none | none |
-| GITHUB-GOVERNANCE-R35 | Current Task | Allowed: naming a temporary recovery commit | none | none |
+| GITHUB-GOVERNANCE-R35 | Current Task | Allowed: naming a temporary recovery commit until P17; it is never a durable recovery source | none | none |
 | GITHUB-GOVERNANCE-R36 | Current Task | Forbidden: turning a branch tip, expected SHA, checksum or commit census into a standing merge Gate | none | none |
 | GITHUB-GOVERNANCE-R37 | Always | Forbidden: `.github/rulesets/main-protection.md` issuing a merge or branch rule of its own | none | none |
 | GITHUB-GOVERNANCE-R38 | Change delivered to `main` | Required: deliver it through a pull request | none | none |
@@ -107,7 +107,7 @@ None: this document states no exclusion.
 | GITHUB-GOVERNANCE-R41 | Long-lived branch other than `main` | Required: explicit user authorization | none | none |
 | GITHUB-GOVERNANCE-R42 | Before integration | Forbidden: rewriting a current Task's named recovery commit | none | none |
 | GITHUB-GOVERNANCE-R43 | Integrating referenced objects | Required: use a merge commit or fast-forward rather than rewriting them | none | none |
-| GITHUB-GOVERNANCE-R44 | History cleanup beyond the completed feature branch | Required: explicit authorization | none | none |
+| GITHUB-GOVERNANCE-R44 | History cleanup beyond the completed feature branch | Required: explicit authorization; the P17 reset of managed heads and tags to a new lineage, after the preceding obligations complete, is the planned instance | none | none |
 | GITHUB-GOVERNANCE-R45 | Renovate PR (`renovate/**`) | Required: follow the same pull request protocol | none | none |
 | GITHUB-GOVERNANCE-R46 | Always | Required: branch protection requires up-to-date branches and stays strict | none | none |
 | GITHUB-GOVERNANCE-R47 | Bringing a Renovate branch up to date | Required: run Renovate (the `rebase` label or a new run) | none | none |
@@ -163,6 +163,12 @@ None: this document states no exclusion.
 | GITHUB-GOVERNANCE-R120 | Issue forms | Required: collect problem/request, priority and optional contract/execution links | none | none |
 | GITHUB-GOVERNANCE-R121 | Spec and Task records | Required: Specs retain AC/contracts and Tasks retain actual commands, results, acceptance and authorization | none | none |
 | GITHUB-GOVERNANCE-R122 | Mirroring Task state to Projects | Forbidden: adding an App/PAT just to mirror Task state | none | none |
+| GITHUB-GOVERNANCE-R128 | Describing a rollback | Required: state the current procedure and the actual current artifact (delivered revision, image or release asset) in enough detail to act on; forbidden: requiring past Git history as the reference | none | none |
+| GITHUB-GOVERNANCE-R129 | Adopting a dependency version | Required: a cooldown from its publication of 7 days for a minor or patch, 14 days or more for a major, 0 days for a security fix and 2 days (1 to 3) for a trusted publisher, each confirmed against the exact advisory and the publication timestamp; the values live in `infra/09-platform-ops/renovate/release-age-policy.json` (POL-0086-R63), and a security label, bot name or requester text shortens no wait | `python3 -m scripts.lib.supply_chain.release_age_gate` | the round Task's advisory and timestamp record and the gate output |
+| GITHUB-GOVERNANCE-R130 | Remote branch protection detail not authenticated and read back | Required: report it as `unconfirmed` | none | none |
+| GITHUB-GOVERNANCE-R131 | Before a remote history reset (new root) | Required: freeze every writer that can republish an old branch, tag or SHA, through the interface in 4.2, record each frozen writer and its exact resume step, and resume only on the new lineage | none | the reset Task's freeze and resume record |
+| GITHUB-GOVERNANCE-R132 | First push and PR on a new root | Required: accept a required context only from a run on the new head SHA; an old check suite, status or runner registration is never inherited; a job that never got a runner (account, billing or policy block) is reported `BLOCKED` with its owner, not `FAIL`, and no check is bypassed | none | the reset Task's run URLs and SHAs |
+| GITHUB-GOVERNANCE-R133 | Deleting tags or refs on the remote | Required: confirm the deletion by re-reading the remote ref set (`git ls-remote --refs origin`, without the provider read-only `refs/pull/*` namespace) and comparing it with the expected set; a tag's expected value is its ref object OID (the tag object of an annotated tag, never its peeled commit); forbidden: counting deletion events or notifications as proof | none | the reset Task's before and after ref sets |
 
 ###### 1. Repository Protection Contract
 <!-- core-payload-level:4 -->
@@ -176,7 +182,7 @@ None: this document states no exclusion.
   back before claiming enforcement. `.github/rulesets/main-protection.md`
   records the target settings and dated authenticated read-backs; tracked
   files do not prove applied control-plane state.
-- If remote enforcement is absent or unknown, agents must still follow protected-branch discipline locally and report the remote enforcement state as blocked or unverified.
+- If remote enforcement is absent or unknown, agents must still follow protected-branch discipline locally and report the remote enforcement state as blocked or unverified; a protection detail not read back stays `unconfirmed` (R130).
 - Required status checks listed in `.github/rulesets/main-protection.md` define
   the local desired contract. Agents must not declare a PR ready to merge
   without separately verified remote checks, or must explicitly report that
@@ -212,7 +218,8 @@ target and action.
   fresh context who did not write it; a low-risk diff closes with the author
   check that policy defines. The owner then accepts
   each criterion explicitly in the Task's Criterion Acceptance, which a merge
-  is not. Git history and the recovery rules below cover rollback. The review
+  is not. A rollback states the current procedure and the actual current
+artifact it returns to (R128); it does not require past Git history. The review
   path calls no model-inference API, under the
   [agentic policy](../../../.agents/governance/agentic.md#execution-rules). One person's review is never
   recorded as two independent approvals, and an automated check, App, or
@@ -220,8 +227,11 @@ target and action.
   ADR decision requires a signed commit or tag; GitHub's signed-commit
   protection is a separate server setting.
 - When agents propose changes, they must list which CODEOWNERS paths are touched and which review gates apply.
-- Git history is the recovery mechanism. A current Task may name a temporary
-  recovery commit, but must not turn a branch tip, expected SHA, checksum, or
+- Git history is not a durable recovery source: the commit and tag history of
+  managed heads and tags is reset to a new lineage at P17, while GitHub pull
+  request refs, server caches and other clones are not guaranteed to be
+  erased. Until then a current Task may name a temporary recovery commit, but
+  must not turn a branch tip, expected SHA, checksum, or
   commit census into a standing merge Gate.
 
 ###### 3. Merge and Branch Discipline
@@ -243,7 +253,8 @@ rule of its own.
 - Do not rewrite a current Task's named recovery commit before integration. Use
   a merge commit or fast-forward rather than rewriting referenced objects.
   History cleanup beyond the completed feature branch requires explicit
-  authorization.
+  authorization; the P17 history reset is its planned instance and runs only
+  after the preceding obligations are complete.
 - Renovate pull requests (`renovate/**`) follow the same protocol. The branch
   protection requires up-to-date branches and stays strict. Bring a Renovate
   branch up to date by running Renovate (the `rebase` label or a new run), not
@@ -254,6 +265,10 @@ rule of its own.
   own approval, and CI does not build local images. The update rules and
   procedure are owned by
   `docs/05.operations/02.policies/10.platform-and-backup/0086-dependency-version-management.md`.
+  Whatever route adopts a version, its cooldown from publication is 7 days for
+  a minor or patch, 14 days or more for a major, 0 days for a security fix and
+  2 days (1 to 3) for a trusted publisher, confirmed against the exact advisory
+  and the publication timestamp (R129).
 - Draft or WIP pull requests are never merge-ready. They must list their
   remaining work in the PR template.
 - Agents must never modify another agent's in-progress branch without explicit coordination.
@@ -289,6 +304,35 @@ and the pull request history; a later change needs a fresh read-back.
 | Dependabot | Not applicable: version updates removed 2026-11-09 (POL-0086), automatic security fixes off; alerts stay on as Renovate input | - | - | - | - |
 | `github-actions[bot]` | Active for labels, greetings, stale marking and manual release publication | `pull_request` (labeler, greetings), `issues`, `schedule` (stale), `workflow_dispatch` (release); no `pull_request_target` | - | Per-job least privilege; only release publication has `contents: write` | Opens no pull requests |
 | Owner | Active | Pull requests and the approved release dispatch | Feature branches against `main` | Personal account | Same required check; zero required approvals because the single collaborator cannot approve their own PR |
+
+Re-read on 2026-12-15: the open dependency PRs were #1683 and #1684
+(`renovate/**`) and #1685 (owner's security branch), all authored as the
+owner. Because self-hosted Renovate uses the owner's token, an actor or author
+name cannot tell Renovate from the owner; trust comes from the branch, the
+required check and review (R127), never from the name. No workflow uses
+`pull_request_target` or `workflow_run`, so a fork PR gets a read-only token
+and no secret; Dependabot is absent and is not added.
+
+###### 4.2 Writer Freeze and Resume Interface
+<!-- core-payload-level:4 -->
+
+These are the writers a remote reset must stop (R131). The freeze and its
+one-time exception run only in the approved reset step; this table is the
+interface, not an approval.
+
+| Writer | Writes | Freeze | Resume on the new lineage |
+| --- | --- | --- | --- |
+| Renovate, self-hosted | `renovate/**` branches, PRs, Dashboard issue | `systemctl disable --now hyhome-renovate.timer`; no on-demand `docker compose ... run renovate` | Clear the `renovate-cache` volume (its clone and branch state belong to the old lineage) with its own approval, then re-enable the timer and confirm the first run opens branches from the new `main` |
+| `publish-release.yml` | SemVer tag and release assets | Dispatch nothing; `gh workflow disable publish-release.yml` if a dispatch must be impossible | `gh workflow enable publish-release.yml`; the first release is cut from the new `main` SHA |
+| `pr-labeler.yml`, `greetings.yml`, `stale.yml` | Labels and comments only | None needed: they write no ref | - |
+| Owner and agent clones, worktrees | Any branch or tag on push | Stop pushes; list each clone | Re-clone or re-bind each owned clone to the new root before its next push (P17) |
+| Pull request merges (UI, API, auto-merge) | A merge commit or a squashed or rebased commit on `main` | Merge no pull request by any route; turn off auto-merge on every open pull request and record each | Re-enable auto-merge only on a pull request rebased onto the new root; merge nothing based on the old lineage |
+
+The installed `scripts/hooks/pre-push-guard.sh` and the agent rule
+`block-direct-main-push` refuse every push to `refs/heads/main`, the reset's
+expected-OID lease push included; an agent cannot run that push. The owner
+runs it in the approved reset step, and neither guard is changed or bypassed
+for it.
 
 ###### 5. Execution Boundary and Remote Mutation
 <!-- core-payload-level:4 -->
@@ -352,7 +396,7 @@ The PR candidate invokes `changed` in shard jobs with read-only permissions
 and validated merge, base and head context. Routing uses the same selector
 to start the document shard only when it has leaves, while core starts
 independently. The required `candidate-quality` aggregate needs routing and
-every shard. It accepts a skipped document shard only after successful routing
+every shard, and it reflects only the leaves routing selects as needed. It accepts a skipped document shard only after successful routing
 explicitly selects no leaves and the shard supplies no execution output. A
 missing, failed, cancelled or contradictory result fails the aggregate. No feature-push, title-edit or main full-profile rerun
 is registered: with merge commits only and strict up-to-date protection, the
@@ -423,14 +467,15 @@ If any gate is unmet, the task status is "blocked" not "done."
 
 ##### Limits
 
-Six rules name a check the policy ties to them (R48, R60, R61, R104, R124, R125); every other rule names none:
+Seven rules name a check the policy ties to them (R48, R60, R61, R104, R124, R125, R129); every other rule names none:
 
-- Protection and remote read-back: R1-R8.
+- Protection and remote read-back: R1-R8, R130.
 - CODEOWNERS review: R9-R13, R34.
 - Issues, Tasks and Projects: R14-R20, R120-R122.
 - PR completion, review and acceptance: R21-R33, R123.
-- Recovery, merge and branch discipline: R35-R44, R54-R56.
-- Renovate and dependency updates: R45-R47, R49-R53.
+- Recovery, merge and branch discipline: R35-R44, R54-R56, R128.
+- Renovate and dependency updates: R45-R47, R49-R53; the cooldown (R129) names the release-age gate, which proves the wait only.
+- Remote reset writers, new-root checks and ref deletion: R131-R133; the actual freeze, run and ref read-back are recorded in the reset Task.
 - Actions security: R57-R59, R62-R65; runners and automation actors R124, R126, R127.
 - Execution boundary, remote mutation, tracked workflow definitions and evidence by change type (R66-R88): moved to [Validation routing](../04.quality/validation-routing.md) and [Approval boundaries](../04.quality/approval-boundaries.md) and not reused here.
 - QA definition trust: R89-R98.

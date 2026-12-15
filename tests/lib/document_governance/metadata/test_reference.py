@@ -739,7 +739,7 @@ class RepositoryContractIntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root, registry = self.fixture(directory)
             finding = reference_module.Finding(
-                "projects/storybook/nextjs/package.json",
+                "labs/storybook/nextjs/package.json",
                 "version-downgrade",
                 "fixture",
             )
@@ -818,6 +818,9 @@ class RepositoryContractIntegrationTests(unittest.TestCase):
                 ),
                 mock.patch.object(
                     reference_module, "_role_design_findings", return_value=[]
+                ),
+                mock.patch.object(
+                    reference_module, "_ownership_findings", return_value=[]
                 ),
                 mock.patch.object(
                     reference_module, "_changed_paths", return_value=set()

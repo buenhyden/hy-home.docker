@@ -1,13 +1,13 @@
 ---
 title: "LGTM Stack Usage Guide"
-version: "2.0.1"
+version: "2.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "GDE-0042"
 created: "2026-03-25"
@@ -102,16 +102,18 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 2. Data path를 기준으로 각 component 역할을 확인한다.
 
-   - **Metrics**: Prometheus가 exporter를 scrape하고 TSDB 데이터를 `prometheus-data`에 저장한다.
+   - **Metrics**: Prometheus가 exporter, service, Alloy self-metrics(`alloy:12345`)를 직접 scrape하고 TSDB 데이터를 `prometheus-data`에 저장한다. Alloy가 모든 metric을 대신 수집하는 구조가 아니다.
    - **Logs**: Alloy가 Docker 로그를 `http://loki:3100/loki/api/v1/push`로 Loki에 보내며, Loki는 chunk/index를 SeaweedFS bucket `loki-bucket`에 저장한다.
-   - **Traces**: Alloy가 `4317/4318`에서 OTLP를 받아 Tempo로 trace를 export하며, Tempo는 block을 SeaweedFS bucket `tempo-bucket`에 저장한다.
+   - **Traces**: Alloy가 `4317/4318`에서 OTLP를 받아 Tempo로 trace를 export하며, Tempo는 block을 SeaweedFS bucket `tempo-bucket`에 저장한다. Traefik은 자체 trace를 Alloy를 거치지 않고 `tempo:4317`로 직접 보낸다.
+   - **Authenticated OTLP receivers**: HOME은 `.env.example`의 `ALLOY_CONFIG_FILE=config.home.alloy`로 bearer 인증 OTLP/HTTP receiver를 추가한다. k6 quality metric은 `4319` receiver를 거쳐 Prometheus remote write로, Hermes telemetry는 `4320` receiver를 거쳐 Tempo·Loki·Prometheus로 간다. token은 Docker secret 파일로만 읽는다.
    - **Visualization**: Grafana가 Prometheus, Loki, Tempo, Alertmanager, Pyroscope를 위한 datasource를 provision한다.
    - **Alerting**: Prometheus가 `alertmanager:9093`으로 alert를 보낸다.
    - **Batch metrics**: Pushgateway가 단기 job을 위해 metric을 버퍼링한다.
    - **Container metrics**: cAdvisor가 container 리소스 metric을 노출한다.
    - **Host metrics**: node-exporter는 SPEC-0225부터 host network namespace에서 실행하며 `obs_net` gateway 주소에 listen한다. Prometheus와 Alloy는 `extra_hosts`의 `node-exporter:10.250.5.1`로 접근한다.
-   - **Profiles**: Pyroscope가 profile backend와 Grafana datasource를 제공한다.
+   - **Profiles**: Alloy가 선언한 pprof target을 scrape해 Pyroscope로 보내며, Pyroscope는 local filesystem backend(`pyroscope-data`)에 저장하고 Grafana datasource를 제공한다. target 선언만으로 수집 성공은 증명되지 않는다.
    - **Availability**: Gatus가 선언된 endpoint를 probe하고 history를 SQLite `gatus-data`에 저장한다.
+   - **Grafana state**: Grafana는 외부 PostgreSQL을 구성하지 않으며 dashboard·사용자 등 mutable state를 `grafana-data`의 SQLite에 둔다. `mng-pg`는 `grafana_reader` 계정으로 조회하는 PostgreSQL datasource일 뿐 Grafana state 저장소가 아니다.
    - **GPU metrics**: dcgm-exporter는 `obs-gpu`에서만 선택되며 Prometheus가 `dcgm-exporter:9400`을 scrape한다.
 
 3. Grafana datasource wiring을 확인한다.
@@ -146,8 +148,9 @@ Actual inputs and preconditions are those declared by the role payload below.
 <!-- core-payload-level:4 -->
 
 - **Single-pane assumption**: Grafana UI가 정상이어도 backend datasource가 unhealthy이면 일부 panels만 실패할 수 있다.
-- **Retention assumption**: Loki `168h` 요구에는 marker persistence gap이 있고 Tempo `24h` 요구는 source에서 설정되지 않았다. [POL-0048](../../02.policies/07.observability/0048-telemetry-retention.md)의 미준수 구분과 Pyroscope capacity 경계를 따른다. 다른 항목의 regex match는 retention 검증이 아니다.
+- **Retention assumption**: Loki `168h` 요구에는 marker persistence gap이 있고 Tempo는 `block_retention: 24h`를 선언하지만 실제 삭제는 검증되지 않았다. [POL-0048](../../02.policies/07.observability/0048-telemetry-retention.md)의 미준수 구분과 Pyroscope capacity 경계를 따른다. 다른 항목의 regex match는 retention 검증이 아니다.
 - **Collector assumption**: Alloy pipeline이 실패하면 Loki/Tempo/Prometheus/Grafana가 정상이어도 telemetry가 비어 보일 수 있다.
+- **Recovery split**: Loki·Tempo의 SeaweedFS bucket(`loki-bucket`, `tempo-bucket`) 이력은 backup하지 않고 손실 시 새로 수집하는 데이터다. Prometheus local TSDB는 metric의 durable authority이며 remote-write receiver가 켜져 있어도 외부 장기 저장소를 뜻하지 않는다. tracked config·provisioning, Prometheus TSDB, Grafana SQLite state, Gatus SQLite history는 복구 대상 운영 상태이며 [POL-0048](../../02.policies/07.observability/0048-telemetry-retention.md)과 [POL-0021](../../02.policies/10.platform-and-backup/0021-backup-and-restore.md)의 범위를 따른다. observability SQLite는 workspace memory나 Wiki DB 같은 다른 SQLite 저장소와 합치지 않는다.
 - **Secret evidence**: SeaweedFS, Grafana, Alertmanager, Prometheus secret 값은 기록하지 않는다.
 - **Runbook scope**: 이 stack guide는 복구 절차가 아니다. 장애 대응은 service별 runbook을 따른다.
 

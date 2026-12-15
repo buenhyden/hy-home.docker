@@ -90,3 +90,36 @@ class DocsRetrievalEvalTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FrontmatterCreatedTests(unittest.TestCase):
+    """On a new parentless root every Git add date is the root date: the
+    frontmatter `created` date keeps the time split meaningful."""
+
+    def test_build_reads_frontmatter_created_before_git(self):
+        import pathlib
+        import subprocess
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            docs = root / "docs"
+            docs.mkdir()
+            (docs / "old.md").write_text(
+                '---\ntitle: "Old"\ncreated: "2024-02-03"\n---\n\n# Old\n\nalpha\n',
+                encoding="utf-8",
+            )
+            (docs / "plain.md").write_text(raw("Plain", "beta"), encoding="utf-8")
+            env = {
+                "GIT_AUTHOR_NAME": "t",
+                "GIT_AUTHOR_EMAIL": "t@example.invalid",
+                "GIT_COMMITTER_NAME": "t",
+                "GIT_COMMITTER_EMAIL": "t@example.invalid",
+                "GIT_COMMITTER_DATE": "2027-01-01T00:00:00+00:00",
+                "PATH": "/usr/bin:/bin",
+            }
+            for args in (("init", "-q"), ("add", "-A"), ("commit", "-qm", "root")):
+                subprocess.run(("git", *args), cwd=root, check=True, env=env)
+            rows = {row["path"]: row["created"] for row in ev.build(root, "HEAD")}
+        self.assertEqual("2024-02-03", rows["docs/old.md"])
+        self.assertTrue(rows["docs/plain.md"].startswith("2027-01-01"))

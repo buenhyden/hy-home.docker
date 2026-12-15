@@ -110,89 +110,6 @@ class Finding:
     detail: str
 
 
-PROTECTED_RESEARCH_PACKAGE = pathlib.PurePosixPath(
-    "docs/90.references/01.research/0002-agentic-engineering-research-pack"
-)
-_DECLARATION_HEADING = re.compile(r"^(#{2,6}) Preservation Declaration[ \t]*$", re.M)
-_DECLARED_LEAF = re.compile(r"^- `([^`/][^`]*)`$")
-
-
-def protected_research_declaration(root: pathlib.Path) -> str:
-    """The package README owns protection; no Task or archive record does."""
-
-    text = read_bounded_regular(
-        pathlib.Path(root),
-        PROTECTED_RESEARCH_PACKAGE / "README.md",
-    ).decode("utf-8")
-    heading = _DECLARATION_HEADING.search(text)
-    if heading is None:
-        raise ValueError("protected research package declares no preservation section")
-    # The section ends at the next heading of the same or a higher level.
-    level = len(heading.group(1))
-    following = re.compile(rf"^#{{1,{level}}} ", re.M).search(text, heading.end())
-    return text[heading.start() : following.start() if following else len(text)]
-
-
-def protected_research_paths(root: pathlib.Path) -> frozenset[str]:
-    """Repository-relative paths the declaration protects, derived not pinned."""
-
-    declared: set[str] = set()
-    for line in protected_research_declaration(root).splitlines():
-        match = _DECLARED_LEAF.fullmatch(line.strip())
-        if match is None:
-            continue
-        relative = pathlib.PurePosixPath(match.group(1))
-        if relative.is_absolute() or ".." in relative.parts:
-            raise ValueError(
-                f"protected research declaration path is unsafe: {relative}"
-            )
-        declared.add((PROTECTED_RESEARCH_PACKAGE / relative).as_posix())
-    if not declared:
-        raise ValueError("protected research declaration lists no path")
-    return frozenset(declared)
-
-
-def validate_protected_research(
-    root: pathlib.Path,
-    *,
-    consumers: Sequence[pathlib.PurePosixPath] | None = None,
-) -> tuple[Finding, ...]:
-    """Declared set equals the on-disk set, whatever the consumer set is.
-
-    Consumers are accepted so a caller can show what it measured; an empty set
-    is not a retirement signal, because this package is retained at zero
-    consumers by SPEC-0158.
-    """
-
-    del consumers
-    root = pathlib.Path(root)
-    declared = protected_research_paths(root)
-    package = root / PROTECTED_RESEARCH_PACKAGE
-    observed: set[str] = set()
-    for path in package.rglob("*"):
-        if path.is_symlink() or not path.is_file():
-            continue
-        observed.add(path.relative_to(root).as_posix())
-    findings: list[Finding] = []
-    for relative in sorted(declared - observed):
-        findings.append(
-            _finding(
-                "protected-research-missing",
-                pathlib.PurePosixPath(relative),
-                "declared but absent",
-            )
-        )
-    for relative in sorted(observed - declared):
-        findings.append(
-            _finding(
-                "protected-research-undeclared",
-                pathlib.PurePosixPath(relative),
-                "present but undeclared",
-            )
-        )
-    return tuple(findings)
-
-
 @dataclasses.dataclass(frozen=True)
 class _LoadBudget:
     entries: int = 0
@@ -953,17 +870,11 @@ def validate_current_references(root: pathlib.Path) -> tuple[Finding, ...]:
                 )
             )
 
-    findings.extend(validate_protected_research(root))
-
     allowed_files = {
         pathlib.PurePosixPath("README.md"),
         pathlib.PurePosixPath("AGENTS.md"),
         pathlib.PurePosixPath("CLAUDE.md"),
         *(pathlib.PurePosixPath(category) / "README.md" for category in CATEGORIES),
-        *(
-            pathlib.PurePosixPath(relative).relative_to("docs/90.references")
-            for relative in protected_research_paths(root)
-        ),
         *(
             pathlib.PurePosixPath(relative).relative_to("docs/90.references")
             for relative in generated_paths
@@ -996,7 +907,7 @@ def validate_current_references(root: pathlib.Path) -> tuple[Finding, ...]:
                 _finding(
                     "unregistered-reference-file",
                     pathlib.PurePosixPath("docs/90.references") / relative,
-                    "not a package README, protected leaf, or generated owner",
+                    "not a package README, research member, or generated owner",
                 )
             )
 

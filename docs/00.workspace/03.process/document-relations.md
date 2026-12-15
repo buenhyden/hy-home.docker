@@ -1,13 +1,13 @@
 ---
 title: "Document Relations"
-version: "1.2.0"
+version: "1.3.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-02"
+updated: "2026-12-13"
 created: "2026-12-01"
 ---
 
@@ -106,6 +106,8 @@ A provider-owned runtime projection is exempt. Operator-created files under `sec
 | DOCUMENT-RELATIONS-R45 | Pre-existing temporary-source reference | Allowed: only an exact row (source path, source content hash, target, anchor, owner, authority, P17) in the adoption binding while `phase` is `precutover`; after adoption the list may only lose rows against the merge base, and `remove_at` is always `P17`; each listed reference is printed and reported as `PENDING_DISPOSITION`, never PASS, and both gates record that status in their evidence (VALIDATION-ROUTING R145); a durable source, a changed source, a new or re-hashed row, an ambiguous artifact ID or `phase: current` fails | `check-document-links.py --mode direction`; `test_reference_direction` | none |
 | DOCUMENT-RELATIONS-R46 | Durable profile in the Registry | Required: `allowed_parent_profiles` names durable profiles only (policy: requirements package; guide: policy or runbook; runbook: guide or policy) | `check-document-links.py --mode direction` refuses a temporary parent; `check-document-metadata.py` enforces the allowed profiles | none |
 | DOCUMENT-RELATIONS-R47 | Git history named as the content or recovery source of a durable rule (REF-004) | Forbidden | Review; no deterministic check | none |
+| DOCUMENT-RELATIONS-R48 | A durable document relies on a revision-addressed reference (commit-pinned URL, commit and path, or past Git state) | Required: state the current content the reader needs in the document itself; the commit and tag history of managed heads and tags is reset to a new lineage at P17, so such a reference is a pointer only and never a recovery source | Review; no deterministic check | none |
+| DOCUMENT-RELATIONS-R49 | Registry and schema bindings, document tables and checks that record a relation | Required: consume the same direction as R41-R46; progress links inside a temporary package stay allowed (R43) | `check-document-links.py --mode direction` for links; review for tables | none |
 
 ###### Entry point for documents outside `docs/`
 <!-- core-payload-level:4 -->
@@ -170,7 +172,12 @@ meaning without a title. The title is one of `normative`, `evidence`,
 A required link must resolve. An evidence link whose target may later be
 deleted uses a revision-addressed form, such as a commit-pinned repository URL
 or a commit and path in plain text, because a relative link to a deleted file
-cannot stay resolved. A link titled `evidence` is a commit-pinned `https://`
+cannot stay resolved. Such a revision is a pointer, not a recovery source:
+the commit and tag history of managed heads and tags is reset to a new lineage
+at P17, while GitHub pull request refs, server caches and other clones are not
+guaranteed to be erased. A durable document therefore states the current
+content it relies on instead of sending the reader to past Git state (R47,
+R48). A link titled `evidence` is a commit-pinned `https://`
 URL, whose path holds a 40-character commit. Before a document is deleted or moved, the author sorts
 its inbound consumers by link type and handles each as the last column says,
 and the reviewer confirms that sorting. Vault wiki links are a separate
@@ -270,7 +277,7 @@ Named checks cover the rules whose Enforcement names one; the other rules name n
 - Authority dependence of outside-docs text on stage documents is not inferred by `check-document-links.py` and is reviewed separately.
 - Whether an untitled link is Normative or Navigation and whether an author chose the right type stay a review; the link checker runs in the local profile and its hosted CI route is not wired yet.
 - `check-document-links.py --impact` reports reverse lookups and Change Impact but fails on nothing it finds; the reviewer decides which consumers change.
-- Reference direction (R41-R46) is checked by `--mode direction`; REF-004 (R47) rests on review; REF-006 has no case because templates use typed placeholders; REF-007 has no public content here.
+- Reference direction (R41-R46, and R49 for links) is checked by `--mode direction`; REF-004 (R47) and the current-content rule (R48) rest on review; REF-006 has no case because templates use typed placeholders; REF-007 has no public content here.
 - Rules stated under Enforcement and Mechanisms, and the Exceptions section, are outside the table.
 
 #### Ownership

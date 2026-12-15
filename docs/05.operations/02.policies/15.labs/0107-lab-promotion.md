@@ -1,13 +1,13 @@
 ---
 title: "LAB Promotion Policy"
-version: "1.3.0"
+version: "1.4.0"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0107"
 parent_ids:
@@ -175,14 +175,36 @@ Actual inputs and preconditions are those declared by the role payload below.
   `${LAB_DATA_DIR}`를 쓴다.
 - 현재 LAB은 `labs/` 아래 cassandra, couchdb, dbt, jupyterlab, kafka-cluster(Kafka Connect와
   Schema Registry 포함), lakehouse, locust, mongodb, open-notebook, open-webui, opensearch-cluster,
-  postgresql-ha, sonarqube, stalwart, superset, terrakube, valkey-cluster다.
+  postgresql-ha, sonarqube, stalwart, storybook, superset, terrakube, valkey-cluster다.
 - HOME의 Kafka는 단일 broker KRaft(`kafka-1`, `kafka-exporter`, `kafbat-ui`)뿐이며 multi-broker와
   Connect는 LAB 경계다. 메일은 HOME Mailpit이 SMTP trap이고 Stalwart는 LAB이며 production mail
   서비스는 선정되지 않았다. 부하 도구는 HOME k6가 기본이고 Locust는 LAB이다. analytics 엔진은
   HOME 구성원이 없고 모두 LAB이다.
+- HOME 공용 메시징 broker는 Kafka뿐이며 RabbitMQ는 공용 broker로 도입되지 않았다(Firecrawl
+  내부 의존성은 별개다). HOME `kafbat-ui`는 고정된 image digest와 자체 Keycloak OAuth2 로그인을
+  쓴다. `labs/kafka-cluster`의 `kind`는 `replace-same`(목적지 `infra/05-messaging/kafka/`)이지만
+  multi-broker 승격은 별도 승격 Task와 owner 승인이 필요하며, DLQ나 HA처럼 승인되지 않은
+  추가 기능은 현재 완료 의무가 아니다. Kafka CDC(Connect, Schema Registry)는 이 LAB에만 있다.
+- analytics LAB(`lakehouse`, `superset`, `dbt`, `jupyterlab`)은 모두 `kind: undecided`이며 승격되지
+  않았다. 각 LAB의 자체 Compose project는 project와 network 이름을 분리할 뿐 같은 호스트의
+  장애를 격리하지 않는다. Great Expectations의 데이터 품질 검사는 `11-quality`의 소프트웨어 QA를
+  대신하지 않는다. LAB에 이미 구축된 제품 기능은 승격 여부와 무관하게 유지하며, LAB에 추가
+  full-stack 실행을 요구하지 않는다.
+- Airflow `flower`는 HOME `infra/07-workflow/airflow/`에 남되 opt-in profile `airflow-flower`로만
+  선택된다. ComfyUI는 HOME에서 퇴역했고 LAB 이동 대상이 아니다. HOME `08-ai/ollama`는
+  `ollama-exporter`만 선언한다.
 - open-notebook(전용 SurrealDB 포함)은 2026-12-05 LAB으로 옮겼고 HOME 단일 opensearch는 같은 날
   퇴역했다(SPEC-0276 TSK-0039). neo4j, pact-broker, wiremock은 owner가 LAB 이동을 결정했으나 이동
-  변경이 반영되기 전까지 루트 include에 남아 있다. 구현은 이 상태를 기준으로 한다.
+  변경이 반영되기 전까지 루트 include에 남아 있다. 구현은 이 상태를 기준으로 한다. 이 정책은
+  예정된 이동을 실행하라는 지시가 아니며, 각 이동은 별도 변경과 승인으로 한다. storybook은
+  이미 LAB(`labs/storybook`, `kind: add`)이다.
+- LAB으로 옮긴 서비스의 HOME 잔존 컨테이너, volume, 데이터, 계정, DNS 항목은 소유자가 처분을
+  결정할 때까지 남겨 두며(hold), 그 조회와 삭제는 정확한 대상을 지정한 별도 승인 runtime
+  작업이다. open-notebook과 퇴역한 HOME opensearch의 HOME 데이터, open-webui와 terrakube의 HOME
+  잔존 자원이 여기에 해당하며 처분 절차는 각 서비스 runbook
+  ([RUN-0073](../../03.runbooks/15.labs/0073-open-notebook.md),
+  [RUN-0057](../../03.runbooks/15.labs/0057-open-webui.md),
+  [RUN-0069](../../03.runbooks/15.labs/0069-terrakube.md))이 소유한다.
 - 서비스를 HOME과 LAB 사이에서 옮기면 그 hardening 검사도 같은 변경에서 함께 옮긴다.
 
 ###### Promotion manifest

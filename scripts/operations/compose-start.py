@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import re
 import signal
 import subprocess
 import sys
@@ -77,8 +78,16 @@ def main(argv=None):
         KeyError,
         LabError,
         subprocess.SubprocessError,
-    ):
-        print(json.dumps({"result": "BLOCKED"}))
+    ) as error:
+        # Only a fixed refusal code (e.g. cpus_budget_exceeded) is named;
+        # other text may carry paths, so it is reduced to the class name.
+        text = str(error)
+        reason = (
+            text
+            if re.fullmatch(r"[a-z][a-z0-9_]{0,63}", text)
+            else type(error).__name__
+        )
+        print(json.dumps({"reason": reason, "result": "BLOCKED"}))
         return 2
     except KeyboardInterrupt:
         # execute_plan returns a claim's token itself; this is before any claim.

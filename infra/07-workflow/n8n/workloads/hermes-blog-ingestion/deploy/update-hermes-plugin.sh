@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Legacy Linux procedure: Hermes runs on Windows B since SPEC-0276 TSK-0036.
+# Kept only until the plugin source moves to the Hermes workspace (TSK-0053 C).
 # Install the research-report plugin of merged origin/main into this user's
 # Hermes, then restart hermes-gateway.service: cron runs inside it and keeps the
 # plugin it loaded at start.
@@ -43,7 +45,7 @@ done
 
 git -C "$REPO" fetch --quiet origin
 COMMIT=$(git -C "$REPO" rev-parse --verify 'origin/main^{commit}')
-FILES=(__init__.py operator_file.py plugin.yaml report_file.py tools.py webhook_transport.py winproc.py)
+FILES=(__init__.py operator_file.py plugin.yaml report_file.py source_transport.py tools.py webhook_transport.py winproc.py)
 SHARED=(_private_records_nt.py _private_records_posix.py acl_policy.py gateway_receipt.py home.py
   private_records.py secret_file.py source_check.py source_collection.py source_fetch.py winfs.py)
 EXPECTED=$(printf '%s\n' "${FILES[@]}" | LC_ALL=C sort)

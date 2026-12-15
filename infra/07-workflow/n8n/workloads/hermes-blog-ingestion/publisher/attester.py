@@ -14,13 +14,13 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import attestation, source_fetch
+from . import attestation, dns_resolver, source_fetch
 from .candidates import JOBS
 from .delivery import FailureKind, TransportFailure
 from .outbox import valid_gateway_report_id
 from .private_records import PrivateRecords, RecordError
 from .source_check import check_item, page_text
-from .source_fetch import FetchFailure, fetch
+from .source_fetch import FetchFailure
 
 VERIFIER = "hy-home-attester/1"
 MAX_ITEMS = 100
@@ -28,10 +28,31 @@ MAX_QUEUE_PAGES = 10
 MAX_QUEUE_REPORTS = 100
 MAX_RESPONSE = 4 * 1024 * 1024
 _TIME = "%Y-%m-%dT%H:%M:%SZ"
+# Cursor mode (blog-data SPEC-0167): the stored queue position and how far a
+# pending source check moves its report back in the Gateway queue.
+CURSOR_RECORD = "queue-cursor.json"
+DEFER_STEP = timedelta(minutes=15)
 
 
 class GatewayError(ValueError):
     pass
+
+
+class RestoreHold(GatewayError):
+    """The Gateway refuses writes while its database is being restored."""
+
+
+def _restore_hold(status, body):
+    if status != 503:
+        return False
+    try:
+        return _strict_json(body) == {"error": "RESTORE_HOLD"}
+    except (ValueError, UnicodeError, RecursionError):
+        return False
+
+
+def _fetch(url):
+    return source_fetch.fetch(url, resolve=dns_resolver.resolve)
 
 
 def _https_opener(host, port, path, headers):
@@ -49,8 +70,27 @@ def _https_opener(host, port, path, headers):
         connection.close()
 
 
+def _https_poster(host, port, path, headers, body):
+    connection = http.client.HTTPSConnection(
+        host, port, timeout=30, context=source_fetch.tls_context()
+    )
+    try:
+        connection.request(
+            "POST",
+            path,
+            body=body,
+            headers={**headers, "Content-Type": "application/json"},
+        )
+        response = connection.getresponse()
+        return response.status, response.read(MAX_RESPONSE + 1)
+    except http.client.HTTPException:
+        raise GatewayError("http_protocol") from None
+    finally:
+        connection.close()
+
+
 class GatewayReader:
-    def __init__(self, base_url, auth_header, *, opener=None):
+    def __init__(self, base_url, auth_header, *, opener=None, poster=None):
         parts = urlsplit(base_url)
         if (
             parts.scheme != "https"
@@ -66,6 +106,7 @@ class GatewayReader:
         # Held in memory only; http.client rejects control characters in it.
         self._headers = {name: value, "Accept": "application/json"}
         self._open = opener or _https_opener
+        self._post = poster or _https_poster
 
     def _get(self, path):
         status, body = self._open(self._host, self._port, path, self._headers)
@@ -74,14 +115,46 @@ class GatewayReader:
         return status, body
 
     def queue(self):
-        after = 0
-        pages = 0
-        while True:
-            if pages >= MAX_QUEUE_PAGES:
+        """Every queued report from the start, at most MAX_QUEUE_PAGES pages."""
+        for number, (ids, following) in enumerate(self.pages(), 1):
+            yield from ids
+            if following is not None and number >= MAX_QUEUE_PAGES:
                 raise GatewayError("queue_page_limit")
-            pages += 1
+
+    def defer(self, report_id, retry_at):
+        """Move a queued report back until retry_at (SPEC-0167 deferral)."""
+        if not valid_gateway_report_id(report_id):
+            raise GatewayError("report_id")
+        stamp = retry_at.astimezone(UTC)
+        body = json.dumps(
+            {
+                "retry_at": stamp.strftime("%Y-%m-%dT%H:%M:%S.")
+                + f"{stamp.microsecond // 1000:03d}Z"
+            }
+        ).encode()
+        status, answer = self._post(
+            self._host,
+            self._port,
+            f"/v1/ingestions/{report_id}/deferrals",
+            self._headers,
+            body,
+        )
+        if status == 201:
+            return
+        if _restore_hold(status, answer):
+            raise RestoreHold("RESTORE_HOLD")
+        try:
+            if status == 409 and _strict_json(answer) == {"error": "ALREADY_ATTESTED"}:
+                return
+        except (ValueError, UnicodeError, RecursionError):
+            pass
+        raise GatewayError("defer_status")
+
+    def pages(self, after=0, limit=MAX_ITEMS):
+        """Yield (report IDs, next_after) per page; next_after is None at the end."""
+        while True:
             status, body = self._get(
-                f"/v1/attestation-queue?limit={MAX_ITEMS}&after={after}"
+                f"/v1/attestation-queue?limit={limit}&after={after}"
             )
             if status != 200:
                 raise GatewayError("queue_status")
@@ -91,7 +164,7 @@ class GatewayReader:
                     not isinstance(data, dict)
                     or set(data) != {"items", "next_after"}
                     or not isinstance(data["items"], list)
-                    or len(data["items"]) > MAX_ITEMS
+                    or len(data["items"]) > limit
                     or any(
                         not isinstance(entry, dict)
                         or not valid_gateway_report_id(entry.get("report_id"))
@@ -101,9 +174,9 @@ class GatewayReader:
                     raise ValueError("queue_shape")
                 ids = [entry["report_id"] for entry in data["items"]]
                 following = data["next_after"]
-            except (ValueError, KeyError, TypeError):
+            except (ValueError, KeyError, TypeError, RecursionError):
                 raise GatewayError("queue_shape") from None
-            yield from ids
+            yield ids, following
             if following is None:
                 return
             # A cursor that does not advance would loop forever.
@@ -117,8 +190,12 @@ class GatewayReader:
         status, body = self._get(f"/v1/ingestions/{report_id}/request")
         if status == 200:
             return body
-        if status == 409 and b"REPORT_QUARANTINED" in body:
-            return None
+        if status == 409:
+            try:
+                if _strict_json(body) == {"error": "REPORT_QUARANTINED"}:
+                    return None
+            except (ValueError, UnicodeError, RecursionError):
+                pass
         raise GatewayError("request_status")
 
 
@@ -215,15 +292,27 @@ def run(
     key,
     state_dir,
     evidence_dir,
-    fetcher=fetch,
+    fetcher=_fetch,
     now=None,
     retry=timedelta(hours=6),
+    cursor=False,
+    page_size=MAX_ITEMS,
 ):
+    """Attest the Gateway queue once.
+
+    cursor=True follows the blog-data SPEC-0167 queue: it resumes from a stored
+    position, moves it only past pages whose reports are all settled, defers a
+    pending source check through the Gateway instead of rereading from the
+    start, resends a stored signature when a restored Gateway lists the report
+    again, and stops at the first RESTORE_HOLD.
+    """
     now = now or (lambda: datetime.now(UTC))
     state_dir, evidence_dir = Path(state_dir), Path(evidence_dir)
     states = PrivateRecords(state_dir)
     evidences = PrivateRecords(evidence_dir)
     counts = dict(attested=0, held_items=0, skipped=0, retry=0, rejected=0)
+    if cursor:
+        counts.update(deferred=0, resent=0)
     errors = {}
     halt = []
     active_reports = 0
@@ -242,7 +331,7 @@ def run(
     def save(report_id, state):
         states.write(report_id + ".json", json.dumps(state, sort_keys=True).encode())
 
-    def deliver(report_id, state, raw=None):
+    def deliver(report_id, state, raw=None, label="attested"):
         # The queue ID, on-disk state, evidence and signature must describe the
         # same request before any network replay, including legacy snapshots.
         try:
@@ -298,6 +387,8 @@ def run(
             result = send(report_id, body)
         except TransportFailure as failure:
             result = failure
+        if _restore_hold(getattr(result, "status", None), getattr(result, "body", b"")):
+            raise RestoreHold("RESTORE_HOLD")  # the signed body stays for later
         verdict = attestation.outcome(result)
         # A credential, certificate or body-cap (413) problem says nothing about the content:
         # keep the signed body for the next run and stop sending in this one.
@@ -313,7 +404,7 @@ def run(
         elif verdict == "attested":
             state["status"] = "attested"
             save(report_id, state)
-            counts["attested"] += 1
+            counts[label] += 1
         elif verdict == "rejected":
             state["status"] = "rejected"
             save(report_id, state)
@@ -400,6 +491,11 @@ def run(
         }:
             raise RecordError("state_shape")
         status = state.get("status")
+        if cursor and status == "attested" and "body" in state:
+            # The queue lists only unattested reports, so a restored older Gateway
+            # copy lost this attestation: resend the stored bytes, sign nothing new.
+            deliver(report_id, {**state, "status": "signed"}, label="resent")
+            return
         if status in ("attested", "rejected", "skipped"):
             counts["skipped"] += 1
             return
@@ -443,7 +539,15 @@ def run(
                     tzinfo=UTC
                 )
                 if now() - started < retry:
-                    counts["retry"] += 1
+                    if cursor:
+                        # Leave the queue until then; the Gateway returns the report
+                        # above every stored cursor when retry_at has passed.
+                        reader.defer(
+                            report_id, min(now() + DEFER_STEP, started + retry)
+                        )
+                        counts["deferred"] += 1
+                    else:
+                        counts["retry"] += 1
                     return
                 for entry in entries:
                     if entry["result"] == "pending":
@@ -480,23 +584,66 @@ def run(
         deliver(report_id, state, raw)
 
     seen_reports = set()
-    try:
-        for report_id in reader.queue():
-            if halt:
-                break
-            try:
-                if not valid_gateway_report_id(report_id):
-                    raise GatewayError("report_id")
-                if report_id in seen_reports:
-                    counts["rejected"] += 1
-                    errors["duplicate_report"] = errors.get("duplicate_report", 0) + 1
-                    continue
-                seen_reports.add(report_id)
-                with states.lock(report_id):
-                    process(report_id)
-            except Exception as error:  # one bad report must not stop the run
+
+    def handle(report_id):
+        """Process one queued report; True when it needs nothing more this pass."""
+        before = (counts["retry"], counts["rejected"])
+        try:
+            if not valid_gateway_report_id(report_id):
+                raise GatewayError("report_id")
+            if report_id in seen_reports:
                 counts["rejected"] += 1
-                errors[type(error).__name__] = errors.get(type(error).__name__, 0) + 1
+                errors["duplicate_report"] = errors.get("duplicate_report", 0) + 1
+                return False
+            seen_reports.add(report_id)
+            with states.lock(report_id):
+                process(report_id)
+        except RestoreHold:
+            errors["RestoreHold"] = errors.get("RestoreHold", 0) + 1
+            halt.append(True)
+            return False
+        except Exception as error:  # one bad report must not stop the run
+            counts["rejected"] += 1
+            errors[type(error).__name__] = errors.get(type(error).__name__, 0) + 1
+            return False
+        # A local rejection is final; a retry or a halted send is not.
+        return counts["retry"] == before[0] and not halt
+
+    def load_cursor():
+        raw = states.read(CURSOR_RECORD)
+        if raw is None:
+            return 0
+        value = _strict_json(raw)
+        if not isinstance(value, dict) or set(value) != {"after"}:
+            raise RecordError("cursor_shape")
+        if type(value["after"]) is not int or value["after"] < 0:
+            raise RecordError("cursor_shape")
+        return value["after"]
+
+    try:
+        if cursor:
+            after = load_cursor()
+            settled = True  # every page before this one is settled
+            for number, (ids, following) in enumerate(
+                reader.pages(after, page_size), 1
+            ):
+                for report_id in ids:
+                    if halt:
+                        break
+                    if not handle(report_id):
+                        settled = False
+                if halt:
+                    break
+                if settled and following is not None:
+                    after = following
+                    states.write(CURSOR_RECORD, json.dumps({"after": after}).encode())
+                if number >= MAX_QUEUE_PAGES:
+                    break  # the next run continues from the stored cursor
+        else:
+            for report_id in reader.queue():
+                if halt:
+                    break
+                handle(report_id)
     except GatewayError:
         counts["rejected"] += 1
         errors["GatewayError"] = errors.get("GatewayError", 0) + 1

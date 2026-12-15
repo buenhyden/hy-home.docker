@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Export the reviewed design system for Claude Design (SPEC-0219).
+"""Export the reviewed design system for Claude Design (POL-0101; history SPEC-0219).
 
 /design-sync uploads the repository it runs in, so it runs in this bundle and
 never in the repository: the bundle holds only the committed files named in
-projects/storybook/nextjs/design-export.allowlist.json plus a manifest of their
+labs/storybook/nextjs/design-export.allowlist.json plus a manifest of their
 hashes. Story imports are rewritten to the bundle layout; nothing else changes.
 """
 
@@ -18,7 +18,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-ALLOWLIST = "projects/storybook/nextjs/design-export.allowlist.json"
+ALLOWLIST = "labs/storybook/nextjs/design-export.allowlist.json"
 FORBIDDEN_PATH = re.compile(r"(^|/)(\.env[^/]*|secrets?|[^/]*\.(pem|key|p12))(/|$)")
 SECRET = re.compile(
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----"

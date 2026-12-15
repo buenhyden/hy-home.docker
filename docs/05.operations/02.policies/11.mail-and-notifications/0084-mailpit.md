@@ -1,13 +1,13 @@
 ---
 title: "Mailpit Policy"
-version: "1.2.1"
+version: "1.3.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-13"
 layer: "operations"
 artifact_id: "POL-0084"
 parent_ids:
@@ -95,7 +95,10 @@ Mailpit은 개발용 이메일을 캡처한다. 일부러 느슨하게 둔 SMTP 
 
 - **Activation:** `mail-dev`, `dev`, `local`을 사용한다. Mailpit을 HOME에 추가하거나
   운영 메일함/전송 서비스로 표시하지 않는다.
-- **Access:** loopback host bind와 인증된 gateway 접근을 유지한다. `ACCEPT_ANY`와
+- **Access:** loopback host bind와 인증된 gateway 접근을 유지한다. UI route
+  `mailpit-ui`는 `gateway-standard-chain@file,sso-errors@file,sso-auth@file`을
+  쓰며, Mailpit Compose에는 SMTP relay·forwarding 설정이 없어 캡처한 메일을
+  외부로 전달하지 않는다. `ACCEPT_ANY`와
   안전하지 않은 SMTP 인증 때문에 외부 공개를 금지한다.
 - **Data:** 캡처된 본문, 헤더, 주소, 첨부파일은 민감 정보다. 가능하면 합성 데이터를
   사용하고, 검토된 요구사항이 그 한도를 바꾸지 않는 한 설정된 최대 5000개 메시지까지만

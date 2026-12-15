@@ -1,13 +1,13 @@
 ---
 title: "SearXNG 공유 메타검색"
-version: "2.4.1"
+version: "2.4.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-06"
+updated: "2026-12-11"
 created: "2026-11-18"
 ---
 
@@ -39,7 +39,7 @@ created: "2026-11-18"
 
 ##### Purpose
 
-`searxng`는 n8n Assistant, 호스트 Hermes 같은 여러 소비자가 같은 검색 API를 쓰도록
+`searxng`는 n8n Assistant, Windows .22의 Hermes(Traefik `searxng-api` 경유) 같은 여러 소비자가 같은 검색 API를 쓰도록
 제공합니다. 고정된 검색 엔진만 조회하며 호출자가 준 URL을 가져오지 않습니다. 임의
 URL 수집은 [Crawl4AI](../crawl4ai/README.md)가 맡습니다.
 
@@ -72,7 +72,7 @@ searxng/
 | --- | --- | --- | --- | --- |
 | `http://searxng:8080` (`search_net`) | `searxng` | 승인된 컨테이너(현재 `n8n` main) | `GET /search?q=<query>&format=json` | 소비자의 검색 기능만 실패한다 |
 | `https://searxng.${DEFAULT_URL}` (Traefik `searxng`) | `searxng` | 브라우저 | SSO | Traefik이 인증 없는 요청을 로그인으로 보낸다 |
-| `https://searxng.${DEFAULT_URL}/search` (Traefik `searxng-api`) | `searxng-gate` | 다른 host의 프로그램(Basic) | htpasswd `INFRA-008`, 전체 분당 15회·burst 6·동시 3을 모든 소비자가 나누고, 그 안에서 `hermes` 분당 9회·burst 4·동시 2, `openclaw`(전환 중인 `searxng-api`와 그 밖의 사용자 포함) 분당 6회·burst 2·동시 1(넘으면 최대 6초 대기 뒤 429), `search_status`와 `web-access-error/1` | 예산 초과 429 `DEFERRED`, 모든 웹 엔진 실패 503 `upstream_engine` + `Retry-After` |
+| `https://searxng.${DEFAULT_URL}/search` (Traefik `searxng-api`) | `searxng-gate` | 다른 host의 프로그램(Basic) | htpasswd `INFRA-008`, 전체 분당 15회·burst 6·동시 3을 모든 소비자가 나누고, 그 안에서 `hermes` 분당 7회·burst 3·동시 1, `openclaw`(그 밖의 사용자 포함) 분당 4회·burst 2·동시 1, `n8n` 분당 4회·burst 2·동시 1(2026-12-11 소유자 결정, 자기 버킷), 에이전트 풀(`claude-a`·`claude-b`·`codex-a`·`codex-b` 네 사용자가 한 버킷을 나눔) 분당 4회·burst 2·동시 1(넘으면 최대 6초 대기 뒤 429), `search_status`와 `web-access-error/1` | 예산 초과 429 `DEFERRED`, 모든 웹 엔진 실패 503 `upstream_engine` + `Retry-After` |
 | `http://searxng:8080/metrics` (`obs_net`) | `searxng` | Prometheus job `searxng` | OpenMetrics, basic auth `searxng_metrics_password` | scrape 실패는 `up{job="searxng"} == 0`으로 보인다 |
 
 ###### Inputs and Outputs
