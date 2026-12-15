@@ -279,7 +279,7 @@ The readiness state stays in the ignored `.workspace/governance-v6-cutover/` unt
 
 ##### Next Owner
 
-The agent implements B6 (H1) under a brief naming the migration and store-state code. The owner works through B1 to B5. M1 and M2 are fixed or accepted by the owner. `docker/P17-FINAL-CUTOVER` starts only when `final-readiness.json` reports `p17_ready` true.
+B6, B7 and B8 are resolved. The owner works through B1 to B5. M1 and M2 are fixed or accepted by the owner. `docker/P17-FINAL-CUTOVER` starts only when `final-readiness.json` reports `p17_ready` true.
 
 ## 적용과 확인
 
