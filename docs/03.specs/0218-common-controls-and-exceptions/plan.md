@@ -146,7 +146,7 @@ data-directory writers keep the group through recorded exceptions.
 
 ##### Escalation
 
-Work stops and returns to the owner when a required check fails or an approval is missing, per the stop rules in [docs/03.specs/AGENTS.md](../AGENTS.md); a missing service readiness, lease or exact target authorization blocks the dependent measurement or mutation.
+Work stops and returns to the owner when a required check fails or an approval is missing, per the stop rules in `docs/03.specs/AGENTS.md`; a missing service readiness, lease or exact target authorization blocks the dependent measurement or mutation.
 
 #### Promotion Map
 

@@ -45,7 +45,7 @@ source preparation do not close this Task or prove runtime savings.
 - [Specification](../spec.md)
 - [Plan](../plan.md)
 - [Earlier common-controls evidence](tsk-0001-common-controls-and-exceptions.md)
-- [Shared-service integration package](../../0204-service-integration-security-and-operations/spec.md)
+- Shared-service integration package: SPEC-0204 (`docs/03.specs/0204-service-integration-security-and-operations/spec.md`)
 - [Canonical service inventory](../../../90.references/01.research/0002-agentic-engineering-research-pack/m0021-local-docker-service-consolidation.md)
 - [Exceptions policy](../../../05.operations/02.policies/01.common/0001-common-optimizations-template-exceptions.md)
 
@@ -683,11 +683,11 @@ In chat on 2026-12-15 the owner, @buenhyden, directed that Stage 03 Specs,
 Plans and Tasks whose direction no longer matches the current work are
 retired. This Task is cancelled on that basis: the P07 lane plan (W9 to W16)
 was superseded by the SPEC-0276 service steps, D-TUNE
-([TSK-0045](../../0276-request-baseline-continuation/01.tasks/tsk-0045-d-tune.md),
+(TSK-0045,
 AC-0049 and AC-0059 accepted), D-STORAGE
-([TSK-0041](../../0276-request-baseline-continuation/01.tasks/tsk-0041-d-storage.md),
+(TSK-0041,
 AC-0045 accepted) and D-UPGRADE
-([TSK-0042](../../0276-request-baseline-continuation/01.tasks/tsk-0042-d-upgrade.md)).
+(TSK-0042).
 Criterion 3 keeps its decision in [TSK-0001](tsk-0001-common-controls-and-exceptions.md).
 This Task's legacy Evidence and Acceptance tables are frozen to their
 pre-generation-7 source, so criteria 6 to 10 keep their pending rows here; the

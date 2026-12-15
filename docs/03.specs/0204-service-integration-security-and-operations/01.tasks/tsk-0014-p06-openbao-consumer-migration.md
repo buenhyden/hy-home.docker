@@ -40,7 +40,7 @@ no actual secret, creates no KV/AppRole/DB/object, and changes no runtime.
 
 - [Specification](../spec.md)
 - [Plan](../plan.md)
-- [Request reconciliation](../../0212-request-baseline-and-reconciliation/spec.md)
+- Request reconciliation: SPEC-0212 (`docs/03.specs/0212-request-baseline-and-reconciliation/spec.md`)
 - [P01 authentication and recovery owner](tsk-0006-openbao-trust-bootstrap-and-recovery.md)
 - [P02 catalog](tsk-0010-p02-secret-catalog-and-views.md)
 - [P03 delivery and endpoint contracts](tsk-0011-p03-service-integration-contracts.md)
@@ -1711,7 +1711,7 @@ Next input: a P06 consumer decision for these two credentials.
 
 Source: user
 
-In chat on 2026-12-15 the owner, @buenhyden, directed that Stage 03 Specs, Plans and Tasks whose direction no longer matches the current work are retired. This Task is cancelled on that basis: its pilot, wave, removal and rotation lane plan (W46 to W55) was superseded by the owner cutovers that [SPEC-0212 TSK-0116](../../0212-request-baseline-and-reconciliation/01.tasks/tsk-0116-d07-openbao-secrets-v8.md) records against this Task's frozen tables, and any further consumer expansion is a permission that [POL-0085-R82](../../../05.operations/02.policies/04.security-and-secrets/0085-openbao.md) owns and [RUN-0106](../../../05.operations/03.runbooks/04.security-and-secrets/0106-openbao-consumer-catalog.md) runs. Criterion 20 stays in the Spec, so it is closed as not-required for that reason, not accepted; its NOT_RUN rows stay as history. This Task's legacy Evidence and Acceptance tables are frozen to their pre-generation-7 source, so the Plan assigns criterion 20 to [TSK-0005](tsk-0005-cross-tier-contracts-second-round.md) as W96 and that Task records the decision, together with criteria 1 and 8; criterion 12 keeps its recorded decision in [TSK-0007](tsk-0007-cln01-material-retirement.md). All evidence keeps its text.
+In chat on 2026-12-15 the owner, @buenhyden, directed that Stage 03 Specs, Plans and Tasks whose direction no longer matches the current work are retired. This Task is cancelled on that basis: its pilot, wave, removal and rotation lane plan (W46 to W55) was superseded by the owner cutovers that SPEC-0212 TSK-0116 records against this Task's frozen tables, and any further consumer expansion is a permission that [POL-0085-R82](../../../05.operations/02.policies/04.security-and-secrets/0085-openbao.md) owns and [RUN-0106](../../../05.operations/03.runbooks/04.security-and-secrets/0106-openbao-consumer-catalog.md) runs. Criterion 20 stays in the Spec, so it is closed as not-required for that reason, not accepted; its NOT_RUN rows stay as history. This Task's legacy Evidence and Acceptance tables are frozen to their pre-generation-7 source, so the Plan assigns criterion 20 to [TSK-0005](tsk-0005-cross-tier-contracts-second-round.md) as W96 and that Task records the decision, together with criteria 1 and 8; criterion 12 keeps its recorded decision in [TSK-0007](tsk-0007-cln01-material-retirement.md). All evidence keeps its text.
 
 ### Blockers and Decisions
 

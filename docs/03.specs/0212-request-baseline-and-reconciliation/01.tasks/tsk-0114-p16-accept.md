@@ -180,8 +180,8 @@ In chat on 2026-12-15 the owner, @buenhyden, directed that Stage 03 Specs,
 Plans and Tasks whose direction no longer matches the current work are
 retired. This Task is cancelled on that basis: the cutover readiness it
 tracked is now owned by the 6.1.0 A12 and A13 steps,
-[SPEC-0276 TSK-0071](../../0276-request-baseline-continuation/01.tasks/tsk-0071-a12-prepare-cutover-610.md)
-and [TSK-0072](../../0276-request-baseline-continuation/01.tasks/tsk-0072-a13-accept-610.md),
+SPEC-0276 TSK-0071
+and TSK-0072,
 with `.workspace/governance-v6-cutover/final-readiness.json` as the single
 state owner. Criterion 170 stays in the Spec, so it is closed as not-required
 for that reason, not accepted; all evidence and the ledger above keep their
