@@ -650,13 +650,15 @@ class UpdateEvidencePackageTests(unittest.TestCase):
                 "GHSA-p238-8569-w725",
             ),
             # n8n moved to 2.49.7 on 2026-11-27 for GHSA-w6f8-8qh4-h3j4 and seven
-            # more (security fast path), then to 3.4.4 by the owner-approved major
-            # (SPEC-0276 TSK-0042 W3); the 2026-11-11 refresh kept 2.46.6.
+            # more (security fast path), to 3.4.4 by the owner-approved major
+            # (SPEC-0276 TSK-0042 W3) and to 3.5.6 on 2026-12-14 for
+            # GHSA-wmc2-39vm-5q69 and seven more of the 2026-12-10 n8n security
+            # update; the 2026-11-11 refresh kept 2.46.6.
             (
                 ["n8n", "n8n-worker", "n8n-task-runner-worker"],
-                "3.4.4",
+                "3.5.6",
                 "2.46.6",
-                "GHSA-w6f8-8qh4-h3j4",
+                "GHSA-wmc2-39vm-5q69",
             ),
         )
         for names, version, retained, advisory in groups:

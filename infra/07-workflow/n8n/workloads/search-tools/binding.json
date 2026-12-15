@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "owner": "D-N8N",
-  "n8n_version": "3.4.4",
+  "n8n_version": "3.5.6",
   "search_provider_policy": "1.1.0",
   "state": "not-registered",
   "generator": "generate.py",
