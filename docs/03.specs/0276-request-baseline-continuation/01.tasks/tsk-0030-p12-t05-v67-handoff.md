@@ -1,14 +1,14 @@
 ---
 title: "P12-T05 v6.7 Handoff Currency Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-03"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0030"
 parent_ids:
@@ -106,6 +106,7 @@ The P16 ledger (SPEC-0212 TSK-0114) keeps `P17_READY:false` on the R2 copies and
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0030 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0030 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0030 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -133,11 +134,13 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0031 | accept | pending | E01,E02,E03,E04 | #remaining-conditions | - | @buenhyden | - |
+| AC-0031 | accept | accepted | E01,E02,E03,E04 | #remaining-conditions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
 AC-0031 waits for the owner's acceptance. The open items in the handoff table stay with their owners.
+
+2026-12-15: the owner, @buenhyden, accepted AC-0031 in chat on 2026-12-15 (accepted in chat on 2026-12-15); the open items above stay with their named owners. Every Work Unit assigned to this Task has PASS evidence and each criterion it decides is accepted, so the Task is completed.
 
 #### Handoff
 

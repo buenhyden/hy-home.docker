@@ -1,6 +1,6 @@
 ---
 title: "D-SEARX v11 SearXNG Gate Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-05"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0033"
 parent_ids:
@@ -142,10 +142,13 @@ POL-0110 gains R13 to R17 (gate, budget, result states, consumer interpretation,
 | E21 | AC-0034 | W33 | observation | HOME `searxng-gate` log, same window | docker logs | Count gate log lines by field | 0 | PASS | Ten lines with diagnostic ID, consumer, status and class or result count only; no query text | true | - |
 | E22 | AC-0034 | W33 | observation | HOME Traefik and `searxng-gate` logs, 2026-12-05 02:58 to 03:05Z, three Hermes research jobs on server B started together at 12:00 KST | docker logs, queries stripped | Count `searxng-api` statuses and gate lines | 0 | PASS | Six 429 from `192.168.0.22` between 03:01:11 and 03:01:23Z, each answered in 3 to 8 ms; the gate logged all six as `consumer=searxng-api status=429 origin=local_policy class=DEFERRED`. Traefik's own `req-rate-limit` (100/s, burst 200) did not fire. About eight searches passed in the 20 s before, so mostly the token bucket ran out; the logs could not tell the rate limit from the concurrency limit, and Hermes and OpenClaw share the one `searxng-api` user | true | - |
 | E23 | AC-0034 | W33 | automated | Branch `feat/searxng-gate-admission-wait` | Python 3.12 (.venv) unittest against the fake SearXNG (no shared budget used) | `python -m unittest tests.validation.test_searxng_gate`, eight runs | 0 | PASS | RED first: five new cases failed. A search over budget now waits up to 6 s (`ADMIT_WAIT_SECONDS`) for a token or a slot, at most four waiters per consumer (`MAX_WAITERS`), then gets 429 `DEFERRED` with `detail` `consumer_rate`, `consumer_concurrency` or `admission_queue_full` and a matching `Retry-After`; every response carries `X-Diagnostic-Id`; logs add `limit=`, `retry_after=` and `waited_ms=`. Each admitted search still spends one token, so the upstream rate is unchanged. 19 tests OK in eight runs after a test race was fixed (the gate frees a slot just after it answers) | true | - |
+| E24 | AC-0034 | W33 | observation | HOME through Traefik, 2026-12-15 12:21:19Z, `main` `eaf0076bd`; re-run of E16 | curl 8, Traefik log | Wrong credential on `/search` | 0 | PASS | `http=401 ssl_verify=0 ip=192.168.0.13`; Traefik access log `GET /search` 401 through `searxng-api@docker` in 2 ms; no "router defined multiple times" line in the window | true | E16 |
 
 ##### Resolution Links
 
 E13 resolves E12 with the same suite. E19 resolves E18 with the same hosted check. E09 (failed start) was repaired by E10, which initialised the corrected settings before applying them, and E16 (dropped router) by recreating `searxng` with the new labels, observed in E17; their checks differ, so they are not formal resolutions.
+
+E24 resolves E16 with the same wrong-credential observation on 2026-12-15. E09 stays open: its check is a live `up -d --force-recreate searxng`, which needs a separately approved runtime window, and E10 is a different check.
 
 #### Acceptance Decision
 
@@ -163,6 +166,7 @@ E13 resolves E12 with the same suite. E19 resolves E18 with the same hosted chec
 - D-CLIENT (`D-SEARX-H01`): Hermes and OpenClaw on `searxng-api`, then the loopback 8890 removal. D-N8N (`D-SEARX-H02`): the n8n worker path; n8n main still reaches SearXNG on `search_net` without the gate. D-OBS (`D-SEARX-H03`): metrics and gate logs.
 - NOT_CONFIGURED: proxy and rotation profiles, SearXNG limiter. NOT_RUN: concurrency 4, an observed SSH SOCKS CAPTCHA recovery, the Hermes 07:00 KST run on the new settings (SearXNG writes no access log; engine errors after 22:07:33Z were zero). The small-sample p95 is not a service level.
 - Owner acceptance of AC-0034 is pending.
+- 2026-12-15: Owner accepted on 2026-12-15 subject to E09; recorded as pending because an accepted criterion needs PASS evidence and no unresolved required observation (SDLC acceptance), and E09 stays FAIL with no resolving row. E24 resolved E16 on 2026-12-15. Re-running E09 is a live `up -d --force-recreate searxng` on HOME that needs its own approved window; a PASS of that exact check, resolving E09, lets the acceptance be recorded.
 
 #### Handoff
 

@@ -1,14 +1,14 @@
 ---
 title: "P12-T03 v6.7 Dispatch Engine Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-03"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0028"
 parent_ids:
@@ -89,6 +89,7 @@ The rows carry the package's `P12-T03-n8n-runner-capability` fields.
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0028 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0028 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0028 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -108,10 +109,12 @@ The rows carry the package's `P12-T03-n8n-runner-capability` fields.
 | E05 | AC-0029 | W28 | observation | `main` 179f35470 and this host | git; Docker | `git log --no-merges` on the dispatch paths; `docker ps`; the n8n Compose queue, runner and offload settings | 0 | PASS | No dispatch file change after TSK-0020; 2.49.7 images running; values as in the table | true | - |
 | E06 | AC-0029 | W28 | automated | Candidate | Python 3.12 (.venv); ruff from the pre-commit cache | `python -m unittest tests.validation.test_wiki_dispatch`; `ruff format --check`; `ruff check` | 0 | PASS | 29 tests OK, 10 opt-in skipped; formatted; lint clean | true | - |
 | E07 | AC-0029 | W28 | automated | Candidate | Python 3.12 (.venv) | `python scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main` | 0 | PASS | 30 selected, 0 violations; corpus lifecycle, both link modes and surface ownership also pass | true | - |
+| E08 | AC-0029 | W28 | automated | Worktree `docs/records-batch3` at `main` `eaf0076bd`, 2026-12-15 12:16 to 12:31Z, host load average 13 to 21; re-run of E03 | Python 3.12.3 (.venv); Docker 29.10.1 | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_wiki_dispatch.IsolatedRunnerTests` | 1 | FAIL | Two class runs, each 2 errors: the wrong-token probe hit the 240 s `docker run` timeout, then the next test could not create or join `hyhome-test-wiki-runner` because the timed-out `n8n-e08` container outlived its client; the leftover test container and network were removed by label after each run | true | - |
+| E09 | AC-0029 | W28 | automated | Same worktree, 2026-12-15 12:37 to 12:43Z, host load average about 9; re-run of E03 and E08 | Python 3.12.3 (.venv); Docker 29.10.1 | `HYHOME_INTEGRATION=1 python -m unittest tests.validation.test_wiki_dispatch.IsolatedRunnerTests` | 0 | PASS | 2 tests OK in 344.9 s; no test container or network left | true | E03,E08 |
 
 ##### Resolution Links
 
-None. E03 stays FAIL as history: its one failure has no captured cause, and the later passes do not show which race, if any, it was.
+E09 resolves E03 and E08 with the same command on 2026-12-15. The class still timed out twice under heavy host load (E08) before passing, so the runner fixture stays load-sensitive; E09 shows a pass, not that the timeout cannot recur.
 
 #### Acceptance Decision
 
@@ -119,11 +122,15 @@ None. E03 stays FAIL as history: its one failure has no captured cause, and the 
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0029 | accept | pending | E01,E02,E03,E04,E05,E06,E07 | #remaining-conditions | - | @buenhyden | - |
+| AC-0029 | accept | accepted | E01,E02,E03,E04,E05,E06,E07,E09 | #remaining-conditions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
 AC-0029 waits for the owner's acceptance. E03 holds one intermittent runner-fixture failure whose cause was not captured; the diagnostics now print it if it recurs. The live Data Table, Wiki API and credential stay with their owners.
+
+2026-12-15: E09 resolves E03 and E08 (same command). Residual: the fixture's 240 s probe timeout fails under heavy host load and then leaks its `n8n-e08` container and network; that is a test-harness follow-up, not part of AC-0029.
+
+2026-12-15: the owner, @buenhyden, accepted AC-0029 in chat on 2026-12-15 (accepted in chat on 2026-12-15); the open items above stay with their named owners. Every Work Unit assigned to this Task has PASS evidence and each criterion it decides is accepted, so the Task is completed.
 
 #### Handoff
 

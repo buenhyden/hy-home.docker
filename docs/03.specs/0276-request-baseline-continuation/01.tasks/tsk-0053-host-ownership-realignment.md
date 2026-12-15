@@ -1,8 +1,8 @@
 ---
 title: "Host Ownership Realignment Task"
-version: "0.20.0"
+version: "0.21.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -177,6 +177,7 @@ blog-data confirmed that `mail-triage.mjs` uses only `GET /v1/candidates?kind=ma
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0053 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0053 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0053 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -260,13 +261,14 @@ E49 (FAIL, not required) stays unresolved: the `34bd8b93aa` proposal it stopped 
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0061 | accept | pending | E01,E02,E03,E04,E16,E17,E18,E20,E21,E22,E23,E60  | #remaining-conditions | - | @buenhyden | - |
+| AC-0061 | accept | accepted | E01,E02,E03,E04,E16,E17,E18,E20,E21,E22,E23,E60 | #remaining-conditions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
 - Done 2026-12-09 13:38 KST (E04): the route map is live; check the first Hermes submission at 2026-12-10 06:40 KST.
 - Receiver run signal (A source): live order: owner creates the secret file, recreates Alloy, the Traefik file is picked up, the token goes to blog-data after the Windows account split, then the receiver sets `signal_url` and `signal_token_file`.
 - Plans recorded (E, F, B, H, G, C, J); each live step needs its owner approval. Remaining source work: the ledger metrics panel (H) and the catalog entries (J) at the cutover.
+- 2026-12-15: the owner, @buenhyden, accepted AC-0061 in chat on 2026-12-15 (accepted in chat on 2026-12-15); the open items above stay with their named owners. Every Work Unit assigned to this Task has PASS evidence and each criterion it decides is accepted, so the Task is completed.
 
 #### Handoff
 

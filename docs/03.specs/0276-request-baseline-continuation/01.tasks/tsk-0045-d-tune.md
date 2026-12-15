@@ -1,14 +1,14 @@
 ---
 title: "D-TUNE Service Settings Task"
-version: "0.6.0"
+version: "0.7.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-11"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0045"
 parent_ids:
@@ -231,6 +231,7 @@ SearXNG: the gate has no `n8n` share. An unknown Basic user falls back to the Op
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0045 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0045 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0045 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -277,7 +278,7 @@ None: no earlier non-PASS row.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0049 | accept | accepted | E01,E02,E03,E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
-| AC-0059 | accept | pending | E07,E08,E09,E10,E11,E12 | #remaining-conditions | - | @buenhyden | - |
+| AC-0059 | accept | accepted | E07,E08,E09,E10,E11,E12 | #remaining-conditions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -292,6 +293,7 @@ None: no earlier non-PASS row.
 - 2026-12-07: the CPU raise is live (E06). airflow-triggerer had an unplanned restart at 2026-12-06T16:03:12Z: no OOM, and its log was silent from 15:55:43Z. Watch whether it recurs at 1.0 CPU.
 - 2026-12-07: the D-STORAGE placement decision is KEEP on HDD (TSK-0041), so proposals 3 and 4 proceed with the HDD values `random_page_cost` 4 and `effective_io_concurrency` 16.
 - 2026-12-08 (stage 2, AC-0059): after this source merges, three applies, each with owner approval and after the D-STORAGE t1 window (2026-12-09 02:45 KST): `firecrawl-rabbitmq` recreate (Firecrawl queue drained first), `firecrawl-nuq-postgres` recreate (no running Firecrawl job), and nothing for `airflow-dag-processor` for its reservation (it only counts for admission). The Airflow health-check intervals apply with a recreate of `airflow-worker`, `airflow-triggerer` and `airflow-dag-processor`, one at a time with no running task (also owner approval after the t1 window). The `node-exporter` collector flags apply with a recreate of `node-exporter` (owner approval; a gap of one or two scrapes). The Crawl4AI `~/.config` tmpfs applies with a recreate of `crawl4ai` when no crawl is in flight (owner approval); then confirm no "Full Chromium failed" line on the next cold start. Rollback: revert the source and recreate. Then measure the throttling and the planner effect against E07 and E09.
+- 2026-12-15: the owner, @buenhyden, accepted AC-0059 in chat on 2026-12-15 (accepted in chat on 2026-12-15); the open items above stay with their named owners. Every Work Unit assigned to this Task has PASS evidence and each criterion it decides is accepted, so the Task is completed.
 
 #### Handoff
 
