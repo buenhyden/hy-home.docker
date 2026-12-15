@@ -1,6 +1,6 @@
 ---
 title: "A13 Accept Task for Package 6.1.0"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -176,6 +176,16 @@ A read-only security-auditor reviewed `main` `786e7e4d7` in a context separate f
 - **L6 (LOW):** the gate trusts the declared `update_type`, and PRs opened before the owner-run gate may lack a timestamp.
 - **L7 and L8 (LOW):** hook pre-dispatch exit 1 and the Antigravity `hooks.json` shape need native observation.
 
+###### A13 review M1/M2 re-review
+
+An independent read-only security re-review of `main` `0981b0ab0` (E37) found:
+
+- **H1:** fixed in code by PR #1703. The round-2 live rehearsal is `NOT_RUN`.
+- **M1:** fixed.
+- **M2:** partial. `_dirty` digested an ignored folder file by file only at or inside an owned path, so a module or `.pth` planted in `.venv/.../site-packages` or `node_modules` could change what the checks load without changing the verdict. Fixed by `4a550065e`: every ignored `.venv`, `venv`, `node_modules` and `__pycache__` folder is digested by each file's lstat signature, ctime included (E38).
+- **LOW (bytecode):** a check run with `-E` or `-I` ignores `PYTHONPYCACHEPREFIX` and could load repository bytecode. Fixed by `4a550065e`: `__pycache__` folders are now part of the digest (E38).
+- **LOW (admission):** `run()` built `Leases(state)` without the admission `main` took. Fixed by `4a550065e`: `run()` passes main's `(root, generation)` to `Leases` (E38).
+
 ###### P17-only rebinding
 
 These items come from TSK-0070 class b and TSK-0071, and P17 does them on the new root:
@@ -194,7 +204,7 @@ The reset push and the protection exception are owner-run. The writer freeze als
 ##### Blockers and Decisions
 
 - **Verdict:** `P17_READY=false`.
-- **Not blockers:** Codex native observation (`DEFERRED`, Q13), the Docker Wiki (`NOT_SELECTED`, Q11), hosted-check record gaps, the TSK-0055 carried criteria and review findings M1, M2 and L2-L8 (open, fix or accept).
+- **Not blockers:** Codex native observation (`DEFERRED`, Q13), the Docker Wiki (`NOT_SELECTED`, Q11), hosted-check record gaps, the TSK-0055 carried criteria and review findings L2-L8 (open, fix or accept); M1 and M2 are fixed (E39).
 - **Questions:** none asked.
 
 #### Verification Evidence
@@ -239,6 +249,9 @@ The reset push and the protection exception are owner-run. The writer freeze als
 | E34 | AC-0082 | W81 | observation | B8 round-3 candidate `d9d80713d` on its own lineage | metadata validator | `check-document-metadata.py --mode check-contracts --history-scope full` | 1 | FAIL | 22 findings, all `identity-history-regression` or `identity-history-space-missing` against the pre-rebase parent; absent on the parentless root (E30) | false | - |
 | E35 | AC-0082 | W81 | automated | Changed files | metadata, markdownlint, json | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `markdownlint-cli2` on this Task; `python3 -m json.tool` on `plan.json` and `final-readiness.json` | 0 | PASS | recorded at commit | true | - |
 | E36 | AC-0082 | W81 | review | A13 section 6 items 1-4 on B8 round 3 (candidate `d9d80713d`, parentless root `c8d76fe`) | E29-E33 reading | - | - | PASS | items 1-4 PASS: namespace E29-E31, Spec 0001 E29, forbidden inbound E32, temporary dependency E33 | true | E04 |
+| E37 | AC-0082 | W81 | review | `main` `0981b0ab0`: H1, M1, M2 fixes | independent read-only security re-review | - | - | FAIL | H1 fixed in code, round-2 live rehearsal `NOT_RUN`; M1 fixed; M2 partial (ignored dependency folders digested only as `dir`); two LOW: bytecode under `-E`/`-I`, `run()` lease admission | true | - |
+| E38 | AC-0082 | W81 | automated | `fix/a13-m2-dispatch-deps` at `4a550065e`: `work_dispatch.py`, `test_work_dispatch.py` | unittest, ruff, script manifest; RED run on the `main` module | `python -m unittest tests.validation.test_work_dispatch`; `python -m unittest tests.lib.ops.test_memory_layout`; `ruff check`; `ruff format --check`; `check-script-manifest.py` | 0 | PASS | 77 and 20 tests OK; RED on `main`: planted `.pth`, module, same-size rewrite and `node_modules` file, `-E` bytecode and refreshed owned bytecode all integrate as succeeded, and `run()` rejects the admission argument | true | - |
+| E39 | AC-0082 | W81 | review | E05 findings after E37 and `4a550065e` | E37 and E38 reading | - | - | PASS | H1 fixed in code (PR #1703; round-2 live rehearsal `NOT_RUN`, not claimed); M1 fixed (E37); M2 and both LOW fixed by `4a550065e` (E38) | true | E05 |
 
 ##### Resolution Links
 
@@ -250,7 +263,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0082 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36 | #remaining-conditions | - | @buenhyden | - |
+| AC-0082 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -268,7 +281,7 @@ P17_READY is false. Each blocker below names its owner and resume condition:
 - **B5 Owner acceptance of AC-0067 to AC-0081:** the owner accepts each criterion in its Task. Owner: `@buenhyden`.
 - **B6 Review H1, canonical store-generation rotation (E05 FAIL):** resolved — the canonical-rotation tool and procedure merged in PR #1703 (`main` `138de3249`), with implementation, review rounds and the live-copy rehearsal recorded in [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E47-E62.
 - **B7 Claude repository-hook refusal:** resolved — TSK-0065 E09 records the repository dispatcher refusing an out-of-brief native subagent `Edit` (PASS).
-- **Review E05:** H1 is covered by [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E47-E62 and PR #1703. E05 stays open until the owner fixes or accepts M1 and M2, the condition the next-owner line states.
+- **Review E05:** resolved by E39. H1 is covered by [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E47-E62 and PR #1703, M1 is fixed (E37), and M2 and the two re-review LOW findings are fixed by `4a550065e` (E38). The H1 round-2 live rehearsal stays `NOT_RUN`.
 - **B8 Section 6 rehearsal items (E04; round 2 E14-E25; round 3 E26-E35):** resolved. The owner chose option B on 2026-12-15, and items 1-4 pass on the round-3 candidate and its parentless root (E29-E33). P17 applies the steps in `plan.json` `renumbering.p17_steps_added_by_b8` and `p17_reference_rewrites`, including the AD-0031 m0021 delink.
 
 When the candidate moves, update only the affected evidence and judge P17_READY again.
@@ -281,7 +294,7 @@ The readiness state stays in the ignored `.workspace/governance-v6-cutover/` unt
 
 ##### Next Owner
 
-B6, B7 and B8 are resolved. The owner works through B1 to B5. M1 and M2 are fixed or accepted by the owner. `docker/P17-FINAL-CUTOVER` starts only when `final-readiness.json` reports `p17_ready` true.
+B6, B7 and B8 are resolved, and review E05 is resolved by E39. The owner works through B1 to B5. `docker/P17-FINAL-CUTOVER` starts only when `final-readiness.json` reports `p17_ready` true.
 
 ## 적용과 확인
 

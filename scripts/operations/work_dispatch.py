@@ -381,11 +381,13 @@ def cancel(state: Path) -> None:
     (state / CANCEL_NAME).touch()
 
 
-def run(repo: Path, state: Path, plan: dict) -> dict:
+def run(repo: Path, state: Path, plan: dict, store_admission=None) -> dict:
+    """`store_admission` (root, generation) is the one main took for this run;
+    the lease store keeps it rather than the generation current when opened."""
     units = _validate(plan)
     if any("native" in u for u in units.values()):
         raise PlanError("native units are claimed and settled, not run")
-    leases = Leases(state)
+    leases = Leases(state, store_admission)
     admission = _execution_admission(repo)
     started_wall = time.time()
     run_id = time.strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:6]
@@ -750,20 +752,34 @@ def _digest(target: Path) -> str:
     if stat.S_ISLNK(info.st_mode):
         return "link:" + os.readlink(target)
     if stat.S_ISDIR(info.st_mode):
-        return (
-            "dir"  # ponytail: changes inside an ignored or nested-repo dir are unseen
-        )
+        # ponytail: changes inside an ignored or nested-repo dir are unseen
+        # unless it is owned or one the checks load from (LOADED)
+        return "dir"
     return f"{info.st_mode:o}:" + hashlib.sha256(target.read_bytes()).hexdigest()
 
 
-def _tree_digest(folder: Path) -> str:
-    """Every name, link and file below an ignored folder."""
+def _inode(target: Path) -> str:
+    """A file's identity without reading it. A same-user writer can put back
+    size and mtime but not ctime, so any write, chmod or utime shows."""
+    info = target.lstat()
+    if stat.S_ISLNK(info.st_mode):
+        return "link:" + os.readlink(target)
+    return (f"{info.st_mode:o}:{info.st_size}:{info.st_ino}:"
+            f"{info.st_mtime_ns}:{info.st_ctime_ns}")  # fmt: skip
+
+
+def _tree_digest(folder: Path, sign=_digest) -> str:
+    """Every name, link and file below an ignored folder, bytecode included:
+    a check run with -E or -I ignores the private cache and loads it."""
     digest = hashlib.sha256()
     for path in sorted(folder.rglob("*")):
-        if "__pycache__" in path.relative_to(folder).parts:
-            continue  # bytecode the checks never load (PYTHONPYCACHEPREFIX)
-        digest.update(f"{path.relative_to(folder)}\0{_digest(path)}\0".encode())
+        digest.update(f"{path.relative_to(folder)}\0{sign(path)}\0".encode())
     return "tree:" + digest.hexdigest()
+
+
+# Ignored folders the checks load code from wherever they sit: interpreters,
+# installed packages and bytecode.
+LOADED = frozenset({".venv", "venv", "node_modules", "__pycache__"})
 
 
 def _deep(units: dict) -> list[str]:
@@ -815,8 +831,9 @@ def _dirty(repo: Path, context: dict, expected: dict | None = None, deep=()):
     the child-writable index hide nothing; each path's real index entry and
     flag are part of its digest. The control files are compared again after.
     No user excludes file applies, and an ignored folder at or inside a
-    `deep` (owned) path is digested file by file, so no ignore rule hides what
-    a check there can load.
+    `deep` (owned) path is digested file by file, and every ignored LOADED
+    folder (virtualenv, node_modules, bytecode) by each file's stat, so no
+    ignore rule hides what a check can load.
     ponytail: a native child runs as the same user, so this protects the
     integrity of the verdict, not a privilege boundary.
     """
@@ -868,11 +885,13 @@ def _dirty(repo: Path, context: dict, expected: dict | None = None, deep=()):
     for entry in filter(None, raw.split(b"\0")):
         path = os.fsdecode(entry[3:]).rstrip("/")
         digest = _digest(repo / path)
-        if (
-            digest == "dir"
-            and Path(path).name != "__pycache__"
-            and any(_under(path, o) or _under(o, path) for o in deep)
-        ):
+        if digest == "dir" and LOADED & set(Path(path).parts):
+            # ponytail: stat only, no content read: one lstat per file, about
+            # 0.3 s for this .venv and 4 s for a 29k-file node_modules per
+            # gate. An ignored folder that merely contains a .venv, and
+            # dependencies outside the work tree, stay unseen.
+            digest = _tree_digest(repo / path, _inode)
+        elif digest == "dir" and any(_under(path, o) or _under(o, path) for o in deep):
             digest = _tree_digest(repo / path)
         digests[path] = os.fsdecode(entry[:2]) + ":" + digest
     # Tracked paths by their raw bytes too, whatever Git reports for them.
@@ -1124,8 +1143,9 @@ def integrate_native(repo: Path, state: Path, plan: dict) -> dict:
         else:
             integration = {"status": "passed", "checks": []}
         timeout = float(plan.get("integration_timeout", DEFAULT_INTEGRATION_TIMEOUT))
-        # Python reads and writes bytecode only in a private empty cache, so a
-        # file planted in an ignored __pycache__ folder is never loaded.
+        # Python reads and writes bytecode only in a private empty cache; a
+        # check run with -E or -I ignores this, which the gate's digest of
+        # every __pycache__ folder covers.
         cache = tempfile.TemporaryDirectory()
         environment = dict(
             os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONPYCACHEPREFIX=cache.name
@@ -1450,6 +1470,7 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("integrate").add_argument("plan", type=Path)
     args = parser.parse_args(argv)
     native = args.command in ("claim", "settle", "release", "integrate")
+    admitted = None
     if args.state_dir or native:
         state = args.state_dir or native_state_default()
     else:
@@ -1458,6 +1479,7 @@ def main(argv: list[str] | None = None) -> int:
             generation = memory_layout.admission(root)  # this run's admission
             memory_layout.admit(root, "dispatch", "write", generation=generation)
             state = memory_layout.path(root, "dispatch")
+            admitted = None if generation is None else (root, generation)
         except OSError as error:
             print(f"RUN_REFUSED: {error}", file=sys.stderr)
             return 2
@@ -1493,7 +1515,8 @@ def main(argv: list[str] | None = None) -> int:
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: cancel(state))
     try:
-        report = run(args.repo, state, json.loads(args.plan.read_text()))
+        plan = json.loads(args.plan.read_text())
+        report = run(args.repo, state, plan, store_admission=admitted)
     except (PlanError, AdmissionError) as error:
         print(f"PLAN_REFUSED: {error}", file=sys.stderr)
         return 2
