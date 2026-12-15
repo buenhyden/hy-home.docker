@@ -1,6 +1,6 @@
 ---
 title: "A02 Documents Task for Package 6.1.0"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -138,13 +138,15 @@ None.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted the criterion below in chat on 2026-12-15 ("b5 수용").
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0068 | accept | pending | E01,E02,E03,E04 | #remaining-conditions | - | @buenhyden | - |
+| AC-0068 | accept | accepted | E01,E02,E03,E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Owner acceptance of the document reconciliation.
+- Owner acceptance of the document reconciliation: given on 2026-12-15 ("b5 수용"). The follow-ups below are not evidence rows and stay open apart from AC-0068.
 - Follow-ups found during promotion and workspace edits: the Release Runbook needs the precedence and backport wording; Antigravity has no Provider Registry entry yet (A04); POL-0086 still states a flat 7-day `minimumReleaseAge` against GITHUB-GOVERNANCE-R129; `.agents/governance/agentic.md` does not state the question budget number; `infra/07-workflow/n8n/workloads/search-tools/README.md` has two `stage-link-outside-docs` findings.
 - Follow-ups found during promotion, outside this step's rows: POL-0073 still cites owner commit SHAs (breaks after the P17 history reset); POL-0073 R5 requires a CIDR allowlist the LAB Compose does not declare; the hermes README receiver table still names `bcefdc0c0b`; POL-0021 still names SPEC-0228 and ADR-0056 in text; no test checks that each root network has an explicit subnet; the security-updates ledger still lists the removed CDC profiles.
 

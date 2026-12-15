@@ -1,6 +1,6 @@
 ---
 title: "A01 Reconcile Task for Package 6.1.0"
-version: "0.1.1"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -152,13 +152,15 @@ None.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted the criterion below in chat on 2026-12-15 ("b5 수용").
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0067 | accept | pending | E01,E02,E03,E04 | #remaining-conditions | - | @buenhyden | - |
+| AC-0067 | accept | accepted | E01,E02,E03,E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Owner acceptance of the baseline; later steps update their own rows rather than this Task.
+- Owner acceptance of the baseline: given on 2026-12-15 ("b5 수용"); later steps update their own rows rather than this Task.
 
 #### Handoff
 

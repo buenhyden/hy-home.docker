@@ -1,6 +1,6 @@
 ---
 title: "A04A Memory Layout Task for Package 6.1.0"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -96,13 +96,15 @@ None.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted the criterion below in chat on 2026-12-15 ("b5 수용").
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0073 | accept | pending | E01,E02,E03,E04,E05 | #remaining-conditions | - | @buenhyden | - |
+| AC-0073 | accept | accepted | E01,E02,E03,E04,E05 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Owner acceptance.
+- Owner acceptance: given on 2026-12-15 ("b5 수용").
 
 #### Handoff
 
@@ -112,7 +114,7 @@ The stores run in the canonical layout (generation 1, active).
 
 ##### Next Owner
 
-Owner acceptance of AC-0073, then A05-PARALLEL-ROLES.
+AC-0073 is accepted; then A05-PARALLEL-ROLES.
 
 ## 적용과 확인
 

@@ -1,6 +1,6 @@
 ---
 title: "A02A SSOT Contract Task for Package 6.1.0"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -106,13 +106,15 @@ None.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted the criterion below in chat on 2026-12-15 ("b5 수용").
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0069 | accept | pending | E01,E02,E03,E04 | #remaining-conditions | - | @buenhyden | - |
+| AC-0069 | accept | accepted | E01,E02,E03,E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Owner acceptance.
+- Owner acceptance: given on 2026-12-15 ("b5 수용").
 - Other workspaces record the same core semantic hash in their own A02A; this workspace does not assume their result.
 - WORKSPACE-VOCABULARY stays planned until a production reader exists; envelope wording moves to A02B.
 
