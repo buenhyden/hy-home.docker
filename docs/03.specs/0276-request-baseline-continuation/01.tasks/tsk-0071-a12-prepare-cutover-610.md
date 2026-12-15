@@ -1,6 +1,6 @@
 ---
 title: "A12 Prepare Cutover Task for Package 6.1.0"
-version: "0.9.0"
+version: "0.10.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -375,7 +375,7 @@ None.
 - **Before the freeze:** owner decisions on the perf branches, `refs/recovery/…/0206-storybook-sharing`, Release `0.0.1` and the open PRs. 2026-12-16: settled. #1683, #1684, #1685, #1594 and #1606 are merged; the `0206-storybook-sharing` recovery ref is deleted; Release `0.0.1` is deleted and tag `0.0.1` kept (TSK-0072 B3, B4).
 - **Blocker:** TSK-0070 E07 (owner R2 run): resolved by TSK-0070 E14 on 2026-12-15.
 - **Hosted checks:** E11, E33 and E55 are resolved by E65, E66 and E67 (PRs #1698, #1699 and #1703); phase 3 (#1700) is E68.
-- **E06 (open, required):** the renumbering link check ran on the rehearsal clone, which is gone. It recorded a planned measurement of the pre-retirement state (its 41 failures were expected until Stage 03 retirement runs first), like E30, which is `false`; it was written `true`, and the row keeps its own text. The B8 round-2 candidate shows 0 link failures in [TSK-0072](tsk-0072-a13-accept-610.md) E21 and E22, but another Task's row cannot resolve it and rebuilding the rehearsal is not justified, so E06 needs an owner decision at B5 acceptance (accept it as superseded by TSK-0072 E21/E22, or re-run the check).
+- **E06 (open, required):** the renumbering link check ran on the rehearsal clone, which is gone. It recorded a planned measurement of the pre-retirement state (its 41 failures were expected until Stage 03 retirement runs first), like E30, which is `false`; it was written `true`, and the row keeps its own text. The B8 round-2 candidate shows 0 link failures in [TSK-0072](tsk-0072-a13-accept-610.md) E21 and E22, but another Task's row cannot resolve it and rebuilding the rehearsal is not justified, so E06 needs an owner decision at B5 acceptance (accept it as superseded by TSK-0072 E21/E22, or re-run the check). 2026-12-16: TSK-0072 E32 ran `--mode all` with 0 failures on the B8 round-3 candidate `d9d80713d` and its root `c8d76fe`, but `git cat-file -t` reports neither object in this repository and the disposable clone folder `~/.cache/hy-home-a12-rehearsal/` no longer exists, so the check cannot be re-run on that candidate here. A row of this Task that cites TSK-0072 E32 without running would be another Task's result, not a re-run, and the SDLC lets only a later PASS row in this Task with E06's Method, Command and Work Unit resolve E06. E06 stays open; the only rule-compatible route left is a fresh renumbered rehearsal clone on which that command runs and is recorded here. Owner: `@buenhyden`.
 - **Owner acceptance:** the owner accepted on 2026-12-15 ("b5 수용") subject to TSK-0071 E06 (required FAIL, unresolved); recorded as pending because an accepted criterion requires PASS evidence and no unresolved required observation (SDLC). Only a later PASS row in this Task with E06's Method, Command and Work Unit resolves it.
 - **A13 review remediation:** round 2 (PR #1703 review) is fixed too (E56-E58, E61); H1, M1, M2, L2, L3 and L4 are fixed on `feat/canonical-rotation`; the rotation is rehearsed on a copy only (E53, E63), never on the live store. The round-1 rehearsal copy stays until the owner approves its deletion; the round-2 copy was deleted after E63.
 - **P17 note:** a check-changed run against a stale `origin/main` now selects the whole tree and fails on `invalid-initial-status` (E30), so after the reset push `origin/main` must be fetched before a local changed run; the initial push itself runs `check-active`.
@@ -388,7 +388,7 @@ GitHub governance 4.2 and R133 hold the two corrections from the rehearsal. The 
 
 ##### Next Owner
 
-The parent scopes item 8 with a brief that names `store_state.py`. Then `docker/A13-ACCEPT` reviews this plan and the rehearsal. Existing pending criteria AC-0077 to AC-0080 stay apart from AC-0081.
+The parent scopes item 8 with a brief that names `store_state.py`. Then `docker/A13-ACCEPT` reviews this plan and the rehearsal. AC-0081 stays pending until a PASS row here resolves E06 (Remaining Conditions); owner `@buenhyden`. Existing pending criteria AC-0077 to AC-0080 stay apart from AC-0081.
 
 ## 적용과 확인
 

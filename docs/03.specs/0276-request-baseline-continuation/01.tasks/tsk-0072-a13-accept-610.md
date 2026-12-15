@@ -1,6 +1,6 @@
 ---
 title: "A13 Accept Task for Package 6.1.0"
-version: "0.7.0"
+version: "0.8.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -53,6 +53,7 @@ Own AC-0082 and W81 in the [Spec](../spec.md) and [Plan](../plan.md): step 15 of
   - `docs/00.workspace` takes `NNNN-kebab-case` names at P17.
   - The R2 removal criterion is that no snapshot references the export.
   - The A05 `refs/replace` view mismatch is an accepted risk.
+  - 2026-12-16 ("2번으로 진행하고 나머지 P17 항목 지금 시작해줘"): the Antigravity native observations are `DEFERRED (quota exhausted)`, the same treatment as Codex under Q13, and run after the quota resets. `agy usage` at 2026-12-15T22:44:23Z: Gemini weekly remaining 0%, reset 2026-12-18T09:56:55Z; Claude and GPT weekly remaining 0%, reset 2026-12-20T07:54:22Z.
 - Records read, not redone: [TSK-0055](tsk-0055-d-accept.md), [TSK-0057](tsk-0057-a01-reconcile-610.md) to [TSK-0071](tsk-0071-a12-prepare-cutover-610.md), and the A12 `plan.json` and README.
 
 #### Execution Log
@@ -203,8 +204,8 @@ The reset push and the protection exception are owner-run. The writer freeze als
 
 ##### Blockers and Decisions
 
-- **Verdict:** `P17_READY=false`.
-- **Not blockers:** Codex native observation (`DEFERRED`, Q13), the Docker Wiki (`NOT_SELECTED`, Q11), hosted-check record gaps, the TSK-0055 carried criteria and review findings L2-L8 (open, fix or accept); M1 and M2 are fixed (E39).
+- **Verdict (2026-12-16):** `P17_READY=false`. The Antigravity deferral removes B2 as a blocker of its own, as Q13 did for Codex, but it is not PASS evidence: the required Antigravity rows stay `NOT_RUN`, so AC-0074, AC-0075, AC-0076 and AC-0079 stay pending, and AC-0081 stays pending on TSK-0071 E06 (B5). P17 retires Stage 03, and a package leaves only when its criteria are accepted or `not-required` and none of its members is still open (SDLC readiness, documentation protocol R263). `check-document-corpus-lifecycle.py --readiness` (E42) also reports SPEC-0204, SPEC-0212, SPEC-0263, SPEC-0276 and SPEC-0277 not ready; in SPEC-0276 that includes Tasks still `in-progress` or `draft` and criteria AC-0034, AC-0038 and AC-0063 outside the A-steps. Those sit outside this Task's A01-A12 scope and are named here only so the verdict hides none of them.
+- **Not blockers:** Antigravity native observations (`DEFERRED (quota exhausted)`, owner 2026-12-16), Codex native observation (`DEFERRED`, Q13; since observed in TSK-0065 E17 and TSK-0066 E15), the Docker Wiki (`NOT_SELECTED`, Q11), hosted-check record gaps, the TSK-0055 carried criteria and review findings L2-L8 (open, fix or accept); M1 and M2 are fixed (E39).
 - **Questions:** none asked.
 
 #### Verification Evidence
@@ -253,6 +254,8 @@ The reset push and the protection exception are owner-run. The writer freeze als
 | E38 | AC-0082 | W81 | automated | `fix/a13-m2-dispatch-deps` at `4a550065e`: `work_dispatch.py`, `test_work_dispatch.py` | unittest, ruff, script manifest; RED run on the `main` module | `python -m unittest tests.validation.test_work_dispatch`; `python -m unittest tests.lib.ops.test_memory_layout`; `ruff check`; `ruff format --check`; `check-script-manifest.py` | 0 | PASS | 77 and 20 tests OK; RED on `main`: planted `.pth`, module, same-size rewrite and `node_modules` file, `-E` bytecode and refreshed owned bytecode all integrate as succeeded, and `run()` rejects the admission argument | true | - |
 | E39 | AC-0082 | W81 | review | E05 findings after E37 and `4a550065e` | E37 and E38 reading | - | - | PASS | H1 fixed in code (PR #1703; round-2 live rehearsal `NOT_RUN`, not claimed); M1 fixed (E37); M2 and both LOW fixed by `4a550065e` (E38) | true | E05 |
 | E40 | AC-0082 | W81 | review | `main` `586cc375d` (contains `4a550065e` through `0335a5bcd`): the E37 findings in `scripts/operations/work_dispatch.py`, M1 opens and the H1 rehearsal record; resolves E37 | read-only review in a separate subagent context (not the E37 reviewer), source reading | - | - | PASS | M2 fixed: verdict Git runs with `core.excludesFile=/dev/null` (`work_dispatch.py:856`), every ignored path whose parts include `.venv`, `venv`, `node_modules` or `__pycache__` (`LOADED`, :782) is digested per file by lstat with ctime (`_tree_digest`/`_inode`, :888-893, :761-777), owned paths digest content (:894-895); bytecode LOW fixed: `__pycache__` is in `LOADED` and integration checks run with `PYTHONDONTWRITEBYTECODE=1` and a private `PYTHONPYCACHEPREFIX` (:1146-1152); admission LOW fixed: `main` passes its `(root, generation)` (:1473-1482, :1519) to `run()`, which builds `Leases(state, store_admission)` (:384-390, :100-118). M1 still in place (`memory_capacity.py:164`, `task_forecast.py:129-135`, lease store through `store_identity.open_store` with `admission`). H1 round-2 rehearsal: TSK-0071 E63 PASS on a copy (activation to generation 2 not rehearsed). Remaining stated limits, not defects: an ignored folder that only contains a `.venv`, and dependencies outside the work tree, stay unseen (:889-892); native claim paths build `Leases(state)` with the admission current at that time | true | E37 |
+| E41 | AC-0082 | W81 | review | TSK-0057 to TSK-0071 Criterion Decisions and Remaining Conditions at `5740a0d8a` (branch `docs/p17-readiness-defer` from `origin/main` `209957b60`), after the 2026-12-16 Antigravity deferral; B8 round-3 objects | file reads; git 2.43.0 | - | - | PASS | Accepted: AC-0067 to AC-0073, AC-0077, AC-0078, AC-0080. Pending: AC-0074 (TSK-0064 E05, E12), AC-0075 (TSK-0065 E10), AC-0076 (TSK-0066 E09, E12), AC-0079 (TSK-0069 E11, E18), each a required Antigravity `NOT_RUN` now `DEFERRED (quota exhausted)`; AC-0081 (TSK-0071 E06 FAIL). Codex rows are resolved (TSK-0065 E17, TSK-0066 E15). `git cat-file -t d9d80713d` and `git cat-file -t c8d76fe` each exit 128 (`Not a valid object name`) and `ls ~/.cache/hy-home-a12-rehearsal/` exits 2, so E06 cannot be re-run on that candidate. `P17_READY=false` | true | - |
+| E42 | AC-0082 | W81 | automated | Changed documents and `final-readiness.json` | metadata, links, corpus lifecycle, markdownlint, json | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode direction`, `--mode all`, `--mode alignment`; `check-document-corpus-lifecycle.py --readiness`; `markdownlint-cli2` on the changed Tasks; `python3 -m json.tool` on `final-readiness.json` | 0 | PASS | recorded at commit | true | - |
 
 ##### Resolution Links
 
@@ -264,14 +267,14 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0082 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40  | #remaining-conditions | - | @buenhyden | - |
+| AC-0082 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40,E41,E42 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-P17_READY is false. Each blocker below names its owner and resume condition:
+P17_READY is false (re-judged 2026-12-16, E41). Each blocker below names its owner and resume condition:
 
 - **B1 R2 memory-export removal (TSK-0070 E07 `NOT_RUN`):** resolved — the owner-approved RUN-0021 8.5.1 run of 2026-12-15 is [TSK-0070](tsk-0070-a11-product-610.md) E14: no snapshot references the export, the rewrite wrote nothing and `check` found no errors. Owner: `@buenhyden`.
-- **B2 Antigravity native observations (TSK-0061 procedure, TSK-0064 E05, TSK-0065 E10, TSK-0066 E09, TSK-0069 E11 `NOT_RUN`):** the owner's Antigravity session records each one. 2026-12-16: waits for the Antigravity quota reset at 2026-12-18T09:56Z. The Codex observations are recorded (TSK-0065 E17, TSK-0066 E15). Owner: `@buenhyden`.
+- **B2 Antigravity native observations (TSK-0061 procedure, TSK-0064 E05, TSK-0065 E10, TSK-0066 E09, TSK-0069 E11 `NOT_RUN`):** the owner's Antigravity session records each one. 2026-12-16: deferred by the owner as `DEFERRED (quota exhausted)`, the same treatment as Codex under Q13, and no longer a blocker of its own; the observations run after the quota reset at 2026-12-18T09:56:55Z (Gemini) or 2026-12-20T07:54:22Z (Claude and GPT). The rows stay `NOT_RUN`, so the criteria they hold stay pending under B5. The Codex observations are recorded (TSK-0065 E17, TSK-0066 E15). Owner: `@buenhyden`.
 - **B3 Managed ref and work dispositions (TSK-0071):** the owner records a merge or an agreed discard for each of the following:
   - PRs #1683, #1684 and #1685.
   - Drafts #1594 and #1606, which conflict in `update-ledger.json`.
@@ -279,7 +282,7 @@ P17_READY is false. Each blocker below names its owner and resume condition:
 
   2026-12-16: all three are settled. #1683, #1684, #1685, #1594 and #1606 are merged; #1594 and #1606 were applied live on 2026-12-16. The `0206-storybook-sharing` recovery ref is deleted; a read-only `for-each-ref` shows only the two recovery refs already marked done, and `ls-remote` shows no recovery ref. P17 still re-reads every managed ref at the freeze. Owner: `@buenhyden`.
 - **B4 GitHub Release `0.0.1` (TSK-0071):** the owner records whether the Release is kept or deleted before tag `0.0.1` is deleted. 2026-12-16: resolved — the Release `0.0.1` is deleted and tag `0.0.1` is kept (`ls-remote` shows it at `cb1343c8`; `gh release list` is empty). Owner: `@buenhyden`.
-- **B5 Owner acceptance of AC-0067 to AC-0081:** the owner accepted them on 2026-12-15 ("b5 수용"). Recorded `accepted`: AC-0067 to AC-0073 (TSK-0057 to TSK-0063), AC-0077 (TSK-0067), AC-0078 (TSK-0068) and AC-0080 (TSK-0070). Recorded `pending` because unresolved required rows remain: AC-0074 (TSK-0064 E05, E12), AC-0075 (TSK-0065 E10), AC-0076 (TSK-0066 E09, E10, E12, E14), AC-0079 (TSK-0069 E11, E18) and AC-0081 (TSK-0071 E06). Owner: `@buenhyden`.
+- **B5 Owner acceptance of AC-0067 to AC-0081:** the owner accepted them on 2026-12-15 ("b5 수용"). Recorded `accepted`: AC-0067 to AC-0073 (TSK-0057 to TSK-0063), AC-0077 (TSK-0067), AC-0078 (TSK-0068) and AC-0080 (TSK-0070). Recorded `pending` because unresolved required rows remain: AC-0074 (TSK-0064 E05, E12), AC-0075 (TSK-0065 E10), AC-0076 (TSK-0066 E09, E12; E10 and E14 are resolved by E15), AC-0079 (TSK-0069 E11, E18) and AC-0081 (TSK-0071 E06). 2026-12-16: still open. The deferral does not resolve the Antigravity rows, and E06 cannot be re-run because the round-3 candidate is gone (E41); it needs a fresh renumbered clone. AC-0082 stays pending while B5 is open. Resume: the Antigravity rows after the quota reset, a PASS row in TSK-0071 for E06, then owner acceptance in each Task. Owner: `@buenhyden`.
 - **B6 Review H1, canonical store-generation rotation (E05 FAIL):** resolved — the canonical-rotation tool and procedure merged in PR #1703 (`main` `138de3249`), with implementation, review rounds and the live-copy rehearsal recorded in [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E47-E62.
 - **B7 Claude repository-hook refusal:** resolved — TSK-0065 E09 records the repository dispatcher refusing an out-of-brief native subagent `Edit` (PASS).
 - **Review E05:** resolved by E39. H1 is covered by [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E47-E62 and PR #1703, M1 is fixed (E37), and M2 and the two re-review LOW findings are fixed by `4a550065e` (E38). The H1 round-2 live-copy rehearsal is TSK-0071 E63.
@@ -295,7 +298,7 @@ The readiness state stays in the ignored `.workspace/governance-v6-cutover/` unt
 
 ##### Next Owner
 
-B1, B4, B6, B7 and B8 are resolved, and review E05 is resolved by E39. The owner works through B2, B3 and the pending criteria of B5. `docker/P17-FINAL-CUTOVER` starts only when `final-readiness.json` reports `p17_ready` true.
+B1, B3, B4, B6, B7 and B8 are resolved, review E05 is resolved by E39, and B2 is deferred by the owner (2026-12-16). `@buenhyden` runs the deferred Antigravity observations after the quota reset (2026-12-18T09:56:55Z Gemini, 2026-12-20T07:54:22Z Claude and GPT), has TSK-0071 E06 re-run on a fresh renumbered clone, and then records acceptance of AC-0074, AC-0075, AC-0076, AC-0079, AC-0081 and AC-0082 (B5). `docker/P17-FINAL-CUTOVER` starts only when `final-readiness.json` reports `p17_ready` true.
 
 ## 적용과 확인
 

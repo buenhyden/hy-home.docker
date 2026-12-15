@@ -1,6 +1,6 @@
 ---
 title: "A03 Native Providers Task for Package 6.1.0"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-13"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0061"
 parent_ids:
@@ -80,6 +80,7 @@ The background review raised four findings on the adapter and renderer (unmapped
 ##### Blockers and Decisions
 
 - Native Antigravity observations are owner-run and NOT_RUN; Codex native observation stays deferred.
+- Owner decision of 2026-12-16 (`@buenhyden`, "2번으로 진행"): the Antigravity native observations, including the procedure under Remaining Conditions, are `DEFERRED (quota exhausted)`, the same treatment as Codex under Q13, and run after the quota resets. `agy usage` at 2026-12-15T22:44:23Z: Gemini weekly remaining 0%, reset 2026-12-18T09:56:55Z; Claude and GPT weekly remaining 0%, reset 2026-12-20T07:54:22Z.
 - No question was asked (budget 4 of 5).
 
 #### Verification Evidence
@@ -145,6 +146,7 @@ transcript-cursor-bound request observation exists.
 
 - Request observation for Antigravity (A04/A06); Antigravity `ask_question` counting once its payload is observed; logging observed free-text questions through session capture (A04).
 - Owner acceptance: given on 2026-12-15 ("b5 수용"). The owner-run Antigravity procedure above is not an evidence row of this Task; it stays open as a follow-up, with the native rows recorded in TSK-0064 to TSK-0066 and TSK-0069, and does not hold AC-0071.
+- Deferral (2026-12-16): the procedure is `DEFERRED (quota exhausted)` by the owner decision under Blockers and Decisions and resumes after the Antigravity quota reset at 2026-12-18T09:56:55Z (Gemini) or 2026-12-20T07:54:22Z (Claude and GPT). Owner: `@buenhyden`.
 
 #### Handoff
 
