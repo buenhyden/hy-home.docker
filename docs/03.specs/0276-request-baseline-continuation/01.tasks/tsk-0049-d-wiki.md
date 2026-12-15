@@ -1,19 +1,25 @@
 ---
 title: "D-WIKI Shared Provision Intake Task"
-version: "0.7.0"
+version: "0.8.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "cancelled"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-11"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0049"
 parent_ids:
 - "SPEC-0276-PLAN-0001"
 created: "2026-12-06"
+cancellation:
+  reason: "Cancelled on 2026-12-15: the Docker Wiki is NOT_SELECTED (owner decision Q11, 2026-12-13), so the D-WIKI stage 2 issue steps this Task waits for are not run"
+  authorization_ref: "#owner-decision-2026-12-15"
+  criteria_disposition:
+  - criterion: 53
+    withdrawal_ref: "#owner-decision-2026-12-15"
 ---
 
 # D-WIKI Shared Provision Intake Task
@@ -115,12 +121,19 @@ Package `llm-wiki-v6_11` P12-T01 6.11.0 (audit `af952b637`) against `main` `bab9
 
 The Wiki repository `buenhyden/hy-home.llm-wiki` is still at its initial template commit `e549e706` (2026-11-30) with no open pull request, so the W-DATA, W-INDEX and W-OPS contracts are `NOT_RECEIVED` and no database, role, vector or object resource is issued; the three allocations in `wiki-consumer.json` stay unset, the routes and the dispatch stay inactive, and Kafka stays `NOT_SELECTED`. The Docker readiness checks still pass on the current tree (E07). Each resource is issued on its own contract when it arrives (DB and roles on W-DATA, vectors on the W-INDEX dimension probe, routes on W-OPS readiness); no OTLP port is reserved for the Wiki until W-OPS states its need. The LLM Wiki prompts of the v20 package produce those contracts.
 
+###### Owner decision 2026-12-15
+
+Source: user
+
+In chat on 2026-12-15 the owner, @buenhyden, cancelled this Task because the Docker Wiki is `NOT_SELECTED` (owner decision Q11, 2026-12-13; [TSK-0057](tsk-0057-a01-reconcile-610.md)): the W-DATA, W-INDEX and W-OPS intake and the stage 2 issue steps are not run for Docker. AC-0053 (stage 1) stays accepted as recorded on 2026-12-06 with its PASS evidence, so it needs no not-required decision; all evidence keeps its text.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0049 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0049 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0049 | in-progress | cancelled | #owner-decision-2026-12-15 |
 
 ##### Blockers and Decisions
 
@@ -158,6 +171,7 @@ E05 resolves E04 with the same suite after the change.
 - The Wiki owner sends the W-DATA, W-INDEX and W-OPS contracts listed in T03; D-WIKI stage 2 then issues only the received items (DB first, collection after the probe receipt).
 - Issued resources get the correct, wrong-credential, other-schema or collection, and stale lease or fence refusal tests before the registration replaces its null values.
 - 2026-12-06: the owner accepted AC-0053 (direct message, "AC-0053 수용"); stage-2 items stay as listed above.
+- 2026-12-15: the stage 2 items above are not run; the Docker Wiki is `NOT_SELECTED` (Q11) and this Task is cancelled (#owner-decision-2026-12-15).
 
 #### Handoff
 
@@ -168,6 +182,8 @@ The intake table, the reuse findings and the contract field list for the Wiki ow
 ##### Next Owner
 
 The Wiki owner (W-DATA, W-INDEX, W-OPS) for the contracts; @buenhyden for the post-contract issue runs; D-ACCEPT for the dispatch activation.
+
+None in this package since 2026-12-15: the Task is cancelled and the Docker Wiki is `NOT_SELECTED` (Q11).
 
 ## 적용과 확인
 

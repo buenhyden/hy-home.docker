@@ -1,6 +1,6 @@
 ---
 title: "Hermes Move to Windows Task"
-version: "0.26.2"
+version: "0.27.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-08"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0036"
 parent_ids:
@@ -543,6 +543,7 @@ E13 (Windows QA FAIL) is addressed by the test fixes in E14, but E14 is a Linux 
 - 2026-12-07: the Attester release `e8fe700ae` (#1532, #1533) is installed and its first run passes (E55); the bounded DNS child awaits the next eligible report. The Windows plugin ZIP, manifest and member hashes are produced on A (E56); Windows native install and scheduled-account checks stay with B. The 12-07 business-ideas Exports match blog-data's ACKs (E57). Gateway Export issuance and completeness for that run are read from source and data (E58).
 - Owner acceptance of AC-0038 is pending.
 - 2026-12-07: the gate fix (E30) and the loopback removal (E31) are applied. HERMES-MOVE-H01 is closed for the source allowlist and the three loopback publications (E31); A's frozen `~/backups/metrics/hermes_research.prom` is not covered by this apply. The Firecrawl retest window 2026-12-07 05:00–05:10 UTC therefore had its A-side precondition met.
+- 2026-12-15: Owner accepted on 2026-12-15 subject to E04 and E13; recorded as pending because an accepted criterion needs no unresolved required observation and cites a non-PASS row only when a later row resolves it (SDLC acceptance). E04 (live Traefik routes from a branch checkout) and E13 (non-elevated Windows QA on B) stay FAIL with no resolving row of the same Method, Command and Work Unit, and the Evidence cell cites E13. Both need a same-check rerun: E04 is a live HOME observation, E13 a Windows run on B by the Hermes agent.
 
 #### Handoff
 
