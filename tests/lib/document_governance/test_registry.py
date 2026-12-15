@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import functools
 import json
 import os
 import pathlib
@@ -42,6 +43,36 @@ from scripts.lib.document_governance.registry import (
 )
 from scripts.lib.document_governance.semver import NUMERIC_VERSION
 from scripts.lib.document_governance.taxonomy import validate_stable_identity
+
+# Real commits of the old history that these tests read. After the P17
+# history reset a new parentless root cannot reach them; a test that needs one
+# skips with this reason instead of failing.
+_REAL_HISTORY = (
+    "2bba11baa1009e673a763a727b0a9e3d7e0bb5a7",
+    "73b1705b6dc5919f01043bd4fb955d4f9ae67722",
+    "8b85e88fe2dfef54f4cc125ee2687982c86c1942",
+)
+
+
+@functools.lru_cache(maxsize=1)
+def _missing_real_history() -> str | None:
+    for commit in _REAL_HISTORY:
+        if subprocess.run(
+            ("git", "cat-file", "-e", f"{commit}^{{commit}}"),
+            cwd=pathlib.Path(__file__).resolve().parents[3],
+            capture_output=True,
+            check=False,
+        ).returncode:
+            return commit
+    return None
+
+
+def _require_real_history() -> None:
+    missing = _missing_real_history()
+    if missing is not None:
+        raise unittest.SkipTest(
+            f"old-history commit {missing[:12]} is not reachable (history reset)"
+        )
 
 
 def _child_env() -> dict[str, str]:
@@ -616,6 +647,7 @@ class DocumentRegistryTests(unittest.TestCase):
                 )
 
     def test_historical_registry_validation_uses_its_committed_schema(self) -> None:
+        _require_real_history()
         for revision, generation in (
             ("2bba11baa1009e673a763a727b0a9e3d7e0bb5a7", None),
             ("8b85e88fe2dfef54f4cc125ee2687982c86c1942", 4),

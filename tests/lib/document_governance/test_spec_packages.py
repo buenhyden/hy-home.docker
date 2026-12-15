@@ -93,11 +93,56 @@ _RECONCILIATION_NEGATIVE_CASES = (
         "same-Task anchor",
     ),
 )
+
+
+# Real commits of the old history that these tests read. After the P17
+# history reset a new parentless root cannot reach them; a test that needs one
+# skips with this reason instead of failing.
+_REAL_HISTORY = (
+    "2a57d4122dc8dac954afca364b838e4bf97fd44a",
+    "2bba11baa1009e673a763a727b0a9e3d7e0bb5a7",
+    "34c7d4644fee6541d0d969390abf1bb54c16fd27",
+    "49f8dd661acf37bf292ee0aa59abfe1af16cde10",
+    "68e0bfd3edb0895235dc628d03d427ca9fd14736",
+    "6aff7433c755feacf659f7654a5ad3b9e70f401d",
+    "80c31405df7983dc4b7d8ad8823f73323247d264",
+    "8b85e88fe2dfef54f4cc125ee2687982c86c1942",
+    "9666aa6b610f1f524893e10095ddd253a381fddc",
+    "a27163a4f8efcea005d931b7f92e4f616132d8f3",
+    "a31a38ca29ee8e0683a29e61bf41347bfddc3d62",
+    "abe2b8b19a2fe17cd08f06681f338a0e07a4c3f9",
+    "cac9e10fa584754706598d624654e07e8d6531f4",
+    "e93e0c8223191bf26aea7578a231b2dbf016fc7c",
+)
+
+
+@functools.lru_cache(maxsize=1)
+def _missing_real_history() -> str | None:
+    for commit in _REAL_HISTORY:
+        if subprocess.run(
+            ("git", "cat-file", "-e", f"{commit}^{{commit}}"),
+            cwd=pathlib.Path(__file__).resolve().parents[3],
+            capture_output=True,
+            check=False,
+        ).returncode:
+            return commit
+    return None
+
+
+def _require_real_history() -> None:
+    missing = _missing_real_history()
+    if missing is not None:
+        raise unittest.SkipTest(
+            f"old-history commit {missing[:12]} is not reachable (history reset)"
+        )
+
+
 _PRODUCTION_LOAD_REGISTRY = None
 
 
 @functools.lru_cache(maxsize=1)
 def _generation_4_registry():
+    _require_real_history()
     return load_registry_at_revision(GENERATION_4_SOURCE, root=ROOT)
 
 
@@ -206,6 +251,7 @@ def _write_package(
 ) -> pathlib.Path:
     fixture_registry = stage.parent / "99.templates/registry.json"
     if not fixture_registry.exists():
+        _require_real_history()
         fixture_registry.parent.mkdir(parents=True, exist_ok=True)
         fixture_registry.write_text(
             json.dumps(
@@ -475,15 +521,18 @@ def _history_root(revision: str):
 
 
 def _mainline_history_root():
+    _require_real_history()
     return _history_root(RECONCILIATION_MAINLINE)
 
 
 def _generation_5_snapshot(module):
+    _require_real_history()
     registry = load_registry_at_revision(GENERATION_5_SOURCE, root=ROOT)
     return registry, module._load_base_spec_packages(ROOT, base_ref=GENERATION_5_SOURCE)
 
 
 def _reconciliation_fixture(module):
+    _require_real_history()
     registry = load_current_registry()
     packages = module.load_spec_packages(ROOT / "docs/03.specs", registry=registry)
     previous = module._load_base_spec_packages(ROOT, base_ref=INTEGRATION_BASE)
@@ -1261,6 +1310,7 @@ No Plan work is assigned to this cancelled Task.
                     reader(document, registry)
 
     def test_v5_strict_tables_preserve_examples_prose_and_legacy_default(self) -> None:
+        _require_real_history()
         module = _spec_packages_module()
         registry = load_registry_at_revision(GENERATION_5_SOURCE, root=ROOT)
         row = (
@@ -4169,6 +4219,7 @@ Narrative after the registered table.
                 spec_packages.load_spec_packages(stage)
 
     def test_historical_type_source_rejects_untrusted_provenance(self) -> None:
+        _require_real_history()
         spec_packages = _spec_packages_module()
         registry = load_current_registry()
         proof = spec_packages._MigrationProof(
@@ -4228,6 +4279,7 @@ Narrative after the registered table.
                 spec_packages.resolve_contract_migration_source(ROOT, (), registry)
 
     def test_same_generation_alias_source_preserves_lifecycle_baseline(self) -> None:
+        _require_real_history()
         spec_packages = _spec_packages_module()
         registry, packages = _generation_5_snapshot(spec_packages)
         with _mainline_history_root() as history_root:
@@ -4283,6 +4335,8 @@ Narrative after the registered table.
                 )
 
     def test_generation_6_tree_supplies_retired_migration_proofs(self) -> None:
+        # Exercises the history walk, which a parentless root replaces.
+        _require_real_history()
         spec_packages = _spec_packages_module()
         retired = ("0209", "0231")
         self.assertFalse(
@@ -4310,6 +4364,7 @@ Narrative after the registered table.
             self.assertTrue(set(retired) <= numbers)
 
     def test_missing_migration_proof_package_fails_closed(self) -> None:
+        _require_real_history()
         spec_packages = _spec_packages_module()
         original = spec_packages._load_base_spec_packages
 
@@ -4332,6 +4387,8 @@ Narrative after the registered table.
             )
 
     def test_missing_generation_6_revision_fails_closed(self) -> None:
+        # Exercises the history walk, which a parentless root replaces.
+        _require_real_history()
         spec_packages = _spec_packages_module()
         with (
             mock.patch.object(
@@ -4349,6 +4406,7 @@ Narrative after the registered table.
         )
 
     def test_current_repository_spec_packages_cover_spec_directories(self) -> None:
+        _require_real_history()
         spec_packages = _spec_packages_module()
         current = spec_packages.load_spec_packages(
             ROOT / "docs/03.specs", registry=load_current_registry()
@@ -4880,6 +4938,7 @@ Narrative after the registered table.
     def test_reconciliation_requires_actual_head_first_parent_introduction(
         self,
     ) -> None:
+        _require_real_history()
         spec_packages = _spec_packages_module()
         registry, packages, previous, _, _ = _reconciliation_fixture(spec_packages)
 
@@ -4895,6 +4954,7 @@ Narrative after the registered table.
         self.assertEqual(2, len(reconciled))
 
     def test_reconciliation_binds_common_base_state_and_event_absence(self) -> None:
+        _require_real_history()
         spec_packages = _spec_packages_module()
         registry, packages, previous, task, _ = _reconciliation_fixture(spec_packages)
         package = next(package for package in packages if package.number == "0204")
@@ -4980,6 +5040,7 @@ Narrative after the registered table.
     def test_reconciliation_rejects_preexisting_edge_and_wrong_boundary_state(
         self,
     ) -> None:
+        _require_real_history()
         spec_packages = _spec_packages_module()
         registry, packages, previous, task, _ = _reconciliation_fixture(spec_packages)
         package = next(package for package in packages if package.number == "0204")
@@ -5027,6 +5088,7 @@ Narrative after the registered table.
                     )
 
     def test_reconciliation_rejects_untrusted_scope_and_history(self) -> None:
+        _require_real_history()
         spec_packages = _spec_packages_module()
         registry = load_current_registry()
         packages = spec_packages.load_spec_packages(
@@ -5090,6 +5152,7 @@ Narrative after the registered table.
             )
 
     def test_reconciliation_requires_canonical_first_parent_order(self) -> None:
+        _require_real_history()
         spec_packages = _spec_packages_module()
         registry = load_current_registry()
         packages = spec_packages.load_spec_packages(
@@ -5994,6 +6057,7 @@ class TerminalTaskBodyTests(unittest.TestCase):
         )
 
     def test_legacy_table_binding_joins_every_results_section(self) -> None:
+        _require_real_history()
         module = _spec_packages_module()
         registry = load_registry_at_revision(GENERATION_6_SOURCE, root=ROOT)
         columns = registry.common["evidence_columns"]
@@ -7519,4 +7583,413 @@ class FirstParentHistoryBoundTests(unittest.TestCase):
             with mock.patch.object(spec_packages, "MAX_TOTAL_ENTRIES", 5):
                 self.assertEqual(
                     tuple(newest), spec_packages._first_parent_history(root, "HEAD")
+                )
+
+
+def _parentless_repo(root: pathlib.Path, packages: tuple[str, ...]) -> pathlib.Path:
+    """A one-commit repository holding the current Registry and some packages."""
+
+    stage = root / "docs/03.specs"
+    stage.mkdir(parents=True, exist_ok=True)
+    (root / "docs/99.templates").mkdir(parents=True)
+    shutil.copy2(ROOT / "docs/99.templates/registry.json", root / "docs/99.templates")
+    # The Registry schema validates a Registry read at a revision.
+    shutil.copytree(
+        ROOT / "docs/99.templates/01.contracts",
+        root / "docs/99.templates/01.contracts",
+    )
+    for name in packages:
+        shutil.copytree(ROOT / "docs/03.specs" / name, stage / name)
+    env = {
+        **os.environ,
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@example.invalid",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@example.invalid",
+    }
+    subprocess.run(("git", "init", "-q"), cwd=root, check=True, env=env)
+    subprocess.run(("git", "add", "-A"), cwd=root, check=True, env=env)
+    subprocess.run(("git", "commit", "-q", "-m", "root"), cwd=root, check=True, env=env)
+    return stage
+
+
+def _git_commit(
+    root: pathlib.Path,
+    message: str,
+    *,
+    allow_empty: bool = False,
+    merge: str | None = None,
+) -> None:
+    command = (
+        ("merge", "-q", "--no-ff", "-m", message, merge)
+        if merge
+        else (
+            "commit",
+            "-q",
+            *(("--allow-empty",) if allow_empty else ()),
+            "-m",
+            message,
+        )
+    )
+    subprocess.run(
+        ("git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *command),
+        cwd=root,
+        check=True,
+    )
+
+
+class ParentlessRootTests(unittest.TestCase):
+    """After the P17 history reset HEAD has no parent: the generation 7
+    admission reads its frozen record instead of walking history."""
+
+    PACKAGE = "0218-common-controls-and-exceptions"
+    TASK = (
+        "docs/03.specs/0218-common-controls-and-exceptions/01.tasks/"
+        "tsk-0001-common-controls-and-exceptions.md"
+    )
+
+    def test_parentless_root_loads_without_history(self):
+        from scripts.lib.document_governance import spec_packages
+
+        with tempfile.TemporaryDirectory() as tmp:
+            stage = _parentless_repo(pathlib.Path(tmp), (self.PACKAGE,))
+            packages = spec_packages.load_spec_packages(
+                stage, registry=load_current_registry()
+            )
+        task = next(
+            task
+            for task in packages[0].tasks
+            if task.path == pathlib.PurePosixPath(self.TASK)
+        )
+        self.assertIsNotNone(task.evidence_registry)
+        self.assertEqual(6, task.evidence_registry.common["lifecycle_generation"])
+
+    def test_parentless_root_refuses_an_edited_legacy_table(self):
+        from scripts.lib.document_governance import spec_packages
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            source = ROOT / self.TASK
+            text = source.read_text(encoding="utf-8")
+            row = next(
+                line
+                for line in text.splitlines()
+                if line.startswith("| ") and "| PASS |" in line
+            )
+            stage = _parentless_repo(root, (self.PACKAGE,))
+            edited = root / self.TASK
+            edited.write_text(
+                text.replace(row, row.replace("| PASS |", "| FAIL |", 1)),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(
+                spec_packages.SpecPackageError, "pre-generation-7 source"
+            ):
+                spec_packages.load_spec_packages(
+                    stage, registry=load_current_registry()
+                )
+
+    def test_frozen_historical_admission_needs_the_unchanged_task(self):
+        from scripts.lib.document_governance import spec_packages
+
+        with tempfile.TemporaryDirectory() as tmp:
+            stage = _parentless_repo(pathlib.Path(tmp), (self.PACKAGE,))
+            packages = spec_packages.load_spec_packages(
+                stage, registry=load_current_registry()
+            )
+        task = next(
+            task
+            for task in packages[0].tasks
+            if task.path == pathlib.PurePosixPath(self.TASK)
+        )
+        frozen = {
+            self.TASK: (
+                spec_packages._source_digest(task.source_text),
+                (("1", "W1"),),
+            )
+        }
+        with mock.patch.object(spec_packages, "_FROZEN_HISTORICAL", frozen):
+            admitted, pairs = spec_packages._frozen_historical_admission(packages)
+            self.assertEqual(frozenset({task.path}), admitted)
+            self.assertEqual(frozenset({("1", "W1")}), pairs[task.path])
+            edited = dataclasses.replace(task, source_text=task.source_text + "\n")
+            changed = (dataclasses.replace(packages[0], tasks=(edited,)),)
+            self.assertEqual(
+                frozenset(), spec_packages._frozen_historical_admission(changed)[0]
+            )
+
+    def test_a_history_starting_before_the_freeze_still_walks(self):
+        # The old history starts without a generation 7 Registry: it walks,
+        # and with no generation 6 Registry on it the walk fails closed.
+        from scripts.lib.document_governance import spec_packages
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            subprocess.run(("git", "init", "-q"), cwd=root, check=True)
+            _git_commit(root, "old root", allow_empty=True)
+            (root / "docs/99.templates").mkdir(parents=True)
+            shutil.copy2(
+                ROOT / "docs/99.templates/registry.json", root / "docs/99.templates"
+            )
+            subprocess.run(("git", "add", "-A"), cwd=root, check=True)
+            _git_commit(root, "registry")
+            self.assertFalse(spec_packages._frozen_history(root))
+            with self.assertRaises((spec_packages.SpecPackageError, RegistryError)):
+                spec_packages.previous_generation_revision(root, 7)
+
+    def test_root_and_child_load_without_history(self):
+        from scripts.lib.document_governance import spec_packages
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            stage = _parentless_repo(root, (self.PACKAGE,))
+            _git_commit(root, "child", allow_empty=True)
+            self.assertTrue(spec_packages._frozen_history(root))
+            packages = spec_packages.load_spec_packages(
+                stage, registry=load_current_registry()
+            )
+            spec_packages.validate_repository_spec_package_lifecycle_details(
+                root, packages, base_ref="HEAD", registry=load_current_registry()
+            )
+        task = next(
+            task
+            for task in packages[0].tasks
+            if task.path == pathlib.PurePosixPath(self.TASK)
+        )
+        self.assertEqual(6, task.evidence_registry.common["lifecycle_generation"])
+
+    def test_root_child_and_merge_load_without_history(self):
+        from scripts.lib.document_governance import spec_packages
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            stage = _parentless_repo(root, (self.PACKAGE,))
+            subprocess.run(("git", "branch", "-q", "side"), cwd=root, check=True)
+            _git_commit(root, "main child", allow_empty=True)
+            subprocess.run(("git", "checkout", "-q", "side"), cwd=root, check=True)
+            _git_commit(root, "side child", allow_empty=True)
+            subprocess.run(("git", "checkout", "-q", "-"), cwd=root, check=True)
+            _git_commit(root, "merge", merge="side")
+            self.assertTrue(spec_packages._frozen_history(root))
+            spec_packages.load_spec_packages(stage, registry=load_current_registry())
+
+    def test_shallow_clone_is_not_frozen(self):
+        from scripts.lib.document_governance import spec_packages
+
+        with tempfile.TemporaryDirectory() as tmp:
+            source = pathlib.Path(tmp) / "source"
+            _parentless_repo(source, (self.PACKAGE,))
+            _git_commit(source, "child", allow_empty=True)
+            clone = pathlib.Path(tmp) / "clone"
+            subprocess.run(
+                (
+                    "git",
+                    "clone",
+                    "-q",
+                    "--depth",
+                    "1",
+                    f"file://{source}",
+                    str(clone),
+                ),
+                check=True,
+            )
+            self.assertFalse(spec_packages._frozen_history(clone))
+            with self.assertRaisesRegex(
+                spec_packages.SpecPackageError, "previous Registry generation"
+            ):
+                spec_packages.load_spec_packages(
+                    clone / "docs/03.specs", registry=load_current_registry()
+                )
+
+    def test_replace_graft_is_not_frozen(self):
+        from scripts.lib.document_governance import spec_packages
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            subprocess.run(("git", "init", "-q"), cwd=root, check=True)
+            _git_commit(root, "old root", allow_empty=True)
+            (root / "docs/99.templates").mkdir(parents=True)
+            shutil.copy2(
+                ROOT / "docs/99.templates/registry.json", root / "docs/99.templates"
+            )
+            subprocess.run(("git", "add", "-A"), cwd=root, check=True)
+            _git_commit(root, "registry")
+            subprocess.run(("git", "replace", "--graft", "HEAD"), cwd=root, check=True)
+            self.assertFalse(spec_packages._frozen_history(root))
+
+    def test_root_child_keeps_carried_reconciliation_receipts(self):
+        from scripts.lib.document_governance import spec_packages
+
+        registry = load_current_registry()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            stage = _parentless_repo(
+                root, ("0204-service-integration-security-and-operations",)
+            )
+            _git_commit(root, "child", allow_empty=True)
+            packages = spec_packages.load_spec_packages(stage, registry=registry)
+            self.assertTrue(
+                spec_packages._lifecycle_event_reconciliations(
+                    root, packages, packages, registry
+                )
+            )
+
+    def test_root_checks_a_receipt_changed_before_the_root(self):
+        # A receipt the root carries but the frozen record does not name is
+        # checked against history, which the root cannot reach.
+        from scripts.lib.document_governance import spec_packages
+
+        registry = load_current_registry()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            stage = _parentless_repo(
+                root, ("0204-service-integration-security-and-operations",)
+            )
+            packages = spec_packages.load_spec_packages(stage, registry=registry)
+            old = "| abe2b8b19a2fe17cd08f06681f338a0e07a4c3f9 |"
+            changed = tuple(
+                dataclasses.replace(
+                    package,
+                    tasks=tuple(
+                        dataclasses.replace(
+                            task,
+                            body=task.body.replace(old, "| " + "1" * 40 + " |"),
+                        )
+                        if task.artifact_id == "SPEC-0204-TSK-0008"
+                        else task
+                        for task in package.tasks
+                    ),
+                )
+                for package in packages
+            )
+            self.assertNotEqual(packages, changed)
+            with self.assertRaises(spec_packages.SpecPackageError):
+                spec_packages._lifecycle_event_reconciliations(
+                    root, changed, changed, registry
+                )
+
+    def test_frozen_record_equals_the_history_walk(self):
+        # Old history only: the frozen record is exactly what the walk proves
+        # on the current tree, so it cannot drift from the documents.
+        _require_real_history()
+        from scripts.lib.document_governance import spec_packages
+
+        legacy: dict[str, str] = {}
+        historical: dict[str, tuple[str, tuple[tuple[str, str], ...]]] = {}
+        bind = spec_packages._bind_legacy_task_tables
+        admit = spec_packages._v7_historical_admission
+
+        def record_bind(task, source, source_registry, *, frozen=False):
+            bound = bind(task, source, source_registry, frozen=frozen)
+            if bound is not task:
+                tables = tuple(
+                    spec_packages._legacy_table_lines(
+                        task.body, str(source_registry.common[key]), None
+                    )
+                    for key in ("task_section", "criterion_acceptance_section")
+                )
+                legacy[task.path.as_posix()] = spec_packages._source_digest(
+                    json.dumps([task.artifact_id, tables])
+                )
+            return bound
+
+        def record_admit(stage_root, packages, *args):
+            admitted, pairs = admit(stage_root, packages, *args)
+            tasks = {task.path: task for package in packages for task in package.tasks}
+            for path in admitted:
+                historical[path.as_posix()] = (
+                    spec_packages._source_digest(tasks[path].source_text),
+                    tuple(sorted(pairs.get(path, ()))),
+                )
+            return admitted, pairs
+
+        registry = load_current_registry()
+        with (
+            mock.patch.object(
+                spec_packages, "_bind_legacy_task_tables", side_effect=record_bind
+            ),
+            mock.patch.object(
+                spec_packages, "_v7_historical_admission", side_effect=record_admit
+            ),
+        ):
+            packages = spec_packages.load_spec_packages(
+                ROOT / "docs/03.specs", registry=registry
+            )
+        self.assertEqual(dict(spec_packages._FROZEN_LEGACY_TABLES), legacy)
+        self.assertEqual(
+            {
+                path: (digest, tuple(sorted(pairs)))
+                for path, (digest, pairs) in spec_packages._FROZEN_HISTORICAL.items()
+            },
+            historical,
+        )
+        receipts = {
+            spec_packages._receipt_digest(task.path, receipt)
+            for package in packages
+            for task in package.tasks
+            for receipt in spec_packages._lifecycle_reconciliation_rows(task, registry)
+        }
+        self.assertEqual(set(spec_packages._FROZEN_RECEIPTS), receipts)
+
+    def test_frozen_source_registry_matches_generation_6_where_read(self):
+        # Every common key a bound legacy Task's evaluation reads from the
+        # frozen source Registry equals the real generation 6 value.
+        _require_real_history()
+        from scripts.lib.document_governance import spec_packages
+
+        read: set[str] = set()
+
+        class Recording(dict):
+            def __getitem__(self, key):
+                read.add(key)
+                return super().__getitem__(key)
+
+            def get(self, key, default=None):
+                read.add(key)
+                return super().get(key, default)
+
+        frozen = spec_packages._frozen_source_registry
+
+        def recording(registry):
+            built = frozen(registry)
+            return dataclasses.replace(built, common=Recording(built.common))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            stage = _parentless_repo(
+                root,
+                (self.PACKAGE, "0204-service-integration-security-and-operations"),
+            )
+            with mock.patch.object(
+                spec_packages, "_frozen_source_registry", side_effect=recording
+            ):
+                spec_packages.load_spec_packages(
+                    stage, registry=load_current_registry()
+                )
+        generation_6 = load_registry_at_revision(GENERATION_6_SOURCE, root=ROOT)
+        current = frozen(load_current_registry())
+        self.assertTrue(read)
+        for key in sorted(read):
+            with self.subTest(key=key):
+                self.assertEqual(generation_6.common.get(key), current.common.get(key))
+
+    def test_parentless_root_keeps_unchanged_reconciliation_receipts(self):
+        from scripts.lib.document_governance import spec_packages
+
+        registry = load_current_registry()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            stage = _parentless_repo(
+                root, ("0204-service-integration-security-and-operations",)
+            )
+            packages = spec_packages.load_spec_packages(stage, registry=registry)
+            reconciled = spec_packages._lifecycle_event_reconciliations(
+                root, packages, packages, registry
+            )
+            self.assertTrue(reconciled)
+            with self.assertRaisesRegex(
+                spec_packages.SpecPackageError, "not reachable"
+            ):
+                spec_packages._lifecycle_event_reconciliations(
+                    root, (), packages, registry
                 )
