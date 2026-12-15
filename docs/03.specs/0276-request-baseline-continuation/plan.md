@@ -1,6 +1,6 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.84.0
+version: 0.85.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
@@ -144,6 +144,7 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W78 | A10-FORECAST-OBSERVABILITY (6.1.0): read-only consumers, provider/occurrence/resume envelope, WBS DAG plan quantiles, phase fields, generation cold start, review-only candidates | W76 | TSK-0069 | `01.tasks/tsk-0069-a10-forecast-observability-610.md`, `scripts/operations/{task_forecast,observe,session_analysis,work_dispatch}.py`, `tests/validation/test_{task_forecast,observe,session_analysis,work_dispatch}.py`, `docs/00.workspace/06.maintenance/{task-execution,session-observability,shared-memory}.md` | AC-0079 | C-79 |
 | W79 | A11-PRODUCT (6.1.0): guarded R2 memory-export listing and rewrite with owner procedure, current product-owner reconciliation (Wiki NOT_SELECTED, reload record, host phases), own-lineage SHA/tag/provenance inventory and P17 rebinding procedure | W78 | TSK-0070 | `01.tasks/tsk-0070-a11-product-610.md`, `infra/09-platform-ops/restic/{offsite.sh,README.md}`, `tests/validation/test_restic_offsite_cap.py`, `docs/05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md`, `docs/05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md`, `01.tasks/tsk-0057-a01-reconcile-610.md` | AC-0080 | C-80 |
 | W80 | A12-PREPARE-CUTOVER (6.1.0) phase 1: read-only inventory, non-executable P17 plan, disposable-clone rehearsal, history-dependency list; phase 2: the tooling works on a parentless root (frozen generation 7 admission, unrelated-history selection, reset-root push, CHANGELOG version floor, frontmatter dates, old-history test guards) | W79 | TSK-0071 | `01.tasks/tsk-0071-a12-prepare-cutover-610.md`, `docs/00.workspace/03.process/github-governance.md`, `docs/00.workspace/04.quality/validation-routing.md`, the phase 2 code and test files listed in TSK-0071, `.workspace/governance-v6-cutover/{plan.json,README.md}` (ignored) | AC-0081 | C-81 |
+| W81 | A13-ACCEPT (6.1.0): final readiness state, per-step acceptance status, A12 rehearsal cross-check and the P17_READY verdict; no P17 execution | W80 | TSK-0072 | `01.tasks/tsk-0072-a13-accept-610.md`, `.workspace/governance-v6-cutover/{final-readiness.json,plan.json}` (ignored) | AC-0082 | C-82 |
 
 ##### Dependency Edges
 
