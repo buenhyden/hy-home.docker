@@ -276,6 +276,102 @@ class LayoutTests(unittest.TestCase):
                 layout.admit(self.root, "sessions", generation=1)
         self.assertEqual("VERIFY_TOKEN_INVALID", wrong.exception.code)
 
+    def test_a_fence_mid_transaction_rolls_back_runtime_writes(self) -> None:
+        # A13 review M1: the runtime stores recheck their admission at commit.
+        from scripts.operations import work_dispatch
+
+        self.publish(identity("active"))
+        for key, purpose in (
+            ("memory", "workspace-memory"),
+            ("sessions", "session-capture"),
+        ):
+            stamp(self.root / layout.relative(key), purpose)
+        (self.root / "runtime").mkdir(mode=0o700)
+        probe = "INSERT INTO store_meta VALUES ('probe', 'x')"
+
+        def capacity():
+            capacity = MemoryCapacity(self.root / "memory.sqlite3", 1)
+            with capacity._connection(create=True) as connection:
+                connection.execute(probe)
+                self.publish(identity("fenced"))
+            return capacity.path
+
+        def opened(connection, path):
+            connection.execute("BEGIN IMMEDIATE")
+            connection.execute(probe)
+            self.publish(identity("fenced"))
+            try:
+                connection.execute("COMMIT")
+            finally:
+                connection.close()
+            return path
+
+        writers = {
+            "capacity": capacity,
+            "forecast": lambda: opened(
+                task_forecast.connect(self.root, 1),
+                self.root / "runtime/forecast.sqlite3",
+            ),
+            "dispatch": lambda: opened(
+                work_dispatch.Leases(layout.path(self.root, "dispatch"))._connect(),
+                layout.store_file(self.root, "dispatch"),
+            ),
+        }
+        for name, write in writers.items():
+            with self.subTest(store=name):
+                self.publish(identity("active"))
+                with self.assertRaises((OSError, CapacityError)):
+                    write()
+                path = layout.store_file(self.root, name)
+                source = sqlite3.connect(path)
+                found = source.execute(
+                    "SELECT count(*) FROM store_meta WHERE key='probe'"
+                ).fetchone()[0]
+                source.close()
+                self.assertEqual(0, found)
+
+    def test_an_unsure_statement_is_guarded_like_a_write(self) -> None:
+        # A13 review L3: a CTE or a comment-led statement is not a plain read.
+        self.legacy.mkdir(mode=0o700)
+        connection = capture.connect(self.legacy)
+        self.publish(identity("fenced", contract="1.0.0", generation=0))
+        for sql in (
+            "WITH s AS (SELECT 1) UPDATE ingest SET seq = seq + 1",
+            "-- note\nUPDATE ingest SET seq = seq + 1",
+            "/* note */ UPDATE ingest SET seq = seq + 1",
+        ):
+            with self.subTest(sql=sql), self.assertRaises(layout.LayoutError):
+                connection.execute(sql)
+        connection.execute("BEGIN")
+        with self.assertRaises(layout.LayoutError):
+            connection.execute("-- end\nCOMMIT")
+        # Review L-6: a script and the release of the outer savepoint commit too.
+        with self.assertRaises(layout.LayoutError):
+            connection.executescript("UPDATE ingest SET seq = seq + 1;")
+        connection.execute("SAVEPOINT s")
+        connection.execute("UPDATE ingest SET seq = seq + 1")
+        with self.assertRaises(layout.LayoutError):
+            connection.execute("RELEASE s")
+        self.assertFalse(connection.in_transaction)
+        connection.close()
+        source = sqlite3.connect(self.legacy / "capture.sqlite3")
+        self.assertEqual(0, source.execute("SELECT seq FROM ingest").fetchone()[0])
+        source.close()
+
+    def test_a_commit_into_a_store_of_another_generation_is_refused(self) -> None:
+        # Review L-6: the commit compares the store's own generation as well.
+        self.publish(identity("active"))
+        store = self.root / "sessions.sqlite3"
+        stamp(store, "session-capture", generation=2)
+        connection = layout.connect(store, self.root, 1, isolation_level=None)
+        connection.execute("BEGIN IMMEDIATE")
+        connection.execute("INSERT INTO store_meta VALUES ('probe', 'x')")
+        with self.assertRaises(layout.LayoutError) as stale:
+            connection.execute("COMMIT")
+        self.assertEqual("STALE_GENERATION", stale.exception.code)
+        self.assertFalse(connection.in_transaction)
+        connection.close()
+
     def test_a_fenced_capture_writer_creates_nothing(self) -> None:
         self.publish(identity("fenced"))
         with self.assertRaises(OSError):

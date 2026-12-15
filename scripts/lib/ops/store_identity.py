@@ -187,16 +187,31 @@ def stamp(
 
 
 def open_store(
-    path: Path, purpose: str, timeout: float, generation: int | None = None
+    path: Path,
+    purpose: str,
+    timeout: float,
+    generation: int | None = None,
+    admission: tuple[Path, int | None] | None = None,
 ) -> sqlite3.Connection:
-    """Gate, create when missing, open read-write and stamp an own store."""
+    """Gate, create when missing, open read-write and stamp an own store.
+
+    With `admission` (root, generation) the connection rechecks the workspace
+    identity before every commit, as the core stores do.
+    """
     path = Path(path).absolute()
     state = inspect(path, purpose)
     if state == "new":
         create(path)
     # ponytail: a file swapped between the gate and this open is not caught;
     # a descriptor-bound open needs a SQLite VFS the stdlib does not expose.
-    connection = sqlite3.connect(path, timeout=timeout, isolation_level=None)
+    if admission is None:
+        connection = sqlite3.connect(path, timeout=timeout, isolation_level=None)
+    else:
+        from scripts.lib.ops import memory_layout  # it imports this module
+
+        connection = memory_layout.connect(
+            path, *admission, timeout=timeout, isolation_level=None
+        )
     if state != "own":
         stamp(connection, path, purpose, generation)
     return connection

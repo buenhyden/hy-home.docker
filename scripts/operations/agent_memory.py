@@ -230,7 +230,8 @@ def connect(path: Path, generation: object = memory_layout.NOW) -> sqlite3.Conne
             _initialize_meta(connection)
         connection.execute("COMMIT")
     except BaseException:
-        connection.execute("ROLLBACK")
+        if connection.in_transaction:
+            connection.execute("ROLLBACK")
         raise
     return connection
 

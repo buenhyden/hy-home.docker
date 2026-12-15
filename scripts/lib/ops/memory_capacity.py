@@ -160,7 +160,14 @@ class MemoryCapacity:
                             0o600,
                         )
                     )
-                connection = sqlite3.connect(self.path, timeout=5, isolation_level=None)
+                # The commit rechecks the admission, as the core stores do.
+                connection = memory_layout.connect(
+                    self.path,
+                    self.memory_path.parent,
+                    generation,
+                    timeout=5,
+                    isolation_level=None,
+                )
                 connection.row_factory = sqlite3.Row
                 try:
                     connection.execute("PRAGMA journal_mode=DELETE")

@@ -131,6 +131,7 @@ def connect(
         "task-forecast",
         timeout=1.0,
         generation=memory_layout.store_generation(directory, generation),
+        admission=(directory, generation),
     )
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA busy_timeout = 1000")

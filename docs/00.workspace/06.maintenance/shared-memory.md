@@ -1,6 +1,6 @@
 ---
 title: "Shared Memory Maintenance"
-version: "1.4.1"
+version: "1.6.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
@@ -278,9 +278,11 @@ identity (`MIGRATION_REQUIRED`, a partial switch) and a linked identity
 Every write carries the generation of its admission. A command admits its
 work when it starts; a hook admits at its start and hands that generation to
 its event and to the reconcile it spawns; a promotion intent stores it and a
-retry in a later generation is refused and stays pending. The connection
-rechecks the identity before every commit and rolls back when the state or
-the generation no longer admits the work. In the canonical layout a write is
+retry in a later generation is refused and stays pending. The connection of
+every core and runtime store (capacity, forecast, dispatch lease) rechecks the
+identity and the store's own `store_meta` generation before every commit
+(including a script and the release of a savepoint) and rolls back when the
+state or either generation no longer admits the work. In the canonical layout a write is
 refused outside `active` unless the verification token in
 `HY_HOME_VERIFY_TOKEN` matches the grant.
 
@@ -307,6 +309,57 @@ a migration whose identity has another owner is refused. The analysis timer
 is stopped before `prepare` and reinstalled with
 `session_analysis.py install-timer` after `activate`, because its unit names
 the store folder it was installed for.
+
+An active canonical layout moves to the next generation with the same tool
+and its own steps. `activate` deletes the owner token, so the live identity
+keeps the fingerprint of a token nobody holds; `rotate-prepare` re-owns it only
+under the identity's exclusive lock, with a recorded `--reason` and the
+operator's explicit confirmation in `HY_HOME_ROTATE_CONFIRM`, whose value
+binds the identity's `workspace_id`, `generation` and owner fingerprint
+(`<workspace_id>:<generation>:<owner fingerprint>`); a legacy, partial or
+non-`active` identity is `STATE_DISALLOWED`. The owner first stops the
+analysis timer, every `work_dispatch.py` run and native dispatch child, then
+runs from the main checkout:
+
+```bash
+python3 scripts/operations/memory_layout_migrate.py rotate-prepare --workspace <root> --request <id> --reason "<why>"
+# stop: the CONFIRM_REQUIRED receipt names the value; check it against identity.json
+HY_HOME_ROTATE_CONFIRM='<value>' python3 scripts/operations/memory_layout_migrate.py rotate-prepare --workspace <root> --request <id> --reason "<why>"
+python3 scripts/operations/memory_layout_migrate.py rotate-restamp --workspace <root> --request <id>
+python3 scripts/operations/memory_layout_migrate.py verify-only --workspace <root> --request <id>
+# stop: read the checks; on any failure run rollback, never activate
+python3 scripts/operations/memory_layout_migrate.py activate --workspace <root> --request <id>
+```
+
+| Step | Effect |
+| --- | --- |
+| `rotate-prepare` | refuses (`BUSY`) while an unexpired dispatch lease or a pending capacity operation exists, before the claim and again after the fence; re-owns the identity under the migration folder's lock, `maintenance`, bounded drain, `fenced`; checks every store's binding and refuses a store with a sidecar; one byte snapshot per store, taken under a SQLite read lock, compared before and after and fsynced, under `.workspace/<id>/migration/snapshot/`; journals the reason, the identity before the claim and generation + 1 |
+| `rotate-restamp` | stamps the new generation into each core store (memory, sessions, analysis) and each runtime store (capacity, forecast, dispatch lease), one journalled transaction per store; drops the analysis lease holder and binds the outbox pending at the fence; then publishes the identity at the new generation, still `fenced` |
+| `verify-only`, `activate` | as for the migration; `activate` also deletes the owner token and the snapshots, and a rerun with `--resume` after a crash once the identity is `active` only finishes that cleanup |
+| `rollback` | before `activate`: restores every store snapshot byte for byte, verifies it and leaves the identity at the previous generation in `fenced` under the rotation's owner; it never reactivates the old admission and is refused (`STATE_DISALLOWED`) once the identity is `active`; after `activate` or `rotate-resume`: `MIGRATION_COMPLETE` |
+| `rotate-resume` | after `rollback` only: with `--generation <N>` and `HY_HOME_ROTATE_CONFIRM=<workspace_id>:<N>:<owner fingerprint>` (the refusal names it), checks every store binding against generation N, then `fenced` -> `verify_only` with a new grant -> `active`; deletes the token and the snapshots |
+
+After a failed rotation the owner runs `rollback`, reads its receipt and the
+restored stores in `fenced`, and then:
+
+```bash
+python3 scripts/operations/memory_layout_migrate.py rotate-resume --workspace <root> --request <id> --generation <N>
+# stop: the CONFIRM_REQUIRED receipt names the value for generation N
+HY_HOME_ROTATE_CONFIRM='<value>' python3 scripts/operations/memory_layout_migrate.py rotate-resume --workspace <root> --request <id> --generation <N>
+```
+
+A crash during `rotate-restamp` is resumed with `--resume`. A store stamped
+before its record is recognised by its generation; a hot journal left by an
+interrupted re-stamp transaction is rolled back by SQLite and accepted only if
+the store then equals its snapshot (otherwise `RECOVERY_REQUIRED`); any other
+store that changed after the fence stops the step (`BUSY`). `rollback`
+removes such a journal only after the restored store is verified against its
+snapshot and fails while one is left. The journal stays after `rollback` and
+`rotate-resume` as the audit of the reason, the owner before the claim, the
+generations and the times. A `work_dispatch.py` run keeps the lease store's
+admission from its start, so after `activate` its lease writes, like any write
+or late event admitted in the old generation, are refused with
+`STALE_GENERATION`. Reinstall the analysis timer afterwards.
 
 #### Verification
 

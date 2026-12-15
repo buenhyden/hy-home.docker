@@ -201,7 +201,8 @@ def acquire(connection: sqlite3.Connection, owner: str) -> int:
         connection.execute("COMMIT")
         return token
     except BaseException:
-        connection.execute("ROLLBACK")
+        if connection.in_transaction:
+            connection.execute("ROLLBACK")
         raise
 
 
@@ -914,7 +915,8 @@ def decide(directory: Path, candidate_id: str, decision: str, owner: str) -> dic
                 )
             connection.execute("COMMIT")
         except BaseException:
-            connection.execute("ROLLBACK")
+            if connection.in_transaction:
+                connection.execute("ROLLBACK")
             raise
     finally:
         connection.close()
@@ -1045,7 +1047,8 @@ def promote(directory: Path, writer=None, include_earlier: bool = False) -> dict
                     )
                 connection.execute("COMMIT")
             except BaseException:
-                connection.execute("ROLLBACK")
+                if connection.in_transaction:
+                    connection.execute("ROLLBACK")
                 raise
         expire(connection)  # a retry never promotes an expired candidate
         intents = connection.execute(
