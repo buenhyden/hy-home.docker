@@ -1,14 +1,14 @@
 ---
 title: "D-TRAEFIK Current Configuration Audit Task"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-11"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0056"
 parent_ids:
@@ -243,12 +243,19 @@ Run on `traefik:v3.8.0` (the deployed tag) with a file provider, an internal-onl
 
 Owner decision in this session, 2026-12-12 22:3x KST (option A): `strip-forwarded` (`headers.customRequestHeaders.Forwarded: ""`) is added to `gateway-standard-chain` and `gateway-machine-chain`, so every router with middlewares drops a client's RFC 7239 `Forwarded` header before the backend; `X-Forwarded-*` handling is unchanged. An isolated `traefik:v3.8.0` run first showed the empty value removes the header (backend received none). No current backend reads `Forwarded`, so nothing changes in behaviour; a new backend that reads it is covered without a per-route rule. POL-0013 R8 and its body name the middleware. Dynamic file: live on merge, no Traefik recreate; rollback removes the middleware from both chains.
 
+###### Owner decision 2026-12-15
+
+Source: user
+
+In chat on 2026-12-15 the owner, @buenhyden, directed that the Stage 03 records lagging finished work are closed. Every criterion this Task decides is accepted and every Plan pair it holds has PASS evidence, so it is completed; the open items under Remaining Conditions move to the durable owners named there.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0056 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0056 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0056 | in-progress | completed | #owner-decision-2026-12-15 |
 
 ##### Blockers and Decisions
 
@@ -287,6 +294,8 @@ None.
 - Done 2026-12-12: the owner accepted the table and the CHANGE leaves; the 3 `sso-protected-chain` leaves are removed.
 - Done 2026-12-12 (E06): the three isolated 3.8.0 cases ran; only the `Forwarded` pass-through stays a DEFER item for a backend that may read it.
 - Live: the 2026-12-12 04:35 KST recreate and its synthetic query check (T05); `sampleRate` waits for same-load data.
+- 2026-12-15 (#owner-decision-2026-12-15): Superseded: the owner acceptance of the per-leaf table (done 2026-12-12) and the `Forwarded` pass-through DEFER item (`strip-forwarded` on both gateway chains since the 2026-12-12 owner decision, E07; POL-0013 R8 names it).
+- 2026-12-15 (#owner-decision-2026-12-15): Live: the `sampleRate` decision once same-load data exists belongs to [RUN-0013](../../../05.operations/03.runbooks/02.gateway-and-networking/0013-traefik.md), owner @buenhyden.
 
 #### Handoff
 
@@ -297,6 +306,8 @@ Per-leaf audit of 529 current leaves at `main` `e62ce3221`, source only.
 ##### Next Owner
 
 @buenhyden for AC-0066 and the CHANGE decisions; D-UPGRADE for the 3.7.13 rollback overlay; D-TUNE for the Crawl4AI 30 s deadline and `sampleRate` data.
+
+None in this package since 2026-12-15: RUN-0013 owns the remaining Traefik settings.
 
 ## 적용과 확인
 

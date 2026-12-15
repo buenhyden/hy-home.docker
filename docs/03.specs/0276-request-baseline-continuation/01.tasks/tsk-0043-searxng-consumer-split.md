@@ -1,14 +1,14 @@
 ---
 title: "SearXNG Consumer Split Task"
-version: "0.3.1"
+version: "0.4.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-07"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0043"
 parent_ids:
@@ -85,12 +85,19 @@ A network-less load of the new `settings.yml` listed naver, yandex and mojeek as
 
 The Traefik middleware `searxng-api-auth` and its users file `INFRA-008` stay. The owner adds the `hermes` and `openclaw` lines with their own password files (RUN-0110 step 6). The two password files get catalog rows in a follow-up PR, together with the owner's public registry rows. The legacy user stays until B confirms the switch.
 
+###### Owner decision 2026-12-15
+
+Source: user
+
+In chat on 2026-12-15 the owner, @buenhyden, directed that the Stage 03 records lagging finished work are closed. Every criterion this Task decides is accepted and every Plan pair it holds has PASS evidence, so it is completed; the open items under Remaining Conditions move to the durable owners named there.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0043 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0043 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0043 | in-progress | completed | #owner-decision-2026-12-15 |
 
 ##### Blockers and Decisions
 
@@ -134,6 +141,8 @@ E02 resolves E01 with the same suite after the change.
 - A 7-day watch compares the `UPSTREAM_RATE_LIMITED` share before and after; if it rises, roll back with `TOTAL = (10, 5, 2)`.
 - 2026-12-06: the owner accepted AC-0047 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"); the open items above move with their named owners.
 - 2026-12-07: the hermes 7 / openclaw 4 / agents 4 shares are live (E08), and the four agent htpasswd users exist since 03:19 UTC (TSK-0048 E14); claude-b got 200 through the pooled share.
+- 2026-12-15 (#owner-decision-2026-12-15): Superseded: the first apply without `--force-recreate` (RUN-0110 step 8 uses it since PR #1491) and the legacy `searxng-api` user (removed on 2026-12-06).
+- 2026-12-15 (#owner-decision-2026-12-15): Live: the 7-day `UPSTREAM_RATE_LIMITED` comparison and its rollback values belong to [RUN-0110](../../../05.operations/03.runbooks/09.ai-and-search/0110-searxng.md); whether server B deleted its temporary password copies stays an owner check (@buenhyden).
 
 #### Handoff
 
@@ -144,6 +153,8 @@ The gate budget and its tests, the engine set and its owner tests, and POL-0110,
 ##### Next Owner
 
 @buenhyden for the htpasswd users, the recreate approval and AC-0047.
+
+None in this package since 2026-12-15: RUN-0110 owns the SearXNG shares and their rollback.
 
 ## 적용과 확인
 

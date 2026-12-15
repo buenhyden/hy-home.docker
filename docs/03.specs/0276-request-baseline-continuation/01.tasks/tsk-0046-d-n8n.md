@@ -1,14 +1,14 @@
 ---
 title: "D-N8N Search Tools Integration Task"
-version: "0.31.0"
+version: "0.32.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-14"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0046"
 parent_ids:
@@ -279,12 +279,19 @@ The three allowlisted senders were tests. Owner option B: collect the owner's ow
 
 The GitHub, Docker and Kubernetes daily report that Hermes mailed until 2026-12-04 had no replacement after the owner moved sending to n8n (2026-12-09): the news, DevOps and business-idea research reports map to the three `research-mail` jobs, this operational report fits no research contract. On 2026-12-14 the owner chose in this chat "n8n 상태 메일 신설" and then "PR 작성". New workload `infra-status-mail`: a generated, inactive flow that runs at 07:10 KST, reads GitHub REST (read-only header credential `github-status-read`), Prometheus, Alertmanager and Gatus on `obs_net`, builds one plain-text report and submits it to `general_mail.submit` as producer `n8n-ops`, purpose `infra-status`, template `infra-status` version 1, key `infra-status:<KST date>`, expiring at the end of that day. The general-mail sender flow sends it, so the new flow holds no SMTP credential or address; a rerun the same day is `duplicate` or `idempotency_conflict`, never a second mail, and any refusal fails the run. The mail is sent every day, "이상 없음" included, so a missing mail is the fault signal. `register.sql` adds the template and the registration for the existing `owner` recipient and `main` sender; the owner runs it, adds the PAT credential, imports inactive, binds the producer role's Postgres credential, runs once in the editor and then activates. No operating database, credential or workflow was changed.
 
+###### Owner decision 2026-12-15
+
+Source: user
+
+In chat on 2026-12-15 the owner, @buenhyden, directed that the Stage 03 records lagging finished work are closed. Every criterion this Task decides is accepted and every Plan pair it holds has PASS evidence, so it is completed; the open items under Remaining Conditions move to the durable owners named there.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0046 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0046 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0046 | in-progress | completed | #owner-decision-2026-12-15 |
 
 ##### Blockers and Decisions
 
@@ -424,6 +431,8 @@ E56 resolves E54 and E55 with the same `ConcurrentRunsSql` class after the chann
 - 2026-12-10: the owner accepted AC-0060 in this chat ("AC-0060 acceptance"): the inactive research-mail candidates (Gmail ingestion, email and Telegram delivery, ledger, generator) with their source, isolated and integration evidence through E63. This is not operational acceptance: import, credential and destination binding, test sends, activation and the first natural run stay after W3 as listed here.
 - 2026-12-10 (v4 package `20261210-03`, §4.1–4.2): E64–E65 change the inactive candidates after AC-0060 (counts, long Telegram wait, due-row selection, generation check on `Record Send`). They need no new acceptance step before W3, but import uses the regenerated JSON; the 180 s new-send stop and the 300 s run limit do not cancel an SMTP call already in flight (Nodemailer 3.4.4 timeouts apply), so an in-flight result after them is reconciled as `unknown`.
 - AC-0060 (W59): owner acceptance of the inactive candidates. Real Gmail OAuth, a labelled test mail, filter refusal, duplicate suppression, the durable receipt, recovery after a restart, Mailpit and SMTP delivery and the Hermes webhook regression are NOT_RUN until W3 and the owner's credentials (the production prerequisites in the stage 2 entry). Status 2026-12-10: research delivery cutover steps 2–3 are live (Gateway schema 7, SPEC-0276 TSK-0053 E27; the two `delivery_read` credentials and route, E53); the delivery flows passed isolated per-row, fence, cursor and restore checks at the current revision (E47–E51) and stay inactive. Remaining for delivery, after W3: steps 4–10 of the research-mail README (ledger, inactive import, credentials, Mailpit and test-bot sends, owner-confirmed per-job mapping, cursor and `activated_at`, activation, first natural report per channel). Gmail label intake is outside this cutover; it needs a separate owner decision to add `gmail` to `route_producers.ingest`, which is Hermes-only today.
+- 2026-12-15 (#owner-decision-2026-12-15): Superseded: the W3 n8n 3.4.4 gate (main runs the n8n 3.5.6 bundle since PR #1685, merged 2026-12-15), the merge of PR #1508 (merged 2026-12-11), switchover steps 4 to 9 (done 2026-12-11) and the Gmail production prerequisites (Gmail label ingestion live since 2026-12-12).
+- 2026-12-15 (#owner-decision-2026-12-15): Live: switchover step 10 (the first natural research report after the Hermes recovery), the owner import and activation of the `infra-status-mail` flow, the inactive agent gateway (owner decision) and the main Assistant's direct SearXNG path outside the gate belong to [RUN-0053](../../../05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md), owner @buenhyden.
 
 #### Handoff
 
@@ -434,6 +443,8 @@ Draft PR #1508: n8n Compose wiring, the `search-tools` workload (four flows, bin
 ##### Next Owner
 
 @buenhyden for the prerequisites, the merge after W3 and AC-0050; D-CLIENT and D-WIKI for the consumer contract.
+
+None in this package since 2026-12-15: RUN-0053 owns the n8n flows and their remaining activation steps.
 
 ## 적용과 확인
 

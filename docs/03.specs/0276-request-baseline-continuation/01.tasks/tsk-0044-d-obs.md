@@ -1,14 +1,14 @@
 ---
 title: "D-OBS Search Observation Task"
-version: "0.7.0"
+version: "0.8.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-11"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0044"
 parent_ids:
@@ -131,12 +131,19 @@ Recheck before the decision, read only: the research alerts are live and deliver
 
 Owner-run RUN-0021 8.5 after `HyhomeOffsiteRepoNearFreeTier` fired: `forget-prune` deleted 1,922 blobs (224.107 MiB) and 38 old packs; `R2 repository size` 7,058,000,244 to 6,822,733,244 bytes. The following `prune` found nothing more to delete (0 B); 1.708 GiB of unused packs stays under the 30-day bucket lock and can be removed by a later `prune`. The size metric refreshes with the next nightly backup, which should clear the alert. At about 0.1 GB a day, the monthly 8.5 run is needed.
 
+###### Owner decision 2026-12-15
+
+Source: user
+
+In chat on 2026-12-15 the owner, @buenhyden, directed that the Stage 03 records lagging finished work are closed. Every criterion this Task decides is accepted and every Plan pair it holds has PASS evidence, so it is completed; the open items under Remaining Conditions move to the durable owners named there.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0044 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0044 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0044 | in-progress | completed | #owner-decision-2026-12-15 |
 
 ##### Blockers and Decisions
 
@@ -217,6 +224,8 @@ None: no earlier non-PASS row.
 - D-TUNE handoff (2026-12-08, E28): a full HOME `compose-start` no longer fits the admission budget: CPU 10.2 of 10.0 and memory 27.2 of 27.3 GiB with the POL-0107 external allowance, so every new service makes the next full start fail. Rebalance reservations (for example `blog-ingestion` reserves 0.2 CPU for a small SQLite Gateway) or revisit the allowance; until then a full start needs optional UIs stopped first, as in E28.
 - 2026-12-06: the owner accepted AC-0048 in this chat ("AC-0048(D-OBS 1단계) 판정 승인"); the stage-2 and apply items above stay open with their owners.
 - AC-0058 (W57) apply, in order: done 16:03 KST (E24), the owner ran `install-attester.sh`; done 18:22 KST (E28), the observation-selection recreate (G1) loaded the rules; the next nightly `hyhome-backup` run (12-09 03:51 KST) must show `blog-ingestion.sqlite3`, `workflow/blog-ingestion/config.json` and `hermes-attester/` in the state snapshot. Then the owner decides AC-0058.
+- 2026-12-15 (#owner-decision-2026-12-15): Superseded: the `alloy` recreate after the D-STORAGE window, the Firecrawl metrics proxy apply (closed with E18) and the AC-0058 nightly backup check (AC-0058 accepted).
+- 2026-12-15 (#owner-decision-2026-12-15): Live: the Firecrawl restart, disconnect, disk and credential-rotation drills and each alert's fire and clear belong to [RUN-0113](../../../05.operations/03.runbooks/09.ai-and-search/0113-firecrawl.md); the NuQ logical backup verification to [RUN-0021](../../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md); the admission-budget rebalance handed to D-TUNE (TSK-0045, completed) is a post-P17 backlog line, owner @buenhyden.
 
 #### Handoff
 
@@ -227,6 +236,8 @@ The Alloy gate pipeline, the search and host rules, the no-shared-network test, 
 ##### Next Owner
 
 @buenhyden for the apply and cadvisor approvals and AC-0048; D-TUNE, D-STORAGE, D-UPGRADE, D-NET, D-CLIENT and D-N8N for their handoffs.
+
+None in this package since 2026-12-15: RUN-0113 and RUN-0021 own the drills and the backup checks; the admission-budget rebalance is a post-P17 backlog line.
 
 ## 적용과 확인
 
