@@ -1,6 +1,6 @@
 ---
 title: "A05 Parallel Roles Task for Package 6.1.0"
-version: "0.5.0"
+version: "0.6.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -99,6 +99,10 @@ A third and final hardening round: verdict Git runs without system or global con
 | E11 | AC-0074 | W73 | automated | Same | unittest, ruff, script manifest, agent governance contract, renderer, document metadata, markdownlint | as E07, with `test_work_dispatch` (72) | 0 | PASS | GREEN: 1266 tests OK (1 skip), lint clean, manifest PASS, contract 0 failures, renderer drift 0, 0 metadata violations, 0 markdownlint errors; verdict Git runs without system or global config, attributes file, line-ending conversion or replace objects; HEAD recorded with its tree id; tracked paths compared by raw bytes; per-worktree `HEAD` and `info/sparse-checkout` are control files. A snapshot of this worktree takes 0.84 s and about 345 KiB of claim record | true | - |
 | E05 | AC-0074 | W73 | observation | Owner subscription session | Antigravity parent `invoke_subagent` | owner-run procedure under Blockers and Decisions | - | NOT_RUN | Needs the owner's Antigravity session; static role files are not this observation | true | - |
 | E12 | AC-0074 | W73 | observation | Owner subscription session (approved 2026-12-15), disposable worktree from main `0335a5bcd` | Antigravity CLI 1.5.30 `agy -p --output-format stream-json --print-timeout 240s`, default mode; `invoke_subagent` is in the print-mode tool catalog and `agy agents` lists the 14 projected roles | owner-run procedure under Blockers and Decisions | - | NOT_RUN | Not attempted: the account quota was spent by the TSK-0065 and TSK-0066 observations; later prompts were refused with `RESOURCE_EXHAUSTED (code 429): Individual quota reached` at 2026-12-15T11:20:34Z (`agy usage`: Gemini and Claude/GPT weekly limits 0%, resets 2026-12-18T09:56:55Z and 2026-12-20T07:54:22Z). No plan, claim or run record was written | true | - |
+| E13 | AC-0074 | W73 | automated | Worktree `fix/antigravity-path-key` at `a02333b62` (`main` `29ee1e81d` merged), 2026-12-15, with the A05 change merged; re-runs E01's command; resolves E01 | unittest, repository `.venv` Python 3.12.3 | `unittest tests.validation.test_work_dispatch.NativeGenerationTests` before the change | 0 | PASS | GREEN: 25 tests OK, including the 10 tests `9d4c60a32` added, whose RED E01 recorded | true | E01 |
+| E14 | AC-0074 | W73 | automated | Worktree `fix/antigravity-path-key` at `a02333b62` (`main` `29ee1e81d` merged), 2026-12-15; re-runs E06's command; the seven counterexamples are the tests `547a66fd1` added (`test_a_rewritten_git_directory_pointer_is_rejected`, `test_worktree_config_and_exclude_are_control_files`, `test_a_reported_failure_does_not_hide_a_violation`, `test_a_cancelled_child_with_a_violation_exits_non_zero`, `test_integrate_refuses_a_result_changed_after_its_settle`, `test_a_sibling_result_changed_after_its_settle_is_not_exempt`, `test_a_check_that_rewrites_a_result_fails_integration`); resolves E06 | unittest, repository `.venv` Python 3.12.3 | `unittest tests.validation.test_work_dispatch` (7 security counterexamples) before the fix | 0 | PASS | GREEN: 77 tests OK; each of the seven named tests passed | true | E06 |
+| E15 | AC-0074 | W73 | automated | Worktree `fix/antigravity-path-key` at `a02333b62` (`main` `29ee1e81d` merged), 2026-12-15; re-runs E08's command; the five counterexamples are the tests `0bb026225` added (`test_index_flags_cannot_hide_an_outside_change`, `test_worktree_links_attributes_and_sparse_rules_are_controls`, `test_executing_git_config_never_runs_before_validation`, `test_a_configured_filter_driver_claims_nothing`, `test_integration_checks_cannot_change_any_path_or_control`); resolves E08 | unittest, repository `.venv` Python 3.12.3 | `unittest tests.validation.test_work_dispatch` (5 second-review counterexamples) before the fix | 0 | PASS | GREEN: 77 tests OK; each of the five named tests passed | true | E08 |
+| E16 | AC-0074 | W73 | automated | Worktree `fix/antigravity-path-key` at `a02333b62` (`main` `29ee1e81d` merged), 2026-12-15; re-runs E10's command; the three counterexamples are the tests `c35c80a79` added (`test_a_replace_ref_on_head_does_not_hide_an_outside_change`, `test_global_normalization_does_not_hide_a_byte_change`, `test_reattaching_head_at_the_same_commit_is_refused`) and the per-worktree sparse-checkout case is the `gitdir/info/sparse-checkout` path it put into `test_worktree_links_attributes_and_sparse_rules_are_controls`; resolves E10 | unittest, repository `.venv` Python 3.12.3 | `unittest tests.validation.test_work_dispatch` (3 third-review counterexamples and the per-worktree sparse-checkout case) before the fix | 0 | PASS | GREEN: 77 tests OK; each of the four named tests passed | true | E10 |
 
 ##### Resolution Links
 
@@ -110,7 +114,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0074 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12 | #remaining-conditions | - | @buenhyden | - |
+| AC-0074 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

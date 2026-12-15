@@ -1,6 +1,6 @@
 ---
 title: "A07 Skills Task for Package 6.1.0"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -127,6 +127,7 @@ Contract gap: a skill could name a repository script (`scripts/...`) that does n
 | E10 | AC-0076 | W75 | observation | Codex session | Codex | `.agents/skills` discovery of the changed skills | - | NOT_RUN | Deferred while the Codex subscription is ended | true | - |
 | E11 | AC-0076 | W75 | observation | Owner subscription session (approved 2026-12-15), disposable worktree from main `0335a5bcd`, 2026-12-15T11:19:27Z | Antigravity CLI 1.5.30 `agy -p --output-format stream-json --print-timeout 240s`, default mode | skill list with path and SHA-256 | 0 | PASS | 58 skills reported by the model, no tool call: all 24 canonical names resolve to `.agents/skills/<skill_id>/SKILL.md` in the worktree and no name repeats; the other 34 come from `~/.agents/skills/` (7), `~/.gemini/config/skills/` (2), `~/.gemini/config/plugins/*/skills/` (19) and `~/.gemini/antigravity-cli/builtin/skills/` (6). SHA-256 of the `sha256sum .agents/skills/*/SKILL.md` list `2223d244bce62b34158583a7ce04dfca48f28b357eb1e24c3d85368c5d553413`; `execution-plan-agent` `d3a44718eece86d42daf9d44adac6cb7c8bf3ded39d0b977d108d4896ee973ce`, `task-breakdown-agent` `e6952f20f368735a52068f485c63d615eba9345cc4d8331dbd4ac3067cc7d16f`; stream SHA-256 `74d0985c0399ec427802f8b25743c9d45146cc4ae1d04b30e4f0ce2c08cf7ad1` | true | - |
 | E12 | AC-0076 | W75 | observation | Same session, 2026-12-15T11:20:34Z-11:20:48Z | Antigravity CLI 1.5.30 `agy -p --output-format stream-json --print-timeout 240s`, default mode | one selection ("plan the approved Spec into exact files and checks"), one near-miss non-selection ("split this Plan into Task records") | - | NOT_RUN | Both prompts exited 3 before any model turn with `RESOURCE_EXHAUSTED (code 429): Individual quota reached` at 2026-12-15T11:20:34Z (`agy usage`: Gemini and Claude/GPT weekly limits 0%, resets 2026-12-18T09:56:55Z and 2026-12-20T07:54:22Z); no selection was observed | true | - |
+| E13 | AC-0076 | W75 | automated | `git archive HEAD` copy of worktree `fix/antigravity-path-key` at `a02333b62` (`main` `29ee1e81d` merged, holding the A07 change `2961fef57`), 2026-12-15; the class is in `tests/validation/test_agent_governance_ci_routing.py`; re-runs E01's command; resolves E01 | unittest, repository `.venv` Python 3.12.3 | `AgentGovernanceStructuralBoundaryTests` on a `git archive HEAD` copy | 0 | PASS | GREEN: 5 tests OK, including the near-miss and missing-script tests whose RED E01 recorded; the copy was deleted afterwards | true | E01 |
 
 ##### Resolution Links
 
@@ -138,7 +139,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0076 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12 | #remaining-conditions | - | @buenhyden | - |
+| AC-0076 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
