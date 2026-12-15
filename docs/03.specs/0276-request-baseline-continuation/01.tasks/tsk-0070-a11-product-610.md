@@ -1,6 +1,6 @@
 ---
 title: "A11 Product Task for Package 6.1.0"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-15"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0070"
 parent_ids:
@@ -109,6 +109,18 @@ No LFS (`.gitattributes` text/eol only) and no submodule (`.gitmodules` empty). 
 
 P17 rebinding procedure (after A12/A13 accept and the R2 removal is recorded): (1) merge or close open PRs and settle the R45 rows; (2) reset and push the new root, accepting one metadata-base failure and re-running after a follow-up push; (3) `git fetch`, recreate branches from the new `origin/main`, run `check-candidate-preflight.sh`; (4) Storybook build, verify and re-point; (5) new OpenBao `P01_APPROVED_COMMIT` and renderer issuer re-install before its next window; (6) optional ledger sync, Wiki `revision` re-pin, graphify rebuild; (7) choose a version above 0.0.1 before the first release. Steps 2, 4 (re-point), 6 (re-pin) have no existing command. No history was rewritten.
 
+###### R2 forget-prune and stale lock (2026-12-15)
+
+A RUN-0021 8.5 remote forget-prune at 12:19Z (UTC) removed snapshots
+`0d182d57` and `fc01ae36` and refused `34361701`, which the bucket object
+lock still holds (E15). The stopped run left an exclusive repository lock.
+With the owner's approval the parent session cleared it at 12:3xZ:
+`restic unlock` printed "successfully removed 1 locks" (locks 1 to 0), and
+`restic-offsite check` then reported no errors (E16). The R2 repository went
+from 7,087,248,519 to 7,087,247,615 bytes. This is a routine retention round,
+not a condition of AC-0080; snapshot `34361701` follows RUN-0021 8.5 when its
+lock ends.
+
 ##### Blockers and Decisions
 
 - R2 removal needs the owner's run against R2; the agent has no R2 authority. Done on 2026-12-15 with the owner's approval (E14): no R2 snapshot references the memory export, nothing was written and `check` found no errors, so this no longer blocks P17.
@@ -135,6 +147,8 @@ P17 rebinding procedure (after A12/A13 accept and the R2 removal is recorded): (
 | E12 | AC-0080 | W79 | automated | Review fix on `feat/a11-product` | unittest, stub restic | `tests.validation.test_restic_offsite_cap` | 0 | PASS | GREEN: 19 tests, 5 opt-in Docker rehearsals skipped: every referencing snapshot is a `rewrite` target, exact-ID match, failed or invalid `snapshots`/`find` and malformed IDs refuse with no write, a failed rewrite never reaches prune, no `forget` call, a remaining reference exits 65, exact success line; `test_restic_offsite_artifact` also OK | true | E11 |
 | E13 | AC-0080 | W79 | observation | R2 repository, 2026-12-15, `main` `586cc375d`; runbook RUN-0021 8.5.1 step 1, owner-approved, run by the parent session | owner approval, RUN-0021 8.5.1, read-only | `memory-export-targets` | 0 | PASS | Printed exactly `memory-export targets: 0 sha256=01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b` (the hash of the empty list): no R2 snapshot references `/src/state/exports/agent-memory.sqlite3`, the completion criterion, so step 2 (`memory-export-rewrite`) had nothing to do. Not observed: the step 4 `check`, the R2 repository size, and the timer stop and start of steps 0 and 5. Does not resolve E07, whose Command also names `check` | true | - |
 | E14 | AC-0080 | W79 | observation | R2 repository, 2026-12-15, `main` `29ee1e81d` tree; RUN-0021 8.5.1, run by the parent session with the owner's approval of 2026-12-15 ("b1 r2 승인"); resolves E07 | owner, RUN-0021 8.5.1, `restic-offsite` | `memory-export-targets`, `memory-export-rewrite`, `memory-export-targets`, `check` | 0 | PASS | (a) `memory-export-targets` printed `memory-export targets: 0 sha256=01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b`. (b) `check`: 63 snapshots, 55 packs, read 10.0% of packfiles, `no errors were found`, exit 0. (c) 2026-12-15T11:38:33Z, `HYHOME_REWRITE_CONFIRM=` that SHA-256, `memory-export-rewrite` printed `memory-export: no snapshot references /src/state/exports/agent-memory.sqlite3`, exit 0; with an empty list `infra/09-platform-ops/restic/offsite.sh` prints only this line, so no rewrite, prune or check ran and nothing was written. (d) `memory-export-targets` again: 0, the same SHA-256. The `check` ran before the rewrite; since the rewrite wrote nothing it holds for the state after it. R2 repository size 7087248519 bytes (`hyhome_backup_offsite_repo_bytes` in `hyhome_backup_offsite.prom`, written 2026-12-15 04:05 KST by the last offsite run); the rewrite printed no size line because its list was empty. The backup timer stop and start (steps 0 and 5) were not needed because nothing was written | true | E07 |
+| E15 | AC-0080 | W79 | observation | R2 repository, 2026-12-15 12:19Z (UTC); RUN-0021 8.5 | `restic-offsite` | `forget-prune` | - | FAIL | Removed `0d182d57` and `fc01ae36`; refused `34361701` under the bucket object lock; the stopped run left an exclusive lock; exit code not recorded. Routine retention, not an AC-0080 condition | false | - |
+| E16 | AC-0080 | W79 | observation | R2 repository, 2026-12-15 12:3xZ (UTC); owner-approved, run by the parent session; follows E15 | `restic-offsite` | `restic unlock`; `check` | - | PASS | "successfully removed 1 locks" (locks 1 to 0); `check` reported no errors; R2 size 7087248519 to 7087247615 bytes; exit codes not recorded. Clears the lock E15 left; `34361701` stays locked, so E15 is not resolved | false | - |
 
 ##### Resolution Links
 
@@ -153,6 +167,7 @@ The owner, @buenhyden, accepted the criterion below in chat on 2026-12-15 ("b5 �
 ##### Remaining Conditions
 
 - Owner R2 run (E07): resolved by E14 on 2026-12-15 (0 targets before and after, a no-op rewrite, `check` without errors, R2 size 7087248519 bytes).
+- 2026-12-15 forget-prune (E15, E16, optional): the stale lock is cleared and `check` is clean; snapshot `34361701` waits for its object lock under RUN-0021 8.5.
 - Host-naming phases 2 and 3; Crawl4AI `UNKNOWN_OUTCOME` with D-TUNE; general-mail stage 2 with its owner.
 - Hosted PR checks passed (E10); the owner accepted AC-0080 on 2026-12-15 ("b5 수용"). E09 (Wiki `NOT_SELECTED`, optional, `NOT_RUN`) is not cited by the decision.
 
