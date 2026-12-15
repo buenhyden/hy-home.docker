@@ -1,6 +1,6 @@
 ---
 title: "A12 Prepare Cutover Task for Package 6.1.0"
-version: "0.5.0"
+version: "0.5.1"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -349,6 +349,7 @@ A second rotation (N+1 -> N+2) is tested. The RED and GREEN outputs of E56/E57 w
 | E59 | AC-0081 | W80 | observation | Branch `feat/canonical-rotation` round 2 | GitHub Actions | hosted candidate checks | - | NOT_RUN | Not pushed | true | - |
 | E60 | AC-0081 | W80 | automated | Copy of the live `.workspace-memory` | `memory_layout_migrate.py` round 2 | rotation, rollback, `rotate-resume` | - | NOT_RUN | Not rerun for round 2; E53 covers round 1 | false | - |
 | E61 | AC-0081 | W80 | automated | Round-2 working tree | Python 3 (.venv) unittest, TMPDIR under `~/.cache/claude-a13-tmp` | every `tests/lib/ops` and `tests/lib/hooks` module with `test_memory_layout_migrate test_task_forecast test_work_dispatch test_observe test_session_analysis test_agent_memory_capacity test_surface_ownership test_script_manifest` | 1 | FAIL | 1370 tests. Run 1: 1 failure and 1 error (the failure was not captured and did not recur). Run 2: only `test_smtp_proof...dotdot_in_root` errors, because that test expects its temporary folder under `/tmp`; with the default TMPDIR `tests.lib.ops.test_smtp_proof` is OK, and the branch does not change it. Before the doc and B023 edits the same set ran 1370 OK on `/tmp` | true | - |
+| E62 | AC-0081 | W80 | automated | Round-2 commits `e3acd06ea`, default TMPDIR (`/tmp`, 5.7 GB free) | Python 3 (.venv) unittest | every `tests/lib/ops` and `tests/lib/hooks` module with `test_memory_layout_migrate test_task_forecast test_work_dispatch test_observe test_session_analysis test_agent_memory_capacity test_surface_ownership test_script_manifest` | 0 | PASS | 1370 tests OK, 1 skipped (247.6 s); `test_smtp_proof` passes with its temporary folder under `/tmp`, so E61 came from relocating TMPDIR | true | E61 |
 
 ##### Resolution Links
 
@@ -360,7 +361,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0081 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40,E41,E42,E43,E44,E45,E46,E47,E48,E49,E50,E51,E52,E53,E54,E55,E56,E57,E58,E59,E60,E61 | #remaining-conditions | - | @buenhyden | - |
+| AC-0081 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40,E41,E42,E43,E44,E45,E46,E47,E48,E49,E50,E51,E52,E53,E54,E55,E56,E57,E58,E59,E60,E61,E62 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
