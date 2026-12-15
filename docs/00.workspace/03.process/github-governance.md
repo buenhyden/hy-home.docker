@@ -1,6 +1,6 @@
 ---
 title: "GitHub Governance Policy"
-version: "2.5.0"
+version: "2.6.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -326,6 +326,7 @@ interface, not an approval.
 | `publish-release.yml` | SemVer tag and release assets | Dispatch nothing; `gh workflow disable publish-release.yml` if a dispatch must be impossible | `gh workflow enable publish-release.yml`; the first release is cut from the new `main` SHA |
 | `pr-labeler.yml`, `greetings.yml`, `stale.yml` | Labels and comments only | None needed: they write no ref | - |
 | Owner and agent clones, worktrees | Any branch or tag on push | Stop pushes; list each clone | Re-clone or re-bind each owned clone to the new root before its next push (P17) |
+| Pull request merges (UI, API, auto-merge) | A merge commit or a squashed or rebased commit on `main` | Merge no pull request by any route; turn off auto-merge on every open pull request and record each | Re-enable auto-merge only on a pull request rebased onto the new root; merge nothing based on the old lineage |
 
 The installed `scripts/hooks/pre-push-guard.sh` and the agent rule
 `block-direct-main-push` refuse every push to `refs/heads/main`, the reset's

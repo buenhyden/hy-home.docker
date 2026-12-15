@@ -1,6 +1,6 @@
 ---
 title: "Shared Memory Maintenance"
-version: "1.4.1"
+version: "1.5.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
@@ -278,9 +278,10 @@ identity (`MIGRATION_REQUIRED`, a partial switch) and a linked identity
 Every write carries the generation of its admission. A command admits its
 work when it starts; a hook admits at its start and hands that generation to
 its event and to the reconcile it spawns; a promotion intent stores it and a
-retry in a later generation is refused and stays pending. The connection
-rechecks the identity before every commit and rolls back when the state or
-the generation no longer admits the work. In the canonical layout a write is
+retry in a later generation is refused and stays pending. The connection of
+every core and runtime store (capacity, forecast, dispatch lease) rechecks the
+identity before every commit and rolls back when the state or the generation
+no longer admits the work. In the canonical layout a write is
 refused outside `active` unless the verification token in
 `HY_HOME_VERIFY_TOKEN` matches the grant.
 
@@ -307,6 +308,39 @@ a migration whose identity has another owner is refused. The analysis timer
 is stopped before `prepare` and reinstalled with
 `session_analysis.py install-timer` after `activate`, because its unit names
 the store folder it was installed for.
+
+An active canonical layout moves to the next generation with the same tool
+and its own steps. `activate` deletes the owner token, so the live identity
+keeps the fingerprint of a token nobody holds; `rotate-prepare` re-owns it only
+under the identity's exclusive lock, with a recorded `--reason` and the
+operator's explicit confirmation in `HY_HOME_ROTATE_CONFIRM`, whose value
+binds the identity's `workspace_id`, `generation` and owner fingerprint
+(`<workspace_id>:<generation>:<owner fingerprint>`); a legacy, partial or
+non-`active` identity is `STATE_DISALLOWED`. The owner runs, from the main
+checkout, with the analysis timer stopped:
+
+```bash
+python3 scripts/operations/memory_layout_migrate.py rotate-prepare --workspace <root> --request <id> --reason "<why>"
+# stop: the CONFIRM_REQUIRED receipt names the value; check it against identity.json
+HY_HOME_ROTATE_CONFIRM='<value>' python3 scripts/operations/memory_layout_migrate.py rotate-prepare --workspace <root> --request <id> --reason "<why>"
+python3 scripts/operations/memory_layout_migrate.py rotate-restamp --workspace <root> --request <id>
+python3 scripts/operations/memory_layout_migrate.py verify-only --workspace <root> --request <id>
+# stop: read the checks; on any failure run rollback, never activate
+python3 scripts/operations/memory_layout_migrate.py activate --workspace <root> --request <id>
+```
+
+| Step | Effect |
+| --- | --- |
+| `rotate-prepare` | re-owns the identity, `maintenance`, bounded drain, `fenced`; checks every store's binding and refuses a store with a sidecar; one byte snapshot per store under `.workspace/<id>/migration/snapshot/`; journals the reason, the identity before the claim and generation + 1 |
+| `rotate-restamp` | stamps the new generation into each core store (memory, sessions, analysis) and each runtime store (capacity, forecast, dispatch lease), one journalled transaction per store; drops the analysis lease holder and binds the outbox pending at the fence; then publishes the identity at the new generation, still `fenced` |
+| `verify-only`, `activate` | as for the migration; `activate` also deletes the owner token and the snapshots |
+| `rollback` | before `activate`: restores every store snapshot and the identity before the claim byte for byte, back to the previous generation in `active`; after it: `MIGRATION_COMPLETE` |
+
+A crash during `rotate-restamp` is resumed with `--resume`; a store stamped
+before its record is recognised by its generation, and any other store that
+changed after the fence stops the step (`BUSY`). After `activate` a write or
+a late event admitted in the old generation is refused with
+`STALE_GENERATION`. Reinstall the analysis timer after `activate`.
 
 #### Verification
 
