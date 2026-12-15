@@ -47,7 +47,9 @@ def rows(path: Path, query: str) -> list[tuple]:
         source.close()
 
 
-class MigrationTests(unittest.TestCase):
+class Workspace(unittest.TestCase):
+    """A legacy workspace built by the real writers; no test of its own."""
+
     def setUp(self) -> None:
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -145,6 +147,8 @@ class MigrationTests(unittest.TestCase):
             self.assertTrue(receipt["ok"], receipt)
         return receipt
 
+
+class MigrationTests(Workspace):
     def legacy_tree(self) -> dict[str, str]:
         return {
             **{f"m/{k}": v for k, v in tree(self.memory_root).items()},
@@ -515,6 +519,20 @@ class MigrationTests(unittest.TestCase):
         self.assertTrue(self.run_step("cleanup", resume=True)["ok"])
         self.assertTrue(self.run_step("activate")["ok"])
 
+    def test_the_journal_is_flushed_to_disk_before_it_replaces_the_record(self):
+        # A13 review L2: a crash right after a step cannot lose its record.
+        synced, real = [], os.fsync
+
+        def fsync(descriptor):
+            synced.append(os.path.basename(os.readlink(f"/proc/self/fd/{descriptor}")))
+            return real(descriptor)
+
+        with mock.patch.object(migrate.os, "fsync", fsync):
+            self.flow("prepare")
+        self.assertIn("journal.tmp", synced)
+        journal = migrate.migration_dir(self.workspace, REQUEST) / "journal.json"
+        self.assertEqual(0o600, stat.S_IMODE(journal.stat().st_mode))
+
     def test_cli_prints_one_json_receipt(self) -> None:
         with mock.patch("sys.stdout") as stdout:
             code = migrate.main(
@@ -523,6 +541,172 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(0, code)
         printed = "".join(call.args[0] for call in stdout.write.call_args_list)
         self.assertTrue(json.loads(printed)["ok"])
+
+
+ROTATE = "rotate-test"
+
+
+class RotationTests(Workspace):
+    """A13 review H1: a canonical generation rotation by a re-owned identity."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.flow(*FLOW, "activate")  # canonical, generation 1, no owner token
+        self.stores = {
+            key: layout.store_file(self.memory_root, key)
+            for key in (*migrate.CORE, *migrate.RUNTIME)
+        }
+        # Every runtime store exists, so each one is re-stamped.
+        MemoryCapacity(self.memory_root / "memory.sqlite3", 1).reconcile()
+        self.assertTrue(all(path.exists() for path in self.stores.values()))
+
+    def identity(self) -> dict:
+        return store_state.load(layout.identity_path(self.workspace))
+
+    def confirm(self) -> str:
+        identity = self.identity()
+        return migrate.confirm_value(identity)
+
+    def rotate(self, command: str, confirm: str | None = None, **options) -> dict:
+        options.setdefault("drain_seconds", 0)
+        options.setdefault("reason", "A13 rotation rehearsal")
+        value = {} if confirm is None else {migrate.CONFIRM_ENV: confirm}
+        with mock.patch.dict(os.environ, value):
+            return migrate.execute(command, self.workspace, ROTATE, **options)
+
+    def files(self) -> dict[str, str]:
+        """The memory root without its empty lock helpers."""
+        return {
+            k: v for k, v in tree(self.memory_root).items() if not k.endswith(".lock")
+        }
+
+    def generations(self) -> dict:
+        return {
+            key: layout.store_meta(path).get("generation")
+            for key, path in self.stores.items()
+        }
+
+    def test_rotation_moves_every_store_to_the_next_generation(self) -> None:
+        events = rows(self.stores["sessions"], "SELECT * FROM events")
+        receipt = self.rotate("rotate-prepare", self.confirm())
+        self.assertTrue(receipt["ok"], receipt)
+        self.assertEqual(("fenced", 1, 2), (
+            receipt["state"], receipt["generation"], receipt["new_generation"]
+        ))  # fmt: skip
+        for command in ("rotate-restamp", "verify-only", "activate"):
+            receipt = self.rotate(command)
+            self.assertTrue(receipt["ok"], receipt)
+        identity = self.identity()
+        self.assertEqual(("active", 2, "2.0.0"), (
+            identity["state"], identity["generation"], identity["contract_version"]
+        ))  # fmt: skip
+        self.assertEqual({key: "2" for key in self.stores}, self.generations())
+        self.assertEqual(events, rows(self.stores["sessions"], "SELECT * FROM events"))
+        # The outbox pending at the fence moves with the owner; nothing else.
+        self.assertEqual(
+            [("c2", "pending", 2)],
+            rows(self.stores["analysis"],
+                 "SELECT candidate_id, state, generation FROM promotions"),
+        )  # fmt: skip
+        folder = migrate.migration_dir(self.workspace, ROTATE)
+        self.assertFalse((folder / "owner.token").exists())
+        self.assertFalse((folder / "snapshot").exists())
+        journal = json.loads((folder / "journal.json").read_text())
+        self.assertEqual("A13 rotation rehearsal", journal["reason"])
+        # The new generation writes; the old one and a late Stop are refused.
+        self.assertIsNotNone(
+            capture.enqueue("UserPromptSubmit", {"session_id": "s9", "prompt": "x"},
+                            "claude", self.memory_root, str(self.workspace), 2)
+        )  # fmt: skip
+        for key in ("sessions", "memory", "capacity", "forecast"):
+            with self.subTest(key=key), self.assertRaises(layout.LayoutError) as old:
+                layout.admit(self.memory_root, key, "write", generation=1)
+            self.assertEqual("STALE_GENERATION", old.exception.code)
+        with self.assertRaises(layout.LayoutError) as late:
+            capture.enqueue("Stop", {"session_id": "s1"}, "claude",
+                            self.memory_root, str(self.workspace), 1)  # fmt: skip
+        self.assertEqual("STALE_GENERATION", late.exception.code)
+        self.assertEqual("MIGRATION_COMPLETE", self.rotate("rollback")["error"])
+
+    def test_rotation_needs_the_bound_confirmation_and_a_reason(self) -> None:
+        before = (self.identity(), self.files())
+        missing = self.rotate("rotate-prepare")
+        self.assertEqual("CONFIRM_REQUIRED", missing["error"])
+        self.assertEqual(self.confirm(), missing["confirm"])
+        stale = self.confirm().replace(":1:", ":0:")
+        self.assertEqual(
+            "CONFIRM_REQUIRED", self.rotate("rotate-prepare", stale)["error"]
+        )
+        self.assertEqual(
+            "REASON_REQUIRED",
+            self.rotate("rotate-prepare", self.confirm(), reason="")["error"],
+        )
+        self.assertEqual(before, (self.identity(), self.files()))
+        self.assertFalse(migrate.migration_dir(self.workspace, ROTATE).exists())
+
+    def test_rotation_refuses_a_layout_that_is_not_canonical_and_active(self) -> None:
+        path = layout.identity_path(self.workspace)
+        active = self.identity()
+        for name, identity in (
+            ("legacy", {**active, "contract_version": "1.0.0"}),
+            ("fenced", {**active, "state": "fenced"}),
+        ):
+            with self.subTest(case=name):
+                store_state.save(path, identity)
+                receipt = self.rotate("rotate-prepare", migrate.confirm_value(identity))
+                self.assertEqual("STATE_DISALLOWED", receipt["error"], receipt)
+                self.assertEqual(identity, self.identity())
+        store_state.save(path, active)
+
+    def test_a_crash_between_restamps_resumes_to_one_generation(self) -> None:
+        self.assertTrue(self.rotate("rotate-prepare", self.confirm())["ok"])
+        real, calls = migrate._restamp_store, []
+
+        def crash_on_second(*arguments):
+            calls.append(1)
+            if len(calls) == 2:
+                raise OSError("crash between re-stamps")
+            return real(*arguments)
+
+        with mock.patch.object(migrate, "_restamp_store", crash_on_second):
+            self.assertEqual("STEP_FAILED", self.rotate("rotate-restamp")["error"])
+        generations = self.generations()
+        self.assertEqual({"1", "2"}, set(generations.values()), generations)
+        self.assertEqual("fenced", self.identity()["state"])
+        self.assertEqual("RESUME_REQUIRED", self.rotate("rotate-restamp")["error"])
+        self.assertTrue(self.rotate("rotate-restamp", resume=True)["ok"])
+        self.assertEqual({key: "2" for key in self.stores}, self.generations())
+        for command in ("verify-only", "activate"):
+            self.assertTrue(self.rotate(command)["ok"])
+        self.assertEqual(("active", 2), (
+            self.identity()["state"], self.identity()["generation"]
+        ))  # fmt: skip
+
+    def test_a_failure_before_activate_rolls_back_to_the_old_generation(self) -> None:
+        identity, before = self.identity(), self.files()
+        self.assertTrue(self.rotate("rotate-prepare", self.confirm())["ok"])
+        self.assertTrue(self.rotate("rotate-restamp")["ok"])
+        with mock.patch.object(
+            migrate, "_representative", return_value={"read": "failed"}
+        ):
+            self.assertEqual("VERIFY_MISMATCH", self.rotate("verify-only")["error"])
+        self.assertEqual(
+            "STATE_DISALLOWED", self.rotate("activate", resume=True)["error"]
+        )
+        receipt = self.rotate("rollback")
+        self.assertTrue(receipt["ok"], receipt)
+        self.assertEqual(identity, self.identity())
+        self.assertEqual(before, self.files())
+        self.assertFalse(migrate.migration_dir(self.workspace, ROTATE).exists())
+        self.assertIsNotNone(
+            capture.enqueue("UserPromptSubmit", {"session_id": "s9", "prompt": "x"},
+                            "claude", self.memory_root, str(self.workspace), 1)
+        )  # fmt: skip
+
+    def test_migration_steps_refuse_a_rotation_and_the_reverse(self) -> None:
+        self.assertTrue(self.rotate("rotate-prepare", self.confirm())["ok"])
+        self.assertEqual("STATE_DISALLOWED", self.rotate("convert")["error"])
+        self.assertEqual("STATE_DISALLOWED", self.rotate("cleanup")["error"])
 
 
 if __name__ == "__main__":
