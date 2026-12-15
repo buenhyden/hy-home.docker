@@ -80364,5 +80364,74 @@
         }
       }
     }
+  },
+  "sec01_fresh_review_20261215": {
+    "task": "SPEC-0276-TSK-0042",
+    "reviewed_at": "2026-12-15T13:10:00+00:00",
+    "collected_at": "2026-12-15T13:10:00+00:00",
+    "meaning": "Official release and advisory lookups for the n8n sandbox service alignment to 1.18.1 with n8n 3.5.6 (owner instruction 2026-12-15), queried on 2026-12-15 from the n8n-io/n8n-sandbox-service GitHub releases and security advisories, the n8n-io/n8n tag n8n@3.5.6 and the Docker Hub index digests. Signatures, SBOMs, scans and runtime compatibility are not covered.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "n8n-sandbox-certs": {
+        "component": "n8n-sandbox-service",
+        "current_version": "1.18.1",
+        "latest_version": "1.19.0",
+        "latest_published_at": "2026-12-11T12:27:36Z",
+        "release_url": "https://github.com/n8n-io/n8n-sandbox-service/releases/tag/service/v1.18.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/n8n-io/n8n-sandbox-service/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 1.18.1 matches n8n 3.5.6 (owner instruction 2026-12-15: n8n-related services follow the n8n update); n8n 3.5.6 uses @n8n/sandbox-client 1.4.0 and names no sandbox service version, and upstream supports the API, runner and sandbox images only at one shared version. service/v1.18.1 (2026-12-07T09:38:56Z) passed the 7-day release age at 2026-12-14T09:38:56Z; the repository has no published security advisory (re-queried 2026-12-15). service/v1.19.0 (2026-12-11T12:27:36Z) is newer and waits until 2026-12-18T12:27:36Z, so it is not selected.",
+        "previous_row_fields": {
+          "target_version": "1.18.1",
+          "latest_version": "1.18.0",
+          "checked_at": "2026-12-06T03:30:00+00:00",
+          "decision": "not-affected",
+          "current_declared": "n8nio/n8n-sandbox-service-api:1.17.0@sha256:0c94af9268ae39733de2f384c2cd2b40b39f04ed2fbbcbb3db3894c23aba1f7e"
+        }
+      },
+      "n8n-sandbox-api": {
+        "component": "n8n-sandbox-service",
+        "current_version": "1.18.1",
+        "latest_version": "1.19.0",
+        "latest_published_at": "2026-12-11T12:27:36Z",
+        "release_url": "https://github.com/n8n-io/n8n-sandbox-service/releases/tag/service/v1.18.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/n8n-io/n8n-sandbox-service/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 1.18.1 matches n8n 3.5.6 (owner instruction 2026-12-15: n8n-related services follow the n8n update); n8n 3.5.6 uses @n8n/sandbox-client 1.4.0 and names no sandbox service version, and upstream supports the API, runner and sandbox images only at one shared version. service/v1.18.1 (2026-12-07T09:38:56Z) passed the 7-day release age at 2026-12-14T09:38:56Z; the repository has no published security advisory (re-queried 2026-12-15). service/v1.19.0 (2026-12-11T12:27:36Z) is newer and waits until 2026-12-18T12:27:36Z, so it is not selected.",
+        "previous_row_fields": {
+          "target_version": "1.18.1",
+          "latest_version": "1.18.0",
+          "checked_at": "2026-12-06T03:30:00+00:00",
+          "decision": "not-affected",
+          "current_declared": "n8nio/n8n-sandbox-service-api:1.17.0@sha256:0c94af9268ae39733de2f384c2cd2b40b39f04ed2fbbcbb3db3894c23aba1f7e"
+        }
+      },
+      "n8n-sandbox-runner-1": {
+        "component": "n8n-sandbox-service",
+        "current_version": "1.18.1",
+        "latest_version": "1.19.0",
+        "latest_published_at": "2026-12-11T12:27:36Z",
+        "release_url": "https://github.com/n8n-io/n8n-sandbox-service/releases/tag/service/v1.18.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/n8n-io/n8n-sandbox-service/security-advisories?state=published&per_page=100"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 1.18.1 matches n8n 3.5.6 (owner instruction 2026-12-15: n8n-related services follow the n8n update); n8n 3.5.6 uses @n8n/sandbox-client 1.4.0 and names no sandbox service version, and upstream supports the API, runner and sandbox images only at one shared version. service/v1.18.1 (2026-12-07T09:38:56Z) passed the 7-day release age at 2026-12-14T09:38:56Z; the repository has no published security advisory (re-queried 2026-12-15). service/v1.19.0 (2026-12-11T12:27:36Z) is newer and waits until 2026-12-18T12:27:36Z, so it is not selected.",
+        "previous_row_fields": {
+          "target_version": "1.18.1",
+          "latest_version": "1.18.0",
+          "checked_at": "2026-12-06T03:30:00+00:00",
+          "decision": "not-affected",
+          "current_declared": "n8nio/n8n-sandbox-service-runner-dind:1.17.0@sha256:529655d68d9adc072d12c3b0d45ed5b171af515f49a6400d8cfbb9ca4872c8ed"
+        }
+      }
+    }
   }
 }
