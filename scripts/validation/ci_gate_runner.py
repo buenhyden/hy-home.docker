@@ -283,8 +283,14 @@ def public_suite_names() -> tuple[str, ...]:
     return PUBLIC_SUITE_NAMES
 
 
-def derive_execution_context(environ: Mapping[str, str]) -> ExecutionContext:
-    """Derive a closed execution context without extending the public CLI."""
+def derive_execution_context(
+    environ: Mapping[str, str], *, root: pathlib.Path | None = None
+) -> ExecutionContext:
+    """Derive a closed execution context without extending the public CLI.
+
+    With ``root``, a push whose ``before`` the parentless HEAD cannot resolve
+    (the first push after the P17 history reset) is an initial push.
+    """
 
     github_actions = environ.get("GITHUB_ACTIONS", "")
     github_event_name = environ.get("GITHUB_EVENT_NAME", "")
@@ -310,7 +316,9 @@ def derive_execution_context(environ: Mapping[str, str]) -> ExecutionContext:
                 "push",
                 "push execution requires PUSH_BEFORE_SHA",
             )
-        if before == "0" * 40:
+        if before == "0" * 40 or (
+            root is not None and _reset_root_push(root, {"PATH": os.defpath}, before)
+        ):
             return ExecutionContext.PUSH_INITIAL
     if event_name == "workflow_dispatch" and environ.get("PUSH_BEFORE_SHA", ""):
         raise GateContractError(
@@ -1772,7 +1780,7 @@ def main(argv: list[str] | None = None) -> int:
             else pathlib.Path(__file__).resolve().parents[2]
         )
         execution_environment = _authenticated_execution_environment(root, os.environ)
-        context = derive_execution_context(execution_environment)
+        context = derive_execution_context(execution_environment, root=root)
         if arguments.routing and context is not ExecutionContext.PULL_REQUEST:
             raise GateContractError(
                 "ci-gate-routing-context",
@@ -2090,6 +2098,24 @@ def _git_line(
     return result.returncode, result.stdout.decode("ascii", errors="replace").strip()
 
 
+def _reset_root_push(
+    root: pathlib.Path, git_environment: Mapping[str, str], before: str
+) -> bool:
+    """A push `before` HEAD cannot resolve, from a parentless HEAD.
+
+    That is the first push after a history reset: an initial tree. Any other
+    unresolvable `before` stays a failure, which the diff then raises.
+    """
+
+    code, _ = _git_line(root, git_environment, "cat-file", "-e", f"{before}^{{commit}}")
+    if code == 0:
+        return False
+    code, line = _git_line(
+        root, git_environment, "rev-list", "--parents", "--max-count=1", "HEAD"
+    )
+    return code == 0 and len(line.split()) == 1
+
+
 def local_lineage(
     root: pathlib.Path, git_environment: Mapping[str, str]
 ) -> tuple[str, str]:
@@ -2228,7 +2254,7 @@ def _changed_path_sources(
             )
         commands = (
             ((git_executable, "ls-tree", "-r", "--name-only", "-z", "HEAD"),)
-            if base == "0" * 40
+            if base == "0" * 40 or _reset_root_push(root, git_environment, base)
             else ((git_executable, "diff", *name_status, base, "HEAD"),)
         )
     elif event:

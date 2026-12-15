@@ -29,6 +29,7 @@ from pathlib import Path
 
 TOKEN = re.compile(r"[0-9a-z가-힣]+")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
+CREATED = re.compile(r'^created:\s*"?(\d{4}-\d{2}-\d{2})"?\s*$', re.M)
 TITLE = re.compile(r'^title:\s*"?(.*?)"?\s*$', re.M)
 BOILERPLATE_SHARE = 0.2
 TUNE_SHARE = 0.8
@@ -211,13 +212,17 @@ def build(root: Path, commit: str) -> list[dict]:
         elif line:
             # newest first: the last write is the first add (a move counts as an add)
             created[line] = when
-    return assemble(
-        [
-            (p, created[p], _git(root, "show", f"{commit}:{p}"))
-            for p in paths
-            if p in created
-        ]
-    )
+    raw_docs = []
+    for p in paths:
+        if p not in created:
+            continue
+        text = _git(root, "show", f"{commit}:{p}")
+        # After a history reset every Git add date is the root date; the
+        # frontmatter `created` date is the document's own when it has one.
+        match = FRONTMATTER.match(text)
+        own = CREATED.search(match.group(1)) if match else None
+        raw_docs.append((p, own.group(1) if own else created[p], text))
+    return assemble(raw_docs)
 
 
 # --- container step --------------------------------------------------------

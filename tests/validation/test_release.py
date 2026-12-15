@@ -628,3 +628,33 @@ class ReleaseTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChangelogFloorTests(unittest.TestCase):
+    """After the P17 reset there may be no tag and no Release: the CHANGELOG's
+    highest dated version still floors the next version."""
+
+    CHANGELOG = (
+        "# Changelog\n\n## [Unreleased]\n\n"
+        "## [1.0.0] - 2027-01-02\n\n### Added\n\n- Next.\n\n"
+        "## [0.0.1] - 2026-01-01\n\n### Added\n\n- First.\n"
+    )
+
+    @staticmethod
+    def _nothing_published(argv):
+        if argv[:3] == ["gh", "api", f"repos/{REPOSITORY}/releases"]:
+            return json.dumps([[]])
+        return ""  # no remote tags
+
+    def test_no_tags_and_no_releases_floor_on_the_changelog(self):
+        with self.assertRaisesRegex(release.ReleaseError, "lower"):
+            release._new_version(
+                self._nothing_published, REPOSITORY, "v0.0.1", self.CHANGELOG
+            )
+        with self.assertRaisesRegex(release.ReleaseError, "lower"):
+            release._new_version(
+                self._nothing_published, REPOSITORY, "v0.9.0", self.CHANGELOG
+            )
+        release._new_version(
+            self._nothing_published, REPOSITORY, "v1.0.0", self.CHANGELOG
+        )

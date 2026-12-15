@@ -253,6 +253,41 @@ class CiGateRunnerContractTests(unittest.TestCase):
             )
             self.assertEqual((), runner.collect_changed_paths(repo, environment))
 
+    def test_push_from_a_reset_root_reads_the_whole_tree(self) -> None:
+        # After the P17 reset GitHub's push `before` is the old main, which a
+        # new parentless root cannot resolve: that push is an initial tree.
+        # With a parent, an unresolvable `before` still fails closed.
+        environment = {
+            "PATH": os.defpath,
+            "EVENT_NAME": "push",
+            "PUSH_BEFORE_SHA": "c" * 40,
+        }
+        hosted = {
+            **environment,
+            "GITHUB_ACTIONS": "true",
+            "GITHUB_EVENT_NAME": "push",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            repo = self._changed_path_repo(pathlib.Path(directory))
+            self.assertEqual(
+                ("deleted.txt", "modified.txt", "rename-old.txt", "space name.txt"),
+                runner.collect_changed_paths(repo, environment),
+            )
+            self.assertIs(
+                runner.ExecutionContext.PUSH_INITIAL,
+                runner.derive_execution_context(hosted, root=repo),
+            )
+            self.assertIs(
+                runner.ExecutionContext.PUSH, runner.derive_execution_context(hosted)
+            )
+            self._git(repo, "commit", "-q", "--allow-empty", "-m", "child")
+            self.assertIs(
+                runner.ExecutionContext.PUSH,
+                runner.derive_execution_context(hosted, root=repo),
+            )
+            with self.assertRaises(runner.GateContractError):
+                runner.collect_changed_paths(repo, environment)
+
     def test_local_lineage_separates_first_states_from_errors(self) -> None:
         environment = {"PATH": os.defpath}
         with tempfile.TemporaryDirectory() as directory:
