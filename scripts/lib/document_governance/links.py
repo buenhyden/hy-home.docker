@@ -1352,10 +1352,20 @@ class _HistoricalEvidenceLinks:
                     code = "historical-evidence-target-missing"
                     # A row that blames to a parentless root may predate a
                     # history reset: its target is unprovable, and still fails.
-                    parents = self._git(
-                        "rev-list", "--parents", "--max-count=1", commit
-                    ).stdout.split()
-                    if len(parents) == 1:
+                    # A shallow boundary or a graft only looks parentless.
+                    shallow = self._git("rev-parse", "--is-shallow-repository")
+                    raw = self._git(
+                        "--no-replace-objects", "cat-file", "commit", commit
+                    )
+                    if (
+                        shallow.returncode == 0
+                        and shallow.stdout.strip() == b"false"
+                        and raw.returncode == 0
+                        and not any(
+                            line.startswith(b"parent ")
+                            for line in raw.stdout.split(b"\n\n", 1)[0].splitlines()
+                        )
+                    ):
                         message = (
                             f"{link.raw_target} (row blames to parentless root "
                             f"{commit[:12]}; earlier history is unavailable)"

@@ -288,6 +288,27 @@ class CiGateRunnerContractTests(unittest.TestCase):
             with self.assertRaises(runner.GateContractError):
                 runner.collect_changed_paths(repo, environment)
 
+    def test_shallow_or_grafted_head_is_not_a_reset_root(self) -> None:
+        # A shallow boundary or a replace graft only looks parentless: an
+        # unresolvable `before` there still fails closed.
+        environment = {"PATH": os.defpath}
+        with tempfile.TemporaryDirectory() as directory:
+            repo = self._changed_path_repo(pathlib.Path(directory))
+            self._git(repo, "commit", "-q", "--allow-empty", "-m", "child")
+            clone = pathlib.Path(directory) / "shallow"
+            self._git(
+                pathlib.Path(directory),
+                "clone",
+                "-q",
+                "--depth",
+                "1",
+                f"file://{repo}",
+                str(clone),
+            )
+            self.assertFalse(runner._reset_root_push(clone, environment, "c" * 40))
+            self._git(repo, "replace", "--graft", "HEAD")
+            self.assertFalse(runner._reset_root_push(repo, environment, "c" * 40))
+
     def test_local_lineage_separates_first_states_from_errors(self) -> None:
         environment = {"PATH": os.defpath}
         with tempfile.TemporaryDirectory() as directory:

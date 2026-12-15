@@ -2110,10 +2110,19 @@ def _reset_root_push(
     code, _ = _git_line(root, git_environment, "cat-file", "-e", f"{before}^{{commit}}")
     if code == 0:
         return False
-    code, line = _git_line(
-        root, git_environment, "rev-list", "--parents", "--max-count=1", "HEAD"
+    # A shallow boundary or a replace graft only looks parentless: read the
+    # commit object itself, in a complete repository.
+    code, shallow = _git_line(
+        root, git_environment, "rev-parse", "--is-shallow-repository"
     )
-    return code == 0 and len(line.split()) == 1
+    if code != 0 or shallow != "false":
+        return False
+    code, raw = _git_line(
+        root, git_environment, "--no-replace-objects", "cat-file", "commit", "HEAD"
+    )
+    return code == 0 and not any(
+        line.startswith("parent ") for line in raw.split("\n\n", 1)[0].splitlines()
+    )
 
 
 def local_lineage(

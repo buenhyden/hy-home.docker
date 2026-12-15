@@ -3551,9 +3551,10 @@ def previous_generation_revision(
 # only in the old history, so a HEAD without a parent reads what the history
 # walk proved on main bf52af333 instead: the generation 6 evidence contract,
 # each legacy-table Task's table digest, and each historically admitted Task's
-# source digest with its admitted (criterion, Work Unit) pairs. A Task whose
-# digest no longer matches is refused or loses its admission; any HEAD with a
-# parent still walks history.
+# source digest with its admitted (criterion, Work Unit) pairs, and each
+# carried reconciliation receipt's digest. A Task whose digest no longer
+# matches is refused or loses its admission. Only a history that starts after
+# the freeze reads this record (_frozen_history); any other still walks.
 _FROZEN_GENERATION = 7
 _FROZEN_SOURCE_COMMON: Mapping[str, object] = MappingProxyType(
     {
@@ -3654,18 +3655,80 @@ _FROZEN_HISTORICAL: Mapping[str, tuple[str, tuple[tuple[str, str], ...]]] = (
     )
 )
 
+# Digests of the lifecycle reconciliation receipts the frozen tree carries
+# (Task path and every receipt field); see _receipt_digest.
+_FROZEN_RECEIPTS = frozenset(
+    {
+        "3712ddf518f0fd151024d1e49cf2990e8e725da5529c4bfa08d4d8895641d58b",
+        "92e60d1914587b000475bcca244c70660424b176e98305fdd64d194ddeaa8e9d",
+    }
+)
+
 
 def _source_digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def _frozen_history(root: pathlib.Path) -> bool:
-    """Whether HEAD is a parentless root, which reads the frozen record."""
+    """Whether HEAD's history starts after the generation 7 freeze.
 
-    line = _bounded_git(
-        root, "rev-list", "--parents", "--max-count=1", "HEAD", byte_limit=512
-    ).split()
-    return len(line) == 1
+    True only for a complete history whose first-parent chain ends at a commit
+    with no parent in its own object (no replace ref or graft is honoured) and
+    whose Registry already records generation 7 or later: the new root of the
+    P17 reset and every commit or merge on top of it. The old history, a
+    shallow clone (its boundary only looks parentless) or a cut chain walks
+    history instead and fails closed there.
+    """
+
+    if (
+        _bounded_git(
+            root, "rev-parse", "--is-shallow-repository", byte_limit=16
+        ).strip()
+        != b"false"
+    ):
+        return False
+    chain = (
+        _bounded_git(
+            root,
+            "--no-replace-objects",
+            "rev-list",
+            "--first-parent",
+            f"--max-count={MAX_TOTAL_ENTRIES}",
+            "HEAD",
+            byte_limit=MAX_TOTAL_ENTRIES * 65,
+        )
+        .decode("ascii")
+        .split()
+    )
+    if not chain or _RECOVERY_COMMIT.fullmatch(chain[-1]) is None:
+        return False
+    header = (
+        _bounded_git(
+            root,
+            "--no-replace-objects",
+            "cat-file",
+            "commit",
+            chain[-1],
+            byte_limit=65536,
+        )
+        .split(b"\n\n", 1)[0]
+        .splitlines()
+    )
+    if any(line.startswith(b"parent ") for line in header):
+        return False
+    try:
+        common = load_registry_document_at_revision(chain[-1], root=root).get("common")
+    except RegistryError:
+        return False
+    return isinstance(common, Mapping) and _corpus(common, 0) >= _FROZEN_GENERATION
+
+
+def _receipt_digest(
+    path: pathlib.PurePosixPath, receipt: _LifecycleReconciliation
+) -> str:
+    return _source_digest(
+        json.dumps([path.as_posix(), *map(str, dataclasses.astuple(receipt))])
+    )
 
 
 def _frozen_source_registry(registry: DocumentRegistry) -> DocumentRegistry:
@@ -5956,9 +6019,10 @@ def _lifecycle_event_reconciliations(
     previous_tasks = {task.path: task for package in previous for task in package.tasks}
     reconciled: set[tuple[str, str, str, str]] = set()
     canonical_events: set[tuple[str, str, str, str]] = set()
-    # A parentless root cannot reach the commits a receipt names. The rows it
-    # carries unchanged from the base were proven when they were added; a new
-    # row still needs its history and fails closed there.
+    # A history that starts after the freeze cannot reach the commits a
+    # receipt names. A row it carries unchanged from the base and that the
+    # frozen record names was proven before the freeze; any other row still
+    # needs its history and fails closed there.
     frozen = _frozen_history(root)
     for package in current:
         for task in package.tasks:
@@ -5986,7 +6050,11 @@ def _lifecycle_event_reconciliations(
                 target, carrier = _validate_current_reconciliation(
                     package, task, receipt, registry
                 )
-                if not (frozen and receipt in previous_rows):
+                if not (
+                    frozen
+                    and receipt in previous_rows
+                    and _receipt_digest(task.path, receipt) in _FROZEN_RECEIPTS
+                ):
                     _validate_reconciliation_history(
                         root, receipt, target, task, carrier, registry
                     )

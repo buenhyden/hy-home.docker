@@ -334,6 +334,19 @@ class DeclaredHistoricalLinkTests(unittest.TestCase):
         )
         self.assertIn("parentless root", findings[0].message)
 
+    def test_a_graft_does_not_make_a_row_look_reset(self):
+        # A replace graft hides the capture commit's parent; the finding still
+        # names no parentless root, because the commit object has a parent.
+        self.git("commit", "-q", "--allow-empty", "-m", "before")
+        self.capture(target=False)
+        self.git("replace", "--graft", "main")
+        findings = self.findings()
+        self.assertEqual(
+            ["historical-evidence-target-missing"],
+            [item.code for item in findings],
+        )
+        self.assertNotIn("parentless root", findings[0].message)
+
     def test_missing_historical_anchor_is_not_resolved(self):
         self.capture(fragment="absent")
         self.assertIn(
