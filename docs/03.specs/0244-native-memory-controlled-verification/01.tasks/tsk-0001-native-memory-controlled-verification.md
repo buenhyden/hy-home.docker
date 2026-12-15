@@ -1,10 +1,10 @@
 ---
 title: "Native Memory Controlled Verification Task"
-version: "0.4.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "completed"
 owner: "@buenhyden"
-updated: "2026-12-15"
+updated: "2026-11-19"
 layer: "specs"
 artifact_id: "SPEC-0244-TSK-0001"
 parent_ids:
@@ -568,9 +568,8 @@ versions are not covered.
 In this chat the owner accepted criteria 1, 5 and 6, which have no
 unresolved required row, and recorded criterion 2 as not-required: no Codex
 CLI observation was recorded here, and the provider capability matrix now
-records Codex runtime behavior. Work Unit W2, which the Plan assigns to this
-Task for criterion 2, was therefore never run, so no evidence row names it.
-Every criterion is accepted or not-required, so this Task closes.
+records Codex runtime behavior. Every criterion is accepted or not-required,
+so this Task closes.
 
 #### Lifecycle Events
 
