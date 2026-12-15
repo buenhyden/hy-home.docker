@@ -1,6 +1,6 @@
 ---
 title: "A10 Forecast and Observability Task for Package 6.1.0"
-version: "0.2.1"
+version: "0.3.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -130,6 +130,7 @@ The security review of `327215ef1`..`d478571e1` found three issues, fixed in pla
 | E15 | AC-0079 | W78 | automated | Review fix | unittest, repository `.venv`; ruff; manifest; governance contract; metadata; markdownlint | the E05-E08 commands again | 0 | PASS | 1310 tests OK (1 skipped) under the `.venv`; ruff clean; manifest and contract 0 failures; metadata and markdownlint 0 violations | true | - |
 | E16 | AC-0079 | W78 | automated | Synthetic native report with list and dict provider names | unittest | `unittest tests.validation.test_observe` | 1 | FAIL | Before the fix: `TypeError: unhashable type: 'list'` aborted the report | true | - |
 | E17 | AC-0079 | W78 | automated | Same, after the fix | unittest | `unittest tests.validation.test_observe` | 0 | PASS | A non-string provider name is `unrecognised`; the native branch no longer overwrites the run name used in failure messages; session analysis, forecast and dispatch modules also OK | true | E16 |
+| E18 | AC-0079 | W78 | observation | Owner subscription session (approved 2026-12-15), disposable worktree from main `0335a5bcd` | Antigravity CLI 1.5.30 `agy -p --output-format stream-json --print-timeout 240s`, default mode | native dispatch under `provider=antigravity` and its report | - | NOT_RUN | Not attempted: the account quota was spent by the TSK-0065 and TSK-0066 observations; later prompts were refused with `RESOURCE_EXHAUSTED (code 429): Individual quota reached` at 2026-12-15T11:20:34Z (`agy usage`: Gemini and Claude/GPT weekly limits 0%, resets 2026-12-18T09:56:55Z and 2026-12-20T07:54:22Z). No plan, claim or run record was written | true | - |
 
 ##### Resolution Links
 
@@ -141,11 +142,11 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0079 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17 | #remaining-conditions | - | @buenhyden | - |
+| AC-0079 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Antigravity native parent/child observation (E11) and hosted PR checks (E12).
+- Antigravity native parent/child observation (E11; the 2026-12-15 attempt E18 was blocked by the account quota) and hosted PR checks (E12).
 - A real forecast-to-outcome comparison sample from a recorded task; P17 cold start of the live stores stays with A12/P17.
 - Owner acceptance.
 

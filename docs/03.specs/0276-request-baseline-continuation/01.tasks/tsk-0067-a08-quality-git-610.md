@@ -1,6 +1,6 @@
 ---
 title: "A08 Quality and Git Task for Package 6.1.0"
-version: "0.2.1"
+version: "0.3.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -113,6 +113,8 @@ An independent and a security review of `23b156e04` found the route could skip r
 | E11 | AC-0077 | W76 | observation | PR #1694 final head `2e7484112` | GitHub Actions | hosted `candidate-routing`, `candidate-core`, `candidate-documents`, `candidate-quality` | 0 | PASS | All required checks passed; merged as `9303ced61` | true | - |
 | E12 | AC-0077 | W76 | automated | Commit `23b156e04` with the review counterexample tests | unittest | `-k image_pin tests.validation.test_ci_gate_plan` | 1 | FAIL | RED: 9 failures; manifest-only, digest removal, `:latest`, floating tag, re-indent, cross-hunk move and `$` cases narrowed, and the pin leaf lacked `test_workflow_version_bundle` | true | - |
 | E13 | AC-0077 | W76 | automated | Review fix on `feat/a08-quality-git` | unittest, adapter, replay | the E04/E05 suites, `run-unittest test_workflow_version_bundle`, PR1528 and ledger-only replays | 0 | PASS | GREEN: see the review fix; replay 182 to 19 modules, ledger-only stays broad | true | - |
+| E14 | AC-0077 | W76 | automated | `main` `586cc375d` (worktree `docs/evidence-cleanup`), 2026-12-15: the five tests `23b156e04` added (`CiGateRunnerContractTests.test_local_lineage_separates_first_states_from_errors`, `test_image_pin_change_requires_image_lines_and_closed_consumers`, `test_image_pin_route_keeps_pin_checks_and_drops_unrelated_bundles`, `test_full_profile_reaches_each_unittest_module_once`; `PublicSuiteRegistryTests.test_image_pin_route_only_omits_optional_leaf_bundles`); resolves E03 | unittest, repository `.venv` Python 3.12.3 | new lineage, pin and route tests on a main clone | 0 | PASS | GREEN: 5 tests OK on main with the A08 code merged (`9303ced61`) | true | E03 |
+| E15 | AC-0077 | W76 | automated | `main` `586cc375d` (worktree `docs/evidence-cleanup`), 2026-12-15, with the review fix merged (`9303ced61`); resolves E12 | unittest, repository `.venv` Python 3.12.3 | `-k image_pin tests.validation.test_ci_gate_plan` | 0 | PASS | GREEN: 2 tests OK (the counterexamples run as subtests of `test_image_pin_change_requires_image_lines_and_closed_consumers`) | true | E12 |
 
 ##### Resolution Links
 
@@ -124,7 +126,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0077 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13 | #remaining-conditions | - | @buenhyden | - |
+| AC-0077 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15  | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 

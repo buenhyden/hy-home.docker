@@ -1,6 +1,6 @@
 ---
 title: "A07 Skills Task for Package 6.1.0"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -102,6 +102,7 @@ Contract gap: a skill could name a repository script (`scripts/...`) that does n
 ##### Blockers and Decisions
 
 - Native Antigravity discovery, one correct selection and one near-miss non-selection are `NOT_RUN`: they need the owner's Antigravity session (E09).
+- Antigravity skill list (E11, 2026-12-15) observed; the selection and near-miss rows (E12) were blocked by the account quota, so E09 stays open. The list also loaded `~/.agents/skills/`, plugin skills under `~/.gemini/config/plugins/` and built-in skills under `~/.gemini/antigravity-cli/builtin/skills/`, folders the adapter's Skills control does not name.
 - Codex native discovery is deferred while its subscription is ended (E10).
 - The lasting evaluations are the two tests in `AgentGovernanceStructuralBoundaryTests` and the `AGC-SKILL-REFERENCE-MISSING` contract rule; `.agents/evaluations/` gained no file because evidence there needs a registered Stage 99 profile, which is outside this change.
 - The description-only selection run (E08) used one native Claude child of this session; it proves routing by description text only, not provider auto-selection.
@@ -124,6 +125,8 @@ Contract gap: a skill could name a repository script (`scripts/...`) that does n
 | E08 | AC-0076 | W75 | observation | The 24 descriptions only | one native Claude child of this session | nine requests: normal, near miss and Wiki refusal | 0 | PASS | R1 execution-plan-agent, R2 task-breakdown-agent, R3 knowledge-map-agent, R4 NONE, R5 NONE, R6 docker-compose-patterns, R7 NONE, R8 workspace-audit-revalidation, R9 NONE; all as expected | false | - |
 | E09 | AC-0076 | W75 | observation | Owner subscription session | Antigravity | skill list with path and SHA-256, one selection, one near-miss non-selection | - | NOT_RUN | Needs the owner's Antigravity session; procedure in the adapter | true | - |
 | E10 | AC-0076 | W75 | observation | Codex session | Codex | `.agents/skills` discovery of the changed skills | - | NOT_RUN | Deferred while the Codex subscription is ended | true | - |
+| E11 | AC-0076 | W75 | observation | Owner subscription session (approved 2026-12-15), disposable worktree from main `0335a5bcd`, 2026-12-15T11:19:27Z | Antigravity CLI 1.5.30 `agy -p --output-format stream-json --print-timeout 240s`, default mode | skill list with path and SHA-256 | 0 | PASS | 58 skills reported by the model, no tool call: all 24 canonical names resolve to `.agents/skills/<skill_id>/SKILL.md` in the worktree and no name repeats; the other 34 come from `~/.agents/skills/` (7), `~/.gemini/config/skills/` (2), `~/.gemini/config/plugins/*/skills/` (19) and `~/.gemini/antigravity-cli/builtin/skills/` (6). SHA-256 of the `sha256sum .agents/skills/*/SKILL.md` list `2223d244bce62b34158583a7ce04dfca48f28b357eb1e24c3d85368c5d553413`; `execution-plan-agent` `d3a44718eece86d42daf9d44adac6cb7c8bf3ded39d0b977d108d4896ee973ce`, `task-breakdown-agent` `e6952f20f368735a52068f485c63d615eba9345cc4d8331dbd4ac3067cc7d16f`; stream SHA-256 `74d0985c0399ec427802f8b25743c9d45146cc4ae1d04b30e4f0ce2c08cf7ad1` | true | - |
+| E12 | AC-0076 | W75 | observation | Same session, 2026-12-15T11:20:34Z-11:20:48Z | Antigravity CLI 1.5.30 `agy -p --output-format stream-json --print-timeout 240s`, default mode | one selection ("plan the approved Spec into exact files and checks"), one near-miss non-selection ("split this Plan into Task records") | - | NOT_RUN | Both prompts exited 3 before any model turn with `RESOURCE_EXHAUSTED (code 429): Individual quota reached` at 2026-12-15T11:20:34Z (`agy usage`: Gemini and Claude/GPT weekly limits 0%, resets 2026-12-18T09:56:55Z and 2026-12-20T07:54:22Z); no selection was observed | true | - |
 
 ##### Resolution Links
 
@@ -135,7 +138,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0076 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10 | #remaining-conditions | - | @buenhyden | - |
+| AC-0076 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
