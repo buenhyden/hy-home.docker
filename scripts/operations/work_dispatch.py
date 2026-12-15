@@ -103,11 +103,13 @@ class Leases:
 
     def _connect(self) -> sqlite3.Connection:
         # The read-only purpose and ownership gate runs before any DDL or write.
+        admission = memory_layout.runtime_admission(self.path)
         connection = store_identity.open_store(
             self.path,
             "dispatch-lease",
             timeout=5.0,
-            generation=memory_layout.runtime_generation(self.path),
+            generation=None if admission is None else admission[1],
+            admission=admission,
         )
         connection.execute(
             "CREATE TABLE IF NOT EXISTS leases (resource TEXT PRIMARY KEY,"

@@ -294,16 +294,16 @@ def store_generation(root: Path, generation: int | None) -> int | None:
     return generation if is_canonical(root) else None
 
 
-def runtime_generation(store: Path) -> int | None:
-    """The canonical generation for a runtime store found below its root.
+def runtime_admission(store: Path) -> tuple[Path, int] | None:
+    """(root, generation) of the canonical identity above a runtime store.
 
     ponytail: for a caller that holds no admission of its own (the dispatch
-    lease store); it is the current generation when the store is created.
+    lease store); it is the current generation when the store is opened.
     """
     for parent in list(Path(store).parents)[:3]:
         if _identity_file(parent) is not None:
             identity = find_identity(parent)
-            return identity["generation"] if canonical(identity) else None
+            return (parent, identity["generation"]) if canonical(identity) else None
     return None
 
 
@@ -328,7 +328,10 @@ class Admitted(sqlite3.Connection):
             return
         words = sql.lstrip().split(None, 1)
         verb = words[0].upper() if words else ""
-        if verb in ("COMMIT", "END") or (verb in _WRITES and not self.in_transaction):
+        # Unsure: a comment can hide a COMMIT and a CTE can end in a write.
+        unsure = verb.startswith(("--", "/*"))
+        write = verb in _WRITES or verb == "WITH"
+        if verb in ("COMMIT", "END") or unsure or (write and not self.in_transaction):
             try:
                 _authorize(self.admission[0], "write", self.admission[1])
             except LayoutError:
