@@ -1,6 +1,6 @@
 ---
 title: "A04 Memory and Sessions Task for Package 6.1.0"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -96,13 +96,15 @@ None.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted the criterion below in chat on 2026-12-15 ("b5 수용").
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0072 | accept | pending | E01,E02,E03,E04 | #remaining-conditions | - | @buenhyden | - |
+| AC-0072 | accept | accepted | E01,E02,E03,E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Owner acceptance, including review of the ENVIRONMENT-CONSTRAINTS-R76, R82 and R83 change.
+- Owner acceptance, including review of the ENVIRONMENT-CONSTRAINTS-R76, R82 and R83 change: given on 2026-12-15 ("b5 수용"); that acceptance is the owner's review and decision on the R76, R82 and R83 change.
 - A04A binds the state control and the common identity to the real stores and migrates the layout.
 - Antigravity task binding and provider fields on memory records; native capture observation in A06/A13.
 

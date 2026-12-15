@@ -1,6 +1,6 @@
 ---
 title: "A03 Native Providers Task for Package 6.1.0"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -101,9 +101,11 @@ None.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted the criterion below in chat on 2026-12-15 ("b5 수용").
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0071 | accept | pending | E01,E02,E03,E04 | #remaining-conditions | - | @buenhyden | - |
+| AC-0071 | accept | accepted | E01,E02,E03,E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -142,7 +144,7 @@ no observed request and the brief guard denies every covered edit (fail-closed) 
 transcript-cursor-bound request observation exists.
 
 - Request observation for Antigravity (A04/A06); Antigravity `ask_question` counting once its payload is observed; logging observed free-text questions through session capture (A04).
-- Owner acceptance.
+- Owner acceptance: given on 2026-12-15 ("b5 수용"). The owner-run Antigravity procedure above is not an evidence row of this Task; it stays open as a follow-up, with the native rows recorded in TSK-0064 to TSK-0066 and TSK-0069, and does not hold AC-0071.
 
 #### Handoff
 
