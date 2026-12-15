@@ -1,6 +1,6 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.15.0"
+version: "0.16.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-14"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0042"
 parent_ids:
@@ -350,6 +350,15 @@ The n8n security update of 2026-12-10 (n8n community forum, signed by the n8n Se
 - Apply: runbook RUN-0053 "판본 갱신 drain과 재개" steps 1–7 after the merge, with the n8n `pg_dump` and pgBackRest full backup first; rollback restores that dump with the 3.4.4 image.
 - Not verified: per-advisory affected ranges on the GitHub advisory pages (not readable from this session), the bundled `n8n-workflow` inside the image (checked by the Dockerfile assertion at build), and the version running on HOME.
 
+###### n8n sandbox service 1.18.1 alignment (2026-12-15)
+
+The owner instructed on 2026-12-15 that n8n-related services follow the n8n update. n8n 3.5.6 (tag `n8n@3.5.6`, commit `e0804bab`) uses `@n8n/sandbox-client` 1.4.0 and names no sandbox service version; upstream `docs/RELEASE.md` supports the API, runner and sandbox images only at one shared version, with no compatibility matrix.
+
+- Target: `service/v1.18.1` (2026-12-07T09:38:56Z), the newest final release past the 7-day age. API index `sha256:153d8785…9e1e` (certs and API services), runner-dind `sha256:de9d77c3…d08f`, sandbox `sha256:c8d26dc6…64be` (`SANDBOX_RUNNER_DOCKER_SANDBOX_IMAGE`). `service/v1.19.0` (2026-12-11T12:27:36Z) waits until 2026-12-18T12:27:36Z.
+- Upstream changes since 1.17.0: `SANDBOX_RUNNER_CODE_SANDBOXES_ENABLED` became `SANDBOX_RUNNER_SANDBOX_KINDS` (default `general`; neither is set here); the API requires `SANDBOX_API_RUNNER_API_KEY` at startup (already exported from its secret file); the API image user is pinned to `100:101`, the ids it already used. Ports, mTLS files, `bootstrap-mtls.sh` options and `/healthz` are unchanged.
+- Runners `3.5.6` and OpsflowSmtp `n8n-workflow` 3.5.3 already match n8n 3.5.6 (n8n 3.5.6 ships `n8n-workflow` 3.5.3; 3.5.6 does not exist), so they stay.
+- Apply: after the merge, pull and recreate `n8n-sandbox-certs`, `n8n-sandbox-api` and `n8n-sandbox-runner-1` (profile `n8n-sandbox`); the runner's inner dockerd pulls the 1.18.1 sandbox image on start. Not verified: signatures, SBOM, scan and the sandbox on HOME.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -422,6 +431,8 @@ The n8n security update of 2026-12-10 (n8n community forum, signed by the n8n Se
 | E46 | AC-0046 | W45 | observation | n8n community forum security update of 2026-12-10; `git ls-remote` of `n8n-io/n8n` tags; Docker Hub registry, 2026-12-14 | git, registry API | Tag and index digest lookups for `n8nio/n8n:3.5.6` and `n8nio/runners:3.5.6` | 0 | PASS | Eight advisories (two high), fixed stable 3.5.6; tag `n8n@3.5.6` at `e0804bab` (2026-12-10); index digests `9a233a6b…` and `258b1716…`, pushed 2026-12-10T08:06:13Z. GitHub advisory pages returned 403 to this session, so per-advisory ranges are not read | true | - |
 | E47 | AC-0046 | W45 | automated | Branch `fix/n8n-3.5.6-security` | Python 3.13 | `python -m scripts.lib.supply_chain.release_age_gate --candidate <n8n and runners 3.5.6>` | 1 | PASS | WAIT as expected (exit 1): `eligible_after` 2026-12-17T08:06:13Z, `soak_not_elapsed`; no R61 exception record | true | - |
 | E48 | AC-0046 | W45 | automated | Same branch | Node 22, Python 3.13 unittest, shell | OpsflowSmtp `npm ci --ignore-scripts && npm test`; `sync-update-ledger.sh --write`; `sync-tech-stack-versions.sh --check`; supply-chain, n8n validation, runner and bundle unittest modules; `validate-docker-compose.sh`; `check-all-hardening.sh`; `check-supply-chain-policy.py --check`; `check-interface-policy.py`; `check-operations-catalog.py` | 0 | PASS | OpsflowSmtp 38/38 on `n8n-workflow` 3.5.3; 459 unittest tests OK (37 skipped); every check exit 0. No image build, integration import, signature, scan or HOME apply | true | - |
+| E49 | AC-0046 | W45 | automated | `n8n-io/n8n-sandbox-service` GitHub releases and advisories, `n8n-io/n8n` tag `n8n@3.5.6`, Docker Hub tag API and `docker buildx imagetools inspect`, 2026-12-15 | gh, registry API, Python 3.13 | `python3 -m scripts.lib.supply_chain.release_age_gate --candidate <api, runner-dind, sandbox at 1.18.0, 1.18.1, 1.19.0>` at 2026-12-15T13:08Z | 0 | PASS | 1.18.0 and 1.18.1 PASS (`eligible_after` 2026-12-11T08:17:34Z and 2026-12-14T09:38:56Z); 1.19.0 WAIT (exit 1, 2026-12-18T12:27:36Z) and is not selected; no published sandbox advisory | true | - |
+| E50 | AC-0046 | W45 | automated | Branch `chore/n8n-sandbox-1.18.1` | Python 3.13 unittest, shell | `sync-tech-stack-versions.sh --write` and `--check`; `sync-update-ledger.sh --write`; `python3 -m unittest discover -s tests/lib/supply_chain -t .`; `tests.validation.test_service_runtime_compatibility`; `validate-docker-compose.sh`; `check-all-hardening.sh 07-workflow`; `check-supply-chain-policy.py --check` | 0 | PASS | 152 and 27 tests OK; every check exit 0. No image pull, signature, scan or HOME apply | true | - |
 
 ##### Resolution Links
 
