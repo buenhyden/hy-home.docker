@@ -40,3 +40,14 @@ targetRules = ['''generic-api-key''']
 regexTarget = "secret"
 paths = ['''^infra/03\-security/openbao/build/build\-inputs\.json$''']
 regexes = ['''^207e4696d3c05f7cb05966aee557307151f1f00217af4143c1bcaf33b8df733f$''']
+
+# A published GitHub Security Advisory identifier is public, not a key; the
+# generic rule matched GHSA-wmc2-39vm-5q69 next to the word "credential" in
+# the n8n 3.5.6 upgrade record.
+[[allowlists]]
+description = "Public GitHub Security Advisory ID in the n8n 3.5.6 upgrade record"
+condition = "AND"
+targetRules = ['''generic-api-key''']
+regexTarget = "secret"
+paths = ['''^docs/03\.specs/0276-request-baseline-continuation/01\.tasks/tsk-0042-d-upgrade\.md$''']
+regexes = ['''^GHSA-wmc2-39vm-5q69$''']
