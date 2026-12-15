@@ -15,10 +15,11 @@ RUN apk add --no-cache \
 # Latest stable Current builder; exact-image compatibility is separately verified.
 FROM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS opsflow-builder
 WORKDIR /build/opsflow
-COPY ./workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/package.json ./workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/package-lock.json ./
-RUN npm ci --ignore-scripts --no-audit --no-fund --bin-links=false
-COPY ./workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/*.ts ./workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/tsconfig.json ./
-RUN node node_modules/typescript/bin/tsc -p tsconfig.json && \
+COPY ./workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/package.json ./workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/package-lock.json ./workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/*.ts ./workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/tsconfig.json ./
+# One layer on purpose: pruning a node_modules tree written by an earlier layer
+# forces an overlayfs copy-up that stalled BuildKit for 30-50 min on this host.
+RUN npm ci --ignore-scripts --no-audit --no-fund --bin-links=false && \
+  node node_modules/typescript/bin/tsc -p tsconfig.json && \
   npm prune --omit=dev --ignore-scripts --no-audit --no-fund --bin-links=false && \
   mkdir -p /artifact/opsflow && \
   cp package.json /artifact/opsflow/ && \

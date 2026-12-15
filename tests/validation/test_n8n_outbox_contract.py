@@ -292,6 +292,12 @@ class OutboxImageBridgeTests(unittest.TestCase):
                 "node node_modules/typescript/bin/tsc -p tsconfig.json", source
             )
             self.assertIn("npm prune --omit=dev --ignore-scripts", source)
+            self.assertRegex(
+                source,
+                r"RUN npm ci [^\n]*&& \\\n\s*node node_modules/typescript/bin/tsc "
+                r"[^\n]*&& \\\n\s*npm prune ",
+                "npm ci, tsc and npm prune must share one layer (overlayfs copy-up stall)",
+            )
             self.assertIn(
                 "COPY --from=opsflow-builder /artifact/opsflow /opt/hyhome/n8n-custom/opsflow",
                 source,
