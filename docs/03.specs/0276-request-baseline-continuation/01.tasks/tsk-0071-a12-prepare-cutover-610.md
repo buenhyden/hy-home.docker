@@ -1,6 +1,6 @@
 ---
 title: "A12 Prepare Cutover Task for Package 6.1.0"
-version: "0.10.0"
+version: "0.11.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -282,6 +282,25 @@ The live-copy rehearsal (E53) copied `.workspace-memory` with the SQLite backup 
 
 A second rotation (N+1 -> N+2) is tested. The RED and GREEN outputs of E56/E57 were lost when the scratchpad was cleaned after the volume filled; the counts were recorded before that. The round-2 live-copy rehearsal ran on main `0335a5bcd` (E63, resolving E60): `rollback` restored every store byte for byte and left the identity `fenced` at generation 1 under the rotation owner, and `rotate-resume --generation 1` reopened it `active` with `check_store` clean for all six stores. `verify-only` failed on the copy for the relocation reason E53 run 1 found, and no row was rebound, so the activate path to generation 2 and the `BUSY` refusal were not rehearsed on this copy.
 
+###### E06 re-run on a fresh renumbered clone (2026-12-16)
+
+The B8 helpers and clones were gone, so the steps were rebuilt from `plan.json` `renumbering` alone, in a disposable `git clone --no-hardlinks` of this repository under the session scratchpad (`…/scratchpad/e06/e06main`), never pushed. Base: `origin/main` `c23350e38`; candidate commit `4b550421d`, tree `3bb50d00c`. The same steps on `209957b60` gave the same tree. Steps, in order:
+
+1. **Registry rebase:** drop the 27 retired REQ child spaces, then rebase the identity spaces to `registry_rebase_preview`. `operations-subject` and `incident` keep their live numbering, as in B8. `research` keeps `high_water` 97 and reserves 1-97, the plan's default.
+2. **Stage 03 and Stage 90:** retire the 15 Stage 03 packages and reduce Stage 90 to its READMEs (20 folders). 54 links into them in kept files become plain text. All 66 `pending_disposition` rows are settled; the one whose source is kept (`docs/90.references/01.research/README.md` to the decisions README) becomes plain text too.
+3. **Renumbering:** apply the 66 paths and 64 ids of the map:
+   - 916 link targets resolved to a renamed file;
+   - 460 full-path mentions and 1 escaped pattern (the hookify `sdlc` pattern);
+   - 936 id mentions, with the `(?<![A-Za-z0-9-])` guard.
+4. **Profile hand-over:**
+   - `pre_p17_exceptions` and `pre_p17_profiles` are emptied, and renamed paths leave the legacy profiles.
+   - `governance-sdlc` keeps `.agents/governance/workflows.md`.
+   - `workspace-environment` and `workspace-maintenance` keep only their old paths, which no longer exist, because the workspace-guide template role needs a profile.
+   - The legacy `architecture-description` and `adr` profiles are removed with their bindings. Their parent and relation references move to the `product-*` profiles, and the ADR section writer is dropped.
+5. **B8 steps:** `artifact_id` for the 17 documents, the type hand-over for 76 documents, and the 8 Markdown reference rewrites in infra READMEs.
+
+Not applied: the frontmatter key hand-over, the JSON `evidence_ref` summaries, the `spec_packages.py` table deletion and the test rewrites. None of them is a Markdown link source. Scripts: `…/scratchpad/e06/{apply,handover,finish}.py` and `build.sh`. They were deleted with the clone after the run.
+
 #### Verification Evidence
 
 ##### Results
@@ -356,6 +375,9 @@ A second rotation (N+1 -> N+2) is tested. The RED and GREEN outputs of E56/E57 w
 | E66 | AC-0081 | W80 | observation | PR #1699 final head `9a0c0cc49` (branch `feat/a12-root-independence`, phase 2), merged as `7e788275a`; resolves E33 | GitHub Actions | hosted candidate checks | 0 | PASS | `gh pr checks 1699`: 10 passed, 0 failed, `main-security` skipped; every check run on `9a0c0cc49` completed 03:11-03:41:40Z, before the merge at 03:41:56Z | true | E33 |
 | E67 | AC-0081 | W80 | observation | PR #1703 final head `c7bbf8057` (branch `feat/canonical-rotation`), merged as `138de3249`; the round-1 commits `3d3599f2e`, `8d41ea4db` and `b48775771` are ancestors of that head; resolves E55 | GitHub Actions | hosted candidate checks | 0 | PASS | Same hosted run as E64: `gh pr checks 1703` 10 passed, 0 failed, `main-security` skipped, every check run on `c7bbf8057` completed before the merge at 05:27:31Z. Round 1 had no PR of its own; this head carries it | true | E55 |
 | E68 | AC-0081 | W80 | observation | PR #1700 final head `2d2e41a43` (branch `fix/stale-generation-code`, phase 3), merged as `786e7e4d7` | GitHub Actions | hosted candidate checks | 0 | PASS | `gh pr checks 1700`: 11 passed, 0 failed; `main-security` and `issue-greeting` skipped; every check run on `2d2e41a43` completed 03:46-03:50:00Z, before the merge at 03:50:33Z | false | - |
+| E69 | AC-0081 | W80 | automated | Renumbered clone, rebuilt fresh for E06: `git clone --no-hardlinks` of this repository at `origin/main` `c23350e38`, renumbered as described above. Candidate `4b550421d` (tree `3bb50d00c`) includes the Stage 03 retirement that E06 said must run first. Resolves E06 | `check-document-links.py --mode all` (.venv Python) | baseline, then after map, Registry rebase and profile hand-over | 0 | PASS | Baseline on `c23350e38`: 1124 documents, 9837 links, 0 failures, 67 pending (`PENDING_DISPOSITION`). Candidate `4b550421d`: 791 documents, 7076 links, 0 failures, 0 warnings, `PASS: document link mode all`. Clone `/tmp/claude-1000/-home-hyunyoun-data-hy-home-docker/56c99b16-069a-4a2f-ae44-7f8cc3db97d1/scratchpad/e06/e06main`, deleted after the run | true | E06 |
+| E70 | AC-0081 | W80 | automated | Same candidate `4b550421d` as E69 | `check-document-links.py --mode direction` (.venv Python) | baseline, then after map, Registry rebase and profile hand-over | 0 | PASS | Baseline on `c23350e38`: 0 failures, 67 pending. Candidate: 791 documents, 7076 links, 0 failures, `PASS: document link mode direction` | false | - |
+| E71 | AC-0081 | W80 | automated | Changed documents | metadata, links, markdownlint (.venv Python) | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment`; `markdownlint-cli2` | 0 | PASS | recorded at commit | true | - |
 
 ##### Resolution Links
 
@@ -367,7 +389,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0081 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40,E41,E42,E43,E44,E45,E46,E47,E48,E49,E50,E51,E52,E53,E54,E55,E56,E57,E58,E59,E60,E61,E62,E63,E64,E65,E66,E67,E68  | #remaining-conditions | - | @buenhyden | - |
+| AC-0081 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40,E41,E42,E43,E44,E45,E46,E47,E48,E49,E50,E51,E52,E53,E54,E55,E56,E57,E58,E59,E60,E61,E62,E63,E64,E65,E66,E67,E68,E69,E70,E71 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -375,8 +397,8 @@ None.
 - **Before the freeze:** owner decisions on the perf branches, `refs/recovery/…/0206-storybook-sharing`, Release `0.0.1` and the open PRs. 2026-12-16: settled. #1683, #1684, #1685, #1594 and #1606 are merged; the `0206-storybook-sharing` recovery ref is deleted; Release `0.0.1` is deleted and tag `0.0.1` kept (TSK-0072 B3, B4).
 - **Blocker:** TSK-0070 E07 (owner R2 run): resolved by TSK-0070 E14 on 2026-12-15.
 - **Hosted checks:** E11, E33 and E55 are resolved by E65, E66 and E67 (PRs #1698, #1699 and #1703); phase 3 (#1700) is E68.
-- **E06 (open, required):** the renumbering link check ran on the rehearsal clone, which is gone. It recorded a planned measurement of the pre-retirement state (its 41 failures were expected until Stage 03 retirement runs first), like E30, which is `false`; it was written `true`, and the row keeps its own text. The B8 round-2 candidate shows 0 link failures in [TSK-0072](tsk-0072-a13-accept-610.md) E21 and E22, but another Task's row cannot resolve it and rebuilding the rehearsal is not justified, so E06 needs an owner decision at B5 acceptance (accept it as superseded by TSK-0072 E21/E22, or re-run the check). 2026-12-16: TSK-0072 E32 ran `--mode all` with 0 failures on the B8 round-3 candidate `d9d80713d` and its root `c8d76fe`, but `git cat-file -t` reports neither object in this repository and the disposable clone folder `~/.cache/hy-home-a12-rehearsal/` no longer exists, so the check cannot be re-run on that candidate here. A row of this Task that cites TSK-0072 E32 without running would be another Task's result, not a re-run, and the SDLC lets only a later PASS row in this Task with E06's Method, Command and Work Unit resolve E06. E06 stays open; the only rule-compatible route left is a fresh renumbered rehearsal clone on which that command runs and is recorded here. Owner: `@buenhyden`.
-- **Owner acceptance:** the owner accepted on 2026-12-15 ("b5 수용") subject to TSK-0071 E06 (required FAIL, unresolved); recorded as pending because an accepted criterion requires PASS evidence and no unresolved required observation (SDLC). Only a later PASS row in this Task with E06's Method, Command and Work Unit resolves it.
+- **E06 (resolved by E69):** 2026-12-16: a fresh renumbered rehearsal clone of `origin/main` `c23350e38` ran E06's Method, Command and Work Unit with 0 failures (E69); `--mode direction` also passes (E70, optional). Earlier record, kept as written: the renumbering link check ran on the rehearsal clone, which is gone. It recorded a planned measurement of the pre-retirement state (its 41 failures were expected until Stage 03 retirement runs first), like E30, which is `false`; it was written `true`, and the row keeps its own text. The B8 round-2 candidate shows 0 link failures in [TSK-0072](tsk-0072-a13-accept-610.md) E21 and E22, but another Task's row cannot resolve it and rebuilding the rehearsal is not justified, so E06 needs an owner decision at B5 acceptance (accept it as superseded by TSK-0072 E21/E22, or re-run the check). 2026-12-16: TSK-0072 E32 ran `--mode all` with 0 failures on the B8 round-3 candidate `d9d80713d` and its root `c8d76fe`, but `git cat-file -t` reports neither object in this repository and the disposable clone folder `~/.cache/hy-home-a12-rehearsal/` no longer exists, so the check cannot be re-run on that candidate here. A row of this Task that cites TSK-0072 E32 without running would be another Task's result, not a re-run, and the SDLC lets only a later PASS row in this Task with E06's Method, Command and Work Unit resolve E06. E06 stays open; the only rule-compatible route left is a fresh renumbered rehearsal clone on which that command runs and is recorded here. Owner: `@buenhyden`.
+- **Owner acceptance:** the owner accepted on 2026-12-15 ("b5 수용") subject to TSK-0071 E06 (required FAIL, unresolved); recorded as pending because an accepted criterion requires PASS evidence and no unresolved required observation (SDLC). Only a later PASS row in this Task with E06's Method, Command and Work Unit resolves it. 2026-12-16: E69 is that row, so no required observation of AC-0081 is unresolved; the criterion stays `pending` until the owner records the acceptance decision here.
 - **A13 review remediation:** round 2 (PR #1703 review) is fixed too (E56-E58, E61); H1, M1, M2, L2, L3 and L4 are fixed on `feat/canonical-rotation`; the rotation is rehearsed on a copy only (E53, E63), never on the live store. The round-1 rehearsal copy stays until the owner approves its deletion; the round-2 copy was deleted after E63.
 - **P17 note:** a check-changed run against a stale `origin/main` now selects the whole tree and fails on `invalid-initial-status` (E30), so after the reset push `origin/main` must be fetched before a local changed run; the initial push itself runs `check-active`.
 
@@ -388,7 +410,7 @@ GitHub governance 4.2 and R133 hold the two corrections from the rehearsal. The 
 
 ##### Next Owner
 
-The parent scopes item 8 with a brief that names `store_state.py`. Then `docker/A13-ACCEPT` reviews this plan and the rehearsal. AC-0081 stays pending until a PASS row here resolves E06 (Remaining Conditions); owner `@buenhyden`. Existing pending criteria AC-0077 to AC-0080 stay apart from AC-0081.
+The parent scopes item 8 with a brief that names `store_state.py`. Then `docker/A13-ACCEPT` reviews this plan and the rehearsal. E06 is resolved by E69 (2026-12-16); `@buenhyden` records the AC-0081 acceptance decision here (Remaining Conditions). Existing pending criteria AC-0077 to AC-0080 stay apart from AC-0081.
 
 ## 적용과 확인
 
