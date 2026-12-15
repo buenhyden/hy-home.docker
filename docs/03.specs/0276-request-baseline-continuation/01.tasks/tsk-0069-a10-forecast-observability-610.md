@@ -1,6 +1,6 @@
 ---
 title: "A10 Forecast and Observability Task for Package 6.1.0"
-version: "0.2.0"
+version: "0.2.1"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -124,7 +124,7 @@ The security review of `327215ef1`..`d478571e1` found three issues, fixed in pla
 | E09 | AC-0079 | W78 | observation | Live canonical stores, generation 1 | read-only CLI | `task_forecast.py score`; `observe.py report`; `session_analysis.py status`, with a listing of store names, sizes, modes and mtimes before and after | 0 | PASS | listing unchanged; score 7 completed, 0 censored, `insufficient sample`, `cold_start` false, generation 1, phases n 0; report 165 events, forecast `resumed_outcomes` 0, no improvement candidate, report cost 1.48 s | true | - |
 | E10 | AC-0079 | W78 | observation | This task's WBS | `task_forecast.py plan` | `plan wbs.json --concurrency 1` and `--concurrency 3` | 0 | PASS | see the worked example; not recorded in the live store | true | - |
 | E11 | AC-0079 | W78 | observation | Antigravity native parent and child | owner session | native dispatch under `provider=antigravity` and its report | - | NOT_RUN | Owner session; only fixture tests cover the label | true | - |
-| E12 | AC-0079 | W78 | observation | This change's PR | GitHub Actions | hosted candidate selection and aggregate | - | NOT_RUN | Observed only once the PR runs | true | - |
+| E12 | AC-0079 | W78 | observation | PR #1695 final head `9d6e04576` | GitHub Actions | hosted candidate selection and aggregate | 0 | PASS | `candidate-routing`, `candidate-core`, `candidate-documents`, `candidate-quality` passed; merged as `a87918695` | true | - |
 | E13 | AC-0079 | W78 | automated | Review counterexample tests on `d478571e1` | unittest, repository `.venv` | `tests.validation.test_observe`, `tests.validation.test_session_analysis` | 1 | FAIL | RED: 2 errors (`native:<script>` echoed, no `unrecognised` label; `JSONDecodeError` aborted the report) and 1 failure (`missing-skill` had no `pattern_expires_at`) | true | - |
 | E14 | AC-0079 | W78 | automated | Review fix on `feat/a10-forecast-observability` | unittest, repository `.venv` | `tests.validation.test_observe`, `tests.validation.test_session_analysis` | 0 | PASS | GREEN: 72 tests OK | true | E13 |
 | E15 | AC-0079 | W78 | automated | Review fix | unittest, repository `.venv`; ruff; manifest; governance contract; metadata; markdownlint | the E05-E08 commands again | 0 | PASS | 1310 tests OK (1 skipped) under the `.venv`; ruff clean; manifest and contract 0 failures; metadata and markdownlint 0 violations | true | - |

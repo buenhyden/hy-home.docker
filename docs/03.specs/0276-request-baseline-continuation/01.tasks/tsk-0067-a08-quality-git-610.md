@@ -1,6 +1,6 @@
 ---
 title: "A08 Quality and Git Task for Package 6.1.0"
-version: "0.2.0"
+version: "0.2.1"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -110,7 +110,7 @@ An independent and a security review of `23b156e04` found the route could skip r
 | E08 | AC-0077 | W76 | automated | Changed documents | document metadata, markdownlint | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `markdownlint-cli2` | 0 | PASS | 0 violations | true | - |
 | E09 | AC-0077 | W76 | automated | This branch | runner | `run-ci-gate.py --profile changed --explain` | 0 | PASS | broad route: `.github/workflow-contract.yml is not an image pin surface`; base `merge-base e8721e2a1` | true | - |
 | E10 | AC-0077 | W76 | observation | This change's index | installed pre-commit hooks | `git commit` | 0 | PASS | commit `23b156e04`: every hook passed or had no input; 3.34 s wall | false | - |
-| E11 | AC-0077 | W76 | observation | This branch's PR | GitHub Actions | hosted `candidate-core` selection and aggregate | - | NOT_RUN | Observed only once the PR runs | true | - |
+| E11 | AC-0077 | W76 | observation | PR #1694 final head `2e7484112` | GitHub Actions | hosted `candidate-routing`, `candidate-core`, `candidate-documents`, `candidate-quality` | 0 | PASS | All required checks passed; merged as `9303ced61` | true | - |
 | E12 | AC-0077 | W76 | automated | Commit `23b156e04` with the review counterexample tests | unittest | `-k image_pin tests.validation.test_ci_gate_plan` | 1 | FAIL | RED: 9 failures; manifest-only, digest removal, `:latest`, floating tag, re-indent, cross-hunk move and `$` cases narrowed, and the pin leaf lacked `test_workflow_version_bundle` | true | - |
 | E13 | AC-0077 | W76 | automated | Review fix on `feat/a08-quality-git` | unittest, adapter, replay | the E04/E05 suites, `run-unittest test_workflow_version_bundle`, PR1528 and ledger-only replays | 0 | PASS | GREEN: see the review fix; replay 182 to 19 modules, ledger-only stays broad | true | - |
 

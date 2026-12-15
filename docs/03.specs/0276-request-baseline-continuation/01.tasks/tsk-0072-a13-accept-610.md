@@ -1,6 +1,6 @@
 ---
 title: "A13 Accept Task for Package 6.1.0"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -177,7 +177,7 @@ P17_READY is false. Each blocker below names its owner and resume condition:
 - **B4 GitHub Release `0.0.1` (TSK-0071):** the owner records whether the Release is kept or deleted before tag `0.0.1` is deleted. Owner: `@buenhyden`.
 - **B5 Owner acceptance of AC-0067 to AC-0081:** the owner accepts each criterion in its Task. Owner: `@buenhyden`.
 - **B6 Review H1, canonical store-generation rotation (E05 FAIL):** a canonical-rotation tool and procedure is implemented, reviewed and rehearsed on a copy of the live layout. It must do re-ownership under the exclusive lock with a recorded reason, drain, re-stamp every core and runtime store, then `verify_only` and activate. Owner: the agent (implementation).
-- **B7 Claude repository-hook refusal (TSK-0065 E09 `NOT_RUN`):** an in-brief synthetic refused write is recorded. Owner: the agent.
+- **B7 Claude repository-hook refusal:** resolved — TSK-0065 E09 records the repository dispatcher refusing an out-of-brief native subagent `Edit` (PASS).
 - **B8 Section 6 rehearsal items (E04):** a rehearsal after Stage 03 retirement records PASS for each of the four items. Owner: the agent, as an A12 follow-up.
 
 When the candidate moves, update only the affected evidence and judge P17_READY again.
