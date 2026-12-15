@@ -113,8 +113,8 @@ services:
       context: .
       dockerfile: ${N8N_DOCKERFILE:-dev.Dockerfile}
       args:
-        N8N_VERSION: 3.4.4
-    image: hyhome/n8n:3.4.4-local
+        N8N_VERSION: 3.5.6
+    image: hyhome/n8n:3.5.6-local
     container_name: n8n
     hostname: n8n
     group_add:
@@ -198,8 +198,8 @@ services:
       context: .
       dockerfile: ${N8N_DOCKERFILE:-dev.Dockerfile}
       args:
-        N8N_VERSION: 3.4.4
-    image: hyhome/n8n:3.4.4-local
+        N8N_VERSION: 3.5.6
+    image: hyhome/n8n:3.5.6-local
     container_name: n8n-worker
     hostname: n8n-worker
     group_add:
@@ -266,7 +266,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-stateful-low
-    image: n8nio/runners:3.4.4@sha256:0846ef45c5d45fb24d75cc30d501c50b6d4afbbc1acbb29d3c6ae73e091e1981
+    image: n8nio/runners:3.5.6@sha256:258b1716a0df2e9ce59feff8fcfda20e6a8079fad846d5a326883e9b4f602200
     container_name: n8n-task-runner-worker
     hostname: n8n-task-runner-worker
     user: '1000:1000'
