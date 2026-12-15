@@ -1,13 +1,13 @@
 ---
 title: "Antigravity Provider Adapter"
-version: "1.0.0"
+version: "1.2.0"
 type: "governance/provider"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: antigravity provider adapter
   layer: provider
-updated: "2026-12-13"
+updated: "2026-12-15"
 runtime: "antigravity"
 ---
 
@@ -39,8 +39,9 @@ Translate provider-neutral canonical governance into Antigravity native
 syntax. Antigravity is a separate product from Gemini CLI: a Gemini CLI
 setting, event name or `.gemini/` path is never an Antigravity input, and a
 model name that contains "gemini" never names the runtime provider. This file
-sits under `.agents/providers/`, which Antigravity does not discover; it is
-read only through the bootstrap load order.
+sits under `.agents/providers/`, this repository's adapter location, which
+Antigravity does not discover natively; it is read only through the bootstrap
+load order.
 
 #### Loading
 
@@ -62,8 +63,8 @@ place, so there is no skill projection.
   [Provider Registry](../../governance/providers/registry.yaml) and the
   canonical roles. Each is a provider-owned output, never a canonical source;
   re-render, never hand-edit.
-- `.agents/hooks.json` registers only `SessionStart` and `PreToolUse`, both
-  through `scripts/hooks/agent-event-hook.sh` with
+- `.agents/hooks.json` registers `SessionStart`, `PreToolUse`, `PostToolUse`
+  and `Stop`, all through `scripts/hooks/agent-event-hook.sh` with
   `HY_HOME_HOOK_PROVIDER=antigravity`. `scripts/lib/hooks/antigravity_hook.py`
   validates the native payload (`conversationId`, `cwd`, `toolCall.id`,
   `toolCall.name`, `toolCall.args`), maps it to the shared envelope, and turns
@@ -75,9 +76,13 @@ place, so there is no skill projection.
   with a reason when any guard denies or cannot run; otherwise `allow`, which
   defers to the next hook and the native permission policy. The adapter never
   returns `auto_approve` or `permissionOverrides`. `SessionStart` returns the
-  shared intake context as one `injectSteps` system message.
-- `PreInvocation` is not registered. It repeats for each model call, so it is
-  never treated as a new user request. Until a request observation bound to a
+  shared intake context as one `injectSteps` system message. `PostToolUse`
+  (its `toolCall` and documented `error` only) and `Stop` feed session capture
+  and answer `{}` on success and on any error; neither copies the `PreToolUse`
+  deny and `Stop` never answers `continue`. A `Stop` ends one response, so it
+  is never the sole evidence of task end or a writer drain.
+- `PreInvocation` and `PostInvocation` are not registered. They repeat for each
+  model call, so neither is treated as a new user request. Until a request observation bound to a
   transcript cursor exists, no request is observed for an Antigravity session,
   and the shared brief guard refuses each covered edit.
 - A role projection names only documented native tools (`read_file`,
@@ -87,6 +92,25 @@ place, so there is no skill projection.
   which the contract check enforces. It sets
   `model: inherit` and no `commandExecutionPolicy`, so the native default
   applies; no Gemini model row is registered.
+- Skills: Antigravity discovers `.agents/skills/<skill_id>/SKILL.md` one level
+  deep by name and description and reads the body when it selects one. Every
+  canonical skill sits at that depth, so no `.agents/skills.json` manifest is
+  written; a deeper skill would need an exact entry there, never a wildcard
+  or a `~` path. Selection is automatic by relevance, or manual by slash
+  invocation. Antigravity has no native explicit-only switch, so the
+  repository's explicit-invocation rule is internal policy here: the Claude
+  `disable-model-invocation` key and the Codex `agents/openai.yaml` policy are
+  never copied into a canonical `SKILL.md` (the contract check admits only
+  `name`, `description` and `metadata`), and each description names the
+  near-miss requests it must not take. A selected skill grants no tool or
+  approval; the selected role, the brief guard and the native permission
+  policy keep governing, and native delegation goes through
+  `work_dispatch.py claim` to a projected `.agents/agents/` role. Personal
+  skills under `~/.gemini/config/skills/` load in every workspace, and
+  CLI-only folders (`~/.gemini/antigravity-cli/skills`, `~/.gemini/skills`)
+  are not guaranteed in the App; a same-name personal or plugin skill is a
+  conflict to resolve in its own settings, never by a repository wrapper of
+  the same name.
 - No `GEMINI.md` and no `.gemini/settings.json` exist; the contract rejects
   both as an unsupported provider surface.
 
@@ -96,10 +120,22 @@ Installed on this host on 2026-12-13: Antigravity CLI 1.5.30 at
 `~/.local/bin/agy`, and a remote Antigravity IDE server 2.10.0 used from a
 client machine. Native discovery of the generated files, hook execution, the
 deny effect, hook timeout, crash and malformed-output behaviour, and the
-`--sandbox` terminal restriction are NOT_RUN; documentation and static
+`--sandbox` terminal restriction are NOT_RUN, and so are native skill
+discovery, one correct relevance selection and one near-miss non-selection.
+The owner observes them in an Antigravity session opened on this checkout:
+list the loaded skills and confirm each of the 24 names resolves to
+`.agents/skills/<skill_id>/SKILL.md` with the file's SHA-256 and no personal
+or plugin skill of the same name; ask a request that matches one description
+(for example "plan the approved Spec into exact files and checks") and
+record the selected skill; ask a near-miss (for example "split this Plan into
+Task records") and record that `execution-plan-agent` was not selected;
+record the surface, version, date and result in the current Task.
+Until then the skill rows stay NOT_RUN; documentation and static
 fixtures are not native observation. The hook command resolves the repository
 with `git rev-parse --show-toplevel` because the hook process working
-directory is not documented. A first-edit brief notice has no native
+directory is not documented; inside, the dispatcher uses the checkout holding
+the script, never the process working directory, and the payload `cwd` only
+for what the tool itself touches. A first-edit brief notice has no native
 `PreToolUse` field and is not shown. Select checks through the
 [shared verification matrix](../../../docs/00.workspace/04.quality/validation-routing.md#change-type-verification-matrix);
 this adapter adds no gate and cannot present `NOT_RUN` as completion.

@@ -84,6 +84,7 @@ repos:
       - id: hadolint-docker
         entry: ghcr.io/hadolint/hadolint:v2.14.0 hadolint
         files: (^|/)(Dockerfile|Dockerfile\.[^/]+)$
+        exclude: \.dockerignore$
 
   # --- 6. Security ---
   - repo: https://github.com/gitleaks/gitleaks

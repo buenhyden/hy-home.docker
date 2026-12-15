@@ -1,13 +1,13 @@
 ---
 name: "ops-runbook-agent"
-description: "Use when implemented and verified operational behavior needs an executable runbook with expected signals, recovery, and escalation."
+description: "Use when implemented and verified operational behavior needs an executable runbook with expected signals, recovery, and escalation. Also use it to state the resource, external-contract and operator-acceptance boundary of an external product integration such as the Wiki. Do NOT use it to build a Wiki or record a mock acceptance."
 metadata:
   title: "ops-runbook-agent"
-  version: "1.4.2"
+  version: "1.5.0"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-11-19"
+  updated: "2026-12-15"
   function_id: "ops-runbook-agent"
   scope: "ops"
   owner_agent: "doc-writer"
@@ -27,6 +27,10 @@ Operational behavior must be implemented and verified; commands, expected outcom
 ### When Not to Use
 
 Commands that are unimplemented, destructive without approval or unverifiable are outside this skill, and design gaps route back to the Spec or Plan.
+Building or allocating an external product such as the Wiki is outside this
+skill. In this repository the Docker Wiki integration branch is
+`NOT_SELECTED` by the owner (package 6.1.0 Q11), so no Wiki runbook,
+resource allocation or acceptance is written here.
 
 ## Procedure
 
@@ -36,6 +40,14 @@ Commands that are unimplemented, destructive without approval or unverifiable ar
 2. For stateful recovery, route the sanitized contract through [stateful recovery contract review](../stateful-recovery-contract-review/SKILL.md) before documenting executable recovery steps.
 3. Write ordered commands with expected observations, decision points, and stop conditions grounded in current implementation.
 4. Add validation, rollback or recovery, evidence capture, and escalation steps, then test links and commands safely.
+5. For an external product integration, name the resources this repository
+   owns, the consumer contract and its handoff states, and the operator
+   acceptance that one real allowed flow and one refusal must show. Route the
+   restore, discard and fence risks of its stateful data through
+   [stateful recovery contract review](../stateful-recovery-contract-review/SKILL.md).
+   An integration the owner has not selected is reported `NOT_SELECTED` with
+   its owner and resume condition; an unobserved flow stays `NOT_RUN` and is
+   never replaced by a mock `PASS`.
 
 #### Gates
 

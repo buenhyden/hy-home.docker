@@ -1,13 +1,13 @@
 ---
 title: "n8n 검색·수집 도구 흐름"
-version: "0.3.0"
+version: "0.3.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-11"
+updated: "2026-12-15"
 ---
 
 # n8n 검색·수집 도구 흐름
@@ -125,8 +125,7 @@ HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_search_tools.
 ###### Runbook Links
 <!-- core-payload-level:4 -->
 
-- [Firecrawl gate 런북](../../../../../docs/05.operations/03.runbooks/09.ai-and-search/0113-firecrawl.md)
-- [SearXNG 런북](../../../../../docs/05.operations/03.runbooks/09.ai-and-search/0110-searxng.md)
+- Firecrawl gate와 SearXNG 런북: [AI·검색 런북 목록](../../../../../docs/05.operations/03.runbooks/09.ai-and-search/README.md)
 
 ###### Observability and Recovery
 <!-- core-payload-level:4 -->

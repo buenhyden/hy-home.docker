@@ -6,10 +6,15 @@ the parent's own provider session, plus dependencies, owned paths and shared
 resources. The dispatcher never starts a model itself: for a native unit the
 parent calls `claim` (the bound request brief must allow dispatch to every
 owned path, and the leases are taken), hands the returned envelope to its
-native child, then calls `settle` with the child id the provider reported, or
-`release` to cancel. `settle` refuses a change outside every unit's owned
-paths, a moved HEAD and a lost lease. `integrate` runs the integration checks
-once every native unit has settled. A shell unit starts only when every
+native child, then calls `settle` with the child id and outcome the provider
+reported, or `release` to cancel. A native unit names its parent's provider
+(claude, codex or antigravity). `claim` binds the workspace identity and
+generation of the main checkout; `settle` and `integrate` admit that pair again
+before they change state, so a fenced, maintenance or newer generation refuses
+them, and a verification token is never delegated. `settle` refuses a change
+outside every unit's owned paths, a moved HEAD and a lost lease. `integrate`
+runs the integration checks once every native unit has settled, and only once
+successfully. A shell unit starts only when every
 dependency succeeded and it holds a
 lease on each owned path and shared resource; each lease carries a fencing
 generation, so a result whose lease expired or was taken over is refused. A
@@ -37,6 +42,7 @@ import sqlite3
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 from pathlib import Path
@@ -45,6 +51,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts.lib.hooks import session_capture as capture  # noqa: E402
+from scripts.lib.ops import memory_layout, store_identity  # noqa: E402
 from scripts.lib.ops.dispatch_process import (  # noqa: E402
     ProcessError as PlanError,
 )
@@ -90,13 +97,26 @@ def _conflicts(a: str, b: str) -> bool:
 class Leases:
     """Resource leases with a generation per resource that fences old holders."""
 
-    def __init__(self, directory: Path) -> None:
+    def __init__(self, directory: Path, admission=None) -> None:
+        """`admission` (root, generation) is the run's; by default the one
+        current now, kept for this object's life so a run admitted in one
+        generation is refused in the next instead of joining it."""
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.path = directory / STORE_NAME
+        if admission is None:
+            admission = memory_layout.runtime_admission(self.path)
+        self.admission = admission
 
     def _connect(self) -> sqlite3.Connection:
-        connection = sqlite3.connect(self.path, timeout=5.0, isolation_level=None)
-        os.chmod(self.path, 0o600)
+        # The read-only purpose and ownership gate runs before any DDL or write.
+        admission = self.admission
+        connection = store_identity.open_store(
+            self.path,
+            "dispatch-lease",
+            timeout=5.0,
+            generation=None if admission is None else admission[1],
+            admission=admission,
+        )
         connection.execute(
             "CREATE TABLE IF NOT EXISTS leases (resource TEXT PRIMARY KEY,"
             " generation INTEGER NOT NULL, holder TEXT, expires REAL NOT NULL)"
@@ -257,6 +277,13 @@ def _validate(plan: dict) -> dict[str, dict]:
                 isinstance(native.get("role"), str) and native["role"]
             ):
                 raise PlanError(f"{u['id']}: native needs a role")
+            # The child runs under the parent's own provider session, which the
+            # dispatcher cannot observe, so the plan names it.
+            if native.get("provider") not in NATIVE_PROVIDERS:
+                raise PlanError(
+                    f"{u['id']}: native provider must be one of "
+                    + ", ".join(sorted(NATIVE_PROVIDERS))
+                )
             # The timeout is the lease TTL, so it must be a real, bounded time.
             limit = u.get("timeout", NATIVE_TIMEOUT)
             if (
@@ -288,6 +315,8 @@ def _validate(plan: dict) -> dict[str, dict]:
         graph[u["id"]] = set(u.get("depends_on", []))
     if len({"native" in u for u in units}) > 1:
         raise PlanError("a plan holds only shell units or only native units")
+    if len({u["native"]["provider"] for u in units if "native" in u}) > 1:
+        raise PlanError("a native plan runs under one parent provider session")
     for unit in units:
         if "native" not in unit:  # a native child starts no local process
             _budget(unit.get("resource_budget"), unit.get("timeout", 600))
@@ -352,11 +381,13 @@ def cancel(state: Path) -> None:
     (state / CANCEL_NAME).touch()
 
 
-def run(repo: Path, state: Path, plan: dict) -> dict:
+def run(repo: Path, state: Path, plan: dict, store_admission=None) -> dict:
+    """`store_admission` (root, generation) is the one main took for this run;
+    the lease store keeps it rather than the generation current when opened."""
     units = _validate(plan)
     if any("native" in u for u in units.values()):
         raise PlanError("native units are claimed and settled, not run")
-    leases = Leases(state)
+    leases = Leases(state, store_admission)
     admission = _execution_admission(repo)
     started_wall = time.time()
     run_id = time.strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:6]
@@ -608,6 +639,69 @@ def run(repo: Path, state: Path, plan: dict) -> dict:
 
 NATIVE_TIMEOUT = 1800
 MAX_NATIVE_TIMEOUT = 86400
+# The Provider Registry's provider ids; a test keeps the two equal.
+NATIVE_PROVIDERS = frozenset({"claude", "codex", "antigravity"})
+# What the provider reported for the child, and the unit status it settles to.
+OUTCOMES = {"completed": None, "failed": "failed", "cancelled": "cancelled"}
+
+
+def _git_context(repo: Path) -> dict:
+    """The Git and common directories of a work tree.
+
+    Taken at claim, before any child runs, and kept in the claim record
+    outside the work tree: later steps run Git through these recorded
+    directories, never through a `.git` pointer a child could rewrite; the
+    pointer itself is a digested control file.
+    """
+
+    def ask(*args: str) -> str:
+        return str(Path(_git(repo, "rev-parse", *args).decode().strip()).resolve())
+
+    return {
+        "git_dir": ask("--absolute-git-dir"),
+        "common_dir": ask("--path-format=absolute", "--git-common-dir"),
+    }
+
+
+def _context(record: dict) -> dict:
+    """The claim's recorded Git context; never re-read from the work tree."""
+    if not isinstance(record.get("git"), dict):
+        raise PlanError(f"{record['id']}: the claim has no recorded Git directory")
+    return record["git"]
+
+
+def _memory_root(repo: Path, context: dict | None = None) -> Path:
+    """The main checkout's memory root, also from a linked worktree."""
+    common = Path((context or _git_context(repo))["common_dir"])
+    return memory_layout.memory_root(common.parent)
+
+
+def _admit_native(repo: Path, record: dict | None = None, context=None) -> tuple:
+    """(workspace_id, generation) admitted now, or a claim's own pair rechecked.
+
+    No per-branch store and no second epoch: every worktree admits against the
+    one identity of the main checkout. A verification token is cutover control
+    and is never delegated to a child, so native work refuses it outright.
+    """
+    if os.environ.get(memory_layout.config()["token_env"]):
+        raise memory_layout.LayoutError(
+            "VERIFY_TOKEN_NOT_DELEGABLE", "native delegation never carries it"
+        )
+    if record is not None:
+        context = _context(record)
+    root = _memory_root(repo, context)
+    if record is None:
+        generation = memory_layout.admission(root)
+    else:
+        generation = record.get("generation")
+    # "native" names no store, so only the identity's state and fence apply.
+    identity = memory_layout.admit(root, "native", "write", generation=generation)
+    workspace = identity["workspace_id"] if identity else None
+    if record is not None and workspace != record.get("workspace_id"):
+        raise memory_layout.LayoutError(
+            "WORKSPACE_MISMATCH", "the workspace identity changed since the claim"
+        )
+    return workspace, generation
 
 
 def native_state_default() -> Path:
@@ -658,25 +752,159 @@ def _digest(target: Path) -> str:
     if stat.S_ISLNK(info.st_mode):
         return "link:" + os.readlink(target)
     if stat.S_ISDIR(info.st_mode):
-        return (
-            "dir"  # ponytail: changes inside an ignored or nested-repo dir are unseen
-        )
+        # ponytail: changes inside an ignored or nested-repo dir are unseen
+        # unless it is owned or one the checks load from (LOADED)
+        return "dir"
     return f"{info.st_mode:o}:" + hashlib.sha256(target.read_bytes()).hexdigest()
 
 
-def _dirty(repo: Path) -> tuple[str, dict[str, str]]:
-    """HEAD and the index state, mode and content of every changed, untracked or
-    ignored file, plus the repository's Git config and hooks."""
-    head = _git(repo, "rev-parse", "HEAD").decode().strip()
-    raw = _git(repo, "status", "--porcelain=v1", "-z", "--untracked-files=all",
-               "--ignored=matching", "--no-renames")  # fmt: skip
+def _inode(target: Path) -> str:
+    """A file's identity without reading it. A same-user writer can put back
+    size and mtime but not ctime, so any write, chmod or utime shows."""
+    info = target.lstat()
+    if stat.S_ISLNK(info.st_mode):
+        return "link:" + os.readlink(target)
+    return (f"{info.st_mode:o}:{info.st_size}:{info.st_ino}:"
+            f"{info.st_mtime_ns}:{info.st_ctime_ns}")  # fmt: skip
+
+
+def _tree_digest(folder: Path, sign=_digest) -> str:
+    """Every name, link and file below an ignored folder, bytecode included:
+    a check run with -E or -I ignores the private cache and loads it."""
+    digest = hashlib.sha256()
+    for path in sorted(folder.rglob("*")):
+        digest.update(f"{path.relative_to(folder)}\0{sign(path)}\0".encode())
+    return "tree:" + digest.hexdigest()
+
+
+# Ignored folders the checks load code from wherever they sit: interpreters,
+# installed packages and bytecode.
+LOADED = frozenset({".venv", "venv", "node_modules", "__pycache__"})
+
+
+def _deep(units: dict) -> list[str]:
+    """The plan's owned paths: an ignored folder there is digested whole."""
+    return [posixpath.normpath(p) for u in units.values()
+            for p in u.get("owned_paths", [])]  # fmt: skip
+
+
+class GitControlChanged(Exception):
+    """A Git control file differs from the claim; Git was not run on it."""
+
+
+# Config that makes Git run a command or read a file the child can write.
+UNSAFE_CONFIG = r"^(filter\..*\.(process|clean|smudge)|include\.path|includeif\..*)$"
+
+
+def _controls(repo: Path, context: dict) -> dict[str, str]:
+    """Digests of the files that steer Git, read without running Git."""
+    gitdir, common = Path(context["git_dir"]), Path(context["common_dir"])
+    files = {
+        ".git": repo / ".git",
+        ".git/commondir": gitdir / "commondir",
+        ".git/gitdir": gitdir / "gitdir",
+        ".git/HEAD": gitdir / "HEAD",
+        ".git/config.worktree": gitdir / "config.worktree",
+        ".git/info/sparse-checkout": gitdir / "info" / "sparse-checkout",
+        ".git/config": common / "config",
+        ".git/info/exclude": common / "info" / "exclude",
+        ".git/info/attributes": common / "info" / "attributes",
+    }
+    for hook in sorted((common / "hooks").glob("*")):
+        files[".git/hooks/" + hook.name] = hook
+    return {name: _digest(path) for name, path in files.items()}
+
+
+def _is_control(name: str) -> bool:
+    return name == ".git" or name.startswith(".git/")
+
+
+def _dirty(repo: Path, context: dict, expected: dict | None = None, deep=()):
+    """HEAD and the state of every changed, untracked or ignored file, plus the
+    Git control files.
+
+    With `expected` (a claim snapshot) the control files are compared first and
+    a mismatch raises GitControlChanged before any Git command runs. Git then
+    runs through the recorded directories with fsmonitor and hooks off, after
+    refusing filter drivers and includes, and compares the work tree with a
+    private index read from HEAD, so assume-unchanged and skip-worktree flags in
+    the child-writable index hide nothing; each path's real index entry and
+    flag are part of its digest. The control files are compared again after.
+    No user excludes file applies, and an ignored folder at or inside a
+    `deep` (owned) path is digested file by file, and every ignored LOADED
+    folder (virtualenv, node_modules, bytecode) by each file's stat, so no
+    ignore rule hides what a check can load.
+    ponytail: a native child runs as the same user, so this protects the
+    integrity of the verdict, not a privilege boundary.
+    """
+    controls = _controls(repo, context)
+    if expected is not None:
+        before = {k: v for k, v in expected.items() if _is_control(k)}
+        moved = _changes(before, controls)
+        if moved:
+            pointer = "Git directory pointer changed; " if ".git" in moved else ""
+            raise GitControlChanged(
+                pointer + "Git control changed: " + ", ".join(moved)
+            )
+    # Only the repository's own digested config counts: no system or global
+    # config, attributes file, line-ending conversion or replace objects.
+    verdict = dict(os.environ, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null",
+                   GIT_NO_REPLACE_OBJECTS="1")  # fmt: skip
+    base = ["git", f"--git-dir={context['git_dir']}", f"--work-tree={repo}",
+            "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
+            "-c", "core.attributesFile=/dev/null", "-c", "core.autocrlf=false",
+            "-c", "core.excludesFile=/dev/null"]  # fmt: skip
+
+    def run(*args: str, env=verdict, check=True) -> subprocess.CompletedProcess:
+        return subprocess.run([*base, *args], env=env, cwd=repo, check=check,
+                              capture_output=True)  # fmt: skip
+
+    unsafe = run("config", "--get-regexp", UNSAFE_CONFIG, check=False)
+    if unsafe.returncode == 0:
+        names = sorted(
+            {line.split()[0] for line in unsafe.stdout.decode().splitlines()}
+        )
+        raise PlanError("Git filter or include config is refused: " + ", ".join(names))
+    commit = run("rev-parse", "HEAD").stdout.decode().strip()
+    tree = run("rev-parse", "HEAD^{tree}").stdout.decode().strip()
+    staged = {}
+    for entry in filter(None, run("ls-files", "-s", "-v", "-z").stdout.split(b"\0")):
+        meta, path = entry.split(b"\t", 1)
+        staged[os.fsdecode(path)] = os.fsdecode(meta)
+    committed = {}
+    for entry in filter(None, run("ls-tree", "-r", "-z", tree).stdout.split(b"\0")):
+        meta, path = entry.split(b"\t", 1)
+        mode, _, blob = os.fsdecode(meta).split()
+        committed[os.fsdecode(path)] = f"H {mode} {blob} 0"
+    with tempfile.TemporaryDirectory() as private:
+        index = dict(verdict, GIT_INDEX_FILE=str(Path(private) / "index"))
+        run("read-tree", tree, env=index)
+        raw = run("status", "--porcelain=v1", "-z", "--untracked-files=all",
+                  "--ignored=matching", "--no-renames", env=index).stdout  # fmt: skip
     digests = {}
     for entry in filter(None, raw.split(b"\0")):
         path = os.fsdecode(entry[3:]).rstrip("/")
-        digests[path] = os.fsdecode(entry[:2]) + ":" + _digest(repo / path)
-    hooks = repo / ".git" / "hooks"
-    for control in (repo / ".git" / "config", *sorted(hooks.glob("*"))):
-        digests[control.relative_to(repo).as_posix()] = _digest(control)
+        digest = _digest(repo / path)
+        if digest == "dir" and LOADED & set(Path(path).parts):
+            # ponytail: stat only, no content read: one lstat per file, about
+            # 0.3 s for this .venv and 4 s for a 29k-file node_modules per
+            # gate. An ignored folder that merely contains a .venv, and
+            # dependencies outside the work tree, stay unseen.
+            digest = _tree_digest(repo / path, _inode)
+        elif digest == "dir" and any(_under(path, o) or _under(o, path) for o in deep):
+            digest = _tree_digest(repo / path)
+        digests[path] = os.fsdecode(entry[:2]) + ":" + digest
+    # Tracked paths by their raw bytes too, whatever Git reports for them.
+    for path in committed:
+        digests.setdefault(path, "clean:" + _digest(repo / path))
+    head = f"{commit} {tree}"
+    for path in set(staged) | set(committed):
+        if staged.get(path) != committed.get(path):
+            digests[path] = (digests.get(path, "clean:" + _digest(repo / path))
+                             + "|index:" + str(staged.get(path)))  # fmt: skip
+    if _controls(repo, context) != controls:
+        raise GitControlChanged("Git control changed while Git ran")
+    digests.update(controls)
     return head, digests
 
 
@@ -684,11 +912,49 @@ def _changes(before: dict, after: dict) -> list[str]:
     return sorted(p for p in set(before) | set(after) if before.get(p) != after.get(p))
 
 
+def _output_digest(now: dict, paths) -> str:
+    """The digest of a settled unit's paths as they are now."""
+    body = json.dumps({p: now.get(p) for p in paths}, sort_keys=True)
+    return hashlib.sha256(body.encode()).hexdigest()
+
+
+def _drifted(records, now: dict) -> list[str]:
+    """Succeeded units whose settled paths no longer match their digest."""
+    return [r["id"] for r in records if r["status"] == "succeeded"
+            and _output_digest(now, r.get("changed", [])) != r.get("output_digest")]  # fmt: skip
+
+
+def _gate(repo: Path, records: list, claimed: list, deep=()) -> tuple:
+    """The integration gate, run before and after the checks: (problem, seen).
+
+    Every change since the first claim must belong to a settled unit, so
+    nothing written after or between settles slips through.
+    """
+    first = min(claimed, key=lambda r: r["claimed"])
+    try:
+        head, now = _dirty(repo, _context(first), first["snapshot"], deep)
+    except GitControlChanged as error:
+        return str(error), None
+    settled = {p for r in records for p in r.get("changed", [])}
+    stray = [p for p in _changes(first["snapshot"], now) if p not in settled]
+    drifted = _drifted(records, now)
+    if head != first["head"]:
+        return "HEAD moved during the run", now
+    if stray:
+        return "unsettled change: " + ", ".join(stray), now
+    if drifted:
+        return "output digest changed: " + ", ".join(drifted), now
+    return None, now
+
+
 def claim(repo: Path, state: Path, plan: dict, uid: str) -> dict:
     """Admit one native unit and return the envelope for its child."""
     units = _validate(plan)
     unit = _native_unit(units, uid)
     root = _native_root(repo, state, plan)
+    context = _git_context(repo)
+    # A fenced identity claims nothing.
+    workspace, generation = _admit_native(repo, context=context)
     path = root / f"{uid}.json"
     try:
         os.close(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
@@ -710,16 +976,21 @@ def claim(repo: Path, state: Path, plan: dict, uid: str) -> dict:
         tokens = Leases(state).acquire(resources, holder, timeout)
         if tokens is None:
             raise PlanError(f"{uid}: an owned path or resource is held by another unit")
-        head, snapshot = _dirty(repo)
+        head, snapshot = _dirty(repo, context, deep=_deep(units))
     except BaseException:
         path.unlink(missing_ok=True)
         raise
+    provider = unit["native"]["provider"]
     _save(root, uid, {"id": uid, "status": "running", "holder": holder,
                       "fence": tokens, "head": head, "snapshot": snapshot,
-                      "claimed": time.time()})  # fmt: skip
+                      "git": context, "provider": provider, "workspace_id": workspace,
+                      "generation": generation, "claimed": time.time()})  # fmt: skip
     return {
         "unit": uid,
         "role": unit["native"]["role"],
+        "provider": provider,
+        "workspace_id": workspace,
+        "generation": generation,
         "owned_paths": owned,
         "fence": tokens,
         "session": plan["session"],
@@ -729,22 +1000,39 @@ def claim(repo: Path, state: Path, plan: dict, uid: str) -> dict:
     }
 
 
-def settle(repo: Path, state: Path, plan: dict, uid: str, child: str) -> dict:
-    """Check a finished native child's changes and free its leases."""
+def settle(
+    repo: Path, state: Path, plan: dict, uid: str, child: str, outcome="completed"
+) -> dict:
+    """Check a finished native child's changes and free its leases.
+
+    `outcome` is what the provider reported for the child; a failed or
+    cancelled child settles to that status and is never integrated.
+    """
+    if outcome not in OUTCOMES:
+        raise ValueError(f"outcome must be one of {', '.join(OUTCOMES)}")
     units = _validate(plan)
     unit = _native_unit(units, uid)
     root = _native_root(repo, state, plan)
     record = _record(root, uid)
     if record["status"] != "running":
         raise PlanError(f"{uid} is not running")
+    # Right before the state changes: the claim's identity and generation.
+    _admit_native(repo, record)
+    context = _context(record)
     leases = Leases(state)
     valid = leases.valid(record["fence"], record["holder"])
-    head, now = _dirty(repo)
+    try:
+        head, now = _dirty(repo, context, record["snapshot"], _deep(units))
+        control = None
+    except GitControlChanged as error:
+        # Git was not trusted to run: nothing is credited to the unit.
+        head, now, control = None, dict(record["snapshot"]), str(error)
     changed = _changes(record["snapshot"], now)
     own = [posixpath.normpath(p) for p in unit.get("owned_paths", [])]
     # A running sibling accounts for its owned paths and a settled one for the
-    # exact paths it settled; a pending or released unit accounts for nothing.
-    others, settled = [], set()
+    # exact paths it settled, only while they still match its digest; a
+    # pending or released unit accounts for nothing.
+    others, settled, siblings = [], set(), []
     for other in units.values():
         if other["id"] == uid:
             continue
@@ -752,26 +1040,63 @@ def settle(repo: Path, state: Path, plan: dict, uid: str, child: str) -> dict:
         if sibling["status"] == "running":
             others += [posixpath.normpath(p) for p in other.get("owned_paths", [])]
         elif sibling["status"] == "succeeded":
-            settled.update(sibling.get("changed", []))
+            siblings.append(sibling)
+            if not _drifted([sibling], now):
+                settled.update(sibling.get("changed", []))
     mine = [p for p in changed if any(_under(p, o) for o in own)]
     outside = [p for p in changed if p not in mine and p not in settled
                and not any(_under(p, o) for o in others)]  # fmt: skip
     links = [p for p in mine if ":link:" in now.get(p, "")]
-    if not valid:
+    # Every check runs whatever the child reported; a violation is never
+    # hidden behind a reported failure or cancellation.
+    violations = [control] if control else []
+    if control is None and head != record["head"]:
+        violations.append("HEAD moved while the child ran")
+    if outside:
+        violations.append("outside ownership: " + ", ".join(outside))
+    if links:
+        violations.append("owned result holds a link: " + ", ".join(links))
+    output_digest = _output_digest(now, mine)
+    if not violations and valid and not OUTCOMES[outcome]:
+        # Nothing may change between the checks and the reported success.
+        try:
+            _, again = _dirty(repo, context, record["snapshot"], _deep(units))
+        except GitControlChanged as error:
+            violations.append(str(error))
+        else:
+            if (_output_digest(again, mine) != output_digest
+                    or _drifted(siblings, again)):  # fmt: skip
+                violations.append("a result changed during settle")
+    passed = {
+        "workspace generation": True,
+        "Git control": control is None,
+        "lease": valid,
+        "HEAD": control is None and head == record["head"],
+        "ownership": not outside,
+        "links": not links,
+    }
+    if violations:
+        status, reason = "rejected", "; ".join(violations)
+    elif OUTCOMES[outcome]:
+        status, reason = OUTCOMES[outcome], f"child {outcome}"
+    elif not valid:
         status, reason = "rejected", "stale lease"
-    elif head != record["head"]:
-        status, reason = "rejected", "HEAD moved while the child ran"
-    elif outside:
-        status, reason = "rejected", "outside ownership: " + ", ".join(outside)
-    elif links:
-        status, reason = "rejected", "owned result holds a link: " + ", ".join(links)
     else:
         status, reason = "succeeded", ""
     leases.release(record["fence"], record["holder"])
     record.update(status=status, reason=reason, native_child=child,
-                  changed=mine, settled=time.time())  # fmt: skip
+                  changed=mine, settled=time.time(), violations=violations,
+                  output_digest=output_digest,
+                  verification=[k for k, ok in passed.items() if ok])  # fmt: skip
     _save(root, uid, record)
-    return {k: record[k] for k in ("id", "status", "reason", "native_child", "changed")}
+    return {
+        **{k: record.get(k) for k in ("id", "status", "reason", "native_child",
+                                      "provider", "changed", "output_digest",
+                                      "verification", "violations",
+                                      "workspace_id", "generation")},
+        "started": record["claimed"],
+        "finished": record["settled"],
+    }  # fmt: skip
 
 
 def release(repo: Path, state: Path, plan: dict, uid: str) -> dict:
@@ -794,6 +1119,15 @@ def integrate_native(repo: Path, state: Path, plan: dict) -> dict:
     root = _native_root(repo, state, plan)
     records = [_record(root, uid) for uid in units]
     claimed = [r for r in records if "claimed" in r]
+    runs = state / "runs" / ("native-" + root.name)
+    try:
+        before = json.loads((runs / "report.json").read_text())["status"]
+    except (FileNotFoundError, ValueError, KeyError, TypeError):
+        before = None
+    if before == "succeeded":
+        raise PlanError("this plan was already integrated")
+    for record in claimed:  # right before integration: each claim's generation
+        _admit_native(repo, record)
     start = min((r["claimed"] for r in claimed), default=time.time())
     integration = {"status": "not run"}
     try:
@@ -803,28 +1137,27 @@ def integrate_native(repo: Path, state: Path, plan: dict) -> dict:
     if cancelled:
         integration = {"status": "cancelled", "reason": "cancel requested"}
     elif all(r["status"] == "succeeded" for r in records):
-        # Every change since the first claim must belong to a settled unit,
-        # so nothing written after or between settles slips through.
-        first = min(claimed, key=lambda r: r["claimed"])
-        head, now = _dirty(repo)
-        settled = {p for r in records for p in r.get("changed", [])}
-        stray = [p for p in _changes(first["snapshot"], now) if p not in settled]
-        if head != first["head"]:
-            integration = {"status": "failed", "reason": "HEAD moved during the run"}
-        elif stray:
-            integration = {"status": "failed",
-                           "reason": "unsettled change: " + ", ".join(stray)}  # fmt: skip
+        problem, seen = _gate(repo, records, claimed, _deep(units))
+        if problem:
+            integration = {"status": "failed", "reason": problem}
         else:
             integration = {"status": "passed", "checks": []}
         timeout = float(plan.get("integration_timeout", DEFAULT_INTEGRATION_TIMEOUT))
-        for check in plan.get("integration_checks", []) if not stray else []:
+        # Python reads and writes bytecode only in a private empty cache; a
+        # check run with -E or -I ignores this, which the gate's digest of
+        # every __pycache__ folder covers.
+        cache = tempfile.TemporaryDirectory()
+        environment = dict(
+            os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONPYCACHEPREFIX=cache.name
+        )
+        for check in plan.get("integration_checks", []):
             if integration["status"] != "passed":
                 break
             # The parent's own checks, run with its permissions; a timed-out
             # check loses its whole process group.
             try:
                 process = subprocess.Popen(
-                    check, cwd=repo, stdout=subprocess.DEVNULL,
+                    check, cwd=repo, env=environment, stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL, start_new_session=True,
                 )  # fmt: skip
             except OSError:
@@ -841,10 +1174,22 @@ def integrate_native(repo: Path, state: Path, plan: dict) -> dict:
             )
             if code != 0:
                 integration["status"] = "failed"
+        cache.cleanup()
+        if integration["status"] == "passed":
+            # The same gate again: the checks may change no path or control.
+            problem, after = _gate(repo, records, claimed, _deep(units))
+            if not problem and after != seen:
+                problem = "changed during the checks: " + ", ".join(
+                    _changes(seen, after)
+                )
+            if problem:
+                integration.update(status="failed", reason=problem)
     status = {"passed": "succeeded", "cancelled": "cancelled"}
     report = {
         "run_id": "native-" + root.name,
         "task": plan.get("task"),
+        # The parent's provider session: each unit's child runs under it.
+        "session": plan.get("session"),
         "brief_revision": plan.get("brief_revision"),
         "status": status.get(integration["status"], "failed"),
         "units": [
@@ -853,7 +1198,9 @@ def integrate_native(repo: Path, state: Path, plan: dict) -> dict:
                 "status": r["status"],
                 "reason": r.get("reason", ""),
                 "native_child": r.get("native_child"),
+                "provider": r.get("provider"),
                 "changed": r.get("changed", []),
+                "output_digest": r.get("output_digest"),
                 "started": round(r["claimed"] - start, 3) if "claimed" in r else None,
                 "finished": round(r["settled"] - start, 3) if "settled" in r else None,
             }
@@ -861,7 +1208,6 @@ def integrate_native(repo: Path, state: Path, plan: dict) -> dict:
         ],
         "integration": integration,
     }
-    runs = state / "runs" / report["run_id"]
     runs.mkdir(parents=True, exist_ok=True)
     (runs / "report.json").write_text(json.dumps(report, indent=2))
     return report
@@ -1120,19 +1466,32 @@ def main(argv: list[str] | None = None) -> int:
         sub.add_argument("unit")
         if name == "settle":
             sub.add_argument("--child", required=True)
+            sub.add_argument("--outcome", choices=OUTCOMES, default="completed")
     commands.add_parser("integrate").add_argument("plan", type=Path)
     args = parser.parse_args(argv)
     native = args.command in ("claim", "settle", "release", "integrate")
-    state = args.state_dir or (
-        native_state_default() if native else capture.capture_dir() / "dispatch"
-    )
+    admitted = None
+    if args.state_dir or native:
+        state = args.state_dir or native_state_default()
+    else:
+        try:
+            root = capture.capture_dir()
+            generation = memory_layout.admission(root)  # this run's admission
+            memory_layout.admit(root, "dispatch", "write", generation=generation)
+            state = memory_layout.path(root, "dispatch")
+            admitted = None if generation is None else (root, generation)
+        except OSError as error:
+            print(f"RUN_REFUSED: {error}", file=sys.stderr)
+            return 2
     if args.command in ("claim", "settle", "release", "integrate"):
         try:
             plan = json.loads(args.plan.read_text())
             if args.command == "claim":
                 out = claim(args.repo, state, plan, args.unit)
             elif args.command == "settle":
-                out = settle(args.repo, state, plan, args.unit, args.child)
+                out = settle(
+                    args.repo, state, plan, args.unit, args.child, args.outcome
+                )
             elif args.command == "release":
                 out = release(args.repo, state, plan, args.unit)
             else:
@@ -1156,7 +1515,8 @@ def main(argv: list[str] | None = None) -> int:
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: cancel(state))
     try:
-        report = run(args.repo, state, json.loads(args.plan.read_text()))
+        plan = json.loads(args.plan.read_text())
+        report = run(args.repo, state, plan, store_admission=admitted)
     except (PlanError, AdmissionError) as error:
         print(f"PLAN_REFUSED: {error}", file=sys.stderr)
         return 2

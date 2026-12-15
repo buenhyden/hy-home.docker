@@ -700,12 +700,18 @@
         "tests.lib.ops.test_memory_capacity",
         "tests.lib.ops.test_memory_retrieval_eval",
         "tests.lib.ops.test_memory_search",
+        "tests.lib.ops.test_memory_sources_pin",
+        "tests.lib.ops.test_store_state",
+        "tests.lib.ops.test_store_identity",
+        "tests.lib.ops.test_memory_layout",
+        "tests.validation.test_memory_layout_migrate",
         "tests.validation.test_agent_memory_capacity",
         "tests.lib.hooks.test_folder_guides",
         "tests.lib.hooks.test_antigravity_hook",
         "tests.lib.hooks.test_question_ledger",
         "tests.lib.hooks.test_request_brief",
         "tests.lib.hooks.test_session_capture",
+        "tests.lib.hooks.test_capture_identity",
         "tests.validation.test_session_analysis",
         "tests.validation.test_task_forecast",
         "tests.lib.ops.test_dispatch_process",
@@ -883,7 +889,6 @@
         "tests.validation.test_dev_data_boundary",
         "tests.validation.test_dev_pg_provision",
         "tests.validation.test_dev_valkey_acl",
-        "tests.validation.test_infra_tier_layout",
         "tests.validation.test_openwebui_oidc_entrypoint",
         "tests.validation.test_gatus_oidc",
         "tests.validation.test_mng_pg_init_sql",
@@ -891,8 +896,6 @@
         "tests.validation.test_prometheus_isolated_restore",
         "tests.validation.test_seaweedfs_isolated_restore",
         "tests.validation.test_mng_pg_immediate_restore_rehearsal",
-        "tests.validation.test_service_wiring_contracts",
-        "tests.validation.test_service_runtime_compatibility",
         "tests.validation.test_supabase_smtp_rehearsal",
         "tests.validation.test_openbao_agent_contract",
         "tests.validation.test_openbao_tls_material",
@@ -938,11 +941,6 @@
         "tests.validation.test_openbao_audit_rotation",
         "tests.validation.test_openbao_owned_image_contract",
         "tests.validation.test_prepare_openbao_materials",
-        "tests.validation.test_sec01_version_contract",
-        "tests.validation.test_sec01_next_stable_candidates",
-        "tests.validation.test_sec01_next_tool_candidates",
-        "tests.lib.supply_chain.test_update_gates",
-        "tests.validation.test_workflow_version_bundle",
         "tests.lib.ops.test_opsflow_manifest",
         "tests.lib.ops.test_opsflow_adapters",
         "tests.lib.ops.test_opsflow_provision_contract",
@@ -970,6 +968,7 @@
         "tests.validation.test_n8n_research_mail",
         "tests.validation.test_n8n_gmail_cursor",
         "tests.validation.test_n8n_general_mail",
+        "tests.validation.test_n8n_infra_status_mail",
         "tests.validation.test_blog_receiver_signal",
         "tests.validation.test_n8n_search_tools",
         "tests.validation.test_n8n_agent_gateway",
@@ -994,6 +993,7 @@
         "tests.validation.test_n8n_gmail_cursor.GmailCursorSql",
         "tests.validation.test_n8n_general_mail.SharedAccountSql",
         "tests.validation.test_n8n_general_mail.GeneralMailSql",
+        "tests.validation.test_n8n_infra_status_mail.StatusSubmitSql",
         "tests.validation.test_n8n_search_tools.SearchBudgetSql",
         "tests.validation.test_n8n_search_tools.IsolatedImport",
         "tests.validation.test_n8n_agent_gateway.GatewayLedgerSql",
@@ -1011,7 +1011,6 @@
         "tests.validation.test_openbao_tls_material.TLSMaterialNativeDelayTests",
         "tests.validation.test_openbao_protected_renderer_roles.NativeRehearsalTests",
         "tests.validation.test_openbao_protected_restore_inputs.NativeRehearsalTests",
-        "tests.validation.test_workflow_version_bundle.WorkflowCandidateRehearsalTests",
         "tests.validation.test_opsflow_native_rehearsal.OpsflowN8nNativeRehearsal",
         "tests.validation.test_opsflow_native_criterion22.Criterion22NodeRuntimeTests",
         "tests.validation.test_p05_opsflow_native.P05NativeRehearsal",
@@ -1028,6 +1027,33 @@
       "opaque": true,
       "suite_key": "compose-baseline-regressions",
       "guarantee": "deploy",
+      "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#execution-boundary"
+    },
+    {
+      "gate_id": "leaf.image-pin-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.validation.test_infra_tier_layout",
+        "tests.validation.test_service_wiring_contracts",
+        "tests.validation.test_service_runtime_compatibility",
+        "tests.validation.test_sec01_version_contract",
+        "tests.validation.test_sec01_next_stable_candidates",
+        "tests.validation.test_sec01_next_tool_candidates",
+        "tests.lib.supply_chain.test_update_gates",
+        "tests.validation.test_tech_stack_version_contract",
+        "tests.validation.test_workflow_version_bundle",
+        "--optional-runtime-skips",
+        "tests.validation.test_workflow_version_bundle.WorkflowCandidateRehearsalTests",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "image-pin-regressions",
+      "guarantee": "none",
       "rule_owner": "docs/00.workspace/04.quality/validation-routing.md#execution-boundary"
     },
     {
@@ -1113,7 +1139,6 @@
         "tests.validation.test_hermes_candidate_validator",
         "tests.validation.test_reference_stage_repo_contract",
         "tests.validation.test_script_manifest",
-        "tests.validation.test_tech_stack_version_contract",
         "tests.validation.test_validator_entrypoints",
         "tests.validation.test_secret_metadata_sync",
         "tests.validation.test_smtp_generator",
@@ -1470,6 +1495,7 @@
         "leaf.conftest-policy",
         "leaf.conftest-policy-tests",
         "leaf.compose-baseline-regressions",
+        "leaf.image-pin-regressions",
         "leaf.wiki-contract-regressions",
         "leaf.execution-environment-regressions"
       ]
@@ -1649,6 +1675,7 @@
       "repository-integrity": [
         "leaf.local-diff-hygiene",
         "leaf.compose-baseline-regressions",
+        "leaf.image-pin-regressions",
         "leaf.local-shell-syntax",
         "leaf.local-script-manifest",
         "leaf.local-tech-stack-version-drift",
@@ -2119,6 +2146,11 @@
           "scripts/lib/ops/memory_local.py",
           "scripts/lib/ops/memory_search.py",
           "scripts/lib/ops/memory_cli.py",
+          "scripts/lib/ops/store_state.py",
+          "scripts/lib/ops/memory_layout.py",
+          "scripts/operations/memory_layout_migrate.py",
+          ".agents/config/shared-memory-contract.json",
+          ".agents/config/workspace-runtime-profile.json",
           "scripts/operations/agent_memory.py",
           "scripts/operations/session_analysis.py",
           "scripts/operations/task_forecast.py",
@@ -2130,7 +2162,13 @@
           "tests/lib/ops/test_memory_capacity.py",
           "tests/lib/ops/test_memory_local.py",
           "tests/lib/ops/test_memory_retrieval_eval.py",
+          "scripts/lib/ops/store_identity.py",
           "tests/lib/ops/test_memory_search.py",
+          "tests/lib/ops/test_memory_sources_pin.py",
+          "tests/lib/ops/test_store_state.py",
+          "tests/lib/ops/test_store_identity.py",
+          "tests/lib/ops/test_memory_layout.py",
+          "tests/validation/test_memory_layout_migrate.py",
           "tests/validation/test_memory_backup_contract.py",
           "tests/validation/test_agent_memory_capacity.py",
           "tests/validation/test_session_analysis.py",
@@ -2176,6 +2214,8 @@
           "tests/validation/test_n8n_gmail_cursor.py",
           "tests/validation/test_n8n_general_mail.py",
           "infra/07-workflow/n8n/workloads/general-mail/ledger.sql",
+          "tests/validation/test_n8n_infra_status_mail.py",
+          "infra/07-workflow/n8n/workloads/infra-status-mail/",
           "infra/07-workflow/n8n/workloads/research-mail/",
           "tests/validation/test_blog_receiver_signal.py",
           "infra/01-gateway/traefik/dynamic/blog-receiver-otlp.yml",
@@ -2745,6 +2785,7 @@
           "scripts/operations/sync-update-ledger.sh"
         ],
         "root_gate_ids": [
+          "leaf.image-pin-regressions",
           "leaf.local-shell-syntax",
           "leaf.local-tech-stack-version-drift",
           "leaf.repository-integrity-regressions"
@@ -2863,6 +2904,7 @@
           "scripts/operations/sync-tech-stack-versions.sh"
         ],
         "root_gate_ids": [
+          "leaf.image-pin-regressions",
           "leaf.local-shell-syntax",
           "leaf.local-tech-stack-version-drift",
           "leaf.repository-integrity-regressions"
@@ -3002,8 +3044,8 @@
           "tests/validation/test_tech_stack_version_contract.py"
         ],
         "root_gate_ids": [
-          "leaf.local-tech-stack-version-drift",
-          "leaf.repository-integrity-regressions"
+          "leaf.image-pin-regressions",
+          "leaf.local-tech-stack-version-drift"
         ]
       },
       {
@@ -3438,7 +3480,24 @@
     ],
     "changed_fallback_suites": [
       "repository-integrity"
-    ]
+    ],
+    "image_pin_route": {
+      "compose_prefixes": [
+        "infra/"
+      ],
+      "compose_file_name": "docker-compose.yml",
+      "manifest_paths": [
+        "infra/09-platform-ops/security-updates/release-lookups.json",
+        "infra/09-platform-ops/security-updates/update-ledger.json",
+        "infra/tech-stack.versions.json"
+      ],
+      "omitted_gate_ids": [
+        "leaf.compose-baseline-regressions",
+        "leaf.wiki-contract-regressions",
+        "leaf.execution-environment-regressions",
+        "leaf.repository-integrity-regressions"
+      ]
+    }
   },
   "execution_evidence": {
     "schema_version": 1,

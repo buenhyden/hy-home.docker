@@ -1,13 +1,13 @@
 ---
 title: "Agentic Engineering Policy"
-version: "4.5.0"
+version: "4.5.1"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Agentic Engineering Policy
   layer: agent
-updated: "2026-12-13"
+updated: "2026-12-15"
 ---
 
 # Agentic Engineering Policy
@@ -453,7 +453,6 @@ Only the BriefRecord validator and the delegation consistency check are tied to 
 
 Changes land in place with Task evidence; related documents:
 
-- External catalog evidence (`docs/90.references/01.research/0002-agentic-engineering-research-pack/m0003-ai-agent-catalogs.md`)
 - [Workflow supervisor](../roles/workflow-supervisor.md)
 - [Documentation index](../../docs/README.md)
 - [Bootstrap policy](bootstrap.md)

@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import json
 import os
+import sqlite3
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 from typing import ClassVar
-from unittest import mock
 
 from scripts.lib.hooks import antigravity_hook as adapter
 
@@ -196,7 +196,7 @@ class DecisionTests(unittest.TestCase):
     )
 
     def decide(self, status: int, output: str, envelope=envelope) -> dict:
-        result = adapter.pre_tool_decision(status, output, envelope, ROOT)
+        result = adapter.pre_tool_decision(status, output, envelope)
         self.assertLessEqual(set(result), ALLOWED_KEYS)
         self.assertNotIn(result["decision"], {"auto_approve"})
         return result
@@ -211,18 +211,9 @@ class DecisionTests(unittest.TestCase):
         )
 
     def test_a_denial_is_never_replaced_by_a_later_allow(self) -> None:
-        with mock.patch.object(adapter, "question_gateway", return_value=None):
-            result = self.decide(0, self.deny)
+        result = self.decide(0, self.deny)
         self.assertEqual("deny", result["decision"])
         self.assertIn("guard said no", result["reason"])
-
-    def test_gateway_denial_or_failure_denies(self) -> None:
-        with mock.patch.object(adapter, "question_gateway", return_value="budget"):
-            self.assertEqual(
-                {"decision": "deny", "reason": "budget"}, self.decide(0, "")
-            )
-        with mock.patch.object(adapter, "question_gateway", side_effect=OSError):
-            self.assertEqual("deny", self.decide(0, "")["decision"])
 
     def test_crash_malformed_output_or_bad_payload_denies(self) -> None:
         for status, output, envelope in (
@@ -388,7 +379,52 @@ class DispatcherTests(unittest.TestCase):
         )
 
     def test_unregistered_events_answer_empty(self) -> None:
-        self.assertEqual({}, self.run_hook("Stop", native("Stop")))
+        for event in ("PreInvocation", "PostInvocation"):
+            with self.subTest(event):
+                self.assertEqual({}, self.run_hook(event, native(event)))
+
+    def captured(self) -> list[dict]:
+        from scripts.lib.ops import memory_layout
+
+        path = memory_layout.path(Path(self.env["HY_HOME_CAPTURE_DIR"]), "sessions")
+        if not path.exists():
+            return []
+        source = sqlite3.connect(path)
+        source.row_factory = sqlite3.Row
+        try:
+            return [dict(row) for row in source.execute("SELECT * FROM events")]
+        finally:
+            source.close()
+
+    def test_observation_events_are_captured_and_answer_empty(self) -> None:
+        call = {"id": "toolu_7", "name": "run_command", "args": {"CommandLine": "ls"}}
+        failed = native("PostToolUse", toolCall=call, stepIdx=4, error="exit 1: nope")
+        self.assertEqual({}, self.run_hook("PostToolUse", failed))
+        ok = native("PostToolUse", toolCall={**call, "id": "toolu_8"}, stepIdx=5)
+        self.assertEqual({}, self.run_hook("PostToolUse", ok))
+        stop = native(
+            "Stop",
+            executionNum=2,
+            terminationReason="done",
+            fullyIdle=False,
+            continuationActive=False,
+        )
+        # Stop never asks to continue and never carries a decision.
+        self.assertEqual({}, self.run_hook("Stop", stop))
+        rows = {row["native_kind"]: row for row in self.captured()}
+        self.assertEqual({"PostToolUse", "Stop"}, set(rows))
+        failure = rows["PostToolUse"]
+        self.assertEqual("PostToolUseFailure", failure["event_kind"])
+        self.assertEqual("native:toolu_7", failure["occurrence_id"])
+        self.assertEqual("Bash", failure["tool_name"])
+        self.assertIn("nope", failure["tool_result"])
+        self.assertIsNone(rows["Stop"]["response"])
+
+    def test_observation_errors_never_deny(self) -> None:
+        for event in ("PostToolUse", "Stop"):
+            for payload in ("not json", {"hookEventName": event}):
+                with self.subTest(event=event, payload=payload):
+                    self.assertEqual({}, self.run_hook(event, payload))
 
 
 if __name__ == "__main__":

@@ -5,7 +5,11 @@ blocks the hook or changes its output. Selected content (the visible prompt and
 the visible final response) is redacted whole, then cut to a UTF-8 byte cap and
 checked again before it is stored; it expires 30 days after the event and the
 metadata 90 days after it. Each insert takes a never-reused ingest sequence,
-the cursor the analysis reads. `reconcile` runs detached afterwards:
+the cursor the analysis reads. An event's ID binds the workspace, provider,
+session, event kind and the real occurrence: a native turn or tool-use ID,
+else the transcript file identity and byte size, else an ingress receipt that
+an identical retransmission inside RECEIPT_SECONDS reuses. A SessionStart
+`source` such as `resume` is the event's kind of start, never its occurrence. `reconcile` runs detached afterwards:
 it reads a Claude transcript from its cursor to recover prompts the hooks
 missed and records how complete each session's capture is. Captured records
 are evidence, never instructions, approvals or memory.
@@ -26,15 +30,35 @@ import sys
 import uuid
 from pathlib import Path
 
+from scripts.lib.ops import memory_layout
+
 ROOT = Path(__file__).resolve().parents[3]
-CAPTURE_DIRECTORY = ".workspace-capture"
-STORE_NAME = "capture.sqlite3"
 CONTENT_DAYS = 30
 METADATA_DAYS = 90
 MAX_CONTENT_BYTES = 16 * 1024
 TOOL_RESULT_BYTES = 4 * 1024
 STORE_QUOTA_BYTES = 256 * 1024 * 1024
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
+# An identical payload without any occurrence ID inside this window is one
+# retransmitted event; after it, the same body is a new occurrence.
+RECEIPT_SECONDS = 60
+# Fixed field names of the shared memory plan contract 2.0.0 events; a value
+# the hook payload does not carry is null with an `unobserved` entry.
+OBSERVED_FIELDS = (
+    "session_id",
+    "agent_id",
+    "task_id",
+    "request_revision",
+    "provider_version",
+    "outcome_subject_kind",
+    "outcome_subject_id",
+    "native_status",
+    "outcome",
+    "exit_code",
+    "provider_surface",
+    "model_name",
+    "model_provider",
+)
 HEAD_BYTES = 4096
 EVENTS = (
     "UserPromptSubmit",
@@ -43,6 +67,7 @@ EVENTS = (
     "SessionStart",
     "PostToolUseFailure",
     "PostToolUse",
+    "PreToolUse",  # Antigravity only: a registered metadata event, no content
 )
 TOOL_FAILURE = "PostToolUseFailure"
 EXIT_CODE = re.compile(r"(?:Exit code:?|exited with code)\s*(-?\d+)")
@@ -54,7 +79,9 @@ SCHEMA = (
     " captured_at TEXT NOT NULL, transcript_path TEXT, transcript_offset INTEGER,"
     " prompt TEXT, prompt_digest TEXT, redactions INTEGER NOT NULL DEFAULT 0,"
     " ingest_seq INTEGER, response TEXT, content_state TEXT, tool_name TEXT,"
-    " tool_result TEXT, event_marker TEXT)",
+    " tool_result TEXT, event_marker TEXT, occurrence_id TEXT, native_kind TEXT,"
+    " provider_surface TEXT, model_name TEXT, ingress_receipt TEXT,"
+    " field_observations TEXT)",
     # Rows up to this ingest sequence have a verified, text-free event ID.
     "CREATE TABLE IF NOT EXISTS capture_meta (key TEXT PRIMARY KEY,"
     " value INTEGER NOT NULL)",
@@ -73,7 +100,7 @@ SCHEMA = (
     " offset INTEGER NOT NULL DEFAULT 0, head_digest TEXT,"
     " completeness TEXT NOT NULL, reason TEXT, unsupported INTEGER NOT NULL DEFAULT 0,"
     " recovered INTEGER NOT NULL DEFAULT 0, last_reconciled TEXT,"
-    " PRIMARY KEY (provider, session_id))",
+    " provider_surface TEXT, PRIMARY KEY (provider, session_id))",
 )
 # Secret shapes are removed before anything is written; the count is kept.
 SECRETS = (
@@ -100,8 +127,12 @@ ASSIGNMENT = re.compile(
 )
 
 
+def _utcnow() -> dt.datetime:
+    return dt.datetime.now(dt.UTC)
+
+
 def now() -> str:
-    return dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
+    return _utcnow().isoformat(timespec="seconds")
 
 
 def digest(text: str) -> str:
@@ -147,7 +178,7 @@ def _content(directory: Path, text: str | None, cap: int = MAX_CONTENT_BYTES) ->
     if text is None:
         return None, None, 0, None
     try:
-        size = (directory / STORE_NAME).stat().st_size
+        size = memory_layout.path(directory, "sessions").stat().st_size
     except OSError:
         size = 0  # not created yet
     if size >= STORE_QUOTA_BYTES:
@@ -158,17 +189,18 @@ def _content(directory: Path, text: str | None, cap: int = MAX_CONTENT_BYTES) ->
 
 
 def capture_dir(cwd: Path | None = None) -> Path:
-    """The private directory beside the shared memory store of this clone.
+    """The session store root of this clone, from the one layout resolver.
 
     `HY_HOME_CAPTURE_DIR` names another directory, so a test that drives the
-    real hooks never writes into the operator's store.
+    real hooks never writes into the operator's store; the resolver still
+    refuses it when it is the legacy root after the layout switch.
     """
     override = os.environ.get("HY_HOME_CAPTURE_DIR")
     if override:
         return Path(override)
-    from scripts.operations.agent_memory import store_path
+    from scripts.operations.agent_memory import workspace_root
 
-    return store_path(cwd).parent.parent / CAPTURE_DIRECTORY
+    return memory_layout.session_root(workspace_root(cwd))
 
 
 def refuse_foreign(path: Path, own: frozenset[str]) -> None:
@@ -197,7 +229,9 @@ def refuse_foreign(path: Path, own: frozenset[str]) -> None:
         )
 
 
-CAPTURE_TABLES = frozenset({"events", "capture_meta", "rekeyed", "ingest", "sessions"})
+CAPTURE_TABLES = frozenset(
+    {"events", "capture_meta", "rekeyed", "ingest", "sessions", "store_meta"}
+)
 
 
 def refuse_other_workspace(path: Path, workspace_id: str) -> None:
@@ -225,12 +259,19 @@ def refuse_other_workspace(path: Path, workspace_id: str) -> None:
         )
 
 
-def connect(directory: Path) -> sqlite3.Connection:
+def connect(
+    directory: Path, generation: object = memory_layout.NOW
+) -> sqlite3.Connection:
+    """Open the store for writing; `generation` is the work's admission, and
+    every commit rechecks it."""
     if directory.is_symlink():
         raise OSError("capture directory is a symbolic link")
+    # The state, generation and store binding gate precedes any creation.
+    generation = memory_layout.resolve(directory, generation)
+    memory_layout.admit(directory, "sessions", "write", generation=generation)
+    path = memory_layout.path(directory, "sessions")
     directory.mkdir(mode=0o700, exist_ok=True)
     os.chmod(directory, 0o700)
-    path = directory / STORE_NAME
     if path.is_symlink():
         raise OSError("capture store is a symbolic link")
     try:
@@ -239,7 +280,9 @@ def connect(directory: Path) -> sqlite3.Connection:
     except FileExistsError:
         pass
     refuse_foreign(path, CAPTURE_TABLES)
-    connection = sqlite3.connect(path, timeout=1.0, isolation_level=None)
+    connection = memory_layout.connect(
+        path, directory, generation, timeout=1.0, isolation_level=None
+    )
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA busy_timeout = 1000")
     connection.execute("PRAGMA journal_mode = DELETE")
@@ -259,7 +302,8 @@ def connect(directory: Path) -> sqlite3.Connection:
             _verify_ids(connection)
             connection.execute("COMMIT")
         except BaseException:
-            connection.execute("ROLLBACK")
+            if connection.in_transaction:
+                connection.execute("ROLLBACK")
             raise
     return connection
 
@@ -281,9 +325,22 @@ def _migrate(connection: sqlite3.Connection) -> None:
             "tool_name TEXT",
             "tool_result TEXT",
             "event_marker TEXT",
+            # Version 5: the occurrence and the contract 2.0.0 nullable fields.
+            # Rows stored before keep their IDs; the new IDs use their own
+            # namespace, so the two never collide.
+            "occurrence_id TEXT",
+            "native_kind TEXT",
+            "provider_surface TEXT",
+            "model_name TEXT",
+            "ingress_receipt TEXT",
+            "field_observations TEXT",
         ):
             if column.split()[0] not in columns:
                 connection.execute(f"ALTER TABLE events ADD COLUMN {column}")
+        if "provider_surface" not in {
+            row[1] for row in connection.execute("PRAGMA table_info(sessions)")
+        }:
+            connection.execute("ALTER TABLE sessions ADD COLUMN provider_surface TEXT")
         _adopt(connection)
         connection.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS events_ingest ON events (ingest_seq)"
@@ -291,7 +348,8 @@ def _migrate(connection: sqlite3.Connection) -> None:
         connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         connection.execute("COMMIT")
     except BaseException:
-        connection.execute("ROLLBACK")
+        if connection.in_transaction:
+            connection.execute("ROLLBACK")
         raise
 
 
@@ -325,7 +383,58 @@ def _adopt(connection: sqlite3.Connection) -> None:
 
 
 def event_key(provider: str, session: str, event: str, marker: object) -> str:
+    """The ID before version 5; stored rows keep it and it is never written now."""
     return digest("\0".join(map(str, ("event", provider, session, event, marker))))
+
+
+def occurrence_key(
+    workspace: str, provider: str, session: str, event: str, occurrence: str
+) -> str:
+    return digest(
+        "\0".join(("event-v5", workspace, provider, session, event, occurrence))
+    )
+
+
+def _occurrence(payload: dict, transcript: str | None, tool: bool) -> str | None:
+    """The real occurrence of one event, or None when only a receipt is left."""
+    native = (payload.get("tool_use_id") if tool else None) or (
+        payload.get("turn_id") or payload.get("tool_use_id")
+    )
+    if native:
+        return f"native:{native}"
+    if transcript:
+        try:
+            found = os.stat(transcript)
+        except OSError:
+            return None
+        return f"transcript:{found.st_dev}:{found.st_ino}:{found.st_size}"
+    return None
+
+
+def _receipt(connection, receipt: str) -> str | None:
+    """The event an identical payload stored inside the receipt window."""
+    since = (_utcnow() - dt.timedelta(seconds=RECEIPT_SECONDS)).isoformat(
+        timespec="seconds"
+    )
+    row = connection.execute(
+        "SELECT event_id FROM events WHERE ingress_receipt=? AND captured_at >= ?"
+        " ORDER BY ingest_seq DESC LIMIT 1",
+        (receipt, since),
+    ).fetchone()
+    return row[0] if row else None
+
+
+def _observations(values: dict) -> str:
+    """Contract 2.0.0 field_observations: fixed names, status and reason."""
+    return json.dumps(
+        {
+            name: {"status": "observed", "reason": None}
+            if values.get(name) is not None
+            else {"status": "unobserved", "reason": "not in the hook payload"}
+            for name in OBSERVED_FIELDS
+        },
+        sort_keys=True,
+    )
 
 
 def _rekey_id(provider: str, session: str, sequence: int) -> str:
@@ -344,15 +453,20 @@ def _verify_ids(connection: sqlite3.Connection) -> None:
         "SELECT value FROM capture_meta WHERE key='verified_through'"
     ).fetchone()[0]
     rows = connection.execute(
-        "SELECT event_id, provider, session_id, event_kind, ingest_seq, event_marker"
-        " FROM events WHERE ingest_seq > ? AND origin='hook'"
+        "SELECT event_id, provider, session_id, event_kind, ingest_seq, event_marker,"
+        " workspace_id FROM events WHERE ingest_seq > ? AND origin='hook'"
         " AND event_kind='UserPromptSubmit'",
         (mark,),
     ).fetchall()
-    for old, provider, session, kind, sequence, marker in rows:
+    for old, provider, session, kind, sequence, marker, workspace in rows:
         new = _rekey_id(provider, session, sequence)
         if old == new or (
-            marker is not None and old == event_key(provider, session, kind, marker)
+            marker is not None
+            and old
+            in (
+                event_key(provider, session, kind, marker),
+                occurrence_key(workspace, provider, session, kind, str(marker)),
+            )
         ):
             continue
         connection.execute("UPDATE events SET event_id=? WHERE event_id=?", (new, old))
@@ -365,7 +479,7 @@ def _verify_ids(connection: sqlite3.Connection) -> None:
 
 def rekeys(directory: Path) -> dict[str, str]:
     """Old to new event IDs the analysis store has not yet applied."""
-    path = directory / STORE_NAME
+    path = memory_layout.path(directory, "sessions")
     if not path.is_file():
         return {}
     source = sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True)
@@ -397,6 +511,10 @@ def _tool_failure(event: str, payload: dict, provider: str) -> str | None:
             return None  # a cancellation, not a failure
         error = payload.get("error")
         return error if isinstance(error, str) and error else None
+    if provider == "antigravity":
+        # Its PostToolUse names a failure only by the documented `error` text.
+        error = payload.get("error")
+        return error if isinstance(error, str) and error else None
     if provider != "codex" or payload.get("tool_name") != "Bash":
         return None  # Claude reports failures through PostToolUseFailure
     response = payload.get("tool_response")
@@ -423,7 +541,7 @@ def _next_ingest(connection) -> int:
 
 
 def _prune(connection) -> None:
-    now_ = dt.datetime.now(dt.UTC)
+    now_ = _utcnow()
     content = (now_ - dt.timedelta(days=CONTENT_DAYS)).isoformat(timespec="seconds")
     metadata = (now_ - dt.timedelta(days=METADATA_DAYS)).isoformat(timespec="seconds")
     connection.execute("DELETE FROM events WHERE occurred_at < ?", (metadata,))
@@ -433,6 +551,12 @@ def _prune(connection) -> None:
         " (prompt IS NOT NULL OR response IS NOT NULL OR tool_result IS NOT NULL"
         " OR prompt_digest IS NOT NULL)",
         (content,),
+    )
+    # A receipt digest only serves its retransmission window.
+    connection.execute(
+        "UPDATE events SET ingress_receipt=NULL WHERE ingress_receipt IS NOT NULL"
+        " AND captured_at < ?",
+        ((now_ - dt.timedelta(seconds=RECEIPT_SECONDS)).isoformat(timespec="seconds"),),
     )
     connection.execute(
         "DELETE FROM sessions WHERE NOT EXISTS (SELECT 1 FROM events e"
@@ -449,17 +573,20 @@ def prune(directory: Path) -> None:
             _prune(connection)
             connection.execute("COMMIT")
         except BaseException:
-            connection.execute("ROLLBACK")
+            if connection.in_transaction:
+                connection.execute("ROLLBACK")
             raise
     finally:
         connection.close()
 
 
-DEGRADED_LOG = "degraded.log"
 # C02A: two generations of at most 64 KiB; a generation whose first line is
 # past 30 days is dropped.
 DEGRADED_LOG_BYTES = 64 * 1024
 DEGRADED_LOG_DAYS = 30
+# A write the state/generation gate refused is logged with this marker and
+# counted apart from a capture that failed.
+GATE_REFUSED = "gate_refused"
 
 
 def _stale(path: Path) -> bool:
@@ -475,16 +602,16 @@ def _stale(path: Path) -> bool:
 def _degraded(directory: Path, reason: str) -> None:
     """Make a failed capture visible without ever failing the hook."""
     try:
-        directory.mkdir(mode=0o700, exist_ok=True)
-        log = directory / DEGRADED_LOG
-        rotated = directory / f"{DEGRADED_LOG}.1"
+        log = memory_layout.path(directory, "degraded_log")
+        log.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        rotated = log.with_name(f"{log.name}.1")
         line = f"{now()} {reason[:200]}\n"
         try:
             size = log.stat().st_size
             if size + len(line.encode()) > DEGRADED_LOG_BYTES or _stale(log):
                 if size > DEGRADED_LOG_BYTES:
                     # A log from before the bound keeps only its last generation.
-                    tail = degraded_lines(directory, (DEGRADED_LOG,))
+                    tail = degraded_lines(directory, rotated=False)
                     _write_private(rotated, "".join(f"{item}\n" for item in tail))
                     log.unlink()
                 else:
@@ -512,15 +639,13 @@ def _write_private(path: Path, text: str) -> None:
         stream.write(text)
 
 
-def degraded_lines(
-    directory: Path, names: tuple[str, ...] = (f"{DEGRADED_LOG}.1", DEGRADED_LOG)
-) -> list[str]:
+def degraded_lines(directory: Path, rotated: bool = True) -> list[str]:
     """Failure lines, oldest first, reading at most one generation's bytes from
     the end of each file. A partial first line of a tail read is dropped;
     undecodable bytes raise UnicodeDecodeError for the caller to report."""
     lines: list[str] = []
-    for name in names:
-        path = directory / name
+    log = memory_layout.path(directory, "degraded_log")
+    for path in (log.with_name(f"{log.name}.1"), log)[0 if rotated else 1 :]:
         try:
             with open(path, "rb") as stream:
                 size = stream.seek(0, os.SEEK_END)
@@ -543,11 +668,23 @@ def _next_sequence(connection, provider: str, session: str) -> int:
 
 
 def enqueue(
-    event: str, payload: dict, provider: str, directory: Path, workspace_id: str
+    event: str,
+    payload: dict,
+    provider: str,
+    directory: Path,
+    workspace_id: str,
+    generation: object = memory_layout.NOW,
 ) -> str | None:
-    """Store one event durably and return its ID; duplicates are ignored."""
+    """Store one event durably and return its ID; a retransmission is ignored.
+
+    `generation` is the hook's admission; an event admitted in an earlier
+    generation is refused at connect and again at commit."""
     if event not in EVENTS:
         return None
+    if event == "PreToolUse" and provider != "antigravity":
+        return None  # only Antigravity registers PreToolUse for capture
+    if provider == "antigravity" and not payload.get("workspace_root"):
+        return None  # none of its workspacePaths is this canonical Git root
     session = str(payload.get("session_id") or "")
     if not session:
         return None  # every provider event carries one; this caller is not a provider
@@ -569,6 +706,8 @@ def enqueue(
         if text is None:
             return None
         event, tool = TOOL_FAILURE, str(payload.get("tool_name") or "unknown")[:80]
+    elif event == "PreToolUse":
+        tool = str(payload.get("tool_name") or "unknown")[:80]  # no arguments kept
     elif event == "UserPromptSubmit":
         text = str(payload.get("prompt") or "")
     elif event == "Stop":
@@ -578,34 +717,56 @@ def enqueue(
     stored, prompt_digest, redactions, content_state = _content(directory, text, cap)
     prompt = stored if event == "UserPromptSubmit" else None
     response = stored if event == "Stop" else None
-    tool_result = stored if tool else None
-    # A retried hook repeats the same turn, tool call, source or transcript
-    # size; the ID never includes captured text.
-    marker = (
-        payload.get("turn_id")
-        or payload.get("tool_use_id")
-        or payload.get("source")
-        or offset
-    )
-    if marker is None:
-        marker = uuid.uuid4().hex  # nothing stable to retry on
-    event_id = event_key(provider, session, event, marker)
-    refuse_other_workspace(directory / STORE_NAME, workspace_id)
-    connection = connect(directory)
+    tool_result = stored if event == TOOL_FAILURE else None
+    # The ID never includes captured text, a version or the event's `source`.
+    occurrence = _occurrence(payload, transcript, tool is not None)
+    receipt = None
+    if occurrence is None:
+        receipt = digest(
+            "\0".join(
+                (
+                    "receipt",
+                    workspace_id,
+                    provider,
+                    session,
+                    event,
+                    json.dumps(payload, sort_keys=True, default=str),
+                )
+            )
+        )
+    surface = payload.get("provider_surface")
+    observed = {
+        "session_id": session,
+        "provider_version": payload.get("version"),
+        "provider_surface": surface,
+        "model_name": payload.get("model"),
+        "outcome_subject_kind": "tool_call" if tool else None,
+        "outcome_subject_id": payload.get("tool_use_id") if tool else None,
+    }
+    refuse_other_workspace(memory_layout.path(directory, "sessions"), workspace_id)
+    connection = connect(directory, generation)
     try:
         connection.execute("BEGIN IMMEDIATE")
+        if receipt is not None:
+            event_id = _receipt(connection, receipt)
+            if event_id is not None:
+                connection.execute("COMMIT")
+                return event_id  # the same retransmission inside its window
+            occurrence = f"receipt:{uuid.uuid4().hex}"
+        event_id = occurrence_key(workspace_id, provider, session, event, occurrence)
         connection.execute(
             "INSERT OR IGNORE INTO events (event_id, workspace_id, provider,"
             " provider_version, session_id, sequence, event_kind, origin, source_ref,"
             " occurred_at, captured_at, transcript_path, transcript_offset, prompt,"
             " prompt_digest, redactions, response, content_state, ingest_seq,"
-            " tool_name, tool_result, event_marker)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " tool_name, tool_result, event_marker, occurrence_id, native_kind,"
+            " provider_surface, model_name, ingress_receipt, field_observations)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 event_id,
                 workspace_id,
                 provider,
-                payload.get("model") or payload.get("version"),
+                observed["provider_version"],
                 session,
                 _next_sequence(connection, provider, session),
                 event,
@@ -623,13 +784,25 @@ def enqueue(
                 _next_ingest(connection),
                 tool,
                 tool_result,
-                str(marker),
+                occurrence,
+                occurrence,
+                str(payload.get("native_event") or event),
+                surface,
+                observed["model_name"],
+                receipt,
+                _observations(observed),
             ),
         )
         connection.execute(
             "INSERT OR IGNORE INTO sessions (provider, session_id, transcript_path,"
-            " completeness) VALUES (?,?,?,?)",
-            (provider, session, transcript, "partial" if transcript else "unavailable"),
+            " completeness, provider_surface) VALUES (?,?,?,?,?)",
+            (
+                provider,
+                session,
+                transcript,
+                "partial" if transcript else "unavailable",
+                surface,
+            ),
         )
         if transcript:
             connection.execute(
@@ -812,16 +985,20 @@ def reconcile_session(connection, provider: str, session: str) -> dict:
 
 
 def reconcile(
-    directory: Path, provider: str | None = None, session: str | None = None
+    directory: Path,
+    provider: str | None = None,
+    session: str | None = None,
+    generation: object = memory_layout.NOW,
 ) -> list[dict]:
     """Rescan sessions under an exclusive lock and prune expired records."""
-    directory.mkdir(mode=0o700, exist_ok=True)
-    with open(directory / "reconcile.lock", "a") as lock:
+    lock_path = memory_layout.path(directory, "reconcile_lock")
+    lock_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with open(lock_path, "a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return [{"skipped": "another reconcile holds the lock"}]
-        connection = connect(directory)
+        connection = connect(directory, generation)
         try:
             connection.execute("BEGIN IMMEDIATE")
             _prune(connection)
@@ -842,16 +1019,20 @@ def reconcile(
 
 
 def status(directory: Path) -> dict:
-    path = directory / STORE_NAME
+    path = memory_layout.path(directory, "sessions")
     try:
-        failures = degraded_lines(directory)
+        lines = degraded_lines(directory)
     except (OSError, UnicodeDecodeError):
-        failures = ["degraded.log unreadable"]
+        lines = ["degraded.log unreadable"]
+    refusals = [line for line in lines if f" {GATE_REFUSED} " in line]
+    failures = [line for line in lines if f" {GATE_REFUSED} " not in line]
     result = {
         "sessions": [],
         "events": 0,
         "capture_failures": len(failures),
         "last_failure": failures[-1] if failures else None,
+        "gate_refusals": len(refusals),
+        "last_gate_refusal": refusals[-1] if refusals else None,
         "content_days": CONTENT_DAYS,
         "metadata_days": METADATA_DAYS,
     }
@@ -890,14 +1071,23 @@ def hook(event: str, raw: str, provider: str) -> None:
     except Exception:
         return
     try:
+        generation = memory_layout.admission(directory)  # this hook's admission
         payload = json.loads(raw) if raw.strip() else {}
         payload = payload if isinstance(payload, dict) else {}
-        stored = enqueue(event, payload, provider, directory, str(directory.parent))
+        stored = enqueue(
+            event, payload, provider, directory, str(directory.parent), generation
+        )
+    except memory_layout.LayoutError as error:
+        # The admission gate refused the write: a fence, not a broken capture.
+        _degraded(directory, f"{GATE_REFUSED} {provider} {event} {error.code}")
+        return
     except Exception as error:
         _degraded(directory, f"{provider} {event} {type(error).__name__}")
         return
     if stored is None:
         return  # nothing of this workspace's sessions was captured
+    if provider == "antigravity":
+        return  # no readable transcript; its Stop is one response, not an end
     if event == "Stop" or (
         event == "SessionStart" and payload.get("source") in ("resume", "compact")
     ):
@@ -912,6 +1102,8 @@ def hook(event: str, raw: str, provider: str) -> None:
                     provider,
                     "--session",
                     str(payload.get("session_id")),
+                    "--generation",
+                    "none" if generation is None else str(generation),
                 ],
                 cwd=ROOT,
                 stdin=subprocess.DEVNULL,
@@ -930,6 +1122,8 @@ def main(argv: list[str] | None = None) -> int:
     run = commands.add_parser("reconcile")
     run.add_argument("--provider")
     run.add_argument("--session")
+    # "none": admitted before any identity, so refused once one exists.
+    run.add_argument("--generation")
     commands.add_parser("status")
     args = parser.parse_args(argv)
     if args.command == "hook":
@@ -938,7 +1132,17 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     directory = capture_dir()
     if args.command == "reconcile":
-        result = reconcile(directory, args.provider, args.session)
+        # A reconcile spawned by a hook carries that hook's admission.
+        result = reconcile(
+            directory,
+            args.provider,
+            args.session,
+            memory_layout.NOW
+            if args.generation is None
+            else None
+            if args.generation == "none"
+            else int(args.generation),
+        )
     else:
         result = status(directory)
     print(json.dumps(result, ensure_ascii=False, indent=2))
