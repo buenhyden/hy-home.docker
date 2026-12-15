@@ -1,6 +1,6 @@
 ---
 title: "A02B Architecture and Archive Task for Package 6.1.0"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -99,13 +99,15 @@ None.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted the criterion below in chat on 2026-12-15 ("b5 수용").
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0070 | accept | pending | E01,E02,E03,E04 | #remaining-conditions | - | @buenhyden | - |
+| AC-0070 | accept | accepted | E01,E02,E03,E04 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Owner acceptance.
+- Owner acceptance: given on 2026-12-15 ("b5 수용").
 - P17 renames the 76 enumerated documents to the new prefixes and names, removes the legacy profiles and the exception list, and resets Stage 98 and Stage 90.
 - Other workspaces adopt the same contract in their own A02B.
 

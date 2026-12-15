@@ -1,6 +1,6 @@
 ---
 title: "A09 Runners and Bots Task for Package 6.1.0"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -116,16 +116,18 @@ None.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted the criterion below in chat on 2026-12-15 ("b5 수용").
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0078 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14  | #remaining-conditions | - | @buenhyden | - |
+| AC-0078 | accept | accepted | E01,E02,E03,E04,E05,E06,E07,E08,E10,E11,E12,E13,E14 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Hosted candidate on this change's PR (E13).
-- The pre-existing Renovate config migration (E09) belongs to its own change.
+- Hosted candidate on this change's PR: passed (E13).
+- The pre-existing Renovate config migration (E09, optional, unresolved and therefore not cited by the decision) belongs to its own change.
 - The live writer freeze, new-root run and ref read-back (R131-R133) are P17.
-- Owner acceptance.
+- Owner acceptance: given on 2026-12-15 ("b5 수용").
 
 #### Handoff
 
@@ -135,7 +137,7 @@ None: no runtime state changed.
 
 ##### Next Owner
 
-Owner observation of E13 and acceptance of AC-0078, then A10-FORECAST-OBSERVABILITY.
+AC-0078 is accepted; then A10-FORECAST-OBSERVABILITY.
 
 ## 적용과 확인
 

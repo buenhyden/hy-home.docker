@@ -1,6 +1,6 @@
 ---
 title: "A08 Quality and Git Task for Package 6.1.0"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -89,7 +89,7 @@ An independent and a security review of `23b156e04` found the route could skip r
 
 ##### Blockers and Decisions
 
-- Hosted selection for this change is observed only when its PR runs; until then E11 is NOT_RUN.
+- Hosted selection for this change was observed on its PR (E11, PASS).
 - The route trusts a literal value search for consumers. A consumer that derives an image value without naming it needs its own route; this is recorded as a review limit in R152.
 - Local replay of the before-change bundle execution was not run (hosted 678 seconds is the reference); only selection and the pin leaf were timed locally.
 - No question was asked in this change.
@@ -124,14 +124,15 @@ None.
 
 ##### Criterion Decisions
 
+The owner, @buenhyden, accepted the criterion below in chat on 2026-12-15 ("b5 수용").
+
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0077 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15  | #remaining-conditions | - | @buenhyden | - |
+| AC-0077 | accept | accepted | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15 | #criterion-decisions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Hosted selection and aggregate on this change's PR (E11).
-- Owner acceptance.
+None for AC-0077: the hosted checks passed (E11), E03 and E12 are resolved by E14 and E15, and the owner accepted it on 2026-12-15.
 
 #### Handoff
 
@@ -141,7 +142,7 @@ None: no runtime state changed.
 
 ##### Next Owner
 
-Owner observation of E11 and acceptance of AC-0077, then A09-RUNNERS-BOTS. Pending for A09: runner allocation and queue classification (runner missing, billing, queue, install, check, upload) for hosted jobs.
+AC-0077 is accepted; then A09-RUNNERS-BOTS. Pending for A09: runner allocation and queue classification (runner missing, billing, queue, install, check, upload) for hosted jobs.
 
 ## 적용과 확인
 

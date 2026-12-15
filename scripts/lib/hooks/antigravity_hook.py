@@ -61,7 +61,7 @@ RUN_COMMAND_KEYS = frozenset(
 # ponytail: argument names of the file tools are not documented; these are the
 # legacy names plus plain forms. An unknown key leaves the edit without a
 # target, which the shared parser refuses.
-PATH_KEYS = ("TargetFile", "AbsolutePath", "FilePath", "file_path", "path")
+PATH_KEYS = ("TargetFile", "AbsolutePath", "FilePath", "Path", "file_path", "path")
 TEXT_KEYS = ("CodeContent", "ReplacementContent", "Content", "content")
 MAX_REASON_CHARS = 4000
 FAILED = "Repository policy evaluation could not run; the call is refused."

@@ -86,6 +86,22 @@ class EnvelopeTests(unittest.TestCase):
         # No recognised path: the shared parser refuses an edit without target.
         self.assertEqual(("Edit", {}), (unknown["tool_name"], unknown["tool_input"]))
 
+    def test_the_native_path_key_names_the_written_file(self) -> None:
+        # agy 1.5.30 names a write target `Path` (TSK-0065 E14, 2026-12-15).
+        envelope = adapter.to_envelope(
+            "PreToolUse",
+            json.dumps(tool("write_file", Path="a.md", Content="x")),
+        )
+        self.assertEqual(
+            ("Write", {"file_path": "a.md", "content": "x"}),
+            (envelope["tool_name"], envelope["tool_input"]),
+        )
+        with self.assertRaises(adapter.NativePayloadError):
+            adapter.to_envelope(
+                "PreToolUse",
+                json.dumps(tool("write_file", Path="a.md", TargetFile="b.md")),
+            )
+
     def test_multi_replace_keeps_every_chunk(self) -> None:
         envelope = adapter.to_envelope(
             "PreToolUse",
