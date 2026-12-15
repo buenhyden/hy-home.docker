@@ -1,14 +1,14 @@
 ---
 title: "D-ACCEPT Final Docker Acceptance Task"
-version: "0.14.0"
+version: "0.15.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-13"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0055"
 parent_ids:
@@ -206,6 +206,7 @@ Owner decision in this session, 2026-12-12 21:3x KST ("검토한 권장 사항 �
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0055 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0055 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0055 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -242,12 +243,13 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0065 | accept | pending | E01,E02,E14 | #remaining-conditions | - | @buenhyden | - |
+| AC-0065 | accept | accepted | E01,E02,E14 | #remaining-conditions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
 - Owner acceptance of AC-0065 as the basic Docker status at `f444b0798`; operational rows (W2/W1b, W3, delivery, Gmail, agent rows) are accepted in their owner Tasks when observed; the natural run chain was observed on 2026-12-13 (E14).
 - Wiki branch: NOT_SELECTED for Docker by the owner on 2026-12-13 (package 6.1.0 Q11); the R2 memory-export removal stays required before P17.
+- 2026-12-15: the owner, @buenhyden, accepted AC-0065 in chat on 2026-12-15 (accepted in chat on 2026-12-15); the open items above stay with their named owners. Every Work Unit assigned to this Task has PASS evidence and each criterion it decides is accepted, so the Task is completed.
 
 #### Handoff
 

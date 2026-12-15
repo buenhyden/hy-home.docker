@@ -1,14 +1,14 @@
 ---
 title: "D-WS v11 Workspace Baseline Task"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-11"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0031"
 parent_ids:
@@ -163,6 +163,7 @@ Decisions DEC-01 to DEC-19 and the owner answers above are not asked again. The 
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0031 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0031 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0031 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -196,11 +197,13 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0032 | accept | pending | E01,E02,E03,E04,E05 | #remaining-conditions | - | @buenhyden | - |
+| AC-0032 | accept | accepted | E01,E02,E03,E04,E05 | #remaining-conditions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
 Owner acceptance of AC-0032 is pending. The residuals in the baseline table stay with their owners; nothing here accepts D09 criterion 104 or 105, SPEC-0274 AC-0032 to AC-0034 or this package's AC-0025 to AC-0031.
+
+2026-12-15: the owner, @buenhyden, accepted AC-0032 in chat on 2026-12-15 (accepted in chat on 2026-12-15); the open items above stay with their named owners. Every Work Unit assigned to this Task has PASS evidence and each criterion it decides is accepted, so the Task is completed.
 
 #### Handoff
 
