@@ -1,14 +1,14 @@
 ---
 title: "k8s OTLP Label Mapping Task"
-version: "0.3.6"
+version: "0.4.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-03"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0030"
 parent_ids:
@@ -58,12 +58,19 @@ On 2026-12-03 the user asked, in this chat, to act on hy-home.k8s's reply `_work
 - Revised the same day: hy-home.k8s replaced its reply (`_workspace/hy-home-docker-reply-20261203.md`, 08:13 KST) and keeps metrics on the Prometheus remote_write route (TLS, Basic Auth) because a Prometheus-to-OTLP-to-Prometheus round trip changes `job`/`instance`, staleness and name suffixes. The receiver now has no metrics output and the `k8s_metrics` components are removed; the earlier label pass-through no longer applies. The reply also names the log attributes it will send (`service.name` is the app or container name, `deployment.environment=dev`, `service.name=kubernetes-events` for events), so `app`, `env` and `job="kubernetes-events"` are derived from them.
 - The reply's "No data" query (`sum(increase(tempo_distributor_spans_received_total[1h]))`) returned 22,086 on 2026-12-03, so the earlier empty result was a gap at that time, not a missing scrape.
 
+###### Owner decision 2026-12-15
+
+Source: user
+
+In chat on 2026-12-15 the owner, @buenhyden, accepted the pending criteria of the Stage 03 records ("모두 수용"). Every required non-PASS row here is resolved by a later PASS on the same Work Unit and Check (#resolution-links), so criterion 31 is accepted and this Task is completed.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0204-TSK-0030 | draft | ready | #inputs-and-authority |
 | SPEC-0204-TSK-0030 | ready | in-progress | #work-performed |
+| SPEC-0204-TSK-0030 | in-progress | completed | #owner-decision-2026-12-15 |
 
 ##### Blockers and Decisions
 
@@ -107,11 +114,11 @@ E02 resolves E01, E07 resolves E06, E15 resolves E14, E18 resolves E12, E19 reso
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 31 | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20 | Traces and logs read back on the `k8s` receiver; waits for owner acceptance | @buenhyden |
+| 31 | accepted | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20 | Traces and logs read back on the `k8s` receiver; the owner, @buenhyden, accepted on 2026-12-15 in chat (#owner-decision-2026-12-15) | @buenhyden |
 
 ##### Remaining Conditions
 
-Owner acceptance.
+None since 2026-12-15: the owner accepted criterion 31.
 
 #### Handoff
 
@@ -121,7 +128,7 @@ The Alloy README and guide.
 
 ##### Next Owner
 
-@buenhyden; hy-home.k8s for the switch.
+None since 2026-12-15: criterion 31 is accepted and this Task is completed. The Alloy receiver stays with its README and guide.
 
 ## 적용과 확인
 
