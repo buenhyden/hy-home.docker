@@ -1,15 +1,23 @@
 ---
 title: "Supply-Chain Review and Artifact Evidence Task"
-version: "0.2.2"
+version: "0.3.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "cancelled"
 owner: "@buenhyden"
-updated: "2026-12-03"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0212-TSK-0052"
 parent_ids:
 - "SPEC-0212-PLAN-0001"
 created: "2026-11-10"
+cancellation:
+  reason: "Cancelled on 2026-12-15: the per-round release-age gate (POL-0086-R59 and R63) and SPEC-0276 TSK-0042 (AC-0046 and AC-0057 accepted) replaced this whole-ledger review, and the running OpenBao 2.7.3 r1 and PostgreSQL 18.7 images superseded the OpenBao r4 window and the PostgreSQL 18.6 exposure"
+  authorization_ref: "#owner-decision-2026-12-15"
+  criteria_disposition:
+  - criterion: 104
+    withdrawal_ref: "#owner-decision-2026-12-15"
+  - criterion: 105
+    withdrawal_ref: "#owner-decision-2026-12-15"
 ---
 
 # Supply-Chain Review and Artifact Evidence Task
@@ -98,6 +106,7 @@ Actual URLs, times, query counts and limits remain in the existing
 | --- | --- | --- | --- |
 | SPEC-0212-TSK-0052 | draft | ready | #current-request-and-public-origin-scope-2026-11-10 |
 | SPEC-0212-TSK-0052 | ready | in-progress | #current-request-and-public-origin-scope-2026-11-10 |
+| SPEC-0212-TSK-0052 | in-progress | cancelled | #owner-decision-2026-12-15 |
 
 #### Public source refresh result 2026-11-10
 
@@ -278,6 +287,28 @@ The Ollama exporter now has official Node.js and OpenSSL evidence for packages
 found in its image. Service applicability remains pending. Blog ingestion
 still needs evidence from its external producer. GitHub API pagination and
 registry access failures are recorded alongside their bounded fallbacks.
+
+#### Owner decision 2026-12-15
+
+Source: user
+
+In chat on 2026-12-15 the owner, @buenhyden, directed that Stage 03 Specs,
+Plans and Tasks whose direction no longer matches the current work are
+retired. This Task is cancelled on that basis. Criterion 104's one-time review
+of every ledger entry was replaced by the per-round release-age gate that
+[POL-0086](../../../05.operations/02.policies/10.platform-and-backup/0086-dependency-version-management.md)
+R59 and R63 own and by SPEC-0276 TSK-0042 (AC-0046 and AC-0057 accepted); its
+OpenBao r4 window and PostgreSQL 18.6 exposure rows are superseded by the
+running `hy-home/openbao:2.7.3-go1.27.4-net0.62.0-r1` and `postgres:18.7`
+images. Criterion 105's per-artifact signature, provenance and SBOM check is
+a step of each promotion in
+[RUN-0009](../../../05.operations/03.runbooks/10.platform-and-backup/0009-release-management.md),
+whose owning Task records it; the only scripted gate
+(`scripts/security/verify-sample-service-supply-chain.sh`) covers the sample
+service, so an automated per-artifact gate for the third-party images is not
+part of the current direction and stays an open item for a Spec after P17.
+Both criteria stay in the Spec, so they are closed as not-required for those
+reasons, not accepted; all evidence keeps its text.
 
 ### Blockers and Decisions
 
@@ -624,8 +655,8 @@ permission broke archiving. The OpenBao r4 window stays open for the owner. The 
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 104 | pending | Ledger fresh review, D09 v9 gate state, Fresh upstream release lookup | On 2026-11-27 both gates fail on stale facts (2026-11-10); a fresh lookup of the 54 GitHub-sourced entries finds 28 at upstream latest and 21 behind, recorded per entry as residuals; the behind entries need an update round and the 32 non-GitHub entries their own lookup. | SPEC-0212 TSK-0052 |
-| 105 | pending | Artifact verification | Three public final candidates scanned. Qdrant index signature verified; other publisher proofs, final custom artifacts and residual decisions remain pending. | SPEC-0212 TSK-0052 |
+| 104 | not-required | Ledger fresh review, D09 v9 gate state, Fresh upstream release lookup | Superseded by the per-round release-age gate (POL-0086-R59, R63) and SPEC-0276 TSK-0042 (AC-0046, AC-0057 accepted); the OpenBao r4 window and PostgreSQL 18.6 exposure are superseded by the running OpenBao 2.7.3 r1 and PostgreSQL 18.7 images; owner decision 2026-12-15 (#owner-decision-2026-12-15) | @buenhyden |
+| 105 | not-required | Artifact verification | Per-artifact signature, provenance and SBOM evidence is a RUN-0009 promotion step recorded by its owning Task; an automated per-artifact gate for third-party images is not part of the current direction and is an open item for a post-P17 Spec; owner decision 2026-12-15 (#owner-decision-2026-12-15) | @buenhyden |
 
 ### Remaining Conditions
 
@@ -641,6 +672,12 @@ as a residual, independently verified security dispositions for affected or
 blocked components, and a verification row for each selected artifact. A
 receipt for one component or artifact never proves another.
 
+2026-12-15: none remain here. This Task is cancelled and criteria 104 and 105
+are not-required (#owner-decision-2026-12-15). Version adoption runs through the
+POL-0086 release-age gate; per-artifact verification stays a RUN-0009
+promotion step, and an automated per-artifact gate is an open item for a Spec
+after P17.
+
 ## Handoff
 
 ### Promotion Receipt
@@ -650,3 +687,5 @@ None: nothing was recorded here before this Task moved to the common form.
 ### Next Owner
 
 None: nothing was recorded here before this Task moved to the common form.
+None in this package since 2026-12-15: the Task is cancelled; POL-0086 and
+RUN-0009 own the continuing work.
