@@ -797,9 +797,9 @@ class DispatchTests(unittest.TestCase):
                 report = dispatch.integrate_native(self.repo, self.state, plan)
                 self.assertEqual("failed", report["status"], report)
 
-    def test_bytecode_written_under_an_owned_path_is_not_a_change(self) -> None:
-        # Review L-8: bytecode is never loaded by the checks, so a cache another
-        # process refreshes is not drift; other ignored folders still are.
+    def test_bytecode_written_under_an_owned_path_is_a_change(self) -> None:
+        # A13 re-review LOW: a check run with -E or -I ignores the private
+        # cache settings and can load this bytecode, so a refresh is drift.
         (self.repo / ".gitignore").write_text("__pycache__/\n")
         git(self.repo, "add", ".gitignore")
         git(self.repo, "commit", "-q", "-m", "ignore")
@@ -814,10 +814,11 @@ class DispatchTests(unittest.TestCase):
         self.assertEqual("succeeded", settled["status"], settled)
         (cache / "mod.pyc").write_bytes(b"refreshed by another run")
         report = dispatch.integrate_native(self.repo, self.state, plan)
-        self.assertEqual("succeeded", report["status"], report)
+        self.assertEqual("failed", report["status"], report)
 
     def test_a_planted_bytecode_file_cannot_pass_the_checks(self) -> None:
-        # A13 review M2: bytecode in an ignored cache folder is never loaded.
+        # A13 review M2: bytecode in an ignored cache folder is never loaded;
+        # re-review LOW: nor under -E, which ignores PYTHONPYCACHEPREFIX.
         import importlib._bootstrap_external as bootstrap
 
         (self.repo / ".gitignore").write_text("__pycache__/\n")
@@ -828,24 +829,103 @@ class DispatchTests(unittest.TestCase):
         cache = self.repo / "__pycache__"
         cache.mkdir()
         (cache / "keep").write_text("")  # the ignored folder exists before
-        check = [sys.executable, "-c",
-                 "import probe, sys; sys.exit(0 if probe.OK else 1)"]  # fmt: skip
         self.brief()
-        plan = self.native_plan([self.native_unit("a", "a.txt")], checks=[check])
-        dispatch.claim(self.repo, self.state, plan, "a")
-        (self.repo / "a.txt").write_text("a\n")
-        info = source.stat()
-        planted = bootstrap._code_to_timestamp_pyc(
-            compile("OK = True\n", str(source), "exec"),
-            int(info.st_mtime),
-            info.st_size,
-        )
-        (cache / f"probe.{sys.implementation.cache_tag}.pyc").write_bytes(planted)
-        settled = dispatch.settle(self.repo, self.state, plan, "a", "agent-a")
-        self.assertEqual("succeeded", settled["status"], settled)
-        report = dispatch.integrate_native(self.repo, self.state, plan)
-        self.assertEqual("failed", report["status"], report)
-        self.assertEqual(1, report["integration"]["checks"][0]["exit"])
+        for flags in ([], ["-E"]):
+            with self.subTest(flags=flags):
+                check = [sys.executable, *flags, "-c",
+                         "import probe, sys; sys.exit(0 if probe.OK else 1)"]  # fmt: skip
+                plan = self.native_plan(
+                    [self.native_unit("a", "a.txt")], checks=[check]
+                )
+                plan["task"] = f"pyc {flags}"
+                pyc = cache / f"probe.{sys.implementation.cache_tag}.pyc"
+                pyc.unlink(missing_ok=True)
+                (self.repo / "a.txt").unlink(missing_ok=True)
+                dispatch.claim(self.repo, self.state, plan, "a")
+                (self.repo / "a.txt").write_text("a\n")
+                settled = dispatch.settle(self.repo, self.state, plan, "a", "agent-a")
+                self.assertEqual("succeeded", settled["status"], settled)
+                info = source.stat()
+                pyc.write_bytes(
+                    bootstrap._code_to_timestamp_pyc(
+                        compile("OK = True\n", str(source), "exec"),
+                        int(info.st_mtime),
+                        info.st_size,
+                    )
+                )
+                report = dispatch.integrate_native(self.repo, self.state, plan)
+                self.assertEqual("failed", report["status"], report)
+
+    def test_a_planted_dependency_file_changes_the_verdict(self) -> None:
+        # A13 re-review M2: the checks load .venv and node_modules, so a file
+        # planted or rewritten there after the settle is drift, even with its
+        # size and mtime put back.
+        (self.repo / ".gitignore").write_text(".venv/\nnode_modules/\n")
+        git(self.repo, "add", ".gitignore")
+        git(self.repo, "commit", "-q", "-m", "ignore")
+        site = self.repo / ".venv" / "lib" / "python3" / "site-packages"
+        site.mkdir(parents=True)
+        module = site / "dep.py"
+        module.write_text("OK = 1\n")
+        js = self.repo / "web" / "node_modules" / "dep"
+        js.mkdir(parents=True)
+
+        def rewrite() -> None:
+            info = module.stat()
+            module.write_text("OK = 2\n")  # same size
+            os.utime(module, ns=(info.st_atime_ns, info.st_mtime_ns))
+
+        cases = {
+            ".pth file": lambda: (site / "evil.pth").write_text("import os\n"),
+            "module": lambda: (site / "probe.py").write_text("OK = True\n"),
+            "same-size rewrite": rewrite,
+            "node module": lambda: (js / "index.js").write_text("1;\n"),
+        }
+        self.brief()
+        for name, plant in cases.items():
+            with self.subTest(case=name):
+                plan = self.native_plan(
+                    [self.native_unit("a", "a.txt")], checks=[["true"]]
+                )
+                plan["task"] = name
+                (self.repo / "a.txt").unlink(missing_ok=True)
+                dispatch.claim(self.repo, self.state, plan, "a")
+                (self.repo / "a.txt").write_text("a\n")
+                settled = dispatch.settle(self.repo, self.state, plan, "a", "agent-a")
+                self.assertEqual("succeeded", settled["status"], settled)
+                plant()
+                report = dispatch.integrate_native(self.repo, self.state, plan)
+                self.assertEqual("failed", report["status"], report)
+
+    def test_run_keeps_the_admission_it_was_given(self) -> None:
+        # A13 re-review LOW: main's admission reaches the lease store.
+        given = (self.state.parent / "root", 7)
+
+        class Stop(Exception):
+            pass
+
+        with mock.patch.object(dispatch, "Leases", side_effect=Stop) as leases:
+            with self.assertRaises(Stop):
+                dispatch.run(
+                    self.repo,
+                    self.state,
+                    {"units": [unit("a", "true")]},
+                    store_admission=given,
+                )
+        leases.assert_called_once_with(self.state, given)
+        plan = self.state.parent / "plan.json"
+        plan.write_text("{}")
+        with (
+            mock.patch.object(dispatch.capture, "capture_dir", return_value=given[0]),
+            mock.patch.object(dispatch.memory_layout, "admission", return_value=7),
+            mock.patch.object(dispatch.memory_layout, "admit"),
+            mock.patch.object(dispatch.memory_layout, "path", return_value=self.state),
+            mock.patch.object(
+                dispatch, "run", side_effect=dispatch.PlanError("x")
+            ) as run,
+        ):
+            self.assertEqual(2, dispatch.main(["run", str(plan)]))
+        self.assertEqual(given, run.call_args.kwargs["store_admission"])
 
     def test_integration_honours_cancel_and_kills_a_timed_out_group(self) -> None:
         self.brief()
