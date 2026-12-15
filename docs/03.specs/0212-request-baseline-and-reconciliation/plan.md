@@ -1,13 +1,13 @@
 ---
 title: "Request Baseline and Reconciliation Plan"
-version: "2.29.1"
+version: "2.29.0"
 type: "sdlc/plan"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-11-30"
 layer: "specs"
 artifact_id: "SPEC-0212-PLAN-0001"
 parent_ids:
@@ -1274,10 +1274,8 @@ TSK-0064's Promotion Receipt names the target, phrase and commit per package;
 the handoff condition is the merge of its pull request.
 
 W125 promotes to `.github/workflow-contract.yml` (`guarantee`, `security_db`),
-`docs/99.templates/contracts/document-frontmatter.schema.json` and
-`docs/99.templates/contracts/document-profile.schema.json` (SemVer patterns,
-promoted in `84fa7a812`; commit `1f106e463` later moved that folder to
-`docs/99.templates/01.contracts/`, which changes no promoted meaning)
+`docs/99.templates/01.contracts/document-frontmatter.schema.json` and
+`docs/99.templates/01.contracts/document-profile.schema.json` (SemVer patterns)
 and `docs/00.workspace/03.process/documentation-protocol.md` (Version objects). The
 handoff condition is the merge of each pull request; TSK-0064's Promotion
 Receipt records each target.
