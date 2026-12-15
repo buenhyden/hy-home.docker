@@ -1,14 +1,14 @@
 ---
 title: "P12-T01 v6.7 Readiness Refresh Task"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-03"
+updated: "2026-12-15"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0026"
 parent_ids:
@@ -93,6 +93,7 @@ Unchanged from TSK-0018 and still open with their owners: the real Wiki integrat
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0026 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0026 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0026 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -125,11 +126,13 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0027 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09 | #remaining-conditions | - | @buenhyden | - |
+| AC-0027 | accept | accepted | E01,E02,E03,E04,E05,E06,E07,E08,E09 | #remaining-conditions | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
 AC-0027 waits for the owner's acceptance. The open Wiki items above stay with their owners.
+
+2026-12-15: the owner, @buenhyden, accepted AC-0027 in chat on 2026-12-15 (accepted in chat on 2026-12-15); the open items above stay with their named owners. Every Work Unit assigned to this Task has PASS evidence and each criterion it decides is accepted, so the Task is completed.
 
 #### Handoff
 

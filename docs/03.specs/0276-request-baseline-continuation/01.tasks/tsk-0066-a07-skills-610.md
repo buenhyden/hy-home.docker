@@ -1,6 +1,6 @@
 ---
 title: "A07 Skills Task for Package 6.1.0"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -103,7 +103,7 @@ Contract gap: a skill could name a repository script (`scripts/...`) that does n
 
 - Native Antigravity discovery, one correct selection and one near-miss non-selection are `NOT_RUN`: they need the owner's Antigravity session (E09).
 - Antigravity skill list (E11, 2026-12-15) observed; the selection and near-miss rows (E12) were blocked by the account quota, so E09 stays open. The list also loaded `~/.agents/skills/`, plugin skills under `~/.gemini/config/plugins/` and built-in skills under `~/.gemini/antigravity-cli/builtin/skills/`, folders the adapter's Skills control does not name.
-- Codex native discovery (E10): the 2026-12-15 run (E14) is FAIL. Codex 0.177.4 dropped skills over its skills context budget and listed none of the repository skills, so E10 stays open until a run shows the changed skills within the budget.
+- Codex native discovery (E10): the first 2026-12-15 run (E14) is FAIL. Codex 0.177.4 dropped skills over its skills context budget and listed none of the repository skills. The re-run without the account's user-level skill sources (E15) is PASS: the repository skills stay out of the implicit list by their `allow_implicit_invocation: false` policy, and explicit `$<skill_id>` invocation loaded all eight changed skills and all 24 canonical skills from `.agents/skills`.
 - The lasting evaluations are the two tests in `AgentGovernanceStructuralBoundaryTests` and the `AGC-SKILL-REFERENCE-MISSING` contract rule; `.agents/evaluations/` gained no file because evidence there needs a registered Stage 99 profile, which is outside this change.
 - The description-only selection run (E08) used one native Claude child of this session; it proves routing by description text only, not provider auto-selection.
 - `tests/lib/agent_governance/` does not exist; the governance contract tests live in `tests/validation/test_agent_governance_ci_routing.py`.
@@ -129,6 +129,7 @@ Contract gap: a skill could name a repository script (`scripts/...`) that does n
 | E12 | AC-0076 | W75 | observation | Same session, 2026-12-15T11:20:34Z-11:20:48Z | Antigravity CLI 1.5.30 `agy -p --output-format stream-json --print-timeout 240s`, default mode | one selection ("plan the approved Spec into exact files and checks"), one near-miss non-selection ("split this Plan into Task records") | - | NOT_RUN | Both prompts exited 3 before any model turn with `RESOURCE_EXHAUSTED (code 429): Individual quota reached` at 2026-12-15T11:20:34Z (`agy usage`: Gemini and Claude/GPT weekly limits 0%, resets 2026-12-18T09:56:55Z and 2026-12-20T07:54:22Z); no selection was observed | true | - |
 | E13 | AC-0076 | W75 | automated | `git archive HEAD` copy of worktree `fix/antigravity-path-key` at `a02333b62` (`main` `29ee1e81d` merged, holding the A07 change `2961fef57`), 2026-12-15; the class is in `tests/validation/test_agent_governance_ci_routing.py`; re-runs E01's command; resolves E01 | unittest, repository `.venv` Python 3.12.3 | `AgentGovernanceStructuralBoundaryTests` on a `git archive HEAD` copy | 0 | PASS | GREEN: 5 tests OK, including the near-miss and missing-script tests whose RED E01 recorded; the copy was deleted afterwards | true | E01 |
 | E14 | AC-0076 | W75 | observation | Codex session, owner approval of 2026-12-15 ("codex 진행"), disposable detached worktree from `main` `29ee1e81d`, 2026-12-15T11:47:06Z-11:48:05Z | Codex CLI 0.177.4 `codex exec -m gpt-5.6-terra -s read-only --json`, ChatGPT login | `.agents/skills` discovery of the changed skills | 0 | FAIL | Thread `01a27987-1abc-7873-8a88-aed3606581d1`, no tool call: Codex reported `Exceeded skills context budget. All skill descriptions were removed and 35 additional skills were not included in the model-visible skills list.`, and the 36 skills the model listed (system, plugin and app skills) named none of the eight skills `2961fef57` changed nor any other `.agents/skills` skill. A second run with `--ignore-user-config` (thread `01a27987-d2ff-7432-9430-1868262f53d2`) also exceeded the budget (26 skills dropped) and named none. The budget is spent by the account's user-level, plugin and app skills; this run cannot show whether the repository skills would be discovered within budget. Stream SHA-256 `a1803499ea6f381dda9eca2a93925c0c8c69f374a44561f52056577d0a2d8d29` and `c59ceba0a1468115efa43972d0b64eae39dde43bdad89e887a2a19686e42de76`; the captures and the worktree were deleted after hashing | true | - |
+| E15 | AC-0076 | W75 | observation | Codex session, owner approval of 2026-12-15 ("codex 진행"), disposable detached worktree from `main` `5b5ed48cf` (`.agents/skills/*/SKILL.md` list SHA-256 `2223d244bce62b34158583a7ce04dfca48f28b357eb1e24c3d85368c5d553413`, as in E11), 2026-12-15T12:29:28Z-12:38:59Z; user-level skill sources excluded by running with a temporary empty `HOME` and `CODEX_HOME` that held only a symlink to the existing login file, so no `~/.agents/skills`, user, plugin or app skill loaded; the user's real configuration was not changed; re-runs E10's and E14's command; resolves E10 and E14 | Codex CLI 0.177.4 `codex exec -m gpt-5.6-terra -s read-only --ephemeral --disable apps --json`, ChatGPT login, plus `codex debug prompt-input` | `.agents/skills` discovery of the changed skills | 0 | PASS | No tool call in any run, no skills budget warning. A plain listing (thread `01a279ad-e3b8-7ab3-acf8-f7fbff079eec`, and `01a279ae-4fe7-7321-9773-4a6d20f1c7fc` with the project trusted in the temporary home) and `debug prompt-input` show only the four built-in `.system` skills: every repository skill sets `policy.allow_implicit_invocation: false` in `agents/openai.yaml` ([Codex adapter](../../../../.codex/provider.md)), which keeps it out of the model-visible implicit list by design, so E14's missing names were this policy, not only the budget. A dummy-repository control in the same temporary home listed a skill without that file and did not list the 24 repository skill folders, with their `openai.yaml`, once copied in. Explicit `$<skill_id>` mentions then loaded the skills: thread `01a279b5-97d8-73a0-9bf3-36e9d442cbe2` reported all eight skills `2961fef57` changed with their worktree `.agents/skills/<skill_id>/SKILL.md` path and current metadata version (`compose-stack-agent` 1.4.0, `docker-compose-patterns` 1.4.0, `execution-plan-agent` 1.6.0, `infra-validate` 1.8.0, `knowledge-map-agent` 2.3.0, `ops-runbook-agent` 1.5.0, `stateful-recovery-contract-review` 1.4.0, `workspace-audit-revalidation` 1.4.0; all match the files), and thread `01a279b6-22cf-7741-a37d-b2d52bde4ba4` reported all 24 canonical skills at their `.agents/skills` paths, none `NOT PROVIDED`. The account's user-level, plugin and app skills are an environment condition outside the repository; with them loaded the budget overflow of E14 still applies. Stream SHA-256 `55ac9dc6c98d6fd0f32cabbff44c04852b0167af77385ae21169119d59d08657`, `78573c78e62f66eefb87cd3aedcf73a14c4d1644fb3116c8389dd3c15a96a407`, `e7d8082180f8f2fdad14d2fa1f9f77fc1eba9e5b631a31fbdcd1913750248274`, `e9b74e00d8aafc090026c885f5201f5a248bdd8f5c83ae4fe28e6a4a51f3fd2e`; the captures, temporary home and worktree were deleted after hashing | true | E10,E14 |
 
 ##### Resolution Links
 
@@ -140,11 +141,11 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0076 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14 | #remaining-conditions | - | @buenhyden | - |
+| AC-0076 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-- Owner-run Antigravity skill discovery and selection (E09); Codex discovery (E10), which failed on 2026-12-15 over the skills context budget (E14).
+- Owner-run Antigravity skill discovery and selection (E09). Codex discovery (E10), which failed on 2026-12-15 (E14), passed the same day with user-level skill sources excluded and explicit invocation (E15), which resolves E10 and E14.
 - Owner accepted on 2026-12-15 ("b5 수용") subject to TSK-0066 E09 and E12 (Antigravity selection and near miss, `NOT_RUN`) and E10 with E14 (Codex discovery, `NOT_RUN` and FAIL); recorded as pending because an accepted criterion requires PASS evidence and no unresolved required observation (SDLC).
 
 #### Handoff
@@ -155,7 +156,7 @@ None: no runtime state changed.
 
 ##### Next Owner
 
-Owner observation of E09-E10 and acceptance of AC-0076, then A08-QUALITY-GIT. Pending for A08: the nineteen skill descriptions without a near miss, if a later trigger change touches them.
+Owner observation of E09 (E10 is resolved by E15) and acceptance of AC-0076, then A08-QUALITY-GIT. Pending for A08: the nineteen skill descriptions without a near miss, if a later trigger change touches them.
 
 ## 적용과 확인
 
