@@ -1,6 +1,6 @@
 ---
 title: "A13 Accept Task for Package 6.1.0"
-version: "0.1.2"
+version: "0.2.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -119,6 +119,26 @@ Results:
 
   The `0158-example` and `0001-gateway` paths are illustrations, not dependencies. The hookify pattern `docs/00\.workspace/03\.process/sdlc\.md` is a renumbering leftover that the map rewrite misses.
 
+###### B8 follow-up
+
+Branch `fix/b8-p17-readiness` fixed two items now and moved the rest into the P17 procedure:
+
+- **Item 1 (`architecture.py`):** the validator now takes the architecture profiles from the Registry instead of hard-coding them. A document's profile is the Registry owner of its path whose `type` it declares, and that profile's `artifact_id_pattern` fixes the expected ID. Today the legacy `AD-`/`ADR-` documents still load. After the P17 hand-over the `product-*` profiles (`PROD-AD-`/`PROD-ADR-`) and the `ws-*` profiles (`WS-AD-`/`WS-ADR-`, which declare no `parent_ids`) load instead. The new tests failed against `main` (E14).
+- **Item 3:** the 5 `stage-link-outside-docs` links in the two infra READMEs now route through the folder README that indexes each target. This follows the outside-docs entry-point rule in document relations. `--mode all` reports 0 failures (E17).
+- **Item 4 and the id step:** retired Spec paths stay valid until P17 retires Stage 03, so they are not rewritten now. The ignored `plan.json` gained the following lists, and every execution flag stays false:
+  - `renumbering.p17_reference_rewrites`: each reference with its file, line and P17 action (8 README lines, 4 JSON files with 205 values, the 18 `spec_packages.py` table keys, 10 test files);
+  - `p17_steps_added_by_b8`: `artifact_id` for 17 documents, escaped path patterns, an id-rewrite guard, the `type` and frontmatter hand-over, and the legacy binding removal;
+  - `section6_recheck_commands`: the re-check commands.
+
+  The two `spec_packages.py` tables become dead data once Stage 03 is retired, because their keys are retired Task paths. They are deleted in the P17 retirement commit.
+
+Round 2 ran on a fresh disposable clone at `~/.cache/hy-home-a12-rehearsal/b8r2`, built from this branch's tree at `f51e241e8` plus the two fixes; the candidate is `183f6b723`. It applied the rebase, the renumbering (with the escaped-pattern rewrite), the profile hand-over, the Stage 03 and Stage 90 retirement, the id step, the new `type` and frontmatter hand-over, and the planned reference rewrites. Results:
+
+- **(1) Namespace continuity: `FAIL`.** By observation the namespace holds (E18). `check-document-metadata` now passes the architecture step but exits 2 on the next hard-coded input (E19). `references.py` (`PROTECTED_RESEARCH_PACKAGE`) and `operations_catalog.py` (`SERVICE_INVENTORY_PATH`) read `docs/90.references/01.research/0002-agentic-engineering-research-pack`, which AC-0070's Stage 90 reduction removes. A probe that kept the package passed `check-active`. On a parentless root, as P17 produces, it left only the keep-option costs once the legacy architecture bindings were removed (E20).
+- **(2) Spec 0001 unconsumed: `PASS`** (E18).
+- **(3) Forbidden inbound 0: `PASS`.** Direction and all modes report 0 failures (E21, E22).
+- **(4) No temporary dependency: `PASS`.** No retired Spec path and no temporary link is left in durable files; `main` has 336 such lines (E23).
+
 ###### Independent review
 
 A read-only security-auditor reviewed `main` `786e7e4d7` in a context separate from this writer. Its result is FAIL because of H1. It found no blocking defect in the hooks deny, CI trust and selection, the Git ref plan, the native dispatch integrity model, the supply-chain gate or the R2 tool.
@@ -179,6 +199,18 @@ The reset push and the protection exception are owner-run. The writer freeze als
 | E11 | AC-0082 | W81 | automated | B8 candidate `33c3fe3f9` | document links | `check-document-links.py --mode all` | 1 | FAIL | 5 `stage-link-outside-docs`, the same 5 as on `main` `67d39de26` (infra READMEs listed above); the 36 renumbering failures are gone | true | - |
 | E12 | AC-0082 | W81 | observation | B8 candidate `33c3fe3f9`: durable files outside `docs/02`, `docs/03`, `docs/90`, `docs/98`, `_workspace` | grep | `grep -E` for links into `.workspace/`, `_workspace/`, retired Stage 03/90 paths and scratch locations, and for `docs/03.specs/NNNN-` text | 0 | FAIL | no such link; retired Spec paths remain in 5 infra README code spans, 4 infra JSON files, `spec_packages.py` and 9 test files | true | - |
 | E13 | AC-0082 | W81 | automated | Changed documents | metadata, markdownlint, json | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `markdownlint-cli2` on this Task; `python3 -m json.tool` on `final-readiness.json` | 0 | PASS | recorded at commit | true | - |
+| E14 | AC-0082 | W81 | automated | `fix/b8-p17-readiness`: `architecture.py`, `test_architecture.py` | unittest; RED run loads `main`'s `architecture.py` in place of the branch module | `python -m unittest tests.lib.document_governance.test_architecture` | 0 | PASS | 14 tests; RED on `main`: the post-P17 load errors with `Stage 99 architecture profile is not canonical: architecture-description` and the `ws-*` `parent_ids` case fails | true | - |
+| E15 | AC-0082 | W81 | automated | `fix/b8-p17-readiness` | unittest | `python -m unittest discover -s tests/lib/document_governance -t .` | 1 | FAIL | 1259 tests, 12 errors: all `core task.evidence Exit must be an integer or -`, raised by this Task's unfinished Exit cells while the suite read the repository; no failure from the code change | true | - |
+| E16 | AC-0082 | W81 | automated | `fix/b8-p17-readiness` after the Task fix | unittest | `python -m unittest` with the 12 test ids that errored in E15 | 0 | PASS | 12 tests: `test_requirements` 1, `test_spec_packages` 11 | true | - |
+| E17 | AC-0082 | W81 | automated | `fix/b8-p17-readiness` | document links | `check-document-links.py --mode all`; `--mode alignment` | 0 | PASS | 1123 documents, 0 failures; the 5 infra README links route through folder READMEs | true | - |
+| E18 | AC-0082 | W81 | observation | B8 round-2 candidate `183f6b723` | rehearsal helper `b8-namespace.py`, read-only | `python3 b8-namespace.py .` | 0 | PASS | 10 folders 1..N with matching ids, `high_water`/`next_number` N/N+1, no orphan REQ child space; `spec` 0/1, no package left | true | - |
+| E19 | AC-0082 | W81 | automated | B8 round-2 candidate `183f6b723` | metadata validator with the item 1 fix | `check-document-metadata.py --mode check-active`; `--mode check-contracts --history-scope full` | 2 | FAIL | `Reference delegation cannot be established`: the protected research package that `references.py` and `operations_catalog.py` read is gone with Stage 90 | true | - |
+| E20 | AC-0082 | W81 | observation | Probe `183f6b723` plus the kept protected package; parentless root with the legacy bindings removed | metadata validator | `check-document-metadata.py --mode check-active`; `--mode check-contracts --history-scope full` | 1 | FAIL | check-active exit 0, 593 documents, 0 violations; check-contracts exit 1 leaves `index-member-unlisted` and the research `identity-history-regression`, both costs of keeping the package | true | - |
+| E21 | AC-0082 | W81 | automated | B8 round-2 candidate `183f6b723` | document links | `check-document-links.py --mode direction` | 0 | PASS | 791 documents, 7073 links, 0 failures | true | - |
+| E22 | AC-0082 | W81 | automated | B8 round-2 candidate `183f6b723` | document links | `check-document-links.py --mode all` | 0 | PASS | 791 documents, 7073 links, 0 failures | true | E11 |
+| E23 | AC-0082 | W81 | observation | B8 round-2 candidate `183f6b723`: durable files outside `docs/02`, `docs/03`, `docs/90`, `docs/98`, `_workspace` | git grep | `grep -E` for links into `.workspace/`, `_workspace/`, retired Stage 03/90 paths and scratch locations, and for `docs/03.specs/NNNN-` text | 1 | PASS | no match for the 15 retired package paths or a temporary link; `main` `f51e241e8` has 336 retired-path lines; the illustrations and synthetic fixtures stay | true | E12 |
+| E24 | AC-0082 | W81 | automated | Changed files | metadata, markdownlint, json, ruff | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `markdownlint-cli2` on the changed Markdown; `python3 -m json.tool` on `plan.json` and `final-readiness.json`; `ruff check` and `ruff format --check` on the changed Python | 0 | PASS | recorded at commit | true | - |
+| E25 | AC-0082 | W81 | automated | `fix/b8-p17-readiness` at `649499ec8` with this Task complete | unittest | `python -m unittest discover -s tests/lib/document_governance -t .` | 0 | PASS | 1259 tests, 0 failures, 0 errors | true | E15 |
 
 ##### Resolution Links
 
@@ -190,7 +222,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0082 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13 | #remaining-conditions | - | @buenhyden | - |
+| AC-0082 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -208,13 +240,11 @@ P17_READY is false. Each blocker below names its owner and resume condition:
 - **B5 Owner acceptance of AC-0067 to AC-0081:** the owner accepts each criterion in its Task. Owner: `@buenhyden`.
 - **B6 Review H1, canonical store-generation rotation (E05 FAIL):** resolved — the canonical-rotation tool and procedure merged in PR #1703 (`main` `138de3249`), with implementation, review rounds and the live-copy rehearsal recorded in [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E47-E62.
 - **B7 Claude repository-hook refusal:** resolved — TSK-0065 E09 records the repository dispatcher refusing an out-of-brief native subagent `Edit` (PASS).
-- **B8 Section 6 rehearsal items (E04; rehearsal E07-E12):** item 2 passes (E09). Items 1, 3 and 4 remain open:
-  - (1) make the metadata validator accept the `product-*` profiles and `PROD-AD-`/`PROD-ADR-` ids (`architecture.py`), and add `artifact_id` insertion for the 17 id-less documents to the P17 steps (E08);
-  - (3) move the 5 `stage-link-outside-docs` links in the two infra READMEs to an allowed form (E11);
-  - (4) summarize or remove the retired Spec paths in the 5 infra READMEs, the 4 infra JSON files, `spec_packages.py` and the test fixtures (E12);
-  - teach the renumbering map rewrite to cover escaped path patterns such as the hookify `docs/00\.workspace/03\.process/sdlc\.md` pattern (E12).
+- **B8 Section 6 rehearsal items (E04; round 2 E14-E25):** items 2, 3 and 4 pass in round 2 (E18, E21-E23). Item 1 is still open:
+  - the owner decides on the protected research package `docs/90.references/01.research/0002-agentic-engineering-research-pack`. Either keep it through P17, with its index row, the research `high_water` of at least 2 and its 16 links into retired paths delinked, or move its preserved content and the service inventory to a durable owner and retire the two readers in `references.py` and `operations_catalog.py` (E19, E20);
+  - the P17 steps in `plan.json`: the `type` and frontmatter hand-over, the legacy architecture binding removal, `artifact_id` for 17 documents, the escaped-pattern and guarded id rewrites, and the reference rewrites. `check-contracts --history-scope full` runs on the new root.
 
-  Then rerun the rehearsal. Owner: the agent, as an A12 follow-up.
+  Then rerun the round-2 rehearsal. Owner: `@buenhyden` for the decision, then the agent.
 
 When the candidate moves, update only the affected evidence and judge P17_READY again.
 
