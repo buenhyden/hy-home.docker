@@ -1,13 +1,13 @@
 ---
 title: "Root resource optimization preparation"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-16"
 created: "2026-10-11"
 ---
 
@@ -37,7 +37,7 @@ created: "2026-10-11"
 
 ##### Purpose
 
-P07 W10의 공개 측정 계약과 bounded 평가 자료입니다. 진행·검증 증거는
+공개 측정 계약과 bounded 평가 자료입니다. 진행·검증 증거는
 그 작업을 맡은 현재 Task에 기록합니다.
 서비스 목록과 소비자 판단은 기존 inventory를 재사용하며 여기서 별도 목록을 만들지 않습니다.
 

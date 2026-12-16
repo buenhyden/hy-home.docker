@@ -5,7 +5,7 @@
   "owner": "@buenhyden (D-CLIENT, owner decision Q-02)",
   "authority": "Owner decision Q-02 (2026-12-09): keep the existing tool order, add cloud Firecrawl and Exa, stop at 90 % of the verified recurring free allowance, never exceed into paid usage. Supersedes the 80 % guard and any 'one external provider only' rule.",
   "consumers": {
-    "helper": "scripts/lib/ops/agent_service_call.py (D-AGENT)",
+    "helper": "scripts/lib/ops/agent_service_call.py",
     "n8n": "infra/07-workflow/n8n/workloads/search-tools (D-N8N, draft #1508)",
     "windows_clients": "Hermes and OpenClaw on Windows 192.168.0.22 (CL-HERMES-B, CL-OPENCLAW-B)"
   },
@@ -177,6 +177,6 @@
       "detect corrupt files, wrong types, negative values, period mismatch and time going backwards, and then refuse new external calls",
       "never record the query text, a secret or a mail body"
     ],
-    "status": "Helper (D-AGENT): implemented in agent_service_call.Budget for the Firecrawl cloud share; owners recreate their budget files in this format. n8n (D-N8N, #1508): implemented as the PostgreSQL ledger `search_budget` (search-tools/budget.sql) in place of a Data Table, so reservations are atomic across workers; live apply pending."
+    "status": "Helper: implemented in agent_service_call.Budget for the Firecrawl cloud share; owners recreate their budget files in this format. n8n (D-N8N, #1508): implemented as the PostgreSQL ledger `search_budget` (search-tools/budget.sql) in place of a Data Table, so reservations are atomic across workers; live apply pending."
   }
 }

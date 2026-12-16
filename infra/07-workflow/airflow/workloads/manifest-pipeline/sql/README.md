@@ -1,13 +1,13 @@
 ---
 title: "Manifest Publication SQL"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-16"
 ---
 
 # Manifest Publication SQL
@@ -106,7 +106,7 @@ caller 입력을 실제 Git 내용 인증으로 취급하지 않습니다.
 
 Ack는 SMTP acceptance만 기록하며 실제 배달을 보장하지 않습니다. 안정된
 run-derived Message-ID, at-least-once 중복 불확실성과 accepted event 복원 정합은
-P05와 별도 native 검증에서 확인합니다. 현재 v5의 실제 소비자/복원 인수는 별도이며 과거 v3 C19/C22 수용은 보존합니다.
+P05와 별도 native 검증에서 확인합니다. 현재 v5의 실제 소비자/복원 인수는 별도이며 과거 v3 수용은 보존합니다.
 
 ###### Version 3 notification quarantine
 <!-- core-payload-level:4 -->

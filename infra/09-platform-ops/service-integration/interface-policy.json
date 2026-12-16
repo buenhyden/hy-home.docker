@@ -1815,7 +1815,7 @@
    "consumers": [
     "Hermes on A (native Windows, CL-HERMES-B), Basic user hermes",
     "OpenClaw on A (CL-OPENCLAW-B, Basic user openclaw)",
-    "Claude Code and Codex on B and A (Basic users claude-a, claude-b, codex-a, codex-b, one pooled agents share; D-AGENT J, #1512)",
+    "Claude Code and Codex on B and A (Basic users claude-a, claude-b, codex-a, codex-b, one pooled agents share; #1512)",
     "legacy shared Basic user searxng-api until the A switch to hermes is confirmed (gets the openclaw share)",
     "n8n worker only if D-N8N routes it here (D-SEARX-H02, #1508 open)"
    ],
@@ -2606,7 +2606,7 @@
    },
    "operations": {
     "health": "compose healthcheck and the gate's own /healthz on the internal network",
-    "owner": "hy-home.docker D-NET/D-FIRE operators on .13",
+    "owner": "hy-home.docker network and Firecrawl operators on .13",
     "revision": "infra/08-ai/searxng/searxng_gate.py in this repository at the merged main revision"
    }
   },
@@ -2622,7 +2622,7 @@
     "callers": [
      "Hermes on .22",
      "OpenClaw on .22",
-     "Claude Code and Codex on Linux .13 and Windows .22 through the agent helper (D-AGENT step 2a; gate consumers claude-a, claude-b, codex-a, codex-b issued by a Spec task retired before the P17 cutover; native calls: claude-b on Linux .13 PASS as that Task recorded, the other three NOT_RUN)",
+     "Claude Code and Codex on Linux .13 and Windows .22 through the agent helper (agent helper step 2a; gate consumers claude-a, claude-b, codex-a, codex-b issued by a Spec task retired before the P17 cutover; native calls: claude-b on Linux .13 PASS as that Task recorded, the other three NOT_RUN)",
      "n8n worker (D-N8N #1508, open)"
     ]
    },
@@ -2663,7 +2663,7 @@
    },
    "operations": {
     "health": "compose healthcheck and the gate's own /healthz on the internal network",
-    "owner": "hy-home.docker D-NET/D-FIRE operators on .13",
+    "owner": "hy-home.docker network and Firecrawl operators on .13",
     "revision": "infra/08-ai/firecrawl/firecrawl_gate.py in this repository at the merged main revision"
    }
   },
@@ -2679,7 +2679,7 @@
     "callers": [
      "Hermes on .22",
      "OpenClaw on .22",
-     "Claude Code and Codex on Linux .13 and Windows .22 through the agent helper (D-AGENT step 2a; gate consumers claude-a, claude-b, codex-a, codex-b issued by a Spec task retired before the P17 cutover; native calls: claude-b on Linux .13 PASS as that Task recorded, the other three NOT_RUN)",
+     "Claude Code and Codex on Linux .13 and Windows .22 through the agent helper (agent helper step 2a; gate consumers claude-a, claude-b, codex-a, codex-b issued by a Spec task retired before the P17 cutover; native calls: claude-b on Linux .13 PASS as that Task recorded, the other three NOT_RUN)",
      "n8n worker (D-N8N)"
     ]
    },
@@ -2717,7 +2717,7 @@
    },
    "operations": {
     "health": "compose healthcheck and the gate's own /healthz on the internal network",
-    "owner": "hy-home.docker D-NET/D-FIRE operators on .13",
+    "owner": "hy-home.docker network and Firecrawl operators on .13",
     "revision": "infra/08-ai/crawl4ai/crawl4ai_gate.py in this repository at the merged main revision"
    }
   },
@@ -3102,7 +3102,7 @@
     "operation": "send one message per report and channel",
     "owner": "n8n in this repository (ledger, recipients, retry, receipts)",
     "callers": [
-     "n8n research-email-delivery and research-telegram-delivery (inactive until W3 and the D-DELIVERY steps)"
+     "n8n research-email-delivery and research-telegram-delivery (inactive until the n8n 3.4.4 upgrade and the delivery steps)"
     ]
    },
    "deployment": {
@@ -3112,7 +3112,7 @@
    "endpoints": {
     "docker-internal": "n8n worker egress to the SMTP host and api.telegram.org; Gateway delivery_read on n8n_blog_ingest_net"
    },
-   "protocol": "SMTP (Nodemailer in n8n 3.4.4 after W3), HTTPS Bot API",
+   "protocol": "SMTP (Nodemailer in n8n 3.4.4), HTTPS Bot API",
    "auth": {
     "method": "n8n SMTP and Telegram credentials; Gateway delivery_read bearer per channel",
     "secret_ref": "external:n8n credential store",

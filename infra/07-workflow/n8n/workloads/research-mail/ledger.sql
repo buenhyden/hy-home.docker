@@ -109,7 +109,7 @@ ALTER TABLE research_mail.email_channel ADD COLUMN IF NOT EXISTS generation bigi
 ALTER TABLE research_mail.telegram_channel ADD COLUMN IF NOT EXISTS generation bigint NOT NULL DEFAULT 1 CHECK (generation >= 1);
 ALTER TABLE research_mail.delivery_ledger ADD COLUMN IF NOT EXISTS generation bigint NOT NULL DEFAULT 1 CHECK (generation >= 1);
 
--- D-DELIVERY T03 (v18, additive; re-runnable). sent_at keeps its meaning and
+-- Delivery ledger v18 (additive; re-runnable). sent_at keeps its meaning and
 -- is the provider acceptance time; no second acceptance column is added.
 -- next_attempt_at: earliest retry of a deferred row. Rows deferred before this
 -- column existed keep NULL, which is due at once (their policy was "next run").

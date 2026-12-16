@@ -1,7 +1,7 @@
 """Generate the n8n search-tools workflows (D-N8N).
 
 Usage: python3 generate.py [OUT_DIR]  (default: this folder). The five JSON
-files (four search flows and the D-AGENT gateway) are generated; edit this
+files (four search flows and the agent gateway) are generated; edit this
 file, never the JSON.
 
 Every provider rule comes from the policies, not from a copy here:
@@ -736,7 +736,7 @@ a.chain("Called By Workflow", "Search Input", "Search", "Pick URLs", "Route")
 a.chain("Route", "Choose Crawler", "Firecrawl")
 a.link("Choose Crawler", "Crawl4AI", 1)
 
-# --- Agent gateway (D-AGENT T04): webhook -> acceptance ledger -> search flow --
+# --- Agent gateway (agent gateway): webhook -> acceptance ledger -> search flow --
 # Each agent consumer has its own webhook and HeaderAuth credential, never the
 # n8n admin API key. Only the two approved search flows run, never the cloud
 # (allow_cloud is always false, so there is no second budget). Every request is

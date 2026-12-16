@@ -1,13 +1,13 @@
 ---
 title: "Manifest Pipeline Synthetic Fixtures"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-16"
 ---
 
 # Manifest Pipeline Synthetic Fixtures
@@ -77,7 +77,7 @@ Manifest hash는 형식 시험용이며 Git/content authenticity를 증명하지
 ###### Usage
 <!-- core-payload-level:4 -->
 
-합성시험만 수행하며 게시 prefix 업로드는 W38 검토 후의 별도 동작입니다.
+합성시험만 수행하며 게시 prefix 업로드는 별도 검토 후의 별도 동작입니다.
 Null 값을 실제 비밀로 채운 파일을 Git·argv·env export·출력에 남기지 않습니다.
 
 #### Checks

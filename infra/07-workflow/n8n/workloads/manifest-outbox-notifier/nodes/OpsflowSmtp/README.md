@@ -1,13 +1,13 @@
 ---
 title: "Opsflow SMTP 개발 캡처 노드"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-16"
 ---
 
 # Opsflow SMTP 개발 캡처 노드
@@ -49,7 +49,7 @@ P05 작성자, SEC01·P03·P02 담당자와 독립 검토자입니다.
 <!-- core-payload-level:4 -->
 
 공개 source build, 합성 node API와 owned loopback의 실제 Nodemailer STARTTLS 시험입니다.
-과거 C19/C22 native 수용은 당시 범위로 보존합니다. 이번 보완의 n8n Worker·Mailpit native
+과거 native 수용은 당시 범위로 보존합니다. 이번 보완의 n8n Worker·Mailpit native
 실행, 실제 자격 발급·회전과 HOME 복구는 별도 증거이며 source 시험으로 대체하지 않습니다.
 
 ###### Structure

@@ -1,13 +1,13 @@
 ---
 title: "n8n 검색·수집 도구 흐름"
-version: "0.3.1"
+version: "0.3.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-15"
+updated: "2026-12-16"
 ---
 
 # n8n 검색·수집 도구 흐름
@@ -46,7 +46,7 @@ n8n workflow 작성자, 자격 등록·활성화 승인자입니다.
 ###### Scope
 <!-- core-payload-level:4 -->
 
-정의·binding·원장 DDL·검사만 둡니다. 실제 import, credential 연결, `budget.sql` 적용, main·worker 실제 호출은 n8n W3 판본(`binding.json`의 `n8n_version`) 적용 뒤 소유자의 자격 준비와 승인으로 합니다. Hermes·OpenClaw 연결은 D-CLIENT, Wiki dispatch는 D-WIKI가 소유합니다.
+정의·binding·원장 DDL·검사만 둡니다. 실제 import, credential 연결, `budget.sql` 적용, main·worker 실제 호출은 업그레이드된 n8n 판본(`binding.json`의 `n8n_version`) 적용 뒤 소유자의 자격 준비와 승인으로 합니다. Hermes·OpenClaw 연결은 D-CLIENT가 소유하고, Wiki dispatch는 아직 소유자가 없습니다.
 
 ###### Structure
 <!-- core-payload-level:4 -->
@@ -59,7 +59,7 @@ n8n workflow 작성자, 자격 등록·활성화 승인자입니다.
 | [`crawl4ai-collect.json`](crawl4ai-collect.json) | `POST /crawl`(profile `static`, URL 5개 이하) |
 | [`search-and-collect.json`](search-and-collect.json) | 검색 → 서로 다른 host의 공개 URL 최대 3개 → 고른 crawler 하나 |
 | [`budget.sql`](budget.sql) | n8n DB의 `search_budget` 원장: 예약·확정·환급·UNKNOWN |
-| [`agent-gateway.json`](agent-gateway.json) | 에이전트 gateway(D-AGENT): 에이전트별 webhook `hyhome-agent/<consumer>`(HeaderAuth) → 접수 기록 → 승인된 하위 흐름 두 개만 호출(cloud 없음) → 결과 상태 기록. `op: status`는 호출자 자신의 키만 조회 |
+| [`agent-gateway.json`](agent-gateway.json) | 에이전트 gateway: 에이전트별 webhook `hyhome-agent/<consumer>`(HeaderAuth) → 접수 기록 → 승인된 하위 흐름 두 개만 호출(cloud 없음) → 결과 상태 기록. `op: status`는 호출자 자신의 키만 조회 |
 | [`agent-gateway.sql`](agent-gateway.sql) | gateway 접수 원장(`agent_gateway`): 호출자 키별 1회 실행, 같은 키의 다른 요청은 충돌, `UNKNOWN` 유지, 15분 넘게 미정산이면 `UNKNOWN`, 대사는 owner만 |
 | [`binding.json`](binding.json) | 흐름 ID, credential 이름, 원장, 등록 상태 |
 
@@ -96,7 +96,7 @@ cloud API(`https://api.firecrawl.dev/v2/`)는 다음을 모두 만족할 때만 
 - Firecrawl: consumer `n8n`은 이미 활성(만료 2027-03-04)입니다. token 값을 n8n credential에 넣습니다.
 - Crawl4AI: gate 소비자 목록(AI-016)에 `n8n`이 이미 활성(작업 `crawl`, profile `static`·`render`)입니다.
 - Firecrawl cloud API key(선택, 2b 전용): 소유자의 공용 무료 plan key를 n8n credential `hyhome-firecrawl-cloud`로만 넣습니다.
-- 예산 원장: W3 뒤 n8n DB에 `budget.sql`을 적용하고, 실행 권한만 가진 role을 credential `hyhome-n8n-search-budget`으로 둡니다.
+- 예산 원장: n8n 업그레이드 뒤 n8n DB에 `budget.sql`을 적용하고, 실행 권한만 가진 role을 credential `hyhome-n8n-search-budget`으로 둡니다.
 - n8n main·worker는 HOME root CA(`NODE_EXTRA_CA_CERTS`)와 gate host 세 개의 `extra_hosts`를 갖습니다(n8n Compose).
 
 ##### Selected Start
@@ -118,7 +118,7 @@ python3 -m unittest tests.validation.test_n8n_search_tools
 HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_search_tools.SearchBudgetSql tests.validation.test_n8n_search_tools.IsolatedImport
 ```
 
-검사는 생성본과 커밋본의 일치, 정책 값(`policy_version`, 몫 150, `to_next_on`, 단계 예산, 50초 시한) 소비, 허용 호출 목록, 예약을 거친 경로로만 cloud에 닿는지, 분류·전환·정산 규칙을 봅니다. 통합 검사는 버리는 PostgreSQL에서 두 세션의 마지막 credit 경쟁, 기간 경계, UNKNOWN 비환급, 거부 뒤 비전환을 확인하고, W3 판본의 n8n 이미지에 네 흐름이 비활성으로 들어가는지만 봅니다.
+검사는 생성본과 커밋본의 일치, 정책 값(`policy_version`, 몫 150, `to_next_on`, 단계 예산, 50초 시한) 소비, 허용 호출 목록, 예약을 거친 경로로만 cloud에 닿는지, 분류·전환·정산 규칙을 봅니다. 통합 검사는 버리는 PostgreSQL에서 두 세션의 마지막 credit 경쟁, 기간 경계, UNKNOWN 비환급, 거부 뒤 비전환을 확인하고, 업그레이드된 판본의 n8n 이미지에 네 흐름이 비활성으로 들어가는지만 봅니다.
 
 ##### Failure Handling
 
