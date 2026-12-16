@@ -46,7 +46,7 @@ n8n workflow 작성자, 자격 등록·활성화 승인자입니다.
 ###### Scope
 <!-- core-payload-level:4 -->
 
-정의·binding·원장 DDL·검사만 둡니다. 실제 import, credential 연결, `budget.sql` 적용, main·worker 실제 호출은 업그레이드된 n8n 판본(`binding.json`의 `n8n_version`) 적용 뒤 소유자의 자격 준비와 승인으로 합니다. Hermes·OpenClaw 연결은 D-CLIENT가 소유하고, Wiki dispatch는 아직 소유자가 없습니다.
+정의·binding·원장 DDL·검사만 둡니다. 실제 import, credential 연결, `budget.sql` 적용, main·worker 실제 호출은 업그레이드된 n8n 판본(`binding.json`의 `n8n_version`) 적용 뒤 소유자의 자격 준비와 승인으로 합니다. Hermes·OpenClaw 연결은 D-CLIENT가 소유하고, Wiki dispatch는 [wiki-dispatch](../wiki-dispatch/README.md) workload가 다룹니다.
 
 ###### Structure
 <!-- core-payload-level:4 -->

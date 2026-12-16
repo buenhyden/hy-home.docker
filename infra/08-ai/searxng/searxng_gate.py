@@ -57,7 +57,7 @@ MAX_RESPONSE = 4 * 1024 * 1024
 # 2026-12-03, split hermes 7, openclaw 4 and one agent pool of 4.
 # TOTAL is the one value to change; (10, 5, 2) gives 5/2/1, 3/1/1 and 3/1/1.
 TOTAL = (15, 6, 3)
-# Owner decision 2026-12-11 (v20): n8n gets a named share equal to the
+# Owner decision 2026-12-11: n8n gets a named share equal to the
 # former fallback; the shares may sum above TOTAL because the global bucket
 # still caps the upstream rate at 15 a minute.
 SHARES = {"hermes": 7 / 15, "openclaw": 4 / 15, "agents": 4 / 15, "n8n": 4 / 15}

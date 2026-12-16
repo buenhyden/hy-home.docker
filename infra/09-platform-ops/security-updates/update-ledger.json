@@ -165,7 +165,7 @@
     },
     {
       "path": "infra/08-ai/firecrawl/docker-compose.yml",
-      "sha256": "ee360746bb1368f66f4cd03191f17052760c3f4b72c48986e556e203f2c03141"
+      "sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816"
     },
     {
       "path": "infra/08-ai/mlflow/docker-compose.yml",
@@ -4585,7 +4585,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view v2.11.162 --repo firecrawl/firecrawl --json tagName,publishedAt,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "ee360746bb1368f66f4cd03191f17052760c3f4b72c48986e556e203f2c03141",
+      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -4814,7 +4814,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-12-16T02:03:25+09:00",
-      "source_input_sha256": "ee360746bb1368f66f4cd03191f17052760c3f4b72c48986e556e203f2c03141",
+      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -5076,7 +5076,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "curl -fsS https://pypi.org/pypi/pg8000/json",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "ee360746bb1368f66f4cd03191f17052760c3f4b72c48986e556e203f2c03141",
+      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -5294,7 +5294,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "BLOCKED: no release lookup or artifact inspection has been run for this service",
       "source_refreshed_at": "2026-12-16T02:03:25+09:00",
-      "source_input_sha256": "ee360746bb1368f66f4cd03191f17052760c3f4b72c48986e556e203f2c03141",
+      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
       "runtime_observed_at": null,
       "runtime_refresh": "NOT_RUN",
       "official_supplier_lookup_refs": [],
@@ -5486,7 +5486,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view v2.11.162 --repo firecrawl/firecrawl --json tagName,publishedAt,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "ee360746bb1368f66f4cd03191f17052760c3f4b72c48986e556e203f2c03141",
+      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -5707,7 +5707,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view v2.11.162 --repo firecrawl/firecrawl --json tagName,publishedAt,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "ee360746bb1368f66f4cd03191f17052760c3f4b72c48986e556e203f2c03141",
+      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -5924,7 +5924,7 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "next_fact_command": "gh release list --repo rabbitmq/rabbitmq-server --limit 5",
       "source_refreshed_at": "2026-11-24T16:42:44+09:00",
-      "source_input_sha256": "ee360746bb1368f66f4cd03191f17052760c3f4b72c48986e556e203f2c03141",
+      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -6164,7 +6164,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo valkey-io/valkey --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-12-11T03:31:48.295303+00:00",
-      "source_input_sha256": "ee360746bb1368f66f4cd03191f17052760c3f4b72c48986e556e203f2c03141",
+      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -74258,7 +74258,7 @@
         },
         {
           "path": "infra/08-ai/firecrawl/docker-compose.yml",
-          "sha256": "ee360746bb1368f66f4cd03191f17052760c3f4b72c48986e556e203f2c03141"
+          "sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816"
         },
         {
           "path": "infra/08-ai/mlflow/docker-compose.yml",

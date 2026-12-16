@@ -1495,7 +1495,7 @@ _SYSTEM_PYTHON: Final = re.compile(r"(?:^|\s)(?:/usr/bin/)?python3?\s")
 def _python_interpreter_findings(
     documents: tuple[WorkflowDocument, ...],
 ) -> list[WorkflowFinding]:
-    """Every job that runs Python first sets up one exact CPython (D-CI).
+    """Every job that runs Python first sets up one exact CPython.
 
     All workflows share one pin; ci-quality.yml carries it and every other
     setup step is a consumer copy that must match.
