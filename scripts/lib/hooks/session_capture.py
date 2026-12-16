@@ -901,6 +901,17 @@ def _recover(connection, provider, session, transcript, line, text, source_ref):
     ).rowcount
 
 
+def _after(line: object, cutoff: int) -> bool:
+    """A transcript line stamped at or after the cutoff; fails closed on a
+    missing, unreadable or zone-less time, which `event_time` would make now()."""
+    try:
+        stamp = str(line.get("timestamp")).replace("Z", "+00:00")
+        parsed = dt.datetime.fromisoformat(stamp)
+    except (AttributeError, ValueError):
+        return False
+    return parsed.tzinfo is not None and parsed.timestamp() >= cutoff
+
+
 def reconcile_session(connection, provider: str, session: str) -> dict:
     row = connection.execute(
         "SELECT * FROM sessions WHERE provider=? AND session_id=?", (provider, session)
@@ -948,12 +959,17 @@ def reconcile_session(connection, provider: str, session: str) -> dict:
     end = data.rfind(b"\n") + 1
     pending = len(data) - end  # a partly flushed last line waits for later
     unsupported, recovered = row["unsupported"], row["recovered"]
+    cutoff = connection.execute(
+        "SELECT value FROM capture_meta WHERE key='source_cutoff'"
+    ).fetchone()
     for raw in data[:end].splitlines():
         try:
             line = json.loads(raw)
         except ValueError:
             unsupported += 1
             continue
+        if cutoff and not _after(line, cutoff[0]):
+            continue  # the emptied generation's prompts are never re-collected
         found = _claude_prompt(line) if isinstance(line, dict) else None
         if found is not None:
             recovered += _recover(

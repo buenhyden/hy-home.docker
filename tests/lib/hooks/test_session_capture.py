@@ -113,6 +113,38 @@ class CaptureTests(unittest.TestCase):
         self.session()
         self.assertEqual(2, len(self.events()))
 
+    def test_reconcile_skips_transcript_lines_before_the_source_cutoff(self):
+        # X5: an emptied store never re-collects the old generation's prompts;
+        # a missing or unreadable time fails closed instead of becoming now().
+        def stamped(uuid, text, when):
+            record = json.loads(line(uuid, text))
+            if when is not None:
+                record["timestamp"] = when
+            return json.dumps(record) + "\n"
+
+        self.prompt("after the cutoff")
+        cutoff = dt.datetime(2026, 12, 1, tzinfo=dt.UTC).timestamp()
+        connection = capture.connect(self.directory)
+        try:
+            connection.execute(
+                "INSERT OR REPLACE INTO capture_meta VALUES ('source_cutoff', ?)",
+                (int(cutoff),),
+            )
+            connection.commit()
+        finally:
+            connection.close()
+        self.transcript.write_text(
+            stamped("u0", "before the cutoff", "2026-11-30T23:59:59Z")
+            + stamped("u1", "without a time", None)
+            + stamped("u2", "with a bad time", "yesterday")
+            + stamped("u3", "after the cutoff", "2026-12-01T00:00:01Z")
+            + stamped("u4", "missed by hook", "2026-12-02T00:00:00Z")
+        )
+        self.session()
+        events = self.events()
+        self.assertEqual(["p-u3", "p-u4"], [e["source_ref"] for e in events])
+        self.assertEqual(["hook", "transcript"], [e["origin"] for e in events])
+
     def test_partial_flush_and_late_transcript_stay_partial_until_seen(self):
         self.prompt("late prompt")
         self.transcript.write_text(line("u0", "earlier") + '{"type": "user", "uu')
