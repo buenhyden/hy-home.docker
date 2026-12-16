@@ -89,11 +89,9 @@ W2 and W5 are in progress; the other work units have not started.
 | SPEC-0001-TSK-0001 | ready | in-progress | #w2-restore-client-update |
 
 - W1, custody record and site A R2 restore (AC-0003): planned. Source: user.
-  On 2026-12-17 @buenhyden stated that no separate desktop exists and chose
-  "A": site A is the password manager account for all backup and R2 values
-  and the Cloudflare access. This change of site A is a POL-0085 change event,
-  so the custody record starts over; RUN-0105 states the new placement. The
-  owner runs W1 from the Windows device with restic 0.20.0.
+  On 2026-12-17 @buenhyden confirmed that site A for the backup and R2 values
+  is the owner's separate Windows desktop, as RUN-0105 states, and that
+  restic 0.20.0 is installed there; W1 runs from that desktop.
 - W2, restore client update to the running image and attempt `-08`
   (AC-0002): in progress; see [W2 Restore Client Update](#w2-restore-client-update).
 - W3, real snapshot and accepted restore with elapsed seconds (AC-0002):
@@ -195,9 +193,8 @@ obligation and POL-0085.
 
 ##### Next Owner
 
-@buenhyden: place the backup and R2 values in the password manager account and
-run W1 from the Windows device, run the daily W5 sample, and approve the W3
-window when ready. W2 is merged (#1740).
+@buenhyden: run W1 from the separate Windows desktop, run the daily W5
+sample, and approve the W3 window when ready. W2 is merged (#1740).
 
 ## 적용과 확인
 

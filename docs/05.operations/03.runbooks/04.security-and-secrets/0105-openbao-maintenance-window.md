@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Maintenance Window"
-version: "1.2.2"
+version: "1.2.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -237,9 +237,8 @@ P06 확대는 실제 HOME cold boot·5단계 custody 기록·복구 gate가 통�
 
 2026-10-14 owner 결정으로 관리자가 1명인 이 HOME은 share를 host에 두고 host
 백업에 포함한다. off-host로는 백업과 원격 저장소를 여는 key만 둔다. 장소 A는 owner가 관리하는 host 밖 장소로,
-비밀번호 관리자 계정이나 owner의 별도 데스크탑이다. 2026-12-17 owner 결정으로 별도 데스크탑은 없고,
-백업·R2 값과 Cloudflare 계정 접근을 모두 비밀번호 관리자 계정에 둔다. 이 장소 A 변경은
-POL-0085의 변경 사건이므로 custody 기록을 처음부터 다시 받는다. 이 배치는 장소 분리로
+비밀번호 관리자 계정이나 owner의 별도 데스크탑이다. 2026-10-14 기준 백업·R2 값은 별도
+데스크탑에, Cloudflare 계정 접근은 비밀번호 관리자 계정에 있다. 이 배치는 장소 분리로
 threshold를 지키지 않는다. 그 대신 host를 잃어도 R2 사본에서 모두 복구할 수 있게 하려는
 것이다. 장소 A의 값만으로 한 R2 복원은 아래 반기 확인이 처음 실행될 때까지 미실행이므로,
 그 전까지는 보장된 상태가 아니다. OpenBao 일일 snapshot은 2026-10-22 W2 이후 성공하고 있다.
