@@ -1026,6 +1026,22 @@ def _set_aside_refusals(m: Migration) -> None:
             _move(m, [relative], f"gate_refused-{time.time_ns()}")
 
 
+def _stamp_cutoff(m: Migration) -> None:
+    """Move the source cutoff to now, so prompts of the fenced window are
+    never re-collected either; the gate then checks this value."""
+    cutoff = int(time.time())
+    m.journal["activated_cutoff"] = cutoff
+    m.save()
+    store = layout.store_file(layout.memory_root(m.workspace), "sessions")
+    connection = sqlite3.connect(store, isolation_level=None)
+    try:
+        connection.execute(
+            "UPDATE capture_meta SET value=? WHERE key='source_cutoff'", (cutoff,)
+        )
+    finally:
+        connection.close()
+
+
 def _left(m: Migration) -> dict:
     """What a reset generation must not hold before `activate`."""
     root = layout.memory_root(m.workspace)
@@ -1043,7 +1059,7 @@ def _left(m: Migration) -> dict:
         layout.store_file(root, "sessions"),
         "SELECT value FROM capture_meta WHERE key='source_cutoff'",
     )
-    if cutoff != m.journal["source_cutoff"]:
+    if cutoff != m.journal.get("activated_cutoff", m.journal["source_cutoff"]):
         counts["sessions.source_cutoff"] = cutoff
     for relative in paths["moved"]:
         if os.path.lexists(root / relative):
@@ -1075,7 +1091,21 @@ def activate(m: Migration) -> dict:
         and identity["generation"] == m.journal["new_generation"]
     ):
         if m.journal.get("reset_empty"):  # checked only, never deleted
+            # No external verify token writes after the count: a fresh
+            # in-process grant replaces it, as `rotate_resume` opens one.
+            if identity["state"] == "verify_only":
+                identity = store_state.transition(identity, "fenced", m.token, now())
+                _publish_identity(m.workspace, identity)
+            grant = store_state.VerifyGrant(
+                secrets.token_hex(32), "activate", ("read",), _later(60)
+            )
+            identity = store_state.transition(
+                identity, "verify_only", m.token, now(),
+                generation=m.journal["new_generation"], verify=grant,
+            )  # fmt: skip
+            _publish_identity(m.workspace, identity)
             _set_aside_refusals(m)
+            _stamp_cutoff(m)
             left = _left(m)
             if left:
                 raise Refused("VERIFY_MISMATCH", "content after the reset", counts=left)

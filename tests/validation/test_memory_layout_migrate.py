@@ -1026,7 +1026,7 @@ class RotationTests(Workspace):
             rows(analysis_store, "SELECT token FROM lease"),
         ))  # fmt: skip
         self.assertEqual(
-            [(journal["source_cutoff"],)],
+            [(json.loads((folder / "journal.json").read_text())["activated_cutoff"],)],
             rows(sessions, "SELECT value FROM capture_meta WHERE key='source_cutoff'"),
         )
         for gone in ("logs/degraded.log", "logs/degraded.log.1",
@@ -1369,6 +1369,53 @@ class RotationTests(Workspace):
             receipt = self.rotate(command)
             self.assertTrue(receipt["ok"], receipt)
         self.assertFalse(layout.path(self.memory_root, "degraded_log").exists())
+
+    # Review M1/M2: activate closes the verify window before it counts.
+
+    def verified(self) -> str:
+        """Reset, restamp and verify-only; returns the external verify token."""
+        self.ready_for_reset()
+        self.assertTrue(self.reset()["ok"])
+        self.assertTrue(self.rotate("rotate-restamp")["ok"])
+        token = "ab" * 32
+        with mock.patch.object(migrate.secrets, "token_hex", return_value=token):
+            receipt = self.rotate("verify-only")
+        self.assertTrue(receipt["ok"], receipt)
+        return token
+
+    def test_activate_revokes_the_verify_grant_before_it_counts(self) -> None:
+        token, real, late = self.verified(), migrate._left, []
+
+        def count_then_write(m):
+            counts = real(m)
+            try:
+                with mock.patch.dict(os.environ, {"HY_HOME_VERIFY_TOKEN": token}):
+                    capture.enqueue("UserPromptSubmit",
+                                    {"session_id": "late", "prompt": "x"}, "claude",
+                                    self.memory_root, str(self.workspace), 2)  # fmt: skip
+                late.append("landed")
+            except layout.LayoutError as error:
+                late.append(error.code)
+            return counts
+
+        with mock.patch.object(migrate, "_left", count_then_write):
+            receipt = self.rotate("activate")
+        self.assertTrue(receipt["ok"], receipt)
+        self.assertEqual(1, len(late))
+        self.assertNotEqual("landed", late[0])
+        self.assertEqual(0, self.counts()["sessions.events"])
+
+    def test_activate_stamps_the_source_cutoff_it_checks(self) -> None:
+        self.verified()
+        later = int(time.time()) + 3600
+        with mock.patch.object(migrate.time, "time", return_value=later):
+            receipt = self.rotate("activate")
+        self.assertTrue(receipt["ok"], receipt)
+        self.assertEqual(
+            [(later,)],
+            rows(self.stores["sessions"],
+                 "SELECT value FROM capture_meta WHERE key='source_cutoff'"),
+        )  # fmt: skip
 
 
 RESET_CONTENT = {
