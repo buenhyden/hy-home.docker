@@ -211,21 +211,6 @@ class _LifecycleEvent:
 
 
 @dataclasses.dataclass(frozen=True)
-class _LifecycleReconciliation:
-    artifact_id: str
-    source: str
-    target: str
-    canonical_carrier: str
-    canonical_source_commit: str
-    canonical_integration_commit: str
-    duplicate_source_commit: str
-    duplicate_integration_commit: str
-    disposition: str
-    evidence: str
-    host_path: pathlib.PurePosixPath
-
-
-@dataclasses.dataclass(frozen=True)
 class _MigrationProof:
     source_revision: str
     host_path: pathlib.PurePosixPath
@@ -5261,9 +5246,7 @@ def _first_parent_history(root: pathlib.Path, revision: str) -> tuple[str, ...]:
     if len(revisions) > MAX_TOTAL_ENTRIES or any(
         _RECOVERY_COMMIT.fullmatch(item) is None for item in revisions
     ):
-        raise SpecPackageError(
-            "lifecycle reconciliation first-parent history is malformed"
-        )
+        raise SpecPackageError("first-parent history is malformed")
     return revisions
 
 
@@ -5837,6 +5820,8 @@ def validate_repository_spec_package_lifecycle_details(
         base_generation = (
             _corpus(base_common) if isinstance(base_common, Mapping) else None
         )
+        if previous and base_generation is None:
+            raise SpecPackageError("base Registry has no lifecycle generation")
         if previous and base_generation != generation:
             raise SpecPackageError(
                 "lifecycle generation differs from the base; generation migration is retired"

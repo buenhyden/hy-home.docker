@@ -1,5 +1,5 @@
 ---
-title: "Document governance synthetic fixtures"
+title: "Document governance fixtures"
 version: "1.1.0"
 type: "common/readme"
 status: "active"
@@ -11,7 +11,7 @@ updated: "2026-12-16"
 created: "2026-10-11"
 ---
 
-# 문서 계약 합성 입력
+# 문서 계약 시험 입력
 
 <!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
 
@@ -37,7 +37,7 @@ created: "2026-10-11"
 
 ##### Purpose
 
-문서 경로·정체성 계약을 운영 값 없이 검증하는 합성 입력 모음입니다.
+문서 경로·정체성 계약을 운영 값 없이 검증하는 시험 입력 모음입니다. 합성 입력과, 지금은 읽을 수 없는 commit의 Registry 문서를 그대로 보존한 입력이 있습니다.
 
 ###### Audience
 <!-- core-payload-level:4 -->
@@ -65,12 +65,12 @@ created: "2026-10-11"
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-합성 자료만 추가합니다. 비밀값·개인 식별자·실제 운영 로그를 넣지 않습니다.
+합성 자료와 기록된 Registry 문서만 둡니다. 비밀값·개인 식별자·실제 운영 로그를 넣지 않습니다.
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->
 
-합성 자료만 두며 비밀값, 개인 식별자, 실제 운영 로그를 넣지 않는다. 문서 이동, Registry 등록, 운영 실행을 수행하지 않는다.
+합성 자료와 기록된 Registry 문서만 두며 비밀값, 개인 식별자, 실제 운영 로그를 넣지 않는다. 문서 이동, Registry 등록, 운영 실행을 수행하지 않는다.
 
 #### Usage
 

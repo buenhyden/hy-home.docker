@@ -53,11 +53,6 @@ GENERATION_5_SOURCE = "2a57d4122dc8dac954afca364b838e4bf97fd44a"
 GENERATION_6_SOURCE = "49f8dd661acf37bf292ee0aa59abfe1af16cde10"
 
 
-# Real commits of the old history that these tests read. After the P17
-# history reset a new parentless root cannot reach them; a test that needs one
-# skips with this reason instead of failing.
-
-
 _PRODUCTION_LOAD_REGISTRY = None
 
 
@@ -2901,6 +2896,23 @@ Narrative after the registered table.
                         (package(body(legacy, "Contract Migration", migration, True)),),
                         registry,
                     )
+                with self.assertRaisesRegex(module.SpecPackageError, "full object ID"):
+                    module._migration_proof(
+                        (
+                            package(
+                                body(
+                                    legacy,
+                                    "Contract Migration",
+                                    migration.replace(revision, revision[:12]),
+                                )
+                            ),
+                        ),
+                        registry,
+                    )
+                with self.assertRaisesRegex(
+                    module.SpecPackageError, "requires one proof"
+                ):
+                    module._migration_proof((), registry)
         # A reader never takes the other form's level, so a level-3 heading in
         # the common form is a sibling of Work Performed, not its subsection.
         misplaced = (
@@ -4217,6 +4229,17 @@ Narrative after the registered table.
             ):
                 spec_packages.validate_repository_spec_package_lifecycle_details(
                     root, current, base_ref="HEAD", registry=fifth
+                )
+            with (
+                mock.patch.object(
+                    spec_packages, "load_registry_document_at_revision", return_value={}
+                ),
+                self.assertRaisesRegex(
+                    spec_packages.SpecPackageError, "has no lifecycle generation"
+                ),
+            ):
+                spec_packages.validate_repository_spec_package_lifecycle_details(
+                    root, current, base_ref="HEAD", registry=_generation_4_registry()
                 )
 
     def test_cross_generation_completion_composes_migration_and_v4_events(

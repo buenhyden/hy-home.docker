@@ -887,7 +887,7 @@
               "uniqueItems": true
             }
           },
-          "description": "Historical generation 1–4 reader contract only; forbidden in generation 5 and later Registries."
+          "description": "Historical generation 1\u20134 reader contract only; forbidden in generation 5 and later Registries."
         },
         "task_lifecycle_events": {
           "type": "object",
@@ -1004,7 +1004,7 @@
               "uniqueItems": true
             }
           },
-          "description": "Historical generation 1–4 reader contract only; forbidden in generation 5 and later Registries."
+          "description": "Historical generation 1\u20134 reader contract only; forbidden in generation 5 and later Registries."
         },
         "frontmatter_key_definitions": {
           "type": "object",
