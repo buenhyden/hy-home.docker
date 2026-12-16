@@ -1,8 +1,8 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.2.0
+version: 0.3.0
 type: sdlc/task
-status: ready
+status: in-progress
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -80,6 +80,7 @@ Planned work items. None is started and no result exists.
 | SPEC-0001 | draft | approved | #package-approval |
 | SPEC-0001-PLAN-0001 | draft | approved | #package-approval |
 | SPEC-0001-TSK-0001 | draft | ready | #package-approval |
+| SPEC-0001-TSK-0001 | ready | in-progress | #w2-restore-client-update |
 
 - W1, custody record and site A R2 restore (AC-0003): planned.
 - W2, restore client update to the running image and attempt `-08`
@@ -90,6 +91,26 @@ Planned work items. None is started and no result exists.
 - W5, natural audit rotation and 14 daily capacity samples (AC-0004):
   planned; starts once the owner approves it.
 - W6, the first backup after W4 (AC-0005): planned.
+
+###### W2 Restore Client Update
+<!-- core-payload-level:4 -->
+
+Started 2026-12-17 under owner decision N2. The restore client now uses the
+running image ID `sha256:240e4a88…` (2.7.3 r1, the Compose pin) as its old
+image and version, and the unused attempt `p01-restore-20261217-08` for
+`ATTEMPT`, `TARGET` and `LEDGER`; the parent identity (device 2064, inode
+115612004) was re-read unchanged. The `p01-bootstrap.sh` manifest pins the new
+client SHA-256 (`b8ca7119…`), and RUN-0105 records the new attempt and
+retires `-07`, which was never created. The snapshot and maintenance helpers
+already accept 2.7.3, so they are unchanged. The change merges through its own
+pull request; its merge commit becomes the new `P01_APPROVED_COMMIT`.
+
+###### W5 Observation Start
+<!-- core-payload-level:4 -->
+
+Started 2026-12-17 under owner decision N3. The owner runs one read-only
+sample a day with sudo and passes the value-free output on; samples are
+recorded here as owner-attested rows every few days.
 
 ##### Blockers and Decisions
 
@@ -119,6 +140,9 @@ no runtime condition.
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | E01 | AC-0003 | W1 | observation | Owner custody record and site A R2 restore | - | - | - | NOT_RUN | This Task | true | - |
+| E02 | AC-0002 | W2 | automated | `protected-semantic-restore.py` at the W2 change | Python 3.12 unittest | `python -m unittest tests.validation.test_openbao_protected_semantic_restore` | 0 | PASS | This Task, 37 tests | false | - |
+| E03 | AC-0002 | W2 | automated | `p01-bootstrap.sh` manifest at the W2 change | Python 3.12 unittest | `python -m unittest tests.validation.test_openbao_owner_scripts` | 0 | PASS | This Task, 22 tests | false | - |
+| E04 | AC-0004 | W5 | observation | Owner sample S1, 2026-12-16T18:53:47Z: `audit.json` inode 115607670 at 41,329,203 bytes; `audit.json.1` inode 115607686 at 246,800,809 bytes, last written 00:00:10 KST; 15 files, 410.8 MiB; `/dev/sdb` 17% | sudo stat, find, df | - | 0 | PASS | This Task, owner-attested | false | - |
 
 ##### Resolution Links
 
