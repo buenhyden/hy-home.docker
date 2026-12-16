@@ -56,23 +56,44 @@ def _split(report_path, roots):
     return temp, directory_name, name
 
 
-def _private(sddl):
+def _private(sddl, *, require_protected=False):
     return not acl_policy.private_acl_problems(
-        sddl, winfs.current_user_sid(), elevated=winfs.is_elevated()
+        sddl,
+        winfs.current_user_sid(),
+        elevated=winfs.is_elevated(),
+        require_protected=require_protected,
     )
 
 
-def read_report(report_path, roots, *, max_bytes=DEFAULT_MAX_BYTES):
+def _pin_root(temp, pins, *, require_private_root):
+    if not require_private_root:
+        # Standalone/operator-configured temp roots keep their existing semantics.
+        pins.append(winfs.open_dir_pin(temp, allow_reparse=True))
+        return
+    drive, rest = ntpath.splitdrive(temp)
+    current = drive + "\\"
+    pins.append(winfs.open_dir_pin(current))
+    for part in rest.split("\\"):
+        if part:
+            current = ntpath.join(current, part)
+            pins.append(winfs.open_dir_pin(current))
+    if not _private(winfs.sddl_of_handle(pins[-1].handle), require_protected=True):
+        raise Refused("report_path_not_allowed")
+
+
+def read_report(
+    report_path, roots, *, max_bytes=DEFAULT_MAX_BYTES, require_private_root=False
+):
     temp, directory_name, name = _split(report_path, roots)
     pins = []
     fd = None
     try:
         try:
-            # The temporary directory is operator configuration; links stop below it.
-            pins.append(winfs.open_dir_pin(temp, allow_reparse=True))
+            _pin_root(temp, pins, require_private_root=require_private_root)
             directory = ntpath.join(temp, directory_name)
-            pins.append(winfs.open_dir_pin(directory))
-            if not _private(winfs.sddl_of_handle(pins[1].handle)):
+            pin = winfs.open_dir_pin(directory)
+            pins.append(pin)
+            if not _private(winfs.sddl_of_handle(pin.handle)):
                 raise Refused("report_path_not_allowed")
             fd = winfs.open_existing_file(ntpath.join(directory, name))
             info = winfs.fd_info(fd)

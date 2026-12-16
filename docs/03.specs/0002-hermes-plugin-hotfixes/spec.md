@@ -1,8 +1,8 @@
 ---
 title: "Hermes Plugin Profile-Home Hotfixes"
-version: 0.1.0
+version: 0.2.0
 type: sdlc/spec
-status: draft
+status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -81,8 +81,8 @@ agent on the Windows host; PROD-ADR-0020 report source contract):
 
 1. The three hotfixes and `run_layout.py` in this repository's
    `hermes-blog-ingestion` workload, as one change.
-2. `test_profile_home.py` in this repository's Windows test folder, with a
-   minimal stub in place of a copy of the Hermes core module.
+2. A test of the shared files' new behavior that runs on this repository's
+   Linux CI; the producer's installed-layout test stays in the producer.
 3. The README statement of the source relation and the `research-tmp-v2`
    temporary directory name.
 4. The handoff to the producer repository: the commit to pin and the
@@ -91,8 +91,9 @@ agent on the Windows host; PROD-ADR-0020 report source contract):
 ##### Out of Scope
 
 - Changes to the Hermes core (upstream issue #150687, PR #151626).
-- `test_registered_boundaries.py`, which needs an installed layout and stays
-  an install-time check in the producer repository.
+- `test_profile_home.py` and `test_registered_boundaries.py`, which exercise
+  the producer's own `tools.py`, the Hermes core scope or an installed layout,
+  and stay in the producer repository (owner decision P1, 2026-12-17).
 - Installing 0.4.9 on the Windows host. The Hermes owner does it under their
   own procedure; this Spec records only the reported result.
 - Any change to `tools.py` in this repository. The producer keeps its own
@@ -140,11 +141,13 @@ callers and tests behave as before.
   committed files contains layout changes only, the committed SHA-256 of each
   file is recorded, and the workload's existing test suites pass unchanged.
   Producer 0.4.9 takes the committed bytes.
-- **AC-0002**: `test_profile_home.py` is in the workload's Windows test folder
-  with a minimal stub for the core override, no copy of a Hermes core module
-  is committed, the test skips with a declared reason off Windows, and it
-  passes on Windows in the producer repository's CI or on the Windows host
-  against the pinned commit, as reported by the Hermes owner.
+- **AC-0002**: A test in this repository covers the shared files' new
+  behavior (the profile binding's validation in `publisher/home.py`, the
+  owner-home mismatch refusal before any child is spawned in
+  `source_transport.py`, and the unchanged behavior without an owner), runs
+  on this repository's Linux CI, and fails against the files before the
+  change; no copy of a Hermes core module is committed. The producer keeps
+  `test_profile_home.py` in its own CI.
 - **AC-0003**: The workload README states that this repository is the source
   of the `hermes-plugin/` and `publisher/` files, names `research-tmp-v2`, and
   names the merge commit the producer pins; the Hermes owner reports producer
@@ -157,7 +160,7 @@ callers and tests behave as before.
 | --- | --- | --- | --- | --- | --- |
 | CHK-0001 | The four files equal the installed producer files apart from formatter layout | The producer files at `84e687d`, the committed files, their diff and SHA-256 | Not runtime behavior on the host | AC-0001 | Layout-only diff and hash row |
 | CHK-0002 | The workload's existing suites still pass | The workload test commands | Linux CI only | AC-0001 | Test run row |
-| CHK-0003 | The profile-home test runs where it applies | The test file, the stub, the CI or host run | Owner-attested for the Windows run | AC-0002 | Test result rows |
+| CHK-0003 | The shared files' new behavior is tested here and the test fails without it | The test, the files before and after the change | Linux only; Windows-only report-file pinning is the producer CI's | AC-0002 | Test result rows |
 | CHK-0004 | The source relation and pin are recorded | README text, producer 0.4.9 report | Owner-attested for the producer CI | AC-0003 | Review and report rows |
 
 Each criterion is accepted only by the owner's decision in the current Task.

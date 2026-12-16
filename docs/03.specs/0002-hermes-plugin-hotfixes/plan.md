@@ -1,8 +1,8 @@
 ---
 title: "Hermes Plugin Profile-Home Hotfixes Plan"
-version: 0.1.0
+version: 0.2.0
 type: sdlc/plan
-status: draft
+status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -101,7 +101,7 @@ pins this package's merge commit with `tools.py` as its only local pin.
 | Work Unit | Outcome | Depends On | Owner | Write Scope | Acceptance | Checks |
 | --- | --- | --- | --- | --- | --- | --- |
 | W1 | The three hotfixes and `run_layout.py` in the workload, each equal to the producer file at `84e687d` apart from formatter layout, with the existing suites passing | None | SPEC-0002-TSK-0001 | `publisher/home.py`, `hermes-plugin/source_transport.py`, `hermes-plugin/report_file.py`, `hermes-plugin/run_layout.py`, and the CI route for new files | AC-0001 | CHK-0001, CHK-0002 |
-| W2 | `test_profile_home.py` with a minimal core-override stub, skipping with a declared reason off Windows | W1 | SPEC-0002-TSK-0001 | The workload's `tests/windows/` and its skip declaration | AC-0002 | CHK-0003 |
+| W2 | A Linux test of the shared files' new behavior that fails without it | W1 | SPEC-0002-TSK-0001 | The workload's `tests/test_profile_home_shared.py` | AC-0002 | CHK-0003 |
 | W3 | The README states the source relation and `research-tmp-v2`, and the producer pins the merge commit as 0.4.9 | W1, W2 | SPEC-0002-TSK-0001 | The workload README; producer evidence as a report | AC-0003 | CHK-0004 |
 
 ##### Dependency Edges
@@ -116,14 +116,15 @@ pins this package's merge commit with `tools.py` as its only local pin.
 - Stop: a diff that does not apply, a difference beyond layout, or a failing
   existing test returns the file to the Hermes owner for a fresh diff.
 
-**W2: the profile-home test.**
+**W2: the shared-file test.**
 
-- Add `test_profile_home.py` under `tests/windows/` with a stub module that
-  exposes only the core override the test needs; commit no copy of a Hermes
-  core module.
-- Declare the skip off Windows so the repository gate accepts it.
-- Stop: a test that needs more of the core than a small stub can give returns
-  to @buenhyden for a decision before it is committed.
+- The received `test_profile_home.py` imports the installed layout, the
+  producer's own `tools.py` and the Hermes core scope, so it stays in the
+  producer (owner decision P1, 2026-12-17).
+- Add `tests/test_profile_home_shared.py`, which loads `publisher/home.py` and
+  `source_transport.py` directly, stands in for the core override with a
+  namespace object, and runs on Linux; the P11 Hermes gate discovers it.
+- Confirm it fails against the files before the change.
 
 **W3: record and hand off.**
 
