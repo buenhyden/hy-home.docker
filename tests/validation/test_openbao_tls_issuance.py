@@ -128,14 +128,9 @@ class IssueServerCertTests(unittest.TestCase):
     def test_install_staged_replaces_the_pair_only_when_rollback_matches(self):
         self.assertEqual(self.issue().returncode, 0)
         (self.live / "server.pem").write_bytes(b"changed since staging")
-        result = self.run_script(
-            "install-staged", "--owner", OWNER, str(self.live), str(self.stage)
-        )
-        self.assertIn("FAIL check=live-changed", result.stdout)
+        self.assertIn("FAIL check=live-changed", self.install().stdout)
         (self.live / "server.pem").write_bytes(self.before["server.pem"])
-        result = self.run_script(
-            "install-staged", "--owner", OWNER, str(self.live), str(self.stage)
-        )
+        result = self.install()
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("TLS_ISSUE PASS mode=installed", result.stdout)
         for name in ("server.pem", "server-key.pem"):
@@ -144,6 +139,66 @@ class IssueServerCertTests(unittest.TestCase):
             )
         leftovers = [p.name for p in self.live.iterdir() if p.name.startswith(".")]
         self.assertEqual(leftovers, [])
+
+    def install(self):
+        return self.run_script(
+            "install-staged", "--owner", OWNER, str(self.live), str(self.stage)
+        )
+
+    def test_issue_refuses_a_root_that_is_not_the_live_ca_and_cleans_up(self):
+        (self.live / "ca.pem").write_bytes(b"other root")
+        self.before = {p.name: p.read_bytes() for p in self.live.iterdir()}
+        self.assertIn("FAIL check=root-not-live-ca", self.issue().stdout)
+        self.assertFalse(self.stage.exists())
+        self.assert_live_unchanged()
+
+    def test_a_failure_after_staging_starts_removes_the_staging_directory(self):
+        (self.live / "server-key.pem").chmod(0)
+        self.addCleanup((self.live / "server-key.pem").chmod, 0o600)
+        if os.access(self.live / "server-key.pem", os.R_OK):
+            self.skipTest("current identity bypasses file read permissions")
+        self.assertIn("FAIL check=rollback", self.issue().stdout)
+        self.assertFalse(self.stage.exists())
+
+    def test_writable_staging_parent_and_material_directory_are_refused(self):
+        parent = self.root / "shared"
+        parent.mkdir(mode=0o777)
+        parent.chmod(0o777)
+        self.assertIn(
+            "FAIL check=staging-parent", self.issue(stage=parent / "s").stdout
+        )
+        self.assertEqual(self.issue().returncode, 0)
+        self.live.chmod(0o775)
+        self.addCleanup(self.live.chmod, 0o755)
+        self.assertIn("FAIL check=material-directory", self.install().stdout)
+        self.assert_live_unchanged()
+
+    def test_install_refuses_a_changed_ca_or_tampered_staged_set(self):
+        self.assertEqual(self.issue().returncode, 0)
+        (self.stage / "ca.pem").chmod(0o644)
+        original = (self.stage / "ca.pem").read_bytes()
+        (self.stage / "ca.pem").write_bytes(original + b"\n")
+        self.assertIn("FAIL check=ca-changed", self.install().stdout)
+        (self.stage / "ca.pem").write_bytes(original)
+        other = self.root / "other-key.pem"
+        openssl("genpkey", "-algorithm", "EC", "-pkeyopt",
+                "ec_paramgen_curve:P-256", "-out", str(other))  # fmt: skip
+        (self.stage / "server-key.pem").write_bytes(other.read_bytes())
+        self.assertIn("FAIL check=key-match", self.install().stdout)
+        self.assert_live_unchanged()
+
+    def test_install_does_not_write_through_a_planted_name(self):
+        self.assertEqual(self.issue().returncode, 0)
+        target = self.root / "outside"
+        target.write_bytes(b"untouched")
+        for name in (".server.pem.new", ".server-key.pem.new"):
+            (self.live / name).symlink_to(target)
+        result = self.install()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(target.read_bytes(), b"untouched")
+        key = self.live / "server-key.pem"
+        self.assertFalse(key.is_symlink())
+        self.assertEqual(key.stat().st_mode & 0o777, 0o640)
 
 
 if __name__ == "__main__":

@@ -76,8 +76,17 @@ and W2, so this Task is `in-progress`.
   `ca.pem`. `install-staged` re-verifies the staged set without the root key,
   checks the rollback copies still equal the live files and replaces the pair.
   A second subcommand replaces the Plan's single-run install so the rotation
-  window can run preflight on staged material first. Output is check names
-  only.
+  window can run preflight on staged material first (review finding H4; an
+  implementation detail within AC-0001, not an owner decision). After the
+  independent security review, `install-staged` writes only through fresh
+  `mktemp` names, refuses a material or staging parent directory writable by
+  group or others, restores both files from the rollback copies on any failure
+  after the first replacement (or reports `rollback-failed`), and `issue`
+  removes its staging directory on failure. Output is check names only.
+- Merging W2 makes `window-run.sh` step W0 fail on the live material until the
+  rotation lands, because the live server certificate (2027-01-10) is inside
+  30 days. This is the intended fail-closed result: the W7 rotation runs the
+  preflight against the staged set, not through `window-run.sh` W0.
 - W2 (AC-0002): `check-tls-material.sh` fails at a server certificate under 30
   days (`-checkend 2592000`) or a root under 180 days (`-checkend 15552000`);
   it already takes any absolute material directory, so it runs on staging.
@@ -114,8 +123,8 @@ No owner decision is open.
 
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E01 | AC-0001 | W1 | automated | Issuance script against a throwaway root | Python 3.12 unittest, OpenSSL 3.0 | `python -m unittest tests.validation.test_openbao_tls_issuance` | 0 | PASS | This Task, 6 cases: contract certificate, no key output, no `.srl`, rollback equal, modes, random serial, failures leave live untouched, install-staged | true | - |
-| E02 | AC-0002 | W2 | automated | Host preflight at the 30 and 180 day thresholds, staged material | Python 3.12 unittest | `python -m unittest tests.validation.test_openbao_tls_material` | 0 | PASS | This Task, 30 tests (5 skipped); the threshold case fails on the old script | true | - |
+| E01 | AC-0001 | W1 | automated | Issuance script against a throwaway root | Python 3.12 unittest, OpenSSL 3.0 | `python -m unittest tests.validation.test_openbao_tls_issuance` on branch `feat/spec-0003-w1-w2` | 0 | PASS | This Task, 11 cases: contract certificate, no key output, no `.srl`, rollback equal, modes, random serial, refusals leave live untouched, staging cleanup, writable directories refused, changed CA and tampered set refused, no write through a planted name, install-staged; the three review cases fail on the pre-review script | true | - |
+| E02 | AC-0002 | W2 | automated | Host preflight at the 30 and 180 day thresholds, staged material | Python 3.12 unittest | `python -m unittest tests.validation.test_openbao_tls_material` on branch `feat/spec-0003-w1-w2` | 0 | PASS | This Task, 30 tests (5 skipped); the threshold case fails on the old script; the Docker-gated rehearsal cases are NOT_RUN here | true | - |
 | E03 | AC-0003 | W3 | automated | Start check stays existence-only; ADR amended | - | - | - | NOT_RUN | This Task | true | - |
 | E04 | AC-0004 | W4 | automated | Alert rules, absence rule and root writer | - | - | - | NOT_RUN | This Task | true | - |
 | E05 | AC-0005 | W5 | review | Merged trust file kept; both Gatus configs in parity | - | - | - | NOT_RUN | This Task | true | - |
