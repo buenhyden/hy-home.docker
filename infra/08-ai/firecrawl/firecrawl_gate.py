@@ -272,10 +272,16 @@ def check_url(value):
     return address.version == 4 and address.is_global
 
 
+# firecrawl-py sends these on every request. Each normalizer rebuilds the
+# upstream body from its own keys, so ignoring them here drops them; any other
+# unknown field is still refused (owner decision 2026-12-17).
+SDK_DROPPED_KEYS = frozenset({"fastMode", "origin", "removeBase64Images"})
+
+
 def _only(body, keys):
     if not isinstance(body, dict):
         raise refuse("body must be an object")
-    extra = set(body) - keys
+    extra = set(body) - keys - SDK_DROPPED_KEYS
     if extra:
         raise refuse("unsupported fields: " + ",".join(sorted(extra)))
 
