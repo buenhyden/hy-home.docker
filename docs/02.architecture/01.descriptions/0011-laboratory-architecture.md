@@ -1,13 +1,13 @@
 ---
 title: "Administration and Experimentation Architecture Description"
-version: "3.0.0"
+version: "3.0.1"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-17"
 artifact_id: "PROD-AD-0011"
 parent_ids:
 - "REQ-0012"
@@ -147,8 +147,8 @@ The description reflects the current tree at its `updated` date and history live
 - An ADR retired before the P17 cutover
   selected Homer, Portainer, RedisInsight, Dozzle and Open Notebook with SurrealDB
   for the former `11-laboratory` tier, and recorded that the Docker socket
-  exposure needs SSO access control. It was deprecated on 2026-10-29 when
-  a retired Spec removed that tier and deleted on 2026-11-04. RedisInsight and Dozzle remain
+  exposure needs SSO access control. It was deprecated on 2026-10-29, when a
+  Spec retired before the P17 cutover removed that tier, and was deleted on 2026-11-04. RedisInsight and Dozzle remain
   current under this description, Open Notebook with SurrealDB as a LAB; Homer and
   Portainer have no current service.
 

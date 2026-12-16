@@ -1,13 +1,13 @@
 ---
 title: "HOME Membership and Planned LABs"
-version: "2.0.0"
+version: "2.0.1"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-17"
 artifact_id: "PROD-ADR-0022"
 parent_ids:
 - "PROD-AD-0004"
@@ -395,8 +395,8 @@ path, `kafka-connect` and `schema-registry`, out of the HOME `05-messaging` tier
 the existing LAB `labs/kafka-cluster/` (`lab-kafka-connect`, `lab-schema-registry`).
 The Kafka broker stays the only broker ([PROD-ADR-0014](0014-kafka-only-messaging-broker.md));
 kafka-1, kafka-init, kafka-exporter and kafbat-ui stay in HOME. The evidence, with no
-user content or secret recorded, read on 2026-11-10 (also a retired Spec task "T03 Kafka
-and CDC re-review"):
+user content or secret recorded, read on 2026-11-10 (also recorded by a Spec Task retired before the P17
+cutover):
 
 - Use: Connect has 0 connectors, Schema Registry 0 subjects, Kafka has zero consumer
   groups, and the topics `application-logs` and `infra-events` hold 0 messages.

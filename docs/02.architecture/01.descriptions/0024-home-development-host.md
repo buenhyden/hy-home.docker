@@ -1,13 +1,13 @@
 ---
 title: "Home and Development Host Architecture"
-version: "2.0.0"
+version: "2.0.1"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-17"
 artifact_id: "PROD-AD-0024"
 parent_ids:
 - "REQ-0018"
@@ -182,8 +182,6 @@ npm for Storybook and the OpsflowSmtp node. Dependabot version updates are retir
 
 #### 지속 운영 문서 승격 계획
 
-- Retired Specs
-- Service disposition research
 - [Infrastructure implementation](../../../infra/README.md)
 
 ##### Evolution
