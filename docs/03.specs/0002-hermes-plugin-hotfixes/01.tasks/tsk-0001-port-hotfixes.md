@@ -1,6 +1,6 @@
 ---
 title: "Hermes Plugin Profile-Home Hotfixes Task"
-version: 0.2.0
+version: 0.2.1
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -96,8 +96,14 @@ W1 to W3 are in this change.
   so no route was added.
 - W3 (AC-0003): the workload README states the source relation, the
   `research-tmp-v2` root and the producer's local pin. The merge commit goes to
-  the producer after merge; producer 0.4.9 and its CI are reported by the
-  Hermes owner.
+  the producer after merge (PR #1741 comment). Producer PR #28 and annotated
+  tag `v0.4.9` (head `9e32feeb`) pin `0747cf8`; the five shared files at that
+  head equal this repository's bytes (SHA-256 compared by the agent on
+  2026-12-17), its CI passes with 121 Windows tests, and `tools.py` is the
+  only local pin. Source: user. On 2026-12-17 @buenhyden answered "1-A, 2-A":
+  approve PR #28 as is, and fix the canonical `tools.py` `os.fchmod` call for
+  Windows and set `plugin.yaml` to 0.4.10 here, for producer 0.4.10 to pin;
+  the published `v0.4.9` tag is not rewritten.
 
 ##### Blockers and Decisions
 
@@ -125,7 +131,8 @@ Evidence for this change; AC-0003 still waits on the producer report.
 | E01 | AC-0001 | W1 | automated | Four workload files against the producer at `84e687d`, apart from formatter layout | ruff 88 columns, double quotes | `ruff format` of each tag file compared with `cmp` to the committed file | 0 | PASS | This Task, four files layout-only | true | - |
 | E02 | AC-0001 | W1 | automated | The workload at this change | Python 3.12 unittest | `python scripts/validation/check-p11-hermes.py` | 0 | PASS | This Task, 651 tests, 10 skipped | true | - |
 | E03 | AC-0002 | W2 | automated | `tests/test_profile_home_shared.py` after and before the change | Python 3.12 unittest | `python -m unittest tests.test_profile_home_shared` from the workload folder | 0 | PASS | This Task, 11 pass after; 12 non-pass before | true | - |
-| E04 | AC-0003 | W3 | observation | Producer 0.4.9 pinned to the merge commit, local pin, CI | Hermes owner report | - | - | NOT_RUN | This Task, awaited | true | - |
+| E04 | AC-0003 | W3 | observation | Producer PR #28 head `9e32feeb`, tag `v0.4.9`, against `0747cf8` | GitHub API, SHA-256 of five shared files | `gh api repos/.../contents/<file>?ref=9e32feeb` compared with `git show 0747cf8:<file>`; PR checks | 0 | PASS | This Task, 5 of 5 equal; CI green, 121 Windows tests (Hermes owner report) | true | - |
+| E05 | AC-0003 | W3 | automated | `tools.py` Windows `fchmod` guard at this change | Python 3.12 unittest | `python -m unittest tests.test_research_report_plugin.MetricsTextfileModeTests` from the workload folder | 0 | PASS | This Task, 2 pass; the Windows case fails without the guard | false | - |
 
 ##### Resolution Links
 
@@ -143,8 +150,7 @@ None: no row resolves an earlier failure.
 
 ##### Remaining Conditions
 
-All three criteria wait for the owner's decision; AC-0003 also waits for the
-producer 0.4.9 report.
+All three criteria have their evidence and wait for the owner's acceptance.
 
 #### Handoff
 
@@ -154,8 +160,8 @@ None yet. The durable target is the Hermes ingestion workload README.
 
 ##### Next Owner
 
-@buenhyden: merge this change. The Hermes owner: build producer 0.4.9 on its
-merge commit and report the CI result.
+@buenhyden: accept AC-0001 to AC-0003. The Hermes owner: merge producer PR #28,
+then pin this change's merge commit in producer 0.4.10.
 
 ## 적용과 확인
 
