@@ -1015,14 +1015,15 @@ def _set_aside_refusals(m: Migration) -> None:
     not active.
     """
     root = layout.memory_root(m.workspace)
-    relative = _reset_paths(root)["log"]
-    try:
-        lines = (root / relative).read_text().splitlines()
-    except (FileNotFoundError, UnicodeDecodeError):
-        return  # absent, or counted as content by `_left`
+    log = _reset_paths(root)["log"]
     since = m.journal["fenced_at"]
-    if all(_tolerated(line, since) for line in lines if line.strip()):
-        _move(m, [relative], f"gate_refused-{time.time_ns()}")
+    for relative in (log, f"{log}.1"):  # a fenced hook may rotate its log
+        try:
+            lines = [x for x in (root / relative).read_text().splitlines() if x.strip()]
+        except (FileNotFoundError, UnicodeDecodeError):
+            continue  # absent, or counted as content by `_left`
+        if lines and all(_tolerated(line, since) for line in lines):
+            _move(m, [relative], f"gate_refused-{time.time_ns()}")
 
 
 def _left(m: Migration) -> dict:
@@ -1266,7 +1267,9 @@ def _movable(root: Path) -> list[str]:
 
 def _move(m: Migration, entries: list[str], folder: str, back: bool = False) -> None:
     """Move entries into a snapshot folder or back. The file system is the
-    record: a moved entry is in exactly one place, never in both."""
+    record: a moved entry is in exactly one place, never in both. A source
+    in neither place was already moved, or was dropped before the move
+    (a fenced hook unlinks a stale rotated log); there is nothing to keep."""
     root = layout.memory_root(m.workspace)
     saved = m.folder / "snapshot" / folder
     for relative in entries:
@@ -1274,13 +1277,13 @@ def _move(m: Migration, entries: list[str], folder: str, back: bool = False) -> 
         if back:
             source, target = target, source
         if not os.path.lexists(source):
-            if back or os.path.lexists(target):
-                continue  # never moved, or already moved
-            raise Refused("RECOVERY_REQUIRED", f"{relative} is gone")
+            continue
         if os.path.lexists(target):
             raise Refused("RECOVERY_REQUIRED", f"{relative} exists in both places")
         _private_dir(target.parent)
         os.rename(source, target)
+        _sync_dir(source.parent)
+        _sync_dir(target.parent)
 
 
 def _pending(root: Path, empty: bool = False) -> list[str]:
@@ -1386,8 +1389,15 @@ def rotate_prepare(
     empty = bool(m.journal.get("reset_empty"))
     _refuse_pending(root, empty)  # again, once every writer is fenced
     if empty and "moved" not in m.journal:
-        m.journal.update(fenced_at=now(), moved=_movable(root))
-        m.save()
+        # From the claim on, a refused hook logs `gate_refused` lines.
+        m.journal.update(fenced_at=m.journal["created_at"], moved=_movable(root))
+        m.save()  # the list first, so a resumed prepare finishes the moves
+    if empty:
+        # Right after the fence: the logs, status and finished runs are
+        # captured before fenced hooks can rotate or drop a log. On a resume,
+        # a log of only fence refusals written since steps aside first.
+        _set_aside_refusals(m)
+        _move(m, m.journal["moved"], "moved")
     snapshot = m.journal.setdefault("snapshot", {})
     for key in CORE + RUNTIME:
         store = layout.store_file(root, key)
@@ -1517,8 +1527,6 @@ def rotate_restamp(m: Migration) -> dict:
             _restamp_store(m, entry["key"], store)
         done.append(relative)
         m.save()
-    if journal.get("reset_empty"):
-        _move(m, journal["moved"], "moved")
     if identity["generation"] != new:
         identity = store_state.validate({**identity, "generation": new})
         _publish_identity(m.workspace, identity)  # the switch, still fenced

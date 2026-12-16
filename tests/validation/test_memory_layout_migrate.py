@@ -1285,6 +1285,91 @@ class RotationTests(Workspace):
         finally:
             connection.close()
 
+    # Review H1/M3: fenced hooks keep logging, and every move survives a crash.
+
+    def fenced_hook(self) -> None:
+        """What a hook the fence refused does: one gate-refused log line."""
+        capture._degraded(
+            self.memory_root, f"{capture.GATE_REFUSED} claude Stop STATE_FENCED"
+        )
+
+    def failing_rename(self, call: int):
+        """`os.rename` that fails on its `call`-th use, like a killed process."""
+        real, calls = os.rename, []
+
+        def rename(*arguments):
+            calls.append(1)
+            if len(calls) == call:
+                raise OSError("killed between two moves")
+            return real(*arguments)
+
+        return mock.patch.object(migrate.os, "rename", rename)
+
+    def test_a_stale_rotated_log_a_fenced_hook_drops_still_rolls_back(self):
+        # Scenario B: the hook unlinks a stale `.1` the reset was to move.
+        self.ready_for_reset()
+        log = layout.path(self.memory_root, "degraded_log")
+        log.with_name(log.name + ".1").write_text(
+            "2026-01-01T00:00:00+00:00 an old failure\n"
+        )
+        before = self.files()
+        self.assertTrue(self.reset()["ok"])
+        self.fenced_hook()
+        for command in ("rotate-restamp", "verify-only", "rollback"):
+            receipt = self.rotate(command)
+            self.assertTrue(receipt["ok"], receipt)
+        after = self.files()
+        del before["identity.json"], after["identity.json"]
+        self.assertEqual(before, after)
+
+    def test_a_fenced_hook_rotating_a_full_log_does_not_block_activate(self):
+        # Scenario A: the hook rotates a log near 64 KiB into a new `.1`.
+        self.ready_for_reset()
+        log = layout.path(self.memory_root, "degraded_log")
+        log.with_name(log.name + ".1").unlink()
+        with open(log, "a") as stream:
+            stream.write("x" * (capture.DEGRADED_LOG_BYTES - log.stat().st_size - 8))
+            stream.write("\n")
+        self.assertTrue(self.reset()["ok"])
+        self.fenced_hook()
+        for command in ("rotate-restamp", "verify-only", "activate"):
+            receipt = self.rotate(command)
+            self.assertTrue(receipt["ok"], receipt)
+        self.assertFalse(log.exists())
+        self.assertFalse(log.with_name(log.name + ".1").exists())
+
+    def test_a_crash_between_moves_resumes_and_rolls_back_every_byte(self):
+        self.ready_for_reset()
+        before = self.files()
+        with self.failing_rename(2):
+            receipt = self.reset()
+        self.assertEqual("STEP_FAILED", receipt["error"], receipt)
+        self.assertTrue(self.reset(resume=True)["ok"])
+        for command in ("rotate-restamp", "verify-only"):
+            self.assertTrue(self.rotate(command)["ok"])
+        with self.failing_rename(2):
+            self.assertEqual("STEP_FAILED", self.rotate("rollback")["error"])
+        receipt = self.rotate("rollback")
+        self.assertTrue(receipt["ok"], receipt)
+        after = self.files()
+        del before["identity.json"], after["identity.json"]
+        self.assertEqual(before, after)
+
+    def test_a_crash_before_the_publish_resumes_over_a_new_hook_log(self):
+        self.ready_for_reset()
+        self.assertTrue(self.reset()["ok"])
+        with mock.patch.object(
+            migrate, "_publish_identity", side_effect=OSError("killed")
+        ):
+            self.assertEqual("STEP_FAILED", self.rotate("rotate-restamp")["error"])
+        self.fenced_hook()  # recreates the log the reset moved
+        receipt = self.rotate("rotate-restamp", resume=True)
+        self.assertTrue(receipt["ok"], receipt)
+        for command in ("verify-only", "activate"):
+            receipt = self.rotate(command)
+            self.assertTrue(receipt["ok"], receipt)
+        self.assertFalse(layout.path(self.memory_root, "degraded_log").exists())
+
 
 RESET_CONTENT = {
     "memory": ("revisions", "provenance", "conflicts"),
