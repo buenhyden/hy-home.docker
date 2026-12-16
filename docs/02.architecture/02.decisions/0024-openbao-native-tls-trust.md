@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Native TLS Trust Contract"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -163,9 +163,10 @@ final verification battery.
    the host backup as POL-0085 records. The server certificate lasts one year
    and carries `DNS:openbao` and `IP:127.0.0.1` with extended key usage
    serverAuth. Window preflight fails when the server certificate expires
-   within 30 days or the root within 180 days. The server start check warns
-   on those look-aheads and fails only on actual expiry, so an unplanned
-   restart never takes the store down early. Alerts fire at the same
+   within 30 days or the root within 180 days. The server start check stays an
+   existence check because the owned image has no tool to read certificate
+   dates offline; the look-ahead is enforced by window preflight and the
+   alerts, so an unplanned restart never depends on a date check. Alerts fire at the same
    thresholds: the server certificate from the existing Gatus certificate
    expiry metric, the root from a separate metric that SPEC-0003 adds.
 2. **Trust (2a).** The shared root is the single anchor. The gateway,
@@ -191,7 +192,10 @@ form after the fingerprint comparison of that day. The decision was accepted
 on 2026-12-17 once the POL-0085 exception entry for 3a and the REQ-0003
 obligation text reconciled with it were recorded. It grants no runtime
 change: SPEC-0003 implements the script, the look-ahead checks and the alerts,
-and its windows apply new material under per-window approval.
+and its windows apply new material under per-window approval. On
+2026-12-17 the owner amended item 1: the start check stays existence-only
+(the owned image cannot read certificate dates offline), instead of warning
+at the look-aheads.
 
 #### 운영 영향 및 이관 대상
 
@@ -220,8 +224,7 @@ and its windows apply new material under per-window approval.
 ###### Follow-up
 <!-- core-payload-level:4 -->
 
-- SPEC-0003: the issuance script, the look-ahead checks in preflight and in
-  the server start check, the two alerts, the Gatus trust choice, and the
+- SPEC-0003: the issuance script, the look-ahead checks in window preflight, the two alerts, the Gatus trust choice, and the
   final verification battery under this contract, including the tampered-HMAC
   audit check moved from SPEC-0001.
 - On acceptance, the contract moves to POL-0085 (rules and the metrics
