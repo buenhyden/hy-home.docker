@@ -1,8 +1,8 @@
 ---
 title: "D-AGENT Claude Code and Codex Access Task"
-version: "0.13.0"
+version: "0.14.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -334,6 +334,13 @@ Owner decision in this session, 2026-12-12 22:3x KST: the four `agent → n8n` r
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0048 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0048 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0048 | in-progress | completed | #owner-decision-2026-12-16 |
+
+###### Owner decision 2026-12-16
+
+Source: user
+
+The owner, @buenhyden, answered the P17 decisions in chat on 2026-12-16 (about 09:45 KST) with "D1 A, D2 A, D3 A, D4 as recommended, D5 as recommended, D6 accept". D5 as recommended carries AC-0063 forward: its open observation, the `crawl4ai crawl` 504 `UNKNOWN_OUTCOME` at the 30 s deadline in E18 (2026-12-11) and again under HDD IO load in E31 (2026-12-15), is carried to `docs/05.operations/03.runbooks/09.ai-and-search/0091-crawl4ai.md` (Unverified Conditions) with its rerun. AC-0063 is therefore `not-required`, decided by @buenhyden; it is not accepted. Its other required rows are PASS or resolved (PASS E17, E19 and E24 to E30; E16 resolved by E17, E23 by E24). E18 and E31 keep their FAIL text; the owner's D2 closure, as recorded in TSK-0072, covers them at P17's Stage 03 retirement. AC-0052 stays accepted as recorded on 2026-12-06. W51 has PASS rows and W62's only criterion is `not-required`, so this Task is completed.
 
 ##### Blockers and Decisions
 
@@ -393,7 +400,7 @@ E03 resolves E02, E06 resolves E05, E08 resolves E07, E13 resolves E12, E17 reso
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0052 | accept | accepted | E01,E03,E04,E06 | #criterion-decisions | @buenhyden | @buenhyden | - |
-| AC-0063 | accept | pending | E17 | #remaining-conditions | - | @buenhyden | - |
+| AC-0063 | accept | not-required | E17,E19,E24,E25,E26,E27,E28,E29,E30 | #owner-decision-2026-12-16 | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 

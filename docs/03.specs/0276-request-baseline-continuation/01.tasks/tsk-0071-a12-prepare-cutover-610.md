@@ -1,8 +1,8 @@
 ---
 title: "A12 Prepare Cutover Task for Package 6.1.0"
-version: "0.13.0"
+version: "0.14.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -240,6 +240,20 @@ The fixture helper now also copies `docs/99.templates/01.contracts`, because the
 Source: user
 
 The owner, @buenhyden, decided in chat on 2026-12-16 (about 09:45 KST): "D1 A, D2 A, D3 A, D4 as recommended, D5 as recommended, D6 accept". Under D6 AC-0081 is accepted by @buenhyden: E69 resolves E06, every other required non-PASS row is resolved, and the Plan pair has PASS rows. This Task stays `draft` on purpose: another branch (`feat/rotate-reset-empty`) adds evidence rows here, and a terminal Task's body is not edited, so its completion is recorded after those rows land.
+
+###### Closing 2026-12-16
+
+Source: user
+
+The `feat/rotate-reset-empty` rows E72 to E79 are on `main` (`5d1d232f8`, PR #1728), and every required non-PASS row among them is resolved by a later row of this Task. AC-0081 stays accepted (#owner-decision-2026-12-16), W80 has PASS rows and no required row of AC-0081 is unresolved, so under the owner's D6 ("D6 accept") this Task is completed.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0071 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0071 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0071 | in-progress | completed | #closing-2026-12-16 |
 
 ##### Blockers and Decisions
 
