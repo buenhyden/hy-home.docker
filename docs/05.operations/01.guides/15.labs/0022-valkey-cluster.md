@@ -1,13 +1,13 @@
 ---
 title: "Valkey Cluster Usage Guide"
-version: "3.0.0"
+version: "3.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-16"
 layer: "operations"
 artifact_id: "GDE-0022"
 parent_ids:
@@ -110,7 +110,7 @@ profile 시작·test key 쓰기·membership 변경·node 중지는 별도로 승
 | `valkey-node-4` | cluster node 4; 고유 port/announce/node-local persistence | 인증 PING; cluster slot/queue 정합성 별도 | [선택·의존·접속·입력·mount](../../../../labs/valkey-cluster/docker-compose.yml) |
 | `valkey-node-5` | cluster node 5; 고유 port/announce/node-local persistence | 인증 PING; cluster slot/queue 정합성 별도 | [선택·의존·접속·입력·mount](../../../../labs/valkey-cluster/docker-compose.yml) |
 
-선택 profile, version, port, 환경 입력, secret identifier와 mount의 정확한 값은 각 행의 구현이 소유한다. [공통 template](../../../../infra/common-optimizations.yml)의 resource·security 상속과 서비스 override를 함께 읽는다. 값의2026-10-01 source snapshot과 official version/build 검토는 W4 Task에 보존했다. 반복OOM, disk/WAL/checkpoint 증가와 metrics 누락은 capacity 검토 trigger이며 health는 사용자 기능이나 복원을 증명하지 않는다.
+선택 profile, version, port, 환경 입력, secret identifier와 mount의 정확한 값은 각 행의 구현이 소유한다. [공통 template](../../../../infra/common-optimizations.yml)의 resource·security 상속과 서비스 override를 함께 읽는다. 값의2026-10-01 source snapshot과 official version/build 검토는 P17 전환 전에 퇴역한 Spec의 Task가 기록했다. 반복OOM, disk/WAL/checkpoint 증가와 metrics 누락은 capacity 검토 trigger이며 health는 사용자 기능이나 복원을 증명하지 않는다.
 
 ###### Images, configuration and resource controls
 <!-- core-payload-level:4 -->

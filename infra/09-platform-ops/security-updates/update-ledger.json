@@ -145,7 +145,7 @@
     },
     {
       "path": "infra/06-observability/docker-compose.yml",
-      "sha256": "c6df55d6f77771584f69eb6a0d2d9565855e1ca32381d5a7d4e6f0f88be19e20"
+      "sha256": "da70d9d400b788dd459a5253bb35a89633dcb7b828a9b42e994a15f792045b93"
     },
     {
       "path": "infra/06-observability/dozzle/docker-compose.yml",
@@ -165,7 +165,7 @@
     },
     {
       "path": "infra/08-ai/firecrawl/docker-compose.yml",
-      "sha256": "df9b1763e136344aa0387221561f31efff38d125544f2ca972f239d0ead1952b"
+      "sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816"
     },
     {
       "path": "infra/08-ai/mlflow/docker-compose.yml",
@@ -2491,7 +2491,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo prometheus/alertmanager --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "c6df55d6f77771584f69eb6a0d2d9565855e1ca32381d5a7d4e6f0f88be19e20",
+      "source_input_sha256": "da70d9d400b788dd459a5253bb35a89633dcb7b828a9b42e994a15f792045b93",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -2771,7 +2771,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates under POL-0086 in the current Task.",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "c6df55d6f77771584f69eb6a0d2d9565855e1ca32381d5a7d4e6f0f88be19e20",
+      "source_input_sha256": "da70d9d400b788dd459a5253bb35a89633dcb7b828a9b42e994a15f792045b93",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
@@ -3292,7 +3292,7 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates under POL-0086 in the current Task.",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "c6df55d6f77771584f69eb6a0d2d9565855e1ca32381d5a7d4e6f0f88be19e20",
+      "source_input_sha256": "da70d9d400b788dd459a5253bb35a89633dcb7b828a9b42e994a15f792045b93",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "ghcr.io/google/cadvisor:v0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916",
@@ -4585,7 +4585,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view v2.11.162 --repo firecrawl/firecrawl --json tagName,publishedAt,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "df9b1763e136344aa0387221561f31efff38d125544f2ca972f239d0ead1952b",
+      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -4814,7 +4814,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-12-16T02:03:25+09:00",
-      "source_input_sha256": "df9b1763e136344aa0387221561f31efff38d125544f2ca972f239d0ead1952b",
+      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -5076,7 +5076,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "curl -fsS https://pypi.org/pypi/pg8000/json",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "df9b1763e136344aa0387221561f31efff38d125544f2ca972f239d0ead1952b",
+      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -5294,7 +5294,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "BLOCKED: no release lookup or artifact inspection has been run for this service",
       "source_refreshed_at": "2026-12-16T02:03:25+09:00",
-      "source_input_sha256": "df9b1763e136344aa0387221561f31efff38d125544f2ca972f239d0ead1952b",
+      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
       "runtime_observed_at": null,
       "runtime_refresh": "NOT_RUN",
       "official_supplier_lookup_refs": [],
@@ -5486,7 +5486,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view v2.11.162 --repo firecrawl/firecrawl --json tagName,publishedAt,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "df9b1763e136344aa0387221561f31efff38d125544f2ca972f239d0ead1952b",
+      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -5707,7 +5707,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view v2.11.162 --repo firecrawl/firecrawl --json tagName,publishedAt,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "df9b1763e136344aa0387221561f31efff38d125544f2ca972f239d0ead1952b",
+      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -5924,7 +5924,7 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "next_fact_command": "gh release list --repo rabbitmq/rabbitmq-server --limit 5",
       "source_refreshed_at": "2026-11-24T16:42:44+09:00",
-      "source_input_sha256": "df9b1763e136344aa0387221561f31efff38d125544f2ca972f239d0ead1952b",
+      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -6164,7 +6164,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo valkey-io/valkey --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-12-11T03:31:48.295303+00:00",
-      "source_input_sha256": "df9b1763e136344aa0387221561f31efff38d125544f2ca972f239d0ead1952b",
+      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -6739,7 +6739,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo NVIDIA/dcgm-exporter --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-10T07:19:46+09:00",
-      "source_input_sha256": "c6df55d6f77771584f69eb6a0d2d9565855e1ca32381d5a7d4e6f0f88be19e20",
+      "source_input_sha256": "da70d9d400b788dd459a5253bb35a89633dcb7b828a9b42e994a15f792045b93",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -10157,7 +10157,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo TwiN/gatus --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T12:32:48.266573+00:00",
-      "source_input_sha256": "c6df55d6f77771584f69eb6a0d2d9565855e1ca32381d5a7d4e6f0f88be19e20",
+      "source_input_sha256": "da70d9d400b788dd459a5253bb35a89633dcb7b828a9b42e994a15f792045b93",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -10789,7 +10789,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo grafana/grafana --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-12-11T14:35:04.308268+00:00",
-      "source_input_sha256": "c6df55d6f77771584f69eb6a0d2d9565855e1ca32381d5a7d4e6f0f88be19e20",
+      "source_input_sha256": "da70d9d400b788dd459a5253bb35a89633dcb7b828a9b42e994a15f792045b93",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2",
@@ -11080,7 +11080,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "c6df55d6f77771584f69eb6a0d2d9565855e1ca32381d5a7d4e6f0f88be19e20",
+      "source_input_sha256": "da70d9d400b788dd459a5253bb35a89633dcb7b828a9b42e994a15f792045b93",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -13333,7 +13333,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo grafana/loki --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00",
-      "source_input_sha256": "c6df55d6f77771584f69eb6a0d2d9565855e1ca32381d5a7d4e6f0f88be19e20",
+      "source_input_sha256": "da70d9d400b788dd459a5253bb35a89633dcb7b828a9b42e994a15f792045b93",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -19038,7 +19038,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo prometheus/node_exporter --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "c6df55d6f77771584f69eb6a0d2d9565855e1ca32381d5a7d4e6f0f88be19e20",
+      "source_input_sha256": "da70d9d400b788dd459a5253bb35a89633dcb7b828a9b42e994a15f792045b93",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -22094,7 +22094,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run the owner steps under POL-0086 in the current Task: approved pull, offline scan, promtool checks, HOME recreation.",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "c6df55d6f77771584f69eb6a0d2d9565855e1ca32381d5a7d4e6f0f88be19e20",
+      "source_input_sha256": "da70d9d400b788dd459a5253bb35a89633dcb7b828a9b42e994a15f792045b93",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
@@ -22386,7 +22386,7 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates under POL-0086 in the current Task.",
       "source_refreshed_at": "2026-11-10T11:20:38+00:00",
-      "source_input_sha256": "c6df55d6f77771584f69eb6a0d2d9565855e1ca32381d5a7d4e6f0f88be19e20",
+      "source_input_sha256": "da70d9d400b788dd459a5253bb35a89633dcb7b828a9b42e994a15f792045b93",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "prom/pushgateway:v1.11.5@sha256:bf6442633f6129d3e3f9861fa14c77bc012d74b33a1dd213d7b458b89ce3cc5d",
@@ -22650,7 +22650,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates under POL-0086 in the current Task.",
       "source_refreshed_at": "2026-12-06T10:17:33.271283+00:00",
-      "source_input_sha256": "c6df55d6f77771584f69eb6a0d2d9565855e1ca32381d5a7d4e6f0f88be19e20",
+      "source_input_sha256": "da70d9d400b788dd459a5253bb35a89633dcb7b828a9b42e994a15f792045b93",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "grafana/pyroscope:2.5.1@sha256:ffa320ec820b7d0b3c4f043d50c322172a7efad3c66a2eb3e2b3d18b9f58ecbd",
@@ -26659,7 +26659,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo grafana/tempo --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-12-16T02:03:25+09:00",
-      "source_input_sha256": "c6df55d6f77771584f69eb6a0d2d9565855e1ca32381d5a7d4e6f0f88be19e20",
+      "source_input_sha256": "da70d9d400b788dd459a5253bb35a89633dcb7b828a9b42e994a15f792045b93",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: prior running observations retained; current SOURCE does not prove HOME rollout",
       "target_source_image": "hy/tempo:3.1.2-seaweedfs",
@@ -74238,7 +74238,7 @@
         },
         {
           "path": "infra/06-observability/docker-compose.yml",
-          "sha256": "c6df55d6f77771584f69eb6a0d2d9565855e1ca32381d5a7d4e6f0f88be19e20"
+          "sha256": "da70d9d400b788dd459a5253bb35a89633dcb7b828a9b42e994a15f792045b93"
         },
         {
           "path": "infra/06-observability/dozzle/docker-compose.yml",
@@ -74258,7 +74258,7 @@
         },
         {
           "path": "infra/08-ai/firecrawl/docker-compose.yml",
-          "sha256": "df9b1763e136344aa0387221561f31efff38d125544f2ca972f239d0ead1952b"
+          "sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816"
         },
         {
           "path": "infra/08-ai/mlflow/docker-compose.yml",
@@ -84645,7 +84645,7 @@
           "full_image_sbom_scan": "NOT_RUN",
           "recovery": "NOT_RUN"
         },
-        "reason": "Superseded only as the current public source binding by the approved retired Spec task source/test delta and already committed P02/P03 Compose corrections. Historical image/module and C19/C22 acceptance retain their original bindings; no runtime or security acceptance is transferred."
+        "reason": "Superseded only as the current public source binding by the approved retired Spec task source/test delta and already committed P02/P03 Compose corrections. Historical image/module and earlier acceptance retain their original bindings; no runtime or security acceptance is transferred."
       },
       {
         "archived_at": "2026-11-07T00:31:52.902782+00:00",
@@ -84725,7 +84725,7 @@
               "sha256": "c649be9f22b6dd3e3a4bc94d4ab1f6c6da9e26e8ccea87294d1da57f3e1b91c2"
             }
           ],
-          "meaning": "Current public n8n Compose/build/COPY/custom-node/version-test source binding, including the new authenticated STARTTLS unit test. The predecessor is preserved under historical_source_bindings. P05 changes compiled TypeScript inputs, so the older isolated build/module and C19/C22 acceptance remain bound to their original source, actor, version and environment; this source-only record does not accept a rebuilt image, signature, full-image scan, native queue/workflow, credential rotation, HOME, backup or recovery.",
+          "meaning": "Current public n8n Compose/build/COPY/custom-node/version-test source binding, including the new authenticated STARTTLS unit test. The predecessor is preserved under historical_source_bindings. P05 changes compiled TypeScript inputs, so the older isolated build/module and earlier acceptance remain bound to their original source, actor, version and environment; this source-only record does not accept a rebuilt image, signature, full-image scan, native queue/workflow, credential rotation, HOME, backup or recovery.",
           "native_test": "NOT_RUN",
           "home": "NOT_RUN",
           "signature": "NOT_RUN",

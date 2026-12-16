@@ -393,7 +393,7 @@ groups:
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md'
 
   # ============================================================================
-  # [6] Host storage pressure (D-STORAGE handoff)
+  # [6] Host storage pressure
   # ============================================================================
   # node-exporter already exports PSI and inode counts. HDD temperature is not
   # exported on HOME: only the CPU (k10temp) has an hwmon chip, the drivetemp

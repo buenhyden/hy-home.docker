@@ -1,13 +1,13 @@
 ---
 title: "서비스 연결 포트 계약"
-version: "1.5.1"
+version: "1.5.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-15"
+updated: "2026-12-16"
 created: "2026-10-11"
 ---
 
@@ -62,7 +62,7 @@ schema에서 모두 unknown이며, 차후 정확한 대상과 별도 관측 계�
 - [port-inventory.py](../../../scripts/operations/port-inventory.py): 값이 제거된 JSON만 출력하는 CLI.
 - [합성 fixture](../../../tests/fixtures/port-contract/README.md): handwritten 허용/거부 예와 DEV/MNG 입력.
 - [interface-policy.json](interface-policy.json): 서비스·router·host publication·file router별 네트워크 분류, 소비자, 인증, 서버 A 사용 기능, 직접 접근 예외, 최소 연결과 NET-W02·03·04 handoff를 담는 결정 원장. schema 2부터 `bindings`가 외부 제품이 실제로 호출하는 `service_id.operation`마다 업무 소유자·호출자, Docker/k8s/host/external 배치, 호출 환경별 endpoint profile(`windows-a-lan`, `linux-b-host`, `docker-internal`, `k8s-cluster`), 프로토콜, 인증(방식·비밀 파일 경로·관리자·범위·폐기), 데이터 분류·반출·보존, 실행(기한·호출 상한·멱등성·재시도·UNKNOWN), 운영(health·소유자·revision)을 담습니다. 확인하지 못한 값은 `UNVERIFIED`로 둡니다. 비밀은 경로로만 적고 값은 적지 않습니다. 규칙과 어휘는 `POL-0111` Service Interface Network Policy가 소유하며 [문서 진입점](../../../docs/README.md)에서 찾습니다. 서버 이름은 소유자 정규 명칭을 따른다: 서버 A는 HyHome Windows .22, 서버 B는 HyHomeLinux Linux .13이다(소유자 결정 D11, 2026-12-11 원장 schema 3). 그 전 문서와 Task 이력은 반대 표기(A=Linux .13)이며 원문대로 둔다. `CL-HERMES-B` 같은 client ID, principal, secret 참조, endpoint는 바뀌지 않는다.
-- [search-provider-policy.json](search-provider-policy.json): 공개 웹 검색 공급자 순서(SearXNG → 자체 Firecrawl → cloud Firecrawl → Tavily → Exa → Parallel), 단계 전환·중단 조건, 정규 무료량 90% 상한과 Firecrawl cloud 배분, 50초 시간 예산, `Retry-After`·원장 계약. helper(D-AGENT)와 n8n(D-N8N)이 이 한 파일을 소비하며, 계정 실잔액 확인 전 외부 단계는 `NOT_READY`입니다.
+- [search-provider-policy.json](search-provider-policy.json): 공개 웹 검색 공급자 순서(SearXNG → 자체 Firecrawl → cloud Firecrawl → Tavily → Exa → Parallel), 단계 전환·중단 조건, 정규 무료량 90% 상한과 Firecrawl cloud 배분, 50초 시간 예산, `Retry-After`·원장 계약. 에이전트 helper와 n8n(D-N8N)이 이 한 파일을 소비하며, 계정 실잔액 확인 전 외부 단계는 `NOT_READY`입니다.
 - [check-interface-policy.py](../../../scripts/validation/check-interface-policy.py): 원장과 tracked source를 조인하는 검증기.
 - [b-acceptance.ps1](b-acceptance.ps1): 서버 A(Windows .22)에서 실행하는 네트워크 수용 시험. routed FQDN·거부 경로·DNS·직접 포트를 실제 자격 없이 확인한다. 파일 이름은 Windows 쪽 사용자가 바꿀 때까지 이전 표기를 유지한다.
 

@@ -1,4 +1,4 @@
-# Firecrawl NuQ PostgreSQL 17 with pg_cron (D-FIRE).
+# Firecrawl NuQ PostgreSQL 17 with pg_cron.
 # Dedicated to Firecrawl; nuq.sql comes from commit 7666c1f (tag v2.11.162).
 # Its ALTER SYSTEM tuning (16 GB WAL and more) is overridden by the -c flags
 # in Compose, which take precedence over postgresql.auto.conf.

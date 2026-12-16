@@ -1,4 +1,4 @@
-"""Firecrawl machine API gate (a retired Spec task D-FIRE-T03, POL-0113).
+"""Firecrawl machine API gate (POL-0113; built in a retired Spec task).
 
 Traefik routes firecrawl.<domain>/v2/ here. The gate authenticates each
 consumer by the SHA-256 of its own expiring bearer, admits an exact method and

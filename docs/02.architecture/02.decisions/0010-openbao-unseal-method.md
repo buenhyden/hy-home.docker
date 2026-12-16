@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Unseal Method"
-version: "2.0.0"
+version: "2.0.1"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -104,7 +104,7 @@ The current sequence after a reboot or OpenBao restart is as follows.
   the recovery path.
 - Seal transition is hard to reverse. Moving from Shamir to auto-unseal turns
   shares into recovery keys instead of unseal keys, unusable for unsealing.
-- The effect on the W11 cold start runbook and the Agent SecretID delivery
+- The effect on the cold start runbook (RUN-0098) and the Agent SecretID delivery
   method.
 
 ###### Sources
@@ -131,7 +131,7 @@ The current sequence after a reboot or OpenBao restart is as follows.
 ###### Decision Scope
 <!-- core-payload-level:4 -->
 
-This decision covers the unseal method of the single-node OpenBao Raft described above, which currently uses the default Shamir seal. It affects the W11 cold start runbook and the Agent SecretID delivery method.
+This decision covers the unseal method of the single-node OpenBao Raft described above, which currently uses the default Shamir seal. It affects the cold start runbook (RUN-0098) and the Agent SecretID delivery method.
 
 #### 검토한 기술 대안
 
@@ -140,7 +140,7 @@ This decision covers the unseal method of the single-node OpenBao Raft described
 ###### Considered Options
 <!-- core-payload-level:4 -->
 
-| Option | Unattended reboot | Key location | New dependency | W11 impact |
+| Option | Unattended reboot | Key location | New dependency | Cold start runbook impact |
 | --- | --- | --- | --- | --- |
 | (a) Keep manual Shamir | No | Host file SEC-003 (current) | None | Owner performs the unseal step |
 | (b) Transit from another OpenBao/Vault | Yes (if the transit server is alive) | Transit key on another device | Second server and network | Order requires booting the transit server first |
@@ -216,7 +216,7 @@ This decision covers the unseal method of the single-node OpenBao Raft described
 ###### (e) Defer (record owner and trigger)
 <!-- core-payload-level:5 -->
 
-Keep (a) while recording an owner and review trigger per criterion 10.
+Keep (a) while recording an owner and review trigger per the review-trigger requirement of the earlier acceptance criteria.
 Candidate triggers:
 
 - An unplanned reboot or power outage leaves OpenBao sealed for over 24 hours
@@ -281,7 +281,7 @@ Decided by the owner, @buenhyden (owner decision, 2026-09-25); status `accepted`
 ###### Impacts
 <!-- core-payload-level:4 -->
 
-- **W11 cold start runbook**:
+- **cold start runbook (RUN-0098)**:
   - (a)/(e): The order is OpenBao start -> owner unseal (2 shares, hidden
     input) -> OIDC login -> SecretID issuance and delivery to the Agent ->
     Agent authentication check -> hy-home.k8s External Secrets sync check.
@@ -307,7 +307,7 @@ record: its sections moved line for line to the core decision form, and the
 options table under Trade-offs was derived from the options it records. The
 decision text is unchanged.
 
-- The W11 runbook records the unseal method actually in use at decision time.
+- The cold start runbook (RUN-0098) records the unseal method actually in use at decision time.
 - If deferred, record the owner and trigger in the current Task's Deferred Items.
 
 ## 적용과 확인

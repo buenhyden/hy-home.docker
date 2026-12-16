@@ -1,5 +1,5 @@
--- D-AGENT T04: acceptance ledger for the agent -> n8n gateway (hyhAgentGateway1).
--- Owner-run in the n8n database on mng-pg as postgres, idempotent, after W3.
+-- Acceptance ledger for the agent -> n8n gateway (hyhAgentGateway1).
+-- Owner-run in the n8n database on mng-pg as postgres, idempotent, after the n8n 3.4.4 upgrade.
 -- The role's password is set separately by the owner (ALTER ROLE from a secret
 -- file, never here). Never stores the query: only the request's SHA-256.
 --

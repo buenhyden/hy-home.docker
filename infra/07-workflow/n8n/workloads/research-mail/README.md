@@ -1,13 +1,13 @@
 ---
 title: "연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송"
-version: "1.18.0"
+version: "1.18.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-11"
+updated: "2026-12-16"
 ---
 
 # 연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송
@@ -57,7 +57,7 @@ updated: "2026-12-11"
 ###### Scope
 <!-- core-payload-level:4 -->
 
-정의·DDL·시험만 둡니다. 연구 Email과 job별 Telegram의 송신 소유자는 n8n입니다(소유자 확정, 2026-12-09). 전환 2–3단계(Gateway 스키마 7, `delivery_read` 자격 둘)는 2026-12-09 23:32·23:35 KST에 운영에 적용됐습니다. 운영 import·활성화·원장·수신자 설정(4–10단계)은 n8n W3 업그레이드 뒤 소유자 승인으로 합니다.
+정의·DDL·시험만 둡니다. 연구 Email과 job별 Telegram의 송신 소유자는 n8n입니다(소유자 확정, 2026-12-09). 전환 2–3단계(Gateway 스키마 7, `delivery_read` 자격 둘)는 2026-12-09 23:32·23:35 KST에 운영에 적용됐습니다. 운영 import·활성화·원장·수신자 설정(4–10단계)은 n8n 업그레이드 뒤 소유자 승인으로 합니다.
 
 ###### Structure
 <!-- core-payload-level:4 -->
@@ -69,7 +69,7 @@ updated: "2026-12-11"
 - [`research-email-delivery.json`](research-email-delivery.json): 보고서 이메일 발송 흐름(23 node, `active:false`).
   2026-12-11(v20 E-EMAIL 2단계): `Mark Sending`은 일반 메일과 같은 계정 잠금·예산(`general_mail.admit_research`, 예산 행이 없으면 이동 86,400초 50건)이 허락할 때만 `sending`으로 바꾸고, 아니면 제공자 호출 없이 `deferred`(`account_budget`, 30분 뒤)로 둡니다. 그래서 같은 데이터베이스에 `general-mail/ledger.sql`이 먼저 적용돼 있어야 합니다.
 - [`research-telegram-delivery.json`](research-telegram-delivery.json): job별 Telegram 발송 흐름(24 node, `active:false`). 이메일과 같은 원장·자체 커서(`telegram_channel`)·job별 chat(`telegram_destination`)을 쓰고, job마다 그 job의 bot node로만 보냅니다(뉴스·DevOps·사업 아이디어, bot 자격은 import 때 연결). `parse_mode`는 HTML이고 제목·URL의 `&`·`<`·`>`를 escape합니다(n8n은 비워 두면 Markdown을 강제해 `_`·`*`가 든 제목이 거절됩니다). 4,096자 안에서 줄 단위로 자르고, 끝 줄에 `전체 N건 중 M건 표시: K건 생략, E건 제외(제목 없음)`을 정확한 수로 적습니다(이메일은 50건 상한에 같은 형식). ok → `sent`(영수증 `telegram:<message_id>`), 400·401·403·404 → `failed`, 429 → `deferred`이고 Telegram이 알려 준 `retry after N`초를 줄이지 않고 그대로 `next_attempt_at`에 저장(값이 없을 때만 600초, 사유 `telegram_429_estimated`; 시도 실패로 세지 않음), 연결 전 실패 → `deferred`(3회째 `failed`), timeout·5xx·연결 끊김 → `unknown`(자동 재발송 없음). `migrate_to_chat_id`가 와도 허용 chat을 자동으로 바꾸지 않고(400 → `failed`), `allow_paid_broadcast`는 보내지 않습니다. 한 채널의 실패는 다른 채널의 행을 건드리지 않습니다.
-- [`ledger.sql`](ledger.sql): mng-pg 전용 데이터베이스의 `research_mail` 스키마. 메시지는 `SHA-256('gmail:'||ID)`, 발신자 허용 목록은 소문자 주소의 SHA-256만 둡니다. 발송 원장의 `sent_at`은 제공자 **수락** 시각이고, `provider_receipt_ref`(`smtp:<messageId의 SHA-256>` 또는 `telegram:<message_id>`), `next_attempt_at`(deferred의 가장 이른 재시도), `delivery_confirmed_at`·`delivery_evidence_ref`(운영자 대사로만 기록하는 실제 도착)가 있습니다(v18 D-DELIVERY, 추가형 이행; 이전 행은 NULL로 둠).
+- [`ledger.sql`](ledger.sql): mng-pg 전용 데이터베이스의 `research_mail` 스키마. 메시지는 `SHA-256('gmail:'||ID)`, 발신자 허용 목록은 소문자 주소의 SHA-256만 둡니다. 발송 원장의 `sent_at`은 제공자 **수락** 시각이고, `provider_receipt_ref`(`smtp:<messageId의 SHA-256>` 또는 `telegram:<message_id>`), `next_attempt_at`(deferred의 가장 이른 재시도), `delivery_confirmed_at`·`delivery_evidence_ref`(운영자 대사로만 기록하는 실제 도착)가 있습니다(v18, 추가형 이행; 이전 행은 NULL로 둠).
   2026-12-11(G-GMAIL A, DEC-18·DEC-19): 라벨별 페이지 cursor(`gmail_label_cursor`, lease·scan generation·pending page)와 계정+메시지 ID identity(기존 `gmail:` 키는 alias)·정제 본문 hash 열을 추가했습니다. Part B(v20)에서 생성기가 이 함수들을 씁니다. 행 키는 그대로 `SHA-256('gmail:'||ID)`이고, claim이 `account_ref`·`identity_sha256`을, Gateway 제출 결과 기록이 `content_sha256`(제출한 `source_text`의 정확한 UTF-8 SHA-256)을 채웁니다. 같은 identity의 본문만 바뀐 메일은 새 메일이 아닙니다.
 - [`generate_flows.py`](generate_flows.py): 세 JSON의 유일한 원본. JSON을 직접 고치지 않고 `python3 generate_flows.py`로 다시 만듭니다. 시험이 커밋된 JSON과 생성 결과의 바이트 일치를 확인합니다.
 - [`test_n8n_research_mail.py`](../../../../../tests/validation/test_n8n_research_mail.py): 정적 계약·Code node 로직·격리 시험.
@@ -97,7 +97,7 @@ updated: "2026-12-11"
 
 ##### Prerequisites
 
-W3 뒤의 n8n(정확한 이미지와 버전은 [n8n Compose](../../docker-compose.yml) 선언이 소유), `GET /v1/deliveries`를 제공하는 Blog-data Gateway 스키마 7 이미지(검증 핀은 P17 전환 전에 퇴역한 Spec Task가 기록), 소유자 자격: Gateway `delivery_read` 자격(이메일용·Telegram용 따로, 2026-12-09 운영 Gateway에 적용), job별 Telegram bot 자격, SMTP(선택: 대체 SMTP), 원장 데이터베이스의 Postgres 자격. Gmail 라벨 수집(`gmail-ingestion`)은 이 발송 전환에 들어가지 않습니다. 운영 Gateway의 `ingest`는 Hermes만 허용하므로 수집을 켜려면 Google OAuth2 API(`gmail.readonly`), Gateway `gmail` ingest 자격, `route_producers.ingest`에 `gmail`을 더하는 별도 소유자 결정이 필요합니다. 연구 SMTP 발송에는 Gateway ingest 권한이 필요 없습니다.
+업그레이드 뒤의 n8n(정확한 이미지와 버전은 [n8n Compose](../../docker-compose.yml) 선언이 소유), `GET /v1/deliveries`를 제공하는 Blog-data Gateway 스키마 7 이미지(검증 핀은 P17 전환 전에 퇴역한 Spec Task가 기록), 소유자 자격: Gateway `delivery_read` 자격(이메일용·Telegram용 따로, 2026-12-09 운영 Gateway에 적용), job별 Telegram bot 자격, SMTP(선택: 대체 SMTP), 원장 데이터베이스의 Postgres 자격. Gmail 라벨 수집(`gmail-ingestion`)은 이 발송 전환에 들어가지 않습니다. 운영 Gateway의 `ingest`는 Hermes만 허용하므로 수집을 켜려면 Google OAuth2 API(`gmail.readonly`), Gateway `gmail` ingest 자격, `route_producers.ingest`에 `gmail`을 더하는 별도 소유자 결정이 필요합니다. 연구 SMTP 발송에는 Gateway ingest 권한이 필요 없습니다.
 
 Telegram: 보고 흐름은 일정 trigger로만 시작하고 job별 bot의 `sendMessage`만 호출합니다. Telegram Trigger·webhook 등록·`getUpdates`가 없으므로 update를 소비하지 않습니다. update 소비자는 Hermes 대화 봇(대화·승인) 하나입니다. 보고 bot은 대화 봇과 분리하는 것이 기본이며, 같은 bot을 쓰더라도 n8n에서 그 bot에 Trigger를 만들지 않습니다(webhook이 생기면 Hermes의 polling이 끊김).
 

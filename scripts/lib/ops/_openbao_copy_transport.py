@@ -1,4 +1,4 @@
-"""Exact-origin bounded HTTPS for W48; no environment proxies, DNS or redirects."""
+"""Exact-origin bounded HTTPS for the consumer copy; no environment proxies, DNS or redirects."""
 
 from __future__ import annotations
 

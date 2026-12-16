@@ -2411,8 +2411,8 @@ def _validate_identity_namespaces(
 ) -> None:
     """D-17/DOC-12: the next numbering namespace is prepared and untouched.
 
-    It mirrors the current top-level spaces, so the Q-07 cutover (after W11
-    only) can start each at 1 without a space, prefix or width drifting. It
+    It mirrors the current top-level spaces, so the Q-07 cutover (after the cold start runbook
+    work only) can start each at 1 without a space, prefix or width drifting. It
     issues nothing and reserves nothing until that cutover.
     """
 

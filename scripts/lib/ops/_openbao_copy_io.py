@@ -1,4 +1,4 @@
-"""W48 protected input snapshots; callers supply authorization, never file records."""
+"""Protected input snapshots; callers supply authorization, never file records."""
 
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 ---
 title: "독립 매니페스트 outbox 통지"
-version: "1.1.0"
+version: "1.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -37,7 +37,7 @@ updated: "2026-12-16"
 ##### Purpose
 
 DEV 매니페스트 게시 outbox에서 한 건을 claim하고 제한된 Mailpit에 캡처하는
-n8n 소비자입니다. 공개 workflow는 비활성을 유지합니다. 퇴역한 Spec의 C19/C22는
+n8n 소비자입니다. 공개 workflow는 비활성을 유지합니다. 퇴역한 Spec의 수용은
 선택 이미지와 당시 격리 queue·수동/예약·불확실 전송·복원 범위에서 수용됐습니다.
 이전 readiness 실패도 이력으로 보존하며 이후 수용을 취소하는 근거로 쓰지 않습니다.
 현재 P05의 수동 재처리·복원 장벽·인증 STARTTLS 보완은 P17 전환 전에 퇴역한
@@ -166,7 +166,7 @@ exactly-once 보장이 아닙니다. Unknown은 SQL owner의 capture/증거 대�
 
 합성 시험과 owned loopback STARTTLS 시험은 실제 n8n Worker·DB·Mailpit native 실행과
 구분합니다. 신규 실행 결과·독립 검토·실행 환경·잔여는 그 작업을 맡은 현재 Task가 기록합니다.
-과거 C19/C22 수용(P17 전환 전에 퇴역한 Spec)은 당시 version·환경·Criterion 범위로 재사용합니다.
+과거 수용(P17 전환 전에 퇴역한 Spec)은 당시 version·환경·Criterion 범위로 재사용합니다.
 P04의 현재 Worker/독립 복원 잔여가 P05 독립 fixture의 숨은 시작 조건은 아닙니다.
 실제 Airflow가 게시한 같은 outbox를 n8n에 인계하는 P12 종단 수용은 별도입니다.
 

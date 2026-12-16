@@ -389,7 +389,7 @@ services:
       GF_AUTH_OAUTH_AUTO_LOGIN: 'true'
       GF_AUTH_DISABLE_LOGIN_FORM: 'true'
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USERNAME}
-      # P06 W49: set GRAFANA_ADMIN_PASSWORD_FILE to the Agent-rendered file under
+      # OpenBao Agent rollout: set GRAFANA_ADMIN_PASSWORD_FILE to the Agent-rendered file under
       # /run/openbao/observability to consume OpenBao; unset rolls back.
       GF_SECURITY_ADMIN_PASSWORD__FILE: ${GRAFANA_ADMIN_PASSWORD_FILE:-/run/secrets/grafana_admin_password}
       # /metrics shares the routed port, so it requires basic auth.

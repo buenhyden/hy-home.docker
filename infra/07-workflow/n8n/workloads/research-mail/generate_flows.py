@@ -906,7 +906,7 @@ DECIDE_SEND = r"""
 // without a provider call; 404 (ACK lost or conflict) makes it not eligible
 // until it reappears with a larger delivery_seq.
 const claims = $('Claimed Deliveries').all();
-// 300 s execution budget (D-DELIVERY T03): a run starts no new delivery after
+// 300 s execution budget (delivery budget): a run starts no new delivery after
 // START_LIMIT_S of the run. The rest are deferred to the next run without a
 // provider call. The SMTP client keeps its own timeouts (Nodemailer 10.1.4 in
 // n8n 3.4.4: connect 120 s, greeting 30 s, socket 600 s), so a send cut off by

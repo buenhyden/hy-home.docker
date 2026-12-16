@@ -1,13 +1,13 @@
 ---
 title: "SMTP 노드 합성 회귀시험"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-16"
 ---
 
 # SMTP 노드 합성 회귀시험
@@ -49,7 +49,7 @@ P05 작성자와 code/security 검토자입니다.
 
 기존 합성 시험과 새 owned loopback STARTTLS 시험을 구분합니다. 후자는 합성 CA·계정과
 실제 Nodemailer를 사용하지만 n8n Worker·Mailpit native fixture나 실제 credential·DB를
-사용하지 않습니다. 운영·실제 회전·복구 수용은 별도이며 과거 C19/C22를 취소하지 않습니다.
+사용하지 않습니다. 운영·실제 회전·복구 수용은 별도이며 과거 수용을 취소하지 않습니다.
 
 ###### Structure
 <!-- core-payload-level:4 -->

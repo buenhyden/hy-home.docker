@@ -1,4 +1,4 @@
-"""Public synthetic selection and separately controller-admitted W48 copy API.
+"""Public synthetic selection and separately controller-admitted consumer copy API.
 
 FrozenAuthority and the public CLI stay offline. The private executor requires
 concrete out-of-band controller admission; no record authenticates itself.
