@@ -1,0 +1,156 @@
+---
+title: "OpenBao Recovery Gate Task"
+version: 0.1.0
+type: sdlc/task
+status: draft
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-17"
+layer: specs
+artifact_id: "SPEC-0001-TSK-0001"
+parent_ids:
+- "SPEC-0001-PLAN-0001"
+created: "2026-12-17"
+---
+
+# OpenBao Recovery Gate Task
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the task payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+This Task executes and records the work units W1 to W6 of
+[SPEC-0001-PLAN-0001](../plan.md) for the criteria AC-0001 to AC-0005 of
+[SPEC-0001](../spec.md). It is the only place execution state and evidence for
+the package are written. Nothing has been executed.
+
+##### Inputs and Authority
+
+No live step is authorized by this Task. Each live window needs the owner's
+approval for that window, recorded here with its exact scope when given;
+@buenhyden is the approver and the owner of every judgment. Agents never
+unseal, hold a share or print a secret value. Naming an authorization here
+only records it.
+
+#### Execution Log
+
+##### Work Performed
+
+Planned work items. None is started and no result exists.
+
+- W1, custody record and site A R2 restore (AC-0003): planned.
+- W2, restore client update to the running image and attempt `-08`
+  (AC-0002): planned; a source change with its own review.
+- W3, real snapshot and accepted restore with elapsed seconds (AC-0002):
+  planned.
+- W4, HOME cold boot (AC-0001): planned.
+- W5, natural audit rotation and 14 daily capacity samples (AC-0004):
+  planned; starts once the owner approves it.
+- W6, the first backup after W4 (AC-0005): planned.
+
+##### Blockers and Decisions
+
+Owner decisions of 2026-12-17, applied in the Plan: the full RUN-0105 root
+procedure runs in the snapshot window with `roles-apply` every time; the tampered-HMAC check moves to
+SPEC-0003; the restore client update is a prerequisite change (W2); the
+capacity limits are 80% filesystem use and 1536 MiB for the audit file set,
+sampled daily for 14 days with a 48-hour wait for a natural rotation, and the
+owner runs the privileged reads; the restore's elapsed seconds from `w3a`
+start to `RESTORE_ACCEPTED` are measured against a target the owner sets before the window; only the first backup
+after the cold boot counts for AC-0005. W5 starts after the package is
+approved. No live window is approved yet.
+
+#### Verification Evidence
+
+##### Results
+
+No criterion has evidence yet. E01 records that the first required check has
+not run; rows are added as the owner-approved windows and the read-only
+observations produce results. The draft package passed the static document
+checks (`check-document-metadata.py --mode check-changed`,
+`check-document-corpus-lifecycle.py`, `check-document-links.py` in the
+`all`, `direction`, `alignment` and `commands` modes, and markdownlint) on
+branch `docs/spec-0001-openbao-recovery-gate`; they prove the text only and
+no runtime condition.
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0003 | W1 | observation | Owner custody record and site A R2 restore | - | - | - | NOT_RUN | This Task | true | - |
+
+##### Resolution Links
+
+None: no observation exists to resolve.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0001 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0002 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0003 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0004 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0005 | undecided | pending | - | - | - | @buenhyden | - |
+
+##### Remaining Conditions
+
+All five criteria are open. The trust half of the OpenBao obligation and the
+tampered-HMAC check belong to SPEC-0003, and consumer expansion (P06) stays blocked until SPEC-0001 and
+SPEC-0003 both pass.
+
+#### Handoff
+
+##### Promotion Receipt
+
+None yet. The durable targets are named in the Plan Promotion Map: RUN-0105
+Unverified Conditions and the W3a attempt record, the REQ-0003 open
+obligation and POL-0085.
+
+##### Next Owner
+
+@buenhyden: review and approve the draft package, then approve W1, the W2
+source change and the W5 observation start.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
+
+## 관계와 출처
+
+### 관련 문서
+
+The role payload retains the current owner and dependency references.
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.
