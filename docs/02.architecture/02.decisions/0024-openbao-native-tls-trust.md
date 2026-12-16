@@ -1,8 +1,8 @@
 ---
 title: "OpenBao Native TLS Trust Contract"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/product-architecture-decision"
-status: "proposed"
+status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -187,9 +187,9 @@ final verification battery.
 <!-- core-payload-level:4 -->
 
 @buenhyden decided options 1b, 2a, 3a and 4a on 2026-12-17, the shared-root
-form after the fingerprint comparison of that day. This decision is proposed
-until accepted, and acceptance requires the POL-0085 exception entry for 3a
-and the REQ-0003 obligation text reconciled with it. It grants no runtime
+form after the fingerprint comparison of that day. The decision was accepted
+on 2026-12-17 once the POL-0085 exception entry for 3a and the REQ-0003
+obligation text reconciled with it were recorded. It grants no runtime
 change: SPEC-0003 implements the script, the look-ahead checks and the alerts,
 and its windows apply new material under per-window approval.
 

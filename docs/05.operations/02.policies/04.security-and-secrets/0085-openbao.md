@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Policy"
-version: "1.3.0"
+version: "1.4.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-17"
 layer: "operations"
 artifact_id: "POL-0085"
 parent_ids:
@@ -385,6 +385,12 @@ owner @buenhyden은 모든 편차 전에 범위, 위험, 만료, 종료 조건�
 `disable_unauthed_generate_root_endpoints = false`로 설정된 loopback 전용 listener다.
 이 설정은 public이나 gateway listener에서는 금지되며 steady-state 설정에 남아 있을 수
 없다.
+
+Agent metrics 평문 HTTP는 PROD-ADR-0024(2026-12-17 owner 결정)에 따른 기록된 편차다.
+범위: `openbao-agent`의 `metrics_only` listener(8100)만이며, 게시하지 않은 내부 network에서
+Prometheus만 수집하고 secret 값을 내보내지 않는다. 위험: 같은 내부 network의 다른 주체가
+metrics를 읽거나 위조할 수 있다. 만료: 매년 server 인증서 회전 때 다시 검토한다. 종료 조건:
+listener를 게시하거나 host 밖 수집기를 추가하면 예외가 끝나고 그 listener에 TLS를 적용한다.
 
 ###### Existing custody decision and missing closure
 <!-- core-payload-level:4 -->

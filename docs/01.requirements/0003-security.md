@@ -1,13 +1,13 @@
 ---
 title: "Security Tier (03-security) Requirements"
-version: "2.1.0"
+version: "2.1.1"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-17"
 layer: "requirements"
 artifact_id: "REQ-0003"
 created: "2026-03-26"
@@ -187,7 +187,7 @@ condition open. Record each result in the applicable Task. The operator or
 consumer owner sets any unspecified threshold before measurement.
 @buenhyden judges the conditions and accepts the requirement when they are met.
 
-Open obligation, carried forward on 2026-12-16: the secret store's trust and recovery contract is not yet closed. One coherent native TLS endpoint and CA contract for the store, its agent, metrics, operational clients and the gateway backend, with bootstrap trust and the server key provisioned independently of the store; a final verification against the current stable server, agent and snapshot contract with fresh inputs (wrong CA or SAN, expiry and denial, sealing, a fresh agent process and cold start, wrapped credential reissue, restricted snapshot issuance, renewal, save, empty restore and unseal, HMAC audit and audit failure); and host cold boot, independent custody and an accepted real snapshot restore all remain open. Expansion of consumers onto the store stays blocked until they pass. The owner, @buenhyden, judges them from the observations the [OpenBao maintenance window runbook](../05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md#unverified-conditions) records.
+Open obligation, carried forward on 2026-12-16: the secret store's trust and recovery contract is not yet closed. One coherent native TLS endpoint and CA contract for the store, its agent, metrics, operational clients and the gateway backend (the agent's metrics-only listener stays plain HTTP as the bounded exception POL-0085 records under PROD-ADR-0024), with bootstrap trust and the server key provisioned independently of the store; a final verification against the current stable server, agent and snapshot contract with fresh inputs (wrong CA or SAN, expiry and denial, sealing, a fresh agent process and cold start, wrapped credential reissue, restricted snapshot issuance, renewal, save, empty restore and unseal, HMAC audit and audit failure); and host cold boot, independent custody and an accepted real snapshot restore all remain open. Expansion of consumers onto the store stays blocked until they pass. The owner, @buenhyden, judges them from the observations the [OpenBao maintenance window runbook](../05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md#unverified-conditions) records.
 
 ###### Downstream Links
 <!-- core-payload-level:4 -->
