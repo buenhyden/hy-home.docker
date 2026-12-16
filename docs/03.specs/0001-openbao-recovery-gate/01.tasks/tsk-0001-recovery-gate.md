@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.3.0
+version: 0.3.1
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -88,7 +88,10 @@ W2 and W5 are in progress; the other work units have not started.
 | SPEC-0001-TSK-0001 | draft | ready | #package-approval |
 | SPEC-0001-TSK-0001 | ready | in-progress | #w2-restore-client-update |
 
-- W1, custody record and site A R2 restore (AC-0003): planned.
+- W1, custody record and site A R2 restore (AC-0003): planned. Source: user.
+  On 2026-12-17 @buenhyden confirmed that site A for the backup and R2 values
+  is the owner's separate Windows desktop, as RUN-0105 states, and that
+  restic 0.20.0 is installed there; W1 runs from that desktop.
 - W2, restore client update to the running image and attempt `-08`
   (AC-0002): in progress; see [W2 Restore Client Update](#w2-restore-client-update).
 - W3, real snapshot and accepted restore with elapsed seconds (AC-0002):
@@ -190,8 +193,8 @@ obligation and POL-0085.
 
 ##### Next Owner
 
-@buenhyden: merge the W2 pull request after its review, run the daily W5
-sample, run W1 at a time of choice, and approve the W3 window when ready.
+@buenhyden: run W1 from the separate Windows desktop, run the daily W5
+sample, and approve the W3 window when ready. W2 is merged (#1740).
 
 ## 적용과 확인
 
