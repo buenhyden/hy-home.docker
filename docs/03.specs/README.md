@@ -74,7 +74,7 @@ Task와 그 상태는 각 package가 소유하므로 여기에 옮겨 적지 않
 
 | Path | Purpose |
 | --- | --- |
-| [0001-openbao-recovery-gate](0001-openbao-recovery-gate/spec.md) | OpenBao 복구 gate의 Spec·Plan·Task |
+| [0001-openbao-recovery-gate](./0001-openbao-recovery-gate/) | OpenBao 복구 gate의 Spec·Plan·Task |
 
 ###### Current Items
 <!-- core-payload-level:4 -->
@@ -93,7 +93,7 @@ lifecycle generation 8의 Spec·Plan·Task 양식으로 씁니다. package를 �
 
 | ID | Package | 목적 |
 | --- | --- | --- |
-| SPEC-0001 | [OpenBao 복구 gate](0001-openbao-recovery-gate/spec.md) | HOME cold boot, 실제 snapshot 복원과 경과 시간, 장소 A 값만으로 한 R2 복원, 자연 audit 회전과 용량 추세, cold boot 뒤 첫 backup의 snapshot 성공을 검증 |
+| SPEC-0001 | [OpenBao 복구 gate](./0001-openbao-recovery-gate/) | HOME cold boot, 실제 snapshot 복원과 경과 시간, 장소 A 값만으로 한 R2 복원, 자연 audit 회전과 용량 추세, cold boot 뒤 첫 backup의 snapshot 성공을 검증 |
 
 package가 removal review 준비 상태인지는 [SDLC](../00.workspace/03.process/0006-sdlc.md#sequence)
 규칙대로 읽을 때 계산하며 표나 frontmatter에 적지 않습니다. 새 lifecycle
