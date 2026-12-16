@@ -21,6 +21,7 @@ PLUGIN_FILES = (
     "operator_file.py",
     "plugin.yaml",
     "report_file.py",
+    "run_layout.py",
     "source_transport.py",
     "tools.py",
     "webhook_transport.py",
@@ -122,7 +123,13 @@ class PluginBundleTests(unittest.TestCase):
         self.assertEqual(tuple(files.split()), PLUGIN_FILES)
         self.assertEqual(tuple(shared.split()), SHARED_FILES)
         self.assertIn('[[ ! -L "$PLUGIN" ]]', source)
+
         self.assertIn("unexpected installed plugin file", source)
+
+    def test_bundle_list_matches_plugin_folder(self):
+        # The update script refuses a commit whose folder differs from FILES.
+        present = sorted(p.name for p in PLUGIN.iterdir() if p.is_file())
+        self.assertEqual(present, sorted(PLUGIN_FILES))
 
 
 class UpdateScriptRefusalTests(unittest.TestCase):

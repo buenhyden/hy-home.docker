@@ -1,13 +1,13 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.13.0"
+version: "1.14.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-17"
 ---
 
 # Hermes 수집 전송 소스
@@ -41,7 +41,7 @@ updated: "2026-12-16"
 
 Hermes가 n8n Webhook에 직접 보고서를 제출하고, n8n Worker가 서버 A의 격리된 Blog-data 수집 Gateway에
 전달하는 경로의 소스입니다. Hermes와 research-report plugin은 서버 A에서 서버 B(native Windows)로 옮기며,
-attester는 서버 A에 남습니다. Publisher는 서버 A에 설치된 적이 없고 꺼져 있으며, `ingest`는 Hermes만 허용합니다. Attester가 `publisher/` 모듈을 import하므로 이 폴더는 유지합니다. plugin 소스는 Hermes workspace로 옮길 예정이고, 그때까지 이 저장소가 원본입니다.
+attester는 서버 A에 남습니다. Publisher는 서버 A에 설치된 적이 없고 꺼져 있으며, `ingest`는 Hermes만 허용합니다. Attester가 `publisher/` 모듈을 import하므로 이 폴더는 유지합니다. `hermes-plugin/`와 `publisher/` 파일의 원본은 이 저장소입니다(소유자 결정 2026-12-17). producer 저장소 `buenhyden/hermes-producer-plugin`은 이 저장소의 commit을 pin하고 packaging과 local pin `tools.py`만 소유하며, 서버 B 설치본은 그 저장소의 tag입니다.
 파일 기반 로컬 발행기와 영속 대기함은 직접 경로가 운영 검증될 때까지 복구 경로로
 보존합니다. Blog-data `dev` 커밋 `a6d0957ad380f179f73bdd2a60ff23792d53f7ae`의
 수집 API 계약과 합성 Fixture를 고정했고, Gateway 이미지는 원본 일일 보고서를 그대로 렌더링하는 Export(Blog-data ADR-0097/ADR-0098)가 들어간
@@ -79,8 +79,8 @@ Gateway 설정과 자격 증명, Attester 서명 키 보관은 이 저장소 소
 | --- | --- | --- |
 | 서버 B 플러그인 설치 | 소스 시험만 있고 서버 B 설치 기록이 없음 | Hermes 담당이 서버 B에 설치하고 다음 자연 제출의 201·`persisted:true`를 확인 |
 | 연구 메일 발송(이메일·Telegram·원장) | schema 7·`delivery_read` 자격 증명은 적용, n8n 발송 flow는 시험만 되고 비활성 | import·원장·수신처·활성화 단계마다 @buenhyden 승인 |
-| 플러그인 소스 이전 | 이 저장소가 원본 | Hermes workspace로 옮긴 뒤 이 폴더는 Attester가 쓰는 `publisher/`만 유지 |
-| 서버 B 이전 마감(2026-12-16 이관) | 이전 1·2단계와 첫 제출은 끝났고 Hermes 전체 이전 QA는 NOT PASS. 서버 B에 남은 것: 비관리자 기동과 자동 시작, `research-tmp`의 `TMPDIR`, 전용 연구 profile, 연구 cron 프롬프트의 Linux 경로, 설치된 plugin 위 새 번들 설치, Prometheus의 연구 표본 metric, 관리자 소유 설정·데이터 폴더의 소유자 변경과 보호 DACL(정확한 소유자 백업 뒤), 비관리자 Windows QA 재실행, Firecrawl SDK base URL 고정과 인증 전환. 서버 A에 남은 것: webhook 원천 허용 목록에서 A 제거와 고정된 `hermes_research.prom` 삭제, 브랜치 checkout이 아닌 `main`에서의 webhook·dashboard route 실측 | 서버 B 항목은 Hermes 담당, 서버 A 항목과 각 실측 승인은 @buenhyden. 결과는 `docs/01.requirements/0018-home-development-host.md`(Verification Method)가 추적 |
+| 플러그인 원본 | 이 저장소가 원본(2026-12-17 소유자 결정). 현재 설치된 producer tag의 hotfix 3개와 `run_layout.py`를 SPEC-0002로 반영 | 다음 producer 판이 그 병합 commit을 pin하고 local pin은 `tools.py` 하나. 결과는 SPEC-0002 Task가 기록 |
+| 서버 B 이전 마감(2026-12-16 이관) | 이전 1·2단계와 첫 제출은 끝났고 Hermes 전체 이전 QA는 NOT PASS. 서버 B에 남은 것: 비상승(non-elevated) 기동과 자동 시작, `research-tmp-v2` 보고서 루트, 전용 연구 profile, 연구 cron 프롬프트의 Linux 경로, 설치된 plugin 위 새 번들 설치, Prometheus의 연구 표본 metric, 관리자 소유 설정·데이터 폴더의 소유자 변경과 보호 DACL(정확한 소유자 백업 뒤), 비관리자 Windows QA 재실행, Firecrawl SDK base URL 고정과 인증 전환. 서버 A에 남은 것: webhook 원천 허용 목록에서 A 제거와 고정된 `hermes_research.prom` 삭제, 브랜치 checkout이 아닌 `main`에서의 webhook·dashboard route 실측 | 서버 B 항목은 Hermes 담당, 서버 A 항목과 각 실측 승인은 @buenhyden. 결과는 `docs/01.requirements/0018-home-development-host.md`(Verification Method)가 추적 |
 
 ###### Scope
 <!-- core-payload-level:4 -->
@@ -196,12 +196,14 @@ Hermes는 새 토큰 파일 두 개를 준비해야 합니다.
 보고서 파일은 비공개 `mktemp -d` 디렉터리 안에 있어야 합니다. Windows의 Git Bash `mktemp`는
 ACL을 따로 정하지 않아 부모 폴더의 권한을 물려받습니다. 서버 B의 `%TEMP%`와
 `cache\scratch`는 `CodexSandboxUsers` 읽기를 상속하므로 그 아래 보고서는 거절됩니다
-(`report_path_not_allowed`). 그래서 plugin은 Windows에서 `HERMES_HOME\cache\research-tmp`도
-보고서 루트로 인정합니다. 소유자가 한 번 만들고, 연구 cron 실행 프로필의 `TMPDIR`·`TEMP`가
+(`report_path_not_allowed`). 그래서 plugin은 Windows에서 `HERMES_HOME\cache\research-tmp-v2`(`hermes-plugin/run_layout.py`의
+`REPORT_TEMP_NAME`)도 보고서 루트로 인정합니다. 이 저장소의 `tools.py`는 producer의 local pin과
+다르므로 이 이름은 설치본 기준이고, 이 저장소의 `tools.py`는 아직 `cache\research-tmp`를
+씁니다. 두 폴더를 같은 ACL로 만들고, 연구 cron의 `TMPDIR`·`TEMP`는 설치본 기준 폴더를 가리킵니다. 소유자가 한 번 만들고, 연구 cron 실행 프로필의 `TMPDIR`·`TEMP`가
 이 폴더를 가리키게 합니다. 기존 폴더의 권한은 바꾸지 않습니다.
 
 ```powershell
-$r = "$env:LOCALAPPDATA\hermes\cache\research-tmp"
+$r = "$env:LOCALAPPDATA\hermes\cache\research-tmp-v2"
 New-Item -ItemType Directory -Path $r | Out-Null   # 이미 있으면 실패: 지우지 말고 ACL을 확인
 icacls $r /inheritance:r /grant:r "${env:USERNAME}:(OI)(CI)F" "SYSTEM:(OI)(CI)F" "Administrators:(OI)(CI)F"
 icacls $r

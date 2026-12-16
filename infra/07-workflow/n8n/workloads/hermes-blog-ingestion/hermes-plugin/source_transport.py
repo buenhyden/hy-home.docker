@@ -23,6 +23,7 @@ if not __package__ and (_HERE / "source_fetch.py").is_file():
 
 if __package__:
     from . import source_fetch, webhook_transport
+    from .home import hermes_home, windows_context_home
 else:
     sys.path.insert(0, str(_HERE.parent))
     from publisher import source_fetch
@@ -33,6 +34,13 @@ else:
     webhook_transport = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = webhook_transport
     spec.loader.exec_module(webhook_transport)
+
+    def windows_context_home():
+        return None
+
+    def hermes_home():
+        raise Failure("profile_home_mismatch")
+
 
 TIMEOUT = 90.0
 MAX_INPUT = 8192
@@ -75,10 +83,19 @@ class Failure(Exception):
     pass
 
 
-def _environment():
+def _environment(*, owner_home=None):
     values = {key: os.environ[key] for key in _ENVIRONMENT if key in os.environ}
+    scoped = windows_context_home()
+    if scoped is not None:
+        if owner_home is not None and Path(owner_home) != scoped:
+            raise Failure("profile_home_mismatch")
+        values["HERMES_HOME"] = str(scoped)
+    elif owner_home is not None and Path(owner_home) != hermes_home():
+        raise Failure("profile_home_mismatch")
     if any(len(value) > 4096 for value in values.values()):
         raise Failure("invalid_environment")
+    if scoped is not None:
+        return values  # The trusted override is already absolute; no ambient expansion.
     if "HERMES_HOME" in values:
         home = values["HERMES_HOME"]
         if os.name == "nt":
@@ -105,7 +122,13 @@ def _command(parent_pid):
     return [executable, "-I", str(Path(__file__).resolve()), "--child", str(parent_pid)]
 
 
-def _run(url, timeout=TIMEOUT):
+def _run(url, timeout=TIMEOUT, *, owner_home=None):
+    # Resolve the trusted child home before Job Object creation or any spawn.
+    child_env = (
+        _environment(owner_home=owner_home)
+        if owner_home is not None
+        else _environment()
+    )
     deadline = time.monotonic() + timeout
     job = None
     process = None
@@ -140,7 +163,7 @@ def _run(url, timeout=TIMEOUT):
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
-            env=_environment(),
+            env=child_env,
             cwd=webhook_transport._child_directory(),
             close_fds=True,
             **webhook_transport._spawn_options(),
@@ -190,12 +213,13 @@ def _run(url, timeout=TIMEOUT):
             job.close()
 
 
-def fetch(url, *, timeout=TIMEOUT):
+def fetch(url, *, timeout=TIMEOUT, owner_home=None):
     source_fetch._canonical(url)
     try:
         if not math.isfinite(timeout) or timeout <= 0:
             raise Failure("timeout")
-        raw = _run(url, timeout=timeout)
+        owner = {"owner_home": owner_home} if owner_home is not None else {}
+        raw = _run(url, timeout=timeout, **owner)
         result = json.loads(raw)
         if not isinstance(result, dict):
             raise Failure("transport_protocol")

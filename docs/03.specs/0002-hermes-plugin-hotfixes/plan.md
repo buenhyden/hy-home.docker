@@ -1,8 +1,8 @@
 ---
 title: "Hermes Plugin Profile-Home Hotfixes Plan"
-version: 0.1.0
+version: 0.2.0
 type: sdlc/plan
-status: draft
+status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -42,8 +42,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 ##### Outcome
 
 This Plan brings the three installed hotfixes and `run_layout.py` into the
-`hermes-blog-ingestion` workload (W1), adds the profile-home test with a
-minimal stub (W2), and records the source relation and the commit the
+`hermes-blog-ingestion` workload (W1), adds a Linux test of the shared
+files' new behavior (W2), and records the source relation and the commit the
 producer repository pins (W3), for the criteria of [SPEC-0002](spec.md).
 
 ##### Constraints
@@ -55,7 +55,9 @@ producer repository pins (W3), for the criteria of [SPEC-0002](spec.md).
   `home.windows_context_home`, so the three files land together in one change.
 - This repository's `hermes-plugin/` has no `home.py`; the producer bundle
   places `publisher/home.py` beside the plugin modules. W1 confirms this with
-  the bundle test before merging.
+  the bundle test before merging, and adds `run_layout.py` to the update
+  script's allowlist and the bundle test, with a test that the list equals the
+  plugin folder.
 - This repository's commit checks run `ruff format` (88 columns, double
   quotes) and an end-of-file fix, which re-lay all four files without a logic
   change; the committed bytes therefore differ from the producer's, and
@@ -67,15 +69,15 @@ producer repository pins (W3), for the criteria of [SPEC-0002](spec.md).
 - The pin commit `ce993b1c` no longer exists here because P17 replaced the
   history with one new root; the producer pins the W1 to W3 merge commit.
 - The transferred `hermes_constants.py` is a copy of a Hermes core module and
-  is not committed; W2 uses a stub.
+  is not committed; W2 stands in for the override getter in the test.
 - This repository has no Windows CI job; Windows tests skip with a declared
   reason on Linux, and their Windows result comes from the producer
   repository's CI or the Windows host.
 
 Owner decisions of 2026-12-17: this repository is the source of the
 `hermes-plugin/` and `publisher/` files; `run_layout.py` joins it;
-`test_profile_home.py` comes here with a stub and
-`test_registered_boundaries.py` stays an install-time check in the producer;
+the test placement of K2 is replaced by P1 (the producer keeps
+`test_profile_home.py` and `test_registered_boundaries.py`);
 this package is SPEC-0002 and the TLS trust work is SPEC-0003; producer 0.4.9
 pins this package's merge commit with `tools.py` as its only local pin.
 
@@ -101,7 +103,7 @@ pins this package's merge commit with `tools.py` as its only local pin.
 | Work Unit | Outcome | Depends On | Owner | Write Scope | Acceptance | Checks |
 | --- | --- | --- | --- | --- | --- | --- |
 | W1 | The three hotfixes and `run_layout.py` in the workload, each equal to the producer file at `84e687d` apart from formatter layout, with the existing suites passing | None | SPEC-0002-TSK-0001 | `publisher/home.py`, `hermes-plugin/source_transport.py`, `hermes-plugin/report_file.py`, `hermes-plugin/run_layout.py`, and the CI route for new files | AC-0001 | CHK-0001, CHK-0002 |
-| W2 | `test_profile_home.py` with a minimal core-override stub, skipping with a declared reason off Windows | W1 | SPEC-0002-TSK-0001 | The workload's `tests/windows/` and its skip declaration | AC-0002 | CHK-0003 |
+| W2 | A Linux test of the shared files' new behavior that fails without it | W1 | SPEC-0002-TSK-0001 | The workload's `tests/test_profile_home_shared.py` | AC-0002 | CHK-0003 |
 | W3 | The README states the source relation and `research-tmp-v2`, and the producer pins the merge commit as 0.4.9 | W1, W2 | SPEC-0002-TSK-0001 | The workload README; producer evidence as a report | AC-0003 | CHK-0004 |
 
 ##### Dependency Edges
@@ -116,14 +118,15 @@ pins this package's merge commit with `tools.py` as its only local pin.
 - Stop: a diff that does not apply, a difference beyond layout, or a failing
   existing test returns the file to the Hermes owner for a fresh diff.
 
-**W2: the profile-home test.**
+**W2: the shared-file test.**
 
-- Add `test_profile_home.py` under `tests/windows/` with a stub module that
-  exposes only the core override the test needs; commit no copy of a Hermes
-  core module.
-- Declare the skip off Windows so the repository gate accepts it.
-- Stop: a test that needs more of the core than a small stub can give returns
-  to @buenhyden for a decision before it is committed.
+- The received `test_profile_home.py` imports the installed layout, the
+  producer's own `tools.py` and the Hermes core scope, so it stays in the
+  producer (owner decision P1, 2026-12-17).
+- Add `tests/test_profile_home_shared.py`, which loads `publisher/home.py` and
+  `source_transport.py` directly, stands in for the core override with a
+  namespace object, and runs on Linux; the P11 Hermes gate discovers it.
+- Confirm it fails against the files before the change.
 
 **W3: record and hand off.**
 
@@ -143,7 +146,7 @@ pins this package's merge commit with `tools.py` as its only local pin.
 | --- | --- | --- | --- | --- | --- |
 | CHK-0001 | The four files equal the installed producer files apart from formatter layout | Producer files at `84e687d`, committed files, diff, SHA-256 | Not host runtime behavior | W1 | Layout-only diff and hash row |
 | CHK-0002 | The workload's existing suites still pass | Workload test commands | Linux CI only | W1 | Test run row |
-| CHK-0003 | The profile-home test runs where it applies | Test file, stub, CI or host run | Owner-attested for the Windows run | W2 | Test result rows |
+| CHK-0003 | The shared files' new behavior is tested here and the test fails without it | The test, the files before and after the change | Linux only; Windows-only report-file pinning is the producer CI's | W2 | Test result rows |
 | CHK-0004 | The source relation and pin are recorded | README text, producer 0.4.9 report | Owner-attested for producer CI | W3 | Review and report rows |
 
 ##### Evidence Plan

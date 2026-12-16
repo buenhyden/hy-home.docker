@@ -208,7 +208,8 @@ class ResolverTests(unittest.TestCase):
             while time.monotonic() < deadline:
                 try:
                     state = Path(f"/proc/{child}/stat").read_text().split()[2]
-                except FileNotFoundError:
+                except (FileNotFoundError, ProcessLookupError):
+                    # The child can exit between opening and reading the file.
                     break
                 if state == "Z":
                     break
